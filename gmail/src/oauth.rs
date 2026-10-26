@@ -331,11 +331,15 @@ impl TokenResponse {
 
 /// The client every Google call goes through. A small call gives up when
 /// the connection takes 15 seconds or the whole call 30. One that carries a
-/// message or a file sets a limit of its own on the request.
+/// message or a file sets a limit of its own on the request. A ping while a
+/// call waits drops a connection that died during a suspend, so the next
+/// call opens a new one rather than timing out on the dead one.
 pub(crate) fn http_client() -> reqwest::Client {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(30))
+        .http2_keep_alive_interval(Duration::from_secs(15))
+        .http2_keep_alive_timeout(Duration::from_secs(15))
         .build()
         .expect("the TLS backend initializes")
 }
