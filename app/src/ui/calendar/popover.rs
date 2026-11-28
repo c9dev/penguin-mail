@@ -509,13 +509,15 @@ impl EventPopover {
         let weak = Rc::downgrade(&this);
         this.place_row.connect_clicked(move |button| {
             let Some(this) = weak.upgrade() else { return };
-            open(&this.place_url.borrow(), button);
+            open(&this.place_url.borrow(), button, this.closer());
         });
         // A link in the notes opens the same way the place and Join
         // rows do, not through GTK's own URI opener, which would skip
         // the `https:` check every other link in the popover keeps to.
-        this.notes_label.connect_activate_link(|label, link| {
-            open(link, label);
+        let closer = this.closer_handle();
+        this.notes_label.connect_activate_link(move |label, link| {
+            let closer = closer.clone();
+            open(link, label, move || closer.close());
             glib::Propagation::Stop
         });
         let weak = Rc::downgrade(&this);
@@ -546,7 +548,7 @@ impl EventPopover {
         this.join.connect_clicked(move |button| {
             let Some(this) = weak.upgrade() else { return };
             if let Some(link) = this.conference_url.borrow().as_deref() {
-                open(link, button);
+                open(link, button, this.closer());
             }
         });
         for (answer, button) in &this.answer_buttons {
@@ -941,10 +943,26 @@ impl EventPopover {
                 .build();
             crate::ui::name(&button, &attachments::open_words(file));
             let opened = file.clone();
-            button.connect_clicked(move |button| attachments::open(&opened, button));
+            let closer = self.closer_handle();
+            button.connect_clicked(move |button| {
+                let closer = closer.clone();
+                attachments::open(&opened, button, move || closer.close());
+            });
             self.files_box.append(&button);
         }
         self.files_box.set_visible(!files.is_empty());
+    }
+
+    fn closer_handle(&self) -> Closer {
+        Closer {
+            popover: self.popover.downgrade(),
+            note: self.note.downgrade(),
+        }
+    }
+
+    fn closer(&self) -> impl FnOnce() + 'static {
+        let closer = self.closer_handle();
+        move || closer.close()
     }
 
     /// Closes the popover, such as when the view's range changes under
@@ -969,15 +987,39 @@ impl EventPopover {
 
 /// Opens `link` in the browser, only when it is `https:`: a calendar
 /// event's link is whatever the organizer typed, and a `file:` or
-/// custom scheme must not open from a click on a meeting. The popover
-/// closes once the link is handed off.
-fn open(link: &str, from: &impl IsA<gtk::Widget>) {
+/// custom scheme must not open from a click on a meeting. `opened` runs
+/// once the desktop has taken the link.
+fn open(link: &str, from: &impl IsA<gtk::Widget>, opened: impl FnOnce() + 'static) {
     if !link.starts_with("https://") {
         return;
     }
     let window = from.as_ref().root().and_downcast::<gtk::Window>();
-    gtk::UriLauncher::new(link).launch(window.as_ref(), gio::Cancellable::NONE, |_| {});
-    attachments::close_popover_around(from);
+    gtk::UriLauncher::new(link).launch(window.as_ref(), gio::Cancellable::NONE, move |done| {
+        if done.is_ok() {
+            opened();
+        }
+    });
+}
+
+/// Closes the event popover after one of its links left for the browser
+/// or the meeting app. The popover has no autohide, so it stayed over
+/// the calendar once the other app took the screen. A note typed for the
+/// answer keeps it open, so the words are not lost.
+#[derive(Clone)]
+struct Closer {
+    popover: glib::WeakRef<gtk::Popover>,
+    note: glib::WeakRef<gtk::Entry>,
+}
+
+impl Closer {
+    fn close(&self) {
+        let typed = self.note.upgrade().is_some_and(|n| !n.text().trim().is_empty());
+        if let Some(popover) = self.popover.upgrade()
+            && !typed
+        {
+            popover.popdown();
+        }
+    }
 }
 
 fn icon_row(icon: &str, label: &gtk::Label) -> gtk::Box {
@@ -1037,6 +1079,48 @@ pub(crate) mod checks {
         the_block_keeps_its_tooltip_off_the_popover();
         a_closed_popover_leaves_presses_to_the_window();
         an_answer_nobody_will_hear_says_so();
+        a_link_closes_the_popover_unless_a_note_is_typed();
+    }
+
+    /// A link that left for the browser closes the popover, except when
+    /// a note for the answer is typed, which would be lost.
+    fn a_link_closes_the_popover_unless_a_note_is_typed() {
+        let window = gtk::Window::new();
+        let parent = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let anchor = gtk::Button::new();
+        parent.append(&anchor);
+        window.set_child(Some(&parent));
+        window.present();
+        let popover = EventPopover::new(&parent, &parent);
+        let o = Occurrence {
+            account_id: 1,
+            event: Arc::new(Event::default()),
+            start: 0,
+            end: 3_600_000,
+        };
+        let show = || {
+            popover.show(
+                anchor.upcast_ref(),
+                &o,
+                &Calendar::default(),
+                true,
+                |_, _| {},
+                None,
+                None,
+                None,
+            )
+        };
+        show();
+        assert!(popover.popover.is_visible());
+        popover.closer()();
+        assert!(!popover.popover.is_visible(), "the link closes the popover");
+
+        show();
+        popover.note.set_text("Running late");
+        popover.closer()();
+        assert!(popover.popover.is_visible(), "a typed note keeps it open");
+        popover.hide();
+        window.destroy();
     }
 
     /// A calendar account on a server that leaves replies to the client

@@ -122,26 +122,16 @@ pub fn share_note(file: &Attachment, has_guests: bool) -> Option<String> {
 }
 
 /// Opens `file` in the browser when its link is `https`. Anything else,
-/// such as a file still waiting to upload, opens nothing.
-pub fn open(file: &Attachment, from: &impl IsA<gtk::Widget>) {
+/// such as a file still waiting to upload, opens nothing. `opened` runs
+/// once the desktop has taken the link.
+pub fn open(file: &Attachment, from: &impl IsA<gtk::Widget>, opened: impl FnOnce() + 'static) {
     let Some(link) = file.link() else { return };
     let window = from.as_ref().root().and_downcast::<gtk::Window>();
-    gtk::UriLauncher::new(link).launch(window.as_ref(), gio::Cancellable::NONE, |_| {});
-    close_popover_around(from);
-}
-
-/// Closes the popover `from` sits in, if any. The event popover has no
-/// autohide, so it stayed over the calendar after the browser or the
-/// meeting app took the screen. The editor's rows sit in no popover, so
-/// the editor and its unsaved work stay open.
-pub(crate) fn close_popover_around(from: &impl IsA<gtk::Widget>) {
-    if let Some(popover) = from
-        .as_ref()
-        .ancestor(gtk::Popover::static_type())
-        .and_downcast::<gtk::Popover>()
-    {
-        popover.popdown();
-    }
+    gtk::UriLauncher::new(link).launch(window.as_ref(), gio::Cancellable::NONE, move |done| {
+        if done.is_ok() {
+            opened();
+        }
+    });
 }
 
 /// The words a screen reader hears for a row that opens `file`.
@@ -168,7 +158,7 @@ pub fn row(file: &Attachment) -> adw::ActionRow {
         row.set_tooltip_text(Some(&gettext("Open in Browser")));
         ui::describe(&row, &title(file), &open_words(file));
         let opened = file.clone();
-        row.connect_activated(move |row| open(&opened, row));
+        row.connect_activated(move |row| open(&opened, row, || {}));
     }
     row
 }
@@ -180,35 +170,6 @@ pub(crate) mod checks {
 
     pub fn run() {
         a_file_name_with_markup_characters_shows_as_written();
-        a_link_closes_the_popover_it_left_from();
-    }
-
-    /// A link opened from the event popover closes it; one opened from a
-    /// row outside any popover, as in the editor, closes nothing.
-    fn a_link_closes_the_popover_it_left_from() {
-        let holder = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let window = gtk::Window::builder().child(&holder).build();
-        let inside = gtk::Button::new();
-        let popover = gtk::Popover::builder().child(&inside).autohide(false).build();
-        popover.set_parent(&holder);
-        let other = gtk::Popover::builder().autohide(false).build();
-        other.set_parent(&holder);
-        window.present();
-        popover.popup();
-        other.popup();
-        assert!(popover.is_visible() && other.is_visible(), "both popovers show");
-
-        let outside = gtk::Button::new();
-        holder.append(&outside);
-        close_popover_around(&outside);
-        assert!(popover.is_visible(), "a row outside a popover closes none");
-
-        close_popover_around(&inside);
-        assert!(!popover.is_visible(), "the link's own popover closes");
-        assert!(other.is_visible(), "another popover stays open");
-        popover.unparent();
-        other.unparent();
-        window.destroy();
     }
 
     /// A row reads its title as Pango markup unless told otherwise, and a
