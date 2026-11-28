@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - Microsoft 365 messages open when Outlook asks the app to slow down, instead of staying blank.
+- Moving or renaming a folder keeps its Favorites and order, and the app no longer stops showing new mail and other changes afterwards until it restarts.
 - On macOS, Command+C copies selected message text, and the Copy menu item shows its shortcut.
 - A recipient chip no longer runs its background past its Remove button when a longer chip sits beside it.
 - Large unread counts are centered and easier to read on the inbox categories and the Mail and Calendar switch.
