@@ -970,7 +970,7 @@ impl EventPopover {
 /// Opens `link` in the browser, only when it is `https:`: a calendar
 /// event's link is whatever the organizer typed, and a `file:` or
 /// custom scheme must not open from a click on a meeting. The popover
-/// the link left from goes down with it, its part played out.
+/// closes once the link is handed off.
 fn open(link: &str, from: &impl IsA<gtk::Widget>) {
     if !link.starts_with("https://") {
         return;

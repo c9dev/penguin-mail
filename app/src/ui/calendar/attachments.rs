@@ -130,13 +130,10 @@ pub fn open(file: &Attachment, from: &impl IsA<gtk::Widget>) {
     close_popover_around(from);
 }
 
-/// Takes the popover the widget sits in down, when there is one. A link
-/// that left for the browser or the meeting app has played the
-/// popover's part out, and the popover, built without autohide so its
-/// rows answer while they are used, never closes on its own: it would
-/// stay over the view after the browser took the screen and the window
-/// fell behind it. The editor's rows find no popover and stay put,
-/// their work waits for the person.
+/// Closes the popover `from` sits in, if any. The event popover has no
+/// autohide, so it stayed over the calendar after the browser or the
+/// meeting app took the screen. The editor's rows sit in no popover, so
+/// the editor and its unsaved work stay open.
 pub(crate) fn close_popover_around(from: &impl IsA<gtk::Widget>) {
     if let Some(popover) = from
         .as_ref()
@@ -183,6 +180,33 @@ pub(crate) mod checks {
 
     pub fn run() {
         a_file_name_with_markup_characters_shows_as_written();
+        a_link_closes_the_popover_it_left_from();
+    }
+
+    /// A link opened from the event popover closes it; one opened from a
+    /// row outside any popover, as in the editor, closes nothing.
+    fn a_link_closes_the_popover_it_left_from() {
+        let holder = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let window = gtk::Window::builder().child(&holder).build();
+        let inside = gtk::Button::new();
+        let popover = gtk::Popover::builder().child(&inside).autohide(false).build();
+        popover.set_parent(&holder);
+        let other = gtk::Popover::builder().autohide(false).build();
+        other.set_parent(&holder);
+        popover.popup();
+        other.popup();
+
+        let outside = gtk::Button::new();
+        holder.append(&outside);
+        close_popover_around(&outside);
+        assert!(popover.is_visible(), "a row outside a popover closes none");
+
+        close_popover_around(&inside);
+        assert!(!popover.is_visible(), "the link's own popover closes");
+        assert!(other.is_visible(), "another popover stays open");
+        popover.unparent();
+        other.unparent();
+        window.destroy();
     }
 
     /// A row reads its title as Pango markup unless told otherwise, and a
