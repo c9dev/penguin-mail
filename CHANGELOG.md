@@ -8,7 +8,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.
+- On macOS, Command+C copies selected message text, and the Copy menu item shows its shortcut.
+- A recipient chip no longer runs its background past its Remove button when a longer chip sits beside it.
+- Large unread counts are centered and easier to read on the inbox categories and the Mail and Calendar switch.
 - Closing Customize Mailboxes releases its folder lists.
+- An open mail list updates its dates ("Yesterday", the weekday) when the day changes.
 - Smart mailboxes combining Gmail folders over IMAP include selected Trash and Junk messages and keep the newest matches when results are limited.
 - Renaming or moving IMAP folders preserves their Favorites, visibility and custom order, including nested folders.
 
@@ -19,8 +23,17 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
-- Notifications can show a message preview with a choice of length, and macOS can show the subject in bold, when enabled in Preferences.
+- Contacts is a third mode beside Mail and Calendar: one row per person across your accounts, VIPs and groups, people found only in mail, and duplicates you can merge within an account or link across accounts, with Undo for each change. You can add, edit and delete contacts with their groups, birthdays, addresses, websites, notes, custom fields and photos.
+- Accounts with no contacts server, such as plain IMAP and POP3, keep their contacts on this computer, and a Google account linked through GNOME Online Accounts reads its contacts over Google's CardDAV.
+- Turn Off Contacts for one account from its row or from the foot of its list. The app asks first, names the account, and offers Undo. Google accounts read through CardDAV keep their groups on this computer, because Google drops them, and keep a birthday without a year.
+- See your contacts' birthdays in the calendar, with the age they turn when the year is known.
+- Penguin Mail runs on Windows 10 and later: mail pages draw with WebView2, a tray icon keeps it working in the background, toast notifications carry their action buttons, the taskbar button shows the unread count, Preferences can start it at sign-in, and PGP and S/MIME work with Gpg4win installed.
+- On Windows, a per-user installer sets up the app, its Start Menu entry and its mail and calendar file associations, and removes all of it on uninstall.
+- On Windows, Penguin Mail updates itself from About, like on Linux, and brings its own spell checking dictionaries.
+- On Windows, assistant skills run their scripts inside a sandbox that opens only the skill's folder and a scratch folder to them, not your files.
 
+- Notifications can show a message preview with a choice of length, and macOS can show the subject in bold, when enabled in Preferences.
+- An open message saves itself to Drafts while you write, so closing the lid loses nothing. Writing preferences can turn this off.
 - Smart mailboxes can hide unread counts, count downloaded messages, or count matching messages on supported servers in the background.
 
 - Choose which mailboxes and accounts appear in the sidebar, reorder them, and name mailboxes in Favorites.
@@ -31,6 +44,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - IMAP accounts show only the folders you subscribe to, as Thunderbird does. Turn off Show Only Subscribed Folders in Preferences → Accounts to see every folder.
 - Subscribe to IMAP folders and unsubscribe from them in Manage Folders, in the account's menu in the sidebar.
 - Moving mail on an IMAP account offers the folders the sidebar shows, and its search finds every other folder on the server.
+- Drag a recipient from To, Cc or Bcc onto one of the other rows to move them there, or press the Menu key on a chip and choose Move to To, Cc or Bcc.
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
 
 ### Improved
