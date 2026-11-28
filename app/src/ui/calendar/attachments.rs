@@ -193,8 +193,10 @@ pub(crate) mod checks {
         popover.set_parent(&holder);
         let other = gtk::Popover::builder().autohide(false).build();
         other.set_parent(&holder);
+        window.present();
         popover.popup();
         other.popup();
+        assert!(popover.is_visible() && other.is_visible(), "both popovers show");
 
         let outside = gtk::Button::new();
         holder.append(&outside);
