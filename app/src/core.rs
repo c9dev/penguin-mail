@@ -653,11 +653,10 @@ impl Core {
         ) {
             return Err(err);
         }
-        // This runs on the GTK loop, which has no tokio context, and a store
-        // read starts a blocking task there: the lookup goes to the runtime.
-        let db = self.db.clone();
+        // This runs on the GTK loop, which has no tokio context, so the
+        // lookup goes through `read`, which runs it on the runtime.
         let provider = self
-            .call(async move { db.read(move |c| accounts::account(c, account_id)).await })
+            .read(move |c| accounts::account(c, account_id))
             .await
             .ok()
             .flatten()
