@@ -157,6 +157,8 @@ pub struct MainWindow {
     /// The About window while it is open, so an update's progress reaches
     /// its button.
     about: RefCell<Option<Rc<crate::ui::about::About>>>,
+    /// The Contacts space.
+    pub contacts: Rc<super::contacts::Contacts>,
     /// Preferences while it is open, so another press brings it back
     /// rather than stacking a second one.
     preferences: RefCell<Option<Rc<super::preferences::dialog::Dialog>>>,
@@ -721,6 +723,41 @@ impl MainWindow {
                 .build();
             spaces.add_named(&nav, Some("mail"));
             spaces.add_named(&calendar.page, Some("calendar"));
+            let contacts = {
+                let (search, open) = (weak.clone(), weak.clone());
+                super::contacts::Contacts::new(
+                    app,
+                    super::contacts::Hooks {
+                        search_mail: Box::new(move |addresses| {
+                            if let Some(win) = search.upgrade() {
+                                let terms: Vec<String> = addresses
+                                    .iter()
+                                    .map(|a| {
+                                        let a = a.replace('\\', "\\\\").replace('"', "\\\"");
+                                        format!("from:\"{a}\" OR to:\"{a}\"")
+                                    })
+                                    .collect();
+                                win.show_space(crate::settings::Space::Mail);
+                                win.search(terms.join(" OR "));
+                            }
+                        }),
+                        open_thread: Box::new(move |account_id, thread_id| {
+                            if let Some(win) = open.upgrade() {
+                                win.open_invitation_mail(account_id, thread_id);
+                            }
+                        }),
+                        birthdays_changed: Box::new({
+                            let calendar = Rc::downgrade(&calendar);
+                            move || {
+                                if let Some(calendar) = calendar.upgrade() {
+                                    calendar.contacts_changed();
+                                }
+                            }
+                        }),
+                    },
+                )
+            };
+            spaces.add_named(&contacts.page, Some("contacts"));
             let split = adw::OverlaySplitView::builder()
                 .sidebar_width_unit(adw::LengthUnit::Px)
                 .sidebar(&sidebar.page)
@@ -893,6 +930,7 @@ impl MainWindow {
                 // The window's buttons show in one header at a time, so
                 // the widest seen stands for them wherever they are.
                 let buttons = Cell::new(0);
+                let contacts_on = Rc::downgrade(app);
                 // The space needs the wider of the mail and the calendar,
                 // so switching between them leaves the panes where they
                 // are. The mail needs its list beside the conversation's
@@ -915,7 +953,15 @@ impl MainWindow {
                                 .upgrade()
                                 .map_or(0, |split| split.min_sidebar_width() as i32),
                         ),
-                        space: mail.max(calendar),
+                        // Contacts folds to its list alone, so it asks for
+                        // little and leaves the mailboxes in view.
+                        space: match contacts_on
+                            .upgrade()
+                            .is_some_and(|a| a.contacts_visible.get())
+                        {
+                            true => 340,
+                            false => mail.max(calendar),
+                        },
                         columns: mail,
                         controls: buttons.get(),
                         panel: panel
@@ -991,6 +1037,23 @@ impl MainWindow {
             {
                 window.set_default_size(width, height);
             }
+            // A Linux window manager fits a new window to the screen; on
+            // Windows nothing does, so a 1280x800 laptop would lose the
+            // window's right edge and its buttons under the taskbar.
+            #[cfg(windows)]
+            if let Some(monitor) = gtk::gdk::Display::default()
+                .and_then(|display| display.monitors().item(0))
+                .and_downcast::<gtk::gdk::Monitor>()
+            {
+                // Windows lists the primary monitor first, and places a new
+                // window a little in from the corner, so a tenth is kept free.
+                let area = gdk4_win32::Win32Monitor::workarea(&monitor);
+                let (width, height) = window.default_size();
+                window.set_default_size(
+                    width.min(area.width() * 9 / 10),
+                    height.min(area.height() * 9 / 10),
+                );
+            }
 
             let actions = gio::SimpleActionGroup::new();
             window.insert_action_group("win", Some(&actions));
@@ -1015,6 +1078,7 @@ impl MainWindow {
                 storage_banner_widgets: RefCell::new(HashMap::new()),
                 update_menu: gio::Menu::new(),
                 about: RefCell::new(None),
+                contacts,
                 preferences: RefCell::new(None),
                 stack,
                 split,
@@ -2280,6 +2344,8 @@ impl MainWindow {
     /// Draws the rows and open conversations again once the contact photos
     /// on disk are known, so they show faces instead of initials.
     fn contacts_loaded(self: &Rc<Self>) {
+        // Contacts tells the calendar itself when a birthday changed.
+        self.contacts.reload();
         self.list.photos_changed();
         self.reopen_for_photos();
     }
@@ -3752,6 +3818,7 @@ impl MainWindow {
         );
         first.append_item(&assistant);
         first.append(Some(&gettext("Check for Mail")), Some("win.check"));
+        first.append(Some(&gettext("Contacts")), Some("win.contacts"));
         first.append(Some(&gettext("Add Account…")), Some("win.add-account"));
         first.append(Some(&gettext("New Smart Mailbox…")), Some("win.smart-new"));
         first.append(Some(&gettext("Hide My Email…")), Some("win.hide-my-email"));
@@ -4013,7 +4080,9 @@ impl MainWindow {
     /// opens a thread by id, `MAILRS_DEMO_SEARCH` runs a search,
     /// `MAILRS_DEMO_COMPOSE=reply` opens a reply to the open thread,
     /// `MAILRS_DEMO_MESSAGE_MENU` right-clicks the message at that
-    /// position in the open thread, `MAILRS_DEMO_OFFLINE` shows the
+    /// position in the open thread, `MAILRS_DEMO_LOAD_IMAGES` presses the
+    /// remote-image banner's button for the open thread,
+    /// `MAILRS_DEMO_OFFLINE` shows the
     /// calendar's offline line as if a sync just failed,
     /// `MAILRS_DEMO_ADD_ACCOUNT` opens Add Account on one of its stages
     /// (see `ui::add_account::preview`), `MAILRS_DEMO_FIRST_RUN` shows the
@@ -4064,6 +4133,9 @@ impl MainWindow {
                                     && let Ok(position) = position.parse()
                                 {
                                     replier.conversation.ask_message_menu(position);
+                                }
+                                if std::env::var_os("MAILRS_DEMO_LOAD_IMAGES").is_some() {
+                                    replier.load_images_once(&replier.conversation);
                                 }
                                 if let Ok(index) = std::env::var("MAILRS_DEMO_OPEN_ATTACHMENT")
                                     && let Ok(index) = index.parse::<usize>()
@@ -4116,6 +4188,16 @@ impl MainWindow {
             Some(app) => app.settings_with(read),
             None => read(&Settings::default()),
         }
+    }
+
+    /// Shows the Contacts space.
+    fn show_contacts(self: &Rc<Self>) {
+        self.show_space(crate::settings::Space::Contacts);
+    }
+
+    /// A search key while Contacts shows: the contacts search takes it.
+    pub(super) fn contacts_page_key(self: &Rc<Self>, _name: &str) {
+        self.contacts.focus_search();
     }
 
     fn show_preferences(self: &Rc<Self>) {
@@ -4419,6 +4501,11 @@ impl MainWindow {
                 }
             }
             Effect::Contacts => {
+                if let Some(app) = self.app.upgrade() {
+                    self.accounts_for_calendar(&app.accounts());
+                }
+                self.contacts.reload();
+                self.calendar.contacts_changed();
                 self.list.photos_changed();
                 self.reopen_for_photos();
             }
@@ -4735,16 +4822,49 @@ fn sender_is_vip(view: &ConversationView, settings: &Settings) -> bool {
         .unwrap_or(false)
 }
 
-/// An attachment name that stays within the chosen folder.
+/// An attachment name that stays within the chosen folder on every
+/// system. The sender picks the name, so anything a path or a Windows
+/// file name cannot hold becomes `_`, a reserved device name such as
+/// `CON.txt` gets a `_` in front, and trailing dots and spaces go.
 fn attachment_name(name: &str) -> String {
-    let clean: String = name
+    if !cfg!(windows) {
+        let clean: String = name
+            .chars()
+            .map(|c| if c == '/' || c == '\0' { '_' } else { c })
+            .collect();
+        return if clean.trim().is_empty() || clean == "." || clean == ".." {
+            "attachment".into()
+        } else {
+            clean
+        };
+    }
+    // Windows reads a backslash and a drive colon as path, refuses the
+    // other five, drops trailing dots and spaces, and keeps device names.
+    let mapped: String = name
         .chars()
-        .map(|c| if c == '/' || c == '\0' { '_' } else { c })
+        .map(|c| {
+            if c.is_control() || "/\\:*?\"<>|".contains(c) {
+                '_'
+            } else {
+                c
+            }
+        })
         .collect();
-    if clean.trim().is_empty() || clean == "." || clean == ".." {
-        "attachment".into()
+    let clean = mapped.trim_end_matches(['.', ' ']);
+    if clean.trim().is_empty() {
+        return "attachment".into();
+    }
+    let stem = clean.split('.').next().unwrap_or_default().trim_end();
+    let reserved = matches!(
+        stem.to_ascii_uppercase().as_str(),
+        "CON" | "PRN" | "AUX" | "NUL"
+    ) || matches!(stem.as_bytes(), [a, b, c, b'1'..=b'9']
+        if [a, b, c].map(u8::to_ascii_uppercase) == *b"COM"
+            || [a, b, c].map(u8::to_ascii_uppercase) == *b"LPT");
+    if reserved {
+        format!("_{clean}")
     } else {
-        clean
+        clean.to_string()
     }
 }
 
@@ -4840,6 +4960,42 @@ fn arranged_room(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(not(windows))]
+    #[test]
+    fn attachment_names_stay_inside_the_folder_on_unix() {
+        for (given, kept) in [
+            ("a/b", "a_b"),
+            ("..\\x:y?", "..\\x:y?"),
+            (".", "attachment"),
+            ("..", "attachment"),
+            ("", "attachment"),
+        ] {
+            assert_eq!(attachment_name(given), kept, "{given}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn attachment_names_stay_inside_the_folder() {
+        for (given, kept) in [
+            ("..\\..\\x.bat", ".._.._x.bat"),
+            ("C:\\Windows\\x.bat", "C__Windows_x.bat"),
+            ("CON.txt", "_CON.txt"),
+            ("com1", "_com1"),
+            ("Lpt9.tar.gz", "_Lpt9.tar.gz"),
+            ("COM0.txt", "COM0.txt"),
+            ("abé", "abé"),
+            ("Re: Invoice?", "Re_ Invoice_"),
+            ("a/b", "a_b"),
+            (".", "attachment"),
+            ("..", "attachment"),
+            ("name. ", "name"),
+            ("", "attachment"),
+        ] {
+            assert_eq!(attachment_name(given), kept, "{given}");
+        }
+    }
 
     #[test]
     fn a_folder_on_a_folder_account_is_followed_when_opened() {
