@@ -2742,7 +2742,7 @@ msgstr "Marquer comme lu"
 
 #: app/src/notify.rs:63 app/src/ui/calendar/manage.rs:340
 #: app/src/ui/calendar/popover.rs:218 app/src/ui/calendar/popover.rs:220
-#: app/src/ui/calendar/popover.rs:763 app/src/ui/calendar/scope.rs:151
+#: app/src/ui/calendar/popover.rs:765 app/src/ui/calendar/scope.rs:151
 #: app/src/ui/conversation.rs:612 app/src/ui/hide_my_email.rs:574
 #: app/src/ui/hide_my_email.rs:604 app/src/ui/queued.rs:58
 #: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:129
@@ -6500,11 +6500,11 @@ msgstr "Les invités peuvent ouvrir ce fichier"
 msgid "Not shared with the guests"
 msgstr "Non partagé avec les invités"
 
-#: app/src/ui/calendar/attachments.rs:135
+#: app/src/ui/calendar/attachments.rs:140
 msgid "Open {file} in the browser"
 msgstr "Ouvrir {file} dans le navigateur"
 
-#: app/src/ui/calendar/attachments.rs:153 app/src/ui/calendar/popover.rs:940
+#: app/src/ui/calendar/attachments.rs:158 app/src/ui/calendar/popover.rs:942
 msgid "Open in Browser"
 msgstr "Ouvrir dans le navigateur"
 
@@ -6512,7 +6512,7 @@ msgstr "Ouvrir dans le navigateur"
 msgid "Waiting to be sent"
 msgstr "En attente d’envoi"
 
-#: app/src/ui/calendar/block.rs:571 app/src/ui/calendar/popover.rs:826
+#: app/src/ui/calendar/block.rs:571 app/src/ui/calendar/popover.rs:828
 msgid "Not answered yet"
 msgstr "Pas encore de réponse"
 
@@ -7409,11 +7409,11 @@ msgstr "Afficher la suite des notes"
 msgid "Show all"
 msgstr "Tout afficher"
 
-#: app/src/ui/calendar/popover.rs:300 app/src/ui/calendar/popover.rs:909
+#: app/src/ui/calendar/popover.rs:300 app/src/ui/calendar/popover.rs:911
 msgid "Show all guests"
 msgstr "Afficher tous les invités"
 
-#: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:828
+#: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:830
 #: app/src/ui/invitation.rs:326
 msgid "Answer"
 msgstr "Répondre"
@@ -7447,20 +7447,20 @@ msgstr "Proposer un nouvel horaire"
 msgid "Open the invitation in Mail"
 msgstr "Ouvrir l’invitation dans le courrier"
 
-#: app/src/ui/calendar/popover.rs:736
+#: app/src/ui/calendar/popover.rs:738
 msgid "{when}, {zone}"
 msgstr "{when}, {zone}"
 
-#: app/src/ui/calendar/popover.rs:748
+#: app/src/ui/calendar/popover.rs:750
 msgid "Birthday from your contacts. Edit the contact to change it."
 msgstr ""
 "Anniversaire tiré de vos contacts. Modifiez le contact pour le changer."
 
-#: app/src/ui/calendar/popover.rs:764
+#: app/src/ui/calendar/popover.rs:766
 msgid "Remove from My Calendar"
 msgstr "Retirer de mon agenda"
 
-#: app/src/ui/calendar/popover.rs:842
+#: app/src/ui/calendar/popover.rs:844
 msgid "Your answer"
 msgstr "Votre réponse"
 
