@@ -253,8 +253,9 @@ pub enum Write {
 impl Write {
     fn request(&self) -> BatchRequest {
         match self {
-            // Nothing reads the message these answer with; asking for the
-            // least keeps a batch of them small where Graph listens.
+            // Graph answers a move or an update with the whole message unless
+            // asked for the least, and twenty large ones passed the answer cap
+            // (seen on outlook.com, which honours the ask inside `$batch`).
             Write::Move { id, folder } => BatchRequest::new(
                 Method::Post,
                 format!("me/messages/{id}/move"),

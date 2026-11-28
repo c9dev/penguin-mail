@@ -305,8 +305,9 @@ async fn writes_go_as_one_batch_in_graphs_shapes() {
     }
 }
 
-/// Graph answers a move with the whole message. Twenty large ones are more
-/// than any single listing may take, and deleting them must still work.
+/// Graph answers a move with the whole message unless the entry asks for
+/// the least. Twenty large ones are more than one answer may take, so a
+/// batch of them works only because each move asks.
 #[tokio::test]
 async fn a_batch_of_large_moved_messages_is_not_refused() {
     let server = MockServer::start().await;
@@ -321,11 +322,18 @@ async fn a_batch_of_large_moved_messages_is_not_refused() {
                 .unwrap()
                 .iter()
                 .map(|r| {
-                    json!({
-                        "id": r["id"],
-                        "status": 201,
-                        "body": {"id": "moved", "body": {"contentType": "html", "content": body}},
-                    })
+                    let minimal = r["headers"]["Prefer"]
+                        .as_str()
+                        .is_some_and(|p| p.contains("return=minimal"));
+                    if minimal {
+                        json!({"id": r["id"], "status": 204})
+                    } else {
+                        json!({
+                            "id": r["id"],
+                            "status": 201,
+                            "body": {"id": "moved", "body": {"contentType": "html", "content": body}},
+                        })
+                    }
                 })
                 .collect();
             ResponseTemplate::new(200).set_body_json(json!({"responses": answers}))
