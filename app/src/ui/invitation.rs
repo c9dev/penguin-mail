@@ -183,6 +183,9 @@ pub struct EventCard {
     /// Set for a card in a window of its own that has no calendar to add
     /// to, where Add to Calendar has nothing to do and stays off.
     no_add: Cell<bool>,
+    /// Set for the card of a Calendar File window, which holds one file:
+    /// its events may have no id, and it never hands the file to the desktop.
+    file_owned: Cell<bool>,
     picker: gtk::DropDown,
     /// One check button per event of a file that holds several.
     events: gtk::Box,
@@ -570,6 +573,7 @@ impl EventCard {
             add,
             targets: RefCell::new(Vec::new()),
             no_add: Cell::new(false),
+            file_owned: Cell::new(false),
             picker,
             events,
             picks: RefCell::new(Vec::new()),
@@ -684,15 +688,12 @@ impl EventCard {
         still_showing(on_screen, uid)
     }
 
-    /// The same question a calendar's result asks: whether the card still
-    /// shows the invitation `uid` names, counting the events of a calendar
-    /// file, which often name no id, as naming themselves: the file's
-    /// window holds one card for one file, so a result the card still
-    /// shows can only be its own.
+    /// Like `shows`, for a calendar's result. The card of a Calendar File
+    /// window also matches an event with no id, since it holds one file.
     fn shows_target(&self, uid: &str) -> bool {
         let held = self.showing.borrow();
         let on_screen = held.as_ref().map(|showing| showing.invitation.uid.as_str());
-        still_shows_target(on_screen, uid)
+        still_shows_target(on_screen, uid, self.file_owned.get())
     }
 
     /// Says what else the user has on while this event runs.
@@ -830,8 +831,11 @@ impl EventCard {
         let button = calendar_button(showing);
         self.show_in_calendar
             .set_visible(button == CalendarButton::Show);
+        // A Calendar File window shows Add only for events it can add itself:
+        // handing the file to the desktop would hand it back to this app.
+        let hands_off = self.file_owned.get() && showing.invitation.card() != Card::Add;
         self.add
-            .set_visible(button == CalendarButton::Add && !self.no_add.get());
+            .set_visible(button == CalendarButton::Add && !self.no_add.get() && !hands_off);
         // Where the events go is asked only while Add to Calendar is the
         // button on offer, for a card that adds them.
         let adding = button == CalendarButton::Add && showing.invitation.card() == Card::Add;
@@ -893,6 +897,11 @@ impl EventCard {
     pub fn release_add(&self) {
         let free = self.picks.borrow().is_empty() || any_checked(&self.events);
         self.add.set_sensitive(free);
+    }
+
+    /// Marks this card as the one a Calendar File window owns.
+    pub fn own_by_file(&self) {
+        self.file_owned.set(true);
     }
 
     /// Takes Add to Calendar off the card, for a window that has no
@@ -980,6 +989,7 @@ impl EventCard {
             Some(target) if showing_adds(&self.showing) => {
                 (self.act)(Action::Import(picked, target))
             }
+            _ if self.file_owned.get() => {}
             _ => (self.act)(Action::AddToCalendar),
         }
     }
@@ -1175,16 +1185,14 @@ fn still_showing(on_screen: Option<&str>, uid: &str) -> bool {
     !uid.trim().is_empty() && on_screen == Some(uid)
 }
 
-/// Whether the calendars of one invitation belong to the one on screen,
-/// `on_screen` being the UID the card holds and `None` meaning no
-/// invitation is up. Unlike `still_showing` above, a nameless invitation
-/// matches: a calendar file's events often name no id, and one window
-/// holds one file, so the emptiness itself is how that file's results
-/// are told from another's, and a named one never lands on it. Nothing
-/// but a file's calendars and where its events went ever ask this; an
-/// answer keeps the stricter `still_showing`.
-fn still_shows_target(on_screen: Option<&str>, uid: &str) -> bool {
-    on_screen == Some(uid)
+/// Like `still_showing`, but `owned_by_file` lets an empty id match: the
+/// Calendar File window holds one file whose events may name no id. The mail
+/// window reuses its card across messages, so it keeps the strict rule.
+fn still_shows_target(on_screen: Option<&str>, uid: &str, owned_by_file: bool) -> bool {
+    match owned_by_file {
+        true => on_screen == Some(uid),
+        false => still_showing(on_screen, uid),
+    }
 }
 
 /// Whether the card holds a file that only describes events, which Add
@@ -1589,24 +1597,19 @@ mod tests {
 
     #[test]
     fn calendars_land_only_on_the_invitation_they_went_for() {
-        assert!(still_shows_target(
-            Some("design@example.com"),
-            "design@example.com"
-        ));
-        assert!(!still_shows_target(
-            Some("budget@example.com"),
-            "design@example.com"
-        ));
-        assert!(!still_shows_target(None, "design@example.com"));
-        assert!(!still_shows_target(Some("design@example.com"), ""));
-        assert!(!still_shows_target(Some(""), "design@example.com"));
+        for owned in [false, true] {
+            assert!(still_shows_target(Some("a@x"), "a@x", owned));
+            assert!(!still_shows_target(Some("b@x"), "a@x", owned));
+            assert!(!still_shows_target(None, "a@x", owned));
+            assert!(!still_shows_target(Some("a@x"), "", owned));
+        }
     }
 
     #[test]
-    fn a_file_with_no_ids_still_receives_its_calendars() {
-        assert!(still_shows_target(Some(""), ""));
-        assert!(still_shows_target(Some("   "), "   "));
-        assert!(!still_shows_target(None, ""));
+    fn only_a_calendar_file_window_matches_an_empty_id() {
+        assert!(still_shows_target(Some(""), "", true));
+        assert!(!still_shows_target(None, "", true));
+        assert!(!still_shows_target(Some(""), "", false));
     }
 
     #[test]

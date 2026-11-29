@@ -57,6 +57,8 @@ mod updates;
 
 type AppAction = Box<dyn Fn(&Rc<App>)>;
 
+type CalendarFile = (PathBuf, Option<(Option<std::time::SystemTime>, u64)>, glib::WeakRef<adw::Window>);
+
 pub struct App {
     pub gio: gio::Application,
     pub core: Rc<Core>,
@@ -117,10 +119,9 @@ pub struct App {
     /// A calendar file requested on the command line, opened on first
     /// activation.
     pending_file: RefCell<Option<crate::NamedFile>>,
-    /// The Calendar File window each open calendar file has, by its path,
-    /// so a file the desktop hands over twice comes up in the window it
-    /// already has instead of opening another.
-    calendar_files: RefCell<Vec<(PathBuf, glib::WeakRef<adw::Window>)>>,
+    /// The Calendar File windows: each file's canonical path, its modified
+    /// time and size when loaded, and its window.
+    calendar_files: RefCell<Vec<CalendarFile>>,
     /// Set once the Linux tray host appeared and the icon registered;
     /// Windows starts the icon unconditionally instead.
     #[cfg(not(windows))]

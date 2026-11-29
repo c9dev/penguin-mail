@@ -1014,11 +1014,11 @@ msgstr "{provider}에는 브라우저에서 로그인합니다"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "계속을 선택하면 브라우저에서 {provider} 로그인 페이지가 열립니다."
 
-#: app/src/app.rs:452
+#: app/src/app.rs:458
 msgid "Could not mark all mail as read: {reason}"
 msgstr "모든 메일을 읽음으로 표시할 수 없습니다: {reason}"
 
-#: app/src/app.rs:499
+#: app/src/app.rs:505
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5217,7 +5217,7 @@ msgstr "나중에"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1684
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
 msgid "Grant Access"
 msgstr "접근 권한 부여"
@@ -5536,7 +5536,7 @@ msgid "What it did"
 msgstr "수행한 작업"
 
 #: app/src/ui/assistant.rs:682 app/src/ui/calendar/words.rs:634
-#: app/src/ui/invitation.rs:1326
+#: app/src/ui/invitation.rs:1373
 msgid "You"
 msgstr "나"
 
@@ -7076,8 +7076,8 @@ msgstr "부재중"
 msgid "Could not save the event: {reason}"
 msgstr "일정을 저장할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:853
-#: app/src/ui/invitation.rs:998 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:868
+#: app/src/ui/invitation.rs:1035 app/src/ui/invitation/strip.rs:168
 msgid "Untitled event"
 msgstr "제목 없는 일정"
 
@@ -7126,7 +7126,7 @@ msgid "Show all guests"
 msgstr "모든 참석자 표시"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:828
-#: app/src/ui/invitation.rs:326
+#: app/src/ui/invitation.rs:329
 msgid "Answer"
 msgstr "응답"
 
@@ -7136,20 +7136,20 @@ msgid ""
 "answer."
 msgstr "이 캘린더 서버는 회신을 보내지 않아 주최자가 응답을 받지 못합니다."
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:337
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:340
 msgid "Add a note"
 msgstr "메모 추가"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:344
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:347
 msgid "Note with your answer"
 msgstr "응답에 메모 추가"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:345
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:348
 msgid "The organizer reads it with your answer"
 msgstr "주최자가 응답과 함께 읽습니다"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:379
+#: app/src/ui/invitation.rs:382
 msgid "Propose New Time"
 msgstr "새 시간 제안"
 
@@ -7492,7 +7492,7 @@ msgstr[0] "{count}명 중 {yes}명 수락"
 
 #. The calendar's popover words its people line the same way.
 #: app/src/ui/calendar/words.rs:263 app/src/ui/calendar/words.rs:638
-#: app/src/ui/invitation.rs:1248
+#: app/src/ui/invitation.rs:1295
 msgid "{name}, organizer"
 msgstr "{name}, 주최자"
 
@@ -9616,15 +9616,11 @@ msgstr "파일에 일정 없음"
 msgid "Penguin Mail found no event to add in it."
 msgstr "추가할 일정을 찾지 못했습니다."
 
-#: app/src/ui/ics_file.rs:131
-msgid "No app on this desktop opens calendar files"
-msgstr "이 데스크톱에 캘린더 파일을 여는 앱이 없습니다"
-
-#: app/src/ui/ics_file.rs:142
+#: app/src/ui/ics_file.rs:128
 msgid "A file has nobody to answer to"
 msgstr "파일에는 응답을 받을 사람이 없습니다"
 
-#: app/src/ui/ics_file.rs:179
+#: app/src/ui/ics_file.rs:168
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9633,21 +9629,20 @@ msgstr ""
 "일정을 추가할 수 있는 캘린더가 있는 계정이 없습니다. 캘린더가 있는 계정을 추"
 "가하거나 환경설정의 캘린더에서 활성화한 후 파일을 다시 여세요."
 
-#: app/src/ui/ics_file.rs:258
-msgid ""
-"Nothing in this file can be added, since its events have no id or start time"
-msgstr "일정에 ID나 시작 시간이 없어 추가할 수 없습니다"
+#: app/src/ui/ics_file.rs:250
+msgid "Nothing in this file can be added, since its events have no start time"
+msgstr "일정에 시작 시간이 없어 추가할 수 없습니다"
 
-#: app/src/ui/ics_file.rs:264
-msgid "Some events were left out, since they have no id or start time"
-msgstr "일부 일정에 ID나 시작 시간이 없어 제외했습니다"
+#: app/src/ui/ics_file.rs:256
+msgid "Some events were left out, since they have no start time"
+msgstr "일부 일정에 시작 시간이 없어 제외했습니다"
 
-#: app/src/ui/ics_file.rs:274
+#: app/src/ui/ics_file.rs:266
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "이 캘린더를 사용할 권한이 없습니다. 환경설정에서 허용하세요."
 
-#: app/src/ui/ics_file.rs:277
+#: app/src/ui/ics_file.rs:269
 msgid "Could not add to your calendar: {reason}"
 msgstr "캘린더에 추가할 수 없습니다: {reason}"
 
@@ -9655,159 +9650,159 @@ msgstr "캘린더에 추가할 수 없습니다: {reason}"
 msgid "{calendar} ({account})"
 msgstr "{calendar} ({account})"
 
-#: app/src/ui/invitation.rs:353
+#: app/src/ui/invitation.rs:356
 msgid "What the answer covers"
 msgstr "응답 적용 범위"
 
-#: app/src/ui/invitation.rs:355
+#: app/src/ui/invitation.rs:358
 msgid "This Event"
 msgstr "이 일정"
 
-#: app/src/ui/invitation.rs:360
+#: app/src/ui/invitation.rs:363
 msgid "All Events"
 msgstr "모든 일정"
 
-#: app/src/ui/invitation.rs:371
+#: app/src/ui/invitation.rs:374
 msgid "Add a Note"
 msgstr "메모 추가"
 
-#: app/src/ui/invitation.rs:394 app/src/ui/invitation.rs:399
+#: app/src/ui/invitation.rs:397 app/src/ui/invitation.rs:402
 msgid "More Answers"
 msgstr "응답 더 보기"
 
-#: app/src/ui/invitation.rs:405 app/src/ui/invitation.rs:410
+#: app/src/ui/invitation.rs:408 app/src/ui/invitation.rs:413
 msgid "Add to Calendar"
 msgstr "캘린더에 추가"
 
-#: app/src/ui/invitation.rs:418
+#: app/src/ui/invitation.rs:421
 msgid "Calendar to add to"
 msgstr "추가할 캘린더"
 
-#: app/src/ui/invitation.rs:419
+#: app/src/ui/invitation.rs:422
 msgid "The calendar the events go on"
 msgstr "일정을 추가할 캘린더"
 
-#: app/src/ui/invitation.rs:428
+#: app/src/ui/invitation.rs:431
 msgid "Events to add"
 msgstr "추가할 일정"
 
-#: app/src/ui/invitation.rs:433 app/src/ui/invitation.rs:439
+#: app/src/ui/invitation.rs:436 app/src/ui/invitation.rs:442
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "캘린더에 표시"
 
-#: app/src/ui/invitation.rs:489
+#: app/src/ui/invitation.rs:492
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr "이 일정을 캘린더에 표시하려면 권한이 필요합니다."
 
-#: app/src/ui/invitation.rs:909
+#: app/src/ui/invitation.rs:945
 msgid "Added to your calendar"
 msgstr "캘린더에 추가됨"
 
-#: app/src/ui/invitation.rs:911
+#: app/src/ui/invitation.rs:947
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "캘린더에 일정 {count}개 추가됨"
 
-#: app/src/ui/invitation.rs:916
+#: app/src/ui/invitation.rs:952
 msgid "Added to {calendar}"
 msgstr "{calendar}에 추가됨"
 
-#: app/src/ui/invitation.rs:918
+#: app/src/ui/invitation.rs:954
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{calendar}에 일정 {count}개 추가됨"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1008
+#: app/src/ui/invitation.rs:1045
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "일정 {count}개"
 
-#: app/src/ui/invitation.rs:1088
+#: app/src/ui/invitation.rs:1125
 msgid "Pick a Time…"
 msgstr "시간 선택…"
 
-#: app/src/ui/invitation.rs:1131
+#: app/src/ui/invitation.rs:1168
 msgid "No reply yet"
 msgstr "아직 회신 없음"
 
-#: app/src/ui/invitation.rs:1201
+#: app/src/ui/invitation.rs:1248
 msgid "Half an Hour Later"
 msgstr "30분 후"
 
-#: app/src/ui/invitation.rs:1204
+#: app/src/ui/invitation.rs:1251
 msgid "An Hour Later"
 msgstr "1시간 후"
 
-#: app/src/ui/invitation.rs:1206
+#: app/src/ui/invitation.rs:1253
 msgid "Same Time Tomorrow"
 msgstr "내일 같은 시간"
 
-#: app/src/ui/invitation.rs:1210
+#: app/src/ui/invitation.rs:1257
 msgid "Same Time Next Week"
 msgstr "다음 주 같은 시간"
 
-#: app/src/ui/invitation.rs:1225
+#: app/src/ui/invitation.rs:1272
 msgid "You have {event} then"
 msgstr "해당 시간에 {event} 일정이 있습니다"
 
-#: app/src/ui/invitation.rs:1227
+#: app/src/ui/invitation.rs:1274
 msgid "You have {event} and {other} then"
 msgstr "해당 시간에 {event} 및 {other} 일정이 있습니다"
 
-#: app/src/ui/invitation.rs:1231
+#: app/src/ui/invitation.rs:1278
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "해당 시간에 {event} 외 {count}개 일정이 있습니다"
 
-#: app/src/ui/invitation.rs:1244
+#: app/src/ui/invitation.rs:1291
 msgid "Reply to the invitation from {organizer}"
 msgstr "{organizer}의 초대에 응답"
 
-#: app/src/ui/invitation.rs:1352
+#: app/src/ui/invitation.rs:1399
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count}명 수락"
 
-#: app/src/ui/invitation.rs:1360
+#: app/src/ui/invitation.rs:1407
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count}명 거절"
 
-#: app/src/ui/invitation.rs:1368
+#: app/src/ui/invitation.rs:1415
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count}명 미정"
 
-#: app/src/ui/invitation.rs:1376
+#: app/src/ui/invitation.rs:1423
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count}명 응답 대기"
 
-#: app/src/ui/invitation.rs:1384
+#: app/src/ui/invitation.rs:1431
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "참석자 {count}명"
 
-#: app/src/ui/invitation.rs:1390
+#: app/src/ui/invitation.rs:1437
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1400
+#: app/src/ui/invitation.rs:1447
 msgid "This meeting moved from {when}"
 msgstr "회의 시간이 {when}에서 변경되었습니다"
 
-#: app/src/ui/invitation.rs:1403
+#: app/src/ui/invitation.rs:1450
 msgid "The organizer changed this meeting"
 msgstr "주최자가 이 회의를 변경했습니다"
 
-#: app/src/ui/invitation.rs:1404
+#: app/src/ui/invitation.rs:1451
 msgid "The organizer canceled this meeting"
 msgstr "주최자가 이 회의를 취소했습니다"
 
-#: app/src/ui/invitation.rs:1405
+#: app/src/ui/invitation.rs:1452
 msgid "This meeting is canceled"
 msgstr "취소된 회의입니다"
 
@@ -13315,23 +13310,23 @@ msgid "{date} · {age} year old"
 msgid_plural "{date} · {age} years old"
 msgstr[0] "{date} · {age}세"
 
-#: domain/src/invitation.rs:84
+#: domain/src/invitation.rs:85
 msgid "Yes"
 msgstr "예"
 
-#: domain/src/invitation.rs:85
+#: domain/src/invitation.rs:86
 msgid "No"
 msgstr "아니요"
 
-#: domain/src/invitation.rs:86 domain/src/invitation.rs:95
+#: domain/src/invitation.rs:87 domain/src/invitation.rs:96
 msgid "Maybe"
 msgstr "미정"
 
-#: domain/src/invitation.rs:93
+#: domain/src/invitation.rs:94
 msgid "Going"
 msgstr "참석"
 
-#: domain/src/invitation.rs:94
+#: domain/src/invitation.rs:95
 msgid "Not going"
 msgstr "불참"
 
@@ -14515,6 +14510,9 @@ msgstr "스팸 아님으로 표시"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}(으)로 이동"
+
+#~ msgid "No app on this desktop opens calendar files"
+#~ msgstr "이 데스크톱에 캘린더 파일을 여는 앱이 없습니다"
 
 #~ msgid ""
 #~ "Custom field names must be uppercase X- names using letters, numbers, and "

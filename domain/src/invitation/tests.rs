@@ -1005,3 +1005,14 @@ fn an_event_from_a_file_with_no_uid_takes_an_id_from_its_details() {
         .expect("an event");
     assert_ne!(added.uid, moved.uid);
 }
+
+#[test]
+fn a_made_id_follows_the_repeat_rules_but_not_the_description() {
+    let text = ticket(None).replace("UID:ticket-4471@rail.example\r\n", "");
+    let id = |text: &str| read(text).unwrap().to_event("primary", "UTC").unwrap().uid;
+    let weekly = text.replace("SUMMARY", "RRULE:FREQ=WEEKLY\r\nSUMMARY");
+    let daily = text.replace("SUMMARY", "RRULE:FREQ=DAILY\r\nSUMMARY");
+    assert_ne!(id(&weekly), id(&daily));
+    let described = text.replace("SUMMARY", "DESCRIPTION:new text\r\nSUMMARY");
+    assert_eq!(id(&text), id(&described));
+}

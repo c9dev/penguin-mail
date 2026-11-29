@@ -1045,11 +1045,11 @@ msgstr "{provider} menggunakan peramban Anda untuk masuk"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Lanjutkan membuka halaman masuk {provider} di peramban Anda."
 
-#: app/src/app.rs:452
+#: app/src/app.rs:458
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tidak dapat menandai semua email sebagai sudah dibaca: {reason}"
 
-#: app/src/app.rs:499
+#: app/src/app.rs:505
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5382,7 +5382,7 @@ msgstr "Nanti Saja"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1684
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
 msgid "Grant Access"
 msgstr "Berikan Akses"
@@ -5704,7 +5704,7 @@ msgid "What it did"
 msgstr "Tindakan yang dilakukan"
 
 #: app/src/ui/assistant.rs:682 app/src/ui/calendar/words.rs:634
-#: app/src/ui/invitation.rs:1326
+#: app/src/ui/invitation.rs:1373
 msgid "You"
 msgstr "Anda"
 
@@ -7275,8 +7275,8 @@ msgstr "Di Luar Kantor"
 msgid "Could not save the event: {reason}"
 msgstr "Tidak dapat menyimpan acara: {reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:853
-#: app/src/ui/invitation.rs:998 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:868
+#: app/src/ui/invitation.rs:1035 app/src/ui/invitation/strip.rs:168
 msgid "Untitled event"
 msgstr "Acara tanpa judul"
 
@@ -7325,7 +7325,7 @@ msgid "Show all guests"
 msgstr "Tampilkan semua tamu"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:828
-#: app/src/ui/invitation.rs:326
+#: app/src/ui/invitation.rs:329
 msgid "Answer"
 msgstr "Jawab"
 
@@ -7337,20 +7337,20 @@ msgstr ""
 "Server kalender ini tidak mengirim balasan, sehingga penyelenggara tidak "
 "akan menerima jawaban Anda."
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:337
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:340
 msgid "Add a note"
 msgstr "Tambahkan catatan"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:344
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:347
 msgid "Note with your answer"
 msgstr "Catatan bersama jawaban Anda"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:345
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:348
 msgid "The organizer reads it with your answer"
 msgstr "Penyelenggara membacanya bersama jawaban Anda"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:379
+#: app/src/ui/invitation.rs:382
 msgid "Propose New Time"
 msgstr "Usulkan Waktu Baru"
 
@@ -7696,7 +7696,7 @@ msgstr[1] "{yes} dari {count} menyatakan ya"
 
 #. The calendar's popover words its people line the same way.
 #: app/src/ui/calendar/words.rs:263 app/src/ui/calendar/words.rs:638
-#: app/src/ui/invitation.rs:1248
+#: app/src/ui/invitation.rs:1295
 msgid "{name}, organizer"
 msgstr "{name}, penyelenggara"
 
@@ -9856,15 +9856,11 @@ msgstr "Tidak Ada Acara dalam Berkas Ini"
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail tidak menemukan acara untuk ditambahkan di dalamnya."
 
-#: app/src/ui/ics_file.rs:131
-msgid "No app on this desktop opens calendar files"
-msgstr "Tidak ada aplikasi di desktop ini yang membuka berkas kalender"
-
-#: app/src/ui/ics_file.rs:142
+#: app/src/ui/ics_file.rs:128
 msgid "A file has nobody to answer to"
 msgstr "Berkas tidak memiliki pihak untuk dikirimi jawaban"
 
-#: app/src/ui/ics_file.rs:179
+#: app/src/ui/ics_file.rs:168
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9874,25 +9870,24 @@ msgstr ""
 "Penguin Mail. Tambahkan akun dengan kalender, atau aktifkan kalender di "
 "Preferensi, bagian Kalender, lalu buka berkas lagi."
 
-#: app/src/ui/ics_file.rs:258
-msgid ""
-"Nothing in this file can be added, since its events have no id or start time"
+#: app/src/ui/ics_file.rs:250
+msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "Tidak ada yang dapat ditambahkan dari berkas ini karena acaranya tidak "
-"memiliki ID atau waktu mulai"
+"memiliki waktu mulai"
 
-#: app/src/ui/ics_file.rs:264
-msgid "Some events were left out, since they have no id or start time"
-msgstr "Beberapa acara diabaikan karena tidak memiliki ID atau waktu mulai"
+#: app/src/ui/ics_file.rs:256
+msgid "Some events were left out, since they have no start time"
+msgstr "Beberapa acara diabaikan karena tidak memiliki waktu mulai"
 
-#: app/src/ui/ics_file.rs:274
+#: app/src/ui/ics_file.rs:266
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Penguin Mail tidak memiliki izin menggunakan kalender ini. Izinkan di "
 "Preferensi."
 
-#: app/src/ui/ics_file.rs:277
+#: app/src/ui/ics_file.rs:269
 msgid "Could not add to your calendar: {reason}"
 msgstr "Tidak dapat menambahkan ke kalender Anda: {reason}"
 
@@ -9900,66 +9895,66 @@ msgstr "Tidak dapat menambahkan ke kalender Anda: {reason}"
 msgid "{calendar} ({account})"
 msgstr "{calendar} ({account})"
 
-#: app/src/ui/invitation.rs:353
+#: app/src/ui/invitation.rs:356
 msgid "What the answer covers"
 msgstr "Cakupan jawaban"
 
-#: app/src/ui/invitation.rs:355
+#: app/src/ui/invitation.rs:358
 msgid "This Event"
 msgstr "Acara Ini"
 
-#: app/src/ui/invitation.rs:360
+#: app/src/ui/invitation.rs:363
 msgid "All Events"
 msgstr "Semua Acara"
 
-#: app/src/ui/invitation.rs:371
+#: app/src/ui/invitation.rs:374
 msgid "Add a Note"
 msgstr "Tambahkan Catatan"
 
-#: app/src/ui/invitation.rs:394 app/src/ui/invitation.rs:399
+#: app/src/ui/invitation.rs:397 app/src/ui/invitation.rs:402
 msgid "More Answers"
 msgstr "Jawaban Lainnya"
 
-#: app/src/ui/invitation.rs:405 app/src/ui/invitation.rs:410
+#: app/src/ui/invitation.rs:408 app/src/ui/invitation.rs:413
 msgid "Add to Calendar"
 msgstr "Tambahkan ke Kalender"
 
-#: app/src/ui/invitation.rs:418
+#: app/src/ui/invitation.rs:421
 msgid "Calendar to add to"
 msgstr "Kalender tujuan"
 
-#: app/src/ui/invitation.rs:419
+#: app/src/ui/invitation.rs:422
 msgid "The calendar the events go on"
 msgstr "Kalender tempat acara ditambahkan"
 
-#: app/src/ui/invitation.rs:428
+#: app/src/ui/invitation.rs:431
 msgid "Events to add"
 msgstr "Acara yang akan ditambahkan"
 
-#: app/src/ui/invitation.rs:433 app/src/ui/invitation.rs:439
+#: app/src/ui/invitation.rs:436 app/src/ui/invitation.rs:442
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "Tampilkan di Kalender"
 
-#: app/src/ui/invitation.rs:489
+#: app/src/ui/invitation.rs:492
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr "Penguin Mail memerlukan izin untuk menampilkan acara ini di Kalender."
 
-#: app/src/ui/invitation.rs:909
+#: app/src/ui/invitation.rs:945
 msgid "Added to your calendar"
 msgstr "Ditambahkan ke kalender Anda"
 
-#: app/src/ui/invitation.rs:911
+#: app/src/ui/invitation.rs:947
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} acara ditambahkan ke kalender Anda"
 msgstr[1] "{count} acara ditambahkan ke kalender Anda"
 
-#: app/src/ui/invitation.rs:916
+#: app/src/ui/invitation.rs:952
 msgid "Added to {calendar}"
 msgstr "Ditambahkan ke {calendar}"
 
-#: app/src/ui/invitation.rs:918
+#: app/src/ui/invitation.rs:954
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} acara ditambahkan ke {calendar}"
@@ -9967,101 +9962,101 @@ msgstr[1] "{count} acara ditambahkan ke {calendar}"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1008
+#: app/src/ui/invitation.rs:1045
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "{count} acara"
 msgstr[1] "{count} acara"
 
-#: app/src/ui/invitation.rs:1088
+#: app/src/ui/invitation.rs:1125
 msgid "Pick a Time…"
 msgstr "Pilih Waktu…"
 
-#: app/src/ui/invitation.rs:1131
+#: app/src/ui/invitation.rs:1168
 msgid "No reply yet"
 msgstr "Belum ada balasan"
 
-#: app/src/ui/invitation.rs:1201
+#: app/src/ui/invitation.rs:1248
 msgid "Half an Hour Later"
 msgstr "Setengah Jam Kemudian"
 
-#: app/src/ui/invitation.rs:1204
+#: app/src/ui/invitation.rs:1251
 msgid "An Hour Later"
 msgstr "Satu Jam Kemudian"
 
-#: app/src/ui/invitation.rs:1206
+#: app/src/ui/invitation.rs:1253
 msgid "Same Time Tomorrow"
 msgstr "Waktu yang Sama Besok"
 
-#: app/src/ui/invitation.rs:1210
+#: app/src/ui/invitation.rs:1257
 msgid "Same Time Next Week"
 msgstr "Waktu yang Sama Minggu Depan"
 
-#: app/src/ui/invitation.rs:1225
+#: app/src/ui/invitation.rs:1272
 msgid "You have {event} then"
 msgstr "Anda memiliki {event} pada waktu itu"
 
-#: app/src/ui/invitation.rs:1227
+#: app/src/ui/invitation.rs:1274
 msgid "You have {event} and {other} then"
 msgstr "Anda memiliki {event} dan {other} pada waktu itu"
 
-#: app/src/ui/invitation.rs:1231
+#: app/src/ui/invitation.rs:1278
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "Anda memiliki {event} dan {count} lainnya pada waktu itu"
 msgstr[1] "Anda memiliki {event} dan {count} lainnya pada waktu itu"
 
-#: app/src/ui/invitation.rs:1244
+#: app/src/ui/invitation.rs:1291
 msgid "Reply to the invitation from {organizer}"
 msgstr "Balas undangan dari {organizer}"
 
-#: app/src/ui/invitation.rs:1352
+#: app/src/ui/invitation.rs:1399
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} ya"
 msgstr[1] "{count} ya"
 
-#: app/src/ui/invitation.rs:1360
+#: app/src/ui/invitation.rs:1407
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} tidak"
 msgstr[1] "{count} tidak"
 
-#: app/src/ui/invitation.rs:1368
+#: app/src/ui/invitation.rs:1415
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} mungkin"
 msgstr[1] "{count} mungkin"
 
-#: app/src/ui/invitation.rs:1376
+#: app/src/ui/invitation.rs:1423
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} menunggu"
 msgstr[1] "{count} menunggu"
 
-#: app/src/ui/invitation.rs:1384
+#: app/src/ui/invitation.rs:1431
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} tamu"
 msgstr[1] "{count} tamu"
 
-#: app/src/ui/invitation.rs:1390
+#: app/src/ui/invitation.rs:1437
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1400
+#: app/src/ui/invitation.rs:1447
 msgid "This meeting moved from {when}"
 msgstr "Rapat ini dipindahkan dari {when}"
 
-#: app/src/ui/invitation.rs:1403
+#: app/src/ui/invitation.rs:1450
 msgid "The organizer changed this meeting"
 msgstr "Penyelenggara mengubah rapat ini"
 
-#: app/src/ui/invitation.rs:1404
+#: app/src/ui/invitation.rs:1451
 msgid "The organizer canceled this meeting"
 msgstr "Penyelenggara membatalkan rapat ini"
 
-#: app/src/ui/invitation.rs:1405
+#: app/src/ui/invitation.rs:1452
 msgid "This meeting is canceled"
 msgstr "Rapat ini dibatalkan"
 
@@ -13674,23 +13669,23 @@ msgid_plural "{date} · {age} years old"
 msgstr[0] "{date} · berusia {age} tahun"
 msgstr[1] "{date} · berusia {age} tahun"
 
-#: domain/src/invitation.rs:84
+#: domain/src/invitation.rs:85
 msgid "Yes"
 msgstr "Ya"
 
-#: domain/src/invitation.rs:85
+#: domain/src/invitation.rs:86
 msgid "No"
 msgstr "Tidak"
 
-#: domain/src/invitation.rs:86 domain/src/invitation.rs:95
+#: domain/src/invitation.rs:87 domain/src/invitation.rs:96
 msgid "Maybe"
 msgstr "Mungkin"
 
-#: domain/src/invitation.rs:93
+#: domain/src/invitation.rs:94
 msgid "Going"
 msgstr "Hadir"
 
-#: domain/src/invitation.rs:94
+#: domain/src/invitation.rs:95
 msgid "Not going"
 msgstr "Tidak hadir"
 
@@ -14899,6 +14894,9 @@ msgstr "Tandai bukan spam"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Pindahkan ke {folder}"
+
+#~ msgid "No app on this desktop opens calendar files"
+#~ msgstr "Tidak ada aplikasi di desktop ini yang membuka berkas kalender"
 
 #~ msgid ""
 #~ "Custom field names must be uppercase X- names using letters, numbers, and "

@@ -1007,6 +1007,27 @@ async fn a_file_with_no_ids_adds_and_reopens_as_one() {
     );
 }
 
+/// Two identical events with no id are one event, and the count says so.
+#[tokio::test]
+async fn identical_events_in_one_file_count_once() {
+    let h = harness().await;
+    h.fake
+        .with(|s| s.calendars = vec![cal("primary", "Personal", Access::Owner)]);
+    let (calendar, copy) = calendar_with_copy(&h);
+    copy.refresh(h.account_id, NINE).await.unwrap();
+    let twice = [ticket("", "Outbound"), ticket("", "Outbound")];
+
+    let added = calendar
+        .import(h.account_id, None, &twice)
+        .await
+        .unwrap()
+        .done()
+        .unwrap();
+
+    assert_eq!(added.spots.len(), 1);
+    assert_eq!(added.skipped, 0);
+}
+
 #[tokio::test]
 async fn a_file_with_two_events_adds_both_to_the_calendar_picked() {
     let h = harness().await;
