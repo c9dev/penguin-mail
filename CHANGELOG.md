@@ -31,6 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The main window reopens at the size you left it, and maximized if it was, cut down to fit the screen.
 - The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.
 - Paste clipboard images into a draft with Paste or Cmd/Ctrl+V, and open attached files from their rows before sending.
 - Deleting a conversation from a smart mailbox asks before also moving matching sent messages to Trash, with a separate remember choice for each smart mailbox.

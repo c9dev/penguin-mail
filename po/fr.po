@@ -4242,8 +4242,8 @@ msgstr "Ce compte n’est pas connecté."
 msgid "Could not save: {reason}"
 msgstr "Impossible d’enregistrer : {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3069
-#: app/src/ui/window.rs:3092
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3084
+#: app/src/ui/window.rs:3107
 msgid "Could not open the draft: {reason}"
 msgstr "Impossible d’ouvrir le brouillon : {reason}"
 
@@ -4511,7 +4511,7 @@ msgid "Set up a different project"
 msgstr "Configurer un autre projet"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3422
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3437
 msgid "Set up your own Google project"
 msgstr "Configurer votre propre projet Google"
 
@@ -4579,7 +4579,7 @@ msgstr "Plus petit que {size}"
 msgid "Larger than {size}"
 msgstr "Plus grand que {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:969
+#: app/src/rules.rs:251 app/src/settings/mod.rs:998
 msgid "All mail"
 msgstr "Tout le courrier"
 
@@ -4665,7 +4665,7 @@ msgstr "Agenda"
 #: app/src/ui/contacts_prefs.rs:285 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:504 app/src/ui/sidebar.rs:566
 #: app/src/ui/sidebar.rs:918 app/src/ui/sidebar.rs:1944
-#: app/src/ui/window.rs:3821
+#: app/src/ui/window.rs:3846
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -4681,233 +4681,233 @@ msgstr "Sur cet ordinateur, tant que Penguin Mail est ouvert"
 msgid "On the server"
 msgstr "Sur le serveur"
 
-#: app/src/settings/mod.rs:234 app/src/settings/mod.rs:443
-#: app/src/settings/mod.rs:879 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:237 app/src/settings/mod.rs:446
+#: app/src/settings/mod.rs:908 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1185
 msgid "Off"
 msgstr "Désactivé"
 
-#: app/src/settings/mod.rs:235
+#: app/src/settings/mod.rs:238
 msgid "Local Server"
 msgstr "Serveur local"
 
-#: app/src/settings/mod.rs:236
+#: app/src/settings/mod.rs:239
 msgid "Anthropic API"
 msgstr "API Anthropic"
 
-#: app/src/settings/mod.rs:237
+#: app/src/settings/mod.rs:240
 msgid "Claude Subscription"
 msgstr "Abonnement Claude"
 
-#: app/src/settings/mod.rs:262 app/src/ui/window.rs:3814
-#: app/src/ui/window.rs:3903
+#: app/src/settings/mod.rs:265 app/src/ui/window.rs:3839
+#: app/src/ui/window.rs:3928
 msgid "Assistant"
 msgstr "Assistant"
 
-#: app/src/settings/mod.rs:263 app/src/ui/preferences.rs:233
+#: app/src/settings/mod.rs:266 app/src/ui/preferences.rs:233
 msgid "Translation"
 msgstr "Traduction"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:267
+#: app/src/settings/mod.rs:270
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Désabonnement"
 
-#: app/src/settings/mod.rs:273
+#: app/src/settings/mod.rs:276
 msgid "Answers questions and acts on your mail"
 msgstr "Répond aux questions et agit sur votre courrier"
 
-#: app/src/settings/mod.rs:274
+#: app/src/settings/mod.rs:277
 msgid "Translates a message when you ask"
 msgstr "Traduit un message à votre demande"
 
-#: app/src/settings/mod.rs:276
+#: app/src/settings/mod.rs:279
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Lit la page de désabonnement d’une lettre d’information quand les règles n’y "
 "arrivent pas"
 
-#: app/src/settings/mod.rs:314
+#: app/src/settings/mod.rs:317
 msgid "Same as the Assistant"
 msgstr "Comme l’assistant"
 
-#: app/src/settings/mod.rs:444
+#: app/src/settings/mod.rs:447
 msgid "Claude's own only"
 msgstr "Celle de Claude uniquement"
 
-#: app/src/settings/mod.rs:445
+#: app/src/settings/mod.rs:448
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:446
+#: app/src/settings/mod.rs:449
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:447
+#: app/src/settings/mod.rs:450
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:628
+#: app/src/settings/mod.rs:657
 msgid "Rich text"
 msgstr "Texte enrichi"
 
-#: app/src/settings/mod.rs:629
+#: app/src/settings/mod.rs:658
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:648 app/src/settings/mod.rs:670
+#: app/src/settings/mod.rs:677 app/src/settings/mod.rs:699
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Automatique"
 
-#: app/src/settings/mod.rs:649 app/src/ui/calendar/editor.rs:2161
+#: app/src/settings/mod.rs:678 app/src/ui/calendar/editor.rs:2161
 msgid "Monday"
 msgstr "Lundi"
 
-#: app/src/settings/mod.rs:650 app/src/ui/calendar/editor.rs:2167
+#: app/src/settings/mod.rs:679 app/src/ui/calendar/editor.rs:2167
 msgid "Sunday"
 msgstr "Dimanche"
 
-#: app/src/settings/mod.rs:671
+#: app/src/settings/mod.rs:700
 msgid "12-hour (AM/PM)"
 msgstr "12 heures (AM/PM)"
 
-#: app/src/settings/mod.rs:672
+#: app/src/settings/mod.rs:701
 msgid "24-hour"
 msgstr "24 heures"
 
-#: app/src/settings/mod.rs:710
+#: app/src/settings/mod.rs:739
 msgid "When opened"
 msgstr "À l’ouverture"
 
-#: app/src/settings/mod.rs:711
+#: app/src/settings/mod.rs:740
 msgid "After 2 seconds"
 msgstr "Après 2 secondes"
 
-#: app/src/settings/mod.rs:712
+#: app/src/settings/mod.rs:741
 msgid "Only when I choose"
 msgstr "Seulement quand je le choisis"
 
-#: app/src/settings/mod.rs:728 app/src/settings/mod.rs:746
+#: app/src/settings/mod.rs:757 app/src/settings/mod.rs:775
 msgid "Ask each time"
 msgstr "Demander à chaque fois"
 
-#: app/src/settings/mod.rs:729
+#: app/src/settings/mod.rs:758
 msgid "Always load"
 msgstr "Toujours charger"
 
-#: app/src/settings/mod.rs:747
+#: app/src/settings/mod.rs:776
 msgid "Never ask"
 msgstr "Ne jamais demander"
 
-#: app/src/settings/mod.rs:774
+#: app/src/settings/mod.rs:803
 msgid "No Preview"
 msgstr "Pas d’aperçu"
 
-#: app/src/settings/mod.rs:775
+#: app/src/settings/mod.rs:804
 msgid "1 Line"
 msgstr "1 ligne"
 
-#: app/src/settings/mod.rs:776
+#: app/src/settings/mod.rs:805
 msgid "2 Lines"
 msgstr "2 lignes"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:832
 msgid "Short (80 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:833
 msgid "Medium (140 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:834
 msgid "Long (280 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:868
 msgid "Small"
 msgstr "Petite"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:869
 msgid "Default"
 msgstr "Par défaut"
 
-#: app/src/settings/mod.rs:841
+#: app/src/settings/mod.rs:870
 msgid "Large"
 msgstr "Grande"
 
-#: app/src/settings/mod.rs:842
+#: app/src/settings/mod.rs:871
 msgid "Larger"
 msgstr "Plus grande"
 
-#: app/src/settings/mod.rs:880
+#: app/src/settings/mod.rs:909
 msgid "5 seconds"
 msgstr "5 secondes"
 
-#: app/src/settings/mod.rs:881
+#: app/src/settings/mod.rs:910
 msgid "10 seconds"
 msgstr "10 secondes"
 
-#: app/src/settings/mod.rs:882
+#: app/src/settings/mod.rs:911
 msgid "20 seconds"
 msgstr "20 secondes"
 
-#: app/src/settings/mod.rs:883
+#: app/src/settings/mod.rs:912
 msgid "30 seconds"
 msgstr "30 secondes"
 
-#: app/src/settings/mod.rs:900
+#: app/src/settings/mod.rs:929
 msgid "Follow system"
 msgstr "Suivre le système"
 
-#: app/src/settings/mod.rs:901
+#: app/src/settings/mod.rs:930
 msgid "Light"
 msgstr "Clair"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:931
 msgid "Dark"
 msgstr "Sombre"
 
-#: app/src/settings/mod.rs:938
+#: app/src/settings/mod.rs:967
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Chaque seconde"
 msgstr[1] "Toutes les {count} secondes"
 
-#: app/src/settings/mod.rs:946
+#: app/src/settings/mod.rs:975
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Chaque minute"
 msgstr[1] "Toutes les {count} minutes"
 
-#: app/src/settings/mod.rs:963
+#: app/src/settings/mod.rs:992
 msgid "2 weeks"
 msgstr "2 semaines"
 
-#: app/src/settings/mod.rs:964
+#: app/src/settings/mod.rs:993
 msgid "30 days"
 msgstr "30 jours"
 
-#: app/src/settings/mod.rs:965
+#: app/src/settings/mod.rs:994
 msgid "90 days"
 msgstr "90 jours"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:995
 msgid "1 year"
 msgstr "1 an"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:996
 msgid "2 years"
 msgstr "2 ans"
 
-#: app/src/settings/mod.rs:968
+#: app/src/settings/mod.rs:997
 msgid "5 years"
 msgstr "5 ans"
 
-#: app/src/settings/mod.rs:990
+#: app/src/settings/mod.rs:1019
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4916,21 +4916,21 @@ msgstr ""
 "d’espace disque et de mémoire, et son courrier plus ancien se télécharge en "
 "arrière-plan."
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:1021
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Tout ce qui est dans votre boîte de réception reste aussi, et le courrier "
 "plus ancien reste consultable par la recherche"
 
-#: app/src/settings/mod.rs:999
+#: app/src/settings/mod.rs:1028
 msgid "256 MB"
 msgstr "256 Mo"
 
-#: app/src/settings/mod.rs:1000
+#: app/src/settings/mod.rs:1029
 msgid "1 GB"
 msgstr "1 Go"
 
-#: app/src/settings/mod.rs:1001
+#: app/src/settings/mod.rs:1030
 msgid "4 GB"
 msgstr "4 Go"
 
@@ -5106,7 +5106,7 @@ msgstr "Ouvrir Penguin Mail"
 msgid "New Message"
 msgstr "Nouveau message"
 
-#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3845
 msgid "Check for Mail"
 msgstr "Relever le courrier"
 
@@ -5124,7 +5124,7 @@ msgstr "Nouveautés de la version {version}"
 msgid "Check for Updates"
 msgstr "Rechercher des mises à jour"
 
-#: app/src/tray.rs:229 app/src/ui/window.rs:3842
+#: app/src/tray.rs:229 app/src/ui/window.rs:3867
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Quitter"
@@ -5152,7 +5152,7 @@ msgstr "Nouveautés"
 msgid "Website"
 msgstr "Site web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3841
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3866
 msgid "Donate"
 msgstr "Faire un don"
 
@@ -5160,7 +5160,7 @@ msgstr "Faire un don"
 msgid "License"
 msgstr "Licence"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3840
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3865
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
 
@@ -5209,12 +5209,12 @@ msgid "The update to {version} failed"
 msgstr "La mise à jour vers {version} a échoué"
 
 #: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1639
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1654
 msgid "Copy Command"
 msgstr "Copier la commande"
 
 #: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1644
+#: app/src/ui/window.rs:1659
 msgid "Command copied"
 msgstr "Commande copiée"
 
@@ -5327,7 +5327,7 @@ msgstr "Annuler"
 #: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3254
 #: app/src/ui/add_account.rs:3711 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1583
+#: app/src/ui/window.rs:1598
 msgid "Sign In"
 msgstr "Se connecter"
 
@@ -5451,7 +5451,7 @@ msgstr "Pas maintenant"
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1731
 msgid "Grant Access"
 msgstr "Accorder l’accès"
 
@@ -5603,7 +5603,7 @@ msgstr "Se reconnecter"
 
 #: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2327
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2342
 msgid "Open Google Cloud"
 msgstr "Ouvrir Google Cloud"
 
@@ -5696,14 +5696,14 @@ msgstr "Rédiger une réponse à la conversation ouverte"
 msgid "Choose a Model"
 msgstr "Choisir un modèle"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3950
-#: app/src/ui/window.rs:3951
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3975
+#: app/src/ui/window.rs:3976
 msgid "Detach"
 msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4650
+#: app/src/ui/window.rs:4675
 msgid "Close"
 msgstr "Fermer"
 
@@ -5932,7 +5932,7 @@ msgstr "Modifier {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
 #: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3578
+#: app/src/ui/window.rs:3593
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -9313,7 +9313,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: app/src/ui/conversation.rs:280 app/src/ui/conversation.rs:657
-#: app/src/ui/window.rs:3831
+#: app/src/ui/window.rs:3856
 msgid "Customize Toolbar…"
 msgstr "Personnaliser la barre d'outils…"
 
@@ -9887,7 +9887,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Autoriser Masquer mon adresse"
 
-#: app/src/ui/hide_my_email.rs:652 app/src/ui/window.rs:4044
+#: app/src/ui/hide_my_email.rs:652 app/src/ui/window.rs:4069
 msgid "Add an account first"
 msgstr "Ajoutez d’abord un compte"
 
@@ -11220,7 +11220,7 @@ msgstr "Déplacer {account} vers le bas"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
-#: app/src/ui/window.rs:3838 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3863 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "Préférences"
 
@@ -11757,7 +11757,7 @@ msgstr "Réponse automatique…"
 msgid "Rules…"
 msgstr "Règles…"
 
-#: app/src/ui/sidebar.rs:2472 app/src/ui/window.rs:3824
+#: app/src/ui/sidebar.rs:2472 app/src/ui/window.rs:3849
 msgid "Hide My Email…"
 msgstr "Masquer mon adresse…"
 
@@ -12388,7 +12388,7 @@ msgstr "Impossible de charger le courrier : {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ajouté. Téléchargement du courrier…"
 
-#: app/src/ui/window.rs:368 app/src/ui/window.rs:3184
+#: app/src/ui/window.rs:368 app/src/ui/window.rs:3199
 msgid "{account} is signed in again."
 msgstr "{account} est de nouveau connecté."
 
@@ -12526,72 +12526,72 @@ msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "{count} message déplacé vers la boîte de réception"
 msgstr[1] "{count} messages déplacés vers la boîte de réception"
 
-#: app/src/ui/window.rs:997
+#: app/src/ui/window.rs:1011
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (démo)"
 
-#: app/src/ui/window.rs:1459
+#: app/src/ui/window.rs:1474
 msgid "Could not read accounts: {reason}"
 msgstr "Impossible de lire les comptes : {reason}"
 
-#: app/src/ui/window.rs:2218
+#: app/src/ui/window.rs:2233
 msgid "Could not delete the mail: {reason}"
 msgstr "Impossible de supprimer le courrier : {reason}"
 
-#: app/src/ui/window.rs:2325
+#: app/src/ui/window.rs:2340
 msgid "Turn On the {service}"
 msgstr "Activer {service}"
 
-#: app/src/ui/window.rs:2512 app/src/ui/window.rs:2515
+#: app/src/ui/window.rs:2527 app/src/ui/window.rs:2530
 msgid "Move to Inbox"
 msgstr "Déplacer vers la boîte de réception"
 
-#: app/src/ui/window.rs:2683 app/src/ui/window.rs:2688
+#: app/src/ui/window.rs:2698 app/src/ui/window.rs:2703
 #, fuzzy
 #| msgid "Search models"
 msgid "Search all folders"
 msgstr "Rechercher des modèles"
 
-#: app/src/ui/window.rs:2757
+#: app/src/ui/window.rs:2772
 msgid "Select mail from one account to tag it."
 msgstr ""
 "Sélectionnez du courrier d’un seul compte pour lui attribuer un mot-clé."
 
-#: app/src/ui/window.rs:2769
+#: app/src/ui/window.rs:2784
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Ce compte n’a pas encore de mots-clés. Créez-en un dans Outlook."
 
-#: app/src/ui/window.rs:2862
+#: app/src/ui/window.rs:2877
 msgid "Add an account to reply or forward"
 msgstr "Ajoutez un compte pour répondre ou transférer"
 
-#: app/src/ui/window.rs:2967
+#: app/src/ui/window.rs:2982
 msgid "Could not include {file}: {reason}"
 msgstr "Impossible d’inclure {file} : {reason}"
 
-#: app/src/ui/window.rs:3048
+#: app/src/ui/window.rs:3063
 msgid "The server had already sent this message."
 msgstr "Le serveur avait déjà envoyé ce message."
 
-#: app/src/ui/window.rs:3053
+#: app/src/ui/window.rs:3068
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Ce message a été annulé dans une autre application et n’est plus dans les "
 "Brouillons."
 
-#: app/src/ui/window.rs:3369
+#: app/src/ui/window.rs:3384
 msgid "Continue in your browser"
 msgstr "Continuez dans votre navigateur"
 
-#: app/src/ui/window.rs:3419
+#: app/src/ui/window.rs:3434
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Cette version de Penguin Mail a été compilée sans la connexion Google."
 
-#: app/src/ui/window.rs:3441
+#: app/src/ui/window.rs:3456
 msgid "Get a Release"
 msgstr "Obtenir une version publiée"
 
-#: app/src/ui/window.rs:3564
+#: app/src/ui/window.rs:3579
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -12599,86 +12599,86 @@ msgstr ""
 "Impossible de vérifier les messages que le serveur garde pour un envoi "
 "ultérieur, donc {account} reste : {reason}"
 
-#: app/src/ui/window.rs:3575
+#: app/src/ui/window.rs:3590
 msgid "Remove {account}?"
 msgstr "Supprimer {account} ?"
 
-#: app/src/ui/window.rs:3594
+#: app/src/ui/window.rs:3609
 msgid "Remove Anyway"
 msgstr "Supprimer quand même"
 
-#: app/src/ui/window.rs:3607
+#: app/src/ui/window.rs:3622
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: app/src/ui/window.rs:3609
+#: app/src/ui/window.rs:3624
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossible de supprimer {account} : {reason}"
 
-#: app/src/ui/window.rs:3801
+#: app/src/ui/window.rs:3826
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: app/src/ui/window.rs:3805
+#: app/src/ui/window.rs:3830
 msgid "Show Declined Events"
 msgstr "Afficher les événements refusés"
 
-#: app/src/ui/window.rs:3822
+#: app/src/ui/window.rs:3847
 msgid "Add Account…"
 msgstr "Ajouter un compte…"
 
-#: app/src/ui/window.rs:3823
+#: app/src/ui/window.rs:3848
 msgid "New Smart Mailbox…"
 msgstr "Nouvelle boîte intelligente…"
 
-#: app/src/ui/window.rs:3835
+#: app/src/ui/window.rs:3860
 #, fuzzy
 #| msgid "Customize Toolbar…"
 msgid "Customize Mailboxes…"
 msgstr "Personnaliser la barre d'outils…"
 
-#: app/src/ui/window.rs:3839 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3864 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: app/src/ui/window.rs:3848 app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3873 app/src/ui/window.rs:3875
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:3915 app/src/ui/window.rs:3916
+#: app/src/ui/window.rs:3940 app/src/ui/window.rs:3941
 msgid "Dock"
 msgstr "Ancrer"
 
-#: app/src/ui/window.rs:4045
+#: app/src/ui/window.rs:4070
 msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4311
+#: app/src/ui/window.rs:4336
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4427
+#: app/src/ui/window.rs:4452
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4533
+#: app/src/ui/window.rs:4558
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4535 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4560 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:4599
+#: app/src/ui/window.rs:4624
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:4625
+#: app/src/ui/window.rs:4650
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:4627
+#: app/src/ui/window.rs:4652
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
