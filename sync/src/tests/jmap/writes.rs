@@ -465,7 +465,12 @@ async fn empty_trash_rejects_a_restore_between_the_jmap_check_and_delete() {
     h.bootstrap_all().await;
     h.fake
         .with(|s| s.move_before_set = Some((id.clone(), "inbox".into())));
-    let crate::Permitted::Done(result) = h.sync.empty_trash(|_| {}).await.unwrap() else {
+    let crate::Permitted::Done(result) = h
+        .sync
+        .empty_role(mailrs_domain::Role::Trash, |_| {})
+        .await
+        .unwrap()
+    else {
         panic!("granted")
     };
     assert_eq!(result.deleted, 0);

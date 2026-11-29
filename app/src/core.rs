@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use anyhow::{Context, Result, anyhow, bail};
 use mailrs_discover::{Found, JmapFound, Net, RealNet, Security, SrvRecord};
 use mailrs_domain::{
-    Account, AccountId, AccountState, ChangeEvent, Provider, SignInClient, Target,
+    Account, AccountId, AccountState, ChangeEvent, MailSet, Provider, SignInClient, Target,
 };
 use mailrs_pgp::{Pgp, PgpError};
 use mailrs_smime::{Smime, SmimeError};
@@ -23,7 +23,7 @@ use mailrs_store::{Db, StoreError, accounts};
 use mailrs_sync::config::{Config, config_path, data_dir, migrate_old_dirs};
 use mailrs_sync::lock::{LockError, SyncLock};
 use mailrs_sync::passwords::{PasswordStore, Secrets};
-use mailrs_sync::read_inbox::InboxesRead;
+use mailrs_sync::read_inbox::MarkedRead;
 use mailrs_sync::services::finding;
 use mailrs_sync::sign_in::app_password::{
     NewGmailImap, check_gmail, gmail_imap_signed_in, read_pasted,
@@ -883,7 +883,7 @@ impl Core {
 
     /// Marks every unread message in each account's inbox read, on its
     /// server as well as here. See `MailActions::read_inboxes`.
-    pub async fn read_inboxes(&self, accounts: Vec<AccountId>) -> InboxesRead {
+    pub async fn read_inboxes(&self, accounts: Vec<AccountId>) -> MarkedRead {
         let actions = Arc::clone(&self.actions);
         self.call(async move {
             Ok::<_, std::convert::Infallible>(
@@ -893,7 +893,21 @@ impl Core {
         .await
         .unwrap_or_else(|err| {
             tracing::warn!(error = %err, "marking the inboxes read stopped");
-            InboxesRead::default()
+            MarkedRead::default()
+        })
+    }
+
+    /// Marks every unread message in each `(account, folder)` read, on its
+    /// server as well as here. See `MailActions::read_folders`.
+    pub async fn read_folders(&self, folders: Vec<(AccountId, MailSet)>) -> MarkedRead {
+        let actions = Arc::clone(&self.actions);
+        self.call(async move {
+            Ok::<_, std::convert::Infallible>(actions.read_folders(&folders, History::Record).await)
+        })
+        .await
+        .unwrap_or_else(|err| {
+            tracing::warn!(error = %err, "marking the folder read stopped");
+            MarkedRead::default()
         })
     }
 

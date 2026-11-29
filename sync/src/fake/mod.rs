@@ -712,7 +712,7 @@ impl FakeGmail {
         Ok(self.with(|s| {
             s.searched.push(query.to_string());
             let mut found = match label_id {
-                Some(labels::TRASH) => s.search(&format!("in:anywhere {query}")),
+                Some(labels::TRASH | labels::SPAM) => s.search(&format!("in:anywhere {query}")),
                 _ => s.search(query),
             };
             if let Some(label_id) = label_id {

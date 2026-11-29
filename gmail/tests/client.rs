@@ -1070,6 +1070,24 @@ async fn a_trash_listing_explicitly_includes_deleted_mail() {
 }
 
 #[tokio::test]
+async fn a_spam_listing_explicitly_includes_spam() {
+    let server = MockServer::start().await;
+    mount_token(&server, 1).await;
+    Mock::given(method("GET"))
+        .and(path(format!("{API}/messages")))
+        .and(query_param("labelIds", "SPAM"))
+        .and(query_param("includeSpamTrash", "true"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "messages": [{"id": "a", "threadId": "t"}]
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let page = client(&server).list_labelled("SPAM", "", None, 500).await;
+    assert_eq!(page.unwrap().messages.len(), 1);
+}
+
+#[tokio::test]
 async fn expanded_google_contacts_keep_all_fields_and_resolve_group_names() {
     let server = MockServer::start().await;
     mount_token(&server, 1).await;

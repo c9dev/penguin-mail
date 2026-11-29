@@ -1260,17 +1260,18 @@ fn messages_walking(
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
-/// At most `limit` unread messages in the account's inbox whose id sorts
+/// At most `limit` unread messages in `set` of the account whose id sorts
 /// after `after`, as thread and message ids in id order. It reads no row's
-/// subject or sender, so a large inbox with a few unread messages costs a
+/// subject or sender, so a large folder with a few unread messages costs a
 /// few rows.
-pub fn unread_inbox_ids(
+pub fn unread_ids(
     conn: &Connection,
     account_id: AccountId,
+    set: &MailSet,
     after: &str,
     limit: i64,
 ) -> Result<Vec<(String, String)>> {
-    let filter = ThreadFilter::account(account_id, MailSet::Role(Role::Inbox));
+    let filter = ThreadFilter::account(account_id, set.clone());
     let mut sql = filter.counting(conn, Rows::Messages, "SELECT m.thread_id, m.id", true)?;
     sql.push(MESSAGE_UNREAD)
         .push(" AND m.id > ")

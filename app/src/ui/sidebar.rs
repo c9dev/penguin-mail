@@ -319,6 +319,8 @@ pub struct Sidebar {
     badges: [(Space, CountBadge); 3],
     /// Unread mail in the unified inbox, for the Mail toggle's badge.
     unread: Cell<i64>,
+    /// The accounts whose server has a Junk mailbox, which Empty Junk needs.
+    has_junk: RefCell<HashSet<AccountId>>,
     /// Invitations waiting for an answer, for the Calendar toggle's.
     waiting: Cell<i64>,
     /// "Mailboxes" or "Calendars" while the switch hides.
@@ -653,6 +655,7 @@ impl Sidebar {
             switch,
             badges,
             unread: Cell::new(0),
+            has_junk: RefCell::default(),
             waiting: Cell::new(0),
             title,
             content,
@@ -1144,6 +1147,11 @@ impl Sidebar {
         // to be torn down; a drag still resting on one gets no `leave`
         // from its own corpse, so its beat is cancelled here.
         self.holds.borrow_mut().left_all();
+        *self.has_junk.borrow_mut() = accounts
+            .iter()
+            .filter(|(_, labels)| labels.iter().any(|l| l.role == Some(Role::Junk)))
+            .map(|(account, _)| account.id)
+            .collect();
         // Keep the scroll position; label changes rebuild every row.
         let scrolled = self.scroller.vadjustment().value();
         self.muted.set(true);
@@ -1347,6 +1355,7 @@ impl Sidebar {
                         Filing::of([account_offers]),
                         moves,
                         account_offers.label_colors,
+                        entry.opens,
                     );
                     self.label_drag(&row, account.id, &label.id, entry.opens.then_some(dest));
                 }
@@ -1547,16 +1556,20 @@ impl Sidebar {
     /// Adds a mailbox row. `depth` indents it: 0 for the unified views, 1
     /// for an account's mailboxes, and one more per level of label nesting.
     fn add_mailbox(&self, mailbox: Mailbox, name: &str, icon: &str, depth: u32) -> gtk::ListBoxRow {
-        let trash = match &mailbox {
+        let empty_junk = match &mailbox {
             Mailbox::Folder {
-                account_id,
-                folder: Folder::Trash,
-            } => Some(*account_id),
-            _ => None,
+                account_id: Some(id),
+                folder: Folder::Junk,
+            } => self.has_junk.borrow().contains(id),
+            Mailbox::Folder {
+                account_id: None,
+                folder: Folder::Junk,
+            } => !self.has_junk.borrow().is_empty(),
+            _ => true,
         };
+        let menu = folder_menu(&mailbox, empty_junk);
         let row = self.add_row(mailbox, name, icon, depth, true);
-        if let Some(account_id) = trash {
-            let menu = trash_menu(account_id);
+        if let Some(menu) = menu {
             row_menu(&row, &menu, Filing::Folders, name);
         }
         row
@@ -2254,8 +2267,17 @@ fn label_menu_model(
     filing: &Filing,
     moves: tree::Moves,
     label_colors: bool,
+    holds_mail: bool,
 ) -> gio::Menu {
     let menu = gio::Menu::new();
+    // A group holds only folders, so there is no mail in it to mark.
+    if holds_mail
+        && let Some(read) = read_item(Some(account_id), &MailSet::Mailbox(label.id.clone()))
+    {
+        let section = gio::Menu::new();
+        section.append_item(&read);
+        menu.append_section(None, &section);
+    }
     let target = (account_id, label.id.clone()).to_variant();
     let item = |text: &str, action: &str| {
         let item = gio::MenuItem::new(Some(text), None);
@@ -2306,17 +2328,68 @@ fn label_menu(
     filing: Filing,
     moves: tree::Moves,
     label_colors: bool,
+    holds_mail: bool,
 ) {
-    let menu = label_menu_model(account_id, label, &filing, moves, label_colors);
+    let menu = label_menu_model(account_id, label, &filing, moves, label_colors, holds_mail);
     row_menu(row, &menu, filing, &label.name.replace('/', " › "));
 }
 
-fn trash_menu(account_id: Option<AccountId>) -> gio::Menu {
+/// The menu action's name for a server folder, which `folder_of` reads back.
+/// Only roles and server mailboxes list on a server, so only they have one.
+fn folder_token(set: &MailSet) -> Option<String> {
+    match set {
+        MailSet::Role(role) => Some(format!("role:{}", role.as_str())),
+        MailSet::Mailbox(id) => Some(format!("mailbox:{id}")),
+        _ => None,
+    }
+}
+
+pub(super) fn folder_of(token: &str) -> Option<MailSet> {
+    match token.split_once(':')? {
+        ("role", role) => role.parse().ok().map(MailSet::Role),
+        ("mailbox", id) => Some(MailSet::Mailbox(id.to_string())),
+        _ => None,
+    }
+}
+
+/// Mark All as Read for `set` in `account`, or in every account for `None`.
+fn read_item(account: Option<AccountId>, set: &MailSet) -> Option<gio::MenuItem> {
+    let item = gio::MenuItem::new(Some(&gettext("Mark All as Read")), None);
+    item.set_action_and_target_value(
+        Some("win.folder-read"),
+        Some(&(account, folder_token(set)?).to_variant()),
+    );
+    Some(item)
+}
+
+/// The menu of a standard or role mailbox row: Mark All as Read, and Empty
+/// Trash or Empty Junk on those two. Marks, searches and saved views list
+/// no one folder, so they have none; labels have their own menu.
+fn folder_menu(mailbox: &Mailbox, empty_junk: bool) -> Option<gio::Menu> {
+    if !matches!(
+        mailbox,
+        Mailbox::Unified(_) | Mailbox::Standard { .. } | Mailbox::Folder { .. }
+    ) {
+        return None;
+    }
+    let (account, set) = mailbox.read_all_scope()?;
     let menu = gio::Menu::new();
-    let item = gio::MenuItem::new(Some(&gettext("Empty Trash…")), None);
-    item.set_action_and_target_value(Some("win.empty-trash"), Some(&account_id.to_variant()));
-    menu.append_item(&item);
-    menu
+    let read = gio::Menu::new();
+    read.append_item(&read_item(account, &set)?);
+    menu.append_section(None, &read);
+    if let Mailbox::Folder { account_id, folder } = mailbox {
+        let (text, action) = match folder {
+            Folder::Trash => (gettext("Empty Trash…"), "win.empty-trash"),
+            Folder::Junk if empty_junk => (gettext("Empty Junk…"), "win.empty-junk"),
+            _ => return Some(menu),
+        };
+        let item = gio::MenuItem::new(Some(&text), None);
+        item.set_action_and_target_value(Some(action), Some(&account_id.to_variant()));
+        let danger = gio::Menu::new();
+        danger.append_item(&item);
+        menu.append_section(None, &danger);
+    }
+    Some(menu)
 }
 
 fn row_menu(row: &gtk::ListBoxRow, menu: &gio::Menu, filing: Filing, name: &str) {
@@ -2701,7 +2774,7 @@ fn status_of(account: &Account) -> Option<(&'static str, String)> {
 mod tests {
     use gtk::gio;
     use gtk::prelude::*;
-    use mailrs_domain::{Account, AccountState, Provider};
+    use mailrs_domain::{Account, AccountState, Folder, MailSet, Provider, Role};
 
     use super::status_of;
     use super::{Mailbox, Standard, heading_row_name, label_icon, mailbox_row_name, takes_mail};
@@ -2745,32 +2818,142 @@ mod tests {
             down: false,
         };
         let filing = crate::offered::Filing::of([Offers::EVERYTHING]);
-        let with = super::label_menu_model(1, &label, &filing, moves, true);
-        let without = super::label_menu_model(1, &label, &filing, moves, false);
+        let with = super::label_menu_model(1, &label, &filing, moves, true, true);
+        let without = super::label_menu_model(1, &label, &filing, moves, false, true);
         assert_eq!(submenu_names(&with), ["Color"]);
         assert_eq!(submenu_names(&without), Vec::<String>::new());
     }
 
-    #[test]
-    fn trash_menus_keep_the_account_or_unified_scope() {
+    /// Every item of `menu` and its sections as (action, target), in order.
+    fn actions_of(menu: &gio::Menu) -> Vec<(String, String)> {
         use gtk::gio::prelude::MenuModelExt;
-        for account in [None, Some(7_i64)] {
-            let menu = super::trash_menu(account);
-            assert_eq!(menu.n_items(), 1);
-            assert_eq!(
-                menu.item_attribute_value(0, "action", None)
-                    .unwrap()
-                    .get::<String>()
-                    .as_deref(),
-                Some("win.empty-trash")
-            );
-            assert_eq!(
-                menu.item_attribute_value(0, "target", None)
-                    .unwrap()
-                    .get::<Option<i64>>(),
-                Some(account)
-            );
+        let mut found = Vec::new();
+        for section in 0..menu.n_items() {
+            let Some(inner) = menu.item_link(section, "section") else {
+                continue;
+            };
+            for item in 0..inner.n_items() {
+                let action = inner
+                    .item_attribute_value(item, "action", None)
+                    .and_then(|v| v.get::<String>())
+                    .unwrap_or_default();
+                let target = inner
+                    .item_attribute_value(item, "target", None)
+                    .map(|v| v.print(false).to_string())
+                    .unwrap_or_default();
+                found.push((action, target));
+            }
         }
+        found
+    }
+
+    fn row(mailbox: Mailbox) -> Vec<(String, String)> {
+        actions_of(&super::folder_menu(&mailbox, true).expect("a menu"))
+    }
+
+    #[test]
+    fn a_system_folder_menu_marks_its_mail_read() {
+        let inbox = row(Mailbox::Standard {
+            account_id: 7,
+            which: crate::ui::Standard::Inbox,
+        });
+        assert_eq!(
+            inbox,
+            [(
+                "win.folder-read".to_string(),
+                "(7, 'role:inbox')".to_string()
+            )]
+        );
+        let unified = row(Mailbox::Unified(crate::ui::Standard::Inbox));
+        assert_eq!(unified[0].1, "(nothing, 'role:inbox')");
+    }
+
+    #[test]
+    fn trash_and_junk_menus_empty_their_own_folder_in_their_scope() {
+        for account in [None, Some(7_i64)] {
+            let scope = account.map_or("nothing".to_string(), |id| format!("{id}"));
+            let trash = row(Mailbox::Folder {
+                account_id: account,
+                folder: Folder::Trash,
+            });
+            assert_eq!(trash[0].1, format!("({scope}, 'role:trash')"));
+            assert_eq!(
+                trash[1],
+                (
+                    "win.empty-trash".to_string(),
+                    account.map_or("nothing".into(), |i| format!("{i}"))
+                )
+            );
+            let junk = row(Mailbox::Folder {
+                account_id: account,
+                folder: Folder::Junk,
+            });
+            assert_eq!(junk[0].1, format!("({scope}, 'role:junk')"));
+            assert_eq!(junk[1].0, "win.empty-junk");
+        }
+    }
+
+    #[test]
+    fn junk_without_a_server_folder_offers_no_empty_junk() {
+        let junk = Mailbox::Folder {
+            account_id: Some(7),
+            folder: Folder::Junk,
+        };
+        let menu = super::folder_menu(&junk, false).expect("a menu");
+        assert_eq!(actions_of(&menu).len(), 1);
+    }
+
+    #[test]
+    fn archive_has_only_mark_all_as_read_and_marks_have_no_menu() {
+        let archive = row(Mailbox::Folder {
+            account_id: Some(7),
+            folder: Folder::Archive,
+        });
+        assert_eq!(archive.len(), 1);
+        assert!(
+            super::folder_menu(&Mailbox::Unified(crate::ui::Standard::Flagged), true).is_none()
+        );
+        assert!(super::folder_menu(&Mailbox::Outbox, true).is_none());
+    }
+
+    #[test]
+    fn an_own_folder_menu_starts_with_mark_all_as_read_but_a_group_has_none() {
+        let label = mailrs_domain::Label {
+            role: None,
+            account_id: 7,
+            id: "Work".into(),
+            name: "Work".into(),
+            kind: mailrs_domain::LabelKind::User,
+            color: None,
+        };
+        let moves = super::tree::Moves {
+            up: false,
+            down: false,
+        };
+        let filing = crate::offered::Filing::of([Offers::EVERYTHING]);
+        let own = actions_of(&super::label_menu_model(
+            7, &label, &filing, moves, false, true,
+        ));
+        assert_eq!(
+            own[0],
+            (
+                "win.folder-read".to_string(),
+                "(7, 'mailbox:Work')".to_string()
+            )
+        );
+        let group = actions_of(&super::label_menu_model(
+            7, &label, &filing, moves, false, false,
+        ));
+        assert!(group.iter().all(|(action, _)| action != "win.folder-read"));
+    }
+
+    #[test]
+    fn a_folder_token_reads_back_as_the_folder_it_names() {
+        for set in [MailSet::Role(Role::Junk), MailSet::Mailbox("a:b".into())] {
+            let token = super::folder_token(&set).unwrap();
+            assert_eq!(super::folder_of(&token), Some(set));
+        }
+        assert_eq!(super::folder_token(&MailSet::Unseen), None);
     }
 
     #[test]
