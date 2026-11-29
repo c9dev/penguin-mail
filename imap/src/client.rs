@@ -797,7 +797,7 @@ mod tests {
             [
                 "LSUB \"\" \"*\"",
                 "NOOP",
-                "LIST \"\" \"*\" RETURN (SPECIAL-USE)",
+                "LIST \"\" \"*\"",
                 "LSUB \"\" \"*\""
             ]
         );
