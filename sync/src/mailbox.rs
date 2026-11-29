@@ -502,6 +502,9 @@ pub struct View {
     /// or as much as a Gmail search brings back. For an explicit paged
     /// server mailbox this bounds new metadata per page, not the prefix.
     pub limit: Option<usize>,
+    /// The order of a stored mailbox. Lists that a server pages in its own
+    /// order ignore it; their `Listing` says `sorted` is false.
+    pub sort: mailrs_domain::ListSort,
 }
 
 impl Default for View {
@@ -513,6 +516,7 @@ impl Default for View {
             follow_ups: true,
             now: 0,
             limit: None,
+            sort: mailrs_domain::ListSort::default(),
         }
     }
 }
@@ -557,6 +561,9 @@ pub struct Listing {
     /// Lines to tell the user: an account whose search failed, or a smart
     /// mailbox nobody has given conditions yet.
     pub notices: Vec<String>,
+    /// The rows come from the store in the view's sort order, so a change
+    /// of order re-reads them. A list that a server orders is false.
+    pub sorted: bool,
 }
 
 /// The rows of a mailbox a caller already holds, so that a listing answers
@@ -1471,7 +1478,10 @@ impl<A: Accounts> Mailboxes<A> {
     /// The store query for `mailbox`, narrowed to the chosen category when
     /// the mailbox is an inbox and categories are on.
     fn filter_of(&self, mailbox: &Mailbox, view: &View) -> Option<ThreadFilter> {
-        let filter = mailbox.filter()?.with_list_filter(view.filter);
+        let filter = mailbox
+            .filter()?
+            .with_list_filter(view.filter)
+            .with_sort(view.sort);
         match view.category.filter(|_| mailbox.takes_categories()) {
             Some(category) => {
                 let (any, none) = category.categories();
@@ -1525,6 +1535,7 @@ impl<A: Accounts> Mailboxes<A> {
                 String::new()
             },
             more,
+            sorted: true,
             ..base
         })
     }
