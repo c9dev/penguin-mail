@@ -63,7 +63,9 @@ pub fn load(service: &str, user: &str) -> Result<Option<String>, String> {
 
 /// Writes a secret through the portal, replacing one already there under
 /// the same service and user. A failed write is tried once more, since a
-/// rotated refresh token that misses the keyring is lost for good.
+/// rotated refresh token that misses the keyring is lost for good. The
+/// portal asks the person nothing, so a refusal only costs a second quick
+/// answer.
 pub fn save(service: &str, user: &str, secret: &str) -> Result<(), String> {
     let attempt = || {
         let (service, user) = (service.to_string(), user.to_string());

@@ -345,7 +345,7 @@ jobs:
       # disappears from the Preferences list.
       - name: Every language has a catalogue
         run: |
-          for lang in $(grep -v '^#' po/LINGUAS); do
-            flatpak run --command=test io.github.c9dev.penguin-mail \
-              -f "/app/share/locale/$lang/LC_MESSAGES/penguin-mail.mo" || { echo "no catalogue for $lang"; exit 1; }
+          app=$(flatpak info --show-location io.github.c9dev.penguin-mail)/files
+          for lang in $(grep -vE '^[[:space:]]*(#|$)' po/LINGUAS); do
+            test -f "$app/share/locale/$lang/LC_MESSAGES/penguin-mail.mo" || { echo "no catalogue for $lang"; exit 1; }
           done

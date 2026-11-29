@@ -102,7 +102,9 @@ pub struct MailTray {
 
 /// The icon folder of the install this program runs from, for a host
 /// that does not search it, or nothing. A snap's icons are not on the
-/// host's search path, and without them the host draws a blank.
+/// host's search path, and without them the host draws a blank. A
+/// Flatpak's are exported to the host's theme, and its /app path means
+/// nothing to the host, so it names none.
 pub fn installed_icons() -> String {
     crate::exe::path()
         .map(|exe| icon_theme_path(crate::packaging::BUILT_FOR, &exe))
