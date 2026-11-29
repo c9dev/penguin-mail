@@ -520,15 +520,36 @@ fn header_of(text: &str, name: &str) -> String {
         .to_string()
 }
 
+/// Whether `html` names an inline image at all: a quick look before
+/// anyone goes through the attachments. A scheme reads the same in any
+/// case, so `CID:` counts as `cid:` does.
+pub fn names_a_cid(html: &str) -> bool {
+    html.as_bytes()
+        .windows(SCHEME.len())
+        .any(|at| at.eq_ignore_ascii_case(SCHEME))
+}
+
+/// The scheme an HTML body names an inline image by.
+const SCHEME: &[u8] = b"cid:";
+
 /// Whether `html` points at the inline image `cid` from one of its tags,
 /// such as an image's `src` or a cell's `background`. The whole id has to
 /// match, because `cid:logo` and `cid:logo2` name two different images.
-/// Text that mentions the id, and a comment, point at nothing.
+/// Text that mentions the id, and a comment, point at nothing. The scheme
+/// may come in any case; the id is the sender's and keeps its own.
 pub fn refers_to_cid(html: &str, cid: &str) -> bool {
-    let needle = format!("cid:{cid}");
     let names = |value: &str| {
-        value.match_indices(&needle).any(|(at, _)| {
-            value[at + needle.len()..].chars().next().is_none_or(|c| {
+        let bytes = value.as_bytes();
+        (0..bytes.len()).any(|at| {
+            let Some(after) = bytes[at..]
+                .get(..SCHEME.len())
+                .filter(|scheme| scheme.eq_ignore_ascii_case(SCHEME))
+                // The scheme is ASCII, so the id starts on a character.
+                .and_then(|_| value[at + SCHEME.len()..].strip_prefix(cid))
+            else {
+                return false;
+            };
+            after.chars().next().is_none_or(|c| {
                 !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_' | '.' | '@' | '+')
             })
         })
@@ -3286,6 +3307,15 @@ mod tests {
         // Words about the image, and markup nobody will render, are not it.
         assert!(!refers_to_cid("<p>see cid:logo above</p>", "logo"));
         assert!(!refers_to_cid(r#"<!-- <img src="cid:logo"> -->"#, "logo"));
+    }
+
+    #[test]
+    fn the_scheme_of_an_inline_image_reads_in_any_case() {
+        assert!(refers_to_cid(r#"<img src="CID:logo">"#, "logo"));
+        assert!(refers_to_cid(r#"<td background="Cid:logo">"#, "logo"));
+        assert!(!refers_to_cid(r#"<img src="CID:logo2">"#, "logo"));
+        // The id itself is the sender's, and keeps its case.
+        assert!(!refers_to_cid(r#"<img src="cid:LOGO">"#, "logo"));
     }
 
     #[test]

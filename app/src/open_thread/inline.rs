@@ -26,7 +26,11 @@ impl OpenThread {
             .iter()
             .filter(|(id, _)| !self.inline_images.contains_key(*id))
             .filter_map(|(id, body)| Some((id, body.as_ref().ok()?)))
-            .filter(|(_, body)| body.html.as_deref().is_some_and(|h| h.contains("cid:")))
+            .filter(|(_, body)| {
+                body.html
+                    .as_deref()
+                    .is_some_and(crate::compose::names_a_cid)
+            })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
             .collect()
     }

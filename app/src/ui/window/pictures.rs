@@ -76,7 +76,11 @@ pub(super) struct Picture {
 pub(super) fn inline_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Picture> {
     let mut wanted = Vec::new();
     for (message_id, body) in bodies {
-        if !body.html.as_deref().is_some_and(|h| h.contains("cid:")) {
+        if !body
+            .html
+            .as_deref()
+            .is_some_and(crate::compose::names_a_cid)
+        {
             continue;
         }
         for attachment in &body.attachments {
@@ -363,6 +367,21 @@ mod tests {
         assert_eq!(wanted.len(), 1);
         assert_eq!(wanted[0].attachment_id, "a1");
         assert_eq!(wanted[0].cid.as_deref(), Some("logo"));
+    }
+
+    #[test]
+    fn an_image_named_in_upper_case_is_fetched_inline_and_leaves_no_row() {
+        let shouted = body(
+            Some(r#"<img src="CID:logo">"#),
+            vec![image("a1", Some("logo"), 1_000)],
+        );
+        let bodies = [("m1".to_string(), shouted)];
+        let inline: Vec<String> = inline_wanted(&bodies)
+            .into_iter()
+            .map(|w| w.attachment_id)
+            .collect();
+        assert_eq!(inline, ["a1"]);
+        assert!(thumbnails_wanted(&bodies).is_empty());
     }
 
     #[test]
