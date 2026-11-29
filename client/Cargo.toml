@@ -9,7 +9,7 @@ publish.workspace = true
 
 [features]
 # Lets other crates' tests fix the week start and the clock the locale
-# gives, as this crate's own tests do.
+# gives, and open the loose message this crate's own tests open.
 fake = []
 
 [dependencies]
@@ -22,6 +22,9 @@ mailrs-ai.workspace = true
 # What each engine said about a message becomes the card above it.
 mailrs-pgp.workspace = true
 mailrs-smime.workspace = true
+# The open thread reads the store and the outbox, and asks sync to act.
+mailrs-store.workspace = true
+mailrs-sync.workspace = true
 async-channel.workspace = true
 base64.workspace = true
 futures.workspace = true

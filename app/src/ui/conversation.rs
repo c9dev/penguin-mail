@@ -36,20 +36,21 @@ use mailrs_domain::{Category, FlagColor, Folder, MessageMeta, Target};
 
 use super::card_place::Host as CardHost;
 use super::find::FindBar;
-use super::invitation::{self, EventCard, Showing};
+use super::invitation::{self, EventCard};
 use super::pgp::PgpCard;
 use super::queued::QueuedCard;
 use super::toolbar::{self, Holds};
 use super::translation::TranslationCard;
 use super::{name, name_with_shortcut};
 use crate::offered::Filing;
-use crate::open_thread::Translation;
-use crate::open_thread::run::{Fetched, InlinePictures};
-use crate::open_thread::{Article, OpenThread, Page, Unsent};
-use crate::protection::run::{Claimed, Installed};
 use crate::web::{self, WebView};
 use mailrs_client::compose::ReplyKind;
 use mailrs_client::inline::{self, Address, Served};
+use mailrs_client::invitation::Showing;
+use mailrs_client::open_thread::Translation;
+use mailrs_client::open_thread::run::{Fetched, InlinePictures};
+use mailrs_client::open_thread::{Article, OpenThread, Page, Unsent};
+use mailrs_client::protection::run::{Claimed, Installed};
 use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
 
@@ -1314,7 +1315,7 @@ impl ConversationView {
     }
 
     /// The calendars a file's events can go on, for the card's picker.
-    pub fn add_targets_known(&self, uid: &str, targets: Vec<crate::ui::invitation::AddTo>) {
+    pub fn add_targets_known(&self, uid: &str, targets: Vec<mailrs_client::invitation::AddTo>) {
         self.card.set_targets(uid, targets);
     }
 
@@ -1338,7 +1339,7 @@ impl ConversationView {
     /// The hours around the event on the card, from the calendar's copy.
     /// The card keeps them only while it still shows the invitation `uid`
     /// names.
-    pub fn strip_arrived(&self, uid: &str, strip: &crate::ui::invitation::strip::Strip) {
+    pub fn strip_arrived(&self, uid: &str, strip: &mailrs_client::invitation::strip::Strip) {
         self.card.set_strip(uid, strip);
     }
 
@@ -1468,7 +1469,7 @@ impl ConversationView {
 
     /// Cleaned copies of the bodies the page said were loading, and the
     /// redraw that puts them in place.
-    pub fn cleaned(&self, cleaned: HashMap<String, crate::open_thread::Cleaned>) {
+    pub fn cleaned(&self, cleaned: HashMap<String, mailrs_client::open_thread::Cleaned>) {
         self.change(|open| open.take_cleaned(cleaned));
         self.render(false);
     }
@@ -1562,7 +1563,7 @@ impl ConversationView {
 
     /// Puts the read receipt card up, marks it at work, or takes it down,
     /// and patches the article it sits in.
-    pub fn receipt_card(&self, card: crate::open_thread::run::ReceiptCard) {
+    pub fn receipt_card(&self, card: mailrs_client::open_thread::run::ReceiptCard) {
         if self.change(|open| open.take_receipt_card(card)).is_some() {
             self.render(false);
         }

@@ -10,9 +10,9 @@
 use mailrs_domain::{Folder, ThreadSummary};
 use mailrs_sync::TriageAction;
 
-use crate::open_thread::OpenThread;
 use crate::ui::Mailbox;
 use crate::ui::conversation::Action;
+use mailrs_client::open_thread::OpenThread;
 
 /// What a mail button does, once the mailbox and the targets' own marks
 /// are known.

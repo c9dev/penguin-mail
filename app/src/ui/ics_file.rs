@@ -11,32 +11,17 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::AccountId;
-use mailrs_domain::invitation::{self, Invitation, Method};
+use mailrs_domain::invitation::Invitation;
 use mailrs_domain::translate::gettext;
 use mailrs_sync::Permitted;
 
 use crate::app::App;
-use crate::ui::invitation::{Action, AddTo, EventCard, Showing};
+use crate::ui::invitation::{Action, EventCard};
+use mailrs_client::invitation::{AddTo, Showing, events_of};
 
 /// The largest file read. A calendar file is text, and a few hundred
 /// kilobytes already holds years of events.
 const MOST_BYTES: u64 = 4 * 1024 * 1024;
-
-/// The events of a file, as the card offers them. A request asks somebody
-/// to answer it, and a file has nobody to answer to, so it reads as an
-/// event to keep like the rest.
-pub fn events_of(text: &str) -> Vec<Invitation> {
-    invitation::read_all(text)
-        .into_iter()
-        .map(|event| match event.method {
-            Method::Request => Invitation {
-                method: Method::Publish,
-                ..event
-            },
-            _ => event,
-        })
-        .collect()
-}
 
 /// Why a file gave no events, in words for the window.
 fn unreadable(path: &Path) -> Option<String> {
@@ -274,43 +259,3 @@ fn import(
 }
 
 use mailrs_domain::translate::fill;
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const REQUEST: &str = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:a@x\r\n\
-        DTSTART:20261105T083000Z\r\nSUMMARY:Review\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-
-    /// A booking tool's itinerary: no METHOD, and no UID on its events,
-    /// which is what stops the import from adding them twice.
-    const BOOKING: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n\
-        SUMMARY:PLANE to London\r\nDTSTART:20261130T161000Z\r\n\
-        DTEND:20261130T174500Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-
-    #[test]
-    fn a_saved_invitation_reads_as_an_event_to_keep() {
-        let events = events_of(REQUEST);
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].card(), invitation::Card::Add);
-    }
-
-    #[test]
-    fn a_booking_with_no_ids_still_reads_as_events_to_add() {
-        let events = events_of(BOOKING);
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].uid, "");
-        assert_eq!(events[0].card(), invitation::Card::Add);
-    }
-
-    #[test]
-    fn a_cancellation_stays_news() {
-        let events = events_of(&REQUEST.replace("REQUEST", "CANCEL"));
-        assert_eq!(events[0].card(), invitation::Card::News);
-    }
-
-    #[test]
-    fn text_that_is_no_calendar_holds_no_events() {
-        assert!(events_of("just some words").is_empty());
-    }
-}

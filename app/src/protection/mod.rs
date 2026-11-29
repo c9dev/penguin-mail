@@ -3,7 +3,6 @@
 //! [`mailrs_client::protection`]; here are the questions that run gpg or
 //! gpgsm, and the engine run that asks them for the thread on screen.
 
-pub mod run;
 pub mod saving;
 
 use mailrs_client::protection::{Held, Standard, signing};

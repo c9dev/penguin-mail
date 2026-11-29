@@ -28,7 +28,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use mailrs_client::loose::loose_id;
+use crate::loose::loose_id;
 use mailrs_domain::invitation::{Invitation, Method};
 use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
@@ -39,12 +39,12 @@ use mailrs_sync::{Opened, Spot, outbox_id};
 use super::{Loose, Parsed};
 
 use super::{Cleaned, OpenThread, ToClean, Unsent};
-use crate::ui::invitation::strip::Strip;
-use crate::ui::invitation::{AddTo, Showing};
-use mailrs_client::inline::InlineImage;
-use mailrs_client::protection::Read;
-pub use mailrs_client::wanted::Answer;
-use mailrs_client::wanted::{Screen, Wanted};
+use crate::inline::InlineImage;
+use crate::invitation::strip::Strip;
+use crate::invitation::{AddTo, Showing};
+use crate::protection::Read;
+pub use crate::wanted::Answer;
+use crate::wanted::{Screen, Wanted};
 
 #[cfg(test)]
 mod fake;
@@ -114,7 +114,7 @@ pub trait Desk: Screen {
     fn images_allowed(&self, senders: &[String]) -> bool;
     fn images_always_allowed(&self) -> bool;
     /// Contact photos for these senders, as `data:` URIs.
-    fn photos(&self, senders: &[String]) -> mailrs_client::render::Photos;
+    fn photos(&self, senders: &[String]) -> crate::render::Photos;
     fn is_vip(&self, email: &str) -> bool;
     /// The invitation on the card while the card offers no Show in
     /// Calendar, which the calendar copy may since have come to hold.
@@ -1054,7 +1054,7 @@ impl ThreadRun {
 /// The events of a loose message's calendar part, as a file's: the first
 /// to show and the rest beside it, with no change and no answer.
 fn kept_events(ics: &str) -> Option<Opened> {
-    let mut events = crate::ui::ics_file::events_of(ics).into_iter();
+    let mut events = crate::invitation::events_of(ics).into_iter();
     let invitation = events.next()?;
     Some(Opened {
         invitation,

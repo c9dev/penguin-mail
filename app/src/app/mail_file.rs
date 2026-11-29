@@ -17,8 +17,8 @@ use gtk::{gio, glib};
 use mailrs_domain::translate::gettext;
 
 use super::App;
-use crate::open_thread::{Loose, Origin};
 use crate::ui::eml_file;
+use mailrs_client::open_thread::{Loose, Origin};
 
 /// How long a file waits for the first account load before going on
 /// with what is known: a store that does not answer by then will not.

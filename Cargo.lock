@@ -2803,6 +2803,8 @@ dependencies = [
  "mailrs-mime",
  "mailrs-pgp",
  "mailrs-smime",
+ "mailrs-store",
+ "mailrs-sync",
  "psl",
  "pulldown-cmark",
  "rand 0.10.4",

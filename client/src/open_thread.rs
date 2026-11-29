@@ -10,8 +10,8 @@ use std::sync::Arc;
 use mailrs_domain::{AccountId, Address, FlagColor, MessageBody, MessageMeta, Role, Target};
 
 use crate::protection::run::{Claimed, Installed};
-use mailrs_client::protection::{self, Engine, Mark};
-use mailrs_client::translation::{Body, Language, Prose};
+use crate::protection::{self, Engine, Mark};
+use crate::translation::{Body, Language, Prose};
 
 mod inline;
 pub mod loose;
@@ -20,8 +20,8 @@ pub mod queued;
 mod receipt;
 pub mod run;
 
+use crate::inline::InlineImage;
 pub use loose::{Loose, Origin, Parsed};
-use mailrs_client::inline::InlineImage;
 #[cfg(test)]
 pub use page::Document;
 pub use page::{Article, Cleaned, Page, ToClean};
@@ -101,7 +101,7 @@ pub struct OpenThread {
     pub sealed: HashSet<String>,
     /// Contact photos by lower-case sender address, as `data:` URIs shared
     /// with the photo cache. A sender with none keeps the initials avatar.
-    pub photos: mailrs_client::render::Photos,
+    pub photos: crate::render::Photos,
     /// Set once the user unsubscribed from this thread's list.
     pub unsubscribed: bool,
     /// What the engine made of each protected message in this thread, by
@@ -257,7 +257,7 @@ impl OpenThread {
                 .map(|b| b.provenance.delivery_addresses().to_vec())
                 .unwrap_or_default(),
             text: match body {
-                Some(body) => mailrs_client::compose::body_text(body),
+                Some(body) => crate::compose::body_text(body),
                 None => target.snippet.clone(),
             },
             // A forward keeps the original's HTML and its files, so what
@@ -423,7 +423,7 @@ impl OpenThread {
     pub fn list_unsubscribe(&self) -> Option<(&MessageMeta, &MessageBody)> {
         let target = self.reply_target()?;
         let body = self.bodies.get(&target.id)?.as_ref().ok()?;
-        crate::unsubscribe::choose_with_body(
+        mailrs_sync::unsubscribe::choose_with_body(
             body.list_unsubscribe.as_deref(),
             body.one_click_unsubscribe,
             body.html.as_deref(),
@@ -634,7 +634,7 @@ impl OpenThread {
                         .as_deref()
                         .is_some_and(|id| !self.thumbnails.contains_key(id))
                         && a.mime_type.starts_with("image/")
-                        && !mailrs_client::render::shown_in_body(a, body)
+                        && !crate::render::shown_in_body(a, body)
                 })
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
@@ -710,7 +710,7 @@ mod tests {
 
     #[test]
     fn a_body_the_engine_opened_brings_its_own_pictures_and_no_others() {
-        use mailrs_client::protection::{Mark, Read, Tone};
+        use crate::protection::{Mark, Read, Tone};
         use mailrs_domain::{Attachment, MessageBody};
 
         let mut open = thread(vec![message("m1", false)]);
@@ -718,7 +718,7 @@ mod tests {
             .insert("m1".to_string(), Ok(MessageBody::default().into()));
         // What Gmail fetched for the message as it arrived, including a
         // picture from a part nobody signed.
-        let stranger = mailrs_client::inline::InlineImage {
+        let stranger = crate::inline::InlineImage {
             mime: "image/png".to_string(),
             bytes: vec![0].into(),
         };
@@ -728,7 +728,7 @@ mod tests {
         )]));
         assert!(matches!(
             open.picture("m1", 0, "stranger"),
-            mailrs_client::inline::Served::Ready(_)
+            crate::inline::Served::Ready(_)
         ));
         let signed = MessageBody {
             html: Some("<img src=\"cid:logo\">".to_string()),
@@ -762,7 +762,7 @@ mod tests {
         assert_eq!(pictures["logo"].mime, "image/png");
         // The page's old address for the stranger reaches nothing now, and
         // the logo comes under a new one.
-        use mailrs_client::inline::Served;
+        use crate::inline::Served;
         assert_eq!(open.picture("m1", 0, "stranger"), Served::Gone);
         assert_eq!(open.picture("m1", 0, "logo"), Served::Gone);
         assert!(matches!(open.picture("m1", 1, "logo"), Served::Ready(_)));
@@ -771,12 +771,12 @@ mod tests {
 
     /// What an engine gives back for a message it opened out of its
     /// encryption, or checked in the clear.
-    fn engine_read(text: &str, sealed: bool) -> mailrs_client::protection::Read {
-        mailrs_client::protection::Read {
-            mark: mailrs_client::protection::Mark {
+    fn engine_read(text: &str, sealed: bool) -> crate::protection::Read {
+        crate::protection::Read {
+            mark: crate::protection::Mark {
                 title: "Encrypted".to_string(),
                 detail: None,
-                tone: mailrs_client::protection::Tone::Unchecked,
+                tone: crate::protection::Tone::Unchecked,
             },
             body: Some(mailrs_domain::MessageBody {
                 text: Some(text.to_string()),
@@ -840,7 +840,7 @@ mod tests {
                     }
                     let mut read = engine_read("Opened content", sealed);
                     read.mark.title = "Signature checked".into();
-                    read.mark.tone = mailrs_client::protection::Tone::Good;
+                    read.mark.tone = crate::protection::Tone::Good;
                     let mark = read.mark.clone();
                     let inside = read.body.as_mut().unwrap();
                     inside.html = Some("<p>Opened content</p>".into());

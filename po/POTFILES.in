@@ -40,8 +40,8 @@ client/src/language_names.rs
 app/src/main.rs
 app/src/notify.rs
 app/src/offered.rs
-app/src/open_thread/run/receipt.rs
-app/src/open_thread/run/translation.rs
+client/src/open_thread/run/receipt.rs
+client/src/open_thread/run/translation.rs
 app/src/own_project.rs
 app/src/packaging.rs
 app/src/permission.rs
@@ -109,7 +109,7 @@ app/src/ui/goa_page.rs
 app/src/ui/hide_my_email.rs
 app/src/ui/ics_file.rs
 app/src/ui/invitation.rs
-app/src/ui/invitation/strip.rs
+client/src/invitation/strip.rs
 app/src/ui/key_import.rs
 app/src/ui/mod.rs
 app/src/ui/moving.rs
