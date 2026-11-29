@@ -785,8 +785,8 @@ impl Editor {
         group.add(&all_day);
         group.add(&starts);
         group.add(&ends);
-        // The zone sits with the times it reads, not under More: a
-        // calendar set to another zone shows itself before it surprises.
+        // The zone sits with the times, not under More, so a calendar set
+        // to another zone shows which one the times are read in.
         group.add(&self.zone_row());
         group
     }
@@ -854,19 +854,18 @@ impl Editor {
         self.quiet.set(false);
     }
 
-    /// Shows the Time zone row for a timed event only, on the draft's
-    /// zone once the row has its list.
+    /// Shows the Time zone row for a timed event only, on the zone the
+    /// draft's times are read in.
     fn show_zone(&self) {
         let Some(row) = self.zone_row.borrow().clone() else {
             return;
         };
         let (all_day, zone) = {
             let draft = self.draft.borrow();
-            (draft.all_day, draft.zone.clone())
+            (draft.all_day, draft.shown_zone())
         };
         row.set_visible(!all_day);
-        if row.model().is_some()
-            && let Some(i) = TZ_VARIANTS.iter().position(|tz| tz.name() == zone)
+        if let Some(i) = TZ_VARIANTS.iter().position(|tz| *tz == zone)
             && row.selected() != i as u32
         {
             // The row's handler would mark the zone as the person's own
@@ -1283,6 +1282,7 @@ impl Editor {
                         draft.zone = calendar.zone.clone();
                     }
                 }
+                this.show_zone();
                 *this.reminders_calendar.borrow_mut() = calendar.clone();
                 if this.draft.borrow().reminders.is_none() {
                     this.rebuild_reminders();
@@ -1948,9 +1948,7 @@ impl Editor {
 
     /// The Time zone the event's times are read in: the calendar's own
     /// until the person picks another, which then sticks through
-    /// calendar changes. Built with its list, so a later calendar
-    /// change can still re-select the inherited zone quietly, through
-    /// `show_zone`.
+    /// calendar changes. Its list is built when the editor opens.
     fn zone_row(self: &Rc<Self>) -> adw::ComboRow {
         let row = adw::ComboRow::builder()
             .title(gettext("Time zone"))
@@ -1966,8 +1964,8 @@ impl Editor {
             None::<gtk::Expression>,
             "string",
         )));
-        let current = self.draft.borrow().zone.clone();
-        if let Some(i) = TZ_VARIANTS.iter().position(|tz| tz.name() == current) {
+        let current = self.draft.borrow().shown_zone();
+        if let Some(i) = TZ_VARIANTS.iter().position(|tz| *tz == current) {
             row.set_selected(i as u32);
         }
         let weak = Rc::downgrade(self);

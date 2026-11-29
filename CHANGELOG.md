@@ -22,7 +22,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
-- The event editor shows its Time zone beside the times it reads, instead of under More, so a calendar set to another zone is seen before it surprises.
+- The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.
 
 ### New
 
