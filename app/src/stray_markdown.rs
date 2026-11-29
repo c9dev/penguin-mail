@@ -215,7 +215,7 @@ pub fn styled(markdown: &str) -> RichBody {
 fn written_part(blocks: &[Block]) -> usize {
     let quote = blocks
         .iter()
-        .position(|b| b.quote > 0)
+        .position(Block::is_quote)
         .unwrap_or(blocks.len());
     blocks[..quote]
         .iter()
@@ -224,12 +224,12 @@ fn written_part(blocks: &[Block]) -> usize {
 }
 
 /// Whether a line may hold marks nobody has formatted: a paragraph of the
-/// writer's own, not a quoted one, with no picture in it. A caller that can carry a picture through a rewrite,
-/// as the composer can, puts a placeholder in its place before it asks,
-/// and the line then counts.
+/// writer's own, not a quoted one, with no picture in it. A caller that
+/// can carry a picture through a rewrite, as the composer can, puts a
+/// placeholder in its place before it asks, and the line then counts.
 fn is_loose(block: &Block) -> bool {
     block.kind == BlockKind::Paragraph
-        && block.quote == 0
+        && !block.is_quote()
         && block.spans.iter().all(|s| s.image.is_none())
 }
 

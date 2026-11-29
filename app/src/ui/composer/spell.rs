@@ -226,11 +226,11 @@ pub fn languages_to_load(wanted: &[String], locale: &str, installed: &[String]) 
     out
 }
 
-/// Whether a line of this kind holds the writer's own prose. A quoted
-/// reply is someone else's words, and a code block is not prose at all, so
-/// neither gets a squiggle. The buffer carries the kind on every line, in
-/// rich text and in Markdown alike, so nothing here has to read the text to
-/// find out.
+/// Whether a line of this kind and quote depth holds the writer's own
+/// prose. A quoted line is someone else's words, whatever its kind, and a
+/// code block is not prose at all, so neither gets a squiggle. The buffer
+/// carries both on every line, in rich text and in Markdown alike, so
+/// nothing here has to read the text to find out.
 pub fn checks_prose(kind: BlockKind, quote: u8) -> bool {
     quote == 0 && kind != BlockKind::Code
 }
@@ -727,8 +727,8 @@ mod tests {
 
     #[test]
     fn a_quote_and_a_code_block_are_not_prose() {
-        // These two kinds are the whole rule, so a new kind has to be
-        // decided here rather than slipping through as prose.
+        // Any quote depth and the code kind are the whole rule, so a new
+        // kind has to be decided here rather than slipping through as prose.
         assert!(!checks_prose(BlockKind::Paragraph, 1));
         assert!(!checks_prose(BlockKind::Bullet, 2));
         assert!(!checks_prose(BlockKind::Code, 0));

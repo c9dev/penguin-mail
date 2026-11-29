@@ -64,13 +64,13 @@ const BLOCKS: [&str; 7] = [
     "numbered",
     "code-block",
 ];
-/// The deepest quote the editor draws. A line quoted deeper than this is
-/// drawn at this depth and read back at it.
-pub const MAX_QUOTE: u8 = 6;
-/// The quote depths, as tag names. A line carries at most one of them
-/// beside its kind, so a quoted bullet is still a bullet.
-const QUOTES: [&str; MAX_QUOTE as usize] =
-    ["quote1", "quote2", "quote3", "quote4", "quote5", "quote6"];
+/// The deepest quote the editor indents for. A line quoted deeper still
+/// keeps its true depth, drawn at this indent.
+const MAX_INDENT: u8 = 6;
+/// A quote depth's tag name starts with this and ends with the depth. A
+/// line carries one of them beside its kind, so a quoted bullet is still a
+/// bullet.
+const QUOTE: &str = "quote";
 
 pub fn block_tag(kind: BlockKind) -> &'static str {
     match kind {
@@ -144,13 +144,8 @@ pub fn install(buffer: &gtk::TextBuffer) {
         .left_margin(26)
         .build());
     // After the kinds, so a quoted bullet keeps the quote's margin.
-    for (index, name) in QUOTES.iter().enumerate() {
-        add(gtk::TextTag::builder()
-            .name(*name)
-            .left_margin(26 * (index as i32 + 1))
-            .foreground("#777777")
-            .style(pango::Style::Italic)
-            .build());
+    for depth in 1..=MAX_INDENT {
+        quote_tag(buffer, depth);
     }
     add(gtk::TextTag::builder().name(MARKER).editable(false).build());
 }
@@ -176,7 +171,7 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
     tag.name().is_some_and(|name| {
         STYLES.contains(&name.as_str())
             || BLOCKS.contains(&name.as_str())
-            || QUOTES.contains(&name.as_str())
+            || quote_depth(&name).is_some()
             || name == MARKER
             || name.starts_with(LINK)
     })
@@ -255,37 +250,60 @@ pub fn style_before(iter: &gtk::TextIter) -> (Style, Option<String>) {
 
 /// The kind of line `line`.
 pub fn kind_at(buffer: &gtk::TextBuffer, line: i32) -> BlockKind {
-    let Some(start) = buffer.iter_at_line(line) else {
-        return BlockKind::Paragraph;
-    };
-    for tag in start.tags() {
-        if let Some(kind) = tag.name().as_deref().and_then(block_kind) {
-            return kind;
-        }
-    }
-    BlockKind::Paragraph
+    buffer
+        .iter_at_line(line)
+        .map_or(BlockKind::Paragraph, |start| kind_of(&start))
+}
+
+/// The kind of line the character at `iter` carries.
+pub fn kind_of(iter: &gtk::TextIter) -> BlockKind {
+    iter.tags()
+        .iter()
+        .find_map(|tag| tag.name().as_deref().and_then(block_kind))
+        .unwrap_or(BlockKind::Paragraph)
+}
+
+/// The depth a quote tag name stands for.
+fn quote_depth(name: &str) -> Option<u8> {
+    name.strip_prefix(QUOTE)?.parse().ok()
+}
+
+/// How many quotes deep the character at `iter` is.
+pub fn quote_of(iter: &gtk::TextIter) -> u8 {
+    iter.tags()
+        .iter()
+        .filter_map(|tag| quote_depth(&tag.name()?))
+        .max()
+        .unwrap_or(0)
 }
 
 /// How many quotes deep `line` is, 0 for the writer's own words. A line
 /// with no words has no character to carry the tag and reads as 0.
 pub fn quote_at(buffer: &gtk::TextBuffer, line: i32) -> u8 {
-    let Some(start) = buffer.iter_at_line(line) else {
-        return 0;
-    };
-    let depth = start
-        .tags()
-        .iter()
-        .filter_map(|tag| {
-            let name = tag.name()?;
-            QUOTES.iter().position(|quote| *quote == name.as_str())
-        })
-        .max();
-    depth.map_or(0, |index| index as u8 + 1)
+    buffer
+        .iter_at_line(line)
+        .map_or(0, |start| quote_of(&start))
 }
 
-/// The tag for a line `depth` quotes deep, if it is quoted at all.
-pub fn quote_tag(depth: u8) -> Option<&'static str> {
-    (depth > 0).then(|| QUOTES[(depth.min(MAX_QUOTE) - 1) as usize])
+/// The tag for a line `depth` quotes deep, made the first time that depth
+/// is used, if it is quoted at all.
+pub fn quote_tag(buffer: &gtk::TextBuffer, depth: u8) -> Option<gtk::TextTag> {
+    if depth == 0 {
+        return None;
+    }
+    let name = format!("{QUOTE}{depth}");
+    let table = buffer.tag_table();
+    if let Some(tag) = table.lookup(&name) {
+        return Some(tag);
+    }
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .left_margin(26 * i32::from(depth.min(MAX_INDENT)))
+        .foreground("#777777")
+        .style(pango::Style::Italic)
+        .build();
+    table.add(&tag);
+    Some(tag)
 }
 
 /// Makes `line` `depth` quotes deep, replacing the depth it had.
@@ -293,11 +311,18 @@ pub fn set_quote(buffer: &gtk::TextBuffer, line: i32, depth: u8) {
     let Some((start, end)) = line_bounds(buffer, line) else {
         return;
     };
-    for tag in QUOTES {
-        buffer.remove_tag_by_name(tag, &start, &end);
+    let new = quote_tag(buffer, depth);
+    let mut tags = Vec::new();
+    buffer.tag_table().foreach(|tag| {
+        if tag.name().is_some_and(|name| quote_depth(&name).is_some()) {
+            tags.push(tag.clone());
+        }
+    });
+    for tag in tags {
+        buffer.remove_tag(&tag, &start, &end);
     }
-    if let Some(tag) = quote_tag(depth) {
-        buffer.apply_tag_by_name(tag, &start, &end);
+    if let Some(tag) = new {
+        buffer.apply_tag(&tag, &start, &end);
     }
 }
 
@@ -351,6 +376,8 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
     let Some((start, _)) = line_bounds(buffer, line) else {
         return;
     };
+    // The marker is new text and carries no quote of its own.
+    let quote = quote_at(buffer, line);
     // Out with the old marker, so a bullet does not keep a number.
     let text_at = text_start(buffer, line);
     if text_at.offset() > start.offset() {
@@ -370,6 +397,9 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
     }
     if let Some((start, end)) = line_bounds(buffer, line) {
         buffer.apply_tag_by_name(block_tag(kind), &start, &end);
+    }
+    if quote > 0 {
+        set_quote(buffer, line, quote);
     }
 }
 
@@ -411,12 +441,16 @@ pub fn renumber(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
             line += 1;
             continue;
         }
+        let quote = quote_at(buffer, line);
         let (mut from, mut to) = (start, marker);
         buffer.delete(&mut from, &mut to);
         let mut at = buffer
             .iter_at_line(line)
             .unwrap_or_else(|| buffer.end_iter());
         buffer.insert_with_tags_by_name(&mut at, &wanted, &[MARKER, "numbered"]);
+        if quote > 0 {
+            set_quote(buffer, line, quote);
+        }
         line += 1;
     }
     looked
@@ -1364,8 +1398,9 @@ mod tests {
     fn a_quoted_picture_keeps_its_words() {
         const LOGO: &str = "https://example.invalid/Logo.jpg";
         let (view, buffer, mut anchors) = buffer();
-        let body =
-            RichBody::from_markdown(&format!("> ![Logo]({LOGO})\n> - ![List]({LOGO})\n> # ![Big]({LOGO})"));
+        let body = RichBody::from_markdown(&format!(
+            "> ![Logo]({LOGO})\n> - ![List]({LOGO})\n> # ![Big]({LOGO})"
+        ));
         assert!(
             body.blocks.iter().all(|block| block.is_quote()),
             "the quote holds the list and the heading too: {}",

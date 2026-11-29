@@ -253,7 +253,9 @@ impl LinePrefix {
 }
 
 /// Adds `prefix` to every non-blank line of `text`, or removes it when all
-/// of them already have it. Numbered lists count from 1.
+/// of them already have it. Numbered lists count from 1. A quote mark comes
+/// off one level at a time, and a line already quoted keeps its depth when
+/// the others are quoted.
 pub fn toggle_prefix(text: &str, prefix: LinePrefix) -> String {
     let lines: Vec<&str> = text.split('\n').collect();
     let filled = || lines.iter().filter(|l| !l.trim().is_empty());
@@ -267,6 +269,9 @@ pub fn toggle_prefix(text: &str, prefix: LinePrefix) -> String {
             }
             if all_have {
                 return prefix.strip(line).unwrap_or(line).to_string();
+            }
+            if prefix == LinePrefix::Quote && prefix.strip(line).is_some() {
+                return line.to_string();
             }
             let bare = [LinePrefix::Bullet, LinePrefix::Numbered]
                 .iter()
@@ -1190,7 +1195,7 @@ pub fn rich_signature_change(
             candidate = Some(index);
         }
         let in_signature = candidate.is_some();
-        if block.quote > 0 && !in_signature {
+        if block.is_quote() && !in_signature {
             end = attribution.unwrap_or(end);
             break;
         }
@@ -3309,6 +3314,9 @@ mod tests {
         assert_eq!(toggle_prefix("1. a\n2. b", LinePrefix::Numbered), "a\nb");
         assert_eq!(toggle_prefix("said", LinePrefix::Quote), "> said");
         assert_eq!(toggle_prefix("> said", LinePrefix::Quote), "said");
+        // One level at a time, and a deeper line stays while others join.
+        assert_eq!(toggle_prefix("> > a\n> b", LinePrefix::Quote), "> a\nb");
+        assert_eq!(toggle_prefix("> > a\nb", LinePrefix::Quote), "> > a\n> b");
     }
 
     #[test]

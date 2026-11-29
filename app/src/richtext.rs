@@ -67,7 +67,7 @@ impl Span {
 
 /// One line of the body.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(default)]
+#[serde(from = "StoredBlock")]
 pub struct Block {
     pub kind: BlockKind,
     /// How many quotes deep the line sits: 0 for the writer's own words,
@@ -76,6 +76,48 @@ pub struct Block {
     /// depth lives beside the kind and not in it.
     pub quote: u8,
     pub spans: Vec<Span>,
+}
+
+/// A line as drafts saved before quote depth stored it: a `Quote` kind
+/// and a `quoted` flag in place of `quote`. Queued and scheduled mail
+/// holds such JSON and must still open.
+#[derive(Default, Deserialize)]
+#[serde(default)]
+struct StoredBlock {
+    kind: StoredKind,
+    quote: u8,
+    quoted: bool,
+    spans: Vec<Span>,
+}
+
+#[derive(Default, Deserialize)]
+enum StoredKind {
+    #[default]
+    Paragraph,
+    Heading(u8),
+    Bullet,
+    Numbered,
+    Quote,
+    Code,
+}
+
+impl From<StoredBlock> for Block {
+    fn from(old: StoredBlock) -> Block {
+        let (kind, mut quote) = match old.kind {
+            StoredKind::Paragraph => (BlockKind::Paragraph, 0),
+            StoredKind::Heading(level) => (BlockKind::Heading(level), 0),
+            StoredKind::Bullet => (BlockKind::Bullet, 0),
+            StoredKind::Numbered => (BlockKind::Numbered, 0),
+            StoredKind::Quote => (BlockKind::Paragraph, 1),
+            StoredKind::Code => (BlockKind::Code, 0),
+        };
+        quote = quote.max(old.quote).max(u8::from(old.quoted));
+        Block {
+            kind,
+            quote,
+            spans: old.spans,
+        }
+    }
 }
 
 impl Block {
@@ -174,6 +216,7 @@ impl RichBody {
     pub fn to_plain(&self) -> String {
         let mut out: Vec<String> = Vec::new();
         let mut number = 0;
+        let mut before = 0;
         let depths = self.quote_depths();
         for (block, depth) in self.blocks.iter().zip(depths) {
             let mut line = String::new();
@@ -186,22 +229,19 @@ impl RichBody {
                     _ => line.push_str(&span.text),
                 }
             }
-            if block.kind == BlockKind::Numbered {
+            // A list in another quote starts over at 1.
+            if block.kind == BlockKind::Numbered && depth == before {
                 number += 1;
             } else {
-                number = 0;
+                number = u32::from(block.kind == BlockKind::Numbered);
             }
+            before = depth;
             let line = match block.kind {
                 BlockKind::Bullet => format!("- {line}"),
                 BlockKind::Numbered => format!("{number}. {line}"),
                 _ => line,
             };
-            out.push(match depth {
-                0 => line,
-                depth => format!("{}{line}", quote_marks(depth))
-                    .trim_end()
-                    .to_string(),
-            });
+            out.push(marked(depth, line));
         }
         out.join("\n").trim_end().to_string()
     }
@@ -211,14 +251,9 @@ impl RichBody {
     pub fn to_markdown(&self) -> String {
         let mut out: Vec<String> = Vec::new();
         let mut number = 0;
+        let mut before = 0;
         // The depth of the code fence that is open, if one is.
         let mut fenced: Option<u8> = None;
-        let marked = |depth: u8, line: String| match depth {
-            0 => line,
-            depth => format!("{}{line}", quote_marks(depth))
-                .trim_end()
-                .to_string(),
-        };
         let depths = self.quote_depths();
         for (block, quote) in self.blocks.iter().zip(depths) {
             let code = block.kind == BlockKind::Code;
@@ -229,11 +264,12 @@ impl RichBody {
                 out.push(marked(quote, "```".into()));
                 fenced = Some(quote);
             }
-            if block.kind == BlockKind::Numbered {
+            if block.kind == BlockKind::Numbered && quote == before {
                 number += 1;
             } else {
-                number = 0;
+                number = u32::from(block.kind == BlockKind::Numbered);
             }
+            before = quote;
             if code {
                 out.push(marked(quote, block.text()));
                 continue;
@@ -362,9 +398,25 @@ fn lines_to_html(blocks: &[Block]) -> String {
         .join("<br />")
 }
 
+/// The depth a line gets, held at the most a block can store.
+fn depth(quote: usize) -> u8 {
+    u8::try_from(quote).unwrap_or(u8::MAX)
+}
+
 /// The quote marks that start a line `depth` quotes deep.
-fn quote_marks(depth: u8) -> String {
+pub(crate) fn quote_marks(depth: u8) -> String {
     "> ".repeat(depth as usize)
+}
+
+/// `line` behind the marks of a quote `depth` deep, with no trailing space
+/// left by an empty line.
+fn marked(depth: u8, line: String) -> String {
+    match depth {
+        0 => line,
+        depth => format!("{}{line}", quote_marks(depth))
+            .trim_end()
+            .to_string(),
+    }
 }
 
 /// How many of `blocks`, which start with a line deeper than `depth`,
@@ -481,9 +533,8 @@ struct Builder {
 }
 
 impl Builder {
-    /// The depth a line gets, held at the most a block can store.
     fn depth(&self) -> u8 {
-        u8::try_from(self.quote).unwrap_or(u8::MAX)
+        depth(self.quote)
     }
 
     fn kind(&self) -> BlockKind {
@@ -763,9 +814,8 @@ struct HtmlBuilder {
 }
 
 impl HtmlBuilder {
-    /// The depth a line gets, held at the most a block can store.
     fn depth(&self) -> u8 {
-        u8::try_from(self.quote).unwrap_or(u8::MAX)
+        depth(self.quote)
     }
 
     fn kind(&self) -> BlockKind {
@@ -1082,6 +1132,44 @@ mod tests {
             doc.to_plain(),
             "Order\n- milk\n- eggs\n1. first\n2. second\n> she said\ncargo test"
         );
+    }
+
+    #[test]
+    fn a_draft_saved_before_quote_depth_still_opens() {
+        // The old shapes: a `Quote` line, and a bullet and a heading with
+        // `quoted` set beside their own kind.
+        let old = r#"{"blocks":[
+            {"kind":"Quote","quoted":true,"spans":[{"text":"said"}]},
+            {"kind":"Bullet","quoted":true,"spans":[{"text":"soup"}]},
+            {"kind":{"Heading":2},"quoted":true,"spans":[{"text":"Note"}]},
+            {"kind":"Numbered","quoted":false,"spans":[{"text":"mine"}]}
+        ]}"#;
+        let body: RichBody = serde_json::from_str(old).unwrap();
+        let shape: Vec<(BlockKind, u8)> = body.blocks.iter().map(|b| (b.kind, b.quote)).collect();
+        assert_eq!(
+            shape,
+            [
+                (BlockKind::Paragraph, 1),
+                (BlockKind::Bullet, 1),
+                (BlockKind::Heading(2), 1),
+                (BlockKind::Numbered, 0),
+            ]
+        );
+        // What is written now reads back the same.
+        let again: RichBody = serde_json::from_str(&serde_json::to_string(&body).unwrap()).unwrap();
+        assert_eq!(again, body);
+    }
+
+    #[test]
+    fn a_numbered_list_starts_over_when_the_quote_depth_changes() {
+        let item = |text: &str, depth| {
+            Block::new(BlockKind::Numbered, vec![Span::plain(text)]).quoted(depth)
+        };
+        let body = RichBody {
+            blocks: vec![item("a", 0), item("b", 0), item("c", 1), item("d", 1)],
+        };
+        assert_eq!(body.to_plain(), "1. a\n2. b\n> 1. c\n> 2. d");
+        assert_eq!(body.to_markdown(), "1. a\n2. b\n> 1. c\n> 2. d");
     }
 
     #[test]

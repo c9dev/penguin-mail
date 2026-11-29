@@ -639,9 +639,11 @@ impl Editor {
         self.set_block_lines(kind, true);
     }
 
-    /// Quotes the lines the cursor touches, or takes the quote off when
-    /// they all were quoted already. The lines keep their kind: a quoted
-    /// bullet is still a bullet.
+    /// Quotes the lines the cursor touches. When every line with words is
+    /// quoted already, each loses one level of quote; otherwise the
+    /// unquoted ones are quoted one deep and the deeper ones stay as they
+    /// are. The lines keep their kind: a quoted bullet is still a bullet.
+    /// Markdown does the same with `> `.
     pub fn quote(&self) {
         if self.format.get() == ComposeFormat::Markdown {
             prefix_lines(&self.buffer, LinePrefix::Quote);
@@ -649,13 +651,32 @@ impl Editor {
         }
         let buffer = &self.buffer;
         let (first, last) = self.lines_touched();
-        let all = (first..=last).all(|line| richbuffer::quote_at(buffer, line) > 0);
+        let written: Vec<i32> = (first..=last)
+            .filter(|line| !richbuffer::is_empty_line(buffer, *line))
+            .collect();
+        let all = written
+            .iter()
+            .all(|line| richbuffer::quote_at(buffer, *line) > 0);
+        self.in_one_step(|| {
+            for line in written {
+                let depth = richbuffer::quote_at(buffer, line);
+                let wanted = match (all, depth) {
+                    (true, depth) => depth - 1,
+                    (false, 0) => 1,
+                    (false, depth) => depth,
+                };
+                richbuffer::set_quote(buffer, line, wanted);
+            }
+        });
+    }
+
+    /// Runs `change` as one user action that does not feed back into the
+    /// editor's own handlers.
+    fn in_one_step(&self, change: impl FnOnce()) {
         self.busy.set(true);
-        buffer.begin_user_action();
-        for line in first..=last {
-            richbuffer::set_quote(buffer, line, if all { 0 } else { 1 });
-        }
-        buffer.end_user_action();
+        self.buffer.begin_user_action();
+        change();
+        self.buffer.end_user_action();
         self.busy.set(false);
     }
 
@@ -688,14 +709,12 @@ impl Editor {
         } else {
             kind
         };
-        self.busy.set(true);
-        buffer.begin_user_action();
-        for line in first..=last {
-            richbuffer::set_kind(buffer, line, wanted);
-        }
-        richbuffer::renumber(buffer, first, last);
-        buffer.end_user_action();
-        self.busy.set(false);
+        self.in_one_step(|| {
+            for line in first..=last {
+                richbuffer::set_kind(buffer, line, wanted);
+            }
+            richbuffer::renumber(buffer, first, last);
+        });
     }
 
     /// The first and last line the selection, or the cursor, is on.
@@ -1110,7 +1129,9 @@ impl Editor {
             // is blank; the history's blocks follow.
             ComposeFormat::Rich => {
                 for (index, block) in rich.blocks.iter().enumerate() {
-                    richbuffer::set_kind(buffer, line + 2 + index as i32, block.kind);
+                    let at = line + 2 + index as i32;
+                    richbuffer::set_kind(buffer, at, block.kind);
+                    richbuffer::set_quote(buffer, at, block.quote);
                 }
             }
             ComposeFormat::Markdown => {
@@ -1315,7 +1336,7 @@ impl Editor {
             };
             match depth {
                 0 => lines.push(text),
-                depth => lines.push(format!("{}{text}", "> ".repeat(depth as usize))),
+                depth => lines.push(format!("{}{text}", crate::richtext::quote_marks(depth))),
             }
             if quoted && line >= signature_end {
                 break;
@@ -1476,10 +1497,17 @@ impl Editor {
                 buffer.apply_tag(&richbuffer::link_tag(buffer, url), &from, &to);
             }
             // The line keeps its kind, so typing at its end stays in it.
-            let kind = richbuffer::kind_at(buffer, from.line());
+            // Text at the start of a line has no tags yet, so the line's own
+            // first character, now behind it, says what the line is.
+            let probe = if from.starts_line() && !to.ends_line() {
+                to
+            } else {
+                from
+            };
+            let kind = richbuffer::kind_of(&probe);
             buffer.apply_tag_by_name(richbuffer::block_tag(kind), &from, &to);
-            if let Some(quote) = richbuffer::quote_tag(richbuffer::quote_at(buffer, from.line())) {
-                buffer.apply_tag_by_name(quote, &from, &to);
+            if let Some(quote) = richbuffer::quote_tag(buffer, richbuffer::quote_of(&probe)) {
+                buffer.apply_tag(&quote, &from, &to);
             }
             *self.typing.borrow_mut() = Some((to.offset(), style, link));
         }
@@ -1618,9 +1646,9 @@ fn style_quotes(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
         // Each `>` ahead of the words is one quote deeper.
         let text = buffer.text(&start, &end, false);
         let mut rest = text.trim_start();
-        let mut depth = 0;
+        let mut depth = 0u8;
         while let Some(after) = rest.strip_prefix('>') {
-            depth += 1;
+            depth = depth.saturating_add(1);
             rest = after.trim_start();
         }
         richbuffer::set_quote(buffer, line, depth);
@@ -1665,6 +1693,89 @@ pub(super) mod checks {
         undo_brings_a_deleted_picture_back();
         backspace_over_a_picture_comes_back_on_undo();
         a_picture_keeps_the_words_that_describe_it();
+        quotes_keep_their_depth_through_every_edit();
+        redo_gives_an_unfolded_quote_its_depths_back();
+        the_quote_button_goes_one_level_at_a_time();
+    }
+
+    /// The quote depth of each line of the rich body.
+    fn depths(editor: &Editor) -> Vec<u8> {
+        editor.rich().blocks.iter().map(|b| b.quote).collect()
+    }
+
+    fn quotes_keep_their_depth_through_every_edit() {
+        // Deeper than the editor indents for, and still read back whole.
+        let deep = format!("{}deep", "> ".repeat(8));
+        let (_view, editor) = opened(&deep);
+        assert_eq!(depths(&editor), [8]);
+        assert_eq!(editor.markdown(), deep);
+        // A line turned into a list keeps its quote, in either order.
+        let (_view, editor) = opened("> said");
+        cursor_at(&editor, 0);
+        editor.list(BlockKind::Bullet);
+        assert_eq!(depths(&editor), [1]);
+        assert_eq!(editor.rich().blocks[0].kind, BlockKind::Bullet);
+        // Renumbering rewrites a marker and keeps the quote on the line.
+        let (_view, editor) = opened("> a\n>\n> b\n>\n> c");
+        select(&editor, 0, editor.buffer.end_iter().offset());
+        editor.list(BlockKind::Numbered);
+        let numbered: Vec<_> = editor
+            .rich()
+            .blocks
+            .iter()
+            .filter(|b| !b.is_blank())
+            .map(|b| (b.kind, b.quote))
+            .collect();
+        assert_eq!(numbered, [(BlockKind::Numbered, 1); 3]);
+        // Text typed or pasted ahead of a quoted line is quoted too.
+        let (_view, editor) = opened("> said");
+        cursor_at(&editor, 0);
+        editor.buffer.insert_at_cursor("so ");
+        assert_eq!(depths(&editor), [1]);
+        cursor_at(&editor, 0);
+        editor.buffer.insert_at_cursor("a\nb");
+        assert_eq!(depths(&editor), [1, 1]);
+        // A line of 300 `>` does not overflow the count.
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Markdown);
+        editor.fill(&format!("{} x", ">".repeat(300)), None, &[]);
+        assert_eq!(richbuffer::quote_at(&editor.buffer, 0), u8::MAX);
+    }
+
+    fn redo_gives_an_unfolded_quote_its_depths_back() {
+        let quoted = "On Monday, Ann wrote:\n> hi\n> > older\n> - soup";
+        let history = Unfolding {
+            markdown: quoted.into(),
+            rich: RichBody::from_markdown(quoted),
+        };
+        let (_view, editor) = opened("Thanks.");
+        editor.append_history(&history);
+        let unfolded = depths(&editor);
+        assert!(unfolded.contains(&2), "{unfolded:?}");
+        editor.buffer.undo();
+        editor.buffer.redo();
+        assert_eq!(depths(&editor), unfolded);
+    }
+
+    fn the_quote_button_goes_one_level_at_a_time() {
+        let (_view, editor) = opened("a\nb\nc");
+        for (line, depth) in [(0, 2), (1, 1)] {
+            richbuffer::set_quote(&editor.buffer, line, depth);
+        }
+        select(&editor, 0, editor.buffer.end_iter().offset());
+        editor.quote();
+        assert_eq!(depths(&editor), [2, 1, 1]);
+        editor.quote();
+        assert_eq!(depths(&editor), [1, 0, 0]);
+        // Markdown agrees: one `> ` per press.
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Markdown);
+        editor.fill("> > a\n> b\nc", None, &[]);
+        select(&editor, 0, editor.buffer.end_iter().offset());
+        editor.quote();
+        assert_eq!(editor.markdown(), "> > a\n> b\n> c");
+        editor.quote();
+        assert_eq!(editor.markdown(), "> a\nb\nc");
     }
 
     /// The anchor of the `index`th picture the buffer shows.

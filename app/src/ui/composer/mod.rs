@@ -2718,10 +2718,10 @@ impl Composer {
         self.body.grab_focus();
     }
 
-    /// Quotes the lines the cursor touches, or takes the quote off.
+    /// Quotes the lines the cursor touches, or takes a level of quote off.
     fn quote(self: &Rc<Self>) {
         self.editor.quote();
-        self.dirty.set(true);
+        self.touch();
         self.body.grab_focus();
     }
 
