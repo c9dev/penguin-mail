@@ -340,3 +340,12 @@ jobs:
           command -v Xvfb dbus-run-session || dnf install -y xorg-x11-server-Xvfb dbus-tools
           flatpak install --noninteractive -y --bundle penguin-mail.flatpak
           scripts/smoke-start.sh flatpak run io.github.c9dev.penguin-mail
+      # Without `separate-locales: false` the catalogues leave the app for a
+      # Locale extension nobody publishes, and every language but English
+      # disappears from the Preferences list.
+      - name: Every language has a catalogue
+        run: |
+          for lang in $(grep -v '^#' po/LINGUAS); do
+            flatpak run --command=test io.github.c9dev.penguin-mail \
+              -f "/app/share/locale/$lang/LC_MESSAGES/penguin-mail.mo" || { echo "no catalogue for $lang"; exit 1; }
+          done
