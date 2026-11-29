@@ -1069,11 +1069,11 @@ msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr ""
 "Continuar abre la página de inicio de sesión de {provider} en el navegador."
 
-#: app/src/app.rs:452
+#: app/src/app.rs:458
 msgid "Could not mark all mail as read: {reason}"
 msgstr "No se pudo marcar todo el correo como leído: {reason}"
 
-#: app/src/app.rs:499
+#: app/src/app.rs:505
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5414,7 +5414,7 @@ msgstr "Ahora no"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
 msgid "Grant Access"
 msgstr "Conceder acceso"
@@ -5741,7 +5741,7 @@ msgid "What it did"
 msgstr "Acciones realizadas"
 
 #: app/src/ui/assistant.rs:682 app/src/ui/calendar/words.rs:634
-#: app/src/ui/invitation.rs:1326
+#: app/src/ui/invitation.rs:1373
 msgid "You"
 msgstr "Tú"
 
@@ -7314,8 +7314,8 @@ msgstr "Fuera de la oficina"
 msgid "Could not save the event: {reason}"
 msgstr "No se ha podido guardar el evento: {reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:853
-#: app/src/ui/invitation.rs:998 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:868
+#: app/src/ui/invitation.rs:1035 app/src/ui/invitation/strip.rs:168
 msgid "Untitled event"
 msgstr "Evento sin título"
 
@@ -7364,7 +7364,7 @@ msgid "Show all guests"
 msgstr "Mostrar todos los invitados"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:830
-#: app/src/ui/invitation.rs:326
+#: app/src/ui/invitation.rs:329
 msgid "Answer"
 msgstr "Responder"
 
@@ -7376,20 +7376,20 @@ msgstr ""
 "El servidor de este calendario no envía respuestas, así que el organizador "
 "no se enterará de tu respuesta."
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:337
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:340
 msgid "Add a note"
 msgstr "Añadir una nota"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:344
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:347
 msgid "Note with your answer"
 msgstr "Nota con tu respuesta"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:345
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:348
 msgid "The organizer reads it with your answer"
 msgstr "El organizador la lee con tu respuesta"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:379
+#: app/src/ui/invitation.rs:382
 msgid "Propose New Time"
 msgstr "Proponer otra hora"
 
@@ -7736,7 +7736,7 @@ msgstr[1] "{yes} de {count} han dicho que sí"
 
 #. The calendar's popover words its people line the same way.
 #: app/src/ui/calendar/words.rs:263 app/src/ui/calendar/words.rs:638
-#: app/src/ui/invitation.rs:1248
+#: app/src/ui/invitation.rs:1295
 msgid "{name}, organizer"
 msgstr "{name}, organizador"
 
@@ -9900,15 +9900,11 @@ msgstr "No hay eventos en este archivo"
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail no ha encontrado en él ningún evento que añadir."
 
-#: app/src/ui/ics_file.rs:131
-msgid "No app on this desktop opens calendar files"
-msgstr "Ninguna aplicación de este escritorio abre archivos de calendario"
-
-#: app/src/ui/ics_file.rs:142
+#: app/src/ui/ics_file.rs:128
 msgid "A file has nobody to answer to"
 msgstr "Un archivo no tiene a quién responder"
 
-#: app/src/ui/ics_file.rs:179
+#: app/src/ui/ics_file.rs:168
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9918,27 +9914,32 @@ msgstr ""
 "Añade una cuenta con calendario o activa uno en Preferencias, en Calendario, "
 "y vuelve a abrir el archivo."
 
-#: app/src/ui/ics_file.rs:258
-msgid ""
-"Nothing in this file can be added, since its events have no id or start time"
+#: app/src/ui/ics_file.rs:250
+#, fuzzy
+#| msgid ""
+#| "Nothing in this file can be added, since its events have no id or start "
+#| "time"
+msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "No se puede añadir nada de este archivo, porque sus eventos no tienen "
 "identificador ni hora de inicio"
 
-#: app/src/ui/ics_file.rs:264
-msgid "Some events were left out, since they have no id or start time"
+#: app/src/ui/ics_file.rs:256
+#, fuzzy
+#| msgid "Some events were left out, since they have no id or start time"
+msgid "Some events were left out, since they have no start time"
 msgstr ""
 "Se han omitido algunos eventos porque no tienen identificador ni hora de "
 "inicio"
 
-#: app/src/ui/ics_file.rs:274
+#: app/src/ui/ics_file.rs:266
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Penguin Mail no tiene permiso para usar este calendario. Permítelo en "
 "Preferencias."
 
-#: app/src/ui/ics_file.rs:277
+#: app/src/ui/ics_file.rs:269
 msgid "Could not add to your calendar: {reason}"
 msgstr "No se ha podido añadir a tu calendario: {reason}"
 
@@ -9946,67 +9947,67 @@ msgstr "No se ha podido añadir a tu calendario: {reason}"
 msgid "{calendar} ({account})"
 msgstr "{calendar} ({account})"
 
-#: app/src/ui/invitation.rs:353
+#: app/src/ui/invitation.rs:356
 msgid "What the answer covers"
 msgstr "A qué se aplica la respuesta"
 
-#: app/src/ui/invitation.rs:355
+#: app/src/ui/invitation.rs:358
 msgid "This Event"
 msgstr "Este evento"
 
-#: app/src/ui/invitation.rs:360
+#: app/src/ui/invitation.rs:363
 msgid "All Events"
 msgstr "Todos los eventos"
 
-#: app/src/ui/invitation.rs:371
+#: app/src/ui/invitation.rs:374
 msgid "Add a Note"
 msgstr "Añadir una nota"
 
-#: app/src/ui/invitation.rs:394 app/src/ui/invitation.rs:399
+#: app/src/ui/invitation.rs:397 app/src/ui/invitation.rs:402
 msgid "More Answers"
 msgstr "Más respuestas"
 
-#: app/src/ui/invitation.rs:405 app/src/ui/invitation.rs:410
+#: app/src/ui/invitation.rs:408 app/src/ui/invitation.rs:413
 msgid "Add to Calendar"
 msgstr "Añadir al calendario"
 
-#: app/src/ui/invitation.rs:418
+#: app/src/ui/invitation.rs:421
 msgid "Calendar to add to"
 msgstr "Calendario al que añadir"
 
-#: app/src/ui/invitation.rs:419
+#: app/src/ui/invitation.rs:422
 msgid "The calendar the events go on"
 msgstr "El calendario en el que van los eventos"
 
-#: app/src/ui/invitation.rs:428
+#: app/src/ui/invitation.rs:431
 msgid "Events to add"
 msgstr "Eventos que añadir"
 
-#: app/src/ui/invitation.rs:433 app/src/ui/invitation.rs:439
+#: app/src/ui/invitation.rs:436 app/src/ui/invitation.rs:442
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "Mostrar en el calendario"
 
-#: app/src/ui/invitation.rs:489
+#: app/src/ui/invitation.rs:492
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr ""
 "Penguin Mail necesita permiso para mostrar este evento en el calendario."
 
-#: app/src/ui/invitation.rs:909
+#: app/src/ui/invitation.rs:945
 msgid "Added to your calendar"
 msgstr "Añadido a tu calendario"
 
-#: app/src/ui/invitation.rs:911
+#: app/src/ui/invitation.rs:947
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "Se ha añadido {count} evento a tu calendario"
 msgstr[1] "Se han añadido {count} eventos a tu calendario"
 
-#: app/src/ui/invitation.rs:916
+#: app/src/ui/invitation.rs:952
 msgid "Added to {calendar}"
 msgstr "Añadido a {calendar}"
 
-#: app/src/ui/invitation.rs:918
+#: app/src/ui/invitation.rs:954
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "Se ha añadido {count} evento a {calendar}"
@@ -10014,101 +10015,101 @@ msgstr[1] "Se han añadido {count} eventos a {calendar}"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1008
+#: app/src/ui/invitation.rs:1045
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "{count} evento"
 msgstr[1] "{count} eventos"
 
-#: app/src/ui/invitation.rs:1088
+#: app/src/ui/invitation.rs:1125
 msgid "Pick a Time…"
 msgstr "Elegir una hora…"
 
-#: app/src/ui/invitation.rs:1131
+#: app/src/ui/invitation.rs:1168
 msgid "No reply yet"
 msgstr "Sin respuesta todavía"
 
-#: app/src/ui/invitation.rs:1201
+#: app/src/ui/invitation.rs:1248
 msgid "Half an Hour Later"
 msgstr "Media hora más tarde"
 
-#: app/src/ui/invitation.rs:1204
+#: app/src/ui/invitation.rs:1251
 msgid "An Hour Later"
 msgstr "Una hora más tarde"
 
-#: app/src/ui/invitation.rs:1206
+#: app/src/ui/invitation.rs:1253
 msgid "Same Time Tomorrow"
 msgstr "Mañana a la misma hora"
 
-#: app/src/ui/invitation.rs:1210
+#: app/src/ui/invitation.rs:1257
 msgid "Same Time Next Week"
 msgstr "La semana que viene a la misma hora"
 
-#: app/src/ui/invitation.rs:1225
+#: app/src/ui/invitation.rs:1272
 msgid "You have {event} then"
 msgstr "A esa hora tienes {event}"
 
-#: app/src/ui/invitation.rs:1227
+#: app/src/ui/invitation.rs:1274
 msgid "You have {event} and {other} then"
 msgstr "A esa hora tienes {event} y {other}"
 
-#: app/src/ui/invitation.rs:1231
+#: app/src/ui/invitation.rs:1278
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "A esa hora tienes {event} y {count} más"
 msgstr[1] "A esa hora tienes {event} y {count} más"
 
-#: app/src/ui/invitation.rs:1244
+#: app/src/ui/invitation.rs:1291
 msgid "Reply to the invitation from {organizer}"
 msgstr "Responder a la invitación de {organizer}"
 
-#: app/src/ui/invitation.rs:1352
+#: app/src/ui/invitation.rs:1399
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} sí"
 msgstr[1] "{count} sí"
 
-#: app/src/ui/invitation.rs:1360
+#: app/src/ui/invitation.rs:1407
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} no"
 msgstr[1] "{count} no"
 
-#: app/src/ui/invitation.rs:1368
+#: app/src/ui/invitation.rs:1415
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} quizá"
 msgstr[1] "{count} quizá"
 
-#: app/src/ui/invitation.rs:1376
+#: app/src/ui/invitation.rs:1423
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} pendiente"
 msgstr[1] "{count} pendientes"
 
-#: app/src/ui/invitation.rs:1384
+#: app/src/ui/invitation.rs:1431
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} invitado"
 msgstr[1] "{count} invitados"
 
-#: app/src/ui/invitation.rs:1390
+#: app/src/ui/invitation.rs:1437
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1400
+#: app/src/ui/invitation.rs:1447
 msgid "This meeting moved from {when}"
 msgstr "Esta reunión se ha movido desde {when}"
 
-#: app/src/ui/invitation.rs:1403
+#: app/src/ui/invitation.rs:1450
 msgid "The organizer changed this meeting"
 msgstr "El organizador ha cambiado esta reunión"
 
-#: app/src/ui/invitation.rs:1404
+#: app/src/ui/invitation.rs:1451
 msgid "The organizer canceled this meeting"
 msgstr "El organizador ha cancelado esta reunión"
 
-#: app/src/ui/invitation.rs:1405
+#: app/src/ui/invitation.rs:1452
 msgid "This meeting is canceled"
 msgstr "Esta reunión está cancelada"
 
@@ -13729,23 +13730,23 @@ msgid_plural "{date} · {age} years old"
 msgstr[0] "{date} · {age} año"
 msgstr[1] "{date} · {age} años"
 
-#: domain/src/invitation.rs:84
+#: domain/src/invitation.rs:85
 msgid "Yes"
 msgstr "Sí"
 
-#: domain/src/invitation.rs:85
+#: domain/src/invitation.rs:86
 msgid "No"
 msgstr "No"
 
-#: domain/src/invitation.rs:86 domain/src/invitation.rs:95
+#: domain/src/invitation.rs:87 domain/src/invitation.rs:96
 msgid "Maybe"
 msgstr "Quizá"
 
-#: domain/src/invitation.rs:93
+#: domain/src/invitation.rs:94
 msgid "Going"
 msgstr "Asistiré"
 
-#: domain/src/invitation.rs:94
+#: domain/src/invitation.rs:95
 msgid "Not going"
 msgstr "No asistiré"
 
@@ -14966,6 +14967,9 @@ msgstr "Marcar como correo deseado"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Mover a {folder}"
+
+#~ msgid "No app on this desktop opens calendar files"
+#~ msgstr "Ninguna aplicación de este escritorio abre archivos de calendario"
 
 #~ msgid ""
 #~ "Custom field names must be uppercase X- names using letters, numbers, and "

@@ -60,7 +60,7 @@ pub fn open(app: &Rc<App>, path: &Path) -> adw::Window {
             .map_err(|err| err.to_string()),
     };
     match events {
-        Ok(events) if !events.is_empty() => show_events(app, &window, &toasts, path, events),
+        Ok(events) if !events.is_empty() => show_events(app, &window, &toasts, events),
         Ok(_) => toasts.set_child(Some(&status(
             &gettext("No Events in This File"),
             &gettext("Penguin Mail found no event to add in it."),
@@ -93,13 +93,11 @@ fn show_events(
     app: &Rc<App>,
     window: &adw::Window,
     toasts: &adw::ToastOverlay,
-    path: &Path,
     events: Vec<Invitation>,
 ) {
     let accounts = calendar_accounts(app);
     let (weak_app, weak_toasts) = (Rc::downgrade(app), toasts.downgrade());
     let card_slot: Rc<std::cell::RefCell<Option<Rc<EventCard>>>> = Rc::default();
-    let file = path.to_path_buf();
     let card = EventCard::new({
         let card_slot = Rc::clone(&card_slot);
         let window = window.downgrade();
@@ -124,26 +122,15 @@ fn show_events(
                         }
                     }
                 }
-                // A file whose events name no id has nothing to match a
-                // second import on, so the desktop's own calendar takes it.
-                Action::AddToCalendar => {
-                    let launcher = gtk::FileLauncher::new(Some(&gtk::gio::File::for_path(&file)));
-                    let failed = gettext("No app on this desktop opens calendar files");
-                    launcher.launch(window.upgrade().as_ref(), gtk::gio::Cancellable::NONE, {
-                        let toasts = toasts.clone();
-                        move |result| {
-                            if result.is_err() {
-                                toasts.add_toast(crate::ui::toast(&failed));
-                            }
-                        }
-                    });
-                }
+                // The file is open here; the desktop would only hand it back.
+                Action::AddToCalendar => {}
                 Action::Answer(..) | Action::Propose(_) | Action::GrantAccess => {
                     toast(&gettext("A file has nobody to answer to"));
                 }
             }
         }
     });
+    card.own_by_file();
     *card_slot.borrow_mut() = Some(Rc::clone(&card));
 
     let mut rest = events.into_iter();
@@ -160,6 +147,8 @@ fn show_events(
         me: accounts.iter().map(|(_, email)| email.clone()).collect(),
         on_calendar: None,
     });
+    // A press before the calendars are on the card has nowhere to put the events.
+    card.hold_add();
 
     let page = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -219,7 +208,10 @@ fn offer_calendars(
         if let Some(card) = card.upgrade() {
             match targets.is_empty() {
                 true => card.cannot_add(),
-                false => card.set_targets(&uid, targets),
+                false => {
+                    card.set_targets(&uid, targets);
+                    card.release_add();
+                }
             }
         }
     });
@@ -255,13 +247,13 @@ fn import(
         let say = |text: &str| toasts.add_toast(crate::ui::toast(text));
         match done {
             Ok(Permitted::Done(added)) if added.spots.is_empty() => say(&gettext(
-                "Nothing in this file can be added, since its events have no id or start time",
+                "Nothing in this file can be added, since its events have no start time",
             )),
             Ok(Permitted::Done(added)) => {
                 card.set_added(&uid, &added.calendar, &added.spots);
                 if added.skipped > 0 {
                     say(&gettext(
-                        "Some events were left out, since they have no id or start time",
+                        "Some events were left out, since they have no start time",
                     ));
                 }
                 // The main window reads its calendar from the copy the
@@ -290,10 +282,24 @@ mod tests {
     const REQUEST: &str = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:a@x\r\n\
         DTSTART:20261105T083000Z\r\nSUMMARY:Review\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
+    /// A booking tool's itinerary: no METHOD, and no UID on its events,
+    /// which is what stops the import from adding them twice.
+    const BOOKING: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n\
+        SUMMARY:PLANE to London\r\nDTSTART:20261130T161000Z\r\n\
+        DTEND:20261130T174500Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
     #[test]
     fn a_saved_invitation_reads_as_an_event_to_keep() {
         let events = events_of(REQUEST);
         assert_eq!(events.len(), 1);
+        assert_eq!(events[0].card(), invitation::Card::Add);
+    }
+
+    #[test]
+    fn a_booking_with_no_ids_still_reads_as_events_to_add() {
+        let events = events_of(BOOKING);
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].uid, "");
         assert_eq!(events[0].card(), invitation::Card::Add);
     }
 

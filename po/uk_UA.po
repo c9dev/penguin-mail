@@ -1068,11 +1068,11 @@ msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr ""
 "Кнопка «Продовжити» відкриває сторінку входу {provider} у вашому браузері."
 
-#: app/src/app.rs:452
+#: app/src/app.rs:458
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Не вдалося позначити всю пошту як прочитану: {reason}"
 
-#: app/src/app.rs:499
+#: app/src/app.rs:505
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5443,7 +5443,7 @@ msgstr "Не зараз"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
 msgid "Grant Access"
 msgstr "Надати доступ"
@@ -5766,7 +5766,7 @@ msgid "What it did"
 msgstr "Що зроблено"
 
 #: app/src/ui/assistant.rs:682 app/src/ui/calendar/words.rs:634
-#: app/src/ui/invitation.rs:1326
+#: app/src/ui/invitation.rs:1373
 msgid "You"
 msgstr "Ви"
 
@@ -7343,8 +7343,8 @@ msgstr "Поза офісом"
 msgid "Could not save the event: {reason}"
 msgstr "Не вдалося зберегти подію: {reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:853
-#: app/src/ui/invitation.rs:998 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:868
+#: app/src/ui/invitation.rs:1035 app/src/ui/invitation/strip.rs:168
 msgid "Untitled event"
 msgstr "Подія без назви"
 
@@ -7393,7 +7393,7 @@ msgid "Show all guests"
 msgstr "Показати всіх гостей"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:830
-#: app/src/ui/invitation.rs:326
+#: app/src/ui/invitation.rs:329
 msgid "Answer"
 msgstr "Відповідь"
 
@@ -7405,20 +7405,20 @@ msgstr ""
 "Сервер цього календаря не надсилає відповідей, тому організатор не "
 "дізнається про вашу відповідь."
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:337
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:340
 msgid "Add a note"
 msgstr "Додати примітку"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:344
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:347
 msgid "Note with your answer"
 msgstr "Примітка до вашої відповіді"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:345
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:348
 msgid "The organizer reads it with your answer"
 msgstr "Організатор прочитає її разом із вашою відповіддю"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:379
+#: app/src/ui/invitation.rs:382
 msgid "Propose New Time"
 msgstr "Запропонувати інший час"
 
@@ -7768,7 +7768,7 @@ msgstr[2] "Погодилися: {yes} з {count}"
 
 #. The calendar's popover words its people line the same way.
 #: app/src/ui/calendar/words.rs:263 app/src/ui/calendar/words.rs:638
-#: app/src/ui/invitation.rs:1248
+#: app/src/ui/invitation.rs:1295
 msgid "{name}, organizer"
 msgstr "{name}, організатор"
 
@@ -9951,15 +9951,11 @@ msgstr "У цьому файлі немає подій"
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail не знайшов у ньому жодної події для додавання."
 
-#: app/src/ui/ics_file.rs:131
-msgid "No app on this desktop opens calendar files"
-msgstr "Жодна програма на цій стільниці не відкриває файли календаря"
-
-#: app/src/ui/ics_file.rs:142
+#: app/src/ui/ics_file.rs:128
 msgid "A file has nobody to answer to"
 msgstr "У файлі немає кому відповідати"
 
-#: app/src/ui/ics_file.rs:179
+#: app/src/ui/ics_file.rs:168
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9969,26 +9965,31 @@ msgstr ""
 "додавати події. Додайте обліковий запис із календарем або ввімкніть його в "
 "«Параметрах», у розділі «Календар», а тоді знову відкрийте файл."
 
-#: app/src/ui/ics_file.rs:258
-msgid ""
-"Nothing in this file can be added, since its events have no id or start time"
+#: app/src/ui/ics_file.rs:250
+#, fuzzy
+#| msgid ""
+#| "Nothing in this file can be added, since its events have no id or start "
+#| "time"
+msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "Із цього файлу нічого не можна додати, бо його події не мають ідентифікатора "
 "або часу початку"
 
-#: app/src/ui/ics_file.rs:264
-msgid "Some events were left out, since they have no id or start time"
+#: app/src/ui/ics_file.rs:256
+#, fuzzy
+#| msgid "Some events were left out, since they have no id or start time"
+msgid "Some events were left out, since they have no start time"
 msgstr ""
 "Деякі події пропущено, бо вони не мають ідентифікатора або часу початку"
 
-#: app/src/ui/ics_file.rs:274
+#: app/src/ui/ics_file.rs:266
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Penguin Mail не має дозволу використовувати цей календар. Надайте його в "
 "«Параметрах»."
 
-#: app/src/ui/ics_file.rs:277
+#: app/src/ui/ics_file.rs:269
 msgid "Could not add to your calendar: {reason}"
 msgstr "Не вдалося додати до календаря: {reason}"
 
@@ -9996,67 +9997,67 @@ msgstr "Не вдалося додати до календаря: {reason}"
 msgid "{calendar} ({account})"
 msgstr "{calendar} ({account})"
 
-#: app/src/ui/invitation.rs:353
+#: app/src/ui/invitation.rs:356
 msgid "What the answer covers"
 msgstr "Чого стосується відповідь"
 
-#: app/src/ui/invitation.rs:355
+#: app/src/ui/invitation.rs:358
 msgid "This Event"
 msgstr "Ця подія"
 
-#: app/src/ui/invitation.rs:360
+#: app/src/ui/invitation.rs:363
 msgid "All Events"
 msgstr "Усі події"
 
-#: app/src/ui/invitation.rs:371
+#: app/src/ui/invitation.rs:374
 msgid "Add a Note"
 msgstr "Додати примітку"
 
-#: app/src/ui/invitation.rs:394 app/src/ui/invitation.rs:399
+#: app/src/ui/invitation.rs:397 app/src/ui/invitation.rs:402
 msgid "More Answers"
 msgstr "Інші відповіді"
 
-#: app/src/ui/invitation.rs:405 app/src/ui/invitation.rs:410
+#: app/src/ui/invitation.rs:408 app/src/ui/invitation.rs:413
 msgid "Add to Calendar"
 msgstr "Додати до календаря"
 
-#: app/src/ui/invitation.rs:418
+#: app/src/ui/invitation.rs:421
 msgid "Calendar to add to"
 msgstr "Календар для додавання"
 
-#: app/src/ui/invitation.rs:419
+#: app/src/ui/invitation.rs:422
 msgid "The calendar the events go on"
 msgstr "Календар, до якого буде додано події"
 
-#: app/src/ui/invitation.rs:428
+#: app/src/ui/invitation.rs:431
 msgid "Events to add"
 msgstr "Події для додавання"
 
-#: app/src/ui/invitation.rs:433 app/src/ui/invitation.rs:439
+#: app/src/ui/invitation.rs:436 app/src/ui/invitation.rs:442
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "Показати в календарі"
 
-#: app/src/ui/invitation.rs:489
+#: app/src/ui/invitation.rs:492
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr "Penguin Mail потрібен дозвіл, щоб показати цю подію в календарі."
 
-#: app/src/ui/invitation.rs:909
+#: app/src/ui/invitation.rs:945
 msgid "Added to your calendar"
 msgstr "Додано до вашого календаря"
 
-#: app/src/ui/invitation.rs:911
+#: app/src/ui/invitation.rs:947
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "Додано {count} подію до вашого календаря"
 msgstr[1] "Додано {count} події до вашого календаря"
 msgstr[2] "Додано {count} подій до вашого календаря"
 
-#: app/src/ui/invitation.rs:916
+#: app/src/ui/invitation.rs:952
 msgid "Added to {calendar}"
 msgstr "Додано до «{calendar}»"
 
-#: app/src/ui/invitation.rs:918
+#: app/src/ui/invitation.rs:954
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "Додано {count} подію до «{calendar}»"
@@ -10065,108 +10066,108 @@ msgstr[2] "Додано {count} подій до «{calendar}»"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1008
+#: app/src/ui/invitation.rs:1045
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "{count} подія"
 msgstr[1] "{count} події"
 msgstr[2] "{count} подій"
 
-#: app/src/ui/invitation.rs:1088
+#: app/src/ui/invitation.rs:1125
 msgid "Pick a Time…"
 msgstr "Вибрати час…"
 
-#: app/src/ui/invitation.rs:1131
+#: app/src/ui/invitation.rs:1168
 msgid "No reply yet"
 msgstr "Ще немає відповіді"
 
-#: app/src/ui/invitation.rs:1201
+#: app/src/ui/invitation.rs:1248
 msgid "Half an Hour Later"
 msgstr "На півгодини пізніше"
 
-#: app/src/ui/invitation.rs:1204
+#: app/src/ui/invitation.rs:1251
 msgid "An Hour Later"
 msgstr "На годину пізніше"
 
-#: app/src/ui/invitation.rs:1206
+#: app/src/ui/invitation.rs:1253
 msgid "Same Time Tomorrow"
 msgstr "Завтра в той самий час"
 
-#: app/src/ui/invitation.rs:1210
+#: app/src/ui/invitation.rs:1257
 msgid "Same Time Next Week"
 msgstr "Наступного тижня в той самий час"
 
-#: app/src/ui/invitation.rs:1225
+#: app/src/ui/invitation.rs:1272
 msgid "You have {event} then"
 msgstr "У цей час у вас {event}"
 
-#: app/src/ui/invitation.rs:1227
+#: app/src/ui/invitation.rs:1274
 msgid "You have {event} and {other} then"
 msgstr "У цей час у вас {event} і {other}"
 
-#: app/src/ui/invitation.rs:1231
+#: app/src/ui/invitation.rs:1278
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "У цей час у вас {event} і ще {count} подія"
 msgstr[1] "У цей час у вас {event} і ще {count} події"
 msgstr[2] "У цей час у вас {event} і ще {count} подій"
 
-#: app/src/ui/invitation.rs:1244
+#: app/src/ui/invitation.rs:1291
 msgid "Reply to the invitation from {organizer}"
 msgstr "Відповісти на запрошення від {organizer}"
 
-#: app/src/ui/invitation.rs:1352
+#: app/src/ui/invitation.rs:1399
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} так"
 msgstr[1] "{count} так"
 msgstr[2] "{count} так"
 
-#: app/src/ui/invitation.rs:1360
+#: app/src/ui/invitation.rs:1407
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} ні"
 msgstr[1] "{count} ні"
 msgstr[2] "{count} ні"
 
-#: app/src/ui/invitation.rs:1368
+#: app/src/ui/invitation.rs:1415
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} можливо"
 msgstr[1] "{count} можливо"
 msgstr[2] "{count} можливо"
 
-#: app/src/ui/invitation.rs:1376
+#: app/src/ui/invitation.rs:1423
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} очікує"
 msgstr[1] "{count} очікують"
 msgstr[2] "{count} очікують"
 
-#: app/src/ui/invitation.rs:1384
+#: app/src/ui/invitation.rs:1431
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} гість"
 msgstr[1] "{count} гості"
 msgstr[2] "{count} гостей"
 
-#: app/src/ui/invitation.rs:1390
+#: app/src/ui/invitation.rs:1437
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1400
+#: app/src/ui/invitation.rs:1447
 msgid "This meeting moved from {when}"
 msgstr "Цю зустріч перенесено з {when}"
 
-#: app/src/ui/invitation.rs:1403
+#: app/src/ui/invitation.rs:1450
 msgid "The organizer changed this meeting"
 msgstr "Організатор змінив цю зустріч"
 
-#: app/src/ui/invitation.rs:1404
+#: app/src/ui/invitation.rs:1451
 msgid "The organizer canceled this meeting"
 msgstr "Організатор скасував цю зустріч"
 
-#: app/src/ui/invitation.rs:1405
+#: app/src/ui/invitation.rs:1452
 msgid "This meeting is canceled"
 msgstr "Цю зустріч скасовано"
 
@@ -13825,23 +13826,23 @@ msgstr[0] "{date} · {age} рік"
 msgstr[1] "{date} · {age} роки"
 msgstr[2] "{date} · {age} років"
 
-#: domain/src/invitation.rs:84
+#: domain/src/invitation.rs:85
 msgid "Yes"
 msgstr "Так"
 
-#: domain/src/invitation.rs:85
+#: domain/src/invitation.rs:86
 msgid "No"
 msgstr "Ні"
 
-#: domain/src/invitation.rs:86 domain/src/invitation.rs:95
+#: domain/src/invitation.rs:87 domain/src/invitation.rs:96
 msgid "Maybe"
 msgstr "Можливо"
 
-#: domain/src/invitation.rs:93
+#: domain/src/invitation.rs:94
 msgid "Going"
 msgstr "Піду"
 
-#: domain/src/invitation.rs:94
+#: domain/src/invitation.rs:95
 msgid "Not going"
 msgstr "Не піду"
 
@@ -15072,6 +15073,9 @@ msgstr "Позначити як не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
+
+#~ msgid "No app on this desktop opens calendar files"
+#~ msgstr "Жодна програма на цій стільниці не відкриває файли календаря"
 
 #~ msgid ""
 #~ "Custom field names must be uppercase X- names using letters, numbers, and "
