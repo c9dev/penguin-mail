@@ -124,6 +124,8 @@ pub enum Action {
 /// already intercepts, by clicking a link the way the page's own links are
 /// clicked.
 ///
+/// The `.menu` button on each message's header asks the same way.
+///
 /// A right click over selected words keeps WebKit's own menu, so Copy
 /// still works on a quotation the reader picked out.
 const MENU_SCRIPT: &str = r#"(function () {
@@ -147,6 +149,14 @@ const MENU_SCRIPT: &str = r#"(function () {
     event.preventDefault();
     ask(article, event.clientX, event.clientY);
   }, true);
+  // The visible button opens the menu at itself, below its left edge.
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('.message .menu');
+    if (!button) return;
+    event.preventDefault();
+    var box = button.getBoundingClientRect();
+    ask(messageAt(button), box.left, box.bottom + 2);
+  });
   window.mailrsMenuKey = function () {
     var article = messageAt(document.activeElement) ||
       document.querySelector('.message.expanded');
@@ -1004,15 +1014,13 @@ impl ConversationView {
     }
 
     /// The screenshot hook's way in: asks for the menu of the message at
-    /// `position`, counting from one, as a right click on it would. It
+    /// `position`, counting from one, by pressing its menu button. It
     /// goes through the page rather than around it, so a screenshot shows
     /// what a reader's own click shows.
     pub fn ask_message_menu(&self, position: usize) {
         self.webview.run(&format!(
-            "(function(){{var m=document.querySelectorAll('.message')[{}];if(!m)return;\
-                 var b=m.getBoundingClientRect();\
-                 m.dispatchEvent(new MouseEvent('contextmenu',{{bubbles:true,cancelable:true,\
-                 clientX:b.left+140,clientY:b.top+14}}));}})()",
+            "(function(){{var b=document.querySelectorAll('.message .menu')[{}];\
+                 if(b)b.click();}})()",
             position.saturating_sub(1)
         ));
     }

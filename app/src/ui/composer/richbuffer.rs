@@ -1077,6 +1077,7 @@ mod tests {
             crate::web::frame::check().await;
             crate::ui::calendar::time_grid::check_clock().await;
             crate::ui::conversation::checks::metadata_preserves_disclosures().await;
+            crate::ui::conversation::checks::menu_button_asks_for_the_menu().await;
             other
                 .await
                 .expect("another GTK task finishes during the frame check");
@@ -1411,7 +1412,10 @@ mod tests {
         ));
         assert!(
             // Blank lines stay unquoted in the model; the writers quote them.
-            body.blocks.iter().filter(|b| !b.is_blank()).all(|block| block.is_quote()),
+            body.blocks
+                .iter()
+                .filter(|b| !b.is_blank())
+                .all(|block| block.is_quote()),
             "the quote holds the list and the heading too: {}",
             body.to_markdown()
         );

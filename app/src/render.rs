@@ -351,8 +351,10 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
     }
     let _ = write!(
         html,
-        "</span><span class=\"date\">{}</span><span class=\"chev\" aria-hidden=\"true\"></span>",
+        "</span><span class=\"date\">{}</span><span class=\"chev\" aria-hidden=\"true\"></span>\
+         <button type=\"button\" class=\"menu\" aria-haspopup=\"menu\" aria-label=\"{actions}\" title=\"{actions}\"></button>",
         escape(&header_date(meta.date, chrono::Local::now())),
+        actions = escape(&gettext("More Actions")),
     );
     render_details(html, meta, me, view);
     let _ = write!(
@@ -1047,7 +1049,7 @@ font-size:13px;font-weight:700;text-decoration:none;transition:background-color 
 .message{{position:relative;border-top:1px solid var(--line);padding:16px 12px 18px;margin:0 -12px;border-radius:12px}}\
 .thread+.message{{border-top-color:transparent}}\
 .message.collapsed:hover{{background:var(--hover)}}\
-.header{{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;\
+.header{{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 28px;\
 column-gap:12px;align-items:center;color:inherit}}\
 .chev{{grid-column:3;grid-row:1;width:16px;height:16px;margin-right:-6px;background:var(--dim);opacity:0;\
 -webkit-mask:url(\"{CHEV}\") center/14px no-repeat;\
@@ -1057,6 +1059,12 @@ transition:transform 200ms cubic-bezier(0.23,1,0.32,1),opacity 120ms ease}}\
 a:focus-visible,summary:focus-visible,.event-slot:focus-visible{{outline:2px solid var(--accent);outline-offset:2px}}\
 .toggle:focus-visible{{outline:2px solid var(--accent);outline-offset:-3px;border-radius:12px}}\
 .toggle{{position:absolute;inset:0;border-radius:12px}}\
+.menu{{position:relative;grid-column:5;grid-row:1;width:28px;height:28px;margin-left:8px;padding:0;border:0;border-radius:8px;\
+background:transparent;cursor:pointer;color:var(--dim);display:flex;align-items:center;justify-content:center;transition:background-color 120ms ease}}\
+.menu::before{{content:\"\";width:16px;height:16px;background:currentColor;-webkit-mask:url(\"{DOTS}\") center/contain no-repeat}}\
+.menu:hover{{background:var(--hover);color:var(--fg)}}\
+.menu:active{{transform:scale(0.95)}}\
+.menu:focus-visible{{outline:2px solid var(--accent);outline-offset:1px}}\
 .expanded .header{{position:relative}}\
 .expanded .toggle{{inset:-16px -12px -10px;cursor:pointer}}\
 .fold{{position:relative}}\
@@ -1069,7 +1077,7 @@ justify-content:center;overflow:hidden;color:#fff;font-weight:700;font-size:15px
 background:var(--accent);margin-right:7px;vertical-align:1px}}\
 .address{{color:var(--dim);font-size:12.5px;font-weight:500;margin-left:8px}}\
 .date{{grid-column:4;grid-row:1;color:var(--dim);font-size:12.5px;white-space:nowrap}}\
-.line{{grid-column:2 / -1;color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\
+.line{{grid-column:2 / 5;color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\
 .line.to{{position:relative;overflow:visible;white-space:normal;padding-right:96px;pointer-events:none}}\
 .line.to details{{pointer-events:auto}}\
 .line.to .recipients{{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\
@@ -1162,6 +1170,10 @@ const CLIP: &str = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/s
 /// The chevron beside a message's date, which says the header opens it.
 const CHEV: &str = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>\
 <path fill='black' d='M8 10.9 3.3 6.2l1-1L8 8.9l3.7-3.7 1 1z'/></svg>";
+
+/// The three dots on a message's menu button.
+const DOTS: &str = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>\
+<circle fill='black' cx='3' cy='8' r='1.4'/><circle fill='black' cx='8' cy='8' r='1.4'/><circle fill='black' cx='13' cy='8' r='1.4'/></svg>";
 
 const DOWN: &str = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>\
 <path fill='black' d='M7.5 1.5h1v8.3l3-3 .7.7-4.2 4.2-4.2-4.2.7-.7 3 3V1.5zM3 13h10v1H3z'/></svg>";
@@ -1899,6 +1911,10 @@ mod tests {
         assert!(html.contains("<h1>Rent</h1>"), "{html}");
         assert!(
             html.contains("<span class=\"who\" role=\"heading\" aria-level=\"2\">"),
+            "{html}"
+        );
+        assert!(
+            html.contains("<button type=\"button\" class=\"menu\" aria-haspopup=\"menu\" aria-label=\"More Actions\""),
             "{html}"
         );
         assert!(
