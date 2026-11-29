@@ -321,6 +321,8 @@ pub struct Sidebar {
     unread: Cell<i64>,
     /// The accounts whose server has a Junk mailbox, which Empty Junk needs.
     has_junk: RefCell<HashSet<AccountId>>,
+    /// The accounts whose Inbox notifications are muted, which their Inbox\n    /// row's menu offers to undo.
+    muted_inboxes: RefCell<HashSet<AccountId>>,
     /// Invitations waiting for an answer, for the Calendar toggle's.
     waiting: Cell<i64>,
     /// "Mailboxes" or "Calendars" while the switch hides.
@@ -656,6 +658,7 @@ impl Sidebar {
             badges,
             unread: Cell::new(0),
             has_junk: RefCell::default(),
+            muted_inboxes: RefCell::default(),
             waiting: Cell::new(0),
             title,
             content,
@@ -1152,6 +1155,7 @@ impl Sidebar {
             .filter(|(_, labels)| labels.iter().any(|l| l.role == Some(Role::Junk)))
             .map(|(account, _)| account.id)
             .collect();
+        *self.muted_inboxes.borrow_mut() = extras.muted_inboxes.clone();
         // Keep the scroll position; label changes rebuild every row.
         let scrolled = self.scroller.vadjustment().value();
         self.muted.set(true);
@@ -1567,7 +1571,9 @@ impl Sidebar {
             } => !self.has_junk.borrow().is_empty(),
             _ => true,
         };
-        let menu = folder_menu(&mailbox, empty_junk);
+        let muted = matches!(&mailbox, Mailbox::Standard { account_id, which: Standard::Inbox }
+            if self.muted_inboxes.borrow().contains(account_id));
+        let menu = folder_menu(&mailbox, empty_junk, muted);
         let row = self.add_row(mailbox, name, icon, depth, true);
         if let Some(menu) = menu {
             row_menu(&row, &menu, Filing::Folders, name);
@@ -2002,6 +2008,8 @@ pub struct Extras {
     pub not_downloading: HashSet<AccountId>,
     /// IMAP accounts whose server also speaks JMAP.
     pub switchable: HashSet<AccountId>,
+    /// Accounts whose Inbox sends no notification for new mail.
+    pub muted_inboxes: HashSet<AccountId>,
 }
 
 #[derive(Clone)]
@@ -2363,9 +2371,11 @@ fn read_item(account: Option<AccountId>, set: &MailSet) -> Option<gio::MenuItem>
 }
 
 /// The menu of a standard or role mailbox row: Mark All as Read, and Empty
-/// Trash or Empty Junk on those two. Marks, searches and saved views list
-/// no one folder, so they have none; labels have their own menu.
-fn folder_menu(mailbox: &Mailbox, empty_junk: bool) -> Option<gio::Menu> {
+/// Trash or Empty Junk on those two. An account's own Inbox also offers to
+/// mute its notifications, or to turn them back on when `muted`. Marks,
+/// searches and saved views list no one folder, so they have none; labels
+/// have their own menu.
+fn folder_menu(mailbox: &Mailbox, empty_junk: bool, muted: bool) -> Option<gio::Menu> {
     if !matches!(
         mailbox,
         Mailbox::Unified(_) | Mailbox::Standard { .. } | Mailbox::Folder { .. }
@@ -2376,6 +2386,22 @@ fn folder_menu(mailbox: &Mailbox, empty_junk: bool) -> Option<gio::Menu> {
     let menu = gio::Menu::new();
     let read = gio::Menu::new();
     read.append_item(&read_item(account, &set)?);
+    if let Mailbox::Standard {
+        account_id,
+        which: Standard::Inbox,
+    } = mailbox
+    {
+        let text = match muted {
+            true => gettext("Unmute Notifications"),
+            false => gettext("Mute Notifications"),
+        };
+        let item = gio::MenuItem::new(Some(&text), None);
+        item.set_action_and_target_value(
+            Some("win.inbox-mute"),
+            Some(&(*account_id, !muted).to_variant()),
+        );
+        read.append_item(&item);
+    }
     menu.append_section(None, &read);
     if let Mailbox::Folder { account_id, folder } = mailbox {
         let (text, action) = match folder {
@@ -2848,7 +2874,7 @@ mod tests {
     }
 
     fn row(mailbox: Mailbox) -> Vec<(String, String)> {
-        actions_of(&super::folder_menu(&mailbox, true).expect("a menu"))
+        actions_of(&super::folder_menu(&mailbox, true, false).expect("a menu"))
     }
 
     #[test]
@@ -2858,14 +2884,40 @@ mod tests {
             which: crate::ui::Standard::Inbox,
         });
         assert_eq!(
-            inbox,
-            [(
+            inbox[0],
+            (
                 "win.folder-read".to_string(),
                 "(7, 'role:inbox')".to_string()
-            )]
+            )
         );
         let unified = row(Mailbox::Unified(crate::ui::Standard::Inbox));
         assert_eq!(unified[0].1, "(nothing, 'role:inbox')");
+    }
+
+    #[test]
+    fn an_accounts_inbox_menu_toggles_its_notifications_and_the_unified_one_has_none() {
+        let own = Mailbox::Standard {
+            account_id: 7,
+            which: crate::ui::Standard::Inbox,
+        };
+        let mute = |muted| {
+            let menu = super::folder_menu(&own, true, muted).expect("a menu");
+            actions_of(&menu).remove(1)
+        };
+        assert_eq!(
+            mute(false),
+            ("win.inbox-mute".to_string(), "(7, true)".to_string())
+        );
+        assert_eq!(
+            mute(true),
+            ("win.inbox-mute".to_string(), "(7, false)".to_string())
+        );
+        assert_eq!(row(Mailbox::Unified(crate::ui::Standard::Inbox)).len(), 1);
+        let sent = row(Mailbox::Standard {
+            account_id: 7,
+            which: crate::ui::Standard::Sent,
+        });
+        assert_eq!(sent.len(), 1);
     }
 
     #[test]
@@ -2899,7 +2951,7 @@ mod tests {
             account_id: Some(7),
             folder: Folder::Junk,
         };
-        let menu = super::folder_menu(&junk, false).expect("a menu");
+        let menu = super::folder_menu(&junk, false, false).expect("a menu");
         assert_eq!(actions_of(&menu).len(), 1);
     }
 
@@ -2911,9 +2963,10 @@ mod tests {
         });
         assert_eq!(archive.len(), 1);
         assert!(
-            super::folder_menu(&Mailbox::Unified(crate::ui::Standard::Flagged), true).is_none()
+            super::folder_menu(&Mailbox::Unified(crate::ui::Standard::Flagged), true, false)
+                .is_none()
         );
-        assert!(super::folder_menu(&Mailbox::Outbox, true).is_none());
+        assert!(super::folder_menu(&Mailbox::Outbox, true, false).is_none());
     }
 
     #[test]

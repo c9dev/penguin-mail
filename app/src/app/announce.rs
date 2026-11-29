@@ -35,11 +35,12 @@ pub(super) fn eligible(
     still_news(
         message.in_role(mailrs_domain::Role::Inbox),
         message.is_unread(),
-    ) && (!settings.notify_vips_only
-        || message
-            .from
-            .as_ref()
-            .is_some_and(|a| settings.is_vip(&a.email)))
+    ) && !settings.muted_inboxes.contains(&message.account_id)
+        && (!settings.notify_vips_only
+            || message
+                .from
+                .as_ref()
+                .is_some_and(|a| settings.is_vip(&a.email)))
         && !in_view(message, viewed)
 }
 
@@ -123,6 +124,18 @@ mod tests {
         messages[0].snippet.clear();
         messages = (0..4).map(|_| messages[0].clone()).collect();
         assert!(preview_targets(&messages, &settings).is_empty());
+    }
+
+    #[test]
+    fn mail_in_a_muted_inbox_is_not_announced() {
+        use mailrs_sync::fake::meta;
+        let message = meta("m", "t", 0, &["INBOX", "UNREAD"]);
+        let mut settings = crate::settings::Settings::default();
+        assert!(eligible(&message, &settings, None));
+        settings.muted_inboxes.push(message.account_id);
+        assert!(!eligible(&message, &settings, None));
+        settings.muted_inboxes = vec![message.account_id + 1];
+        assert!(eligible(&message, &settings, None));
     }
 
     #[tokio::test(start_paused = true)]
