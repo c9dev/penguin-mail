@@ -1410,7 +1410,8 @@ mod tests {
             "> ![Logo]({LOGO})\n> - ![List]({LOGO})\n> # ![Big]({LOGO})"
         ));
         assert!(
-            body.blocks.iter().all(|block| block.is_quote()),
+            // Blank lines stay unquoted in the model; the writers quote them.
+            body.blocks.iter().filter(|b| !b.is_blank()).all(|block| block.is_quote()),
             "the quote holds the list and the heading too: {}",
             body.to_markdown()
         );
