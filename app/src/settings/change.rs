@@ -193,7 +193,7 @@ pub enum Change {
     SaveSender {
         account: String,
         was: Option<String>,
-        sender: crate::compose::SendAsAddress,
+        sender: mailrs_client::compose::SendAsAddress,
     },
     RemoveSender {
         account: String,
@@ -202,7 +202,7 @@ pub enum Change {
     /// Every address an account may send as, as Gmail just reported them.
     SendAsAddresses {
         account: String,
-        addresses: Vec<crate::compose::SendAsAddress>,
+        addresses: Vec<mailrs_client::compose::SendAsAddress>,
         /// When Gmail answered, in milliseconds since the epoch.
         at: i64,
     },

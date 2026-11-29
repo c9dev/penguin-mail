@@ -17,6 +17,8 @@ pub use html_signature::{
 };
 pub use senders::{Suffixes, reply_addresses, sender_address, sender_for};
 
+use std::sync::Arc;
+
 use mail_builder::MessageBuilder;
 use mail_builder::headers::address::Address as MimeAddress;
 use mail_builder::headers::content_type::ContentType;
@@ -28,10 +30,10 @@ use mailrs_mime::html::refers_to_cid;
 use pulldown_cmark::{Event, Options, Parser, html};
 use serde::{Deserialize, Serialize};
 
+use crate::attachcheck::{self, Promise};
+use crate::format::full_date;
 use crate::protection::Standard;
-use mailrs_client::attachcheck::{self, Promise};
-use mailrs_client::format::full_date;
-use mailrs_client::richtext::{self, Block, RichBody};
+use crate::richtext::{self, Block, RichBody};
 use mailrs_domain::translate::{fill, gettext};
 
 /// An address reported by Gmail or configured for an SMTP account.
@@ -190,26 +192,39 @@ mod attachment_bytes {
 /// A file's bytes, shared rather than copied as the draft goes from the
 /// composer to the builder, Undo Send and the outbox. A 25 MB file was
 /// held three times over while it was sent.
-#[derive(Clone, PartialEq, Eq)]
-pub struct FileBytes(gtk::glib::Bytes);
+///
+/// Whatever read the file keeps holding it: a `Vec`, or the buffer the
+/// toolkit's file reader gave, which [`FileBytes::holding`] takes without
+/// a copy.
+#[derive(Clone)]
+pub struct FileBytes(Arc<dyn AsRef<[u8]> + Send + Sync>);
+
+impl FileBytes {
+    /// The bytes `held` gives, kept alive as long as a draft names them.
+    pub fn holding(held: impl AsRef<[u8]> + Send + Sync + 'static) -> FileBytes {
+        FileBytes(Arc::new(held))
+    }
+}
 
 impl std::ops::Deref for FileBytes {
     type Target = [u8];
 
     fn deref(&self) -> &[u8] {
-        &self.0
+        (*self.0).as_ref()
     }
 }
+
+impl PartialEq for FileBytes {
+    fn eq(&self, other: &FileBytes) -> bool {
+        **self == **other
+    }
+}
+
+impl Eq for FileBytes {}
 
 impl From<Vec<u8>> for FileBytes {
     fn from(data: Vec<u8>) -> Self {
-        FileBytes(gtk::glib::Bytes::from_owned(data))
-    }
-}
-
-impl From<gtk::glib::Bytes> for FileBytes {
-    fn from(data: gtk::glib::Bytes) -> Self {
-        FileBytes(data)
+        FileBytes::holding(data)
     }
 }
 
@@ -392,7 +407,7 @@ pub fn preview_page(title: &str, body: &str, dark: bool) -> String {
         } else {
             "background:#fff"
         },
-        mailrs_client::sanitize::sanitize_html(body, None)
+        crate::sanitize::sanitize_html(body, None)
     )
 }
 
@@ -1016,7 +1031,7 @@ pub fn respond(
             // A loose message's thread id is the app's own, which no server
             // accepts; the reply starts a thread of its own and still
             // answers the original by its Message-ID.
-            draft.thread_id = (crate::open_thread::loose_id(&original.thread_id).is_none())
+            draft.thread_id = (crate::loose::loose_id(&original.thread_id).is_none())
                 .then(|| original.thread_id.clone());
         }
         ReplyKind::Forward => {
@@ -2833,7 +2848,7 @@ mod tests {
         // swapping, so the block has to come out of that round trip intact,
         // trailing space and all.
         let signed = with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana");
-        let round_tripped = mailrs_client::richtext::RichBody::from_markdown(&signed).to_markdown();
+        let round_tripped = crate::richtext::RichBody::from_markdown(&signed).to_markdown();
         let swapped = restyle_signature(&round_tripped, "Dana", "Dana, Sales");
         assert!(
             swapped.contains("\n\n-- \nDana, Sales"),
@@ -3129,7 +3144,7 @@ mod tests {
 
     #[test]
     fn a_rich_body_decides_both_parts_of_the_message() {
-        use mailrs_client::richtext::{Block, BlockKind, Span, Style};
+        use crate::richtext::{Block, BlockKind, Span, Style};
 
         let bold = |text: &str| Span {
             style: Style {
@@ -3179,7 +3194,7 @@ mod tests {
 
     #[test]
     fn a_rich_body_keeps_the_images_it_still_shows() {
-        use mailrs_client::richtext::{Block, BlockKind, Span};
+        use crate::richtext::{Block, BlockKind, Span};
 
         let mut draft = Draft::new(1, me());
         draft.to = vec![addr(None, "ann@example.com")];
@@ -3408,7 +3423,7 @@ mod tests {
 
     #[test]
     fn a_rich_draft_comes_back_from_the_message_it_was_saved_as() {
-        use mailrs_client::richtext::{Block, BlockKind, Span, Style};
+        use crate::richtext::{Block, BlockKind, Span, Style};
 
         let bold = |text: &str| Span {
             style: Style {
@@ -3733,7 +3748,7 @@ mod tests {
         let mut open = folded.clone();
         open.quoted = None;
         let mut blocks = RichBody::from_markdown("Thanks.").blocks;
-        blocks.push(mailrs_client::richtext::Block::default());
+        blocks.push(crate::richtext::Block::default());
         blocks.extend(RichBody::from_markdown(&quoted).blocks);
         open.rich = Some(RichBody { blocks });
         let (text, html) = parts(&build_mime(&folded, 0, "id@example.com").unwrap());

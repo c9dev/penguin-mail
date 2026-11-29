@@ -136,7 +136,7 @@ pub struct Core {
     smime: Option<Smime>,
     /// What the engines said about signed messages this run, so reopening
     /// one does not start gpg again. Memory only.
-    pub verdicts: RefCell<crate::protection::remembered::Verdicts>,
+    pub verdicts: RefCell<mailrs_client::protection::remembered::Verdicts>,
     /// Why the last search found no calendar or contacts server for an
     /// account, read from the store at startup and kept by each search, so
     /// Preferences words its Not Available lines without waiting.
@@ -686,12 +686,12 @@ impl Core {
         let pgp = self
             .pgp
             .clone()
-            .ok_or_else(|| anyhow!(crate::pgp::explain(&PgpError::NoGpg)))?;
+            .ok_or_else(|| anyhow!(mailrs_client::pgp::explain(&PgpError::NoGpg)))?;
         self.call(async move {
             let answered = tokio::task::spawn_blocking(move || run(&pgp)).await?;
             // The engine's own words are for a log. Whatever reaches a
             // person from here, a toast or a line on the card, is theirs.
-            answered.map_err(|err| anyhow!(crate::pgp::explain(&err)))
+            answered.map_err(|err| anyhow!(mailrs_client::pgp::explain(&err)))
         })
         .await
     }
@@ -700,11 +700,11 @@ impl Core {
     /// changed, which is how long a remembered answer holds.
     pub fn keyring_stamp(
         &self,
-        opening: crate::protection::Engine,
+        opening: mailrs_client::protection::Engine,
     ) -> Option<std::time::SystemTime> {
         match opening {
-            crate::protection::Engine::Pgp(_) => self.pgp.as_ref()?.keyring_stamp(),
-            crate::protection::Engine::Smime(_) => self.smime.as_ref()?.keyring_stamp(),
+            mailrs_client::protection::Engine::Pgp(_) => self.pgp.as_ref()?.keyring_stamp(),
+            mailrs_client::protection::Engine::Smime(_) => self.smime.as_ref()?.keyring_stamp(),
         }
     }
 
@@ -724,10 +724,10 @@ impl Core {
         let smime = self
             .smime
             .clone()
-            .ok_or_else(|| anyhow!(crate::smime::explain(&SmimeError::NoGpgsm)))?;
+            .ok_or_else(|| anyhow!(mailrs_client::smime::explain(&SmimeError::NoGpgsm)))?;
         self.call(async move {
             let answered = tokio::task::spawn_blocking(move || run(&smime)).await?;
-            answered.map_err(|err| anyhow!(crate::smime::explain(&err)))
+            answered.map_err(|err| anyhow!(mailrs_client::smime::explain(&err)))
         })
         .await
     }

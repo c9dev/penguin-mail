@@ -17,12 +17,12 @@ use mailrs_domain::Category;
 use mailrs_domain::translate::gettext;
 
 use super::MainWindow;
-use crate::compose::ReplyKind;
 use crate::offered::Filing;
 use crate::settings::Space;
 use crate::ui::conversation::{Action, ConversationView};
 use crate::ui::thread_list::MENU_KEYS;
 use crate::ui::{PRIMARY, SPARE_CONTROL};
+use mailrs_client::compose::ReplyKind;
 
 /// Where a key works.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

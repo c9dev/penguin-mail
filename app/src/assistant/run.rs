@@ -32,8 +32,6 @@ use mailrs_sync::{
 };
 use serde_json::{Value, json};
 
-use crate::compose::{self, Draft};
-use crate::protection::{self, Held};
 use crate::rules::{RuleForm, describe_action, describe_criteria};
 use crate::settings::{
     Change, Choice, ColorScheme, MarkRead, RemoteImages, Setting, Settings, TextSize, UndoSend,
@@ -41,6 +39,8 @@ use crate::settings::{
 use crate::ui::unsubscribe::{ListLine, Way};
 use crate::unsubscribe::RequestSent;
 use crate::unsubscribe_page::{Adviser, Browser};
+use mailrs_client::compose::{self, Draft};
+use mailrs_client::protection::{self, Held};
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
 
 mod calendar;
@@ -1639,7 +1639,7 @@ impl<A: Accounts> Tools<A> {
             .and_then(Value::as_str)
             .unwrap_or_default()
             .to_string();
-        if crate::compose::signature_names_local_file(&text) {
+        if mailrs_client::compose::signature_names_local_file(&text) {
             return Err(
                 "An HTML signature from the assistant may only show pictures as data: or https: \
                  addresses. Set one that uses a file on this computer in Preferences."

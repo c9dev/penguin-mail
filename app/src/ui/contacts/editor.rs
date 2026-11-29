@@ -969,7 +969,7 @@ fn edit_hint(
             across.len(),
             &[
                 ("account", account),
-                ("others", &crate::protection::joined(&refs)),
+                ("others", &mailrs_client::protection::joined(&refs)),
             ],
         )
     }

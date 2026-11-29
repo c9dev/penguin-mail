@@ -17,7 +17,7 @@ use super::{harness, mail, target};
 
 #[tokio::test]
 async fn an_assistant_reply_uses_the_recipient_suffix_and_excludes_our_addresses() {
-    use crate::compose::{SendAsAddress, Suffixes};
+    use mailrs_client::compose::{SendAsAddress, Suffixes};
     use mailrs_domain::Address;
     for delivered in [false, true] {
         let alias = "dana+shop@second.example";
@@ -566,7 +566,7 @@ async fn send_later_takes_a_saved_draft_as_it_stands() {
 async fn send_later_keeps_a_saved_drafts_blind_copy_and_files() {
     let draft = labelled(meta("d1", "t7", ME, "Fern swap", NOW), &[gmail::DRAFT]);
     let h = Harness::with(vec![draft]).await;
-    let mut written = crate::compose::Draft::new(
+    let mut written = mailrs_client::compose::Draft::new(
         1,
         mailrs_domain::Address {
             name: None,
@@ -584,13 +584,13 @@ async fn send_later_keeps_a_saved_drafts_blind_copy_and_files() {
     written.subject = "Fern swap".into();
     written.markdown = "Swap on Sunday?".into();
     written.in_reply_to = Some("<parent@example.com>".into());
-    written.attachments = vec![crate::compose::OutgoingAttachment {
+    written.attachments = vec![mailrs_client::compose::OutgoingAttachment {
         filename: "ferns.txt".into(),
         mime_type: "text/plain".into(),
         data: b"Three ferns.".to_vec().into(),
         content_id: None,
     }];
-    let raw = crate::compose::build_mime(&written, 0, "<d1@example.com>").expect("a draft");
+    let raw = mailrs_client::compose::build_mime(&written, 0, "<d1@example.com>").expect("a draft");
     h.gmail.with(|i| {
         i.raws.insert("d1".into(), raw.clone());
         i.drafts.insert("r-1".into(), raw);

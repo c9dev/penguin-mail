@@ -31,7 +31,6 @@ use super::thread_list::{Picked, ThreadList};
 use super::{Mailbox, welcome};
 use crate::app::{App, Signature};
 use crate::assistant::ToolRequest;
-use crate::compose::{self, ReplyKind};
 use crate::core::Core;
 use crate::offered::Filing;
 use crate::open_thread::OpenThread;
@@ -42,6 +41,7 @@ use aftermath::Cause;
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
 use listing::ListingRun;
+use mailrs_client::compose::{self, ReplyKind};
 use on_screen::{OnScreen, Redraw};
 use press::{Press, PressEffects, Pressed, Question};
 use reach::Reach;
@@ -3129,7 +3129,7 @@ impl MainWindow {
                 }
             };
             if let Err(problem) =
-                crate::protection::draft::reopened(&this.core, raw, &mut draft).await
+                crate::protection::saving::reopened(&this.core, raw, &mut draft).await
             {
                 return this.toast(&problem);
             }

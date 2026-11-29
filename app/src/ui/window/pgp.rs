@@ -12,9 +12,9 @@ use mailrs_domain::{AccountId, MessageBody, Target};
 use super::MainWindow;
 use super::thread::Ports;
 use crate::protection::run::{Answer, Claimed, Desk, Effects, Engines, Installed};
-use crate::protection::{Engine, Read};
 use crate::ui::conversation::ConversationView;
-use crate::{pgp, smime};
+use mailrs_client::protection::{Engine, Read};
+use mailrs_client::{pgp, smime};
 
 impl MainWindow {
     /// Starts the engine on the message `view` shows, without holding up

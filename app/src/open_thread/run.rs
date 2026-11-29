@@ -28,6 +28,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use mailrs_client::loose::loose_id;
 use mailrs_domain::invitation::{Invitation, Method};
 use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
@@ -35,13 +36,13 @@ use mailrs_domain::{
 use mailrs_store::outbox::Queued;
 use mailrs_sync::{Opened, Spot, outbox_id};
 
-use super::{Loose, Parsed, loose_id};
+use super::{Loose, Parsed};
 
 use super::{Cleaned, OpenThread, ToClean, Unsent};
-use crate::protection::Read;
 use crate::ui::invitation::strip::Strip;
 use crate::ui::invitation::{AddTo, Showing};
 use mailrs_client::inline::InlineImage;
+use mailrs_client::protection::Read;
 pub use mailrs_client::wanted::Answer;
 use mailrs_client::wanted::{Screen, Wanted};
 
@@ -297,7 +298,7 @@ pub trait Effects {
     /// shows it as one line when it does.
     fn report_checked(&self, message_id: String, sent: bool);
     /// One message's translation, and the redraw that shows it.
-    fn translated(&self, message_id: String, translation: crate::translation::Translation);
+    fn translated(&self, message_id: String, translation: crate::open_thread::Translation);
     /// Drops cached translations into a language the reader no longer wants.
     fn keep_translations(&self, into: &str);
     /// Turns a translated message over; `false` when it has none.

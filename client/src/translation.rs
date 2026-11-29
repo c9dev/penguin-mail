@@ -16,7 +16,6 @@
 use std::sync::Arc;
 
 use mailrs_ai::{AgentEvent, Conversation, NoTools, ProviderConfig};
-use mailrs_domain::MessageBody;
 
 use crate::render::escape;
 use mailrs_domain::translate::{fill, gettext};
@@ -1432,6 +1431,23 @@ mod tests {
         assert_eq!(
             clean,
             "<p>Good morning</p><p>See you &lt;b&gt;soon&lt;/b&gt;</p>"
+        );
+    }
+
+    #[test]
+    fn where_the_words_go_is_said_in_the_words_preferences_uses() {
+        let server = |base_url: &str| ProviderConfig::OpenAiCompatible {
+            base_url: base_url.to_string(),
+            api_key: None,
+            model: "gemma-3".to_string(),
+        };
+        assert_eq!(
+            goes_to(&server("http://127.0.0.1:1234/v1")),
+            "The message goes to gemma-3 on this computer and no further."
+        );
+        assert_eq!(
+            goes_to(&server("https://api.openai.com/v1")),
+            "The message goes to api.openai.com, for gemma-3 to read."
         );
     }
 }

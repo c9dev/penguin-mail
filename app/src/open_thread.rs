@@ -10,8 +10,7 @@ use std::sync::Arc;
 use mailrs_domain::{AccountId, Address, FlagColor, MessageBody, MessageMeta, Role, Target};
 
 use crate::protection::run::{Claimed, Installed};
-use crate::protection::{self, Engine, Mark};
-use crate::translation::Translation;
+use mailrs_client::protection::{self, Engine, Mark};
 use mailrs_client::translation::{Body, Language, Prose};
 
 mod inline;
@@ -21,12 +20,34 @@ pub mod queued;
 mod receipt;
 pub mod run;
 
-pub use loose::{Loose, Origin, Parsed, loose_id};
+pub use loose::{Loose, Origin, Parsed};
 use mailrs_client::inline::InlineImage;
 #[cfg(test)]
 pub use page::Document;
 pub use page::{Article, Cleaned, Page, ToClean};
 pub use queued::Unsent;
+
+/// One message in the reader's language, kept for as long as the thread
+/// stays open. It never reaches the store: it is text the model derived,
+/// and tomorrow's model would write it differently.
+pub struct Translation {
+    /// The language requested when these words were translated.
+    pub into: String,
+    /// The language it arrived in, when the words said which.
+    pub from: Option<Language>,
+    /// The body with its prose translated, beside the one that arrived
+    /// rather than in place of it.
+    pub body: Arc<MessageBody>,
+    /// The translated HTML after cleaning, which is what the page draws.
+    /// `None` for a message with no HTML part.
+    pub clean: Option<Cleaned>,
+    /// Set when the message was too long and only its start was
+    /// translated.
+    pub cut: bool,
+    /// Whether the page shows this rather than what arrived. The window
+    /// turns it over when the reader asks for the original back.
+    pub shown: bool,
+}
 
 /// What a reply or a forward starts from, read off the open thread.
 pub struct Answering {
@@ -236,7 +257,7 @@ impl OpenThread {
                 .map(|b| b.provenance.delivery_addresses().to_vec())
                 .unwrap_or_default(),
             text: match body {
-                Some(body) => crate::compose::body_text(body),
+                Some(body) => mailrs_client::compose::body_text(body),
                 None => target.snippet.clone(),
             },
             // A forward keeps the original's HTML and its files, so what
@@ -689,7 +710,7 @@ mod tests {
 
     #[test]
     fn a_body_the_engine_opened_brings_its_own_pictures_and_no_others() {
-        use crate::protection::{Mark, Read, Tone};
+        use mailrs_client::protection::{Mark, Read, Tone};
         use mailrs_domain::{Attachment, MessageBody};
 
         let mut open = thread(vec![message("m1", false)]);
@@ -750,12 +771,12 @@ mod tests {
 
     /// What an engine gives back for a message it opened out of its
     /// encryption, or checked in the clear.
-    fn engine_read(text: &str, sealed: bool) -> crate::protection::Read {
-        crate::protection::Read {
-            mark: crate::protection::Mark {
+    fn engine_read(text: &str, sealed: bool) -> mailrs_client::protection::Read {
+        mailrs_client::protection::Read {
+            mark: mailrs_client::protection::Mark {
                 title: "Encrypted".to_string(),
                 detail: None,
-                tone: crate::protection::Tone::Unchecked,
+                tone: mailrs_client::protection::Tone::Unchecked,
             },
             body: Some(mailrs_domain::MessageBody {
                 text: Some(text.to_string()),
@@ -819,7 +840,7 @@ mod tests {
                     }
                     let mut read = engine_read("Opened content", sealed);
                     read.mark.title = "Signature checked".into();
-                    read.mark.tone = crate::protection::Tone::Good;
+                    read.mark.tone = mailrs_client::protection::Tone::Good;
                     let mark = read.mark.clone();
                     let inside = read.body.as_mut().unwrap();
                     inside.html = Some("<p>Opened content</p>".into());

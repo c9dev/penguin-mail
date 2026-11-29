@@ -42,15 +42,15 @@ use super::queued::QueuedCard;
 use super::toolbar::{self, Holds};
 use super::translation::TranslationCard;
 use super::{name, name_with_shortcut};
-use crate::compose::ReplyKind;
 use crate::offered::Filing;
+use crate::open_thread::Translation;
 use crate::open_thread::run::{Fetched, InlinePictures};
 use crate::open_thread::{Article, OpenThread, Page, Unsent};
 use crate::protection::run::{Claimed, Installed};
-use crate::protection::{self};
-use crate::translation::Translation;
 use crate::web::{self, WebView};
+use mailrs_client::compose::ReplyKind;
 use mailrs_client::inline::{self, Address, Served};
+use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
 
 pub enum Action {
