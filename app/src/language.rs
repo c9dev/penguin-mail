@@ -111,7 +111,22 @@ pub fn bind(chosen: &str) {
         // LANGUAGE there all the same.
         #[cfg(not(windows))]
         {
-            gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "");
+            // A locale the system lacks, as a Flatpak runtime lacks most,
+            // leaves the bare C one, whose characters are ASCII. Helpers
+            // inherit it, and the web engine's flatpak-spawn then cannot
+            // read a non-ASCII argument, so no message view starts. Another
+            // UTF-8 locale takes its place, and the language the missing
+            // one named still reaches gettext through LANGUAGE.
+            if gettextrs::setlocale(gettextrs::LocaleCategory::LcAll, "").is_none() {
+                if settled.language.is_none()
+                    && let Some(language) = locale_language(|name| std::env::var(name).ok())
+                {
+                    std::env::set_var("LANGUAGE", language);
+                }
+                if let Some(locale) = utf8_stand_in(gettextrs::LocaleCategory::LcAll) {
+                    std::env::set_var("LC_ALL", locale);
+                }
+            }
             // glibc ignores LANGUAGE while the message locale is the bare
             // C one, so a desktop that sets no locale at all needs
             // telling.
@@ -122,11 +137,9 @@ pub fn bind(chosen: &str) {
                 );
                 // A translation ships as a catalogue; the matching locale
                 // is a separate thing the system may never have generated.
-                // pt_PT is missing from plenty of installs. Any locale
-                // but the bare C one is enough for LANGUAGE to be read,
-                // and C.UTF-8 is there when nothing else is.
+                // pt_PT is missing from plenty of installs.
                 if named.is_none() {
-                    gettextrs::setlocale(gettextrs::LocaleCategory::LcMessages, "C.UTF-8");
+                    utf8_stand_in(gettextrs::LocaleCategory::LcMessages);
                 }
             }
         }
@@ -136,6 +149,29 @@ pub fn bind(chosen: &str) {
     }
     let _ = gettextrs::bind_textdomain_codeset(DOMAIN, "UTF-8");
     let _ = gettextrs::textdomain(DOMAIN);
+}
+
+/// Sets `category` to the first UTF-8 locale the system has, for one it
+/// lacks, and says which. gettext reads `LANGUAGE` under any locale but C,
+/// and glibc counts C.UTF-8 as C since 2.35, so an English one comes first
+/// and C.UTF-8, which every system has, only keeps the characters UTF-8.
+#[cfg(not(windows))]
+fn utf8_stand_in(category: gettextrs::LocaleCategory) -> Option<&'static str> {
+    ["en_US.UTF-8", "en_GB.UTF-8", "C.UTF-8"]
+        .into_iter()
+        // Startup only, from `bind`, before anything else reads the locale.
+        .find(|locale| unsafe { gettextrs::setlocale(category, *locale) }.is_some())
+}
+
+/// The language the environment's locale names, as gettext's `LANGUAGE`
+/// spells it: `pt_PT` from `pt_PT.UTF-8@euro`. `None` for C and POSIX.
+#[cfg(not(windows))]
+fn locale_language(var: impl Fn(&str) -> Option<String>) -> Option<String> {
+    let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .into_iter()
+        .find_map(|name| var(name).filter(|value| !value.is_empty()))?;
+    let language = locale.split(['.', '@']).next()?;
+    (!matches!(language, "" | "C" | "POSIX")).then(|| language.to_string())
 }
 
 /// Whether the message locale is `C` or `POSIX`, which translate nothing.
@@ -192,6 +228,29 @@ pub fn code_at(languages: &[Language], index: u32) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    #[cfg(not(windows))]
+    #[test]
+    fn a_missing_locale_still_names_its_language() {
+        let env = |pairs: &'static [(&'static str, &'static str)]| {
+            move |name: &str| {
+                pairs
+                    .iter()
+                    .find(|(key, _)| *key == name)
+                    .map(|(_, value)| value.to_string())
+            }
+        };
+        assert_eq!(locale_language(env(&[("LANG", "ru_RU.UTF-8")])).as_deref(), Some("ru_RU"));
+        assert_eq!(locale_language(env(&[("LANG", "pt_PT.UTF-8@euro")])).as_deref(), Some("pt_PT"));
+        assert_eq!(
+            locale_language(env(&[("LC_ALL", ""), ("LC_MESSAGES", "de_DE"), ("LANG", "fr_FR.UTF-8")])).as_deref(),
+            Some("de_DE"),
+            "the first locale variable that is set wins"
+        );
+        assert_eq!(locale_language(env(&[("LANG", "C.UTF-8")])), None);
+        assert_eq!(locale_language(env(&[])), None);
+    }
+
     use super::*;
 
     fn start(inherited: Option<&str>, language: Option<&str>, chosen: &str) -> Environment {
