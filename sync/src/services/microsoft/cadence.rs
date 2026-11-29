@@ -46,6 +46,19 @@ impl<G: GraphApi> Microsoft<G> {
         (due, slow, known.full_check_requested)
     }
 
+    /// Whether this look lists the folders again: when it is a slow one, and
+    /// either someone asked for a check or five minutes passed since the
+    /// last listing. A tray-only account looks every 15 minutes or after a
+    /// poke, so pokes are the only way it would list more often.
+    pub(super) fn relist_due(&self) -> bool {
+        let slow = self.due(Vec::new()).1;
+        let known = self.known();
+        slow && (known.full_check_requested != known.full_check_completed
+            || known
+                .last_listed
+                .is_none_or(|at| at.elapsed() >= OTHERS_EVERY))
+    }
+
     /// Notes that a look read every synced folder, answering the pokes up
     /// to the one numbered `requested`. A poke during the look stays due.
     pub(super) fn slow_poll_done(&self, requested: u64) {

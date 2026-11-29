@@ -164,6 +164,11 @@ impl FakeGraph {
         self.with(|s| s.forbidden.insert(id.to_string()));
     }
 
+    /// How many delta pages of `folder` have been read.
+    pub fn delta_reads(&self, folder: &str) -> usize {
+        self.with(|s| s.delta_reads.iter().filter(|f| *f == folder).count())
+    }
+
     /// Erases a message for good, as another client's Delete Forever does.
     pub fn delete(&self, id: &str) {
         self.with(|s| {
@@ -356,6 +361,9 @@ pub(super) fn folders(
     _next: Option<&str>,
 ) -> Answer<Page<MailFolder>> {
     s.refuses(Area::Mail)?;
+    if let Some(err) = &s.folders_error {
+        return Err(err.clone());
+    }
     let value = s
         .folders
         .iter()
@@ -380,6 +388,7 @@ pub(super) fn message_delta(
     since: Option<&str>,
 ) -> Answer<DeltaPage<Message>> {
     s.refuses(Area::Mail)?;
+    s.delta_reads.push(folder.to_string());
     if !s.folders.contains_key(folder) {
         return Err(GraphError::NotFound);
     }

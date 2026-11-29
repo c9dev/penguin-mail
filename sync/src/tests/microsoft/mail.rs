@@ -512,3 +512,56 @@ async fn mail_filed_while_the_app_was_closed_arrives_after_a_restart() {
     again.incremental().await.unwrap();
     assert!(h.stored(&id).await);
 }
+
+/// A folder is read once after its counts change; reading it ends the mark.
+#[tokio::test]
+async fn a_folder_marked_by_its_counts_is_read_once() {
+    let h = outlook().await;
+    h.sync.services().mail.set_window_open(true);
+    let trips = h.fake.add_folder("Trips", None);
+    h.bootstrap_all().await;
+    h.look().await;
+    h.fake.deliver(&trips, fresh());
+    h.sync.services().mail.check_now();
+    h.look().await;
+    let first = h.fake.delta_reads(&trips);
+    assert!(first > 0);
+    h.sync.services().mail.check_now();
+    h.look().await; // counts unchanged since: not read again
+    assert_eq!(h.fake.delta_reads(&trips), first);
+    h.fake.deliver(&trips, fresh());
+    h.sync.services().mail.check_now();
+    h.look().await; // a new count marks it again
+    assert!(h.fake.delta_reads(&trips) > first);
+}
+
+/// A folder made and filled since the last listing is read.
+#[tokio::test]
+async fn a_new_folder_that_holds_mail_is_read() {
+    let h = outlook().await;
+    h.sync.services().mail.set_window_open(true);
+    h.bootstrap_all().await;
+    h.look().await;
+    let rules = h.fake.add_folder("Rules", None);
+    let id = h.fake.deliver(&rules, fresh());
+    h.sync.services().mail.check_now();
+    h.look().await;
+    assert!(h.stored(&id).await);
+}
+
+/// A throttled folder listing still lets the Inbox be read.
+#[tokio::test]
+async fn a_failed_folder_listing_does_not_stop_the_inbox() {
+    let h = outlook().await;
+    h.sync.services().mail.set_window_open(true);
+    h.bootstrap_all().await;
+    h.look().await;
+    let id = h.fake.deliver(&h.fake.folder_id("inbox"), fresh());
+    h.fake
+        .fail_folder_listing(Some(mailrs_graph::GraphError::Throttled {
+            retry_after: None,
+        }));
+    h.sync.services().mail.check_now();
+    h.look().await;
+    assert!(h.stored(&id).await);
+}

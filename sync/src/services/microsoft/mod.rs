@@ -130,6 +130,8 @@ pub(super) struct Known {
     pub listed: bool,
     pub window_open: bool,
     pub last_slow: Option<Instant>,
+    /// When the folders were last listed.
+    pub last_listed: Option<Instant>,
     /// Engine pokes (Check for Mail, a send, a saved draft, the network
     /// coming back) counted, and the last one a look at every synced
     /// folder answered; they differ while one is waiting.

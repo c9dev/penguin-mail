@@ -93,10 +93,13 @@ impl<G: GraphApi> Microsoft<G> {
                     known.totals.insert(id.clone(), *total);
                     known.unreads.insert(id.clone(), *unread);
                 }
-            } else if self.due(Vec::new()).1 {
-                // The folder counts say which other folders got mail: list
-                // them again whenever the slow poll is due.
-                self.list_mailboxes().await?;
+            } else if self.relist_due() {
+                // The folder counts say which other folders got mail. A
+                // failed listing leaves the last known folders and counts,
+                // so the Inbox and the role folders are still read.
+                if let Err(err) = self.list_mailboxes().await {
+                    tracing::warn!(%err, "listing the folders failed; using the last listing");
+                }
             }
         }
         let synced = self.synced().await?;
@@ -157,6 +160,7 @@ impl<G: GraphApi> Microsoft<G> {
         };
         let (mut removed, mut present) = (Vec::new(), Vec::new());
         let mut inbox_caught_up = false;
+        let mut read_to_the_end = Vec::new();
         for folder in due {
             let mut start = state.folders.get(&folder).cloned();
             if repairing.is_some() && Some(&folder) == inbox.as_ref() && start.is_none() {
@@ -174,6 +178,9 @@ impl<G: GraphApi> Microsoft<G> {
                     Ok(left) => {
                         if Some(&folder) == inbox.as_ref() {
                             inbox_caught_up = matches!(left, Left::Delta(_));
+                        }
+                        if matches!(left, Left::Delta(_)) {
+                            read_to_the_end.push(folder.clone());
                         }
                         state.folders.insert(folder, left.link());
                         break;
@@ -213,6 +220,9 @@ impl<G: GraphApi> Microsoft<G> {
         // takes precedence over the snapshot on the same look.
         let mut changes = repair_changes;
         changes.extend(self.changes_from(removed, present).await?);
+        // A folder marked by its counts is read once; a later change to
+        // them marks it again.
+        self.known().moved.retain(|f| !read_to_the_end.contains(f));
         let state = match restarted {
             Some(restarted) => {
                 let mut restarted = MicrosoftState::read(&restarted)?;
