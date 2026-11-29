@@ -401,10 +401,13 @@ async fn calendars_come_with_their_colour_access_and_teams_support() {
     h.fake.with(|s| {
         s.calendars[0].allowed_online_meeting_providers = vec!["teamsForBusiness".into()];
     });
+    // A personal Outlook account answers "unknown" here (seen live on
+    // 2026-11-29): no Teams.
     h.fake.add_calendar(GraphCalendar {
         id: "cal-2".into(),
         name: "Holidays".into(),
         can_edit: false,
+        allowed_online_meeting_providers: vec!["unknown".into()],
         ..GraphCalendar::default()
     });
     let list = h
