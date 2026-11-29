@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- When the system lacks the locale the desktop asks for, the app uses another UTF-8 one and still shows its translation, instead of falling back to English with ASCII-only text, which could stop the Flatpak from opening messages.
 - Add to Calendar in a calendar file's window no longer opens the window again, and files from booking sites whose events carry no id can be added.
 - A reply to a reply keeps every level of quoting after "•••" opens the earlier messages, and a list in a quoted message stays quoted.
 - Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.
