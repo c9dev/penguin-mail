@@ -1030,11 +1030,11 @@ msgstr "{provider} はブラウザーでログインします"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "「続行」を押すと、ブラウザーで {provider} のログインページを開きます。"
 
-#: app/src/app.rs:452
+#: app/src/app.rs:458
 msgid "Could not mark all mail as read: {reason}"
 msgstr "すべてのメールを既読にできませんでした: {reason}"
 
-#: app/src/app.rs:499
+#: app/src/app.rs:505
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5269,7 +5269,7 @@ msgstr "後で"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
 msgid "Grant Access"
 msgstr "アクセスを許可"
@@ -5589,7 +5589,7 @@ msgid "What it did"
 msgstr "実行内容"
 
 #: app/src/ui/assistant.rs:682 app/src/ui/calendar/words.rs:634
-#: app/src/ui/invitation.rs:1326
+#: app/src/ui/invitation.rs:1373
 msgid "You"
 msgstr "あなた"
 
@@ -7132,8 +7132,8 @@ msgstr "不在"
 msgid "Could not save the event: {reason}"
 msgstr "予定を保存できませんでした: {reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:853
-#: app/src/ui/invitation.rs:998 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:868
+#: app/src/ui/invitation.rs:1035 app/src/ui/invitation/strip.rs:168
 msgid "Untitled event"
 msgstr "無題の予定"
 
@@ -7182,7 +7182,7 @@ msgid "Show all guests"
 msgstr "すべてのゲストを表示"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:830
-#: app/src/ui/invitation.rs:326
+#: app/src/ui/invitation.rs:329
 msgid "Answer"
 msgstr "回答"
 
@@ -7193,20 +7193,20 @@ msgid ""
 msgstr ""
 "このカレンダーのサーバーは返信を送信しないため、主催者に回答は届きません。"
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:337
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:340
 msgid "Add a note"
 msgstr "メモを追加"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:344
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:347
 msgid "Note with your answer"
 msgstr "回答に添えるメモ"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:345
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:348
 msgid "The organizer reads it with your answer"
 msgstr "主催者が回答と一緒に読みます"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:379
+#: app/src/ui/invitation.rs:382
 msgid "Propose New Time"
 msgstr "別の日時を提案"
 
@@ -7548,7 +7548,7 @@ msgstr[0] "{count} 人中 {yes} 人が参加"
 
 #. The calendar's popover words its people line the same way.
 #: app/src/ui/calendar/words.rs:263 app/src/ui/calendar/words.rs:638
-#: app/src/ui/invitation.rs:1248
+#: app/src/ui/invitation.rs:1295
 msgid "{name}, organizer"
 msgstr "{name}、主催者"
 
@@ -9675,15 +9675,11 @@ msgstr "ファイルに予定がありません"
 msgid "Penguin Mail found no event to add in it."
 msgstr "追加できる予定が見つかりませんでした。"
 
-#: app/src/ui/ics_file.rs:131
-msgid "No app on this desktop opens calendar files"
-msgstr "このデスクトップにはカレンダーファイルを開くアプリがありません"
-
-#: app/src/ui/ics_file.rs:142
+#: app/src/ui/ics_file.rs:128
 msgid "A file has nobody to answer to"
 msgstr "ファイルには返信先がありません"
 
-#: app/src/ui/ics_file.rs:179
+#: app/src/ui/ics_file.rs:168
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9693,23 +9689,28 @@ msgstr ""
 "ントを追加するか、設定の「カレンダー」で有効にしてから、ファイルを開き直して"
 "ください。"
 
-#: app/src/ui/ics_file.rs:258
-msgid ""
-"Nothing in this file can be added, since its events have no id or start time"
+#: app/src/ui/ics_file.rs:250
+#, fuzzy
+#| msgid ""
+#| "Nothing in this file can be added, since its events have no id or start "
+#| "time"
+msgid "Nothing in this file can be added, since its events have no start time"
 msgstr "予定にIDまたは開始時刻がないため、追加できません"
 
-#: app/src/ui/ics_file.rs:264
-msgid "Some events were left out, since they have no id or start time"
+#: app/src/ui/ics_file.rs:256
+#, fuzzy
+#| msgid "Some events were left out, since they have no id or start time"
+msgid "Some events were left out, since they have no start time"
 msgstr "IDまたは開始時刻がない予定を除外しました"
 
-#: app/src/ui/ics_file.rs:274
+#: app/src/ui/ics_file.rs:266
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Penguin Mailにはこのカレンダーを使う権限がありません。設定で許可してくださ"
 "い。"
 
-#: app/src/ui/ics_file.rs:277
+#: app/src/ui/ics_file.rs:269
 msgid "Could not add to your calendar: {reason}"
 msgstr "カレンダーに追加できませんでした: {reason}"
 
@@ -9717,159 +9718,159 @@ msgstr "カレンダーに追加できませんでした: {reason}"
 msgid "{calendar} ({account})"
 msgstr "{calendar}（{account}）"
 
-#: app/src/ui/invitation.rs:353
+#: app/src/ui/invitation.rs:356
 msgid "What the answer covers"
 msgstr "回答の適用範囲"
 
-#: app/src/ui/invitation.rs:355
+#: app/src/ui/invitation.rs:358
 msgid "This Event"
 msgstr "この予定"
 
-#: app/src/ui/invitation.rs:360
+#: app/src/ui/invitation.rs:363
 msgid "All Events"
 msgstr "すべての予定"
 
-#: app/src/ui/invitation.rs:371
+#: app/src/ui/invitation.rs:374
 msgid "Add a Note"
 msgstr "メモを追加"
 
-#: app/src/ui/invitation.rs:394 app/src/ui/invitation.rs:399
+#: app/src/ui/invitation.rs:397 app/src/ui/invitation.rs:402
 msgid "More Answers"
 msgstr "その他の回答"
 
-#: app/src/ui/invitation.rs:405 app/src/ui/invitation.rs:410
+#: app/src/ui/invitation.rs:408 app/src/ui/invitation.rs:413
 msgid "Add to Calendar"
 msgstr "カレンダーに追加"
 
-#: app/src/ui/invitation.rs:418
+#: app/src/ui/invitation.rs:421
 msgid "Calendar to add to"
 msgstr "追加先のカレンダー"
 
-#: app/src/ui/invitation.rs:419
+#: app/src/ui/invitation.rs:422
 msgid "The calendar the events go on"
 msgstr "予定を追加するカレンダー"
 
-#: app/src/ui/invitation.rs:428
+#: app/src/ui/invitation.rs:431
 msgid "Events to add"
 msgstr "追加する予定"
 
-#: app/src/ui/invitation.rs:433 app/src/ui/invitation.rs:439
+#: app/src/ui/invitation.rs:436 app/src/ui/invitation.rs:442
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "カレンダーで表示"
 
-#: app/src/ui/invitation.rs:489
+#: app/src/ui/invitation.rs:492
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr "この予定をカレンダーに表示するには、Penguin Mailへの許可が必要です。"
 
-#: app/src/ui/invitation.rs:909
+#: app/src/ui/invitation.rs:945
 msgid "Added to your calendar"
 msgstr "カレンダーに追加しました"
 
-#: app/src/ui/invitation.rs:911
+#: app/src/ui/invitation.rs:947
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "カレンダーに{count}件の予定を追加しました"
 
-#: app/src/ui/invitation.rs:916
+#: app/src/ui/invitation.rs:952
 msgid "Added to {calendar}"
 msgstr "{calendar}に追加しました"
 
-#: app/src/ui/invitation.rs:918
+#: app/src/ui/invitation.rs:954
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{calendar}に{count}件の予定を追加しました"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1008
+#: app/src/ui/invitation.rs:1045
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "{count}件の予定"
 
-#: app/src/ui/invitation.rs:1088
+#: app/src/ui/invitation.rs:1125
 msgid "Pick a Time…"
 msgstr "時刻を選択…"
 
-#: app/src/ui/invitation.rs:1131
+#: app/src/ui/invitation.rs:1168
 msgid "No reply yet"
 msgstr "まだ返信していません"
 
-#: app/src/ui/invitation.rs:1201
+#: app/src/ui/invitation.rs:1248
 msgid "Half an Hour Later"
 msgstr "30分後"
 
-#: app/src/ui/invitation.rs:1204
+#: app/src/ui/invitation.rs:1251
 msgid "An Hour Later"
 msgstr "1時間後"
 
-#: app/src/ui/invitation.rs:1206
+#: app/src/ui/invitation.rs:1253
 msgid "Same Time Tomorrow"
 msgstr "明日の同じ時刻"
 
-#: app/src/ui/invitation.rs:1210
+#: app/src/ui/invitation.rs:1257
 msgid "Same Time Next Week"
 msgstr "来週の同じ時刻"
 
-#: app/src/ui/invitation.rs:1225
+#: app/src/ui/invitation.rs:1272
 msgid "You have {event} then"
 msgstr "その時間には{event}があります"
 
-#: app/src/ui/invitation.rs:1227
+#: app/src/ui/invitation.rs:1274
 msgid "You have {event} and {other} then"
 msgstr "その時間には{event}と{other}があります"
 
-#: app/src/ui/invitation.rs:1231
+#: app/src/ui/invitation.rs:1278
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "その時間には{event}と、ほかに{count}件の予定があります"
 
-#: app/src/ui/invitation.rs:1244
+#: app/src/ui/invitation.rs:1291
 msgid "Reply to the invitation from {organizer}"
 msgstr "{organizer}からの招待に返信"
 
-#: app/src/ui/invitation.rs:1352
+#: app/src/ui/invitation.rs:1399
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "出席{count}人"
 
-#: app/src/ui/invitation.rs:1360
+#: app/src/ui/invitation.rs:1407
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "欠席{count}人"
 
-#: app/src/ui/invitation.rs:1368
+#: app/src/ui/invitation.rs:1415
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "未定{count}人"
 
-#: app/src/ui/invitation.rs:1376
+#: app/src/ui/invitation.rs:1423
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "回答待ち{count}人"
 
-#: app/src/ui/invitation.rs:1384
+#: app/src/ui/invitation.rs:1431
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "ゲスト{count}人"
 
-#: app/src/ui/invitation.rs:1390
+#: app/src/ui/invitation.rs:1437
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1400
+#: app/src/ui/invitation.rs:1447
 msgid "This meeting moved from {when}"
 msgstr "この会議は{when}から変更されました"
 
-#: app/src/ui/invitation.rs:1403
+#: app/src/ui/invitation.rs:1450
 msgid "The organizer changed this meeting"
 msgstr "主催者がこの会議を変更しました"
 
-#: app/src/ui/invitation.rs:1404
+#: app/src/ui/invitation.rs:1451
 msgid "The organizer canceled this meeting"
 msgstr "主催者がこの会議をキャンセルしました"
 
-#: app/src/ui/invitation.rs:1405
+#: app/src/ui/invitation.rs:1452
 msgid "This meeting is canceled"
 msgstr "この会議はキャンセルされています"
 
@@ -13397,23 +13398,23 @@ msgid "{date} · {age} year old"
 msgid_plural "{date} · {age} years old"
 msgstr[0] "{date} · {age} 歳"
 
-#: domain/src/invitation.rs:84
+#: domain/src/invitation.rs:85
 msgid "Yes"
 msgstr "はい"
 
-#: domain/src/invitation.rs:85
+#: domain/src/invitation.rs:86
 msgid "No"
 msgstr "いいえ"
 
-#: domain/src/invitation.rs:86 domain/src/invitation.rs:95
+#: domain/src/invitation.rs:87 domain/src/invitation.rs:96
 msgid "Maybe"
 msgstr "未定"
 
-#: domain/src/invitation.rs:93
+#: domain/src/invitation.rs:94
 msgid "Going"
 msgstr "出席"
 
-#: domain/src/invitation.rs:94
+#: domain/src/invitation.rs:95
 msgid "Not going"
 msgstr "欠席"
 
@@ -14616,6 +14617,9 @@ msgstr "迷惑メールではないとする"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
+
+#~ msgid "No app on this desktop opens calendar files"
+#~ msgstr "このデスクトップにはカレンダーファイルを開くアプリがありません"
 
 #~ msgid ""
 #~ "Custom field names must be uppercase X- names using letters, numbers, and "
