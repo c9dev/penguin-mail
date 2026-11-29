@@ -93,6 +93,8 @@ pub enum Change {
         column: super::MailColumn,
         width: i32,
     },
+    /// The main window's size, saved as it closes.
+    WindowSize(super::WindowSize),
     /// The grid the calendar shows.
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
@@ -295,6 +297,7 @@ impl Change {
                     super::MailColumn::Messages => settings.message_list_width = width,
                 }
             }
+            Change::WindowSize(size) => settings.window_size = Some(size),
             Change::Threading(on) => settings.threading = on,
             Change::PullToRefresh(on) => settings.pull_to_refresh = on,
             Change::MarkRead(when) => settings.mark_read = when,
@@ -689,6 +692,7 @@ settable! {
         // window's memory of the person's own clicks.
         mailbox_width,
         message_list_width,
+        window_size,
         calendar_view,
         last_calendar_account,
         folded_calendar_accounts,
@@ -981,6 +985,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            window_size,
             calendar_view,
             show_declined_events,
             show_contact_birthdays,
@@ -1054,6 +1059,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            window_size,
             calendar_view,
             show_declined_events,
             // The grid and the free-time tool read this as they need it,
@@ -1169,6 +1175,36 @@ mod tests {
                 vec![Effect::RowAppearance]
             );
         }
+    }
+
+    #[test]
+    fn the_window_size_round_trips_without_refreshing_mail() {
+        use crate::settings::{Settings, WindowSize};
+        let size = WindowSize {
+            width: 1100,
+            height: 700,
+            maximized: true,
+        };
+        let mut settings = Settings::default();
+        assert_eq!(settings.window_size, None);
+        let effects = super::Change::WindowSize(size).apply(&mut settings);
+        assert!(effects.is_empty());
+        let saved: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(saved.window_size, Some(size));
+    }
+
+    #[test]
+    fn a_remembered_window_is_cut_to_the_monitor_and_not_below_its_least() {
+        use crate::settings::WindowSize;
+        let size = |width, height| WindowSize {
+            width,
+            height,
+            maximized: false,
+        };
+        assert_eq!(size(1320, 840).fit((1920, 1080)), (1320, 840));
+        assert_eq!(size(2400, 1300).fit((1366, 768)), (1366, 768));
+        assert_eq!(size(10, 10).fit((1366, 768)), WindowSize::LEAST);
+        assert_eq!(size(2400, 1300).fit((i32::MAX, i32::MAX)), (2400, 1300));
     }
 
     #[test]
