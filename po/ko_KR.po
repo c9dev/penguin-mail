@@ -4361,7 +4361,7 @@ msgstr "{size} 미만"
 msgid "Larger than {size}"
 msgstr "{size} 초과"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:969
+#: app/src/rules.rs:251 app/src/settings/mod.rs:972
 msgid "All mail"
 msgstr "모든 메일"
 
@@ -4433,8 +4433,8 @@ msgstr "{host}에서 찾았습니다. 사용할까요?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host}에서 로그인을 거부했습니다: {reason}"
 
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1224
-#: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
+#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1248
+#: app/src/ui/calendar/editor.rs:1329 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:498 app/src/ui/sidebar.rs:565
 #: app/src/ui/sidebar.rs:1943 app/src/ui/window/shortcuts.rs:240
@@ -4463,229 +4463,229 @@ msgstr "Penguin Mail이 열려 있는 동안 이 컴퓨터에서"
 msgid "On the server"
 msgstr "서버에서"
 
-#: app/src/settings/mod.rs:234 app/src/settings/mod.rs:443
-#: app/src/settings/mod.rs:879 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1185
+#: app/src/settings/mod.rs:236 app/src/settings/mod.rs:445
+#: app/src/settings/mod.rs:882 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1200
 msgid "Off"
 msgstr "끄기"
 
-#: app/src/settings/mod.rs:235
+#: app/src/settings/mod.rs:237
 msgid "Local Server"
 msgstr "로컬 서버"
 
-#: app/src/settings/mod.rs:236
+#: app/src/settings/mod.rs:238
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: app/src/settings/mod.rs:237
+#: app/src/settings/mod.rs:239
 msgid "Claude Subscription"
 msgstr "Claude 구독"
 
-#: app/src/settings/mod.rs:262 app/src/ui/window.rs:3814
+#: app/src/settings/mod.rs:264 app/src/ui/window.rs:3814
 #: app/src/ui/window.rs:3903
 msgid "Assistant"
 msgstr "도우미"
 
-#: app/src/settings/mod.rs:263 app/src/ui/preferences.rs:233
+#: app/src/settings/mod.rs:265 app/src/ui/preferences.rs:233
 msgid "Translation"
 msgstr "번역"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:267
+#: app/src/settings/mod.rs:269
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "구독 해지"
 
-#: app/src/settings/mod.rs:273
+#: app/src/settings/mod.rs:275
 msgid "Answers questions and acts on your mail"
 msgstr "메일에 관한 질문에 답하고 작업 수행"
 
-#: app/src/settings/mod.rs:274
+#: app/src/settings/mod.rs:276
 msgid "Translates a message when you ask"
 msgstr "요청한 메시지 번역"
 
-#: app/src/settings/mod.rs:276
+#: app/src/settings/mod.rs:278
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "규칙으로 처리할 수 없는 뉴스레터 구독 해지 페이지 읽기"
 
-#: app/src/settings/mod.rs:314
+#: app/src/settings/mod.rs:316
 msgid "Same as the Assistant"
 msgstr "도우미와 동일"
 
-#: app/src/settings/mod.rs:444
+#: app/src/settings/mod.rs:446
 msgid "Claude's own only"
 msgstr "Claude 자체 검색만"
 
-#: app/src/settings/mod.rs:445
+#: app/src/settings/mod.rs:447
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:446
+#: app/src/settings/mod.rs:448
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:447
+#: app/src/settings/mod.rs:449
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:628
+#: app/src/settings/mod.rs:631
 msgid "Rich text"
 msgstr "서식 있는 텍스트"
 
-#: app/src/settings/mod.rs:629
+#: app/src/settings/mod.rs:632
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:648 app/src/settings/mod.rs:670
+#: app/src/settings/mod.rs:651 app/src/settings/mod.rs:673
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "자동"
 
-#: app/src/settings/mod.rs:649 app/src/ui/calendar/editor.rs:2161
+#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2215
 msgid "Monday"
 msgstr "월요일"
 
-#: app/src/settings/mod.rs:650 app/src/ui/calendar/editor.rs:2167
+#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2221
 msgid "Sunday"
 msgstr "일요일"
 
-#: app/src/settings/mod.rs:671
+#: app/src/settings/mod.rs:674
 msgid "12-hour (AM/PM)"
 msgstr "12시간제 (AM/PM)"
 
-#: app/src/settings/mod.rs:672
+#: app/src/settings/mod.rs:675
 msgid "24-hour"
 msgstr "24시간제"
 
-#: app/src/settings/mod.rs:710
+#: app/src/settings/mod.rs:713
 msgid "When opened"
 msgstr "열었을 때"
 
-#: app/src/settings/mod.rs:711
+#: app/src/settings/mod.rs:714
 msgid "After 2 seconds"
 msgstr "2초 후"
 
-#: app/src/settings/mod.rs:712
+#: app/src/settings/mod.rs:715
 msgid "Only when I choose"
 msgstr "직접 선택할 때만"
 
-#: app/src/settings/mod.rs:728 app/src/settings/mod.rs:746
+#: app/src/settings/mod.rs:731 app/src/settings/mod.rs:749
 msgid "Ask each time"
 msgstr "매번 묻기"
 
-#: app/src/settings/mod.rs:729
+#: app/src/settings/mod.rs:732
 msgid "Always load"
 msgstr "항상 불러오기"
 
-#: app/src/settings/mod.rs:747
+#: app/src/settings/mod.rs:750
 msgid "Never ask"
 msgstr "묻지 않기"
 
-#: app/src/settings/mod.rs:774
+#: app/src/settings/mod.rs:777
 msgid "No Preview"
 msgstr "미리 보기 없음"
 
-#: app/src/settings/mod.rs:775
+#: app/src/settings/mod.rs:778
 msgid "1 Line"
 msgstr "1줄"
 
-#: app/src/settings/mod.rs:776
+#: app/src/settings/mod.rs:779
 msgid "2 Lines"
 msgstr "2줄"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:806
 msgid "Short (80 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:807
 msgid "Medium (140 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:808
 msgid "Long (280 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:842
 msgid "Small"
 msgstr "작게"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:843
 msgid "Default"
 msgstr "기본값"
 
-#: app/src/settings/mod.rs:841
+#: app/src/settings/mod.rs:844
 msgid "Large"
 msgstr "크게"
 
-#: app/src/settings/mod.rs:842
+#: app/src/settings/mod.rs:845
 msgid "Larger"
 msgstr "더 크게"
 
-#: app/src/settings/mod.rs:880
+#: app/src/settings/mod.rs:883
 msgid "5 seconds"
 msgstr "5초"
 
-#: app/src/settings/mod.rs:881
+#: app/src/settings/mod.rs:884
 msgid "10 seconds"
 msgstr "10초"
 
-#: app/src/settings/mod.rs:882
+#: app/src/settings/mod.rs:885
 msgid "20 seconds"
 msgstr "20초"
 
-#: app/src/settings/mod.rs:883
+#: app/src/settings/mod.rs:886
 msgid "30 seconds"
 msgstr "30초"
 
-#: app/src/settings/mod.rs:900
+#: app/src/settings/mod.rs:903
 msgid "Follow system"
 msgstr "시스템 설정 따르기"
 
-#: app/src/settings/mod.rs:901
+#: app/src/settings/mod.rs:904
 msgid "Light"
 msgstr "밝게"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:905
 msgid "Dark"
 msgstr "어둡게"
 
-#: app/src/settings/mod.rs:938
+#: app/src/settings/mod.rs:941
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "{count}초마다"
 
-#: app/src/settings/mod.rs:946
+#: app/src/settings/mod.rs:949
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "{count}분마다"
 
-#: app/src/settings/mod.rs:963
+#: app/src/settings/mod.rs:966
 msgid "2 weeks"
 msgstr "2주"
 
-#: app/src/settings/mod.rs:964
+#: app/src/settings/mod.rs:967
 msgid "30 days"
 msgstr "30일"
 
-#: app/src/settings/mod.rs:965
+#: app/src/settings/mod.rs:968
 msgid "90 days"
 msgstr "90일"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:969
 msgid "1 year"
 msgstr "1년"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:970
 msgid "2 years"
 msgstr "2년"
 
-#: app/src/settings/mod.rs:968
+#: app/src/settings/mod.rs:971
 msgid "5 years"
 msgstr "5년"
 
-#: app/src/settings/mod.rs:990
+#: app/src/settings/mod.rs:993
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4693,19 +4693,19 @@ msgstr ""
 "모든 메시지를 이 컴퓨터에 보관합니다. 큰 계정은 많은 디스크 공간과 메모리를 "
 "사용하며 이전 메일은 백그라운드에서 다운로드합니다."
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:995
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "받은편지함의 메일은 모두 유지하며 이전 메일도 검색할 수 있습니다"
 
-#: app/src/settings/mod.rs:999
+#: app/src/settings/mod.rs:1002
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1000
+#: app/src/settings/mod.rs:1003
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1001
+#: app/src/settings/mod.rs:1004
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4889,7 +4889,7 @@ msgstr "{version}의 새로운 기능"
 
 #: app/src/tray.rs:211 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1245 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1260 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
@@ -5071,7 +5071,7 @@ msgstr "링크 복사"
 
 #: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
 #: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:365
-#: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:290
+#: app/src/ui/calendar/editor.rs:193 app/src/ui/calendar/manage.rs:290
 #: app/src/ui/calendar/manage.rs:440 app/src/ui/calendar/manage.rs:491
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
 #: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
@@ -5215,7 +5215,7 @@ msgstr "다른 계정 추가"
 msgid "Not Now"
 msgstr "나중에"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
+#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1742
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
@@ -5239,7 +5239,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail은 다운로드한 모든 메시지를 이 컴퓨터에 보관합니다."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1606
+#: app/src/ui/preferences.rs:1621
 msgid "Days"
 msgstr "일"
 
@@ -5577,7 +5577,7 @@ msgid "Running"
 msgstr "실행 중"
 
 #: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
-#: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:851
+#: app/src/ui/calendar/editor.rs:276 app/src/ui/hide_my_email.rs:851
 msgid "Done"
 msgstr "완료"
 
@@ -5642,7 +5642,7 @@ msgstr "현재 모델"
 msgid "No models found."
 msgstr "모델을 찾지 못했습니다."
 
-#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
+#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1792
 #: app/src/ui/composer/mod.rs:2529
 msgid "Remove {file}"
 msgstr "{file} 제거"
@@ -5682,7 +5682,7 @@ msgstr "편집"
 msgid "Edit {server}"
 msgstr "{server} 편집"
 
-#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
+#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1787
 #: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3578
@@ -5759,7 +5759,7 @@ msgstr "서버 테스트"
 msgid "Test"
 msgstr "테스트"
 
-#: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
+#: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:189
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
@@ -6062,7 +6062,7 @@ msgstr ""
 "접 켜기 전에는 꺼져 있습니다. 스킬 스크립트는 메일, 키, 홈 폴더에 접근할 수 "
 "없는 샌드박스에서 실행하며 도우미가 명령을 실행할 때마다 묻습니다."
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:582
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:597
 msgid "Not Available"
 msgstr "사용할 수 없음"
 
@@ -6178,7 +6178,7 @@ msgstr "Keenable API 키(저장됨)"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 키(선택 사항)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2407
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2461
 #: app/src/ui/composer/recipients.rs:200
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6248,7 +6248,7 @@ msgid "Declined"
 msgstr "거절함"
 
 #: app/src/ui/calendar/block.rs:613 app/src/ui/calendar/words.rs:190
-#: app/src/ui/preferences.rs:1412
+#: app/src/ui/preferences.rs:1427
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6264,33 +6264,37 @@ msgstr "{title}, 종일, {calendar}"
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, {start}부터 {end}까지, {calendar}"
 
-#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2124
+#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2178
 #: app/src/ui/calendar/kinds.rs:59
 msgid "Out of office"
 msgstr "부재중"
 
-#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2123
+#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2177
 #: app/src/ui/calendar/kinds.rs:60
 msgid "Focus time"
 msgstr "집중 시간"
 
-#: app/src/ui/calendar/draft.rs:431
+#: app/src/ui/calendar/draft.rs:434
 msgid "Declined because I am out of office"
 msgstr "부재중이므로 거절했습니다"
 
-#: app/src/ui/calendar/editor.rs:180
+#: app/src/ui/calendar/editor.rs:184
 msgid "New Event"
 msgstr "새 일정"
 
-#: app/src/ui/calendar/editor.rs:182
+#: app/src/ui/calendar/editor.rs:186
 msgid "Edit Event"
 msgstr "일정 편집"
 
-#: app/src/ui/calendar/editor.rs:278
+#: app/src/ui/calendar/editor.rs:285
 msgid "Custom Repeat"
 msgstr "사용자 지정 반복"
 
-#: app/src/ui/calendar/editor.rs:404
+#: app/src/ui/calendar/editor.rs:391
+msgid "Add Microsoft Teams Meeting"
+msgstr "Microsoft Teams 회의 추가"
+
+#: app/src/ui/calendar/editor.rs:427
 msgid ""
 "{organizer} organizes this event, so its time, place and guests stay as they "
 "set them."
@@ -6298,351 +6302,351 @@ msgstr ""
 "{organizer}님이 주최하는 일정이므로 시간, 장소, 참석자는 주최자가 설정한 상태"
 "로 유지합니다."
 
-#: app/src/ui/calendar/editor.rs:430 app/src/ui/calendar/quick.rs:191
+#: app/src/ui/calendar/editor.rs:453 app/src/ui/calendar/quick.rs:191
 msgid "Title"
 msgstr "제목"
 
-#: app/src/ui/calendar/editor.rs:465 app/src/ui/calendar/quick.rs:197
+#: app/src/ui/calendar/editor.rs:488 app/src/ui/calendar/quick.rs:197
 msgid "Type"
 msgstr "유형"
 
-#: app/src/ui/calendar/editor.rs:567
+#: app/src/ui/calendar/editor.rs:590
 msgid "Out of office and focus time go on a primary calendar"
 msgstr "부재중과 집중 시간은 기본 캘린더에 추가합니다"
 
-#: app/src/ui/calendar/editor.rs:569
+#: app/src/ui/calendar/editor.rs:592
 msgid "Out of office goes on a primary calendar"
 msgstr "부재중은 기본 캘린더에 추가합니다"
 
-#: app/src/ui/calendar/editor.rs:614
+#: app/src/ui/calendar/editor.rs:638
 msgid "Meetings"
 msgstr "회의"
 
-#: app/src/ui/calendar/editor.rs:623
+#: app/src/ui/calendar/editor.rs:647
 msgid "Decline"
 msgstr "거절"
 
-#: app/src/ui/calendar/editor.rs:628 app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/calendar/editor.rs:652 app/src/ui/contacts/mod.rs:1398
 #: app/src/ui/contacts/mod.rs:1411
 msgid "None"
 msgstr "없음"
 
-#: app/src/ui/calendar/editor.rs:629
+#: app/src/ui/calendar/editor.rs:653
 msgid "New only"
 msgstr "새 회의만"
 
-#: app/src/ui/calendar/editor.rs:630
+#: app/src/ui/calendar/editor.rs:654
 msgid "New and existing"
 msgstr "새 회의 및 기존 회의"
 
-#: app/src/ui/calendar/editor.rs:635 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:659 app/src/ui/composer/mod.rs:654
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:76
 #: app/src/ui/window/loose.rs:158
 msgid "Message"
 msgstr "메시지"
 
-#: app/src/ui/calendar/editor.rs:665 app/src/ui/calendar/words.rs:71
+#: app/src/ui/calendar/editor.rs:689 app/src/ui/calendar/words.rs:71
 #: app/src/ui/calendar/words.rs:187
 msgid "All day"
 msgstr "종일"
 
-#: app/src/ui/calendar/editor.rs:679
+#: app/src/ui/calendar/editor.rs:703
 msgid "Start date"
 msgstr "시작 날짜"
 
-#: app/src/ui/calendar/editor.rs:697
+#: app/src/ui/calendar/editor.rs:721
 msgid "Start time"
 msgstr "시작 시간"
 
-#: app/src/ui/calendar/editor.rs:717
+#: app/src/ui/calendar/editor.rs:741
 msgid "End date"
 msgstr "종료 날짜"
 
-#: app/src/ui/calendar/editor.rs:739
+#: app/src/ui/calendar/editor.rs:763
 msgid "End time"
 msgstr "종료 시간"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1558
+#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1573
 msgid "Starts"
 msgstr "시작"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1560
+#: app/src/ui/calendar/editor.rs:781 app/src/ui/preferences.rs:1575
 msgid "Ends"
 msgstr "종료"
 
-#: app/src/ui/calendar/editor.rs:901
+#: app/src/ui/calendar/editor.rs:925
 msgid "Repeats"
 msgstr "반복"
 
-#: app/src/ui/calendar/editor.rs:944
+#: app/src/ui/calendar/editor.rs:968
 msgid "Custom…"
 msgstr "사용자 지정…"
 
-#: app/src/ui/calendar/editor.rs:1004
+#: app/src/ui/calendar/editor.rs:1028
 msgid "Every"
 msgstr "반복 간격"
 
-#: app/src/ui/calendar/editor.rs:1008
+#: app/src/ui/calendar/editor.rs:1032
 msgid "Unit"
 msgstr "단위"
 
-#: app/src/ui/calendar/editor.rs:1012 app/src/ui/contacts/side.rs:171
+#: app/src/ui/calendar/editor.rs:1036 app/src/ui/contacts/side.rs:171
 msgid "On"
 msgstr "반복 요일"
 
-#: app/src/ui/calendar/editor.rs:1064
+#: app/src/ui/calendar/editor.rs:1088
 msgid "Stops"
 msgstr "반복 종료"
 
-#: app/src/ui/calendar/editor.rs:1071 app/src/ui/calendar/editor.rs:1076
+#: app/src/ui/calendar/editor.rs:1095 app/src/ui/calendar/editor.rs:1100
 #: app/src/ui/calendar/words.rs:510
 msgid "Never"
 msgstr "없음"
 
-#: app/src/ui/calendar/editor.rs:1072 app/src/ui/calendar/editor.rs:1095
+#: app/src/ui/calendar/editor.rs:1096 app/src/ui/calendar/editor.rs:1119
 msgid "On a date"
 msgstr "지정 날짜"
 
-#: app/src/ui/calendar/editor.rs:1073 app/src/ui/calendar/editor.rs:1121
+#: app/src/ui/calendar/editor.rs:1097 app/src/ui/calendar/editor.rs:1145
 msgid "After"
 msgstr "횟수 지정"
 
-#: app/src/ui/calendar/editor.rs:1085
+#: app/src/ui/calendar/editor.rs:1109
 msgid "End date of the repeat"
 msgstr "반복 종료 날짜"
 
-#: app/src/ui/calendar/editor.rs:1108 app/src/ui/calendar/editor.rs:1117
+#: app/src/ui/calendar/editor.rs:1132 app/src/ui/calendar/editor.rs:1141
 msgid "time"
 msgid_plural "times"
 msgstr[0] "회"
 
-#: app/src/ui/calendar/editor.rs:1109
+#: app/src/ui/calendar/editor.rs:1133
 msgid "Number of times"
 msgstr "반복 횟수"
 
-#: app/src/ui/calendar/editor.rs:1313
+#: app/src/ui/calendar/editor.rs:1341
 msgid "Place"
 msgstr "장소"
 
 #. Named for the moment Show all hands it the focus.
-#: app/src/ui/calendar/editor.rs:1328 app/src/ui/calendar/popover.rs:292
+#: app/src/ui/calendar/editor.rs:1356 app/src/ui/calendar/popover.rs:292
 msgid "Guests"
 msgstr "참석자"
 
-#: app/src/ui/calendar/editor.rs:1331 app/src/ui/calendar/editor.rs:1336
+#: app/src/ui/calendar/editor.rs:1359 app/src/ui/calendar/editor.rs:1364
 msgid "Add guests"
 msgstr "참석자 추가"
 
-#: app/src/ui/calendar/editor.rs:1398
+#: app/src/ui/calendar/editor.rs:1426
 msgid "Not an address: {text}"
 msgstr "이메일 주소가 아닙니다: {text}"
 
-#: app/src/ui/calendar/editor.rs:1423
+#: app/src/ui/calendar/editor.rs:1451
 msgid "{address} · {answer}"
 msgstr "{address} · {answer}"
 
-#: app/src/ui/calendar/editor.rs:1441
+#: app/src/ui/calendar/editor.rs:1469
 msgid "Remove {guest}"
 msgstr "{guest} 제거"
 
-#: app/src/ui/calendar/editor.rs:1468
+#: app/src/ui/calendar/editor.rs:1522
 msgid "Reminders"
 msgstr "알림"
 
-#: app/src/ui/calendar/editor.rs:1518
+#: app/src/ui/calendar/editor.rs:1572
 msgid "Add Reminder"
 msgstr "알림 추가"
 
-#: app/src/ui/calendar/editor.rs:1561
+#: app/src/ui/calendar/editor.rs:1615
 msgid "Remove reminder"
 msgstr "알림 제거"
 
-#: app/src/ui/calendar/editor.rs:1605 app/src/ui/calendar/editor.rs:1616
+#: app/src/ui/calendar/editor.rs:1659 app/src/ui/calendar/editor.rs:1670
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
 msgid "Notes"
 msgstr "메모"
 
-#: app/src/ui/calendar/editor.rs:1632
+#: app/src/ui/calendar/editor.rs:1686
 msgid "Attachments"
 msgstr "첨부 파일"
 
-#: app/src/ui/calendar/editor.rs:1638 app/src/ui/calendar/editor.rs:1644
+#: app/src/ui/calendar/editor.rs:1692 app/src/ui/calendar/editor.rs:1698
 msgid "Attach File…"
 msgstr "파일 첨부…"
 
-#: app/src/ui/calendar/editor.rs:1695
+#: app/src/ui/calendar/editor.rs:1749
 msgid "Grant access to upload {file}"
 msgstr "{file} 업로드 권한 부여"
 
-#: app/src/ui/calendar/editor.rs:1711
+#: app/src/ui/calendar/editor.rs:1765
 msgid "Share with guests"
 msgstr "참석자에게 공유"
 
-#: app/src/ui/calendar/editor.rs:1716
+#: app/src/ui/calendar/editor.rs:1770
 msgid "Share {file} with the guests"
 msgstr "{file}을(를) 참석자에게 공유"
 
-#: app/src/ui/calendar/editor.rs:1775
+#: app/src/ui/calendar/editor.rs:1829
 msgid "Cancel Upload"
 msgstr "업로드 취소"
 
-#: app/src/ui/calendar/editor.rs:1779
+#: app/src/ui/calendar/editor.rs:1833
 msgid "Cancel upload of {file}"
 msgstr "{file} 업로드 취소"
 
-#: app/src/ui/calendar/editor.rs:1806
+#: app/src/ui/calendar/editor.rs:1860
 msgid "Attach File"
 msgstr "파일 첨부"
 
-#: app/src/ui/calendar/editor.rs:1825
+#: app/src/ui/calendar/editor.rs:1879
 msgid "Penguin Mail can attach only a file saved on this computer."
 msgstr "이 컴퓨터에 저장된 파일만 첨부할 수 있습니다."
 
-#: app/src/ui/calendar/editor.rs:1860
+#: app/src/ui/calendar/editor.rs:1914
 msgid "Uploading {file}"
 msgstr "{file} 업로드 중"
 
-#: app/src/ui/calendar/editor.rs:1907
+#: app/src/ui/calendar/editor.rs:1961
 msgid "Could not attach {file}: {reason}"
 msgstr "{file}을(를) 첨부할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/editor.rs:1954
+#: app/src/ui/calendar/editor.rs:2008
 msgid "Time zone"
 msgstr "시간대"
 
-#: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2045 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:356 app/src/ui/thread_list.rs:362
 #: app/src/ui/thread_list.rs:1182
 msgid "More"
 msgstr "더 보기"
 
-#: app/src/ui/calendar/editor.rs:1993
+#: app/src/ui/calendar/editor.rs:2047
 msgid "Show as busy"
 msgstr "바쁨으로 표시"
 
-#: app/src/ui/calendar/editor.rs:2007
+#: app/src/ui/calendar/editor.rs:2061
 msgid "Private"
 msgstr "비공개"
 
-#: app/src/ui/calendar/editor.rs:2009
+#: app/src/ui/calendar/editor.rs:2063
 msgid "Only people who can change this calendar see the details"
 msgstr "이 캘린더를 변경할 수 있는 사람만 세부 정보를 봅니다"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/calendar/editor.rs:2077 app/src/ui/calendar/manage.rs:415
 #: app/src/ui/calendar/sidebar.rs:1544 app/src/ui/sidebar.rs:2278
 #: app/src/ui/sidebar.rs:2579
 msgid "Color"
 msgstr "색"
 
-#: app/src/ui/calendar/editor.rs:2027
+#: app/src/ui/calendar/editor.rs:2081
 msgid "Calendar color"
 msgstr "캘린더 색"
 
-#: app/src/ui/calendar/editor.rs:2071
+#: app/src/ui/calendar/editor.rs:2125
 msgid "Add Google Meet"
 msgstr "Google Meet 추가"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2444
+#: app/src/ui/calendar/editor.rs:2176 app/src/ui/calendar/mod.rs:2444
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "일정"
 
-#: app/src/ui/calendar/editor.rs:2146
+#: app/src/ui/calendar/editor.rs:2200
 msgid "day"
 msgid_plural "days"
 msgstr[0] "일"
 
-#: app/src/ui/calendar/editor.rs:2147
+#: app/src/ui/calendar/editor.rs:2201
 msgid "week"
 msgid_plural "weeks"
 msgstr[0] "주"
 
-#: app/src/ui/calendar/editor.rs:2148
+#: app/src/ui/calendar/editor.rs:2202
 msgid "month"
 msgid_plural "months"
 msgstr[0] "개월"
 
-#: app/src/ui/calendar/editor.rs:2149
+#: app/src/ui/calendar/editor.rs:2203
 msgid "year"
 msgid_plural "years"
 msgstr[0] "년"
 
-#: app/src/ui/calendar/editor.rs:2162
+#: app/src/ui/calendar/editor.rs:2216
 msgid "Tuesday"
 msgstr "화요일"
 
-#: app/src/ui/calendar/editor.rs:2163
+#: app/src/ui/calendar/editor.rs:2217
 msgid "Wednesday"
 msgstr "수요일"
 
-#: app/src/ui/calendar/editor.rs:2164
+#: app/src/ui/calendar/editor.rs:2218
 msgid "Thursday"
 msgstr "목요일"
 
-#: app/src/ui/calendar/editor.rs:2165
+#: app/src/ui/calendar/editor.rs:2219
 msgid "Friday"
 msgstr "금요일"
 
-#: app/src/ui/calendar/editor.rs:2166
+#: app/src/ui/calendar/editor.rs:2220
 msgid "Saturday"
 msgstr "토요일"
 
-#: app/src/ui/calendar/editor.rs:2178
+#: app/src/ui/calendar/editor.rs:2232
 msgid "Lavender"
 msgstr "라벤더"
 
-#: app/src/ui/calendar/editor.rs:2179
+#: app/src/ui/calendar/editor.rs:2233
 msgid "Sage"
 msgstr "세이지"
 
-#: app/src/ui/calendar/editor.rs:2180
+#: app/src/ui/calendar/editor.rs:2234
 msgid "Grape"
 msgstr "포도"
 
-#: app/src/ui/calendar/editor.rs:2181
+#: app/src/ui/calendar/editor.rs:2235
 msgid "Flamingo"
 msgstr "플라밍고"
 
-#: app/src/ui/calendar/editor.rs:2182
+#: app/src/ui/calendar/editor.rs:2236
 msgid "Banana"
 msgstr "바나나"
 
-#: app/src/ui/calendar/editor.rs:2183
+#: app/src/ui/calendar/editor.rs:2237
 msgid "Tangerine"
 msgstr "귤"
 
-#: app/src/ui/calendar/editor.rs:2184
+#: app/src/ui/calendar/editor.rs:2238
 msgid "Peacock"
 msgstr "공작"
 
-#: app/src/ui/calendar/editor.rs:2185
+#: app/src/ui/calendar/editor.rs:2239
 msgid "Graphite"
 msgstr "흑연"
 
-#: app/src/ui/calendar/editor.rs:2186
+#: app/src/ui/calendar/editor.rs:2240
 msgid "Blueberry"
 msgstr "블루베리"
 
-#: app/src/ui/calendar/editor.rs:2187
+#: app/src/ui/calendar/editor.rs:2241
 msgid "Basil"
 msgstr "바질"
 
-#: app/src/ui/calendar/editor.rs:2188
+#: app/src/ui/calendar/editor.rs:2242
 msgid "Tomato"
 msgstr "토마토"
 
-#: app/src/ui/calendar/editor.rs:2196 app/src/ui/calendar/editor.rs:2447
+#: app/src/ui/calendar/editor.rs:2250 app/src/ui/calendar/editor.rs:2501
 msgid "By email"
 msgstr "이메일로"
 
-#: app/src/ui/calendar/editor.rs:2197 app/src/ui/calendar/editor.rs:2443
-#: app/src/ui/calendar/editor.rs:2447
+#: app/src/ui/calendar/editor.rs:2251 app/src/ui/calendar/editor.rs:2497
+#: app/src/ui/calendar/editor.rs:2501
 msgid "Reminder"
 msgstr "알림"
 
-#: app/src/ui/calendar/editor.rs:2203
+#: app/src/ui/calendar/editor.rs:2257
 msgid "Uses the calendar's default"
 msgstr "캘린더 기본값 사용"
 
@@ -7031,9 +7035,9 @@ msgstr "종일 일정"
 msgid "All-day"
 msgstr "종일"
 
-#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3106
+#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3114
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/calendar/words.rs:412
-#: app/src/ui/preferences.rs:1426 app/src/ui/preferences.rs:1614
+#: app/src/ui/preferences.rs:1441 app/src/ui/preferences.rs:1629
 msgid "%a"
 msgstr "%a"
 
@@ -7072,7 +7076,7 @@ msgstr "집중 시간"
 msgid "Out of Office"
 msgstr "부재중"
 
-#: app/src/ui/calendar/mod.rs:2815
+#: app/src/ui/calendar/mod.rs:2823
 msgid "Could not save the event: {reason}"
 msgstr "일정을 저장할 수 없습니다: {reason}"
 
@@ -10003,7 +10007,7 @@ msgid "{folder}, always shown"
 msgstr ""
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:696
+#: app/src/ui/preferences.rs:711
 msgid "This account is not syncing yet"
 msgstr "이 계정은 아직 동기화 중이 아닙니다"
 
@@ -10317,11 +10321,11 @@ msgid ""
 "server reports."
 msgstr "서명, 발신 주소, 서버, 연락처 및 서버가 보고한 저장 공간."
 
-#: app/src/ui/preferences.rs:489 app/src/ui/preferences.rs:759
+#: app/src/ui/preferences.rs:489 app/src/ui/preferences.rs:774
 msgid "No Accounts Yet"
 msgstr "아직 계정 없음"
 
-#: app/src/ui/preferences.rs:491 app/src/ui/preferences.rs:761
+#: app/src/ui/preferences.rs:491 app/src/ui/preferences.rs:776
 msgid "Add an account to choose a sender and write signatures."
 msgstr "계정을 추가하여 발신자를 선택하고 서명을 작성하세요."
 
@@ -10345,11 +10349,15 @@ msgstr "공유 사서함"
 msgid "Signed in through {account}"
 msgstr "{account}을(를) 통해 로그인됨"
 
-#: app/src/ui/preferences.rs:640 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:577
+msgid "Add Microsoft Teams to New Calendar Invitations"
+msgstr "새 캘린더 초대에 Microsoft Teams 추가"
+
+#: app/src/ui/preferences.rs:655 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "서명"
 
-#: app/src/ui/preferences.rs:654
+#: app/src/ui/preferences.rs:669
 #, fuzzy
 #| msgid ""
 #| "Used by this account and addresses without their own signature. Markdown "
@@ -10363,79 +10371,79 @@ msgstr ""
 "이 계정과 자체 서명이 없는 주소에 사용됩니다. Markdown을 쓸 수 있습니다. "
 "<email>은 접미사를 포함한 보내는 주소로, <domain>은 그 도메인으로 바뀝니다."
 
-#: app/src/ui/preferences.rs:662 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:677 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "{account}의 서명"
 
-#: app/src/ui/preferences.rs:676
+#: app/src/ui/preferences.rs:691
 msgid "Import from Gmail"
 msgstr "Gmail에서 가져오기"
 
-#: app/src/ui/preferences.rs:712
+#: app/src/ui/preferences.rs:727
 msgid "Imported the signature from Gmail"
 msgstr "Gmail에서 서명을 가져왔습니다"
 
-#: app/src/ui/preferences.rs:716
+#: app/src/ui/preferences.rs:731
 msgid "Gmail has no signature for this account"
 msgstr "이 계정의 Gmail 서명이 없습니다"
 
-#: app/src/ui/preferences.rs:719
+#: app/src/ui/preferences.rs:734
 msgid "Could not import: {reason}"
 msgstr "가져올 수 없습니다: {reason}"
 
-#: app/src/ui/preferences.rs:754 app/src/ui/window/shortcuts.rs:239
+#: app/src/ui/preferences.rs:769 app/src/ui/window/shortcuts.rs:239
 msgid "Writing"
 msgstr "작성"
 
-#: app/src/ui/preferences.rs:770 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:785 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "새 메시지"
 
-#: app/src/ui/preferences.rs:774
+#: app/src/ui/preferences.rs:789
 msgid "New Messages Start As"
 msgstr "새 메시지 작성 형식"
 
-#: app/src/ui/preferences.rs:776
+#: app/src/ui/preferences.rs:791
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "서식 있는 텍스트는 글자에 서식을 적용하고 Markdown은 서식 기호를 표시합니다"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:783 app/src/ui/sidebar.rs:67
+#: app/src/ui/preferences.rs:798 app/src/ui/sidebar.rs:67
 #: app/src/ui/sidebar.rs:80
 msgid "Undo Send"
 msgstr "보내기 취소"
 
-#: app/src/ui/preferences.rs:785
+#: app/src/ui/preferences.rs:800
 msgid "How long you can take a message back after sending it"
 msgstr "메시지를 보낸 후 취소할 수 있는 시간"
 
-#: app/src/ui/preferences.rs:792
+#: app/src/ui/preferences.rs:807
 msgid "Check for Missing Attachments"
 msgstr "첨부 파일 누락 확인"
 
-#: app/src/ui/preferences.rs:794
+#: app/src/ui/preferences.rs:809
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr "파일을 첨부했다고 썼지만 첨부 파일이 없는 메시지를 보내기 전에 확인"
 
-#: app/src/ui/preferences.rs:801
+#: app/src/ui/preferences.rs:816
 msgid "Save Drafts While Writing"
 msgstr "작성 중 임시보관 메일 저장"
 
-#: app/src/ui/preferences.rs:803
+#: app/src/ui/preferences.rs:818
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "작성 중인 메시지를 임시보관함에 보관하여 일찍 닫아도 아무것도 잃지 않도록 합"
 "니다"
 
-#: app/src/ui/preferences.rs:837
+#: app/src/ui/preferences.rs:852
 msgid "Signing and Encryption"
 msgstr "서명 및 암호화"
 
-#: app/src/ui/preferences.rs:839
+#: app/src/ui/preferences.rs:854
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -10443,49 +10451,49 @@ msgstr ""
 "Penguin Mail은 키를 보관하고 암호를 직접 요청하는 GnuPG를 통해 서명하고 암호"
 "화합니다."
 
-#: app/src/ui/preferences.rs:844
+#: app/src/ui/preferences.rs:859
 msgid "Your OpenPGP Keys"
 msgstr "내 OpenPGP 키"
 
-#: app/src/ui/preferences.rs:845
+#: app/src/ui/preferences.rs:860
 msgid "Asking gpg…"
 msgstr "gpg에 요청 중…"
 
-#: app/src/ui/preferences.rs:849
+#: app/src/ui/preferences.rs:864
 msgid "Your S/MIME Certificates"
 msgstr "내 S/MIME 인증서"
 
-#: app/src/ui/preferences.rs:850
+#: app/src/ui/preferences.rs:865
 msgid "Asking gpgsm…"
 msgstr "gpgsm에 요청 중…"
 
-#: app/src/ui/preferences.rs:857
+#: app/src/ui/preferences.rs:872
 msgid "Sign My Messages by Default"
 msgstr "기본적으로 내 메시지에 서명"
 
-#: app/src/ui/preferences.rs:858
+#: app/src/ui/preferences.rs:873
 msgid "New messages open with Sign turned on"
 msgstr "새 메시지를 열 때 서명 켜기"
 
-#: app/src/ui/preferences.rs:864
+#: app/src/ui/preferences.rs:879
 msgid "Encrypt When I Can"
 msgstr "가능하면 암호화"
 
-#: app/src/ui/preferences.rs:866
+#: app/src/ui/preferences.rs:881
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "모든 수신자에게 키 또는 인증서가 있으면 암호화 켜기"
 
-#: app/src/ui/preferences.rs:955
+#: app/src/ui/preferences.rs:970
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg에 요청할 수 없습니다: {reason}"
 
-#: app/src/ui/preferences.rs:974
+#: app/src/ui/preferences.rs:989
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm에 요청할 수 없습니다: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:983
+#: app/src/ui/preferences.rs:998
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10496,7 +10504,7 @@ msgstr[0] ""
 "Penguin Mail은 키를 보관하고 암호를 직접 요청하는 {programs}을 통해 서명하고 "
 "암호화합니다."
 
-#: app/src/ui/preferences.rs:1007
+#: app/src/ui/preferences.rs:1022
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10505,7 +10513,7 @@ msgstr ""
 "설치된 사전이 없어 Penguin Mail이 맞춤법을 검사하지 않습니다. hunspell-en-us "
 "또는 hunspell-pt-pt 같은 Hunspell 사전을 설치한 후 작성 창을 다시 여세요."
 
-#: app/src/ui/preferences.rs:1020
+#: app/src/ui/preferences.rs:1035
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10513,69 +10521,69 @@ msgstr ""
 "설치된 사전이 없어 Penguin Mail이 맞춤법을 검사하지 않습니다. 사전의 .aff 파"
 "일과 .dic 파일을 {folder}에 넣은 후 작성 창을 다시 여세요."
 
-#: app/src/ui/preferences.rs:1041 app/src/ui/preferences.rs:1050
+#: app/src/ui/preferences.rs:1056 app/src/ui/preferences.rs:1065
 msgid "Spelling"
 msgstr "맞춤법"
 
-#: app/src/ui/preferences.rs:1052
+#: app/src/ui/preferences.rs:1067
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "각 계정의 맞춤법 검사 언어입니다. 설치된 사전: {languages}."
 
-#: app/src/ui/preferences.rs:1064
+#: app/src/ui/preferences.rs:1079
 msgid "System: {language}"
 msgstr "시스템: {language}"
 
-#: app/src/ui/preferences.rs:1079
+#: app/src/ui/preferences.rs:1094
 msgid "All Installed Languages"
 msgstr "설치된 모든 언어"
 
-#: app/src/ui/preferences.rs:1122
+#: app/src/ui/preferences.rs:1137
 msgid "Sync"
 msgstr "동기화"
 
-#: app/src/ui/preferences.rs:1130
+#: app/src/ui/preferences.rs:1145
 msgid "Checking"
 msgstr "확인"
 
-#: app/src/ui/preferences.rs:1136
+#: app/src/ui/preferences.rs:1151
 msgid "Check for New Mail"
 msgstr "새 메일 확인"
 
-#: app/src/ui/preferences.rs:1145
+#: app/src/ui/preferences.rs:1160
 msgid "Storage"
 msgstr "저장 공간"
 
-#: app/src/ui/preferences.rs:1153
+#: app/src/ui/preferences.rs:1168
 msgid "Keep Mail on This Computer For"
 msgstr "이 컴퓨터의 메일 보관 기간"
 
-#: app/src/ui/preferences.rs:1174
+#: app/src/ui/preferences.rs:1189
 msgid "Message text kept for opening offline"
 msgstr "오프라인에서 열 수 있도록 보관하는 메시지 본문"
 
-#: app/src/ui/preferences.rs:1177
+#: app/src/ui/preferences.rs:1192
 msgid "Message Cache"
 msgstr "메시지 캐시"
 
-#: app/src/ui/preferences.rs:1186
+#: app/src/ui/preferences.rs:1201
 msgid "100 messages"
 msgstr "메시지 100개"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1202
 msgid "300 messages"
 msgstr "메시지 300개"
 
-#: app/src/ui/preferences.rs:1188
+#: app/src/ui/preferences.rs:1203
 msgid "1,000 messages"
 msgstr "메시지 1,000개"
 
-#: app/src/ui/preferences.rs:1192
+#: app/src/ui/preferences.rs:1207
 msgid "Download Recent Inbox Messages"
 msgstr "받은편지함의 최근 메시지 다운로드"
 
-#: app/src/ui/preferences.rs:1193
+#: app/src/ui/preferences.rs:1208
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10583,148 +10591,148 @@ msgstr ""
 "각 계정의 메시지 본문을 다운로드하여 더 빨리 열고 오프라인에서도 읽을 수 있"
 "게 합니다. 첨부 파일과 원격 이미지는 다운로드하지 않습니다."
 
-#: app/src/ui/preferences.rs:1220
+#: app/src/ui/preferences.rs:1235
 msgid "Startup"
 msgstr "시작"
 
-#: app/src/ui/preferences.rs:1223
+#: app/src/ui/preferences.rs:1238
 msgid "Start in the Tray at Login"
 msgstr "로그인 시 트레이에서 시작"
 
-#: app/src/ui/preferences.rs:1238
+#: app/src/ui/preferences.rs:1253
 msgid "Not available in demo mode"
 msgstr "데모 모드에서는 사용할 수 없음"
 
-#: app/src/ui/preferences.rs:1246
+#: app/src/ui/preferences.rs:1261
 msgid "Look for a new release once a day"
 msgstr "하루에 한 번 새 버전 확인"
 
-#: app/src/ui/preferences.rs:1287
+#: app/src/ui/preferences.rs:1302
 msgid "{used} of {limit}"
 msgstr "{limit} 중 {used} 사용"
 
-#: app/src/ui/preferences.rs:1299
+#: app/src/ui/preferences.rs:1314
 msgid "{amount} · Full"
 msgstr "{amount} · 가득 참"
 
-#: app/src/ui/preferences.rs:1301
+#: app/src/ui/preferences.rs:1316
 msgid "{amount} · Nearly full"
 msgstr "{amount} · 거의 가득 참"
 
-#: app/src/ui/preferences.rs:1313
+#: app/src/ui/preferences.rs:1328
 msgid "Senders Who May Load Images"
 msgstr "이미지 로드를 허용한 발신자"
 
-#: app/src/ui/preferences.rs:1314 app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1329 app/src/ui/preferences.rs:1338
 msgid "Nobody yet"
 msgstr "아직 없음"
 
-#: app/src/ui/preferences.rs:1325
+#: app/src/ui/preferences.rs:1340
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "발신자 {count}명"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1350
 msgid "Anyone at this domain"
 msgstr "이 도메인의 모든 발신자"
 
-#: app/src/ui/preferences.rs:1337
+#: app/src/ui/preferences.rs:1352
 msgid "This address"
 msgstr "이 주소"
 
-#: app/src/ui/preferences.rs:1342
+#: app/src/ui/preferences.rs:1357
 msgid "Stop Loading Images from This Sender"
 msgstr "이 발신자의 이미지 로드 중지"
 
-#: app/src/ui/preferences.rs:1349
+#: app/src/ui/preferences.rs:1364
 msgid "Stop loading images from {sender}"
 msgstr "{sender}의 이미지 로드 중지"
 
-#: app/src/ui/preferences.rs:1419
+#: app/src/ui/preferences.rs:1434
 msgid "Monday to Friday"
 msgstr "월요일부터 금요일까지"
 
-#: app/src/ui/preferences.rs:1420
+#: app/src/ui/preferences.rs:1435
 msgid "Every day of the week"
 msgstr "매일"
 
-#: app/src/ui/preferences.rs:1421
+#: app/src/ui/preferences.rs:1436
 msgid "No days"
 msgstr "선택한 요일 없음"
 
-#: app/src/ui/preferences.rs:1428
+#: app/src/ui/preferences.rs:1443
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1431
+#: app/src/ui/preferences.rs:1446
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1494
+#: app/src/ui/preferences.rs:1509
 msgid "Time Format"
 msgstr "시간 형식"
 
-#: app/src/ui/preferences.rs:1498
+#: app/src/ui/preferences.rs:1513
 msgid "Automatic follows the system clock format"
 msgstr "자동은 시스템 시간 형식을 따릅니다"
 
-#: app/src/ui/preferences.rs:1512
+#: app/src/ui/preferences.rs:1527
 msgid "Week Starts On"
 msgstr "한 주의 시작 요일"
 
-#: app/src/ui/preferences.rs:1517
+#: app/src/ui/preferences.rs:1532
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "자동을 선택하면 지역 설정의 주 시작 요일을 따릅니다"
 
-#: app/src/ui/preferences.rs:1531
+#: app/src/ui/preferences.rs:1546
 msgid "Working Hours"
 msgstr "근무 시간"
 
-#: app/src/ui/preferences.rs:1550
+#: app/src/ui/preferences.rs:1565
 msgid "Hours"
 msgstr "시간"
 
-#: app/src/ui/preferences.rs:1601
+#: app/src/ui/preferences.rs:1616
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1659
+#: app/src/ui/preferences.rs:1674
 msgid "Show Only Subscribed Folders"
 msgstr ""
 
-#: app/src/ui/preferences.rs:1661
+#: app/src/ui/preferences.rs:1676
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
 
-#: app/src/ui/preferences.rs:1705
+#: app/src/ui/preferences.rs:1720
 #, fuzzy
 #| msgid "Could not change the color: {reason}"
 msgid "Could not change the folders: {reason}"
 msgstr "색을 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/preferences.rs:1749
+#: app/src/ui/preferences.rs:1764
 msgid "Never Translate"
 msgstr "번역하지 않을 언어"
 
-#: app/src/ui/preferences.rs:1751
+#: app/src/ui/preferences.rs:1766
 msgid "Messages in these languages get no offer to translate them"
 msgstr "이 언어로 된 메시지에는 번역을 제안하지 않습니다"
 
-#: app/src/ui/preferences.rs:1780
+#: app/src/ui/preferences.rs:1795
 msgid "Follow System"
 msgstr "시스템 설정 따르기"
 
-#: app/src/ui/preferences.rs:1784
+#: app/src/ui/preferences.rs:1799
 msgid "Language"
 msgstr "언어"
 
-#: app/src/ui/preferences.rs:1785
+#: app/src/ui/preferences.rs:1800
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/preferences.rs:1866 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1881 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "서명 없음"
 
@@ -13112,7 +13120,15 @@ msgstr ""
 "업로드 전에 “{file}”을(를) 이동하거나 삭제하여 “{title}”을(를) 해당 파일 없"
 "이 저장했습니다"
 
-#: app/src/ui/window/spaces.rs:33
+#: app/src/ui/window/spaces.rs:32
+msgid ""
+"“{title}” was saved without a Teams meeting, because Microsoft would not add "
+"one"
+msgstr ""
+"Microsoft에서 Teams 회의를 추가하지 않아 “{title}”을(를) Teams 회의 없이 저장"
+"했습니다"
+
+#: app/src/ui/window/spaces.rs:41
 msgid ""
 "Someone else changed {field} on “{title}” at the same time; their version "
 "was kept"
@@ -13120,16 +13136,16 @@ msgstr ""
 "다른 사람이 “{title}”의 {field} 항목을 동시에 변경하여 그 사람의 내용을 유지"
 "했습니다"
 
-#: app/src/ui/window/spaces.rs:43
+#: app/src/ui/window/spaces.rs:51
 msgid "Your change to “{title}” was not saved because it changed elsewhere"
 msgstr ""
 "다른 곳에서 “{title}”을(를) 변경하여 내 변경 사항을 저장하지 않았습니다"
 
-#: app/src/ui/window/spaces.rs:47
+#: app/src/ui/window/spaces.rs:55
 msgid "Your change to “{title}” was not saved: {reason}"
 msgstr "“{title}”의 변경 사항을 저장하지 못했습니다: {reason}"
 
-#: app/src/ui/window/spaces.rs:307
+#: app/src/ui/window/spaces.rs:315
 msgid "Show Event"
 msgstr "일정 표시"
 
@@ -13670,22 +13686,22 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts}에 새 라벨을 만듭니다."
 
-#: sync/src/calendar_copy.rs:1159
+#: sync/src/calendar_copy.rs:1162
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr "이 계정의 캘린더를 다른 서버로 옮겼으며 해당 서버에 이 일정이 없음"
 
-#: sync/src/calendar_copy.rs:1328 sync/src/calendar_copy.rs:1469
-#: sync/src/calendar_copy.rs:1526
+#: sync/src/calendar_copy.rs:1347 sync/src/calendar_copy.rs:1488
+#: sync/src/calendar_copy.rs:1545
 msgid "deleted elsewhere"
 msgstr "다른 곳에서 삭제함"
 
-#: sync/src/calendar_copy.rs:1336
+#: sync/src/calendar_copy.rs:1355
 msgid "the calendar is gone"
 msgstr "캘린더가 사라짐"
 
-#: sync/src/calendar_copy.rs:2361
+#: sync/src/calendar_copy.rs:2382
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -13935,23 +13951,23 @@ msgstr "키 모음이 거부했습니다: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "이 컴퓨터의 규칙이 {address}의 메시지를 첨부하여 전달했습니다."
 
-#: sync/src/services/caldav.rs:640
+#: sync/src/services/caldav.rs:641
 msgid "An event needs an ID to be imported."
 msgstr "일정을 가져오려면 ID가 필요합니다."
 
-#: sync/src/services/caldav.rs:699
+#: sync/src/services/caldav.rs:700
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "CalDAV 캘린더는 첨부 파일을 저장할 수 없습니다."
 
-#: sync/src/services/caldav.rs:705
+#: sync/src/services/caldav.rs:706
 msgid "A CalDAV calendar has no files to share."
 msgstr "CalDAV 캘린더에 공유할 파일이 없습니다."
 
-#: sync/src/services/caldav.rs:761
+#: sync/src/services/caldav.rs:762
 msgid "You are not a guest of this event."
 msgstr "이 일정의 참석자가 아닙니다."
 
-#: sync/src/services/caldav.rs:770
+#: sync/src/services/caldav.rs:771
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail은 CalDAV 서버의 캘린더 목록을 변경할 수 없습니다."
 
@@ -14051,15 +14067,15 @@ msgstr "상태"
 msgid "The server kept the event but did not say its id."
 msgstr "서버가 일정을 저장했지만 ID를 알려 주지 않았습니다."
 
-#: sync/src/services/jmap/calendar.rs:1119
+#: sync/src/services/jmap/calendar.rs:1120
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr "Penguin Mail은 이 JMAP 캘린더의 일정에 파일을 첨부할 수 없습니다."
 
-#: sync/src/services/jmap/calendar.rs:1125
+#: sync/src/services/jmap/calendar.rs:1126
 msgid "This JMAP calendar has no files to share."
 msgstr "이 JMAP 캘린더에는 공유할 파일이 없습니다."
 
-#: sync/src/services/jmap/calendar.rs:1263
+#: sync/src/services/jmap/calendar.rs:1264
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail은 JMAP 서버의 캘린더 목록을 변경할 수 없습니다."
 
@@ -14170,35 +14186,35 @@ msgstr ""
 msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr "이 규칙은 읽기 전용이므로 Penguin Mail이 그대로 둡니다."
 
-#: sync/src/services/microsoft/calendar.rs:444
+#: sync/src/services/microsoft/calendar.rs:449
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook은 해당 방식으로 일정을 반복할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:837
+#: sync/src/services/microsoft/calendar.rs:863
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook은 일정에 파일을 첨부할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:842
+#: sync/src/services/microsoft/calendar.rs:868
 msgid "Outlook has no files to share."
 msgstr "Outlook에 공유할 파일이 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:852
+#: sync/src/services/microsoft/calendar.rs:878
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook은 일정을 다른 캘린더로 이동할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:910
+#: sync/src/services/microsoft/calendar.rs:936
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook은 목록에서 캘린더를 제거할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:915
+#: sync/src/services/microsoft/calendar.rs:941
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook은 모든 기기에서 캘린더를 숨길 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:920
+#: sync/src/services/microsoft/calendar.rs:946
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook은 주소로 캘린더를 구독할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:924
+#: sync/src/services/microsoft/calendar.rs:950
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook에 추가할 다른 캘린더가 없습니다."
 

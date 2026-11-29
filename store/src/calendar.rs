@@ -61,11 +61,11 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
     }
     for calendar in list {
         conn.execute(
-            "INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary, shown, reminders) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) \
+            "INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary, shown, reminders, supports_teams) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) \
              ON CONFLICT (account_id, id) DO UPDATE SET name = excluded.name, color = excluded.color, \
              access = excluded.access, zone = excluded.zone, is_primary = excluded.is_primary, \
-             reminders = excluded.reminders",
+             reminders = excluded.reminders, supports_teams = excluded.supports_teams",
             params![
                 account_id,
                 calendar.id,
@@ -76,6 +76,7 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
                 calendar.primary,
                 calendar.shown,
                 reminders_text(calendar),
+                calendar.supports_teams,
             ],
         )?;
     }
@@ -85,7 +86,7 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
 pub fn calendars(conn: &Connection, account_id: AccountId) -> Result<Vec<Calendar>> {
     let mut stmt = conn.prepare(
         "SELECT id, name, COALESCE(own_color, color), access, zone, is_primary, shown, reminders, \
-         COALESCE(provider_hidden, 0) \
+         COALESCE(provider_hidden, 0), supports_teams \
          FROM calendars WHERE account_id = ?1 ORDER BY is_primary DESC, name",
     )?;
     let rows = stmt.query_map(params![account_id], |row| {
@@ -101,6 +102,7 @@ pub fn calendars(conn: &Connection, account_id: AccountId) -> Result<Vec<Calenda
             reminders,
             all_day_reminders,
             hidden: row.get(8)?,
+            supports_teams: row.get(9)?,
         })
     })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -1143,15 +1145,17 @@ fn read_event(row: &Row) -> rusqlite::Result<Event> {
         pending: row.get(23)?,
         sequence: row.get(24)?,
         guests: Vec::new(),
-        // A Meet request lives only in a queued write, never in a row
-        // the store reads back.
+        // Conference requests live in queued writes. The event row only
+        // keeps the link returned by the provider.
         meet_request: None,
+        teams_request: false,
         kind: row
             .get::<_, Option<String>>(25)?
             .map(|k| parse(&k))
             .unwrap_or_default(),
         attachments: row.get::<_, Option<String>>(26)?.map(|a| parse(&a)),
         kept_theirs: Vec::new(),
+        teams_refused: false,
         series_etag: String::new(),
     })
 }
@@ -1342,9 +1346,24 @@ pub fn enqueue_after(
                 return waited(seq);
             }
             (ChangeKind::Save, ChangeKind::Create | ChangeKind::Save) => {
+                // An event read back before its create synced shows no
+                // meeting yet, so an edit then would drop the Teams or Meet
+                // meeting the create asked for.
+                let queued: Option<String> = conn.query_row(
+                    "SELECT body FROM calendar_changes WHERE seq = ?1",
+                    params![seq],
+                    |row| row.get(0),
+                )?;
+                let mut event = event.clone();
+                if let Some(queued) = queued.map(|body| parse::<Event>(&body)) {
+                    event.teams_request |= queued.teams_request;
+                    if event.meet_request.is_none() && event.kind.decline().is_none() {
+                        event.meet_request = queued.meet_request;
+                    }
+                }
                 conn.execute(
                     "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
-                    params![seq, json(event)],
+                    params![seq, json(&event)],
                 )?;
                 return waited(seq);
             }
@@ -2154,6 +2173,7 @@ mod tests {
             hidden: false,
             reminders: Vec::new(),
             all_day_reminders: None,
+            ..Default::default()
         }
     }
 
@@ -2170,6 +2190,19 @@ mod tests {
             busy: true,
             ..Event::default()
         }
+    }
+
+    #[test]
+    fn teams_support_follows_the_calendar_list() {
+        let (conn, id) = store();
+        let mut primary = calendar("primary", true);
+        primary.supports_teams = true;
+        save_calendars(&conn, id, std::slice::from_ref(&primary)).unwrap();
+        assert!(calendars(&conn, id).unwrap()[0].supports_teams);
+
+        primary.supports_teams = false;
+        crate::calendar_list::refresh_calendar(&conn, id, &primary).unwrap();
+        assert!(!calendars(&conn, id).unwrap()[0].supports_teams);
     }
 
     #[test]
@@ -3238,6 +3271,24 @@ mod tests {
             held[0].body.as_ref().map(|e| e.title.as_str()),
             Some("Lunch with Ana")
         );
+    }
+
+    #[test]
+    fn an_edit_before_the_create_syncs_keeps_its_meeting_request() {
+        let (conn, id) = store();
+        let mut lunch = event("primary", "lunch", MONDAY, 1);
+        lunch.teams_request = true;
+        lunch.meet_request = Some("meet-1".into());
+        enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
+        lunch.teams_request = false;
+        lunch.meet_request = None;
+        lunch.title = "Late lunch".into();
+        enqueue(&conn, id, ChangeKind::Save, &lunch).unwrap();
+        let rows = queued(&conn, id).unwrap();
+        let body = rows[0].body.as_ref().unwrap();
+        assert_eq!(body.title, "Late lunch");
+        assert!(body.teams_request);
+        assert_eq!(body.meet_request.as_deref(), Some("meet-1"));
     }
 
     /// Removing an event this computer made

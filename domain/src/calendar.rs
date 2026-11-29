@@ -105,6 +105,9 @@ pub struct Calendar {
     /// means [`Self::reminders`] serves both.
     #[serde(default)]
     pub all_day_reminders: Option<Vec<Reminder>>,
+    /// Whether this calendar can organize Microsoft Teams meetings.
+    #[serde(default)]
+    pub supports_teams: bool,
 }
 
 impl Calendar {
@@ -471,6 +474,9 @@ pub struct Event {
     /// carries it; the store does not keep it.
     #[serde(default)]
     pub meet_request: Option<String>,
+    /// Whether the queued creation should ask Microsoft Graph for a Teams link.
+    #[serde(default)]
+    pub teams_request: bool,
     /// An ordinary event, or out of office, focus time, a working
     /// location or a birthday.
     #[serde(default)]
@@ -486,6 +492,10 @@ pub struct Event {
     /// save's answer carries it; the copy never stores it.
     #[serde(skip)]
     pub kept_theirs: Vec<String>,
+    /// Set on a create's answer when the provider refused the Teams
+    /// request and the event was made without a meeting.
+    #[serde(skip)]
+    pub teams_refused: bool,
     /// On a changed occurrence, the etag of the series it was changed
     /// from, so a provider can tell what the person changed from what
     /// another app changed in the series meanwhile. Only the queued
@@ -1468,6 +1478,7 @@ mod tests {
             "reminders":null,"conference":null,"rules":[],"series":null,"original_start":null,"pending":true}"#;
         let event: Event = serde_json::from_str(old).unwrap();
         assert_eq!(event.meet_request, None);
+        assert!(!event.teams_request);
     }
 
     #[test]

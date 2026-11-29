@@ -187,6 +187,10 @@ fn calendar_of(c: &GraphCalendar) -> model::Calendar {
         shown: true,
         reminders: Vec::new(),
         all_day_reminders: None,
+        supports_teams: c
+            .allowed_online_meeting_providers
+            .iter()
+            .any(|p| p == "teamsForBusiness"),
         ..model::Calendar::default()
     }
 }
@@ -383,6 +387,7 @@ impl<G: GraphApi> Microsoft<G> {
             original_start: original_start_of(e),
             pending: false,
             meet_request: None,
+            teams_request: false,
             kind: if e.show_as.as_deref() == Some("oof") {
                 Kind::OutOfOffice(Default::default())
             } else {
@@ -455,6 +460,10 @@ impl<G: GraphApi> Microsoft<G> {
         }
         if create {
             body["transactionId"] = json!(event.id);
+            if event.teams_request && !attendees.is_empty() {
+                body["isOnlineMeeting"] = json!(true);
+                body["onlineMeetingProvider"] = json!("teamsForBusiness");
+            }
         }
         Ok(body)
     }
@@ -740,8 +749,23 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
     ) -> Result<model::Event, BackendError> {
         let calendar = event.calendar.as_str();
         let mut body = self.body_of(event, create)?;
+        let mut teams_refused = false;
         let written = if create {
-            self.graph().create_event(calendar, &body).await
+            let mut made = self.graph().create_event(calendar, &body).await;
+            // A tenant that turned Teams off answers 400 or 403. The event
+            // still matters more than its meeting, so send it once more
+            // without the meeting fields.
+            if matches!(
+                made,
+                Err(GraphError::AccessDenied { .. } | GraphError::Http { status: 400, .. })
+            ) && let Some(map) = body.as_object_mut()
+                && map.remove("isOnlineMeeting").is_some()
+            {
+                map.remove("onlineMeetingProvider");
+                teams_refused = true;
+                made = self.graph().create_event(calendar, &body).await;
+            }
+            made
         } else if let Some((series, original)) = model::split_occurrence_id(&event.id) {
             // An occurrence no row holds yet: Graph has its own id for the
             // instance, and an instance takes no recurrence or version of
@@ -766,7 +790,9 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             trim_edit(&mut body, event, &current, &self.settings().address);
             self.graph().update_event(&event.id, &body, etag).await
         };
-        Ok(self.event_of(&written.map_err(|e| self.service(e))?, calendar))
+        let mut saved = self.event_of(&written.map_err(|e| self.service(e))?, calendar);
+        saved.teams_refused = teams_refused;
+        Ok(saved)
     }
 
     async fn remove_event(

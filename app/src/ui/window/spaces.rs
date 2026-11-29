@@ -26,6 +26,14 @@ fn turned_down_words(turned_down: &TurnedDown) -> String {
             &[("title", &turned_down.title), ("file", file)],
         );
     }
+    if turned_down.without_teams {
+        return fill(
+            &gettext(
+                "“{title}” was saved without a Teams meeting, because Microsoft would not add one",
+            ),
+            &[("title", &turned_down.title)],
+        );
+    }
     if !turned_down.kept_theirs.is_empty() {
         let parts: Vec<&str> = turned_down.kept_theirs.iter().map(String::as_str).collect();
         return fill(
@@ -335,7 +343,20 @@ mod tests {
             reason: reason.map(str::to_string),
             left_out: None,
             kept_theirs: Vec::new(),
+            without_teams: false,
         }
+    }
+
+    #[test]
+    fn a_refused_teams_meeting_is_named_with_the_event() {
+        let refused = TurnedDown {
+            without_teams: true,
+            ..turned_down(None)
+        };
+        assert_eq!(
+            turned_down_words(&refused),
+            "“Dentist” was saved without a Teams meeting, because Microsoft would not add one"
+        );
     }
 
     #[test]
