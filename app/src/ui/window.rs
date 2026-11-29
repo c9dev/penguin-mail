@@ -16,7 +16,7 @@ use mailrs_domain::{
 };
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction, View,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction, View,
     Withheld,
 };
 
@@ -77,6 +77,7 @@ mod pictures;
 mod press;
 pub(super) mod previews;
 mod reach;
+mod read_folder;
 mod reminders;
 mod reveal;
 mod room;
@@ -90,7 +91,6 @@ mod spaces;
 mod storage;
 mod thread;
 mod translation;
-mod read_folder;
 mod trash;
 mod triage;
 mod undo_send;
@@ -185,7 +185,10 @@ pub struct MainWindow {
     /// waits for, since the colours come with it.
     accounts_read: RefCell<Option<Shared<LocalBoxFuture<'static, ()>>>>,
     authorizing: Cell<bool>,
-    emptying_trash: Cell<bool>,
+    emptying: Cell<bool>,
+    /// The folders being marked read, by account and folder, so a second
+    /// click on one waits for the first run.
+    reading: RefCell<HashSet<(Option<AccountId>, String)>>,
     assistant: Rc<super::assistant::AssistantPane>,
     assistant_split: adw::OverlaySplitView,
     assistant_window: RefCell<Option<adw::Window>>,
@@ -1098,7 +1101,8 @@ impl MainWindow {
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
-                emptying_trash: Cell::new(false),
+                emptying: Cell::new(false),
+                reading: RefCell::default(),
                 assistant,
                 assistant_split,
                 assistant_window: RefCell::new(None),

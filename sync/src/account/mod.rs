@@ -16,7 +16,7 @@ mod space;
 mod store_mail;
 mod threads;
 mod trash;
-mod unread_inbox;
+mod unread_in;
 mod window;
 mod writes;
 

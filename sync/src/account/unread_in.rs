@@ -35,19 +35,19 @@ impl AccountSync {
             }
             return Ok(snapshot);
         }
-        let inbox = match folder {
+        let mailbox = match folder {
             MailSet::Role(role) => self.mail.mailbox_for(*role),
             MailSet::Mailbox(id) => Some(id.clone()),
             _ => None,
         };
-        let Some(inbox) = inbox else {
+        let Some(mailbox) = mailbox else {
             return Ok(snapshot);
         };
         let mut cursor = None;
         loop {
             let page = self
                 .mail
-                .unread_page(&inbox, cursor.as_deref(), PAGE)
+                .unread_page(&mailbox, cursor.as_deref(), PAGE)
                 .await?;
             snapshot.append(&page.refs)?;
             let Some(next) = page.next else { break };

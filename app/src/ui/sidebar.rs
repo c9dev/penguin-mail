@@ -319,6 +319,8 @@ pub struct Sidebar {
     badges: [(Space, CountBadge); 3],
     /// Unread mail in the unified inbox, for the Mail toggle's badge.
     unread: Cell<i64>,
+    /// The accounts whose server has a Junk mailbox, which Empty Junk needs.
+    has_junk: RefCell<HashSet<AccountId>>,
     /// Invitations waiting for an answer, for the Calendar toggle's.
     waiting: Cell<i64>,
     /// "Mailboxes" or "Calendars" while the switch hides.
@@ -653,6 +655,7 @@ impl Sidebar {
             switch,
             badges,
             unread: Cell::new(0),
+            has_junk: RefCell::default(),
             waiting: Cell::new(0),
             title,
             content,
@@ -1144,6 +1147,11 @@ impl Sidebar {
         // to be torn down; a drag still resting on one gets no `leave`
         // from its own corpse, so its beat is cancelled here.
         self.holds.borrow_mut().left_all();
+        *self.has_junk.borrow_mut() = accounts
+            .iter()
+            .filter(|(_, labels)| labels.iter().any(|l| l.role == Some(Role::Junk)))
+            .map(|(account, _)| account.id)
+            .collect();
         // Keep the scroll position; label changes rebuild every row.
         let scrolled = self.scroller.vadjustment().value();
         self.muted.set(true);
@@ -1548,7 +1556,18 @@ impl Sidebar {
     /// Adds a mailbox row. `depth` indents it: 0 for the unified views, 1
     /// for an account's mailboxes, and one more per level of label nesting.
     fn add_mailbox(&self, mailbox: Mailbox, name: &str, icon: &str, depth: u32) -> gtk::ListBoxRow {
-        let menu = folder_menu(&mailbox);
+        let empty_junk = match &mailbox {
+            Mailbox::Folder {
+                account_id: Some(id),
+                folder: Folder::Junk,
+            } => self.has_junk.borrow().contains(id),
+            Mailbox::Folder {
+                account_id: None,
+                folder: Folder::Junk,
+            } => !self.has_junk.borrow().is_empty(),
+            _ => true,
+        };
+        let menu = folder_menu(&mailbox, empty_junk);
         let row = self.add_row(mailbox, name, icon, depth, true);
         if let Some(menu) = menu {
             row_menu(&row, &menu, Filing::Folders, name);
@@ -2346,7 +2365,7 @@ fn read_item(account: Option<AccountId>, set: &MailSet) -> Option<gio::MenuItem>
 /// The menu of a standard or role mailbox row: Mark All as Read, and Empty
 /// Trash or Empty Junk on those two. Marks, searches and saved views list
 /// no one folder, so they have none; labels have their own menu.
-fn folder_menu(mailbox: &Mailbox) -> Option<gio::Menu> {
+fn folder_menu(mailbox: &Mailbox, empty_junk: bool) -> Option<gio::Menu> {
     if !matches!(
         mailbox,
         Mailbox::Unified(_) | Mailbox::Standard { .. } | Mailbox::Folder { .. }
@@ -2361,7 +2380,7 @@ fn folder_menu(mailbox: &Mailbox) -> Option<gio::Menu> {
     if let Mailbox::Folder { account_id, folder } = mailbox {
         let (text, action) = match folder {
             Folder::Trash => (gettext("Empty Trash…"), "win.empty-trash"),
-            Folder::Junk => (gettext("Empty Junk…"), "win.empty-junk"),
+            Folder::Junk if empty_junk => (gettext("Empty Junk…"), "win.empty-junk"),
             _ => return Some(menu),
         };
         let item = gio::MenuItem::new(Some(&text), None);
@@ -2829,7 +2848,7 @@ mod tests {
     }
 
     fn row(mailbox: Mailbox) -> Vec<(String, String)> {
-        actions_of(&super::folder_menu(&mailbox).expect("a menu"))
+        actions_of(&super::folder_menu(&mailbox, true).expect("a menu"))
     }
 
     #[test]
@@ -2875,14 +2894,26 @@ mod tests {
     }
 
     #[test]
+    fn junk_without_a_server_folder_offers_no_empty_junk() {
+        let junk = Mailbox::Folder {
+            account_id: Some(7),
+            folder: Folder::Junk,
+        };
+        let menu = super::folder_menu(&junk, false).expect("a menu");
+        assert_eq!(actions_of(&menu).len(), 1);
+    }
+
+    #[test]
     fn archive_has_only_mark_all_as_read_and_marks_have_no_menu() {
         let archive = row(Mailbox::Folder {
             account_id: Some(7),
             folder: Folder::Archive,
         });
         assert_eq!(archive.len(), 1);
-        assert!(super::folder_menu(&Mailbox::Unified(crate::ui::Standard::Flagged)).is_none());
-        assert!(super::folder_menu(&Mailbox::Outbox).is_none());
+        assert!(
+            super::folder_menu(&Mailbox::Unified(crate::ui::Standard::Flagged), true).is_none()
+        );
+        assert!(super::folder_menu(&Mailbox::Outbox, true).is_none());
     }
 
     #[test]

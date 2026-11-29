@@ -2254,8 +2254,11 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
 
 #[cfg(test)]
 mod tests {
-    use super::{Mailbox, Standard};
     use mailrs_domain::{Address, Folder, MailSet, MessageMeta, Role};
+
+    use mailrs_domain::Category;
+
+    use super::{Mailbox, Standard, summarize_search, unread_subtitle, waited};
 
     #[test]
     fn read_all_scope_names_the_folder_a_row_lists() {
@@ -2296,10 +2299,6 @@ mod tests {
         );
         assert_eq!(scope(Mailbox::Outbox), None);
     }
-
-    use mailrs_domain::Category;
-
-    use super::{summarize_search, unread_subtitle, waited};
 
     #[test]
     fn a_waiting_message_is_drawn_for_its_first_recipient() {

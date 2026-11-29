@@ -12,8 +12,8 @@ use mailrs_domain::{AccountId, Applied, EpochMillis, FlagColor, Folder, MailSet,
 use mailrs_store::reminders::{self, Reminder};
 use mailrs_store::{Db, flags, follow_ups, labels, messages, threads};
 
-use crate::account::Snapshot;
 use crate::account::carry::CopyOut;
+use crate::account::Snapshot;
 use crate::mailbox::Mailbox;
 use crate::ops::undo_ops;
 use crate::{
@@ -21,10 +21,10 @@ use crate::{
     Permitted, SyncEngine, SyncError, TriageAction,
 };
 
-pub(crate) mod carry;
 mod categorize;
 mod labelling;
 mod returning;
+pub(crate) mod carry;
 mod smart_trash;
 
 pub use categorize::Categorized;
@@ -135,9 +135,10 @@ impl MailAction {
             MailAction::Mute { muted: false } => TriageAction::Unmute.describe(),
             MailAction::Label { .. } => gettext("Change labels"),
             MailAction::DismissFollowUp => gettext("Dismiss Follow-Up"),
-            MailAction::MoveTo { at } => {
-                fill(&gettext("Move to {mailbox}"), &[("mailbox", &at.title())])
-            }
+            MailAction::MoveTo { at } => fill(
+                &gettext("Move to {mailbox}"),
+                &[("mailbox", &at.title())],
+            ),
         }
     }
 }
@@ -235,6 +236,23 @@ struct CrossReversal {
     /// Each carried message: the name its copy landed under over there,
     /// and the place it came from.
     carried: Vec<(String, CopyOut)>,
+}
+
+/// The mailboxes Empty can erase for good. Any other role, the Inbox
+/// above all, has no way in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Emptiable {
+    Trash,
+    Junk,
+}
+
+impl Emptiable {
+    fn role(self) -> Role {
+        match self {
+            Emptiable::Trash => Role::Trash,
+            Emptiable::Junk => Role::Junk,
+        }
+    }
 }
 
 /// The messages of one account a whole-mailbox action changed, as the
@@ -512,40 +530,39 @@ impl<A: Accounts> MailActions<A> {
         &self,
         account_id: AccountId,
     ) -> Result<Permitted<crate::Emptied>, SyncError> {
-        self.empty_role(account_id, Role::Trash).await
+        self.empty(account_id, Emptiable::Trash).await
     }
 
-    /// Erases every message in this account's `role` mailbox (Trash or
-    /// Spam) after the caller confirms.
-    pub async fn empty_role(
+    /// Erases every message in this account's `which` mailbox after the
+    /// caller confirms.
+    pub async fn empty(
         &self,
         account_id: AccountId,
-        role: Role,
+        which: Emptiable,
     ) -> Result<Permitted<crate::Emptied>, SyncError> {
         self.sync(account_id)?
-            .empty_role(role, |outcome| self.forget_erased(outcome))
+            .empty_role(which.role(), |outcome| self.forget_erased(outcome))
             .await
     }
 
     /// Continues through every confirmed account, including after a permission refusal.
-    pub async fn empty_trashes(
+    pub async fn empty_all(
         &self,
         accounts: &[AccountId],
-    ) -> Vec<Result<Permitted<crate::Emptied>, SyncError>> {
-        self.empty_roles(accounts, Role::Trash).await
-    }
-
-    /// As [`Self::empty_trashes`], for the `role` mailbox.
-    pub async fn empty_roles(
-        &self,
-        accounts: &[AccountId],
-        role: Role,
+        which: Emptiable,
     ) -> Vec<Result<Permitted<crate::Emptied>, SyncError>> {
         let mut results = Vec::with_capacity(accounts.len());
         for account in accounts {
-            results.push(self.empty_role(*account, role).await);
+            results.push(self.empty(*account, which).await);
         }
         results
+    }
+
+    /// Whether the account has the mailbox `which` names. An IMAP server
+    /// may have no Junk folder, and then there is nothing to empty.
+    pub fn has_mailbox(&self, account_id: AccountId, which: Emptiable) -> bool {
+        self.sync(account_id)
+            .is_ok_and(|sync| sync.has_mailbox(which.role()))
     }
 
     fn forget_erased(&self, outcome: &Outcome) {

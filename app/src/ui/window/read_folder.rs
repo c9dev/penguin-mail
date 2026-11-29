@@ -18,43 +18,70 @@ impl MainWindow {
             };
             if let (Some(win), Some(set)) = (weak.upgrade(), crate::ui::sidebar::folder_of(&token))
             {
-                win.read_folder(account, set);
+                win.read_folder(account, token, set);
             }
         });
         self.actions.add_action(&action);
     }
 
-    fn read_folder(self: &Rc<Self>, account: Option<AccountId>, set: mailrs_domain::MailSet) {
+    fn read_folder(
+        self: &Rc<Self>,
+        account: Option<AccountId>,
+        token: String,
+        set: mailrs_domain::MailSet,
+    ) {
+        // A second click while the first run goes would start a second run
+        // and a second Undo entry.
+        if !self.reading.borrow_mut().insert((account, token.clone())) {
+            return;
+        }
         let folders: Vec<_> = self
             .mail_accounts()
             .into_iter()
             .filter(|a| account.is_none_or(|id| id == a.id))
             .map(|a| (a.id, set.clone()))
             .collect();
+        // Held until the run ends, since a large folder takes minutes.
+        let working = adw::Toast::builder()
+            .title(toast_title(&gettext("Marking as read…")))
+            .timeout(0)
+            .build();
+        self.toast_overlay().add_toast(working.clone());
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let read = this.core.read_folders(folders).await;
-            if read.read > 0 {
-                this.inboxes_read();
-                this.announce_done(
-                    fill_plural(
-                        "Marked {count} message as read",
-                        "Marked {count} messages as read",
-                        read.read,
-                        &[("count", &read.read.to_string())],
-                    ),
-                    read.recorded,
-                );
-            }
+            working.dismiss();
+            this.reading.borrow_mut().remove(&(account, token));
             for (account, error) in &read.failed {
                 tracing::warn!(account, error, "could not mark all mail in a folder read");
             }
-            if let Some((_, reason)) = read.failed.first() {
-                this.toast(&fill(
+            let failure = read.failed.first().map(|(_, reason)| {
+                fill(
                     &gettext("Could not mark all mail as read: {reason}"),
                     &[("reason", reason)],
-                ));
-            } else if read.read == 0 {
+                )
+            });
+            if read.read > 0 {
+                this.inboxes_read();
+                let marked = fill_plural(
+                    "Marked {count} message as read",
+                    "Marked {count} messages as read",
+                    read.read,
+                    &[("count", &read.read.to_string())],
+                );
+                // One toast with the Undo button, so a later toast cannot
+                // cover it.
+                let message = match failure {
+                    Some(failure) => fill(
+                        &gettext("{marked}. {failure}"),
+                        &[("marked", &marked), ("failure", &failure)],
+                    ),
+                    None => marked,
+                };
+                this.announce_done(message, read.recorded);
+            } else if let Some(failure) = failure {
+                this.toast(&failure);
+            } else {
                 this.toast(&gettext("No unread messages"));
             }
         });

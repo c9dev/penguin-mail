@@ -11,12 +11,13 @@ struct Words {
     verb: String,
     working: String,
     failed: String,
+    deleted: fn(usize, &str) -> String,
 }
 
 impl Words {
-    fn of(role: Role) -> Words {
-        match role {
-            Role::Junk => Words {
+    fn of(which: Emptiable) -> Words {
+        match which {
+            Emptiable::Junk => Words {
                 heading: gettext("Empty Junk?"),
                 body: gettext(
                     "Permanently delete every message in Junk for these accounts, including older mail not stored on this computer? This cannot be undone.\n\n{accounts}",
@@ -24,8 +25,16 @@ impl Words {
                 verb: gettext("Empty Junk"),
                 working: gettext("Emptying Junk…"),
                 failed: gettext("Could not empty Junk for {account}: {reason}"),
+                deleted: |count, account| {
+                    fill_plural(
+                        "Deleted {count} message from Junk for {account}",
+                        "Deleted {count} messages from Junk for {account}",
+                        count,
+                        &[("account", account), ("count", &count.to_string())],
+                    )
+                },
             },
-            _ => Words {
+            Emptiable::Trash => Words {
                 heading: gettext("Empty Trash?"),
                 body: gettext(
                     "Permanently delete every message in Trash for these accounts, including older mail not stored on this computer? This cannot be undone.\n\n{accounts}",
@@ -33,33 +42,25 @@ impl Words {
                 verb: gettext("Empty Trash"),
                 working: gettext("Emptying Trash…"),
                 failed: gettext("Could not empty Trash for {account}: {reason}"),
+                deleted: |count, account| {
+                    fill_plural(
+                        "Deleted {count} message from Trash for {account}",
+                        "Deleted {count} messages from Trash for {account}",
+                        count,
+                        &[("account", account), ("count", &count.to_string())],
+                    )
+                },
             },
-        }
-    }
-
-    fn deleted(role: Role, count: usize, account: &str) -> String {
-        let count_text = count.to_string();
-        let args = [("account", account), ("count", count_text.as_str())];
-        match role {
-            Role::Junk => fill_plural(
-                "Deleted {count} message from Junk for {account}",
-                "Deleted {count} messages from Junk for {account}",
-                count,
-                &args,
-            ),
-            _ => fill_plural(
-                "Deleted {count} message from Trash for {account}",
-                "Deleted {count} messages from Trash for {account}",
-                count,
-                &args,
-            ),
         }
     }
 }
 
 impl MainWindow {
     pub(super) fn install_empty_trash(self: &Rc<Self>) {
-        for (name, role) in [("empty-trash", Role::Trash), ("empty-junk", Role::Junk)] {
+        for (name, which) in [
+            ("empty-trash", Emptiable::Trash),
+            ("empty-junk", Emptiable::Junk),
+        ] {
             let action = gio::SimpleAction::new(
                 name,
                 Some(&glib::VariantType::new("mx").expect("valid type")),
@@ -70,26 +71,29 @@ impl MainWindow {
                     weak.upgrade(),
                     parameter.and_then(|p| p.get::<Option<AccountId>>()),
                 ) {
-                    win.empty_folder(role, account);
+                    win.empty_folder(which, account);
                 }
             });
             self.actions.add_action(&action);
         }
     }
 
-    fn empty_folder(self: &Rc<Self>, role: Role, account_id: Option<AccountId>) {
-        let words = Words::of(role);
-        if self.emptying_trash.replace(true) {
+    fn empty_folder(self: &Rc<Self>, which: Emptiable, account_id: Option<AccountId>) {
+        let words = Words::of(which);
+        if self.emptying.replace(true) {
             return;
         }
         // Capture the accounts before asking; a later selection changes no scope.
+        // An account whose server has no such folder has nothing to empty.
+        let actions = self.core.actions();
         let accounts: Vec<_> = self
             .mail_accounts()
             .into_iter()
             .filter(|account| account_id.is_none_or(|id| id == account.id))
+            .filter(|account| actions.has_mailbox(account.id, which))
             .collect();
         if accounts.is_empty() {
-            self.emptying_trash.set(false);
+            self.emptying.set(false);
             return;
         }
         let names = accounts
@@ -107,12 +111,11 @@ impl MainWindow {
         glib::spawn_future_local(async move {
             if question.ask(&this.window).await {
                 this.toast(&words.working);
-                let actions = this.core.actions();
                 let ids: Vec<_> = accounts.iter().map(|a| a.id).collect();
                 let results = this
                     .core
                     .call(async move {
-                        Ok::<_, mailrs_sync::SyncError>(actions.empty_roles(&ids, role).await)
+                        Ok::<_, mailrs_sync::SyncError>(actions.empty_all(&ids, which).await)
                     })
                     .await;
                 this.core.forget_remote();
@@ -127,7 +130,7 @@ impl MainWindow {
                             &words.failed,
                             &[("account", &names), ("reason", &error.to_string())],
                         ));
-                        this.emptying_trash.set(false);
+                        this.emptying.set(false);
                         return;
                     }
                 };
@@ -143,11 +146,9 @@ impl MainWindow {
                                     &words.failed,
                                     &[("account", &account.email), ("reason", error)],
                                 )),
-                                None => this.toast(&Words::deleted(
-                                    role,
-                                    outcome.deleted,
-                                    &account.email,
-                                )),
+                                None => {
+                                    this.toast(&(words.deleted)(outcome.deleted, &account.email))
+                                }
                             }
                         }
                         Ok(Permitted::NeedsPermission) => {
@@ -184,7 +185,7 @@ impl MainWindow {
                     }
                 }
             }
-            this.emptying_trash.set(false);
+            this.emptying.set(false);
         });
     }
 }

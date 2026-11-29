@@ -444,7 +444,7 @@ async fn emptying_junk_leaves_the_trash_alone() {
     h.bootstrap_all().await;
 
     let Permitted::Done(emptied) = actions(&[(h.account_id, &h.sync)], &h.db)
-        .empty_role(h.account_id, Role::Junk)
+        .empty(h.account_id, crate::Emptiable::Junk)
         .await
         .unwrap()
     else {
@@ -454,4 +454,20 @@ async fn emptying_junk_leaves_the_trash_alone() {
     assert_eq!(emptied.deleted, 1);
     assert!(h.fake.with(|s| !s.messages.contains_key("s")));
     assert!(h.fake.with(|s| s.messages.contains_key("z")));
+}
+
+/// An account whose server has no Junk mailbox says so, so the window
+/// leaves it out of Empty Junk.
+#[tokio::test]
+async fn an_account_without_a_junk_folder_says_so() {
+    use crate::fake::FakeImap;
+    use crate::tests::{fake_settings, imap_harness_on};
+
+    let imap = FakeImap::new();
+    imap.with(|s| s.mailboxes.remove("Junk"));
+    let h = imap_harness_on(imap, fake_settings()).await;
+    h.bootstrap().await;
+    let actions = actions(&[(h.account_id, &h.sync)], &h.db);
+    assert!(actions.has_mailbox(h.account_id, crate::Emptiable::Trash));
+    assert!(!actions.has_mailbox(h.account_id, crate::Emptiable::Junk));
 }
