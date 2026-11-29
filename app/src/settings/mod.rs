@@ -1,7 +1,7 @@
 //! App preferences, kept in `~/.config/penguin-mail/settings.toml`. Sync options
 //! stay in `config.toml`, which the command-line tool reads too.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use mailrs_domain::Category;
@@ -127,6 +127,9 @@ pub struct Settings {
     /// whether the account was full then. One stays down until the
     /// account's level changes.
     pub storage_dismissed: BTreeMap<String, bool>,
+    /// Senders whose "This message is from a mailing list" band the person
+    /// hid, as lower-case addresses. Unsubscribe stays in the sender menu.
+    pub hidden_list_notices: BTreeSet<String>,
     /// Send-as addresses keyed by the account's own address. Gmail refreshes
     /// its list in the background; SMTP accounts keep the owner's choices.
     pub send_as: BTreeMap<String, Vec<crate::compose::SendAsAddress>>,
@@ -562,6 +565,7 @@ impl Default for Settings {
             spell_words: Vec::new(),
             last_sender: BTreeMap::new(),
             storage_dismissed: BTreeMap::new(),
+            hidden_list_notices: BTreeSet::new(),
             send_as: BTreeMap::new(),
             send_as_checked: BTreeMap::new(),
             compose_format: ComposeFormat::Rich,
