@@ -10,9 +10,9 @@ use gtk::prelude::*;
 use mailrs_domain::{Account, AccountId};
 
 use super::App;
-use crate::compose::Draft;
 use crate::settings::{AccountUse, Change};
 use crate::ui::composer::{Composer, Remembered, Writing};
+use mailrs_client::compose::Draft;
 
 /// Whether a message gets the signature of the address it comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,7 +68,7 @@ impl App {
     /// Opens a composer on a new, signed message to `to`, which may be
     /// empty, from the default account. False when there is no account.
     pub fn new_message(self: &Rc<Self>, hint: Option<AccountId>, to: &str) -> bool {
-        let mailto = crate::compose::Mailto {
+        let mailto = mailrs_client::compose::Mailto {
             to: to.to_string(),
             ..Default::default()
         };
@@ -79,15 +79,15 @@ impl App {
     pub fn new_mailto(
         self: &Rc<Self>,
         hint: Option<AccountId>,
-        mailto: crate::compose::Mailto,
+        mailto: mailrs_client::compose::Mailto,
     ) -> bool {
         let Some(account_id) = self.default_account(hint) else {
             return false;
         };
         let mut draft = self.blank_draft(account_id);
-        draft.to = crate::compose::parse_recipients(&mailto.to);
-        draft.cc = crate::compose::parse_recipients(&mailto.cc);
-        draft.bcc = crate::compose::parse_recipients(&mailto.bcc);
+        draft.to = mailrs_client::compose::parse_recipients(&mailto.to);
+        draft.cc = mailrs_client::compose::parse_recipients(&mailto.cc);
+        draft.bcc = mailrs_client::compose::parse_recipients(&mailto.bcc);
         draft.subject = mailto.subject;
         draft.markdown = mailto.body;
         self.open_composer(draft, Signature::Add);
@@ -112,7 +112,7 @@ impl App {
             let settings = self.settings.borrow();
             Writing {
                 identities,
-                signature: crate::compose::expand_signature(
+                signature: mailrs_client::compose::expand_signature(
                     settings
                         .signature_for(&self.account_email(draft.account_id), &draft.from.email),
                     &draft.from.email,
@@ -206,11 +206,12 @@ impl App {
         let account = self.account_email(draft.account_id);
         let settings = self.settings.borrow();
         let template = settings.signature_for(&account, &draft.from.email);
-        draft.markdown = crate::compose::with_signature(
+        draft.markdown = mailrs_client::compose::with_signature(
             &draft.markdown,
-            &crate::compose::expand_signature(template, &draft.from.email),
+            &mailrs_client::compose::expand_signature(template, &draft.from.email),
         );
-        draft.html_signature = crate::compose::expand_html_signature(template, &draft.from.email);
+        draft.html_signature =
+            mailrs_client::compose::expand_html_signature(template, &draft.from.email);
         draft
     }
 
@@ -218,7 +219,7 @@ impl App {
     /// `mailto:`, describes, or the window when there is no account to
     /// write from yet.
     pub(super) fn compose_to(self: &Rc<Self>, rest: &str) {
-        if !self.new_mailto(None, crate::compose::parse_mailto(rest)) {
+        if !self.new_mailto(None, mailrs_client::compose::parse_mailto(rest)) {
             self.show_window();
         }
     }

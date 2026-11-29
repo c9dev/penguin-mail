@@ -25,7 +25,7 @@ use std::sync::Arc;
 
 use mailrs_domain::{AccountId, MessageBody, Target};
 
-use super::{Engine, Read};
+use mailrs_client::protection::{Engine, Read};
 pub use mailrs_client::wanted::Answer;
 use mailrs_client::wanted::{Screen, Wanted};
 

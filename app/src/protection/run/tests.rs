@@ -5,7 +5,7 @@ use mailrs_domain::Protection;
 
 use super::Installed;
 use super::fake::{ELSEWHERE, FakeWindow, Step, body, opened, signed, thread, with_bodies};
-use crate::protection::Read;
+use mailrs_client::protection::Read;
 
 #[tokio::test]
 async fn a_signed_message_gets_what_the_engine_said() {

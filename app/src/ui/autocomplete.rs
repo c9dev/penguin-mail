@@ -12,9 +12,9 @@ use mailrs_domain::AccountId;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_store::contacts::Suggestion;
 
-use crate::compose::{format_recipients, parse_recipients};
 use crate::contacts::{cue, current_token, suggest};
 use crate::ui::safe_popover::safe_popup_at;
+use mailrs_client::compose::{format_recipients, parse_recipients};
 use mailrs_client::format::{account_color_index, account_label};
 
 /// Shared, replaceable list of people to suggest.

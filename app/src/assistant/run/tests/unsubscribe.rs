@@ -393,7 +393,7 @@ async fn a_request_goes_from_the_alias_the_list_writes_to() {
     let h = Harness::with(vec![forum]).await;
     h.desk.0.borrow_mut().settings.send_as.insert(
         ME.to_string(),
-        vec![crate::compose::SendAsAddress {
+        vec![mailrs_client::compose::SendAsAddress {
             email: ALIAS.to_string(),
             ..Default::default()
         }],

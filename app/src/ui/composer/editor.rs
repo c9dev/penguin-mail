@@ -19,10 +19,10 @@ use mailrs_domain::translate::gettext;
 use super::pictures;
 use super::removals::{Removal, Removals};
 use super::richbuffer::{self, Anchors};
-use crate::compose::{
+use crate::settings::ComposeFormat;
+use mailrs_client::compose::{
     LineChange, LinePrefix, OutgoingAttachment, Unfolding, signature_change, toggle_prefix,
 };
-use crate::settings::ComposeFormat;
 use mailrs_client::richtext::{Block, BlockKind, RichBody, Style};
 use mailrs_client::stray_markdown;
 
@@ -1249,7 +1249,7 @@ impl Editor {
             let blocks = (0..self.buffer.line_count())
                 .filter_map(|line| richbuffer::read_line(&self.buffer, &anchors, line));
             let Some((first, removed, mut replacement)) =
-                crate::compose::rich_signature_change(blocks, old, new)
+                mailrs_client::compose::rich_signature_change(blocks, old, new)
             else {
                 return false;
             };
@@ -1448,7 +1448,7 @@ impl Editor {
     pub fn html(&self) -> String {
         match self.format.get() {
             ComposeFormat::Rich => self.rich().to_html(),
-            ComposeFormat::Markdown => crate::compose::markdown_to_html(&self.source()),
+            ComposeFormat::Markdown => mailrs_client::compose::markdown_to_html(&self.source()),
         }
     }
 
@@ -1666,7 +1666,7 @@ fn style_quotes(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
 #[cfg(test)]
 pub(super) mod checks {
     use super::*;
-    use crate::compose::restyle_signature;
+    use mailrs_client::compose::restyle_signature;
     use mailrs_client::richtext::Span;
 
     pub fn run() {
@@ -2255,7 +2255,7 @@ pub(super) mod checks {
     }
 
     fn an_unfolded_quote_lands_where_the_folded_one_would_go() {
-        use crate::compose::{unfolded_markdown, unfolded_rich};
+        use mailrs_client::compose::{unfolded_markdown, unfolded_rich};
 
         let quoted = "On Monday, Ann wrote:\n> hi\n>\n> there";
         let history = Unfolding {
@@ -2314,7 +2314,7 @@ pub(super) mod checks {
                 );
                 // Folded again, the reply sends as it did before the unfold.
                 let folded = |written: &Written| {
-                    let mut draft = crate::compose::Draft::new(
+                    let mut draft = mailrs_client::compose::Draft::new(
                         1,
                         mailrs_domain::Address {
                             name: None,
@@ -2324,7 +2324,8 @@ pub(super) mod checks {
                     draft.markdown = written.markdown.clone();
                     draft.rich = written.rich.clone();
                     draft.quoted = Some(quoted.to_string());
-                    let raw = crate::compose::build_mime(&draft, 0, "id@example.com").unwrap();
+                    let raw =
+                        mailrs_client::compose::build_mime(&draft, 0, "id@example.com").unwrap();
                     let parsed = mail_parser::MessageParser::default().parse(&raw).unwrap();
                     (
                         parsed.body_text(0).map(|t| t.to_string()),
@@ -2533,7 +2534,7 @@ pub(super) mod checks {
         editor.fill(
             &format!(
                 "{}{}",
-                crate::compose::with_signature("Hello", old),
+                mailrs_client::compose::with_signature("Hello", old),
                 history
             ),
             None,
@@ -2550,7 +2551,8 @@ pub(super) mod checks {
         for old in ["", "Dana", "> Dana\n> Sales"] {
             let view = gtk::TextView::new();
             let editor = Editor::new(&view, ComposeFormat::Rich);
-            let mut body = RichBody::from_markdown(&crate::compose::with_signature("", old));
+            let mut body =
+                RichBody::from_markdown(&mailrs_client::compose::with_signature("", old));
             let quote =
                 Block::new(BlockKind::Paragraph, vec![Span::plain("Original message")]).quoted(1);
             body.blocks.push(quote.clone());

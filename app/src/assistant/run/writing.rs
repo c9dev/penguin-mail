@@ -15,8 +15,8 @@ use mailrs_domain::{Address, Attachment, MessageBody, MessageMeta};
 
 use super::mail::named_attachment;
 use super::*;
-use crate::compose::{OutgoingAttachment, ReplyKind};
-use crate::protection::{self, Addressees, Engine};
+use mailrs_client::compose::{OutgoingAttachment, ReplyKind};
+use mailrs_client::protection::{self, Addressees, Engine};
 
 /// The largest file from this computer a message takes. Gmail refuses a
 /// message over 25 MB, whatever it carries.
@@ -205,9 +205,9 @@ fn private_dirs() -> Vec<PathBuf> {
 fn ciphertext(body: &MessageBody) -> bool {
     matches!(
         protection::engine(body),
-        Some(Engine::Pgp(crate::pgp::Opening::Decrypt))
+        Some(Engine::Pgp(mailrs_client::pgp::Opening::Decrypt))
             | Some(Engine::Smime(
-                crate::smime::Opening::Decrypt | crate::smime::Opening::Opaque
+                mailrs_client::smime::Opening::Decrypt | mailrs_client::smime::Opening::Opaque
             ))
     ) || body
         .text

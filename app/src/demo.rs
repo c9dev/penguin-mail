@@ -2827,7 +2827,7 @@ async fn queue_samples(
     account_id: AccountId,
     now: EpochMillis,
 ) -> std::result::Result<(), SyncError> {
-    use crate::compose::{Draft, build_mime};
+    use mailrs_client::compose::{Draft, build_mime};
     use mailrs_store::outbox::{self, Queued};
 
     let letters = [
@@ -2869,7 +2869,7 @@ async fn queue_samples(
                 email: ACCOUNTS[0].email.to_string(),
             },
         );
-        draft.to = crate::compose::parse_recipients(to);
+        draft.to = mailrs_client::compose::parse_recipients(to);
         draft.subject = subject.to_string();
         draft.markdown = words.to_string();
         let raw = build_mime(&draft, now / 1000, "demo-queued@example.com").ok();

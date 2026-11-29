@@ -314,7 +314,7 @@ pub fn analysis_context(
         if full {
             continue;
         }
-        let mut text = crate::compose::body_text(body);
+        let mut text = mailrs_client::compose::body_text(body);
         let cut = text
             .char_indices()
             .nth(ANALYSIS_MESSAGE_CHARS)
@@ -356,6 +356,15 @@ pub fn analysis_context(
 mod tests {
     use super::*;
     use crate::settings::Use;
+
+    #[test]
+    fn with_no_model_a_feature_says_so_rather_than_failing() {
+        let off = AiSettings::default();
+        assert!(matches!(off.provider, AiProvider::Off));
+        let problem = model_for(&off, Feature::Translation)
+            .expect_err("a provider that is off has nowhere to send");
+        assert!(problem.contains("Preferences"), "{problem}");
+    }
 
     #[test]
     fn analysis_reads_only_displayed_messages_and_requires_their_bodies() {

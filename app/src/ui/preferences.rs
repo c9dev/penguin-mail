@@ -1065,11 +1065,14 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
     } = rows;
     let mut programs = Vec::new();
     if app.core.has_gpg() {
-        let version = app.core.gpg(|pgp| Ok(crate::pgp::version(pgp))).await;
+        let version = app
+            .core
+            .gpg(|pgp| Ok(mailrs_client::pgp::version(pgp)))
+            .await;
         programs.push(named("gpg", version.ok().flatten()));
         let wanted = addresses.as_ref().clone();
         match app.core.gpg(move |pgp| pgp.keys_for(&wanted)).await {
-            Ok(held) => keys.set_subtitle(&crate::pgp::own_keys(&held)),
+            Ok(held) => keys.set_subtitle(&mailrs_client::pgp::own_keys(&held)),
             Err(err) => keys.set_subtitle(&fill(
                 &gettext("gpg could not be asked: {reason}"),
                 &[("reason", &err.to_string())],
@@ -1079,7 +1082,7 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
     if app.core.has_gpgsm() {
         let version = app
             .core
-            .gpgsm(|smime| Ok(crate::smime::version(smime)))
+            .gpgsm(|smime| Ok(mailrs_client::smime::version(smime)))
             .await;
         programs.push(named("gpgsm", version.ok().flatten()));
         let wanted = addresses.as_ref().clone();
@@ -1088,14 +1091,15 @@ async fn fill_protection(app: Rc<App>, rows: Rows) {
             .gpgsm(move |smime| smime.signing_certificates(&wanted))
             .await
         {
-            Ok(held) => certificates.set_subtitle(&crate::smime::own_certificates(&held)),
+            Ok(held) => certificates.set_subtitle(&mailrs_client::smime::own_certificates(&held)),
             Err(err) => certificates.set_subtitle(&fill(
                 &gettext("gpgsm could not be asked: {reason}"),
                 &[("reason", &err.to_string())],
             )),
         }
     }
-    let named = crate::protection::joined(&programs.iter().map(String::as_str).collect::<Vec<_>>());
+    let named =
+        mailrs_client::protection::joined(&programs.iter().map(String::as_str).collect::<Vec<_>>());
     // The verb agrees with the programs: "gpg, which holds" but "gpg and
     // gpgsm, which hold".
     filling.set_description(Some(&fill_plural(
@@ -1171,7 +1175,7 @@ fn spelling_group(
             &gettext("The language each account checks spelling in. Dictionaries installed: {languages}."),
             &[(
                 "languages",
-                &crate::protection::joined(&named.iter().map(String::as_str).collect::<Vec<_>>()),
+                &mailrs_client::protection::joined(&named.iter().map(String::as_str).collect::<Vec<_>>()),
             )],
         ))
         .build();
@@ -1982,8 +1986,8 @@ fn sync_combo<T: Copy + 'static>(
 /// The first line of a signature, for the row's subtitle.
 fn preview(signature: &str) -> String {
     // An HTML signature shows its first line of text, not its first tag.
-    let text = match crate::compose::is_html_signature(signature) {
-        true => crate::compose::html_to_text(signature),
+    let text = match mailrs_client::compose::is_html_signature(signature) {
+        true => mailrs_client::compose::html_to_text(signature),
         false => signature.to_string(),
     };
     text.lines()

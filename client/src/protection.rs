@@ -11,7 +11,6 @@
 
 pub mod draft;
 pub mod remembered;
-pub mod run;
 
 use mail_parser::MessageParser;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
@@ -19,7 +18,6 @@ use mailrs_domain::{MessageBody, Protection};
 use serde::{Deserialize, Serialize};
 
 use crate::compose::Draft;
-use crate::core::Core;
 use crate::{pgp, smime};
 
 /// What the engine made of one message: the mark to put above it, and the
@@ -237,50 +235,6 @@ pub fn signing(held: &Held) -> Standard {
         (false, true) => Standard::Smime,
         _ => Standard::Pgp,
     }
-}
-
-/// What each engine holds for `addresses`. An engine this computer does
-/// not have is asked nothing, and one that would not answer is left out
-/// the same way, since a question nobody answered is not a missing key.
-/// The composer asks this as the recipients change, and the assistant
-/// asks it before a message goes out encrypted.
-pub async fn held(core: &Core, addresses: &[String]) -> Held {
-    let mut held = Held::default();
-    if core.has_gpg() {
-        let wanted = addresses.to_vec();
-        match core.gpg(move |pgp| pgp.keys_for(&wanted)).await {
-            Ok(keys) => held.pgp = Some(keys),
-            Err(err) => tracing::info!(error = %err, "could not ask gpg about the addresses"),
-        }
-    }
-    if core.has_gpgsm() {
-        let wanted = addresses.to_vec();
-        match core
-            .gpgsm(move |smime| smime.certificates_for(&wanted))
-            .await
-        {
-            Ok(certificates) => held.smime = Some(certificates),
-            Err(err) => tracing::info!(error = %err, "could not ask gpgsm about the addresses"),
-        }
-    }
-    held
-}
-
-/// Which standard signs a message from `from`, going by what both engines
-/// hold of the sender's own.
-pub async fn signing_for(core: &Core, from: &str) -> Standard {
-    let from = vec![from.trim().to_lowercase()];
-    let mut held = held(core, &from).await;
-    // Signing needs a secret key. Only gpgsm is asked for one outright:
-    // gpg lists a key of the person's own whichever half the question was
-    // about.
-    if core.has_gpgsm() {
-        held.smime = core
-            .gpgsm(move |smime| smime.signing_certificates(&from))
-            .await
-            .ok();
-    }
-    signing(&held)
 }
 
 /// The shield a composer's header shows while its message goes out
@@ -907,7 +861,7 @@ pub(crate) fn files_line(files: usize) -> Option<String> {
 /// The message inside an encrypted or opaque-signed one, as the window
 /// shows it, with the bytes of each file. Its files live in these bytes
 /// and nowhere on the server, so none carries a part path to fetch.
-pub(crate) fn opened_body(part: &[u8]) -> (MessageBody, Vec<Vec<u8>>) {
+pub fn opened_body(part: &[u8]) -> (MessageBody, Vec<Vec<u8>>) {
     let (mut body, files) = mailrs_mime::opened(part);
     if body.html.is_none() && body.text.is_none() && body.attachments.is_empty() {
         body.text = Some(String::from_utf8_lossy(part).into_owned());
@@ -933,7 +887,7 @@ pub(crate) fn listed(names: &[&str]) -> String {
 }
 
 /// The same list, for a sentence that wants "and" between the last two.
-pub(crate) fn joined(names: &[&str]) -> String {
+pub fn joined(names: &[&str]) -> String {
     match names {
         [] => String::new(),
         [one] => (*one).to_string(),
@@ -979,7 +933,7 @@ pub(crate) fn param(value: &str, name: &str) -> Option<String> {
     })
 }
 
-pub(crate) fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+pub fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack
         .windows(needle.len())
         .position(|window| window == needle)

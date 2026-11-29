@@ -164,7 +164,7 @@ pub struct Settings {
     pub hidden_list_notices: BTreeSet<String>,
     /// Send-as addresses keyed by the account's own address. Gmail refreshes
     /// its list in the background; SMTP accounts keep the owner's choices.
-    pub send_as: BTreeMap<String, Vec<crate::compose::SendAsAddress>>,
+    pub send_as: BTreeMap<String, Vec<mailrs_client::compose::SendAsAddress>>,
     /// When Gmail last reported each account's send-as addresses, in
     /// milliseconds since the epoch, keyed as `send_as` is. The app asks
     /// again once a day, so a restart does not cost a call per account.
@@ -1405,16 +1405,17 @@ impl Settings {
 
     /// Every address `account` may send from, its own address first when
     /// Gmail reported nothing. Gmail's default comes before the rest.
-    pub fn senders(&self, account: &str) -> Vec<crate::compose::SendAsAddress> {
+    pub fn senders(&self, account: &str) -> Vec<mailrs_client::compose::SendAsAddress> {
         let stored = self.send_as.get(&account.to_lowercase());
-        let mut addresses: Vec<crate::compose::SendAsAddress> = stored.cloned().unwrap_or_default();
+        let mut addresses: Vec<mailrs_client::compose::SendAsAddress> =
+            stored.cloned().unwrap_or_default();
         if !addresses
             .iter()
             .any(|a| a.email.eq_ignore_ascii_case(account))
         {
             addresses.insert(
                 0,
-                crate::compose::SendAsAddress {
+                mailrs_client::compose::SendAsAddress {
                     email: account.to_string(),
                     default: addresses.is_empty(),
                     ..Default::default()
@@ -1430,10 +1431,10 @@ impl Settings {
         &mut self,
         account: &str,
         was: Option<&str>,
-        mut sender: crate::compose::SendAsAddress,
+        mut sender: mailrs_client::compose::SendAsAddress,
     ) -> bool {
         sender.email = sender.email.trim().to_string();
-        if !crate::compose::sender_address(&sender.email)
+        if !mailrs_client::compose::sender_address(&sender.email)
             || sender
                 .name
                 .as_ref()
@@ -1508,7 +1509,7 @@ impl Settings {
     }
 }
 
-fn ensure_default(senders: &mut [crate::compose::SendAsAddress], account: &str) {
+fn ensure_default(senders: &mut [mailrs_client::compose::SendAsAddress], account: &str) {
     if !senders.iter().any(|s| s.default)
         && let Some(own) = senders
             .iter_mut()
@@ -1526,7 +1527,7 @@ mod tests {
     // GTK test. So what is tested is the setting the bar is built from.
     #[test]
     fn local_senders_keep_defaults_suffixes_and_signatures_across_restarts() {
-        use crate::compose::{SendAsAddress, Suffixes};
+        use mailrs_client::compose::{SendAsAddress, Suffixes};
         let mut settings = Settings::default();
         let own = "user@example.com";
         let extra = SendAsAddress {
@@ -1921,7 +1922,7 @@ mod tests {
         assert!(settings.send_as_due("Me@example.com", now));
         Change::SendAsAddresses {
             account: "Me@example.com".into(),
-            addresses: vec![crate::compose::SendAsAddress {
+            addresses: vec![mailrs_client::compose::SendAsAddress {
                 email: "me@example.com".into(),
                 name: Some("Dana Reis".into()),
                 default: true,
@@ -1945,7 +1946,7 @@ mod tests {
         let now = 100 * DAY_MILLIS;
         Change::SendAsAddresses {
             account: "me@example.com".into(),
-            addresses: vec![crate::compose::SendAsAddress {
+            addresses: vec![mailrs_client::compose::SendAsAddress {
                 email: "me@example.com".into(),
                 name: Some("Dana Reis".into()),
                 default: true,
@@ -2147,14 +2148,14 @@ mod tests {
         settings.send_as.insert(
             "dana@example.com".into(),
             vec![
-                crate::compose::SendAsAddress {
+                mailrs_client::compose::SendAsAddress {
                     email: "dana@example.com".into(),
                     name: Some("Dana".into()),
                     signature: "Dana".into(),
                     default: true,
                     ..Default::default()
                 },
-                crate::compose::SendAsAddress {
+                mailrs_client::compose::SendAsAddress {
                     email: "sales@example.com".into(),
                     name: Some("Sales".into()),
                     signature: "The Sales Desk".into(),
@@ -2184,7 +2185,7 @@ mod tests {
         let mut settings = Settings::default();
         settings.send_as.insert(
             "dana@example.com".into(),
-            vec![crate::compose::SendAsAddress {
+            vec![mailrs_client::compose::SendAsAddress {
                 email: "sales@example.com".into(),
                 signature: "The Sales Desk".into(),
                 ..Default::default()

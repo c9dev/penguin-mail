@@ -371,8 +371,8 @@ impl Draft {
     /// uninvited.
     pub fn add_guests(&mut self, text: &str) -> Vec<String> {
         let mut refused = Vec::new();
-        for address in crate::compose::parse_recipients(text) {
-            if !crate::compose::is_address(&address.email) {
+        for address in mailrs_client::compose::parse_recipients(text) {
+            if !mailrs_client::compose::is_address(&address.email) {
                 refused.push(address.email);
             } else if !self
                 .guests

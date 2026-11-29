@@ -16,8 +16,8 @@ use std::sync::Arc;
 use mailrs_domain::MessageBody;
 
 use super::ThreadRun;
+use crate::open_thread::Translation;
 use crate::open_thread::{OpenThread, ToClean};
-use crate::translation::Translation;
 use mailrs_client::translation::{self, Language, Prose, Reading};
 
 /// What the translation card shows.

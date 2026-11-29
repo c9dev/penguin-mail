@@ -23,18 +23,18 @@ use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
 
 use super::pictures::Pictures;
 use super::{BODY_FETCHES, MainWindow, read_cached_body};
+use crate::assistant;
 use crate::core::Core;
 use crate::open_thread::run::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
-use crate::open_thread::{Cleaned, OpenThread, ToClean, Unsent};
-use crate::protection::Read;
-use crate::settings::{MarkRead, ReadReceipts};
-use crate::translation::{self, Translation};
+use crate::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
+use crate::settings::{Feature, MarkRead, ReadReceipts};
 use crate::ui::conversation::ConversationView;
 use crate::ui::invitation::strip::{self, Strip};
 use crate::ui::invitation::{AddTo, Showing};
+use mailrs_client::protection::Read;
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -220,7 +220,10 @@ impl Desk for Ports {
         let window = self
             .window()
             .ok_or_else(|| "the window has closed".to_string())?;
-        window.settings_with(|s| translation::destination(&s.ai).map(|(_, goes)| goes))
+        window.settings_with(|s| {
+            assistant::model_for(&s.ai, Feature::Translation)
+                .map(|config| mailrs_client::translation::goes_to(&config))
+        })
     }
 
     fn preferences(&self) -> Preferences {
@@ -608,8 +611,8 @@ impl Effects for Ports {
                 .window()
                 .ok_or_else(|| "the window has closed".to_string())?;
             let (config, reasoning) = window.settings_with(|s| {
-                translation::destination(&s.ai)
-                    .map(|(config, _)| (config, s.ai.translation_reasoning))
+                assistant::model_for(&s.ai, Feature::Translation)
+                    .map(|config| (config, s.ai.translation_reasoning))
             })?;
             self.core
                 .call(async move {
