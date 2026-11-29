@@ -7,7 +7,7 @@ use gtk::glib;
 use mailrs_domain::AccountId;
 
 use super::people::{hue, initials};
-use crate::format::{account_color_index, account_label};
+use mailrs_client::format::{account_color_index, account_label};
 
 pub fn icon(name: &str) -> gtk::Image {
     gtk::Image::builder()

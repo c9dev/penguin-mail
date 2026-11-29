@@ -24,7 +24,6 @@ mod demo;
 mod drive;
 mod event_reminders;
 mod exe;
-mod format;
 mod gmail_password;
 mod goa;
 mod goa_notice;
@@ -32,7 +31,6 @@ mod icon_theme;
 mod images;
 mod keyring_plug;
 mod language;
-mod locale_time;
 mod logging;
 mod notify;
 mod offered;
@@ -167,6 +165,10 @@ fn attach_parent_console() {
 }
 
 fn main() -> glib::ExitCode {
+    // Automatic mode prints times in GNOME's own clock. Naming the
+    // reader comes first, so no time is printed without it; GIO is
+    // asked only when the first one is.
+    clock_format::follow_gnome();
     #[cfg(target_os = "windows")]
     attach_parent_console();
     // GLib's cache folder on Windows is Internet Explorer's INetCache, which

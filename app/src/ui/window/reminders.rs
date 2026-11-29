@@ -6,7 +6,7 @@ use gtk::glib;
 
 use super::MainWindow;
 use super::press::Press;
-use crate::format::future_date;
+use mailrs_client::format::future_date;
 use mailrs_domain::translate::gettext;
 
 impl MainWindow {

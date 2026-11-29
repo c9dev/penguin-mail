@@ -32,11 +32,11 @@ use mailrs_sync::Offers;
 
 use super::attachments::{self, Uploaded};
 use super::draft::{self, Draft, Part, TypeChoice};
-use super::layout;
 use super::tint;
-use super::words::{self, REMINDER_CHOICES};
 use crate::ui;
 use crate::ui::autocomplete::{self, Contacts};
+use mailrs_client::calendar_layout as layout;
+use mailrs_client::calendar_words::{self as words, REMINDER_CHOICES};
 
 /// The calendars a new event may go on, and every calendar by key.
 pub struct Choices {
@@ -2252,14 +2252,14 @@ pub(super) fn day_to_glib(day: NaiveDate) -> glib::DateTime {
 }
 
 fn format_date(day: NaiveDate) -> String {
-    crate::format::short_date(day, chrono::Local::now().date_naive())
+    mailrs_client::format::short_date(day, chrono::Local::now().date_naive())
 }
 
 fn time_dropdown(current: NaiveTime) -> gtk::DropDown {
     let times = draft::time_choices(current);
     let names: Vec<String> = times
         .iter()
-        .map(|&t| crate::clock_format::time_text(t))
+        .map(|&t| mailrs_client::clock_format::time_text(t))
         .collect();
     let refs: Vec<&str> = names.iter().map(String::as_str).collect();
     // Centred like the date button beside it: a drop-down left to fill
@@ -2282,14 +2282,14 @@ fn selected_time(drop: &gtk::DropDown) -> Option<NaiveTime> {
         .selected_item()
         .and_downcast::<gtk::StringObject>()?
         .string();
-    crate::clock_format::parse_time_text(&text)
+    mailrs_client::clock_format::parse_time_text(&text)
 }
 
 fn select_time(drop: &gtk::DropDown, time: NaiveTime) {
     let times = draft::time_choices(time);
     let names: Vec<String> = times
         .iter()
-        .map(|&t| crate::clock_format::time_text(t))
+        .map(|&t| mailrs_client::clock_format::time_text(t))
         .collect();
     let refs: Vec<&str> = names.iter().map(String::as_str).collect();
     drop.set_model(Some(&gtk::StringList::new(&refs)));

@@ -43,7 +43,7 @@ impl MainWindow {
             .iter()
             .filter_map(|(email, index)| Some((find(email)?, *index)))
             .collect();
-        crate::format::set_account_colors(colors);
+        mailrs_client::format::set_account_colors(colors);
         let named: Vec<(AccountId, &str, Option<&str>)> = sorted
             .iter()
             .map(|(a, _)| {
@@ -51,7 +51,7 @@ impl MainWindow {
                 (a.id, a.email.as_str(), name)
             })
             .collect();
-        crate::format::set_account_labels(crate::format::account_labels(&named));
+        mailrs_client::format::set_account_labels(mailrs_client::format::account_labels(&named));
         let extras = Extras {
             sidebar: settings.sidebar.clone(),
             vips: settings

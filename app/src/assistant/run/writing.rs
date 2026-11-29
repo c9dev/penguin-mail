@@ -811,7 +811,7 @@ impl<A: Accounts> Tools<A> {
                 "subject": m.subject,
                 "to": people(&m.to),
                 "cc": people(&m.cc),
-                "date": crate::format::local(m.date).map(|d| d.format("%Y-%m-%d %H:%M").to_string()),
+                "date": mailrs_client::format::local(m.date).map(|d| d.format("%Y-%m-%d %H:%M").to_string()),
             })).collect::<Vec<_>>(),
         }))
     }

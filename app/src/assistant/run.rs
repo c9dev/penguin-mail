@@ -703,7 +703,7 @@ impl<A: Accounts> Tools<A> {
     }
 
     fn row_json(&self, row: &ThreadSummary) -> Value {
-        let date = crate::format::local(row.last_message_at)
+        let date = mailrs_client::format::local(row.last_message_at)
             .map(|d| d.format("%Y-%m-%d %H:%M").to_string())
             .unwrap_or_default();
         json!({
@@ -1057,7 +1057,7 @@ impl<A: Accounts> Tools<A> {
                 "from": meta.from.as_ref().map(|a| format!("{} <{}>", a.display(), a.email)),
                 "to": people(&meta.to),
                 "cc": people(&meta.cc),
-                "date": crate::format::local(meta.date).map(|d| d.format("%Y-%m-%d %H:%M").to_string()),
+                "date": mailrs_client::format::local(meta.date).map(|d| d.format("%Y-%m-%d %H:%M").to_string()),
                 "subject": meta.subject,
                 "labels": named,
                 "unread": meta.is_unread(),
@@ -1293,7 +1293,7 @@ impl<A: Accounts> Tools<A> {
         let from = self.moved_from(input)?;
         let remind = MailAction::Remind { at: when };
         let mut result = report(&self.act_from(targets, remind, from).await)?;
-        result["returns"] = json!(crate::format::future_date(when, Local::now()));
+        result["returns"] = json!(mailrs_client::format::future_date(when, Local::now()));
         Ok(result)
     }
 
@@ -1387,7 +1387,7 @@ impl<A: Accounts> Tools<A> {
         }
         let summary = if reply.enabled {
             let day = |t: Option<i64>| {
-                t.and_then(crate::format::local).map(|d| {
+                t.and_then(mailrs_client::format::local).map(|d| {
                     d.format_localized(&gettext("%a %-d %b"), date_locale())
                         .to_string()
                 })
@@ -1925,14 +1925,14 @@ fn future_instant(text: &str) -> Result<EpochMillis, String> {
 /// A moment as the tools write one back: local time, `YYYY-MM-DDTHH:MM`,
 /// the shape they take it in.
 fn local_text(at: EpochMillis) -> String {
-    crate::format::local(at)
+    mailrs_client::format::local(at)
         .map(|at| at.format("%Y-%m-%dT%H:%M").to_string())
         .unwrap_or_default()
 }
 
 fn reply_json(reply: &AutomaticReply) -> Value {
     let day = |t: Option<i64>| {
-        t.and_then(crate::format::local)
+        t.and_then(mailrs_client::format::local)
             .map(|d| d.format("%Y-%m-%d").to_string())
     };
     json!({

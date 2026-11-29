@@ -20,10 +20,10 @@ use mailrs_sync::Offers;
 
 use super::count_badge::CountBadge;
 use super::{FolderLook, LABEL_COLORS, Mailbox, Standard, describe, label_color_name};
-use crate::format::{PALETTE, account_color_index, palette_name};
 use crate::offered::Filing;
 use crate::settings::{SidebarLayout, Space};
 use keys::ListKey;
+use mailrs_client::format::{PALETTE, account_color_index, palette_name};
 use sections::{Place, Section};
 use tree::label_rows;
 

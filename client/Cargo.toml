@@ -7,11 +7,18 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+# Lets other crates' tests fix the week start and the clock the locale
+# gives, as this crate's own tests do.
+fake = []
+
 [dependencies]
 mailrs-domain.workspace = true
 mailrs-mime.workspace = true
 ammonia.workspace = true
 chrono.workspace = true
+# Calendar words name an event's own time zone beside the desktop's.
+chrono-tz.workspace = true
 gettext-rs.workspace = true
 psl.workspace = true
 pulldown-cmark.workspace = true
@@ -19,6 +26,10 @@ serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
 url.workspace = true
+
+# The locale's week start and clock, as Windows names them.
+[target."cfg(windows)".dependencies]
+windows = { version = "0.62", features = ["Win32_Globalization"] }
 
 [dev-dependencies]
 tokio.workspace = true

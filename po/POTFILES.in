@@ -32,7 +32,7 @@ app/src/contacts.rs
 app/src/core.rs
 app/src/core/goa.rs
 app/src/event_reminders/notice.rs
-app/src/format.rs
+client/src/format.rs
 app/src/gmail_password.rs
 app/src/goa_notice.rs
 app/src/keyring_plug.rs
@@ -87,7 +87,7 @@ app/src/ui/calendar/scope.rs
 app/src/ui/calendar/shown.rs
 app/src/ui/calendar/sidebar.rs
 app/src/ui/calendar/time_grid.rs
-app/src/ui/calendar/words.rs
+client/src/calendar_words.rs
 app/src/ui/composer/editor.rs
 app/src/ui/composer/mod.rs
 app/src/ui/composer/clipboard.rs

@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use mailrs_domain::{Address, MessageBody, MessageMeta, Provenance, ReadReport};
 
-use crate::format::{avatar_hue, full_date, header_date, human_size, initials};
+use mailrs_client::format::{avatar_hue, full_date, header_date, human_size, initials};
 use mailrs_client::quoted;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
@@ -333,7 +333,7 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
                 html,
                 "<a class=\"avatar\" href=\"{card}\" title=\"{contact}\" \
                  aria-label=\"{opens}\" style=\"background:{color}\">{initials}</a>",
-                color = crate::format::PALETTE[avatar_hue(&name, &address)],
+                color = mailrs_client::format::PALETTE[avatar_hue(&name, &address)],
                 initials = escape(&initials(&name)),
             );
         }
@@ -390,18 +390,18 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
 
 fn render_body(html: &mut String, view: &MessageView) {
     if let (BodyState::Loaded(_), Some(report)) = (&view.body, view.read_by) {
-        let when = crate::format::local(view.meta.date).map_or_else(String::new, |at| {
+        let when = mailrs_client::format::local(view.meta.date).map_or_else(String::new, |at| {
             fill(
                 &gettext("{date}, {time}"),
                 &[
                     (
                         "date",
-                        &crate::format::day_month(
+                        &mailrs_client::format::day_month(
                             at.date_naive(),
                             chrono::Local::now().date_naive(),
                         ),
                     ),
-                    ("time", &crate::clock_format::time_text(at.time())),
+                    ("time", &mailrs_client::clock_format::time_text(at.time())),
                 ],
             )
         });

@@ -266,7 +266,7 @@ impl<A: Accounts> Tools<A> {
         if let Some(problem) = draft.problem() {
             return Err(problem);
         }
-        let when = crate::format::future_date(at, Local::now());
+        let when = mailrs_client::format::future_date(at, Local::now());
         let question = fill(
             &gettext("Send “{subject}” to {recipients} {when}?"),
             &[

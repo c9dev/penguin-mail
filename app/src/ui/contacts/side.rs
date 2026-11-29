@@ -6,7 +6,7 @@ use adw::prelude::*;
 use mailrs_domain::translate::gettext;
 
 use super::{Contacts, List, parts};
-use crate::format::account_label;
+use mailrs_client::format::account_label;
 
 impl Contacts {
     /// Draws the sidebar again, keeping the keyboard where it was.

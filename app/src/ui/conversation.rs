@@ -1828,7 +1828,7 @@ impl ConversationView {
     fn refresh_remind_menu(&self) {
         self.remind.remove_all();
         let presets = gio::Menu::new();
-        for (label, at) in crate::format::remind_presets(chrono::Local::now()) {
+        for (label, at) in mailrs_client::format::remind_presets(chrono::Local::now()) {
             let item = gio::MenuItem::new(Some(&label), None);
             item.set_action_and_target_value(Some("win.remind-at"), Some(&at.to_variant()));
             presets.append_item(&item);

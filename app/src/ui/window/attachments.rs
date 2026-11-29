@@ -477,7 +477,7 @@ impl MainWindow {
         header.pack_end(&save);
         header.set_title_widget(Some(&adw::WindowTitle::new(
             &attachment.filename,
-            &crate::format::human_size(attachment.size),
+            &mailrs_client::format::human_size(attachment.size),
         )));
 
         let toolbar = adw::ToolbarView::new();

@@ -23,7 +23,7 @@ const AGENDA_AHEAD: u64 = 730;
 pub use crate::settings::CalendarView as ViewKind;
 
 /// The days one view of the calendar shows: a single day, a week
-/// running from [`crate::locale_time::week_start_weekday`], or a
+/// running from [`mailrs_client::locale_time::week_start_weekday`], or a
 /// six-week month grid.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Range {
@@ -34,7 +34,7 @@ pub struct Range {
 
 impl Range {
     /// The range of `kind` that holds `day`. A week runs from
-    /// [`crate::locale_time::week_start_weekday`] to the day before it
+    /// [`mailrs_client::locale_time::week_start_weekday`] to the day before it
     /// comes round again; a month is the six weeks (42 days) starting on
     /// that same weekday on or before the 1st, so every row is a full
     /// week.
@@ -202,11 +202,11 @@ pub fn earliest_agenda_day(today: NaiveDate) -> NaiveDate {
 }
 
 /// The first day, on or before `day`, of the week
-/// [`crate::locale_time::week_start_weekday`] starts.
+/// [`mailrs_client::locale_time::week_start_weekday`] starts.
 fn week_start_of(day: NaiveDate) -> NaiveDate {
     mailrs_domain::calendar::week::week_start_on_or_before(
         day,
-        crate::locale_time::week_start_weekday(),
+        mailrs_client::locale_time::week_start_weekday(),
     )
 }
 
@@ -215,8 +215,10 @@ fn week_start_of(day: NaiveDate) -> NaiveDate {
 /// ([`mailrs_domain::calendar::week::week_number`]), so the Week view and
 /// the Day view of any day inside it agree.
 fn week_tag(date: NaiveDate) -> String {
-    let week =
-        mailrs_domain::calendar::week::week_number(date, crate::locale_time::week_start_weekday());
+    let week = mailrs_domain::calendar::week::week_number(
+        date,
+        mailrs_client::locale_time::week_start_weekday(),
+    );
     fill(&gettext("W{week}"), &[("week", &week.to_string())])
 }
 
@@ -243,7 +245,7 @@ mod tests {
 
     #[test]
     fn a_week_runs_monday_to_sunday() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let week = Range::around(ViewKind::Week, d(2026, 9, 23));
         assert_eq!((week.first, week.days), (d(2026, 9, 21), 7));
         assert_eq!(week.next().first, d(2026, 9, 28));
@@ -252,27 +254,27 @@ mod tests {
 
     #[test]
     fn a_week_follows_the_locales_own_first_weekday() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
         let week = Range::around(ViewKind::Week, d(2026, 9, 23));
         assert_eq!((week.first, week.days), (d(2026, 9, 20), 7));
     }
 
     #[test]
     fn the_week_starts_on_setting_overrides_the_locale() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
-        crate::locale_time::set_week_start_setting(
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
+        mailrs_client::locale_time::set_week_start_setting(
             mailrs_domain::calendar::week::WeekStart::Monday,
         );
         let week = Range::around(ViewKind::Week, d(2026, 9, 23));
         assert_eq!((week.first, week.days), (d(2026, 9, 21), 7));
-        crate::locale_time::set_week_start_setting(
+        mailrs_client::locale_time::set_week_start_setting(
             mailrs_domain::calendar::week::WeekStart::Automatic,
         );
     }
 
     #[test]
     fn a_month_is_six_weeks_from_the_monday_before_the_first() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let month = Range::around(ViewKind::Month, d(2026, 9, 23));
         assert_eq!((month.first, month.days), (d(2026, 8, 31), 42));
         assert_eq!(month.month(), d(2026, 9, 1));
@@ -282,7 +284,7 @@ mod tests {
 
     #[test]
     fn the_week_title_names_the_month_the_year_and_the_week() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let (bold, dim, tag) = Range::around(ViewKind::Week, d(2026, 9, 23)).title();
         assert_eq!(
             (bold.as_str(), dim.as_str(), tag.as_str()),
@@ -292,7 +294,7 @@ mod tests {
 
     #[test]
     fn a_week_across_two_months_names_both() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let (bold, _, _) = Range::around(ViewKind::Week, d(2026, 10, 1)).title();
         assert_eq!(bold, "Sep – Oct");
     }
@@ -308,7 +310,7 @@ mod tests {
 
     #[test]
     fn week_and_day_give_a_day_the_same_week_number_when_weeks_start_on_sunday() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
         let (_, _, week) = Range::around(ViewKind::Week, d(2026, 9, 30)).title();
         let (_, _, day) = Range::around(ViewKind::Day, d(2026, 9, 30)).title();
         let (_, _, sunday) = Range::around(ViewKind::Day, d(2026, 9, 27)).title();
@@ -320,7 +322,7 @@ mod tests {
 
     #[test]
     fn the_month_title_carries_no_week_tag() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let (bold, dim, tag) = Range::around(ViewKind::Month, d(2026, 9, 23)).title();
         assert_eq!(
             (bold.as_str(), dim.as_str(), tag.as_str()),

@@ -10,8 +10,8 @@ use mailrs_store::address_book::{self, Contact, Link};
 
 use super::people::Person;
 use super::{Contacts, List, Pane, RowKind, UndoRun, ops, parts};
-use crate::format::account_label;
 use crate::settings::Change;
+use mailrs_client::format::account_label;
 
 fn short(account: AccountId) -> String {
     account_label(account).short
@@ -19,8 +19,8 @@ fn short(account: AccountId) -> String {
 
 fn date_of(ts: i64) -> String {
     let today = chrono::Local::now().date_naive();
-    crate::format::local(ts)
-        .map(|d| crate::format::short_date(d.date_naive(), today))
+    mailrs_client::format::local(ts)
+        .map(|d| mailrs_client::format::short_date(d.date_naive(), today))
         .unwrap_or_default()
 }
 

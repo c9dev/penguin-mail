@@ -20,8 +20,8 @@ use mailrs_domain::{AccountId, EpochMillis};
 
 use super::block::{self, EventBlock, EventKey};
 use super::drag::{self, Grab, Handle};
-use super::layout;
 use super::range::{Range, ViewKind};
+use mailrs_client::calendar_layout as layout;
 
 /// A drag of a card, or across empty time, in progress: the card being
 /// dragged (`None` for empty time), where the pointer or the settle
@@ -379,10 +379,10 @@ fn shade(text: &gtk::gdk::RGBA) -> gtk::gdk::RGBA {
 }
 
 /// "09:00" or "9:00 AM" at `hour`, in the clock
-/// [`crate::clock_format::current`] names.
+/// [`mailrs_client::clock_format::current`] names.
 fn hour_text(hour: u32) -> String {
     chrono::NaiveTime::from_hms_opt(hour, 0, 0)
-        .map(crate::clock_format::time_text)
+        .map(mailrs_client::clock_format::time_text)
         .unwrap_or_default()
 }
 
@@ -722,8 +722,8 @@ mod imp {
                 .date_naive();
             let column = days.iter().position(|&d| d == day)?;
             let midnight = day.and_hms_opt(0, 0, 0)?;
-            let top = super::layout::wall_offset(start, midnight, &chrono::Local);
-            let bottom = super::layout::wall_offset(end, midnight, &chrono::Local);
+            let top = mailrs_client::calendar_layout::wall_offset(start, midnight, &chrono::Local);
+            let bottom = mailrs_client::calendar_layout::wall_offset(end, midnight, &chrono::Local);
             Some((column, top, bottom))
         }
     }
@@ -2915,7 +2915,7 @@ mod tests {
     #[test]
     fn an_hour_label_reads_the_clock() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         assert_eq!(hour_text(9), "09:00");
     }
 

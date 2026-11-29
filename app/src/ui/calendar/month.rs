@@ -19,10 +19,10 @@ use mailrs_domain::calendar::{Calendar, Occurrence};
 use mailrs_domain::{AccountId, EpochMillis};
 
 use super::block::{self, EventBlock, EventKey, key_of};
-use super::layout;
 use super::range::{Range, ViewKind};
 use super::time_grid::{focused_key, focused_occurrence};
-use super::words;
+use mailrs_client::calendar_layout as layout;
+use mailrs_client::calendar_words as words;
 
 /// Week rows in a month: enough for any month on any first weekday.
 const WEEKS: usize = 6;

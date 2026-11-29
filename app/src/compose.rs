@@ -28,9 +28,9 @@ use mailrs_mime::html::refers_to_cid;
 use pulldown_cmark::{Event, Options, Parser, html};
 use serde::{Deserialize, Serialize};
 
-use crate::format::full_date;
 use crate::protection::Standard;
 use mailrs_client::attachcheck::{self, Promise};
+use mailrs_client::format::full_date;
 use mailrs_client::richtext::{self, Block, RichBody};
 use mailrs_domain::translate::{fill, gettext};
 

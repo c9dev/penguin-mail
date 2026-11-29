@@ -240,7 +240,7 @@ pub fn describe_criteria(criteria: &FilterCriteria) -> String {
         parts.push(gettext("Has an attachment"));
     }
     if let Some(size) = criteria.size {
-        let size = crate::format::human_size(i64::try_from(size).unwrap_or(i64::MAX));
+        let size = mailrs_client::format::human_size(i64::try_from(size).unwrap_or(i64::MAX));
         let words = match criteria.size_comparison.as_deref() {
             Some("smaller") => gettext("Smaller than {size}"),
             _ => gettext("Larger than {size}"),

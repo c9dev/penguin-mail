@@ -20,9 +20,10 @@ use mailrs_domain::invitation::{Answer, Card, Invitation, Method, Scope, When};
 use mailrs_domain::{AccountId, Address, EpochMillis};
 use mailrs_sync::{Change, Spot};
 
-use crate::format::{event_moved_from, event_when};
-use crate::ui::calendar::{tint, words};
+use crate::ui::calendar::tint;
 use crate::ui::name;
+use mailrs_client::calendar_words as words;
+use mailrs_client::format::{event_moved_from, event_when};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use strip::Strip;
 
@@ -1311,7 +1312,7 @@ fn joined(parts: &[Option<String>]) -> String {
 /// "4 of 6 said yes", which opens the guest list, in the words the
 /// calendar's event popover uses for the same event.
 fn said_yes(guests: &[Attending]) -> String {
-    crate::ui::calendar::words::said_yes_words(guests.iter().map(|g| g.answer))
+    mailrs_client::calendar_words::said_yes_words(guests.iter().map(|g| g.answer))
 }
 
 thread_local! {

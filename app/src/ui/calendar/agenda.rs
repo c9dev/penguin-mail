@@ -29,7 +29,7 @@ use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis};
 
 use super::tint;
-use super::words;
+use mailrs_client::calendar_words as words;
 
 /// The class that marks how the account stands with an event: an
 /// unanswered invitation becomes a ring, as Week and Month draw such an

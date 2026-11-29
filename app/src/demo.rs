@@ -1195,7 +1195,7 @@ fn week_monday(now: EpochMillis) -> chrono::DateTime<chrono::Local> {
         .with_timezone(&chrono::Local);
     let start = mailrs_domain::calendar::week::week_start(
         mailrs_domain::calendar::week::WeekStart::Automatic,
-        crate::locale_time::first_weekday(),
+        mailrs_client::locale_time::first_weekday(),
     );
     demo_monday(from.date_naive(), start)
         .and_hms_opt(0, 0, 0)

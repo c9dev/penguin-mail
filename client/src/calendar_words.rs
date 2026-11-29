@@ -127,7 +127,7 @@ fn as_days<Z: TimeZone>(o: &Occurrence, zone: &Z) -> (EpochMillis, EpochMillis, 
             .map(|t| t.and_utc().timestamp_millis())
     };
     if !o.event.all_day
-        && let Some((first, last)) = super::layout::whole_days(o.start, o.end, zone)
+        && let Some((first, last)) = crate::calendar_layout::whole_days(o.start, o.end, zone)
         && let (Some(start), Some(end)) = (
             utc_midnight(first),
             utc_midnight(last + chrono::Duration::days(1)),

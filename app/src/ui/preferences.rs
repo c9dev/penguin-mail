@@ -1421,8 +1421,14 @@ fn working_hours_words(hours: &WorkingHours) -> String {
     let time = fill(
         &gettext("{start}–{end}"),
         &[
-            ("start", &crate::clock_format::time_text(hours.start_time())),
-            ("end", &crate::clock_format::time_text(hours.end_time())),
+            (
+                "start",
+                &mailrs_client::clock_format::time_text(hours.start_time()),
+            ),
+            (
+                "end",
+                &mailrs_client::clock_format::time_text(hours.end_time()),
+            ),
         ],
     );
     let days = match hours.days {
@@ -1444,14 +1450,14 @@ fn working_hours_words(hours: &WorkingHours) -> String {
 }
 
 /// A drop-down of the day's 24 whole hours, in the clock
-/// [`crate::clock_format::current`] names, `current`'s own hour selected.
+/// [`mailrs_client::clock_format::current`] names, `current`'s own hour selected.
 /// A drop-down of whole hours, `hours` in order, on `current`. Hour 24 is
 /// midnight at the day's end and reads as midnight does.
 fn hour_dropdown(hours: &[u32], current: u32) -> gtk::DropDown {
     let labels: Vec<String> = hours
         .iter()
         .map(|hour| {
-            crate::clock_format::time_text(
+            mailrs_client::clock_format::time_text(
                 chrono::NaiveTime::from_hms_opt(hour % 24, 0, 0).unwrap_or_default(),
             )
         })

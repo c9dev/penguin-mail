@@ -19,7 +19,7 @@ use mailrs_sync::{Missing, Offers, Waiting, Withheld};
 
 use super::range::{Range, ViewKind};
 use super::tint;
-use super::words;
+use mailrs_client::calendar_words as words;
 
 /// How far an account's calendars reach into the sidebar, worked out
 /// from what its provider offers and what its own consent withheld.
@@ -314,12 +314,12 @@ pub fn waiting_accounts(accounts: &[(Account, Offers, Withheld)]) -> Vec<Account
 }
 
 /// The first day, on or before `day`, of the week
-/// [`crate::locale_time::week_start_weekday`] starts: the mini month's
+/// [`mailrs_client::locale_time::week_start_weekday`] starts: the mini month's
 /// own copy of `range::week_start_of` (private there).
 fn week_start_of(day: NaiveDate) -> NaiveDate {
     mailrs_domain::calendar::week::week_start_on_or_before(
         day,
-        crate::locale_time::week_start_weekday(),
+        mailrs_client::locale_time::week_start_weekday(),
     )
 }
 
@@ -346,11 +346,11 @@ fn weeks_shown(first: NaiveDate) -> usize {
 }
 
 /// "M", "T", "W", … for the mini month's weekday row, starting on
-/// [`crate::locale_time::week_start_weekday`], from a known Monday so
+/// [`mailrs_client::locale_time::week_start_weekday`], from a known Monday so
 /// the locale's own weekday names decide the letter.
 fn weekday_initials() -> Vec<String> {
     let monday = NaiveDate::from_ymd_opt(2024, 1, 1).expect("2024-01-01 is a Monday");
-    mailrs_domain::calendar::week::week_columns(crate::locale_time::week_start_weekday())
+    mailrs_domain::calendar::week::week_columns(mailrs_client::locale_time::week_start_weekday())
         .into_iter()
         .map(|day| {
             (monday + Days::new(u64::from(day.num_days_from_monday())))
@@ -955,7 +955,7 @@ impl CalendarSidebar {
     }
 
     /// Shows or hides the "Offline, last updated 14:32" line under the
-    /// calendar list; `None` hides it. [`super::words::offline_line`]
+    /// calendar list; `None` hides it. [`mailrs_client::calendar_words::offline_line`]
     /// decides the words.
     pub fn set_offline_line(&self, text: Option<&str>) {
         match text {
@@ -1722,7 +1722,7 @@ mod tests {
 
     #[test]
     fn the_mini_month_shows_only_the_weeks_that_hold_the_month() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let d = |y, m, day| NaiveDate::from_ymd_opt(y, m, day).unwrap();
         // September 2026 starts on a Tuesday and ends on a Wednesday.
         assert_eq!(weeks_shown(d(2026, 9, 1)), 5);
@@ -1734,9 +1734,9 @@ mod tests {
 
     #[test]
     fn the_weekday_row_starts_on_the_locales_own_first_weekday() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
         assert_eq!(weekday_initials(), vec!["S", "M", "T", "W", "T", "F", "S"]);
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         assert_eq!(weekday_initials(), vec!["M", "T", "W", "T", "F", "S", "S"]);
     }
 
@@ -2285,7 +2285,7 @@ mod tests {
 
     #[test]
     fn the_week_in_view_runs_from_the_week_start_for_seven_days() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         assert_eq!(
             in_view(ViewKind::Week, d(2026, 9, 30)),
             Some((d(2026, 9, 28), d(2026, 10, 4)))

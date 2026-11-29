@@ -21,8 +21,8 @@ use super::MainWindow;
 use crate::contacts::{
     OfferEnd, OfferTimer, declines, failed_title, offer_timer, offer_title, saved_title,
 };
-use crate::format::account_label;
 use crate::permission::{Occasion, Permission};
+use mailrs_client::format::account_label;
 
 /// How long the offer stays, in seconds: longer than a plain toast, since
 /// it asks something and the question takes a moment to read.

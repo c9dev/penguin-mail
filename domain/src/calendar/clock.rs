@@ -1,7 +1,7 @@
-//! Printing a time of day in 12-hour or 24-hour clock. `mailrs::clock_format`
-//! decides which one GNOME's `clock-format` or the locale asks for; this
-//! module only turns that choice into text, so the choosing needs no
-//! display to test.
+//! Printing a time of day in 12-hour or 24-hour clock.
+//! `mailrs_client::clock_format` decides which one the desktop's own
+//! setting or the locale asks for; this module only turns that choice
+//! into text, so the choosing needs no display to test.
 
 use chrono::{Locale, NaiveDate, NaiveTime, Timelike};
 
@@ -105,7 +105,7 @@ fn periods(locale: Locale) -> (String, String) {
 }
 
 /// Whether glibc's `T_FMT` (the locale's own `strftime` pattern for a
-/// bare time, read by `mailrs::locale_time`) names a 12-hour clock: it
+/// bare time, read by `mailrs_client::locale_time`) names a 12-hour clock: it
 /// spells the hour with `%I` or `%l`, or defers to the locale's own
 /// 12-hour pattern with `%r`.
 pub fn is_12_hour_pattern(t_fmt: &str) -> bool {

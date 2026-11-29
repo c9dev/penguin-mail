@@ -16,6 +16,8 @@
 #![cfg_attr(windows, allow(clippy::missing_const_for_thread_local))]
 
 use crate::ui::safe_popover::safe_popup;
+use mailrs_client::calendar_layout as layout;
+use mailrs_client::calendar_words as words;
 pub mod agenda;
 pub mod attachments;
 pub mod block;
@@ -27,7 +29,6 @@ pub mod headings;
 pub mod holding;
 pub mod holidays;
 pub mod kinds;
-pub mod layout;
 mod manage;
 pub mod month;
 pub mod next;
@@ -42,7 +43,6 @@ pub mod shown;
 pub mod sidebar;
 pub mod time_grid;
 pub mod tint;
-pub mod words;
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -877,7 +877,10 @@ impl CalendarView {
     /// month: nothing while the account is online and its last sync
     /// succeeded, [`words::offline_line`] decides the rest.
     fn show_offline_line(&self) {
-        let last = self.last_synced.get().map(crate::clock_format::time_text);
+        let last = self
+            .last_synced
+            .get()
+            .map(mailrs_client::clock_format::time_text);
         let text =
             words::offline_line(self.core.network(), self.sync_failed.get(), last.as_deref());
         self.calendar_sidebar.set_offline_line(text.as_deref());
@@ -3104,7 +3107,7 @@ fn keep_agenda_events(
 }
 
 /// "MON TUE WED …" over the month grid, starting on
-/// [`crate::locale_time::week_start_weekday`].
+/// [`mailrs_client::locale_time::week_start_weekday`].
 fn weekday_row() -> gtk::Box {
     let row = gtk::Box::builder()
         .homogeneous(true)
@@ -3113,8 +3116,9 @@ fn weekday_row() -> gtk::Box {
         .css_classes(["day-heading"])
         .build();
     let monday = NaiveDate::from_ymd_opt(2024, 1, 1).expect("2024-01-01 is a Monday");
-    for day in mailrs_domain::calendar::week::week_columns(crate::locale_time::week_start_weekday())
-    {
+    for day in mailrs_domain::calendar::week::week_columns(
+        mailrs_client::locale_time::week_start_weekday(),
+    ) {
         let label = gtk::Label::builder()
             .label(
                 (monday + Days::new(u64::from(day.num_days_from_monday())))

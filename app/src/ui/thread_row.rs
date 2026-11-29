@@ -9,7 +9,7 @@ use gtk::subclass::prelude::*;
 use gtk::{glib, pango};
 use mailrs_domain::{FlagColor, ThreadSummary};
 
-use crate::format::{PALETTE, account_color_index, relative_date};
+use mailrs_client::format::{PALETTE, account_color_index, relative_date};
 use mailrs_domain::translate::{fill, gettext};
 
 mod imp {
@@ -286,9 +286,9 @@ const HUE_CLASSES: [&str; 9] = [
 const _: () = assert!(HUE_CLASSES.len() == PALETTE.len());
 
 /// Paints `avatar` in the hue the conversation gives the same person
-/// ([`crate::format::avatar_hue`]).
+/// ([`mailrs_client::format::avatar_hue`]).
 pub fn set_avatar_hue(avatar: &adw::Avatar, name: &str, address: &str) {
-    let hue = crate::format::avatar_hue(name, address);
+    let hue = mailrs_client::format::avatar_hue(name, address);
     for (index, class) in HUE_CLASSES.iter().enumerate() {
         match index == hue {
             true => avatar.add_css_class(class),
