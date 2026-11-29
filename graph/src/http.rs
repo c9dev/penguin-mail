@@ -531,12 +531,14 @@ impl Graph {
             .collect();
         let body = json!({ "requests": entries });
         let answer: Option<Value> = self.send(Method::Post, "$batch", Some(&body), &[]).await?;
-        let mut by_id: Vec<(usize, BatchResponse)> = answer
-            .and_then(|a| a.get("responses").cloned())
-            .and_then(|r| r.as_array().cloned())
-            .unwrap_or_default()
+        // Taken out, not cloned: an answer can run to megabytes.
+        let responses = match answer.and_then(|mut a| a.get_mut("responses").map(Value::take)) {
+            Some(Value::Array(responses)) => responses,
+            _ => Vec::new(),
+        };
+        let mut by_id: Vec<(usize, BatchResponse)> = responses
             .into_iter()
-            .filter_map(|entry| {
+            .filter_map(|mut entry| {
                 let id = entry["id"].as_str()?.to_string();
                 let index: usize = id.parse().ok()?;
                 let retry_after = entry["headers"]["Retry-After"]
@@ -548,7 +550,7 @@ impl Graph {
                     BatchResponse {
                         id,
                         status: u16::try_from(entry["status"].as_u64()?).ok()?,
-                        body: entry.get("body").cloned().unwrap_or(Value::Null),
+                        body: entry.get_mut("body").map(Value::take).unwrap_or(Value::Null),
                         retry_after,
                     },
                 ))
