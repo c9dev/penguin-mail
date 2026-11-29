@@ -23,9 +23,9 @@ use crate::compose::{
     LineChange, LinePrefix, OutgoingAttachment, Unfolding, markdown_to_html, signature_change,
     toggle_prefix,
 };
-use crate::richtext::{Block, BlockKind, RichBody, Style};
 use crate::settings::ComposeFormat;
-use crate::stray_markdown;
+use mailrs_client::richtext::{Block, BlockKind, RichBody, Style};
+use mailrs_client::stray_markdown;
 
 /// The body read out once, in the two forms a draft keeps.
 pub struct Written {
@@ -1336,7 +1336,7 @@ impl Editor {
             };
             match depth {
                 0 => lines.push(text),
-                depth => lines.push(format!("{}{text}", crate::richtext::quote_marks(depth))),
+                depth => lines.push(format!("{}{text}", mailrs_client::richtext::quote_marks(depth))),
             }
             if quoted && line >= signature_end {
                 break;
@@ -1663,7 +1663,7 @@ fn style_quotes(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
 pub(super) mod checks {
     use super::*;
     use crate::compose::restyle_signature;
-    use crate::richtext::Span;
+    use mailrs_client::richtext::Span;
 
     pub fn run() {
         a_style_goes_on_the_selection_and_comes_off_again();
