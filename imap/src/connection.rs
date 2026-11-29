@@ -245,12 +245,32 @@ impl<S: Stream> Conn<S> {
     /// everywhere. A server that refuses LSUB has every mailbox counted as
     /// subscribed, so nothing goes missing from the sidebar.
     pub(crate) async fn list(&mut self) -> Result<Vec<Listed>, ImapError> {
-        let command = match self.capabilities.special_use {
-            true => "LIST \"\" \"*\" RETURN (SPECIAL-USE)",
-            false => "LIST \"\" \"*\"",
-        };
         let mut reader = ListReader::default();
-        self.exec(command, Doing::Other, &mut reader).await?;
+        let mut listed = false;
+        // RETURN needs LIST-EXTENDED (RFC 5258) as well as SPECIAL-USE; a
+        // server that lists only SPECIAL-USE answers it with BAD. If one
+        // refuses it anyway, ask plainly: the sync reads roles from names.
+        if self.capabilities.special_use && self.capabilities.list_extended {
+            match self
+                .exec(
+                    "LIST \"\" \"*\" RETURN (SPECIAL-USE)",
+                    Doing::Other,
+                    &mut reader,
+                )
+                .await
+            {
+                Ok(()) => listed = true,
+                Err(ImapError::Protocol(err)) => {
+                    tracing::warn!(%err, "LIST RETURN (SPECIAL-USE) failed; asking with a plain LIST");
+                    reader = ListReader::default();
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        if !listed {
+            self.exec("LIST \"\" \"*\"", Doing::Other, &mut reader)
+                .await?;
+        }
         let mut subscribed = SubscribedReader::default();
         let known = match self
             .exec("LSUB \"\" \"*\"", Doing::Other, &mut subscribed)
@@ -1157,6 +1177,8 @@ mod tests {
 
     const GREETING: &str = "* OK [CAPABILITY IMAP4rev1 AUTH=PLAIN] ready";
     const ALL: &str = "IDLE QRESYNC CONDSTORE MOVE UIDPLUS SPECIAL-USE ENABLE";
+    const ALL_LISTING: &str =
+        "IDLE QRESYNC CONDSTORE MOVE UIDPLUS SPECIAL-USE ENABLE LIST-EXTENDED";
 
     fn log() -> Arc<Mutex<Vec<String>>> {
         Arc::new(Mutex::new(Vec::new()))
@@ -1865,7 +1887,7 @@ mod tests {
         let log = log();
         let stream = pipe(
             GREETING,
-            server(ALL, log.clone(), |command| match command {
+            server(ALL_LISTING, log.clone(), |command| match command {
                 c if c.starts_with("LIST") => vec![
                     "* LIST (\\HasNoChildren) \"/\" INBOX".into(),
                     "* LIST (\\Sent) \"/\" \"Sent Items\"".into(),
@@ -1879,6 +1901,67 @@ mod tests {
         assert_eq!(listed.len(), 2);
         assert_eq!(listed[1].special_use, Some(crate::SpecialUse::Sent));
         assert!(seen(&log).contains(&"LIST \"\" \"*\" RETURN (SPECIAL-USE)".to_string()));
+    }
+
+    #[tokio::test]
+    async fn list_sends_plain_list_when_the_server_lacks_list_extended() {
+        let log = log();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), |command| match command {
+                c if c.starts_with("LIST") => vec![
+                    "* LIST () \"/\" INBOX".into(),
+                    "{tag} OK".into(),
+                ],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        assert_eq!(conn.list().await.unwrap().len(), 1);
+        let commands = seen(&log);
+        assert!(commands.contains(&"LIST \"\" \"*\"".to_string()));
+        assert!(!commands.iter().any(|c| c.contains("RETURN")));
+    }
+
+    #[tokio::test]
+    async fn list_retries_plainly_when_the_server_refuses_return() {
+        let log = log();
+        let stream = pipe(
+            GREETING,
+            server(ALL_LISTING, log.clone(), |command| match command {
+                c if c.contains("RETURN") => vec!["{tag} BAD Error in IMAP command LIST".into()],
+                c if c.starts_with("LIST") => vec![
+                    "* LIST () \"/\" INBOX".into(),
+                    "* LIST () \"/\" Sent".into(),
+                    "{tag} OK".into(),
+                ],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        assert_eq!(conn.list().await.unwrap().len(), 2);
+        let commands = seen(&log);
+        assert!(commands.contains(&"LIST \"\" \"*\" RETURN (SPECIAL-USE)".to_string()));
+        assert!(commands.contains(&"LIST \"\" \"*\"".to_string()));
+    }
+
+    /// A line imap-proto cannot read (a NUL byte) fails the read and the
+    /// parser leaves it in its buffer, so the listing cannot skip it.
+    #[tokio::test]
+    async fn list_fails_on_an_unreadable_line_it_cannot_skip() {
+        let stream = pipe(
+            GREETING,
+            server(ALL, log(), |command| match command {
+                c if c.starts_with("LIST") => vec![
+                    "* LIST () \"/\" a\0b".into(),
+                    "* LIST () \"/\" INBOX".into(),
+                    "{tag} OK".into(),
+                ],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        assert!(matches!(conn.list().await, Err(ImapError::Protocol(_))));
     }
 
     /// The answer RETURN (SUBSCRIBED) drew from a real server, which
