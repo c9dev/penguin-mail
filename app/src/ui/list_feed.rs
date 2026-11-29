@@ -248,7 +248,7 @@ impl<R> ListFeed<R> {
             let below = held
                 .last
                 .as_ref()
-                .is_none_or(|last| sort.cmp(&row, last).is_lt());
+                .is_none_or(|last| sort.cmp(&row, last).is_gt());
             if !below {
                 kept.push(row);
             } else if room > 0 {

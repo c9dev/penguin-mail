@@ -119,9 +119,19 @@ impl Sorting {
     }
 
     /// Whether the open mailbox takes the order. A list a server orders
-    /// ignores it, so its button is greyed out.
+    /// ignores it, so its button is greyed out and says why.
     pub fn set_applies(&self, applies: bool) {
         self.button.set_sensitive(applies);
+        let (tip, why) = match applies {
+            true => (gettext("Sort Messages"), String::new()),
+            false => (
+                gettext("This list can't be sorted"),
+                gettext("This list can't be sorted"),
+            ),
+        };
+        self.button.set_tooltip_text(Some(&tip));
+        self.button
+            .update_property(&[gtk::accessible::Property::Description(&why)]);
     }
 
     /// Calls `changed` with the new order each time the person picks one.

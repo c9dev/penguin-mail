@@ -11678,8 +11678,13 @@ msgid "Order"
 msgstr "순서"
 
 #: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
+#: app/src/ui/thread_list/sort.rs:126
 msgid "Sort Messages"
 msgstr "메시지 정렬"
+
+#: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
+msgid "This list can't be sorted"
+msgstr "이 목록은 정렬할 수 없습니다"
 
 #: app/src/ui/thread_row.rs:102
 msgid "VIP"

@@ -12093,8 +12093,13 @@ msgid "Order"
 msgstr "Порядок"
 
 #: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
+#: app/src/ui/thread_list/sort.rs:126
 msgid "Sort Messages"
 msgstr "Сортування повідомлень"
+
+#: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
+msgid "This list can't be sorted"
+msgstr "Цей список не можна сортувати"
 
 #: app/src/ui/thread_row.rs:102
 msgid "VIP"

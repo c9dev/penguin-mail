@@ -11909,8 +11909,13 @@ msgid "Order"
 msgstr "Sıra"
 
 #: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
+#: app/src/ui/thread_list/sort.rs:126
 msgid "Sort Messages"
 msgstr "İletileri Sırala"
+
+#: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
+msgid "This list can't be sorted"
+msgstr "Bu liste sıralanamaz"
 
 #: app/src/ui/thread_row.rs:102
 msgid "VIP"

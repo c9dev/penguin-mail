@@ -600,15 +600,16 @@ impl ListSort {
         (self.by == SortBy::Date) != self.reversed
     }
 
-    /// Whether ties on the key go by ascending account and id. Oldest
-    /// first mirrors newest first exactly, so the store can read the
-    /// date index backwards.
+    /// Whether ties on the key go by ascending account and id. Reversing
+    /// the list reverses its ties too, so the store can read the date
+    /// index backwards and compare the text orders as one row value.
     pub fn ids_ascending(self) -> bool {
-        !(self.by == SortBy::Date && self.reversed)
+        !self.reversed
     }
 
-    /// The row's sort key for the text orders, folded so "élia" and "Ana"
-    /// sort by letter, not by case.
+    /// The row's sort key for the text orders: the text in lowercase,
+    /// compared as UTF-8 bytes. "Ana" and "ana" tie, but an accented
+    /// letter sorts after "z": "élia" comes after "zed".
     pub fn text(self, row: &ThreadSummary) -> String {
         match self.by {
             SortBy::Date => String::new(),
