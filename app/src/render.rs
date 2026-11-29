@@ -721,7 +721,7 @@ pub fn shown_in_body(attachment: &mailrs_domain::Attachment, body: &MessageBody)
     }
     body.html
         .as_deref()
-        .is_some_and(|html| crate::compose::refers_to_cid(html, cid))
+        .is_some_and(|html| mailrs_mime::html::refers_to_cid(html, cid))
 }
 
 /// "me, Bob Smith, and 2 others".

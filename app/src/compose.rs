@@ -24,6 +24,7 @@ use mail_builder::headers::raw::Raw;
 use mail_builder::mime::MimePart;
 use mailrs_domain::{AccountId, Address, EpochMillis, MessageBody, MessageMeta};
 use mailrs_mime::address::parse_address_list_keeping_invalid;
+use mailrs_mime::html::refers_to_cid;
 use pulldown_cmark::{Event, Options, Parser, html};
 use serde::{Deserialize, Serialize};
 
@@ -518,30 +519,6 @@ fn header_of(text: &str, name: &str) -> String {
         .unwrap_or("")
         .trim()
         .to_string()
-}
-
-/// Whether `html` points at the inline image `cid` from one of its tags,
-/// such as an image's `src` or a cell's `background`. The whole id has to
-/// match, because `cid:logo` and `cid:logo2` name two different images.
-/// Text that mentions the id, and a comment, point at nothing.
-pub fn refers_to_cid(html: &str, cid: &str) -> bool {
-    let needle = format!("cid:{cid}");
-    let names = |value: &str| {
-        value.match_indices(&needle).any(|(at, _)| {
-            value[at + needle.len()..].chars().next().is_none_or(|c| {
-                !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_' | '.' | '@' | '+')
-            })
-        })
-    };
-    let mut found = false;
-    mailrs_mime::html::walk(html, |piece| {
-        if let mailrs_mime::html::Piece::Tag(tag) = piece
-            && !found
-        {
-            found = tag.values().any(names);
-        }
-    });
-    found
 }
 
 /// A file of the message a forward carries, with the bytes fetched for it.
@@ -3277,15 +3254,6 @@ mod tests {
                 "{html}"
             );
         }
-    }
-
-    #[test]
-    fn only_a_tag_refers_to_an_inline_image() {
-        assert!(refers_to_cid(r#"<img alt="a > b" src="cid:logo">"#, "logo"));
-        assert!(!refers_to_cid(r#"<img src="cid:logo2">"#, "logo"));
-        // Words about the image, and markup nobody will render, are not it.
-        assert!(!refers_to_cid("<p>see cid:logo above</p>", "logo"));
-        assert!(!refers_to_cid(r#"<!-- <img src="cid:logo"> -->"#, "logo"));
     }
 
     #[test]

@@ -134,6 +134,30 @@ pub fn holds_text(name: &str) -> bool {
     raw_kind(name).is_some()
 }
 
+/// Whether `html` points at the inline image `cid` from one of its tags,
+/// such as an image's `src` or a cell's `background`. The whole id has to
+/// match, because `cid:logo` and `cid:logo2` name two different images.
+/// Text that mentions the id, and a comment, point at nothing.
+pub fn refers_to_cid(html: &str, cid: &str) -> bool {
+    let needle = format!("cid:{cid}");
+    let names = |value: &str| {
+        value.match_indices(&needle).any(|(at, _)| {
+            value[at + needle.len()..].chars().next().is_none_or(|c| {
+                !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_' | '.' | '@' | '+')
+            })
+        })
+    };
+    let mut found = false;
+    walk(html, |piece| {
+        if let Piece::Tag(tag) = piece
+            && !found
+        {
+            found = tag.values().any(names);
+        }
+    });
+    found
+}
+
 /// Whether `name`, given in lower case, is an element that has no content
 /// and no end tag, such as `img`.
 pub fn is_void(name: &str) -> bool {
@@ -308,6 +332,15 @@ impl Text {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_tag_refers_to_an_inline_image() {
+        assert!(refers_to_cid(r#"<img alt="a > b" src="cid:logo">"#, "logo"));
+        assert!(!refers_to_cid(r#"<img src="cid:logo2">"#, "logo"));
+        // Words about the image, and markup nobody will render, are not it.
+        assert!(!refers_to_cid("<p>see cid:logo above</p>", "logo"));
+        assert!(!refers_to_cid(r#"<!-- <img src="cid:logo"> -->"#, "logo"));
+    }
 
     #[test]
     fn gmail_html_turns_into_lines() {
