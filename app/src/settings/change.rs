@@ -209,6 +209,10 @@ pub enum Change {
         account: String,
         full: Option<bool>,
     },
+    /// Hides the mailing list band for mail from this sender.
+    HideListNotice {
+        email: String,
+    },
     /// The dictionaries to check an account's mail against. Empty follows
     /// the desktop's locale.
     SpellLanguages {
@@ -495,6 +499,12 @@ impl Change {
                     settings.storage_dismissed.remove(&account.to_lowercase());
                 }
             },
+            Change::HideListNotice { email } => {
+                let email = email.trim().to_lowercase();
+                if !email.is_empty() {
+                    settings.hidden_list_notices.insert(email);
+                }
+            }
             Change::SpellLanguages { account, languages } => {
                 let key = account.to_lowercase();
                 if languages.is_empty() {
@@ -738,6 +748,9 @@ settable! {
         last_sender,
         // Which storage banners the person took down is their own click.
         storage_dismissed,
+        // Hiding the band is a click on the band; the assistant has no
+        // way to see which senders it would hide for.
+        hidden_list_notices,
         last_update_check,
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
@@ -827,12 +840,15 @@ pub enum Effect {
     /// conversation's card reads.
     Translation,
     Toolbar,
+    /// Which senders' mailing list band is hidden, which the open
+    /// conversation's band reads.
+    ListNotices,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 17] = [
+    pub const ALL: [Effect; 18] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Accounts,
@@ -850,6 +866,7 @@ impl Effect {
         Effect::Calendar,
         Effect::Translation,
         Effect::Toolbar,
+        Effect::ListNotices,
     ];
 }
 
@@ -969,6 +986,7 @@ impl Effects {
             spell_words,
             last_sender,
             storage_dismissed,
+            hidden_list_notices,
             send_as,
             send_as_checked,
             compose_format,
@@ -1112,6 +1130,7 @@ impl Effects {
                         != (before.ai.provider, before.ai.model_on(before.ai.provider))
                 }
                 Effect::Toolbar => *toolbar != before.toolbar,
+                Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -1370,6 +1389,25 @@ mod tests {
         let effects = Change::ReadReceipts(ReadReceipts::Never).apply(&mut settings);
         assert_eq!(settings.read_receipts, ReadReceipts::Never);
         assert!(effects.is_empty(), "the next message opened reads it");
+    }
+
+    #[test]
+    fn a_hidden_list_notice_is_kept_by_lower_case_sender() {
+        let mut settings: Settings = toml::from_str("threading = true\n").unwrap();
+        assert!(
+            settings.hidden_list_notices.is_empty(),
+            "an older file has none"
+        );
+        Change::HideListNotice {
+            email: " News@List.example ".into(),
+        }
+        .apply(&mut settings);
+        Change::HideListNotice { email: " ".into() }.apply(&mut settings);
+        let read: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(
+            read.hidden_list_notices.iter().collect::<Vec<_>>(),
+            ["news@list.example"]
+        );
     }
 
     #[test]
@@ -1828,6 +1866,7 @@ mod tests {
         after.week_start = mailrs_domain::calendar::week::WeekStart::Monday;
         after.never_translate = vec!["pt".into()];
         after.toolbar = Some(vec![]);
+        after.hidden_list_notices.insert("news@list.example".into());
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2004,6 +2043,9 @@ mod tests {
             Change::NeverTranslate {
                 language: "pt".into(),
                 never: true,
+            },
+            Change::HideListNotice {
+                email: "news@list.example".into(),
             },
         ];
         let mut seen: Vec<Effect> = Vec::new();

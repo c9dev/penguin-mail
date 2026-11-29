@@ -31,6 +31,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The mailing list notice has a close button that hides it for that sender. Unsubscribe stays in the message's sender menu.
 - The main window reopens at the size you left it, and maximized if it was, cut down to fit the screen.
 - The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.
 - Paste clipboard images into a draft with Paste or Cmd/Ctrl+V, and open attached files from their rows before sending.
@@ -44,6 +45,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- When the message list is scrolled to the top and new mail arrives, the list stays at the top so the new mail shows. A list you scrolled down stays where it is.
 - A mail server that offers special folders but not extended LIST, such as some Dovecot setups, no longer fails every sync with "the server answered something unexpected".
 - When the system lacks the locale the desktop asks for, the app uses another UTF-8 one and still shows its translation, instead of falling back to English with ASCII-only text, which could stop the Flatpak from opening messages.
 - A Microsoft 365 account no longer says it needs more access when Microsoft refuses to show one quarantined message; the rest of the mail keeps syncing.
