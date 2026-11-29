@@ -12,7 +12,7 @@
 
 use std::collections::HashMap;
 use std::future::Future;
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock, PoisonError};
 
 use oo7::{Keyring, Secret};
 
@@ -22,6 +22,17 @@ use oo7::{Keyring, Secret};
 /// stores a password under.
 fn attributes<'a>(service: &'a str, user: &'a str) -> HashMap<&'a str, &'a str> {
     HashMap::from([("service", service), ("username", user)])
+}
+
+/// Runs one portal call at a time. Every call loads the Flatpak's keyring
+/// file and, for a write, replaces it through a temporary file. Accounts
+/// that rotate their tokens together raced on that one file, and the loser
+/// failed with its new refresh token unsaved.
+fn serialized<T>(call: impl FnOnce() -> T) -> T {
+    static PORTAL: Mutex<()> = Mutex::new(());
+    // The guard protects no data, so a call that panicked leaves nothing to distrust.
+    let _one_at_a_time = PORTAL.lock().unwrap_or_else(PoisonError::into_inner);
+    call()
 }
 
 /// A secret's bytes, read back as the text it was saved as.
@@ -34,44 +45,54 @@ fn as_text(secret: &Secret) -> Result<String, String> {
 /// Reads a secret through the portal, or `None` when there is none.
 pub fn load(service: &str, user: &str) -> Result<Option<String>, String> {
     let (service, user) = (service.to_string(), user.to_string());
-    run(async move {
-        let keyring = Keyring::new().await.map_err(|err| err.to_string())?;
-        let items = keyring
-            .search_items(&attributes(&service, &user))
-            .await
-            .map_err(|err| err.to_string())?;
-        let Some(item) = items.first() else {
-            return Ok(None);
-        };
-        let secret = item.secret().await.map_err(|err| err.to_string())?;
-        as_text(&secret).map(Some)
+    serialized(|| {
+        run(async move {
+            let keyring = Keyring::new().await.map_err(|err| err.to_string())?;
+            let items = keyring
+                .search_items(&attributes(&service, &user))
+                .await
+                .map_err(|err| err.to_string())?;
+            let Some(item) = items.first() else {
+                return Ok(None);
+            };
+            let secret = item.secret().await.map_err(|err| err.to_string())?;
+            as_text(&secret).map(Some)
+        })
     })
 }
 
 /// Writes a secret through the portal, replacing one already there under
-/// the same service and user.
+/// the same service and user. A failed write is tried once more, since a
+/// rotated refresh token that misses the keyring is lost for good. The
+/// portal asks the person nothing, so a refusal only costs a second quick
+/// answer.
 pub fn save(service: &str, user: &str, secret: &str) -> Result<(), String> {
-    let (service, user) = (service.to_string(), user.to_string());
-    let secret = Secret::text(secret);
-    run(async move {
-        let keyring = Keyring::new().await.map_err(|err| err.to_string())?;
-        keyring
-            .create_item(&user, &attributes(&service, &user), secret, true)
-            .await
-            .map_err(|err| err.to_string())
-    })
+    let attempt = || {
+        let (service, user) = (service.to_string(), user.to_string());
+        let secret = Secret::text(secret);
+        run(async move {
+            let keyring = Keyring::new().await.map_err(|err| err.to_string())?;
+            keyring
+                .create_item(&user, &attributes(&service, &user), secret, true)
+                .await
+                .map_err(|err| err.to_string())
+        })
+    };
+    serialized(|| attempt().or_else(|_| attempt()))
 }
 
 /// Removes a secret through the portal. Succeeds when there is nothing to
 /// remove.
 pub fn delete(service: &str, user: &str) -> Result<(), String> {
     let (service, user) = (service.to_string(), user.to_string());
-    run(async move {
-        let keyring = Keyring::new().await.map_err(|err| err.to_string())?;
-        keyring
-            .delete(&attributes(&service, &user))
-            .await
-            .map_err(|err| err.to_string())
+    serialized(|| {
+        run(async move {
+            let keyring = Keyring::new().await.map_err(|err| err.to_string())?;
+            keyring
+                .delete(&attributes(&service, &user))
+                .await
+                .map_err(|err| err.to_string())
+        })
     })
 }
 
@@ -133,6 +154,53 @@ mod tests {
         });
         assert!(alive);
     }
+    /// Accounts saving at once, each through a keyring file loaded fresh
+    /// and rewritten, all keep their secret when the calls are serialized.
+    #[test]
+    fn saves_from_several_threads_each_for_another_account_all_read_back() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("default.keyring");
+        let key = b"a test key, not a real one".to_vec();
+        let threads: Vec<_> = (0..8)
+            .map(|account| {
+                let (path, key) = (path.clone(), key.clone());
+                std::thread::spawn(move || {
+                    serialized(|| {
+                        run(async move {
+                            let keyring = UnlockedKeyring::load(&path, Secret::from(key))
+                                .await
+                                .unwrap();
+                            let user = account.to_string();
+                            keyring
+                                .create_item(&user, &attributes("mailrs", &user), "token", true)
+                                .await
+                                .unwrap();
+                        })
+                    })
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+        let found = run(async move {
+            let keyring = UnlockedKeyring::load(&path, Secret::from(key))
+                .await
+                .unwrap();
+            let mut found = 0;
+            for account in 0..8 {
+                let user = account.to_string();
+                found += keyring
+                    .search_items(&attributes("mailrs", &user))
+                    .await
+                    .unwrap()
+                    .len();
+            }
+            found
+        });
+        assert_eq!(found, 8);
+    }
+
     async fn empty_keyring() -> UnlockedKeyring {
         UnlockedKeyring::temporary(Secret::random().expect("random bytes for a test secret"))
             .await
