@@ -11,6 +11,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - In the Flatpak, accounts that renew their sign-in at the same time no longer lose a new sign-in token, so they stay signed in.
 - The Flatpak offers every language again, not only English.
 - In the Flatpak, the tray icon shows the Penguin Mail icon on GNOME instead of "...".
+- On macOS, the composer's fields and text are as large as the mail lists, instead of smaller.
 - Add to Calendar in a calendar file's window no longer opens the window again, and files from booking sites whose events carry no id can be added.
 - A reply to a reply keeps every level of quoting after "•••" opens the earlier messages, and a list in a quoted message stays quoted.
 - Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.
