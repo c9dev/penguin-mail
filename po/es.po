@@ -5053,15 +5053,15 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} mensaje sin leer"
 msgstr[1] "{account}, {count} mensajes sin leer"
 
-#: app/src/tray.rs:189
+#: app/src/tray.rs:202
 msgid "Mark All as Read"
 msgstr "Marcar todo como leído"
 
-#: app/src/tray.rs:193
+#: app/src/tray.rs:206
 msgid "Open Penguin Mail"
 msgstr "Abrir Penguin Mail"
 
-#: app/src/tray.rs:194 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -5069,30 +5069,30 @@ msgstr "Abrir Penguin Mail"
 msgid "New Message"
 msgstr "Mensaje nuevo"
 
-#: app/src/tray.rs:195 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
 msgid "Check for Mail"
 msgstr "Comprobar el correo"
 
-#: app/src/tray.rs:200 app/src/update/mod.rs:98
+#: app/src/tray.rs:213 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Instalar la actualización {version}"
 
-#: app/src/tray.rs:206
+#: app/src/tray.rs:219
 msgid "What's New in {version}"
 msgstr "Novedades de la versión {version}"
 
-#: app/src/tray.rs:211 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1245 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Buscar actualizaciones"
 
-#: app/src/tray.rs:216 app/src/ui/window.rs:3842
+#: app/src/tray.rs:229 app/src/ui/window.rs:3842
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Salir"
 
-#: app/src/tray.rs:228 app/src/tray.rs:266 app/src/tray/windows.rs:179
+#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -14099,7 +14099,7 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} tendrá una etiqueta nueva."
 msgstr[1] "{accounts} tendrán etiquetas nuevas."
 
-#: sync/src/calendar_copy.rs:1159
+#: sync/src/calendar_copy.rs:1169
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -14107,16 +14107,16 @@ msgstr ""
 "los calendarios de esta cuenta pasaron a otro servidor, que no tiene este "
 "evento"
 
-#: sync/src/calendar_copy.rs:1328 sync/src/calendar_copy.rs:1469
-#: sync/src/calendar_copy.rs:1526
+#: sync/src/calendar_copy.rs:1338 sync/src/calendar_copy.rs:1479
+#: sync/src/calendar_copy.rs:1536
 msgid "deleted elsewhere"
 msgstr "eliminado en otro sitio"
 
-#: sync/src/calendar_copy.rs:1336
+#: sync/src/calendar_copy.rs:1346
 msgid "the calendar is gone"
 msgstr "el calendario ya no existe"
 
-#: sync/src/calendar_copy.rs:2361
+#: sync/src/calendar_copy.rs:2371
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -14654,6 +14654,10 @@ msgid ""
 msgstr ""
 "Este buzón está en el servidor Exchange propio de tu organización, al que "
 "Penguin Mail no puede acceder."
+
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft retiene este mensaje, por lo que no se puede abrir aquí."
 
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""

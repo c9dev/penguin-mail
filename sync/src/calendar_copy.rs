@@ -427,6 +427,16 @@ impl<A: Accounts> CalendarCopy<A> {
                 // accounts after it from being read.
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not refresh the calendar copy");
+                    // A revoked sign-in fails the same way until the person
+                    // signs in again, so it waits for the cadence instead of
+                    // failing, and logging, at every 15-second tick. Other
+                    // failures, such as the network, try again next tick.
+                    if matches!(err, SyncError::Backend(BackendError::NeedsReauth)) {
+                        self.last_read
+                            .lock()
+                            .expect("copy poisoned")
+                            .insert(account_id, now);
+                    }
                 }
             }
         }

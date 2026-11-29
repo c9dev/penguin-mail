@@ -116,6 +116,11 @@ pub(super) struct Known {
     pub names: HashMap<String, String>,
     /// A folder's id to the messages Graph says it holds.
     pub totals: HashMap<String, u64>,
+    /// A folder's id to the unread messages Graph says it holds.
+    pub unreads: HashMap<String, u64>,
+    /// Folders whose counts changed between two listings, which the feed
+    /// reads beside the roles: a server rule fills them unseen.
+    pub moved: BTreeSet<String>,
     /// A category's name to its tag id.
     pub tags: BTreeMap<String, String>,
     /// A category's name to Graph's id for it, which a colour change names.
@@ -125,6 +130,8 @@ pub(super) struct Known {
     pub listed: bool,
     pub window_open: bool,
     pub last_slow: Option<Instant>,
+    /// When the folders were last listed.
+    pub last_listed: Option<Instant>,
     /// Engine pokes (Check for Mail, a send, a saved draft, the network
     /// coming back) counted, and the last one a look at every synced
     /// folder answered; they differ while one is waiting.

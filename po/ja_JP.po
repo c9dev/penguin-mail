@@ -4909,15 +4909,15 @@ msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}、{count} 件の未読メッセージ"
 
-#: app/src/tray.rs:189
+#: app/src/tray.rs:202
 msgid "Mark All as Read"
 msgstr "すべて既読にする"
 
-#: app/src/tray.rs:193
+#: app/src/tray.rs:206
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail を開く"
 
-#: app/src/tray.rs:194 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -4925,30 +4925,30 @@ msgstr "Penguin Mail を開く"
 msgid "New Message"
 msgstr "新規メッセージ"
 
-#: app/src/tray.rs:195 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
 msgid "Check for Mail"
 msgstr "メールを確認"
 
-#: app/src/tray.rs:200 app/src/update/mod.rs:98
+#: app/src/tray.rs:213 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "更新 {version} をインストール"
 
-#: app/src/tray.rs:206
+#: app/src/tray.rs:219
 msgid "What's New in {version}"
 msgstr "{version} の新機能"
 
-#: app/src/tray.rs:211 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1245 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "更新を確認"
 
-#: app/src/tray.rs:216 app/src/ui/window.rs:3842
+#: app/src/tray.rs:229 app/src/ui/window.rs:3842
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "終了"
 
-#: app/src/tray.rs:228 app/src/tray.rs:266 app/src/tray/windows.rs:179
+#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -13754,7 +13754,7 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts}に新しいラベルを作成します。"
 
-#: sync/src/calendar_copy.rs:1159
+#: sync/src/calendar_copy.rs:1169
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -13762,16 +13762,16 @@ msgstr ""
 "このアカウントのカレンダーは別のサーバーに移動し、そのサーバーにはこの予定が"
 "ありません"
 
-#: sync/src/calendar_copy.rs:1328 sync/src/calendar_copy.rs:1469
-#: sync/src/calendar_copy.rs:1526
+#: sync/src/calendar_copy.rs:1338 sync/src/calendar_copy.rs:1479
+#: sync/src/calendar_copy.rs:1536
 msgid "deleted elsewhere"
 msgstr "別の場所で削除されました"
 
-#: sync/src/calendar_copy.rs:1336
+#: sync/src/calendar_copy.rs:1346
 msgid "the calendar is gone"
 msgstr "カレンダーがありません"
 
-#: sync/src/calendar_copy.rs:2361
+#: sync/src/calendar_copy.rs:2371
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -14302,6 +14302,10 @@ msgid ""
 msgstr ""
 "このメールボックスは組織独自のExchangeサーバー上にあり、Penguin Mailから接続"
 "できません。"
+
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft がこのメッセージを保留しているため、ここでは開けません。"
 
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
