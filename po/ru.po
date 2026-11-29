@@ -14770,6 +14770,10 @@ msgstr ""
 "Этот почтовый ящик находится на собственном сервере Exchange вашей "
 "организации, к которому Penguin Mail не может подключиться."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft удерживает это сообщение, поэтому открыть его здесь нельзя."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

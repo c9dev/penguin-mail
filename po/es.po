@@ -14655,6 +14655,10 @@ msgstr ""
 "Este buzón está en el servidor Exchange propio de tu organización, al que "
 "Penguin Mail no puede acceder."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft retiene este mensaje, por lo que no se puede abrir aquí."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

@@ -451,11 +451,14 @@ async fn one_refused_message_does_not_stop_the_sync() {
     h.look().await;
     assert!(h.stored(&first).await && h.stored(&good).await);
     assert!(!h.stored(&bad).await);
-    // The refused message leaving the folder is asked about too.
-    h.fake.move_message(&first, &h.fake.folder_id("archive"));
+    // A message quarantined after it was stored leaves the folder and
+    // answers 403 when the feed asks where it went: the store drops it.
+    let held_back = h.fake.add_folder("Held back", None);
+    h.fake.move_message(&first, &held_back);
     h.fake.forbid(&first);
-    h.fake.delete(&good);
     h.look().await;
+    assert!(!h.stored(&first).await);
+    assert!(h.stored(&good).await);
 }
 
 #[tokio::test]
@@ -465,7 +468,10 @@ async fn a_refused_body_is_that_messages_error_not_a_permission_request() {
     let id = h.fake.deliver(&h.fake.folder_id("inbox"), fresh());
     h.fake.forbid(&id);
     let err = h.sync.services().mail.fetch_raw(&[id]).await.unwrap_err();
-    assert!(matches!(err, BackendError::Refused(_)), "{err:?}");
+    assert!(
+        matches!(&err, BackendError::Refused(t) if t.starts_with("Microsoft is holding")),
+        "{err:?}"
+    );
 }
 
 /// A server rule fills a folder the person never opened; the folder's

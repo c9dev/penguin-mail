@@ -14889,6 +14889,10 @@ msgstr ""
 "Αυτό το γραμματοκιβώτιο βρίσκεται στον διακομιστή Exchange του ίδιου του "
 "οργανισμού σας, στον οποίο το Penguin Mail δεν έχει πρόσβαση."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Η Microsoft κρατά αυτό το μήνυμα, γι' αυτό δεν μπορεί να ανοίξει εδώ."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

@@ -14850,6 +14850,10 @@ msgstr ""
 "Această căsuță poștală se află pe serverul Exchange propriu al organizației "
 "dumneavoastră, la care Penguin Mail nu poate ajunge."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft reține acest mesaj, așa că nu poate fi deschis aici."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

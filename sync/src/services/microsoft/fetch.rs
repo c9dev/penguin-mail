@@ -2,6 +2,7 @@
 //! messages, and the structure and files of a large one.
 
 use mailrs_domain::mailbox::keyword::{DRAFT, FLAGGED, SEEN};
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{Address, Memberships, MessageMeta, Role, category};
 use mailrs_graph::{Fields, GraphError, Listing, Message, Recipient};
 use mailrs_mime::{Part, Parts};
@@ -35,7 +36,9 @@ pub(super) fn skipped(code: &str) {
 /// the account's, so it says so instead of asking for more access.
 fn for_message(err: GraphError) -> BackendError {
     match err {
-        GraphError::AccessDenied { .. } => BackendError::Refused(err.to_string()),
+        GraphError::AccessDenied { .. } => BackendError::Refused(gettext(
+            "Microsoft is holding this message back, so it cannot be opened here.",
+        )),
         other => backend(other),
     }
 }

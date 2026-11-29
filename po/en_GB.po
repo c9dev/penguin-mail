@@ -13161,6 +13161,10 @@ msgstr "Outlook has no other calendars to add."
 msgid "This mailbox is on your organization's own Exchange server, which Penguin Mail cannot reach."
 msgstr "This mailbox is on your organisation's own Exchange server, which Penguin Mail cannot reach."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft is holding this message back, so it cannot be opened here."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid "Microsoft cannot send or save a shared mailbox message larger than 3 MB. Make the files smaller or send them apart."
 msgstr "Microsoft cannot send or save a shared mailbox message larger than 3 MB. Make the files smaller or send them apart."

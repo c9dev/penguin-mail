@@ -362,7 +362,12 @@ impl<G: GraphApi> Microsoft<G> {
                     changes.extend(self.restated(&message, &now_in));
                 }
                 Err(GraphError::NotFound) => changes.push(RemoteChange::Deleted { id }),
-                Err(GraphError::AccessDenied { code }) => super::fetch::skipped(&code),
+                // Quarantined after it was stored: it left the folder that
+                // reported it and cannot be read, so the store drops it.
+                Err(GraphError::AccessDenied { code }) => {
+                    super::fetch::skipped(&code);
+                    changes.push(RemoteChange::Deleted { id });
+                }
                 Err(err) => return Err(backend(err)),
             }
         }

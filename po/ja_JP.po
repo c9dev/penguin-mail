@@ -14303,6 +14303,10 @@ msgstr ""
 "このメールボックスは組織独自のExchangeサーバー上にあり、Penguin Mailから接続"
 "できません。"
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft がこのメッセージを保留しているため、ここでは開けません。"
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

@@ -14211,6 +14211,10 @@ msgstr ""
 "이 메일함은 조직의 자체 Exchange 서버에 있으며 Penguin Mail이 연결할 수 없습"
 "니다."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft에서 이 메시지를 보류하고 있어 여기서 열 수 없습니다."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "
