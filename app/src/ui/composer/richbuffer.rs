@@ -55,16 +55,22 @@ const LINK: &str = "link:";
 /// The style tags, in the order the formatting bar shows them.
 pub const STYLES: [&str; 4] = ["bold", "italic", "strike", "code"];
 /// The line kinds, as tag names.
-const BLOCKS: [&str; 8] = [
+const BLOCKS: [&str; 7] = [
     "paragraph",
     "heading1",
     "heading2",
     "heading3",
     "bullet",
     "numbered",
-    "quote",
     "code-block",
 ];
+/// The deepest quote the editor indents for. A line quoted deeper still
+/// keeps its true depth, drawn at this indent.
+const MAX_INDENT: u8 = 6;
+/// A quote depth's tag name starts with this and ends with the depth. A
+/// line carries one of them beside its kind, so a quoted bullet is still a
+/// bullet.
+const QUOTE: &str = "quote";
 
 pub fn block_tag(kind: BlockKind) -> &'static str {
     match kind {
@@ -74,7 +80,6 @@ pub fn block_tag(kind: BlockKind) -> &'static str {
         BlockKind::Heading(_) => "heading3",
         BlockKind::Bullet => "bullet",
         BlockKind::Numbered => "numbered",
-        BlockKind::Quote => "quote",
         BlockKind::Code => "code-block",
     }
 }
@@ -87,7 +92,6 @@ fn block_kind(tag: &str) -> Option<BlockKind> {
         "heading3" => BlockKind::Heading(3),
         "bullet" => BlockKind::Bullet,
         "numbered" => BlockKind::Numbered,
-        "quote" => BlockKind::Quote,
         "code-block" => BlockKind::Code,
         _ => return None,
     })
@@ -134,17 +138,15 @@ pub fn install(buffer: &gtk::TextBuffer) {
             .build());
     }
     add(gtk::TextTag::builder()
-        .name("quote")
-        .left_margin(26)
-        .foreground("#777777")
-        .style(pango::Style::Italic)
-        .build());
-    add(gtk::TextTag::builder()
         .name("code-block")
         .family("monospace")
         .scale(0.94)
         .left_margin(26)
         .build());
+    // After the kinds, so a quoted bullet keeps the quote's margin.
+    for depth in 1..=MAX_INDENT {
+        quote_tag(buffer, depth);
+    }
     add(gtk::TextTag::builder().name(MARKER).editable(false).build());
 }
 
@@ -169,6 +171,7 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
     tag.name().is_some_and(|name| {
         STYLES.contains(&name.as_str())
             || BLOCKS.contains(&name.as_str())
+            || quote_depth(&name).is_some()
             || name == MARKER
             || name.starts_with(LINK)
     })
@@ -247,15 +250,87 @@ pub fn style_before(iter: &gtk::TextIter) -> (Style, Option<String>) {
 
 /// The kind of line `line`.
 pub fn kind_at(buffer: &gtk::TextBuffer, line: i32) -> BlockKind {
-    let Some(start) = buffer.iter_at_line(line) else {
-        return BlockKind::Paragraph;
-    };
-    for tag in start.tags() {
-        if let Some(kind) = tag.name().as_deref().and_then(block_kind) {
-            return kind;
-        }
+    buffer
+        .iter_at_line(line)
+        .map_or(BlockKind::Paragraph, |start| kind_of(&start))
+}
+
+/// The kind of line the character at `iter` carries.
+pub fn kind_of(iter: &gtk::TextIter) -> BlockKind {
+    iter.tags()
+        .iter()
+        .find_map(|tag| tag.name().as_deref().and_then(block_kind))
+        .unwrap_or(BlockKind::Paragraph)
+}
+
+/// The depth a quote tag name stands for.
+fn quote_depth(name: &str) -> Option<u8> {
+    name.strip_prefix(QUOTE)?.parse().ok()
+}
+
+/// How many quotes deep the character at `iter` is.
+pub fn quote_of(iter: &gtk::TextIter) -> u8 {
+    iter.tags()
+        .iter()
+        .filter_map(|tag| quote_depth(&tag.name()?))
+        .max()
+        .unwrap_or(0)
+}
+
+/// How many quotes deep `line` is, 0 for the writer's own words. A line
+/// with no words has no character to carry the tag and reads as 0.
+pub fn quote_at(buffer: &gtk::TextBuffer, line: i32) -> u8 {
+    buffer
+        .iter_at_line(line)
+        .map_or(0, |start| quote_of(&start))
+}
+
+/// The tag for a line `depth` quotes deep, made the first time that depth
+/// is used, if it is quoted at all.
+pub fn quote_tag(buffer: &gtk::TextBuffer, depth: u8) -> Option<gtk::TextTag> {
+    if depth == 0 {
+        return None;
     }
-    BlockKind::Paragraph
+    let name = format!("{QUOTE}{depth}");
+    let table = buffer.tag_table();
+    if let Some(tag) = table.lookup(&name) {
+        return Some(tag);
+    }
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .left_margin(26 * i32::from(depth.min(MAX_INDENT)))
+        .foreground("#777777")
+        .style(pango::Style::Italic)
+        .build();
+    table.add(&tag);
+    // A tag made late outranks the links made before it and would grey a
+    // quoted link; it takes the place after the deepest one made at start.
+    if depth > MAX_INDENT
+        && let Some(last) = table.lookup(&format!("{QUOTE}{MAX_INDENT}"))
+    {
+        tag.set_priority(last.priority() + 1);
+    }
+    Some(tag)
+}
+
+/// Makes `line` `depth` quotes deep, replacing the depth it had.
+pub fn set_quote(buffer: &gtk::TextBuffer, line: i32, depth: u8) {
+    let Some((start, end)) = line_bounds(buffer, line) else {
+        return;
+    };
+    let new = quote_tag(buffer, depth);
+    let mut tags = Vec::new();
+    buffer.tag_table().foreach(|tag| {
+        if tag.name().is_some_and(|name| quote_depth(&name).is_some()) {
+            tags.push(tag.clone());
+        }
+    });
+    for tag in tags {
+        buffer.remove_tag(&tag, &start, &end);
+    }
+    if let Some(tag) = new {
+        buffer.apply_tag(&tag, &start, &end);
+    }
 }
 
 /// The start and end of `line`, whole.
@@ -308,6 +383,8 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
     let Some((start, _)) = line_bounds(buffer, line) else {
         return;
     };
+    // The marker is new text and carries no quote of its own.
+    let quote = quote_at(buffer, line);
     // Out with the old marker, so a bullet does not keep a number.
     let text_at = text_start(buffer, line);
     if text_at.offset() > start.offset() {
@@ -327,6 +404,9 @@ pub fn set_kind(buffer: &gtk::TextBuffer, line: i32, kind: BlockKind) {
     }
     if let Some((start, end)) = line_bounds(buffer, line) {
         buffer.apply_tag_by_name(block_tag(kind), &start, &end);
+    }
+    if quote > 0 {
+        set_quote(buffer, line, quote);
     }
 }
 
@@ -368,12 +448,16 @@ pub fn renumber(buffer: &gtk::TextBuffer, first: i32, last: i32) -> usize {
             line += 1;
             continue;
         }
+        let quote = quote_at(buffer, line);
         let (mut from, mut to) = (start, marker);
         buffer.delete(&mut from, &mut to);
         let mut at = buffer
             .iter_at_line(line)
             .unwrap_or_else(|| buffer.end_iter());
         buffer.insert_with_tags_by_name(&mut at, &wanted, &[MARKER, "numbered"]);
+        if quote > 0 {
+            set_quote(buffer, line, quote);
+        }
         line += 1;
     }
     looked
@@ -438,11 +522,9 @@ pub fn read_line(buffer: &gtk::TextBuffer, anchors: &Anchors, line: i32) -> Opti
         push_text(&mut spans, &text[from..], style, &link);
         iter = next;
     }
-    // The buffer holds a quoted paragraph as a quote and a quoted list
-    // as the list alone, which is what a line in the editor can say.
     Some(Block {
         kind,
-        quoted: kind == BlockKind::Quote,
+        quote: quote_at(buffer, line),
         spans,
     })
 }
@@ -552,6 +634,7 @@ pub fn write(
         {
             buffer.apply_tag_by_name(tag, &start, &end);
         }
+        set_quote(buffer, buffer.line_count() - 1, block.quote);
     }
     buffer.place_cursor(&buffer.start_iter());
 }
@@ -567,7 +650,7 @@ pub fn insert(buffer: &gtk::TextBuffer, body: &RichBody) {
     let mut at = buffer.iter_at_mark(&buffer.get_insert());
     let empty = is_empty_line(buffer, at.line());
     let here = kind_at(buffer, at.line());
-    let mut lines: Vec<(i32, BlockKind)> = Vec::new();
+    let mut lines: Vec<(i32, BlockKind, u8)> = Vec::new();
     for (index, block) in body.blocks.iter().enumerate() {
         if index > 0 {
             buffer.insert(&mut at, "\n");
@@ -577,7 +660,7 @@ pub fn insert(buffer: &gtk::TextBuffer, body: &RichBody) {
         } else {
             block.kind
         };
-        lines.push((at.line(), kind));
+        lines.push((at.line(), kind, block.quote));
         insert_spans(buffer, &mut at, &block.spans, kind);
     }
     // The mark holds the end while the markers go in and move it along.
@@ -587,8 +670,9 @@ pub fn insert(buffer: &gtk::TextBuffer, body: &RichBody) {
         lines.last().map_or(0, |l| l.0),
     );
     let skip = if empty { 0 } else { 1 };
-    for (line, kind) in lines.into_iter().skip(skip) {
+    for (line, kind, depth) in lines.into_iter().skip(skip) {
         set_kind(buffer, line, kind);
+        set_quote(buffer, line, depth);
     }
     renumber(buffer, first, last);
     buffer.place_cursor(&buffer.iter_at_mark(&end));
@@ -659,6 +743,7 @@ pub fn rewrite(
     let last = first + body.blocks.len().max(1) as i32 - 1;
     for (index, block) in body.blocks.iter().enumerate() {
         set_kind(buffer, first + index as i32, block.kind);
+        set_quote(buffer, first + index as i32, block.quote);
     }
     renumber(buffer, first, last);
     buffer.place_cursor(&buffer.iter_at_mark(&end));
@@ -970,7 +1055,18 @@ mod tests {
         if gtk::init().is_err() {
             return;
         }
-        #[cfg(target_os = "linux")]
+        // GTK's win32 backend can end up with no monitors, as under a
+        // disconnected remote session, and gdk_popup_present dereferences
+        // the empty list's missing primary monitor. Any popover crash is
+        // the app's, not the check's, so the checks stop here.
+        let has_monitors = gtk::gdk::Display::default()
+            .map(|display| display.monitors().n_items() > 0)
+            .unwrap_or(false);
+        if !has_monitors {
+            eprintln!("skipping: the display reports no monitors, so GTK checks cannot run");
+            return;
+        }
+        #[cfg(any(target_os = "linux", target_os = "windows"))]
         crate::web::check_scheme_after_last_view_closes();
         crate::ui::conversation::check_custom_theme_accent();
         let context = gtk::glib::MainContext::default();
@@ -997,6 +1093,7 @@ mod tests {
         super::super::editor::checks::run();
         super::super::clipboard::checks::run();
         super::super::spell::checks::run();
+        super::super::recipients::checks::run();
         crate::ui::assistant::checks::run();
         crate::ui::calendar::pager::checks::run();
         crate::ui::calendar::popover::checks::run();
@@ -1031,10 +1128,20 @@ mod tests {
         };
         use std::time::Duration;
 
-        const DIR: &str = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/src/unsubscribe_page/fixtures/"
-        );
+        // A file address on Windows is file:///D:/..., on Unix file:///.
+        fn page_url(name: &str) -> String {
+            let dir = concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/src/unsubscribe_page/fixtures/"
+            )
+            .replace('\\', "/");
+            let slashes = if dir.starts_with('/') {
+                "file://"
+            } else {
+                "file:///"
+            };
+            format!("{slashes}{dir}{name}.html")
+        }
         let pages = [
             (
                 "one_button",
@@ -1071,7 +1178,7 @@ mod tests {
             again: Duration::from_millis(400),
         });
         for (name, written) in pages {
-            let url = format!("file://{DIR}{name}.html");
+            let url = page_url(name);
             let read = glib::MainContext::default()
                 .block_on(browser.load(&url))
                 .unwrap_or_else(|err| panic!("{name}: {err}"));
@@ -1094,7 +1201,7 @@ mod tests {
         // saying "all: no".
         const ME: &str = "david@example.com";
         let read = glib::MainContext::default()
-            .block_on(browser.load(&format!("file://{DIR}in_place.html")))
+            .block_on(browser.load(&page_url("in_place")))
             .expect("in_place loads");
         let Pick::Submit(plan) = pick(&read, ME) else {
             panic!("the rules gave up on in_place: {read:?}");
@@ -1110,7 +1217,7 @@ mod tests {
         // yes in the app's own dialog, so the run answers the page's
         // question with OK, and the page's answer reads as done.
         let read = glib::MainContext::default()
-            .block_on(browser.load(&format!("file://{DIR}asks_first.html")))
+            .block_on(browser.load(&page_url("asks_first")))
             .expect("asks_first loads");
         let Pick::Submit(plan) = pick(&read, ME) else {
             panic!("the rules gave up on asks_first: {read:?}");
@@ -1123,7 +1230,7 @@ mod tests {
         // A page with no form, only a link that reads as leaving. The
         // link is pressed once and the page it leads to is read.
         let read = glib::MainContext::default()
-            .block_on(browser.load(&format!("file://{DIR}link_only.html")))
+            .block_on(browser.load(&page_url("link_only")))
             .expect("link_only loads");
         let Pick::Submit(plan) = pick(&read, ME) else {
             panic!("the rules gave up on link_only: {read:?}");
@@ -1137,7 +1244,7 @@ mod tests {
         // A page whose answer arrives a second after the press, in the
         // same page. The run reads it again rather than calling it
         // unclear.
-        let url = format!("file://{DIR}late_answer.html");
+        let url = page_url("late_answer");
         let ended = glib::MainContext::default().block_on(async {
             let prepared = prepare(&browser, None, &url, ME).await;
             finish(&browser, &prepared).await
@@ -1168,7 +1275,7 @@ mod tests {
         // Lines with text or pictures must retain their quote marks.
         for block in &mut expected.blocks {
             if block.kind == BlockKind::Paragraph && block.spans.is_empty() {
-                block.quoted = false;
+                block.quote = 0;
             }
         }
         assert_eq!(read_back, expected, "{}", read_back.to_markdown());
@@ -1203,13 +1310,16 @@ mod tests {
             read(&buffer, &anchors).to_plain(),
             "1. one\n2. two\n3. three"
         );
-        set_kind(&buffer, 0, BlockKind::Quote);
-        renumber(&buffer, 0, 0);
+        // The quoted item and the writer's own are two lists, each from 1.
+        set_quote(&buffer, 0, 1);
         assert_eq!(
             read(&buffer, &anchors).to_plain(),
-            "> one\n1. two\n2. three"
+            "> 1. one\n1. two\n2. three"
         );
-        assert_eq!(kind_at(&buffer, 0), BlockKind::Quote);
+        assert_eq!(kind_at(&buffer, 0), BlockKind::Numbered);
+        assert_eq!(quote_at(&buffer, 0), 1);
+        set_quote(&buffer, 0, 2);
+        assert_eq!(read(&buffer, &anchors).blocks[0].quote, 2);
     }
 
     fn an_inserted_body_lands_at_the_cursor() {
@@ -1296,10 +1406,12 @@ mod tests {
     fn a_quoted_picture_keeps_its_words() {
         const LOGO: &str = "https://example.invalid/Logo.jpg";
         let (view, buffer, mut anchors) = buffer();
-        let body =
-            RichBody::from_markdown(&format!("> ![Logo]({LOGO})\n> - ![List]({LOGO})\n> # ![Big]({LOGO})"));
+        let body = RichBody::from_markdown(&format!(
+            "> ![Logo]({LOGO})\n> - ![List]({LOGO})\n> # ![Big]({LOGO})"
+        ));
         assert!(
-            body.blocks.iter().all(|block| block.is_quote()),
+            // Blank lines stay unquoted in the model; the writers quote them.
+            body.blocks.iter().filter(|b| !b.is_blank()).all(|block| block.is_quote()),
             "the quote holds the list and the heading too: {}",
             body.to_markdown()
         );

@@ -12,6 +12,10 @@
 //! `adw::Carousel` slides between, so a swipe follows the fingers and
 //! settles on a neighbour.
 
+// windows-gnu's clippy misses that the initializer is already const.
+#![cfg_attr(windows, allow(clippy::missing_const_for_thread_local))]
+
+use crate::ui::safe_popover::safe_popup;
 pub mod agenda;
 pub mod attachments;
 pub mod block;
@@ -802,10 +806,13 @@ impl CalendarView {
     /// at once rather than at the next navigation.
     pub fn preferences_changed(self: &Rc<Self>) {
         self.calendar_sidebar.week_start_changed();
+        self.calendar_sidebar
+            .set_birthdays((self.settings)().show_contact_birthdays);
         self.rebuild_pages();
         self.show_range();
         self.run.fill_all();
-        self.run.read_sidebar(false);
+        self.run.read_sidebar(true);
+        self.run.search(self.search_entry.text().trim());
     }
 
     /// Redraws everything that shows a time after GNOME's clock format
@@ -948,7 +955,7 @@ impl CalendarView {
             }
             closing.popdown();
         });
-        popover.popup();
+        let _ = safe_popup(&popover);
     }
 
     /// Moves `by` ranges forward, or back when negative. One step slides
@@ -2313,14 +2320,15 @@ impl CalendarView {
         if let Some(parent) = self.more.parent()
             && let Some(bounds) = anchor.compute_bounds(&parent)
         {
-            self.more.set_pointing_to(Some(&gdk::Rectangle::new(
+            let rect = gdk::Rectangle::new(
                 bounds.x().round() as i32,
                 bounds.y().round() as i32,
                 bounds.width().round().max(1.0) as i32,
                 bounds.height().round().max(1.0) as i32,
-            )));
+            );
+            self.more.set_pointing_to(Some(&rect));
         }
-        self.more.popup();
+        let _ = safe_popup(&self.more);
     }
 
     /// Sends a guest's answer, with `note` for the organizer. An
@@ -2844,6 +2852,11 @@ impl CalendarView {
     /// when the account allows it.
     fn list_changed(self: &Rc<Self>, change: ListChange) {
         match change {
+            ListChange::Birthdays(on) => {
+                if on != (self.settings)().show_contact_birthdays {
+                    (self.hooks.change)(Change::ShowContactBirthdays(on));
+                }
+            }
             ListChange::Shown {
                 account,
                 calendar,
@@ -2888,6 +2901,25 @@ impl CalendarView {
         });
     }
 
+    fn birthday_accounts(&self) -> Vec<AccountId> {
+        let settings = (self.settings)();
+        self.accounts
+            .borrow()
+            .iter()
+            .filter(|(account, _, _)| {
+                settings.show_contact_birthdays
+                    && (self.core.demo || settings.reads_contacts(&account.email))
+            })
+            .map(|(account, _, _)| account.id)
+            .collect()
+    }
+
+    pub fn contacts_changed(self: &Rc<Self>) {
+        if (self.settings)().show_contact_birthdays {
+            self.preferences_changed();
+        }
+    }
+
     /// Redraws the calendar list and the mini month from what the copy
     /// lists and the busy days of the month `mini`.
     fn show_sidebar(&self, listed: Vec<Listed>, busy: &[Occurrence], mini: Range) {
@@ -2897,6 +2929,12 @@ impl CalendarView {
                 by_key.insert((one.account_id, calendar.id.clone()), calendar.clone());
             }
         }
+        for account in self.birthday_accounts() {
+            let calendar = mailrs_sync::calendar_copy::birthdays::calendar();
+            by_key.insert((account, calendar.id.clone()), calendar);
+        }
+        self.calendar_sidebar
+            .set_birthdays((self.settings)().show_contact_birthdays);
         ensure_tints(by_key.values().map(|c| c.color.as_str()));
         self.calendars.replace(by_key);
         let rows: Vec<(Account, Offers, Withheld, Vec<Calendar>)> = self

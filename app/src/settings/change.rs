@@ -78,6 +78,8 @@ pub enum Change {
     ComposeFormat(ComposeFormat),
     /// Ask before a message that promises a file goes without one.
     CheckAttachments(bool),
+    /// Keep an open message in Drafts as it is written, or only when saved.
+    AutosaveDrafts(bool),
     /// Offer the read receipts senders ask for, or never ask.
     ReadReceipts(ReadReceipts),
     /// Open the composer with Sign on.
@@ -98,6 +100,7 @@ pub enum Change {
     /// The grid the calendar shows.
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
+    ShowContactBirthdays(bool),
     /// The hours and days meetings usually run in.
     WorkingHours(mailrs_domain::calendar::hours::WorkingHours),
     /// Which day the calendar's grids start the week on.
@@ -355,6 +358,7 @@ impl Change {
             Change::UpdateAnnounced(version) => settings.announced_update = Some(version),
             Change::ComposeFormat(format) => settings.compose_format = format,
             Change::CheckAttachments(on) => settings.check_attachments = on,
+            Change::AutosaveDrafts(on) => settings.autosave_drafts = on,
             Change::ReadReceipts(when) => settings.read_receipts = when,
             Change::SignByDefault(on) => settings.sign_by_default = on,
             Change::EncryptWhenPossible(on) => settings.encrypt_when_possible = on,
@@ -379,6 +383,7 @@ impl Change {
             Change::Space(space) => settings.space = space,
             Change::CalendarView(view) => settings.calendar_view = view,
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
+            Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
             Change::WorkingHours(hours) => settings.working_hours = hours,
             Change::WeekStart(week_start) => settings.week_start = week_start,
             Change::CalendarClock(clock) => settings.calendar_clock = clock,
@@ -711,6 +716,9 @@ settable! {
         // The composer reads this as a message goes out, so the assistant
         // has no business turning the warning off.
         check_attachments,
+        // Whether a draft is kept while it is written is the person's
+        // habit to set, not the assistant's.
+        autosave_drafts,
         // Telling a sender their mail was read is the person's call, so
         // the assistant does not turn the question on or off.
         read_receipts,
@@ -757,6 +765,7 @@ settable! {
         // Hiding declined events is the person's own view of the calendar,
         // and so is which space the window opened on.
         show_declined_events,
+        show_contact_birthdays,
         sign_by_default,
         signatures,
         signature_modes,
@@ -973,6 +982,7 @@ impl Effects {
             send_as_checked,
             compose_format,
             check_attachments,
+            autosave_drafts,
             read_receipts,
             sign_by_default,
             encrypt_when_possible,
@@ -986,6 +996,7 @@ impl Effects {
             message_list_width,
             calendar_view,
             show_declined_events,
+            show_contact_birthdays,
             working_hours,
             week_start,
             calendar_clock,
@@ -1031,6 +1042,9 @@ impl Effects {
             send_as_checked,
             compose_format,
             check_attachments,
+            // Each open composer asks for this at its next autosave tick,
+            // so there is nothing for the window to do.
+            autosave_drafts,
             // The run reads this as each message opens.
             read_receipts,
             sign_by_default,
@@ -1113,7 +1127,9 @@ impl Effects {
                 Effect::Theme => *color_scheme != before.color_scheme,
                 Effect::Language => *language != before.language,
                 Effect::Calendar => {
-                    *week_start != before.week_start || *calendar_clock != before.calendar_clock
+                    *week_start != before.week_start
+                        || *calendar_clock != before.calendar_clock
+                        || *show_contact_birthdays != before.show_contact_birthdays
                 }
                 Effect::Translation => {
                     *never_translate != before.never_translate || ai.language != before.ai.language
@@ -1383,6 +1399,38 @@ mod tests {
             assert_eq!(
                 toml::from_str::<Settings>(&saved).unwrap().calendar_clock,
                 clock
+            );
+        }
+    }
+
+    #[test]
+    fn contact_birthdays_persist_and_redraw_only_when_changed() {
+        let mut settings = Settings::default();
+        assert!(!settings.show_contact_birthdays);
+        assert!(
+            !toml::from_str::<Settings>("")
+                .unwrap()
+                .show_contact_birthdays
+        );
+        for on in [true, false] {
+            assert_eq!(
+                Change::ShowContactBirthdays(on)
+                    .apply(&mut settings)
+                    .iter()
+                    .collect::<Vec<_>>(),
+                vec![Effect::Calendar]
+            );
+            assert!(
+                Change::ShowContactBirthdays(on)
+                    .apply(&mut settings)
+                    .is_empty()
+            );
+            let saved = toml::to_string(&settings).unwrap();
+            assert_eq!(
+                toml::from_str::<Settings>(&saved)
+                    .unwrap()
+                    .show_contact_birthdays,
+                on
             );
         }
     }

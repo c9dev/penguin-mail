@@ -140,6 +140,9 @@ pub struct Settings {
     pub compose_format: ComposeFormat,
     /// Ask before sending a message that promises a file and carries none.
     pub check_attachments: bool,
+    /// Keep an open message in Drafts as it is written, so closing the
+    /// window or the laptop early loses nothing.
+    pub autosave_drafts: bool,
     /// Whether a message that asks for a read receipt shows the card that
     /// offers to send one. Never ask leaves every such request unanswered.
     pub read_receipts: ReadReceipts,
@@ -166,6 +169,8 @@ pub struct Settings {
     /// Show events the person said No to, faded and struck through,
     /// rather than leaving them out.
     pub show_declined_events: bool,
+    /// Show a local calendar derived from contact birthdays.
+    pub show_contact_birthdays: bool,
     /// The hours meetings usually run in, and the days they run on: the
     /// Day and Week grid shades what falls outside them, Month shades a
     /// day that is not one of them, and the assistant's free-time tool
@@ -564,6 +569,7 @@ impl Default for Settings {
             send_as_checked: BTreeMap::new(),
             compose_format: ComposeFormat::Rich,
             check_attachments: true,
+            autosave_drafts: true,
             read_receipts: ReadReceipts::Ask,
             sign_by_default: false,
             encrypt_when_possible: false,
@@ -577,6 +583,7 @@ impl Default for Settings {
             message_list_width: None,
             calendar_view: CalendarView::Week,
             show_declined_events: false,
+            show_contact_birthdays: false,
             working_hours: mailrs_domain::calendar::hours::WorkingHours::default(),
             week_start: WeekStart::default(),
             calendar_clock: CalendarClock::default(),
@@ -900,13 +907,15 @@ impl Choice for ColorScheme {
     }
 }
 
-/// What the window shows beside the sidebar: the mail or the calendar.
+/// What the window shows beside the sidebar: the mail, the calendar or the
+/// contacts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Space {
     #[default]
     Mail,
     Calendar,
+    Contacts,
 }
 
 /// Which grid the calendar page shows. Lives here, not in `ui`, because
