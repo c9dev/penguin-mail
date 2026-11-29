@@ -5117,15 +5117,15 @@ msgstr[0] "{account}, {count} mesaj necitit"
 msgstr[1] "{account}, {count} mesaje necitite"
 msgstr[2] "{account}, {count} de mesaje necitite"
 
-#: app/src/tray.rs:189
+#: app/src/tray.rs:202
 msgid "Mark All as Read"
 msgstr "Marchează tot ca citit"
 
-#: app/src/tray.rs:193
+#: app/src/tray.rs:206
 msgid "Open Penguin Mail"
 msgstr "Deschide Penguin Mail"
 
-#: app/src/tray.rs:194 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -5133,30 +5133,30 @@ msgstr "Deschide Penguin Mail"
 msgid "New Message"
 msgstr "Mesaj nou"
 
-#: app/src/tray.rs:195 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
 msgid "Check for Mail"
 msgstr "Verifică corespondența"
 
-#: app/src/tray.rs:200 app/src/update/mod.rs:98
+#: app/src/tray.rs:213 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Instalează actualizarea {version}"
 
-#: app/src/tray.rs:206
+#: app/src/tray.rs:219
 msgid "What's New in {version}"
 msgstr "Noutăți în {version}"
 
-#: app/src/tray.rs:211 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1245 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Caută actualizări"
 
-#: app/src/tray.rs:216 app/src/ui/window.rs:3842
+#: app/src/tray.rs:229 app/src/ui/window.rs:3842
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Ieșire"
 
-#: app/src/tray.rs:228 app/src/tray.rs:266 app/src/tray/windows.rs:179
+#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -14283,7 +14283,7 @@ msgstr[0] "{accounts} va primi o etichetă nouă."
 msgstr[1] "{accounts} va primi etichete noi."
 msgstr[2] "{accounts} va primi etichete noi."
 
-#: sync/src/calendar_copy.rs:1159
+#: sync/src/calendar_copy.rs:1169
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -14291,16 +14291,16 @@ msgstr ""
 "calendarele acestui cont s-au mutat pe alt server, care nu are acest "
 "eveniment"
 
-#: sync/src/calendar_copy.rs:1328 sync/src/calendar_copy.rs:1469
-#: sync/src/calendar_copy.rs:1526
+#: sync/src/calendar_copy.rs:1338 sync/src/calendar_copy.rs:1479
+#: sync/src/calendar_copy.rs:1536
 msgid "deleted elsewhere"
 msgstr "șters în altă parte"
 
-#: sync/src/calendar_copy.rs:1336
+#: sync/src/calendar_copy.rs:1346
 msgid "the calendar is gone"
 msgstr "calendarul nu mai există"
 
-#: sync/src/calendar_copy.rs:2361
+#: sync/src/calendar_copy.rs:2371
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

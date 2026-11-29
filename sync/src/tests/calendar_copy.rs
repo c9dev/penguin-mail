@@ -164,6 +164,25 @@ async fn without_any_calendar_permission_the_refresh_says_so() {
     assert!(matches!(done, Permitted::NeedsPermission));
 }
 
+/// A refresh that fails, such as one met by a revoked sign-in, waits for
+/// the cadence before it tries again instead of failing at every tick.
+#[tokio::test]
+async fn a_failed_refresh_waits_for_the_cadence() {
+    let h = harness().await;
+    h.fake.fail_call("calendar.calendarList.list", 0, mailrs_gmail::GmailError::NeedsReauth);
+    let copy = copy(&h);
+    let accounts = [h.account_id];
+    let lists = || h.fake.usage().calls_to("calendar.calendarList.list");
+    copy.refresh_due(&accounts, NOW, true).await.unwrap();
+    assert_eq!(lists(), 1);
+    copy.refresh_due(&accounts, NOW + 15_000, true).await.unwrap();
+    assert_eq!(lists(), 1, "the next tick leaves the account alone");
+    copy.refresh_due(&accounts, NOW + READ_EVERY_OPEN, true)
+        .await
+        .unwrap();
+    assert_eq!(lists(), 2, "the cadence tries again");
+}
+
 /// A calendar the server lists but refuses to let the account read, as
 /// SmarterMail does with some shared ones, is asked for once per list:
 /// a refusal that repeats every minute would only fill the log.
