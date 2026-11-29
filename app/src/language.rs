@@ -151,8 +151,6 @@ pub fn bind(chosen: &str) {
     let _ = gettextrs::textdomain(DOMAIN);
 }
 
-/// Whether the message locale is `C` or `POSIX`, which translate nothing.
-#[cfg(not(windows))]
 /// Sets `category` to the first UTF-8 locale the system has, for one it
 /// lacks, and says which. gettext reads `LANGUAGE` under any locale but C,
 /// and glibc counts C.UTF-8 as C since 2.35, so an English one comes first
@@ -176,6 +174,8 @@ fn locale_language(var: impl Fn(&str) -> Option<String>) -> Option<String> {
     (!matches!(language, "" | "C" | "POSIX")).then(|| language.to_string())
 }
 
+/// Whether the message locale is `C` or `POSIX`, which translate nothing.
+#[cfg(not(windows))]
 fn messages_locale_is_bare() -> bool {
     let name = unsafe { gettextrs::setlocale(gettextrs::LocaleCategory::LcMessages, "") };
     name.is_none_or(|name| name == b"C" || name == b"POSIX")
