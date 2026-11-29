@@ -166,6 +166,9 @@ pub struct Settings {
     /// One choice for all of them: a per-mailbox key would have to survive
     /// an account signing in again under a new id.
     pub list_sort: mailrs_domain::ListSort,
+    /// The main window's size and whether it was maximized when it closed;
+    /// absent opens at the default size.
+    pub window_size: Option<WindowSize>,
     /// The view the calendar shows: a day, a week, a month or the agenda.
     pub calendar_view: CalendarView,
     /// Show events the person said No to, faded and struck through,
@@ -583,6 +586,7 @@ impl Default for Settings {
             mailbox_width: None,
             message_list_width: None,
             list_sort: mailrs_domain::ListSort::default(),
+            window_size: None,
             calendar_view: CalendarView::Week,
             show_declined_events: false,
             show_contact_birthdays: false,
@@ -592,6 +596,31 @@ impl Default for Settings {
             last_calendar_account: None,
             folded_calendar_accounts: Vec::new(),
         }
+    }
+}
+
+/// What the main window remembers between starts. The position is left out:
+/// Wayland gives an app no way to place its window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowSize {
+    pub width: i32,
+    pub height: i32,
+    pub maximized: bool,
+}
+
+impl WindowSize {
+    /// The window opens at least this big: its own width and height request.
+    pub const LEAST: (i32, i32) = (360, 480);
+
+    /// The size to open at: this one, cut down to fit the monitor so a
+    /// window saved on a large screen is not larger than a small one, and
+    /// never below [`WindowSize::LEAST`].
+    pub fn fit(self, monitor: (i32, i32)) -> (i32, i32) {
+        let (least_width, least_height) = Self::LEAST;
+        (
+            self.width.min(monitor.0).max(least_width),
+            self.height.min(monitor.1).max(least_height),
+        )
     }
 }
 

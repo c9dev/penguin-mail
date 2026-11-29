@@ -32,6 +32,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- The main window reopens at the size you left it, and maximized if it was, cut down to fit the screen.
 - The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.
 - Paste clipboard images into a draft with Paste or Cmd/Ctrl+V, and open attached files from their rows before sending.
 - Deleting a conversation from a smart mailbox asks before also moving matching sent messages to Trash, with a separate remember choice for each smart mailbox.
@@ -44,6 +45,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A mail server that offers special folders but not extended LIST, such as some Dovecot setups, no longer fails every sync with "the server answered something unexpected".
 - When the system lacks the locale the desktop asks for, the app uses another UTF-8 one and still shows its translation, instead of falling back to English with ASCII-only text, which could stop the Flatpak from opening messages.
 - A Microsoft 365 account no longer says it needs more access when Microsoft refuses to show one quarantined message; the rest of the mail keeps syncing.
 - Mail that a Microsoft 365 rule files into a folder you have not opened now arrives, and the folder's unread count follows.
