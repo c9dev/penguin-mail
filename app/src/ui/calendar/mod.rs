@@ -789,6 +789,8 @@ impl CalendarView {
                 .collect(),
         );
 
+        view.calendar_sidebar
+            .set_muted((view.settings)().muted_calendars.into_iter().collect());
         view.build_switch();
         view.rebuild_pages();
         view.show_range();
@@ -2854,6 +2856,19 @@ impl CalendarView {
                 calendar,
                 shown,
             } => self.set_shown(account, calendar, shown),
+            ListChange::Muted {
+                account,
+                calendar,
+                muted,
+            } => {
+                (self.hooks.change)(Change::CalendarMuted {
+                    account,
+                    calendar,
+                    muted,
+                });
+                self.calendar_sidebar
+                    .set_muted((self.settings)().muted_calendars.into_iter().collect());
+            }
             ListChange::Folded { address, folded } => {
                 (self.hooks.change)(Change::CalendarAccountFolded {
                     email: address,

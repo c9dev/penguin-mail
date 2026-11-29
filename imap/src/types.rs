@@ -24,6 +24,9 @@ pub struct Capabilities {
     pub uidplus: bool,
     /// SPECIAL-USE (RFC 6154): LIST marks Sent, Drafts, Trash and the rest.
     pub special_use: bool,
+    /// LIST-EXTENDED (RFC 5258): LIST takes `RETURN (...)`, which asking
+    /// for special uses needs.
+    pub list_extended: bool,
     /// QUOTA (RFC 9208, RFC 2087): GETQUOTAROOT says how full the account is.
     pub quota: bool,
     /// X-GM-EXT-1: Gmail's message and thread ids, labels and raw search.
@@ -41,6 +44,7 @@ impl Capabilities {
             moves: true,
             uidplus: true,
             special_use: true,
+            list_extended: true,
             quota: true,
             gmail: false,
         }
@@ -61,6 +65,7 @@ impl Capabilities {
                 "MOVE" => caps.moves = true,
                 "UIDPLUS" => caps.uidplus = true,
                 "SPECIAL-USE" => caps.special_use = true,
+                "LIST-EXTENDED" => caps.list_extended = true,
                 "QUOTA" => caps.quota = true,
                 "X-GM-EXT-1" => caps.gmail = true,
                 atom if atom.starts_with("QUOTA=") => caps.quota = true,

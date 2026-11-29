@@ -515,6 +515,18 @@ fn done_message(action: &MailAction, count: usize, threaded: bool) -> Option<Str
     })
 }
 
+/// The first monitor's size in logical pixels, which a remembered window
+/// is cut down to. No display or monitor leaves it unbounded.
+fn monitor_size() -> (i32, i32) {
+    gtk::gdk::Display::default()
+        .and_then(|display| display.monitors().item(0))
+        .and_then(|monitor| monitor.downcast::<gtk::gdk::Monitor>().ok())
+        .map_or((i32::MAX, i32::MAX), |monitor| {
+            let area = monitor.geometry();
+            (area.width(), area.height())
+        })
+}
+
 impl MainWindow {
     /// A drag may use spare room, but must not fold away its own divider.
     fn fit_column_width(&self, column: crate::settings::MailColumn, width: i32) -> i32 {
@@ -992,14 +1004,17 @@ impl MainWindow {
             stack.set_vexpand(true);
             let toasts = adw::ToastOverlay::new();
             toasts.set_child(Some(&content));
+            let remembered = settings.window_size;
+            let (width, height) = remembered.map_or((1320, 840), |size| size.fit(monitor_size()));
             let window = adw::Window::builder()
                 .title(if app.core.demo {
                     gettext("Penguin Mail (Demo)")
                 } else {
                     gettext("Penguin Mail")
                 })
-                .default_width(1320)
-                .default_height(840)
+                .default_width(width)
+                .default_height(height)
+                .maximized(remembered.is_some_and(|size| size.maximized))
                 .width_request(360)
                 .height_request(480)
                 .content(&toasts)
@@ -1299,6 +1314,9 @@ impl MainWindow {
         window
             .conversation
             .set_zoom(app.settings_with(|s| s.text_size.zoom()));
+        window
+            .conversation
+            .set_hidden_lists(app.settings_with(|s| s.hidden_list_notices.clone()));
         app.unread()
             .show_in(Box::new(ShownCounts(Rc::downgrade(&window))));
         window.refresh_accounts(Reload::Yes);
@@ -1968,6 +1986,13 @@ impl MainWindow {
                 }
             }
             Action::Unsubscribe => self.unsubscribe(Rc::clone(view)),
+            Action::HideListNotice => {
+                if let (Some(email), Some(app)) =
+                    (view.find(OpenThread::list_sender), self.app.upgrade())
+                {
+                    app.change_settings(Change::HideListNotice { email });
+                }
+            }
             Action::LoadImages => self.load_images_once(view),
             Action::SaveAttachment { message_id, index } => {
                 self.save_attachment_from(view, message_id, index)
@@ -3781,6 +3806,16 @@ impl MainWindow {
             if let (Some(win), Some(app)) =
                 (weak.upgrade(), weak.upgrade().and_then(|w| w.app.upgrade()))
             {
+                // A maximized window keeps its unmaximized default size,
+                // so the next start can come back from maximized too.
+                let (width, height) = win.window.default_size();
+                app.change_settings(crate::settings::Change::WindowSize(
+                    crate::settings::WindowSize {
+                        width,
+                        height,
+                        maximized: win.window.is_maximized(),
+                    },
+                ));
                 win.dock_assistant(false);
                 win.conversation.stop_rendering();
                 win.previews.forget_decrypted();
@@ -4495,6 +4530,11 @@ impl MainWindow {
                     view.set_toolbar(settings.toolbar.as_deref());
                 }
             }
+            Effect::ListNotices => {
+                for view in self.views() {
+                    view.set_hidden_lists(settings.hidden_list_notices.clone());
+                }
+            }
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());
@@ -4513,6 +4553,14 @@ impl MainWindow {
             Effect::Theme => {}
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
+                // The View menu's check follows the Preferences switch.
+                if let Some(action) = self
+                    .actions
+                    .lookup_action("show-declined-events")
+                    .and_downcast::<gio::SimpleAction>()
+                {
+                    action.set_state(&self.settings().show_declined_events.to_variant());
+                }
                 self.calendar.preferences_changed();
                 self.refresh_next_event();
             }

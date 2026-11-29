@@ -402,6 +402,12 @@ pub enum ListChange {
         calendar: String,
         color: Option<String>,
     },
+    /// Muted a calendar's event reminders, or turned them back on.
+    Muted {
+        account: AccountId,
+        calendar: String,
+        muted: bool,
+    },
     /// Folded an account's calendars under its heading, or opened them.
     Folded {
         address: String,
@@ -490,6 +496,8 @@ pub struct CalendarSidebar {
     /// The accounts, by lower-case address, whose calendars sit folded
     /// under their heading.
     folded: Rc<RefCell<HashSet<String>>>,
+    /// The calendars whose reminders are muted, as `settings::muted_key`.
+    muted: RefCell<HashSet<String>>,
     on_date: Rc<OnDate>,
     on_change: Rc<OnChange>,
     on_grant: Rc<OnGrant>,
@@ -767,6 +775,7 @@ impl CalendarSidebar {
             waiting_list,
             waiting_shown,
             folded: Rc::new(RefCell::new(HashSet::new())),
+            muted: RefCell::new(HashSet::new()),
             on_date,
             on_change,
             on_grant,
@@ -962,6 +971,14 @@ impl CalendarSidebar {
     /// address, before the first [`Self::show`] builds the list.
     pub fn set_folded(&self, folded: HashSet<String>) {
         self.folded.replace(folded);
+    }
+
+    /// Sets the muted calendars and redraws the list, so each row's menu
+    /// offers the other choice.
+    pub fn set_muted(&self, muted: HashSet<String>) {
+        if self.muted.replace(muted.clone()) != muted {
+            self.rebuild_calendar_list(&self.listed.borrow());
+        }
     }
 
     /// Redraws the mini month around `selected` alone.
@@ -1209,6 +1226,9 @@ impl CalendarSidebar {
                 calendar,
                 account.changeable,
                 account.subscribes,
+                self.muted
+                    .borrow()
+                    .contains(&crate::settings::muted_key(account_id, &calendar.id)),
             ))
             .css_classes(["flat", "circular", "calendar-options"])
             .valign(gtk::Align::Center)
@@ -1387,6 +1407,23 @@ fn list_actions(on_change: &Rc<OnChange>) -> gio::SimpleActionGroup {
         });
         actions.add_action(&action);
     }
+    let mute = gio::SimpleAction::new(
+        "mute",
+        Some(glib::VariantTy::new("(xsb)").expect("a valid type")),
+    );
+    let on_mute = Rc::clone(on_change);
+    mute.connect_activate(move |_, target| {
+        if let Some((account, calendar, muted)) =
+            target.and_then(|t| t.get::<(AccountId, String, bool)>())
+        {
+            on_mute(ListChange::Muted {
+                account,
+                calendar,
+                muted,
+            });
+        }
+    });
+    actions.add_action(&mute);
     let color = gio::SimpleAction::new(
         "color",
         Some(glib::VariantTy::new("(xss)").expect("a valid type")),
@@ -1515,6 +1552,7 @@ fn calendar_menu(
     calendar: &Calendar,
     changeable: bool,
     subscribes: bool,
+    muted: bool,
 ) -> gio::Menu {
     let items = row_menu(calendar, changeable, subscribes);
     let target = (account_id, calendar.id.as_str()).to_variant();
@@ -1523,6 +1561,18 @@ fn calendar_menu(
     let hide = gio::MenuItem::new(Some(&gettext("Hide from the List")), None);
     hide.set_action_and_target_value(Some("calendars.hide"), Some(&target));
     menu.append_item(&hide);
+    let mute = gio::MenuItem::new(
+        Some(&match muted {
+            true => gettext("Unmute Reminders"),
+            false => gettext("Mute Reminders"),
+        }),
+        None,
+    );
+    mute.set_action_and_target_value(
+        Some("calendars.mute"),
+        Some(&(account_id, calendar, !muted).to_variant()),
+    );
+    menu.append_item(&mute);
     let colors = gio::Menu::new();
     for (index, (hex, _)) in crate::ui::LABEL_COLORS.iter().enumerate() {
         let entry = gio::MenuItem::new(Some(&crate::ui::label_color_name(index)), None);
