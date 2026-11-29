@@ -278,20 +278,14 @@ brew tap c9dev/penguin-mail
 brew install c9dev/penguin-mail/penguin-mail
 ```
 
-That puts `penguin-mail` on the PATH and keeps the app at
-`$(brew --prefix)/libexec/Penguin Mail.app`.
+That puts `Penguin Mail.app` in Applications and `penguin-mail` on the
+PATH.
 
 The build is not notarized, so macOS blocks the first launch. Clear
 its quarantine attribute once and it opens normally:
 
 ```sh
-xattr -cr "$(brew --prefix)/libexec/Penguin Mail.app"
-```
-
-To put the app in Applications:
-
-```sh
-cp -R "$(brew --prefix)/libexec/Penguin Mail.app" /Applications/
+xattr -cr "/Applications/Penguin Mail.app"
 ```
 
 `brew upgrade penguin-mail` brings each new version, and
