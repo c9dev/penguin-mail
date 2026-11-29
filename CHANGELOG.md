@@ -8,6 +8,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - Add to Calendar in a calendar file's window no longer opens the window again, and files from booking sites whose events carry no id can be added.
+- A reply to a reply keeps every level of quoting after "•••" opens the earlier messages, and a list in a quoted message stays quoted.
+- Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.
+- Clicking a link on a calendar event now closes the event's window once the browser or the meeting app opens, instead of leaving it open over the calendar.
+- Microsoft 365 messages open when Outlook asks the app to slow down, instead of staying blank.
+- Moving or renaming a folder keeps its Favorites and order, and the app no longer stops showing new mail and other changes afterwards until it restarts.
 - On macOS, Command+C copies selected message text, and the Copy menu item shows its shortcut.
 - A recipient chip no longer runs its background past its Remove button when a longer chip sits beside it.
 - Large unread counts are centered and easier to read on the inbox categories and the Mail and Calendar switch.
@@ -20,6 +25,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - The smart mailbox folder picker shows readable folder names in a wider list.
 - Favorites stay visible when their account is collapsed, and folder moves respect the customized order.
+
+### Improved
+
+- The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.
 
 ### New
 

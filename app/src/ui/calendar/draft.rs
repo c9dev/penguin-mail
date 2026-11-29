@@ -172,6 +172,12 @@ pub struct Draft {
 }
 
 impl Draft {
+    /// The zone the event's times are read in: its own, or the reader's
+    /// when its own is not one this app knows.
+    pub fn shown_zone(&self) -> Tz {
+        self.zone.parse().unwrap_or(self.view_zone)
+    }
+
     /// A new event on `calendar`, from `start` to `end`.
     pub fn new(
         account_id: AccountId,
@@ -2054,6 +2060,15 @@ mod tests {
             order,
             ["Personal", "Birthdays", "Family", "Work", "Design team"]
         );
+    }
+
+    #[test]
+    fn an_unknown_zone_shows_as_the_one_its_times_are_read_in() {
+        let mut draft = Draft::new(1, &personal(), at(23, 9, 0), at(23, 10, 0), Lisbon);
+        draft.zone = "America/New_York".into();
+        assert_eq!(draft.shown_zone().name(), "America/New_York");
+        draft.zone = "Pacific Standard Time".into();
+        assert_eq!(draft.shown_zone(), Lisbon);
     }
 
     #[test]
