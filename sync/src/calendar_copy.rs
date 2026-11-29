@@ -425,8 +425,15 @@ impl<A: Accounts> CalendarCopy<A> {
                 // One account's trouble, such as one not yet running, one
                 // signed out or one just removed, must not stop the
                 // accounts after it from being read.
+                // The failed read counts as a read, so it comes round again
+                // at the cadence, not at every 15-second tick: a revoked
+                // sign-in would otherwise fail, and log, four times a minute.
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not refresh the calendar copy");
+                    self.last_read
+                        .lock()
+                        .expect("copy poisoned")
+                        .insert(account_id, now);
                 }
             }
         }
