@@ -2744,7 +2744,7 @@ msgstr "Archivieren"
 msgid "Mark as Read"
 msgstr "Als gelesen markieren"
 
-#: app/src/notify.rs:63 app/src/ui/calendar/manage.rs:340
+#: app/src/notify.rs:63 app/src/ui/calendar/manage.rs:344
 #: app/src/ui/calendar/popover.rs:218 app/src/ui/calendar/popover.rs:220
 #: app/src/ui/calendar/popover.rs:765 app/src/ui/calendar/scope.rs:151
 #: app/src/ui/conversation.rs:612 app/src/ui/hide_my_email.rs:574
@@ -4615,7 +4615,7 @@ msgstr "Kleiner als {size}"
 msgid "Larger than {size}"
 msgstr "Größer als {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:969
+#: app/src/rules.rs:251 app/src/settings/mod.rs:974
 msgid "All mail"
 msgstr "Alle E-Mails"
 
@@ -4717,232 +4717,232 @@ msgstr "Auf diesem Rechner, solange Penguin Mail geöffnet ist"
 msgid "On the server"
 msgstr "Auf dem Server"
 
-#: app/src/settings/mod.rs:234 app/src/settings/mod.rs:443
-#: app/src/settings/mod.rs:879 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:238 app/src/settings/mod.rs:447
+#: app/src/settings/mod.rs:884 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1185
 msgid "Off"
 msgstr "Aus"
 
-#: app/src/settings/mod.rs:235
+#: app/src/settings/mod.rs:239
 msgid "Local Server"
 msgstr "Lokaler Server"
 
-#: app/src/settings/mod.rs:236
+#: app/src/settings/mod.rs:240
 msgid "Anthropic API"
 msgstr "Anthropic-API"
 
-#: app/src/settings/mod.rs:237
+#: app/src/settings/mod.rs:241
 msgid "Claude Subscription"
 msgstr "Claude-Abonnement"
 
-#: app/src/settings/mod.rs:262 app/src/ui/window.rs:3814
+#: app/src/settings/mod.rs:266 app/src/ui/window.rs:3814
 #: app/src/ui/window.rs:3903
 msgid "Assistant"
 msgstr "Assistent"
 
-#: app/src/settings/mod.rs:263 app/src/ui/preferences.rs:233
+#: app/src/settings/mod.rs:267 app/src/ui/preferences.rs:233
 msgid "Translation"
 msgstr "Übersetzung"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:267
+#: app/src/settings/mod.rs:271
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Abbestellen"
 
-#: app/src/settings/mod.rs:273
+#: app/src/settings/mod.rs:277
 msgid "Answers questions and acts on your mail"
 msgstr "Beantwortet Fragen und bearbeitet Ihre E-Mails"
 
-#: app/src/settings/mod.rs:274
+#: app/src/settings/mod.rs:278
 msgid "Translates a message when you ask"
 msgstr "Übersetzt eine Nachricht, wenn Sie darum bitten"
 
-#: app/src/settings/mod.rs:276
+#: app/src/settings/mod.rs:280
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Liest die Abmeldeseite eines Newsletters, wenn die Regeln nicht weiterhelfen"
 
-#: app/src/settings/mod.rs:314
+#: app/src/settings/mod.rs:318
 msgid "Same as the Assistant"
 msgstr "Wie der Assistent"
 
-#: app/src/settings/mod.rs:444
+#: app/src/settings/mod.rs:448
 msgid "Claude's own only"
 msgstr "Nur Claudes eigene"
 
-#: app/src/settings/mod.rs:445
+#: app/src/settings/mod.rs:449
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:446
+#: app/src/settings/mod.rs:450
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:447
+#: app/src/settings/mod.rs:451
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:628
+#: app/src/settings/mod.rs:633
 msgid "Rich text"
 msgstr "Formatierter Text"
 
-#: app/src/settings/mod.rs:629
+#: app/src/settings/mod.rs:634
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:648 app/src/settings/mod.rs:670
+#: app/src/settings/mod.rs:653 app/src/settings/mod.rs:675
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: app/src/settings/mod.rs:649 app/src/ui/calendar/editor.rs:2161
+#: app/src/settings/mod.rs:654 app/src/ui/calendar/editor.rs:2161
 msgid "Monday"
 msgstr "Montag"
 
-#: app/src/settings/mod.rs:650 app/src/ui/calendar/editor.rs:2167
+#: app/src/settings/mod.rs:655 app/src/ui/calendar/editor.rs:2167
 msgid "Sunday"
 msgstr "Sonntag"
 
-#: app/src/settings/mod.rs:671
+#: app/src/settings/mod.rs:676
 msgid "12-hour (AM/PM)"
 msgstr "12 Stunden (AM/PM)"
 
-#: app/src/settings/mod.rs:672
+#: app/src/settings/mod.rs:677
 msgid "24-hour"
 msgstr "24 Stunden"
 
-#: app/src/settings/mod.rs:710
+#: app/src/settings/mod.rs:715
 msgid "When opened"
 msgstr "Beim Öffnen"
 
-#: app/src/settings/mod.rs:711
+#: app/src/settings/mod.rs:716
 msgid "After 2 seconds"
 msgstr "Nach 2 Sekunden"
 
-#: app/src/settings/mod.rs:712
+#: app/src/settings/mod.rs:717
 msgid "Only when I choose"
 msgstr "Nur wenn ich es wähle"
 
-#: app/src/settings/mod.rs:728 app/src/settings/mod.rs:746
+#: app/src/settings/mod.rs:733 app/src/settings/mod.rs:751
 msgid "Ask each time"
 msgstr "Jedes Mal fragen"
 
-#: app/src/settings/mod.rs:729
+#: app/src/settings/mod.rs:734
 msgid "Always load"
 msgstr "Immer laden"
 
-#: app/src/settings/mod.rs:747
+#: app/src/settings/mod.rs:752
 msgid "Never ask"
 msgstr "Nie fragen"
 
-#: app/src/settings/mod.rs:774
+#: app/src/settings/mod.rs:779
 msgid "No Preview"
 msgstr "Keine Vorschau"
 
-#: app/src/settings/mod.rs:775
+#: app/src/settings/mod.rs:780
 msgid "1 Line"
 msgstr "1 Zeile"
 
-#: app/src/settings/mod.rs:776
+#: app/src/settings/mod.rs:781
 msgid "2 Lines"
 msgstr "2 Zeilen"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:808
 msgid "Short (80 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:809
 msgid "Medium (140 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:810
 msgid "Long (280 Characters)"
 msgstr ""
 
-#: app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:844
 msgid "Small"
 msgstr "Klein"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:845
 msgid "Default"
 msgstr "Standard"
 
-#: app/src/settings/mod.rs:841
+#: app/src/settings/mod.rs:846
 msgid "Large"
 msgstr "Groß"
 
-#: app/src/settings/mod.rs:842
+#: app/src/settings/mod.rs:847
 msgid "Larger"
 msgstr "Größer"
 
-#: app/src/settings/mod.rs:880
+#: app/src/settings/mod.rs:885
 msgid "5 seconds"
 msgstr "5 Sekunden"
 
-#: app/src/settings/mod.rs:881
+#: app/src/settings/mod.rs:886
 msgid "10 seconds"
 msgstr "10 Sekunden"
 
-#: app/src/settings/mod.rs:882
+#: app/src/settings/mod.rs:887
 msgid "20 seconds"
 msgstr "20 Sekunden"
 
-#: app/src/settings/mod.rs:883
+#: app/src/settings/mod.rs:888
 msgid "30 seconds"
 msgstr "30 Sekunden"
 
-#: app/src/settings/mod.rs:900
+#: app/src/settings/mod.rs:905
 msgid "Follow system"
 msgstr "Systemeinstellung folgen"
 
-#: app/src/settings/mod.rs:901
+#: app/src/settings/mod.rs:906
 msgid "Light"
 msgstr "Hell"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:907
 msgid "Dark"
 msgstr "Dunkel"
 
-#: app/src/settings/mod.rs:938
+#: app/src/settings/mod.rs:943
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Jede Sekunde"
 msgstr[1] "Alle {count} Sekunden"
 
-#: app/src/settings/mod.rs:946
+#: app/src/settings/mod.rs:951
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Jede Minute"
 msgstr[1] "Alle {count} Minuten"
 
-#: app/src/settings/mod.rs:963
+#: app/src/settings/mod.rs:968
 msgid "2 weeks"
 msgstr "2 Wochen"
 
-#: app/src/settings/mod.rs:964
+#: app/src/settings/mod.rs:969
 msgid "30 days"
 msgstr "30 Tage"
 
-#: app/src/settings/mod.rs:965
+#: app/src/settings/mod.rs:970
 msgid "90 days"
 msgstr "90 Tage"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:971
 msgid "1 year"
 msgstr "1 Jahr"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:972
 msgid "2 years"
 msgstr "2 Jahre"
 
-#: app/src/settings/mod.rs:968
+#: app/src/settings/mod.rs:973
 msgid "5 years"
 msgstr "5 Jahre"
 
-#: app/src/settings/mod.rs:990
+#: app/src/settings/mod.rs:995
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4951,21 +4951,21 @@ msgstr ""
 "Speicherplatz und Arbeitsspeicher, und ältere E-Mails werden im Hintergrund "
 "heruntergeladen."
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:997
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Alles in Ihrem Posteingang bleibt ebenfalls, und ältere E-Mails bleiben "
 "durchsuchbar"
 
-#: app/src/settings/mod.rs:999
+#: app/src/settings/mod.rs:1004
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1000
+#: app/src/settings/mod.rs:1005
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1001
+#: app/src/settings/mod.rs:1006
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -5341,8 +5341,8 @@ msgstr "Link kopieren"
 
 #: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
 #: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:365
-#: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:290
-#: app/src/ui/calendar/manage.rs:440 app/src/ui/calendar/manage.rs:491
+#: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
+#: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
 #: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
 #: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
@@ -5487,7 +5487,7 @@ msgid "Not Now"
 msgstr "Nicht jetzt"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
-#: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
+#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
 msgid "Grant Access"
@@ -5593,8 +5593,8 @@ msgstr ""
 "Ein CalDAV-Server, etwa Nextcloud. Wo er die Bestätigung in zwei Schritten "
 "verwendet, erstellen Sie ein App-Passwort für Penguin Mail."
 
-#: app/src/ui/add_account.rs:1841 app/src/ui/calendar/sidebar.rs:1493
-#: app/src/ui/calendar/sidebar.rs:1504
+#: app/src/ui/add_account.rs:1841 app/src/ui/calendar/sidebar.rs:1530
+#: app/src/ui/calendar/sidebar.rs:1541
 msgid "Add Calendar"
 msgstr "Kalender hinzufügen"
 
@@ -5637,7 +5637,7 @@ msgstr "Ihr Passwort wurde nicht gesendet."
 msgid "Looking Up…"
 msgstr "Suche läuft …"
 
-#: app/src/ui/add_account.rs:3710 app/src/ui/calendar/sidebar.rs:1312
+#: app/src/ui/add_account.rs:3710 app/src/ui/calendar/sidebar.rs:1332
 msgid "Sign In Again"
 msgstr "Erneut anmelden"
 
@@ -6013,7 +6013,7 @@ msgstr ""
 "Stellen Sie NAME=Wert für die Umgebung voran. Eine URL erreicht einen Server "
 "über HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:407
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
 #: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
@@ -6060,7 +6060,7 @@ msgstr "Testen"
 msgid "Save"
 msgstr "Speichern"
 
-#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:570
+#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:574
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -6837,8 +6837,8 @@ msgstr "Privat"
 msgid "Only people who can change this calendar see the details"
 msgstr "Nur Personen, die diesen Kalender ändern können, sehen die Details"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:415
-#: app/src/ui/calendar/sidebar.rs:1544 app/src/ui/sidebar.rs:2278
+#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
+#: app/src/ui/calendar/sidebar.rs:1594 app/src/ui/sidebar.rs:2278
 #: app/src/ui/sidebar.rs:2579
 msgid "Color"
 msgstr "Farbe"
@@ -6851,7 +6851,7 @@ msgstr "Kalenderfarbe"
 msgid "Add Google Meet"
 msgstr "Google Meet hinzufügen"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2444
+#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2446
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Termin"
@@ -7173,47 +7173,47 @@ msgstr[1] ""
 msgid "A calendar of your own on {account}, on every device."
 msgstr "Ein eigener Kalender in {account}, auf allen Geräten."
 
-#: app/src/ui/calendar/manage.rs:156
+#: app/src/ui/calendar/manage.rs:157
 msgid "Could not change the calendar list: {reason}"
 msgstr "Die Kalenderliste konnte nicht geändert werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:166 app/src/ui/window/organize.rs:270
+#: app/src/ui/calendar/manage.rs:167 app/src/ui/window/organize.rs:270
 msgid "Could not change the color: {reason}"
 msgstr "Die Farbe konnte nicht geändert werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:282
+#: app/src/ui/calendar/manage.rs:286
 msgid "Rename Calendar"
 msgstr "Kalender umbenennen"
 
-#: app/src/ui/calendar/manage.rs:287 app/src/ui/calendar/manage.rs:410
+#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:414
 msgid "Calendar name"
 msgstr "Kalendername"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/window/organize.rs:128
+#: app/src/ui/calendar/manage.rs:295 app/src/ui/window/organize.rs:128
 msgid "Rename"
 msgstr "Umbenennen"
 
-#: app/src/ui/calendar/manage.rs:312
+#: app/src/ui/calendar/manage.rs:316
 msgid "Could not rename the calendar: {reason}"
 msgstr "Der Kalender konnte nicht umbenannt werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:336
+#: app/src/ui/calendar/manage.rs:340
 msgid "Delete “{calendar}”?"
 msgstr "„{calendar}“ löschen?"
 
-#: app/src/ui/calendar/manage.rs:348
+#: app/src/ui/calendar/manage.rs:352
 msgid "Deleted “{calendar}”"
 msgstr "„{calendar}“ gelöscht"
 
-#: app/src/ui/calendar/manage.rs:355
+#: app/src/ui/calendar/manage.rs:359
 msgid "Could not delete the calendar: {reason}"
 msgstr "Der Kalender konnte nicht gelöscht werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:373
+#: app/src/ui/calendar/manage.rs:377
 msgid "Unsubscribe from “{calendar}”?"
 msgstr "„{calendar}“ abbestellen?"
 
-#: app/src/ui/calendar/manage.rs:377
+#: app/src/ui/calendar/manage.rs:381
 msgid ""
 "It leaves your calendar list in Google Calendar on every device. You can "
 "subscribe to it again later."
@@ -7221,35 +7221,35 @@ msgstr ""
 "Er verschwindet auf allen Geräten aus Ihrer Kalenderliste in Google "
 "Kalender. Sie können ihn später wieder abonnieren."
 
-#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:457
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:457
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Abbestellen"
 
-#: app/src/ui/calendar/manage.rs:390
+#: app/src/ui/calendar/manage.rs:394
 msgid "Could not unsubscribe: {reason}"
 msgstr "Abbestellen fehlgeschlagen: {reason}"
 
-#: app/src/ui/calendar/manage.rs:403
+#: app/src/ui/calendar/manage.rs:407
 msgid "New Calendar"
 msgstr "Neuer Kalender"
 
-#: app/src/ui/calendar/manage.rs:441 app/src/ui/hide_my_email.rs:701
+#: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:701
 #: app/src/ui/rules.rs:529 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
 msgid "Create"
 msgstr "Erstellen"
 
-#: app/src/ui/calendar/manage.rs:465
+#: app/src/ui/calendar/manage.rs:469
 msgid "Could not make the calendar: {reason}"
 msgstr "Der Kalender konnte nicht erstellt werden: {reason}"
 
-#: app/src/ui/calendar/manage.rs:476
+#: app/src/ui/calendar/manage.rs:480
 msgid "Subscribe to Calendar"
 msgstr "Kalender abonnieren"
 
-#: app/src/ui/calendar/manage.rs:478
+#: app/src/ui/calendar/manage.rs:482
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -7259,41 +7259,41 @@ msgstr ""
 "https oder webcal. Google Kalender ruft ihn ab dann ab und zeigt ihn auf "
 "allen Geräten an. Sie können ihn lesen, aber nicht ändern."
 
-#: app/src/ui/calendar/manage.rs:488
+#: app/src/ui/calendar/manage.rs:492
 msgid "Calendar address"
 msgstr "Kalenderadresse"
 
-#: app/src/ui/calendar/manage.rs:492
+#: app/src/ui/calendar/manage.rs:496
 msgid "Subscribe"
 msgstr "Abonnieren"
 
-#: app/src/ui/calendar/manage.rs:515
+#: app/src/ui/calendar/manage.rs:519
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Abonniert. Die Termine erscheinen, sobald Google Kalender die Adresse "
 "gelesen hat."
 
-#: app/src/ui/calendar/manage.rs:517
+#: app/src/ui/calendar/manage.rs:521
 msgid "Could not subscribe: {reason}"
 msgstr "Abonnieren fehlgeschlagen: {reason}"
 
-#: app/src/ui/calendar/manage.rs:530
+#: app/src/ui/calendar/manage.rs:534
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Gesetzliche Feiertage aus Google Kalender, hinzugefügt zu {account}."
 
-#: app/src/ui/calendar/manage.rs:543
+#: app/src/ui/calendar/manage.rs:547
 msgid "Holiday Calendars"
 msgstr "Feiertagskalender"
 
-#: app/src/ui/calendar/manage.rs:558
+#: app/src/ui/calendar/manage.rs:562
 msgid "Added"
 msgstr "Hinzugefügt"
 
-#: app/src/ui/calendar/manage.rs:576
+#: app/src/ui/calendar/manage.rs:580
 msgid "Add holidays in {region}"
 msgstr "Feiertage in {region} hinzufügen"
 
-#: app/src/ui/calendar/manage.rs:594
+#: app/src/ui/calendar/manage.rs:598
 msgid "Could not add the holidays: {reason}"
 msgstr "Die Feiertage konnten nicht hinzugefügt werden: {reason}"
 
@@ -7302,7 +7302,7 @@ msgid "View"
 msgstr "Ansicht"
 
 #: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
-#: app/src/ui/calendar/mod.rs:2429
+#: app/src/ui/calendar/mod.rs:2431
 msgid "New Event (N)"
 msgstr "Neuer Termin (N)"
 
@@ -7331,68 +7331,68 @@ msgstr "Kalender durchsuchen"
 msgid "Loading older events"
 msgstr "Ältere Termine werden geladen"
 
-#: app/src/ui/calendar/mod.rs:942 app/src/ui/window/shortcuts.rs:580
+#: app/src/ui/calendar/mod.rs:944 app/src/ui/window/shortcuts.rs:580
 msgid "Go to date"
 msgstr "Gehe zu Datum"
 
-#: app/src/ui/calendar/mod.rs:1384
+#: app/src/ui/calendar/mod.rs:1386
 msgid "Moved “{title}”"
 msgstr "„{title}“ verschoben"
 
-#: app/src/ui/calendar/mod.rs:1385
+#: app/src/ui/calendar/mod.rs:1387
 msgid "Could not move the event: {reason}"
 msgstr "Der Termin konnte nicht verschoben werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:1516
+#: app/src/ui/calendar/mod.rs:1518
 msgid "All-day events"
 msgstr "Ganztägige Termine"
 
-#: app/src/ui/calendar/mod.rs:1518
+#: app/src/ui/calendar/mod.rs:1520
 msgid "All-day"
 msgstr "Ganztägig"
 
-#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3106
+#: app/src/ui/calendar/mod.rs:1825 app/src/ui/calendar/mod.rs:3121
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/calendar/words.rs:412
 #: app/src/ui/preferences.rs:1426 app/src/ui/preferences.rs:1614
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2146
+#: app/src/ui/calendar/mod.rs:2148
 msgid "Removed “{title}” from your calendar"
 msgstr "„{title}“ aus Ihrem Kalender entfernt"
 
-#: app/src/ui/calendar/mod.rs:2147
+#: app/src/ui/calendar/mod.rs:2149
 msgid "Deleted “{title}”"
 msgstr "„{title}“ gelöscht"
 
-#: app/src/ui/calendar/mod.rs:2160
+#: app/src/ui/calendar/mod.rs:2162
 msgid "Could not delete the event: {reason}"
 msgstr "Der Termin konnte nicht gelöscht werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2213 app/src/ui/composer/mod.rs:1504
+#: app/src/ui/calendar/mod.rs:2215 app/src/ui/composer/mod.rs:1504
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:244 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:462
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: app/src/ui/calendar/mod.rs:2370
+#: app/src/ui/calendar/mod.rs:2372
 msgid "Could not send your answer: {reason}"
 msgstr "Ihre Antwort konnte nicht gesendet werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2433
+#: app/src/ui/calendar/mod.rs:2435
 msgid "None of your calendars take new events"
 msgstr "Keiner Ihrer Kalender nimmt neue Termine an"
 
-#: app/src/ui/calendar/mod.rs:2445 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2447 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Fokuszeit"
 
-#: app/src/ui/calendar/mod.rs:2446 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2448 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Abwesenheit"
 
-#: app/src/ui/calendar/mod.rs:2815
+#: app/src/ui/calendar/mod.rs:2817
 msgid "Could not save the event: {reason}"
 msgstr "Der Termin konnte nicht gespeichert werden: {reason}"
 
@@ -7520,7 +7520,7 @@ msgstr "Kalender: {name}"
 msgid "%A %-d"
 msgstr "%A, %-d."
 
-#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:979
+#: app/src/ui/calendar/range.rs:115 app/src/ui/calendar/sidebar.rs:996
 msgid "%B %Y"
 msgstr "%B %Y"
 
@@ -7654,132 +7654,140 @@ msgstr "Nächste Woche"
 msgid "Previous Week"
 msgstr "Vorherige Woche"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:610
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:618
 msgid "Next Month"
 msgstr "Nächster Monat"
 
-#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:609
+#: app/src/ui/calendar/shown.rs:114 app/src/ui/calendar/sidebar.rs:617
 msgid "Previous Month"
 msgstr "Vorheriger Monat"
 
-#: app/src/ui/calendar/sidebar.rs:692 app/src/ui/calendar/sidebar.rs:696
+#: app/src/ui/calendar/sidebar.rs:700 app/src/ui/calendar/sidebar.rs:704
 msgid "Birthdays"
 msgstr "Geburtstage"
 
-#: app/src/ui/calendar/sidebar.rs:714
+#: app/src/ui/calendar/sidebar.rs:722
 msgid "Waiting for your answer"
 msgstr "Wartet auf Ihre Antwort"
 
-#: app/src/ui/calendar/sidebar.rs:876
+#: app/src/ui/calendar/sidebar.rs:885
 msgid "Open mail"
 msgstr "E-Mail öffnen"
 
-#: app/src/ui/calendar/sidebar.rs:1023
+#: app/src/ui/calendar/sidebar.rs:1040
 msgid "Grant Access to show shared calendars"
 msgstr "Zugriff gewähren, um geteilte Kalender anzuzeigen"
 
-#: app/src/ui/calendar/sidebar.rs:1029
+#: app/src/ui/calendar/sidebar.rs:1046
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail kann die Kalender dieses Kontos nicht sehen"
 
-#: app/src/ui/calendar/sidebar.rs:1041 app/src/ui/contacts_prefs.rs:384
+#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:384
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "Nicht verbunden"
 
-#: app/src/ui/calendar/sidebar.rs:1135
+#: app/src/ui/calendar/sidebar.rs:1152
 msgid "Show or hide this account's calendars"
 msgstr "Kalender dieses Kontos ein- oder ausblenden"
 
-#: app/src/ui/calendar/sidebar.rs:1215
+#: app/src/ui/calendar/sidebar.rs:1235
 msgid "Calendar options"
 msgstr "Kalenderoptionen"
 
-#: app/src/ui/calendar/sidebar.rs:1220
+#: app/src/ui/calendar/sidebar.rs:1240
 msgid "Options for {calendar}"
 msgstr "Optionen für {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1263 app/src/ui/contacts_prefs.rs:387
+#: app/src/ui/calendar/sidebar.rs:1283 app/src/ui/contacts_prefs.rs:387
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "Verbinden"
 
-#: app/src/ui/calendar/sidebar.rs:1270 app/src/ui/contacts_prefs.rs:393
+#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:393
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "Kalender für {account} verbinden"
 
-#: app/src/ui/calendar/sidebar.rs:1292 app/src/ui/contacts_prefs.rs:503
+#: app/src/ui/calendar/sidebar.rs:1312 app/src/ui/contacts_prefs.rs:503
 msgid "Grant Access for {account}"
 msgstr "Zugriff für {account} gewähren"
 
-#: app/src/ui/calendar/sidebar.rs:1321
+#: app/src/ui/calendar/sidebar.rs:1341
 msgid "Sign in again to {account}"
 msgstr "Erneut bei {account} anmelden"
 
-#: app/src/ui/calendar/sidebar.rs:1334 app/src/ui/sidebar.rs:2584
+#: app/src/ui/calendar/sidebar.rs:1354 app/src/ui/sidebar.rs:2584
 msgid "Sign In Again…"
 msgstr "Erneut anmelden …"
 
-#: app/src/ui/calendar/sidebar.rs:1335 app/src/ui/sidebar.rs:2592
+#: app/src/ui/calendar/sidebar.rs:1355 app/src/ui/sidebar.rs:2592
 msgid "Remove Account…"
 msgstr "Konto entfernen …"
 
-#: app/src/ui/calendar/sidebar.rs:1349 app/src/ui/sidebar.rs:2599
+#: app/src/ui/calendar/sidebar.rs:1369 app/src/ui/sidebar.rs:2599
 msgid "Account options"
 msgstr "Kontooptionen"
 
-#: app/src/ui/calendar/sidebar.rs:1354 app/src/ui/sidebar.rs:2604
+#: app/src/ui/calendar/sidebar.rs:1374 app/src/ui/sidebar.rs:2604
 msgid "Options for {account}"
 msgstr "Optionen für {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1449
+#: app/src/ui/calendar/sidebar.rs:1486
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Sie können diesen Kalender nur lesen"
 
-#: app/src/ui/calendar/sidebar.rs:1473
+#: app/src/ui/calendar/sidebar.rs:1510
 msgid "New Calendar…"
 msgstr "Neuer Kalender …"
 
-#: app/src/ui/calendar/sidebar.rs:1474
+#: app/src/ui/calendar/sidebar.rs:1511
 msgid "Subscribe to Calendar…"
 msgstr "Kalender abonnieren …"
 
-#: app/src/ui/calendar/sidebar.rs:1475
+#: app/src/ui/calendar/sidebar.rs:1512
 msgid "Holiday Calendars…"
 msgstr "Feiertagskalender …"
 
-#: app/src/ui/calendar/sidebar.rs:1523
+#: app/src/ui/calendar/sidebar.rs:1561
 msgid "Hide from the List"
 msgstr "In der Liste ausblenden"
 
-#: app/src/ui/calendar/sidebar.rs:1536
+#: app/src/ui/calendar/sidebar.rs:1566
+msgid "Unmute Reminders"
+msgstr "Erinnerungen wieder einschalten"
+
+#: app/src/ui/calendar/sidebar.rs:1567
+msgid "Mute Reminders"
+msgstr "Erinnerungen stummschalten"
+
+#: app/src/ui/calendar/sidebar.rs:1586
 msgid "Original Color"
 msgstr "Ursprüngliche Farbe"
 
-#: app/src/ui/calendar/sidebar.rs:1548 app/src/ui/sidebar.rs:2266
+#: app/src/ui/calendar/sidebar.rs:1598 app/src/ui/sidebar.rs:2266
 #: app/src/ui/sidebar.rs:2569
 msgid "Rename…"
 msgstr "Umbenennen …"
 
-#: app/src/ui/calendar/sidebar.rs:1549 app/src/ui/sidebar.rs:2167
+#: app/src/ui/calendar/sidebar.rs:1599 app/src/ui/sidebar.rs:2167
 #: app/src/ui/sidebar.rs:2294
 msgid "Delete…"
 msgstr "Löschen …"
 
-#: app/src/ui/calendar/sidebar.rs:1552 app/src/ui/conversation.rs:662
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/conversation.rs:662
 msgid "Unsubscribe…"
 msgstr "Abbestellen …"
 
-#: app/src/ui/calendar/sidebar.rs:1579
+#: app/src/ui/calendar/sidebar.rs:1629
 msgid "Show {calendar}"
 msgstr "{calendar} anzeigen"
 
-#: app/src/ui/calendar/sidebar.rs:1597
+#: app/src/ui/calendar/sidebar.rs:1647
 msgid "Hidden Calendars"
 msgstr "Ausgeblendete Kalender"
 
-#: app/src/ui/calendar/sidebar.rs:1617
+#: app/src/ui/calendar/sidebar.rs:1667
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} ausgeblendeter Kalender"
@@ -14789,7 +14797,9 @@ msgstr ""
 
 #: sync/src/services/microsoft/fetch.rs:40
 msgid "Microsoft is holding this message back, so it cannot be opened here."
-msgstr "Microsoft hält diese Nachricht zurück, deshalb lässt sie sich hier nicht öffnen."
+msgstr ""
+"Microsoft hält diese Nachricht zurück, deshalb lässt sie sich hier nicht "
+"öffnen."
 
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
@@ -15114,6 +15124,19 @@ msgstr "Als kein Spam markieren"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Nach {folder} verschieben"
+
+#~ msgid "Canceled"
+#~ msgstr "Abgesagt"
+
+#~ msgid "Tentative"
+#~ msgstr "Vorläufig"
+
+#~ msgid ""
+#~ "Events you declined or that were canceled stay on the calendar, faded and "
+#~ "struck through"
+#~ msgstr ""
+#~ "Abgelehnte oder abgesagte Termine bleiben im Kalender, abgeblendet und "
+#~ "durchgestrichen"
 
 #~ msgid "No app on this desktop opens calendar files"
 #~ msgstr "Keine App auf dieser Arbeitsumgebung öffnet Kalenderdateien"

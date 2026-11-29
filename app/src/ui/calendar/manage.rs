@@ -88,6 +88,7 @@ fn list_edit_of(change: &ListChange) -> Option<AccountId> {
         ListChange::Birthdays(_)
         | ListChange::Listed { .. }
         | ListChange::Shown { .. }
+        | ListChange::Muted { .. }
         | ListChange::Folded { .. } => None,
     }
 }
@@ -176,7 +177,10 @@ impl CalendarView {
                 AddKind::Subscribe => self.ask_subscribe(account),
                 AddKind::Holidays => self.show_holidays(account),
             },
-            ListChange::Birthdays(_) | ListChange::Shown { .. } | ListChange::Folded { .. } => {}
+            ListChange::Birthdays(_)
+            | ListChange::Shown { .. }
+            | ListChange::Muted { .. }
+            | ListChange::Folded { .. } => {}
         }
     }
 
