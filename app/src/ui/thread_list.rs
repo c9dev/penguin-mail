@@ -5,6 +5,7 @@
 mod entry;
 mod filters;
 mod pull;
+mod sort;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -15,7 +16,6 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use mailrs_domain::{AccountId, ThreadSummary};
 
-use super::list_feed::order;
 use super::sidebar::DRAG_MAIL;
 use super::thread_row::{Avatar, OpenMenu, ThreadRow};
 use crate::photos::ContactPhotos;
@@ -49,6 +49,7 @@ pub struct ThreadList {
     pub sidebar_button: gtk::ToggleButton,
     pub search_button: gtk::ToggleButton,
     pub filters: filters::Filters,
+    pub sorting: Rc<sort::Sorting>,
     /// Where `CategoryBar::install_categories` puts the chips, right under
     /// the header and above the banners, so a sign-in or Grant Access
     /// banner never lands between the header and the chips.
@@ -332,6 +333,8 @@ impl ThreadList {
         header.pack_end(&search_button);
         let filters = filters::Filters::new();
         header.pack_end(&filters.button);
+        let sorting = Rc::new(sort::Sorting::new());
+        header.pack_end(&sorting.button);
 
         // Named, so a GTK theme can reach the slot without counting the
         // top bars.
@@ -384,6 +387,7 @@ impl ThreadList {
             sidebar_button,
             search_button,
             filters,
+            sorting,
             categories_slot,
             banner,
             grant_bars,
@@ -528,9 +532,11 @@ impl ThreadList {
             // comes off and goes back after New.
             self.header.remove(&self.search_button);
             self.header.remove(&self.filters.button);
+            self.header.remove(&self.sorting.button);
             self.header.pack_end(&self.compose_button);
             self.header.pack_end(&self.search_button);
             self.header.pack_end(&self.filters.button);
+            self.header.pack_end(&self.sorting.button);
         }
         self.toolbar.set_reveal_bottom_bars(layout.new_below);
     }
@@ -793,7 +799,7 @@ impl ThreadList {
     }
 
     /// Puts fresh rows in place of the ones belonging to `changed` threads.
-    /// Rows that came back keep the list in date order; the rest drop out.
+    /// Rows that came back keep the list in its sort order; the rest drop out.
     /// Which fresh rows belong below the last one loaded is the list
     /// feed's call (`ListFeed::place`), made before they get here.
     pub fn replace_threads(&self, changed: &[(AccountId, String)], fresh: Vec<ThreadSummary>) {
@@ -809,9 +815,10 @@ impl ThreadList {
             .filter(|row| !touched(row))
             .map(Rc::clone)
             .collect();
+        let sort = self.sorting.get();
         for row in fresh {
             let row = Rc::new(row);
-            let at = rows.partition_point(|held| order(held) > order(&row));
+            let at = rows.partition_point(|held| sort.cmp(held, &row).is_lt());
             rows.insert(at, row);
         }
         let title = self.empty.title().to_string();

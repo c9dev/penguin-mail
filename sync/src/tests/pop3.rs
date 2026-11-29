@@ -627,7 +627,11 @@ async fn empty_trash_on_pop3_erases_only_local_trash() {
     let h = pop3_harness(FakePop3::default(), RemoveSetting::Never).await;
     let trash = h.keep("u1", &pop3_mail(1), "trash", 1).await;
     let inbox = h.keep("u2", &pop3_mail(2), "inbox", 1).await;
-    let result = h.sync.empty_trash(|_| {}).await.unwrap();
+    let result = h
+        .sync
+        .empty_role(mailrs_domain::Role::Trash, |_| {})
+        .await
+        .unwrap();
     assert!(
         matches!(result, crate::Permitted::Done(outcome) if outcome.deleted == 1 && outcome.failed == 0)
     );

@@ -7,11 +7,15 @@
 use std::collections::{HashMap, HashSet};
 
 use mailrs_domain::mailbox::keyword::{FLAGGED, MUTED};
-use mailrs_domain::{AccountId, Category, FlagColor, MailSet, Role, ThreadSummary};
+use mailrs_domain::{
+    AccountId, Category, FlagColor, ListSort, MailSet, Role, SortBy, ThreadSummary,
+};
+
 use rusqlite::types::Value;
 use rusqlite::{Connection, OptionalExtension, Row, params, params_from_iter};
 
 use crate::Result;
+use crate::query::FOLD;
 
 /// What a mail set names in the tables.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -152,6 +156,8 @@ pub struct ThreadFilter {
     no_categories: Vec<String>,
     /// Only these threads, by id. Empty means every thread.
     thread_ids: Vec<String>,
+    /// The order of the rows. Newest first unless told otherwise.
+    sort: mailrs_domain::ListSort,
 }
 
 /// SQL text with anonymous `?` placeholders, and their values in order.
@@ -410,13 +416,31 @@ impl Rows {
         }
     }
 
-    /// Appends the order a list shows, newest first with ties broken on
-    /// account and id so pages never overlap, and the page's bounds.
-    fn order(self, sql: &mut Sql, page: Page) {
-        let (date, row) = match self {
-            Rows::Threads => ("t.last_message_at", "t"),
-            Rows::Messages => ("m.date", "m"),
+    /// Appends the order a list shows and the page's bounds. Ties break
+    /// on account and id so pages never overlap. A page after `last` is
+    /// found from the key and ids of that row, so it costs the same
+    /// whatever its depth in the date order.
+    ///
+    /// shortcut: the text orders read every row of the walk to fold and
+    /// sort it, for each page. A per-connection function cannot back an
+    /// index; store the folded text in a column with an index, and keep it
+    /// current as messages arrive, if sorted inboxes of many thousands
+    /// feel slow.
+    fn order(self, sql: &mut Sql, page: Page, sort: ListSort) {
+        let row = self.alias();
+        let key = match (sort.by, self) {
+            (SortBy::Date, Rows::Threads) => "t.last_message_at".to_string(),
+            (SortBy::Date, Rows::Messages) => "m.date".to_string(),
+            (SortBy::From, Rows::Threads) => format!("{FOLD}(t.from_display)"),
+            (SortBy::From, Rows::Messages) => {
+                format!("{FOLD}(COALESCE(m.from_name, m.from_addr, ''))")
+            }
+            (SortBy::Subject, _) => format!("{FOLD}({row}.subject)"),
         };
+        let (key_after, ids_after) = (
+            if sort.descending() { "<" } else { ">" },
+            if sort.ids_ascending() { ">" } else { "<" },
+        );
         let (offset, limit) = match page {
             Page::Offset(offset, limit) => (offset, limit),
             Page::After(None, limit) => (0, limit),
@@ -425,24 +449,42 @@ impl Rows {
                     Rows::Threads => &last.id,
                     Rows::Messages => last.message_id.as_ref().unwrap_or(&last.id),
                 };
-                // The first bound on its own lets a walk by date seek
-                // straight to the page instead of reading its way there.
-                sql.push(&format!(" AND {date} <= "))
-                    .bind(last.last_message_at)
-                    .push(&format!(" AND ({date} < "))
-                    .bind(last.last_message_at)
-                    .push(&format!(" OR {row}.account_id > "))
+                if sort.by == SortBy::Date {
+                    // The first bound on its own lets a walk by date seek
+                    // straight to the page instead of reading its way there.
+                    sql.push(&format!(" AND {key} {key_after}= "))
+                        .bind(last.last_message_at)
+                        .push(&format!(" AND ({key} {key_after} "))
+                        .bind(last.last_message_at)
+                        .push(&format!(" OR {row}.account_id {ids_after} "))
+                        .bind(last.account_id)
+                        .push(&format!(" OR ({row}.account_id = "))
+                        .bind(last.account_id)
+                        .push(&format!(" AND {row}.id {ids_after} "))
+                        .bind(id.clone())
+                        .push("))");
+                } else {
+                    // The ties follow the key's direction, so one row value
+                    // compares all three and folds the row's text once.
+                    sql.push(&format!(
+                        " AND ({key}, {row}.account_id, {row}.id) {key_after} ("
+                    ))
+                    .bind(sort.text(last))
+                    .push(", ")
                     .bind(last.account_id)
-                    .push(&format!(" OR ({row}.account_id = "))
-                    .bind(last.account_id)
-                    .push(&format!(" AND {row}.id > "))
+                    .push(", ")
                     .bind(id.clone())
-                    .push("))");
+                    .push(")");
+                }
                 (0, limit)
             }
         };
+        let (way, ids) = (
+            if sort.descending() { "DESC" } else { "ASC" },
+            if sort.ids_ascending() { "" } else { " DESC" },
+        );
         sql.push(&format!(
-            " ORDER BY {date} DESC, {row}.account_id, {row}.id LIMIT "
+            " ORDER BY {key} {way}, {row}.account_id{ids}, {row}.id{ids} LIMIT "
         ))
         .bind(limit)
         .push(" OFFSET ")
@@ -521,6 +563,12 @@ impl ThreadFilter {
     /// a change event named instead of listing the mailbox again.
     pub fn with_threads(mut self, thread_ids: Vec<String>) -> Self {
         self.thread_ids = thread_ids;
+        self
+    }
+
+    /// Lists the rows in `sort` order instead of newest first.
+    pub fn with_sort(mut self, sort: mailrs_domain::ListSort) -> Self {
+        self.sort = sort;
         self
     }
 
@@ -943,6 +991,10 @@ impl ThreadFilter {
         if let Some(walk) = self.fixed_walk() {
             return Ok(walk);
         }
+        // A text order reads every row to sort them, whatever the page.
+        if self.sort.by != SortBy::Date {
+            return self.count_walk(conn, resolved, rows, false);
+        }
         let Some((start, size)) = self.rarest(conn, resolved, rows, false)? else {
             return Ok(Walk::Date);
         };
@@ -1148,7 +1200,7 @@ fn threads_walking(
 ) -> Result<Vec<ThreadSummary>> {
     let mut sql =
         filter.query_walking(resolved, Rows::Threads, &format!("SELECT {COLUMNS}"), &walk);
-    Rows::Threads.order(&mut sql, page);
+    Rows::Threads.order(&mut sql, page, filter.sort);
     let mut stmt = conn.prepare_cached(&sql.text)?;
     let rows = stmt.query_map(params_from_iter(&sql.params), to_summary)?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
@@ -1254,23 +1306,24 @@ fn messages_walking(
         &format!("SELECT {MESSAGE_COLUMNS}"),
         &walk,
     );
-    Rows::Messages.order(&mut sql, page);
+    Rows::Messages.order(&mut sql, page, filter.sort);
     let mut stmt = conn.prepare_cached(&sql.text)?;
     let rows = stmt.query_map(params_from_iter(&sql.params), to_message_row)?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
-/// At most `limit` unread messages in the account's inbox whose id sorts
+/// At most `limit` unread messages in `set` of the account whose id sorts
 /// after `after`, as thread and message ids in id order. It reads no row's
-/// subject or sender, so a large inbox with a few unread messages costs a
+/// subject or sender, so a large folder with a few unread messages costs a
 /// few rows.
-pub fn unread_inbox_ids(
+pub fn unread_ids(
     conn: &Connection,
     account_id: AccountId,
+    set: &MailSet,
     after: &str,
     limit: i64,
 ) -> Result<Vec<(String, String)>> {
-    let filter = ThreadFilter::account(account_id, MailSet::Role(Role::Inbox));
+    let filter = ThreadFilter::account(account_id, set.clone());
     let mut sql = filter.counting(conn, Rows::Messages, "SELECT m.thread_id, m.id", true)?;
     sql.push(MESSAGE_UNREAD)
         .push(" AND m.id > ")
@@ -1880,7 +1933,7 @@ mod walk_tests {
         ] {
             let mut sql =
                 filter.query_walking(&filter.resolve(&conn).unwrap(), rows, &select, &Walk::Date);
-            rows.order(&mut sql, Page::Offset(0, 50));
+            rows.order(&mut sql, Page::Offset(0, 50), ListSort::default());
             let plan: Vec<String> = conn
                 .prepare(&format!("EXPLAIN QUERY PLAN {}", sql.text))
                 .unwrap()
@@ -1927,7 +1980,7 @@ mod walk_tests {
         ] {
             let mut sql =
                 filter.query_walking(&filter.resolve(&conn).unwrap(), rows, &select, &Walk::Date);
-            rows.order(&mut sql, Page::Offset(0, 10));
+            rows.order(&mut sql, Page::Offset(0, 10), ListSort::default());
             let plan: Vec<String> = conn
                 .prepare(&format!("EXPLAIN QUERY PLAN {}", sql.text))
                 .unwrap()
@@ -1937,6 +1990,47 @@ mod walk_tests {
                 .collect();
             assert!(plan.iter().any(|p| p.contains("_by_order")), "{plan:?}");
             assert!(!plan.iter().any(|p| p.contains("TEMP B-TREE")), "{plan:?}");
+        }
+    }
+
+    /// Oldest first reads the same index backwards, whether it starts at
+    /// the top or after a row, so the reversed order sorts nothing either.
+    #[test]
+    fn the_reversed_date_walk_reads_the_order_index_and_sorts_nothing() {
+        let (conn, _, _) = mailbox();
+        let sort = ListSort {
+            by: SortBy::Date,
+            reversed: true,
+        };
+        let filter = ThreadFilter::unified(set("INBOX")).with_sort(sort);
+        let last = ThreadSummary {
+            account_id: 1,
+            id: "t0".into(),
+            last_message_at: 100,
+            ..ThreadSummary::default()
+        };
+        for (rows, select) in [
+            (Rows::Threads, format!("SELECT {COLUMNS}")),
+            (Rows::Messages, format!("SELECT {MESSAGE_COLUMNS}")),
+        ] {
+            for page in [Page::Offset(0, 10), Page::After(Some(&last), 10)] {
+                let mut sql = filter.query_walking(
+                    &filter.resolve(&conn).unwrap(),
+                    rows,
+                    &select,
+                    &Walk::Date,
+                );
+                rows.order(&mut sql, page, sort);
+                let plan: Vec<String> = conn
+                    .prepare(&format!("EXPLAIN QUERY PLAN {}", sql.text))
+                    .unwrap()
+                    .query_map(params_from_iter(&sql.params), |r| r.get::<_, String>(3))
+                    .unwrap()
+                    .map(|r| r.unwrap())
+                    .collect();
+                assert!(plan.iter().any(|p| p.contains("_by_order")), "{plan:?}");
+                assert!(!plan.iter().any(|p| p.contains("TEMP B-TREE")), "{plan:?}");
+            }
         }
     }
 }

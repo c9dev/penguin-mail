@@ -30,30 +30,38 @@ impl Emptied {
 }
 
 impl AccountSync {
-    pub(crate) async fn empty_trash(
+    /// Whether the server has a mailbox that plays `role`.
+    pub(crate) fn has_mailbox(&self, role: Role) -> bool {
+        self.mail.mailbox_for(role).is_some()
+    }
+
+    /// Erases every message of the mailbox that plays `role`, Trash or
+    /// Junk.
+    pub(crate) async fn empty_role(
         &self,
+        role: Role,
         mut finished: impl FnMut(&Outcome) + Send,
     ) -> Result<Permitted<Emptied>, SyncError> {
         if !self.mail.capabilities().delete_forever {
             return Err(BackendError::Unsupported.into());
         }
         let moves = self.mail.hold_moves().await;
-        let Some(trash) = self.mail.mailbox_for(Role::Trash) else {
+        let Some(mailbox) = self.mail.mailbox_for(role) else {
             return Ok(Permitted::Done(Emptied::default()));
         };
         let snapshot = Arc::new(Snapshot::new()?);
         if matches!(self.services.mail, crate::AnyMail::Pop3(_)) {
-            let (snapshot, trash, account) =
-                (Arc::clone(&snapshot), trash.clone(), self.account_id);
+            let (snapshot, mailbox, account) =
+                (Arc::clone(&snapshot), mailbox.clone(), self.account_id);
             self.db
-                .read(move |c| snapshot.local(c, account, &trash))
+                .read(move |c| snapshot.local(c, account, &mailbox))
                 .await?;
         } else {
             let mut cursor = None;
             loop {
                 let page = self
                     .mail
-                    .mailbox_page(&trash, cursor.as_deref(), 500)
+                    .mailbox_page(&mailbox, cursor.as_deref(), 500)
                     .await?;
                 snapshot.append(&page.refs)?;
                 let Some(next) = page.next else { break };
@@ -71,7 +79,7 @@ impl AccountSync {
             if refs.is_empty() {
                 break;
             }
-            let targets = self.trash_targets(&refs, &trash).await?;
+            let targets = self.mailbox_targets(&refs, &mailbox).await?;
             snapshot.checked(&targets)?;
             after = last;
         }
@@ -83,7 +91,7 @@ impl AccountSync {
                 break;
             }
             // Another client can restore mail while preflight reads the other batches.
-            let targets = match self.trash_targets(&refs, &trash).await {
+            let targets = match self.mailbox_targets(&refs, &mailbox).await {
                 Ok(targets) => targets,
                 Err(error) => {
                     result.error.get_or_insert_with(|| error.to_string());
@@ -94,7 +102,7 @@ impl AccountSync {
                 .iter()
                 .map(|t| t.message_id.iter().cloned().collect())
                 .collect();
-            let results = match self.erase_ids(&targets, ids, &moves, Some(&trash)).await {
+            let results = match self.erase_ids(&targets, ids, &moves, Some(&mailbox)).await {
                 Ok(results) => results,
                 Err(error) => {
                     result.error.get_or_insert_with(|| error.to_string());
@@ -129,10 +137,10 @@ impl AccountSync {
         }
     }
 
-    async fn trash_targets(
+    async fn mailbox_targets(
         &self,
         refs: &[RemoteRef],
-        trash: &str,
+        mailbox: &str,
     ) -> Result<Vec<Target>, SyncError> {
         let fetched = self
             .fetch(refs.iter().cloned().map(crate::Want::from).collect())
@@ -142,7 +150,7 @@ impl AccountSync {
             .metas
             .iter()
             .filter(|m| {
-                wanted.contains(m.id.as_str()) && m.held.mailboxes.iter().any(|id| id == trash)
+                wanted.contains(m.id.as_str()) && m.held.mailboxes.iter().any(|id| id == mailbox)
             })
             .map(|m| m.id.clone())
             .collect();

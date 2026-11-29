@@ -238,7 +238,9 @@ app/src/ui/assistant/controls.rs
 app/src/ui/assistant/files.rs
 sync/src/account/space.rs
 app/src/ui/window/trash.rs
+app/src/ui/window/read_folder.rs
 app/src/ui/thread_list/filters.rs
+app/src/ui/thread_list/sort.rs
 app/src/ui/toolbar/customize.rs
 app/src/ui/contacts/mod.rs
 app/src/ui/contacts/editor.rs

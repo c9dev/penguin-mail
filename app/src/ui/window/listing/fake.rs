@@ -12,12 +12,12 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use futures::stream::FuturesUnordered;
-use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
+use mailrs_domain::{AccountId, Category, Folder, ListSort, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, PAGE, Scope, Stop, View};
 
 use super::{Answer, FollowAccount, ListingRun, Lists, Pane, Work};
 use crate::ui::Mailbox;
-use crate::ui::list_feed::{Named, Refresh, order};
+use crate::ui::list_feed::{Named, Refresh};
 use crate::ui::window::on_screen::{Redraw, Revealed};
 
 /// One thing the run asked for.
@@ -192,7 +192,11 @@ pub fn row(id: &str, age: i64) -> ThreadSummary {
 fn page_after(all: &[ThreadSummary], held: &Loaded) -> Listing {
     let after: Vec<&ThreadSummary> = all
         .iter()
-        .filter(|r| held.last.as_ref().is_none_or(|last| order(r) < order(last)))
+        .filter(|r| {
+            held.last
+                .as_ref()
+                .is_none_or(|last| ListSort::default().cmp(r, last).is_gt())
+        })
         .collect();
     Listing {
         more: after.len() > PAGE,
@@ -265,7 +269,9 @@ impl Pane for Fake {
                     .any(|(a, id)| *a == r.account_id && *id == r.id)
             });
             for row in rows {
-                let at = s.rows.partition_point(|held| order(held) > order(&row));
+                let at = s
+                    .rows
+                    .partition_point(|held| ListSort::default().cmp(held, &row).is_lt());
                 s.rows.insert(at, row);
             }
         });
