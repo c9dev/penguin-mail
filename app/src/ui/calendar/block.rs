@@ -10,7 +10,7 @@ use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
-use mailrs_domain::calendar::{Event, Occurrence};
+use mailrs_domain::calendar::{Event, Occurrence, Status};
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
@@ -80,6 +80,8 @@ impl EventBlock {
                 block.imp().dashed.set(Some(outline_colour(colour)));
             }
             AnswerState::Declined => button.add_css_class("declined"),
+            AnswerState::Cancelled => button.add_css_class("cancelled"),
+            AnswerState::Tentative => button.add_css_class("tentative"),
             AnswerState::Answered => {}
         }
         let look = kinds::look(&event.kind);
@@ -533,18 +535,26 @@ pub fn is_compact(start: EpochMillis, end: EpochMillis) -> bool {
     end - start < COMPACT_MS
 }
 
-/// Whether nobody has answered `event` yet, or the reader declined it,
-/// for the dashed outline and the strike-through.
+/// How `event` stands with the reader: cancelled, declined, not answered
+/// yet or answered Maybe, each drawn its own way (the dashed outline, the
+/// strike-through, the dashed bar).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum AnswerState {
     Unanswered,
     Declined,
+    Cancelled,
+    Tentative,
     Answered,
 }
 
+/// Cancelled: the event's status says so, whatever the reader answered.
 /// Unanswered: the account is a guest, not the organizer, and has not
-/// answered. Declined: the account's own answer was No.
+/// answered. Declined: the account's own answer was No. Tentative: it was
+/// Maybe, or the event is marked tentative.
 pub(super) fn answer_state(event: &Event) -> AnswerState {
+    if event.status == Status::Cancelled {
+        return AnswerState::Cancelled;
+    }
     if event.my_answer == Some(Answer::No) {
         return AnswerState::Declined;
     }
@@ -554,6 +564,8 @@ pub(super) fn answer_state(event: &Event) -> AnswerState {
         .any(|guest| guest.me && !guest.organizer && guest.answer.is_none());
     if unanswered {
         AnswerState::Unanswered
+    } else if event.my_answer == Some(Answer::Maybe) || event.status == Status::Tentative {
+        AnswerState::Tentative
     } else {
         AnswerState::Answered
     }
@@ -570,6 +582,8 @@ pub(super) fn description(event: &Event) -> String {
     match answer_state(event) {
         AnswerState::Unanswered => gettext("Not answered yet"),
         AnswerState::Declined => gettext("Declined"),
+        AnswerState::Cancelled => gettext("Canceled"),
+        AnswerState::Tentative => gettext("Tentative"),
         AnswerState::Answered => String::new(),
     }
 }
@@ -755,6 +769,21 @@ mod tests {
         let event = event(false, Some(Answer::No));
         assert_eq!(answer_state(&event), AnswerState::Declined);
         assert_eq!(description(&event), "Declined");
+    }
+
+    #[test]
+    fn answering_maybe_is_tentative() {
+        let event = event(false, Some(Answer::Maybe));
+        assert_eq!(answer_state(&event), AnswerState::Tentative);
+        assert_eq!(description(&event), "Tentative");
+    }
+
+    #[test]
+    fn a_cancelled_event_is_named_over_the_answer() {
+        let mut event = event(false, Some(Answer::No));
+        event.status = Status::Cancelled;
+        assert_eq!(answer_state(&event), AnswerState::Cancelled);
+        assert_eq!(description(&event), "Canceled");
     }
 
     #[test]

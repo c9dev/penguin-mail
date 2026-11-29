@@ -41,6 +41,21 @@ impl<A: Accounts> CalendarCopy<A> {
             .await?)
     }
 
+    /// [`Self::occurrences`] with the cancelled ones in place.
+    pub async fn occurrences_with_cancelled(
+        &self,
+        accounts: &[AccountId],
+        from: EpochMillis,
+        to: EpochMillis,
+        scope: CalendarScope,
+    ) -> Result<Vec<Occurrence>, SyncError> {
+        let accounts = accounts.to_vec();
+        Ok(self
+            .db
+            .read(move |c| store::occurrences_with_cancelled(c, &accounts, from, to, scope))
+            .await?)
+    }
+
     /// The events that mention `text`, the next occurrence after `from`
     /// first, at most `limit` of them.
     pub async fn search(

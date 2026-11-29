@@ -162,7 +162,6 @@ impl MainWindow {
             if let Some(app) = win.app.upgrade() {
                 app.change_settings(Change::ShowDeclinedEvents(on));
             }
-            win.calendar.reload();
         });
         self.actions.add_action(&declined);
         self.set_calendar_only_actions_enabled(false);

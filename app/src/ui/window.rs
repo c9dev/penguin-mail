@@ -4513,6 +4513,14 @@ impl MainWindow {
             Effect::Theme => {}
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
+                // The View menu's check follows the Preferences switch.
+                if let Some(action) = self
+                    .actions
+                    .lookup_action("show-declined-events")
+                    .and_downcast::<gio::SimpleAction>()
+                {
+                    action.set_state(&self.settings().show_declined_events.to_variant());
+                }
                 self.calendar.preferences_changed();
                 self.refresh_next_event();
             }

@@ -1074,7 +1074,6 @@ impl Effects {
             mailbox_width,
             message_list_width,
             calendar_view,
-            show_declined_events,
             // The grid and the free-time tool read this as they need it,
             // so changing it saves the file and stops there too.
             working_hours,
@@ -1138,6 +1137,7 @@ impl Effects {
                     *week_start != before.week_start
                         || *calendar_clock != before.calendar_clock
                         || *show_contact_birthdays != before.show_contact_birthdays
+                        || *show_declined_events != before.show_declined_events
                 }
                 Effect::Translation => {
                     *never_translate != before.never_translate || ai.language != before.ai.language
@@ -1566,6 +1566,18 @@ mod tests {
     }
 
     #[test]
+    fn showing_declined_events_redraws_the_calendar() {
+        let mut settings = Settings::default();
+        assert_eq!(
+            Change::ShowDeclinedEvents(true)
+                .apply(&mut settings)
+                .iter()
+                .collect::<Vec<_>>(),
+            vec![Effect::Calendar]
+        );
+    }
+
+    #[test]
     fn a_folded_calendar_account_is_remembered_by_address() {
         let mut settings = Settings::default();
         Change::CalendarAccountFolded {
@@ -1642,7 +1654,6 @@ mod tests {
                 calendar: "work".into(),
                 muted: true,
             },
-            Change::ShowDeclinedEvents(true),
             Change::SkillEnabled {
                 id: "claude-code/pdf".into(),
                 on: true,

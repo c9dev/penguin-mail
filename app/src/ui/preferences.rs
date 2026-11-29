@@ -456,6 +456,16 @@ fn calendar_rows(app: &Rc<App>, settings: &Settings) -> Vec<gtk::Widget> {
             Change::EventReminders,
         )
         .upcast(),
+        switch(
+            app,
+            &gettext("Show Declined Events"),
+            Some(&gettext(
+                "Events you declined or that were canceled stay on the calendar, faded and struck through",
+            )),
+            settings.show_declined_events,
+            Change::ShowDeclinedEvents,
+        )
+        .upcast(),
         week_start_row(app, settings.week_start).upcast(),
         calendar_clock_row(app, settings.calendar_clock).upcast(),
         working_hours_row(app, settings.working_hours).upcast(),
