@@ -50,6 +50,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- On a desktop other than GNOME, such as KDE Plasma, the calendar's Automatic clock follows your region's 12-hour or 24-hour format instead of always showing 24-hour.
 - When the message list is scrolled to the top and new mail arrives, the list stays at the top so the new mail shows. A list you scrolled down stays where it is.
 - A mail server that offers special folders but not extended LIST, such as some Dovecot setups, no longer fails every sync with "the server answered something unexpected".
 - When the system lacks the locale the desktop asks for, the app uses another UTF-8 one and still shows its translation, instead of falling back to English with ASCII-only text, which could stop the Flatpak from opening messages.
