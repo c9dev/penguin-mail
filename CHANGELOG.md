@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Editing a new event before it syncs keeps the Google Meet link it asked for.
 - A reply to a reply keeps every level of quoting after "•••" opens the earlier messages, and a list in a quoted message stays quoted.
 - Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.
 - Clicking a link on a calendar event now closes the event's window once the browser or the meeting app opens, instead of leaving it open over the calendar.
@@ -31,7 +32,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
-- New calendar invitations on Microsoft 365 can include a Teams meeting, with a default for each account. A tenant that does not allow Teams meetings still gets the invitation, without one.
+- New calendar invitations on Microsoft 365 can include a Teams meeting, with a default for each account. If your organization turns Teams meetings off, the invitation still goes out, without one.
 - Notifications can show a message preview with a choice of length, and macOS can show the subject in bold, when enabled in Preferences.
 - Contacts is a third mode beside Mail and Calendar: one row per person across your accounts, VIPs and groups, people found only in mail, and duplicates you can merge within an account or link across accounts, with Undo for each change. You can add, edit and delete contacts with their groups, birthdays, addresses, websites, notes, custom fields and photos.
 - Accounts with no contacts server, such as plain IMAP and POP3, keep their contacts on this computer, and a Google account linked through GNOME Online Accounts reads its contacts over Google's CardDAV.
