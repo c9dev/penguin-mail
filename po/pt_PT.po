@@ -7658,7 +7658,7 @@ msgstr "Esconder da lista"
 
 #: app/src/ui/calendar/sidebar.rs:1566
 msgid "Unmute Reminders"
-msgstr "Retirar o silêncio dos lembretes"
+msgstr "Reativar lembretes"
 
 #: app/src/ui/calendar/sidebar.rs:1567
 msgid "Mute Reminders"
@@ -11653,7 +11653,7 @@ msgstr "Mover para baixo"
 
 #: app/src/ui/sidebar.rs:2395
 msgid "Unmute Notifications"
-msgstr "Retirar o silêncio das notificações"
+msgstr "Reativar notificações"
 
 #: app/src/ui/sidebar.rs:2396
 msgid "Mute Notifications"
