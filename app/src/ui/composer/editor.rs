@@ -1709,6 +1709,10 @@ pub(super) mod checks {
         let (_view, editor) = opened(&deep);
         assert_eq!(depths(&editor), [8]);
         assert_eq!(editor.markdown(), deep);
+        let buffer = editor.view.buffer();
+        let link = richbuffer::link_tag(&buffer, "https://example.org/");
+        let deeper = richbuffer::quote_tag(&buffer, 9).unwrap();
+        assert!(deeper.priority() < link.priority(), "a deep quote leaves a link its colour");
         // A line turned into a list keeps its quote, in either order.
         let (_view, editor) = opened("> said");
         cursor_at(&editor, 0);

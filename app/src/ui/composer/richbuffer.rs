@@ -303,6 +303,13 @@ pub fn quote_tag(buffer: &gtk::TextBuffer, depth: u8) -> Option<gtk::TextTag> {
         .style(pango::Style::Italic)
         .build();
     table.add(&tag);
+    // A tag made late outranks the links made before it and would grey a
+    // quoted link; it takes the place after the deepest one made at start.
+    if depth > MAX_INDENT
+        && let Some(last) = table.lookup(&format!("{QUOTE}{MAX_INDENT}"))
+    {
+        tag.set_priority(last.priority() + 1);
+    }
     Some(tag)
 }
 
@@ -1303,10 +1310,11 @@ mod tests {
             read(&buffer, &anchors).to_plain(),
             "1. one\n2. two\n3. three"
         );
+        // The quoted item and the writer's own are two lists, each from 1.
         set_quote(&buffer, 0, 1);
         assert_eq!(
             read(&buffer, &anchors).to_plain(),
-            "> 1. one\n2. two\n3. three"
+            "> 1. one\n1. two\n2. three"
         );
         assert_eq!(kind_at(&buffer, 0), BlockKind::Numbered);
         assert_eq!(quote_at(&buffer, 0), 1);
