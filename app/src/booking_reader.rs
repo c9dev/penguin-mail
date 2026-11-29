@@ -11,7 +11,7 @@ use mailrs_sync::{Ask, Asking, BookingReader};
 
 use crate::assistant;
 use crate::settings::{AiProvider, AiSettings, Feature};
-use crate::translation::{host_of, is_this_computer};
+use mailrs_client::translation::{host_of, is_this_computer};
 
 /// How long a read may take before it counts as failed.
 const PATIENCE: Duration = Duration::from_secs(90);

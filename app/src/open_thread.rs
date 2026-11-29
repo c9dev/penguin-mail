@@ -11,7 +11,8 @@ use mailrs_domain::{AccountId, Address, FlagColor, MessageBody, MessageMeta, Rol
 
 use crate::protection::run::{Claimed, Installed};
 use crate::protection::{self, Engine, Mark};
-use crate::translation::{Body, Language, Prose, Translation};
+use crate::translation::Translation;
+use mailrs_client::translation::{Body, Language, Prose};
 
 mod bookings;
 mod inline;

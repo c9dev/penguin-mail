@@ -17,7 +17,8 @@ use mailrs_domain::MessageBody;
 
 use super::ThreadRun;
 use crate::open_thread::{OpenThread, ToClean};
-use crate::translation::{self, Language, Prose, Reading, Translation};
+use crate::translation::Translation;
+use mailrs_client::translation::{self, Language, Prose, Reading};
 
 /// What the translation card shows.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1879,7 +1879,7 @@ fn never_translate_row(app: &Rc<App>, settings: &Settings) -> adw::ExpanderRow {
     );
     row.add_css_class("preference-explanation");
     row.set_tooltip_text(Some(row.subtitle().as_str()));
-    let mut languages: Vec<_> = crate::translation::named_languages().collect();
+    let mut languages: Vec<_> = mailrs_client::translation::named_languages().collect();
     languages.sort_by_key(|language| language.name());
     for language in languages {
         let code = language.code;

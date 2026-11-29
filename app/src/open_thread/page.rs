@@ -31,7 +31,7 @@ use chrono::NaiveDate;
 use mailrs_domain::{AccountId, MessageBody, MessageMeta};
 
 use super::OpenThread;
-use crate::translation::{Body, Prose};
+use mailrs_client::translation::{Body, Prose};
 use mailrs_client::inline;
 use mailrs_client::quoted;
 use mailrs_client::render::{
