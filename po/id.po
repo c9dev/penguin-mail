@@ -2212,7 +2212,7 @@ msgstr "Daftar tidak menyediakan satu alamat tujuan."
 
 #: app/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
-msgstr ""
+msgstr "[Gambar tanda tangan]"
 
 #: app/src/contacts.rs:96
 msgid "from mail"
@@ -4748,15 +4748,15 @@ msgstr "2 Baris"
 
 #: app/src/settings/mod.rs:850
 msgid "Short (80 Characters)"
-msgstr ""
+msgstr "Pendek (80 Karakter)"
 
 #: app/src/settings/mod.rs:851
 msgid "Medium (140 Characters)"
-msgstr ""
+msgstr "Sedang (140 Karakter)"
 
 #: app/src/settings/mod.rs:852
 msgid "Long (280 Characters)"
-msgstr ""
+msgstr "Panjang (280 Karakter)"
 
 #: app/src/settings/mod.rs:886
 msgid "Small"
@@ -6428,11 +6428,11 @@ msgstr "Ditolak"
 
 #: app/src/ui/calendar/block.rs:585
 msgid "Canceled"
-msgstr ""
+msgstr "Dibatalkan"
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
-msgstr ""
+msgstr "Tentatif"
 
 #: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
 #: app/src/ui/preferences.rs:1422
@@ -8108,7 +8108,7 @@ msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
-msgstr ""
+msgstr "Buka {file}"
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9428,11 +9428,11 @@ msgstr "Pesan ini berasal dari milis"
 
 #: app/src/ui/conversation.rs:2178
 msgid "Hide for This Sender"
-msgstr ""
+msgstr "Sembunyikan untuk Pengirim Ini"
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
-msgstr ""
+msgstr "Sembunyikan Pemberitahuan Milis untuk Pengirim Ini"
 
 #: app/src/ui/conversation.rs:2246
 msgid "{color} (Ctrl+Alt+{number})"
@@ -9887,10 +9887,12 @@ msgstr ""
 #: app/src/ui/ics_file.rs:250
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
+"Tidak ada yang bisa ditambahkan dari berkas ini, karena acaranya tidak punya "
+"waktu mulai"
 
 #: app/src/ui/ics_file.rs:256
 msgid "Some events were left out, since they have no start time"
-msgstr ""
+msgstr "Beberapa acara dilewati karena tidak punya waktu mulai"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -10230,37 +10232,39 @@ msgstr "Tautan ini mengandung karakter tersembunyi atau pengubah arah teks."
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
 msgid "Search folders"
-msgstr ""
+msgstr "Cari folder"
 
 #: app/src/ui/manage_folders.rs:207
 msgid "Could Not List the Folders"
-msgstr ""
+msgstr "Folder Tidak Dapat Dicantumkan"
 
 #: app/src/ui/manage_folders.rs:211
 msgid "No Matching Folders"
-msgstr ""
+msgstr "Tidak Ada Folder yang Cocok"
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
 "The sidebar shows the folders you subscribe to. Inbox and the folders mail "
 "is filed into always show."
 msgstr ""
+"Bilah samping menampilkan folder yang Anda langgani. Kotak Masuk dan folder "
+"tempat surat diarsipkan selalu ditampilkan."
 
 #: app/src/ui/manage_folders.rs:242
 msgid "Folders of {account}"
-msgstr ""
+msgstr "Folder {account}"
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
-msgstr ""
+msgstr "Sembunyikan folder di {folder}"
 
 #: app/src/ui/manage_folders.rs:348
 msgid "Show the folders in {folder}"
-msgstr ""
+msgstr "Tampilkan folder di {folder}"
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
-msgstr ""
+msgstr "{folder}, selalu ditampilkan"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
 #: app/src/ui/preferences.rs:706
@@ -10269,7 +10273,7 @@ msgstr "Akun ini belum menyinkronkan"
 
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
-msgstr ""
+msgstr "Tidak dapat mengubah langganan: {reason}"
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -10393,11 +10397,11 @@ msgstr ""
 
 #: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
-msgstr ""
+msgstr "Tarik untuk Memeriksa Surat"
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
-msgstr ""
+msgstr "Tarik perlahan melewati bagian atas daftar pesan dengan touchpad"
 
 #: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
@@ -10523,23 +10527,24 @@ msgstr "Nonaktifkan untuk hanya melihat jumlah email yang tiba"
 
 #: app/src/ui/preferences.rs:342
 msgid "Show Message Preview"
-msgstr ""
+msgstr "Tampilkan Pratinjau Pesan"
 
 #: app/src/ui/preferences.rs:344
 msgid "Include a short extract of the message below the subject"
-msgstr ""
+msgstr "Sertakan kutipan singkat pesan di bawah subjek"
 
 #: app/src/ui/preferences.rs:365
 msgid "Bold Subject"
-msgstr ""
+msgstr "Subjek Tebal"
 
 #: app/src/ui/preferences.rs:382
 msgid "Message Preview Length"
-msgstr ""
+msgstr "Panjang Pratinjau Pesan"
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
+"Desktop mungkin menampilkan lebih sedikit karakter agar muat dalam notifikasi"
 
 #: app/src/ui/preferences.rs:402
 msgid "Only for VIPs"
@@ -10577,6 +10582,8 @@ msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr ""
+"Acara yang Anda tolak atau yang dibatalkan tetap ada di kalender, dengan "
+"tampilan pudar dan dicoret"
 
 #: app/src/ui/preferences.rs:494
 msgid ""
@@ -10624,6 +10631,9 @@ msgid ""
 "HTML works. <email> becomes the sending address, including its suffix; "
 "<domain> becomes its domain."
 msgstr ""
+"Dipakai oleh akun ini dan alamat yang tidak punya tanda tangan sendiri. "
+"Markdown dan HTML didukung. <email> menjadi alamat pengirim, termasuk "
+"akhirannya; <domain> menjadi domainnya."
 
 #: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
@@ -10960,17 +10970,19 @@ msgstr "–"
 
 #: app/src/ui/preferences.rs:1669
 msgid "Show Only Subscribed Folders"
-msgstr ""
+msgstr "Tampilkan Hanya Folder yang Dilanggani"
 
 #: app/src/ui/preferences.rs:1671
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
+"Folder yang tidak Anda langgani tidak muncul di bilah samping. Pilih folder "
+"di Kelola Folder, di menu akun."
 
 #: app/src/ui/preferences.rs:1715
 msgid "Could not change the folders: {reason}"
-msgstr ""
+msgstr "Tidak dapat mengubah folder: {reason}"
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11518,6 +11530,8 @@ msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
 msgstr ""
+"Markdown dan HTML didukung. <email> menjadi alamat pengirim, termasuk "
+"akhirannya; <domain> menjadi domainnya."
 
 #: app/src/ui/sidebar.rs:76
 msgid "Stop the message from going out"
@@ -11543,21 +11557,23 @@ msgstr "Berisi folder, bukan email"
 
 #: app/src/ui/sidebar.rs:1819
 msgid "Approximate unread message count from downloaded mail"
-msgstr ""
+msgstr "Perkiraan jumlah pesan belum dibaca dari surat yang diunduh"
 
 #: app/src/ui/sidebar.rs:1822
 msgid "Unread messages counted on the server"
-msgstr ""
+msgstr "Pesan belum dibaca yang dihitung di server"
 
 #: app/src/ui/sidebar.rs:1825
 msgid "Counting unread messages on the server…"
-msgstr ""
+msgstr "Menghitung pesan belum dibaca di server…"
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr ""
+"Jumlah belum dibaca tidak tersedia. Akun mungkin sedang luring atau server "
+"tidak mendukung kondisi ini."
 
 #: app/src/ui/sidebar.rs:1911
 msgid "{mailbox}, {count} unread message"
@@ -11635,7 +11651,7 @@ msgstr "Tampilkan atau sembunyikan kotak surat akun ini"
 
 #: app/src/ui/sidebar.rs:2665
 msgid "Manage Folders…"
-msgstr ""
+msgstr "Kelola Folder…"
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11706,42 +11722,48 @@ msgstr "Salah satu kondisi"
 
 #: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
-msgstr ""
+msgstr "Jumlah belum dibaca"
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
-msgstr ""
+msgstr "Jangan tampilkan"
 
 #: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
-msgstr ""
+msgstr "Cepat, perkiraan"
 
 #: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
-msgstr ""
+msgstr "Lambat, tepat"
 
 #: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
 msgstr ""
+"Menghitung pesan belum dibaca yang telah diunduh. Surat yang lebih lama "
+"mungkin tidak ada."
 
 #: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
 msgstr ""
+"Menghitung pesan belum dibaca di server di latar belakang. Beberapa server "
+"atau kondisi tidak didukung."
 
 #: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
-msgstr ""
+msgstr "Tidak ada jumlah belum dibaca di samping kotak surat cerdas ini."
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
-msgstr ""
+msgstr "Hapus Pesan Terkirim Tanpa Bertanya"
 
 #: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
 msgstr ""
+"Saat menghapus percakapan di sini, pindahkan juga pesan terkirim yang cocok "
+"ke Sampah"
 
 #: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
@@ -11757,7 +11779,7 @@ msgstr "Semua Email"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
-msgstr ""
+msgstr "Pilih Kotak Surat"
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -11923,7 +11945,7 @@ msgstr "Filter Pesan (Aktif)"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
-msgstr ""
+msgstr "Tarik untuk memeriksa surat"
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -12430,7 +12452,7 @@ msgstr "Pindahkan ke Kotak Masuk"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
 msgid "Search all folders"
-msgstr ""
+msgstr "Cari di semua folder"
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -12506,7 +12528,7 @@ msgstr "Kotak Surat Cerdas Baru…"
 
 #: app/src/ui/window.rs:3878
 msgid "Customize Mailboxes…"
-msgstr ""
+msgstr "Sesuaikan Kotak Surat…"
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12665,31 +12687,31 @@ msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:106
 msgid "Show {mailbox}"
-msgstr ""
+msgstr "Tampilkan {mailbox}"
 
 #: app/src/ui/window/customize_mailboxes.rs:297
 msgid "Available Mailboxes"
-msgstr ""
+msgstr "Kotak Surat yang Tersedia"
 
 #: app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
-msgstr ""
+msgstr "Tambahkan ke Favorit"
 
 #: app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "Hapus dari Favorit"
 
 #: app/src/ui/window/customize_mailboxes.rs:351
 msgid "Favorite name"
-msgstr ""
+msgstr "Nama favorit"
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
-msgstr ""
+msgstr "Nama untuk {mailbox} di Favorit"
 
 #: app/src/ui/window/customize_mailboxes.rs:862
 msgid "Customize Mailboxes"
-msgstr ""
+msgstr "Sesuaikan Kotak Surat"
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -13440,21 +13462,23 @@ msgstr "Tutup jendela"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
-msgstr ""
+msgstr "Tidak dapat memeriksa pesan terkirim: {reason}"
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
-msgstr ""
+msgstr "Jangan Tanya Lagi untuk Kotak Surat Cerdas Ini"
 
 #: app/src/ui/window/smart_trash.rs:71
 msgid "Also Move Sent Messages to Trash?"
-msgstr ""
+msgstr "Pindahkan Juga Pesan Terkirim ke Sampah?"
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
 "Sent messages keep these conversations in “{mailbox}”. Move the matching "
 "sent messages to Trash too? You can undo this action."
 msgstr ""
+"Pesan terkirim mempertahankan percakapan ini di “{mailbox}”. Pindahkan juga "
+"pesan terkirim yang cocok ke Sampah? Anda dapat mengurungkan tindakan ini."
 
 #: app/src/ui/window/spaces.rs:24
 msgid ""
@@ -13921,7 +13945,7 @@ msgstr "Memiliki label"
 
 #: domain/src/smart.rs:92
 msgid "In mailbox"
-msgstr ""
+msgstr "Di kotak surat"
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -14017,7 +14041,7 @@ msgstr "Ubah label"
 
 #: sync/src/actions.rs:139
 msgid "Move to {mailbox}"
-msgstr ""
+msgstr "Pindahkan ke {mailbox}"
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -14036,32 +14060,35 @@ msgstr "Tidak dapat mengurungkan: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
-msgstr ""
+msgstr "Akun itu tidak punya Kotak Masuk."
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
+"Akun itu tidak dapat mengambil kembali suratnya, sehingga pemindahan ini "
+"tidak dapat diurungkan."
 
 #: sync/src/actions/carry.rs:224
 msgid "The server did not send the message."
-msgstr ""
+msgstr "Server tidak mengirim pesan itu."
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
-msgstr ""
+msgstr "Dipindahkan ke {mailbox}, tetapi satu salinan tertinggal: {reason}"
 
 #: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
-msgstr ""
+msgstr "Salah satu akun sudah tidak ada, jadi surat ini tetap di tempatnya."
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
-msgstr ""
+msgstr "Tidak ada yang dikembalikan: salinan di {mailbox} sudah dipindahkan"
 
 #: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr ""
+"Kembali ke tempat semula, tetapi salinan di {mailbox} tertinggal: {reason}"
 
 #: sync/src/actions/labelling.rs:101
 msgid "Create the label {names}?"

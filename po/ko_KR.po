@@ -2144,7 +2144,7 @@ msgstr "메일링 리스트에서 보낼 주소를 제공하지 않았습니다.
 
 #: app/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
-msgstr ""
+msgstr "[서명 그림]"
 
 #: app/src/contacts.rs:96
 msgid "from mail"
@@ -4596,15 +4596,15 @@ msgstr "2줄"
 
 #: app/src/settings/mod.rs:850
 msgid "Short (80 Characters)"
-msgstr ""
+msgstr "짧게(80자)"
 
 #: app/src/settings/mod.rs:851
 msgid "Medium (140 Characters)"
-msgstr ""
+msgstr "보통(140자)"
 
 #: app/src/settings/mod.rs:852
 msgid "Long (280 Characters)"
-msgstr ""
+msgstr "길게(280자)"
 
 #: app/src/settings/mod.rs:886
 msgid "Small"
@@ -6244,11 +6244,11 @@ msgstr "거절함"
 
 #: app/src/ui/calendar/block.rs:585
 msgid "Canceled"
-msgstr ""
+msgstr "취소됨"
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
-msgstr ""
+msgstr "미정"
 
 #: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
 #: app/src/ui/preferences.rs:1422
@@ -7894,7 +7894,7 @@ msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
-msgstr ""
+msgstr "{file} 열기"
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9195,11 +9195,11 @@ msgstr "메일링 리스트에서 보낸 메시지입니다"
 
 #: app/src/ui/conversation.rs:2178
 msgid "Hide for This Sender"
-msgstr ""
+msgstr "이 보낸 사람에게는 숨기기"
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
-msgstr ""
+msgstr "이 보낸 사람의 메일링 리스트 안내 숨기기"
 
 #: app/src/ui/conversation.rs:2246
 msgid "{color} (Ctrl+Alt+{number})"
@@ -9645,11 +9645,11 @@ msgstr ""
 
 #: app/src/ui/ics_file.rs:250
 msgid "Nothing in this file can be added, since its events have no start time"
-msgstr ""
+msgstr "이 파일의 일정에는 시작 시간이 없어 추가할 수 있는 항목이 없습니다"
 
 #: app/src/ui/ics_file.rs:256
 msgid "Some events were left out, since they have no start time"
-msgstr ""
+msgstr "시작 시간이 없는 일정은 제외되었습니다"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -9969,37 +9969,39 @@ msgstr "이 링크에 숨겨진 문자나 방향 전환 문자가 있습니다."
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
 msgid "Search folders"
-msgstr ""
+msgstr "폴더 검색"
 
 #: app/src/ui/manage_folders.rs:207
 msgid "Could Not List the Folders"
-msgstr ""
+msgstr "폴더 목록을 불러올 수 없음"
 
 #: app/src/ui/manage_folders.rs:211
 msgid "No Matching Folders"
-msgstr ""
+msgstr "일치하는 폴더 없음"
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
 "The sidebar shows the folders you subscribe to. Inbox and the folders mail "
 "is filed into always show."
 msgstr ""
+"사이드바에는 구독 중인 폴더가 표시됩니다. 받은편지함과 메일이 분류되는 폴더"
+"는 항상 표시됩니다."
 
 #: app/src/ui/manage_folders.rs:242
 msgid "Folders of {account}"
-msgstr ""
+msgstr "{account}의 폴더"
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
-msgstr ""
+msgstr "{folder} 안의 폴더 숨기기"
 
 #: app/src/ui/manage_folders.rs:348
 msgid "Show the folders in {folder}"
-msgstr ""
+msgstr "{folder} 안의 폴더 표시"
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
-msgstr ""
+msgstr "{folder}, 항상 표시됨"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
 #: app/src/ui/preferences.rs:706
@@ -10008,7 +10010,7 @@ msgstr "이 계정은 아직 동기화 중이 아닙니다"
 
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
-msgstr ""
+msgstr "구독을 변경할 수 없습니다: {reason}"
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -10131,11 +10133,11 @@ msgstr "Gmail처럼 받은편지함을 기본, 업데이트, 프로모션, 소�
 
 #: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
-msgstr ""
+msgstr "당겨서 메일 확인"
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
-msgstr ""
+msgstr "터치패드로 메시지 목록의 맨 위를 지나 천천히 당기세요"
 
 #: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
@@ -10255,23 +10257,23 @@ msgstr "끄면 도착한 메일 수만 표시합니다"
 
 #: app/src/ui/preferences.rs:342
 msgid "Show Message Preview"
-msgstr ""
+msgstr "메시지 미리 보기 표시"
 
 #: app/src/ui/preferences.rs:344
 msgid "Include a short extract of the message below the subject"
-msgstr ""
+msgstr "제목 아래에 메시지의 짧은 발췌문을 포함합니다"
 
 #: app/src/ui/preferences.rs:365
 msgid "Bold Subject"
-msgstr ""
+msgstr "제목 굵게"
 
 #: app/src/ui/preferences.rs:382
 msgid "Message Preview Length"
-msgstr ""
+msgstr "메시지 미리 보기 길이"
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
-msgstr ""
+msgstr "알림에 맞도록 데스크톱에서 더 적은 글자를 표시할 수 있습니다"
 
 #: app/src/ui/preferences.rs:402
 msgid "Only for VIPs"
@@ -10307,6 +10309,7 @@ msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr ""
+"거절했거나 취소된 일정은 흐리게 표시되고 취소선이 그어진 채 캘린더에 남습니다"
 
 #: app/src/ui/preferences.rs:494
 msgid ""
@@ -10352,6 +10355,9 @@ msgid ""
 "HTML works. <email> becomes the sending address, including its suffix; "
 "<domain> becomes its domain."
 msgstr ""
+"이 계정과 자체 서명이 없는 주소에 사용됩니다. Markdown과 HTML을 쓸 수 있습니"
+"다. <email>은 접미사를 포함한 보내는 주소로, <domain>은 그 도메인으로 바뀝니"
+"다."
 
 #: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
@@ -10680,17 +10686,19 @@ msgstr "–"
 
 #: app/src/ui/preferences.rs:1669
 msgid "Show Only Subscribed Folders"
-msgstr ""
+msgstr "구독한 폴더만 표시"
 
 #: app/src/ui/preferences.rs:1671
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
+"구독하지 않은 폴더는 사이드바에 표시되지 않습니다. 계정 메뉴의 폴더 관리에서 "
+"선택하세요."
 
 #: app/src/ui/preferences.rs:1715
 msgid "Could not change the folders: {reason}"
-msgstr ""
+msgstr "폴더를 변경할 수 없습니다: {reason}"
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11232,6 +11240,8 @@ msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
 msgstr ""
+"Markdown과 HTML을 쓸 수 있습니다. <email>은 접미사를 포함한 보내는 주소로, "
+"<domain>은 그 도메인으로 바뀝니다."
 
 #: app/src/ui/sidebar.rs:76
 msgid "Stop the message from going out"
@@ -11257,21 +11267,23 @@ msgstr "메일 없이 폴더만 포함"
 
 #: app/src/ui/sidebar.rs:1819
 msgid "Approximate unread message count from downloaded mail"
-msgstr ""
+msgstr "내려받은 메일 기준 읽지 않은 메시지 수(대략)"
 
 #: app/src/ui/sidebar.rs:1822
 msgid "Unread messages counted on the server"
-msgstr ""
+msgstr "서버에서 센 읽지 않은 메시지"
 
 #: app/src/ui/sidebar.rs:1825
 msgid "Counting unread messages on the server…"
-msgstr ""
+msgstr "서버에서 읽지 않은 메시지를 세는 중…"
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr ""
+"읽지 않은 메시지 수를 확인할 수 없습니다. 계정이 오프라인이거나 서버가 이 조"
+"건을 지원하지 않을 수 있습니다."
 
 #: app/src/ui/sidebar.rs:1911
 msgid "{mailbox}, {count} unread message"
@@ -11345,7 +11357,7 @@ msgstr "이 계정의 메일함 표시 또는 숨기기"
 
 #: app/src/ui/sidebar.rs:2665
 msgid "Manage Folders…"
-msgstr ""
+msgstr "폴더 관리…"
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11415,42 +11427,44 @@ msgstr "하나 이상의 조건"
 
 #: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
-msgstr ""
+msgstr "읽지 않은 메시지 수"
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
-msgstr ""
+msgstr "표시 안 함"
 
 #: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
-msgstr ""
+msgstr "빠름, 대략"
 
 #: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
-msgstr ""
+msgstr "느림, 정확"
 
 #: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
-msgstr ""
+msgstr "내려받은 읽지 않은 메시지를 셉니다. 오래된 메일은 빠질 수 있습니다."
 
 #: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
 msgstr ""
+"서버의 읽지 않은 메시지를 백그라운드에서 셉니다. 일부 서버나 조건은 지원되지 "
+"않습니다."
 
 #: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
-msgstr ""
+msgstr "이 스마트 메일함 옆에 읽지 않은 메시지 수를 표시하지 않습니다."
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
-msgstr ""
+msgstr "보낸 메시지를 묻지 않고 삭제"
 
 #: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
-msgstr ""
+msgstr "여기서 대화를 삭제할 때 일치하는 보낸 메시지도 휴지통으로 이동"
 
 #: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
@@ -11466,7 +11480,7 @@ msgstr "전체 메일"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
-msgstr ""
+msgstr "메일함 선택"
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -11632,7 +11646,7 @@ msgstr "메시지 필터 (사용 중)"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
-msgstr ""
+msgstr "당겨서 메일 확인"
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -12118,7 +12132,7 @@ msgstr "받은편지함으로 이동"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
 msgid "Search all folders"
-msgstr ""
+msgstr "모든 폴더 검색"
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -12194,7 +12208,7 @@ msgstr "새 스마트 메일함…"
 
 #: app/src/ui/window.rs:3878
 msgid "Customize Mailboxes…"
-msgstr ""
+msgstr "메일함 사용자 지정…"
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12346,31 +12360,31 @@ msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:106
 msgid "Show {mailbox}"
-msgstr ""
+msgstr "{mailbox} 표시"
 
 #: app/src/ui/window/customize_mailboxes.rs:297
 msgid "Available Mailboxes"
-msgstr ""
+msgstr "사용 가능한 메일함"
 
 #: app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
-msgstr ""
+msgstr "즐겨찾기에 추가"
 
 #: app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "즐겨찾기에서 제거"
 
 #: app/src/ui/window/customize_mailboxes.rs:351
 msgid "Favorite name"
-msgstr ""
+msgstr "즐겨찾기 이름"
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
-msgstr ""
+msgstr "즐겨찾기의 {mailbox} 이름"
 
 #: app/src/ui/window/customize_mailboxes.rs:862
 msgid "Customize Mailboxes"
-msgstr ""
+msgstr "메일함 사용자 지정"
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -13092,21 +13106,23 @@ msgstr "창 닫기"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
-msgstr ""
+msgstr "보낸 메시지를 확인할 수 없습니다: {reason}"
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
-msgstr ""
+msgstr "이 스마트 메일함에서는 다시 묻지 않기"
 
 #: app/src/ui/window/smart_trash.rs:71
 msgid "Also Move Sent Messages to Trash?"
-msgstr ""
+msgstr "보낸 메시지도 휴지통으로 이동할까요?"
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
 "Sent messages keep these conversations in “{mailbox}”. Move the matching "
 "sent messages to Trash too? You can undo this action."
 msgstr ""
+"보낸 메시지 때문에 이 대화가 “{mailbox}”에 남아 있습니다. 일치하는 보낸 메시"
+"지도 휴지통으로 이동할까요? 이 작업은 실행 취소할 수 있습니다."
 
 #: app/src/ui/window/spaces.rs:24
 msgid ""
@@ -13555,7 +13571,7 @@ msgstr "라벨 있음"
 
 #: domain/src/smart.rs:92
 msgid "In mailbox"
-msgstr ""
+msgstr "메일함 내"
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -13650,7 +13666,7 @@ msgstr "라벨 변경"
 
 #: sync/src/actions.rs:139
 msgid "Move to {mailbox}"
-msgstr ""
+msgstr "{mailbox}(으)로 이동"
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -13667,32 +13683,33 @@ msgstr "실행 취소할 수 없습니다: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
-msgstr ""
+msgstr "해당 계정에는 받은편지함이 없습니다."
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
+"해당 계정은 메일을 되돌릴 수 없으므로 이 이동은 실행 취소할 수 없습니다."
 
 #: sync/src/actions/carry.rs:224
 msgid "The server did not send the message."
-msgstr ""
+msgstr "서버가 메시지를 보내지 않았습니다."
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
-msgstr ""
+msgstr "{mailbox}(으)로 이동했지만 사본이 남아 있습니다: {reason}"
 
 #: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
-msgstr ""
+msgstr "계정 중 하나가 없어져서 이 메일은 원래 위치에 남았습니다."
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
-msgstr ""
+msgstr "되돌린 항목이 없습니다. {mailbox}의 사본은 이미 이동되었습니다"
 
 #: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
-msgstr ""
+msgstr "원래 위치로 돌아왔지만 {mailbox}의 사본이 남아 있습니다: {reason}"
 
 #: sync/src/actions/labelling.rs:101
 msgid "Create the label {names}?"

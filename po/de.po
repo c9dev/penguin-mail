@@ -4853,15 +4853,15 @@ msgstr "2 Zeilen"
 
 #: app/src/settings/mod.rs:850
 msgid "Short (80 Characters)"
-msgstr ""
+msgstr "Kurz (80 Zeichen)"
 
 #: app/src/settings/mod.rs:851
 msgid "Medium (140 Characters)"
-msgstr ""
+msgstr "Mittel (140 Zeichen)"
 
 #: app/src/settings/mod.rs:852
 msgid "Long (280 Characters)"
-msgstr ""
+msgstr "Lang (280 Zeichen)"
 
 #: app/src/settings/mod.rs:886
 msgid "Small"
@@ -6550,11 +6550,11 @@ msgstr "Abgelehnt"
 
 #: app/src/ui/calendar/block.rs:585
 msgid "Canceled"
-msgstr ""
+msgstr "Abgesagt"
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
-msgstr ""
+msgstr "Vorläufig"
 
 #: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
 #: app/src/ui/preferences.rs:1422
@@ -8235,7 +8235,7 @@ msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
-msgstr ""
+msgstr "{file} öffnen"
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9571,11 +9571,11 @@ msgstr "Diese Nachricht stammt von einer Mailingliste"
 
 #: app/src/ui/conversation.rs:2178
 msgid "Hide for This Sender"
-msgstr ""
+msgstr "Für diesen Absender ausblenden"
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
-msgstr ""
+msgstr "Mailinglisten-Hinweis für diesen Absender ausblenden"
 
 #: app/src/ui/conversation.rs:2246
 msgid "{color} (Ctrl+Alt+{number})"
@@ -10036,10 +10036,12 @@ msgstr ""
 #: app/src/ui/ics_file.rs:250
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
+"In dieser Datei lässt sich nichts hinzufügen, da ihre Termine keine "
+"Startzeit haben"
 
 #: app/src/ui/ics_file.rs:256
 msgid "Some events were left out, since they have no start time"
-msgstr ""
+msgstr "Einige Termine wurden ausgelassen, da sie keine Startzeit haben"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -10386,37 +10388,39 @@ msgstr ""
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
 msgid "Search folders"
-msgstr ""
+msgstr "Ordner suchen"
 
 #: app/src/ui/manage_folders.rs:207
 msgid "Could Not List the Folders"
-msgstr ""
+msgstr "Ordner konnten nicht aufgelistet werden"
 
 #: app/src/ui/manage_folders.rs:211
 msgid "No Matching Folders"
-msgstr ""
+msgstr "Keine passenden Ordner"
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
 "The sidebar shows the folders you subscribe to. Inbox and the folders mail "
 "is filed into always show."
 msgstr ""
+"Die Seitenleiste zeigt die Ordner, die Sie abonniert haben. Posteingang und "
+"die Ordner, in die E-Mails einsortiert werden, werden immer angezeigt."
 
 #: app/src/ui/manage_folders.rs:242
 msgid "Folders of {account}"
-msgstr ""
+msgstr "Ordner von {account}"
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
-msgstr ""
+msgstr "Die Ordner in {folder} ausblenden"
 
 #: app/src/ui/manage_folders.rs:348
 msgid "Show the folders in {folder}"
-msgstr ""
+msgstr "Die Ordner in {folder} anzeigen"
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
-msgstr ""
+msgstr "{folder}, immer sichtbar"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
 #: app/src/ui/preferences.rs:706
@@ -10425,7 +10429,7 @@ msgstr "Dieses Konto wird noch nicht abgeglichen"
 
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
-msgstr ""
+msgstr "Das Abonnement konnte nicht geändert werden: {reason}"
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -10553,11 +10557,12 @@ msgstr ""
 
 #: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
-msgstr ""
+msgstr "Zum Abrufen von E-Mails ziehen"
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr ""
+"Mit dem Touchpad langsam über den Anfang der Nachrichtenliste hinausziehen"
 
 #: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
@@ -10681,23 +10686,25 @@ msgstr "Ausschalten, um nur zu sehen, wie viele E-Mails eingegangen sind"
 
 #: app/src/ui/preferences.rs:342
 msgid "Show Message Preview"
-msgstr ""
+msgstr "Nachrichtenvorschau anzeigen"
 
 #: app/src/ui/preferences.rs:344
 msgid "Include a short extract of the message below the subject"
-msgstr ""
+msgstr "Einen kurzen Auszug der Nachricht unter dem Betreff anzeigen"
 
 #: app/src/ui/preferences.rs:365
 msgid "Bold Subject"
-msgstr ""
+msgstr "Betreff fett"
 
 #: app/src/ui/preferences.rs:382
 msgid "Message Preview Length"
-msgstr ""
+msgstr "Länge der Nachrichtenvorschau"
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
+"Die Desktop-Umgebung zeigt möglicherweise weniger Zeichen, damit sie in die "
+"Benachrichtigung passen"
 
 #: app/src/ui/preferences.rs:402
 msgid "Only for VIPs"
@@ -10735,6 +10742,8 @@ msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr ""
+"Abgelehnte oder abgesagte Termine bleiben im Kalender, blass und "
+"durchgestrichen"
 
 #: app/src/ui/preferences.rs:494
 msgid ""
@@ -11128,17 +11137,19 @@ msgstr "–"
 
 #: app/src/ui/preferences.rs:1669
 msgid "Show Only Subscribed Folders"
-msgstr ""
+msgstr "Nur abonnierte Ordner anzeigen"
 
 #: app/src/ui/preferences.rs:1671
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
+"Ordner, die Sie nicht abonniert haben, erscheinen nicht in der Seitenleiste. "
+"Wählen Sie sie unter „Ordner verwalten“ im Menü des Kontos aus."
 
 #: app/src/ui/preferences.rs:1715
 msgid "Could not change the folders: {reason}"
-msgstr ""
+msgstr "Die Ordner konnten nicht geändert werden: {reason}"
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11718,21 +11729,23 @@ msgstr "Enthält Ordner, keine E-Mails"
 
 #: app/src/ui/sidebar.rs:1819
 msgid "Approximate unread message count from downloaded mail"
-msgstr ""
+msgstr "Ungefähre Anzahl ungelesener Nachrichten aus heruntergeladenen E-Mails"
 
 #: app/src/ui/sidebar.rs:1822
 msgid "Unread messages counted on the server"
-msgstr ""
+msgstr "Auf dem Server gezählte ungelesene Nachrichten"
 
 #: app/src/ui/sidebar.rs:1825
 msgid "Counting unread messages on the server…"
-msgstr ""
+msgstr "Ungelesene Nachrichten auf dem Server werden gezählt …"
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr ""
+"Anzahl ungelesener Nachrichten nicht verfügbar. Das Konto ist möglicherweise "
+"offline oder der Server unterstützt diese Bedingungen nicht."
 
 #: app/src/ui/sidebar.rs:1911
 msgid "{mailbox}, {count} unread message"
@@ -11810,7 +11823,7 @@ msgstr "Postfächer dieses Kontos ein- oder ausblenden"
 
 #: app/src/ui/sidebar.rs:2665
 msgid "Manage Folders…"
-msgstr ""
+msgstr "Ordner verwalten …"
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11881,42 +11894,48 @@ msgstr "Eine der Bedingungen"
 
 #: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
-msgstr ""
+msgstr "Anzahl ungelesener Nachrichten"
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
-msgstr ""
+msgstr "Nicht anzeigen"
 
 #: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
-msgstr ""
+msgstr "Schnell, ungefähr"
 
 #: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
-msgstr ""
+msgstr "Langsam, genau"
 
 #: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
 msgstr ""
+"Zählt heruntergeladene ungelesene Nachrichten. Ältere E-Mails können fehlen."
 
 #: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
 msgstr ""
+"Zählt ungelesene Nachrichten im Hintergrund auf dem Server. Manche Server "
+"oder Bedingungen werden nicht unterstützt."
 
 #: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
 msgstr ""
+"Keine Anzahl ungelesener Nachrichten neben diesem intelligenten Postfach."
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
-msgstr ""
+msgstr "Gesendete Nachrichten ohne Nachfrage löschen"
 
 #: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
 msgstr ""
+"Beim Löschen einer Unterhaltung hier auch passende gesendete Nachrichten in "
+"den Papierkorb verschieben"
 
 #: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
@@ -11932,7 +11951,7 @@ msgstr "Alle E-Mails"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
-msgstr ""
+msgstr "Postfächer auswählen"
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -12099,7 +12118,7 @@ msgstr "Nachrichten filtern (aktiv)"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
-msgstr ""
+msgstr "Zum Abrufen von E-Mails ziehen"
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -12609,7 +12628,7 @@ msgstr "In den Posteingang verschieben"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
 msgid "Search all folders"
-msgstr ""
+msgstr "In allen Ordnern suchen"
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -12689,7 +12708,7 @@ msgstr "Neues intelligentes Postfach …"
 
 #: app/src/ui/window.rs:3878
 msgid "Customize Mailboxes…"
-msgstr ""
+msgstr "Postfächer anpassen …"
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12849,31 +12868,31 @@ msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:106
 msgid "Show {mailbox}"
-msgstr ""
+msgstr "{mailbox} anzeigen"
 
 #: app/src/ui/window/customize_mailboxes.rs:297
 msgid "Available Mailboxes"
-msgstr ""
+msgstr "Verfügbare Postfächer"
 
 #: app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
-msgstr ""
+msgstr "Zu Favoriten hinzufügen"
 
 #: app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "Aus Favoriten entfernen"
 
 #: app/src/ui/window/customize_mailboxes.rs:351
 msgid "Favorite name"
-msgstr ""
+msgstr "Name des Favoriten"
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
-msgstr ""
+msgstr "Name für {mailbox} in den Favoriten"
 
 #: app/src/ui/window/customize_mailboxes.rs:862
 msgid "Customize Mailboxes"
-msgstr ""
+msgstr "Postfächer anpassen"
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -13629,21 +13648,24 @@ msgstr "Fenster schließen"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
-msgstr ""
+msgstr "Gesendete Nachrichten konnten nicht geprüft werden: {reason}"
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
-msgstr ""
+msgstr "Für dieses intelligente Postfach nicht mehr fragen"
 
 #: app/src/ui/window/smart_trash.rs:71
 msgid "Also Move Sent Messages to Trash?"
-msgstr ""
+msgstr "Gesendete Nachrichten ebenfalls in den Papierkorb verschieben?"
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
 "Sent messages keep these conversations in “{mailbox}”. Move the matching "
 "sent messages to Trash too? You can undo this action."
 msgstr ""
+"Gesendete Nachrichten halten diese Unterhaltungen in „{mailbox}“. Auch die "
+"passenden gesendeten Nachrichten in den Papierkorb verschieben? Sie können "
+"diese Aktion rückgängig machen."
 
 #: app/src/ui/window/spaces.rs:24
 msgid ""
@@ -14111,7 +14133,7 @@ msgstr "Hat Label"
 
 #: domain/src/smart.rs:92
 msgid "In mailbox"
-msgstr ""
+msgstr "Im Postfach"
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -14207,7 +14229,7 @@ msgstr "Labels ändern"
 
 #: sync/src/actions.rs:139
 msgid "Move to {mailbox}"
-msgstr ""
+msgstr "In {mailbox} verschieben"
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -14226,32 +14248,39 @@ msgstr "Rückgängigmachen fehlgeschlagen: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
-msgstr ""
+msgstr "Dieses Konto hat keinen Posteingang."
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
+"Dieses Konto kann seine E-Mails nicht zurücknehmen, daher lässt sich dieses "
+"Verschieben nicht rückgängig machen."
 
 #: sync/src/actions/carry.rs:224
 msgid "The server did not send the message."
-msgstr ""
+msgstr "Der Server hat die Nachricht nicht gesendet."
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
-msgstr ""
+msgstr "In {mailbox} verschoben, aber eine Kopie ist zurückgeblieben: {reason}"
 
 #: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr ""
+"Eines der Konten existiert nicht mehr, daher ist diese E-Mail dort "
+"geblieben, wo sie war."
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr ""
+"Nichts wurde zurückgeholt: Die Kopie in {mailbox} wurde bereits weiterbewegt"
 
 #: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr ""
+"Wieder am Ausgangsort, aber die Kopie in {mailbox} ist zurückgeblieben: "
+"{reason}"
 
 #: sync/src/actions/labelling.rs:101
 msgid "Create the label {names}?"

@@ -2256,7 +2256,7 @@ msgstr "Список рассылки не указал единственног
 
 #: app/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
-msgstr ""
+msgstr "[Изображение подписи]"
 
 #: app/src/contacts.rs:96
 msgid "from mail"
@@ -4799,15 +4799,15 @@ msgstr "2 строки"
 
 #: app/src/settings/mod.rs:850
 msgid "Short (80 Characters)"
-msgstr ""
+msgstr "Короткий (80 символов)"
 
 #: app/src/settings/mod.rs:851
 msgid "Medium (140 Characters)"
-msgstr ""
+msgstr "Средний (140 символов)"
 
 #: app/src/settings/mod.rs:852
 msgid "Long (280 Characters)"
-msgstr ""
+msgstr "Длинный (280 символов)"
 
 #: app/src/settings/mod.rs:886
 msgid "Small"
@@ -6481,11 +6481,11 @@ msgstr "Отклонено"
 
 #: app/src/ui/calendar/block.rs:585
 msgid "Canceled"
-msgstr ""
+msgstr "Отменено"
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
-msgstr ""
+msgstr "Под вопросом"
 
 #: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
 #: app/src/ui/preferences.rs:1422
@@ -8186,7 +8186,7 @@ msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
-msgstr ""
+msgstr "Открыть {file}"
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9521,11 +9521,11 @@ msgstr "Это сообщение из списка рассылки"
 
 #: app/src/ui/conversation.rs:2178
 msgid "Hide for This Sender"
-msgstr ""
+msgstr "Скрывать для этого отправителя"
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
-msgstr ""
+msgstr "Скрыть уведомление о рассылке для этого отправителя"
 
 #: app/src/ui/conversation.rs:2246
 msgid "{color} (Ctrl+Alt+{number})"
@@ -9980,10 +9980,12 @@ msgstr ""
 #: app/src/ui/ics_file.rs:250
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
+"Из этого файла ничего нельзя добавить, так как у его событий нет времени "
+"начала"
 
 #: app/src/ui/ics_file.rs:256
 msgid "Some events were left out, since they have no start time"
-msgstr ""
+msgstr "Некоторые события пропущены, так как у них нет времени начала"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -10339,37 +10341,39 @@ msgstr ""
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
 msgid "Search folders"
-msgstr ""
+msgstr "Поиск папок"
 
 #: app/src/ui/manage_folders.rs:207
 msgid "Could Not List the Folders"
-msgstr ""
+msgstr "Не удалось получить список папок"
 
 #: app/src/ui/manage_folders.rs:211
 msgid "No Matching Folders"
-msgstr ""
+msgstr "Подходящих папок нет"
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
 "The sidebar shows the folders you subscribe to. Inbox and the folders mail "
 "is filed into always show."
 msgstr ""
+"В боковой панели показаны папки, на которые вы подписаны. Входящие и папки, "
+"в которые раскладывается почта, показываются всегда."
 
 #: app/src/ui/manage_folders.rs:242
 msgid "Folders of {account}"
-msgstr ""
+msgstr "Папки учётной записи {account}"
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
-msgstr ""
+msgstr "Скрыть папки в {folder}"
 
 #: app/src/ui/manage_folders.rs:348
 msgid "Show the folders in {folder}"
-msgstr ""
+msgstr "Показать папки в {folder}"
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
-msgstr ""
+msgstr "{folder}, показывается всегда"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
 #: app/src/ui/preferences.rs:706
@@ -10378,7 +10382,7 @@ msgstr "Эта учётная запись ещё не синхронизиру�
 
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
-msgstr ""
+msgstr "Не удалось изменить подписку: {reason}"
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -10504,11 +10508,11 @@ msgstr ""
 
 #: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
-msgstr ""
+msgstr "Потяните, чтобы проверить почту"
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
-msgstr ""
+msgstr "Медленно потяните тачпадом за верх списка сообщений"
 
 #: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
@@ -10632,23 +10636,25 @@ msgstr "Выключите, чтобы видеть только количес�
 
 #: app/src/ui/preferences.rs:342
 msgid "Show Message Preview"
-msgstr ""
+msgstr "Показывать предпросмотр сообщения"
 
 #: app/src/ui/preferences.rs:344
 msgid "Include a short extract of the message below the subject"
-msgstr ""
+msgstr "Добавлять под темой короткий фрагмент сообщения"
 
 #: app/src/ui/preferences.rs:365
 msgid "Bold Subject"
-msgstr ""
+msgstr "Жирная тема"
 
 #: app/src/ui/preferences.rs:382
 msgid "Message Preview Length"
-msgstr ""
+msgstr "Длина предпросмотра сообщения"
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
+"Чтобы текст поместился в уведомление, рабочий стол может показать меньше "
+"символов"
 
 #: app/src/ui/preferences.rs:402
 msgid "Only for VIPs"
@@ -10686,6 +10692,8 @@ msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr ""
+"События, от которых вы отказались или которые отменены, остаются в календаре "
+"бледными и зачёркнутыми"
 
 #: app/src/ui/preferences.rs:494
 msgid ""
@@ -10733,6 +10741,9 @@ msgid ""
 "HTML works. <email> becomes the sending address, including its suffix; "
 "<domain> becomes its domain."
 msgstr ""
+"Используется этой учётной записью и адресами без своей подписи. "
+"Поддерживаются Markdown и HTML. <email> заменяется адресом отправки вместе с "
+"суффиксом, <domain> — его доменом."
 
 #: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
@@ -11076,17 +11087,19 @@ msgstr "–"
 
 #: app/src/ui/preferences.rs:1669
 msgid "Show Only Subscribed Folders"
-msgstr ""
+msgstr "Показывать только папки с подпиской"
 
 #: app/src/ui/preferences.rs:1671
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
+"Папки, на которые вы не подписаны, не показываются в боковой панели. "
+"Выберите их в разделе «Управление папками» в меню учётной записи."
 
 #: app/src/ui/preferences.rs:1715
 msgid "Could not change the folders: {reason}"
-msgstr ""
+msgstr "Не удалось изменить папки: {reason}"
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11635,6 +11648,8 @@ msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
 msgstr ""
+"Поддерживаются Markdown и HTML. <email> заменяется адресом отправки вместе с "
+"суффиксом, <domain> — его доменом."
 
 #: app/src/ui/sidebar.rs:76
 msgid "Stop the message from going out"
@@ -11660,21 +11675,23 @@ msgstr "Содержит папки, а не письма"
 
 #: app/src/ui/sidebar.rs:1819
 msgid "Approximate unread message count from downloaded mail"
-msgstr ""
+msgstr "Примерное число непрочитанных сообщений в загруженной почте"
 
 #: app/src/ui/sidebar.rs:1822
 msgid "Unread messages counted on the server"
-msgstr ""
+msgstr "Непрочитанные сообщения, подсчитанные на сервере"
 
 #: app/src/ui/sidebar.rs:1825
 msgid "Counting unread messages on the server…"
-msgstr ""
+msgstr "Подсчёт непрочитанных сообщений на сервере…"
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr ""
+"Число непрочитанных недоступно. Возможно, учётная запись не в сети или "
+"сервер не поддерживает эти условия."
 
 #: app/src/ui/sidebar.rs:1911
 msgid "{mailbox}, {count} unread message"
@@ -11757,7 +11774,7 @@ msgstr "Показать или скрыть почтовые ящики это�
 
 #: app/src/ui/sidebar.rs:2665
 msgid "Manage Folders…"
-msgstr ""
+msgstr "Управление папками…"
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11828,42 +11845,48 @@ msgstr "Любому из условий"
 
 #: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
-msgstr ""
+msgstr "Число непрочитанных"
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
-msgstr ""
+msgstr "Не показывать"
 
 #: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
-msgstr ""
+msgstr "Быстро, приблизительно"
 
 #: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
-msgstr ""
+msgstr "Медленно, точно"
 
 #: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
 msgstr ""
+"Считает загруженные непрочитанные сообщения. Более старая почта может не "
+"учитываться."
 
 #: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
 msgstr ""
+"Считает непрочитанные сообщения на сервере в фоне. Некоторые серверы или "
+"условия не поддерживаются."
 
 #: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
-msgstr ""
+msgstr "Рядом с этим умным ящиком не показывается число непрочитанных."
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
-msgstr ""
+msgstr "Удалять отправленные сообщения без вопросов"
 
 #: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
 msgstr ""
+"При удалении переписки здесь также переместить подходящие отправленные "
+"сообщения в корзину"
 
 #: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
@@ -11879,7 +11902,7 @@ msgstr "Вся почта"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
-msgstr ""
+msgstr "Выбор ящиков"
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -12045,7 +12068,7 @@ msgstr "Фильтр сообщений (включён)"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
-msgstr ""
+msgstr "Потяните, чтобы проверить почту"
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -12570,7 +12593,7 @@ msgstr "Переместить во «Входящие»"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
 msgid "Search all folders"
-msgstr ""
+msgstr "Искать во всех папках"
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -12648,7 +12671,7 @@ msgstr "Новый умный ящик…"
 
 #: app/src/ui/window.rs:3878
 msgid "Customize Mailboxes…"
-msgstr ""
+msgstr "Настроить ящики…"
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12810,31 +12833,31 @@ msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:106
 msgid "Show {mailbox}"
-msgstr ""
+msgstr "Показать {mailbox}"
 
 #: app/src/ui/window/customize_mailboxes.rs:297
 msgid "Available Mailboxes"
-msgstr ""
+msgstr "Доступные ящики"
 
 #: app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
-msgstr ""
+msgstr "Добавить в избранное"
 
 #: app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "Удалить из избранного"
 
 #: app/src/ui/window/customize_mailboxes.rs:351
 msgid "Favorite name"
-msgstr ""
+msgstr "Название избранного"
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
-msgstr ""
+msgstr "Название для {mailbox} в избранном"
 
 #: app/src/ui/window/customize_mailboxes.rs:862
 msgid "Customize Mailboxes"
-msgstr ""
+msgstr "Настроить ящики"
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -13597,21 +13620,24 @@ msgstr "Закрыть окно"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
-msgstr ""
+msgstr "Не удалось проверить отправленные сообщения: {reason}"
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
-msgstr ""
+msgstr "Больше не спрашивать для этого умного ящика"
 
 #: app/src/ui/window/smart_trash.rs:71
 msgid "Also Move Sent Messages to Trash?"
-msgstr ""
+msgstr "Также переместить отправленные сообщения в корзину?"
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
 "Sent messages keep these conversations in “{mailbox}”. Move the matching "
 "sent messages to Trash too? You can undo this action."
 msgstr ""
+"Отправленные сообщения удерживают эти переписки в «{mailbox}». Переместить "
+"подходящие отправленные сообщения в корзину тоже? Это действие можно "
+"отменить."
 
 #: app/src/ui/window/spaces.rs:24
 msgid ""
@@ -14084,7 +14110,7 @@ msgstr "Есть ярлык"
 
 #: domain/src/smart.rs:92
 msgid "In mailbox"
-msgstr ""
+msgstr "В ящике"
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -14181,7 +14207,7 @@ msgstr "Изменить ярлыки"
 
 #: sync/src/actions.rs:139
 msgid "Move to {mailbox}"
-msgstr ""
+msgstr "Переместить в {mailbox}"
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -14199,32 +14225,34 @@ msgstr "Не удалось отменить: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
-msgstr ""
+msgstr "У этой учётной записи нет папки «Входящие»."
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
+"Эта учётная запись не может принять почту обратно, поэтому перемещение "
+"нельзя отменить."
 
 #: sync/src/actions/carry.rs:224
 msgid "The server did not send the message."
-msgstr ""
+msgstr "Сервер не отправил сообщение."
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
-msgstr ""
+msgstr "Перемещено в {mailbox}, но копия осталась: {reason}"
 
 #: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
-msgstr ""
+msgstr "Одна из учётных записей удалена, поэтому это письмо осталось на месте."
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
-msgstr ""
+msgstr "Ничего не возвращено: копия в {mailbox} уже перемещена"
 
 #: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
-msgstr ""
+msgstr "Возвращено на место, но копия в {mailbox} осталась: {reason}"
 
 #: sync/src/actions/labelling.rs:101
 msgid "Create the label {names}?"

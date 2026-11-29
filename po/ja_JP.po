@@ -2167,7 +2167,7 @@ msgstr "メーリングリストの送信先アドレスを特定できません
 
 #: app/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
-msgstr ""
+msgstr "[署名の画像]"
 
 #: app/src/contacts.rs:96
 msgid "from mail"
@@ -4638,15 +4638,15 @@ msgstr "2 行"
 
 #: app/src/settings/mod.rs:850
 msgid "Short (80 Characters)"
-msgstr ""
+msgstr "短い（80文字）"
 
 #: app/src/settings/mod.rs:851
 msgid "Medium (140 Characters)"
-msgstr ""
+msgstr "中くらい（140文字）"
 
 #: app/src/settings/mod.rs:852
 msgid "Long (280 Characters)"
-msgstr ""
+msgstr "長い（280文字）"
 
 #: app/src/settings/mod.rs:886
 msgid "Small"
@@ -6300,11 +6300,11 @@ msgstr "不参加"
 
 #: app/src/ui/calendar/block.rs:585
 msgid "Canceled"
-msgstr ""
+msgstr "キャンセル済み"
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
-msgstr ""
+msgstr "仮承諾"
 
 #: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
 #: app/src/ui/preferences.rs:1422
@@ -7951,7 +7951,7 @@ msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
-msgstr ""
+msgstr "{file}を開く"
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9250,11 +9250,11 @@ msgstr "このメッセージはメーリングリストから届きました"
 
 #: app/src/ui/conversation.rs:2178
 msgid "Hide for This Sender"
-msgstr ""
+msgstr "この送信者では非表示にする"
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
-msgstr ""
+msgstr "この送信者のメーリングリストの通知を非表示にする"
 
 #: app/src/ui/conversation.rs:2246
 msgid "{color} (Ctrl+Alt+{number})"
@@ -9705,11 +9705,11 @@ msgstr ""
 
 #: app/src/ui/ics_file.rs:250
 msgid "Nothing in this file can be added, since its events have no start time"
-msgstr ""
+msgstr "このファイルの予定には開始時刻がないため、追加できるものがありません"
 
 #: app/src/ui/ics_file.rs:256
 msgid "Some events were left out, since they have no start time"
-msgstr ""
+msgstr "開始時刻がない予定は除外されました"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -10030,37 +10030,39 @@ msgstr "このリンクには、見えない文字や文字の方向を変える
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
 msgid "Search folders"
-msgstr ""
+msgstr "フォルダーを検索"
 
 #: app/src/ui/manage_folders.rs:207
 msgid "Could Not List the Folders"
-msgstr ""
+msgstr "フォルダーを一覧表示できませんでした"
 
 #: app/src/ui/manage_folders.rs:211
 msgid "No Matching Folders"
-msgstr ""
+msgstr "一致するフォルダーはありません"
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
 "The sidebar shows the folders you subscribe to. Inbox and the folders mail "
 "is filed into always show."
 msgstr ""
+"サイドバーには購読しているフォルダーが表示されます。受信トレイと、メールの振"
+"り分け先のフォルダーは常に表示されます。"
 
 #: app/src/ui/manage_folders.rs:242
 msgid "Folders of {account}"
-msgstr ""
+msgstr "{account}のフォルダー"
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
-msgstr ""
+msgstr "{folder}内のフォルダーを非表示にする"
 
 #: app/src/ui/manage_folders.rs:348
 msgid "Show the folders in {folder}"
-msgstr ""
+msgstr "{folder}内のフォルダーを表示する"
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
-msgstr ""
+msgstr "{folder}、常に表示"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
 #: app/src/ui/preferences.rs:706
@@ -10069,7 +10071,7 @@ msgstr "このアカウントはまだ同期していません"
 
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
-msgstr ""
+msgstr "購読を変更できませんでした: {reason}"
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -10194,11 +10196,11 @@ msgstr "Gmailと同様に、メイン、新着情報、プロモーション、�
 
 #: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
-msgstr ""
+msgstr "引っ張ってメールを確認"
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
-msgstr ""
+msgstr "タッチパッドでメッセージ一覧の先頭を越えてゆっくり引っ張ります"
 
 #: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
@@ -10318,23 +10320,24 @@ msgstr "無効にすると、届いたメールの件数だけを表示します
 
 #: app/src/ui/preferences.rs:342
 msgid "Show Message Preview"
-msgstr ""
+msgstr "メッセージのプレビューを表示"
 
 #: app/src/ui/preferences.rs:344
 msgid "Include a short extract of the message below the subject"
-msgstr ""
+msgstr "件名の下にメッセージの短い抜粋を含める"
 
 #: app/src/ui/preferences.rs:365
 msgid "Bold Subject"
-msgstr ""
+msgstr "件名を太字にする"
 
 #: app/src/ui/preferences.rs:382
 msgid "Message Preview Length"
-msgstr ""
+msgstr "メッセージのプレビューの長さ"
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
+"通知に収まるよう、デスクトップ環境が表示する文字数を減らすことがあります"
 
 #: app/src/ui/preferences.rs:402
 msgid "Only for VIPs"
@@ -10370,6 +10373,8 @@ msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
 msgstr ""
+"不参加にした予定や中止された予定は、薄く表示して取り消し線を付けてカレンダー"
+"に残します"
 
 #: app/src/ui/preferences.rs:494
 msgid ""
@@ -10415,6 +10420,9 @@ msgid ""
 "HTML works. <email> becomes the sending address, including its suffix; "
 "<domain> becomes its domain."
 msgstr ""
+"このアカウントと、独自の署名がないアドレスで使われます。Markdown と HTML が使"
+"えます。<email> は接尾辞を含む送信アドレスに、<domain> はそのドメインに置き換"
+"わります。"
 
 #: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
@@ -10746,17 +10754,19 @@ msgstr "～"
 
 #: app/src/ui/preferences.rs:1669
 msgid "Show Only Subscribed Folders"
-msgstr ""
+msgstr "購読中のフォルダーのみ表示"
 
 #: app/src/ui/preferences.rs:1671
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
+"購読していないフォルダーはサイドバーに表示されません。アカウントのメニューの"
+"「フォルダーを管理」で選べます。"
 
 #: app/src/ui/preferences.rs:1715
 msgid "Could not change the folders: {reason}"
-msgstr ""
+msgstr "フォルダーを変更できませんでした: {reason}"
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11304,6 +11314,8 @@ msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
 msgstr ""
+"Markdown と HTML が使えます。<email> は接尾辞を含む送信アドレスに、<domain> "
+"はそのドメインに置き換わります。"
 
 #: app/src/ui/sidebar.rs:76
 msgid "Stop the message from going out"
@@ -11329,21 +11341,23 @@ msgstr "メールを含まず、フォルダーを含みます"
 
 #: app/src/ui/sidebar.rs:1819
 msgid "Approximate unread message count from downloaded mail"
-msgstr ""
+msgstr "ダウンロード済みのメールから数えた未読メッセージのおおよその数"
 
 #: app/src/ui/sidebar.rs:1822
 msgid "Unread messages counted on the server"
-msgstr ""
+msgstr "サーバー上で数えた未読メッセージ"
 
 #: app/src/ui/sidebar.rs:1825
 msgid "Counting unread messages on the server…"
-msgstr ""
+msgstr "サーバー上の未読メッセージを数えています…"
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr ""
+"未読数を取得できません。アカウントがオフラインか、サーバーがこの条件に対応し"
+"ていない可能性があります。"
 
 #: app/src/ui/sidebar.rs:1911
 msgid "{mailbox}, {count} unread message"
@@ -11417,7 +11431,7 @@ msgstr "このアカウントのメールボックスを表示／非表示"
 
 #: app/src/ui/sidebar.rs:2665
 msgid "Manage Folders…"
-msgstr ""
+msgstr "フォルダーを管理…"
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11487,42 +11501,46 @@ msgstr "いずれかの条件"
 
 #: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
-msgstr ""
+msgstr "未読数"
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
-msgstr ""
+msgstr "表示しない"
 
 #: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
-msgstr ""
+msgstr "高速（概数）"
 
 #: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
-msgstr ""
+msgstr "低速（正確）"
 
 #: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
 msgstr ""
+"ダウンロード済みの未読メッセージを数えます。古いメールは含まれない場合があり"
+"ます。"
 
 #: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
 msgstr ""
+"サーバー上の未読メッセージをバックグラウンドで数えます。一部のサーバーや条件"
+"には対応していません。"
 
 #: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
-msgstr ""
+msgstr "このスマートメールボックスには未読数を表示しません。"
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
-msgstr ""
+msgstr "送信済みメッセージを確認なしで削除"
 
 #: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
-msgstr ""
+msgstr "ここで会話を削除するとき、一致する送信済みメッセージもゴミ箱に移動する"
 
 #: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
@@ -11538,7 +11556,7 @@ msgstr "すべてのメール"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
-msgstr ""
+msgstr "メールボックスを選択"
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -11704,7 +11722,7 @@ msgstr "メッセージを絞り込む (有効)"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
-msgstr ""
+msgstr "引っ張ってメールを確認"
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -12195,7 +12213,7 @@ msgstr "受信トレイに移動"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
 msgid "Search all folders"
-msgstr ""
+msgstr "すべてのフォルダーを検索"
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -12271,7 +12289,7 @@ msgstr "新しいスマートメールボックス…"
 
 #: app/src/ui/window.rs:3878
 msgid "Customize Mailboxes…"
-msgstr ""
+msgstr "メールボックスをカスタマイズ…"
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12426,31 +12444,31 @@ msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:106
 msgid "Show {mailbox}"
-msgstr ""
+msgstr "{mailbox}を表示"
 
 #: app/src/ui/window/customize_mailboxes.rs:297
 msgid "Available Mailboxes"
-msgstr ""
+msgstr "利用可能なメールボックス"
 
 #: app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
-msgstr ""
+msgstr "お気に入りに追加"
 
 #: app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "お気に入りから削除"
 
 #: app/src/ui/window/customize_mailboxes.rs:351
 msgid "Favorite name"
-msgstr ""
+msgstr "お気に入りの名前"
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
-msgstr ""
+msgstr "お気に入りでの{mailbox}の名前"
 
 #: app/src/ui/window/customize_mailboxes.rs:862
 msgid "Customize Mailboxes"
-msgstr ""
+msgstr "メールボックスをカスタマイズ"
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -13174,21 +13192,24 @@ msgstr "ウィンドウを閉じる"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
-msgstr ""
+msgstr "送信済みメッセージを確認できませんでした: {reason}"
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
-msgstr ""
+msgstr "このスマートメールボックスでは今後確認しない"
 
 #: app/src/ui/window/smart_trash.rs:71
 msgid "Also Move Sent Messages to Trash?"
-msgstr ""
+msgstr "送信済みメッセージもゴミ箱に移動しますか？"
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
 "Sent messages keep these conversations in “{mailbox}”. Move the matching "
 "sent messages to Trash too? You can undo this action."
 msgstr ""
+"送信済みメッセージが残っているため、これらの会話は「{mailbox}」に表示されま"
+"す。一致する送信済みメッセージもゴミ箱に移動しますか？この操作は取り消せま"
+"す。"
 
 #: app/src/ui/window/spaces.rs:24
 msgid ""
@@ -13637,7 +13658,7 @@ msgstr "ラベルあり"
 
 #: domain/src/smart.rs:92
 msgid "In mailbox"
-msgstr ""
+msgstr "メールボックス内"
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -13730,7 +13751,7 @@ msgstr "ラベルを変更"
 
 #: sync/src/actions.rs:139
 msgid "Move to {mailbox}"
-msgstr ""
+msgstr "{mailbox}に移動"
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -13747,32 +13768,32 @@ msgstr "元に戻せませんでした: {reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
-msgstr ""
+msgstr "そのアカウントには受信トレイがありません。"
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
-msgstr ""
+msgstr "そのアカウントはメールを戻せないため、この移動は元に戻せません。"
 
 #: sync/src/actions/carry.rs:224
 msgid "The server did not send the message."
-msgstr ""
+msgstr "サーバーがメッセージを送信しませんでした。"
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
-msgstr ""
+msgstr "{mailbox}に移動しましたが、コピーが残っています: {reason}"
 
 #: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
-msgstr ""
+msgstr "アカウントの1つが存在しないため、このメールは元の場所に残りました。"
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
-msgstr ""
+msgstr "何も戻していません: {mailbox}のコピーは移動済みです"
 
 #: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
-msgstr ""
+msgstr "元の場所に戻しましたが、{mailbox}のコピーが残っています: {reason}"
 
 #: sync/src/actions/labelling.rs:101
 msgid "Create the label {names}?"

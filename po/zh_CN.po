@@ -2096,7 +2096,7 @@ msgstr "此邮件列表未提供唯一的收件地址。"
 
 #: app/src/compose/html_signature.rs:173
 msgid "[Signature picture]"
-msgstr ""
+msgstr "[签名图片]"
 
 #: app/src/contacts.rs:96
 msgid "from mail"
@@ -4491,15 +4491,15 @@ msgstr "2 行"
 
 #: app/src/settings/mod.rs:850
 msgid "Short (80 Characters)"
-msgstr ""
+msgstr "简短（80 个字符）"
 
 #: app/src/settings/mod.rs:851
 msgid "Medium (140 Characters)"
-msgstr ""
+msgstr "中等（140 个字符）"
 
 #: app/src/settings/mod.rs:852
 msgid "Long (280 Characters)"
-msgstr ""
+msgstr "较长（280 个字符）"
 
 #: app/src/settings/mod.rs:886
 msgid "Small"
@@ -6110,11 +6110,11 @@ msgstr "已拒绝"
 
 #: app/src/ui/calendar/block.rs:585
 msgid "Canceled"
-msgstr ""
+msgstr "已取消"
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
-msgstr ""
+msgstr "暂定"
 
 #: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
 #: app/src/ui/preferences.rs:1422
@@ -7747,7 +7747,7 @@ msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
-msgstr ""
+msgstr "打开 {file}"
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9016,11 +9016,11 @@ msgstr "此邮件来自邮件群组"
 
 #: app/src/ui/conversation.rs:2178
 msgid "Hide for This Sender"
-msgstr ""
+msgstr "对此发件人隐藏"
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
-msgstr ""
+msgstr "对此发件人隐藏邮件群组提示"
 
 #: app/src/ui/conversation.rs:2246
 msgid "{color} (Ctrl+Alt+{number})"
@@ -9456,11 +9456,11 @@ msgstr ""
 
 #: app/src/ui/ics_file.rs:250
 msgid "Nothing in this file can be added, since its events have no start time"
-msgstr ""
+msgstr "此文件中的活动没有开始时间，因此无法添加任何内容"
 
 #: app/src/ui/ics_file.rs:256
 msgid "Some events were left out, since they have no start time"
-msgstr ""
+msgstr "部分活动没有开始时间，已被略过"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -9777,37 +9777,37 @@ msgstr "这个链接包含隐藏字符或更改文本方向的字符。"
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
 msgid "Search folders"
-msgstr ""
+msgstr "搜索文件夹"
 
 #: app/src/ui/manage_folders.rs:207
 msgid "Could Not List the Folders"
-msgstr ""
+msgstr "无法列出文件夹"
 
 #: app/src/ui/manage_folders.rs:211
 msgid "No Matching Folders"
-msgstr ""
+msgstr "没有匹配的文件夹"
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
 "The sidebar shows the folders you subscribe to. Inbox and the folders mail "
 "is filed into always show."
-msgstr ""
+msgstr "侧边栏显示您订阅的文件夹。收件箱和邮件归入的文件夹始终显示。"
 
 #: app/src/ui/manage_folders.rs:242
 msgid "Folders of {account}"
-msgstr ""
+msgstr "{account} 的文件夹"
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
-msgstr ""
+msgstr "隐藏 {folder} 中的文件夹"
 
 #: app/src/ui/manage_folders.rs:348
 msgid "Show the folders in {folder}"
-msgstr ""
+msgstr "显示 {folder} 中的文件夹"
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
-msgstr ""
+msgstr "{folder}，始终显示"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
 #: app/src/ui/preferences.rs:706
@@ -9816,7 +9816,7 @@ msgstr "此账号尚未开始同步"
 
 #: app/src/ui/manage_folders.rs:514
 msgid "Could not change the subscription: {reason}"
-msgstr ""
+msgstr "无法更改订阅：{reason}"
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -9939,11 +9939,11 @@ msgstr "依 Gmail 的方式将收件箱分成主要、更新、促销及社交"
 
 #: app/src/ui/preferences.rs:169
 msgid "Pull to Check for Mail"
-msgstr ""
+msgstr "下拉检查邮件"
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
-msgstr ""
+msgstr "用触摸板在邮件列表顶部之外缓慢下拉"
 
 #: app/src/ui/preferences.rs:178
 msgid "Open the Inbox On"
@@ -10062,23 +10062,23 @@ msgstr "关闭后仅显示收到的邮件数量"
 
 #: app/src/ui/preferences.rs:342
 msgid "Show Message Preview"
-msgstr ""
+msgstr "显示邮件预览"
 
 #: app/src/ui/preferences.rs:344
 msgid "Include a short extract of the message below the subject"
-msgstr ""
+msgstr "在主题下方包含邮件的简短摘录"
 
 #: app/src/ui/preferences.rs:365
 msgid "Bold Subject"
-msgstr ""
+msgstr "主题加粗"
 
 #: app/src/ui/preferences.rs:382
 msgid "Message Preview Length"
-msgstr ""
+msgstr "邮件预览长度"
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
-msgstr ""
+msgstr "桌面可能会显示更少的字符，以适应通知"
 
 #: app/src/ui/preferences.rs:402
 msgid "Only for VIPs"
@@ -10113,7 +10113,7 @@ msgstr "显示已拒绝的活动"
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
-msgstr ""
+msgstr "您已拒绝或已取消的活动会保留在日历中，以淡色和删除线显示"
 
 #: app/src/ui/preferences.rs:494
 msgid ""
@@ -10159,6 +10159,8 @@ msgid ""
 "HTML works. <email> becomes the sending address, including its suffix; "
 "<domain> becomes its domain."
 msgstr ""
+"用于此账号以及没有自己签名的地址。支持 Markdown 和 HTML。<email> 会替换为发件"
+"地址（含后缀），<domain> 会替换为其域名。"
 
 #: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
@@ -10482,17 +10484,17 @@ msgstr "–"
 
 #: app/src/ui/preferences.rs:1669
 msgid "Show Only Subscribed Folders"
-msgstr ""
+msgstr "仅显示已订阅的文件夹"
 
 #: app/src/ui/preferences.rs:1671
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
-msgstr ""
+msgstr "未订阅的文件夹不会显示在侧边栏中。请在账号菜单的“管理文件夹”中选择。"
 
 #: app/src/ui/preferences.rs:1715
 msgid "Could not change the folders: {reason}"
-msgstr ""
+msgstr "无法更改文件夹：{reason}"
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11025,6 +11027,8 @@ msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
 msgstr ""
+"支持 Markdown 和 HTML。<email> 会替换为发件地址（含后缀），<domain> 会替换为"
+"其域名。"
 
 #: app/src/ui/sidebar.rs:76
 msgid "Stop the message from going out"
@@ -11050,21 +11054,21 @@ msgstr "存放文件夹，不存放邮件"
 
 #: app/src/ui/sidebar.rs:1819
 msgid "Approximate unread message count from downloaded mail"
-msgstr ""
+msgstr "根据已下载邮件估算的未读邮件数"
 
 #: app/src/ui/sidebar.rs:1822
 msgid "Unread messages counted on the server"
-msgstr ""
+msgstr "在服务器上统计的未读邮件"
 
 #: app/src/ui/sidebar.rs:1825
 msgid "Counting unread messages on the server…"
-msgstr ""
+msgstr "正在服务器上统计未读邮件…"
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
-msgstr ""
+msgstr "无法获取未读数。账号可能处于离线状态，或服务器不支持这些条件。"
 
 #: app/src/ui/sidebar.rs:1911
 msgid "{mailbox}, {count} unread message"
@@ -11138,7 +11142,7 @@ msgstr "显示或隐藏此账号的邮箱"
 
 #: app/src/ui/sidebar.rs:2665
 msgid "Manage Folders…"
-msgstr ""
+msgstr "管理文件夹…"
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11205,42 +11209,42 @@ msgstr "任一条件"
 
 #: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
-msgstr ""
+msgstr "未读数"
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
-msgstr ""
+msgstr "不显示"
 
 #: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
-msgstr ""
+msgstr "快速，估算"
 
 #: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
-msgstr ""
+msgstr "较慢，精确"
 
 #: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
-msgstr ""
+msgstr "统计已下载的未读邮件。较早的邮件可能缺失。"
 
 #: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
-msgstr ""
+msgstr "在后台统计服务器上的未读邮件。部分服务器或条件不受支持。"
 
 #: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
-msgstr ""
+msgstr "此智能邮箱旁不显示未读数。"
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
-msgstr ""
+msgstr "不询问直接删除已发送邮件"
 
 #: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
-msgstr ""
+msgstr "在此删除会话时，同时将匹配的已发送邮件移至回收站"
 
 #: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
@@ -11256,7 +11260,7 @@ msgstr "所有邮件"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
-msgstr ""
+msgstr "选择邮箱"
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -11419,7 +11423,7 @@ msgstr "筛选邮件（已启用）"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
 msgid "Pull to check for mail"
-msgstr ""
+msgstr "下拉检查邮件"
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -11902,7 +11906,7 @@ msgstr "移至收件箱"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
 msgid "Search all folders"
-msgstr ""
+msgstr "搜索所有文件夹"
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -11976,7 +11980,7 @@ msgstr "新建智能邮箱…"
 
 #: app/src/ui/window.rs:3878
 msgid "Customize Mailboxes…"
-msgstr ""
+msgstr "自定义邮箱…"
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12125,31 +12129,31 @@ msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:106
 msgid "Show {mailbox}"
-msgstr ""
+msgstr "显示 {mailbox}"
 
 #: app/src/ui/window/customize_mailboxes.rs:297
 msgid "Available Mailboxes"
-msgstr ""
+msgstr "可用邮箱"
 
 #: app/src/ui/window/customize_mailboxes.rs:327
 msgid "Add to Favorites"
-msgstr ""
+msgstr "添加到收藏夹"
 
 #: app/src/ui/window/customize_mailboxes.rs:330
 msgid "Remove from Favorites"
-msgstr ""
+msgstr "从收藏夹移除"
 
 #: app/src/ui/window/customize_mailboxes.rs:351
 msgid "Favorite name"
-msgstr ""
+msgstr "收藏名称"
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
-msgstr ""
+msgstr "{mailbox} 在收藏夹中的名称"
 
 #: app/src/ui/window/customize_mailboxes.rs:862
 msgid "Customize Mailboxes"
-msgstr ""
+msgstr "自定义邮箱"
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -12854,21 +12858,23 @@ msgstr "关闭窗口"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
-msgstr ""
+msgstr "无法检查已发送邮件：{reason}"
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
-msgstr ""
+msgstr "不再为此智能邮箱询问"
 
 #: app/src/ui/window/smart_trash.rs:71
 msgid "Also Move Sent Messages to Trash?"
-msgstr ""
+msgstr "同时将已发送邮件移至回收站？"
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
 "Sent messages keep these conversations in “{mailbox}”. Move the matching "
 "sent messages to Trash too? You can undo this action."
 msgstr ""
+"已发送邮件使这些会话保留在“{mailbox}”中。是否同时将匹配的已发送邮件移至回收"
+"站？此操作可以撤销。"
 
 #: app/src/ui/window/spaces.rs:24
 msgid ""
@@ -13308,7 +13314,7 @@ msgstr "带有标签"
 
 #: domain/src/smart.rs:92
 msgid "In mailbox"
-msgstr ""
+msgstr "在邮箱中"
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -13395,7 +13401,7 @@ msgstr "更改标签"
 
 #: sync/src/actions.rs:139
 msgid "Move to {mailbox}"
-msgstr ""
+msgstr "移至 {mailbox}"
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -13412,32 +13418,32 @@ msgstr "无法撤销：{reason}"
 
 #: sync/src/actions/carry.rs:80
 msgid "That account has no Inbox."
-msgstr ""
+msgstr "该账号没有收件箱。"
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
-msgstr ""
+msgstr "该账号无法收回其邮件，因此此次移动无法撤销。"
 
 #: sync/src/actions/carry.rs:224
 msgid "The server did not send the message."
-msgstr ""
+msgstr "服务器没有发送该邮件。"
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
-msgstr ""
+msgstr "已移至 {mailbox}，但仍留有一份副本：{reason}"
 
 #: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
-msgstr ""
+msgstr "其中一个账号已不存在，因此这封邮件留在了原处。"
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
-msgstr ""
+msgstr "没有恢复任何内容：{mailbox} 中的副本已被移走"
 
 #: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
-msgstr ""
+msgstr "已回到原处，但 {mailbox} 中的副本仍然留下：{reason}"
 
 #: sync/src/actions/labelling.rs:101
 msgid "Create the label {names}?"
