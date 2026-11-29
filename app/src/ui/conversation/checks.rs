@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use gtk::prelude::*;
 
-use super::{PATCH_SCRIPT, WebView};
+use super::{MENU_SCRIPT, PATCH_SCRIPT, WebView};
 
 async fn evaluate(page: &WebView, script: &str) -> String {
     let answer = Rc::new(RefCell::new(None));
@@ -111,5 +111,54 @@ async fn check_body(body: &str) {
         state,
         (true, false, false),
         "refresh keeps disclosures closed"
+    );
+}
+
+/// The menu button on each message asks for that message's menu through
+/// the same `mailrs:menu/` link a right click uses.
+pub(crate) async fn menu_button_asks_for_the_menu() {
+    let page = WebView::reading("mailrs-menu-check", |request| request.refuse());
+    page.add_script(MENU_SCRIPT);
+    let asked = Rc::new(RefCell::new(Vec::<String>::new()));
+    let seen = Rc::clone(&asked);
+    page.on_navigate(move |uri| seen.borrow_mut().push(uri.to_string()));
+    let loaded = Rc::new(Cell::new(false));
+    let ready = Rc::clone(&loaded);
+    page.on_loaded(move || ready.set(true));
+    let window = gtk::Window::builder()
+        .default_width(500)
+        .default_height(300)
+        .child(&page.widget())
+        .build();
+    window.present();
+    page.load_html(
+        "<!doctype html><html><body>\
+         <article class=\"message collapsed\" id=\"m-old\"><button class=\"menu\" type=\"button\">x</button></article>\
+         <article class=\"message expanded\" id=\"m-new\"><button class=\"menu\" type=\"button\">x</button></article>\
+         </body></html>",
+    );
+    for _ in 0..200 {
+        if loaded.get() {
+            break;
+        }
+        gtk::glib::timeout_future(Duration::from_millis(50)).await;
+    }
+    assert!(loaded.get(), "the menu button fixture loads");
+    evaluate(
+        &page,
+        "document.querySelector('#m-old .menu').click(); 'ok'",
+    )
+    .await;
+    for _ in 0..100 {
+        if !asked.borrow().is_empty() {
+            break;
+        }
+        gtk::glib::timeout_future(Duration::from_millis(50)).await;
+    }
+    window.close();
+    let asked = asked.borrow();
+    assert!(
+        asked.iter().any(|uri| uri.starts_with("mailrs:menu/old/")),
+        "the older message's button asks for its menu: {asked:?}"
     );
 }
