@@ -2066,31 +2066,31 @@ msgstr "重点"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "即使未打开窗口，Penguin Mail 也会持续同步"
 
-#: app/src/compose.rs:702 app/src/compose.rs:3601
+#: app/src/compose.rs:679 app/src/compose.rs:3569
 msgid "Add at least one recipient."
 msgstr "请至少添加一位收件人。"
 
-#: app/src/compose.rs:711
+#: app/src/compose.rs:688
 msgid "“{address}” is not an email address."
 msgstr "「{address}」不是电子邮件地址。"
 
-#: app/src/compose.rs:937 app/src/compose.rs:3607
+#: app/src/compose.rs:914 app/src/compose.rs:3575
 msgid "Choose a time in the future"
 msgstr "请选择未来的时间"
 
-#: app/src/compose.rs:1266
+#: app/src/compose.rs:1243
 msgid "On {date}, {sender} wrote:"
 msgstr "{date}，{sender} 写道："
 
-#: app/src/compose.rs:1272
+#: app/src/compose.rs:1249
 msgid "{sender} wrote:"
 msgstr "{sender} 写道："
 
-#: app/src/compose.rs:1551
+#: app/src/compose.rs:1528
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail 无法组成这封邮件。"
 
-#: app/src/compose.rs:1575
+#: app/src/compose.rs:1552
 msgid "The list did not give one address to write to."
 msgstr "此邮件列表未提供唯一的收件地址。"
 
@@ -2239,158 +2239,6 @@ msgstr "明天"
 msgid "%A %-d %B"
 msgstr "%B %-d 日（%A）"
 
-#: app/src/format.rs:40
-msgid "%H:%M"
-msgstr "%H:%M"
-
-#: app/src/format.rs:41 app/src/format.rs:232
-msgid "Yesterday"
-msgstr "昨天"
-
-#: app/src/format.rs:43 app/src/format.rs:233
-msgid "%A"
-msgstr "%A"
-
-#: app/src/format.rs:44 app/src/format.rs:86
-msgid "%-d %b"
-msgstr "%b %-d 日"
-
-#: app/src/format.rs:45
-msgid "%Y-%m-%d"
-msgstr "%Y-%m-%d"
-
-#: app/src/format.rs:60
-msgid "Today at %H:%M"
-msgstr "今天 %H:%M"
-
-#: app/src/format.rs:61
-msgid "Yesterday at %H:%M"
-msgstr "昨天 %H:%M"
-
-#: app/src/format.rs:62
-msgid "Tomorrow at %H:%M"
-msgstr "明天 %H:%M"
-
-#: app/src/format.rs:63 app/src/format.rs:127
-msgid "%a %-d %b at %H:%M"
-msgstr "%b %-d 日（周%a）%H:%M"
-
-#: app/src/format.rs:64 app/src/format.rs:128
-msgid "%-d %b %Y at %H:%M"
-msgstr "%Y 年 %b %-d 日 %H:%M"
-
-#: app/src/format.rs:65 app/src/format.rs:87
-msgid "%-d %b %Y"
-msgstr "%Y 年 %b %-d 日"
-
-#: app/src/format.rs:75
-msgid "%a, %-d %b"
-msgstr "%b %-d 日（周%a）"
-
-#: app/src/format.rs:76
-msgid "%a, %-d %b %Y"
-msgstr "%Y 年 %b %-d 日（周%a）"
-
-#: app/src/format.rs:95 app/src/format.rs:235
-msgid "%A, %-d %B %Y"
-msgstr "%Y 年 %B %-d 日（%A）"
-
-#: app/src/format.rs:103
-msgid "{date} at {time}"
-msgstr "{date} {time}"
-
-#: app/src/format.rs:124
-msgid "today at %H:%M"
-msgstr "今天 %H:%M"
-
-#: app/src/format.rs:125
-msgid "tomorrow at %H:%M"
-msgstr "明天 %H:%M"
-
-#: app/src/format.rs:126
-msgid "%A at %H:%M"
-msgstr "%A %H:%M"
-
-#: app/src/format.rs:138
-msgid "Send {when}"
-msgstr "于 {when} 发送"
-
-#: app/src/format.rs:145
-msgid "In 1 Hour"
-msgstr "1 小时后"
-
-#: app/src/format.rs:165
-msgid "Tonight at 21:00"
-msgstr "今晚 21:00"
-
-#: app/src/format.rs:169
-msgid "Tomorrow at 08:00"
-msgstr "明天 08:00"
-
-#: app/src/format.rs:176
-msgid "Monday at 08:00"
-msgstr "星期一 08:00"
-
-#: app/src/format.rs:190
-msgid "{date} · All day"
-msgstr "{date} · 全天"
-
-#: app/src/format.rs:202
-msgid "{date} · {start}"
-msgstr "{date} · {start}"
-
-#: app/src/format.rs:211
-msgid "{date} {time}"
-msgstr "{date} {time}"
-
-#: app/src/format.rs:219
-msgid "{date} · {start}–{end}"
-msgstr "{date} · {start}–{end}"
-
-#: app/src/format.rs:234
-msgid "%A, %-d %B"
-msgstr "%B %-d 日（%A）"
-
-#: app/src/format.rs:251
-msgid "{day} {time}"
-msgstr "{day} {time}"
-
-#: app/src/format.rs:322
-msgid "Blue"
-msgstr "蓝色"
-
-#: app/src/format.rs:323
-msgid "Teal"
-msgstr "蓝绿色"
-
-#: app/src/format.rs:324
-msgid "Green"
-msgstr "绿色"
-
-#: app/src/format.rs:325
-msgid "Yellow"
-msgstr "黄色"
-
-#: app/src/format.rs:326
-msgid "Orange"
-msgstr "橙色"
-
-#: app/src/format.rs:327
-msgid "Red"
-msgstr "红色"
-
-#: app/src/format.rs:328
-msgid "Pink"
-msgstr "粉红色"
-
-#: app/src/format.rs:329
-msgid "Purple"
-msgstr "紫色"
-
-#: app/src/format.rs:330
-msgid "Slate"
-msgstr "石板灰色"
-
 #. Translators: App passwords is the name of Google's page; use the words Google's
 #. own page shows in your language.
 #: app/src/gmail_password.rs:53
@@ -2495,7 +2343,7 @@ msgstr ""
 "此 snap 必须能访问密钥环，Penguin Mail 才能保存登录数据。请在终端中运行 "
 "{command}，再重新启动 Penguin Mail。"
 
-#: app/src/main.rs:99
+#: app/src/main.rs:96
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2517,15 +2365,15 @@ msgstr ""
 "  mailto:...     等同于 --compose mailto:...\n"
 "  FILE.ics       打开日历文件，将其中活动加入日历"
 
-#: app/src/main.rs:317
+#: app/src/main.rs:318
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知选项 {option}"
 
-#: app/src/main.rs:598
+#: app/src/main.rs:599
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail 无法启动"
 
-#: app/src/main.rs:603 app/src/ui/about.rs:192
+#: app/src/main.rs:604 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "报告问题"
 
@@ -2545,8 +2393,8 @@ msgstr "标记为已读"
 #: app/src/notify.rs:63 app/src/ui/calendar/manage.rs:344
 #: app/src/ui/calendar/popover.rs:218 app/src/ui/calendar/popover.rs:220
 #: app/src/ui/calendar/popover.rs:765 app/src/ui/calendar/scope.rs:151
-#: app/src/ui/conversation.rs:625 app/src/ui/hide_my_email.rs:574
-#: app/src/ui/hide_my_email.rs:604 app/src/ui/queued.rs:58
+#: app/src/ui/conversation.rs:625 app/src/ui/hide_my_email.rs:577
+#: app/src/ui/hide_my_email.rs:607 app/src/ui/queued.rs:58
 #: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:129
 #: app/src/ui/window/organize.rs:217
 msgid "Delete"
@@ -3939,211 +3787,6 @@ msgstr "无法保存：{reason}"
 msgid "Could not open the draft: {reason}"
 msgstr "无法打开草稿：{reason}"
 
-#: app/src/render.rs:189
-msgid "{count} message"
-msgid_plural "{count} messages"
-msgstr[0] "{count} 封邮件"
-
-#: app/src/render.rs:197
-msgid "Summarize"
-msgstr "生成摘要"
-
-#: app/src/render.rs:198
-msgid "Explain"
-msgstr "解释"
-
-#: app/src/render.rs:285 app/src/ui/thread_row.rs:447
-msgid "Unknown sender"
-msgstr "未知发件人"
-
-#: app/src/render.rs:303
-msgid "Show or hide this message"
-msgstr "显示或隐藏此邮件"
-
-#: app/src/render.rs:305 app/src/ui/contact_card.rs:43
-#: app/src/ui/contacts/mod.rs:253
-msgid "Contact"
-msgstr "联系人"
-
-#: app/src/render.rs:310
-msgid "Contact card for {person}"
-msgstr "{person} 的联系人名片"
-
-#: app/src/render.rs:357 app/src/ui/conversation.rs:600
-#: app/src/ui/conversation.rs:603
-msgid "More Actions"
-msgstr "更多操作"
-
-#: app/src/render.rs:381 app/src/ui/thread_row.rs:165
-msgid "Invitation"
-msgstr "邀请"
-
-#: app/src/render.rs:395
-msgid "{date}, {time}"
-msgstr "{date} {time}"
-
-#: app/src/render.rs:416
-msgid "Loading…"
-msgstr "正在加载…"
-
-#: app/src/render.rs:421
-msgid "This message could not be loaded: {reason}"
-msgstr "无法加载此邮件：{reason}"
-
-#: app/src/render.rs:433
-msgid "This message could not be displayed"
-msgstr "无法显示此邮件"
-
-#: app/src/render.rs:435 app/src/ui/conversation.rs:290
-#: app/src/ui/conversation.rs:560 app/src/ui/conversation.rs:666
-#: app/src/ui/toolbar/customize.rs:28
-msgid "View Source"
-msgstr "查看邮件源码"
-
-#: app/src/render.rs:449
-msgid "Possible phishing links"
-msgstr "可能的网络钓鱼链接"
-
-#: app/src/render.rs:451
-msgid ""
-"This message contains potentially deceptive links. Check the destination "
-"before opening them."
-msgstr "这封邮件包含可能具有误导性的链接。打开前请先确认目标地址。"
-
-#: app/src/render.rs:504 app/src/ui/contacts/editor.rs:419
-#: app/src/ui/contacts/person.rs:465
-msgid "Details"
-msgstr "详细信息"
-
-#: app/src/render.rs:525
-msgid "from"
-msgstr "发件人"
-
-#: app/src/render.rs:536
-msgid "to"
-msgstr "收件人"
-
-#: app/src/render.rs:550
-msgid "delivered-to"
-msgstr "投递地址"
-
-#: app/src/render.rs:553
-msgid "cc"
-msgstr "抄送"
-
-#: app/src/render.rs:557
-msgid "date"
-msgstr "日期"
-
-#: app/src/render.rs:559
-msgid "subject"
-msgstr "主题"
-
-#: app/src/render.rs:561
-msgid "mailed-by"
-msgstr "邮寄域名"
-
-#: app/src/render.rs:564
-msgid "signed-by"
-msgstr "签名域名"
-
-#: app/src/render.rs:568
-msgid "security"
-msgstr "安全性"
-
-#: app/src/render.rs:570
-msgid "Standard encryption (TLS)"
-msgstr "标准加密（TLS）"
-
-#: app/src/render.rs:575
-msgid "Not encrypted in transit"
-msgstr "传输过程未加密"
-
-#: app/src/render.rs:612 app/src/ui/composer/mod.rs:2472
-msgid "{count} attachment"
-msgid_plural "{count} attachments"
-msgstr[0] "{count} 个附件"
-
-#: app/src/render.rs:644
-msgid "Quick Look"
-msgstr "快速查看"
-
-#: app/src/render.rs:645 app/src/ui/window/attachments.rs:289
-#: app/src/ui/window/attachments.rs:461 app/src/ui/window/attachments.rs:467
-#: app/src/ui/window/detached.rs:304
-msgid "Save As…"
-msgstr "另存为…"
-
-#: app/src/render.rs:647
-msgid "Open {file}, {size}"
-msgstr "打开 {file}，{size}"
-
-#: app/src/render.rs:654
-msgid "Save {file}…"
-msgstr "保存 {file}…"
-
-#: app/src/render.rs:661
-msgid "Save All ({count})"
-msgid_plural "Save All ({count})"
-msgstr[0] "全部保存（{count}）"
-
-#: app/src/render.rs:672
-msgid "Save every attachment to a folder"
-msgstr "将所有附件保存至文件夹"
-
-#: app/src/render.rs:736
-msgid "undisclosed recipients"
-msgstr "未公开的收件人"
-
-#: app/src/render.rs:739
-msgid "{named}, and {count} other"
-msgid_plural "{named}, and {count} others"
-msgstr[0] "{named} 与其他 {count} 位"
-
-#: app/src/render.rs:752
-msgid "me"
-msgstr "我"
-
-#: app/src/render.rs:762 app/src/ui/composer/mod.rs:681
-#: app/src/ui/composer/mod.rs:685
-msgid "Show trimmed content"
-msgstr "显示省略的内容"
-
-#: app/src/render/receipt.rs:35
-msgid "Read receipt requested"
-msgstr "已要求已读回执"
-
-#: app/src/render/receipt.rs:44
-msgid ""
-"Sending a receipt tells {address} that you opened this message. Nothing is "
-"sent unless you choose."
-msgstr ""
-"发送回执会让 {address} 知道您已打开这封邮件。只有您选择发送时才会发送。"
-
-#: app/src/render/receipt.rs:54
-msgid "Read receipt"
-msgstr "已读回执"
-
-#: app/src/render/receipt.rs:55
-msgid "The sender asked to know when you read this"
-msgstr "发件人想知道您何时阅读此邮件"
-
-#: app/src/render/receipt.rs:59
-msgid "Send Receipt"
-msgstr "发送回执"
-
-#: app/src/render/receipt.rs:60
-msgid "Don't Send"
-msgstr "不发送"
-
-#: app/src/render/receipt.rs:107
-msgid "Read by {who} on {when}"
-msgstr "{who} 已于 {when} 阅读"
-
-#: app/src/render/receipt.rs:113
-msgid "Deleted by {who} without being read"
-msgstr "{who} 未读即删除"
-
 #. Translators: Gmail and Penguin Mail are names; keep them as they are.
 #: app/src/route_choice.rs:86
 msgid "Choose how Penguin Mail signs in to Gmail"
@@ -4803,7 +4446,7 @@ msgstr "新功能"
 
 #: app/src/ui/about.rs:189 app/src/ui/contacts/editor.rs:357
 #: app/src/ui/contacts/person.rs:1265 app/src/ui/contacts/person.rs:1275
-#: app/src/ui/hide_my_email.rs:668
+#: app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "网站"
 
@@ -5100,7 +4743,7 @@ msgstr "暂时不要"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:496 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:497 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1739
 msgid "Grant Access"
 msgstr "授予访问权限"
@@ -5122,7 +4765,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail 会在此电脑上保留下载的每封邮件。"
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1616
+#: app/src/ui/preferences.rs:1622
 msgid "Days"
 msgstr "天数"
 
@@ -5412,8 +5055,7 @@ msgstr "停止"
 msgid "What it did"
 msgstr "已运行的操作"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/calendar/words.rs:634
-#: app/src/ui/invitation.rs:1373
+#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1374
 msgid "You"
 msgstr "您"
 
@@ -5454,7 +5096,7 @@ msgid "Running"
 msgstr "运行中"
 
 #: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
-#: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:851
+#: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "完成"
 
@@ -6050,7 +5692,7 @@ msgstr "{name}，{address}"
 msgid "{person}, {source}"
 msgstr "{person}，{source}"
 
-#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:666
+#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:667
 msgid "{title}, {kind}"
 msgstr "{title}，{kind}"
 
@@ -6098,42 +5740,41 @@ msgstr "在浏览器中打开 {file}"
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
 
-#: app/src/ui/calendar/block.rs:580
+#: app/src/ui/calendar/block.rs:581
 msgid "Waiting to be sent"
 msgstr "正在等待发送"
 
-#: app/src/ui/calendar/block.rs:583 app/src/ui/calendar/popover.rs:828
+#: app/src/ui/calendar/block.rs:584 app/src/ui/calendar/popover.rs:828
 msgid "Not answered yet"
 msgstr "尚未回复"
 
-#: app/src/ui/calendar/block.rs:584
+#: app/src/ui/calendar/block.rs:585
 msgid "Declined"
 msgstr "已拒绝"
 
-#: app/src/ui/calendar/block.rs:585
+#: app/src/ui/calendar/block.rs:586
 #, fuzzy
 #| msgid "Canceled."
 msgid "Canceled"
 msgstr "已取消。"
 
-#: app/src/ui/calendar/block.rs:586
+#: app/src/ui/calendar/block.rs:587
 msgid "Tentative"
 msgstr ""
 
-#: app/src/ui/calendar/block.rs:627 app/src/ui/calendar/words.rs:190
-#: app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
-#: app/src/ui/calendar/block.rs:673
+#: app/src/ui/calendar/block.rs:674
 msgid "{title}, {day}"
 msgstr "{title}，{day}"
 
-#: app/src/ui/calendar/block.rs:680
+#: app/src/ui/calendar/block.rs:685
 msgid "{title}, all day, {calendar}"
 msgstr "{title}，全天，{calendar}"
 
-#: app/src/ui/calendar/block.rs:685 app/src/ui/calendar/words.rs:169
+#: app/src/ui/calendar/block.rs:690
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}，{start} 至 {end}，{calendar}"
 
@@ -6213,8 +5854,7 @@ msgstr "新旧会议"
 msgid "Message"
 msgstr "消息"
 
-#: app/src/ui/calendar/editor.rs:665 app/src/ui/calendar/words.rs:71
-#: app/src/ui/calendar/words.rs:187
+#: app/src/ui/calendar/editor.rs:665
 msgid "All day"
 msgstr "全天"
 
@@ -6234,11 +5874,11 @@ msgstr "结束日期"
 msgid "End time"
 msgstr "结束时间"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1568
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
 msgid "Starts"
 msgstr "开始"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1570
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
 msgid "Ends"
 msgstr "结束"
 
@@ -6267,7 +5907,6 @@ msgid "Stops"
 msgstr "结束"
 
 #: app/src/ui/calendar/editor.rs:1071 app/src/ui/calendar/editor.rs:1076
-#: app/src/ui/calendar/words.rs:510
 msgid "Never"
 msgstr "永不"
 
@@ -6415,7 +6054,7 @@ msgstr "日历颜色"
 msgid "Add Google Meet"
 msgstr "添加 Google Meet"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2446
+#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2449
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "活动"
@@ -6781,7 +6420,7 @@ msgstr "无法取消订阅：{reason}"
 msgid "New Calendar"
 msgstr "新建日历"
 
-#: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:701
+#: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:529 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
@@ -6846,7 +6485,7 @@ msgid "View"
 msgstr "视图"
 
 #: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
-#: app/src/ui/calendar/mod.rs:2431
+#: app/src/ui/calendar/mod.rs:2434
 msgid "New Event (N)"
 msgstr "新建活动（N）"
 
@@ -6875,73 +6514,73 @@ msgstr "搜索日历"
 msgid "Loading older events"
 msgstr "正在加载较旧的活动"
 
-#: app/src/ui/calendar/mod.rs:944 app/src/ui/window/shortcuts.rs:580
+#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:580
 msgid "Go to date"
 msgstr "跳至日期"
 
-#: app/src/ui/calendar/mod.rs:1386
+#: app/src/ui/calendar/mod.rs:1389
 msgid "Moved “{title}”"
 msgstr "已移动「{title}」"
 
-#: app/src/ui/calendar/mod.rs:1387
+#: app/src/ui/calendar/mod.rs:1390
 msgid "Could not move the event: {reason}"
 msgstr "无法移动活动：{reason}"
 
-#: app/src/ui/calendar/mod.rs:1518
+#: app/src/ui/calendar/mod.rs:1521
 msgid "All-day events"
 msgstr "全天活动"
 
-#: app/src/ui/calendar/mod.rs:1520
+#: app/src/ui/calendar/mod.rs:1523
 msgid "All-day"
 msgstr "全天"
 
-#: app/src/ui/calendar/mod.rs:1825 app/src/ui/calendar/mod.rs:3121
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/calendar/words.rs:412
-#: app/src/ui/preferences.rs:1436 app/src/ui/preferences.rs:1624
+#: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
+#: app/src/ui/preferences.rs:1630
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2148
+#: app/src/ui/calendar/mod.rs:2151
 msgid "Removed “{title}” from your calendar"
 msgstr "已从日历移除「{title}」"
 
-#: app/src/ui/calendar/mod.rs:2149
+#: app/src/ui/calendar/mod.rs:2152
 msgid "Deleted “{title}”"
 msgstr "已删除「{title}」"
 
-#: app/src/ui/calendar/mod.rs:2162
+#: app/src/ui/calendar/mod.rs:2165
 msgid "Could not delete the event: {reason}"
 msgstr "无法删除活动：{reason}"
 
-#: app/src/ui/calendar/mod.rs:2215 app/src/ui/composer/mod.rs:1504
+#: app/src/ui/calendar/mod.rs:2218 app/src/ui/composer/mod.rs:1504
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:462
 msgid "Undo"
 msgstr "撤销"
 
-#: app/src/ui/calendar/mod.rs:2372
+#: app/src/ui/calendar/mod.rs:2375
 msgid "Could not send your answer: {reason}"
 msgstr "无法发送回复：{reason}"
 
-#: app/src/ui/calendar/mod.rs:2435
+#: app/src/ui/calendar/mod.rs:2438
 msgid "None of your calendars take new events"
 msgstr "所有日历都无法添加活动"
 
-#: app/src/ui/calendar/mod.rs:2447 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2450 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "专注时间"
 
-#: app/src/ui/calendar/mod.rs:2448 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2451 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "外出"
 
-#: app/src/ui/calendar/mod.rs:2817
+#: app/src/ui/calendar/mod.rs:2820
 msgid "Could not save the event: {reason}"
 msgstr "无法保存活动：{reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:868
-#: app/src/ui/invitation.rs:1035 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:869
+#: app/src/ui/invitation.rs:1036 app/src/ui/invitation/strip.rs:168
 msgid "Untitled event"
 msgstr "未命名活动"
 
@@ -6990,7 +6629,7 @@ msgid "Show all guests"
 msgstr "显示所有参与者"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:830
-#: app/src/ui/invitation.rs:329
+#: app/src/ui/invitation.rs:330
 msgid "Answer"
 msgstr "回复"
 
@@ -7000,20 +6639,20 @@ msgid ""
 "answer."
 msgstr "此日历的服务器不会发送回复，因此组织者不会收到您的回复。"
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:340
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:341
 msgid "Add a note"
 msgstr "添加备注"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:347
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:348
 msgid "Note with your answer"
 msgstr "回复附注"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:348
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:349
 msgid "The organizer reads it with your answer"
 msgstr "组织者会连同回复一起阅读"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:382
+#: app/src/ui/invitation.rs:383
 msgid "Propose New Time"
 msgstr "提议新时间"
 
@@ -7057,7 +6696,7 @@ msgstr "更多详细数据"
 msgid "Calendar: {name}"
 msgstr "日历：{name}"
 
-#: app/src/ui/calendar/range.rs:112 app/src/ui/calendar/words.rs:34
+#: app/src/ui/calendar/range.rs:112
 msgid "%A %-d"
 msgstr "%-d 日（%A）"
 
@@ -7069,7 +6708,7 @@ msgstr "%Y 年 %B"
 msgid "%B"
 msgstr "%B"
 
-#: app/src/ui/calendar/range.rs:127 app/src/ui/calendar/words.rs:224
+#: app/src/ui/calendar/range.rs:127
 msgid "{first} – {last}"
 msgstr "{first} – {last}"
 
@@ -7081,7 +6720,7 @@ msgstr "%b"
 msgid "%Y"
 msgstr "%Y"
 
-#: app/src/ui/calendar/range.rs:220
+#: app/src/ui/calendar/range.rs:222
 msgid "W{week}"
 msgstr "第 {week} 周"
 
@@ -7352,144 +6991,6 @@ msgstr ""
 msgid "{base} {hint}"
 msgstr "{base} {hint}"
 
-#: app/src/ui/calendar/words.rs:151
-msgid "{title}, {days}, all day, {calendar}"
-msgstr "{title}，{days}，全天，{calendar}"
-
-#: app/src/ui/calendar/words.rs:205
-msgid "{place} · {calendar}"
-msgstr "{place} · {calendar}"
-
-#: app/src/ui/calendar/words.rs:247
-msgid "{yes} of {count} said yes"
-msgid_plural "{yes} of {count} said yes"
-msgstr[0] "{yes} 位已接受，共 {count} 位"
-
-#. The calendar's popover words its people line the same way.
-#: app/src/ui/calendar/words.rs:263 app/src/ui/calendar/words.rs:638
-#: app/src/ui/invitation.rs:1295
-msgid "{name}, organizer"
-msgstr "{name}，组织者"
-
-#: app/src/ui/calendar/words.rs:267
-msgid "{organizer} · {answers}"
-msgstr "{organizer} · {answers}"
-
-#: app/src/ui/calendar/words.rs:279
-msgid "Could not undo, so the change stays: {reason}"
-msgstr "无法撤销，更改仍会保留：{reason}"
-
-#: app/src/ui/calendar/words.rs:288
-msgid "and {count} more"
-msgid_plural "and {count} more"
-msgstr[0] "以及其他 {count} 位"
-
-#: app/src/ui/calendar/words.rs:299
-msgid "Join with Google Meet"
-msgstr "以 Google Meet 加入"
-
-#: app/src/ui/calendar/words.rs:301
-msgid "Join Call"
-msgstr "加入通话"
-
-#: app/src/ui/calendar/words.rs:317
-msgid "Google Meet"
-msgstr "Google Meet"
-
-#: app/src/ui/calendar/words.rs:319
-msgid "Microsoft Teams"
-msgstr "Microsoft Teams"
-
-#: app/src/ui/calendar/words.rs:321 app/src/ui/contacts/photo.rs:116
-msgid "Zoom"
-msgstr "Zoom"
-
-#: app/src/ui/calendar/words.rs:323
-msgid "Video Call"
-msgstr "视频通话"
-
-#: app/src/ui/calendar/words.rs:335
-msgid "Open {place} in Maps"
-msgstr "在地图中打开 {place}"
-
-#: app/src/ui/calendar/words.rs:350
-msgid "{count} more"
-msgid_plural "{count} more"
-msgstr[0] "还有 {count} 个"
-
-#: app/src/ui/calendar/words.rs:361
-msgid "{count} more event on {date}"
-msgid_plural "{count} more events on {date}"
-msgstr[0] "还有 {count} 个活动安排在 {date}"
-
-#: app/src/ui/calendar/words.rs:376
-msgid "{date}, has events"
-msgstr "{date}，有活动"
-
-#: app/src/ui/calendar/words.rs:395
-msgid "Offline, last updated {time}"
-msgstr "离线，上次更新于 {time}"
-
-#: app/src/ui/calendar/words.rs:396 app/src/ui/sidebar.rs:2737
-msgid "Offline"
-msgstr "离线"
-
-#: app/src/ui/calendar/words.rs:418
-msgid "{weekday} {time}"
-msgstr "周{weekday} {time}"
-
-#: app/src/ui/calendar/words.rs:439
-msgid "{day}, {time}"
-msgstr "{day}，{time}"
-
-#: app/src/ui/calendar/words.rs:461
-msgid "Open the invitation for “{title}” in Mail"
-msgstr "在邮件中打开「{title}」的邀请"
-
-#: app/src/ui/calendar/words.rs:473
-msgid "At the start"
-msgstr "开始时"
-
-#: app/src/ui/calendar/words.rs:475
-msgid "{count} week before"
-msgid_plural "{count} weeks before"
-msgstr[0] "{count} 周前"
-
-#: app/src/ui/calendar/words.rs:481
-msgid "{count} day before"
-msgid_plural "{count} days before"
-msgstr[0] "{count} 天前"
-
-#: app/src/ui/calendar/words.rs:487
-msgid "{count} hour before"
-msgid_plural "{count} hours before"
-msgstr[0] "{count} 小时前"
-
-#: app/src/ui/calendar/words.rs:493
-msgid "{count} minute before"
-msgid_plural "{count} minutes before"
-msgstr[0] "{count} 分钟前"
-
-#: app/src/ui/calendar/words.rs:512
-msgid "Every weekday"
-msgstr "每个工作日"
-
-#: app/src/ui/calendar/words.rs:517
-msgid "A rule set in another app"
-msgstr "其他程序设置的规则"
-
-#: app/src/ui/calendar/words.rs:600
-msgid "Organizer"
-msgstr "组织者"
-
-#: app/src/ui/calendar/words.rs:612
-msgid "No answer yet"
-msgstr "尚未回复"
-
-#: app/src/ui/calendar/words.rs:745
-msgid "{time} {city}"
-msgstr "{time} {city}"
-
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "无法粘贴图片"
@@ -7636,6 +7137,10 @@ msgstr "密送"
 msgid "Subject"
 msgstr "主题"
 
+#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+msgid "Show trimmed content"
+msgstr "显示省略的内容"
+
 #: app/src/ui/composer/mod.rs:706
 msgid "Formatting"
 msgstr "格式"
@@ -7752,6 +7257,11 @@ msgstr "附加文件"
 #: app/src/ui/composer/mod.rs:2467
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
+
+#: app/src/ui/composer/mod.rs:2472
+msgid "{count} attachment"
+msgid_plural "{count} attachments"
+msgstr[0] "{count} 个附件"
 
 #: app/src/ui/composer/mod.rs:2513
 #, fuzzy
@@ -7965,6 +7475,10 @@ msgstr "加入词典"
 msgid "Ignore"
 msgstr "忽略"
 
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:253
+msgid "Contact"
+msgstr "联系人"
+
 #: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
 #: app/src/ui/contacts/person.rs:369 app/src/ui/contacts/person.rs:850
 msgid "Email"
@@ -8090,6 +7604,10 @@ msgstr "值"
 #: app/src/ui/contacts/editor.rs:395
 msgid "YYYY-MM-DD"
 msgstr "YYYY-MM-DD"
+
+#: app/src/ui/contacts/editor.rs:419 app/src/ui/contacts/person.rs:465
+msgid "Details"
+msgstr "详细信息"
 
 #: app/src/ui/contacts/editor.rs:437
 msgid "Postal addresses"
@@ -8685,6 +8203,10 @@ msgstr "请选择小于 16 MB 且不超过 3200 万像素的图片。"
 msgid "Crop Photo"
 msgstr "裁剪照片"
 
+#: app/src/ui/contacts/photo.rs:116
+msgid "Zoom"
+msgstr "Zoom"
+
 #: app/src/ui/contacts/photo.rs:117
 msgid "Horizontal Position"
 msgstr "水平位置"
@@ -8825,6 +8347,11 @@ msgstr "转发"
 msgid "Print…"
 msgstr "打印…"
 
+#: app/src/ui/conversation.rs:290 app/src/ui/conversation.rs:560
+#: app/src/ui/conversation.rs:666 app/src/ui/toolbar/customize.rs:28
+msgid "View Source"
+msgstr "查看邮件源码"
+
 #: app/src/ui/conversation.rs:291 app/src/ui/conversation.rs:667
 #: app/src/ui/window/message_menu.rs:143
 msgid "Export…"
@@ -8919,6 +8446,10 @@ msgstr "转发（Ctrl+Shift+F）"
 #: app/src/ui/conversation.rs:593 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "编辑草稿"
+
+#: app/src/ui/conversation.rs:600 app/src/ui/conversation.rs:603
+msgid "More Actions"
+msgstr "更多操作"
 
 #: app/src/ui/conversation.rs:624 app/src/ui/queued.rs:56
 msgid "Send Now"
@@ -9189,7 +8720,7 @@ msgid "Use another way to sign in"
 msgstr "用其他方式登录"
 
 #: app/src/ui/goa_page.rs:124 app/src/ui/goa_page.rs:371
-#: app/src/ui/hide_my_email.rs:828
+#: app/src/ui/hide_my_email.rs:831
 msgid "Copy"
 msgstr "复制"
 
@@ -9281,7 +8812,7 @@ msgid "Waiting for its first message"
 msgstr "正在等待第一封邮件"
 
 #: app/src/ui/hide_my_email.rs:128 app/src/ui/hide_my_email.rs:130
-#: app/src/ui/hide_my_email.rs:714
+#: app/src/ui/hide_my_email.rs:717
 msgid "Create Address"
 msgstr "创建地址"
 
@@ -9293,89 +8824,89 @@ msgstr "隐藏电子邮件地址"
 msgid "Created {date}"
 msgstr "创建于 {date}"
 
-#: app/src/ui/hide_my_email.rs:283
+#: app/src/ui/hide_my_email.rs:286
 msgid "No addresses yet"
 msgstr "尚无地址"
 
-#: app/src/ui/hide_my_email.rs:284
+#: app/src/ui/hide_my_email.rs:287
 msgid "Create one with the + button."
 msgstr "请使用 + 按钮创建地址。"
 
-#: app/src/ui/hide_my_email.rs:311
+#: app/src/ui/hide_my_email.rs:314
 msgid "Loading masked addresses…"
 msgstr "正在加载隐藏地址…"
 
-#: app/src/ui/hide_my_email.rs:363
+#: app/src/ui/hide_my_email.rs:366
 msgid "Could not read the masked addresses: {reason}"
 msgstr "无法读取隐藏地址：{reason}"
 
-#: app/src/ui/hide_my_email.rs:398
+#: app/src/ui/hide_my_email.rs:401
 msgid "Off: mail goes to the Trash"
 msgstr "已停用：邮件会移至回收站"
 
-#: app/src/ui/hide_my_email.rs:410 app/src/ui/hide_my_email.rs:497
+#: app/src/ui/hide_my_email.rs:413 app/src/ui/hide_my_email.rs:500
 #: app/src/ui/window/message_menu.rs:144
 msgid "Copy Address"
 msgstr "复制地址"
 
-#: app/src/ui/hide_my_email.rs:411 app/src/ui/hide_my_email.rs:498
+#: app/src/ui/hide_my_email.rs:414 app/src/ui/hide_my_email.rs:501
 msgid "Copy {address}"
 msgstr "复制 {address}"
 
-#: app/src/ui/hide_my_email.rs:420 app/src/ui/hide_my_email.rs:505
-#: app/src/ui/hide_my_email.rs:838
+#: app/src/ui/hide_my_email.rs:423 app/src/ui/hide_my_email.rs:508
+#: app/src/ui/hide_my_email.rs:841
 msgid "Address copied"
 msgstr "已复制地址"
 
-#: app/src/ui/hide_my_email.rs:428 app/src/ui/hide_my_email.rs:513
+#: app/src/ui/hide_my_email.rs:431 app/src/ui/hide_my_email.rs:516
 msgid "Receive Mail"
 msgstr "接收邮件"
 
-#: app/src/ui/hide_my_email.rs:433 app/src/ui/hide_my_email.rs:518
+#: app/src/ui/hide_my_email.rs:436 app/src/ui/hide_my_email.rs:521
 msgid "Receive mail at {address}"
 msgstr "接收寄至 {address} 的邮件"
 
-#: app/src/ui/hide_my_email.rs:448 app/src/ui/hide_my_email.rs:538
+#: app/src/ui/hide_my_email.rs:451 app/src/ui/hide_my_email.rs:541
 msgid "Mail to this address reaches you again"
 msgstr "寄至此地址的邮件会再次送达"
 
-#: app/src/ui/hide_my_email.rs:451
+#: app/src/ui/hide_my_email.rs:454
 msgid "Mail to this address now goes to the Trash"
 msgstr "寄至此地址的邮件现在会移至回收站"
 
-#: app/src/ui/hide_my_email.rs:455 app/src/ui/hide_my_email.rs:542
+#: app/src/ui/hide_my_email.rs:458 app/src/ui/hide_my_email.rs:545
 msgid "Could not change the address: {reason}"
 msgstr "无法更改地址：{reason}"
 
-#: app/src/ui/hide_my_email.rs:466 app/src/ui/hide_my_email.rs:553
+#: app/src/ui/hide_my_email.rs:469 app/src/ui/hide_my_email.rs:556
 msgid "Delete Address"
 msgstr "删除地址"
 
-#: app/src/ui/hide_my_email.rs:468 app/src/ui/hide_my_email.rs:554
+#: app/src/ui/hide_my_email.rs:471 app/src/ui/hide_my_email.rs:557
 msgid "Delete {address}"
 msgstr "删除 {address}"
 
-#: app/src/ui/hide_my_email.rs:540
+#: app/src/ui/hide_my_email.rs:543
 msgid "Mail to this address is now dropped"
 msgstr "寄至此地址的邮件现在会被舍弃"
 
-#: app/src/ui/hide_my_email.rs:569 app/src/ui/hide_my_email.rs:596
+#: app/src/ui/hide_my_email.rs:572 app/src/ui/hide_my_email.rs:599
 msgid "Delete Address?"
 msgstr "是否删除地址？"
 
-#: app/src/ui/hide_my_email.rs:571
+#: app/src/ui/hide_my_email.rs:574
 msgid "{address} stops working, and mail sent to it is dropped."
 msgstr "{address} 将停止运作，寄至此地址的邮件会被舍弃。"
 
-#: app/src/ui/hide_my_email.rs:587 app/src/ui/hide_my_email.rs:613
+#: app/src/ui/hide_my_email.rs:590 app/src/ui/hide_my_email.rs:616
 msgid "Address deleted"
 msgstr "已删除地址"
 
-#: app/src/ui/hide_my_email.rs:588 app/src/ui/hide_my_email.rs:615
+#: app/src/ui/hide_my_email.rs:591 app/src/ui/hide_my_email.rs:618
 msgid "Could not delete the address: {reason}"
 msgstr "无法删除地址：{reason}"
 
-#: app/src/ui/hide_my_email.rs:599
+#: app/src/ui/hide_my_email.rs:602
 msgid ""
 "Mail sent to {address} arrives in your inbox again, without the Hide My "
 "Email label. To stop that mail, turn the address off instead."
@@ -9383,30 +8914,30 @@ msgstr ""
 "寄至 {address} 的邮件会再次送达收件箱，且不会带有 [隐藏电子邮件地址] 标签。若"
 "要阻挡这些邮件，请改为停用地址。"
 
-#: app/src/ui/hide_my_email.rs:630
+#: app/src/ui/hide_my_email.rs:633
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:652 app/src/ui/window.rs:4086
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4086
 msgid "Add an account first"
 msgstr "请先添加账号"
 
-#: app/src/ui/hide_my_email.rs:657
+#: app/src/ui/hide_my_email.rs:660
 msgid "Account"
 msgstr "账号"
 
-#: app/src/ui/hide_my_email.rs:670
+#: app/src/ui/hide_my_email.rs:673
 msgid "Where Did You Use It?"
 msgstr "使用于何处？"
 
-#: app/src/ui/hide_my_email.rs:684
+#: app/src/ui/hide_my_email.rs:687
 msgid ""
 "Your provider makes a new address that delivers to you. Give it to one site "
 "only."
 msgstr ""
 "邮件服务商会创建一个新地址，将邮件送达给您。请只将此地址提供给一个网站。"
 
-#: app/src/ui/hide_my_email.rs:689
+#: app/src/ui/hide_my_email.rs:692
 msgid ""
 "You get a new address that ends in your own, such as "
 "name+kite.fern482@gmail.com. Give it to one site only."
@@ -9414,26 +8945,26 @@ msgstr ""
 "新地址会包含您原来的地址，例如 name+kite.fern482@gmail.com。请只将此地址提供"
 "给一个网站。"
 
-#: app/src/ui/hide_my_email.rs:751
+#: app/src/ui/hide_my_email.rs:754
 msgid "It is on your clipboard. Mail sent to it arrives in your inbox."
 msgstr "已复制到剪贴板。寄至此地址的邮件会送达收件箱。"
 
-#: app/src/ui/hide_my_email.rs:756 app/src/ui/hide_my_email.rs:780
+#: app/src/ui/hide_my_email.rs:759 app/src/ui/hide_my_email.rs:783
 msgid "Could not create the address: {reason}"
 msgstr "无法创建地址：{reason}"
 
-#: app/src/ui/hide_my_email.rs:769
+#: app/src/ui/hide_my_email.rs:772
 msgid ""
 "It is on your clipboard. Mail sent to it gets the Hide My Email label in "
 "Gmail."
 msgstr ""
 "已复制至剪贴板。寄至此地址的邮件会在 Gmail 中加上 [隐藏电子邮件地址] 标签。"
 
-#: app/src/ui/hide_my_email.rs:814
+#: app/src/ui/hide_my_email.rs:817
 msgid "Your New Address"
 msgstr "新地址"
 
-#: app/src/ui/hide_my_email.rs:866
+#: app/src/ui/hide_my_email.rs:869
 msgid "Address Created"
 msgstr "已创建地址"
 
@@ -9489,163 +9020,168 @@ msgstr "Penguin Mail 没有使用此日历的权限。请在 [首选项] 中允�
 msgid "Could not add to your calendar: {reason}"
 msgstr "无法加入日历：{reason}"
 
-#: app/src/ui/invitation.rs:79
+#: app/src/ui/invitation.rs:80
 msgid "{calendar} ({account})"
 msgstr "{calendar}（{account}）"
 
-#: app/src/ui/invitation.rs:356
+#: app/src/ui/invitation.rs:357
 msgid "What the answer covers"
 msgstr "回复范围"
 
-#: app/src/ui/invitation.rs:358
+#: app/src/ui/invitation.rs:359
 msgid "This Event"
 msgstr "此活动"
 
-#: app/src/ui/invitation.rs:363
+#: app/src/ui/invitation.rs:364
 msgid "All Events"
 msgstr "所有活动"
 
-#: app/src/ui/invitation.rs:374
+#: app/src/ui/invitation.rs:375
 msgid "Add a Note"
 msgstr "添加备注"
 
-#: app/src/ui/invitation.rs:397 app/src/ui/invitation.rs:402
+#: app/src/ui/invitation.rs:398 app/src/ui/invitation.rs:403
 msgid "More Answers"
 msgstr "更多回复方式"
 
-#: app/src/ui/invitation.rs:408 app/src/ui/invitation.rs:413
+#: app/src/ui/invitation.rs:409 app/src/ui/invitation.rs:414
 msgid "Add to Calendar"
 msgstr "加入日历"
 
-#: app/src/ui/invitation.rs:421
+#: app/src/ui/invitation.rs:422
 msgid "Calendar to add to"
 msgstr "要加入的日历"
 
-#: app/src/ui/invitation.rs:422
+#: app/src/ui/invitation.rs:423
 msgid "The calendar the events go on"
 msgstr "活动加入的日历"
 
-#: app/src/ui/invitation.rs:431
+#: app/src/ui/invitation.rs:432
 msgid "Events to add"
 msgstr "要添加的活动"
 
-#: app/src/ui/invitation.rs:436 app/src/ui/invitation.rs:442
+#: app/src/ui/invitation.rs:437 app/src/ui/invitation.rs:443
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "在日历中显示"
 
-#: app/src/ui/invitation.rs:492
+#: app/src/ui/invitation.rs:493
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr "Penguin Mail 需要权限才能在日历中显示此活动。"
 
-#: app/src/ui/invitation.rs:945
+#: app/src/ui/invitation.rs:946
 msgid "Added to your calendar"
 msgstr "已加入日历"
 
-#: app/src/ui/invitation.rs:947
+#: app/src/ui/invitation.rs:948
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "已将 {count} 个活动加入日历"
 
-#: app/src/ui/invitation.rs:952
+#: app/src/ui/invitation.rs:953
 msgid "Added to {calendar}"
 msgstr "已加入 {calendar}"
 
-#: app/src/ui/invitation.rs:954
+#: app/src/ui/invitation.rs:955
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "已将 {count} 个活动加入 {calendar}"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1045
+#: app/src/ui/invitation.rs:1046
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "{count} 个活动"
 
-#: app/src/ui/invitation.rs:1125
+#: app/src/ui/invitation.rs:1126
 msgid "Pick a Time…"
 msgstr "选择时间…"
 
-#: app/src/ui/invitation.rs:1168
+#: app/src/ui/invitation.rs:1169
 msgid "No reply yet"
 msgstr "尚未回复"
 
-#: app/src/ui/invitation.rs:1248
+#: app/src/ui/invitation.rs:1249
 msgid "Half an Hour Later"
 msgstr "半小时后"
 
-#: app/src/ui/invitation.rs:1251
+#: app/src/ui/invitation.rs:1252
 msgid "An Hour Later"
 msgstr "一小时后"
 
-#: app/src/ui/invitation.rs:1253
+#: app/src/ui/invitation.rs:1254
 msgid "Same Time Tomorrow"
 msgstr "明天同一时间"
 
-#: app/src/ui/invitation.rs:1257
+#: app/src/ui/invitation.rs:1258
 msgid "Same Time Next Week"
 msgstr "下周同一时间"
 
-#: app/src/ui/invitation.rs:1272
+#: app/src/ui/invitation.rs:1273
 msgid "You have {event} then"
 msgstr "该时段有 {event}"
 
-#: app/src/ui/invitation.rs:1274
+#: app/src/ui/invitation.rs:1275
 msgid "You have {event} and {other} then"
 msgstr "该时段有 {event} 和 {other}"
 
-#: app/src/ui/invitation.rs:1278
+#: app/src/ui/invitation.rs:1279
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "该时段有 {event} 与其他 {count} 个活动"
 
-#: app/src/ui/invitation.rs:1291
+#: app/src/ui/invitation.rs:1292
 msgid "Reply to the invitation from {organizer}"
 msgstr "回复 {organizer} 的邀请"
 
-#: app/src/ui/invitation.rs:1399
+#. The calendar's popover words its people line the same way.
+#: app/src/ui/invitation.rs:1296
+msgid "{name}, organizer"
+msgstr "{name}，组织者"
+
+#: app/src/ui/invitation.rs:1400
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} 位接受"
 
-#: app/src/ui/invitation.rs:1407
+#: app/src/ui/invitation.rs:1408
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} 位拒绝"
 
-#: app/src/ui/invitation.rs:1415
+#: app/src/ui/invitation.rs:1416
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} 位暂定"
 
-#: app/src/ui/invitation.rs:1423
+#: app/src/ui/invitation.rs:1424
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} 位尚未回复"
 
-#: app/src/ui/invitation.rs:1431
+#: app/src/ui/invitation.rs:1432
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} 位参与者"
 
-#: app/src/ui/invitation.rs:1437
+#: app/src/ui/invitation.rs:1438
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1447
+#: app/src/ui/invitation.rs:1448
 msgid "This meeting moved from {when}"
 msgstr "此会议已从 {when} 改至其他时间"
 
-#: app/src/ui/invitation.rs:1450
+#: app/src/ui/invitation.rs:1451
 msgid "The organizer changed this meeting"
 msgstr "组织者已更改此会议"
 
-#: app/src/ui/invitation.rs:1451
+#: app/src/ui/invitation.rs:1452
 msgid "The organizer canceled this meeting"
 msgstr "组织者已取消此会议"
 
-#: app/src/ui/invitation.rs:1452
+#: app/src/ui/invitation.rs:1453
 msgid "This meeting is canceled"
 msgstr "此会议已取消"
 
@@ -9681,6 +9217,10 @@ msgstr[0] "与 {event} 及其他 {count} 个活动时间冲突"
 #: app/src/ui/invitation/strip.rs:207
 msgid "This meeting"
 msgstr "此会议"
+
+#: app/src/ui/invitation/strip.rs:265
+msgid "%H:%M"
+msgstr "%H:%M"
 
 #: app/src/ui/key_import.rs:34
 msgid "Import…"
@@ -9848,7 +9388,39 @@ msgstr "此账号尚未开始同步"
 msgid "Could not change the subscription: {reason}"
 msgstr "无法更改颜色：{reason}"
 
-#: app/src/ui/mod.rs:560
+#: app/src/ui/mod.rs:584
+msgid "Red"
+msgstr "红色"
+
+#: app/src/ui/mod.rs:585
+msgid "Orange"
+msgstr "橙色"
+
+#: app/src/ui/mod.rs:586
+msgid "Yellow"
+msgstr "黄色"
+
+#: app/src/ui/mod.rs:587
+msgid "Green"
+msgstr "绿色"
+
+#: app/src/ui/mod.rs:588
+msgid "Teal"
+msgstr "蓝绿色"
+
+#: app/src/ui/mod.rs:589
+msgid "Blue"
+msgstr "蓝色"
+
+#: app/src/ui/mod.rs:590
+msgid "Purple"
+msgstr "紫色"
+
+#: app/src/ui/mod.rs:591
+msgid "Pink"
+msgstr "粉红色"
+
+#: app/src/ui/mod.rs:592
 msgid "Gray"
 msgstr "灰色"
 
@@ -10479,91 +10051,95 @@ msgstr "停止加载此发件人的图片"
 msgid "Stop loading images from {sender}"
 msgstr "停止加载 {sender} 的图片"
 
-#: app/src/ui/preferences.rs:1429
+#: app/src/ui/preferences.rs:1435
 msgid "Monday to Friday"
 msgstr "星期一至星期五"
 
-#: app/src/ui/preferences.rs:1430
+#: app/src/ui/preferences.rs:1436
 msgid "Every day of the week"
 msgstr "每一天"
 
-#: app/src/ui/preferences.rs:1431
+#: app/src/ui/preferences.rs:1437
 msgid "No days"
 msgstr "未选择工作日"
 
-#: app/src/ui/preferences.rs:1438
+#: app/src/ui/preferences.rs:1444
 msgid ", "
 msgstr "、"
 
-#: app/src/ui/preferences.rs:1441
+#: app/src/ui/preferences.rs:1447
 msgid "{time}, {days}"
 msgstr "{time}，{days}"
 
-#: app/src/ui/preferences.rs:1504
+#: app/src/ui/preferences.rs:1510
 msgid "Time Format"
 msgstr "时间格式"
 
-#: app/src/ui/preferences.rs:1508
+#: app/src/ui/preferences.rs:1514
 msgid "Automatic follows the system clock format"
 msgstr "自动使用系统时钟格式"
 
-#: app/src/ui/preferences.rs:1522
+#: app/src/ui/preferences.rs:1528
 msgid "Week Starts On"
 msgstr "每周起始日"
 
-#: app/src/ui/preferences.rs:1527
+#: app/src/ui/preferences.rs:1533
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "[自动] 会使用区域设置的每周起始日"
 
-#: app/src/ui/preferences.rs:1541
+#: app/src/ui/preferences.rs:1547
 msgid "Working Hours"
 msgstr "工作时间"
 
-#: app/src/ui/preferences.rs:1560
+#: app/src/ui/preferences.rs:1566
 msgid "Hours"
 msgstr "时段"
 
-#: app/src/ui/preferences.rs:1611
+#: app/src/ui/preferences.rs:1617
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1669
+#: app/src/ui/preferences.rs:1640
+msgid "%A"
+msgstr "%A"
+
+#: app/src/ui/preferences.rs:1675
 msgid "Show Only Subscribed Folders"
 msgstr ""
 
-#: app/src/ui/preferences.rs:1671
+#: app/src/ui/preferences.rs:1677
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr ""
 
-#: app/src/ui/preferences.rs:1715
+#: app/src/ui/preferences.rs:1721
 #, fuzzy
 #| msgid "Could not change the color: {reason}"
 msgid "Could not change the folders: {reason}"
 msgstr "无法更改颜色：{reason}"
 
-#: app/src/ui/preferences.rs:1759
+#: app/src/ui/preferences.rs:1765
 msgid "Never Translate"
 msgstr "不翻译"
 
-#: app/src/ui/preferences.rs:1761
+#: app/src/ui/preferences.rs:1767
 msgid "Messages in these languages get no offer to translate them"
 msgstr "不提供翻译这些语言邮件的选项"
 
-#: app/src/ui/preferences.rs:1790
+#: app/src/ui/preferences.rs:1796
 msgid "Follow System"
 msgstr "跟随系统"
 
-#: app/src/ui/preferences.rs:1794
+#: app/src/ui/preferences.rs:1800
 msgid "Language"
 msgstr "语言"
 
-#: app/src/ui/preferences.rs:1795
+#: app/src/ui/preferences.rs:1801
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/preferences.rs:1876 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "无签名"
 
@@ -11207,6 +10783,10 @@ msgstr "无法下载的邮件…"
 msgid "Sign in again to keep syncing"
 msgstr "请重新登录以继续同步"
 
+#: app/src/ui/sidebar.rs:2737
+msgid "Offline"
+msgstr "离线"
+
 #: app/src/ui/sidebar.rs:2741
 msgid "{provider} is not responding; retrying"
 msgstr "{provider} 未响应，正在重试"
@@ -11533,6 +11113,10 @@ msgstr "VIP"
 msgid "Muted"
 msgstr "已静音"
 
+#: app/src/ui/thread_row.rs:165
+msgid "Invitation"
+msgstr "邀请"
+
 #: app/src/ui/thread_row.rs:324
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "未读邀请，{sender}，{subject}，{snippet}"
@@ -11548,6 +11132,10 @@ msgstr "邀请，{sender}，{subject}，{snippet}"
 #: app/src/ui/thread_row.rs:327
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}，{subject}，{snippet}"
+
+#: app/src/ui/thread_row.rs:447
+msgid "Unknown sender"
+msgstr "未知发件人"
 
 #: app/src/ui/thread_row.rs:525
 msgid "On the server, {lines}"
@@ -12142,6 +11730,11 @@ msgstr "正在下载 {file}…"
 #: app/src/ui/window/attachments.rs:342
 msgid "Could not save {file}: {reason}"
 msgstr "无法保存 {file}：{reason}"
+
+#: app/src/ui/window/attachments.rs:289 app/src/ui/window/attachments.rs:461
+#: app/src/ui/window/attachments.rs:467 app/src/ui/window/detached.rs:304
+msgid "Save As…"
+msgstr "另存为…"
 
 #: app/src/ui/window/attachments.rs:327 app/src/ui/window/export.rs:111
 #: app/src/ui/window/export.rs:153 app/src/ui/window/export.rs:214
@@ -13176,9 +12769,405 @@ msgid ""
 "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr "验证发行版本签名需要 gpgv 或 gpg，但两者都未安装。"
 
+#: client/src/calendar_words.rs:77
+msgid "{date} · {start}–{end}"
+msgstr "{date} · {start}–{end}"
+
+#: client/src/calendar_words.rs:104
+msgid "{date} · All day"
+msgstr "{date} · 全天"
+
+#: client/src/calendar_words.rs:151
+msgid "{title}, {days}, all day, {calendar}"
+msgstr "{title}，{days}，全天，{calendar}"
+
+#: client/src/calendar_words.rs:161
+msgid "{date} {time}"
+msgstr "{date} {time}"
+
+#: client/src/calendar_words.rs:205
+msgid "{place} · {calendar}"
+msgstr "{place} · {calendar}"
+
+#: client/src/calendar_words.rs:247
+msgid "{yes} of {count} said yes"
+msgid_plural "{yes} of {count} said yes"
+msgstr[0] "{yes} 位已接受，共 {count} 位"
+
+#: client/src/calendar_words.rs:267
+msgid "{organizer} · {answers}"
+msgstr "{organizer} · {answers}"
+
+#: client/src/calendar_words.rs:279
+msgid "Could not undo, so the change stays: {reason}"
+msgstr "无法撤销，更改仍会保留：{reason}"
+
+#: client/src/calendar_words.rs:288
+msgid "and {count} more"
+msgid_plural "and {count} more"
+msgstr[0] "以及其他 {count} 位"
+
+#: client/src/calendar_words.rs:299
+msgid "Join with Google Meet"
+msgstr "以 Google Meet 加入"
+
+#: client/src/calendar_words.rs:301
+msgid "Join Call"
+msgstr "加入通话"
+
+#: client/src/calendar_words.rs:317
+msgid "Google Meet"
+msgstr "Google Meet"
+
+#: client/src/calendar_words.rs:319
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+#: client/src/calendar_words.rs:323
+msgid "Video Call"
+msgstr "视频通话"
+
+#: client/src/calendar_words.rs:335
+msgid "Open {place} in Maps"
+msgstr "在地图中打开 {place}"
+
+#: client/src/calendar_words.rs:350
+msgid "{count} more"
+msgid_plural "{count} more"
+msgstr[0] "还有 {count} 个"
+
+#: client/src/calendar_words.rs:361
+msgid "{count} more event on {date}"
+msgid_plural "{count} more events on {date}"
+msgstr[0] "还有 {count} 个活动安排在 {date}"
+
+#: client/src/calendar_words.rs:376
+msgid "{date}, has events"
+msgstr "{date}，有活动"
+
+#: client/src/calendar_words.rs:395
+msgid "Offline, last updated {time}"
+msgstr "离线，上次更新于 {time}"
+
+#: client/src/calendar_words.rs:418
+msgid "{weekday} {time}"
+msgstr "周{weekday} {time}"
+
+#: client/src/calendar_words.rs:439
+msgid "{day}, {time}"
+msgstr "{day}，{time}"
+
+#: client/src/calendar_words.rs:461
+msgid "Open the invitation for “{title}” in Mail"
+msgstr "在邮件中打开「{title}」的邀请"
+
+#: client/src/calendar_words.rs:473
+msgid "At the start"
+msgstr "开始时"
+
+#: client/src/calendar_words.rs:475
+msgid "{count} week before"
+msgid_plural "{count} weeks before"
+msgstr[0] "{count} 周前"
+
+#: client/src/calendar_words.rs:481
+msgid "{count} day before"
+msgid_plural "{count} days before"
+msgstr[0] "{count} 天前"
+
+#: client/src/calendar_words.rs:487
+msgid "{count} hour before"
+msgid_plural "{count} hours before"
+msgstr[0] "{count} 小时前"
+
+#: client/src/calendar_words.rs:493
+msgid "{count} minute before"
+msgid_plural "{count} minutes before"
+msgstr[0] "{count} 分钟前"
+
+#: client/src/calendar_words.rs:512
+msgid "Every weekday"
+msgstr "每个工作日"
+
+#: client/src/calendar_words.rs:517
+msgid "A rule set in another app"
+msgstr "其他程序设置的规则"
+
+#: client/src/calendar_words.rs:600
+msgid "Organizer"
+msgstr "组织者"
+
+#: client/src/calendar_words.rs:612
+msgid "No answer yet"
+msgstr "尚未回复"
+
+#: client/src/calendar_words.rs:745
+msgid "{time} {city}"
+msgstr "{time} {city}"
+
+#: client/src/format.rs:41 client/src/format.rs:232
+msgid "Yesterday"
+msgstr "昨天"
+
+#: client/src/format.rs:44 client/src/format.rs:86
+msgid "%-d %b"
+msgstr "%b %-d 日"
+
+#: client/src/format.rs:45
+msgid "%Y-%m-%d"
+msgstr "%Y-%m-%d"
+
+#: client/src/format.rs:60
+msgid "Today at %H:%M"
+msgstr "今天 %H:%M"
+
+#: client/src/format.rs:61
+msgid "Yesterday at %H:%M"
+msgstr "昨天 %H:%M"
+
+#: client/src/format.rs:62
+msgid "Tomorrow at %H:%M"
+msgstr "明天 %H:%M"
+
+#: client/src/format.rs:63 client/src/format.rs:127
+msgid "%a %-d %b at %H:%M"
+msgstr "%b %-d 日（周%a）%H:%M"
+
+#: client/src/format.rs:64 client/src/format.rs:128
+msgid "%-d %b %Y at %H:%M"
+msgstr "%Y 年 %b %-d 日 %H:%M"
+
+#: client/src/format.rs:65 client/src/format.rs:87
+msgid "%-d %b %Y"
+msgstr "%Y 年 %b %-d 日"
+
+#: client/src/format.rs:75
+msgid "%a, %-d %b"
+msgstr "%b %-d 日（周%a）"
+
+#: client/src/format.rs:76
+msgid "%a, %-d %b %Y"
+msgstr "%Y 年 %b %-d 日（周%a）"
+
+#: client/src/format.rs:95 client/src/format.rs:235
+msgid "%A, %-d %B %Y"
+msgstr "%Y 年 %B %-d 日（%A）"
+
+#: client/src/format.rs:103
+msgid "{date} at {time}"
+msgstr "{date} {time}"
+
+#: client/src/format.rs:124
+msgid "today at %H:%M"
+msgstr "今天 %H:%M"
+
+#: client/src/format.rs:125
+msgid "tomorrow at %H:%M"
+msgstr "明天 %H:%M"
+
+#: client/src/format.rs:126
+msgid "%A at %H:%M"
+msgstr "%A %H:%M"
+
+#: client/src/format.rs:138
+msgid "Send {when}"
+msgstr "于 {when} 发送"
+
+#: client/src/format.rs:145
+msgid "In 1 Hour"
+msgstr "1 小时后"
+
+#: client/src/format.rs:165
+msgid "Tonight at 21:00"
+msgstr "今晚 21:00"
+
+#: client/src/format.rs:169
+msgid "Tomorrow at 08:00"
+msgstr "明天 08:00"
+
+#: client/src/format.rs:176
+msgid "Monday at 08:00"
+msgstr "星期一 08:00"
+
+#: client/src/format.rs:202
+msgid "{date} · {start}"
+msgstr "{date} · {start}"
+
+#: client/src/format.rs:234
+msgid "%A, %-d %B"
+msgstr "%B %-d 日（%A）"
+
+#: client/src/format.rs:251
+msgid "{day} {time}"
+msgstr "{day} {time}"
+
+#: client/src/format.rs:330
+msgid "Slate"
+msgstr "石板灰色"
+
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language}（{country}）"
+
+#: client/src/render.rs:170
+msgid "{count} message"
+msgid_plural "{count} messages"
+msgstr[0] "{count} 封邮件"
+
+#: client/src/render.rs:178
+msgid "Summarize"
+msgstr "生成摘要"
+
+#: client/src/render.rs:179
+msgid "Explain"
+msgstr "解释"
+
+#: client/src/render.rs:284
+msgid "Show or hide this message"
+msgstr "显示或隐藏此邮件"
+
+#: client/src/render.rs:291
+msgid "Contact card for {person}"
+msgstr "{person} 的联系人名片"
+
+#: client/src/render.rs:376
+msgid "{date}, {time}"
+msgstr "{date} {time}"
+
+#: client/src/render.rs:397
+msgid "Loading…"
+msgstr "正在加载…"
+
+#: client/src/render.rs:402
+msgid "This message could not be loaded: {reason}"
+msgstr "无法加载此邮件：{reason}"
+
+#: client/src/render.rs:414
+msgid "This message could not be displayed"
+msgstr "无法显示此邮件"
+
+#: client/src/render.rs:431
+msgid "Possible phishing links"
+msgstr "可能的网络钓鱼链接"
+
+#: client/src/render.rs:433
+msgid ""
+"This message contains potentially deceptive links. Check the destination "
+"before opening them."
+msgstr "这封邮件包含可能具有误导性的链接。打开前请先确认目标地址。"
+
+#: client/src/render.rs:507
+msgid "from"
+msgstr "发件人"
+
+#: client/src/render.rs:518
+msgid "to"
+msgstr "收件人"
+
+#: client/src/render.rs:532
+msgid "delivered-to"
+msgstr "投递地址"
+
+#: client/src/render.rs:535
+msgid "cc"
+msgstr "抄送"
+
+#: client/src/render.rs:539
+msgid "date"
+msgstr "日期"
+
+#: client/src/render.rs:541
+msgid "subject"
+msgstr "主题"
+
+#: client/src/render.rs:543
+msgid "mailed-by"
+msgstr "邮寄域名"
+
+#: client/src/render.rs:546
+msgid "signed-by"
+msgstr "签名域名"
+
+#: client/src/render.rs:550
+msgid "security"
+msgstr "安全性"
+
+#: client/src/render.rs:552
+msgid "Standard encryption (TLS)"
+msgstr "标准加密（TLS）"
+
+#: client/src/render.rs:557
+msgid "Not encrypted in transit"
+msgstr "传输过程未加密"
+
+#: client/src/render.rs:626
+msgid "Quick Look"
+msgstr "快速查看"
+
+#: client/src/render.rs:629
+msgid "Open {file}, {size}"
+msgstr "打开 {file}，{size}"
+
+#: client/src/render.rs:636
+msgid "Save {file}…"
+msgstr "保存 {file}…"
+
+#: client/src/render.rs:643
+msgid "Save All ({count})"
+msgid_plural "Save All ({count})"
+msgstr[0] "全部保存（{count}）"
+
+#: client/src/render.rs:654
+msgid "Save every attachment to a folder"
+msgstr "将所有附件保存至文件夹"
+
+#: client/src/render.rs:718
+msgid "undisclosed recipients"
+msgstr "未公开的收件人"
+
+#: client/src/render.rs:721
+msgid "{named}, and {count} other"
+msgid_plural "{named}, and {count} others"
+msgstr[0] "{named} 与其他 {count} 位"
+
+#: client/src/render.rs:734
+msgid "me"
+msgstr "我"
+
+#: client/src/render/receipt.rs:35
+msgid "Read receipt requested"
+msgstr "已要求已读回执"
+
+#: client/src/render/receipt.rs:44
+msgid ""
+"Sending a receipt tells {address} that you opened this message. Nothing is "
+"sent unless you choose."
+msgstr ""
+"发送回执会让 {address} 知道您已打开这封邮件。只有您选择发送时才会发送。"
+
+#: client/src/render/receipt.rs:54
+msgid "Read receipt"
+msgstr "已读回执"
+
+#: client/src/render/receipt.rs:55
+msgid "The sender asked to know when you read this"
+msgstr "发件人想知道您何时阅读此邮件"
+
+#: client/src/render/receipt.rs:59
+msgid "Send Receipt"
+msgstr "发送回执"
+
+#: client/src/render/receipt.rs:60
+msgid "Don't Send"
+msgstr "不发送"
+
+#: client/src/render/receipt.rs:107
+msgid "Read by {who} on {when}"
+msgstr "{who} 已于 {when} 阅读"
+
+#: client/src/render/receipt.rs:113
+msgid "Deleted by {who} without being read"
+msgstr "{who} 未读即删除"
 
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
