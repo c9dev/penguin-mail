@@ -4642,8 +4642,8 @@ msgstr "Знайдено на {host}. Використати?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} відхилив вхід: {reason}"
 
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1248
-#: app/src/ui/calendar/editor.rs:1329 app/src/ui/contacts_prefs.rs:28
+#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1253
+#: app/src/ui/calendar/editor.rs:1334 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:498 app/src/ui/sidebar.rs:565
 #: app/src/ui/sidebar.rs:1943 app/src/ui/window/shortcuts.rs:240
@@ -4752,11 +4752,11 @@ msgstr "Markdown"
 msgid "Automatic"
 msgstr "Автоматично"
 
-#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2215
+#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2221
 msgid "Monday"
 msgstr "понеділок"
 
-#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2221
+#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2227
 msgid "Sunday"
 msgstr "неділя"
 
@@ -5441,7 +5441,7 @@ msgstr "Додати ще один обліковий запис"
 msgid "Not Now"
 msgstr "Не зараз"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1742
+#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1748
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
@@ -5872,7 +5872,7 @@ msgstr "Поточна модель"
 msgid "No models found."
 msgstr "Моделей не знайдено."
 
-#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1792
+#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1798
 #: app/src/ui/composer/mod.rs:2529
 msgid "Remove {file}"
 msgstr "Прибрати {file}"
@@ -5915,7 +5915,7 @@ msgstr "Змінити"
 msgid "Edit {server}"
 msgstr "Змінити {server}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1787
+#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1793
 #: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3578
@@ -6425,7 +6425,7 @@ msgstr "Ключ API Keenable (збережено)"
 msgid "Keenable API Key (Optional)"
 msgstr "Ключ API Keenable (необов'язково)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2461
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2467
 #: app/src/ui/composer/recipients.rs:200
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6511,12 +6511,12 @@ msgstr "{title}, увесь день, {calendar}"
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, з {start} до {end}, {calendar}"
 
-#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2178
+#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2184
 #: app/src/ui/calendar/kinds.rs:59
 msgid "Out of office"
 msgstr "Поза офісом"
 
-#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2177
+#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2183
 #: app/src/ui/calendar/kinds.rs:60
 msgid "Focus time"
 msgstr "Час зосередження"
@@ -6537,11 +6537,15 @@ msgstr "Змінити подію"
 msgid "Custom Repeat"
 msgstr "Власне повторення"
 
-#: app/src/ui/calendar/editor.rs:391
+#: app/src/ui/calendar/editor.rs:391 app/src/ui/calendar/words.rs:323
+msgid "Video Call"
+msgstr "Відеовиклик"
+
+#: app/src/ui/calendar/editor.rs:395
 msgid "Add Microsoft Teams Meeting"
 msgstr "Додати нараду Microsoft Teams"
 
-#: app/src/ui/calendar/editor.rs:427
+#: app/src/ui/calendar/editor.rs:432
 msgid ""
 "{organizer} organizes this event, so its time, place and guests stay as they "
 "set them."
@@ -6549,362 +6553,362 @@ msgstr ""
 "{organizer} організовує цю подію, тому час, місце й гості залишаються "
 "такими, як їх визначено."
 
-#: app/src/ui/calendar/editor.rs:453 app/src/ui/calendar/quick.rs:191
+#: app/src/ui/calendar/editor.rs:458 app/src/ui/calendar/quick.rs:191
 msgid "Title"
 msgstr "Назва"
 
-#: app/src/ui/calendar/editor.rs:488 app/src/ui/calendar/quick.rs:197
+#: app/src/ui/calendar/editor.rs:493 app/src/ui/calendar/quick.rs:197
 msgid "Type"
 msgstr "Тип"
 
-#: app/src/ui/calendar/editor.rs:590
+#: app/src/ui/calendar/editor.rs:595
 msgid "Out of office and focus time go on a primary calendar"
 msgstr ""
 "«Поза офісом» і «Час зосередження» додаються лише до основного календаря"
 
-#: app/src/ui/calendar/editor.rs:592
+#: app/src/ui/calendar/editor.rs:597
 msgid "Out of office goes on a primary calendar"
 msgstr "«Поза офісом» додається лише до основного календаря"
 
-#: app/src/ui/calendar/editor.rs:638
+#: app/src/ui/calendar/editor.rs:643
 msgid "Meetings"
 msgstr "Зустрічі"
 
-#: app/src/ui/calendar/editor.rs:647
+#: app/src/ui/calendar/editor.rs:652
 msgid "Decline"
 msgstr "Відхилити"
 
-#: app/src/ui/calendar/editor.rs:652 app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/calendar/editor.rs:657 app/src/ui/contacts/mod.rs:1398
 #: app/src/ui/contacts/mod.rs:1411
 msgid "None"
 msgstr "Жодних"
 
-#: app/src/ui/calendar/editor.rs:653
+#: app/src/ui/calendar/editor.rs:658
 msgid "New only"
 msgstr "Лише нові"
 
-#: app/src/ui/calendar/editor.rs:654
+#: app/src/ui/calendar/editor.rs:659
 msgid "New and existing"
 msgstr "Нові й наявні"
 
-#: app/src/ui/calendar/editor.rs:659 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:664 app/src/ui/composer/mod.rs:654
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:76
 #: app/src/ui/window/loose.rs:158
 msgid "Message"
 msgstr "Повідомлення"
 
-#: app/src/ui/calendar/editor.rs:689 app/src/ui/calendar/words.rs:71
+#: app/src/ui/calendar/editor.rs:694 app/src/ui/calendar/words.rs:71
 #: app/src/ui/calendar/words.rs:187
 msgid "All day"
 msgstr "Увесь день"
 
-#: app/src/ui/calendar/editor.rs:703
+#: app/src/ui/calendar/editor.rs:708
 msgid "Start date"
 msgstr "Дата початку"
 
-#: app/src/ui/calendar/editor.rs:721
+#: app/src/ui/calendar/editor.rs:726
 msgid "Start time"
 msgstr "Час початку"
 
-#: app/src/ui/calendar/editor.rs:741
+#: app/src/ui/calendar/editor.rs:746
 msgid "End date"
 msgstr "Дата завершення"
 
-#: app/src/ui/calendar/editor.rs:763
+#: app/src/ui/calendar/editor.rs:768
 msgid "End time"
 msgstr "Час завершення"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1573
+#: app/src/ui/calendar/editor.rs:783 app/src/ui/preferences.rs:1573
 msgid "Starts"
 msgstr "Початок"
 
-#: app/src/ui/calendar/editor.rs:781 app/src/ui/preferences.rs:1575
+#: app/src/ui/calendar/editor.rs:786 app/src/ui/preferences.rs:1575
 msgid "Ends"
 msgstr "Завершення"
 
-#: app/src/ui/calendar/editor.rs:925
+#: app/src/ui/calendar/editor.rs:930
 msgid "Repeats"
 msgstr "Повторення"
 
-#: app/src/ui/calendar/editor.rs:968
+#: app/src/ui/calendar/editor.rs:973
 msgid "Custom…"
 msgstr "Власне…"
 
-#: app/src/ui/calendar/editor.rs:1028
+#: app/src/ui/calendar/editor.rs:1033
 msgid "Every"
 msgstr "Кожні"
 
-#: app/src/ui/calendar/editor.rs:1032
+#: app/src/ui/calendar/editor.rs:1037
 msgid "Unit"
 msgstr "Одиниця"
 
-#: app/src/ui/calendar/editor.rs:1036 app/src/ui/contacts/side.rs:171
+#: app/src/ui/calendar/editor.rs:1041 app/src/ui/contacts/side.rs:171
 msgid "On"
 msgstr "У дні"
 
-#: app/src/ui/calendar/editor.rs:1088
+#: app/src/ui/calendar/editor.rs:1093
 msgid "Stops"
 msgstr "Закінчується"
 
-#: app/src/ui/calendar/editor.rs:1095 app/src/ui/calendar/editor.rs:1100
+#: app/src/ui/calendar/editor.rs:1100 app/src/ui/calendar/editor.rs:1105
 #: app/src/ui/calendar/words.rs:510
 msgid "Never"
 msgstr "Ніколи"
 
-#: app/src/ui/calendar/editor.rs:1096 app/src/ui/calendar/editor.rs:1119
+#: app/src/ui/calendar/editor.rs:1101 app/src/ui/calendar/editor.rs:1124
 msgid "On a date"
 msgstr "Певного дня"
 
-#: app/src/ui/calendar/editor.rs:1097 app/src/ui/calendar/editor.rs:1145
+#: app/src/ui/calendar/editor.rs:1102 app/src/ui/calendar/editor.rs:1150
 msgid "After"
 msgstr "Після"
 
-#: app/src/ui/calendar/editor.rs:1109
+#: app/src/ui/calendar/editor.rs:1114
 msgid "End date of the repeat"
 msgstr "Дата завершення повторення"
 
-#: app/src/ui/calendar/editor.rs:1132 app/src/ui/calendar/editor.rs:1141
+#: app/src/ui/calendar/editor.rs:1137 app/src/ui/calendar/editor.rs:1146
 msgid "time"
 msgid_plural "times"
 msgstr[0] "раз"
 msgstr[1] "рази"
 msgstr[2] "разів"
 
-#: app/src/ui/calendar/editor.rs:1133
+#: app/src/ui/calendar/editor.rs:1138
 msgid "Number of times"
 msgstr "Кількість разів"
 
-#: app/src/ui/calendar/editor.rs:1341
+#: app/src/ui/calendar/editor.rs:1346
 msgid "Place"
 msgstr "Місце"
 
 #. Named for the moment Show all hands it the focus.
-#: app/src/ui/calendar/editor.rs:1356 app/src/ui/calendar/popover.rs:292
+#: app/src/ui/calendar/editor.rs:1361 app/src/ui/calendar/popover.rs:292
 msgid "Guests"
 msgstr "Гості"
 
-#: app/src/ui/calendar/editor.rs:1359 app/src/ui/calendar/editor.rs:1364
+#: app/src/ui/calendar/editor.rs:1364 app/src/ui/calendar/editor.rs:1369
 msgid "Add guests"
 msgstr "Додати гостей"
 
-#: app/src/ui/calendar/editor.rs:1426
+#: app/src/ui/calendar/editor.rs:1431
 msgid "Not an address: {text}"
 msgstr "Не є адресою: {text}"
 
-#: app/src/ui/calendar/editor.rs:1451
+#: app/src/ui/calendar/editor.rs:1456
 msgid "{address} · {answer}"
 msgstr "{address} · {answer}"
 
-#: app/src/ui/calendar/editor.rs:1469
+#: app/src/ui/calendar/editor.rs:1474
 msgid "Remove {guest}"
 msgstr "Прибрати {guest}"
 
-#: app/src/ui/calendar/editor.rs:1522
+#: app/src/ui/calendar/editor.rs:1528
 msgid "Reminders"
 msgstr "Нагадування"
 
-#: app/src/ui/calendar/editor.rs:1572
+#: app/src/ui/calendar/editor.rs:1578
 msgid "Add Reminder"
 msgstr "Додати нагадування"
 
-#: app/src/ui/calendar/editor.rs:1615
+#: app/src/ui/calendar/editor.rs:1621
 msgid "Remove reminder"
 msgstr "Прибрати нагадування"
 
-#: app/src/ui/calendar/editor.rs:1659 app/src/ui/calendar/editor.rs:1670
+#: app/src/ui/calendar/editor.rs:1665 app/src/ui/calendar/editor.rs:1676
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
 msgid "Notes"
 msgstr "Нотатки"
 
-#: app/src/ui/calendar/editor.rs:1686
+#: app/src/ui/calendar/editor.rs:1692
 msgid "Attachments"
 msgstr "Вкладення"
 
-#: app/src/ui/calendar/editor.rs:1692 app/src/ui/calendar/editor.rs:1698
+#: app/src/ui/calendar/editor.rs:1698 app/src/ui/calendar/editor.rs:1704
 msgid "Attach File…"
 msgstr "Вкласти файл…"
 
-#: app/src/ui/calendar/editor.rs:1749
+#: app/src/ui/calendar/editor.rs:1755
 msgid "Grant access to upload {file}"
 msgstr "Надати доступ для вивантаження {file}"
 
-#: app/src/ui/calendar/editor.rs:1765
+#: app/src/ui/calendar/editor.rs:1771
 msgid "Share with guests"
 msgstr "Надати гостям"
 
-#: app/src/ui/calendar/editor.rs:1770
+#: app/src/ui/calendar/editor.rs:1776
 msgid "Share {file} with the guests"
 msgstr "Надати {file} гостям"
 
-#: app/src/ui/calendar/editor.rs:1829
+#: app/src/ui/calendar/editor.rs:1835
 msgid "Cancel Upload"
 msgstr "Скасувати вивантаження"
 
-#: app/src/ui/calendar/editor.rs:1833
+#: app/src/ui/calendar/editor.rs:1839
 msgid "Cancel upload of {file}"
 msgstr "Скасувати вивантаження {file}"
 
-#: app/src/ui/calendar/editor.rs:1860
+#: app/src/ui/calendar/editor.rs:1866
 msgid "Attach File"
 msgstr "Вкласти файл"
 
-#: app/src/ui/calendar/editor.rs:1879
+#: app/src/ui/calendar/editor.rs:1885
 msgid "Penguin Mail can attach only a file saved on this computer."
 msgstr "Penguin Mail може вкласти лише файл, збережений на цьому комп'ютері."
 
-#: app/src/ui/calendar/editor.rs:1914
+#: app/src/ui/calendar/editor.rs:1920
 msgid "Uploading {file}"
 msgstr "Вивантаження {file}"
 
-#: app/src/ui/calendar/editor.rs:1961
+#: app/src/ui/calendar/editor.rs:1967
 msgid "Could not attach {file}: {reason}"
 msgstr "Не вдалося вкласти {file}: {reason}"
 
-#: app/src/ui/calendar/editor.rs:2008
+#: app/src/ui/calendar/editor.rs:2014
 msgid "Time zone"
 msgstr "Часовий пояс"
 
-#: app/src/ui/calendar/editor.rs:2045 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2051 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:356 app/src/ui/thread_list.rs:362
 #: app/src/ui/thread_list.rs:1182
 msgid "More"
 msgstr "Більше"
 
-#: app/src/ui/calendar/editor.rs:2047
+#: app/src/ui/calendar/editor.rs:2053
 msgid "Show as busy"
 msgstr "Показувати як зайнято"
 
-#: app/src/ui/calendar/editor.rs:2061
+#: app/src/ui/calendar/editor.rs:2067
 msgid "Private"
 msgstr "Приватна"
 
-#: app/src/ui/calendar/editor.rs:2063
+#: app/src/ui/calendar/editor.rs:2069
 msgid "Only people who can change this calendar see the details"
 msgstr "Подробиці бачать лише ті, хто може змінювати цей календар"
 
-#: app/src/ui/calendar/editor.rs:2077 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/calendar/editor.rs:2083 app/src/ui/calendar/manage.rs:415
 #: app/src/ui/calendar/sidebar.rs:1544 app/src/ui/sidebar.rs:2278
 #: app/src/ui/sidebar.rs:2579
 msgid "Color"
 msgstr "Колір"
 
-#: app/src/ui/calendar/editor.rs:2081
+#: app/src/ui/calendar/editor.rs:2087
 msgid "Calendar color"
 msgstr "Колір календаря"
 
-#: app/src/ui/calendar/editor.rs:2125
+#: app/src/ui/calendar/editor.rs:2131
 msgid "Add Google Meet"
 msgstr "Додати Google Meet"
 
-#: app/src/ui/calendar/editor.rs:2176 app/src/ui/calendar/mod.rs:2444
+#: app/src/ui/calendar/editor.rs:2182 app/src/ui/calendar/mod.rs:2444
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Подія"
 
-#: app/src/ui/calendar/editor.rs:2200
+#: app/src/ui/calendar/editor.rs:2206
 msgid "day"
 msgid_plural "days"
 msgstr[0] "день"
 msgstr[1] "дні"
 msgstr[2] "днів"
 
-#: app/src/ui/calendar/editor.rs:2201
+#: app/src/ui/calendar/editor.rs:2207
 msgid "week"
 msgid_plural "weeks"
 msgstr[0] "тиждень"
 msgstr[1] "тижні"
 msgstr[2] "тижнів"
 
-#: app/src/ui/calendar/editor.rs:2202
+#: app/src/ui/calendar/editor.rs:2208
 msgid "month"
 msgid_plural "months"
 msgstr[0] "місяць"
 msgstr[1] "місяці"
 msgstr[2] "місяців"
 
-#: app/src/ui/calendar/editor.rs:2203
+#: app/src/ui/calendar/editor.rs:2209
 msgid "year"
 msgid_plural "years"
 msgstr[0] "рік"
 msgstr[1] "роки"
 msgstr[2] "років"
 
-#: app/src/ui/calendar/editor.rs:2216
+#: app/src/ui/calendar/editor.rs:2222
 msgid "Tuesday"
 msgstr "вівторок"
 
-#: app/src/ui/calendar/editor.rs:2217
+#: app/src/ui/calendar/editor.rs:2223
 msgid "Wednesday"
 msgstr "середа"
 
-#: app/src/ui/calendar/editor.rs:2218
+#: app/src/ui/calendar/editor.rs:2224
 msgid "Thursday"
 msgstr "четвер"
 
-#: app/src/ui/calendar/editor.rs:2219
+#: app/src/ui/calendar/editor.rs:2225
 msgid "Friday"
 msgstr "п'ятниця"
 
-#: app/src/ui/calendar/editor.rs:2220
+#: app/src/ui/calendar/editor.rs:2226
 msgid "Saturday"
 msgstr "субота"
 
-#: app/src/ui/calendar/editor.rs:2232
+#: app/src/ui/calendar/editor.rs:2238
 msgid "Lavender"
 msgstr "Лавандовий"
 
-#: app/src/ui/calendar/editor.rs:2233
+#: app/src/ui/calendar/editor.rs:2239
 msgid "Sage"
 msgstr "Шавлієвий"
 
-#: app/src/ui/calendar/editor.rs:2234
+#: app/src/ui/calendar/editor.rs:2240
 msgid "Grape"
 msgstr "Виноградний"
 
-#: app/src/ui/calendar/editor.rs:2235
+#: app/src/ui/calendar/editor.rs:2241
 msgid "Flamingo"
 msgstr "Фламінго"
 
-#: app/src/ui/calendar/editor.rs:2236
+#: app/src/ui/calendar/editor.rs:2242
 msgid "Banana"
 msgstr "Банановий"
 
-#: app/src/ui/calendar/editor.rs:2237
+#: app/src/ui/calendar/editor.rs:2243
 msgid "Tangerine"
 msgstr "Мандариновий"
 
-#: app/src/ui/calendar/editor.rs:2238
+#: app/src/ui/calendar/editor.rs:2244
 msgid "Peacock"
 msgstr "Павиний"
 
-#: app/src/ui/calendar/editor.rs:2239
+#: app/src/ui/calendar/editor.rs:2245
 msgid "Graphite"
 msgstr "Графітовий"
 
-#: app/src/ui/calendar/editor.rs:2240
+#: app/src/ui/calendar/editor.rs:2246
 msgid "Blueberry"
 msgstr "Чорничний"
 
-#: app/src/ui/calendar/editor.rs:2241
+#: app/src/ui/calendar/editor.rs:2247
 msgid "Basil"
 msgstr "Базиліковий"
 
-#: app/src/ui/calendar/editor.rs:2242
+#: app/src/ui/calendar/editor.rs:2248
 msgid "Tomato"
 msgstr "Томатний"
 
-#: app/src/ui/calendar/editor.rs:2250 app/src/ui/calendar/editor.rs:2501
+#: app/src/ui/calendar/editor.rs:2256 app/src/ui/calendar/editor.rs:2507
 msgid "By email"
 msgstr "Листом"
 
-#: app/src/ui/calendar/editor.rs:2251 app/src/ui/calendar/editor.rs:2497
-#: app/src/ui/calendar/editor.rs:2501
+#: app/src/ui/calendar/editor.rs:2257 app/src/ui/calendar/editor.rs:2503
+#: app/src/ui/calendar/editor.rs:2507
 msgid "Reminder"
 msgstr "Нагадування"
 
-#: app/src/ui/calendar/editor.rs:2257
+#: app/src/ui/calendar/editor.rs:2263
 msgid "Uses the calendar's default"
 msgstr "Використовує типове значення календаря"
 
@@ -7302,7 +7306,7 @@ msgstr "Події на весь день"
 msgid "All-day"
 msgstr "Увесь день"
 
-#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3114
+#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3116
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/calendar/words.rs:412
 #: app/src/ui/preferences.rs:1441 app/src/ui/preferences.rs:1629
 msgid "%a"
@@ -7343,7 +7347,7 @@ msgstr "Час зосередження"
 msgid "Out of Office"
 msgstr "Поза офісом"
 
-#: app/src/ui/calendar/mod.rs:2823
+#: app/src/ui/calendar/mod.rs:2825
 msgid "Could not save the event: {reason}"
 msgstr "Не вдалося зберегти подію: {reason}"
 
@@ -7810,10 +7814,6 @@ msgstr "Microsoft Teams"
 #: app/src/ui/calendar/words.rs:321 app/src/ui/contacts/photo.rs:116
 msgid "Zoom"
 msgstr "Zoom"
-
-#: app/src/ui/calendar/words.rs:323
-msgid "Video Call"
-msgstr "Відеовиклик"
 
 #: app/src/ui/calendar/words.rs:335
 msgid "Open {place} in Maps"

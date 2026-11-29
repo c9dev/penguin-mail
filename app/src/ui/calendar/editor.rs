@@ -128,7 +128,7 @@ struct Editor {
     guest_rows: RefCell<Vec<adw::ActionRow>>,
     /// The field new guests are typed into, read again on Save.
     guest_entry: RefCell<Option<gtk::Entry>>,
-    teams_row: RefCell<Option<adw::SwitchRow>>,
+    teams_group: RefCell<Option<(adw::PreferencesGroup, adw::SwitchRow)>>,
     teams_override: Cell<Option<bool>>,
     teams_defaults: HashSet<AccountId>,
     reminders_group: RefCell<Option<adw::PreferencesGroup>>,
@@ -224,7 +224,7 @@ pub fn open(
         guest_list: RefCell::new(None),
         guest_rows: RefCell::new(Vec::new()),
         guest_entry: RefCell::new(None),
-        teams_row: RefCell::new(None),
+        teams_group: RefCell::new(None),
         teams_override: Cell::new(None),
         teams_defaults: choices.teams_defaults.clone(),
         reminders_group: RefCell::new(None),
@@ -387,6 +387,10 @@ impl Editor {
         let guests_group = self.guests_group_widget(contacts);
         page.add(&guests_group);
         if self.draft.borrow().is_new() {
+            let group = adw::PreferencesGroup::builder()
+                .title(gettext("Video Call"))
+                .visible(false)
+                .build();
             let row = adw::SwitchRow::builder()
                 .title(gettext("Add Microsoft Teams Meeting"))
                 .build();
@@ -396,11 +400,12 @@ impl Editor {
                     && !this.quiet.get()
                 {
                     this.teams_override.set(Some(row.is_active()));
-                    this.draft.borrow_mut().teams_request = row.is_active();
+                    this.sync_teams_row();
                 }
             });
-            guests_group.add(&row);
-            self.teams_row.replace(Some(row));
+            group.add(&row);
+            page.add(&group);
+            self.teams_group.replace(Some((group, row)));
         }
         self.kind_hidden
             .borrow_mut()
@@ -1491,25 +1496,26 @@ impl Editor {
     }
 
     fn sync_teams_row(&self) {
-        let Some(row) = self.teams_row.borrow().clone() else {
+        let Some((group, row)) = self.teams_group.borrow().clone() else {
             return;
         };
-        let (offered, active) = {
+        let (offered, active, has_guests) = {
             let mut draft = self.draft.borrow_mut();
             let offered = matches!(draft.kind, calendar::Kind::Event)
-                && !draft.guests.is_empty()
                 && self
                     .calendars
                     .get(&(draft.account_id, draft.calendar.clone()))
                     .is_some_and(|c| c.supports_teams);
-            draft.teams_request = offered
-                && self
-                    .teams_override
-                    .get()
-                    .unwrap_or_else(|| self.teams_defaults.contains(&draft.account_id));
-            (offered, draft.teams_request)
+            let active = self
+                .teams_override
+                .get()
+                .unwrap_or_else(|| self.teams_defaults.contains(&draft.account_id));
+            let has_guests = !draft.guests.is_empty();
+            draft.teams_request = offered && active && has_guests;
+            (offered, active, has_guests)
         };
-        row.set_visible(offered);
+        group.set_visible(offered);
+        row.set_sensitive(has_guests);
         let quiet = self.quiet.replace(true);
         row.set_active(active);
         self.quiet.set(quiet);

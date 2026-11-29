@@ -61,8 +61,8 @@ pub struct Settings {
     pub default_account: Option<String>,
     /// Per-task choices, preserving context unless the person overrides it.
     pub account_defaults: AccountDefaults,
-    /// Account addresses that default to Teams for new invitations.
-    pub teams_by_default: BTreeSet<String>,
+    /// Account addresses that leave Teams off for new invitations by default.
+    pub teams_disabled_by_default: BTreeSet<String>,
     /// Markdown signature per account address.
     pub signatures: BTreeMap<String, String>,
     /// Whether a sender uses the account signature, its own, or none.
@@ -539,7 +539,7 @@ impl Default for Settings {
             never_translate: Vec::new(),
             default_account: None,
             account_defaults: AccountDefaults::default(),
-            teams_by_default: BTreeSet::new(),
+            teams_disabled_by_default: BTreeSet::new(),
             signatures: BTreeMap::new(),
             signature_modes: BTreeMap::new(),
             undo_send: UndoSend::Ten,

@@ -345,9 +345,9 @@ impl Change {
             Change::AccountDefaults(defaults) => settings.account_defaults = defaults,
             Change::TeamsByDefault { email, enabled } => {
                 if enabled {
-                    settings.teams_by_default.insert(email);
+                    settings.teams_disabled_by_default.remove(&email);
                 } else {
-                    settings.teams_by_default.remove(&email);
+                    settings.teams_disabled_by_default.insert(email);
                 }
             }
             Change::InboxCategories(on) => settings.inbox_categories = on,
@@ -693,7 +693,7 @@ settable! {
         account_names,
         account_order,
         account_defaults,
-        teams_by_default,
+        teams_disabled_by_default,
         ai,
         // The updater's own record of what it announced.
         announced_update,
@@ -948,7 +948,7 @@ impl Effects {
             notification_previews,
             default_account,
             account_defaults,
-            teams_by_default,
+            teams_disabled_by_default,
             signatures,
             signature_modes,
             undo_send,
@@ -1017,7 +1017,7 @@ impl Effects {
             notification_previews,
             default_account,
             account_defaults,
-            teams_by_default,
+            teams_disabled_by_default,
             signatures,
             signature_modes,
             undo_send,
@@ -2028,6 +2028,28 @@ mod tests {
                 .unwrap()
                 .change(&json!(null)),
             Ok(Change::DefaultAccount(None))
+        );
+    }
+
+    #[test]
+    fn teams_is_on_by_default_and_can_be_turned_off_per_account() {
+        let mut settings = Settings::default();
+        assert!(settings.teams_disabled_by_default.is_empty());
+        for email in ["first@example.com", "second@example.com"] {
+            Change::TeamsByDefault {
+                email: email.into(),
+                enabled: false,
+            }
+            .apply(&mut settings);
+        }
+        Change::TeamsByDefault {
+            email: "first@example.com".into(),
+            enabled: true,
+        }
+        .apply(&mut settings);
+        assert_eq!(
+            settings.teams_disabled_by_default,
+            ["second@example.com".to_string()].into()
         );
     }
 

@@ -575,7 +575,7 @@ fn accounts_page(
             row.add_row(&shared_mailbox::row(app, account));
             let teams = adw::SwitchRow::builder()
                 .title(gettext("Add Microsoft Teams to New Calendar Invitations"))
-                .active(settings.teams_by_default.contains(&account.email))
+                .active(!settings.teams_disabled_by_default.contains(&account.email))
                 .build();
             let weak = Rc::downgrade(app);
             let email = account.email.clone();

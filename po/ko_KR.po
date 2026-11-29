@@ -4433,8 +4433,8 @@ msgstr "{host}에서 찾았습니다. 사용할까요?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host}에서 로그인을 거부했습니다: {reason}"
 
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1248
-#: app/src/ui/calendar/editor.rs:1329 app/src/ui/contacts_prefs.rs:28
+#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1253
+#: app/src/ui/calendar/editor.rs:1334 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:498 app/src/ui/sidebar.rs:565
 #: app/src/ui/sidebar.rs:1943 app/src/ui/window/shortcuts.rs:240
@@ -4543,11 +4543,11 @@ msgstr "Markdown"
 msgid "Automatic"
 msgstr "자동"
 
-#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2215
+#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2221
 msgid "Monday"
 msgstr "월요일"
 
-#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2221
+#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2227
 msgid "Sunday"
 msgstr "일요일"
 
@@ -5215,7 +5215,7 @@ msgstr "다른 계정 추가"
 msgid "Not Now"
 msgstr "나중에"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1742
+#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1748
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
@@ -5642,7 +5642,7 @@ msgstr "현재 모델"
 msgid "No models found."
 msgstr "모델을 찾지 못했습니다."
 
-#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1792
+#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1798
 #: app/src/ui/composer/mod.rs:2529
 msgid "Remove {file}"
 msgstr "{file} 제거"
@@ -5682,7 +5682,7 @@ msgstr "편집"
 msgid "Edit {server}"
 msgstr "{server} 편집"
 
-#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1787
+#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1793
 #: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3578
@@ -6178,7 +6178,7 @@ msgstr "Keenable API 키(저장됨)"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 키(선택 사항)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2461
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2467
 #: app/src/ui/composer/recipients.rs:200
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6264,12 +6264,12 @@ msgstr "{title}, 종일, {calendar}"
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, {start}부터 {end}까지, {calendar}"
 
-#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2178
+#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2184
 #: app/src/ui/calendar/kinds.rs:59
 msgid "Out of office"
 msgstr "부재중"
 
-#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2177
+#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2183
 #: app/src/ui/calendar/kinds.rs:60
 msgid "Focus time"
 msgstr "집중 시간"
@@ -6290,11 +6290,15 @@ msgstr "일정 편집"
 msgid "Custom Repeat"
 msgstr "사용자 지정 반복"
 
-#: app/src/ui/calendar/editor.rs:391
+#: app/src/ui/calendar/editor.rs:391 app/src/ui/calendar/words.rs:323
+msgid "Video Call"
+msgstr "영상 통화"
+
+#: app/src/ui/calendar/editor.rs:395
 msgid "Add Microsoft Teams Meeting"
 msgstr "Microsoft Teams 회의 추가"
 
-#: app/src/ui/calendar/editor.rs:427
+#: app/src/ui/calendar/editor.rs:432
 msgid ""
 "{organizer} organizes this event, so its time, place and guests stay as they "
 "set them."
@@ -6302,351 +6306,351 @@ msgstr ""
 "{organizer}님이 주최하는 일정이므로 시간, 장소, 참석자는 주최자가 설정한 상태"
 "로 유지합니다."
 
-#: app/src/ui/calendar/editor.rs:453 app/src/ui/calendar/quick.rs:191
+#: app/src/ui/calendar/editor.rs:458 app/src/ui/calendar/quick.rs:191
 msgid "Title"
 msgstr "제목"
 
-#: app/src/ui/calendar/editor.rs:488 app/src/ui/calendar/quick.rs:197
+#: app/src/ui/calendar/editor.rs:493 app/src/ui/calendar/quick.rs:197
 msgid "Type"
 msgstr "유형"
 
-#: app/src/ui/calendar/editor.rs:590
+#: app/src/ui/calendar/editor.rs:595
 msgid "Out of office and focus time go on a primary calendar"
 msgstr "부재중과 집중 시간은 기본 캘린더에 추가합니다"
 
-#: app/src/ui/calendar/editor.rs:592
+#: app/src/ui/calendar/editor.rs:597
 msgid "Out of office goes on a primary calendar"
 msgstr "부재중은 기본 캘린더에 추가합니다"
 
-#: app/src/ui/calendar/editor.rs:638
+#: app/src/ui/calendar/editor.rs:643
 msgid "Meetings"
 msgstr "회의"
 
-#: app/src/ui/calendar/editor.rs:647
+#: app/src/ui/calendar/editor.rs:652
 msgid "Decline"
 msgstr "거절"
 
-#: app/src/ui/calendar/editor.rs:652 app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/calendar/editor.rs:657 app/src/ui/contacts/mod.rs:1398
 #: app/src/ui/contacts/mod.rs:1411
 msgid "None"
 msgstr "없음"
 
-#: app/src/ui/calendar/editor.rs:653
+#: app/src/ui/calendar/editor.rs:658
 msgid "New only"
 msgstr "새 회의만"
 
-#: app/src/ui/calendar/editor.rs:654
+#: app/src/ui/calendar/editor.rs:659
 msgid "New and existing"
 msgstr "새 회의 및 기존 회의"
 
-#: app/src/ui/calendar/editor.rs:659 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:664 app/src/ui/composer/mod.rs:654
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:76
 #: app/src/ui/window/loose.rs:158
 msgid "Message"
 msgstr "메시지"
 
-#: app/src/ui/calendar/editor.rs:689 app/src/ui/calendar/words.rs:71
+#: app/src/ui/calendar/editor.rs:694 app/src/ui/calendar/words.rs:71
 #: app/src/ui/calendar/words.rs:187
 msgid "All day"
 msgstr "종일"
 
-#: app/src/ui/calendar/editor.rs:703
+#: app/src/ui/calendar/editor.rs:708
 msgid "Start date"
 msgstr "시작 날짜"
 
-#: app/src/ui/calendar/editor.rs:721
+#: app/src/ui/calendar/editor.rs:726
 msgid "Start time"
 msgstr "시작 시간"
 
-#: app/src/ui/calendar/editor.rs:741
+#: app/src/ui/calendar/editor.rs:746
 msgid "End date"
 msgstr "종료 날짜"
 
-#: app/src/ui/calendar/editor.rs:763
+#: app/src/ui/calendar/editor.rs:768
 msgid "End time"
 msgstr "종료 시간"
 
-#: app/src/ui/calendar/editor.rs:778 app/src/ui/preferences.rs:1573
+#: app/src/ui/calendar/editor.rs:783 app/src/ui/preferences.rs:1573
 msgid "Starts"
 msgstr "시작"
 
-#: app/src/ui/calendar/editor.rs:781 app/src/ui/preferences.rs:1575
+#: app/src/ui/calendar/editor.rs:786 app/src/ui/preferences.rs:1575
 msgid "Ends"
 msgstr "종료"
 
-#: app/src/ui/calendar/editor.rs:925
+#: app/src/ui/calendar/editor.rs:930
 msgid "Repeats"
 msgstr "반복"
 
-#: app/src/ui/calendar/editor.rs:968
+#: app/src/ui/calendar/editor.rs:973
 msgid "Custom…"
 msgstr "사용자 지정…"
 
-#: app/src/ui/calendar/editor.rs:1028
+#: app/src/ui/calendar/editor.rs:1033
 msgid "Every"
 msgstr "반복 간격"
 
-#: app/src/ui/calendar/editor.rs:1032
+#: app/src/ui/calendar/editor.rs:1037
 msgid "Unit"
 msgstr "단위"
 
-#: app/src/ui/calendar/editor.rs:1036 app/src/ui/contacts/side.rs:171
+#: app/src/ui/calendar/editor.rs:1041 app/src/ui/contacts/side.rs:171
 msgid "On"
 msgstr "반복 요일"
 
-#: app/src/ui/calendar/editor.rs:1088
+#: app/src/ui/calendar/editor.rs:1093
 msgid "Stops"
 msgstr "반복 종료"
 
-#: app/src/ui/calendar/editor.rs:1095 app/src/ui/calendar/editor.rs:1100
+#: app/src/ui/calendar/editor.rs:1100 app/src/ui/calendar/editor.rs:1105
 #: app/src/ui/calendar/words.rs:510
 msgid "Never"
 msgstr "없음"
 
-#: app/src/ui/calendar/editor.rs:1096 app/src/ui/calendar/editor.rs:1119
+#: app/src/ui/calendar/editor.rs:1101 app/src/ui/calendar/editor.rs:1124
 msgid "On a date"
 msgstr "지정 날짜"
 
-#: app/src/ui/calendar/editor.rs:1097 app/src/ui/calendar/editor.rs:1145
+#: app/src/ui/calendar/editor.rs:1102 app/src/ui/calendar/editor.rs:1150
 msgid "After"
 msgstr "횟수 지정"
 
-#: app/src/ui/calendar/editor.rs:1109
+#: app/src/ui/calendar/editor.rs:1114
 msgid "End date of the repeat"
 msgstr "반복 종료 날짜"
 
-#: app/src/ui/calendar/editor.rs:1132 app/src/ui/calendar/editor.rs:1141
+#: app/src/ui/calendar/editor.rs:1137 app/src/ui/calendar/editor.rs:1146
 msgid "time"
 msgid_plural "times"
 msgstr[0] "회"
 
-#: app/src/ui/calendar/editor.rs:1133
+#: app/src/ui/calendar/editor.rs:1138
 msgid "Number of times"
 msgstr "반복 횟수"
 
-#: app/src/ui/calendar/editor.rs:1341
+#: app/src/ui/calendar/editor.rs:1346
 msgid "Place"
 msgstr "장소"
 
 #. Named for the moment Show all hands it the focus.
-#: app/src/ui/calendar/editor.rs:1356 app/src/ui/calendar/popover.rs:292
+#: app/src/ui/calendar/editor.rs:1361 app/src/ui/calendar/popover.rs:292
 msgid "Guests"
 msgstr "참석자"
 
-#: app/src/ui/calendar/editor.rs:1359 app/src/ui/calendar/editor.rs:1364
+#: app/src/ui/calendar/editor.rs:1364 app/src/ui/calendar/editor.rs:1369
 msgid "Add guests"
 msgstr "참석자 추가"
 
-#: app/src/ui/calendar/editor.rs:1426
+#: app/src/ui/calendar/editor.rs:1431
 msgid "Not an address: {text}"
 msgstr "이메일 주소가 아닙니다: {text}"
 
-#: app/src/ui/calendar/editor.rs:1451
+#: app/src/ui/calendar/editor.rs:1456
 msgid "{address} · {answer}"
 msgstr "{address} · {answer}"
 
-#: app/src/ui/calendar/editor.rs:1469
+#: app/src/ui/calendar/editor.rs:1474
 msgid "Remove {guest}"
 msgstr "{guest} 제거"
 
-#: app/src/ui/calendar/editor.rs:1522
+#: app/src/ui/calendar/editor.rs:1528
 msgid "Reminders"
 msgstr "알림"
 
-#: app/src/ui/calendar/editor.rs:1572
+#: app/src/ui/calendar/editor.rs:1578
 msgid "Add Reminder"
 msgstr "알림 추가"
 
-#: app/src/ui/calendar/editor.rs:1615
+#: app/src/ui/calendar/editor.rs:1621
 msgid "Remove reminder"
 msgstr "알림 제거"
 
-#: app/src/ui/calendar/editor.rs:1659 app/src/ui/calendar/editor.rs:1670
+#: app/src/ui/calendar/editor.rs:1665 app/src/ui/calendar/editor.rs:1676
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
 msgid "Notes"
 msgstr "메모"
 
-#: app/src/ui/calendar/editor.rs:1686
+#: app/src/ui/calendar/editor.rs:1692
 msgid "Attachments"
 msgstr "첨부 파일"
 
-#: app/src/ui/calendar/editor.rs:1692 app/src/ui/calendar/editor.rs:1698
+#: app/src/ui/calendar/editor.rs:1698 app/src/ui/calendar/editor.rs:1704
 msgid "Attach File…"
 msgstr "파일 첨부…"
 
-#: app/src/ui/calendar/editor.rs:1749
+#: app/src/ui/calendar/editor.rs:1755
 msgid "Grant access to upload {file}"
 msgstr "{file} 업로드 권한 부여"
 
-#: app/src/ui/calendar/editor.rs:1765
+#: app/src/ui/calendar/editor.rs:1771
 msgid "Share with guests"
 msgstr "참석자에게 공유"
 
-#: app/src/ui/calendar/editor.rs:1770
+#: app/src/ui/calendar/editor.rs:1776
 msgid "Share {file} with the guests"
 msgstr "{file}을(를) 참석자에게 공유"
 
-#: app/src/ui/calendar/editor.rs:1829
+#: app/src/ui/calendar/editor.rs:1835
 msgid "Cancel Upload"
 msgstr "업로드 취소"
 
-#: app/src/ui/calendar/editor.rs:1833
+#: app/src/ui/calendar/editor.rs:1839
 msgid "Cancel upload of {file}"
 msgstr "{file} 업로드 취소"
 
-#: app/src/ui/calendar/editor.rs:1860
+#: app/src/ui/calendar/editor.rs:1866
 msgid "Attach File"
 msgstr "파일 첨부"
 
-#: app/src/ui/calendar/editor.rs:1879
+#: app/src/ui/calendar/editor.rs:1885
 msgid "Penguin Mail can attach only a file saved on this computer."
 msgstr "이 컴퓨터에 저장된 파일만 첨부할 수 있습니다."
 
-#: app/src/ui/calendar/editor.rs:1914
+#: app/src/ui/calendar/editor.rs:1920
 msgid "Uploading {file}"
 msgstr "{file} 업로드 중"
 
-#: app/src/ui/calendar/editor.rs:1961
+#: app/src/ui/calendar/editor.rs:1967
 msgid "Could not attach {file}: {reason}"
 msgstr "{file}을(를) 첨부할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/editor.rs:2008
+#: app/src/ui/calendar/editor.rs:2014
 msgid "Time zone"
 msgstr "시간대"
 
-#: app/src/ui/calendar/editor.rs:2045 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2051 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:356 app/src/ui/thread_list.rs:362
 #: app/src/ui/thread_list.rs:1182
 msgid "More"
 msgstr "더 보기"
 
-#: app/src/ui/calendar/editor.rs:2047
+#: app/src/ui/calendar/editor.rs:2053
 msgid "Show as busy"
 msgstr "바쁨으로 표시"
 
-#: app/src/ui/calendar/editor.rs:2061
+#: app/src/ui/calendar/editor.rs:2067
 msgid "Private"
 msgstr "비공개"
 
-#: app/src/ui/calendar/editor.rs:2063
+#: app/src/ui/calendar/editor.rs:2069
 msgid "Only people who can change this calendar see the details"
 msgstr "이 캘린더를 변경할 수 있는 사람만 세부 정보를 봅니다"
 
-#: app/src/ui/calendar/editor.rs:2077 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/calendar/editor.rs:2083 app/src/ui/calendar/manage.rs:415
 #: app/src/ui/calendar/sidebar.rs:1544 app/src/ui/sidebar.rs:2278
 #: app/src/ui/sidebar.rs:2579
 msgid "Color"
 msgstr "색"
 
-#: app/src/ui/calendar/editor.rs:2081
+#: app/src/ui/calendar/editor.rs:2087
 msgid "Calendar color"
 msgstr "캘린더 색"
 
-#: app/src/ui/calendar/editor.rs:2125
+#: app/src/ui/calendar/editor.rs:2131
 msgid "Add Google Meet"
 msgstr "Google Meet 추가"
 
-#: app/src/ui/calendar/editor.rs:2176 app/src/ui/calendar/mod.rs:2444
+#: app/src/ui/calendar/editor.rs:2182 app/src/ui/calendar/mod.rs:2444
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "일정"
 
-#: app/src/ui/calendar/editor.rs:2200
+#: app/src/ui/calendar/editor.rs:2206
 msgid "day"
 msgid_plural "days"
 msgstr[0] "일"
 
-#: app/src/ui/calendar/editor.rs:2201
+#: app/src/ui/calendar/editor.rs:2207
 msgid "week"
 msgid_plural "weeks"
 msgstr[0] "주"
 
-#: app/src/ui/calendar/editor.rs:2202
+#: app/src/ui/calendar/editor.rs:2208
 msgid "month"
 msgid_plural "months"
 msgstr[0] "개월"
 
-#: app/src/ui/calendar/editor.rs:2203
+#: app/src/ui/calendar/editor.rs:2209
 msgid "year"
 msgid_plural "years"
 msgstr[0] "년"
 
-#: app/src/ui/calendar/editor.rs:2216
+#: app/src/ui/calendar/editor.rs:2222
 msgid "Tuesday"
 msgstr "화요일"
 
-#: app/src/ui/calendar/editor.rs:2217
+#: app/src/ui/calendar/editor.rs:2223
 msgid "Wednesday"
 msgstr "수요일"
 
-#: app/src/ui/calendar/editor.rs:2218
+#: app/src/ui/calendar/editor.rs:2224
 msgid "Thursday"
 msgstr "목요일"
 
-#: app/src/ui/calendar/editor.rs:2219
+#: app/src/ui/calendar/editor.rs:2225
 msgid "Friday"
 msgstr "금요일"
 
-#: app/src/ui/calendar/editor.rs:2220
+#: app/src/ui/calendar/editor.rs:2226
 msgid "Saturday"
 msgstr "토요일"
 
-#: app/src/ui/calendar/editor.rs:2232
+#: app/src/ui/calendar/editor.rs:2238
 msgid "Lavender"
 msgstr "라벤더"
 
-#: app/src/ui/calendar/editor.rs:2233
+#: app/src/ui/calendar/editor.rs:2239
 msgid "Sage"
 msgstr "세이지"
 
-#: app/src/ui/calendar/editor.rs:2234
+#: app/src/ui/calendar/editor.rs:2240
 msgid "Grape"
 msgstr "포도"
 
-#: app/src/ui/calendar/editor.rs:2235
+#: app/src/ui/calendar/editor.rs:2241
 msgid "Flamingo"
 msgstr "플라밍고"
 
-#: app/src/ui/calendar/editor.rs:2236
+#: app/src/ui/calendar/editor.rs:2242
 msgid "Banana"
 msgstr "바나나"
 
-#: app/src/ui/calendar/editor.rs:2237
+#: app/src/ui/calendar/editor.rs:2243
 msgid "Tangerine"
 msgstr "귤"
 
-#: app/src/ui/calendar/editor.rs:2238
+#: app/src/ui/calendar/editor.rs:2244
 msgid "Peacock"
 msgstr "공작"
 
-#: app/src/ui/calendar/editor.rs:2239
+#: app/src/ui/calendar/editor.rs:2245
 msgid "Graphite"
 msgstr "흑연"
 
-#: app/src/ui/calendar/editor.rs:2240
+#: app/src/ui/calendar/editor.rs:2246
 msgid "Blueberry"
 msgstr "블루베리"
 
-#: app/src/ui/calendar/editor.rs:2241
+#: app/src/ui/calendar/editor.rs:2247
 msgid "Basil"
 msgstr "바질"
 
-#: app/src/ui/calendar/editor.rs:2242
+#: app/src/ui/calendar/editor.rs:2248
 msgid "Tomato"
 msgstr "토마토"
 
-#: app/src/ui/calendar/editor.rs:2250 app/src/ui/calendar/editor.rs:2501
+#: app/src/ui/calendar/editor.rs:2256 app/src/ui/calendar/editor.rs:2507
 msgid "By email"
 msgstr "이메일로"
 
-#: app/src/ui/calendar/editor.rs:2251 app/src/ui/calendar/editor.rs:2497
-#: app/src/ui/calendar/editor.rs:2501
+#: app/src/ui/calendar/editor.rs:2257 app/src/ui/calendar/editor.rs:2503
+#: app/src/ui/calendar/editor.rs:2507
 msgid "Reminder"
 msgstr "알림"
 
-#: app/src/ui/calendar/editor.rs:2257
+#: app/src/ui/calendar/editor.rs:2263
 msgid "Uses the calendar's default"
 msgstr "캘린더 기본값 사용"
 
@@ -7035,7 +7039,7 @@ msgstr "종일 일정"
 msgid "All-day"
 msgstr "종일"
 
-#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3114
+#: app/src/ui/calendar/mod.rs:1823 app/src/ui/calendar/mod.rs:3116
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/calendar/words.rs:412
 #: app/src/ui/preferences.rs:1441 app/src/ui/preferences.rs:1629
 msgid "%a"
@@ -7076,7 +7080,7 @@ msgstr "집중 시간"
 msgid "Out of Office"
 msgstr "부재중"
 
-#: app/src/ui/calendar/mod.rs:2823
+#: app/src/ui/calendar/mod.rs:2825
 msgid "Could not save the event: {reason}"
 msgstr "일정을 저장할 수 없습니다: {reason}"
 
@@ -7532,10 +7536,6 @@ msgstr "Microsoft Teams"
 #: app/src/ui/calendar/words.rs:321 app/src/ui/contacts/photo.rs:116
 msgid "Zoom"
 msgstr "Zoom"
-
-#: app/src/ui/calendar/words.rs:323
-msgid "Video Call"
-msgstr "영상 통화"
 
 #: app/src/ui/calendar/words.rs:335
 msgid "Open {place} in Maps"

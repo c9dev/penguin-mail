@@ -2731,7 +2731,9 @@ impl CalendarView {
                 .accounts
                 .borrow()
                 .iter()
-                .filter(|(account, _, _)| settings.teams_by_default.contains(&account.email))
+                .filter(|(account, _, _)| {
+                    !settings.teams_disabled_by_default.contains(&account.email)
+                })
                 .map(|(account, _, _)| account.id)
                 .collect(),
             writable: self.writable(),
