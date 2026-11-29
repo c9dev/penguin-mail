@@ -2096,10 +2096,8 @@ msgid "The list did not give one address to write to."
 msgstr "此郵件群組未提供可寄信的單一地址。"
 
 #: app/src/compose/html_signature.rs:173
-#, fuzzy
-#| msgid "Signature"
 msgid "[Signature picture]"
-msgstr "簽名"
+msgstr ""
 
 #: app/src/contacts.rs:96
 msgid "from mail"
@@ -6118,10 +6116,8 @@ msgid "Declined"
 msgstr "已婉拒"
 
 #: app/src/ui/calendar/block.rs:585
-#, fuzzy
-#| msgid "Canceled."
 msgid "Canceled"
-msgstr "已取消。"
+msgstr ""
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
@@ -7757,10 +7753,8 @@ msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
 #: app/src/ui/composer/mod.rs:2513
-#, fuzzy
-#| msgid "Open {file}, {size}"
 msgid "Open {file}"
-msgstr "開啟 {file}，{size}"
+msgstr ""
 
 #: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
@@ -9028,10 +9022,8 @@ msgid "This message is from a mailing list"
 msgstr "此郵件來自郵件群組"
 
 #: app/src/ui/conversation.rs:2178
-#, fuzzy
-#| msgid "Allowed for this sender."
 msgid "Hide for This Sender"
-msgstr "已允許此寄件者。"
+msgstr ""
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
@@ -9468,18 +9460,12 @@ msgstr ""
 "或在偏好設定的「行事曆」中啟用行事曆，然後重新開啟檔案。"
 
 #: app/src/ui/ics_file.rs:250
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no id or start "
-#| "time"
 msgid "Nothing in this file can be added, since its events have no start time"
-msgstr "此檔案的活動沒有識別碼或開始時間，因此無法新增"
+msgstr ""
 
 #: app/src/ui/ics_file.rs:256
-#, fuzzy
-#| msgid "Some events were left out, since they have no id or start time"
 msgid "Some events were left out, since they have no start time"
-msgstr "部分活動沒有識別碼或開始時間，已略過"
+msgstr ""
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -9795,22 +9781,16 @@ msgid "This link contains hidden or direction-changing characters."
 msgstr "這個連結包含隱藏字元或變更文字方向的字元。"
 
 #: app/src/ui/manage_folders.rs:188 app/src/ui/manage_folders.rs:191
-#, fuzzy
-#| msgid "Search models"
 msgid "Search folders"
-msgstr "搜尋模型"
+msgstr ""
 
 #: app/src/ui/manage_folders.rs:207
-#, fuzzy
-#| msgid "Could Not Load the Rules"
 msgid "Could Not List the Folders"
-msgstr "無法載入規則"
+msgstr ""
 
 #: app/src/ui/manage_folders.rs:211
-#, fuzzy
-#| msgid "No Matching Mail"
 msgid "No Matching Folders"
-msgstr "沒有符合條件的郵件"
+msgstr ""
 
 #: app/src/ui/manage_folders.rs:225
 msgid ""
@@ -9819,20 +9799,16 @@ msgid ""
 msgstr ""
 
 #: app/src/ui/manage_folders.rs:242
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Folders of {account}"
-msgstr "{account} 的規則"
+msgstr ""
 
 #: app/src/ui/manage_folders.rs:347
 msgid "Hide the folders in {folder}"
 msgstr ""
 
 #: app/src/ui/manage_folders.rs:348
-#, fuzzy
-#| msgid "Show the calendar"
 msgid "Show the folders in {folder}"
-msgstr "顯示行事曆"
+msgstr ""
 
 #: app/src/ui/manage_folders.rs:366
 msgid "{folder}, always shown"
@@ -9844,10 +9820,8 @@ msgid "This account is not syncing yet"
 msgstr "此帳號尚未開始同步"
 
 #: app/src/ui/manage_folders.rs:514
-#, fuzzy
-#| msgid "Could not change the color: {reason}"
 msgid "Could not change the subscription: {reason}"
-msgstr "無法變更顏色：{reason}"
+msgstr ""
 
 #: app/src/ui/mod.rs:560
 msgid "Gray"
@@ -9969,10 +9943,8 @@ msgid ""
 msgstr "依 Gmail 的方式將收件匣分成主要、更新、促銷及社交"
 
 #: app/src/ui/preferences.rs:169
-#, fuzzy
-#| msgid "Check for mail"
 msgid "Pull to Check for Mail"
-msgstr "檢查郵件"
+msgstr ""
 
 #: app/src/ui/preferences.rs:171
 msgid "Slowly pull past the top of the message list with a touchpad"
@@ -10094,28 +10066,20 @@ msgid "Turn off to see only how much mail arrived"
 msgstr "關閉後僅顯示收到的郵件數量"
 
 #: app/src/ui/preferences.rs:342
-#, fuzzy
-#| msgid "Message Preview"
 msgid "Show Message Preview"
-msgstr "郵件預覽"
+msgstr ""
 
 #: app/src/ui/preferences.rs:344
-#, fuzzy
-#| msgid "Lines of message text below the subject"
 msgid "Include a short extract of the message below the subject"
-msgstr "主旨下方顯示的郵件內文行數"
+msgstr ""
 
 #: app/src/ui/preferences.rs:365
-#, fuzzy
-#| msgid "Subject"
 msgid "Bold Subject"
-msgstr "主旨"
+msgstr ""
 
 #: app/src/ui/preferences.rs:382
-#, fuzzy
-#| msgid "Message Preview"
 msgid "Message Preview Length"
-msgstr "郵件預覽"
+msgstr ""
 
 #: app/src/ui/preferences.rs:384
 msgid "The desktop may show fewer characters to fit the notification"
@@ -10195,18 +10159,11 @@ msgid "Signature"
 msgstr "簽名"
 
 #: app/src/ui/preferences.rs:664
-#, fuzzy
-#| msgid ""
-#| "Used by this account and addresses without their own signature. Markdown "
-#| "works. <email> becomes the sending address, including its suffix; "
-#| "<domain> becomes its domain."
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
 "<domain> becomes its domain."
 msgstr ""
-"此帳號與未另設簽名的地址會使用此簽名。支援 Markdown。<email> 會替換為包含字尾"
-"的寄件地址；<domain> 則替換為該地址的網域。"
 
 #: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
@@ -10539,10 +10496,8 @@ msgid ""
 msgstr ""
 
 #: app/src/ui/preferences.rs:1715
-#, fuzzy
-#| msgid "Could not change the color: {reason}"
 msgid "Could not change the folders: {reason}"
-msgstr "無法變更顏色：{reason}"
+msgstr ""
 
 #: app/src/ui/preferences.rs:1759
 msgid "Never Translate"
@@ -11071,16 +11026,10 @@ msgid "Custom Signature"
 msgstr "自訂簽名"
 
 #: app/src/ui/sender_prefs/signature.rs:49
-#, fuzzy
-#| msgid ""
-#| "Markdown works. <email> becomes the sending address, including its "
-#| "suffix; <domain> becomes its domain."
 msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
 msgstr ""
-"支援 Markdown。<email> 會替換為包含字尾的寄件地址；<domain> 則替換為該地址的"
-"網域。"
 
 #: app/src/ui/sidebar.rs:76
 msgid "Stop the message from going out"
@@ -11109,17 +11058,12 @@ msgid "Approximate unread message count from downloaded mail"
 msgstr ""
 
 #: app/src/ui/sidebar.rs:1822
-#, fuzzy
-#| msgid "The message is larger than the server sends."
 msgid "Unread messages counted on the server"
-msgstr "郵件超過伺服器的寄送大小上限。"
+msgstr ""
 
 #: app/src/ui/sidebar.rs:1825
-#, fuzzy
-#| msgid "{count} unread message"
-#| msgid_plural "{count} unread messages"
 msgid "Counting unread messages on the server…"
-msgstr "{count} 封未讀郵件"
+msgstr ""
 
 #: app/src/ui/sidebar.rs:1828
 msgid ""
@@ -11174,10 +11118,8 @@ msgid "Empty Trash…"
 msgstr "清空垃圾桶…"
 
 #: app/src/ui/sidebar.rs:2409
-#, fuzzy
-#| msgid "Empty Trash…"
 msgid "Empty Junk…"
-msgstr "清空垃圾桶…"
+msgstr "清空垃圾郵件…"
 
 #: app/src/ui/sidebar.rs:2568
 msgid "Automatic Reply…"
@@ -11200,10 +11142,8 @@ msgid "Show or hide this account's mailboxes"
 msgstr "顯示或隱藏此帳號的信箱"
 
 #: app/src/ui/sidebar.rs:2665
-#, fuzzy
-#| msgid "New Folder…"
 msgid "Manage Folders…"
-msgstr "新增資料夾…"
+msgstr ""
 
 #: app/src/ui/sidebar.rs:2684
 msgid "Switch to JMAP…"
@@ -11269,10 +11209,8 @@ msgid "Any of the conditions"
 msgstr "任一條件"
 
 #: app/src/ui/smart_editor.rs:66
-#, fuzzy
-#| msgid "read contacts"
 msgid "Unread count"
-msgstr "讀取聯絡人"
+msgstr ""
 
 #: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
@@ -11297,10 +11235,8 @@ msgid ""
 msgstr ""
 
 #: app/src/ui/smart_editor.rs:82
-#, fuzzy
-#| msgid "Creating a smart mailbox"
 msgid "No unread count beside this smart mailbox."
-msgstr "正在建立智慧信箱"
+msgstr ""
 
 #: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
@@ -11324,10 +11260,8 @@ msgid "All Mail"
 msgstr "所有郵件"
 
 #: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
-#, fuzzy
-#| msgid "Show Mailboxes"
 msgid "Choose Mailboxes"
-msgstr "顯示信箱"
+msgstr ""
 
 #: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
@@ -11489,10 +11423,8 @@ msgid "Filter Messages (Active)"
 msgstr "篩選郵件（已啟用）"
 
 #: app/src/ui/thread_list/pull.rs:76 app/src/ui/thread_list/pull.rs:128
-#, fuzzy
-#| msgid "Check for mail"
 msgid "Pull to check for mail"
-msgstr "檢查郵件"
+msgstr ""
 
 #: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
 msgid "Checking for mail"
@@ -11500,40 +11432,36 @@ msgstr "正在檢查郵件"
 
 #: app/src/ui/thread_list/sort.rs:23
 msgid "Newest on Top"
-msgstr ""
+msgstr "最新的在上"
 
 #: app/src/ui/thread_list/sort.rs:23
 msgid "Oldest on Top"
-msgstr ""
+msgstr "最舊的在上"
 
 #: app/src/ui/thread_list/sort.rs:24
 msgid "A to Z"
-msgstr ""
+msgstr "A 到 Z"
 
 #: app/src/ui/thread_list/sort.rs:24
 msgid "Z to A"
-msgstr ""
+msgstr "Z 到 A"
 
 #: app/src/ui/thread_list/sort.rs:64
 msgid "Sort By"
-msgstr ""
+msgstr "排序依據"
 
 #: app/src/ui/thread_list/sort.rs:65
 msgid "Order"
-msgstr ""
+msgstr "順序"
 
 #: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
 #: app/src/ui/thread_list/sort.rs:126
-#, fuzzy
-#| msgid "New Messages"
 msgid "Sort Messages"
-msgstr "新郵件"
+msgstr "排序郵件"
 
 #: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
-#, fuzzy
-#| msgid "This file could not be read."
 msgid "This list can't be sorted"
-msgstr "無法讀取此檔案。"
+msgstr "無法對此列表排序"
 
 #: app/src/ui/thread_row.rs:102
 msgid "VIP"
@@ -11978,10 +11906,8 @@ msgid "Move to Inbox"
 msgstr "移至收件匣"
 
 #: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
-#, fuzzy
-#| msgid "Search models"
 msgid "Search all folders"
-msgstr "搜尋模型"
+msgstr ""
 
 #: app/src/ui/window.rs:2788
 msgid "Select mail from one account to tag it."
@@ -12054,10 +11980,8 @@ msgid "New Smart Mailbox…"
 msgstr "新增智慧信箱…"
 
 #: app/src/ui/window.rs:3878
-#, fuzzy
-#| msgid "Customize Toolbar…"
 msgid "Customize Mailboxes…"
-msgstr "自訂工具列…"
+msgstr ""
 
 #: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
@@ -12205,44 +12129,32 @@ msgstr ""
 "寬度。"
 
 #: app/src/ui/window/customize_mailboxes.rs:106
-#, fuzzy
-#| msgid "Show Mailboxes"
 msgid "Show {mailbox}"
-msgstr "顯示信箱"
+msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:297
-#, fuzzy
-#| msgid "Smart Mailboxes"
 msgid "Available Mailboxes"
-msgstr "智慧信箱"
+msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:327
-#, fuzzy
-#| msgid "Favorites"
 msgid "Add to Favorites"
-msgstr "我的最愛"
+msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:330
-#, fuzzy
-#| msgid "Remove from VIPs"
 msgid "Remove from Favorites"
-msgstr "從 VIP 移除"
+msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:351
-#, fuzzy
-#| msgid "Favorites"
 msgid "Favorite name"
-msgstr "我的最愛"
+msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:359
 msgid "Name for {mailbox} in Favorites"
 msgstr ""
 
 #: app/src/ui/window/customize_mailboxes.rs:862
-#, fuzzy
-#| msgid "Show Mailboxes"
 msgid "Customize Mailboxes"
-msgstr "顯示信箱"
+msgstr ""
 
 #: app/src/ui/window/detached.rs:41 app/src/ui/window/export.rs:79
 #: app/src/ui/window/export.rs:136 app/src/ui/window/export.rs:177
@@ -12608,29 +12520,21 @@ msgid "Dismiss Follow-Up (Delete)"
 msgstr "解除追蹤（Delete）"
 
 #: app/src/ui/window/read_folder.rs:65
-#, fuzzy
-#| msgid "Mark as read"
 msgid "Marking as read…"
-msgstr "標示為已讀"
+msgstr "正在標示為已讀…"
 
 #: app/src/ui/window/read_folder.rs:86
-#, fuzzy
-#| msgid "Marked {count} message as junk"
-#| msgid_plural "Marked {count} messages as junk"
 msgid "Marked {count} message as read"
 msgid_plural "Marked {count} messages as read"
-msgstr[0] "已將 {count} 封郵件標示為垃圾郵件"
+msgstr[0] "已將 {count} 封郵件標示為已讀"
 
 #: app/src/ui/window/read_folder.rs:95
 msgid "{marked}. {failure}"
-msgstr ""
+msgstr "{marked}。{failure}"
 
 #: app/src/ui/window/read_folder.rs:104
-#, fuzzy
-#| msgid "{count} unread message"
-#| msgid_plural "{count} unread messages"
 msgid "No unread messages"
-msgstr "{count} 封未讀郵件"
+msgstr "沒有未讀郵件"
 
 #: app/src/ui/window/reminders.rs:27
 msgid ""
@@ -12955,21 +12859,16 @@ msgid "Close window"
 msgstr "關閉視窗"
 
 #: app/src/ui/window/smart_trash.rs:56
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not check sent messages: {reason}"
-msgstr "無法組成郵件：{reason}"
+msgstr ""
 
 #: app/src/ui/window/smart_trash.rs:69
 msgid "Don't Ask Again for This Smart Mailbox"
 msgstr ""
 
 #: app/src/ui/window/smart_trash.rs:71
-#, fuzzy
-#| msgid "Moved {count} message to Trash"
-#| msgid_plural "Moved {count} messages to Trash"
 msgid "Also Move Sent Messages to Trash?"
-msgstr "已將 {count} 封郵件移至垃圾桶"
+msgstr ""
 
 #: app/src/ui/window/smart_trash.rs:74
 msgid ""
@@ -13028,54 +12927,37 @@ msgid "Messages in {language} will no longer offer a translation"
 msgstr "不再提供翻譯 {language} 郵件的選項"
 
 #: app/src/ui/window/trash.rs:21
-#, fuzzy
-#| msgid "Not Junk"
 msgid "Empty Junk?"
-msgstr "非垃圾郵件"
+msgstr "是否清空垃圾郵件？"
 
 #: app/src/ui/window/trash.rs:23
-#, fuzzy
-#| msgid ""
-#| "Permanently delete every message in Trash for these accounts, including "
-#| "older mail not stored on this computer? This cannot be undone.\n"
-#| "\n"
-#| "{accounts}"
 msgid ""
 "Permanently delete every message in Junk for these accounts, including older "
 "mail not stored on this computer? This cannot be undone.\n"
 "\n"
 "{accounts}"
 msgstr ""
-"是否永久刪除下列帳號的 [垃圾桶] 中所有郵件，包括未儲存在這部電腦上的舊郵件？"
-"此操作無法復原。\n"
+"是否永久刪除下列帳號的 [垃圾郵件] 中所有郵件，包括未儲存在這部電腦上的舊郵"
+"件？此操作無法復原。\n"
 "\n"
 "{accounts}"
 
 #: app/src/ui/window/trash.rs:25
-#, fuzzy
-#| msgid "Empty"
 msgid "Empty Junk"
-msgstr "空白"
+msgstr "清空垃圾郵件"
 
 #: app/src/ui/window/trash.rs:26
-#, fuzzy
-#| msgid "Emptying Trash…"
 msgid "Emptying Junk…"
-msgstr "正在清空垃圾桶…"
+msgstr "正在清空垃圾郵件…"
 
 #: app/src/ui/window/trash.rs:27
-#, fuzzy
-#| msgid "Could not empty Trash for {account}: {reason}"
 msgid "Could not empty Junk for {account}: {reason}"
-msgstr "無法清空 {account} 的垃圾桶：{reason}"
+msgstr "無法清空 {account} 的垃圾郵件：{reason}"
 
 #: app/src/ui/window/trash.rs:30
-#, fuzzy
-#| msgid "Deleted {count} message from Trash for {account}"
-#| msgid_plural "Deleted {count} messages from Trash for {account}"
 msgid "Deleted {count} message from Junk for {account}"
 msgid_plural "Deleted {count} messages from Junk for {account}"
-msgstr[0] "已從 [垃圾桶] 刪除 {count} 封郵件（帳號：{account}）"
+msgstr[0] "已從 [垃圾郵件] 刪除 {count} 封郵件（帳號：{account}）"
 
 #: app/src/ui/window/trash.rs:38
 msgid "Empty Trash?"
@@ -13431,10 +13313,8 @@ msgid "Has label"
 msgstr "帶有標籤"
 
 #: domain/src/smart.rs:92
-#, fuzzy
-#| msgid "Reading a mailbox"
 msgid "In mailbox"
-msgstr "正在讀取信箱"
+msgstr ""
 
 #: domain/src/smart.rs:93
 msgid "Received in the last (days)"
@@ -13520,10 +13400,8 @@ msgid "Change labels"
 msgstr "變更標籤"
 
 #: sync/src/actions.rs:139
-#, fuzzy
-#| msgid "Moved to {mailbox}"
 msgid "Move to {mailbox}"
-msgstr "已移至 {mailbox}"
+msgstr ""
 
 #: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
@@ -13539,30 +13417,24 @@ msgid "Could not undo: {reason}"
 msgstr "無法復原：{reason}"
 
 #: sync/src/actions/carry.rs:80
-#, fuzzy
-#| msgid "That account is not connected."
 msgid "That account has no Inbox."
-msgstr "此帳號尚未連線。"
+msgstr ""
 
 #: sync/src/actions/carry.rs:204
 msgid "That account cannot take its mail back, so this move cannot be undone."
 msgstr ""
 
 #: sync/src/actions/carry.rs:224
-#, fuzzy
-#| msgid "The server has not sent this message yet."
 msgid "The server did not send the message."
-msgstr "伺服器尚未寄出這封郵件。"
+msgstr ""
 
 #: sync/src/actions/carry.rs:251
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr ""
 
 #: sync/src/actions/carry.rs:297
-#, fuzzy
-#| msgid "Only the smart mailbox goes. The mail it shows stays where it is."
 msgid "One of the accounts is gone, so this mail stayed where it is."
-msgstr "只會刪除智慧信箱，其中顯示的郵件會留在原處。"
+msgstr ""
 
 #: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
@@ -14462,10 +14334,6 @@ msgstr "移至 {folder}"
 
 #~ msgid "Later"
 #~ msgstr "稍後"
-
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "信箱"
 
 #~ msgid ""
 #~ "Markdown works. <email> becomes the sending address, including its "

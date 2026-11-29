@@ -6451,10 +6451,8 @@ msgid "Declined"
 msgstr "Recusado"
 
 #: app/src/ui/calendar/block.rs:585
-#, fuzzy
-#| msgid "Canceled."
 msgid "Canceled"
-msgstr "Cancelado."
+msgstr ""
 
 #: app/src/ui/calendar/block.rs:586
 msgid "Tentative"
@@ -9452,10 +9450,8 @@ msgid "This message is from a mailing list"
 msgstr "Esta mensagem vem de uma lista de distribuição"
 
 #: app/src/ui/conversation.rs:2178
-#, fuzzy
-#| msgid "Allowed for this sender."
 msgid "Hide for This Sender"
-msgstr "Permitidas para este remetente."
+msgstr ""
 
 #: app/src/ui/conversation.rs:2184
 msgid "Hide the Mailing List Notice for This Sender"
@@ -9916,22 +9912,12 @@ msgstr ""
 "Calendário, e abra o ficheiro outra vez."
 
 #: app/src/ui/ics_file.rs:250
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no id or start "
-#| "time"
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
-"Nada neste ficheiro pode ser adicionado, porque os eventos não têm "
-"identificador nem hora de início"
 
 #: app/src/ui/ics_file.rs:256
-#, fuzzy
-#| msgid "Some events were left out, since they have no id or start time"
 msgid "Some events were left out, since they have no start time"
 msgstr ""
-"Alguns eventos ficaram de fora, porque não têm identificador nem hora de "
-"início"
 
 #: app/src/ui/ics_file.rs:266
 msgid ""
@@ -11674,10 +11660,8 @@ msgid "Empty Trash…"
 msgstr "Esvaziar o Lixo…"
 
 #: app/src/ui/sidebar.rs:2409
-#, fuzzy
-#| msgid "Empty Trash…"
 msgid "Empty Junk…"
-msgstr "Esvaziar o Lixo…"
+msgstr "Esvaziar o Spam…"
 
 #: app/src/ui/sidebar.rs:2568
 msgid "Automatic Reply…"
@@ -12004,40 +11988,36 @@ msgstr "A procurar correio"
 
 #: app/src/ui/thread_list/sort.rs:23
 msgid "Newest on Top"
-msgstr ""
+msgstr "Mais recentes no topo"
 
 #: app/src/ui/thread_list/sort.rs:23
 msgid "Oldest on Top"
-msgstr ""
+msgstr "Mais antigas no topo"
 
 #: app/src/ui/thread_list/sort.rs:24
 msgid "A to Z"
-msgstr ""
+msgstr "De A a Z"
 
 #: app/src/ui/thread_list/sort.rs:24
 msgid "Z to A"
-msgstr ""
+msgstr "De Z a A"
 
 #: app/src/ui/thread_list/sort.rs:64
 msgid "Sort By"
-msgstr ""
+msgstr "Ordenar por"
 
 #: app/src/ui/thread_list/sort.rs:65
 msgid "Order"
-msgstr ""
+msgstr "Ordem"
 
 #: app/src/ui/thread_list/sort.rs:69 app/src/ui/thread_list/sort.rs:73
 #: app/src/ui/thread_list/sort.rs:126
-#, fuzzy
-#| msgid "New Messages"
 msgid "Sort Messages"
-msgstr "Mensagens novas"
+msgstr "Ordenar mensagens"
 
 #: app/src/ui/thread_list/sort.rs:128 app/src/ui/thread_list/sort.rs:129
-#, fuzzy
-#| msgid "This file could not be read."
 msgid "This list can't be sorted"
-msgstr "Este ficheiro não pôde ser lido."
+msgstr "Esta lista não pode ser ordenada"
 
 #: app/src/ui/thread_row.rs:102
 msgid "VIP"
@@ -13146,30 +13126,22 @@ msgid "Dismiss Follow-Up (Delete)"
 msgstr "Dispensar seguimento (Delete)"
 
 #: app/src/ui/window/read_folder.rs:65
-#, fuzzy
-#| msgid "Mark as read"
 msgid "Marking as read…"
-msgstr "Marcar como lida"
+msgstr "A marcar como lido…"
 
 #: app/src/ui/window/read_folder.rs:86
-#, fuzzy
-#| msgid "Marked {count} message as junk"
-#| msgid_plural "Marked {count} messages as junk"
 msgid "Marked {count} message as read"
 msgid_plural "Marked {count} messages as read"
-msgstr[0] "{count} mensagem marcada como spam"
-msgstr[1] "{count} mensagens marcadas como spam"
+msgstr[0] "{count} mensagem marcada como lida"
+msgstr[1] "{count} mensagens marcadas como lidas"
 
 #: app/src/ui/window/read_folder.rs:95
 msgid "{marked}. {failure}"
-msgstr ""
+msgstr "{marked}. {failure}"
 
 #: app/src/ui/window/read_folder.rs:104
-#, fuzzy
-#| msgid "{count} unread message"
-#| msgid_plural "{count} unread messages"
 msgid "No unread messages"
-msgstr "{count} mensagem por ler"
+msgstr "Não há mensagens por ler"
 
 #: app/src/ui/window/reminders.rs:27
 msgid ""
@@ -13594,56 +13566,39 @@ msgid "Messages in {language} will no longer offer a translation"
 msgstr "As mensagens em {language} deixam de oferecer tradução"
 
 #: app/src/ui/window/trash.rs:21
-#, fuzzy
-#| msgid "Not Junk"
 msgid "Empty Junk?"
-msgstr "Não é spam"
+msgstr "Esvaziar o Spam?"
 
 #: app/src/ui/window/trash.rs:23
-#, fuzzy
-#| msgid ""
-#| "Permanently delete every message in Trash for these accounts, including "
-#| "older mail not stored on this computer? This cannot be undone.\n"
-#| "\n"
-#| "{accounts}"
 msgid ""
 "Permanently delete every message in Junk for these accounts, including older "
 "mail not stored on this computer? This cannot be undone.\n"
 "\n"
 "{accounts}"
 msgstr ""
-"Eliminar definitivamente todas as mensagens no Lixo destas contas, incluindo "
+"Eliminar definitivamente todas as mensagens no Spam destas contas, incluindo "
 "correio antigo que não está guardado neste computador? Esta ação não pode "
 "ser anulada.\n"
 "\n"
 "{accounts}"
 
 #: app/src/ui/window/trash.rs:25
-#, fuzzy
-#| msgid "Empty"
 msgid "Empty Junk"
-msgstr "Vazio"
+msgstr "Esvaziar o Spam"
 
 #: app/src/ui/window/trash.rs:26
-#, fuzzy
-#| msgid "Emptying Trash…"
 msgid "Emptying Junk…"
-msgstr "A esvaziar o Lixo…"
+msgstr "A esvaziar o Spam…"
 
 #: app/src/ui/window/trash.rs:27
-#, fuzzy
-#| msgid "Could not empty Trash for {account}: {reason}"
 msgid "Could not empty Junk for {account}: {reason}"
-msgstr "Não foi possível esvaziar o Lixo de {account}: {reason}"
+msgstr "Não foi possível esvaziar o Spam de {account}: {reason}"
 
 #: app/src/ui/window/trash.rs:30
-#, fuzzy
-#| msgid "Deleted {count} message from Trash for {account}"
-#| msgid_plural "Deleted {count} messages from Trash for {account}"
 msgid "Deleted {count} message from Junk for {account}"
 msgid_plural "Deleted {count} messages from Junk for {account}"
-msgstr[0] "{count} mensagem eliminada do Lixo de {account}"
-msgstr[1] "{count} mensagens eliminadas do Lixo de {account}"
+msgstr[0] "{count} mensagem eliminada do Spam de {account}"
+msgstr[1] "{count} mensagens eliminadas do Spam de {account}"
 
 #: app/src/ui/window/trash.rs:38
 msgid "Empty Trash?"
@@ -15371,10 +15326,6 @@ msgstr "Mover para {folder}"
 #~ "O correio está a ser transferido. Deixou {count} caixas por marcar na "
 #~ "página da Microsoft, por isso estas funcionalidades ficam desligadas:"
 
-#, fuzzy
-#~ msgid "Mailbox"
-#~ msgstr "Caixas de correio"
-
 #~ msgid "Make an app password in {provider}'s settings."
 #~ msgstr "Crie uma palavra-passe de aplicação nas definições de {provider}."
 
@@ -15751,10 +15702,6 @@ msgstr "Mover para {folder}"
 
 #~ msgid "a message"
 #~ msgstr "uma mensagem"
-
-#, fuzzy
-#~ msgid "en"
-#~ msgstr "Abrir"
 
 #~ msgid "gpg holds no key and gpgsm no certificate for {addresses}."
 #~ msgstr "O gpg não tem chave nem o gpgsm certificado para {addresses}."
