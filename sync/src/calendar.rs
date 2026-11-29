@@ -87,8 +87,7 @@ pub struct Added {
     /// Where each event sits, in the order the file listed them, for
     /// Show in Calendar.
     pub spots: Vec<Spot>,
-    /// Events the file lists that could not go: no UID to match on, or no
-    /// start time.
+    /// Events the file lists that could not go: no start time.
     pub skipped: usize,
 }
 
@@ -196,11 +195,16 @@ impl<A: Accounts> Calendar<A> {
         let target = self.target(account_id, calendar).await?;
         let mut saved = Vec::new();
         let mut skipped = 0;
+        let mut seen = std::collections::HashSet::new();
         for invitation in events {
             let Some(event) = invitation.to_event(&target.id, &target.zone) else {
                 skipped += 1;
                 continue;
             };
+            // Identical events share an id and would be one event on the calendar.
+            if !seen.insert(event.uid.clone()) {
+                continue;
+            }
             match service.import_event(&event).await {
                 Ok(made) => saved.push(made),
                 Err(BackendError::NeedsPermission) => return Ok(Permitted::NeedsPermission),

@@ -253,7 +253,9 @@ impl LinePrefix {
 }
 
 /// Adds `prefix` to every non-blank line of `text`, or removes it when all
-/// of them already have it. Numbered lists count from 1.
+/// of them already have it. Numbered lists count from 1. A quote mark comes
+/// off one level at a time, and a line already quoted keeps its depth when
+/// the others are quoted.
 pub fn toggle_prefix(text: &str, prefix: LinePrefix) -> String {
     let lines: Vec<&str> = text.split('\n').collect();
     let filled = || lines.iter().filter(|l| !l.trim().is_empty());
@@ -267,6 +269,9 @@ pub fn toggle_prefix(text: &str, prefix: LinePrefix) -> String {
             }
             if all_have {
                 return prefix.strip(line).unwrap_or(line).to_string();
+            }
+            if prefix == LinePrefix::Quote && prefix.strip(line).is_some() {
+                return line.to_string();
             }
             let bare = [LinePrefix::Bullet, LinePrefix::Numbered]
                 .iter()
@@ -1190,7 +1195,7 @@ pub fn rich_signature_change(
             candidate = Some(index);
         }
         let in_signature = candidate.is_some();
-        if block.kind == richtext::BlockKind::Quote && !in_signature {
+        if block.is_quote() && !in_signature {
             end = attribution.unwrap_or(end);
             break;
         }
@@ -2043,6 +2048,34 @@ mod tests {
         let plain = forward.forwarded.as_ref().unwrap().to_plain();
         assert!(!plain.contains("Date:"), "{plain}");
         assert!(plain.contains("From: Ann <ann@example.com>"), "{plain}");
+    }
+
+    #[test]
+    fn a_reply_to_a_reply_opens_with_each_level_quoted() {
+        // The earlier reply already holds `>` lines, so quoting it again
+        // makes them `> >`; the editor must keep both levels.
+        let original = "Sounds good.\n\nOn Monday, Ann wrote:\n> Lunch?\n> - soup\n> - salad";
+        let quoted = format!("On Tuesday, Bob wrote:\n{}", quote(original));
+        let history = RichBody::from_markdown(&quoted);
+        let shape: Vec<(u8, String)> = history
+            .blocks
+            .iter()
+            .filter(|b| !b.is_blank())
+            .map(|b| (b.quote, b.text()))
+            .collect();
+        let line = |quote, text: &str| (quote, text.to_string());
+        assert_eq!(
+            shape,
+            [
+                line(0, "On Tuesday, Bob wrote:"),
+                line(1, "Sounds good."),
+                line(1, "On Monday, Ann wrote:"),
+                line(2, "Lunch?"),
+                line(2, "soup"),
+                line(2, "salad"),
+            ]
+        );
+        assert_eq!(RichBody::from_markdown(&history.to_markdown()), history);
     }
 
     #[test]
@@ -3281,6 +3314,9 @@ mod tests {
         assert_eq!(toggle_prefix("1. a\n2. b", LinePrefix::Numbered), "a\nb");
         assert_eq!(toggle_prefix("said", LinePrefix::Quote), "> said");
         assert_eq!(toggle_prefix("> said", LinePrefix::Quote), "said");
+        // One level at a time, and a deeper line stays while others join.
+        assert_eq!(toggle_prefix("> > a\n> b", LinePrefix::Quote), "> a\nb");
+        assert_eq!(toggle_prefix("> > a\nb", LinePrefix::Quote), "> > a\n> b");
     }
 
     #[test]
