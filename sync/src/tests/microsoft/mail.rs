@@ -467,3 +467,20 @@ async fn a_refused_body_is_that_messages_error_not_a_permission_request() {
     let err = h.sync.services().mail.fetch_raw(&[id]).await.unwrap_err();
     assert!(matches!(err, BackendError::Refused(_)), "{err:?}");
 }
+
+/// A server rule fills a folder the person never opened; the folder's
+/// counts say so at the next listing.
+#[tokio::test]
+async fn mail_a_rule_files_into_an_unopened_folder_arrives() {
+    let h = outlook().await;
+    h.sync.services().mail.set_window_open(true);
+    let trips = h.fake.add_folder("Trips", None);
+    h.bootstrap_all().await;
+    h.look().await;
+    let id = h.fake.deliver(&trips, fresh());
+    h.look().await;
+    assert!(!h.stored(&id).await, "the first look only sees the count");
+    h.sync.services().mail.check_now();
+    h.look().await;
+    assert!(h.stored(&id).await);
+}

@@ -116,6 +116,11 @@ pub(super) struct Known {
     pub names: HashMap<String, String>,
     /// A folder's id to the messages Graph says it holds.
     pub totals: HashMap<String, u64>,
+    /// A folder's id to the unread messages Graph says it holds.
+    pub unreads: HashMap<String, u64>,
+    /// Folders whose counts changed between two listings, which the feed
+    /// reads beside the roles: a server rule fills them unseen.
+    pub moved: BTreeSet<String>,
     /// A category's name to its tag id.
     pub tags: BTreeMap<String, String>,
     /// A category's name to Graph's id for it, which a colour change names.

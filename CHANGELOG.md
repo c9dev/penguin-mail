@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - A Microsoft 365 account no longer says it needs more access when Microsoft refuses to show one quarantined message; the rest of the mail keeps syncing.
+- Mail that a Microsoft 365 rule files into a folder you have not opened now arrives, and the folder's unread count follows.
 - Add to Calendar in a calendar file's window no longer opens the window again, and files from booking sites whose events carry no id can be added.
 - A reply to a reply keeps every level of quoting after "•••" opens the earlier messages, and a list in a quoted message stays quoted.
 - Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.

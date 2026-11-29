@@ -77,6 +77,11 @@ impl<G: GraphApi> Microsoft<G> {
     }
 
     pub(super) async fn feed(&self, since: Option<&SyncState>) -> Result<Changes, BackendError> {
+        // The folder counts say which other folders got mail: list them
+        // again whenever the slow poll is due.
+        if since.is_some() && self.known().listed && self.due(Vec::new()).1 {
+            self.list_mailboxes().await?;
+        }
         let synced = self.synced().await?;
         let Some(since) = since else {
             return self.feed_start(synced).await;
@@ -162,7 +167,11 @@ impl<G: GraphApi> Microsoft<G> {
                     Err(BackendError::NotFound) if Some(&folder) != inbox.as_ref() => {
                         tracing::warn!("a synced folder is gone; no longer following it");
                         state.folders.remove(&folder);
-                        self.known().followed.remove(&folder);
+                        {
+                            let mut known = self.known();
+                            known.followed.remove(&folder);
+                            known.moved.remove(&folder);
+                        }
                         self.list_mailboxes().await?;
                         break;
                     }
