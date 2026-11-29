@@ -1596,9 +1596,9 @@ impl App {
                 } = &event
                 {
                     let id = *account_id;
+                    // `Core::read`, not the store's own: this loop has no tokio context.
                     match this
                         .core
-                        .db
                         .read(move |c| mailrs_store::accounts::account(c, id))
                         .await
                     {
