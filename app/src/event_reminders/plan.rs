@@ -51,8 +51,8 @@ pub struct Plan {
     /// Reminders to put up now.
     pub post: Vec<Due>,
     /// Reminders that are due but stay down: a second one of an
-    /// occurrence that already has one going up, or every one while
-    /// Event Reminders is off. They are recorded as shown all the same,
+    /// occurrence that already has one going up, every one while
+    /// Event Reminders is off, and every one of a muted calendar. They are recorded as shown all the same,
     /// so turning the switch back on brings no backlog.
     pub quiet: Vec<Due>,
     /// The next time a reminder falls due, if any does within the range
@@ -66,6 +66,7 @@ pub fn plan(
     log: &HashMap<Key, Logged>,
     now: EpochMillis,
     enabled: bool,
+    muted: impl Fn(AccountId, &str) -> bool,
 ) -> Plan {
     let mut due: Vec<Due> = Vec::new();
     let mut next: Option<EpochMillis> = None;
@@ -148,7 +149,10 @@ pub fn plan(
             one.key.event.clone(),
             one.key.start,
         );
-        if enabled && last.as_ref() != Some(&occurrence) {
+        if enabled
+            && !muted(one.key.account_id, &one.key.calendar)
+            && last.as_ref() != Some(&occurrence)
+        {
             plan.post.push(one);
         } else {
             plan.quiet.push(one);
@@ -281,7 +285,7 @@ mod tests {
         now: EpochMillis,
     ) -> Plan {
         let calendars = HashMap::from([((ACCOUNT, calendar.id.clone()), calendar.clone())]);
-        plan(occurrences, &calendars, log, now, true)
+        plan(occurrences, &calendars, log, now, true, |_, _| false)
     }
 
     fn posted(plan: &Plan) -> Vec<(String, u32)> {
@@ -532,9 +536,37 @@ mod tests {
             &nothing(),
             TWO_PM - 5 * MIN,
             false,
+            |_, _| false,
         );
         assert!(plan.post.is_empty());
         assert_eq!(plan.quiet.len(), 1);
+    }
+
+    #[test]
+    fn a_muted_calendar_settles_its_reminders_quietly_and_others_still_ring() {
+        let work = calendar(vec![minutes(10)]);
+        let mut shared = calendar(vec![minutes(10)]);
+        shared.id = "shared".into();
+        let calendars = HashMap::from([
+            ((ACCOUNT, work.id.clone()), work),
+            ((ACCOUNT, shared.id.clone()), shared),
+        ]);
+        let mut theirs = meeting("theirs", TWO_PM, TWO_PM + HOUR, None);
+        let mut event = (*theirs.event).clone();
+        event.calendar = "shared".into();
+        theirs.event = Arc::new(event);
+        let occurrences = [meeting("mine", TWO_PM, TWO_PM + HOUR, None), theirs];
+        let plan = plan(
+            &occurrences,
+            &calendars,
+            &nothing(),
+            TWO_PM - 5 * MIN,
+            true,
+            |_, calendar| calendar == "shared",
+        );
+        assert_eq!(posted(&plan), vec![("mine".to_string(), 10)]);
+        assert_eq!(plan.quiet.len(), 1);
+        assert_eq!(plan.quiet[0].key.calendar, "shared");
     }
 
     #[test]

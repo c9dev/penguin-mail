@@ -6,7 +6,7 @@
 //! parts of the window that now show something stale. Nothing here touches
 //! GTK, so the rules live under unit tests.
 
-use mailrs_domain::{Category, FlagColor, SmartMailbox};
+use mailrs_domain::{AccountId, Category, FlagColor, SmartMailbox};
 use mailrs_sync::HiddenAddress;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -112,6 +112,12 @@ pub enum Change {
         email: String,
         folded: bool,
     },
+    /// Mutes the event reminders of one calendar, or turns them back on.
+    CalendarMuted {
+        account: AccountId,
+        calendar: String,
+        muted: bool,
+    },
     /// Folds the old one switch for every account into the per-account
     /// list: all of `emails` when it was on.
     AllContacts(Vec<String>),
@@ -208,6 +214,10 @@ pub enum Change {
     StorageDismissed {
         account: String,
         full: Option<bool>,
+    },
+    /// Hides the mailing list band for mail from this sender.
+    HideListNotice {
+        email: String,
     },
     /// The dictionaries to check an account's mail against. Empty follows
     /// the desktop's locale.
@@ -387,6 +397,17 @@ impl Change {
                     settings.folded_calendar_accounts.push(email);
                 }
             }
+            Change::CalendarMuted {
+                account,
+                calendar,
+                muted,
+            } => {
+                let key = super::muted_key(account, &calendar);
+                settings.muted_calendars.retain(|k| *k != key);
+                if muted {
+                    settings.muted_calendars.push(key);
+                }
+            }
             Change::Signature { email, text } => settings.set_signature(&email, &text),
             Change::SenderSignature { email, mode, text } => {
                 settings.signature_modes.insert(email.to_lowercase(), mode);
@@ -495,6 +516,12 @@ impl Change {
                     settings.storage_dismissed.remove(&account.to_lowercase());
                 }
             },
+            Change::HideListNotice { email } => {
+                let email = email.trim().to_lowercase();
+                if !email.is_empty() {
+                    settings.hidden_list_notices.insert(email);
+                }
+            }
             Change::SpellLanguages { account, languages } => {
                 let key = account.to_lowercase();
                 if languages.is_empty() {
@@ -696,6 +723,7 @@ settable! {
         calendar_view,
         last_calendar_account,
         folded_calendar_accounts,
+        muted_calendars,
         toolbar,
         sidebar,
         // How the assistant's pane lays out its own turns belongs with the
@@ -738,6 +766,9 @@ settable! {
         last_sender,
         // Which storage banners the person took down is their own click.
         storage_dismissed,
+        // Hiding the band is a click on the band; the assistant has no
+        // way to see which senders it would hide for.
+        hidden_list_notices,
         last_update_check,
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
@@ -827,12 +858,15 @@ pub enum Effect {
     /// conversation's card reads.
     Translation,
     Toolbar,
+    /// Which senders' mailing list band is hidden, which the open
+    /// conversation's band reads.
+    ListNotices,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 17] = [
+    pub const ALL: [Effect; 18] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Accounts,
@@ -850,6 +884,7 @@ impl Effect {
         Effect::Calendar,
         Effect::Translation,
         Effect::Toolbar,
+        Effect::ListNotices,
     ];
 }
 
@@ -969,6 +1004,7 @@ impl Effects {
             spell_words,
             last_sender,
             storage_dismissed,
+            hidden_list_notices,
             send_as,
             send_as_checked,
             compose_format,
@@ -994,6 +1030,7 @@ impl Effects {
             calendar_clock,
             last_calendar_account,
             folded_calendar_accounts,
+            muted_calendars,
         } = after;
         // These leave the window as it is. The flag colour, the delay before
         // Send commits, and the rest are read when they are needed, so
@@ -1061,7 +1098,6 @@ impl Effects {
             message_list_width,
             window_size,
             calendar_view,
-            show_declined_events,
             // The grid and the free-time tool read this as they need it,
             // so changing it saves the file and stops there too.
             working_hours,
@@ -1071,6 +1107,9 @@ impl Effects {
             // The calendar sidebar folds the account itself as the
             // person clicks its heading.
             folded_calendar_accounts,
+            // The reminder scheduler reads this on each check, and the
+            // calendar sidebar redraws its own rows.
+            muted_calendars,
         );
         let smart_changed = *smart_mailboxes != before.smart_mailboxes;
         let colors_changed = *account_colors != before.account_colors;
@@ -1112,6 +1151,7 @@ impl Effects {
                         != (before.ai.provider, before.ai.model_on(before.ai.provider))
                 }
                 Effect::Toolbar => *toolbar != before.toolbar,
+                Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -1122,6 +1162,7 @@ impl Effects {
                     *week_start != before.week_start
                         || *calendar_clock != before.calendar_clock
                         || *show_contact_birthdays != before.show_contact_birthdays
+                        || *show_declined_events != before.show_declined_events
                 }
                 Effect::Translation => {
                     *never_translate != before.never_translate || ai.language != before.ai.language
@@ -1373,6 +1414,25 @@ mod tests {
     }
 
     #[test]
+    fn a_hidden_list_notice_is_kept_by_lower_case_sender() {
+        let mut settings: Settings = toml::from_str("threading = true\n").unwrap();
+        assert!(
+            settings.hidden_list_notices.is_empty(),
+            "an older file has none"
+        );
+        Change::HideListNotice {
+            email: " News@List.example ".into(),
+        }
+        .apply(&mut settings);
+        Change::HideListNotice { email: " ".into() }.apply(&mut settings);
+        let read: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(
+            read.hidden_list_notices.iter().collect::<Vec<_>>(),
+            ["news@list.example"]
+        );
+    }
+
+    #[test]
     fn a_storage_banner_taken_down_stays_down_across_runs() {
         let mut settings: Settings = toml::from_str("threading = true\n").unwrap();
         assert!(
@@ -1559,6 +1619,39 @@ mod tests {
     }
 
     #[test]
+    fn muting_a_calendar_is_remembered_once_and_turned_back_on() {
+        let mut settings = Settings::default();
+        for muted in [true, true] {
+            Change::CalendarMuted {
+                account: 3,
+                calendar: "Shared".into(),
+                muted,
+            }
+            .apply_to(&mut settings);
+        }
+        assert_eq!(settings.muted_calendars, vec!["3/Shared".to_string()]);
+        Change::CalendarMuted {
+            account: 3,
+            calendar: "Shared".into(),
+            muted: false,
+        }
+        .apply_to(&mut settings);
+        assert!(settings.muted_calendars.is_empty());
+    }
+
+    #[test]
+    fn showing_declined_events_redraws_the_calendar() {
+        let mut settings = Settings::default();
+        assert_eq!(
+            Change::ShowDeclinedEvents(true)
+                .apply(&mut settings)
+                .iter()
+                .collect::<Vec<_>>(),
+            vec![Effect::Calendar]
+        );
+    }
+
+    #[test]
     fn a_folded_calendar_account_is_remembered_by_address() {
         let mut settings = Settings::default();
         Change::CalendarAccountFolded {
@@ -1630,7 +1723,11 @@ mod tests {
             Change::UpdateAnnounced("0.2.0".into()),
             Change::Space(crate::settings::Space::Calendar),
             Change::CalendarView(crate::settings::CalendarView::Day),
-            Change::ShowDeclinedEvents(true),
+            Change::CalendarMuted {
+                account: 1,
+                calendar: "work".into(),
+                muted: true,
+            },
             Change::SkillEnabled {
                 id: "claude-code/pdf".into(),
                 on: true,
@@ -1828,6 +1925,7 @@ mod tests {
         after.week_start = mailrs_domain::calendar::week::WeekStart::Monday;
         after.never_translate = vec!["pt".into()];
         after.toolbar = Some(vec![]);
+        after.hidden_list_notices.insert("news@list.example".into());
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2004,6 +2102,9 @@ mod tests {
             Change::NeverTranslate {
                 language: "pt".into(),
                 never: true,
+            },
+            Change::HideListNotice {
+                email: "news@list.example".into(),
             },
         ];
         let mut seen: Vec<Effect> = Vec::new();

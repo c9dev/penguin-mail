@@ -1319,6 +1319,9 @@ impl MainWindow {
         window
             .conversation
             .set_zoom(app.settings_with(|s| s.text_size.zoom()));
+        window
+            .conversation
+            .set_hidden_lists(app.settings_with(|s| s.hidden_list_notices.clone()));
         app.unread()
             .show_in(Box::new(ShownCounts(Rc::downgrade(&window))));
         window.refresh_accounts(Reload::Yes);
@@ -1988,6 +1991,13 @@ impl MainWindow {
                 }
             }
             Action::Unsubscribe => self.unsubscribe(Rc::clone(view)),
+            Action::HideListNotice => {
+                if let (Some(email), Some(app)) =
+                    (view.find(OpenThread::list_sender), self.app.upgrade())
+                {
+                    app.change_settings(Change::HideListNotice { email });
+                }
+            }
             Action::LoadImages => self.load_images_once(view),
             Action::SaveAttachment { message_id, index } => {
                 self.save_attachment_from(view, message_id, index)
@@ -4526,6 +4536,11 @@ impl MainWindow {
                     view.set_toolbar(settings.toolbar.as_deref());
                 }
             }
+            Effect::ListNotices => {
+                for view in self.views() {
+                    view.set_hidden_lists(settings.hidden_list_notices.clone());
+                }
+            }
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());
@@ -4544,6 +4559,14 @@ impl MainWindow {
             Effect::Theme => {}
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
+                // The View menu's check follows the Preferences switch.
+                if let Some(action) = self
+                    .actions
+                    .lookup_action("show-declined-events")
+                    .and_downcast::<gio::SimpleAction>()
+                {
+                    action.set_state(&self.settings().show_declined_events.to_variant());
+                }
                 self.calendar.preferences_changed();
                 self.refresh_next_event();
             }

@@ -713,6 +713,29 @@ pub fn occurrences(
     to: EpochMillis,
     reach: CalendarScope,
 ) -> Result<Vec<Occurrence>> {
+    read_occurrences(conn, accounts, from, to, reach, false)
+}
+
+/// [`occurrences`], with the cancelled ones in place, for the view that
+/// shows them struck out beside the rest.
+pub fn occurrences_with_cancelled(
+    conn: &Connection,
+    accounts: &[AccountId],
+    from: EpochMillis,
+    to: EpochMillis,
+    reach: CalendarScope,
+) -> Result<Vec<Occurrence>> {
+    read_occurrences(conn, accounts, from, to, reach, true)
+}
+
+fn read_occurrences(
+    conn: &Connection,
+    accounts: &[AccountId],
+    from: EpochMillis,
+    to: EpochMillis,
+    reach: CalendarScope,
+    cancelled: bool,
+) -> Result<Vec<Occurrence>> {
     let to = if to - from > MAX_RANGE {
         from + MAX_RANGE
     } else {
@@ -747,7 +770,7 @@ pub fn occurrences(
         let events: Vec<Event> = stmt
             .query_map(params![account_id, from, to, longest], read_event)?
             .collect::<rusqlite::Result<_>>()?;
-        found.extend(expand_rows(conn, account_id, events, from, to)?);
+        found.extend(expand_rows(conn, account_id, events, from, to, cancelled)?);
     }
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
     found.truncate(MOST_EVENTS);
@@ -756,13 +779,15 @@ pub fn occurrences(
 
 /// Turns one account's rows into their occurrences between `from` and
 /// `to`: a series gives one per repeat, a changed or cancelled occurrence
-/// takes the place of the one it names, and a cancelled row gives nothing.
+/// takes the place of the one it names, and a cancelled row gives nothing
+/// unless `cancelled` keeps it.
 fn expand_rows(
     conn: &Connection,
     account_id: AccountId,
     events: Vec<Event>,
     from: EpochMillis,
     to: EpochMillis,
+    cancelled: bool,
 ) -> Result<Vec<Occurrence>> {
     // What each changed occurrence replaces: (calendar, series, original start).
     let replaced: HashSet<(String, String, EpochMillis)> = events
@@ -771,7 +796,7 @@ fn expand_rows(
         .collect();
     let mut events: Vec<Event> = events
         .into_iter()
-        .filter(|e| e.status != Status::Cancelled)
+        .filter(|e| cancelled || e.status != Status::Cancelled)
         .collect();
     read_guests(conn, account_id, &mut events)?;
     let mut found = Vec::new();
@@ -811,7 +836,7 @@ pub fn with_uid(
     let events: Vec<Event> = stmt
         .query_map(params![account_id, uid], read_event)?
         .collect::<rusqlite::Result<_>>()?;
-    let mut found = expand_rows(conn, account_id, events, from, to)?;
+    let mut found = expand_rows(conn, account_id, events, from, to, false)?;
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
     Ok(found)
 }
@@ -2824,6 +2849,34 @@ mod tests {
         let found =
             occurrences(&conn, &[id], MONDAY, MONDAY + 3 * DAY, CalendarScope::Shown).unwrap();
         assert_eq!(found.len(), 2);
+    }
+
+    #[test]
+    fn a_cancelled_occurrence_shows_when_the_read_asks_for_it() {
+        let (conn, id) = store();
+        let mut standup = event("primary", "standup", MONDAY + 9 * HOUR, 1);
+        standup.rules = vec!["RRULE:FREQ=DAILY;COUNT=3".into()];
+        let mut cancelled = event("primary", "standup_tue", MONDAY + DAY + 9 * HOUR, 1);
+        cancelled.series = Some("standup".into());
+        cancelled.original_start = Some(MONDAY + DAY + 9 * HOUR);
+        cancelled.status = Status::Cancelled;
+        save_events(&conn, id, &[standup, cancelled], 0).unwrap();
+        let found = occurrences_with_cancelled(
+            &conn,
+            &[id],
+            MONDAY,
+            MONDAY + 3 * DAY,
+            CalendarScope::Shown,
+        )
+        .unwrap();
+        assert_eq!(found.len(), 3);
+        assert_eq!(
+            found
+                .iter()
+                .filter(|o| o.event.status == Status::Cancelled)
+                .count(),
+            1
+        );
     }
 
     #[test]

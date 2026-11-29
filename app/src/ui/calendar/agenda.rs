@@ -31,11 +31,16 @@ use mailrs_domain::{AccountId, EpochMillis};
 use super::tint;
 use super::words;
 
-/// The class that marks an invitation the account has not answered: the
-/// dot becomes a ring, as Week and Month draw such an event dashed.
+/// The class that marks how the account stands with an event: an
+/// unanswered invitation becomes a ring, as Week and Month draw such an
+/// event dashed, and a declined or canceled one fades, as they strike it.
 fn answer_mark(event: &mailrs_domain::calendar::Event) -> Option<&'static str> {
-    (super::block::answer_state(event) == super::block::AnswerState::Unanswered)
-        .then_some("unanswered")
+    use super::block::AnswerState;
+    match super::block::answer_state(event) {
+        AnswerState::Unanswered => Some("unanswered"),
+        AnswerState::Declined | AnswerState::Cancelled => Some("faded"),
+        AnswerState::Tentative | AnswerState::Answered => None,
+    }
 }
 
 /// One row's data: the occurrence, the local date it groups under, and
@@ -822,6 +827,13 @@ mod tests {
     #[test]
     fn an_unanswered_invitation_takes_the_ring_the_grids_dash_stands_for() {
         assert_eq!(answer_mark(&invitation(None)), Some("unanswered"));
+    }
+
+    #[test]
+    fn a_declined_or_canceled_event_fades_its_dot() {
+        let mut event = timed(0).event;
+        std::sync::Arc::make_mut(&mut event).status = mailrs_domain::calendar::Status::Cancelled;
+        assert_eq!(answer_mark(&event), Some("faded"));
     }
 
     #[test]
