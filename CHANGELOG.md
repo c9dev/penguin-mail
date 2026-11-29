@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In the Flatpak, accounts that renew their sign-in at the same time no longer lose a new sign-in token, so they stay signed in.
 - The Flatpak offers every language again, not only English.
 - In the Flatpak, the tray icon shows the Penguin Mail icon on GNOME instead of "...".
 - Add to Calendar in a calendar file's window no longer opens the window again, and files from booking sites whose events carry no id can be added.
