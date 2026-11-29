@@ -5016,15 +5016,15 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} pesan belum dibaca"
 msgstr[1] "{account}, {count} pesan belum dibaca"
 
-#: app/src/tray.rs:189
+#: app/src/tray.rs:202
 msgid "Mark All as Read"
 msgstr "Tandai Semua Sudah Dibaca"
 
-#: app/src/tray.rs:193
+#: app/src/tray.rs:206
 msgid "Open Penguin Mail"
 msgstr "Buka Penguin Mail"
 
-#: app/src/tray.rs:194 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -5032,30 +5032,30 @@ msgstr "Buka Penguin Mail"
 msgid "New Message"
 msgstr "Pesan Baru"
 
-#: app/src/tray.rs:195 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
 msgid "Check for Mail"
 msgstr "Periksa Email"
 
-#: app/src/tray.rs:200 app/src/update/mod.rs:98
+#: app/src/tray.rs:213 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Pasang Pembaruan {version}"
 
-#: app/src/tray.rs:206
+#: app/src/tray.rs:219
 msgid "What's New in {version}"
 msgstr "Yang Baru di {version}"
 
-#: app/src/tray.rs:211 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1245 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Periksa Pembaruan"
 
-#: app/src/tray.rs:216 app/src/ui/window.rs:3842
+#: app/src/tray.rs:229 app/src/ui/window.rs:3842
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Keluar"
 
-#: app/src/tray.rs:228 app/src/tray.rs:266 app/src/tray/windows.rs:179
+#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -14045,23 +14045,23 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} akan mendapat label baru."
 msgstr[1] "{accounts} akan mendapat label baru."
 
-#: sync/src/calendar_copy.rs:1159
+#: sync/src/calendar_copy.rs:1169
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr ""
 "kalender akun ini dipindahkan ke server lain yang tidak memiliki acara ini"
 
-#: sync/src/calendar_copy.rs:1328 sync/src/calendar_copy.rs:1469
-#: sync/src/calendar_copy.rs:1526
+#: sync/src/calendar_copy.rs:1338 sync/src/calendar_copy.rs:1479
+#: sync/src/calendar_copy.rs:1536
 msgid "deleted elsewhere"
 msgstr "dihapus di tempat lain"
 
-#: sync/src/calendar_copy.rs:1336
+#: sync/src/calendar_copy.rs:1346
 msgid "the calendar is gone"
 msgstr "kalender sudah tidak ada"
 
-#: sync/src/calendar_copy.rs:2361
+#: sync/src/calendar_copy.rs:2371
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -14592,6 +14592,10 @@ msgid ""
 msgstr ""
 "Kotak surat ini berada di server Exchange milik organisasi Anda sendiri, "
 "yang tidak dapat diakses Penguin Mail."
+
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft menahan pesan ini, sehingga tidak dapat dibuka di sini."
 
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""

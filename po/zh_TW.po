@@ -4748,15 +4748,15 @@ msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}，{count} 封未讀郵件"
 
-#: app/src/tray.rs:189
+#: app/src/tray.rs:202
 msgid "Mark All as Read"
 msgstr "全部標示為已讀"
 
-#: app/src/tray.rs:193
+#: app/src/tray.rs:206
 msgid "Open Penguin Mail"
 msgstr "開啟 Penguin Mail"
 
-#: app/src/tray.rs:194 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -4764,30 +4764,30 @@ msgstr "開啟 Penguin Mail"
 msgid "New Message"
 msgstr "新增郵件"
 
-#: app/src/tray.rs:195 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2561 app/src/ui/window.rs:3820
 msgid "Check for Mail"
 msgstr "檢查郵件"
 
-#: app/src/tray.rs:200 app/src/update/mod.rs:98
+#: app/src/tray.rs:213 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "安裝 {version} 更新"
 
-#: app/src/tray.rs:206
+#: app/src/tray.rs:219
 msgid "What's New in {version}"
 msgstr "{version} 的新功能"
 
-#: app/src/tray.rs:211 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1245 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "檢查更新"
 
-#: app/src/tray.rs:216 app/src/ui/window.rs:3842
+#: app/src/tray.rs:229 app/src/ui/window.rs:3842
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "結束"
 
-#: app/src/tray.rs:228 app/src/tray.rs:266 app/src/tray/windows.rs:179
+#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail：{summary}"
 
@@ -13422,22 +13422,22 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "將為 {accounts} 新增標籤。"
 
-#: sync/src/calendar_copy.rs:1159
+#: sync/src/calendar_copy.rs:1169
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr "此帳號的行事曆已移到另一台伺服器，那裡沒有這個活動"
 
-#: sync/src/calendar_copy.rs:1328 sync/src/calendar_copy.rs:1469
-#: sync/src/calendar_copy.rs:1526
+#: sync/src/calendar_copy.rs:1338 sync/src/calendar_copy.rs:1479
+#: sync/src/calendar_copy.rs:1536
 msgid "deleted elsewhere"
 msgstr "已在其他地方刪除"
 
-#: sync/src/calendar_copy.rs:1336
+#: sync/src/calendar_copy.rs:1346
 msgid "the calendar is gone"
 msgstr "行事曆已不存在"
 
-#: sync/src/calendar_copy.rs:2361
+#: sync/src/calendar_copy.rs:2371
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"
@@ -13939,6 +13939,10 @@ msgid ""
 "This mailbox is on your organization's own Exchange server, which Penguin "
 "Mail cannot reach."
 msgstr "此信箱位於所屬組織的 Exchange 伺服器上，Penguin Mail 無法存取。"
+
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft 正在扣留這封郵件，因此無法在此開啟。"
 
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""

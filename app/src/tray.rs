@@ -102,11 +102,24 @@ pub struct MailTray {
 
 /// The icon folder of the install this program runs from, for a host
 /// that does not search it, or nothing. A snap's icons are not on the
-/// host's search path, and without them the host draws a blank.
+/// host's search path, and without them the host draws a blank. A
+/// Flatpak's are exported to the host's theme, and its /app path means
+/// nothing to the host, so it names none.
 pub fn installed_icons() -> String {
     crate::exe::path()
-        .ok()
-        .and_then(|exe| icons_beside(&exe))
+        .map(|exe| icon_theme_path(crate::packaging::BUILT_FOR, &exe))
+        .unwrap_or_default()
+}
+
+/// A Flatpak names no folder: `/app/share/icons` does not exist on the
+/// host, and the AppIndicator extension then draws "..." without trying
+/// its own theme. The Flatpak exports every icon named after its app ID,
+/// so the host finds them by name.
+fn icon_theme_path(packaging: crate::packaging::Packaging, exe: &std::path::Path) -> String {
+    if packaging == crate::packaging::Packaging::Flatpak {
+        return String::new();
+    }
+    icons_beside(exe)
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_default()
 }
@@ -422,7 +435,9 @@ mod tests {
         ] {
             let svg = std::fs::read_to_string(apps.join(format!("{name}.svg"))).unwrap();
             assert!(
-                svg.contains(r#"<style id="current-color-scheme" type="text/css">.ColorScheme-Text{"#),
+                svg.contains(
+                    r#"<style id="current-color-scheme" type="text/css">.ColorScheme-Text{"#
+                ),
                 "{name} names KDE's color scheme"
             );
             let shapes = ["<path", "<rect", "<circle"]
@@ -456,6 +471,26 @@ mod tests {
         assert_eq!(
             super::icons_beside(&exe),
             Some(root.path().join("share/icons"))
+        );
+    }
+
+    /// The Flatpak's /app/share/icons is invisible to the host's shell, so
+    /// the tray names no folder there, though the glyph sits in it.
+    #[test]
+    fn a_flatpak_names_no_icon_folder_but_a_snap_does() {
+        use crate::packaging::Packaging;
+        let root = tempfile::tempdir().unwrap();
+        let exe = root.path().join("bin/penguin-mail");
+        let glyph = root
+            .path()
+            .join("share/icons/hicolor/symbolic/apps")
+            .join(format!("{}-unread-symbolic.svg", crate::APP_ID));
+        std::fs::create_dir_all(glyph.parent().unwrap()).unwrap();
+        std::fs::write(&glyph, "<svg/>").unwrap();
+        assert_eq!(super::icon_theme_path(Packaging::Flatpak, &exe), "");
+        assert_eq!(
+            super::icon_theme_path(Packaging::Snap, &exe),
+            root.path().join("share/icons").to_string_lossy()
         );
     }
 

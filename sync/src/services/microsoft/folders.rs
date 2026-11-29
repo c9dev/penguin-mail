@@ -1,6 +1,6 @@
 //! The account's folders, their roles, and its Outlook categories as tags.
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, HashMap, VecDeque};
 
 use mailrs_domain::{MailboxKind, RemoteMailbox, Role};
 
@@ -70,10 +70,7 @@ impl<G: GraphApi> Microsoft<G> {
             .filter_map(|((_, role), folder)| folder.map(|f| (*role, f.id)))
             .collect();
         let mut listed = Vec::new();
-        let (mut paths, mut totals) = (
-            std::collections::HashMap::new(),
-            std::collections::HashMap::new(),
-        );
+        let (mut paths, mut totals, mut unreads) = (HashMap::new(), HashMap::new(), HashMap::new());
         let mut queue: VecDeque<(Option<String>, Option<String>)> = VecDeque::from([(None, None)]);
         'walk: while let Some((parent, path)) = queue.pop_front() {
             let mut next: Option<String> = None;
@@ -103,6 +100,7 @@ impl<G: GraphApi> Microsoft<G> {
                     }
                     paths.insert(folder.id.clone(), name.clone());
                     totals.insert(folder.id.clone(), folder.total_item_count);
+                    unreads.insert(folder.id.clone(), folder.unread_item_count);
                     listed.push(RemoteMailbox {
                         id: folder.id,
                         name,
@@ -123,10 +121,7 @@ impl<G: GraphApi> Microsoft<G> {
             }
         }
         let categories = self.graph().categories().await.map_err(backend)?;
-        let (mut tags, mut category_ids) = (
-            std::collections::BTreeMap::new(),
-            std::collections::BTreeMap::new(),
-        );
+        let (mut tags, mut category_ids) = (BTreeMap::new(), BTreeMap::new());
         for category in categories {
             let id = tag_id(&category.display_name);
             tags.insert(category.display_name.clone(), id.clone());
@@ -143,29 +138,46 @@ impl<G: GraphApi> Microsoft<G> {
         let mut known = self.known();
         known.roles = roles.into_iter().collect();
         known.names = paths;
+        // A folder whose counts differ from the last listing got mail, or
+        // lost it, without this client, and so did a new folder that holds
+        // mail. A first listing has nothing to compare with, so it marks
+        // none.
+        let compared = !known.totals.is_empty();
+        for id in totals.keys() {
+            let changed = match known.totals.get(id) {
+                Some(t) => {
+                    *t != totals[id] || known.unreads.get(id).is_some_and(|u| *u != unreads[id])
+                }
+                None => compared && totals[id] > 0,
+            };
+            if changed {
+                known.moved.insert(id.clone());
+            }
+        }
+        known.moved.retain(|id| totals.contains_key(id));
         known.totals = totals;
+        known.unreads = unreads;
         known.tags = tags;
         known.category_ids = category_ids;
         known.listed = true;
+        known.last_listed = Some(tokio::time::Instant::now());
         Ok(listed)
     }
 
-    /// The folders the feed reads: every folder with a role, and the ones
-    /// a person opened. Lists the folders first if nothing has yet.
+    /// The folders the feed reads: every folder with a role, the ones a
+    /// person opened, and the ones whose counts changed. Lists the folders
+    /// first if nothing has yet.
     pub(super) async fn synced(&self) -> Result<Vec<String>, BackendError> {
         if !self.known().listed {
             self.list_mailboxes().await?;
         }
         let known = self.known();
         let mut synced: Vec<String> = known.roles.values().cloned().collect();
-        synced.extend(
-            known
-                .followed
-                .iter()
-                .filter(|f| !synced.contains(f))
-                .cloned()
-                .collect::<Vec<_>>(),
-        );
+        for folder in known.followed.iter().chain(&known.moved) {
+            if !synced.contains(folder) {
+                synced.push(folder.clone());
+            }
+        }
         Ok(synced)
     }
 }
