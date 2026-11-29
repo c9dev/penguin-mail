@@ -484,3 +484,25 @@ async fn mail_a_rule_files_into_an_unopened_folder_arrives() {
     h.look().await;
     assert!(h.stored(&id).await);
 }
+
+/// The counts survive a restart: a folder filled while the app was closed
+/// shows in the first listing of the next run.
+#[tokio::test]
+async fn mail_filed_while_the_app_was_closed_arrives_after_a_restart() {
+    use crate::{AccountServices, AccountSync};
+    let h = outlook().await;
+    let trips = h.fake.add_folder("Trips", None);
+    h.bootstrap_all().await;
+    h.look().await;
+    let id = h.fake.deliver(&trips, fresh());
+    // A new service over the same store and server, as after a restart.
+    let (sender, _events) = async_channel::unbounded();
+    let again = AccountSync::new(
+        h.account_id,
+        AccountServices::fake_microsoft(std::sync::Arc::clone(&h.fake)),
+        h.db.clone(),
+        sender,
+    );
+    again.incremental().await.unwrap();
+    assert!(h.stored(&id).await);
+}

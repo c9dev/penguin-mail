@@ -40,6 +40,10 @@ pub(super) struct MicrosoftState {
     /// removals and arrivals still reach the store while it pages.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inbox_repair: Option<Left>,
+    /// Each folder's total and unread count at the last listing, kept so a
+    /// restart can tell which folders changed while the app was closed.
+    #[serde(default)]
+    pub counts: BTreeMap<String, (u64, u64)>,
 }
 
 impl MicrosoftState {
@@ -77,16 +81,28 @@ impl<G: GraphApi> Microsoft<G> {
     }
 
     pub(super) async fn feed(&self, since: Option<&SyncState>) -> Result<Changes, BackendError> {
-        // The folder counts say which other folders got mail: list them
-        // again whenever the slow poll is due.
-        if since.is_some() && self.known().listed && self.due(Vec::new()).1 {
-            self.list_mailboxes().await?;
+        let state = since.map(MicrosoftState::read).transpose()?;
+        if let Some(state) = &state {
+            let listed = self.known().listed;
+            if !listed {
+                // After a restart the saved counts are what the first
+                // listing compares with, so mail a rule filed while the
+                // app was closed still arrives.
+                let mut known = self.known();
+                for (id, (total, unread)) in &state.counts {
+                    known.totals.insert(id.clone(), *total);
+                    known.unreads.insert(id.clone(), *unread);
+                }
+            } else if self.due(Vec::new()).1 {
+                // The folder counts say which other folders got mail: list
+                // them again whenever the slow poll is due.
+                self.list_mailboxes().await?;
+            }
         }
         let synced = self.synced().await?;
-        let Some(since) = since else {
+        let Some(mut state) = state else {
             return self.feed_start(synced).await;
         };
-        let mut state = MicrosoftState::read(since)?;
         let inbox = self.known().roles.get(&Role::Inbox).cloned();
         let repairing = inbox.as_deref().filter(|_| !state.whole_inbox);
         let mut repair_changes = Vec::new();
@@ -209,14 +225,30 @@ impl<G: GraphApi> Microsoft<G> {
                 }
                 restarted.whole_inbox = state.whole_inbox;
                 restarted.inbox_repair = state.inbox_repair;
+                restarted.counts = self.counts();
                 restarted.written()
             }
             None => {
                 state.days = Some(days);
+                state.counts = self.counts();
                 state.written()
             }
         };
         Ok(Changes { changes, state })
+    }
+
+    fn counts(&self) -> BTreeMap<String, (u64, u64)> {
+        let known = self.known();
+        known
+            .totals
+            .iter()
+            .map(|(id, total)| {
+                (
+                    id.clone(),
+                    (*total, known.unreads.get(id).copied().unwrap_or(0)),
+                )
+            })
+            .collect()
     }
 
     /// Where every synced folder stands now, with no changes: each first
@@ -225,6 +257,7 @@ impl<G: GraphApi> Microsoft<G> {
         let mut state = MicrosoftState {
             days: Some(self.settings().window_days),
             whole_inbox: true,
+            counts: self.counts(),
             ..MicrosoftState::default()
         };
         for folder in synced {
