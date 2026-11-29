@@ -607,7 +607,7 @@ impl Editor {
         for widget in hidden {
             widget.set_visible(!typed);
         }
-        self.refresh_teams();
+        self.sync_teams_row();
         // A type picked after the editor opened brings its own decline
         // choice and message, which the rows show. Each write runs a
         // handler that borrows the draft, which is free by now.
@@ -1298,6 +1298,10 @@ impl Editor {
                 let account_id = *account_id;
                 {
                     let mut draft = this.draft.borrow_mut();
+                    // The other account has its own Teams default.
+                    if draft.account_id != account_id {
+                        this.teams_override.set(None);
+                    }
                     draft.account_id = account_id;
                     draft.calendar = calendar.id.clone();
                     // An existing event keeps its own zone wherever it
@@ -1481,12 +1485,12 @@ impl Editor {
             rows.push(row);
         }
         *self.guest_rows.borrow_mut() = rows;
-        self.refresh_teams();
+        self.sync_teams_row();
         // Whether a file says the guests can open it follows the list.
         self.rebuild_files();
     }
 
-    fn refresh_teams(&self) {
+    fn sync_teams_row(&self) {
         let Some(row) = self.teams_row.borrow().clone() else {
             return;
         };

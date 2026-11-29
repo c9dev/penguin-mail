@@ -448,6 +448,9 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
         [account],
     )
     .unwrap();
+    // Version 74 adds this column; rewinding to 70 must not leave it behind.
+    c.execute("ALTER TABLE calendars DROP COLUMN supports_teams", [])
+        .unwrap();
     c.pragma_update(None, "user_version", 70).unwrap();
     drop(c);
     let c = mailrs_store::open_connection(&path).unwrap();

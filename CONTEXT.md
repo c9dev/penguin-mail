@@ -4,7 +4,7 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 ## Glossary
 
-A **Teams meeting** is a Microsoft calendar event with an online meeting created by Microsoft Graph. On a calendar that supports Teams, the editor offers it when guests are invited. Each account can set a default and the organizer can override it for a new event. The request goes in the queued creation and Graph returns the join link with the event.
+**Teams meeting**: a Microsoft calendar event with an online meeting created by Microsoft Graph. On a calendar that supports Teams, the editor offers it when guests are invited. Each account can set a default and the organizer can override it for a new event. The request goes in the queued creation and Graph returns the join link with the event; if Graph refuses it, the event is made without one and the window says so. `Event::teams_request`, `Calendar::supports_teams`. _Avoid_: online meeting, Teams link.
 
 **Smart unread count**: a smart mailbox's optional count of unread messages, not conversations. Local mode counts downloaded messages once across overlapping folders, so mail outside the sync window can be missing. Server mode asks each matching account in the background and shows a count only when all have answered. Gmail, IMAP, Gmail over IMAP and JMAP support it for conditions their servers can express; unsupported searches and offline accounts show an unavailable count. Answers expire after a minute or a local mail change. Hidden is the default. `smart::UnreadCount`, `mailbox::smart_counts`.
 

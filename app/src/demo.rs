@@ -1080,7 +1080,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 hidden: false,
                 reminders: Vec::new(),
                 all_day_reminders: None,
-                supports_teams: false,
+                ..Default::default()
             },
             CalendarModel {
                 id: HOLIDAYS_PT.into(),
@@ -1093,7 +1093,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 hidden: false,
                 reminders: Vec::new(),
                 all_day_reminders: None,
-                supports_teams: false,
+                ..Default::default()
             },
         ],
         1 => vec![
@@ -1108,7 +1108,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 hidden: false,
                 reminders: Vec::new(),
                 all_day_reminders: None,
-                supports_teams: false,
+                ..Default::default()
             },
             CalendarModel {
                 id: DESIGN_TEAM.into(),
@@ -1121,7 +1121,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 hidden: false,
                 reminders: Vec::new(),
                 all_day_reminders: None,
-                supports_teams: false,
+                ..Default::default()
             },
             CalendarModel {
                 id: MARKETING.into(),
@@ -1134,7 +1134,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 hidden: false,
                 reminders: Vec::new(),
                 all_day_reminders: None,
-                supports_teams: false,
+                ..Default::default()
             },
         ],
         _ => vec![CalendarModel {

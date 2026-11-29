@@ -1155,6 +1155,7 @@ fn read_event(row: &Row) -> rusqlite::Result<Event> {
             .unwrap_or_default(),
         attachments: row.get::<_, Option<String>>(26)?.map(|a| parse(&a)),
         kept_theirs: Vec::new(),
+        teams_refused: false,
         series_etag: String::new(),
     })
 }
@@ -1345,9 +1346,20 @@ pub fn enqueue_after(
                 return waited(seq);
             }
             (ChangeKind::Save, ChangeKind::Create | ChangeKind::Save) => {
+                // The editor never offers a meeting on an existing event,
+                // so an edit before the create synced would otherwise
+                // drop the Teams meeting the create asked for.
+                let queued: Option<String> = conn.query_row(
+                    "SELECT body FROM calendar_changes WHERE seq = ?1",
+                    params![seq],
+                    |row| row.get(0),
+                )?;
+                let teams = queued.is_some_and(|body| parse::<Event>(&body).teams_request);
+                let mut event = event.clone();
+                event.teams_request |= teams;
                 conn.execute(
                     "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
-                    params![seq, json(event)],
+                    params![seq, json(&event)],
                 )?;
                 return waited(seq);
             }
@@ -2157,7 +2169,7 @@ mod tests {
             hidden: false,
             reminders: Vec::new(),
             all_day_reminders: None,
-            supports_teams: false,
+            ..Default::default()
         }
     }
 
@@ -3255,6 +3267,21 @@ mod tests {
             held[0].body.as_ref().map(|e| e.title.as_str()),
             Some("Lunch with Ana")
         );
+    }
+
+    #[test]
+    fn an_edit_before_the_create_syncs_keeps_its_teams_request() {
+        let (conn, id) = store();
+        let mut lunch = event("primary", "lunch", MONDAY, 1);
+        lunch.teams_request = true;
+        enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
+        lunch.teams_request = false;
+        lunch.title = "Late lunch".into();
+        enqueue(&conn, id, ChangeKind::Save, &lunch).unwrap();
+        let rows = queued(&conn, id).unwrap();
+        let body = rows[0].body.as_ref().unwrap();
+        assert_eq!(body.title, "Late lunch");
+        assert!(body.teams_request);
     }
 
     /// Removing an event this computer made

@@ -98,6 +98,9 @@ pub struct TurnedDown {
     /// while this change waited, where the provider kept its version. The
     /// rest of the change went out; `reason` is then `None`.
     pub kept_theirs: Vec<String>,
+    /// The provider refused the Teams meeting asked for with a new
+    /// invitation, which was saved without one. `reason` is then `None`.
+    pub without_teams: bool,
 }
 
 /// Whether the server answered a read with a refusal it will repeat: a
@@ -1159,6 +1162,7 @@ impl<A: Accounts> CalendarCopy<A> {
                         reason: Some(gettext("this account's calendars moved to another server, which does not have this event")),
                         left_out: None,
                         kept_theirs: Vec::new(),
+                        without_teams: false,
                     }),
                 }
                 continue;
@@ -1238,6 +1242,7 @@ impl<A: Accounts> CalendarCopy<A> {
                 (_, Ok(Some(mut sent))) => {
                     sent.pending = false;
                     let kept_theirs = std::mem::take(&mut sent.kept_theirs);
+                    let teams_refused = sent.teams_refused;
                     let mut attempted = attempted
                         .clone()
                         .expect("a create or save always has a body");
@@ -1297,7 +1302,20 @@ impl<A: Accounts> CalendarCopy<A> {
                         reason: None,
                         left_out: Some(file),
                         kept_theirs: Vec::new(),
+                        without_teams: false,
                     }));
+                    if teams_refused {
+                        turned_down.push(TurnedDown {
+                            account_id,
+                            calendar: change.calendar.clone(),
+                            event: change.event.clone(),
+                            title: title_of(&change),
+                            reason: None,
+                            left_out: None,
+                            kept_theirs: Vec::new(),
+                            without_teams: true,
+                        });
+                    }
                     if !kept_theirs.is_empty() {
                         turned_down.push(TurnedDown {
                             account_id,
@@ -1307,6 +1325,7 @@ impl<A: Accounts> CalendarCopy<A> {
                             reason: None,
                             left_out: None,
                             kept_theirs,
+                            without_teams: false,
                         });
                     }
                 }
@@ -1561,6 +1580,7 @@ impl<A: Accounts> CalendarCopy<A> {
             reason: Some(reason),
             left_out: None,
             kept_theirs: Vec::new(),
+            without_teams: false,
         })
     }
 
@@ -1621,6 +1641,7 @@ impl<A: Accounts> CalendarCopy<A> {
             reason,
             left_out: None,
             kept_theirs: Vec::new(),
+            without_teams: false,
         })
     }
 
@@ -2406,6 +2427,6 @@ fn primary_fallback(address: &str) -> Calendar {
         hidden: false,
         reminders: Vec::new(),
         all_day_reminders: None,
-        supports_teams: false,
+        ..Default::default()
     }
 }

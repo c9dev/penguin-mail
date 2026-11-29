@@ -492,6 +492,10 @@ pub struct Event {
     /// save's answer carries it; the copy never stores it.
     #[serde(skip)]
     pub kept_theirs: Vec<String>,
+    /// Set on a create's answer when the provider refused the Teams
+    /// request and the event was made without a meeting.
+    #[serde(skip)]
+    pub teams_refused: bool,
     /// On a changed occurrence, the etag of the series it was changed
     /// from, so a provider can tell what the person changed from what
     /// another app changed in the series meanwhile. Only the queued

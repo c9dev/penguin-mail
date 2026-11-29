@@ -264,6 +264,11 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         return Err(GraphError::NotFound);
     }
     s.event_bodies.push(body.clone());
+    if body.get("isOnlineMeeting").is_some()
+        && let Some(err) = &s.teams_refused
+    {
+        return Err(err.clone());
+    }
     let transaction = body["transactionId"].as_str();
     if let Some(made) = transaction
         .and_then(|t| s.transactions.get(t))

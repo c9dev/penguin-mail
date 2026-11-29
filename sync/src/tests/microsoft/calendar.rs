@@ -657,6 +657,53 @@ async fn teams_is_requested_with_the_invitation_and_read_back_as_a_join_link() {
 }
 
 #[tokio::test]
+async fn a_tenant_without_teams_still_gets_the_invitation() {
+    for err in [
+        GraphError::AccessDenied {
+            code: "ErrorAccessDenied".into(),
+        },
+        GraphError::Http {
+            status: 400,
+            code: "ErrorInvalidRequest".into(),
+            message: "Teams meetings are turned off".into(),
+        },
+    ] {
+        let h = outlook().await;
+        h.fake.with(|s| s.teams_refused = Some(err));
+        let calendar = h.sync.services().calendar.clone().unwrap();
+        let local = Event {
+            calendar: "cal-1".into(),
+            id: "pmnoteams".into(),
+            title: "Planning".into(),
+            start: 1_790_000_000_000,
+            end: 1_790_003_600_000,
+            zone: "UTC".into(),
+            busy: true,
+            teams_request: true,
+            guests: vec![mailrs_domain::calendar::Guest {
+                email: "ana@example.com".into(),
+                ..Default::default()
+            }],
+            ..Event::default()
+        };
+        let made = calendar
+            .put_event(&local, None, true, Notify::Guests)
+            .await
+            .unwrap();
+        assert!(made.teams_refused && made.conference.is_none());
+        h.fake.with(|s| {
+            assert!(
+                s.event_bodies
+                    .last()
+                    .unwrap()
+                    .get("isOnlineMeeting")
+                    .is_none()
+            );
+        });
+    }
+}
+
+#[tokio::test]
 async fn a_new_event_takes_graphs_id_and_names_its_own_as_the_transaction() {
     let h = outlook().await;
     let calendar = h.sync.services().calendar.clone().unwrap();

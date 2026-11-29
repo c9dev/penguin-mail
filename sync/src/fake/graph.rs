@@ -164,6 +164,9 @@ pub struct GraphState {
     pub seq: u64,
     pub next_id: u64,
     pub refused: HashMap<Area, GraphError>,
+    /// What a create that asks for a Teams meeting answers, as a tenant
+    /// that turned Teams off does.
+    pub teams_refused: Option<GraphError>,
     pub granted: Option<Granted>,
 }
 

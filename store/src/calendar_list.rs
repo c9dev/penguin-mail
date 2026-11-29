@@ -419,7 +419,7 @@ mod tests {
             hidden: false,
             reminders: Vec::new(),
             all_day_reminders: None,
-            supports_teams: false,
+            ..Default::default()
         }
     }
 

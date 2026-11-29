@@ -488,7 +488,7 @@ pub(crate) fn google_calendar(item: &Value) -> calendar::Calendar {
         hidden: item.get("hidden").and_then(Value::as_bool) == Some(true),
         reminders: reminders(item.get("defaultReminders")),
         all_day_reminders: None,
-        supports_teams: false,
+        ..Default::default()
     }
 }
 
@@ -611,6 +611,7 @@ pub fn google_event(
             .collect(),
         unread_rule: false,
         kept_theirs: Vec::new(),
+        teams_refused: false,
         series_etag: String::new(),
         series: item
             .get("recurringEventId")
