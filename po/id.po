@@ -14593,6 +14593,10 @@ msgstr ""
 "Kotak surat ini berada di server Exchange milik organisasi Anda sendiri, "
 "yang tidak dapat diakses Penguin Mail."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft menahan pesan ini, sehingga tidak dapat dibuka di sini."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

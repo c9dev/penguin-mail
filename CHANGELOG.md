@@ -7,6 +7,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A Microsoft 365 account no longer says it needs more access when Microsoft refuses to show one quarantined message; the rest of the mail keeps syncing.
+- Mail that a Microsoft 365 rule files into a folder you have not opened now arrives, and the folder's unread count follows.
 - An account whose sign-in expired or was revoked no longer retries its calendar every 15 seconds; it waits for the usual interval.
 - In the Flatpak, accounts that renew their sign-in at the same time no longer lose a new sign-in token, so they stay signed in.
 - The Flatpak offers every language again, not only English.

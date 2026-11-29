@@ -13940,6 +13940,10 @@ msgid ""
 "Mail cannot reach."
 msgstr "此信箱位於所屬組織的 Exchange 伺服器上，Penguin Mail 無法存取。"
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "Microsoft 正在扣留這封郵件，因此無法在此開啟。"
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "

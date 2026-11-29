@@ -14570,6 +14570,10 @@ msgstr ""
 "Esta caixa de correio está no servidor Exchange da sua organização, ao qual "
 "o Penguin Mail não consegue chegar."
 
+#: sync/src/services/microsoft/fetch.rs:40
+msgid "Microsoft is holding this message back, so it cannot be opened here."
+msgstr "A Microsoft está a reter esta mensagem, por isso não é possível abri-la aqui."
+
 #: sync/src/services/microsoft/outgoing.rs:75
 msgid ""
 "Microsoft cannot send or save a shared mailbox message larger than 3 MB. "
