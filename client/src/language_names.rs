@@ -58,7 +58,9 @@ impl IsoNames {
 /// copy the installer puts in `share/iso-codes/json`.
 fn lists(file: &str) -> std::path::PathBuf {
     #[cfg(windows)]
-    if let Some(shipped) = crate::exe::beside("share/iso-codes/json").map(|dir| dir.join(file))
+    if let Some(shipped) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| Some(exe.parent()?.join("../share/iso-codes/json").join(file)))
         && shipped.is_file()
     {
         return shipped;

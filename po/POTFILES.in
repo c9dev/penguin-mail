@@ -36,7 +36,7 @@ app/src/format.rs
 app/src/gmail_password.rs
 app/src/goa_notice.rs
 app/src/keyring_plug.rs
-app/src/language_names.rs
+client/src/language_names.rs
 app/src/main.rs
 app/src/notify.rs
 app/src/offered.rs
@@ -55,7 +55,7 @@ app/src/rules.rs
 app/src/search.rs
 app/src/settings/mod.rs
 app/src/smime.rs
-app/src/templates.rs
+client/src/templates.rs
 app/src/translation.rs
 app/src/tray.rs
 app/src/tray/windows.rs

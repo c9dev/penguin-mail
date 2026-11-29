@@ -8,6 +8,8 @@ ui:
 app:
   - changed-files:
       - all-globs-to-any-file: ["app/**", "!app/src/ui/**", "!app/data/**"]
+  - changed-files:
+      - any-glob-to-any-file: ["client/**"]
 
 sync:
   - changed-files:
