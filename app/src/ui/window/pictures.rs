@@ -109,7 +109,7 @@ pub(super) fn thumbnails_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Pi
             };
             if !attachment.mime_type.starts_with("image/")
                 || attachment.size > THUMBNAIL_LIMIT
-                || crate::render::shown_in_body(attachment, body)
+                || mailrs_client::render::shown_in_body(attachment, body)
                 || wanted.iter().any(|w| &w.attachment_id == attachment_id)
             {
                 continue;

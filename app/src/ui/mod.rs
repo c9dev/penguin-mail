@@ -116,7 +116,7 @@ pub const OWN_VIEW_COLORS: [&str; 2] = ["#ffffff", "#1e1e21"];
 #[allow(deprecated)]
 pub fn theme_page_colors(
     widget: &impl IsA<gtk::Widget>,
-) -> Option<(crate::render::PageColors, gdk::RGBA, bool)> {
+) -> Option<(mailrs_client::render::PageColors, gdk::RGBA, bool)> {
     let context = widget.style_context();
     let bg = context.lookup_color("view_bg_color")?;
     let fg = context.lookup_color("window_fg_color")?;
@@ -128,11 +128,43 @@ pub fn theme_page_colors(
         return None;
     }
     let luminance = 0.2126 * bg.red() + 0.7152 * bg.green() + 0.0722 * bg.blue();
-    let colors = crate::render::PageColors {
-        bg: bg.to_str().to_string(),
-        fg: fg.to_str().to_string(),
+    let colors = mailrs_client::render::PageColors {
+        bg: page_color(&bg),
+        fg: page_color(&fg),
     };
     Some((colors, bg, luminance < 0.5))
+}
+
+/// `color`'s channels, for the page to mix its palette from. The page
+/// reads a colour as CSS writes it, in whole bytes, so the channels are
+/// taken from that form and what it mixes agrees with what it prints.
+pub fn page_color(color: &gdk::RGBA) -> mailrs_client::render::Rgba {
+    let color = gdk::RGBA::parse(color.to_str()).unwrap_or(*color);
+    mailrs_client::render::Rgba {
+        red: color.red(),
+        green: color.green(),
+        blue: color.blue(),
+        alpha: color.alpha(),
+    }
+}
+
+/// The family of a GTK font name such as "Ubuntu Sans 11", quoted for
+/// CSS. Quotes, braces, semicolons, angle brackets and backslashes drop
+/// out, so a setting cannot close the string or the rule it sits in.
+pub fn css_family(gtk_font_name: &str) -> String {
+    let description = gtk::pango::FontDescription::from_string(gtk_font_name);
+    let family = description
+        .family()
+        .map(|f| f.to_string())
+        .unwrap_or_default();
+    let clean: String = family
+        .chars()
+        .filter(|c| !matches!(c, '"' | '\'' | '{' | '}' | ';' | '<' | '>' | '\\'))
+        .collect();
+    match clean.trim() {
+        "" => String::new(),
+        name => format!("\"{name}\""),
+    }
 }
 
 /// Puts `calendar` on `date`. The GTK 4.20 bindings take the date
@@ -195,8 +227,8 @@ pub fn header_least(header: &impl IsA<gtk::Widget>) -> (i32, i32) {
 /// which shrinks at the page's narrow width as the page's does. The bin
 /// returned is the band to show, hide and pack; `class` styles it.
 pub fn page_column(card: &impl IsA<gtk::Widget>, class: &str) -> adw::BreakpointBin {
-    use crate::render::{PAGE_MAX_WIDTH, PAGE_NARROW, PAGE_NARROW_SIDE, PAGE_SIDE};
     use adw::prelude::BreakpointBinExt;
+    use mailrs_client::render::{PAGE_MAX_WIDTH, PAGE_NARROW, PAGE_NARROW_SIDE, PAGE_SIDE};
     let width = PAGE_MAX_WIDTH - 2 * PAGE_SIDE;
     let clamp = adw::Clamp::builder()
         .child(card)
@@ -626,7 +658,53 @@ pub(crate) mod checks {
 
 #[cfg(test)]
 mod tests {
-    use super::{split_shortcut, without_mnemonic};
+    use super::{css_family, page_color, split_shortcut, without_mnemonic};
+
+    #[test]
+    fn the_desktop_font_family_comes_from_gtk_font_name() {
+        assert_eq!(css_family("Ubuntu Sans 11"), "\"Ubuntu Sans\"");
+    }
+
+    #[test]
+    fn a_font_name_cannot_break_out_of_the_stylesheet() {
+        let family = css_family("Evil\";}body{x:<y\\ 11");
+        let inside = &family[1..family.len() - 1];
+        assert!(
+            !inside.contains(['"', '}', '{', ';', '<', '\\']),
+            "{family}"
+        );
+    }
+
+    /// `Rgba::css` stands in for `gdk::RGBA::to_str`, which wrote the
+    /// page's colours before, so it has to write each one the same way.
+    #[test]
+    fn a_page_colour_reads_as_gdk_writes_it() {
+        let same = |color: gtk::gdk::RGBA| {
+            assert_eq!(
+                page_color(&color).css(),
+                color.to_str().to_string(),
+                "{color:?}"
+            );
+        };
+        for text in [
+            "#f6f5f4",
+            "#303030",
+            "rgba(0,0,0,0.8)",
+            "rgba(255,255,255,0.8)",
+            "rgba(12,34,56,0.333333)",
+            "rgba(1,2,3,0.00001)",
+            "rgba(200,100,50,0.999)",
+            "rgba(200,100,50,0.9995)",
+        ] {
+            same(gtk::gdk::RGBA::parse(text).unwrap());
+        }
+        // Every opacity the dim text can take, over channels that fall
+        // between two bytes.
+        for step in 0..=100u8 {
+            let share = f32::from(step) / 100.0;
+            same(gtk::gdk::RGBA::new(share, 1.0 - share, share / 3.0, share));
+        }
+    }
 
     #[test]
     fn a_menu_item_is_named_without_its_mnemonic_marks() {

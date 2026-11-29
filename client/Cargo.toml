@@ -32,4 +32,6 @@ url.workspace = true
 windows = { version = "0.62", features = ["Win32_Globalization"] }
 
 [dev-dependencies]
+# Test messages carry Gmail labels the way sync stores them.
+mailrs-gmail.workspace = true
 tokio.workspace = true

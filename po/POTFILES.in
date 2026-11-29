@@ -48,8 +48,8 @@ app/src/permission.rs
 app/src/pgp.rs
 app/src/protection/draft.rs
 app/src/protection.rs
-app/src/render.rs
-app/src/render/receipt.rs
+client/src/render.rs
+client/src/render/receipt.rs
 app/src/route_choice.rs
 app/src/rules.rs
 app/src/search.rs

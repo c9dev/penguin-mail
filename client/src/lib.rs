@@ -11,6 +11,7 @@ pub mod language_names;
 pub mod link_safety;
 pub mod locale_time;
 pub mod quoted;
+pub mod render;
 pub mod richtext;
 pub mod sanitize;
 pub mod stray_markdown;

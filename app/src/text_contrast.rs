@@ -132,7 +132,7 @@ fn the_conversation_pages_dim_text_passes_aa_on_the_page_and_the_message() {
     // the Details labels sit on the page; a quote or a signature sits on
     // the message's surface.
     for dark in [false, true] {
-        let palette = crate::render::page_palette(dark);
+        let palette = mailrs_client::render::page_palette(dark);
         for under in [palette.bg.as_str(), palette.surface.as_str()] {
             let ratio = contrast(&over(&palette.dim, under), under);
             assert!(
@@ -143,6 +143,40 @@ fn the_conversation_pages_dim_text_passes_aa_on_the_page_and_the_message() {
         }
     }
 }
+#[test]
+fn translucent_theme_text_keeps_contrast_on_page_and_message() {
+    use gtk::gdk::RGBA;
+
+    use crate::ui::page_color;
+    for (dark, bg, fg, surface) in [
+        (false, "#f6f5f4", "rgba(0,0,0,0.8)", "#eeedec"),
+        (true, "#303030", "rgba(255,255,255,0.8)", "#3c3c3c"),
+    ] {
+        let palette = mailrs_client::render::themed_palette(
+            dark,
+            &mailrs_client::render::PageColors {
+                bg: page_color(&RGBA::parse(bg).unwrap()),
+                fg: page_color(&RGBA::parse(fg).unwrap()),
+            },
+        );
+        let dim = RGBA::parse(&palette.dim).unwrap();
+        for under in [bg, surface] {
+            let under_color = RGBA::parse(under).unwrap();
+            let rgb = [dim.red(), dim.green(), dim.blue()];
+            let back = [under_color.red(), under_color.green(), under_color.blue()];
+            let mut hex = String::from("#");
+            for (ink, paper) in rgb.into_iter().zip(back) {
+                hex.push_str(&format!(
+                    "{:02x}",
+                    ((ink * dim.alpha() + paper * (1.0 - dim.alpha())) * 255.0).round() as u8
+                ));
+            }
+            let ratio = contrast(&hex, under);
+            assert!(ratio >= 4.5, "{fg} on {under}: {ratio}");
+        }
+    }
+}
+
 #[test]
 fn the_invitation_cards_secondary_lines_pass_aa() {
     // The card is the window colour; its day strip is the view colour.

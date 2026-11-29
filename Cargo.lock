@@ -2915,6 +2915,7 @@ dependencies = [
  "chrono-tz",
  "gettext-rs",
  "mailrs-domain",
+ "mailrs-gmail",
  "mailrs-mime",
  "psl",
  "pulldown-cmark",

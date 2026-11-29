@@ -28,11 +28,11 @@ use super::{
 };
 use crate::open_thread::{Cleaned, Document, Loose, OpenThread, Origin, Page, ToClean, Unsent};
 use crate::protection::Read;
-use crate::render::Theme;
 use crate::translation::Translation;
 use crate::ui::invitation::strip::{Strip, Verdict};
 use crate::ui::invitation::{AddTo, Showing};
 use mailrs_client::inline::InlineImage;
+use mailrs_client::render::Theme;
 use mailrs_client::wanted::Screen as OnScreen;
 
 /// The account and thread every fixture belongs to.
@@ -652,7 +652,7 @@ impl Desk for FakeWindow {
         self.with(|screen| screen.images_always_allowed)
     }
 
-    fn photos(&self, _senders: &[String]) -> crate::render::Photos {
+    fn photos(&self, _senders: &[String]) -> mailrs_client::render::Photos {
         HashMap::new()
     }
 

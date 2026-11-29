@@ -10,8 +10,8 @@ use std::rc::Rc;
 
 use mailrs_domain::{Address, MessageBody, MessageMeta, Provenance, ReadReport};
 
-use mailrs_client::format::{avatar_hue, full_date, header_date, human_size, initials};
-use mailrs_client::quoted;
+use crate::format::{avatar_hue, full_date, header_date, human_size, initials};
+use crate::quoted;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 pub mod receipt;
@@ -35,29 +35,10 @@ pub struct Theme {
     /// Whether the head offers Summarize, which asks the assistant. A
     /// change of it changes the head, so the page loads whole.
     pub summarize: bool,
-    /// The desktop's interface font family as a quoted CSS name
-    /// ([`css_family`]), or empty when it is not known. The page and every
-    /// body that names no font of its own read in it.
+    /// The desktop's interface font family as a quoted CSS name, or
+    /// empty when it is not known. The page and every body that names
+    /// no font of its own read in it.
     pub font: String,
-}
-
-/// The family of a GTK font name such as "Ubuntu Sans 11", quoted for
-/// CSS. Quotes, braces, semicolons, angle brackets and backslashes drop
-/// out, so a setting cannot close the string or the rule it sits in.
-pub fn css_family(gtk_font_name: &str) -> String {
-    let description = gtk::pango::FontDescription::from_string(gtk_font_name);
-    let family = description
-        .family()
-        .map(|f| f.to_string())
-        .unwrap_or_default();
-    let clean: String = family
-        .chars()
-        .filter(|c| !matches!(c, '"' | '\'' | '{' | '}' | ';' | '<' | '>' | '\\'))
-        .collect();
-    match clean.trim() {
-        "" => String::new(),
-        name => format!("\"{name}\""),
-    }
 }
 
 pub enum BodyState<'a> {
@@ -333,7 +314,7 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
                 html,
                 "<a class=\"avatar\" href=\"{card}\" title=\"{contact}\" \
                  aria-label=\"{opens}\" style=\"background:{color}\">{initials}</a>",
-                color = mailrs_client::format::PALETTE[avatar_hue(&name, &address)],
+                color = crate::format::PALETTE[avatar_hue(&name, &address)],
                 initials = escape(&initials(&name)),
             );
         }
@@ -390,18 +371,18 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
 
 fn render_body(html: &mut String, view: &MessageView) {
     if let (BodyState::Loaded(_), Some(report)) = (&view.body, view.read_by) {
-        let when = mailrs_client::format::local(view.meta.date).map_or_else(String::new, |at| {
+        let when = crate::format::local(view.meta.date).map_or_else(String::new, |at| {
             fill(
                 &gettext("{date}, {time}"),
                 &[
                     (
                         "date",
-                        &mailrs_client::format::day_month(
+                        &crate::format::day_month(
                             at.date_naive(),
                             chrono::Local::now().date_naive(),
                         ),
                     ),
-                    ("time", &mailrs_client::clock_format::time_text(at.time())),
+                    ("time", &crate::clock_format::time_text(at.time())),
                 ],
             )
         });
@@ -437,10 +418,11 @@ fn render_body(html: &mut String, view: &MessageView) {
         }
         BodyState::Loaded(body) => {
             let suspicious = match &view.sanitized {
-                Some(clean) => mailrs_client::link_safety::suspicious_html(clean.html),
-                None => body.text.as_deref().is_some_and(|text| {
-                    mailrs_client::link_safety::suspicious_html(&render_text(text))
-                }),
+                Some(clean) => crate::link_safety::suspicious_html(clean.html),
+                None => body
+                    .text
+                    .as_deref()
+                    .is_some_and(|text| crate::link_safety::suspicious_html(&render_text(text))),
             };
             if suspicious {
                 let _ = write!(
@@ -898,23 +880,75 @@ outline-color:var(--accent)}";
 /// The page's column: at most this wide, with this much room at each side
 /// of its text. The cards GTK lays above the page (`ui::page_column`)
 /// take the same column, so their edges line up with the text under them.
-pub(crate) const PAGE_MAX_WIDTH: i32 = 980;
-pub(crate) const PAGE_SIDE: i32 = 36;
+pub const PAGE_MAX_WIDTH: i32 = 980;
+pub const PAGE_SIDE: i32 = 36;
 /// At or under this width the page keeps less room at its sides.
-pub(crate) const PAGE_NARROW: i32 = 560;
-pub(crate) const PAGE_NARROW_SIDE: i32 = 14;
+pub const PAGE_NARROW: i32 = 560;
+pub const PAGE_NARROW_SIDE: i32 = 14;
 
 /// The two colours a GTK theme hands the page: its view background and
-/// its window text, as CSS colours. The rest of the palette is mixed
-/// from them.
+/// its window text. The rest of the palette is mixed from them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PageColors {
-    pub bg: String,
-    pub fg: String,
+    pub bg: Rgba,
+    pub fg: Rgba,
+}
+
+/// A colour by its channels, each from 0 to 1.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Rgba {
+    pub red: f32,
+    pub green: f32,
+    pub blue: f32,
+    pub alpha: f32,
+}
+
+// A theme's colours are compared to tell whether the page has to load
+// again, and a colour a theme names is never NaN.
+impl Eq for Rgba {}
+
+impl Rgba {
+    /// The colour as CSS, written the way GDK writes one: `rgb(r,g,b)`
+    /// when the alpha, as a double, is over 0.999, otherwise
+    /// `rgba(r,g,b,a)` with the alpha in C's `%g` form, so a page drawn
+    /// from it stays the same.
+    pub fn css(self) -> String {
+        let byte = |c: f32| (0.5 + f64::from(c.clamp(0.0, 1.0)) * 255.0) as i32;
+        let (r, g, b) = (byte(self.red), byte(self.green), byte(self.blue));
+        if f64::from(self.alpha) > 0.999 {
+            format!("rgb({r},{g},{b})")
+        } else {
+            let alpha = shortest(f64::from(self.alpha.clamp(0.0, 1.0)));
+            format!("rgba({r},{g},{b},{alpha})")
+        }
+    }
+}
+
+/// An alpha from 0 to 1 as C's `printf("%g")` writes it: six significant
+/// digits, trailing zeros dropped, and an exponent under 0.0001.
+fn shortest(alpha: f64) -> String {
+    if alpha == 0.0 {
+        return "0".into();
+    }
+    let trim = |digits: &str| match digits.contains('.') {
+        true => digits
+            .trim_end_matches('0')
+            .trim_end_matches('.')
+            .to_string(),
+        false => digits.to_string(),
+    };
+    let rounded = format!("{alpha:.5e}");
+    let (mantissa, power) = rounded.split_once('e').unwrap_or((&rounded, "0"));
+    let power: i32 = power.parse().unwrap_or(0);
+    if power < -4 {
+        return format!("{}e-{:02}", trim(mantissa), -power);
+    }
+    let decimals = usize::try_from(5 - power).unwrap_or(0);
+    trim(&format!("{alpha:.decimals$}"))
 }
 
 /// The conversation page's colours in one theme.
-pub(crate) struct PagePalette {
+pub struct PagePalette {
     pub bg: String,
     pub fg: String,
     /// Secondary text: counts, addresses, dates, recipients, quotes.
@@ -929,20 +963,21 @@ pub(crate) struct PagePalette {
 /// The page's palette under a GTK theme: `colors` as it gives them, and
 /// cards, lines and surface mixed from its text colour. Secondary text
 /// keeps enough opacity to read against both the page and the message.
-pub(crate) fn themed_palette(dark: bool, colors: &PageColors) -> PagePalette {
-    let over = |strength: u8| format!("color-mix(in srgb,{} {strength}%,transparent)", colors.fg);
+pub fn themed_palette(dark: bool, colors: &PageColors) -> PagePalette {
+    let (bg, fg) = (colors.bg.css(), colors.fg.css());
+    let over = |strength: u8| format!("color-mix(in srgb,{fg} {strength}%,transparent)");
     let (dim, card, line, hover, surface) = match dark {
         true => (58, 8, 9, 4, 7),
         false => (60, 5, 8, 3, 4),
     };
     PagePalette {
-        bg: colors.bg.clone(),
-        fg: colors.fg.clone(),
         dim: themed_dim(colors, dim, surface),
         card: over(card),
         line: over(line),
         hover: over(hover),
-        surface: format!("color-mix(in srgb,{} {surface}%,{})", colors.fg, colors.bg),
+        surface: format!("color-mix(in srgb,{fg} {surface}%,{bg})"),
+        bg,
+        fg,
     }
 }
 
@@ -950,16 +985,13 @@ pub(crate) fn themed_palette(dark: bool, colors: &PageColors) -> PagePalette {
 /// A theme may already make its foreground translucent, so its alpha
 /// cannot be multiplied by the page's dimming share again.
 fn themed_dim(colors: &PageColors, strength: u8, surface: u8) -> String {
-    use gtk::gdk::RGBA;
-    let (Ok(mut fg), Ok(bg)) = (RGBA::parse(&colors.fg), RGBA::parse(&colors.bg)) else {
-        return colors.fg.clone();
-    };
-    let ink = [fg.red(), fg.green(), fg.blue()];
-    let page = [bg.red(), bg.green(), bg.blue()];
+    let (fg, bg) = (colors.fg, colors.bg);
+    let ink = [fg.red, fg.green, fg.blue];
+    let page = [bg.red, bg.green, bg.blue];
     let blend = |under: [f32; 3], alpha: f32| {
         std::array::from_fn::<_, 3, _>(|i| ink[i] * alpha + under[i] * (1.0 - alpha))
     };
-    let message = blend(page, fg.alpha() * f32::from(surface) / 100.0);
+    let message = blend(page, fg.alpha * f32::from(surface) / 100.0);
     let luminance = |rgb: [f32; 3]| {
         let [r, g, b] = rgb.map(|c| {
             let c = f64::from(c);
@@ -971,9 +1003,10 @@ fn themed_dim(colors: &PageColors, strength: u8, surface: u8) -> String {
         });
         0.2126 * r + 0.7152 * g + 0.0722 * b
     };
+    let mut dim = fg;
     for opacity in strength..=100 {
         let alpha = f32::from(opacity) / 100.0;
-        fg.set_alpha(alpha);
+        dim.alpha = alpha;
         if [page, message].into_iter().all(|under| {
             let paper = luminance(under);
             let text = luminance(blend(under, alpha));
@@ -982,13 +1015,13 @@ fn themed_dim(colors: &PageColors, strength: u8, surface: u8) -> String {
             break;
         }
     }
-    fg.to_str().to_string()
+    dim.css()
 }
 
 /// A message sits on a surface a step away from the page: lighter in a
 /// dark window, darker in a light one, so an open message reads as a
 /// sheet rather than as more page.
-pub(crate) fn page_palette(dark: bool) -> PagePalette {
+pub fn page_palette(dark: bool) -> PagePalette {
     let own = |s: &str| s.to_string();
     if dark {
         PagePalette {
@@ -1185,37 +1218,26 @@ d='M8 2 9.3 6.7 14 8 9.3 9.3 8 14 6.7 9.3 2 8 6.7 6.7Z'/></svg>";
 
 #[cfg(test)]
 mod tests {
+    /// GDK wrote these before the page did; `app` checks the two against
+    /// each other over many more.
     #[test]
-    fn translucent_theme_text_keeps_contrast_on_page_and_message() {
-        use gtk::gdk::RGBA;
-        for (dark, bg, fg, surface) in [
-            (false, "#f6f5f4", "rgba(0,0,0,0.8)", "#eeedec"),
-            (true, "#303030", "rgba(255,255,255,0.8)", "#3c3c3c"),
-        ] {
-            let palette = super::themed_palette(
-                dark,
-                &super::PageColors {
-                    bg: bg.into(),
-                    fg: fg.into(),
-                },
-            );
-            let dim = RGBA::parse(&palette.dim).unwrap();
-            for under in [bg, surface] {
-                let under_color = RGBA::parse(under).unwrap();
-                let rgb = [dim.red(), dim.green(), dim.blue()];
-                let back = [under_color.red(), under_color.green(), under_color.blue()];
-                let mut hex = String::from("#");
-                for (ink, paper) in rgb.into_iter().zip(back) {
-                    hex.push_str(&format!(
-                        "{:02x}",
-                        ((ink * dim.alpha() + paper * (1.0 - dim.alpha())) * 255.0).round() as u8
-                    ));
-                }
-                let ratio = crate::accent_contrast::contrast(&hex, under);
-                assert!(ratio >= 4.5, "{fg} on {under}: {ratio}");
+    fn a_colour_is_written_as_gdk_writes_it() {
+        let css = |red, green, blue, alpha| {
+            super::Rgba {
+                red,
+                green,
+                blue,
+                alpha,
             }
-        }
+            .css()
+        };
+        assert_eq!(css(1.0, 1.0, 1.0, 1.0), "rgb(255,255,255)");
+        assert_eq!(css(0.0, 0.0, 0.0, 0.8), "rgba(0,0,0,0.8)");
+        assert_eq!(css(0.2, 0.4, 0.6, 0.58), "rgba(51,102,153,0.58)");
+        assert_eq!(css(0.2, 0.4, 0.6, 0.00001), "rgba(51,102,153,1e-05)");
+        assert_eq!(css(0.2, 0.4, 0.6, 0.0), "rgba(51,102,153,0)");
     }
+
     /// Mail keeps its own layout: no column squeezed to a letter a line,
     /// and a newsletter's own width limit is not overridden.
     #[test]
@@ -1310,24 +1332,9 @@ mod tests {
     }
 
     #[test]
-    fn the_desktop_font_family_comes_from_gtk_font_name() {
-        assert_eq!(css_family("Ubuntu Sans 11"), "\"Ubuntu Sans\"");
-    }
-
-    #[test]
-    fn a_font_name_cannot_break_out_of_the_stylesheet() {
-        let family = css_family("Evil\";}body{x:<y\\ 11");
-        let inside = &family[1..family.len() - 1];
-        assert!(
-            !inside.contains(['"', '}', '{', ';', '<', '\\']),
-            "{family}"
-        );
-    }
-
-    #[test]
     fn the_page_puts_the_desktop_font_first() {
         let css = page_css(&Theme {
-            font: css_family("Ubuntu Sans 11"),
+            font: "\"Ubuntu Sans\"".into(),
             ..theme()
         });
         assert!(css.contains("--ui-font:\"Ubuntu Sans\""), "{css}");

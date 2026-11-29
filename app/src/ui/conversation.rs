@@ -48,10 +48,10 @@ use crate::open_thread::run::{Fetched, InlinePictures};
 use crate::open_thread::{Article, OpenThread, Page, Unsent};
 use crate::protection::run::{Claimed, Installed};
 use crate::protection::{self};
-use crate::render::{FOLD_MS, Theme};
 use crate::translation::Translation;
 use crate::web::{self, WebView};
 use mailrs_client::inline::{self, Address, Served};
+use mailrs_client::render::{FOLD_MS, Theme};
 
 pub enum Action {
     /// The event card asked for something: an answer, or a hand-off to the
@@ -1490,7 +1490,7 @@ impl ConversationView {
 
     /// The senders' photos, and the redraw that puts them in the message
     /// headers.
-    pub fn set_photos(&self, photos: crate::render::Photos) {
+    pub fn set_photos(&self, photos: mailrs_client::render::Photos) {
         self.change(|open| open.photos = photos);
         self.render(false);
     }
@@ -1707,7 +1707,7 @@ impl ConversationView {
             summarize: self.summarize.get() && !self.detached.get(),
             font: gtk::Settings::default()
                 .and_then(|settings| settings.gtk_font_name())
-                .map(|name| crate::render::css_family(&name))
+                .map(|name| crate::ui::css_family(&name))
                 .unwrap_or_default(),
         }
     }
@@ -2022,7 +2022,7 @@ impl ConversationView {
                     y,
                 });
             }
-        } else if let Some(message_id) = crate::render::source_of(uri) {
+        } else if let Some(message_id) = mailrs_client::render::source_of(uri) {
             actions(Action::ViewSource {
                 message_id: message_id.to_string(),
             });
@@ -2032,7 +2032,7 @@ impl ConversationView {
             actions(Action::Summarize);
         } else if uri == "mailrs:explain" {
             actions(Action::Explain);
-        } else if let Some((message_id, send)) = crate::render::receipt::answer_of(uri) {
+        } else if let Some((message_id, send)) = mailrs_client::render::receipt::answer_of(uri) {
             actions(Action::Receipt {
                 message_id: message_id.to_string(),
                 send,

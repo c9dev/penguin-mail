@@ -43,7 +43,6 @@ mod pgp;
 mod photos;
 mod protection;
 mod recent;
-mod render;
 mod route_choice;
 mod rules;
 mod search;

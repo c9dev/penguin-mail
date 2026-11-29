@@ -189,7 +189,7 @@ impl Desk for Ports {
         })
     }
 
-    fn photos(&self, senders: &[String]) -> crate::render::Photos {
+    fn photos(&self, senders: &[String]) -> mailrs_client::render::Photos {
         self.window()
             .and_then(|window| window.app.upgrade())
             .map(|app| app.sender_photos(senders.iter().cloned()))

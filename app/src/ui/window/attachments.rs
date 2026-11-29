@@ -106,7 +106,7 @@ impl MainWindow {
                 .iter()
                 .enumerate()
                 .filter(|(index, a)| a.attachment_id.is_some() || held.len() > *index)
-                .filter(|(_, a)| !crate::render::shown_in_body(a, body))
+                .filter(|(_, a)| !mailrs_client::render::shown_in_body(a, body))
                 .map(|(index, a)| (index, a.clone()))
                 .collect();
             Some((open.account_id, files, held))

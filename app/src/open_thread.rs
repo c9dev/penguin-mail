@@ -79,7 +79,7 @@ pub struct OpenThread {
     pub sealed: HashSet<String>,
     /// Contact photos by lower-case sender address, as `data:` URIs shared
     /// with the photo cache. A sender with none keeps the initials avatar.
-    pub photos: crate::render::Photos,
+    pub photos: mailrs_client::render::Photos,
     /// Set once the user unsubscribed from this thread's list.
     pub unsubscribed: bool,
     /// What the engine made of each protected message in this thread, by
@@ -612,7 +612,7 @@ impl OpenThread {
                         .as_deref()
                         .is_some_and(|id| !self.thumbnails.contains_key(id))
                         && a.mime_type.starts_with("image/")
-                        && !crate::render::shown_in_body(a, body)
+                        && !mailrs_client::render::shown_in_body(a, body)
                 })
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
