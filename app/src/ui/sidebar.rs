@@ -1571,10 +1571,25 @@ impl Sidebar {
             } => !self.has_junk.borrow().is_empty(),
             _ => true,
         };
-        let muted = matches!(&mailbox, Mailbox::Standard { account_id, which: Standard::Inbox }
-            if self.muted_inboxes.borrow().contains(account_id));
+        let muted = inbox_is_muted(&mailbox, &self.muted_inboxes.borrow());
         let menu = folder_menu(&mailbox, empty_junk, muted);
         let row = self.add_row(mailbox, name, icon, depth, true);
+        if muted && let Some(content) = row.child().and_downcast::<gtk::Box>() {
+            // Before the count, which `row_menu` moves to the row's end.
+            let mark = gtk::Image::builder()
+                .icon_name("notifications-disabled-symbolic")
+                .css_classes(["muted-mark"])
+                .tooltip_text(gettext("Notifications muted"))
+                .build();
+            super::name(&mark, &gettext("Notifications muted"));
+            content.insert_child_after(
+                &mark,
+                content
+                    .first_child()
+                    .and_then(|i| i.next_sibling())
+                    .as_ref(),
+            );
+        }
         if let Some(menu) = menu {
             row_menu(&row, &menu, Filing::Folders, name);
         }
@@ -2370,6 +2385,12 @@ fn read_item(account: Option<AccountId>, set: &MailSet) -> Option<gio::MenuItem>
     Some(item)
 }
 
+/// Whether `mailbox` is the Inbox of an account whose notifications are muted.
+fn inbox_is_muted(mailbox: &Mailbox, muted: &HashSet<AccountId>) -> bool {
+    matches!(mailbox, Mailbox::Standard { account_id, which: Standard::Inbox }
+        if muted.contains(account_id))
+}
+
 /// The menu of a standard or role mailbox row: Mark All as Read, and Empty
 /// Trash or Empty Junk on those two. An account's own Inbox also offers to
 /// mute its notifications, or to turn them back on when `muted`. Marks,
@@ -2892,6 +2913,28 @@ mod tests {
         );
         let unified = row(Mailbox::Unified(crate::ui::Standard::Inbox));
         assert_eq!(unified[0].1, "(nothing, 'role:inbox')");
+    }
+
+    #[test]
+    fn only_a_muted_accounts_own_inbox_shows_the_muted_mark() {
+        let muted = std::collections::HashSet::from([7_i64]);
+        let inbox = |account_id, which| Mailbox::Standard { account_id, which };
+        assert!(super::inbox_is_muted(
+            &inbox(7, crate::ui::Standard::Inbox),
+            &muted
+        ));
+        assert!(!super::inbox_is_muted(
+            &inbox(8, crate::ui::Standard::Inbox),
+            &muted
+        ));
+        assert!(!super::inbox_is_muted(
+            &inbox(7, crate::ui::Standard::Sent),
+            &muted
+        ));
+        assert!(!super::inbox_is_muted(
+            &Mailbox::Unified(crate::ui::Standard::Inbox),
+            &muted
+        ));
     }
 
     #[test]
