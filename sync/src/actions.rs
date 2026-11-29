@@ -12,8 +12,8 @@ use mailrs_domain::{AccountId, Applied, EpochMillis, FlagColor, Folder, MailSet,
 use mailrs_store::reminders::{self, Reminder};
 use mailrs_store::{Db, flags, follow_ups, labels, messages, threads};
 
-use crate::account::carry::CopyOut;
 use crate::account::Snapshot;
+use crate::account::carry::CopyOut;
 use crate::mailbox::Mailbox;
 use crate::ops::undo_ops;
 use crate::{
@@ -21,10 +21,10 @@ use crate::{
     Permitted, SyncEngine, SyncError, TriageAction,
 };
 
+pub(crate) mod carry;
 mod categorize;
 mod labelling;
 mod returning;
-pub(crate) mod carry;
 mod smart_trash;
 
 pub use categorize::Categorized;
@@ -135,10 +135,9 @@ impl MailAction {
             MailAction::Mute { muted: false } => TriageAction::Unmute.describe(),
             MailAction::Label { .. } => gettext("Change labels"),
             MailAction::DismissFollowUp => gettext("Dismiss Follow-Up"),
-            MailAction::MoveTo { at } => fill(
-                &gettext("Move to {mailbox}"),
-                &[("mailbox", &at.title())],
-            ),
+            MailAction::MoveTo { at } => {
+                fill(&gettext("Move to {mailbox}"), &[("mailbox", &at.title())])
+            }
         }
     }
 }
@@ -244,6 +243,8 @@ pub(crate) struct Staged {
     pub(crate) account_id: AccountId,
     pub(crate) snapshot: Snapshot,
     pub(crate) undo: Vec<MailOp>,
+    /// The folder the snapshot listed, where the action left all of it.
+    pub(crate) place: MailSet,
 }
 
 /// One target the action changed, and how to take that change back.
@@ -511,8 +512,18 @@ impl<A: Accounts> MailActions<A> {
         &self,
         account_id: AccountId,
     ) -> Result<Permitted<crate::Emptied>, SyncError> {
+        self.empty_role(account_id, Role::Trash).await
+    }
+
+    /// Erases every message in this account's `role` mailbox (Trash or
+    /// Spam) after the caller confirms.
+    pub async fn empty_role(
+        &self,
+        account_id: AccountId,
+        role: Role,
+    ) -> Result<Permitted<crate::Emptied>, SyncError> {
         self.sync(account_id)?
-            .empty_trash(|outcome| self.forget_erased(outcome))
+            .empty_role(role, |outcome| self.forget_erased(outcome))
             .await
     }
 
@@ -521,9 +532,18 @@ impl<A: Accounts> MailActions<A> {
         &self,
         accounts: &[AccountId],
     ) -> Vec<Result<Permitted<crate::Emptied>, SyncError>> {
+        self.empty_roles(accounts, Role::Trash).await
+    }
+
+    /// As [`Self::empty_trashes`], for the `role` mailbox.
+    pub async fn empty_roles(
+        &self,
+        accounts: &[AccountId],
+        role: Role,
+    ) -> Vec<Result<Permitted<crate::Emptied>, SyncError>> {
         let mut results = Vec::with_capacity(accounts.len());
         for account in accounts {
-            results.push(self.empty_trash(*account).await);
+            results.push(self.empty_role(*account, role).await);
         }
         results
     }
@@ -863,7 +883,7 @@ impl<A: Accounts> MailActions<A> {
                     message_id: Some(r.id),
                 })
                 .collect();
-            let (targets, left) = self.split_left_inbox(targets).await;
+            let (targets, left) = self.split_left(targets, &staged.place).await;
             if let Some(target) = left.into_iter().next() {
                 moved.get_or_insert(Failure {
                     target,
@@ -895,13 +915,18 @@ impl<A: Accounts> MailActions<A> {
         outcome.failed.extend(failed);
     }
 
-    /// Splits staged targets into those still in the inbox and those the
-    /// store shows outside it. The snapshot listed inbox mail, so the inbox
-    /// is where the action left all of it, and mail that went elsewhere
+    /// Splits staged targets into those still in `place` and those the
+    /// store shows outside it. The snapshot listed mail of that folder, so
+    /// it is where the action left all of it, and mail that went elsewhere
     /// since is left alone as `moved` leaves it. A message the store does
     /// not hold, or a store that cannot be read, counts as still there.
-    async fn split_left_inbox(&self, targets: Vec<Target>) -> (Vec<Target>, Vec<Target>) {
+    async fn split_left(
+        &self,
+        targets: Vec<Target>,
+        place: &MailSet,
+    ) -> (Vec<Target>, Vec<Target>) {
         let checking = targets.clone();
+        let place = place.clone();
         let split = self
             .db
             .read(move |c| {
@@ -912,7 +937,7 @@ impl<A: Accounts> MailActions<A> {
                     let gone = messages::thread_messages(c, target.account_id, &target.thread_id)?
                         .iter()
                         .find(|m| m.id == id)
-                        .is_some_and(|m| !m.in_role(Role::Inbox));
+                        .is_some_and(|m| !m.in_set(&place));
                     if gone {
                         left.push(target);
                     } else {

@@ -90,6 +90,7 @@ mod spaces;
 mod storage;
 mod thread;
 mod translation;
+mod read_folder;
 mod trash;
 mod triage;
 mod undo_send;
@@ -3622,6 +3623,7 @@ impl MainWindow {
         self.install_outbox_actions(&self.actions, &view);
         self.install_main_actions();
         self.install_empty_trash();
+        self.install_read_folder();
         let remind_at = gio::SimpleAction::new("remind-at", Some(glib::VariantTy::INT64));
         let weak = Rc::downgrade(self);
         remind_at.connect_activate(move |_, parameter| {

@@ -30,15 +30,18 @@ impl Emptied {
 }
 
 impl AccountSync {
-    pub(crate) async fn empty_trash(
+    /// Erases every message of the mailbox that plays `role`, Trash or
+    /// Spam. The names below say `trash` for the mailbox being emptied.
+    pub(crate) async fn empty_role(
         &self,
+        role: Role,
         mut finished: impl FnMut(&Outcome) + Send,
     ) -> Result<Permitted<Emptied>, SyncError> {
         if !self.mail.capabilities().delete_forever {
             return Err(BackendError::Unsupported.into());
         }
         let moves = self.mail.hold_moves().await;
-        let Some(trash) = self.mail.mailbox_for(Role::Trash) else {
+        let Some(trash) = self.mail.mailbox_for(role) else {
             return Ok(Permitted::Done(Emptied::default()));
         };
         let snapshot = Arc::new(Snapshot::new()?);
