@@ -1,7 +1,7 @@
 //! App preferences, kept in `~/.config/penguin-mail/settings.toml`. Sync options
 //! stay in `config.toml`, which the command-line tool reads too.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use mailrs_domain::Category;
@@ -127,6 +127,9 @@ pub struct Settings {
     /// whether the account was full then. One stays down until the
     /// account's level changes.
     pub storage_dismissed: BTreeMap<String, bool>,
+    /// Senders whose "This message is from a mailing list" band the person
+    /// hid, as lower-case addresses. Unsubscribe stays in the sender menu.
+    pub hidden_list_notices: BTreeSet<String>,
     /// Send-as addresses keyed by the account's own address. Gmail refreshes
     /// its list in the background; SMTP accounts keep the owner's choices.
     pub send_as: BTreeMap<String, Vec<crate::compose::SendAsAddress>>,
@@ -162,6 +165,9 @@ pub struct Settings {
     /// Preferred pane widths in pixels; absent keeps the responsive defaults.
     pub mailbox_width: Option<i32>,
     pub message_list_width: Option<i32>,
+    /// The main window's size and whether it was maximized when it closed;
+    /// absent opens at the default size.
+    pub window_size: Option<WindowSize>,
     /// The view the calendar shows: a day, a week, a month or the agenda.
     pub calendar_view: CalendarView,
     /// Show events the person said No to, faded and struck through,
@@ -566,6 +572,7 @@ impl Default for Settings {
             spell_words: Vec::new(),
             last_sender: BTreeMap::new(),
             storage_dismissed: BTreeMap::new(),
+            hidden_list_notices: BTreeSet::new(),
             send_as: BTreeMap::new(),
             send_as_checked: BTreeMap::new(),
             compose_format: ComposeFormat::Rich,
@@ -582,6 +589,7 @@ impl Default for Settings {
             space: Space::Mail,
             mailbox_width: None,
             message_list_width: None,
+            window_size: None,
             calendar_view: CalendarView::Week,
             show_declined_events: false,
             show_contact_birthdays: false,
@@ -592,6 +600,31 @@ impl Default for Settings {
             folded_calendar_accounts: Vec::new(),
             muted_calendars: Vec::new(),
         }
+    }
+}
+
+/// What the main window remembers between starts. The position is left out:
+/// Wayland gives an app no way to place its window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowSize {
+    pub width: i32,
+    pub height: i32,
+    pub maximized: bool,
+}
+
+impl WindowSize {
+    /// The window opens at least this big: its own width and height request.
+    pub const LEAST: (i32, i32) = (360, 480);
+
+    /// The size to open at: this one, cut down to fit the monitor so a
+    /// window saved on a large screen is not larger than a small one, and
+    /// never below [`WindowSize::LEAST`].
+    pub fn fit(self, monitor: (i32, i32)) -> (i32, i32) {
+        let (least_width, least_height) = Self::LEAST;
+        (
+            self.width.min(monitor.0).max(least_width),
+            self.height.min(monitor.1).max(least_height),
+        )
     }
 }
 

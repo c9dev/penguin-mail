@@ -409,6 +409,14 @@ impl OpenThread {
         .map(|_| (target, &**body))
     }
 
+    /// The lower-case address of the sender the list band speaks for,
+    /// when the message has one.
+    pub fn list_sender(&self) -> Option<String> {
+        let (meta, _) = self.list_unsubscribe()?;
+        let email = meta.from.as_ref()?.email.trim().to_lowercase();
+        Some(email).filter(|e| !e.is_empty())
+    }
+
     /// Takes in the thread's messages as the store now has them, and
     /// answers with the ids whose bodies are still missing. A message that
     /// was not here before and arrived unread opens, since the reader has

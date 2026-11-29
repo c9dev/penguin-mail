@@ -93,6 +93,8 @@ pub enum Change {
         column: super::MailColumn,
         width: i32,
     },
+    /// The main window's size, saved as it closes.
+    WindowSize(super::WindowSize),
     /// The grid the calendar shows.
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
@@ -213,6 +215,10 @@ pub enum Change {
         account: String,
         full: Option<bool>,
     },
+    /// Hides the mailing list band for mail from this sender.
+    HideListNotice {
+        email: String,
+    },
     /// The dictionaries to check an account's mail against. Empty follows
     /// the desktop's locale.
     SpellLanguages {
@@ -301,6 +307,7 @@ impl Change {
                     super::MailColumn::Messages => settings.message_list_width = width,
                 }
             }
+            Change::WindowSize(size) => settings.window_size = Some(size),
             Change::Threading(on) => settings.threading = on,
             Change::PullToRefresh(on) => settings.pull_to_refresh = on,
             Change::MarkRead(when) => settings.mark_read = when,
@@ -509,6 +516,12 @@ impl Change {
                     settings.storage_dismissed.remove(&account.to_lowercase());
                 }
             },
+            Change::HideListNotice { email } => {
+                let email = email.trim().to_lowercase();
+                if !email.is_empty() {
+                    settings.hidden_list_notices.insert(email);
+                }
+            }
             Change::SpellLanguages { account, languages } => {
                 let key = account.to_lowercase();
                 if languages.is_empty() {
@@ -706,6 +719,7 @@ settable! {
         // window's memory of the person's own clicks.
         mailbox_width,
         message_list_width,
+        window_size,
         calendar_view,
         last_calendar_account,
         folded_calendar_accounts,
@@ -752,6 +766,9 @@ settable! {
         last_sender,
         // Which storage banners the person took down is their own click.
         storage_dismissed,
+        // Hiding the band is a click on the band; the assistant has no
+        // way to see which senders it would hide for.
+        hidden_list_notices,
         last_update_check,
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
@@ -841,12 +858,15 @@ pub enum Effect {
     /// conversation's card reads.
     Translation,
     Toolbar,
+    /// Which senders' mailing list band is hidden, which the open
+    /// conversation's band reads.
+    ListNotices,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 17] = [
+    pub const ALL: [Effect; 18] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Accounts,
@@ -864,6 +884,7 @@ impl Effect {
         Effect::Calendar,
         Effect::Translation,
         Effect::Toolbar,
+        Effect::ListNotices,
     ];
 }
 
@@ -983,6 +1004,7 @@ impl Effects {
             spell_words,
             last_sender,
             storage_dismissed,
+            hidden_list_notices,
             send_as,
             send_as_checked,
             compose_format,
@@ -999,6 +1021,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            window_size,
             calendar_view,
             show_declined_events,
             show_contact_birthdays,
@@ -1073,6 +1096,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            window_size,
             calendar_view,
             // The grid and the free-time tool read this as they need it,
             // so changing it saves the file and stops there too.
@@ -1127,6 +1151,7 @@ impl Effects {
                         != (before.ai.provider, before.ai.model_on(before.ai.provider))
                 }
                 Effect::Toolbar => *toolbar != before.toolbar,
+                Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -1191,6 +1216,36 @@ mod tests {
                 vec![Effect::RowAppearance]
             );
         }
+    }
+
+    #[test]
+    fn the_window_size_round_trips_without_refreshing_mail() {
+        use crate::settings::{Settings, WindowSize};
+        let size = WindowSize {
+            width: 1100,
+            height: 700,
+            maximized: true,
+        };
+        let mut settings = Settings::default();
+        assert_eq!(settings.window_size, None);
+        let effects = super::Change::WindowSize(size).apply(&mut settings);
+        assert!(effects.is_empty());
+        let saved: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(saved.window_size, Some(size));
+    }
+
+    #[test]
+    fn a_remembered_window_is_cut_to_the_monitor_and_not_below_its_least() {
+        use crate::settings::WindowSize;
+        let size = |width, height| WindowSize {
+            width,
+            height,
+            maximized: false,
+        };
+        assert_eq!(size(1320, 840).fit((1920, 1080)), (1320, 840));
+        assert_eq!(size(2400, 1300).fit((1366, 768)), (1366, 768));
+        assert_eq!(size(10, 10).fit((1366, 768)), WindowSize::LEAST);
+        assert_eq!(size(2400, 1300).fit((i32::MAX, i32::MAX)), (2400, 1300));
     }
 
     #[test]
@@ -1356,6 +1411,25 @@ mod tests {
         let effects = Change::ReadReceipts(ReadReceipts::Never).apply(&mut settings);
         assert_eq!(settings.read_receipts, ReadReceipts::Never);
         assert!(effects.is_empty(), "the next message opened reads it");
+    }
+
+    #[test]
+    fn a_hidden_list_notice_is_kept_by_lower_case_sender() {
+        let mut settings: Settings = toml::from_str("threading = true\n").unwrap();
+        assert!(
+            settings.hidden_list_notices.is_empty(),
+            "an older file has none"
+        );
+        Change::HideListNotice {
+            email: " News@List.example ".into(),
+        }
+        .apply(&mut settings);
+        Change::HideListNotice { email: " ".into() }.apply(&mut settings);
+        let read: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(
+            read.hidden_list_notices.iter().collect::<Vec<_>>(),
+            ["news@list.example"]
+        );
     }
 
     #[test]
@@ -1851,6 +1925,7 @@ mod tests {
         after.week_start = mailrs_domain::calendar::week::WeekStart::Monday;
         after.never_translate = vec!["pt".into()];
         after.toolbar = Some(vec![]);
+        after.hidden_list_notices.insert("news@list.example".into());
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -2027,6 +2102,9 @@ mod tests {
             Change::NeverTranslate {
                 language: "pt".into(),
                 never: true,
+            },
+            Change::HideListNotice {
+                email: "news@list.example".into(),
             },
         ];
         let mut seen: Vec<Effect> = Vec::new();
