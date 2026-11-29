@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Sort the message list by date, sender or subject, either way round, from the button beside Filter in the list header. The choice stays for every mailbox, and server-listed views such as search and smart mailboxes keep their own order.
 - Contacts is a third mode beside Mail and Calendar: one row per person across your accounts, VIPs and groups, people found only in mail, and duplicates you can merge within an account or link across accounts, with Undo for each change. You can add, edit and delete contacts with their groups, birthdays, addresses, websites, notes, custom fields and photos.
 - Accounts with no contacts server, such as plain IMAP and POP3, keep their contacts on this computer, and a Google account linked through GNOME Online Accounts reads its contacts over Google's CardDAV.
 - Turn Off Contacts for one account from its row or from the foot of its list. The app asks first, names the account, and offers Undo. Google accounts read through CardDAV keep their groups on this computer, because Google drops them, and keep a birthday without a year.

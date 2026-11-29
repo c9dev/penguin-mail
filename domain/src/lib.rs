@@ -568,6 +568,81 @@ impl ListFilter {
     }
 }
 
+/// What a mailbox list sorts on.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum SortBy {
+    #[default]
+    Date,
+    From,
+    Subject,
+}
+
+/// How a stored mailbox is ordered. `reversed` puts the other end first:
+/// oldest instead of newest, or Z to A instead of A to Z. Keeping the
+/// flag, not a direction, means changing the field keeps the choice
+/// "first option" or "second option" under Order.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ListSort {
+    pub by: SortBy,
+    pub reversed: bool,
+}
+
+impl ListSort {
+    /// Newest first, the order every list had before sorting existed.
+    pub fn is_default(self) -> bool {
+        self == ListSort::default()
+    }
+
+    /// Whether the first row has the largest key: newest first, or Z to A.
+    pub fn descending(self) -> bool {
+        (self.by == SortBy::Date) != self.reversed
+    }
+
+    /// Whether ties on the key go by ascending account and id. Reversing
+    /// the list reverses its ties too, so the store can read the date
+    /// index backwards and compare the text orders as one row value.
+    pub fn ids_ascending(self) -> bool {
+        !self.reversed
+    }
+
+    /// The row's sort key for the text orders: the text in lowercase,
+    /// compared as UTF-8 bytes. "Ana" and "ana" tie, but an accented
+    /// letter sorts after "z": "élia" comes after "zed".
+    pub fn text(self, row: &ThreadSummary) -> String {
+        match self.by {
+            SortBy::Date => String::new(),
+            SortBy::From => row.from.to_lowercase(),
+            SortBy::Subject => row.subject.to_lowercase(),
+        }
+    }
+
+    /// Where `a` sits against `b` in a list in this order, ties broken
+    /// as the store breaks them.
+    pub fn cmp(self, a: &ThreadSummary, b: &ThreadSummary) -> std::cmp::Ordering {
+        let id = |row: &ThreadSummary| row.message_id.clone().unwrap_or_else(|| row.id.clone());
+        let key = match self.by {
+            SortBy::Date => a.last_message_at.cmp(&b.last_message_at),
+            _ => self.text(a).cmp(&self.text(b)),
+        };
+        let key = if self.descending() {
+            key.reverse()
+        } else {
+            key
+        };
+        let ids = a
+            .account_id
+            .cmp(&b.account_id)
+            .then_with(|| id(a).cmp(&id(b)));
+        key.then(if self.ids_ascending() {
+            ids
+        } else {
+            ids.reverse()
+        })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Attachment {
     pub part_id: String,

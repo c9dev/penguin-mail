@@ -165,6 +165,10 @@ pub struct Settings {
     /// Preferred pane widths in pixels; absent keeps the responsive defaults.
     pub mailbox_width: Option<i32>,
     pub message_list_width: Option<i32>,
+    /// The order of the message list, for every mailbox the store lists.
+    /// One choice for all of them: a per-mailbox key would have to survive
+    /// an account signing in again under a new id.
+    pub list_sort: mailrs_domain::ListSort,
     /// The main window's size and whether it was maximized when it closed;
     /// absent opens at the default size.
     pub window_size: Option<WindowSize>,
@@ -589,6 +593,7 @@ impl Default for Settings {
             space: Space::Mail,
             mailbox_width: None,
             message_list_width: None,
+            list_sort: mailrs_domain::ListSort::default(),
             window_size: None,
             calendar_view: CalendarView::Week,
             show_declined_events: false,
@@ -1424,6 +1429,23 @@ mod tests {
         assert!(!read.threading);
         let written = toml::to_string(&read).expect("settings serialise");
         assert!(!written.contains("offered_to_gnome"), "{written}");
+    }
+
+    #[test]
+    fn the_list_order_survives_the_settings_file() {
+        use mailrs_domain::{ListSort, SortBy};
+        let sort = ListSort {
+            by: SortBy::Subject,
+            reversed: true,
+        };
+        let mut settings = Settings::default();
+        assert!(settings.list_sort.is_default());
+        Change::ListSort(sort).apply(&mut settings);
+        let written = toml::to_string(&settings).expect("settings serialise");
+        let read: Settings = toml::from_str(&written).expect("and come back");
+        assert_eq!(read.list_sort, sort);
+        let old: Settings = toml::from_str("threading = false\n").expect("an old file reads");
+        assert!(old.list_sort.is_default());
     }
 
     #[test]

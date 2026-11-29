@@ -1841,6 +1841,7 @@ impl MainWindow {
             follow_ups: settings.suggest_follow_ups,
             now: chrono::Utc::now().timestamp_millis(),
             limit: None,
+            sort: settings.list_sort,
         })
     }
 

@@ -93,6 +93,8 @@ pub enum Change {
         column: super::MailColumn,
         width: i32,
     },
+    /// How the message list is ordered.
+    ListSort(mailrs_domain::ListSort),
     /// The main window's size, saved as it closes.
     WindowSize(super::WindowSize),
     /// The grid the calendar shows.
@@ -383,6 +385,7 @@ impl Change {
             }
             Change::FlagColor(color) => settings.flag_color = color,
             Change::Space(space) => settings.space = space,
+            Change::ListSort(sort) => settings.list_sort = sort,
             Change::CalendarView(view) => settings.calendar_view = view,
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
             Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
@@ -719,6 +722,7 @@ settable! {
         // window's memory of the person's own clicks.
         mailbox_width,
         message_list_width,
+        list_sort,
         window_size,
         calendar_view,
         last_calendar_account,
@@ -1021,6 +1025,7 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            list_sort,
             window_size,
             calendar_view,
             show_declined_events,
@@ -1096,6 +1101,8 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            // The list reloads itself when the person picks an order.
+            list_sort,
             window_size,
             calendar_view,
             // The grid and the free-time tool read this as they need it,

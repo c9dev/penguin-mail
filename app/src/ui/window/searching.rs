@@ -19,6 +19,7 @@ use super::listing::{Answer, FollowAccount, Lists, Pane, Work};
 use super::on_screen::{Redraw, Revealed};
 use super::{MainWindow, follows, load_failed};
 use crate::core::Core;
+use crate::settings::Change;
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh};
 
@@ -31,6 +32,15 @@ impl MainWindow {
             if let Some(win) = weak.upgrade() {
                 win.listing.reload();
             }
+        });
+        self.list.sorting.set(self.settings_with(|s| s.list_sort));
+        let weak = Rc::downgrade(self);
+        self.list.sorting.connect_changed(move |sort| {
+            let Some(win) = weak.upgrade() else { return };
+            if let Some(app) = win.app.upgrade() {
+                app.change_settings(Change::ListSort(sort));
+            }
+            win.listing.reload();
         });
         let weak = Rc::downgrade(self);
         self.list.search_entry.connect_changed(move |entry| {
@@ -106,6 +116,7 @@ impl Pane for ListPane {
         for notice in &listing.notices {
             win.toast(notice);
         }
+        win.list.sorting.set_applies(listing.sorted);
         win.list
             .show_more(listing.more && (listing.replace || listing.next.is_some()));
         let rows = win
