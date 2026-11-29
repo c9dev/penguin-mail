@@ -149,13 +149,14 @@ const MENU_SCRIPT: &str = r#"(function () {
     event.preventDefault();
     ask(article, event.clientX, event.clientY);
   }, true);
-  // The visible button opens the menu at itself, below its left edge.
+  // The visible button opens the menu at itself, below its right edge:
+  // it sits at the right of the header, so the menu opens leftwards.
   document.addEventListener('click', function (event) {
     var button = event.target.closest && event.target.closest('.message .menu');
     if (!button) return;
     event.preventDefault();
     var box = button.getBoundingClientRect();
-    ask(messageAt(button), box.left, box.bottom + 2);
+    ask(messageAt(button), box.right, box.bottom + 2);
   });
   window.mailrsMenuKey = function () {
     var article = messageAt(document.activeElement) ||
@@ -995,6 +996,8 @@ impl ConversationView {
         let at = ((x * zoom) as i32, (y * zoom) as i32);
         self.menu_at.set(at);
         self.menu.set_menu_model(Some(model));
+        self.menu
+            .set_halign(opens_towards(at.0, self.webview.widget().width()));
         let rect = gdk::Rectangle::new(at.0, at.1, 1, 1);
         let _ = safe_popup_at(&self.menu, &rect);
     }
@@ -1007,7 +1010,7 @@ impl ConversationView {
         }
         let (x, y) = self.menu_at.get();
         popover.set_has_arrow(false);
-        popover.set_halign(gtk::Align::Start);
+        popover.set_halign(opens_towards(x, self.webview.widget().width()));
         popover.set_parent(&self.webview.widget());
         let rect = gdk::Rectangle::new(x, y, 1, 1);
         let _ = safe_popup_at(popover, &rect);
@@ -2255,9 +2258,27 @@ pub(crate) fn check_custom_theme_accent() {
     );
 }
 
+/// Which way a menu opened at `x` grows: rightwards from a point in the
+/// left half of a view `width` wide, leftwards from one in the right half,
+/// so it stays inside a narrow window instead of running past its edge.
+fn opens_towards(x: i32, width: i32) -> gtk::Align {
+    if x > width / 2 {
+        gtk::Align::End
+    } else {
+        gtk::Align::Start
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::script_id;
+    use super::{opens_towards, script_id};
+
+    #[test]
+    fn a_menu_opened_in_the_right_half_grows_leftwards() {
+        assert_eq!(opens_towards(380, 400), gtk::Align::End);
+        assert_eq!(opens_towards(40, 400), gtk::Align::Start);
+        assert_eq!(opens_towards(200, 400), gtk::Align::Start);
+    }
 
     #[test]
     fn message_scripts_keep_imap_paths_and_quote_special_characters() {
