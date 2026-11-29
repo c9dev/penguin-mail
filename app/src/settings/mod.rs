@@ -192,6 +192,10 @@ pub struct Settings {
     /// The accounts, by lower-case address, whose calendars the calendar
     /// sidebar keeps folded under their heading.
     pub folded_calendar_accounts: Vec<String>,
+    /// The calendars whose event reminders stay down, each as
+    /// [`muted_key`]. A calendar shared with the person is the usual case:
+    /// its events are worth seeing and not worth a notification.
+    pub muted_calendars: Vec<String>,
     /// Before contacts were chosen per account, one switch for all of them.
     /// True folds into `contact_accounts` as every account the first time
     /// the accounts load, and goes back to false.
@@ -594,6 +598,7 @@ impl Default for Settings {
             calendar_clock: CalendarClock::default(),
             last_calendar_account: None,
             folded_calendar_accounts: Vec::new(),
+            muted_calendars: Vec::new(),
         }
     }
 }
@@ -1055,6 +1060,11 @@ fn allowed_tools<'de, D: serde::Deserializer<'de>>(read: D) -> Result<Vec<String
     let mut keys = Vec::<String>::deserialize(read)?;
     keys.retain(|key| key != "shell/run_command");
     Ok(keys)
+}
+
+/// How `muted_calendars` names a calendar: its account's id and its own id.
+pub fn muted_key(account: mailrs_domain::AccountId, calendar: &str) -> String {
+    format!("{account}/{calendar}")
 }
 
 impl Settings {

@@ -31,6 +31,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- Mute the event reminders of one calendar from its menu in the calendar list, for a shared calendar you only want to see.
+- Show Declined Events is in Preferences too, and now also shows canceled events, struck through. Events you answered Maybe have a dashed bar.
 - The mailing list notice has a close button that hides it for that sender. Unsubscribe stays in the message's sender menu.
 - The main window reopens at the size you left it, and maximized if it was, cut down to fit the screen.
 - The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.

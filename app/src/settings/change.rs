@@ -6,7 +6,7 @@
 //! parts of the window that now show something stale. Nothing here touches
 //! GTK, so the rules live under unit tests.
 
-use mailrs_domain::{Category, FlagColor, SmartMailbox};
+use mailrs_domain::{AccountId, Category, FlagColor, SmartMailbox};
 use mailrs_sync::HiddenAddress;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -111,6 +111,12 @@ pub enum Change {
     CalendarAccountFolded {
         email: String,
         folded: bool,
+    },
+    /// Mutes the event reminders of one calendar, or turns them back on.
+    CalendarMuted {
+        account: AccountId,
+        calendar: String,
+        muted: bool,
     },
     /// Folds the old one switch for every account into the per-account
     /// list: all of `emails` when it was on.
@@ -389,6 +395,17 @@ impl Change {
                 settings.folded_calendar_accounts.retain(|e| *e != email);
                 if folded {
                     settings.folded_calendar_accounts.push(email);
+                }
+            }
+            Change::CalendarMuted {
+                account,
+                calendar,
+                muted,
+            } => {
+                let key = super::muted_key(account, &calendar);
+                settings.muted_calendars.retain(|k| *k != key);
+                if muted {
+                    settings.muted_calendars.push(key);
                 }
             }
             Change::Signature { email, text } => settings.set_signature(&email, &text),
@@ -706,6 +723,7 @@ settable! {
         calendar_view,
         last_calendar_account,
         folded_calendar_accounts,
+        muted_calendars,
         toolbar,
         sidebar,
         // How the assistant's pane lays out its own turns belongs with the
@@ -1012,6 +1030,7 @@ impl Effects {
             calendar_clock,
             last_calendar_account,
             folded_calendar_accounts,
+            muted_calendars,
         } = after;
         // These leave the window as it is. The flag colour, the delay before
         // Send commits, and the rest are read when they are needed, so
@@ -1079,7 +1098,6 @@ impl Effects {
             message_list_width,
             window_size,
             calendar_view,
-            show_declined_events,
             // The grid and the free-time tool read this as they need it,
             // so changing it saves the file and stops there too.
             working_hours,
@@ -1089,6 +1107,9 @@ impl Effects {
             // The calendar sidebar folds the account itself as the
             // person clicks its heading.
             folded_calendar_accounts,
+            // The reminder scheduler reads this on each check, and the
+            // calendar sidebar redraws its own rows.
+            muted_calendars,
         );
         let smart_changed = *smart_mailboxes != before.smart_mailboxes;
         let colors_changed = *account_colors != before.account_colors;
@@ -1141,6 +1162,7 @@ impl Effects {
                     *week_start != before.week_start
                         || *calendar_clock != before.calendar_clock
                         || *show_contact_birthdays != before.show_contact_birthdays
+                        || *show_declined_events != before.show_declined_events
                 }
                 Effect::Translation => {
                     *never_translate != before.never_translate || ai.language != before.ai.language
@@ -1597,6 +1619,39 @@ mod tests {
     }
 
     #[test]
+    fn muting_a_calendar_is_remembered_once_and_turned_back_on() {
+        let mut settings = Settings::default();
+        for muted in [true, true] {
+            Change::CalendarMuted {
+                account: 3,
+                calendar: "Shared".into(),
+                muted,
+            }
+            .apply_to(&mut settings);
+        }
+        assert_eq!(settings.muted_calendars, vec!["3/Shared".to_string()]);
+        Change::CalendarMuted {
+            account: 3,
+            calendar: "Shared".into(),
+            muted: false,
+        }
+        .apply_to(&mut settings);
+        assert!(settings.muted_calendars.is_empty());
+    }
+
+    #[test]
+    fn showing_declined_events_redraws_the_calendar() {
+        let mut settings = Settings::default();
+        assert_eq!(
+            Change::ShowDeclinedEvents(true)
+                .apply(&mut settings)
+                .iter()
+                .collect::<Vec<_>>(),
+            vec![Effect::Calendar]
+        );
+    }
+
+    #[test]
     fn a_folded_calendar_account_is_remembered_by_address() {
         let mut settings = Settings::default();
         Change::CalendarAccountFolded {
@@ -1668,7 +1723,11 @@ mod tests {
             Change::UpdateAnnounced("0.2.0".into()),
             Change::Space(crate::settings::Space::Calendar),
             Change::CalendarView(crate::settings::CalendarView::Day),
-            Change::ShowDeclinedEvents(true),
+            Change::CalendarMuted {
+                account: 1,
+                calendar: "work".into(),
+                muted: true,
+            },
             Change::SkillEnabled {
                 id: "claude-code/pdf".into(),
                 on: true,
