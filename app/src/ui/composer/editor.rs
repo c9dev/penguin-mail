@@ -1336,7 +1336,7 @@ impl Editor {
             };
             match depth {
                 0 => lines.push(text),
-                depth => lines.push(format!("{}{text}", crate::richtext::quote_marks(depth))),
+                depth => lines.push(format!("{}{text}", mailrs_client::richtext::quote_marks(depth))),
             }
             if quoted && line >= signature_end {
                 break;

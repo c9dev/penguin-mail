@@ -404,7 +404,7 @@ fn depth(quote: usize) -> u8 {
 }
 
 /// The quote marks that start a line `depth` quotes deep.
-pub(crate) fn quote_marks(depth: u8) -> String {
+pub fn quote_marks(depth: u8) -> String {
     "> ".repeat(depth as usize)
 }
 
