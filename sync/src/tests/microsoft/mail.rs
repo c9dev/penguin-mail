@@ -434,3 +434,36 @@ async fn a_microsoft_account_offers_folders_tags_and_focus() {
     assert!(offers.calendar && offers.contacts && offers.rules && offers.auto_reply);
     assert!(!offers.event_files && !offers.moves_events && offers.calendar_list);
 }
+
+/// Microsoft answers 403 for one quarantined message. The sync keeps the
+/// others instead of asking the person for more access.
+#[tokio::test]
+async fn one_refused_message_does_not_stop_the_sync() {
+    let h = outlook().await;
+    let inbox = h.fake.folder_id("inbox");
+    let first = h.fake.deliver(&inbox, fresh());
+    h.bootstrap_all().await;
+    let (bad, good) = (
+        h.fake.deliver(&inbox, fresh()),
+        h.fake.deliver(&inbox, fresh()),
+    );
+    h.fake.forbid(&bad);
+    h.look().await;
+    assert!(h.stored(&first).await && h.stored(&good).await);
+    assert!(!h.stored(&bad).await);
+    // The refused message leaving the folder is asked about too.
+    h.fake.move_message(&first, &h.fake.folder_id("archive"));
+    h.fake.forbid(&first);
+    h.fake.delete(&good);
+    h.look().await;
+}
+
+#[tokio::test]
+async fn a_refused_body_is_that_messages_error_not_a_permission_request() {
+    use crate::BackendError;
+    let h = outlook().await;
+    let id = h.fake.deliver(&h.fake.folder_id("inbox"), fresh());
+    h.fake.forbid(&id);
+    let err = h.sync.services().mail.fetch_raw(&[id]).await.unwrap_err();
+    assert!(matches!(err, BackendError::Refused(_)), "{err:?}");
+}

@@ -24,6 +24,22 @@ const MOST_IN_THREAD: usize = 500;
 /// The most ids a window or inbox listing returns.
 const MOST_IDS: usize = 20_000;
 
+/// Microsoft answers 403 for one message it quarantined, while the rest of
+/// the account stays readable. The sync leaves that message out; failing
+/// would show the account-wide "needs more access" banner.
+pub(super) fn skipped(code: &str) {
+    tracing::warn!(code, "Microsoft refused one message; leaving it out");
+}
+
+/// A fetch of one message's own content: a 403 there is that message's, not
+/// the account's, so it says so instead of asking for more access.
+fn for_message(err: GraphError) -> BackendError {
+    match err {
+        GraphError::AccessDenied { .. } => BackendError::Refused(err.to_string()),
+        other => backend(other),
+    }
+}
+
 fn address(recipient: &Recipient) -> Option<Address> {
     let email = recipient.email_address.address.clone()?;
     Some(Address {
@@ -118,6 +134,7 @@ impl<G: GraphApi> Microsoft<G> {
             match answer {
                 Ok(message) => found.metas.push(self.meta_of(&message)),
                 Err(GraphError::NotFound) => found.gone.push(id),
+                Err(GraphError::AccessDenied { code }) => skipped(&code),
                 Err(err) => return Err(backend(err)),
             }
         }
@@ -318,7 +335,7 @@ impl<G: GraphApi> Microsoft<G> {
                 .graph()
                 .raw(id, RAW_FETCH_LIMIT)
                 .await
-                .map_err(backend)?;
+                .map_err(for_message)?;
             raws.push(RawMessage {
                 id: id.clone(),
                 bytes,
@@ -331,7 +348,7 @@ impl<G: GraphApi> Microsoft<G> {
     /// numbers a multipart message: the body "1", each file after it "2",
     /// "3" and on, in Graph's order. The files' bytes come one at a time.
     pub(super) async fn structure(&self, id: &str) -> Result<Parts, BackendError> {
-        let got = self.graph().body(id).await.map_err(backend)?;
+        let got = self.graph().body(id).await.map_err(for_message)?;
         let text_type = match got.body.content_type.as_str() {
             "html" => "text/html",
             _ => "text/plain",
@@ -381,6 +398,6 @@ impl<G: GraphApi> Microsoft<G> {
         self.graph()
             .attachment(id, &attachment, PART_LIMIT)
             .await
-            .map_err(backend)
+            .map_err(for_message)
     }
 }

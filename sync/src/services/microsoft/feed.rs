@@ -320,6 +320,7 @@ impl<G: GraphApi> Microsoft<G> {
                     changes.extend(self.restated(&message, &now_in));
                 }
                 Err(GraphError::NotFound) => changes.push(RemoteChange::Deleted { id }),
+                Err(GraphError::AccessDenied { code }) => super::fetch::skipped(&code),
                 Err(err) => return Err(backend(err)),
             }
         }

@@ -158,6 +158,12 @@ impl FakeGraph {
         });
     }
 
+    /// Makes every read of `id` answer 403, as Microsoft does for a message
+    /// it quarantined.
+    pub fn forbid(&self, id: &str) {
+        self.with(|s| s.forbidden.insert(id.to_string()));
+    }
+
     /// Erases a message for good, as another client's Delete Forever does.
     pub fn delete(&self, id: &str) {
         self.with(|s| {
@@ -328,6 +334,11 @@ fn file_message(s: &mut GraphState, folder: &str, raw: Vec<u8>, draft: bool) -> 
 }
 
 fn held<'a>(s: &'a GraphState, id: &str) -> Answer<&'a FakeMessage> {
+    if s.forbidden.contains(id) {
+        return Err(GraphError::AccessDenied {
+            code: "ErrorAccessDenied".into(),
+        });
+    }
     s.messages.get(id).ok_or(GraphError::NotFound)
 }
 

@@ -119,6 +119,8 @@ pub struct GraphState {
     pub mail_log: Vec<Logged>,
     /// The ids of each metadata fetch, one entry a call.
     pub meta_fetches: Vec<Vec<String>>,
+    /// Messages Microsoft answers 403 for, as one it quarantined.
+    pub forbidden: std::collections::HashSet<String>,
     /// The most messages one listing page holds, below what was asked, as
     /// Graph may answer a short page with a next link.
     pub listing_page: Option<usize>,
