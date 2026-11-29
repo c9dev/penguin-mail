@@ -6950,7 +6950,7 @@ msgid ""
 msgstr ""
 "すべての端末の Google カレンダー一覧から除きます。後で再び購読できます。"
 
-#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2160
+#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2162
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "購読を解除"
@@ -9230,23 +9230,23 @@ msgstr "既読にする（U）"
 msgid "Mark as Unread (U)"
 msgstr "未読にする（U）"
 
-#: app/src/ui/conversation.rs:2155
+#: app/src/ui/conversation.rs:2157
 msgid "This message is from a mailing list"
 msgstr "このメッセージはメーリングリストから届きました"
 
-#: app/src/ui/conversation.rs:2165
+#: app/src/ui/conversation.rs:2167
 msgid "Hide for This Sender"
 msgstr "この送信者では非表示にする"
 
-#: app/src/ui/conversation.rs:2169
+#: app/src/ui/conversation.rs:2173
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "この送信者のメーリングリストの通知を非表示にする"
 
-#: app/src/ui/conversation.rs:2230
+#: app/src/ui/conversation.rs:2235
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2247 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2252 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "フラグを解除"
 

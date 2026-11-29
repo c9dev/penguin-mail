@@ -6753,7 +6753,7 @@ msgid ""
 "subscribe to it again later."
 msgstr "所有设备的 Google 日历列表都会移除此日历。之后仍可重新订阅。"
 
-#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2160
+#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2162
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "取消订阅"
@@ -8996,23 +8996,23 @@ msgstr "标记为已读（U）"
 msgid "Mark as Unread (U)"
 msgstr "标记为未读（U）"
 
-#: app/src/ui/conversation.rs:2155
+#: app/src/ui/conversation.rs:2157
 msgid "This message is from a mailing list"
 msgstr "此邮件来自邮件群组"
 
-#: app/src/ui/conversation.rs:2165
+#: app/src/ui/conversation.rs:2167
 msgid "Hide for This Sender"
 msgstr "对此发件人隐藏"
 
-#: app/src/ui/conversation.rs:2169
+#: app/src/ui/conversation.rs:2173
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "对此发件人隐藏邮件列表提示"
 
-#: app/src/ui/conversation.rs:2230
+#: app/src/ui/conversation.rs:2235
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}（Ctrl+Alt+{number}）"
 
-#: app/src/ui/conversation.rs:2247 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2252 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "清除标记"
 

@@ -7132,7 +7132,7 @@ msgstr ""
 "Sale de tu lista de calendarios de Google Calendar en todos los "
 "dispositivos. Puedes volver a suscribirte más tarde."
 
-#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2160
+#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2162
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Cancelar suscripción"
@@ -9450,23 +9450,23 @@ msgstr "Marcar como leído (U)"
 msgid "Mark as Unread (U)"
 msgstr "Marcar como no leído (U)"
 
-#: app/src/ui/conversation.rs:2155
+#: app/src/ui/conversation.rs:2157
 msgid "This message is from a mailing list"
 msgstr "Este mensaje es de una lista de correo"
 
-#: app/src/ui/conversation.rs:2165
+#: app/src/ui/conversation.rs:2167
 msgid "Hide for This Sender"
 msgstr "Ocultar para este remitente"
 
-#: app/src/ui/conversation.rs:2169
+#: app/src/ui/conversation.rs:2173
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ocultar el aviso de lista de correo para este remitente"
 
-#: app/src/ui/conversation.rs:2230
+#: app/src/ui/conversation.rs:2235
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2247 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2252 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Quitar bandera"
 

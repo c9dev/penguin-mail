@@ -7204,7 +7204,7 @@ msgstr ""
 "Va dispărea din lista de calendare din Google Calendar pe toate "
 "dispozitivele. Vă puteți abona din nou mai târziu."
 
-#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2160
+#: app/src/ui/calendar/manage.rs:380 app/src/ui/conversation.rs:2162
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Dezabonare"
@@ -9549,23 +9549,23 @@ msgstr "Marchează ca citit (U)"
 msgid "Mark as Unread (U)"
 msgstr "Marchează ca necitit (U)"
 
-#: app/src/ui/conversation.rs:2155
+#: app/src/ui/conversation.rs:2157
 msgid "This message is from a mailing list"
 msgstr "Acest mesaj provine de la o listă de discuții"
 
-#: app/src/ui/conversation.rs:2165
+#: app/src/ui/conversation.rs:2167
 msgid "Hide for This Sender"
 msgstr "Ascunde pentru acest expeditor"
 
-#: app/src/ui/conversation.rs:2169
+#: app/src/ui/conversation.rs:2173
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ascunde notificarea listei de corespondență pentru acest expeditor"
 
-#: app/src/ui/conversation.rs:2230
+#: app/src/ui/conversation.rs:2235
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2247 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2252 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Elimină stegulețul"
 
