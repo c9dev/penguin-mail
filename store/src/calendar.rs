@@ -1346,17 +1346,21 @@ pub fn enqueue_after(
                 return waited(seq);
             }
             (ChangeKind::Save, ChangeKind::Create | ChangeKind::Save) => {
-                // The editor never offers a meeting on an existing event,
-                // so an edit before the create synced would otherwise
-                // drop the Teams meeting the create asked for.
+                // An event read back before its create synced shows no
+                // meeting yet, so an edit then would drop the Teams or Meet
+                // meeting the create asked for.
                 let queued: Option<String> = conn.query_row(
                     "SELECT body FROM calendar_changes WHERE seq = ?1",
                     params![seq],
                     |row| row.get(0),
                 )?;
-                let teams = queued.is_some_and(|body| parse::<Event>(&body).teams_request);
                 let mut event = event.clone();
-                event.teams_request |= teams;
+                if let Some(queued) = queued.map(|body| parse::<Event>(&body)) {
+                    event.teams_request |= queued.teams_request;
+                    if event.meet_request.is_none() && event.kind.decline().is_none() {
+                        event.meet_request = queued.meet_request;
+                    }
+                }
                 conn.execute(
                     "UPDATE calendar_changes SET body = ?2 WHERE seq = ?1",
                     params![seq, json(&event)],
@@ -3270,18 +3274,21 @@ mod tests {
     }
 
     #[test]
-    fn an_edit_before_the_create_syncs_keeps_its_teams_request() {
+    fn an_edit_before_the_create_syncs_keeps_its_meeting_request() {
         let (conn, id) = store();
         let mut lunch = event("primary", "lunch", MONDAY, 1);
         lunch.teams_request = true;
+        lunch.meet_request = Some("meet-1".into());
         enqueue(&conn, id, ChangeKind::Create, &lunch).unwrap();
         lunch.teams_request = false;
+        lunch.meet_request = None;
         lunch.title = "Late lunch".into();
         enqueue(&conn, id, ChangeKind::Save, &lunch).unwrap();
         let rows = queued(&conn, id).unwrap();
         let body = rows[0].body.as_ref().unwrap();
         assert_eq!(body.title, "Late lunch");
         assert!(body.teams_request);
+        assert_eq!(body.meet_request.as_deref(), Some("meet-1"));
     }
 
     /// Removing an event this computer made
