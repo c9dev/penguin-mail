@@ -56,7 +56,7 @@ app/src/search.rs
 app/src/settings/mod.rs
 app/src/smime.rs
 client/src/templates.rs
-app/src/translation.rs
+client/src/translation.rs
 app/src/tray.rs
 app/src/tray/windows.rs
 app/src/ui/about.rs

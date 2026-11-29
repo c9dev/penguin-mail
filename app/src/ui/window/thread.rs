@@ -595,7 +595,7 @@ impl Effects for Ports {
             self.core
                 .call(async move {
                     let pieces: Vec<&str> = pieces.iter().map(String::as_str).collect();
-                    translation::ask(config, &into, &pieces, reasoning)
+                    mailrs_client::translation::ask(config, &into, &pieces, reasoning)
                         .await
                         .map_err(anyhow::Error::msg)
                 })

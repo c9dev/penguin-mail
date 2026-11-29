@@ -15,6 +15,9 @@ fake = []
 [dependencies]
 mailrs-domain.workspace = true
 mailrs-mime.workspace = true
+# Translating a message asks the model the person chose.
+mailrs-ai.workspace = true
+async-channel.workspace = true
 ammonia.workspace = true
 chrono.workspace = true
 # Calendar words name an event's own time zone beside the desktop's.
@@ -35,3 +38,4 @@ windows = { version = "0.62", features = ["Win32_Globalization"] }
 # Test messages carry Gmail labels the way sync stores them.
 mailrs-gmail.workspace = true
 tokio.workspace = true
+wiremock.workspace = true

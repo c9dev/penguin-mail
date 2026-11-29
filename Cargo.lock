@@ -2789,9 +2789,11 @@ name = "mailrs-client"
 version = "1.0.12"
 dependencies = [
  "ammonia",
+ "async-channel 2.5.0",
  "chrono",
  "chrono-tz",
  "gettext-rs",
+ "mailrs-ai",
  "mailrs-domain",
  "mailrs-gmail",
  "mailrs-mime",
@@ -2803,6 +2805,7 @@ dependencies = [
  "tracing",
  "url",
  "windows",
+ "wiremock",
 ]
 
 [[package]]
