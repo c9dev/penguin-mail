@@ -14,9 +14,9 @@ use super::MainWindow;
 use super::gates::{self, Scene};
 use super::triage::Marks;
 use crate::offered::Filing;
-use crate::open_thread::OpenThread;
 use crate::ui::Mailbox;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::open_thread::OpenThread;
 
 /// The mail an action applies to and where it was picked from.
 #[derive(Debug, Clone, PartialEq, Eq)]

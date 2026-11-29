@@ -25,9 +25,9 @@ use std::sync::Arc;
 
 use mailrs_domain::{AccountId, MessageBody, Target};
 
-use mailrs_client::protection::{Engine, Read};
-pub use mailrs_client::wanted::Answer;
-use mailrs_client::wanted::{Screen, Wanted};
+use crate::protection::{Engine, Read};
+pub use crate::wanted::Answer;
+use crate::wanted::{Screen, Wanted};
 
 #[cfg(test)]
 mod fake;

@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use mailrs_client::render::cards::Card;
+use crate::render::cards::Card;
 use mailrs_domain::MessageBody;
 
 use super::OpenThread;

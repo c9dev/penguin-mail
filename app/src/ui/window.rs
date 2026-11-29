@@ -34,7 +34,6 @@ use crate::app::{App, Signature};
 use crate::assistant::ToolRequest;
 use crate::core::Core;
 use crate::offered::Filing;
-use crate::open_thread::OpenThread;
 use crate::permission::{Occasion, Permission};
 use crate::settings::{Change, Effect, Settings};
 use crate::unread::Counted;
@@ -43,6 +42,7 @@ use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
 use listing::ListingRun;
 use mailrs_client::compose::{self, ReplyKind};
+use mailrs_client::open_thread::OpenThread;
 use on_screen::{OnScreen, Redraw};
 use press::{Press, PressEffects, Pressed, Question};
 use reach::Reach;
@@ -3025,7 +3025,7 @@ impl MainWindow {
         else {
             return;
         };
-        let crate::open_thread::Answering {
+        let mailrs_client::open_thread::Answering {
             account_id,
             target,
             delivered_to,

@@ -7,7 +7,7 @@ use mailrs_domain::{MessageMeta, ReadReport};
 
 use super::OpenThread;
 use super::run::ReceiptCard;
-use mailrs_client::render::Receipt;
+use crate::render::Receipt;
 
 impl OpenThread {
     /// The address `meta` asks a receipt at, when the app would offer one:

@@ -19,7 +19,8 @@ use mailrs_sync::{Told, now_millis};
 use super::MainWindow;
 use crate::permission::{Occasion, Permission};
 use crate::ui::conversation::ConversationView;
-use crate::ui::invitation::{Action, AddTo, Proposal};
+use crate::ui::invitation::{Action, Proposal};
+use mailrs_client::invitation::AddTo;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {

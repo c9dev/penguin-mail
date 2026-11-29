@@ -1,4 +1,4 @@
-//! The window behind the thread run. `crate::open_thread::run` decides
+//! The window behind the thread run. `mailrs_client::open_thread::run` decides
 //! what happens to the thread on screen and when; this file is the adapter
 //! that answers its reads from the window, makes its store and Gmail calls
 //! through the core, and hands its changes to the conversation view.
@@ -25,15 +25,15 @@ use super::pictures::Pictures;
 use super::{BODY_FETCHES, MainWindow, read_cached_body};
 use crate::assistant;
 use crate::core::Core;
-use crate::open_thread::run::{
+use crate::settings::{Feature, MarkRead, ReadReceipts};
+use crate::ui::conversation::ConversationView;
+use mailrs_client::invitation::strip::{self, Strip};
+use mailrs_client::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::run::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
-use crate::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
-use crate::settings::{Feature, MarkRead, ReadReceipts};
-use crate::ui::conversation::ConversationView;
-use crate::ui::invitation::strip::{self, Strip};
-use crate::ui::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
 use mailrs_client::protection::Read;
 use mailrs_client::wanted::Screen;
 
@@ -381,18 +381,20 @@ impl Effects for Ports {
         })
     }
 
-    fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, crate::open_thread::Parsed> {
+    fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, mailrs_client::open_thread::Parsed> {
         Box::pin(async move {
             let shared = Arc::clone(&raw);
             self.core
                 .call(async move {
-                    tokio::task::spawn_blocking(move || crate::open_thread::loose::parse(&shared))
-                        .await
+                    tokio::task::spawn_blocking(move || {
+                        mailrs_client::open_thread::loose::parse(&shared)
+                    })
+                    .await
                 })
                 .await
                 .unwrap_or_else(|err| {
                     tracing::warn!(error = %err, "could not read the message away from the window");
-                    crate::open_thread::loose::parse(&raw)
+                    mailrs_client::open_thread::loose::parse(&raw)
                 })
         })
     }
@@ -657,7 +659,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
         bodies: Vec<(String, std::sync::Arc<mailrs_domain::MessageBody>)>,
-    ) -> Answer<'_, Result<crate::open_thread::run::BookingCards, String>> {
+    ) -> Answer<'_, Result<mailrs_client::open_thread::run::BookingCards, String>> {
         Box::pin(async move {
             // Not connected yet: the cards come once it is.
             let Some(sync) = self.core.account(account_id) else {

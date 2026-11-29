@@ -15,9 +15,9 @@ use mailrs_store::image_senders;
 
 use super::MainWindow;
 use crate::images;
-use crate::open_thread::OpenThread;
 use crate::settings::RemoteImages;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::open_thread::OpenThread;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {

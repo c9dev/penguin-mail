@@ -292,7 +292,7 @@ const ANALYSIS_CONTEXT_BYTES: usize = 64_000;
 
 /// Snapshot only the messages being displayed, without model-directed reads.
 pub fn analysis_context(
-    thread: &crate::open_thread::OpenThread,
+    thread: &mailrs_client::open_thread::OpenThread,
 ) -> Result<AnalysisContext, String> {
     let mut messages = Vec::new();
     let mut truncated = false;
@@ -378,7 +378,7 @@ mod tests {
             }))
             .unwrap()
         };
-        let mut thread = crate::open_thread::OpenThread::new(
+        let mut thread = mailrs_client::open_thread::OpenThread::new(
             &Target::thread(1, "thread"),
             "Subject".into(),
             vec![message("shown"), message("other")],
@@ -409,7 +409,7 @@ mod tests {
     #[test]
     fn analysis_bounds_long_bodies_and_serialized_conversations() {
         use mailrs_domain::{MessageBody, MessageMeta, Target};
-        let mut thread = crate::open_thread::OpenThread::new(
+        let mut thread = mailrs_client::open_thread::OpenThread::new(
             &Target::thread(1, "thread"),
             String::new(),
             vec![],

@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use mailrs_client::loose::loose_row;
+use crate::loose::loose_row;
 use mailrs_domain::{AccountId, Memberships, MessageBody, MessageMeta, Target};
 use mailrs_mime::Summary;
 
@@ -137,8 +137,10 @@ impl OpenThread {
     }
 }
 
-#[cfg(test)]
-pub(crate) fn fixture_raw() -> Vec<u8> {
+/// A message with a picture, a file and a message inside it, for tests
+/// that open a loose one.
+#[cfg(any(test, feature = "fake"))]
+pub fn fixture_raw() -> Vec<u8> {
     let inner = concat!(
         "From: Carl <carl@example.com>\r\n",
         "Subject: Inner\r\n",
@@ -192,7 +194,7 @@ pub(crate) fn fixture_raw() -> Vec<u8> {
 mod tests {
     use std::sync::Arc;
 
-    use mailrs_client::loose::loose_id;
+    use crate::loose::loose_id;
 
     use super::*;
     use crate::open_thread::OpenThread;

@@ -11,9 +11,9 @@ use mailrs_store::outbox::Queued;
 use mailrs_sync::{outbox_row, waiting_line};
 
 use super::OpenThread;
-use mailrs_client::compose::{self, Draft};
-use mailrs_client::inline::InlineImage;
-use mailrs_client::protection::opened_body;
+use crate::compose::{self, Draft};
+use crate::inline::InlineImage;
+use crate::protection::opened_body;
 
 /// What the pane says about the queued message it shows, above the
 /// message itself.
@@ -174,8 +174,8 @@ pub(crate) fn draft_to(account_id: mailrs_domain::AccountId, to: &str, words: &s
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::compose::OutgoingAttachment;
     use chrono::TimeZone;
-    use mailrs_client::compose::OutgoingAttachment;
 
     fn now() -> DateTime<Local> {
         Local.timestamp_millis_opt(0).single().expect("a time")

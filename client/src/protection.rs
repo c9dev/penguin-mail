@@ -11,6 +11,7 @@
 
 pub mod draft;
 pub mod remembered;
+pub mod run;
 
 use mail_parser::MessageParser;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
