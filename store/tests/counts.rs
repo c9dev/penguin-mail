@@ -311,10 +311,10 @@ fn folder_badges_count_only_unread_mail_in_the_folder() {
 /// Unread inbox ids leave out read mail, other folders, Trash, Spam and
 /// other accounts, and page by id.
 #[test]
-fn unread_inbox_ids_are_the_unread_inbox_mail_of_one_account() {
+fn unread_ids_in_the_inbox_are_the_unread_inbox_mail_of_one_account() {
     let (conn, a, b) = mixed_mail();
     let ids = |account, after: &str, limit| {
-        threads::unread_inbox_ids(&conn, account, after, limit)
+        threads::unread_ids(&conn, account, &MailSet::Role(Role::Inbox), after, limit)
             .unwrap()
             .into_iter()
             .map(|(_, id)| id)

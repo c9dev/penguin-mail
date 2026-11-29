@@ -303,7 +303,7 @@ impl GmailClient {
                 .query(&[("q", query), ("maxResults", &max_results.to_string())]);
             if let Some(label_id) = label_id {
                 request = request.query(&[("labelIds", label_id)]);
-                if label_id == crate::labels::TRASH {
+                if label_id == crate::labels::TRASH || label_id == crate::labels::SPAM {
                     request = request.query(&[("includeSpamTrash", "true")]);
                 }
             }

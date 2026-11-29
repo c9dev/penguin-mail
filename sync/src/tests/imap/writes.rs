@@ -558,7 +558,11 @@ async fn empty_trash_lists_old_unsynced_mail_and_keeps_the_sent_reply() {
     );
     let h = imap_harness_on(imap, fake_settings()).await;
     h.bootstrap().await;
-    let result = h.sync.empty_trash(|_| {}).await.unwrap();
+    let result = h
+        .sync
+        .empty_role(mailrs_domain::Role::Trash, |_| {})
+        .await
+        .unwrap();
     assert!(
         matches!(result, crate::Permitted::Done(outcome) if outcome.deleted == 1 && outcome.failed == 0)
     );
@@ -573,7 +577,11 @@ async fn empty_trash_resolves_a_message_moved_there_from_the_inbox() {
         .triage_thread(&thread, &TriageAction::Trash)
         .await
         .unwrap();
-    let result = h.sync.empty_trash(|_| {}).await.unwrap();
+    let result = h
+        .sync
+        .empty_role(mailrs_domain::Role::Trash, |_| {})
+        .await
+        .unwrap();
     assert!(
         matches!(result, crate::Permitted::Done(outcome) if outcome.deleted == 1 && outcome.failed == 0)
     );

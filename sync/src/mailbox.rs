@@ -217,6 +217,33 @@ impl Mailbox {
         }
     }
 
+    /// The server folder Mark All as Read can empty of unread mail from this
+    /// row, and its account (`None` for every account): a role mailbox or
+    /// one of the person's own labels and folders. Marks, searches, smart
+    /// mailboxes and All Mail name no one folder to list.
+    pub fn read_all_scope(&self) -> Option<(Option<AccountId>, MailSet)> {
+        let role = |set: MailSet| matches!(set, MailSet::Role(_)).then_some(set);
+        match self {
+            Mailbox::Unified(which) => role(which.set()).map(|set| (None, set)),
+            Mailbox::Standard { account_id, which } => {
+                role(which.set()).map(|set| (Some(*account_id), set))
+            }
+            Mailbox::Label {
+                account_id,
+                label_id,
+                ..
+            } => Some((Some(*account_id), MailSet::Mailbox(label_id.clone()))),
+            Mailbox::Folder { account_id, folder } => match folder {
+                Folder::Archive => Some(Role::Archive),
+                Folder::Junk => Some(Role::Junk),
+                Folder::Trash => Some(Role::Trash),
+                Folder::AllMail => None,
+            }
+            .map(|role| (*account_id, MailSet::Role(role))),
+            _ => None,
+        }
+    }
+
     /// The place this mailbox's mail sits in, which a move on a folder
     /// account takes it out of: a folder, or a role mailbox such as the
     /// Inbox or the Trash, in its account or in every account; the Remind
@@ -2238,11 +2265,51 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::{Address, MessageMeta};
+    use mailrs_domain::{Address, Folder, MailSet, MessageMeta, Role};
 
     use mailrs_domain::Category;
 
-    use super::{summarize_search, unread_subtitle, waited};
+    use super::{Mailbox, Standard, summarize_search, unread_subtitle, waited};
+
+    #[test]
+    fn read_all_scope_names_the_folder_a_row_lists() {
+        let scope = |mailbox: Mailbox| mailbox.read_all_scope();
+        let inbox = MailSet::Role(Role::Inbox);
+        assert_eq!(
+            scope(Mailbox::Unified(Standard::Inbox)),
+            Some((None, inbox.clone()))
+        );
+        assert_eq!(
+            scope(Mailbox::Standard {
+                account_id: 3,
+                which: Standard::Inbox
+            }),
+            Some((Some(3), inbox))
+        );
+        assert_eq!(
+            scope(Mailbox::Folder {
+                account_id: Some(3),
+                folder: Folder::Junk
+            }),
+            Some((Some(3), MailSet::Role(Role::Junk)))
+        );
+        let own = Mailbox::Label {
+            account_id: 3,
+            label_id: "L1".into(),
+            name: "Bills".into(),
+        };
+        assert_eq!(scope(own), Some((Some(3), MailSet::Mailbox("L1".into()))));
+        // Flagged and Muted are marks, not folders; All Mail lists no one folder.
+        assert_eq!(scope(Mailbox::Unified(Standard::Flagged)), None);
+        assert_eq!(
+            scope(Mailbox::Folder {
+                account_id: None,
+                folder: Folder::AllMail
+            }),
+            None
+        );
+        assert_eq!(scope(Mailbox::Outbox), None);
+    }
 
     #[test]
     fn a_waiting_message_is_drawn_for_its_first_recipient() {

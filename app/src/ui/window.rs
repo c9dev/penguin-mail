@@ -16,7 +16,7 @@ use mailrs_domain::{
 };
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction, View,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction, View,
     Withheld,
 };
 
@@ -77,6 +77,7 @@ mod pictures;
 mod press;
 pub(super) mod previews;
 mod reach;
+mod read_folder;
 mod reminders;
 mod reveal;
 mod room;
@@ -184,7 +185,10 @@ pub struct MainWindow {
     /// waits for, since the colours come with it.
     accounts_read: RefCell<Option<Shared<LocalBoxFuture<'static, ()>>>>,
     authorizing: Cell<bool>,
-    emptying_trash: Cell<bool>,
+    emptying: Cell<bool>,
+    /// The folders being marked read, by account and folder, so a second
+    /// click on one waits for the first run.
+    reading: RefCell<HashSet<(Option<AccountId>, String)>>,
     assistant: Rc<super::assistant::AssistantPane>,
     assistant_split: adw::OverlaySplitView,
     assistant_window: RefCell<Option<adw::Window>>,
@@ -1112,7 +1116,8 @@ impl MainWindow {
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
-                emptying_trash: Cell::new(false),
+                emptying: Cell::new(false),
+                reading: RefCell::default(),
                 assistant,
                 assistant_split,
                 assistant_window: RefCell::new(None),
@@ -1314,6 +1319,9 @@ impl MainWindow {
         window
             .conversation
             .set_zoom(app.settings_with(|s| s.text_size.zoom()));
+        window
+            .conversation
+            .set_hidden_lists(app.settings_with(|s| s.hidden_list_notices.clone()));
         app.unread()
             .show_in(Box::new(ShownCounts(Rc::downgrade(&window))));
         window.refresh_accounts(Reload::Yes);
@@ -1984,6 +1992,13 @@ impl MainWindow {
                 }
             }
             Action::Unsubscribe => self.unsubscribe(Rc::clone(view)),
+            Action::HideListNotice => {
+                if let (Some(email), Some(app)) =
+                    (view.find(OpenThread::list_sender), self.app.upgrade())
+                {
+                    app.change_settings(Change::HideListNotice { email });
+                }
+            }
             Action::LoadImages => self.load_images_once(view),
             Action::SaveAttachment { message_id, index } => {
                 self.save_attachment_from(view, message_id, index)
@@ -3638,6 +3653,7 @@ impl MainWindow {
         self.install_outbox_actions(&self.actions, &view);
         self.install_main_actions();
         self.install_empty_trash();
+        self.install_read_folder();
         let remind_at = gio::SimpleAction::new("remind-at", Some(glib::VariantTy::INT64));
         let weak = Rc::downgrade(self);
         remind_at.connect_activate(move |_, parameter| {
@@ -4521,6 +4537,11 @@ impl MainWindow {
                     view.set_toolbar(settings.toolbar.as_deref());
                 }
             }
+            Effect::ListNotices => {
+                for view in self.views() {
+                    view.set_hidden_lists(settings.hidden_list_notices.clone());
+                }
+            }
             Effect::TextSize => {
                 for view in self.views() {
                     view.set_zoom(settings.text_size.zoom());
@@ -4539,6 +4560,14 @@ impl MainWindow {
             Effect::Theme => {}
             Effect::Language => self.offer_restart(),
             Effect::Calendar => {
+                // The View menu's check follows the Preferences switch.
+                if let Some(action) = self
+                    .actions
+                    .lookup_action("show-declined-events")
+                    .and_downcast::<gio::SimpleAction>()
+                {
+                    action.set_state(&self.settings().show_declined_events.to_variant());
+                }
                 self.calendar.preferences_changed();
                 self.refresh_next_event();
             }

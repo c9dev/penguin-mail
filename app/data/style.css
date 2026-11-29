@@ -1104,6 +1104,16 @@ button.event-block.unanswered:hover,
 .event-block.unanswered .bar { background: transparent; }
 .event-block.declined { opacity: 0.5; }
 .event-block.declined .title { text-decoration: line-through; }
+/* Cancelled: faded like a declined event, but the bar goes and the whole
+   card is struck through, its time too, with the title in italics. */
+.event-block.cancelled { opacity: 0.5; }
+.event-block.cancelled .bar { background: transparent; }
+.event-block.cancelled .title { text-decoration: line-through; font-style: italic; }
+.event-block.cancelled .time { text-decoration: line-through; }
+/* Maybe: the bar breaks into dashes, as the unanswered outline does. */
+.event-block.tentative .bar {
+  background: repeating-linear-gradient(to bottom, var(--cal-colour) 0 4px, transparent 4px 7px);
+}
 .event-block:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .all-day-strip button.event-block { border-radius: 6px; }
 /* Out of office: the calendar's tint with stripes of its colour at 22 %
@@ -1366,6 +1376,7 @@ list.waiting-list > row.waiting-card:last-child { margin-bottom: 0; }
   min-width: 4px;
   min-height: 4px;
 }
+.agenda-dot.faded { opacity: 0.4; }
 /* Out of office: a rounded square striped in the calendar's colour, the
    week view's stripes at the dot's size. */
 .agenda-dot.away {

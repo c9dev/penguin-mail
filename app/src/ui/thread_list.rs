@@ -751,14 +751,21 @@ impl ThreadList {
         let keys = self.selected_keys();
         self.muted.set(true);
         let old = self.rows.replace(rows);
+        let at_top = self.scroller.vadjustment().value() <= 0.5;
         {
             let new = self.rows.borrow();
             if let Some(change) = splice(&old, &new) {
+                let keep_top = change.keeps_top(at_top);
                 let added: Vec<glib::BoxedAnyObject> = new[change.added]
                     .iter()
                     .map(|row| glib::BoxedAnyObject::new(Rc::clone(row)))
                     .collect();
                 self.store.splice(change.position, change.removed, &added);
+                // The list keeps its first visible row in view, which pushes
+                // new mail above the top; scroll back so it shows.
+                if keep_top {
+                    self.view.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+                }
             }
         }
         self.reselect(&keys);

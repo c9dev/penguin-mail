@@ -68,8 +68,11 @@ impl App {
                 .await;
             let next = match read {
                 Ok((occurrences, calendars, log)) => {
-                    let enabled = this.settings_with(|s| s.event_reminders);
-                    let plan = plan::plan(&occurrences, &calendars, &log, now, enabled);
+                    let (enabled, muted) =
+                        this.settings_with(|s| (s.event_reminders, s.muted_calendars.clone()));
+                    let plan = plan::plan(&occurrences, &calendars, &log, now, enabled, |a, c| {
+                        muted.contains(&crate::settings::muted_key(a, c))
+                    });
                     for due in &plan.post {
                         this.post_reminder(due, now);
                     }

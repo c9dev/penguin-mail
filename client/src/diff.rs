@@ -11,6 +11,14 @@ pub struct Splice {
     pub added: Range<usize>,
 }
 
+impl Splice {
+    /// Whether a list scrolled to its top should stay there: rows came in
+    /// at the very top. A list the reader scrolled down is left alone.
+    pub fn keeps_top(&self, at_top: bool) -> bool {
+        at_top && self.position == 0 && !self.added.is_empty()
+    }
+}
+
 /// `None` when the lists are equal. Otherwise keeps the longest common
 /// prefix and suffix and replaces what lies between.
 pub fn splice<T: PartialEq>(old: &[T], new: &[T]) -> Option<Splice> {
@@ -53,6 +61,17 @@ mod tests {
                 added: 0..1
             })
         );
+    }
+
+    #[test]
+    fn new_mail_at_the_top_keeps_a_list_at_the_top_only() {
+        let at_top = splice(&[2, 3], &[1, 2, 3]).unwrap();
+        assert!(at_top.keeps_top(true));
+        assert!(!at_top.keeps_top(false));
+        let lower = splice(&[1, 3], &[1, 2, 3]).unwrap();
+        assert!(!lower.keeps_top(true));
+        let removal = splice(&[1, 2, 3], &[2, 3]).unwrap();
+        assert!(!removal.keeps_top(true));
     }
 
     #[test]

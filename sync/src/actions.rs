@@ -238,12 +238,31 @@ struct CrossReversal {
     carried: Vec<(String, CopyOut)>,
 }
 
+/// The mailboxes Empty can erase for good. Any other role, the Inbox
+/// above all, has no way in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Emptiable {
+    Trash,
+    Junk,
+}
+
+impl Emptiable {
+    fn role(self) -> Role {
+        match self {
+            Emptiable::Trash => Role::Trash,
+            Emptiable::Junk => Role::Junk,
+        }
+    }
+}
+
 /// The messages of one account a whole-mailbox action changed, as the
 /// checked rows of its snapshot, and the ops that take the change back.
 pub(crate) struct Staged {
     pub(crate) account_id: AccountId,
     pub(crate) snapshot: Snapshot,
     pub(crate) undo: Vec<MailOp>,
+    /// The folder the snapshot listed, where the action left all of it.
+    pub(crate) place: MailSet,
 }
 
 /// One target the action changed, and how to take that change back.
@@ -511,21 +530,39 @@ impl<A: Accounts> MailActions<A> {
         &self,
         account_id: AccountId,
     ) -> Result<Permitted<crate::Emptied>, SyncError> {
+        self.empty(account_id, Emptiable::Trash).await
+    }
+
+    /// Erases every message in this account's `which` mailbox after the
+    /// caller confirms.
+    pub async fn empty(
+        &self,
+        account_id: AccountId,
+        which: Emptiable,
+    ) -> Result<Permitted<crate::Emptied>, SyncError> {
         self.sync(account_id)?
-            .empty_trash(|outcome| self.forget_erased(outcome))
+            .empty_role(which.role(), |outcome| self.forget_erased(outcome))
             .await
     }
 
     /// Continues through every confirmed account, including after a permission refusal.
-    pub async fn empty_trashes(
+    pub async fn empty_all(
         &self,
         accounts: &[AccountId],
+        which: Emptiable,
     ) -> Vec<Result<Permitted<crate::Emptied>, SyncError>> {
         let mut results = Vec::with_capacity(accounts.len());
         for account in accounts {
-            results.push(self.empty_trash(*account).await);
+            results.push(self.empty(*account, which).await);
         }
         results
+    }
+
+    /// Whether the account has the mailbox `which` names. An IMAP server
+    /// may have no Junk folder, and then there is nothing to empty.
+    pub fn has_mailbox(&self, account_id: AccountId, which: Emptiable) -> bool {
+        self.sync(account_id)
+            .is_ok_and(|sync| sync.has_mailbox(which.role()))
     }
 
     fn forget_erased(&self, outcome: &Outcome) {
@@ -863,7 +900,7 @@ impl<A: Accounts> MailActions<A> {
                     message_id: Some(r.id),
                 })
                 .collect();
-            let (targets, left) = self.split_left_inbox(targets).await;
+            let (targets, left) = self.split_left(targets, &staged.place).await;
             if let Some(target) = left.into_iter().next() {
                 moved.get_or_insert(Failure {
                     target,
@@ -895,13 +932,18 @@ impl<A: Accounts> MailActions<A> {
         outcome.failed.extend(failed);
     }
 
-    /// Splits staged targets into those still in the inbox and those the
-    /// store shows outside it. The snapshot listed inbox mail, so the inbox
-    /// is where the action left all of it, and mail that went elsewhere
+    /// Splits staged targets into those still in `place` and those the
+    /// store shows outside it. The snapshot listed mail of that folder, so
+    /// it is where the action left all of it, and mail that went elsewhere
     /// since is left alone as `moved` leaves it. A message the store does
     /// not hold, or a store that cannot be read, counts as still there.
-    async fn split_left_inbox(&self, targets: Vec<Target>) -> (Vec<Target>, Vec<Target>) {
+    async fn split_left(
+        &self,
+        targets: Vec<Target>,
+        place: &MailSet,
+    ) -> (Vec<Target>, Vec<Target>) {
         let checking = targets.clone();
+        let place = place.clone();
         let split = self
             .db
             .read(move |c| {
@@ -912,7 +954,7 @@ impl<A: Accounts> MailActions<A> {
                     let gone = messages::thread_messages(c, target.account_id, &target.thread_id)?
                         .iter()
                         .find(|m| m.id == id)
-                        .is_some_and(|m| !m.in_role(Role::Inbox));
+                        .is_some_and(|m| !m.in_set(&place));
                     if gone {
                         left.push(target);
                     } else {
