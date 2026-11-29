@@ -81,7 +81,7 @@ jobs:
           jmap=$(any '^(jmap|sync|testmail|discover)/|^(Cargo\.lock|Cargo\.toml|scripts/test-images\.sh|\.github/workflows/ci\.yml)$')
           packaging=$(any '^(packaging|snap|app/data)/|^(Cargo\.lock|Cargo\.toml)$|^scripts/flatpak|^scripts/[^/]*macos|^\.github/workflows/|(^|/)build\.rs$')
           # The AppImage bundles the app itself, so any change to it counts.
-          appimage=$(any '^(app|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
+          appimage=$(any '^(app|client|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
           # macOS-only sources: files under macos paths, and Rust files that
           # name target_os = "macos" (find them with a grep over *.rs).
           macos=true
