@@ -1023,10 +1023,13 @@ async fn mark_some_messages(db: &Db) -> std::result::Result<(), SyncError> {
     let (pass, some, failed) = (pass.to_bits(), some.to_bits(), failed.to_bits());
     db.write(move |c| {
         c.execute(
-            "UPDATE messages SET security = CASE rowid % 6 WHEN 0 THEN ?1 WHEN 1 THEN ?2 \
-             WHEN 2 THEN ?3 WHEN 3 THEN ?1 ELSE NULL END, \
-             protection = CASE rowid % 6 WHEN 0 THEN 'smime-signed' WHEN 3 THEN 'encrypted' \
-             ELSE protection END",
+            "WITH ranked AS (SELECT account_id, id, ROW_NUMBER() OVER (ORDER BY date DESC) AS n \
+                             FROM messages) \
+             UPDATE messages SET \
+                 security = CASE ranked.n % 4 WHEN 1 THEN ?1 WHEN 2 THEN ?2 WHEN 3 THEN ?3 END, \
+                 protection = CASE ranked.n % 4 WHEN 1 THEN 'smime-signed' WHEN 3 THEN 'encrypted' \
+                              ELSE messages.protection END \
+             FROM ranked WHERE ranked.account_id = messages.account_id AND ranked.id = messages.id",
             rusqlite::params![pass, some, failed],
         )?;
         Ok(())

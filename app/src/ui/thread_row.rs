@@ -765,7 +765,7 @@ pub(crate) fn check_appearance() {
         snippet: "Your reference is K7QX2M.".into(),
         ..Default::default()
     };
-    row.bind(&booked, false, false, Avatar::Hidden);
+    row.bind(&booked, false, false, Avatar::Hidden, false);
     row.set_appearance(&booked, PreviewLines::Two, false, false);
     let imp = row.imp();
     assert!(imp.booking.get().unwrap().is_visible());
@@ -780,9 +780,36 @@ pub(crate) fn check_appearance() {
         item.accessible_label().starts_with("Stay, "),
         "the row says its kind first"
     );
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     assert!(!imp.booking.get().unwrap().is_visible());
     assert!(!imp.facts.get().unwrap().is_visible());
+    // The shield sums the sender checks: off with the setting, off while
+    // nothing is known, and a new class and icon when the level changes.
+    use mailrs_domain::security::{Dkim, Security};
+    thread.security = Some(Security {
+        dkim: Some(Dkim::Other),
+        spf: Some(true),
+        ..Security::default()
+    });
+    let shield = imp.auth.get().unwrap();
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    assert!(!shield.is_visible());
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(shield.is_visible() && shield.has_css_class("auth-partial"));
+    assert!(
+        shield
+            .tooltip_text()
+            .is_some_and(|t| t.contains("DKIM: Passed, signed by another domain\nSPF: Passed"))
+    );
+    thread.security = Some(Security {
+        dmarc: Some(false),
+        ..Security::default()
+    });
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(shield.has_css_class("auth-warning") && !shield.has_css_class("auth-partial"));
+    thread.security = None;
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(!shield.is_visible());
     for unread in [false, true] {
         thread.unread = unread;
         for bold_unread in [false, true] {
