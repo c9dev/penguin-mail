@@ -848,8 +848,12 @@ fn placement_pixels(placement: imp::Placement, width: f32) -> (f32, f32, f32, f3
 }
 
 fn allocate_at(child: &gtk::Widget, x: f32, y: f32, w: f32, h: f32, baseline: i32) {
+    // A lane narrower than the card's own padding overlaps its neighbour
+    // by the difference, rather than asking GTK to measure below the
+    // minimum, which it warns about on every pass.
+    let least = child.measure(gtk::Orientation::Horizontal, -1).0;
     child.allocate(
-        w.round().max(0.0) as i32,
+        (w.round().max(0.0) as i32).max(least),
         h.round().max(0.0) as i32,
         baseline,
         Some(gsk::Transform::new().translate(&graphene::Point::new(x, y))),
