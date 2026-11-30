@@ -48,10 +48,9 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
     let settings = client_settings();
     let row = adw::ActionRow::builder()
         .title(gettext("Settings for the App"))
-        .subtitle(glib::markup_escape_text(&settings))
+        .subtitle(format!("<tt>{}</tt>", glib::markup_escape_text(&settings)))
         .subtitle_lines(0)
         .subtitle_selectable(true)
-        .css_classes(["monospace"])
         .visible(on)
         .build();
     let copy = gtk::Button::builder()

@@ -283,6 +283,9 @@ async fn accept_loop(
     loop {
         tokio::select! {
             accepted = transport::accept(&mut listener) => match accepted {
+                Ok(_) if connections.len() >= MAX_CONNECTIONS => {
+                    tracing::warn!("tool bridge is full, so it refused a connection");
+                }
                 Ok(stream) if transport::trusted(&stream, owner) => {
                     connections.spawn(serve_connection(stream, host.clone()));
                 }
@@ -315,6 +318,10 @@ where
         }
     }
 }
+
+/// The most connections served at once. A relay opens one per call, so
+/// this only stops a client that opens them and never closes them.
+const MAX_CONNECTIONS: usize = 32;
 
 /// The most one request line may hold. A line that never ends would
 /// otherwise grow without bound in memory.
