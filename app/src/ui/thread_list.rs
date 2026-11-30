@@ -230,7 +230,9 @@ impl ThreadList {
             // DMARC.
             let photo = photo.or_else(|| {
                 faces.as_ref()?;
-                logos.as_ref()?.texture(&sender, crate::logos::passed(thread.security))
+                logos
+                    .as_ref()?
+                    .texture(&sender, crate::logos::passed(thread.security))
             });
             let avatar = match (&faces, &photo) {
                 (None, _) => Avatar::Hidden,
@@ -637,9 +639,9 @@ impl ThreadList {
             Some(list) => {
                 list.redraw_made(|thread| {
                     let person = super::thread_row::person(thread).1;
-                    domains.iter().any(|d| {
-                        mailrs_domain::booking::registrable(person).as_deref() == Some(d)
-                    })
+                    domains
+                        .iter()
+                        .any(|d| mailrs_domain::booking::registrable(person).as_deref() == Some(d))
                 });
                 true
             }

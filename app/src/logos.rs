@@ -111,7 +111,10 @@ pub fn record_url(records: &[String]) -> Option<Url> {
 /// outside itself. BIMI's own profile, SVG Tiny PS, has none of these, so a
 /// logo that does is not one.
 pub fn screen(svg: &[u8]) -> bool {
-    let Some(text) = std::str::from_utf8(svg).ok().filter(|_| svg.len() <= MOST_BYTES) else {
+    let Some(text) = std::str::from_utf8(svg)
+        .ok()
+        .filter(|_| svg.len() <= MOST_BYTES)
+    else {
         return false;
     };
     let Ok(document) = roxmltree::Document::parse(text) else {
@@ -123,9 +126,11 @@ pub fn screen(svg: &[u8]) -> bool {
     let external = |value: &str| {
         let lower = value.to_ascii_lowercase();
         lower.contains("javascript:")
-            || lower
-                .match_indices("url(")
-                .any(|(at, _)| !lower[at + 4..].trim_start_matches([' ', '\'', '"']).starts_with('#'))
+            || lower.match_indices("url(").any(|(at, _)| {
+                !lower[at + 4..]
+                    .trim_start_matches([' ', '\'', '"'])
+                    .starts_with('#')
+            })
             || lower.contains("@import")
     };
     document.descendants().all(|node| {
@@ -136,7 +141,14 @@ pub fn screen(svg: &[u8]) -> bool {
             return true;
         }
         let banned = [
-            "script", "foreignobject", "image", "iframe", "embed", "object", "audio", "video",
+            "script",
+            "foreignobject",
+            "image",
+            "iframe",
+            "embed",
+            "object",
+            "audio",
+            "video",
         ];
         !banned.contains(&node.tag_name().name().to_ascii_lowercase().as_str())
             && node.attributes().all(|a| {
@@ -168,7 +180,10 @@ async fn download(client: &reqwest::Client, url: Url) -> Option<(Url, Vec<u8>)> 
         .ok()?
         .error_for_status()
         .ok()?;
-    if response.content_length().is_some_and(|n| n > MOST_BYTES as u64) {
+    if response
+        .content_length()
+        .is_some_and(|n| n > MOST_BYTES as u64)
+    {
         return None;
     }
     let mut body = Vec::new();
@@ -401,7 +416,9 @@ mod tests {
         assert_eq!(url.unwrap().as_str(), "https://example.com/logo.svg");
         let trailing = record_url(&records(&["v=BIMI1; l=https://example.com/t.svg;"]));
         assert_eq!(trailing.unwrap().as_str(), "https://example.com/t.svg");
-        let spaced = record_url(&records(&["v=BIMI1;l=https://example.com/a.svg;a=https://example.com/vmc.pem"]));
+        let spaced = record_url(&records(&[
+            "v=BIMI1;l=https://example.com/a.svg;a=https://example.com/vmc.pem",
+        ]));
         assert_eq!(spaced.unwrap().as_str(), "https://example.com/a.svg");
     }
 
@@ -411,9 +428,18 @@ mod tests {
     #[test]
     fn real_records_read_as_their_domains_publish_them() {
         for (record, logo) in [
-            ("v=BIMI1; l=https://media.licdn.com/media/AAYQAQQhAAgAAQAAAAAAABrLiVuNIZ3fRKGlFSn4hGZubg.svg; a=https://media.licdn.com/media/AAYABAQhAAgAAQAAAAAAAYFI0DP_wvHFSv6mYduMZuEwSA.pem;", true),
-            ("v=BIMI1; l=https://www.paypalobjects.com/marketing/web/logos/paypal_ppe.svg; a=https://www.paypalobjects.com/marketing/web/logos/PPE_UK_DE_paypal_inc.pem", true),
-            ("v=BIMI1;l=https://d3frv9g52qce38.cloudfront.net/amazondefault/order_1424920778_logo.svg;a=https://d3frv9g52qce38.cloudfront.net/amazondefault/amazon_web_services_inc_2026.pem", true),
+            (
+                "v=BIMI1; l=https://media.licdn.com/media/AAYQAQQhAAgAAQAAAAAAABrLiVuNIZ3fRKGlFSn4hGZubg.svg; a=https://media.licdn.com/media/AAYABAQhAAgAAQAAAAAAAYFI0DP_wvHFSv6mYduMZuEwSA.pem;",
+                true,
+            ),
+            (
+                "v=BIMI1; l=https://www.paypalobjects.com/marketing/web/logos/paypal_ppe.svg; a=https://www.paypalobjects.com/marketing/web/logos/PPE_UK_DE_paypal_inc.pem",
+                true,
+            ),
+            (
+                "v=BIMI1;l=https://d3frv9g52qce38.cloudfront.net/amazondefault/order_1424920778_logo.svg;a=https://d3frv9g52qce38.cloudfront.net/amazondefault/amazon_web_services_inc_2026.pem",
+                true,
+            ),
             ("v=BIMI1; l=; a=; lps=googlewallet-noreply-bimi", false),
         ] {
             assert_eq!(record_url(&records(&[record])).is_some(), logo, "{record}");
@@ -470,7 +496,9 @@ mod tests {
     #[test]
     fn an_svg_with_script_or_outside_references_does_not() {
         let svg = |inner: &str| {
-            format!(r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">{inner}</svg>"#)
+            format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">{inner}</svg>"#
+            )
         };
         for inner in [
             "<script>alert(1)</script>",
@@ -501,7 +529,10 @@ mod tests {
 
     #[test]
     fn a_logo_is_wanted_only_when_on_and_dmarc_passed() {
-        assert_eq!(wanted(true, true, "news@mail.example.co.uk").as_deref(), Some("example.co.uk"));
+        assert_eq!(
+            wanted(true, true, "news@mail.example.co.uk").as_deref(),
+            Some("example.co.uk")
+        );
         assert_eq!(wanted(false, true, "a@example.com"), None);
         assert_eq!(wanted(true, false, "a@example.com"), None);
         assert_eq!(wanted(true, true, "no-domain"), None);
@@ -510,8 +541,14 @@ mod tests {
 
     #[test]
     fn one_unchecked_message_keeps_a_sender_from_a_logo() {
-        let pass = Some(Security { dmarc: Some(true), ..Security::default() });
-        let fail = Some(Security { dmarc: Some(false), ..Security::default() });
+        let pass = Some(Security {
+            dmarc: Some(true),
+            ..Security::default()
+        });
+        let fail = Some(Security {
+            dmarc: Some(false),
+            ..Security::default()
+        });
         let checked = checked_senders(vec![
             ("Ann@Example.com".into(), pass),
             ("ann@example.com".into(), pass),
@@ -524,8 +561,14 @@ mod tests {
 
     #[test]
     fn only_a_dmarc_pass_counts() {
-        let pass = Security { dmarc: Some(true), ..Security::default() };
-        let fail = Security { dmarc: Some(false), ..Security::default() };
+        let pass = Security {
+            dmarc: Some(true),
+            ..Security::default()
+        };
+        let fail = Security {
+            dmarc: Some(false),
+            ..Security::default()
+        };
         assert!(passed(Some(pass)));
         assert!(!passed(Some(fail)));
         assert!(!passed(Some(Security::default())));
@@ -558,7 +601,10 @@ mod tests {
         let cache = Cache::new(dir.path().to_path_buf());
         cache.put("example.com", None).unwrap();
         cache.put("example.com", Some(b"png")).unwrap();
-        assert!(matches!(cache.entry("example.com", SystemTime::now()), Entry::Logo(_)));
+        assert!(matches!(
+            cache.entry("example.com", SystemTime::now()),
+            Entry::Logo(_)
+        ));
         assert!(!dir.path().join("example.com.none").exists());
     }
 
@@ -601,10 +647,16 @@ mod tests {
             "default._bimi.example.com".into(),
             vec![format!("v=BIMI1; l={}/logo.svg", server.uri())],
         )]);
-        assert_eq!(fetch(&dns, &reqwest::Client::new(), "example.com").await, None);
+        assert_eq!(
+            fetch(&dns, &reqwest::Client::new(), "example.com").await,
+            None
+        );
         assert!(server.received_requests().await.unwrap().is_empty());
         // No record at all asks nobody.
-        assert_eq!(fetch(&dns, &reqwest::Client::new(), "other.example").await, None);
+        assert_eq!(
+            fetch(&dns, &reqwest::Client::new(), "other.example").await,
+            None
+        );
     }
 
     #[tokio::test]
@@ -659,7 +711,11 @@ mod tests {
                 .block_on(raster(svg.clone()))
                 .unwrap_or_else(|| panic!("{domain}'s logo did not draw"));
             let size = texture::declared_size(&png).unwrap();
-            println!("[live] {domain}: svg {} bytes, png {} bytes, {size:?}", svg.len(), png.len());
+            println!(
+                "[live] {domain}: svg {} bytes, png {} bytes, {size:?}",
+                svg.len(),
+                png.len()
+            );
             assert!(size.0 > 0 && size.1 > 0);
             std::fs::write(out.join(format!("{domain}.png")), png).unwrap();
         }

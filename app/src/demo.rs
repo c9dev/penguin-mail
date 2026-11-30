@@ -2738,14 +2738,15 @@ pub fn seed_logos(dir: &std::path::Path) {
                 let (dx, dy) = (x as f32 - 64.0, y as f32 - 64.0);
                 let radius = (dx * dx + dy * dy).sqrt();
                 // A ring with a leaf-shaped gap, in the sender's colour.
-                let ink = (30.0..46.0).contains(&radius) && !(dx > 8.0 && dy < -8.0)
-                    || radius < 14.0;
+                let ink =
+                    (30.0..46.0).contains(&radius) && !(dx > 8.0 && dy < -8.0) || radius < 14.0;
                 if ink {
                     pixels[(y * SIZE + x) * 3..][..3].copy_from_slice(&[r, g, b]);
                 }
             }
         }
-        if let Err(err) = std::fs::write(dir.join(format!("{domain}.png")), png(pixels, SIZE, SIZE)) {
+        if let Err(err) = std::fs::write(dir.join(format!("{domain}.png")), png(pixels, SIZE, SIZE))
+        {
             tracing::warn!(error = %err, "could not write a demo sender logo");
         }
     }
