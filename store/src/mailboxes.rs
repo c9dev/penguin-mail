@@ -146,6 +146,22 @@ pub fn gone(conn: &Connection, account_id: AccountId, id: &str) -> Result<Option
     delete(conn, account_id, id).map(Some)
 }
 
+/// Gives each mailbox of `listed` the colour the store holds for it, for
+/// an account whose server keeps none, so a listing does not clear them.
+pub fn keep_colors(
+    conn: &Connection,
+    account_id: AccountId,
+    listed: &mut [RemoteMailbox],
+) -> Result<()> {
+    let stored = self::listed(conn, account_id)?;
+    for mailbox in listed {
+        if let Some(held) = stored.iter().find(|s| s.id == mailbox.id) {
+            mailbox.color.clone_from(&held.color);
+        }
+    }
+    Ok(())
+}
+
 /// The mailboxes the server listed, by id.
 pub fn listed(conn: &Connection, account_id: AccountId) -> Result<Vec<RemoteMailbox>> {
     let mut stmt = conn.prepare(

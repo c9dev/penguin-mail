@@ -2064,6 +2064,7 @@ impl App {
         // window yet, so its tray would ignore every click.
         #[cfg(windows)]
         crate::ensure_gtk();
+        crate::tray::load_pixmaps();
         let (commands, received) = async_channel::unbounded();
         let tray = MailTray {
             unread: 0,

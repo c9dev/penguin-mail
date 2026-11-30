@@ -6,10 +6,13 @@ use serde_json::{Value, json};
 
 use crate::error::GraphError;
 use crate::http::{BatchRequest, DeltaPage, Graph, IMMUTABLE_IDS, Method, Page};
-use crate::mail::with_query;
+use crate::mail::{ExtendedProperty, with_query};
 use crate::model::{DateTimeZone, EmailAddress, ItemBody, Recipient, Removed, default_if_null};
 
 const UTC: &str = "outlook.timezone=\"UTC\"";
+/// Our own named property on an event, where a file's UID is kept: Graph
+/// gives an event its own `iCalUId` and ignores the one in the file.
+pub const EVENT_UID_ID: &str = "String {b6e33f5e-7c5a-4d1e-9a3c-5c6f1d2e8a40} Name penguin.uid";
 const PAGE_PREFER: &str = "odata.maxpagesize=50";
 
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
@@ -148,8 +151,28 @@ pub struct GraphEvent {
     /// On a series master, the occurrences taken out of it, as Graph names
     /// them: `OID.<master id>.<YYYY-MM-DD>`.
     pub cancelled_occurrences: Vec<String>,
+    /// [`EVENT_UID_ID`], when a call expands it.
+    pub single_value_extended_properties: Option<Vec<ExtendedProperty>>,
     #[serde(rename = "@removed")]
     pub removed: Option<Removed>,
+}
+
+impl GraphEvent {
+    /// The UID of the file the event was made from, if it came back
+    /// with [`EVENT_UID_ID`]; else Graph's own.
+    pub fn uid(&self) -> Option<&str> {
+        self.single_value_extended_properties
+            .iter()
+            .flatten()
+            .find(|p| p.id.eq_ignore_ascii_case(EVENT_UID_ID))
+            .map(|p| p.value.as_str())
+            .or(self.ical_uid.as_deref())
+    }
+}
+
+/// The body entry that keeps `uid` on a new event.
+pub fn uid_property(uid: &str) -> Value {
+    json!([{ "id": EVENT_UID_ID, "value": uid }])
 }
 
 /// The answers an invitation takes.
@@ -288,13 +311,25 @@ impl Graph {
         calendar: &str,
         uid: &str,
     ) -> Result<Vec<GraphEvent>, GraphError> {
-        let filter = format!("iCalUId eq '{}'", uid.replace('\'', "''"));
+        let uid = uid.replace('\'', "''");
+        let path = format!("me/calendars/{calendar}/events");
         let page: Page<GraphEvent> = self
             .get_with(
-                &format!("me/calendars/{calendar}/events"),
-                &[("$filter", &filter)],
+                &path,
+                &[("$filter", &format!("iCalUId eq '{uid}'"))],
                 &[UTC],
             )
+            .await?;
+        if !page.value.is_empty() {
+            return Ok(page.value);
+        }
+        // An event made from a file has Graph's UID; the file's is in the property.
+        let filter = format!(
+            "singleValueExtendedProperties/any(p: p/id eq '{EVENT_UID_ID}' and p/value eq '{uid}')"
+        );
+        let expand = format!("singleValueExtendedProperties($filter=id eq '{EVENT_UID_ID}')");
+        let page: Page<GraphEvent> = self
+            .get_with(&path, &[("$filter", &filter), ("$expand", &expand)], &[UTC])
             .await?;
         Ok(page.value)
     }

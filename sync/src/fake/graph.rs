@@ -141,6 +141,9 @@ pub struct GraphState {
     pub event_log: Vec<Logged>,
     /// `transactionId` to the event it made, so a retried create finds it.
     pub transactions: HashMap<String, String>,
+    /// The file UID kept on an event (by event id). Graph answers it only
+    /// to a call that expands the property, never in a create or a delta.
+    pub file_uids: HashMap<String, String>,
     pub responses: Vec<Answered>,
     /// The body of every event create and change, as sent.
     pub event_bodies: Vec<serde_json::Value>,

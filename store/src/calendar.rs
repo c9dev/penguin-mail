@@ -287,6 +287,18 @@ pub fn save_events(
 ) -> Result<()> {
     for event in events {
         let attachments = kept_attachments(conn, account_id, event)?;
+        // Outlook names an event made from a file by a UID of its own in
+        // every answer but a lookup by UID; the row keeps the file's.
+        let kept_uid: Option<String> = conn
+            .prepare_cached(
+                "SELECT uid FROM events WHERE account_id = ?1 AND calendar = ?2 AND id = ?3",
+            )?
+            .query_row(params![account_id, event.calendar, event.id], |row| {
+                row.get(0)
+            })
+            .optional()?
+            .filter(|uid: &String| !uid.is_empty());
+        let uid = kept_uid.as_deref().unwrap_or(&event.uid);
         conn.prepare_cached(
             "INSERT OR REPLACE INTO events (account_id, calendar, id, uid, etag, starts_at, ends_at, zone, \
              all_day, title, place, description, color, busy, status, private, organizer, my_answer, \
@@ -299,7 +311,7 @@ pub fn save_events(
             account_id,
             event.calendar,
             event.id,
-            event.uid,
+            uid,
             event.etag,
             event.start,
             event.end,
@@ -2165,6 +2177,22 @@ mod tests {
         )
         .unwrap();
         (conn, id)
+    }
+
+    #[test]
+    fn a_later_save_of_an_event_keeps_the_uid_it_was_made_with() {
+        let (conn, id) = store();
+        let mut made = event("primary", "e1", MONDAY, 1);
+        made.uid = "file@x".into();
+        save_events(&conn, id, &[made.clone()], 1).unwrap();
+        made.uid = "outlooks-own".into();
+        made.title = "Renamed".into();
+        save_events(&conn, id, &[made], 2).unwrap();
+        let held = super::event(&conn, id, "primary", "e1").unwrap().unwrap();
+        assert_eq!(
+            (held.uid.as_str(), held.title.as_str()),
+            ("file@x", "Renamed")
+        );
     }
 
     fn calendar(id: &str, primary: bool) -> Calendar {

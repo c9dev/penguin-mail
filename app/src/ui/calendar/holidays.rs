@@ -20,6 +20,15 @@ impl Region {
         format!("en.{}#holiday@group.v.calendar.google.com", self.key)
     }
 
+    /// Whether `id` is this region's holiday calendar in any language: a
+    /// calendar subscribed in Google's own app carries the language of
+    /// its account in place of `en`.
+    pub fn owns(&self, id: &str) -> bool {
+        id.strip_suffix("#holiday@group.v.calendar.google.com")
+            .and_then(|rest| rest.split_once('.'))
+            .is_some_and(|(_, key)| key == self.key)
+    }
+
     /// What the calendar is called until Google's own name arrives.
     pub fn calendar_name(&self) -> String {
         fill(&gettext("Holidays in {region}"), &[("region", &self.name)])
@@ -108,6 +117,20 @@ mod tests {
         let ids: std::collections::HashSet<String> =
             regions().iter().map(Region::calendar_id).collect();
         assert_eq!(ids.len(), regions().len());
+    }
+
+    #[test]
+    fn a_region_owns_its_calendar_in_any_language() {
+        let portugal = &regions()[0];
+        for id in [
+            "en.portuguese#holiday@group.v.calendar.google.com",
+            "pt.portuguese#holiday@group.v.calendar.google.com",
+            "pt-pt.portuguese#holiday@group.v.calendar.google.com",
+        ] {
+            assert!(portugal.owns(id), "{id}");
+        }
+        assert!(!portugal.owns("en.brazilian#holiday@group.v.calendar.google.com"));
+        assert!(!portugal.owns("en.portuguese@group.v.calendar.google.com"));
     }
 
     #[test]

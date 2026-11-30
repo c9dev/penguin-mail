@@ -204,11 +204,21 @@ fn badge_pixels(unread: i64, size: i32) -> Option<Vec<u8>> {
         cr.arc(middle, middle, middle, 0.0, std::f64::consts::TAU);
         cr.set_source_rgb(1.0, 1.0, 1.0);
         cr.fill().ok()?;
-        cr.arc(middle, middle, middle - (side / 16.0).max(1.0), 0.0, std::f64::consts::TAU);
+        cr.arc(
+            middle,
+            middle,
+            middle - (side / 16.0).max(1.0),
+            0.0,
+            std::f64::consts::TAU,
+        );
         // The beak's orange.
         cr.set_source_rgb(0.91, 0.40, 0.05);
         cr.fill().ok()?;
-        cr.select_font_face("Segoe UI", cairo::FontSlant::Normal, cairo::FontWeight::Bold);
+        cr.select_font_face(
+            "Segoe UI",
+            cairo::FontSlant::Normal,
+            cairo::FontWeight::Bold,
+        );
         let mut options = cairo::FontOptions::new().ok()?;
         // Grey antialiasing: ClearType's colored fringes show on a badge.
         options.set_antialias(cairo::Antialias::Gray);
@@ -240,7 +250,12 @@ fn badge_pixels(unread: i64, size: i32) -> Option<Vec<u8>> {
                 0 => 0,
                 a => ((u16::from(c) * 255 + u16::from(a) / 2) / u16::from(a)).min(255) as u8,
             };
-            pixels.extend([straight(pixel[0]), straight(pixel[1]), straight(pixel[2]), alpha]);
+            pixels.extend([
+                straight(pixel[0]),
+                straight(pixel[1]),
+                straight(pixel[2]),
+                alpha,
+            ]);
         }
     }
     Some(pixels)

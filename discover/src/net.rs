@@ -91,7 +91,43 @@ pub enum RealNetError {
 pub struct RealNet {
     resolver: TokioResolver,
     http: reqwest::Client,
+    /// Follows no redirect, for [`Net::locate`], which reads them itself.
+    locator: reqwest::Client,
     tls: TlsConnector,
+}
+
+/// The most `/.well-known` redirects [`Net::locate`] follows.
+const WELL_KNOWN_HOPS: usize = 3;
+
+/// What one answer to a `/.well-known` request says.
+#[derive(Debug, PartialEq, Eq)]
+enum Located {
+    /// The search ends here: at this address, or at none.
+    Is(Option<String>),
+    /// A redirect to another `/.well-known` address.
+    Follow(url::Url),
+}
+
+/// Reads the answer `status` (with `location`) from `at`. A redirect to
+/// anything but another `/.well-known` address names the service; one with
+/// no usable target, or none over HTTPS, names nothing.
+fn located(at: &url::Url, status: u16, location: Option<&str>) -> Located {
+    if (300..400).contains(&status) {
+        return match location.and_then(|to| redirect_target(at, to)) {
+            Some(next) if next.path().starts_with("/.well-known/") => Located::Follow(next),
+            Some(next) => Located::Is(Some(next.to_string())),
+            None => Located::Is(None),
+        };
+    }
+    Located::Is((status != 404 && status != 410 && status < 500).then(|| at.to_string()))
+}
+
+/// Where a redirect from `from` to `location` goes, when it is a web
+/// address over HTTPS.
+fn redirect_target(from: &url::Url, location: &str) -> Option<url::Url> {
+    from.join(location)
+        .ok()
+        .filter(|target| target.scheme() == "https")
 }
 
 impl RealNet {
@@ -117,9 +153,17 @@ impl RealNet {
             .with_safe_default_protocol_versions()?
             .with_platform_verifier()?
             .with_no_client_auth();
+        let locator = reqwest::Client::builder()
+            .https_only(true)
+            .redirect(reqwest::redirect::Policy::none())
+            .referer(false)
+            .timeout(REQUEST_LIMIT)
+            .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
+            .build()?;
         Ok(RealNet {
             resolver,
             http,
+            locator,
             tls: TlsConnector::from(Arc::new(config)),
         })
     }
@@ -192,10 +236,23 @@ impl Net for RealNet {
             .collect()
     }
 
+    /// Follows a redirect to another `/.well-known` address, and stops at
+    /// the first one that goes anywhere else: that is the service, and a
+    /// redirect past it may lead to a web page.
     async fn locate(&self, url: &str) -> Option<String> {
-        let response = self.http.get(url).send().await.ok()?;
-        let status = response.status().as_u16();
-        (status != 404 && status != 410 && status < 500).then(|| response.url().to_string())
+        let mut at = url::Url::parse(url).ok()?;
+        for _ in 0..WELL_KNOWN_HOPS {
+            let response = self.locator.get(at.clone()).send().await.ok()?;
+            let location = response
+                .headers()
+                .get(reqwest::header::LOCATION)
+                .and_then(|location| location.to_str().ok());
+            match located(&at, response.status().as_u16(), location) {
+                Located::Is(found) => return found,
+                Located::Follow(next) => at = next,
+            }
+        }
+        None
     }
 
     async fn get(&self, url: &str) -> Option<String> {
@@ -359,6 +416,43 @@ mod tests {
     fn a_probe_connects_to_the_name_from_the_root() {
         assert_eq!(rooted("imap.example.org"), "imap.example.org.");
         assert_eq!(rooted("imap.example.org."), "imap.example.org.");
+    }
+
+    #[test]
+    fn a_redirect_goes_where_it_says_over_https_only() {
+        let from = url::Url::parse("https://example.org/.well-known/caldav").unwrap();
+        let go = |to| redirect_target(&from, to).map(|u| u.to_string());
+        assert_eq!(go("/dav/").as_deref(), Some("https://example.org/dav/"));
+        assert_eq!(
+            go("https://dav.example.org/x").as_deref(),
+            Some("https://dav.example.org/x")
+        );
+        assert_eq!(go("http://example.org/dav/"), None);
+    }
+
+    #[test]
+    fn a_well_known_answer_names_the_service_or_nothing() {
+        let at = url::Url::parse("https://example.org/.well-known/caldav").unwrap();
+        let is = |status, to| located(&at, status, to);
+        let named = |to: &str| Located::Is(Some(to.to_string()));
+        assert_eq!(is(301, Some("/dav/")), named("https://example.org/dav/"));
+        assert_eq!(is(308, Some("/dav/")), named("https://example.org/dav/"));
+        assert!(matches!(
+            is(302, Some("https://other.example/.well-known/caldav")),
+            Located::Follow(_)
+        ));
+        assert_eq!(is(301, Some("http://example.org/dav/")), Located::Is(None));
+        assert_eq!(is(301, None), Located::Is(None));
+        assert_eq!(
+            is(207, None),
+            named("https://example.org/.well-known/caldav")
+        );
+        assert_eq!(
+            is(401, None),
+            named("https://example.org/.well-known/caldav")
+        );
+        assert_eq!(is(404, None), Located::Is(None));
+        assert_eq!(is(503, None), Located::Is(None));
     }
 
     #[test]

@@ -473,6 +473,7 @@ impl Rules {
             .title(label_title)
             .model(&gtk::StringList::new(&refs))
             .build();
+        crate::ui::combo_value::widen_value(&label);
         let then = adw::PreferencesGroup::builder()
             .title(gettext("Do This"))
             .build();

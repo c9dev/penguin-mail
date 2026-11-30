@@ -188,6 +188,26 @@ impl<A: Accounts> Calendar<A> {
         calendar: Option<&str>,
         events: &[Invitation],
     ) -> Result<Permitted<Added>, SyncError> {
+        self.import_where(account_id, calendar, events, false).await
+    }
+
+    /// As [`Self::import`] for an event the person did not ask to keep:
+    /// one the server already holds under its UID is left as it is.
+    pub async fn add_new(
+        &self,
+        account_id: AccountId,
+        events: &[Invitation],
+    ) -> Result<Permitted<Added>, SyncError> {
+        self.import_where(account_id, None, events, true).await
+    }
+
+    async fn import_where(
+        &self,
+        account_id: AccountId,
+        calendar: Option<&str>,
+        events: &[Invitation],
+        only_new: bool,
+    ) -> Result<Permitted<Added>, SyncError> {
         let service = self.calendar(account_id)?;
         if let Permitted::NeedsPermission = self.ready(account_id).await? {
             return Ok(Permitted::NeedsPermission);
@@ -204,6 +224,14 @@ impl<A: Accounts> Calendar<A> {
             // Identical events share an id and would be one event on the calendar.
             if !seen.insert(event.uid.clone()) {
                 continue;
+            }
+            if only_new {
+                match service.holds_uid(&event.calendar, &event.uid).await {
+                    Ok(false) => {}
+                    Ok(true) => continue,
+                    Err(BackendError::NeedsPermission) => return Ok(Permitted::NeedsPermission),
+                    Err(err) => return Err(err.into()),
+                }
             }
             match service.import_event(&event).await {
                 Ok(made) => saved.push(made),

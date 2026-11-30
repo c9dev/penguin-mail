@@ -275,6 +275,7 @@ fn editor(
         .title(gettext("Connect With"))
         .model(&kinds)
         .build();
+    crate::ui::combo_value::widen_value(&kind);
     let command = adw::EntryRow::builder()
         .title(gettext("Command Line"))
         .build();
