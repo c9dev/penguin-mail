@@ -33,6 +33,8 @@ mod imp {
         /// One line per message: the subject and the preview share a
         /// line with the sender and the date.
         pub compact: Cell<bool>,
+        /// The list's width, which a compact row takes its sender's room from.
+        pub list_width: Cell<i32>,
         /// The name alone, shown in place of `from` while the row is too
         /// narrow for `floor`.
         pub from_name: OnceCell<gtk::Label>,
@@ -426,10 +428,7 @@ impl ThreadRow {
         let imp = self.imp();
         let sender = imp.sender.get().expect("sender exists");
         if compact {
-            // Every sender takes the same room, so the subjects line up.
-            let metrics = sender.pango_context().metrics(None, None);
-            let digit = (metrics.approximate_digit_width() / pango::SCALE).max(6);
-            sender.set_width_request(digit * COMPACT_SENDER);
+            self.fit_sender();
         }
         sender.set_tooltip_text(
             (compact && !thread.from_email.is_empty()).then_some(&*thread.from_email),
@@ -460,6 +459,25 @@ impl ThreadRow {
                 "",
             ));
         }
+    }
+
+    /// Tells a compact row how wide its list is, so every row of the list
+    /// gives its sender the same room.
+    pub fn set_list_width(&self, width: i32) {
+        if self.imp().list_width.replace(width) != width && self.imp().compact.get() {
+            self.fit_sender();
+        }
+    }
+
+    /// A third of what is left of the row once its fixed parts are gone,
+    /// no more than [`COMPACT_SENDER`] characters and no fewer than
+    /// [`COMPACT_SENDER_LEAST`], so the subject gets the rest.
+    fn fit_sender(&self) {
+        let imp = self.imp();
+        let sender = imp.sender.get().expect("sender exists");
+        let metrics = sender.pango_context().metrics(None, None);
+        let digit = (metrics.approximate_digit_width() / pango::SCALE).max(6);
+        sender.set_width_request(sender_room(imp.list_width.get(), digit));
     }
 
     /// Moves the subject line up beside the sender, or back under it. The
@@ -649,8 +667,22 @@ fn sender_markup(name: &str, address: &str) -> String {
     )
 }
 
-/// The room a compact row gives its sender, in characters.
+/// The most room a compact row gives its sender, in characters.
 const COMPACT_SENDER: i32 = 16;
+/// The least, in characters.
+const COMPACT_SENDER_LEAST: i32 = 7;
+/// What a compact row spends on its dot, marks and date, in pixels.
+const COMPACT_FIXED: i32 = 110;
+
+/// The width in pixels of a compact row's sender in a list `list_width`
+/// wide, given a digit's width. An unknown width (0) gets the most.
+fn sender_room(list_width: i32, digit: i32) -> i32 {
+    let (least, most) = (digit * COMPACT_SENDER_LEAST, digit * COMPACT_SENDER);
+    match list_width {
+        0 => most,
+        width => ((width - COMPACT_FIXED) / 3).clamp(least, most),
+    }
+}
 
 /// A compact row's subject and, dimmed after it, the start of the message.
 fn compact_markup(subject: &str, preview: &str) -> String {
@@ -865,7 +897,16 @@ pub(crate) fn check_appearance() {
 
 #[cfg(test)]
 mod tests {
-    use super::{address_floor_markup, held_lines, one_line, sender_markup, spoken};
+    use super::{address_floor_markup, held_lines, one_line, sender_markup, sender_room, spoken};
+
+    #[test]
+    fn a_compact_sender_takes_a_third_of_the_row_within_its_limits() {
+        // 8 px digits: 7 characters is 56 px and 16 is 128 px.
+        assert_eq!(sender_room(0, 8), 128);
+        assert_eq!(sender_room(392, 8), 94);
+        assert_eq!(sender_room(1100, 8), 128);
+        assert_eq!(sender_room(200, 8), 56);
+    }
 
     #[test]
     fn a_held_row_puts_the_servers_line_under_the_hour() {

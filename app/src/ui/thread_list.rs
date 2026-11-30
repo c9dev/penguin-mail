@@ -192,6 +192,8 @@ impl ThreadList {
             true,
         )));
         let row_appearance = Rc::clone(&appearance);
+        let list_width: Rc<Cell<i32>> = Rc::default();
+        let row_width = Rc::clone(&list_width);
         let shown = Rc::clone(&show_accounts);
         let vips: Rc<RefCell<HashSet<String>>> = Rc::new(RefCell::new(HashSet::new()));
         let starred_people = Rc::clone(&vips);
@@ -221,6 +223,7 @@ impl ThreadList {
                 (Some(_), None) => Avatar::Initials,
             };
             row.bind(&thread, shown.get(), vip, avatar);
+            row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
         let binds = Rc::clone(&bind);
@@ -241,6 +244,22 @@ impl ThreadList {
             .tab_behavior(gtk::ListTabBehavior::Item)
             .build();
         view.add_controller(menu_keys());
+        // A compact row sizes its sender from the list's width, one width
+        // for every row, so the rows tell the list's width to the rows made.
+        let (watched, shared, rows_made) =
+            (view.downgrade(), Rc::clone(&list_width), Rc::clone(&made));
+        view.add_tick_callback(move |view, _| {
+            let width = view.width();
+            if width != shared.replace(width) {
+                for row in rows_made.borrow().iter().filter_map(|row| row.upgrade()) {
+                    row.set_list_width(width);
+                }
+            }
+            match watched.upgrade() {
+                Some(_) => glib::ControlFlow::Continue,
+                None => glib::ControlFlow::Break,
+            }
+        });
         land_on_selection(&view, &selection);
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
