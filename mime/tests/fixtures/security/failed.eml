@@ -1,0 +1,18 @@
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])
+        by mx.google.com with SMTPS id a640c23a62f3a-aa1b2c3d4e5sor1234567ejb.5.2026.11.30.04.00.01
+        for <dana.reyes@gmail.example>
+        (Google Transport Security);
+        Mon, 30 Nov 2026 04:00:02 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=fail header.i=@bank.example header.s=s1;
+       spf=softfail (google.com: domain of transitioning bounce@bank.example does not designate 198.51.100.9 as permitted sender) smtp.mailfrom=bounce@bank.example;
+       dmarc=fail (p=REJECT sp=REJECT dis=QUARANTINE) header.from=bank.example
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.

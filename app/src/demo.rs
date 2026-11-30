@@ -994,7 +994,45 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
             .await?;
     }
 
+    mark_some_messages(db).await?;
     Ok(DemoMail(mail))
+}
+
+/// Gives some sample messages a wrapper and some header checks, so the list
+/// shows each security mark when Show Security Marks is on. The sample
+/// bodies carry no `Received` lines or real wrapper of their own.
+async fn mark_some_messages(db: &Db) -> std::result::Result<(), SyncError> {
+    use mailrs_domain::security::{Dkim, Security};
+    let pass = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Aligned),
+        spf: Some(true),
+        dmarc: Some(true),
+    };
+    let some = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Other),
+        spf: Some(true),
+        dmarc: None,
+    };
+    let failed = Security {
+        spf: Some(false),
+        dmarc: Some(false),
+        ..some
+    };
+    let (pass, some, failed) = (pass.to_bits(), some.to_bits(), failed.to_bits());
+    db.write(move |c| {
+        c.execute(
+            "UPDATE messages SET security = CASE rowid % 6 WHEN 0 THEN ?1 WHEN 1 THEN ?2 \
+             WHEN 2 THEN ?3 WHEN 3 THEN ?1 ELSE NULL END, \
+             protection = CASE rowid % 6 WHEN 0 THEN 'smime-signed' WHEN 3 THEN 'encrypted' \
+             ELSE protection END",
+            rusqlite::params![pass, some, failed],
+        )?;
+        Ok(())
+    })
+    .await?;
+    Ok(())
 }
 
 /// The accounts `seed` builds, so a `CalendarCopy` can read their
@@ -2997,7 +3035,9 @@ impl Sample {
                         .filter(|domain| !domain.is_empty())
                         .into_iter()
                         .collect(),
+                    ..Default::default()
                 }),
+                ..Default::default()
             },
             ..MessageBody::default()
         }

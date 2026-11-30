@@ -2259,6 +2259,7 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
         invitation: false,
         booking: None,
         protection: None,
+        security: None,
         scheduled: false,
         held: false,
         recipient: None,

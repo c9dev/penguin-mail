@@ -471,3 +471,47 @@ fn a_row_carries_the_wrapper_its_message_arrived_in_even_after_the_body_is_evict
         [("a2", Some(Protection::SmimeEnveloped)), ("a1", None)]
     );
 }
+
+#[test]
+fn a_row_carries_the_checks_of_its_newest_message_after_the_body_is_evicted() {
+    use mailrs_domain::MessageBody;
+    use mailrs_domain::security::{Dkim, Security};
+    use mailrs_store::bodies;
+    let (conn, a, _) = two_accounts();
+    let inbox = ThreadFilter::account(a, set("INBOX"));
+    let checks = |conn: &Connection| -> Vec<(String, Option<Security>)> {
+        threads::list_threads(conn, &inbox, 0, 10)
+            .unwrap()
+            .into_iter()
+            .map(|t| (t.id, t.security))
+            .collect()
+    };
+    assert_eq!(
+        checks(&conn),
+        [("ta2".into(), None), ("ta1".into(), None)],
+        "an unread message has no answer yet"
+    );
+    bodies::put_body(&conn, a, "a2", &MessageBody::default(), 1).unwrap();
+    let read = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Aligned),
+        spf: Some(true),
+        dmarc: Some(true),
+    };
+    bodies::set_security(&conn, a, "a2", read).unwrap();
+    assert_eq!(checks(&conn)[0].1, Some(read));
+    bodies::evict_bodies(&conn, 0).unwrap();
+    assert_eq!(bodies::get_body(&conn, a, "a2", 2).unwrap(), None);
+    assert_eq!(checks(&conn)[0].1, Some(read), "eviction keeps the level");
+    // A later reading from a cached body has no `Received` lines: it does
+    // not take back what the first one learned.
+    let again = Security { tls: None, spf: Some(false), ..read };
+    bodies::set_security(&conn, a, "a2", again).unwrap();
+    let kept = checks(&conn)[0].1.unwrap();
+    assert_eq!((kept.tls, kept.spf), (Some(true), Some(false)));
+    let rows = threads::list_messages(&conn, &inbox, 0, 10).unwrap();
+    assert!(
+        rows.iter()
+            .any(|r| r.message_id.as_deref() == Some("a2") && r.security == Some(kept))
+    );
+}

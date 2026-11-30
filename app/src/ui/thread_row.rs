@@ -9,6 +9,8 @@ use gtk::subclass::prelude::*;
 use gtk::{glib, pango};
 use mailrs_domain::{FlagColor, Protection, ThreadSummary};
 
+use super::security_marks::{self, protection_word};
+
 use mailrs_client::booking_words;
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
 use mailrs_domain::translate::{fill, gettext};
@@ -49,6 +51,8 @@ mod imp {
         /// message arrived encrypted or signed. Shown only while the
         /// Show Security Marks setting is on.
         pub secure: OnceCell<gtk::Image>,
+        /// The shield after it: what the sender checks add up to.
+        pub auth: OnceCell<gtk::Image>,
         /// Whether the setting was on at the last bind, so the words a
         /// screen reader says change with the mark.
         pub secure_on: std::cell::Cell<bool>,
@@ -179,6 +183,9 @@ mod imp {
             let secure = marker("penguin-mail-lock-symbolic");
             secure.add_css_class("secure");
             secure.set_visible(false);
+            let auth = marker("penguin-mail-shield-symbolic");
+            auth.add_css_class("auth");
+            auth.set_visible(false);
             let booking = marker("penguin-mail-plane-symbolic");
             booking.add_css_class("booking");
             booking.set_visible(false);
@@ -189,6 +196,7 @@ mod imp {
             middle.append(&subject);
             middle.append(&invite);
             middle.append(&secure);
+            middle.append(&auth);
             middle.append(&booking);
             middle.append(&count);
 
@@ -227,6 +235,7 @@ mod imp {
             let _ = self.subject.set(subject);
             let _ = self.invite.set(invite);
             let _ = self.secure.set(secure);
+            let _ = self.auth.set(auth);
             let _ = self.booking.set(booking);
             let _ = self.facts.set(facts);
             let _ = self.count.set(count);
@@ -363,22 +372,16 @@ fn spoken(unread: bool, invitation: bool, sender: &str, subject: &str, snippet: 
     )
 }
 
-/// What the row says for a thread's wrapper, or nothing for none.
-fn protection_word(protection: Option<Protection>) -> Option<String> {
-    match protection? {
-        Protection::Encrypted | Protection::SmimeEnveloped => Some(gettext("Encrypted")),
-        Protection::Signed | Protection::SmimeSigned | Protection::SmimeOpaque => {
-            Some(gettext("Signed"))
-        }
+/// `described` with the wrapper's word and the shield's summary after it
+/// while the marks are on.
+fn with_protection(described: String, thread: &ThreadSummary, on: bool) -> String {
+    if !on {
+        return described;
     }
-}
-
-/// `described` with the wrapper's word after it while the marks are on.
-fn with_protection(described: String, protection: Option<Protection>, on: bool) -> String {
-    match protection_word(protection).filter(|_| on) {
-        Some(word) => format!("{described}, {word}"),
-        None => described,
-    }
+    let words = protection_word(thread.protection)
+        .into_iter()
+        .chain(security_marks::level(thread).map(security_marks::summary));
+    words.fold(described, |text, word| format!("{text}, {word}"))
 }
 
 /// `described` with the booking's kind and facts ahead of it.
@@ -473,7 +476,7 @@ impl ThreadRow {
                     &thread.subject,
                     "",
                 ),
-                thread.protection,
+                thread,
                 self.imp().secure_on.get(),
                 ),
             ));
@@ -595,6 +598,22 @@ impl ThreadRow {
             }
             _ => "penguin-mail-lock-symbolic",
         }));
+        let shield = imp.auth.get().expect("shield exists");
+        let level = security_marks::level(thread).filter(|_| show_protection);
+        shield.set_visible(level.is_some());
+        for class in ["auth-full", "auth-partial", "auth-warning"] {
+            shield.remove_css_class(class);
+        }
+        if let Some(level) = level {
+            let (icon, class) = security_marks::shield(level);
+            let details = security_marks::details(thread);
+            shield.set_icon_name(Some(icon));
+            shield.add_css_class(class);
+            shield.set_tooltip_text(details.as_deref());
+            shield.update_property(&[gtk::accessible::Property::Label(
+                &details.unwrap_or_default().replace('\n', ", "),
+            )]);
+        }
         let mark = imp.booking.get().expect("booking mark exists");
         mark.set_visible(brief.is_some());
         let facts = get(&imp.facts);
@@ -631,7 +650,7 @@ impl ThreadRow {
                 &thread.subject,
                 &snippet,
             ),
-            thread.protection,
+            thread,
             show_protection,
             ),
         );

@@ -296,7 +296,7 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         app,
         &gettext("Show Security Marks"),
         Some(&gettext(
-            "Mark messages that arrived encrypted or signed. A message shows its mark once it has been opened or downloaded",
+            "Mark messages that arrived encrypted or signed, and show whether the sender passed the checks the mail server ran. A message shows its marks once it has been opened or downloaded",
         )),
         settings.show_protection,
         Change::ShowProtection,

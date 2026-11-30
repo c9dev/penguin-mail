@@ -1215,10 +1215,14 @@ CREATE TABLE IF NOT EXISTS leg_status (
     PRIMARY KEY (booking_id, leg, source)
 );
 "#,
-    // The wrapper a message arrived in, kept on the message so the list
-    // can mark it, and so it outlives the cached body it was read from.
+    // The wrapper a message arrived in, and what its receiving server's
+    // headers said about its transport and sender (`domain::security`, two
+    // bits a check), kept on the message so the list can mark it, and so
+    // they outlive the cached body they were read from. Only a body read
+    // gives the second, so older messages have none until opened.
     r#"
 ALTER TABLE messages ADD COLUMN protection TEXT;
+ALTER TABLE messages ADD COLUMN security INTEGER;
 UPDATE messages SET protection = b.protection FROM bodies b
     WHERE b.account_id = messages.account_id AND b.message_id = messages.id
       AND b.protection IS NOT NULL;

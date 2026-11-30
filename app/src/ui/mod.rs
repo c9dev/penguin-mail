@@ -56,6 +56,7 @@ pub mod switch_jmap;
 pub mod templates;
 pub mod texture;
 pub mod thread_list;
+pub mod security_marks;
 pub mod thread_row;
 pub mod tile_grid;
 pub mod toolbar;

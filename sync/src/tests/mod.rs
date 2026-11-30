@@ -2,6 +2,7 @@ mod actions;
 mod auto_reply_offers;
 mod basics;
 mod bookings;
+mod security;
 mod bootstrap;
 mod caldav;
 mod calendar;

@@ -719,7 +719,6 @@ pub fn verified(
     authentication: Option<&crate::Authentication>,
     from_domain: &str,
 ) -> bool {
-    use crate::Provider;
     let Some(auth) = authentication else {
         return false;
     };
@@ -727,12 +726,18 @@ pub fn verified(
         .dkim
         .iter()
         .any(|domain| registrable(domain).as_deref() == Some(from_domain));
-    if !signed {
-        return false;
-    }
+    signed && trusts(receiver, auth.server.as_deref())
+}
+
+/// Whether a server name found in a header is the account's own receiving
+/// server, by the rules `verified` lists. `None` is a header with no
+/// authserv-id. The same test judges the `by` host of a `Received` line,
+/// which the same server wrote.
+pub(crate) fn trusts(receiver: &Receiver<'_>, name: Option<&str>) -> bool {
+    use crate::Provider;
     let host = receiver.host.and_then(registrable);
-    let server = auth.server.as_deref().and_then(registrable);
-    match (receiver.provider, auth.server.as_deref()) {
+    let server = name.and_then(registrable);
+    match (receiver.provider, name) {
         (Provider::Gmail, server) => server == Some("mx.google.com"),
         (Provider::Microsoft, None) => true,
         (Provider::Microsoft, Some(_)) => server.as_deref().is_some_and(|s| KEYLESS.contains(&s)),
@@ -766,6 +771,7 @@ mod verified_tests {
         Authentication {
             server: server.map(str::to_string),
             dkim: vec![signer.to_string()],
+            ..Authentication::default()
         }
     }
 

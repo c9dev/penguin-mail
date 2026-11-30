@@ -1,0 +1,16 @@
+Received: from PA4PR04MB2222.eurprd04.prod.outlook.com (2603:10a6:102:2::7)
+ by AS8PR04MB1111.eurprd04.prod.outlook.com with HTTPS; Mon, 30 Nov 2026 12:00:04 +0000
+Received: from AS8PR04MB1111.eurprd04.prod.outlook.com (2603:10a6:20b:2::1)
+ by PA4PR04MB2222.eurprd04.prod.outlook.com (2603:10a6:102:2::7) with Microsoft SMTP
+ Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.20.9000.10; Mon, 30 Nov 2026 12:00:03 +0000
+Authentication-Results: spf=pass (sender IP is 203.0.113.7) smtp.mailfrom=bank.example; dkim=pass (signature was verified) header.d=bank.example;dmarc=pass action=none header.from=bank.example;compauth=pass reason=100
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.
