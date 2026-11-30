@@ -30,6 +30,7 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
         .model(&gtk::StringList::new(&labels))
         .selected(ai.web_search.index())
         .build();
+    crate::ui::combo_value::widen_value(&choice);
 
     let saved = assistant::load_key(BRAVE_KEY).is_some();
     let brave_key = adw::PasswordEntryRow::builder()

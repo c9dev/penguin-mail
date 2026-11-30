@@ -295,6 +295,7 @@ fn language_group(
         .model(&gtk::StringList::new(&choices))
         .selected(selected)
         .build();
+    crate::ui::combo_value::widen_value(&pick);
     let custom = adw::EntryRow::builder()
         .title(gettext("Language Name"))
         .text(&ai.language)
@@ -505,6 +506,7 @@ fn feature_row(app: &Rc<App>, ai: &AiSettings, feature: Feature, typed: &Typed) 
                 .unwrap_or(0) as u32,
         )
         .build();
+    crate::ui::combo_value::widen_value(&connection);
     let (on, model) = match &current {
         Use::Model { connection, model } => (*connection, model.as_str()),
         Use::SameAsAssistant => (AiProvider::Off, ""),
