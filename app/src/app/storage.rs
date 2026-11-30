@@ -13,8 +13,8 @@ use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 use mailrs_sync::Storage;
 
 use super::App;
-use crate::core::Core;
 use crate::ui::window::Notice;
+use mailrs_client::core::Core;
 
 const FIRST_LOOK: Duration = Duration::from_secs(10);
 const DEMO_FIRST_LOOK: Duration = Duration::from_secs(1);

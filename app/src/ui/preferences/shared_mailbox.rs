@@ -62,8 +62,8 @@ fn present(app: &Rc<App>, owner: &Account, parent: &impl IsA<gtk::Widget>) {
     dialog.set_child(Some(&toolbar));
     let (app, owner, window) = (Rc::downgrade(app), owner.clone(), dialog.downgrade());
     add.connect_clicked(move |button| {
-        let Some(parsed) = crate::add_account::Address::parse(&address.text()) else {
-            status.set_label(&crate::add_account::not_an_address());
+        let Some(parsed) = mailrs_client::add_account::Address::parse(&address.text()) else {
+            status.set_label(&mailrs_client::add_account::not_an_address());
             return;
         };
         let (Some(app), Some(dialog)) = (app.upgrade(), window.upgrade()) else {

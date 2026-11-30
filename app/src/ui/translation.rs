@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 
-use crate::translation::Language;
+use mailrs_client::translation::Language;
 use mailrs_domain::translate::{fill, gettext};
 
 pub struct TranslationCard {

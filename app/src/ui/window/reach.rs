@@ -14,10 +14,10 @@ use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::MainWindow;
 use super::triage::Marks;
-use crate::offered::Filing;
-use crate::open_thread::OpenThread;
 use crate::ui::Mailbox;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::offered::Filing;
+use mailrs_client::open_thread::OpenThread;
 
 /// The mail an action applies to and where it was picked from.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -113,10 +113,10 @@ impl MainWindow {
         let reached: Vec<AccountId> = accounts.into_iter().collect();
         let shown = self.accounts_of(&self.mailbox_of(view));
         view.set_filing(Filing::picker(&reached, &shown, |id| self.offers(id)));
-        let tags =
-            crate::offered::tags_on(if reached.is_empty() { &shown } else { &reached }, |id| {
-                self.offers(id)
-            });
+        let tags = mailrs_client::offered::tags_on(
+            if reached.is_empty() { &shown } else { &reached },
+            |id| self.offers(id),
+        );
         view.set_tags_on(tags);
         // The action belongs to the main window; a conversation in a
         // window of its own has none, and its Tags… item stays hidden.

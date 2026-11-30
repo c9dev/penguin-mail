@@ -143,7 +143,7 @@ gettext is fixed:
 - `sync/src/config.rs`: unconditional `OpenOptionsExt`, `.mode(0o600)`
   and `private_dir`'s `0o700`.
 - `app/src/ui/window/previews.rs`: unconditional unix fs imports.
-- `app/src/web/mod.rs` and `app/src/unsubscribe_page.rs`: no `windows`
+- `app/src/web/mod.rs` and `app/src/unsubscribe_page/mod.rs`: no `windows`
   branch, so `WebView`, `PageBrowser` and friends do not exist.
 - `app/src/app/notifications.rs` and `app/src/app/dock_badge.rs`:
   `cfg(not(macos))` selects the Linux backend on Windows; re-gate to
@@ -323,7 +323,7 @@ shells cannot start inside an AppContainer (their shared-memory object
 needs the global namespace), so the shell is a native busybox build,
 found beside the binary, on PATH, or via `PENGUIN_MAIL_BUSYBOX`; the
 installer must ship it next to the exe. The `Jail`/`run` interface is
-unchanged and `packaging::runs_skills` can still turn scripts off.
+unchanged and `mailrs_client::packaging::runs_skills` can still turn scripts off.
 
 ### Smaller items
 

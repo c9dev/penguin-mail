@@ -8,7 +8,7 @@
 
 use adw::prelude::*;
 
-use crate::open_thread::Unsent;
+use mailrs_client::open_thread::Unsent;
 use mailrs_domain::translate::gettext;
 
 pub struct QueuedCard {

@@ -9,29 +9,86 @@ publish.workspace = true
 
 [features]
 # Lets other crates' tests fix the week start and the clock the locale
-# gives, as this crate's own tests do.
+# gives, and open the loose message this crate's own tests open.
 fake = []
+# The kind of package a build is for; see src/packaging.rs. `mailrs`
+# passes its own feature of the same name through.
+packaging-appimage = []
+packaging-rpm = []
+packaging-debian = []
+packaging-arch = []
+packaging-nix = []
+packaging-flatpak = []
+packaging-snap = []
 
 [dependencies]
 mailrs-domain.workspace = true
+# A new message's id carries a random token made the way Gmail's are.
+mailrs-gmail.workspace = true
 mailrs-mime.workspace = true
+# Translating a message asks the model the person chose.
+mailrs-ai.workspace = true
+# What each engine said about a message becomes the card above it.
+mailrs-pgp.workspace = true
+mailrs-smime.workspace = true
+# The open thread reads the store and the outbox, and asks sync to act.
+mailrs-store.workspace = true
+# The demo runs on sync's in-memory Gmail, so it asks for the fakes.
+mailrs-sync = { workspace = true, features = ["fake"] }
+# Account setup finds a domain's servers and signs in to them.
+mailrs-discover.workspace = true
+mailrs-graph.workspace = true
+mailrs-imap.workspace = true
+mailrs-jmap.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+# The assistant's web source fetches pages.
+reqwest.workspace = true
+# A skill's scratch folder is named by a digest.
+sha2.workspace = true
+async-channel.workspace = true
+base64.workspace = true
+futures.workspace = true
+mail-builder.workspace = true
+# The message inside an encrypted one arrives as MIME.
+mail-parser.workspace = true
 ammonia.workspace = true
 chrono.workspace = true
 # Calendar words name an event's own time zone beside the desktop's.
 chrono-tz.workspace = true
+# The folders a frontend that names none gets.
+dirs.workspace = true
 gettext-rs.workspace = true
+# The demo draws its sample pictures and writes them as PNG.
+png.workspace = true
 psl.workspace = true
 pulldown-cmark.workspace = true
+rand.workspace = true
+rusqlite.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+# Starting up waits on the engine's first connection.
+tokio.workspace = true
+# The settings file.
+toml.workspace = true
 tracing.workspace = true
 url.workspace = true
 
-# The locale's week start and clock, as Windows names them.
 [target."cfg(windows)".dependencies]
-windows = { version = "0.62", features = ["Win32_Globalization"] }
+# The locale's week start and clock, as Windows names them, and the
+# skill sandbox on Windows: an AppContainer under a job object.
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Isolation",
+    "Win32_System_JobObjects",
+    "Win32_System_Threading",
+] }
 
 [dev-dependencies]
-# Test messages carry Gmail labels the way sync stores them.
-mailrs-gmail.workspace = true
-tokio.workspace = true
+tempfile.workspace = true
+# Paused time, for the tests of waiting on the first connection.
+tokio = { workspace = true, features = ["test-util"] }
+wiremock.workspace = true

@@ -19,16 +19,16 @@ use mailrs_store::{accounts, labels, messages};
 use mailrs_sync::{History, MovedFrom};
 
 use crate::app::announce::announced;
-use crate::compose::Identity;
-use crate::core::Core;
-use crate::notify;
-use crate::permission::{Occasion, Permission};
-use crate::settings::{Change, ColorScheme, Effect, Effects, Settings};
 use crate::tray::{AccountUnread, MailTray, TrayCommand};
 use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
 use crate::ui::window::{MainWindow, Notice, Reveal};
-use crate::unread::{Ask, Counted, Counter, Unread};
+use mailrs_client::compose::Identity;
+use mailrs_client::core::Core;
+use mailrs_client::notify;
+use mailrs_client::permission::{Occasion, Permission};
+use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings};
+use mailrs_client::unread::{Ask, Counted, Counter, Unread};
 use mailrs_sync::mailbox::Counts;
 
 const BLOCK_REMOTE_RULES: &str = r#"[
@@ -134,7 +134,7 @@ pub struct App {
     asked_to_replace: RefCell<std::collections::HashSet<AccountId>>,
     settings: RefCell<Settings>,
     /// Writes each saved change off the main thread.
-    settings_saver: crate::settings::Saver,
+    settings_saver: mailrs_client::settings::Saver,
     /// Where an unreadable settings file went, until the first window says
     /// so.
     settings_broken: RefCell<Option<PathBuf>>,
@@ -244,7 +244,7 @@ impl App {
                 contacts: core_demo,
                 ..opened.settings
             }),
-            settings_saver: crate::settings::Saver::new(settings_path),
+            settings_saver: mailrs_client::settings::Saver::new(settings_path),
             settings_broken: RefCell::new(opened.broken),
             contacts: Rc::new(RefCell::new(Rc::new(Vec::new()))),
             contacts_stale: Cell::new(true),
@@ -331,8 +331,8 @@ impl App {
         app.watch_rules();
         app.start_update_checks();
         if !app.core.demo {
-            crate::assistant::preload_keys();
-            crate::assistant::sources::skills::shell::clear_leftovers();
+            mailrs_client::assistant::preload_keys();
+            mailrs_client::assistant::sources::skills::shell::clear_leftovers();
         }
         app
     }
@@ -514,7 +514,7 @@ impl App {
     /// one: the MCP servers it started stop, since nothing else would stop
     /// a stdio server, and the last saved preferences reach the disk.
     pub(crate) fn before_leaving(&self) {
-        crate::assistant::sources::mcp::registry().stop_all();
+        mailrs_client::assistant::sources::mcp::registry().stop_all();
         self.settings_saver.flush();
         #[cfg(windows)]
         crate::tray::remove();
@@ -667,7 +667,7 @@ impl App {
                 app.shed_after(generation, 10);
                 return;
             }
-            let Ok(exe) = crate::exe::launcher() else {
+            let Ok(exe) = mailrs_client::exe::launcher() else {
                 return;
             };
             tracing::info!("no window for a while; restarting in the background to return memory");
@@ -779,7 +779,7 @@ impl App {
             mail.as_ref()
                 .is_some_and(|mail| mail.is_masked(email) == Some(true))
         };
-        crate::compose::reply_addresses(&senders, original, delivered_to, masked)
+        mailrs_client::compose::reply_addresses(&senders, original, delivered_to, masked)
     }
 
     /// The dictionaries a composer for `account_id` should check against.
@@ -839,7 +839,7 @@ impl App {
     fn refresh_send_as(self: &Rc<Self>, accounts: &[Account]) {
         let now = mailrs_sync::now_millis();
         for account in accounts {
-            if !crate::offered::reads_send_as(account) {
+            if !mailrs_client::offered::reads_send_as(account) {
                 continue;
             }
             if !self.settings_with(|s| s.send_as_due(&account.email, now)) {
@@ -858,9 +858,9 @@ impl App {
                 else {
                     return;
                 };
-                let addresses: Vec<crate::compose::SendAsAddress> = addresses
+                let addresses: Vec<mailrs_client::compose::SendAsAddress> = addresses
                     .into_iter()
-                    .map(|a| crate::compose::SendAsAddress {
+                    .map(|a| mailrs_client::compose::SendAsAddress {
                         email: a.email,
                         name: a.name,
                         signature: a.signature,
@@ -1523,7 +1523,10 @@ impl App {
         show_thread.connect_activate(move |_, parameter| {
             let Some(app) = weak.upgrade() else { return };
             let shown = parameter.and_then(|p| p.get::<String>());
-            match shown.as_deref().and_then(crate::notify::thread_shown) {
+            match shown
+                .as_deref()
+                .and_then(mailrs_client::notify::thread_shown)
+            {
                 Some((account_id, thread_id)) => {
                     app.show_window()
                         .reveal(account_id, thread_id, Reveal::Read);
@@ -1555,13 +1558,13 @@ impl App {
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
     pub fn restart(&self) {
-        let Ok(exe) = crate::exe::launcher() else {
+        let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         let mut command = std::process::Command::new(exe);
         command.args(args);
-        if crate::exe::restarts_in_place() {
+        if mailrs_client::exe::restarts_in_place() {
             let err = self.exec_into(command);
             tracing::warn!(error = %err, "could not restart in place");
             return;
@@ -2227,7 +2230,7 @@ impl Counter for CoreCounts {
     async fn count(&self, ask: Ask) -> Result<Counts, String> {
         let lists = self.0.lists();
         self.0
-            .call(async move { crate::unread::read(&lists, ask).await })
+            .call(async move { mailrs_client::unread::read(&lists, ask).await })
             .await
             .map_err(|err| err.to_string())
     }

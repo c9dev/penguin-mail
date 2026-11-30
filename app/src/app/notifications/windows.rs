@@ -435,7 +435,7 @@ fn ensure_shortcut() {
             return;
         }
         let lnk = folder.join("Penguin Mail.lnk");
-        let Ok(exe) = crate::exe::path() else {
+        let Ok(exe) = mailrs_client::exe::path() else {
             return;
         };
         let link: IShellLinkW = match CoCreateInstance(&ShellLink, None, CLSCTX_ALL) {
@@ -514,7 +514,7 @@ fn register_server(exe: &std::path::Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::notify;
+    use mailrs_client::notify;
 
     #[test]
     fn one_click_reported_twice_is_delivered_once() {

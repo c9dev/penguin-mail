@@ -18,11 +18,11 @@ use mailrs_domain::{AccountId, Address};
 use mailrs_sync::Permitted;
 
 use super::MainWindow;
-use crate::contacts::{
+use mailrs_client::contacts::{
     OfferEnd, OfferTimer, declines, failed_title, offer_timer, offer_title, saved_title,
 };
-use crate::permission::{Occasion, Permission};
 use mailrs_client::format::account_label;
+use mailrs_client::permission::{Occasion, Permission};
 
 /// How long the offer stays, in seconds: longer than a plain toast, since
 /// it asks something and the question takes a moment to read.

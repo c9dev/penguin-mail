@@ -9,12 +9,12 @@ use gtk::{gdk, glib};
 use mailrs_domain::translate::{fill, gettext};
 
 use super::MainWindow;
-use crate::settings::reorder_siblings;
-use crate::settings::{Change, FavoriteMailbox, SidebarLayout};
 use crate::ui::Standard;
 use crate::ui::sidebar::sections::{LAYOUT, Place};
 use crate::ui::sidebar::tree::{self, label_rows};
 use crate::ui::sidebar::{MailboxChoice, mailbox_choices};
+use mailrs_client::settings::reorder_siblings;
+use mailrs_client::settings::{Change, FavoriteMailbox, SidebarLayout};
 use mailrs_domain::Folder;
 
 fn save(win: &MainWindow, layout: SidebarLayout) {
@@ -883,7 +883,7 @@ impl MainWindow {
 
 #[cfg(test)]
 pub(crate) async fn check_released() {
-    let core = crate::core::Core::open(true).expect("isolated demo core");
+    let core = mailrs_client::core::Core::open(true).expect("isolated demo core");
     let gio = gtk::gio::Application::builder()
         .application_id("io.github.c9dev.PenguinMail.CustomizationTest")
         .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)

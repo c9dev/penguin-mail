@@ -1,5 +1,5 @@
 //! The Dock keeps the All Inboxes unread count even without an open window.
-//! `crate::unread` counts; this only draws the number.
+//! `mailrs_client::unread` counts; this only draws the number.
 
 use std::cell::Cell;
 

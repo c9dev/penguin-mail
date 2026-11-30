@@ -10,7 +10,7 @@ use adw::prelude::*;
 use gtk::gio;
 use mailrs_domain::translate::gettext;
 
-use crate::appimage::Sandbox;
+use mailrs_client::appimage::Sandbox;
 
 /// Shows the window for `sandbox`. Once the sandbox starts, Penguin Mail
 /// starts again in its place, with the arguments this launch had.
@@ -83,7 +83,7 @@ pub fn present(gio_app: &gio::Application, sandbox: &Sandbox) {
     // can, and that copy checks the sandbox and shows this window again if
     // it still cannot start. A mount this copy held stays until it quits.
     check.connect_clicked(move |check| {
-        if let Ok((image, flags)) = crate::appimage::login() {
+        if let Ok((image, flags)) = mailrs_client::appimage::login() {
             let err = std::process::Command::new(image)
                 .args(flags)
                 .args(std::env::args_os().skip(1))

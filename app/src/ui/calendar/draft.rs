@@ -368,8 +368,8 @@ impl Draft {
     /// uninvited.
     pub fn add_guests(&mut self, text: &str) -> Vec<String> {
         let mut refused = Vec::new();
-        for address in crate::compose::parse_recipients(text) {
-            if !crate::compose::is_address(&address.email) {
+        for address in mailrs_client::compose::parse_recipients(text) {
+            if !mailrs_client::compose::is_address(&address.email) {
                 refused.push(address.email);
             } else if !self
                 .guests
@@ -698,7 +698,7 @@ pub fn default_calendar(
     writable: &[(AccountId, String, Calendar)],
     last: Option<&str>,
 ) -> Option<(AccountId, Calendar)> {
-    crate::settings::preferred_calendar(writable, None, last)
+    mailrs_client::settings::preferred_calendar(writable, None, last)
 }
 
 /// An explicit task default can use any writable calendar of that account.
@@ -707,7 +707,7 @@ pub fn preferred_calendar(
     preferred: Option<&str>,
     last: Option<&str>,
 ) -> Option<(AccountId, Calendar)> {
-    crate::settings::preferred_calendar(writable, preferred, last)
+    mailrs_client::settings::preferred_calendar(writable, preferred, last)
 }
 
 /// Whether someone else organizes the event and the account is only a

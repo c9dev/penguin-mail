@@ -11,11 +11,11 @@ use mailrs_domain::{AccountId, Category};
 use mailrs_sync::{Categorized, Permitted};
 
 use super::MainWindow;
-use crate::offered::InboxBar;
-use crate::permission::{Occasion, Permission};
 use crate::ui::Mailbox;
 use crate::ui::conversation::ConversationView;
 use crate::ui::count_badge::CountBadge;
+use mailrs_client::offered::InboxBar;
+use mailrs_client::permission::{Occasion, Permission};
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
 mod chip;
@@ -264,7 +264,7 @@ impl MainWindow {
     /// into Gmail's categories or into Focused and Other.
     pub(super) fn inbox_bar(&self, mailbox: &Mailbox) -> Option<InboxBar> {
         let ids: Vec<AccountId> = self.mail_accounts().iter().map(|a| a.id).collect();
-        crate::offered::inbox_bar(
+        mailrs_client::offered::inbox_bar(
             self.settings_with(|s| s.inbox_categories),
             mailbox,
             &ids,
@@ -281,7 +281,7 @@ impl MainWindow {
     /// Enables Block Sender and Categorize Sender only while `account_id`
     /// can do them, so the menu offers nothing the account cannot do.
     pub(super) fn follow_sender_actions(&self, account_id: AccountId) {
-        for (name, enabled) in crate::offered::sender_actions(self.offers(account_id)) {
+        for (name, enabled) in mailrs_client::offered::sender_actions(self.offers(account_id)) {
             if let Some(action) = self
                 .actions
                 .lookup_action(name)
@@ -294,7 +294,9 @@ impl MainWindow {
             }
         }
         self.conversation
-            .set_categorize_choices(&crate::offered::categorize_choices(self.offers(account_id)));
+            .set_categorize_choices(&mailrs_client::offered::categorize_choices(
+                self.offers(account_id),
+            ));
     }
 
     /// Shows Gmail's categories or Focused and Other over the list, as
@@ -309,7 +311,7 @@ impl MainWindow {
         let Some(bar) = bar else { return };
         let current = self.listing.category();
         let default = self.settings_with(|s| s.default_category);
-        let next = crate::offered::category_after(bar, current, default);
+        let next = mailrs_client::offered::category_after(bar, current, default);
         if next != current {
             self.listing.change(|screen| screen.choose_category(next));
         }

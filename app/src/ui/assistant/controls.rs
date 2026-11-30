@@ -1,10 +1,10 @@
 //! Model selection and tool sources for the current assistant pane.
 
 use super::AssistantPane;
-use crate::settings::{AiChange, AiProvider, Change, Choice, Feature, Use};
 use adw::prelude::*;
 use futures::FutureExt;
 use gtk::glib;
+use mailrs_client::settings::{AiChange, AiProvider, Change, Choice, Feature, Use};
 use mailrs_domain::translate::gettext;
 use std::rc::Rc;
 use std::time::Instant;
@@ -248,7 +248,7 @@ fn models(
                 model: "list".into(),
             },
         );
-        let config = crate::assistant::model_for(&configured, Feature::Assistant);
+        let config = mailrs_client::assistant::model_for(&configured, Feature::Assistant);
         let core = Rc::clone(&pane.core);
         let found = match config {
             Ok(config) => {
