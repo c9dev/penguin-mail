@@ -2008,6 +2008,7 @@ mod tests {
         after.ai.provider = AiProvider::Local;
         after.text_size = TextSize::Small;
         after.bold_unread = false;
+        after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
         after.language = "pt_PT".into();
@@ -2158,6 +2159,7 @@ mod tests {
             Change::Threading(false),
             Change::PullToRefresh(true),
             Change::BoldUnread(false),
+            Change::ListLayout(crate::settings::ListLayout::FullWidth),
             Change::AccountName {
                 email: "ann@example.com".into(),
                 name: "Ann".into(),
