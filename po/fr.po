@@ -2323,37 +2323,37 @@ msgstr ""
 
 #: app/src/core.rs:1007 app/src/core.rs:1080 app/src/core.rs:1156
 #: app/src/core.rs:1285 app/src/core.rs:1299 app/src/core.rs:1364
-#: app/src/core.rs:1463 app/src/core.rs:1715
+#: app/src/core.rs:1463 app/src/core.rs:1719
 msgid "Demo mode cannot add real accounts."
 msgstr "Le mode démo ne peut pas ajouter de vrais comptes."
 
-#: app/src/core.rs:1025 app/src/core.rs:1739 app/src/core.rs:1780
-#: app/src/core.rs:2036
+#: app/src/core.rs:1025 app/src/core.rs:1743 app/src/core.rs:1784
+#: app/src/core.rs:2040
 msgid "Canceled."
 msgstr "Annulé."
 
-#: app/src/core.rs:1635 app/src/core.rs:1660
+#: app/src/core.rs:1638 app/src/core.rs:1664
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Ce compte ne conserve aucun mot de passe qu’un serveur de calendrier ou de "
 "contacts accepte."
 
-#: app/src/core.rs:1784
+#: app/src/core.rs:1788
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Supprimez les boîtes partagées de ce compte avant de supprimer son compte de "
 "connexion."
 
-#: app/src/core.rs:1962 app/src/core.rs:2062
+#: app/src/core.rs:1966 app/src/core.rs:2066
 msgid "The demo cannot switch accounts."
 msgstr "Le mode démo ne peut pas faire basculer de comptes."
 
-#: app/src/core.rs:2016
+#: app/src/core.rs:2020
 msgid "The demo cannot connect a calendar."
 msgstr "La démonstration ne peut pas connecter d’agenda."
 
-#: app/src/core.rs:2082
+#: app/src/core.rs:2086
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Abandon après cinq minutes d’attente du navigateur."
 
@@ -4094,8 +4094,8 @@ msgstr "Ce compte n’est pas connecté."
 msgid "Could not save: {reason}"
 msgstr "Impossible d’enregistrer : {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3106
-#: app/src/ui/window.rs:3129
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3107
+#: app/src/ui/window.rs:3130
 msgid "Could not open the draft: {reason}"
 msgstr "Impossible d’ouvrir le brouillon : {reason}"
 
@@ -4156,7 +4156,7 @@ msgid "Set up a different project"
 msgstr "Configurer un autre projet"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3459
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3486
 msgid "Set up your own Google project"
 msgstr "Configurer votre propre projet Google"
 
@@ -4298,19 +4298,19 @@ msgstr "{host} a refusé la connexion : {reason}"
 
 #: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1224
 #: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
-#: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
+#: app/src/ui/contacts_prefs.rs:382 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:502 app/src/ui/sidebar.rs:569
 #: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:240
 msgid "Calendar"
 msgstr "Agenda"
 
 #: app/src/servers.rs:64 app/src/ui/contacts/mod.rs:191
-#: app/src/ui/contacts/mod.rs:247 app/src/ui/contacts_prefs.rs:256
-#: app/src/ui/contacts_prefs.rs:271 app/src/ui/contacts_prefs.rs:276
-#: app/src/ui/contacts_prefs.rs:285 app/src/ui/preferences/google_route.rs:283
+#: app/src/ui/contacts/mod.rs:247 app/src/ui/contacts_prefs.rs:277
+#: app/src/ui/contacts_prefs.rs:292 app/src/ui/contacts_prefs.rs:297
+#: app/src/ui/contacts_prefs.rs:306 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
 #: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
-#: app/src/ui/window.rs:3870
+#: app/src/ui/window.rs:3901
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -4344,8 +4344,8 @@ msgstr "API Anthropic"
 msgid "Claude Subscription"
 msgstr "Abonnement Claude"
 
-#: app/src/settings/mod.rs:285 app/src/ui/window.rs:3863
-#: app/src/ui/window.rs:3952
+#: app/src/settings/mod.rs:285 app/src/ui/window.rs:3894
+#: app/src/ui/window.rs:3983
 msgid "Assistant"
 msgstr "Assistant"
 
@@ -4751,7 +4751,7 @@ msgstr "Ouvrir Penguin Mail"
 msgid "New Message"
 msgstr "Nouveau message"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3869
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3900
 msgid "Check for Mail"
 msgstr "Relever le courrier"
 
@@ -4769,7 +4769,7 @@ msgstr "Nouveautés de la version {version}"
 msgid "Check for Updates"
 msgstr "Rechercher des mises à jour"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:3891
+#: app/src/tray.rs:274 app/src/ui/window.rs:3922
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Quitter"
@@ -4797,7 +4797,7 @@ msgstr "Nouveautés"
 msgid "Website"
 msgstr "Site web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3890
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3921
 msgid "Donate"
 msgstr "Faire un don"
 
@@ -4805,7 +4805,7 @@ msgstr "Faire un don"
 msgid "License"
 msgstr "Licence"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3889
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3920
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
 
@@ -4854,12 +4854,12 @@ msgid "The update to {version} failed"
 msgstr "La mise à jour vers {version} a échoué"
 
 #: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1666
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1667
 msgid "Copy Command"
 msgstr "Copier la commande"
 
 #: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1671
+#: app/src/ui/window.rs:1672
 msgid "Command copied"
 msgstr "Commande copiée"
 
@@ -4973,7 +4973,7 @@ msgstr "Annuler"
 #: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3254
 #: app/src/ui/add_account.rs:3711 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1610
+#: app/src/ui/window.rs:1611
 msgid "Sign In"
 msgstr "Se connecter"
 
@@ -5095,9 +5095,9 @@ msgid "Not Now"
 msgstr "Pas maintenant"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
-#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
+#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1743
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1744
 msgid "Grant Access"
 msgstr "Accorder l’accès"
 
@@ -5200,8 +5200,8 @@ msgstr ""
 "Un serveur CalDAV, comme Nextcloud. S’il utilise la validation en deux "
 "étapes, créez un mot de passe d’application pour Penguin Mail."
 
-#: app/src/ui/add_account.rs:1841 app/src/ui/calendar/sidebar.rs:1530
-#: app/src/ui/calendar/sidebar.rs:1541
+#: app/src/ui/add_account.rs:1841 app/src/ui/calendar/sidebar.rs:1533
+#: app/src/ui/calendar/sidebar.rs:1544
 msgid "Add Calendar"
 msgstr "Ajouter un agenda"
 
@@ -5243,13 +5243,13 @@ msgstr "Votre mot de passe n’a pas été envoyé."
 msgid "Looking Up…"
 msgstr "Recherche…"
 
-#: app/src/ui/add_account.rs:3710 app/src/ui/calendar/sidebar.rs:1332
+#: app/src/ui/add_account.rs:3710 app/src/ui/calendar/sidebar.rs:1334
 msgid "Sign In Again"
 msgstr "Se reconnecter"
 
 #: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2364
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2365
 msgid "Open Google Cloud"
 msgstr "Ouvrir Google Cloud"
 
@@ -5342,14 +5342,14 @@ msgstr "Rédiger une réponse à la conversation ouverte"
 msgid "Choose a Model"
 msgstr "Choisir un modèle"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3999
-#: app/src/ui/window.rs:4000
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4030
+#: app/src/ui/window.rs:4031
 msgid "Detach"
 msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4718 app/src/ui/window/cards.rs:255
+#: app/src/ui/window.rs:4749 app/src/ui/window/cards.rs:255
 msgid "Close"
 msgstr "Fermer"
 
@@ -5577,7 +5577,7 @@ msgstr "Modifier {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3615
+#: app/src/ui/window.rs:3642
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -5657,7 +5657,7 @@ msgstr "Tester"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
-#: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:529
+#: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -6450,7 +6450,7 @@ msgid "Only people who can change this calendar see the details"
 msgstr "Seules les personnes pouvant modifier cet agenda voient les détails"
 
 #: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
-#: app/src/ui/calendar/sidebar.rs:1594 app/src/ui/sidebar.rs:2323
+#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2323
 #: app/src/ui/sidebar.rs:2699
 msgid "Color"
 msgstr "Couleur"
@@ -7293,7 +7293,7 @@ msgstr "Accorder l’accès pour afficher les agendas partagés"
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail ne voit pas les agendas de ce compte"
 
-#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:384
+#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:405
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "Non connecté"
@@ -7310,95 +7310,99 @@ msgstr "Options de l’agenda"
 msgid "Options for {calendar}"
 msgstr "Options de {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1283 app/src/ui/contacts_prefs.rs:387
+#: app/src/ui/calendar/sidebar.rs:1283 app/src/ui/contacts_prefs.rs:408
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "Connecter"
 
-#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:393
+#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:414
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "Connecter l’agenda de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1312 app/src/ui/contacts_prefs.rs:503
+#: app/src/ui/calendar/sidebar.rs:1312 app/src/ui/contacts_prefs.rs:524
 msgid "Grant Access for {account}"
 msgstr "Accorder l’accès pour {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1341
+#: app/src/ui/calendar/sidebar.rs:1343
 msgid "Sign in again to {account}"
 msgstr "Se reconnecter à {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1354 app/src/ui/sidebar.rs:2704
+#: app/src/ui/calendar/sidebar.rs:1356 app/src/ui/sidebar.rs:2704
 msgid "Sign In Again…"
 msgstr "Se reconnecter…"
 
-#: app/src/ui/calendar/sidebar.rs:1355 app/src/ui/sidebar.rs:2712
+#: app/src/ui/calendar/sidebar.rs:1357
+msgid "Contacts Server…"
+msgstr "Serveur de contacts…"
+
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2712
 msgid "Remove Account…"
 msgstr "Supprimer le compte…"
 
-#: app/src/ui/calendar/sidebar.rs:1369 app/src/ui/sidebar.rs:2719
+#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2719
 msgid "Account options"
 msgstr "Options du compte"
 
-#: app/src/ui/calendar/sidebar.rs:1374 app/src/ui/sidebar.rs:2724
+#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2724
 msgid "Options for {account}"
 msgstr "Options de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1486
+#: app/src/ui/calendar/sidebar.rs:1489
 msgid "{address}. You can only read this calendar"
 msgstr "{address}. Vous ne pouvez que lire cet agenda"
 
-#: app/src/ui/calendar/sidebar.rs:1510
+#: app/src/ui/calendar/sidebar.rs:1513
 msgid "New Calendar…"
 msgstr "Nouvel agenda…"
 
-#: app/src/ui/calendar/sidebar.rs:1511
+#: app/src/ui/calendar/sidebar.rs:1514
 msgid "Subscribe to Calendar…"
 msgstr "S’abonner à un agenda…"
 
-#: app/src/ui/calendar/sidebar.rs:1512
+#: app/src/ui/calendar/sidebar.rs:1515
 msgid "Holiday Calendars…"
 msgstr "Agendas des jours fériés…"
 
-#: app/src/ui/calendar/sidebar.rs:1561
+#: app/src/ui/calendar/sidebar.rs:1564
 msgid "Hide from the List"
 msgstr "Masquer de la liste"
 
-#: app/src/ui/calendar/sidebar.rs:1566
+#: app/src/ui/calendar/sidebar.rs:1569
 msgid "Unmute Reminders"
 msgstr "Réactiver les rappels"
 
-#: app/src/ui/calendar/sidebar.rs:1567
+#: app/src/ui/calendar/sidebar.rs:1570
 msgid "Mute Reminders"
 msgstr "Couper les rappels"
 
-#: app/src/ui/calendar/sidebar.rs:1586
+#: app/src/ui/calendar/sidebar.rs:1589
 msgid "Original Color"
 msgstr "Couleur d’origine"
 
-#: app/src/ui/calendar/sidebar.rs:1598 app/src/ui/sidebar.rs:2311
+#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2311
 #: app/src/ui/sidebar.rs:2689
 msgid "Rename…"
 msgstr "Renommer…"
 
-#: app/src/ui/calendar/sidebar.rs:1599 app/src/ui/sidebar.rs:2203
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2203
 #: app/src/ui/sidebar.rs:2339
 msgid "Delete…"
 msgstr "Supprimer…"
 
-#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/conversation.rs:677
+#: app/src/ui/calendar/sidebar.rs:1605 app/src/ui/conversation.rs:677
 msgid "Unsubscribe…"
 msgstr "Se désabonner…"
 
-#: app/src/ui/calendar/sidebar.rs:1629
+#: app/src/ui/calendar/sidebar.rs:1632
 msgid "Show {calendar}"
 msgstr "Afficher {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1647
+#: app/src/ui/calendar/sidebar.rs:1650
 msgid "Hidden Calendars"
 msgstr "Agendas masqués"
 
-#: app/src/ui/calendar/sidebar.rs:1667
+#: app/src/ui/calendar/sidebar.rs:1670
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} agenda masqué"
@@ -8749,28 +8753,28 @@ msgstr ""
 "connecte avec le mot de passe du compte ou avec le mot de passe "
 "d’application indiqué pour son calendrier."
 
-#: app/src/ui/contacts_prefs.rs:136 app/src/ui/goa_page.rs:325
+#: app/src/ui/contacts_prefs.rs:156 app/src/ui/goa_page.rs:325
 msgid "Use It"
 msgstr "L’utiliser"
 
-#: app/src/ui/contacts_prefs.rs:143
+#: app/src/ui/contacts_prefs.rs:163
 msgid "Use {host} for {account}"
 msgstr "Utiliser {host} pour {account}"
 
-#: app/src/ui/contacts_prefs.rs:171
+#: app/src/ui/contacts_prefs.rs:191
 msgid "Find Again"
 msgstr "Rechercher à nouveau"
 
-#: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:625
+#: app/src/ui/contacts_prefs.rs:195 app/src/ui/conversation.rs:625
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2197
 msgid "Edit…"
 msgstr "Modifier…"
 
-#: app/src/ui/contacts_prefs.rs:257 app/src/ui/preferences.rs:599
+#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:599
 msgid "Shared mailboxes support mail only."
 msgstr "Les boîtes partagées ne prennent en charge que le courrier."
 
-#: app/src/ui/contacts_prefs.rs:291
+#: app/src/ui/contacts_prefs.rs:312
 msgid ""
 "Penguin Mail can read an account's contacts: names, email addresses, photos, "
 "organizations, and phone numbers. It uses them to suggest recipients, to "
@@ -8784,18 +8788,18 @@ msgstr ""
 "remplir la fiche derrière le nom d’un expéditeur. Ce qu’il lit reste sur cet "
 "ordinateur, et désactiver un compte supprime ses contacts."
 
-#: app/src/ui/contacts_prefs.rs:363
+#: app/src/ui/contacts_prefs.rs:384
 msgid ""
 "Penguin Mail shows each account's meetings and reminds you before they start."
 msgstr ""
 "Penguin Mail affiche les réunions de chaque compte et vous les rappelle "
 "avant qu’elles commencent."
 
-#: app/src/ui/contacts_prefs.rs:367
+#: app/src/ui/contacts_prefs.rs:388
 msgid "GNOME Online Accounts"
 msgstr "Comptes en ligne GNOME"
 
-#: app/src/ui/contacts_prefs.rs:369
+#: app/src/ui/contacts_prefs.rs:390
 msgid ""
 "Add an account to GNOME Online Accounts to see its meetings in GNOME "
 "Calendar and the clock too."
@@ -8803,25 +8807,25 @@ msgstr ""
 "Ajoutez un compte aux Comptes en ligne GNOME pour voir aussi ses réunions "
 "dans Agenda de GNOME et dans l’horloge."
 
-#: app/src/ui/contacts_prefs.rs:440
+#: app/src/ui/contacts_prefs.rs:461
 msgctxt "an account in Online Accounts"
 msgid "Added"
 msgstr "Ajouté"
 
-#: app/src/ui/contacts_prefs.rs:442
+#: app/src/ui/contacts_prefs.rs:463
 msgctxt "an account in Online Accounts"
 msgid "Not added"
 msgstr "Non ajouté"
 
-#: app/src/ui/contacts_prefs.rs:444
+#: app/src/ui/contacts_prefs.rs:465
 msgid "Add to Online Accounts…"
 msgstr "Ajouter aux Comptes en ligne…"
 
-#: app/src/ui/contacts_prefs.rs:450
+#: app/src/ui/contacts_prefs.rs:471
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "Ajouter {account} aux Comptes en ligne GNOME"
 
-#: app/src/ui/contacts_prefs.rs:493
+#: app/src/ui/contacts_prefs.rs:514
 msgid "Not allowed when you signed in"
 msgstr "Non autorisé lors de votre connexion"
 
@@ -8852,7 +8856,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: app/src/ui/conversation.rs:296 app/src/ui/conversation.rs:672
-#: app/src/ui/window.rs:3880
+#: app/src/ui/window.rs:3911
 msgid "Customize Toolbar…"
 msgstr "Personnaliser la barre d'outils…"
 
@@ -9074,23 +9078,41 @@ msgstr "Retirer le drapeau"
 msgid "Copied"
 msgstr "Copié"
 
-#: app/src/ui/dav_edit.rs:24
+#: app/src/ui/dav_edit.rs:44
 msgid "Calendar (CalDAV) URL"
 msgstr "URL de l’agenda (CalDAV)"
 
-#: app/src/ui/dav_edit.rs:28
+#: app/src/ui/dav_edit.rs:45
+msgid "Calendar User Name"
+msgstr "Nom d’utilisateur de l’agenda"
+
+#: app/src/ui/dav_edit.rs:46
+msgid "Calendar Password"
+msgstr "Mot de passe de l’agenda"
+
+#: app/src/ui/dav_edit.rs:51
 msgid "Contacts (CardDAV) URL"
 msgstr "URL des contacts (CardDAV)"
 
-#: app/src/ui/dav_edit.rs:39
-msgid "Penguin Mail signs in to these with {account}'s password."
-msgstr "Penguin Mail s’y connecte avec le mot de passe de {account}."
+#: app/src/ui/dav_edit.rs:52
+msgid "Contacts User Name"
+msgstr "Nom d’utilisateur des contacts"
 
-#: app/src/ui/dav_edit.rs:60
+#: app/src/ui/dav_edit.rs:53
+msgid "Contacts Password"
+msgstr "Mot de passe des contacts"
+
+#: app/src/ui/dav_edit.rs:63
+msgid "Leave a user name and password empty to sign in with {account}'s login."
+msgstr ""
+"Laissez le nom d’utilisateur et le mot de passe vides pour vous connecter "
+"avec l’identifiant de {account}."
+
+#: app/src/ui/dav_edit.rs:100
 msgid "Calendar and Contacts Servers"
 msgstr "Serveurs d’agenda et de contacts"
 
-#: app/src/ui/dav_edit.rs:97
+#: app/src/ui/dav_edit.rs:152
 msgid "Could not use that server: {reason}"
 msgstr "Impossible d’utiliser ce serveur : {reason}"
 
@@ -9435,7 +9457,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Autoriser Masquer mon adresse"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4093
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4124
 msgid "Add an account first"
 msgstr "Ajoutez d’abord un compte"
 
@@ -10287,7 +10309,7 @@ msgstr ""
 "Une notification avant chaque événement, aux moments définis par l’événement "
 "ou son agenda"
 
-#: app/src/ui/preferences.rs:483 app/src/ui/window.rs:3854
+#: app/src/ui/preferences.rs:483 app/src/ui/window.rs:3885
 msgid "Show Declined Events"
 msgstr "Afficher les événements refusés"
 
@@ -10825,7 +10847,7 @@ msgstr "Déplacer {account} vers le bas"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3918 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "Préférences"
 
@@ -11371,7 +11393,7 @@ msgstr "Réponse automatique…"
 msgid "Rules…"
 msgstr "Règles…"
 
-#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3873
+#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3904
 msgid "Hide My Email…"
 msgstr "Masquer mon adresse…"
 
@@ -11727,7 +11749,7 @@ msgstr "Cette liste ne peut pas être triée"
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:148 app/src/ui/window.rs:421
+#: app/src/ui/thread_row.rs:148 app/src/ui/window.rs:422
 msgid "Muted"
 msgstr "En sourdine"
 
@@ -12007,244 +12029,244 @@ msgstr ""
 "Choisissez où se trouve votre courrier. Vous pourrez en ajouter d’autres "
 "plus tard depuis le menu principal."
 
-#: app/src/ui/window.rs:302
+#: app/src/ui/window.rs:303
 msgid "Deleted forever"
 msgstr "Supprimé définitivement"
 
-#: app/src/ui/window.rs:304
+#: app/src/ui/window.rs:305
 msgid "Deleted {count} conversation forever"
 msgid_plural "Deleted {count} conversations forever"
 msgstr[0] "{count} conversation supprimée définitivement"
 msgstr[1] "{count} conversations supprimées définitivement"
 
-#: app/src/ui/window.rs:310
+#: app/src/ui/window.rs:311
 msgid "Deleted {count} message forever"
 msgid_plural "Deleted {count} messages forever"
 msgstr[0] "{count} message supprimé définitivement"
 msgstr[1] "{count} messages supprimés définitivement"
 
-#: app/src/ui/window.rs:323
+#: app/src/ui/window.rs:324
 msgid "{label}, on this mail"
 msgstr "{label}, sur ce courrier"
 
-#: app/src/ui/window.rs:352
+#: app/src/ui/window.rs:353
 msgid "Added {person} to VIPs"
 msgstr "{person} ajouté aux VIP"
 
-#: app/src/ui/window.rs:353
+#: app/src/ui/window.rs:354
 msgid "Removed {person} from VIPs"
 msgstr "{person} retiré des VIP"
 
-#: app/src/ui/window.rs:359
+#: app/src/ui/window.rs:360
 msgid "Could not load mail: {reason}"
 msgstr "Impossible de charger le courrier : {reason}"
 
-#: app/src/ui/window.rs:369
+#: app/src/ui/window.rs:370
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ajouté. Téléchargement du courrier…"
 
-#: app/src/ui/window.rs:373 app/src/ui/window.rs:3221
+#: app/src/ui/window.rs:374 app/src/ui/window.rs:3222
 msgid "{account} is signed in again."
 msgstr "{account} est de nouveau connecté."
 
-#: app/src/ui/window.rs:392
+#: app/src/ui/window.rs:393
 msgid "Made a folder called “{name}” on {provider} for archived mail"
 msgstr "Dossier « {name} » créé sur {provider} pour le courrier archivé"
 
-#: app/src/ui/window.rs:401
+#: app/src/ui/window.rs:402
 msgid "Flagged red"
 msgstr "Drapeau rouge"
 
-#: app/src/ui/window.rs:402
+#: app/src/ui/window.rs:403
 msgid "Flagged orange"
 msgstr "Drapeau orange"
 
-#: app/src/ui/window.rs:403
+#: app/src/ui/window.rs:404
 msgid "Flagged yellow"
 msgstr "Drapeau jaune"
 
-#: app/src/ui/window.rs:404
+#: app/src/ui/window.rs:405
 msgid "Flagged green"
 msgstr "Drapeau vert"
 
-#: app/src/ui/window.rs:405
+#: app/src/ui/window.rs:406
 msgid "Flagged blue"
 msgstr "Drapeau bleu"
 
-#: app/src/ui/window.rs:406
+#: app/src/ui/window.rs:407
 msgid "Flagged purple"
 msgstr "Drapeau violet"
 
-#: app/src/ui/window.rs:407
+#: app/src/ui/window.rs:408
 msgid "Flagged gray"
 msgstr "Drapeau gris"
 
-#: app/src/ui/window.rs:418 app/src/ui/window.rs:518
+#: app/src/ui/window.rs:419 app/src/ui/window.rs:519
 msgid "Labels changed"
 msgstr "Étiquettes modifiées"
 
-#: app/src/ui/window.rs:422
+#: app/src/ui/window.rs:423
 msgid "Unmuted"
 msgstr "Sourdine retirée"
 
-#: app/src/ui/window.rs:424
+#: app/src/ui/window.rs:425
 msgid "Muted {count} conversation"
 msgid_plural "Muted {count} conversations"
 msgstr[0] "{count} conversation mise en sourdine"
 msgstr[1] "{count} conversations mises en sourdine"
 
-#: app/src/ui/window.rs:430
+#: app/src/ui/window.rs:431
 msgid "Muted {count} message"
 msgid_plural "Muted {count} messages"
 msgstr[0] "{count} message mis en sourdine"
 msgstr[1] "{count} messages mis en sourdine"
 
-#: app/src/ui/window.rs:436
+#: app/src/ui/window.rs:437
 msgid "Unmuted {count} conversation"
 msgid_plural "Unmuted {count} conversations"
 msgstr[0] "Sourdine retirée pour {count} conversation"
 msgstr[1] "Sourdine retirée pour {count} conversations"
 
-#: app/src/ui/window.rs:442
+#: app/src/ui/window.rs:443
 msgid "Unmuted {count} message"
 msgid_plural "Unmuted {count} messages"
 msgstr[0] "Sourdine retirée pour {count} message"
 msgstr[1] "Sourdine retirée pour {count} messages"
 
-#: app/src/ui/window.rs:454
+#: app/src/ui/window.rs:455
 msgid "Dismissed {count} follow-up"
 msgid_plural "Dismissed {count} follow-ups"
 msgstr[0] "{count} relance écartée"
 msgstr[1] "{count} relances écartées"
 
-#: app/src/ui/window.rs:463
+#: app/src/ui/window.rs:464
 msgid "Archived"
 msgstr "Archivé"
 
-#: app/src/ui/window.rs:465
+#: app/src/ui/window.rs:466
 msgid "Archived {count} conversation"
 msgid_plural "Archived {count} conversations"
 msgstr[0] "{count} conversation archivée"
 msgstr[1] "{count} conversations archivées"
 
-#: app/src/ui/window.rs:471
+#: app/src/ui/window.rs:472
 msgid "Archived {count} message"
 msgid_plural "Archived {count} messages"
 msgstr[0] "{count} message archivé"
 msgstr[1] "{count} messages archivés"
 
-#: app/src/ui/window.rs:476
+#: app/src/ui/window.rs:477
 msgid "Moved to Trash"
 msgstr "Mis à la corbeille"
 
-#: app/src/ui/window.rs:478
+#: app/src/ui/window.rs:479
 msgid "Moved {count} conversation to Trash"
 msgid_plural "Moved {count} conversations to Trash"
 msgstr[0] "{count} conversation mise à la corbeille"
 msgstr[1] "{count} conversations mises à la corbeille"
 
-#: app/src/ui/window.rs:484
+#: app/src/ui/window.rs:485
 msgid "Moved {count} message to Trash"
 msgid_plural "Moved {count} messages to Trash"
 msgstr[0] "{count} message mis à la corbeille"
 msgstr[1] "{count} messages mis à la corbeille"
 
-#: app/src/ui/window.rs:489
+#: app/src/ui/window.rs:490
 msgid "Marked as junk"
 msgstr "Marqué comme indésirable"
 
-#: app/src/ui/window.rs:491
+#: app/src/ui/window.rs:492
 msgid "Marked {count} conversation as junk"
 msgid_plural "Marked {count} conversations as junk"
 msgstr[0] "{count} conversation marquée comme indésirable"
 msgstr[1] "{count} conversations marquées comme indésirables"
 
-#: app/src/ui/window.rs:497
+#: app/src/ui/window.rs:498
 msgid "Marked {count} message as junk"
 msgid_plural "Marked {count} messages as junk"
 msgstr[0] "{count} message marqué comme indésirable"
 msgstr[1] "{count} messages marqués comme indésirables"
 
-#: app/src/ui/window.rs:502
+#: app/src/ui/window.rs:503
 msgid "Moved to the Inbox"
 msgstr "Déplacé vers la boîte de réception"
 
-#: app/src/ui/window.rs:504
+#: app/src/ui/window.rs:505
 msgid "Moved {count} conversation to the Inbox"
 msgid_plural "Moved {count} conversations to the Inbox"
 msgstr[0] "{count} conversation déplacée vers la boîte de réception"
 msgstr[1] "{count} conversations déplacées vers la boîte de réception"
 
-#: app/src/ui/window.rs:510
+#: app/src/ui/window.rs:511
 msgid "Moved {count} message to the Inbox"
 msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "{count} message déplacé vers la boîte de réception"
 msgstr[1] "{count} messages déplacés vers la boîte de réception"
 
-#: app/src/ui/window.rs:1016
+#: app/src/ui/window.rs:1017
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (démo)"
 
-#: app/src/ui/window.rs:1486
+#: app/src/ui/window.rs:1487
 msgid "Could not read accounts: {reason}"
 msgstr "Impossible de lire les comptes : {reason}"
 
-#: app/src/ui/window.rs:2255
+#: app/src/ui/window.rs:2256
 msgid "Could not delete the mail: {reason}"
 msgstr "Impossible de supprimer le courrier : {reason}"
 
-#: app/src/ui/window.rs:2362
+#: app/src/ui/window.rs:2363
 msgid "Turn On the {service}"
 msgstr "Activer {service}"
 
-#: app/src/ui/window.rs:2549 app/src/ui/window.rs:2552
+#: app/src/ui/window.rs:2550 app/src/ui/window.rs:2553
 msgid "Move to Inbox"
 msgstr "Déplacer vers la boîte de réception"
 
-#: app/src/ui/window.rs:2720 app/src/ui/window.rs:2725
+#: app/src/ui/window.rs:2721 app/src/ui/window.rs:2726
 msgid "Search all folders"
 msgstr "Rechercher dans tous les dossiers"
 
-#: app/src/ui/window.rs:2794
+#: app/src/ui/window.rs:2795
 msgid "Select mail from one account to tag it."
 msgstr ""
 "Sélectionnez du courrier d’un seul compte pour lui attribuer un mot-clé."
 
-#: app/src/ui/window.rs:2806
+#: app/src/ui/window.rs:2807
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Ce compte n’a pas encore de mots-clés. Créez-en un dans Outlook."
 
-#: app/src/ui/window.rs:2899
+#: app/src/ui/window.rs:2900
 msgid "Add an account to reply or forward"
 msgstr "Ajoutez un compte pour répondre ou transférer"
 
-#: app/src/ui/window.rs:3004
+#: app/src/ui/window.rs:3005
 msgid "Could not include {file}: {reason}"
 msgstr "Impossible d’inclure {file} : {reason}"
 
-#: app/src/ui/window.rs:3085
+#: app/src/ui/window.rs:3086
 msgid "The server had already sent this message."
 msgstr "Le serveur avait déjà envoyé ce message."
 
-#: app/src/ui/window.rs:3090
+#: app/src/ui/window.rs:3091
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Ce message a été annulé dans une autre application et n’est plus dans les "
 "Brouillons."
 
-#: app/src/ui/window.rs:3406
+#: app/src/ui/window.rs:3433
 msgid "Continue in your browser"
 msgstr "Continuez dans votre navigateur"
 
-#: app/src/ui/window.rs:3456
+#: app/src/ui/window.rs:3483
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Cette version de Penguin Mail a été compilée sans la connexion Google."
 
-#: app/src/ui/window.rs:3478
+#: app/src/ui/window.rs:3505
 msgid "Get a Release"
 msgstr "Obtenir une version publiée"
 
-#: app/src/ui/window.rs:3601
+#: app/src/ui/window.rs:3628
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -12252,80 +12274,80 @@ msgstr ""
 "Impossible de vérifier les messages que le serveur garde pour un envoi "
 "ultérieur, donc {account} reste : {reason}"
 
-#: app/src/ui/window.rs:3612
+#: app/src/ui/window.rs:3639
 msgid "Remove {account}?"
 msgstr "Supprimer {account} ?"
 
-#: app/src/ui/window.rs:3631
+#: app/src/ui/window.rs:3658
 msgid "Remove Anyway"
 msgstr "Supprimer quand même"
 
-#: app/src/ui/window.rs:3644
+#: app/src/ui/window.rs:3671
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: app/src/ui/window.rs:3646
+#: app/src/ui/window.rs:3673
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossible de supprimer {account} : {reason}"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3881
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3902
 msgid "Add Account…"
 msgstr "Ajouter un compte…"
 
-#: app/src/ui/window.rs:3872
+#: app/src/ui/window.rs:3903
 msgid "New Smart Mailbox…"
 msgstr "Nouvelle boîte intelligente…"
 
-#: app/src/ui/window.rs:3884
+#: app/src/ui/window.rs:3915
 msgid "Customize Mailboxes…"
 msgstr "Personnaliser les boîtes…"
 
-#: app/src/ui/window.rs:3888 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3919 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: app/src/ui/window.rs:3897 app/src/ui/window.rs:3899
+#: app/src/ui/window.rs:3928 app/src/ui/window.rs:3930
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:3964 app/src/ui/window.rs:3965
+#: app/src/ui/window.rs:3995 app/src/ui/window.rs:3996
 msgid "Dock"
 msgstr "Ancrer"
 
-#: app/src/ui/window.rs:4094
+#: app/src/ui/window.rs:4125
 msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4360
+#: app/src/ui/window.rs:4391
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4476
+#: app/src/ui/window.rs:4507
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4601
+#: app/src/ui/window.rs:4632
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4603 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4634 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:4667
+#: app/src/ui/window.rs:4698
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:4693
+#: app/src/ui/window.rs:4724
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:4695
+#: app/src/ui/window.rs:4726
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -13484,6 +13506,13 @@ msgstr "Séjour"
 msgid "Flight"
 msgstr "Vol"
 
+#: client/src/booking_words.rs:30
+#, fuzzy
+#| msgid "Order"
+msgctxt "a purchase"
+msgid "Order"
+msgstr "Ordre"
+
 #: client/src/booking_words.rs:31
 msgid "Journey"
 msgstr "Trajet"
@@ -14018,591 +14047,595 @@ msgstr "Ensuite · dans {hours} h"
 msgid "{hours} h {minutes} min"
 msgstr "Ensuite · dans {hours} h {minutes} min"
 
-#: client/src/render/cards.rs:365
+#: client/src/render/cards.rs:376
 #, fuzzy
 #| msgid "Open in Maps"
 msgid "Open Map"
 msgstr "Ouvrir dans Cartes"
 
-#: client/src/render/cards.rs:429 client/src/render/cards.rs:808
+#: client/src/render/cards.rs:440 client/src/render/cards.rs:819
 #, fuzzy
 #| msgid "Starts: {value}"
 msgid "was {value}"
 msgstr "Début : {value}"
 
-#: client/src/render/cards.rs:488
+#: client/src/render/cards.rs:499
 #, fuzzy
 #| msgid "{count} time"
 #| msgid_plural "{count} times"
 msgid "{city} time"
 msgstr "{count} fois"
 
-#: client/src/render/cards.rs:489
+#: client/src/render/cards.rs:500
 #, fuzzy
 #| msgid "{count} time"
 #| msgid_plural "{count} times"
 msgid "{code} time"
 msgstr "{count} fois"
 
-#: client/src/render/cards.rs:515
+#: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
 msgid "Direct"
 msgstr ""
 
-#: client/src/render/cards.rs:537
+#: client/src/render/cards.rs:548
 msgid "Confirmed"
 msgstr ""
 
-#: client/src/render/cards.rs:538
+#: client/src/render/cards.rs:549
 #, fuzzy
 #| msgid "Reading"
 msgid "Pending"
 msgstr "Lecture"
 
-#: client/src/render/cards.rs:551
+#: client/src/render/cards.rs:562
 #, fuzzy
 #| msgid "Canceled in another app."
 msgid "Cancelled on {date}."
 msgstr "Annulé dans une autre application."
 
-#: client/src/render/cards.rs:569
+#: client/src/render/cards.rs:580
 #, fuzzy
 #| msgid "Created {date}"
 msgid "Changed on {date}"
 msgstr "Créée le {date}"
 
-#: client/src/render/cards.rs:584 client/src/render/cards.rs:585
+#: client/src/render/cards.rs:595 client/src/render/cards.rs:596
 msgid "Hotel booking"
 msgstr ""
 
-#: client/src/render/cards.rs:599
+#: client/src/render/cards.rs:610
 msgid "The nights below are free again."
 msgstr ""
 
-#: client/src/render/cards.rs:641
+#: client/src/render/cards.rs:652
 #, fuzzy
 #| msgid "Checking"
 msgid "Check-in"
 msgstr "Vérification"
 
-#: client/src/render/cards.rs:643
+#: client/src/render/cards.rs:654
 #, fuzzy
 #| msgid "by {time}"
 msgid "from {time}"
 msgstr "avant {time}"
 
-#: client/src/render/cards.rs:653
+#: client/src/render/cards.rs:664
 #, fuzzy
 #| msgid "Checked"
 msgid "Check-out"
 msgstr "Vérifié"
 
-#: client/src/render/cards.rs:655
+#: client/src/render/cards.rs:666
 #, fuzzy
 #| msgid " until {last}"
 msgid "until {time}"
 msgstr " jusqu’au {last}"
 
-#: client/src/render/cards.rs:664 client/src/render/cards.rs:1496
+#: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 #, fuzzy
 #| msgid "Condition"
 msgid "Confirmation"
 msgstr "Condition"
 
-#: client/src/render/cards.rs:664 client/src/render/cards.rs:1496
+#: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 msgid "Copy confirmation number"
 msgstr ""
 
-#: client/src/render/cards.rs:681
+#: client/src/render/cards.rs:692
 msgid "Room"
 msgstr ""
 
-#: client/src/render/cards.rs:695 client/src/render/cards.rs:1399
-#: client/src/render/cards.rs:1518 client/src/render/cards.rs:1588
+#: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
+#: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
 #, fuzzy
 #| msgid "More Actions"
 msgid "Directions"
 msgstr "Plus d’actions"
 
-#: client/src/render/cards.rs:702 client/src/render/cards.rs:1321
-#: client/src/render/cards.rs:1405 client/src/render/cards.rs:1525
+#: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
+#: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
 msgid "Manage Booking"
 msgstr ""
 
-#: client/src/render/cards.rs:733
+#: client/src/render/cards.rs:744
 msgid "Trip"
 msgstr ""
 
-#: client/src/render/cards.rs:741 client/src/render/cards.rs:843
-#: client/src/render/cards.rs:1441
+#: client/src/render/cards.rs:752 client/src/render/cards.rs:854
+#: client/src/render/cards.rs:1482
 #, fuzzy
 #| msgid "Working"
 msgid "Booking"
 msgstr "Travail en cours"
 
-#: client/src/render/cards.rs:743 client/src/render/cards.rs:843
-#: client/src/render/cards.rs:1441
+#: client/src/render/cards.rs:754 client/src/render/cards.rs:854
+#: client/src/render/cards.rs:1482
 msgid "Copy booking code"
 msgstr ""
 
-#: client/src/render/cards.rs:780
+#: client/src/render/cards.rs:791
 #, fuzzy
 #| msgid "Outbox"
 msgid "Outbound"
 msgstr "Boîte d’envoi"
 
-#: client/src/render/cards.rs:782
+#: client/src/render/cards.rs:793
 #, fuzzy
 #| msgid "Returns {when}"
 msgid "Return"
 msgstr "Revient {when}"
 
-#: client/src/render/cards.rs:785
+#: client/src/render/cards.rs:796
 #, fuzzy
 #| msgid "Step {number} of 6"
 msgid "Flight {number}"
 msgstr "Étape {number} sur 6"
 
-#: client/src/render/cards.rs:799
+#: client/src/render/cards.rs:810
 msgid "Terminal {terminal}"
 msgstr ""
 
-#: client/src/render/cards.rs:802
+#: client/src/render/cards.rs:813
 #, fuzzy
 #| msgid "Created {date}"
 msgid "Gate {gate}"
 msgstr "Créée le {date}"
 
-#: client/src/render/cards.rs:816 client/src/render/cards.rs:1239
+#: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
 msgid "Seat {seat}"
 msgstr ""
 
-#: client/src/render/cards.rs:830
+#: client/src/render/cards.rs:841
 msgid "Terminal"
 msgstr ""
 
-#: client/src/render/cards.rs:833
+#: client/src/render/cards.rs:844
 msgid "Gate"
 msgstr ""
 
-#: client/src/render/cards.rs:838 client/src/render/cards.rs:1298
+#: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
 msgid "Seat"
 msgstr ""
 
-#: client/src/render/cards.rs:854
+#: client/src/render/cards.rs:866
 #, fuzzy
 #| msgid "Checking"
 msgid "Check In"
 msgstr "Vérification"
 
-#: client/src/render/cards.rs:900
+#: client/src/render/cards.rs:913
 msgid "Adds both flights"
 msgstr ""
 
-#: client/src/render/cards.rs:904
+#: client/src/render/cards.rs:917
 msgid "Check-in is open"
 msgstr ""
 
-#: client/src/render/cards.rs:910
+#: client/src/render/cards.rs:923
 msgid "Check-in opens by {when}"
 msgstr ""
 
-#: client/src/render/cards.rs:933
+#: client/src/render/cards.rs:946
 #, fuzzy
 #| msgid "Order"
 msgid "Ordered"
 msgstr "Ordre"
 
-#: client/src/render/cards.rs:934
+#: client/src/render/cards.rs:947
 msgid "Shipped"
 msgstr ""
 
-#: client/src/render/cards.rs:935
+#: client/src/render/cards.rs:948
 msgid "Out for delivery"
 msgstr ""
 
-#: client/src/render/cards.rs:936
+#: client/src/render/cards.rs:949
 msgid "Ready for pickup"
 msgstr ""
 
-#: client/src/render/cards.rs:1040
+#: client/src/render/cards.rs:1053
 #, fuzzy
 #| msgid "Created {date}"
 msgid "Placed {date}"
 msgstr "Créée le {date}"
 
-#: client/src/render/cards.rs:1076
+#: client/src/render/cards.rs:1089
 #, fuzzy
 #| msgid "Delete {count}"
 msgid "Qty {count}"
 msgstr "Supprimer {count}"
 
-#: client/src/render/cards.rs:1118
+#: client/src/render/cards.rs:1131
 msgid "Track Parcel"
 msgstr ""
 
-#: client/src/render/cards.rs:1126
+#: client/src/render/cards.rs:1139
 #, fuzzy
 #| msgid "View Source"
 msgid "View Order"
 msgstr "Afficher la source"
 
-#: client/src/render/cards.rs:1157
+#: client/src/render/cards.rs:1170
 msgid "Platform {platform}"
 msgstr ""
 
-#: client/src/render/cards.rs:1217 client/src/render/cards.rs:1301
+#: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
 msgid "Copy ticket code"
 msgstr ""
 
-#: client/src/render/cards.rs:1230
+#: client/src/render/cards.rs:1254
 #, fuzzy
 #| msgid "Order #{number}"
 msgid "Leg {number}"
 msgstr "Commande n° {number}"
 
-#: client/src/render/cards.rs:1236
+#: client/src/render/cards.rs:1260
 msgid "Coach {coach}"
 msgstr ""
 
-#: client/src/render/cards.rs:1255
+#: client/src/render/cards.rs:1279
 #, fuzzy
 #| msgid "Changing a setting"
 msgid "Change at {station}"
 msgstr "Modification d’un paramètre"
 
-#: client/src/render/cards.rs:1261
+#: client/src/render/cards.rs:1285
 #, fuzzy
 #| msgid "{from} to {to}"
 msgid "platform {from} to {to}"
 msgstr "{from} au {to}"
 
-#: client/src/render/cards.rs:1295
+#: client/src/render/cards.rs:1319
 msgid "Coach"
 msgstr ""
 
-#: client/src/render/cards.rs:1325
+#: client/src/render/cards.rs:1349
 msgid "Adds both trains"
 msgstr ""
 
-#: client/src/render/cards.rs:1368 client/src/render/cards.rs:1431
+#: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
 msgid "Pick-up"
 msgstr ""
 
-#: client/src/render/cards.rs:1380
+#: client/src/render/cards.rs:1404
 msgid "Drop-off"
 msgstr ""
 
-#: client/src/render/cards.rs:1385
+#: client/src/render/cards.rs:1409
 msgid "Copy reservation code"
 msgstr ""
 
-#: client/src/render/cards.rs:1385
+#: client/src/render/cards.rs:1409
 #, fuzzy
 #| msgid "Description"
 msgid "Reservation"
 msgstr "Description"
 
-#: client/src/render/cards.rs:1388
+#: client/src/render/cards.rs:1412
 msgid "Car"
 msgstr ""
 
-#: client/src/render/cards.rs:1480 client/src/render/cards.rs:1630
-#: client/src/render/cards.rs:1936
+#: client/src/render/cards.rs:1495
+msgid "The drop-off time is an estimate"
+msgstr ""
+
+#: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
+#: client/src/render/cards.rs:1979
 #, fuzzy
 #| msgid "Time left"
 msgid "Time"
 msgstr "Temps restant"
 
-#: client/src/render/cards.rs:1484
+#: client/src/render/cards.rs:1527
 msgid "Party"
 msgstr ""
 
-#: client/src/render/cards.rs:1556 client/src/render/cards.rs:1596
+#: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
 #, fuzzy
 #| msgid "Ticket"
 msgid "Tickets"
 msgstr "Billet"
 
-#: client/src/render/cards.rs:1567
+#: client/src/render/cards.rs:1610
 #, fuzzy
 #| msgid "Connection"
 msgid "Section"
 msgstr "Connexion"
 
-#: client/src/render/cards.rs:1570
+#: client/src/render/cards.rs:1613
 #, fuzzy
 #| msgid "Now"
 msgid "Row"
 msgstr "Maintenant"
 
-#: client/src/render/cards.rs:1573
+#: client/src/render/cards.rs:1616
 #, fuzzy
 #| msgid "Repeats"
 msgid "Seats"
 msgstr "Répétition"
 
-#: client/src/render/cards.rs:1576
+#: client/src/render/cards.rs:1619
 #, fuzzy
 #| msgid "Order #{number}"
 msgid "Copy order number"
 msgstr "Commande n° {number}"
 
-#: client/src/render/cards.rs:1631
+#: client/src/render/cards.rs:1674
 msgid "With"
 msgstr ""
 
-#: client/src/render/cards.rs:1640
+#: client/src/render/cards.rs:1683
 #, fuzzy
 #| msgid "Preferences"
 msgid "Copy reference"
 msgstr "Préférences"
 
-#: client/src/render/cards.rs:1640
+#: client/src/render/cards.rs:1683
 #, fuzzy
 #| msgid "Preferences"
 msgid "Reference"
 msgstr "Préférences"
 
-#: client/src/render/cards.rs:1662
+#: client/src/render/cards.rs:1705
 #, fuzzy
 #| msgid "today"
 msgid "Due today"
 msgstr "aujourd'hui"
 
-#: client/src/render/cards.rs:1667
+#: client/src/render/cards.rs:1710
 msgid "Overdue"
 msgstr ""
 
-#: client/src/render/cards.rs:1672
+#: client/src/render/cards.rs:1715
 #, fuzzy
 #| msgid "Order #{number}"
 msgid "Invoice {number}"
 msgstr "Commande n° {number}"
 
-#: client/src/render/cards.rs:1673 client/src/render/cards.rs:1707
+#: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
 msgid "Invoice"
 msgstr ""
 
-#: client/src/render/cards.rs:1684
+#: client/src/render/cards.rs:1727
 #, fuzzy
 #| msgid "Paid"
 msgid "Paid."
 msgstr "Payée"
 
-#: client/src/render/cards.rs:1685
+#: client/src/render/cards.rs:1728
 #, fuzzy
 #| msgid "Nothing to undo"
 msgid "Nothing left to do."
 msgstr "Rien à annuler"
 
-#: client/src/render/cards.rs:1689
+#: client/src/render/cards.rs:1732
 #, fuzzy
 #| msgid "Account"
 msgid "Amount"
 msgstr "Compte"
 
-#: client/src/render/cards.rs:1696
+#: client/src/render/cards.rs:1739
 #, fuzzy
 #| msgid "Paid"
 msgid "Paid by"
 msgstr "Payée"
 
-#: client/src/render/cards.rs:1698
+#: client/src/render/cards.rs:1741
 msgid "Due"
 msgstr ""
 
-#: client/src/render/cards.rs:1707
+#: client/src/render/cards.rs:1750
 msgid "Copy invoice number"
 msgstr ""
 
-#: client/src/render/cards.rs:1713
+#: client/src/render/cards.rs:1756
 #, fuzzy
 #| msgid "day"
 #| msgid_plural "days"
 msgid "Pay"
 msgstr "jour"
 
-#: client/src/render/cards.rs:1758
+#: client/src/render/cards.rs:1801
 #, fuzzy
 #| msgid "Subscription"
 msgid "Subscription · Free trial"
 msgstr "Abonnement"
 
-#: client/src/render/cards.rs:1769
+#: client/src/render/cards.rs:1812
 #, fuzzy
 #| msgid "Ask again before {tool}"
 msgid "Cancel before {date}"
 msgstr "Redemander avant {tool}"
 
-#: client/src/render/cards.rs:1770
+#: client/src/render/cards.rs:1813
 #, fuzzy
 #| msgid "Undoing the last change"
 msgid "to avoid the first charge."
 msgstr "Annulation de la dernière modification"
 
-#: client/src/render/cards.rs:1777
+#: client/src/render/cards.rs:1820
 #, fuzzy
 #| msgid "At the start"
 msgid "After the trial"
 msgstr "Au début"
 
-#: client/src/render/cards.rs:1779
+#: client/src/render/cards.rs:1822
 msgid "Price"
 msgstr ""
 
-#: client/src/render/cards.rs:1788
+#: client/src/render/cards.rs:1831
 msgid "Trial ends"
 msgstr ""
 
-#: client/src/render/cards.rs:1790
+#: client/src/render/cards.rs:1833
 msgid "Renews"
 msgstr ""
 
-#: client/src/render/cards.rs:1800
+#: client/src/render/cards.rs:1843
 #, fuzzy
 #| msgid "Claude Subscription"
 msgid "Manage Subscription"
 msgstr "Abonnement Claude"
 
-#: client/src/render/cards.rs:1828 client/src/render/cards.rs:1990
+#: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
 msgid "Expired"
 msgstr ""
 
-#: client/src/render/cards.rs:1832
+#: client/src/render/cards.rs:1875
 #, fuzzy
 #| msgid "Next · in {minutes} min"
 msgid "Valid for {minutes} min"
 msgstr "Ensuite · dans {minutes} min"
 
-#: client/src/render/cards.rs:1855
+#: client/src/render/cards.rs:1898
 #, fuzzy
 #| msgid "{date} at {time}"
 msgid "Expired at {time}."
 msgstr "{date} à {time}"
 
-#: client/src/render/cards.rs:1857
+#: client/src/render/cards.rs:1900
 msgid "Ask {service} for a new code."
 msgstr ""
 
-#: client/src/render/cards.rs:1869
+#: client/src/render/cards.rs:1912
 #, fuzzy
 #| msgid "{date} at {time}"
 msgid "Expired at {time}"
 msgstr "{date} à {time}"
 
-#: client/src/render/cards.rs:1870
+#: client/src/render/cards.rs:1913
 #, fuzzy
 #| msgid "{date} at {time}"
 msgid "Expires at {time}"
 msgstr "{date} à {time}"
 
-#: client/src/render/cards.rs:1877
+#: client/src/render/cards.rs:1920
 #, fuzzy
 #| msgid "Your Name"
 msgid "Your code"
 msgstr "Votre nom"
 
-#: client/src/render/cards.rs:1889 client/src/render/cards.rs:2000
+#: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
 #, fuzzy
 #| msgid "Signed by {signer}"
 msgid "Signed by {domain}"
 msgstr "Signé par {signer}"
 
-#: client/src/render/cards.rs:1926
+#: client/src/render/cards.rs:1969
 #, fuzzy
 #| msgid "New event"
 msgid "New device"
 msgstr "Nouvel événement"
 
-#: client/src/render/cards.rs:1930
+#: client/src/render/cards.rs:1973
 msgid "Device"
 msgstr ""
 
-#: client/src/render/cards.rs:1942
+#: client/src/render/cards.rs:1985
 #, fuzzy
 #| msgid "Default Account"
 msgid "Secure Account"
 msgstr "Compte par défaut"
 
-#: client/src/render/cards.rs:1949
+#: client/src/render/cards.rs:1992
 msgid "It Was Me"
 msgstr ""
 
-#: client/src/render/cards.rs:1958
+#: client/src/render/cards.rs:2001
 msgid "It Was Me hides this card."
 msgstr ""
 
-#: client/src/render/cards.rs:1966
+#: client/src/render/cards.rs:2009
 #, fuzzy
 #| msgid "Note with your answer"
 msgid "Reset your password"
 msgstr "Note jointe à votre réponse"
 
-#: client/src/render/cards.rs:1967
+#: client/src/render/cards.rs:2010
 #, fuzzy
 #| msgid "Password"
 msgid "Reset Password"
 msgstr "Mot de passe"
 
-#: client/src/render/cards.rs:1971
+#: client/src/render/cards.rs:2014
 #, fuzzy
 #| msgid "Copy {address}"
 msgid "Confirm your address"
 msgstr "Copier {address}"
 
-#: client/src/render/cards.rs:1972
+#: client/src/render/cards.rs:2015
 #, fuzzy
 #| msgid "Copy Address"
 msgid "Confirm Address"
 msgstr "Copier l’adresse"
 
-#: client/src/render/cards.rs:1975
+#: client/src/render/cards.rs:2018
 #, fuzzy
 #| msgid "Sign in with Google"
 msgid "Sign in with a link"
 msgstr "Se connecter avec Google"
 
-#: client/src/render/cards.rs:1991
+#: client/src/render/cards.rs:2034
 #, fuzzy
 #| msgid "Link copied"
 msgid "Link valid"
 msgstr "Lien copié"
 
-#: client/src/render/cards.rs:2009
+#: client/src/render/cards.rs:2052
 msgid "Link stops working"
 msgstr ""
 
-#: client/src/render/cards.rs:2013
+#: client/src/render/cards.rs:2056
 #, fuzzy
 #| msgid "Open mail"
 msgid "Opens {domain}"
 msgstr "Ouvrir le courrier"
 
-#: client/src/render/cards.rs:2014
+#: client/src/render/cards.rs:2057
 msgid "Ignore this mail if it was not you."
 msgstr ""
 
-#: client/src/render/cards.rs:2033
+#: client/src/render/cards.rs:2076
 msgid "Urgent"
 msgstr ""
 
-#: client/src/render/cards.rs:2035
+#: client/src/render/cards.rs:2078
 #, fuzzy
 #| msgid "Open mail"
 msgid "Urgent mail."
 msgstr "Ouvrir le courrier"
 
-#: client/src/render/cards.rs:2039
+#: client/src/render/cards.rs:2082
 msgid "Due by"
 msgstr ""
 
-#: client/src/render/cards.rs:2048
+#: client/src/render/cards.rs:2091
 #, fuzzy
 #| msgid "Go to today"
 msgid "From today"
 msgstr "Aller à aujourd’hui"
 
-#: client/src/render/cards.rs:2100
+#: client/src/render/cards.rs:2143
 #, fuzzy
 #| msgid ""
 #| "Penguin Mail could not confirm whether {count} message went out. Check "
@@ -14617,7 +14650,7 @@ msgstr ""
 "Penguin Mail n’a pas pu confirmer si {count} message est parti. Vérifiez les "
 "Envoyés."
 
-#: client/src/render/cards.rs:2120
+#: client/src/render/cards.rs:2163
 #, fuzzy
 #| msgid "Cancelled"
 msgid "Cancelled, {card}"
@@ -15357,7 +15390,7 @@ msgstr ""
 msgid "The server could not be asked to let go of the message."
 msgstr "Impossible de demander au serveur de libérer le message."
 
-#: sync/src/passwords.rs:23
+#: sync/src/passwords.rs:24
 msgid "The keyring refused: {reason}"
 msgstr "Le trousseau a refusé : {reason}"
 
@@ -15419,7 +15452,11 @@ msgstr ""
 "Certaines modifications de groupes n’ont pas pu être enregistrées. "
 "Actualisez les contacts avant de réessayer : {reason}"
 
-#: sync/src/services/finding.rs:374
+#: sync/src/services/finding.rs:408
+msgid "Enter the password for that user name."
+msgstr "Saisissez le mot de passe de cet utilisateur."
+
+#: sync/src/services/finding.rs:466
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail ne joint les serveurs d’agenda et de contacts que via HTTPS."
@@ -15972,6 +16009,9 @@ msgstr "Marquer comme non indésirable"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Déplacer vers {folder}"
+
+#~ msgid "Penguin Mail signs in to these with {account}'s password."
+#~ msgstr "Penguin Mail s’y connecte avec le mot de passe de {account}."
 
 #~ msgid "This server keeps no colors for its mailboxes."
 #~ msgstr "Ce serveur ne conserve pas de couleur pour ses boîtes aux lettres."

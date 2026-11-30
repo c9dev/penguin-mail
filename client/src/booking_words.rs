@@ -302,6 +302,10 @@ mod tests {
 
     #[test]
     fn a_return_flight_gives_the_first_leg_and_the_day_back() {
+        // Pin the clock: a 12-hour desktop (the Windows runner) prints 7:05 AM.
+        crate::clock_format::set_preference(Some(
+            mailrs_domain::calendar::clock::ClockFormat::Hour24,
+        ));
         let brief = Brief {
             tag: Tag::Flight,
             cancelled: false,
@@ -327,6 +331,10 @@ mod tests {
 
     #[test]
     fn a_parcel_on_its_way_says_when_and_by_whom_and_an_order_its_number() {
+        // Pin the clock: a 12-hour desktop (the Windows runner) prints 7:05 AM.
+        crate::clock_format::set_preference(Some(
+            mailrs_domain::calendar::clock::ClockFormat::Hour24,
+        ));
         let shipped = Brief {
             tag: Tag::Order,
             cancelled: false,
