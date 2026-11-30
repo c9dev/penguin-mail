@@ -5031,6 +5031,19 @@ fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
     }
 }
 
+/// Whether the panel is still sliding out, or open: the content has not
+/// yet got the split's whole width. A pane the content leaves less than
+/// its minimum has nothing left to ease out of, so it counts as gone.
+fn panel_in_view(split: &adw::OverlaySplitView) -> bool {
+    let Some(page) = split.sidebar().filter(|page| page.is_mapped()) else {
+        return false;
+    };
+    page.width() >= page.measure(gtk::Orientation::Horizontal, -1).0
+        && split
+            .content()
+            .is_some_and(|content| content.width() < split.width())
+}
+
 /// Wraps the assistant's split view in a [`room::Room`] that folds the
 /// mailboxes and lays the assistant over the space as the window's width
 /// requires, from what `needs` measures.
@@ -5040,9 +5053,39 @@ fn arranged_room(
     columns: &adw::NavigationSplitView,
     needs: impl Fn() -> room::Needs + 'static,
 ) -> room::Room {
+    // The panel eases out beside the space when closed, and goes over it
+    // only once it is out of sight: until then it counts as open, so the
+    // content keeps its room and the pane is never squeezed.
+    let closing = Rc::new(Cell::new(false));
+    assistant_split.connect_show_sidebar_notify({
+        let closing = Rc::clone(&closing);
+        move |split| {
+            if split.shows_sidebar() || split.is_collapsed() {
+                closing.set(false);
+                return;
+            }
+            closing.set(true);
+            let closing = Rc::clone(&closing);
+            split.add_tick_callback(move |split, _| {
+                if !closing.get() {
+                    return glib::ControlFlow::Break;
+                }
+                if !panel_in_view(split) {
+                    closing.set(false);
+                    if let Some(room) = split.parent().and_downcast::<room::Room>() {
+                        room.rearrange();
+                    }
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
+        }
+    });
     let open = assistant_split.downgrade();
+    let still_closing = Rc::clone(&closing);
     let decide = move |width: i32| {
-        let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar());
+        let panel_open =
+            open.upgrade().is_some_and(|s| s.shows_sidebar()) || still_closing.get();
         room::arrange(width, panel_open, needs())
     };
     let (split_weak, assistant_weak) = (split.downgrade(), assistant_split.downgrade());

@@ -65,9 +65,12 @@ const PANEL_SHARE: f64 = 0.3;
 /// The panel grows no wider than this, however wide the window.
 const PANEL_WIDEST: i32 = 460;
 
-/// Arranges a window `width` pixels wide. While the panel is closed, the
-/// answer still says how it would open, so it opens in place rather than
-/// opening beside the space and then jumping over it.
+/// Arranges a window `width` pixels wide. A closed panel lies over the
+/// space, whatever the width: libadwaita gives even a closed panel a pane
+/// of what the content leaves beside it, and a pane the content leaves too
+/// little (the mailboxes still in view, or a mail or calendar that has not
+/// measured its buttons yet) is squeezed below the panel's own minimum.
+/// Over the space it keeps its width. Opening decides again at once.
 pub fn arrange(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
     let arranged = fit(width, panel_open, needs);
     Arrangement {
@@ -86,7 +89,7 @@ fn fit(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
     if width - needs.panel >= with_mailboxes {
         Arrangement {
             mailboxes_fold: !panel_open && !mailboxes_fit_alone,
-            panel_overlays: false,
+            panel_overlays: !panel_open,
             panel_width: panel_natural.min(width - with_mailboxes),
             columns_fold: false,
         }
@@ -95,7 +98,7 @@ fn fit(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
         // when it opens and needs their room.
         Arrangement {
             mailboxes_fold: panel_open || !mailboxes_fit_alone,
-            panel_overlays: false,
+            panel_overlays: !panel_open,
             panel_width: panel_natural.min(width - needs.space),
             columns_fold: false,
         }
@@ -126,6 +129,8 @@ mod imp {
         pub(super) width: Cell<i32>,
         /// What the last decision was, applied or waiting to be.
         pub(super) arranged: Cell<Option<Arrangement>>,
+        /// What the panes show now.
+        pub(super) applied: Cell<Option<Arrangement>>,
         pub(super) queued: Cell<bool>,
     }
 
@@ -172,18 +177,20 @@ mod imp {
                 return;
             };
             self.width.set(width);
-            self.decide();
+            self.decide(true);
             let (min, _, _, _) = child.measure(gtk::Orientation::Horizontal, height);
             child.allocate(width.max(min), height, baseline, None);
         }
     }
 
     impl Room {
-        /// Decides again for the last width, and applies the answer on
-        /// the next idle when it differs from the last one. Changing a
-        /// split view's state changes the sizes its panes ask for, which
-        /// GTK does not take in the middle of handing out space.
-        pub(super) fn decide(&self) {
+        /// Decides again for the last width. A change goes on screen now
+        /// when `now`, which only a pass about to hand out space may ask
+        /// for: libadwaita gives a pane what the content leaves it, so a
+        /// pass that runs on the old state squeezes a pane below its
+        /// minimum, and GTK warns each time. Otherwise, and when applying
+        /// is already under way, it lands on the next idle.
+        pub(super) fn decide(&self, now: bool) {
             let width = self.width.get();
             if width <= 0 {
                 return;
@@ -191,26 +198,43 @@ mod imp {
             let Some(arranged) = self.decide.borrow().as_ref().map(|decide| decide(width)) else {
                 return;
             };
-            if self.arranged.replace(Some(arranged)) == Some(arranged) || self.queued.replace(true)
-            {
+            self.arranged.set(Some(arranged));
+            if self.applied.get() == Some(arranged) {
+                return;
+            }
+            if now && self.apply_arranged() {
+                return;
+            }
+            if self.queued.replace(true) {
                 return;
             }
             let room = self.obj().downgrade();
             glib::idle_add_local_once(move || {
                 let Some(room) = room.upgrade() else { return };
-                let imp = room.imp();
-                imp.queued.set(false);
-                let Some(arranged) = imp.arranged.get() else {
-                    return;
-                };
-                // Applying can close the panel, which asks for a decision
-                // of its own; no borrow may be held across it.
-                let apply = imp.apply.take();
-                if let Some(apply) = &apply {
-                    apply(arranged);
-                }
-                imp.apply.replace(apply);
+                room.imp().queued.set(false);
+                room.imp().apply_arranged();
             });
+        }
+
+        /// Puts the last decision on screen, unless an application is
+        /// already running; that one's changes ask for a decision of
+        /// their own, which waits for the next idle.
+        fn apply_arranged(&self) -> bool {
+            let Some(arranged) = self.arranged.get() else {
+                return true;
+            };
+            // No borrow may be held across `apply`: it can close the
+            // panel, which asks for a decision.
+            if self.applied.get() == Some(arranged) {
+                return true;
+            }
+            let Some(apply) = self.apply.take() else {
+                return false;
+            };
+            self.applied.set(Some(arranged));
+            apply(arranged);
+            self.apply.replace(Some(apply));
+            true
         }
     }
 }
@@ -243,7 +267,7 @@ impl Room {
     /// Decides again, for a change GTK does not hand a new width for,
     /// such as the panel opening or closing.
     pub fn rearrange(&self) {
-        self.imp().decide();
+        self.imp().decide(true);
     }
 }
 
@@ -313,14 +337,17 @@ mod tests {
     }
 
     #[test]
-    fn a_closed_panel_would_open_where_an_open_one_sits() {
-        for width in [900, 1100, 1330, 1600] {
-            assert_eq!(
-                arrange(width, false, MAIL).panel_overlays,
-                arrange(width, true, MAIL).panel_overlays,
-                "at {width}"
-            );
+    fn a_closed_panel_lies_over_the_space_at_every_width() {
+        for width in (360..2400).step_by(3) {
+            assert!(arrange(width, false, MAIL).panel_overlays, "at {width}");
         }
+    }
+
+    #[test]
+    fn an_open_panel_sits_beside_the_space_while_both_fit() {
+        assert!(!arrange(1330, true, MAIL).panel_overlays);
+        assert!(!arrange(1600, true, MAIL).panel_overlays);
+        assert!(arrange(1000, true, MAIL).panel_overlays);
     }
 
     #[test]
