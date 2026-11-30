@@ -160,829 +160,6 @@ msgstr "撰寫回覆，並收合先前郵件的引用內容"
 msgid "The assistant beside your mail"
 msgstr "郵件旁的助理"
 
-#: app/src/add_account.rs:114
-msgid "Did you mean {address}?"
-msgstr "是否要輸入 {address}？"
-
-#: app/src/add_account.rs:148
-msgid "Type the whole address, such as dana@example.com."
-msgstr "請輸入完整地址，例如 dana@example.com。"
-
-#: app/src/add_account.rs:258
-msgid "Leave on Server"
-msgstr "保留在伺服器上"
-
-#: app/src/add_account.rs:259
-msgid "Remove After Downloading"
-msgstr "下載後移除"
-
-#: app/src/add_account.rs:261
-msgid "Remove After {count} Day"
-msgid_plural "Remove After {count} Days"
-msgstr[0] "{count} 天後移除"
-
-#: app/src/add_account.rs:289
-msgid "This copy of Penguin Mail was built without Microsoft sign-in."
-msgstr "此版本的 Penguin Mail 未包含 Microsoft 登入功能。"
-
-#: app/src/add_account.rs:322
-msgid "{provider} has no IMAP, so other mail apps cannot reach it."
-msgstr "{provider} 不提供 IMAP，其他郵件程式無法存取。"
-
-#: app/src/add_account.rs:329
-msgid "Penguin Mail cannot reach {provider} yet."
-msgstr "Penguin Mail 尚無法存取 {provider}。"
-
-#: app/src/add_account.rs:462
-msgid "{provider} also offers POP3"
-msgstr "{provider} 也提供 POP3"
-
-#: app/src/add_account.rs:471
-msgid "Incoming"
-msgstr "收件"
-
-#: app/src/add_account.rs:473
-msgid "Incoming over {protocol}"
-msgstr "透過 {protocol} 收件"
-
-#: app/src/add_account.rs:483
-msgid "Penguin Mail found no mail servers for {domain}. Enter them below."
-msgstr "Penguin Mail 找不到 {domain} 的郵件伺服器。請在下方輸入。"
-
-#: app/src/add_account.rs:508
-msgid "{provider} needs an app password."
-msgstr "{provider} 需要應用程式密碼。"
-
-#: app/src/add_account.rs:510
-msgid "With two-step sign-in on, {provider} needs an app password."
-msgstr "啟用兩步驟登入後，{provider} 需要應用程式密碼。"
-
-#: app/src/add_account.rs:516
-msgid "Make one in {provider}'s settings."
-msgstr "請在 {provider} 的設定中建立。"
-
-#: app/src/add_account.rs:526
-msgid "App Password"
-msgstr "應用程式密碼"
-
-#: app/src/add_account.rs:527 app/src/add_account.rs:1639
-msgid "Password"
-msgstr "密碼"
-
-#: app/src/add_account.rs:562
-msgid "{host} · port {port} · {security}"
-msgstr "{host} · 連接埠 {port} · {security}"
-
-#: app/src/add_account.rs:579 app/src/add_account.rs:583
-msgid "{first} and {host}"
-msgstr "{first} 和 {host}"
-
-#: app/src/add_account.rs:591
-msgid "{first} and {second}"
-msgstr "{first} 和 {second}"
-
-#: app/src/add_account.rs:599
-msgid "{hosts} · {security}"
-msgstr "{hosts} · {security}"
-
-#: app/src/add_account.rs:609
-msgid ""
-"Penguin Mail's own list knows this provider. Nothing has left this computer."
-msgstr "Penguin Mail 內建清單中已有此服務提供者。未傳送任何資料至電腦外。"
-
-#: app/src/add_account.rs:611
-msgid "Found by its mail servers. Nothing else was asked."
-msgstr "根據郵件伺服器找到。未查詢其他資訊。"
-
-#: app/src/add_account.rs:613
-msgid "Found in the domain's own settings."
-msgstr "在網域本身的設定中找到。"
-
-#: app/src/add_account.rs:615
-msgid "Found in Mozilla's provider list."
-msgstr "在 Mozilla 的服務提供者清單中找到。"
-
-#: app/src/add_account.rs:616
-msgid "Found by trying common server names."
-msgstr "嘗試常見的伺服器名稱後找到。"
-
-#: app/src/add_account.rs:617
-msgid "The servers you gave."
-msgstr "指定的伺服器。"
-
-#: app/src/add_account.rs:626
-msgid "{time} left"
-msgstr "剩餘 {time}"
-
-#: app/src/add_account.rs:635
-msgid "two"
-msgstr "二"
-
-#: app/src/add_account.rs:636
-msgid "three"
-msgstr "三"
-
-#: app/src/add_account.rs:637
-msgid "four"
-msgstr "四"
-
-#: app/src/add_account.rs:638
-msgid "five"
-msgstr "五"
-
-#: app/src/add_account.rs:639
-msgid "six"
-msgstr "六"
-
-#: app/src/add_account.rs:640
-msgid "seven"
-msgstr "七"
-
-#: app/src/add_account.rs:641
-msgid "eight"
-msgstr "八"
-
-#: app/src/add_account.rs:642
-msgid "nine"
-msgstr "九"
-
-#: app/src/add_account.rs:653
-msgid "Waiting"
-msgstr "等候中"
-
-#: app/src/add_account.rs:654
-msgid "Empty"
-msgstr "空白"
-
-#: app/src/add_account.rs:658
-msgid "{count} conversation"
-msgid_plural "{count} conversations"
-msgstr[0] "{count} 個對話"
-
-#: app/src/add_account.rs:799 app/src/add_account.rs:1978
-#: app/src/add_account.rs:2011 app/src/add_account.rs:2040
-#: app/src/add_account.rs:2107
-msgid "Could not sign in"
-msgstr "無法登入"
-
-#: app/src/add_account.rs:812 app/src/add_account.rs:1345
-msgid "Could not sign in: {reason}"
-msgstr "無法登入：{reason}"
-
-#: app/src/add_account.rs:821
-msgid "The outgoing server refused the outgoing password."
-msgstr "寄件伺服器拒絕寄件密碼。"
-
-#: app/src/add_account.rs:824
-msgid "The outgoing server refused its password"
-msgstr "寄件伺服器拒絕其密碼"
-
-#: app/src/add_account.rs:825
-msgid "Check the outgoing password in Server Settings, then choose Sign In."
-msgstr "請在 [伺服器設定] 中檢查寄件密碼，再選擇 [登入]。"
-
-#: app/src/add_account.rs:829
-msgid "The outgoing server refused the password."
-msgstr "寄件伺服器拒絕此密碼。"
-
-#: app/src/add_account.rs:837
-msgid "The incoming server refused the password."
-msgstr "收件伺服器拒絕此密碼。"
-
-#: app/src/add_account.rs:845
-msgid "The server refused the password."
-msgstr "伺服器拒絕此密碼。"
-
-#: app/src/add_account.rs:854
-msgid "IMAP is off for this account."
-msgstr "此帳號尚未啟用 IMAP。"
-
-#: app/src/add_account.rs:857
-msgid "IMAP is off for this account"
-msgstr "此帳號尚未啟用 IMAP"
-
-#: app/src/add_account.rs:860
-msgid "Turn on IMAP in {provider}'s settings, then choose Sign In."
-msgstr "請在 {provider} 的設定中啟用 IMAP，再選擇 [登入]。"
-
-#: app/src/add_account.rs:863
-msgid "Turn on IMAP in your mail settings, then choose Sign In."
-msgstr "請在郵件設定中啟用 IMAP，再選擇 [登入]。"
-
-#: app/src/add_account.rs:871
-msgid "Could not verify the secure connection to {host}."
-msgstr "無法確認與 {host} 的連線是否安全。"
-
-#: app/src/add_account.rs:875
-msgid "Secure connection failed"
-msgstr "安全連線失敗"
-
-#: app/src/add_account.rs:878
-msgid ""
-"If you use Proton Mail Bridge, export its TLS certificate and follow the "
-"setup guide, then try signing in again."
-msgstr ""
-"若使用 Proton Mail Bridge，請先匯出 TLS 憑證，依照設定指南操作後再嘗試登入。"
-
-#: app/src/add_account.rs:882
-msgid "Set Up Proton Mail Bridge"
-msgstr "設定 Proton Mail Bridge"
-
-#: app/src/add_account.rs:890
-msgid "Could not reach {host}: {reason}"
-msgstr "無法連線至 {host}：{reason}"
-
-#: app/src/add_account.rs:894
-msgid "No answer on port {port}"
-msgstr "連接埠 {port} 未回應"
-
-#: app/src/add_account.rs:898
-msgid ""
-"The server did not answer. Check the server name and port, or try again when "
-"you are online."
-msgstr "伺服器未回應。請檢查伺服器名稱與連接埠，或在連上網路後重試。"
-
-#: app/src/add_account.rs:918
-msgid ""
-"{host} answered but turned down another connection. Try again in a few "
-"minutes."
-msgstr "{host} 已回應，但拒絕另一個連線。請稍候幾分鐘再試。"
-
-#: app/src/add_account.rs:922
-msgid "Too many connections"
-msgstr "連線數過多"
-
-#: app/src/add_account.rs:928
-msgid "{host} answered in a way this app cannot work with."
-msgstr "{host} 的回應方式無法供此程式使用。"
-
-#: app/src/add_account.rs:940
-msgid "This app cannot send these sign-in details to the server."
-msgstr "此程式無法將這些登入資料傳送至伺服器。"
-
-#: app/src/add_account.rs:956
-msgid ""
-"Penguin Mail cannot save your sign-in until the snap can reach your keyring. "
-"Run this command in a terminal, restart Penguin Mail, then add the account "
-"again."
-msgstr ""
-"此 snap 必須能存取鑰匙圈，Penguin Mail 才能儲存登入資料。請在終端機中執行此指"
-"令，重新啟動 Penguin Mail，再新增帳號。"
-
-#: app/src/add_account.rs:961
-msgid "Connect Your Keyring"
-msgstr "連結鑰匙圈"
-
-#: app/src/add_account.rs:990 app/src/add_account.rs:2053
-msgid "{provider} refused the password"
-msgstr "{provider} 拒絕此密碼"
-
-#: app/src/add_account.rs:993
-msgid "The server refused the password"
-msgstr "伺服器拒絕此密碼"
-
-#: app/src/add_account.rs:1001
-msgid ""
-"{provider} wants an app password here, not your website password. Make one, "
-"paste it above, then choose Sign In."
-msgstr ""
-"{provider} 在此需要應用程式密碼，而非網站密碼。請建立一組密碼並貼在上方，再選"
-"擇 [登入]。"
-
-#: app/src/add_account.rs:1005 app/src/add_account.rs:2054
-msgid "Check the password, then choose Sign In."
-msgstr "請檢查密碼，再選擇 [登入]。"
-
-#: app/src/add_account.rs:1022
-msgid "The server said: {reason}"
-msgstr "伺服器回應：{reason}"
-
-#: app/src/add_account.rs:1042
-msgid "Make an App Password"
-msgstr "建立應用程式密碼"
-
-#: app/src/add_account.rs:1046
-msgid "Turn On IMAP"
-msgstr "啟用 IMAP"
-
-#: app/src/add_account.rs:1192
-msgid "{host} is not a server name."
-msgstr "{host} 不是伺服器名稱。"
-
-#: app/src/add_account.rs:1198
-msgid "Type the incoming server's name."
-msgstr "請輸入收件伺服器名稱。"
-
-#: app/src/add_account.rs:1199
-msgid "Type the outgoing server's name."
-msgstr "請輸入寄件伺服器名稱。"
-
-#: app/src/add_account.rs:1346
-msgid "Could not add the calendar: {reason}"
-msgstr "無法新增行事曆：{reason}"
-
-#: app/src/add_account.rs:1361
-msgid ""
-"To see this server's calendars there, open Preferences, then Accounts, open "
-"that account, and type this server's address under Calendar, Contacts and "
-"Rules Servers."
-msgstr ""
-"若要在該帳號查看此伺服器的行事曆，請開啟 [偏好設定]，再前往 [帳號]，展開該帳"
-"號，並在 [行事曆、聯絡人與規則伺服器] 中輸入此伺服器的位址。"
-
-#: app/src/add_account.rs:1374
-msgid ""
-"The server did not take that user name and password. Where it uses two-step "
-"sign-in, it needs an app password."
-msgstr ""
-"伺服器未接受該使用者名稱與密碼。若伺服器使用兩步驟登入，則需要應用程式密碼。"
-
-#: app/src/add_account.rs:1378
-msgid ""
-"Penguin Mail could not reach that server. Check the address and your "
-"connection."
-msgstr "Penguin Mail 無法連線至該伺服器。請檢查位址與網路連線。"
-
-#: app/src/add_account.rs:1383
-msgid "No calendar was found at that address."
-msgstr "在該位址找不到行事曆。"
-
-#: app/src/add_account.rs:1404
-msgid "Mail is downloading. You can close this window."
-msgstr "正在下載郵件。可以關閉此視窗。"
-
-#: app/src/add_account.rs:1405 app/src/add_account.rs:1434
-msgid "Your mail is here."
-msgstr "郵件已下載。"
-
-#: app/src/add_account.rs:1419
-msgid ""
-"Your organization did not allow one of the permissions Penguin Mail asked "
-"for, so this feature stays off:"
-msgid_plural ""
-"Your organization did not allow {count} of the permissions Penguin Mail "
-"asked for, so these features stay off:"
-msgstr[0] ""
-"所屬組織未允許 Penguin Mail 要求的 {count} 項權限，因此下列功能仍未啟用："
-
-#: app/src/add_account.rs:1426
-msgid "You left one box unticked on Google's page, so this feature stays off:"
-msgid_plural ""
-"You left {count} boxes unticked on Google's page, so these features stay off:"
-msgstr[0] "Google 頁面上有 {count} 個核取方塊未勾選，因此下列功能仍未啟用："
-
-#: app/src/add_account.rs:1433
-msgid "Mail is downloading."
-msgstr "正在下載郵件。"
-
-#: app/src/add_account.rs:1453
-msgid ""
-"Newest mail comes first. Older mail keeps coming in the background, even "
-"with the window closed."
-msgstr "先下載最新的郵件。即使關閉視窗，也會繼續在背景下載較舊的郵件。"
-
-#: app/src/add_account.rs:1456
-msgid "Penguin Mail keeps checking for new mail, even with the window closed."
-msgstr "即使關閉視窗，Penguin Mail 也會繼續檢查新郵件。"
-
-#: app/src/add_account.rs:1467
-msgid ""
-"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
-"the background, even with the window closed. Mail stays on the server."
-msgstr ""
-"Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
-"檢查。郵件會保留在伺服器上。"
-
-#: app/src/add_account.rs:1470
-msgid ""
-"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
-"the background, even with the window closed. It removes each message from "
-"the server after downloading it."
-msgstr ""
-"Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
-"檢查。每封郵件下載後，就會從伺服器移除。"
-
-#: app/src/add_account.rs:1473
-msgid ""
-"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
-"the background, even with the window closed. It removes each message from "
-"the server {days} day after downloading it."
-msgid_plural ""
-"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
-"the background, even with the window closed. It removes each message from "
-"the server {days} days after downloading it."
-msgstr[0] ""
-"Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
-"檢查。每封郵件下載 {days} 天後，就會從伺服器移除。"
-
-#: app/src/add_account.rs:1489
-msgid "Penguin Mail needs the password for {address} again."
-msgstr "Penguin Mail 需要重新取得 {address} 的密碼。"
-
-#: app/src/add_account.rs:1498
-msgid "Choose Sign In With Browser to sign in to {address} again."
-msgstr "請選擇 [使用瀏覽器登入]，重新登入 {address}。"
-
-#: app/src/add_account.rs:1507
-msgid "Sign in again through the browser to keep {account} syncing"
-msgstr "請透過瀏覽器重新登入以繼續同步 {account}"
-
-#: app/src/add_account.rs:1508
-msgid "Sign in again to keep {account} syncing"
-msgstr "請重新登入以繼續同步 {account}"
-
-#: app/src/add_account.rs:1638
-msgid "API Token"
-msgstr "API 權杖"
-
-#: app/src/add_account.rs:1657
-msgid ""
-"Make an API token in {provider}'s settings with this access: {access}. Paste "
-"it here."
-msgstr ""
-"請在 {provider} 的設定中建立具有以下存取權的 API 權杖：{access}。再貼到這裡。"
-
-#: app/src/add_account.rs:1662
-msgid "Make an API token in {provider}'s settings and paste it here."
-msgstr "請在 {provider} 的設定中建立 API 權杖，再貼到這裡。"
-
-#: app/src/add_account.rs:1669
-msgid "Tokens need a plan above {plan}."
-msgstr "權杖需要 {plan} 以上的方案。"
-
-#: app/src/add_account.rs:1675 app/src/add_account/post.rs:447
-msgid "{provider} signs in with an API token"
-msgstr "{provider} 使用 API 權杖登入"
-
-#: app/src/add_account.rs:1685 app/src/add_account/post.rs:455
-msgid "How to Make a Token"
-msgstr "如何建立權杖"
-
-#: app/src/add_account.rs:1695
-msgid "Sign in to {provider}"
-msgstr "登入 {provider}"
-
-#: app/src/add_account.rs:1699
-msgid "Sign in to {domain}"
-msgstr "登入 {domain}"
-
-#: app/src/add_account.rs:1708
-msgid "The JMAP server you gave."
-msgstr "指定的 JMAP 伺服器。"
-
-#: app/src/add_account.rs:1712
-msgid "Penguin Mail found {provider}'s JMAP server."
-msgstr "Penguin Mail 找到了 {provider} 的 JMAP 伺服器。"
-
-#: app/src/add_account.rs:1716
-msgid "Penguin Mail found a JMAP server for {domain}."
-msgstr "Penguin Mail 找到了 {domain} 的 JMAP 伺服器。"
-
-#: app/src/add_account.rs:1735
-msgid ""
-"{host} is outside {domain}. Your token goes there only after you check the "
-"box."
-msgstr "{host} 不屬於 {domain}。勾選此方塊後，權杖才會傳送到該處。"
-
-#: app/src/add_account.rs:1738
-msgid ""
-"{host} is outside {domain}. Your password goes there only after you check "
-"the box."
-msgstr "{host} 不屬於 {domain}。勾選此方塊後，密碼才會傳送到該處。"
-
-#: app/src/add_account.rs:1741
-msgid "Use {host}"
-msgstr "使用 {host}"
-
-#: app/src/add_account.rs:1750
-msgid "Sign in with an app password over IMAP and SMTP"
-msgstr "透過 IMAP 和 SMTP 以應用程式密碼登入"
-
-#: app/src/add_account.rs:1752
-msgid "Sign in with your password over IMAP and SMTP"
-msgstr "透過 IMAP 和 SMTP 以您的密碼登入"
-
-#: app/src/add_account.rs:1780
-msgid "Enter the server's address or its JMAP session URL."
-msgstr "請輸入伺服器位址或其 JMAP 工作階段網址。"
-
-#: app/src/add_account.rs:1792
-msgid "Penguin Mail reaches JMAP servers over HTTPS only."
-msgstr "Penguin Mail 只透過 HTTPS 存取 JMAP 伺服器。"
-
-#: app/src/add_account.rs:1937
-msgid "Sign in on {provider}'s own page instead of making a token."
-msgstr "直接在 {provider} 的頁面登入，不必建立權杖。"
-
-#: app/src/add_account.rs:1945
-msgid "Masked Email needs an API token."
-msgstr "Masked Email 需要 API 權杖。"
-
-#: app/src/add_account.rs:1962
-msgid "Sign in to {provider} if it asks."
-msgstr "若有要求，請登入 {provider}。"
-
-#: app/src/add_account.rs:1965
-msgid "Read what Penguin Mail asks for and allow it."
-msgstr "請閱讀 Penguin Mail 要求的權限，然後允許。"
-
-#: app/src/add_account.rs:1990
-msgid "{provider} refused the sign-in"
-msgstr "{provider} 拒絕此登入"
-
-#: app/src/add_account.rs:1991
-msgid "Choose Sign In With Browser to try again."
-msgstr "請選擇 [使用瀏覽器登入] 再試一次。"
-
-#: app/src/add_account.rs:1994
-msgid "The sign-in was declined"
-msgstr "登入遭到拒絕"
-
-#: app/src/add_account.rs:1996
-msgid "Choose Sign In With Browser and allow access on {provider}'s page."
-msgstr "請選擇 [使用瀏覽器登入]，並在 {provider} 的頁面上允許存取。"
-
-#: app/src/add_account.rs:2001 app/src/add_account.rs:2097
-msgid "{provider} does not answer"
-msgstr "{provider} 沒有回應"
-
-#: app/src/add_account.rs:2002
-msgid "Check your connection, then choose Sign In With Browser."
-msgstr "請檢查網路連線，再選擇 [使用瀏覽器登入]。"
-
-#: app/src/add_account.rs:2006
-msgid "Wait a minute, then choose Sign In With Browser."
-msgstr "請等候一分鐘，再選擇 [使用瀏覽器登入]。"
-
-#: app/src/add_account.rs:2013 app/src/add_account.rs:2114
-msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
-msgstr "{provider} 的回應無法供 Penguin Mail 使用。請稍後再試。"
-
-#: app/src/add_account.rs:2049
-msgid "{provider} refused the token"
-msgstr "{provider} 拒絕此權杖"
-
-#: app/src/add_account.rs:2050
-msgid "Check the token and the access it was made with, then choose Sign In."
-msgstr "請檢查權杖及建立時設定的存取權，再選擇 [登入]。"
-
-#: app/src/add_account.rs:2059
-msgid "The token holds a character that cannot be sent"
-msgstr "權杖含有無法傳送的字元"
-
-#: app/src/add_account.rs:2060
-msgid "The password holds a character that cannot be sent"
-msgstr "密碼含有無法傳送的字元"
-
-#: app/src/add_account.rs:2062
-msgid "Paste it again without the line break, then choose Sign In."
-msgstr "請去掉換行後重新貼上，再選擇 [登入]。"
-
-#: app/src/add_account.rs:2066
-msgid "No JMAP server at {host}"
-msgstr "{host} 沒有 JMAP 伺服器"
-
-#: app/src/add_account.rs:2070
-msgid "Check the session URL in Server Settings, or use IMAP instead."
-msgstr "請在 [伺服器設定] 中檢查工作階段網址，或改用 IMAP。"
-
-#: app/src/add_account.rs:2071
-msgid "Check the session URL in Server Settings."
-msgstr "請在 [伺服器設定] 中檢查工作階段網址。"
-
-#: app/src/add_account.rs:2075
-msgid "{provider} offers no mail over JMAP"
-msgstr "{provider} 未透過 JMAP 提供郵件"
-
-#: app/src/add_account.rs:2077
-msgid "Use IMAP for this account instead."
-msgstr "請改用 IMAP 設定此帳號。"
-
-#: app/src/add_account.rs:2078
-msgid "Choose IMAP in Server Settings to add this account."
-msgstr "請在 [伺服器設定] 中選擇 IMAP 以新增此帳號。"
-
-#: app/src/add_account.rs:2085
-msgid "{host} sends the sign-in elsewhere"
-msgstr "{host} 將登入轉往他處"
-
-#: app/src/add_account.rs:2090
-msgid ""
-"It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
-"you trust {other}, enter its session URL in Server Settings."
-msgstr ""
-"它試圖將您的登入轉交給 {other}，Penguin Mail 已拒絕。若您信任 {other}，請在 "
-"[伺服器設定] 中輸入其工作階段網址。"
-
-#: app/src/add_account.rs:2098
-msgid "Check your connection, then choose Sign In."
-msgstr "請檢查網路連線，再選擇 [登入]。"
-
-#: app/src/add_account.rs:2102
-msgid "Wait a minute, then choose Sign In."
-msgstr "請等候一分鐘，再選擇 [登入]。"
-
-#: app/src/add_account.rs:2111
-msgid ""
-"{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
-"IMAP instead."
-msgstr "{provider} 的回應無法供 Penguin Mail 使用。請稍後再試，或改用 IMAP。"
-
-#: app/src/add_account/lookup.rs:39
-msgid "Penguin Mail's own list"
-msgstr "Penguin Mail 內建清單"
-
-#: app/src/add_account/lookup.rs:40
-msgid "Mail servers (MX)"
-msgstr "郵件伺服器（MX）"
-
-#: app/src/add_account/lookup.rs:41
-msgid "{domain}'s own settings"
-msgstr "{domain} 本身的設定"
-
-#: app/src/add_account/lookup.rs:42
-msgid "Mozilla's provider list"
-msgstr "Mozilla 的服務提供者清單"
-
-#: app/src/add_account/lookup.rs:43
-msgid "Common server names"
-msgstr "常見的伺服器名稱"
-
-#: app/src/add_account/lookup.rs:86
-msgid "Not listed"
-msgstr "未列出"
-
-#: app/src/add_account/lookup.rs:87
-msgid "Waits for MX"
-msgstr "等候 MX"
-
-#: app/src/add_account/lookup.rs:88
-msgid "Asking…"
-msgstr "正在查詢…"
-
-#: app/src/add_account/lookup.rs:89
-msgid "Answered"
-msgstr "已回應"
-
-#: app/src/add_account/lookup.rs:90
-msgid "Nothing there"
-msgstr "未找到"
-
-#: app/src/add_account/post.rs:67
-msgid "Ready to sign in"
-msgstr "準備好登入"
-
-#: app/src/add_account/post.rs:68
-msgid "Waiting for your browser"
-msgstr "正在等候瀏覽器"
-
-#: app/src/add_account/post.rs:69
-msgid "Looking for your mail servers"
-msgstr "正在尋找郵件伺服器"
-
-#: app/src/add_account/post.rs:70
-msgid "Sign-in stopped"
-msgstr "已停止登入"
-
-#: app/src/add_account/post.rs:71
-msgid "The server does not answer"
-msgstr "伺服器未回應"
-
-#: app/src/add_account/post.rs:72
-msgid "Your account is added"
-msgstr "已新增帳號"
-
-#: app/src/add_account/post.rs:76
-msgid "{state}, {provider}"
-msgstr "{state}，{provider}"
-
-#: app/src/add_account/post.rs:233
-msgid "Choose your {provider} account."
-msgstr "請選擇 {provider} 帳號。"
-
-#: app/src/add_account/post.rs:236
-msgid ""
-"If {provider} says it has not verified the app, choose Advanced, then Go to "
-"Penguin Mail."
-msgstr ""
-"若 {provider} 表示尚未驗證此程式，請選擇 [進階]，再選擇 [前往 Penguin Mail]。"
-
-#: app/src/add_account/post.rs:240
-msgid "Leave every box ticked and choose Continue."
-msgstr "請保留所有核取方塊的勾選，再選擇 [繼續]。"
-
-#: app/src/add_account/post.rs:243
-msgid "Choose or type your Microsoft account."
-msgstr "請選擇或輸入 Microsoft 帳號。"
-
-#: app/src/add_account/post.rs:244
-msgid "Read what Penguin Mail asks for and choose Accept."
-msgstr "請閱讀 Penguin Mail 要求的權限，再選擇 [接受]。"
-
-#: app/src/add_account/post.rs:259
-msgid "Other"
-msgstr "其他"
-
-#: app/src/add_account/post.rs:265
-msgid "Gmail, Workspace"
-msgstr "Gmail、Workspace"
-
-#: app/src/add_account/post.rs:266
-msgid "Outlook, 365"
-msgstr "Outlook、365"
-
-#: app/src/add_account/post.rs:268
-msgid "Custom domains too"
-msgstr "也支援自訂網域"
-
-#: app/src/add_account/post.rs:270
-msgid "Any server"
-msgstr "任何伺服器"
-
-#: app/src/add_account/post.rs:310
-msgid "{title}, {subtitle}"
-msgstr "{title}，{subtitle}"
-
-#: app/src/add_account/post.rs:315
-msgid "{tile}, signs in through your browser"
-msgstr "{tile}，透過瀏覽器登入"
-
-#: app/src/add_account/post.rs:383
-msgid ""
-"Penguin Mail's own list knows this address. Nothing has left this computer."
-msgstr "Penguin Mail 內建清單中已有此地址。未傳送任何資料至電腦外。"
-
-#: app/src/add_account/post.rs:401
-msgid "This copy cannot sign in to Microsoft"
-msgstr "此版本無法登入 Microsoft"
-
-#: app/src/add_account/post.rs:408
-msgid "{provider} has no IMAP"
-msgstr "{provider} 不提供 IMAP"
-
-#: app/src/add_account/post.rs:410
-msgid ""
-"{provider} keeps its mail in its own apps, so other mail apps cannot reach "
-"it. Use another address instead."
-msgstr ""
-"{provider} 僅允許自己的應用程式存取郵件，其他郵件程式無法存取。請改用其他地"
-"址。"
-
-#: app/src/add_account/post.rs:414
-msgid "Penguin Mail cannot reach {provider} yet"
-msgstr "Penguin Mail 尚無法存取 {provider}"
-
-#: app/src/add_account/post.rs:416
-msgid ""
-"{provider} lets other mail apps in only through an app of its own, which "
-"Penguin Mail does not support yet. Use another address instead."
-msgstr ""
-"{provider} 僅允許其他郵件程式透過其自有程式存取，而 Penguin Mail 尚未支援此方"
-"式。請改用其他地址。"
-
-#: app/src/add_account/post.rs:450
-msgid ""
-"On the next page, paste an API token from {provider}'s settings, not your "
-"{provider} password."
-msgstr ""
-"請在下一頁貼上從 {provider} 設定取得的 API 權杖，而非 {provider} 密碼。"
-
-#: app/src/add_account/post.rs:462
-msgid "{provider} needs an app password"
-msgstr "{provider} 需要應用程式密碼"
-
-#: app/src/add_account/post.rs:464
-msgid "With two-step sign-in on, {provider} needs an app password"
-msgstr "啟用兩步驟登入後，{provider} 需要應用程式密碼"
-
-#: app/src/add_account/post.rs:473
-msgid ""
-"On the next page, paste an app-specific password from your Apple Account "
-"page, not your Apple password."
-msgstr "請在下一頁貼上 Apple 帳號頁面中的應用程式專用密碼，而非 Apple 密碼。"
-
-#: app/src/add_account/post.rs:476
-msgid "Open Apple Account Page"
-msgstr "開啟 Apple 帳號頁面"
-
-#: app/src/add_account/post.rs:484
-msgid ""
-"On the next page, paste an app password from {provider}'s settings, not your "
-"{provider} password."
-msgstr "請在下一頁貼上 {provider} 設定中的應用程式密碼，而非 {provider} 密碼。"
-
-#: app/src/add_account/post.rs:489
-msgid "Open {provider}'s Settings"
-msgstr "開啟 {provider} 的設定"
-
-#: app/src/add_account/post.rs:510
-msgid "{provider} signs in through your browser"
-msgstr "{provider} 透過瀏覽器登入"
-
-#: app/src/add_account/post.rs:512
-msgid "Continue opens {provider}'s sign-in page in your browser."
-msgstr "選擇 [繼續] 會在瀏覽器中開啟 {provider} 的登入頁面。"
-
 #: app/src/app.rs:458
 msgid "Could not mark all mail as read: {reason}"
 msgstr "無法將所有郵件標示為已讀：{reason}"
@@ -1066,82 +243,82 @@ msgstr "Penguin Mail {version} 已是最新版本"
 msgid "Could not reach GitHub to check for updates"
 msgstr "無法連線至 GitHub 檢查更新"
 
-#: app/src/assistant/mod.rs:122
+#: app/src/assistant/mod.rs:121
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "助理尚未啟用。請在 [偏好設定] 中選擇模型。"
 
-#: app/src/assistant/mod.rs:124
+#: app/src/assistant/mod.rs:123
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "尚未設定翻譯模型。請在 [偏好設定] 的 [AI] 頁面中選擇。"
 
-#: app/src/assistant/mod.rs:127
+#: app/src/assistant/mod.rs:126
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "尚未設定取消訂閱的模型。請在 [偏好設定] 的 [AI] 頁面中選擇。"
 
-#: app/src/assistant/mod.rs:133
+#: app/src/assistant/mod.rs:132
 msgid "Choose a model for the local server in Preferences."
 msgstr "請在 [偏好設定] 中選擇本機伺服器的模型。"
 
-#: app/src/assistant/mod.rs:145
+#: app/src/assistant/mod.rs:144
 msgid "Add an Anthropic API key in Preferences."
 msgstr "請在 [偏好設定] 中新增 Anthropic API 金鑰。"
 
-#: app/src/assistant/mod.rs:152
+#: app/src/assistant/mod.rs:151
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "尚未安裝 Claude Code。請安裝並登入後重試。"
 
-#: app/src/assistant/mod.rs:226
+#: app/src/assistant/mod.rs:225
 msgid "Summarize this conversation"
 msgstr "摘要此對話"
 
-#: app/src/assistant/mod.rs:227
+#: app/src/assistant/mod.rs:226
 msgid "Explain this conversation"
 msgstr "解釋此對話"
 
-#: app/src/assistant/mod.rs:260
+#: app/src/assistant/mod.rs:259
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "請等待對話載入完成後再試一次。"
 
-#: app/src/assistant/mod.rs:285
+#: app/src/assistant/mod.rs:284
 msgid "This message's headers are too large to analyze."
 msgstr "這封郵件的標頭太大，無法分析。"
 
-#: app/src/assistant/mod.rs:295
+#: app/src/assistant/mod.rs:294
 msgid "Open a conversation first."
 msgstr "請先開啟一段對話。"
 
-#: app/src/assistant/run.rs:1102
+#: app/src/assistant/run.rs:1104
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否將 {count} 個對話移至 [垃圾桶]？"
 
-#: app/src/assistant/run.rs:1272
+#: app/src/assistant/run.rs:1274
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "選擇 [不允許] 時，只會在已有該標籤的帳號中為郵件加上標籤。"
 
-#: app/src/assistant/run.rs:1309
+#: app/src/assistant/run.rs:1311
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否封鎖 {address}？日後收到的郵件會直接移至 [垃圾桶]。"
 
-#: app/src/assistant/run.rs:1391 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1393 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%b %-d 日（週%a）"
 
-#: app/src/assistant/run.rs:1397
+#: app/src/assistant/run.rs:1399
 msgid " from {first} to {last}"
 msgstr " 從 {first} 到 {last}"
 
-#: app/src/assistant/run.rs:1400
+#: app/src/assistant/run.rs:1402
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: app/src/assistant/run.rs:1401
+#: app/src/assistant/run.rs:1403
 msgid " from {first}"
 msgstr " 從 {first} 起"
 
-#: app/src/assistant/run.rs:1407
+#: app/src/assistant/run.rs:1409
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1153,35 +330,35 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1418
+#: app/src/assistant/run.rs:1420
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否為 {account} 停用自動回覆？"
 
-#: app/src/assistant/run.rs:1520
+#: app/src/assistant/run.rs:1522
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否為 {account} 建立規則：{when} → {then}？"
 
-#: app/src/assistant/run.rs:1563
+#: app/src/assistant/run.rs:1565
 msgid "Delete a rule from {account}?"
 msgstr "是否從 {account} 刪除規則？"
 
-#: app/src/assistant/run.rs:1614
+#: app/src/assistant/run.rs:1616
 msgid "Load remote images from every sender?"
 msgstr "是否載入所有寄件者的遠端圖片？"
 
-#: app/src/assistant/run.rs:1615 app/src/assistant/run/manage.rs:654
+#: app/src/assistant/run.rs:1617 app/src/assistant/run/manage.rs:654
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "載入遠端圖片會讓寄件者知道何時開啟郵件。"
 
-#: app/src/assistant/run.rs:1622
+#: app/src/assistant/run.rs:1624
 msgid "Change the setting {name} to {value}?"
 msgstr "是否將設定 {name} 改為 {value}？"
 
-#: app/src/assistant/run.rs:1651
+#: app/src/assistant/run.rs:1653
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的簽名？"
 
-#: app/src/assistant/run.rs:1655
+#: app/src/assistant/run.rs:1657
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1191,22 +368,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1802
+#: app/src/assistant/run.rs:1804
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隱藏電子郵件地址需要遮罩地址或標籤，而 {provider} 在這個帳號上兩者皆未提供。"
 
-#: app/src/assistant/run.rs:1870
+#: app/src/assistant/run.rs:1872
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至該地址的郵件會移至 [垃圾桶]。"
 
-#: app/src/assistant/run.rs:1874
+#: app/src/assistant/run.rs:1876
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新啟用 {address}？寄至該地址的郵件會再次送達。"
 
-#: app/src/assistant/run.rs:1983
+#: app/src/assistant/run.rs:1985
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1214,7 +391,7 @@ msgstr ""
 "是否將 {sender} 的郵件移至 {category}（帳號：{account}），並將該寄件者日後寄"
 "來的郵件也移至此處？"
 
-#: app/src/assistant/run.rs:1995
+#: app/src/assistant/run.rs:1997
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1699,6 +876,11 @@ msgstr "是否將 {what} 匯出至 {file}？"
 msgid "A file with that name is there already, and exporting replaces it."
 msgstr "已有同名檔案，匯出會取代原檔案。"
 
+#: app/src/assistant/run/manage.rs:768
+msgid "{count} conversation"
+msgid_plural "{count} conversations"
+msgstr[0] "{count} 個對話"
+
 #: app/src/assistant/run/manage.rs:800
 msgid "the message “{subject}”"
 msgstr "「{subject}」郵件"
@@ -2063,49 +1245,13 @@ msgstr "主要"
 msgid "Focused"
 msgstr "焦點"
 
+#: app/src/assistant/turn.rs:314
+msgid "Other"
+msgstr "其他"
+
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "即使未開啟視窗，Penguin Mail 也會持續同步"
-
-#: app/src/contacts.rs:96
-msgid "from mail"
-msgstr "來自郵件"
-
-#: app/src/contacts.rs:118
-msgid "{account} and {count} more"
-msgid_plural "{account} and {count} more"
-msgstr[0] "{account} 與其他 {count} 個帳號"
-
-#: app/src/contacts.rs:134
-msgid "contact in {accounts}"
-msgstr "{accounts} 中的聯絡人"
-
-#: app/src/contacts.rs:162
-msgid "Save {name} to contacts in {account}?"
-msgstr "是否將 {name} 儲存至 {account} 的聯絡人？"
-
-#: app/src/contacts.rs:166
-msgid "Save {count} person to contacts in {account}?"
-msgid_plural "Save {count} people to contacts in {account}?"
-msgstr[0] "是否將 {count} 位聯絡人儲存至 {account} 的聯絡人？"
-
-#: app/src/contacts.rs:215
-msgid "Saved {name} to contacts in {account}"
-msgstr "已將 {name} 儲存至 {account} 的聯絡人"
-
-#: app/src/contacts.rs:219
-msgid "Saved {count} person to contacts in {account}"
-msgid_plural "Saved {count} people to contacts in {account}"
-msgstr[0] "已將 {count} 位聯絡人儲存至 {account} 的聯絡人"
-
-#: app/src/contacts.rs:231
-msgid "Could not save {name} to contacts in {account}"
-msgstr "無法將 {name} 儲存至 {account} 的聯絡人"
-
-#: app/src/contacts.rs:235
-msgid "Could not save {count} person to contacts in {account}"
-msgid_plural "Could not save {count} people to contacts in {account}"
-msgstr[0] "無法將 {count} 位聯絡人儲存至 {account} 的聯絡人"
 
 #: app/src/core.rs:236
 msgid ""
@@ -2155,154 +1301,7 @@ msgstr "已等候瀏覽器五分鐘，停止等候。"
 msgid "The demo cannot sign in through Online Accounts."
 msgstr "示範版無法透過線上帳號登入。"
 
-#: app/src/event_reminders/notice.rs:31
-msgid "Join"
-msgstr "加入"
-
-#: app/src/event_reminders/notice.rs:32
-msgid "Snooze 5 Minutes"
-msgstr "延後 5 分鐘"
-
-#: app/src/event_reminders/notice.rs:61
-msgid "(no title)"
-msgstr "（無標題）"
-
-#: app/src/event_reminders/notice.rs:97
-msgid "{when}, all day"
-msgstr "{when}，全天"
-
-#: app/src/event_reminders/notice.rs:105
-msgid "Now"
-msgstr "現在"
-
-#: app/src/event_reminders/notice.rs:108
-msgid "Started {count} minute ago"
-msgid_plural "Started {count} minutes ago"
-msgstr[0] "{count} 分鐘前開始"
-
-#: app/src/event_reminders/notice.rs:116
-msgid "In {count} minute"
-msgid_plural "In {count} minutes"
-msgstr[0] "{count} 分鐘後"
-
-#: app/src/event_reminders/notice.rs:124
-msgid "In {count} hour"
-msgid_plural "In {count} hours"
-msgstr[0] "{count} 小時後"
-
-#: app/src/event_reminders/notice.rs:133
-msgid "{when}, {start} to {end}"
-msgstr "{when}，{start} 至 {end}"
-
-#: app/src/event_reminders/notice.rs:180
-msgid "Today"
-msgstr "今天"
-
-#: app/src/event_reminders/notice.rs:181
-msgid "Tomorrow"
-msgstr "明天"
-
-#: app/src/event_reminders/notice.rs:186
-msgid "%A %-d %B"
-msgstr "%B %-d 日（%A）"
-
-#. Translators: App passwords is the name of Google's page; use the words Google's
-#. own page shows in your language.
-#: app/src/gmail_password.rs:53
-msgid "Open App passwords"
-msgstr "開啟「應用程式密碼」"
-
-#: app/src/gmail_password.rs:54
-msgid "Sign In Another Way"
-msgstr "以其他方式登入"
-
-#: app/src/gmail_password.rs:55
-msgid "Back"
-msgstr "返回"
-
-#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
-#. in your language.
-#: app/src/gmail_password.rs:58
-msgid "Open Gmail Labels"
-msgstr "開啟 Gmail 標籤"
-
-#: app/src/gmail_password.rs:59
-msgid "Try Again"
-msgstr "重試"
-
-#: app/src/gmail_password.rs:102
-msgid "Google wants an app password here, not your Google password."
-msgstr "Google 在這裡需要應用程式密碼，而不是你的 Google 密碼。"
-
-#: app/src/gmail_password.rs:106
-msgid ""
-"Google didn't accept that app password. Make a new one and paste it here."
-msgstr "Google 沒有接受該應用程式密碼。請重新建立一個並貼到這裡。"
-
-#: app/src/gmail_password.rs:109
-msgid ""
-"Your organization turned off this way of signing in. Ask them, or sign in "
-"another way."
-msgstr "你的組織已關閉這種登入方式。請詢問組織，或以其他方式登入。"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/gmail_password.rs:112
-msgid "This doesn't look like Gmail's server."
-msgstr "這看起來不像 Gmail 的伺服器。"
-
-#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
-#. in your language for Labels, Show in IMAP and All Mail.
-#: app/src/gmail_password.rs:116
-msgid ""
-"Gmail hides All Mail from apps. In Gmail's settings, open Labels and tick "
-"Show in IMAP next to All Mail."
-msgstr ""
-"Gmail 不會向應用程式顯示「所有郵件」。請在 Gmail 設定中開啟「標籤」，並勾選"
-"「所有郵件」旁的「在 IMAP 中顯示」。"
-
-#. Translators: App passwords is the name of Google's page; use the words Google's own
-#. page shows in your language.
-#: app/src/gmail_password.rs:144
-msgid "App passwords are 16 letters. This looks like a different password."
-msgstr "應用程式密碼為 16 個字母。這看起來是另一組密碼。"
-
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
-#: app/src/goa_notice.rs:84
-msgid "Sign in to {address} again in Online Accounts."
-msgstr "請在線上帳號中重新登入 {address}。"
-
-#: app/src/goa_notice.rs:89
-msgid "Add It Again"
-msgstr "重新新增"
-
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
-#: app/src/goa_notice.rs:92
-msgid "{address} was removed from Online Accounts. Your mail here is kept."
-msgstr "{address} 已從線上帳號中移除。你在這裡的郵件會保留。"
-
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
-#: app/src/goa_notice.rs:100
-msgid "Mail is turned off for {address} in Online Accounts."
-msgstr "線上帳號中已關閉 {address} 的郵件。"
-
-#. Translators: Google and IMAP are names; keep them as they are.
-#: app/src/goa_notice.rs:106
-msgid ""
-"Google refused this computer's sign-in for mail. Is IMAP turned on for this "
-"account?"
-msgstr "Google 拒絕了這台電腦的郵件登入。這個帳號是否已開啟 IMAP？"
-
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
-#: app/src/goa_notice.rs:109
-msgid "Can't reach Online Accounts on this computer."
-msgstr "無法連線到這台電腦上的線上帳號。"
-
-#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
-#: app/src/goa_notice.rs:116
-msgid "Open Online Accounts"
-msgstr "開啟線上帳號"
-
-#: app/src/keyring_plug.rs:160
+#: app/src/keyring_plug.rs:70
 msgid ""
 "Penguin Mail cannot save sign-ins until the snap can reach your keyring. Run "
 "{command} in a terminal, then restart Penguin Mail."
@@ -2310,7 +1309,7 @@ msgstr ""
 "此 snap 必須能存取鑰匙圈，Penguin Mail 才能儲存登入資料。請在終端機中執行 "
 "{command}，再重新啟動 Penguin Mail。"
 
-#: app/src/main.rs:91
+#: app/src/main.rs:75
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2332,585 +1331,17 @@ msgstr ""
 "  mailto:...     等同於 --compose mailto:...\n"
 "  FILE.ics       開啟行事曆檔案，將其中活動加入行事曆"
 
-#: app/src/main.rs:313
+#: app/src/main.rs:297
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知選項 {option}"
 
-#: app/src/main.rs:594
+#: app/src/main.rs:578
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail 無法啟動"
 
-#: app/src/main.rs:599 app/src/ui/about.rs:192
+#: app/src/main.rs:583 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "回報問題"
-
-#: app/src/notify.rs:61 app/src/ui/conversation.rs:482
-#: app/src/ui/conversation.rs:640 app/src/ui/conversation.rs:1159
-#: app/src/ui/smart_editor.rs:119 app/src/ui/toolbar/customize.rs:20
-#: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:396
-msgid "Archive"
-msgstr "封存"
-
-#: app/src/notify.rs:62 app/src/ui/conversation.rs:483
-#: app/src/ui/conversation.rs:1203 app/src/ui/preferences.rs:194
-#: app/src/ui/rules.rs:460 app/src/ui/window/message_menu.rs:135
-msgid "Mark as Read"
-msgstr "標示為已讀"
-
-#: app/src/notify.rs:63 app/src/ui/calendar/manage.rs:344
-#: app/src/ui/calendar/popover.rs:218 app/src/ui/calendar/popover.rs:220
-#: app/src/ui/calendar/popover.rs:765 app/src/ui/calendar/scope.rs:151
-#: app/src/ui/conversation.rs:626 app/src/ui/hide_my_email.rs:577
-#: app/src/ui/hide_my_email.rs:607 app/src/ui/queued.rs:58
-#: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:130
-#: app/src/ui/window/organize.rs:217
-msgid "Delete"
-msgstr "刪除"
-
-#: app/src/notify.rs:64 app/src/ui/conversation.rs:285
-#: app/src/ui/conversation.rs:634 app/src/ui/toolbar/customize.rs:16
-#: app/src/ui/window/message_menu.rs:129 app/src/ui/window/shortcuts.rs:475
-msgid "Reply"
-msgstr "回覆"
-
-#: app/src/notify.rs:167
-msgid "{count} new message"
-msgid_plural "{count} new messages"
-msgstr[0] "{count} 封新郵件"
-
-#: app/src/notify.rs:185 app/src/ui/window/shortcuts.rs:467
-msgid "New message"
-msgstr "新郵件"
-
-#: app/src/notify.rs:216
-msgid "From {senders}"
-msgstr "寄件者：{senders}"
-
-#: app/src/offered.rs:291 app/src/ui/window/shortcuts.rs:454
-msgid "Labels"
-msgstr "標籤"
-
-#: app/src/offered.rs:292
-msgid "Move to folder"
-msgstr "移至資料夾"
-
-#: app/src/offered.rs:298
-msgid "Labels…"
-msgstr "標籤…"
-
-#: app/src/offered.rs:299
-msgid "Move to Folder…"
-msgstr "移至資料夾…"
-
-#: app/src/offered.rs:308
-msgid "Choose Labels"
-msgstr "選擇標籤"
-
-#: app/src/offered.rs:309
-msgid "Choose a Folder"
-msgstr "選擇資料夾"
-
-#: app/src/offered.rs:316
-msgid "Labels (L)"
-msgstr "標籤（L）"
-
-#: app/src/offered.rs:317
-msgid "Move to Folder (L)"
-msgstr "移至資料夾（L）"
-
-#: app/src/offered.rs:334
-msgid "New Label…"
-msgstr "新增標籤…"
-
-#: app/src/offered.rs:335
-msgid "New Folder…"
-msgstr "新增資料夾…"
-
-#: app/src/offered.rs:343
-msgid "New Label Inside…"
-msgstr "在此新增標籤…"
-
-#: app/src/offered.rs:344
-msgid "New Folder Inside…"
-msgstr "在此新增資料夾…"
-
-#: app/src/offered.rs:351
-msgid "Label Options for {name}"
-msgstr "{name} 的標籤選項"
-
-#: app/src/offered.rs:352
-msgid "Folder Options for {name}"
-msgstr "{name} 的資料夾選項"
-
-#: app/src/offered.rs:359
-msgid "Label options"
-msgstr "標籤選項"
-
-#: app/src/offered.rs:360
-msgid "Folder options"
-msgstr "資料夾選項"
-
-#: app/src/offered.rs:367
-msgid "A label cannot go inside a label nested under it"
-msgstr "無法將標籤移入其下的巢狀標籤"
-
-#: app/src/offered.rs:368
-msgid "A folder cannot go inside a folder nested under it"
-msgstr "無法將資料夾移入其下的巢狀資料夾"
-
-#: app/src/offered.rs:377
-msgid "There is a label called “{name}” already"
-msgstr "已有名為「{name}」的標籤"
-
-#: app/src/offered.rs:381
-msgid "There is a folder called “{name}” already"
-msgstr "已有名為「{name}」的資料夾"
-
-#: app/src/offered.rs:390
-msgid "New Label"
-msgstr "新增標籤"
-
-#: app/src/offered.rs:391
-msgid "New Folder"
-msgstr "新增資料夾"
-
-#: app/src/offered.rs:399
-msgid "Could not create the label: {reason}"
-msgstr "無法建立標籤：{reason}"
-
-#: app/src/offered.rs:400
-msgid "Could not create the folder: {reason}"
-msgstr "無法建立資料夾：{reason}"
-
-#: app/src/offered.rs:407
-msgid "Open or select mail to label it."
-msgstr "請開啟或選取郵件以加上標籤。"
-
-#: app/src/offered.rs:408
-msgid "Open or select mail to move it."
-msgstr "請開啟或選取郵件以移動。"
-
-#: app/src/offered.rs:416
-msgid "Select mail from one account to label it."
-msgstr "請選取同一帳號中的郵件以加上標籤。"
-
-#: app/src/offered.rs:417
-msgid "Select mail from one account to move it."
-msgstr "請選取同一帳號中的郵件以移動。"
-
-#: app/src/offered.rs:423
-msgid "Rename Label"
-msgstr "重新命名標籤"
-
-#: app/src/offered.rs:424
-msgid "Rename Folder"
-msgstr "重新命名資料夾"
-
-#: app/src/offered.rs:430
-msgid "Labels nested under it move along."
-msgstr "其下的巢狀標籤也會一起移動。"
-
-#: app/src/offered.rs:431
-msgid "Folders nested under it move along."
-msgstr "其下的巢狀資料夾也會一起移動。"
-
-#: app/src/offered.rs:439
-msgid "Could not rename the label: {reason}"
-msgstr "無法重新命名標籤：{reason}"
-
-#: app/src/offered.rs:440
-msgid "Could not rename the folder: {reason}"
-msgstr "無法重新命名資料夾：{reason}"
-
-#: app/src/offered.rs:451
-msgid ""
-"Its mail stays in {provider}, without the label. Nested labels stay too."
-msgstr "郵件會保留在 {provider} 中，但不再帶有此標籤。巢狀標籤也會保留。"
-
-#: app/src/offered.rs:456
-msgid ""
-"Its mail stays in the account, without the label. Nested labels stay too."
-msgstr "郵件會保留在帳號中，但不再帶有此標籤。巢狀標籤也會保留。"
-
-#: app/src/offered.rs:458
-msgid "The mail in the folder is deleted with it."
-msgstr "資料夾中的郵件也會一併刪除。"
-
-#: app/src/offered.rs:466
-msgid "Could not delete the label: {reason}"
-msgstr "無法刪除標籤：{reason}"
-
-#: app/src/offered.rs:467
-msgid "Could not delete the folder: {reason}"
-msgstr "無法刪除資料夾：{reason}"
-
-#: app/src/offered.rs:474
-msgid "This account has no labels yet."
-msgstr "此帳號尚無標籤。"
-
-#: app/src/offered.rs:475
-msgid "This account has no folders yet."
-msgstr "此帳號尚無資料夾。"
-
-#: app/src/offered.rs:491
-msgid "Your organization does not allow Penguin Mail to use this calendar."
-msgstr "所屬組織不允許 Penguin Mail 使用此行事曆。"
-
-#: app/src/offered.rs:494
-msgid "Your organization does not allow Penguin Mail to read these contacts."
-msgstr "所屬組織不允許 Penguin Mail 讀取這些聯絡人。"
-
-#: app/src/offered.rs:497
-msgid "Your organization does not allow Penguin Mail to change these rules."
-msgstr "所屬組織不允許 Penguin Mail 變更這些規則。"
-
-#: app/src/offered.rs:500
-msgid ""
-"Your organization does not allow Penguin Mail to change the automatic reply."
-msgstr "所屬組織不允許 Penguin Mail 變更自動回覆。"
-
-#: app/src/offered.rs:504
-msgid ""
-"{provider} refused the password for calendars. Some providers need an app "
-"password with access to calendars and contacts."
-msgstr ""
-"{provider} 拒絕行事曆密碼。部分服務提供者需要具有行事曆及聯絡人存取權的應用程"
-"式密碼。"
-
-#: app/src/offered.rs:508
-msgid "Penguin Mail could not reach the calendar server for {provider}."
-msgstr "Penguin Mail 無法連線至 {provider} 的行事曆伺服器。"
-
-#: app/src/offered.rs:511
-msgid "Penguin Mail found no calendar server for {provider}."
-msgstr "Penguin Mail 找不到 {provider} 的行事曆伺服器。"
-
-#: app/src/offered.rs:516
-msgid ""
-"{provider} refused the password for contacts. Some providers need an app "
-"password with access to calendars and contacts."
-msgstr ""
-"{provider} 拒絕聯絡人密碼。部分服務提供者需要具有行事曆及聯絡人存取權的應用程"
-"式密碼。"
-
-#: app/src/offered.rs:520
-msgid "Penguin Mail could not reach the contacts server for {provider}."
-msgstr "Penguin Mail 無法連線至 {provider} 的聯絡人伺服器。"
-
-#: app/src/offered.rs:523
-msgid "Penguin Mail found no contacts server for {provider}."
-msgstr "Penguin Mail 找不到 {provider} 的聯絡人伺服器。"
-
-#: app/src/offered.rs:527
-msgid "{provider} cannot send automatic replies over POP3."
-msgstr "{provider} 無法透過 POP3 傳送自動回覆。"
-
-#: app/src/offered.rs:530
-msgid "{provider} cannot send automatic replies."
-msgstr "{provider} 無法傳送自動回覆。"
-
-#. A calendar or contacts server beside a browser sign-in that
-#. refused its token waits for an app password.
-#: app/src/offered.rs:535
-msgid ""
-"{provider}'s calendar server refused the browser sign-in. Choose Sign In "
-"Again and give an app password for the calendar."
-msgstr ""
-"{provider} 的行事曆伺服器拒絕了瀏覽器登入。請選擇 [重新登入]，並輸入行事曆的"
-"應用程式密碼。"
-
-#: app/src/offered.rs:538
-msgid ""
-"{provider}'s contacts server refused the browser sign-in. Choose Sign In "
-"Again and give an app password for the calendar."
-msgstr ""
-"{provider} 的聯絡人伺服器拒絕了瀏覽器登入。請選擇 [重新登入]，並輸入行事曆的"
-"應用程式密碼。"
-
-#: app/src/offered.rs:543
-msgid "Penguin Mail cannot show {provider}'s calendar over JMAP yet."
-msgstr "Penguin Mail 尚無法透過 JMAP 顯示 {provider} 的行事曆。"
-
-#: app/src/offered.rs:546
-msgid "Penguin Mail cannot read {provider}'s contacts over JMAP yet."
-msgstr "Penguin Mail 尚無法透過 JMAP 讀取 {provider} 的聯絡人。"
-
-#: app/src/offered.rs:549
-msgid "Penguin Mail cannot change {provider}'s rules over JMAP yet."
-msgstr "Penguin Mail 尚無法透過 JMAP 變更 {provider} 的規則。"
-
-#: app/src/offered.rs:552
-msgid "Penguin Mail cannot change {provider}'s automatic reply over JMAP yet."
-msgstr "Penguin Mail 尚無法透過 JMAP 變更 {provider} 的自動回覆。"
-
-#: app/src/offered.rs:554
-msgid "{provider} has no calendar that other apps can reach."
-msgstr "{provider} 沒有其他程式可存取的行事曆。"
-
-#: app/src/offered.rs:556
-msgid "{provider} keeps no contacts that other apps can reach."
-msgstr "{provider} 沒有其他程式可存取的聯絡人。"
-
-#: app/src/offered.rs:558
-msgid "{provider} has no rules that other apps can change."
-msgstr "{provider} 沒有其他程式可變更的規則。"
-
-#: app/src/offered.rs:560
-msgid "{provider} has no automatic reply that other apps can change."
-msgstr "{provider} 沒有其他程式可變更的自動回覆。"
-
-#: app/src/offered.rs:563
-msgid "{provider} cannot delete mail for good. Delete moves it to the Trash."
-msgstr "{provider} 無法永久刪除郵件。[刪除] 會將郵件移至 [垃圾桶]。"
-
-#: app/src/offered.rs:565
-msgid "{provider} does not sort the inbox into categories."
-msgstr "{provider} 不會將收件匣分成類別。"
-
-#. Translators: Gmail and gmail.com are names; keep them as they are.
-#: app/src/offered.rs:579
-msgid "Your Gmail filters still run. Change them on gmail.com."
-msgstr "您的 Gmail 篩選器仍在運作。請在 gmail.com 上變更。"
-
-#. Translators: gmail.com is a name; keep it as it is.
-#: app/src/offered.rs:585
-msgid "Set your automatic reply on gmail.com."
-msgstr "請在 gmail.com 上設定自動回覆。"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/offered.rs:591
-msgid "Open Gmail Filters"
-msgstr "開啟 Gmail 篩選器"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/offered.rs:597
-msgid "Open Gmail Settings"
-msgstr "開啟 Gmail 設定"
-
-#: app/src/offered.rs:693
-msgid ""
-"{provider} does not let an API token change the automatic reply. Sign in "
-"again through the browser to change it here."
-msgstr ""
-"{provider} 不允許 API 權杖變更自動回覆。請透過瀏覽器重新登入，即可在這裡變"
-"更。"
-
-#: app/src/offered.rs:703
-msgid "{address}: {reason}"
-msgstr "{address}：{reason}"
-
-#: app/src/offered.rs:718
-msgid "The server would not hand it over."
-msgstr "伺服器拒絕提供郵件。"
-
-#: app/src/offered.rs:720
-msgid "The message is larger than Penguin Mail downloads."
-msgstr "郵件超過 Penguin Mail 的下載大小上限。"
-
-#: app/src/offered.rs:723
-msgid "Penguin Mail could not read the server's answer."
-msgstr "Penguin Mail 無法讀取伺服器回應。"
-
-#: app/src/offered.rs:726
-msgid "The connection closed while the message downloaded."
-msgstr "下載郵件時連線中斷。"
-
-#: app/src/offered.rs:732
-msgid "“{subject}” from {sender}: {words}"
-msgstr "「{subject}」，寄件者為 {sender}：{words}"
-
-#: app/src/offered.rs:736
-msgid "“{subject}”: {words}"
-msgstr "「{subject}」：{words}"
-
-#: app/src/offered.rs:740
-msgid "A message from {sender}: {words}"
-msgstr "{sender} 的郵件：{words}"
-
-#: app/src/offered.rs:744
-msgid "Message {number}: {words}"
-msgstr "第 {number} 封郵件：{words}"
-
-#: app/src/offered.rs:760
-msgid ""
-"Removing the account deletes this computer's copy of its mail and the saved "
-"sign-in. Mail still on the server stays there."
-msgstr ""
-"移除帳號會刪除此電腦上的郵件副本與儲存的登入資料。仍在伺服器上的郵件會保留。"
-
-#: app/src/offered.rs:764
-msgid ""
-"Mail already removed from the server exists only on this computer, and "
-"removing the account deletes it with the saved sign-in. Mail still on the "
-"server stays there."
-msgstr ""
-"已從伺服器移除的郵件僅存在此電腦上，移除帳號會連同儲存的登入資料一起刪除。仍"
-"在伺服器上的郵件會保留。"
-
-#: app/src/offered.rs:769
-msgid ""
-"Its calendars and saved sign-in are deleted from this computer. Nothing "
-"changes on the server."
-msgstr "此電腦上的行事曆與儲存的登入資料會刪除。伺服器上的資料不會變更。"
-
-#: app/src/offered.rs:774
-msgid ""
-"Its downloaded mail and saved sign-in are deleted from this computer. "
-"Nothing changes in {provider}."
-msgstr ""
-"此電腦上已下載的郵件與儲存的登入資料會刪除。{provider} 上的資料不會變更。"
-
-#: app/src/offered.rs:788
-msgid ""
-"{count} message waiting in Send Later on the server goes back to Drafts "
-"first."
-msgid_plural ""
-"{count} messages waiting in Send Later on the server go back to Drafts first."
-msgstr[0] "伺服器上「排程傳送」中的 {count} 封郵件會先退回草稿。"
-
-#: app/src/offered.rs:800
-msgid ""
-"Penguin Mail could not call back {count} message waiting on the server. The "
-"server may still send it at its hour."
-msgid_plural ""
-"Penguin Mail could not call back {count} messages waiting on the server. The "
-"server may still send them at their hour."
-msgstr[0] ""
-"Penguin Mail 無法收回伺服器上等待中的 {count} 封郵件。伺服器仍可能在排定時間"
-"寄出。"
-
-#: app/src/offered.rs:815
-msgid ""
-"Mail from {address} is kept only on this computer. To keep a copy, quit "
-"Penguin Mail, then back up this file."
-msgstr ""
-"{address} 的郵件僅儲存在此電腦上。若要保留副本，請結束 Penguin Mail，再備份此"
-"檔案。"
-
-#: app/src/offered.rs:866
-msgid "New mail arrives as it is sent"
-msgstr "新郵件一寄出就會送達"
-
-#: app/src/offered.rs:868
-msgid "{provider} pushes it over JMAP, and you can send from your aliases."
-msgstr "{provider} 會透過 JMAP 即時推送，您也可以用別名寄信。"
-
-#: app/src/offered.rs:874
-msgid "Mail is matched over JMAP"
-msgstr "郵件透過 JMAP 比對"
-
-#: app/src/offered.rs:876
-msgid ""
-"Penguin Mail keeps the mail on this computer and downloads again only the "
-"messages it cannot match."
-msgstr "Penguin Mail 會保留這台電腦上的郵件，只重新下載無法比對的訊息。"
-
-#: app/src/offered.rs:883
-msgid "Name, color and place"
-msgstr "名稱、顏色與位置"
-
-#: app/src/offered.rs:885
-msgid "{address} keeps its spot in the sidebar."
-msgstr "{address} 在側邊欄的位置不變。"
-
-#: app/src/offered.rs:891
-msgid "Your own data"
-msgstr "您自己的資料"
-
-#: app/src/offered.rs:892
-msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
-msgstr "提醒、待追蹤、旗標、規則、VIP、簽名與草稿。"
-
-#: app/src/offered.rs:898
-msgid "Calendars are read again where JMAP serves them"
-msgstr "若 JMAP 提供行事曆，將重新讀取"
-
-#: app/src/offered.rs:901
-msgid ""
-"If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
-msgstr "如果 {provider} 透過 JMAP 提供行事曆，Penguin Mail 會從那裡讀取。"
-
-#: app/src/offered.rs:910
-msgid "Calendar sign-in"
-msgstr "行事曆登入"
-
-#: app/src/offered.rs:911
-msgid "The app password you use for calendars stays as it is."
-msgstr "行事曆使用的應用程式密碼維持不變。"
-
-#: app/src/offered.rs:942
-msgid "Could not switch to JMAP: {reason}"
-msgstr "無法切換至 JMAP：{reason}"
-
-#: app/src/offered.rs:943
-msgid "Your IMAP account is unchanged."
-msgstr "您的 IMAP 帳號維持不變。"
-
-#: app/src/offered.rs:955
-msgid "Something unexpected stopped it."
-msgstr "發生了意外的問題。"
-
-#: app/src/offered.rs:960
-msgid "{provider} does not answer."
-msgstr "{provider} 沒有回應。"
-
-#: app/src/offered.rs:982
-msgid "This account uses JMAP already."
-msgstr "此帳號已在使用 JMAP。"
-
-#: app/src/offered.rs:988
-msgid "{provider} did not accept the token."
-msgstr "{provider} 不接受此權杖。"
-
-#: app/src/offered.rs:989
-msgid "{provider} did not accept the password."
-msgstr "{provider} 不接受此密碼。"
-
-#: app/src/offered.rs:994
-msgid "You can choose Sign In With Browser instead."
-msgstr "您也可以改選 [使用瀏覽器登入]。"
-
-#: app/src/offered.rs:1000
-msgid "{provider} signed in to another account, not {address}."
-msgstr "{provider} 登入的是另一個帳號，而不是 {address}。"
-
-#: app/src/offered.rs:1004
-msgid "The token holds a character that cannot be sent."
-msgstr "權杖含有無法傳送的字元。"
-
-#: app/src/offered.rs:1005
-msgid "The password holds a character that cannot be sent."
-msgstr "密碼含有無法傳送的字元。"
-
-#: app/src/offered.rs:1010
-msgid "{provider} did not give the draft of a message waiting in Send Later."
-msgstr "{provider} 未提供一封等待排程傳送的郵件草稿。"
-
-#: app/src/offered.rs:1016
-msgid "The mail on {provider} kept changing while Penguin Mail matched it."
-msgstr "Penguin Mail 比對期間，{provider} 上的郵件持續變動。"
-
-#: app/src/offered.rs:1042
-msgid "{provider} refused the sign-in in the browser."
-msgstr "{provider} 拒絕了在瀏覽器中的登入。"
-
-#: app/src/offered.rs:1046 app/src/own_project.rs:356
-msgid "You did not allow Penguin Mail on {provider}'s page."
-msgstr "您沒有在 {provider} 的頁面上允許 Penguin Mail。"
-
-#: app/src/offered.rs:1064
-msgid "{address} now uses JMAP"
-msgstr "{address} 現在使用 JMAP"
-
-#: app/src/offered.rs:1068
-msgid ""
-"{address} now uses JMAP. {count} rule is off because its folder is not on "
-"the server."
-msgid_plural ""
-"{address} now uses JMAP. {count} rules are off because their folders are not "
-"on the server."
-msgstr[0] ""
-"{address} 現在使用 JMAP。有 {count} 條規則已停用，因為伺服器上沒有其資料夾。"
 
 #: app/src/own_project.rs:175
 msgid "Step {number} of 6"
@@ -3129,6 +1560,10 @@ msgstr ""
 msgid "Did you publish your project? If it still says Testing, go to step 4."
 msgstr "你發布專案了嗎？如果仍顯示「測試」，請前往第 4 步。"
 
+#: app/src/own_project.rs:356
+msgid "You did not allow Penguin Mail on {provider}'s page."
+msgstr "您沒有在 {provider} 的頁面上允許 Penguin Mail。"
+
 #. Translators: Google is a name; keep it as it is.
 #: app/src/own_project.rs:366
 msgid ""
@@ -3161,226 +1596,6 @@ msgstr ""
 "Penguin Mail 登入所使用的 Google Cloud 專案尚未啟用 {service}，因此 Google 在"
 "詢問權限前就會拒絕。請啟用服務，稍候一分鐘再試。"
 
-#: app/src/packaging.rs:147
-msgid "Download a new .deb to update"
-msgstr "下載新的 .deb 檔案以更新"
-
-#: app/src/packaging.rs:148
-msgid "Updates come from dnf"
-msgstr "由 dnf 提供更新"
-
-#: app/src/packaging.rs:149
-msgid "Updates come from pacman"
-msgstr "由 pacman 提供更新"
-
-#: app/src/packaging.rs:150
-msgid "Updates come from Flathub"
-msgstr "由 Flathub 提供更新"
-
-#: app/src/packaging.rs:151
-msgid "Updates come from the Snap Store"
-msgstr "由 Snap Store 提供更新"
-
-#: app/src/packaging.rs:152
-msgid "Updates come from Nix"
-msgstr "由 Nix 提供更新"
-
-#: app/src/packaging.rs:153
-msgid "Download a new AppImage to update"
-msgstr "下載新的 AppImage 即可更新"
-
-#: app/src/permission.rs:86
-msgid "Penguin Mail needs permission to change {service} settings"
-msgstr "Penguin Mail 需要權限才能變更 {service} 的設定"
-
-#: app/src/permission.rs:125
-msgid "Allow Changes to {service} Settings"
-msgstr "允許變更 {service} 設定"
-
-#: app/src/permission.rs:129
-msgid ""
-"Penguin Mail needs permission to change {service} settings for {account}. "
-"{company} asks you to confirm in your browser."
-msgstr ""
-"Penguin Mail 需要權限才能變更 {service} 的設定（帳號：{account}）。{company} "
-"會要求在瀏覽器中確認。"
-
-#: app/src/permission.rs:134
-msgid "Allow Penguin Mail to Delete Mail"
-msgstr "允許 Penguin Mail 刪除郵件"
-
-#: app/src/permission.rs:136
-msgid ""
-"Deleting mail for good needs one more permission for {account}. {company} "
-"asks you to confirm in your browser."
-msgstr ""
-"永久刪除郵件需要 {account} 的另一項權限。{company} 會要求在瀏覽器中確認。"
-
-#: app/src/permission.rs:141
-msgid "Allow Penguin Mail to Read Your Contacts"
-msgstr "允許 Penguin Mail 讀取聯絡人"
-
-#: app/src/permission.rs:143
-msgid ""
-"Reading the contacts of {account} needs one more permission. {company} asks "
-"you to confirm in your browser. Names and photos stay on this computer."
-msgstr ""
-"讀取 {account} 的聯絡人需要另一項權限。{company} 會要求在瀏覽器中確認。姓名與"
-"照片會留在此電腦上。"
-
-#: app/src/permission.rs:149
-msgid "Allow Penguin Mail to Change Your Contacts"
-msgstr "允許 Penguin Mail 變更聯絡人"
-
-#: app/src/permission.rs:151
-msgid ""
-"The assistant needs permission to add and change the contacts of {account}. "
-"{company} asks you to confirm in your browser."
-msgstr ""
-"助理需要新增及變更 {account} 聯絡人的權限。{company} 會要求在瀏覽器中確認。"
-
-#: app/src/permission.rs:156 app/src/permission.rs:163
-msgid "Allow Penguin Mail to Use Your Calendar"
-msgstr "允許 Penguin Mail 使用行事曆"
-
-#: app/src/permission.rs:158
-msgid ""
-"The assistant needs permission to read and change events on the calendar for "
-"{account}. {company} asks you to confirm in your browser."
-msgstr ""
-"助理需要讀取及變更 {account} 行事曆活動的權限。{company} 會要求在瀏覽器中確"
-"認。"
-
-#: app/src/permission.rs:165
-msgid ""
-"Your reply went to the organizer as mail. With permission to change events "
-"on the calendar for {account}, the meeting is marked on your own calendar "
-"too. {company} asks you to confirm in your browser."
-msgstr ""
-"已以郵件回覆主辦人。取得變更 {account} 行事曆活動的權限後，也會在自己的行事曆"
-"中標記此會議。{company} 會要求在瀏覽器中確認。"
-
-#: app/src/permission.rs:171
-msgid "Allow Penguin Mail to Manage Your Calendars"
-msgstr "允許 Penguin Mail 管理行事曆"
-
-#: app/src/permission.rs:173
-msgid ""
-"Making, renaming and deleting calendars, and subscribing to one, needs one "
-"more permission for {account}. {company} asks you to confirm in your browser."
-msgstr ""
-"建立、重新命名、刪除及訂閱行事曆需要 {account} 的另一項權限。{company} 會要求"
-"在瀏覽器中確認。"
-
-#: app/src/permission.rs:179
-msgid "Allow Penguin Mail to Add Files to Google Drive"
-msgstr "允許 Penguin Mail 新增檔案至 Google 雲端硬碟"
-
-#: app/src/permission.rs:181
-msgid ""
-"Attaching a file from this computer to an event puts it in Google Drive for "
-"{account}. Penguin Mail can reach only the files it adds there. Google asks "
-"you to confirm in your browser."
-msgstr ""
-"將此電腦上的檔案附加至活動時，會上傳至 {account} 的 Google 雲端硬碟。Penguin "
-"Mail 只能存取自己新增的檔案。Google 會要求在瀏覽器中確認。"
-
-#: app/src/permission.rs:256
-msgid "change {service} settings"
-msgstr "變更 {service} 設定"
-
-#: app/src/permission.rs:259
-msgid "delete mail for good"
-msgstr "永久刪除郵件"
-
-#: app/src/permission.rs:260
-msgid "read contacts"
-msgstr "讀取聯絡人"
-
-#: app/src/permission.rs:261
-msgid "add and change contacts"
-msgstr "新增及變更聯絡人"
-
-#: app/src/permission.rs:262
-msgid "use the calendar"
-msgstr "使用行事曆"
-
-#: app/src/permission.rs:263
-msgid "manage calendars"
-msgstr "管理行事曆"
-
-#: app/src/permission.rs:264
-msgid "add files to Google Drive"
-msgstr "新增檔案至 Google 雲端硬碟"
-
-#: app/src/permission.rs:276
-msgid "Change {service} settings"
-msgstr "變更 {service} 設定"
-
-#: app/src/permission.rs:279
-msgid "Rules and automatic reply"
-msgstr "規則與自動回覆"
-
-#: app/src/permission.rs:282
-msgid "Change Gmail settings"
-msgstr "變更 Gmail 設定"
-
-#: app/src/permission.rs:283
-msgid "Rules, automatic reply, send-as addresses"
-msgstr "規則、自動回覆、寄件別名地址"
-
-#: app/src/permission.rs:286
-msgid "Delete mail for good"
-msgstr "永久刪除郵件"
-
-#: app/src/permission.rs:287
-msgid "Emptying the trash and spam"
-msgstr "清空垃圾桶與垃圾郵件"
-
-#: app/src/permission.rs:290
-msgid "Read contacts"
-msgstr "讀取聯絡人"
-
-#: app/src/permission.rs:291
-msgid "Names and photos as you write"
-msgstr "撰寫時顯示姓名與照片"
-
-#: app/src/permission.rs:294
-msgid "Add and change contacts"
-msgstr "新增及變更聯絡人"
-
-#: app/src/permission.rs:295
-msgid "Saving a sender as a contact"
-msgstr "將寄件者儲存為聯絡人"
-
-#: app/src/permission.rs:298
-msgid "Use the calendar"
-msgstr "使用行事曆"
-
-#: app/src/permission.rs:299
-msgid "Events, invitations, reminders"
-msgstr "活動、邀請、提醒"
-
-#: app/src/permission.rs:302
-msgid "Manage calendars"
-msgstr "管理行事曆"
-
-#: app/src/permission.rs:303
-msgid "New calendars, colors, subscriptions"
-msgstr "新增行事曆、顏色、訂閱"
-
-#: app/src/permission.rs:306
-msgid "Add files to Google Drive"
-msgstr "新增檔案至 Google 雲端硬碟"
-
-#: app/src/permission.rs:307
-msgid "Files attached to events"
-msgstr "活動附件"
-
-#: app/src/permission.rs:331
-msgid "{account} has not allowed Penguin Mail to {missing}"
-msgstr "{account} 尚未允許 Penguin Mail {missing}"
-
 #: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "未儲存草稿：{reason}"
@@ -3402,491 +1617,29 @@ msgstr "此帳號尚未連線。"
 msgid "Could not save: {reason}"
 msgstr "無法儲存：{reason}"
 
-#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
-#: app/src/ui/window.rs:3123
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3105
+#: app/src/ui/window.rs:3128
 msgid "Could not open the draft: {reason}"
 msgstr "無法開啟草稿：{reason}"
-
-#. Translators: Gmail and Penguin Mail are names; keep them as they are.
-#: app/src/route_choice.rs:86
-msgid "Choose how Penguin Mail signs in to Gmail"
-msgstr "選擇 Penguin Mail 登入 Gmail 的方式"
-
-#. Translators: Gmail and Google are names; keep them as they are.
-#: app/src/route_choice.rs:112
-msgid ""
-"Want every Gmail feature? Your own Google project gives you all of them, "
-"free."
-msgstr ""
-"想要 Gmail 的全部功能嗎？使用您自己的 Google 專案即可免費取得全部功能。"
-
-#: app/src/route_choice.rs:130 app/src/ui/goa_page.rs:289
-msgid "Use the Google account on this computer"
-msgstr "使用這台電腦上的 Google 帳號"
-
-#: app/src/route_choice.rs:132 app/src/ui/goa_page.rs:81
-#: app/src/ui/goa_page.rs:335 app/src/ui/goa_page.rs:351
-#: app/src/ui/goa_page.rs:362 app/src/ui/goa_page.rs:387
-msgid "Add your Google account to this computer"
-msgstr "將你的 Google 帳號新增到這台電腦"
-
-#: app/src/route_choice.rs:135
-msgid "Already signed in on this computer"
-msgstr "已在這台電腦上登入"
-
-#: app/src/route_choice.rs:137 app/src/route_choice.rs:149
-msgid "Quick. Mail, calendar and contacts."
-msgstr "快速。郵件、行事曆和聯絡人。"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:147
-msgid "Use a password from Google"
-msgstr "使用 Google 的密碼"
-
-#: app/src/route_choice.rs:151
-msgid "Quickest. About 2 minutes"
-msgstr "最快。約 2 分鐘"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:161 app/src/ui/add_account.rs:3879
-msgid "Use your Google project again"
-msgstr "再次使用你的 Google 專案"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/route_choice.rs:163
-msgid "Every Gmail feature, with the project you set up before."
-msgstr "使用你之前設定的專案，享有 Gmail 的所有功能。"
-
-#: app/src/route_choice.rs:172
-msgid "Set up a different project"
-msgstr "設定另一個專案"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3453
-msgid "Set up your own Google project"
-msgstr "設定您自己的 Google 專案"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/route_choice.rs:178
-msgid "Every Gmail feature, on any computer. About 10 minutes, once."
-msgstr "全部 Gmail 功能，可在任何電腦上使用。約 10 分鐘，只需一次。"
-
-#: app/src/rules.rs:13
-msgid "These rules run on this computer while Penguin Mail is open."
-msgstr "Penguin Mail 開啟時，會在此電腦上執行這些規則。"
-
-#: app/src/rules.rs:17
-msgid ""
-"{provider} runs these on new mail as it arrives, even when this computer is "
-"off."
-msgstr "新郵件送達時，{provider} 就會執行這些規則，即使此電腦已關機也一樣。"
-
-#: app/src/rules.rs:29
-msgid "A rule moves, labels or marks mail from a sender or with a subject."
-msgstr "規則會移動、加上標籤或標示來自某位寄件者或含有某個主旨的郵件。"
-
-#: app/src/rules.rs:37
-msgid "{provider} is not answering. Changes wait here and go out when it does."
-msgstr "{provider} 未回應。變更會保留在此處，待伺服器回應後送出。"
-
-#: app/src/rules.rs:219
-msgid "From {address}"
-msgstr "寄件者為 {address}"
-
-#: app/src/rules.rs:222
-msgid "To {address}"
-msgstr "收件者為 {address}"
-
-#: app/src/rules.rs:226
-msgid "Subject has “{words}”"
-msgstr "主旨包含「{words}」"
-
-#: app/src/rules.rs:231
-msgid "Has “{words}”"
-msgstr "包含「{words}」"
-
-#: app/src/rules.rs:235
-msgid "Doesn't have “{words}”"
-msgstr "不包含「{words}」"
-
-#: app/src/rules.rs:240
-msgid "Has an attachment"
-msgstr "有附件"
-
-#: app/src/rules.rs:245
-msgid "Smaller than {size}"
-msgstr "小於 {size}"
-
-#: app/src/rules.rs:246
-msgid "Larger than {size}"
-msgstr "大於 {size}"
-
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1016
-msgid "All mail"
-msgstr "所有郵件"
-
-#: app/src/rules.rs:271
-msgid "Delete it"
-msgstr "刪除郵件"
-
-#: app/src/rules.rs:273 app/src/ui/rules.rs:459
-msgid "Skip the Inbox"
-msgstr "略過收件匣"
-
-#: app/src/rules.rs:278
-msgid "Apply {label}"
-msgstr "套用 {label}"
-
-#: app/src/rules.rs:284
-msgid "Star it"
-msgstr "加上星號"
-
-#: app/src/rules.rs:287
-msgid "Mark as read"
-msgstr "標示為已讀"
-
-#: app/src/rules.rs:290
-msgid "Mark as important"
-msgstr "標示為重要"
-
-#: app/src/rules.rs:293
-msgid "Never mark as important"
-msgstr "一律不標示為重要"
-
-#: app/src/rules.rs:296
-msgid "Never send to Spam"
-msgstr "一律不移至垃圾郵件"
-
-#: app/src/rules.rs:299
-msgid "Forward to {address}"
-msgstr "轉寄至 {address}"
-
-#: app/src/rules.rs:302
-msgid "Nothing"
-msgstr "無"
-
-#: app/src/search.rs:33
-msgid "Subject contains “{words}”"
-msgstr "主旨包含「{words}」"
-
-#: app/src/search.rs:40
-msgid "From {person}"
-msgstr "寄件者為 {person}"
-
-#: app/src/search.rs:47
-msgid "To {person}"
-msgstr "收件者為 {person}"
-
-#: app/src/search.rs:70
-msgid "In {label}"
-msgstr "位於 {label}"
-
-#: app/src/servers.rs:26
-msgid "Not found"
-msgstr "找不到"
-
-#: app/src/servers.rs:29
-msgid "Found at {host}. Use it?"
-msgstr "在 {host} 找到。是否使用？"
-
-#: app/src/servers.rs:36
-msgid "{host} refused the login: {reason}"
-msgstr "{host} 拒絕登入：{reason}"
-
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1224
-#: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
-#: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
-#: app/src/ui/sidebar.rs:502 app/src/ui/sidebar.rs:569
-#: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:240
-msgid "Calendar"
-msgstr "行事曆"
-
-#: app/src/servers.rs:64 app/src/ui/contacts/mod.rs:191
-#: app/src/ui/contacts/mod.rs:247 app/src/ui/contacts_prefs.rs:256
-#: app/src/ui/contacts_prefs.rs:271 app/src/ui/contacts_prefs.rs:276
-#: app/src/ui/contacts_prefs.rs:285 app/src/ui/preferences/google_route.rs:283
-#: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
-#: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
-#: app/src/ui/window.rs:3864
-msgid "Contacts"
-msgstr "聯絡人"
-
-#: app/src/servers.rs:69
-msgid "Rules"
-msgstr "規則"
-
-#: app/src/servers.rs:71 app/src/ui/rules.rs:306
-msgid "On this computer, while Penguin Mail is open"
-msgstr "在此電腦上，Penguin Mail 開啟時"
-
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
-msgid "On the server"
-msgstr "在伺服器上"
-
-#: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
-#: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
-msgid "Off"
-msgstr "關閉"
-
-#: app/src/settings/mod.rs:252
-msgid "Local Server"
-msgstr "本機伺服器"
-
-#: app/src/settings/mod.rs:253
-msgid "Anthropic API"
-msgstr "Anthropic API"
-
-#: app/src/settings/mod.rs:254
-msgid "Claude Subscription"
-msgstr "Claude 訂閱"
-
-#: app/src/settings/mod.rs:279 app/src/ui/window.rs:3857
-#: app/src/ui/window.rs:3946
-msgid "Assistant"
-msgstr "助理"
-
-#: app/src/settings/mod.rs:280 app/src/ui/preferences.rs:233
-msgid "Translation"
-msgstr "翻譯"
-
-#. The assistant's running label says "Unsubscribing" too, and
-#. means the act rather than the feature, which Portuguese
-#. words differently.
-#: app/src/settings/mod.rs:284
-msgctxt "ai feature"
-msgid "Unsubscribing"
-msgstr "取消訂閱"
-
-#: app/src/settings/mod.rs:290
-msgid "Answers questions and acts on your mail"
-msgstr "回答問題並處理郵件"
-
-#: app/src/settings/mod.rs:291
-msgid "Translates a message when you ask"
-msgstr "依要求翻譯郵件"
-
-#: app/src/settings/mod.rs:293
-msgid "Reads a newsletter's unsubscribe page when the rules cannot"
-msgstr "規則無法處理時，讀取電子報的取消訂閱頁面"
-
-#: app/src/settings/mod.rs:331
-msgid "Same as the Assistant"
-msgstr "與助理相同"
-
-#: app/src/settings/mod.rs:461
-msgid "Claude's own only"
-msgstr "僅限 Claude 內建搜尋"
-
-#: app/src/settings/mod.rs:462
-msgid "Brave Search"
-msgstr "Brave Search"
-
-#: app/src/settings/mod.rs:463
-msgid "SearXNG"
-msgstr "SearXNG"
-
-#: app/src/settings/mod.rs:464
-msgid "Keenable"
-msgstr "Keenable"
-
-#: app/src/settings/mod.rs:675
-msgid "Rich text"
-msgstr "富文字"
-
-#: app/src/settings/mod.rs:676
-msgid "Markdown"
-msgstr "Markdown"
-
-#: app/src/settings/mod.rs:695 app/src/settings/mod.rs:717
-#: app/src/ui/preferences/accounts.rs:150
-msgid "Automatic"
-msgstr "自動"
-
-#: app/src/settings/mod.rs:696 app/src/ui/calendar/editor.rs:2161
-msgid "Monday"
-msgstr "星期一"
-
-#: app/src/settings/mod.rs:697 app/src/ui/calendar/editor.rs:2167
-msgid "Sunday"
-msgstr "星期日"
-
-#: app/src/settings/mod.rs:718
-msgid "12-hour (AM/PM)"
-msgstr "12 小時制（AM/PM）"
-
-#: app/src/settings/mod.rs:719
-msgid "24-hour"
-msgstr "24 小時制"
-
-#: app/src/settings/mod.rs:757
-msgid "When opened"
-msgstr "開啟時"
-
-#: app/src/settings/mod.rs:758
-msgid "After 2 seconds"
-msgstr "2 秒後"
-
-#: app/src/settings/mod.rs:759
-msgid "Only when I choose"
-msgstr "僅在手動選擇時"
-
-#: app/src/settings/mod.rs:775 app/src/settings/mod.rs:793
-msgid "Ask each time"
-msgstr "每次詢問"
-
-#: app/src/settings/mod.rs:776
-msgid "Always load"
-msgstr "一律載入"
-
-#: app/src/settings/mod.rs:794
-msgid "Never ask"
-msgstr "永不詢問"
-
-#: app/src/settings/mod.rs:821
-msgid "No Preview"
-msgstr "不顯示預覽"
-
-#: app/src/settings/mod.rs:822
-msgid "1 Line"
-msgstr "1 行"
-
-#: app/src/settings/mod.rs:823
-msgid "2 Lines"
-msgstr "2 行"
-
-#: app/src/settings/mod.rs:850
-msgid "Short (80 Characters)"
-msgstr "簡短（80 個字元）"
-
-#: app/src/settings/mod.rs:851
-msgid "Medium (140 Characters)"
-msgstr "中等（140 個字元）"
-
-#: app/src/settings/mod.rs:852
-msgid "Long (280 Characters)"
-msgstr "較長（280 個字元）"
-
-#: app/src/settings/mod.rs:886
-msgid "Small"
-msgstr "小"
-
-#: app/src/settings/mod.rs:887
-msgid "Default"
-msgstr "預設"
-
-#: app/src/settings/mod.rs:888
-msgid "Large"
-msgstr "大"
-
-#: app/src/settings/mod.rs:889
-msgid "Larger"
-msgstr "更大"
-
-#: app/src/settings/mod.rs:927
-msgid "5 seconds"
-msgstr "5 秒"
-
-#: app/src/settings/mod.rs:928
-msgid "10 seconds"
-msgstr "10 秒"
-
-#: app/src/settings/mod.rs:929
-msgid "20 seconds"
-msgstr "20 秒"
-
-#: app/src/settings/mod.rs:930
-msgid "30 seconds"
-msgstr "30 秒"
-
-#: app/src/settings/mod.rs:947
-msgid "Follow system"
-msgstr "跟隨系統"
-
-#: app/src/settings/mod.rs:948
-msgid "Light"
-msgstr "淺色"
-
-#: app/src/settings/mod.rs:949
-msgid "Dark"
-msgstr "深色"
-
-#: app/src/settings/mod.rs:985
-msgid "Every second"
-msgid_plural "Every {count} seconds"
-msgstr[0] "每 {count} 秒"
-
-#: app/src/settings/mod.rs:993
-msgid "Every minute"
-msgid_plural "Every {count} minutes"
-msgstr[0] "每 {count} 分鐘"
-
-#: app/src/settings/mod.rs:1010
-msgid "2 weeks"
-msgstr "2 週"
-
-#: app/src/settings/mod.rs:1011
-msgid "30 days"
-msgstr "30 天"
-
-#: app/src/settings/mod.rs:1012
-msgid "90 days"
-msgstr "90 天"
-
-#: app/src/settings/mod.rs:1013
-msgid "1 year"
-msgstr "1 年"
-
-#: app/src/settings/mod.rs:1014
-msgid "2 years"
-msgstr "2 年"
-
-#: app/src/settings/mod.rs:1015
-msgid "5 years"
-msgstr "5 年"
-
-#: app/src/settings/mod.rs:1037
-msgid ""
-"Every message stays on this computer. A large account takes a lot of disk "
-"space and memory, and its older mail downloads in the background."
-msgstr ""
-"每封郵件都會保留在此電腦上。大型帳號會占用大量磁碟空間和記憶體，較舊的郵件會"
-"在背景下載。"
-
-#: app/src/settings/mod.rs:1039
-msgid "Everything in your inbox stays too, and older mail remains searchable"
-msgstr "收件匣中的所有郵件也會保留，較舊的郵件仍可搜尋"
-
-#: app/src/settings/mod.rs:1046
-msgid "256 MB"
-msgstr "256 MB"
-
-#: app/src/settings/mod.rs:1047
-msgid "1 GB"
-msgstr "1 GB"
-
-#: app/src/settings/mod.rs:1048
-msgid "4 GB"
-msgstr "4 GB"
 
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "沒有未讀郵件"
 
-#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2002
+#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2003
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}，{count} 封未讀郵件"
 
-#: app/src/tray.rs:202 app/src/ui/sidebar.rs:2380
+#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2381
 msgid "Mark All as Read"
 msgstr "全部標示為已讀"
 
-#: app/src/tray.rs:206
+#: app/src/tray.rs:209
 msgid "Open Penguin Mail"
 msgstr "開啟 Penguin Mail"
 
-#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:210 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -3894,30 +1647,30 @@ msgstr "開啟 Penguin Mail"
 msgid "New Message"
 msgstr "新增郵件"
 
-#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3863
+#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2682 app/src/ui/window.rs:3869
 msgid "Check for Mail"
 msgstr "檢查郵件"
 
-#: app/src/tray.rs:213 app/src/update/mod.rs:98
+#: app/src/tray.rs:216 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "安裝 {version} 更新"
 
-#: app/src/tray.rs:219
+#: app/src/tray.rs:222
 msgid "What's New in {version}"
 msgstr "{version} 的新功能"
 
-#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:227 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "檢查更新"
 
-#: app/src/tray.rs:229 app/src/ui/window.rs:3885
+#: app/src/tray.rs:232 app/src/ui/window.rs:3891
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "結束"
 
-#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
+#: app/src/tray.rs:244 app/src/tray.rs:282 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail：{summary}"
 
@@ -3939,7 +1692,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "網站"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3884
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3890
 msgid "Donate"
 msgstr "捐款"
 
@@ -3947,7 +1700,7 @@ msgstr "捐款"
 msgid "License"
 msgstr "授權條款"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3883
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3889
 msgid "About Penguin Mail"
 msgstr "關於 Penguin Mail"
 
@@ -3995,101 +1748,112 @@ msgstr "顯示紀錄"
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失敗"
 
-#: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1662
+#: app/src/ui/add_account.rs:516 app/src/ui/sandbox_setup.rs:129
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1663
 msgid "Copy Command"
 msgstr "複製指令"
 
-#: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1667
+#: app/src/ui/add_account.rs:526 app/src/ui/sandbox_setup.rs:143
+#: app/src/ui/window.rs:1670
 msgid "Command copied"
 msgstr "已複製指令"
 
-#: app/src/ui/add_account.rs:655
+#: app/src/ui/add_account.rs:657
 msgid "Signs in through your browser"
 msgstr "透過瀏覽器登入"
 
-#: app/src/ui/add_account.rs:666
+#: app/src/ui/add_account.rs:668
 msgid "Enter server settings by hand"
 msgstr "手動輸入伺服器設定"
 
-#: app/src/ui/add_account.rs:673
+#: app/src/ui/add_account.rs:675
 msgid "Add a calendar without mail"
 msgstr "新增不含郵件的行事曆"
 
-#: app/src/ui/add_account.rs:688 app/src/ui/add_account.rs:2051
+#: app/src/ui/add_account.rs:690 app/src/ui/add_account.rs:2053
 msgid "Add Account"
 msgstr "新增帳號"
 
-#: app/src/ui/add_account.rs:691
+#: app/src/ui/add_account.rs:693
 msgid "Add an account"
 msgstr "新增帳號"
 
-#: app/src/ui/add_account.rs:693
+#: app/src/ui/add_account.rs:695
 msgid "Choose where your mail lives."
 msgstr "請選擇郵件服務。"
 
-#: app/src/ui/add_account.rs:726
+#: app/src/ui/add_account.rs:728
 msgid "Your Email Address"
 msgstr "電子郵件地址"
 
-#: app/src/ui/add_account.rs:728 app/src/ui/add_account.rs:731
+#: app/src/ui/add_account.rs:730 app/src/ui/add_account.rs:733
 #: app/src/ui/gmail_password_page.rs:99 app/src/ui/gmail_password_page.rs:102
 #: app/src/ui/sender_prefs.rs:169
 msgid "Email Address"
 msgstr "電子郵件地址"
 
-#: app/src/ui/add_account.rs:742
+#: app/src/ui/add_account.rs:744
 msgid "Use This Address"
 msgstr "使用此地址"
 
-#: app/src/ui/add_account.rs:759
+#: app/src/ui/add_account.rs:761
 msgid "Continue"
 msgstr "繼續"
 
 #. The same full-width secondary button as on the address page.
-#: app/src/ui/add_account.rs:760 app/src/ui/add_account.rs:853
+#: app/src/ui/add_account.rs:762 app/src/ui/add_account.rs:855
 msgid "Enter Server Settings"
 msgstr "輸入伺服器設定"
 
-#: app/src/ui/add_account.rs:762
+#: app/src/ui/add_account.rs:764
 msgid "Your email address"
 msgstr "電子郵件地址"
 
-#: app/src/ui/add_account.rs:764
+#: app/src/ui/add_account.rs:766
 msgid "Penguin Mail finds the servers for you."
 msgstr "Penguin Mail 會自動尋找伺服器。"
 
-#: app/src/ui/add_account.rs:797
+#: app/src/ui/add_account.rs:799
 msgid "Looking Up"
 msgstr "正在查詢"
 
-#: app/src/ui/add_account.rs:857
+#: app/src/ui/add_account.rs:859
 msgid "Only the domain leaves this computer, never your full address."
 msgstr "僅會將網域傳送至電腦外，不會傳送完整地址。"
 
-#: app/src/ui/add_account.rs:894
+#: app/src/ui/add_account.rs:896
 msgid "Sign In in Your Browser"
 msgstr "在瀏覽器中登入"
 
-#: app/src/ui/add_account.rs:911
+#: app/src/ui/add_account.rs:904
+msgid "Waiting for your browser"
+msgstr "正在等候瀏覽器"
+
+#: app/src/ui/add_account.rs:913
 msgid "Time left"
 msgstr "剩餘時間"
 
-#: app/src/ui/add_account.rs:920 app/src/ui/add_account.rs:3964
+#: app/src/ui/add_account.rs:922 app/src/ui/add_account.rs:3966
 msgid "Penguin Mail stops waiting after five minutes."
 msgstr "Penguin Mail 會在五分鐘後停止等候。"
 
-#: app/src/ui/add_account.rs:926 app/src/ui/switch_jmap.rs:170
+#: app/src/ui/add_account.rs:928 app/src/ui/switch_jmap.rs:170
 msgid "Open Page Again"
 msgstr "再次開啟頁面"
 
-#: app/src/ui/add_account.rs:931
+#: app/src/ui/add_account.rs:933
 msgid "Copy Link"
 msgstr "複製連結"
 
-#: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
-#: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:365
+#: app/src/ui/add_account.rs:938 app/src/ui/add_account.rs:1163
+#: app/src/ui/contacts/mod.rs:552 app/src/ui/hide_my_email.rs:379
+#: app/src/ui/hide_my_email.rs:383 app/src/ui/key_import.rs:213
+#: app/src/ui/switch_jmap.rs:640
+msgid "Try Again"
+msgstr "重試"
+
+#: app/src/ui/add_account.rs:947 app/src/ui/add_account.rs:4283
+#: app/src/ui/add_account.rs:4354 app/src/ui/assistant_mcp_prefs.rs:365
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
@@ -4098,7 +1862,7 @@ msgstr "複製連結"
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/rules.rs:535 app/src/ui/rules.rs:724
+#: app/src/ui/rules.rs:536 app/src/ui/rules.rs:725
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
 #: app/src/ui/smart_editor.rs:326 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
@@ -4110,159 +1874,168 @@ msgstr "複製連結"
 msgid "Cancel"
 msgstr "取消"
 
-#: app/src/ui/add_account.rs:1087 app/src/ui/add_account.rs:1242
-#: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3254
-#: app/src/ui/add_account.rs:3711 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:1089 app/src/ui/add_account.rs:1244
+#: app/src/ui/add_account.rs:3166 app/src/ui/add_account.rs:3256
+#: app/src/ui/add_account.rs:3713 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1606
+#: app/src/ui/window.rs:1607
 msgid "Sign In"
 msgstr "登入"
 
-#: app/src/ui/add_account.rs:1092 app/src/ui/add_account.rs:1095
+#: app/src/ui/add_account.rs:1094 app/src/ui/add_account.rs:1097
 msgid "Your Name"
 msgstr "姓名"
 
-#: app/src/ui/add_account.rs:1112 app/src/ui/switch_jmap.rs:123
+#: app/src/ui/add_account.rs:1099 app/src/ui/add_account.rs:1101
+#: app/src/ui/add_account.rs:1820 app/src/ui/add_account.rs:1822
+msgid "Password"
+msgstr "密碼"
+
+#: app/src/ui/add_account.rs:1114 app/src/ui/switch_jmap.rs:123
 #: app/src/ui/switch_jmap.rs:128
 msgid "Sign In With Browser"
 msgstr "使用瀏覽器登入"
 
-#: app/src/ui/add_account.rs:1130
+#: app/src/ui/add_account.rs:1132
 msgid "Use an API Token Instead"
 msgstr "改用 API 權杖"
 
-#: app/src/ui/add_account.rs:1138 app/src/ui/add_account.rs:1141
+#: app/src/ui/add_account.rs:1140 app/src/ui/add_account.rs:1143
 msgid "Sign In With a Token"
 msgstr "使用權杖登入"
 
-#: app/src/ui/add_account.rs:1144 app/src/ui/add_account.rs:1150
+#: app/src/ui/add_account.rs:1146 app/src/ui/add_account.rs:1152
 msgid "App Password for Calendar"
 msgstr "行事曆的應用程式密碼"
 
-#: app/src/ui/add_account.rs:1146
+#: app/src/ui/add_account.rs:1148
 msgid ""
 "Optional. Make an app password with calendar access in the provider's "
 "settings."
 msgstr "選填。請在供應商的設定中建立具有行事曆存取權的應用程式密碼。"
 
-#: app/src/ui/add_account.rs:1156 app/src/ui/add_account.rs:1785
+#: app/src/ui/add_account.rs:1158 app/src/ui/add_account.rs:1787
 msgid "Server Settings"
 msgstr "伺服器設定"
 
-#: app/src/ui/add_account.rs:1180 app/src/ui/add_account.rs:3311
+#: app/src/ui/add_account.rs:1171
+msgid "Incoming"
+msgstr "收件"
+
+#: app/src/ui/add_account.rs:1182 app/src/ui/add_account.rs:3313
 msgid "Outgoing"
 msgstr "寄件"
 
-#: app/src/ui/add_account.rs:1185
+#: app/src/ui/add_account.rs:1187
 msgid "Keep this account's mail on this computer alone"
 msgstr "僅在此電腦上保留此帳號的郵件"
 
-#: app/src/ui/add_account.rs:1190
+#: app/src/ui/add_account.rs:1192
 msgid "Servers"
 msgstr "伺服器"
 
-#: app/src/ui/add_account.rs:1195 app/src/ui/add_account.rs:1197
-#: app/src/ui/add_account.rs:2804 app/src/ui/add_account.rs:2808
+#: app/src/ui/add_account.rs:1197 app/src/ui/add_account.rs:1199
+#: app/src/ui/add_account.rs:2806 app/src/ui/add_account.rs:2810
 msgid "Use these servers"
 msgstr "使用這些伺服器"
 
-#: app/src/ui/add_account.rs:1199 app/src/ui/add_account.rs:2806
+#: app/src/ui/add_account.rs:1201 app/src/ui/add_account.rs:2808
 msgid ""
 "Penguin Mail guessed these servers. Your password goes to them only after "
 "you check the box."
 msgstr ""
 "Penguin Mail 推測使用這些伺服器。勾選核取方塊後，才會將密碼傳送至伺服器。"
 
-#: app/src/ui/add_account.rs:1205 app/src/ui/add_account.rs:1506
-#: app/src/ui/add_account.rs:1741
+#: app/src/ui/add_account.rs:1207 app/src/ui/add_account.rs:1508
+#: app/src/ui/add_account.rs:1743
 msgid "Server"
 msgstr "伺服器"
 
-#: app/src/ui/add_account.rs:1209
+#: app/src/ui/add_account.rs:1211
 msgid "Use IMAP Instead"
 msgstr "改用 IMAP"
 
-#: app/src/ui/add_account.rs:1305
+#: app/src/ui/add_account.rs:1307
 msgid "No Other Mail Apps"
 msgstr "無法使用其他郵件程式"
 
-#: app/src/ui/add_account.rs:1311
+#: app/src/ui/add_account.rs:1313
 msgid "Use another address"
 msgstr "使用其他地址"
 
-#: app/src/ui/add_account.rs:1312
+#: app/src/ui/add_account.rs:1314
 msgid "Change the address and look it up again"
 msgstr "變更地址並重新查詢"
 
-#: app/src/ui/add_account.rs:1318
+#: app/src/ui/add_account.rs:1320
 msgid "Choose another provider"
 msgstr "選擇其他服務提供者"
 
-#: app/src/ui/add_account.rs:1319
+#: app/src/ui/add_account.rs:1321
 msgid "Back to the list"
 msgstr "回到清單"
 
-#: app/src/ui/add_account.rs:1365
+#: app/src/ui/add_account.rs:1367
 msgid "Account Added"
 msgstr "已新增帳號"
 
-#: app/src/ui/add_account.rs:1388
+#: app/src/ui/add_account.rs:1390
 msgctxt "mailbox"
 msgid "Archive"
 msgstr "封存"
 
-#: app/src/ui/add_account.rs:1422
+#: app/src/ui/add_account.rs:1424
 msgid ""
 "Grant Access opens Google's page again. You can also do it later in "
 "Preferences."
 msgstr "[授予存取權] 會再次開啟 Google 頁面。也可以稍後在 [偏好設定] 中授予。"
 
-#: app/src/ui/add_account.rs:1426
+#: app/src/ui/add_account.rs:1428
 msgid "Open Inbox"
 msgstr "開啟收件匣"
 
-#: app/src/ui/add_account.rs:1428
+#: app/src/ui/add_account.rs:1430
 msgid "Add Another Account"
 msgstr "新增其他帳號"
 
-#: app/src/ui/add_account.rs:1430 app/src/ui/confirm.rs:46
+#: app/src/ui/add_account.rs:1432 app/src/ui/confirm.rs:46
 #: app/src/ui/route_page.rs:138
 msgid "Not Now"
 msgstr "暫時不要"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
+#: app/src/ui/add_account.rs:1437 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:446 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1739
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1743
 msgid "Grant Access"
 msgstr "授予存取權"
 
-#: app/src/ui/add_account.rs:1509 app/src/ui/add_account.rs:1510
+#: app/src/ui/add_account.rs:1511 app/src/ui/add_account.rs:1512
 msgid "Port"
 msgstr "連接埠"
 
-#: app/src/ui/add_account.rs:1520 app/src/ui/add_account.rs:1521
+#: app/src/ui/add_account.rs:1522 app/src/ui/add_account.rs:1523
 msgid "Security"
 msgstr "安全性"
 
-#: app/src/ui/add_account.rs:1582
+#: app/src/ui/add_account.rs:1584
 msgid "Mail on the Server"
 msgstr "伺服器上的郵件"
 
-#: app/src/ui/add_account.rs:1584
+#: app/src/ui/add_account.rs:1586
 msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail 會在此電腦上保留下載的每封郵件。"
 
-#: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1626
+#: app/src/ui/add_account.rs:1591 app/src/ui/add_account.rs:1592
+#: app/src/ui/preferences.rs:1629
 msgid "Days"
 msgstr "天數"
 
-#: app/src/ui/add_account.rs:1664 app/src/ui/add_account.rs:1742
+#: app/src/ui/add_account.rs:1666 app/src/ui/add_account.rs:1744
 msgid "Incoming User Name"
 msgstr "收件使用者名稱"
 
-#: app/src/ui/add_account.rs:1665
+#: app/src/ui/add_account.rs:1667
 msgid "Outgoing User Name"
 msgstr "寄件使用者名稱"
 
@@ -4270,63 +2043,63 @@ msgstr "寄件使用者名稱"
 #. text draws over the title. The rule goes in a tooltip, since a
 #. second line under the group would push this row off a 768-pixel
 #. screen.
-#: app/src/ui/add_account.rs:1671
+#: app/src/ui/add_account.rs:1673
 msgid "Leave it empty to use the incoming user name."
 msgstr "留空以使用收件使用者名稱。"
 
-#: app/src/ui/add_account.rs:1674 app/src/ui/add_account.rs:1676
+#: app/src/ui/add_account.rs:1676 app/src/ui/add_account.rs:1678
 msgid "Outgoing Password"
 msgstr "寄件密碼"
 
-#: app/src/ui/add_account.rs:1678
+#: app/src/ui/add_account.rs:1680
 msgid "Leave it empty to use the password you sign in with."
 msgstr "留空以使用登入時的密碼。"
 
-#: app/src/ui/add_account.rs:1681
+#: app/src/ui/add_account.rs:1683
 msgid "Incoming Mail"
 msgstr "收件郵件"
 
-#: app/src/ui/add_account.rs:1690 app/src/ui/add_account.rs:1691
+#: app/src/ui/add_account.rs:1692 app/src/ui/add_account.rs:1693
 msgid "Protocol"
 msgstr "通訊協定"
 
-#: app/src/ui/add_account.rs:1698
+#: app/src/ui/add_account.rs:1700
 msgid "Sign-In"
 msgstr "登入"
 
-#: app/src/ui/add_account.rs:1700 app/src/ui/add_account.rs:1743
+#: app/src/ui/add_account.rs:1702 app/src/ui/add_account.rs:1745
 msgid "Leave the user names empty to sign in with your address."
 msgstr "使用者名稱留空即以電子郵件地址登入。"
 
-#: app/src/ui/add_account.rs:1704
+#: app/src/ui/add_account.rs:1706
 msgid "Outgoing Mail"
 msgstr "寄件郵件"
 
-#: app/src/ui/add_account.rs:1736
+#: app/src/ui/add_account.rs:1738
 msgid "Session URL"
 msgstr "工作階段網址"
 
-#: app/src/ui/add_account.rs:1737 app/src/ui/add_account.rs:1816
+#: app/src/ui/add_account.rs:1739 app/src/ui/add_account.rs:1818
 msgid "User Name"
 msgstr "使用者名稱"
 
-#: app/src/ui/add_account.rs:1738
+#: app/src/ui/add_account.rs:1740
 msgid "Leave the user name empty to sign in with your address."
 msgstr "使用者名稱留空即以電子郵件地址登入。"
 
-#: app/src/ui/add_account.rs:1774 app/src/ui/add_account.rs:3624
+#: app/src/ui/add_account.rs:1776 app/src/ui/add_account.rs:3626
 msgid "Use These Settings"
 msgstr "使用這些設定"
 
-#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:78
+#: app/src/ui/add_account.rs:1816 app/src/ui/assistant_prefs.rs:78
 msgid "Server Address"
 msgstr "伺服器位址"
 
-#: app/src/ui/add_account.rs:1829
+#: app/src/ui/add_account.rs:1831
 msgid "Calendar Server"
 msgstr "行事曆伺服器"
 
-#: app/src/ui/add_account.rs:1831
+#: app/src/ui/add_account.rs:1833
 msgid ""
 "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an "
 "app password for Penguin Mail."
@@ -4334,24 +2107,36 @@ msgstr ""
 "CalDAV 伺服器，例如 Nextcloud。若伺服器使用兩步驟登入，請為 Penguin Mail 建立"
 "應用程式密碼。"
 
-#: app/src/ui/add_account.rs:1841 app/src/ui/calendar/sidebar.rs:1530
-#: app/src/ui/calendar/sidebar.rs:1541
+#: app/src/ui/add_account.rs:1843 app/src/ui/calendar/sidebar.rs:1533
+#: app/src/ui/calendar/sidebar.rs:1544
 msgid "Add Calendar"
 msgstr "新增行事曆"
 
-#: app/src/ui/add_account.rs:1853
+#: app/src/ui/add_account.rs:1855
 msgid "Add a Calendar"
 msgstr "新增行事曆"
 
-#: app/src/ui/add_account.rs:2566 app/src/ui/add_account.rs:4687
+#: app/src/ui/add_account.rs:2568 app/src/ui/add_account.rs:4694
 msgid "Looking up {domain}"
 msgstr "正在查詢 {domain}"
 
-#: app/src/ui/add_account.rs:2835
+#: app/src/ui/add_account.rs:2834
+msgid "Sign in to {domain}"
+msgstr "登入 {domain}"
+
+#: app/src/ui/add_account.rs:2837
 msgid "{domain} uses {provider}"
 msgstr "{domain} 使用 {provider}"
 
-#: app/src/ui/add_account.rs:2859
+#: app/src/ui/add_account.rs:2852
+msgid "Open {provider}'s Settings"
+msgstr "開啟 {provider} 的設定"
+
+#: app/src/ui/add_account.rs:2858
+msgid "{provider} needs an app password"
+msgstr "{provider} 需要應用程式密碼"
+
+#: app/src/ui/add_account.rs:2861
 msgid ""
 "Not your {provider} website password. Make one with mail access in "
 "{provider}'s settings and paste it here."
@@ -4359,45 +2144,55 @@ msgstr ""
 "請勿使用 {provider} 網站密碼。請在 {provider} 設定中建立具郵件存取權的應用程"
 "式密碼，再貼至此處。"
 
-#: app/src/ui/add_account.rs:3156 app/src/ui/add_account.rs:3249
-#: app/src/ui/add_account.rs:3769 app/src/ui/add_account.rs:4758
+#: app/src/ui/add_account.rs:3158 app/src/ui/add_account.rs:3251
+#: app/src/ui/add_account.rs:3771 app/src/ui/add_account.rs:4765
 #: app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "正在登入…"
 
-#: app/src/ui/add_account.rs:3330
+#: app/src/ui/add_account.rs:3332
 msgid "Could not reach {host}"
 msgstr "無法連線至 {host}"
 
-#: app/src/ui/add_account.rs:3332
+#: app/src/ui/add_account.rs:3334
 msgid "Your password was not sent."
 msgstr "未傳送密碼。"
 
-#: app/src/ui/add_account.rs:3602
+#: app/src/ui/add_account.rs:3604
 msgid "Looking Up…"
 msgstr "正在查詢…"
 
-#: app/src/ui/add_account.rs:3710 app/src/ui/calendar/sidebar.rs:1332
+#: app/src/ui/add_account.rs:3690 app/src/ui/add_account.rs:3922
+#: app/src/ui/add_account.rs:4105
+msgid "Could not sign in"
+msgstr "無法登入"
+
+#: app/src/ui/add_account.rs:3712 app/src/ui/calendar/sidebar.rs:1335
 msgid "Sign In Again"
 msgstr "重新登入"
 
-#: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
+#. Translators: Google is a name; keep it as it is.
+#: app/src/ui/add_account.rs:3881
+msgid "Use your Google project again"
+msgstr "再次使用你的 Google 專案"
+
+#: app/src/ui/add_account.rs:3900 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2358
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2363
 msgid "Open Google Cloud"
 msgstr "開啟 Google Cloud"
 
-#: app/src/ui/add_account.rs:3952 app/src/ui/add_account.rs:4328
+#: app/src/ui/add_account.rs:3954 app/src/ui/add_account.rs:4335
 msgid "Sign in with {provider} in your browser"
 msgstr "在瀏覽器中以 {provider} 登入"
 
-#: app/src/ui/add_account.rs:3957 app/src/ui/add_account.rs:4333
+#: app/src/ui/add_account.rs:3959 app/src/ui/add_account.rs:4340
 msgid ""
 "{provider}'s sign-in page is open in your browser. When you finish there, "
 "this window moves on."
 msgstr "已在瀏覽器中開啟 {provider} 登入頁面。完成登入後，此視窗會繼續下一步。"
 
-#: app/src/ui/add_account.rs:3984
+#: app/src/ui/add_account.rs:3986
 msgid ""
 "This copy of Penguin Mail was built without Microsoft sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -4405,7 +2200,7 @@ msgstr ""
 "此版本的 Penguin Mail 未包含 Microsoft 登入功能。請從 github.com/c9dev/"
 "penguin-mail/releases 取得發行版本。"
 
-#: app/src/ui/add_account.rs:3997
+#: app/src/ui/add_account.rs:3999
 msgid ""
 "Signing in with your own Google client. Google's sign-in page is open in "
 "your browser. When you finish there, this window moves on."
@@ -4413,38 +2208,38 @@ msgstr ""
 "正在使用自己的 Google 用戶端登入。Google 登入頁面已在瀏覽器中開啟，在該處完成"
 "後，此視窗會繼續下一步。"
 
-#: app/src/ui/add_account.rs:4213
+#: app/src/ui/add_account.rs:4218
 msgid "Link copied"
 msgstr "已複製連結"
 
-#: app/src/ui/add_account.rs:4340
+#: app/src/ui/add_account.rs:4347
 msgid "Penguin Mail stops waiting after ten minutes."
 msgstr "Penguin Mail 會在十分鐘後停止等候。"
 
-#: app/src/ui/add_account.rs:4363
+#: app/src/ui/add_account.rs:4370
 msgid "Canceling…"
 msgstr "正在取消…"
 
-#: app/src/ui/add_account.rs:4427
+#: app/src/ui/add_account.rs:4434
 msgid "{account} is added"
 msgstr "已新增 {account}"
 
-#: app/src/ui/add_account.rs:4447
+#: app/src/ui/add_account.rs:4454
 msgid "{account} is ready"
 msgstr "{account} 已準備就緒"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4605
+#: app/src/ui/add_account.rs:4612
 msgid "Go to Step {number}"
 msgstr "前往第 {number} 步"
 
-#: app/src/ui/add_account.rs:4761
+#: app/src/ui/add_account.rs:4768
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
 msgstr "此伺服器無法區分郵件，因此 Penguin Mail 無法安全下載。"
 
-#: app/src/ui/add_account/routes.rs:349
+#: app/src/ui/add_account/routes.rs:351
 msgid "Filters, aliases and the automatic reply aren't available this way."
 msgstr "用這種方式無法使用篩選器、別名和自動回覆。"
 
@@ -4469,14 +2264,14 @@ msgstr "為開啟的對話撰寫回覆草稿"
 msgid "Choose a Model"
 msgstr "選擇模型"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3993
-#: app/src/ui/window.rs:3994
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3999
+#: app/src/ui/window.rs:4000
 msgid "Detach"
 msgstr "分離視窗"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4706
+#: app/src/ui/window.rs:4713
 msgid "Close"
 msgstr "關閉"
 
@@ -4693,7 +2488,7 @@ msgstr "編輯 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
 #: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3609
+#: app/src/ui/window.rs:3615
 msgid "Remove"
 msgstr "移除"
 
@@ -4704,6 +2499,11 @@ msgstr "移除 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:170
 msgid "Removed {server}"
 msgstr "已移除 {server}"
+
+#: app/src/ui/assistant_mcp_prefs.rs:202 app/src/ui/contacts/side.rs:169
+#: app/src/ui/preferences.rs:1199
+msgid "Off"
+msgstr "關閉"
 
 #: app/src/ui/assistant_mcp_prefs.rs:241
 msgid "Starts when the assistant needs it"
@@ -4771,7 +2571,7 @@ msgstr "測試"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
-#: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
+#: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
 #: app/src/ui/smart_editor.rs:320 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -5361,11 +3161,11 @@ msgstr "結束日期"
 msgid "End time"
 msgstr "結束時間"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1581
 msgid "Starts"
 msgstr "開始"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1583
 msgid "Ends"
 msgstr "結束"
 
@@ -5417,6 +3217,14 @@ msgstr[0] "次"
 #: app/src/ui/calendar/editor.rs:1109
 msgid "Number of times"
 msgstr "次數"
+
+#: app/src/ui/calendar/editor.rs:1224 app/src/ui/calendar/editor.rs:1301
+#: app/src/ui/contacts_prefs.rs:28 app/src/ui/contacts_prefs.rs:361
+#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:502
+#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
+#: app/src/ui/window/shortcuts.rs:240
+msgid "Calendar"
+msgstr "行事曆"
 
 #: app/src/ui/calendar/editor.rs:1313
 msgid "Place"
@@ -5511,7 +3319,7 @@ msgstr "時區"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:359 app/src/ui/thread_list.rs:365
-#: app/src/ui/thread_list.rs:1196
+#: app/src/ui/thread_list.rs:1197
 msgid "More"
 msgstr "更多"
 
@@ -5528,8 +3336,8 @@ msgid "Only people who can change this calendar see the details"
 msgstr "僅有可變更此行事曆的人能檢視詳細資料"
 
 #: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
-#: app/src/ui/calendar/sidebar.rs:1594 app/src/ui/sidebar.rs:2323
-#: app/src/ui/sidebar.rs:2699
+#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2324
+#: app/src/ui/sidebar.rs:2700
 msgid "Color"
 msgstr "顏色"
 
@@ -5566,6 +3374,10 @@ msgid "year"
 msgid_plural "years"
 msgstr[0] "年"
 
+#: app/src/ui/calendar/editor.rs:2161
+msgid "Monday"
+msgstr "星期一"
+
 #: app/src/ui/calendar/editor.rs:2162
 msgid "Tuesday"
 msgstr "星期二"
@@ -5585,6 +3397,10 @@ msgstr "星期五"
 #: app/src/ui/calendar/editor.rs:2166
 msgid "Saturday"
 msgstr "星期六"
+
+#: app/src/ui/calendar/editor.rs:2167
+msgid "Sunday"
+msgstr "星期日"
 
 #: app/src/ui/calendar/editor.rs:2178
 msgid "Lavender"
@@ -5876,6 +3692,15 @@ msgstr "無法重新命名行事曆：{reason}"
 msgid "Delete “{calendar}”?"
 msgstr "是否刪除「{calendar}」？"
 
+#: app/src/ui/calendar/manage.rs:344 app/src/ui/calendar/popover.rs:218
+#: app/src/ui/calendar/popover.rs:220 app/src/ui/calendar/popover.rs:765
+#: app/src/ui/calendar/scope.rs:151 app/src/ui/conversation.rs:626
+#: app/src/ui/hide_my_email.rs:577 app/src/ui/hide_my_email.rs:607
+#: app/src/ui/queued.rs:58 app/src/ui/templates.rs:150
+#: app/src/ui/window/arrange.rs:130 app/src/ui/window/organize.rs:217
+msgid "Delete"
+msgstr "刪除"
+
 #: app/src/ui/calendar/manage.rs:352
 msgid "Deleted “{calendar}”"
 msgstr "已刪除「{calendar}」"
@@ -5908,7 +3733,7 @@ msgid "New Calendar"
 msgstr "新增行事曆"
 
 #: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:704
-#: app/src/ui/rules.rs:529 app/src/ui/smart_editor.rs:322
+#: app/src/ui/rules.rs:530 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
 msgid "Create"
@@ -5967,6 +3792,10 @@ msgstr "新增 {region} 的假日"
 msgid "Could not add the holidays: {reason}"
 msgstr "無法新增假日：{reason}"
 
+#: app/src/ui/calendar/mod.rs:314
+msgid "Today"
+msgstr "今天"
+
 #: app/src/ui/calendar/mod.rs:341 app/src/ui/calendar/mod.rs:361
 msgid "View"
 msgstr "檢視"
@@ -6023,7 +3852,7 @@ msgstr "全天"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
-#: app/src/ui/preferences.rs:1634
+#: app/src/ui/preferences.rs:1637
 msgid "%a"
 msgstr "%a"
 
@@ -6352,107 +4181,111 @@ msgstr "Penguin Mail 無法檢視此帳號的行事曆"
 msgid "Not connected"
 msgstr "未連接"
 
+#: app/src/ui/calendar/sidebar.rs:1063
+msgid "The server refused the password"
+msgstr "伺服器拒絕此密碼"
+
 #: app/src/ui/calendar/sidebar.rs:1152
 msgid "Show or hide this account's calendars"
 msgstr "顯示或隱藏此帳號的行事曆"
 
-#: app/src/ui/calendar/sidebar.rs:1235
+#: app/src/ui/calendar/sidebar.rs:1238
 msgid "Calendar options"
 msgstr "行事曆選項"
 
-#: app/src/ui/calendar/sidebar.rs:1240
+#: app/src/ui/calendar/sidebar.rs:1243
 msgid "Options for {calendar}"
 msgstr "{calendar} 的選項"
 
-#: app/src/ui/calendar/sidebar.rs:1283 app/src/ui/contacts_prefs.rs:387
+#: app/src/ui/calendar/sidebar.rs:1286 app/src/ui/contacts_prefs.rs:387
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "連接"
 
-#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:393
+#: app/src/ui/calendar/sidebar.rs:1293 app/src/ui/contacts_prefs.rs:393
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "連接 {account} 的行事曆"
 
-#: app/src/ui/calendar/sidebar.rs:1312 app/src/ui/contacts_prefs.rs:503
+#: app/src/ui/calendar/sidebar.rs:1315 app/src/ui/contacts_prefs.rs:503
 msgid "Grant Access for {account}"
 msgstr "授予 {account} 存取權"
 
-#: app/src/ui/calendar/sidebar.rs:1341
+#: app/src/ui/calendar/sidebar.rs:1344
 msgid "Sign in again to {account}"
 msgstr "重新登入 {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1354 app/src/ui/sidebar.rs:2704
+#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2705
 msgid "Sign In Again…"
 msgstr "重新登入…"
 
-#: app/src/ui/calendar/sidebar.rs:1355 app/src/ui/sidebar.rs:2712
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2713
 msgid "Remove Account…"
 msgstr "移除帳號…"
 
-#: app/src/ui/calendar/sidebar.rs:1369 app/src/ui/sidebar.rs:2719
+#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2720
 msgid "Account options"
 msgstr "帳號選項"
 
-#: app/src/ui/calendar/sidebar.rs:1374 app/src/ui/sidebar.rs:2724
+#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2725
 msgid "Options for {account}"
 msgstr "{account} 的選項"
 
-#: app/src/ui/calendar/sidebar.rs:1486
+#: app/src/ui/calendar/sidebar.rs:1489
 msgid "{address}. You can only read this calendar"
 msgstr "{address}。此為唯讀行事曆"
 
-#: app/src/ui/calendar/sidebar.rs:1510
+#: app/src/ui/calendar/sidebar.rs:1513
 msgid "New Calendar…"
 msgstr "新增行事曆…"
 
-#: app/src/ui/calendar/sidebar.rs:1511
+#: app/src/ui/calendar/sidebar.rs:1514
 msgid "Subscribe to Calendar…"
 msgstr "訂閱行事曆…"
 
-#: app/src/ui/calendar/sidebar.rs:1512
+#: app/src/ui/calendar/sidebar.rs:1515
 msgid "Holiday Calendars…"
 msgstr "假日行事曆…"
 
-#: app/src/ui/calendar/sidebar.rs:1561
+#: app/src/ui/calendar/sidebar.rs:1564
 msgid "Hide from the List"
 msgstr "從清單隱藏"
 
-#: app/src/ui/calendar/sidebar.rs:1566
+#: app/src/ui/calendar/sidebar.rs:1569
 msgid "Unmute Reminders"
 msgstr "取消提醒靜音"
 
-#: app/src/ui/calendar/sidebar.rs:1567
+#: app/src/ui/calendar/sidebar.rs:1570
 msgid "Mute Reminders"
 msgstr "將提醒靜音"
 
-#: app/src/ui/calendar/sidebar.rs:1586
+#: app/src/ui/calendar/sidebar.rs:1589
 msgid "Original Color"
 msgstr "原始顏色"
 
-#: app/src/ui/calendar/sidebar.rs:1598 app/src/ui/sidebar.rs:2311
-#: app/src/ui/sidebar.rs:2689
+#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2312
+#: app/src/ui/sidebar.rs:2690
 msgid "Rename…"
 msgstr "重新命名…"
 
-#: app/src/ui/calendar/sidebar.rs:1599 app/src/ui/sidebar.rs:2203
-#: app/src/ui/sidebar.rs:2339
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2204
+#: app/src/ui/sidebar.rs:2340
 msgid "Delete…"
 msgstr "刪除…"
 
-#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/conversation.rs:676
+#: app/src/ui/calendar/sidebar.rs:1605 app/src/ui/conversation.rs:676
 msgid "Unsubscribe…"
 msgstr "取消訂閱…"
 
-#: app/src/ui/calendar/sidebar.rs:1629
+#: app/src/ui/calendar/sidebar.rs:1632
 msgid "Show {calendar}"
 msgstr "顯示 {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1647
+#: app/src/ui/calendar/sidebar.rs:1650
 msgid "Hidden Calendars"
 msgstr "隱藏的行事曆"
 
-#: app/src/ui/calendar/sidebar.rs:1667
+#: app/src/ui/calendar/sidebar.rs:1670
 msgid "{count} hidden calendar"
 msgid_plural "{count} hidden calendars"
 msgstr[0] "{count} 個隱藏的行事曆"
@@ -6541,7 +4374,7 @@ msgid "Choose a Time…"
 msgstr "選擇時間…"
 
 #: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
-#: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
+#: app/src/ui/sidebar.rs:1530 app/src/ui/sidebar.rs:2084
 msgid "Send Later"
 msgstr "排程傳送"
 
@@ -6598,11 +4431,11 @@ msgid "Masked"
 msgstr "遮罩"
 
 #: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
-#: app/src/ui/rules.rs:443 app/src/ui/thread_list/sort.rs:55
+#: app/src/ui/rules.rs:444 app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "寄件者"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:444
+#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:445
 msgid "To"
 msgstr "收件者"
 
@@ -6614,7 +4447,7 @@ msgstr "副本"
 msgid "Bcc"
 msgstr "密件副本"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/rules.rs:445
+#: app/src/ui/composer/mod.rs:642 app/src/ui/rules.rs:446
 #: app/src/ui/templates.rs:193 app/src/ui/thread_list/sort.rs:56
 #: app/src/ui/vacation.rs:278
 msgid "Subject"
@@ -6976,7 +4809,7 @@ msgid "Phone"
 msgstr "電話"
 
 #: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:242
-#: app/src/ui/sidebar.rs:1492
+#: app/src/ui/sidebar.rs:1493
 msgid "Remove from VIPs"
 msgstr "從 VIP 移除"
 
@@ -7123,6 +4956,12 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr "有未儲存的變更"
 
+#: app/src/ui/contacts/editor.rs:564 app/src/ui/contacts/mod.rs:238
+#: app/src/ui/contacts/person.rs:167 app/src/ui/preferences/dialog.rs:53
+#: app/src/ui/preferences/dialog.rs:56
+msgid "Back"
+msgstr "返回"
+
 #: app/src/ui/contacts/editor.rs:581 app/src/ui/contacts/mod.rs:1340
 msgid "New contact"
 msgstr "新增聯絡人"
@@ -7209,6 +5048,15 @@ msgid_plural ""
 msgstr[0] ""
 "您正在編輯 {account} 中的聯絡人。{others} 保留自己的聯絡人。按下「儲存」之前"
 "不會寫入任何內容。"
+
+#: app/src/ui/contacts/mod.rs:191 app/src/ui/contacts/mod.rs:247
+#: app/src/ui/contacts_prefs.rs:256 app/src/ui/contacts_prefs.rs:271
+#: app/src/ui/contacts_prefs.rs:276 app/src/ui/contacts_prefs.rs:285
+#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:508
+#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:924
+#: app/src/ui/sidebar.rs:1979 app/src/ui/window.rs:3870
+msgid "Contacts"
+msgstr "聯絡人"
 
 #: app/src/ui/contacts/mod.rs:227 app/src/ui/contacts/side.rs:193
 msgid "Turn Off Contacts"
@@ -7389,8 +5237,8 @@ msgid "All contacts"
 msgstr "所有聯絡人"
 
 #: app/src/ui/contacts/mod.rs:1386 app/src/ui/contacts/side.rs:92
-#: app/src/ui/sidebar.rs:1479 app/src/ui/sidebar.rs:1481
-#: app/src/ui/sidebar.rs:2106 app/src/ui/sidebar.rs:2108
+#: app/src/ui/sidebar.rs:1480 app/src/ui/sidebar.rs:1482
+#: app/src/ui/sidebar.rs:2107 app/src/ui/sidebar.rs:2109
 msgid "VIPs"
 msgstr "VIP"
 
@@ -7485,12 +5333,12 @@ msgid "You have not written to them."
 msgstr "您還沒有寫信給他。"
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
-#: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
+#: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1977
 #: app/src/ui/thread_list.rs:380
 msgid "Mail"
 msgstr "郵件"
 
-#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2601
+#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2602
 msgid "On this computer"
 msgstr "在此電腦上"
 
@@ -7755,7 +5603,7 @@ msgid "Find Again"
 msgstr "再次尋找"
 
 #: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:624
-#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2197
+#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2198
 msgid "Edit…"
 msgstr "編輯…"
 
@@ -7812,6 +5660,12 @@ msgstr "將 {account} 加入 GNOME 線上帳號"
 msgid "Not allowed when you signed in"
 msgstr "登入時未允許"
 
+#: app/src/ui/conversation.rs:285 app/src/ui/conversation.rs:634
+#: app/src/ui/toolbar/customize.rs:16 app/src/ui/window/message_menu.rs:129
+#: app/src/ui/window/shortcuts.rs:475
+msgid "Reply"
+msgstr "回覆"
+
 #: app/src/ui/conversation.rs:286 app/src/ui/conversation.rs:635
 #: app/src/ui/toolbar/customize.rs:17 app/src/ui/window/message_menu.rs:130
 msgid "Reply All"
@@ -7839,7 +5693,7 @@ msgid "Export…"
 msgstr "匯出…"
 
 #: app/src/ui/conversation.rs:295 app/src/ui/conversation.rs:671
-#: app/src/ui/window.rs:3874
+#: app/src/ui/window.rs:3880
 msgid "Customize Toolbar…"
 msgstr "自訂工具列…"
 
@@ -7858,6 +5712,19 @@ msgstr "已隱藏遠端圖片以保護隱私"
 #: app/src/ui/conversation.rs:470 app/src/ui/window/images.rs:88
 msgid "Load Images"
 msgstr "載入圖片"
+
+#: app/src/ui/conversation.rs:482 app/src/ui/conversation.rs:640
+#: app/src/ui/conversation.rs:1159 app/src/ui/smart_editor.rs:119
+#: app/src/ui/toolbar/customize.rs:20 app/src/ui/window/message_menu.rs:132
+#: app/src/ui/window/shortcuts.rs:396
+msgid "Archive"
+msgstr "封存"
+
+#: app/src/ui/conversation.rs:483 app/src/ui/conversation.rs:1203
+#: app/src/ui/preferences.rs:194 app/src/ui/rules.rs:461
+#: app/src/ui/window/message_menu.rs:135
+msgid "Mark as Read"
+msgstr "標示為已讀"
 
 #: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:1210
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:137
@@ -7948,8 +5815,8 @@ msgstr "標示為已讀或未讀"
 msgid "Tags…"
 msgstr "標記…"
 
-#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1537
-#: app/src/ui/sidebar.rs:2089 app/src/ui/window/reminders.rs:25
+#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1538
+#: app/src/ui/sidebar.rs:2090 app/src/ui/window/reminders.rs:25
 #: app/src/ui/window/reminders.rs:30
 msgid "Remind Me"
 msgstr "提醒我"
@@ -8147,6 +6014,12 @@ msgstr "開啟兩步驟驗證"
 msgid "Make an app password. Name it Penguin Mail."
 msgstr "建立一個應用程式密碼，並將它命名為 Penguin Mail。"
 
+#. Translators: App passwords is the name of Google's page; use the words Google's
+#. own page shows in your language.
+#: app/src/ui/gmail_password_page.rs:75
+msgid "Open App passwords"
+msgstr "開啟「應用程式密碼」"
+
 #. Translators: Google is a name; keep it as it is.
 #: app/src/ui/gmail_password_page.rs:83
 msgid ""
@@ -8197,6 +6070,12 @@ msgstr "工作單位或學校的管理員已關閉應用程式密碼。"
 msgid "Use another way to sign in"
 msgstr "以其他方式登入"
 
+#: app/src/ui/goa_page.rs:81 app/src/ui/goa_page.rs:335
+#: app/src/ui/goa_page.rs:351 app/src/ui/goa_page.rs:362
+#: app/src/ui/goa_page.rs:387
+msgid "Add your Google account to this computer"
+msgstr "將你的 Google 帳號新增到這台電腦"
+
 #: app/src/ui/goa_page.rs:124 app/src/ui/goa_page.rs:371
 #: app/src/ui/hide_my_email.rs:831
 msgid "Copy"
@@ -8205,6 +6084,10 @@ msgstr "複製"
 #: app/src/ui/goa_page.rs:135
 msgid "Other ways to sign in"
 msgstr "其他登入方式"
+
+#: app/src/ui/goa_page.rs:289
+msgid "Use the Google account on this computer"
+msgstr "使用這台電腦上的 Google 帳號"
 
 #. Translators: {address} is an email address.
 #: app/src/ui/goa_page.rs:293
@@ -8260,6 +6143,11 @@ msgstr ""
 #: app/src/ui/goa_page.rs:415
 msgid "Use {address} instead"
 msgstr "改用 {address}"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#: app/src/ui/goa_page.rs:435
+msgid "Open Online Accounts"
+msgstr "開啟線上帳號"
 
 #: app/src/ui/hide_my_email.rs:24
 msgid ""
@@ -8395,7 +6283,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允許隱藏電子郵件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4087
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4093
 msgid "Add an account first"
 msgstr "請先新增帳號"
 
@@ -9015,6 +6903,10 @@ msgstr "讀取回條"
 msgid "When a sender asks to know you read their message"
 msgstr "當寄件者想知道您是否已讀其郵件時"
 
+#: app/src/ui/preferences.rs:233
+msgid "Translation"
+msgstr "翻譯"
+
 #: app/src/ui/preferences.rs:242
 msgid "Appearance"
 msgstr "外觀"
@@ -9129,7 +7021,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活動或行事曆設定的時間，在每個活動開始前通知"
 
-#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3848
+#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3854
 msgid "Show Declined Events"
 msgstr "顯示已婉拒的活動"
 
@@ -9478,73 +7370,73 @@ msgstr "、"
 msgid "{time}, {days}"
 msgstr "{time}，{days}"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1517
 msgid "Time Format"
 msgstr "時間格式"
 
-#: app/src/ui/preferences.rs:1518
+#: app/src/ui/preferences.rs:1521
 msgid "Automatic follows the system clock format"
 msgstr "自動使用系統時鐘格式"
 
-#: app/src/ui/preferences.rs:1532
+#: app/src/ui/preferences.rs:1535
 msgid "Week Starts On"
 msgstr "每週起始日"
 
-#: app/src/ui/preferences.rs:1537
+#: app/src/ui/preferences.rs:1540
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "[自動] 會使用語系的每週起始日"
 
-#: app/src/ui/preferences.rs:1551
+#: app/src/ui/preferences.rs:1554
 msgid "Working Hours"
 msgstr "工作時間"
 
-#: app/src/ui/preferences.rs:1570
+#: app/src/ui/preferences.rs:1573
 msgid "Hours"
 msgstr "時段"
 
-#: app/src/ui/preferences.rs:1621
+#: app/src/ui/preferences.rs:1624
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1644
+#: app/src/ui/preferences.rs:1647
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1679
+#: app/src/ui/preferences.rs:1682
 msgid "Show Only Subscribed Folders"
 msgstr "僅顯示已訂閱的資料夾"
 
-#: app/src/ui/preferences.rs:1681
+#: app/src/ui/preferences.rs:1684
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
 msgstr "未訂閱的資料夾不會顯示在側邊欄。請在帳號選單的「管理資料夾」中選擇。"
 
-#: app/src/ui/preferences.rs:1725
+#: app/src/ui/preferences.rs:1728
 msgid "Could not change the folders: {reason}"
 msgstr "無法變更資料夾：{reason}"
 
-#: app/src/ui/preferences.rs:1769
+#: app/src/ui/preferences.rs:1772
 msgid "Never Translate"
 msgstr "不翻譯"
 
-#: app/src/ui/preferences.rs:1771
+#: app/src/ui/preferences.rs:1774
 msgid "Messages in these languages get no offer to translate them"
 msgstr "不提供翻譯這些語言郵件的選項"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1803
 msgid "Follow System"
 msgstr "跟隨系統"
 
-#: app/src/ui/preferences.rs:1804
+#: app/src/ui/preferences.rs:1807
 msgid "Language"
 msgstr "語言"
 
-#: app/src/ui/preferences.rs:1805
+#: app/src/ui/preferences.rs:1808
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1889 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "無簽名"
 
@@ -9569,6 +7461,10 @@ msgid ""
 "Automatic follows this task's context. Use Default Account follows the "
 "choice above."
 msgstr "「自動」會依工作情境選擇帳號。「使用預設帳號」則會採用上方的選擇。"
+
+#: app/src/ui/preferences/accounts.rs:150
+msgid "Automatic"
+msgstr "自動"
 
 #: app/src/ui/preferences/accounts.rs:154
 msgid "Use Default Account"
@@ -9637,7 +7533,7 @@ msgstr "將 {account} 下移"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
-#: app/src/ui/window.rs:3881 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "偏好設定"
 
@@ -9784,7 +7680,7 @@ msgid "Recommended"
 msgstr "建議"
 
 #: app/src/ui/rules.rs:78 app/src/ui/rules.rs:91 app/src/ui/rules.rs:93
-#: app/src/ui/rules.rs:529
+#: app/src/ui/rules.rs:530
 msgid "New Rule"
 msgstr "新增規則"
 
@@ -9792,144 +7688,152 @@ msgstr "新增規則"
 msgid "No Rules"
 msgstr "沒有規則"
 
-#: app/src/ui/rules.rs:115
+#: app/src/ui/rules.rs:116
 msgid "Rules for {account}"
 msgstr "{account} 的規則"
 
-#: app/src/ui/rules.rs:202 app/src/ui/vacation.rs:100
+#: app/src/ui/rules.rs:203 app/src/ui/vacation.rs:100
 msgid "This account is not syncing yet."
 msgstr "此帳號尚未開始同步。"
 
-#: app/src/ui/rules.rs:256
+#: app/src/ui/rules.rs:257
 msgid "Add Rule"
 msgstr "新增規則"
 
-#: app/src/ui/rules.rs:284
+#: app/src/ui/rules.rs:285
 msgid "Made elsewhere. Change it where you made it."
 msgstr "在其他程式建立。請至原處變更。"
 
-#: app/src/ui/rules.rs:316
+#: app/src/ui/rules.rs:307
+msgid "On this computer, while Penguin Mail is open"
+msgstr "在此電腦上，Penguin Mail 開啟時"
+
+#: app/src/ui/rules.rs:317
 msgid "Off: its folder is not on this server"
 msgstr "已停用：此伺服器上沒有其資料夾"
 
-#: app/src/ui/rules.rs:326
+#: app/src/ui/rules.rs:327
 msgid "Edit the rule for {mail}"
 msgstr "編輯 {mail} 的規則"
 
-#: app/src/ui/rules.rs:337
+#: app/src/ui/rules.rs:338
 msgid "Delete Rule"
 msgstr "刪除規則"
 
-#: app/src/ui/rules.rs:344
+#: app/src/ui/rules.rs:345
 msgid "Delete the rule for {mail}"
 msgstr "刪除 {mail} 的規則"
 
-#: app/src/ui/rules.rs:361
+#: app/src/ui/rules.rs:362
 msgid "Rules Written Elsewhere"
 msgstr "在其他程式撰寫的規則"
 
-#: app/src/ui/rules.rs:363
+#: app/src/ui/rules.rs:364
 msgid ""
 "Penguin Mail keeps these as they are. Change them where they were written."
 msgstr "Penguin Mail 會保留這些規則。請至原先撰寫規則的程式變更。"
 
-#: app/src/ui/rules.rs:394
+#: app/src/ui/rules.rs:395
 msgid "Rule deleted"
 msgstr "已刪除規則"
 
-#: app/src/ui/rules.rs:398
+#: app/src/ui/rules.rs:399
 msgid "Could not delete the rule: {reason}"
 msgstr "無法刪除規則：{reason}"
 
-#: app/src/ui/rules.rs:406
+#: app/src/ui/rules.rs:407
 msgid "Could Not Load the Rules"
 msgstr "無法載入規則"
 
-#: app/src/ui/rules.rs:415
+#: app/src/ui/rules.rs:416
 msgid "Allow Rules"
 msgstr "允許規則"
 
-#: app/src/ui/rules.rs:446
+#: app/src/ui/rules.rs:447
 msgid "Has the Words"
 msgstr "包含文字"
 
-#: app/src/ui/rules.rs:447
+#: app/src/ui/rules.rs:448
 msgid "Doesn't Have"
 msgstr "不包含"
 
-#: app/src/ui/rules.rs:449
+#: app/src/ui/rules.rs:450
 msgid "Has an Attachment"
 msgstr "有附件"
 
-#: app/src/ui/rules.rs:451
+#: app/src/ui/rules.rs:452
 msgid "When Mail Matches"
 msgstr "郵件符合條件時"
 
-#: app/src/ui/rules.rs:461
+#: app/src/ui/rules.rs:460
+msgid "Skip the Inbox"
+msgstr "略過收件匣"
+
+#: app/src/ui/rules.rs:462
 msgid "Star It"
 msgstr "加上星號"
 
-#: app/src/ui/rules.rs:462
+#: app/src/ui/rules.rs:463
 msgid "Never Send to Spam"
 msgstr "一律不移至垃圾郵件"
 
-#: app/src/ui/rules.rs:463
+#: app/src/ui/rules.rs:464
 msgid "Delete It"
 msgstr "刪除郵件"
 
-#: app/src/ui/rules.rs:466
+#: app/src/ui/rules.rs:467
 msgid "Apply Label"
 msgstr "套用標籤"
 
-#: app/src/ui/rules.rs:466
+#: app/src/ui/rules.rs:467
 msgid "Don't Apply a Label"
 msgstr "不套用標籤"
 
-#: app/src/ui/rules.rs:467
+#: app/src/ui/rules.rs:468
 msgid "Don't Move"
 msgstr "不移動"
 
-#: app/src/ui/rules.rs:467
+#: app/src/ui/rules.rs:468
 msgid "Move to Folder"
 msgstr "移至資料夾"
 
-#: app/src/ui/rules.rs:477
+#: app/src/ui/rules.rs:478
 msgid "Do This"
 msgstr "執行此操作"
 
-#: app/src/ui/rules.rs:517
+#: app/src/ui/rules.rs:518
 msgid "This rule also does things this form can't show. Saving keeps them."
 msgstr "此規則還有此表單無法顯示的操作。儲存時會保留。"
 
-#: app/src/ui/rules.rs:528
+#: app/src/ui/rules.rs:529
 msgid "Edit Rule"
 msgstr "編輯規則"
 
-#: app/src/ui/rules.rs:605
+#: app/src/ui/rules.rs:606
 msgid "Rule added"
 msgstr "已新增規則"
 
-#: app/src/ui/rules.rs:620 app/src/ui/rules.rs:696
+#: app/src/ui/rules.rs:621 app/src/ui/rules.rs:697
 msgid "Could not add the rule: {reason}"
 msgstr "無法新增規則：{reason}"
 
-#: app/src/ui/rules.rs:638
+#: app/src/ui/rules.rs:639
 msgid "Rule saved"
 msgstr "已儲存規則"
 
-#: app/src/ui/rules.rs:643
+#: app/src/ui/rules.rs:644
 msgid "Saved, but Gmail kept the old rule too, so both run now: {reason}"
 msgstr "已儲存，但 Gmail 也保留了舊規則，因此兩項規則都會執行：{reason}"
 
-#: app/src/ui/rules.rs:667
+#: app/src/ui/rules.rs:668
 msgid "Could not save the rule: {reason}"
 msgstr "無法儲存規則：{reason}"
 
-#: app/src/ui/rules.rs:717
+#: app/src/ui/rules.rs:718
 msgid "Replace “{script}”?"
 msgstr "是否取代「{script}」？"
 
-#: app/src/ui/rules.rs:719
+#: app/src/ui/rules.rs:720
 msgid ""
 "{provider} runs one set of rules at a time, and it runs “{script}” now. "
 "Penguin Mail's rules would take its place; “{script}” stays on the server, "
@@ -9938,7 +7842,7 @@ msgstr ""
 "{provider} 一次只執行一組規則，目前執行的是「{script}」。Penguin Mail 的規則"
 "將取而代之；「{script}」會保留在伺服器上，但停用。"
 
-#: app/src/ui/rules.rs:725
+#: app/src/ui/rules.rs:726
 msgid "Replace"
 msgstr "取代"
 
@@ -10004,7 +7908,7 @@ msgstr "新增地址"
 msgid "Default sender"
 msgstr "預設寄件者"
 
-#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2590
+#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2591
 msgid "Signature…"
 msgstr "簽名…"
 
@@ -10072,145 +7976,145 @@ msgstr "信箱"
 msgid "Calendars"
 msgstr "行事曆"
 
-#: app/src/ui/sidebar.rs:1521 app/src/ui/sidebar.rs:2077
+#: app/src/ui/sidebar.rs:1522 app/src/ui/sidebar.rs:2078
 msgid "Outbox"
 msgstr "寄件匣"
 
-#: app/src/ui/sidebar.rs:1582 app/src/ui/sidebar.rs:1584
+#: app/src/ui/sidebar.rs:1583 app/src/ui/sidebar.rs:1585
 msgid "Notifications muted"
 msgstr "通知已靜音"
 
-#: app/src/ui/sidebar.rs:1605
+#: app/src/ui/sidebar.rs:1606
 msgid "Holds folders, not mail"
 msgstr "存放資料夾，不存放郵件"
 
-#: app/src/ui/sidebar.rs:1834
+#: app/src/ui/sidebar.rs:1835
 msgid "Approximate unread message count from downloaded mail"
 msgstr "根據已下載郵件估算的未讀郵件數"
 
-#: app/src/ui/sidebar.rs:1837
+#: app/src/ui/sidebar.rs:1838
 msgid "Unread messages counted on the server"
 msgstr "在伺服器上統計的未讀郵件"
 
-#: app/src/ui/sidebar.rs:1840
+#: app/src/ui/sidebar.rs:1841
 msgid "Counting unread messages on the server…"
 msgstr "正在伺服器上統計未讀郵件…"
 
-#: app/src/ui/sidebar.rs:1843
+#: app/src/ui/sidebar.rs:1844
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
 msgstr "無法取得未讀數。帳號可能處於離線狀態，或伺服器不支援這些條件。"
 
-#: app/src/ui/sidebar.rs:1926
+#: app/src/ui/sidebar.rs:1927
 msgid "{mailbox}, {count} unread message"
 msgid_plural "{mailbox}, {count} unread messages"
 msgstr[0] "{mailbox}，{count} 封未讀郵件"
 
-#: app/src/ui/sidebar.rs:1932
+#: app/src/ui/sidebar.rs:1933
 msgid "{mailbox}, {count} message"
 msgid_plural "{mailbox}, {count} messages"
 msgstr[0] "{mailbox}，{count} 封郵件"
 
-#: app/src/ui/sidebar.rs:1967 app/src/ui/sidebar.rs:3443
+#: app/src/ui/sidebar.rs:1968 app/src/ui/sidebar.rs:3444
 msgid "99+"
 msgstr "99+"
 
-#: app/src/ui/sidebar.rs:1980
+#: app/src/ui/sidebar.rs:1981
 msgid "Mail, {count} unread"
 msgid_plural "Mail, {count} unread"
 msgstr[0] "郵件，{count} 封未讀"
 
-#: app/src/ui/sidebar.rs:1986
+#: app/src/ui/sidebar.rs:1987
 msgid "Calendar, {count} waiting for your answer"
 msgid_plural "Calendar, {count} waiting for your answer"
 msgstr[0] "行事曆，{count} 個邀請等候回覆"
 
-#: app/src/ui/sidebar.rs:2199 app/src/ui/sidebar.rs:2330
-#: app/src/ui/sidebar.rs:2700
+#: app/src/ui/sidebar.rs:2200 app/src/ui/sidebar.rs:2331
+#: app/src/ui/sidebar.rs:2701
 msgid "Move Up"
 msgstr "上移"
 
-#: app/src/ui/sidebar.rs:2200 app/src/ui/sidebar.rs:2333
-#: app/src/ui/sidebar.rs:2701
+#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2334
+#: app/src/ui/sidebar.rs:2702
 msgid "Move Down"
 msgstr "下移"
 
-#: app/src/ui/sidebar.rs:2416
+#: app/src/ui/sidebar.rs:2417
 msgid "Unmute Notifications"
 msgstr "取消通知靜音"
 
-#: app/src/ui/sidebar.rs:2417
+#: app/src/ui/sidebar.rs:2418
 msgid "Mute Notifications"
 msgstr "將通知靜音"
 
-#: app/src/ui/sidebar.rs:2429
+#: app/src/ui/sidebar.rs:2430
 msgid "Empty Trash…"
 msgstr "清空垃圾桶…"
 
-#: app/src/ui/sidebar.rs:2430
+#: app/src/ui/sidebar.rs:2431
 msgid "Empty Junk…"
 msgstr "清空垃圾郵件…"
 
-#: app/src/ui/sidebar.rs:2589
+#: app/src/ui/sidebar.rs:2590
 msgid "Automatic Reply…"
 msgstr "自動回覆…"
 
-#: app/src/ui/sidebar.rs:2591
+#: app/src/ui/sidebar.rs:2592
 msgid "Rules…"
 msgstr "規則…"
 
-#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3867
+#: app/src/ui/sidebar.rs:2593 app/src/ui/window.rs:3873
 msgid "Hide My Email…"
 msgstr "隱藏電子郵件地址…"
 
-#: app/src/ui/sidebar.rs:2609
+#: app/src/ui/sidebar.rs:2610
 msgid "On this computer. Show or hide this account's mailboxes"
 msgstr "在此電腦上。顯示或隱藏此帳號的信箱"
 
-#: app/src/ui/sidebar.rs:2610
+#: app/src/ui/sidebar.rs:2611
 msgid "Show or hide this account's mailboxes"
 msgstr "顯示或隱藏此帳號的信箱"
 
-#: app/src/ui/sidebar.rs:2686
+#: app/src/ui/sidebar.rs:2687
 msgid "Manage Folders…"
 msgstr "管理資料夾…"
 
-#: app/src/ui/sidebar.rs:2705
+#: app/src/ui/sidebar.rs:2706
 msgid "Switch to JMAP…"
 msgstr "切換至 JMAP…"
 
-#: app/src/ui/sidebar.rs:2707
+#: app/src/ui/sidebar.rs:2708
 msgid "Messages That Will Not Download…"
 msgstr "無法下載的郵件…"
 
-#: app/src/ui/sidebar.rs:2782
+#: app/src/ui/sidebar.rs:2783
 msgid "Sign in again to keep syncing"
 msgstr "請重新登入以繼續同步"
 
-#: app/src/ui/sidebar.rs:2784
+#: app/src/ui/sidebar.rs:2785
 msgid "Offline"
 msgstr "離線"
 
-#: app/src/ui/sidebar.rs:2788
+#: app/src/ui/sidebar.rs:2789
 msgid "{provider} is not responding; retrying"
 msgstr "{provider} 未回應，正在重試"
 
-#: app/src/ui/sidebar.rs:2799
+#: app/src/ui/sidebar.rs:2800
 msgid "The keyring is not responding; retrying"
 msgstr "鑰匙圈未回應，正在重試"
 
-#: app/src/ui/sidebar.rs:2802
+#: app/src/ui/sidebar.rs:2803
 msgid "Downloading mail"
 msgstr "正在下載郵件"
 
-#: app/src/ui/sidebar.rs:2806
+#: app/src/ui/sidebar.rs:2807
 msgid "Syncing stopped after an error; restart Penguin Mail to try again"
 msgstr "因錯誤而停止同步；請重新啟動 Penguin Mail 以重試"
 
 #. Translators: the line beside a Gmail account when Gmail
 #. stopped handing out mail for the day.
-#: app/src/ui/sidebar.rs:2813
+#: app/src/ui/sidebar.rs:2814
 msgid ""
 "Gmail limits how much mail an app can download each day. Penguin Mail tries "
 "again later."
@@ -10383,6 +8287,10 @@ msgstr "刪除範本"
 msgid "Delete {template}"
 msgstr "刪除 {template}"
 
+#: app/src/ui/templates.rs:136
+msgid "Empty"
+msgstr "空白"
+
 #: app/src/ui/templates.rs:148
 msgid "Delete {name}?"
 msgstr "是否刪除 {name}？"
@@ -10506,6 +8414,10 @@ msgstr "VIP"
 msgid "Muted"
 msgstr "已靜音"
 
+#: app/src/ui/thread_row.rs:146
+msgid "On the server"
+msgstr "在伺服器上"
+
 #: app/src/ui/thread_row.rs:165
 msgid "Invitation"
 msgstr "邀請"
@@ -10550,20 +8462,20 @@ msgstr "上移 {button}"
 msgid "Move {button} Down"
 msgstr "下移 {button}"
 
-#: app/src/ui/toolbar/customize.rs:178
+#: app/src/ui/toolbar/customize.rs:180
 msgid "Drag to Reorder Buttons"
 msgstr "拖曳以重新排列按鈕"
 
-#: app/src/ui/toolbar/customize.rs:231
+#: app/src/ui/toolbar/customize.rs:233
 msgid "Choose buttons, then drag them or use the arrows to change their order."
 msgstr "選擇按鈕，然後拖曳或使用箭頭變更順序。"
 
-#: app/src/ui/toolbar/customize.rs:238
+#: app/src/ui/toolbar/customize.rs:240
 #: app/src/ui/window/customize_mailboxes.rs:847
 msgid "Restore Defaults"
 msgstr "還原預設值"
 
-#: app/src/ui/toolbar/customize.rs:259
+#: app/src/ui/toolbar/customize.rs:261
 msgid "Customize Toolbar"
 msgstr "自訂工具列"
 
@@ -10803,7 +8715,7 @@ msgstr "無法載入郵件：{reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "已新增 {account}。正在下載郵件…"
 
-#: app/src/ui/window.rs:372 app/src/ui/window.rs:3215
+#: app/src/ui/window.rs:372 app/src/ui/window.rs:3220
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登入。"
 
@@ -10936,138 +8848,151 @@ msgstr "Penguin Mail（示範）"
 msgid "Could not read accounts: {reason}"
 msgstr "無法讀取帳號：{reason}"
 
-#: app/src/ui/window.rs:2249
+#: app/src/ui/window.rs:2253
 msgid "Could not delete the mail: {reason}"
 msgstr "無法刪除郵件：{reason}"
 
-#: app/src/ui/window.rs:2356
+#: app/src/ui/window.rs:2361
 msgid "Turn On the {service}"
 msgstr "啟用 {service}"
 
-#: app/src/ui/window.rs:2543 app/src/ui/window.rs:2546
+#: app/src/ui/window.rs:2548 app/src/ui/window.rs:2551
 msgid "Move to Inbox"
 msgstr "移至收件匣"
 
-#: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
+#: app/src/ui/window.rs:2719 app/src/ui/window.rs:2724
 msgid "Search all folders"
 msgstr "搜尋所有資料夾"
 
-#: app/src/ui/window.rs:2788
+#: app/src/ui/window.rs:2793
 msgid "Select mail from one account to tag it."
 msgstr "請選取同一帳號中的郵件以加上標記。"
 
-#: app/src/ui/window.rs:2800
+#: app/src/ui/window.rs:2805
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此帳號尚無標記。請在 Outlook 中建立。"
 
-#: app/src/ui/window.rs:2893
+#: app/src/ui/window.rs:2898
 msgid "Add an account to reply or forward"
 msgstr "新增帳號後即可回覆或轉寄"
 
-#: app/src/ui/window.rs:2998
+#: app/src/ui/window.rs:3003
 msgid "Could not include {file}: {reason}"
 msgstr "無法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3079
+#: app/src/ui/window.rs:3084
 msgid "The server had already sent this message."
 msgstr "伺服器已經寄出這封郵件。"
 
-#: app/src/ui/window.rs:3084
+#: app/src/ui/window.rs:3089
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "這封郵件已在其他應用程式中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3400
+#: app/src/ui/window.rs:3391
+msgid "This copy of Penguin Mail was built without Microsoft sign-in."
+msgstr "此版本的 Penguin Mail 未包含 Microsoft 登入功能。"
+
+#: app/src/ui/window.rs:3405
 msgid "Continue in your browser"
 msgstr "請在瀏覽器中繼續"
 
-#: app/src/ui/window.rs:3450
+#: app/src/ui/window.rs:3455
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登入功能。"
 
-#: app/src/ui/window.rs:3472
+#. Translators: Google is a name; keep it as it is.
+#: app/src/ui/window.rs:3458
+msgid "Set up your own Google project"
+msgstr "設定您自己的 Google 專案"
+
+#: app/src/ui/window.rs:3477
 msgid "Get a Release"
 msgstr "取得發行版本"
 
-#: app/src/ui/window.rs:3595
+#: app/src/ui/window.rs:3601
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "無法檢查伺服器保留待稍後寄出的郵件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3606
+#: app/src/ui/window.rs:3612
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:3625
+#: app/src/ui/window.rs:3631
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:3638
+#: app/src/ui/window.rs:3644
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:3640
+#: app/src/ui/window.rs:3646
 msgid "Could not remove {account}: {reason}"
 msgstr "無法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:3844
+#: app/src/ui/window.rs:3850
 msgid "Refresh"
 msgstr "重新整理"
 
-#: app/src/ui/window.rs:3865
+#: app/src/ui/window.rs:3863 app/src/ui/window.rs:3952
+msgid "Assistant"
+msgstr "助理"
+
+#: app/src/ui/window.rs:3871
 msgid "Add Account…"
 msgstr "新增帳號…"
 
-#: app/src/ui/window.rs:3866
+#: app/src/ui/window.rs:3872
 msgid "New Smart Mailbox…"
 msgstr "新增智慧信箱…"
 
-#: app/src/ui/window.rs:3878
+#: app/src/ui/window.rs:3884
 msgid "Customize Mailboxes…"
 msgstr "自訂信箱…"
 
-#: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3888 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快速鍵"
 
-#: app/src/ui/window.rs:3891 app/src/ui/window.rs:3893
+#: app/src/ui/window.rs:3897 app/src/ui/window.rs:3899
 msgid "Main Menu"
 msgstr "主選單"
 
-#: app/src/ui/window.rs:3958 app/src/ui/window.rs:3959
+#: app/src/ui/window.rs:3964 app/src/ui/window.rs:3965
 msgid "Dock"
 msgstr "停駐"
 
-#: app/src/ui/window.rs:4088
+#: app/src/ui/window.rs:4094
 msgid "Add a mail account first"
 msgstr "請先新增郵件帳號"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4354
+#: app/src/ui/window.rs:4360
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的行事曆和聯絡人已連接。"
 
-#: app/src/ui/window.rs:4470
+#: app/src/ui/window.rs:4476
 msgid "Open a message from the person first"
 msgstr "請先開啟此人的郵件"
 
-#: app/src/ui/window.rs:4589
+#: app/src/ui/window.rs:4595
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新啟動後，Penguin Mail 會顯示新的語言"
 
-#: app/src/ui/window.rs:4591 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4597 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新啟動"
 
-#: app/src/ui/window.rs:4655
+#: app/src/ui/window.rs:4662
 msgid "Show Rules"
 msgstr "顯示規則"
 
-#: app/src/ui/window.rs:4681
+#: app/src/ui/window.rs:4688
 msgid "Messages That Will Not Download"
 msgstr "無法下載的郵件"
 
-#: app/src/ui/window.rs:4683
+#: app/src/ui/window.rs:4690
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -11138,19 +9063,19 @@ msgstr "開啟"
 msgid "Open in Another Program"
 msgstr "以其他程式開啟"
 
-#: app/src/ui/window/categories.rs:342
+#: app/src/ui/window/categories.rs:344
 msgid "Open a message from the sender first"
 msgstr "請先開啟此寄件者的郵件"
 
-#: app/src/ui/window/categories.rs:386
+#: app/src/ui/window/categories.rs:388
 msgid "Mail from {sender} now goes to {category}"
 msgstr "{sender} 的郵件現在會移至 {category}"
 
-#: app/src/ui/window/categories.rs:391
+#: app/src/ui/window/categories.rs:393
 msgid "Moved mail from {sender} to {category}"
 msgstr "已將 {sender} 的郵件移至 {category}"
 
-#: app/src/ui/window/categories.rs:398
+#: app/src/ui/window/categories.rs:400
 msgid ""
 "Moved mail from {sender} to {category}, but could not sort new mail: {reason}"
 msgstr "已將 {sender} 的郵件移至 {category}，但無法為新郵件分類：{reason}"
@@ -11802,6 +9727,14 @@ msgstr "標示為已讀或未讀"
 msgid "Mute or unmute"
 msgstr "靜音或取消靜音"
 
+#: app/src/ui/window/shortcuts.rs:454
+msgid "Labels"
+msgstr "標籤"
+
+#: app/src/ui/window/shortcuts.rs:467
+msgid "New message"
+msgstr "新郵件"
+
 #: app/src/ui/window/shortcuts.rs:480
 msgid "Reply all"
 msgstr "全部回覆"
@@ -11946,7 +9879,7 @@ msgstr "「{title}」已在其他地方變更，因此未儲存此次變更"
 msgid "Your change to “{title}” was not saved: {reason}"
 msgstr "未儲存「{title}」的變更：{reason}"
 
-#: app/src/ui/window/spaces.rs:306
+#: app/src/ui/window/spaces.rs:311
 msgid "Show Event"
 msgstr "顯示活動"
 
@@ -11968,7 +9901,7 @@ msgstr "檢視儲存空間"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "隱藏空間警告至下次啟動"
 
-#: app/src/ui/window/thread.rs:648
+#: app/src/ui/window/thread.rs:651
 msgid "The account is not connected yet."
 msgstr "帳號尚未連線。"
 
@@ -12118,6 +10051,782 @@ msgstr "此發行版本未以 Penguin Mail 的金鑰簽署，因此 Penguin Mail
 msgid ""
 "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr "驗證發行版本簽章需要 gpgv 或 gpg，但兩者都未安裝。"
+
+#: client/src/add_account.rs:114
+msgid "Did you mean {address}?"
+msgstr "是否要輸入 {address}？"
+
+#: client/src/add_account.rs:148
+msgid "Type the whole address, such as dana@example.com."
+msgstr "請輸入完整地址，例如 dana@example.com。"
+
+#: client/src/add_account.rs:258
+msgid "Leave on Server"
+msgstr "保留在伺服器上"
+
+#: client/src/add_account.rs:259
+msgid "Remove After Downloading"
+msgstr "下載後移除"
+
+#: client/src/add_account.rs:261
+msgid "Remove After {count} Day"
+msgid_plural "Remove After {count} Days"
+msgstr[0] "{count} 天後移除"
+
+#: client/src/add_account.rs:322
+msgid "{provider} has no IMAP, so other mail apps cannot reach it."
+msgstr "{provider} 不提供 IMAP，其他郵件程式無法存取。"
+
+#: client/src/add_account.rs:329
+msgid "Penguin Mail cannot reach {provider} yet."
+msgstr "Penguin Mail 尚無法存取 {provider}。"
+
+#: client/src/add_account.rs:462
+msgid "{provider} also offers POP3"
+msgstr "{provider} 也提供 POP3"
+
+#: client/src/add_account.rs:473
+msgid "Incoming over {protocol}"
+msgstr "透過 {protocol} 收件"
+
+#: client/src/add_account.rs:483
+msgid "Penguin Mail found no mail servers for {domain}. Enter them below."
+msgstr "Penguin Mail 找不到 {domain} 的郵件伺服器。請在下方輸入。"
+
+#: client/src/add_account.rs:508
+msgid "{provider} needs an app password."
+msgstr "{provider} 需要應用程式密碼。"
+
+#: client/src/add_account.rs:510
+msgid "With two-step sign-in on, {provider} needs an app password."
+msgstr "啟用兩步驟登入後，{provider} 需要應用程式密碼。"
+
+#: client/src/add_account.rs:516
+msgid "Make one in {provider}'s settings."
+msgstr "請在 {provider} 的設定中建立。"
+
+#: client/src/add_account.rs:526
+msgid "App Password"
+msgstr "應用程式密碼"
+
+#: client/src/add_account.rs:562
+msgid "{host} · port {port} · {security}"
+msgstr "{host} · 連接埠 {port} · {security}"
+
+#: client/src/add_account.rs:579 client/src/add_account.rs:583
+msgid "{first} and {host}"
+msgstr "{first} 和 {host}"
+
+#: client/src/add_account.rs:591
+msgid "{first} and {second}"
+msgstr "{first} 和 {second}"
+
+#: client/src/add_account.rs:599
+msgid "{hosts} · {security}"
+msgstr "{hosts} · {security}"
+
+#: client/src/add_account.rs:609
+msgid ""
+"Penguin Mail's own list knows this provider. Nothing has left this computer."
+msgstr "Penguin Mail 內建清單中已有此服務提供者。未傳送任何資料至電腦外。"
+
+#: client/src/add_account.rs:611
+msgid "Found by its mail servers. Nothing else was asked."
+msgstr "根據郵件伺服器找到。未查詢其他資訊。"
+
+#: client/src/add_account.rs:613
+msgid "Found in the domain's own settings."
+msgstr "在網域本身的設定中找到。"
+
+#: client/src/add_account.rs:615
+msgid "Found in Mozilla's provider list."
+msgstr "在 Mozilla 的服務提供者清單中找到。"
+
+#: client/src/add_account.rs:616
+msgid "Found by trying common server names."
+msgstr "嘗試常見的伺服器名稱後找到。"
+
+#: client/src/add_account.rs:617
+msgid "The servers you gave."
+msgstr "指定的伺服器。"
+
+#: client/src/add_account.rs:626
+msgid "{time} left"
+msgstr "剩餘 {time}"
+
+#: client/src/add_account.rs:635
+msgid "two"
+msgstr "二"
+
+#: client/src/add_account.rs:636
+msgid "three"
+msgstr "三"
+
+#: client/src/add_account.rs:637
+msgid "four"
+msgstr "四"
+
+#: client/src/add_account.rs:638
+msgid "five"
+msgstr "五"
+
+#: client/src/add_account.rs:639
+msgid "six"
+msgstr "六"
+
+#: client/src/add_account.rs:640
+msgid "seven"
+msgstr "七"
+
+#: client/src/add_account.rs:641
+msgid "eight"
+msgstr "八"
+
+#: client/src/add_account.rs:642
+msgid "nine"
+msgstr "九"
+
+#: client/src/add_account.rs:653
+msgid "Waiting"
+msgstr "等候中"
+
+#: client/src/add_account.rs:812 client/src/add_account.rs:1345
+msgid "Could not sign in: {reason}"
+msgstr "無法登入：{reason}"
+
+#: client/src/add_account.rs:821
+msgid "The outgoing server refused the outgoing password."
+msgstr "寄件伺服器拒絕寄件密碼。"
+
+#: client/src/add_account.rs:824
+msgid "The outgoing server refused its password"
+msgstr "寄件伺服器拒絕其密碼"
+
+#: client/src/add_account.rs:825
+msgid "Check the outgoing password in Server Settings, then choose Sign In."
+msgstr "請在 [伺服器設定] 中檢查寄件密碼，再選擇 [登入]。"
+
+#: client/src/add_account.rs:829
+msgid "The outgoing server refused the password."
+msgstr "寄件伺服器拒絕此密碼。"
+
+#: client/src/add_account.rs:837
+msgid "The incoming server refused the password."
+msgstr "收件伺服器拒絕此密碼。"
+
+#: client/src/add_account.rs:845
+msgid "The server refused the password."
+msgstr "伺服器拒絕此密碼。"
+
+#: client/src/add_account.rs:854
+msgid "IMAP is off for this account."
+msgstr "此帳號尚未啟用 IMAP。"
+
+#: client/src/add_account.rs:857
+msgid "IMAP is off for this account"
+msgstr "此帳號尚未啟用 IMAP"
+
+#: client/src/add_account.rs:860
+msgid "Turn on IMAP in {provider}'s settings, then choose Sign In."
+msgstr "請在 {provider} 的設定中啟用 IMAP，再選擇 [登入]。"
+
+#: client/src/add_account.rs:863
+msgid "Turn on IMAP in your mail settings, then choose Sign In."
+msgstr "請在郵件設定中啟用 IMAP，再選擇 [登入]。"
+
+#: client/src/add_account.rs:871
+msgid "Could not verify the secure connection to {host}."
+msgstr "無法確認與 {host} 的連線是否安全。"
+
+#: client/src/add_account.rs:875
+msgid "Secure connection failed"
+msgstr "安全連線失敗"
+
+#: client/src/add_account.rs:878
+msgid ""
+"If you use Proton Mail Bridge, export its TLS certificate and follow the "
+"setup guide, then try signing in again."
+msgstr ""
+"若使用 Proton Mail Bridge，請先匯出 TLS 憑證，依照設定指南操作後再嘗試登入。"
+
+#: client/src/add_account.rs:882
+msgid "Set Up Proton Mail Bridge"
+msgstr "設定 Proton Mail Bridge"
+
+#: client/src/add_account.rs:890
+msgid "Could not reach {host}: {reason}"
+msgstr "無法連線至 {host}：{reason}"
+
+#: client/src/add_account.rs:894
+msgid "No answer on port {port}"
+msgstr "連接埠 {port} 未回應"
+
+#: client/src/add_account.rs:898
+msgid ""
+"The server did not answer. Check the server name and port, or try again when "
+"you are online."
+msgstr "伺服器未回應。請檢查伺服器名稱與連接埠，或在連上網路後重試。"
+
+#: client/src/add_account.rs:918
+msgid ""
+"{host} answered but turned down another connection. Try again in a few "
+"minutes."
+msgstr "{host} 已回應，但拒絕另一個連線。請稍候幾分鐘再試。"
+
+#: client/src/add_account.rs:922
+msgid "Too many connections"
+msgstr "連線數過多"
+
+#: client/src/add_account.rs:928
+msgid "{host} answered in a way this app cannot work with."
+msgstr "{host} 的回應方式無法供此程式使用。"
+
+#: client/src/add_account.rs:940
+msgid "This app cannot send these sign-in details to the server."
+msgstr "此程式無法將這些登入資料傳送至伺服器。"
+
+#: client/src/add_account.rs:956
+msgid ""
+"Penguin Mail cannot save your sign-in until the snap can reach your keyring. "
+"Run this command in a terminal, restart Penguin Mail, then add the account "
+"again."
+msgstr ""
+"此 snap 必須能存取鑰匙圈，Penguin Mail 才能儲存登入資料。請在終端機中執行此指"
+"令，重新啟動 Penguin Mail，再新增帳號。"
+
+#: client/src/add_account.rs:961
+msgid "Connect Your Keyring"
+msgstr "連結鑰匙圈"
+
+#: client/src/add_account.rs:990 client/src/add_account.rs:2053
+msgid "{provider} refused the password"
+msgstr "{provider} 拒絕此密碼"
+
+#: client/src/add_account.rs:1001
+msgid ""
+"{provider} wants an app password here, not your website password. Make one, "
+"paste it above, then choose Sign In."
+msgstr ""
+"{provider} 在此需要應用程式密碼，而非網站密碼。請建立一組密碼並貼在上方，再選"
+"擇 [登入]。"
+
+#: client/src/add_account.rs:1005 client/src/add_account.rs:2054
+msgid "Check the password, then choose Sign In."
+msgstr "請檢查密碼，再選擇 [登入]。"
+
+#: client/src/add_account.rs:1022
+msgid "The server said: {reason}"
+msgstr "伺服器回應：{reason}"
+
+#: client/src/add_account.rs:1042
+msgid "Make an App Password"
+msgstr "建立應用程式密碼"
+
+#: client/src/add_account.rs:1046
+msgid "Turn On IMAP"
+msgstr "啟用 IMAP"
+
+#: client/src/add_account.rs:1192
+msgid "{host} is not a server name."
+msgstr "{host} 不是伺服器名稱。"
+
+#: client/src/add_account.rs:1198
+msgid "Type the incoming server's name."
+msgstr "請輸入收件伺服器名稱。"
+
+#: client/src/add_account.rs:1199
+msgid "Type the outgoing server's name."
+msgstr "請輸入寄件伺服器名稱。"
+
+#: client/src/add_account.rs:1346
+msgid "Could not add the calendar: {reason}"
+msgstr "無法新增行事曆：{reason}"
+
+#: client/src/add_account.rs:1361
+msgid ""
+"To see this server's calendars there, open Preferences, then Accounts, open "
+"that account, and type this server's address under Calendar, Contacts and "
+"Rules Servers."
+msgstr ""
+"若要在該帳號查看此伺服器的行事曆，請開啟 [偏好設定]，再前往 [帳號]，展開該帳"
+"號，並在 [行事曆、聯絡人與規則伺服器] 中輸入此伺服器的位址。"
+
+#: client/src/add_account.rs:1374
+msgid ""
+"The server did not take that user name and password. Where it uses two-step "
+"sign-in, it needs an app password."
+msgstr ""
+"伺服器未接受該使用者名稱與密碼。若伺服器使用兩步驟登入，則需要應用程式密碼。"
+
+#: client/src/add_account.rs:1378
+msgid ""
+"Penguin Mail could not reach that server. Check the address and your "
+"connection."
+msgstr "Penguin Mail 無法連線至該伺服器。請檢查位址與網路連線。"
+
+#: client/src/add_account.rs:1383
+msgid "No calendar was found at that address."
+msgstr "在該位址找不到行事曆。"
+
+#: client/src/add_account.rs:1404
+msgid "Mail is downloading. You can close this window."
+msgstr "正在下載郵件。可以關閉此視窗。"
+
+#: client/src/add_account.rs:1405 client/src/add_account.rs:1434
+msgid "Your mail is here."
+msgstr "郵件已下載。"
+
+#: client/src/add_account.rs:1419
+msgid ""
+"Your organization did not allow one of the permissions Penguin Mail asked "
+"for, so this feature stays off:"
+msgid_plural ""
+"Your organization did not allow {count} of the permissions Penguin Mail "
+"asked for, so these features stay off:"
+msgstr[0] ""
+"所屬組織未允許 Penguin Mail 要求的 {count} 項權限，因此下列功能仍未啟用："
+
+#: client/src/add_account.rs:1426
+msgid "You left one box unticked on Google's page, so this feature stays off:"
+msgid_plural ""
+"You left {count} boxes unticked on Google's page, so these features stay off:"
+msgstr[0] "Google 頁面上有 {count} 個核取方塊未勾選，因此下列功能仍未啟用："
+
+#: client/src/add_account.rs:1433
+msgid "Mail is downloading."
+msgstr "正在下載郵件。"
+
+#: client/src/add_account.rs:1453
+msgid ""
+"Newest mail comes first. Older mail keeps coming in the background, even "
+"with the window closed."
+msgstr "先下載最新的郵件。即使關閉視窗，也會繼續在背景下載較舊的郵件。"
+
+#: client/src/add_account.rs:1456
+msgid "Penguin Mail keeps checking for new mail, even with the window closed."
+msgstr "即使關閉視窗，Penguin Mail 也會繼續檢查新郵件。"
+
+#: client/src/add_account.rs:1467
+msgid ""
+"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
+"the background, even with the window closed. Mail stays on the server."
+msgstr ""
+"Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
+"檢查。郵件會保留在伺服器上。"
+
+#: client/src/add_account.rs:1470
+msgid ""
+"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
+"the background, even with the window closed. It removes each message from "
+"the server after downloading it."
+msgstr ""
+"Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
+"檢查。每封郵件下載後，就會從伺服器移除。"
+
+#: client/src/add_account.rs:1473
+msgid ""
+"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
+"the background, even with the window closed. It removes each message from "
+"the server {days} day after downloading it."
+msgid_plural ""
+"Penguin Mail downloads the server's mail into Inbox and keeps checking in "
+"the background, even with the window closed. It removes each message from "
+"the server {days} days after downloading it."
+msgstr[0] ""
+"Penguin Mail 會將伺服器上的郵件下載至 [收件匣]，即使關閉視窗，也會繼續在背景"
+"檢查。每封郵件下載 {days} 天後，就會從伺服器移除。"
+
+#: client/src/add_account.rs:1489
+msgid "Penguin Mail needs the password for {address} again."
+msgstr "Penguin Mail 需要重新取得 {address} 的密碼。"
+
+#: client/src/add_account.rs:1498
+msgid "Choose Sign In With Browser to sign in to {address} again."
+msgstr "請選擇 [使用瀏覽器登入]，重新登入 {address}。"
+
+#: client/src/add_account.rs:1507
+msgid "Sign in again through the browser to keep {account} syncing"
+msgstr "請透過瀏覽器重新登入以繼續同步 {account}"
+
+#: client/src/add_account.rs:1508
+msgid "Sign in again to keep {account} syncing"
+msgstr "請重新登入以繼續同步 {account}"
+
+#: client/src/add_account.rs:1638
+msgid "API Token"
+msgstr "API 權杖"
+
+#: client/src/add_account.rs:1657
+msgid ""
+"Make an API token in {provider}'s settings with this access: {access}. Paste "
+"it here."
+msgstr ""
+"請在 {provider} 的設定中建立具有以下存取權的 API 權杖：{access}。再貼到這裡。"
+
+#: client/src/add_account.rs:1662
+msgid "Make an API token in {provider}'s settings and paste it here."
+msgstr "請在 {provider} 的設定中建立 API 權杖，再貼到這裡。"
+
+#: client/src/add_account.rs:1669
+msgid "Tokens need a plan above {plan}."
+msgstr "權杖需要 {plan} 以上的方案。"
+
+#: client/src/add_account.rs:1675 client/src/add_account/post.rs:447
+msgid "{provider} signs in with an API token"
+msgstr "{provider} 使用 API 權杖登入"
+
+#: client/src/add_account.rs:1685 client/src/add_account/post.rs:455
+msgid "How to Make a Token"
+msgstr "如何建立權杖"
+
+#: client/src/add_account.rs:1695
+msgid "Sign in to {provider}"
+msgstr "登入 {provider}"
+
+#: client/src/add_account.rs:1708
+msgid "The JMAP server you gave."
+msgstr "指定的 JMAP 伺服器。"
+
+#: client/src/add_account.rs:1712
+msgid "Penguin Mail found {provider}'s JMAP server."
+msgstr "Penguin Mail 找到了 {provider} 的 JMAP 伺服器。"
+
+#: client/src/add_account.rs:1716
+msgid "Penguin Mail found a JMAP server for {domain}."
+msgstr "Penguin Mail 找到了 {domain} 的 JMAP 伺服器。"
+
+#: client/src/add_account.rs:1735
+msgid ""
+"{host} is outside {domain}. Your token goes there only after you check the "
+"box."
+msgstr "{host} 不屬於 {domain}。勾選此方塊後，權杖才會傳送到該處。"
+
+#: client/src/add_account.rs:1738
+msgid ""
+"{host} is outside {domain}. Your password goes there only after you check "
+"the box."
+msgstr "{host} 不屬於 {domain}。勾選此方塊後，密碼才會傳送到該處。"
+
+#: client/src/add_account.rs:1741
+msgid "Use {host}"
+msgstr "使用 {host}"
+
+#: client/src/add_account.rs:1750
+msgid "Sign in with an app password over IMAP and SMTP"
+msgstr "透過 IMAP 和 SMTP 以應用程式密碼登入"
+
+#: client/src/add_account.rs:1752
+msgid "Sign in with your password over IMAP and SMTP"
+msgstr "透過 IMAP 和 SMTP 以您的密碼登入"
+
+#: client/src/add_account.rs:1780
+msgid "Enter the server's address or its JMAP session URL."
+msgstr "請輸入伺服器位址或其 JMAP 工作階段網址。"
+
+#: client/src/add_account.rs:1792
+msgid "Penguin Mail reaches JMAP servers over HTTPS only."
+msgstr "Penguin Mail 只透過 HTTPS 存取 JMAP 伺服器。"
+
+#: client/src/add_account.rs:1937
+msgid "Sign in on {provider}'s own page instead of making a token."
+msgstr "直接在 {provider} 的頁面登入，不必建立權杖。"
+
+#: client/src/add_account.rs:1945
+msgid "Masked Email needs an API token."
+msgstr "Masked Email 需要 API 權杖。"
+
+#: client/src/add_account.rs:1962
+msgid "Sign in to {provider} if it asks."
+msgstr "若有要求，請登入 {provider}。"
+
+#: client/src/add_account.rs:1965
+msgid "Read what Penguin Mail asks for and allow it."
+msgstr "請閱讀 Penguin Mail 要求的權限，然後允許。"
+
+#: client/src/add_account.rs:1990
+msgid "{provider} refused the sign-in"
+msgstr "{provider} 拒絕此登入"
+
+#: client/src/add_account.rs:1991
+msgid "Choose Sign In With Browser to try again."
+msgstr "請選擇 [使用瀏覽器登入] 再試一次。"
+
+#: client/src/add_account.rs:1994
+msgid "The sign-in was declined"
+msgstr "登入遭到拒絕"
+
+#: client/src/add_account.rs:1996
+msgid "Choose Sign In With Browser and allow access on {provider}'s page."
+msgstr "請選擇 [使用瀏覽器登入]，並在 {provider} 的頁面上允許存取。"
+
+#: client/src/add_account.rs:2001 client/src/add_account.rs:2097
+msgid "{provider} does not answer"
+msgstr "{provider} 沒有回應"
+
+#: client/src/add_account.rs:2002
+msgid "Check your connection, then choose Sign In With Browser."
+msgstr "請檢查網路連線，再選擇 [使用瀏覽器登入]。"
+
+#: client/src/add_account.rs:2006
+msgid "Wait a minute, then choose Sign In With Browser."
+msgstr "請等候一分鐘，再選擇 [使用瀏覽器登入]。"
+
+#: client/src/add_account.rs:2013 client/src/add_account.rs:2114
+msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
+msgstr "{provider} 的回應無法供 Penguin Mail 使用。請稍後再試。"
+
+#: client/src/add_account.rs:2049
+msgid "{provider} refused the token"
+msgstr "{provider} 拒絕此權杖"
+
+#: client/src/add_account.rs:2050
+msgid "Check the token and the access it was made with, then choose Sign In."
+msgstr "請檢查權杖及建立時設定的存取權，再選擇 [登入]。"
+
+#: client/src/add_account.rs:2059
+msgid "The token holds a character that cannot be sent"
+msgstr "權杖含有無法傳送的字元"
+
+#: client/src/add_account.rs:2060
+msgid "The password holds a character that cannot be sent"
+msgstr "密碼含有無法傳送的字元"
+
+#: client/src/add_account.rs:2062
+msgid "Paste it again without the line break, then choose Sign In."
+msgstr "請去掉換行後重新貼上，再選擇 [登入]。"
+
+#: client/src/add_account.rs:2066
+msgid "No JMAP server at {host}"
+msgstr "{host} 沒有 JMAP 伺服器"
+
+#: client/src/add_account.rs:2070
+msgid "Check the session URL in Server Settings, or use IMAP instead."
+msgstr "請在 [伺服器設定] 中檢查工作階段網址，或改用 IMAP。"
+
+#: client/src/add_account.rs:2071
+msgid "Check the session URL in Server Settings."
+msgstr "請在 [伺服器設定] 中檢查工作階段網址。"
+
+#: client/src/add_account.rs:2075
+msgid "{provider} offers no mail over JMAP"
+msgstr "{provider} 未透過 JMAP 提供郵件"
+
+#: client/src/add_account.rs:2077
+msgid "Use IMAP for this account instead."
+msgstr "請改用 IMAP 設定此帳號。"
+
+#: client/src/add_account.rs:2078
+msgid "Choose IMAP in Server Settings to add this account."
+msgstr "請在 [伺服器設定] 中選擇 IMAP 以新增此帳號。"
+
+#: client/src/add_account.rs:2085
+msgid "{host} sends the sign-in elsewhere"
+msgstr "{host} 將登入轉往他處"
+
+#: client/src/add_account.rs:2090
+msgid ""
+"It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
+"you trust {other}, enter its session URL in Server Settings."
+msgstr ""
+"它試圖將您的登入轉交給 {other}，Penguin Mail 已拒絕。若您信任 {other}，請在 "
+"[伺服器設定] 中輸入其工作階段網址。"
+
+#: client/src/add_account.rs:2098
+msgid "Check your connection, then choose Sign In."
+msgstr "請檢查網路連線，再選擇 [登入]。"
+
+#: client/src/add_account.rs:2102
+msgid "Wait a minute, then choose Sign In."
+msgstr "請等候一分鐘，再選擇 [登入]。"
+
+#: client/src/add_account.rs:2111
+msgid ""
+"{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
+"IMAP instead."
+msgstr "{provider} 的回應無法供 Penguin Mail 使用。請稍後再試，或改用 IMAP。"
+
+#: client/src/add_account/lookup.rs:39
+msgid "Penguin Mail's own list"
+msgstr "Penguin Mail 內建清單"
+
+#: client/src/add_account/lookup.rs:40
+msgid "Mail servers (MX)"
+msgstr "郵件伺服器（MX）"
+
+#: client/src/add_account/lookup.rs:41
+msgid "{domain}'s own settings"
+msgstr "{domain} 本身的設定"
+
+#: client/src/add_account/lookup.rs:42
+msgid "Mozilla's provider list"
+msgstr "Mozilla 的服務提供者清單"
+
+#: client/src/add_account/lookup.rs:43
+msgid "Common server names"
+msgstr "常見的伺服器名稱"
+
+#: client/src/add_account/lookup.rs:86
+msgid "Not listed"
+msgstr "未列出"
+
+#: client/src/add_account/lookup.rs:87
+msgid "Waits for MX"
+msgstr "等候 MX"
+
+#: client/src/add_account/lookup.rs:88
+msgid "Asking…"
+msgstr "正在查詢…"
+
+#: client/src/add_account/lookup.rs:89
+msgid "Answered"
+msgstr "已回應"
+
+#: client/src/add_account/lookup.rs:90
+msgid "Nothing there"
+msgstr "未找到"
+
+#: client/src/add_account/post.rs:67
+msgid "Ready to sign in"
+msgstr "準備好登入"
+
+#: client/src/add_account/post.rs:69
+msgid "Looking for your mail servers"
+msgstr "正在尋找郵件伺服器"
+
+#: client/src/add_account/post.rs:70
+msgid "Sign-in stopped"
+msgstr "已停止登入"
+
+#: client/src/add_account/post.rs:71
+msgid "The server does not answer"
+msgstr "伺服器未回應"
+
+#: client/src/add_account/post.rs:72
+msgid "Your account is added"
+msgstr "已新增帳號"
+
+#: client/src/add_account/post.rs:76
+msgid "{state}, {provider}"
+msgstr "{state}，{provider}"
+
+#: client/src/add_account/post.rs:233
+msgid "Choose your {provider} account."
+msgstr "請選擇 {provider} 帳號。"
+
+#: client/src/add_account/post.rs:236
+msgid ""
+"If {provider} says it has not verified the app, choose Advanced, then Go to "
+"Penguin Mail."
+msgstr ""
+"若 {provider} 表示尚未驗證此程式，請選擇 [進階]，再選擇 [前往 Penguin Mail]。"
+
+#: client/src/add_account/post.rs:240
+msgid "Leave every box ticked and choose Continue."
+msgstr "請保留所有核取方塊的勾選，再選擇 [繼續]。"
+
+#: client/src/add_account/post.rs:243
+msgid "Choose or type your Microsoft account."
+msgstr "請選擇或輸入 Microsoft 帳號。"
+
+#: client/src/add_account/post.rs:244
+msgid "Read what Penguin Mail asks for and choose Accept."
+msgstr "請閱讀 Penguin Mail 要求的權限，再選擇 [接受]。"
+
+#: client/src/add_account/post.rs:265
+msgid "Gmail, Workspace"
+msgstr "Gmail、Workspace"
+
+#: client/src/add_account/post.rs:266
+msgid "Outlook, 365"
+msgstr "Outlook、365"
+
+#: client/src/add_account/post.rs:268
+msgid "Custom domains too"
+msgstr "也支援自訂網域"
+
+#: client/src/add_account/post.rs:270
+msgid "Any server"
+msgstr "任何伺服器"
+
+#: client/src/add_account/post.rs:310
+msgid "{title}, {subtitle}"
+msgstr "{title}，{subtitle}"
+
+#: client/src/add_account/post.rs:315
+msgid "{tile}, signs in through your browser"
+msgstr "{tile}，透過瀏覽器登入"
+
+#: client/src/add_account/post.rs:383
+msgid ""
+"Penguin Mail's own list knows this address. Nothing has left this computer."
+msgstr "Penguin Mail 內建清單中已有此地址。未傳送任何資料至電腦外。"
+
+#: client/src/add_account/post.rs:401
+msgid "This copy cannot sign in to Microsoft"
+msgstr "此版本無法登入 Microsoft"
+
+#: client/src/add_account/post.rs:408
+msgid "{provider} has no IMAP"
+msgstr "{provider} 不提供 IMAP"
+
+#: client/src/add_account/post.rs:410
+msgid ""
+"{provider} keeps its mail in its own apps, so other mail apps cannot reach "
+"it. Use another address instead."
+msgstr ""
+"{provider} 僅允許自己的應用程式存取郵件，其他郵件程式無法存取。請改用其他地"
+"址。"
+
+#: client/src/add_account/post.rs:414
+msgid "Penguin Mail cannot reach {provider} yet"
+msgstr "Penguin Mail 尚無法存取 {provider}"
+
+#: client/src/add_account/post.rs:416
+msgid ""
+"{provider} lets other mail apps in only through an app of its own, which "
+"Penguin Mail does not support yet. Use another address instead."
+msgstr ""
+"{provider} 僅允許其他郵件程式透過其自有程式存取，而 Penguin Mail 尚未支援此方"
+"式。請改用其他地址。"
+
+#: client/src/add_account/post.rs:450
+msgid ""
+"On the next page, paste an API token from {provider}'s settings, not your "
+"{provider} password."
+msgstr ""
+"請在下一頁貼上從 {provider} 設定取得的 API 權杖，而非 {provider} 密碼。"
+
+#: client/src/add_account/post.rs:464
+msgid "With two-step sign-in on, {provider} needs an app password"
+msgstr "啟用兩步驟登入後，{provider} 需要應用程式密碼"
+
+#: client/src/add_account/post.rs:473
+msgid ""
+"On the next page, paste an app-specific password from your Apple Account "
+"page, not your Apple password."
+msgstr "請在下一頁貼上 Apple 帳號頁面中的應用程式專用密碼，而非 Apple 密碼。"
+
+#: client/src/add_account/post.rs:476
+msgid "Open Apple Account Page"
+msgstr "開啟 Apple 帳號頁面"
+
+#: client/src/add_account/post.rs:484
+msgid ""
+"On the next page, paste an app password from {provider}'s settings, not your "
+"{provider} password."
+msgstr "請在下一頁貼上 {provider} 設定中的應用程式密碼，而非 {provider} 密碼。"
+
+#: client/src/add_account/post.rs:510
+msgid "{provider} signs in through your browser"
+msgstr "{provider} 透過瀏覽器登入"
+
+#: client/src/add_account/post.rs:512
+msgid "Continue opens {provider}'s sign-in page in your browser."
+msgstr "選擇 [繼續] 會在瀏覽器中開啟 {provider} 的登入頁面。"
+
+#: client/src/calendar_words.rs:28
+msgid "%A %-d %B"
+msgstr "%B %-d 日（%A）"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"
@@ -12287,6 +10996,89 @@ msgstr "此郵件群組未提供可寄信的單一地址。"
 msgid "[Signature picture]"
 msgstr "[簽名圖片]"
 
+#: client/src/contacts.rs:96
+msgid "from mail"
+msgstr "來自郵件"
+
+#: client/src/contacts.rs:118
+msgid "{account} and {count} more"
+msgid_plural "{account} and {count} more"
+msgstr[0] "{account} 與其他 {count} 個帳號"
+
+#: client/src/contacts.rs:134
+msgid "contact in {accounts}"
+msgstr "{accounts} 中的聯絡人"
+
+#: client/src/contacts.rs:162
+msgid "Save {name} to contacts in {account}?"
+msgstr "是否將 {name} 儲存至 {account} 的聯絡人？"
+
+#: client/src/contacts.rs:166
+msgid "Save {count} person to contacts in {account}?"
+msgid_plural "Save {count} people to contacts in {account}?"
+msgstr[0] "是否將 {count} 位聯絡人儲存至 {account} 的聯絡人？"
+
+#: client/src/contacts.rs:215
+msgid "Saved {name} to contacts in {account}"
+msgstr "已將 {name} 儲存至 {account} 的聯絡人"
+
+#: client/src/contacts.rs:219
+msgid "Saved {count} person to contacts in {account}"
+msgid_plural "Saved {count} people to contacts in {account}"
+msgstr[0] "已將 {count} 位聯絡人儲存至 {account} 的聯絡人"
+
+#: client/src/contacts.rs:231
+msgid "Could not save {name} to contacts in {account}"
+msgstr "無法將 {name} 儲存至 {account} 的聯絡人"
+
+#: client/src/contacts.rs:235
+msgid "Could not save {count} person to contacts in {account}"
+msgid_plural "Could not save {count} people to contacts in {account}"
+msgstr[0] "無法將 {count} 位聯絡人儲存至 {account} 的聯絡人"
+
+#: client/src/event_reminders/notice.rs:31
+msgid "Join"
+msgstr "加入"
+
+#: client/src/event_reminders/notice.rs:32
+msgid "Snooze 5 Minutes"
+msgstr "延後 5 分鐘"
+
+#: client/src/event_reminders/notice.rs:61
+msgid "(no title)"
+msgstr "（無標題）"
+
+#: client/src/event_reminders/notice.rs:97
+msgid "{when}, all day"
+msgstr "{when}，全天"
+
+#: client/src/event_reminders/notice.rs:105
+msgid "Now"
+msgstr "現在"
+
+#: client/src/event_reminders/notice.rs:108
+msgid "Started {count} minute ago"
+msgid_plural "Started {count} minutes ago"
+msgstr[0] "{count} 分鐘前開始"
+
+#: client/src/event_reminders/notice.rs:116
+msgid "In {count} minute"
+msgid_plural "In {count} minutes"
+msgstr[0] "{count} 分鐘後"
+
+#: client/src/event_reminders/notice.rs:124
+msgid "In {count} hour"
+msgid_plural "In {count} hours"
+msgstr[0] "{count} 小時後"
+
+#: client/src/event_reminders/notice.rs:133
+msgid "{when}, {start} to {end}"
+msgstr "{when}，{start} 至 {end}"
+
+#: client/src/event_reminders/notice.rs:181
+msgid "Tomorrow"
+msgstr "明天"
+
 #: client/src/format.rs:40
 msgid "%H:%M"
 msgstr "%H:%M"
@@ -12391,6 +11183,83 @@ msgstr "{day} {time}"
 msgid "Slate"
 msgstr "石板灰色"
 
+#: client/src/gmail_password.rs:54
+msgid "Sign In Another Way"
+msgstr "以其他方式登入"
+
+#. Translators: Gmail and Labels are names; use the words Gmail's own settings show
+#. in your language.
+#: client/src/gmail_password.rs:58
+msgid "Open Gmail Labels"
+msgstr "開啟 Gmail 標籤"
+
+#: client/src/gmail_password.rs:102
+msgid "Google wants an app password here, not your Google password."
+msgstr "Google 在這裡需要應用程式密碼，而不是你的 Google 密碼。"
+
+#: client/src/gmail_password.rs:106
+msgid ""
+"Google didn't accept that app password. Make a new one and paste it here."
+msgstr "Google 沒有接受該應用程式密碼。請重新建立一個並貼到這裡。"
+
+#: client/src/gmail_password.rs:109
+msgid ""
+"Your organization turned off this way of signing in. Ask them, or sign in "
+"another way."
+msgstr "你的組織已關閉這種登入方式。請詢問組織，或以其他方式登入。"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/gmail_password.rs:112
+msgid "This doesn't look like Gmail's server."
+msgstr "這看起來不像 Gmail 的伺服器。"
+
+#. Translators: Gmail and All Mail are names; use the words Gmail's own settings show
+#. in your language for Labels, Show in IMAP and All Mail.
+#: client/src/gmail_password.rs:116
+msgid ""
+"Gmail hides All Mail from apps. In Gmail's settings, open Labels and tick "
+"Show in IMAP next to All Mail."
+msgstr ""
+"Gmail 不會向應用程式顯示「所有郵件」。請在 Gmail 設定中開啟「標籤」，並勾選"
+"「所有郵件」旁的「在 IMAP 中顯示」。"
+
+#. Translators: App passwords is the name of Google's page; use the words Google's own
+#. page shows in your language.
+#: client/src/gmail_password.rs:144
+msgid "App passwords are 16 letters. This looks like a different password."
+msgstr "應用程式密碼為 16 個字母。這看起來是另一組密碼。"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#: client/src/goa_notice.rs:84
+msgid "Sign in to {address} again in Online Accounts."
+msgstr "請在線上帳號中重新登入 {address}。"
+
+#: client/src/goa_notice.rs:89
+msgid "Add It Again"
+msgstr "重新新增"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#: client/src/goa_notice.rs:92
+msgid "{address} was removed from Online Accounts. Your mail here is kept."
+msgstr "{address} 已從線上帳號中移除。你在這裡的郵件會保留。"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language. {address} is an email address.
+#: client/src/goa_notice.rs:100
+msgid "Mail is turned off for {address} in Online Accounts."
+msgstr "線上帳號中已關閉 {address} 的郵件。"
+
+#. Translators: Google and IMAP are names; keep them as they are.
+#: client/src/goa_notice.rs:106
+msgid ""
+"Google refused this computer's sign-in for mail. Is IMAP turned on for this "
+"account?"
+msgstr "Google 拒絕了這台電腦的郵件登入。這個帳號是否已開啟 IMAP？"
+
+#. Translators: "Online Accounts" is the name GNOME and Linux Mint show for this window; use the name your desktop shows in your language.
+#: client/src/goa_notice.rs:109
+msgid "Can't reach Online Accounts on this computer."
+msgstr "無法連線到這台電腦上的線上帳號。"
+
 #: client/src/invitation/strip.rs:63
 msgid "Your morning"
 msgstr "上午"
@@ -12428,6 +11297,533 @@ msgstr "此會議"
 msgid "{language} ({country})"
 msgstr "{language}（{country}）"
 
+#: client/src/notify.rs:167
+msgid "{count} new message"
+msgid_plural "{count} new messages"
+msgstr[0] "{count} 封新郵件"
+
+#: client/src/notify.rs:216
+msgid "From {senders}"
+msgstr "寄件者：{senders}"
+
+#: client/src/offered.rs:292
+msgid "Move to folder"
+msgstr "移至資料夾"
+
+#: client/src/offered.rs:298
+msgid "Labels…"
+msgstr "標籤…"
+
+#: client/src/offered.rs:299
+msgid "Move to Folder…"
+msgstr "移至資料夾…"
+
+#: client/src/offered.rs:308
+msgid "Choose Labels"
+msgstr "選擇標籤"
+
+#: client/src/offered.rs:309
+msgid "Choose a Folder"
+msgstr "選擇資料夾"
+
+#: client/src/offered.rs:316
+msgid "Labels (L)"
+msgstr "標籤（L）"
+
+#: client/src/offered.rs:317
+msgid "Move to Folder (L)"
+msgstr "移至資料夾（L）"
+
+#: client/src/offered.rs:334
+msgid "New Label…"
+msgstr "新增標籤…"
+
+#: client/src/offered.rs:335
+msgid "New Folder…"
+msgstr "新增資料夾…"
+
+#: client/src/offered.rs:343
+msgid "New Label Inside…"
+msgstr "在此新增標籤…"
+
+#: client/src/offered.rs:344
+msgid "New Folder Inside…"
+msgstr "在此新增資料夾…"
+
+#: client/src/offered.rs:351
+msgid "Label Options for {name}"
+msgstr "{name} 的標籤選項"
+
+#: client/src/offered.rs:352
+msgid "Folder Options for {name}"
+msgstr "{name} 的資料夾選項"
+
+#: client/src/offered.rs:359
+msgid "Label options"
+msgstr "標籤選項"
+
+#: client/src/offered.rs:360
+msgid "Folder options"
+msgstr "資料夾選項"
+
+#: client/src/offered.rs:367
+msgid "A label cannot go inside a label nested under it"
+msgstr "無法將標籤移入其下的巢狀標籤"
+
+#: client/src/offered.rs:368
+msgid "A folder cannot go inside a folder nested under it"
+msgstr "無法將資料夾移入其下的巢狀資料夾"
+
+#: client/src/offered.rs:377
+msgid "There is a label called “{name}” already"
+msgstr "已有名為「{name}」的標籤"
+
+#: client/src/offered.rs:381
+msgid "There is a folder called “{name}” already"
+msgstr "已有名為「{name}」的資料夾"
+
+#: client/src/offered.rs:390
+msgid "New Label"
+msgstr "新增標籤"
+
+#: client/src/offered.rs:391
+msgid "New Folder"
+msgstr "新增資料夾"
+
+#: client/src/offered.rs:399
+msgid "Could not create the label: {reason}"
+msgstr "無法建立標籤：{reason}"
+
+#: client/src/offered.rs:400
+msgid "Could not create the folder: {reason}"
+msgstr "無法建立資料夾：{reason}"
+
+#: client/src/offered.rs:407
+msgid "Open or select mail to label it."
+msgstr "請開啟或選取郵件以加上標籤。"
+
+#: client/src/offered.rs:408
+msgid "Open or select mail to move it."
+msgstr "請開啟或選取郵件以移動。"
+
+#: client/src/offered.rs:416
+msgid "Select mail from one account to label it."
+msgstr "請選取同一帳號中的郵件以加上標籤。"
+
+#: client/src/offered.rs:417
+msgid "Select mail from one account to move it."
+msgstr "請選取同一帳號中的郵件以移動。"
+
+#: client/src/offered.rs:423
+msgid "Rename Label"
+msgstr "重新命名標籤"
+
+#: client/src/offered.rs:424
+msgid "Rename Folder"
+msgstr "重新命名資料夾"
+
+#: client/src/offered.rs:430
+msgid "Labels nested under it move along."
+msgstr "其下的巢狀標籤也會一起移動。"
+
+#: client/src/offered.rs:431
+msgid "Folders nested under it move along."
+msgstr "其下的巢狀資料夾也會一起移動。"
+
+#: client/src/offered.rs:439
+msgid "Could not rename the label: {reason}"
+msgstr "無法重新命名標籤：{reason}"
+
+#: client/src/offered.rs:440
+msgid "Could not rename the folder: {reason}"
+msgstr "無法重新命名資料夾：{reason}"
+
+#: client/src/offered.rs:451
+msgid ""
+"Its mail stays in {provider}, without the label. Nested labels stay too."
+msgstr "郵件會保留在 {provider} 中，但不再帶有此標籤。巢狀標籤也會保留。"
+
+#: client/src/offered.rs:456
+msgid ""
+"Its mail stays in the account, without the label. Nested labels stay too."
+msgstr "郵件會保留在帳號中，但不再帶有此標籤。巢狀標籤也會保留。"
+
+#: client/src/offered.rs:458
+msgid "The mail in the folder is deleted with it."
+msgstr "資料夾中的郵件也會一併刪除。"
+
+#: client/src/offered.rs:466
+msgid "Could not delete the label: {reason}"
+msgstr "無法刪除標籤：{reason}"
+
+#: client/src/offered.rs:467
+msgid "Could not delete the folder: {reason}"
+msgstr "無法刪除資料夾：{reason}"
+
+#: client/src/offered.rs:474
+msgid "This account has no labels yet."
+msgstr "此帳號尚無標籤。"
+
+#: client/src/offered.rs:475
+msgid "This account has no folders yet."
+msgstr "此帳號尚無資料夾。"
+
+#: client/src/offered.rs:491
+msgid "Your organization does not allow Penguin Mail to use this calendar."
+msgstr "所屬組織不允許 Penguin Mail 使用此行事曆。"
+
+#: client/src/offered.rs:494
+msgid "Your organization does not allow Penguin Mail to read these contacts."
+msgstr "所屬組織不允許 Penguin Mail 讀取這些聯絡人。"
+
+#: client/src/offered.rs:497
+msgid "Your organization does not allow Penguin Mail to change these rules."
+msgstr "所屬組織不允許 Penguin Mail 變更這些規則。"
+
+#: client/src/offered.rs:500
+msgid ""
+"Your organization does not allow Penguin Mail to change the automatic reply."
+msgstr "所屬組織不允許 Penguin Mail 變更自動回覆。"
+
+#: client/src/offered.rs:504
+msgid ""
+"{provider} refused the password for calendars. Some providers need an app "
+"password with access to calendars and contacts."
+msgstr ""
+"{provider} 拒絕行事曆密碼。部分服務提供者需要具有行事曆及聯絡人存取權的應用程"
+"式密碼。"
+
+#: client/src/offered.rs:508
+msgid "Penguin Mail could not reach the calendar server for {provider}."
+msgstr "Penguin Mail 無法連線至 {provider} 的行事曆伺服器。"
+
+#: client/src/offered.rs:511
+msgid "Penguin Mail found no calendar server for {provider}."
+msgstr "Penguin Mail 找不到 {provider} 的行事曆伺服器。"
+
+#: client/src/offered.rs:516
+msgid ""
+"{provider} refused the password for contacts. Some providers need an app "
+"password with access to calendars and contacts."
+msgstr ""
+"{provider} 拒絕聯絡人密碼。部分服務提供者需要具有行事曆及聯絡人存取權的應用程"
+"式密碼。"
+
+#: client/src/offered.rs:520
+msgid "Penguin Mail could not reach the contacts server for {provider}."
+msgstr "Penguin Mail 無法連線至 {provider} 的聯絡人伺服器。"
+
+#: client/src/offered.rs:523
+msgid "Penguin Mail found no contacts server for {provider}."
+msgstr "Penguin Mail 找不到 {provider} 的聯絡人伺服器。"
+
+#: client/src/offered.rs:527
+msgid "{provider} cannot send automatic replies over POP3."
+msgstr "{provider} 無法透過 POP3 傳送自動回覆。"
+
+#: client/src/offered.rs:530
+msgid "{provider} cannot send automatic replies."
+msgstr "{provider} 無法傳送自動回覆。"
+
+#. A calendar or contacts server beside a browser sign-in that
+#. refused its token waits for an app password.
+#: client/src/offered.rs:535
+msgid ""
+"{provider}'s calendar server refused the browser sign-in. Choose Sign In "
+"Again and give an app password for the calendar."
+msgstr ""
+"{provider} 的行事曆伺服器拒絕了瀏覽器登入。請選擇 [重新登入]，並輸入行事曆的"
+"應用程式密碼。"
+
+#: client/src/offered.rs:538
+msgid ""
+"{provider}'s contacts server refused the browser sign-in. Choose Sign In "
+"Again and give an app password for the calendar."
+msgstr ""
+"{provider} 的聯絡人伺服器拒絕了瀏覽器登入。請選擇 [重新登入]，並輸入行事曆的"
+"應用程式密碼。"
+
+#: client/src/offered.rs:543
+msgid "Penguin Mail cannot show {provider}'s calendar over JMAP yet."
+msgstr "Penguin Mail 尚無法透過 JMAP 顯示 {provider} 的行事曆。"
+
+#: client/src/offered.rs:546
+msgid "Penguin Mail cannot read {provider}'s contacts over JMAP yet."
+msgstr "Penguin Mail 尚無法透過 JMAP 讀取 {provider} 的聯絡人。"
+
+#: client/src/offered.rs:549
+msgid "Penguin Mail cannot change {provider}'s rules over JMAP yet."
+msgstr "Penguin Mail 尚無法透過 JMAP 變更 {provider} 的規則。"
+
+#: client/src/offered.rs:552
+msgid "Penguin Mail cannot change {provider}'s automatic reply over JMAP yet."
+msgstr "Penguin Mail 尚無法透過 JMAP 變更 {provider} 的自動回覆。"
+
+#: client/src/offered.rs:554
+msgid "{provider} has no calendar that other apps can reach."
+msgstr "{provider} 沒有其他程式可存取的行事曆。"
+
+#: client/src/offered.rs:556
+msgid "{provider} keeps no contacts that other apps can reach."
+msgstr "{provider} 沒有其他程式可存取的聯絡人。"
+
+#: client/src/offered.rs:558
+msgid "{provider} has no rules that other apps can change."
+msgstr "{provider} 沒有其他程式可變更的規則。"
+
+#: client/src/offered.rs:560
+msgid "{provider} has no automatic reply that other apps can change."
+msgstr "{provider} 沒有其他程式可變更的自動回覆。"
+
+#: client/src/offered.rs:563
+msgid "{provider} cannot delete mail for good. Delete moves it to the Trash."
+msgstr "{provider} 無法永久刪除郵件。[刪除] 會將郵件移至 [垃圾桶]。"
+
+#: client/src/offered.rs:565
+msgid "{provider} does not sort the inbox into categories."
+msgstr "{provider} 不會將收件匣分成類別。"
+
+#. Translators: Gmail and gmail.com are names; keep them as they are.
+#: client/src/offered.rs:579
+msgid "Your Gmail filters still run. Change them on gmail.com."
+msgstr "您的 Gmail 篩選器仍在運作。請在 gmail.com 上變更。"
+
+#. Translators: gmail.com is a name; keep it as it is.
+#: client/src/offered.rs:585
+msgid "Set your automatic reply on gmail.com."
+msgstr "請在 gmail.com 上設定自動回覆。"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/offered.rs:591
+msgid "Open Gmail Filters"
+msgstr "開啟 Gmail 篩選器"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/offered.rs:597
+msgid "Open Gmail Settings"
+msgstr "開啟 Gmail 設定"
+
+#: client/src/offered.rs:693
+msgid ""
+"{provider} does not let an API token change the automatic reply. Sign in "
+"again through the browser to change it here."
+msgstr ""
+"{provider} 不允許 API 權杖變更自動回覆。請透過瀏覽器重新登入，即可在這裡變"
+"更。"
+
+#: client/src/offered.rs:703
+msgid "{address}: {reason}"
+msgstr "{address}：{reason}"
+
+#: client/src/offered.rs:718
+msgid "The server would not hand it over."
+msgstr "伺服器拒絕提供郵件。"
+
+#: client/src/offered.rs:720
+msgid "The message is larger than Penguin Mail downloads."
+msgstr "郵件超過 Penguin Mail 的下載大小上限。"
+
+#: client/src/offered.rs:723
+msgid "Penguin Mail could not read the server's answer."
+msgstr "Penguin Mail 無法讀取伺服器回應。"
+
+#: client/src/offered.rs:726
+msgid "The connection closed while the message downloaded."
+msgstr "下載郵件時連線中斷。"
+
+#: client/src/offered.rs:732
+msgid "“{subject}” from {sender}: {words}"
+msgstr "「{subject}」，寄件者為 {sender}：{words}"
+
+#: client/src/offered.rs:736
+msgid "“{subject}”: {words}"
+msgstr "「{subject}」：{words}"
+
+#: client/src/offered.rs:740
+msgid "A message from {sender}: {words}"
+msgstr "{sender} 的郵件：{words}"
+
+#: client/src/offered.rs:744
+msgid "Message {number}: {words}"
+msgstr "第 {number} 封郵件：{words}"
+
+#: client/src/offered.rs:760
+msgid ""
+"Removing the account deletes this computer's copy of its mail and the saved "
+"sign-in. Mail still on the server stays there."
+msgstr ""
+"移除帳號會刪除此電腦上的郵件副本與儲存的登入資料。仍在伺服器上的郵件會保留。"
+
+#: client/src/offered.rs:764
+msgid ""
+"Mail already removed from the server exists only on this computer, and "
+"removing the account deletes it with the saved sign-in. Mail still on the "
+"server stays there."
+msgstr ""
+"已從伺服器移除的郵件僅存在此電腦上，移除帳號會連同儲存的登入資料一起刪除。仍"
+"在伺服器上的郵件會保留。"
+
+#: client/src/offered.rs:769
+msgid ""
+"Its calendars and saved sign-in are deleted from this computer. Nothing "
+"changes on the server."
+msgstr "此電腦上的行事曆與儲存的登入資料會刪除。伺服器上的資料不會變更。"
+
+#: client/src/offered.rs:774
+msgid ""
+"Its downloaded mail and saved sign-in are deleted from this computer. "
+"Nothing changes in {provider}."
+msgstr ""
+"此電腦上已下載的郵件與儲存的登入資料會刪除。{provider} 上的資料不會變更。"
+
+#: client/src/offered.rs:788
+msgid ""
+"{count} message waiting in Send Later on the server goes back to Drafts "
+"first."
+msgid_plural ""
+"{count} messages waiting in Send Later on the server go back to Drafts first."
+msgstr[0] "伺服器上「排程傳送」中的 {count} 封郵件會先退回草稿。"
+
+#: client/src/offered.rs:800
+msgid ""
+"Penguin Mail could not call back {count} message waiting on the server. The "
+"server may still send it at its hour."
+msgid_plural ""
+"Penguin Mail could not call back {count} messages waiting on the server. The "
+"server may still send them at their hour."
+msgstr[0] ""
+"Penguin Mail 無法收回伺服器上等待中的 {count} 封郵件。伺服器仍可能在排定時間"
+"寄出。"
+
+#: client/src/offered.rs:815
+msgid ""
+"Mail from {address} is kept only on this computer. To keep a copy, quit "
+"Penguin Mail, then back up this file."
+msgstr ""
+"{address} 的郵件僅儲存在此電腦上。若要保留副本，請結束 Penguin Mail，再備份此"
+"檔案。"
+
+#: client/src/offered.rs:866
+msgid "New mail arrives as it is sent"
+msgstr "新郵件一寄出就會送達"
+
+#: client/src/offered.rs:868
+msgid "{provider} pushes it over JMAP, and you can send from your aliases."
+msgstr "{provider} 會透過 JMAP 即時推送，您也可以用別名寄信。"
+
+#: client/src/offered.rs:874
+msgid "Mail is matched over JMAP"
+msgstr "郵件透過 JMAP 比對"
+
+#: client/src/offered.rs:876
+msgid ""
+"Penguin Mail keeps the mail on this computer and downloads again only the "
+"messages it cannot match."
+msgstr "Penguin Mail 會保留這台電腦上的郵件，只重新下載無法比對的訊息。"
+
+#: client/src/offered.rs:883
+msgid "Name, color and place"
+msgstr "名稱、顏色與位置"
+
+#: client/src/offered.rs:885
+msgid "{address} keeps its spot in the sidebar."
+msgstr "{address} 在側邊欄的位置不變。"
+
+#: client/src/offered.rs:891
+msgid "Your own data"
+msgstr "您自己的資料"
+
+#: client/src/offered.rs:892
+msgid "Reminders, follow-ups, flags, rules, VIPs, signatures and drafts."
+msgstr "提醒、待追蹤、旗標、規則、VIP、簽名與草稿。"
+
+#: client/src/offered.rs:898
+msgid "Calendars are read again where JMAP serves them"
+msgstr "若 JMAP 提供行事曆，將重新讀取"
+
+#: client/src/offered.rs:901
+msgid ""
+"If {provider} offers calendars over JMAP, Penguin Mail reads them from there."
+msgstr "如果 {provider} 透過 JMAP 提供行事曆，Penguin Mail 會從那裡讀取。"
+
+#: client/src/offered.rs:910
+msgid "Calendar sign-in"
+msgstr "行事曆登入"
+
+#: client/src/offered.rs:911
+msgid "The app password you use for calendars stays as it is."
+msgstr "行事曆使用的應用程式密碼維持不變。"
+
+#: client/src/offered.rs:942
+msgid "Could not switch to JMAP: {reason}"
+msgstr "無法切換至 JMAP：{reason}"
+
+#: client/src/offered.rs:943
+msgid "Your IMAP account is unchanged."
+msgstr "您的 IMAP 帳號維持不變。"
+
+#: client/src/offered.rs:955
+msgid "Something unexpected stopped it."
+msgstr "發生了意外的問題。"
+
+#: client/src/offered.rs:960
+msgid "{provider} does not answer."
+msgstr "{provider} 沒有回應。"
+
+#: client/src/offered.rs:982
+msgid "This account uses JMAP already."
+msgstr "此帳號已在使用 JMAP。"
+
+#: client/src/offered.rs:988
+msgid "{provider} did not accept the token."
+msgstr "{provider} 不接受此權杖。"
+
+#: client/src/offered.rs:989
+msgid "{provider} did not accept the password."
+msgstr "{provider} 不接受此密碼。"
+
+#: client/src/offered.rs:994
+msgid "You can choose Sign In With Browser instead."
+msgstr "您也可以改選 [使用瀏覽器登入]。"
+
+#: client/src/offered.rs:1000
+msgid "{provider} signed in to another account, not {address}."
+msgstr "{provider} 登入的是另一個帳號，而不是 {address}。"
+
+#: client/src/offered.rs:1004
+msgid "The token holds a character that cannot be sent."
+msgstr "權杖含有無法傳送的字元。"
+
+#: client/src/offered.rs:1005
+msgid "The password holds a character that cannot be sent."
+msgstr "密碼含有無法傳送的字元。"
+
+#: client/src/offered.rs:1010
+msgid "{provider} did not give the draft of a message waiting in Send Later."
+msgstr "{provider} 未提供一封等待排程傳送的郵件草稿。"
+
+#: client/src/offered.rs:1016
+msgid "The mail on {provider} kept changing while Penguin Mail matched it."
+msgstr "Penguin Mail 比對期間，{provider} 上的郵件持續變動。"
+
+#: client/src/offered.rs:1042
+msgid "{provider} refused the sign-in in the browser."
+msgstr "{provider} 拒絕了在瀏覽器中的登入。"
+
+#: client/src/offered.rs:1064
+msgid "{address} now uses JMAP"
+msgstr "{address} 現在使用 JMAP"
+
+#: client/src/offered.rs:1068
+msgid ""
+"{address} now uses JMAP. {count} rule is off because its folder is not on "
+"the server."
+msgid_plural ""
+"{address} now uses JMAP. {count} rules are off because their folders are not "
+"on the server."
+msgstr[0] ""
+"{address} 現在使用 JMAP。有 {count} 條規則已停用，因為伺服器上沒有其資料夾。"
+
 #: client/src/open_thread/run/receipt.rs:143
 msgid "Read receipt sent"
 msgstr "已傳送讀取回條"
@@ -12449,6 +11845,226 @@ msgstr "模型未回傳任何可加入郵件的內容。"
 #: client/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "模型無法翻譯此內容：{reason}"
+
+#: client/src/packaging.rs:147
+msgid "Download a new .deb to update"
+msgstr "下載新的 .deb 檔案以更新"
+
+#: client/src/packaging.rs:148
+msgid "Updates come from dnf"
+msgstr "由 dnf 提供更新"
+
+#: client/src/packaging.rs:149
+msgid "Updates come from pacman"
+msgstr "由 pacman 提供更新"
+
+#: client/src/packaging.rs:150
+msgid "Updates come from Flathub"
+msgstr "由 Flathub 提供更新"
+
+#: client/src/packaging.rs:151
+msgid "Updates come from the Snap Store"
+msgstr "由 Snap Store 提供更新"
+
+#: client/src/packaging.rs:152
+msgid "Updates come from Nix"
+msgstr "由 Nix 提供更新"
+
+#: client/src/packaging.rs:153
+msgid "Download a new AppImage to update"
+msgstr "下載新的 AppImage 即可更新"
+
+#: client/src/permission.rs:86
+msgid "Penguin Mail needs permission to change {service} settings"
+msgstr "Penguin Mail 需要權限才能變更 {service} 的設定"
+
+#: client/src/permission.rs:125
+msgid "Allow Changes to {service} Settings"
+msgstr "允許變更 {service} 設定"
+
+#: client/src/permission.rs:129
+msgid ""
+"Penguin Mail needs permission to change {service} settings for {account}. "
+"{company} asks you to confirm in your browser."
+msgstr ""
+"Penguin Mail 需要權限才能變更 {service} 的設定（帳號：{account}）。{company} "
+"會要求在瀏覽器中確認。"
+
+#: client/src/permission.rs:134
+msgid "Allow Penguin Mail to Delete Mail"
+msgstr "允許 Penguin Mail 刪除郵件"
+
+#: client/src/permission.rs:136
+msgid ""
+"Deleting mail for good needs one more permission for {account}. {company} "
+"asks you to confirm in your browser."
+msgstr ""
+"永久刪除郵件需要 {account} 的另一項權限。{company} 會要求在瀏覽器中確認。"
+
+#: client/src/permission.rs:141
+msgid "Allow Penguin Mail to Read Your Contacts"
+msgstr "允許 Penguin Mail 讀取聯絡人"
+
+#: client/src/permission.rs:143
+msgid ""
+"Reading the contacts of {account} needs one more permission. {company} asks "
+"you to confirm in your browser. Names and photos stay on this computer."
+msgstr ""
+"讀取 {account} 的聯絡人需要另一項權限。{company} 會要求在瀏覽器中確認。姓名與"
+"照片會留在此電腦上。"
+
+#: client/src/permission.rs:149
+msgid "Allow Penguin Mail to Change Your Contacts"
+msgstr "允許 Penguin Mail 變更聯絡人"
+
+#: client/src/permission.rs:151
+msgid ""
+"The assistant needs permission to add and change the contacts of {account}. "
+"{company} asks you to confirm in your browser."
+msgstr ""
+"助理需要新增及變更 {account} 聯絡人的權限。{company} 會要求在瀏覽器中確認。"
+
+#: client/src/permission.rs:156 client/src/permission.rs:163
+msgid "Allow Penguin Mail to Use Your Calendar"
+msgstr "允許 Penguin Mail 使用行事曆"
+
+#: client/src/permission.rs:158
+msgid ""
+"The assistant needs permission to read and change events on the calendar for "
+"{account}. {company} asks you to confirm in your browser."
+msgstr ""
+"助理需要讀取及變更 {account} 行事曆活動的權限。{company} 會要求在瀏覽器中確"
+"認。"
+
+#: client/src/permission.rs:165
+msgid ""
+"Your reply went to the organizer as mail. With permission to change events "
+"on the calendar for {account}, the meeting is marked on your own calendar "
+"too. {company} asks you to confirm in your browser."
+msgstr ""
+"已以郵件回覆主辦人。取得變更 {account} 行事曆活動的權限後，也會在自己的行事曆"
+"中標記此會議。{company} 會要求在瀏覽器中確認。"
+
+#: client/src/permission.rs:171
+msgid "Allow Penguin Mail to Manage Your Calendars"
+msgstr "允許 Penguin Mail 管理行事曆"
+
+#: client/src/permission.rs:173
+msgid ""
+"Making, renaming and deleting calendars, and subscribing to one, needs one "
+"more permission for {account}. {company} asks you to confirm in your browser."
+msgstr ""
+"建立、重新命名、刪除及訂閱行事曆需要 {account} 的另一項權限。{company} 會要求"
+"在瀏覽器中確認。"
+
+#: client/src/permission.rs:179
+msgid "Allow Penguin Mail to Add Files to Google Drive"
+msgstr "允許 Penguin Mail 新增檔案至 Google 雲端硬碟"
+
+#: client/src/permission.rs:181
+msgid ""
+"Attaching a file from this computer to an event puts it in Google Drive for "
+"{account}. Penguin Mail can reach only the files it adds there. Google asks "
+"you to confirm in your browser."
+msgstr ""
+"將此電腦上的檔案附加至活動時，會上傳至 {account} 的 Google 雲端硬碟。Penguin "
+"Mail 只能存取自己新增的檔案。Google 會要求在瀏覽器中確認。"
+
+#: client/src/permission.rs:256
+msgid "change {service} settings"
+msgstr "變更 {service} 設定"
+
+#: client/src/permission.rs:259
+msgid "delete mail for good"
+msgstr "永久刪除郵件"
+
+#: client/src/permission.rs:260
+msgid "read contacts"
+msgstr "讀取聯絡人"
+
+#: client/src/permission.rs:261
+msgid "add and change contacts"
+msgstr "新增及變更聯絡人"
+
+#: client/src/permission.rs:262
+msgid "use the calendar"
+msgstr "使用行事曆"
+
+#: client/src/permission.rs:263
+msgid "manage calendars"
+msgstr "管理行事曆"
+
+#: client/src/permission.rs:264
+msgid "add files to Google Drive"
+msgstr "新增檔案至 Google 雲端硬碟"
+
+#: client/src/permission.rs:276
+msgid "Change {service} settings"
+msgstr "變更 {service} 設定"
+
+#: client/src/permission.rs:279
+msgid "Rules and automatic reply"
+msgstr "規則與自動回覆"
+
+#: client/src/permission.rs:282
+msgid "Change Gmail settings"
+msgstr "變更 Gmail 設定"
+
+#: client/src/permission.rs:283
+msgid "Rules, automatic reply, send-as addresses"
+msgstr "規則、自動回覆、寄件別名地址"
+
+#: client/src/permission.rs:286
+msgid "Delete mail for good"
+msgstr "永久刪除郵件"
+
+#: client/src/permission.rs:287
+msgid "Emptying the trash and spam"
+msgstr "清空垃圾桶與垃圾郵件"
+
+#: client/src/permission.rs:290
+msgid "Read contacts"
+msgstr "讀取聯絡人"
+
+#: client/src/permission.rs:291
+msgid "Names and photos as you write"
+msgstr "撰寫時顯示姓名與照片"
+
+#: client/src/permission.rs:294
+msgid "Add and change contacts"
+msgstr "新增及變更聯絡人"
+
+#: client/src/permission.rs:295
+msgid "Saving a sender as a contact"
+msgstr "將寄件者儲存為聯絡人"
+
+#: client/src/permission.rs:298
+msgid "Use the calendar"
+msgstr "使用行事曆"
+
+#: client/src/permission.rs:299
+msgid "Events, invitations, reminders"
+msgstr "活動、邀請、提醒"
+
+#: client/src/permission.rs:302
+msgid "Manage calendars"
+msgstr "管理行事曆"
+
+#: client/src/permission.rs:303
+msgid "New calendars, colors, subscriptions"
+msgstr "新增行事曆、顏色、訂閱"
+
+#: client/src/permission.rs:306
+msgid "Add files to Google Drive"
+msgstr "新增檔案至 Google 雲端硬碟"
+
+#: client/src/permission.rs:307
+msgid "Files attached to events"
+msgstr "活動附件"
+
+#: client/src/permission.rs:331
+msgid "{account} has not allowed Penguin Mail to {missing}"
+msgstr "{account} 尚未允許 Penguin Mail {missing}"
 
 #: client/src/pgp.rs:116
 msgid "Add a recipient whose key gpg holds."
@@ -12939,6 +12555,390 @@ msgstr "{who} 已於 {when} 閱讀"
 #: client/src/render/receipt.rs:113
 msgid "Deleted by {who} without being read"
 msgstr "{who} 未讀即刪除"
+
+#. Translators: Gmail and Penguin Mail are names; keep them as they are.
+#: client/src/route_choice.rs:86
+msgid "Choose how Penguin Mail signs in to Gmail"
+msgstr "選擇 Penguin Mail 登入 Gmail 的方式"
+
+#. Translators: Gmail and Google are names; keep them as they are.
+#: client/src/route_choice.rs:112
+msgid ""
+"Want every Gmail feature? Your own Google project gives you all of them, "
+"free."
+msgstr ""
+"想要 Gmail 的全部功能嗎？使用您自己的 Google 專案即可免費取得全部功能。"
+
+#: client/src/route_choice.rs:135
+msgid "Already signed in on this computer"
+msgstr "已在這台電腦上登入"
+
+#: client/src/route_choice.rs:137 client/src/route_choice.rs:149
+msgid "Quick. Mail, calendar and contacts."
+msgstr "快速。郵件、行事曆和聯絡人。"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/route_choice.rs:147
+msgid "Use a password from Google"
+msgstr "使用 Google 的密碼"
+
+#: client/src/route_choice.rs:151
+msgid "Quickest. About 2 minutes"
+msgstr "最快。約 2 分鐘"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/route_choice.rs:163
+msgid "Every Gmail feature, with the project you set up before."
+msgstr "使用你之前設定的專案，享有 Gmail 的所有功能。"
+
+#: client/src/route_choice.rs:172
+msgid "Set up a different project"
+msgstr "設定另一個專案"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/route_choice.rs:178
+msgid "Every Gmail feature, on any computer. About 10 minutes, once."
+msgstr "全部 Gmail 功能，可在任何電腦上使用。約 10 分鐘，只需一次。"
+
+#: client/src/rules.rs:13
+msgid "These rules run on this computer while Penguin Mail is open."
+msgstr "Penguin Mail 開啟時，會在此電腦上執行這些規則。"
+
+#: client/src/rules.rs:17
+msgid ""
+"{provider} runs these on new mail as it arrives, even when this computer is "
+"off."
+msgstr "新郵件送達時，{provider} 就會執行這些規則，即使此電腦已關機也一樣。"
+
+#: client/src/rules.rs:29
+msgid "A rule moves, labels or marks mail from a sender or with a subject."
+msgstr "規則會移動、加上標籤或標示來自某位寄件者或含有某個主旨的郵件。"
+
+#: client/src/rules.rs:37
+msgid "{provider} is not answering. Changes wait here and go out when it does."
+msgstr "{provider} 未回應。變更會保留在此處，待伺服器回應後送出。"
+
+#: client/src/rules.rs:219
+msgid "From {address}"
+msgstr "寄件者為 {address}"
+
+#: client/src/rules.rs:222
+msgid "To {address}"
+msgstr "收件者為 {address}"
+
+#: client/src/rules.rs:226
+msgid "Subject has “{words}”"
+msgstr "主旨包含「{words}」"
+
+#: client/src/rules.rs:231
+msgid "Has “{words}”"
+msgstr "包含「{words}」"
+
+#: client/src/rules.rs:235
+msgid "Doesn't have “{words}”"
+msgstr "不包含「{words}」"
+
+#: client/src/rules.rs:240
+msgid "Has an attachment"
+msgstr "有附件"
+
+#: client/src/rules.rs:245
+msgid "Smaller than {size}"
+msgstr "小於 {size}"
+
+#: client/src/rules.rs:246
+msgid "Larger than {size}"
+msgstr "大於 {size}"
+
+#: client/src/rules.rs:251
+msgid "All mail"
+msgstr "所有郵件"
+
+#: client/src/rules.rs:271
+msgid "Delete it"
+msgstr "刪除郵件"
+
+#: client/src/rules.rs:278
+msgid "Apply {label}"
+msgstr "套用 {label}"
+
+#: client/src/rules.rs:284
+msgid "Star it"
+msgstr "加上星號"
+
+#: client/src/rules.rs:287
+msgid "Mark as read"
+msgstr "標示為已讀"
+
+#: client/src/rules.rs:290
+msgid "Mark as important"
+msgstr "標示為重要"
+
+#: client/src/rules.rs:293
+msgid "Never mark as important"
+msgstr "一律不標示為重要"
+
+#: client/src/rules.rs:296
+msgid "Never send to Spam"
+msgstr "一律不移至垃圾郵件"
+
+#: client/src/rules.rs:299
+msgid "Forward to {address}"
+msgstr "轉寄至 {address}"
+
+#: client/src/rules.rs:302
+msgid "Nothing"
+msgstr "無"
+
+#: client/src/search.rs:33
+msgid "Subject contains “{words}”"
+msgstr "主旨包含「{words}」"
+
+#: client/src/search.rs:40
+msgid "From {person}"
+msgstr "寄件者為 {person}"
+
+#: client/src/search.rs:47
+msgid "To {person}"
+msgstr "收件者為 {person}"
+
+#: client/src/search.rs:70
+msgid "In {label}"
+msgstr "位於 {label}"
+
+#: client/src/servers.rs:26
+msgid "Not found"
+msgstr "找不到"
+
+#: client/src/servers.rs:29
+msgid "Found at {host}. Use it?"
+msgstr "在 {host} 找到。是否使用？"
+
+#: client/src/servers.rs:36
+msgid "{host} refused the login: {reason}"
+msgstr "{host} 拒絕登入：{reason}"
+
+#: client/src/servers.rs:69
+msgid "Rules"
+msgstr "規則"
+
+#: client/src/settings/mod.rs:252
+msgid "Local Server"
+msgstr "本機伺服器"
+
+#: client/src/settings/mod.rs:253
+msgid "Anthropic API"
+msgstr "Anthropic API"
+
+#: client/src/settings/mod.rs:254
+msgid "Claude Subscription"
+msgstr "Claude 訂閱"
+
+#. The assistant's running label says "Unsubscribing" too, and
+#. means the act rather than the feature, which Portuguese
+#. words differently.
+#: client/src/settings/mod.rs:284
+msgctxt "ai feature"
+msgid "Unsubscribing"
+msgstr "取消訂閱"
+
+#: client/src/settings/mod.rs:290
+msgid "Answers questions and acts on your mail"
+msgstr "回答問題並處理郵件"
+
+#: client/src/settings/mod.rs:291
+msgid "Translates a message when you ask"
+msgstr "依要求翻譯郵件"
+
+#: client/src/settings/mod.rs:293
+msgid "Reads a newsletter's unsubscribe page when the rules cannot"
+msgstr "規則無法處理時，讀取電子報的取消訂閱頁面"
+
+#: client/src/settings/mod.rs:331
+msgid "Same as the Assistant"
+msgstr "與助理相同"
+
+#: client/src/settings/mod.rs:461
+msgid "Claude's own only"
+msgstr "僅限 Claude 內建搜尋"
+
+#: client/src/settings/mod.rs:462
+msgid "Brave Search"
+msgstr "Brave Search"
+
+#: client/src/settings/mod.rs:463
+msgid "SearXNG"
+msgstr "SearXNG"
+
+#: client/src/settings/mod.rs:464
+msgid "Keenable"
+msgstr "Keenable"
+
+#: client/src/settings/mod.rs:675
+msgid "Rich text"
+msgstr "富文字"
+
+#: client/src/settings/mod.rs:676
+msgid "Markdown"
+msgstr "Markdown"
+
+#: client/src/settings/mod.rs:718
+msgid "12-hour (AM/PM)"
+msgstr "12 小時制（AM/PM）"
+
+#: client/src/settings/mod.rs:719
+msgid "24-hour"
+msgstr "24 小時制"
+
+#: client/src/settings/mod.rs:757
+msgid "When opened"
+msgstr "開啟時"
+
+#: client/src/settings/mod.rs:758
+msgid "After 2 seconds"
+msgstr "2 秒後"
+
+#: client/src/settings/mod.rs:759
+msgid "Only when I choose"
+msgstr "僅在手動選擇時"
+
+#: client/src/settings/mod.rs:775 client/src/settings/mod.rs:793
+msgid "Ask each time"
+msgstr "每次詢問"
+
+#: client/src/settings/mod.rs:776
+msgid "Always load"
+msgstr "一律載入"
+
+#: client/src/settings/mod.rs:794
+msgid "Never ask"
+msgstr "永不詢問"
+
+#: client/src/settings/mod.rs:821
+msgid "No Preview"
+msgstr "不顯示預覽"
+
+#: client/src/settings/mod.rs:822
+msgid "1 Line"
+msgstr "1 行"
+
+#: client/src/settings/mod.rs:823
+msgid "2 Lines"
+msgstr "2 行"
+
+#: client/src/settings/mod.rs:850
+msgid "Short (80 Characters)"
+msgstr "簡短（80 個字元）"
+
+#: client/src/settings/mod.rs:851
+msgid "Medium (140 Characters)"
+msgstr "中等（140 個字元）"
+
+#: client/src/settings/mod.rs:852
+msgid "Long (280 Characters)"
+msgstr "較長（280 個字元）"
+
+#: client/src/settings/mod.rs:886
+msgid "Small"
+msgstr "小"
+
+#: client/src/settings/mod.rs:887
+msgid "Default"
+msgstr "預設"
+
+#: client/src/settings/mod.rs:888
+msgid "Large"
+msgstr "大"
+
+#: client/src/settings/mod.rs:889
+msgid "Larger"
+msgstr "更大"
+
+#: client/src/settings/mod.rs:927
+msgid "5 seconds"
+msgstr "5 秒"
+
+#: client/src/settings/mod.rs:928
+msgid "10 seconds"
+msgstr "10 秒"
+
+#: client/src/settings/mod.rs:929
+msgid "20 seconds"
+msgstr "20 秒"
+
+#: client/src/settings/mod.rs:930
+msgid "30 seconds"
+msgstr "30 秒"
+
+#: client/src/settings/mod.rs:947
+msgid "Follow system"
+msgstr "跟隨系統"
+
+#: client/src/settings/mod.rs:948
+msgid "Light"
+msgstr "淺色"
+
+#: client/src/settings/mod.rs:949
+msgid "Dark"
+msgstr "深色"
+
+#: client/src/settings/mod.rs:985
+msgid "Every second"
+msgid_plural "Every {count} seconds"
+msgstr[0] "每 {count} 秒"
+
+#: client/src/settings/mod.rs:993
+msgid "Every minute"
+msgid_plural "Every {count} minutes"
+msgstr[0] "每 {count} 分鐘"
+
+#: client/src/settings/mod.rs:1010
+msgid "2 weeks"
+msgstr "2 週"
+
+#: client/src/settings/mod.rs:1011
+msgid "30 days"
+msgstr "30 天"
+
+#: client/src/settings/mod.rs:1012
+msgid "90 days"
+msgstr "90 天"
+
+#: client/src/settings/mod.rs:1013
+msgid "1 year"
+msgstr "1 年"
+
+#: client/src/settings/mod.rs:1014
+msgid "2 years"
+msgstr "2 年"
+
+#: client/src/settings/mod.rs:1015
+msgid "5 years"
+msgstr "5 年"
+
+#: client/src/settings/mod.rs:1037
+msgid ""
+"Every message stays on this computer. A large account takes a lot of disk "
+"space and memory, and its older mail downloads in the background."
+msgstr ""
+"每封郵件都會保留在此電腦上。大型帳號會占用大量磁碟空間和記憶體，較舊的郵件會"
+"在背景下載。"
+
+#: client/src/settings/mod.rs:1039
+msgid "Everything in your inbox stays too, and older mail remains searchable"
+msgstr "收件匣中的所有郵件也會保留，較舊的郵件仍可搜尋"
+
+#: client/src/settings/mod.rs:1046
+msgid "256 MB"
+msgstr "256 MB"
+
+#: client/src/settings/mod.rs:1047
+msgid "1 GB"
+msgstr "1 GB"
+
+#: client/src/settings/mod.rs:1048
+msgid "4 GB"
+msgstr "4 GB"
 
 #: client/src/smime.rs:92
 msgid "Add a recipient whose certificate gpgsm trusts."
