@@ -120,6 +120,12 @@ pub enum Change {
         calendar: String,
         muted: bool,
     },
+    /// Stops the notifications for new mail in one account's Inbox, or
+    /// turns them back on.
+    InboxMuted {
+        account: AccountId,
+        muted: bool,
+    },
     /// Folds the old one switch for every account into the per-account
     /// list: all of `emails` when it was on.
     AllContacts(Vec<String>),
@@ -409,6 +415,12 @@ impl Change {
                 settings.muted_calendars.retain(|k| *k != key);
                 if muted {
                     settings.muted_calendars.push(key);
+                }
+            }
+            Change::InboxMuted { account, muted } => {
+                settings.muted_inboxes.retain(|a| *a != account);
+                if muted {
+                    settings.muted_inboxes.push(account);
                 }
             }
             Change::Signature { email, text } => settings.set_signature(&email, &text),
@@ -728,6 +740,7 @@ settable! {
         last_calendar_account,
         folded_calendar_accounts,
         muted_calendars,
+        muted_inboxes,
         toolbar,
         sidebar,
         // How the assistant's pane lays out its own turns belongs with the
@@ -1036,6 +1049,7 @@ impl Effects {
             last_calendar_account,
             folded_calendar_accounts,
             muted_calendars,
+            muted_inboxes,
         } = after;
         // These leave the window as it is. The flag colour, the delay before
         // Send commits, and the rest are read when they are needed, so
@@ -1134,6 +1148,7 @@ impl Effects {
                         || *sidebar != before.sidebar
                         || *account_order != before.account_order
                         || *account_names != before.account_names
+                        || *muted_inboxes != before.muted_inboxes
                 }
                 Effect::RowColors => colors_changed,
                 Effect::RowAppearance => {
@@ -1644,6 +1659,31 @@ mod tests {
         }
         .apply_to(&mut settings);
         assert!(settings.muted_calendars.is_empty());
+    }
+
+    #[test]
+    fn muting_an_inbox_is_remembered_once_saved_and_turned_back_on() {
+        let mut settings = Settings::default();
+        let effects = Change::InboxMuted {
+            account: 3,
+            muted: true,
+        }
+        .apply(&mut settings);
+        assert_eq!(effects.iter().collect::<Vec<_>>(), vec![Effect::Accounts]);
+        Change::InboxMuted {
+            account: 3,
+            muted: true,
+        }
+        .apply_to(&mut settings);
+        assert_eq!(settings.muted_inboxes, vec![3]);
+        let saved: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(saved.muted_inboxes, vec![3]);
+        Change::InboxMuted {
+            account: 3,
+            muted: false,
+        }
+        .apply_to(&mut settings);
+        assert!(settings.muted_inboxes.is_empty());
     }
 
     #[test]
