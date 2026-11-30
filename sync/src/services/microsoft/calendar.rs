@@ -320,7 +320,7 @@ impl<G: GraphApi> Microsoft<G> {
         model::Event {
             calendar: calendar.to_string(),
             id: e.id.clone(),
-            uid: e.ical_uid.clone().unwrap_or_default(),
+            uid: e.uid().unwrap_or_default().to_string(),
             etag: e.etag.clone().unwrap_or_default(),
             start,
             end,
@@ -455,6 +455,9 @@ impl<G: GraphApi> Microsoft<G> {
         }
         if create {
             body["transactionId"] = json!(event.id);
+            if !event.uid.is_empty() {
+                body["singleValueExtendedProperties"] = mailrs_graph::uid_property(&event.uid);
+            }
         }
         Ok(body)
     }

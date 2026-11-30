@@ -252,7 +252,9 @@ pub(super) fn events_by_uid(
     }
     Ok(s.events
         .values()
-        .filter(|(on, e)| on == calendar && e.ical_uid.as_deref() == Some(uid))
+        .filter(|(on, e)| {
+            on == calendar && (e.ical_uid.as_deref() == Some(uid) || e.uid() == Some(uid))
+        })
         .map(|(_, e)| e)
         .cloned()
         .collect())
@@ -283,6 +285,8 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         ..GraphEvent::default()
     };
     read_body(&mut event, body);
+    event.single_value_extended_properties =
+        serde_json::from_value(body["singleValueExtendedProperties"].clone()).ok();
     tagged(s, &mut event);
     if let Some(t) = transaction {
         s.transactions.insert(t.to_string(), id.clone());
