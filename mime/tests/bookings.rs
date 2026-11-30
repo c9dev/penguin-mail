@@ -511,19 +511,16 @@ fn each_providers_real_header_verifies_on_its_own_account_and_nowhere_else() {
         Provider::Imap,
         Some("imap.example.org")
     ));
-    // Microsoft's header has no authserv-id.
-    assert!(verifies_on("code-microsoft", Provider::Microsoft, None));
-    assert!(verifies_on(
-        "code-microsoft",
-        Provider::Imap,
-        Some("outlook.office365.com")
-    ));
-    assert!(!verifies_on("code-microsoft", Provider::Gmail, None));
-    assert!(!verifies_on(
-        "code-microsoft",
-        Provider::Imap,
-        Some("imap.example.org")
-    ));
+    // Exchange Online writes `mx.microsoft.com 1`, as the live Outlook check
+    // showed; a header with no authserv-id is accepted on Microsoft hosts too.
+    for shape in ["code-microsoft", "code-microsoft-keyless"] {
+        assert!(verifies_on(shape, Provider::Microsoft, None), "{shape}");
+        let outlook = Some("outlook.office365.com");
+        assert!(verifies_on(shape, Provider::Imap, outlook), "{shape}");
+        assert!(!verifies_on(shape, Provider::Gmail, None), "{shape}");
+        let other = Some("imap.example.org");
+        assert!(!verifies_on(shape, Provider::Imap, other), "{shape}");
+    }
     // Fastmail's authserv-id is under messagingengine.com.
     assert!(verifies_on(
         "code-fastmail",

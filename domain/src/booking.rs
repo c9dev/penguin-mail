@@ -743,6 +743,9 @@ pub fn verified(
             match (host.as_deref(), server.as_deref()) {
                 (Some(host), Some(server)) => {
                     host == server
+                        // Microsoft's own servers write `mx.microsoft.com 1`
+                        // whatever the host an IMAP account connects to.
+                        || (KEYLESS.contains(&host) && KEYLESS.contains(&server))
                         || PAIRS
                             .iter()
                             .any(|(known, names)| *known == host && names.contains(&server))
@@ -774,11 +777,13 @@ mod verified_tests {
     fn each_provider_trusts_its_own_shape_and_nothing_else() {
         let gmail = auth(Some("mx.google.com"), "example.com");
         let keyless = auth(None, "example.com");
+        // What Exchange Online writes: `mx.microsoft.com 1; ...`.
+        let microsoft = auth(Some("mx.microsoft.com"), "example.com");
         let fastmail = auth(Some("mx6.messagingengine.com"), "example.com");
         let own = auth(Some("mail.example.net"), "example.com");
         let icloud = auth(Some("mx.icloud.com"), "example.com");
         // (provider, host, header, should verify)
-        let table: [(Provider, Option<&str>, &Authentication, bool); 18] = [
+        let table: [(Provider, Option<&str>, &Authentication, bool); 20] = [
             (Provider::Gmail, None, &gmail, true),
             (Provider::Gmail, None, &keyless, false),
             (
@@ -788,6 +793,13 @@ mod verified_tests {
                 false,
             ),
             (Provider::Microsoft, None, &keyless, true),
+            (Provider::Microsoft, None, &microsoft, true),
+            (
+                Provider::Imap,
+                Some("outlook.office365.com"),
+                &microsoft,
+                true,
+            ),
             (
                 Provider::Imap,
                 Some("outlook.office365.com"),

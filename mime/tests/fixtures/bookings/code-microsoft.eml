@@ -1,4 +1,4 @@
-Authentication-Results: spf=pass (sender IP is 1.2.3.4) smtp.mailfrom=accounts.exampleid.example; dkim=pass (signature was verified) header.d=accounts.exampleid.example;dmarc=pass action=none header.from=accounts.exampleid.example;compauth=pass reason=100
+Authentication-Results: mx.microsoft.com 1; spf=pass (sender IP is 1.2.3.4) smtp.mailfrom=accounts.exampleid.example; dkim=pass (signature was verified) header.d=accounts.exampleid.example;dmarc=pass action=none header.from=accounts.exampleid.example;compauth=pass reason=100
 From: No-Reply <no-reply@accounts.exampleid.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your verification code
