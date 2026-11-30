@@ -69,7 +69,7 @@ fn an_imap_account_offers_mail_alone() {
             focus_time: false,
             declines: false,
             masked_email: false,
-            label_colors: false,
+            label_colors: true,
         }
     );
 }
@@ -495,7 +495,10 @@ async fn a_folder_colour_stays_on_this_computer() {
     h.sync.set_label_color("Trips", color).await.unwrap();
     let green = Some("#16a766".to_string());
     let trips = |colors: &[(String, Option<String>)]| {
-        colors.iter().find(|(id, _)| id == "Trips").map(|(_, c)| c.clone())
+        colors
+            .iter()
+            .find(|(id, _)| id == "Trips")
+            .map(|(_, c)| c.clone())
     };
     assert_eq!(trips(&colors(&h).await), Some(green.clone()));
 

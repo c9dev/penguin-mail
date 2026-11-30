@@ -769,7 +769,12 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             trim_edit(&mut body, event, &current, &self.settings().address);
             self.graph().update_event(&event.id, &body, etag).await
         };
-        Ok(self.event_of(&written.map_err(|e| self.service(e))?, calendar))
+        let mut made = self.event_of(&written.map_err(|e| self.service(e))?, calendar);
+        // Graph's answer to a create names its own UID, not the one kept.
+        if create && !event.uid.is_empty() {
+            made.uid.clone_from(&event.uid);
+        }
+        Ok(made)
     }
 
     async fn remove_event(
@@ -813,7 +818,11 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
                 .create_event(&event.calendar, &body)
                 .await
                 .map_err(|e| self.service(e))?;
-            return Ok(self.event_of(&made, &event.calendar));
+            let mut made = self.event_of(&made, &event.calendar);
+            if !event.uid.is_empty() {
+                made.uid.clone_from(&event.uid);
+            }
+            return Ok(made);
         };
         if known.recurrence.is_some() && event.rules.is_empty() {
             return Ok(self.event_of(&known, &calendar));

@@ -16,8 +16,8 @@ use mailrs_domain::{
 };
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction, View,
-    Withheld,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction,
+    View, Withheld,
 };
 
 use super::add_account::{Done, Opening, OwnStart};

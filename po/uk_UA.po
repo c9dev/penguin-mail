@@ -14529,23 +14529,23 @@ msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr ""
 "Правило на цьому комп'ютері переслало вкладене повідомлення від {address}."
 
-#: sync/src/services/caldav.rs:640
+#: sync/src/services/caldav.rs:649
 msgid "An event needs an ID to be imported."
 msgstr "Щоб імпортувати подію, вона повинна мати ідентифікатор."
 
-#: sync/src/services/caldav.rs:699
+#: sync/src/services/caldav.rs:708
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Календар CalDAV не може зберігати вкладені файли."
 
-#: sync/src/services/caldav.rs:705
+#: sync/src/services/caldav.rs:714
 msgid "A CalDAV calendar has no files to share."
 msgstr "Календар CalDAV не має файлів для спільного доступу."
 
-#: sync/src/services/caldav.rs:761
+#: sync/src/services/caldav.rs:770
 msgid "You are not a guest of this event."
 msgstr "Ви не є гостем цієї події."
 
-#: sync/src/services/caldav.rs:770
+#: sync/src/services/caldav.rs:779
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail не може змінювати список календарів сервера CalDAV."
 
@@ -14647,15 +14647,15 @@ msgstr "статус"
 msgid "The server kept the event but did not say its id."
 msgstr "Сервер зберіг подію, але не повідомив її ідентифікатор."
 
-#: sync/src/services/jmap/calendar.rs:1119
+#: sync/src/services/jmap/calendar.rs:1123
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr "Penguin Mail не може вкладати файли в події цього календаря JMAP."
 
-#: sync/src/services/jmap/calendar.rs:1125
+#: sync/src/services/jmap/calendar.rs:1129
 msgid "This JMAP calendar has no files to share."
 msgstr "Цей календар JMAP не має файлів для спільного доступу."
 
-#: sync/src/services/jmap/calendar.rs:1263
+#: sync/src/services/jmap/calendar.rs:1267
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail не може змінювати список календарів сервера JMAP."
 
@@ -14769,31 +14769,31 @@ msgstr "Це правило лише для читання, тому Penguin Mai
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook не може повторювати подію таким чином."
 
-#: sync/src/services/microsoft/calendar.rs:840
+#: sync/src/services/microsoft/calendar.rs:849
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook не може вкласти файл у подію."
 
-#: sync/src/services/microsoft/calendar.rs:845
+#: sync/src/services/microsoft/calendar.rs:854
 msgid "Outlook has no files to share."
 msgstr "Outlook не має файлів для спільного доступу."
 
-#: sync/src/services/microsoft/calendar.rs:855
+#: sync/src/services/microsoft/calendar.rs:864
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook не може перемістити подію до іншого календаря."
 
-#: sync/src/services/microsoft/calendar.rs:913
+#: sync/src/services/microsoft/calendar.rs:922
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook не може прибрати календар зі списку."
 
-#: sync/src/services/microsoft/calendar.rs:918
+#: sync/src/services/microsoft/calendar.rs:927
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook не може сховати календар на всіх ваших пристроях."
 
-#: sync/src/services/microsoft/calendar.rs:923
+#: sync/src/services/microsoft/calendar.rs:932
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook не може підписатися на календар за його адресою."
 
-#: sync/src/services/microsoft/calendar.rs:927
+#: sync/src/services/microsoft/calendar.rs:936
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook не має інших календарів для додавання."
 

@@ -1189,11 +1189,13 @@ pub async fn jmap_signed_in(
     let old_grant = old_token
         .zip(old_client)
         .filter(|(token, _)| *token != secret_kept)
-        .map(|(refresh_token, (session_url, client_id))| crate::JmapGrant {
-            session_url,
-            client_id,
-            refresh_token,
-        });
+        .map(
+            |(refresh_token, (session_url, client_id))| crate::JmapGrant {
+                session_url,
+                client_id,
+                refresh_token,
+            },
+        );
     let account = db
         .read(move |c| accounts::account_by_email(c, &address))
         .await?

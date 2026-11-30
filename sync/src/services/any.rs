@@ -620,6 +620,10 @@ impl CalendarService for AnyCalendar {
         forward_dav!(AnyCalendar, self, import_event(event))
     }
 
+    async fn holds_uid(&self, calendar: &str, uid: &str) -> Result<bool, BackendError> {
+        forward_dav!(AnyCalendar, self, holds_uid(calendar, uid))
+    }
+
     async fn upload_attachment(
         &self,
         file: &model::Attachment,

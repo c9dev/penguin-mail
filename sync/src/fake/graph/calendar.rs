@@ -253,10 +253,21 @@ pub(super) fn events_by_uid(
     Ok(s.events
         .values()
         .filter(|(on, e)| {
-            on == calendar && (e.ical_uid.as_deref() == Some(uid) || e.uid() == Some(uid))
+            on == calendar
+                && (e.ical_uid.as_deref() == Some(uid)
+                    || s.file_uids.get(&e.id).map(String::as_str) == Some(uid))
         })
-        .map(|(_, e)| e)
-        .cloned()
+        .map(|(_, e)| {
+            let mut e = e.clone();
+            // The call expands the property, as the real one does.
+            e.single_value_extended_properties = s.file_uids.get(&e.id).map(|value| {
+                vec![mailrs_graph::ExtendedProperty {
+                    id: mailrs_graph::EVENT_UID_ID.into(),
+                    value: value.clone(),
+                }]
+            });
+            e
+        })
         .collect())
 }
 
@@ -285,8 +296,9 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         ..GraphEvent::default()
     };
     read_body(&mut event, body);
-    event.single_value_extended_properties =
-        serde_json::from_value(body["singleValueExtendedProperties"].clone()).ok();
+    if let Some(uid) = body["singleValueExtendedProperties"][0]["value"].as_str() {
+        s.file_uids.insert(id.clone(), uid.to_string());
+    }
     tagged(s, &mut event);
     if let Some(t) = transaction {
         s.transactions.insert(t.to_string(), id.clone());

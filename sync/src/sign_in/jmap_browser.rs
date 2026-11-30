@@ -741,7 +741,10 @@ mod tests {
             dav_password: None,
             signed_as: SignedAs::address("alias@fastmail.com"),
         };
-        let held = jmap_signed_in(&db, &reach.secrets, token, 1).await.unwrap().0;
+        let held = jmap_signed_in(&db, &reach.secrets, token, 1)
+            .await
+            .unwrap()
+            .0;
         let server = FakeServer::answering("client", vec![tokens("r1")]);
         let pages = Arc::new(Mutex::new(Vec::new()));
         let signed = sign_in_as(&server, &reach, &session_url, &pages, "alias@fastmail.com")

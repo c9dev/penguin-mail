@@ -740,7 +740,10 @@ impl SectionsReader {
     }
 
     /// The UID and attributes of a FETCH answer about one of the UIDs.
-    fn answer<'r, 'a>(&self, response: &'r Response<'a>) -> Option<(u32, &'r [AttributeValue<'a>])> {
+    fn answer<'r, 'a>(
+        &self,
+        response: &'r Response<'a>,
+    ) -> Option<(u32, &'r [AttributeValue<'a>])> {
         let Response::Fetch(_, attributes) = response else {
             return None;
         };
@@ -748,7 +751,9 @@ impl SectionsReader {
             AttributeValue::Uid(uid) => Some(*uid),
             _ => None,
         })?;
-        self.uids.contains(uid).then_some((uid, attributes.as_slice()))
+        self.uids
+            .contains(uid)
+            .then_some((uid, attributes.as_slice()))
     }
 }
 
@@ -1856,7 +1861,10 @@ pub(crate) mod tests {
         // The fastest of three runs leaves out a pause from another test.
         let fastest = |count| (0..3).map(|_| read(count).0).min().unwrap();
         let (small, big) = (fastest(25_000), fastest(100_000));
-        assert!(big < small * 10, "{small:?} for 25,000, {big:?} for 100,000");
+        assert!(
+            big < small * 10,
+            "{small:?} for 25,000, {big:?} for 100,000"
+        );
         let uids = read(100_000).1;
         assert_eq!(uids.len(), 100_000);
         assert_eq!(uids.first(), Some(&1));
