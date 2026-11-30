@@ -16,11 +16,13 @@ use mailrs_store::outbox::Queued;
 use mailrs_sync::{Posted, now_millis};
 
 use super::{App, Signature};
-use crate::compose::{Built, Draft, SendWhen, build, build_protected, new_message_id, off_thread};
-use crate::protection::{self, Addressees, Standard};
 use crate::ui::window::Notice;
 use crate::unsubscribe::RequestSent;
+use mailrs_client::compose::{
+    Built, Draft, SendWhen, build, build_protected, new_message_id, off_thread,
+};
 use mailrs_client::format::future_date;
+use mailrs_client::protection::{self, Addressees, Standard};
 use mailrs_domain::translate::{fill, gettext};
 
 /// How often the scheduler looks for messages that are due.
@@ -118,19 +120,18 @@ impl App {
         if let Some(identity) = alias {
             draft.from = identity.address;
         }
-        let draft = crate::compose::request_draft(draft, to, subject, body)?;
+        let draft = mailrs_client::compose::request_draft(draft, to, subject, body)?;
         // Plain text, built here rather than through `raw_for`: the words
         // are the list's, and the composer's path would read them as
         // Markdown and send an HTML part beside them.
-        let message_id = crate::compose::new_message_id(&draft.from.email);
-        let raw = crate::compose::build_request(&draft, now_millis() / 1000, &message_id).map_err(
-            |err| {
-                fill(
-                    &gettext("Could not build the message: {reason}"),
-                    &[("reason", &err)],
-                )
-            },
-        )?;
+        let message_id = mailrs_client::compose::new_message_id(&draft.from.email);
+        let raw = mailrs_client::compose::build_request(&draft, now_millis() / 1000, &message_id)
+            .map_err(|err| {
+            fill(
+                &gettext("Could not build the message: {reason}"),
+                &[("reason", &err)],
+            )
+        })?;
         let outbox = self.core.outbox();
         let message = queued(&draft, raw, now_millis());
         let posted = self

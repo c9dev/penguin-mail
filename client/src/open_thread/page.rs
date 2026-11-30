@@ -31,13 +31,11 @@ use chrono::NaiveDate;
 use mailrs_domain::{AccountId, MessageBody, MessageMeta};
 
 use super::OpenThread;
+use crate::inline;
+use crate::quoted;
+use crate::render::{self, BodyState, Face, Head, MessageView, Receipt, Sanitized, TAIL, Theme};
+use crate::sanitize::sanitize_html;
 use crate::translation::{Body, Prose};
-use mailrs_client::inline;
-use mailrs_client::quoted;
-use mailrs_client::render::{
-    self, BodyState, Face, Head, MessageView, Receipt, Sanitized, TAIL, Theme,
-};
-use mailrs_client::sanitize::sanitize_html;
 
 /// A message body after cleaning, with the body and the version of its
 /// pictures it was made from, and what three scans of the cleaned HTML
@@ -805,7 +803,7 @@ fn html_of(body: &MessageBody) -> Option<&str> {
 mod tests {
     use super::{Article, Cleaned, Page};
     use crate::open_thread::OpenThread;
-    use mailrs_client::render::Theme;
+    use crate::render::Theme;
     use mailrs_domain::{Address, MessageBody, MessageMeta, Target};
     use std::collections::HashMap;
     use std::rc::Rc;
@@ -1362,7 +1360,7 @@ mod tests {
 mod measure {
     use super::Page;
     use crate::open_thread::OpenThread;
-    use mailrs_client::render::Theme;
+    use crate::render::Theme;
     use mailrs_domain::{Address, MessageBody, MessageMeta, Target};
     use std::collections::HashMap;
     use std::rc::Rc;

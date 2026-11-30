@@ -11,7 +11,7 @@ use mailrs_domain::{AccountId, Address, FlagColor, MessageBody, MessageMeta, Rol
 
 use crate::protection::run::{Claimed, Installed};
 use crate::protection::{self, Engine, Mark};
-use crate::translation::{Body, Language, Prose, Translation};
+use crate::translation::{Body, Language, Prose};
 
 mod inline;
 pub mod loose;
@@ -20,12 +20,34 @@ pub mod queued;
 mod receipt;
 pub mod run;
 
-pub use loose::{Loose, Origin, Parsed, loose_id};
-use mailrs_client::inline::InlineImage;
+use crate::inline::InlineImage;
+pub use loose::{Loose, Origin, Parsed};
 #[cfg(test)]
 pub use page::Document;
 pub use page::{Article, Cleaned, Page, ToClean};
 pub use queued::Unsent;
+
+/// One message in the reader's language, kept for as long as the thread
+/// stays open. It never reaches the store: it is text the model derived,
+/// and tomorrow's model would write it differently.
+pub struct Translation {
+    /// The language requested when these words were translated.
+    pub into: String,
+    /// The language it arrived in, when the words said which.
+    pub from: Option<Language>,
+    /// The body with its prose translated, beside the one that arrived
+    /// rather than in place of it.
+    pub body: Arc<MessageBody>,
+    /// The translated HTML after cleaning, which is what the page draws.
+    /// `None` for a message with no HTML part.
+    pub clean: Option<Cleaned>,
+    /// Set when the message was too long and only its start was
+    /// translated.
+    pub cut: bool,
+    /// Whether the page shows this rather than what arrived. The window
+    /// turns it over when the reader asks for the original back.
+    pub shown: bool,
+}
 
 /// What a reply or a forward starts from, read off the open thread.
 pub struct Answering {
@@ -79,7 +101,7 @@ pub struct OpenThread {
     pub sealed: HashSet<String>,
     /// Contact photos by lower-case sender address, as `data:` URIs shared
     /// with the photo cache. A sender with none keeps the initials avatar.
-    pub photos: mailrs_client::render::Photos,
+    pub photos: crate::render::Photos,
     /// Set once the user unsubscribed from this thread's list.
     pub unsubscribed: bool,
     /// What the engine made of each protected message in this thread, by
@@ -401,7 +423,7 @@ impl OpenThread {
     pub fn list_unsubscribe(&self) -> Option<(&MessageMeta, &MessageBody)> {
         let target = self.reply_target()?;
         let body = self.bodies.get(&target.id)?.as_ref().ok()?;
-        crate::unsubscribe::choose_with_body(
+        mailrs_sync::unsubscribe::choose_with_body(
             body.list_unsubscribe.as_deref(),
             body.one_click_unsubscribe,
             body.html.as_deref(),
@@ -612,7 +634,7 @@ impl OpenThread {
                         .as_deref()
                         .is_some_and(|id| !self.thumbnails.contains_key(id))
                         && a.mime_type.starts_with("image/")
-                        && !mailrs_client::render::shown_in_body(a, body)
+                        && !crate::render::shown_in_body(a, body)
                 })
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
@@ -696,7 +718,7 @@ mod tests {
             .insert("m1".to_string(), Ok(MessageBody::default().into()));
         // What Gmail fetched for the message as it arrived, including a
         // picture from a part nobody signed.
-        let stranger = mailrs_client::inline::InlineImage {
+        let stranger = crate::inline::InlineImage {
             mime: "image/png".to_string(),
             bytes: vec![0].into(),
         };
@@ -706,7 +728,7 @@ mod tests {
         )]));
         assert!(matches!(
             open.picture("m1", 0, "stranger"),
-            mailrs_client::inline::Served::Ready(_)
+            crate::inline::Served::Ready(_)
         ));
         let signed = MessageBody {
             html: Some("<img src=\"cid:logo\">".to_string()),
@@ -740,7 +762,7 @@ mod tests {
         assert_eq!(pictures["logo"].mime, "image/png");
         // The page's old address for the stranger reaches nothing now, and
         // the logo comes under a new one.
-        use mailrs_client::inline::Served;
+        use crate::inline::Served;
         assert_eq!(open.picture("m1", 0, "stranger"), Served::Gone);
         assert_eq!(open.picture("m1", 0, "logo"), Served::Gone);
         assert!(matches!(open.picture("m1", 1, "logo"), Served::Ready(_)));

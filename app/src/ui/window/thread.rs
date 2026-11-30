@@ -1,4 +1,4 @@
-//! The window behind the thread run. `crate::open_thread::run` decides
+//! The window behind the thread run. `mailrs_client::open_thread::run` decides
 //! what happens to the thread on screen and when; this file is the adapter
 //! that answers its reads from the window, makes its store and Gmail calls
 //! through the core, and hands its changes to the conversation view.
@@ -23,18 +23,18 @@ use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
 
 use super::pictures::Pictures;
 use super::{BODY_FETCHES, MainWindow, read_cached_body};
+use crate::assistant;
 use crate::core::Core;
-use crate::open_thread::run::{
+use crate::settings::{Feature, MarkRead, ReadReceipts};
+use crate::ui::conversation::ConversationView;
+use mailrs_client::invitation::strip::{self, Strip};
+use mailrs_client::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::run::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
-use crate::open_thread::{Cleaned, OpenThread, ToClean, Unsent};
-use crate::protection::Read;
-use crate::settings::{MarkRead, ReadReceipts};
-use crate::translation::{self, Translation};
-use crate::ui::conversation::ConversationView;
-use crate::ui::invitation::strip::{self, Strip};
-use crate::ui::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
+use mailrs_client::protection::Read;
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -216,7 +216,10 @@ impl Desk for Ports {
         let window = self
             .window()
             .ok_or_else(|| "the window has closed".to_string())?;
-        window.settings_with(|s| translation::destination(&s.ai).map(|(_, goes)| goes))
+        window.settings_with(|s| {
+            assistant::model_for(&s.ai, Feature::Translation)
+                .map(|config| mailrs_client::translation::goes_to(&config))
+        })
     }
 
     fn preferences(&self) -> Preferences {
@@ -359,18 +362,20 @@ impl Effects for Ports {
         })
     }
 
-    fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, crate::open_thread::Parsed> {
+    fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, mailrs_client::open_thread::Parsed> {
         Box::pin(async move {
             let shared = Arc::clone(&raw);
             self.core
                 .call(async move {
-                    tokio::task::spawn_blocking(move || crate::open_thread::loose::parse(&shared))
-                        .await
+                    tokio::task::spawn_blocking(move || {
+                        mailrs_client::open_thread::loose::parse(&shared)
+                    })
+                    .await
                 })
                 .await
                 .unwrap_or_else(|err| {
                     tracing::warn!(error = %err, "could not read the message away from the window");
-                    crate::open_thread::loose::parse(&raw)
+                    mailrs_client::open_thread::loose::parse(&raw)
                 })
         })
     }
@@ -589,13 +594,13 @@ impl Effects for Ports {
                 .window()
                 .ok_or_else(|| "the window has closed".to_string())?;
             let (config, reasoning) = window.settings_with(|s| {
-                translation::destination(&s.ai)
-                    .map(|(config, _)| (config, s.ai.translation_reasoning))
+                assistant::model_for(&s.ai, Feature::Translation)
+                    .map(|config| (config, s.ai.translation_reasoning))
             })?;
             self.core
                 .call(async move {
                     let pieces: Vec<&str> = pieces.iter().map(String::as_str).collect();
-                    translation::ask(config, &into, &pieces, reasoning)
+                    mailrs_client::translation::ask(config, &into, &pieces, reasoning)
                         .await
                         .map_err(anyhow::Error::msg)
                 })

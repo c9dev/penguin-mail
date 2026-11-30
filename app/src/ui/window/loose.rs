@@ -13,8 +13,8 @@ use mailrs_domain::translate::{fill, gettext};
 
 use super::MainWindow;
 use super::detached::Detached;
-use crate::open_thread::{Loose, OpenThread, Origin};
 use crate::ui::conversation::ConversationView;
+use mailrs_client::open_thread::{Loose, OpenThread, Origin};
 
 /// The `win.*` actions a loose window installs: everything in
 /// [`VIEW_ACTIONS`](super::shortcuts::VIEW_ACTIONS) and
@@ -193,8 +193,8 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
-    use crate::open_thread::loose::{fixture_raw, parse};
-    use crate::open_thread::{Loose, OpenThread, Origin};
+    use mailrs_client::open_thread::loose::{fixture_raw, parse};
+    use mailrs_client::open_thread::{Loose, OpenThread, Origin};
 
     #[test]
     fn the_title_is_the_subject_over_where_the_message_came_from() {

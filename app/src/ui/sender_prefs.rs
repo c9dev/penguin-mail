@@ -11,8 +11,8 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, MailRoute, Provider};
 
 use crate::app::App;
-use crate::compose::{SendAsAddress, Suffixes};
 use crate::settings::Change;
+use mailrs_client::compose::{SendAsAddress, Suffixes};
 
 /// Whether the account's addresses can be edited here. A Gmail account
 /// that reads its mail over IMAP can: Gmail sends only from the ones the

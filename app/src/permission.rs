@@ -331,7 +331,7 @@ pub fn grant_bar_title(account: &str, missing: &[Permission], provider: Provider
         &gettext("{account} has not allowed Penguin Mail to {missing}"),
         &[
             ("account", account),
-            ("missing", &crate::protection::joined(&allows)),
+            ("missing", &mailrs_client::protection::joined(&allows)),
         ],
     )
 }

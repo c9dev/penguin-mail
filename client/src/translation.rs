@@ -5,22 +5,19 @@
 //! that with the language the interface speaks. [`Prose`] cuts the words
 //! out of the body and puts them back where they came from, so the markup
 //! a sender wrote is the markup the reader sees: a bank statement stays a
-//! table and only its words travel. And [`destination`] says where those
+//! table and only its words travel. And [`goes_to`] says where those
 //! words go, in the words Preferences uses, because with Anthropic or a
 //! Claude subscription they leave this computer.
 //!
 //! The model never writes markup. Every piece it sends back goes into the
 //! page as text, escaped, and the rebuilt body is cleaned again by
-//! [`mailrs_client::sanitize`] before the WebView sees it.
+//! [`crate::sanitize`] before the WebView sees it.
 
 use std::sync::Arc;
 
 use mailrs_ai::{AgentEvent, Conversation, NoTools, ProviderConfig};
-use mailrs_domain::MessageBody;
 
-use crate::assistant;
-use crate::settings::{AiSettings, Feature};
-use mailrs_client::render::escape;
+use crate::render::escape;
 use mailrs_domain::translate::{fill, gettext};
 
 /// How much of a message is read to tell its language. A paragraph settles
@@ -624,7 +621,7 @@ fn script_of(c: char) -> Script {
 
 /// A message body, as the page draws it.
 pub enum Body<'a> {
-    /// HTML that has already been through [`mailrs_client::sanitize`].
+    /// HTML that has already been through [`crate::sanitize`].
     Html(&'a str),
     Text(&'a str),
 }
@@ -930,34 +927,10 @@ fn numbered(line: &str) -> Option<(usize, &str)> {
     Some((number.trim().parse().ok()?, rest))
 }
 
-/// One message in the reader's language, kept for as long as the thread
-/// stays open. It never reaches the store: it is text the model derived,
-/// and tomorrow's model would write it differently.
-pub struct Translation {
-    /// The language requested when these words were translated.
-    pub into: String,
-    /// The language it arrived in, when the words said which.
-    pub from: Option<Language>,
-    /// The body with its prose translated, beside the one that arrived
-    /// rather than in place of it.
-    pub body: std::sync::Arc<MessageBody>,
-    /// The translated HTML after cleaning, which is what the page draws.
-    /// `None` for a message with no HTML part.
-    pub clean: Option<crate::open_thread::Cleaned>,
-    /// Set when the message was too long and only its start was
-    /// translated.
-    pub cut: bool,
-    /// Whether the page shows this rather than what arrived. The window
-    /// turns it over when the reader asks for the original back.
-    pub shown: bool,
-}
-
-/// Where a message's words go to be translated, and the model that reads
-/// them. `Err` says why there is nowhere to send them, in the words
+/// Where a message's words go when `config` reads them, in the words
 /// Preferences uses.
-pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> {
-    let config = assistant::model_for(ai, Feature::Translation)?;
-    let said = match &config {
+pub fn goes_to(config: &ProviderConfig) -> String {
+    match config {
         ProviderConfig::OpenAiCompatible {
             base_url, model, ..
         } => match host_of(base_url).filter(|host| !is_this_computer(host)) {
@@ -977,8 +950,7 @@ pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> 
         ProviderConfig::ClaudeCode { .. } => {
             gettext("The message goes to Anthropic, for Claude to read through your subscription.")
         }
-    };
-    Ok((config, said))
+    }
 }
 
 /// The host part of a server address, without the port.
@@ -1022,7 +994,6 @@ pub async fn ask(
 mod tests {
 
     use super::*;
-    use crate::settings::AiProvider;
 
     #[tokio::test]
     async fn translation_requests_honor_their_reasoning_preference() {
@@ -1456,7 +1427,7 @@ mod tests {
             "[[1]] Good morning\n[[2]] See you <b>soon</b>",
             pieces.len(),
         );
-        let clean = mailrs_client::sanitize::sanitize_html(&prose.rebuild(&said), None);
+        let clean = crate::sanitize::sanitize_html(&prose.rebuild(&said), None);
         assert_eq!(
             clean,
             "<p>Good morning</p><p>See you &lt;b&gt;soon&lt;/b&gt;</p>"
@@ -1464,33 +1435,18 @@ mod tests {
     }
 
     #[test]
-    fn with_no_model_the_action_says_so_rather_than_failing() {
-        let off = AiSettings::default();
-        assert!(matches!(off.provider, AiProvider::Off));
-        let problem = destination(&off).expect_err("a provider that is off has nowhere to send");
-        assert!(problem.contains("Preferences"), "{problem}");
-    }
-
-    #[test]
     fn where_the_words_go_is_said_in_the_words_preferences_uses() {
-        let local = AiSettings {
-            provider: AiProvider::Local,
-            base_url: "http://127.0.0.1:1234/v1".to_string(),
-            local_model: "gemma-3".to_string(),
-            ..AiSettings::default()
+        let server = |base_url: &str| ProviderConfig::OpenAiCompatible {
+            base_url: base_url.to_string(),
+            api_key: None,
+            model: "gemma-3".to_string(),
         };
-        let (_, said) = destination(&local).expect("a local server is somewhere to send");
         assert_eq!(
-            said,
+            goes_to(&server("http://127.0.0.1:1234/v1")),
             "The message goes to gemma-3 on this computer and no further."
         );
-        let remote = AiSettings {
-            base_url: "https://api.openai.com/v1".to_string(),
-            ..local
-        };
-        let (_, said) = destination(&remote).expect("a remote server is somewhere to send");
         assert_eq!(
-            said,
+            goes_to(&server("https://api.openai.com/v1")),
             "The message goes to api.openai.com, for gemma-3 to read."
         );
     }

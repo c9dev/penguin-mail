@@ -15,6 +15,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use crate::loose::loose_row;
 use mailrs_domain::{AccountId, Memberships, MessageBody, MessageMeta, Target};
 use mailrs_mime::Summary;
 
@@ -68,21 +69,9 @@ pub fn parse(raw: &[u8]) -> Parsed {
     }
 }
 
-const PREFIX: &str = "loose:";
-
 /// Numbers the loose messages opened in this process, so two windows on
 /// the same file are two threads.
 static NEXT: AtomicU64 = AtomicU64::new(1);
-
-/// The thread id of the `n`th loose message.
-pub fn loose_row(n: u64) -> String {
-    format!("{PREFIX}{n}")
-}
-
-/// The number a loose thread id carries, or `None` for any other id.
-pub fn loose_id(thread_id: &str) -> Option<u64> {
-    thread_id.strip_prefix(PREFIX)?.parse().ok()
-}
 
 impl OpenThread {
     /// One message from `loose.raw`, read as `parsed`, open, under a
@@ -148,8 +137,10 @@ impl OpenThread {
     }
 }
 
-#[cfg(test)]
-pub(crate) fn fixture_raw() -> Vec<u8> {
+/// A message with a picture, a file and a message inside it, for tests
+/// that open a loose one.
+#[cfg(any(test, feature = "fake"))]
+pub fn fixture_raw() -> Vec<u8> {
     let inner = concat!(
         "From: Carl <carl@example.com>\r\n",
         "Subject: Inner\r\n",
@@ -202,6 +193,8 @@ pub(crate) fn fixture_raw() -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
+
+    use crate::loose::loose_id;
 
     use super::*;
     use crate::open_thread::OpenThread;

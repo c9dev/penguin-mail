@@ -26,9 +26,9 @@ use super::press::{Button, Press, Scope};
 use super::reach::Reach;
 use super::triage::Marks;
 use crate::offered::Filing;
-use crate::open_thread::OpenThread;
 use crate::ui::Mailbox;
 use crate::ui::conversation::{Action, ConversationView};
+use mailrs_client::open_thread::OpenThread;
 
 /// One message of the open thread, as far as its menu cares.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -552,7 +552,7 @@ mod tests {
     #[test]
     fn a_queued_message_has_no_menu_because_gmail_has_never_seen_it() {
         let mut thread = open(vec![meta("a", &[])]);
-        thread.queued = Some(crate::open_thread::Unsent {
+        thread.queued = Some(mailrs_client::open_thread::Unsent {
             line: "Sends in a minute".to_string(),
             stuck: false,
         });

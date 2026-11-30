@@ -1352,7 +1352,7 @@ fn person_hint(person: &Person, contacts: &[Contact], list: &List, linked: bool)
     let names = |ids: &[AccountId]| {
         let words: Vec<String> = ids.iter().map(|a| short(*a)).collect();
         let refs: Vec<&str> = words.iter().map(String::as_str).collect();
-        crate::protection::joined(&refs)
+        mailrs_client::protection::joined(&refs)
     };
     if linked {
         // The shown contact keeps the name; the other one keeps its own.

@@ -136,7 +136,7 @@ pub fn cue(
 }
 
 /// Everyone a draft goes to, in the order the fields hold them.
-pub fn recipients_of(draft: &crate::compose::Draft) -> Vec<Address> {
+pub fn recipients_of(draft: &mailrs_client::compose::Draft) -> Vec<Address> {
     draft
         .to
         .iter()
@@ -149,7 +149,7 @@ pub fn recipients_of(draft: &crate::compose::Draft) -> Vec<Address> {
 /// Everyone a message from the outbox goes to, read from the draft the
 /// outbox keeps beside its bytes. A draft that does not read gives nobody.
 pub fn queued_recipients(message: &mailrs_store::outbox::Queued) -> Vec<Address> {
-    serde_json::from_str::<crate::compose::Draft>(&message.composer)
+    serde_json::from_str::<mailrs_client::compose::Draft>(&message.composer)
         .map(|draft| recipients_of(&draft))
         .unwrap_or_default()
 }
@@ -447,7 +447,7 @@ mod tests {
 
     #[test]
     fn a_waiting_message_is_offered_to_whoever_its_draft_names() {
-        let mut draft = crate::compose::Draft::new(1, address(None, "dana@example.com"));
+        let mut draft = mailrs_client::compose::Draft::new(1, address(None, "dana@example.com"));
         draft.to = vec![address(Some("Ana Lima"), "ana@example.pt")];
         draft.bcc = vec![address(None, "eva@example.pt")];
         let queued = mailrs_store::outbox::Queued {
@@ -478,7 +478,7 @@ mod tests {
 
     #[test]
     fn every_field_of_a_draft_is_offered() {
-        let mut draft = crate::compose::Draft::new(1, address(None, "dana@example.com"));
+        let mut draft = mailrs_client::compose::Draft::new(1, address(None, "dana@example.com"));
         draft.to = vec![address(Some("Ana Lima"), "ana@example.pt")];
         draft.cc = vec![address(None, "rui@example.pt")];
         draft.bcc = vec![address(None, "eva@example.pt")];

@@ -12,7 +12,7 @@ use gtk::{gdk, glib, pango};
 use mailrs_domain::translate::gettext;
 
 use super::web_picture;
-use crate::compose::OutgoingAttachment;
+use mailrs_client::compose::OutgoingAttachment;
 use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
 
 /// A picture shown in the text: the anchor it sits in, where the picture
@@ -1353,7 +1353,7 @@ mod tests {
         let attachment = OutgoingAttachment {
             filename: "dot.png".into(),
             mime_type: "image/png".into(),
-            data: pixel.save_to_png_bytes().into(),
+            data: mailrs_client::compose::FileBytes::holding(pixel.save_to_png_bytes()),
             content_id: Some("dot@mailrs".into()),
         };
         let mut body = RichBody::from_markdown("Look **here** and there");

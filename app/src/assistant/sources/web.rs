@@ -702,12 +702,12 @@ fn html_text(html: &str) -> String {
         None => html,
     };
     let clean = mailrs_client::sanitize::sanitize_html(body, None);
-    crate::compose::html_to_text(&clean)
+    mailrs_client::compose::html_to_text(&clean)
 }
 
 /// A fragment of HTML as one line of text.
 fn plain(html: &str) -> String {
-    crate::compose::html_to_text(html)
+    mailrs_client::compose::html_to_text(html)
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")

@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use mailrs_client::inline::{InlineImage, Served, prefix};
+use crate::inline::{InlineImage, Served, prefix};
 use mailrs_domain::MessageBody;
 
 use super::OpenThread;

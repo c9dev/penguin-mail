@@ -1046,57 +1046,57 @@ msgstr[0] "{count} thư chưa đọc"
 msgid "This file could not be read."
 msgstr "Không thể đọc tệp này."
 
-#: app/src/app/sending.rs:31
+#: app/src/app/sending.rs:33
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "Tài khoản đó chưa kết nối. Kiểm tra trạng thái ở thanh bên."
 
-#: app/src/app/sending.rs:129 app/src/app/sending.rs:165
+#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
 msgid "Could not build the message: {reason}"
 msgstr "Không thể tạo thư: {reason}"
 
-#: app/src/app/sending.rs:186 app/src/app/sending.rs:238
+#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Không gửi vì chưa mã hóa: {reason}"
 
-#: app/src/app/sending.rs:239
+#: app/src/app/sending.rs:240
 msgid "Not signed, so not sent: {reason}"
 msgstr "Không gửi vì chưa ký: {reason}"
 
-#: app/src/app/sending.rs:267 app/src/app/sending.rs:291
-#: app/src/app/sending.rs:296
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
+#: app/src/app/sending.rs:297
 msgid "Not sent: {reason}"
 msgstr "Chưa gửi: {reason}"
 
-#: app/src/app/sending.rs:278
+#: app/src/app/sending.rs:279
 msgid "Message sent"
 msgstr "Đã gửi thư"
 
-#: app/src/app/sending.rs:286
+#: app/src/app/sending.rs:287
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Đang chờ trong Hộp thư đi. Thư sẽ được gửi ngay khi có thể."
 
-#: app/src/app/sending.rs:321 app/src/app/sending.rs:332
-#: app/src/app/sending.rs:345
+#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
+#: app/src/app/sending.rs:346
 msgid "Not scheduled: {reason}"
 msgstr "Chưa lên lịch: {reason}"
 
-#: app/src/app/sending.rs:338
+#: app/src/app/sending.rs:339
 msgid "Will send {when}"
 msgstr "Sẽ gửi {when}"
 
-#: app/src/app/sending.rs:396
+#: app/src/app/sending.rs:397
 msgid "Sent {message}"
 msgstr "Đã gửi {message}"
 
-#: app/src/app/sending.rs:405
+#: app/src/app/sending.rs:406
 msgid "Still in the Outbox: {message}"
 msgstr "Vẫn trong Hộp thư đi: {message}"
 
-#: app/src/app/sending.rs:509
+#: app/src/app/sending.rs:510
 msgid "your message"
 msgstr "thư của bạn"
 
-#: app/src/app/sending.rs:511
+#: app/src/app/sending.rs:512
 msgid "“{subject}”"
 msgstr "“{subject}”"
 
@@ -2118,38 +2118,6 @@ msgstr "Ưu tiên"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail tiếp tục đồng bộ khi không có cửa sổ nào mở"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
-msgid "Add at least one recipient."
-msgstr "Thêm ít nhất một người nhận."
-
-#: app/src/compose.rs:688
-msgid "“{address}” is not an email address."
-msgstr "“{address}” không phải địa chỉ email."
-
-#: app/src/compose.rs:914 app/src/compose.rs:3575
-msgid "Choose a time in the future"
-msgstr "Chọn thời gian trong tương lai"
-
-#: app/src/compose.rs:1243
-msgid "On {date}, {sender} wrote:"
-msgstr "Vào {date}, {sender} đã viết:"
-
-#: app/src/compose.rs:1249
-msgid "{sender} wrote:"
-msgstr "{sender} đã viết:"
-
-#: app/src/compose.rs:1528
-msgid "Penguin Mail could not put the message together."
-msgstr "Penguin Mail không thể tạo thư."
-
-#: app/src/compose.rs:1552
-msgid "The list did not give one address to write to."
-msgstr "Danh sách không cung cấp một địa chỉ duy nhất để gửi thư."
-
-#: app/src/compose/html_signature.rs:173
-msgid "[Signature picture]"
-msgstr "[Hình ảnh chữ ký]"
-
 #: app/src/contacts.rs:96
 msgid "from mail"
 msgstr "từ thư"
@@ -2406,7 +2374,7 @@ msgstr ""
 "được kho khóa. Chạy {command} trong thiết bị đầu cuối, rồi khởi động lại "
 "Penguin Mail."
 
-#: app/src/main.rs:96
+#: app/src/main.rs:91
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2428,27 +2396,27 @@ msgstr ""
 "  mailto:...     giống --compose mailto:...\n"
 "  FILE.ics       mở tệp lịch để thêm các sự kiện vào lịch"
 
-#: app/src/main.rs:318
+#: app/src/main.rs:313
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: tùy chọn không xác định {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:594
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail không thể khởi động"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:599 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Báo cáo sự cố"
 
-#: app/src/notify.rs:61 app/src/ui/conversation.rs:481
-#: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:1158
+#: app/src/notify.rs:61 app/src/ui/conversation.rs:482
+#: app/src/ui/conversation.rs:640 app/src/ui/conversation.rs:1159
 #: app/src/ui/smart_editor.rs:119 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:396
 msgid "Archive"
 msgstr "Lưu trữ"
 
-#: app/src/notify.rs:62 app/src/ui/conversation.rs:482
-#: app/src/ui/conversation.rs:1202 app/src/ui/preferences.rs:194
+#: app/src/notify.rs:62 app/src/ui/conversation.rs:483
+#: app/src/ui/conversation.rs:1203 app/src/ui/preferences.rs:194
 #: app/src/ui/rules.rs:460 app/src/ui/window/message_menu.rs:135
 msgid "Mark as Read"
 msgstr "Đánh dấu đã đọc"
@@ -2456,15 +2424,15 @@ msgstr "Đánh dấu đã đọc"
 #: app/src/notify.rs:63 app/src/ui/calendar/manage.rs:344
 #: app/src/ui/calendar/popover.rs:218 app/src/ui/calendar/popover.rs:220
 #: app/src/ui/calendar/popover.rs:765 app/src/ui/calendar/scope.rs:151
-#: app/src/ui/conversation.rs:625 app/src/ui/hide_my_email.rs:577
+#: app/src/ui/conversation.rs:626 app/src/ui/hide_my_email.rs:577
 #: app/src/ui/hide_my_email.rs:607 app/src/ui/queued.rs:58
 #: app/src/ui/templates.rs:150 app/src/ui/window/arrange.rs:130
 #: app/src/ui/window/organize.rs:217
 msgid "Delete"
 msgstr "Xóa"
 
-#: app/src/notify.rs:64 app/src/ui/conversation.rs:284
-#: app/src/ui/conversation.rs:633 app/src/ui/toolbar/customize.rs:16
+#: app/src/notify.rs:64 app/src/ui/conversation.rs:285
+#: app/src/ui/conversation.rs:634 app/src/ui/toolbar/customize.rs:16
 #: app/src/ui/window/message_menu.rs:129 app/src/ui/window/shortcuts.rs:475
 msgid "Reply"
 msgstr "Trả lời"
@@ -3020,30 +2988,6 @@ msgstr[0] ""
 "{address} hiện dùng JMAP. Có {count} quy tắc bị tắt vì thư mục của chúng "
 "không có trên máy chủ."
 
-#: app/src/open_thread/run/receipt.rs:143
-msgid "Read receipt sent"
-msgstr "Đã gửi xác nhận đã đọc"
-
-#: app/src/open_thread/run/receipt.rs:160
-msgid "The receipt was not sent, and you can try again: {reason}"
-msgstr "Chưa gửi xác nhận đã đọc và bạn có thể thử lại: {reason}"
-
-#: app/src/open_thread/run/receipt.rs:165
-msgid ""
-"The receipt may have gone out, so Penguin Mail will not send it again: "
-"{reason}"
-msgstr ""
-"Xác nhận đã đọc có thể đã được gửi nên Penguin Mail sẽ không gửi lại: "
-"{reason}"
-
-#: app/src/open_thread/run/translation.rs:158
-msgid "The model sent nothing back to put in the message."
-msgstr "Mô hình không trả về nội dung để đưa vào thư."
-
-#: app/src/open_thread/run/translation.rs:162
-msgid "The model could not translate this: {reason}"
-msgstr "Mô hình không thể dịch nội dung này: {reason}"
-
 #: app/src/own_project.rs:175
 msgid "Step {number} of 6"
 msgstr "Bước {number}/6"
@@ -3528,352 +3472,11 @@ msgstr "Tệp đính kèm sự kiện"
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} chưa cho phép Penguin Mail {missing}"
 
-#: app/src/pgp.rs:116
-msgid "Add a recipient whose key gpg holds."
-msgstr "Thêm người nhận có khóa trong gpg."
-
-#: app/src/pgp.rs:125
-msgid "gpg holds no key for {addresses}."
-msgstr "gpg không có khóa cho {addresses}."
-
-#: app/src/pgp.rs:142
-msgid "gpg holds no key for any of the addresses you send from."
-msgstr "gpg không có khóa cho địa chỉ nào bạn dùng để gửi."
-
-#: app/src/pgp.rs:144
-msgid "gpg holds a key for {addresses}."
-msgstr "gpg có khóa cho {addresses}."
-
-#: app/src/pgp.rs:148
-msgid "gpg holds a key for {addresses}, and none for {without}."
-msgstr "gpg có khóa cho {addresses} nhưng không có khóa cho {without}."
-
-#: app/src/pgp.rs:252
-msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
-msgstr "Máy tính này không có gpg. Cài GnuPG để đọc hoặc gửi thư OpenPGP."
-
-#: app/src/pgp.rs:255 app/src/smime.rs:257
-msgid "Could not run {program}: {reason}"
-msgstr "Không thể chạy {program}: {reason}"
-
-#: app/src/pgp.rs:259 app/src/smime.rs:261
-msgid "Could not write a temporary file: {reason}"
-msgstr "Không thể ghi tệp tạm: {reason}"
-
-#: app/src/pgp.rs:263
-msgid "This message is encrypted to a key this computer does not hold."
-msgstr "Thư này được mã hóa cho một khóa mà máy tính này không có."
-
-#: app/src/pgp.rs:266
-msgid "gpg holds no secret key to sign as {address}."
-msgstr "gpg không có khóa bí mật để ký dưới địa chỉ {address}."
-
-#: app/src/pgp.rs:270
-msgid "gpg holds no key it can encrypt to for {address}."
-msgstr "gpg không có khóa mã hóa cho {address}."
-
-#: app/src/pgp.rs:273
-msgid "This text holds no OpenPGP block."
-msgstr "Nội dung này không có khối OpenPGP."
-
-#: app/src/pgp.rs:274
-msgid "This file holds no OpenPGP key."
-msgstr "Tệp này không có khóa OpenPGP."
-
-#: app/src/pgp.rs:275 app/src/smime.rs:277
-msgid "This message is too large to open."
-msgstr "Thư này quá lớn để mở."
-
-#: app/src/pgp.rs:276
-msgid "gpg failed: {reason}"
-msgstr "gpg thất bại: {reason}"
-
-#: app/src/protection.rs:123
-msgid "{smime} {pgp}"
-msgstr "{smime} {pgp}"
-
-#: app/src/protection.rs:136
-msgid "This computer has nothing to encrypt with."
-msgstr "Máy tính này không có khóa hay chứng chỉ để mã hóa."
-
-#: app/src/protection.rs:143
-msgid ""
-"S/MIME names every recipient inside an encrypted message, so a blind copy "
-"would not stay blind."
-msgstr ""
-"S/MIME ghi tên mọi người nhận trong thư mã hóa nên bản sao ẩn sẽ không còn "
-"ẩn."
-
-#: app/src/protection.rs:301
-msgid "Signed"
-msgstr "Đã ký"
-
-#: app/src/protection.rs:302
-msgid "Encrypted"
-msgstr "Đã mã hóa"
-
-#: app/src/protection.rs:303
-msgid "Signed and encrypted"
-msgstr "Đã ký và mã hóa"
-
-#: app/src/protection.rs:312
-msgid "Encrypt this message to the recipients' keys"
-msgstr "Mã hóa thư này bằng khóa của người nhận"
-
-#: app/src/protection.rs:313
-msgid "Encrypt this message to the recipients' certificates"
-msgstr "Mã hóa thư này bằng chứng chỉ của người nhận"
-
-#: app/src/protection.rs:339
-msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
-msgstr ""
-"gpg không có khóa và gpgsm không có chứng chỉ đáng tin cậy cho {addresses}."
-
-#: app/src/protection.rs:347
-msgid "A message goes out under one standard or the other. {pgp} {smime}"
-msgstr "Thư được gửi theo một trong hai tiêu chuẩn. {pgp} {smime}"
-
-#: app/src/protection.rs:612
-msgid ""
-"This key does not name {sender}, the address the message says it is from."
-msgstr "Khóa này không ghi {sender}, địa chỉ người gửi được ghi trong thư."
-
-#: app/src/protection.rs:616
-msgid ""
-"This certificate does not name {sender}, the address the message says it is "
-"from."
-msgstr ""
-"Chứng chỉ này không ghi {sender}, địa chỉ người gửi được ghi trong thư."
-
-#: app/src/protection.rs:625
-msgid "Signed by {signer}"
-msgstr "Được ký bởi {signer}"
-
-#: app/src/protection.rs:631
-msgid "This message changed after it was signed"
-msgstr "Thư này đã thay đổi sau khi ký"
-
-#: app/src/protection.rs:633
-msgid "The signature of {signer} does not match what arrived."
-msgstr "Chữ ký của {signer} không khớp với nội dung nhận được."
-
-#: app/src/protection.rs:640
-msgid "Signed by {signer}, whose key has expired"
-msgstr "Được ký bởi {signer}, có khóa đã hết hạn"
-
-#: app/src/protection.rs:644
-msgid "The text is as it was written, and the key behind it ran out."
-msgstr "Nội dung vẫn nguyên vẹn nhưng khóa ký đã hết hạn."
-
-#: app/src/protection.rs:650
-msgid "Signed by {signer}, whose certificate has run out"
-msgstr "Được ký bởi {signer}, có chứng chỉ đã hết hạn"
-
-#: app/src/protection.rs:654
-msgid ""
-"The text is as it was written, and the certificate behind it has expired."
-msgstr "Nội dung vẫn nguyên vẹn nhưng chứng chỉ ký đã hết hạn."
-
-#: app/src/protection.rs:660
-msgid "Signed by {signer}, who took this key back"
-msgstr "Được ký bởi {signer}, người đã thu hồi khóa này"
-
-#: app/src/protection.rs:664
-msgid "The owner revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Chủ sở hữu đã thu hồi khóa nên không thể dùng nó để xác định người viết."
-
-#: app/src/protection.rs:670
-msgid "Signed by {signer}, whose certificate was taken back"
-msgstr "Được ký bởi {signer}, có chứng chỉ đã bị thu hồi"
-
-#: app/src/protection.rs:674
-msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Bên cấp đã thu hồi chứng chỉ nên không thể dùng nó để xác định người viết."
-
-#: app/src/protection.rs:680
-msgid "Signed by {signer}, and the signature has run out"
-msgstr "Được ký bởi {signer} và chữ ký đã hết hạn"
-
-#: app/src/protection.rs:684
-msgid "It carried a date to stop being good on, and that date has passed."
-msgstr "Chữ ký có ngày hết hiệu lực và ngày đó đã qua."
-
-#: app/src/protection.rs:689
-msgid "Signed by a key this computer does not hold"
-msgstr "Được ký bằng khóa mà máy tính này không có"
-
-#: app/src/protection.rs:691
-msgid "Nothing here can check it. Ask gpg for key {key}."
-msgstr "Không có khóa để kiểm tra chữ ký. Yêu cầu gpg lấy khóa {key}."
-
-#: app/src/protection.rs:698
-msgid "it names"
-msgstr "ghi tên"
-
-#: app/src/protection.rs:704
-msgid "Signed by a certificate this computer does not hold"
-msgstr "Được ký bằng chứng chỉ mà máy tính này không có"
-
-#: app/src/protection.rs:706
-msgid ""
-"The message carried none either, so there is nothing here to check it "
-"against."
-msgstr "Thư cũng không kèm chứng chỉ nên không có gì để đối chiếu."
-
-#: app/src/protection.rs:712
-msgid "gpg could not check this signature"
-msgstr "gpg không thể kiểm tra chữ ký này"
-
-#: app/src/protection.rs:717
-msgid "gpgsm could not check this signature"
-msgstr "gpgsm không thể kiểm tra chữ ký này"
-
-#: app/src/protection.rs:740
-msgid "Encrypted, and signed by {signer}"
-msgstr "Đã mã hóa và được ký bởi {signer}"
-
-#: app/src/protection.rs:749
-msgid "Encrypted. {what}"
-msgstr "Đã mã hóa. {what}"
-
-#: app/src/protection.rs:755
-msgid "This message arrived encrypted"
-msgstr "Thư này được gửi tới ở dạng mã hóa"
-
-#: app/src/protection.rs:757
-msgid "Nobody signed it, so it says nothing about who sent it."
-msgstr "Không ai ký nên không thể xác định người gửi."
-
-#: app/src/protection.rs:765
-msgid "{detail} {files}"
-msgstr "{detail} {files}"
-
-#: app/src/protection.rs:779
-msgid "This message is encrypted to a key you do not hold"
-msgstr "Thư này được mã hóa cho một khóa mà bạn không có"
-
-#: app/src/protection.rs:781
-msgid "Whoever sent it used a key gpg has no secret half of."
-msgstr "Người gửi dùng khóa mà gpg không có phần bí mật."
-
-#: app/src/protection.rs:786
-msgid "This message is encrypted to a certificate you do not hold"
-msgstr "Thư này được mã hóa cho một chứng chỉ mà bạn không có"
-
-#: app/src/protection.rs:788
-msgid "Whoever sent it used a certificate gpgsm has no secret key for."
-msgstr "Người gửi dùng chứng chỉ mà gpgsm không có khóa bí mật."
-
-#: app/src/protection.rs:794
-msgid "This message says it is OpenPGP and is not"
-msgstr "Thư này tự nhận là OpenPGP nhưng không phải"
-
-#: app/src/protection.rs:795
-msgid "This message says it is S/MIME and is not"
-msgstr "Thư này tự nhận là S/MIME nhưng không phải"
-
-#: app/src/protection.rs:798
-msgid "Its parts are not where a signed or encrypted message keeps them."
-msgstr "Các phần của thư không nằm đúng vị trí của thư có chữ ký hoặc mã hóa."
-
-#: app/src/protection.rs:803
-msgid "This message is too large to open"
-msgstr "Thư này quá lớn để mở"
-
-#: app/src/protection.rs:805
-msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
-msgstr "Nội dung sau khi mở lớn hơn {size} MB nên Penguin Mail đã dừng đọc."
-
-#: app/src/protection.rs:812
-msgid "gpg could not open this message"
-msgstr "gpg không thể mở thư này"
-
-#: app/src/protection.rs:813
-msgid "gpgsm could not open this message"
-msgstr "gpgsm không thể mở thư này"
-
-#: app/src/protection.rs:826
-msgid "You marked this key as one not to trust."
-msgstr "Bạn đã đánh dấu khóa này là không đáng tin cậy."
-
-#: app/src/protection.rs:827
-msgid "This is one of your own keys."
-msgstr "Đây là một trong các khóa của bạn."
-
-#: app/src/protection.rs:828
-msgid "You have vouched for this key."
-msgstr "Bạn đã xác nhận độ tin cậy của khóa này."
-
-#: app/src/protection.rs:830
-msgid ""
-"Only people you partly trust have vouched for this key, so it is not fully "
-"checked."
-msgstr ""
-"Chỉ những người bạn tin tưởng một phần xác nhận khóa này nên chưa được kiểm "
-"tra đầy đủ."
-
-#: app/src/protection.rs:833
-msgid "Nobody has vouched for this key, so it names no one."
-msgstr "Chưa ai xác nhận khóa này nên không thể xác định danh tính."
-
-#: app/src/protection.rs:836
-msgid ""
-"Its certificate leads back to an authority you trust, but this computer "
-"could not check whether it was revoked."
-msgstr ""
-"Chứng chỉ dẫn về một cơ quan bạn tin tưởng nhưng máy tính này không kiểm tra "
-"được chứng chỉ có bị thu hồi hay không."
-
-#: app/src/protection.rs:840
-msgid "Its certificate leads back to an authority you trust."
-msgstr "Chứng chỉ dẫn về một cơ quan bạn tin tưởng."
-
-#: app/src/protection.rs:843
-msgid "Its certificate leads back to nobody you trust, so it names no one."
-msgstr ""
-"Chứng chỉ không dẫn về cơ quan nào bạn tin tưởng nên không thể xác định danh "
-"tính."
-
-#: app/src/protection.rs:846
-msgid "Nothing here says who that certificate belongs to."
-msgstr "Không có thông tin xác định chủ sở hữu chứng chỉ."
-
-#: app/src/protection.rs:882
-msgid "key {key}"
-msgstr "khóa {key}"
-
-#: app/src/protection.rs:885
-msgid "a key gpg would not name"
-msgstr "một khóa mà gpg không nêu tên"
-
-#: app/src/protection.rs:886
-msgid "a certificate gpgsm would not name"
-msgstr "một chứng chỉ mà gpgsm không nêu tên"
-
-#: app/src/protection.rs:897
-msgid "It carries a file, kept in this window only."
-msgstr "Thư kèm một tệp chỉ được giữ trong cửa sổ này."
-
-#: app/src/protection.rs:899
-msgid "It carries {count} file, kept in this window only."
-msgid_plural "It carries {count} files, kept in this window only."
-msgstr[0] "Thư kèm {count} tệp chỉ được giữ trong cửa sổ này."
-
-#: app/src/protection.rs:929
-msgid "{names} or {last}"
-msgstr "{names} hoặc {last}"
-
-#: app/src/protection.rs:941
-msgid "{names} and {last}"
-msgstr "{names} và {last}"
-
-#: app/src/protection/draft.rs:96 app/src/protection/draft.rs:173
+#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "Chưa lưu thư nháp: {reason}"
 
-#: app/src/protection/draft.rs:128
+#: app/src/protection/saving.rs:63
 msgid ""
 "Draft not saved. An encrypted message waits in Drafts encrypted to your own "
 "key, and this computer holds no key or certificate for {address}."
@@ -3881,16 +3484,16 @@ msgstr ""
 "Chưa lưu thư nháp. Thư mã hóa được lưu trong Thư nháp với mã hóa bằng khóa "
 "của bạn nhưng máy tính này không có khóa hay chứng chỉ cho {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
-#: app/src/ui/composer/mod.rs:2371
+#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
+#: app/src/ui/composer/mod.rs:2375
 msgid "That account is not connected."
 msgstr "Tài khoản đó chưa kết nối."
 
-#: app/src/protection/draft.rs:165 app/src/ui/vacation.rs:182
+#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
 msgid "Could not save: {reason}"
 msgstr "Không thể lưu: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
 #: app/src/ui/window.rs:3123
 msgid "Could not open the draft: {reason}"
 msgstr "Không thể mở thư nháp: {reason}"
@@ -4118,7 +3721,7 @@ msgstr "Trên máy chủ"
 
 #: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
 #: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
 msgid "Off"
 msgstr "Tắt"
 
@@ -4363,140 +3966,6 @@ msgstr "1 GB"
 msgid "4 GB"
 msgstr "4 GB"
 
-#: app/src/smime.rs:92
-msgid "Add a recipient whose certificate gpgsm trusts."
-msgstr "Thêm người nhận có chứng chỉ được gpgsm tin tưởng."
-
-#: app/src/smime.rs:102
-msgid ""
-"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
-"arrived in mail does not count."
-msgstr ""
-"gpgsm không có chứng chỉ đáng tin cậy cho {addresses}. Chứng chỉ chỉ nhận "
-"được qua thư không được tính."
-
-#: app/src/smime.rs:122
-msgid "gpgsm holds no certificate for any of the addresses you send from."
-msgstr "gpgsm không có chứng chỉ cho địa chỉ nào bạn dùng để gửi."
-
-#: app/src/smime.rs:124
-msgid "gpgsm holds a certificate for {addresses}."
-msgstr "gpgsm có chứng chỉ cho {addresses}."
-
-#: app/src/smime.rs:128
-msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
-msgstr "gpgsm có chứng chỉ cho {addresses} nhưng không có cho {without}."
-
-#: app/src/smime.rs:254
-msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
-msgstr "Máy tính này không có gpgsm. Cài GnuPG để đọc hoặc gửi thư S/MIME."
-
-#: app/src/smime.rs:265
-msgid "This message is encrypted to a certificate this computer does not hold."
-msgstr "Thư này được mã hóa cho chứng chỉ mà máy tính này không có."
-
-#: app/src/smime.rs:268
-msgid "gpgsm holds no secret key to sign as {address}."
-msgstr "gpgsm không có khóa bí mật để ký dưới địa chỉ {address}."
-
-#: app/src/smime.rs:272
-msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
-msgstr "gpgsm không có chứng chỉ mã hóa đáng tin cậy cho {address}."
-
-#: app/src/smime.rs:275
-msgid "This part holds no S/MIME data."
-msgstr "Phần này không có dữ liệu S/MIME."
-
-#: app/src/smime.rs:276
-msgid "This file holds no certificate."
-msgstr "Tệp này không có chứng chỉ."
-
-#: app/src/smime.rs:279
-msgid "That passphrase does not open this file. Nothing was imported."
-msgstr "Cụm mật khẩu đó không mở được tệp này. Chưa nhập dữ liệu nào."
-
-#: app/src/smime.rs:282
-msgid ""
-"The file needs its passphrase, and none was given. Nothing was imported."
-msgstr "Tệp cần cụm mật khẩu nhưng chưa được cung cấp. Chưa nhập dữ liệu nào."
-
-#: app/src/smime.rs:285
-msgid "gpgsm failed: {reason}"
-msgstr "gpgsm thất bại: {reason}"
-
-#: app/src/translation.rs:76
-msgid "Russian"
-msgstr "Tiếng Nga"
-
-#: app/src/translation.rs:77
-msgid "Czech"
-msgstr "Tiếng Séc"
-
-#: app/src/translation.rs:78
-msgid "Portuguese"
-msgstr "Tiếng Bồ Đào Nha"
-
-#: app/src/translation.rs:79
-msgid "Spanish"
-msgstr "Tiếng Tây Ban Nha"
-
-#: app/src/translation.rs:80
-msgid "French"
-msgstr "Tiếng Pháp"
-
-#: app/src/translation.rs:81
-msgid "German"
-msgstr "Tiếng Đức"
-
-#: app/src/translation.rs:82
-msgid "Italian"
-msgstr "Tiếng Ý"
-
-#: app/src/translation.rs:83
-msgid "Dutch"
-msgstr "Tiếng Hà Lan"
-
-#: app/src/translation.rs:84
-msgid "Greek"
-msgstr "Tiếng Hy Lạp"
-
-#: app/src/translation.rs:85
-msgid "Hebrew"
-msgstr "Tiếng Do Thái"
-
-#: app/src/translation.rs:86
-msgid "Japanese"
-msgstr "Tiếng Nhật"
-
-#: app/src/translation.rs:87
-msgid "Korean"
-msgstr "Tiếng Hàn"
-
-#: app/src/translation.rs:88
-msgid "Chinese"
-msgstr "Tiếng Trung"
-
-#: app/src/translation.rs:89
-msgid "English"
-msgstr "Tiếng Anh"
-
-#: app/src/translation.rs:965
-msgid "The message goes to {host}, for {model} to read."
-msgstr "Thư được gửi tới {host} để {model} đọc."
-
-#: app/src/translation.rs:969
-msgid "The message goes to {model} on this computer and no further."
-msgstr "Thư chỉ được gửi tới {model} trên máy tính này."
-
-#: app/src/translation.rs:974
-msgid "The message goes to Anthropic, for {model} to read."
-msgstr "Thư được gửi tới Anthropic để {model} đọc."
-
-#: app/src/translation.rs:978
-msgid ""
-"The message goes to Anthropic, for Claude to read through your subscription."
-msgstr "Thư được gửi tới Anthropic để Claude đọc qua gói đăng ký của bạn."
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Không có thư chưa đọc"
@@ -4515,7 +3984,7 @@ msgid "Open Penguin Mail"
 msgstr "Mở Penguin Mail"
 
 #: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
@@ -4536,7 +4005,7 @@ msgstr "Điểm mới trong {version}"
 
 #: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Kiểm tra bản cập nhật"
 
@@ -4721,8 +4190,8 @@ msgstr "Sao chép liên kết"
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
-#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
+#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -4865,7 +4334,7 @@ msgstr "Để sau"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
-#: app/src/ui/invitation.rs:497 app/src/ui/permission.rs:42
+#: app/src/ui/invitation.rs:446 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1739
 msgid "Grant Access"
 msgstr "Cấp quyền"
@@ -4887,7 +4356,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail giữ mọi thư tải xuống trên máy tính này."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1626
 msgid "Days"
 msgstr "Ngày"
 
@@ -5131,7 +4600,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Gửi"
@@ -5185,7 +4654,7 @@ msgstr "Dừng"
 msgid "What it did"
 msgstr "Các thao tác đã thực hiện"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1374
+#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1323
 msgid "You"
 msgstr "Bạn"
 
@@ -5292,7 +4761,7 @@ msgid "No models found."
 msgstr "Không tìm thấy mô hình."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2529
+#: app/src/ui/composer/mod.rs:2533
 msgid "Remove {file}"
 msgstr "Xóa {file}"
 
@@ -5332,7 +4801,7 @@ msgid "Edit {server}"
 msgstr "Sửa {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5374,7 +4843,7 @@ msgstr ""
 "thiết lập môi trường. URL kết nối tới máy chủ qua HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Tên"
@@ -5410,7 +4879,7 @@ msgstr "Thử"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -5559,7 +5028,7 @@ msgstr "Trò chuyện với trợ lý"
 msgid "Email Translations"
 msgstr "Dịch thư"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/conversation.rs:739
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/conversation.rs:740
 #: app/src/ui/window/detached.rs:71
 msgid "Conversation"
 msgstr "Cuộc hội thoại"
@@ -5906,7 +5375,7 @@ msgstr "Đã hủy"
 msgid "Tentative"
 msgstr "Chưa chắc chắn"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1426
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6020,11 +5489,11 @@ msgstr "Ngày kết thúc"
 msgid "End time"
 msgstr "Giờ kết thúc"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
 msgid "Starts"
 msgstr "Bắt đầu"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
 msgid "Ends"
 msgstr "Kết thúc"
 
@@ -6557,7 +6026,7 @@ msgstr ""
 "Lịch sẽ rời khỏi danh sách lịch trong Google Calendar trên mọi thiết bị. Bạn "
 "có thể đăng ký lại sau."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2173
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2174
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
@@ -6653,7 +6122,7 @@ msgid "Show Calendars"
 msgstr "Hiện các lịch"
 
 #: app/src/ui/calendar/mod.rs:404 app/src/ui/calendar/mod.rs:408
-#: app/src/ui/conversation.rs:613 app/src/ui/conversation.rs:617
+#: app/src/ui/conversation.rs:614 app/src/ui/conversation.rs:618
 msgid "Assistant (Ctrl+J)"
 msgstr "Trợ lý (Ctrl+J)"
 
@@ -6686,8 +6155,8 @@ msgid "All-day"
 msgstr "Cả ngày"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
+#: app/src/ui/preferences.rs:1634
 msgid "%a"
 msgstr "%a"
 
@@ -6730,8 +6199,8 @@ msgstr "Vắng mặt"
 msgid "Could not save the event: {reason}"
 msgstr "Không thể lưu sự kiện: {reason}"
 
-#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:869
-#: app/src/ui/invitation.rs:1036 app/src/ui/invitation/strip.rs:168
+#: app/src/ui/calendar/next.rs:87 app/src/ui/invitation.rs:818
+#: app/src/ui/invitation.rs:985
 msgid "Untitled event"
 msgstr "Sự kiện chưa có tiêu đề"
 
@@ -6780,7 +6249,7 @@ msgid "Show all guests"
 msgstr "Hiện tất cả khách"
 
 #: app/src/ui/calendar/popover.rs:319 app/src/ui/calendar/popover.rs:830
-#: app/src/ui/invitation.rs:330
+#: app/src/ui/invitation.rs:279
 msgid "Answer"
 msgstr "Trả lời"
 
@@ -6792,20 +6261,20 @@ msgstr ""
 "Máy chủ của lịch này không gửi câu trả lời, nên người tổ chức sẽ không biết "
 "câu trả lời của bạn."
 
-#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:341
+#: app/src/ui/calendar/popover.rs:343 app/src/ui/invitation.rs:290
 msgid "Add a note"
 msgstr "Thêm ghi chú"
 
-#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:348
+#: app/src/ui/calendar/popover.rs:349 app/src/ui/invitation.rs:297
 msgid "Note with your answer"
 msgstr "Ghi chú kèm câu trả lời"
 
-#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:349
+#: app/src/ui/calendar/popover.rs:350 app/src/ui/invitation.rs:298
 msgid "The organizer reads it with your answer"
 msgstr "Người tổ chức đọc ghi chú cùng câu trả lời"
 
 #: app/src/ui/calendar/popover.rs:357 app/src/ui/calendar/popover.rs:368
-#: app/src/ui/invitation.rs:383
+#: app/src/ui/invitation.rs:332
 msgid "Propose New Time"
 msgstr "Đề xuất thời gian mới"
 
@@ -7107,7 +6576,7 @@ msgstr "Đổi tên…"
 msgid "Delete…"
 msgstr "Xóa…"
 
-#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/conversation.rs:675
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/conversation.rs:676
 msgid "Unsubscribe…"
 msgstr "Hủy đăng ký…"
 
@@ -7205,16 +6674,16 @@ msgstr "Mã hóa"
 msgid "Request Read Receipt"
 msgstr "Yêu cầu xác nhận đã đọc"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1838
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1839
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "Gửi sau"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1715
 msgid "Send (Ctrl+Enter)"
 msgstr "Gửi (Ctrl+Enter)"
 
@@ -7321,271 +6790,271 @@ msgstr "Đã xóa văn bản trích dẫn"
 msgid "Forwarded message removed"
 msgstr "Đã xóa thư được chuyển tiếp"
 
-#: app/src/ui/composer/mod.rs:1605
+#: app/src/ui/composer/mod.rs:1608
 msgid "Sending from {address}"
 msgstr "Đang gửi từ {address}"
 
-#: app/src/ui/composer/mod.rs:1611
+#: app/src/ui/composer/mod.rs:1614
 msgid "Could not make a masked address: {reason}"
 msgstr "Không thể tạo địa chỉ ẩn: {reason}"
 
-#: app/src/ui/composer/mod.rs:1675
+#: app/src/ui/composer/mod.rs:1679
 msgid "Scheduled to send {when}"
 msgstr "Đã lên lịch gửi {when}"
 
-#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
+#: app/src/ui/composer/mod.rs:1703 app/src/ui/composer/mod.rs:2204
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Chọn người gửi và nhập hậu tố địa chỉ được phép."
 
-#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1878 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "Hủy gửi"
 
-#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2077 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Đang gửi…"
 
-#: app/src/ui/composer/mod.rs:2125
+#: app/src/ui/composer/mod.rs:2129
 msgid "Attachment Missing?"
 msgstr "Thiếu tệp đính kèm?"
 
-#: app/src/ui/composer/mod.rs:2127
+#: app/src/ui/composer/mod.rs:2131
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Thư ghi “{sentence}” nhưng không kèm tệp."
 
-#: app/src/ui/composer/mod.rs:2132
+#: app/src/ui/composer/mod.rs:2136
 msgid "Add Attachment"
 msgstr "Thêm tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2137
 msgid "Send Anyway"
 msgstr "Vẫn gửi"
 
-#: app/src/ui/composer/mod.rs:2155
+#: app/src/ui/composer/mod.rs:2159
 msgid "Send Without Encryption?"
 msgstr "Gửi không mã hóa?"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2161
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Thư này được dự định gửi có mã hóa nhưng không thể mã hóa. {reason}"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2167
 msgid "Send Readable"
 msgstr "Gửi dạng đọc được"
 
-#: app/src/ui/composer/mod.rs:2179
+#: app/src/ui/composer/mod.rs:2183
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail gửi vào thời gian này khi ứng dụng chạy, kể cả trong khay hệ "
 "thống."
 
-#: app/src/ui/composer/mod.rs:2180
+#: app/src/ui/composer/mod.rs:2184
 msgid "Schedule"
 msgstr "Lên lịch"
 
-#: app/src/ui/composer/mod.rs:2284
+#: app/src/ui/composer/mod.rs:2288
 msgid "Draft saved, encrypted to your own key"
 msgstr "Đã lưu thư nháp, mã hóa bằng khóa của bạn"
 
-#: app/src/ui/composer/mod.rs:2286
+#: app/src/ui/composer/mod.rs:2290
 msgid "Draft saved"
 msgstr "Đã lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2380
+#: app/src/ui/composer/mod.rs:2384
 msgid "Save as Draft?"
 msgstr "Lưu làm thư nháp?"
 
-#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Bỏ"
 
-#: app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:2390
 msgid "Save Draft"
 msgstr "Lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2432
 msgid "Attach Files"
 msgstr "Đính kèm tệp"
 
-#: app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:2471
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2472
+#: app/src/ui/composer/mod.rs:2476
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2513
+#: app/src/ui/composer/mod.rs:2517
 msgid "Open {file}"
 msgstr "Mở {file}"
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2570
 msgid "Bold (Ctrl+B)"
 msgstr "Đậm (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2567
+#: app/src/ui/composer/mod.rs:2571
 msgid "Italic (Ctrl+I)"
 msgstr "Nghiêng (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2574
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Gạch ngang (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2573
+#: app/src/ui/composer/mod.rs:2577
 msgid "Code (Ctrl+E)"
 msgstr "Mã (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2614
 msgid "Link (Ctrl+K)"
 msgstr "Liên kết (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2620
+#: app/src/ui/composer/mod.rs:2624
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Danh sách dấu đầu dòng (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2629
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Danh sách đánh số (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2634
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Trích dẫn (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2654
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Chèn hình ảnh (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2660
+#: app/src/ui/composer/mod.rs:2664
 msgid "Paragraph"
 msgstr "Đoạn văn"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2665
 msgid "Heading 1"
 msgstr "Tiêu đề 1"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 2"
 msgstr "Tiêu đề 2"
 
-#: app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 3"
 msgstr "Tiêu đề 3"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Code Block"
 msgstr "Khối mã"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Turn Markdown into Formatting"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2686
 msgid "Clear Formatting"
 msgstr "Xóa định dạng"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2692
 msgid "Write in Markdown"
 msgstr "Viết bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
 msgid "More Formatting"
 msgstr "Thêm định dạng"
 
-#: app/src/ui/composer/mod.rs:2743
+#: app/src/ui/composer/mod.rs:2747
 msgid "Add a Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2753
 msgid "Text"
 msgstr "Văn bản"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2765
 msgid "Add Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2801
 msgid "Markdown formatted"
 msgstr "Đã định dạng Markdown"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2920
 msgid "Pasted as rich text"
 msgstr "Đã dán dưới dạng văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:2917
+#: app/src/ui/composer/mod.rs:2921
 msgid "Paste as Plain Text"
 msgstr "Dán dưới dạng văn bản thuần"
 
-#: app/src/ui/composer/mod.rs:2951
+#: app/src/ui/composer/mod.rs:2955
 msgid "Editing as Markdown"
 msgstr "Đang sửa bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:2987
+#: app/src/ui/composer/mod.rs:2991
 msgid "Images"
 msgstr "Hình ảnh"
 
-#: app/src/ui/composer/mod.rs:2992
+#: app/src/ui/composer/mod.rs:2996
 msgid "Insert Image"
 msgstr "Chèn hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3043
 msgid "Could not read the file: {reason}"
 msgstr "Không thể đọc tệp: {reason}"
 
-#: app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3125
 msgid "No Templates Yet"
 msgstr "Chưa có mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3171
+#: app/src/ui/composer/mod.rs:3175
 msgid "Save as Template"
 msgstr "Lưu làm mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3177
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Các chỗ giữ chỗ như {{first_name}} được điền mỗi khi bạn dùng mẫu."
 
-#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Đặt tên cho mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3213
 msgid "Template saved"
 msgstr "Đã lưu mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3216
 msgid "Template not saved: {reason}"
 msgstr "Chưa lưu mẫu thư: {reason}"
 
-#: app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3339
 msgid "This looks like Markdown"
 msgstr "Nội dung này có vẻ là Markdown"
 
-#: app/src/ui/composer/mod.rs:3341
+#: app/src/ui/composer/mod.rs:3345
 msgid "Format"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:3342
+#: app/src/ui/composer/mod.rs:3346
 msgid "Turn the Markdown into rich text"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
+#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
 msgid "Dismiss"
 msgstr "Bỏ qua"
 
-#: app/src/ui/composer/mod.rs:3435
+#: app/src/ui/composer/mod.rs:3439
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Thư nháp được giữ trên máy tính này để bạn có thể hoàn tất sau tại đây."
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Thư nháp được giữ trong {provider} để bạn có thể hoàn tất sau trên mọi thiết "
 "bị."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3447
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -8450,7 +7919,7 @@ msgstr "Dùng {host} cho {account}"
 msgid "Find Again"
 msgstr "Tìm lại"
 
-#: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:623
+#: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:624
 #: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2197
 msgid "Edit…"
 msgstr "Sửa…"
@@ -8513,243 +7982,243 @@ msgstr "Thêm {account} vào Tài khoản trực tuyến GNOME"
 msgid "Not allowed when you signed in"
 msgstr "Không được cho phép khi đăng nhập"
 
-#: app/src/ui/conversation.rs:285 app/src/ui/conversation.rs:634
+#: app/src/ui/conversation.rs:286 app/src/ui/conversation.rs:635
 #: app/src/ui/toolbar/customize.rs:17 app/src/ui/window/message_menu.rs:130
 msgid "Reply All"
 msgstr "Trả lời tất cả"
 
-#: app/src/ui/conversation.rs:286 app/src/ui/conversation.rs:635
+#: app/src/ui/conversation.rs:287 app/src/ui/conversation.rs:636
 #: app/src/ui/toolbar/customize.rs:18 app/src/ui/window/message_menu.rs:131
 #: app/src/ui/window/shortcuts.rs:488
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
-#: app/src/ui/conversation.rs:289 app/src/ui/conversation.rs:559
-#: app/src/ui/conversation.rs:665 app/src/ui/toolbar/customize.rs:27
+#: app/src/ui/conversation.rs:290 app/src/ui/conversation.rs:560
+#: app/src/ui/conversation.rs:666 app/src/ui/toolbar/customize.rs:27
 msgid "Print…"
 msgstr "In…"
 
-#: app/src/ui/conversation.rs:290 app/src/ui/conversation.rs:560
-#: app/src/ui/conversation.rs:666 app/src/ui/toolbar/customize.rs:28
+#: app/src/ui/conversation.rs:291 app/src/ui/conversation.rs:561
+#: app/src/ui/conversation.rs:667 app/src/ui/toolbar/customize.rs:28
 msgid "View Source"
 msgstr "Xem nguồn"
 
-#: app/src/ui/conversation.rs:291 app/src/ui/conversation.rs:667
+#: app/src/ui/conversation.rs:292 app/src/ui/conversation.rs:668
 #: app/src/ui/window/message_menu.rs:143
 msgid "Export…"
 msgstr "Xuất…"
 
-#: app/src/ui/conversation.rs:294 app/src/ui/conversation.rs:670
+#: app/src/ui/conversation.rs:295 app/src/ui/conversation.rs:671
 #: app/src/ui/window.rs:3874
 msgid "Customize Toolbar…"
 msgstr "Tùy chỉnh thanh công cụ…"
 
-#: app/src/ui/conversation.rs:299 app/src/ui/conversation.rs:677
+#: app/src/ui/conversation.rs:300 app/src/ui/conversation.rs:678
 msgid "Always Load Images…"
 msgstr "Luôn tải hình ảnh…"
 
-#: app/src/ui/conversation.rs:462
+#: app/src/ui/conversation.rs:463
 msgid "No Conversation Selected"
 msgstr "Chưa chọn cuộc hội thoại"
 
-#: app/src/ui/conversation.rs:468
+#: app/src/ui/conversation.rs:469
 msgid "Remote images are hidden to protect your privacy"
 msgstr "Hình ảnh từ xa bị ẩn để bảo vệ quyền riêng tư"
 
-#: app/src/ui/conversation.rs:469 app/src/ui/window/images.rs:88
+#: app/src/ui/conversation.rs:470 app/src/ui/window/images.rs:88
 msgid "Load Images"
 msgstr "Tải hình ảnh"
 
-#: app/src/ui/conversation.rs:483 app/src/ui/conversation.rs:1209
+#: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:1210
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:137
 msgid "Flag"
 msgstr "Gắn cờ"
 
-#: app/src/ui/conversation.rs:484 app/src/ui/conversation.rs:649
-#: app/src/ui/conversation.rs:976 app/src/ui/conversation.rs:1214
+#: app/src/ui/conversation.rs:485 app/src/ui/conversation.rs:650
+#: app/src/ui/conversation.rs:977 app/src/ui/conversation.rs:1215
 msgid "Mute"
 msgstr "Tắt thông báo"
 
-#: app/src/ui/conversation.rs:486 app/src/ui/conversation.rs:640
-#: app/src/ui/conversation.rs:1146 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:487 app/src/ui/conversation.rs:641
+#: app/src/ui/conversation.rs:1147 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:133 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Chuyển vào Thùng rác"
 
-#: app/src/ui/conversation.rs:513
+#: app/src/ui/conversation.rs:514
 msgid "Several Conversations Selected"
 msgstr "Đã chọn nhiều cuộc hội thoại"
 
-#: app/src/ui/conversation.rs:515
+#: app/src/ui/conversation.rs:516
 msgid "Actions and shortcuts apply to all of them. Esc clears the selection."
 msgstr "Thao tác và phím tắt áp dụng cho tất cả. Esc bỏ chọn."
 
-#: app/src/ui/conversation.rs:563
+#: app/src/ui/conversation.rs:564
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Lưu trữ (E hoặc Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:565 app/src/ui/conversation.rs:1129
+#: app/src/ui/conversation.rs:566 app/src/ui/conversation.rs:1130
 msgid "Move to Trash (Delete)"
 msgstr "Chuyển vào Thùng rác (Delete)"
 
-#: app/src/ui/conversation.rs:566 app/src/ui/conversation.rs:1139
+#: app/src/ui/conversation.rs:567 app/src/ui/conversation.rs:1140
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Thư rác (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:569
+#: app/src/ui/conversation.rs:570
 msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Đánh dấu chưa đọc (Ctrl+Shift+U)"
 
-#: app/src/ui/conversation.rs:574 app/src/ui/conversation.rs:578
-#: app/src/ui/conversation.rs:1884
+#: app/src/ui/conversation.rs:575 app/src/ui/conversation.rs:579
+#: app/src/ui/conversation.rs:1885
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Gắn cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:575 app/src/ui/conversation.rs:581
+#: app/src/ui/conversation.rs:576 app/src/ui/conversation.rs:582
 msgid "Choose Flag Color"
 msgstr "Chọn màu cờ"
 
-#: app/src/ui/conversation.rs:582
+#: app/src/ui/conversation.rs:583
 msgid "Flags it in the color you chose last, or takes the flag off"
 msgstr "Gắn cờ bằng màu chọn lần cuối hoặc bỏ cờ"
 
-#: app/src/ui/conversation.rs:586
+#: app/src/ui/conversation.rs:587
 msgid "Reply (Ctrl+R)"
 msgstr "Trả lời (Ctrl+R)"
 
-#: app/src/ui/conversation.rs:589
+#: app/src/ui/conversation.rs:590
 msgid "Reply All (Ctrl+Shift+R)"
 msgstr "Trả lời tất cả (Ctrl+Shift+R)"
 
-#: app/src/ui/conversation.rs:591
+#: app/src/ui/conversation.rs:592
 msgid "Forward (Ctrl+Shift+F)"
 msgstr "Chuyển tiếp (Ctrl+Shift+F)"
 
-#: app/src/ui/conversation.rs:593 app/src/ui/toolbar/customize.rs:19
+#: app/src/ui/conversation.rs:594 app/src/ui/toolbar/customize.rs:19
 msgid "Edit Draft"
 msgstr "Sửa thư nháp"
 
-#: app/src/ui/conversation.rs:600 app/src/ui/conversation.rs:603
+#: app/src/ui/conversation.rs:601 app/src/ui/conversation.rs:604
 msgid "More Actions"
 msgstr "Thao tác khác"
 
-#: app/src/ui/conversation.rs:624 app/src/ui/queued.rs:56
+#: app/src/ui/conversation.rs:625 app/src/ui/queued.rs:56
 msgid "Send Now"
 msgstr "Gửi ngay"
 
-#: app/src/ui/conversation.rs:644
+#: app/src/ui/conversation.rs:645
 msgid "Flag or Unflag"
 msgstr "Gắn hoặc bỏ cờ"
 
-#: app/src/ui/conversation.rs:646 app/src/ui/toolbar/customize.rs:23
+#: app/src/ui/conversation.rs:647 app/src/ui/toolbar/customize.rs:23
 msgid "Mark Read or Unread"
 msgstr "Đánh dấu đã đọc hoặc chưa đọc"
 
-#: app/src/ui/conversation.rs:654 app/src/ui/window/message_menu.rs:142
+#: app/src/ui/conversation.rs:655 app/src/ui/window/message_menu.rs:142
 msgid "Tags…"
 msgstr "Thẻ…"
 
-#: app/src/ui/conversation.rs:658 app/src/ui/sidebar.rs:1537
+#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1537
 #: app/src/ui/sidebar.rs:2089 app/src/ui/window/reminders.rs:25
 #: app/src/ui/window/reminders.rs:30
 msgid "Remind Me"
 msgstr "Nhắc tôi"
 
-#: app/src/ui/conversation.rs:662
+#: app/src/ui/conversation.rs:663
 msgid "Open in New Window"
 msgstr "Mở trong cửa sổ mới"
 
-#: app/src/ui/conversation.rs:674 app/src/ui/conversation.rs:943
+#: app/src/ui/conversation.rs:675 app/src/ui/conversation.rs:944
 msgid "Add Sender to VIPs"
 msgstr "Thêm người gửi vào người quan trọng"
 
 #. Both sender items leave a rule on the server, so an account
 #. without rules turns them off, and the menu leaves them out.
-#: app/src/ui/conversation.rs:682
+#: app/src/ui/conversation.rs:683
 msgid "Block Sender…"
 msgstr "Chặn người gửi…"
 
-#: app/src/ui/conversation.rs:690 app/src/ui/conversation.rs:963
+#: app/src/ui/conversation.rs:691 app/src/ui/conversation.rs:964
 msgid "Categorize Sender"
 msgstr "Phân loại người gửi"
 
-#: app/src/ui/conversation.rs:722 app/src/ui/conversation.rs:724
+#: app/src/ui/conversation.rs:723 app/src/ui/conversation.rs:725
 #: app/src/ui/toolbar/customize.rs:26
 msgid "Tags"
 msgstr "Thẻ"
 
-#: app/src/ui/conversation.rs:941
+#: app/src/ui/conversation.rs:942
 msgid "Remove Sender from VIPs"
 msgstr "Xóa người gửi khỏi người quan trọng"
 
-#: app/src/ui/conversation.rs:974 app/src/ui/conversation.rs:1212
+#: app/src/ui/conversation.rs:975 app/src/ui/conversation.rs:1213
 msgid "Unmute"
 msgstr "Bật lại thông báo"
 
-#: app/src/ui/conversation.rs:1128
+#: app/src/ui/conversation.rs:1129
 msgid "Delete Forever (Delete)"
 msgstr "Xóa vĩnh viễn (Delete)"
 
-#: app/src/ui/conversation.rs:1137
+#: app/src/ui/conversation.rs:1138
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Không phải thư rác (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1145 app/src/ui/window/message_menu.rs:134
+#: app/src/ui/conversation.rs:1146 app/src/ui/window/message_menu.rs:134
 #: app/src/ui/window/press.rs:475
 msgid "Delete Forever"
 msgstr "Xóa vĩnh viễn"
 
-#: app/src/ui/conversation.rs:1150
+#: app/src/ui/conversation.rs:1151
 msgid "Not Junk"
 msgstr "Không phải thư rác"
 
-#: app/src/ui/conversation.rs:1204 app/src/ui/window/message_menu.rs:136
+#: app/src/ui/conversation.rs:1205 app/src/ui/window/message_menu.rs:136
 msgid "Mark as Unread"
 msgstr "Đánh dấu chưa đọc"
 
-#: app/src/ui/conversation.rs:1207 app/src/ui/window/message_menu.rs:138
+#: app/src/ui/conversation.rs:1208 app/src/ui/window/message_menu.rs:138
 msgid "Unflag"
 msgstr "Bỏ cờ"
 
-#: app/src/ui/conversation.rs:1223
+#: app/src/ui/conversation.rs:1224
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "Đã chọn {count} cuộc hội thoại"
 
-#: app/src/ui/conversation.rs:1229
+#: app/src/ui/conversation.rs:1230
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "Đã chọn {count} thư"
 
-#: app/src/ui/conversation.rs:1883
+#: app/src/ui/conversation.rs:1884
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bỏ cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1896
+#: app/src/ui/conversation.rs:1897
 msgid "Mark as Read (U)"
 msgstr "Đánh dấu đã đọc (U)"
 
-#: app/src/ui/conversation.rs:1897
+#: app/src/ui/conversation.rs:1898
 msgid "Mark as Unread (U)"
 msgstr "Đánh dấu chưa đọc (U)"
 
-#: app/src/ui/conversation.rs:2168
+#: app/src/ui/conversation.rs:2169
 msgid "This message is from a mailing list"
 msgstr "Thư này từ danh sách gửi thư"
 
-#: app/src/ui/conversation.rs:2178
+#: app/src/ui/conversation.rs:2179
 msgid "Hide for This Sender"
 msgstr "Ẩn với người gửi này"
 
-#: app/src/ui/conversation.rs:2184
+#: app/src/ui/conversation.rs:2185
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ẩn thông báo danh sách gửi thư với người gửi này"
 
-#: app/src/ui/conversation.rs:2246
+#: app/src/ui/conversation.rs:2247
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2263 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2264 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Bỏ cờ"
 
@@ -8790,7 +8259,7 @@ msgstr "Tệp này trống."
 msgid "This file does not hold a message."
 msgstr "Tệp này không chứa thư."
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:68
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:53
 msgid "Could Not Open This File"
 msgstr "Không thể mở tệp"
 
@@ -9162,27 +8631,27 @@ msgstr "Địa chỉ mới của bạn"
 msgid "Address Created"
 msgstr "Đã tạo địa chỉ"
 
-#: app/src/ui/ics_file.rs:46
+#: app/src/ui/ics_file.rs:31
 msgid "This file is too large to be a calendar."
 msgstr "Tệp này quá lớn để làm tệp lịch."
 
-#: app/src/ui/ics_file.rs:54
+#: app/src/ui/ics_file.rs:39
 msgid "Calendar File"
 msgstr "Tệp lịch"
 
-#: app/src/ui/ics_file.rs:65
+#: app/src/ui/ics_file.rs:50
 msgid "No Events in This File"
 msgstr "Không có sự kiện trong tệp"
 
-#: app/src/ui/ics_file.rs:66
+#: app/src/ui/ics_file.rs:51
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail không tìm thấy sự kiện để thêm trong tệp."
 
-#: app/src/ui/ics_file.rs:128
+#: app/src/ui/ics_file.rs:113
 msgid "A file has nobody to answer to"
 msgstr "Tệp không có người tổ chức để trả lời"
 
-#: app/src/ui/ics_file.rs:168
+#: app/src/ui/ics_file.rs:153
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9192,225 +8661,188 @@ msgstr ""
 "thêm tài khoản có lịch hoặc bật lịch trong mục Lịch của Tùy chọn, rồi mở lại "
 "tệp."
 
-#: app/src/ui/ics_file.rs:250
+#: app/src/ui/ics_file.rs:235
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "Không thể thêm gì từ tệp này vì các sự kiện trong đó không có giờ bắt đầu"
 
-#: app/src/ui/ics_file.rs:256
+#: app/src/ui/ics_file.rs:241
 msgid "Some events were left out, since they have no start time"
 msgstr "Một số sự kiện bị bỏ qua vì không có giờ bắt đầu"
 
-#: app/src/ui/ics_file.rs:266
+#: app/src/ui/ics_file.rs:251
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "Penguin Mail chưa có quyền dùng lịch này. Cho phép trong Tùy chọn."
 
-#: app/src/ui/ics_file.rs:269
+#: app/src/ui/ics_file.rs:254
 msgid "Could not add to your calendar: {reason}"
 msgstr "Không thể thêm vào lịch: {reason}"
 
-#: app/src/ui/invitation.rs:80
+#: app/src/ui/invitation.rs:67
 msgid "{calendar} ({account})"
 msgstr "{calendar} ({account})"
 
-#: app/src/ui/invitation.rs:357
+#: app/src/ui/invitation.rs:306
 msgid "What the answer covers"
 msgstr "Phạm vi câu trả lời"
 
-#: app/src/ui/invitation.rs:359
+#: app/src/ui/invitation.rs:308
 msgid "This Event"
 msgstr "Sự kiện này"
 
-#: app/src/ui/invitation.rs:364
+#: app/src/ui/invitation.rs:313
 msgid "All Events"
 msgstr "Mọi sự kiện"
 
-#: app/src/ui/invitation.rs:375
+#: app/src/ui/invitation.rs:324
 msgid "Add a Note"
 msgstr "Thêm ghi chú"
 
-#: app/src/ui/invitation.rs:398 app/src/ui/invitation.rs:403
+#: app/src/ui/invitation.rs:347 app/src/ui/invitation.rs:352
 msgid "More Answers"
 msgstr "Thêm lựa chọn trả lời"
 
-#: app/src/ui/invitation.rs:409 app/src/ui/invitation.rs:414
+#: app/src/ui/invitation.rs:358 app/src/ui/invitation.rs:363
 msgid "Add to Calendar"
 msgstr "Thêm vào lịch"
 
-#: app/src/ui/invitation.rs:422
+#: app/src/ui/invitation.rs:371
 msgid "Calendar to add to"
 msgstr "Lịch để thêm vào"
 
-#: app/src/ui/invitation.rs:423
+#: app/src/ui/invitation.rs:372
 msgid "The calendar the events go on"
 msgstr "Lịch nhận các sự kiện"
 
-#: app/src/ui/invitation.rs:432
+#: app/src/ui/invitation.rs:381
 msgid "Events to add"
 msgstr "Sự kiện cần thêm"
 
-#: app/src/ui/invitation.rs:437 app/src/ui/invitation.rs:443
+#: app/src/ui/invitation.rs:386 app/src/ui/invitation.rs:392
 #: app/src/ui/sidebar.rs:144
 msgid "Show in Calendar"
 msgstr "Hiện trong Lịch"
 
-#: app/src/ui/invitation.rs:493
+#: app/src/ui/invitation.rs:442
 msgid "Penguin Mail needs permission to show this event in Calendar."
 msgstr "Penguin Mail cần quyền hiển thị sự kiện này trong Lịch."
 
-#: app/src/ui/invitation.rs:946
+#: app/src/ui/invitation.rs:895
 msgid "Added to your calendar"
 msgstr "Đã thêm vào lịch của bạn"
 
-#: app/src/ui/invitation.rs:948
+#: app/src/ui/invitation.rs:897
 msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "Đã thêm {count} sự kiện vào lịch của bạn"
 
-#: app/src/ui/invitation.rs:953
+#: app/src/ui/invitation.rs:902
 msgid "Added to {calendar}"
 msgstr "Đã thêm vào {calendar}"
 
-#: app/src/ui/invitation.rs:955
+#: app/src/ui/invitation.rs:904
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "Đã thêm {count} sự kiện vào {calendar}"
 
 #. A file with several events names none of them on the card's
 #. head: the list below does, one row each.
-#: app/src/ui/invitation.rs:1046
+#: app/src/ui/invitation.rs:995
 msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "{count} sự kiện"
 
-#: app/src/ui/invitation.rs:1126
+#: app/src/ui/invitation.rs:1075
 msgid "Pick a Time…"
 msgstr "Chọn thời gian…"
 
-#: app/src/ui/invitation.rs:1169
+#: app/src/ui/invitation.rs:1118
 msgid "No reply yet"
 msgstr "Chưa có trả lời"
 
-#: app/src/ui/invitation.rs:1249
+#: app/src/ui/invitation.rs:1198
 msgid "Half an Hour Later"
 msgstr "Muộn hơn nửa giờ"
 
-#: app/src/ui/invitation.rs:1252
+#: app/src/ui/invitation.rs:1201
 msgid "An Hour Later"
 msgstr "Muộn hơn một giờ"
 
-#: app/src/ui/invitation.rs:1254
+#: app/src/ui/invitation.rs:1203
 msgid "Same Time Tomorrow"
 msgstr "Cùng giờ ngày mai"
 
-#: app/src/ui/invitation.rs:1258
+#: app/src/ui/invitation.rs:1207
 msgid "Same Time Next Week"
 msgstr "Cùng giờ tuần sau"
 
-#: app/src/ui/invitation.rs:1273
+#: app/src/ui/invitation.rs:1222
 msgid "You have {event} then"
 msgstr "Bạn có {event} vào lúc đó"
 
-#: app/src/ui/invitation.rs:1275
+#: app/src/ui/invitation.rs:1224
 msgid "You have {event} and {other} then"
 msgstr "Bạn có {event} và {other} vào lúc đó"
 
-#: app/src/ui/invitation.rs:1279
+#: app/src/ui/invitation.rs:1228
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "Bạn có {event} và {count} sự kiện khác vào lúc đó"
 
-#: app/src/ui/invitation.rs:1292
+#: app/src/ui/invitation.rs:1241
 msgid "Reply to the invitation from {organizer}"
 msgstr "Trả lời lời mời từ {organizer}"
 
 #. The calendar's popover words its people line the same way.
-#: app/src/ui/invitation.rs:1296
+#: app/src/ui/invitation.rs:1245
 msgid "{name}, organizer"
 msgstr "{name}, người tổ chức"
 
-#: app/src/ui/invitation.rs:1400
+#: app/src/ui/invitation.rs:1349
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} đồng ý"
 
-#: app/src/ui/invitation.rs:1408
+#: app/src/ui/invitation.rs:1357
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} từ chối"
 
-#: app/src/ui/invitation.rs:1416
+#: app/src/ui/invitation.rs:1365
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} có thể"
 
-#: app/src/ui/invitation.rs:1424
+#: app/src/ui/invitation.rs:1373
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} đang chờ"
 
-#: app/src/ui/invitation.rs:1432
+#: app/src/ui/invitation.rs:1381
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} khách"
 
-#: app/src/ui/invitation.rs:1438
+#: app/src/ui/invitation.rs:1387
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1448
+#: app/src/ui/invitation.rs:1397
 msgid "This meeting moved from {when}"
 msgstr "Cuộc họp này đã chuyển từ {when}"
 
-#: app/src/ui/invitation.rs:1451
+#: app/src/ui/invitation.rs:1400
 msgid "The organizer changed this meeting"
 msgstr "Người tổ chức đã thay đổi cuộc họp này"
 
-#: app/src/ui/invitation.rs:1452
+#: app/src/ui/invitation.rs:1401
 msgid "The organizer canceled this meeting"
 msgstr "Người tổ chức đã hủy cuộc họp này"
 
-#: app/src/ui/invitation.rs:1453
+#: app/src/ui/invitation.rs:1402
 msgid "This meeting is canceled"
 msgstr "Cuộc họp này đã bị hủy"
-
-#: app/src/ui/invitation/strip.rs:63
-msgid "Your morning"
-msgstr "Buổi sáng của bạn"
-
-#: app/src/ui/invitation/strip.rs:64
-msgid "Your afternoon"
-msgstr "Buổi chiều của bạn"
-
-#: app/src/ui/invitation/strip.rs:65
-msgid "Your evening"
-msgstr "Buổi tối của bạn"
-
-#: app/src/ui/invitation/strip.rs:96 app/src/ui/invitation/strip.rs:100
-msgid "Nothing else at that hour"
-msgstr "Không có sự kiện khác vào giờ đó"
-
-#: app/src/ui/invitation/strip.rs:101
-msgid "Clashes with {event}"
-msgstr "Trùng với {event}"
-
-#: app/src/ui/invitation/strip.rs:103
-msgid "Clashes with {event} and {other}"
-msgstr "Trùng với {event} và {other}"
-
-#: app/src/ui/invitation/strip.rs:107
-msgid "Clashes with {event} and {count} more"
-msgid_plural "Clashes with {event} and {count} more"
-msgstr[0] "Trùng với {event} và {count} sự kiện khác"
-
-#: app/src/ui/invitation/strip.rs:207
-msgid "This meeting"
-msgstr "Cuộc họp này"
-
-#: app/src/ui/invitation/strip.rs:265
-msgid "%H:%M"
-msgstr "%H:%M"
 
 #: app/src/ui/key_import.rs:34
 msgid "Import…"
@@ -10065,17 +9497,17 @@ msgstr "Mã hóa khi có thể"
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Bật Mã hóa ngay khi mọi người nhận có khóa hoặc chứng chỉ"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:968
 msgid "gpg could not be asked: {reason}"
 msgstr "Không thể truy vấn gpg: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:987
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Không thể truy vấn gpgsm: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:997
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10086,7 +9518,7 @@ msgstr[0] ""
 "Penguin Mail ký và mã hóa qua {programs}, nơi lưu khóa và tự hỏi cụm mật "
 "khẩu."
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1021
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10095,7 +9527,7 @@ msgstr ""
 "Chưa cài từ điển nên Penguin Mail không kiểm tra chính tả. Cài từ điển "
 "Hunspell, như hunspell-en-us hoặc hunspell-pt-pt, rồi mở lại trình soạn thư."
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1034
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10103,70 +9535,70 @@ msgstr ""
 "Chưa cài từ điển nên Penguin Mail không kiểm tra chính tả. Đặt các tệp .aff "
 "và .dic của một từ điển vào {folder}, rồi mở lại trình soạn thư."
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1055 app/src/ui/preferences.rs:1064
 msgid "Spelling"
 msgstr "Chính tả"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1066
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr ""
 "Ngôn ngữ kiểm tra chính tả của từng tài khoản. Từ điển đã cài: {languages}."
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1078
 msgid "System: {language}"
 msgstr "Hệ thống: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "All Installed Languages"
 msgstr "Mọi ngôn ngữ đã cài"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1136
 msgid "Sync"
 msgstr "Đồng bộ"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1144
 msgid "Checking"
 msgstr "Kiểm tra"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1150
 msgid "Check for New Mail"
 msgstr "Kiểm tra thư mới"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1159
 msgid "Storage"
 msgstr "Lưu trữ"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1167
 msgid "Keep Mail on This Computer For"
 msgstr "Giữ thư trên máy tính này trong"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1188
 msgid "Message text kept for opening offline"
 msgstr "Nội dung thư được lưu để mở khi ngoại tuyến"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1191
 msgid "Message Cache"
 msgstr "Bộ nhớ đệm thư"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1200
 msgid "100 messages"
 msgstr "100 thư"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1201
 msgid "300 messages"
 msgstr "300 thư"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "1,000 messages"
 msgstr "1.000 thư"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1206
 msgid "Download Recent Inbox Messages"
 msgstr "Tải về thư gần đây trong Hộp thư đến"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1207
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10174,120 +9606,120 @@ msgstr ""
 "Tải về nội dung thư của mỗi tài khoản để mở nhanh hơn và đọc khi ngoại "
 "tuyến. Tệp đính kèm và hình ảnh từ xa không được tải về."
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1234
 msgid "Startup"
 msgstr "Khởi động"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1237
 msgid "Start in the Tray at Login"
 msgstr "Khởi động trong khay hệ thống khi đăng nhập"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1252
 msgid "Not available in demo mode"
 msgstr "Không khả dụng ở chế độ minh họa"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "Kiểm tra bản phát hành mới mỗi ngày"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
 msgstr "{used} trên {limit}"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Full"
 msgstr "{amount} · Đầy"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1315
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Gần đầy"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "Senders Who May Load Images"
 msgstr "Người gửi được phép tải hình ảnh"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1328 app/src/ui/preferences.rs:1337
 msgid "Nobody yet"
 msgstr "Chưa có ai"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1339
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} người gửi"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1349
 msgid "Anyone at this domain"
 msgstr "Mọi người thuộc tên miền này"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1351
 msgid "This address"
 msgstr "Địa chỉ này"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1356
 msgid "Stop Loading Images from This Sender"
 msgstr "Ngừng tải hình ảnh từ người gửi này"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1363
 msgid "Stop loading images from {sender}"
 msgstr "Ngừng tải hình ảnh từ {sender}"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1439
 msgid "Monday to Friday"
 msgstr "Thứ Hai đến thứ Sáu"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Every day of the week"
 msgstr "Mọi ngày trong tuần"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid "No days"
 msgstr "Không có ngày"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1448
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1451
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1514
 msgid "Time Format"
 msgstr "Định dạng giờ"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1518
 msgid "Automatic follows the system clock format"
 msgstr "Tự động theo định dạng giờ hệ thống"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1532
 msgid "Week Starts On"
 msgstr "Tuần bắt đầu vào"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1537
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Tự động dùng ngày đầu tuần của thiết lập vùng"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1551
 msgid "Working Hours"
 msgstr "Giờ làm việc"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1570
 msgid "Hours"
 msgstr "Giờ"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1621
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1644
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1679
 msgid "Show Only Subscribed Folders"
 msgstr "Chỉ hiện thư mục đã đăng ký"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1681
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10295,31 +9727,31 @@ msgstr ""
 "Thư mục bạn không đăng ký sẽ không hiện trên thanh bên. Hãy chọn chúng trong "
 "Quản lý thư mục, ở menu của tài khoản."
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1725
 msgid "Could not change the folders: {reason}"
 msgstr "Không thể đổi các thư mục: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1769
 msgid "Never Translate"
 msgstr "Không bao giờ dịch"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1771
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Không đề nghị dịch thư bằng các ngôn ngữ này"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Follow System"
 msgstr "Theo hệ thống"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1804
 msgid "Language"
 msgstr "Ngôn ngữ"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1805
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail hiển thị ngôn ngữ mới sau khi khởi động lại"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Không có chữ ký"
 
@@ -12131,87 +11563,87 @@ msgstr "Không có gì để hoàn tác"
 msgid "{action} undone"
 msgstr "Đã hoàn tác {action}"
 
-#: app/src/ui/window/invitation.rs:74
+#: app/src/ui/window/invitation.rs:75
 msgid "This invitation names no event, so there is nothing to answer"
 msgstr "Lời mời này không có sự kiện nên không thể trả lời"
 
-#: app/src/ui/window/invitation.rs:108
+#: app/src/ui/window/invitation.rs:109
 msgid "This invitation names no organizer, so there is nobody to reply to"
 msgstr "Lời mời này không có người tổ chức để trả lời"
 
-#: app/src/ui/window/invitation.rs:137
+#: app/src/ui/window/invitation.rs:138
 msgid "Could not send your reply: {reason}"
 msgstr "Không thể gửi thư trả lời: {reason}"
 
-#: app/src/ui/window/invitation.rs:180 app/src/ui/window/invitation.rs:248
+#: app/src/ui/window/invitation.rs:181 app/src/ui/window/invitation.rs:249
 msgid "Could not send your proposal: {reason}"
 msgstr "Không thể gửi đề xuất: {reason}"
 
-#: app/src/ui/window/invitation.rs:209
+#: app/src/ui/window/invitation.rs:210
 msgid "Nobody"
 msgstr "Không ai"
 
-#: app/src/ui/window/invitation.rs:215
+#: app/src/ui/window/invitation.rs:216
 msgid "The organizer decides. {organizer} hears what you suggest."
 msgstr "Người tổ chức quyết định. {organizer} nhận đề xuất của bạn."
 
-#: app/src/ui/window/invitation.rs:218
+#: app/src/ui/window/invitation.rs:219
 msgid "Propose"
 msgstr "Đề xuất"
 
-#: app/src/ui/window/invitation.rs:236
+#: app/src/ui/window/invitation.rs:237
 msgid "This invitation names no organizer, so there is nobody to ask"
 msgstr "Lời mời này không có người tổ chức để hỏi"
 
-#: app/src/ui/window/invitation.rs:241
+#: app/src/ui/window/invitation.rs:242
 msgid "Proposed a new time to {organizer}"
 msgstr "Đã đề xuất thời gian mới với {organizer}"
 
-#: app/src/ui/window/invitation.rs:244
+#: app/src/ui/window/invitation.rs:245
 msgid "Proposed a new time"
 msgstr "Đã đề xuất thời gian mới"
 
-#: app/src/ui/window/invitation.rs:246
+#: app/src/ui/window/invitation.rs:247
 msgid "New time proposed. The organizer decides."
 msgstr "Đã đề xuất thời gian mới. Người tổ chức quyết định."
 
-#: app/src/ui/window/invitation.rs:278
+#: app/src/ui/window/invitation.rs:279
 msgid "Could not save the invitation: {reason}"
 msgstr "Không thể lưu lời mời: {reason}"
 
-#: app/src/ui/window/invitation.rs:288
+#: app/src/ui/window/invitation.rs:289
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Không có ứng dụng nào trên máy tính mở được lời mời: {reason}"
 
-#: app/src/ui/window/invitation.rs:388
+#: app/src/ui/window/invitation.rs:389
 msgid "Replied Yes"
 msgstr "Đã trả lời Đồng ý"
 
-#: app/src/ui/window/invitation.rs:389
+#: app/src/ui/window/invitation.rs:390
 msgid "Replied No"
 msgstr "Đã trả lời Từ chối"
 
-#: app/src/ui/window/invitation.rs:390
+#: app/src/ui/window/invitation.rs:391
 msgid "Replied Maybe"
 msgstr "Đã trả lời Có thể"
 
-#: app/src/ui/window/invitation.rs:393
+#: app/src/ui/window/invitation.rs:394
 msgid "{answer}. The organizer has been told."
 msgstr "{answer}. Đã thông báo cho người tổ chức."
 
-#: app/src/ui/window/invitation.rs:394
+#: app/src/ui/window/invitation.rs:395
 msgid "{answer}. Your reply is on its way to the organizer."
 msgstr "{answer}. Câu trả lời đang được gửi tới người tổ chức."
 
-#: app/src/ui/window/invitation.rs:404
+#: app/src/ui/window/invitation.rs:405
 msgid "Answered on your calendar"
 msgstr "Đã trả lời trên lịch của bạn"
 
-#: app/src/ui/window/invitation.rs:406
+#: app/src/ui/window/invitation.rs:407
 msgid "Replied by email to {organizer}"
 msgstr "Đã trả lời qua email tới {organizer}"
 
-#: app/src/ui/window/invitation.rs:409
+#: app/src/ui/window/invitation.rs:410
 msgid "Replied by email"
 msgstr "Đã trả lời qua email"
 
@@ -12788,7 +12220,7 @@ msgstr "Xem dung lượng"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
 
-#: app/src/ui/window/thread.rs:643
+#: app/src/ui/window/thread.rs:648
 msgid "The account is not connected yet."
 msgstr "Tài khoản chưa kết nối."
 
@@ -13079,6 +12511,42 @@ msgstr "Chưa có câu trả lời"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
+#: client/src/compose.rs:694 client/src/compose.rs:3584
+msgid "Add at least one recipient."
+msgstr "Thêm ít nhất một người nhận."
+
+#: client/src/compose.rs:703
+msgid "“{address}” is not an email address."
+msgstr "“{address}” không phải địa chỉ email."
+
+#: client/src/compose.rs:929 client/src/compose.rs:3590
+msgid "Choose a time in the future"
+msgstr "Chọn thời gian trong tương lai"
+
+#: client/src/compose.rs:1258
+msgid "On {date}, {sender} wrote:"
+msgstr "Vào {date}, {sender} đã viết:"
+
+#: client/src/compose.rs:1264
+msgid "{sender} wrote:"
+msgstr "{sender} đã viết:"
+
+#: client/src/compose.rs:1543
+msgid "Penguin Mail could not put the message together."
+msgstr "Penguin Mail không thể tạo thư."
+
+#: client/src/compose.rs:1567
+msgid "The list did not give one address to write to."
+msgstr "Danh sách không cung cấp một địa chỉ duy nhất để gửi thư."
+
+#: client/src/compose/html_signature.rs:173
+msgid "[Signature picture]"
+msgstr "[Hình ảnh chữ ký]"
+
+#: client/src/format.rs:40
+msgid "%H:%M"
+msgstr "%H:%M"
+
 #: client/src/format.rs:41 client/src/format.rs:232
 msgid "Yesterday"
 msgstr "Hôm qua"
@@ -13179,9 +12647,407 @@ msgstr "{day} {time}"
 msgid "Slate"
 msgstr "Xám đá"
 
+#: client/src/invitation/strip.rs:63
+msgid "Your morning"
+msgstr "Buổi sáng của bạn"
+
+#: client/src/invitation/strip.rs:64
+msgid "Your afternoon"
+msgstr "Buổi chiều của bạn"
+
+#: client/src/invitation/strip.rs:65
+msgid "Your evening"
+msgstr "Buổi tối của bạn"
+
+#: client/src/invitation/strip.rs:96 client/src/invitation/strip.rs:100
+msgid "Nothing else at that hour"
+msgstr "Không có sự kiện khác vào giờ đó"
+
+#: client/src/invitation/strip.rs:101
+msgid "Clashes with {event}"
+msgstr "Trùng với {event}"
+
+#: client/src/invitation/strip.rs:103
+msgid "Clashes with {event} and {other}"
+msgstr "Trùng với {event} và {other}"
+
+#: client/src/invitation/strip.rs:107
+msgid "Clashes with {event} and {count} more"
+msgid_plural "Clashes with {event} and {count} more"
+msgstr[0] "Trùng với {event} và {count} sự kiện khác"
+
+#: client/src/invitation/strip.rs:207
+msgid "This meeting"
+msgstr "Cuộc họp này"
+
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language} ({country})"
+
+#: client/src/open_thread/run/receipt.rs:143
+msgid "Read receipt sent"
+msgstr "Đã gửi xác nhận đã đọc"
+
+#: client/src/open_thread/run/receipt.rs:160
+msgid "The receipt was not sent, and you can try again: {reason}"
+msgstr "Chưa gửi xác nhận đã đọc và bạn có thể thử lại: {reason}"
+
+#: client/src/open_thread/run/receipt.rs:165
+msgid ""
+"The receipt may have gone out, so Penguin Mail will not send it again: "
+"{reason}"
+msgstr ""
+"Xác nhận đã đọc có thể đã được gửi nên Penguin Mail sẽ không gửi lại: "
+"{reason}"
+
+#: client/src/open_thread/run/translation.rs:159
+msgid "The model sent nothing back to put in the message."
+msgstr "Mô hình không trả về nội dung để đưa vào thư."
+
+#: client/src/open_thread/run/translation.rs:163
+msgid "The model could not translate this: {reason}"
+msgstr "Mô hình không thể dịch nội dung này: {reason}"
+
+#: client/src/pgp.rs:116
+msgid "Add a recipient whose key gpg holds."
+msgstr "Thêm người nhận có khóa trong gpg."
+
+#: client/src/pgp.rs:125
+msgid "gpg holds no key for {addresses}."
+msgstr "gpg không có khóa cho {addresses}."
+
+#: client/src/pgp.rs:142
+msgid "gpg holds no key for any of the addresses you send from."
+msgstr "gpg không có khóa cho địa chỉ nào bạn dùng để gửi."
+
+#: client/src/pgp.rs:144
+msgid "gpg holds a key for {addresses}."
+msgstr "gpg có khóa cho {addresses}."
+
+#: client/src/pgp.rs:148
+msgid "gpg holds a key for {addresses}, and none for {without}."
+msgstr "gpg có khóa cho {addresses} nhưng không có khóa cho {without}."
+
+#: client/src/pgp.rs:252
+msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
+msgstr "Máy tính này không có gpg. Cài GnuPG để đọc hoặc gửi thư OpenPGP."
+
+#: client/src/pgp.rs:255
+msgid "Could not run {program}: {reason}"
+msgstr "Không thể chạy {program}: {reason}"
+
+#: client/src/pgp.rs:259
+msgid "Could not write a temporary file: {reason}"
+msgstr "Không thể ghi tệp tạm: {reason}"
+
+#: client/src/pgp.rs:263
+msgid "This message is encrypted to a key this computer does not hold."
+msgstr "Thư này được mã hóa cho một khóa mà máy tính này không có."
+
+#: client/src/pgp.rs:266
+msgid "gpg holds no secret key to sign as {address}."
+msgstr "gpg không có khóa bí mật để ký dưới địa chỉ {address}."
+
+#: client/src/pgp.rs:270
+msgid "gpg holds no key it can encrypt to for {address}."
+msgstr "gpg không có khóa mã hóa cho {address}."
+
+#: client/src/pgp.rs:273
+msgid "This text holds no OpenPGP block."
+msgstr "Nội dung này không có khối OpenPGP."
+
+#: client/src/pgp.rs:274
+msgid "This file holds no OpenPGP key."
+msgstr "Tệp này không có khóa OpenPGP."
+
+#: client/src/pgp.rs:275
+msgid "This message is too large to open."
+msgstr "Thư này quá lớn để mở."
+
+#: client/src/pgp.rs:276
+msgid "gpg failed: {reason}"
+msgstr "gpg thất bại: {reason}"
+
+#: client/src/protection.rs:122
+msgid "{smime} {pgp}"
+msgstr "{smime} {pgp}"
+
+#: client/src/protection.rs:135
+msgid "This computer has nothing to encrypt with."
+msgstr "Máy tính này không có khóa hay chứng chỉ để mã hóa."
+
+#: client/src/protection.rs:142
+msgid ""
+"S/MIME names every recipient inside an encrypted message, so a blind copy "
+"would not stay blind."
+msgstr ""
+"S/MIME ghi tên mọi người nhận trong thư mã hóa nên bản sao ẩn sẽ không còn "
+"ẩn."
+
+#: client/src/protection.rs:256
+msgid "Signed"
+msgstr "Đã ký"
+
+#: client/src/protection.rs:257
+msgid "Encrypted"
+msgstr "Đã mã hóa"
+
+#: client/src/protection.rs:258
+msgid "Signed and encrypted"
+msgstr "Đã ký và mã hóa"
+
+#: client/src/protection.rs:267
+msgid "Encrypt this message to the recipients' keys"
+msgstr "Mã hóa thư này bằng khóa của người nhận"
+
+#: client/src/protection.rs:268
+msgid "Encrypt this message to the recipients' certificates"
+msgstr "Mã hóa thư này bằng chứng chỉ của người nhận"
+
+#: client/src/protection.rs:294
+msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
+msgstr ""
+"gpg không có khóa và gpgsm không có chứng chỉ đáng tin cậy cho {addresses}."
+
+#: client/src/protection.rs:302
+msgid "A message goes out under one standard or the other. {pgp} {smime}"
+msgstr "Thư được gửi theo một trong hai tiêu chuẩn. {pgp} {smime}"
+
+#: client/src/protection.rs:567
+msgid ""
+"This key does not name {sender}, the address the message says it is from."
+msgstr "Khóa này không ghi {sender}, địa chỉ người gửi được ghi trong thư."
+
+#: client/src/protection.rs:571
+msgid ""
+"This certificate does not name {sender}, the address the message says it is "
+"from."
+msgstr ""
+"Chứng chỉ này không ghi {sender}, địa chỉ người gửi được ghi trong thư."
+
+#: client/src/protection.rs:580
+msgid "Signed by {signer}"
+msgstr "Được ký bởi {signer}"
+
+#: client/src/protection.rs:586
+msgid "This message changed after it was signed"
+msgstr "Thư này đã thay đổi sau khi ký"
+
+#: client/src/protection.rs:588
+msgid "The signature of {signer} does not match what arrived."
+msgstr "Chữ ký của {signer} không khớp với nội dung nhận được."
+
+#: client/src/protection.rs:595
+msgid "Signed by {signer}, whose key has expired"
+msgstr "Được ký bởi {signer}, có khóa đã hết hạn"
+
+#: client/src/protection.rs:599
+msgid "The text is as it was written, and the key behind it ran out."
+msgstr "Nội dung vẫn nguyên vẹn nhưng khóa ký đã hết hạn."
+
+#: client/src/protection.rs:605
+msgid "Signed by {signer}, whose certificate has run out"
+msgstr "Được ký bởi {signer}, có chứng chỉ đã hết hạn"
+
+#: client/src/protection.rs:609
+msgid ""
+"The text is as it was written, and the certificate behind it has expired."
+msgstr "Nội dung vẫn nguyên vẹn nhưng chứng chỉ ký đã hết hạn."
+
+#: client/src/protection.rs:615
+msgid "Signed by {signer}, who took this key back"
+msgstr "Được ký bởi {signer}, người đã thu hồi khóa này"
+
+#: client/src/protection.rs:619
+msgid "The owner revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Chủ sở hữu đã thu hồi khóa nên không thể dùng nó để xác định người viết."
+
+#: client/src/protection.rs:625
+msgid "Signed by {signer}, whose certificate was taken back"
+msgstr "Được ký bởi {signer}, có chứng chỉ đã bị thu hồi"
+
+#: client/src/protection.rs:629
+msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Bên cấp đã thu hồi chứng chỉ nên không thể dùng nó để xác định người viết."
+
+#: client/src/protection.rs:635
+msgid "Signed by {signer}, and the signature has run out"
+msgstr "Được ký bởi {signer} và chữ ký đã hết hạn"
+
+#: client/src/protection.rs:639
+msgid "It carried a date to stop being good on, and that date has passed."
+msgstr "Chữ ký có ngày hết hiệu lực và ngày đó đã qua."
+
+#: client/src/protection.rs:644
+msgid "Signed by a key this computer does not hold"
+msgstr "Được ký bằng khóa mà máy tính này không có"
+
+#: client/src/protection.rs:646
+msgid "Nothing here can check it. Ask gpg for key {key}."
+msgstr "Không có khóa để kiểm tra chữ ký. Yêu cầu gpg lấy khóa {key}."
+
+#: client/src/protection.rs:653
+msgid "it names"
+msgstr "ghi tên"
+
+#: client/src/protection.rs:659
+msgid "Signed by a certificate this computer does not hold"
+msgstr "Được ký bằng chứng chỉ mà máy tính này không có"
+
+#: client/src/protection.rs:661
+msgid ""
+"The message carried none either, so there is nothing here to check it "
+"against."
+msgstr "Thư cũng không kèm chứng chỉ nên không có gì để đối chiếu."
+
+#: client/src/protection.rs:667
+msgid "gpg could not check this signature"
+msgstr "gpg không thể kiểm tra chữ ký này"
+
+#: client/src/protection.rs:672
+msgid "gpgsm could not check this signature"
+msgstr "gpgsm không thể kiểm tra chữ ký này"
+
+#: client/src/protection.rs:695
+msgid "Encrypted, and signed by {signer}"
+msgstr "Đã mã hóa và được ký bởi {signer}"
+
+#: client/src/protection.rs:704
+msgid "Encrypted. {what}"
+msgstr "Đã mã hóa. {what}"
+
+#: client/src/protection.rs:710
+msgid "This message arrived encrypted"
+msgstr "Thư này được gửi tới ở dạng mã hóa"
+
+#: client/src/protection.rs:712
+msgid "Nobody signed it, so it says nothing about who sent it."
+msgstr "Không ai ký nên không thể xác định người gửi."
+
+#: client/src/protection.rs:720
+msgid "{detail} {files}"
+msgstr "{detail} {files}"
+
+#: client/src/protection.rs:734
+msgid "This message is encrypted to a key you do not hold"
+msgstr "Thư này được mã hóa cho một khóa mà bạn không có"
+
+#: client/src/protection.rs:736
+msgid "Whoever sent it used a key gpg has no secret half of."
+msgstr "Người gửi dùng khóa mà gpg không có phần bí mật."
+
+#: client/src/protection.rs:741
+msgid "This message is encrypted to a certificate you do not hold"
+msgstr "Thư này được mã hóa cho một chứng chỉ mà bạn không có"
+
+#: client/src/protection.rs:743
+msgid "Whoever sent it used a certificate gpgsm has no secret key for."
+msgstr "Người gửi dùng chứng chỉ mà gpgsm không có khóa bí mật."
+
+#: client/src/protection.rs:749
+msgid "This message says it is OpenPGP and is not"
+msgstr "Thư này tự nhận là OpenPGP nhưng không phải"
+
+#: client/src/protection.rs:750
+msgid "This message says it is S/MIME and is not"
+msgstr "Thư này tự nhận là S/MIME nhưng không phải"
+
+#: client/src/protection.rs:753
+msgid "Its parts are not where a signed or encrypted message keeps them."
+msgstr "Các phần của thư không nằm đúng vị trí của thư có chữ ký hoặc mã hóa."
+
+#: client/src/protection.rs:758
+msgid "This message is too large to open"
+msgstr "Thư này quá lớn để mở"
+
+#: client/src/protection.rs:760
+msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
+msgstr "Nội dung sau khi mở lớn hơn {size} MB nên Penguin Mail đã dừng đọc."
+
+#: client/src/protection.rs:767
+msgid "gpg could not open this message"
+msgstr "gpg không thể mở thư này"
+
+#: client/src/protection.rs:768
+msgid "gpgsm could not open this message"
+msgstr "gpgsm không thể mở thư này"
+
+#: client/src/protection.rs:781
+msgid "You marked this key as one not to trust."
+msgstr "Bạn đã đánh dấu khóa này là không đáng tin cậy."
+
+#: client/src/protection.rs:782
+msgid "This is one of your own keys."
+msgstr "Đây là một trong các khóa của bạn."
+
+#: client/src/protection.rs:783
+msgid "You have vouched for this key."
+msgstr "Bạn đã xác nhận độ tin cậy của khóa này."
+
+#: client/src/protection.rs:785
+msgid ""
+"Only people you partly trust have vouched for this key, so it is not fully "
+"checked."
+msgstr ""
+"Chỉ những người bạn tin tưởng một phần xác nhận khóa này nên chưa được kiểm "
+"tra đầy đủ."
+
+#: client/src/protection.rs:788
+msgid "Nobody has vouched for this key, so it names no one."
+msgstr "Chưa ai xác nhận khóa này nên không thể xác định danh tính."
+
+#: client/src/protection.rs:791
+msgid ""
+"Its certificate leads back to an authority you trust, but this computer "
+"could not check whether it was revoked."
+msgstr ""
+"Chứng chỉ dẫn về một cơ quan bạn tin tưởng nhưng máy tính này không kiểm tra "
+"được chứng chỉ có bị thu hồi hay không."
+
+#: client/src/protection.rs:795
+msgid "Its certificate leads back to an authority you trust."
+msgstr "Chứng chỉ dẫn về một cơ quan bạn tin tưởng."
+
+#: client/src/protection.rs:798
+msgid "Its certificate leads back to nobody you trust, so it names no one."
+msgstr ""
+"Chứng chỉ không dẫn về cơ quan nào bạn tin tưởng nên không thể xác định danh "
+"tính."
+
+#: client/src/protection.rs:801
+msgid "Nothing here says who that certificate belongs to."
+msgstr "Không có thông tin xác định chủ sở hữu chứng chỉ."
+
+#: client/src/protection.rs:837
+msgid "key {key}"
+msgstr "khóa {key}"
+
+#: client/src/protection.rs:840
+msgid "a key gpg would not name"
+msgstr "một khóa mà gpg không nêu tên"
+
+#: client/src/protection.rs:841
+msgid "a certificate gpgsm would not name"
+msgstr "một chứng chỉ mà gpgsm không nêu tên"
+
+#: client/src/protection.rs:852
+msgid "It carries a file, kept in this window only."
+msgstr "Thư kèm một tệp chỉ được giữ trong cửa sổ này."
+
+#: client/src/protection.rs:854
+msgid "It carries {count} file, kept in this window only."
+msgid_plural "It carries {count} files, kept in this window only."
+msgstr[0] "Thư kèm {count} tệp chỉ được giữ trong cửa sổ này."
+
+#: client/src/protection.rs:884
+msgid "{names} or {last}"
+msgstr "{names} hoặc {last}"
+
+#: client/src/protection.rs:896
+msgid "{names} and {last}"
+msgstr "{names} và {last}"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13345,9 +13211,143 @@ msgstr "{who} đã đọc vào {when}"
 msgid "Deleted by {who} without being read"
 msgstr "{who} đã xóa mà chưa đọc"
 
+#: client/src/smime.rs:92
+msgid "Add a recipient whose certificate gpgsm trusts."
+msgstr "Thêm người nhận có chứng chỉ được gpgsm tin tưởng."
+
+#: client/src/smime.rs:102
+msgid ""
+"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
+"arrived in mail does not count."
+msgstr ""
+"gpgsm không có chứng chỉ đáng tin cậy cho {addresses}. Chứng chỉ chỉ nhận "
+"được qua thư không được tính."
+
+#: client/src/smime.rs:122
+msgid "gpgsm holds no certificate for any of the addresses you send from."
+msgstr "gpgsm không có chứng chỉ cho địa chỉ nào bạn dùng để gửi."
+
+#: client/src/smime.rs:124
+msgid "gpgsm holds a certificate for {addresses}."
+msgstr "gpgsm có chứng chỉ cho {addresses}."
+
+#: client/src/smime.rs:128
+msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
+msgstr "gpgsm có chứng chỉ cho {addresses} nhưng không có cho {without}."
+
+#: client/src/smime.rs:254
+msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
+msgstr "Máy tính này không có gpgsm. Cài GnuPG để đọc hoặc gửi thư S/MIME."
+
+#: client/src/smime.rs:265
+msgid "This message is encrypted to a certificate this computer does not hold."
+msgstr "Thư này được mã hóa cho chứng chỉ mà máy tính này không có."
+
+#: client/src/smime.rs:268
+msgid "gpgsm holds no secret key to sign as {address}."
+msgstr "gpgsm không có khóa bí mật để ký dưới địa chỉ {address}."
+
+#: client/src/smime.rs:272
+msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
+msgstr "gpgsm không có chứng chỉ mã hóa đáng tin cậy cho {address}."
+
+#: client/src/smime.rs:275
+msgid "This part holds no S/MIME data."
+msgstr "Phần này không có dữ liệu S/MIME."
+
+#: client/src/smime.rs:276
+msgid "This file holds no certificate."
+msgstr "Tệp này không có chứng chỉ."
+
+#: client/src/smime.rs:279
+msgid "That passphrase does not open this file. Nothing was imported."
+msgstr "Cụm mật khẩu đó không mở được tệp này. Chưa nhập dữ liệu nào."
+
+#: client/src/smime.rs:282
+msgid ""
+"The file needs its passphrase, and none was given. Nothing was imported."
+msgstr "Tệp cần cụm mật khẩu nhưng chưa được cung cấp. Chưa nhập dữ liệu nào."
+
+#: client/src/smime.rs:285
+msgid "gpgsm failed: {reason}"
+msgstr "gpgsm thất bại: {reason}"
+
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
 msgstr "%-d/%-m/%Y"
+
+#: client/src/translation.rs:73
+msgid "Russian"
+msgstr "Tiếng Nga"
+
+#: client/src/translation.rs:74
+msgid "Czech"
+msgstr "Tiếng Séc"
+
+#: client/src/translation.rs:75
+msgid "Portuguese"
+msgstr "Tiếng Bồ Đào Nha"
+
+#: client/src/translation.rs:76
+msgid "Spanish"
+msgstr "Tiếng Tây Ban Nha"
+
+#: client/src/translation.rs:77
+msgid "French"
+msgstr "Tiếng Pháp"
+
+#: client/src/translation.rs:78
+msgid "German"
+msgstr "Tiếng Đức"
+
+#: client/src/translation.rs:79
+msgid "Italian"
+msgstr "Tiếng Ý"
+
+#: client/src/translation.rs:80
+msgid "Dutch"
+msgstr "Tiếng Hà Lan"
+
+#: client/src/translation.rs:81
+msgid "Greek"
+msgstr "Tiếng Hy Lạp"
+
+#: client/src/translation.rs:82
+msgid "Hebrew"
+msgstr "Tiếng Do Thái"
+
+#: client/src/translation.rs:83
+msgid "Japanese"
+msgstr "Tiếng Nhật"
+
+#: client/src/translation.rs:84
+msgid "Korean"
+msgstr "Tiếng Hàn"
+
+#: client/src/translation.rs:85
+msgid "Chinese"
+msgstr "Tiếng Trung"
+
+#: client/src/translation.rs:86
+msgid "English"
+msgstr "Tiếng Anh"
+
+#: client/src/translation.rs:938
+msgid "The message goes to {host}, for {model} to read."
+msgstr "Thư được gửi tới {host} để {model} đọc."
+
+#: client/src/translation.rs:942
+msgid "The message goes to {model} on this computer and no further."
+msgstr "Thư chỉ được gửi tới {model} trên máy tính này."
+
+#: client/src/translation.rs:947
+msgid "The message goes to Anthropic, for {model} to read."
+msgstr "Thư được gửi tới Anthropic để {model} đọc."
+
+#: client/src/translation.rs:951
+msgid ""
+"The message goes to Anthropic, for Claude to read through your subscription."
+msgstr "Thư được gửi tới Anthropic để Claude đọc qua gói đăng ký của bạn."
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

@@ -240,7 +240,7 @@ const ANALYSIS_CONTEXT_BYTES: usize = 64_000;
 
 /// Snapshot only the messages being displayed, without model-directed reads.
 pub fn analysis_context(
-    thread: &crate::open_thread::OpenThread,
+    thread: &mailrs_client::open_thread::OpenThread,
 ) -> Result<AnalysisContext, String> {
     let mut messages = Vec::new();
     let mut truncated = false;
@@ -262,7 +262,7 @@ pub fn analysis_context(
         if full {
             continue;
         }
-        let mut text = crate::compose::body_text(body);
+        let mut text = mailrs_client::compose::body_text(body);
         let cut = text
             .char_indices()
             .nth(ANALYSIS_MESSAGE_CHARS)
@@ -306,6 +306,15 @@ mod tests {
     use crate::settings::Use;
 
     #[test]
+    fn with_no_model_a_feature_says_so_rather_than_failing() {
+        let off = AiSettings::default();
+        assert!(matches!(off.provider, AiProvider::Off));
+        let problem = model_for(&off, Feature::Translation)
+            .expect_err("a provider that is off has nowhere to send");
+        assert!(problem.contains("Preferences"), "{problem}");
+    }
+
+    #[test]
     fn analysis_reads_only_displayed_messages_and_requires_their_bodies() {
         use mailrs_domain::{MessageBody, MessageMeta, Target};
         let message = |id: &str| -> MessageMeta {
@@ -317,7 +326,7 @@ mod tests {
             }))
             .unwrap()
         };
-        let mut thread = crate::open_thread::OpenThread::new(
+        let mut thread = mailrs_client::open_thread::OpenThread::new(
             &Target::thread(1, "thread"),
             "Subject".into(),
             vec![message("shown"), message("other")],
@@ -348,7 +357,7 @@ mod tests {
     #[test]
     fn analysis_bounds_long_bodies_and_serialized_conversations() {
         use mailrs_domain::{MessageBody, MessageMeta, Target};
-        let mut thread = crate::open_thread::OpenThread::new(
+        let mut thread = mailrs_client::open_thread::OpenThread::new(
             &Target::thread(1, "thread"),
             String::new(),
             vec![],

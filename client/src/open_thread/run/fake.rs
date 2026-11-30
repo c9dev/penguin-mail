@@ -26,14 +26,14 @@ use super::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
+use crate::inline::InlineImage;
+use crate::invitation::strip::{Strip, Verdict};
+use crate::invitation::{AddTo, Showing};
+use crate::open_thread::Translation;
 use crate::open_thread::{Cleaned, Document, Loose, OpenThread, Origin, Page, ToClean, Unsent};
 use crate::protection::Read;
-use crate::translation::Translation;
-use crate::ui::invitation::strip::{Strip, Verdict};
-use crate::ui::invitation::{AddTo, Showing};
-use mailrs_client::inline::InlineImage;
-use mailrs_client::render::Theme;
-use mailrs_client::wanted::Screen as OnScreen;
+use crate::render::Theme;
+use crate::wanted::Screen as OnScreen;
 
 /// The account and thread every fixture belongs to.
 pub const ACCOUNT: AccountId = 1;
@@ -652,7 +652,7 @@ impl Desk for FakeWindow {
         self.with(|screen| screen.images_always_allowed)
     }
 
-    fn photos(&self, _senders: &[String]) -> mailrs_client::render::Photos {
+    fn photos(&self, _senders: &[String]) -> crate::render::Photos {
         HashMap::new()
     }
 

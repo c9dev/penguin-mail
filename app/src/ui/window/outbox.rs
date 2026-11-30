@@ -15,8 +15,8 @@ use gtk::{gio, glib};
 use mailrs_sync::{Mailbox, Posted, outbox_id};
 
 use super::MainWindow;
-use crate::compose::Draft;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::compose::Draft;
 use mailrs_domain::translate::gettext;
 
 /// What one of the Outbox's actions runs.

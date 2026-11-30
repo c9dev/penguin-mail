@@ -12,8 +12,8 @@ use mailrs_sync::{outbox_row, waiting_line};
 
 use super::OpenThread;
 use crate::compose::{self, Draft};
+use crate::inline::InlineImage;
 use crate::protection::opened_body;
-use mailrs_client::inline::InlineImage;
 
 /// What the pane says about the queued message it shows, above the
 /// message itself.
