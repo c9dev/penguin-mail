@@ -2325,7 +2325,7 @@ const RULES: &str = "\
 .bsteps::after{border-color:var(--ok);width:calc(var(--done,0) / 3 * 100%)}\
 .bsteps li{position:absolute;top:0;left:calc(var(--k) / 3 * 100%);width:0;font-size:12.5px;color:var(--d);font-weight:600}\
 .bsteps i{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--v);border:2px solid var(--l2)}\
-.bsteps li.done i{background:var(--ok);border-color:var(--ok);color:var(--v)}.bsteps li.done i .i{width:10px;height:10px;stroke-width:2.6}\
+.bsteps li.done i{background:var(--ok);border-color:var(--ok);color:var(--v)}.bsteps li.done i .i{width:11px;height:11px;stroke-width:2.2}\
 .bsteps b,.bsteps span{position:absolute;left:0;white-space:nowrap;transform:translateX(-50%)}\
 .bsteps b{top:17.7px;font-size:12.5px;line-height:16px;font-weight:600;color:var(--d)}.bsteps span{top:34.6px;font-size:11.5px;line-height:15px;font-weight:500;color:var(--d)}\
 .bsteps li:first-child b,.bsteps li:first-child span{transform:translateX(-8px)}\
