@@ -429,7 +429,7 @@ impl ThreadRow {
         };
         // The booking's facts take one of the preview's lines, as the
         // mockup draws, and show even when the preview is off.
-        let count = count.saturating_sub(usize::from(thread.booking.is_some()));
+        let count = count.saturating_sub(i32::from(thread.booking.is_some()));
         snippet.set_lines(count.max(1));
         snippet.set_visible(count > 0 && !thread.snippet.trim().is_empty());
         if count == 0 {
@@ -702,8 +702,7 @@ pub(crate) fn check_appearance() {
     assert!(!imp.snippet.get().unwrap().is_visible());
     assert!(imp.facts.get().unwrap().is_visible());
     assert!(
-        item.accessible_label()
-            .is_some_and(|l| l.starts_with("Stay, ")),
+        item.accessible_label().starts_with("Stay, "),
         "the row says its kind first"
     );
     row.bind(&thread, false, false, Avatar::Hidden);

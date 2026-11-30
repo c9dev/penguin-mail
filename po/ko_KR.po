@@ -11295,11 +11295,11 @@ msgstr "초대, {sender}, {subject}, {snippet}"
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:476
+#: app/src/ui/thread_row.rs:479
 msgid "Unknown sender"
 msgstr "알 수 없는 발신자"
 
-#: app/src/ui/thread_row.rs:564
+#: app/src/ui/thread_row.rs:567
 msgid "On the server, {lines}"
 msgstr "서버에 있음, {lines}"
 
@@ -12979,72 +12979,72 @@ msgstr "마감"
 msgid "%a %-d %b %Y"
 msgstr "%Y년 %-m월 %-d일 %a"
 
-#: client/src/booking_words.rs:83
+#: client/src/booking_words.rs:84
 msgid "%a %-d"
 msgstr "%-d일 %a"
 
-#: client/src/booking_words.rs:87
+#: client/src/booking_words.rs:89
 msgid "{from} to {to}"
 msgstr "{from}부터 {to}까지"
 
-#: client/src/booking_words.rs:106
+#: client/src/booking_words.rs:109
 msgid "{count} night"
 msgid_plural "{count} nights"
 msgstr[0] "{count}박"
 
-#: client/src/booking_words.rs:122
+#: client/src/booking_words.rs:142
 msgid "back {day}"
 msgstr "복귀 {day}"
 
-#: client/src/booking_words.rs:129
+#: client/src/booking_words.rs:157
 msgid "Delivered"
 msgstr "배송 완료"
 
-#: client/src/booking_words.rs:132
+#: client/src/booking_words.rs:160
 msgid "today"
 msgstr "오늘"
 
-#: client/src/booking_words.rs:133
+#: client/src/booking_words.rs:161
 msgid "tomorrow"
 msgstr "내일"
 
-#: client/src/booking_words.rs:136
+#: client/src/booking_words.rs:166
 msgid "by {time}"
 msgstr "{time}까지"
 
-#: client/src/booking_words.rs:137
+#: client/src/booking_words.rs:167
 msgid "Arrives {when}"
 msgstr "{when} 도착"
 
-#: client/src/booking_words.rs:145
+#: client/src/booking_words.rs:181
 msgid "Order #{number}"
 msgstr "주문 #{number}"
 
-#: client/src/booking_words.rs:158 client/src/booking_words.rs:171
+#: client/src/booking_words.rs:196 client/src/booking_words.rs:218
 msgid "Due {date}"
 msgstr "기한 {date}"
 
-#: client/src/booking_words.rs:166
+#: client/src/booking_words.rs:209
 msgid "Paid"
 msgstr "결제 완료"
 
-#: client/src/booking_words.rs:169
+#: client/src/booking_words.rs:213
 msgid "{amount} due {date}"
 msgstr "{amount}, 기한 {date}"
 
-#: client/src/booking_words.rs:179
+#: client/src/booking_words.rs:227
 msgid "Code {code}"
 msgstr "코드 {code}"
 
-#: client/src/booking_words.rs:184
+#: client/src/booking_words.rs:232
 msgid "New sign-in"
 msgstr "새 로그인"
 
-#: client/src/booking_words.rs:191
+#: client/src/booking_words.rs:239
 msgid "Cancelled"
 msgstr "취소됨"
 
-#: client/src/booking_words.rs:200
+#: client/src/booking_words.rs:248
 msgid "{kind}, {facts}"
 msgstr "{kind}, {facts}"
 

@@ -11633,11 +11633,11 @@ msgstr "Invito, {sender}, {subject}, {snippet}"
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:476
+#: app/src/ui/thread_row.rs:479
 msgid "Unknown sender"
 msgstr "Mittente sconosciuto"
 
-#: app/src/ui/thread_row.rs:564
+#: app/src/ui/thread_row.rs:567
 msgid "On the server, {lines}"
 msgstr "Sul server, {lines}"
 
@@ -13385,73 +13385,73 @@ msgstr "Scadenza"
 msgid "%a %-d %b %Y"
 msgstr "%a, %-d %b %Y"
 
-#: client/src/booking_words.rs:83
+#: client/src/booking_words.rs:84
 msgid "%a %-d"
 msgstr "%a %-d"
 
-#: client/src/booking_words.rs:87
+#: client/src/booking_words.rs:89
 msgid "{from} to {to}"
 msgstr "dal {from} al {to}"
 
-#: client/src/booking_words.rs:106
+#: client/src/booking_words.rs:109
 msgid "{count} night"
 msgid_plural "{count} nights"
 msgstr[0] "{count} notte"
 msgstr[1] "{count} notti"
 
-#: client/src/booking_words.rs:122
+#: client/src/booking_words.rs:142
 msgid "back {day}"
 msgstr "ritorno {day}"
 
-#: client/src/booking_words.rs:129
+#: client/src/booking_words.rs:157
 msgid "Delivered"
 msgstr "Consegnato"
 
-#: client/src/booking_words.rs:132
+#: client/src/booking_words.rs:160
 msgid "today"
 msgstr "oggi"
 
-#: client/src/booking_words.rs:133
+#: client/src/booking_words.rs:161
 msgid "tomorrow"
 msgstr "domani"
 
-#: client/src/booking_words.rs:136
+#: client/src/booking_words.rs:166
 msgid "by {time}"
 msgstr "entro le {time}"
 
-#: client/src/booking_words.rs:137
+#: client/src/booking_words.rs:167
 msgid "Arrives {when}"
 msgstr "Arriva {when}"
 
-#: client/src/booking_words.rs:145
+#: client/src/booking_words.rs:181
 msgid "Order #{number}"
 msgstr "Ordine n. {number}"
 
-#: client/src/booking_words.rs:158 client/src/booking_words.rs:171
+#: client/src/booking_words.rs:196 client/src/booking_words.rs:218
 msgid "Due {date}"
 msgstr "Scade {date}"
 
-#: client/src/booking_words.rs:166
+#: client/src/booking_words.rs:209
 msgid "Paid"
 msgstr "Pagata"
 
-#: client/src/booking_words.rs:169
+#: client/src/booking_words.rs:213
 msgid "{amount} due {date}"
 msgstr "{amount} da pagare entro {date}"
 
-#: client/src/booking_words.rs:179
+#: client/src/booking_words.rs:227
 msgid "Code {code}"
 msgstr "Codice {code}"
 
-#: client/src/booking_words.rs:184
+#: client/src/booking_words.rs:232
 msgid "New sign-in"
 msgstr "Nuovo accesso"
 
-#: client/src/booking_words.rs:191
+#: client/src/booking_words.rs:239
 msgid "Cancelled"
 msgstr "Annullato"
 
-#: client/src/booking_words.rs:200
+#: client/src/booking_words.rs:248
 msgid "{kind}, {facts}"
 msgstr "{kind}, {facts}"
 
