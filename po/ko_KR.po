@@ -10531,70 +10531,66 @@ msgid "On gmail.com"
 msgstr "gmail.com에서"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "키보드 단축키"
+msgstr "키보드"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "시작 시간"
+msgstr "기본 설정"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
-msgstr ""
+msgstr "Gmail은 앱에 해당 동작이 있을 때 한 글자 키를 사용합니다"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"작성 창, 캘린더, 메일함 및 깃발 번호의 키는 그대로 유지됩니다. 모든 키는 키보"
+"드 단축키에서 볼 수 있습니다."
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "모든 키 초기화"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "눌러서 새 키를 선택하세요. 현재: {key}"
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "기본값 복원"
+msgstr "기본 키로 복원"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "{mail}에 대한 규칙 삭제"
+msgstr "{action}의 기본 키로 복원"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "{account}의 규칙"
+msgstr "{action}에 사용할 키를 누르세요"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr ""
+"원하는 키나 조합을 누르세요. Escape는 취소하고 Backspace는 기본값으로 되돌립"
+"니다."
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
-msgstr ""
+msgstr "{key}은(는) 이미 {action}에 사용 중입니다. 두 키를 서로 바꿀까요?"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "바꾸기"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
+"{key}은(는) 이미 {action}에 사용 중이며, 이 동작은 다른 키로 바꿀 수 없습니"
+"다."
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -12692,50 +12688,34 @@ msgid "General"
 msgstr "일반"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "포커스가 있는 대화의 메뉴 열기"
+msgstr "포커스된 대화 열기"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "포커스가 있는 대화의 메뉴 열기"
+msgstr "포커스된 대화 선택 또는 선택 해제"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
 msgstr "받은편지함으로 이동"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "깃발 표시"
+msgstr "깃발 표시됨으로 이동"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "임시보관 메일 없음"
+msgstr "임시 보관함으로 이동"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "날짜로 이동"
+msgstr "보낸편지함으로 이동"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "전체 메일"
+msgstr "전체 메일로 이동"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
 msgstr "읽지 않음으로 표시"
 
@@ -12917,41 +12897,31 @@ msgstr "창 닫기"
 
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
-msgstr ""
+msgstr "이 단축키에는 Ctrl 또는 Alt와 키를 함께 눌러야 합니다."
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "이 키는 단축키로 사용할 수 없습니다."
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "보내지 않음"
+msgstr "설정 안 됨"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "이 대화"
+msgstr "다음 대화"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "다음 또는 이전 대화"
+msgstr "이전 대화"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "글자 확대 또는 축소"
+msgstr "글자 크게"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "글자 확대 또는 축소"
+msgstr "글자 작게"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

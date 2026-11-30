@@ -10899,70 +10899,68 @@ msgid "On gmail.com"
 msgstr "Na gmail.com"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "Skróty klawiszowe"
+msgstr "Klawiatura"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "Godzina rozpoczęcia"
+msgstr "Zacznij od"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
 msgstr ""
+"Gmail używa swoich klawiszy jednoliterowych tam, gdzie aplikacja ma daną "
+"czynność"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"Edytor wiadomości, kalendarz oraz numery skrzynek i flag zachowują swoje "
+"klawisze. Wszystkie klawisze wymienia okno Skróty klawiszowe."
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "Przywróć wszystkie klawisze"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "Naciśnij, aby wybrać nowy klawisz. Teraz: {key}."
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "Przywróć domyślne"
+msgstr "Przywróć klawisz domyślny"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "Usuń regułę dla {mail}"
+msgstr "Przywróć domyślny klawisz dla: {action}"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "Reguły dla {account}"
+msgstr "Naciśnij klawisz dla: {action}"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr ""
+"Naciśnij wybrany klawisz lub kombinację. Escape anuluje, a Backspace "
+"przywraca domyślny."
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
-msgstr ""
+msgstr "{key} już uruchamia: {action}. Zamienić te dwa klawisze?"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "Zamień"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
+"{key} już uruchamia: {action}, a tej czynności nie można przypisać do innego "
+"klawisza."
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -13164,50 +13162,34 @@ msgid "General"
 msgstr "Ogólne"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "Otwórz menu aktywnej rozmowy"
+msgstr "Otwórz rozmowę z fokusem"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "Otwórz menu aktywnej rozmowy"
+msgstr "Zaznacz lub odznacz rozmowę z fokusem"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
-msgstr "Przenieś do skrzynki odbiorczej"
+msgstr "Przejdź do Odebranych"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "Z flagą"
+msgstr "Przejdź do Oflagowanych"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "Brak szkiców"
+msgstr "Przejdź do Wersji roboczych"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "Przejdź do daty"
+msgstr "Przejdź do Wysłanych"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "Wszystka poczta"
+msgstr "Przejdź do Całej poczty"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
 msgstr "Oznacz jako nieprzeczytane"
 
@@ -13389,41 +13371,31 @@ msgstr "Zamknij okno"
 
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
-msgstr ""
+msgstr "Ten skrót wymaga klawisza Ctrl lub Alt razem z klawiszem."
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "Ten klawisz nie może być skrótem."
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "Nie wysłano"
+msgstr "Nie ustawiono"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "Ta rozmowa"
+msgstr "Następna rozmowa"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "Następna lub poprzednia rozmowa"
+msgstr "Poprzednia rozmowa"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "Większy lub mniejszy tekst"
+msgstr "Większy tekst"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "Większy lub mniejszy tekst"
+msgstr "Mniejszy tekst"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

@@ -11039,70 +11039,67 @@ msgid "On gmail.com"
 msgstr "Στο gmail.com"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "Συντομεύσεις πληκτρολογίου"
+msgstr "Πληκτρολόγιο"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "Ώρα έναρξης"
+msgstr "Αφετηρία"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
 msgstr ""
+"Το Gmail χρησιμοποιεί τα πλήκτρα ενός γράμματος όπου η εφαρμογή έχει την "
+"ενέργεια"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"Ο συντάκτης, το ημερολόγιο και οι αριθμοί γραμματοκιβωτίων και σημαιών "
+"διατηρούν τα πλήκτρα τους. Όλα τα πλήκτρα εμφανίζονται στις Συντομεύσεις "
+"πληκτρολογίου."
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "Επαναφορά όλων των πλήκτρων"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "Πατήστε για να επιλέξετε νέο πλήκτρο. Τώρα: {key}."
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "Επαναφορά προεπιλογών"
+msgstr "Επαναφορά προεπιλεγμένου πλήκτρου"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "Διαγραφή του κανόνα για {mail}"
+msgstr "Επαναφορά του προεπιλεγμένου πλήκτρου για «{action}»"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "Κανόνες για {account}"
+msgstr "Πατήστε ένα πλήκτρο για «{action}»"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr ""
+"Πατήστε το πλήκτρο ή τον συνδυασμό που θέλετε. Το Escape ακυρώνει και το "
+"Backspace επαναφέρει την προεπιλογή."
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
-msgstr ""
+msgstr "Το {key} εκτελεί ήδη «{action}». Να ανταλλάξουν τα δύο πλήκτρα;"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "Ανταλλαγή"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
-msgstr ""
+msgstr "Το {key} εκτελεί ήδη «{action}», που δεν μπορεί να πάρει άλλο πλήκτρο."
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -13299,50 +13296,34 @@ msgid "General"
 msgstr "Γενικά"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "Άνοιγμα του μενού της εστιασμένης συζήτησης"
+msgstr "Άνοιγμα της συνομιλίας που έχει εστίαση"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "Άνοιγμα του μενού της εστιασμένης συζήτησης"
+msgstr "Επιλογή ή αποεπιλογή της συνομιλίας που έχει εστίαση"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
-msgstr "Μετακίνηση στα Εισερχόμενα"
+msgstr "Μετάβαση στα Εισερχόμενα"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "Με σημαία"
+msgstr "Μετάβαση στα Σημαιωμένα"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "Κανένα πρόχειρο"
+msgstr "Μετάβαση στα Πρόχειρα"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "Μετάβαση σε ημερομηνία"
+msgstr "Μετάβαση στα Απεσταλμένα"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "Όλα τα μηνύματα"
+msgstr "Μετάβαση σε Όλη η αλληλογραφία"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
 msgstr "Σήμανση ως μη αναγνωσμένο"
 
@@ -13524,41 +13505,31 @@ msgstr "Κλείσιμο παραθύρου"
 
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
-msgstr ""
+msgstr "Αυτή η συντόμευση χρειάζεται Ctrl ή Alt μαζί με το πλήκτρο."
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "Αυτό το πλήκτρο δεν είναι διαθέσιμο για συντόμευση."
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "Δεν στάλθηκε"
+msgstr "Δεν έχει οριστεί"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "Αυτή η συζήτηση"
+msgstr "Επόμενη συνομιλία"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "Επόμενη ή προηγούμενη συζήτηση"
+msgstr "Προηγούμενη συνομιλία"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "Μεγαλύτερο ή μικρότερο κείμενο"
+msgstr "Μεγαλύτερο κείμενο"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "Μεγαλύτερο ή μικρότερο κείμενο"
+msgstr "Μικρότερο κείμενο"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
