@@ -171,7 +171,8 @@ pub fn week_start_weekday() -> Weekday {
 
 /// Whether the system locale's own clock spells the hour in twelve-hour
 /// form, for [`crate::clock_format`] to fall back to where the desktop
-/// names no clock of its own.
+/// names no clock of its own: the frontend reads none, or the key does not
+/// apply there.
 pub fn prefers_12_hour() -> bool {
     PREFERS_12_HOUR.with(|cell| {
         cell.get().unwrap_or_else(|| {
