@@ -4,9 +4,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use mailrs_domain::Category;
 use mailrs_domain::calendar::week::WeekStart;
 use mailrs_domain::translate::{fill_plural, gettext, pgettext};
+use mailrs_domain::{AccountId, Category};
 use serde::{Deserialize, Serialize};
 
 mod accounts;
@@ -200,6 +200,9 @@ pub struct Settings {
     /// [`muted_key`]. A calendar shared with the person is the usual case:
     /// its events are worth seeing and not worth a notification.
     pub muted_calendars: Vec<String>,
+    /// The accounts whose Inbox sends no notification for new mail. The
+    /// mail still arrives and counts as unread.
+    pub muted_inboxes: Vec<AccountId>,
     /// Before contacts were chosen per account, one switch for all of them.
     /// True folds into `contact_accounts` as every account the first time
     /// the accounts load, and goes back to false.
@@ -604,6 +607,7 @@ impl Default for Settings {
             last_calendar_account: None,
             folded_calendar_accounts: Vec::new(),
             muted_calendars: Vec::new(),
+            muted_inboxes: Vec::new(),
         }
     }
 }
@@ -1068,7 +1072,7 @@ fn allowed_tools<'de, D: serde::Deserializer<'de>>(read: D) -> Result<Vec<String
 }
 
 /// How `muted_calendars` names a calendar: its account's id and its own id.
-pub fn muted_key(account: mailrs_domain::AccountId, calendar: &str) -> String {
+pub fn muted_key(account: AccountId, calendar: &str) -> String {
     format!("{account}/{calendar}")
 }
 
