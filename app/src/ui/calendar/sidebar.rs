@@ -1322,6 +1322,8 @@ impl CalendarSidebar {
 
 /// The window's action that signs an account in again, taking its id.
 const SIGN_IN_AGAIN: &str = "win.account-reconnect";
+/// The window's action that types the address book beside the account.
+const CONTACTS_SERVER: &str = "win.account-contacts-server";
 /// The window's action that asks before removing an account.
 const REMOVE_ACCOUNT: &str = "win.account-remove";
 
@@ -1352,6 +1354,7 @@ fn account_menu(account: &SidebarAccount) -> gtk::MenuButton {
     let menu = gio::Menu::new();
     for (label, action) in [
         (gettext("Sign In Again…"), SIGN_IN_AGAIN),
+        (gettext("Contacts Server…"), CONTACTS_SERVER),
         (gettext("Remove Account…"), REMOVE_ACCOUNT),
     ] {
         let item = gio::MenuItem::new(Some(&label), None);

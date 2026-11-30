@@ -1,0 +1,352 @@
+//! Reading mail for bookings as it arrives: schema.org markup, `.pkpass`
+//! files and the account-mail rules, on this computer, with no model.
+//!
+//! After a tick, the newest likely messages of the last 60 days that no
+//! read has finished are fetched in the background, at most 20 a tick, and
+//! filed. Filing is one transaction per booking: it finds the booking by
+//! its key, lets a newer mail change it, and links the message to it.
+
+use mailrs_domain::Provider;
+use mailrs_domain::booking::{
+    self, Booking, Kind, Mail, Meta, account, from_pass, from_things, likely, registrable,
+};
+use mailrs_domain::{AccountId, EpochMillis, MessageBody};
+use mailrs_store::{accounts, bodies, bookings, jmap, messages, servers};
+
+use super::AccountSync;
+use crate::{BackendError, SyncError, now_millis};
+
+/// How far back arrival reading looks.
+const REACH: i64 = 60 * 24 * 60 * 60 * 1000;
+/// The newest messages one tick looks over.
+const SCAN: usize = 300;
+/// Bodies one tick fetches for reading.
+const FETCHES: usize = 20;
+/// Failed fetches before a message is given up on.
+const TRIES: i64 = 3;
+
+/// The host the account connects to for mail, which tells whose
+/// `Authentication-Results` is the account's own server's.
+fn receiving_host(
+    conn: &rusqlite::Connection,
+    account: &mailrs_domain::Account,
+) -> mailrs_store::Result<Option<String>> {
+    Ok(match account.provider {
+        Provider::Imap => servers::load(conn, account.id)?.map(|s| s.imap.host),
+        Provider::Pop3 => servers::load_pop3(conn, account.id)?.map(|s| s.pop3.host),
+        Provider::Jmap => jmap::load(conn, account.id)?.and_then(|j| host_of(&j.session_url)),
+        _ => None,
+    })
+}
+
+/// The host of a URL, without its scheme, user, port and path.
+fn host_of(url: &str) -> Option<String> {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let authority = rest.split(['/', '?', '#']).next()?;
+    let host = authority.rsplit('@').next()?.split(':').next()?;
+    (!host.is_empty()).then(|| host.to_ascii_lowercase())
+}
+
+/// Files `found` from one message, and returns the id of each booking the
+/// message now carries.
+fn file(
+    conn: &rusqlite::Connection,
+    account_id: AccountId,
+    message_id: &str,
+    found: Vec<Booking>,
+) -> mailrs_store::Result<Vec<i64>> {
+    let mut filed = Vec::new();
+    for (position, mut booking) in found.into_iter().enumerate() {
+        let mut existing = bookings::find(conn, account_id, &booking.key)?;
+        if existing.is_none()
+            && booking.verified
+            && let (Kind::Flight(trip), Some(code)) = (&booking.kind, booking.key.given())
+        {
+            let legs: Vec<String> = trip.legs.iter().map(|leg| leg.key()).collect();
+            existing = bookings::find_trip(conn, account_id, code, &legs)?;
+            if let Some(row) = &existing {
+                // The airline writes about a trip a booking site sold: it
+                // is that booking, under the key it first had.
+                booking.key = row.booking.key.clone();
+            }
+        }
+        let id = match (
+            booking::merge(existing.as_ref().map(|r| &r.booking), booking.clone()),
+            &existing,
+        ) {
+            (Some(next), row) => {
+                bookings::save(conn, account_id, row.as_ref().map(|r| r.id), &next)?
+            }
+            (None, Some(row)) => Some(row.id),
+            (None, None) => None,
+        };
+        if let Some(id) = id {
+            bookings::link(conn, account_id, message_id, id, position)?;
+            filed.push(id);
+        }
+    }
+    Ok(filed)
+}
+
+impl AccountSync {
+    /// Reads `body` of `message_id` for bookings and files what it finds.
+    /// Records the read, so nobody reads the message twice. Returns how
+    /// many bookings the message carries.
+    pub async fn file_bookings(
+        &self,
+        message_id: &str,
+        body: &MessageBody,
+    ) -> Result<usize, SyncError> {
+        let (account_id, id) = (self.account_id, message_id.to_string());
+        let (meta, account, host) = self
+            .db
+            .read(move |c| {
+                let account = accounts::account(c, account_id)?;
+                let host = match &account {
+                    Some(account) => receiving_host(c, account)?,
+                    None => None,
+                };
+                Ok((
+                    messages::by_ids(c, account_id, std::slice::from_ref(&id))?
+                        .into_iter()
+                        .next(),
+                    account,
+                    host,
+                ))
+            })
+            .await?;
+        let (Some(meta), Some(account)) = (meta, account) else {
+            return Ok(0);
+        };
+        let from = meta
+            .from
+            .as_ref()
+            .map(|a| a.email.as_str())
+            .unwrap_or_default();
+        let Some(from_domain) = registrable(from) else {
+            return self.record_read(message_id, "none", 0).await.map(|()| 0);
+        };
+        let mail = Mail {
+            verified: booking::verified(
+                &booking::Receiver {
+                    provider: account.provider,
+                    host: host.as_deref(),
+                },
+                body.provenance.authentication.as_ref(),
+                &from_domain,
+            ),
+            from_domain,
+            date: meta.date,
+        };
+        let mut found = Vec::new();
+        if let Some(html) = &body.html {
+            found.extend(from_things(&mailrs_mime::markup::things(html), &mail));
+        }
+        for file in body.attachments.iter().filter(|a| {
+            a.filename.to_lowercase().ends_with(".pkpass")
+                && a.size <= mailrs_mime::pkpass::MAX_ZIP as i64
+        }) {
+            match self.attachment(message_id, &file.part_id).await {
+                Ok(bytes) => found.extend(
+                    mailrs_mime::pkpass::read(&bytes)
+                        .iter()
+                        .flat_map(|pass| from_pass(pass, &mail)),
+                ),
+                Err(SyncError::Backend(err)) if err.is_transient() => return Err(err.into()),
+                Err(err) => tracing::debug!(account = account_id, %err, "could not read a pass"),
+            }
+        }
+        let links = body
+            .html
+            .as_deref()
+            .map(mailrs_mime::markup::links)
+            .unwrap_or_default();
+        let text = body
+            .text
+            .clone()
+            .or_else(|| body.html.as_deref().map(mailrs_mime::html::html_to_text))
+            .unwrap_or_default();
+        found.extend(account::read(
+            &mail,
+            &account::Text {
+                subject: &meta.subject,
+                body: &text,
+                sender_name: meta
+                    .from
+                    .as_ref()
+                    .and_then(|a| a.name.as_deref())
+                    .unwrap_or_default(),
+                bulk: body.list_unsubscribe.is_some(),
+                links: &links,
+            },
+            message_id,
+        ));
+        // The same booking read from the markup and from a pass is one.
+        let mut found = booking::group(found);
+        found.truncate(16);
+        let names: Vec<&str> = body
+            .attachments
+            .iter()
+            .map(|a| a.filename.as_str())
+            .collect();
+        let own = [account.email.clone()];
+        let asks = likely(
+            &Meta {
+                from,
+                subject: &meta.subject,
+                own: &own,
+                roles: &[],
+            },
+            &names,
+        );
+        let (key, text_id) = (self.account_id, message_id.to_string());
+        let (filed, threads) = self
+            .db
+            .write(move |c| {
+                let filed = file(c, key, &text_id, found)?;
+                let outcome = match (filed.len(), asks) {
+                    (0, true) => "ask",
+                    (0, false) => "none",
+                    _ => "markup",
+                };
+                bookings::record(c, key, &text_id, outcome, 0, now_millis())?;
+                // The rows that show these bookings, in this thread and in
+                // any other that an earlier mail about them sits in.
+                Ok((filed.len(), bookings::threads_of(c, key, &filed)?))
+            })
+            .await?;
+        if filed > 0 {
+            tracing::debug!(account = account_id, filed, "filed bookings from a message");
+            self.emit_threads(threads);
+        }
+        Ok(filed)
+    }
+
+    async fn record_read(
+        &self,
+        message_id: &str,
+        outcome: &'static str,
+        tries: i64,
+    ) -> Result<(), SyncError> {
+        let (account_id, id) = (self.account_id, message_id.to_string());
+        self.db
+            .write(move |c| bookings::record(c, account_id, &id, outcome, tries, now_millis()))
+            .await?;
+        Ok(())
+    }
+
+    /// A body to read: the stored one when it carries what the provider
+    /// said about the signature, else a fresh one, which is stored too.
+    async fn body_to_read(&self, message_id: &str) -> Result<MessageBody, SyncError> {
+        let (account_id, key) = (self.account_id, message_id.to_string());
+        let cached = self
+            .db
+            .read(move |c| bodies::peek_body(c, account_id, &key))
+            .await?;
+        if let Some(body) = cached.filter(|b| b.provenance.authentication.is_some()) {
+            return Ok(body);
+        }
+        // An account whose mail lives in the store has no server to ask:
+        // read the message it holds, and leave the store's body alone.
+        if self.mail.capabilities().local_mailboxes {
+            return Ok(mailrs_mime::read(&self.raw(message_id).await?));
+        }
+        let (body, complete) = self.download_body(message_id, false).await?;
+        if !complete {
+            return Err(BackendError::IncompleteBody.into());
+        }
+        self.store_body(message_id, &body, now_millis(), true)
+            .await?;
+        Ok(body)
+    }
+
+    /// Reads the newest likely messages nobody has read for bookings yet.
+    /// Returns whether more wait. A transient or sign-in failure leaves the
+    /// message untried so the engine's backoff can retry it.
+    pub(crate) async fn bookings_step(&self) -> Result<bool, SyncError> {
+        let local = self.mail.capabilities().local_mailboxes;
+        // Offline fetches fail for no fault of the message, so they are not
+        // counted: wait for the network.
+        if !local && !self.network_available() {
+            return Ok(false);
+        }
+        let account_id = self.account_id;
+        let since = now_millis() - REACH;
+        let (account, candidates) = self
+            .db
+            .read(move |c| {
+                Ok((
+                    accounts::account(c, account_id)?,
+                    bookings::candidates(c, account_id, since, SCAN)?,
+                ))
+            })
+            .await?;
+        let Some(account) = account else {
+            return Ok(false);
+        };
+        let own = [account.email.clone()];
+        let mut todo = Vec::new();
+        let mut skipped = Vec::new();
+        let mut more = false;
+        for candidate in candidates {
+            let meta = Meta {
+                from: &candidate.from,
+                subject: &candidate.subject,
+                own: &own,
+                roles: &[],
+            };
+            let names: Vec<&str> = candidate.attachments.iter().map(String::as_str).collect();
+            if !likely(&meta, &names) {
+                // The names of its files are not known until its body is
+                // stored, so a message with files stays unmarked until then.
+                if !(candidate.has_attachments && candidate.attachments.is_empty()) {
+                    skipped.push(candidate.id);
+                }
+            } else if todo.len() < FETCHES {
+                todo.push(candidate);
+            } else {
+                more = true;
+            }
+        }
+        if !skipped.is_empty() {
+            self.db
+                .write(move |c| {
+                    bookings::record_many(c, account_id, &skipped, "skip", now_millis())
+                })
+                .await?;
+        }
+        // Oldest first, so a later mail finds the booking an earlier one
+        // filed and marks what it changed.
+        todo.sort_by_key(|candidate| candidate.date);
+        for candidate in todo {
+            match self.body_to_read(&candidate.id).await {
+                Ok(body) => {
+                    self.file_bookings(&candidate.id, &body).await?;
+                }
+                Err(SyncError::Store(err)) => return Err(err.into()),
+                Err(SyncError::Backend(
+                    err @ (BackendError::NeedsReauth | BackendError::NeedsPermission),
+                )) => return Err(err.into()),
+                Err(err) => {
+                    // A failure counts as a try, transient or not, so a body
+                    // that will not come cannot hold the step up for ever.
+                    let tries = candidate.tries + 1;
+                    tracing::warn!(account = account_id, %err, tries, "could not fetch a body to read for bookings");
+                    let outcome = if tries >= TRIES { "failed" } else { "retry" };
+                    self.record_read(&candidate.id, outcome, tries).await?;
+                    // The server is struggling: leave the rest for the next tick.
+                    if matches!(&err, SyncError::Backend(e) if e.is_transient()) {
+                        break;
+                    }
+                }
+            }
+        }
+        Ok(more)
+    }
+
+    /// Drops what the store keeps for bookings past their time.
+    pub(crate) async fn prune_bookings(&self, now: EpochMillis) -> Result<(), SyncError> {
+        self.db.write(move |c| bookings::prune(c, now)).await?;
+        Ok(())
+    }
+}

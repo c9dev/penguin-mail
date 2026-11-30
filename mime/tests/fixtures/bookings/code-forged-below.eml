@@ -1,0 +1,20 @@
+Authentication-Results: mx.google.com;
+ dkim=none; spf=softfail smtp.mailfrom=no-reply@accounts.exampleid.example;
+ dmarc=fail header.from=accounts.exampleid.example
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@accounts.exampleid.example header.s=s1 header.b=ZZZZ
+From: No-Reply <no-reply@accounts.exampleid.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your verification code
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <code-forged-below@accounts.exampleid.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Your verification code is 482913.
+It expires in 10 minutes.
+--=_b1--
