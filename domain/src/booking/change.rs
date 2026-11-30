@@ -221,7 +221,7 @@ pub fn merge(current: Option<&Booking>, mut incoming: Booking) -> Option<Booking
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::booking::{Key, Leg, Source, Stop, Tag, Trip, time};
+    use crate::booking::{Key, Leg, Source, State, Stop, Tag, Trip, time};
 
     fn leg(gate: Option<&str>, dep: &str) -> Leg {
         Leg {

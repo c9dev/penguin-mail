@@ -8,11 +8,11 @@ use chrono_tz::Tz;
 
 use super::airports;
 use super::pass::{Pass, Style, Transit};
-use super::thing::{HttpsUrl, Thing, Value, clean};
+use super::thing::{Thing, Value, clean};
 use super::time::{self, Zoned};
 use super::{
     Appointment, Bill, Booking, Hop, Item, Journey, Key, Kind, Leg, Links, Mode, Money, Order,
-    Parcel, Place, RentalCar, Ride, Source, Stay, Step, Stop, Subscription, Table, Tag, Ticket,
+    Parcel, Place, RentalCar, Ride, Source, Stay, Step, Stop, Subscription, Table, Ticket,
     Trip, State,
 };
 use crate::EpochMillis;
@@ -676,12 +676,10 @@ pub fn from_pass(pass: &Pass, mail: &Mail) -> Vec<Booking> {
     found.into_iter().collect()
 }
 
-#[allow(dead_code)]
-fn _tag_is_used(_: Tag, _: HttpsUrl) {}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::booking::HttpsUrl;
 
     fn text(v: &str) -> Value {
         Value::Text(v.into())

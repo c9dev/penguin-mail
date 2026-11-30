@@ -1,0 +1,53 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@rapidorail.example header.s=s1 header.d=rapidorail.example;
+ spf=pass smtp.mailfrom=tickets@rapidorail.example
+From: Tickets <tickets@rapidorail.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your train ticket
+Date: Mon, 05 Oct 2026 11:00:00 +0100
+Message-ID: <journey-train@rapidorail.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "TrainReservation",
+ "reservationNumber": "TR55Q",
+ "underName": {
+  "@type": "Person",
+  "name": "Dana Reyes"
+ },
+ "url": "https://rapidorail.example/t/TR55Q",
+ "reservedTicket": {
+  "@type": "Ticket",
+  "ticketedSeat": {
+   "@type": "Seat",
+   "seatSection": "7",
+   "seatNumber": "42"
+  }
+ },
+ "reservationFor": {
+  "@type": "TrainTrip",
+  "trainNumber": "IC 521",
+  "provider": {
+   "@type": "Organization",
+   "name": "Rapido Rail"
+  },
+  "departureStation": {
+   "@type": "TrainStation",
+   "name": "Lisboa Oriente"
+  },
+  "arrivalStation": {
+   "@type": "TrainStation",
+   "name": "Porto Campanha"
+  },
+  "departureTime": "2026-10-16T09:00:00+01:00",
+  "arrivalTime": "2026-10-16T11:45:00+01:00",
+  "departurePlatform": "4"
+ }
+}</script></body></html>
+--=_b1--

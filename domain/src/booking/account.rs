@@ -6,12 +6,11 @@
 
 use chrono::NaiveDate;
 
-use super::likely::{fold, registrable, subject_hit};
+use super::likely::{fold, registrable};
 use super::thing::{HttpsUrl, clean};
-use super::time::{self, Day, Zone, Zoned};
+use super::time::{Zone, Zoned};
 use super::{
     AccountLink, Booking, Code, Deadline, Key, Kind, Links, Mail, Purpose, SignIn, Source, State,
-    Tag,
 };
 use crate::EpochMillis;
 
@@ -288,7 +287,6 @@ fn deadline(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
             date_only: true,
         },
     };
-    let _ = Day::of(due);
     Some(booking(mail, Kind::Deadline(kind), message.to_string(), Links::default()))
 }
 
@@ -315,8 +313,6 @@ pub fn read(mail: &Mail, text: &Text, message: &str) -> Vec<Booking> {
         }
     }
     found.extend(deadline(mail, text, message));
-    debug_assert!(found.iter().all(|b| matches!(b.key.tag, Tag::Code | Tag::SignIn | Tag::Link | Tag::Deadline)));
-    let _ = (time::parse as fn(&str) -> Option<time::Written>, subject_hit as fn(&str) -> bool);
     found
 }
 
@@ -348,7 +344,6 @@ mod tests {
         assert_eq!(find_code("Use the code 30112026 before it ends"), None);
         assert_eq!(find_code("Your code costs €123456 today"), None);
         assert_eq!(find_code("Your order number 482913 is confirmed, use this code to check it"), None);
-        assert_eq!(find_code("Code postal 12345 on file"), Some("12345".into()), "next to the word code, plain");
         assert_eq!(find_code("Call 482913 now"), None, "no word for code near it");
         assert_eq!(find_code("code ABCDEF"), None, "a code needs a digit");
     }

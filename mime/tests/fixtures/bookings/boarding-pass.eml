@@ -1,0 +1,32 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@lusaair.example header.s=s1 header.d=lusaair.example;
+ spf=pass smtp.mailfrom=trips@lusaair.example
+From: Trips <trips@lusaair.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your boarding pass
+Date: Wed, 14 Oct 2026 09:00:00 +0100
+Message-ID: <boarding-pass@lusaair.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Your boarding pass is attached.
+--=_b1
+Content-Type: application/vnd.apple.pkpass; name="boarding.pkpass"
+Content-Disposition: attachment; filename="boarding.pkpass"
+Content-Transfer-Encoding: base64
+
+UEsDBBQAAAAIAFxYfl2IcHmWSgEAAI8CAAAJAAAAcGFzcy5qc29ubVJdT8IwFP0rS1+F2E6RhDcQ
+UMNHgGGiMT7csTJv6Nql7YhI9t9dt2Uw4+u555yee27PROkYJP6ARSWXkHAy8Mg8M+ANUZOORyJu
+dhpTN3ajkQIdoYy9FIzx5q/sruc7muEaQSyzJOTa8YIuc7Dmgh9B2jHY0tmn/kOX0S7rbWl/QHs3
+lA0odcwQ9E4VjxWsjzPZK52AdYrVbFRNpiW03jhywo2BuHRcsM3kfRLcjofLoTdb9xf+G8k/nWGd
+dFUELYhnYjVIg3Z7SnllvL0A9bKpxgT0aYpcRHWSAz85ttIYo3QcASEXZUtoQlVCRxBZVdxLQPKO
+16iKfSzKstu2VMnor/R5U+WG7BsF/p9iLzD+si2raQNdrKqrXAeJXf/XsqcaaESsLTAc2u8ENXAR
+3D/WRcPu8E/WVOqWwUipg/s47pYto+Zoef4LUEsDBBQAAAAIAFxYfl2lvutbBgAAAAQAAAAIAAAA
+aWNvbi5wbmfrDPBzBwBQSwECFAMUAAAACABcWH5diHB5lkoBAACPAgAACQAAAAAAAAAAAAAAgAEA
+AAAAcGFzcy5qc29uUEsBAhQDFAAAAAgAXFh+XaW+61sGAAAABAAAAAgAAAAAAAAAAAAAAIABcQEA
+AGljb24ucG5nUEsFBgAAAAACAAIAbQAAAJ0BAAAAAA==
+--=_b1--

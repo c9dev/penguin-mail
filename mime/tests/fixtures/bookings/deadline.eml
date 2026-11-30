@@ -1,0 +1,17 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@financas.example header.s=s1 header.d=financas.example;
+ spf=pass smtp.mailfrom=no-reply@financas.example
+From: No-Reply <no-reply@financas.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Final notice: respond by 15 December 2026
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <deadline@financas.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+You must respond to the notice 2026/118 before the date in the subject.
+--=_b1--

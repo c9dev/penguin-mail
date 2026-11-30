@@ -1,0 +1,42 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@riverfest.example header.s=s1 header.d=riverfest.example;
+ spf=pass smtp.mailfrom=tickets@riverfest.example
+From: Tickets <tickets@riverfest.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your tickets for Riverfest
+Date: Mon, 05 Oct 2026 11:00:00 +0100
+Message-ID: <event-ticket@riverfest.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "EventReservation",
+ "reservationNumber": "RF-77",
+ "numSeats": 2,
+ "ticketDownloadUrl": "https://riverfest.example/t/RF-77",
+ "reservedTicket": {
+  "@type": "Ticket",
+  "ticketedSeat": {
+   "@type": "Seat",
+   "seatSection": "B",
+   "seatRow": "12",
+   "seatNumber": "7"
+  }
+ },
+ "reservationFor": {
+  "@type": "Event",
+  "name": "Riverfest 2026",
+  "startDate": "2026-10-24T20:00:00+01:00",
+  "location": {
+   "@type": "Place",
+   "name": "Pavilh\u00e3o do Rio",
+   "address": "Cais 4, Porto"
+  }
+ }
+}</script></body></html>
+--=_b1--

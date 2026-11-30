@@ -145,6 +145,12 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 .thread-row .marker { opacity: 0.55; }
 .thread-row .starred.marker { opacity: 1; }
 .thread-row .invite.marker { color: var(--accent-color); opacity: 1; }
+/* A booking's mark takes the invitation's place, in the accent and, on
+   the selected row, in the text colour. Its facts head the preview in the
+   text colour, so a person can plan the week from the list. */
+.thread-row .booking.marker { color: var(--accent-color); opacity: 1; }
+.thread-list > row:selected .booking.marker { color: inherit; }
+.thread-row .facts { font-size: 0.93em; font-weight: 600; font-feature-settings: "tnum"; }
 /* Send Later's "On the server" chip (phase6_mock.py's `chip`): 24 px
    tall, 12 px in at each end, 12 px bold text in the accent on 7 % of it.
    The negative margins keep the sender's line as tall as on any other

@@ -1,0 +1,17 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@gardenweekly.example header.s=s1 header.d=gardenweekly.example;
+ spf=pass smtp.mailfrom=news@gardenweekly.example
+From: News <news@gardenweekly.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: This week in the allotment
+Date: Mon, 05 Oct 2026 10:00:00 +0100
+Message-ID: <ordinary-newsletter@gardenweekly.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Ten tips for autumn beds.</p></body></html>
+--=_b1--

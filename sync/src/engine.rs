@@ -473,6 +473,7 @@ pub(crate) async fn tick(
     sync.list_mailboxes_once().await?;
     if Instant::now() >= *next_prune {
         sync.prune(now_millis()).await?;
+        sync.prune_bookings(now_millis()).await?;
         sync.reconcile_inbox().await?;
         sync.refresh_labels().await?;
         *next_prune = Instant::now() + PRUNE_INTERVAL;
@@ -481,7 +482,8 @@ pub(crate) async fn tick(
     if sync.backfill_step().await? {
         return Ok(true);
     }
-    sync.prefetch_bodies_step(config.body_prefetch_count).await
+    let more = sync.bookings_step().await?;
+    Ok(sync.prefetch_bodies_step(config.body_prefetch_count).await? || more)
 }
 
 /// How long to wait before the first prune and inbox check, given when

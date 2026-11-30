@@ -1,0 +1,99 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@lusaair.example header.s=s1 header.d=lusaair.example;
+ spf=pass smtp.mailfrom=trips@lusaair.example
+From: Trips <trips@lusaair.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your trip to London
+Date: Mon, 05 Oct 2026 11:00:00 +0100
+Message-ID: <flight-return@lusaair.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "FlightReservation",
+ "reservationNumber": "KQ7M2X",
+ "reservationStatus": "http://schema.org/ReservationConfirmed",
+ "underName": {
+  "@type": "Person",
+  "name": "Dana Reyes"
+ },
+ "checkinUrl": "https://lusaair.example/checkin/KQ7M2X",
+ "reservedTicket": {
+  "@type": "Ticket",
+  "ticketNumber": "0571234567890",
+  "ticketToken": "qrCode:M1REYES/DANA KQ7M2X",
+  "ticketedSeat": {
+   "@type": "Seat",
+   "seatNumber": "14C",
+   "seatingType": "Economy"
+  }
+ },
+ "reservationFor": {
+  "@type": "Flight",
+  "flightNumber": "1352",
+  "airline": {
+   "@type": "Airline",
+   "name": "Lusa Air",
+   "iataCode": "LU"
+  },
+  "departureAirport": {
+   "@type": "Airport",
+   "iataCode": "LIS"
+  },
+  "arrivalAirport": {
+   "@type": "Airport",
+   "iataCode": "LHR"
+  },
+  "departureTime": "2026-10-15T07:05:00+01:00",
+  "arrivalTime": "2026-10-15T09:45:00+01:00",
+  "departureTerminal": "1",
+  "departureGate": "12"
+ }
+}</script><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "FlightReservation",
+ "reservationNumber": "KQ7M2X",
+ "reservationStatus": "http://schema.org/ReservationConfirmed",
+ "underName": {
+  "@type": "Person",
+  "name": "Dana Reyes"
+ },
+ "checkinUrl": "https://lusaair.example/checkin/KQ7M2X",
+ "reservedTicket": {
+  "@type": "Ticket",
+  "ticketNumber": "0571234567890",
+  "ticketToken": "qrCode:M1REYES/DANA KQ7M2X",
+  "ticketedSeat": {
+   "@type": "Seat",
+   "seatNumber": "14C",
+   "seatingType": "Economy"
+  }
+ },
+ "reservationFor": {
+  "@type": "Flight",
+  "flightNumber": "1359",
+  "airline": {
+   "@type": "Airline",
+   "name": "Lusa Air",
+   "iataCode": "LU"
+  },
+  "departureAirport": {
+   "@type": "Airport",
+   "iataCode": "LHR"
+  },
+  "arrivalAirport": {
+   "@type": "Airport",
+   "iataCode": "LIS"
+  },
+  "departureTime": "2026-10-18T18:00:00+01:00",
+  "arrivalTime": "2026-10-18T20:40:00+01:00",
+  "departureTerminal": "1",
+  "departureGate": "12"
+ }
+}</script></body></html>
+--=_b1--

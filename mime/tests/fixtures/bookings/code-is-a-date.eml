@@ -1,0 +1,17 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@accounts.exampleid.example header.s=s1 header.d=accounts.exampleid.example;
+ spf=pass smtp.mailfrom=no-reply@accounts.exampleid.example
+From: No-Reply <no-reply@accounts.exampleid.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Offer
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <code-is-a-date@accounts.exampleid.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Use the code by 20261215 to claim your gift.
+--=_b1--

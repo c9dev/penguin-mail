@@ -1,0 +1,28 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@casadomiradouro.example header.s=s1 header.d=casadomiradouro.example;
+ spf=pass smtp.mailfrom=reservas@casadomiradouro.example
+From: Reservas <reservas@casadomiradouro.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your booking is confirmed
+Date: Mon, 05 Oct 2026 10:00:00 +0100
+Message-ID: <stay-microdata@casadomiradouro.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p>
+<div itemscope itemtype="http://schema.org/LodgingReservation">
+ <meta itemprop="reservationNumber" content="K7QX2M"/>
+ <link itemprop="modifyReservationUrl" href="https://casadomiradouro.example/booking/K7QX2M"/>
+ <time itemprop="checkinTime" datetime="2026-10-16T15:00:00">Fri 16 Oct, from 15:00</time>
+ <time itemprop="checkoutTime" datetime="2026-10-19T11:00:00">Mon 19 Oct, until 11:00</time>
+ <div itemprop="underName" itemscope itemtype="http://schema.org/Person"><span itemprop="name">Dana Reyes</span></div>
+ <div itemprop="reservationFor" itemscope itemtype="http://schema.org/LodgingBusiness">
+  <span itemprop="name">Casa do Miradouro</span>
+  <div itemprop="address" itemscope itemtype="http://schema.org/PostalAddress">
+   <span itemprop="streetAddress">Rua das Flores 12</span>, <span itemprop="addressLocality">Porto</span></div>
+ </div></div></body></html>
+--=_b1--

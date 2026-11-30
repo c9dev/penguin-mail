@@ -398,7 +398,7 @@ impl AccountSync {
         self.store_body(message_id, &body, now_millis(), true).await
     }
 
-    async fn download_body(
+    pub(super) async fn download_body(
         &self,
         message_id: &str,
         read_small_whole: bool,
@@ -410,7 +410,7 @@ impl AccountSync {
         Ok((mailrs_mime::body(&parts), !parts.incomplete))
     }
 
-    async fn store_body(
+    pub(super) async fn store_body(
         &self,
         message_id: &str,
         body: &MessageBody,

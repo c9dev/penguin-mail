@@ -1,0 +1,30 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@hopcab.example header.s=s1 header.d=hopcab.example;
+ spf=pass smtp.mailfrom=rides@hopcab.example
+From: Rides <rides@hopcab.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your ride is booked
+Date: Mon, 05 Oct 2026 11:00:00 +0100
+Message-ID: <ride@hopcab.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "TaxiReservation",
+ "reservationNumber": "HC-31",
+ "provider": {
+  "@type": "Organization",
+  "name": "HopCab"
+ },
+ "pickupLocation": {
+  "@type": "Place",
+  "name": "Rua das Flores 12, Porto"
+ },
+ "pickupTime": "2026-10-19T12:15:00+01:00"
+}</script></body></html>
+--=_b1--

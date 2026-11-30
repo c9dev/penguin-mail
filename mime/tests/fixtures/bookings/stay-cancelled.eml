@@ -1,0 +1,49 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@casadomiradouro.example header.s=s1 header.d=casadomiradouro.example;
+ spf=pass smtp.mailfrom=reservas@casadomiradouro.example
+From: Reservas <reservas@casadomiradouro.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your booking was cancelled
+Date: Fri, 02 Oct 2026 09:00:00 +0100
+Message-ID: <stay-cancelled@casadomiradouro.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "LodgingReservation",
+ "reservationNumber": "K7QX2M",
+ "reservationStatus": "http://schema.org/ReservationCancelled",
+ "underName": {
+  "@type": "Person",
+  "name": "Dana Reyes"
+ },
+ "checkinTime": "2026-10-16T15:00:00",
+ "checkoutTime": "2026-10-19T11:00:00",
+ "numAdults": 2,
+ "numChildren": 0,
+ "lodgingUnitDescription": "Double room, river view",
+ "modifyReservationUrl": "https://casadomiradouro.example/booking/K7QX2M",
+ "reservationFor": {
+  "@type": "LodgingBusiness",
+  "name": "Casa do Miradouro",
+  "image": "https://casadomiradouro.example/photo.jpg",
+  "address": {
+   "@type": "PostalAddress",
+   "streetAddress": "Rua das Flores 12",
+   "postalCode": "4050-262",
+   "addressLocality": "Porto",
+   "addressCountry": "PT"
+  },
+  "geo": {
+   "@type": "GeoCoordinates",
+   "latitude": 41.1459,
+   "longitude": -8.6141
+  }
+ }
+}</script></body></html>
+--=_b1--
