@@ -57,6 +57,8 @@ pub struct Recipients {
 pub struct Moves {
     /// The chip being thrown, from the row it was lifted out of.
     moving: RefCell<Option<Moving>>,
+    /// The gesture of the throw in progress, so Escape can end it.
+    thrower: RefCell<Option<gtk::GestureDrag>>,
     /// The three rows, so the release can ask which one stands under
     /// the pointer. Weak: the rows outlive the gesture, not the other
     /// way around.
@@ -69,6 +71,7 @@ impl Moves {
     pub fn new() -> Rc<Moves> {
         Rc::new(Moves {
             moving: RefCell::new(None),
+            thrower: RefCell::new(None),
             siblings: RefCell::new(Vec::new()),
             reveal: RefCell::new(None),
         })
@@ -78,6 +81,17 @@ impl Moves {
     /// hidden one comes up first.
     pub fn on_reveal(&self, show: impl Fn() + 'static) {
         *self.reveal.borrow_mut() = Some(Box::new(show));
+    }
+
+    /// Puts a chip being thrown back where it was. False when none is.
+    fn cancel_throw(&self) -> bool {
+        let Some(gesture) = self.thrower.take() else {
+            return false;
+        };
+        // Resetting runs the gesture's cancel handler, which puts the
+        // chip and the stage back.
+        gesture.reset();
+        true
     }
 }
 
@@ -720,6 +734,7 @@ impl Recipients {
                             return;
                         }
                         lift.up.set(true);
+                        *moves.thrower.borrow_mut() = Some(gesture.clone());
                         *moves.moving.borrow_mut() = Some(Moving {
                             address: carried.clone(),
                             from: Rc::clone(&field),
@@ -786,6 +801,7 @@ impl Recipients {
                     let Some(moves) = field.moves.borrow().clone() else {
                         return;
                     };
+                    moves.thrower.take();
                     let Some(moving) = moves.moving.borrow_mut().take() else {
                         return;
                     };
@@ -807,6 +823,7 @@ impl Recipients {
                 lift.put_down(gesture);
                 if let Some(moves) = owner.upgrade().and_then(|f| f.moves.borrow().clone()) {
                     *moves.moving.borrow_mut() = None;
+                    moves.thrower.take();
                 }
             });
             holder.add_controller(drag);
@@ -818,6 +835,12 @@ impl Recipients {
         if typing {
             self.entry.grab_focus();
         }
+    }
+
+    /// Ends a chip's throw that is still going, for Escape. False when
+    /// no chip is in the air.
+    pub fn cancel_throw(&self) -> bool {
+        self.moves.borrow().as_ref().is_some_and(|m| m.cancel_throw())
     }
 
     /// Whether `key`, pressed in the entry, moves the focus back onto the
