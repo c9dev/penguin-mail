@@ -405,6 +405,33 @@ mod tests {
         assert_eq!(spaced.unwrap().as_str(), "https://example.com/a.svg");
     }
 
+    /// Records as four big senders publish them on 2026-11-30: a space
+    /// after the semicolons or none, a trailing semicolon, and Google's own
+    /// empty `l=`.
+    #[test]
+    fn real_records_read_as_their_domains_publish_them() {
+        for (record, logo) in [
+            ("v=BIMI1; l=https://media.licdn.com/media/AAYQAQQhAAgAAQAAAAAAABrLiVuNIZ3fRKGlFSn4hGZubg.svg; a=https://media.licdn.com/media/AAYABAQhAAgAAQAAAAAAAYFI0DP_wvHFSv6mYduMZuEwSA.pem;", true),
+            ("v=BIMI1; l=https://www.paypalobjects.com/marketing/web/logos/paypal_ppe.svg; a=https://www.paypalobjects.com/marketing/web/logos/PPE_UK_DE_paypal_inc.pem", true),
+            ("v=BIMI1;l=https://d3frv9g52qce38.cloudfront.net/amazondefault/order_1424920778_logo.svg;a=https://d3frv9g52qce38.cloudfront.net/amazondefault/amazon_web_services_inc_2026.pem", true),
+            ("v=BIMI1; l=; a=; lps=googlewallet-noreply-bimi", false),
+        ] {
+            assert_eq!(record_url(&records(&[record])).is_some(), logo, "{record}");
+        }
+    }
+
+    #[test]
+    fn real_logos_pass_the_screen() {
+        for svg in [
+            &include_bytes!("logos_fixtures/linkedin.com.svg")[..],
+            include_bytes!("logos_fixtures/paypal.com.svg"),
+            include_bytes!("logos_fixtures/amazon.com.svg"),
+            include_bytes!("logos_fixtures/ebay.com.svg"),
+        ] {
+            assert!(screen(svg), "{}", String::from_utf8_lossy(&svg[..80]));
+        }
+    }
+
     #[test]
     fn a_record_without_a_usable_logo_names_none() {
         for record in [
@@ -606,5 +633,35 @@ mod tests {
         let (from, body) = download(&reqwest::Client::new(), url).await.unwrap();
         assert!(from.path().ends_with("logo.svg"));
         assert_eq!(body, TINY.as_bytes());
+    }
+
+    /// Looks up, downloads, screens and draws the logos of the domains in
+    /// `LOGO_DOMAINS`, writing each SVG and PNG into `LOGO_OUT`. Needs the
+    /// network and a display: `cargo test -p mailrs --bin penguin-mail
+    /// live_logos -- --ignored`, headless under xvfb-run.
+    #[test]
+    #[ignore = "reads real DNS and web servers"]
+    fn live_logos() {
+        let domains = std::env::var("LOGO_DOMAINS").expect("LOGO_DOMAINS");
+        let out = PathBuf::from(std::env::var("LOGO_OUT").expect("LOGO_OUT"));
+        std::fs::create_dir_all(&out).unwrap();
+        gtk::init().unwrap();
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        for domain in domains.split(',') {
+            let svg = runtime.block_on(async {
+                let net = RealNet::new().unwrap();
+                let client = page_client(Guard::system(false)).unwrap();
+                fetch(&net, &client, domain).await
+            });
+            let svg = svg.unwrap_or_else(|| panic!("no logo for {domain}"));
+            std::fs::write(out.join(format!("{domain}.svg")), &svg).unwrap();
+            let png = glib::MainContext::default()
+                .block_on(raster(svg.clone()))
+                .unwrap_or_else(|| panic!("{domain}'s logo did not draw"));
+            let size = texture::declared_size(&png).unwrap();
+            println!("[live] {domain}: svg {} bytes, png {} bytes, {size:?}", svg.len(), png.len());
+            assert!(size.0 > 0 && size.1 > 0);
+            std::fs::write(out.join(format!("{domain}.png")), png).unwrap();
+        }
     }
 }

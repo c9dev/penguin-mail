@@ -290,6 +290,7 @@ impl Core {
         if demo {
             let photos = photo_dir.clone();
             runtime.block_on(db.write(move |c| demo::seed_contacts(c, &photos)))?;
+            demo::seed_logos(&logo_dir(Some(&dir)));
         }
         let contacts = Arc::new(ContactBook::new(Arc::clone(&engine), db.clone(), photo_dir));
         let outbox = Arc::new(Outbox::new(Arc::clone(&engine), db.clone()));

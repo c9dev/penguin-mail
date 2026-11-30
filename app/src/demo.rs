@@ -2717,6 +2717,40 @@ pub fn seed_contacts(conn: &Connection, photo_dir: &std::path::Path) -> Result<(
     Ok(())
 }
 
+/// Writes sender logos for some of the demo's sender domains, as the
+/// lookup would have kept them, so the demo shows them without a network.
+/// Each is a mark on white in one colour.
+pub fn seed_logos(dir: &std::path::Path) {
+    const LOGOS: [(&str, (u8, u8, u8)); 6] = [
+        ("fernwood.example", (30, 120, 70)),
+        ("uni.example", (150, 40, 60)),
+        ("allotment.example", (200, 120, 20)),
+        ("trailnotes.example", (40, 100, 170)),
+        ("pinecone.example", (20, 90, 80)),
+        ("juniper.example", (110, 60, 160)),
+    ];
+    let _ = std::fs::create_dir_all(dir);
+    for (domain, (r, g, b)) in LOGOS {
+        const SIZE: usize = 128;
+        let mut pixels = vec![255u8; SIZE * SIZE * 3];
+        for y in 0..SIZE {
+            for x in 0..SIZE {
+                let (dx, dy) = (x as f32 - 64.0, y as f32 - 64.0);
+                let radius = (dx * dx + dy * dy).sqrt();
+                // A ring with a leaf-shaped gap, in the sender's colour.
+                let ink = (30.0..46.0).contains(&radius) && !(dx > 8.0 && dy < -8.0)
+                    || radius < 14.0;
+                if ink {
+                    pixels[(y * SIZE + x) * 3..][..3].copy_from_slice(&[r, g, b]);
+                }
+            }
+        }
+        if let Err(err) = std::fs::write(dir.join(format!("{domain}.png")), png(pixels, SIZE, SIZE)) {
+            tracing::warn!(error = %err, "could not write a demo sender logo");
+        }
+    }
+}
+
 /// A stand-in portrait: a head and shoulders in one colour on a lighter
 /// wash of it, as a PNG.
 fn portrait(color: (u8, u8, u8)) -> Vec<u8> {
