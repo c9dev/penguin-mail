@@ -1068,57 +1068,57 @@ msgstr[1] "{count} pesan belum dibaca"
 msgid "This file could not be read."
 msgstr "File ini tidak dapat dibaca."
 
-#: app/src/app/sending.rs:31
+#: app/src/app/sending.rs:33
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "Akun tersebut tidak terhubung. Periksa statusnya di bilah sisi."
 
-#: app/src/app/sending.rs:129 app/src/app/sending.rs:165
+#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
 msgid "Could not build the message: {reason}"
 msgstr "Tidak dapat menyusun pesan: {reason}"
 
-#: app/src/app/sending.rs:186 app/src/app/sending.rs:238
+#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Tidak dienkripsi, sehingga tidak dikirim: {reason}"
 
-#: app/src/app/sending.rs:239
+#: app/src/app/sending.rs:240
 msgid "Not signed, so not sent: {reason}"
 msgstr "Tidak ditandatangani, sehingga tidak dikirim: {reason}"
 
-#: app/src/app/sending.rs:267 app/src/app/sending.rs:291
-#: app/src/app/sending.rs:296
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
+#: app/src/app/sending.rs:297
 msgid "Not sent: {reason}"
 msgstr "Tidak dikirim: {reason}"
 
-#: app/src/app/sending.rs:278
+#: app/src/app/sending.rs:279
 msgid "Message sent"
 msgstr "Pesan terkirim"
 
-#: app/src/app/sending.rs:286
+#: app/src/app/sending.rs:287
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Menunggu di Kotak Keluar. Pesan akan dikirim saat memungkinkan."
 
-#: app/src/app/sending.rs:321 app/src/app/sending.rs:332
-#: app/src/app/sending.rs:345
+#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
+#: app/src/app/sending.rs:346
 msgid "Not scheduled: {reason}"
 msgstr "Tidak dijadwalkan: {reason}"
 
-#: app/src/app/sending.rs:338
+#: app/src/app/sending.rs:339
 msgid "Will send {when}"
 msgstr "Akan dikirim {when}"
 
-#: app/src/app/sending.rs:396
+#: app/src/app/sending.rs:397
 msgid "Sent {message}"
 msgstr "Terkirim {message}"
 
-#: app/src/app/sending.rs:405
+#: app/src/app/sending.rs:406
 msgid "Still in the Outbox: {message}"
 msgstr "Masih di Kotak Keluar: {message}"
 
-#: app/src/app/sending.rs:509
+#: app/src/app/sending.rs:510
 msgid "your message"
 msgstr "pesan Anda"
 
-#: app/src/app/sending.rs:511
+#: app/src/app/sending.rs:512
 msgid "“{subject}”"
 msgstr "“{subject}”"
 
@@ -2182,38 +2182,6 @@ msgstr "Prioritas"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail terus menyinkronkan meskipun tidak ada jendela terbuka"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
-msgid "Add at least one recipient."
-msgstr "Tambahkan setidaknya satu penerima."
-
-#: app/src/compose.rs:688
-msgid "“{address}” is not an email address."
-msgstr "“{address}” bukan alamat email."
-
-#: app/src/compose.rs:914 app/src/compose.rs:3575
-msgid "Choose a time in the future"
-msgstr "Pilih waktu di masa depan"
-
-#: app/src/compose.rs:1243
-msgid "On {date}, {sender} wrote:"
-msgstr "Pada {date}, {sender} menulis:"
-
-#: app/src/compose.rs:1249
-msgid "{sender} wrote:"
-msgstr "{sender} menulis:"
-
-#: app/src/compose.rs:1528
-msgid "Penguin Mail could not put the message together."
-msgstr "Penguin Mail tidak dapat menyusun pesan."
-
-#: app/src/compose.rs:1552
-msgid "The list did not give one address to write to."
-msgstr "Daftar tidak menyediakan satu alamat tujuan."
-
-#: app/src/compose/html_signature.rs:173
-msgid "[Signature picture]"
-msgstr "[Gambar tanda tangan]"
-
 #: app/src/contacts.rs:96
 msgid "from mail"
 msgstr "dari email"
@@ -2478,7 +2446,7 @@ msgstr ""
 "gantungan kunci Anda. Jalankan {command} di terminal, lalu mulai ulang "
 "Penguin Mail."
 
-#: app/src/main.rs:96
+#: app/src/main.rs:92
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2501,15 +2469,15 @@ msgstr ""
 "  mailto:...     sama dengan --compose mailto:...\n"
 "  FILE.ics       buka berkas kalender untuk menambahkan acaranya ke kalender"
 
-#: app/src/main.rs:318
+#: app/src/main.rs:314
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opsi tidak dikenal {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:595
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail Tidak Dapat Dimulai"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:600 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Laporkan Masalah"
 
@@ -3132,11 +3100,11 @@ msgstr ""
 "Konfirmasi mungkin telah terkirim, sehingga Penguin Mail tidak akan "
 "mengirimkannya lagi: {reason}"
 
-#: app/src/open_thread/run/translation.rs:158
+#: app/src/open_thread/run/translation.rs:159
 msgid "The model sent nothing back to put in the message."
 msgstr "Model tidak mengembalikan teks untuk dimasukkan ke pesan."
 
-#: app/src/open_thread/run/translation.rs:162
+#: app/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "Model tidak dapat menerjemahkan ini: {reason}"
 
@@ -3627,381 +3595,11 @@ msgstr "Berkas yang dilampirkan ke acara"
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} belum mengizinkan Penguin Mail untuk {missing}"
 
-#: app/src/pgp.rs:116
-msgid "Add a recipient whose key gpg holds."
-msgstr "Tambahkan penerima yang kuncinya disimpan gpg."
-
-#: app/src/pgp.rs:125
-msgid "gpg holds no key for {addresses}."
-msgstr "gpg tidak menyimpan kunci untuk {addresses}."
-
-#: app/src/pgp.rs:142
-msgid "gpg holds no key for any of the addresses you send from."
-msgstr "gpg tidak menyimpan kunci untuk alamat pengirim Anda."
-
-#: app/src/pgp.rs:144
-msgid "gpg holds a key for {addresses}."
-msgstr "gpg menyimpan kunci untuk {addresses}."
-
-#: app/src/pgp.rs:148
-msgid "gpg holds a key for {addresses}, and none for {without}."
-msgstr "gpg menyimpan kunci untuk {addresses}, tetapi tidak untuk {without}."
-
-#: app/src/pgp.rs:252
-msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
-msgstr ""
-"Komputer ini tidak memiliki gpg. Pasang GnuPG untuk membaca atau mengirim "
-"email OpenPGP."
-
-#: app/src/pgp.rs:255 app/src/smime.rs:257
-msgid "Could not run {program}: {reason}"
-msgstr "Tidak dapat menjalankan {program}: {reason}"
-
-#: app/src/pgp.rs:259 app/src/smime.rs:261
-msgid "Could not write a temporary file: {reason}"
-msgstr "Tidak dapat menulis berkas sementara: {reason}"
-
-#: app/src/pgp.rs:263
-msgid "This message is encrypted to a key this computer does not hold."
-msgstr ""
-"Pesan ini dienkripsi menggunakan kunci yang tidak tersimpan di komputer ini."
-
-#: app/src/pgp.rs:266
-msgid "gpg holds no secret key to sign as {address}."
-msgstr ""
-"gpg tidak menyimpan kunci rahasia untuk menandatangani sebagai {address}."
-
-#: app/src/pgp.rs:270
-msgid "gpg holds no key it can encrypt to for {address}."
-msgstr ""
-"gpg tidak menyimpan kunci yang dapat digunakan untuk mengenkripsi bagi "
-"{address}."
-
-#: app/src/pgp.rs:273
-msgid "This text holds no OpenPGP block."
-msgstr "Teks ini tidak mengandung blok OpenPGP."
-
-#: app/src/pgp.rs:274
-msgid "This file holds no OpenPGP key."
-msgstr "Berkas ini tidak mengandung kunci OpenPGP."
-
-#: app/src/pgp.rs:275 app/src/smime.rs:277
-msgid "This message is too large to open."
-msgstr "Pesan ini terlalu besar untuk dibuka."
-
-#: app/src/pgp.rs:276
-msgid "gpg failed: {reason}"
-msgstr "gpg gagal: {reason}"
-
-#: app/src/protection.rs:123
-msgid "{smime} {pgp}"
-msgstr "{smime} {pgp}"
-
-#: app/src/protection.rs:136
-msgid "This computer has nothing to encrypt with."
-msgstr "Komputer ini tidak memiliki sarana enkripsi."
-
-#: app/src/protection.rs:143
-msgid ""
-"S/MIME names every recipient inside an encrypted message, so a blind copy "
-"would not stay blind."
-msgstr ""
-"S/MIME mencantumkan semua penerima dalam pesan terenkripsi, sehingga "
-"penerima salinan tersembunyi akan terlihat."
-
-#: app/src/protection.rs:301
-msgid "Signed"
-msgstr "Ditandatangani"
-
-#: app/src/protection.rs:302
-msgid "Encrypted"
-msgstr "Dienkripsi"
-
-#: app/src/protection.rs:303
-msgid "Signed and encrypted"
-msgstr "Ditandatangani dan dienkripsi"
-
-#: app/src/protection.rs:312
-msgid "Encrypt this message to the recipients' keys"
-msgstr "Enkripsi pesan ini dengan kunci penerima"
-
-#: app/src/protection.rs:313
-msgid "Encrypt this message to the recipients' certificates"
-msgstr "Enkripsi pesan ini dengan sertifikat penerima"
-
-#: app/src/protection.rs:339
-msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
-msgstr ""
-"gpg tidak menyimpan kunci dan gpgsm tidak menyimpan sertifikat tepercaya "
-"untuk {addresses}."
-
-#: app/src/protection.rs:347
-msgid "A message goes out under one standard or the other. {pgp} {smime}"
-msgstr "Pesan dikirim menggunakan salah satu standar. {pgp} {smime}"
-
-#: app/src/protection.rs:612
-msgid ""
-"This key does not name {sender}, the address the message says it is from."
-msgstr ""
-"Kunci ini tidak mencantumkan {sender}, alamat pengirim yang tertera pada "
-"pesan."
-
-#: app/src/protection.rs:616
-msgid ""
-"This certificate does not name {sender}, the address the message says it is "
-"from."
-msgstr ""
-"Sertifikat ini tidak mencantumkan {sender}, alamat pengirim yang tertera "
-"pada pesan."
-
-#: app/src/protection.rs:625
-msgid "Signed by {signer}"
-msgstr "Ditandatangani oleh {signer}"
-
-#: app/src/protection.rs:631
-msgid "This message changed after it was signed"
-msgstr "Pesan ini berubah setelah ditandatangani"
-
-#: app/src/protection.rs:633
-msgid "The signature of {signer} does not match what arrived."
-msgstr "Tanda tangan {signer} tidak cocok dengan pesan yang diterima."
-
-#: app/src/protection.rs:640
-msgid "Signed by {signer}, whose key has expired"
-msgstr "Ditandatangani oleh {signer}, dengan kunci yang kedaluwarsa"
-
-#: app/src/protection.rs:644
-msgid "The text is as it was written, and the key behind it ran out."
-msgstr "Teks tidak berubah, tetapi kunci yang digunakan telah kedaluwarsa."
-
-#: app/src/protection.rs:650
-msgid "Signed by {signer}, whose certificate has run out"
-msgstr "Ditandatangani oleh {signer}, dengan sertifikat yang kedaluwarsa"
-
-#: app/src/protection.rs:654
-msgid ""
-"The text is as it was written, and the certificate behind it has expired."
-msgstr ""
-"Teks tidak berubah, tetapi sertifikat yang digunakan telah kedaluwarsa."
-
-#: app/src/protection.rs:660
-msgid "Signed by {signer}, who took this key back"
-msgstr "Ditandatangani oleh {signer}, yang mencabut kunci ini"
-
-#: app/src/protection.rs:664
-msgid "The owner revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Pemilik telah mencabutnya, sehingga kunci ini tidak membuktikan siapa "
-"penulisnya."
-
-#: app/src/protection.rs:670
-msgid "Signed by {signer}, whose certificate was taken back"
-msgstr "Ditandatangani oleh {signer}, dengan sertifikat yang dicabut"
-
-#: app/src/protection.rs:674
-msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Penerbit telah mencabutnya, sehingga sertifikat ini tidak membuktikan siapa "
-"penulisnya."
-
-#: app/src/protection.rs:680
-msgid "Signed by {signer}, and the signature has run out"
-msgstr "Ditandatangani oleh {signer}, dan tanda tangannya telah kedaluwarsa"
-
-#: app/src/protection.rs:684
-msgid "It carried a date to stop being good on, and that date has passed."
-msgstr ""
-"Tanda tangan memiliki batas masa berlaku, dan tanggal tersebut telah lewat."
-
-#: app/src/protection.rs:689
-msgid "Signed by a key this computer does not hold"
-msgstr "Ditandatangani dengan kunci yang tidak tersimpan di komputer ini"
-
-#: app/src/protection.rs:691
-msgid "Nothing here can check it. Ask gpg for key {key}."
-msgstr ""
-"Tidak ada sarana untuk memeriksanya di sini. Minta kunci {key} melalui gpg."
-
-#: app/src/protection.rs:698
-msgid "it names"
-msgstr "yang tercantum"
-
-#: app/src/protection.rs:704
-msgid "Signed by a certificate this computer does not hold"
-msgstr "Ditandatangani dengan sertifikat yang tidak tersimpan di komputer ini"
-
-#: app/src/protection.rs:706
-msgid ""
-"The message carried none either, so there is nothing here to check it "
-"against."
-msgstr ""
-"Pesan juga tidak menyertakannya, sehingga tidak ada sertifikat untuk "
-"memeriksa tanda tangan."
-
-#: app/src/protection.rs:712
-msgid "gpg could not check this signature"
-msgstr "gpg tidak dapat memeriksa tanda tangan ini"
-
-#: app/src/protection.rs:717
-msgid "gpgsm could not check this signature"
-msgstr "gpgsm tidak dapat memeriksa tanda tangan ini"
-
-#: app/src/protection.rs:740
-msgid "Encrypted, and signed by {signer}"
-msgstr "Dienkripsi, dan ditandatangani oleh {signer}"
-
-#: app/src/protection.rs:749
-msgid "Encrypted. {what}"
-msgstr "Dienkripsi. {what}"
-
-#: app/src/protection.rs:755
-msgid "This message arrived encrypted"
-msgstr "Pesan ini diterima dalam keadaan terenkripsi"
-
-#: app/src/protection.rs:757
-msgid "Nobody signed it, so it says nothing about who sent it."
-msgstr ""
-"Tidak ada yang menandatanganinya, sehingga pesan ini tidak membuktikan siapa "
-"pengirimnya."
-
-#: app/src/protection.rs:765
-msgid "{detail} {files}"
-msgstr "{detail} {files}"
-
-#: app/src/protection.rs:779
-msgid "This message is encrypted to a key you do not hold"
-msgstr "Pesan ini dienkripsi menggunakan kunci yang tidak Anda miliki"
-
-#: app/src/protection.rs:781
-msgid "Whoever sent it used a key gpg has no secret half of."
-msgstr "Pengirim menggunakan kunci yang bagian rahasianya tidak disimpan gpg."
-
-#: app/src/protection.rs:786
-msgid "This message is encrypted to a certificate you do not hold"
-msgstr "Pesan ini dienkripsi menggunakan sertifikat yang tidak Anda miliki"
-
-#: app/src/protection.rs:788
-msgid "Whoever sent it used a certificate gpgsm has no secret key for."
-msgstr ""
-"Pengirim menggunakan sertifikat yang kunci rahasianya tidak disimpan gpgsm."
-
-#: app/src/protection.rs:794
-msgid "This message says it is OpenPGP and is not"
-msgstr "Pesan ini mengaku berformat OpenPGP, tetapi bukan"
-
-#: app/src/protection.rs:795
-msgid "This message says it is S/MIME and is not"
-msgstr "Pesan ini mengaku berformat S/MIME, tetapi bukan"
-
-#: app/src/protection.rs:798
-msgid "Its parts are not where a signed or encrypted message keeps them."
-msgstr ""
-"Bagian-bagiannya tidak berada di tempat yang sesuai untuk pesan bertanda "
-"tangan atau terenkripsi."
-
-#: app/src/protection.rs:803
-msgid "This message is too large to open"
-msgstr "Pesan ini terlalu besar untuk dibuka"
-
-#: app/src/protection.rs:805
-msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
-msgstr ""
-"Ukuran setelah dibuka melebihi {size} MB, sehingga Penguin Mail berhenti "
-"membacanya."
-
-#: app/src/protection.rs:812
-msgid "gpg could not open this message"
-msgstr "gpg tidak dapat membuka pesan ini"
-
-#: app/src/protection.rs:813
-msgid "gpgsm could not open this message"
-msgstr "gpgsm tidak dapat membuka pesan ini"
-
-#: app/src/protection.rs:826
-msgid "You marked this key as one not to trust."
-msgstr "Anda menandai kunci ini sebagai tidak tepercaya."
-
-#: app/src/protection.rs:827
-msgid "This is one of your own keys."
-msgstr "Ini salah satu kunci Anda sendiri."
-
-#: app/src/protection.rs:828
-msgid "You have vouched for this key."
-msgstr "Anda telah menjamin keabsahan kunci ini."
-
-#: app/src/protection.rs:830
-msgid ""
-"Only people you partly trust have vouched for this key, so it is not fully "
-"checked."
-msgstr ""
-"Hanya orang yang Anda percayai sebagian yang menjamin keabsahan kunci ini, "
-"sehingga pemeriksaannya belum lengkap."
-
-#: app/src/protection.rs:833
-msgid "Nobody has vouched for this key, so it names no one."
-msgstr ""
-"Belum ada yang menjamin keabsahan kunci ini, sehingga identitas pemiliknya "
-"belum terbukti."
-
-#: app/src/protection.rs:836
-msgid ""
-"Its certificate leads back to an authority you trust, but this computer "
-"could not check whether it was revoked."
-msgstr ""
-"Sertifikat ini terhubung ke otoritas yang Anda percayai, tetapi komputer ini "
-"tidak dapat memeriksa apakah sertifikat telah dicabut."
-
-#: app/src/protection.rs:840
-msgid "Its certificate leads back to an authority you trust."
-msgstr "Sertifikat ini terhubung ke otoritas yang Anda percayai."
-
-#: app/src/protection.rs:843
-msgid "Its certificate leads back to nobody you trust, so it names no one."
-msgstr ""
-"Sertifikat ini tidak terhubung ke pihak yang Anda percayai, sehingga "
-"identitas pemiliknya belum terbukti."
-
-#: app/src/protection.rs:846
-msgid "Nothing here says who that certificate belongs to."
-msgstr "Tidak ada bukti di sini tentang pemilik sertifikat tersebut."
-
-#: app/src/protection.rs:882
-msgid "key {key}"
-msgstr "kunci {key}"
-
-#: app/src/protection.rs:885
-msgid "a key gpg would not name"
-msgstr "kunci yang tidak disebutkan gpg"
-
-#: app/src/protection.rs:886
-msgid "a certificate gpgsm would not name"
-msgstr "sertifikat yang tidak disebutkan gpgsm"
-
-#: app/src/protection.rs:897
-msgid "It carries a file, kept in this window only."
-msgstr "Pesan membawa satu berkas, yang hanya disimpan dalam jendela ini."
-
-#: app/src/protection.rs:899
-msgid "It carries {count} file, kept in this window only."
-msgid_plural "It carries {count} files, kept in this window only."
-msgstr[0] ""
-"Pesan membawa {count} berkas, yang hanya disimpan dalam jendela ini."
-msgstr[1] ""
-"Pesan membawa {count} berkas, yang hanya disimpan dalam jendela ini."
-
-#: app/src/protection.rs:929
-msgid "{names} or {last}"
-msgstr "{names} atau {last}"
-
-#: app/src/protection.rs:941
-msgid "{names} and {last}"
-msgstr "{names} dan {last}"
-
-#: app/src/protection/draft.rs:96 app/src/protection/draft.rs:173
+#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "Draf tidak disimpan: {reason}"
 
-#: app/src/protection/draft.rs:128
+#: app/src/protection/saving.rs:63
 msgid ""
 "Draft not saved. An encrypted message waits in Drafts encrypted to your own "
 "key, and this computer holds no key or certificate for {address}."
@@ -4010,16 +3608,16 @@ msgstr ""
 "menggunakan kunci Anda sendiri, dan komputer ini tidak menyimpan kunci atau "
 "sertifikat untuk {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
-#: app/src/ui/composer/mod.rs:2371
+#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
+#: app/src/ui/composer/mod.rs:2375
 msgid "That account is not connected."
 msgstr "Akun tersebut tidak terhubung."
 
-#: app/src/protection/draft.rs:165 app/src/ui/vacation.rs:182
+#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
 msgid "Could not save: {reason}"
 msgstr "Tidak dapat menyimpan: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
 #: app/src/ui/window.rs:3123
 msgid "Could not open the draft: {reason}"
 msgstr "Tidak dapat membuka draf: {reason}"
@@ -4250,7 +3848,7 @@ msgstr "Di server"
 
 #: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
 #: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
 msgid "Off"
 msgstr "Nonaktif"
 
@@ -4499,152 +4097,6 @@ msgstr "1 GB"
 msgid "4 GB"
 msgstr "4 GB"
 
-#: app/src/smime.rs:92
-msgid "Add a recipient whose certificate gpgsm trusts."
-msgstr "Tambahkan penerima yang sertifikatnya dipercaya gpgsm."
-
-#: app/src/smime.rs:102
-msgid ""
-"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
-"arrived in mail does not count."
-msgstr ""
-"gpgsm tidak menyimpan sertifikat tepercaya untuk {addresses}. Sertifikat "
-"yang hanya diterima melalui email tidak dianggap tepercaya."
-
-#: app/src/smime.rs:122
-msgid "gpgsm holds no certificate for any of the addresses you send from."
-msgstr "gpgsm tidak menyimpan sertifikat untuk alamat pengirim Anda."
-
-#: app/src/smime.rs:124
-msgid "gpgsm holds a certificate for {addresses}."
-msgstr "gpgsm menyimpan sertifikat untuk {addresses}."
-
-#: app/src/smime.rs:128
-msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
-msgstr ""
-"gpgsm menyimpan sertifikat untuk {addresses}, tetapi tidak untuk {without}."
-
-#: app/src/smime.rs:254
-msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
-msgstr ""
-"Komputer ini tidak memiliki gpgsm. Pasang GnuPG untuk membaca atau mengirim "
-"email S/MIME."
-
-#: app/src/smime.rs:265
-msgid "This message is encrypted to a certificate this computer does not hold."
-msgstr ""
-"Pesan ini dienkripsi menggunakan sertifikat yang tidak tersimpan di komputer "
-"ini."
-
-#: app/src/smime.rs:268
-msgid "gpgsm holds no secret key to sign as {address}."
-msgstr ""
-"gpgsm tidak menyimpan kunci rahasia untuk menandatangani sebagai {address}."
-
-#: app/src/smime.rs:272
-msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
-msgstr ""
-"gpgsm tidak menyimpan sertifikat tepercaya yang dapat digunakan untuk "
-"mengenkripsi bagi {address}."
-
-#: app/src/smime.rs:275
-msgid "This part holds no S/MIME data."
-msgstr "Bagian ini tidak mengandung data S/MIME."
-
-#: app/src/smime.rs:276
-msgid "This file holds no certificate."
-msgstr "Berkas ini tidak mengandung sertifikat."
-
-#: app/src/smime.rs:279
-msgid "That passphrase does not open this file. Nothing was imported."
-msgstr ""
-"Frasa sandi tersebut tidak dapat membuka berkas ini. Tidak ada yang diimpor."
-
-#: app/src/smime.rs:282
-msgid ""
-"The file needs its passphrase, and none was given. Nothing was imported."
-msgstr ""
-"Berkas memerlukan frasa sandi, tetapi belum diberikan. Tidak ada yang "
-"diimpor."
-
-#: app/src/smime.rs:285
-msgid "gpgsm failed: {reason}"
-msgstr "gpgsm gagal: {reason}"
-
-#: app/src/translation.rs:76
-msgid "Russian"
-msgstr "Rusia"
-
-#: app/src/translation.rs:77
-msgid "Czech"
-msgstr "Ceko"
-
-#: app/src/translation.rs:78
-msgid "Portuguese"
-msgstr "Portugis"
-
-#: app/src/translation.rs:79
-msgid "Spanish"
-msgstr "Spanyol"
-
-#: app/src/translation.rs:80
-msgid "French"
-msgstr "Prancis"
-
-#: app/src/translation.rs:81
-msgid "German"
-msgstr "Jerman"
-
-#: app/src/translation.rs:82
-msgid "Italian"
-msgstr "Italia"
-
-#: app/src/translation.rs:83
-msgid "Dutch"
-msgstr "Belanda"
-
-#: app/src/translation.rs:84
-msgid "Greek"
-msgstr "Yunani"
-
-#: app/src/translation.rs:85
-msgid "Hebrew"
-msgstr "Ibrani"
-
-#: app/src/translation.rs:86
-msgid "Japanese"
-msgstr "Jepang"
-
-#: app/src/translation.rs:87
-msgid "Korean"
-msgstr "Korea"
-
-#: app/src/translation.rs:88
-msgid "Chinese"
-msgstr "Tionghoa"
-
-#: app/src/translation.rs:89
-msgid "English"
-msgstr "Inggris"
-
-#: app/src/translation.rs:965
-msgid "The message goes to {host}, for {model} to read."
-msgstr "Pesan dikirim ke {host} untuk dibaca oleh {model}."
-
-#: app/src/translation.rs:969
-msgid "The message goes to {model} on this computer and no further."
-msgstr "Pesan dikirim ke {model} di komputer ini dan tidak ke tempat lain."
-
-#: app/src/translation.rs:974
-msgid "The message goes to Anthropic, for {model} to read."
-msgstr "Pesan dikirim ke Anthropic untuk dibaca oleh {model}."
-
-#: app/src/translation.rs:978
-msgid ""
-"The message goes to Anthropic, for Claude to read through your subscription."
-msgstr ""
-"Pesan dikirim ke Anthropic untuk dibaca oleh Claude melalui langganan Anda."
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Tidak ada email belum dibaca"
@@ -4664,7 +4116,7 @@ msgid "Open Penguin Mail"
 msgstr "Buka Penguin Mail"
 
 #: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
@@ -4685,7 +4137,7 @@ msgstr "Yang Baru di {version}"
 
 #: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Periksa Pembaruan"
 
@@ -4870,8 +4322,8 @@ msgstr "Salin Tautan"
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
-#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
+#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -5035,7 +4487,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail menyimpan semua pesan yang diunduh di komputer ini."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1626
 msgid "Days"
 msgstr "Hari"
 
@@ -5280,7 +4732,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Kirim"
@@ -5444,7 +4896,7 @@ msgid "No models found."
 msgstr "Tidak ada model ditemukan."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2529
+#: app/src/ui/composer/mod.rs:2533
 msgid "Remove {file}"
 msgstr "Hapus {file}"
 
@@ -5486,7 +4938,7 @@ msgid "Edit {server}"
 msgstr "Edit {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5530,7 +4982,7 @@ msgstr ""
 "mengakses server melalui HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Nama"
@@ -5566,7 +5018,7 @@ msgstr "Uji"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -6069,7 +5521,7 @@ msgstr "Dibatalkan"
 msgid "Tentative"
 msgstr "Tentatif"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1426
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6183,11 +5635,11 @@ msgstr "Tanggal selesai"
 msgid "End time"
 msgstr "Waktu selesai"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
 msgid "Starts"
 msgstr "Mulai"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
 msgid "Ends"
 msgstr "Selesai"
 
@@ -6866,8 +6318,8 @@ msgid "All-day"
 msgstr "Sepanjang Hari"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
+#: app/src/ui/preferences.rs:1634
 msgid "%a"
 msgstr "%a"
 
@@ -7391,12 +6843,12 @@ msgstr "Minta Konfirmasi Baca"
 msgid "Choose a Time…"
 msgstr "Pilih Waktu…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "Kirim Nanti"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1715
 msgid "Send (Ctrl+Enter)"
 msgstr "Kirim (Ctrl+Enter)"
 
@@ -7503,276 +6955,276 @@ msgstr "Teks kutipan dihapus"
 msgid "Forwarded message removed"
 msgstr "Pesan yang diteruskan dihapus"
 
-#: app/src/ui/composer/mod.rs:1605
+#: app/src/ui/composer/mod.rs:1608
 msgid "Sending from {address}"
 msgstr "Mengirim dari {address}"
 
-#: app/src/ui/composer/mod.rs:1611
+#: app/src/ui/composer/mod.rs:1614
 msgid "Could not make a masked address: {reason}"
 msgstr "Tidak dapat membuat alamat tersamar: {reason}"
 
-#: app/src/ui/composer/mod.rs:1675
+#: app/src/ui/composer/mod.rs:1679
 msgid "Scheduled to send {when}"
 msgstr "Dijadwalkan dikirim {when}"
 
-#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
+#: app/src/ui/composer/mod.rs:1703 app/src/ui/composer/mod.rs:2204
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Pilih pengirim dan masukkan akhiran alamat yang diizinkan."
 
-#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1878 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "Batalkan Pengiriman"
 
-#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2077 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Mengirim…"
 
-#: app/src/ui/composer/mod.rs:2125
+#: app/src/ui/composer/mod.rs:2129
 msgid "Attachment Missing?"
 msgstr "Lampiran Terlupa?"
 
-#: app/src/ui/composer/mod.rs:2127
+#: app/src/ui/composer/mod.rs:2131
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Pesan menyatakan “{sentence}” tetapi tidak menyertakan berkas."
 
-#: app/src/ui/composer/mod.rs:2132
+#: app/src/ui/composer/mod.rs:2136
 msgid "Add Attachment"
 msgstr "Tambahkan Lampiran"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2137
 msgid "Send Anyway"
 msgstr "Tetap Kirim"
 
-#: app/src/ui/composer/mod.rs:2155
+#: app/src/ui/composer/mod.rs:2159
 msgid "Send Without Encryption?"
 msgstr "Kirim Tanpa Enkripsi?"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2161
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Pesan ini seharusnya dikirim dengan enkripsi, tetapi tidak dapat dienkripsi. "
 "{reason}"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2167
 msgid "Send Readable"
 msgstr "Kirim Tanpa Enkripsi"
 
-#: app/src/ui/composer/mod.rs:2179
+#: app/src/ui/composer/mod.rs:2183
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail mengirim pada waktu ini selama aplikasi berjalan, termasuk di "
 "baki."
 
-#: app/src/ui/composer/mod.rs:2180
+#: app/src/ui/composer/mod.rs:2184
 msgid "Schedule"
 msgstr "Jadwalkan"
 
-#: app/src/ui/composer/mod.rs:2284
+#: app/src/ui/composer/mod.rs:2288
 msgid "Draft saved, encrypted to your own key"
 msgstr "Draf disimpan dengan enkripsi menggunakan kunci Anda sendiri"
 
-#: app/src/ui/composer/mod.rs:2286
+#: app/src/ui/composer/mod.rs:2290
 msgid "Draft saved"
 msgstr "Draf disimpan"
 
-#: app/src/ui/composer/mod.rs:2380
+#: app/src/ui/composer/mod.rs:2384
 msgid "Save as Draft?"
 msgstr "Simpan sebagai Draf?"
 
-#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Buang"
 
-#: app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:2390
 msgid "Save Draft"
 msgstr "Simpan Draf"
 
-#: app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2432
 msgid "Attach Files"
 msgstr "Lampirkan Berkas"
 
-#: app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:2471
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2472
+#: app/src/ui/composer/mod.rs:2476
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} lampiran"
 msgstr[1] "{count} lampiran"
 
-#: app/src/ui/composer/mod.rs:2513
+#: app/src/ui/composer/mod.rs:2517
 msgid "Open {file}"
 msgstr "Buka {file}"
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2570
 msgid "Bold (Ctrl+B)"
 msgstr "Tebal (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2567
+#: app/src/ui/composer/mod.rs:2571
 msgid "Italic (Ctrl+I)"
 msgstr "Miring (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2574
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Coret (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2573
+#: app/src/ui/composer/mod.rs:2577
 msgid "Code (Ctrl+E)"
 msgstr "Kode (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2614
 msgid "Link (Ctrl+K)"
 msgstr "Tautan (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2620
+#: app/src/ui/composer/mod.rs:2624
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Daftar Berpoin (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2629
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Daftar Bernomor (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2634
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Kutipan (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2654
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Sisipkan Gambar (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2660
+#: app/src/ui/composer/mod.rs:2664
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2665
 msgid "Heading 1"
 msgstr "Judul 1"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 2"
 msgstr "Judul 2"
 
-#: app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 3"
 msgstr "Judul 3"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Code Block"
 msgstr "Blok Kode"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Turn Markdown into Formatting"
 msgstr "Ubah Markdown menjadi Format"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2686
 msgid "Clear Formatting"
 msgstr "Hapus Pemformatan"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2692
 msgid "Write in Markdown"
 msgstr "Tulis dalam Markdown"
 
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
 msgid "More Formatting"
 msgstr "Pemformatan Lainnya"
 
-#: app/src/ui/composer/mod.rs:2743
+#: app/src/ui/composer/mod.rs:2747
 msgid "Add a Link"
 msgstr "Tambahkan Tautan"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2753
 msgid "Text"
 msgstr "Teks"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2765
 msgid "Add Link"
 msgstr "Tambahkan Tautan"
 
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2801
 msgid "Markdown formatted"
 msgstr "Markdown diformat"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2920
 msgid "Pasted as rich text"
 msgstr "Ditempel sebagai teks berformat"
 
-#: app/src/ui/composer/mod.rs:2917
+#: app/src/ui/composer/mod.rs:2921
 msgid "Paste as Plain Text"
 msgstr "Tempel sebagai Teks Biasa"
 
-#: app/src/ui/composer/mod.rs:2951
+#: app/src/ui/composer/mod.rs:2955
 msgid "Editing as Markdown"
 msgstr "Mengedit sebagai Markdown"
 
-#: app/src/ui/composer/mod.rs:2987
+#: app/src/ui/composer/mod.rs:2991
 msgid "Images"
 msgstr "Gambar"
 
-#: app/src/ui/composer/mod.rs:2992
+#: app/src/ui/composer/mod.rs:2996
 msgid "Insert Image"
 msgstr "Sisipkan Gambar"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3043
 msgid "Could not read the file: {reason}"
 msgstr "Tidak dapat membaca berkas: {reason}"
 
-#: app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3125
 msgid "No Templates Yet"
 msgstr "Belum Ada Templat"
 
-#: app/src/ui/composer/mod.rs:3171
+#: app/src/ui/composer/mod.rs:3175
 msgid "Save as Template"
 msgstr "Simpan sebagai Templat"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3177
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Isian seperti {{first_name}} dilengkapi setiap kali Anda menggunakannya."
 
-#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Beri nama templat"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3213
 msgid "Template saved"
 msgstr "Templat disimpan"
 
-#: app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3216
 msgid "Template not saved: {reason}"
 msgstr "Templat tidak disimpan: {reason}"
 
-#: app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3339
 msgid "This looks like Markdown"
 msgstr "Ini tampaknya Markdown"
 
-#: app/src/ui/composer/mod.rs:3341
+#: app/src/ui/composer/mod.rs:3345
 msgid "Format"
 msgstr "Format"
 
-#: app/src/ui/composer/mod.rs:3342
+#: app/src/ui/composer/mod.rs:3346
 msgid "Turn the Markdown into rich text"
 msgstr "Ubah Markdown menjadi teks berformat"
 
-#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
+#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
 msgid "Dismiss"
 msgstr "Abaikan"
 
-#: app/src/ui/composer/mod.rs:3435
+#: app/src/ui/composer/mod.rs:3439
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Draf disimpan di komputer ini, sehingga Anda dapat menyelesaikannya nanti di "
 "sini."
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Draf disimpan di {provider}, sehingga Anda dapat menyelesaikannya nanti di "
 "perangkat mana pun."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3447
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -10307,17 +9759,17 @@ msgstr "Enkripsi Jika Memungkinkan"
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Aktifkan Enkripsi saat semua penerima memiliki kunci atau sertifikat"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:968
 msgid "gpg could not be asked: {reason}"
 msgstr "Tidak dapat meminta gpg: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:987
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Tidak dapat meminta gpgsm: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:997
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10331,7 +9783,7 @@ msgstr[1] ""
 "Penguin Mail menandatangani dan mengenkripsi melalui {programs}, yang "
 "menyimpan kunci Anda dan meminta frasa sandinya sendiri."
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1021
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10341,7 +9793,7 @@ msgstr ""
 "Pasang kamus Hunspell, seperti hunspell-en-us atau hunspell-pt-pt, lalu buka "
 "kembali editor pesan."
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1034
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10350,69 +9802,69 @@ msgstr ""
 "Letakkan berkas .aff dan .dic sebuah kamus di {folder}, lalu buka kembali "
 "editor pesan."
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1055 app/src/ui/preferences.rs:1064
 msgid "Spelling"
 msgstr "Ejaan"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1066
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "Bahasa pemeriksaan ejaan setiap akun. Kamus terpasang: {languages}."
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1078
 msgid "System: {language}"
 msgstr "Sistem: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "All Installed Languages"
 msgstr "Semua Bahasa Terpasang"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1136
 msgid "Sync"
 msgstr "Sinkronisasi"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1144
 msgid "Checking"
 msgstr "Pemeriksaan"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1150
 msgid "Check for New Mail"
 msgstr "Periksa Email Baru"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1159
 msgid "Storage"
 msgstr "Penyimpanan"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1167
 msgid "Keep Mail on This Computer For"
 msgstr "Simpan Email di Komputer Ini Selama"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1188
 msgid "Message text kept for opening offline"
 msgstr "Teks pesan yang disimpan agar bisa dibuka tanpa koneksi"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1191
 msgid "Message Cache"
 msgstr "Singgahan Pesan"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1200
 msgid "100 messages"
 msgstr "100 pesan"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1201
 msgid "300 messages"
 msgstr "300 pesan"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "1,000 messages"
 msgstr "1.000 pesan"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1206
 msgid "Download Recent Inbox Messages"
 msgstr "Unduh Pesan Kotak Masuk Terbaru"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1207
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10420,121 +9872,121 @@ msgstr ""
 "Unduh teks pesan di setiap akun agar lebih cepat dibuka dan bisa dibaca "
 "tanpa koneksi. Lampiran dan gambar jarak jauh tidak diunduh."
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1234
 msgid "Startup"
 msgstr "Saat Memulai"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1237
 msgid "Start in the Tray at Login"
 msgstr "Mulai di Baki Saat Masuk"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1252
 msgid "Not available in demo mode"
 msgstr "Tidak tersedia dalam mode demo"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "Cari rilis baru sekali sehari"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
 msgstr "{used} dari {limit}"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Full"
 msgstr "{amount} · Penuh"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1315
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Hampir penuh"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "Senders Who May Load Images"
 msgstr "Pengirim yang Boleh Memuat Gambar"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1328 app/src/ui/preferences.rs:1337
 msgid "Nobody yet"
 msgstr "Belum ada"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1339
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} pengirim"
 msgstr[1] "{count} pengirim"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1349
 msgid "Anyone at this domain"
 msgstr "Siapa pun di domain ini"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1351
 msgid "This address"
 msgstr "Alamat ini"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1356
 msgid "Stop Loading Images from This Sender"
 msgstr "Berhenti Memuat Gambar dari Pengirim Ini"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1363
 msgid "Stop loading images from {sender}"
 msgstr "Berhenti memuat gambar dari {sender}"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1439
 msgid "Monday to Friday"
 msgstr "Senin sampai Jumat"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Every day of the week"
 msgstr "Setiap hari dalam seminggu"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid "No days"
 msgstr "Tidak ada hari"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1448
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1451
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1514
 msgid "Time Format"
 msgstr "Format Waktu"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1518
 msgid "Automatic follows the system clock format"
 msgstr "Otomatis mengikuti format waktu sistem"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1532
 msgid "Week Starts On"
 msgstr "Awal Minggu"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1537
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Otomatis mengikuti hari pertama dalam seminggu menurut lokal"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1551
 msgid "Working Hours"
 msgstr "Jam Kerja"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1570
 msgid "Hours"
 msgstr "Jam"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1621
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1644
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1679
 msgid "Show Only Subscribed Folders"
 msgstr "Tampilkan Hanya Folder yang Dilanggani"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1681
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10542,31 +9994,31 @@ msgstr ""
 "Folder yang tidak Anda langgani tidak muncul di bilah samping. Pilih folder "
 "di Kelola Folder, di menu akun."
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1725
 msgid "Could not change the folders: {reason}"
 msgstr "Tidak dapat mengubah folder: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1769
 msgid "Never Translate"
 msgstr "Jangan Terjemahkan"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1771
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Pesan dalam bahasa ini tidak mendapat tawaran terjemahan"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Follow System"
 msgstr "Ikuti Sistem"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1804
 msgid "Language"
 msgstr "Bahasa"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1805
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Tanpa tanda tangan"
 
@@ -13111,7 +12563,7 @@ msgstr "Tinjau Penyimpanan"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Sembunyikan Peringatan Penyimpanan hingga Mulai Berikutnya"
 
-#: app/src/ui/window/thread.rs:643
+#: app/src/ui/window/thread.rs:646
 msgid "The account is not connected yet."
 msgstr "Akun belum terhubung."
 
@@ -13415,6 +12867,38 @@ msgstr "Belum ada jawaban"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
+#: client/src/compose.rs:694 client/src/compose.rs:3584
+msgid "Add at least one recipient."
+msgstr "Tambahkan setidaknya satu penerima."
+
+#: client/src/compose.rs:703
+msgid "“{address}” is not an email address."
+msgstr "“{address}” bukan alamat email."
+
+#: client/src/compose.rs:929 client/src/compose.rs:3590
+msgid "Choose a time in the future"
+msgstr "Pilih waktu di masa depan"
+
+#: client/src/compose.rs:1258
+msgid "On {date}, {sender} wrote:"
+msgstr "Pada {date}, {sender} menulis:"
+
+#: client/src/compose.rs:1264
+msgid "{sender} wrote:"
+msgstr "{sender} menulis:"
+
+#: client/src/compose.rs:1543
+msgid "Penguin Mail could not put the message together."
+msgstr "Penguin Mail tidak dapat menyusun pesan."
+
+#: client/src/compose.rs:1567
+msgid "The list did not give one address to write to."
+msgstr "Daftar tidak menyediakan satu alamat tujuan."
+
+#: client/src/compose/html_signature.rs:173
+msgid "[Signature picture]"
+msgstr "[Gambar tanda tangan]"
+
 #: client/src/format.rs:41 client/src/format.rs:232
 msgid "Yesterday"
 msgstr "Kemarin"
@@ -13518,6 +13002,376 @@ msgstr "Abu-Abu Kebiruan"
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language} ({country})"
+
+#: client/src/pgp.rs:116
+msgid "Add a recipient whose key gpg holds."
+msgstr "Tambahkan penerima yang kuncinya disimpan gpg."
+
+#: client/src/pgp.rs:125
+msgid "gpg holds no key for {addresses}."
+msgstr "gpg tidak menyimpan kunci untuk {addresses}."
+
+#: client/src/pgp.rs:142
+msgid "gpg holds no key for any of the addresses you send from."
+msgstr "gpg tidak menyimpan kunci untuk alamat pengirim Anda."
+
+#: client/src/pgp.rs:144
+msgid "gpg holds a key for {addresses}."
+msgstr "gpg menyimpan kunci untuk {addresses}."
+
+#: client/src/pgp.rs:148
+msgid "gpg holds a key for {addresses}, and none for {without}."
+msgstr "gpg menyimpan kunci untuk {addresses}, tetapi tidak untuk {without}."
+
+#: client/src/pgp.rs:252
+msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
+msgstr ""
+"Komputer ini tidak memiliki gpg. Pasang GnuPG untuk membaca atau mengirim "
+"email OpenPGP."
+
+#: client/src/pgp.rs:255
+msgid "Could not run {program}: {reason}"
+msgstr "Tidak dapat menjalankan {program}: {reason}"
+
+#: client/src/pgp.rs:259
+msgid "Could not write a temporary file: {reason}"
+msgstr "Tidak dapat menulis berkas sementara: {reason}"
+
+#: client/src/pgp.rs:263
+msgid "This message is encrypted to a key this computer does not hold."
+msgstr ""
+"Pesan ini dienkripsi menggunakan kunci yang tidak tersimpan di komputer ini."
+
+#: client/src/pgp.rs:266
+msgid "gpg holds no secret key to sign as {address}."
+msgstr ""
+"gpg tidak menyimpan kunci rahasia untuk menandatangani sebagai {address}."
+
+#: client/src/pgp.rs:270
+msgid "gpg holds no key it can encrypt to for {address}."
+msgstr ""
+"gpg tidak menyimpan kunci yang dapat digunakan untuk mengenkripsi bagi "
+"{address}."
+
+#: client/src/pgp.rs:273
+msgid "This text holds no OpenPGP block."
+msgstr "Teks ini tidak mengandung blok OpenPGP."
+
+#: client/src/pgp.rs:274
+msgid "This file holds no OpenPGP key."
+msgstr "Berkas ini tidak mengandung kunci OpenPGP."
+
+#: client/src/pgp.rs:275
+msgid "This message is too large to open."
+msgstr "Pesan ini terlalu besar untuk dibuka."
+
+#: client/src/pgp.rs:276
+msgid "gpg failed: {reason}"
+msgstr "gpg gagal: {reason}"
+
+#: client/src/protection.rs:121
+msgid "{smime} {pgp}"
+msgstr "{smime} {pgp}"
+
+#: client/src/protection.rs:134
+msgid "This computer has nothing to encrypt with."
+msgstr "Komputer ini tidak memiliki sarana enkripsi."
+
+#: client/src/protection.rs:141
+msgid ""
+"S/MIME names every recipient inside an encrypted message, so a blind copy "
+"would not stay blind."
+msgstr ""
+"S/MIME mencantumkan semua penerima dalam pesan terenkripsi, sehingga "
+"penerima salinan tersembunyi akan terlihat."
+
+#: client/src/protection.rs:255
+msgid "Signed"
+msgstr "Ditandatangani"
+
+#: client/src/protection.rs:256
+msgid "Encrypted"
+msgstr "Dienkripsi"
+
+#: client/src/protection.rs:257
+msgid "Signed and encrypted"
+msgstr "Ditandatangani dan dienkripsi"
+
+#: client/src/protection.rs:266
+msgid "Encrypt this message to the recipients' keys"
+msgstr "Enkripsi pesan ini dengan kunci penerima"
+
+#: client/src/protection.rs:267
+msgid "Encrypt this message to the recipients' certificates"
+msgstr "Enkripsi pesan ini dengan sertifikat penerima"
+
+#: client/src/protection.rs:293
+msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
+msgstr ""
+"gpg tidak menyimpan kunci dan gpgsm tidak menyimpan sertifikat tepercaya "
+"untuk {addresses}."
+
+#: client/src/protection.rs:301
+msgid "A message goes out under one standard or the other. {pgp} {smime}"
+msgstr "Pesan dikirim menggunakan salah satu standar. {pgp} {smime}"
+
+#: client/src/protection.rs:566
+msgid ""
+"This key does not name {sender}, the address the message says it is from."
+msgstr ""
+"Kunci ini tidak mencantumkan {sender}, alamat pengirim yang tertera pada "
+"pesan."
+
+#: client/src/protection.rs:570
+msgid ""
+"This certificate does not name {sender}, the address the message says it is "
+"from."
+msgstr ""
+"Sertifikat ini tidak mencantumkan {sender}, alamat pengirim yang tertera "
+"pada pesan."
+
+#: client/src/protection.rs:579
+msgid "Signed by {signer}"
+msgstr "Ditandatangani oleh {signer}"
+
+#: client/src/protection.rs:585
+msgid "This message changed after it was signed"
+msgstr "Pesan ini berubah setelah ditandatangani"
+
+#: client/src/protection.rs:587
+msgid "The signature of {signer} does not match what arrived."
+msgstr "Tanda tangan {signer} tidak cocok dengan pesan yang diterima."
+
+#: client/src/protection.rs:594
+msgid "Signed by {signer}, whose key has expired"
+msgstr "Ditandatangani oleh {signer}, dengan kunci yang kedaluwarsa"
+
+#: client/src/protection.rs:598
+msgid "The text is as it was written, and the key behind it ran out."
+msgstr "Teks tidak berubah, tetapi kunci yang digunakan telah kedaluwarsa."
+
+#: client/src/protection.rs:604
+msgid "Signed by {signer}, whose certificate has run out"
+msgstr "Ditandatangani oleh {signer}, dengan sertifikat yang kedaluwarsa"
+
+#: client/src/protection.rs:608
+msgid ""
+"The text is as it was written, and the certificate behind it has expired."
+msgstr ""
+"Teks tidak berubah, tetapi sertifikat yang digunakan telah kedaluwarsa."
+
+#: client/src/protection.rs:614
+msgid "Signed by {signer}, who took this key back"
+msgstr "Ditandatangani oleh {signer}, yang mencabut kunci ini"
+
+#: client/src/protection.rs:618
+msgid "The owner revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Pemilik telah mencabutnya, sehingga kunci ini tidak membuktikan siapa "
+"penulisnya."
+
+#: client/src/protection.rs:624
+msgid "Signed by {signer}, whose certificate was taken back"
+msgstr "Ditandatangani oleh {signer}, dengan sertifikat yang dicabut"
+
+#: client/src/protection.rs:628
+msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Penerbit telah mencabutnya, sehingga sertifikat ini tidak membuktikan siapa "
+"penulisnya."
+
+#: client/src/protection.rs:634
+msgid "Signed by {signer}, and the signature has run out"
+msgstr "Ditandatangani oleh {signer}, dan tanda tangannya telah kedaluwarsa"
+
+#: client/src/protection.rs:638
+msgid "It carried a date to stop being good on, and that date has passed."
+msgstr ""
+"Tanda tangan memiliki batas masa berlaku, dan tanggal tersebut telah lewat."
+
+#: client/src/protection.rs:643
+msgid "Signed by a key this computer does not hold"
+msgstr "Ditandatangani dengan kunci yang tidak tersimpan di komputer ini"
+
+#: client/src/protection.rs:645
+msgid "Nothing here can check it. Ask gpg for key {key}."
+msgstr ""
+"Tidak ada sarana untuk memeriksanya di sini. Minta kunci {key} melalui gpg."
+
+#: client/src/protection.rs:652
+msgid "it names"
+msgstr "yang tercantum"
+
+#: client/src/protection.rs:658
+msgid "Signed by a certificate this computer does not hold"
+msgstr "Ditandatangani dengan sertifikat yang tidak tersimpan di komputer ini"
+
+#: client/src/protection.rs:660
+msgid ""
+"The message carried none either, so there is nothing here to check it "
+"against."
+msgstr ""
+"Pesan juga tidak menyertakannya, sehingga tidak ada sertifikat untuk "
+"memeriksa tanda tangan."
+
+#: client/src/protection.rs:666
+msgid "gpg could not check this signature"
+msgstr "gpg tidak dapat memeriksa tanda tangan ini"
+
+#: client/src/protection.rs:671
+msgid "gpgsm could not check this signature"
+msgstr "gpgsm tidak dapat memeriksa tanda tangan ini"
+
+#: client/src/protection.rs:694
+msgid "Encrypted, and signed by {signer}"
+msgstr "Dienkripsi, dan ditandatangani oleh {signer}"
+
+#: client/src/protection.rs:703
+msgid "Encrypted. {what}"
+msgstr "Dienkripsi. {what}"
+
+#: client/src/protection.rs:709
+msgid "This message arrived encrypted"
+msgstr "Pesan ini diterima dalam keadaan terenkripsi"
+
+#: client/src/protection.rs:711
+msgid "Nobody signed it, so it says nothing about who sent it."
+msgstr ""
+"Tidak ada yang menandatanganinya, sehingga pesan ini tidak membuktikan siapa "
+"pengirimnya."
+
+#: client/src/protection.rs:719
+msgid "{detail} {files}"
+msgstr "{detail} {files}"
+
+#: client/src/protection.rs:733
+msgid "This message is encrypted to a key you do not hold"
+msgstr "Pesan ini dienkripsi menggunakan kunci yang tidak Anda miliki"
+
+#: client/src/protection.rs:735
+msgid "Whoever sent it used a key gpg has no secret half of."
+msgstr "Pengirim menggunakan kunci yang bagian rahasianya tidak disimpan gpg."
+
+#: client/src/protection.rs:740
+msgid "This message is encrypted to a certificate you do not hold"
+msgstr "Pesan ini dienkripsi menggunakan sertifikat yang tidak Anda miliki"
+
+#: client/src/protection.rs:742
+msgid "Whoever sent it used a certificate gpgsm has no secret key for."
+msgstr ""
+"Pengirim menggunakan sertifikat yang kunci rahasianya tidak disimpan gpgsm."
+
+#: client/src/protection.rs:748
+msgid "This message says it is OpenPGP and is not"
+msgstr "Pesan ini mengaku berformat OpenPGP, tetapi bukan"
+
+#: client/src/protection.rs:749
+msgid "This message says it is S/MIME and is not"
+msgstr "Pesan ini mengaku berformat S/MIME, tetapi bukan"
+
+#: client/src/protection.rs:752
+msgid "Its parts are not where a signed or encrypted message keeps them."
+msgstr ""
+"Bagian-bagiannya tidak berada di tempat yang sesuai untuk pesan bertanda "
+"tangan atau terenkripsi."
+
+#: client/src/protection.rs:757
+msgid "This message is too large to open"
+msgstr "Pesan ini terlalu besar untuk dibuka"
+
+#: client/src/protection.rs:759
+msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
+msgstr ""
+"Ukuran setelah dibuka melebihi {size} MB, sehingga Penguin Mail berhenti "
+"membacanya."
+
+#: client/src/protection.rs:766
+msgid "gpg could not open this message"
+msgstr "gpg tidak dapat membuka pesan ini"
+
+#: client/src/protection.rs:767
+msgid "gpgsm could not open this message"
+msgstr "gpgsm tidak dapat membuka pesan ini"
+
+#: client/src/protection.rs:780
+msgid "You marked this key as one not to trust."
+msgstr "Anda menandai kunci ini sebagai tidak tepercaya."
+
+#: client/src/protection.rs:781
+msgid "This is one of your own keys."
+msgstr "Ini salah satu kunci Anda sendiri."
+
+#: client/src/protection.rs:782
+msgid "You have vouched for this key."
+msgstr "Anda telah menjamin keabsahan kunci ini."
+
+#: client/src/protection.rs:784
+msgid ""
+"Only people you partly trust have vouched for this key, so it is not fully "
+"checked."
+msgstr ""
+"Hanya orang yang Anda percayai sebagian yang menjamin keabsahan kunci ini, "
+"sehingga pemeriksaannya belum lengkap."
+
+#: client/src/protection.rs:787
+msgid "Nobody has vouched for this key, so it names no one."
+msgstr ""
+"Belum ada yang menjamin keabsahan kunci ini, sehingga identitas pemiliknya "
+"belum terbukti."
+
+#: client/src/protection.rs:790
+msgid ""
+"Its certificate leads back to an authority you trust, but this computer "
+"could not check whether it was revoked."
+msgstr ""
+"Sertifikat ini terhubung ke otoritas yang Anda percayai, tetapi komputer ini "
+"tidak dapat memeriksa apakah sertifikat telah dicabut."
+
+#: client/src/protection.rs:794
+msgid "Its certificate leads back to an authority you trust."
+msgstr "Sertifikat ini terhubung ke otoritas yang Anda percayai."
+
+#: client/src/protection.rs:797
+msgid "Its certificate leads back to nobody you trust, so it names no one."
+msgstr ""
+"Sertifikat ini tidak terhubung ke pihak yang Anda percayai, sehingga "
+"identitas pemiliknya belum terbukti."
+
+#: client/src/protection.rs:800
+msgid "Nothing here says who that certificate belongs to."
+msgstr "Tidak ada bukti di sini tentang pemilik sertifikat tersebut."
+
+#: client/src/protection.rs:836
+msgid "key {key}"
+msgstr "kunci {key}"
+
+#: client/src/protection.rs:839
+msgid "a key gpg would not name"
+msgstr "kunci yang tidak disebutkan gpg"
+
+#: client/src/protection.rs:840
+msgid "a certificate gpgsm would not name"
+msgstr "sertifikat yang tidak disebutkan gpgsm"
+
+#: client/src/protection.rs:851
+msgid "It carries a file, kept in this window only."
+msgstr "Pesan membawa satu berkas, yang hanya disimpan dalam jendela ini."
+
+#: client/src/protection.rs:853
+msgid "It carries {count} file, kept in this window only."
+msgid_plural "It carries {count} files, kept in this window only."
+msgstr[0] ""
+"Pesan membawa {count} berkas, yang hanya disimpan dalam jendela ini."
+msgstr[1] ""
+"Pesan membawa {count} berkas, yang hanya disimpan dalam jendela ini."
+
+#: client/src/protection.rs:883
+msgid "{names} or {last}"
+msgstr "{names} atau {last}"
+
+#: client/src/protection.rs:895
+msgid "{names} and {last}"
+msgstr "{names} dan {last}"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13685,9 +13539,155 @@ msgstr "Dibaca oleh {who} pada {when}"
 msgid "Deleted by {who} without being read"
 msgstr "Dihapus oleh {who} tanpa dibaca"
 
+#: client/src/smime.rs:92
+msgid "Add a recipient whose certificate gpgsm trusts."
+msgstr "Tambahkan penerima yang sertifikatnya dipercaya gpgsm."
+
+#: client/src/smime.rs:102
+msgid ""
+"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
+"arrived in mail does not count."
+msgstr ""
+"gpgsm tidak menyimpan sertifikat tepercaya untuk {addresses}. Sertifikat "
+"yang hanya diterima melalui email tidak dianggap tepercaya."
+
+#: client/src/smime.rs:122
+msgid "gpgsm holds no certificate for any of the addresses you send from."
+msgstr "gpgsm tidak menyimpan sertifikat untuk alamat pengirim Anda."
+
+#: client/src/smime.rs:124
+msgid "gpgsm holds a certificate for {addresses}."
+msgstr "gpgsm menyimpan sertifikat untuk {addresses}."
+
+#: client/src/smime.rs:128
+msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
+msgstr ""
+"gpgsm menyimpan sertifikat untuk {addresses}, tetapi tidak untuk {without}."
+
+#: client/src/smime.rs:254
+msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
+msgstr ""
+"Komputer ini tidak memiliki gpgsm. Pasang GnuPG untuk membaca atau mengirim "
+"email S/MIME."
+
+#: client/src/smime.rs:265
+msgid "This message is encrypted to a certificate this computer does not hold."
+msgstr ""
+"Pesan ini dienkripsi menggunakan sertifikat yang tidak tersimpan di komputer "
+"ini."
+
+#: client/src/smime.rs:268
+msgid "gpgsm holds no secret key to sign as {address}."
+msgstr ""
+"gpgsm tidak menyimpan kunci rahasia untuk menandatangani sebagai {address}."
+
+#: client/src/smime.rs:272
+msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
+msgstr ""
+"gpgsm tidak menyimpan sertifikat tepercaya yang dapat digunakan untuk "
+"mengenkripsi bagi {address}."
+
+#: client/src/smime.rs:275
+msgid "This part holds no S/MIME data."
+msgstr "Bagian ini tidak mengandung data S/MIME."
+
+#: client/src/smime.rs:276
+msgid "This file holds no certificate."
+msgstr "Berkas ini tidak mengandung sertifikat."
+
+#: client/src/smime.rs:279
+msgid "That passphrase does not open this file. Nothing was imported."
+msgstr ""
+"Frasa sandi tersebut tidak dapat membuka berkas ini. Tidak ada yang diimpor."
+
+#: client/src/smime.rs:282
+msgid ""
+"The file needs its passphrase, and none was given. Nothing was imported."
+msgstr ""
+"Berkas memerlukan frasa sandi, tetapi belum diberikan. Tidak ada yang "
+"diimpor."
+
+#: client/src/smime.rs:285
+msgid "gpgsm failed: {reason}"
+msgstr "gpgsm gagal: {reason}"
+
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
 msgstr "%-d %B %Y"
+
+#: client/src/translation.rs:73
+msgid "Russian"
+msgstr "Rusia"
+
+#: client/src/translation.rs:74
+msgid "Czech"
+msgstr "Ceko"
+
+#: client/src/translation.rs:75
+msgid "Portuguese"
+msgstr "Portugis"
+
+#: client/src/translation.rs:76
+msgid "Spanish"
+msgstr "Spanyol"
+
+#: client/src/translation.rs:77
+msgid "French"
+msgstr "Prancis"
+
+#: client/src/translation.rs:78
+msgid "German"
+msgstr "Jerman"
+
+#: client/src/translation.rs:79
+msgid "Italian"
+msgstr "Italia"
+
+#: client/src/translation.rs:80
+msgid "Dutch"
+msgstr "Belanda"
+
+#: client/src/translation.rs:81
+msgid "Greek"
+msgstr "Yunani"
+
+#: client/src/translation.rs:82
+msgid "Hebrew"
+msgstr "Ibrani"
+
+#: client/src/translation.rs:83
+msgid "Japanese"
+msgstr "Jepang"
+
+#: client/src/translation.rs:84
+msgid "Korean"
+msgstr "Korea"
+
+#: client/src/translation.rs:85
+msgid "Chinese"
+msgstr "Tionghoa"
+
+#: client/src/translation.rs:86
+msgid "English"
+msgstr "Inggris"
+
+#: client/src/translation.rs:938
+msgid "The message goes to {host}, for {model} to read."
+msgstr "Pesan dikirim ke {host} untuk dibaca oleh {model}."
+
+#: client/src/translation.rs:942
+msgid "The message goes to {model} on this computer and no further."
+msgstr "Pesan dikirim ke {model} di komputer ini dan tidak ke tempat lain."
+
+#: client/src/translation.rs:947
+msgid "The message goes to Anthropic, for {model} to read."
+msgstr "Pesan dikirim ke Anthropic untuk dibaca oleh {model}."
+
+#: client/src/translation.rs:951
+msgid ""
+"The message goes to Anthropic, for Claude to read through your subscription."
+msgstr ""
+"Pesan dikirim ke Anthropic untuk dibaca oleh Claude melalui langganan Anda."
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

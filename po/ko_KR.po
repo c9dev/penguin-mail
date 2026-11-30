@@ -1036,57 +1036,57 @@ msgstr[0] "읽지 않은 메시지 {count}개"
 msgid "This file could not be read."
 msgstr "이 파일을 읽을 수 없습니다."
 
-#: app/src/app/sending.rs:31
+#: app/src/app/sending.rs:33
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "해당 계정이 연결되어 있지 않습니다. 사이드바에서 상태를 확인하세요."
 
-#: app/src/app/sending.rs:129 app/src/app/sending.rs:165
+#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
 msgid "Could not build the message: {reason}"
 msgstr "메시지를 만들 수 없습니다: {reason}"
 
-#: app/src/app/sending.rs:186 app/src/app/sending.rs:238
+#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "암호화하지 못해 보내지 않았습니다: {reason}"
 
-#: app/src/app/sending.rs:239
+#: app/src/app/sending.rs:240
 msgid "Not signed, so not sent: {reason}"
 msgstr "서명하지 못해 보내지 않았습니다: {reason}"
 
-#: app/src/app/sending.rs:267 app/src/app/sending.rs:291
-#: app/src/app/sending.rs:296
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
+#: app/src/app/sending.rs:297
 msgid "Not sent: {reason}"
 msgstr "보내지 못했습니다: {reason}"
 
-#: app/src/app/sending.rs:278
+#: app/src/app/sending.rs:279
 msgid "Message sent"
 msgstr "메시지를 보냈습니다"
 
-#: app/src/app/sending.rs:286
+#: app/src/app/sending.rs:287
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "보낼편지함에서 대기 중입니다. 보낼 수 있게 되면 발송합니다."
 
-#: app/src/app/sending.rs:321 app/src/app/sending.rs:332
-#: app/src/app/sending.rs:345
+#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
+#: app/src/app/sending.rs:346
 msgid "Not scheduled: {reason}"
 msgstr "예약하지 못했습니다: {reason}"
 
-#: app/src/app/sending.rs:338
+#: app/src/app/sending.rs:339
 msgid "Will send {when}"
 msgstr "{when}에 발송 예정"
 
-#: app/src/app/sending.rs:396
+#: app/src/app/sending.rs:397
 msgid "Sent {message}"
 msgstr "{message} 보냄"
 
-#: app/src/app/sending.rs:405
+#: app/src/app/sending.rs:406
 msgid "Still in the Outbox: {message}"
 msgstr "아직 보낼편지함에 있음: {message}"
 
-#: app/src/app/sending.rs:509
+#: app/src/app/sending.rs:510
 msgid "your message"
 msgstr "내 메시지"
 
-#: app/src/app/sending.rs:511
+#: app/src/app/sending.rs:512
 msgid "“{subject}”"
 msgstr "\"{subject}\""
 
@@ -2114,38 +2114,6 @@ msgstr "중요"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "열린 창이 없어도 Penguin Mail은 동기화를 계속합니다"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
-msgid "Add at least one recipient."
-msgstr "받는 사람을 한 명 이상 추가하세요."
-
-#: app/src/compose.rs:688
-msgid "“{address}” is not an email address."
-msgstr "\"{address}\"는 이메일 주소가 아닙니다."
-
-#: app/src/compose.rs:914 app/src/compose.rs:3575
-msgid "Choose a time in the future"
-msgstr "미래 시간을 선택하세요"
-
-#: app/src/compose.rs:1243
-msgid "On {date}, {sender} wrote:"
-msgstr "{date}에 {sender}님이 작성:"
-
-#: app/src/compose.rs:1249
-msgid "{sender} wrote:"
-msgstr "{sender}님이 작성:"
-
-#: app/src/compose.rs:1528
-msgid "Penguin Mail could not put the message together."
-msgstr "메시지를 구성할 수 없습니다."
-
-#: app/src/compose.rs:1552
-msgid "The list did not give one address to write to."
-msgstr "메일링 리스트에서 보낼 주소를 제공하지 않았습니다."
-
-#: app/src/compose/html_signature.rs:173
-msgid "[Signature picture]"
-msgstr "[서명 그림]"
-
 #: app/src/contacts.rs:96
 msgid "from mail"
 msgstr "메일에서"
@@ -2399,7 +2367,7 @@ msgstr ""
 "snap이 키 모음에 접근해야 로그인 정보를 저장할 수 있습니다. 터미널에서 "
 "{command}을(를) 실행한 후 Penguin Mail을 다시 시작하세요."
 
-#: app/src/main.rs:96
+#: app/src/main.rs:92
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2421,15 +2389,15 @@ msgstr ""
 "  mailto:...     --compose mailto:...와 같음\n"
 "  FILE.ics       캘린더 파일을 열어 일정을 캘린더에 추가"
 
-#: app/src/main.rs:318
+#: app/src/main.rs:314
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 알 수 없는 옵션 {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:595
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail을 시작할 수 없습니다"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:600 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "문제 보고"
 
@@ -3032,11 +3000,11 @@ msgid ""
 "{reason}"
 msgstr "수신 확인이 이미 발송되었을 수 있어 다시 보내지 않습니다: {reason}"
 
-#: app/src/open_thread/run/translation.rs:158
+#: app/src/open_thread/run/translation.rs:159
 msgid "The model sent nothing back to put in the message."
 msgstr "모델이 메시지에 넣을 내용을 보내지 않았습니다."
 
-#: app/src/open_thread/run/translation.rs:162
+#: app/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "모델이 번역할 수 없습니다: {reason}"
 
@@ -3517,349 +3485,11 @@ msgstr "일정에 첨부한 파일"
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account}에서 Penguin Mail에 {missing} 권한을 허용하지 않았습니다"
 
-#: app/src/pgp.rs:116
-msgid "Add a recipient whose key gpg holds."
-msgstr "키가 gpg에 있는 받는 사람을 추가하세요."
-
-#: app/src/pgp.rs:125
-msgid "gpg holds no key for {addresses}."
-msgstr "gpg에 {addresses}의 키가 없습니다."
-
-#: app/src/pgp.rs:142
-msgid "gpg holds no key for any of the addresses you send from."
-msgstr "gpg에 발신 주소의 키가 없습니다."
-
-#: app/src/pgp.rs:144
-msgid "gpg holds a key for {addresses}."
-msgstr "gpg에 {addresses}의 키가 있습니다."
-
-#: app/src/pgp.rs:148
-msgid "gpg holds a key for {addresses}, and none for {without}."
-msgstr "gpg에 {addresses}의 키는 있지만 {without}의 키는 없습니다."
-
-#: app/src/pgp.rs:252
-msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
-msgstr ""
-"이 컴퓨터에 gpg가 없습니다. OpenPGP 메일을 읽거나 보내려면 GnuPG를 설치하세"
-"요."
-
-#: app/src/pgp.rs:255 app/src/smime.rs:257
-msgid "Could not run {program}: {reason}"
-msgstr "{program}을(를) 실행할 수 없습니다: {reason}"
-
-#: app/src/pgp.rs:259 app/src/smime.rs:261
-msgid "Could not write a temporary file: {reason}"
-msgstr "임시 파일에 쓸 수 없습니다: {reason}"
-
-#: app/src/pgp.rs:263
-msgid "This message is encrypted to a key this computer does not hold."
-msgstr "이 메시지는 이 컴퓨터에 없는 키로 암호화되었습니다."
-
-#: app/src/pgp.rs:266
-msgid "gpg holds no secret key to sign as {address}."
-msgstr "gpg에 {address}(으)로 서명할 비밀키가 없습니다."
-
-#: app/src/pgp.rs:270
-msgid "gpg holds no key it can encrypt to for {address}."
-msgstr "gpg에 {address}에 보낼 메일을 암호화할 키가 없습니다."
-
-#: app/src/pgp.rs:273
-msgid "This text holds no OpenPGP block."
-msgstr "이 텍스트에는 OpenPGP 블록이 없습니다."
-
-#: app/src/pgp.rs:274
-msgid "This file holds no OpenPGP key."
-msgstr "이 파일에는 OpenPGP 키가 없습니다."
-
-#: app/src/pgp.rs:275 app/src/smime.rs:277
-msgid "This message is too large to open."
-msgstr "메시지가 너무 커서 열 수 없습니다."
-
-#: app/src/pgp.rs:276
-msgid "gpg failed: {reason}"
-msgstr "gpg 실패: {reason}"
-
-#: app/src/protection.rs:123
-msgid "{smime} {pgp}"
-msgstr "{smime} {pgp}"
-
-#: app/src/protection.rs:136
-msgid "This computer has nothing to encrypt with."
-msgstr "이 컴퓨터에는 암호화에 사용할 키나 인증서가 없습니다."
-
-#: app/src/protection.rs:143
-msgid ""
-"S/MIME names every recipient inside an encrypted message, so a blind copy "
-"would not stay blind."
-msgstr ""
-"S/MIME은 암호화된 메시지 안에 모든 받는 사람을 명시하므로 숨은참조 수신자를 "
-"숨길 수 없습니다."
-
-#: app/src/protection.rs:301
-msgid "Signed"
-msgstr "서명됨"
-
-#: app/src/protection.rs:302
-msgid "Encrypted"
-msgstr "암호화됨"
-
-#: app/src/protection.rs:303
-msgid "Signed and encrypted"
-msgstr "서명 및 암호화됨"
-
-#: app/src/protection.rs:312
-msgid "Encrypt this message to the recipients' keys"
-msgstr "받는 사람의 키로 이 메시지 암호화"
-
-#: app/src/protection.rs:313
-msgid "Encrypt this message to the recipients' certificates"
-msgstr "받는 사람의 인증서로 이 메시지 암호화"
-
-#: app/src/protection.rs:339
-msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
-msgstr ""
-"gpg에 {addresses}의 키가 없고 gpgsm에도 신뢰할 수 있는 인증서가 없습니다."
-
-#: app/src/protection.rs:347
-msgid "A message goes out under one standard or the other. {pgp} {smime}"
-msgstr "메시지는 둘 중 하나의 표준으로 발송합니다. {pgp} {smime}"
-
-#: app/src/protection.rs:612
-msgid ""
-"This key does not name {sender}, the address the message says it is from."
-msgstr "이 키에 메시지 발신 주소인 {sender}가 없습니다."
-
-#: app/src/protection.rs:616
-msgid ""
-"This certificate does not name {sender}, the address the message says it is "
-"from."
-msgstr "이 인증서에 메시지 발신 주소인 {sender}가 없습니다."
-
-#: app/src/protection.rs:625
-msgid "Signed by {signer}"
-msgstr "{signer}의 서명"
-
-#: app/src/protection.rs:631
-msgid "This message changed after it was signed"
-msgstr "서명 후 메시지가 변경되었습니다"
-
-#: app/src/protection.rs:633
-msgid "The signature of {signer} does not match what arrived."
-msgstr "{signer}의 서명이 도착한 내용과 일치하지 않습니다."
-
-#: app/src/protection.rs:640
-msgid "Signed by {signer}, whose key has expired"
-msgstr "{signer}의 서명, 키 만료됨"
-
-#: app/src/protection.rs:644
-msgid "The text is as it was written, and the key behind it ran out."
-msgstr "텍스트는 작성한 그대로지만 서명 키가 만료되었습니다."
-
-#: app/src/protection.rs:650
-msgid "Signed by {signer}, whose certificate has run out"
-msgstr "{signer}의 서명, 인증서 만료됨"
-
-#: app/src/protection.rs:654
-msgid ""
-"The text is as it was written, and the certificate behind it has expired."
-msgstr "텍스트는 작성한 그대로지만 서명 인증서가 만료되었습니다."
-
-#: app/src/protection.rs:660
-msgid "Signed by {signer}, who took this key back"
-msgstr "{signer}의 서명, 키 철회됨"
-
-#: app/src/protection.rs:664
-msgid "The owner revoked it, so it says nothing about who wrote this."
-msgstr "소유자가 키를 철회했으므로 작성자를 확인할 수 없습니다."
-
-#: app/src/protection.rs:670
-msgid "Signed by {signer}, whose certificate was taken back"
-msgstr "{signer}의 서명, 인증서 철회됨"
-
-#: app/src/protection.rs:674
-msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
-msgstr "발급자가 인증서를 철회했으므로 작성자를 확인할 수 없습니다."
-
-#: app/src/protection.rs:680
-msgid "Signed by {signer}, and the signature has run out"
-msgstr "{signer}의 서명, 서명 만료됨"
-
-#: app/src/protection.rs:684
-msgid "It carried a date to stop being good on, and that date has passed."
-msgstr "서명의 유효 기간이 지났습니다."
-
-#: app/src/protection.rs:689
-msgid "Signed by a key this computer does not hold"
-msgstr "이 컴퓨터에 없는 키로 서명됨"
-
-#: app/src/protection.rs:691
-msgid "Nothing here can check it. Ask gpg for key {key}."
-msgstr "서명을 확인할 수 없습니다. gpg에서 {key} 키를 가져오세요."
-
-#: app/src/protection.rs:698
-msgid "it names"
-msgstr "명의자"
-
-#: app/src/protection.rs:704
-msgid "Signed by a certificate this computer does not hold"
-msgstr "이 컴퓨터에 없는 인증서로 서명됨"
-
-#: app/src/protection.rs:706
-msgid ""
-"The message carried none either, so there is nothing here to check it "
-"against."
-msgstr "메시지에도 인증서가 없어 서명을 대조할 수 없습니다."
-
-#: app/src/protection.rs:712
-msgid "gpg could not check this signature"
-msgstr "gpg에서 이 서명을 확인할 수 없습니다"
-
-#: app/src/protection.rs:717
-msgid "gpgsm could not check this signature"
-msgstr "gpgsm에서 이 서명을 확인할 수 없습니다"
-
-#: app/src/protection.rs:740
-msgid "Encrypted, and signed by {signer}"
-msgstr "암호화됨, {signer}의 서명"
-
-#: app/src/protection.rs:749
-msgid "Encrypted. {what}"
-msgstr "암호화됨. {what}"
-
-#: app/src/protection.rs:755
-msgid "This message arrived encrypted"
-msgstr "이 메시지는 암호화된 상태로 도착했습니다"
-
-#: app/src/protection.rs:757
-msgid "Nobody signed it, so it says nothing about who sent it."
-msgstr "서명하지 않았으므로 발신자를 확인할 수 없습니다."
-
-#: app/src/protection.rs:765
-msgid "{detail} {files}"
-msgstr "{detail} {files}"
-
-#: app/src/protection.rs:779
-msgid "This message is encrypted to a key you do not hold"
-msgstr "이 메시지는 보유하지 않은 키로 암호화되었습니다"
-
-#: app/src/protection.rs:781
-msgid "Whoever sent it used a key gpg has no secret half of."
-msgstr "발신자가 사용한 키에 대응하는 비밀키가 gpg에 없습니다."
-
-#: app/src/protection.rs:786
-msgid "This message is encrypted to a certificate you do not hold"
-msgstr "이 메시지는 보유하지 않은 인증서로 암호화되었습니다"
-
-#: app/src/protection.rs:788
-msgid "Whoever sent it used a certificate gpgsm has no secret key for."
-msgstr "발신자가 사용한 인증서의 비밀키가 gpgsm에 없습니다."
-
-#: app/src/protection.rs:794
-msgid "This message says it is OpenPGP and is not"
-msgstr "OpenPGP로 표시되었지만 OpenPGP 메시지가 아닙니다"
-
-#: app/src/protection.rs:795
-msgid "This message says it is S/MIME and is not"
-msgstr "S/MIME으로 표시되었지만 S/MIME 메시지가 아닙니다"
-
-#: app/src/protection.rs:798
-msgid "Its parts are not where a signed or encrypted message keeps them."
-msgstr "서명 또는 암호화된 메시지의 구성 요소가 올바른 위치에 없습니다."
-
-#: app/src/protection.rs:803
-msgid "This message is too large to open"
-msgstr "메시지가 너무 커서 열 수 없습니다"
-
-#: app/src/protection.rs:805
-msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
-msgstr "열었을 때 {size} MB를 초과하여 읽기를 중단했습니다."
-
-#: app/src/protection.rs:812
-msgid "gpg could not open this message"
-msgstr "gpg에서 이 메시지를 열 수 없습니다"
-
-#: app/src/protection.rs:813
-msgid "gpgsm could not open this message"
-msgstr "gpgsm에서 이 메시지를 열 수 없습니다"
-
-#: app/src/protection.rs:826
-msgid "You marked this key as one not to trust."
-msgstr "이 키를 신뢰하지 않는 것으로 표시했습니다."
-
-#: app/src/protection.rs:827
-msgid "This is one of your own keys."
-msgstr "내 키입니다."
-
-#: app/src/protection.rs:828
-msgid "You have vouched for this key."
-msgstr "이 키를 보증했습니다."
-
-#: app/src/protection.rs:830
-msgid ""
-"Only people you partly trust have vouched for this key, so it is not fully "
-"checked."
-msgstr ""
-"부분적으로 신뢰하는 사람만 이 키를 보증하여 완전히 확인되지 않았습니다."
-
-#: app/src/protection.rs:833
-msgid "Nobody has vouched for this key, so it names no one."
-msgstr "이 키를 보증한 사람이 없어 소유자를 확인할 수 없습니다."
-
-#: app/src/protection.rs:836
-msgid ""
-"Its certificate leads back to an authority you trust, but this computer "
-"could not check whether it was revoked."
-msgstr ""
-"신뢰하는 기관에서 발급한 인증서지만 이 컴퓨터에서 철회 여부를 확인할 수 없습"
-"니다."
-
-#: app/src/protection.rs:840
-msgid "Its certificate leads back to an authority you trust."
-msgstr "신뢰하는 기관에서 발급한 인증서입니다."
-
-#: app/src/protection.rs:843
-msgid "Its certificate leads back to nobody you trust, so it names no one."
-msgstr ""
-"신뢰하는 기관에서 발급한 인증서가 아니므로 소유자를 확인할 수 없습니다."
-
-#: app/src/protection.rs:846
-msgid "Nothing here says who that certificate belongs to."
-msgstr "이 인증서의 소유자를 확인할 정보가 없습니다."
-
-#: app/src/protection.rs:882
-msgid "key {key}"
-msgstr "키 {key}"
-
-#: app/src/protection.rs:885
-msgid "a key gpg would not name"
-msgstr "gpg에서 이름을 확인하지 못한 키"
-
-#: app/src/protection.rs:886
-msgid "a certificate gpgsm would not name"
-msgstr "gpgsm에서 이름을 확인하지 못한 인증서"
-
-#: app/src/protection.rs:897
-msgid "It carries a file, kept in this window only."
-msgstr "이 창에만 보관하는 파일이 첨부되어 있습니다."
-
-#: app/src/protection.rs:899
-msgid "It carries {count} file, kept in this window only."
-msgid_plural "It carries {count} files, kept in this window only."
-msgstr[0] "이 창에만 보관하는 파일 {count}개가 첨부되어 있습니다."
-
-#: app/src/protection.rs:929
-msgid "{names} or {last}"
-msgstr "{names} 또는 {last}"
-
-#: app/src/protection.rs:941
-msgid "{names} and {last}"
-msgstr "{names} 및 {last}"
-
-#: app/src/protection/draft.rs:96 app/src/protection/draft.rs:173
+#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "임시보관 메일을 저장하지 못했습니다: {reason}"
 
-#: app/src/protection/draft.rs:128
+#: app/src/protection/saving.rs:63
 msgid ""
 "Draft not saved. An encrypted message waits in Drafts encrypted to your own "
 "key, and this computer holds no key or certificate for {address}."
@@ -3867,16 +3497,16 @@ msgstr ""
 "임시보관 메일을 저장하지 못했습니다. 암호화된 메시지는 내 키로 암호화하여 임"
 "시보관함에 보관하지만 이 컴퓨터에는 {address}의 키나 인증서가 없습니다."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
-#: app/src/ui/composer/mod.rs:2371
+#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
+#: app/src/ui/composer/mod.rs:2375
 msgid "That account is not connected."
 msgstr "해당 계정이 연결되어 있지 않습니다."
 
-#: app/src/protection/draft.rs:165 app/src/ui/vacation.rs:182
+#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
 msgid "Could not save: {reason}"
 msgstr "저장할 수 없습니다: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
 #: app/src/ui/window.rs:3123
 msgid "Could not open the draft: {reason}"
 msgstr "임시보관 메일을 열 수 없습니다: {reason}"
@@ -4105,7 +3735,7 @@ msgstr "서버에서"
 
 #: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
 #: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
 msgid "Off"
 msgstr "끄기"
 
@@ -4349,143 +3979,6 @@ msgstr "1 GB"
 msgid "4 GB"
 msgstr "4 GB"
 
-#: app/src/smime.rs:92
-msgid "Add a recipient whose certificate gpgsm trusts."
-msgstr "gpgsm에서 인증서를 신뢰하는 받는 사람을 추가하세요."
-
-#: app/src/smime.rs:102
-msgid ""
-"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
-"arrived in mail does not count."
-msgstr ""
-"gpgsm에 {addresses}의 신뢰할 수 있는 인증서가 없습니다. 메일로 받은 인증서만"
-"으로는 부족합니다."
-
-#: app/src/smime.rs:122
-msgid "gpgsm holds no certificate for any of the addresses you send from."
-msgstr "gpgsm에 발신 주소의 인증서가 없습니다."
-
-#: app/src/smime.rs:124
-msgid "gpgsm holds a certificate for {addresses}."
-msgstr "gpgsm에 {addresses}의 인증서가 있습니다."
-
-#: app/src/smime.rs:128
-msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
-msgstr "gpgsm에 {addresses}의 인증서는 있지만 {without}의 인증서는 없습니다."
-
-#: app/src/smime.rs:254
-msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
-msgstr ""
-"이 컴퓨터에 gpgsm이 없습니다. S/MIME 메일을 읽거나 보내려면 GnuPG를 설치하세"
-"요."
-
-#: app/src/smime.rs:265
-msgid "This message is encrypted to a certificate this computer does not hold."
-msgstr "이 메시지는 이 컴퓨터에 없는 인증서로 암호화되었습니다."
-
-#: app/src/smime.rs:268
-msgid "gpgsm holds no secret key to sign as {address}."
-msgstr "gpgsm에 {address}(으)로 서명할 비밀키가 없습니다."
-
-#: app/src/smime.rs:272
-msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
-msgstr ""
-"gpgsm에 {address}에 보낼 메일을 암호화할 신뢰할 수 있는 인증서가 없습니다."
-
-#: app/src/smime.rs:275
-msgid "This part holds no S/MIME data."
-msgstr "이 부분에는 S/MIME 데이터가 없습니다."
-
-#: app/src/smime.rs:276
-msgid "This file holds no certificate."
-msgstr "이 파일에는 인증서가 없습니다."
-
-#: app/src/smime.rs:279
-msgid "That passphrase does not open this file. Nothing was imported."
-msgstr "암호로 이 파일을 열 수 없습니다. 가져온 항목이 없습니다."
-
-#: app/src/smime.rs:282
-msgid ""
-"The file needs its passphrase, and none was given. Nothing was imported."
-msgstr "파일의 암호가 필요하지만 입력하지 않았습니다. 가져온 항목이 없습니다."
-
-#: app/src/smime.rs:285
-msgid "gpgsm failed: {reason}"
-msgstr "gpgsm 실패: {reason}"
-
-#: app/src/translation.rs:76
-msgid "Russian"
-msgstr "러시아어"
-
-#: app/src/translation.rs:77
-msgid "Czech"
-msgstr "체코어"
-
-#: app/src/translation.rs:78
-msgid "Portuguese"
-msgstr "포르투갈어"
-
-#: app/src/translation.rs:79
-msgid "Spanish"
-msgstr "스페인어"
-
-#: app/src/translation.rs:80
-msgid "French"
-msgstr "프랑스어"
-
-#: app/src/translation.rs:81
-msgid "German"
-msgstr "독일어"
-
-#: app/src/translation.rs:82
-msgid "Italian"
-msgstr "이탈리아어"
-
-#: app/src/translation.rs:83
-msgid "Dutch"
-msgstr "네덜란드어"
-
-#: app/src/translation.rs:84
-msgid "Greek"
-msgstr "그리스어"
-
-#: app/src/translation.rs:85
-msgid "Hebrew"
-msgstr "히브리어"
-
-#: app/src/translation.rs:86
-msgid "Japanese"
-msgstr "일본어"
-
-#: app/src/translation.rs:87
-msgid "Korean"
-msgstr "한국어"
-
-#: app/src/translation.rs:88
-msgid "Chinese"
-msgstr "중국어"
-
-#: app/src/translation.rs:89
-msgid "English"
-msgstr "영어"
-
-#: app/src/translation.rs:965
-msgid "The message goes to {host}, for {model} to read."
-msgstr "{model}이 읽도록 메시지를 {host}에 보냅니다."
-
-#: app/src/translation.rs:969
-msgid "The message goes to {model} on this computer and no further."
-msgstr "이 컴퓨터의 {model}에만 메시지를 보냅니다."
-
-#: app/src/translation.rs:974
-msgid "The message goes to Anthropic, for {model} to read."
-msgstr "{model}이 읽도록 메시지를 Anthropic에 보냅니다."
-
-#: app/src/translation.rs:978
-msgid ""
-"The message goes to Anthropic, for Claude to read through your subscription."
-msgstr "구독을 통해 Claude가 읽도록 메시지를 Anthropic에 보냅니다."
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "읽지 않은 메일 없음"
@@ -4504,7 +3997,7 @@ msgid "Open Penguin Mail"
 msgstr "Penguin Mail 열기"
 
 #: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
@@ -4525,7 +4018,7 @@ msgstr "{version}의 새로운 기능"
 
 #: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
@@ -4710,8 +4203,8 @@ msgstr "링크 복사"
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
-#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
+#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -4875,7 +4368,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail은 다운로드한 모든 메시지를 이 컴퓨터에 보관합니다."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1626
 msgid "Days"
 msgstr "일"
 
@@ -5117,7 +4610,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "보내기"
@@ -5278,7 +4771,7 @@ msgid "No models found."
 msgstr "모델을 찾지 못했습니다."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2529
+#: app/src/ui/composer/mod.rs:2533
 msgid "Remove {file}"
 msgstr "{file} 제거"
 
@@ -5318,7 +4811,7 @@ msgid "Edit {server}"
 msgstr "{server} 편집"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5360,7 +4853,7 @@ msgstr ""
 "NAME=value로 지정하세요. URL은 HTTP를 통해 서버에 연결합니다."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "이름"
@@ -5396,7 +4889,7 @@ msgstr "테스트"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -5890,7 +5383,7 @@ msgstr "취소됨"
 msgid "Tentative"
 msgstr "미정"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1426
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6004,11 +5497,11 @@ msgstr "종료 날짜"
 msgid "End time"
 msgstr "종료 시간"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
 msgid "Starts"
 msgstr "시작"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
 msgid "Ends"
 msgstr "종료"
 
@@ -6672,8 +6165,8 @@ msgid "All-day"
 msgstr "종일"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
+#: app/src/ui/preferences.rs:1634
 msgid "%a"
 msgstr "%a"
 
@@ -7193,12 +6686,12 @@ msgstr "수신 확인 요청"
 msgid "Choose a Time…"
 msgstr "시간 선택…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "예약 발송"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1715
 msgid "Send (Ctrl+Enter)"
 msgstr "보내기(Ctrl+Enter)"
 
@@ -7305,270 +6798,270 @@ msgstr "인용문 제거됨"
 msgid "Forwarded message removed"
 msgstr "전달 메시지 제거됨"
 
-#: app/src/ui/composer/mod.rs:1605
+#: app/src/ui/composer/mod.rs:1608
 msgid "Sending from {address}"
 msgstr "{address}에서 보내기"
 
-#: app/src/ui/composer/mod.rs:1611
+#: app/src/ui/composer/mod.rs:1614
 msgid "Could not make a masked address: {reason}"
 msgstr "가려진 주소를 만들 수 없습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:1675
+#: app/src/ui/composer/mod.rs:1679
 msgid "Scheduled to send {when}"
 msgstr "{when} 발송 예약됨"
 
-#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
+#: app/src/ui/composer/mod.rs:1703 app/src/ui/composer/mod.rs:2204
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "발신자를 선택하고 허용된 주소 접미사를 입력하세요."
 
-#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1878 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "보내기 취소"
 
-#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2077 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "보내는 중…"
 
-#: app/src/ui/composer/mod.rs:2125
+#: app/src/ui/composer/mod.rs:2129
 msgid "Attachment Missing?"
 msgstr "첨부 파일이 빠졌나요?"
 
-#: app/src/ui/composer/mod.rs:2127
+#: app/src/ui/composer/mod.rs:2131
 msgid "The message says “{sentence}” and carries no file."
 msgstr "메시지에 \"{sentence}\" 문구가 있지만 첨부 파일이 없습니다."
 
-#: app/src/ui/composer/mod.rs:2132
+#: app/src/ui/composer/mod.rs:2136
 msgid "Add Attachment"
 msgstr "첨부 파일 추가"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2137
 msgid "Send Anyway"
 msgstr "그대로 보내기"
 
-#: app/src/ui/composer/mod.rs:2155
+#: app/src/ui/composer/mod.rs:2159
 msgid "Send Without Encryption?"
 msgstr "암호화 없이 보낼까요?"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2161
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "이 메시지는 암호화하여 보내도록 설정했으나 암호화할 수 없습니다. {reason}"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2167
 msgid "Send Readable"
 msgstr "암호화 없이 보내기"
 
-#: app/src/ui/composer/mod.rs:2179
+#: app/src/ui/composer/mod.rs:2183
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr "트레이에 있을 때도 Penguin Mail이 실행 중이면 이 시간에 보냅니다."
 
-#: app/src/ui/composer/mod.rs:2180
+#: app/src/ui/composer/mod.rs:2184
 msgid "Schedule"
 msgstr "예약"
 
-#: app/src/ui/composer/mod.rs:2284
+#: app/src/ui/composer/mod.rs:2288
 msgid "Draft saved, encrypted to your own key"
 msgstr "내 키로 암호화하여 임시보관 메일 저장됨"
 
-#: app/src/ui/composer/mod.rs:2286
+#: app/src/ui/composer/mod.rs:2290
 msgid "Draft saved"
 msgstr "임시보관 메일 저장됨"
 
-#: app/src/ui/composer/mod.rs:2380
+#: app/src/ui/composer/mod.rs:2384
 msgid "Save as Draft?"
 msgstr "임시보관 메일로 저장할까요?"
 
-#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "버리기"
 
-#: app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:2390
 msgid "Save Draft"
 msgstr "임시보관 메일 저장"
 
-#: app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2432
 msgid "Attach Files"
 msgstr "파일 첨부"
 
-#: app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:2471
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2472
+#: app/src/ui/composer/mod.rs:2476
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "첨부 파일 {count}개"
 
-#: app/src/ui/composer/mod.rs:2513
+#: app/src/ui/composer/mod.rs:2517
 msgid "Open {file}"
 msgstr "{file} 열기"
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2570
 msgid "Bold (Ctrl+B)"
 msgstr "굵게(Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2567
+#: app/src/ui/composer/mod.rs:2571
 msgid "Italic (Ctrl+I)"
 msgstr "기울임(Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2574
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "취소선(Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2573
+#: app/src/ui/composer/mod.rs:2577
 msgid "Code (Ctrl+E)"
 msgstr "코드(Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2614
 msgid "Link (Ctrl+K)"
 msgstr "링크(Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2620
+#: app/src/ui/composer/mod.rs:2624
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "글머리 기호 목록(Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2629
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "번호 목록(Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2634
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "인용(Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2654
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "이미지 삽입(Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2660
+#: app/src/ui/composer/mod.rs:2664
 msgid "Paragraph"
 msgstr "문단"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2665
 msgid "Heading 1"
 msgstr "제목 1"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 2"
 msgstr "제목 2"
 
-#: app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 3"
 msgstr "제목 3"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Code Block"
 msgstr "코드 블록"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown을 서식으로 변환"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2686
 msgid "Clear Formatting"
 msgstr "서식 지우기"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2692
 msgid "Write in Markdown"
 msgstr "Markdown으로 작성"
 
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
 msgid "More Formatting"
 msgstr "서식 더 보기"
 
-#: app/src/ui/composer/mod.rs:2743
+#: app/src/ui/composer/mod.rs:2747
 msgid "Add a Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2753
 msgid "Text"
 msgstr "텍스트"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2765
 msgid "Add Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2801
 msgid "Markdown formatted"
 msgstr "Markdown 서식 적용됨"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2920
 msgid "Pasted as rich text"
 msgstr "서식 있는 텍스트로 붙여넣음"
 
-#: app/src/ui/composer/mod.rs:2917
+#: app/src/ui/composer/mod.rs:2921
 msgid "Paste as Plain Text"
 msgstr "Markdown으로 편집 중"
 
-#: app/src/ui/composer/mod.rs:2951
+#: app/src/ui/composer/mod.rs:2955
 msgid "Editing as Markdown"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:2987
+#: app/src/ui/composer/mod.rs:2991
 msgid "Images"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:2992
+#: app/src/ui/composer/mod.rs:2996
 msgid "Insert Image"
 msgstr "이미지 삽입"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3043
 msgid "Could not read the file: {reason}"
 msgstr "파일을 읽을 수 없습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3125
 msgid "No Templates Yet"
 msgstr "아직 템플릿 없음"
 
-#: app/src/ui/composer/mod.rs:3171
+#: app/src/ui/composer/mod.rs:3175
 msgid "Save as Template"
 msgstr "템플릿으로 저장"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3177
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} 같은 자리표시자는 사용할 때마다 채워집니다."
 
-#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "템플릿 이름을 입력하세요"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3213
 msgid "Template saved"
 msgstr "템플릿 저장됨"
 
-#: app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3216
 msgid "Template not saved: {reason}"
 msgstr "템플릿을 저장하지 못했습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3339
 msgid "This looks like Markdown"
 msgstr "Markdown으로 보입니다"
 
-#: app/src/ui/composer/mod.rs:3341
+#: app/src/ui/composer/mod.rs:3345
 msgid "Format"
 msgstr "서식 적용"
 
-#: app/src/ui/composer/mod.rs:3342
+#: app/src/ui/composer/mod.rs:3346
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown을 서식 있는 텍스트로 변환"
 
-#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
+#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
 msgid "Dismiss"
 msgstr "닫기"
 
-#: app/src/ui/composer/mod.rs:3435
+#: app/src/ui/composer/mod.rs:3439
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "임시보관 메일은 이 컴퓨터에 보관하므로 나중에 여기서 마저 작성할 수 있습니다."
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "임시보관 메일은 {provider}에 보관하므로 나중에 어떤 기기에서든 마저 작성할 "
 "수 있습니다."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3447
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -10041,17 +9534,17 @@ msgstr "가능하면 암호화"
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "모든 수신자에게 키 또는 인증서가 있으면 암호화 켜기"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:968
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg에 요청할 수 없습니다: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:987
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm에 요청할 수 없습니다: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:997
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10062,7 +9555,7 @@ msgstr[0] ""
 "Penguin Mail은 키를 보관하고 암호를 직접 요청하는 {programs}을 통해 서명하고 "
 "암호화합니다."
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1021
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10071,7 +9564,7 @@ msgstr ""
 "설치된 사전이 없어 Penguin Mail이 맞춤법을 검사하지 않습니다. hunspell-en-us "
 "또는 hunspell-pt-pt 같은 Hunspell 사전을 설치한 후 작성 창을 다시 여세요."
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1034
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10079,69 +9572,69 @@ msgstr ""
 "설치된 사전이 없어 Penguin Mail이 맞춤법을 검사하지 않습니다. 사전의 .aff 파"
 "일과 .dic 파일을 {folder}에 넣은 후 작성 창을 다시 여세요."
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1055 app/src/ui/preferences.rs:1064
 msgid "Spelling"
 msgstr "맞춤법"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1066
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "각 계정의 맞춤법 검사 언어입니다. 설치된 사전: {languages}."
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1078
 msgid "System: {language}"
 msgstr "시스템: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "All Installed Languages"
 msgstr "설치된 모든 언어"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1136
 msgid "Sync"
 msgstr "동기화"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1144
 msgid "Checking"
 msgstr "확인"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1150
 msgid "Check for New Mail"
 msgstr "새 메일 확인"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1159
 msgid "Storage"
 msgstr "저장 공간"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1167
 msgid "Keep Mail on This Computer For"
 msgstr "이 컴퓨터의 메일 보관 기간"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1188
 msgid "Message text kept for opening offline"
 msgstr "오프라인에서 열 수 있도록 보관하는 메시지 본문"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1191
 msgid "Message Cache"
 msgstr "메시지 캐시"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1200
 msgid "100 messages"
 msgstr "메시지 100개"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1201
 msgid "300 messages"
 msgstr "메시지 300개"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "1,000 messages"
 msgstr "메시지 1,000개"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1206
 msgid "Download Recent Inbox Messages"
 msgstr "받은편지함의 최근 메시지 다운로드"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1207
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10149,120 +9642,120 @@ msgstr ""
 "각 계정의 메시지 본문을 다운로드하여 더 빨리 열고 오프라인에서도 읽을 수 있"
 "게 합니다. 첨부 파일과 원격 이미지는 다운로드하지 않습니다."
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1234
 msgid "Startup"
 msgstr "시작"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1237
 msgid "Start in the Tray at Login"
 msgstr "로그인 시 트레이에서 시작"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1252
 msgid "Not available in demo mode"
 msgstr "데모 모드에서는 사용할 수 없음"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "하루에 한 번 새 버전 확인"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
 msgstr "{limit} 중 {used} 사용"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Full"
 msgstr "{amount} · 가득 참"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1315
 msgid "{amount} · Nearly full"
 msgstr "{amount} · 거의 가득 참"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "Senders Who May Load Images"
 msgstr "이미지 로드를 허용한 발신자"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1328 app/src/ui/preferences.rs:1337
 msgid "Nobody yet"
 msgstr "아직 없음"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1339
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "발신자 {count}명"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1349
 msgid "Anyone at this domain"
 msgstr "이 도메인의 모든 발신자"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1351
 msgid "This address"
 msgstr "이 주소"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1356
 msgid "Stop Loading Images from This Sender"
 msgstr "이 발신자의 이미지 로드 중지"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1363
 msgid "Stop loading images from {sender}"
 msgstr "{sender}의 이미지 로드 중지"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1439
 msgid "Monday to Friday"
 msgstr "월요일부터 금요일까지"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Every day of the week"
 msgstr "매일"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid "No days"
 msgstr "선택한 요일 없음"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1448
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1451
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1514
 msgid "Time Format"
 msgstr "시간 형식"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1518
 msgid "Automatic follows the system clock format"
 msgstr "자동은 시스템 시간 형식을 따릅니다"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1532
 msgid "Week Starts On"
 msgstr "한 주의 시작 요일"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1537
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "자동을 선택하면 지역 설정의 주 시작 요일을 따릅니다"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1551
 msgid "Working Hours"
 msgstr "근무 시간"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1570
 msgid "Hours"
 msgstr "시간"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1621
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1644
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1679
 msgid "Show Only Subscribed Folders"
 msgstr "구독한 폴더만 표시"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1681
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10270,31 +9763,31 @@ msgstr ""
 "구독하지 않은 폴더는 사이드바에 표시되지 않습니다. 계정 메뉴의 폴더 관리에서 "
 "선택하세요."
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1725
 msgid "Could not change the folders: {reason}"
 msgstr "폴더를 변경할 수 없습니다: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1769
 msgid "Never Translate"
 msgstr "번역하지 않을 언어"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1771
 msgid "Messages in these languages get no offer to translate them"
 msgstr "이 언어로 된 메시지에는 번역을 제안하지 않습니다"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Follow System"
 msgstr "시스템 설정 따르기"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1804
 msgid "Language"
 msgstr "언어"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1805
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "서명 없음"
 
@@ -12766,7 +12259,7 @@ msgstr "저장 공간 확인"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "다음 실행까지 저장 공간 경고 숨기기"
 
-#: app/src/ui/window/thread.rs:643
+#: app/src/ui/window/thread.rs:646
 msgid "The account is not connected yet."
 msgstr "아직 계정이 연결되지 않았습니다."
 
@@ -13055,6 +12548,38 @@ msgstr "아직 응답 없음"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
+#: client/src/compose.rs:694 client/src/compose.rs:3584
+msgid "Add at least one recipient."
+msgstr "받는 사람을 한 명 이상 추가하세요."
+
+#: client/src/compose.rs:703
+msgid "“{address}” is not an email address."
+msgstr "\"{address}\"는 이메일 주소가 아닙니다."
+
+#: client/src/compose.rs:929 client/src/compose.rs:3590
+msgid "Choose a time in the future"
+msgstr "미래 시간을 선택하세요"
+
+#: client/src/compose.rs:1258
+msgid "On {date}, {sender} wrote:"
+msgstr "{date}에 {sender}님이 작성:"
+
+#: client/src/compose.rs:1264
+msgid "{sender} wrote:"
+msgstr "{sender}님이 작성:"
+
+#: client/src/compose.rs:1543
+msgid "Penguin Mail could not put the message together."
+msgstr "메시지를 구성할 수 없습니다."
+
+#: client/src/compose.rs:1567
+msgid "The list did not give one address to write to."
+msgstr "메일링 리스트에서 보낼 주소를 제공하지 않았습니다."
+
+#: client/src/compose/html_signature.rs:173
+msgid "[Signature picture]"
+msgstr "[서명 그림]"
+
 #: client/src/format.rs:41 client/src/format.rs:232
 msgid "Yesterday"
 msgstr "어제"
@@ -13158,6 +12683,344 @@ msgstr "청회색"
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language} ({country})"
+
+#: client/src/pgp.rs:116
+msgid "Add a recipient whose key gpg holds."
+msgstr "키가 gpg에 있는 받는 사람을 추가하세요."
+
+#: client/src/pgp.rs:125
+msgid "gpg holds no key for {addresses}."
+msgstr "gpg에 {addresses}의 키가 없습니다."
+
+#: client/src/pgp.rs:142
+msgid "gpg holds no key for any of the addresses you send from."
+msgstr "gpg에 발신 주소의 키가 없습니다."
+
+#: client/src/pgp.rs:144
+msgid "gpg holds a key for {addresses}."
+msgstr "gpg에 {addresses}의 키가 있습니다."
+
+#: client/src/pgp.rs:148
+msgid "gpg holds a key for {addresses}, and none for {without}."
+msgstr "gpg에 {addresses}의 키는 있지만 {without}의 키는 없습니다."
+
+#: client/src/pgp.rs:252
+msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
+msgstr ""
+"이 컴퓨터에 gpg가 없습니다. OpenPGP 메일을 읽거나 보내려면 GnuPG를 설치하세"
+"요."
+
+#: client/src/pgp.rs:255
+msgid "Could not run {program}: {reason}"
+msgstr "{program}을(를) 실행할 수 없습니다: {reason}"
+
+#: client/src/pgp.rs:259
+msgid "Could not write a temporary file: {reason}"
+msgstr "임시 파일에 쓸 수 없습니다: {reason}"
+
+#: client/src/pgp.rs:263
+msgid "This message is encrypted to a key this computer does not hold."
+msgstr "이 메시지는 이 컴퓨터에 없는 키로 암호화되었습니다."
+
+#: client/src/pgp.rs:266
+msgid "gpg holds no secret key to sign as {address}."
+msgstr "gpg에 {address}(으)로 서명할 비밀키가 없습니다."
+
+#: client/src/pgp.rs:270
+msgid "gpg holds no key it can encrypt to for {address}."
+msgstr "gpg에 {address}에 보낼 메일을 암호화할 키가 없습니다."
+
+#: client/src/pgp.rs:273
+msgid "This text holds no OpenPGP block."
+msgstr "이 텍스트에는 OpenPGP 블록이 없습니다."
+
+#: client/src/pgp.rs:274
+msgid "This file holds no OpenPGP key."
+msgstr "이 파일에는 OpenPGP 키가 없습니다."
+
+#: client/src/pgp.rs:275
+msgid "This message is too large to open."
+msgstr "메시지가 너무 커서 열 수 없습니다."
+
+#: client/src/pgp.rs:276
+msgid "gpg failed: {reason}"
+msgstr "gpg 실패: {reason}"
+
+#: client/src/protection.rs:121
+msgid "{smime} {pgp}"
+msgstr "{smime} {pgp}"
+
+#: client/src/protection.rs:134
+msgid "This computer has nothing to encrypt with."
+msgstr "이 컴퓨터에는 암호화에 사용할 키나 인증서가 없습니다."
+
+#: client/src/protection.rs:141
+msgid ""
+"S/MIME names every recipient inside an encrypted message, so a blind copy "
+"would not stay blind."
+msgstr ""
+"S/MIME은 암호화된 메시지 안에 모든 받는 사람을 명시하므로 숨은참조 수신자를 "
+"숨길 수 없습니다."
+
+#: client/src/protection.rs:255
+msgid "Signed"
+msgstr "서명됨"
+
+#: client/src/protection.rs:256
+msgid "Encrypted"
+msgstr "암호화됨"
+
+#: client/src/protection.rs:257
+msgid "Signed and encrypted"
+msgstr "서명 및 암호화됨"
+
+#: client/src/protection.rs:266
+msgid "Encrypt this message to the recipients' keys"
+msgstr "받는 사람의 키로 이 메시지 암호화"
+
+#: client/src/protection.rs:267
+msgid "Encrypt this message to the recipients' certificates"
+msgstr "받는 사람의 인증서로 이 메시지 암호화"
+
+#: client/src/protection.rs:293
+msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
+msgstr ""
+"gpg에 {addresses}의 키가 없고 gpgsm에도 신뢰할 수 있는 인증서가 없습니다."
+
+#: client/src/protection.rs:301
+msgid "A message goes out under one standard or the other. {pgp} {smime}"
+msgstr "메시지는 둘 중 하나의 표준으로 발송합니다. {pgp} {smime}"
+
+#: client/src/protection.rs:566
+msgid ""
+"This key does not name {sender}, the address the message says it is from."
+msgstr "이 키에 메시지 발신 주소인 {sender}가 없습니다."
+
+#: client/src/protection.rs:570
+msgid ""
+"This certificate does not name {sender}, the address the message says it is "
+"from."
+msgstr "이 인증서에 메시지 발신 주소인 {sender}가 없습니다."
+
+#: client/src/protection.rs:579
+msgid "Signed by {signer}"
+msgstr "{signer}의 서명"
+
+#: client/src/protection.rs:585
+msgid "This message changed after it was signed"
+msgstr "서명 후 메시지가 변경되었습니다"
+
+#: client/src/protection.rs:587
+msgid "The signature of {signer} does not match what arrived."
+msgstr "{signer}의 서명이 도착한 내용과 일치하지 않습니다."
+
+#: client/src/protection.rs:594
+msgid "Signed by {signer}, whose key has expired"
+msgstr "{signer}의 서명, 키 만료됨"
+
+#: client/src/protection.rs:598
+msgid "The text is as it was written, and the key behind it ran out."
+msgstr "텍스트는 작성한 그대로지만 서명 키가 만료되었습니다."
+
+#: client/src/protection.rs:604
+msgid "Signed by {signer}, whose certificate has run out"
+msgstr "{signer}의 서명, 인증서 만료됨"
+
+#: client/src/protection.rs:608
+msgid ""
+"The text is as it was written, and the certificate behind it has expired."
+msgstr "텍스트는 작성한 그대로지만 서명 인증서가 만료되었습니다."
+
+#: client/src/protection.rs:614
+msgid "Signed by {signer}, who took this key back"
+msgstr "{signer}의 서명, 키 철회됨"
+
+#: client/src/protection.rs:618
+msgid "The owner revoked it, so it says nothing about who wrote this."
+msgstr "소유자가 키를 철회했으므로 작성자를 확인할 수 없습니다."
+
+#: client/src/protection.rs:624
+msgid "Signed by {signer}, whose certificate was taken back"
+msgstr "{signer}의 서명, 인증서 철회됨"
+
+#: client/src/protection.rs:628
+msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
+msgstr "발급자가 인증서를 철회했으므로 작성자를 확인할 수 없습니다."
+
+#: client/src/protection.rs:634
+msgid "Signed by {signer}, and the signature has run out"
+msgstr "{signer}의 서명, 서명 만료됨"
+
+#: client/src/protection.rs:638
+msgid "It carried a date to stop being good on, and that date has passed."
+msgstr "서명의 유효 기간이 지났습니다."
+
+#: client/src/protection.rs:643
+msgid "Signed by a key this computer does not hold"
+msgstr "이 컴퓨터에 없는 키로 서명됨"
+
+#: client/src/protection.rs:645
+msgid "Nothing here can check it. Ask gpg for key {key}."
+msgstr "서명을 확인할 수 없습니다. gpg에서 {key} 키를 가져오세요."
+
+#: client/src/protection.rs:652
+msgid "it names"
+msgstr "명의자"
+
+#: client/src/protection.rs:658
+msgid "Signed by a certificate this computer does not hold"
+msgstr "이 컴퓨터에 없는 인증서로 서명됨"
+
+#: client/src/protection.rs:660
+msgid ""
+"The message carried none either, so there is nothing here to check it "
+"against."
+msgstr "메시지에도 인증서가 없어 서명을 대조할 수 없습니다."
+
+#: client/src/protection.rs:666
+msgid "gpg could not check this signature"
+msgstr "gpg에서 이 서명을 확인할 수 없습니다"
+
+#: client/src/protection.rs:671
+msgid "gpgsm could not check this signature"
+msgstr "gpgsm에서 이 서명을 확인할 수 없습니다"
+
+#: client/src/protection.rs:694
+msgid "Encrypted, and signed by {signer}"
+msgstr "암호화됨, {signer}의 서명"
+
+#: client/src/protection.rs:703
+msgid "Encrypted. {what}"
+msgstr "암호화됨. {what}"
+
+#: client/src/protection.rs:709
+msgid "This message arrived encrypted"
+msgstr "이 메시지는 암호화된 상태로 도착했습니다"
+
+#: client/src/protection.rs:711
+msgid "Nobody signed it, so it says nothing about who sent it."
+msgstr "서명하지 않았으므로 발신자를 확인할 수 없습니다."
+
+#: client/src/protection.rs:719
+msgid "{detail} {files}"
+msgstr "{detail} {files}"
+
+#: client/src/protection.rs:733
+msgid "This message is encrypted to a key you do not hold"
+msgstr "이 메시지는 보유하지 않은 키로 암호화되었습니다"
+
+#: client/src/protection.rs:735
+msgid "Whoever sent it used a key gpg has no secret half of."
+msgstr "발신자가 사용한 키에 대응하는 비밀키가 gpg에 없습니다."
+
+#: client/src/protection.rs:740
+msgid "This message is encrypted to a certificate you do not hold"
+msgstr "이 메시지는 보유하지 않은 인증서로 암호화되었습니다"
+
+#: client/src/protection.rs:742
+msgid "Whoever sent it used a certificate gpgsm has no secret key for."
+msgstr "발신자가 사용한 인증서의 비밀키가 gpgsm에 없습니다."
+
+#: client/src/protection.rs:748
+msgid "This message says it is OpenPGP and is not"
+msgstr "OpenPGP로 표시되었지만 OpenPGP 메시지가 아닙니다"
+
+#: client/src/protection.rs:749
+msgid "This message says it is S/MIME and is not"
+msgstr "S/MIME으로 표시되었지만 S/MIME 메시지가 아닙니다"
+
+#: client/src/protection.rs:752
+msgid "Its parts are not where a signed or encrypted message keeps them."
+msgstr "서명 또는 암호화된 메시지의 구성 요소가 올바른 위치에 없습니다."
+
+#: client/src/protection.rs:757
+msgid "This message is too large to open"
+msgstr "메시지가 너무 커서 열 수 없습니다"
+
+#: client/src/protection.rs:759
+msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
+msgstr "열었을 때 {size} MB를 초과하여 읽기를 중단했습니다."
+
+#: client/src/protection.rs:766
+msgid "gpg could not open this message"
+msgstr "gpg에서 이 메시지를 열 수 없습니다"
+
+#: client/src/protection.rs:767
+msgid "gpgsm could not open this message"
+msgstr "gpgsm에서 이 메시지를 열 수 없습니다"
+
+#: client/src/protection.rs:780
+msgid "You marked this key as one not to trust."
+msgstr "이 키를 신뢰하지 않는 것으로 표시했습니다."
+
+#: client/src/protection.rs:781
+msgid "This is one of your own keys."
+msgstr "내 키입니다."
+
+#: client/src/protection.rs:782
+msgid "You have vouched for this key."
+msgstr "이 키를 보증했습니다."
+
+#: client/src/protection.rs:784
+msgid ""
+"Only people you partly trust have vouched for this key, so it is not fully "
+"checked."
+msgstr ""
+"부분적으로 신뢰하는 사람만 이 키를 보증하여 완전히 확인되지 않았습니다."
+
+#: client/src/protection.rs:787
+msgid "Nobody has vouched for this key, so it names no one."
+msgstr "이 키를 보증한 사람이 없어 소유자를 확인할 수 없습니다."
+
+#: client/src/protection.rs:790
+msgid ""
+"Its certificate leads back to an authority you trust, but this computer "
+"could not check whether it was revoked."
+msgstr ""
+"신뢰하는 기관에서 발급한 인증서지만 이 컴퓨터에서 철회 여부를 확인할 수 없습"
+"니다."
+
+#: client/src/protection.rs:794
+msgid "Its certificate leads back to an authority you trust."
+msgstr "신뢰하는 기관에서 발급한 인증서입니다."
+
+#: client/src/protection.rs:797
+msgid "Its certificate leads back to nobody you trust, so it names no one."
+msgstr ""
+"신뢰하는 기관에서 발급한 인증서가 아니므로 소유자를 확인할 수 없습니다."
+
+#: client/src/protection.rs:800
+msgid "Nothing here says who that certificate belongs to."
+msgstr "이 인증서의 소유자를 확인할 정보가 없습니다."
+
+#: client/src/protection.rs:836
+msgid "key {key}"
+msgstr "키 {key}"
+
+#: client/src/protection.rs:839
+msgid "a key gpg would not name"
+msgstr "gpg에서 이름을 확인하지 못한 키"
+
+#: client/src/protection.rs:840
+msgid "a certificate gpgsm would not name"
+msgstr "gpgsm에서 이름을 확인하지 못한 인증서"
+
+#: client/src/protection.rs:851
+msgid "It carries a file, kept in this window only."
+msgstr "이 창에만 보관하는 파일이 첨부되어 있습니다."
+
+#: client/src/protection.rs:853
+msgid "It carries {count} file, kept in this window only."
+msgid_plural "It carries {count} files, kept in this window only."
+msgstr[0] "이 창에만 보관하는 파일 {count}개가 첨부되어 있습니다."
+
+#: client/src/protection.rs:883
+msgid "{names} or {last}"
+msgstr "{names} 또는 {last}"
+
+#: client/src/protection.rs:895
+msgid "{names} and {last}"
+msgstr "{names} 및 {last}"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13321,9 +13184,146 @@ msgstr "{who}님이 {when}에 읽음"
 msgid "Deleted by {who} without being read"
 msgstr "{who}님이 읽지 않고 삭제함"
 
+#: client/src/smime.rs:92
+msgid "Add a recipient whose certificate gpgsm trusts."
+msgstr "gpgsm에서 인증서를 신뢰하는 받는 사람을 추가하세요."
+
+#: client/src/smime.rs:102
+msgid ""
+"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
+"arrived in mail does not count."
+msgstr ""
+"gpgsm에 {addresses}의 신뢰할 수 있는 인증서가 없습니다. 메일로 받은 인증서만"
+"으로는 부족합니다."
+
+#: client/src/smime.rs:122
+msgid "gpgsm holds no certificate for any of the addresses you send from."
+msgstr "gpgsm에 발신 주소의 인증서가 없습니다."
+
+#: client/src/smime.rs:124
+msgid "gpgsm holds a certificate for {addresses}."
+msgstr "gpgsm에 {addresses}의 인증서가 있습니다."
+
+#: client/src/smime.rs:128
+msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
+msgstr "gpgsm에 {addresses}의 인증서는 있지만 {without}의 인증서는 없습니다."
+
+#: client/src/smime.rs:254
+msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
+msgstr ""
+"이 컴퓨터에 gpgsm이 없습니다. S/MIME 메일을 읽거나 보내려면 GnuPG를 설치하세"
+"요."
+
+#: client/src/smime.rs:265
+msgid "This message is encrypted to a certificate this computer does not hold."
+msgstr "이 메시지는 이 컴퓨터에 없는 인증서로 암호화되었습니다."
+
+#: client/src/smime.rs:268
+msgid "gpgsm holds no secret key to sign as {address}."
+msgstr "gpgsm에 {address}(으)로 서명할 비밀키가 없습니다."
+
+#: client/src/smime.rs:272
+msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
+msgstr ""
+"gpgsm에 {address}에 보낼 메일을 암호화할 신뢰할 수 있는 인증서가 없습니다."
+
+#: client/src/smime.rs:275
+msgid "This part holds no S/MIME data."
+msgstr "이 부분에는 S/MIME 데이터가 없습니다."
+
+#: client/src/smime.rs:276
+msgid "This file holds no certificate."
+msgstr "이 파일에는 인증서가 없습니다."
+
+#: client/src/smime.rs:279
+msgid "That passphrase does not open this file. Nothing was imported."
+msgstr "암호로 이 파일을 열 수 없습니다. 가져온 항목이 없습니다."
+
+#: client/src/smime.rs:282
+msgid ""
+"The file needs its passphrase, and none was given. Nothing was imported."
+msgstr "파일의 암호가 필요하지만 입력하지 않았습니다. 가져온 항목이 없습니다."
+
+#: client/src/smime.rs:285
+msgid "gpgsm failed: {reason}"
+msgstr "gpgsm 실패: {reason}"
+
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
 msgstr "%Y년 %-m월 %-d일"
+
+#: client/src/translation.rs:73
+msgid "Russian"
+msgstr "러시아어"
+
+#: client/src/translation.rs:74
+msgid "Czech"
+msgstr "체코어"
+
+#: client/src/translation.rs:75
+msgid "Portuguese"
+msgstr "포르투갈어"
+
+#: client/src/translation.rs:76
+msgid "Spanish"
+msgstr "스페인어"
+
+#: client/src/translation.rs:77
+msgid "French"
+msgstr "프랑스어"
+
+#: client/src/translation.rs:78
+msgid "German"
+msgstr "독일어"
+
+#: client/src/translation.rs:79
+msgid "Italian"
+msgstr "이탈리아어"
+
+#: client/src/translation.rs:80
+msgid "Dutch"
+msgstr "네덜란드어"
+
+#: client/src/translation.rs:81
+msgid "Greek"
+msgstr "그리스어"
+
+#: client/src/translation.rs:82
+msgid "Hebrew"
+msgstr "히브리어"
+
+#: client/src/translation.rs:83
+msgid "Japanese"
+msgstr "일본어"
+
+#: client/src/translation.rs:84
+msgid "Korean"
+msgstr "한국어"
+
+#: client/src/translation.rs:85
+msgid "Chinese"
+msgstr "중국어"
+
+#: client/src/translation.rs:86
+msgid "English"
+msgstr "영어"
+
+#: client/src/translation.rs:938
+msgid "The message goes to {host}, for {model} to read."
+msgstr "{model}이 읽도록 메시지를 {host}에 보냅니다."
+
+#: client/src/translation.rs:942
+msgid "The message goes to {model} on this computer and no further."
+msgstr "이 컴퓨터의 {model}에만 메시지를 보냅니다."
+
+#: client/src/translation.rs:947
+msgid "The message goes to Anthropic, for {model} to read."
+msgstr "{model}이 읽도록 메시지를 Anthropic에 보냅니다."
+
+#: client/src/translation.rs:951
+msgid ""
+"The message goes to Anthropic, for Claude to read through your subscription."
+msgstr "구독을 통해 Claude가 읽도록 메시지를 Anthropic에 보냅니다."
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".
