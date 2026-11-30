@@ -1,0 +1,16 @@
+Delivered-To: dana.reyes@gmail.example
+Received: by 2002:a05:6a20:1234:b0:1e0:abcd with SMTP id x1csp123456pze;
+        Mon, 30 Nov 2026 04:00:02 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@bank.example header.s=s1 header.b=AbCd;
+       spf=pass smtp.mailfrom=bounce@bank.example;
+       dmarc=pass header.from=bank.example
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.

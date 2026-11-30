@@ -140,7 +140,11 @@ mod tests {
     fn the_windows_installer_fetches_its_setup_program() {
         let r = release(
             "0.2.0",
-            &["penguin-mail-0.2.0-setup.exe", "SHA256SUMS", "SHA256SUMS.asc"],
+            &[
+                "penguin-mail-0.2.0-setup.exe",
+                "SHA256SUMS",
+                "SHA256SUMS.asc",
+            ],
         );
         let files = pick(&r, &Method::WindowsInstaller).unwrap();
         assert_eq!(files.package.name, "penguin-mail-0.2.0-setup.exe");

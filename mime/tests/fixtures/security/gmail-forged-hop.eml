@@ -1,0 +1,21 @@
+Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])
+        by mx.google.com with ESMTP id a640c23a62f3a-aa1b2c3d4e5sor1234567ejb.5.2026.11.30.04.00.01
+        for <dana.reyes@gmail.example>;
+        Mon, 30 Nov 2026 04:00:02 -0800 (PST)
+Received: from evil.example (evil.example [198.51.100.9])
+        by mx.google.com with ESMTPS (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384)
+        for <dana.reyes@gmail.example>;
+        Mon, 30 Nov 2026 04:00:01 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@bank.example header.s=s1 header.b=AbCd;
+       spf=pass smtp.mailfrom=bounce@bank.example;
+       dmarc=pass header.from=bank.example
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.

@@ -153,6 +153,14 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
    text colour, so a person can plan the week from the list. */
 .thread-row .booking.marker { color: var(--accent-color); opacity: 1; }
 .thread-list > row:selected .booking.marker { color: inherit; }
+/* The shield that sums the sender checks: quiet while only some passed,
+   in the success colour when the sender's own signature and DMARC did, in
+   the warning colour when a check failed. The shapes differ too, so the
+   colour is never the only sign. On the selected row it takes the text
+   colour, like the booking mark. */
+.thread-row .auth-full.marker { color: var(--success-color); opacity: 1; }
+.thread-row .auth-warning.marker { color: var(--warning-color); opacity: 1; }
+.thread-list > row:selected .auth.marker { color: inherit; }
 .thread-row .facts { font-size: 0.93em; font-weight: 600; font-feature-settings: "tnum"; }
 /* Send Later's "On the server" chip (phase6_mock.py's `chip`): 24 px
    tall, 12 px in at each end, 12 px bold text in the accent on 7 % of it.

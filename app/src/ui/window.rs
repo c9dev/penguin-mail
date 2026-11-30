@@ -1234,6 +1234,7 @@ impl MainWindow {
             settings.bold_unread,
             settings.bold_senders,
             settings.show_avatars,
+            settings.show_protection,
         );
         let weak = Rc::downgrade(&window);
         window.list.connect_previews(move |targets| {
@@ -4539,6 +4540,7 @@ impl MainWindow {
                     settings.bold_unread,
                     settings.bold_senders,
                     settings.show_avatars,
+                    settings.show_protection,
                 );
                 if settings.preview_lines == crate::settings::PreviewLines::None {
                     self.listing.previews(Vec::new());
@@ -5084,8 +5086,7 @@ fn arranged_room(
     let open = assistant_split.downgrade();
     let still_closing = Rc::clone(&closing);
     let decide = move |width: i32| {
-        let panel_open =
-            open.upgrade().is_some_and(|s| s.shows_sidebar()) || still_closing.get();
+        let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar()) || still_closing.get();
         room::arrange(width, panel_open, needs())
     };
     let (split_weak, assistant_weak) = (split.downgrade(), assistant_split.downgrade());

@@ -240,10 +240,21 @@ mod tests {
                     .map(|(_, value)| value.to_string())
             }
         };
-        assert_eq!(locale_language(env(&[("LANG", "ru_RU.UTF-8")])).as_deref(), Some("ru_RU"));
-        assert_eq!(locale_language(env(&[("LANG", "pt_PT.UTF-8@euro")])).as_deref(), Some("pt_PT"));
         assert_eq!(
-            locale_language(env(&[("LC_ALL", ""), ("LC_MESSAGES", "de_DE"), ("LANG", "fr_FR.UTF-8")])).as_deref(),
+            locale_language(env(&[("LANG", "ru_RU.UTF-8")])).as_deref(),
+            Some("ru_RU")
+        );
+        assert_eq!(
+            locale_language(env(&[("LANG", "pt_PT.UTF-8@euro")])).as_deref(),
+            Some("pt_PT")
+        );
+        assert_eq!(
+            locale_language(env(&[
+                ("LC_ALL", ""),
+                ("LC_MESSAGES", "de_DE"),
+                ("LANG", "fr_FR.UTF-8")
+            ]))
+            .as_deref(),
             Some("de_DE"),
             "the first locale variable that is set wins"
         );

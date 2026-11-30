@@ -423,7 +423,10 @@ mod tests {
     #[test]
     fn a_shown_thread_reads_back_its_account_and_thread() {
         let target = Target::thread(7, "a:b");
-        assert_eq!(thread_shown(&thread_shown_for(&target)), Some((7, "a:b".to_string())));
+        assert_eq!(
+            thread_shown(&thread_shown_for(&target)),
+            Some((7, "a:b".to_string()))
+        );
         assert_eq!(thread_shown("x:y"), None);
         assert_eq!(thread_shown("7:"), None);
         assert_eq!(thread_shown("7"), None);

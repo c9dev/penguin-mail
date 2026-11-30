@@ -45,10 +45,11 @@ fn key(row: &ThreadSummary) -> Key {
 }
 
 /// How the rows draw: preview lines, density, bold unread, bold senders,
-/// and faces.
+/// faces and security marks.
 type Appearance = (
     crate::settings::PreviewLines,
     crate::settings::ListDensity,
+    bool,
     bool,
     bool,
     bool,
@@ -190,6 +191,7 @@ impl ThreadList {
             true,
             false,
             true,
+            false,
         )));
         let row_appearance = Rc::clone(&appearance);
         let list_width: Rc<Cell<i32>> = Rc::default();
@@ -211,7 +213,8 @@ impl ThreadList {
             // recipient's, not the sender's own.
             let sender = super::thread_row::person(&thread).1.to_lowercase();
             let vip = starred_people.borrow().contains(&sender);
-            let (lines, density, bold, bold_senders, show_avatars) = row_appearance.get();
+            let (lines, density, bold, bold_senders, show_avatars, show_protection) =
+                row_appearance.get();
             let faces = faces
                 .borrow()
                 .clone()
@@ -222,7 +225,7 @@ impl ThreadList {
                 (Some(_), Some(photo)) => Avatar::Photo(photo),
                 (Some(_), None) => Avatar::Initials,
             };
-            row.bind(&thread, shown.get(), vip, avatar);
+            row.bind(&thread, shown.get(), vip, avatar, show_protection);
             row.set_list_width(row_width.get());
             row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
@@ -652,8 +655,16 @@ impl ThreadList {
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
+        show_protection: bool,
     ) {
-        let appearance = (lines, density, bold, bold_senders, show_avatars);
+        let appearance = (
+            lines,
+            density,
+            bold,
+            bold_senders,
+            show_avatars,
+            show_protection,
+        );
         if self.appearance.replace(appearance) != appearance {
             self.rebind();
         }

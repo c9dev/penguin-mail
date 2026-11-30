@@ -317,9 +317,11 @@ impl MainWindow {
                 })
                 .await;
             match done {
-                Ok(mailrs_sync::Permitted::Done(added)) if added.spots.is_empty() => this.toast(
-                    &gettext("Nothing in this file can be added, since its events have no start time"),
-                ),
+                Ok(mailrs_sync::Permitted::Done(added)) if added.spots.is_empty() => {
+                    this.toast(&gettext(
+                        "Nothing in this file can be added, since its events have no start time",
+                    ))
+                }
                 Ok(mailrs_sync::Permitted::Done(added)) => {
                     view.events_added(&uid, &added.calendar, &added.spots);
                     if added.skipped > 0 {

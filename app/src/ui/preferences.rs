@@ -308,6 +308,15 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         settings.show_avatars,
         Change::ShowAvatars,
     ));
+    appearance.add(&switch(
+        app,
+        &gettext("Show Security Marks"),
+        Some(&gettext(
+            "Mark messages that arrived encrypted or signed, and show whether the sender passed the checks the mail server ran. A message shows its marks once it has been opened or downloaded",
+        )),
+        settings.show_protection,
+        Change::ShowProtection,
+    ));
     // WebKitGTK takes the GPU by way of DMA-BUF buffers, which some
     // drivers, hybrid laptops and virtual machines leave blank. macOS's
     // engine has no such switch.

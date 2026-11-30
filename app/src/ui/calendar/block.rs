@@ -428,7 +428,10 @@ impl RowBox {
 
     fn append(&self, child: &impl IsA<gtk::Widget>) {
         child.set_parent(self);
-        self.imp().children.borrow_mut().push(child.clone().upcast());
+        self.imp()
+            .children
+            .borrow_mut()
+            .push(child.clone().upcast());
     }
 
     fn set_spacing(&self, spacing: i32) {

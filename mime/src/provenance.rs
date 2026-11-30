@@ -7,7 +7,7 @@
 //! are what tells a real invoice from one that only looks like it came
 //! from the same company.
 
-use mailrs_domain::{Authentication, Provenance};
+use mailrs_domain::{Authentication, Hop, Provenance};
 
 /// Reads the three lines the details panel shows from a message's
 /// headers. `header` answers a header's first value, unfolded, or `None`.
@@ -21,7 +21,30 @@ pub fn provenance(header: impl Fn(&str) -> Option<String>) -> Provenance {
         signed_by: signed_by(header("DKIM-Signature").as_deref(), &authentication),
         encrypted: encrypted(header("Received").as_deref()),
         authentication: Some(authentication_of(&authentication)),
+        hops: Vec::new(),
     }
+}
+
+/// How many `Received` lines are kept. Gmail writes a couple of its own
+/// below the one that names `mx.google.com`, and Exchange many.
+const HOPS: usize = 8;
+
+/// The newest `Received` lines in wire order, which is topmost first.
+pub fn hops(headers: &[(String, String)]) -> Vec<Hop> {
+    headers
+        .iter()
+        .filter(|(name, _)| name.eq_ignore_ascii_case("Received"))
+        .take(HOPS)
+        .filter_map(|(_, value)| {
+            let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
+            let lower = value.to_ascii_lowercase();
+            let by = lower.split(" by ").nth(1)?.split_whitespace().next()?;
+            Some(Hop {
+                by: by.trim_end_matches('.').to_string(),
+                tls: encrypted(Some(&value)),
+            })
+        })
+        .collect()
 }
 
 /// The server that wrote an `Authentication-Results` header and the
@@ -38,7 +61,7 @@ fn authentication_of(header: &str) -> Authentication {
         true => (None, Some(first)),
         false => (Some(token.to_ascii_lowercase()), None),
     };
-    let dkim = lead
+    let dkim: Vec<String> = lead
         .into_iter()
         .chain(clauses)
         .filter(|clause| clause.trim_start().starts_with("dkim=pass"))
@@ -52,7 +75,26 @@ fn authentication_of(header: &str) -> Authentication {
         })
         .map(|domain| domain.trim_end_matches('.').to_ascii_lowercase())
         .collect();
-    Authentication { server, dkim }
+    let verdict = |name: &str| {
+        let clause = lead
+            .into_iter()
+            .chain(header.split(';').skip(1))
+            .map(str::trim_start)
+            .find_map(|clause| clause.strip_prefix(name))?;
+        match clause.split_whitespace().next()? {
+            "pass" => Some(true),
+            "fail" | "softfail" => Some(false),
+            _ => None,
+        }
+    };
+    let dkim_failed = dkim.is_empty() && verdict("dkim=") == Some(false);
+    Authentication {
+        server,
+        dkim,
+        dkim_failed,
+        spf: verdict("spf="),
+        dmarc: verdict("dmarc="),
+    }
 }
 
 /// The domain that handed the message over. The envelope sender says it
@@ -96,8 +138,15 @@ fn encrypted(received: Option<&str>) -> Option<bool> {
         .split_whitespace()
         .skip_while(|word| *word != "with")
         .nth(1)?;
-    // `esmtps`, `esmtpsa`, and Microsoft's `smtps`. Plain `esmtp` is not.
-    Some(with.starts_with("esmtps") || with.starts_with("smtps"))
+    // `esmtps`, `esmtpsa`, and Google's and Microsoft's `smtps`. Plain
+    // `smtp`, `esmtp` and `esmtpa` are not. Anything else (HTTPS, mapi,
+    // LMTP: a server handing mail to itself) says nothing about TLS.
+    let with = with.trim_start_matches("utf8");
+    match with {
+        w if w.starts_with("esmtps") || w.starts_with("smtps") => Some(true),
+        "smtp" | "esmtp" | "esmtpa" => Some(false),
+        _ => None,
+    }
 }
 
 /// The part of an address after the `@`, lower case.
@@ -240,6 +289,13 @@ mod tests {
             Some(true)
         );
         assert_eq!(encrypted(None), None);
+        assert_eq!(
+            encrypted(Some(
+                "from a by b with HTTPS; Mon, 30 Nov 2026 12:00:04 +0000"
+            )),
+            None,
+            "a protocol that is not mail transport says nothing"
+        );
     }
 
     #[test]
