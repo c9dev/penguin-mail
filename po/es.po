@@ -2299,37 +2299,37 @@ msgstr ""
 
 #: app/src/core.rs:1007 app/src/core.rs:1080 app/src/core.rs:1156
 #: app/src/core.rs:1285 app/src/core.rs:1299 app/src/core.rs:1364
-#: app/src/core.rs:1463 app/src/core.rs:1715
+#: app/src/core.rs:1463 app/src/core.rs:1719
 msgid "Demo mode cannot add real accounts."
 msgstr "El modo de demostración no puede añadir cuentas reales."
 
-#: app/src/core.rs:1025 app/src/core.rs:1739 app/src/core.rs:1780
-#: app/src/core.rs:2036
+#: app/src/core.rs:1025 app/src/core.rs:1743 app/src/core.rs:1784
+#: app/src/core.rs:2040
 msgid "Canceled."
 msgstr "Cancelado."
 
-#: app/src/core.rs:1635 app/src/core.rs:1660
+#: app/src/core.rs:1638 app/src/core.rs:1664
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Esta cuenta no guarda ninguna contraseña que acepte un servidor de "
 "calendario o de contactos."
 
-#: app/src/core.rs:1784
+#: app/src/core.rs:1788
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Elimina los buzones compartidos de esta cuenta antes de eliminar su cuenta "
 "de inicio de sesión."
 
-#: app/src/core.rs:1962 app/src/core.rs:2062
+#: app/src/core.rs:1966 app/src/core.rs:2066
 msgid "The demo cannot switch accounts."
 msgstr "El modo de demostración no puede cambiar cuentas."
 
-#: app/src/core.rs:2016
+#: app/src/core.rs:2020
 msgid "The demo cannot connect a calendar."
 msgstr "La demostración no puede conectar un calendario."
 
-#: app/src/core.rs:2082
+#: app/src/core.rs:2086
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Se ha dejado de esperar al navegador tras cinco minutos."
 
@@ -4252,16 +4252,16 @@ msgstr "{host} ha rechazado el inicio de sesión: {reason}"
 
 #: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1224
 #: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
-#: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
+#: app/src/ui/contacts_prefs.rs:373 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:502 app/src/ui/sidebar.rs:569
 #: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:240
 msgid "Calendar"
 msgstr "Calendario"
 
 #: app/src/servers.rs:64 app/src/ui/contacts/mod.rs:191
-#: app/src/ui/contacts/mod.rs:247 app/src/ui/contacts_prefs.rs:256
-#: app/src/ui/contacts_prefs.rs:271 app/src/ui/contacts_prefs.rs:276
-#: app/src/ui/contacts_prefs.rs:285 app/src/ui/preferences/google_route.rs:283
+#: app/src/ui/contacts/mod.rs:247 app/src/ui/contacts_prefs.rs:268
+#: app/src/ui/contacts_prefs.rs:283 app/src/ui/contacts_prefs.rs:288
+#: app/src/ui/contacts_prefs.rs:297 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
 #: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
 #: app/src/ui/window.rs:3865
@@ -5044,7 +5044,7 @@ msgid "Not Now"
 msgstr "Ahora no"
 
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
-#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
+#: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:508
 #: app/src/ui/invitation.rs:497 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1739
 msgid "Grant Access"
@@ -5605,7 +5605,7 @@ msgstr "Probar"
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
-#: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
+#: app/src/ui/dav_edit.rs:78 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
 #: app/src/ui/smart_editor.rs:320 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
@@ -7234,7 +7234,7 @@ msgstr "Concede acceso para mostrar los calendarios compartidos"
 msgid "Penguin Mail cannot see this account's calendars"
 msgstr "Penguin Mail no puede ver los calendarios de esta cuenta"
 
-#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:384
+#: app/src/ui/calendar/sidebar.rs:1058 app/src/ui/contacts_prefs.rs:396
 #: app/src/ui/preferences/google_route.rs:287
 msgid "Not connected"
 msgstr "No conectado"
@@ -7251,17 +7251,17 @@ msgstr "Opciones del calendario"
 msgid "Options for {calendar}"
 msgstr "Opciones de {calendar}"
 
-#: app/src/ui/calendar/sidebar.rs:1283 app/src/ui/contacts_prefs.rs:387
+#: app/src/ui/calendar/sidebar.rs:1283 app/src/ui/contacts_prefs.rs:399
 #: app/src/ui/preferences/google_route.rs:396
 msgid "Connect"
 msgstr "Conectar"
 
-#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:393
+#: app/src/ui/calendar/sidebar.rs:1290 app/src/ui/contacts_prefs.rs:405
 #: app/src/ui/preferences/google_route.rs:280
 msgid "Connect the calendar for {account}"
 msgstr "Conectar el calendario de {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1312 app/src/ui/contacts_prefs.rs:503
+#: app/src/ui/calendar/sidebar.rs:1312 app/src/ui/contacts_prefs.rs:515
 msgid "Grant Access for {account}"
 msgstr "Conceder acceso para {account}"
 
@@ -8700,11 +8700,11 @@ msgstr "Volver a buscar"
 msgid "Edit…"
 msgstr "Editar…"
 
-#: app/src/ui/contacts_prefs.rs:257 app/src/ui/preferences.rs:577
+#: app/src/ui/contacts_prefs.rs:269 app/src/ui/preferences.rs:577
 msgid "Shared mailboxes support mail only."
 msgstr "Los buzones compartidos solo admiten correo."
 
-#: app/src/ui/contacts_prefs.rs:291
+#: app/src/ui/contacts_prefs.rs:303
 msgid ""
 "Penguin Mail can read an account's contacts: names, email addresses, photos, "
 "organizations, and phone numbers. It uses them to suggest recipients, to "
@@ -8718,18 +8718,18 @@ msgstr ""
 "tarjeta que hay detrás del nombre de un remitente. Lo que lee se queda en "
 "este equipo, y desactivar una cuenta elimina sus contactos."
 
-#: app/src/ui/contacts_prefs.rs:363
+#: app/src/ui/contacts_prefs.rs:375
 msgid ""
 "Penguin Mail shows each account's meetings and reminds you before they start."
 msgstr ""
 "Penguin Mail muestra las reuniones de cada cuenta y te las recuerda antes de "
 "que empiecen."
 
-#: app/src/ui/contacts_prefs.rs:367
+#: app/src/ui/contacts_prefs.rs:379
 msgid "GNOME Online Accounts"
 msgstr "Cuentas en línea de GNOME"
 
-#: app/src/ui/contacts_prefs.rs:369
+#: app/src/ui/contacts_prefs.rs:381
 msgid ""
 "Add an account to GNOME Online Accounts to see its meetings in GNOME "
 "Calendar and the clock too."
@@ -8737,25 +8737,25 @@ msgstr ""
 "Añade una cuenta a Cuentas en línea de GNOME para ver también sus reuniones "
 "en Calendario de GNOME y en el reloj."
 
-#: app/src/ui/contacts_prefs.rs:440
+#: app/src/ui/contacts_prefs.rs:452
 msgctxt "an account in Online Accounts"
 msgid "Added"
 msgstr "Añadida"
 
-#: app/src/ui/contacts_prefs.rs:442
+#: app/src/ui/contacts_prefs.rs:454
 msgctxt "an account in Online Accounts"
 msgid "Not added"
 msgstr "No añadida"
 
-#: app/src/ui/contacts_prefs.rs:444
+#: app/src/ui/contacts_prefs.rs:456
 msgid "Add to Online Accounts…"
 msgstr "Añadir a Cuentas en línea…"
 
-#: app/src/ui/contacts_prefs.rs:450
+#: app/src/ui/contacts_prefs.rs:462
 msgid "Add {account} to GNOME Online Accounts"
 msgstr "Añadir {account} a Cuentas en línea de GNOME"
 
-#: app/src/ui/contacts_prefs.rs:493
+#: app/src/ui/contacts_prefs.rs:505
 msgid "Not allowed when you signed in"
 msgstr "No permitido al iniciar sesión"
 
@@ -9005,23 +9005,39 @@ msgstr "Quitar bandera"
 msgid "Copied"
 msgstr "Copiado"
 
-#: app/src/ui/dav_edit.rs:24
+#: app/src/ui/dav_edit.rs:44
 msgid "Calendar (CalDAV) URL"
 msgstr "URL del calendario (CalDAV)"
 
-#: app/src/ui/dav_edit.rs:28
+#: app/src/ui/dav_edit.rs:45
+msgid "Calendar User Name"
+msgstr "Usuario del calendario"
+
+#: app/src/ui/dav_edit.rs:46
+msgid "Calendar Password"
+msgstr "Contraseña del calendario"
+
+#: app/src/ui/dav_edit.rs:51
 msgid "Contacts (CardDAV) URL"
 msgstr "URL de los contactos (CardDAV)"
 
-#: app/src/ui/dav_edit.rs:39
-msgid "Penguin Mail signs in to these with {account}'s password."
-msgstr "Penguin Mail inicia sesión en ellos con la contraseña de {account}."
+#: app/src/ui/dav_edit.rs:52
+msgid "Contacts User Name"
+msgstr "Usuario de los contactos"
 
-#: app/src/ui/dav_edit.rs:60
+#: app/src/ui/dav_edit.rs:53
+msgid "Contacts Password"
+msgstr "Contraseña de los contactos"
+
+#: app/src/ui/dav_edit.rs:63
+msgid "Leave a user name and password empty to sign in with {account}'s login."
+msgstr "Con el usuario y la contraseña vacíos, se inicia sesión con los datos de {account}."
+
+#: app/src/ui/dav_edit.rs:90
 msgid "Calendar and Contacts Servers"
 msgstr "Servidores de calendario y contactos"
 
-#: app/src/ui/dav_edit.rs:97
+#: app/src/ui/dav_edit.rs:142
 msgid "Could not use that server: {reason}"
 msgstr "No se ha podido usar ese servidor: {reason}"
 
@@ -14414,7 +14430,7 @@ msgstr ""
 msgid "The server could not be asked to let go of the message."
 msgstr "No se pudo pedir al servidor que liberara el mensaje."
 
-#: sync/src/passwords.rs:23
+#: sync/src/passwords.rs:24
 msgid "The keyring refused: {reason}"
 msgstr "El depósito de claves se ha negado: {reason}"
 
@@ -14476,7 +14492,11 @@ msgstr ""
 "No se han podido guardar algunos cambios de grupos. Actualiza los contactos "
 "antes de volver a intentarlo: {reason}"
 
-#: sync/src/services/finding.rs:374
+#: sync/src/services/finding.rs:408
+msgid "Enter the password for that user name."
+msgstr "Introduce la contraseña de ese usuario."
+
+#: sync/src/services/finding.rs:466
 msgid "Penguin Mail reaches calendar and contact servers over HTTPS only."
 msgstr ""
 "Penguin Mail solo accede a servidores de calendario y contactos por HTTPS."
@@ -15021,6 +15041,9 @@ msgstr "Marcar como correo deseado"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Mover a {folder}"
+
+#~ msgid "Penguin Mail signs in to these with {account}'s password."
+#~ msgstr "Penguin Mail inicia sesión en ellos con la contraseña de {account}."
 
 #~ msgid "This server keeps no colors for its mailboxes."
 #~ msgstr "Este servidor no guarda colores para sus buzones."
