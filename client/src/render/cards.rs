@@ -168,7 +168,7 @@ fn minutes_text(minutes: i64) -> String {
         (h, 0) => fill(&gettext("{hours} h"), &[("hours", &h.to_string())]),
         (h, m) => fill(
             &gettext("{hours} h {minutes} min"),
-            &[("hours", &h.to_string()), ("minutes", &m.to_string())],
+            &[("hours", &h.to_string()), ("minutes", &format!("{m:02}"))],
         ),
     }
 }
@@ -367,13 +367,21 @@ fn strip(tone: Tone, lead: &str, rest: &str) -> String {
     )
 }
 
-fn place_line(address: &str) -> String {
+fn place_line(address: &str, link: bool) -> String {
+    // A cancelled stay has nowhere left to go, so its map link goes.
+    let open = if link {
+        format!(
+            "<a href=\"{}\">{}</a>",
+            escape(&maps_url(address)),
+            escape(&gettext("Open Map"))
+        )
+    } else {
+        String::new()
+    };
     format!(
-        "<div class=\"bpl\">{}<span>{}</span><a href=\"{}\">{}</a></div>",
+        "<div class=\"bpl\">{}<span>{}</span>{open}</div>",
         svg("pin"),
-        escape(address),
-        escape(&maps_url(address)),
-        escape(&gettext("Open Map"))
+        escape(address)
     )
 }
 
@@ -668,7 +676,7 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
         ),
     );
     if let Some(address) = &s.place.address {
-        out.push_str(&place_line(address));
+        out.push_str(&place_line(address, !cancelled));
     }
     let mut cells = Vec::new();
     if let Some(code) = reference(b) {
@@ -951,7 +959,22 @@ fn step_name(step: Step) -> String {
     }
 }
 
-fn track(parcel: &Parcel, ctx: &Ctx) -> String {
+/// When a step was reached: "Today, 08:40" for today's, else "Tue 13".
+fn step_when(ms: i64, ctx: &Ctx) -> String {
+    let Some(at) = DateTime::from_timestamp(ms / 1000, 0) else {
+        return String::new();
+    };
+    let local = at.with_timezone(&chrono::Local);
+    if local.date_naive() == ctx.today {
+        return fill(
+            &gettext("Today, {time}"),
+            &[("time", &time_text(local.time()))],
+        );
+    }
+    loc(local.date_naive(), &gettext("%a %-d"))
+}
+
+fn track(parcel: &Parcel, ctx: &Ctx, placed: Option<NaiveDate>) -> String {
     let steps = [
         Step::Ordered,
         Step::Shipped,
@@ -1012,8 +1035,14 @@ fn track(parcel: &Parcel, ctx: &Ctx) -> String {
             .steps
             .iter()
             .find(|(s, _)| s == step)
-            .and_then(|(_, ms)| DateTime::from_timestamp(ms / 1000, 0))
-            .map(|d| short_day(d.date_naive()))
+            .map(|(_, ms)| step_when(*ms, ctx))
+            // The first step is when the order was placed, even before any
+            // parcel was announced.
+            .or_else(|| {
+                (*step == Step::Ordered)
+                    .then(|| placed.map(|d| loc(d, &gettext("%a %-d"))))
+                    .flatten()
+            })
             .unwrap_or_default();
         let name = step_name(*step);
         let _ = write!(
@@ -1104,7 +1133,7 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     let cancelled = b.state.cancelled();
     if !cancelled {
         for parcel in &o.parcels {
-            out.push_str(&track(parcel, ctx));
+            out.push_str(&track(parcel, ctx, o.placed.as_ref().and_then(date_of)));
         }
         if o.parcels.is_empty() {
             out.push_str(&track(
@@ -1118,6 +1147,7 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
                     steps: vec![],
                 },
                 ctx,
+                o.placed.as_ref().and_then(date_of),
             ));
         }
         let mut pills = Vec::new();
@@ -1127,12 +1157,11 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
             .as_ref()
             .or_else(|| o.parcels.iter().find_map(|p| p.track.as_ref()))
         {
-            pills.push(out_pill(
-                &gettext("Track Parcel"),
-                Some("truck"),
-                url,
-                Look::Primary,
-            ));
+            // As drawn, Track Parcel has no arrow.
+            pills.push(
+                out_pill(&gettext("Track Parcel"), Some("truck"), url, Look::Primary)
+                    .replace(&svg("external"), ""),
+            );
         }
         if let Some(url) = &b.links.order {
             pills.push(out_pill(
@@ -1204,12 +1233,24 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
     let several = j.hops.len() > 1;
     let mut out = String::new();
     if several {
-        let title = j
-            .hops
-            .iter()
-            .map(transport_title)
-            .collect::<Vec<_>>()
-            .join(" + ");
+        let title = {
+            let mut names: Vec<String> = Vec::new();
+            for (at, hop) in j.hops.iter().enumerate() {
+                // A second train of the same carrier is named by its number.
+                let same = at > 0 && hop.carrier == j.hops[at - 1].carrier;
+                names.push(match (same, &hop.number) {
+                    (true, Some(number)) => number.clone(),
+                    _ => transport_title(hop),
+                });
+            }
+            match names.as_slice() {
+                [first, second] => fill(
+                    &gettext("{first} and {second}"),
+                    &[("first", first), ("second", second)],
+                ),
+                _ => names.join(", "),
+            }
+        };
         let total = match (
             first.departs.at,
             j.hops
@@ -1334,12 +1375,11 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
             Look::Primary,
         )];
         if let Some(url) = &b.links.ticket {
-            pills.push(out_pill(
-                &gettext("Ticket"),
-                Some("ticket"),
-                url,
-                Look::Plain,
-            ));
+            // As drawn, this Ticket pill has no arrow.
+            pills.push(
+                out_pill(&gettext("Ticket"), Some("ticket"), url, Look::Plain)
+                    .replace(&svg("external"), ""),
+            );
         }
         if let Some(url) = &b.links.manage {
             pills.push(out_pill(&gettext("Manage Booking"), None, url, Look::Plain));
@@ -1354,10 +1394,10 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
 
 fn place_hero(label: &str, z: &Zoned, place: &str, first: &str) -> Hero {
     let big = date_of(z)
-        .map(|d| format!("{} {}", d.day(), loc(d, "%b")))
+        .map(|d| loc(d, &gettext("%a %-d %b")))
         .unwrap_or_default();
     let when = clock(z)
-        .map(|t| fill(&gettext(first), &[("time", &t)]))
+        .map(|t| fill(first, &[("time", &t)]))
         .unwrap_or_default();
     hero(label, big, &[&when, place])
 }
@@ -1392,7 +1432,7 @@ fn rental(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::RentalCar) -> Stri
         &gettext("Pick-up"),
         &c.pickup_at,
         c.pickup.address.as_deref().unwrap_or(&c.pickup.name),
-        "From {time}",
+        &gettext("From {time}"),
     );
     let mut cells = vec![pick];
     if let Some(z) = &c.dropoff_at {
@@ -1401,7 +1441,12 @@ fn rental(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::RentalCar) -> Stri
             .as_ref()
             .map(|p| p.address.clone().unwrap_or_else(|| p.name.clone()))
             .unwrap_or_default();
-        cells.push(place_hero(&gettext("Drop-off"), z, &place, "By {time}"));
+        cells.push(place_hero(
+            &gettext("Drop-off"),
+            z,
+            &place,
+            &gettext("By {time}"),
+        ));
     }
     out.push_str(&heroes(cells, false));
     let mut facts_row = Vec::new();
@@ -1445,7 +1490,11 @@ fn ride(card: &Card, ctx: &Ctx, r: &mailrs_domain::booking::Ride) -> String {
         image: None,
         title: r.service.clone(),
         sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
-        right: state_status(b),
+        right: if b.state == State::Confirmed {
+            status(Tone::Ok, &gettext("Booked"))
+        } else {
+            state_status(b)
+        },
     });
     out.push_str(&cancelled_strip(b, ""));
     let name = |p: &mailrs_domain::booking::Place| {
@@ -1531,7 +1580,7 @@ fn table(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Table) -> String {
     }
     out.push_str(&heroes(cells, false));
     if let Some(a) = &t.place.address {
-        out.push_str(&place_line(a));
+        out.push_str(&place_line(a, true));
     }
     out.push_str(&facts(
         reference(b)
@@ -1602,9 +1651,7 @@ fn ticket(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Ticket) -> String 
         ));
     }
     out.push_str(&heroes(cells, false));
-    if let Some(addr) = t.venue.as_ref().and_then(|v| v.address.clone()) {
-        out.push_str(&place_line(&addr));
-    }
+    // The drawing gives a ticket no address line; Directions does the work.
     let mut row = Vec::new();
     if let Some(s) = &t.section {
         row.push(fact(&gettext("Section"), s.clone()));
@@ -1676,7 +1723,7 @@ fn appointment(card: &Card, ctx: &Ctx, a: &mailrs_domain::booking::Appointment) 
         false,
     ));
     if let Some(addr) = a.place.as_ref().and_then(|p| p.address.clone()) {
-        out.push_str(&place_line(&addr));
+        out.push_str(&place_line(&addr, true));
     }
     out.push_str(&facts(
         reference(b)
@@ -1881,11 +1928,8 @@ fn code(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::Code) -> String {
     let mut out = head(&Head {
         glyph: "lock",
         image: None,
-        title: c.service.clone(),
-        sub: escape(&match &c.name {
-            Some(name) => format!("{} · {name}", gettext("One-time code")),
-            None => gettext("One-time code"),
-        }),
+        title: c.name.clone().unwrap_or_else(|| c.service.clone()),
+        sub: escape(&gettext("One-time code")),
         right: pill,
     });
     let expiry = c
@@ -1957,14 +2001,11 @@ fn alert(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::SignIn) -> String {
     let mut out = head(&Head {
         glyph: "shield",
         image: None,
-        title: s.service.clone(),
+        title: s.name.clone().unwrap_or_else(|| s.service.clone()),
         sub: escape(&format!(
-            "{}{}",
+            "{} · {}",
             gettext("New sign-in"),
-            s.name
-                .as_ref()
-                .map(|n| format!(" · {n}"))
-                .unwrap_or_default()
+            fill(&gettext("Signed by {domain}"), &[("domain", &b.key.sender)])
         )) + &changed_line(b, ctx),
         right: status(Tone::Warn, &gettext("New device")),
     });
@@ -2037,14 +2078,10 @@ fn link(card: &Card, ctx: &Ctx, l: &mailrs_domain::booking::AccountLink) -> Stri
     let mut out = head(&Head {
         glyph: "link",
         image: None,
-        title: l.service.clone(),
+        title: l.name.clone().unwrap_or_else(|| l.service.clone()),
         sub: escape(&format!(
-            "{sub} · {}{}",
-            fill(&gettext("Signed by {domain}"), &[("domain", &b.key.sender)]),
-            l.name
-                .as_ref()
-                .map(|n| format!(" · {n}"))
-                .unwrap_or_default()
+            "{sub} · {}",
+            fill(&gettext("Signed by {domain}"), &[("domain", &b.key.sender)])
         )),
         right: pill,
     });
@@ -2196,7 +2233,7 @@ const RULES: &str = "\
 .bc.ticket{--k:#a67600}.bc.appointment{--k:#6f8f1c}.bc.money{--k:#5c6b82}.bc.security{--k:#b0307a}.bc.deadline{--k:#e01b24}\
 .bc.assistant::before{background:repeating-linear-gradient(var(--k) 0 6px,transparent 6px 10px)}\
 .bc.cancelled::before{background:var(--f)}.bc.cancelled .bt{opacity:.45}\
-.bc.cancelled .bti,.bc.cancelled .bdn,.bc.cancelled .bnt{text-decoration:line-through;color:var(--d)}\
+.bc.cancelled .bti,.bc.cancelled .bdn,.bc.cancelled .bnt,.bc.cancelled .bdm b{text-decoration:line-through;color:var(--d)}\
 .bc .i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\
 .bc a{text-decoration:none;color:inherit}.bc a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}\
 .bc .num{font-feature-settings:\"tnum\"}\
@@ -2249,7 +2286,7 @@ const RULES: &str = "\
 .bnote{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:20px;font-weight:500;color:var(--d)}\
 .bfoot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--l2);color:var(--d);font-size:12.5px}\
 .rt{--s:36px;--m:22px;--g:27px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:var(--g);margin:calc(-.122 * var(--s) - 4px) 0 19px}\
-.rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 11px}\
+.rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 12px}\
 .re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
 .rc{font-size:var(--s);line-height:var(--s);font-weight:800;letter-spacing:.5px;overflow-wrap:anywhere}\
 .rtm,.re .chg{margin-top:calc(9.2px - .158 * var(--s));font-size:17px;line-height:22px;font-weight:700}.re .chg{font-weight:800}\
@@ -2264,8 +2301,8 @@ const RULES: &str = "\
 .rt:not(.s26):not(.s24) .rl .i{width:15px;height:15px}\
 .rt.s26 .rl .i,.rt.s24 .rl .i{fill:none;stroke:currentColor;width:16px;height:16px}\
 .bleg{box-sizing:border-box;margin-bottom:10px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
-.bleg>.bl{margin-bottom:0}.bleg .rt{margin-top:0}\
-.bdet{margin:0 -16px;padding:9px 16px 10px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;line-height:16px;font-weight:500}\
+.bleg>.bl{margin-bottom:0}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
+.bdet{margin:0 -16px;padding:6px 16px 7px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;line-height:16px;font-weight:500}\
 .bchg{position:relative;display:flex;justify-content:center;align-items:center;height:44px;margin:0}\
 .bchg::before{content:\"\";position:absolute;left:50%;top:0;bottom:0;border-left:2px dotted var(--l2)}\
 .bchg span{position:relative;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 14px 0 12px;border-radius:14px;background:var(--p);font-size:12.5px;font-weight:700}\
@@ -2290,7 +2327,7 @@ const RULES: &str = "\
 .bsteps i{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--v);border:2px solid var(--l2)}\
 .bsteps li.done i{background:var(--ok);border-color:var(--ok);color:var(--v)}.bsteps li.done i .i{width:10px;height:10px;stroke-width:2.6}\
 .bsteps b,.bsteps span{position:absolute;left:0;white-space:nowrap;transform:translateX(-50%)}\
-.bsteps b{top:17.7px;font-size:12.5px;line-height:16px;font-weight:600}.bsteps span{top:34.6px;font-size:11.5px;line-height:15px;font-weight:500;color:var(--d)}\
+.bsteps b{top:17.7px;font-size:12.5px;line-height:16px;font-weight:600;color:var(--d)}.bsteps span{top:34.6px;font-size:11.5px;line-height:15px;font-weight:500;color:var(--d)}\
 .bsteps li:first-child b,.bsteps li:first-child span{transform:translateX(-8px)}\
 .bsteps li:last-child b,.bsteps li:last-child span{transform:translateX(calc(-100% + 8px))}\
 .bsteps li.now{color:var(--t)}.bsteps li.now b{font-weight:800;color:var(--t)}\

@@ -286,7 +286,7 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 26,
             labels: &["INBOX"],
             text: "Your ride KR-5530 is booked.",
-            html: Some(r#"<html><body><p>Your driver will message you when he is outside.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TaxiReservation","reservationNumber":"KR-5530","provider":{"@type":"Organization","name":"Kombi Ride"},"pickupLocation":{"@type":"Place","name":"Rua Augusta 118, Lisbon"},"pickupTime":"{in:1}T06:15:00+00:00"}</script></body></html>"#),
+            html: Some(r#"<html><body><p>Your driver will message you when he is outside.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TaxiReservation","reservationNumber":"KR-5530","provider":{"@type":"Organization","name":"Kombi Ride"},"pickupLocation":{"@type":"Place","name":"Rua Augusta 118, Lisbon"},"dropoffLocation":{"@type":"Place","name":"Lisbon Airport, Terminal 1"},"pickupTime":"{in:1}T06:15:00+00:00"}</script></body></html>"#),
             ..PLAIN
         },
         Sample {
