@@ -408,6 +408,32 @@ or Streamable HTTP. With your Claude subscription, the tools reach Claude
 Code through the same bridge as the mail tools, and the asking holds there
 too.
 
+## Other AI apps
+
+Claude Desktop, Claude Code and other MCP apps on your computer can use
+your mail, calendar and contacts through Penguin Mail. It is off until you
+turn on **Let Other AI Apps Use Penguin Mail** on the AI page, which then
+shows the settings to paste into the app, with a copy button.
+
+With it on, such an app can list your accounts, list and search mail, read
+conversations and attachments, send mail (a reply or a forward too), archive,
+trash, flag, mark read or unread, label, mute and delete mail forever,
+read and change calendar events, answer invitations, and search, add, change
+and delete contacts. **Nothing asks first**, whatever Ask Before Acting says,
+and it acts as you. A message it sends can be undone for the Undo Send delay.
+It cannot attach a file from your disk, change settings, or reach anything
+outside those tools.
+
+The app starts `penguin-mail --mcp`, which relays to the running Penguin
+Mail over a socket in your own runtime folder (`$XDG_RUNTIME_DIR`), readable
+by you alone. There is no network listener. Penguin Mail has to be open, with
+its window, since the tools work through it. The log names each call and
+whether it worked, never its arguments.
+
+A message you receive can try to talk the AI app into acting. Turn this on
+only for apps you trust with your mail, and expect that anything the app
+can read, a hostile message may ask it to send.
+
 ## What it asks before doing
 
 By default, the assistant asks you before it:

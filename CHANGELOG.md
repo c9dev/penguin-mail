@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Let Claude Desktop, Claude Code and other MCP apps on your computer read, search, send, move, flag and delete mail, and read and change calendar events and contacts, by turning on Let Other AI Apps Use Penguin Mail on the AI page in Preferences and pasting the settings it shows. It is off until you turn it on, nothing asks first, and only programs you run can reach it.
 - Choose your own keyboard shortcuts in Preferences, on the new Keyboard page: press a row, press the key you want, and swap it with the shortcut that already has it. Start from Gmail's single-letter keys or Penguin Mail's, and reset everything with one button.
 - Show each message on one line, with the sender, subject, a dimmed preview and the date, by choosing Compact list density in Preferences. Hover the sender to see the address.
 - Let the message list fill the window and open a conversation at full width, with the back button or Escape returning to the list, by choosing Full Window Width for the list layout in Preferences.
