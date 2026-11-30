@@ -1701,7 +1701,9 @@ pub(super) fn deleted_words(contacts: &[Contact]) -> String {
         &gettext("Deleted {list}."),
         &[(
             "list",
-            &crate::protection::joined(&parts.iter().map(String::as_str).collect::<Vec<_>>()),
+            &mailrs_client::protection::joined(
+                &parts.iter().map(String::as_str).collect::<Vec<_>>(),
+            ),
         )],
     )
 }

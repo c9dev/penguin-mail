@@ -19,7 +19,6 @@ use mailrs_store::{accounts, labels, messages};
 use mailrs_sync::{History, MovedFrom};
 
 use crate::app::announce::announced;
-use crate::compose::Identity;
 use crate::core::Core;
 use crate::notify;
 use crate::permission::{Occasion, Permission};
@@ -29,6 +28,7 @@ use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
 use crate::ui::window::{MainWindow, Notice, Reveal};
 use crate::unread::{Ask, Counted, Counter, Unread};
+use mailrs_client::compose::Identity;
 use mailrs_sync::mailbox::Counts;
 
 const BLOCK_REMOTE_RULES: &str = r#"[
@@ -779,7 +779,7 @@ impl App {
             mail.as_ref()
                 .is_some_and(|mail| mail.is_masked(email) == Some(true))
         };
-        crate::compose::reply_addresses(&senders, original, delivered_to, masked)
+        mailrs_client::compose::reply_addresses(&senders, original, delivered_to, masked)
     }
 
     /// The dictionaries a composer for `account_id` should check against.
@@ -858,9 +858,9 @@ impl App {
                 else {
                     return;
                 };
-                let addresses: Vec<crate::compose::SendAsAddress> = addresses
+                let addresses: Vec<mailrs_client::compose::SendAsAddress> = addresses
                     .into_iter()
-                    .map(|a| crate::compose::SendAsAddress {
+                    .map(|a| mailrs_client::compose::SendAsAddress {
                         email: a.email,
                         name: a.name,
                         signature: a.signature,

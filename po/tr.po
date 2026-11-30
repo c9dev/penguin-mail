@@ -1075,57 +1075,57 @@ msgstr[1] "{count} okunmamış ileti"
 msgid "This file could not be read."
 msgstr "Bu dosya okunamadı."
 
-#: app/src/app/sending.rs:31
+#: app/src/app/sending.rs:33
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr "Bu hesap bağlı değil. Kenar çubuğundan durumunu kontrol edin."
 
-#: app/src/app/sending.rs:129 app/src/app/sending.rs:165
+#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
 msgid "Could not build the message: {reason}"
 msgstr "İleti oluşturulamadı: {reason}"
 
-#: app/src/app/sending.rs:186 app/src/app/sending.rs:238
+#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Şifrelenemediği için gönderilmedi: {reason}"
 
-#: app/src/app/sending.rs:239
+#: app/src/app/sending.rs:240
 msgid "Not signed, so not sent: {reason}"
 msgstr "İmzalanamadığı için gönderilmedi: {reason}"
 
-#: app/src/app/sending.rs:267 app/src/app/sending.rs:291
-#: app/src/app/sending.rs:296
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
+#: app/src/app/sending.rs:297
 msgid "Not sent: {reason}"
 msgstr "Gönderilmedi: {reason}"
 
-#: app/src/app/sending.rs:278
+#: app/src/app/sending.rs:279
 msgid "Message sent"
 msgstr "İleti gönderildi"
 
-#: app/src/app/sending.rs:286
+#: app/src/app/sending.rs:287
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Giden Kutusu'nda bekliyor. Mümkün olur olmaz gönderilecek."
 
-#: app/src/app/sending.rs:321 app/src/app/sending.rs:332
-#: app/src/app/sending.rs:345
+#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
+#: app/src/app/sending.rs:346
 msgid "Not scheduled: {reason}"
 msgstr "Zamanlanamadı: {reason}"
 
-#: app/src/app/sending.rs:338
+#: app/src/app/sending.rs:339
 msgid "Will send {when}"
 msgstr "Gönderileceği zaman: {when}"
 
-#: app/src/app/sending.rs:396
+#: app/src/app/sending.rs:397
 msgid "Sent {message}"
 msgstr "Gönderildi: {message}"
 
-#: app/src/app/sending.rs:405
+#: app/src/app/sending.rs:406
 msgid "Still in the Outbox: {message}"
 msgstr "Hâlâ Giden Kutusu'nda: {message}"
 
-#: app/src/app/sending.rs:509
+#: app/src/app/sending.rs:510
 msgid "your message"
 msgstr "iletiniz"
 
-#: app/src/app/sending.rs:511
+#: app/src/app/sending.rs:512
 msgid "“{subject}”"
 msgstr "“{subject}”"
 
@@ -2183,38 +2183,6 @@ msgstr "Odaklanmış"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail, açık pencere olmasa da eşitlemeyi sürdürür"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
-msgid "Add at least one recipient."
-msgstr "En az bir alıcı ekleyin."
-
-#: app/src/compose.rs:688
-msgid "“{address}” is not an email address."
-msgstr "“{address}” bir e-posta adresi değil."
-
-#: app/src/compose.rs:914 app/src/compose.rs:3575
-msgid "Choose a time in the future"
-msgstr "Gelecekte bir zaman seçin"
-
-#: app/src/compose.rs:1243
-msgid "On {date}, {sender} wrote:"
-msgstr "{date} tarihinde {sender} yazdı:"
-
-#: app/src/compose.rs:1249
-msgid "{sender} wrote:"
-msgstr "{sender} yazdı:"
-
-#: app/src/compose.rs:1528
-msgid "Penguin Mail could not put the message together."
-msgstr "Penguin Mail iletiyi oluşturamadı."
-
-#: app/src/compose.rs:1552
-msgid "The list did not give one address to write to."
-msgstr "Liste, yazılabilecek tek bir adres vermedi."
-
-#: app/src/compose/html_signature.rs:173
-msgid "[Signature picture]"
-msgstr "[İmza resmi]"
-
 #: app/src/contacts.rs:96
 msgid "from mail"
 msgstr "postadan"
@@ -2476,7 +2444,7 @@ msgstr ""
 "Snap anahtarlığınıza erişene kadar Penguin Mail oturum açma bilgilerini "
 "kaydedemez. Uçbirimde {command} çalıştırıp Penguin Mail'i yeniden başlatın."
 
-#: app/src/main.rs:96
+#: app/src/main.rs:92
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2498,15 +2466,15 @@ msgstr ""
 "  mailto:...     --compose mailto:... ile aynı\n"
 "  FILE.ics       etkinliklerini takvime eklemek için takvim dosyası aç"
 
-#: app/src/main.rs:318
+#: app/src/main.rs:314
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: bilinmeyen seçenek {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:595
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail Başlatılamadı"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:600 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Sorun Bildir"
 
@@ -3130,11 +3098,11 @@ msgstr ""
 "Bildirim gönderilmiş olabileceğinden Penguin Mail tekrar göndermeyecek: "
 "{reason}"
 
-#: app/src/open_thread/run/translation.rs:158
+#: app/src/open_thread/run/translation.rs:159
 msgid "The model sent nothing back to put in the message."
 msgstr "Model, iletiye eklenecek bir metin döndürmedi."
 
-#: app/src/open_thread/run/translation.rs:162
+#: app/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "Model bunu çeviremedi: {reason}"
 
@@ -3624,356 +3592,11 @@ msgstr "Etkinliklere eklenen dosyalar"
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account}, Penguin Mail'e şu izni vermedi: {missing}"
 
-#: app/src/pgp.rs:116
-msgid "Add a recipient whose key gpg holds."
-msgstr "gpg'de anahtarı bulunan bir alıcı ekleyin."
-
-#: app/src/pgp.rs:125
-msgid "gpg holds no key for {addresses}."
-msgstr "gpg'de {addresses} için anahtar yok."
-
-#: app/src/pgp.rs:142
-msgid "gpg holds no key for any of the addresses you send from."
-msgstr "gpg'de gönderim yaptığınız adreslerin hiçbiri için anahtar yok."
-
-#: app/src/pgp.rs:144
-msgid "gpg holds a key for {addresses}."
-msgstr "gpg'de {addresses} için anahtar var."
-
-#: app/src/pgp.rs:148
-msgid "gpg holds a key for {addresses}, and none for {without}."
-msgstr "gpg'de {addresses} için anahtar var, {without} için yok."
-
-#: app/src/pgp.rs:252
-msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
-msgstr ""
-"Bu bilgisayarda gpg yok. OpenPGP postalarını okumak veya göndermek için "
-"GnuPG kurun."
-
-#: app/src/pgp.rs:255 app/src/smime.rs:257
-msgid "Could not run {program}: {reason}"
-msgstr "{program} çalıştırılamadı: {reason}"
-
-#: app/src/pgp.rs:259 app/src/smime.rs:261
-msgid "Could not write a temporary file: {reason}"
-msgstr "Geçici dosya yazılamadı: {reason}"
-
-#: app/src/pgp.rs:263
-msgid "This message is encrypted to a key this computer does not hold."
-msgstr "Bu ileti, bu bilgisayarda bulunmayan bir anahtarla şifrelenmiş."
-
-#: app/src/pgp.rs:266
-msgid "gpg holds no secret key to sign as {address}."
-msgstr "gpg'de {address} olarak imzalamak için gizli anahtar yok."
-
-#: app/src/pgp.rs:270
-msgid "gpg holds no key it can encrypt to for {address}."
-msgstr "gpg'de {address} için şifreleme yapabilecek bir anahtar yok."
-
-#: app/src/pgp.rs:273
-msgid "This text holds no OpenPGP block."
-msgstr "Bu metinde OpenPGP bloğu yok."
-
-#: app/src/pgp.rs:274
-msgid "This file holds no OpenPGP key."
-msgstr "Bu dosyada OpenPGP anahtarı yok."
-
-#: app/src/pgp.rs:275 app/src/smime.rs:277
-msgid "This message is too large to open."
-msgstr "Bu ileti açılamayacak kadar büyük."
-
-#: app/src/pgp.rs:276
-msgid "gpg failed: {reason}"
-msgstr "gpg başarısız oldu: {reason}"
-
-#: app/src/protection.rs:123
-msgid "{smime} {pgp}"
-msgstr "{smime} {pgp}"
-
-#: app/src/protection.rs:136
-msgid "This computer has nothing to encrypt with."
-msgstr "Bu bilgisayarda şifreleme için kullanılabilecek bir şey yok."
-
-#: app/src/protection.rs:143
-msgid ""
-"S/MIME names every recipient inside an encrypted message, so a blind copy "
-"would not stay blind."
-msgstr ""
-"S/MIME, şifreli iletide tüm alıcıları adlandırır, bu yüzden gizli kopya "
-"gizli kalmaz."
-
-#: app/src/protection.rs:301
-msgid "Signed"
-msgstr "İmzalı"
-
-#: app/src/protection.rs:302
-msgid "Encrypted"
-msgstr "Şifreli"
-
-#: app/src/protection.rs:303
-msgid "Signed and encrypted"
-msgstr "İmzalı ve şifreli"
-
-#: app/src/protection.rs:312
-msgid "Encrypt this message to the recipients' keys"
-msgstr "Bu iletiyi alıcıların anahtarlarıyla şifrele"
-
-#: app/src/protection.rs:313
-msgid "Encrypt this message to the recipients' certificates"
-msgstr "Bu iletiyi alıcıların sertifikalarıyla şifrele"
-
-#: app/src/protection.rs:339
-msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
-msgstr "gpg'de anahtar, gpgsm'de güvenilir sertifika yok: {addresses}."
-
-#: app/src/protection.rs:347
-msgid "A message goes out under one standard or the other. {pgp} {smime}"
-msgstr "İleti bu iki standarttan biriyle gönderilir. {pgp} {smime}"
-
-#: app/src/protection.rs:612
-msgid ""
-"This key does not name {sender}, the address the message says it is from."
-msgstr ""
-"Bu anahtar, iletide gönderen olarak belirtilen {sender} adresini içermiyor."
-
-#: app/src/protection.rs:616
-msgid ""
-"This certificate does not name {sender}, the address the message says it is "
-"from."
-msgstr ""
-"Bu sertifika, iletide gönderen olarak belirtilen {sender} adresini içermiyor."
-
-#: app/src/protection.rs:625
-msgid "Signed by {signer}"
-msgstr "{signer} tarafından imzalı"
-
-#: app/src/protection.rs:631
-msgid "This message changed after it was signed"
-msgstr "Bu ileti imzalandıktan sonra değişmiş"
-
-#: app/src/protection.rs:633
-msgid "The signature of {signer} does not match what arrived."
-msgstr "{signer} imzası, gelen içerikle eşleşmiyor."
-
-#: app/src/protection.rs:640
-msgid "Signed by {signer}, whose key has expired"
-msgstr "Anahtarının süresi dolmuş olan {signer} tarafından imzalı"
-
-#: app/src/protection.rs:644
-msgid "The text is as it was written, and the key behind it ran out."
-msgstr "Metin yazıldığı gibi kalmış ancak imza anahtarının süresi dolmuş."
-
-#: app/src/protection.rs:650
-msgid "Signed by {signer}, whose certificate has run out"
-msgstr "Sertifikasının süresi dolmuş olan {signer} tarafından imzalı"
-
-#: app/src/protection.rs:654
-msgid ""
-"The text is as it was written, and the certificate behind it has expired."
-msgstr "Metin yazıldığı gibi kalmış ancak imza sertifikasının süresi dolmuş."
-
-#: app/src/protection.rs:660
-msgid "Signed by {signer}, who took this key back"
-msgstr "Bu anahtarı iptal etmiş olan {signer} tarafından imzalı"
-
-#: app/src/protection.rs:664
-msgid "The owner revoked it, so it says nothing about who wrote this."
-msgstr "Sahibi anahtarı iptal ettiğinden kimin yazdığını doğrulamaz."
-
-#: app/src/protection.rs:670
-msgid "Signed by {signer}, whose certificate was taken back"
-msgstr "Sertifikası iptal edilmiş olan {signer} tarafından imzalı"
-
-#: app/src/protection.rs:674
-msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Sertifikayı veren kuruluş onu iptal ettiğinden kimin yazdığını doğrulamaz."
-
-#: app/src/protection.rs:680
-msgid "Signed by {signer}, and the signature has run out"
-msgstr "{signer} tarafından imzalı, imzanın süresi dolmuş"
-
-#: app/src/protection.rs:684
-msgid "It carried a date to stop being good on, and that date has passed."
-msgstr "İmzanın geçerlilik tarihi geçmiş."
-
-#: app/src/protection.rs:689
-msgid "Signed by a key this computer does not hold"
-msgstr "Bu bilgisayarda bulunmayan bir anahtarla imzalı"
-
-#: app/src/protection.rs:691
-msgid "Nothing here can check it. Ask gpg for key {key}."
-msgstr "Burada imzayı doğrulayacak bir şey yok. gpg'den {key} anahtarını alın."
-
-#: app/src/protection.rs:698
-msgid "it names"
-msgstr "belirttiği"
-
-#: app/src/protection.rs:704
-msgid "Signed by a certificate this computer does not hold"
-msgstr "Bu bilgisayarda bulunmayan bir sertifikayla imzalı"
-
-#: app/src/protection.rs:706
-msgid ""
-"The message carried none either, so there is nothing here to check it "
-"against."
-msgstr ""
-"İletide de sertifika yok, bu yüzden burada karşılaştırılıp doğrulanamaz."
-
-#: app/src/protection.rs:712
-msgid "gpg could not check this signature"
-msgstr "gpg bu imzayı doğrulayamadı"
-
-#: app/src/protection.rs:717
-msgid "gpgsm could not check this signature"
-msgstr "gpgsm bu imzayı doğrulayamadı"
-
-#: app/src/protection.rs:740
-msgid "Encrypted, and signed by {signer}"
-msgstr "Şifreli ve {signer} tarafından imzalı"
-
-#: app/src/protection.rs:749
-msgid "Encrypted. {what}"
-msgstr "Şifreli. {what}"
-
-#: app/src/protection.rs:755
-msgid "This message arrived encrypted"
-msgstr "Bu ileti şifreli geldi"
-
-#: app/src/protection.rs:757
-msgid "Nobody signed it, so it says nothing about who sent it."
-msgstr "Kimse imzalamadığından kimin gönderdiğini doğrulamaz."
-
-#: app/src/protection.rs:765
-msgid "{detail} {files}"
-msgstr "{detail} {files}"
-
-#: app/src/protection.rs:779
-msgid "This message is encrypted to a key you do not hold"
-msgstr "Bu ileti, sizde bulunmayan bir anahtarla şifrelenmiş"
-
-#: app/src/protection.rs:781
-msgid "Whoever sent it used a key gpg has no secret half of."
-msgstr "Gönderen, gpg'de gizli kısmı bulunmayan bir anahtar kullanmış."
-
-#: app/src/protection.rs:786
-msgid "This message is encrypted to a certificate you do not hold"
-msgstr "Bu ileti, sizde bulunmayan bir sertifikayla şifrelenmiş"
-
-#: app/src/protection.rs:788
-msgid "Whoever sent it used a certificate gpgsm has no secret key for."
-msgstr "Gönderen, gpgsm'de gizli anahtarı bulunmayan bir sertifika kullanmış."
-
-#: app/src/protection.rs:794
-msgid "This message says it is OpenPGP and is not"
-msgstr "Bu ileti OpenPGP olduğunu belirtiyor ancak öyle değil"
-
-#: app/src/protection.rs:795
-msgid "This message says it is S/MIME and is not"
-msgstr "Bu ileti S/MIME olduğunu belirtiyor ancak öyle değil"
-
-#: app/src/protection.rs:798
-msgid "Its parts are not where a signed or encrypted message keeps them."
-msgstr ""
-"Bölümleri, imzalı veya şifreli bir iletide olmaları gereken yerlerde değil."
-
-#: app/src/protection.rs:803
-msgid "This message is too large to open"
-msgstr "Bu ileti açılamayacak kadar büyük"
-
-#: app/src/protection.rs:805
-msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
-msgstr "Açıldığında {size} MB'ı aştığı için Penguin Mail okumayı durdurdu."
-
-#: app/src/protection.rs:812
-msgid "gpg could not open this message"
-msgstr "gpg bu iletiyi açamadı"
-
-#: app/src/protection.rs:813
-msgid "gpgsm could not open this message"
-msgstr "gpgsm bu iletiyi açamadı"
-
-#: app/src/protection.rs:826
-msgid "You marked this key as one not to trust."
-msgstr "Bu anahtarı güvenilmez olarak işaretlediniz."
-
-#: app/src/protection.rs:827
-msgid "This is one of your own keys."
-msgstr "Bu, kendi anahtarlarınızdan biri."
-
-#: app/src/protection.rs:828
-msgid "You have vouched for this key."
-msgstr "Bu anahtarın doğruluğunu onayladınız."
-
-#: app/src/protection.rs:830
-msgid ""
-"Only people you partly trust have vouched for this key, so it is not fully "
-"checked."
-msgstr ""
-"Bu anahtarı yalnızca kısmen güvendiğiniz kişiler onayladığı için tam olarak "
-"doğrulanmış değil."
-
-#: app/src/protection.rs:833
-msgid "Nobody has vouched for this key, so it names no one."
-msgstr "Bu anahtarı kimse onaylamadığı için kime ait olduğu doğrulanamaz."
-
-#: app/src/protection.rs:836
-msgid ""
-"Its certificate leads back to an authority you trust, but this computer "
-"could not check whether it was revoked."
-msgstr ""
-"Sertifika güvendiğiniz bir yetkiliye dayanıyor, ancak bu bilgisayar iptal "
-"edilip edilmediğini kontrol edemedi."
-
-#: app/src/protection.rs:840
-msgid "Its certificate leads back to an authority you trust."
-msgstr "Sertifika güvendiğiniz bir yetkiliye dayanıyor."
-
-#: app/src/protection.rs:843
-msgid "Its certificate leads back to nobody you trust, so it names no one."
-msgstr ""
-"Sertifika güvendiğiniz bir yetkiliye dayanmadığından kime ait olduğu "
-"doğrulanamaz."
-
-#: app/src/protection.rs:846
-msgid "Nothing here says who that certificate belongs to."
-msgstr "Buradaki bilgiler bu sertifikanın kime ait olduğunu göstermiyor."
-
-#: app/src/protection.rs:882
-msgid "key {key}"
-msgstr "{key} anahtarı"
-
-#: app/src/protection.rs:885
-msgid "a key gpg would not name"
-msgstr "gpg'nin adlandırmadığı bir anahtar"
-
-#: app/src/protection.rs:886
-msgid "a certificate gpgsm would not name"
-msgstr "gpgsm'nin adlandırmadığı bir sertifika"
-
-#: app/src/protection.rs:897
-msgid "It carries a file, kept in this window only."
-msgstr "Yalnızca bu pencerede tutulan bir dosya içeriyor."
-
-#: app/src/protection.rs:899
-msgid "It carries {count} file, kept in this window only."
-msgid_plural "It carries {count} files, kept in this window only."
-msgstr[0] "Yalnızca bu pencerede tutulan {count} dosya içeriyor."
-msgstr[1] "Yalnızca bu pencerede tutulan {count} dosya içeriyor."
-
-#: app/src/protection.rs:929
-msgid "{names} or {last}"
-msgstr "{names} veya {last}"
-
-#: app/src/protection.rs:941
-msgid "{names} and {last}"
-msgstr "{names} ve {last}"
-
-#: app/src/protection/draft.rs:96 app/src/protection/draft.rs:173
+#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "Taslak kaydedilmedi: {reason}"
 
-#: app/src/protection/draft.rs:128
+#: app/src/protection/saving.rs:63
 msgid ""
 "Draft not saved. An encrypted message waits in Drafts encrypted to your own "
 "key, and this computer holds no key or certificate for {address}."
@@ -3982,16 +3605,16 @@ msgstr ""
 "şifrelenmiş olarak bekler, ancak bu bilgisayarda {address} için anahtar veya "
 "sertifika yok."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
-#: app/src/ui/composer/mod.rs:2371
+#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
+#: app/src/ui/composer/mod.rs:2375
 msgid "That account is not connected."
 msgstr "Bu hesap bağlı değil."
 
-#: app/src/protection/draft.rs:165 app/src/ui/vacation.rs:182
+#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
 msgid "Could not save: {reason}"
 msgstr "Kaydedilemedi: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
 #: app/src/ui/window.rs:3123
 msgid "Could not open the draft: {reason}"
 msgstr "Taslak açılamadı: {reason}"
@@ -4222,7 +3845,7 @@ msgstr "Sunucuda"
 
 #: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
 #: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
 msgid "Off"
 msgstr "Kapalı"
 
@@ -4468,145 +4091,6 @@ msgstr "1 GB"
 msgid "4 GB"
 msgstr "4 GB"
 
-#: app/src/smime.rs:92
-msgid "Add a recipient whose certificate gpgsm trusts."
-msgstr "gpgsm'nin sertifikasına güvendiği bir alıcı ekleyin."
-
-#: app/src/smime.rs:102
-msgid ""
-"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
-"arrived in mail does not count."
-msgstr ""
-"gpgsm'de {addresses} için güvenilir sertifika yok. Yalnızca postayla gelen "
-"bir sertifika yeterli değildir."
-
-#: app/src/smime.rs:122
-msgid "gpgsm holds no certificate for any of the addresses you send from."
-msgstr "gpgsm'de gönderim yaptığınız adreslerin hiçbiri için sertifika yok."
-
-#: app/src/smime.rs:124
-msgid "gpgsm holds a certificate for {addresses}."
-msgstr "gpgsm'de {addresses} için sertifika var."
-
-#: app/src/smime.rs:128
-msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
-msgstr "gpgsm'de {addresses} için sertifika var, {without} için yok."
-
-#: app/src/smime.rs:254
-msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
-msgstr ""
-"Bu bilgisayarda gpgsm yok. S/MIME postalarını okumak veya göndermek için "
-"GnuPG kurun."
-
-#: app/src/smime.rs:265
-msgid "This message is encrypted to a certificate this computer does not hold."
-msgstr "Bu ileti, bu bilgisayarda bulunmayan bir sertifikayla şifrelenmiş."
-
-#: app/src/smime.rs:268
-msgid "gpgsm holds no secret key to sign as {address}."
-msgstr "gpgsm'de {address} olarak imzalamak için gizli anahtar yok."
-
-#: app/src/smime.rs:272
-msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
-msgstr "gpgsm'de {address} için şifreleme yapabilecek güvenilir sertifika yok."
-
-#: app/src/smime.rs:275
-msgid "This part holds no S/MIME data."
-msgstr "Bu bölümde S/MIME verisi yok."
-
-#: app/src/smime.rs:276
-msgid "This file holds no certificate."
-msgstr "Bu dosyada sertifika yok."
-
-#: app/src/smime.rs:279
-msgid "That passphrase does not open this file. Nothing was imported."
-msgstr "Bu parola dosyayı açmıyor. Hiçbir şey içe aktarılmadı."
-
-#: app/src/smime.rs:282
-msgid ""
-"The file needs its passphrase, and none was given. Nothing was imported."
-msgstr ""
-"Dosyanın parolası gerekiyor ancak girilmedi. Hiçbir şey içe aktarılmadı."
-
-#: app/src/smime.rs:285
-msgid "gpgsm failed: {reason}"
-msgstr "gpgsm başarısız oldu: {reason}"
-
-#: app/src/translation.rs:76
-msgid "Russian"
-msgstr "Rusça"
-
-#: app/src/translation.rs:77
-msgid "Czech"
-msgstr "Çekçe"
-
-#: app/src/translation.rs:78
-msgid "Portuguese"
-msgstr "Portekizce"
-
-#: app/src/translation.rs:79
-msgid "Spanish"
-msgstr "İspanyolca"
-
-#: app/src/translation.rs:80
-msgid "French"
-msgstr "Fransızca"
-
-#: app/src/translation.rs:81
-msgid "German"
-msgstr "Almanca"
-
-#: app/src/translation.rs:82
-msgid "Italian"
-msgstr "İtalyanca"
-
-#: app/src/translation.rs:83
-msgid "Dutch"
-msgstr "Felemenkçe"
-
-#: app/src/translation.rs:84
-msgid "Greek"
-msgstr "Yunanca"
-
-#: app/src/translation.rs:85
-msgid "Hebrew"
-msgstr "İbranice"
-
-#: app/src/translation.rs:86
-msgid "Japanese"
-msgstr "Japonca"
-
-#: app/src/translation.rs:87
-msgid "Korean"
-msgstr "Korece"
-
-#: app/src/translation.rs:88
-msgid "Chinese"
-msgstr "Çince"
-
-#: app/src/translation.rs:89
-msgid "English"
-msgstr "İngilizce"
-
-#: app/src/translation.rs:965
-msgid "The message goes to {host}, for {model} to read."
-msgstr "İleti, {model} tarafından okunmak üzere {host} sunucusuna gider."
-
-#: app/src/translation.rs:969
-msgid "The message goes to {model} on this computer and no further."
-msgstr "İleti, bu bilgisayardaki {model} modeline gider ve buradan çıkmaz."
-
-#: app/src/translation.rs:974
-msgid "The message goes to Anthropic, for {model} to read."
-msgstr "İleti, {model} tarafından okunmak üzere Anthropic'e gider."
-
-#: app/src/translation.rs:978
-msgid ""
-"The message goes to Anthropic, for Claude to read through your subscription."
-msgstr ""
-"İleti, aboneliğiniz üzerinden Claude tarafından okunmak üzere Anthropic'e "
-"gider."
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Okunmamış posta yok"
@@ -4626,7 +4110,7 @@ msgid "Open Penguin Mail"
 msgstr "Penguin Mail'i Aç"
 
 #: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
@@ -4647,7 +4131,7 @@ msgstr "{version} Sürümündeki Yenilikler"
 
 #: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Güncellemeleri Kontrol Et"
 
@@ -4832,8 +4316,8 @@ msgstr "Bağlantıyı Kopyala"
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
-#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
+#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -4998,7 +4482,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail indirdiği tüm iletileri bu bilgisayarda tutar."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1626
 msgid "Days"
 msgstr "Gün"
 
@@ -5243,7 +4727,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Gönder"
@@ -5405,7 +4889,7 @@ msgid "No models found."
 msgstr "Model bulunamadı."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2529
+#: app/src/ui/composer/mod.rs:2533
 msgid "Remove {file}"
 msgstr "{file} dosyasını kaldır"
 
@@ -5446,7 +4930,7 @@ msgid "Edit {server}"
 msgstr "{server} düzenle"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5490,7 +4974,7 @@ msgstr ""
 "erişir."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Ad"
@@ -5526,7 +5010,7 @@ msgstr "Sına"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -6026,7 +5510,7 @@ msgstr "İptal Edildi"
 msgid "Tentative"
 msgstr "Kesin Değil"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1426
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6140,11 +5624,11 @@ msgstr "Bitiş tarihi"
 msgid "End time"
 msgstr "Bitiş saati"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
 msgid "Starts"
 msgstr "Başlangıç"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
 msgid "Ends"
 msgstr "Bitiş"
 
@@ -6819,8 +6303,8 @@ msgid "All-day"
 msgstr "Tüm gün"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
+#: app/src/ui/preferences.rs:1634
 msgid "%a"
 msgstr "%a"
 
@@ -7345,12 +6829,12 @@ msgstr "Okundu Bildirimi İste"
 msgid "Choose a Time…"
 msgstr "Zaman Seç…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "Daha Sonra Gönder"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1715
 msgid "Send (Ctrl+Enter)"
 msgstr "Gönder (Ctrl+Enter)"
 
@@ -7457,271 +6941,271 @@ msgstr "Alıntılanan metin kaldırıldı"
 msgid "Forwarded message removed"
 msgstr "Yönlendirilen ileti kaldırıldı"
 
-#: app/src/ui/composer/mod.rs:1605
+#: app/src/ui/composer/mod.rs:1608
 msgid "Sending from {address}"
 msgstr "Gönderen: {address}"
 
-#: app/src/ui/composer/mod.rs:1611
+#: app/src/ui/composer/mod.rs:1614
 msgid "Could not make a masked address: {reason}"
 msgstr "Maskeli adres oluşturulamadı: {reason}"
 
-#: app/src/ui/composer/mod.rs:1675
+#: app/src/ui/composer/mod.rs:1679
 msgid "Scheduled to send {when}"
 msgstr "Gönderim zamanı: {when}"
 
-#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
+#: app/src/ui/composer/mod.rs:1703 app/src/ui/composer/mod.rs:2204
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Bir gönderen seçip izin verilen bir adres soneki girin."
 
-#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1878 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "Göndermeyi İptal Et"
 
-#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2077 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
-#: app/src/ui/composer/mod.rs:2125
+#: app/src/ui/composer/mod.rs:2129
 msgid "Attachment Missing?"
 msgstr "Ek Eksik mi?"
 
-#: app/src/ui/composer/mod.rs:2127
+#: app/src/ui/composer/mod.rs:2131
 msgid "The message says “{sentence}” and carries no file."
 msgstr "İleti “{sentence}” diyor ancak dosya içermiyor."
 
-#: app/src/ui/composer/mod.rs:2132
+#: app/src/ui/composer/mod.rs:2136
 msgid "Add Attachment"
 msgstr "Ek Ekle"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2137
 msgid "Send Anyway"
 msgstr "Yine de Gönder"
 
-#: app/src/ui/composer/mod.rs:2155
+#: app/src/ui/composer/mod.rs:2159
 msgid "Send Without Encryption?"
 msgstr "Şifrelemeden Gönderilsin mi?"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2161
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Bu iletinin şifreli gönderilmesi istendi ancak şifrelenemiyor. {reason}"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2167
 msgid "Send Readable"
 msgstr "Okunabilir Gönder"
 
-#: app/src/ui/composer/mod.rs:2179
+#: app/src/ui/composer/mod.rs:2183
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail, sistem tepsisinde olsa bile çalışırken bu saatte gönderir."
 
-#: app/src/ui/composer/mod.rs:2180
+#: app/src/ui/composer/mod.rs:2184
 msgid "Schedule"
 msgstr "Zamanla"
 
-#: app/src/ui/composer/mod.rs:2284
+#: app/src/ui/composer/mod.rs:2288
 msgid "Draft saved, encrypted to your own key"
 msgstr "Taslak, kendi anahtarınızla şifrelenerek kaydedildi"
 
-#: app/src/ui/composer/mod.rs:2286
+#: app/src/ui/composer/mod.rs:2290
 msgid "Draft saved"
 msgstr "Taslak kaydedildi"
 
-#: app/src/ui/composer/mod.rs:2380
+#: app/src/ui/composer/mod.rs:2384
 msgid "Save as Draft?"
 msgstr "Taslak Olarak Kaydedilsin mi?"
 
-#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Vazgeç"
 
-#: app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:2390
 msgid "Save Draft"
 msgstr "Taslağı Kaydet"
 
-#: app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2432
 msgid "Attach Files"
 msgstr "Dosya Ekle"
 
-#: app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:2471
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2472
+#: app/src/ui/composer/mod.rs:2476
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} ek"
 msgstr[1] "{count} ek"
 
-#: app/src/ui/composer/mod.rs:2513
+#: app/src/ui/composer/mod.rs:2517
 msgid "Open {file}"
 msgstr "{file} Dosyasını Aç"
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2570
 msgid "Bold (Ctrl+B)"
 msgstr "Kalın (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2567
+#: app/src/ui/composer/mod.rs:2571
 msgid "Italic (Ctrl+I)"
 msgstr "İtalik (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2574
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Üstü Çizili (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2573
+#: app/src/ui/composer/mod.rs:2577
 msgid "Code (Ctrl+E)"
 msgstr "Kod (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2614
 msgid "Link (Ctrl+K)"
 msgstr "Bağlantı (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2620
+#: app/src/ui/composer/mod.rs:2624
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Madde İşaretli Liste (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2629
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Numaralı Liste (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2634
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Alıntı (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2654
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Resim Ekle (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2660
+#: app/src/ui/composer/mod.rs:2664
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2665
 msgid "Heading 1"
 msgstr "Başlık 1"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 2"
 msgstr "Başlık 2"
 
-#: app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 3"
 msgstr "Başlık 3"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Code Block"
 msgstr "Kod Bloğu"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown'ı Biçimlendirmeye Dönüştür"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2686
 msgid "Clear Formatting"
 msgstr "Biçimlendirmeyi Temizle"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2692
 msgid "Write in Markdown"
 msgstr "Markdown ile Yaz"
 
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
 msgid "More Formatting"
 msgstr "Diğer Biçimlendirmeler"
 
-#: app/src/ui/composer/mod.rs:2743
+#: app/src/ui/composer/mod.rs:2747
 msgid "Add a Link"
 msgstr "Bağlantı Ekle"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2753
 msgid "Text"
 msgstr "Metin"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2765
 msgid "Add Link"
 msgstr "Bağlantı Ekle"
 
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2801
 msgid "Markdown formatted"
 msgstr "Markdown biçimlendirildi"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2920
 msgid "Pasted as rich text"
 msgstr "Zengin metin olarak yapıştırıldı"
 
-#: app/src/ui/composer/mod.rs:2917
+#: app/src/ui/composer/mod.rs:2921
 msgid "Paste as Plain Text"
 msgstr "Düz Metin Olarak Yapıştır"
 
-#: app/src/ui/composer/mod.rs:2951
+#: app/src/ui/composer/mod.rs:2955
 msgid "Editing as Markdown"
 msgstr "Markdown olarak düzenleniyor"
 
-#: app/src/ui/composer/mod.rs:2987
+#: app/src/ui/composer/mod.rs:2991
 msgid "Images"
 msgstr "Resimler"
 
-#: app/src/ui/composer/mod.rs:2992
+#: app/src/ui/composer/mod.rs:2996
 msgid "Insert Image"
 msgstr "Resim Ekle"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3043
 msgid "Could not read the file: {reason}"
 msgstr "Dosya okunamadı: {reason}"
 
-#: app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3125
 msgid "No Templates Yet"
 msgstr "Henüz Şablon Yok"
 
-#: app/src/ui/composer/mod.rs:3171
+#: app/src/ui/composer/mod.rs:3175
 msgid "Save as Template"
 msgstr "Şablon Olarak Kaydet"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3177
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} gibi yer tutucular her kullanımda doldurulur."
 
-#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Şablona bir ad verin"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3213
 msgid "Template saved"
 msgstr "Şablon kaydedildi"
 
-#: app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3216
 msgid "Template not saved: {reason}"
 msgstr "Şablon kaydedilmedi: {reason}"
 
-#: app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3339
 msgid "This looks like Markdown"
 msgstr "Bu metin Markdown gibi görünüyor"
 
-#: app/src/ui/composer/mod.rs:3341
+#: app/src/ui/composer/mod.rs:3345
 msgid "Format"
 msgstr "Biçimlendir"
 
-#: app/src/ui/composer/mod.rs:3342
+#: app/src/ui/composer/mod.rs:3346
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown'ı zengin metne dönüştür"
 
-#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
+#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
 msgid "Dismiss"
 msgstr "Kapat"
 
-#: app/src/ui/composer/mod.rs:3435
+#: app/src/ui/composer/mod.rs:3439
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "Taslak bu bilgisayarda tutulur. Daha sonra burada tamamlayabilirsiniz."
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Taslak {provider} üzerinde tutulur. Daha sonra herhangi bir cihazda "
 "tamamlayabilirsiniz."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3447
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -10242,17 +9726,17 @@ msgstr "Mümkün Olduğunda Şifrele"
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Tüm alıcıların anahtarı veya sertifikası olduğunda Şifrele'yi aç"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:968
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg'ye sorulamadı: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:987
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm'ye sorulamadı: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:997
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10266,7 +9750,7 @@ msgstr[1] ""
 "Penguin Mail, anahtarlarınızı tutan ve parolanızı kendisi soran {programs} "
 "üzerinden imzalar ve şifreler."
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1021
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10276,7 +9760,7 @@ msgstr ""
 "veya hunspell-pt-pt gibi bir Hunspell sözlüğü kurup ileti düzenleyicisini "
 "yeniden açın."
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1034
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10285,69 +9769,69 @@ msgstr ""
 "sözlüğün .aff ve .dic dosyalarını {folder} klasörüne koyup ileti "
 "düzenleyicisini yeniden açın."
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1055 app/src/ui/preferences.rs:1064
 msgid "Spelling"
 msgstr "Yazım Denetimi"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1066
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr "Her hesabın yazım denetimi dili. Kurulu sözlükler: {languages}."
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1078
 msgid "System: {language}"
 msgstr "Sistem: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "All Installed Languages"
 msgstr "Kurulu Tüm Diller"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1136
 msgid "Sync"
 msgstr "Eşitleme"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1144
 msgid "Checking"
 msgstr "Kontrol"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1150
 msgid "Check for New Mail"
 msgstr "Yeni Postaları Kontrol Et"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1159
 msgid "Storage"
 msgstr "Depolama"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1167
 msgid "Keep Mail on This Computer For"
 msgstr "Bu Bilgisayarda Posta Saklama Süresi"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1188
 msgid "Message text kept for opening offline"
 msgstr "Çevrimdışı açmak için saklanan ileti metni"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1191
 msgid "Message Cache"
 msgstr "İleti Önbelleği"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1200
 msgid "100 messages"
 msgstr "100 ileti"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1201
 msgid "300 messages"
 msgstr "300 ileti"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "1,000 messages"
 msgstr "1.000 ileti"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1206
 msgid "Download Recent Inbox Messages"
 msgstr "Gelen Kutusundaki Son İletileri İndir"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1207
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10355,121 +9839,121 @@ msgstr ""
 "Daha hızlı açmak ve çevrimdışı okumak için her hesaptaki ileti metnini "
 "indirir. Ekler ve uzak görseller indirilmez."
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1234
 msgid "Startup"
 msgstr "Başlangıç"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1237
 msgid "Start in the Tray at Login"
 msgstr "Oturum Açıldığında Sistem Tepsisinde Başlat"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1252
 msgid "Not available in demo mode"
 msgstr "Demo kipinde kullanılamaz"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "Günde bir kez yeni sürüm ara"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
 msgstr "{used} / {limit}"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Full"
 msgstr "{amount} · Dolu"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1315
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Neredeyse dolu"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "Senders Who May Load Images"
 msgstr "Resim Yükleyebilen Gönderenler"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1328 app/src/ui/preferences.rs:1337
 msgid "Nobody yet"
 msgstr "Henüz kimse yok"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1339
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} gönderen"
 msgstr[1] "{count} gönderen"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1349
 msgid "Anyone at this domain"
 msgstr "Bu alan adındaki herkes"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1351
 msgid "This address"
 msgstr "Bu adres"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1356
 msgid "Stop Loading Images from This Sender"
 msgstr "Bu Gönderenin Resimlerini Yüklemeyi Durdur"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1363
 msgid "Stop loading images from {sender}"
 msgstr "{sender} göndericisinden resim yüklemeyi durdur"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1439
 msgid "Monday to Friday"
 msgstr "Pazartesiden Cumaya"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Every day of the week"
 msgstr "Haftanın her günü"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid "No days"
 msgstr "Hiçbir gün"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1448
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1451
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1514
 msgid "Time Format"
 msgstr "Saat Biçimi"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1518
 msgid "Automatic follows the system clock format"
 msgstr "Otomatik, sistemin saat biçimini izler"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1532
 msgid "Week Starts On"
 msgstr "Haftanın İlk Günü"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1537
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "Otomatik, yerel ayarın haftanın ilk gününü izler"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1551
 msgid "Working Hours"
 msgstr "Çalışma Saatleri"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1570
 msgid "Hours"
 msgstr "Saatler"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1621
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1644
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1679
 msgid "Show Only Subscribed Folders"
 msgstr "Yalnızca Abone Olunan Klasörleri Göster"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1681
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10477,31 +9961,31 @@ msgstr ""
 "Abone olmadığınız klasörler kenar çubuğunda görünmez. Bunları hesabın "
 "menüsündeki Klasörleri Yönet bölümünden seçin."
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1725
 msgid "Could not change the folders: {reason}"
 msgstr "Klasörler değiştirilemedi: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1769
 msgid "Never Translate"
 msgstr "Asla Çevirme"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1771
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Bu dillerdeki iletiler için çeviri önerilmez"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Follow System"
 msgstr "Sistemi İzle"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1804
 msgid "Language"
 msgstr "Dil"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1805
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail yeni dili yeniden başlatıldıktan sonra gösterir"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "İmza yok"
 
@@ -13036,7 +12520,7 @@ msgstr "Depolamayı İncele"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Depolama Uyarısını Sonraki Başlatmaya Kadar Gizle"
 
-#: app/src/ui/window/thread.rs:643
+#: app/src/ui/window/thread.rs:646
 msgid "The account is not connected yet."
 msgstr "Hesap henüz bağlı değil."
 
@@ -13338,6 +12822,38 @@ msgstr "Henüz yanıt yok"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
+#: client/src/compose.rs:694 client/src/compose.rs:3584
+msgid "Add at least one recipient."
+msgstr "En az bir alıcı ekleyin."
+
+#: client/src/compose.rs:703
+msgid "“{address}” is not an email address."
+msgstr "“{address}” bir e-posta adresi değil."
+
+#: client/src/compose.rs:929 client/src/compose.rs:3590
+msgid "Choose a time in the future"
+msgstr "Gelecekte bir zaman seçin"
+
+#: client/src/compose.rs:1258
+msgid "On {date}, {sender} wrote:"
+msgstr "{date} tarihinde {sender} yazdı:"
+
+#: client/src/compose.rs:1264
+msgid "{sender} wrote:"
+msgstr "{sender} yazdı:"
+
+#: client/src/compose.rs:1543
+msgid "Penguin Mail could not put the message together."
+msgstr "Penguin Mail iletiyi oluşturamadı."
+
+#: client/src/compose.rs:1567
+msgid "The list did not give one address to write to."
+msgstr "Liste, yazılabilecek tek bir adres vermedi."
+
+#: client/src/compose/html_signature.rs:173
+msgid "[Signature picture]"
+msgstr "[İmza resmi]"
+
 #: client/src/format.rs:41 client/src/format.rs:232
 msgid "Yesterday"
 msgstr "Dün"
@@ -13441,6 +12957,351 @@ msgstr "Arduvaz"
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language} ({country})"
+
+#: client/src/pgp.rs:116
+msgid "Add a recipient whose key gpg holds."
+msgstr "gpg'de anahtarı bulunan bir alıcı ekleyin."
+
+#: client/src/pgp.rs:125
+msgid "gpg holds no key for {addresses}."
+msgstr "gpg'de {addresses} için anahtar yok."
+
+#: client/src/pgp.rs:142
+msgid "gpg holds no key for any of the addresses you send from."
+msgstr "gpg'de gönderim yaptığınız adreslerin hiçbiri için anahtar yok."
+
+#: client/src/pgp.rs:144
+msgid "gpg holds a key for {addresses}."
+msgstr "gpg'de {addresses} için anahtar var."
+
+#: client/src/pgp.rs:148
+msgid "gpg holds a key for {addresses}, and none for {without}."
+msgstr "gpg'de {addresses} için anahtar var, {without} için yok."
+
+#: client/src/pgp.rs:252
+msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
+msgstr ""
+"Bu bilgisayarda gpg yok. OpenPGP postalarını okumak veya göndermek için "
+"GnuPG kurun."
+
+#: client/src/pgp.rs:255
+msgid "Could not run {program}: {reason}"
+msgstr "{program} çalıştırılamadı: {reason}"
+
+#: client/src/pgp.rs:259
+msgid "Could not write a temporary file: {reason}"
+msgstr "Geçici dosya yazılamadı: {reason}"
+
+#: client/src/pgp.rs:263
+msgid "This message is encrypted to a key this computer does not hold."
+msgstr "Bu ileti, bu bilgisayarda bulunmayan bir anahtarla şifrelenmiş."
+
+#: client/src/pgp.rs:266
+msgid "gpg holds no secret key to sign as {address}."
+msgstr "gpg'de {address} olarak imzalamak için gizli anahtar yok."
+
+#: client/src/pgp.rs:270
+msgid "gpg holds no key it can encrypt to for {address}."
+msgstr "gpg'de {address} için şifreleme yapabilecek bir anahtar yok."
+
+#: client/src/pgp.rs:273
+msgid "This text holds no OpenPGP block."
+msgstr "Bu metinde OpenPGP bloğu yok."
+
+#: client/src/pgp.rs:274
+msgid "This file holds no OpenPGP key."
+msgstr "Bu dosyada OpenPGP anahtarı yok."
+
+#: client/src/pgp.rs:275
+msgid "This message is too large to open."
+msgstr "Bu ileti açılamayacak kadar büyük."
+
+#: client/src/pgp.rs:276
+msgid "gpg failed: {reason}"
+msgstr "gpg başarısız oldu: {reason}"
+
+#: client/src/protection.rs:121
+msgid "{smime} {pgp}"
+msgstr "{smime} {pgp}"
+
+#: client/src/protection.rs:134
+msgid "This computer has nothing to encrypt with."
+msgstr "Bu bilgisayarda şifreleme için kullanılabilecek bir şey yok."
+
+#: client/src/protection.rs:141
+msgid ""
+"S/MIME names every recipient inside an encrypted message, so a blind copy "
+"would not stay blind."
+msgstr ""
+"S/MIME, şifreli iletide tüm alıcıları adlandırır, bu yüzden gizli kopya "
+"gizli kalmaz."
+
+#: client/src/protection.rs:255
+msgid "Signed"
+msgstr "İmzalı"
+
+#: client/src/protection.rs:256
+msgid "Encrypted"
+msgstr "Şifreli"
+
+#: client/src/protection.rs:257
+msgid "Signed and encrypted"
+msgstr "İmzalı ve şifreli"
+
+#: client/src/protection.rs:266
+msgid "Encrypt this message to the recipients' keys"
+msgstr "Bu iletiyi alıcıların anahtarlarıyla şifrele"
+
+#: client/src/protection.rs:267
+msgid "Encrypt this message to the recipients' certificates"
+msgstr "Bu iletiyi alıcıların sertifikalarıyla şifrele"
+
+#: client/src/protection.rs:293
+msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
+msgstr "gpg'de anahtar, gpgsm'de güvenilir sertifika yok: {addresses}."
+
+#: client/src/protection.rs:301
+msgid "A message goes out under one standard or the other. {pgp} {smime}"
+msgstr "İleti bu iki standarttan biriyle gönderilir. {pgp} {smime}"
+
+#: client/src/protection.rs:566
+msgid ""
+"This key does not name {sender}, the address the message says it is from."
+msgstr ""
+"Bu anahtar, iletide gönderen olarak belirtilen {sender} adresini içermiyor."
+
+#: client/src/protection.rs:570
+msgid ""
+"This certificate does not name {sender}, the address the message says it is "
+"from."
+msgstr ""
+"Bu sertifika, iletide gönderen olarak belirtilen {sender} adresini içermiyor."
+
+#: client/src/protection.rs:579
+msgid "Signed by {signer}"
+msgstr "{signer} tarafından imzalı"
+
+#: client/src/protection.rs:585
+msgid "This message changed after it was signed"
+msgstr "Bu ileti imzalandıktan sonra değişmiş"
+
+#: client/src/protection.rs:587
+msgid "The signature of {signer} does not match what arrived."
+msgstr "{signer} imzası, gelen içerikle eşleşmiyor."
+
+#: client/src/protection.rs:594
+msgid "Signed by {signer}, whose key has expired"
+msgstr "Anahtarının süresi dolmuş olan {signer} tarafından imzalı"
+
+#: client/src/protection.rs:598
+msgid "The text is as it was written, and the key behind it ran out."
+msgstr "Metin yazıldığı gibi kalmış ancak imza anahtarının süresi dolmuş."
+
+#: client/src/protection.rs:604
+msgid "Signed by {signer}, whose certificate has run out"
+msgstr "Sertifikasının süresi dolmuş olan {signer} tarafından imzalı"
+
+#: client/src/protection.rs:608
+msgid ""
+"The text is as it was written, and the certificate behind it has expired."
+msgstr "Metin yazıldığı gibi kalmış ancak imza sertifikasının süresi dolmuş."
+
+#: client/src/protection.rs:614
+msgid "Signed by {signer}, who took this key back"
+msgstr "Bu anahtarı iptal etmiş olan {signer} tarafından imzalı"
+
+#: client/src/protection.rs:618
+msgid "The owner revoked it, so it says nothing about who wrote this."
+msgstr "Sahibi anahtarı iptal ettiğinden kimin yazdığını doğrulamaz."
+
+#: client/src/protection.rs:624
+msgid "Signed by {signer}, whose certificate was taken back"
+msgstr "Sertifikası iptal edilmiş olan {signer} tarafından imzalı"
+
+#: client/src/protection.rs:628
+msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Sertifikayı veren kuruluş onu iptal ettiğinden kimin yazdığını doğrulamaz."
+
+#: client/src/protection.rs:634
+msgid "Signed by {signer}, and the signature has run out"
+msgstr "{signer} tarafından imzalı, imzanın süresi dolmuş"
+
+#: client/src/protection.rs:638
+msgid "It carried a date to stop being good on, and that date has passed."
+msgstr "İmzanın geçerlilik tarihi geçmiş."
+
+#: client/src/protection.rs:643
+msgid "Signed by a key this computer does not hold"
+msgstr "Bu bilgisayarda bulunmayan bir anahtarla imzalı"
+
+#: client/src/protection.rs:645
+msgid "Nothing here can check it. Ask gpg for key {key}."
+msgstr "Burada imzayı doğrulayacak bir şey yok. gpg'den {key} anahtarını alın."
+
+#: client/src/protection.rs:652
+msgid "it names"
+msgstr "belirttiği"
+
+#: client/src/protection.rs:658
+msgid "Signed by a certificate this computer does not hold"
+msgstr "Bu bilgisayarda bulunmayan bir sertifikayla imzalı"
+
+#: client/src/protection.rs:660
+msgid ""
+"The message carried none either, so there is nothing here to check it "
+"against."
+msgstr ""
+"İletide de sertifika yok, bu yüzden burada karşılaştırılıp doğrulanamaz."
+
+#: client/src/protection.rs:666
+msgid "gpg could not check this signature"
+msgstr "gpg bu imzayı doğrulayamadı"
+
+#: client/src/protection.rs:671
+msgid "gpgsm could not check this signature"
+msgstr "gpgsm bu imzayı doğrulayamadı"
+
+#: client/src/protection.rs:694
+msgid "Encrypted, and signed by {signer}"
+msgstr "Şifreli ve {signer} tarafından imzalı"
+
+#: client/src/protection.rs:703
+msgid "Encrypted. {what}"
+msgstr "Şifreli. {what}"
+
+#: client/src/protection.rs:709
+msgid "This message arrived encrypted"
+msgstr "Bu ileti şifreli geldi"
+
+#: client/src/protection.rs:711
+msgid "Nobody signed it, so it says nothing about who sent it."
+msgstr "Kimse imzalamadığından kimin gönderdiğini doğrulamaz."
+
+#: client/src/protection.rs:719
+msgid "{detail} {files}"
+msgstr "{detail} {files}"
+
+#: client/src/protection.rs:733
+msgid "This message is encrypted to a key you do not hold"
+msgstr "Bu ileti, sizde bulunmayan bir anahtarla şifrelenmiş"
+
+#: client/src/protection.rs:735
+msgid "Whoever sent it used a key gpg has no secret half of."
+msgstr "Gönderen, gpg'de gizli kısmı bulunmayan bir anahtar kullanmış."
+
+#: client/src/protection.rs:740
+msgid "This message is encrypted to a certificate you do not hold"
+msgstr "Bu ileti, sizde bulunmayan bir sertifikayla şifrelenmiş"
+
+#: client/src/protection.rs:742
+msgid "Whoever sent it used a certificate gpgsm has no secret key for."
+msgstr "Gönderen, gpgsm'de gizli anahtarı bulunmayan bir sertifika kullanmış."
+
+#: client/src/protection.rs:748
+msgid "This message says it is OpenPGP and is not"
+msgstr "Bu ileti OpenPGP olduğunu belirtiyor ancak öyle değil"
+
+#: client/src/protection.rs:749
+msgid "This message says it is S/MIME and is not"
+msgstr "Bu ileti S/MIME olduğunu belirtiyor ancak öyle değil"
+
+#: client/src/protection.rs:752
+msgid "Its parts are not where a signed or encrypted message keeps them."
+msgstr ""
+"Bölümleri, imzalı veya şifreli bir iletide olmaları gereken yerlerde değil."
+
+#: client/src/protection.rs:757
+msgid "This message is too large to open"
+msgstr "Bu ileti açılamayacak kadar büyük"
+
+#: client/src/protection.rs:759
+msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
+msgstr "Açıldığında {size} MB'ı aştığı için Penguin Mail okumayı durdurdu."
+
+#: client/src/protection.rs:766
+msgid "gpg could not open this message"
+msgstr "gpg bu iletiyi açamadı"
+
+#: client/src/protection.rs:767
+msgid "gpgsm could not open this message"
+msgstr "gpgsm bu iletiyi açamadı"
+
+#: client/src/protection.rs:780
+msgid "You marked this key as one not to trust."
+msgstr "Bu anahtarı güvenilmez olarak işaretlediniz."
+
+#: client/src/protection.rs:781
+msgid "This is one of your own keys."
+msgstr "Bu, kendi anahtarlarınızdan biri."
+
+#: client/src/protection.rs:782
+msgid "You have vouched for this key."
+msgstr "Bu anahtarın doğruluğunu onayladınız."
+
+#: client/src/protection.rs:784
+msgid ""
+"Only people you partly trust have vouched for this key, so it is not fully "
+"checked."
+msgstr ""
+"Bu anahtarı yalnızca kısmen güvendiğiniz kişiler onayladığı için tam olarak "
+"doğrulanmış değil."
+
+#: client/src/protection.rs:787
+msgid "Nobody has vouched for this key, so it names no one."
+msgstr "Bu anahtarı kimse onaylamadığı için kime ait olduğu doğrulanamaz."
+
+#: client/src/protection.rs:790
+msgid ""
+"Its certificate leads back to an authority you trust, but this computer "
+"could not check whether it was revoked."
+msgstr ""
+"Sertifika güvendiğiniz bir yetkiliye dayanıyor, ancak bu bilgisayar iptal "
+"edilip edilmediğini kontrol edemedi."
+
+#: client/src/protection.rs:794
+msgid "Its certificate leads back to an authority you trust."
+msgstr "Sertifika güvendiğiniz bir yetkiliye dayanıyor."
+
+#: client/src/protection.rs:797
+msgid "Its certificate leads back to nobody you trust, so it names no one."
+msgstr ""
+"Sertifika güvendiğiniz bir yetkiliye dayanmadığından kime ait olduğu "
+"doğrulanamaz."
+
+#: client/src/protection.rs:800
+msgid "Nothing here says who that certificate belongs to."
+msgstr "Buradaki bilgiler bu sertifikanın kime ait olduğunu göstermiyor."
+
+#: client/src/protection.rs:836
+msgid "key {key}"
+msgstr "{key} anahtarı"
+
+#: client/src/protection.rs:839
+msgid "a key gpg would not name"
+msgstr "gpg'nin adlandırmadığı bir anahtar"
+
+#: client/src/protection.rs:840
+msgid "a certificate gpgsm would not name"
+msgstr "gpgsm'nin adlandırmadığı bir sertifika"
+
+#: client/src/protection.rs:851
+msgid "It carries a file, kept in this window only."
+msgstr "Yalnızca bu pencerede tutulan bir dosya içeriyor."
+
+#: client/src/protection.rs:853
+msgid "It carries {count} file, kept in this window only."
+msgid_plural "It carries {count} files, kept in this window only."
+msgstr[0] "Yalnızca bu pencerede tutulan {count} dosya içeriyor."
+msgstr[1] "Yalnızca bu pencerede tutulan {count} dosya içeriyor."
+
+#: client/src/protection.rs:883
+msgid "{names} or {last}"
+msgstr "{names} veya {last}"
+
+#: client/src/protection.rs:895
+msgid "{names} and {last}"
+msgstr "{names} ve {last}"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13608,9 +13469,148 @@ msgstr "{who}, {when} tarihinde okudu"
 msgid "Deleted by {who} without being read"
 msgstr "{who} okumadan sildi"
 
+#: client/src/smime.rs:92
+msgid "Add a recipient whose certificate gpgsm trusts."
+msgstr "gpgsm'nin sertifikasına güvendiği bir alıcı ekleyin."
+
+#: client/src/smime.rs:102
+msgid ""
+"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
+"arrived in mail does not count."
+msgstr ""
+"gpgsm'de {addresses} için güvenilir sertifika yok. Yalnızca postayla gelen "
+"bir sertifika yeterli değildir."
+
+#: client/src/smime.rs:122
+msgid "gpgsm holds no certificate for any of the addresses you send from."
+msgstr "gpgsm'de gönderim yaptığınız adreslerin hiçbiri için sertifika yok."
+
+#: client/src/smime.rs:124
+msgid "gpgsm holds a certificate for {addresses}."
+msgstr "gpgsm'de {addresses} için sertifika var."
+
+#: client/src/smime.rs:128
+msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
+msgstr "gpgsm'de {addresses} için sertifika var, {without} için yok."
+
+#: client/src/smime.rs:254
+msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
+msgstr ""
+"Bu bilgisayarda gpgsm yok. S/MIME postalarını okumak veya göndermek için "
+"GnuPG kurun."
+
+#: client/src/smime.rs:265
+msgid "This message is encrypted to a certificate this computer does not hold."
+msgstr "Bu ileti, bu bilgisayarda bulunmayan bir sertifikayla şifrelenmiş."
+
+#: client/src/smime.rs:268
+msgid "gpgsm holds no secret key to sign as {address}."
+msgstr "gpgsm'de {address} olarak imzalamak için gizli anahtar yok."
+
+#: client/src/smime.rs:272
+msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
+msgstr "gpgsm'de {address} için şifreleme yapabilecek güvenilir sertifika yok."
+
+#: client/src/smime.rs:275
+msgid "This part holds no S/MIME data."
+msgstr "Bu bölümde S/MIME verisi yok."
+
+#: client/src/smime.rs:276
+msgid "This file holds no certificate."
+msgstr "Bu dosyada sertifika yok."
+
+#: client/src/smime.rs:279
+msgid "That passphrase does not open this file. Nothing was imported."
+msgstr "Bu parola dosyayı açmıyor. Hiçbir şey içe aktarılmadı."
+
+#: client/src/smime.rs:282
+msgid ""
+"The file needs its passphrase, and none was given. Nothing was imported."
+msgstr ""
+"Dosyanın parolası gerekiyor ancak girilmedi. Hiçbir şey içe aktarılmadı."
+
+#: client/src/smime.rs:285
+msgid "gpgsm failed: {reason}"
+msgstr "gpgsm başarısız oldu: {reason}"
+
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
 msgstr "%-d %B %Y"
+
+#: client/src/translation.rs:73
+msgid "Russian"
+msgstr "Rusça"
+
+#: client/src/translation.rs:74
+msgid "Czech"
+msgstr "Çekçe"
+
+#: client/src/translation.rs:75
+msgid "Portuguese"
+msgstr "Portekizce"
+
+#: client/src/translation.rs:76
+msgid "Spanish"
+msgstr "İspanyolca"
+
+#: client/src/translation.rs:77
+msgid "French"
+msgstr "Fransızca"
+
+#: client/src/translation.rs:78
+msgid "German"
+msgstr "Almanca"
+
+#: client/src/translation.rs:79
+msgid "Italian"
+msgstr "İtalyanca"
+
+#: client/src/translation.rs:80
+msgid "Dutch"
+msgstr "Felemenkçe"
+
+#: client/src/translation.rs:81
+msgid "Greek"
+msgstr "Yunanca"
+
+#: client/src/translation.rs:82
+msgid "Hebrew"
+msgstr "İbranice"
+
+#: client/src/translation.rs:83
+msgid "Japanese"
+msgstr "Japonca"
+
+#: client/src/translation.rs:84
+msgid "Korean"
+msgstr "Korece"
+
+#: client/src/translation.rs:85
+msgid "Chinese"
+msgstr "Çince"
+
+#: client/src/translation.rs:86
+msgid "English"
+msgstr "İngilizce"
+
+#: client/src/translation.rs:938
+msgid "The message goes to {host}, for {model} to read."
+msgstr "İleti, {model} tarafından okunmak üzere {host} sunucusuna gider."
+
+#: client/src/translation.rs:942
+msgid "The message goes to {model} on this computer and no further."
+msgstr "İleti, bu bilgisayardaki {model} modeline gider ve buradan çıkmaz."
+
+#: client/src/translation.rs:947
+msgid "The message goes to Anthropic, for {model} to read."
+msgstr "İleti, {model} tarafından okunmak üzere Anthropic'e gider."
+
+#: client/src/translation.rs:951
+msgid ""
+"The message goes to Anthropic, for Claude to read through your subscription."
+msgstr ""
+"İleti, aboneliğiniz üzerinden Claude tarafından okunmak üzere Anthropic'e "
+"gider."
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

@@ -33,7 +33,7 @@ fn turned_down_words(turned_down: &TurnedDown) -> String {
                 "Someone else changed {field} on “{title}” at the same time; their version was kept",
             ),
             &[
-                ("field", &crate::protection::joined(&parts)),
+                ("field", &mailrs_client::protection::joined(&parts)),
                 ("title", &turned_down.title),
             ],
         );

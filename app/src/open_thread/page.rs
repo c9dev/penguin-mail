@@ -31,13 +31,13 @@ use chrono::NaiveDate;
 use mailrs_domain::{AccountId, MessageBody, MessageMeta};
 
 use super::OpenThread;
-use crate::translation::{Body, Prose};
 use mailrs_client::inline;
 use mailrs_client::quoted;
 use mailrs_client::render::{
     self, BodyState, Face, Head, MessageView, Receipt, Sanitized, TAIL, Theme,
 };
 use mailrs_client::sanitize::sanitize_html;
+use mailrs_client::translation::{Body, Prose};
 
 /// A message body after cleaning, with the body and the version of its
 /// pictures it was made from, and what three scans of the cleaned HTML

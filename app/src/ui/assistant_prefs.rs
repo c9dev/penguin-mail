@@ -276,7 +276,7 @@ fn language_group(
              and drafts follow the language of the correspondence unless you ask otherwise.",
         ))
         .build();
-    let languages: Rc<Vec<_>> = Rc::new(crate::translation::target_languages().collect());
+    let languages: Rc<Vec<_>> = Rc::new(mailrs_client::translation::target_languages().collect());
     let mut labels = vec![gettext("Same as Interface")];
     labels.extend(languages.iter().map(|language| language.name()));
     labels.push(gettext("Other…"));

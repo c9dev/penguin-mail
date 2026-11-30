@@ -1052,58 +1052,58 @@ msgstr[0] "{count} 件の未読メッセージ"
 msgid "This file could not be read."
 msgstr "このファイルを読み込めませんでした。"
 
-#: app/src/app/sending.rs:31
+#: app/src/app/sending.rs:33
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "そのアカウントは接続されていません。サイドバーで状態を確認してください。"
 
-#: app/src/app/sending.rs:129 app/src/app/sending.rs:165
+#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
 msgid "Could not build the message: {reason}"
 msgstr "メッセージを作成できませんでした: {reason}"
 
-#: app/src/app/sending.rs:186 app/src/app/sending.rs:238
+#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "暗号化できなかったため、送信しませんでした: {reason}"
 
-#: app/src/app/sending.rs:239
+#: app/src/app/sending.rs:240
 msgid "Not signed, so not sent: {reason}"
 msgstr "署名できなかったため、送信しませんでした: {reason}"
 
-#: app/src/app/sending.rs:267 app/src/app/sending.rs:291
-#: app/src/app/sending.rs:296
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
+#: app/src/app/sending.rs:297
 msgid "Not sent: {reason}"
 msgstr "送信しませんでした: {reason}"
 
-#: app/src/app/sending.rs:278
+#: app/src/app/sending.rs:279
 msgid "Message sent"
 msgstr "メッセージを送信しました"
 
-#: app/src/app/sending.rs:286
+#: app/src/app/sending.rs:287
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "送信トレイで待機中です。送信可能になり次第送信します。"
 
-#: app/src/app/sending.rs:321 app/src/app/sending.rs:332
-#: app/src/app/sending.rs:345
+#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
+#: app/src/app/sending.rs:346
 msgid "Not scheduled: {reason}"
 msgstr "送信を予約できませんでした: {reason}"
 
-#: app/src/app/sending.rs:338
+#: app/src/app/sending.rs:339
 msgid "Will send {when}"
 msgstr "{when} に送信します"
 
-#: app/src/app/sending.rs:396
+#: app/src/app/sending.rs:397
 msgid "Sent {message}"
 msgstr "{message} を送信しました"
 
-#: app/src/app/sending.rs:405
+#: app/src/app/sending.rs:406
 msgid "Still in the Outbox: {message}"
 msgstr "送信トレイに残っています: {message}"
 
-#: app/src/app/sending.rs:509
+#: app/src/app/sending.rs:510
 msgid "your message"
 msgstr "メッセージ"
 
-#: app/src/app/sending.rs:511
+#: app/src/app/sending.rs:512
 msgid "“{subject}”"
 msgstr "「{subject}」"
 
@@ -2137,38 +2137,6 @@ msgstr "優先"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail はウィンドウを閉じても同期を続けます"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
-msgid "Add at least one recipient."
-msgstr "宛先を少なくとも一つ追加してください。"
-
-#: app/src/compose.rs:688
-msgid "“{address}” is not an email address."
-msgstr "「{address}」はメールアドレスではありません。"
-
-#: app/src/compose.rs:914 app/src/compose.rs:3575
-msgid "Choose a time in the future"
-msgstr "未来の時刻を選んでください"
-
-#: app/src/compose.rs:1243
-msgid "On {date}, {sender} wrote:"
-msgstr "{date}、{sender} は書きました:"
-
-#: app/src/compose.rs:1249
-msgid "{sender} wrote:"
-msgstr "{sender} は書きました:"
-
-#: app/src/compose.rs:1528
-msgid "Penguin Mail could not put the message together."
-msgstr "メッセージを組み立てられませんでした。"
-
-#: app/src/compose.rs:1552
-msgid "The list did not give one address to write to."
-msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
-
-#: app/src/compose/html_signature.rs:173
-msgid "[Signature picture]"
-msgstr "[署名の画像]"
-
 #: app/src/contacts.rs:96
 msgid "from mail"
 msgstr "メールから"
@@ -2426,7 +2394,7 @@ msgstr ""
 "を保存できません。端末で {command} を実行してから Penguin Mail を再起動してく"
 "ださい。"
 
-#: app/src/main.rs:96
+#: app/src/main.rs:92
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2448,15 +2416,15 @@ msgstr ""
 "  mailto:...     --compose mailto:... と同じ\n"
 "  FILE.ics       カレンダーファイルを開いて予定をカレンダーに追加"
 
-#: app/src/main.rs:318
+#: app/src/main.rs:314
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 不明なオプション {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:595
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail を起動できませんでした"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:600 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "問題を報告"
 
@@ -3057,11 +3025,11 @@ msgid ""
 "{reason}"
 msgstr "すでに開封通知を送信した可能性があるため、再送しません: {reason}"
 
-#: app/src/open_thread/run/translation.rs:158
+#: app/src/open_thread/run/translation.rs:159
 msgid "The model sent nothing back to put in the message."
 msgstr "モデルからメッセージに挿入する内容が返されませんでした。"
 
-#: app/src/open_thread/run/translation.rs:162
+#: app/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "モデルで翻訳できませんでした: {reason}"
 
@@ -3553,352 +3521,11 @@ msgstr "予定に添付するファイル"
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} は Penguin Mail に「{missing}」を許可していません"
 
-#: app/src/pgp.rs:116
-msgid "Add a recipient whose key gpg holds."
-msgstr "gpg に鍵がある宛先を追加してください。"
-
-#: app/src/pgp.rs:125
-msgid "gpg holds no key for {addresses}."
-msgstr "gpg に {addresses} の鍵がありません。"
-
-#: app/src/pgp.rs:142
-msgid "gpg holds no key for any of the addresses you send from."
-msgstr "gpg にどの差出人アドレスの鍵もありません。"
-
-#: app/src/pgp.rs:144
-msgid "gpg holds a key for {addresses}."
-msgstr "gpg に {addresses} の鍵があります。"
-
-#: app/src/pgp.rs:148
-msgid "gpg holds a key for {addresses}, and none for {without}."
-msgstr "gpg に {addresses} の鍵がありますが、{without} の鍵はありません。"
-
-#: app/src/pgp.rs:252
-msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
-msgstr ""
-"このコンピューターに gpg がありません。OpenPGP メールを読んだり送信したりする"
-"には GnuPG をインストールしてください。"
-
-#: app/src/pgp.rs:255 app/src/smime.rs:257
-msgid "Could not run {program}: {reason}"
-msgstr "{program} を実行できませんでした: {reason}"
-
-#: app/src/pgp.rs:259 app/src/smime.rs:261
-msgid "Could not write a temporary file: {reason}"
-msgstr "一時ファイルを書き込めませんでした: {reason}"
-
-#: app/src/pgp.rs:263
-msgid "This message is encrypted to a key this computer does not hold."
-msgstr ""
-"このメッセージは、このコンピューターにない鍵に対して暗号化されています。"
-
-#: app/src/pgp.rs:266
-msgid "gpg holds no secret key to sign as {address}."
-msgstr "gpg に {address} として署名するための秘密鍵がありません。"
-
-#: app/src/pgp.rs:270
-msgid "gpg holds no key it can encrypt to for {address}."
-msgstr "gpg に {address} 宛ての暗号化に使える鍵がありません。"
-
-#: app/src/pgp.rs:273
-msgid "This text holds no OpenPGP block."
-msgstr "このテキストには OpenPGP ブロックがありません。"
-
-#: app/src/pgp.rs:274
-msgid "This file holds no OpenPGP key."
-msgstr "このファイルには OpenPGP 鍵がありません。"
-
-#: app/src/pgp.rs:275 app/src/smime.rs:277
-msgid "This message is too large to open."
-msgstr "メッセージが大きすぎて開けません。"
-
-#: app/src/pgp.rs:276
-msgid "gpg failed: {reason}"
-msgstr "gpg が失敗しました: {reason}"
-
-#: app/src/protection.rs:123
-msgid "{smime} {pgp}"
-msgstr "{smime} {pgp}"
-
-#: app/src/protection.rs:136
-msgid "This computer has nothing to encrypt with."
-msgstr "このコンピューターには暗号化に使える鍵も証明書もありません。"
-
-#: app/src/protection.rs:143
-msgid ""
-"S/MIME names every recipient inside an encrypted message, so a blind copy "
-"would not stay blind."
-msgstr ""
-"S/MIME は暗号化したメッセージ内にすべての宛先を記録するため、Bcc の宛先を隠せ"
-"ません。"
-
-#: app/src/protection.rs:301
-msgid "Signed"
-msgstr "署名済み"
-
-#: app/src/protection.rs:302
-msgid "Encrypted"
-msgstr "暗号化済み"
-
-#: app/src/protection.rs:303
-msgid "Signed and encrypted"
-msgstr "署名・暗号化済み"
-
-#: app/src/protection.rs:312
-msgid "Encrypt this message to the recipients' keys"
-msgstr "宛先の鍵でこのメッセージを暗号化"
-
-#: app/src/protection.rs:313
-msgid "Encrypt this message to the recipients' certificates"
-msgstr "宛先の証明書でこのメッセージを暗号化"
-
-#: app/src/protection.rs:339
-msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
-msgstr ""
-"gpg に鍵がなく、gpgsm にも {addresses} の信頼できる証明書がありません。"
-
-#: app/src/protection.rs:347
-msgid "A message goes out under one standard or the other. {pgp} {smime}"
-msgstr "メッセージはどちらか一つの規格で送信します。{pgp} {smime}"
-
-#: app/src/protection.rs:612
-msgid ""
-"This key does not name {sender}, the address the message says it is from."
-msgstr "この鍵のアドレスは、メッセージの差出人 {sender} と一致しません。"
-
-#: app/src/protection.rs:616
-msgid ""
-"This certificate does not name {sender}, the address the message says it is "
-"from."
-msgstr "この証明書のアドレスは、メッセージの差出人 {sender} と一致しません。"
-
-#: app/src/protection.rs:625
-msgid "Signed by {signer}"
-msgstr "{signer} による署名"
-
-#: app/src/protection.rs:631
-msgid "This message changed after it was signed"
-msgstr "署名後にこのメッセージが変更されています"
-
-#: app/src/protection.rs:633
-msgid "The signature of {signer} does not match what arrived."
-msgstr "{signer} の署名は受信した内容と一致しません。"
-
-#: app/src/protection.rs:640
-msgid "Signed by {signer}, whose key has expired"
-msgstr "{signer} による署名、鍵は期限切れ"
-
-#: app/src/protection.rs:644
-msgid "The text is as it was written, and the key behind it ran out."
-msgstr "本文は署名時のままですが、鍵の有効期限が切れています。"
-
-#: app/src/protection.rs:650
-msgid "Signed by {signer}, whose certificate has run out"
-msgstr "{signer} による署名、証明書は期限切れ"
-
-#: app/src/protection.rs:654
-msgid ""
-"The text is as it was written, and the certificate behind it has expired."
-msgstr "本文は署名時のままですが、証明書の有効期限が切れています。"
-
-#: app/src/protection.rs:660
-msgid "Signed by {signer}, who took this key back"
-msgstr "{signer} による署名、鍵は失効済み"
-
-#: app/src/protection.rs:664
-msgid "The owner revoked it, so it says nothing about who wrote this."
-msgstr "所有者が鍵を失効させたため、作成者を証明できません。"
-
-#: app/src/protection.rs:670
-msgid "Signed by {signer}, whose certificate was taken back"
-msgstr "{signer} による署名、証明書は失効済み"
-
-#: app/src/protection.rs:674
-msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
-msgstr "発行者が証明書を失効させたため、作成者を証明できません。"
-
-#: app/src/protection.rs:680
-msgid "Signed by {signer}, and the signature has run out"
-msgstr "{signer} による署名、署名は期限切れ"
-
-#: app/src/protection.rs:684
-msgid "It carried a date to stop being good on, and that date has passed."
-msgstr "署名に設定された有効期限を過ぎています。"
-
-#: app/src/protection.rs:689
-msgid "Signed by a key this computer does not hold"
-msgstr "このコンピューターにない鍵による署名"
-
-#: app/src/protection.rs:691
-msgid "Nothing here can check it. Ask gpg for key {key}."
-msgstr "ここでは検証できません。gpg で鍵 {key} を取得してください。"
-
-#: app/src/protection.rs:698
-msgid "it names"
-msgstr "記載された名義"
-
-#: app/src/protection.rs:704
-msgid "Signed by a certificate this computer does not hold"
-msgstr "このコンピューターにない証明書による署名"
-
-#: app/src/protection.rs:706
-msgid ""
-"The message carried none either, so there is nothing here to check it "
-"against."
-msgstr "メッセージにも証明書が含まれていないため、検証できません。"
-
-#: app/src/protection.rs:712
-msgid "gpg could not check this signature"
-msgstr "gpg がこの署名を検証できませんでした"
-
-#: app/src/protection.rs:717
-msgid "gpgsm could not check this signature"
-msgstr "gpgsm がこの署名を検証できませんでした"
-
-#: app/src/protection.rs:740
-msgid "Encrypted, and signed by {signer}"
-msgstr "暗号化済み、{signer} による署名"
-
-#: app/src/protection.rs:749
-msgid "Encrypted. {what}"
-msgstr "暗号化済み。{what}"
-
-#: app/src/protection.rs:755
-msgid "This message arrived encrypted"
-msgstr "このメッセージは暗号化されて届きました"
-
-#: app/src/protection.rs:757
-msgid "Nobody signed it, so it says nothing about who sent it."
-msgstr "署名がないため、送信者を証明できません。"
-
-#: app/src/protection.rs:765
-msgid "{detail} {files}"
-msgstr "{detail} {files}"
-
-#: app/src/protection.rs:779
-msgid "This message is encrypted to a key you do not hold"
-msgstr "このメッセージは、お持ちでない鍵に対して暗号化されています"
-
-#: app/src/protection.rs:781
-msgid "Whoever sent it used a key gpg has no secret half of."
-msgstr "送信者が使用した鍵に対応する秘密鍵が gpg にありません。"
-
-#: app/src/protection.rs:786
-msgid "This message is encrypted to a certificate you do not hold"
-msgstr "このメッセージは、お持ちでない証明書に対して暗号化されています"
-
-#: app/src/protection.rs:788
-msgid "Whoever sent it used a certificate gpgsm has no secret key for."
-msgstr "送信者が使用した証明書に対応する秘密鍵が gpgsm にありません。"
-
-#: app/src/protection.rs:794
-msgid "This message says it is OpenPGP and is not"
-msgstr "このメッセージは OpenPGP と記載されていますが、形式が異なります"
-
-#: app/src/protection.rs:795
-msgid "This message says it is S/MIME and is not"
-msgstr "このメッセージは S/MIME と記載されていますが、形式が異なります"
-
-#: app/src/protection.rs:798
-msgid "Its parts are not where a signed or encrypted message keeps them."
-msgstr "署名・暗号化されたメッセージに必要な構造になっていません。"
-
-#: app/src/protection.rs:803
-msgid "This message is too large to open"
-msgstr "このメッセージは大きすぎて開けません"
-
-#: app/src/protection.rs:805
-msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
-msgstr "展開後のサイズが {size} MB を超えるため、読み取りを停止しました。"
-
-#: app/src/protection.rs:812
-msgid "gpg could not open this message"
-msgstr "gpg がこのメッセージを開けませんでした"
-
-#: app/src/protection.rs:813
-msgid "gpgsm could not open this message"
-msgstr "gpgsm がこのメッセージを開けませんでした"
-
-#: app/src/protection.rs:826
-msgid "You marked this key as one not to trust."
-msgstr "この鍵を信頼しないと設定しています。"
-
-#: app/src/protection.rs:827
-msgid "This is one of your own keys."
-msgstr "これはご自身の鍵です。"
-
-#: app/src/protection.rs:828
-msgid "You have vouched for this key."
-msgstr "この鍵を信頼すると承認しています。"
-
-#: app/src/protection.rs:830
-msgid ""
-"Only people you partly trust have vouched for this key, so it is not fully "
-"checked."
-msgstr ""
-"限定的に信頼している人だけがこの鍵を承認しているため、十分に検証されていませ"
-"ん。"
-
-#: app/src/protection.rs:833
-msgid "Nobody has vouched for this key, so it names no one."
-msgstr "この鍵を承認した人がいないため、所有者を確認できません。"
-
-#: app/src/protection.rs:836
-msgid ""
-"Its certificate leads back to an authority you trust, but this computer "
-"could not check whether it was revoked."
-msgstr ""
-"この証明書は信頼する認証局につながっていますが、このコンピューターでは失効の"
-"有無を確認できませんでした。"
-
-#: app/src/protection.rs:840
-msgid "Its certificate leads back to an authority you trust."
-msgstr "この証明書は信頼する認証局につながっています。"
-
-#: app/src/protection.rs:843
-msgid "Its certificate leads back to nobody you trust, so it names no one."
-msgstr ""
-"この証明書は信頼する認証局につながっていないため、所有者を確認できません。"
-
-#: app/src/protection.rs:846
-msgid "Nothing here says who that certificate belongs to."
-msgstr "この証明書の所有者を確認する情報がありません。"
-
-#: app/src/protection.rs:882
-msgid "key {key}"
-msgstr "鍵 {key}"
-
-#: app/src/protection.rs:885
-msgid "a key gpg would not name"
-msgstr "gpg が名前を返さなかった鍵"
-
-#: app/src/protection.rs:886
-msgid "a certificate gpgsm would not name"
-msgstr "gpgsm が名前を返さなかった証明書"
-
-#: app/src/protection.rs:897
-msgid "It carries a file, kept in this window only."
-msgstr "ファイルを添付しています。このウィンドウにのみ保持します。"
-
-#: app/src/protection.rs:899
-msgid "It carries {count} file, kept in this window only."
-msgid_plural "It carries {count} files, kept in this window only."
-msgstr[0] ""
-"{count} 個のファイルを添付しています。このウィンドウにのみ保持します。"
-
-#: app/src/protection.rs:929
-msgid "{names} or {last}"
-msgstr "{names} または {last}"
-
-#: app/src/protection.rs:941
-msgid "{names} and {last}"
-msgstr "{names} と {last}"
-
-#: app/src/protection/draft.rs:96 app/src/protection/draft.rs:173
+#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "下書きを保存できませんでした: {reason}"
 
-#: app/src/protection/draft.rs:128
+#: app/src/protection/saving.rs:63
 msgid ""
 "Draft not saved. An encrypted message waits in Drafts encrypted to your own "
 "key, and this computer holds no key or certificate for {address}."
@@ -3907,16 +3534,16 @@ msgstr ""
 "書きに保存しますが、このコンピューターには {address} の鍵も証明書もありませ"
 "ん。"
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
-#: app/src/ui/composer/mod.rs:2371
+#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
+#: app/src/ui/composer/mod.rs:2375
 msgid "That account is not connected."
 msgstr "そのアカウントは接続されていません。"
 
-#: app/src/protection/draft.rs:165 app/src/ui/vacation.rs:182
+#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
 msgid "Could not save: {reason}"
 msgstr "保存できませんでした: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
 #: app/src/ui/window.rs:3123
 msgid "Could not open the draft: {reason}"
 msgstr "下書きを開けませんでした: {reason}"
@@ -4146,7 +3773,7 @@ msgstr "サーバー上"
 
 #: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
 #: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
 msgid "Off"
 msgstr "無効"
 
@@ -4391,150 +4018,6 @@ msgstr "1 GB"
 msgid "4 GB"
 msgstr "4 GB"
 
-#: app/src/smime.rs:92
-msgid "Add a recipient whose certificate gpgsm trusts."
-msgstr "gpgsm が証明書を信頼している宛先を追加してください。"
-
-#: app/src/smime.rs:102
-msgid ""
-"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
-"arrived in mail does not count."
-msgstr ""
-"gpgsm に {addresses} の信頼できる証明書がありません。メールで受け取っただけの"
-"証明書は対象になりません。"
-
-#: app/src/smime.rs:122
-msgid "gpgsm holds no certificate for any of the addresses you send from."
-msgstr "gpgsm にどの差出人アドレスの証明書もありません。"
-
-#: app/src/smime.rs:124
-msgid "gpgsm holds a certificate for {addresses}."
-msgstr "gpgsm に {addresses} の証明書があります。"
-
-#: app/src/smime.rs:128
-msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
-msgstr ""
-"gpgsm に {addresses} の証明書がありますが、{without} の証明書はありません。"
-
-#: app/src/smime.rs:254
-msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
-msgstr ""
-"このコンピューターに gpgsm がありません。S/MIME メールを読んだり送信したりす"
-"るには GnuPG をインストールしてください。"
-
-#: app/src/smime.rs:265
-msgid "This message is encrypted to a certificate this computer does not hold."
-msgstr ""
-"このメッセージは、このコンピューターにない証明書に対して暗号化されています。"
-
-#: app/src/smime.rs:268
-msgid "gpgsm holds no secret key to sign as {address}."
-msgstr "gpgsm に {address} として署名するための秘密鍵がありません。"
-
-#: app/src/smime.rs:272
-msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
-msgstr "gpgsm に {address} 宛ての暗号化に使える信頼できる証明書がありません。"
-
-#: app/src/smime.rs:275
-msgid "This part holds no S/MIME data."
-msgstr "このパートには S/MIME データがありません。"
-
-#: app/src/smime.rs:276
-msgid "This file holds no certificate."
-msgstr "このファイルには証明書がありません。"
-
-#: app/src/smime.rs:279
-msgid "That passphrase does not open this file. Nothing was imported."
-msgstr ""
-"このパスフレーズではファイルを開けません。何もインポートしませんでした。"
-
-#: app/src/smime.rs:282
-msgid ""
-"The file needs its passphrase, and none was given. Nothing was imported."
-msgstr ""
-"このファイルにはパスフレーズが必要ですが、入力されていません。何もインポート"
-"しませんでした。"
-
-#: app/src/smime.rs:285
-msgid "gpgsm failed: {reason}"
-msgstr "gpgsm が失敗しました: {reason}"
-
-#: app/src/translation.rs:76
-msgid "Russian"
-msgstr "ロシア語"
-
-#: app/src/translation.rs:77
-msgid "Czech"
-msgstr "チェコ語"
-
-#: app/src/translation.rs:78
-msgid "Portuguese"
-msgstr "ポルトガル語"
-
-#: app/src/translation.rs:79
-msgid "Spanish"
-msgstr "スペイン語"
-
-#: app/src/translation.rs:80
-msgid "French"
-msgstr "フランス語"
-
-#: app/src/translation.rs:81
-msgid "German"
-msgstr "ドイツ語"
-
-#: app/src/translation.rs:82
-msgid "Italian"
-msgstr "イタリア語"
-
-#: app/src/translation.rs:83
-msgid "Dutch"
-msgstr "オランダ語"
-
-#: app/src/translation.rs:84
-msgid "Greek"
-msgstr "ギリシャ語"
-
-#: app/src/translation.rs:85
-msgid "Hebrew"
-msgstr "ヘブライ語"
-
-#: app/src/translation.rs:86
-msgid "Japanese"
-msgstr "日本語"
-
-#: app/src/translation.rs:87
-msgid "Korean"
-msgstr "韓国語"
-
-#: app/src/translation.rs:88
-msgid "Chinese"
-msgstr "中国語"
-
-#: app/src/translation.rs:89
-msgid "English"
-msgstr "英語"
-
-#: app/src/translation.rs:965
-msgid "The message goes to {host}, for {model} to read."
-msgstr "メッセージを {host} に送り、{model} が読み取ります。"
-
-#: app/src/translation.rs:969
-msgid "The message goes to {model} on this computer and no further."
-msgstr ""
-"このコンピューターの {model} がメッセージを読み取り、外部には送りません。"
-
-#: app/src/translation.rs:974
-msgid "The message goes to Anthropic, for {model} to read."
-msgstr "メッセージを Anthropic に送り、{model} が読み取ります。"
-
-#: app/src/translation.rs:978
-msgid ""
-"The message goes to Anthropic, for Claude to read through your subscription."
-msgstr ""
-"メッセージを Anthropic に送り、サブスクリプションを通じて Claude が読み取りま"
-"す。"
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "未読メールなし"
@@ -4553,7 +4036,7 @@ msgid "Open Penguin Mail"
 msgstr "Penguin Mail を開く"
 
 #: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
@@ -4574,7 +4057,7 @@ msgstr "{version} の新機能"
 
 #: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "更新を確認"
 
@@ -4760,8 +4243,8 @@ msgstr "リンクをコピー"
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
-#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
+#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -4926,7 +4409,7 @@ msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "ダウンロードしたすべてのメッセージをこのコンピューターに保存します。"
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1626
 msgid "Days"
 msgstr "日数"
 
@@ -5169,7 +4652,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "送信"
@@ -5330,7 +4813,7 @@ msgid "No models found."
 msgstr "モデルが見つかりません。"
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2529
+#: app/src/ui/composer/mod.rs:2533
 msgid "Remove {file}"
 msgstr "{file} を削除"
 
@@ -5370,7 +4853,7 @@ msgid "Edit {server}"
 msgstr "{server} を編集"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5412,7 +4895,7 @@ msgstr ""
 "NAME=value を付けて設定します。URL は HTTP でサーバーに接続します。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "名前"
@@ -5448,7 +4931,7 @@ msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -5945,7 +5428,7 @@ msgstr "キャンセル済み"
 msgid "Tentative"
 msgstr "仮承諾"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1426
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6059,11 +5542,11 @@ msgstr "終了日"
 msgid "End time"
 msgstr "終了時刻"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
 msgid "Starts"
 msgstr "開始"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
 msgid "Ends"
 msgstr "終了"
 
@@ -6727,8 +6210,8 @@ msgid "All-day"
 msgstr "終日"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
+#: app/src/ui/preferences.rs:1634
 msgid "%a"
 msgstr "%a"
 
@@ -7248,12 +6731,12 @@ msgstr "開封通知を要求"
 msgid "Choose a Time…"
 msgstr "日時を選択…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "予約送信"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1715
 msgid "Send (Ctrl+Enter)"
 msgstr "送信（Ctrl+Enter）"
 
@@ -7360,268 +6843,268 @@ msgstr "引用文を削除しました"
 msgid "Forwarded message removed"
 msgstr "転送メッセージを削除しました"
 
-#: app/src/ui/composer/mod.rs:1605
+#: app/src/ui/composer/mod.rs:1608
 msgid "Sending from {address}"
 msgstr "{address} から送信"
 
-#: app/src/ui/composer/mod.rs:1611
+#: app/src/ui/composer/mod.rs:1614
 msgid "Could not make a masked address: {reason}"
 msgstr "マスクアドレスを作成できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:1675
+#: app/src/ui/composer/mod.rs:1679
 msgid "Scheduled to send {when}"
 msgstr "{when} に送信予定"
 
-#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
+#: app/src/ui/composer/mod.rs:1703 app/src/ui/composer/mod.rs:2204
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "差出人を選び、使用可能なアドレスの接尾辞を入力してください。"
 
-#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1878 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "送信をキャンセル"
 
-#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2077 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "送信中…"
 
-#: app/src/ui/composer/mod.rs:2125
+#: app/src/ui/composer/mod.rs:2129
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: app/src/ui/composer/mod.rs:2127
+#: app/src/ui/composer/mod.rs:2131
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: app/src/ui/composer/mod.rs:2132
+#: app/src/ui/composer/mod.rs:2136
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2137
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: app/src/ui/composer/mod.rs:2155
+#: app/src/ui/composer/mod.rs:2159
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2161
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2167
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: app/src/ui/composer/mod.rs:2179
+#: app/src/ui/composer/mod.rs:2183
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail の起動中にこの時刻に送信します。トレイでの動作中も送信します。"
 
-#: app/src/ui/composer/mod.rs:2180
+#: app/src/ui/composer/mod.rs:2184
 msgid "Schedule"
 msgstr "予約"
 
-#: app/src/ui/composer/mod.rs:2284
+#: app/src/ui/composer/mod.rs:2288
 msgid "Draft saved, encrypted to your own key"
 msgstr "自分の鍵で暗号化して下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2286
+#: app/src/ui/composer/mod.rs:2290
 msgid "Draft saved"
 msgstr "下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2380
+#: app/src/ui/composer/mod.rs:2384
 msgid "Save as Draft?"
 msgstr "下書きとして保存しますか？"
 
-#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "破棄"
 
-#: app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:2390
 msgid "Save Draft"
 msgstr "下書きを保存"
 
-#: app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2432
 msgid "Attach Files"
 msgstr "ファイルを添付"
 
-#: app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:2471
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2472
+#: app/src/ui/composer/mod.rs:2476
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 個の添付ファイル"
 
-#: app/src/ui/composer/mod.rs:2513
+#: app/src/ui/composer/mod.rs:2517
 msgid "Open {file}"
 msgstr "{file}を開く"
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2570
 msgid "Bold (Ctrl+B)"
 msgstr "太字（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2567
+#: app/src/ui/composer/mod.rs:2571
 msgid "Italic (Ctrl+I)"
 msgstr "斜体（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2574
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "取り消し線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2573
+#: app/src/ui/composer/mod.rs:2577
 msgid "Code (Ctrl+E)"
 msgstr "コード（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2614
 msgid "Link (Ctrl+K)"
 msgstr "リンク（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2620
+#: app/src/ui/composer/mod.rs:2624
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "箇条書き（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2629
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "番号付きリスト（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2634
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2654
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "画像を挿入（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:2660
+#: app/src/ui/composer/mod.rs:2664
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2665
 msgid "Heading 1"
 msgstr "見出し 1"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 2"
 msgstr "見出し 2"
 
-#: app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 3"
 msgstr "見出し 3"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Code Block"
 msgstr "コードブロック"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown を書式に変換"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2686
 msgid "Clear Formatting"
 msgstr "書式をクリア"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2692
 msgid "Write in Markdown"
 msgstr "Markdown で作成"
 
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
 msgid "More Formatting"
 msgstr "その他の書式"
 
-#: app/src/ui/composer/mod.rs:2743
+#: app/src/ui/composer/mod.rs:2747
 msgid "Add a Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2753
 msgid "Text"
 msgstr "テキスト"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2765
 msgid "Add Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2801
 msgid "Markdown formatted"
 msgstr "Markdown の書式を適用しました"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2920
 msgid "Pasted as rich text"
 msgstr "リッチテキストとして貼り付けました"
 
-#: app/src/ui/composer/mod.rs:2917
+#: app/src/ui/composer/mod.rs:2921
 msgid "Paste as Plain Text"
 msgstr "プレーンテキストとして貼り付け"
 
-#: app/src/ui/composer/mod.rs:2951
+#: app/src/ui/composer/mod.rs:2955
 msgid "Editing as Markdown"
 msgstr "Markdown として編集中"
 
-#: app/src/ui/composer/mod.rs:2987
+#: app/src/ui/composer/mod.rs:2991
 msgid "Images"
 msgstr "画像"
 
-#: app/src/ui/composer/mod.rs:2992
+#: app/src/ui/composer/mod.rs:2996
 msgid "Insert Image"
 msgstr "画像を挿入"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3043
 msgid "Could not read the file: {reason}"
 msgstr "ファイルを読み取れませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3125
 msgid "No Templates Yet"
 msgstr "テンプレートはまだありません"
 
-#: app/src/ui/composer/mod.rs:3171
+#: app/src/ui/composer/mod.rs:3175
 msgid "Save as Template"
 msgstr "テンプレートとして保存"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3177
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} などのプレースホルダーは、使用するたびに置き換えます。"
 
-#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "テンプレート名を入力"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3213
 msgid "Template saved"
 msgstr "テンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3216
 msgid "Template not saved: {reason}"
 msgstr "テンプレートを保存できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3339
 msgid "This looks like Markdown"
 msgstr "Markdown 形式のようです"
 
-#: app/src/ui/composer/mod.rs:3341
+#: app/src/ui/composer/mod.rs:3345
 msgid "Format"
 msgstr "書式を適用"
 
-#: app/src/ui/composer/mod.rs:3342
+#: app/src/ui/composer/mod.rs:3346
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown をリッチテキストに変換"
 
-#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
+#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: app/src/ui/composer/mod.rs:3435
+#: app/src/ui/composer/mod.rs:3439
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "下書きはこのコンピューターに保存するため、後でここで続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr "下書きは {provider} に保存するため、後でどの端末でも続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3447
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr "下書きはアカウントに保存するため、後でどの端末でも続きを書けます。"
@@ -10104,17 +9587,17 @@ msgstr "可能な場合は暗号化"
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "すべての宛先に鍵または証明書がそろったら暗号化を有効にします"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:968
 msgid "gpg could not be asked: {reason}"
 msgstr "gpgに問い合わせできませんでした: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:987
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsmに問い合わせできませんでした: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:997
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10125,7 +9608,7 @@ msgstr[0] ""
 "Penguin Mailは{programs}で署名と暗号化を行います。これらのプログラムが鍵を管"
 "理し、パスフレーズを求めます。"
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1021
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10135,7 +9618,7 @@ msgstr ""
 "やhunspell-pt-ptなどのHunspell辞書をインストールして、作成ウィンドウを開き直"
 "してください。"
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1034
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10144,70 +9627,70 @@ msgstr ""
 "ファイルと .dic ファイルを {folder} に置いて、作成ウィンドウを開き直してくだ"
 "さい。"
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1055 app/src/ui/preferences.rs:1064
 msgid "Spelling"
 msgstr "スペルチェック"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1066
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
 msgstr ""
 "各アカウントでスペルを確認する言語。インストール済みの辞書: {languages}。"
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1078
 msgid "System: {language}"
 msgstr "システム: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "All Installed Languages"
 msgstr "インストール済みのすべての言語"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1136
 msgid "Sync"
 msgstr "同期"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1144
 msgid "Checking"
 msgstr "確認"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1150
 msgid "Check for New Mail"
 msgstr "新着メールを確認"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1159
 msgid "Storage"
 msgstr "保存"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1167
 msgid "Keep Mail on This Computer For"
 msgstr "このコンピューターにメールを保存する期間"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1188
 msgid "Message text kept for opening offline"
 msgstr "オフラインで開くために保存するメッセージ本文"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1191
 msgid "Message Cache"
 msgstr "メッセージキャッシュ"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1200
 msgid "100 messages"
 msgstr "100 件"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1201
 msgid "300 messages"
 msgstr "300 件"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "1,000 messages"
 msgstr "1,000 件"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1206
 msgid "Download Recent Inbox Messages"
 msgstr "受信トレイの最近のメッセージをダウンロード"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1207
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10216,120 +9699,120 @@ msgstr ""
 "ラインでも読めるようにします。添付ファイルとリモート画像はダウンロードしませ"
 "ん。"
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1234
 msgid "Startup"
 msgstr "起動"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1237
 msgid "Start in the Tray at Login"
 msgstr "ログイン時にトレイで起動"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1252
 msgid "Not available in demo mode"
 msgstr "デモモードでは利用できません"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "1日1回、新しいリリースを確認します"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
 msgstr "{limit}中{used}"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Full"
 msgstr "{amount} · 空き容量なし"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1315
 msgid "{amount} · Nearly full"
 msgstr "{amount} · 空き容量わずか"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "Senders Who May Load Images"
 msgstr "画像の読み込みを許可する差出人"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1328 app/src/ui/preferences.rs:1337
 msgid "Nobody yet"
 msgstr "まだいません"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1339
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count}人の差出人"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1349
 msgid "Anyone at this domain"
 msgstr "このドメインの全員"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1351
 msgid "This address"
 msgstr "このアドレス"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1356
 msgid "Stop Loading Images from This Sender"
 msgstr "この差出人の画像の自動読み込みを停止"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1363
 msgid "Stop loading images from {sender}"
 msgstr "{sender}の画像の自動読み込みを停止"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1439
 msgid "Monday to Friday"
 msgstr "月曜日から金曜日"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Every day of the week"
 msgstr "毎日"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid "No days"
 msgstr "曜日未選択"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1448
 msgid ", "
 msgstr "、"
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1451
 msgid "{time}, {days}"
 msgstr "{time}、{days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1514
 msgid "Time Format"
 msgstr "時刻の形式"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1518
 msgid "Automatic follows the system clock format"
 msgstr "自動ではシステムの時刻形式に従います"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1532
 msgid "Week Starts On"
 msgstr "週の始まり"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1537
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "自動では、ロケールに応じた週の始まりを使います"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1551
 msgid "Working Hours"
 msgstr "勤務時間"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1570
 msgid "Hours"
 msgstr "時間"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1621
 msgid "–"
 msgstr "～"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1644
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1679
 msgid "Show Only Subscribed Folders"
 msgstr "購読中のフォルダーのみ表示"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1681
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10337,31 +9820,31 @@ msgstr ""
 "購読していないフォルダーはサイドバーに表示されません。アカウントのメニューの"
 "「フォルダーを管理」で選べます。"
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1725
 msgid "Could not change the folders: {reason}"
 msgstr "フォルダーを変更できませんでした: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1769
 msgid "Never Translate"
 msgstr "翻訳しない言語"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1771
 msgid "Messages in these languages get no offer to translate them"
 msgstr "これらの言語のメッセージでは翻訳を提案しません"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Follow System"
 msgstr "システムに従う"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1804
 msgid "Language"
 msgstr "言語"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1805
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "署名なし"
 
@@ -12850,7 +12333,7 @@ msgstr "使用容量を確認"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "次回起動まで容量の警告を非表示"
 
-#: app/src/ui/window/thread.rs:643
+#: app/src/ui/window/thread.rs:646
 msgid "The account is not connected yet."
 msgstr "アカウントはまだ接続していません。"
 
@@ -13140,6 +12623,38 @@ msgstr "未回答"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
+#: client/src/compose.rs:694 client/src/compose.rs:3584
+msgid "Add at least one recipient."
+msgstr "宛先を少なくとも一つ追加してください。"
+
+#: client/src/compose.rs:703
+msgid "“{address}” is not an email address."
+msgstr "「{address}」はメールアドレスではありません。"
+
+#: client/src/compose.rs:929 client/src/compose.rs:3590
+msgid "Choose a time in the future"
+msgstr "未来の時刻を選んでください"
+
+#: client/src/compose.rs:1258
+msgid "On {date}, {sender} wrote:"
+msgstr "{date}、{sender} は書きました:"
+
+#: client/src/compose.rs:1264
+msgid "{sender} wrote:"
+msgstr "{sender} は書きました:"
+
+#: client/src/compose.rs:1543
+msgid "Penguin Mail could not put the message together."
+msgstr "メッセージを組み立てられませんでした。"
+
+#: client/src/compose.rs:1567
+msgid "The list did not give one address to write to."
+msgstr "メーリングリストの送信先アドレスを特定できませんでした。"
+
+#: client/src/compose/html_signature.rs:173
+msgid "[Signature picture]"
+msgstr "[署名の画像]"
+
 #: client/src/format.rs:41 client/src/format.rs:232
 msgid "Yesterday"
 msgstr "昨日"
@@ -13243,6 +12758,347 @@ msgstr "スレート"
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language}（{country}）"
+
+#: client/src/pgp.rs:116
+msgid "Add a recipient whose key gpg holds."
+msgstr "gpg に鍵がある宛先を追加してください。"
+
+#: client/src/pgp.rs:125
+msgid "gpg holds no key for {addresses}."
+msgstr "gpg に {addresses} の鍵がありません。"
+
+#: client/src/pgp.rs:142
+msgid "gpg holds no key for any of the addresses you send from."
+msgstr "gpg にどの差出人アドレスの鍵もありません。"
+
+#: client/src/pgp.rs:144
+msgid "gpg holds a key for {addresses}."
+msgstr "gpg に {addresses} の鍵があります。"
+
+#: client/src/pgp.rs:148
+msgid "gpg holds a key for {addresses}, and none for {without}."
+msgstr "gpg に {addresses} の鍵がありますが、{without} の鍵はありません。"
+
+#: client/src/pgp.rs:252
+msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
+msgstr ""
+"このコンピューターに gpg がありません。OpenPGP メールを読んだり送信したりする"
+"には GnuPG をインストールしてください。"
+
+#: client/src/pgp.rs:255
+msgid "Could not run {program}: {reason}"
+msgstr "{program} を実行できませんでした: {reason}"
+
+#: client/src/pgp.rs:259
+msgid "Could not write a temporary file: {reason}"
+msgstr "一時ファイルを書き込めませんでした: {reason}"
+
+#: client/src/pgp.rs:263
+msgid "This message is encrypted to a key this computer does not hold."
+msgstr ""
+"このメッセージは、このコンピューターにない鍵に対して暗号化されています。"
+
+#: client/src/pgp.rs:266
+msgid "gpg holds no secret key to sign as {address}."
+msgstr "gpg に {address} として署名するための秘密鍵がありません。"
+
+#: client/src/pgp.rs:270
+msgid "gpg holds no key it can encrypt to for {address}."
+msgstr "gpg に {address} 宛ての暗号化に使える鍵がありません。"
+
+#: client/src/pgp.rs:273
+msgid "This text holds no OpenPGP block."
+msgstr "このテキストには OpenPGP ブロックがありません。"
+
+#: client/src/pgp.rs:274
+msgid "This file holds no OpenPGP key."
+msgstr "このファイルには OpenPGP 鍵がありません。"
+
+#: client/src/pgp.rs:275
+msgid "This message is too large to open."
+msgstr "メッセージが大きすぎて開けません。"
+
+#: client/src/pgp.rs:276
+msgid "gpg failed: {reason}"
+msgstr "gpg が失敗しました: {reason}"
+
+#: client/src/protection.rs:121
+msgid "{smime} {pgp}"
+msgstr "{smime} {pgp}"
+
+#: client/src/protection.rs:134
+msgid "This computer has nothing to encrypt with."
+msgstr "このコンピューターには暗号化に使える鍵も証明書もありません。"
+
+#: client/src/protection.rs:141
+msgid ""
+"S/MIME names every recipient inside an encrypted message, so a blind copy "
+"would not stay blind."
+msgstr ""
+"S/MIME は暗号化したメッセージ内にすべての宛先を記録するため、Bcc の宛先を隠せ"
+"ません。"
+
+#: client/src/protection.rs:255
+msgid "Signed"
+msgstr "署名済み"
+
+#: client/src/protection.rs:256
+msgid "Encrypted"
+msgstr "暗号化済み"
+
+#: client/src/protection.rs:257
+msgid "Signed and encrypted"
+msgstr "署名・暗号化済み"
+
+#: client/src/protection.rs:266
+msgid "Encrypt this message to the recipients' keys"
+msgstr "宛先の鍵でこのメッセージを暗号化"
+
+#: client/src/protection.rs:267
+msgid "Encrypt this message to the recipients' certificates"
+msgstr "宛先の証明書でこのメッセージを暗号化"
+
+#: client/src/protection.rs:293
+msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
+msgstr ""
+"gpg に鍵がなく、gpgsm にも {addresses} の信頼できる証明書がありません。"
+
+#: client/src/protection.rs:301
+msgid "A message goes out under one standard or the other. {pgp} {smime}"
+msgstr "メッセージはどちらか一つの規格で送信します。{pgp} {smime}"
+
+#: client/src/protection.rs:566
+msgid ""
+"This key does not name {sender}, the address the message says it is from."
+msgstr "この鍵のアドレスは、メッセージの差出人 {sender} と一致しません。"
+
+#: client/src/protection.rs:570
+msgid ""
+"This certificate does not name {sender}, the address the message says it is "
+"from."
+msgstr "この証明書のアドレスは、メッセージの差出人 {sender} と一致しません。"
+
+#: client/src/protection.rs:579
+msgid "Signed by {signer}"
+msgstr "{signer} による署名"
+
+#: client/src/protection.rs:585
+msgid "This message changed after it was signed"
+msgstr "署名後にこのメッセージが変更されています"
+
+#: client/src/protection.rs:587
+msgid "The signature of {signer} does not match what arrived."
+msgstr "{signer} の署名は受信した内容と一致しません。"
+
+#: client/src/protection.rs:594
+msgid "Signed by {signer}, whose key has expired"
+msgstr "{signer} による署名、鍵は期限切れ"
+
+#: client/src/protection.rs:598
+msgid "The text is as it was written, and the key behind it ran out."
+msgstr "本文は署名時のままですが、鍵の有効期限が切れています。"
+
+#: client/src/protection.rs:604
+msgid "Signed by {signer}, whose certificate has run out"
+msgstr "{signer} による署名、証明書は期限切れ"
+
+#: client/src/protection.rs:608
+msgid ""
+"The text is as it was written, and the certificate behind it has expired."
+msgstr "本文は署名時のままですが、証明書の有効期限が切れています。"
+
+#: client/src/protection.rs:614
+msgid "Signed by {signer}, who took this key back"
+msgstr "{signer} による署名、鍵は失効済み"
+
+#: client/src/protection.rs:618
+msgid "The owner revoked it, so it says nothing about who wrote this."
+msgstr "所有者が鍵を失効させたため、作成者を証明できません。"
+
+#: client/src/protection.rs:624
+msgid "Signed by {signer}, whose certificate was taken back"
+msgstr "{signer} による署名、証明書は失効済み"
+
+#: client/src/protection.rs:628
+msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
+msgstr "発行者が証明書を失効させたため、作成者を証明できません。"
+
+#: client/src/protection.rs:634
+msgid "Signed by {signer}, and the signature has run out"
+msgstr "{signer} による署名、署名は期限切れ"
+
+#: client/src/protection.rs:638
+msgid "It carried a date to stop being good on, and that date has passed."
+msgstr "署名に設定された有効期限を過ぎています。"
+
+#: client/src/protection.rs:643
+msgid "Signed by a key this computer does not hold"
+msgstr "このコンピューターにない鍵による署名"
+
+#: client/src/protection.rs:645
+msgid "Nothing here can check it. Ask gpg for key {key}."
+msgstr "ここでは検証できません。gpg で鍵 {key} を取得してください。"
+
+#: client/src/protection.rs:652
+msgid "it names"
+msgstr "記載された名義"
+
+#: client/src/protection.rs:658
+msgid "Signed by a certificate this computer does not hold"
+msgstr "このコンピューターにない証明書による署名"
+
+#: client/src/protection.rs:660
+msgid ""
+"The message carried none either, so there is nothing here to check it "
+"against."
+msgstr "メッセージにも証明書が含まれていないため、検証できません。"
+
+#: client/src/protection.rs:666
+msgid "gpg could not check this signature"
+msgstr "gpg がこの署名を検証できませんでした"
+
+#: client/src/protection.rs:671
+msgid "gpgsm could not check this signature"
+msgstr "gpgsm がこの署名を検証できませんでした"
+
+#: client/src/protection.rs:694
+msgid "Encrypted, and signed by {signer}"
+msgstr "暗号化済み、{signer} による署名"
+
+#: client/src/protection.rs:703
+msgid "Encrypted. {what}"
+msgstr "暗号化済み。{what}"
+
+#: client/src/protection.rs:709
+msgid "This message arrived encrypted"
+msgstr "このメッセージは暗号化されて届きました"
+
+#: client/src/protection.rs:711
+msgid "Nobody signed it, so it says nothing about who sent it."
+msgstr "署名がないため、送信者を証明できません。"
+
+#: client/src/protection.rs:719
+msgid "{detail} {files}"
+msgstr "{detail} {files}"
+
+#: client/src/protection.rs:733
+msgid "This message is encrypted to a key you do not hold"
+msgstr "このメッセージは、お持ちでない鍵に対して暗号化されています"
+
+#: client/src/protection.rs:735
+msgid "Whoever sent it used a key gpg has no secret half of."
+msgstr "送信者が使用した鍵に対応する秘密鍵が gpg にありません。"
+
+#: client/src/protection.rs:740
+msgid "This message is encrypted to a certificate you do not hold"
+msgstr "このメッセージは、お持ちでない証明書に対して暗号化されています"
+
+#: client/src/protection.rs:742
+msgid "Whoever sent it used a certificate gpgsm has no secret key for."
+msgstr "送信者が使用した証明書に対応する秘密鍵が gpgsm にありません。"
+
+#: client/src/protection.rs:748
+msgid "This message says it is OpenPGP and is not"
+msgstr "このメッセージは OpenPGP と記載されていますが、形式が異なります"
+
+#: client/src/protection.rs:749
+msgid "This message says it is S/MIME and is not"
+msgstr "このメッセージは S/MIME と記載されていますが、形式が異なります"
+
+#: client/src/protection.rs:752
+msgid "Its parts are not where a signed or encrypted message keeps them."
+msgstr "署名・暗号化されたメッセージに必要な構造になっていません。"
+
+#: client/src/protection.rs:757
+msgid "This message is too large to open"
+msgstr "このメッセージは大きすぎて開けません"
+
+#: client/src/protection.rs:759
+msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
+msgstr "展開後のサイズが {size} MB を超えるため、読み取りを停止しました。"
+
+#: client/src/protection.rs:766
+msgid "gpg could not open this message"
+msgstr "gpg がこのメッセージを開けませんでした"
+
+#: client/src/protection.rs:767
+msgid "gpgsm could not open this message"
+msgstr "gpgsm がこのメッセージを開けませんでした"
+
+#: client/src/protection.rs:780
+msgid "You marked this key as one not to trust."
+msgstr "この鍵を信頼しないと設定しています。"
+
+#: client/src/protection.rs:781
+msgid "This is one of your own keys."
+msgstr "これはご自身の鍵です。"
+
+#: client/src/protection.rs:782
+msgid "You have vouched for this key."
+msgstr "この鍵を信頼すると承認しています。"
+
+#: client/src/protection.rs:784
+msgid ""
+"Only people you partly trust have vouched for this key, so it is not fully "
+"checked."
+msgstr ""
+"限定的に信頼している人だけがこの鍵を承認しているため、十分に検証されていませ"
+"ん。"
+
+#: client/src/protection.rs:787
+msgid "Nobody has vouched for this key, so it names no one."
+msgstr "この鍵を承認した人がいないため、所有者を確認できません。"
+
+#: client/src/protection.rs:790
+msgid ""
+"Its certificate leads back to an authority you trust, but this computer "
+"could not check whether it was revoked."
+msgstr ""
+"この証明書は信頼する認証局につながっていますが、このコンピューターでは失効の"
+"有無を確認できませんでした。"
+
+#: client/src/protection.rs:794
+msgid "Its certificate leads back to an authority you trust."
+msgstr "この証明書は信頼する認証局につながっています。"
+
+#: client/src/protection.rs:797
+msgid "Its certificate leads back to nobody you trust, so it names no one."
+msgstr ""
+"この証明書は信頼する認証局につながっていないため、所有者を確認できません。"
+
+#: client/src/protection.rs:800
+msgid "Nothing here says who that certificate belongs to."
+msgstr "この証明書の所有者を確認する情報がありません。"
+
+#: client/src/protection.rs:836
+msgid "key {key}"
+msgstr "鍵 {key}"
+
+#: client/src/protection.rs:839
+msgid "a key gpg would not name"
+msgstr "gpg が名前を返さなかった鍵"
+
+#: client/src/protection.rs:840
+msgid "a certificate gpgsm would not name"
+msgstr "gpgsm が名前を返さなかった証明書"
+
+#: client/src/protection.rs:851
+msgid "It carries a file, kept in this window only."
+msgstr "ファイルを添付しています。このウィンドウにのみ保持します。"
+
+#: client/src/protection.rs:853
+msgid "It carries {count} file, kept in this window only."
+msgid_plural "It carries {count} files, kept in this window only."
+msgstr[0] ""
+"{count} 個のファイルを添付しています。このウィンドウにのみ保持します。"
+
+#: client/src/protection.rs:883
+msgid "{names} or {last}"
+msgstr "{names} または {last}"
+
+#: client/src/protection.rs:895
+msgid "{names} and {last}"
+msgstr "{names} と {last}"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13407,9 +13263,153 @@ msgstr "{who} が {when} に開封"
 msgid "Deleted by {who} without being read"
 msgstr "{who} が未読のまま削除"
 
+#: client/src/smime.rs:92
+msgid "Add a recipient whose certificate gpgsm trusts."
+msgstr "gpgsm が証明書を信頼している宛先を追加してください。"
+
+#: client/src/smime.rs:102
+msgid ""
+"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
+"arrived in mail does not count."
+msgstr ""
+"gpgsm に {addresses} の信頼できる証明書がありません。メールで受け取っただけの"
+"証明書は対象になりません。"
+
+#: client/src/smime.rs:122
+msgid "gpgsm holds no certificate for any of the addresses you send from."
+msgstr "gpgsm にどの差出人アドレスの証明書もありません。"
+
+#: client/src/smime.rs:124
+msgid "gpgsm holds a certificate for {addresses}."
+msgstr "gpgsm に {addresses} の証明書があります。"
+
+#: client/src/smime.rs:128
+msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
+msgstr ""
+"gpgsm に {addresses} の証明書がありますが、{without} の証明書はありません。"
+
+#: client/src/smime.rs:254
+msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
+msgstr ""
+"このコンピューターに gpgsm がありません。S/MIME メールを読んだり送信したりす"
+"るには GnuPG をインストールしてください。"
+
+#: client/src/smime.rs:265
+msgid "This message is encrypted to a certificate this computer does not hold."
+msgstr ""
+"このメッセージは、このコンピューターにない証明書に対して暗号化されています。"
+
+#: client/src/smime.rs:268
+msgid "gpgsm holds no secret key to sign as {address}."
+msgstr "gpgsm に {address} として署名するための秘密鍵がありません。"
+
+#: client/src/smime.rs:272
+msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
+msgstr "gpgsm に {address} 宛ての暗号化に使える信頼できる証明書がありません。"
+
+#: client/src/smime.rs:275
+msgid "This part holds no S/MIME data."
+msgstr "このパートには S/MIME データがありません。"
+
+#: client/src/smime.rs:276
+msgid "This file holds no certificate."
+msgstr "このファイルには証明書がありません。"
+
+#: client/src/smime.rs:279
+msgid "That passphrase does not open this file. Nothing was imported."
+msgstr ""
+"このパスフレーズではファイルを開けません。何もインポートしませんでした。"
+
+#: client/src/smime.rs:282
+msgid ""
+"The file needs its passphrase, and none was given. Nothing was imported."
+msgstr ""
+"このファイルにはパスフレーズが必要ですが、入力されていません。何もインポート"
+"しませんでした。"
+
+#: client/src/smime.rs:285
+msgid "gpgsm failed: {reason}"
+msgstr "gpgsm が失敗しました: {reason}"
+
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
 msgstr "%Y年%-m月%-d日"
+
+#: client/src/translation.rs:73
+msgid "Russian"
+msgstr "ロシア語"
+
+#: client/src/translation.rs:74
+msgid "Czech"
+msgstr "チェコ語"
+
+#: client/src/translation.rs:75
+msgid "Portuguese"
+msgstr "ポルトガル語"
+
+#: client/src/translation.rs:76
+msgid "Spanish"
+msgstr "スペイン語"
+
+#: client/src/translation.rs:77
+msgid "French"
+msgstr "フランス語"
+
+#: client/src/translation.rs:78
+msgid "German"
+msgstr "ドイツ語"
+
+#: client/src/translation.rs:79
+msgid "Italian"
+msgstr "イタリア語"
+
+#: client/src/translation.rs:80
+msgid "Dutch"
+msgstr "オランダ語"
+
+#: client/src/translation.rs:81
+msgid "Greek"
+msgstr "ギリシャ語"
+
+#: client/src/translation.rs:82
+msgid "Hebrew"
+msgstr "ヘブライ語"
+
+#: client/src/translation.rs:83
+msgid "Japanese"
+msgstr "日本語"
+
+#: client/src/translation.rs:84
+msgid "Korean"
+msgstr "韓国語"
+
+#: client/src/translation.rs:85
+msgid "Chinese"
+msgstr "中国語"
+
+#: client/src/translation.rs:86
+msgid "English"
+msgstr "英語"
+
+#: client/src/translation.rs:938
+msgid "The message goes to {host}, for {model} to read."
+msgstr "メッセージを {host} に送り、{model} が読み取ります。"
+
+#: client/src/translation.rs:942
+msgid "The message goes to {model} on this computer and no further."
+msgstr ""
+"このコンピューターの {model} がメッセージを読み取り、外部には送りません。"
+
+#: client/src/translation.rs:947
+msgid "The message goes to Anthropic, for {model} to read."
+msgstr "メッセージを Anthropic に送り、{model} が読み取ります。"
+
+#: client/src/translation.rs:951
+msgid ""
+"The message goes to Anthropic, for Claude to read through your subscription."
+msgstr ""
+"メッセージを Anthropic に送り、サブスクリプションを通じて Claude が読み取りま"
+"す。"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

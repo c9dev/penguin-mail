@@ -26,12 +26,12 @@ use super::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
+use crate::open_thread::Translation;
 use crate::open_thread::{Cleaned, Document, Loose, OpenThread, Origin, Page, ToClean, Unsent};
-use crate::protection::Read;
-use crate::translation::Translation;
 use crate::ui::invitation::strip::{Strip, Verdict};
 use crate::ui::invitation::{AddTo, Showing};
 use mailrs_client::inline::InlineImage;
+use mailrs_client::protection::Read;
 use mailrs_client::render::Theme;
 use mailrs_client::wanted::Screen as OnScreen;
 

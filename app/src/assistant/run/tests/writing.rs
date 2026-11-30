@@ -11,8 +11,8 @@ use serde_json::json;
 use super::super::fake::{Harness, ME, NOW, labelled, meta};
 use super::super::writing::{local_file, off_limits, plain};
 use super::{harness, mail};
-use crate::compose::{self, Draft, OutgoingAttachment};
-use crate::protection::{self, Addressees, Standard};
+use mailrs_client::compose::{self, Draft, OutgoingAttachment};
+use mailrs_client::protection::{self, Addressees, Standard};
 
 fn address(email: &str) -> Address {
     Address {

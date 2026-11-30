@@ -1092,58 +1092,58 @@ msgstr[2] "{count} непрочитаних повідомлень"
 msgid "This file could not be read."
 msgstr "Не вдалося прочитати цей файл."
 
-#: app/src/app/sending.rs:31
+#: app/src/app/sending.rs:33
 msgid "That account is not connected. Check its status in the sidebar."
 msgstr ""
 "Цей обліковий запис не під'єднано. Перевірте його стан на бічній панелі."
 
-#: app/src/app/sending.rs:129 app/src/app/sending.rs:165
+#: app/src/app/sending.rs:131 app/src/app/sending.rs:166
 msgid "Could not build the message: {reason}"
 msgstr "Не вдалося створити повідомлення: {reason}"
 
-#: app/src/app/sending.rs:186 app/src/app/sending.rs:238
+#: app/src/app/sending.rs:187 app/src/app/sending.rs:239
 msgid "Not encrypted, so not sent: {reason}"
 msgstr "Не зашифровано, тому не надіслано: {reason}"
 
-#: app/src/app/sending.rs:239
+#: app/src/app/sending.rs:240
 msgid "Not signed, so not sent: {reason}"
 msgstr "Не підписано, тому не надіслано: {reason}"
 
-#: app/src/app/sending.rs:267 app/src/app/sending.rs:291
-#: app/src/app/sending.rs:296
+#: app/src/app/sending.rs:268 app/src/app/sending.rs:292
+#: app/src/app/sending.rs:297
 msgid "Not sent: {reason}"
 msgstr "Не надіслано: {reason}"
 
-#: app/src/app/sending.rs:278
+#: app/src/app/sending.rs:279
 msgid "Message sent"
 msgstr "Повідомлення надіслано"
 
-#: app/src/app/sending.rs:286
+#: app/src/app/sending.rs:287
 msgid "Waiting in the Outbox. It goes out as soon as it can."
 msgstr "Очікує у «Вихідних». Буде надіслано, щойно це стане можливим."
 
-#: app/src/app/sending.rs:321 app/src/app/sending.rs:332
-#: app/src/app/sending.rs:345
+#: app/src/app/sending.rs:322 app/src/app/sending.rs:333
+#: app/src/app/sending.rs:346
 msgid "Not scheduled: {reason}"
 msgstr "Не заплановано: {reason}"
 
-#: app/src/app/sending.rs:338
+#: app/src/app/sending.rs:339
 msgid "Will send {when}"
 msgstr "Буде надіслано {when}"
 
-#: app/src/app/sending.rs:396
+#: app/src/app/sending.rs:397
 msgid "Sent {message}"
 msgstr "Надіслано {message}"
 
-#: app/src/app/sending.rs:405
+#: app/src/app/sending.rs:406
 msgid "Still in the Outbox: {message}"
 msgstr "Досі у «Вихідних»: {message}"
 
-#: app/src/app/sending.rs:509
+#: app/src/app/sending.rs:510
 msgid "your message"
 msgstr "ваше повідомлення"
 
-#: app/src/app/sending.rs:511
+#: app/src/app/sending.rs:512
 msgid "“{subject}”"
 msgstr "«{subject}»"
 
@@ -2228,38 +2228,6 @@ msgstr "Зосереджені"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail продовжує синхронізацію без відкритого вікна"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
-msgid "Add at least one recipient."
-msgstr "Додайте принаймні одного отримувача."
-
-#: app/src/compose.rs:688
-msgid "“{address}” is not an email address."
-msgstr "«{address}» не є адресою електронної пошти."
-
-#: app/src/compose.rs:914 app/src/compose.rs:3575
-msgid "Choose a time in the future"
-msgstr "Виберіть час у майбутньому"
-
-#: app/src/compose.rs:1243
-msgid "On {date}, {sender} wrote:"
-msgstr "{date}, {sender} пише:"
-
-#: app/src/compose.rs:1249
-msgid "{sender} wrote:"
-msgstr "{sender} пише:"
-
-#: app/src/compose.rs:1528
-msgid "Penguin Mail could not put the message together."
-msgstr "Penguin Mail не вдалося скласти повідомлення."
-
-#: app/src/compose.rs:1552
-msgid "The list did not give one address to write to."
-msgstr "Список не надав жодної адреси для листування."
-
-#: app/src/compose/html_signature.rs:173
-msgid "[Signature picture]"
-msgstr "[Зображення підпису]"
-
 #: app/src/contacts.rs:96
 msgid "from mail"
 msgstr "з пошти"
@@ -2529,7 +2497,7 @@ msgstr ""
 "в'язки ключів. Виконайте {command} у терміналі, потім перезапустіть Penguin "
 "Mail."
 
-#: app/src/main.rs:96
+#: app/src/main.rs:92
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2553,15 +2521,15 @@ msgstr ""
 "  mailto:...     те саме, що --compose mailto:...\n"
 "  ФАЙЛ.ics       відкрити файл календаря, щоб додати його події до календаря"
 
-#: app/src/main.rs:318
+#: app/src/main.rs:314
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: невідомий параметр {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:595
 msgid "Penguin Mail Could Not Start"
 msgstr "Не вдалося запустити Penguin Mail"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:600 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Повідомити про проблему"
 
@@ -3194,11 +3162,11 @@ msgstr ""
 "Можливо, сповіщення вже надіслано, тому Penguin Mail не надсилатиме його "
 "знову: {reason}"
 
-#: app/src/open_thread/run/translation.rs:158
+#: app/src/open_thread/run/translation.rs:159
 msgid "The model sent nothing back to put in the message."
 msgstr "Модель не повернула нічого, що можна вставити в повідомлення."
 
-#: app/src/open_thread/run/translation.rs:162
+#: app/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "Моделі не вдалося це перекласти: {reason}"
 
@@ -3692,371 +3660,11 @@ msgstr "Файли, долучені до подій"
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} не дозволив Penguin Mail {missing}"
 
-#: app/src/pgp.rs:116
-msgid "Add a recipient whose key gpg holds."
-msgstr "Додайте отримувача, ключ якого є в gpg."
-
-#: app/src/pgp.rs:125
-msgid "gpg holds no key for {addresses}."
-msgstr "У gpg немає ключа для {addresses}."
-
-#: app/src/pgp.rs:142
-msgid "gpg holds no key for any of the addresses you send from."
-msgstr "У gpg немає ключа для жодної з адрес, з яких ви надсилаєте."
-
-#: app/src/pgp.rs:144
-msgid "gpg holds a key for {addresses}."
-msgstr "У gpg є ключ для {addresses}."
-
-#: app/src/pgp.rs:148
-msgid "gpg holds a key for {addresses}, and none for {without}."
-msgstr "У gpg є ключ для {addresses}, але немає для {without}."
-
-#: app/src/pgp.rs:252
-msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
-msgstr ""
-"На цьому комп'ютері немає gpg. Встановіть GnuPG, щоб читати або надсилати "
-"пошту OpenPGP."
-
-#: app/src/pgp.rs:255 app/src/smime.rs:257
-msgid "Could not run {program}: {reason}"
-msgstr "Не вдалося запустити {program}: {reason}"
-
-#: app/src/pgp.rs:259 app/src/smime.rs:261
-msgid "Could not write a temporary file: {reason}"
-msgstr "Не вдалося записати тимчасовий файл: {reason}"
-
-#: app/src/pgp.rs:263
-msgid "This message is encrypted to a key this computer does not hold."
-msgstr "Це повідомлення зашифровано ключем, якого немає на цьому комп'ютері."
-
-#: app/src/pgp.rs:266
-msgid "gpg holds no secret key to sign as {address}."
-msgstr "У gpg немає секретного ключа для підпису від імені {address}."
-
-#: app/src/pgp.rs:270
-msgid "gpg holds no key it can encrypt to for {address}."
-msgstr "У gpg немає ключа, яким можна зашифрувати для {address}."
-
-#: app/src/pgp.rs:273
-msgid "This text holds no OpenPGP block."
-msgstr "Цей текст не містить блоку OpenPGP."
-
-#: app/src/pgp.rs:274
-msgid "This file holds no OpenPGP key."
-msgstr "Цей файл не містить ключа OpenPGP."
-
-#: app/src/pgp.rs:275 app/src/smime.rs:277
-msgid "This message is too large to open."
-msgstr "Це повідомлення завелике, щоб його відкрити."
-
-#: app/src/pgp.rs:276
-msgid "gpg failed: {reason}"
-msgstr "Помилка gpg: {reason}"
-
-#: app/src/protection.rs:123
-msgid "{smime} {pgp}"
-msgstr "{smime} {pgp}"
-
-#: app/src/protection.rs:136
-msgid "This computer has nothing to encrypt with."
-msgstr "На цьому комп'ютері немає чим шифрувати."
-
-#: app/src/protection.rs:143
-msgid ""
-"S/MIME names every recipient inside an encrypted message, so a blind copy "
-"would not stay blind."
-msgstr ""
-"S/MIME називає кожного отримувача всередині зашифрованого повідомлення, тож "
-"прихована копія не залишиться прихованою."
-
-#: app/src/protection.rs:301
-msgid "Signed"
-msgstr "Підписано"
-
-#: app/src/protection.rs:302
-msgid "Encrypted"
-msgstr "Зашифровано"
-
-#: app/src/protection.rs:303
-msgid "Signed and encrypted"
-msgstr "Підписано й зашифровано"
-
-#: app/src/protection.rs:312
-msgid "Encrypt this message to the recipients' keys"
-msgstr "Зашифрувати це повідомлення ключами отримувачів"
-
-#: app/src/protection.rs:313
-msgid "Encrypt this message to the recipients' certificates"
-msgstr "Зашифрувати це повідомлення сертифікатами отримувачів"
-
-#: app/src/protection.rs:339
-msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
-msgstr ""
-"У gpg немає ключа, а в gpgsm немає довіреного сертифіката для {addresses}."
-
-#: app/src/protection.rs:347
-msgid "A message goes out under one standard or the other. {pgp} {smime}"
-msgstr ""
-"Повідомлення надсилається за одним стандартом або за іншим. {pgp} {smime}"
-
-#: app/src/protection.rs:612
-msgid ""
-"This key does not name {sender}, the address the message says it is from."
-msgstr ""
-"Цей ключ не вказує {sender}, адресу, від якої нібито надійшло повідомлення."
-
-#: app/src/protection.rs:616
-msgid ""
-"This certificate does not name {sender}, the address the message says it is "
-"from."
-msgstr ""
-"Цей сертифікат не вказує {sender}, адресу, від якої нібито надійшло "
-"повідомлення."
-
-#: app/src/protection.rs:625
-msgid "Signed by {signer}"
-msgstr "Підписано: {signer}"
-
-#: app/src/protection.rs:631
-msgid "This message changed after it was signed"
-msgstr "Це повідомлення змінилося після підписання"
-
-#: app/src/protection.rs:633
-msgid "The signature of {signer} does not match what arrived."
-msgstr "Підпис {signer} не відповідає отриманому вмісту."
-
-#: app/src/protection.rs:640
-msgid "Signed by {signer}, whose key has expired"
-msgstr "Підписано: {signer}, але термін дії ключа минув"
-
-#: app/src/protection.rs:644
-msgid "The text is as it was written, and the key behind it ran out."
-msgstr ""
-"Текст такий, яким його написано, але термін дії ключа, яким його підписано, "
-"минув."
-
-#: app/src/protection.rs:650
-msgid "Signed by {signer}, whose certificate has run out"
-msgstr "Підписано: {signer}, але термін дії сертифіката минув"
-
-#: app/src/protection.rs:654
-msgid ""
-"The text is as it was written, and the certificate behind it has expired."
-msgstr ""
-"Текст такий, яким його написано, але термін дії сертифіката, яким його "
-"підписано, минув."
-
-#: app/src/protection.rs:660
-msgid "Signed by {signer}, who took this key back"
-msgstr "Підписано: {signer}, але цей ключ відкликано власником"
-
-#: app/src/protection.rs:664
-msgid "The owner revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Власник відкликав його, тож він нічого не говорить про те, хто це написав."
-
-#: app/src/protection.rs:670
-msgid "Signed by {signer}, whose certificate was taken back"
-msgstr "Підписано: {signer}, але сертифікат відкликано"
-
-#: app/src/protection.rs:674
-msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
-msgstr ""
-"Той, хто його видав, відкликав його, тож він нічого не говорить про те, хто "
-"це написав."
-
-#: app/src/protection.rs:680
-msgid "Signed by {signer}, and the signature has run out"
-msgstr "Підписано: {signer}, але термін дії підпису минув"
-
-#: app/src/protection.rs:684
-msgid "It carried a date to stop being good on, and that date has passed."
-msgstr "Підпис мав дату завершення дії, і ця дата минула."
-
-#: app/src/protection.rs:689
-msgid "Signed by a key this computer does not hold"
-msgstr "Підписано ключем, якого немає на цьому комп'ютері"
-
-#: app/src/protection.rs:691
-msgid "Nothing here can check it. Ask gpg for key {key}."
-msgstr "Тут нічим його перевірити. Отримайте в gpg ключ {key}."
-
-#: app/src/protection.rs:698
-msgid "it names"
-msgstr "він вказує"
-
-#: app/src/protection.rs:704
-msgid "Signed by a certificate this computer does not hold"
-msgstr "Підписано сертифікатом, якого немає на цьому комп'ютері"
-
-#: app/src/protection.rs:706
-msgid ""
-"The message carried none either, so there is nothing here to check it "
-"against."
-msgstr "Повідомлення також його не містило, тож тут немає з чим його звірити."
-
-#: app/src/protection.rs:712
-msgid "gpg could not check this signature"
-msgstr "gpg не вдалося перевірити цей підпис"
-
-#: app/src/protection.rs:717
-msgid "gpgsm could not check this signature"
-msgstr "gpgsm не вдалося перевірити цей підпис"
-
-#: app/src/protection.rs:740
-msgid "Encrypted, and signed by {signer}"
-msgstr "Зашифровано й підписано: {signer}"
-
-#: app/src/protection.rs:749
-msgid "Encrypted. {what}"
-msgstr "Зашифровано. {what}"
-
-#: app/src/protection.rs:755
-msgid "This message arrived encrypted"
-msgstr "Це повідомлення надійшло зашифрованим"
-
-#: app/src/protection.rs:757
-msgid "Nobody signed it, so it says nothing about who sent it."
-msgstr ""
-"Ніхто його не підписав, тож воно нічого не говорить про те, хто його "
-"надіслав."
-
-#: app/src/protection.rs:765
-msgid "{detail} {files}"
-msgstr "{detail} {files}"
-
-#: app/src/protection.rs:779
-msgid "This message is encrypted to a key you do not hold"
-msgstr "Це повідомлення зашифровано ключем, якого у вас немає"
-
-#: app/src/protection.rs:781
-msgid "Whoever sent it used a key gpg has no secret half of."
-msgstr "Відправник використав ключ, секретної частини якого немає в gpg."
-
-#: app/src/protection.rs:786
-msgid "This message is encrypted to a certificate you do not hold"
-msgstr "Це повідомлення зашифровано сертифікатом, якого у вас немає"
-
-#: app/src/protection.rs:788
-msgid "Whoever sent it used a certificate gpgsm has no secret key for."
-msgstr ""
-"Відправник використав сертифікат, для якого в gpgsm немає секретного ключа."
-
-#: app/src/protection.rs:794
-msgid "This message says it is OpenPGP and is not"
-msgstr "Це повідомлення позначене як OpenPGP, але ним не є"
-
-#: app/src/protection.rs:795
-msgid "This message says it is S/MIME and is not"
-msgstr "Це повідомлення позначене як S/MIME, але ним не є"
-
-#: app/src/protection.rs:798
-msgid "Its parts are not where a signed or encrypted message keeps them."
-msgstr ""
-"Його частини розташовано не там, де їх містить підписане або зашифроване "
-"повідомлення."
-
-#: app/src/protection.rs:803
-msgid "This message is too large to open"
-msgstr "Це повідомлення завелике, щоб його відкрити"
-
-#: app/src/protection.rs:805
-msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
-msgstr ""
-"Після відкриття воно перевищує {size} МБ, тому Penguin Mail припинив його "
-"читати."
-
-#: app/src/protection.rs:812
-msgid "gpg could not open this message"
-msgstr "gpg не вдалося відкрити це повідомлення"
-
-#: app/src/protection.rs:813
-msgid "gpgsm could not open this message"
-msgstr "gpgsm не вдалося відкрити це повідомлення"
-
-#: app/src/protection.rs:826
-msgid "You marked this key as one not to trust."
-msgstr "Ви позначили цей ключ як недовірений."
-
-#: app/src/protection.rs:827
-msgid "This is one of your own keys."
-msgstr "Це один із ваших власних ключів."
-
-#: app/src/protection.rs:828
-msgid "You have vouched for this key."
-msgstr "Ви засвідчили цей ключ."
-
-#: app/src/protection.rs:830
-msgid ""
-"Only people you partly trust have vouched for this key, so it is not fully "
-"checked."
-msgstr ""
-"Цей ключ засвідчили лише люди, яким ви частково довіряєте, тож його не "
-"перевірено повністю."
-
-#: app/src/protection.rs:833
-msgid "Nobody has vouched for this key, so it names no one."
-msgstr "Ніхто не засвідчив цей ключ, тож він нікого не підтверджує."
-
-#: app/src/protection.rs:836
-msgid ""
-"Its certificate leads back to an authority you trust, but this computer "
-"could not check whether it was revoked."
-msgstr ""
-"Його сертифікат походить від центру сертифікації, якому ви довіряєте, але "
-"цьому комп'ютеру не вдалося перевірити, чи його не відкликано."
-
-#: app/src/protection.rs:840
-msgid "Its certificate leads back to an authority you trust."
-msgstr "Його сертифікат походить від центру сертифікації, якому ви довіряєте."
-
-#: app/src/protection.rs:843
-msgid "Its certificate leads back to nobody you trust, so it names no one."
-msgstr ""
-"Його сертифікат не походить ні від кого, кому ви довіряєте, тож він нікого "
-"не підтверджує."
-
-#: app/src/protection.rs:846
-msgid "Nothing here says who that certificate belongs to."
-msgstr "Тут ніщо не вказує, кому належить цей сертифікат."
-
-#: app/src/protection.rs:882
-msgid "key {key}"
-msgstr "ключ {key}"
-
-#: app/src/protection.rs:885
-msgid "a key gpg would not name"
-msgstr "ключ, який gpg не назвав"
-
-#: app/src/protection.rs:886
-msgid "a certificate gpgsm would not name"
-msgstr "сертифікат, який gpgsm не назвав"
-
-#: app/src/protection.rs:897
-msgid "It carries a file, kept in this window only."
-msgstr "Воно містить файл, доступний лише в цьому вікні."
-
-#: app/src/protection.rs:899
-msgid "It carries {count} file, kept in this window only."
-msgid_plural "It carries {count} files, kept in this window only."
-msgstr[0] "Воно містить {count} файл, доступний лише в цьому вікні."
-msgstr[1] "Воно містить {count} файли, доступні лише в цьому вікні."
-msgstr[2] "Воно містить {count} файлів, доступних лише в цьому вікні."
-
-#: app/src/protection.rs:929
-msgid "{names} or {last}"
-msgstr "{names} або {last}"
-
-#: app/src/protection.rs:941
-msgid "{names} and {last}"
-msgstr "{names} і {last}"
-
-#: app/src/protection/draft.rs:96 app/src/protection/draft.rs:173
+#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
 msgid "Draft not saved: {reason}"
 msgstr "Чернетку не збережено: {reason}"
 
-#: app/src/protection/draft.rs:128
+#: app/src/protection/saving.rs:63
 msgid ""
 "Draft not saved. An encrypted message waits in Drafts encrypted to your own "
 "key, and this computer holds no key or certificate for {address}."
@@ -4065,16 +3673,16 @@ msgstr ""
 "зашифрованим вашим власним ключем, а на цьому комп'ютері немає ключа чи "
 "сертифіката для {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
-#: app/src/ui/composer/mod.rs:2371
+#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
+#: app/src/ui/composer/mod.rs:2375
 msgid "That account is not connected."
 msgstr "Цей обліковий запис не під'єднано."
 
-#: app/src/protection/draft.rs:165 app/src/ui/vacation.rs:182
+#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
 msgid "Could not save: {reason}"
 msgstr "Не вдалося зберегти: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
+#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3100
 #: app/src/ui/window.rs:3123
 msgid "Could not open the draft: {reason}"
 msgstr "Не вдалося відкрити чернетку: {reason}"
@@ -4305,7 +3913,7 @@ msgstr "На сервері"
 
 #: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
 #: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1199
 msgid "Off"
 msgstr "Вимкнено"
 
@@ -4555,148 +4163,6 @@ msgstr "1 ГБ"
 msgid "4 GB"
 msgstr "4 ГБ"
 
-#: app/src/smime.rs:92
-msgid "Add a recipient whose certificate gpgsm trusts."
-msgstr "Додайте отримувача, сертифікату якого довіряє gpgsm."
-
-#: app/src/smime.rs:102
-msgid ""
-"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
-"arrived in mail does not count."
-msgstr ""
-"У gpgsm немає довіреного сертифіката для {addresses}. Сертифікат, який лише "
-"надійшов у листі, не враховується."
-
-#: app/src/smime.rs:122
-msgid "gpgsm holds no certificate for any of the addresses you send from."
-msgstr ""
-"У gpgsm немає сертифіката для жодної з адрес, з яких ви надсилаєте пошту."
-
-#: app/src/smime.rs:124
-msgid "gpgsm holds a certificate for {addresses}."
-msgstr "У gpgsm є сертифікат для {addresses}."
-
-#: app/src/smime.rs:128
-msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
-msgstr "У gpgsm є сертифікат для {addresses}, але немає для {without}."
-
-#: app/src/smime.rs:254
-msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
-msgstr ""
-"На цьому комп'ютері немає gpgsm. Встановіть GnuPG, щоб читати або надсилати "
-"пошту S/MIME."
-
-#: app/src/smime.rs:265
-msgid "This message is encrypted to a certificate this computer does not hold."
-msgstr ""
-"Це повідомлення зашифровано для сертифіката, якого немає на цьому комп'ютері."
-
-#: app/src/smime.rs:268
-msgid "gpgsm holds no secret key to sign as {address}."
-msgstr "У gpgsm немає секретного ключа, щоб підписати від імені {address}."
-
-#: app/src/smime.rs:272
-msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
-msgstr ""
-"У gpgsm немає довіреного сертифіката, яким можна зашифрувати для {address}."
-
-#: app/src/smime.rs:275
-msgid "This part holds no S/MIME data."
-msgstr "Ця частина не містить даних S/MIME."
-
-#: app/src/smime.rs:276
-msgid "This file holds no certificate."
-msgstr "Цей файл не містить сертифіката."
-
-#: app/src/smime.rs:279
-msgid "That passphrase does not open this file. Nothing was imported."
-msgstr "Ця парольна фраза не відкриває цей файл. Нічого не імпортовано."
-
-#: app/src/smime.rs:282
-msgid ""
-"The file needs its passphrase, and none was given. Nothing was imported."
-msgstr ""
-"Для файла потрібна парольна фраза, але її не введено. Нічого не імпортовано."
-
-#: app/src/smime.rs:285
-msgid "gpgsm failed: {reason}"
-msgstr "Помилка gpgsm: {reason}"
-
-#: app/src/translation.rs:76
-msgid "Russian"
-msgstr "Російська"
-
-#: app/src/translation.rs:77
-msgid "Czech"
-msgstr "Чеська"
-
-#: app/src/translation.rs:78
-msgid "Portuguese"
-msgstr "Португальська"
-
-#: app/src/translation.rs:79
-msgid "Spanish"
-msgstr "Іспанська"
-
-#: app/src/translation.rs:80
-msgid "French"
-msgstr "Французька"
-
-#: app/src/translation.rs:81
-msgid "German"
-msgstr "Німецька"
-
-#: app/src/translation.rs:82
-msgid "Italian"
-msgstr "Італійська"
-
-#: app/src/translation.rs:83
-msgid "Dutch"
-msgstr "Нідерландська"
-
-#: app/src/translation.rs:84
-msgid "Greek"
-msgstr "Грецька"
-
-#: app/src/translation.rs:85
-msgid "Hebrew"
-msgstr "Іврит"
-
-#: app/src/translation.rs:86
-msgid "Japanese"
-msgstr "Японська"
-
-#: app/src/translation.rs:87
-msgid "Korean"
-msgstr "Корейська"
-
-#: app/src/translation.rs:88
-msgid "Chinese"
-msgstr "Китайська"
-
-#: app/src/translation.rs:89
-msgid "English"
-msgstr "Англійська"
-
-#: app/src/translation.rs:965
-msgid "The message goes to {host}, for {model} to read."
-msgstr "Повідомлення буде надіслано на {host}, де його прочитає {model}."
-
-#: app/src/translation.rs:969
-msgid "The message goes to {model} on this computer and no further."
-msgstr "Повідомлення отримає {model} на цьому комп'ютері, і далі воно не піде."
-
-#: app/src/translation.rs:974
-msgid "The message goes to Anthropic, for {model} to read."
-msgstr "Повідомлення буде надіслано до Anthropic, де його прочитає {model}."
-
-#: app/src/translation.rs:978
-msgid ""
-"The message goes to Anthropic, for Claude to read through your subscription."
-msgstr ""
-"Повідомлення буде надіслано до Anthropic, де його прочитає Claude за вашою "
-"передплатою."
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Немає непрочитаної пошти"
@@ -4717,7 +4183,7 @@ msgid "Open Penguin Mail"
 msgstr "Відкрити Penguin Mail"
 
 #: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1671
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
@@ -4738,7 +4204,7 @@ msgstr "Що нового у {version}"
 
 #: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1259 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Перевірити оновлення"
 
@@ -4926,8 +4392,8 @@ msgstr "Копіювати посилання"
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
-#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
+#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -5093,7 +4559,7 @@ msgstr ""
 "Penguin Mail зберігає на цьому комп'ютері кожне завантажене повідомлення."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1626
 msgid "Days"
 msgstr "Дні"
 
@@ -5337,7 +4803,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Надіслати"
@@ -5499,7 +4965,7 @@ msgid "No models found."
 msgstr "Моделей не знайдено."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2529
+#: app/src/ui/composer/mod.rs:2533
 msgid "Remove {file}"
 msgstr "Прибрати {file}"
 
@@ -5542,7 +5008,7 @@ msgid "Edit {server}"
 msgstr "Змінити {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5587,7 +5053,7 @@ msgstr ""
 "з'єднується із сервером через HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Назва"
@@ -5623,7 +5089,7 @@ msgstr "Перевірити"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -6128,7 +5594,7 @@ msgstr "Скасовано"
 msgid "Tentative"
 msgstr "Під питанням"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1426
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6243,11 +5709,11 @@ msgstr "Дата завершення"
 msgid "End time"
 msgstr "Час завершення"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1578
 msgid "Starts"
 msgstr "Початок"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1580
 msgid "Ends"
 msgstr "Завершення"
 
@@ -6930,8 +6396,8 @@ msgid "All-day"
 msgstr "Увесь день"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1446
+#: app/src/ui/preferences.rs:1634
 msgid "%a"
 msgstr "%a"
 
@@ -7458,12 +6924,12 @@ msgstr "Запитати підтвердження прочитання"
 msgid "Choose a Time…"
 msgstr "Вибрати час…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "Надіслати пізніше"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1715
 msgid "Send (Ctrl+Enter)"
 msgstr "Надіслати (Ctrl+Enter)"
 
@@ -7570,277 +7036,277 @@ msgstr "Цитований текст прибрано"
 msgid "Forwarded message removed"
 msgstr "Переслане повідомлення прибрано"
 
-#: app/src/ui/composer/mod.rs:1605
+#: app/src/ui/composer/mod.rs:1608
 msgid "Sending from {address}"
 msgstr "Надсилання з {address}"
 
-#: app/src/ui/composer/mod.rs:1611
+#: app/src/ui/composer/mod.rs:1614
 msgid "Could not make a masked address: {reason}"
 msgstr "Не вдалося створити замасковану адресу: {reason}"
 
-#: app/src/ui/composer/mod.rs:1675
+#: app/src/ui/composer/mod.rs:1679
 msgid "Scheduled to send {when}"
 msgstr "Заплановано надсилання {when}"
 
-#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
+#: app/src/ui/composer/mod.rs:1703 app/src/ui/composer/mod.rs:2204
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Виберіть відправника і введіть дозволений суфікс адреси."
 
-#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1878 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "Скасувати надсилання"
 
-#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2077 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Надсилання…"
 
-#: app/src/ui/composer/mod.rs:2125
+#: app/src/ui/composer/mod.rs:2129
 msgid "Attachment Missing?"
 msgstr "Забули вкладення?"
 
-#: app/src/ui/composer/mod.rs:2127
+#: app/src/ui/composer/mod.rs:2131
 msgid "The message says “{sentence}” and carries no file."
 msgstr "У повідомленні сказано «{sentence}», але файлу немає."
 
-#: app/src/ui/composer/mod.rs:2132
+#: app/src/ui/composer/mod.rs:2136
 msgid "Add Attachment"
 msgstr "Додати вкладення"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2137
 msgid "Send Anyway"
 msgstr "Усе одно надіслати"
 
-#: app/src/ui/composer/mod.rs:2155
+#: app/src/ui/composer/mod.rs:2159
 msgid "Send Without Encryption?"
 msgstr "Надіслати без шифрування?"
 
-#: app/src/ui/composer/mod.rs:2157
+#: app/src/ui/composer/mod.rs:2161
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Це повідомлення мало бути надіслане зашифрованим, але це неможливо. {reason}"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2167
 msgid "Send Readable"
 msgstr "Надіслати незашифрованим"
 
-#: app/src/ui/composer/mod.rs:2179
+#: app/src/ui/composer/mod.rs:2183
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail надішле його в цей час, якщо працюватиме, навіть у системному "
 "лотку."
 
-#: app/src/ui/composer/mod.rs:2180
+#: app/src/ui/composer/mod.rs:2184
 msgid "Schedule"
 msgstr "Запланувати"
 
-#: app/src/ui/composer/mod.rs:2284
+#: app/src/ui/composer/mod.rs:2288
 msgid "Draft saved, encrypted to your own key"
 msgstr "Чернетку збережено, зашифровано вашим власним ключем"
 
-#: app/src/ui/composer/mod.rs:2286
+#: app/src/ui/composer/mod.rs:2290
 msgid "Draft saved"
 msgstr "Чернетку збережено"
 
-#: app/src/ui/composer/mod.rs:2380
+#: app/src/ui/composer/mod.rs:2384
 msgid "Save as Draft?"
 msgstr "Зберегти як чернетку?"
 
-#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Відкинути"
 
-#: app/src/ui/composer/mod.rs:2386
+#: app/src/ui/composer/mod.rs:2390
 msgid "Save Draft"
 msgstr "Зберегти чернетку"
 
-#: app/src/ui/composer/mod.rs:2428
+#: app/src/ui/composer/mod.rs:2432
 msgid "Attach Files"
 msgstr "Вкласти файли"
 
-#: app/src/ui/composer/mod.rs:2467
+#: app/src/ui/composer/mod.rs:2471
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2472
+#: app/src/ui/composer/mod.rs:2476
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} вкладення"
 msgstr[1] "{count} вкладення"
 msgstr[2] "{count} вкладень"
 
-#: app/src/ui/composer/mod.rs:2513
+#: app/src/ui/composer/mod.rs:2517
 msgid "Open {file}"
 msgstr "Відкрити {file}"
 
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2570
 msgid "Bold (Ctrl+B)"
 msgstr "Жирний (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2567
+#: app/src/ui/composer/mod.rs:2571
 msgid "Italic (Ctrl+I)"
 msgstr "Курсив (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2574
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Закреслений (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2573
+#: app/src/ui/composer/mod.rs:2577
 msgid "Code (Ctrl+E)"
 msgstr "Код (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2614
 msgid "Link (Ctrl+K)"
 msgstr "Посилання (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2620
+#: app/src/ui/composer/mod.rs:2624
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Маркований список (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2625
+#: app/src/ui/composer/mod.rs:2629
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Нумерований список (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2634
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Цитата (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2654
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Вставити зображення (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2660
+#: app/src/ui/composer/mod.rs:2664
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: app/src/ui/composer/mod.rs:2661
+#: app/src/ui/composer/mod.rs:2665
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
-#: app/src/ui/composer/mod.rs:2663
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Code Block"
 msgstr "Блок коду"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Turn Markdown into Formatting"
 msgstr "Перетворити Markdown на форматування"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2686
 msgid "Clear Formatting"
 msgstr "Очистити форматування"
 
-#: app/src/ui/composer/mod.rs:2688
+#: app/src/ui/composer/mod.rs:2692
 msgid "Write in Markdown"
 msgstr "Писати в Markdown"
 
-#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
 msgid "More Formatting"
 msgstr "Інше форматування"
 
-#: app/src/ui/composer/mod.rs:2743
+#: app/src/ui/composer/mod.rs:2747
 msgid "Add a Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:2749
+#: app/src/ui/composer/mod.rs:2753
 msgid "Text"
 msgstr "Текст"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2765
 msgid "Add Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:2797
+#: app/src/ui/composer/mod.rs:2801
 msgid "Markdown formatted"
 msgstr "Markdown відформатовано"
 
-#: app/src/ui/composer/mod.rs:2916
+#: app/src/ui/composer/mod.rs:2920
 msgid "Pasted as rich text"
 msgstr "Вставлено як форматований текст"
 
-#: app/src/ui/composer/mod.rs:2917
+#: app/src/ui/composer/mod.rs:2921
 msgid "Paste as Plain Text"
 msgstr "Вставити як звичайний текст"
 
-#: app/src/ui/composer/mod.rs:2951
+#: app/src/ui/composer/mod.rs:2955
 msgid "Editing as Markdown"
 msgstr "Редагування в Markdown"
 
-#: app/src/ui/composer/mod.rs:2987
+#: app/src/ui/composer/mod.rs:2991
 msgid "Images"
 msgstr "Зображення"
 
-#: app/src/ui/composer/mod.rs:2992
+#: app/src/ui/composer/mod.rs:2996
 msgid "Insert Image"
 msgstr "Вставити зображення"
 
-#: app/src/ui/composer/mod.rs:3039
+#: app/src/ui/composer/mod.rs:3043
 msgid "Could not read the file: {reason}"
 msgstr "Не вдалося прочитати файл: {reason}"
 
-#: app/src/ui/composer/mod.rs:3121
+#: app/src/ui/composer/mod.rs:3125
 msgid "No Templates Yet"
 msgstr "Шаблонів ще немає"
 
-#: app/src/ui/composer/mod.rs:3171
+#: app/src/ui/composer/mod.rs:3175
 msgid "Save as Template"
 msgstr "Зберегти як шаблон"
 
-#: app/src/ui/composer/mod.rs:3173
+#: app/src/ui/composer/mod.rs:3177
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Заповнювачі на зразок {{first_name}} заповнюються щоразу, коли ви його "
 "використовуєте."
 
-#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Дайте шаблону назву"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3213
 msgid "Template saved"
 msgstr "Шаблон збережено"
 
-#: app/src/ui/composer/mod.rs:3212
+#: app/src/ui/composer/mod.rs:3216
 msgid "Template not saved: {reason}"
 msgstr "Шаблон не збережено: {reason}"
 
-#: app/src/ui/composer/mod.rs:3335
+#: app/src/ui/composer/mod.rs:3339
 msgid "This looks like Markdown"
 msgstr "Схоже на Markdown"
 
-#: app/src/ui/composer/mod.rs:3341
+#: app/src/ui/composer/mod.rs:3345
 msgid "Format"
 msgstr "Форматувати"
 
-#: app/src/ui/composer/mod.rs:3342
+#: app/src/ui/composer/mod.rs:3346
 msgid "Turn the Markdown into rich text"
 msgstr "Перетворити Markdown на форматований текст"
 
-#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
+#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
 msgid "Dismiss"
 msgstr "Закрити"
 
-#: app/src/ui/composer/mod.rs:3435
+#: app/src/ui/composer/mod.rs:3439
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Чернетка зберігається на цьому комп'ютері, тож ви зможете завершити її тут "
 "пізніше."
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Чернетка зберігається в {provider}, тож ви зможете завершити її пізніше на "
 "будь-якому пристрої."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3447
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -10404,17 +9870,17 @@ msgstr "Шифрувати, коли можливо"
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr "Вмикати «Зашифрувати», щойно кожен отримувач має ключ або сертифікат"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:968
 msgid "gpg could not be asked: {reason}"
 msgstr "Не вдалося звернутися до gpg: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:987
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Не вдалося звернутися до gpgsm: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:997
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10431,7 +9897,7 @@ msgstr[2] ""
 "Penguin Mail підписує й шифрує через {programs}, які зберігають ваші ключі й "
 "самі запитують вашу парольну фразу."
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1021
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10441,7 +9907,7 @@ msgstr ""
 "Встановіть словник Hunspell, наприклад hunspell-uk або hunspell-en-us, і "
 "знову відкрийте вікно написання."
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1034
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10450,11 +9916,11 @@ msgstr ""
 "Покладіть файли .aff і .dic словника до {folder} і знову відкрийте вікно "
 "написання."
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1055 app/src/ui/preferences.rs:1064
 msgid "Spelling"
 msgstr "Правопис"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1066
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -10462,59 +9928,59 @@ msgstr ""
 "Мова перевірки правопису для кожного облікового запису. Встановлені "
 "словники: {languages}."
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1078
 msgid "System: {language}"
 msgstr "Системна: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1093
 msgid "All Installed Languages"
 msgstr "Усі встановлені мови"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1136
 msgid "Sync"
 msgstr "Синхронізація"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1144
 msgid "Checking"
 msgstr "Перевірка"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1150
 msgid "Check for New Mail"
 msgstr "Перевіряти нову пошту"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1159
 msgid "Storage"
 msgstr "Сховище"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1167
 msgid "Keep Mail on This Computer For"
 msgstr "Зберігати пошту на цьому комп'ютері"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1188
 msgid "Message text kept for opening offline"
 msgstr "Текст листів, збережений для відкриття без з’єднання"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1191
 msgid "Message Cache"
 msgstr "Кеш повідомлень"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1200
 msgid "100 messages"
 msgstr "100 листів"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1201
 msgid "300 messages"
 msgstr "300 листів"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1202
 msgid "1,000 messages"
 msgstr "1000 листів"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1206
 msgid "Download Recent Inbox Messages"
 msgstr "Завантажувати останні листи з «Вхідних»"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1207
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10523,122 +9989,122 @@ msgstr ""
 "відкривалися й були доступні без з’єднання. Вкладення та зовнішні зображення "
 "не завантажуються."
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1234
 msgid "Startup"
 msgstr "Запуск"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1237
 msgid "Start in the Tray at Login"
 msgstr "Запускати в системному лотку під час входу"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1252
 msgid "Not available in demo mode"
 msgstr "Недоступно в демонстраційному режимі"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "Шукати новий випуск раз на день"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
 msgstr "{used} з {limit}"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Full"
 msgstr "{amount} · Заповнено"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1315
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Майже заповнено"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1327
 msgid "Senders Who May Load Images"
 msgstr "Відправники, яким дозволено завантажувати зображення"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1328 app/src/ui/preferences.rs:1337
 msgid "Nobody yet"
 msgstr "Поки нікого"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1339
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} відправник"
 msgstr[1] "{count} відправники"
 msgstr[2] "{count} відправників"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1349
 msgid "Anyone at this domain"
 msgstr "Будь-хто з цього домену"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1351
 msgid "This address"
 msgstr "Ця адреса"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1356
 msgid "Stop Loading Images from This Sender"
 msgstr "Не завантажувати зображення від цього відправника"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1363
 msgid "Stop loading images from {sender}"
 msgstr "Не завантажувати зображення від {sender}"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1439
 msgid "Monday to Friday"
 msgstr "З понеділка по п'ятницю"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1440
 msgid "Every day of the week"
 msgstr "Щодня"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1441
 msgid "No days"
 msgstr "Жодного дня"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1448
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1451
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1514
 msgid "Time Format"
 msgstr "Формат часу"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1518
 msgid "Automatic follows the system clock format"
 msgstr "Автоматичний режим використовує системний формат часу"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1532
 msgid "Week Starts On"
 msgstr "Тиждень починається з"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1537
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "«Автоматично» використовує перший день тижня з локалі"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1551
 msgid "Working Hours"
 msgstr "Робочі години"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1570
 msgid "Hours"
 msgstr "Години"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1621
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1644
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1679
 msgid "Show Only Subscribed Folders"
 msgstr "Показувати лише теки з підпискою"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1681
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10646,31 +10112,31 @@ msgstr ""
 "Теки, на які ви не підписані, не показуються на бічній панелі. Виберіть їх у "
 "розділі «Керування теками» в меню облікового запису."
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1725
 msgid "Could not change the folders: {reason}"
 msgstr "Не вдалося змінити теки: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1769
 msgid "Never Translate"
 msgstr "Ніколи не перекладати"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1771
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Для повідомлень цими мовами переклад не пропонується"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1800
 msgid "Follow System"
 msgstr "Як у системі"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1804
 msgid "Language"
 msgstr "Мова"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1805
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail покаже нову мову після перезапуску"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1886 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Без підпису"
 
@@ -13250,7 +12716,7 @@ msgstr "Переглянути сховище"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Сховати попередження про сховище до наступного запуску"
 
-#: app/src/ui/window/thread.rs:643
+#: app/src/ui/window/thread.rs:646
 msgid "The account is not connected yet."
 msgstr "Обліковий запис ще не під'єднано."
 
@@ -13562,6 +13028,38 @@ msgstr "Ще немає відповіді"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
+#: client/src/compose.rs:694 client/src/compose.rs:3584
+msgid "Add at least one recipient."
+msgstr "Додайте принаймні одного отримувача."
+
+#: client/src/compose.rs:703
+msgid "“{address}” is not an email address."
+msgstr "«{address}» не є адресою електронної пошти."
+
+#: client/src/compose.rs:929 client/src/compose.rs:3590
+msgid "Choose a time in the future"
+msgstr "Виберіть час у майбутньому"
+
+#: client/src/compose.rs:1258
+msgid "On {date}, {sender} wrote:"
+msgstr "{date}, {sender} пише:"
+
+#: client/src/compose.rs:1264
+msgid "{sender} wrote:"
+msgstr "{sender} пише:"
+
+#: client/src/compose.rs:1543
+msgid "Penguin Mail could not put the message together."
+msgstr "Penguin Mail не вдалося скласти повідомлення."
+
+#: client/src/compose.rs:1567
+msgid "The list did not give one address to write to."
+msgstr "Список не надав жодної адреси для листування."
+
+#: client/src/compose/html_signature.rs:173
+msgid "[Signature picture]"
+msgstr "[Зображення підпису]"
+
 #: client/src/format.rs:41 client/src/format.rs:232
 msgid "Yesterday"
 msgstr "Учора"
@@ -13665,6 +13163,366 @@ msgstr "Сланцевий"
 #: client/src/language_names.rs:48
 msgid "{language} ({country})"
 msgstr "{language} ({country})"
+
+#: client/src/pgp.rs:116
+msgid "Add a recipient whose key gpg holds."
+msgstr "Додайте отримувача, ключ якого є в gpg."
+
+#: client/src/pgp.rs:125
+msgid "gpg holds no key for {addresses}."
+msgstr "У gpg немає ключа для {addresses}."
+
+#: client/src/pgp.rs:142
+msgid "gpg holds no key for any of the addresses you send from."
+msgstr "У gpg немає ключа для жодної з адрес, з яких ви надсилаєте."
+
+#: client/src/pgp.rs:144
+msgid "gpg holds a key for {addresses}."
+msgstr "У gpg є ключ для {addresses}."
+
+#: client/src/pgp.rs:148
+msgid "gpg holds a key for {addresses}, and none for {without}."
+msgstr "У gpg є ключ для {addresses}, але немає для {without}."
+
+#: client/src/pgp.rs:252
+msgid "This computer has no gpg. Install GnuPG to read or send OpenPGP mail."
+msgstr ""
+"На цьому комп'ютері немає gpg. Встановіть GnuPG, щоб читати або надсилати "
+"пошту OpenPGP."
+
+#: client/src/pgp.rs:255
+msgid "Could not run {program}: {reason}"
+msgstr "Не вдалося запустити {program}: {reason}"
+
+#: client/src/pgp.rs:259
+msgid "Could not write a temporary file: {reason}"
+msgstr "Не вдалося записати тимчасовий файл: {reason}"
+
+#: client/src/pgp.rs:263
+msgid "This message is encrypted to a key this computer does not hold."
+msgstr "Це повідомлення зашифровано ключем, якого немає на цьому комп'ютері."
+
+#: client/src/pgp.rs:266
+msgid "gpg holds no secret key to sign as {address}."
+msgstr "У gpg немає секретного ключа для підпису від імені {address}."
+
+#: client/src/pgp.rs:270
+msgid "gpg holds no key it can encrypt to for {address}."
+msgstr "У gpg немає ключа, яким можна зашифрувати для {address}."
+
+#: client/src/pgp.rs:273
+msgid "This text holds no OpenPGP block."
+msgstr "Цей текст не містить блоку OpenPGP."
+
+#: client/src/pgp.rs:274
+msgid "This file holds no OpenPGP key."
+msgstr "Цей файл не містить ключа OpenPGP."
+
+#: client/src/pgp.rs:275
+msgid "This message is too large to open."
+msgstr "Це повідомлення завелике, щоб його відкрити."
+
+#: client/src/pgp.rs:276
+msgid "gpg failed: {reason}"
+msgstr "Помилка gpg: {reason}"
+
+#: client/src/protection.rs:121
+msgid "{smime} {pgp}"
+msgstr "{smime} {pgp}"
+
+#: client/src/protection.rs:134
+msgid "This computer has nothing to encrypt with."
+msgstr "На цьому комп'ютері немає чим шифрувати."
+
+#: client/src/protection.rs:141
+msgid ""
+"S/MIME names every recipient inside an encrypted message, so a blind copy "
+"would not stay blind."
+msgstr ""
+"S/MIME називає кожного отримувача всередині зашифрованого повідомлення, тож "
+"прихована копія не залишиться прихованою."
+
+#: client/src/protection.rs:255
+msgid "Signed"
+msgstr "Підписано"
+
+#: client/src/protection.rs:256
+msgid "Encrypted"
+msgstr "Зашифровано"
+
+#: client/src/protection.rs:257
+msgid "Signed and encrypted"
+msgstr "Підписано й зашифровано"
+
+#: client/src/protection.rs:266
+msgid "Encrypt this message to the recipients' keys"
+msgstr "Зашифрувати це повідомлення ключами отримувачів"
+
+#: client/src/protection.rs:267
+msgid "Encrypt this message to the recipients' certificates"
+msgstr "Зашифрувати це повідомлення сертифікатами отримувачів"
+
+#: client/src/protection.rs:293
+msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
+msgstr ""
+"У gpg немає ключа, а в gpgsm немає довіреного сертифіката для {addresses}."
+
+#: client/src/protection.rs:301
+msgid "A message goes out under one standard or the other. {pgp} {smime}"
+msgstr ""
+"Повідомлення надсилається за одним стандартом або за іншим. {pgp} {smime}"
+
+#: client/src/protection.rs:566
+msgid ""
+"This key does not name {sender}, the address the message says it is from."
+msgstr ""
+"Цей ключ не вказує {sender}, адресу, від якої нібито надійшло повідомлення."
+
+#: client/src/protection.rs:570
+msgid ""
+"This certificate does not name {sender}, the address the message says it is "
+"from."
+msgstr ""
+"Цей сертифікат не вказує {sender}, адресу, від якої нібито надійшло "
+"повідомлення."
+
+#: client/src/protection.rs:579
+msgid "Signed by {signer}"
+msgstr "Підписано: {signer}"
+
+#: client/src/protection.rs:585
+msgid "This message changed after it was signed"
+msgstr "Це повідомлення змінилося після підписання"
+
+#: client/src/protection.rs:587
+msgid "The signature of {signer} does not match what arrived."
+msgstr "Підпис {signer} не відповідає отриманому вмісту."
+
+#: client/src/protection.rs:594
+msgid "Signed by {signer}, whose key has expired"
+msgstr "Підписано: {signer}, але термін дії ключа минув"
+
+#: client/src/protection.rs:598
+msgid "The text is as it was written, and the key behind it ran out."
+msgstr ""
+"Текст такий, яким його написано, але термін дії ключа, яким його підписано, "
+"минув."
+
+#: client/src/protection.rs:604
+msgid "Signed by {signer}, whose certificate has run out"
+msgstr "Підписано: {signer}, але термін дії сертифіката минув"
+
+#: client/src/protection.rs:608
+msgid ""
+"The text is as it was written, and the certificate behind it has expired."
+msgstr ""
+"Текст такий, яким його написано, але термін дії сертифіката, яким його "
+"підписано, минув."
+
+#: client/src/protection.rs:614
+msgid "Signed by {signer}, who took this key back"
+msgstr "Підписано: {signer}, але цей ключ відкликано власником"
+
+#: client/src/protection.rs:618
+msgid "The owner revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Власник відкликав його, тож він нічого не говорить про те, хто це написав."
+
+#: client/src/protection.rs:624
+msgid "Signed by {signer}, whose certificate was taken back"
+msgstr "Підписано: {signer}, але сертифікат відкликано"
+
+#: client/src/protection.rs:628
+msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
+msgstr ""
+"Той, хто його видав, відкликав його, тож він нічого не говорить про те, хто "
+"це написав."
+
+#: client/src/protection.rs:634
+msgid "Signed by {signer}, and the signature has run out"
+msgstr "Підписано: {signer}, але термін дії підпису минув"
+
+#: client/src/protection.rs:638
+msgid "It carried a date to stop being good on, and that date has passed."
+msgstr "Підпис мав дату завершення дії, і ця дата минула."
+
+#: client/src/protection.rs:643
+msgid "Signed by a key this computer does not hold"
+msgstr "Підписано ключем, якого немає на цьому комп'ютері"
+
+#: client/src/protection.rs:645
+msgid "Nothing here can check it. Ask gpg for key {key}."
+msgstr "Тут нічим його перевірити. Отримайте в gpg ключ {key}."
+
+#: client/src/protection.rs:652
+msgid "it names"
+msgstr "він вказує"
+
+#: client/src/protection.rs:658
+msgid "Signed by a certificate this computer does not hold"
+msgstr "Підписано сертифікатом, якого немає на цьому комп'ютері"
+
+#: client/src/protection.rs:660
+msgid ""
+"The message carried none either, so there is nothing here to check it "
+"against."
+msgstr "Повідомлення також його не містило, тож тут немає з чим його звірити."
+
+#: client/src/protection.rs:666
+msgid "gpg could not check this signature"
+msgstr "gpg не вдалося перевірити цей підпис"
+
+#: client/src/protection.rs:671
+msgid "gpgsm could not check this signature"
+msgstr "gpgsm не вдалося перевірити цей підпис"
+
+#: client/src/protection.rs:694
+msgid "Encrypted, and signed by {signer}"
+msgstr "Зашифровано й підписано: {signer}"
+
+#: client/src/protection.rs:703
+msgid "Encrypted. {what}"
+msgstr "Зашифровано. {what}"
+
+#: client/src/protection.rs:709
+msgid "This message arrived encrypted"
+msgstr "Це повідомлення надійшло зашифрованим"
+
+#: client/src/protection.rs:711
+msgid "Nobody signed it, so it says nothing about who sent it."
+msgstr ""
+"Ніхто його не підписав, тож воно нічого не говорить про те, хто його "
+"надіслав."
+
+#: client/src/protection.rs:719
+msgid "{detail} {files}"
+msgstr "{detail} {files}"
+
+#: client/src/protection.rs:733
+msgid "This message is encrypted to a key you do not hold"
+msgstr "Це повідомлення зашифровано ключем, якого у вас немає"
+
+#: client/src/protection.rs:735
+msgid "Whoever sent it used a key gpg has no secret half of."
+msgstr "Відправник використав ключ, секретної частини якого немає в gpg."
+
+#: client/src/protection.rs:740
+msgid "This message is encrypted to a certificate you do not hold"
+msgstr "Це повідомлення зашифровано сертифікатом, якого у вас немає"
+
+#: client/src/protection.rs:742
+msgid "Whoever sent it used a certificate gpgsm has no secret key for."
+msgstr ""
+"Відправник використав сертифікат, для якого в gpgsm немає секретного ключа."
+
+#: client/src/protection.rs:748
+msgid "This message says it is OpenPGP and is not"
+msgstr "Це повідомлення позначене як OpenPGP, але ним не є"
+
+#: client/src/protection.rs:749
+msgid "This message says it is S/MIME and is not"
+msgstr "Це повідомлення позначене як S/MIME, але ним не є"
+
+#: client/src/protection.rs:752
+msgid "Its parts are not where a signed or encrypted message keeps them."
+msgstr ""
+"Його частини розташовано не там, де їх містить підписане або зашифроване "
+"повідомлення."
+
+#: client/src/protection.rs:757
+msgid "This message is too large to open"
+msgstr "Це повідомлення завелике, щоб його відкрити"
+
+#: client/src/protection.rs:759
+msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
+msgstr ""
+"Після відкриття воно перевищує {size} МБ, тому Penguin Mail припинив його "
+"читати."
+
+#: client/src/protection.rs:766
+msgid "gpg could not open this message"
+msgstr "gpg не вдалося відкрити це повідомлення"
+
+#: client/src/protection.rs:767
+msgid "gpgsm could not open this message"
+msgstr "gpgsm не вдалося відкрити це повідомлення"
+
+#: client/src/protection.rs:780
+msgid "You marked this key as one not to trust."
+msgstr "Ви позначили цей ключ як недовірений."
+
+#: client/src/protection.rs:781
+msgid "This is one of your own keys."
+msgstr "Це один із ваших власних ключів."
+
+#: client/src/protection.rs:782
+msgid "You have vouched for this key."
+msgstr "Ви засвідчили цей ключ."
+
+#: client/src/protection.rs:784
+msgid ""
+"Only people you partly trust have vouched for this key, so it is not fully "
+"checked."
+msgstr ""
+"Цей ключ засвідчили лише люди, яким ви частково довіряєте, тож його не "
+"перевірено повністю."
+
+#: client/src/protection.rs:787
+msgid "Nobody has vouched for this key, so it names no one."
+msgstr "Ніхто не засвідчив цей ключ, тож він нікого не підтверджує."
+
+#: client/src/protection.rs:790
+msgid ""
+"Its certificate leads back to an authority you trust, but this computer "
+"could not check whether it was revoked."
+msgstr ""
+"Його сертифікат походить від центру сертифікації, якому ви довіряєте, але "
+"цьому комп'ютеру не вдалося перевірити, чи його не відкликано."
+
+#: client/src/protection.rs:794
+msgid "Its certificate leads back to an authority you trust."
+msgstr "Його сертифікат походить від центру сертифікації, якому ви довіряєте."
+
+#: client/src/protection.rs:797
+msgid "Its certificate leads back to nobody you trust, so it names no one."
+msgstr ""
+"Його сертифікат не походить ні від кого, кому ви довіряєте, тож він нікого "
+"не підтверджує."
+
+#: client/src/protection.rs:800
+msgid "Nothing here says who that certificate belongs to."
+msgstr "Тут ніщо не вказує, кому належить цей сертифікат."
+
+#: client/src/protection.rs:836
+msgid "key {key}"
+msgstr "ключ {key}"
+
+#: client/src/protection.rs:839
+msgid "a key gpg would not name"
+msgstr "ключ, який gpg не назвав"
+
+#: client/src/protection.rs:840
+msgid "a certificate gpgsm would not name"
+msgstr "сертифікат, який gpgsm не назвав"
+
+#: client/src/protection.rs:851
+msgid "It carries a file, kept in this window only."
+msgstr "Воно містить файл, доступний лише в цьому вікні."
+
+#: client/src/protection.rs:853
+msgid "It carries {count} file, kept in this window only."
+msgid_plural "It carries {count} files, kept in this window only."
+msgstr[0] "Воно містить {count} файл, доступний лише в цьому вікні."
+msgstr[1] "Воно містить {count} файли, доступні лише в цьому вікні."
+msgstr[2] "Воно містить {count} файлів, доступних лише в цьому вікні."
+
+#: client/src/protection.rs:883
+msgid "{names} or {last}"
+msgstr "{names} або {last}"
+
+#: client/src/protection.rs:895
+msgid "{names} and {last}"
+msgstr "{names} і {last}"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13835,9 +13693,151 @@ msgstr "{who} прочитав(-ла) {when}"
 msgid "Deleted by {who} without being read"
 msgstr "{who} вилучив(-ла) без прочитання"
 
+#: client/src/smime.rs:92
+msgid "Add a recipient whose certificate gpgsm trusts."
+msgstr "Додайте отримувача, сертифікату якого довіряє gpgsm."
+
+#: client/src/smime.rs:102
+msgid ""
+"gpgsm holds no trusted certificate for {addresses}. A certificate that only "
+"arrived in mail does not count."
+msgstr ""
+"У gpgsm немає довіреного сертифіката для {addresses}. Сертифікат, який лише "
+"надійшов у листі, не враховується."
+
+#: client/src/smime.rs:122
+msgid "gpgsm holds no certificate for any of the addresses you send from."
+msgstr ""
+"У gpgsm немає сертифіката для жодної з адрес, з яких ви надсилаєте пошту."
+
+#: client/src/smime.rs:124
+msgid "gpgsm holds a certificate for {addresses}."
+msgstr "У gpgsm є сертифікат для {addresses}."
+
+#: client/src/smime.rs:128
+msgid "gpgsm holds a certificate for {addresses}, and none for {without}."
+msgstr "У gpgsm є сертифікат для {addresses}, але немає для {without}."
+
+#: client/src/smime.rs:254
+msgid "This computer has no gpgsm. Install GnuPG to read or send S/MIME mail."
+msgstr ""
+"На цьому комп'ютері немає gpgsm. Встановіть GnuPG, щоб читати або надсилати "
+"пошту S/MIME."
+
+#: client/src/smime.rs:265
+msgid "This message is encrypted to a certificate this computer does not hold."
+msgstr ""
+"Це повідомлення зашифровано для сертифіката, якого немає на цьому комп'ютері."
+
+#: client/src/smime.rs:268
+msgid "gpgsm holds no secret key to sign as {address}."
+msgstr "У gpgsm немає секретного ключа, щоб підписати від імені {address}."
+
+#: client/src/smime.rs:272
+msgid "gpgsm holds no trusted certificate it can encrypt to for {address}."
+msgstr ""
+"У gpgsm немає довіреного сертифіката, яким можна зашифрувати для {address}."
+
+#: client/src/smime.rs:275
+msgid "This part holds no S/MIME data."
+msgstr "Ця частина не містить даних S/MIME."
+
+#: client/src/smime.rs:276
+msgid "This file holds no certificate."
+msgstr "Цей файл не містить сертифіката."
+
+#: client/src/smime.rs:279
+msgid "That passphrase does not open this file. Nothing was imported."
+msgstr "Ця парольна фраза не відкриває цей файл. Нічого не імпортовано."
+
+#: client/src/smime.rs:282
+msgid ""
+"The file needs its passphrase, and none was given. Nothing was imported."
+msgstr ""
+"Для файла потрібна парольна фраза, але її не введено. Нічого не імпортовано."
+
+#: client/src/smime.rs:285
+msgid "gpgsm failed: {reason}"
+msgstr "Помилка gpgsm: {reason}"
+
 #: client/src/templates.rs:28
 msgid "%-d %B %Y"
 msgstr "%-d %B %Y"
+
+#: client/src/translation.rs:73
+msgid "Russian"
+msgstr "Російська"
+
+#: client/src/translation.rs:74
+msgid "Czech"
+msgstr "Чеська"
+
+#: client/src/translation.rs:75
+msgid "Portuguese"
+msgstr "Португальська"
+
+#: client/src/translation.rs:76
+msgid "Spanish"
+msgstr "Іспанська"
+
+#: client/src/translation.rs:77
+msgid "French"
+msgstr "Французька"
+
+#: client/src/translation.rs:78
+msgid "German"
+msgstr "Німецька"
+
+#: client/src/translation.rs:79
+msgid "Italian"
+msgstr "Італійська"
+
+#: client/src/translation.rs:80
+msgid "Dutch"
+msgstr "Нідерландська"
+
+#: client/src/translation.rs:81
+msgid "Greek"
+msgstr "Грецька"
+
+#: client/src/translation.rs:82
+msgid "Hebrew"
+msgstr "Іврит"
+
+#: client/src/translation.rs:83
+msgid "Japanese"
+msgstr "Японська"
+
+#: client/src/translation.rs:84
+msgid "Korean"
+msgstr "Корейська"
+
+#: client/src/translation.rs:85
+msgid "Chinese"
+msgstr "Китайська"
+
+#: client/src/translation.rs:86
+msgid "English"
+msgstr "Англійська"
+
+#: client/src/translation.rs:938
+msgid "The message goes to {host}, for {model} to read."
+msgstr "Повідомлення буде надіслано на {host}, де його прочитає {model}."
+
+#: client/src/translation.rs:942
+msgid "The message goes to {model} on this computer and no further."
+msgstr "Повідомлення отримає {model} на цьому комп'ютері, і далі воно не піде."
+
+#: client/src/translation.rs:947
+msgid "The message goes to Anthropic, for {model} to read."
+msgstr "Повідомлення буде надіслано до Anthropic, де його прочитає {model}."
+
+#: client/src/translation.rs:951
+msgid ""
+"The message goes to Anthropic, for Claude to read through your subscription."
+msgstr ""
+"Повідомлення буде надіслано до Anthropic, де його прочитає Claude за вашою "
+"передплатою."
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

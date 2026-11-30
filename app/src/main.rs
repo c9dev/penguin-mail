@@ -16,7 +16,6 @@ mod autostart;
 #[cfg(target_os = "macos")]
 mod bundle;
 mod clock_format;
-mod compose;
 mod contacts;
 mod core;
 mod demo;
@@ -39,7 +38,6 @@ mod open_thread;
 mod own_project;
 mod packaging;
 mod permission;
-mod pgp;
 mod photos;
 mod protection;
 mod recent;
@@ -48,11 +46,9 @@ mod rules;
 mod search;
 mod servers;
 mod settings;
-mod smime;
 mod starting;
 #[cfg(test)]
 mod text_contrast;
-mod translation;
 mod tray;
 mod ui;
 mod unread;
