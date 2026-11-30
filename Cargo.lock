@@ -141,7 +141,7 @@ dependencies = [
  "getrandom 0.4.3",
  "serde",
  "tokio",
- "zbus 6.3.0",
+ "zbus 6.5.0",
 ]
 
 [[package]]
@@ -3671,7 +3671,7 @@ dependencies = [
  "sha2",
  "subtle",
  "tokio",
- "zbus 6.3.0",
+ "zbus 6.5.0",
  "zeroize",
  "zgvariant",
 ]
@@ -6311,7 +6311,7 @@ checksum = "bd6ca94bb7097734710aa30f08cc9979045b220e743ca3a5d6cda1bed58396e9"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.8",
+ "syn 3.0.10",
  "zbus_utils",
 ]
 
