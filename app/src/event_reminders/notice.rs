@@ -330,6 +330,15 @@ mod tests {
             ..(*odd.occurrence.event).clone()
         });
         assert_eq!(notice(&odd, TWO_PM, &Lisbon).buttons, vec![Button::Snooze]);
+        odd.occurrence.event = Arc::new(Event {
+            description: "Dial in: https://us02web.zoom.us/j/123".into(),
+            ..(*odd.occurrence.event).clone()
+        });
+        assert_eq!(
+            notice(&odd, TWO_PM, &Lisbon).buttons,
+            vec![Button::Join, Button::Snooze],
+            "a known link in the notes counts, whatever the conference field holds"
+        );
     }
 
     #[test]

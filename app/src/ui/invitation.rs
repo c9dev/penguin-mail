@@ -240,6 +240,19 @@ fn dashed(this: bool, answer: Option<Answer>) -> bool {
     this && answer.is_none()
 }
 
+/// The link Join opens, from the invitation's own place and notes. A call
+/// that was called off has nothing to join.
+fn join_link(event: &Invitation) -> Option<String> {
+    if event.cancelled() {
+        return None;
+    }
+    words::meeting_link(
+        None,
+        event.location.as_deref().unwrap_or_default(),
+        event.description.as_deref().unwrap_or_default(),
+    )
+}
+
 /// The answers in the order the card offers them.
 const ANSWERS: [Answer; 3] = [Answer::Yes, Answer::Maybe, Answer::No];
 
@@ -854,18 +867,8 @@ impl EventCard {
         self.place_calendar_button(&updated);
     }
 
-    /// Join takes the invitation's own fields only: a call that was called
-    /// off has nothing to join.
     fn place_join(&self, event: &Invitation) {
-        let link = (!event.cancelled())
-            .then(|| {
-                words::meeting_link(
-                    None,
-                    event.location.as_deref().unwrap_or_default(),
-                    event.description.as_deref().unwrap_or_default(),
-                )
-            })
-            .flatten();
+        let link = join_link(event);
         if let Some(link) = &link {
             self.join.set_label(&words::join_words(link));
             name(&self.join, &words::join_words(link));
@@ -1594,6 +1597,27 @@ mod tests {
             me: vec!["me@example.com".to_string()],
             on_calendar: None,
         }
+    }
+
+    #[test]
+    fn join_comes_from_the_invitations_place_or_notes_and_not_from_a_cancelled_one() {
+        let on_zoom = showing(
+            "REQUEST",
+            &["DESCRIPTION:Dial in at https://us02web.zoom.us/j/123?pwd=ab\\, then wait"],
+        );
+        assert_eq!(
+            join_link(&on_zoom.invitation).as_deref(),
+            Some("https://us02web.zoom.us/j/123?pwd=ab")
+        );
+        let in_place = showing("REQUEST", &["LOCATION:https://meet.jit.si/Standup"]);
+        assert_eq!(
+            join_link(&in_place.invitation).as_deref(),
+            Some("https://meet.jit.si/Standup")
+        );
+        let plain = showing("REQUEST", &["LOCATION:Room 2.04"]);
+        assert_eq!(join_link(&plain.invitation), None);
+        let cancelled = showing("CANCEL", &["LOCATION:https://meet.jit.si/Standup"]);
+        assert_eq!(join_link(&cancelled.invitation), None);
     }
 
     #[test]
