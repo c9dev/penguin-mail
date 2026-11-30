@@ -563,7 +563,12 @@ impl CalendarView {
                 .css_classes(["dim-label"])
                 .build()
         };
-        if self.calendar_of(account, &region.calendar_id()).is_some() {
+        if self
+            .calendars
+            .borrow()
+            .keys()
+            .any(|(owner, id)| *owner == account && region.owns(id))
+        {
             row.add_suffix(&added());
             return row;
         }

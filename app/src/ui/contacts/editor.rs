@@ -863,6 +863,12 @@ impl Contacts {
                 details,
                 ..original.clone()
             };
+            // Dropping the focus first stopped the critical in a headless
+            // run; the cause is probably GTK moving the focus of a greyed
+            // button inside a pane that is about to go.
+            if let Some(root) = b.root() {
+                root.set_focus(None::<&gtk::Widget>);
+            }
             b.set_sensitive(false);
             error_label.set_visible(false);
             let (weak, error_label, b) = (Rc::downgrade(&this), error_label.clone(), b.clone());
@@ -876,8 +882,19 @@ impl Contacts {
                         app.contacts_added();
                         this.state.borrow_mut().pane = Some(Pane::View);
                         this.reload();
+                        // The new pane arrives with the reload; give the
+                        // keyboard a place in it unless focus went elsewhere.
+                        let pane = this.pane.downgrade();
+                        glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
+                            if let Some(pane) = pane.upgrade()
+                                && pane.root().is_some_and(|r| r.focus().is_none())
+                            {
+                                pane.child_focus(gtk::DirectionType::TabForward);
+                            }
+                        });
                     }
                     Err(err) => {
+                        b.grab_focus();
                         error_label.set_label(&fill(
                             &gettext("Could not save the contact: {reason}"),
                             &[("reason", &err.to_string())],
