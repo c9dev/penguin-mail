@@ -624,8 +624,13 @@ fn order(t: &Thing, mail: &Mail) -> Option<Booking> {
     }
     let placed = base.and_then(|b| zoned(b, &["orderDate"], None));
     let print = format!("{shop}|{}", day_of(&placed));
+    let logo = base
+        .and_then(|b| b.thing(&["seller", "merchant"]))
+        .and_then(|s| s.link(&["logo", "image"]))
+        .filter(|_| mail.verified);
     let kind = Order {
         shop,
+        logo,
         number,
         placed,
         total,

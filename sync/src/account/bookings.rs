@@ -409,6 +409,45 @@ impl AccountSync {
             .await?)
     }
 
+    /// The code a notification may offer to copy: the one the booking scan
+    /// accepted for `message_id`, which means its sender signed the mail,
+    /// and which has not run out. A message nobody has scanned yet is
+    /// scanned first, since the notification comes before the arrival
+    /// step. `None` when cards are off, the mail has no accepted code, or
+    /// the body cannot be fetched now.
+    pub async fn notice_code(&self, message_id: &str) -> Option<String> {
+        if !READING.load(std::sync::atomic::Ordering::Relaxed) {
+            return None;
+        }
+        let (account_id, id) = (self.account_id, message_id.to_string());
+        let seen = self
+            .db
+            .read(move |c| bookings::outcome(c, account_id, &id))
+            .await
+            .ok()?;
+        if seen.is_none() {
+            let body = self.body(message_id).await.ok()?;
+            self.file_bookings(message_id, &body).await.ok()?;
+        }
+        let id = message_id.to_string();
+        let rows = self
+            .db
+            .read(move |c| bookings::for_message(c, account_id, &id))
+            .await
+            .ok()?;
+        let now = now_millis();
+        rows.into_iter()
+            .filter(|row| !row.hidden)
+            .find_map(|row| match row.booking {
+                Booking {
+                    verified: true,
+                    kind: Kind::Code(code),
+                    ..
+                } if code.expires.is_none_or(|at| at > now) => Some(code.code),
+                _ => None,
+            })
+    }
+
     /// Hides booking `id`: its cards and its list mark go, and the store
     /// keeps what it knows.
     pub async fn hide_booking(&self, id: i64) -> Result<(), SyncError> {

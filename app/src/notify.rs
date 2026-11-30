@@ -141,6 +141,17 @@ pub struct Notice {
     pub counted: Vec<Target>,
 }
 
+impl Notice {
+    /// Puts Copy Code first on the notice of one message. GNOME Shell
+    /// draws three buttons at most, so two of the others stay.
+    pub fn offer_code(&mut self) {
+        if self.target.is_some() && !self.buttons.contains(&Button::CopyCode) {
+            self.buttons.truncate(2);
+            self.buttons.insert(0, Button::CopyCode);
+        }
+    }
+}
+
 /// The notifications for `messages`: one each for up to three, one summary
 /// beyond that. With `previews` off, they say only how much mail arrived.
 pub fn notices(
@@ -198,20 +209,8 @@ pub fn notices(
                 } else {
                     String::new()
                 };
-                // A mail with a code gets Copy Code ahead of the others, and
-                // GNOME Shell shows three buttons at most.
-                let with_code = |mut made: Notice| {
-                    if !made.buttons.is_empty()
-                        && mailrs_domain::booking::account::find_code(&message.snippet).is_some()
-                    {
-                        made.buttons.truncate(2);
-                        made.buttons.insert(0, Button::CopyCode);
-                    }
-                    made
-                };
                 if bold_subject {
                     let mut notice = notice(sender, snippet, Some(target_of(message)));
-                    notice = with_code(notice);
                     notice.subtitle = subject;
                     return notice;
                 }
@@ -220,7 +219,7 @@ pub fn notices(
                 } else {
                     format!("{subject}\n{snippet}")
                 };
-                with_code(notice(sender, body, Some(target_of(message))))
+                notice(sender, body, Some(target_of(message)))
             })
             .collect();
     }
@@ -440,7 +439,10 @@ mod tests {
     #[test]
     fn a_shown_thread_reads_back_its_account_and_thread() {
         let target = Target::thread(7, "a:b");
-        assert_eq!(thread_shown(&thread_shown_for(&target)), Some((7, "a:b".to_string())));
+        assert_eq!(
+            thread_shown(&thread_shown_for(&target)),
+            Some((7, "a:b".to_string()))
+        );
         assert_eq!(thread_shown("x:y"), None);
         assert_eq!(thread_shown("7:"), None);
         assert_eq!(thread_shown("7"), None);
@@ -491,6 +493,27 @@ mod tests {
         let subject_only = notices(vec![message], true, false, true, Long, vec![]).remove(0);
         assert_eq!(subject_only.subtitle, "Kites");
         assert!(subject_only.body.is_empty());
+    }
+
+    #[test]
+    fn copy_code_goes_first_and_leaves_room_for_two_buttons() {
+        let message = mailrs_sync::fake::meta("m", "t", 0, &["INBOX"]);
+        let mut notice = notices(
+            vec![message],
+            true,
+            true,
+            false,
+            crate::settings::NotificationPreviewLength::Medium,
+            Button::DEFAULT.to_vec(),
+        )
+        .remove(0);
+        assert!(!notice.buttons.contains(&Button::CopyCode));
+        notice.offer_code();
+        notice.offer_code();
+        assert_eq!(
+            notice.buttons,
+            [Button::CopyCode, Button::MarkRead, Button::Delete]
+        );
     }
 
     #[test]

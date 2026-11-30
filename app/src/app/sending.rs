@@ -454,7 +454,7 @@ impl App {
         let settings = self.settings();
         if settings.notifications {
             for message in returned.iter().filter_map(|r| r.newest.clone()) {
-                self.announce_mail(vec![message], &settings);
+                self.announce_mail(vec![message], &settings, &Default::default());
             }
         }
         !returned.is_empty()

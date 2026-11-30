@@ -13,15 +13,15 @@
 use std::fmt::Write;
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
+use mailrs_domain::EpochMillis;
 use mailrs_domain::booking::{
     Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, State, Step, Zoned,
     duration_minutes,
 };
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
-use mailrs_domain::EpochMillis;
 
-use super::escape;
 use super::card_icons::ICONS;
+use super::escape;
 use crate::booking_words::money_text;
 use crate::calendar_words::maps_url;
 use crate::clock_format::time_text;
@@ -31,6 +31,9 @@ use crate::clock_format::time_text;
 pub struct Ctx {
     pub now: EpochMillis,
     pub today: NaiveDate,
+    /// Whether the page may load remote pictures. Until it may, the tile
+    /// shows the kind's icon and an item shows an empty square.
+    pub images: bool,
 }
 
 /// One booking to draw, and the id the store knows it by.
@@ -38,6 +41,9 @@ pub struct Ctx {
 pub struct Card {
     pub id: i64,
     pub booking: Booking,
+    /// A boarding pass or ticket the message carries as a file: its
+    /// message and the file's place among the attachments.
+    pub file: Option<(String, usize)>,
 }
 
 /// What a button of a card asks the window to do.
@@ -53,6 +59,10 @@ pub enum Act {
     Remind(i64),
     /// Open the maps handler on the place of booking `id`.
     Directions(i64),
+    /// Show the boarding pass code of booking `id`.
+    Pass(i64),
+    /// Open attachment `index` of a message with the desktop.
+    File(String, usize),
 }
 
 /// The action a `mailrs:card/...` link asks for.
@@ -66,6 +76,11 @@ pub fn action_of(uri: &str) -> Option<Act> {
         "calendar" => Some(Act::Calendar(id()?)),
         "remind" => Some(Act::Remind(id()?)),
         "directions" => Some(Act::Directions(id()?)),
+        "pass" => Some(Act::Pass(id()?)),
+        "file" => {
+            let (index, message) = tail.split_once('/')?;
+            Some(Act::File(decode(message)?, index.parse().ok()?))
+        }
         _ => None,
     }
 }
@@ -104,7 +119,10 @@ fn decode(text: &str) -> Option<String> {
 // ---- small pieces ----
 
 fn svg(name: &str) -> String {
-    let d = ICONS.iter().find(|(n, _)| *n == name).map_or("", |(_, d)| *d);
+    let d = ICONS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map_or("", |(_, d)| *d);
     format!("<svg class=\"i\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"{d}\"/></svg>")
 }
 
@@ -192,17 +210,30 @@ fn status(tone: Tone, label: &str) -> String {
 
 struct Head {
     glyph: &'static str,
+    /// A picture for the tile, set only when the page may load it.
+    image: Option<String>,
     title: String,
     sub: String,
     right: String,
 }
 
+/// A remote picture, which the page's policy loads only when the person
+/// allowed it; the caller checks that first. It tells the sender nothing
+/// about where it was read.
+fn picture(url: &str) -> String {
+    format!(
+        "<img src=\"{}\" alt=\"\" referrerpolicy=\"no-referrer\" loading=\"lazy\">",
+        escape(url)
+    )
+}
+
 fn head(h: &Head) -> String {
     format!(
-        "<div class=\"bh\"><span class=\"bt\" aria-hidden=\"true\">{}</span>\
+        "<div class=\"bh\"><span class=\"bt{}\" aria-hidden=\"true\">{}</span>\
          <div class=\"bw\"><h3 class=\"bti\">{}</h3><p class=\"bsub\">{}</p></div>\
          <div class=\"br\">{}</div></div>",
-        svg(h.glyph),
+        if h.image.is_some() { " img" } else { "" },
+        h.image.as_deref().map_or_else(|| svg(h.glyph), picture),
         escape(&h.title),
         h.sub,
         h.right
@@ -281,7 +312,11 @@ fn hero(label: &str, big: impl Into<String>, lines: &[&str]) -> Hero {
     Hero {
         label: label.to_string(),
         big: big.into(),
-        lines: lines.iter().filter(|l| !l.is_empty()).map(|l| l.to_string()).collect(),
+        lines: lines
+            .iter()
+            .filter(|l| !l.is_empty())
+            .map(|l| l.to_string())
+            .collect(),
     }
 }
 
@@ -550,14 +585,24 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
         .unwrap_or_else(|| escape(&gettext("Hotel booking")));
     let mut out = head(&Head {
         glyph: "bed",
+        image: s
+            .image
+            .as_ref()
+            .filter(|_| ctx.images)
+            .map(|u| u.as_str().to_string()),
         title: s.place.name.clone(),
         sub: format!("{sub}{}", changed_line(b, ctx)),
         right: state_status(b),
     });
-    out.push_str(&cancelled_strip(b, &gettext("The nights below are free again.")));
+    out.push_str(&cancelled_strip(
+        b,
+        &gettext("The nights below are free again."),
+    ));
     let block = |label: String, z: &Option<Zoned>, word: String, field: Field| {
         let Some(z) = z else { return String::new() };
-        let Some(d) = date_of(z) else { return String::new() };
+        let Some(d) = date_of(z) else {
+            return String::new();
+        };
         let when = clock(z)
             .map(|t| fill(&word, &[("time", &t)]))
             .unwrap_or_default();
@@ -599,7 +644,11 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
             Field::Start
         ),
         svg("moon"),
-        escape(&nights.map_or_else(String::new, |n| plural("{count} night", "{count} nights", n))),
+        escape(&nights.map_or_else(String::new, |n| plural(
+            "{count} night",
+            "{count} nights",
+            n
+        ))),
         block(
             gettext("Check-out"),
             &s.check_out,
@@ -615,8 +664,10 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
         cells.push(fact(&gettext("Confirmation"), code).code(gettext("Copy confirmation number")));
     }
     let guests = [
-        s.adults.map(|n| plural("{count} adult", "{count} adults", n.into())),
-        s.children.map(|n| plural("{count} child", "{count} children", n.into())),
+        s.adults
+            .map(|n| plural("{count} adult", "{count} adults", n.into())),
+        s.children
+            .map(|n| plural("{count} child", "{count} children", n.into())),
     ]
     .into_iter()
     .flatten()
@@ -667,7 +718,11 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
     if several {
         let dates = format!(
             "{} · {}",
-            first.departs.naive().map(|n| short_day(n.date())).unwrap_or_default(),
+            first
+                .departs
+                .naive()
+                .map(|n| short_day(n.date()))
+                .unwrap_or_default(),
             trip.legs
                 .last()
                 .and_then(|l| l.departs.naive())
@@ -691,21 +746,23 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
         };
         out.push_str(&head(&Head {
             glyph: "plane",
-            title: first.airline.clone().unwrap_or_else(|| first.number.clone()),
+            image: None,
+            title: first
+                .airline
+                .clone()
+                .unwrap_or_else(|| first.number.clone()),
             sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
             right,
         }));
     } else {
-        let sub = [
-            date_of(&first.departs).map(long_day),
-            first.cabin.clone(),
-        ]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(" · ");
+        let sub = [date_of(&first.departs).map(long_day), first.cabin.clone()]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(" · ");
         out.push_str(&head(&Head {
             glyph: "plane",
+            image: None,
             title: [first.airline.clone(), Some(first.number.clone())]
                 .into_iter()
                 .flatten()
@@ -724,7 +781,10 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 } else if at + 1 == trip.legs.len() {
                     gettext("Return")
                 } else {
-                    fill(&gettext("Flight {number}"), &[("number", &(at + 1).to_string())])
+                    fill(
+                        &gettext("Flight {number}"),
+                        &[("number", &(at + 1).to_string())],
+                    )
                 };
                 [
                     place,
@@ -805,8 +865,37 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             &gettext("Add to Calendar"),
             "calendar",
             &format!("mailrs:card/calendar/{}", card.id),
-            if pills.is_empty() { Look::Primary } else { Look::Plain },
+            if pills.is_empty() {
+                Look::Primary
+            } else {
+                Look::Plain
+            },
         ));
+        // A code the mail carries opens in the app; a file it attaches
+        // opens with the desktop. Once the last flight has left, neither
+        // is any use.
+        let gone = trip
+            .legs
+            .last()
+            .and_then(|l| l.departs.at)
+            .is_some_and(|at| at < ctx.now);
+        if !gone {
+            let pass = if trip.legs.iter().any(|l| l.qr_data().is_some()) {
+                Some(format!("mailrs:card/pass/{}", card.id))
+            } else {
+                card.file
+                    .as_ref()
+                    .map(|(message, index)| format!("mailrs:card/file/{index}/{}", encode(message)))
+            };
+            if let Some(uri) = pass {
+                pills.push(app_pill(
+                    &gettext("Boarding Pass"),
+                    "ticket",
+                    &uri,
+                    Look::Plain,
+                ));
+            }
+        }
         let note = if several {
             Some(gettext("Adds both flights"))
         } else if departed {
@@ -881,7 +970,11 @@ fn track(parcel: &Parcel, ctx: &Ctx) -> String {
         }
         _ => String::new(),
     };
-    let lead = if lead.starts_with('<') { lead } else { format!("<b>{}</b>", escape(&lead)) };
+    let lead = if lead.starts_with('<') {
+        lead
+    } else {
+        format!("<b>{}</b>", escape(&lead))
+    };
     let carrier = [parcel.carrier.clone(), parcel.tracking.clone()]
         .into_iter()
         .flatten()
@@ -889,7 +982,11 @@ fn track(parcel: &Parcel, ctx: &Ctx) -> String {
         .join(" · ");
     let mut out = format!(
         "<div class=\"btr\"><div class=\"btl\"><span>{lead}</span><span class=\"bdim\">{}{}</span></div><ol class=\"bsteps\">",
-        if carrier.is_empty() { String::new() } else { svg("truck") },
+        if carrier.is_empty() {
+            String::new()
+        } else {
+            svg("truck")
+        },
         escape(&carrier)
     );
     for (at, step) in steps.iter().enumerate() {
@@ -914,7 +1011,11 @@ fn track(parcel: &Parcel, ctx: &Ctx) -> String {
             } else {
                 format!("{name}, {when}")
             }),
-            if class == "done" { svg("check") } else { String::new() },
+            if class == "done" {
+                svg("check")
+            } else {
+                String::new()
+            },
             escape(&name),
             escape(&when)
         );
@@ -935,7 +1036,10 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
             ));
         }
         if let Some(d) = o.placed.as_ref().and_then(date_of) {
-            parts.push(escape(&fill(&gettext("Placed {date}"), &[("date", &long_day(d))])));
+            parts.push(escape(&fill(
+                &gettext("Placed {date}"),
+                &[("date", &long_day(d))],
+            )));
         }
         parts.join("  ·  ")
     };
@@ -947,6 +1051,11 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     );
     let mut out = head(&Head {
         glyph: "box",
+        image: o
+            .logo
+            .as_ref()
+            .filter(|_| ctx.images)
+            .map(|u| u.as_str().to_string()),
         title: o.shop.clone(),
         sub: format!("{sub}{}", changed_line(b, ctx)),
         right,
@@ -956,9 +1065,17 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     for item in o.items.iter().take(3) {
         let _ = write!(
             out,
-            "<li><span class=\"bth\" aria-hidden=\"true\"></span><span class=\"bin\"><b>{}</b><span>{}</span></span><span class=\"num bip\">{}</span></li>",
+            "<li><span class=\"bth\" aria-hidden=\"true\">{}</span><span class=\"bin\"><b>{}</b><span>{}</span></span><span class=\"num bip\">{}</span></li>",
+            item.image
+                .as_ref()
+                .filter(|_| ctx.images)
+                .map(|u| picture(u.as_str()))
+                .unwrap_or_default(),
             escape(&item.name),
-            escape(&fill(&gettext("Qty {count}"), &[("count", &item.quantity.to_string())])),
+            escape(&fill(
+                &gettext("Qty {count}"),
+                &[("count", &item.quantity.to_string())]
+            )),
             escape(&item.price.as_ref().map(money_cell).unwrap_or_default())
         );
     }
@@ -997,14 +1114,23 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
             .as_ref()
             .or_else(|| o.parcels.iter().find_map(|p| p.track.as_ref()))
         {
-            pills.push(out_pill(&gettext("Track Parcel"), Some("truck"), url, Look::Primary));
+            pills.push(out_pill(
+                &gettext("Track Parcel"),
+                Some("truck"),
+                url,
+                Look::Primary,
+            ));
         }
         if let Some(url) = &b.links.order {
             pills.push(out_pill(
                 &gettext("View Order"),
                 Some("receipt"),
                 url,
-                if pills.is_empty() { Look::Primary } else { Look::Plain },
+                if pills.is_empty() {
+                    Look::Primary
+                } else {
+                    Look::Plain
+                },
             ));
         }
         out.push_str(&actions(pills, None));
@@ -1054,14 +1180,29 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
     let several = j.hops.len() > 1;
     let mut out = String::new();
     if several {
-        let title = j.hops.iter().map(transport_title).collect::<Vec<_>>().join(" + ");
-        let total = match (first.departs.at, j.hops.last().and_then(|h| h.arrives.as_ref()).and_then(|a| a.at)) {
+        let title = j
+            .hops
+            .iter()
+            .map(transport_title)
+            .collect::<Vec<_>>()
+            .join(" + ");
+        let total = match (
+            first.departs.at,
+            j.hops
+                .last()
+                .and_then(|h| h.arrives.as_ref())
+                .and_then(|a| a.at),
+        ) {
             (Some(a), Some(z)) if z > a => Some(minutes_text((z - a) / 60_000)),
             _ => None,
         };
         let sub = [
             date_of(&first.departs).map(long_day),
-            Some(plural("{count} change", "{count} changes", j.hops.len() - 1)),
+            Some(plural(
+                "{count} change",
+                "{count} changes",
+                j.hops.len() - 1,
+            )),
             total,
         ]
         .into_iter()
@@ -1079,6 +1220,7 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
         };
         out.push_str(&head(&Head {
             glyph: "train",
+            image: None,
             title,
             sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
             right,
@@ -1109,7 +1251,10 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
                     _ => None,
                 };
                 let label = [
-                    Some(fill(&gettext("Change at {station}"), &[("station", &hop.to.name)])),
+                    Some(fill(
+                        &gettext("Change at {station}"),
+                        &[("station", &hop.to.name)],
+                    )),
                     gap.map(|m| minutes_text(m)),
                     match (&hop.platform, &next.platform) {
                         (Some(a), Some(z)) => Some(fill(
@@ -1139,6 +1284,7 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
             .join(" · ");
         out.push_str(&head(&Head {
             glyph: "train",
+            image: None,
             title: transport_title(first),
             sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
             right: state_status(b),
@@ -1164,25 +1310,40 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
             Look::Primary,
         )];
         if let Some(url) = &b.links.ticket {
-            pills.push(out_pill(&gettext("Ticket"), Some("ticket"), url, Look::Plain));
+            pills.push(out_pill(
+                &gettext("Ticket"),
+                Some("ticket"),
+                url,
+                Look::Plain,
+            ));
         }
         if let Some(url) = &b.links.manage {
             pills.push(out_pill(&gettext("Manage Booking"), None, url, Look::Plain));
         }
-        out.push_str(&actions(pills, several.then(|| gettext("Adds both trains"))));
+        out.push_str(&actions(
+            pills,
+            several.then(|| gettext("Adds both trains")),
+        ));
     }
     out
 }
 
 fn place_hero(label: &str, z: &Zoned, place: &str, first: &str) -> Hero {
-    let big = date_of(z).map(|d| format!("{} {}", d.day(), loc(d, "%b"))).unwrap_or_default();
-    let when = clock(z).map(|t| fill(&gettext(first), &[("time", &t)])).unwrap_or_default();
+    let big = date_of(z)
+        .map(|d| format!("{} {}", d.day(), loc(d, "%b")))
+        .unwrap_or_default();
+    let when = clock(z)
+        .map(|t| fill(&gettext(first), &[("time", &t)]))
+        .unwrap_or_default();
     hero(label, big, &[&when, place])
 }
 
 fn rental(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::RentalCar) -> String {
     let b = &card.booking;
-    let days = match (date_of(&c.pickup_at), c.dropoff_at.as_ref().and_then(date_of)) {
+    let days = match (
+        date_of(&c.pickup_at),
+        c.dropoff_at.as_ref().and_then(date_of),
+    ) {
         (Some(a), Some(z)) if z > a => Some(days_between(a, z) as usize),
         _ => None,
     };
@@ -1197,6 +1358,7 @@ fn rental(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::RentalCar) -> Stri
     .join(" · ");
     let mut out = head(&Head {
         glyph: "car",
+        image: None,
         title: c.company.clone(),
         sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
         right: state_status(b),
@@ -1256,6 +1418,7 @@ fn ride(card: &Card, ctx: &Ctx, r: &mailrs_domain::booking::Ride) -> String {
         .join(" · ");
     let mut out = head(&Head {
         glyph: "taxi",
+        image: None,
         title: r.service.clone(),
         sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
         right: state_status(b),
@@ -1300,6 +1463,7 @@ fn table(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Table) -> String {
         .unwrap_or_else(|| gettext("Table"));
     let mut out = head(&Head {
         glyph: "fork",
+        image: None,
         title: t.place.name.clone(),
         sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
         right: state_status(b),
@@ -1308,7 +1472,9 @@ fn table(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Table) -> String {
     let mut cells = vec![
         hero(
             &gettext("Date"),
-            date_of(&t.at).map(|d| format!("{} {}", d.day(), loc(d, "%b"))).unwrap_or_default(),
+            date_of(&t.at)
+                .map(|d| format!("{} {}", d.day(), loc(d, "%b")))
+                .unwrap_or_default(),
             &[&date_of(&t.at).map(weekday).unwrap_or_default()],
         ),
         hero(&gettext("Time"), clock(&t.at).unwrap_or_default(), &[]),
@@ -1326,7 +1492,9 @@ fn table(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Table) -> String {
     }
     out.push_str(&facts(
         reference(b)
-            .map(|c| vec![fact(&gettext("Confirmation"), c).code(gettext("Copy confirmation number"))])
+            .map(|c| {
+                vec![fact(&gettext("Confirmation"), c).code(gettext("Copy confirmation number"))]
+            })
             .unwrap_or_default(),
     ));
     out.push_str(&visit_actions(card, !t.place.name.is_empty()));
@@ -1363,6 +1531,7 @@ fn ticket(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Ticket) -> String 
     let b = &card.booking;
     let mut out = head(&Head {
         glyph: "ticket",
+        image: None,
         title: t.event.clone(),
         sub: format!(
             "{}{}",
@@ -1375,7 +1544,9 @@ fn ticket(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Ticket) -> String 
     let mut cells = vec![
         hero(
             &gettext("Date"),
-            date_of(&t.start).map(|d| format!("{} {}", d.day(), loc(d, "%b"))).unwrap_or_default(),
+            date_of(&t.start)
+                .map(|d| format!("{} {}", d.day(), loc(d, "%b")))
+                .unwrap_or_default(),
             &[&date_of(&t.start).map(weekday).unwrap_or_default()],
         ),
         hero(&gettext("Starts"), clock(&t.start).unwrap_or_default(), &[]),
@@ -1421,7 +1592,12 @@ fn ticket(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Ticket) -> String 
             ));
         }
         if let Some(url) = &b.links.ticket {
-            pills.push(out_pill(&gettext("Tickets"), Some("ticket"), url, Look::Plain));
+            pills.push(out_pill(
+                &gettext("Tickets"),
+                Some("ticket"),
+                url,
+                Look::Plain,
+            ));
         }
         out.push_str(&actions(pills, None));
     }
@@ -1432,8 +1608,13 @@ fn appointment(card: &Card, ctx: &Ctx, a: &mailrs_domain::booking::Appointment) 
     let b = &card.booking;
     let mut out = head(&Head {
         glyph: "calcheck",
+        image: None,
         title: a.who.clone(),
-        sub: format!("{}{}", escape(a.what.as_deref().unwrap_or("")), changed_line(b, ctx)),
+        sub: format!(
+            "{}{}",
+            escape(a.what.as_deref().unwrap_or("")),
+            changed_line(b, ctx)
+        ),
         right: state_status(b),
     });
     out.push_str(&cancelled_strip(b, ""));
@@ -1441,7 +1622,9 @@ fn appointment(card: &Card, ctx: &Ctx, a: &mailrs_domain::booking::Appointment) 
         vec![
             hero(
                 &gettext("Date"),
-                date_of(&a.at).map(|d| format!("{} {}", d.day(), loc(d, "%b"))).unwrap_or_default(),
+                date_of(&a.at)
+                    .map(|d| format!("{} {}", d.day(), loc(d, "%b")))
+                    .unwrap_or_default(),
                 &[&date_of(&a.at).map(weekday).unwrap_or_default()],
             ),
             hero(&gettext("Time"), clock(&a.at).unwrap_or_default(), &[]),
@@ -1462,7 +1645,11 @@ fn appointment(card: &Card, ctx: &Ctx, a: &mailrs_domain::booking::Appointment) 
 }
 
 fn remind_note(days: i64) -> String {
-    plural("Reminder {count} day before", "Reminder {count} days before", days as usize)
+    plural(
+        "Reminder {count} day before",
+        "Reminder {count} days before",
+        days as usize,
+    )
 }
 
 fn bill(card: &Card, ctx: &Ctx, bill: &mailrs_domain::booking::Bill) -> String {
@@ -1486,6 +1673,7 @@ fn bill(card: &Card, ctx: &Ctx, bill: &mailrs_domain::booking::Bill) -> String {
         .unwrap_or_else(|| gettext("Invoice"));
     let mut out = head(&Head {
         glyph: "receipt",
+        image: None,
         title: bill.biller.clone(),
         sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
         right: status_pill,
@@ -1504,7 +1692,11 @@ fn bill(card: &Card, ctx: &Ctx, bill: &mailrs_domain::booking::Bill) -> String {
     )];
     if let Some(d) = due {
         cells.push(hero(
-            &if bill.paid { gettext("Paid by") } else { gettext("Due") },
+            &if bill.paid {
+                gettext("Paid by")
+            } else {
+                gettext("Due")
+            },
             format!("{} {}", d.day(), loc(d, "%b")),
             &[&weekday(d)],
         ));
@@ -1524,7 +1716,11 @@ fn bill(card: &Card, ctx: &Ctx, bill: &mailrs_domain::booking::Bill) -> String {
             &gettext("Remind Me"),
             "bell",
             &format!("mailrs:card/remind/{}", card.id),
-            if pills.is_empty() { Look::Primary } else { Look::Plain },
+            if pills.is_empty() {
+                Look::Primary
+            } else {
+                Look::Plain
+            },
         ));
         out.push_str(&actions(pills, Some(remind_note(2))));
     }
@@ -1538,16 +1734,25 @@ fn subscription(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Subscription
     let pill = match (s.trial, left) {
         (true, Some(n)) if n >= 0 => status(
             Tone::Warn,
-            &plural("Trial ends in {count} day", "Trial ends in {count} days", n as usize),
+            &plural(
+                "Trial ends in {count} day",
+                "Trial ends in {count} days",
+                n as usize,
+            ),
         ),
         (false, Some(n)) if n >= 0 => status(
             Tone::Ok,
-            &plural("Renews in {count} day", "Renews in {count} days", n as usize),
+            &plural(
+                "Renews in {count} day",
+                "Renews in {count} days",
+                n as usize,
+            ),
         ),
         _ => state_status(b),
     };
     let mut out = head(&Head {
         glyph: "repeat",
+        image: None,
         title: s.service.clone(),
         sub: escape(&if s.trial {
             gettext("Subscription · Free trial")
@@ -1556,7 +1761,9 @@ fn subscription(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Subscription
         }),
         right: pill,
     });
-    if s.trial && let Some(d) = ends {
+    if s.trial
+        && let Some(d) = ends
+    {
         out.push_str(&strip(
             Tone::Warn,
             &fill(&gettext("Cancel before {date}"), &[("date", &long_day(d))]),
@@ -1566,14 +1773,22 @@ fn subscription(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Subscription
     let mut cells = Vec::new();
     if let Some(m) = &s.amount {
         cells.push(hero(
-            &if s.trial { gettext("After the trial") } else { gettext("Price") },
+            &if s.trial {
+                gettext("After the trial")
+            } else {
+                gettext("Price")
+            },
             money_cell(m),
             &[],
         ));
     }
     if let Some(d) = ends {
         cells.push(hero(
-            &if s.trial { gettext("Trial ends") } else { gettext("Renews") },
+            &if s.trial {
+                gettext("Trial ends")
+            } else {
+                gettext("Renews")
+            },
             format!("{} {}", d.day(), loc(d, "%b")),
             &[&weekday(d)],
         ));
@@ -1581,15 +1796,27 @@ fn subscription(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Subscription
     out.push_str(&heroes(cells, false));
     let mut pills = Vec::new();
     if let Some(url) = &b.links.manage {
-        pills.push(out_pill(&gettext("Manage Subscription"), Some("repeat"), url, Look::Primary));
+        pills.push(out_pill(
+            &gettext("Manage Subscription"),
+            Some("repeat"),
+            url,
+            Look::Primary,
+        ));
     }
     pills.push(app_pill(
         &gettext("Remind Me"),
         "bell",
         &format!("mailrs:card/remind/{}", card.id),
-        if pills.is_empty() { Look::Primary } else { Look::Plain },
+        if pills.is_empty() {
+            Look::Primary
+        } else {
+            Look::Plain
+        },
     ));
-    out.push_str(&actions(pills, Some(remind_note(if s.trial { 1 } else { 3 }))));
+    out.push_str(&actions(
+        pills,
+        Some(remind_note(if s.trial { 1 } else { 3 })),
+    ));
     out
 }
 
@@ -1599,11 +1826,18 @@ fn code(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::Code) -> String {
     let expired = left.is_some_and(|m| m < 0);
     let pill = match left {
         Some(m) if m < 0 => status(Tone::Bad, &gettext("Expired")),
-        Some(m) => status(Tone::Ok, &fill(&gettext("Valid for {minutes} min"), &[("minutes", &(m + 1).to_string())])),
+        Some(m) => status(
+            Tone::Ok,
+            &fill(
+                &gettext("Valid for {minutes} min"),
+                &[("minutes", &(m + 1).to_string())],
+            ),
+        ),
         None => String::new(),
     };
     let mut out = head(&Head {
         glyph: "lock",
+        image: None,
         title: c.service.clone(),
         sub: escape(&match &c.name {
             Some(name) => format!("{} · {name}", gettext("One-time code")),
@@ -1611,14 +1845,18 @@ fn code(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::Code) -> String {
         }),
         right: pill,
     });
-    let expiry = c.expires.and_then(|at| DateTime::from_timestamp(at / 1000, 0)).map(|d| {
-        time_text(d.with_timezone(&chrono::Local).time())
-    });
+    let expiry = c
+        .expires
+        .and_then(|at| DateTime::from_timestamp(at / 1000, 0))
+        .map(|d| time_text(d.with_timezone(&chrono::Local).time()));
     if expired && let Some(at) = &expiry {
         out.push_str(&strip(
             Tone::Bad,
             &fill(&gettext("Expired at {time}."), &[("time", at)]),
-            &fill(&gettext("Ask {service} for a new code."), &[("service", &c.service)]),
+            &fill(
+                &gettext("Ask {service} for a new code."),
+                &[("service", &c.service)],
+            ),
         ));
     }
     let groups: Vec<String> = match c.code.len() {
@@ -1644,7 +1882,14 @@ fn code(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::Code) -> String {
             .collect::<String>(),
         escape(&sub)
     );
-    let note = format!("{}{}", svg("shield"), escape(&fill(&gettext("Signed by {domain}"), &[("domain", &b.key.sender)])));
+    let note = format!(
+        "{}{}",
+        svg("shield"),
+        escape(&fill(
+            &gettext("Signed by {domain}"),
+            &[("domain", &b.key.sender)]
+        ))
+    );
     let mut out2 = out;
     let _ = write!(
         out2,
@@ -1668,11 +1913,15 @@ fn alert(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::SignIn) -> String {
     let b = &card.booking;
     let mut out = head(&Head {
         glyph: "shield",
+        image: None,
         title: s.service.clone(),
         sub: escape(&format!(
             "{}{}",
             gettext("New sign-in"),
-            s.name.as_ref().map(|n| format!(" · {n}")).unwrap_or_default()
+            s.name
+                .as_ref()
+                .map(|n| format!(" · {n}"))
+                .unwrap_or_default()
         )) + &changed_line(b, ctx),
         right: status(Tone::Warn, &gettext("New device")),
     });
@@ -1689,13 +1938,22 @@ fn alert(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::SignIn) -> String {
     out.push_str(&facts(cells));
     let mut pills = Vec::new();
     if let Some(url) = &b.links.action {
-        pills.push(out_pill(&gettext("Secure Account"), Some("shield"), url, Look::Primary));
+        pills.push(out_pill(
+            &gettext("Secure Account"),
+            Some("shield"),
+            url,
+            Look::Primary,
+        ));
     }
     pills.push(app_pill(
         &gettext("It Was Me"),
         "check",
         &format!("mailrs:card/hide/{}", card.id),
-        if pills.is_empty() { Look::Primary } else { Look::Plain },
+        if pills.is_empty() {
+            Look::Primary
+        } else {
+            Look::Plain
+        },
     ));
     out.push_str(&actions(pills, Some(gettext("It Was Me hides this card."))));
     out
@@ -1717,14 +1975,17 @@ fn link(card: &Card, ctx: &Ctx, l: &mailrs_domain::booking::AccountLink) -> Stri
         Purpose::SignIn => (gettext("Sign in with a link"), gettext("Sign In"), true),
     };
     let left = l.expires.map(|at| (at - ctx.now) / 60_000);
-    let stop = l.expires.and_then(|at| DateTime::from_timestamp(at / 1000, 0)).map(|d| {
-        let local = d.with_timezone(&chrono::Local);
-        format!(
-            "{}, {}",
-            long_day(local.date_naive()),
-            time_text(local.time())
-        )
-    });
+    let stop = l
+        .expires
+        .and_then(|at| DateTime::from_timestamp(at / 1000, 0))
+        .map(|d| {
+            let local = d.with_timezone(&chrono::Local);
+            format!(
+                "{}, {}",
+                long_day(local.date_naive()),
+                time_text(local.time())
+            )
+        });
     let pill = match left {
         Some(m) if m < 0 => status(Tone::Bad, &gettext("Expired")),
         Some(_) => status(Tone::Warn, &gettext("Link valid")),
@@ -1732,11 +1993,15 @@ fn link(card: &Card, ctx: &Ctx, l: &mailrs_domain::booking::AccountLink) -> Stri
     };
     let mut out = head(&Head {
         glyph: "link",
+        image: None,
         title: l.service.clone(),
         sub: escape(&format!(
             "{sub} · {}{}",
             fill(&gettext("Signed by {domain}"), &[("domain", &b.key.sender)]),
-            l.name.as_ref().map(|n| format!(" · {n}")).unwrap_or_default()
+            l.name
+                .as_ref()
+                .map(|n| format!(" · {n}"))
+                .unwrap_or_default()
         )),
         right: pill,
     });
@@ -1762,6 +2027,7 @@ fn deadline(card: &Card, ctx: &Ctx, d: &mailrs_domain::booking::Deadline) -> Str
     let left = due.map(|due| days_between(ctx.today, due));
     let mut out = head(&Head {
         glyph: "alarm",
+        image: None,
         title: d.sender.clone(),
         sub: escape(&d.what),
         right: status(Tone::Bad, &gettext("Urgent")),
@@ -1830,7 +2096,9 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
         (false, _) => format!(
             "<p class=\"bfoot\">{}</p>",
             escape(&fill(
-                &gettext("Penguin Mail could not confirm this came from {domain}, so the card has no links."),
+                &gettext(
+                    "Penguin Mail could not confirm this came from {domain}, so the card has no links."
+                ),
                 &[("domain", &b.key.sender)]
             ))
         ),
@@ -1862,7 +2130,11 @@ pub fn cards_html(cards: &[Card], ctx: &Ctx) -> String {
         let _ = write!(
             out,
             "<details class=\"bmorec\"><summary>{}</summary>{}</details>",
-            escape(&plural("{count} more booking", "{count} more bookings", rest.len())),
+            escape(&plural(
+                "{count} more booking",
+                "{count} more bookings",
+                rest.len()
+            )),
             rest.iter().map(|c| card_html(c, ctx)).collect::<String>()
         );
     }
@@ -1873,10 +2145,32 @@ pub fn cards_html(cards: &[Card], ctx: &Ctx) -> String {
 
 /// The cards' CSS, in the colours of the mockup's light or dark theme.
 pub fn css(dark: bool) -> String {
-    let (win, view, line, line2, text, dim, faint, pill, link, primary, primary_fg, ok, warn, bad, tint) = if dark {
-        ("#242428", "#1e1e21", "#2c2c31", "#39393f", "#f4f4f6", "#a6a6af", "#6e6e77", "#3a3a40", "#ff7a1a", "#ff7a1a", "#1e1e21", "#57e389", "#f8c65c", "#ff8a8d", "18%")
+    let (
+        win,
+        view,
+        line,
+        line2,
+        text,
+        dim,
+        faint,
+        pill,
+        link,
+        primary,
+        primary_fg,
+        ok,
+        warn,
+        bad,
+        tint,
+    ) = if dark {
+        (
+            "#242428", "#1e1e21", "#2c2c31", "#39393f", "#f4f4f6", "#a6a6af", "#6e6e77", "#3a3a40",
+            "#ff7a1a", "#ff7a1a", "#1e1e21", "#57e389", "#f8c65c", "#ff8a8d", "18%",
+        )
     } else {
-        ("#f6f6f7", "#ffffff", "#ececef", "#dedee3", "#1f1f23", "#6e6e76", "#a0a0a8", "#e3e3e7", "#ae4c08", "#c1550a", "#ffffff", "#16683f", "#7f4d00", "#a51d2d", "12%")
+        (
+            "#f6f6f7", "#ffffff", "#ececef", "#dedee3", "#1f1f23", "#6e6e76", "#a0a0a8", "#e3e3e7",
+            "#ae4c08", "#c1550a", "#ffffff", "#16683f", "#7f4d00", "#a51d2d", "12%",
+        )
     };
     format!(
         ".bcw{{container-type:inline-size;margin:20px 0 24px}}\
@@ -1894,6 +2188,8 @@ position:relative;box-sizing:border-box;background:var(--w);border:1px solid var
 .bt{{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:#fff;\
 background:color-mix(in srgb,var(--k) 85%,var(--w))}}\
 .bt .i{{width:26px;height:26px;stroke-width:1.5}}\
+.bt.img{{background:var(--v);overflow:hidden;border:1px solid var(--l2);box-sizing:border-box}}\
+.bt img,.bth img{{width:100%;height:100%;object-fit:cover;display:block}}\
 .bw{{min-width:0;flex:1}}\
 .bti{{margin:5px 0 0;font-size:18px;line-height:22px;font-weight:800;overflow-wrap:anywhere}}\
 .bsub{{margin:5px 0 0;color:var(--d);font-size:13px;line-height:16px;font-weight:500}}\
@@ -1956,7 +2252,7 @@ background:var(--v);border:1px solid var(--l);border-radius:12px;min-height:88px
 .btot{{display:flex;flex-direction:column;align-items:flex-end}}.btot b{{font-size:20px;line-height:26px;font-weight:800}}.btot span{{font-size:12.5px;color:var(--d);font-weight:500}}\
 .bit{{list-style:none;margin:0 0 4px;padding:0}}\
 .bit li{{display:flex;align-items:center;gap:14px;min-height:54px;border-bottom:1px solid var(--l)}}.bit li:last-child{{border-bottom:0}}\
-.bth{{flex:none;width:40px;height:40px;border-radius:8px;background:var(--v);border:1px solid var(--l2)}}\
+.bth{{flex:none;width:40px;height:40px;border-radius:8px;overflow:hidden;box-sizing:border-box;background:var(--v);border:1px solid var(--l2)}}\
 .bin{{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}}.bin b{{font-size:13.5px;font-weight:700}}.bin span{{font-size:12.5px;color:var(--d);font-weight:500}}\
 .bip{{font-size:13.5px;font-weight:600}}\
 .bmore{{margin:6px 0 20px 54px;color:var(--lk);font-size:13px;font-weight:700}}\
@@ -1998,14 +2294,13 @@ background:var(--v);border:1px solid var(--l);border-radius:12px;min-height:88px
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_domain::booking::{
-        Booking, Code, Key, Links, Source, State, Zoned, time,
-    };
+    use mailrs_domain::booking::{Booking, Code, Key, Links, Source, State, Zoned, time};
 
     fn ctx() -> Ctx {
         Ctx {
             now: 1_796_040_000_000,
             today: NaiveDate::from_ymd_opt(2026, 11, 30).unwrap(),
+            images: false,
         }
     }
 
@@ -2038,18 +2333,27 @@ mod tests {
                 }),
                 true,
             ),
+            file: None,
         }
     }
 
     #[test]
     fn a_live_code_shows_in_two_groups_with_a_copy_button_and_the_signing_domain() {
         let html = card_html(&code_card(Some(ctx().now + 8 * 60_000)), &ctx());
-        assert!(html.contains("<span aria-hidden=\"true\">482</span><span aria-hidden=\"true\">913</span>"));
+        assert!(html.contains(
+            "<span aria-hidden=\"true\">482</span><span aria-hidden=\"true\">913</span>"
+        ));
         assert!(html.contains("href=\"mailrs:card/copy/482913\""));
         assert!(html.contains("Valid for 9 min") || html.contains("Valid for 8 min"));
         assert!(html.contains("Signed by alder-bank.example"));
-        assert!(html.contains("Alder Bank"), "the name stands beside the domain");
-        assert!(html.contains("aria-label=\"482913\""), "a screen reader reads the whole code");
+        assert!(
+            html.contains("Alder Bank"),
+            "the name stands beside the domain"
+        );
+        assert!(
+            html.contains("aria-label=\"482913\""),
+            "a screen reader reads the whole code"
+        );
     }
 
     #[test]
@@ -2077,6 +2381,7 @@ mod tests {
                 }),
                 false,
             ),
+            file: None,
         };
         let html = card_html(&stay, &ctx());
         assert!(html.contains("could not confirm this came from alder-bank.example"));
@@ -2086,11 +2391,17 @@ mod tests {
 
     #[test]
     fn every_action_the_cards_draw_parses_back() {
-        assert_eq!(action_of("mailrs:card/copy/482913"), Some(Act::Copy("482913".into())));
+        assert_eq!(
+            action_of("mailrs:card/copy/482913"),
+            Some(Act::Copy("482913".into()))
+        );
         assert_eq!(action_of("mailrs:card/hide/4"), Some(Act::Hide(4)));
         assert_eq!(action_of("mailrs:card/calendar/9"), Some(Act::Calendar(9)));
         assert_eq!(action_of("mailrs:card/remind/9"), Some(Act::Remind(9)));
-        assert_eq!(action_of("mailrs:card/directions/9"), Some(Act::Directions(9)));
+        assert_eq!(
+            action_of("mailrs:card/directions/9"),
+            Some(Act::Directions(9))
+        );
         assert_eq!(action_of("mailrs:card/hide/x"), None);
         assert_eq!(action_of("mailrs:card/other/1"), None);
         assert_eq!(action_of("mailrs:receipt/send/1"), None);
@@ -2102,11 +2413,21 @@ mod tests {
 
     #[test]
     fn more_than_three_cards_show_three_and_a_line_for_the_rest() {
-        let cards: Vec<Card> = (0..5).map(|i| Card { id: i, ..code_card(None) }).collect();
+        let cards: Vec<Card> = (0..5)
+            .map(|i| Card {
+                id: i,
+                ..code_card(None)
+            })
+            .collect();
         let html = cards_html(&cards, &ctx());
         assert_eq!(html.matches("class=\"bc ").count(), 5);
         assert!(html.contains("2 more bookings"));
-        assert_eq!(html[..html.find("<details").unwrap()].matches("class=\"bc ").count(), 3);
+        assert_eq!(
+            html[..html.find("<details").unwrap()]
+                .matches("class=\"bc ")
+                .count(),
+            3
+        );
     }
 
     #[test]
@@ -2114,23 +2435,148 @@ mod tests {
         use mailrs_domain::booking::*;
         let zoned = at("2026-12-11T15:00:00");
         let kinds = vec![
-            Kind::Bill(Bill { biller: "Lume".into(), amount: Money::parse("64.20", "EUR"), due: Some(at("2026-12-04")), paid: false }),
-            Kind::Subscription(Subscription { service: "Dobra".into(), amount: Money::parse("9.99", "EUR"), ends: Some(at("2026-12-02")), trial: true }),
-            Kind::SignIn(SignIn { service: "vireo.example".into(), name: None, device: Some("Firefox".into()), place: None, when: None }),
-            Kind::Link(AccountLink { service: "vireo.example".into(), name: None, purpose: Purpose::Reset, expires: Some(ctx().now + 3_600_000) }),
-            Kind::Deadline(Deadline { sender: "court.example".into(), what: "Reply needed".into(), due: at("2026-12-11") }),
-            Kind::Ride(Ride { service: "Kombi".into(), pickup: Place { name: "Rua 1".into(), ..Default::default() }, at: zoned.clone() }),
-            Kind::Table(Table { place: Place { name: "Taberna".into(), address: Some("Largo 7".into()), geo: None }, at: zoned.clone(), party: Some(4) }),
-            Kind::Appointment(Appointment { who: "Dr Lamas".into(), place: None, at: zoned.clone(), what: None }),
+            Kind::Bill(Bill {
+                biller: "Lume".into(),
+                amount: Money::parse("64.20", "EUR"),
+                due: Some(at("2026-12-04")),
+                paid: false,
+            }),
+            Kind::Subscription(Subscription {
+                service: "Dobra".into(),
+                amount: Money::parse("9.99", "EUR"),
+                ends: Some(at("2026-12-02")),
+                trial: true,
+            }),
+            Kind::SignIn(SignIn {
+                service: "vireo.example".into(),
+                name: None,
+                device: Some("Firefox".into()),
+                place: None,
+                when: None,
+            }),
+            Kind::Link(AccountLink {
+                service: "vireo.example".into(),
+                name: None,
+                purpose: Purpose::Reset,
+                expires: Some(ctx().now + 3_600_000),
+            }),
+            Kind::Deadline(Deadline {
+                sender: "court.example".into(),
+                what: "Reply needed".into(),
+                due: at("2026-12-11"),
+            }),
+            Kind::Ride(Ride {
+                service: "Kombi".into(),
+                pickup: Place {
+                    name: "Rua 1".into(),
+                    ..Default::default()
+                },
+                at: zoned.clone(),
+            }),
+            Kind::Table(Table {
+                place: Place {
+                    name: "Taberna".into(),
+                    address: Some("Largo 7".into()),
+                    geo: None,
+                },
+                at: zoned.clone(),
+                party: Some(4),
+            }),
+            Kind::Appointment(Appointment {
+                who: "Dr Lamas".into(),
+                place: None,
+                at: zoned.clone(),
+                what: None,
+            }),
         ];
         for kind in kinds {
             let tag = kind.tag();
-            let html = card_html(&Card { id: 1, booking: booking(kind, true) }, &ctx());
+            let html = card_html(
+                &Card {
+                    id: 1,
+                    booking: booking(kind, true),
+                    file: None,
+                },
+                &ctx(),
+            );
             assert!(html.contains("class=\"bc "), "{tag:?}");
             for icon in html.split("<svg").skip(1) {
                 assert!(icon.contains("d=\"M"), "{tag:?} has an icon with no path");
             }
         }
         let _ = (Tag::Stay, zoned);
+    }
+
+    fn flight_card(pass: Option<&str>, file: Option<(String, usize)>) -> Card {
+        use mailrs_domain::booking::{Leg, Stop, Trip};
+        let leg = Leg {
+            airline: Some("TAP Air Portugal".into()),
+            airline_code: Some("TP".into()),
+            number: "TP 1352".into(),
+            from: Stop { code: "LIS".into(), city: Some("Lisbon".into()) },
+            to: Stop { code: "LHR".into(), city: Some("London".into()) },
+            departs: at("2027-01-15T07:05:00"),
+            arrives: Some(at("2027-01-15T09:45:00")),
+            terminal: None,
+            gate: None,
+            seat: None,
+            cabin: None,
+            baggage: None,
+            pass: pass.map(str::to_string),
+        };
+        Card {
+            id: 3,
+            booking: booking(Kind::Flight(Trip { passenger: None, legs: vec![leg] }), true),
+            file,
+        }
+    }
+
+    #[test]
+    fn a_qr_token_gives_a_boarding_pass_button_that_stays_in_the_app() {
+        let html = card_html(&flight_card(Some("qrCode:M1REYES"), None), &ctx());
+        assert!(html.contains("href=\"mailrs:card/pass/3\""));
+        assert_eq!(action_of("mailrs:card/pass/3"), Some(Act::Pass(3)));
+    }
+
+    #[test]
+    fn another_barcode_type_and_no_file_give_no_boarding_pass_button() {
+        let html = card_html(&flight_card(Some("barcode128:ABC"), None), &ctx());
+        assert!(!html.contains("Boarding Pass"));
+    }
+
+    #[test]
+    fn an_attached_pass_file_gives_a_button_that_opens_it() {
+        let card = flight_card(None, Some(("m 1".into(), 2)));
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("href=\"mailrs:card/file/2/m%201\""));
+        assert_eq!(
+            action_of("mailrs:card/file/2/m%201"),
+            Some(Act::File("m 1".into(), 2))
+        );
+    }
+
+    #[test]
+    fn pictures_load_only_when_the_page_may_and_otherwise_the_tile_keeps_its_icon() {
+        use mailrs_domain::booking::{HttpsUrl, Place, Stay};
+        let stay = Card {
+            id: 1,
+            booking: booking(
+                Kind::Stay(Stay {
+                    place: Place { name: "Casa".into(), address: None, geo: None },
+                    image: HttpsUrl::parse("https://casa.example/front.jpg"),
+                    check_in: Some(at("2026-12-11T15:00:00")),
+                    check_out: Some(at("2026-12-14T11:00:00")),
+                    ..Default::default()
+                }),
+                true,
+            ),
+            file: None,
+        };
+        let shut = card_html(&stay, &ctx());
+        assert!(!shut.contains("front.jpg"));
+        assert!(shut.contains("<svg"), "the tile keeps its icon");
+        let open = card_html(&stay, &Ctx { images: true, ..ctx() });
+        assert!(open.contains("<img src=\"https://casa.example/front.jpg\""));
+        assert!(open.contains("referrerpolicy=\"no-referrer\""));
     }
 }

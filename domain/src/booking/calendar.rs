@@ -58,7 +58,11 @@ fn notes(b: &Booking) -> Option<String> {
 /// The events the booking puts on a calendar: none for an order or an
 /// account notice.
 pub fn events(b: &Booking) -> Vec<Event> {
-    let make = |part: &str, summary: String, location: Option<String>, start: &Zoned, end: Option<Zoned>| Event {
+    let make = |part: &str,
+                summary: String,
+                location: Option<String>,
+                start: &Zoned,
+                end: Option<Zoned>| Event {
         uid: uid(b, part),
         summary,
         location,
@@ -100,7 +104,11 @@ pub fn events(b: &Booking) -> Vec<Event> {
                             leg.from.city.as_deref().unwrap_or(&leg.from.code),
                             fill(&gettext("Terminal {terminal}"), &[("terminal", t)])
                         ),
-                        None => leg.from.city.clone().unwrap_or_else(|| leg.from.code.clone()),
+                        None => leg
+                            .from
+                            .city
+                            .clone()
+                            .unwrap_or_else(|| leg.from.code.clone()),
                     }),
                     &leg.departs,
                     leg.arrives.clone(),
@@ -120,7 +128,10 @@ pub fn events(b: &Booking) -> Vec<Event> {
                             .flatten()
                             .collect::<Vec<_>>()
                             .join(" "),
-                        fill(&gettext("{from} to {to}"), &[("from", &h.from.name), ("to", &h.to.name)])
+                        fill(
+                            &gettext("{from} to {to}"),
+                            &[("from", &h.from.name), ("to", &h.to.name)]
+                        )
                     ),
                     place_line(&h.from),
                     &h.departs,
@@ -142,7 +153,13 @@ pub fn events(b: &Booking) -> Vec<Event> {
             &r.at,
             None,
         )],
-        Kind::Table(t) => vec![make("", t.place.name.clone(), place_line(&t.place), &t.at, None)],
+        Kind::Table(t) => vec![make(
+            "",
+            t.place.name.clone(),
+            place_line(&t.place),
+            &t.at,
+            None,
+        )],
         Kind::Ticket(t) => vec![make(
             "",
             t.event.clone(),
@@ -271,15 +288,17 @@ pub fn place_of(b: &Booking) -> Option<(String, Option<(f64, f64)>)> {
         _ => return None,
     };
     let text = place_line(place)?;
-    let geo = place.geo.map(|(lat, lon)| (f64::from(lat) / 1e6, f64::from(lon) / 1e6));
+    let geo = place
+        .geo
+        .map(|(lat, lon)| (f64::from(lat) / 1e6, f64::from(lon) / 1e6));
     Some((text, geo))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
     use crate::booking::{Key, Leg, Links, Source, State, Stay, Stop, Trip, time};
+    use chrono::TimeZone;
 
     fn at(text: &str, zone: Option<chrono_tz::Tz>) -> Zoned {
         Zoned::new(time::parse(text).unwrap(), zone)
@@ -301,7 +320,11 @@ mod tests {
     #[test]
     fn a_stay_is_one_all_day_event_with_a_stable_uid() {
         let stay = booking(Kind::Stay(Stay {
-            place: Place { name: "Casa; do, Miradouro".into(), address: Some("Rua 1".into()), geo: Some((41_145_900, -8_614_100)) },
+            place: Place {
+                name: "Casa; do, Miradouro".into(),
+                address: Some("Rua 1".into()),
+                geo: Some((41_145_900, -8_614_100)),
+            },
             check_in: Some(at("2026-12-11", None)),
             check_out: Some(at("2026-12-14", None)),
             ..Default::default()
@@ -309,7 +332,13 @@ mod tests {
         let text = ics(&stay, 1_796_040_000_000).unwrap();
         assert!(text.contains("DTSTART;VALUE=DATE:20261211\r\nDTEND;VALUE=DATE:20261214\r\n"));
         assert!(text.contains("SUMMARY:Stay at Casa\\; do\\, Miradouro"));
-        assert_eq!(ics(&stay, 5).unwrap().lines().find(|l| l.starts_with("UID")), text.lines().find(|l| l.starts_with("UID")));
+        assert_eq!(
+            ics(&stay, 5)
+                .unwrap()
+                .lines()
+                .find(|l| l.starts_with("UID")),
+            text.lines().find(|l| l.starts_with("UID"))
+        );
         assert_eq!(place_of(&stay).unwrap().1, Some((41.1459, -8.6141)));
     }
 
@@ -319,8 +348,14 @@ mod tests {
             airline: Some("Lusa Air".into()),
             airline_code: Some("LU".into()),
             number: n.into(),
-            from: Stop { code: from.into(), city: Some("Lisbon".into()) },
-            to: Stop { code: to.into(), city: None },
+            from: Stop {
+                code: from.into(),
+                city: Some("Lisbon".into()),
+            },
+            to: Stop {
+                code: to.into(),
+                city: None,
+            },
             departs: at(dep, Some(chrono_tz::Europe::Lisbon)),
             arrives: None,
             terminal: Some("1".into()),
@@ -332,7 +367,10 @@ mod tests {
         };
         let trip = booking(Kind::Flight(Trip {
             passenger: None,
-            legs: vec![leg("LU1352", "LIS", "LHR", "2026-10-15T07:05:00+01:00"), leg("LU1359", "LHR", "LIS", "2026-10-18T18:00:00+01:00")],
+            legs: vec![
+                leg("LU1352", "LIS", "LHR", "2026-10-15T07:05:00+01:00"),
+                leg("LU1359", "LHR", "LIS", "2026-10-18T18:00:00+01:00"),
+            ],
         }));
         let text = ics(&trip, 1_796_040_000_000).unwrap();
         assert_eq!(text.matches("BEGIN:VEVENT").count(), 2);
@@ -343,12 +381,24 @@ mod tests {
     #[test]
     fn an_order_has_no_event_and_a_bill_a_reminder_two_days_before() {
         use crate::booking::{Bill, Money};
-        let bill = booking(Kind::Bill(Bill { biller: "Lume".into(), amount: Money::parse("64.20", "EUR"), due: Some(at("2026-12-04", None)), paid: false }));
+        let bill = booking(Kind::Bill(Bill {
+            biller: "Lume".into(),
+            amount: Money::parse("64.20", "EUR"),
+            due: Some(at("2026-12-04", None)),
+            paid: false,
+        }));
         let now = 1_796_040_000_000;
         let when = remind_at(&bill, now).unwrap();
         let local = Local.timestamp_millis_opt(when).single().unwrap();
-        assert_eq!(local.format("%Y-%m-%d %H:%M").to_string(), "2026-12-02 09:00");
-        assert_eq!(remind_at(&bill, when + 1), Some(when + 1 + 3_600_000), "a date gone by reminds in an hour");
+        assert_eq!(
+            local.format("%Y-%m-%d %H:%M").to_string(),
+            "2026-12-02 09:00"
+        );
+        assert_eq!(
+            remind_at(&bill, when + 1),
+            Some(when + 1 + 3_600_000),
+            "a date gone by reminds in an hour"
+        );
         assert!(ics(&bill, now).is_none());
     }
 }

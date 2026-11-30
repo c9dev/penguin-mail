@@ -571,7 +571,7 @@ fn samples() -> Vec<Sample> {
             from: ("Mara Okafor", "mara.okafor@example.org"),
             to: &[ME],
             subject: "Re: Saturday hike?",
-            minutes_ago: 12,
+            minutes_ago: 1,
             labels: &["INBOX", "UNREAD"],
             text: "Theo's in. Meet at mine at 7:45 and we'll drive up together. Bring layers, it'll be cold at the top.",
             ..PLAIN

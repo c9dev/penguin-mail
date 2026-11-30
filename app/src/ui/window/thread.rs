@@ -642,6 +642,18 @@ impl Effects for Ports {
             let Some(sync) = self.core.account(account_id) else {
                 return Ok(None);
             };
+            // A boarding pass or ticket the message attaches, by its place
+            // among the attachments.
+            let files: std::collections::HashMap<String, usize> = bodies
+                .iter()
+                .filter_map(|(id, body)| {
+                    let at = body
+                        .attachments
+                        .iter()
+                        .position(|a| mailrs_domain::booking::is_boarding_file(&a.filename))?;
+                    Some((id.clone(), at))
+                })
+                .collect();
             let found = self
                 .core
                 .call_for(account_id, async move {
@@ -650,11 +662,13 @@ impl Effects for Ports {
                 .await
                 .map_err(|err| err.to_string())?;
             Ok(found.map(|(message, rows)| {
+                let file = files.get(&message).map(|at| (message.clone(), *at));
                 let cards = rows
                     .into_iter()
                     .map(|row| mailrs_client::render::cards::Card {
                         id: row.id,
                         booking: row.booking,
+                        file: file.clone(),
                     })
                     .collect();
                 (message, cards)
