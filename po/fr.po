@@ -2229,31 +2229,31 @@ msgstr "Prioritaire"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail continue la synchronisation sans fenêtre ouverte"
 
-#: app/src/compose.rs:702 app/src/compose.rs:3601
+#: app/src/compose.rs:723 app/src/compose.rs:3631
 msgid "Add at least one recipient."
 msgstr "Ajoutez au moins un destinataire."
 
-#: app/src/compose.rs:711
+#: app/src/compose.rs:732
 msgid "“{address}” is not an email address."
 msgstr "« {address} » n’est pas une adresse électronique."
 
-#: app/src/compose.rs:937 app/src/compose.rs:3607
+#: app/src/compose.rs:958 app/src/compose.rs:3637
 msgid "Choose a time in the future"
 msgstr "Choisissez une heure dans le futur"
 
-#: app/src/compose.rs:1266
+#: app/src/compose.rs:1287
 msgid "On {date}, {sender} wrote:"
 msgstr "Le {date}, {sender} a écrit :"
 
-#: app/src/compose.rs:1272
+#: app/src/compose.rs:1293
 msgid "{sender} wrote:"
 msgstr "{sender} a écrit :"
 
-#: app/src/compose.rs:1551
+#: app/src/compose.rs:1572
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail n’a pas pu assembler le message."
 
-#: app/src/compose.rs:1575
+#: app/src/compose.rs:1596
 msgid "The list did not give one address to write to."
 msgstr "La liste n’a pas fourni d’adresse à laquelle écrire."
 
