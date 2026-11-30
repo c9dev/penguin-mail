@@ -133,18 +133,11 @@ fn icons_beside(exe: &std::path::Path) -> Option<std::path::PathBuf> {
     icons.join(glyph).is_file().then_some(icons)
 }
 
-/// The tray's colour icon at each size, as `[read, unread]`, set once by
+/// The tray's unread colour icon at each size, set once by
 /// `load_pixmaps` on the GTK thread. A host that finds no icon by name
 /// draws these; the name stays first for hosts that do.
-static PIXMAPS: std::sync::OnceLock<[Vec<ksni::Icon>; 2]> = std::sync::OnceLock::new();
+static PIXMAPS: std::sync::OnceLock<Vec<ksni::Icon>> = std::sync::OnceLock::new();
 
-const READ: [&[u8]; 5] = [
-    include_bytes!("../data/tray/read-16.png"),
-    include_bytes!("../data/tray/read-22.png"),
-    include_bytes!("../data/tray/read-24.png"),
-    include_bytes!("../data/tray/read-32.png"),
-    include_bytes!("../data/tray/read-48.png"),
-];
 const UNREAD: [&[u8]; 5] = [
     include_bytes!("../data/tray/unread-16.png"),
     include_bytes!("../data/tray/unread-22.png"),
@@ -155,7 +148,7 @@ const UNREAD: [&[u8]; 5] = [
 
 /// Decodes the bundled PNGs; call on the GTK thread before the tray starts.
 pub fn load_pixmaps() {
-    PIXMAPS.get_or_init(|| [pixmaps(&READ), pixmaps(&UNREAD)]);
+    PIXMAPS.get_or_init(|| pixmaps(&UNREAD));
 }
 
 fn pixmaps(pngs: &[&'static [u8]]) -> Vec<ksni::Icon> {
@@ -299,11 +292,13 @@ impl ksni::Tray for MailTray {
         self.icon_theme_path.clone()
     }
 
+    /// Only the unread state sends a pixmap: Plasma reads it before the
+    /// name, and the read state's themed glyph must follow the panel colour.
     fn icon_pixmap(&self) -> Vec<ksni::Icon> {
-        PIXMAPS
-            .get()
-            .map(|both| both[usize::from(self.unread > 0)].clone())
-            .unwrap_or_default()
+        match (self.unread > 0, PIXMAPS.get()) {
+            (true, Some(icons)) => icons.clone(),
+            _ => Vec::new(),
+        }
     }
 
     /// A complete color icon keeps the unread dot orange on hosts that
@@ -415,7 +410,7 @@ mod tests {
     /// draws something.
     #[test]
     fn the_bundled_pngs_decode_at_every_size() {
-        for set in [super::READ, super::UNREAD] {
+        for set in [super::UNREAD] {
             let icons = super::pixmaps(&set);
             assert_eq!(
                 icons.iter().map(|i| i.width).collect::<Vec<_>>(),

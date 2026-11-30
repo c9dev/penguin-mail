@@ -1144,8 +1144,21 @@ pub(super) mod checks {
         // Escape ends a throw in the air, once, and does nothing without one.
         assert!(!to.cancel_throw());
         let moves = to.moves.borrow().clone().unwrap();
-        *moves.thrower.borrow_mut() = Some(gtk::GestureDrag::new());
+        let holder = to.chips.borrow()[0].clone();
+        let pill = holder.child().expect("the chip has a pill");
+        let gesture = holder
+            .observe_controllers()
+            .into_iter()
+            .filter_map(|c| c.ok().and_downcast::<gtk::GestureDrag>())
+            .next()
+            .expect("a chip carries its throw gesture");
+        // A drag past THROW lifts the chip, as the pointer would.
+        gesture.emit_by_name::<()>("drag-update", &[&40.0_f64, &0.0_f64]);
+        assert!(moves.moving.borrow().is_some());
+        assert!(pill.has_css_class("dragging"));
         assert!(to.cancel_throw() && !to.cancel_throw());
+        assert!(moves.moving.borrow().is_none());
+        assert!(!pill.has_css_class("dragging"));
         assert_eq!(labels(&to.move_menu()), ["Move to Cc", "Move to Bcc"]);
         assert_eq!(labels(&cc.move_menu()), ["Move to To", "Move to Bcc"]);
         assert_eq!(labels(&bcc.move_menu()), ["Move to To", "Move to Cc"]);
