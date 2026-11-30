@@ -583,8 +583,13 @@ mod imp {
                     && reach > bottom
                 {
                     let room = (reach - top) as f32 * HOUR - CARD_INSET;
-                    let (_, wanted, _, _) =
-                        child.measure(gtk::Orientation::Vertical, w.round().max(0.0) as i32);
+                    // At the width allocate_at will give it, which is never
+                    // under its own minimum.
+                    let least = child.measure(gtk::Orientation::Horizontal, -1).0;
+                    let (_, wanted, _, _) = child.measure(
+                        gtk::Orientation::Vertical,
+                        (w.round().max(0.0) as i32).max(least),
+                    );
                     h = h.max((wanted as f32).min(room));
                 }
                 allocate_at(child, x, y, w, h, baseline);
