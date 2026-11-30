@@ -6025,7 +6025,7 @@ msgstr "{name}, {address}"
 msgid "{person}, {source}"
 msgstr "{person}, {source}"
 
-#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:671
+#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:831
 msgid "{title}, {kind}"
 msgstr "{title}, {kind}"
 
@@ -6073,39 +6073,39 @@ msgstr "Abrir {file} no navegador"
 msgid "Open in Browser"
 msgstr "Abrir no navegador"
 
-#: app/src/ui/calendar/block.rs:585
+#: app/src/ui/calendar/block.rs:745
 msgid "Waiting to be sent"
 msgstr "À espera de ser enviado"
 
-#: app/src/ui/calendar/block.rs:588 app/src/ui/calendar/popover.rs:829
+#: app/src/ui/calendar/block.rs:748 app/src/ui/calendar/popover.rs:829
 msgid "Not answered yet"
 msgstr "Ainda sem resposta"
 
-#: app/src/ui/calendar/block.rs:589
+#: app/src/ui/calendar/block.rs:749
 msgid "Declined"
 msgstr "Recusado"
 
-#: app/src/ui/calendar/block.rs:590
+#: app/src/ui/calendar/block.rs:750
 msgid "Canceled"
 msgstr "Cancelado"
 
-#: app/src/ui/calendar/block.rs:591
+#: app/src/ui/calendar/block.rs:751
 msgid "Tentative"
 msgstr "Provisório"
 
-#: app/src/ui/calendar/block.rs:632 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:792 app/src/ui/preferences.rs:1422
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
-#: app/src/ui/calendar/block.rs:678
+#: app/src/ui/calendar/block.rs:838
 msgid "{title}, {day}"
 msgstr "{title}, {day}"
 
-#: app/src/ui/calendar/block.rs:689
+#: app/src/ui/calendar/block.rs:849
 msgid "{title}, all day, {calendar}"
 msgstr "{title}, todo o dia, {calendar}"
 
-#: app/src/ui/calendar/block.rs:694
+#: app/src/ui/calendar/block.rs:854
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, {start} às {end}, {calendar}"
 
