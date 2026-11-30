@@ -44,6 +44,10 @@ fn key(row: &ThreadSummary) -> Key {
     (row.account_id, row.id.clone(), row.message_id.clone())
 }
 
+/// Preview lines, bold unread, bold senders, faces and security marks, as the
+/// rows draw them.
+type RowAppearance = (crate::settings::PreviewLines, bool, bool, bool, bool);
+
 pub struct ThreadList {
     pub page: adw::NavigationPage,
     pub sidebar_button: gtk::ToggleButton,
@@ -83,7 +87,7 @@ pub struct ThreadList {
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
-    appearance: Rc<Cell<(crate::settings::PreviewLines, bool, bool, bool, bool)>>,
+    appearance: Rc<Cell<RowAppearance>>,
     /// The local day the on-screen dates were drawn against. A slow tick
     /// compares against this and notices midnight passing while the list
     /// stays open.
