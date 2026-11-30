@@ -510,6 +510,12 @@ fn a_row_carries_the_checks_of_its_newest_message_after_the_body_is_evicted() {
     };
     bodies::set_security(&conn, a, "a2", read).unwrap();
     assert_eq!(checks(&conn)[0].1, Some(read));
+    let per_sender = bodies::thread_security(&conn, a, "ta2").unwrap();
+    assert_eq!(
+        per_sender.iter().map(|(_, s)| *s).collect::<Vec<_>>(),
+        [Some(read)],
+        "the thread's messages answer with their sender and checks"
+    );
     bodies::evict_bodies(&conn, 0).unwrap();
     assert_eq!(bodies::get_body(&conn, a, "a2", 2).unwrap(), None);
     assert_eq!(checks(&conn)[0].1, Some(read), "eviction keeps the level");
