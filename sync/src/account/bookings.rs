@@ -188,7 +188,8 @@ impl AccountSync {
             return Ok(false);
         };
         let own = [account.email.clone()];
-        let mut fetched = 0;
+        let mut todo = Vec::new();
+        let mut more = false;
         for candidate in candidates {
             let meta = Meta { from: &candidate.from, subject: &candidate.subject, own: &own, roles: &[] };
             let names: Vec<&str> = candidate.attachments.iter().map(String::as_str).collect();
@@ -198,12 +199,16 @@ impl AccountSync {
                 if !(candidate.has_attachments && candidate.attachments.is_empty()) {
                     self.record_read(&candidate.id, "skip", 0).await?;
                 }
-                continue;
+            } else if todo.len() < FETCHES {
+                todo.push(candidate);
+            } else {
+                more = true;
             }
-            if fetched == FETCHES {
-                return Ok(true);
-            }
-            fetched += 1;
+        }
+        // Oldest first, so a later mail finds the booking an earlier one
+        // filed and marks what it changed.
+        todo.sort_by_key(|candidate| candidate.date);
+        for candidate in todo {
             match self.body_to_read(&candidate.id).await {
                 Ok(body) => {
                     self.file_bookings(&candidate.id, &body).await?;
@@ -223,7 +228,7 @@ impl AccountSync {
                 }
             }
         }
-        Ok(false)
+        Ok(more)
     }
 
     /// Drops what the store keeps for bookings past their time.

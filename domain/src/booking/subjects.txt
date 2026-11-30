@@ -11,11 +11,14 @@ bestellbestatigung
 bestellung
 billet electronique
 boarding pass
+booking cancel
 booking confirm
 booking is confirmed
 booking reference
+booking was cancelled
 buchungsbestatigung
 cambio de contrasena
+cancellation
 cartao de embarque
 check in
 check in now
@@ -43,8 +46,11 @@ e ticket
 eticket
 expediee
 final notice
+flight change
 flight confirm
+flight delay
 free trial
+gate change
 has shipped
 hotel confirm
 hotel reservation
@@ -52,6 +58,7 @@ inicio de sesion
 inicio de sessao
 intimacao
 invoice
+is delayed
 itinerario
 itinerary
 new device
@@ -63,6 +70,7 @@ nuovo accesso
 order confirm
 order has
 order no
+order was cancelled
 out for delivery
 password reset
 payment due
@@ -78,11 +86,13 @@ renovacion
 reply by
 reserva
 reservation
+reservation cancel
 reservierung
 reset your password
 respond by
 restablecer
 resumen de pedido
+schedule change
 security alert
 security code
 sign in
@@ -100,6 +110,7 @@ verify your
 votre commande
 votre reservation
 voucher
+was cancelled
 your appointment
 your booking
 your bookings
