@@ -880,12 +880,20 @@ impl Recipients {
                 field.commit();
             }
             field.announce();
-            // A typed address grows the entry, which wraps to a line of its
-            // own when it no longer fits beside the chips, so its start is
-            // not scrolled out of view in a 90 px box.
-            let chars = (entry.text().chars().count() as i32).clamp(8, 40);
-            entry.set_width_chars(chars);
-            entry.set_max_width_chars(chars);
+            // A typed address grows the entry to the text's own width, and
+            // the flow box wraps it to a line of its own when it no longer
+            // fits beside the chips, so the start stays in view. A field
+            // not on screen yet caps nothing.
+            let room = match field.field.width() {
+                0 => i32::MAX,
+                width => width - 8,
+            };
+            let text = entry.text();
+            let wanted = match text.is_empty() {
+                true => -1,
+                false => (entry.create_pango_layout(Some(&text)).pixel_size().0 + 24).min(room),
+            };
+            entry.set_width_request(wanted);
         });
 
         let keys = gtk::EventControllerKey::new();
