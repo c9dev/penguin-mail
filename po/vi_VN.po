@@ -250,1075 +250,9 @@ msgstr "Penguin Mail {version} là phiên bản mới nhất"
 msgid "Could not reach GitHub to check for updates"
 msgstr "Không thể kết nối GitHub để kiểm tra bản cập nhật"
 
-#: app/src/assistant/mod.rs:121
-msgid "The assistant is off. Choose a model in Preferences."
-msgstr "Trợ lý đang tắt. Chọn mô hình trong Tùy chọn."
-
-#: app/src/assistant/mod.rs:123
-msgid "Translation has no model. Choose one in Preferences, on the AI page."
-msgstr "Chưa có mô hình để dịch. Chọn mô hình trên trang AI trong Tùy chọn."
-
-#: app/src/assistant/mod.rs:126
-msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
-msgstr ""
-"Chưa có mô hình để hủy đăng ký. Chọn mô hình trên trang AI trong Tùy chọn."
-
-#: app/src/assistant/mod.rs:132
-msgid "Choose a model for the local server in Preferences."
-msgstr "Chọn mô hình cho máy chủ cục bộ trong Tùy chọn."
-
-#: app/src/assistant/mod.rs:144
-msgid "Add an Anthropic API key in Preferences."
-msgstr "Thêm khóa API Anthropic trong Tùy chọn."
-
-#: app/src/assistant/mod.rs:151
-msgid "Claude Code is not installed. Install it and sign in, then try again."
-msgstr "Chưa cài Claude Code. Hãy cài đặt và đăng nhập, rồi thử lại."
-
-#: app/src/assistant/mod.rs:225
-msgid "Summarize this conversation"
-msgstr "Tóm tắt cuộc hội thoại này"
-
-#: app/src/assistant/mod.rs:226
-msgid "Explain this conversation"
-msgstr "Giải thích cuộc hội thoại này"
-
-#: app/src/assistant/mod.rs:259
-msgid "Wait for the conversation to finish loading, then try again."
-msgstr "Chờ cuộc hội thoại tải xong rồi thử lại."
-
-#: app/src/assistant/mod.rs:284
-msgid "This message's headers are too large to analyze."
-msgstr "Tiêu đề của thư này quá lớn để phân tích."
-
-#: app/src/assistant/mod.rs:294
-msgid "Open a conversation first."
-msgstr "Hãy mở một cuộc hội thoại trước."
-
-#: app/src/assistant/run.rs:1104
-msgid "Move {count} conversation to the Trash?"
-msgid_plural "Move {count} conversations to the Trash?"
-msgstr[0] "Chuyển {count} cuộc hội thoại vào Thùng rác?"
-
-#: app/src/assistant/run.rs:1274
-msgid ""
-"Don't Allow labels only the mail in accounts that have the label already."
-msgstr "Không cho phép chỉ gắn nhãn cho thư trong các tài khoản đã có nhãn đó."
-
-#: app/src/assistant/run.rs:1311
-msgid "Block {address}? Their future mail goes straight to the Trash."
-msgstr "Chặn {address}? Thư sau này từ địa chỉ này sẽ vào thẳng Thùng rác."
-
-#: app/src/assistant/run.rs:1393 app/src/assistant/run/calendar.rs:233
-#: app/src/assistant/run/calendar.rs:852
-msgid "%a %-d %b"
-msgstr "%a, %-d/%-m"
-
-#: app/src/assistant/run.rs:1399
-msgid " from {first} to {last}"
-msgstr " từ {first} đến {last}"
-
-#: app/src/assistant/run.rs:1402
-msgid " until {last}"
-msgstr " đến {last}"
-
-#: app/src/assistant/run.rs:1403
-msgid " from {first}"
-msgstr " từ {first}"
-
-#: app/src/assistant/run.rs:1409
-msgid ""
-"Turn on the automatic reply for {account}{dates}?\n"
-"\n"
-"“{subject}”\n"
-"{body}"
-msgstr ""
-"Bật trả lời tự động cho {account}{dates}?\n"
-"\n"
-"“{subject}”\n"
-"{body}"
-
-#: app/src/assistant/run.rs:1420
-msgid "Turn off the automatic reply for {account}?"
-msgstr "Tắt trả lời tự động cho {account}?"
-
-#: app/src/assistant/run.rs:1522
-msgid "Create a rule for {account}: {when} → {then}?"
-msgstr "Tạo quy tắc cho {account}: {when} → {then}?"
-
-#: app/src/assistant/run.rs:1565
-msgid "Delete a rule from {account}?"
-msgstr "Xóa quy tắc khỏi {account}?"
-
-#: app/src/assistant/run.rs:1616
-msgid "Load remote images from every sender?"
-msgstr "Tải hình ảnh từ xa từ mọi người gửi?"
-
-#: app/src/assistant/run.rs:1617 app/src/assistant/run/manage.rs:654
-msgid "Loading a remote image tells the sender when you opened their mail."
-msgstr "Tải hình ảnh từ xa cho người gửi biết khi bạn mở thư."
-
-#: app/src/assistant/run.rs:1624
-msgid "Change the setting {name} to {value}?"
-msgstr "Đổi cài đặt {name} thành {value}?"
-
-#: app/src/assistant/run.rs:1653
-msgid "Remove your signature for {account}?"
-msgstr "Xóa chữ ký cho {account}?"
-
-#: app/src/assistant/run.rs:1657
-msgid ""
-"Change your signature for {account} to:\n"
-"\n"
-"{text}"
-msgstr ""
-"Đổi chữ ký cho {account} thành:\n"
-"\n"
-"{text}"
-
-#: app/src/assistant/run.rs:1804
-msgid ""
-"Hide My Email needs masked addresses or labels, and {provider} offers "
-"neither on this account."
-msgstr ""
-"Ẩn email của tôi cần địa chỉ ẩn hoặc nhãn, nhưng {provider} không cung cấp "
-"cả hai cho tài khoản này."
-
-#: app/src/assistant/run.rs:1872
-msgid "Turn off {address}? Mail sent to it will go to the Trash."
-msgstr "Tắt {address}? Thư gửi đến địa chỉ này sẽ vào Thùng rác."
-
-#: app/src/assistant/run.rs:1876
-msgid "Turn {address} back on? Mail sent to it will arrive again."
-msgstr "Bật lại {address}? Thư gửi đến địa chỉ này sẽ lại được nhận."
-
-#: app/src/assistant/run.rs:1985
-msgid ""
-"Move mail from {sender} to {category} in {account}, and send their future "
-"mail there too?"
-msgstr ""
-"Chuyển thư từ {sender} vào {category} trong {account} và chuyển cả thư sau "
-"này của họ vào đó?"
-
-#: app/src/assistant/run.rs:1997
-msgid ""
-"Move mail from {sender} to {category} in {account}, and add a {provider} "
-"rule for their future mail?"
-msgstr ""
-"Chuyển thư từ {sender} vào {category} trong {account} và thêm quy tắc "
-"{provider} cho thư sau này của họ?"
-
-#: app/src/assistant/run/calendar.rs:239 app/src/assistant/run/calendar.rs:856
-msgid "%a %-d %b %H:%M"
-msgstr "%a, %-d/%-m %H:%M"
-
-#: app/src/assistant/run/calendar.rs:252 app/src/assistant/run/calendar.rs:256
-#: app/src/assistant/run/calendar.rs:260
-msgid "{first} to {last}"
-msgstr "{first} đến {last}"
-
-#: app/src/assistant/run/calendar.rs:594
-msgid "Add “{title}” to the calendar “{calendar}” for {account}, {when}?"
-msgstr "Thêm “{title}” vào lịch “{calendar}” của {account}, {when}?"
-
-#: app/src/assistant/run/calendar.rs:603
-msgid "Add “{title}” to the calendar for {account}, {when}?"
-msgstr "Thêm “{title}” vào lịch của {account}, {when}?"
-
-#: app/src/assistant/run/calendar.rs:614
-msgid "Guests get an invitation: {guests}."
-msgstr "Khách nhận được lời mời: {guests}."
-
-#: app/src/assistant/run/calendar.rs:668
-msgid "Title: {value}"
-msgstr "Tiêu đề: {value}"
-
-#: app/src/assistant/run/calendar.rs:671
-msgid "Starts: {value}"
-msgstr "Bắt đầu: {value}"
-
-#: app/src/assistant/run/calendar.rs:674
-msgid "Ends: {value}"
-msgstr "Kết thúc: {value}"
-
-#: app/src/assistant/run/calendar.rs:677
-msgid "Where: {value}"
-msgstr "Địa điểm: {value}"
-
-#: app/src/assistant/run/calendar.rs:680
-msgid "Guests: {value}"
-msgstr "Khách: {value}"
-
-#: app/src/assistant/run/calendar.rs:684
-msgid "Description: {value}"
-msgstr "Mô tả: {value}"
-
-#: app/src/assistant/run/calendar.rs:689
-msgid "Change “{title}” on the calendar for {account}?"
-msgstr "Đổi “{title}” trên lịch của {account}?"
-
-#: app/src/assistant/run/calendar.rs:693
-msgid "Change an event on the calendar for {account}?"
-msgstr "Đổi sự kiện trên lịch của {account}?"
-
-#: app/src/assistant/run/calendar.rs:722
-msgid "Delete “{title}” from the calendar for {account}?"
-msgstr "Xóa “{title}” khỏi lịch của {account}?"
-
-#: app/src/assistant/run/calendar.rs:726
-msgid "Delete an event from the calendar for {account}?"
-msgstr "Xóa sự kiện khỏi lịch của {account}?"
-
-#: app/src/assistant/run/calendar.rs:756
-msgid "The new guests get their invitation, and the others get an update."
-msgstr "Khách mới nhận lời mời và các khách khác nhận bản cập nhật."
-
-#: app/src/assistant/run/calendar.rs:758 app/src/assistant/run/calendar.rs:760
-msgid "Its guests are told."
-msgstr "Khách của sự kiện sẽ được thông báo."
-
-#: app/src/assistant/run/calendar.rs:789
-msgid "Answer {answer} to “{title}”?"
-msgstr "Trả lời {answer} cho “{title}”?"
-
-#: app/src/assistant/run/catalog.rs:258
-msgid "Looking at the screen"
-msgstr "Đang xem màn hình"
-
-#: app/src/assistant/run/catalog.rs:266
-msgid "Reading a mailbox"
-msgstr "Đang đọc hộp thư"
-
-#: app/src/assistant/run/catalog.rs:284
-msgid "Searching mail"
-msgstr "Đang tìm thư"
-
-#: app/src/assistant/run/catalog.rs:298
-msgid "Reading a conversation"
-msgstr "Đang đọc cuộc hội thoại"
-
-#: app/src/assistant/run/catalog.rs:311
-msgid "Organizing mail"
-msgstr "Đang sắp xếp thư"
-
-#: app/src/assistant/run/catalog.rs:326
-msgid "Changing labels"
-msgstr "Đang đổi nhãn"
-
-#: app/src/assistant/run/catalog.rs:341
-msgid "Setting reminders"
-msgstr "Đang đặt lời nhắc"
-
-#: app/src/assistant/run/catalog.rs:355
-msgid "Writing a draft"
-msgstr "Đang viết thư nháp"
-
-#: app/src/assistant/run/catalog.rs:363
-msgid "Sending mail"
-msgstr "Đang gửi thư"
-
-#: app/src/assistant/run/catalog.rs:371
-msgid "Reading drafts"
-msgstr "Đang đọc thư nháp"
-
-#: app/src/assistant/run/catalog.rs:379
-msgid "Changing a draft"
-msgstr "Đang sửa thư nháp"
-
-#: app/src/assistant/run/catalog.rs:401
-msgid "Deleting a draft"
-msgstr "Đang xóa thư nháp"
-
-#: app/src/assistant/run/catalog.rs:414
-msgid "Blocking a sender"
-msgstr "Đang chặn người gửi"
-
-#: app/src/assistant/run/catalog.rs:427
-msgid "Checking the automatic reply"
-msgstr "Đang kiểm tra trả lời tự động"
-
-#: app/src/assistant/run/catalog.rs:435
-msgid "Setting the automatic reply"
-msgstr "Đang thiết lập trả lời tự động"
-
-#: app/src/assistant/run/catalog.rs:453
-msgid "Reading rules"
-msgstr "Đang đọc quy tắc"
-
-#: app/src/assistant/run/catalog.rs:461
-msgid "Creating a rule"
-msgstr "Đang tạo quy tắc"
-
-#: app/src/assistant/run/catalog.rs:485
-msgid "Deleting a rule"
-msgstr "Đang xóa quy tắc"
-
-#: app/src/assistant/run/catalog.rs:493
-msgid "Creating a label"
-msgstr "Đang tạo nhãn"
-
-#: app/src/assistant/run/catalog.rs:501
-msgid "Renaming a label"
-msgstr "Đang đổi tên nhãn"
-
-#: app/src/assistant/run/catalog.rs:515
-msgid "Coloring a label"
-msgstr "Đang đổi màu nhãn"
-
-#: app/src/assistant/run/catalog.rs:529
-msgid "Deleting a label"
-msgstr "Đang xóa nhãn"
-
-#: app/src/assistant/run/catalog.rs:537
-msgid "Reading smart mailboxes"
-msgstr "Đang đọc hộp thư thông minh"
-
-#: app/src/assistant/run/catalog.rs:545
-msgid "Changing a smart mailbox"
-msgstr "Đang sửa hộp thư thông minh"
-
-#: app/src/assistant/run/catalog.rs:573
-msgid "Deleting a smart mailbox"
-msgstr "Đang xóa hộp thư thông minh"
-
-#: app/src/assistant/run/catalog.rs:581
-msgid "Saving a template"
-msgstr "Đang lưu mẫu thư"
-
-#: app/src/assistant/run/catalog.rs:595
-msgid "Deleting a template"
-msgstr "Đang xóa mẫu thư"
-
-#: app/src/assistant/run/catalog.rs:603
-msgid "Adding a contact"
-msgstr "Đang thêm liên hệ"
-
-#: app/src/assistant/run/catalog.rs:619
-msgid "Changing a contact"
-msgstr "Đang sửa liên hệ"
-
-#: app/src/assistant/run/catalog.rs:636
-msgid "Reading who may load images"
-msgstr "Đang đọc danh sách được phép tải hình ảnh"
-
-#: app/src/assistant/run/catalog.rs:644
-msgid "Allowing remote images"
-msgstr "Đang cho phép hình ảnh từ xa"
-
-#: app/src/assistant/run/catalog.rs:657
-msgid "Blocking remote images"
-msgstr "Đang chặn hình ảnh từ xa"
-
-#: app/src/assistant/run/catalog.rs:665
-msgid "Exporting mail"
-msgstr "Đang xuất thư"
-
-#: app/src/assistant/run/catalog.rs:679
-msgid "Reading settings"
-msgstr "Đang đọc cài đặt"
-
-#: app/src/assistant/run/catalog.rs:687
-msgid "Changing a setting"
-msgstr "Đang đổi cài đặt"
-
-#: app/src/assistant/run/catalog.rs:700
-msgid "Setting a signature"
-msgstr "Đang đặt chữ ký"
-
-#: app/src/assistant/run/catalog.rs:708
-msgid "Updating VIPs"
-msgstr "Đang cập nhật người quan trọng"
-
-#: app/src/assistant/run/catalog.rs:722
-msgid "Creating a smart mailbox"
-msgstr "Đang tạo hộp thư thông minh"
-
-#: app/src/assistant/run/catalog.rs:748
-msgid "Sorting a sender"
-msgstr "Đang phân loại người gửi"
-
-#: app/src/assistant/run/catalog.rs:763
-msgid "Dismissing a follow-up"
-msgstr "Đang bỏ theo dõi"
-
-#: app/src/assistant/run/catalog.rs:771
-msgid "Reading hidden addresses"
-msgstr "Đang đọc địa chỉ ẩn"
-
-#: app/src/assistant/run/catalog.rs:779
-msgid "Making a hidden address"
-msgstr "Đang tạo địa chỉ ẩn"
-
-#: app/src/assistant/run/catalog.rs:793
-msgid "Changing a hidden address"
-msgstr "Đang đổi địa chỉ ẩn"
-
-#: app/src/assistant/run/catalog.rs:801
-msgid "Opening a conversation"
-msgstr "Đang mở cuộc hội thoại"
-
-#: app/src/assistant/run/catalog.rs:809
-msgid "Muting conversations"
-msgstr "Đang tắt thông báo cuộc hội thoại"
-
-#: app/src/assistant/run/catalog.rs:823
-msgid "Deleting mail forever"
-msgstr "Đang xóa thư vĩnh viễn"
-
-#: app/src/assistant/run/catalog.rs:831
-msgid "Scheduling a message"
-msgstr "Đang lên lịch gửi thư"
-
-#: app/src/assistant/run/catalog.rs:853
-msgid "Sending a waiting message"
-msgstr "Đang gửi thư chờ"
-
-#: app/src/assistant/run/catalog.rs:861
-msgid "Canceling a scheduled message"
-msgstr "Đang hủy thư đã lên lịch"
-
-#: app/src/assistant/run/catalog.rs:869
-msgid "Deleting from the Outbox"
-msgstr "Đang xóa khỏi Hộp thư đi"
-
-#: app/src/assistant/run/catalog.rs:877
-msgid "Changing when a message goes"
-msgstr "Đang đổi thời gian gửi thư"
-
-#: app/src/assistant/run/catalog.rs:890
-msgid "Reading reminders"
-msgstr "Đang đọc lời nhắc"
-
-#: app/src/assistant/run/catalog.rs:898
-msgid "Canceling a reminder"
-msgstr "Đang hủy lời nhắc"
-
-#: app/src/assistant/run/catalog.rs:906
-msgid "Changing a reminder"
-msgstr "Đang đổi lời nhắc"
-
-#: app/src/assistant/run/catalog.rs:919
-msgid "Unmuting conversations"
-msgstr "Đang bật lại thông báo cuộc hội thoại"
-
-#: app/src/assistant/run/catalog.rs:927
-msgid "Undoing the last change"
-msgstr "Đang hoàn tác thay đổi cuối"
-
-#: app/src/assistant/run/catalog.rs:935
-msgid "Reading templates"
-msgstr "Đang đọc mẫu thư"
-
-#: app/src/assistant/run/catalog.rs:943
-msgid "Writing from a template"
-msgstr "Đang viết từ mẫu thư"
-
-#: app/src/assistant/run/catalog.rs:958
-msgid "Finding your newsletters"
-msgstr "Đang tìm bản tin của bạn"
-
-#: app/src/assistant/run/catalog.rs:971
-msgid "Unsubscribing"
-msgstr "Đang hủy đăng ký"
-
-#: app/src/assistant/run/catalog.rs:1002
-msgid "Reading an attachment"
-msgstr "Đang đọc tệp đính kèm"
-
-#: app/src/assistant/run/catalog.rs:1016
-msgid "Looking up a contact"
-msgstr "Đang tra cứu liên hệ"
-
-#: app/src/assistant/run/catalog.rs:1024
-msgid "Reading the calendar"
-msgstr "Đang đọc lịch"
-
-#: app/src/assistant/run/catalog.rs:1038
-msgid "Finding free time"
-msgstr "Đang tìm thời gian rảnh"
-
-#: app/src/assistant/run/catalog.rs:1056
-msgid "Listing the calendars"
-msgstr "Đang liệt kê lịch"
-
-#: app/src/assistant/run/catalog.rs:1064
-msgid "Adding an event"
-msgstr "Đang thêm sự kiện"
-
-#: app/src/assistant/run/catalog.rs:1083
-msgid "Changing an event"
-msgstr "Đang sửa sự kiện"
-
-#: app/src/assistant/run/catalog.rs:1103
-msgid "Deleting an event"
-msgstr "Đang xóa sự kiện"
-
-#: app/src/assistant/run/catalog.rs:1117
-msgid "Answering an invitation"
-msgstr "Đang trả lời lời mời"
-
-#: app/src/assistant/run/catalog.rs:1163 app/src/assistant/turn.rs:287
-msgid "Working"
-msgstr "Đang làm việc"
-
-#: app/src/assistant/run/mail.rs:271
-msgid "Send “{subject}” to {recipients} {when}?"
-msgstr "Gửi “{subject}” đến {recipients} {when}?"
-
-#: app/src/assistant/run/mail.rs:432
-msgid "Each account's server"
-msgstr "Máy chủ của từng tài khoản"
-
-#: app/src/assistant/run/mail.rs:435
-msgid "Delete {count} conversation forever? {provider} cannot bring it back."
-msgid_plural ""
-"Delete {count} conversations forever? {provider} cannot bring them back."
-msgstr[0] ""
-"Xóa vĩnh viễn {count} cuộc hội thoại? {provider} không thể khôi phục chúng."
-
-#: app/src/assistant/run/manage.rs:127
-msgid "Name: {name}"
-msgstr "Tên: {name}"
-
-#: app/src/assistant/run/manage.rs:131
-msgid "Addresses: {addresses}"
-msgstr "Địa chỉ: {addresses}"
-
-#: app/src/assistant/run/manage.rs:137
-msgid "Phones: {phones}"
-msgstr "Điện thoại: {phones}"
-
-#: app/src/assistant/run/manage.rs:143
-msgid "Organization: {organisation}"
-msgstr "Tổ chức: {organisation}"
-
-#: app/src/assistant/run/manage.rs:234
-msgid ""
-"Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
-"move along."
-msgstr ""
-"Đổi tên nhãn “{label}” trong {account} thành “{name}”? Các nhãn con cũng "
-"được chuyển theo."
-
-#: app/src/assistant/run/manage.rs:269
-msgid "Color the label “{label}” in {account} {color}?"
-msgstr "Đổi màu nhãn “{label}” trong {account} thành {color}?"
-
-#: app/src/assistant/run/manage.rs:309
-msgid ""
-"Delete the label “{label}” from {account}? {count} conversation carries it. "
-"The mail stays in the account, without the label."
-msgid_plural ""
-"Delete the label “{label}” from {account}? {count} conversations carry it. "
-"The mail stays in the account, without the label."
-msgstr[0] ""
-"Xóa nhãn “{label}” khỏi {account}? Có {count} cuộc hội thoại mang nhãn này. "
-"Thư vẫn ở tài khoản nhưng không còn nhãn."
-
-#: app/src/assistant/run/manage.rs:320
-msgid ""
-"Delete the label “{label}” from {account}? {count} conversation carries it. "
-"The mail stays in {provider}, without the label."
-msgid_plural ""
-"Delete the label “{label}” from {account}? {count} conversations carry it. "
-"The mail stays in {provider}, without the label."
-msgstr[0] ""
-"Xóa nhãn “{label}” khỏi {account}? Có {count} cuộc hội thoại mang nhãn này. "
-"Thư vẫn ở {provider} nhưng không còn nhãn."
-
-#: app/src/assistant/run/manage.rs:333
-msgid ""
-"Delete the folder “{label}” from {account}? {count} conversation is in it. "
-"The mail in the folder is deleted with it."
-msgid_plural ""
-"Delete the folder “{label}” from {account}? {count} conversations are in it. "
-"The mail in the folder is deleted with it."
-msgstr[0] ""
-"Xóa thư mục “{label}” khỏi {account}? Có {count} cuộc hội thoại trong đó. "
-"Thư trong thư mục bị xóa cùng thư mục."
-
-#: app/src/assistant/run/manage.rs:407
-msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
-msgstr "Xóa hộp thư thông minh “{name}”? Thư trong đó vẫn ở vị trí hiện tại."
-
-#: app/src/assistant/run/manage.rs:468
-msgid "Replace the template “{name}” with this one? The saved one is lost."
-msgstr "Thay mẫu thư “{name}” bằng mẫu này? Mẫu đã lưu sẽ bị mất."
-
-#: app/src/assistant/run/manage.rs:472
-msgid "Save a template called “{name}”?"
-msgstr "Lưu mẫu thư có tên “{name}”?"
-
-#: app/src/assistant/run/manage.rs:510
-msgid "Delete the template “{name}”?"
-msgstr "Xóa mẫu thư “{name}”?"
-
-#: app/src/assistant/run/manage.rs:541
-msgid "Add {contact} to the contacts of {account}?"
-msgstr "Thêm {contact} vào danh bạ của {account}?"
-
-#: app/src/assistant/run/manage.rs:585
-msgid "this contact"
-msgstr "liên hệ này"
-
-#: app/src/assistant/run/manage.rs:597
-msgid "Change {contact} in the contacts of {account}?"
-msgstr "Sửa {contact} trong danh bạ của {account}?"
-
-#: app/src/assistant/run/manage.rs:644
-msgid "Always load images from anyone at {domain}?"
-msgstr "Luôn tải hình ảnh từ mọi người ở {domain}?"
-
-#: app/src/assistant/run/manage.rs:648
-msgid "Always load images from {sender}?"
-msgstr "Luôn tải hình ảnh từ {sender}?"
-
-#: app/src/assistant/run/manage.rs:679
-msgid "Stop loading images from {sender}?"
-msgstr "Ngừng tải hình ảnh từ {sender}?"
-
-#: app/src/assistant/run/manage.rs:714
-msgid "Export {what} to {file}?"
-msgstr "Xuất {what} ra {file}?"
-
-#: app/src/assistant/run/manage.rs:720
-msgid "A file with that name is there already, and exporting replaces it."
-msgstr "Đã có tệp cùng tên và việc xuất sẽ thay thế tệp đó."
-
-#: app/src/assistant/run/manage.rs:768
-msgid "{count} conversation"
-msgid_plural "{count} conversations"
-msgstr[0] "{count} cuộc hội thoại"
-
-#: app/src/assistant/run/manage.rs:800
-msgid "the message “{subject}”"
-msgstr "thư “{subject}”"
-
-#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:283
-msgid "(no subject)"
-msgstr "(không có tiêu đề)"
-
-#: app/src/assistant/run/queue.rs:135
-msgid "Send “{subject}” now?"
-msgstr "Gửi “{subject}” ngay?"
-
-#: app/src/assistant/run/queue.rs:138
-msgid "Send {count} waiting message now?"
-msgid_plural "Send {count} waiting messages now?"
-msgstr[0] "Gửi ngay {count} thư đang chờ?"
-
-#: app/src/assistant/run/queue.rs:192
-msgid "Cancel sending “{subject}”? It goes back to Drafts."
-msgstr "Hủy gửi “{subject}”? Thư sẽ trở về Thư nháp."
-
-#: app/src/assistant/run/queue.rs:198
-msgid "Cancel {count} scheduled message? It goes back to Drafts."
-msgid_plural "Cancel {count} scheduled messages? They go back to Drafts."
-msgstr[0] "Hủy {count} thư đã lên lịch? Chúng sẽ trở về Thư nháp."
-
-#: app/src/assistant/run/queue.rs:255
-msgid "Delete “{subject}” from the Outbox? It will not be sent."
-msgstr "Xóa “{subject}” khỏi Hộp thư đi? Thư sẽ không được gửi."
-
-#: app/src/assistant/run/queue.rs:261
-msgid "Delete {count} message from the Outbox? It will not be sent."
-msgid_plural "Delete {count} messages from the Outbox? They will not be sent."
-msgstr[0] "Xóa {count} thư khỏi Hộp thư đi? Chúng sẽ không được gửi."
-
-#: app/src/assistant/run/queue.rs:293
-msgid "Send “{subject}” {when} instead?"
-msgstr "Đổi sang gửi “{subject}” {when}?"
-
-#: app/src/assistant/run/queue.rs:299
-msgid "Send {count} scheduled message {when} instead?"
-msgid_plural "Send {count} scheduled messages {when} instead?"
-msgstr[0] "Đổi sang gửi {count} thư đã lên lịch {when}?"
-
-#: app/src/assistant/run/queue.rs:377
-msgid "Cancel the reminder on “{subject}” and put it back in the Inbox?"
-msgstr "Hủy lời nhắc trên “{subject}” và đưa thư về Hộp thư đến?"
-
-#: app/src/assistant/run/queue.rs:383
-msgid "Cancel {count} reminder and put its conversation back in the Inbox?"
-msgid_plural ""
-"Cancel {count} reminders and put their conversations back in the Inbox?"
-msgstr[0] "Hủy {count} lời nhắc và đưa các cuộc hội thoại về Hộp thư đến?"
-
-#: app/src/assistant/run/queue.rs:417
-msgid "Bring “{subject}” back {when} instead?"
-msgstr "Đổi sang đưa “{subject}” trở lại {when}?"
-
-#: app/src/assistant/run/queue.rs:423
-msgid "Bring {count} conversation back {when} instead?"
-msgid_plural "Bring {count} conversations back {when} instead?"
-msgstr[0] "Đổi sang đưa {count} cuộc hội thoại trở lại {when}?"
-
-#: app/src/assistant/run/queue.rs:458
-msgid "Undo “{action}”?"
-msgstr "Hoàn tác “{action}”?"
-
-#: app/src/assistant/run/unsubscribe.rs:394
-msgid "this list"
-msgstr "danh sách này"
-
-#: app/src/assistant/run/writing.rs:296
-msgid "Signed with {standard}"
-msgstr "Đã ký bằng {standard}"
-
-#: app/src/assistant/run/writing.rs:297
-msgid "Encrypted with {standard}"
-msgstr "Đã mã hóa bằng {standard}"
-
-#: app/src/assistant/run/writing.rs:298
-msgid "Signed and encrypted with {standard}"
-msgstr "Đã ký và mã hóa bằng {standard}"
-
-#: app/src/assistant/run/writing.rs:310
-msgid "Blind copy to {recipients}"
-msgstr "Gửi bản sao ẩn đến {recipients}"
-
-#: app/src/assistant/run/writing.rs:316
-msgid "Forwards “{subject}” from {sender}"
-msgstr "Chuyển tiếp “{subject}” từ {sender}"
-
-#: app/src/assistant/run/writing.rs:326 app/src/assistant/run/writing.rs:1063
-msgid "Attached: {files}"
-msgstr "Đính kèm: {files}"
-
-#: app/src/assistant/run/writing.rs:342
-msgid "From this computer: {files}"
-msgstr "Từ máy tính này: {files}"
-
-#: app/src/assistant/run/writing.rs:374
-msgid "Put a file from this computer in a draft?"
-msgid_plural "Put {count} files from this computer in a draft?"
-msgstr[0] "Đưa {count} tệp từ máy tính này vào thư nháp?"
-
-#: app/src/assistant/run/writing.rs:406
-msgid "Send “{subject}” to {recipients}?"
-msgstr "Gửi “{subject}” đến {recipients}?"
-
-#: app/src/assistant/run/writing.rs:876
-msgid "Change the draft “{subject}”?"
-msgstr "Sửa thư nháp “{subject}”?"
-
-#: app/src/assistant/run/writing.rs:1031
-msgid "nobody"
-msgstr "không ai"
-
-#: app/src/assistant/run/writing.rs:1037
-msgid "To: {recipients}"
-msgstr "Đến: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1040
-msgid "Cc: {recipients}"
-msgstr "Cc: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1043
-msgid "Bcc: {recipients}"
-msgstr "Bcc: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1047
-msgid "Subject: {subject}"
-msgstr "Tiêu đề: {subject}"
-
-#: app/src/assistant/run/writing.rs:1052
-msgid "New text in place of the old"
-msgstr "Nội dung mới thay thế nội dung cũ"
-
-#: app/src/assistant/run/writing.rs:1056
-msgid "Takes out: {files}"
-msgstr "Bỏ: {files}"
-
-#: app/src/assistant/run/writing.rs:1071
-msgid "Goes out encrypted"
-msgstr "Gửi có mã hóa"
-
-#: app/src/assistant/run/writing.rs:1072
-msgid "Goes out unencrypted"
-msgstr "Gửi không mã hóa"
-
-#: app/src/assistant/run/writing.rs:1076
-msgid "Goes out signed"
-msgstr "Gửi có chữ ký"
-
-#: app/src/assistant/run/writing.rs:1077
-msgid "Goes out unsigned"
-msgstr "Gửi không có chữ ký"
-
-#: app/src/assistant/run/writing.rs:1087
-msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
-msgstr "Xóa thư nháp “{subject}”? {provider} không thể khôi phục."
-
-#: app/src/assistant/sources/mcp/mod.rs:154
-msgid "Run {tool} on the MCP server {server}?"
-msgstr "Chạy {tool} trên máy chủ MCP {server}?"
-
-#: app/src/assistant/sources/skills/mod.rs:59
-msgid "Penguin Mail"
-msgstr "Penguin Mail"
-
-#: app/src/assistant/sources/skills/mod.rs:60
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: app/src/assistant/sources/skills/sandbox/unix.rs:185
-msgid ""
-"Skill scripts need bubblewrap, which is not installed. Install the "
-"bubblewrap package to run them."
-msgstr ""
-"Kịch bản kỹ năng cần bubblewrap nhưng chưa được cài đặt. Cài gói bubblewrap "
-"để chạy chúng."
-
-#: app/src/assistant/sources/skills/sandbox/unix.rs:204
-#: app/src/assistant/sources/skills/sandbox/unix.rs:210
-msgid ""
-"Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
-msgstr ""
-"Không thể chạy kịch bản kỹ năng: bubblewrap không khởi động được môi trường "
-"cách ly ({reason})."
-
-#: app/src/assistant/sources/skills/sandbox/windows.rs:582
-msgid ""
-"Skill scripts need busybox for Windows, which is not installed. Install it "
-"next to the app or set the PENGUIN_MAIL_BUSYBOX variable to it."
-msgstr ""
-"Kịch bản kỹ năng cần busybox cho Windows nhưng chưa được cài đặt. Đặt nó "
-"cạnh ứng dụng hoặc đặt biến PENGUIN_MAIL_BUSYBOX trỏ tới nó."
-
-#: app/src/assistant/sources/skills/sandbox/windows.rs:592
-#: app/src/assistant/sources/skills/sandbox/windows.rs:607
-#: app/src/assistant/sources/skills/sandbox/windows.rs:611
-msgid "Skill scripts cannot run: the sandbox failed to start ({reason})."
-msgstr ""
-"Không thể chạy kịch bản kỹ năng: không khởi động được môi trường cách ly "
-"({reason})."
-
-#: app/src/assistant/sources/skills/shell.rs:187
-msgid "It can reach the internet."
-msgstr "Có thể truy cập Internet."
-
-#: app/src/assistant/sources/skills/shell.rs:189
-msgid "It cannot reach the internet."
-msgstr "Không thể truy cập Internet."
-
-#: app/src/assistant/sources/skills/shell.rs:192
-msgid ""
-"Standard input:\n"
-"{stdin}"
-msgstr ""
-"Đầu vào chuẩn:\n"
-"{stdin}"
-
-#: app/src/assistant/sources/skills/shell.rs:193
-msgid "No standard input."
-msgstr "Không có đầu vào chuẩn."
-
-#: app/src/assistant/sources/skills/shell.rs:197
-msgid ""
-"Run this command for the skill {skill}?\n"
-"\n"
-"{command}\n"
-"\n"
-"{stdin}\n"
-"\n"
-"It runs in a sandbox with no access to your mail or home folder. {network} "
-"Always Allow covers this exact command and standard input only."
-msgstr ""
-"Chạy lệnh này cho kỹ năng {skill}?\n"
-"\n"
-"{command}\n"
-"\n"
-"{stdin}\n"
-"\n"
-"Lệnh chạy trong vùng cách ly không có quyền truy cập thư hay thư mục cá nhân "
-"của bạn. {network} Luôn cho phép chỉ áp dụng cho chính xác lệnh và đầu vào "
-"chuẩn này."
-
-#: app/src/assistant/sources/web.rs:78
-msgid "Add a Brave Search API key."
-msgstr "Thêm khóa API Brave Search."
-
-#: app/src/assistant/sources/web.rs:80
-msgid "Enter the address of a SearXNG server."
-msgstr "Nhập địa chỉ máy chủ SearXNG."
-
-#: app/src/assistant/sources/web.rs:90
-msgid "Choose Brave Search or SearXNG for a local model to search with."
-msgstr "Chọn Brave Search hoặc SearXNG để mô hình cục bộ tìm kiếm."
-
-#: app/src/assistant/sources/web.rs:354
-msgid ""
-"Open this web page?\n"
-"\n"
-"{address}\n"
-"\n"
-"The site receives the whole address, including anything after a question "
-"mark. Always Allow covers this exact address only."
-msgstr ""
-"Mở trang web này?\n"
-"\n"
-"{address}\n"
-"\n"
-"Trang web nhận toàn bộ địa chỉ, kể cả phần sau dấu hỏi. Luôn cho phép chỉ áp "
-"dụng cho đúng địa chỉ này."
-
-#: app/src/assistant/sources/web.rs:468
-msgid "Keenable refused the API key."
-msgstr "Keenable đã từ chối khóa API."
-
-#: app/src/assistant/turn.rs:57
-msgid "Waiting for the model…"
-msgstr "Đang chờ mô hình…"
-
-#: app/src/assistant/turn.rs:58 app/src/assistant/turn.rs:259
-msgid "Thinking…"
-msgstr "Đang suy nghĩ…"
-
-#: app/src/assistant/turn.rs:59
-msgid "{activity}…"
-msgstr "{activity}…"
-
-#: app/src/assistant/turn.rs:60
-msgid "Waiting for your answer…"
-msgstr "Đang chờ bạn trả lời…"
-
-#: app/src/assistant/turn.rs:61
-msgid "Writing…"
-msgstr "Đang viết…"
-
-#: app/src/assistant/turn.rs:264
-msgid "Thought for {count} second"
-msgid_plural "Thought for {count} seconds"
-msgstr[0] "Đã suy nghĩ trong {count} giây"
-
-#. The app's own web tools, Anthropic's, and Claude Code's.
-#: app/src/assistant/turn.rs:282
-msgid "Searching the web"
-msgstr "Đang tìm trên web"
-
-#: app/src/assistant/turn.rs:283
-msgid "Reading a web page"
-msgstr "Đang đọc trang web"
-
-#: app/src/assistant/turn.rs:284
-msgid "Reading a skill"
-msgstr "Đang đọc kỹ năng"
-
-#: app/src/assistant/turn.rs:285
-msgid "Reading a skill's file"
-msgstr "Đang đọc tệp của kỹ năng"
-
-#: app/src/assistant/turn.rs:286
-msgid "Running a command in the sandbox"
-msgstr "Đang chạy lệnh trong môi trường cách ly"
-
-#: app/src/assistant/turn.rs:302
-msgid "Follow Up"
-msgstr "Theo dõi"
-
-#: app/src/assistant/turn.rs:303
-msgid "Promotions"
-msgstr "Quảng cáo"
-
-#: app/src/assistant/turn.rs:304
-msgid "Inbox"
-msgstr "Hộp thư đến"
-
-#: app/src/assistant/turn.rs:305
-msgid "Sent"
-msgstr "Đã gửi"
-
-#: app/src/assistant/turn.rs:306
-msgid "Drafts"
-msgstr "Thư nháp"
-
-#: app/src/assistant/turn.rs:307
-msgid "Trash"
-msgstr "Thùng rác"
-
-#: app/src/assistant/turn.rs:308
-msgid "Junk"
-msgstr "Thư rác"
-
-#: app/src/assistant/turn.rs:309
-msgid "Flagged"
-msgstr "Có cờ"
-
-#: app/src/assistant/turn.rs:310
-msgid "Updates"
-msgstr "Bản cập nhật"
-
-#: app/src/assistant/turn.rs:311
-msgid "Social"
-msgstr "Mạng xã hội"
-
-#: app/src/assistant/turn.rs:312
-msgid "Primary"
-msgstr "Chính"
-
-#: app/src/assistant/turn.rs:313
-msgid "Focused"
-msgstr "Ưu tiên"
-
-#: app/src/assistant/turn.rs:314
-msgid "Other"
-msgstr "Khác"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail tiếp tục đồng bộ khi không có cửa sổ nào mở"
-
-#: app/src/core.rs:236
-msgid ""
-"Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
-"mail. Stop it, then open Penguin Mail again."
-msgstr ""
-"Một bản Penguin Mail khác hoặc penguin-mail-cli sync đang đồng bộ thư. Dừng "
-"chương trình đó, rồi mở lại Penguin Mail."
-
-#: app/src/core.rs:248
-msgid "Penguin Mail could not update its mail store, and kept the old one."
-msgstr "Penguin Mail không thể cập nhật kho thư và đã giữ lại kho cũ."
-
-#: app/src/core.rs:1007 app/src/core.rs:1080 app/src/core.rs:1156
-#: app/src/core.rs:1285 app/src/core.rs:1299 app/src/core.rs:1364
-#: app/src/core.rs:1460 app/src/core.rs:1712
-msgid "Demo mode cannot add real accounts."
-msgstr "Chế độ minh họa không thể thêm tài khoản thật."
-
-#: app/src/core.rs:1025 app/src/core.rs:1736 app/src/core.rs:1777
-#: app/src/core.rs:2033
-msgid "Canceled."
-msgstr "Đã hủy."
-
-#: app/src/core.rs:1632 app/src/core.rs:1657
-msgid "This account keeps no password a calendar or contacts server takes."
-msgstr ""
-"Tài khoản này không lưu mật khẩu dùng được cho máy chủ lịch hoặc danh bạ."
-
-#: app/src/core.rs:1781
-msgid ""
-"Remove this account's shared mailboxes before removing its sign-in account."
-msgstr ""
-"Xóa các hộp thư dùng chung của tài khoản này trước khi xóa tài khoản dùng để "
-"đăng nhập."
-
-#: app/src/core.rs:1959 app/src/core.rs:2059
-msgid "The demo cannot switch accounts."
-msgstr "Chế độ minh họa không thể chuyển tài khoản."
-
-#: app/src/core.rs:2013
-msgid "The demo cannot connect a calendar."
-msgstr "Bản demo không thể kết nối lịch."
-
-#: app/src/core.rs:2079
-msgid "Gave up waiting for the browser after five minutes."
-msgstr "Đã ngừng chờ trình duyệt sau năm phút."
-
-#: app/src/core/goa.rs:118
-msgid "The demo cannot sign in through Online Accounts."
-msgstr "Bản demo không thể đăng nhập qua Tài khoản trực tuyến."
 
 #: app/src/keyring_plug.rs:70
 msgid ""
@@ -1329,7 +263,7 @@ msgstr ""
 "được kho khóa. Chạy {command} trong thiết bị đầu cuối, rồi khởi động lại "
 "Penguin Mail."
 
-#: app/src/main.rs:75
+#: app/src/main.rs:66
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -1355,6 +289,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: tùy chọn không xác định {option}"
 
+#: app/src/main.rs:322 app/src/main.rs:593 app/src/ui/about.rs:57
+#: app/src/ui/window.rs:1017
+msgid "Penguin Mail"
+msgstr "Penguin Mail"
+
 #: app/src/main.rs:578
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail không thể khởi động"
@@ -1363,306 +302,16 @@ msgstr "Penguin Mail không thể khởi động"
 msgid "Report a Problem"
 msgstr "Báo cáo sự cố"
 
-#: app/src/own_project.rs:175
-msgid "Step {number} of 6"
-msgstr "Bước {number}/6"
-
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
-#: app/src/own_project.rs:182
-msgid "Open Google Cloud, then follow the list."
-msgstr "Mở Google Cloud, rồi làm theo danh sách."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:188
-msgid "Your own Google project"
-msgstr "Dự án Google của riêng bạn"
-
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
-#: app/src/own_project.rs:193
-msgid ""
-"A Google project of your own gives Penguin Mail every Gmail feature. It's "
-"free, just for you, takes about 10 minutes, and you do it once."
-msgstr ""
-"Một dự án Google của riêng bạn mang lại cho Penguin Mail mọi tính năng của "
-"Gmail. Miễn phí, chỉ dành cho bạn, mất khoảng 10 phút và chỉ làm một lần."
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:197
-msgid ""
-"You'll use the Google account you want to read mail from. Penguin Mail opens "
-"each page for you and says what to click."
-msgstr ""
-"Bạn sẽ dùng tài khoản Google mà bạn muốn đọc thư. Penguin Mail mở từng trang "
-"cho bạn và nói cần nhấp vào đâu."
-
-#: app/src/own_project.rs:203
-msgid "Make a project"
-msgstr "Tạo một dự án"
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:206
-msgid "Google keeps what Penguin Mail needs in a project of its own."
-msgstr "Google giữ những gì Penguin Mail cần trong một dự án riêng."
-
-#: app/src/own_project.rs:210
-msgid ""
-"If Google asks you to agree to its terms first, choose your country and "
-"agree."
-msgstr ""
-"Nếu Google yêu cầu bạn đồng ý với điều khoản trước, hãy chọn quốc gia của "
-"bạn và đồng ý."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:213
-msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
-msgstr "Trong <b>Tên dự án</b>, nhập <tt>Penguin Mail</tt>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:215
-msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
-msgstr "Để nguyên <b>Vị trí</b> và nhấp vào <b>Tạo</b>."
-
-#: app/src/own_project.rs:216
-msgid "Wait for the bell icon to say the project is ready."
-msgstr "Chờ đến khi biểu tượng chuông báo dự án đã sẵn sàng."
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/own_project.rs:222
-msgid "Turn on Gmail, Calendar and Contacts"
-msgstr "Bật Gmail, Lịch và Danh bạ"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:225
-msgid "Penguin Mail reads your mail, calendar and contacts through these."
-msgstr "Penguin Mail đọc thư, lịch và danh bạ của bạn qua những dịch vụ này."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:230
-msgid ""
-"Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
-"and pick Penguin Mail."
-msgstr ""
-"Kiểm tra rằng dự án ở trên cùng là <b>Penguin Mail</b>. Nếu không, hãy nhấp "
-"vào đó và chọn Penguin Mail."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:233
-msgid "Click <b>Next</b>, then <b>Enable</b>."
-msgstr "Nhấp vào <b>Tiếp theo</b>, rồi <b>Bật</b>."
-
-#: app/src/own_project.rs:238
-msgid "Name the sign-in screen"
-msgstr "Đặt tên cho màn hình đăng nhập"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:240
-msgid "Google shows this name when you sign in."
-msgstr "Google hiển thị tên này khi bạn đăng nhập."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:243
-msgid "Click <b>Get started</b>."
-msgstr "Nhấp vào <b>Bắt đầu</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:246
-msgid ""
-"<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
-"address."
-msgstr ""
-"<b>Tên ứng dụng</b>: <tt>Penguin Mail</tt>. <b>Email hỗ trợ người dùng</b>: "
-"địa chỉ của bạn."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:250
-msgid ""
-"<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
-"organization may see <b>Internal</b>; that also works and needs no warning "
-"screen later. Pick it if offered.)"
-msgstr ""
-"<b>Đối tượng</b>: chọn <b>Bên ngoài</b>. (Tài khoản công việc hoặc trường "
-"học thuộc một tổ chức có thể thấy <b>Nội bộ</b>; lựa chọn đó cũng dùng được "
-"và sau này không cần màn hình cảnh báo. Hãy chọn nếu có.)"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:253
-msgid "<b>Contact information</b>: your address again."
-msgstr "<b>Thông tin liên hệ</b>: lại là địa chỉ của bạn."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:255
-msgid "Tick the agreement and click <b>Create</b>."
-msgstr "Đánh dấu thỏa thuận và nhấp vào <b>Tạo</b>."
-
-#: app/src/own_project.rs:260
-msgid "Publish it"
-msgstr "Xuất bản"
-
-#: app/src/own_project.rs:261
-msgid "Publishing keeps you signed in."
-msgstr "Xuất bản giúp bạn luôn đăng nhập."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:265
-msgid ""
-"Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
-"b>."
-msgstr ""
-"Trong <b>Trạng thái xuất bản</b>, nhấp vào <b>Xuất bản ứng dụng</b>, rồi "
-"<b>Xác nhận</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:268
-msgid "It should now say <b>In production</b>."
-msgstr "Bây giờ nó sẽ ghi <b>Đang sản xuất</b>."
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:272
-msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
-msgstr ""
-"Nếu bạn bỏ qua bước này, Google sẽ đăng xuất bạn khỏi Penguin Mail mỗi 7 "
-"ngày."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:274
-msgid "Chose Internal? Then there's nothing to do here."
-msgstr "Đã chọn Nội bộ? Vậy thì ở đây không cần làm gì."
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:279
-msgid "Make the key for Penguin Mail"
-msgstr "Tạo khóa cho Penguin Mail"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:282
-msgid "The key lets Penguin Mail sign in through your project."
-msgstr "Khóa cho phép Penguin Mail đăng nhập qua dự án của bạn."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:286
-msgid "<b>Application type</b>: choose <b>Desktop app</b>."
-msgstr "<b>Loại ứng dụng</b>: chọn <b>Ứng dụng dành cho máy tính</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:288
-msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
-msgstr "<b>Tên</b>: <tt>Penguin Mail</tt>, rồi <b>Tạo</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:290
-msgid "On the next screen, click <b>Download JSON</b> before you close it."
-msgstr "Ở màn hình tiếp theo, nhấp vào <b>Tải JSON xuống</b> trước khi đóng."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:295
-msgid ""
-"Google shows this only once. If you closed it already, delete that key and "
-"make a new one."
-msgstr ""
-"Google chỉ hiển thị điều này một lần. Nếu bạn đã đóng, hãy xóa khóa đó và "
-"tạo khóa mới."
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:301
-msgid "Give the file to Penguin Mail"
-msgstr "Đưa tệp cho Penguin Mail"
-
-#: app/src/own_project.rs:308 app/src/ui/own_project.rs:599
-#: app/src/ui/own_project.rs:882
-msgid "Sign in with Google"
-msgstr "Đăng nhập bằng Google"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:313
-msgid ""
-"Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
-"the app is your own project, and you're the only one using it. Click "
-"<b>Advanced</b>, then <b>Go to Penguin Mail (unsafe)</b>. Then tick every "
-"box so every feature works."
-msgstr ""
-"Google sẽ báo <b>\"Google chưa xác minh ứng dụng này\"</b>. Điều đó là bình "
-"thường: ứng dụng là dự án của riêng bạn và chỉ bạn dùng nó. Nhấp vào <b>Nâng "
-"cao</b>, rồi <b>Truy cập Penguin Mail (không an toàn)</b>. Sau đó đánh dấu "
-"mọi ô để mọi tính năng đều hoạt động."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:343
-msgid "Did you publish your project? If it still says Testing, go to step 4."
-msgstr "Bạn đã xuất bản dự án chưa? Nếu vẫn ghi Thử nghiệm, hãy đến bước 4."
-
-#: app/src/own_project.rs:356
-msgid "You did not allow Penguin Mail on {provider}'s page."
-msgstr "Bạn chưa cho phép Penguin Mail trên trang của {provider}."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:366
-msgid ""
-"Google doesn't recognize this key. Make a new one and download it again."
-msgstr "Google không nhận ra khóa này. Hãy tạo khóa mới và tải xuống lại."
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/own_project.rs:391
-msgid "Gmail is turned off in your project."
-msgstr "Gmail đang tắt trong dự án của bạn."
-
-#: app/src/own_project.rs:393
-msgid "Calendar is turned off in your project."
-msgstr "Lịch đang tắt trong dự án của bạn."
-
-#: app/src/own_project.rs:395
-msgid "Contacts is turned off in your project."
-msgstr "Danh bạ đang tắt trong dự án của bạn."
-
-#: app/src/own_project.rs:397
-msgid "Drive is turned off in your project."
-msgstr "Drive đang tắt trong dự án của bạn."
-
-#: app/src/own_project.rs:448
-msgid ""
-"The Google Cloud project Penguin Mail signs in with has the {service} "
-"switched off, so Google refuses before it can ask for your permission. Turn "
-"it on, wait a minute, and try again."
-msgstr ""
-"Dự án Google Cloud mà Penguin Mail dùng để đăng nhập đang tắt {service} nên "
-"Google từ chối trước khi hỏi quyền của bạn. Bật dịch vụ, chờ một phút rồi "
-"thử lại."
-
-#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
-msgid "Draft not saved: {reason}"
-msgstr "Chưa lưu thư nháp: {reason}"
-
-#: app/src/protection/saving.rs:63
-msgid ""
-"Draft not saved. An encrypted message waits in Drafts encrypted to your own "
-"key, and this computer holds no key or certificate for {address}."
-msgstr ""
-"Chưa lưu thư nháp. Thư mã hóa được lưu trong Thư nháp với mã hóa bằng khóa "
-"của bạn nhưng máy tính này không có khóa hay chứng chỉ cho {address}."
-
-#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
-#: app/src/ui/composer/mod.rs:2375
-msgid "That account is not connected."
-msgstr "Tài khoản đó chưa kết nối."
-
-#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
-msgid "Could not save: {reason}"
-msgstr "Không thể lưu: {reason}"
-
-#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3105
-#: app/src/ui/window.rs:3128
-msgid "Could not open the draft: {reason}"
-msgstr "Không thể mở thư nháp: {reason}"
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Không có thư chưa đọc"
 
-#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2003
+#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2004
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} thư chưa đọc"
 
-#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2381
+#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2382
 msgid "Mark All as Read"
 msgstr "Đánh dấu tất cả đã đọc"
 
@@ -1678,7 +327,7 @@ msgstr "Mở Penguin Mail"
 msgid "New Message"
 msgstr "Thư mới"
 
-#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2682 app/src/ui/window.rs:3869
+#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2683 app/src/ui/window.rs:3876
 msgid "Check for Mail"
 msgstr "Kiểm tra thư"
 
@@ -1696,7 +345,7 @@ msgstr "Điểm mới trong {version}"
 msgid "Check for Updates"
 msgstr "Kiểm tra bản cập nhật"
 
-#: app/src/tray.rs:232 app/src/ui/window.rs:3891
+#: app/src/tray.rs:232 app/src/ui/window.rs:3898
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Thoát"
@@ -1723,7 +372,7 @@ msgstr "Điểm mới"
 msgid "Website"
 msgstr "Trang web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3890
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3897
 msgid "Donate"
 msgstr "Quyên góp"
 
@@ -1731,7 +380,7 @@ msgstr "Quyên góp"
 msgid "License"
 msgstr "Giấy phép"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3889
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3896
 msgid "About Penguin Mail"
 msgstr "Giới thiệu Penguin Mail"
 
@@ -1780,12 +429,12 @@ msgid "The update to {version} failed"
 msgstr "Cập nhật lên {version} thất bại"
 
 #: app/src/ui/add_account.rs:516 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1663
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1670
 msgid "Copy Command"
 msgstr "Sao chép lệnh"
 
 #: app/src/ui/add_account.rs:526 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1670
+#: app/src/ui/window.rs:1677
 msgid "Command copied"
 msgstr "Đã sao chép lệnh"
 
@@ -1886,10 +535,10 @@ msgstr "Thử lại"
 #: app/src/ui/add_account.rs:947 app/src/ui/add_account.rs:4283
 #: app/src/ui/add_account.rs:4354 app/src/ui/assistant_mcp_prefs.rs:365
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
+#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
-#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2390
+#: app/src/ui/composer/mod.rs:2765 app/src/ui/composer/mod.rs:3187
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -1897,7 +546,7 @@ msgstr "Thử lại"
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
 #: app/src/ui/smart_editor.rs:326 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
-#: app/src/ui/unsubscribe.rs:79 app/src/ui/unsubscribe.rs:142
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
 #: app/src/ui/window/arrange.rs:170 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
@@ -1909,7 +558,7 @@ msgstr "Hủy"
 #: app/src/ui/add_account.rs:3166 app/src/ui/add_account.rs:3256
 #: app/src/ui/add_account.rs:3713 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1607
+#: app/src/ui/window.rs:1614
 msgid "Sign In"
 msgstr "Đăng nhập"
 
@@ -2042,7 +691,7 @@ msgstr "Để sau"
 #: app/src/ui/add_account.rs:1437 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:446 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1743
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1750
 msgid "Grant Access"
 msgstr "Cấp quyền"
 
@@ -2214,7 +863,7 @@ msgstr "Dùng lại dự án Google của bạn"
 
 #: app/src/ui/add_account.rs:3900 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2363
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2370
 msgid "Open Google Cloud"
 msgstr "Mở Google Cloud"
 
@@ -2283,43 +932,51 @@ msgstr ""
 msgid "Filters, aliases and the automatic reply aren't available this way."
 msgstr "Bộ lọc, bí danh và trả lời tự động không có sẵn theo cách này."
 
-#: app/src/ui/assistant.rs:37
+#: app/src/ui/assistant.rs:39
+msgid "Summarize this conversation"
+msgstr "Tóm tắt cuộc hội thoại này"
+
+#: app/src/ui/assistant.rs:40
 msgid "What needs a reply today?"
 msgstr "Hôm nay cần trả lời thư nào?"
 
-#: app/src/ui/assistant.rs:38
+#: app/src/ui/assistant.rs:41
 msgid "Archive newsletters older than a week"
 msgstr "Lưu trữ bản tin cũ hơn một tuần"
 
-#: app/src/ui/assistant.rs:39
+#: app/src/ui/assistant.rs:42
 msgid "Set an out-of-office reply for next week"
 msgstr "Đặt trả lời vắng mặt cho tuần tới"
 
-#: app/src/ui/assistant.rs:40
+#: app/src/ui/assistant.rs:43
 msgid "Draft a reply to the open conversation"
 msgstr "Soạn thư trả lời cho cuộc hội thoại đang mở"
 
-#: app/src/ui/assistant.rs:108 app/src/ui/assistant.rs:111
-#: app/src/ui/assistant.rs:218 app/src/ui/assistant.rs:428
+#: app/src/ui/assistant.rs:44
+msgid "Explain this conversation"
+msgstr "Giải thích cuộc hội thoại này"
+
+#: app/src/ui/assistant.rs:111 app/src/ui/assistant.rs:114
+#: app/src/ui/assistant.rs:221 app/src/ui/assistant.rs:431
 msgid "Choose a Model"
 msgstr "Chọn mô hình"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3999
-#: app/src/ui/window.rs:4000
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4006
+#: app/src/ui/window.rs:4007
 msgid "Detach"
 msgstr "Tách cửa sổ"
 
-#: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
+#: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4713
+#: app/src/ui/window.rs:4725
 msgid "Close"
 msgstr "Đóng"
 
-#: app/src/ui/assistant.rs:130
+#: app/src/ui/assistant.rs:133
 msgid "New Chat"
 msgstr "Cuộc trò chuyện mới"
 
-#: app/src/ui/assistant.rs:157
+#: app/src/ui/assistant.rs:160
 msgid ""
 "Ask about your mail, or tell me what to tidy. I can search, summarize, sort, "
 "draft, and change settings."
@@ -2327,23 +984,23 @@ msgstr ""
 "Hỏi về thư của bạn hoặc cho tôi biết cần dọn gì. Tôi có thể tìm kiếm, tóm "
 "tắt, phân loại, soạn thư nháp và đổi cài đặt."
 
-#: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
-#: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
+#: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
 #: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Gửi"
 
-#: app/src/ui/assistant.rs:193 app/src/ui/assistant.rs:195
+#: app/src/ui/assistant.rs:196 app/src/ui/assistant.rs:198
 #: app/src/ui/assistant/files.rs:34
 msgid "Attach"
 msgstr "Đính kèm"
 
-#: app/src/ui/assistant.rs:224
+#: app/src/ui/assistant.rs:227
 msgid "Set Up the Assistant"
 msgstr "Thiết lập trợ lý"
 
-#: app/src/ui/assistant.rs:226
+#: app/src/ui/assistant.rs:229
 msgid ""
 "Use a local model from LM Studio, Ollama, or any server with OpenAI's API. "
 "You can also use an Anthropic API key or your Claude subscription."
@@ -2351,15 +1008,15 @@ msgstr ""
 "Dùng mô hình cục bộ từ LM Studio, Ollama hoặc máy chủ hỗ trợ API OpenAI. Bạn "
 "cũng có thể dùng khóa API Anthropic hoặc gói đăng ký Claude."
 
-#: app/src/ui/assistant.rs:314
+#: app/src/ui/assistant.rs:317
 msgid "This conversation"
 msgstr "Cuộc hội thoại này"
 
-#: app/src/ui/assistant.rs:316
+#: app/src/ui/assistant.rs:319
 msgid "Your mail"
 msgstr "Thư của bạn"
 
-#: app/src/ui/assistant.rs:487
+#: app/src/ui/assistant.rs:494
 msgid ""
 "Some conversation text was left out because it is too long. This answer "
 "covers only the included text."
@@ -2367,7 +1024,7 @@ msgstr ""
 "Một phần văn bản hội thoại đã bị bỏ qua vì quá dài. Câu trả lời này chỉ bao "
 "gồm văn bản được đưa vào."
 
-#: app/src/ui/assistant.rs:490
+#: app/src/ui/assistant.rs:497
 msgid ""
 "Tools are off for this conversation and its follow-up questions. Choose New "
 "Chat to use tools again."
@@ -2375,68 +1032,68 @@ msgstr ""
 "Công cụ bị tắt cho cuộc hội thoại này và các câu hỏi tiếp theo. Chọn Trò "
 "chuyện mới để dùng lại công cụ."
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:595
 msgid "Stop"
 msgstr "Dừng"
 
-#: app/src/ui/assistant.rs:609 app/src/ui/assistant.rs:610
+#: app/src/ui/assistant.rs:616 app/src/ui/assistant.rs:617
 msgid "What it did"
 msgstr "Các thao tác đã thực hiện"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1323
+#: app/src/ui/assistant.rs:689 app/src/ui/invitation.rs:1323
 msgid "You"
 msgstr "Bạn"
 
-#: app/src/ui/assistant.rs:742
+#: app/src/ui/assistant.rs:749
 msgid "Don't Allow"
 msgstr "Không cho phép"
 
-#: app/src/ui/assistant.rs:744
+#: app/src/ui/assistant.rs:751
 msgid "Allow"
 msgstr "Cho phép"
 
-#: app/src/ui/assistant.rs:748
+#: app/src/ui/assistant.rs:755
 msgid "Always Allow"
 msgstr "Luôn cho phép"
 
-#: app/src/ui/assistant.rs:788
+#: app/src/ui/assistant.rs:795
 msgid "Allowed"
 msgstr "Đã cho phép"
 
-#: app/src/ui/assistant.rs:789
+#: app/src/ui/assistant.rs:796
 msgid "Always allowed"
 msgstr "Luôn được cho phép"
 
-#: app/src/ui/assistant.rs:790
+#: app/src/ui/assistant.rs:797
 msgid "Not allowed"
 msgstr "Không được cho phép"
 
-#: app/src/ui/assistant.rs:875
+#: app/src/ui/assistant.rs:882
 msgid "Ask Penguin Mail…"
 msgstr "Hỏi Penguin Mail…"
 
-#: app/src/ui/assistant.rs:884
+#: app/src/ui/assistant.rs:891
 msgid "Ask Penguin Mail"
 msgstr "Hỏi Penguin Mail"
 
-#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
+#: app/src/ui/assistant.rs:1105 app/src/ui/assistant.rs:1268
 msgid "Running"
 msgstr "Đang chạy"
 
-#: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
+#: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "Hoàn tất"
 
-#: app/src/ui/assistant.rs:1100 app/src/ui/assistant.rs:1263
+#: app/src/ui/assistant.rs:1107 app/src/ui/assistant.rs:1270
 msgid "Failed"
 msgstr "Thất bại"
 
-#: app/src/ui/assistant.rs:1169
+#: app/src/ui/assistant.rs:1176
 msgid "Result"
 msgstr "Kết quả"
 
-#: app/src/ui/assistant.rs:1178
+#: app/src/ui/assistant.rs:1185
 msgid "Input"
 msgstr "Đầu vào"
 
@@ -2490,9 +1147,13 @@ msgid "No models found."
 msgstr "Không tìm thấy mô hình."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2533
+#: app/src/ui/composer/mod.rs:2534
 msgid "Remove {file}"
 msgstr "Xóa {file}"
+
+#: app/src/ui/assistant/files.rs:113
+msgid "Attached: {files}"
+msgstr "Đính kèm: {files}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:34
 msgid "About MCP Servers"
@@ -2530,9 +1191,9 @@ msgid "Edit {server}"
 msgstr "Sửa {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2530 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3615
+#: app/src/ui/window.rs:3622
 msgid "Remove"
 msgstr "Xóa"
 
@@ -2576,8 +1237,8 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents. Đặt NAME=value ở đầu để "
 "thiết lập môi trường. URL kết nối tới máy chủ qua HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/composer/mod.rs:3182 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Tên"
@@ -2613,7 +1274,7 @@ msgstr "Thử"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3187
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -2623,7 +1284,7 @@ msgstr "Thử"
 msgid "Save"
 msgstr "Lưu"
 
-#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:574
+#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:581
 msgid "Add"
 msgstr "Thêm"
 
@@ -3282,8 +1943,8 @@ msgstr "Số lần"
 
 #: app/src/ui/calendar/editor.rs:1224 app/src/ui/calendar/editor.rs:1301
 #: app/src/ui/contacts_prefs.rs:28 app/src/ui/contacts_prefs.rs:361
-#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:502
-#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
+#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:503
+#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:1979
 #: app/src/ui/window/shortcuts.rs:240
 msgid "Calendar"
 msgstr "Lịch"
@@ -3397,9 +2058,9 @@ msgstr "Riêng tư"
 msgid "Only people who can change this calendar see the details"
 msgstr "Chỉ người có quyền sửa lịch này mới thấy chi tiết"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
-#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2324
-#: app/src/ui/sidebar.rs:2700
+#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:423
+#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2325
+#: app/src/ui/sidebar.rs:2701
 msgid "Color"
 msgstr "Màu"
 
@@ -3740,7 +2401,7 @@ msgstr "Không thể đổi màu: {reason}"
 msgid "Rename Calendar"
 msgstr "Đổi tên lịch"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:414
+#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
 msgid "Calendar name"
 msgstr "Tên lịch"
 
@@ -3786,7 +2447,7 @@ msgstr ""
 "có thể đăng ký lại sau."
 
 #: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2174
-#: app/src/ui/unsubscribe.rs:143
+#: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
 
@@ -3794,26 +2455,26 @@ msgstr "Hủy đăng ký"
 msgid "Could not unsubscribe: {reason}"
 msgstr "Không thể hủy đăng ký: {reason}"
 
-#: app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:411
 msgid "New Calendar"
 msgstr "Lịch mới"
 
-#: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:530 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
 msgid "Create"
 msgstr "Tạo"
 
-#: app/src/ui/calendar/manage.rs:469
+#: app/src/ui/calendar/manage.rs:476
 msgid "Could not make the calendar: {reason}"
 msgstr "Không thể tạo lịch: {reason}"
 
-#: app/src/ui/calendar/manage.rs:480
+#: app/src/ui/calendar/manage.rs:487
 msgid "Subscribe to Calendar"
 msgstr "Đăng ký lịch"
 
-#: app/src/ui/calendar/manage.rs:482
+#: app/src/ui/calendar/manage.rs:489
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -3823,39 +2484,39 @@ msgstr ""
 "sẽ tải lịch từ đó và hiển thị trên mọi thiết bị. Bạn có thể đọc nhưng không "
 "thể sửa."
 
-#: app/src/ui/calendar/manage.rs:492
+#: app/src/ui/calendar/manage.rs:499
 msgid "Calendar address"
 msgstr "Địa chỉ lịch"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:503
 msgid "Subscribe"
 msgstr "Đăng ký"
 
-#: app/src/ui/calendar/manage.rs:519
+#: app/src/ui/calendar/manage.rs:526
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr "Đã đăng ký. Sự kiện sẽ xuất hiện khi Google Calendar đọc địa chỉ."
 
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:528
 msgid "Could not subscribe: {reason}"
 msgstr "Không thể đăng ký: {reason}"
 
-#: app/src/ui/calendar/manage.rs:534
+#: app/src/ui/calendar/manage.rs:541
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Ngày lễ từ Google Calendar, được thêm vào {account}."
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:554
 msgid "Holiday Calendars"
 msgstr "Lịch ngày lễ"
 
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:569
 msgid "Added"
 msgstr "Đã thêm"
 
-#: app/src/ui/calendar/manage.rs:580
+#: app/src/ui/calendar/manage.rs:587
 msgid "Add holidays in {region}"
 msgstr "Thêm ngày lễ ở {region}"
 
-#: app/src/ui/calendar/manage.rs:598
+#: app/src/ui/calendar/manage.rs:605
 msgid "Could not add the holidays: {reason}"
 msgstr "Không thể thêm ngày lễ: {reason}"
 
@@ -4186,6 +2847,10 @@ msgstr "Khách nhận thông báo hủy qua thư."
 msgid "The guests get an update by mail."
 msgstr "Khách nhận bản cập nhật qua thư."
 
+#: app/src/ui/calendar/scope.rs:290
+msgid "The new guests get their invitation, and the others get an update."
+msgstr "Khách mới nhận lời mời và các khách khác nhận bản cập nhật."
+
 #: app/src/ui/calendar/shown.rs:69
 msgid "Day"
 msgstr "Ngày"
@@ -4285,19 +2950,19 @@ msgstr "Cấp quyền cho {account}"
 msgid "Sign in again to {account}"
 msgstr "Đăng nhập lại vào {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2705
+#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2706
 msgid "Sign In Again…"
 msgstr "Đăng nhập lại…"
 
-#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2713
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2714
 msgid "Remove Account…"
 msgstr "Xóa tài khoản…"
 
-#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2720
+#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2721
 msgid "Account options"
 msgstr "Tùy chọn tài khoản"
 
-#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2725
+#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2726
 msgid "Options for {account}"
 msgstr "Tùy chọn cho {account}"
 
@@ -4333,13 +2998,13 @@ msgstr "Tắt lời nhắc"
 msgid "Original Color"
 msgstr "Màu ban đầu"
 
-#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2312
-#: app/src/ui/sidebar.rs:2690
+#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2313
+#: app/src/ui/sidebar.rs:2691
 msgid "Rename…"
 msgstr "Đổi tên…"
 
-#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2204
-#: app/src/ui/sidebar.rs:2340
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2205
+#: app/src/ui/sidebar.rs:2341
 msgid "Delete…"
 msgstr "Xóa…"
 
@@ -4446,7 +3111,7 @@ msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
 #: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
-#: app/src/ui/sidebar.rs:1530 app/src/ui/sidebar.rs:2084
+#: app/src/ui/sidebar.rs:1531 app/src/ui/sidebar.rs:2085
 msgid "Send Later"
 msgstr "Gửi sau"
 
@@ -4620,208 +3285,212 @@ msgstr ""
 msgid "Schedule"
 msgstr "Lên lịch"
 
-#: app/src/ui/composer/mod.rs:2288
+#: app/src/ui/composer/mod.rs:2289
 msgid "Draft saved, encrypted to your own key"
 msgstr "Đã lưu thư nháp, mã hóa bằng khóa của bạn"
 
-#: app/src/ui/composer/mod.rs:2290
+#: app/src/ui/composer/mod.rs:2291
 msgid "Draft saved"
 msgstr "Đã lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2384
+#: app/src/ui/composer/mod.rs:2373 app/src/ui/composer/mod.rs:2376
+msgid "That account is not connected."
+msgstr "Tài khoản đó chưa kết nối."
+
+#: app/src/ui/composer/mod.rs:2385
 msgid "Save as Draft?"
 msgstr "Lưu làm thư nháp?"
 
-#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2389 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Bỏ"
 
-#: app/src/ui/composer/mod.rs:2390
+#: app/src/ui/composer/mod.rs:2391
 msgid "Save Draft"
 msgstr "Lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2432
+#: app/src/ui/composer/mod.rs:2433
 msgid "Attach Files"
 msgstr "Đính kèm tệp"
 
-#: app/src/ui/composer/mod.rs:2471
+#: app/src/ui/composer/mod.rs:2472
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2476
+#: app/src/ui/composer/mod.rs:2477
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2517
+#: app/src/ui/composer/mod.rs:2518
 msgid "Open {file}"
 msgstr "Mở {file}"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2571
 msgid "Bold (Ctrl+B)"
 msgstr "Đậm (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2571
+#: app/src/ui/composer/mod.rs:2572
 msgid "Italic (Ctrl+I)"
 msgstr "Nghiêng (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2575
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Gạch ngang (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2577
+#: app/src/ui/composer/mod.rs:2578
 msgid "Code (Ctrl+E)"
 msgstr "Mã (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2614
+#: app/src/ui/composer/mod.rs:2615
 msgid "Link (Ctrl+K)"
 msgstr "Liên kết (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2624
+#: app/src/ui/composer/mod.rs:2625
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Danh sách dấu đầu dòng (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2629
+#: app/src/ui/composer/mod.rs:2630
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Danh sách đánh số (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2634
+#: app/src/ui/composer/mod.rs:2635
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Trích dẫn (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2654
+#: app/src/ui/composer/mod.rs:2655
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Chèn hình ảnh (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2665
 msgid "Paragraph"
 msgstr "Đoạn văn"
 
-#: app/src/ui/composer/mod.rs:2665
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 1"
 msgstr "Tiêu đề 1"
 
-#: app/src/ui/composer/mod.rs:2666
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 2"
 msgstr "Tiêu đề 2"
 
-#: app/src/ui/composer/mod.rs:2667
+#: app/src/ui/composer/mod.rs:2668
 msgid "Heading 3"
 msgstr "Tiêu đề 3"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2669
 msgid "Code Block"
 msgstr "Khối mã"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2683
 msgid "Turn Markdown into Formatting"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2687
 msgid "Clear Formatting"
 msgstr "Xóa định dạng"
 
-#: app/src/ui/composer/mod.rs:2692
+#: app/src/ui/composer/mod.rs:2693
 msgid "Write in Markdown"
 msgstr "Viết bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
+#: app/src/ui/composer/mod.rs:2700 app/src/ui/composer/mod.rs:2704
 msgid "More Formatting"
 msgstr "Thêm định dạng"
 
-#: app/src/ui/composer/mod.rs:2747
+#: app/src/ui/composer/mod.rs:2748
 msgid "Add a Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2753
+#: app/src/ui/composer/mod.rs:2754
 msgid "Text"
 msgstr "Văn bản"
 
-#: app/src/ui/composer/mod.rs:2765
+#: app/src/ui/composer/mod.rs:2766
 msgid "Add Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2801
+#: app/src/ui/composer/mod.rs:2802
 msgid "Markdown formatted"
 msgstr "Đã định dạng Markdown"
 
-#: app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:2921
 msgid "Pasted as rich text"
 msgstr "Đã dán dưới dạng văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:2921
+#: app/src/ui/composer/mod.rs:2922
 msgid "Paste as Plain Text"
 msgstr "Dán dưới dạng văn bản thuần"
 
-#: app/src/ui/composer/mod.rs:2955
+#: app/src/ui/composer/mod.rs:2956
 msgid "Editing as Markdown"
 msgstr "Đang sửa bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:2991
+#: app/src/ui/composer/mod.rs:2992
 msgid "Images"
 msgstr "Hình ảnh"
 
-#: app/src/ui/composer/mod.rs:2996
+#: app/src/ui/composer/mod.rs:2997
 msgid "Insert Image"
 msgstr "Chèn hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3043
+#: app/src/ui/composer/mod.rs:3044
 msgid "Could not read the file: {reason}"
 msgstr "Không thể đọc tệp: {reason}"
 
-#: app/src/ui/composer/mod.rs:3125
+#: app/src/ui/composer/mod.rs:3126
 msgid "No Templates Yet"
 msgstr "Chưa có mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3176
 msgid "Save as Template"
 msgstr "Lưu làm mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3177
+#: app/src/ui/composer/mod.rs:3178
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Các chỗ giữ chỗ như {{first_name}} được điền mỗi khi bạn dùng mẫu."
 
-#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3206 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Đặt tên cho mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3213
+#: app/src/ui/composer/mod.rs:3214
 msgid "Template saved"
 msgstr "Đã lưu mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3216
+#: app/src/ui/composer/mod.rs:3217
 msgid "Template not saved: {reason}"
 msgstr "Chưa lưu mẫu thư: {reason}"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3340
 msgid "This looks like Markdown"
 msgstr "Nội dung này có vẻ là Markdown"
 
-#: app/src/ui/composer/mod.rs:3345
+#: app/src/ui/composer/mod.rs:3346
 msgid "Format"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:3346
+#: app/src/ui/composer/mod.rs:3347
 msgid "Turn the Markdown into rich text"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3353 app/src/ui/composer/mod.rs:3357
 msgid "Dismiss"
 msgstr "Bỏ qua"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3440
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Thư nháp được giữ trên máy tính này để bạn có thể hoàn tất sau tại đây."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3444
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Thư nháp được giữ trong {provider} để bạn có thể hoàn tất sau trên mọi thiết "
 "bị."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3448
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4888,7 +3557,7 @@ msgid "Phone"
 msgstr "Điện thoại"
 
 #: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:242
-#: app/src/ui/sidebar.rs:1493
+#: app/src/ui/sidebar.rs:1494
 msgid "Remove from VIPs"
 msgstr "Xóa khỏi người quan trọng"
 
@@ -5134,9 +3803,9 @@ msgstr[0] ""
 #: app/src/ui/contacts/mod.rs:191 app/src/ui/contacts/mod.rs:247
 #: app/src/ui/contacts_prefs.rs:256 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/contacts_prefs.rs:276 app/src/ui/contacts_prefs.rs:285
-#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:508
-#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:924
-#: app/src/ui/sidebar.rs:1979 app/src/ui/window.rs:3870
+#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:509
+#: app/src/ui/sidebar.rs:571 app/src/ui/sidebar.rs:925
+#: app/src/ui/sidebar.rs:1980 app/src/ui/window.rs:3877
 msgid "Contacts"
 msgstr "Danh bạ"
 
@@ -5328,8 +3997,8 @@ msgid "All contacts"
 msgstr "Tất cả liên hệ"
 
 #: app/src/ui/contacts/mod.rs:1386 app/src/ui/contacts/side.rs:92
-#: app/src/ui/sidebar.rs:1480 app/src/ui/sidebar.rs:1482
-#: app/src/ui/sidebar.rs:2107 app/src/ui/sidebar.rs:2109
+#: app/src/ui/sidebar.rs:1481 app/src/ui/sidebar.rs:1483
+#: app/src/ui/sidebar.rs:2108 app/src/ui/sidebar.rs:2110
 msgid "VIPs"
 msgstr "Người quan trọng"
 
@@ -5423,13 +4092,18 @@ msgstr "Lần viết gần nhất: {date}"
 msgid "You have not written to them."
 msgstr "Bạn chưa viết cho họ."
 
-#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
-#: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1977
+#: app/src/ui/contacts/person.rs:526 app/src/ui/window/export.rs:41
+msgid "{count} conversation"
+msgid_plural "{count} conversations"
+msgstr[0] "{count} cuộc hội thoại"
+
+#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:499
+#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
 #: app/src/ui/thread_list.rs:380
 msgid "Mail"
 msgstr "Thư"
 
-#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2602
+#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2603
 msgid "On this computer"
 msgstr "Trên máy tính này"
 
@@ -5702,7 +4376,7 @@ msgid "Find Again"
 msgstr "Tìm lại"
 
 #: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:624
-#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2198
+#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2199
 msgid "Edit…"
 msgstr "Sửa…"
 
@@ -5797,7 +4471,7 @@ msgid "Export…"
 msgstr "Xuất…"
 
 #: app/src/ui/conversation.rs:295 app/src/ui/conversation.rs:671
-#: app/src/ui/window.rs:3880
+#: app/src/ui/window.rs:3887
 msgid "Customize Toolbar…"
 msgstr "Tùy chỉnh thanh công cụ…"
 
@@ -5839,6 +4513,12 @@ msgstr "Gắn cờ"
 #: app/src/ui/conversation.rs:977 app/src/ui/conversation.rs:1215
 msgid "Mute"
 msgstr "Tắt thông báo"
+
+#: app/src/ui/conversation.rs:486 app/src/ui/conversation.rs:642
+#: app/src/ui/conversation.rs:1152 app/src/ui/smart_editor.rs:120
+#: app/src/ui/toolbar/customize.rs:22 app/src/ui/window/shortcuts.rs:415
+msgid "Junk"
+msgstr "Thư rác"
 
 #: app/src/ui/conversation.rs:487 app/src/ui/conversation.rs:641
 #: app/src/ui/conversation.rs:1147 app/src/ui/toolbar/customize.rs:21
@@ -5919,8 +4599,8 @@ msgstr "Đánh dấu đã đọc hoặc chưa đọc"
 msgid "Tags…"
 msgstr "Thẻ…"
 
-#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1538
-#: app/src/ui/sidebar.rs:2090 app/src/ui/window/reminders.rs:25
+#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1539
+#: app/src/ui/sidebar.rs:2091 app/src/ui/window/reminders.rs:25
 #: app/src/ui/window/reminders.rs:30
 msgid "Remind Me"
 msgstr "Nhắc tôi"
@@ -6400,7 +5080,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Cho phép Ẩn email của tôi"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4093
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4105
 msgid "Add an account first"
 msgstr "Thêm tài khoản trước"
 
@@ -6542,7 +5222,7 @@ msgid "Events to add"
 msgstr "Sự kiện cần thêm"
 
 #: app/src/ui/invitation.rs:386 app/src/ui/invitation.rs:392
-#: app/src/ui/sidebar.rs:144
+#: app/src/ui/sidebar.rs:145
 msgid "Show in Calendar"
 msgstr "Hiện trong Lịch"
 
@@ -6825,42 +5505,6 @@ msgstr "Tài khoản này chưa đồng bộ"
 msgid "Could not change the subscription: {reason}"
 msgstr "Không thể đổi đăng ký: {reason}"
 
-#: app/src/ui/mod.rs:584
-msgid "Red"
-msgstr "Đỏ"
-
-#: app/src/ui/mod.rs:585
-msgid "Orange"
-msgstr "Cam"
-
-#: app/src/ui/mod.rs:586
-msgid "Yellow"
-msgstr "Vàng"
-
-#: app/src/ui/mod.rs:587
-msgid "Green"
-msgstr "Xanh lá"
-
-#: app/src/ui/mod.rs:588
-msgid "Teal"
-msgstr "Xanh mòng két"
-
-#: app/src/ui/mod.rs:589
-msgid "Blue"
-msgstr "Xanh dương"
-
-#: app/src/ui/mod.rs:590
-msgid "Purple"
-msgstr "Tím"
-
-#: app/src/ui/mod.rs:591
-msgid "Pink"
-msgstr "Hồng"
-
-#: app/src/ui/mod.rs:592
-msgid "Gray"
-msgstr "Xám"
-
 #: app/src/ui/moving.rs:40
 msgid "The mail is already there"
 msgstr "Thư đã ở đó"
@@ -6898,6 +5542,10 @@ msgstr "Bắt đầu"
 #: app/src/ui/own_project.rs:572
 msgid "I Already Have a Key"
 msgstr "Tôi Đã Có Khóa"
+
+#: app/src/ui/own_project.rs:599 app/src/ui/own_project.rs:882
+msgid "Sign in with Google"
+msgstr "Đăng nhập bằng Google"
 
 #. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
@@ -6958,6 +5606,10 @@ msgstr "Chưa kiểm tra"
 #: app/src/ui/preferences.rs:142 app/src/ui/window/shortcuts.rs:237
 msgid "Reading"
 msgstr "Đọc thư"
+
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:116
+msgid "Inbox"
+msgstr "Hộp thư đến"
 
 #: app/src/ui/preferences.rs:151
 msgid "Group Messages into Conversations"
@@ -7152,7 +5804,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "Thông báo trước mỗi sự kiện, theo thời gian do sự kiện hoặc lịch đặt"
 
-#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3854
+#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3861
 msgid "Show Declined Events"
 msgstr "Hiện sự kiện đã từ chối"
 
@@ -7253,8 +5905,8 @@ msgstr ""
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:67
-#: app/src/ui/sidebar.rs:80
+#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:68
+#: app/src/ui/sidebar.rs:81
 msgid "Undo Send"
 msgstr "Hoàn tác gửi"
 
@@ -7447,6 +6099,10 @@ msgstr "Không khả dụng ở chế độ minh họa"
 #: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "Kiểm tra bản phát hành mới mỗi ngày"
+
+#: app/src/ui/preferences.rs:1267
+msgid "Updates"
+msgstr "Bản cập nhật"
 
 #: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
@@ -7676,7 +6332,7 @@ msgstr "Di chuyển {account} xuống"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
-#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3894 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "Tùy chọn"
 
@@ -7772,6 +6428,10 @@ msgstr "Địa chỉ hộp thư dùng chung"
 #: app/src/ui/preferences/shared_mailbox.rs:75
 msgid "Finish signing in with Microsoft, then return here."
 msgstr "Hoàn tất đăng nhập Microsoft rồi quay lại đây."
+
+#: app/src/ui/preferences/shared_mailbox.rs:114
+msgid "Canceled."
+msgstr "Đã hủy."
 
 #: app/src/ui/preferences/space.rs:141
 msgid "Full"
@@ -8056,7 +6716,7 @@ msgstr "Thêm địa chỉ"
 msgid "Default sender"
 msgstr "Người gửi mặc định"
 
-#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2591
+#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2592
 msgid "Signature…"
 msgstr "Chữ ký…"
 
@@ -8112,45 +6772,49 @@ msgstr ""
 "Hỗ trợ Markdown và HTML. <email> trở thành địa chỉ gửi, kể cả hậu tố; "
 "<domain> trở thành tên miền của nó."
 
-#: app/src/ui/sidebar.rs:76
+#: app/src/ui/sidebar.rs:77
 msgid "Stop the message from going out"
 msgstr "Ngăn gửi thư"
 
-#: app/src/ui/sidebar.rs:484 app/src/ui/sidebar.rs:950
+#: app/src/ui/sidebar.rs:485 app/src/ui/sidebar.rs:951
 #: app/src/ui/sidebar/sections.rs:26
 #: app/src/ui/window/customize_mailboxes.rs:516
 msgid "Mailboxes"
 msgstr "Hộp thư"
 
-#: app/src/ui/sidebar.rs:940
+#: app/src/ui/sidebar.rs:941
 msgid "Calendars"
 msgstr "Lịch"
 
-#: app/src/ui/sidebar.rs:1522 app/src/ui/sidebar.rs:2078
+#: app/src/ui/sidebar.rs:1523 app/src/ui/sidebar.rs:2079
 msgid "Outbox"
 msgstr "Hộp thư đi"
 
-#: app/src/ui/sidebar.rs:1583 app/src/ui/sidebar.rs:1585
+#: app/src/ui/sidebar.rs:1547 app/src/ui/sidebar.rs:2097
+msgid "Follow Up"
+msgstr "Theo dõi"
+
+#: app/src/ui/sidebar.rs:1584 app/src/ui/sidebar.rs:1586
 msgid "Notifications muted"
 msgstr "Đã tắt thông báo"
 
-#: app/src/ui/sidebar.rs:1606
+#: app/src/ui/sidebar.rs:1607
 msgid "Holds folders, not mail"
 msgstr "Chứa thư mục, không chứa thư"
 
-#: app/src/ui/sidebar.rs:1835
+#: app/src/ui/sidebar.rs:1836
 msgid "Approximate unread message count from downloaded mail"
 msgstr "Số thư chưa đọc ước tính từ thư đã tải về"
 
-#: app/src/ui/sidebar.rs:1838
+#: app/src/ui/sidebar.rs:1839
 msgid "Unread messages counted on the server"
 msgstr "Thư chưa đọc được đếm trên máy chủ"
 
-#: app/src/ui/sidebar.rs:1841
+#: app/src/ui/sidebar.rs:1842
 msgid "Counting unread messages on the server…"
 msgstr "Đang đếm thư chưa đọc trên máy chủ…"
 
-#: app/src/ui/sidebar.rs:1844
+#: app/src/ui/sidebar.rs:1845
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
@@ -8158,115 +6822,115 @@ msgstr ""
 "Không có số thư chưa đọc. Tài khoản có thể đang ngoại tuyến hoặc máy chủ "
 "không hỗ trợ các điều kiện này."
 
-#: app/src/ui/sidebar.rs:1927
+#: app/src/ui/sidebar.rs:1928
 msgid "{mailbox}, {count} unread message"
 msgid_plural "{mailbox}, {count} unread messages"
 msgstr[0] "{mailbox}, {count} thư chưa đọc"
 
-#: app/src/ui/sidebar.rs:1933
+#: app/src/ui/sidebar.rs:1934
 msgid "{mailbox}, {count} message"
 msgid_plural "{mailbox}, {count} messages"
 msgstr[0] "{mailbox}, {count} thư"
 
-#: app/src/ui/sidebar.rs:1968 app/src/ui/sidebar.rs:3444
+#: app/src/ui/sidebar.rs:1969 app/src/ui/sidebar.rs:3445
 msgid "99+"
 msgstr "99+"
 
-#: app/src/ui/sidebar.rs:1981
+#: app/src/ui/sidebar.rs:1982
 msgid "Mail, {count} unread"
 msgid_plural "Mail, {count} unread"
 msgstr[0] "Thư, {count} chưa đọc"
 
-#: app/src/ui/sidebar.rs:1987
+#: app/src/ui/sidebar.rs:1988
 msgid "Calendar, {count} waiting for your answer"
 msgid_plural "Calendar, {count} waiting for your answer"
 msgstr[0] "Lịch, {count} đang chờ bạn trả lời"
 
-#: app/src/ui/sidebar.rs:2200 app/src/ui/sidebar.rs:2331
-#: app/src/ui/sidebar.rs:2701
+#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2332
+#: app/src/ui/sidebar.rs:2702
 msgid "Move Up"
 msgstr "Chuyển lên"
 
-#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2334
-#: app/src/ui/sidebar.rs:2702
+#: app/src/ui/sidebar.rs:2202 app/src/ui/sidebar.rs:2335
+#: app/src/ui/sidebar.rs:2703
 msgid "Move Down"
 msgstr "Chuyển xuống"
 
-#: app/src/ui/sidebar.rs:2417
+#: app/src/ui/sidebar.rs:2418
 msgid "Unmute Notifications"
 msgstr "Bật lại thông báo"
 
-#: app/src/ui/sidebar.rs:2418
+#: app/src/ui/sidebar.rs:2419
 msgid "Mute Notifications"
 msgstr "Tắt thông báo"
 
-#: app/src/ui/sidebar.rs:2430
+#: app/src/ui/sidebar.rs:2431
 msgid "Empty Trash…"
 msgstr "Dọn thùng rác…"
 
-#: app/src/ui/sidebar.rs:2431
+#: app/src/ui/sidebar.rs:2432
 msgid "Empty Junk…"
 msgstr "Dọn thư rác…"
 
-#: app/src/ui/sidebar.rs:2590
+#: app/src/ui/sidebar.rs:2591
 msgid "Automatic Reply…"
 msgstr "Trả lời tự động…"
 
-#: app/src/ui/sidebar.rs:2592
+#: app/src/ui/sidebar.rs:2593
 msgid "Rules…"
 msgstr "Quy tắc…"
 
-#: app/src/ui/sidebar.rs:2593 app/src/ui/window.rs:3873
+#: app/src/ui/sidebar.rs:2594 app/src/ui/window.rs:3880
 msgid "Hide My Email…"
 msgstr "Ẩn email của tôi…"
 
-#: app/src/ui/sidebar.rs:2610
+#: app/src/ui/sidebar.rs:2611
 msgid "On this computer. Show or hide this account's mailboxes"
 msgstr "Trên máy tính này. Hiện hoặc ẩn hộp thư của tài khoản"
 
-#: app/src/ui/sidebar.rs:2611
+#: app/src/ui/sidebar.rs:2612
 msgid "Show or hide this account's mailboxes"
 msgstr "Hiện hoặc ẩn hộp thư của tài khoản này"
 
-#: app/src/ui/sidebar.rs:2687
+#: app/src/ui/sidebar.rs:2688
 msgid "Manage Folders…"
 msgstr "Quản lý thư mục…"
 
-#: app/src/ui/sidebar.rs:2706
+#: app/src/ui/sidebar.rs:2707
 msgid "Switch to JMAP…"
 msgstr "Chuyển sang JMAP…"
 
-#: app/src/ui/sidebar.rs:2708
+#: app/src/ui/sidebar.rs:2709
 msgid "Messages That Will Not Download…"
 msgstr "Thư không thể tải…"
 
-#: app/src/ui/sidebar.rs:2783
+#: app/src/ui/sidebar.rs:2784
 msgid "Sign in again to keep syncing"
 msgstr "Đăng nhập lại để tiếp tục đồng bộ"
 
-#: app/src/ui/sidebar.rs:2785
+#: app/src/ui/sidebar.rs:2786
 msgid "Offline"
 msgstr "Ngoại tuyến"
 
-#: app/src/ui/sidebar.rs:2789
+#: app/src/ui/sidebar.rs:2790
 msgid "{provider} is not responding; retrying"
 msgstr "{provider} chưa phản hồi; đang thử lại"
 
-#: app/src/ui/sidebar.rs:2800
+#: app/src/ui/sidebar.rs:2801
 msgid "The keyring is not responding; retrying"
 msgstr "Kho khóa chưa phản hồi; đang thử lại"
 
-#: app/src/ui/sidebar.rs:2803
+#: app/src/ui/sidebar.rs:2804
 msgid "Downloading mail"
 msgstr "Đang tải thư"
 
-#: app/src/ui/sidebar.rs:2807
+#: app/src/ui/sidebar.rs:2808
 msgid "Syncing stopped after an error; restart Penguin Mail to try again"
 msgstr "Đồng bộ dừng sau lỗi; khởi động lại Penguin Mail để thử lại"
 
 #. Translators: the line beside a Gmail account when Gmail
 #. stopped handing out mail for the day.
-#: app/src/ui/sidebar.rs:2814
+#: app/src/ui/sidebar.rs:2815
 msgid ""
 "Gmail limits how much mail an app can download each day. Penguin Mail tries "
 "again later."
@@ -8351,6 +7015,18 @@ msgstr "Điều kiện"
 #: app/src/ui/smart_editor.rs:108
 msgid "Add Condition"
 msgstr "Thêm điều kiện"
+
+#: app/src/ui/smart_editor.rs:117
+msgid "Sent"
+msgstr "Đã gửi"
+
+#: app/src/ui/smart_editor.rs:118
+msgid "Drafts"
+msgstr "Thư nháp"
+
+#: app/src/ui/smart_editor.rs:121
+msgid "Trash"
+msgstr "Thùng rác"
 
 #: app/src/ui/smart_editor.rs:122
 msgid "All Mail"
@@ -8601,6 +7277,10 @@ msgstr "{sender}, {subject}, {snippet}"
 msgid "Unknown sender"
 msgstr "Người gửi không xác định"
 
+#: app/src/ui/thread_row.rs:469
+msgid "(no subject)"
+msgstr "(không có tiêu đề)"
+
 #: app/src/ui/thread_row.rs:525
 msgid "On the server, {lines}"
 msgstr "Trên máy chủ, {lines}"
@@ -8683,11 +7363,11 @@ msgstr "Hiện bản gốc"
 msgid "Show Translation"
 msgstr "Hiện bản dịch"
 
-#: app/src/ui/unsubscribe.rs:66
+#: app/src/ui/unsubscribe.rs:37
 msgid "Load Unsubscribe Pages?"
 msgstr "Tải trang hủy đăng ký?"
 
-#: app/src/ui/unsubscribe.rs:68
+#: app/src/ui/unsubscribe.rs:39
 msgid ""
 "Loading these pages contacts their servers and runs their scripts. The "
 "sender may learn that you opened the link, and opening it may unsubscribe "
@@ -8697,79 +7377,9 @@ msgstr ""
 "có thể biết bạn đã mở liên kết và việc mở liên kết có thể hủy đăng ký của "
 "bạn. Bạn sẽ được hỏi lại trước khi gửi biểu mẫu."
 
-#: app/src/ui/unsubscribe.rs:79
+#: app/src/ui/unsubscribe.rs:50
 msgid "Load Pages"
 msgstr "Tải trang"
-
-#: app/src/ui/unsubscribe.rs:247
-msgid "Unsubscribe from {sender}?"
-msgstr "Hủy đăng ký từ {sender}?"
-
-#: app/src/ui/unsubscribe.rs:251
-msgid "Unsubscribe from {count} list?"
-msgid_plural "Unsubscribe from {count} lists?"
-msgstr[0] "Hủy đăng ký {count} danh sách?"
-
-#: app/src/ui/unsubscribe.rs:266
-msgid "Loading a page tells the sender you acted, as opening it yourself does."
-msgstr ""
-"Tải trang cho người gửi biết bạn đã thao tác, giống khi bạn tự mở trang."
-
-#: app/src/ui/unsubscribe.rs:272
-msgid "Reading the page…"
-msgstr "Đang đọc trang…"
-
-#: app/src/ui/unsubscribe.rs:273
-msgid "ask the sender to take you off the list"
-msgstr "yêu cầu người gửi xóa bạn khỏi danh sách"
-
-#: app/src/ui/unsubscribe.rs:275
-msgid "send this request from {address}"
-msgstr "gửi yêu cầu này từ {address}"
-
-#: app/src/ui/unsubscribe.rs:304
-msgid "To: {address}"
-msgstr "Đến: {address}"
-
-#: app/src/ui/unsubscribe.rs:315
-msgid "nothing: the page says you are off the list already"
-msgstr "không làm gì: trang báo bạn đã rời danh sách"
-
-#: app/src/ui/unsubscribe.rs:316
-msgid "open the page in the browser"
-msgstr "mở trang trong trình duyệt"
-
-#: app/src/ui/unsubscribe.rs:329
-msgid "press “{button}” on {site} with {address}, all emails"
-msgstr "nhấn “{button}” trên {site} với {address}, cho mọi email"
-
-#: app/src/ui/unsubscribe.rs:333
-msgid "press “{button}” on {site} with {address}"
-msgstr "nhấn “{button}” trên {site} với {address}"
-
-#: app/src/ui/unsubscribe.rs:336
-msgid "press “{button}” on {site}, all emails"
-msgstr "nhấn “{button}” trên {site}, cho mọi email"
-
-#: app/src/ui/unsubscribe.rs:337
-msgid "press “{button}” on {site}"
-msgstr "nhấn “{button}” trên {site}"
-
-#: app/src/ui/unsubscribe.rs:346
-msgid "Unsubscribed from {sender}"
-msgstr "Đã hủy đăng ký từ {sender}"
-
-#: app/src/ui/unsubscribe.rs:347
-msgid "Sent, but the page did not say it worked"
-msgstr "Đã gửi nhưng trang không xác nhận thành công"
-
-#: app/src/ui/unsubscribe.rs:348
-msgid "The page needs you to finish it"
-msgstr "Trang cần bạn hoàn tất"
-
-#: app/src/ui/unsubscribe.rs:350
-msgid "Could not unsubscribe from {sender}: {reason}"
-msgstr "Không thể hủy đăng ký từ {sender}: {reason}"
 
 #: app/src/ui/vacation.rs:59
 msgid "Automatic Reply"
@@ -8786,6 +7396,10 @@ msgstr "Trả lời tự động đang bật"
 #: app/src/ui/vacation.rs:171
 msgid "Automatic reply is off"
 msgstr "Trả lời tự động đang tắt"
+
+#: app/src/ui/vacation.rs:182
+msgid "Could not save: {reason}"
+msgstr "Không thể lưu: {reason}"
 
 #: app/src/ui/vacation.rs:194
 msgid "Could Not Load the Automatic Reply"
@@ -8877,7 +7491,7 @@ msgstr "Không thể tải thư: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "Đã thêm {account}. Đang tải thư…"
 
-#: app/src/ui/window.rs:372 app/src/ui/window.rs:3220
+#: app/src/ui/window.rs:372 app/src/ui/window.rs:3227
 msgid "{account} is signed in again."
 msgstr "{account} đã đăng nhập lại."
 
@@ -9010,70 +7624,74 @@ msgstr "Penguin Mail (Minh họa)"
 msgid "Could not read accounts: {reason}"
 msgstr "Không thể đọc tài khoản: {reason}"
 
-#: app/src/ui/window.rs:2253
+#: app/src/ui/window.rs:2260
 msgid "Could not delete the mail: {reason}"
 msgstr "Không thể xóa thư: {reason}"
 
-#: app/src/ui/window.rs:2361
+#: app/src/ui/window.rs:2368
 msgid "Turn On the {service}"
 msgstr "Bật {service}"
 
-#: app/src/ui/window.rs:2548 app/src/ui/window.rs:2551
+#: app/src/ui/window.rs:2555 app/src/ui/window.rs:2558
 msgid "Move to Inbox"
 msgstr "Chuyển vào Hộp thư đến"
 
-#: app/src/ui/window.rs:2719 app/src/ui/window.rs:2724
+#: app/src/ui/window.rs:2726 app/src/ui/window.rs:2731
 msgid "Search all folders"
 msgstr "Tìm trong tất cả thư mục"
 
-#: app/src/ui/window.rs:2793
+#: app/src/ui/window.rs:2800
 msgid "Select mail from one account to tag it."
 msgstr "Chọn thư từ một tài khoản để gắn thẻ."
 
-#: app/src/ui/window.rs:2805
+#: app/src/ui/window.rs:2812
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Tài khoản này chưa có thẻ. Tạo thẻ trong Outlook."
 
-#: app/src/ui/window.rs:2898
+#: app/src/ui/window.rs:2905
 msgid "Add an account to reply or forward"
 msgstr "Thêm tài khoản để trả lời hoặc chuyển tiếp"
 
-#: app/src/ui/window.rs:3003
+#: app/src/ui/window.rs:3010
 msgid "Could not include {file}: {reason}"
 msgstr "Không thể thêm {file}: {reason}"
 
-#: app/src/ui/window.rs:3084
+#: app/src/ui/window.rs:3091
 msgid "The server had already sent this message."
 msgstr "Máy chủ đã gửi thư này."
 
-#: app/src/ui/window.rs:3089
+#: app/src/ui/window.rs:3096
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "Thư này bị hủy trong ứng dụng khác và không còn trong Thư nháp."
 
-#: app/src/ui/window.rs:3391
+#: app/src/ui/window.rs:3112 app/src/ui/window.rs:3135
+msgid "Could not open the draft: {reason}"
+msgstr "Không thể mở thư nháp: {reason}"
+
+#: app/src/ui/window.rs:3398
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Bản Penguin Mail này được xây dựng không có chức năng đăng nhập Microsoft."
 
-#: app/src/ui/window.rs:3405
+#: app/src/ui/window.rs:3412
 msgid "Continue in your browser"
 msgstr "Tiếp tục trong trình duyệt"
 
-#: app/src/ui/window.rs:3455
+#: app/src/ui/window.rs:3462
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr ""
 "Bản Penguin Mail này được xây dựng không có chức năng đăng nhập Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3458
+#: app/src/ui/window.rs:3465
 msgid "Set up your own Google project"
 msgstr "Thiết lập dự án Google của riêng bạn"
 
-#: app/src/ui/window.rs:3477
+#: app/src/ui/window.rs:3484
 msgid "Get a Release"
 msgstr "Tải bản phát hành"
 
-#: app/src/ui/window.rs:3601
+#: app/src/ui/window.rs:3608
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9081,84 +7699,88 @@ msgstr ""
 "Không thể kiểm tra các thư máy chủ đang giữ để gửi sau, nên tài khoản "
 "{account} được giữ lại: {reason}"
 
-#: app/src/ui/window.rs:3612
+#: app/src/ui/window.rs:3619
 msgid "Remove {account}?"
 msgstr "Xóa {account}?"
 
-#: app/src/ui/window.rs:3631
+#: app/src/ui/window.rs:3638
 msgid "Remove Anyway"
 msgstr "Vẫn xóa"
 
-#: app/src/ui/window.rs:3644
+#: app/src/ui/window.rs:3651
 msgid "Removed {account}"
 msgstr "Đã xóa {account}"
 
-#: app/src/ui/window.rs:3646
+#: app/src/ui/window.rs:3653
 msgid "Could not remove {account}: {reason}"
 msgstr "Không thể xóa {account}: {reason}"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3857
 msgid "Refresh"
 msgstr "Làm mới"
 
-#: app/src/ui/window.rs:3863 app/src/ui/window.rs:3952
+#: app/src/ui/window.rs:3870 app/src/ui/window.rs:3959
 msgid "Assistant"
 msgstr "Trợ lý"
 
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3878
 msgid "Add Account…"
 msgstr "Thêm tài khoản…"
 
-#: app/src/ui/window.rs:3872
+#: app/src/ui/window.rs:3879
 msgid "New Smart Mailbox…"
 msgstr "Hộp thư thông minh mới…"
 
-#: app/src/ui/window.rs:3884
+#: app/src/ui/window.rs:3891
 msgid "Customize Mailboxes…"
 msgstr "Tùy chỉnh hộp thư…"
 
-#: app/src/ui/window.rs:3888 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3895 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "Phím tắt"
 
-#: app/src/ui/window.rs:3897 app/src/ui/window.rs:3899
+#: app/src/ui/window.rs:3904 app/src/ui/window.rs:3906
 msgid "Main Menu"
 msgstr "Trình đơn chính"
 
-#: app/src/ui/window.rs:3964 app/src/ui/window.rs:3965
+#: app/src/ui/window.rs:3971 app/src/ui/window.rs:3972
 msgid "Dock"
 msgstr "Gắn lại"
 
-#: app/src/ui/window.rs:4094
+#: app/src/ui/window.rs:4052
+msgid "Open a conversation first."
+msgstr "Hãy mở một cuộc hội thoại trước."
+
+#: app/src/ui/window.rs:4106
 msgid "Add a mail account first"
 msgstr "Thêm tài khoản thư trước"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4360
+#: app/src/ui/window.rs:4372
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Lịch và danh bạ của {account} đã được kết nối."
 
-#: app/src/ui/window.rs:4476
+#: app/src/ui/window.rs:4488
 msgid "Open a message from the person first"
 msgstr "Mở thư từ người đó trước"
 
-#: app/src/ui/window.rs:4595
+#: app/src/ui/window.rs:4607
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail hiển thị ngôn ngữ mới sau khi khởi động lại"
 
-#: app/src/ui/window.rs:4597 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4609 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Khởi động lại"
 
-#: app/src/ui/window.rs:4662
+#: app/src/ui/window.rs:4674
 msgid "Show Rules"
 msgstr "Hiện quy tắc"
 
-#: app/src/ui/window.rs:4688
+#: app/src/ui/window.rs:4700
 msgid "Messages That Will Not Download"
 msgstr "Thư không thể tải"
 
-#: app/src/ui/window.rs:4690
+#: app/src/ui/window.rs:4702
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9306,7 +7928,7 @@ msgstr "Mở cuộc hội thoại trước"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:94
 #: app/src/ui/window/organize.rs:143 app/src/ui/window/organize.rs:187
 #: app/src/ui/window/organize.rs:226 app/src/ui/window/organize.rs:255
-#: app/src/ui/window/senders.rs:296
+#: app/src/ui/window/senders.rs:298
 msgid "That account is not connected"
 msgstr "Tài khoản đó chưa kết nối"
 
@@ -9379,6 +8001,10 @@ msgstr ""
 "\n"
 "{senders}"
 
+#: app/src/ui/window/images.rs:122
+msgid "Always load images from {sender}?"
+msgstr "Luôn tải hình ảnh từ {sender}?"
+
 #: app/src/ui/window/images.rs:127
 msgid "Always"
 msgstr "Luôn luôn"
@@ -9390,6 +8016,10 @@ msgstr "Thư này không có người gửi để ghi nhớ."
 #: app/src/ui/window/images.rs:152
 msgid "Always Load Images?"
 msgstr "Luôn tải hình ảnh?"
+
+#: app/src/ui/window/images.rs:154
+msgid "Loading a remote image tells the sender when you opened their mail."
+msgstr "Tải hình ảnh từ xa cho người gửi biết khi bạn mở thư."
 
 #: app/src/ui/window/images.rs:160
 msgid "From {sender}"
@@ -9780,11 +8410,15 @@ msgstr ""
 "Sẽ không gửi. Một số thư ở trong Thư nháp; những thư máy chủ không nhận được "
 "mở để bạn lưu."
 
-#: app/src/ui/window/senders.rs:64
+#: app/src/ui/window/senders.rs:44
+msgid "this list"
+msgstr "danh sách này"
+
+#: app/src/ui/window/senders.rs:66
 msgid "This message has no unsubscribe link"
 msgstr "Thư này không có liên kết hủy đăng ký"
 
-#: app/src/ui/window/senders.rs:152
+#: app/src/ui/window/senders.rs:154
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
@@ -9792,23 +8426,23 @@ msgstr ""
 "Yêu cầu rời danh sách của {sender} đang chờ trong Hộp thư đi. Yêu cầu sẽ "
 "được gửi ngay khi có thể."
 
-#: app/src/ui/window/senders.rs:218
+#: app/src/ui/window/senders.rs:220
 msgid "Open Page"
 msgstr "Mở trang"
 
-#: app/src/ui/window/senders.rs:255
+#: app/src/ui/window/senders.rs:257
 msgid "The app is closing."
 msgstr "Ứng dụng đang đóng."
 
-#: app/src/ui/window/senders.rs:273
+#: app/src/ui/window/senders.rs:275
 msgid "Open a message from the sender to block"
 msgstr "Mở thư từ người gửi cần chặn"
 
-#: app/src/ui/window/senders.rs:279
+#: app/src/ui/window/senders.rs:281
 msgid "Block {sender}?"
 msgstr "Chặn {sender}?"
 
-#: app/src/ui/window/senders.rs:282
+#: app/src/ui/window/senders.rs:284
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -9816,15 +8450,15 @@ msgstr ""
 "Thư mới từ {email} vào thẳng Thùng rác. Cuộc hội thoại này được chuyển vào "
 "đó ngay. Xóa quy tắc trong Quy tắc để bỏ chặn."
 
-#: app/src/ui/window/senders.rs:287
+#: app/src/ui/window/senders.rs:289
 msgid "Block"
 msgstr "Chặn"
 
-#: app/src/ui/window/senders.rs:314
+#: app/src/ui/window/senders.rs:316
 msgid "Blocked {sender}"
 msgstr "Đã chặn {sender}"
 
-#: app/src/ui/window/senders.rs:321
+#: app/src/ui/window/senders.rs:323
 msgid "Could not block the sender: {reason}"
 msgstr "Không thể chặn người gửi: {reason}"
 
@@ -10088,7 +8722,7 @@ msgstr "Xem dung lượng"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ẩn cảnh báo dung lượng đến lần khởi động sau"
 
-#: app/src/ui/window/thread.rs:651
+#: app/src/ui/window/thread.rs:654
 msgid "The account is not connected yet."
 msgstr "Tài khoản chưa kết nối."
 
@@ -10161,22 +8795,6 @@ msgstr "Không thể dọn thùng rác của {account}: {reason}"
 msgid "Deleted {count} message from Trash for {account}"
 msgid_plural "Deleted {count} messages from Trash for {account}"
 msgstr[0] "Đã xóa {count} thư khỏi thùng rác của {account}"
-
-#: app/src/unsubscribe_page.rs:188
-msgid "the page took longer than 20 seconds"
-msgstr "trang mất hơn 20 giây"
-
-#: app/src/unsubscribe_page.rs:190
-msgid "the page did not load: {reason}"
-msgstr "trang không tải được: {reason}"
-
-#: app/src/unsubscribe_page.rs:194
-msgid "the page could not be read: {reason}"
-msgstr "không thể đọc trang: {reason}"
-
-#: app/src/unsubscribe_page.rs:197
-msgid "the page changed while it was waiting to be asked"
-msgstr "trang thay đổi trong lúc chờ yêu cầu"
 
 #: app/src/unsubscribe_page/hidden.rs:237
 msgid "the view went away"
@@ -10950,6 +9568,10 @@ msgstr "Chọn hoặc nhập tài khoản Microsoft của bạn."
 msgid "Read what Penguin Mail asks for and choose Accept."
 msgstr "Đọc các quyền Penguin Mail yêu cầu và chọn Chấp nhận."
 
+#: client/src/add_account/post.rs:259
+msgid "Other"
+msgstr "Khác"
+
 #: client/src/add_account/post.rs:265
 msgid "Gmail, Workspace"
 msgstr "Gmail, Workspace"
@@ -11048,6 +9670,947 @@ msgstr "{provider} đăng nhập qua trình duyệt"
 #: client/src/add_account/post.rs:512
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Tiếp tục sẽ mở trang đăng nhập của {provider} trong trình duyệt."
+
+#: client/src/assistant.rs:120
+msgid "The assistant is off. Choose a model in Preferences."
+msgstr "Trợ lý đang tắt. Chọn mô hình trong Tùy chọn."
+
+#: client/src/assistant.rs:122
+msgid "Translation has no model. Choose one in Preferences, on the AI page."
+msgstr "Chưa có mô hình để dịch. Chọn mô hình trên trang AI trong Tùy chọn."
+
+#: client/src/assistant.rs:125
+msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
+msgstr ""
+"Chưa có mô hình để hủy đăng ký. Chọn mô hình trên trang AI trong Tùy chọn."
+
+#: client/src/assistant.rs:131
+msgid "Choose a model for the local server in Preferences."
+msgstr "Chọn mô hình cho máy chủ cục bộ trong Tùy chọn."
+
+#: client/src/assistant.rs:143
+msgid "Add an Anthropic API key in Preferences."
+msgstr "Thêm khóa API Anthropic trong Tùy chọn."
+
+#: client/src/assistant.rs:150
+msgid "Claude Code is not installed. Install it and sign in, then try again."
+msgstr "Chưa cài Claude Code. Hãy cài đặt và đăng nhập, rồi thử lại."
+
+#: client/src/assistant.rs:258
+msgid "Wait for the conversation to finish loading, then try again."
+msgstr "Chờ cuộc hội thoại tải xong rồi thử lại."
+
+#: client/src/assistant.rs:283
+msgid "This message's headers are too large to analyze."
+msgstr "Tiêu đề của thư này quá lớn để phân tích."
+
+#: client/src/assistant/run.rs:1105
+msgid "Move {count} conversation to the Trash?"
+msgid_plural "Move {count} conversations to the Trash?"
+msgstr[0] "Chuyển {count} cuộc hội thoại vào Thùng rác?"
+
+#: client/src/assistant/run.rs:1275
+msgid ""
+"Don't Allow labels only the mail in accounts that have the label already."
+msgstr "Không cho phép chỉ gắn nhãn cho thư trong các tài khoản đã có nhãn đó."
+
+#: client/src/assistant/run.rs:1312
+msgid "Block {address}? Their future mail goes straight to the Trash."
+msgstr "Chặn {address}? Thư sau này từ địa chỉ này sẽ vào thẳng Thùng rác."
+
+#: client/src/assistant/run.rs:1394 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run/calendar.rs:852
+msgid "%a %-d %b"
+msgstr "%a, %-d/%-m"
+
+#: client/src/assistant/run.rs:1400
+msgid " from {first} to {last}"
+msgstr " từ {first} đến {last}"
+
+#: client/src/assistant/run.rs:1403
+msgid " until {last}"
+msgstr " đến {last}"
+
+#: client/src/assistant/run.rs:1404
+msgid " from {first}"
+msgstr " từ {first}"
+
+#: client/src/assistant/run.rs:1410
+msgid ""
+"Turn on the automatic reply for {account}{dates}?\n"
+"\n"
+"“{subject}”\n"
+"{body}"
+msgstr ""
+"Bật trả lời tự động cho {account}{dates}?\n"
+"\n"
+"“{subject}”\n"
+"{body}"
+
+#: client/src/assistant/run.rs:1421
+msgid "Turn off the automatic reply for {account}?"
+msgstr "Tắt trả lời tự động cho {account}?"
+
+#: client/src/assistant/run.rs:1523
+msgid "Create a rule for {account}: {when} → {then}?"
+msgstr "Tạo quy tắc cho {account}: {when} → {then}?"
+
+#: client/src/assistant/run.rs:1566
+msgid "Delete a rule from {account}?"
+msgstr "Xóa quy tắc khỏi {account}?"
+
+#: client/src/assistant/run.rs:1617
+msgid "Load remote images from every sender?"
+msgstr "Tải hình ảnh từ xa từ mọi người gửi?"
+
+#: client/src/assistant/run.rs:1625
+msgid "Change the setting {name} to {value}?"
+msgstr "Đổi cài đặt {name} thành {value}?"
+
+#: client/src/assistant/run.rs:1654
+msgid "Remove your signature for {account}?"
+msgstr "Xóa chữ ký cho {account}?"
+
+#: client/src/assistant/run.rs:1658
+msgid ""
+"Change your signature for {account} to:\n"
+"\n"
+"{text}"
+msgstr ""
+"Đổi chữ ký cho {account} thành:\n"
+"\n"
+"{text}"
+
+#: client/src/assistant/run.rs:1805
+msgid ""
+"Hide My Email needs masked addresses or labels, and {provider} offers "
+"neither on this account."
+msgstr ""
+"Ẩn email của tôi cần địa chỉ ẩn hoặc nhãn, nhưng {provider} không cung cấp "
+"cả hai cho tài khoản này."
+
+#: client/src/assistant/run.rs:1873
+msgid "Turn off {address}? Mail sent to it will go to the Trash."
+msgstr "Tắt {address}? Thư gửi đến địa chỉ này sẽ vào Thùng rác."
+
+#: client/src/assistant/run.rs:1877
+msgid "Turn {address} back on? Mail sent to it will arrive again."
+msgstr "Bật lại {address}? Thư gửi đến địa chỉ này sẽ lại được nhận."
+
+#: client/src/assistant/run.rs:1986
+msgid ""
+"Move mail from {sender} to {category} in {account}, and send their future "
+"mail there too?"
+msgstr ""
+"Chuyển thư từ {sender} vào {category} trong {account} và chuyển cả thư sau "
+"này của họ vào đó?"
+
+#: client/src/assistant/run.rs:1998
+msgid ""
+"Move mail from {sender} to {category} in {account}, and add a {provider} "
+"rule for their future mail?"
+msgstr ""
+"Chuyển thư từ {sender} vào {category} trong {account} và thêm quy tắc "
+"{provider} cho thư sau này của họ?"
+
+#: client/src/assistant/run/calendar.rs:239
+#: client/src/assistant/run/calendar.rs:856
+msgid "%a %-d %b %H:%M"
+msgstr "%a, %-d/%-m %H:%M"
+
+#: client/src/assistant/run/calendar.rs:252
+#: client/src/assistant/run/calendar.rs:256
+#: client/src/assistant/run/calendar.rs:260
+msgid "{first} to {last}"
+msgstr "{first} đến {last}"
+
+#: client/src/assistant/run/calendar.rs:594
+msgid "Add “{title}” to the calendar “{calendar}” for {account}, {when}?"
+msgstr "Thêm “{title}” vào lịch “{calendar}” của {account}, {when}?"
+
+#: client/src/assistant/run/calendar.rs:603
+msgid "Add “{title}” to the calendar for {account}, {when}?"
+msgstr "Thêm “{title}” vào lịch của {account}, {when}?"
+
+#: client/src/assistant/run/calendar.rs:614
+msgid "Guests get an invitation: {guests}."
+msgstr "Khách nhận được lời mời: {guests}."
+
+#: client/src/assistant/run/calendar.rs:668
+msgid "Title: {value}"
+msgstr "Tiêu đề: {value}"
+
+#: client/src/assistant/run/calendar.rs:671
+msgid "Starts: {value}"
+msgstr "Bắt đầu: {value}"
+
+#: client/src/assistant/run/calendar.rs:674
+msgid "Ends: {value}"
+msgstr "Kết thúc: {value}"
+
+#: client/src/assistant/run/calendar.rs:677
+msgid "Where: {value}"
+msgstr "Địa điểm: {value}"
+
+#: client/src/assistant/run/calendar.rs:680
+msgid "Guests: {value}"
+msgstr "Khách: {value}"
+
+#: client/src/assistant/run/calendar.rs:684
+msgid "Description: {value}"
+msgstr "Mô tả: {value}"
+
+#: client/src/assistant/run/calendar.rs:689
+msgid "Change “{title}” on the calendar for {account}?"
+msgstr "Đổi “{title}” trên lịch của {account}?"
+
+#: client/src/assistant/run/calendar.rs:693
+msgid "Change an event on the calendar for {account}?"
+msgstr "Đổi sự kiện trên lịch của {account}?"
+
+#: client/src/assistant/run/calendar.rs:722
+msgid "Delete “{title}” from the calendar for {account}?"
+msgstr "Xóa “{title}” khỏi lịch của {account}?"
+
+#: client/src/assistant/run/calendar.rs:726
+msgid "Delete an event from the calendar for {account}?"
+msgstr "Xóa sự kiện khỏi lịch của {account}?"
+
+#: client/src/assistant/run/calendar.rs:758
+#: client/src/assistant/run/calendar.rs:760
+msgid "Its guests are told."
+msgstr "Khách của sự kiện sẽ được thông báo."
+
+#: client/src/assistant/run/calendar.rs:789
+msgid "Answer {answer} to “{title}”?"
+msgstr "Trả lời {answer} cho “{title}”?"
+
+#: client/src/assistant/run/catalog.rs:258
+msgid "Looking at the screen"
+msgstr "Đang xem màn hình"
+
+#: client/src/assistant/run/catalog.rs:266
+msgid "Reading a mailbox"
+msgstr "Đang đọc hộp thư"
+
+#: client/src/assistant/run/catalog.rs:284
+msgid "Searching mail"
+msgstr "Đang tìm thư"
+
+#: client/src/assistant/run/catalog.rs:298
+msgid "Reading a conversation"
+msgstr "Đang đọc cuộc hội thoại"
+
+#: client/src/assistant/run/catalog.rs:311
+msgid "Organizing mail"
+msgstr "Đang sắp xếp thư"
+
+#: client/src/assistant/run/catalog.rs:326
+msgid "Changing labels"
+msgstr "Đang đổi nhãn"
+
+#: client/src/assistant/run/catalog.rs:341
+msgid "Setting reminders"
+msgstr "Đang đặt lời nhắc"
+
+#: client/src/assistant/run/catalog.rs:355
+msgid "Writing a draft"
+msgstr "Đang viết thư nháp"
+
+#: client/src/assistant/run/catalog.rs:363
+msgid "Sending mail"
+msgstr "Đang gửi thư"
+
+#: client/src/assistant/run/catalog.rs:371
+msgid "Reading drafts"
+msgstr "Đang đọc thư nháp"
+
+#: client/src/assistant/run/catalog.rs:379
+msgid "Changing a draft"
+msgstr "Đang sửa thư nháp"
+
+#: client/src/assistant/run/catalog.rs:401
+msgid "Deleting a draft"
+msgstr "Đang xóa thư nháp"
+
+#: client/src/assistant/run/catalog.rs:414
+msgid "Blocking a sender"
+msgstr "Đang chặn người gửi"
+
+#: client/src/assistant/run/catalog.rs:427
+msgid "Checking the automatic reply"
+msgstr "Đang kiểm tra trả lời tự động"
+
+#: client/src/assistant/run/catalog.rs:435
+msgid "Setting the automatic reply"
+msgstr "Đang thiết lập trả lời tự động"
+
+#: client/src/assistant/run/catalog.rs:453
+msgid "Reading rules"
+msgstr "Đang đọc quy tắc"
+
+#: client/src/assistant/run/catalog.rs:461
+msgid "Creating a rule"
+msgstr "Đang tạo quy tắc"
+
+#: client/src/assistant/run/catalog.rs:485
+msgid "Deleting a rule"
+msgstr "Đang xóa quy tắc"
+
+#: client/src/assistant/run/catalog.rs:493
+msgid "Creating a label"
+msgstr "Đang tạo nhãn"
+
+#: client/src/assistant/run/catalog.rs:501
+msgid "Renaming a label"
+msgstr "Đang đổi tên nhãn"
+
+#: client/src/assistant/run/catalog.rs:515
+msgid "Coloring a label"
+msgstr "Đang đổi màu nhãn"
+
+#: client/src/assistant/run/catalog.rs:529
+msgid "Deleting a label"
+msgstr "Đang xóa nhãn"
+
+#: client/src/assistant/run/catalog.rs:537
+msgid "Reading smart mailboxes"
+msgstr "Đang đọc hộp thư thông minh"
+
+#: client/src/assistant/run/catalog.rs:545
+msgid "Changing a smart mailbox"
+msgstr "Đang sửa hộp thư thông minh"
+
+#: client/src/assistant/run/catalog.rs:573
+msgid "Deleting a smart mailbox"
+msgstr "Đang xóa hộp thư thông minh"
+
+#: client/src/assistant/run/catalog.rs:581
+msgid "Saving a template"
+msgstr "Đang lưu mẫu thư"
+
+#: client/src/assistant/run/catalog.rs:595
+msgid "Deleting a template"
+msgstr "Đang xóa mẫu thư"
+
+#: client/src/assistant/run/catalog.rs:603
+msgid "Adding a contact"
+msgstr "Đang thêm liên hệ"
+
+#: client/src/assistant/run/catalog.rs:619
+msgid "Changing a contact"
+msgstr "Đang sửa liên hệ"
+
+#: client/src/assistant/run/catalog.rs:636
+msgid "Reading who may load images"
+msgstr "Đang đọc danh sách được phép tải hình ảnh"
+
+#: client/src/assistant/run/catalog.rs:644
+msgid "Allowing remote images"
+msgstr "Đang cho phép hình ảnh từ xa"
+
+#: client/src/assistant/run/catalog.rs:657
+msgid "Blocking remote images"
+msgstr "Đang chặn hình ảnh từ xa"
+
+#: client/src/assistant/run/catalog.rs:665
+msgid "Exporting mail"
+msgstr "Đang xuất thư"
+
+#: client/src/assistant/run/catalog.rs:679
+msgid "Reading settings"
+msgstr "Đang đọc cài đặt"
+
+#: client/src/assistant/run/catalog.rs:687
+msgid "Changing a setting"
+msgstr "Đang đổi cài đặt"
+
+#: client/src/assistant/run/catalog.rs:700
+msgid "Setting a signature"
+msgstr "Đang đặt chữ ký"
+
+#: client/src/assistant/run/catalog.rs:708
+msgid "Updating VIPs"
+msgstr "Đang cập nhật người quan trọng"
+
+#: client/src/assistant/run/catalog.rs:722
+msgid "Creating a smart mailbox"
+msgstr "Đang tạo hộp thư thông minh"
+
+#: client/src/assistant/run/catalog.rs:748
+msgid "Sorting a sender"
+msgstr "Đang phân loại người gửi"
+
+#: client/src/assistant/run/catalog.rs:763
+msgid "Dismissing a follow-up"
+msgstr "Đang bỏ theo dõi"
+
+#: client/src/assistant/run/catalog.rs:771
+msgid "Reading hidden addresses"
+msgstr "Đang đọc địa chỉ ẩn"
+
+#: client/src/assistant/run/catalog.rs:779
+msgid "Making a hidden address"
+msgstr "Đang tạo địa chỉ ẩn"
+
+#: client/src/assistant/run/catalog.rs:793
+msgid "Changing a hidden address"
+msgstr "Đang đổi địa chỉ ẩn"
+
+#: client/src/assistant/run/catalog.rs:801
+msgid "Opening a conversation"
+msgstr "Đang mở cuộc hội thoại"
+
+#: client/src/assistant/run/catalog.rs:809
+msgid "Muting conversations"
+msgstr "Đang tắt thông báo cuộc hội thoại"
+
+#: client/src/assistant/run/catalog.rs:823
+msgid "Deleting mail forever"
+msgstr "Đang xóa thư vĩnh viễn"
+
+#: client/src/assistant/run/catalog.rs:831
+msgid "Scheduling a message"
+msgstr "Đang lên lịch gửi thư"
+
+#: client/src/assistant/run/catalog.rs:853
+msgid "Sending a waiting message"
+msgstr "Đang gửi thư chờ"
+
+#: client/src/assistant/run/catalog.rs:861
+msgid "Canceling a scheduled message"
+msgstr "Đang hủy thư đã lên lịch"
+
+#: client/src/assistant/run/catalog.rs:869
+msgid "Deleting from the Outbox"
+msgstr "Đang xóa khỏi Hộp thư đi"
+
+#: client/src/assistant/run/catalog.rs:877
+msgid "Changing when a message goes"
+msgstr "Đang đổi thời gian gửi thư"
+
+#: client/src/assistant/run/catalog.rs:890
+msgid "Reading reminders"
+msgstr "Đang đọc lời nhắc"
+
+#: client/src/assistant/run/catalog.rs:898
+msgid "Canceling a reminder"
+msgstr "Đang hủy lời nhắc"
+
+#: client/src/assistant/run/catalog.rs:906
+msgid "Changing a reminder"
+msgstr "Đang đổi lời nhắc"
+
+#: client/src/assistant/run/catalog.rs:919
+msgid "Unmuting conversations"
+msgstr "Đang bật lại thông báo cuộc hội thoại"
+
+#: client/src/assistant/run/catalog.rs:927
+msgid "Undoing the last change"
+msgstr "Đang hoàn tác thay đổi cuối"
+
+#: client/src/assistant/run/catalog.rs:935
+msgid "Reading templates"
+msgstr "Đang đọc mẫu thư"
+
+#: client/src/assistant/run/catalog.rs:943
+msgid "Writing from a template"
+msgstr "Đang viết từ mẫu thư"
+
+#: client/src/assistant/run/catalog.rs:958
+msgid "Finding your newsletters"
+msgstr "Đang tìm bản tin của bạn"
+
+#: client/src/assistant/run/catalog.rs:971
+msgid "Unsubscribing"
+msgstr "Đang hủy đăng ký"
+
+#: client/src/assistant/run/catalog.rs:1002
+msgid "Reading an attachment"
+msgstr "Đang đọc tệp đính kèm"
+
+#: client/src/assistant/run/catalog.rs:1016
+msgid "Looking up a contact"
+msgstr "Đang tra cứu liên hệ"
+
+#: client/src/assistant/run/catalog.rs:1024
+msgid "Reading the calendar"
+msgstr "Đang đọc lịch"
+
+#: client/src/assistant/run/catalog.rs:1038
+msgid "Finding free time"
+msgstr "Đang tìm thời gian rảnh"
+
+#: client/src/assistant/run/catalog.rs:1056
+msgid "Listing the calendars"
+msgstr "Đang liệt kê lịch"
+
+#: client/src/assistant/run/catalog.rs:1064
+msgid "Adding an event"
+msgstr "Đang thêm sự kiện"
+
+#: client/src/assistant/run/catalog.rs:1083
+msgid "Changing an event"
+msgstr "Đang sửa sự kiện"
+
+#: client/src/assistant/run/catalog.rs:1103
+msgid "Deleting an event"
+msgstr "Đang xóa sự kiện"
+
+#: client/src/assistant/run/catalog.rs:1117
+msgid "Answering an invitation"
+msgstr "Đang trả lời lời mời"
+
+#: client/src/assistant/run/catalog.rs:1163 client/src/assistant/turn.rs:287
+msgid "Working"
+msgstr "Đang làm việc"
+
+#: client/src/assistant/run/mail.rs:271
+msgid "Send “{subject}” to {recipients} {when}?"
+msgstr "Gửi “{subject}” đến {recipients} {when}?"
+
+#: client/src/assistant/run/mail.rs:432
+msgid "Each account's server"
+msgstr "Máy chủ của từng tài khoản"
+
+#: client/src/assistant/run/mail.rs:435
+msgid "Delete {count} conversation forever? {provider} cannot bring it back."
+msgid_plural ""
+"Delete {count} conversations forever? {provider} cannot bring them back."
+msgstr[0] ""
+"Xóa vĩnh viễn {count} cuộc hội thoại? {provider} không thể khôi phục chúng."
+
+#: client/src/assistant/run/manage.rs:127
+msgid "Name: {name}"
+msgstr "Tên: {name}"
+
+#: client/src/assistant/run/manage.rs:131
+msgid "Addresses: {addresses}"
+msgstr "Địa chỉ: {addresses}"
+
+#: client/src/assistant/run/manage.rs:137
+msgid "Phones: {phones}"
+msgstr "Điện thoại: {phones}"
+
+#: client/src/assistant/run/manage.rs:143
+msgid "Organization: {organisation}"
+msgstr "Tổ chức: {organisation}"
+
+#: client/src/assistant/run/manage.rs:234
+msgid ""
+"Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
+"move along."
+msgstr ""
+"Đổi tên nhãn “{label}” trong {account} thành “{name}”? Các nhãn con cũng "
+"được chuyển theo."
+
+#: client/src/assistant/run/manage.rs:269
+msgid "Color the label “{label}” in {account} {color}?"
+msgstr "Đổi màu nhãn “{label}” trong {account} thành {color}?"
+
+#: client/src/assistant/run/manage.rs:309
+msgid ""
+"Delete the label “{label}” from {account}? {count} conversation carries it. "
+"The mail stays in the account, without the label."
+msgid_plural ""
+"Delete the label “{label}” from {account}? {count} conversations carry it. "
+"The mail stays in the account, without the label."
+msgstr[0] ""
+"Xóa nhãn “{label}” khỏi {account}? Có {count} cuộc hội thoại mang nhãn này. "
+"Thư vẫn ở tài khoản nhưng không còn nhãn."
+
+#: client/src/assistant/run/manage.rs:320
+msgid ""
+"Delete the label “{label}” from {account}? {count} conversation carries it. "
+"The mail stays in {provider}, without the label."
+msgid_plural ""
+"Delete the label “{label}” from {account}? {count} conversations carry it. "
+"The mail stays in {provider}, without the label."
+msgstr[0] ""
+"Xóa nhãn “{label}” khỏi {account}? Có {count} cuộc hội thoại mang nhãn này. "
+"Thư vẫn ở {provider} nhưng không còn nhãn."
+
+#: client/src/assistant/run/manage.rs:333
+msgid ""
+"Delete the folder “{label}” from {account}? {count} conversation is in it. "
+"The mail in the folder is deleted with it."
+msgid_plural ""
+"Delete the folder “{label}” from {account}? {count} conversations are in it. "
+"The mail in the folder is deleted with it."
+msgstr[0] ""
+"Xóa thư mục “{label}” khỏi {account}? Có {count} cuộc hội thoại trong đó. "
+"Thư trong thư mục bị xóa cùng thư mục."
+
+#: client/src/assistant/run/manage.rs:407
+msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
+msgstr "Xóa hộp thư thông minh “{name}”? Thư trong đó vẫn ở vị trí hiện tại."
+
+#: client/src/assistant/run/manage.rs:468
+msgid "Replace the template “{name}” with this one? The saved one is lost."
+msgstr "Thay mẫu thư “{name}” bằng mẫu này? Mẫu đã lưu sẽ bị mất."
+
+#: client/src/assistant/run/manage.rs:472
+msgid "Save a template called “{name}”?"
+msgstr "Lưu mẫu thư có tên “{name}”?"
+
+#: client/src/assistant/run/manage.rs:510
+msgid "Delete the template “{name}”?"
+msgstr "Xóa mẫu thư “{name}”?"
+
+#: client/src/assistant/run/manage.rs:541
+msgid "Add {contact} to the contacts of {account}?"
+msgstr "Thêm {contact} vào danh bạ của {account}?"
+
+#: client/src/assistant/run/manage.rs:585
+msgid "this contact"
+msgstr "liên hệ này"
+
+#: client/src/assistant/run/manage.rs:597
+msgid "Change {contact} in the contacts of {account}?"
+msgstr "Sửa {contact} trong danh bạ của {account}?"
+
+#: client/src/assistant/run/manage.rs:644
+msgid "Always load images from anyone at {domain}?"
+msgstr "Luôn tải hình ảnh từ mọi người ở {domain}?"
+
+#: client/src/assistant/run/manage.rs:679
+msgid "Stop loading images from {sender}?"
+msgstr "Ngừng tải hình ảnh từ {sender}?"
+
+#: client/src/assistant/run/manage.rs:714
+msgid "Export {what} to {file}?"
+msgstr "Xuất {what} ra {file}?"
+
+#: client/src/assistant/run/manage.rs:720
+msgid "A file with that name is there already, and exporting replaces it."
+msgstr "Đã có tệp cùng tên và việc xuất sẽ thay thế tệp đó."
+
+#: client/src/assistant/run/manage.rs:800
+msgid "the message “{subject}”"
+msgstr "thư “{subject}”"
+
+#: client/src/assistant/run/queue.rs:135
+msgid "Send “{subject}” now?"
+msgstr "Gửi “{subject}” ngay?"
+
+#: client/src/assistant/run/queue.rs:138
+msgid "Send {count} waiting message now?"
+msgid_plural "Send {count} waiting messages now?"
+msgstr[0] "Gửi ngay {count} thư đang chờ?"
+
+#: client/src/assistant/run/queue.rs:192
+msgid "Cancel sending “{subject}”? It goes back to Drafts."
+msgstr "Hủy gửi “{subject}”? Thư sẽ trở về Thư nháp."
+
+#: client/src/assistant/run/queue.rs:198
+msgid "Cancel {count} scheduled message? It goes back to Drafts."
+msgid_plural "Cancel {count} scheduled messages? They go back to Drafts."
+msgstr[0] "Hủy {count} thư đã lên lịch? Chúng sẽ trở về Thư nháp."
+
+#: client/src/assistant/run/queue.rs:255
+msgid "Delete “{subject}” from the Outbox? It will not be sent."
+msgstr "Xóa “{subject}” khỏi Hộp thư đi? Thư sẽ không được gửi."
+
+#: client/src/assistant/run/queue.rs:261
+msgid "Delete {count} message from the Outbox? It will not be sent."
+msgid_plural "Delete {count} messages from the Outbox? They will not be sent."
+msgstr[0] "Xóa {count} thư khỏi Hộp thư đi? Chúng sẽ không được gửi."
+
+#: client/src/assistant/run/queue.rs:293
+msgid "Send “{subject}” {when} instead?"
+msgstr "Đổi sang gửi “{subject}” {when}?"
+
+#: client/src/assistant/run/queue.rs:299
+msgid "Send {count} scheduled message {when} instead?"
+msgid_plural "Send {count} scheduled messages {when} instead?"
+msgstr[0] "Đổi sang gửi {count} thư đã lên lịch {when}?"
+
+#: client/src/assistant/run/queue.rs:377
+msgid "Cancel the reminder on “{subject}” and put it back in the Inbox?"
+msgstr "Hủy lời nhắc trên “{subject}” và đưa thư về Hộp thư đến?"
+
+#: client/src/assistant/run/queue.rs:383
+msgid "Cancel {count} reminder and put its conversation back in the Inbox?"
+msgid_plural ""
+"Cancel {count} reminders and put their conversations back in the Inbox?"
+msgstr[0] "Hủy {count} lời nhắc và đưa các cuộc hội thoại về Hộp thư đến?"
+
+#: client/src/assistant/run/queue.rs:417
+msgid "Bring “{subject}” back {when} instead?"
+msgstr "Đổi sang đưa “{subject}” trở lại {when}?"
+
+#: client/src/assistant/run/queue.rs:423
+msgid "Bring {count} conversation back {when} instead?"
+msgid_plural "Bring {count} conversations back {when} instead?"
+msgstr[0] "Đổi sang đưa {count} cuộc hội thoại trở lại {when}?"
+
+#: client/src/assistant/run/queue.rs:458
+msgid "Undo “{action}”?"
+msgstr "Hoàn tác “{action}”?"
+
+#: client/src/assistant/run/writing.rs:296
+msgid "Signed with {standard}"
+msgstr "Đã ký bằng {standard}"
+
+#: client/src/assistant/run/writing.rs:297
+msgid "Encrypted with {standard}"
+msgstr "Đã mã hóa bằng {standard}"
+
+#: client/src/assistant/run/writing.rs:298
+msgid "Signed and encrypted with {standard}"
+msgstr "Đã ký và mã hóa bằng {standard}"
+
+#: client/src/assistant/run/writing.rs:310
+msgid "Blind copy to {recipients}"
+msgstr "Gửi bản sao ẩn đến {recipients}"
+
+#: client/src/assistant/run/writing.rs:316
+msgid "Forwards “{subject}” from {sender}"
+msgstr "Chuyển tiếp “{subject}” từ {sender}"
+
+#: client/src/assistant/run/writing.rs:342
+msgid "From this computer: {files}"
+msgstr "Từ máy tính này: {files}"
+
+#: client/src/assistant/run/writing.rs:374
+msgid "Put a file from this computer in a draft?"
+msgid_plural "Put {count} files from this computer in a draft?"
+msgstr[0] "Đưa {count} tệp từ máy tính này vào thư nháp?"
+
+#: client/src/assistant/run/writing.rs:406
+msgid "Send “{subject}” to {recipients}?"
+msgstr "Gửi “{subject}” đến {recipients}?"
+
+#: client/src/assistant/run/writing.rs:873
+msgid "Change the draft “{subject}”?"
+msgstr "Sửa thư nháp “{subject}”?"
+
+#: client/src/assistant/run/writing.rs:1028
+msgid "nobody"
+msgstr "không ai"
+
+#: client/src/assistant/run/writing.rs:1034
+msgid "To: {recipients}"
+msgstr "Đến: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1037
+msgid "Cc: {recipients}"
+msgstr "Cc: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1040
+msgid "Bcc: {recipients}"
+msgstr "Bcc: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1044
+msgid "Subject: {subject}"
+msgstr "Tiêu đề: {subject}"
+
+#: client/src/assistant/run/writing.rs:1049
+msgid "New text in place of the old"
+msgstr "Nội dung mới thay thế nội dung cũ"
+
+#: client/src/assistant/run/writing.rs:1053
+msgid "Takes out: {files}"
+msgstr "Bỏ: {files}"
+
+#: client/src/assistant/run/writing.rs:1068
+msgid "Goes out encrypted"
+msgstr "Gửi có mã hóa"
+
+#: client/src/assistant/run/writing.rs:1069
+msgid "Goes out unencrypted"
+msgstr "Gửi không mã hóa"
+
+#: client/src/assistant/run/writing.rs:1073
+msgid "Goes out signed"
+msgstr "Gửi có chữ ký"
+
+#: client/src/assistant/run/writing.rs:1074
+msgid "Goes out unsigned"
+msgstr "Gửi không có chữ ký"
+
+#: client/src/assistant/run/writing.rs:1084
+msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
+msgstr "Xóa thư nháp “{subject}”? {provider} không thể khôi phục."
+
+#: client/src/assistant/sources/mcp/mod.rs:154
+msgid "Run {tool} on the MCP server {server}?"
+msgstr "Chạy {tool} trên máy chủ MCP {server}?"
+
+#: client/src/assistant/sources/skills/mod.rs:60
+msgid "Claude Code"
+msgstr "Claude Code"
+
+#: client/src/assistant/sources/skills/sandbox/unix.rs:185
+msgid ""
+"Skill scripts need bubblewrap, which is not installed. Install the "
+"bubblewrap package to run them."
+msgstr ""
+"Kịch bản kỹ năng cần bubblewrap nhưng chưa được cài đặt. Cài gói bubblewrap "
+"để chạy chúng."
+
+#: client/src/assistant/sources/skills/sandbox/unix.rs:204
+#: client/src/assistant/sources/skills/sandbox/unix.rs:210
+msgid ""
+"Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
+msgstr ""
+"Không thể chạy kịch bản kỹ năng: bubblewrap không khởi động được môi trường "
+"cách ly ({reason})."
+
+#: client/src/assistant/sources/skills/sandbox/windows.rs:582
+msgid ""
+"Skill scripts need busybox for Windows, which is not installed. Install it "
+"next to the app or set the PENGUIN_MAIL_BUSYBOX variable to it."
+msgstr ""
+"Kịch bản kỹ năng cần busybox cho Windows nhưng chưa được cài đặt. Đặt nó "
+"cạnh ứng dụng hoặc đặt biến PENGUIN_MAIL_BUSYBOX trỏ tới nó."
+
+#: client/src/assistant/sources/skills/sandbox/windows.rs:591
+#: client/src/assistant/sources/skills/sandbox/windows.rs:606
+#: client/src/assistant/sources/skills/sandbox/windows.rs:610
+msgid "Skill scripts cannot run: the sandbox failed to start ({reason})."
+msgstr ""
+"Không thể chạy kịch bản kỹ năng: không khởi động được môi trường cách ly "
+"({reason})."
+
+#: client/src/assistant/sources/skills/shell.rs:187
+msgid "It can reach the internet."
+msgstr "Có thể truy cập Internet."
+
+#: client/src/assistant/sources/skills/shell.rs:189
+msgid "It cannot reach the internet."
+msgstr "Không thể truy cập Internet."
+
+#: client/src/assistant/sources/skills/shell.rs:192
+msgid ""
+"Standard input:\n"
+"{stdin}"
+msgstr ""
+"Đầu vào chuẩn:\n"
+"{stdin}"
+
+#: client/src/assistant/sources/skills/shell.rs:193
+msgid "No standard input."
+msgstr "Không có đầu vào chuẩn."
+
+#: client/src/assistant/sources/skills/shell.rs:197
+msgid ""
+"Run this command for the skill {skill}?\n"
+"\n"
+"{command}\n"
+"\n"
+"{stdin}\n"
+"\n"
+"It runs in a sandbox with no access to your mail or home folder. {network} "
+"Always Allow covers this exact command and standard input only."
+msgstr ""
+"Chạy lệnh này cho kỹ năng {skill}?\n"
+"\n"
+"{command}\n"
+"\n"
+"{stdin}\n"
+"\n"
+"Lệnh chạy trong vùng cách ly không có quyền truy cập thư hay thư mục cá nhân "
+"của bạn. {network} Luôn cho phép chỉ áp dụng cho chính xác lệnh và đầu vào "
+"chuẩn này."
+
+#: client/src/assistant/sources/web.rs:78
+msgid "Add a Brave Search API key."
+msgstr "Thêm khóa API Brave Search."
+
+#: client/src/assistant/sources/web.rs:80
+msgid "Enter the address of a SearXNG server."
+msgstr "Nhập địa chỉ máy chủ SearXNG."
+
+#: client/src/assistant/sources/web.rs:90
+msgid "Choose Brave Search or SearXNG for a local model to search with."
+msgstr "Chọn Brave Search hoặc SearXNG để mô hình cục bộ tìm kiếm."
+
+#: client/src/assistant/sources/web.rs:354
+msgid ""
+"Open this web page?\n"
+"\n"
+"{address}\n"
+"\n"
+"The site receives the whole address, including anything after a question "
+"mark. Always Allow covers this exact address only."
+msgstr ""
+"Mở trang web này?\n"
+"\n"
+"{address}\n"
+"\n"
+"Trang web nhận toàn bộ địa chỉ, kể cả phần sau dấu hỏi. Luôn cho phép chỉ áp "
+"dụng cho đúng địa chỉ này."
+
+#: client/src/assistant/sources/web.rs:468
+msgid "Keenable refused the API key."
+msgstr "Keenable đã từ chối khóa API."
+
+#: client/src/assistant/turn.rs:57
+msgid "Waiting for the model…"
+msgstr "Đang chờ mô hình…"
+
+#: client/src/assistant/turn.rs:58 client/src/assistant/turn.rs:259
+msgid "Thinking…"
+msgstr "Đang suy nghĩ…"
+
+#: client/src/assistant/turn.rs:59
+msgid "{activity}…"
+msgstr "{activity}…"
+
+#: client/src/assistant/turn.rs:60
+msgid "Waiting for your answer…"
+msgstr "Đang chờ bạn trả lời…"
+
+#: client/src/assistant/turn.rs:61
+msgid "Writing…"
+msgstr "Đang viết…"
+
+#: client/src/assistant/turn.rs:264
+msgid "Thought for {count} second"
+msgid_plural "Thought for {count} seconds"
+msgstr[0] "Đã suy nghĩ trong {count} giây"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: client/src/assistant/turn.rs:282
+msgid "Searching the web"
+msgstr "Đang tìm trên web"
+
+#: client/src/assistant/turn.rs:283
+msgid "Reading a web page"
+msgstr "Đang đọc trang web"
+
+#: client/src/assistant/turn.rs:284
+msgid "Reading a skill"
+msgstr "Đang đọc kỹ năng"
+
+#: client/src/assistant/turn.rs:285
+msgid "Reading a skill's file"
+msgstr "Đang đọc tệp của kỹ năng"
+
+#: client/src/assistant/turn.rs:286
+msgid "Running a command in the sandbox"
+msgstr "Đang chạy lệnh trong môi trường cách ly"
+
+#: client/src/assistant/turn.rs:303
+msgid "Promotions"
+msgstr "Quảng cáo"
+
+#: client/src/assistant/turn.rs:309
+msgid "Flagged"
+msgstr "Có cờ"
+
+#: client/src/assistant/turn.rs:311
+msgid "Social"
+msgstr "Mạng xã hội"
+
+#: client/src/assistant/turn.rs:312
+msgid "Primary"
+msgstr "Chính"
+
+#: client/src/assistant/turn.rs:313
+msgid "Focused"
+msgstr "Ưu tiên"
 
 #: client/src/calendar_words.rs:28
 msgid "%A %-d %B"
@@ -11261,6 +10824,52 @@ msgid "Could not save {count} person to contacts in {account}"
 msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "Không thể lưu {count} người vào danh bạ của {account}"
 
+#: client/src/core.rs:237
+msgid ""
+"Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
+"mail. Stop it, then open Penguin Mail again."
+msgstr ""
+"Một bản Penguin Mail khác hoặc penguin-mail-cli sync đang đồng bộ thư. Dừng "
+"chương trình đó, rồi mở lại Penguin Mail."
+
+#: client/src/core.rs:249
+msgid "Penguin Mail could not update its mail store, and kept the old one."
+msgstr "Penguin Mail không thể cập nhật kho thư và đã giữ lại kho cũ."
+
+#: client/src/core.rs:1008 client/src/core.rs:1081 client/src/core.rs:1157
+#: client/src/core.rs:1286 client/src/core.rs:1300 client/src/core.rs:1365
+#: client/src/core.rs:1461 client/src/core.rs:1713
+msgid "Demo mode cannot add real accounts."
+msgstr "Chế độ minh họa không thể thêm tài khoản thật."
+
+#: client/src/core.rs:1633 client/src/core.rs:1658
+msgid "This account keeps no password a calendar or contacts server takes."
+msgstr ""
+"Tài khoản này không lưu mật khẩu dùng được cho máy chủ lịch hoặc danh bạ."
+
+#: client/src/core.rs:1782
+msgid ""
+"Remove this account's shared mailboxes before removing its sign-in account."
+msgstr ""
+"Xóa các hộp thư dùng chung của tài khoản này trước khi xóa tài khoản dùng để "
+"đăng nhập."
+
+#: client/src/core.rs:1960 client/src/core.rs:2060
+msgid "The demo cannot switch accounts."
+msgstr "Chế độ minh họa không thể chuyển tài khoản."
+
+#: client/src/core.rs:2014
+msgid "The demo cannot connect a calendar."
+msgstr "Bản demo không thể kết nối lịch."
+
+#: client/src/core.rs:2080
+msgid "Gave up waiting for the browser after five minutes."
+msgstr "Đã ngừng chờ trình duyệt sau năm phút."
+
+#: client/src/core/goa.rs:118
+msgid "The demo cannot sign in through Online Accounts."
+msgstr "Bản demo không thể đăng nhập qua Tài khoản trực tuyến."
+
 #: client/src/event_reminders/notice.rs:31
 msgid "Join"
 msgstr "Tham gia"
@@ -11404,9 +11013,45 @@ msgstr "%A, %-d/%-m"
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
+#: client/src/format.rs:322 client/src/format.rs:457
+msgid "Blue"
+msgstr "Xanh dương"
+
+#: client/src/format.rs:323 client/src/format.rs:456
+msgid "Teal"
+msgstr "Xanh mòng két"
+
+#: client/src/format.rs:324 client/src/format.rs:455
+msgid "Green"
+msgstr "Xanh lá"
+
+#: client/src/format.rs:325 client/src/format.rs:454
+msgid "Yellow"
+msgstr "Vàng"
+
+#: client/src/format.rs:326 client/src/format.rs:453
+msgid "Orange"
+msgstr "Cam"
+
+#: client/src/format.rs:327 client/src/format.rs:452
+msgid "Red"
+msgstr "Đỏ"
+
+#: client/src/format.rs:328 client/src/format.rs:459
+msgid "Pink"
+msgstr "Hồng"
+
+#: client/src/format.rs:329 client/src/format.rs:458
+msgid "Purple"
+msgstr "Tím"
+
 #: client/src/format.rs:330
 msgid "Slate"
 msgstr "Xám đá"
+
+#: client/src/format.rs:460
+msgid "Gray"
+msgstr "Xám"
 
 #: client/src/gmail_password.rs:54
 msgid "Sign In Another Way"
@@ -12055,6 +11700,10 @@ msgstr ""
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} từ chối đăng nhập trong trình duyệt."
 
+#: client/src/offered.rs:1046
+msgid "You did not allow Penguin Mail on {provider}'s page."
+msgstr "Bạn chưa cho phép Penguin Mail trên trang của {provider}."
+
 #: client/src/offered.rs:1064
 msgid "{address} now uses JMAP"
 msgstr "{address} hiện dùng JMAP"
@@ -12093,6 +11742,261 @@ msgstr "Mô hình không trả về nội dung để đưa vào thư."
 #: client/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "Mô hình không thể dịch nội dung này: {reason}"
+
+#: client/src/own_project.rs:173
+msgid "Step {number} of 6"
+msgstr "Bước {number}/6"
+
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
+#: client/src/own_project.rs:180
+msgid "Open Google Cloud, then follow the list."
+msgstr "Mở Google Cloud, rồi làm theo danh sách."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:186
+msgid "Your own Google project"
+msgstr "Dự án Google của riêng bạn"
+
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
+#: client/src/own_project.rs:191
+msgid ""
+"A Google project of your own gives Penguin Mail every Gmail feature. It's "
+"free, just for you, takes about 10 minutes, and you do it once."
+msgstr ""
+"Một dự án Google của riêng bạn mang lại cho Penguin Mail mọi tính năng của "
+"Gmail. Miễn phí, chỉ dành cho bạn, mất khoảng 10 phút và chỉ làm một lần."
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:195
+msgid ""
+"You'll use the Google account you want to read mail from. Penguin Mail opens "
+"each page for you and says what to click."
+msgstr ""
+"Bạn sẽ dùng tài khoản Google mà bạn muốn đọc thư. Penguin Mail mở từng trang "
+"cho bạn và nói cần nhấp vào đâu."
+
+#: client/src/own_project.rs:201
+msgid "Make a project"
+msgstr "Tạo một dự án"
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:204
+msgid "Google keeps what Penguin Mail needs in a project of its own."
+msgstr "Google giữ những gì Penguin Mail cần trong một dự án riêng."
+
+#: client/src/own_project.rs:208
+msgid ""
+"If Google asks you to agree to its terms first, choose your country and "
+"agree."
+msgstr ""
+"Nếu Google yêu cầu bạn đồng ý với điều khoản trước, hãy chọn quốc gia của "
+"bạn và đồng ý."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:211
+msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
+msgstr "Trong <b>Tên dự án</b>, nhập <tt>Penguin Mail</tt>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:213
+msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
+msgstr "Để nguyên <b>Vị trí</b> và nhấp vào <b>Tạo</b>."
+
+#: client/src/own_project.rs:214
+msgid "Wait for the bell icon to say the project is ready."
+msgstr "Chờ đến khi biểu tượng chuông báo dự án đã sẵn sàng."
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/own_project.rs:220
+msgid "Turn on Gmail, Calendar and Contacts"
+msgstr "Bật Gmail, Lịch và Danh bạ"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:223
+msgid "Penguin Mail reads your mail, calendar and contacts through these."
+msgstr "Penguin Mail đọc thư, lịch và danh bạ của bạn qua những dịch vụ này."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:228
+msgid ""
+"Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
+"and pick Penguin Mail."
+msgstr ""
+"Kiểm tra rằng dự án ở trên cùng là <b>Penguin Mail</b>. Nếu không, hãy nhấp "
+"vào đó và chọn Penguin Mail."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:231
+msgid "Click <b>Next</b>, then <b>Enable</b>."
+msgstr "Nhấp vào <b>Tiếp theo</b>, rồi <b>Bật</b>."
+
+#: client/src/own_project.rs:236
+msgid "Name the sign-in screen"
+msgstr "Đặt tên cho màn hình đăng nhập"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:238
+msgid "Google shows this name when you sign in."
+msgstr "Google hiển thị tên này khi bạn đăng nhập."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:241
+msgid "Click <b>Get started</b>."
+msgstr "Nhấp vào <b>Bắt đầu</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:244
+msgid ""
+"<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
+"address."
+msgstr ""
+"<b>Tên ứng dụng</b>: <tt>Penguin Mail</tt>. <b>Email hỗ trợ người dùng</b>: "
+"địa chỉ của bạn."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:248
+msgid ""
+"<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
+"organization may see <b>Internal</b>; that also works and needs no warning "
+"screen later. Pick it if offered.)"
+msgstr ""
+"<b>Đối tượng</b>: chọn <b>Bên ngoài</b>. (Tài khoản công việc hoặc trường "
+"học thuộc một tổ chức có thể thấy <b>Nội bộ</b>; lựa chọn đó cũng dùng được "
+"và sau này không cần màn hình cảnh báo. Hãy chọn nếu có.)"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:251
+msgid "<b>Contact information</b>: your address again."
+msgstr "<b>Thông tin liên hệ</b>: lại là địa chỉ của bạn."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:253
+msgid "Tick the agreement and click <b>Create</b>."
+msgstr "Đánh dấu thỏa thuận và nhấp vào <b>Tạo</b>."
+
+#: client/src/own_project.rs:258
+msgid "Publish it"
+msgstr "Xuất bản"
+
+#: client/src/own_project.rs:259
+msgid "Publishing keeps you signed in."
+msgstr "Xuất bản giúp bạn luôn đăng nhập."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:263
+msgid ""
+"Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
+"b>."
+msgstr ""
+"Trong <b>Trạng thái xuất bản</b>, nhấp vào <b>Xuất bản ứng dụng</b>, rồi "
+"<b>Xác nhận</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:266
+msgid "It should now say <b>In production</b>."
+msgstr "Bây giờ nó sẽ ghi <b>Đang sản xuất</b>."
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:270
+msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
+msgstr ""
+"Nếu bạn bỏ qua bước này, Google sẽ đăng xuất bạn khỏi Penguin Mail mỗi 7 "
+"ngày."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:272
+msgid "Chose Internal? Then there's nothing to do here."
+msgstr "Đã chọn Nội bộ? Vậy thì ở đây không cần làm gì."
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:277
+msgid "Make the key for Penguin Mail"
+msgstr "Tạo khóa cho Penguin Mail"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:280
+msgid "The key lets Penguin Mail sign in through your project."
+msgstr "Khóa cho phép Penguin Mail đăng nhập qua dự án của bạn."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:284
+msgid "<b>Application type</b>: choose <b>Desktop app</b>."
+msgstr "<b>Loại ứng dụng</b>: chọn <b>Ứng dụng dành cho máy tính</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:286
+msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
+msgstr "<b>Tên</b>: <tt>Penguin Mail</tt>, rồi <b>Tạo</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:288
+msgid "On the next screen, click <b>Download JSON</b> before you close it."
+msgstr "Ở màn hình tiếp theo, nhấp vào <b>Tải JSON xuống</b> trước khi đóng."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:293
+msgid ""
+"Google shows this only once. If you closed it already, delete that key and "
+"make a new one."
+msgstr ""
+"Google chỉ hiển thị điều này một lần. Nếu bạn đã đóng, hãy xóa khóa đó và "
+"tạo khóa mới."
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:299
+msgid "Give the file to Penguin Mail"
+msgstr "Đưa tệp cho Penguin Mail"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:311
+msgid ""
+"Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
+"the app is your own project, and you're the only one using it. Click "
+"<b>Advanced</b>, then <b>Go to Penguin Mail (unsafe)</b>. Then tick every "
+"box so every feature works."
+msgstr ""
+"Google sẽ báo <b>\"Google chưa xác minh ứng dụng này\"</b>. Điều đó là bình "
+"thường: ứng dụng là dự án của riêng bạn và chỉ bạn dùng nó. Nhấp vào <b>Nâng "
+"cao</b>, rồi <b>Truy cập Penguin Mail (không an toàn)</b>. Sau đó đánh dấu "
+"mọi ô để mọi tính năng đều hoạt động."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:341
+msgid "Did you publish your project? If it still says Testing, go to step 4."
+msgstr "Bạn đã xuất bản dự án chưa? Nếu vẫn ghi Thử nghiệm, hãy đến bước 4."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:364
+msgid ""
+"Google doesn't recognize this key. Make a new one and download it again."
+msgstr "Google không nhận ra khóa này. Hãy tạo khóa mới và tải xuống lại."
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/own_project.rs:389
+msgid "Gmail is turned off in your project."
+msgstr "Gmail đang tắt trong dự án của bạn."
+
+#: client/src/own_project.rs:391
+msgid "Calendar is turned off in your project."
+msgstr "Lịch đang tắt trong dự án của bạn."
+
+#: client/src/own_project.rs:393
+msgid "Contacts is turned off in your project."
+msgstr "Danh bạ đang tắt trong dự án của bạn."
+
+#: client/src/own_project.rs:395
+msgid "Drive is turned off in your project."
+msgstr "Drive đang tắt trong dự án của bạn."
+
+#: client/src/own_project.rs:420
+msgid ""
+"The Google Cloud project Penguin Mail signs in with has the {service} "
+"switched off, so Google refuses before it can ask for your permission. Turn "
+"it on, wait a minute, and try again."
+msgstr ""
+"Dự án Google Cloud mà Penguin Mail dùng để đăng nhập đang tắt {service} nên "
+"Google từ chối trước khi hỏi quyền của bạn. Bật dịch vụ, chờ một phút rồi "
+"thử lại."
 
 #: client/src/packaging.rs:147
 msgid "Download a new .deb to update"
@@ -12378,15 +12282,15 @@ msgstr "Thư này quá lớn để mở."
 msgid "gpg failed: {reason}"
 msgstr "gpg thất bại: {reason}"
 
-#: client/src/protection.rs:122
+#: client/src/protection.rs:124
 msgid "{smime} {pgp}"
 msgstr "{smime} {pgp}"
 
-#: client/src/protection.rs:135
+#: client/src/protection.rs:137
 msgid "This computer has nothing to encrypt with."
 msgstr "Máy tính này không có khóa hay chứng chỉ để mã hóa."
 
-#: client/src/protection.rs:142
+#: client/src/protection.rs:144
 msgid ""
 "S/MIME names every recipient inside an encrypted message, so a blind copy "
 "would not stay blind."
@@ -12394,209 +12298,209 @@ msgstr ""
 "S/MIME ghi tên mọi người nhận trong thư mã hóa nên bản sao ẩn sẽ không còn "
 "ẩn."
 
-#: client/src/protection.rs:256
+#: client/src/protection.rs:258
 msgid "Signed"
 msgstr "Đã ký"
 
-#: client/src/protection.rs:257
+#: client/src/protection.rs:259
 msgid "Encrypted"
 msgstr "Đã mã hóa"
 
-#: client/src/protection.rs:258
+#: client/src/protection.rs:260
 msgid "Signed and encrypted"
 msgstr "Đã ký và mã hóa"
 
-#: client/src/protection.rs:267
+#: client/src/protection.rs:269
 msgid "Encrypt this message to the recipients' keys"
 msgstr "Mã hóa thư này bằng khóa của người nhận"
 
-#: client/src/protection.rs:268
+#: client/src/protection.rs:270
 msgid "Encrypt this message to the recipients' certificates"
 msgstr "Mã hóa thư này bằng chứng chỉ của người nhận"
 
-#: client/src/protection.rs:294
+#: client/src/protection.rs:296
 msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
 msgstr ""
 "gpg không có khóa và gpgsm không có chứng chỉ đáng tin cậy cho {addresses}."
 
-#: client/src/protection.rs:302
+#: client/src/protection.rs:304
 msgid "A message goes out under one standard or the other. {pgp} {smime}"
 msgstr "Thư được gửi theo một trong hai tiêu chuẩn. {pgp} {smime}"
 
-#: client/src/protection.rs:567
+#: client/src/protection.rs:569
 msgid ""
 "This key does not name {sender}, the address the message says it is from."
 msgstr "Khóa này không ghi {sender}, địa chỉ người gửi được ghi trong thư."
 
-#: client/src/protection.rs:571
+#: client/src/protection.rs:573
 msgid ""
 "This certificate does not name {sender}, the address the message says it is "
 "from."
 msgstr ""
 "Chứng chỉ này không ghi {sender}, địa chỉ người gửi được ghi trong thư."
 
-#: client/src/protection.rs:580
+#: client/src/protection.rs:582
 msgid "Signed by {signer}"
 msgstr "Được ký bởi {signer}"
 
-#: client/src/protection.rs:586
+#: client/src/protection.rs:588
 msgid "This message changed after it was signed"
 msgstr "Thư này đã thay đổi sau khi ký"
 
-#: client/src/protection.rs:588
+#: client/src/protection.rs:590
 msgid "The signature of {signer} does not match what arrived."
 msgstr "Chữ ký của {signer} không khớp với nội dung nhận được."
 
-#: client/src/protection.rs:595
+#: client/src/protection.rs:597
 msgid "Signed by {signer}, whose key has expired"
 msgstr "Được ký bởi {signer}, có khóa đã hết hạn"
 
-#: client/src/protection.rs:599
+#: client/src/protection.rs:601
 msgid "The text is as it was written, and the key behind it ran out."
 msgstr "Nội dung vẫn nguyên vẹn nhưng khóa ký đã hết hạn."
 
-#: client/src/protection.rs:605
+#: client/src/protection.rs:607
 msgid "Signed by {signer}, whose certificate has run out"
 msgstr "Được ký bởi {signer}, có chứng chỉ đã hết hạn"
 
-#: client/src/protection.rs:609
+#: client/src/protection.rs:611
 msgid ""
 "The text is as it was written, and the certificate behind it has expired."
 msgstr "Nội dung vẫn nguyên vẹn nhưng chứng chỉ ký đã hết hạn."
 
-#: client/src/protection.rs:615
+#: client/src/protection.rs:617
 msgid "Signed by {signer}, who took this key back"
 msgstr "Được ký bởi {signer}, người đã thu hồi khóa này"
 
-#: client/src/protection.rs:619
+#: client/src/protection.rs:621
 msgid "The owner revoked it, so it says nothing about who wrote this."
 msgstr ""
 "Chủ sở hữu đã thu hồi khóa nên không thể dùng nó để xác định người viết."
 
-#: client/src/protection.rs:625
+#: client/src/protection.rs:627
 msgid "Signed by {signer}, whose certificate was taken back"
 msgstr "Được ký bởi {signer}, có chứng chỉ đã bị thu hồi"
 
-#: client/src/protection.rs:629
+#: client/src/protection.rs:631
 msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
 msgstr ""
 "Bên cấp đã thu hồi chứng chỉ nên không thể dùng nó để xác định người viết."
 
-#: client/src/protection.rs:635
+#: client/src/protection.rs:637
 msgid "Signed by {signer}, and the signature has run out"
 msgstr "Được ký bởi {signer} và chữ ký đã hết hạn"
 
-#: client/src/protection.rs:639
+#: client/src/protection.rs:641
 msgid "It carried a date to stop being good on, and that date has passed."
 msgstr "Chữ ký có ngày hết hiệu lực và ngày đó đã qua."
 
-#: client/src/protection.rs:644
+#: client/src/protection.rs:646
 msgid "Signed by a key this computer does not hold"
 msgstr "Được ký bằng khóa mà máy tính này không có"
 
-#: client/src/protection.rs:646
+#: client/src/protection.rs:648
 msgid "Nothing here can check it. Ask gpg for key {key}."
 msgstr "Không có khóa để kiểm tra chữ ký. Yêu cầu gpg lấy khóa {key}."
 
-#: client/src/protection.rs:653
+#: client/src/protection.rs:655
 msgid "it names"
 msgstr "ghi tên"
 
-#: client/src/protection.rs:659
+#: client/src/protection.rs:661
 msgid "Signed by a certificate this computer does not hold"
 msgstr "Được ký bằng chứng chỉ mà máy tính này không có"
 
-#: client/src/protection.rs:661
+#: client/src/protection.rs:663
 msgid ""
 "The message carried none either, so there is nothing here to check it "
 "against."
 msgstr "Thư cũng không kèm chứng chỉ nên không có gì để đối chiếu."
 
-#: client/src/protection.rs:667
+#: client/src/protection.rs:669
 msgid "gpg could not check this signature"
 msgstr "gpg không thể kiểm tra chữ ký này"
 
-#: client/src/protection.rs:672
+#: client/src/protection.rs:674
 msgid "gpgsm could not check this signature"
 msgstr "gpgsm không thể kiểm tra chữ ký này"
 
-#: client/src/protection.rs:695
+#: client/src/protection.rs:697
 msgid "Encrypted, and signed by {signer}"
 msgstr "Đã mã hóa và được ký bởi {signer}"
 
-#: client/src/protection.rs:704
+#: client/src/protection.rs:706
 msgid "Encrypted. {what}"
 msgstr "Đã mã hóa. {what}"
 
-#: client/src/protection.rs:710
+#: client/src/protection.rs:712
 msgid "This message arrived encrypted"
 msgstr "Thư này được gửi tới ở dạng mã hóa"
 
-#: client/src/protection.rs:712
+#: client/src/protection.rs:714
 msgid "Nobody signed it, so it says nothing about who sent it."
 msgstr "Không ai ký nên không thể xác định người gửi."
 
-#: client/src/protection.rs:720
+#: client/src/protection.rs:722
 msgid "{detail} {files}"
 msgstr "{detail} {files}"
 
-#: client/src/protection.rs:734
+#: client/src/protection.rs:736
 msgid "This message is encrypted to a key you do not hold"
 msgstr "Thư này được mã hóa cho một khóa mà bạn không có"
 
-#: client/src/protection.rs:736
+#: client/src/protection.rs:738
 msgid "Whoever sent it used a key gpg has no secret half of."
 msgstr "Người gửi dùng khóa mà gpg không có phần bí mật."
 
-#: client/src/protection.rs:741
+#: client/src/protection.rs:743
 msgid "This message is encrypted to a certificate you do not hold"
 msgstr "Thư này được mã hóa cho một chứng chỉ mà bạn không có"
 
-#: client/src/protection.rs:743
+#: client/src/protection.rs:745
 msgid "Whoever sent it used a certificate gpgsm has no secret key for."
 msgstr "Người gửi dùng chứng chỉ mà gpgsm không có khóa bí mật."
 
-#: client/src/protection.rs:749
+#: client/src/protection.rs:751
 msgid "This message says it is OpenPGP and is not"
 msgstr "Thư này tự nhận là OpenPGP nhưng không phải"
 
-#: client/src/protection.rs:750
+#: client/src/protection.rs:752
 msgid "This message says it is S/MIME and is not"
 msgstr "Thư này tự nhận là S/MIME nhưng không phải"
 
-#: client/src/protection.rs:753
+#: client/src/protection.rs:755
 msgid "Its parts are not where a signed or encrypted message keeps them."
 msgstr "Các phần của thư không nằm đúng vị trí của thư có chữ ký hoặc mã hóa."
 
-#: client/src/protection.rs:758
+#: client/src/protection.rs:760
 msgid "This message is too large to open"
 msgstr "Thư này quá lớn để mở"
 
-#: client/src/protection.rs:760
+#: client/src/protection.rs:762
 msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
 msgstr "Nội dung sau khi mở lớn hơn {size} MB nên Penguin Mail đã dừng đọc."
 
-#: client/src/protection.rs:767
+#: client/src/protection.rs:769
 msgid "gpg could not open this message"
 msgstr "gpg không thể mở thư này"
 
-#: client/src/protection.rs:768
+#: client/src/protection.rs:770
 msgid "gpgsm could not open this message"
 msgstr "gpgsm không thể mở thư này"
 
-#: client/src/protection.rs:781
+#: client/src/protection.rs:783
 msgid "You marked this key as one not to trust."
 msgstr "Bạn đã đánh dấu khóa này là không đáng tin cậy."
 
-#: client/src/protection.rs:782
+#: client/src/protection.rs:784
 msgid "This is one of your own keys."
 msgstr "Đây là một trong các khóa của bạn."
 
-#: client/src/protection.rs:783
+#: client/src/protection.rs:785
 msgid "You have vouched for this key."
 msgstr "Bạn đã xác nhận độ tin cậy của khóa này."
 
-#: client/src/protection.rs:785
+#: client/src/protection.rs:787
 msgid ""
 "Only people you partly trust have vouched for this key, so it is not fully "
 "checked."
@@ -12604,11 +12508,11 @@ msgstr ""
 "Chỉ những người bạn tin tưởng một phần xác nhận khóa này nên chưa được kiểm "
 "tra đầy đủ."
 
-#: client/src/protection.rs:788
+#: client/src/protection.rs:790
 msgid "Nobody has vouched for this key, so it names no one."
 msgstr "Chưa ai xác nhận khóa này nên không thể xác định danh tính."
 
-#: client/src/protection.rs:791
+#: client/src/protection.rs:793
 msgid ""
 "Its certificate leads back to an authority you trust, but this computer "
 "could not check whether it was revoked."
@@ -12616,48 +12520,60 @@ msgstr ""
 "Chứng chỉ dẫn về một cơ quan bạn tin tưởng nhưng máy tính này không kiểm tra "
 "được chứng chỉ có bị thu hồi hay không."
 
-#: client/src/protection.rs:795
+#: client/src/protection.rs:797
 msgid "Its certificate leads back to an authority you trust."
 msgstr "Chứng chỉ dẫn về một cơ quan bạn tin tưởng."
 
-#: client/src/protection.rs:798
+#: client/src/protection.rs:800
 msgid "Its certificate leads back to nobody you trust, so it names no one."
 msgstr ""
 "Chứng chỉ không dẫn về cơ quan nào bạn tin tưởng nên không thể xác định danh "
 "tính."
 
-#: client/src/protection.rs:801
+#: client/src/protection.rs:803
 msgid "Nothing here says who that certificate belongs to."
 msgstr "Không có thông tin xác định chủ sở hữu chứng chỉ."
 
-#: client/src/protection.rs:837
+#: client/src/protection.rs:839
 msgid "key {key}"
 msgstr "khóa {key}"
 
-#: client/src/protection.rs:840
+#: client/src/protection.rs:842
 msgid "a key gpg would not name"
 msgstr "một khóa mà gpg không nêu tên"
 
-#: client/src/protection.rs:841
+#: client/src/protection.rs:843
 msgid "a certificate gpgsm would not name"
 msgstr "một chứng chỉ mà gpgsm không nêu tên"
 
-#: client/src/protection.rs:852
+#: client/src/protection.rs:854
 msgid "It carries a file, kept in this window only."
 msgstr "Thư kèm một tệp chỉ được giữ trong cửa sổ này."
 
-#: client/src/protection.rs:854
+#: client/src/protection.rs:856
 msgid "It carries {count} file, kept in this window only."
 msgid_plural "It carries {count} files, kept in this window only."
 msgstr[0] "Thư kèm {count} tệp chỉ được giữ trong cửa sổ này."
 
-#: client/src/protection.rs:884
+#: client/src/protection.rs:886
 msgid "{names} or {last}"
 msgstr "{names} hoặc {last}"
 
-#: client/src/protection.rs:896
+#: client/src/protection.rs:898
 msgid "{names} and {last}"
 msgstr "{names} và {last}"
+
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:108
+msgid "Draft not saved: {reason}"
+msgstr "Chưa lưu thư nháp: {reason}"
+
+#: client/src/protection/saving.rs:63
+msgid ""
+"Draft not saved. An encrypted message waits in Drafts encrypted to your own "
+"key, and this computer holds no key or certificate for {address}."
+msgstr ""
+"Chưa lưu thư nháp. Thư mã hóa được lưu trong Thư nháp với mã hóa bằng khóa "
+"của bạn nhưng máy tính này không có khóa hay chứng chỉ cho {address}."
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13348,6 +13264,92 @@ msgstr "Thư được gửi tới Anthropic để {model} đọc."
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr "Thư được gửi tới Anthropic để Claude đọc qua gói đăng ký của bạn."
+
+#: client/src/unsubscribe.rs:60
+msgid "Unsubscribe from {sender}?"
+msgstr "Hủy đăng ký từ {sender}?"
+
+#: client/src/unsubscribe.rs:64
+msgid "Unsubscribe from {count} list?"
+msgid_plural "Unsubscribe from {count} lists?"
+msgstr[0] "Hủy đăng ký {count} danh sách?"
+
+#: client/src/unsubscribe.rs:79
+msgid "Loading a page tells the sender you acted, as opening it yourself does."
+msgstr ""
+"Tải trang cho người gửi biết bạn đã thao tác, giống khi bạn tự mở trang."
+
+#: client/src/unsubscribe.rs:85
+msgid "Reading the page…"
+msgstr "Đang đọc trang…"
+
+#: client/src/unsubscribe.rs:86
+msgid "ask the sender to take you off the list"
+msgstr "yêu cầu người gửi xóa bạn khỏi danh sách"
+
+#: client/src/unsubscribe.rs:88
+msgid "send this request from {address}"
+msgstr "gửi yêu cầu này từ {address}"
+
+#: client/src/unsubscribe.rs:117
+msgid "To: {address}"
+msgstr "Đến: {address}"
+
+#: client/src/unsubscribe.rs:128
+msgid "nothing: the page says you are off the list already"
+msgstr "không làm gì: trang báo bạn đã rời danh sách"
+
+#: client/src/unsubscribe.rs:129
+msgid "open the page in the browser"
+msgstr "mở trang trong trình duyệt"
+
+#: client/src/unsubscribe.rs:142
+msgid "press “{button}” on {site} with {address}, all emails"
+msgstr "nhấn “{button}” trên {site} với {address}, cho mọi email"
+
+#: client/src/unsubscribe.rs:146
+msgid "press “{button}” on {site} with {address}"
+msgstr "nhấn “{button}” trên {site} với {address}"
+
+#: client/src/unsubscribe.rs:149
+msgid "press “{button}” on {site}, all emails"
+msgstr "nhấn “{button}” trên {site}, cho mọi email"
+
+#: client/src/unsubscribe.rs:150
+msgid "press “{button}” on {site}"
+msgstr "nhấn “{button}” trên {site}"
+
+#: client/src/unsubscribe.rs:159
+msgid "Unsubscribed from {sender}"
+msgstr "Đã hủy đăng ký từ {sender}"
+
+#: client/src/unsubscribe.rs:160
+msgid "Sent, but the page did not say it worked"
+msgstr "Đã gửi nhưng trang không xác nhận thành công"
+
+#: client/src/unsubscribe.rs:161
+msgid "The page needs you to finish it"
+msgstr "Trang cần bạn hoàn tất"
+
+#: client/src/unsubscribe.rs:163
+msgid "Could not unsubscribe from {sender}: {reason}"
+msgstr "Không thể hủy đăng ký từ {sender}: {reason}"
+
+#: client/src/unsubscribe_page.rs:171
+msgid "the page took longer than 20 seconds"
+msgstr "trang mất hơn 20 giây"
+
+#: client/src/unsubscribe_page.rs:173
+msgid "the page did not load: {reason}"
+msgstr "trang không tải được: {reason}"
+
+#: client/src/unsubscribe_page.rs:177
+msgid "the page could not be read: {reason}"
+msgstr "không thể đọc trang: {reason}"
+
+#: client/src/unsubscribe_page.rs:180
+msgid "the page changed while it was waiting to be asked"
+msgstr "trang thay đổi trong lúc chờ yêu cầu"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

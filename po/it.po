@@ -257,1119 +257,9 @@ msgstr ""
 "Impossibile raggiungere GitHub per verificare la disponibilità di "
 "aggiornamenti"
 
-#: app/src/assistant/mod.rs:121
-msgid "The assistant is off. Choose a model in Preferences."
-msgstr "L'assistente è disattivato. Scegli un modello nelle Preferenze."
-
-#: app/src/assistant/mod.rs:123
-msgid "Translation has no model. Choose one in Preferences, on the AI page."
-msgstr ""
-"Nessun modello per la traduzione. Scegline uno nelle Preferenze, nella "
-"pagina IA."
-
-#: app/src/assistant/mod.rs:126
-msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
-msgstr ""
-"Nessun modello per l'annullamento delle iscrizioni. Scegline uno nelle "
-"Preferenze, nella pagina IA."
-
-#: app/src/assistant/mod.rs:132
-msgid "Choose a model for the local server in Preferences."
-msgstr "Scegli un modello per il server locale nelle Preferenze."
-
-#: app/src/assistant/mod.rs:144
-msgid "Add an Anthropic API key in Preferences."
-msgstr "Aggiungi una chiave API Anthropic nelle Preferenze."
-
-#: app/src/assistant/mod.rs:151
-msgid "Claude Code is not installed. Install it and sign in, then try again."
-msgstr "Claude Code non è installato. Installalo e accedi, poi riprova."
-
-#: app/src/assistant/mod.rs:225
-msgid "Summarize this conversation"
-msgstr "Riassumi questa conversazione"
-
-#: app/src/assistant/mod.rs:226
-msgid "Explain this conversation"
-msgstr "Spiega questa conversazione"
-
-#: app/src/assistant/mod.rs:259
-msgid "Wait for the conversation to finish loading, then try again."
-msgstr "Attendi che la conversazione sia completamente caricata, poi riprova."
-
-#: app/src/assistant/mod.rs:284
-msgid "This message's headers are too large to analyze."
-msgstr ""
-"Le intestazioni di questo messaggio sono troppo grandi per essere analizzate."
-
-#: app/src/assistant/mod.rs:294
-msgid "Open a conversation first."
-msgstr "Apri prima una conversazione."
-
-#: app/src/assistant/run.rs:1104
-msgid "Move {count} conversation to the Trash?"
-msgid_plural "Move {count} conversations to the Trash?"
-msgstr[0] "Spostare {count} conversazione nel Cestino?"
-msgstr[1] "Spostare {count} conversazioni nel Cestino?"
-
-#: app/src/assistant/run.rs:1274
-msgid ""
-"Don't Allow labels only the mail in accounts that have the label already."
-msgstr ""
-"Non consentire applica l'etichetta solo alla posta degli account in cui "
-"esiste già."
-
-#: app/src/assistant/run.rs:1311
-msgid "Block {address}? Their future mail goes straight to the Trash."
-msgstr ""
-"Bloccare {address}? La sua posta futura andrà direttamente nel Cestino."
-
-#: app/src/assistant/run.rs:1393 app/src/assistant/run/calendar.rs:233
-#: app/src/assistant/run/calendar.rs:852
-msgid "%a %-d %b"
-msgstr "%a %-d %b"
-
-#: app/src/assistant/run.rs:1399
-msgid " from {first} to {last}"
-msgstr " dal {first} al {last}"
-
-#: app/src/assistant/run.rs:1402
-msgid " until {last}"
-msgstr " fino al {last}"
-
-#: app/src/assistant/run.rs:1403
-msgid " from {first}"
-msgstr " dal {first}"
-
-#: app/src/assistant/run.rs:1409
-msgid ""
-"Turn on the automatic reply for {account}{dates}?\n"
-"\n"
-"“{subject}”\n"
-"{body}"
-msgstr ""
-"Attivare la risposta automatica per {account}{dates}?\n"
-"\n"
-"«{subject}»\n"
-"{body}"
-
-#: app/src/assistant/run.rs:1420
-msgid "Turn off the automatic reply for {account}?"
-msgstr "Disattivare la risposta automatica per {account}?"
-
-#: app/src/assistant/run.rs:1522
-msgid "Create a rule for {account}: {when} → {then}?"
-msgstr "Creare una regola per {account}: {when} → {then}?"
-
-#: app/src/assistant/run.rs:1565
-msgid "Delete a rule from {account}?"
-msgstr "Eliminare una regola da {account}?"
-
-#: app/src/assistant/run.rs:1616
-msgid "Load remote images from every sender?"
-msgstr "Caricare le immagini remote di tutti i mittenti?"
-
-#: app/src/assistant/run.rs:1617 app/src/assistant/run/manage.rs:654
-msgid "Loading a remote image tells the sender when you opened their mail."
-msgstr ""
-"Il caricamento di un'immagine remota comunica al mittente quando hai aperto "
-"la sua posta."
-
-#: app/src/assistant/run.rs:1624
-msgid "Change the setting {name} to {value}?"
-msgstr "Cambiare l'impostazione {name} in {value}?"
-
-#: app/src/assistant/run.rs:1653
-msgid "Remove your signature for {account}?"
-msgstr "Rimuovere la tua firma per {account}?"
-
-#: app/src/assistant/run.rs:1657
-msgid ""
-"Change your signature for {account} to:\n"
-"\n"
-"{text}"
-msgstr ""
-"Cambiare la tua firma per {account} in:\n"
-"\n"
-"{text}"
-
-#: app/src/assistant/run.rs:1804
-msgid ""
-"Hide My Email needs masked addresses or labels, and {provider} offers "
-"neither on this account."
-msgstr ""
-"Nascondi la mia email richiede indirizzi mascherati o etichette e {provider} "
-"non offre nessuno dei due per questo account."
-
-#: app/src/assistant/run.rs:1872
-msgid "Turn off {address}? Mail sent to it will go to the Trash."
-msgstr ""
-"Disattivare {address}? La posta inviata a questo indirizzo andrà nel Cestino."
-
-#: app/src/assistant/run.rs:1876
-msgid "Turn {address} back on? Mail sent to it will arrive again."
-msgstr ""
-"Riattivare {address}? La posta inviata a questo indirizzo arriverà di nuovo."
-
-#: app/src/assistant/run.rs:1985
-msgid ""
-"Move mail from {sender} to {category} in {account}, and send their future "
-"mail there too?"
-msgstr ""
-"Spostare la posta di {sender} in {category} in {account} e inviarvi anche la "
-"sua posta futura?"
-
-#: app/src/assistant/run.rs:1997
-msgid ""
-"Move mail from {sender} to {category} in {account}, and add a {provider} "
-"rule for their future mail?"
-msgstr ""
-"Spostare la posta di {sender} in {category} in {account} e aggiungere una "
-"regola {provider} per la sua posta futura?"
-
-#: app/src/assistant/run/calendar.rs:239 app/src/assistant/run/calendar.rs:856
-msgid "%a %-d %b %H:%M"
-msgstr "%a %-d %b %H:%M"
-
-#: app/src/assistant/run/calendar.rs:252 app/src/assistant/run/calendar.rs:256
-#: app/src/assistant/run/calendar.rs:260
-msgid "{first} to {last}"
-msgstr "Da {first} a {last}"
-
-#: app/src/assistant/run/calendar.rs:594
-msgid "Add “{title}” to the calendar “{calendar}” for {account}, {when}?"
-msgstr "Aggiungere «{title}» al calendario «{calendar}» di {account}, {when}?"
-
-#: app/src/assistant/run/calendar.rs:603
-msgid "Add “{title}” to the calendar for {account}, {when}?"
-msgstr "Aggiungere «{title}» al calendario di {account}, {when}?"
-
-#: app/src/assistant/run/calendar.rs:614
-msgid "Guests get an invitation: {guests}."
-msgstr "Gli invitati riceveranno un invito: {guests}."
-
-#: app/src/assistant/run/calendar.rs:668
-msgid "Title: {value}"
-msgstr "Titolo: {value}"
-
-#: app/src/assistant/run/calendar.rs:671
-msgid "Starts: {value}"
-msgstr "Inizio: {value}"
-
-#: app/src/assistant/run/calendar.rs:674
-msgid "Ends: {value}"
-msgstr "Fine: {value}"
-
-#: app/src/assistant/run/calendar.rs:677
-msgid "Where: {value}"
-msgstr "Luogo: {value}"
-
-#: app/src/assistant/run/calendar.rs:680
-msgid "Guests: {value}"
-msgstr "Invitati: {value}"
-
-#: app/src/assistant/run/calendar.rs:684
-msgid "Description: {value}"
-msgstr "Descrizione: {value}"
-
-#: app/src/assistant/run/calendar.rs:689
-msgid "Change “{title}” on the calendar for {account}?"
-msgstr "Modificare «{title}» nel calendario di {account}?"
-
-#: app/src/assistant/run/calendar.rs:693
-msgid "Change an event on the calendar for {account}?"
-msgstr "Modificare un evento nel calendario di {account}?"
-
-#: app/src/assistant/run/calendar.rs:722
-msgid "Delete “{title}” from the calendar for {account}?"
-msgstr "Eliminare «{title}» dal calendario di {account}?"
-
-#: app/src/assistant/run/calendar.rs:726
-msgid "Delete an event from the calendar for {account}?"
-msgstr "Eliminare un evento dal calendario di {account}?"
-
-#: app/src/assistant/run/calendar.rs:756
-msgid "The new guests get their invitation, and the others get an update."
-msgstr "I nuovi invitati riceveranno un invito e gli altri un aggiornamento."
-
-#: app/src/assistant/run/calendar.rs:758 app/src/assistant/run/calendar.rs:760
-msgid "Its guests are told."
-msgstr "Gli invitati riceveranno una notifica."
-
-#: app/src/assistant/run/calendar.rs:789
-msgid "Answer {answer} to “{title}”?"
-msgstr "Rispondere {answer} a «{title}»?"
-
-#: app/src/assistant/run/catalog.rs:258
-msgid "Looking at the screen"
-msgstr "Lettura dello schermo"
-
-#: app/src/assistant/run/catalog.rs:266
-msgid "Reading a mailbox"
-msgstr "Lettura di una casella di posta"
-
-#: app/src/assistant/run/catalog.rs:284
-msgid "Searching mail"
-msgstr "Ricerca nella posta"
-
-#: app/src/assistant/run/catalog.rs:298
-msgid "Reading a conversation"
-msgstr "Lettura di una conversazione"
-
-#: app/src/assistant/run/catalog.rs:311
-msgid "Organizing mail"
-msgstr "Organizzazione della posta"
-
-#: app/src/assistant/run/catalog.rs:326
-msgid "Changing labels"
-msgstr "Modifica delle etichette"
-
-#: app/src/assistant/run/catalog.rs:341
-msgid "Setting reminders"
-msgstr "Impostazione dei promemoria"
-
-#: app/src/assistant/run/catalog.rs:355
-msgid "Writing a draft"
-msgstr "Scrittura di una bozza"
-
-#: app/src/assistant/run/catalog.rs:363
-msgid "Sending mail"
-msgstr "Invio della posta"
-
-#: app/src/assistant/run/catalog.rs:371
-msgid "Reading drafts"
-msgstr "Lettura delle bozze"
-
-#: app/src/assistant/run/catalog.rs:379
-msgid "Changing a draft"
-msgstr "Modifica di una bozza"
-
-#: app/src/assistant/run/catalog.rs:401
-msgid "Deleting a draft"
-msgstr "Eliminazione di una bozza"
-
-#: app/src/assistant/run/catalog.rs:414
-msgid "Blocking a sender"
-msgstr "Blocco di un mittente"
-
-#: app/src/assistant/run/catalog.rs:427
-msgid "Checking the automatic reply"
-msgstr "Controllo della risposta automatica"
-
-#: app/src/assistant/run/catalog.rs:435
-msgid "Setting the automatic reply"
-msgstr "Impostazione della risposta automatica"
-
-#: app/src/assistant/run/catalog.rs:453
-msgid "Reading rules"
-msgstr "Lettura delle regole"
-
-#: app/src/assistant/run/catalog.rs:461
-msgid "Creating a rule"
-msgstr "Creazione di una regola"
-
-#: app/src/assistant/run/catalog.rs:485
-msgid "Deleting a rule"
-msgstr "Eliminazione di una regola"
-
-#: app/src/assistant/run/catalog.rs:493
-msgid "Creating a label"
-msgstr "Creazione di un'etichetta"
-
-#: app/src/assistant/run/catalog.rs:501
-msgid "Renaming a label"
-msgstr "Rinomina di un'etichetta"
-
-#: app/src/assistant/run/catalog.rs:515
-msgid "Coloring a label"
-msgstr "Cambio del colore di un'etichetta"
-
-#: app/src/assistant/run/catalog.rs:529
-msgid "Deleting a label"
-msgstr "Eliminazione di un'etichetta"
-
-#: app/src/assistant/run/catalog.rs:537
-msgid "Reading smart mailboxes"
-msgstr "Lettura delle caselle smart"
-
-#: app/src/assistant/run/catalog.rs:545
-msgid "Changing a smart mailbox"
-msgstr "Modifica di una casella smart"
-
-#: app/src/assistant/run/catalog.rs:573
-msgid "Deleting a smart mailbox"
-msgstr "Eliminazione di una casella smart"
-
-#: app/src/assistant/run/catalog.rs:581
-msgid "Saving a template"
-msgstr "Salvataggio di un modello"
-
-#: app/src/assistant/run/catalog.rs:595
-msgid "Deleting a template"
-msgstr "Eliminazione di un modello"
-
-#: app/src/assistant/run/catalog.rs:603
-msgid "Adding a contact"
-msgstr "Aggiunta di un contatto"
-
-#: app/src/assistant/run/catalog.rs:619
-msgid "Changing a contact"
-msgstr "Modifica di un contatto"
-
-#: app/src/assistant/run/catalog.rs:636
-msgid "Reading who may load images"
-msgstr "Lettura dei mittenti autorizzati a caricare immagini"
-
-#: app/src/assistant/run/catalog.rs:644
-msgid "Allowing remote images"
-msgstr "Autorizzazione delle immagini remote"
-
-#: app/src/assistant/run/catalog.rs:657
-msgid "Blocking remote images"
-msgstr "Blocco delle immagini remote"
-
-#: app/src/assistant/run/catalog.rs:665
-msgid "Exporting mail"
-msgstr "Esportazione della posta"
-
-#: app/src/assistant/run/catalog.rs:679
-msgid "Reading settings"
-msgstr "Lettura delle impostazioni"
-
-#: app/src/assistant/run/catalog.rs:687
-msgid "Changing a setting"
-msgstr "Modifica di un'impostazione"
-
-#: app/src/assistant/run/catalog.rs:700
-msgid "Setting a signature"
-msgstr "Impostazione di una firma"
-
-#: app/src/assistant/run/catalog.rs:708
-msgid "Updating VIPs"
-msgstr "Aggiornamento dei VIP"
-
-#: app/src/assistant/run/catalog.rs:722
-msgid "Creating a smart mailbox"
-msgstr "Creazione di una casella smart"
-
-#: app/src/assistant/run/catalog.rs:748
-msgid "Sorting a sender"
-msgstr "Classificazione di un mittente"
-
-#: app/src/assistant/run/catalog.rs:763
-msgid "Dismissing a follow-up"
-msgstr "Chiusura di un sollecito"
-
-#: app/src/assistant/run/catalog.rs:771
-msgid "Reading hidden addresses"
-msgstr "Lettura degli indirizzi nascosti"
-
-#: app/src/assistant/run/catalog.rs:779
-msgid "Making a hidden address"
-msgstr "Creazione di un indirizzo nascosto"
-
-#: app/src/assistant/run/catalog.rs:793
-msgid "Changing a hidden address"
-msgstr "Modifica di un indirizzo nascosto"
-
-#: app/src/assistant/run/catalog.rs:801
-msgid "Opening a conversation"
-msgstr "Apertura di una conversazione"
-
-#: app/src/assistant/run/catalog.rs:809
-msgid "Muting conversations"
-msgstr "Disattivazione delle notifiche delle conversazioni"
-
-#: app/src/assistant/run/catalog.rs:823
-msgid "Deleting mail forever"
-msgstr "Eliminazione definitiva della posta"
-
-#: app/src/assistant/run/catalog.rs:831
-msgid "Scheduling a message"
-msgstr "Programmazione di un messaggio"
-
-#: app/src/assistant/run/catalog.rs:853
-msgid "Sending a waiting message"
-msgstr "Invio di un messaggio in attesa"
-
-#: app/src/assistant/run/catalog.rs:861
-msgid "Canceling a scheduled message"
-msgstr "Annullamento di un messaggio programmato"
-
-#: app/src/assistant/run/catalog.rs:869
-msgid "Deleting from the Outbox"
-msgstr "Eliminazione da Posta in uscita"
-
-#: app/src/assistant/run/catalog.rs:877
-msgid "Changing when a message goes"
-msgstr "Modifica dell'orario di invio di un messaggio"
-
-#: app/src/assistant/run/catalog.rs:890
-msgid "Reading reminders"
-msgstr "Lettura dei promemoria"
-
-#: app/src/assistant/run/catalog.rs:898
-msgid "Canceling a reminder"
-msgstr "Annullamento di un promemoria"
-
-#: app/src/assistant/run/catalog.rs:906
-msgid "Changing a reminder"
-msgstr "Modifica di un promemoria"
-
-#: app/src/assistant/run/catalog.rs:919
-msgid "Unmuting conversations"
-msgstr "Riattivazione delle notifiche delle conversazioni"
-
-#: app/src/assistant/run/catalog.rs:927
-msgid "Undoing the last change"
-msgstr "Annullamento dell'ultima modifica"
-
-#: app/src/assistant/run/catalog.rs:935
-msgid "Reading templates"
-msgstr "Lettura dei modelli"
-
-#: app/src/assistant/run/catalog.rs:943
-msgid "Writing from a template"
-msgstr "Scrittura da un modello"
-
-#: app/src/assistant/run/catalog.rs:958
-msgid "Finding your newsletters"
-msgstr "Ricerca delle tue newsletter"
-
-#: app/src/assistant/run/catalog.rs:971
-msgid "Unsubscribing"
-msgstr "Annullamento dell'iscrizione"
-
-#: app/src/assistant/run/catalog.rs:1002
-msgid "Reading an attachment"
-msgstr "Lettura di un allegato"
-
-#: app/src/assistant/run/catalog.rs:1016
-msgid "Looking up a contact"
-msgstr "Ricerca di un contatto"
-
-#: app/src/assistant/run/catalog.rs:1024
-msgid "Reading the calendar"
-msgstr "Lettura del calendario"
-
-#: app/src/assistant/run/catalog.rs:1038
-msgid "Finding free time"
-msgstr "Ricerca del tempo libero"
-
-#: app/src/assistant/run/catalog.rs:1056
-msgid "Listing the calendars"
-msgstr "Elenco dei calendari"
-
-#: app/src/assistant/run/catalog.rs:1064
-msgid "Adding an event"
-msgstr "Aggiunta di un evento"
-
-#: app/src/assistant/run/catalog.rs:1083
-msgid "Changing an event"
-msgstr "Modifica di un evento"
-
-#: app/src/assistant/run/catalog.rs:1103
-msgid "Deleting an event"
-msgstr "Eliminazione di un evento"
-
-#: app/src/assistant/run/catalog.rs:1117
-msgid "Answering an invitation"
-msgstr "Risposta a un invito"
-
-#: app/src/assistant/run/catalog.rs:1163 app/src/assistant/turn.rs:287
-msgid "Working"
-msgstr "Operazione in corso"
-
-#: app/src/assistant/run/mail.rs:271
-msgid "Send “{subject}” to {recipients} {when}?"
-msgstr "Inviare «{subject}» a {recipients} {when}?"
-
-#: app/src/assistant/run/mail.rs:432
-msgid "Each account's server"
-msgstr "Il server di ciascun account"
-
-#: app/src/assistant/run/mail.rs:435
-msgid "Delete {count} conversation forever? {provider} cannot bring it back."
-msgid_plural ""
-"Delete {count} conversations forever? {provider} cannot bring them back."
-msgstr[0] ""
-"Eliminare definitivamente {count} conversazione? {provider} non potrà "
-"recuperarla."
-msgstr[1] ""
-"Eliminare definitivamente {count} conversazioni? {provider} non potrà "
-"recuperarle."
-
-#: app/src/assistant/run/manage.rs:127
-msgid "Name: {name}"
-msgstr "Nome: {name}"
-
-#: app/src/assistant/run/manage.rs:131
-msgid "Addresses: {addresses}"
-msgstr "Indirizzi: {addresses}"
-
-#: app/src/assistant/run/manage.rs:137
-msgid "Phones: {phones}"
-msgstr "Telefoni: {phones}"
-
-#: app/src/assistant/run/manage.rs:143
-msgid "Organization: {organisation}"
-msgstr "Organizzazione: {organisation}"
-
-#: app/src/assistant/run/manage.rs:234
-msgid ""
-"Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
-"move along."
-msgstr ""
-"Rinominare l'etichetta «{label}» in {account} in «{name}»? Le etichette "
-"annidate verranno spostate insieme ad essa."
-
-#: app/src/assistant/run/manage.rs:269
-msgid "Color the label “{label}” in {account} {color}?"
-msgstr "Assegnare il colore {color} all'etichetta «{label}» in {account}?"
-
-#: app/src/assistant/run/manage.rs:309
-msgid ""
-"Delete the label “{label}” from {account}? {count} conversation carries it. "
-"The mail stays in the account, without the label."
-msgid_plural ""
-"Delete the label “{label}” from {account}? {count} conversations carry it. "
-"The mail stays in the account, without the label."
-msgstr[0] ""
-"Eliminare l'etichetta «{label}» da {account}? La usa {count} conversazione. "
-"La posta rimane nell'account, senza l'etichetta."
-msgstr[1] ""
-"Eliminare l'etichetta «{label}» da {account}? La usano {count} "
-"conversazioni. La posta rimane nell'account, senza l'etichetta."
-
-#: app/src/assistant/run/manage.rs:320
-msgid ""
-"Delete the label “{label}” from {account}? {count} conversation carries it. "
-"The mail stays in {provider}, without the label."
-msgid_plural ""
-"Delete the label “{label}” from {account}? {count} conversations carry it. "
-"The mail stays in {provider}, without the label."
-msgstr[0] ""
-"Eliminare l'etichetta «{label}» da {account}? La usa {count} conversazione. "
-"La posta rimane su {provider}, senza l'etichetta."
-msgstr[1] ""
-"Eliminare l'etichetta «{label}» da {account}? La usano {count} "
-"conversazioni. La posta rimane su {provider}, senza l'etichetta."
-
-#: app/src/assistant/run/manage.rs:333
-msgid ""
-"Delete the folder “{label}” from {account}? {count} conversation is in it. "
-"The mail in the folder is deleted with it."
-msgid_plural ""
-"Delete the folder “{label}” from {account}? {count} conversations are in it. "
-"The mail in the folder is deleted with it."
-msgstr[0] ""
-"Eliminare la cartella «{label}» da {account}? Contiene {count} "
-"conversazione. Verrà eliminata anche la posta nella cartella."
-msgstr[1] ""
-"Eliminare la cartella «{label}» da {account}? Contiene {count} "
-"conversazioni. Verrà eliminata anche la posta nella cartella."
-
-#: app/src/assistant/run/manage.rs:407
-msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
-msgstr "Eliminare la casella smart «{name}»? La posta che elenca rimane dov'è."
-
-#: app/src/assistant/run/manage.rs:468
-msgid "Replace the template “{name}” with this one? The saved one is lost."
-msgstr "Sostituire il modello «{name}» con questo? Quello salvato andrà perso."
-
-#: app/src/assistant/run/manage.rs:472
-msgid "Save a template called “{name}”?"
-msgstr "Salvare un modello chiamato «{name}»?"
-
-#: app/src/assistant/run/manage.rs:510
-msgid "Delete the template “{name}”?"
-msgstr "Eliminare il modello «{name}»?"
-
-#: app/src/assistant/run/manage.rs:541
-msgid "Add {contact} to the contacts of {account}?"
-msgstr "Aggiungere {contact} ai contatti di {account}?"
-
-#: app/src/assistant/run/manage.rs:585
-msgid "this contact"
-msgstr "questo contatto"
-
-#: app/src/assistant/run/manage.rs:597
-msgid "Change {contact} in the contacts of {account}?"
-msgstr "Modificare {contact} nei contatti di {account}?"
-
-#: app/src/assistant/run/manage.rs:644
-msgid "Always load images from anyone at {domain}?"
-msgstr "Caricare sempre le immagini da chiunque su {domain}?"
-
-#: app/src/assistant/run/manage.rs:648
-msgid "Always load images from {sender}?"
-msgstr "Caricare sempre le immagini da {sender}?"
-
-#: app/src/assistant/run/manage.rs:679
-msgid "Stop loading images from {sender}?"
-msgstr "Smettere di caricare le immagini da {sender}?"
-
-#: app/src/assistant/run/manage.rs:714
-msgid "Export {what} to {file}?"
-msgstr "Esportare {what} in {file}?"
-
-#: app/src/assistant/run/manage.rs:720
-msgid "A file with that name is there already, and exporting replaces it."
-msgstr "Esiste già un file con quel nome e l'esportazione lo sostituirà."
-
-#: app/src/assistant/run/manage.rs:768
-msgid "{count} conversation"
-msgid_plural "{count} conversations"
-msgstr[0] "{count} conversazione"
-msgstr[1] "{count} conversazioni"
-
-#: app/src/assistant/run/manage.rs:800
-msgid "the message “{subject}”"
-msgstr "il messaggio «{subject}»"
-
-#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:283
-msgid "(no subject)"
-msgstr "(nessun oggetto)"
-
-#: app/src/assistant/run/queue.rs:135
-msgid "Send “{subject}” now?"
-msgstr "Inviare «{subject}» ora?"
-
-#: app/src/assistant/run/queue.rs:138
-msgid "Send {count} waiting message now?"
-msgid_plural "Send {count} waiting messages now?"
-msgstr[0] "Inviare ora {count} messaggio in attesa?"
-msgstr[1] "Inviare ora {count} messaggi in attesa?"
-
-#: app/src/assistant/run/queue.rs:192
-msgid "Cancel sending “{subject}”? It goes back to Drafts."
-msgstr "Annullare l'invio di «{subject}»? Tornerà nelle Bozze."
-
-#: app/src/assistant/run/queue.rs:198
-msgid "Cancel {count} scheduled message? It goes back to Drafts."
-msgid_plural "Cancel {count} scheduled messages? They go back to Drafts."
-msgstr[0] "Annullare {count} messaggio programmato? Tornerà nelle Bozze."
-msgstr[1] "Annullare {count} messaggi programmati? Torneranno nelle Bozze."
-
-#: app/src/assistant/run/queue.rs:255
-msgid "Delete “{subject}” from the Outbox? It will not be sent."
-msgstr "Eliminare «{subject}» da Posta in uscita? Non verrà inviato."
-
-#: app/src/assistant/run/queue.rs:261
-msgid "Delete {count} message from the Outbox? It will not be sent."
-msgid_plural "Delete {count} messages from the Outbox? They will not be sent."
-msgstr[0] "Eliminare {count} messaggio da Posta in uscita? Non verrà inviato."
-msgstr[1] ""
-"Eliminare {count} messaggi da Posta in uscita? Non verranno inviati."
-
-#: app/src/assistant/run/queue.rs:293
-msgid "Send “{subject}” {when} instead?"
-msgstr "Inviare invece «{subject}» {when}?"
-
-#: app/src/assistant/run/queue.rs:299
-msgid "Send {count} scheduled message {when} instead?"
-msgid_plural "Send {count} scheduled messages {when} instead?"
-msgstr[0] "Inviare invece {count} messaggio programmato {when}?"
-msgstr[1] "Inviare invece {count} messaggi programmati {when}?"
-
-#: app/src/assistant/run/queue.rs:377
-msgid "Cancel the reminder on “{subject}” and put it back in the Inbox?"
-msgstr ""
-"Annullare il promemoria per «{subject}» e riportarlo in Posta in arrivo?"
-
-#: app/src/assistant/run/queue.rs:383
-msgid "Cancel {count} reminder and put its conversation back in the Inbox?"
-msgid_plural ""
-"Cancel {count} reminders and put their conversations back in the Inbox?"
-msgstr[0] ""
-"Annullare {count} promemoria e riportare la sua conversazione in Posta in "
-"arrivo?"
-msgstr[1] ""
-"Annullare {count} promemoria e riportare le loro conversazioni in Posta in "
-"arrivo?"
-
-#: app/src/assistant/run/queue.rs:417
-msgid "Bring “{subject}” back {when} instead?"
-msgstr "Riportare invece «{subject}» {when}?"
-
-#: app/src/assistant/run/queue.rs:423
-msgid "Bring {count} conversation back {when} instead?"
-msgid_plural "Bring {count} conversations back {when} instead?"
-msgstr[0] "Riportare invece {count} conversazione {when}?"
-msgstr[1] "Riportare invece {count} conversazioni {when}?"
-
-#: app/src/assistant/run/queue.rs:458
-msgid "Undo “{action}”?"
-msgstr "Annullare «{action}»?"
-
-#: app/src/assistant/run/unsubscribe.rs:394
-msgid "this list"
-msgstr "questo elenco"
-
-#: app/src/assistant/run/writing.rs:296
-msgid "Signed with {standard}"
-msgstr "Firmato con {standard}"
-
-#: app/src/assistant/run/writing.rs:297
-msgid "Encrypted with {standard}"
-msgstr "Crittografato con {standard}"
-
-#: app/src/assistant/run/writing.rs:298
-msgid "Signed and encrypted with {standard}"
-msgstr "Firmato e crittografato con {standard}"
-
-#: app/src/assistant/run/writing.rs:310
-msgid "Blind copy to {recipients}"
-msgstr "Copia nascosta a {recipients}"
-
-#: app/src/assistant/run/writing.rs:316
-msgid "Forwards “{subject}” from {sender}"
-msgstr "Inoltra «{subject}» di {sender}"
-
-#: app/src/assistant/run/writing.rs:326 app/src/assistant/run/writing.rs:1063
-msgid "Attached: {files}"
-msgstr "Allegati: {files}"
-
-#: app/src/assistant/run/writing.rs:342
-msgid "From this computer: {files}"
-msgstr "Da questo computer: {files}"
-
-#: app/src/assistant/run/writing.rs:374
-msgid "Put a file from this computer in a draft?"
-msgid_plural "Put {count} files from this computer in a draft?"
-msgstr[0] "Inserire un file da questo computer in una bozza?"
-msgstr[1] "Inserire {count} file da questo computer in una bozza?"
-
-#: app/src/assistant/run/writing.rs:406
-msgid "Send “{subject}” to {recipients}?"
-msgstr "Inviare «{subject}» a {recipients}?"
-
-#: app/src/assistant/run/writing.rs:876
-msgid "Change the draft “{subject}”?"
-msgstr "Modificare la bozza «{subject}»?"
-
-#: app/src/assistant/run/writing.rs:1031
-msgid "nobody"
-msgstr "nessuno"
-
-#: app/src/assistant/run/writing.rs:1037
-msgid "To: {recipients}"
-msgstr "A: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1040
-msgid "Cc: {recipients}"
-msgstr "Cc: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1043
-msgid "Bcc: {recipients}"
-msgstr "Ccn: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1047
-msgid "Subject: {subject}"
-msgstr "Oggetto: {subject}"
-
-#: app/src/assistant/run/writing.rs:1052
-msgid "New text in place of the old"
-msgstr "Nuovo testo al posto del precedente"
-
-#: app/src/assistant/run/writing.rs:1056
-msgid "Takes out: {files}"
-msgstr "Rimuove: {files}"
-
-#: app/src/assistant/run/writing.rs:1071
-msgid "Goes out encrypted"
-msgstr "Invio crittografato"
-
-#: app/src/assistant/run/writing.rs:1072
-msgid "Goes out unencrypted"
-msgstr "Invio non crittografato"
-
-#: app/src/assistant/run/writing.rs:1076
-msgid "Goes out signed"
-msgstr "Invio firmato"
-
-#: app/src/assistant/run/writing.rs:1077
-msgid "Goes out unsigned"
-msgstr "Invio non firmato"
-
-#: app/src/assistant/run/writing.rs:1087
-msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
-msgstr "Eliminare la bozza «{subject}»? {provider} non potrà recuperarla."
-
-#: app/src/assistant/sources/mcp/mod.rs:154
-msgid "Run {tool} on the MCP server {server}?"
-msgstr "Eseguire {tool} sul server MCP {server}?"
-
-#: app/src/assistant/sources/skills/mod.rs:59
-msgid "Penguin Mail"
-msgstr "Penguin Mail"
-
-#: app/src/assistant/sources/skills/mod.rs:60
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: app/src/assistant/sources/skills/sandbox/unix.rs:185
-msgid ""
-"Skill scripts need bubblewrap, which is not installed. Install the "
-"bubblewrap package to run them."
-msgstr ""
-"Gli script delle abilità richiedono bubblewrap, che non è installato. "
-"Installa il pacchetto bubblewrap per eseguirli."
-
-#: app/src/assistant/sources/skills/sandbox/unix.rs:204
-#: app/src/assistant/sources/skills/sandbox/unix.rs:210
-msgid ""
-"Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
-msgstr ""
-"Impossibile eseguire gli script delle abilità: bubblewrap non ha potuto "
-"avviare un ambiente isolato ({reason})."
-
-#: app/src/assistant/sources/skills/sandbox/windows.rs:582
-msgid ""
-"Skill scripts need busybox for Windows, which is not installed. Install it "
-"next to the app or set the PENGUIN_MAIL_BUSYBOX variable to it."
-msgstr ""
-"Gli script delle abilità richiedono busybox per Windows, che non è "
-"installato. Mettilo accanto all’app o imposta la variabile "
-"PENGUIN_MAIL_BUSYBOX su di esso."
-
-#: app/src/assistant/sources/skills/sandbox/windows.rs:592
-#: app/src/assistant/sources/skills/sandbox/windows.rs:607
-#: app/src/assistant/sources/skills/sandbox/windows.rs:611
-msgid "Skill scripts cannot run: the sandbox failed to start ({reason})."
-msgstr ""
-"Impossibile eseguire gli script delle abilità: l’ambiente isolato non è "
-"potuto partire ({reason})."
-
-#: app/src/assistant/sources/skills/shell.rs:187
-msgid "It can reach the internet."
-msgstr "Può accedere a Internet."
-
-#: app/src/assistant/sources/skills/shell.rs:189
-msgid "It cannot reach the internet."
-msgstr "Non può accedere a Internet."
-
-#: app/src/assistant/sources/skills/shell.rs:192
-msgid ""
-"Standard input:\n"
-"{stdin}"
-msgstr ""
-"Input standard:\n"
-"{stdin}"
-
-#: app/src/assistant/sources/skills/shell.rs:193
-msgid "No standard input."
-msgstr "Nessun input standard."
-
-#: app/src/assistant/sources/skills/shell.rs:197
-msgid ""
-"Run this command for the skill {skill}?\n"
-"\n"
-"{command}\n"
-"\n"
-"{stdin}\n"
-"\n"
-"It runs in a sandbox with no access to your mail or home folder. {network} "
-"Always Allow covers this exact command and standard input only."
-msgstr ""
-"Eseguire questo comando per l'abilità {skill}?\n"
-"\n"
-"{command}\n"
-"\n"
-"{stdin}\n"
-"\n"
-"Viene eseguito in un ambiente isolato senza accesso alla posta o alla "
-"cartella personale. {network} Consenti sempre vale solo per questo comando e "
-"questo input standard esatti."
-
-#: app/src/assistant/sources/web.rs:78
-msgid "Add a Brave Search API key."
-msgstr "Aggiungi una chiave API Brave Search."
-
-#: app/src/assistant/sources/web.rs:80
-msgid "Enter the address of a SearXNG server."
-msgstr "Inserisci l'indirizzo di un server SearXNG."
-
-#: app/src/assistant/sources/web.rs:90
-msgid "Choose Brave Search or SearXNG for a local model to search with."
-msgstr "Scegli Brave Search o SearXNG per le ricerche del modello locale."
-
-#: app/src/assistant/sources/web.rs:354
-msgid ""
-"Open this web page?\n"
-"\n"
-"{address}\n"
-"\n"
-"The site receives the whole address, including anything after a question "
-"mark. Always Allow covers this exact address only."
-msgstr ""
-"Aprire questa pagina web?\n"
-"\n"
-"{address}\n"
-"\n"
-"Il sito riceve l'indirizzo completo, incluso ciò che segue un punto "
-"interrogativo. Consenti sempre vale solo per questo esatto indirizzo."
-
-#: app/src/assistant/sources/web.rs:468
-msgid "Keenable refused the API key."
-msgstr "Keenable ha rifiutato la chiave API."
-
-#: app/src/assistant/turn.rs:57
-msgid "Waiting for the model…"
-msgstr "In attesa del modello…"
-
-#: app/src/assistant/turn.rs:58 app/src/assistant/turn.rs:259
-msgid "Thinking…"
-msgstr "Riflessione in corso…"
-
-#: app/src/assistant/turn.rs:59
-msgid "{activity}…"
-msgstr "{activity}…"
-
-#: app/src/assistant/turn.rs:60
-msgid "Waiting for your answer…"
-msgstr "In attesa della tua risposta…"
-
-#: app/src/assistant/turn.rs:61
-msgid "Writing…"
-msgstr "Scrittura in corso…"
-
-#: app/src/assistant/turn.rs:264
-msgid "Thought for {count} second"
-msgid_plural "Thought for {count} seconds"
-msgstr[0] "Riflessione durata {count} secondo"
-msgstr[1] "Riflessione durata {count} secondi"
-
-#. The app's own web tools, Anthropic's, and Claude Code's.
-#: app/src/assistant/turn.rs:282
-msgid "Searching the web"
-msgstr "Ricerca sul web"
-
-#: app/src/assistant/turn.rs:283
-msgid "Reading a web page"
-msgstr "Lettura di una pagina web"
-
-#: app/src/assistant/turn.rs:284
-msgid "Reading a skill"
-msgstr "Lettura di un'abilità"
-
-#: app/src/assistant/turn.rs:285
-msgid "Reading a skill's file"
-msgstr "Lettura di un file di un'abilità"
-
-#: app/src/assistant/turn.rs:286
-msgid "Running a command in the sandbox"
-msgstr "Esecuzione di un comando nell'ambiente isolato"
-
-#: app/src/assistant/turn.rs:302
-msgid "Follow Up"
-msgstr "Da seguire"
-
-#: app/src/assistant/turn.rs:303
-msgid "Promotions"
-msgstr "Promozioni"
-
-#: app/src/assistant/turn.rs:304
-msgid "Inbox"
-msgstr "Posta in arrivo"
-
-#: app/src/assistant/turn.rs:305
-msgid "Sent"
-msgstr "Posta inviata"
-
-#: app/src/assistant/turn.rs:306
-msgid "Drafts"
-msgstr "Bozze"
-
-#: app/src/assistant/turn.rs:307
-msgid "Trash"
-msgstr "Cestino"
-
-#: app/src/assistant/turn.rs:308
-msgid "Junk"
-msgstr "Posta indesiderata"
-
-#: app/src/assistant/turn.rs:309
-msgid "Flagged"
-msgstr "Contrassegnata"
-
-#: app/src/assistant/turn.rs:310
-msgid "Updates"
-msgstr "Aggiornamenti"
-
-#: app/src/assistant/turn.rs:311
-msgid "Social"
-msgstr "Social"
-
-#: app/src/assistant/turn.rs:312
-msgid "Primary"
-msgstr "Principale"
-
-#: app/src/assistant/turn.rs:313
-msgid "Focused"
-msgstr "Evidenziata"
-
-#: app/src/assistant/turn.rs:314
-msgid "Other"
-msgstr "Altro"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail continua a sincronizzare senza finestre aperte"
-
-#: app/src/core.rs:236
-msgid ""
-"Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
-"mail. Stop it, then open Penguin Mail again."
-msgstr ""
-"Un'altra copia di Penguin Mail o penguin-mail-cli sync sta sincronizzando la "
-"posta. Arrestala, poi riapri Penguin Mail."
-
-#: app/src/core.rs:248
-msgid "Penguin Mail could not update its mail store, and kept the old one."
-msgstr ""
-"Penguin Mail non ha potuto aggiornare l'archivio della posta e ha conservato "
-"quello precedente."
-
-#: app/src/core.rs:1007 app/src/core.rs:1080 app/src/core.rs:1156
-#: app/src/core.rs:1285 app/src/core.rs:1299 app/src/core.rs:1364
-#: app/src/core.rs:1460 app/src/core.rs:1712
-msgid "Demo mode cannot add real accounts."
-msgstr "La modalità demo non può aggiungere account reali."
-
-#: app/src/core.rs:1025 app/src/core.rs:1736 app/src/core.rs:1777
-#: app/src/core.rs:2033
-msgid "Canceled."
-msgstr "Annullato."
-
-#: app/src/core.rs:1632 app/src/core.rs:1657
-msgid "This account keeps no password a calendar or contacts server takes."
-msgstr ""
-"Questo account non conserva una password accettata da un server di calendari "
-"o contatti."
-
-#: app/src/core.rs:1781
-msgid ""
-"Remove this account's shared mailboxes before removing its sign-in account."
-msgstr ""
-"Rimuovi le caselle condivise di questo account prima di rimuovere l'account "
-"usato per accedere."
-
-#: app/src/core.rs:1959 app/src/core.rs:2059
-msgid "The demo cannot switch accounts."
-msgstr "La demo non può cambiare account."
-
-#: app/src/core.rs:2013
-msgid "The demo cannot connect a calendar."
-msgstr "La demo non può collegare un calendario."
-
-#: app/src/core.rs:2079
-msgid "Gave up waiting for the browser after five minutes."
-msgstr "Attesa del browser interrotta dopo cinque minuti."
-
-#: app/src/core/goa.rs:118
-msgid "The demo cannot sign in through Online Accounts."
-msgstr "La demo non può accedere tramite Account online."
 
 #: app/src/keyring_plug.rs:70
 msgid ""
@@ -1379,7 +269,7 @@ msgstr ""
 "Penguin Mail non può salvare le credenziali finché lo snap non può accedere "
 "al portachiavi. Esegui {command} in un terminale, poi riavvia Penguin Mail."
 
-#: app/src/main.rs:75
+#: app/src/main.rs:66
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -1407,6 +297,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opzione sconosciuta {option}"
 
+#: app/src/main.rs:322 app/src/main.rs:593 app/src/ui/about.rs:57
+#: app/src/ui/window.rs:1017
+msgid "Penguin Mail"
+msgstr "Penguin Mail"
+
 #: app/src/main.rs:578
 msgid "Penguin Mail Could Not Start"
 msgstr "Impossibile avviare Penguin Mail"
@@ -1415,312 +310,17 @@ msgstr "Impossibile avviare Penguin Mail"
 msgid "Report a Problem"
 msgstr "Segnala un problema"
 
-#: app/src/own_project.rs:175
-msgid "Step {number} of 6"
-msgstr "Passaggio {number} di 6"
-
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
-#: app/src/own_project.rs:182
-msgid "Open Google Cloud, then follow the list."
-msgstr "Apri Google Cloud, poi segui l'elenco."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:188
-msgid "Your own Google project"
-msgstr "Il tuo progetto Google"
-
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
-#: app/src/own_project.rs:193
-msgid ""
-"A Google project of your own gives Penguin Mail every Gmail feature. It's "
-"free, just for you, takes about 10 minutes, and you do it once."
-msgstr ""
-"Un progetto Google tutto tuo dà a Penguin Mail ogni funzione di Gmail. È "
-"gratuito, solo per te, richiede circa 10 minuti e lo fai una volta sola."
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:197
-msgid ""
-"You'll use the Google account you want to read mail from. Penguin Mail opens "
-"each page for you and says what to click."
-msgstr ""
-"Userai l'account Google di cui vuoi leggere la posta. Penguin Mail ti apre "
-"ogni pagina e ti dice dove fare clic."
-
-#: app/src/own_project.rs:203
-msgid "Make a project"
-msgstr "Crea un progetto"
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:206
-msgid "Google keeps what Penguin Mail needs in a project of its own."
-msgstr "Google tiene ciò che serve a Penguin Mail in un progetto a parte."
-
-#: app/src/own_project.rs:210
-msgid ""
-"If Google asks you to agree to its terms first, choose your country and "
-"agree."
-msgstr ""
-"Se Google ti chiede prima di accettare i termini, scegli il tuo paese e "
-"accetta."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:213
-msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
-msgstr "In <b>Nome progetto</b>, scrivi <tt>Penguin Mail</tt>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:215
-msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
-msgstr "Lascia <b>Posizione</b> com'è e fai clic su <b>Crea</b>."
-
-#: app/src/own_project.rs:216
-msgid "Wait for the bell icon to say the project is ready."
-msgstr "Aspetta che l'icona della campanella dica che il progetto è pronto."
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/own_project.rs:222
-msgid "Turn on Gmail, Calendar and Contacts"
-msgstr "Attiva Gmail, Calendar e Contatti"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:225
-msgid "Penguin Mail reads your mail, calendar and contacts through these."
-msgstr ""
-"Tramite questi Penguin Mail legge la tua posta, il calendario e i contatti."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:230
-msgid ""
-"Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
-"and pick Penguin Mail."
-msgstr ""
-"Controlla che il progetto in alto sia <b>Penguin Mail</b>. Se non lo è, fai "
-"clic e scegli Penguin Mail."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:233
-msgid "Click <b>Next</b>, then <b>Enable</b>."
-msgstr "Fai clic su <b>Avanti</b>, poi su <b>Abilita</b>."
-
-#: app/src/own_project.rs:238
-msgid "Name the sign-in screen"
-msgstr "Dai un nome alla schermata di accesso"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:240
-msgid "Google shows this name when you sign in."
-msgstr "Google mostra questo nome quando accedi."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:243
-msgid "Click <b>Get started</b>."
-msgstr "Fai clic su <b>Inizia</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:246
-msgid ""
-"<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
-"address."
-msgstr ""
-"<b>Nome app</b>: <tt>Penguin Mail</tt>. <b>Email per l'assistenza utenti</"
-"b>: il tuo indirizzo."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:250
-msgid ""
-"<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
-"organization may see <b>Internal</b>; that also works and needs no warning "
-"screen later. Pick it if offered.)"
-msgstr ""
-"<b>Pubblico</b>: scegli <b>Esterno</b>. (Un account di lavoro o della scuola "
-"con un'organizzazione può vedere <b>Interno</b>; funziona anche quello e poi "
-"non serve la schermata di avviso. Sceglilo se compare.)"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:253
-msgid "<b>Contact information</b>: your address again."
-msgstr "<b>Dati di contatto</b>: di nuovo il tuo indirizzo."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:255
-msgid "Tick the agreement and click <b>Create</b>."
-msgstr "Seleziona l'accordo e fai clic su <b>Crea</b>."
-
-#: app/src/own_project.rs:260
-msgid "Publish it"
-msgstr "Pubblicalo"
-
-#: app/src/own_project.rs:261
-msgid "Publishing keeps you signed in."
-msgstr "Pubblicarlo ti mantiene connesso."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:265
-msgid ""
-"Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
-"b>."
-msgstr ""
-"In <b>Stato di pubblicazione</b>, fai clic su <b>Pubblica app</b>, poi su "
-"<b>Conferma</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:268
-msgid "It should now say <b>In production</b>."
-msgstr "Ora dovrebbe dire <b>In produzione</b>."
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:272
-msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
-msgstr ""
-"Se salti questo passaggio, Google ti disconnette da Penguin Mail ogni 7 "
-"giorni."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:274
-msgid "Chose Internal? Then there's nothing to do here."
-msgstr "Hai scelto Interno? Allora qui non c'è niente da fare."
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:279
-msgid "Make the key for Penguin Mail"
-msgstr "Crea la chiave per Penguin Mail"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:282
-msgid "The key lets Penguin Mail sign in through your project."
-msgstr "La chiave permette a Penguin Mail di accedere tramite il tuo progetto."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:286
-msgid "<b>Application type</b>: choose <b>Desktop app</b>."
-msgstr "<b>Tipo di applicazione</b>: scegli <b>App desktop</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:288
-msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
-msgstr "<b>Nome</b>: <tt>Penguin Mail</tt>, poi <b>Crea</b>."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:290
-msgid "On the next screen, click <b>Download JSON</b> before you close it."
-msgstr ""
-"Nella schermata successiva, fai clic su <b>Scarica JSON</b> prima di "
-"chiuderla."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:295
-msgid ""
-"Google shows this only once. If you closed it already, delete that key and "
-"make a new one."
-msgstr ""
-"Google lo mostra una sola volta. Se l'hai già chiuso, elimina quella chiave "
-"e creane una nuova."
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:301
-msgid "Give the file to Penguin Mail"
-msgstr "Dai il file a Penguin Mail"
-
-#: app/src/own_project.rs:308 app/src/ui/own_project.rs:599
-#: app/src/ui/own_project.rs:882
-msgid "Sign in with Google"
-msgstr "Accedi con Google"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:313
-msgid ""
-"Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
-"the app is your own project, and you're the only one using it. Click "
-"<b>Advanced</b>, then <b>Go to Penguin Mail (unsafe)</b>. Then tick every "
-"box so every feature works."
-msgstr ""
-"Google dirà <b>\"Google non ha verificato questa app\"</b>. È normale: l'app "
-"è il tuo progetto e la usi solo tu. Fai clic su <b>Avanzate</b>, poi su "
-"<b>Vai a Penguin Mail (non sicuro)</b>. Poi seleziona tutte le caselle "
-"perché funzioni tutto."
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:343
-msgid "Did you publish your project? If it still says Testing, go to step 4."
-msgstr "Hai pubblicato il progetto? Se dice ancora Test, vai al passaggio 4."
-
-#: app/src/own_project.rs:356
-msgid "You did not allow Penguin Mail on {provider}'s page."
-msgstr "Non hai autorizzato Penguin Mail nella pagina di {provider}."
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:366
-msgid ""
-"Google doesn't recognize this key. Make a new one and download it again."
-msgstr ""
-"Google non riconosce questa chiave. Creane una nuova e scaricala di nuovo."
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/own_project.rs:391
-msgid "Gmail is turned off in your project."
-msgstr "Gmail è disattivato nel tuo progetto."
-
-#: app/src/own_project.rs:393
-msgid "Calendar is turned off in your project."
-msgstr "Calendar è disattivato nel tuo progetto."
-
-#: app/src/own_project.rs:395
-msgid "Contacts is turned off in your project."
-msgstr "Contatti è disattivato nel tuo progetto."
-
-#: app/src/own_project.rs:397
-msgid "Drive is turned off in your project."
-msgstr "Drive è disattivato nel tuo progetto."
-
-#: app/src/own_project.rs:448
-msgid ""
-"The Google Cloud project Penguin Mail signs in with has the {service} "
-"switched off, so Google refuses before it can ask for your permission. Turn "
-"it on, wait a minute, and try again."
-msgstr ""
-"Il progetto Google Cloud con cui Penguin Mail accede ha {service} "
-"disattivato, quindi Google rifiuta prima di poter chiedere la tua "
-"autorizzazione. Attivalo, attendi un minuto e riprova."
-
-#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
-msgid "Draft not saved: {reason}"
-msgstr "Bozza non salvata: {reason}"
-
-#: app/src/protection/saving.rs:63
-msgid ""
-"Draft not saved. An encrypted message waits in Drafts encrypted to your own "
-"key, and this computer holds no key or certificate for {address}."
-msgstr ""
-"Bozza non salvata. Un messaggio crittografato rimane nelle Bozze "
-"crittografato con la tua chiave e questo computer non possiede una chiave o "
-"un certificato per {address}."
-
-#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
-#: app/src/ui/composer/mod.rs:2375
-msgid "That account is not connected."
-msgstr "Quell'account non è connesso."
-
-#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
-msgid "Could not save: {reason}"
-msgstr "Impossibile salvare: {reason}"
-
-#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3105
-#: app/src/ui/window.rs:3128
-msgid "Could not open the draft: {reason}"
-msgstr "Impossibile aprire la bozza: {reason}"
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Nessuna posta da leggere"
 
-#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2003
+#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2004
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} messaggio da leggere"
 msgstr[1] "{account}, {count} messaggi da leggere"
 
-#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2381
+#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2382
 msgid "Mark All as Read"
 msgstr "Segna tutto come letto"
 
@@ -1736,7 +336,7 @@ msgstr "Apri Penguin Mail"
 msgid "New Message"
 msgstr "Nuovo messaggio"
 
-#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2682 app/src/ui/window.rs:3869
+#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2683 app/src/ui/window.rs:3876
 msgid "Check for Mail"
 msgstr "Controlla la posta"
 
@@ -1754,7 +354,7 @@ msgstr "Novità della versione {version}"
 msgid "Check for Updates"
 msgstr "Controlla aggiornamenti"
 
-#: app/src/tray.rs:232 app/src/ui/window.rs:3891
+#: app/src/tray.rs:232 app/src/ui/window.rs:3898
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Esci"
@@ -1781,7 +381,7 @@ msgstr "Novità"
 msgid "Website"
 msgstr "Sito web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3890
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3897
 msgid "Donate"
 msgstr "Dona"
 
@@ -1789,7 +389,7 @@ msgstr "Dona"
 msgid "License"
 msgstr "Licenza"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3889
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3896
 msgid "About Penguin Mail"
 msgstr "Informazioni su Penguin Mail"
 
@@ -1838,12 +438,12 @@ msgid "The update to {version} failed"
 msgstr "L'aggiornamento alla versione {version} non è riuscito"
 
 #: app/src/ui/add_account.rs:516 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1663
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1670
 msgid "Copy Command"
 msgstr "Copia comando"
 
 #: app/src/ui/add_account.rs:526 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1670
+#: app/src/ui/window.rs:1677
 msgid "Command copied"
 msgstr "Comando copiato"
 
@@ -1944,10 +544,10 @@ msgstr "Riprova"
 #: app/src/ui/add_account.rs:947 app/src/ui/add_account.rs:4283
 #: app/src/ui/add_account.rs:4354 app/src/ui/assistant_mcp_prefs.rs:365
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
+#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
-#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2390
+#: app/src/ui/composer/mod.rs:2765 app/src/ui/composer/mod.rs:3187
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -1955,7 +555,7 @@ msgstr "Riprova"
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
 #: app/src/ui/smart_editor.rs:326 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
-#: app/src/ui/unsubscribe.rs:79 app/src/ui/unsubscribe.rs:142
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
 #: app/src/ui/window/arrange.rs:170 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
@@ -1967,7 +567,7 @@ msgstr "Annulla"
 #: app/src/ui/add_account.rs:3166 app/src/ui/add_account.rs:3256
 #: app/src/ui/add_account.rs:3713 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1607
+#: app/src/ui/window.rs:1614
 msgid "Sign In"
 msgstr "Accedi"
 
@@ -2100,7 +700,7 @@ msgstr "Non ora"
 #: app/src/ui/add_account.rs:1437 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:446 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1743
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1750
 msgid "Grant Access"
 msgstr "Concedi accesso"
 
@@ -2272,7 +872,7 @@ msgstr "Usa di nuovo il tuo progetto Google"
 
 #: app/src/ui/add_account.rs:3900 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2363
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2370
 msgid "Open Google Cloud"
 msgstr "Apri Google Cloud"
 
@@ -2342,43 +942,51 @@ msgid "Filters, aliases and the automatic reply aren't available this way."
 msgstr ""
 "Filtri, alias e risposta automatica non sono disponibili in questo modo."
 
-#: app/src/ui/assistant.rs:37
+#: app/src/ui/assistant.rs:39
+msgid "Summarize this conversation"
+msgstr "Riassumi questa conversazione"
+
+#: app/src/ui/assistant.rs:40
 msgid "What needs a reply today?"
 msgstr "A cosa devo rispondere oggi?"
 
-#: app/src/ui/assistant.rs:38
+#: app/src/ui/assistant.rs:41
 msgid "Archive newsletters older than a week"
 msgstr "Archivia le newsletter più vecchie di una settimana"
 
-#: app/src/ui/assistant.rs:39
+#: app/src/ui/assistant.rs:42
 msgid "Set an out-of-office reply for next week"
 msgstr "Imposta una risposta fuori sede per la prossima settimana"
 
-#: app/src/ui/assistant.rs:40
+#: app/src/ui/assistant.rs:43
 msgid "Draft a reply to the open conversation"
 msgstr "Prepara una risposta alla conversazione aperta"
 
-#: app/src/ui/assistant.rs:108 app/src/ui/assistant.rs:111
-#: app/src/ui/assistant.rs:218 app/src/ui/assistant.rs:428
+#: app/src/ui/assistant.rs:44
+msgid "Explain this conversation"
+msgstr "Spiega questa conversazione"
+
+#: app/src/ui/assistant.rs:111 app/src/ui/assistant.rs:114
+#: app/src/ui/assistant.rs:221 app/src/ui/assistant.rs:431
 msgid "Choose a Model"
 msgstr "Scegli un modello"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3999
-#: app/src/ui/window.rs:4000
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4006
+#: app/src/ui/window.rs:4007
 msgid "Detach"
 msgstr "Sgancia"
 
-#: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
+#: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4713
+#: app/src/ui/window.rs:4725
 msgid "Close"
 msgstr "Chiudi"
 
-#: app/src/ui/assistant.rs:130
+#: app/src/ui/assistant.rs:133
 msgid "New Chat"
 msgstr "Nuova chat"
 
-#: app/src/ui/assistant.rs:157
+#: app/src/ui/assistant.rs:160
 msgid ""
 "Ask about your mail, or tell me what to tidy. I can search, summarize, sort, "
 "draft, and change settings."
@@ -2386,23 +994,23 @@ msgstr ""
 "Chiedi informazioni sulla posta o dimmi cosa riordinare. Posso cercare, "
 "riassumere, ordinare, preparare bozze e cambiare le impostazioni."
 
-#: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
-#: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
+#: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
 #: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Invia"
 
-#: app/src/ui/assistant.rs:193 app/src/ui/assistant.rs:195
+#: app/src/ui/assistant.rs:196 app/src/ui/assistant.rs:198
 #: app/src/ui/assistant/files.rs:34
 msgid "Attach"
 msgstr "Allega"
 
-#: app/src/ui/assistant.rs:224
+#: app/src/ui/assistant.rs:227
 msgid "Set Up the Assistant"
 msgstr "Configura l'assistente"
 
-#: app/src/ui/assistant.rs:226
+#: app/src/ui/assistant.rs:229
 msgid ""
 "Use a local model from LM Studio, Ollama, or any server with OpenAI's API. "
 "You can also use an Anthropic API key or your Claude subscription."
@@ -2411,15 +1019,15 @@ msgstr ""
 "OpenAI. Puoi anche usare una chiave API Anthropic o il tuo abbonamento "
 "Claude."
 
-#: app/src/ui/assistant.rs:314
+#: app/src/ui/assistant.rs:317
 msgid "This conversation"
 msgstr "Questa conversazione"
 
-#: app/src/ui/assistant.rs:316
+#: app/src/ui/assistant.rs:319
 msgid "Your mail"
 msgstr "La tua posta"
 
-#: app/src/ui/assistant.rs:487
+#: app/src/ui/assistant.rs:494
 msgid ""
 "Some conversation text was left out because it is too long. This answer "
 "covers only the included text."
@@ -2427,7 +1035,7 @@ msgstr ""
 "Parte del testo della conversazione è stata omessa perché troppo lunga. "
 "Questa risposta riguarda solo il testo incluso."
 
-#: app/src/ui/assistant.rs:490
+#: app/src/ui/assistant.rs:497
 msgid ""
 "Tools are off for this conversation and its follow-up questions. Choose New "
 "Chat to use tools again."
@@ -2435,68 +1043,68 @@ msgstr ""
 "Gli strumenti sono disattivati per questa conversazione e le domande "
 "successive. Scegli Nuova chat per usarli di nuovo."
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:595
 msgid "Stop"
 msgstr "Interrompi"
 
-#: app/src/ui/assistant.rs:609 app/src/ui/assistant.rs:610
+#: app/src/ui/assistant.rs:616 app/src/ui/assistant.rs:617
 msgid "What it did"
 msgstr "Operazioni svolte"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1323
+#: app/src/ui/assistant.rs:689 app/src/ui/invitation.rs:1323
 msgid "You"
 msgstr "Tu"
 
-#: app/src/ui/assistant.rs:742
+#: app/src/ui/assistant.rs:749
 msgid "Don't Allow"
 msgstr "Non consentire"
 
-#: app/src/ui/assistant.rs:744
+#: app/src/ui/assistant.rs:751
 msgid "Allow"
 msgstr "Consenti"
 
-#: app/src/ui/assistant.rs:748
+#: app/src/ui/assistant.rs:755
 msgid "Always Allow"
 msgstr "Consenti sempre"
 
-#: app/src/ui/assistant.rs:788
+#: app/src/ui/assistant.rs:795
 msgid "Allowed"
 msgstr "Consentito"
 
-#: app/src/ui/assistant.rs:789
+#: app/src/ui/assistant.rs:796
 msgid "Always allowed"
 msgstr "Sempre consentito"
 
-#: app/src/ui/assistant.rs:790
+#: app/src/ui/assistant.rs:797
 msgid "Not allowed"
 msgstr "Non consentito"
 
-#: app/src/ui/assistant.rs:875
+#: app/src/ui/assistant.rs:882
 msgid "Ask Penguin Mail…"
 msgstr "Chiedi a Penguin Mail…"
 
-#: app/src/ui/assistant.rs:884
+#: app/src/ui/assistant.rs:891
 msgid "Ask Penguin Mail"
 msgstr "Chiedi a Penguin Mail"
 
-#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
+#: app/src/ui/assistant.rs:1105 app/src/ui/assistant.rs:1268
 msgid "Running"
 msgstr "In esecuzione"
 
-#: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
+#: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "Completato"
 
-#: app/src/ui/assistant.rs:1100 app/src/ui/assistant.rs:1263
+#: app/src/ui/assistant.rs:1107 app/src/ui/assistant.rs:1270
 msgid "Failed"
 msgstr "Non riuscito"
 
-#: app/src/ui/assistant.rs:1169
+#: app/src/ui/assistant.rs:1176
 msgid "Result"
 msgstr "Risultato"
 
-#: app/src/ui/assistant.rs:1178
+#: app/src/ui/assistant.rs:1185
 msgid "Input"
 msgstr "Input"
 
@@ -2550,9 +1158,13 @@ msgid "No models found."
 msgstr "Nessun modello trovato."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2533
+#: app/src/ui/composer/mod.rs:2534
 msgid "Remove {file}"
 msgstr "Rimuovi {file}"
+
+#: app/src/ui/assistant/files.rs:113
+msgid "Attached: {files}"
+msgstr "Allegati: {files}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:34
 msgid "About MCP Servers"
@@ -2592,9 +1204,9 @@ msgid "Edit {server}"
 msgstr "Modifica {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2530 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3615
+#: app/src/ui/window.rs:3622
 msgid "Remove"
 msgstr "Rimuovi"
 
@@ -2640,8 +1252,8 @@ msgstr ""
 "Anteponi NAME=value per impostare l'ambiente. Un URL raggiunge un server "
 "tramite HTTP."
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/composer/mod.rs:3182 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Nome"
@@ -2677,7 +1289,7 @@ msgstr "Prova"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3187
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -2687,7 +1299,7 @@ msgstr "Prova"
 msgid "Save"
 msgstr "Salva"
 
-#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:574
+#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:581
 msgid "Add"
 msgstr "Aggiungi"
 
@@ -3355,8 +1967,8 @@ msgstr "Numero di volte"
 
 #: app/src/ui/calendar/editor.rs:1224 app/src/ui/calendar/editor.rs:1301
 #: app/src/ui/contacts_prefs.rs:28 app/src/ui/contacts_prefs.rs:361
-#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:502
-#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
+#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:503
+#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:1979
 #: app/src/ui/window/shortcuts.rs:240
 msgid "Calendar"
 msgstr "Calendario"
@@ -3470,9 +2082,9 @@ msgstr "Privato"
 msgid "Only people who can change this calendar see the details"
 msgstr "Solo chi può modificare questo calendario vede i dettagli"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
-#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2324
-#: app/src/ui/sidebar.rs:2700
+#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:423
+#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2325
+#: app/src/ui/sidebar.rs:2701
 msgid "Color"
 msgstr "Colore"
 
@@ -3825,7 +2437,7 @@ msgstr "Impossibile cambiare il colore: {reason}"
 msgid "Rename Calendar"
 msgstr "Rinomina calendario"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:414
+#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
 msgid "Calendar name"
 msgstr "Nome del calendario"
 
@@ -3871,7 +2483,7 @@ msgstr ""
 "dispositivo. Potrai iscriverti di nuovo in seguito."
 
 #: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2174
-#: app/src/ui/unsubscribe.rs:143
+#: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "Annulla iscrizione"
 
@@ -3879,26 +2491,26 @@ msgstr "Annulla iscrizione"
 msgid "Could not unsubscribe: {reason}"
 msgstr "Impossibile annullare l'iscrizione: {reason}"
 
-#: app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:411
 msgid "New Calendar"
 msgstr "Nuovo calendario"
 
-#: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:530 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
 msgid "Create"
 msgstr "Crea"
 
-#: app/src/ui/calendar/manage.rs:469
+#: app/src/ui/calendar/manage.rs:476
 msgid "Could not make the calendar: {reason}"
 msgstr "Impossibile creare il calendario: {reason}"
 
-#: app/src/ui/calendar/manage.rs:480
+#: app/src/ui/calendar/manage.rs:487
 msgid "Subscribe to Calendar"
 msgstr "Iscriviti a un calendario"
 
-#: app/src/ui/calendar/manage.rs:482
+#: app/src/ui/calendar/manage.rs:489
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -3908,41 +2520,41 @@ msgstr ""
 "webcal. Google Calendar lo scaricherà da quel momento e lo mostrerà su ogni "
 "dispositivo. Puoi leggerlo ma non modificarlo."
 
-#: app/src/ui/calendar/manage.rs:492
+#: app/src/ui/calendar/manage.rs:499
 msgid "Calendar address"
 msgstr "Indirizzo del calendario"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:503
 msgid "Subscribe"
 msgstr "Iscriviti"
 
-#: app/src/ui/calendar/manage.rs:519
+#: app/src/ui/calendar/manage.rs:526
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "Iscrizione completata. Gli eventi arriveranno quando Google Calendar leggerà "
 "l'indirizzo."
 
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:528
 msgid "Could not subscribe: {reason}"
 msgstr "Impossibile iscriversi: {reason}"
 
-#: app/src/ui/calendar/manage.rs:534
+#: app/src/ui/calendar/manage.rs:541
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Festività di Google Calendar, aggiunte a {account}."
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:554
 msgid "Holiday Calendars"
 msgstr "Calendari delle festività"
 
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:569
 msgid "Added"
 msgstr "Aggiunto"
 
-#: app/src/ui/calendar/manage.rs:580
+#: app/src/ui/calendar/manage.rs:587
 msgid "Add holidays in {region}"
 msgstr "Aggiungi festività in {region}"
 
-#: app/src/ui/calendar/manage.rs:598
+#: app/src/ui/calendar/manage.rs:605
 msgid "Could not add the holidays: {reason}"
 msgstr "Impossibile aggiungere le festività: {reason}"
 
@@ -4274,6 +2886,10 @@ msgstr "Gli invitati ricevono un annullamento via email."
 msgid "The guests get an update by mail."
 msgstr "Gli invitati ricevono un aggiornamento via email."
 
+#: app/src/ui/calendar/scope.rs:290
+msgid "The new guests get their invitation, and the others get an update."
+msgstr "I nuovi invitati riceveranno un invito e gli altri un aggiornamento."
+
 #: app/src/ui/calendar/shown.rs:69
 msgid "Day"
 msgstr "Giorno"
@@ -4373,19 +2989,19 @@ msgstr "Concedi accesso per {account}"
 msgid "Sign in again to {account}"
 msgstr "Accedi di nuovo a {account}"
 
-#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2705
+#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2706
 msgid "Sign In Again…"
 msgstr "Accedi di nuovo…"
 
-#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2713
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2714
 msgid "Remove Account…"
 msgstr "Rimuovi account…"
 
-#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2720
+#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2721
 msgid "Account options"
 msgstr "Opzioni dell'account"
 
-#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2725
+#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2726
 msgid "Options for {account}"
 msgstr "Opzioni di {account}"
 
@@ -4421,13 +3037,13 @@ msgstr "Silenzia i promemoria"
 msgid "Original Color"
 msgstr "Colore originale"
 
-#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2312
-#: app/src/ui/sidebar.rs:2690
+#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2313
+#: app/src/ui/sidebar.rs:2691
 msgid "Rename…"
 msgstr "Rinomina…"
 
-#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2204
-#: app/src/ui/sidebar.rs:2340
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2205
+#: app/src/ui/sidebar.rs:2341
 msgid "Delete…"
 msgstr "Elimina…"
 
@@ -4536,7 +3152,7 @@ msgid "Choose a Time…"
 msgstr "Scegli un orario…"
 
 #: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
-#: app/src/ui/sidebar.rs:1530 app/src/ui/sidebar.rs:2084
+#: app/src/ui/sidebar.rs:1531 app/src/ui/sidebar.rs:2085
 msgid "Send Later"
 msgstr "Invia più tardi"
 
@@ -4712,211 +3328,215 @@ msgstr ""
 msgid "Schedule"
 msgstr "Programma"
 
-#: app/src/ui/composer/mod.rs:2288
+#: app/src/ui/composer/mod.rs:2289
 msgid "Draft saved, encrypted to your own key"
 msgstr "Bozza salvata, crittografata con la tua chiave"
 
-#: app/src/ui/composer/mod.rs:2290
+#: app/src/ui/composer/mod.rs:2291
 msgid "Draft saved"
 msgstr "Bozza salvata"
 
-#: app/src/ui/composer/mod.rs:2384
+#: app/src/ui/composer/mod.rs:2373 app/src/ui/composer/mod.rs:2376
+msgid "That account is not connected."
+msgstr "Quell'account non è connesso."
+
+#: app/src/ui/composer/mod.rs:2385
 msgid "Save as Draft?"
 msgstr "Salvare come bozza?"
 
-#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2389 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Scarta"
 
-#: app/src/ui/composer/mod.rs:2390
+#: app/src/ui/composer/mod.rs:2391
 msgid "Save Draft"
 msgstr "Salva bozza"
 
-#: app/src/ui/composer/mod.rs:2432
+#: app/src/ui/composer/mod.rs:2433
 msgid "Attach Files"
 msgstr "Allega file"
 
-#: app/src/ui/composer/mod.rs:2471
+#: app/src/ui/composer/mod.rs:2472
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2476
+#: app/src/ui/composer/mod.rs:2477
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} allegato"
 msgstr[1] "{count} allegati"
 
-#: app/src/ui/composer/mod.rs:2517
+#: app/src/ui/composer/mod.rs:2518
 msgid "Open {file}"
 msgstr "Apri {file}"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2571
 msgid "Bold (Ctrl+B)"
 msgstr "Grassetto (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2571
+#: app/src/ui/composer/mod.rs:2572
 msgid "Italic (Ctrl+I)"
 msgstr "Corsivo (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2575
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Barrato (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2577
+#: app/src/ui/composer/mod.rs:2578
 msgid "Code (Ctrl+E)"
 msgstr "Codice (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2614
+#: app/src/ui/composer/mod.rs:2615
 msgid "Link (Ctrl+K)"
 msgstr "Link (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2624
+#: app/src/ui/composer/mod.rs:2625
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Elenco puntato (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2629
+#: app/src/ui/composer/mod.rs:2630
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Elenco numerato (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2634
+#: app/src/ui/composer/mod.rs:2635
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Citazione (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2654
+#: app/src/ui/composer/mod.rs:2655
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Inserisci immagine (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2665
 msgid "Paragraph"
 msgstr "Paragrafo"
 
-#: app/src/ui/composer/mod.rs:2665
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 1"
 msgstr "Titolo 1"
 
-#: app/src/ui/composer/mod.rs:2666
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 2"
 msgstr "Titolo 2"
 
-#: app/src/ui/composer/mod.rs:2667
+#: app/src/ui/composer/mod.rs:2668
 msgid "Heading 3"
 msgstr "Titolo 3"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2669
 msgid "Code Block"
 msgstr "Blocco di codice"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2683
 msgid "Turn Markdown into Formatting"
 msgstr "Converti Markdown in formattazione"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2687
 msgid "Clear Formatting"
 msgstr "Rimuovi formattazione"
 
-#: app/src/ui/composer/mod.rs:2692
+#: app/src/ui/composer/mod.rs:2693
 msgid "Write in Markdown"
 msgstr "Scrivi in Markdown"
 
-#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
+#: app/src/ui/composer/mod.rs:2700 app/src/ui/composer/mod.rs:2704
 msgid "More Formatting"
 msgstr "Altra formattazione"
 
-#: app/src/ui/composer/mod.rs:2747
+#: app/src/ui/composer/mod.rs:2748
 msgid "Add a Link"
 msgstr "Aggiungi un link"
 
-#: app/src/ui/composer/mod.rs:2753
+#: app/src/ui/composer/mod.rs:2754
 msgid "Text"
 msgstr "Testo"
 
-#: app/src/ui/composer/mod.rs:2765
+#: app/src/ui/composer/mod.rs:2766
 msgid "Add Link"
 msgstr "Aggiungi link"
 
-#: app/src/ui/composer/mod.rs:2801
+#: app/src/ui/composer/mod.rs:2802
 msgid "Markdown formatted"
 msgstr "Markdown formattato"
 
-#: app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:2921
 msgid "Pasted as rich text"
 msgstr "Incollato come testo formattato"
 
-#: app/src/ui/composer/mod.rs:2921
+#: app/src/ui/composer/mod.rs:2922
 msgid "Paste as Plain Text"
 msgstr "Incolla come testo semplice"
 
-#: app/src/ui/composer/mod.rs:2955
+#: app/src/ui/composer/mod.rs:2956
 msgid "Editing as Markdown"
 msgstr "Modifica in Markdown"
 
-#: app/src/ui/composer/mod.rs:2991
+#: app/src/ui/composer/mod.rs:2992
 msgid "Images"
 msgstr "Immagini"
 
-#: app/src/ui/composer/mod.rs:2996
+#: app/src/ui/composer/mod.rs:2997
 msgid "Insert Image"
 msgstr "Inserisci immagine"
 
-#: app/src/ui/composer/mod.rs:3043
+#: app/src/ui/composer/mod.rs:3044
 msgid "Could not read the file: {reason}"
 msgstr "Impossibile leggere il file: {reason}"
 
-#: app/src/ui/composer/mod.rs:3125
+#: app/src/ui/composer/mod.rs:3126
 msgid "No Templates Yet"
 msgstr "Nessun modello ancora"
 
-#: app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3176
 msgid "Save as Template"
 msgstr "Salva come modello"
 
-#: app/src/ui/composer/mod.rs:3177
+#: app/src/ui/composer/mod.rs:3178
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Segnaposto come {{first_name}} vengono compilati ogni volta che lo usi."
 
-#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3206 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Assegna un nome al modello"
 
-#: app/src/ui/composer/mod.rs:3213
+#: app/src/ui/composer/mod.rs:3214
 msgid "Template saved"
 msgstr "Modello salvato"
 
-#: app/src/ui/composer/mod.rs:3216
+#: app/src/ui/composer/mod.rs:3217
 msgid "Template not saved: {reason}"
 msgstr "Modello non salvato: {reason}"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3340
 msgid "This looks like Markdown"
 msgstr "Sembra Markdown"
 
-#: app/src/ui/composer/mod.rs:3345
+#: app/src/ui/composer/mod.rs:3346
 msgid "Format"
 msgstr "Formatta"
 
-#: app/src/ui/composer/mod.rs:3346
+#: app/src/ui/composer/mod.rs:3347
 msgid "Turn the Markdown into rich text"
 msgstr "Converti Markdown in testo formattato"
 
-#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3353 app/src/ui/composer/mod.rs:3357
 msgid "Dismiss"
 msgstr "Ignora"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3440
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "La bozza viene conservata su questo computer, così puoi completarla qui in "
 "seguito."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3444
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "La bozza viene conservata su {provider}, così puoi completarla in seguito su "
 "qualsiasi dispositivo."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3448
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -4983,7 +3603,7 @@ msgid "Phone"
 msgstr "Telefono"
 
 #: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:242
-#: app/src/ui/sidebar.rs:1493
+#: app/src/ui/sidebar.rs:1494
 msgid "Remove from VIPs"
 msgstr "Rimuovi dai VIP"
 
@@ -5232,9 +3852,9 @@ msgstr[1] ""
 #: app/src/ui/contacts/mod.rs:191 app/src/ui/contacts/mod.rs:247
 #: app/src/ui/contacts_prefs.rs:256 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/contacts_prefs.rs:276 app/src/ui/contacts_prefs.rs:285
-#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:508
-#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:924
-#: app/src/ui/sidebar.rs:1979 app/src/ui/window.rs:3870
+#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:509
+#: app/src/ui/sidebar.rs:571 app/src/ui/sidebar.rs:925
+#: app/src/ui/sidebar.rs:1980 app/src/ui/window.rs:3877
 msgid "Contacts"
 msgstr "Contatti"
 
@@ -5433,8 +4053,8 @@ msgid "All contacts"
 msgstr "Tutti i contatti"
 
 #: app/src/ui/contacts/mod.rs:1386 app/src/ui/contacts/side.rs:92
-#: app/src/ui/sidebar.rs:1480 app/src/ui/sidebar.rs:1482
-#: app/src/ui/sidebar.rs:2107 app/src/ui/sidebar.rs:2109
+#: app/src/ui/sidebar.rs:1481 app/src/ui/sidebar.rs:1483
+#: app/src/ui/sidebar.rs:2108 app/src/ui/sidebar.rs:2110
 msgid "VIPs"
 msgstr "VIP"
 
@@ -5529,13 +4149,19 @@ msgstr "Hai scritto l’ultima volta il {date}"
 msgid "You have not written to them."
 msgstr "Non le hai ancora scritto."
 
-#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
-#: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1977
+#: app/src/ui/contacts/person.rs:526 app/src/ui/window/export.rs:41
+msgid "{count} conversation"
+msgid_plural "{count} conversations"
+msgstr[0] "{count} conversazione"
+msgstr[1] "{count} conversazioni"
+
+#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:499
+#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
 #: app/src/ui/thread_list.rs:380
 msgid "Mail"
 msgstr "Posta"
 
-#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2602
+#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2603
 msgid "On this computer"
 msgstr "Su questo computer"
 
@@ -5818,7 +4444,7 @@ msgid "Find Again"
 msgstr "Cerca di nuovo"
 
 #: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:624
-#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2198
+#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2199
 msgid "Edit…"
 msgstr "Modifica…"
 
@@ -5914,7 +4540,7 @@ msgid "Export…"
 msgstr "Esporta…"
 
 #: app/src/ui/conversation.rs:295 app/src/ui/conversation.rs:671
-#: app/src/ui/window.rs:3880
+#: app/src/ui/window.rs:3887
 msgid "Customize Toolbar…"
 msgstr "Personalizza barra degli strumenti…"
 
@@ -5956,6 +4582,12 @@ msgstr "Contrassegna"
 #: app/src/ui/conversation.rs:977 app/src/ui/conversation.rs:1215
 msgid "Mute"
 msgstr "Silenzia"
+
+#: app/src/ui/conversation.rs:486 app/src/ui/conversation.rs:642
+#: app/src/ui/conversation.rs:1152 app/src/ui/smart_editor.rs:120
+#: app/src/ui/toolbar/customize.rs:22 app/src/ui/window/shortcuts.rs:415
+msgid "Junk"
+msgstr "Posta indesiderata"
 
 #: app/src/ui/conversation.rs:487 app/src/ui/conversation.rs:641
 #: app/src/ui/conversation.rs:1147 app/src/ui/toolbar/customize.rs:21
@@ -6036,8 +4668,8 @@ msgstr "Segna come letto o da leggere"
 msgid "Tags…"
 msgstr "Tag…"
 
-#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1538
-#: app/src/ui/sidebar.rs:2090 app/src/ui/window/reminders.rs:25
+#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1539
+#: app/src/ui/sidebar.rs:2091 app/src/ui/window/reminders.rs:25
 #: app/src/ui/window/reminders.rs:30
 msgid "Remind Me"
 msgstr "Ricordamelo"
@@ -6523,7 +5155,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Consenti Nascondi la mia email"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4093
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4105
 msgid "Add an account first"
 msgstr "Aggiungi prima un account"
 
@@ -6667,7 +5299,7 @@ msgid "Events to add"
 msgstr "Eventi da aggiungere"
 
 #: app/src/ui/invitation.rs:386 app/src/ui/invitation.rs:392
-#: app/src/ui/sidebar.rs:144
+#: app/src/ui/sidebar.rs:145
 msgid "Show in Calendar"
 msgstr "Mostra nel calendario"
 
@@ -6968,42 +5600,6 @@ msgstr "Questo account non è ancora in sincronizzazione"
 msgid "Could not change the subscription: {reason}"
 msgstr "Impossibile modificare l'iscrizione: {reason}"
 
-#: app/src/ui/mod.rs:584
-msgid "Red"
-msgstr "Rosso"
-
-#: app/src/ui/mod.rs:585
-msgid "Orange"
-msgstr "Arancione"
-
-#: app/src/ui/mod.rs:586
-msgid "Yellow"
-msgstr "Giallo"
-
-#: app/src/ui/mod.rs:587
-msgid "Green"
-msgstr "Verde"
-
-#: app/src/ui/mod.rs:588
-msgid "Teal"
-msgstr "Verde petrolio"
-
-#: app/src/ui/mod.rs:589
-msgid "Blue"
-msgstr "Blu"
-
-#: app/src/ui/mod.rs:590
-msgid "Purple"
-msgstr "Viola"
-
-#: app/src/ui/mod.rs:591
-msgid "Pink"
-msgstr "Rosa"
-
-#: app/src/ui/mod.rs:592
-msgid "Gray"
-msgstr "Grigio"
-
 #: app/src/ui/moving.rs:40
 msgid "The mail is already there"
 msgstr "La posta è già lì"
@@ -7042,6 +5638,10 @@ msgstr "Inizia"
 #: app/src/ui/own_project.rs:572
 msgid "I Already Have a Key"
 msgstr "Ho già una chiave"
+
+#: app/src/ui/own_project.rs:599 app/src/ui/own_project.rs:882
+msgid "Sign in with Google"
+msgstr "Accedi con Google"
 
 #. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
@@ -7102,6 +5702,10 @@ msgstr "Non verificato"
 #: app/src/ui/preferences.rs:142 app/src/ui/window/shortcuts.rs:237
 msgid "Reading"
 msgstr "Lettura"
+
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:116
+msgid "Inbox"
+msgstr "Posta in arrivo"
 
 #: app/src/ui/preferences.rs:151
 msgid "Group Messages into Conversations"
@@ -7302,7 +5906,7 @@ msgstr ""
 "Una notifica prima di ogni evento, agli orari impostati dall'evento o dal "
 "suo calendario"
 
-#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3854
+#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3861
 msgid "Show Declined Events"
 msgstr "Mostra eventi rifiutati"
 
@@ -7406,8 +6010,8 @@ msgstr ""
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:67
-#: app/src/ui/sidebar.rs:80
+#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:68
+#: app/src/ui/sidebar.rs:81
 msgid "Undo Send"
 msgstr "Annulla invio"
 
@@ -7612,6 +6216,10 @@ msgstr "Non disponibile in modalità demo"
 #: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "Cerca una nuova versione una volta al giorno"
+
+#: app/src/ui/preferences.rs:1267
+msgid "Updates"
+msgstr "Aggiornamenti"
 
 #: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
@@ -7842,7 +6450,7 @@ msgstr "Sposta {account} in basso"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
-#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3894 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "Preferenze"
 
@@ -7939,6 +6547,10 @@ msgstr "Indirizzo della casella condivisa"
 #: app/src/ui/preferences/shared_mailbox.rs:75
 msgid "Finish signing in with Microsoft, then return here."
 msgstr "Completa l'accesso a Microsoft, poi torna qui."
+
+#: app/src/ui/preferences/shared_mailbox.rs:114
+msgid "Canceled."
+msgstr "Annullato."
 
 #: app/src/ui/preferences/space.rs:141
 msgid "Full"
@@ -8231,7 +6843,7 @@ msgstr "Aggiungi indirizzo"
 msgid "Default sender"
 msgstr "Mittente predefinito"
 
-#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2591
+#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2592
 msgid "Signature…"
 msgstr "Firma…"
 
@@ -8287,45 +6899,49 @@ msgstr ""
 "Supporta Markdown e HTML. <email> diventa l'indirizzo di invio, suffisso "
 "compreso; <domain> diventa il suo dominio."
 
-#: app/src/ui/sidebar.rs:76
+#: app/src/ui/sidebar.rs:77
 msgid "Stop the message from going out"
 msgstr "Impedisci l'invio del messaggio"
 
-#: app/src/ui/sidebar.rs:484 app/src/ui/sidebar.rs:950
+#: app/src/ui/sidebar.rs:485 app/src/ui/sidebar.rs:951
 #: app/src/ui/sidebar/sections.rs:26
 #: app/src/ui/window/customize_mailboxes.rs:516
 msgid "Mailboxes"
 msgstr "Caselle di posta"
 
-#: app/src/ui/sidebar.rs:940
+#: app/src/ui/sidebar.rs:941
 msgid "Calendars"
 msgstr "Calendari"
 
-#: app/src/ui/sidebar.rs:1522 app/src/ui/sidebar.rs:2078
+#: app/src/ui/sidebar.rs:1523 app/src/ui/sidebar.rs:2079
 msgid "Outbox"
 msgstr "Posta in uscita"
 
-#: app/src/ui/sidebar.rs:1583 app/src/ui/sidebar.rs:1585
+#: app/src/ui/sidebar.rs:1547 app/src/ui/sidebar.rs:2097
+msgid "Follow Up"
+msgstr "Da seguire"
+
+#: app/src/ui/sidebar.rs:1584 app/src/ui/sidebar.rs:1586
 msgid "Notifications muted"
 msgstr "Notifiche silenziate"
 
-#: app/src/ui/sidebar.rs:1606
+#: app/src/ui/sidebar.rs:1607
 msgid "Holds folders, not mail"
 msgstr "Contiene cartelle, non posta"
 
-#: app/src/ui/sidebar.rs:1835
+#: app/src/ui/sidebar.rs:1836
 msgid "Approximate unread message count from downloaded mail"
 msgstr "Numero approssimativo di messaggi da leggere dalla posta scaricata"
 
-#: app/src/ui/sidebar.rs:1838
+#: app/src/ui/sidebar.rs:1839
 msgid "Unread messages counted on the server"
 msgstr "Messaggi da leggere contati sul server"
 
-#: app/src/ui/sidebar.rs:1841
+#: app/src/ui/sidebar.rs:1842
 msgid "Counting unread messages on the server…"
 msgstr "Conteggio dei messaggi da leggere sul server…"
 
-#: app/src/ui/sidebar.rs:1844
+#: app/src/ui/sidebar.rs:1845
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
@@ -8333,114 +6949,114 @@ msgstr ""
 "Conteggio dei messaggi da leggere non disponibile. L'account potrebbe essere "
 "offline o il server potrebbe non supportare queste condizioni."
 
-#: app/src/ui/sidebar.rs:1927
+#: app/src/ui/sidebar.rs:1928
 msgid "{mailbox}, {count} unread message"
 msgid_plural "{mailbox}, {count} unread messages"
 msgstr[0] "{mailbox}, {count} messaggio da leggere"
 msgstr[1] "{mailbox}, {count} messaggi da leggere"
 
-#: app/src/ui/sidebar.rs:1933
+#: app/src/ui/sidebar.rs:1934
 msgid "{mailbox}, {count} message"
 msgid_plural "{mailbox}, {count} messages"
 msgstr[0] "{mailbox}, {count} messaggio"
 msgstr[1] "{mailbox}, {count} messaggi"
 
-#: app/src/ui/sidebar.rs:1968 app/src/ui/sidebar.rs:3444
+#: app/src/ui/sidebar.rs:1969 app/src/ui/sidebar.rs:3445
 msgid "99+"
 msgstr "99+"
 
-#: app/src/ui/sidebar.rs:1981
+#: app/src/ui/sidebar.rs:1982
 msgid "Mail, {count} unread"
 msgid_plural "Mail, {count} unread"
 msgstr[0] "Posta, {count} da leggere"
 msgstr[1] "Posta, {count} da leggere"
 
-#: app/src/ui/sidebar.rs:1987
+#: app/src/ui/sidebar.rs:1988
 msgid "Calendar, {count} waiting for your answer"
 msgid_plural "Calendar, {count} waiting for your answer"
 msgstr[0] "Calendario, {count} in attesa della tua risposta"
 msgstr[1] "Calendario, {count} in attesa della tua risposta"
 
-#: app/src/ui/sidebar.rs:2200 app/src/ui/sidebar.rs:2331
-#: app/src/ui/sidebar.rs:2701
+#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2332
+#: app/src/ui/sidebar.rs:2702
 msgid "Move Up"
 msgstr "Sposta in alto"
 
-#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2334
-#: app/src/ui/sidebar.rs:2702
+#: app/src/ui/sidebar.rs:2202 app/src/ui/sidebar.rs:2335
+#: app/src/ui/sidebar.rs:2703
 msgid "Move Down"
 msgstr "Sposta in basso"
 
-#: app/src/ui/sidebar.rs:2417
+#: app/src/ui/sidebar.rs:2418
 msgid "Unmute Notifications"
 msgstr "Riattiva le notifiche"
 
-#: app/src/ui/sidebar.rs:2418
+#: app/src/ui/sidebar.rs:2419
 msgid "Mute Notifications"
 msgstr "Silenzia le notifiche"
 
-#: app/src/ui/sidebar.rs:2430
+#: app/src/ui/sidebar.rs:2431
 msgid "Empty Trash…"
 msgstr "Svuota il cestino…"
 
-#: app/src/ui/sidebar.rs:2431
+#: app/src/ui/sidebar.rs:2432
 msgid "Empty Junk…"
 msgstr "Svuota la posta indesiderata…"
 
-#: app/src/ui/sidebar.rs:2590
+#: app/src/ui/sidebar.rs:2591
 msgid "Automatic Reply…"
 msgstr "Risposta automatica…"
 
-#: app/src/ui/sidebar.rs:2592
+#: app/src/ui/sidebar.rs:2593
 msgid "Rules…"
 msgstr "Regole…"
 
-#: app/src/ui/sidebar.rs:2593 app/src/ui/window.rs:3873
+#: app/src/ui/sidebar.rs:2594 app/src/ui/window.rs:3880
 msgid "Hide My Email…"
 msgstr "Nascondi la mia email…"
 
-#: app/src/ui/sidebar.rs:2610
+#: app/src/ui/sidebar.rs:2611
 msgid "On this computer. Show or hide this account's mailboxes"
 msgstr ""
 "Su questo computer. Mostra o nascondi le caselle di posta di questo account"
 
-#: app/src/ui/sidebar.rs:2611
+#: app/src/ui/sidebar.rs:2612
 msgid "Show or hide this account's mailboxes"
 msgstr "Mostra o nascondi le caselle di posta di questo account"
 
-#: app/src/ui/sidebar.rs:2687
+#: app/src/ui/sidebar.rs:2688
 msgid "Manage Folders…"
 msgstr "Gestisci cartelle…"
 
-#: app/src/ui/sidebar.rs:2706
+#: app/src/ui/sidebar.rs:2707
 msgid "Switch to JMAP…"
 msgstr "Passa a JMAP…"
 
-#: app/src/ui/sidebar.rs:2708
+#: app/src/ui/sidebar.rs:2709
 msgid "Messages That Will Not Download…"
 msgstr "Messaggi che non verranno scaricati…"
 
-#: app/src/ui/sidebar.rs:2783
+#: app/src/ui/sidebar.rs:2784
 msgid "Sign in again to keep syncing"
 msgstr "Accedi di nuovo per continuare a sincronizzare"
 
-#: app/src/ui/sidebar.rs:2785
+#: app/src/ui/sidebar.rs:2786
 msgid "Offline"
 msgstr "Offline"
 
-#: app/src/ui/sidebar.rs:2789
+#: app/src/ui/sidebar.rs:2790
 msgid "{provider} is not responding; retrying"
 msgstr "{provider} non risponde; nuovo tentativo in corso"
 
-#: app/src/ui/sidebar.rs:2800
+#: app/src/ui/sidebar.rs:2801
 msgid "The keyring is not responding; retrying"
 msgstr "Il portachiavi non risponde; nuovo tentativo in corso"
 
-#: app/src/ui/sidebar.rs:2803
+#: app/src/ui/sidebar.rs:2804
 msgid "Downloading mail"
 msgstr "Download della posta"
 
-#: app/src/ui/sidebar.rs:2807
+#: app/src/ui/sidebar.rs:2808
 msgid "Syncing stopped after an error; restart Penguin Mail to try again"
 msgstr ""
 "Sincronizzazione interrotta dopo un errore; riavvia Penguin Mail per "
@@ -8448,7 +7064,7 @@ msgstr ""
 
 #. Translators: the line beside a Gmail account when Gmail
 #. stopped handing out mail for the day.
-#: app/src/ui/sidebar.rs:2814
+#: app/src/ui/sidebar.rs:2815
 msgid ""
 "Gmail limits how much mail an app can download each day. Penguin Mail tries "
 "again later."
@@ -8535,6 +7151,18 @@ msgstr "Condizioni"
 #: app/src/ui/smart_editor.rs:108
 msgid "Add Condition"
 msgstr "Aggiungi condizione"
+
+#: app/src/ui/smart_editor.rs:117
+msgid "Sent"
+msgstr "Posta inviata"
+
+#: app/src/ui/smart_editor.rs:118
+msgid "Drafts"
+msgstr "Bozze"
+
+#: app/src/ui/smart_editor.rs:121
+msgid "Trash"
+msgstr "Cestino"
 
 #: app/src/ui/smart_editor.rs:122
 msgid "All Mail"
@@ -8787,6 +7415,10 @@ msgstr "{sender}, {subject}, {snippet}"
 msgid "Unknown sender"
 msgstr "Mittente sconosciuto"
 
+#: app/src/ui/thread_row.rs:469
+msgid "(no subject)"
+msgstr "(nessun oggetto)"
+
 #: app/src/ui/thread_row.rs:525
 msgid "On the server, {lines}"
 msgstr "Sul server, {lines}"
@@ -8870,11 +7502,11 @@ msgstr "Mostra originale"
 msgid "Show Translation"
 msgstr "Mostra traduzione"
 
-#: app/src/ui/unsubscribe.rs:66
+#: app/src/ui/unsubscribe.rs:37
 msgid "Load Unsubscribe Pages?"
 msgstr "Caricare le pagine di annullamento dell'iscrizione?"
 
-#: app/src/ui/unsubscribe.rs:68
+#: app/src/ui/unsubscribe.rs:39
 msgid ""
 "Loading these pages contacts their servers and runs their scripts. The "
 "sender may learn that you opened the link, and opening it may unsubscribe "
@@ -8885,81 +7517,9 @@ msgstr ""
 "l'apertura potrebbe annullare l'iscrizione. Ti verrà chiesto di nuovo prima "
 "di inviare un modulo."
 
-#: app/src/ui/unsubscribe.rs:79
+#: app/src/ui/unsubscribe.rs:50
 msgid "Load Pages"
 msgstr "Carica pagine"
-
-#: app/src/ui/unsubscribe.rs:247
-msgid "Unsubscribe from {sender}?"
-msgstr "Annullare l'iscrizione a {sender}?"
-
-#: app/src/ui/unsubscribe.rs:251
-msgid "Unsubscribe from {count} list?"
-msgid_plural "Unsubscribe from {count} lists?"
-msgstr[0] "Annullare l'iscrizione a {count} lista?"
-msgstr[1] "Annullare l'iscrizione a {count} liste?"
-
-#: app/src/ui/unsubscribe.rs:266
-msgid "Loading a page tells the sender you acted, as opening it yourself does."
-msgstr ""
-"Il caricamento di una pagina comunica al mittente che hai agito, come quando "
-"la apri di persona."
-
-#: app/src/ui/unsubscribe.rs:272
-msgid "Reading the page…"
-msgstr "Lettura della pagina…"
-
-#: app/src/ui/unsubscribe.rs:273
-msgid "ask the sender to take you off the list"
-msgstr "chiedere al mittente di rimuoverti dalla lista"
-
-#: app/src/ui/unsubscribe.rs:275
-msgid "send this request from {address}"
-msgstr "inviare questa richiesta da {address}"
-
-#: app/src/ui/unsubscribe.rs:304
-msgid "To: {address}"
-msgstr "A: {address}"
-
-#: app/src/ui/unsubscribe.rs:315
-msgid "nothing: the page says you are off the list already"
-msgstr "niente: la pagina dice che non sei più nella lista"
-
-#: app/src/ui/unsubscribe.rs:316
-msgid "open the page in the browser"
-msgstr "aprire la pagina nel browser"
-
-#: app/src/ui/unsubscribe.rs:329
-msgid "press “{button}” on {site} with {address}, all emails"
-msgstr "premere «{button}» su {site} con {address}, tutte le email"
-
-#: app/src/ui/unsubscribe.rs:333
-msgid "press “{button}” on {site} with {address}"
-msgstr "premere «{button}» su {site} con {address}"
-
-#: app/src/ui/unsubscribe.rs:336
-msgid "press “{button}” on {site}, all emails"
-msgstr "premere «{button}» su {site}, tutte le email"
-
-#: app/src/ui/unsubscribe.rs:337
-msgid "press “{button}” on {site}"
-msgstr "premere «{button}» su {site}"
-
-#: app/src/ui/unsubscribe.rs:346
-msgid "Unsubscribed from {sender}"
-msgstr "Iscrizione a {sender} annullata"
-
-#: app/src/ui/unsubscribe.rs:347
-msgid "Sent, but the page did not say it worked"
-msgstr "Inviato, ma la pagina non ha confermato il successo"
-
-#: app/src/ui/unsubscribe.rs:348
-msgid "The page needs you to finish it"
-msgstr "La pagina richiede che tu completi l'operazione"
-
-#: app/src/ui/unsubscribe.rs:350
-msgid "Could not unsubscribe from {sender}: {reason}"
-msgstr "Impossibile annullare l'iscrizione a {sender}: {reason}"
 
 #: app/src/ui/vacation.rs:59
 msgid "Automatic Reply"
@@ -8976,6 +7536,10 @@ msgstr "La risposta automatica è attiva"
 #: app/src/ui/vacation.rs:171
 msgid "Automatic reply is off"
 msgstr "La risposta automatica è disattivata"
+
+#: app/src/ui/vacation.rs:182
+msgid "Could not save: {reason}"
+msgstr "Impossibile salvare: {reason}"
 
 #: app/src/ui/vacation.rs:194
 msgid "Could Not Load the Automatic Reply"
@@ -9074,7 +7638,7 @@ msgstr "Impossibile caricare la posta: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} aggiunto. Download della posta…"
 
-#: app/src/ui/window.rs:372 app/src/ui/window.rs:3220
+#: app/src/ui/window.rs:372 app/src/ui/window.rs:3227
 msgid "{account} is signed in again."
 msgstr "{account} ha effettuato di nuovo l'accesso."
 
@@ -9221,70 +7785,74 @@ msgstr "Penguin Mail (demo)"
 msgid "Could not read accounts: {reason}"
 msgstr "Impossibile leggere gli account: {reason}"
 
-#: app/src/ui/window.rs:2253
+#: app/src/ui/window.rs:2260
 msgid "Could not delete the mail: {reason}"
 msgstr "Impossibile eliminare la posta: {reason}"
 
-#: app/src/ui/window.rs:2361
+#: app/src/ui/window.rs:2368
 msgid "Turn On the {service}"
 msgstr "Attiva {service}"
 
-#: app/src/ui/window.rs:2548 app/src/ui/window.rs:2551
+#: app/src/ui/window.rs:2555 app/src/ui/window.rs:2558
 msgid "Move to Inbox"
 msgstr "Sposta in Posta in arrivo"
 
-#: app/src/ui/window.rs:2719 app/src/ui/window.rs:2724
+#: app/src/ui/window.rs:2726 app/src/ui/window.rs:2731
 msgid "Search all folders"
 msgstr "Cerca in tutte le cartelle"
 
-#: app/src/ui/window.rs:2793
+#: app/src/ui/window.rs:2800
 msgid "Select mail from one account to tag it."
 msgstr "Seleziona la posta di un solo account per applicare un tag."
 
-#: app/src/ui/window.rs:2805
+#: app/src/ui/window.rs:2812
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Questo account non ha ancora tag. Creane uno in Outlook."
 
-#: app/src/ui/window.rs:2898
+#: app/src/ui/window.rs:2905
 msgid "Add an account to reply or forward"
 msgstr "Aggiungi un account per rispondere o inoltrare"
 
-#: app/src/ui/window.rs:3003
+#: app/src/ui/window.rs:3010
 msgid "Could not include {file}: {reason}"
 msgstr "Impossibile includere {file}: {reason}"
 
-#: app/src/ui/window.rs:3084
+#: app/src/ui/window.rs:3091
 msgid "The server had already sent this message."
 msgstr "Il server aveva già inviato questo messaggio."
 
-#: app/src/ui/window.rs:3089
+#: app/src/ui/window.rs:3096
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Questo messaggio è stato annullato in un'altra app e non è più nelle Bozze."
 
-#: app/src/ui/window.rs:3391
+#: app/src/ui/window.rs:3112 app/src/ui/window.rs:3135
+msgid "Could not open the draft: {reason}"
+msgstr "Impossibile aprire la bozza: {reason}"
+
+#: app/src/ui/window.rs:3398
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "Questa copia di Penguin Mail è stata compilata senza l'accesso Microsoft."
 
-#: app/src/ui/window.rs:3405
+#: app/src/ui/window.rs:3412
 msgid "Continue in your browser"
 msgstr "Continua nel browser"
 
-#: app/src/ui/window.rs:3455
+#: app/src/ui/window.rs:3462
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Questa copia di Penguin Mail è stata compilata senza l'accesso Google."
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3458
+#: app/src/ui/window.rs:3465
 msgid "Set up your own Google project"
 msgstr "Crea il tuo progetto Google"
 
-#: app/src/ui/window.rs:3477
+#: app/src/ui/window.rs:3484
 msgid "Get a Release"
 msgstr "Scarica una versione"
 
-#: app/src/ui/window.rs:3601
+#: app/src/ui/window.rs:3608
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9292,84 +7860,88 @@ msgstr ""
 "Impossibile controllare i messaggi che il server conserva per l'invio "
 "successivo, quindi {account} rimane: {reason}"
 
-#: app/src/ui/window.rs:3612
+#: app/src/ui/window.rs:3619
 msgid "Remove {account}?"
 msgstr "Rimuovere {account}?"
 
-#: app/src/ui/window.rs:3631
+#: app/src/ui/window.rs:3638
 msgid "Remove Anyway"
 msgstr "Rimuovi comunque"
 
-#: app/src/ui/window.rs:3644
+#: app/src/ui/window.rs:3651
 msgid "Removed {account}"
 msgstr "{account} rimosso"
 
-#: app/src/ui/window.rs:3646
+#: app/src/ui/window.rs:3653
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossibile rimuovere {account}: {reason}"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3857
 msgid "Refresh"
 msgstr "Aggiorna"
 
-#: app/src/ui/window.rs:3863 app/src/ui/window.rs:3952
+#: app/src/ui/window.rs:3870 app/src/ui/window.rs:3959
 msgid "Assistant"
 msgstr "Assistente"
 
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3878
 msgid "Add Account…"
 msgstr "Aggiungi account…"
 
-#: app/src/ui/window.rs:3872
+#: app/src/ui/window.rs:3879
 msgid "New Smart Mailbox…"
 msgstr "Nuova casella smart…"
 
-#: app/src/ui/window.rs:3884
+#: app/src/ui/window.rs:3891
 msgid "Customize Mailboxes…"
 msgstr "Personalizza le caselle…"
 
-#: app/src/ui/window.rs:3888 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3895 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "Scorciatoie da tastiera"
 
-#: app/src/ui/window.rs:3897 app/src/ui/window.rs:3899
+#: app/src/ui/window.rs:3904 app/src/ui/window.rs:3906
 msgid "Main Menu"
 msgstr "Menu principale"
 
-#: app/src/ui/window.rs:3964 app/src/ui/window.rs:3965
+#: app/src/ui/window.rs:3971 app/src/ui/window.rs:3972
 msgid "Dock"
 msgstr "Aggancia"
 
-#: app/src/ui/window.rs:4094
+#: app/src/ui/window.rs:4052
+msgid "Open a conversation first."
+msgstr "Apri prima una conversazione."
+
+#: app/src/ui/window.rs:4106
 msgid "Add a mail account first"
 msgstr "Aggiungi prima un account di posta"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4360
+#: app/src/ui/window.rs:4372
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Il calendario e i contatti di {account} sono collegati."
 
-#: app/src/ui/window.rs:4476
+#: app/src/ui/window.rs:4488
 msgid "Open a message from the person first"
 msgstr "Apri prima un messaggio della persona"
 
-#: app/src/ui/window.rs:4595
+#: app/src/ui/window.rs:4607
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail mostra la nuova lingua dopo un riavvio"
 
-#: app/src/ui/window.rs:4597 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4609 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Riavvia"
 
-#: app/src/ui/window.rs:4662
+#: app/src/ui/window.rs:4674
 msgid "Show Rules"
 msgstr "Mostra regole"
 
-#: app/src/ui/window.rs:4688
+#: app/src/ui/window.rs:4700
 msgid "Messages That Will Not Download"
 msgstr "Messaggi che non verranno scaricati"
 
-#: app/src/ui/window.rs:4690
+#: app/src/ui/window.rs:4702
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9522,7 +8094,7 @@ msgstr "Apri prima una conversazione"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:94
 #: app/src/ui/window/organize.rs:143 app/src/ui/window/organize.rs:187
 #: app/src/ui/window/organize.rs:226 app/src/ui/window/organize.rs:255
-#: app/src/ui/window/senders.rs:296
+#: app/src/ui/window/senders.rs:298
 msgid "That account is not connected"
 msgstr "Quell'account non è connesso"
 
@@ -9597,6 +8169,10 @@ msgstr ""
 "\n"
 "{senders}"
 
+#: app/src/ui/window/images.rs:122
+msgid "Always load images from {sender}?"
+msgstr "Caricare sempre le immagini da {sender}?"
+
 #: app/src/ui/window/images.rs:127
 msgid "Always"
 msgstr "Sempre"
@@ -9608,6 +8184,12 @@ msgstr "Questo messaggio non ha un mittente da ricordare."
 #: app/src/ui/window/images.rs:152
 msgid "Always Load Images?"
 msgstr "Caricare sempre le immagini?"
+
+#: app/src/ui/window/images.rs:154
+msgid "Loading a remote image tells the sender when you opened their mail."
+msgstr ""
+"Il caricamento di un'immagine remota comunica al mittente quando hai aperto "
+"la sua posta."
 
 #: app/src/ui/window/images.rs:160
 msgid "From {sender}"
@@ -10027,11 +8609,15 @@ msgstr ""
 "Non verranno inviati. Alcuni sono nelle Bozze e quelli che il server non ha "
 "accettato sono aperti per consentirti di salvarli."
 
-#: app/src/ui/window/senders.rs:64
+#: app/src/ui/window/senders.rs:44
+msgid "this list"
+msgstr "questo elenco"
+
+#: app/src/ui/window/senders.rs:66
 msgid "This message has no unsubscribe link"
 msgstr "Questo messaggio non ha un link per annullare l'iscrizione"
 
-#: app/src/ui/window/senders.rs:152
+#: app/src/ui/window/senders.rs:154
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
@@ -10039,23 +8625,23 @@ msgstr ""
 "La richiesta di uscita da {sender} è in attesa in Posta in uscita. Verrà "
 "inviata appena possibile."
 
-#: app/src/ui/window/senders.rs:218
+#: app/src/ui/window/senders.rs:220
 msgid "Open Page"
 msgstr "Apri pagina"
 
-#: app/src/ui/window/senders.rs:255
+#: app/src/ui/window/senders.rs:257
 msgid "The app is closing."
 msgstr "L'app si sta chiudendo."
 
-#: app/src/ui/window/senders.rs:273
+#: app/src/ui/window/senders.rs:275
 msgid "Open a message from the sender to block"
 msgstr "Apri un messaggio del mittente da bloccare"
 
-#: app/src/ui/window/senders.rs:279
+#: app/src/ui/window/senders.rs:281
 msgid "Block {sender}?"
 msgstr "Bloccare {sender}?"
 
-#: app/src/ui/window/senders.rs:282
+#: app/src/ui/window/senders.rs:284
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -10063,15 +8649,15 @@ msgstr ""
 "La nuova posta di {email} va direttamente nel Cestino. Questa conversazione "
 "viene spostata lì ora. Per sbloccare, rimuovi la regola in Regole."
 
-#: app/src/ui/window/senders.rs:287
+#: app/src/ui/window/senders.rs:289
 msgid "Block"
 msgstr "Blocca"
 
-#: app/src/ui/window/senders.rs:314
+#: app/src/ui/window/senders.rs:316
 msgid "Blocked {sender}"
 msgstr "{sender} bloccato"
 
-#: app/src/ui/window/senders.rs:321
+#: app/src/ui/window/senders.rs:323
 msgid "Could not block the sender: {reason}"
 msgstr "Impossibile bloccare il mittente: {reason}"
 
@@ -10336,7 +8922,7 @@ msgstr "Esamina spazio"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Nascondi avviso di spazio fino al prossimo avvio"
 
-#: app/src/ui/window/thread.rs:651
+#: app/src/ui/window/thread.rs:654
 msgid "The account is not connected yet."
 msgstr "L'account non è ancora connesso."
 
@@ -10413,22 +8999,6 @@ msgid "Deleted {count} message from Trash for {account}"
 msgid_plural "Deleted {count} messages from Trash for {account}"
 msgstr[0] "{count} messaggio eliminato dal cestino di {account}"
 msgstr[1] "{count} messaggi eliminati dal cestino di {account}"
-
-#: app/src/unsubscribe_page.rs:188
-msgid "the page took longer than 20 seconds"
-msgstr "la pagina ha impiegato più di 20 secondi"
-
-#: app/src/unsubscribe_page.rs:190
-msgid "the page did not load: {reason}"
-msgstr "la pagina non è stata caricata: {reason}"
-
-#: app/src/unsubscribe_page.rs:194
-msgid "the page could not be read: {reason}"
-msgstr "impossibile leggere la pagina: {reason}"
-
-#: app/src/unsubscribe_page.rs:197
-msgid "the page changed while it was waiting to be asked"
-msgstr "la pagina è cambiata mentre attendeva la richiesta"
 
 #: app/src/unsubscribe_page/hidden.rs:237
 msgid "the view went away"
@@ -11234,6 +9804,10 @@ msgstr "Scegli o digita il tuo account Microsoft."
 msgid "Read what Penguin Mail asks for and choose Accept."
 msgstr "Leggi le autorizzazioni richieste da Penguin Mail e scegli Accetta."
 
+#: client/src/add_account/post.rs:259
+msgid "Other"
+msgstr "Altro"
+
 #: client/src/add_account/post.rs:265
 msgid "Gmail, Workspace"
 msgstr "Gmail, Workspace"
@@ -11334,6 +9908,985 @@ msgstr "{provider} usa il browser per l'accesso"
 #: client/src/add_account/post.rs:512
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Continua apre la pagina di accesso di {provider} nel browser."
+
+#: client/src/assistant.rs:120
+msgid "The assistant is off. Choose a model in Preferences."
+msgstr "L'assistente è disattivato. Scegli un modello nelle Preferenze."
+
+#: client/src/assistant.rs:122
+msgid "Translation has no model. Choose one in Preferences, on the AI page."
+msgstr ""
+"Nessun modello per la traduzione. Scegline uno nelle Preferenze, nella "
+"pagina IA."
+
+#: client/src/assistant.rs:125
+msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
+msgstr ""
+"Nessun modello per l'annullamento delle iscrizioni. Scegline uno nelle "
+"Preferenze, nella pagina IA."
+
+#: client/src/assistant.rs:131
+msgid "Choose a model for the local server in Preferences."
+msgstr "Scegli un modello per il server locale nelle Preferenze."
+
+#: client/src/assistant.rs:143
+msgid "Add an Anthropic API key in Preferences."
+msgstr "Aggiungi una chiave API Anthropic nelle Preferenze."
+
+#: client/src/assistant.rs:150
+msgid "Claude Code is not installed. Install it and sign in, then try again."
+msgstr "Claude Code non è installato. Installalo e accedi, poi riprova."
+
+#: client/src/assistant.rs:258
+msgid "Wait for the conversation to finish loading, then try again."
+msgstr "Attendi che la conversazione sia completamente caricata, poi riprova."
+
+#: client/src/assistant.rs:283
+msgid "This message's headers are too large to analyze."
+msgstr ""
+"Le intestazioni di questo messaggio sono troppo grandi per essere analizzate."
+
+#: client/src/assistant/run.rs:1105
+msgid "Move {count} conversation to the Trash?"
+msgid_plural "Move {count} conversations to the Trash?"
+msgstr[0] "Spostare {count} conversazione nel Cestino?"
+msgstr[1] "Spostare {count} conversazioni nel Cestino?"
+
+#: client/src/assistant/run.rs:1275
+msgid ""
+"Don't Allow labels only the mail in accounts that have the label already."
+msgstr ""
+"Non consentire applica l'etichetta solo alla posta degli account in cui "
+"esiste già."
+
+#: client/src/assistant/run.rs:1312
+msgid "Block {address}? Their future mail goes straight to the Trash."
+msgstr ""
+"Bloccare {address}? La sua posta futura andrà direttamente nel Cestino."
+
+#: client/src/assistant/run.rs:1394 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run/calendar.rs:852
+msgid "%a %-d %b"
+msgstr "%a %-d %b"
+
+#: client/src/assistant/run.rs:1400
+msgid " from {first} to {last}"
+msgstr " dal {first} al {last}"
+
+#: client/src/assistant/run.rs:1403
+msgid " until {last}"
+msgstr " fino al {last}"
+
+#: client/src/assistant/run.rs:1404
+msgid " from {first}"
+msgstr " dal {first}"
+
+#: client/src/assistant/run.rs:1410
+msgid ""
+"Turn on the automatic reply for {account}{dates}?\n"
+"\n"
+"“{subject}”\n"
+"{body}"
+msgstr ""
+"Attivare la risposta automatica per {account}{dates}?\n"
+"\n"
+"«{subject}»\n"
+"{body}"
+
+#: client/src/assistant/run.rs:1421
+msgid "Turn off the automatic reply for {account}?"
+msgstr "Disattivare la risposta automatica per {account}?"
+
+#: client/src/assistant/run.rs:1523
+msgid "Create a rule for {account}: {when} → {then}?"
+msgstr "Creare una regola per {account}: {when} → {then}?"
+
+#: client/src/assistant/run.rs:1566
+msgid "Delete a rule from {account}?"
+msgstr "Eliminare una regola da {account}?"
+
+#: client/src/assistant/run.rs:1617
+msgid "Load remote images from every sender?"
+msgstr "Caricare le immagini remote di tutti i mittenti?"
+
+#: client/src/assistant/run.rs:1625
+msgid "Change the setting {name} to {value}?"
+msgstr "Cambiare l'impostazione {name} in {value}?"
+
+#: client/src/assistant/run.rs:1654
+msgid "Remove your signature for {account}?"
+msgstr "Rimuovere la tua firma per {account}?"
+
+#: client/src/assistant/run.rs:1658
+msgid ""
+"Change your signature for {account} to:\n"
+"\n"
+"{text}"
+msgstr ""
+"Cambiare la tua firma per {account} in:\n"
+"\n"
+"{text}"
+
+#: client/src/assistant/run.rs:1805
+msgid ""
+"Hide My Email needs masked addresses or labels, and {provider} offers "
+"neither on this account."
+msgstr ""
+"Nascondi la mia email richiede indirizzi mascherati o etichette e {provider} "
+"non offre nessuno dei due per questo account."
+
+#: client/src/assistant/run.rs:1873
+msgid "Turn off {address}? Mail sent to it will go to the Trash."
+msgstr ""
+"Disattivare {address}? La posta inviata a questo indirizzo andrà nel Cestino."
+
+#: client/src/assistant/run.rs:1877
+msgid "Turn {address} back on? Mail sent to it will arrive again."
+msgstr ""
+"Riattivare {address}? La posta inviata a questo indirizzo arriverà di nuovo."
+
+#: client/src/assistant/run.rs:1986
+msgid ""
+"Move mail from {sender} to {category} in {account}, and send their future "
+"mail there too?"
+msgstr ""
+"Spostare la posta di {sender} in {category} in {account} e inviarvi anche la "
+"sua posta futura?"
+
+#: client/src/assistant/run.rs:1998
+msgid ""
+"Move mail from {sender} to {category} in {account}, and add a {provider} "
+"rule for their future mail?"
+msgstr ""
+"Spostare la posta di {sender} in {category} in {account} e aggiungere una "
+"regola {provider} per la sua posta futura?"
+
+#: client/src/assistant/run/calendar.rs:239
+#: client/src/assistant/run/calendar.rs:856
+msgid "%a %-d %b %H:%M"
+msgstr "%a %-d %b %H:%M"
+
+#: client/src/assistant/run/calendar.rs:252
+#: client/src/assistant/run/calendar.rs:256
+#: client/src/assistant/run/calendar.rs:260
+msgid "{first} to {last}"
+msgstr "Da {first} a {last}"
+
+#: client/src/assistant/run/calendar.rs:594
+msgid "Add “{title}” to the calendar “{calendar}” for {account}, {when}?"
+msgstr "Aggiungere «{title}» al calendario «{calendar}» di {account}, {when}?"
+
+#: client/src/assistant/run/calendar.rs:603
+msgid "Add “{title}” to the calendar for {account}, {when}?"
+msgstr "Aggiungere «{title}» al calendario di {account}, {when}?"
+
+#: client/src/assistant/run/calendar.rs:614
+msgid "Guests get an invitation: {guests}."
+msgstr "Gli invitati riceveranno un invito: {guests}."
+
+#: client/src/assistant/run/calendar.rs:668
+msgid "Title: {value}"
+msgstr "Titolo: {value}"
+
+#: client/src/assistant/run/calendar.rs:671
+msgid "Starts: {value}"
+msgstr "Inizio: {value}"
+
+#: client/src/assistant/run/calendar.rs:674
+msgid "Ends: {value}"
+msgstr "Fine: {value}"
+
+#: client/src/assistant/run/calendar.rs:677
+msgid "Where: {value}"
+msgstr "Luogo: {value}"
+
+#: client/src/assistant/run/calendar.rs:680
+msgid "Guests: {value}"
+msgstr "Invitati: {value}"
+
+#: client/src/assistant/run/calendar.rs:684
+msgid "Description: {value}"
+msgstr "Descrizione: {value}"
+
+#: client/src/assistant/run/calendar.rs:689
+msgid "Change “{title}” on the calendar for {account}?"
+msgstr "Modificare «{title}» nel calendario di {account}?"
+
+#: client/src/assistant/run/calendar.rs:693
+msgid "Change an event on the calendar for {account}?"
+msgstr "Modificare un evento nel calendario di {account}?"
+
+#: client/src/assistant/run/calendar.rs:722
+msgid "Delete “{title}” from the calendar for {account}?"
+msgstr "Eliminare «{title}» dal calendario di {account}?"
+
+#: client/src/assistant/run/calendar.rs:726
+msgid "Delete an event from the calendar for {account}?"
+msgstr "Eliminare un evento dal calendario di {account}?"
+
+#: client/src/assistant/run/calendar.rs:758
+#: client/src/assistant/run/calendar.rs:760
+msgid "Its guests are told."
+msgstr "Gli invitati riceveranno una notifica."
+
+#: client/src/assistant/run/calendar.rs:789
+msgid "Answer {answer} to “{title}”?"
+msgstr "Rispondere {answer} a «{title}»?"
+
+#: client/src/assistant/run/catalog.rs:258
+msgid "Looking at the screen"
+msgstr "Lettura dello schermo"
+
+#: client/src/assistant/run/catalog.rs:266
+msgid "Reading a mailbox"
+msgstr "Lettura di una casella di posta"
+
+#: client/src/assistant/run/catalog.rs:284
+msgid "Searching mail"
+msgstr "Ricerca nella posta"
+
+#: client/src/assistant/run/catalog.rs:298
+msgid "Reading a conversation"
+msgstr "Lettura di una conversazione"
+
+#: client/src/assistant/run/catalog.rs:311
+msgid "Organizing mail"
+msgstr "Organizzazione della posta"
+
+#: client/src/assistant/run/catalog.rs:326
+msgid "Changing labels"
+msgstr "Modifica delle etichette"
+
+#: client/src/assistant/run/catalog.rs:341
+msgid "Setting reminders"
+msgstr "Impostazione dei promemoria"
+
+#: client/src/assistant/run/catalog.rs:355
+msgid "Writing a draft"
+msgstr "Scrittura di una bozza"
+
+#: client/src/assistant/run/catalog.rs:363
+msgid "Sending mail"
+msgstr "Invio della posta"
+
+#: client/src/assistant/run/catalog.rs:371
+msgid "Reading drafts"
+msgstr "Lettura delle bozze"
+
+#: client/src/assistant/run/catalog.rs:379
+msgid "Changing a draft"
+msgstr "Modifica di una bozza"
+
+#: client/src/assistant/run/catalog.rs:401
+msgid "Deleting a draft"
+msgstr "Eliminazione di una bozza"
+
+#: client/src/assistant/run/catalog.rs:414
+msgid "Blocking a sender"
+msgstr "Blocco di un mittente"
+
+#: client/src/assistant/run/catalog.rs:427
+msgid "Checking the automatic reply"
+msgstr "Controllo della risposta automatica"
+
+#: client/src/assistant/run/catalog.rs:435
+msgid "Setting the automatic reply"
+msgstr "Impostazione della risposta automatica"
+
+#: client/src/assistant/run/catalog.rs:453
+msgid "Reading rules"
+msgstr "Lettura delle regole"
+
+#: client/src/assistant/run/catalog.rs:461
+msgid "Creating a rule"
+msgstr "Creazione di una regola"
+
+#: client/src/assistant/run/catalog.rs:485
+msgid "Deleting a rule"
+msgstr "Eliminazione di una regola"
+
+#: client/src/assistant/run/catalog.rs:493
+msgid "Creating a label"
+msgstr "Creazione di un'etichetta"
+
+#: client/src/assistant/run/catalog.rs:501
+msgid "Renaming a label"
+msgstr "Rinomina di un'etichetta"
+
+#: client/src/assistant/run/catalog.rs:515
+msgid "Coloring a label"
+msgstr "Cambio del colore di un'etichetta"
+
+#: client/src/assistant/run/catalog.rs:529
+msgid "Deleting a label"
+msgstr "Eliminazione di un'etichetta"
+
+#: client/src/assistant/run/catalog.rs:537
+msgid "Reading smart mailboxes"
+msgstr "Lettura delle caselle smart"
+
+#: client/src/assistant/run/catalog.rs:545
+msgid "Changing a smart mailbox"
+msgstr "Modifica di una casella smart"
+
+#: client/src/assistant/run/catalog.rs:573
+msgid "Deleting a smart mailbox"
+msgstr "Eliminazione di una casella smart"
+
+#: client/src/assistant/run/catalog.rs:581
+msgid "Saving a template"
+msgstr "Salvataggio di un modello"
+
+#: client/src/assistant/run/catalog.rs:595
+msgid "Deleting a template"
+msgstr "Eliminazione di un modello"
+
+#: client/src/assistant/run/catalog.rs:603
+msgid "Adding a contact"
+msgstr "Aggiunta di un contatto"
+
+#: client/src/assistant/run/catalog.rs:619
+msgid "Changing a contact"
+msgstr "Modifica di un contatto"
+
+#: client/src/assistant/run/catalog.rs:636
+msgid "Reading who may load images"
+msgstr "Lettura dei mittenti autorizzati a caricare immagini"
+
+#: client/src/assistant/run/catalog.rs:644
+msgid "Allowing remote images"
+msgstr "Autorizzazione delle immagini remote"
+
+#: client/src/assistant/run/catalog.rs:657
+msgid "Blocking remote images"
+msgstr "Blocco delle immagini remote"
+
+#: client/src/assistant/run/catalog.rs:665
+msgid "Exporting mail"
+msgstr "Esportazione della posta"
+
+#: client/src/assistant/run/catalog.rs:679
+msgid "Reading settings"
+msgstr "Lettura delle impostazioni"
+
+#: client/src/assistant/run/catalog.rs:687
+msgid "Changing a setting"
+msgstr "Modifica di un'impostazione"
+
+#: client/src/assistant/run/catalog.rs:700
+msgid "Setting a signature"
+msgstr "Impostazione di una firma"
+
+#: client/src/assistant/run/catalog.rs:708
+msgid "Updating VIPs"
+msgstr "Aggiornamento dei VIP"
+
+#: client/src/assistant/run/catalog.rs:722
+msgid "Creating a smart mailbox"
+msgstr "Creazione di una casella smart"
+
+#: client/src/assistant/run/catalog.rs:748
+msgid "Sorting a sender"
+msgstr "Classificazione di un mittente"
+
+#: client/src/assistant/run/catalog.rs:763
+msgid "Dismissing a follow-up"
+msgstr "Chiusura di un sollecito"
+
+#: client/src/assistant/run/catalog.rs:771
+msgid "Reading hidden addresses"
+msgstr "Lettura degli indirizzi nascosti"
+
+#: client/src/assistant/run/catalog.rs:779
+msgid "Making a hidden address"
+msgstr "Creazione di un indirizzo nascosto"
+
+#: client/src/assistant/run/catalog.rs:793
+msgid "Changing a hidden address"
+msgstr "Modifica di un indirizzo nascosto"
+
+#: client/src/assistant/run/catalog.rs:801
+msgid "Opening a conversation"
+msgstr "Apertura di una conversazione"
+
+#: client/src/assistant/run/catalog.rs:809
+msgid "Muting conversations"
+msgstr "Disattivazione delle notifiche delle conversazioni"
+
+#: client/src/assistant/run/catalog.rs:823
+msgid "Deleting mail forever"
+msgstr "Eliminazione definitiva della posta"
+
+#: client/src/assistant/run/catalog.rs:831
+msgid "Scheduling a message"
+msgstr "Programmazione di un messaggio"
+
+#: client/src/assistant/run/catalog.rs:853
+msgid "Sending a waiting message"
+msgstr "Invio di un messaggio in attesa"
+
+#: client/src/assistant/run/catalog.rs:861
+msgid "Canceling a scheduled message"
+msgstr "Annullamento di un messaggio programmato"
+
+#: client/src/assistant/run/catalog.rs:869
+msgid "Deleting from the Outbox"
+msgstr "Eliminazione da Posta in uscita"
+
+#: client/src/assistant/run/catalog.rs:877
+msgid "Changing when a message goes"
+msgstr "Modifica dell'orario di invio di un messaggio"
+
+#: client/src/assistant/run/catalog.rs:890
+msgid "Reading reminders"
+msgstr "Lettura dei promemoria"
+
+#: client/src/assistant/run/catalog.rs:898
+msgid "Canceling a reminder"
+msgstr "Annullamento di un promemoria"
+
+#: client/src/assistant/run/catalog.rs:906
+msgid "Changing a reminder"
+msgstr "Modifica di un promemoria"
+
+#: client/src/assistant/run/catalog.rs:919
+msgid "Unmuting conversations"
+msgstr "Riattivazione delle notifiche delle conversazioni"
+
+#: client/src/assistant/run/catalog.rs:927
+msgid "Undoing the last change"
+msgstr "Annullamento dell'ultima modifica"
+
+#: client/src/assistant/run/catalog.rs:935
+msgid "Reading templates"
+msgstr "Lettura dei modelli"
+
+#: client/src/assistant/run/catalog.rs:943
+msgid "Writing from a template"
+msgstr "Scrittura da un modello"
+
+#: client/src/assistant/run/catalog.rs:958
+msgid "Finding your newsletters"
+msgstr "Ricerca delle tue newsletter"
+
+#: client/src/assistant/run/catalog.rs:971
+msgid "Unsubscribing"
+msgstr "Annullamento dell'iscrizione"
+
+#: client/src/assistant/run/catalog.rs:1002
+msgid "Reading an attachment"
+msgstr "Lettura di un allegato"
+
+#: client/src/assistant/run/catalog.rs:1016
+msgid "Looking up a contact"
+msgstr "Ricerca di un contatto"
+
+#: client/src/assistant/run/catalog.rs:1024
+msgid "Reading the calendar"
+msgstr "Lettura del calendario"
+
+#: client/src/assistant/run/catalog.rs:1038
+msgid "Finding free time"
+msgstr "Ricerca del tempo libero"
+
+#: client/src/assistant/run/catalog.rs:1056
+msgid "Listing the calendars"
+msgstr "Elenco dei calendari"
+
+#: client/src/assistant/run/catalog.rs:1064
+msgid "Adding an event"
+msgstr "Aggiunta di un evento"
+
+#: client/src/assistant/run/catalog.rs:1083
+msgid "Changing an event"
+msgstr "Modifica di un evento"
+
+#: client/src/assistant/run/catalog.rs:1103
+msgid "Deleting an event"
+msgstr "Eliminazione di un evento"
+
+#: client/src/assistant/run/catalog.rs:1117
+msgid "Answering an invitation"
+msgstr "Risposta a un invito"
+
+#: client/src/assistant/run/catalog.rs:1163 client/src/assistant/turn.rs:287
+msgid "Working"
+msgstr "Operazione in corso"
+
+#: client/src/assistant/run/mail.rs:271
+msgid "Send “{subject}” to {recipients} {when}?"
+msgstr "Inviare «{subject}» a {recipients} {when}?"
+
+#: client/src/assistant/run/mail.rs:432
+msgid "Each account's server"
+msgstr "Il server di ciascun account"
+
+#: client/src/assistant/run/mail.rs:435
+msgid "Delete {count} conversation forever? {provider} cannot bring it back."
+msgid_plural ""
+"Delete {count} conversations forever? {provider} cannot bring them back."
+msgstr[0] ""
+"Eliminare definitivamente {count} conversazione? {provider} non potrà "
+"recuperarla."
+msgstr[1] ""
+"Eliminare definitivamente {count} conversazioni? {provider} non potrà "
+"recuperarle."
+
+#: client/src/assistant/run/manage.rs:127
+msgid "Name: {name}"
+msgstr "Nome: {name}"
+
+#: client/src/assistant/run/manage.rs:131
+msgid "Addresses: {addresses}"
+msgstr "Indirizzi: {addresses}"
+
+#: client/src/assistant/run/manage.rs:137
+msgid "Phones: {phones}"
+msgstr "Telefoni: {phones}"
+
+#: client/src/assistant/run/manage.rs:143
+msgid "Organization: {organisation}"
+msgstr "Organizzazione: {organisation}"
+
+#: client/src/assistant/run/manage.rs:234
+msgid ""
+"Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
+"move along."
+msgstr ""
+"Rinominare l'etichetta «{label}» in {account} in «{name}»? Le etichette "
+"annidate verranno spostate insieme ad essa."
+
+#: client/src/assistant/run/manage.rs:269
+msgid "Color the label “{label}” in {account} {color}?"
+msgstr "Assegnare il colore {color} all'etichetta «{label}» in {account}?"
+
+#: client/src/assistant/run/manage.rs:309
+msgid ""
+"Delete the label “{label}” from {account}? {count} conversation carries it. "
+"The mail stays in the account, without the label."
+msgid_plural ""
+"Delete the label “{label}” from {account}? {count} conversations carry it. "
+"The mail stays in the account, without the label."
+msgstr[0] ""
+"Eliminare l'etichetta «{label}» da {account}? La usa {count} conversazione. "
+"La posta rimane nell'account, senza l'etichetta."
+msgstr[1] ""
+"Eliminare l'etichetta «{label}» da {account}? La usano {count} "
+"conversazioni. La posta rimane nell'account, senza l'etichetta."
+
+#: client/src/assistant/run/manage.rs:320
+msgid ""
+"Delete the label “{label}” from {account}? {count} conversation carries it. "
+"The mail stays in {provider}, without the label."
+msgid_plural ""
+"Delete the label “{label}” from {account}? {count} conversations carry it. "
+"The mail stays in {provider}, without the label."
+msgstr[0] ""
+"Eliminare l'etichetta «{label}» da {account}? La usa {count} conversazione. "
+"La posta rimane su {provider}, senza l'etichetta."
+msgstr[1] ""
+"Eliminare l'etichetta «{label}» da {account}? La usano {count} "
+"conversazioni. La posta rimane su {provider}, senza l'etichetta."
+
+#: client/src/assistant/run/manage.rs:333
+msgid ""
+"Delete the folder “{label}” from {account}? {count} conversation is in it. "
+"The mail in the folder is deleted with it."
+msgid_plural ""
+"Delete the folder “{label}” from {account}? {count} conversations are in it. "
+"The mail in the folder is deleted with it."
+msgstr[0] ""
+"Eliminare la cartella «{label}» da {account}? Contiene {count} "
+"conversazione. Verrà eliminata anche la posta nella cartella."
+msgstr[1] ""
+"Eliminare la cartella «{label}» da {account}? Contiene {count} "
+"conversazioni. Verrà eliminata anche la posta nella cartella."
+
+#: client/src/assistant/run/manage.rs:407
+msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
+msgstr "Eliminare la casella smart «{name}»? La posta che elenca rimane dov'è."
+
+#: client/src/assistant/run/manage.rs:468
+msgid "Replace the template “{name}” with this one? The saved one is lost."
+msgstr "Sostituire il modello «{name}» con questo? Quello salvato andrà perso."
+
+#: client/src/assistant/run/manage.rs:472
+msgid "Save a template called “{name}”?"
+msgstr "Salvare un modello chiamato «{name}»?"
+
+#: client/src/assistant/run/manage.rs:510
+msgid "Delete the template “{name}”?"
+msgstr "Eliminare il modello «{name}»?"
+
+#: client/src/assistant/run/manage.rs:541
+msgid "Add {contact} to the contacts of {account}?"
+msgstr "Aggiungere {contact} ai contatti di {account}?"
+
+#: client/src/assistant/run/manage.rs:585
+msgid "this contact"
+msgstr "questo contatto"
+
+#: client/src/assistant/run/manage.rs:597
+msgid "Change {contact} in the contacts of {account}?"
+msgstr "Modificare {contact} nei contatti di {account}?"
+
+#: client/src/assistant/run/manage.rs:644
+msgid "Always load images from anyone at {domain}?"
+msgstr "Caricare sempre le immagini da chiunque su {domain}?"
+
+#: client/src/assistant/run/manage.rs:679
+msgid "Stop loading images from {sender}?"
+msgstr "Smettere di caricare le immagini da {sender}?"
+
+#: client/src/assistant/run/manage.rs:714
+msgid "Export {what} to {file}?"
+msgstr "Esportare {what} in {file}?"
+
+#: client/src/assistant/run/manage.rs:720
+msgid "A file with that name is there already, and exporting replaces it."
+msgstr "Esiste già un file con quel nome e l'esportazione lo sostituirà."
+
+#: client/src/assistant/run/manage.rs:800
+msgid "the message “{subject}”"
+msgstr "il messaggio «{subject}»"
+
+#: client/src/assistant/run/queue.rs:135
+msgid "Send “{subject}” now?"
+msgstr "Inviare «{subject}» ora?"
+
+#: client/src/assistant/run/queue.rs:138
+msgid "Send {count} waiting message now?"
+msgid_plural "Send {count} waiting messages now?"
+msgstr[0] "Inviare ora {count} messaggio in attesa?"
+msgstr[1] "Inviare ora {count} messaggi in attesa?"
+
+#: client/src/assistant/run/queue.rs:192
+msgid "Cancel sending “{subject}”? It goes back to Drafts."
+msgstr "Annullare l'invio di «{subject}»? Tornerà nelle Bozze."
+
+#: client/src/assistant/run/queue.rs:198
+msgid "Cancel {count} scheduled message? It goes back to Drafts."
+msgid_plural "Cancel {count} scheduled messages? They go back to Drafts."
+msgstr[0] "Annullare {count} messaggio programmato? Tornerà nelle Bozze."
+msgstr[1] "Annullare {count} messaggi programmati? Torneranno nelle Bozze."
+
+#: client/src/assistant/run/queue.rs:255
+msgid "Delete “{subject}” from the Outbox? It will not be sent."
+msgstr "Eliminare «{subject}» da Posta in uscita? Non verrà inviato."
+
+#: client/src/assistant/run/queue.rs:261
+msgid "Delete {count} message from the Outbox? It will not be sent."
+msgid_plural "Delete {count} messages from the Outbox? They will not be sent."
+msgstr[0] "Eliminare {count} messaggio da Posta in uscita? Non verrà inviato."
+msgstr[1] ""
+"Eliminare {count} messaggi da Posta in uscita? Non verranno inviati."
+
+#: client/src/assistant/run/queue.rs:293
+msgid "Send “{subject}” {when} instead?"
+msgstr "Inviare invece «{subject}» {when}?"
+
+#: client/src/assistant/run/queue.rs:299
+msgid "Send {count} scheduled message {when} instead?"
+msgid_plural "Send {count} scheduled messages {when} instead?"
+msgstr[0] "Inviare invece {count} messaggio programmato {when}?"
+msgstr[1] "Inviare invece {count} messaggi programmati {when}?"
+
+#: client/src/assistant/run/queue.rs:377
+msgid "Cancel the reminder on “{subject}” and put it back in the Inbox?"
+msgstr ""
+"Annullare il promemoria per «{subject}» e riportarlo in Posta in arrivo?"
+
+#: client/src/assistant/run/queue.rs:383
+msgid "Cancel {count} reminder and put its conversation back in the Inbox?"
+msgid_plural ""
+"Cancel {count} reminders and put their conversations back in the Inbox?"
+msgstr[0] ""
+"Annullare {count} promemoria e riportare la sua conversazione in Posta in "
+"arrivo?"
+msgstr[1] ""
+"Annullare {count} promemoria e riportare le loro conversazioni in Posta in "
+"arrivo?"
+
+#: client/src/assistant/run/queue.rs:417
+msgid "Bring “{subject}” back {when} instead?"
+msgstr "Riportare invece «{subject}» {when}?"
+
+#: client/src/assistant/run/queue.rs:423
+msgid "Bring {count} conversation back {when} instead?"
+msgid_plural "Bring {count} conversations back {when} instead?"
+msgstr[0] "Riportare invece {count} conversazione {when}?"
+msgstr[1] "Riportare invece {count} conversazioni {when}?"
+
+#: client/src/assistant/run/queue.rs:458
+msgid "Undo “{action}”?"
+msgstr "Annullare «{action}»?"
+
+#: client/src/assistant/run/writing.rs:296
+msgid "Signed with {standard}"
+msgstr "Firmato con {standard}"
+
+#: client/src/assistant/run/writing.rs:297
+msgid "Encrypted with {standard}"
+msgstr "Crittografato con {standard}"
+
+#: client/src/assistant/run/writing.rs:298
+msgid "Signed and encrypted with {standard}"
+msgstr "Firmato e crittografato con {standard}"
+
+#: client/src/assistant/run/writing.rs:310
+msgid "Blind copy to {recipients}"
+msgstr "Copia nascosta a {recipients}"
+
+#: client/src/assistant/run/writing.rs:316
+msgid "Forwards “{subject}” from {sender}"
+msgstr "Inoltra «{subject}» di {sender}"
+
+#: client/src/assistant/run/writing.rs:342
+msgid "From this computer: {files}"
+msgstr "Da questo computer: {files}"
+
+#: client/src/assistant/run/writing.rs:374
+msgid "Put a file from this computer in a draft?"
+msgid_plural "Put {count} files from this computer in a draft?"
+msgstr[0] "Inserire un file da questo computer in una bozza?"
+msgstr[1] "Inserire {count} file da questo computer in una bozza?"
+
+#: client/src/assistant/run/writing.rs:406
+msgid "Send “{subject}” to {recipients}?"
+msgstr "Inviare «{subject}» a {recipients}?"
+
+#: client/src/assistant/run/writing.rs:873
+msgid "Change the draft “{subject}”?"
+msgstr "Modificare la bozza «{subject}»?"
+
+#: client/src/assistant/run/writing.rs:1028
+msgid "nobody"
+msgstr "nessuno"
+
+#: client/src/assistant/run/writing.rs:1034
+msgid "To: {recipients}"
+msgstr "A: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1037
+msgid "Cc: {recipients}"
+msgstr "Cc: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1040
+msgid "Bcc: {recipients}"
+msgstr "Ccn: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1044
+msgid "Subject: {subject}"
+msgstr "Oggetto: {subject}"
+
+#: client/src/assistant/run/writing.rs:1049
+msgid "New text in place of the old"
+msgstr "Nuovo testo al posto del precedente"
+
+#: client/src/assistant/run/writing.rs:1053
+msgid "Takes out: {files}"
+msgstr "Rimuove: {files}"
+
+#: client/src/assistant/run/writing.rs:1068
+msgid "Goes out encrypted"
+msgstr "Invio crittografato"
+
+#: client/src/assistant/run/writing.rs:1069
+msgid "Goes out unencrypted"
+msgstr "Invio non crittografato"
+
+#: client/src/assistant/run/writing.rs:1073
+msgid "Goes out signed"
+msgstr "Invio firmato"
+
+#: client/src/assistant/run/writing.rs:1074
+msgid "Goes out unsigned"
+msgstr "Invio non firmato"
+
+#: client/src/assistant/run/writing.rs:1084
+msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
+msgstr "Eliminare la bozza «{subject}»? {provider} non potrà recuperarla."
+
+#: client/src/assistant/sources/mcp/mod.rs:154
+msgid "Run {tool} on the MCP server {server}?"
+msgstr "Eseguire {tool} sul server MCP {server}?"
+
+#: client/src/assistant/sources/skills/mod.rs:60
+msgid "Claude Code"
+msgstr "Claude Code"
+
+#: client/src/assistant/sources/skills/sandbox/unix.rs:185
+msgid ""
+"Skill scripts need bubblewrap, which is not installed. Install the "
+"bubblewrap package to run them."
+msgstr ""
+"Gli script delle abilità richiedono bubblewrap, che non è installato. "
+"Installa il pacchetto bubblewrap per eseguirli."
+
+#: client/src/assistant/sources/skills/sandbox/unix.rs:204
+#: client/src/assistant/sources/skills/sandbox/unix.rs:210
+msgid ""
+"Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
+msgstr ""
+"Impossibile eseguire gli script delle abilità: bubblewrap non ha potuto "
+"avviare un ambiente isolato ({reason})."
+
+#: client/src/assistant/sources/skills/sandbox/windows.rs:582
+msgid ""
+"Skill scripts need busybox for Windows, which is not installed. Install it "
+"next to the app or set the PENGUIN_MAIL_BUSYBOX variable to it."
+msgstr ""
+"Gli script delle abilità richiedono busybox per Windows, che non è "
+"installato. Mettilo accanto all’app o imposta la variabile "
+"PENGUIN_MAIL_BUSYBOX su di esso."
+
+#: client/src/assistant/sources/skills/sandbox/windows.rs:591
+#: client/src/assistant/sources/skills/sandbox/windows.rs:606
+#: client/src/assistant/sources/skills/sandbox/windows.rs:610
+msgid "Skill scripts cannot run: the sandbox failed to start ({reason})."
+msgstr ""
+"Impossibile eseguire gli script delle abilità: l’ambiente isolato non è "
+"potuto partire ({reason})."
+
+#: client/src/assistant/sources/skills/shell.rs:187
+msgid "It can reach the internet."
+msgstr "Può accedere a Internet."
+
+#: client/src/assistant/sources/skills/shell.rs:189
+msgid "It cannot reach the internet."
+msgstr "Non può accedere a Internet."
+
+#: client/src/assistant/sources/skills/shell.rs:192
+msgid ""
+"Standard input:\n"
+"{stdin}"
+msgstr ""
+"Input standard:\n"
+"{stdin}"
+
+#: client/src/assistant/sources/skills/shell.rs:193
+msgid "No standard input."
+msgstr "Nessun input standard."
+
+#: client/src/assistant/sources/skills/shell.rs:197
+msgid ""
+"Run this command for the skill {skill}?\n"
+"\n"
+"{command}\n"
+"\n"
+"{stdin}\n"
+"\n"
+"It runs in a sandbox with no access to your mail or home folder. {network} "
+"Always Allow covers this exact command and standard input only."
+msgstr ""
+"Eseguire questo comando per l'abilità {skill}?\n"
+"\n"
+"{command}\n"
+"\n"
+"{stdin}\n"
+"\n"
+"Viene eseguito in un ambiente isolato senza accesso alla posta o alla "
+"cartella personale. {network} Consenti sempre vale solo per questo comando e "
+"questo input standard esatti."
+
+#: client/src/assistant/sources/web.rs:78
+msgid "Add a Brave Search API key."
+msgstr "Aggiungi una chiave API Brave Search."
+
+#: client/src/assistant/sources/web.rs:80
+msgid "Enter the address of a SearXNG server."
+msgstr "Inserisci l'indirizzo di un server SearXNG."
+
+#: client/src/assistant/sources/web.rs:90
+msgid "Choose Brave Search or SearXNG for a local model to search with."
+msgstr "Scegli Brave Search o SearXNG per le ricerche del modello locale."
+
+#: client/src/assistant/sources/web.rs:354
+msgid ""
+"Open this web page?\n"
+"\n"
+"{address}\n"
+"\n"
+"The site receives the whole address, including anything after a question "
+"mark. Always Allow covers this exact address only."
+msgstr ""
+"Aprire questa pagina web?\n"
+"\n"
+"{address}\n"
+"\n"
+"Il sito riceve l'indirizzo completo, incluso ciò che segue un punto "
+"interrogativo. Consenti sempre vale solo per questo esatto indirizzo."
+
+#: client/src/assistant/sources/web.rs:468
+msgid "Keenable refused the API key."
+msgstr "Keenable ha rifiutato la chiave API."
+
+#: client/src/assistant/turn.rs:57
+msgid "Waiting for the model…"
+msgstr "In attesa del modello…"
+
+#: client/src/assistant/turn.rs:58 client/src/assistant/turn.rs:259
+msgid "Thinking…"
+msgstr "Riflessione in corso…"
+
+#: client/src/assistant/turn.rs:59
+msgid "{activity}…"
+msgstr "{activity}…"
+
+#: client/src/assistant/turn.rs:60
+msgid "Waiting for your answer…"
+msgstr "In attesa della tua risposta…"
+
+#: client/src/assistant/turn.rs:61
+msgid "Writing…"
+msgstr "Scrittura in corso…"
+
+#: client/src/assistant/turn.rs:264
+msgid "Thought for {count} second"
+msgid_plural "Thought for {count} seconds"
+msgstr[0] "Riflessione durata {count} secondo"
+msgstr[1] "Riflessione durata {count} secondi"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: client/src/assistant/turn.rs:282
+msgid "Searching the web"
+msgstr "Ricerca sul web"
+
+#: client/src/assistant/turn.rs:283
+msgid "Reading a web page"
+msgstr "Lettura di una pagina web"
+
+#: client/src/assistant/turn.rs:284
+msgid "Reading a skill"
+msgstr "Lettura di un'abilità"
+
+#: client/src/assistant/turn.rs:285
+msgid "Reading a skill's file"
+msgstr "Lettura di un file di un'abilità"
+
+#: client/src/assistant/turn.rs:286
+msgid "Running a command in the sandbox"
+msgstr "Esecuzione di un comando nell'ambiente isolato"
+
+#: client/src/assistant/turn.rs:303
+msgid "Promotions"
+msgstr "Promozioni"
+
+#: client/src/assistant/turn.rs:309
+msgid "Flagged"
+msgstr "Contrassegnata"
+
+#: client/src/assistant/turn.rs:311
+msgid "Social"
+msgstr "Social"
+
+#: client/src/assistant/turn.rs:312
+msgid "Primary"
+msgstr "Principale"
+
+#: client/src/assistant/turn.rs:313
+msgid "Focused"
+msgstr "Evidenziata"
 
 #: client/src/calendar_words.rs:28
 msgid "%A %-d %B"
@@ -11559,6 +11112,55 @@ msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "Impossibile salvare {count} persona nei contatti di {account}"
 msgstr[1] "Impossibile salvare {count} persone nei contatti di {account}"
 
+#: client/src/core.rs:237
+msgid ""
+"Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
+"mail. Stop it, then open Penguin Mail again."
+msgstr ""
+"Un'altra copia di Penguin Mail o penguin-mail-cli sync sta sincronizzando la "
+"posta. Arrestala, poi riapri Penguin Mail."
+
+#: client/src/core.rs:249
+msgid "Penguin Mail could not update its mail store, and kept the old one."
+msgstr ""
+"Penguin Mail non ha potuto aggiornare l'archivio della posta e ha conservato "
+"quello precedente."
+
+#: client/src/core.rs:1008 client/src/core.rs:1081 client/src/core.rs:1157
+#: client/src/core.rs:1286 client/src/core.rs:1300 client/src/core.rs:1365
+#: client/src/core.rs:1461 client/src/core.rs:1713
+msgid "Demo mode cannot add real accounts."
+msgstr "La modalità demo non può aggiungere account reali."
+
+#: client/src/core.rs:1633 client/src/core.rs:1658
+msgid "This account keeps no password a calendar or contacts server takes."
+msgstr ""
+"Questo account non conserva una password accettata da un server di calendari "
+"o contatti."
+
+#: client/src/core.rs:1782
+msgid ""
+"Remove this account's shared mailboxes before removing its sign-in account."
+msgstr ""
+"Rimuovi le caselle condivise di questo account prima di rimuovere l'account "
+"usato per accedere."
+
+#: client/src/core.rs:1960 client/src/core.rs:2060
+msgid "The demo cannot switch accounts."
+msgstr "La demo non può cambiare account."
+
+#: client/src/core.rs:2014
+msgid "The demo cannot connect a calendar."
+msgstr "La demo non può collegare un calendario."
+
+#: client/src/core.rs:2080
+msgid "Gave up waiting for the browser after five minutes."
+msgstr "Attesa del browser interrotta dopo cinque minuti."
+
+#: client/src/core/goa.rs:118
+msgid "The demo cannot sign in through Online Accounts."
+msgstr "La demo non può accedere tramite Account online."
+
 #: client/src/event_reminders/notice.rs:31
 msgid "Join"
 msgstr "Partecipa"
@@ -11705,9 +11307,45 @@ msgstr "%A, %-d %B"
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
+#: client/src/format.rs:322 client/src/format.rs:457
+msgid "Blue"
+msgstr "Blu"
+
+#: client/src/format.rs:323 client/src/format.rs:456
+msgid "Teal"
+msgstr "Verde petrolio"
+
+#: client/src/format.rs:324 client/src/format.rs:455
+msgid "Green"
+msgstr "Verde"
+
+#: client/src/format.rs:325 client/src/format.rs:454
+msgid "Yellow"
+msgstr "Giallo"
+
+#: client/src/format.rs:326 client/src/format.rs:453
+msgid "Orange"
+msgstr "Arancione"
+
+#: client/src/format.rs:327 client/src/format.rs:452
+msgid "Red"
+msgstr "Rosso"
+
+#: client/src/format.rs:328 client/src/format.rs:459
+msgid "Pink"
+msgstr "Rosa"
+
+#: client/src/format.rs:329 client/src/format.rs:458
+msgid "Purple"
+msgstr "Viola"
+
 #: client/src/format.rs:330
 msgid "Slate"
 msgstr "Grigio ardesia"
+
+#: client/src/format.rs:460
+msgid "Gray"
+msgstr "Grigio"
 
 #: client/src/gmail_password.rs:54
 msgid "Sign In Another Way"
@@ -12391,6 +12029,10 @@ msgstr ""
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} ha rifiutato l'accesso nel browser."
 
+#: client/src/offered.rs:1046
+msgid "You did not allow Penguin Mail on {provider}'s page."
+msgstr "Non hai autorizzato Penguin Mail nella pagina di {provider}."
+
 #: client/src/offered.rs:1064
 msgid "{address} now uses JMAP"
 msgstr "{address} ora usa JMAP"
@@ -12432,6 +12074,265 @@ msgstr "Il modello non ha restituito alcun testo da inserire nel messaggio."
 #: client/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "Il modello non ha potuto tradurre questo testo: {reason}"
+
+#: client/src/own_project.rs:173
+msgid "Step {number} of 6"
+msgstr "Passaggio {number} di 6"
+
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
+#: client/src/own_project.rs:180
+msgid "Open Google Cloud, then follow the list."
+msgstr "Apri Google Cloud, poi segui l'elenco."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:186
+msgid "Your own Google project"
+msgstr "Il tuo progetto Google"
+
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
+#: client/src/own_project.rs:191
+msgid ""
+"A Google project of your own gives Penguin Mail every Gmail feature. It's "
+"free, just for you, takes about 10 minutes, and you do it once."
+msgstr ""
+"Un progetto Google tutto tuo dà a Penguin Mail ogni funzione di Gmail. È "
+"gratuito, solo per te, richiede circa 10 minuti e lo fai una volta sola."
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:195
+msgid ""
+"You'll use the Google account you want to read mail from. Penguin Mail opens "
+"each page for you and says what to click."
+msgstr ""
+"Userai l'account Google di cui vuoi leggere la posta. Penguin Mail ti apre "
+"ogni pagina e ti dice dove fare clic."
+
+#: client/src/own_project.rs:201
+msgid "Make a project"
+msgstr "Crea un progetto"
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:204
+msgid "Google keeps what Penguin Mail needs in a project of its own."
+msgstr "Google tiene ciò che serve a Penguin Mail in un progetto a parte."
+
+#: client/src/own_project.rs:208
+msgid ""
+"If Google asks you to agree to its terms first, choose your country and "
+"agree."
+msgstr ""
+"Se Google ti chiede prima di accettare i termini, scegli il tuo paese e "
+"accetta."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:211
+msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
+msgstr "In <b>Nome progetto</b>, scrivi <tt>Penguin Mail</tt>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:213
+msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
+msgstr "Lascia <b>Posizione</b> com'è e fai clic su <b>Crea</b>."
+
+#: client/src/own_project.rs:214
+msgid "Wait for the bell icon to say the project is ready."
+msgstr "Aspetta che l'icona della campanella dica che il progetto è pronto."
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/own_project.rs:220
+msgid "Turn on Gmail, Calendar and Contacts"
+msgstr "Attiva Gmail, Calendar e Contatti"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:223
+msgid "Penguin Mail reads your mail, calendar and contacts through these."
+msgstr ""
+"Tramite questi Penguin Mail legge la tua posta, il calendario e i contatti."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:228
+msgid ""
+"Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
+"and pick Penguin Mail."
+msgstr ""
+"Controlla che il progetto in alto sia <b>Penguin Mail</b>. Se non lo è, fai "
+"clic e scegli Penguin Mail."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:231
+msgid "Click <b>Next</b>, then <b>Enable</b>."
+msgstr "Fai clic su <b>Avanti</b>, poi su <b>Abilita</b>."
+
+#: client/src/own_project.rs:236
+msgid "Name the sign-in screen"
+msgstr "Dai un nome alla schermata di accesso"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:238
+msgid "Google shows this name when you sign in."
+msgstr "Google mostra questo nome quando accedi."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:241
+msgid "Click <b>Get started</b>."
+msgstr "Fai clic su <b>Inizia</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:244
+msgid ""
+"<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
+"address."
+msgstr ""
+"<b>Nome app</b>: <tt>Penguin Mail</tt>. <b>Email per l'assistenza utenti</"
+"b>: il tuo indirizzo."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:248
+msgid ""
+"<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
+"organization may see <b>Internal</b>; that also works and needs no warning "
+"screen later. Pick it if offered.)"
+msgstr ""
+"<b>Pubblico</b>: scegli <b>Esterno</b>. (Un account di lavoro o della scuola "
+"con un'organizzazione può vedere <b>Interno</b>; funziona anche quello e poi "
+"non serve la schermata di avviso. Sceglilo se compare.)"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:251
+msgid "<b>Contact information</b>: your address again."
+msgstr "<b>Dati di contatto</b>: di nuovo il tuo indirizzo."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:253
+msgid "Tick the agreement and click <b>Create</b>."
+msgstr "Seleziona l'accordo e fai clic su <b>Crea</b>."
+
+#: client/src/own_project.rs:258
+msgid "Publish it"
+msgstr "Pubblicalo"
+
+#: client/src/own_project.rs:259
+msgid "Publishing keeps you signed in."
+msgstr "Pubblicarlo ti mantiene connesso."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:263
+msgid ""
+"Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
+"b>."
+msgstr ""
+"In <b>Stato di pubblicazione</b>, fai clic su <b>Pubblica app</b>, poi su "
+"<b>Conferma</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:266
+msgid "It should now say <b>In production</b>."
+msgstr "Ora dovrebbe dire <b>In produzione</b>."
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:270
+msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
+msgstr ""
+"Se salti questo passaggio, Google ti disconnette da Penguin Mail ogni 7 "
+"giorni."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:272
+msgid "Chose Internal? Then there's nothing to do here."
+msgstr "Hai scelto Interno? Allora qui non c'è niente da fare."
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:277
+msgid "Make the key for Penguin Mail"
+msgstr "Crea la chiave per Penguin Mail"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:280
+msgid "The key lets Penguin Mail sign in through your project."
+msgstr "La chiave permette a Penguin Mail di accedere tramite il tuo progetto."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:284
+msgid "<b>Application type</b>: choose <b>Desktop app</b>."
+msgstr "<b>Tipo di applicazione</b>: scegli <b>App desktop</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:286
+msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
+msgstr "<b>Nome</b>: <tt>Penguin Mail</tt>, poi <b>Crea</b>."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:288
+msgid "On the next screen, click <b>Download JSON</b> before you close it."
+msgstr ""
+"Nella schermata successiva, fai clic su <b>Scarica JSON</b> prima di "
+"chiuderla."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:293
+msgid ""
+"Google shows this only once. If you closed it already, delete that key and "
+"make a new one."
+msgstr ""
+"Google lo mostra una sola volta. Se l'hai già chiuso, elimina quella chiave "
+"e creane una nuova."
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:299
+msgid "Give the file to Penguin Mail"
+msgstr "Dai il file a Penguin Mail"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:311
+msgid ""
+"Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
+"the app is your own project, and you're the only one using it. Click "
+"<b>Advanced</b>, then <b>Go to Penguin Mail (unsafe)</b>. Then tick every "
+"box so every feature works."
+msgstr ""
+"Google dirà <b>\"Google non ha verificato questa app\"</b>. È normale: l'app "
+"è il tuo progetto e la usi solo tu. Fai clic su <b>Avanzate</b>, poi su "
+"<b>Vai a Penguin Mail (non sicuro)</b>. Poi seleziona tutte le caselle "
+"perché funzioni tutto."
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:341
+msgid "Did you publish your project? If it still says Testing, go to step 4."
+msgstr "Hai pubblicato il progetto? Se dice ancora Test, vai al passaggio 4."
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:364
+msgid ""
+"Google doesn't recognize this key. Make a new one and download it again."
+msgstr ""
+"Google non riconosce questa chiave. Creane una nuova e scaricala di nuovo."
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/own_project.rs:389
+msgid "Gmail is turned off in your project."
+msgstr "Gmail è disattivato nel tuo progetto."
+
+#: client/src/own_project.rs:391
+msgid "Calendar is turned off in your project."
+msgstr "Calendar è disattivato nel tuo progetto."
+
+#: client/src/own_project.rs:393
+msgid "Contacts is turned off in your project."
+msgstr "Contatti è disattivato nel tuo progetto."
+
+#: client/src/own_project.rs:395
+msgid "Drive is turned off in your project."
+msgstr "Drive è disattivato nel tuo progetto."
+
+#: client/src/own_project.rs:420
+msgid ""
+"The Google Cloud project Penguin Mail signs in with has the {service} "
+"switched off, so Google refuses before it can ask for your permission. Turn "
+"it on, wait a minute, and try again."
+msgstr ""
+"Il progetto Google Cloud con cui Penguin Mail accede ha {service} "
+"disattivato, quindi Google rifiuta prima di poter chiedere la tua "
+"autorizzazione. Attivalo, attendi un minuto e riprova."
 
 #: client/src/packaging.rs:147
 msgid "Download a new .deb to update"
@@ -12726,15 +12627,15 @@ msgstr "Questo messaggio è troppo grande per essere aperto."
 msgid "gpg failed: {reason}"
 msgstr "Errore di gpg: {reason}"
 
-#: client/src/protection.rs:122
+#: client/src/protection.rs:124
 msgid "{smime} {pgp}"
 msgstr "{smime} {pgp}"
 
-#: client/src/protection.rs:135
+#: client/src/protection.rs:137
 msgid "This computer has nothing to encrypt with."
 msgstr "Questo computer non dispone di chiavi o certificati per crittografare."
 
-#: client/src/protection.rs:142
+#: client/src/protection.rs:144
 msgid ""
 "S/MIME names every recipient inside an encrypted message, so a blind copy "
 "would not stay blind."
@@ -12742,45 +12643,45 @@ msgstr ""
 "S/MIME indica tutti i destinatari all'interno di un messaggio crittografato, "
 "quindi una copia nascosta non rimarrebbe nascosta."
 
-#: client/src/protection.rs:256
+#: client/src/protection.rs:258
 msgid "Signed"
 msgstr "Firmato"
 
-#: client/src/protection.rs:257
+#: client/src/protection.rs:259
 msgid "Encrypted"
 msgstr "Crittografato"
 
-#: client/src/protection.rs:258
+#: client/src/protection.rs:260
 msgid "Signed and encrypted"
 msgstr "Firmato e crittografato"
 
-#: client/src/protection.rs:267
+#: client/src/protection.rs:269
 msgid "Encrypt this message to the recipients' keys"
 msgstr "Crittografa questo messaggio con le chiavi dei destinatari"
 
-#: client/src/protection.rs:268
+#: client/src/protection.rs:270
 msgid "Encrypt this message to the recipients' certificates"
 msgstr "Crittografa questo messaggio con i certificati dei destinatari"
 
-#: client/src/protection.rs:294
+#: client/src/protection.rs:296
 msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
 msgstr ""
 "gpg non possiede una chiave e gpgsm non possiede un certificato attendibile "
 "per {addresses}."
 
-#: client/src/protection.rs:302
+#: client/src/protection.rs:304
 msgid "A message goes out under one standard or the other. {pgp} {smime}"
 msgstr ""
 "Un messaggio viene inviato con uno standard o con l'altro. {pgp} {smime}"
 
-#: client/src/protection.rs:567
+#: client/src/protection.rs:569
 msgid ""
 "This key does not name {sender}, the address the message says it is from."
 msgstr ""
 "Questa chiave non indica {sender}, l'indirizzo dichiarato come mittente del "
 "messaggio."
 
-#: client/src/protection.rs:571
+#: client/src/protection.rs:573
 msgid ""
 "This certificate does not name {sender}, the address the message says it is "
 "from."
@@ -12788,81 +12689,81 @@ msgstr ""
 "Questo certificato non indica {sender}, l'indirizzo dichiarato come mittente "
 "del messaggio."
 
-#: client/src/protection.rs:580
+#: client/src/protection.rs:582
 msgid "Signed by {signer}"
 msgstr "Firmato da {signer}"
 
-#: client/src/protection.rs:586
+#: client/src/protection.rs:588
 msgid "This message changed after it was signed"
 msgstr "Questo messaggio è cambiato dopo la firma"
 
-#: client/src/protection.rs:588
+#: client/src/protection.rs:590
 msgid "The signature of {signer} does not match what arrived."
 msgstr "La firma di {signer} non corrisponde al contenuto ricevuto."
 
-#: client/src/protection.rs:595
+#: client/src/protection.rs:597
 msgid "Signed by {signer}, whose key has expired"
 msgstr "Firmato da {signer}, la cui chiave è scaduta"
 
-#: client/src/protection.rs:599
+#: client/src/protection.rs:601
 msgid "The text is as it was written, and the key behind it ran out."
 msgstr "Il testo corrisponde a quello scritto, ma la chiave usata è scaduta."
 
-#: client/src/protection.rs:605
+#: client/src/protection.rs:607
 msgid "Signed by {signer}, whose certificate has run out"
 msgstr "Firmato da {signer}, il cui certificato è scaduto"
 
-#: client/src/protection.rs:609
+#: client/src/protection.rs:611
 msgid ""
 "The text is as it was written, and the certificate behind it has expired."
 msgstr ""
 "Il testo corrisponde a quello scritto, ma il certificato usato è scaduto."
 
-#: client/src/protection.rs:615
+#: client/src/protection.rs:617
 msgid "Signed by {signer}, who took this key back"
 msgstr "Firmato da {signer}, che ha revocato questa chiave"
 
-#: client/src/protection.rs:619
+#: client/src/protection.rs:621
 msgid "The owner revoked it, so it says nothing about who wrote this."
 msgstr ""
 "Il proprietario l'ha revocata, quindi non dimostra chi ha scritto il "
 "messaggio."
 
-#: client/src/protection.rs:625
+#: client/src/protection.rs:627
 msgid "Signed by {signer}, whose certificate was taken back"
 msgstr "Firmato da {signer}, il cui certificato è stato revocato"
 
-#: client/src/protection.rs:629
+#: client/src/protection.rs:631
 msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
 msgstr ""
 "L'autorità emittente l'ha revocato, quindi non dimostra chi ha scritto il "
 "messaggio."
 
-#: client/src/protection.rs:635
+#: client/src/protection.rs:637
 msgid "Signed by {signer}, and the signature has run out"
 msgstr "Firmato da {signer}, ma la firma è scaduta"
 
-#: client/src/protection.rs:639
+#: client/src/protection.rs:641
 msgid "It carried a date to stop being good on, and that date has passed."
 msgstr "La firma aveva una data di scadenza e quella data è passata."
 
-#: client/src/protection.rs:644
+#: client/src/protection.rs:646
 msgid "Signed by a key this computer does not hold"
 msgstr "Firmato con una chiave che questo computer non possiede"
 
-#: client/src/protection.rs:646
+#: client/src/protection.rs:648
 msgid "Nothing here can check it. Ask gpg for key {key}."
 msgstr "Questo computer non può verificarla. Richiedi a gpg la chiave {key}."
 
-#: client/src/protection.rs:653
+#: client/src/protection.rs:655
 msgid "it names"
 msgstr "indica"
 
-#: client/src/protection.rs:659
+#: client/src/protection.rs:661
 msgid "Signed by a certificate this computer does not hold"
 msgstr "Firmato con un certificato che questo computer non possiede"
 
-#: client/src/protection.rs:661
+#: client/src/protection.rs:663
 msgid ""
 "The message carried none either, so there is nothing here to check it "
 "against."
@@ -12870,98 +12771,98 @@ msgstr ""
 "Neanche il messaggio contiene il certificato, quindi non è possibile "
 "verificare la firma."
 
-#: client/src/protection.rs:667
+#: client/src/protection.rs:669
 msgid "gpg could not check this signature"
 msgstr "gpg non ha potuto verificare questa firma"
 
-#: client/src/protection.rs:672
+#: client/src/protection.rs:674
 msgid "gpgsm could not check this signature"
 msgstr "gpgsm non ha potuto verificare questa firma"
 
-#: client/src/protection.rs:695
+#: client/src/protection.rs:697
 msgid "Encrypted, and signed by {signer}"
 msgstr "Crittografato e firmato da {signer}"
 
-#: client/src/protection.rs:704
+#: client/src/protection.rs:706
 msgid "Encrypted. {what}"
 msgstr "Crittografato. {what}"
 
-#: client/src/protection.rs:710
+#: client/src/protection.rs:712
 msgid "This message arrived encrypted"
 msgstr "Questo messaggio è arrivato crittografato"
 
-#: client/src/protection.rs:712
+#: client/src/protection.rs:714
 msgid "Nobody signed it, so it says nothing about who sent it."
 msgstr "Nessuno l'ha firmato, quindi non dimostra chi l'ha inviato."
 
-#: client/src/protection.rs:720
+#: client/src/protection.rs:722
 msgid "{detail} {files}"
 msgstr "{detail} {files}"
 
-#: client/src/protection.rs:734
+#: client/src/protection.rs:736
 msgid "This message is encrypted to a key you do not hold"
 msgstr "Questo messaggio è crittografato con una chiave che non possiedi"
 
-#: client/src/protection.rs:736
+#: client/src/protection.rs:738
 msgid "Whoever sent it used a key gpg has no secret half of."
 msgstr ""
 "Il mittente ha usato una chiave di cui gpg non possiede la parte segreta."
 
-#: client/src/protection.rs:741
+#: client/src/protection.rs:743
 msgid "This message is encrypted to a certificate you do not hold"
 msgstr "Questo messaggio è crittografato con un certificato che non possiedi"
 
-#: client/src/protection.rs:743
+#: client/src/protection.rs:745
 msgid "Whoever sent it used a certificate gpgsm has no secret key for."
 msgstr ""
 "Il mittente ha usato un certificato di cui gpgsm non possiede la chiave "
 "segreta."
 
-#: client/src/protection.rs:749
+#: client/src/protection.rs:751
 msgid "This message says it is OpenPGP and is not"
 msgstr "Questo messaggio dichiara di essere OpenPGP, ma non lo è"
 
-#: client/src/protection.rs:750
+#: client/src/protection.rs:752
 msgid "This message says it is S/MIME and is not"
 msgstr "Questo messaggio dichiara di essere S/MIME, ma non lo è"
 
-#: client/src/protection.rs:753
+#: client/src/protection.rs:755
 msgid "Its parts are not where a signed or encrypted message keeps them."
 msgstr ""
 "Le sue parti non si trovano dove un messaggio firmato o crittografato le "
 "conserva."
 
-#: client/src/protection.rs:758
+#: client/src/protection.rs:760
 msgid "This message is too large to open"
 msgstr "Questo messaggio è troppo grande per essere aperto"
 
-#: client/src/protection.rs:760
+#: client/src/protection.rs:762
 msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
 msgstr ""
 "Il contenuto aperto supera {size} MB, quindi Penguin Mail ha smesso di "
 "leggerlo."
 
-#: client/src/protection.rs:767
+#: client/src/protection.rs:769
 msgid "gpg could not open this message"
 msgstr "gpg non ha potuto aprire questo messaggio"
 
-#: client/src/protection.rs:768
+#: client/src/protection.rs:770
 msgid "gpgsm could not open this message"
 msgstr "gpgsm non ha potuto aprire questo messaggio"
 
-#: client/src/protection.rs:781
+#: client/src/protection.rs:783
 msgid "You marked this key as one not to trust."
 msgstr "Hai indicato questa chiave come non attendibile."
 
-#: client/src/protection.rs:782
+#: client/src/protection.rs:784
 msgid "This is one of your own keys."
 msgstr "Questa è una delle tue chiavi."
 
-#: client/src/protection.rs:783
+#: client/src/protection.rs:785
 msgid "You have vouched for this key."
 msgstr "Hai garantito l'attendibilità di questa chiave."
 
-#: client/src/protection.rs:785
+#: client/src/protection.rs:787
 msgid ""
 "Only people you partly trust have vouched for this key, so it is not fully "
 "checked."
@@ -12969,11 +12870,11 @@ msgstr ""
 "Solo persone di cui ti fidi in parte hanno garantito questa chiave, quindi "
 "non è del tutto verificata."
 
-#: client/src/protection.rs:788
+#: client/src/protection.rs:790
 msgid "Nobody has vouched for this key, so it names no one."
 msgstr "Nessuno ha garantito questa chiave, quindi non identifica nessuno."
 
-#: client/src/protection.rs:791
+#: client/src/protection.rs:793
 msgid ""
 "Its certificate leads back to an authority you trust, but this computer "
 "could not check whether it was revoked."
@@ -12981,49 +12882,62 @@ msgstr ""
 "Il certificato risale a un'autorità di cui ti fidi, ma questo computer non "
 "ha potuto verificarne la revoca."
 
-#: client/src/protection.rs:795
+#: client/src/protection.rs:797
 msgid "Its certificate leads back to an authority you trust."
 msgstr "Il certificato risale a un'autorità di cui ti fidi."
 
-#: client/src/protection.rs:798
+#: client/src/protection.rs:800
 msgid "Its certificate leads back to nobody you trust, so it names no one."
 msgstr ""
 "Il certificato non risale a un'autorità di cui ti fidi, quindi non "
 "identifica nessuno."
 
-#: client/src/protection.rs:801
+#: client/src/protection.rs:803
 msgid "Nothing here says who that certificate belongs to."
 msgstr "Non ci sono dati che dimostrino a chi appartiene quel certificato."
 
-#: client/src/protection.rs:837
+#: client/src/protection.rs:839
 msgid "key {key}"
 msgstr "chiave {key}"
 
-#: client/src/protection.rs:840
+#: client/src/protection.rs:842
 msgid "a key gpg would not name"
 msgstr "una chiave che gpg non ha identificato"
 
-#: client/src/protection.rs:841
+#: client/src/protection.rs:843
 msgid "a certificate gpgsm would not name"
 msgstr "un certificato che gpgsm non ha identificato"
 
-#: client/src/protection.rs:852
+#: client/src/protection.rs:854
 msgid "It carries a file, kept in this window only."
 msgstr "Contiene un file, conservato solo in questa finestra."
 
-#: client/src/protection.rs:854
+#: client/src/protection.rs:856
 msgid "It carries {count} file, kept in this window only."
 msgid_plural "It carries {count} files, kept in this window only."
 msgstr[0] "Contiene {count} file, conservato solo in questa finestra."
 msgstr[1] "Contiene {count} file, conservati solo in questa finestra."
 
-#: client/src/protection.rs:884
+#: client/src/protection.rs:886
 msgid "{names} or {last}"
 msgstr "{names} o {last}"
 
-#: client/src/protection.rs:896
+#: client/src/protection.rs:898
 msgid "{names} and {last}"
 msgstr "{names} e {last}"
+
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:108
+msgid "Draft not saved: {reason}"
+msgstr "Bozza non salvata: {reason}"
+
+#: client/src/protection/saving.rs:63
+msgid ""
+"Draft not saved. An encrypted message waits in Drafts encrypted to your own "
+"key, and this computer holds no key or certificate for {address}."
+msgstr ""
+"Bozza non salvata. Un messaggio crittografato rimane nelle Bozze "
+"crittografato con la tua chiave e questo computer non possiede una chiave o "
+"un certificato per {address}."
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13742,6 +13656,94 @@ msgid ""
 msgstr ""
 "Il messaggio viene inviato ad Anthropic perché Claude lo legga tramite il "
 "tuo abbonamento."
+
+#: client/src/unsubscribe.rs:60
+msgid "Unsubscribe from {sender}?"
+msgstr "Annullare l'iscrizione a {sender}?"
+
+#: client/src/unsubscribe.rs:64
+msgid "Unsubscribe from {count} list?"
+msgid_plural "Unsubscribe from {count} lists?"
+msgstr[0] "Annullare l'iscrizione a {count} lista?"
+msgstr[1] "Annullare l'iscrizione a {count} liste?"
+
+#: client/src/unsubscribe.rs:79
+msgid "Loading a page tells the sender you acted, as opening it yourself does."
+msgstr ""
+"Il caricamento di una pagina comunica al mittente che hai agito, come quando "
+"la apri di persona."
+
+#: client/src/unsubscribe.rs:85
+msgid "Reading the page…"
+msgstr "Lettura della pagina…"
+
+#: client/src/unsubscribe.rs:86
+msgid "ask the sender to take you off the list"
+msgstr "chiedere al mittente di rimuoverti dalla lista"
+
+#: client/src/unsubscribe.rs:88
+msgid "send this request from {address}"
+msgstr "inviare questa richiesta da {address}"
+
+#: client/src/unsubscribe.rs:117
+msgid "To: {address}"
+msgstr "A: {address}"
+
+#: client/src/unsubscribe.rs:128
+msgid "nothing: the page says you are off the list already"
+msgstr "niente: la pagina dice che non sei più nella lista"
+
+#: client/src/unsubscribe.rs:129
+msgid "open the page in the browser"
+msgstr "aprire la pagina nel browser"
+
+#: client/src/unsubscribe.rs:142
+msgid "press “{button}” on {site} with {address}, all emails"
+msgstr "premere «{button}» su {site} con {address}, tutte le email"
+
+#: client/src/unsubscribe.rs:146
+msgid "press “{button}” on {site} with {address}"
+msgstr "premere «{button}» su {site} con {address}"
+
+#: client/src/unsubscribe.rs:149
+msgid "press “{button}” on {site}, all emails"
+msgstr "premere «{button}» su {site}, tutte le email"
+
+#: client/src/unsubscribe.rs:150
+msgid "press “{button}” on {site}"
+msgstr "premere «{button}» su {site}"
+
+#: client/src/unsubscribe.rs:159
+msgid "Unsubscribed from {sender}"
+msgstr "Iscrizione a {sender} annullata"
+
+#: client/src/unsubscribe.rs:160
+msgid "Sent, but the page did not say it worked"
+msgstr "Inviato, ma la pagina non ha confermato il successo"
+
+#: client/src/unsubscribe.rs:161
+msgid "The page needs you to finish it"
+msgstr "La pagina richiede che tu completi l'operazione"
+
+#: client/src/unsubscribe.rs:163
+msgid "Could not unsubscribe from {sender}: {reason}"
+msgstr "Impossibile annullare l'iscrizione a {sender}: {reason}"
+
+#: client/src/unsubscribe_page.rs:171
+msgid "the page took longer than 20 seconds"
+msgstr "la pagina ha impiegato più di 20 secondi"
+
+#: client/src/unsubscribe_page.rs:173
+msgid "the page did not load: {reason}"
+msgstr "la pagina non è stata caricata: {reason}"
+
+#: client/src/unsubscribe_page.rs:177
+msgid "the page could not be read: {reason}"
+msgstr "impossibile leggere la pagina: {reason}"
+
+#: client/src/unsubscribe_page.rs:180
+msgid "the page changed while it was waiting to be asked"
+msgstr "la pagina è cambiata mentre attendeva la richiesta"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

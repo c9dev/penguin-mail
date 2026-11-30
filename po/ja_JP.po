@@ -251,1088 +251,9 @@ msgstr "Penguin Mail {version} は最新です"
 msgid "Could not reach GitHub to check for updates"
 msgstr "更新の確認のために GitHub に接続できませんでした"
 
-#: app/src/assistant/mod.rs:121
-msgid "The assistant is off. Choose a model in Preferences."
-msgstr "アシスタントは無効です。設定でモデルを選んでください。"
-
-#: app/src/assistant/mod.rs:123
-msgid "Translation has no model. Choose one in Preferences, on the AI page."
-msgstr "翻訳用のモデルがありません。設定の「AI」ページで選んでください。"
-
-#: app/src/assistant/mod.rs:126
-msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
-msgstr "配信停止用のモデルがありません。設定の「AI」ページで選んでください。"
-
-#: app/src/assistant/mod.rs:132
-msgid "Choose a model for the local server in Preferences."
-msgstr "設定でローカルサーバー用のモデルを選んでください。"
-
-#: app/src/assistant/mod.rs:144
-msgid "Add an Anthropic API key in Preferences."
-msgstr "設定で Anthropic API キーを追加してください。"
-
-#: app/src/assistant/mod.rs:151
-msgid "Claude Code is not installed. Install it and sign in, then try again."
-msgstr ""
-"Claude Code がインストールされていません。インストールしてログインした後、再"
-"試行してください。"
-
-#: app/src/assistant/mod.rs:225
-msgid "Summarize this conversation"
-msgstr "このスレッドを要約して"
-
-#: app/src/assistant/mod.rs:226
-msgid "Explain this conversation"
-msgstr "この会話を説明"
-
-#: app/src/assistant/mod.rs:259
-msgid "Wait for the conversation to finish loading, then try again."
-msgstr "会話の読み込みが完了してから、もう一度お試しください。"
-
-#: app/src/assistant/mod.rs:284
-msgid "This message's headers are too large to analyze."
-msgstr "このメッセージのヘッダーは大きすぎるため解析できません。"
-
-#: app/src/assistant/mod.rs:294
-msgid "Open a conversation first."
-msgstr "先に会話を開いてください。"
-
-#: app/src/assistant/run.rs:1104
-msgid "Move {count} conversation to the Trash?"
-msgid_plural "Move {count} conversations to the Trash?"
-msgstr[0] "{count} 件のスレッドをゴミ箱に移動しますか？"
-
-#: app/src/assistant/run.rs:1274
-msgid ""
-"Don't Allow labels only the mail in accounts that have the label already."
-msgstr ""
-"「許可しない」を選ぶと、ラベルがすでに存在するアカウントのメールだけにラベル"
-"を付けます。"
-
-#: app/src/assistant/run.rs:1311
-msgid "Block {address}? Their future mail goes straight to the Trash."
-msgstr "{address} をブロックしますか？今後届くメールは直接ゴミ箱に移動します。"
-
-#: app/src/assistant/run.rs:1393 app/src/assistant/run/calendar.rs:233
-#: app/src/assistant/run/calendar.rs:852
-msgid "%a %-d %b"
-msgstr "%-m月%-d日（%a）"
-
-#: app/src/assistant/run.rs:1399
-msgid " from {first} to {last}"
-msgstr "、{first} から {last} まで"
-
-#: app/src/assistant/run.rs:1402
-msgid " until {last}"
-msgstr "、{last} まで"
-
-#: app/src/assistant/run.rs:1403
-msgid " from {first}"
-msgstr "、{first} から"
-
-#: app/src/assistant/run.rs:1409
-msgid ""
-"Turn on the automatic reply for {account}{dates}?\n"
-"\n"
-"“{subject}”\n"
-"{body}"
-msgstr ""
-"{account} の自動返信を有効にしますか{dates}？\n"
-"\n"
-"「{subject}」\n"
-"{body}"
-
-#: app/src/assistant/run.rs:1420
-msgid "Turn off the automatic reply for {account}?"
-msgstr "{account} の自動返信を無効にしますか？"
-
-#: app/src/assistant/run.rs:1522
-msgid "Create a rule for {account}: {when} → {then}?"
-msgstr "{account} にルールを作成しますか: {when} → {then}？"
-
-#: app/src/assistant/run.rs:1565
-msgid "Delete a rule from {account}?"
-msgstr "{account} のルールを削除しますか？"
-
-#: app/src/assistant/run.rs:1616
-msgid "Load remote images from every sender?"
-msgstr "すべての送信者の外部画像を読み込みますか？"
-
-#: app/src/assistant/run.rs:1617 app/src/assistant/run/manage.rs:654
-msgid "Loading a remote image tells the sender when you opened their mail."
-msgstr "外部画像を読み込むと、メールを開いた時点が送信者に伝わります。"
-
-#: app/src/assistant/run.rs:1624
-msgid "Change the setting {name} to {value}?"
-msgstr "設定「{name}」を「{value}」に変更しますか？"
-
-#: app/src/assistant/run.rs:1653
-msgid "Remove your signature for {account}?"
-msgstr "{account} の署名を削除しますか？"
-
-#: app/src/assistant/run.rs:1657
-msgid ""
-"Change your signature for {account} to:\n"
-"\n"
-"{text}"
-msgstr ""
-"{account} の署名を次の内容に変更しますか？\n"
-"\n"
-"{text}"
-
-#: app/src/assistant/run.rs:1804
-msgid ""
-"Hide My Email needs masked addresses or labels, and {provider} offers "
-"neither on this account."
-msgstr ""
-"「メールアドレスを非公開」にはマスクアドレスまたはラベルが必要ですが、"
-"{provider} のこのアカウントはどちらにも対応していません。"
-
-#: app/src/assistant/run.rs:1872
-msgid "Turn off {address}? Mail sent to it will go to the Trash."
-msgstr ""
-"{address} を無効にしますか？このアドレス宛てのメールはゴミ箱に移動します。"
-
-#: app/src/assistant/run.rs:1876
-msgid "Turn {address} back on? Mail sent to it will arrive again."
-msgstr ""
-"{address} を再び有効にしますか？このアドレス宛てのメールを再び受信します。"
-
-#: app/src/assistant/run.rs:1985
-msgid ""
-"Move mail from {sender} to {category} in {account}, and send their future "
-"mail there too?"
-msgstr ""
-"{account} で {sender} からのメールを {category} に移動し、今後のメールもそこ"
-"に振り分けますか？"
-
-#: app/src/assistant/run.rs:1997
-msgid ""
-"Move mail from {sender} to {category} in {account}, and add a {provider} "
-"rule for their future mail?"
-msgstr ""
-"{account} で {sender} からのメールを {category} に移動し、今後のメール用に "
-"{provider} のルールを追加しますか？"
-
-#: app/src/assistant/run/calendar.rs:239 app/src/assistant/run/calendar.rs:856
-msgid "%a %-d %b %H:%M"
-msgstr "%-m月%-d日（%a）%H:%M"
-
-#: app/src/assistant/run/calendar.rs:252 app/src/assistant/run/calendar.rs:256
-#: app/src/assistant/run/calendar.rs:260
-msgid "{first} to {last}"
-msgstr "{first} から {last} まで"
-
-#: app/src/assistant/run/calendar.rs:594
-msgid "Add “{title}” to the calendar “{calendar}” for {account}, {when}?"
-msgstr ""
-"{account} のカレンダー「{calendar}」に、{when} の予定「{title}」を追加します"
-"か？"
-
-#: app/src/assistant/run/calendar.rs:603
-msgid "Add “{title}” to the calendar for {account}, {when}?"
-msgstr "{account} のカレンダーに、{when} の予定「{title}」を追加しますか？"
-
-#: app/src/assistant/run/calendar.rs:614
-msgid "Guests get an invitation: {guests}."
-msgstr "次のゲストに招待を送信します: {guests}。"
-
-#: app/src/assistant/run/calendar.rs:668
-msgid "Title: {value}"
-msgstr "タイトル: {value}"
-
-#: app/src/assistant/run/calendar.rs:671
-msgid "Starts: {value}"
-msgstr "開始: {value}"
-
-#: app/src/assistant/run/calendar.rs:674
-msgid "Ends: {value}"
-msgstr "終了: {value}"
-
-#: app/src/assistant/run/calendar.rs:677
-msgid "Where: {value}"
-msgstr "場所: {value}"
-
-#: app/src/assistant/run/calendar.rs:680
-msgid "Guests: {value}"
-msgstr "ゲスト: {value}"
-
-#: app/src/assistant/run/calendar.rs:684
-msgid "Description: {value}"
-msgstr "説明: {value}"
-
-#: app/src/assistant/run/calendar.rs:689
-msgid "Change “{title}” on the calendar for {account}?"
-msgstr "{account} のカレンダーの「{title}」を変更しますか？"
-
-#: app/src/assistant/run/calendar.rs:693
-msgid "Change an event on the calendar for {account}?"
-msgstr "{account} のカレンダーの予定を変更しますか？"
-
-#: app/src/assistant/run/calendar.rs:722
-msgid "Delete “{title}” from the calendar for {account}?"
-msgstr "{account} のカレンダーから「{title}」を削除しますか？"
-
-#: app/src/assistant/run/calendar.rs:726
-msgid "Delete an event from the calendar for {account}?"
-msgstr "{account} のカレンダーから予定を削除しますか？"
-
-#: app/src/assistant/run/calendar.rs:756
-msgid "The new guests get their invitation, and the others get an update."
-msgstr "新しいゲストには招待を、他のゲストには更新を送信します。"
-
-#: app/src/assistant/run/calendar.rs:758 app/src/assistant/run/calendar.rs:760
-msgid "Its guests are told."
-msgstr "ゲストに通知します。"
-
-#: app/src/assistant/run/calendar.rs:789
-msgid "Answer {answer} to “{title}”?"
-msgstr "「{title}」に「{answer}」と返信しますか？"
-
-#: app/src/assistant/run/catalog.rs:258
-msgid "Looking at the screen"
-msgstr "画面を確認中"
-
-#: app/src/assistant/run/catalog.rs:266
-msgid "Reading a mailbox"
-msgstr "メールボックスを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:284
-msgid "Searching mail"
-msgstr "メールを検索中"
-
-#: app/src/assistant/run/catalog.rs:298
-msgid "Reading a conversation"
-msgstr "スレッドを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:311
-msgid "Organizing mail"
-msgstr "メールを整理中"
-
-#: app/src/assistant/run/catalog.rs:326
-msgid "Changing labels"
-msgstr "ラベルを変更中"
-
-#: app/src/assistant/run/catalog.rs:341
-msgid "Setting reminders"
-msgstr "リマインダーを設定中"
-
-#: app/src/assistant/run/catalog.rs:355
-msgid "Writing a draft"
-msgstr "下書きを作成中"
-
-#: app/src/assistant/run/catalog.rs:363
-msgid "Sending mail"
-msgstr "メールを送信中"
-
-#: app/src/assistant/run/catalog.rs:371
-msgid "Reading drafts"
-msgstr "下書きを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:379
-msgid "Changing a draft"
-msgstr "下書きを変更中"
-
-#: app/src/assistant/run/catalog.rs:401
-msgid "Deleting a draft"
-msgstr "下書きを削除中"
-
-#: app/src/assistant/run/catalog.rs:414
-msgid "Blocking a sender"
-msgstr "送信者をブロック中"
-
-#: app/src/assistant/run/catalog.rs:427
-msgid "Checking the automatic reply"
-msgstr "自動返信を確認中"
-
-#: app/src/assistant/run/catalog.rs:435
-msgid "Setting the automatic reply"
-msgstr "自動返信を設定中"
-
-#: app/src/assistant/run/catalog.rs:453
-msgid "Reading rules"
-msgstr "ルールを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:461
-msgid "Creating a rule"
-msgstr "ルールを作成中"
-
-#: app/src/assistant/run/catalog.rs:485
-msgid "Deleting a rule"
-msgstr "ルールを削除中"
-
-#: app/src/assistant/run/catalog.rs:493
-msgid "Creating a label"
-msgstr "ラベルを作成中"
-
-#: app/src/assistant/run/catalog.rs:501
-msgid "Renaming a label"
-msgstr "ラベル名を変更中"
-
-#: app/src/assistant/run/catalog.rs:515
-msgid "Coloring a label"
-msgstr "ラベルの色を変更中"
-
-#: app/src/assistant/run/catalog.rs:529
-msgid "Deleting a label"
-msgstr "ラベルを削除中"
-
-#: app/src/assistant/run/catalog.rs:537
-msgid "Reading smart mailboxes"
-msgstr "スマートメールボックスを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:545
-msgid "Changing a smart mailbox"
-msgstr "スマートメールボックスを変更中"
-
-#: app/src/assistant/run/catalog.rs:573
-msgid "Deleting a smart mailbox"
-msgstr "スマートメールボックスを削除中"
-
-#: app/src/assistant/run/catalog.rs:581
-msgid "Saving a template"
-msgstr "テンプレートを保存中"
-
-#: app/src/assistant/run/catalog.rs:595
-msgid "Deleting a template"
-msgstr "テンプレートを削除中"
-
-#: app/src/assistant/run/catalog.rs:603
-msgid "Adding a contact"
-msgstr "連絡先を追加中"
-
-#: app/src/assistant/run/catalog.rs:619
-msgid "Changing a contact"
-msgstr "連絡先を変更中"
-
-#: app/src/assistant/run/catalog.rs:636
-msgid "Reading who may load images"
-msgstr "画像の読み込みを許可する送信者を確認中"
-
-#: app/src/assistant/run/catalog.rs:644
-msgid "Allowing remote images"
-msgstr "外部画像を許可中"
-
-#: app/src/assistant/run/catalog.rs:657
-msgid "Blocking remote images"
-msgstr "外部画像をブロック中"
-
-#: app/src/assistant/run/catalog.rs:665
-msgid "Exporting mail"
-msgstr "メールをエクスポート中"
-
-#: app/src/assistant/run/catalog.rs:679
-msgid "Reading settings"
-msgstr "設定を読み込み中"
-
-#: app/src/assistant/run/catalog.rs:687
-msgid "Changing a setting"
-msgstr "設定を変更中"
-
-#: app/src/assistant/run/catalog.rs:700
-msgid "Setting a signature"
-msgstr "署名を設定中"
-
-#: app/src/assistant/run/catalog.rs:708
-msgid "Updating VIPs"
-msgstr "VIP を更新中"
-
-#: app/src/assistant/run/catalog.rs:722
-msgid "Creating a smart mailbox"
-msgstr "スマートメールボックスを作成中"
-
-#: app/src/assistant/run/catalog.rs:748
-msgid "Sorting a sender"
-msgstr "送信者のメールを振り分け中"
-
-#: app/src/assistant/run/catalog.rs:763
-msgid "Dismissing a follow-up"
-msgstr "フォローアップを解除中"
-
-#: app/src/assistant/run/catalog.rs:771
-msgid "Reading hidden addresses"
-msgstr "非公開アドレスを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:779
-msgid "Making a hidden address"
-msgstr "非公開アドレスを作成中"
-
-#: app/src/assistant/run/catalog.rs:793
-msgid "Changing a hidden address"
-msgstr "非公開アドレスを変更中"
-
-#: app/src/assistant/run/catalog.rs:801
-msgid "Opening a conversation"
-msgstr "スレッドを開いています"
-
-#: app/src/assistant/run/catalog.rs:809
-msgid "Muting conversations"
-msgstr "スレッドをミュート中"
-
-#: app/src/assistant/run/catalog.rs:823
-msgid "Deleting mail forever"
-msgstr "メールを完全に削除中"
-
-#: app/src/assistant/run/catalog.rs:831
-msgid "Scheduling a message"
-msgstr "メッセージの送信を予約中"
-
-#: app/src/assistant/run/catalog.rs:853
-msgid "Sending a waiting message"
-msgstr "待機中のメッセージを送信中"
-
-#: app/src/assistant/run/catalog.rs:861
-msgid "Canceling a scheduled message"
-msgstr "予約したメッセージをキャンセル中"
-
-#: app/src/assistant/run/catalog.rs:869
-msgid "Deleting from the Outbox"
-msgstr "送信トレイから削除中"
-
-#: app/src/assistant/run/catalog.rs:877
-msgid "Changing when a message goes"
-msgstr "送信日時を変更中"
-
-#: app/src/assistant/run/catalog.rs:890
-msgid "Reading reminders"
-msgstr "リマインダーを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:898
-msgid "Canceling a reminder"
-msgstr "リマインダーをキャンセル中"
-
-#: app/src/assistant/run/catalog.rs:906
-msgid "Changing a reminder"
-msgstr "リマインダーを変更中"
-
-#: app/src/assistant/run/catalog.rs:919
-msgid "Unmuting conversations"
-msgstr "スレッドのミュートを解除中"
-
-#: app/src/assistant/run/catalog.rs:927
-msgid "Undoing the last change"
-msgstr "最後の変更を元に戻しています"
-
-#: app/src/assistant/run/catalog.rs:935
-msgid "Reading templates"
-msgstr "テンプレートを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:943
-msgid "Writing from a template"
-msgstr "テンプレートから作成中"
-
-#: app/src/assistant/run/catalog.rs:958
-msgid "Finding your newsletters"
-msgstr "ニュースレターを検索中"
-
-#: app/src/assistant/run/catalog.rs:971
-msgid "Unsubscribing"
-msgstr "配信を停止中"
-
-#: app/src/assistant/run/catalog.rs:1002
-msgid "Reading an attachment"
-msgstr "添付ファイルを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:1016
-msgid "Looking up a contact"
-msgstr "連絡先を検索中"
-
-#: app/src/assistant/run/catalog.rs:1024
-msgid "Reading the calendar"
-msgstr "カレンダーを読み込み中"
-
-#: app/src/assistant/run/catalog.rs:1038
-msgid "Finding free time"
-msgstr "空き時間を検索中"
-
-#: app/src/assistant/run/catalog.rs:1056
-msgid "Listing the calendars"
-msgstr "カレンダーを一覧表示中"
-
-#: app/src/assistant/run/catalog.rs:1064
-msgid "Adding an event"
-msgstr "予定を追加中"
-
-#: app/src/assistant/run/catalog.rs:1083
-msgid "Changing an event"
-msgstr "予定を変更中"
-
-#: app/src/assistant/run/catalog.rs:1103
-msgid "Deleting an event"
-msgstr "予定を削除中"
-
-#: app/src/assistant/run/catalog.rs:1117
-msgid "Answering an invitation"
-msgstr "招待に返信中"
-
-#: app/src/assistant/run/catalog.rs:1163 app/src/assistant/turn.rs:287
-msgid "Working"
-msgstr "処理中"
-
-#: app/src/assistant/run/mail.rs:271
-msgid "Send “{subject}” to {recipients} {when}?"
-msgstr "「{subject}」を {recipients} に {when} 送信しますか？"
-
-#: app/src/assistant/run/mail.rs:432
-msgid "Each account's server"
-msgstr "各アカウントのサーバー"
-
-#: app/src/assistant/run/mail.rs:435
-msgid "Delete {count} conversation forever? {provider} cannot bring it back."
-msgid_plural ""
-"Delete {count} conversations forever? {provider} cannot bring them back."
-msgstr[0] ""
-"{count} 件のスレッドを完全に削除しますか？{provider} では復元できません。"
-
-#: app/src/assistant/run/manage.rs:127
-msgid "Name: {name}"
-msgstr "名前: {name}"
-
-#: app/src/assistant/run/manage.rs:131
-msgid "Addresses: {addresses}"
-msgstr "アドレス: {addresses}"
-
-#: app/src/assistant/run/manage.rs:137
-msgid "Phones: {phones}"
-msgstr "電話番号: {phones}"
-
-#: app/src/assistant/run/manage.rs:143
-msgid "Organization: {organisation}"
-msgstr "組織: {organisation}"
-
-#: app/src/assistant/run/manage.rs:234
-msgid ""
-"Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
-"move along."
-msgstr ""
-"{account} のラベル「{label}」を「{name}」に変更しますか？その下にあるラベルも"
-"一緒に移動します。"
-
-#: app/src/assistant/run/manage.rs:269
-msgid "Color the label “{label}” in {account} {color}?"
-msgstr "{account} のラベル「{label}」を {color} にしますか？"
-
-#: app/src/assistant/run/manage.rs:309
-msgid ""
-"Delete the label “{label}” from {account}? {count} conversation carries it. "
-"The mail stays in the account, without the label."
-msgid_plural ""
-"Delete the label “{label}” from {account}? {count} conversations carry it. "
-"The mail stays in the account, without the label."
-msgstr[0] ""
-"{account} からラベル「{label}」を削除しますか？{count} 件のスレッドに付いてい"
-"ます。メールはラベルなしでアカウントに残ります。"
-
-#: app/src/assistant/run/manage.rs:320
-msgid ""
-"Delete the label “{label}” from {account}? {count} conversation carries it. "
-"The mail stays in {provider}, without the label."
-msgid_plural ""
-"Delete the label “{label}” from {account}? {count} conversations carry it. "
-"The mail stays in {provider}, without the label."
-msgstr[0] ""
-"{account} からラベル「{label}」を削除しますか？{count} 件のスレッドに付いてい"
-"ます。メールはラベルなしで {provider} に残ります。"
-
-#: app/src/assistant/run/manage.rs:333
-msgid ""
-"Delete the folder “{label}” from {account}? {count} conversation is in it. "
-"The mail in the folder is deleted with it."
-msgid_plural ""
-"Delete the folder “{label}” from {account}? {count} conversations are in it. "
-"The mail in the folder is deleted with it."
-msgstr[0] ""
-"{account} からフォルダー「{label}」を削除しますか？{count} 件のスレッドが入っ"
-"ています。フォルダー内のメールも削除します。"
-
-#: app/src/assistant/run/manage.rs:407
-msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
-msgstr ""
-"スマートメールボックス「{name}」を削除しますか？一覧のメールは元の場所に残り"
-"ます。"
-
-#: app/src/assistant/run/manage.rs:468
-msgid "Replace the template “{name}” with this one? The saved one is lost."
-msgstr "テンプレート「{name}」を置き換えますか？保存済みの内容は失われます。"
-
-#: app/src/assistant/run/manage.rs:472
-msgid "Save a template called “{name}”?"
-msgstr "「{name}」という名前でテンプレートを保存しますか？"
-
-#: app/src/assistant/run/manage.rs:510
-msgid "Delete the template “{name}”?"
-msgstr "テンプレート「{name}」を削除しますか？"
-
-#: app/src/assistant/run/manage.rs:541
-msgid "Add {contact} to the contacts of {account}?"
-msgstr "{account} の連絡先に {contact} を追加しますか？"
-
-#: app/src/assistant/run/manage.rs:585
-msgid "this contact"
-msgstr "この連絡先"
-
-#: app/src/assistant/run/manage.rs:597
-msgid "Change {contact} in the contacts of {account}?"
-msgstr "{account} の連絡先の {contact} を変更しますか？"
-
-#: app/src/assistant/run/manage.rs:644
-msgid "Always load images from anyone at {domain}?"
-msgstr "{domain} のすべての送信者の画像を常に読み込みますか？"
-
-#: app/src/assistant/run/manage.rs:648
-msgid "Always load images from {sender}?"
-msgstr "{sender} の画像を常に読み込みますか？"
-
-#: app/src/assistant/run/manage.rs:679
-msgid "Stop loading images from {sender}?"
-msgstr "{sender} の画像の読み込みを停止しますか？"
-
-#: app/src/assistant/run/manage.rs:714
-msgid "Export {what} to {file}?"
-msgstr "{what} を {file} にエクスポートしますか？"
-
-#: app/src/assistant/run/manage.rs:720
-msgid "A file with that name is there already, and exporting replaces it."
-msgstr "同じ名前のファイルがすでにあり、エクスポートすると置き換えます。"
-
-#: app/src/assistant/run/manage.rs:768
-msgid "{count} conversation"
-msgid_plural "{count} conversations"
-msgstr[0] "{count} 件のスレッド"
-
-#: app/src/assistant/run/manage.rs:800
-msgid "the message “{subject}”"
-msgstr "メッセージ「{subject}」"
-
-#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:283
-msgid "(no subject)"
-msgstr "（件名なし）"
-
-#: app/src/assistant/run/queue.rs:135
-msgid "Send “{subject}” now?"
-msgstr "「{subject}」を今すぐ送信しますか？"
-
-#: app/src/assistant/run/queue.rs:138
-msgid "Send {count} waiting message now?"
-msgid_plural "Send {count} waiting messages now?"
-msgstr[0] "待機中の {count} 件のメッセージを今すぐ送信しますか？"
-
-#: app/src/assistant/run/queue.rs:192
-msgid "Cancel sending “{subject}”? It goes back to Drafts."
-msgstr "「{subject}」の送信をキャンセルしますか？下書きに戻します。"
-
-#: app/src/assistant/run/queue.rs:198
-msgid "Cancel {count} scheduled message? It goes back to Drafts."
-msgid_plural "Cancel {count} scheduled messages? They go back to Drafts."
-msgstr[0] "{count} 件の予約送信をキャンセルしますか？下書きに戻します。"
-
-#: app/src/assistant/run/queue.rs:255
-msgid "Delete “{subject}” from the Outbox? It will not be sent."
-msgstr "送信トレイから「{subject}」を削除しますか？送信しません。"
-
-#: app/src/assistant/run/queue.rs:261
-msgid "Delete {count} message from the Outbox? It will not be sent."
-msgid_plural "Delete {count} messages from the Outbox? They will not be sent."
-msgstr[0] "送信トレイから {count} 件のメッセージを削除しますか？送信しません。"
-
-#: app/src/assistant/run/queue.rs:293
-msgid "Send “{subject}” {when} instead?"
-msgstr "「{subject}」の送信を {when} に変更しますか？"
-
-#: app/src/assistant/run/queue.rs:299
-msgid "Send {count} scheduled message {when} instead?"
-msgid_plural "Send {count} scheduled messages {when} instead?"
-msgstr[0] "{count} 件のメッセージの予約送信を {when} に変更しますか？"
-
-#: app/src/assistant/run/queue.rs:377
-msgid "Cancel the reminder on “{subject}” and put it back in the Inbox?"
-msgstr "「{subject}」のリマインダーをキャンセルして受信トレイに戻しますか？"
-
-#: app/src/assistant/run/queue.rs:383
-msgid "Cancel {count} reminder and put its conversation back in the Inbox?"
-msgid_plural ""
-"Cancel {count} reminders and put their conversations back in the Inbox?"
-msgstr[0] ""
-"{count} 件のリマインダーをキャンセルし、スレッドを受信トレイに戻しますか？"
-
-#: app/src/assistant/run/queue.rs:417
-msgid "Bring “{subject}” back {when} instead?"
-msgstr "「{subject}」を戻す日時を {when} に変更しますか？"
-
-#: app/src/assistant/run/queue.rs:423
-msgid "Bring {count} conversation back {when} instead?"
-msgid_plural "Bring {count} conversations back {when} instead?"
-msgstr[0] "{count} 件のスレッドを戻す日時を {when} に変更しますか？"
-
-#: app/src/assistant/run/queue.rs:458
-msgid "Undo “{action}”?"
-msgstr "「{action}」を元に戻しますか？"
-
-#: app/src/assistant/run/unsubscribe.rs:394
-msgid "this list"
-msgstr "この一覧"
-
-#: app/src/assistant/run/writing.rs:296
-msgid "Signed with {standard}"
-msgstr "{standard} で署名済み"
-
-#: app/src/assistant/run/writing.rs:297
-msgid "Encrypted with {standard}"
-msgstr "{standard} で暗号化済み"
-
-#: app/src/assistant/run/writing.rs:298
-msgid "Signed and encrypted with {standard}"
-msgstr "{standard} で署名・暗号化済み"
-
-#: app/src/assistant/run/writing.rs:310
-msgid "Blind copy to {recipients}"
-msgstr "{recipients} に Bcc"
-
-#: app/src/assistant/run/writing.rs:316
-msgid "Forwards “{subject}” from {sender}"
-msgstr "{sender} からの「{subject}」を転送"
-
-#: app/src/assistant/run/writing.rs:326 app/src/assistant/run/writing.rs:1063
-msgid "Attached: {files}"
-msgstr "添付: {files}"
-
-#: app/src/assistant/run/writing.rs:342
-msgid "From this computer: {files}"
-msgstr "このコンピューターから: {files}"
-
-#: app/src/assistant/run/writing.rs:374
-msgid "Put a file from this computer in a draft?"
-msgid_plural "Put {count} files from this computer in a draft?"
-msgstr[0] "このコンピューターの {count} 個のファイルを下書きに添付しますか？"
-
-#: app/src/assistant/run/writing.rs:406
-msgid "Send “{subject}” to {recipients}?"
-msgstr "「{subject}」を {recipients} に送信しますか？"
-
-#: app/src/assistant/run/writing.rs:876
-msgid "Change the draft “{subject}”?"
-msgstr "下書き「{subject}」を変更しますか？"
-
-#: app/src/assistant/run/writing.rs:1031
-msgid "nobody"
-msgstr "なし"
-
-#: app/src/assistant/run/writing.rs:1037
-msgid "To: {recipients}"
-msgstr "宛先: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1040
-msgid "Cc: {recipients}"
-msgstr "Cc: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1043
-msgid "Bcc: {recipients}"
-msgstr "Bcc: {recipients}"
-
-#: app/src/assistant/run/writing.rs:1047
-msgid "Subject: {subject}"
-msgstr "件名: {subject}"
-
-#: app/src/assistant/run/writing.rs:1052
-msgid "New text in place of the old"
-msgstr "以前の本文を新しい本文で置き換え"
-
-#: app/src/assistant/run/writing.rs:1056
-msgid "Takes out: {files}"
-msgstr "削除するファイル: {files}"
-
-#: app/src/assistant/run/writing.rs:1071
-msgid "Goes out encrypted"
-msgstr "暗号化して送信"
-
-#: app/src/assistant/run/writing.rs:1072
-msgid "Goes out unencrypted"
-msgstr "暗号化せず送信"
-
-#: app/src/assistant/run/writing.rs:1076
-msgid "Goes out signed"
-msgstr "署名して送信"
-
-#: app/src/assistant/run/writing.rs:1077
-msgid "Goes out unsigned"
-msgstr "署名せず送信"
-
-#: app/src/assistant/run/writing.rs:1087
-msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
-msgstr "下書き「{subject}」を削除しますか？{provider} では復元できません。"
-
-#: app/src/assistant/sources/mcp/mod.rs:154
-msgid "Run {tool} on the MCP server {server}?"
-msgstr "MCP サーバー {server} で {tool} を実行しますか？"
-
-#: app/src/assistant/sources/skills/mod.rs:59
-msgid "Penguin Mail"
-msgstr "Penguin Mail"
-
-#: app/src/assistant/sources/skills/mod.rs:60
-msgid "Claude Code"
-msgstr "Claude Code"
-
-#: app/src/assistant/sources/skills/sandbox/unix.rs:185
-msgid ""
-"Skill scripts need bubblewrap, which is not installed. Install the "
-"bubblewrap package to run them."
-msgstr ""
-"スキルスクリプトには bubblewrap が必要ですが、インストールされていません。実"
-"行するには bubblewrap パッケージをインストールしてください。"
-
-#: app/src/assistant/sources/skills/sandbox/unix.rs:204
-#: app/src/assistant/sources/skills/sandbox/unix.rs:210
-msgid ""
-"Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
-msgstr ""
-"スキルスクリプトを実行できません。bubblewrap がサンドボックスを起動できません"
-"でした（{reason}）。"
-
-#: app/src/assistant/sources/skills/sandbox/windows.rs:582
-msgid ""
-"Skill scripts need busybox for Windows, which is not installed. Install it "
-"next to the app or set the PENGUIN_MAIL_BUSYBOX variable to it."
-msgstr ""
-"スキルスクリプトには Windows 用の busybox が必要ですが、インストールされてい"
-"ません。アプリと同じ場所に置くか、環境変数 PENGUIN_MAIL_BUSYBOX にそのパスを"
-"設定してください。"
-
-#: app/src/assistant/sources/skills/sandbox/windows.rs:592
-#: app/src/assistant/sources/skills/sandbox/windows.rs:607
-#: app/src/assistant/sources/skills/sandbox/windows.rs:611
-msgid "Skill scripts cannot run: the sandbox failed to start ({reason})."
-msgstr ""
-"スキルスクリプトを実行できません。サンドボックスを起動できませんでした"
-"（{reason}）。"
-
-#: app/src/assistant/sources/skills/shell.rs:187
-msgid "It can reach the internet."
-msgstr "インターネットにアクセスできます。"
-
-#: app/src/assistant/sources/skills/shell.rs:189
-msgid "It cannot reach the internet."
-msgstr "インターネットにアクセスできません。"
-
-#: app/src/assistant/sources/skills/shell.rs:192
-msgid ""
-"Standard input:\n"
-"{stdin}"
-msgstr ""
-"標準入力：\n"
-"{stdin}"
-
-#: app/src/assistant/sources/skills/shell.rs:193
-msgid "No standard input."
-msgstr "標準入力はありません。"
-
-#: app/src/assistant/sources/skills/shell.rs:197
-msgid ""
-"Run this command for the skill {skill}?\n"
-"\n"
-"{command}\n"
-"\n"
-"{stdin}\n"
-"\n"
-"It runs in a sandbox with no access to your mail or home folder. {network} "
-"Always Allow covers this exact command and standard input only."
-msgstr ""
-"スキル {skill} のためにこのコマンドを実行しますか？\n"
-"\n"
-"{command}\n"
-"\n"
-"{stdin}\n"
-"\n"
-"メールやホームフォルダーにアクセスできないサンドボックスで実行します。"
-"{network}「常に許可」は、このコマンドと標準入力が完全に一致する場合にのみ適用"
-"されます。"
-
-#: app/src/assistant/sources/web.rs:78
-msgid "Add a Brave Search API key."
-msgstr "Brave Search API キーを追加してください。"
-
-#: app/src/assistant/sources/web.rs:80
-msgid "Enter the address of a SearXNG server."
-msgstr "SearXNG サーバーのアドレスを入力してください。"
-
-#: app/src/assistant/sources/web.rs:90
-msgid "Choose Brave Search or SearXNG for a local model to search with."
-msgstr ""
-"ローカルモデルの検索に使う Brave Search または SearXNG を選んでください。"
-
-#: app/src/assistant/sources/web.rs:354
-msgid ""
-"Open this web page?\n"
-"\n"
-"{address}\n"
-"\n"
-"The site receives the whole address, including anything after a question "
-"mark. Always Allow covers this exact address only."
-msgstr ""
-"このウェブページを開きますか？\n"
-"\n"
-"{address}\n"
-"\n"
-"疑問符以降の部分も含め、アドレス全体をサイトに送信します。「常に許可」は、こ"
-"のアドレスだけに適用します。"
-
-#: app/src/assistant/sources/web.rs:468
-msgid "Keenable refused the API key."
-msgstr "Keenable が API キーを拒否しました。"
-
-#: app/src/assistant/turn.rs:57
-msgid "Waiting for the model…"
-msgstr "モデルの応答待ち…"
-
-#: app/src/assistant/turn.rs:58 app/src/assistant/turn.rs:259
-msgid "Thinking…"
-msgstr "思考中…"
-
-#: app/src/assistant/turn.rs:59
-msgid "{activity}…"
-msgstr "{activity}…"
-
-#: app/src/assistant/turn.rs:60
-msgid "Waiting for your answer…"
-msgstr "回答待ち…"
-
-#: app/src/assistant/turn.rs:61
-msgid "Writing…"
-msgstr "作成中…"
-
-#: app/src/assistant/turn.rs:264
-msgid "Thought for {count} second"
-msgid_plural "Thought for {count} seconds"
-msgstr[0] "{count} 秒間思考しました"
-
-#. The app's own web tools, Anthropic's, and Claude Code's.
-#: app/src/assistant/turn.rs:282
-msgid "Searching the web"
-msgstr "ウェブを検索中"
-
-#: app/src/assistant/turn.rs:283
-msgid "Reading a web page"
-msgstr "ウェブページを読み込み中"
-
-#: app/src/assistant/turn.rs:284
-msgid "Reading a skill"
-msgstr "スキルを読み込み中"
-
-#: app/src/assistant/turn.rs:285
-msgid "Reading a skill's file"
-msgstr "スキルのファイルを読み込み中"
-
-#: app/src/assistant/turn.rs:286
-msgid "Running a command in the sandbox"
-msgstr "サンドボックスでコマンドを実行中"
-
-#: app/src/assistant/turn.rs:302
-msgid "Follow Up"
-msgstr "フォローアップ"
-
-#: app/src/assistant/turn.rs:303
-msgid "Promotions"
-msgstr "プロモーション"
-
-#: app/src/assistant/turn.rs:304
-msgid "Inbox"
-msgstr "受信トレイ"
-
-#: app/src/assistant/turn.rs:305
-msgid "Sent"
-msgstr "送信済み"
-
-#: app/src/assistant/turn.rs:306
-msgid "Drafts"
-msgstr "下書き"
-
-#: app/src/assistant/turn.rs:307
-msgid "Trash"
-msgstr "ゴミ箱"
-
-#: app/src/assistant/turn.rs:308
-msgid "Junk"
-msgstr "迷惑メール"
-
-#: app/src/assistant/turn.rs:309
-msgid "Flagged"
-msgstr "フラグ付き"
-
-#: app/src/assistant/turn.rs:310
-msgid "Updates"
-msgstr "新着情報"
-
-#: app/src/assistant/turn.rs:311
-msgid "Social"
-msgstr "ソーシャル"
-
-#: app/src/assistant/turn.rs:312
-msgid "Primary"
-msgstr "メイン"
-
-#: app/src/assistant/turn.rs:313
-msgid "Focused"
-msgstr "優先"
-
-#: app/src/assistant/turn.rs:314
-msgid "Other"
-msgstr "その他"
-
 #: app/src/autostart.rs:80
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail はウィンドウを閉じても同期を続けます"
-
-#: app/src/core.rs:236
-msgid ""
-"Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
-"mail. Stop it, then open Penguin Mail again."
-msgstr ""
-"別の Penguin Mail または penguin-mail-cli sync がメールを同期しています。そち"
-"らを停止してから Penguin Mail を開き直してください。"
-
-#: app/src/core.rs:248
-msgid "Penguin Mail could not update its mail store, and kept the old one."
-msgstr "メールストアを更新できなかったため、以前のストアを残しました。"
-
-#: app/src/core.rs:1007 app/src/core.rs:1080 app/src/core.rs:1156
-#: app/src/core.rs:1285 app/src/core.rs:1299 app/src/core.rs:1364
-#: app/src/core.rs:1460 app/src/core.rs:1712
-msgid "Demo mode cannot add real accounts."
-msgstr "デモモードでは実際のアカウントを追加できません。"
-
-#: app/src/core.rs:1025 app/src/core.rs:1736 app/src/core.rs:1777
-#: app/src/core.rs:2033
-msgid "Canceled."
-msgstr "キャンセルしました。"
-
-#: app/src/core.rs:1632 app/src/core.rs:1657
-msgid "This account keeps no password a calendar or contacts server takes."
-msgstr ""
-"このアカウントには、カレンダーや連絡先のサーバーで使えるパスワードが保存され"
-"ていません。"
-
-#: app/src/core.rs:1781
-msgid ""
-"Remove this account's shared mailboxes before removing its sign-in account."
-msgstr ""
-"サインインに使うアカウントを削除する前に、そのアカウントの共有メールボックス"
-"を削除してください。"
-
-#: app/src/core.rs:1959 app/src/core.rs:2059
-msgid "The demo cannot switch accounts."
-msgstr "デモではアカウントを切り替えられません。"
-
-#: app/src/core.rs:2013
-msgid "The demo cannot connect a calendar."
-msgstr "デモではカレンダーを接続できません。"
-
-#: app/src/core.rs:2079
-msgid "Gave up waiting for the browser after five minutes."
-msgstr "5 分経過したため、ブラウザーでの操作を待つのをやめました。"
-
-#: app/src/core/goa.rs:118
-msgid "The demo cannot sign in through Online Accounts."
-msgstr "デモではオンラインアカウントでログインできません。"
 
 #: app/src/keyring_plug.rs:70
 msgid ""
@@ -1343,7 +264,7 @@ msgstr ""
 "を保存できません。端末で {command} を実行してから Penguin Mail を再起動してく"
 "ださい。"
 
-#: app/src/main.rs:75
+#: app/src/main.rs:66
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -1369,6 +290,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: 不明なオプション {option}"
 
+#: app/src/main.rs:322 app/src/main.rs:593 app/src/ui/about.rs:57
+#: app/src/ui/window.rs:1017
+msgid "Penguin Mail"
+msgstr "Penguin Mail"
+
 #: app/src/main.rs:578
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail を起動できませんでした"
@@ -1377,311 +303,16 @@ msgstr "Penguin Mail を起動できませんでした"
 msgid "Report a Problem"
 msgstr "問題を報告"
 
-#: app/src/own_project.rs:175
-msgid "Step {number} of 6"
-msgstr "手順 {number}/6"
-
-#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
-#: app/src/own_project.rs:182
-msgid "Open Google Cloud, then follow the list."
-msgstr "Google Cloud を開き、リストに従ってください。"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:188
-msgid "Your own Google project"
-msgstr "自分の Google プロジェクト"
-
-#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
-#: app/src/own_project.rs:193
-msgid ""
-"A Google project of your own gives Penguin Mail every Gmail feature. It's "
-"free, just for you, takes about 10 minutes, and you do it once."
-msgstr ""
-"自分の Google プロジェクトがあれば、Penguin Mail で Gmail のすべての機能が使"
-"えます。無料で、あなた専用、所要時間は約 10 分、一度だけの作業です。"
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:197
-msgid ""
-"You'll use the Google account you want to read mail from. Penguin Mail opens "
-"each page for you and says what to click."
-msgstr ""
-"メールを読みたい Google アカウントを使います。Penguin Mail が各ページを開き、"
-"どこをクリックするかを案内します。"
-
-#: app/src/own_project.rs:203
-msgid "Make a project"
-msgstr "プロジェクトを作成"
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:206
-msgid "Google keeps what Penguin Mail needs in a project of its own."
-msgstr "Google は Penguin Mail に必要なものを専用のプロジェクトに保管します。"
-
-#: app/src/own_project.rs:210
-msgid ""
-"If Google asks you to agree to its terms first, choose your country and "
-"agree."
-msgstr "最初に利用規約への同意を求められたら、国を選んで同意します。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:213
-msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
-msgstr "<b>プロジェクト名</b>に <tt>Penguin Mail</tt> と入力します。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:215
-msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
-msgstr "<b>場所</b>はそのままにして<b>作成</b>をクリックします。"
-
-#: app/src/own_project.rs:216
-msgid "Wait for the bell icon to say the project is ready."
-msgstr "ベルのアイコンがプロジェクトの準備完了を知らせるまで待ちます。"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/own_project.rs:222
-msgid "Turn on Gmail, Calendar and Contacts"
-msgstr "Gmail、カレンダー、連絡先をオンにする"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:225
-msgid "Penguin Mail reads your mail, calendar and contacts through these."
-msgstr ""
-"Penguin Mail はこれらを通してメール、カレンダー、連絡先を読み込みます。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:230
-msgid ""
-"Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
-"and pick Penguin Mail."
-msgstr ""
-"上部のプロジェクトが <b>Penguin Mail</b> になっていることを確認します。違う場"
-"合はクリックして Penguin Mail を選びます。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:233
-msgid "Click <b>Next</b>, then <b>Enable</b>."
-msgstr "<b>次へ</b>、続いて<b>有効にする</b>をクリックします。"
-
-#: app/src/own_project.rs:238
-msgid "Name the sign-in screen"
-msgstr "ログイン画面に名前を付ける"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:240
-msgid "Google shows this name when you sign in."
-msgstr "ログイン時に Google がこの名前を表示します。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:243
-msgid "Click <b>Get started</b>."
-msgstr "<b>開始</b>をクリックします。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:246
-msgid ""
-"<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
-"address."
-msgstr ""
-"<b>アプリ名</b>: <tt>Penguin Mail</tt>。<b>ユーザー サポートメール</b>: あな"
-"たのアドレス。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:250
-msgid ""
-"<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
-"organization may see <b>Internal</b>; that also works and needs no warning "
-"screen later. Pick it if offered.)"
-msgstr ""
-"<b>対象</b>: <b>外部</b>を選びます。(組織に属する職場や学校のアカウントでは"
-"<b>内部</b>が表示されることがあります。それでも使え、あとで警告画面も出ませ"
-"ん。表示されたらそちらを選びます。)"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:253
-msgid "<b>Contact information</b>: your address again."
-msgstr "<b>連絡先情報</b>: もう一度あなたのアドレス。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:255
-msgid "Tick the agreement and click <b>Create</b>."
-msgstr "同意事項にチェックを入れて<b>作成</b>をクリックします。"
-
-#: app/src/own_project.rs:260
-msgid "Publish it"
-msgstr "公開する"
-
-#: app/src/own_project.rs:261
-msgid "Publishing keeps you signed in."
-msgstr "公開するとログインしたままになります。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:265
-msgid ""
-"Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
-"b>."
-msgstr ""
-"<b>公開ステータス</b>で<b>アプリを公開</b>、続いて<b>確認</b>をクリックしま"
-"す。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:268
-msgid "It should now say <b>In production</b>."
-msgstr "<b>本番環境</b>と表示されるはずです。"
-
-#. Translators: Google and Penguin Mail are names; keep them as they are.
-#: app/src/own_project.rs:272
-msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
-msgstr ""
-"これを省くと、Google は 7 日ごとに Penguin Mail からログアウトさせます。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:274
-msgid "Chose Internal? Then there's nothing to do here."
-msgstr "内部を選びましたか？それならここですることはありません。"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:279
-msgid "Make the key for Penguin Mail"
-msgstr "Penguin Mail 用のキーを作成"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:282
-msgid "The key lets Penguin Mail sign in through your project."
-msgstr ""
-"このキーで Penguin Mail があなたのプロジェクトを通してログインできます。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:286
-msgid "<b>Application type</b>: choose <b>Desktop app</b>."
-msgstr "<b>アプリケーションの種類</b>: <b>デスクトップ アプリ</b>を選びます。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:288
-msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
-msgstr "<b>名前</b>: <tt>Penguin Mail</tt>、次に<b>作成</b>。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:290
-msgid "On the next screen, click <b>Download JSON</b> before you close it."
-msgstr "次の画面で、閉じる前に <b>JSON をダウンロード</b>をクリックします。"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:295
-msgid ""
-"Google shows this only once. If you closed it already, delete that key and "
-"make a new one."
-msgstr ""
-"これは一度しか表示されません。すでに閉じた場合は、そのキーを削除して新しく作"
-"成してください。"
-
-#. Translators: Penguin Mail is a name; keep it as it is.
-#: app/src/own_project.rs:301
-msgid "Give the file to Penguin Mail"
-msgstr "ファイルを Penguin Mail に渡す"
-
-#: app/src/own_project.rs:308 app/src/ui/own_project.rs:599
-#: app/src/ui/own_project.rs:882
-msgid "Sign in with Google"
-msgstr "Google でログイン"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:313
-msgid ""
-"Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
-"the app is your own project, and you're the only one using it. Click "
-"<b>Advanced</b>, then <b>Go to Penguin Mail (unsafe)</b>. Then tick every "
-"box so every feature works."
-msgstr ""
-"Google に<b>「このアプリは Google で確認されていません」</b>と表示されます。"
-"これは想定どおりです。アプリはあなた自身のプロジェクトで、使うのはあなただけ"
-"です。<b>詳細</b>、続いて <b>Penguin Mail(安全ではないページ)に移動</b>をク"
-"リックします。その後、すべての機能が動くようにすべてのチェックボックスをオン"
-"にします。"
-
-#. This is a button on Google's page; use the words Google's page shows in your language.
-#: app/src/own_project.rs:343
-msgid "Did you publish your project? If it still says Testing, go to step 4."
-msgstr ""
-"プロジェクトを公開しましたか？まだ「テスト中」と表示されている場合は手順 4 に"
-"進んでください。"
-
-#: app/src/own_project.rs:356
-msgid "You did not allow Penguin Mail on {provider}'s page."
-msgstr "{provider} のページで Penguin Mail を許可しませんでした。"
-
-#. Translators: Google is a name; keep it as it is.
-#: app/src/own_project.rs:366
-msgid ""
-"Google doesn't recognize this key. Make a new one and download it again."
-msgstr ""
-"Google はこのキーを認識しません。新しいキーを作成してもう一度ダウンロードして"
-"ください。"
-
-#. Translators: Gmail is a name; keep it as it is.
-#: app/src/own_project.rs:391
-msgid "Gmail is turned off in your project."
-msgstr "プロジェクトで Gmail がオフになっています。"
-
-#: app/src/own_project.rs:393
-msgid "Calendar is turned off in your project."
-msgstr "プロジェクトでカレンダーがオフになっています。"
-
-#: app/src/own_project.rs:395
-msgid "Contacts is turned off in your project."
-msgstr "プロジェクトで連絡先がオフになっています。"
-
-#: app/src/own_project.rs:397
-msgid "Drive is turned off in your project."
-msgstr "プロジェクトでドライブがオフになっています。"
-
-#: app/src/own_project.rs:448
-msgid ""
-"The Google Cloud project Penguin Mail signs in with has the {service} "
-"switched off, so Google refuses before it can ask for your permission. Turn "
-"it on, wait a minute, and try again."
-msgstr ""
-"Penguin Mailがログインに使うGoogle Cloudプロジェクトで{service}が無効なため、"
-"Googleが権限確認の前に拒否しています。有効にしてから1分待ち、再試行してくださ"
-"い。"
-
-#: app/src/protection/saving.rs:31 app/src/protection/saving.rs:108
-msgid "Draft not saved: {reason}"
-msgstr "下書きを保存できませんでした: {reason}"
-
-#: app/src/protection/saving.rs:63
-msgid ""
-"Draft not saved. An encrypted message waits in Drafts encrypted to your own "
-"key, and this computer holds no key or certificate for {address}."
-msgstr ""
-"下書きを保存できませんでした。暗号化されたメッセージは自分の鍵で暗号化して下"
-"書きに保存しますが、このコンピューターには {address} の鍵も証明書もありませ"
-"ん。"
-
-#: app/src/protection/saving.rs:82 app/src/ui/composer/mod.rs:2372
-#: app/src/ui/composer/mod.rs:2375
-msgid "That account is not connected."
-msgstr "そのアカウントは接続されていません。"
-
-#: app/src/protection/saving.rs:100 app/src/ui/vacation.rs:182
-msgid "Could not save: {reason}"
-msgstr "保存できませんでした: {reason}"
-
-#: app/src/protection/saving.rs:133 app/src/ui/window.rs:3105
-#: app/src/ui/window.rs:3128
-msgid "Could not open the draft: {reason}"
-msgstr "下書きを開けませんでした: {reason}"
-
 #: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "未読メールなし"
 
-#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2003
+#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2004
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}、{count} 件の未読メッセージ"
 
-#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2381
+#: app/src/tray.rs:205 app/src/ui/sidebar.rs:2382
 msgid "Mark All as Read"
 msgstr "すべて既読にする"
 
@@ -1697,7 +328,7 @@ msgstr "Penguin Mail を開く"
 msgid "New Message"
 msgstr "新規メッセージ"
 
-#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2682 app/src/ui/window.rs:3869
+#: app/src/tray.rs:211 app/src/ui/sidebar.rs:2683 app/src/ui/window.rs:3876
 msgid "Check for Mail"
 msgstr "メールを確認"
 
@@ -1715,7 +346,7 @@ msgstr "{version} の新機能"
 msgid "Check for Updates"
 msgstr "更新を確認"
 
-#: app/src/tray.rs:232 app/src/ui/window.rs:3891
+#: app/src/tray.rs:232 app/src/ui/window.rs:3898
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "終了"
@@ -1743,7 +374,7 @@ msgstr "新機能"
 msgid "Website"
 msgstr "ウェブサイト"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3890
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3897
 msgid "Donate"
 msgstr "寄付"
 
@@ -1751,7 +382,7 @@ msgstr "寄付"
 msgid "License"
 msgstr "ライセンス"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3889
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3896
 msgid "About Penguin Mail"
 msgstr "Penguin Mail について"
 
@@ -1800,12 +431,12 @@ msgid "The update to {version} failed"
 msgstr "{version} への更新に失敗しました"
 
 #: app/src/ui/add_account.rs:516 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1663
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1670
 msgid "Copy Command"
 msgstr "コマンドをコピー"
 
 #: app/src/ui/add_account.rs:526 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1670
+#: app/src/ui/window.rs:1677
 msgid "Command copied"
 msgstr "コマンドをコピーしました"
 
@@ -1906,10 +537,10 @@ msgstr "再試行"
 #: app/src/ui/add_account.rs:947 app/src/ui/add_account.rs:4283
 #: app/src/ui/add_account.rs:4354 app/src/ui/assistant_mcp_prefs.rs:365
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
-#: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
+#: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2389
-#: app/src/ui/composer/mod.rs:2764 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:2166 app/src/ui/composer/mod.rs:2390
+#: app/src/ui/composer/mod.rs:2765 app/src/ui/composer/mod.rs:3187
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
@@ -1917,7 +548,7 @@ msgstr "再試行"
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
 #: app/src/ui/smart_editor.rs:326 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
-#: app/src/ui/unsubscribe.rs:79 app/src/ui/unsubscribe.rs:142
+#: app/src/ui/unsubscribe.rs:50 app/src/ui/unsubscribe.rs:113
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
 #: app/src/ui/window/arrange.rs:170 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
@@ -1929,7 +560,7 @@ msgstr "キャンセル"
 #: app/src/ui/add_account.rs:3166 app/src/ui/add_account.rs:3256
 #: app/src/ui/add_account.rs:3713 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1607
+#: app/src/ui/window.rs:1614
 msgid "Sign In"
 msgstr "ログイン"
 
@@ -2062,7 +693,7 @@ msgstr "後で"
 #: app/src/ui/add_account.rs:1437 app/src/ui/calendar/editor.rs:1688
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:446 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1743
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1750
 msgid "Grant Access"
 msgstr "アクセスを許可"
 
@@ -2234,7 +865,7 @@ msgstr "Google プロジェクトをもう一度使う"
 
 #: app/src/ui/add_account.rs:3900 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2363
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2370
 msgid "Open Google Cloud"
 msgstr "Google Cloudを開く"
 
@@ -2302,43 +933,51 @@ msgstr ""
 msgid "Filters, aliases and the automatic reply aren't available this way."
 msgstr "この方法では、フィルタ、エイリアス、自動返信は使えません。"
 
-#: app/src/ui/assistant.rs:37
+#: app/src/ui/assistant.rs:39
+msgid "Summarize this conversation"
+msgstr "このスレッドを要約して"
+
+#: app/src/ui/assistant.rs:40
 msgid "What needs a reply today?"
 msgstr "今日返信が必要なメールは？"
 
-#: app/src/ui/assistant.rs:38
+#: app/src/ui/assistant.rs:41
 msgid "Archive newsletters older than a week"
 msgstr "1 週間より前のニュースレターをアーカイブして"
 
-#: app/src/ui/assistant.rs:39
+#: app/src/ui/assistant.rs:42
 msgid "Set an out-of-office reply for next week"
 msgstr "来週の不在時の自動返信を設定して"
 
-#: app/src/ui/assistant.rs:40
+#: app/src/ui/assistant.rs:43
 msgid "Draft a reply to the open conversation"
 msgstr "開いているスレッドへの返信を下書きして"
 
-#: app/src/ui/assistant.rs:108 app/src/ui/assistant.rs:111
-#: app/src/ui/assistant.rs:218 app/src/ui/assistant.rs:428
+#: app/src/ui/assistant.rs:44
+msgid "Explain this conversation"
+msgstr "この会話を説明"
+
+#: app/src/ui/assistant.rs:111 app/src/ui/assistant.rs:114
+#: app/src/ui/assistant.rs:221 app/src/ui/assistant.rs:431
 msgid "Choose a Model"
 msgstr "モデルを選択"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3999
-#: app/src/ui/window.rs:4000
+#: app/src/ui/assistant.rs:130 app/src/ui/window.rs:4006
+#: app/src/ui/window.rs:4007
 msgid "Detach"
 msgstr "切り離す"
 
-#: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
+#: app/src/ui/assistant.rs:131 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4713
+#: app/src/ui/window.rs:4725
 msgid "Close"
 msgstr "閉じる"
 
-#: app/src/ui/assistant.rs:130
+#: app/src/ui/assistant.rs:133
 msgid "New Chat"
 msgstr "新しいチャット"
 
-#: app/src/ui/assistant.rs:157
+#: app/src/ui/assistant.rs:160
 msgid ""
 "Ask about your mail, or tell me what to tidy. I can search, summarize, sort, "
 "draft, and change settings."
@@ -2346,23 +985,23 @@ msgstr ""
 "メールについて質問したり、整理を依頼したりできます。検索、要約、振り分け、下"
 "書き、設定の変更に対応しています。"
 
-#: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
-#: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
+#: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
 #: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2085
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "送信"
 
-#: app/src/ui/assistant.rs:193 app/src/ui/assistant.rs:195
+#: app/src/ui/assistant.rs:196 app/src/ui/assistant.rs:198
 #: app/src/ui/assistant/files.rs:34
 msgid "Attach"
 msgstr "添付"
 
-#: app/src/ui/assistant.rs:224
+#: app/src/ui/assistant.rs:227
 msgid "Set Up the Assistant"
 msgstr "アシスタントを設定"
 
-#: app/src/ui/assistant.rs:226
+#: app/src/ui/assistant.rs:229
 msgid ""
 "Use a local model from LM Studio, Ollama, or any server with OpenAI's API. "
 "You can also use an Anthropic API key or your Claude subscription."
@@ -2370,15 +1009,15 @@ msgstr ""
 "LM Studio、Ollama、または OpenAI の API に対応したサーバーのローカルモデルを"
 "使えます。Anthropic API キーや Claude サブスクリプションも使えます。"
 
-#: app/src/ui/assistant.rs:314
+#: app/src/ui/assistant.rs:317
 msgid "This conversation"
 msgstr "このスレッド"
 
-#: app/src/ui/assistant.rs:316
+#: app/src/ui/assistant.rs:319
 msgid "Your mail"
 msgstr "メール"
 
-#: app/src/ui/assistant.rs:487
+#: app/src/ui/assistant.rs:494
 msgid ""
 "Some conversation text was left out because it is too long. This answer "
 "covers only the included text."
@@ -2386,7 +1025,7 @@ msgstr ""
 "会話の一部は長すぎるため省略しました。この回答は含まれているテキストのみを対"
 "象とします。"
 
-#: app/src/ui/assistant.rs:490
+#: app/src/ui/assistant.rs:497
 msgid ""
 "Tools are off for this conversation and its follow-up questions. Choose New "
 "Chat to use tools again."
@@ -2394,68 +1033,68 @@ msgstr ""
 "この会話と追加の質問ではツールが無効です。再び使うには「新しいチャット」を選"
 "択してください。"
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:595
 msgid "Stop"
 msgstr "停止"
 
-#: app/src/ui/assistant.rs:609 app/src/ui/assistant.rs:610
+#: app/src/ui/assistant.rs:616 app/src/ui/assistant.rs:617
 msgid "What it did"
 msgstr "実行内容"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1323
+#: app/src/ui/assistant.rs:689 app/src/ui/invitation.rs:1323
 msgid "You"
 msgstr "あなた"
 
-#: app/src/ui/assistant.rs:742
+#: app/src/ui/assistant.rs:749
 msgid "Don't Allow"
 msgstr "許可しない"
 
-#: app/src/ui/assistant.rs:744
+#: app/src/ui/assistant.rs:751
 msgid "Allow"
 msgstr "許可"
 
-#: app/src/ui/assistant.rs:748
+#: app/src/ui/assistant.rs:755
 msgid "Always Allow"
 msgstr "常に許可"
 
-#: app/src/ui/assistant.rs:788
+#: app/src/ui/assistant.rs:795
 msgid "Allowed"
 msgstr "許可済み"
 
-#: app/src/ui/assistant.rs:789
+#: app/src/ui/assistant.rs:796
 msgid "Always allowed"
 msgstr "常に許可済み"
 
-#: app/src/ui/assistant.rs:790
+#: app/src/ui/assistant.rs:797
 msgid "Not allowed"
 msgstr "許可しませんでした"
 
-#: app/src/ui/assistant.rs:875
+#: app/src/ui/assistant.rs:882
 msgid "Ask Penguin Mail…"
 msgstr "Penguin Mail に質問…"
 
-#: app/src/ui/assistant.rs:884
+#: app/src/ui/assistant.rs:891
 msgid "Ask Penguin Mail"
 msgstr "Penguin Mail に質問"
 
-#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
+#: app/src/ui/assistant.rs:1105 app/src/ui/assistant.rs:1268
 msgid "Running"
 msgstr "実行中"
 
-#: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
+#: app/src/ui/assistant.rs:1106 app/src/ui/assistant.rs:1269
 #: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "完了"
 
-#: app/src/ui/assistant.rs:1100 app/src/ui/assistant.rs:1263
+#: app/src/ui/assistant.rs:1107 app/src/ui/assistant.rs:1270
 msgid "Failed"
 msgstr "失敗"
 
-#: app/src/ui/assistant.rs:1169
+#: app/src/ui/assistant.rs:1176
 msgid "Result"
 msgstr "結果"
 
-#: app/src/ui/assistant.rs:1178
+#: app/src/ui/assistant.rs:1185
 msgid "Input"
 msgstr "入力"
 
@@ -2509,9 +1148,13 @@ msgid "No models found."
 msgstr "モデルが見つかりません。"
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2533
+#: app/src/ui/composer/mod.rs:2534
 msgid "Remove {file}"
 msgstr "{file} を削除"
+
+#: app/src/ui/assistant/files.rs:113
+msgid "Attached: {files}"
+msgstr "添付: {files}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:34
 msgid "About MCP Servers"
@@ -2549,9 +1192,9 @@ msgid "Edit {server}"
 msgstr "{server} を編集"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2529 app/src/ui/composer/recipients.rs:591
+#: app/src/ui/composer/mod.rs:2530 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3615
+#: app/src/ui/window.rs:3622
 msgid "Remove"
 msgstr "削除"
 
@@ -2595,8 +1238,8 @@ msgstr ""
 "@modelcontextprotocol/server-filesystem ~/Documents。環境変数は先頭に "
 "NAME=value を付けて設定します。URL は HTTP でサーバーに接続します。"
 
-#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/composer/mod.rs:3182 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "名前"
@@ -2632,7 +1275,7 @@ msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3187
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
 #: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
@@ -2642,7 +1285,7 @@ msgstr "テスト"
 msgid "Save"
 msgstr "保存"
 
-#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:574
+#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:581
 msgid "Add"
 msgstr "追加"
 
@@ -3302,8 +1945,8 @@ msgstr "繰り返す回数"
 
 #: app/src/ui/calendar/editor.rs:1224 app/src/ui/calendar/editor.rs:1301
 #: app/src/ui/contacts_prefs.rs:28 app/src/ui/contacts_prefs.rs:361
-#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:502
-#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
+#: app/src/ui/preferences/google_route.rs:279 app/src/ui/sidebar.rs:503
+#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:1979
 #: app/src/ui/window/shortcuts.rs:240
 msgid "Calendar"
 msgstr "カレンダー"
@@ -3417,9 +2060,9 @@ msgstr "非公開"
 msgid "Only people who can change this calendar see the details"
 msgstr "このカレンダーを変更できる人だけが詳細を表示できます"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
-#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2324
-#: app/src/ui/sidebar.rs:2700
+#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:423
+#: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2325
+#: app/src/ui/sidebar.rs:2701
 msgid "Color"
 msgstr "色"
 
@@ -3762,7 +2405,7 @@ msgstr "色を変更できませんでした: {reason}"
 msgid "Rename Calendar"
 msgstr "カレンダー名を変更"
 
-#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:414
+#: app/src/ui/calendar/manage.rs:291 app/src/ui/calendar/manage.rs:418
 msgid "Calendar name"
 msgstr "カレンダー名"
 
@@ -3807,7 +2450,7 @@ msgstr ""
 "すべての端末の Google カレンダー一覧から除きます。後で再び購読できます。"
 
 #: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2174
-#: app/src/ui/unsubscribe.rs:143
+#: app/src/ui/unsubscribe.rs:114
 msgid "Unsubscribe"
 msgstr "購読を解除"
 
@@ -3815,26 +2458,26 @@ msgstr "購読を解除"
 msgid "Could not unsubscribe: {reason}"
 msgstr "購読を解除できませんでした: {reason}"
 
-#: app/src/ui/calendar/manage.rs:407
+#: app/src/ui/calendar/manage.rs:411
 msgid "New Calendar"
 msgstr "新しいカレンダー"
 
-#: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:704
+#: app/src/ui/calendar/manage.rs:449 app/src/ui/hide_my_email.rs:704
 #: app/src/ui/rules.rs:530 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
 msgid "Create"
 msgstr "作成"
 
-#: app/src/ui/calendar/manage.rs:469
+#: app/src/ui/calendar/manage.rs:476
 msgid "Could not make the calendar: {reason}"
 msgstr "カレンダーを作成できませんでした: {reason}"
 
-#: app/src/ui/calendar/manage.rs:480
+#: app/src/ui/calendar/manage.rs:487
 msgid "Subscribe to Calendar"
 msgstr "カレンダーを購読"
 
-#: app/src/ui/calendar/manage.rs:482
+#: app/src/ui/calendar/manage.rs:489
 msgid ""
 "Enter the address of a published calendar, starting with https or webcal. "
 "Google Calendar fetches it from then on and shows it on every device. You "
@@ -3844,40 +2487,40 @@ msgstr ""
 "Google カレンダーが継続して取得し、すべての端末で表示します。閲覧のみ可能で、"
 "変更はできません。"
 
-#: app/src/ui/calendar/manage.rs:492
+#: app/src/ui/calendar/manage.rs:499
 msgid "Calendar address"
 msgstr "カレンダーアドレス"
 
-#: app/src/ui/calendar/manage.rs:496
+#: app/src/ui/calendar/manage.rs:503
 msgid "Subscribe"
 msgstr "購読"
 
-#: app/src/ui/calendar/manage.rs:519
+#: app/src/ui/calendar/manage.rs:526
 msgid "Subscribed. The events arrive once Google Calendar reads the address."
 msgstr ""
 "購読しました。Google カレンダーがアドレスを読み取ると予定を表示します。"
 
-#: app/src/ui/calendar/manage.rs:521
+#: app/src/ui/calendar/manage.rs:528
 msgid "Could not subscribe: {reason}"
 msgstr "購読できませんでした: {reason}"
 
-#: app/src/ui/calendar/manage.rs:534
+#: app/src/ui/calendar/manage.rs:541
 msgid "Public holidays from Google Calendar, added to {account}."
 msgstr "Google カレンダーの祝日を {account} に追加します。"
 
-#: app/src/ui/calendar/manage.rs:547
+#: app/src/ui/calendar/manage.rs:554
 msgid "Holiday Calendars"
 msgstr "祝日のカレンダー"
 
-#: app/src/ui/calendar/manage.rs:562
+#: app/src/ui/calendar/manage.rs:569
 msgid "Added"
 msgstr "追加済み"
 
-#: app/src/ui/calendar/manage.rs:580
+#: app/src/ui/calendar/manage.rs:587
 msgid "Add holidays in {region}"
 msgstr "{region} の祝日を追加"
 
-#: app/src/ui/calendar/manage.rs:598
+#: app/src/ui/calendar/manage.rs:605
 msgid "Could not add the holidays: {reason}"
 msgstr "祝日を追加できませんでした: {reason}"
 
@@ -4206,6 +2849,10 @@ msgstr "ゲストにキャンセルのメールを送信します。"
 msgid "The guests get an update by mail."
 msgstr "ゲストに更新のメールを送信します。"
 
+#: app/src/ui/calendar/scope.rs:290
+msgid "The new guests get their invitation, and the others get an update."
+msgstr "新しいゲストには招待を、他のゲストには更新を送信します。"
+
 #: app/src/ui/calendar/shown.rs:69
 msgid "Day"
 msgstr "日"
@@ -4305,19 +2952,19 @@ msgstr "{account} のアクセスを許可"
 msgid "Sign in again to {account}"
 msgstr "{account} に再ログイン"
 
-#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2705
+#: app/src/ui/calendar/sidebar.rs:1357 app/src/ui/sidebar.rs:2706
 msgid "Sign In Again…"
 msgstr "再ログイン…"
 
-#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2713
+#: app/src/ui/calendar/sidebar.rs:1358 app/src/ui/sidebar.rs:2714
 msgid "Remove Account…"
 msgstr "アカウントを削除…"
 
-#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2720
+#: app/src/ui/calendar/sidebar.rs:1372 app/src/ui/sidebar.rs:2721
 msgid "Account options"
 msgstr "アカウントオプション"
 
-#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2725
+#: app/src/ui/calendar/sidebar.rs:1377 app/src/ui/sidebar.rs:2726
 msgid "Options for {account}"
 msgstr "{account} のオプション"
 
@@ -4353,13 +3000,13 @@ msgstr "リマインダーをミュート"
 msgid "Original Color"
 msgstr "元の色"
 
-#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2312
-#: app/src/ui/sidebar.rs:2690
+#: app/src/ui/calendar/sidebar.rs:1601 app/src/ui/sidebar.rs:2313
+#: app/src/ui/sidebar.rs:2691
 msgid "Rename…"
 msgstr "名前を変更…"
 
-#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2204
-#: app/src/ui/sidebar.rs:2340
+#: app/src/ui/calendar/sidebar.rs:1602 app/src/ui/sidebar.rs:2205
+#: app/src/ui/sidebar.rs:2341
 msgid "Delete…"
 msgstr "削除…"
 
@@ -4466,7 +3113,7 @@ msgid "Choose a Time…"
 msgstr "日時を選択…"
 
 #: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2182
-#: app/src/ui/sidebar.rs:1530 app/src/ui/sidebar.rs:2084
+#: app/src/ui/sidebar.rs:1531 app/src/ui/sidebar.rs:2085
 msgid "Send Later"
 msgstr "予約送信"
 
@@ -4640,205 +3287,209 @@ msgstr ""
 msgid "Schedule"
 msgstr "予約"
 
-#: app/src/ui/composer/mod.rs:2288
+#: app/src/ui/composer/mod.rs:2289
 msgid "Draft saved, encrypted to your own key"
 msgstr "自分の鍵で暗号化して下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2290
+#: app/src/ui/composer/mod.rs:2291
 msgid "Draft saved"
 msgstr "下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2384
+#: app/src/ui/composer/mod.rs:2373 app/src/ui/composer/mod.rs:2376
+msgid "That account is not connected."
+msgstr "そのアカウントは接続されていません。"
+
+#: app/src/ui/composer/mod.rs:2385
 msgid "Save as Draft?"
 msgstr "下書きとして保存しますか？"
 
-#: app/src/ui/composer/mod.rs:2388 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2389 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "破棄"
 
-#: app/src/ui/composer/mod.rs:2390
+#: app/src/ui/composer/mod.rs:2391
 msgid "Save Draft"
 msgstr "下書きを保存"
 
-#: app/src/ui/composer/mod.rs:2432
+#: app/src/ui/composer/mod.rs:2433
 msgid "Attach Files"
 msgstr "ファイルを添付"
 
-#: app/src/ui/composer/mod.rs:2471
+#: app/src/ui/composer/mod.rs:2472
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2476
+#: app/src/ui/composer/mod.rs:2477
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 個の添付ファイル"
 
-#: app/src/ui/composer/mod.rs:2517
+#: app/src/ui/composer/mod.rs:2518
 msgid "Open {file}"
 msgstr "{file}を開く"
 
-#: app/src/ui/composer/mod.rs:2570
+#: app/src/ui/composer/mod.rs:2571
 msgid "Bold (Ctrl+B)"
 msgstr "太字（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2571
+#: app/src/ui/composer/mod.rs:2572
 msgid "Italic (Ctrl+I)"
 msgstr "斜体（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2575
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "取り消し線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2577
+#: app/src/ui/composer/mod.rs:2578
 msgid "Code (Ctrl+E)"
 msgstr "コード（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2614
+#: app/src/ui/composer/mod.rs:2615
 msgid "Link (Ctrl+K)"
 msgstr "リンク（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2624
+#: app/src/ui/composer/mod.rs:2625
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "箇条書き（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2629
+#: app/src/ui/composer/mod.rs:2630
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "番号付きリスト（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2634
+#: app/src/ui/composer/mod.rs:2635
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:2654
+#: app/src/ui/composer/mod.rs:2655
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "画像を挿入（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2665
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:2665
+#: app/src/ui/composer/mod.rs:2666
 msgid "Heading 1"
 msgstr "見出し 1"
 
-#: app/src/ui/composer/mod.rs:2666
+#: app/src/ui/composer/mod.rs:2667
 msgid "Heading 2"
 msgstr "見出し 2"
 
-#: app/src/ui/composer/mod.rs:2667
+#: app/src/ui/composer/mod.rs:2668
 msgid "Heading 3"
 msgstr "見出し 3"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2669
 msgid "Code Block"
 msgstr "コードブロック"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2683
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown を書式に変換"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2687
 msgid "Clear Formatting"
 msgstr "書式をクリア"
 
-#: app/src/ui/composer/mod.rs:2692
+#: app/src/ui/composer/mod.rs:2693
 msgid "Write in Markdown"
 msgstr "Markdown で作成"
 
-#: app/src/ui/composer/mod.rs:2699 app/src/ui/composer/mod.rs:2703
+#: app/src/ui/composer/mod.rs:2700 app/src/ui/composer/mod.rs:2704
 msgid "More Formatting"
 msgstr "その他の書式"
 
-#: app/src/ui/composer/mod.rs:2747
+#: app/src/ui/composer/mod.rs:2748
 msgid "Add a Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2753
+#: app/src/ui/composer/mod.rs:2754
 msgid "Text"
 msgstr "テキスト"
 
-#: app/src/ui/composer/mod.rs:2765
+#: app/src/ui/composer/mod.rs:2766
 msgid "Add Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2801
+#: app/src/ui/composer/mod.rs:2802
 msgid "Markdown formatted"
 msgstr "Markdown の書式を適用しました"
 
-#: app/src/ui/composer/mod.rs:2920
+#: app/src/ui/composer/mod.rs:2921
 msgid "Pasted as rich text"
 msgstr "リッチテキストとして貼り付けました"
 
-#: app/src/ui/composer/mod.rs:2921
+#: app/src/ui/composer/mod.rs:2922
 msgid "Paste as Plain Text"
 msgstr "プレーンテキストとして貼り付け"
 
-#: app/src/ui/composer/mod.rs:2955
+#: app/src/ui/composer/mod.rs:2956
 msgid "Editing as Markdown"
 msgstr "Markdown として編集中"
 
-#: app/src/ui/composer/mod.rs:2991
+#: app/src/ui/composer/mod.rs:2992
 msgid "Images"
 msgstr "画像"
 
-#: app/src/ui/composer/mod.rs:2996
+#: app/src/ui/composer/mod.rs:2997
 msgid "Insert Image"
 msgstr "画像を挿入"
 
-#: app/src/ui/composer/mod.rs:3043
+#: app/src/ui/composer/mod.rs:3044
 msgid "Could not read the file: {reason}"
 msgstr "ファイルを読み取れませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3125
+#: app/src/ui/composer/mod.rs:3126
 msgid "No Templates Yet"
 msgstr "テンプレートはまだありません"
 
-#: app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3176
 msgid "Save as Template"
 msgstr "テンプレートとして保存"
 
-#: app/src/ui/composer/mod.rs:3177
+#: app/src/ui/composer/mod.rs:3178
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} などのプレースホルダーは、使用するたびに置き換えます。"
 
-#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3206 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "テンプレート名を入力"
 
-#: app/src/ui/composer/mod.rs:3213
+#: app/src/ui/composer/mod.rs:3214
 msgid "Template saved"
 msgstr "テンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3216
+#: app/src/ui/composer/mod.rs:3217
 msgid "Template not saved: {reason}"
 msgstr "テンプレートを保存できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3340
 msgid "This looks like Markdown"
 msgstr "Markdown 形式のようです"
 
-#: app/src/ui/composer/mod.rs:3345
+#: app/src/ui/composer/mod.rs:3346
 msgid "Format"
 msgstr "書式を適用"
 
-#: app/src/ui/composer/mod.rs:3346
+#: app/src/ui/composer/mod.rs:3347
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown をリッチテキストに変換"
 
-#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3353 app/src/ui/composer/mod.rs:3357
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3440
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "下書きはこのコンピューターに保存するため、後でここで続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3444
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr "下書きは {provider} に保存するため、後でどの端末でも続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3448
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr "下書きはアカウントに保存するため、後でどの端末でも続きを書けます。"
@@ -4903,7 +3554,7 @@ msgid "Phone"
 msgstr "電話"
 
 #: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:242
-#: app/src/ui/sidebar.rs:1493
+#: app/src/ui/sidebar.rs:1494
 msgid "Remove from VIPs"
 msgstr "VIPから削除"
 
@@ -5148,9 +3799,9 @@ msgstr[0] ""
 #: app/src/ui/contacts/mod.rs:191 app/src/ui/contacts/mod.rs:247
 #: app/src/ui/contacts_prefs.rs:256 app/src/ui/contacts_prefs.rs:271
 #: app/src/ui/contacts_prefs.rs:276 app/src/ui/contacts_prefs.rs:285
-#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:508
-#: app/src/ui/sidebar.rs:570 app/src/ui/sidebar.rs:924
-#: app/src/ui/sidebar.rs:1979 app/src/ui/window.rs:3870
+#: app/src/ui/preferences/google_route.rs:283 app/src/ui/sidebar.rs:509
+#: app/src/ui/sidebar.rs:571 app/src/ui/sidebar.rs:925
+#: app/src/ui/sidebar.rs:1980 app/src/ui/window.rs:3877
 msgid "Contacts"
 msgstr "連絡先"
 
@@ -5345,8 +3996,8 @@ msgid "All contacts"
 msgstr "すべての連絡先"
 
 #: app/src/ui/contacts/mod.rs:1386 app/src/ui/contacts/side.rs:92
-#: app/src/ui/sidebar.rs:1480 app/src/ui/sidebar.rs:1482
-#: app/src/ui/sidebar.rs:2107 app/src/ui/sidebar.rs:2109
+#: app/src/ui/sidebar.rs:1481 app/src/ui/sidebar.rs:1483
+#: app/src/ui/sidebar.rs:2108 app/src/ui/sidebar.rs:2110
 msgid "VIPs"
 msgstr "VIP"
 
@@ -5440,13 +4091,18 @@ msgstr "最後に送信したのは {date} です"
 msgid "You have not written to them."
 msgstr "まだ送信していません。"
 
-#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
-#: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1977
+#: app/src/ui/contacts/person.rs:526 app/src/ui/window/export.rs:41
+msgid "{count} conversation"
+msgid_plural "{count} conversations"
+msgstr[0] "{count} 件のスレッド"
+
+#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:499
+#: app/src/ui/sidebar.rs:569 app/src/ui/sidebar.rs:1978
 #: app/src/ui/thread_list.rs:380
 msgid "Mail"
 msgstr "メール"
 
-#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2602
+#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2603
 msgid "On this computer"
 msgstr "このコンピューター上"
 
@@ -5722,7 +4378,7 @@ msgid "Find Again"
 msgstr "もう一度探す"
 
 #: app/src/ui/contacts_prefs.rs:175 app/src/ui/conversation.rs:624
-#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2198
+#: app/src/ui/queued.rs:60 app/src/ui/sidebar.rs:2199
 msgid "Edit…"
 msgstr "編集…"
 
@@ -5815,7 +4471,7 @@ msgid "Export…"
 msgstr "エクスポート…"
 
 #: app/src/ui/conversation.rs:295 app/src/ui/conversation.rs:671
-#: app/src/ui/window.rs:3880
+#: app/src/ui/window.rs:3887
 msgid "Customize Toolbar…"
 msgstr "ツールバーをカスタマイズ…"
 
@@ -5857,6 +4513,12 @@ msgstr "フラグ"
 #: app/src/ui/conversation.rs:977 app/src/ui/conversation.rs:1215
 msgid "Mute"
 msgstr "ミュート"
+
+#: app/src/ui/conversation.rs:486 app/src/ui/conversation.rs:642
+#: app/src/ui/conversation.rs:1152 app/src/ui/smart_editor.rs:120
+#: app/src/ui/toolbar/customize.rs:22 app/src/ui/window/shortcuts.rs:415
+msgid "Junk"
+msgstr "迷惑メール"
 
 #: app/src/ui/conversation.rs:487 app/src/ui/conversation.rs:641
 #: app/src/ui/conversation.rs:1147 app/src/ui/toolbar/customize.rs:21
@@ -5939,8 +4601,8 @@ msgstr "既読／未読にする"
 msgid "Tags…"
 msgstr "タグ…"
 
-#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1538
-#: app/src/ui/sidebar.rs:2090 app/src/ui/window/reminders.rs:25
+#: app/src/ui/conversation.rs:659 app/src/ui/sidebar.rs:1539
+#: app/src/ui/sidebar.rs:2091 app/src/ui/window/reminders.rs:25
 #: app/src/ui/window/reminders.rs:30
 msgid "Remind Me"
 msgstr "後で通知"
@@ -6419,7 +5081,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "メールアドレスの非公開を許可"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4093
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4105
 msgid "Add an account first"
 msgstr "先にアカウントを追加してください"
 
@@ -6563,7 +5225,7 @@ msgid "Events to add"
 msgstr "追加する予定"
 
 #: app/src/ui/invitation.rs:386 app/src/ui/invitation.rs:392
-#: app/src/ui/sidebar.rs:144
+#: app/src/ui/sidebar.rs:145
 msgid "Show in Calendar"
 msgstr "カレンダーで表示"
 
@@ -6845,42 +5507,6 @@ msgstr "このアカウントはまだ同期していません"
 msgid "Could not change the subscription: {reason}"
 msgstr "購読を変更できませんでした: {reason}"
 
-#: app/src/ui/mod.rs:584
-msgid "Red"
-msgstr "赤"
-
-#: app/src/ui/mod.rs:585
-msgid "Orange"
-msgstr "オレンジ"
-
-#: app/src/ui/mod.rs:586
-msgid "Yellow"
-msgstr "黄"
-
-#: app/src/ui/mod.rs:587
-msgid "Green"
-msgstr "緑"
-
-#: app/src/ui/mod.rs:588
-msgid "Teal"
-msgstr "青緑"
-
-#: app/src/ui/mod.rs:589
-msgid "Blue"
-msgstr "青"
-
-#: app/src/ui/mod.rs:590
-msgid "Purple"
-msgstr "紫"
-
-#: app/src/ui/mod.rs:591
-msgid "Pink"
-msgstr "ピンク"
-
-#: app/src/ui/mod.rs:592
-msgid "Gray"
-msgstr "灰色"
-
 #: app/src/ui/moving.rs:40
 msgid "The mail is already there"
 msgstr "メールはすでにそこにあります"
@@ -6920,6 +5546,10 @@ msgstr "開始"
 #: app/src/ui/own_project.rs:572
 msgid "I Already Have a Key"
 msgstr "キーを持っています"
+
+#: app/src/ui/own_project.rs:599 app/src/ui/own_project.rs:882
+msgid "Sign in with Google"
+msgstr "Google でログイン"
 
 #. Translators: the services are Google's, switched on one at a time with the four links below, in place of the one button above.
 #: app/src/ui/own_project.rs:675
@@ -6980,6 +5610,10 @@ msgstr "未確認"
 #: app/src/ui/preferences.rs:142 app/src/ui/window/shortcuts.rs:237
 msgid "Reading"
 msgstr "閲覧"
+
+#: app/src/ui/preferences.rs:147 app/src/ui/smart_editor.rs:116
+msgid "Inbox"
+msgstr "受信トレイ"
 
 #: app/src/ui/preferences.rs:151
 msgid "Group Messages into Conversations"
@@ -7172,7 +5806,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "予定またはカレンダーで設定した時刻に、開始前の通知を表示します"
 
-#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3854
+#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3861
 msgid "Show Declined Events"
 msgstr "辞退した予定を表示"
 
@@ -7271,8 +5905,8 @@ msgstr "リッチテキストは文字に書式を適用し、Markdownは書式�
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:67
-#: app/src/ui/sidebar.rs:80
+#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:68
+#: app/src/ui/sidebar.rs:81
 msgid "Undo Send"
 msgstr "送信の取り消し"
 
@@ -7470,6 +6104,10 @@ msgstr "デモモードでは利用できません"
 #: app/src/ui/preferences.rs:1260
 msgid "Look for a new release once a day"
 msgstr "1日1回、新しいリリースを確認します"
+
+#: app/src/ui/preferences.rs:1267
+msgid "Updates"
+msgstr "新着情報"
 
 #: app/src/ui/preferences.rs:1301
 msgid "{used} of {limit}"
@@ -7699,7 +6337,7 @@ msgstr "{account}を下に移動"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
-#: app/src/ui/window.rs:3887 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3894 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "設定"
 
@@ -7796,6 +6434,10 @@ msgstr "共有メールボックスのアドレス"
 #: app/src/ui/preferences/shared_mailbox.rs:75
 msgid "Finish signing in with Microsoft, then return here."
 msgstr "Microsoftへのサインインを完了してから、ここに戻ってください。"
+
+#: app/src/ui/preferences/shared_mailbox.rs:114
+msgid "Canceled."
+msgstr "キャンセルしました。"
 
 #: app/src/ui/preferences/space.rs:141
 msgid "Full"
@@ -8085,7 +6727,7 @@ msgstr "アドレスを追加"
 msgid "Default sender"
 msgstr "既定の差出人"
 
-#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2591
+#: app/src/ui/sender_prefs.rs:121 app/src/ui/sidebar.rs:2592
 msgid "Signature…"
 msgstr "署名…"
 
@@ -8141,45 +6783,49 @@ msgstr ""
 "Markdown と HTML が使えます。<email> は接尾辞を含む送信アドレスに、<domain> "
 "はそのドメインに置き換わります。"
 
-#: app/src/ui/sidebar.rs:76
+#: app/src/ui/sidebar.rs:77
 msgid "Stop the message from going out"
 msgstr "メッセージの送信を中止"
 
-#: app/src/ui/sidebar.rs:484 app/src/ui/sidebar.rs:950
+#: app/src/ui/sidebar.rs:485 app/src/ui/sidebar.rs:951
 #: app/src/ui/sidebar/sections.rs:26
 #: app/src/ui/window/customize_mailboxes.rs:516
 msgid "Mailboxes"
 msgstr "メールボックス"
 
-#: app/src/ui/sidebar.rs:940
+#: app/src/ui/sidebar.rs:941
 msgid "Calendars"
 msgstr "カレンダー"
 
-#: app/src/ui/sidebar.rs:1522 app/src/ui/sidebar.rs:2078
+#: app/src/ui/sidebar.rs:1523 app/src/ui/sidebar.rs:2079
 msgid "Outbox"
 msgstr "送信トレイ"
 
-#: app/src/ui/sidebar.rs:1583 app/src/ui/sidebar.rs:1585
+#: app/src/ui/sidebar.rs:1547 app/src/ui/sidebar.rs:2097
+msgid "Follow Up"
+msgstr "フォローアップ"
+
+#: app/src/ui/sidebar.rs:1584 app/src/ui/sidebar.rs:1586
 msgid "Notifications muted"
 msgstr "通知はミュート中"
 
-#: app/src/ui/sidebar.rs:1606
+#: app/src/ui/sidebar.rs:1607
 msgid "Holds folders, not mail"
 msgstr "メールを含まず、フォルダーを含みます"
 
-#: app/src/ui/sidebar.rs:1835
+#: app/src/ui/sidebar.rs:1836
 msgid "Approximate unread message count from downloaded mail"
 msgstr "ダウンロード済みのメールから数えた未読メッセージのおおよその数"
 
-#: app/src/ui/sidebar.rs:1838
+#: app/src/ui/sidebar.rs:1839
 msgid "Unread messages counted on the server"
 msgstr "サーバー上で数えた未読メッセージ"
 
-#: app/src/ui/sidebar.rs:1841
+#: app/src/ui/sidebar.rs:1842
 msgid "Counting unread messages on the server…"
 msgstr "サーバー上の未読メッセージを数えています…"
 
-#: app/src/ui/sidebar.rs:1844
+#: app/src/ui/sidebar.rs:1845
 msgid ""
 "Unread count unavailable. The account may be offline or the server may not "
 "support these conditions."
@@ -8187,116 +6833,116 @@ msgstr ""
 "未読数を取得できません。アカウントがオフラインか、サーバーがこの条件に対応し"
 "ていない可能性があります。"
 
-#: app/src/ui/sidebar.rs:1927
+#: app/src/ui/sidebar.rs:1928
 msgid "{mailbox}, {count} unread message"
 msgid_plural "{mailbox}, {count} unread messages"
 msgstr[0] "{mailbox}、未読{count}件"
 
-#: app/src/ui/sidebar.rs:1933
+#: app/src/ui/sidebar.rs:1934
 msgid "{mailbox}, {count} message"
 msgid_plural "{mailbox}, {count} messages"
 msgstr[0] "{mailbox}、{count}件のメッセージ"
 
-#: app/src/ui/sidebar.rs:1968 app/src/ui/sidebar.rs:3444
+#: app/src/ui/sidebar.rs:1969 app/src/ui/sidebar.rs:3445
 msgid "99+"
 msgstr "99+"
 
-#: app/src/ui/sidebar.rs:1981
+#: app/src/ui/sidebar.rs:1982
 msgid "Mail, {count} unread"
 msgid_plural "Mail, {count} unread"
 msgstr[0] "メール、未読{count}件"
 
-#: app/src/ui/sidebar.rs:1987
+#: app/src/ui/sidebar.rs:1988
 msgid "Calendar, {count} waiting for your answer"
 msgid_plural "Calendar, {count} waiting for your answer"
 msgstr[0] "カレンダー、回答待ち{count}件"
 
-#: app/src/ui/sidebar.rs:2200 app/src/ui/sidebar.rs:2331
-#: app/src/ui/sidebar.rs:2701
+#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2332
+#: app/src/ui/sidebar.rs:2702
 msgid "Move Up"
 msgstr "上に移動"
 
-#: app/src/ui/sidebar.rs:2201 app/src/ui/sidebar.rs:2334
-#: app/src/ui/sidebar.rs:2702
+#: app/src/ui/sidebar.rs:2202 app/src/ui/sidebar.rs:2335
+#: app/src/ui/sidebar.rs:2703
 msgid "Move Down"
 msgstr "下に移動"
 
-#: app/src/ui/sidebar.rs:2417
+#: app/src/ui/sidebar.rs:2418
 msgid "Unmute Notifications"
 msgstr "通知のミュートを解除"
 
-#: app/src/ui/sidebar.rs:2418
+#: app/src/ui/sidebar.rs:2419
 msgid "Mute Notifications"
 msgstr "通知をミュート"
 
-#: app/src/ui/sidebar.rs:2430
+#: app/src/ui/sidebar.rs:2431
 msgid "Empty Trash…"
 msgstr "ゴミ箱を空にする…"
 
-#: app/src/ui/sidebar.rs:2431
+#: app/src/ui/sidebar.rs:2432
 msgid "Empty Junk…"
 msgstr "迷惑メールを空にする…"
 
-#: app/src/ui/sidebar.rs:2590
+#: app/src/ui/sidebar.rs:2591
 msgid "Automatic Reply…"
 msgstr "自動返信…"
 
-#: app/src/ui/sidebar.rs:2592
+#: app/src/ui/sidebar.rs:2593
 msgid "Rules…"
 msgstr "ルール…"
 
-#: app/src/ui/sidebar.rs:2593 app/src/ui/window.rs:3873
+#: app/src/ui/sidebar.rs:2594 app/src/ui/window.rs:3880
 msgid "Hide My Email…"
 msgstr "メールアドレスを非公開…"
 
-#: app/src/ui/sidebar.rs:2610
+#: app/src/ui/sidebar.rs:2611
 msgid "On this computer. Show or hide this account's mailboxes"
 msgstr "このコンピューター上。このアカウントのメールボックスを表示／非表示"
 
-#: app/src/ui/sidebar.rs:2611
+#: app/src/ui/sidebar.rs:2612
 msgid "Show or hide this account's mailboxes"
 msgstr "このアカウントのメールボックスを表示／非表示"
 
-#: app/src/ui/sidebar.rs:2687
+#: app/src/ui/sidebar.rs:2688
 msgid "Manage Folders…"
 msgstr "フォルダーを管理…"
 
-#: app/src/ui/sidebar.rs:2706
+#: app/src/ui/sidebar.rs:2707
 msgid "Switch to JMAP…"
 msgstr "JMAPに切り替え…"
 
-#: app/src/ui/sidebar.rs:2708
+#: app/src/ui/sidebar.rs:2709
 msgid "Messages That Will Not Download…"
 msgstr "ダウンロードできないメッセージ…"
 
-#: app/src/ui/sidebar.rs:2783
+#: app/src/ui/sidebar.rs:2784
 msgid "Sign in again to keep syncing"
 msgstr "同期を続けるには再ログインしてください"
 
-#: app/src/ui/sidebar.rs:2785
+#: app/src/ui/sidebar.rs:2786
 msgid "Offline"
 msgstr "オフライン"
 
-#: app/src/ui/sidebar.rs:2789
+#: app/src/ui/sidebar.rs:2790
 msgid "{provider} is not responding; retrying"
 msgstr "{provider}が応答しません。再試行します"
 
-#: app/src/ui/sidebar.rs:2800
+#: app/src/ui/sidebar.rs:2801
 msgid "The keyring is not responding; retrying"
 msgstr "キーリングが応答しません。再試行します"
 
-#: app/src/ui/sidebar.rs:2803
+#: app/src/ui/sidebar.rs:2804
 msgid "Downloading mail"
 msgstr "メールをダウンロード中"
 
-#: app/src/ui/sidebar.rs:2807
+#: app/src/ui/sidebar.rs:2808
 msgid "Syncing stopped after an error; restart Penguin Mail to try again"
 msgstr ""
 "エラーで同期を停止しました。再試行するにはPenguin Mailを再起動してください"
 
 #. Translators: the line beside a Gmail account when Gmail
 #. stopped handing out mail for the day.
-#: app/src/ui/sidebar.rs:2814
+#: app/src/ui/sidebar.rs:2815
 msgid ""
 "Gmail limits how much mail an app can download each day. Penguin Mail tries "
 "again later."
@@ -8381,6 +7027,18 @@ msgstr "条件"
 #: app/src/ui/smart_editor.rs:108
 msgid "Add Condition"
 msgstr "条件を追加"
+
+#: app/src/ui/smart_editor.rs:117
+msgid "Sent"
+msgstr "送信済み"
+
+#: app/src/ui/smart_editor.rs:118
+msgid "Drafts"
+msgstr "下書き"
+
+#: app/src/ui/smart_editor.rs:121
+msgid "Trash"
+msgstr "ゴミ箱"
 
 #: app/src/ui/smart_editor.rs:122
 msgid "All Mail"
@@ -8633,6 +7291,10 @@ msgstr "{sender}、{subject}、{snippet}"
 msgid "Unknown sender"
 msgstr "不明な送信者"
 
+#: app/src/ui/thread_row.rs:469
+msgid "(no subject)"
+msgstr "（件名なし）"
+
 #: app/src/ui/thread_row.rs:525
 msgid "On the server, {lines}"
 msgstr "サーバー上、{lines}"
@@ -8715,11 +7377,11 @@ msgstr "原文を表示"
 msgid "Show Translation"
 msgstr "翻訳を表示"
 
-#: app/src/ui/unsubscribe.rs:66
+#: app/src/ui/unsubscribe.rs:37
 msgid "Load Unsubscribe Pages?"
 msgstr "登録解除ページを読み込みますか？"
 
-#: app/src/ui/unsubscribe.rs:68
+#: app/src/ui/unsubscribe.rs:39
 msgid ""
 "Loading these pages contacts their servers and runs their scripts. The "
 "sender may learn that you opened the link, and opening it may unsubscribe "
@@ -8729,81 +7391,9 @@ msgstr ""
 "にリンクを開いたことが伝わる場合があり、開くと登録が解除される場合もありま"
 "す。フォームを送信する前にもう一度確認します。"
 
-#: app/src/ui/unsubscribe.rs:79
+#: app/src/ui/unsubscribe.rs:50
 msgid "Load Pages"
 msgstr "ページを読み込む"
-
-#: app/src/ui/unsubscribe.rs:247
-msgid "Unsubscribe from {sender}?"
-msgstr "{sender}の配信を停止しますか？"
-
-#: app/src/ui/unsubscribe.rs:251
-msgid "Unsubscribe from {count} list?"
-msgid_plural "Unsubscribe from {count} lists?"
-msgstr[0] "{count}件のメーリングリストの配信を停止しますか？"
-
-#: app/src/ui/unsubscribe.rs:266
-msgid "Loading a page tells the sender you acted, as opening it yourself does."
-msgstr ""
-"自分でページを開くときと同様に、ページを読み込むと、操作したことが差出人に伝"
-"わります。"
-
-#: app/src/ui/unsubscribe.rs:272
-msgid "Reading the page…"
-msgstr "ページを読み取り中…"
-
-#: app/src/ui/unsubscribe.rs:273
-msgid "ask the sender to take you off the list"
-msgstr "メーリングリストからの削除を差出人に依頼"
-
-#: app/src/ui/unsubscribe.rs:275
-msgid "send this request from {address}"
-msgstr "{address}からこのリクエストを送信"
-
-#: app/src/ui/unsubscribe.rs:304
-msgid "To: {address}"
-msgstr "宛先: {address}"
-
-#: app/src/ui/unsubscribe.rs:315
-msgid "nothing: the page says you are off the list already"
-msgstr "操作なし: ページによると、すでに配信停止済みです"
-
-#: app/src/ui/unsubscribe.rs:316
-msgid "open the page in the browser"
-msgstr "ブラウザーでページを開く"
-
-#: app/src/ui/unsubscribe.rs:329
-msgid "press “{button}” on {site} with {address}, all emails"
-msgstr ""
-"{site}で{address}を使い、「{button}」を押してすべてのメールの配信を停止"
-
-#: app/src/ui/unsubscribe.rs:333
-msgid "press “{button}” on {site} with {address}"
-msgstr "{site}で{address}を使い、「{button}」を押す"
-
-#: app/src/ui/unsubscribe.rs:336
-msgid "press “{button}” on {site}, all emails"
-msgstr "{site}で「{button}」を押してすべてのメールの配信を停止"
-
-#: app/src/ui/unsubscribe.rs:337
-msgid "press “{button}” on {site}"
-msgstr "{site}で「{button}」を押す"
-
-#: app/src/ui/unsubscribe.rs:346
-msgid "Unsubscribed from {sender}"
-msgstr "{sender}の配信を停止しました"
-
-#: app/src/ui/unsubscribe.rs:347
-msgid "Sent, but the page did not say it worked"
-msgstr "送信しましたが、ページで成功を確認できませんでした"
-
-#: app/src/ui/unsubscribe.rs:348
-msgid "The page needs you to finish it"
-msgstr "ページで残りの操作を行ってください"
-
-#: app/src/ui/unsubscribe.rs:350
-msgid "Could not unsubscribe from {sender}: {reason}"
-msgstr "{sender}の配信を停止できませんでした: {reason}"
 
 #: app/src/ui/vacation.rs:59
 msgid "Automatic Reply"
@@ -8820,6 +7410,10 @@ msgstr "自動返信は有効です"
 #: app/src/ui/vacation.rs:171
 msgid "Automatic reply is off"
 msgstr "自動返信は無効です"
+
+#: app/src/ui/vacation.rs:182
+msgid "Could not save: {reason}"
+msgstr "保存できませんでした: {reason}"
 
 #: app/src/ui/vacation.rs:194
 msgid "Could Not Load the Automatic Reply"
@@ -8914,7 +7508,7 @@ msgstr "メールを読み込めませんでした: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account}を追加しました。メールをダウンロード中…"
 
-#: app/src/ui/window.rs:372 app/src/ui/window.rs:3220
+#: app/src/ui/window.rs:372 app/src/ui/window.rs:3227
 msgid "{account} is signed in again."
 msgstr "{account}に再ログインしました。"
 
@@ -9047,69 +7641,73 @@ msgstr "Penguin Mail（デモ）"
 msgid "Could not read accounts: {reason}"
 msgstr "アカウントを読み取れませんでした: {reason}"
 
-#: app/src/ui/window.rs:2253
+#: app/src/ui/window.rs:2260
 msgid "Could not delete the mail: {reason}"
 msgstr "メールを削除できませんでした: {reason}"
 
-#: app/src/ui/window.rs:2361
+#: app/src/ui/window.rs:2368
 msgid "Turn On the {service}"
 msgstr "{service}を有効にする"
 
-#: app/src/ui/window.rs:2548 app/src/ui/window.rs:2551
+#: app/src/ui/window.rs:2555 app/src/ui/window.rs:2558
 msgid "Move to Inbox"
 msgstr "受信トレイに移動"
 
-#: app/src/ui/window.rs:2719 app/src/ui/window.rs:2724
+#: app/src/ui/window.rs:2726 app/src/ui/window.rs:2731
 msgid "Search all folders"
 msgstr "すべてのフォルダーを検索"
 
-#: app/src/ui/window.rs:2793
+#: app/src/ui/window.rs:2800
 msgid "Select mail from one account to tag it."
 msgstr "タグを付けるには、1つのアカウントのメールを選んでください。"
 
-#: app/src/ui/window.rs:2805
+#: app/src/ui/window.rs:2812
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "このアカウントにはタグがありません。Outlookで作成してください。"
 
-#: app/src/ui/window.rs:2898
+#: app/src/ui/window.rs:2905
 msgid "Add an account to reply or forward"
 msgstr "返信や転送をするにはアカウントを追加してください"
 
-#: app/src/ui/window.rs:3003
+#: app/src/ui/window.rs:3010
 msgid "Could not include {file}: {reason}"
 msgstr "{file}を含められませんでした: {reason}"
 
-#: app/src/ui/window.rs:3084
+#: app/src/ui/window.rs:3091
 msgid "The server had already sent this message."
 msgstr "サーバーはこのメッセージを送信済みでした。"
 
-#: app/src/ui/window.rs:3089
+#: app/src/ui/window.rs:3096
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "このメッセージは別のアプリでキャンセルされ、下書きにも残っていません。"
 
-#: app/src/ui/window.rs:3391
+#: app/src/ui/window.rs:3112 app/src/ui/window.rs:3135
+msgid "Could not open the draft: {reason}"
+msgstr "下書きを開けませんでした: {reason}"
+
+#: app/src/ui/window.rs:3398
 msgid "This copy of Penguin Mail was built without Microsoft sign-in."
 msgstr ""
 "この Penguin Mail は Microsoft へのログインに対応せずにビルドされています。"
 
-#: app/src/ui/window.rs:3405
+#: app/src/ui/window.rs:3412
 msgid "Continue in your browser"
 msgstr "ブラウザーで続けてください"
 
-#: app/src/ui/window.rs:3455
+#: app/src/ui/window.rs:3462
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "このPenguin Mailは、Googleログイン機能なしでビルドされています。"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/ui/window.rs:3458
+#: app/src/ui/window.rs:3465
 msgid "Set up your own Google project"
 msgstr "自分の Google プロジェクトを設定する"
 
-#: app/src/ui/window.rs:3477
+#: app/src/ui/window.rs:3484
 msgid "Get a Release"
 msgstr "リリース版を入手"
 
-#: app/src/ui/window.rs:3601
+#: app/src/ui/window.rs:3608
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -9117,84 +7715,88 @@ msgstr ""
 "サーバーが保持する予約送信メッセージを確認できなかったため、{account}を削除し"
 "ません: {reason}"
 
-#: app/src/ui/window.rs:3612
+#: app/src/ui/window.rs:3619
 msgid "Remove {account}?"
 msgstr "{account}を削除しますか？"
 
-#: app/src/ui/window.rs:3631
+#: app/src/ui/window.rs:3638
 msgid "Remove Anyway"
 msgstr "確認せずに削除"
 
-#: app/src/ui/window.rs:3644
+#: app/src/ui/window.rs:3651
 msgid "Removed {account}"
 msgstr "{account}を削除しました"
 
-#: app/src/ui/window.rs:3646
+#: app/src/ui/window.rs:3653
 msgid "Could not remove {account}: {reason}"
 msgstr "{account}を削除できませんでした: {reason}"
 
-#: app/src/ui/window.rs:3850
+#: app/src/ui/window.rs:3857
 msgid "Refresh"
 msgstr "更新"
 
-#: app/src/ui/window.rs:3863 app/src/ui/window.rs:3952
+#: app/src/ui/window.rs:3870 app/src/ui/window.rs:3959
 msgid "Assistant"
 msgstr "アシスタント"
 
-#: app/src/ui/window.rs:3871
+#: app/src/ui/window.rs:3878
 msgid "Add Account…"
 msgstr "アカウントを追加…"
 
-#: app/src/ui/window.rs:3872
+#: app/src/ui/window.rs:3879
 msgid "New Smart Mailbox…"
 msgstr "新しいスマートメールボックス…"
 
-#: app/src/ui/window.rs:3884
+#: app/src/ui/window.rs:3891
 msgid "Customize Mailboxes…"
 msgstr "メールボックスをカスタマイズ…"
 
-#: app/src/ui/window.rs:3888 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3895 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "キーボードショートカット"
 
-#: app/src/ui/window.rs:3897 app/src/ui/window.rs:3899
+#: app/src/ui/window.rs:3904 app/src/ui/window.rs:3906
 msgid "Main Menu"
 msgstr "メインメニュー"
 
-#: app/src/ui/window.rs:3964 app/src/ui/window.rs:3965
+#: app/src/ui/window.rs:3971 app/src/ui/window.rs:3972
 msgid "Dock"
 msgstr "Dock"
 
-#: app/src/ui/window.rs:4094
+#: app/src/ui/window.rs:4052
+msgid "Open a conversation first."
+msgstr "先に会話を開いてください。"
+
+#: app/src/ui/window.rs:4106
 msgid "Add a mail account first"
 msgstr "先にメールアカウントを追加してください"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4360
+#: app/src/ui/window.rs:4372
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} のカレンダーと連絡先を接続しました。"
 
-#: app/src/ui/window.rs:4476
+#: app/src/ui/window.rs:4488
 msgid "Open a message from the person first"
 msgstr "先にその人からのメッセージを開いてください"
 
-#: app/src/ui/window.rs:4595
+#: app/src/ui/window.rs:4607
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/window.rs:4597 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4609 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "再起動"
 
-#: app/src/ui/window.rs:4662
+#: app/src/ui/window.rs:4674
 msgid "Show Rules"
 msgstr "ルールを表示"
 
-#: app/src/ui/window.rs:4688
+#: app/src/ui/window.rs:4700
 msgid "Messages That Will Not Download"
 msgstr "ダウンロードできないメッセージ"
 
-#: app/src/ui/window.rs:4690
+#: app/src/ui/window.rs:4702
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -9346,7 +7948,7 @@ msgstr "先にスレッドを開いてください"
 #: app/src/ui/window/export.rs:192 app/src/ui/window/organize.rs:94
 #: app/src/ui/window/organize.rs:143 app/src/ui/window/organize.rs:187
 #: app/src/ui/window/organize.rs:226 app/src/ui/window/organize.rs:255
-#: app/src/ui/window/senders.rs:296
+#: app/src/ui/window/senders.rs:298
 msgid "That account is not connected"
 msgstr "そのアカウントは接続していません"
 
@@ -9419,6 +8021,10 @@ msgstr ""
 "\n"
 "{senders}"
 
+#: app/src/ui/window/images.rs:122
+msgid "Always load images from {sender}?"
+msgstr "{sender} の画像を常に読み込みますか？"
+
 #: app/src/ui/window/images.rs:127
 msgid "Always"
 msgstr "常に"
@@ -9430,6 +8036,10 @@ msgstr "このメッセージには記憶できる差出人がありません。
 #: app/src/ui/window/images.rs:152
 msgid "Always Load Images?"
 msgstr "常に画像を読み込みますか？"
+
+#: app/src/ui/window/images.rs:154
+msgid "Loading a remote image tells the sender when you opened their mail."
+msgstr "外部画像を読み込むと、メールを開いた時点が送信者に伝わります。"
 
 #: app/src/ui/window/images.rs:160
 msgid "From {sender}"
@@ -9825,11 +8435,15 @@ msgstr ""
 "いずれも送信しません。一部は下書きにあり、サーバーが受け取れなかったものは保"
 "存できるように開いています。"
 
-#: app/src/ui/window/senders.rs:64
+#: app/src/ui/window/senders.rs:44
+msgid "this list"
+msgstr "この一覧"
+
+#: app/src/ui/window/senders.rs:66
 msgid "This message has no unsubscribe link"
 msgstr "このメッセージには配信停止リンクがありません"
 
-#: app/src/ui/window/senders.rs:152
+#: app/src/ui/window/senders.rs:154
 msgid ""
 "The request to leave {sender} waits in the Outbox. It goes out as soon as it "
 "can."
@@ -9837,23 +8451,23 @@ msgstr ""
 "{sender}の配信停止リクエストは送信トレイで待機しています。送信可能になり次"
 "第、送ります。"
 
-#: app/src/ui/window/senders.rs:218
+#: app/src/ui/window/senders.rs:220
 msgid "Open Page"
 msgstr "ページを開く"
 
-#: app/src/ui/window/senders.rs:255
+#: app/src/ui/window/senders.rs:257
 msgid "The app is closing."
 msgstr "アプリを終了しています。"
 
-#: app/src/ui/window/senders.rs:273
+#: app/src/ui/window/senders.rs:275
 msgid "Open a message from the sender to block"
 msgstr "ブロックする差出人からのメッセージを開いてください"
 
-#: app/src/ui/window/senders.rs:279
+#: app/src/ui/window/senders.rs:281
 msgid "Block {sender}?"
 msgstr "{sender}をブロックしますか？"
 
-#: app/src/ui/window/senders.rs:282
+#: app/src/ui/window/senders.rs:284
 msgid ""
 "New mail from {email} goes straight to the Trash. This conversation moves "
 "there now. Remove the rule under Rules to unblock."
@@ -9861,15 +8475,15 @@ msgstr ""
 "{email}からの新着メールを直接ゴミ箱に移動します。このスレッドも今すぐ移動しま"
 "す。解除するには「ルール」で該当ルールを削除してください。"
 
-#: app/src/ui/window/senders.rs:287
+#: app/src/ui/window/senders.rs:289
 msgid "Block"
 msgstr "ブロック"
 
-#: app/src/ui/window/senders.rs:314
+#: app/src/ui/window/senders.rs:316
 msgid "Blocked {sender}"
 msgstr "{sender}をブロックしました"
 
-#: app/src/ui/window/senders.rs:321
+#: app/src/ui/window/senders.rs:323
 msgid "Could not block the sender: {reason}"
 msgstr "差出人をブロックできませんでした: {reason}"
 
@@ -10131,7 +8745,7 @@ msgstr "使用容量を確認"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "次回起動まで容量の警告を非表示"
 
-#: app/src/ui/window/thread.rs:651
+#: app/src/ui/window/thread.rs:654
 msgid "The account is not connected yet."
 msgstr "アカウントはまだ接続していません。"
 
@@ -10204,22 +8818,6 @@ msgstr "{account} のゴミ箱を空にできませんでした: {reason}"
 msgid "Deleted {count} message from Trash for {account}"
 msgid_plural "Deleted {count} messages from Trash for {account}"
 msgstr[0] "{account} のゴミ箱から {count} 件のメッセージを削除しました"
-
-#: app/src/unsubscribe_page.rs:188
-msgid "the page took longer than 20 seconds"
-msgstr "ページの読み込みに20秒以上かかりました"
-
-#: app/src/unsubscribe_page.rs:190
-msgid "the page did not load: {reason}"
-msgstr "ページを読み込めませんでした: {reason}"
-
-#: app/src/unsubscribe_page.rs:194
-msgid "the page could not be read: {reason}"
-msgstr "ページを読み取れませんでした: {reason}"
-
-#: app/src/unsubscribe_page.rs:197
-msgid "the page changed while it was waiting to be asked"
-msgstr "操作の待機中にページが変わりました"
 
 #: app/src/unsubscribe_page/hidden.rs:237
 msgid "the view went away"
@@ -10997,6 +9595,10 @@ msgstr "Microsoft アカウントを選ぶか入力してください。"
 msgid "Read what Penguin Mail asks for and choose Accept."
 msgstr "Penguin Mail が求める権限を確認し、「承諾」を選んでください。"
 
+#: client/src/add_account/post.rs:259
+msgid "Other"
+msgstr "その他"
+
 #: client/src/add_account/post.rs:265
 msgid "Gmail, Workspace"
 msgstr "Gmail、Workspace"
@@ -11096,6 +9698,959 @@ msgstr "{provider} はブラウザーでログインします"
 #: client/src/add_account/post.rs:512
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "「続行」を押すと、ブラウザーで {provider} のログインページを開きます。"
+
+#: client/src/assistant.rs:120
+msgid "The assistant is off. Choose a model in Preferences."
+msgstr "アシスタントは無効です。設定でモデルを選んでください。"
+
+#: client/src/assistant.rs:122
+msgid "Translation has no model. Choose one in Preferences, on the AI page."
+msgstr "翻訳用のモデルがありません。設定の「AI」ページで選んでください。"
+
+#: client/src/assistant.rs:125
+msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
+msgstr "配信停止用のモデルがありません。設定の「AI」ページで選んでください。"
+
+#: client/src/assistant.rs:131
+msgid "Choose a model for the local server in Preferences."
+msgstr "設定でローカルサーバー用のモデルを選んでください。"
+
+#: client/src/assistant.rs:143
+msgid "Add an Anthropic API key in Preferences."
+msgstr "設定で Anthropic API キーを追加してください。"
+
+#: client/src/assistant.rs:150
+msgid "Claude Code is not installed. Install it and sign in, then try again."
+msgstr ""
+"Claude Code がインストールされていません。インストールしてログインした後、再"
+"試行してください。"
+
+#: client/src/assistant.rs:258
+msgid "Wait for the conversation to finish loading, then try again."
+msgstr "会話の読み込みが完了してから、もう一度お試しください。"
+
+#: client/src/assistant.rs:283
+msgid "This message's headers are too large to analyze."
+msgstr "このメッセージのヘッダーは大きすぎるため解析できません。"
+
+#: client/src/assistant/run.rs:1105
+msgid "Move {count} conversation to the Trash?"
+msgid_plural "Move {count} conversations to the Trash?"
+msgstr[0] "{count} 件のスレッドをゴミ箱に移動しますか？"
+
+#: client/src/assistant/run.rs:1275
+msgid ""
+"Don't Allow labels only the mail in accounts that have the label already."
+msgstr ""
+"「許可しない」を選ぶと、ラベルがすでに存在するアカウントのメールだけにラベル"
+"を付けます。"
+
+#: client/src/assistant/run.rs:1312
+msgid "Block {address}? Their future mail goes straight to the Trash."
+msgstr "{address} をブロックしますか？今後届くメールは直接ゴミ箱に移動します。"
+
+#: client/src/assistant/run.rs:1394 client/src/assistant/run/calendar.rs:233
+#: client/src/assistant/run/calendar.rs:852
+msgid "%a %-d %b"
+msgstr "%-m月%-d日（%a）"
+
+#: client/src/assistant/run.rs:1400
+msgid " from {first} to {last}"
+msgstr "、{first} から {last} まで"
+
+#: client/src/assistant/run.rs:1403
+msgid " until {last}"
+msgstr "、{last} まで"
+
+#: client/src/assistant/run.rs:1404
+msgid " from {first}"
+msgstr "、{first} から"
+
+#: client/src/assistant/run.rs:1410
+msgid ""
+"Turn on the automatic reply for {account}{dates}?\n"
+"\n"
+"“{subject}”\n"
+"{body}"
+msgstr ""
+"{account} の自動返信を有効にしますか{dates}？\n"
+"\n"
+"「{subject}」\n"
+"{body}"
+
+#: client/src/assistant/run.rs:1421
+msgid "Turn off the automatic reply for {account}?"
+msgstr "{account} の自動返信を無効にしますか？"
+
+#: client/src/assistant/run.rs:1523
+msgid "Create a rule for {account}: {when} → {then}?"
+msgstr "{account} にルールを作成しますか: {when} → {then}？"
+
+#: client/src/assistant/run.rs:1566
+msgid "Delete a rule from {account}?"
+msgstr "{account} のルールを削除しますか？"
+
+#: client/src/assistant/run.rs:1617
+msgid "Load remote images from every sender?"
+msgstr "すべての送信者の外部画像を読み込みますか？"
+
+#: client/src/assistant/run.rs:1625
+msgid "Change the setting {name} to {value}?"
+msgstr "設定「{name}」を「{value}」に変更しますか？"
+
+#: client/src/assistant/run.rs:1654
+msgid "Remove your signature for {account}?"
+msgstr "{account} の署名を削除しますか？"
+
+#: client/src/assistant/run.rs:1658
+msgid ""
+"Change your signature for {account} to:\n"
+"\n"
+"{text}"
+msgstr ""
+"{account} の署名を次の内容に変更しますか？\n"
+"\n"
+"{text}"
+
+#: client/src/assistant/run.rs:1805
+msgid ""
+"Hide My Email needs masked addresses or labels, and {provider} offers "
+"neither on this account."
+msgstr ""
+"「メールアドレスを非公開」にはマスクアドレスまたはラベルが必要ですが、"
+"{provider} のこのアカウントはどちらにも対応していません。"
+
+#: client/src/assistant/run.rs:1873
+msgid "Turn off {address}? Mail sent to it will go to the Trash."
+msgstr ""
+"{address} を無効にしますか？このアドレス宛てのメールはゴミ箱に移動します。"
+
+#: client/src/assistant/run.rs:1877
+msgid "Turn {address} back on? Mail sent to it will arrive again."
+msgstr ""
+"{address} を再び有効にしますか？このアドレス宛てのメールを再び受信します。"
+
+#: client/src/assistant/run.rs:1986
+msgid ""
+"Move mail from {sender} to {category} in {account}, and send their future "
+"mail there too?"
+msgstr ""
+"{account} で {sender} からのメールを {category} に移動し、今後のメールもそこ"
+"に振り分けますか？"
+
+#: client/src/assistant/run.rs:1998
+msgid ""
+"Move mail from {sender} to {category} in {account}, and add a {provider} "
+"rule for their future mail?"
+msgstr ""
+"{account} で {sender} からのメールを {category} に移動し、今後のメール用に "
+"{provider} のルールを追加しますか？"
+
+#: client/src/assistant/run/calendar.rs:239
+#: client/src/assistant/run/calendar.rs:856
+msgid "%a %-d %b %H:%M"
+msgstr "%-m月%-d日（%a）%H:%M"
+
+#: client/src/assistant/run/calendar.rs:252
+#: client/src/assistant/run/calendar.rs:256
+#: client/src/assistant/run/calendar.rs:260
+msgid "{first} to {last}"
+msgstr "{first} から {last} まで"
+
+#: client/src/assistant/run/calendar.rs:594
+msgid "Add “{title}” to the calendar “{calendar}” for {account}, {when}?"
+msgstr ""
+"{account} のカレンダー「{calendar}」に、{when} の予定「{title}」を追加します"
+"か？"
+
+#: client/src/assistant/run/calendar.rs:603
+msgid "Add “{title}” to the calendar for {account}, {when}?"
+msgstr "{account} のカレンダーに、{when} の予定「{title}」を追加しますか？"
+
+#: client/src/assistant/run/calendar.rs:614
+msgid "Guests get an invitation: {guests}."
+msgstr "次のゲストに招待を送信します: {guests}。"
+
+#: client/src/assistant/run/calendar.rs:668
+msgid "Title: {value}"
+msgstr "タイトル: {value}"
+
+#: client/src/assistant/run/calendar.rs:671
+msgid "Starts: {value}"
+msgstr "開始: {value}"
+
+#: client/src/assistant/run/calendar.rs:674
+msgid "Ends: {value}"
+msgstr "終了: {value}"
+
+#: client/src/assistant/run/calendar.rs:677
+msgid "Where: {value}"
+msgstr "場所: {value}"
+
+#: client/src/assistant/run/calendar.rs:680
+msgid "Guests: {value}"
+msgstr "ゲスト: {value}"
+
+#: client/src/assistant/run/calendar.rs:684
+msgid "Description: {value}"
+msgstr "説明: {value}"
+
+#: client/src/assistant/run/calendar.rs:689
+msgid "Change “{title}” on the calendar for {account}?"
+msgstr "{account} のカレンダーの「{title}」を変更しますか？"
+
+#: client/src/assistant/run/calendar.rs:693
+msgid "Change an event on the calendar for {account}?"
+msgstr "{account} のカレンダーの予定を変更しますか？"
+
+#: client/src/assistant/run/calendar.rs:722
+msgid "Delete “{title}” from the calendar for {account}?"
+msgstr "{account} のカレンダーから「{title}」を削除しますか？"
+
+#: client/src/assistant/run/calendar.rs:726
+msgid "Delete an event from the calendar for {account}?"
+msgstr "{account} のカレンダーから予定を削除しますか？"
+
+#: client/src/assistant/run/calendar.rs:758
+#: client/src/assistant/run/calendar.rs:760
+msgid "Its guests are told."
+msgstr "ゲストに通知します。"
+
+#: client/src/assistant/run/calendar.rs:789
+msgid "Answer {answer} to “{title}”?"
+msgstr "「{title}」に「{answer}」と返信しますか？"
+
+#: client/src/assistant/run/catalog.rs:258
+msgid "Looking at the screen"
+msgstr "画面を確認中"
+
+#: client/src/assistant/run/catalog.rs:266
+msgid "Reading a mailbox"
+msgstr "メールボックスを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:284
+msgid "Searching mail"
+msgstr "メールを検索中"
+
+#: client/src/assistant/run/catalog.rs:298
+msgid "Reading a conversation"
+msgstr "スレッドを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:311
+msgid "Organizing mail"
+msgstr "メールを整理中"
+
+#: client/src/assistant/run/catalog.rs:326
+msgid "Changing labels"
+msgstr "ラベルを変更中"
+
+#: client/src/assistant/run/catalog.rs:341
+msgid "Setting reminders"
+msgstr "リマインダーを設定中"
+
+#: client/src/assistant/run/catalog.rs:355
+msgid "Writing a draft"
+msgstr "下書きを作成中"
+
+#: client/src/assistant/run/catalog.rs:363
+msgid "Sending mail"
+msgstr "メールを送信中"
+
+#: client/src/assistant/run/catalog.rs:371
+msgid "Reading drafts"
+msgstr "下書きを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:379
+msgid "Changing a draft"
+msgstr "下書きを変更中"
+
+#: client/src/assistant/run/catalog.rs:401
+msgid "Deleting a draft"
+msgstr "下書きを削除中"
+
+#: client/src/assistant/run/catalog.rs:414
+msgid "Blocking a sender"
+msgstr "送信者をブロック中"
+
+#: client/src/assistant/run/catalog.rs:427
+msgid "Checking the automatic reply"
+msgstr "自動返信を確認中"
+
+#: client/src/assistant/run/catalog.rs:435
+msgid "Setting the automatic reply"
+msgstr "自動返信を設定中"
+
+#: client/src/assistant/run/catalog.rs:453
+msgid "Reading rules"
+msgstr "ルールを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:461
+msgid "Creating a rule"
+msgstr "ルールを作成中"
+
+#: client/src/assistant/run/catalog.rs:485
+msgid "Deleting a rule"
+msgstr "ルールを削除中"
+
+#: client/src/assistant/run/catalog.rs:493
+msgid "Creating a label"
+msgstr "ラベルを作成中"
+
+#: client/src/assistant/run/catalog.rs:501
+msgid "Renaming a label"
+msgstr "ラベル名を変更中"
+
+#: client/src/assistant/run/catalog.rs:515
+msgid "Coloring a label"
+msgstr "ラベルの色を変更中"
+
+#: client/src/assistant/run/catalog.rs:529
+msgid "Deleting a label"
+msgstr "ラベルを削除中"
+
+#: client/src/assistant/run/catalog.rs:537
+msgid "Reading smart mailboxes"
+msgstr "スマートメールボックスを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:545
+msgid "Changing a smart mailbox"
+msgstr "スマートメールボックスを変更中"
+
+#: client/src/assistant/run/catalog.rs:573
+msgid "Deleting a smart mailbox"
+msgstr "スマートメールボックスを削除中"
+
+#: client/src/assistant/run/catalog.rs:581
+msgid "Saving a template"
+msgstr "テンプレートを保存中"
+
+#: client/src/assistant/run/catalog.rs:595
+msgid "Deleting a template"
+msgstr "テンプレートを削除中"
+
+#: client/src/assistant/run/catalog.rs:603
+msgid "Adding a contact"
+msgstr "連絡先を追加中"
+
+#: client/src/assistant/run/catalog.rs:619
+msgid "Changing a contact"
+msgstr "連絡先を変更中"
+
+#: client/src/assistant/run/catalog.rs:636
+msgid "Reading who may load images"
+msgstr "画像の読み込みを許可する送信者を確認中"
+
+#: client/src/assistant/run/catalog.rs:644
+msgid "Allowing remote images"
+msgstr "外部画像を許可中"
+
+#: client/src/assistant/run/catalog.rs:657
+msgid "Blocking remote images"
+msgstr "外部画像をブロック中"
+
+#: client/src/assistant/run/catalog.rs:665
+msgid "Exporting mail"
+msgstr "メールをエクスポート中"
+
+#: client/src/assistant/run/catalog.rs:679
+msgid "Reading settings"
+msgstr "設定を読み込み中"
+
+#: client/src/assistant/run/catalog.rs:687
+msgid "Changing a setting"
+msgstr "設定を変更中"
+
+#: client/src/assistant/run/catalog.rs:700
+msgid "Setting a signature"
+msgstr "署名を設定中"
+
+#: client/src/assistant/run/catalog.rs:708
+msgid "Updating VIPs"
+msgstr "VIP を更新中"
+
+#: client/src/assistant/run/catalog.rs:722
+msgid "Creating a smart mailbox"
+msgstr "スマートメールボックスを作成中"
+
+#: client/src/assistant/run/catalog.rs:748
+msgid "Sorting a sender"
+msgstr "送信者のメールを振り分け中"
+
+#: client/src/assistant/run/catalog.rs:763
+msgid "Dismissing a follow-up"
+msgstr "フォローアップを解除中"
+
+#: client/src/assistant/run/catalog.rs:771
+msgid "Reading hidden addresses"
+msgstr "非公開アドレスを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:779
+msgid "Making a hidden address"
+msgstr "非公開アドレスを作成中"
+
+#: client/src/assistant/run/catalog.rs:793
+msgid "Changing a hidden address"
+msgstr "非公開アドレスを変更中"
+
+#: client/src/assistant/run/catalog.rs:801
+msgid "Opening a conversation"
+msgstr "スレッドを開いています"
+
+#: client/src/assistant/run/catalog.rs:809
+msgid "Muting conversations"
+msgstr "スレッドをミュート中"
+
+#: client/src/assistant/run/catalog.rs:823
+msgid "Deleting mail forever"
+msgstr "メールを完全に削除中"
+
+#: client/src/assistant/run/catalog.rs:831
+msgid "Scheduling a message"
+msgstr "メッセージの送信を予約中"
+
+#: client/src/assistant/run/catalog.rs:853
+msgid "Sending a waiting message"
+msgstr "待機中のメッセージを送信中"
+
+#: client/src/assistant/run/catalog.rs:861
+msgid "Canceling a scheduled message"
+msgstr "予約したメッセージをキャンセル中"
+
+#: client/src/assistant/run/catalog.rs:869
+msgid "Deleting from the Outbox"
+msgstr "送信トレイから削除中"
+
+#: client/src/assistant/run/catalog.rs:877
+msgid "Changing when a message goes"
+msgstr "送信日時を変更中"
+
+#: client/src/assistant/run/catalog.rs:890
+msgid "Reading reminders"
+msgstr "リマインダーを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:898
+msgid "Canceling a reminder"
+msgstr "リマインダーをキャンセル中"
+
+#: client/src/assistant/run/catalog.rs:906
+msgid "Changing a reminder"
+msgstr "リマインダーを変更中"
+
+#: client/src/assistant/run/catalog.rs:919
+msgid "Unmuting conversations"
+msgstr "スレッドのミュートを解除中"
+
+#: client/src/assistant/run/catalog.rs:927
+msgid "Undoing the last change"
+msgstr "最後の変更を元に戻しています"
+
+#: client/src/assistant/run/catalog.rs:935
+msgid "Reading templates"
+msgstr "テンプレートを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:943
+msgid "Writing from a template"
+msgstr "テンプレートから作成中"
+
+#: client/src/assistant/run/catalog.rs:958
+msgid "Finding your newsletters"
+msgstr "ニュースレターを検索中"
+
+#: client/src/assistant/run/catalog.rs:971
+msgid "Unsubscribing"
+msgstr "配信を停止中"
+
+#: client/src/assistant/run/catalog.rs:1002
+msgid "Reading an attachment"
+msgstr "添付ファイルを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:1016
+msgid "Looking up a contact"
+msgstr "連絡先を検索中"
+
+#: client/src/assistant/run/catalog.rs:1024
+msgid "Reading the calendar"
+msgstr "カレンダーを読み込み中"
+
+#: client/src/assistant/run/catalog.rs:1038
+msgid "Finding free time"
+msgstr "空き時間を検索中"
+
+#: client/src/assistant/run/catalog.rs:1056
+msgid "Listing the calendars"
+msgstr "カレンダーを一覧表示中"
+
+#: client/src/assistant/run/catalog.rs:1064
+msgid "Adding an event"
+msgstr "予定を追加中"
+
+#: client/src/assistant/run/catalog.rs:1083
+msgid "Changing an event"
+msgstr "予定を変更中"
+
+#: client/src/assistant/run/catalog.rs:1103
+msgid "Deleting an event"
+msgstr "予定を削除中"
+
+#: client/src/assistant/run/catalog.rs:1117
+msgid "Answering an invitation"
+msgstr "招待に返信中"
+
+#: client/src/assistant/run/catalog.rs:1163 client/src/assistant/turn.rs:287
+msgid "Working"
+msgstr "処理中"
+
+#: client/src/assistant/run/mail.rs:271
+msgid "Send “{subject}” to {recipients} {when}?"
+msgstr "「{subject}」を {recipients} に {when} 送信しますか？"
+
+#: client/src/assistant/run/mail.rs:432
+msgid "Each account's server"
+msgstr "各アカウントのサーバー"
+
+#: client/src/assistant/run/mail.rs:435
+msgid "Delete {count} conversation forever? {provider} cannot bring it back."
+msgid_plural ""
+"Delete {count} conversations forever? {provider} cannot bring them back."
+msgstr[0] ""
+"{count} 件のスレッドを完全に削除しますか？{provider} では復元できません。"
+
+#: client/src/assistant/run/manage.rs:127
+msgid "Name: {name}"
+msgstr "名前: {name}"
+
+#: client/src/assistant/run/manage.rs:131
+msgid "Addresses: {addresses}"
+msgstr "アドレス: {addresses}"
+
+#: client/src/assistant/run/manage.rs:137
+msgid "Phones: {phones}"
+msgstr "電話番号: {phones}"
+
+#: client/src/assistant/run/manage.rs:143
+msgid "Organization: {organisation}"
+msgstr "組織: {organisation}"
+
+#: client/src/assistant/run/manage.rs:234
+msgid ""
+"Rename the label “{label}” in {account} to “{name}”? Labels nested under it "
+"move along."
+msgstr ""
+"{account} のラベル「{label}」を「{name}」に変更しますか？その下にあるラベルも"
+"一緒に移動します。"
+
+#: client/src/assistant/run/manage.rs:269
+msgid "Color the label “{label}” in {account} {color}?"
+msgstr "{account} のラベル「{label}」を {color} にしますか？"
+
+#: client/src/assistant/run/manage.rs:309
+msgid ""
+"Delete the label “{label}” from {account}? {count} conversation carries it. "
+"The mail stays in the account, without the label."
+msgid_plural ""
+"Delete the label “{label}” from {account}? {count} conversations carry it. "
+"The mail stays in the account, without the label."
+msgstr[0] ""
+"{account} からラベル「{label}」を削除しますか？{count} 件のスレッドに付いてい"
+"ます。メールはラベルなしでアカウントに残ります。"
+
+#: client/src/assistant/run/manage.rs:320
+msgid ""
+"Delete the label “{label}” from {account}? {count} conversation carries it. "
+"The mail stays in {provider}, without the label."
+msgid_plural ""
+"Delete the label “{label}” from {account}? {count} conversations carry it. "
+"The mail stays in {provider}, without the label."
+msgstr[0] ""
+"{account} からラベル「{label}」を削除しますか？{count} 件のスレッドに付いてい"
+"ます。メールはラベルなしで {provider} に残ります。"
+
+#: client/src/assistant/run/manage.rs:333
+msgid ""
+"Delete the folder “{label}” from {account}? {count} conversation is in it. "
+"The mail in the folder is deleted with it."
+msgid_plural ""
+"Delete the folder “{label}” from {account}? {count} conversations are in it. "
+"The mail in the folder is deleted with it."
+msgstr[0] ""
+"{account} からフォルダー「{label}」を削除しますか？{count} 件のスレッドが入っ"
+"ています。フォルダー内のメールも削除します。"
+
+#: client/src/assistant/run/manage.rs:407
+msgid "Delete the smart mailbox “{name}”? The mail it lists stays where it is."
+msgstr ""
+"スマートメールボックス「{name}」を削除しますか？一覧のメールは元の場所に残り"
+"ます。"
+
+#: client/src/assistant/run/manage.rs:468
+msgid "Replace the template “{name}” with this one? The saved one is lost."
+msgstr "テンプレート「{name}」を置き換えますか？保存済みの内容は失われます。"
+
+#: client/src/assistant/run/manage.rs:472
+msgid "Save a template called “{name}”?"
+msgstr "「{name}」という名前でテンプレートを保存しますか？"
+
+#: client/src/assistant/run/manage.rs:510
+msgid "Delete the template “{name}”?"
+msgstr "テンプレート「{name}」を削除しますか？"
+
+#: client/src/assistant/run/manage.rs:541
+msgid "Add {contact} to the contacts of {account}?"
+msgstr "{account} の連絡先に {contact} を追加しますか？"
+
+#: client/src/assistant/run/manage.rs:585
+msgid "this contact"
+msgstr "この連絡先"
+
+#: client/src/assistant/run/manage.rs:597
+msgid "Change {contact} in the contacts of {account}?"
+msgstr "{account} の連絡先の {contact} を変更しますか？"
+
+#: client/src/assistant/run/manage.rs:644
+msgid "Always load images from anyone at {domain}?"
+msgstr "{domain} のすべての送信者の画像を常に読み込みますか？"
+
+#: client/src/assistant/run/manage.rs:679
+msgid "Stop loading images from {sender}?"
+msgstr "{sender} の画像の読み込みを停止しますか？"
+
+#: client/src/assistant/run/manage.rs:714
+msgid "Export {what} to {file}?"
+msgstr "{what} を {file} にエクスポートしますか？"
+
+#: client/src/assistant/run/manage.rs:720
+msgid "A file with that name is there already, and exporting replaces it."
+msgstr "同じ名前のファイルがすでにあり、エクスポートすると置き換えます。"
+
+#: client/src/assistant/run/manage.rs:800
+msgid "the message “{subject}”"
+msgstr "メッセージ「{subject}」"
+
+#: client/src/assistant/run/queue.rs:135
+msgid "Send “{subject}” now?"
+msgstr "「{subject}」を今すぐ送信しますか？"
+
+#: client/src/assistant/run/queue.rs:138
+msgid "Send {count} waiting message now?"
+msgid_plural "Send {count} waiting messages now?"
+msgstr[0] "待機中の {count} 件のメッセージを今すぐ送信しますか？"
+
+#: client/src/assistant/run/queue.rs:192
+msgid "Cancel sending “{subject}”? It goes back to Drafts."
+msgstr "「{subject}」の送信をキャンセルしますか？下書きに戻します。"
+
+#: client/src/assistant/run/queue.rs:198
+msgid "Cancel {count} scheduled message? It goes back to Drafts."
+msgid_plural "Cancel {count} scheduled messages? They go back to Drafts."
+msgstr[0] "{count} 件の予約送信をキャンセルしますか？下書きに戻します。"
+
+#: client/src/assistant/run/queue.rs:255
+msgid "Delete “{subject}” from the Outbox? It will not be sent."
+msgstr "送信トレイから「{subject}」を削除しますか？送信しません。"
+
+#: client/src/assistant/run/queue.rs:261
+msgid "Delete {count} message from the Outbox? It will not be sent."
+msgid_plural "Delete {count} messages from the Outbox? They will not be sent."
+msgstr[0] "送信トレイから {count} 件のメッセージを削除しますか？送信しません。"
+
+#: client/src/assistant/run/queue.rs:293
+msgid "Send “{subject}” {when} instead?"
+msgstr "「{subject}」の送信を {when} に変更しますか？"
+
+#: client/src/assistant/run/queue.rs:299
+msgid "Send {count} scheduled message {when} instead?"
+msgid_plural "Send {count} scheduled messages {when} instead?"
+msgstr[0] "{count} 件のメッセージの予約送信を {when} に変更しますか？"
+
+#: client/src/assistant/run/queue.rs:377
+msgid "Cancel the reminder on “{subject}” and put it back in the Inbox?"
+msgstr "「{subject}」のリマインダーをキャンセルして受信トレイに戻しますか？"
+
+#: client/src/assistant/run/queue.rs:383
+msgid "Cancel {count} reminder and put its conversation back in the Inbox?"
+msgid_plural ""
+"Cancel {count} reminders and put their conversations back in the Inbox?"
+msgstr[0] ""
+"{count} 件のリマインダーをキャンセルし、スレッドを受信トレイに戻しますか？"
+
+#: client/src/assistant/run/queue.rs:417
+msgid "Bring “{subject}” back {when} instead?"
+msgstr "「{subject}」を戻す日時を {when} に変更しますか？"
+
+#: client/src/assistant/run/queue.rs:423
+msgid "Bring {count} conversation back {when} instead?"
+msgid_plural "Bring {count} conversations back {when} instead?"
+msgstr[0] "{count} 件のスレッドを戻す日時を {when} に変更しますか？"
+
+#: client/src/assistant/run/queue.rs:458
+msgid "Undo “{action}”?"
+msgstr "「{action}」を元に戻しますか？"
+
+#: client/src/assistant/run/writing.rs:296
+msgid "Signed with {standard}"
+msgstr "{standard} で署名済み"
+
+#: client/src/assistant/run/writing.rs:297
+msgid "Encrypted with {standard}"
+msgstr "{standard} で暗号化済み"
+
+#: client/src/assistant/run/writing.rs:298
+msgid "Signed and encrypted with {standard}"
+msgstr "{standard} で署名・暗号化済み"
+
+#: client/src/assistant/run/writing.rs:310
+msgid "Blind copy to {recipients}"
+msgstr "{recipients} に Bcc"
+
+#: client/src/assistant/run/writing.rs:316
+msgid "Forwards “{subject}” from {sender}"
+msgstr "{sender} からの「{subject}」を転送"
+
+#: client/src/assistant/run/writing.rs:342
+msgid "From this computer: {files}"
+msgstr "このコンピューターから: {files}"
+
+#: client/src/assistant/run/writing.rs:374
+msgid "Put a file from this computer in a draft?"
+msgid_plural "Put {count} files from this computer in a draft?"
+msgstr[0] "このコンピューターの {count} 個のファイルを下書きに添付しますか？"
+
+#: client/src/assistant/run/writing.rs:406
+msgid "Send “{subject}” to {recipients}?"
+msgstr "「{subject}」を {recipients} に送信しますか？"
+
+#: client/src/assistant/run/writing.rs:873
+msgid "Change the draft “{subject}”?"
+msgstr "下書き「{subject}」を変更しますか？"
+
+#: client/src/assistant/run/writing.rs:1028
+msgid "nobody"
+msgstr "なし"
+
+#: client/src/assistant/run/writing.rs:1034
+msgid "To: {recipients}"
+msgstr "宛先: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1037
+msgid "Cc: {recipients}"
+msgstr "Cc: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1040
+msgid "Bcc: {recipients}"
+msgstr "Bcc: {recipients}"
+
+#: client/src/assistant/run/writing.rs:1044
+msgid "Subject: {subject}"
+msgstr "件名: {subject}"
+
+#: client/src/assistant/run/writing.rs:1049
+msgid "New text in place of the old"
+msgstr "以前の本文を新しい本文で置き換え"
+
+#: client/src/assistant/run/writing.rs:1053
+msgid "Takes out: {files}"
+msgstr "削除するファイル: {files}"
+
+#: client/src/assistant/run/writing.rs:1068
+msgid "Goes out encrypted"
+msgstr "暗号化して送信"
+
+#: client/src/assistant/run/writing.rs:1069
+msgid "Goes out unencrypted"
+msgstr "暗号化せず送信"
+
+#: client/src/assistant/run/writing.rs:1073
+msgid "Goes out signed"
+msgstr "署名して送信"
+
+#: client/src/assistant/run/writing.rs:1074
+msgid "Goes out unsigned"
+msgstr "署名せず送信"
+
+#: client/src/assistant/run/writing.rs:1084
+msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
+msgstr "下書き「{subject}」を削除しますか？{provider} では復元できません。"
+
+#: client/src/assistant/sources/mcp/mod.rs:154
+msgid "Run {tool} on the MCP server {server}?"
+msgstr "MCP サーバー {server} で {tool} を実行しますか？"
+
+#: client/src/assistant/sources/skills/mod.rs:60
+msgid "Claude Code"
+msgstr "Claude Code"
+
+#: client/src/assistant/sources/skills/sandbox/unix.rs:185
+msgid ""
+"Skill scripts need bubblewrap, which is not installed. Install the "
+"bubblewrap package to run them."
+msgstr ""
+"スキルスクリプトには bubblewrap が必要ですが、インストールされていません。実"
+"行するには bubblewrap パッケージをインストールしてください。"
+
+#: client/src/assistant/sources/skills/sandbox/unix.rs:204
+#: client/src/assistant/sources/skills/sandbox/unix.rs:210
+msgid ""
+"Skill scripts cannot run: bubblewrap failed to start a sandbox ({reason})."
+msgstr ""
+"スキルスクリプトを実行できません。bubblewrap がサンドボックスを起動できません"
+"でした（{reason}）。"
+
+#: client/src/assistant/sources/skills/sandbox/windows.rs:582
+msgid ""
+"Skill scripts need busybox for Windows, which is not installed. Install it "
+"next to the app or set the PENGUIN_MAIL_BUSYBOX variable to it."
+msgstr ""
+"スキルスクリプトには Windows 用の busybox が必要ですが、インストールされてい"
+"ません。アプリと同じ場所に置くか、環境変数 PENGUIN_MAIL_BUSYBOX にそのパスを"
+"設定してください。"
+
+#: client/src/assistant/sources/skills/sandbox/windows.rs:591
+#: client/src/assistant/sources/skills/sandbox/windows.rs:606
+#: client/src/assistant/sources/skills/sandbox/windows.rs:610
+msgid "Skill scripts cannot run: the sandbox failed to start ({reason})."
+msgstr ""
+"スキルスクリプトを実行できません。サンドボックスを起動できませんでした"
+"（{reason}）。"
+
+#: client/src/assistant/sources/skills/shell.rs:187
+msgid "It can reach the internet."
+msgstr "インターネットにアクセスできます。"
+
+#: client/src/assistant/sources/skills/shell.rs:189
+msgid "It cannot reach the internet."
+msgstr "インターネットにアクセスできません。"
+
+#: client/src/assistant/sources/skills/shell.rs:192
+msgid ""
+"Standard input:\n"
+"{stdin}"
+msgstr ""
+"標準入力：\n"
+"{stdin}"
+
+#: client/src/assistant/sources/skills/shell.rs:193
+msgid "No standard input."
+msgstr "標準入力はありません。"
+
+#: client/src/assistant/sources/skills/shell.rs:197
+msgid ""
+"Run this command for the skill {skill}?\n"
+"\n"
+"{command}\n"
+"\n"
+"{stdin}\n"
+"\n"
+"It runs in a sandbox with no access to your mail or home folder. {network} "
+"Always Allow covers this exact command and standard input only."
+msgstr ""
+"スキル {skill} のためにこのコマンドを実行しますか？\n"
+"\n"
+"{command}\n"
+"\n"
+"{stdin}\n"
+"\n"
+"メールやホームフォルダーにアクセスできないサンドボックスで実行します。"
+"{network}「常に許可」は、このコマンドと標準入力が完全に一致する場合にのみ適用"
+"されます。"
+
+#: client/src/assistant/sources/web.rs:78
+msgid "Add a Brave Search API key."
+msgstr "Brave Search API キーを追加してください。"
+
+#: client/src/assistant/sources/web.rs:80
+msgid "Enter the address of a SearXNG server."
+msgstr "SearXNG サーバーのアドレスを入力してください。"
+
+#: client/src/assistant/sources/web.rs:90
+msgid "Choose Brave Search or SearXNG for a local model to search with."
+msgstr ""
+"ローカルモデルの検索に使う Brave Search または SearXNG を選んでください。"
+
+#: client/src/assistant/sources/web.rs:354
+msgid ""
+"Open this web page?\n"
+"\n"
+"{address}\n"
+"\n"
+"The site receives the whole address, including anything after a question "
+"mark. Always Allow covers this exact address only."
+msgstr ""
+"このウェブページを開きますか？\n"
+"\n"
+"{address}\n"
+"\n"
+"疑問符以降の部分も含め、アドレス全体をサイトに送信します。「常に許可」は、こ"
+"のアドレスだけに適用します。"
+
+#: client/src/assistant/sources/web.rs:468
+msgid "Keenable refused the API key."
+msgstr "Keenable が API キーを拒否しました。"
+
+#: client/src/assistant/turn.rs:57
+msgid "Waiting for the model…"
+msgstr "モデルの応答待ち…"
+
+#: client/src/assistant/turn.rs:58 client/src/assistant/turn.rs:259
+msgid "Thinking…"
+msgstr "思考中…"
+
+#: client/src/assistant/turn.rs:59
+msgid "{activity}…"
+msgstr "{activity}…"
+
+#: client/src/assistant/turn.rs:60
+msgid "Waiting for your answer…"
+msgstr "回答待ち…"
+
+#: client/src/assistant/turn.rs:61
+msgid "Writing…"
+msgstr "作成中…"
+
+#: client/src/assistant/turn.rs:264
+msgid "Thought for {count} second"
+msgid_plural "Thought for {count} seconds"
+msgstr[0] "{count} 秒間思考しました"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: client/src/assistant/turn.rs:282
+msgid "Searching the web"
+msgstr "ウェブを検索中"
+
+#: client/src/assistant/turn.rs:283
+msgid "Reading a web page"
+msgstr "ウェブページを読み込み中"
+
+#: client/src/assistant/turn.rs:284
+msgid "Reading a skill"
+msgstr "スキルを読み込み中"
+
+#: client/src/assistant/turn.rs:285
+msgid "Reading a skill's file"
+msgstr "スキルのファイルを読み込み中"
+
+#: client/src/assistant/turn.rs:286
+msgid "Running a command in the sandbox"
+msgstr "サンドボックスでコマンドを実行中"
+
+#: client/src/assistant/turn.rs:303
+msgid "Promotions"
+msgstr "プロモーション"
+
+#: client/src/assistant/turn.rs:309
+msgid "Flagged"
+msgstr "フラグ付き"
+
+#: client/src/assistant/turn.rs:311
+msgid "Social"
+msgstr "ソーシャル"
+
+#: client/src/assistant/turn.rs:312
+msgid "Primary"
+msgstr "メイン"
+
+#: client/src/assistant/turn.rs:313
+msgid "Focused"
+msgstr "優先"
 
 #: client/src/calendar_words.rs:28
 msgid "%A %-d %B"
@@ -11309,6 +10864,53 @@ msgid "Could not save {count} person to contacts in {account}"
 msgid_plural "Could not save {count} people to contacts in {account}"
 msgstr[0] "{count} 人を {account} の連絡先に保存できませんでした"
 
+#: client/src/core.rs:237
+msgid ""
+"Another copy of Penguin Mail, or penguin-mail-cli sync, is syncing your "
+"mail. Stop it, then open Penguin Mail again."
+msgstr ""
+"別の Penguin Mail または penguin-mail-cli sync がメールを同期しています。そち"
+"らを停止してから Penguin Mail を開き直してください。"
+
+#: client/src/core.rs:249
+msgid "Penguin Mail could not update its mail store, and kept the old one."
+msgstr "メールストアを更新できなかったため、以前のストアを残しました。"
+
+#: client/src/core.rs:1008 client/src/core.rs:1081 client/src/core.rs:1157
+#: client/src/core.rs:1286 client/src/core.rs:1300 client/src/core.rs:1365
+#: client/src/core.rs:1461 client/src/core.rs:1713
+msgid "Demo mode cannot add real accounts."
+msgstr "デモモードでは実際のアカウントを追加できません。"
+
+#: client/src/core.rs:1633 client/src/core.rs:1658
+msgid "This account keeps no password a calendar or contacts server takes."
+msgstr ""
+"このアカウントには、カレンダーや連絡先のサーバーで使えるパスワードが保存され"
+"ていません。"
+
+#: client/src/core.rs:1782
+msgid ""
+"Remove this account's shared mailboxes before removing its sign-in account."
+msgstr ""
+"サインインに使うアカウントを削除する前に、そのアカウントの共有メールボックス"
+"を削除してください。"
+
+#: client/src/core.rs:1960 client/src/core.rs:2060
+msgid "The demo cannot switch accounts."
+msgstr "デモではアカウントを切り替えられません。"
+
+#: client/src/core.rs:2014
+msgid "The demo cannot connect a calendar."
+msgstr "デモではカレンダーを接続できません。"
+
+#: client/src/core.rs:2080
+msgid "Gave up waiting for the browser after five minutes."
+msgstr "5 分経過したため、ブラウザーでの操作を待つのをやめました。"
+
+#: client/src/core/goa.rs:118
+msgid "The demo cannot sign in through Online Accounts."
+msgstr "デモではオンラインアカウントでログインできません。"
+
 #: client/src/event_reminders/notice.rs:31
 msgid "Join"
 msgstr "参加"
@@ -11452,9 +11054,45 @@ msgstr "%-m月%-d日 %A"
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
+#: client/src/format.rs:322 client/src/format.rs:457
+msgid "Blue"
+msgstr "青"
+
+#: client/src/format.rs:323 client/src/format.rs:456
+msgid "Teal"
+msgstr "青緑"
+
+#: client/src/format.rs:324 client/src/format.rs:455
+msgid "Green"
+msgstr "緑"
+
+#: client/src/format.rs:325 client/src/format.rs:454
+msgid "Yellow"
+msgstr "黄"
+
+#: client/src/format.rs:326 client/src/format.rs:453
+msgid "Orange"
+msgstr "オレンジ"
+
+#: client/src/format.rs:327 client/src/format.rs:452
+msgid "Red"
+msgstr "赤"
+
+#: client/src/format.rs:328 client/src/format.rs:459
+msgid "Pink"
+msgstr "ピンク"
+
+#: client/src/format.rs:329 client/src/format.rs:458
+msgid "Purple"
+msgstr "紫"
+
 #: client/src/format.rs:330
 msgid "Slate"
 msgstr "スレート"
+
+#: client/src/format.rs:460
+msgid "Gray"
+msgstr "灰色"
 
 #: client/src/gmail_password.rs:54
 msgid "Sign In Another Way"
@@ -12106,6 +11744,10 @@ msgstr "照合中に {provider} のメールが変わり続けました。"
 msgid "{provider} refused the sign-in in the browser."
 msgstr "{provider} がブラウザーでのログインを拒否しました。"
 
+#: client/src/offered.rs:1046
+msgid "You did not allow Penguin Mail on {provider}'s page."
+msgstr "{provider} のページで Penguin Mail を許可しませんでした。"
+
 #: client/src/offered.rs:1064
 msgid "{address} now uses JMAP"
 msgstr "{address} を JMAP に切り替えました"
@@ -12142,6 +11784,265 @@ msgstr "モデルからメッセージに挿入する内容が返されません
 #: client/src/open_thread/run/translation.rs:163
 msgid "The model could not translate this: {reason}"
 msgstr "モデルで翻訳できませんでした: {reason}"
+
+#: client/src/own_project.rs:173
+msgid "Step {number} of 6"
+msgstr "手順 {number}/6"
+
+#. Translators: Google is a name; keep it as it is. "Open Google Cloud" is the button above this line.
+#: client/src/own_project.rs:180
+msgid "Open Google Cloud, then follow the list."
+msgstr "Google Cloud を開き、リストに従ってください。"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:186
+msgid "Your own Google project"
+msgstr "自分の Google プロジェクト"
+
+#. Translators: Google, Penguin Mail and Gmail are names; keep them as they are.
+#: client/src/own_project.rs:191
+msgid ""
+"A Google project of your own gives Penguin Mail every Gmail feature. It's "
+"free, just for you, takes about 10 minutes, and you do it once."
+msgstr ""
+"自分の Google プロジェクトがあれば、Penguin Mail で Gmail のすべての機能が使"
+"えます。無料で、あなた専用、所要時間は約 10 分、一度だけの作業です。"
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:195
+msgid ""
+"You'll use the Google account you want to read mail from. Penguin Mail opens "
+"each page for you and says what to click."
+msgstr ""
+"メールを読みたい Google アカウントを使います。Penguin Mail が各ページを開き、"
+"どこをクリックするかを案内します。"
+
+#: client/src/own_project.rs:201
+msgid "Make a project"
+msgstr "プロジェクトを作成"
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:204
+msgid "Google keeps what Penguin Mail needs in a project of its own."
+msgstr "Google は Penguin Mail に必要なものを専用のプロジェクトに保管します。"
+
+#: client/src/own_project.rs:208
+msgid ""
+"If Google asks you to agree to its terms first, choose your country and "
+"agree."
+msgstr "最初に利用規約への同意を求められたら、国を選んで同意します。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:211
+msgid "In <b>Project name</b>, type <tt>Penguin Mail</tt>."
+msgstr "<b>プロジェクト名</b>に <tt>Penguin Mail</tt> と入力します。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:213
+msgid "Leave <b>Location</b> as it is and click <b>Create</b>."
+msgstr "<b>場所</b>はそのままにして<b>作成</b>をクリックします。"
+
+#: client/src/own_project.rs:214
+msgid "Wait for the bell icon to say the project is ready."
+msgstr "ベルのアイコンがプロジェクトの準備完了を知らせるまで待ちます。"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/own_project.rs:220
+msgid "Turn on Gmail, Calendar and Contacts"
+msgstr "Gmail、カレンダー、連絡先をオンにする"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:223
+msgid "Penguin Mail reads your mail, calendar and contacts through these."
+msgstr ""
+"Penguin Mail はこれらを通してメール、カレンダー、連絡先を読み込みます。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:228
+msgid ""
+"Check that the project at the top says <b>Penguin Mail</b>. If not, click it "
+"and pick Penguin Mail."
+msgstr ""
+"上部のプロジェクトが <b>Penguin Mail</b> になっていることを確認します。違う場"
+"合はクリックして Penguin Mail を選びます。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:231
+msgid "Click <b>Next</b>, then <b>Enable</b>."
+msgstr "<b>次へ</b>、続いて<b>有効にする</b>をクリックします。"
+
+#: client/src/own_project.rs:236
+msgid "Name the sign-in screen"
+msgstr "ログイン画面に名前を付ける"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:238
+msgid "Google shows this name when you sign in."
+msgstr "ログイン時に Google がこの名前を表示します。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:241
+msgid "Click <b>Get started</b>."
+msgstr "<b>開始</b>をクリックします。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:244
+msgid ""
+"<b>App name</b>: <tt>Penguin Mail</tt>. <b>User support email</b>: your "
+"address."
+msgstr ""
+"<b>アプリ名</b>: <tt>Penguin Mail</tt>。<b>ユーザー サポートメール</b>: あな"
+"たのアドレス。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:248
+msgid ""
+"<b>Audience</b>: choose <b>External</b>. (A work or school account with an "
+"organization may see <b>Internal</b>; that also works and needs no warning "
+"screen later. Pick it if offered.)"
+msgstr ""
+"<b>対象</b>: <b>外部</b>を選びます。(組織に属する職場や学校のアカウントでは"
+"<b>内部</b>が表示されることがあります。それでも使え、あとで警告画面も出ませ"
+"ん。表示されたらそちらを選びます。)"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:251
+msgid "<b>Contact information</b>: your address again."
+msgstr "<b>連絡先情報</b>: もう一度あなたのアドレス。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:253
+msgid "Tick the agreement and click <b>Create</b>."
+msgstr "同意事項にチェックを入れて<b>作成</b>をクリックします。"
+
+#: client/src/own_project.rs:258
+msgid "Publish it"
+msgstr "公開する"
+
+#: client/src/own_project.rs:259
+msgid "Publishing keeps you signed in."
+msgstr "公開するとログインしたままになります。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:263
+msgid ""
+"Under <b>Publishing status</b>, click <b>Publish app</b>, then <b>Confirm</"
+"b>."
+msgstr ""
+"<b>公開ステータス</b>で<b>アプリを公開</b>、続いて<b>確認</b>をクリックしま"
+"す。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:266
+msgid "It should now say <b>In production</b>."
+msgstr "<b>本番環境</b>と表示されるはずです。"
+
+#. Translators: Google and Penguin Mail are names; keep them as they are.
+#: client/src/own_project.rs:270
+msgid "If you skip this, Google signs you out of Penguin Mail every 7 days."
+msgstr ""
+"これを省くと、Google は 7 日ごとに Penguin Mail からログアウトさせます。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:272
+msgid "Chose Internal? Then there's nothing to do here."
+msgstr "内部を選びましたか？それならここですることはありません。"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:277
+msgid "Make the key for Penguin Mail"
+msgstr "Penguin Mail 用のキーを作成"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:280
+msgid "The key lets Penguin Mail sign in through your project."
+msgstr ""
+"このキーで Penguin Mail があなたのプロジェクトを通してログインできます。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:284
+msgid "<b>Application type</b>: choose <b>Desktop app</b>."
+msgstr "<b>アプリケーションの種類</b>: <b>デスクトップ アプリ</b>を選びます。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:286
+msgid "<b>Name</b>: <tt>Penguin Mail</tt>, then <b>Create</b>."
+msgstr "<b>名前</b>: <tt>Penguin Mail</tt>、次に<b>作成</b>。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:288
+msgid "On the next screen, click <b>Download JSON</b> before you close it."
+msgstr "次の画面で、閉じる前に <b>JSON をダウンロード</b>をクリックします。"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:293
+msgid ""
+"Google shows this only once. If you closed it already, delete that key and "
+"make a new one."
+msgstr ""
+"これは一度しか表示されません。すでに閉じた場合は、そのキーを削除して新しく作"
+"成してください。"
+
+#. Translators: Penguin Mail is a name; keep it as it is.
+#: client/src/own_project.rs:299
+msgid "Give the file to Penguin Mail"
+msgstr "ファイルを Penguin Mail に渡す"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:311
+msgid ""
+"Google will say <b>\"Google hasn't verified this app\"</b>. That's expected: "
+"the app is your own project, and you're the only one using it. Click "
+"<b>Advanced</b>, then <b>Go to Penguin Mail (unsafe)</b>. Then tick every "
+"box so every feature works."
+msgstr ""
+"Google に<b>「このアプリは Google で確認されていません」</b>と表示されます。"
+"これは想定どおりです。アプリはあなた自身のプロジェクトで、使うのはあなただけ"
+"です。<b>詳細</b>、続いて <b>Penguin Mail(安全ではないページ)に移動</b>をク"
+"リックします。その後、すべての機能が動くようにすべてのチェックボックスをオン"
+"にします。"
+
+#. This is a button on Google's page; use the words Google's page shows in your language.
+#: client/src/own_project.rs:341
+msgid "Did you publish your project? If it still says Testing, go to step 4."
+msgstr ""
+"プロジェクトを公開しましたか？まだ「テスト中」と表示されている場合は手順 4 に"
+"進んでください。"
+
+#. Translators: Google is a name; keep it as it is.
+#: client/src/own_project.rs:364
+msgid ""
+"Google doesn't recognize this key. Make a new one and download it again."
+msgstr ""
+"Google はこのキーを認識しません。新しいキーを作成してもう一度ダウンロードして"
+"ください。"
+
+#. Translators: Gmail is a name; keep it as it is.
+#: client/src/own_project.rs:389
+msgid "Gmail is turned off in your project."
+msgstr "プロジェクトで Gmail がオフになっています。"
+
+#: client/src/own_project.rs:391
+msgid "Calendar is turned off in your project."
+msgstr "プロジェクトでカレンダーがオフになっています。"
+
+#: client/src/own_project.rs:393
+msgid "Contacts is turned off in your project."
+msgstr "プロジェクトで連絡先がオフになっています。"
+
+#: client/src/own_project.rs:395
+msgid "Drive is turned off in your project."
+msgstr "プロジェクトでドライブがオフになっています。"
+
+#: client/src/own_project.rs:420
+msgid ""
+"The Google Cloud project Penguin Mail signs in with has the {service} "
+"switched off, so Google refuses before it can ask for your permission. Turn "
+"it on, wait a minute, and try again."
+msgstr ""
+"Penguin Mailがログインに使うGoogle Cloudプロジェクトで{service}が無効なため、"
+"Googleが権限確認の前に拒否しています。有効にしてから1分待ち、再試行してくださ"
+"い。"
 
 #: client/src/packaging.rs:147
 msgid "Download a new .deb to update"
@@ -12430,15 +12331,15 @@ msgstr "メッセージが大きすぎて開けません。"
 msgid "gpg failed: {reason}"
 msgstr "gpg が失敗しました: {reason}"
 
-#: client/src/protection.rs:122
+#: client/src/protection.rs:124
 msgid "{smime} {pgp}"
 msgstr "{smime} {pgp}"
 
-#: client/src/protection.rs:135
+#: client/src/protection.rs:137
 msgid "This computer has nothing to encrypt with."
 msgstr "このコンピューターには暗号化に使える鍵も証明書もありません。"
 
-#: client/src/protection.rs:142
+#: client/src/protection.rs:144
 msgid ""
 "S/MIME names every recipient inside an encrypted message, so a blind copy "
 "would not stay blind."
@@ -12446,206 +12347,206 @@ msgstr ""
 "S/MIME は暗号化したメッセージ内にすべての宛先を記録するため、Bcc の宛先を隠せ"
 "ません。"
 
-#: client/src/protection.rs:256
+#: client/src/protection.rs:258
 msgid "Signed"
 msgstr "署名済み"
 
-#: client/src/protection.rs:257
+#: client/src/protection.rs:259
 msgid "Encrypted"
 msgstr "暗号化済み"
 
-#: client/src/protection.rs:258
+#: client/src/protection.rs:260
 msgid "Signed and encrypted"
 msgstr "署名・暗号化済み"
 
-#: client/src/protection.rs:267
+#: client/src/protection.rs:269
 msgid "Encrypt this message to the recipients' keys"
 msgstr "宛先の鍵でこのメッセージを暗号化"
 
-#: client/src/protection.rs:268
+#: client/src/protection.rs:270
 msgid "Encrypt this message to the recipients' certificates"
 msgstr "宛先の証明書でこのメッセージを暗号化"
 
-#: client/src/protection.rs:294
+#: client/src/protection.rs:296
 msgid "gpg holds no key and gpgsm no trusted certificate for {addresses}."
 msgstr ""
 "gpg に鍵がなく、gpgsm にも {addresses} の信頼できる証明書がありません。"
 
-#: client/src/protection.rs:302
+#: client/src/protection.rs:304
 msgid "A message goes out under one standard or the other. {pgp} {smime}"
 msgstr "メッセージはどちらか一つの規格で送信します。{pgp} {smime}"
 
-#: client/src/protection.rs:567
+#: client/src/protection.rs:569
 msgid ""
 "This key does not name {sender}, the address the message says it is from."
 msgstr "この鍵のアドレスは、メッセージの差出人 {sender} と一致しません。"
 
-#: client/src/protection.rs:571
+#: client/src/protection.rs:573
 msgid ""
 "This certificate does not name {sender}, the address the message says it is "
 "from."
 msgstr "この証明書のアドレスは、メッセージの差出人 {sender} と一致しません。"
 
-#: client/src/protection.rs:580
+#: client/src/protection.rs:582
 msgid "Signed by {signer}"
 msgstr "{signer} による署名"
 
-#: client/src/protection.rs:586
+#: client/src/protection.rs:588
 msgid "This message changed after it was signed"
 msgstr "署名後にこのメッセージが変更されています"
 
-#: client/src/protection.rs:588
+#: client/src/protection.rs:590
 msgid "The signature of {signer} does not match what arrived."
 msgstr "{signer} の署名は受信した内容と一致しません。"
 
-#: client/src/protection.rs:595
+#: client/src/protection.rs:597
 msgid "Signed by {signer}, whose key has expired"
 msgstr "{signer} による署名、鍵は期限切れ"
 
-#: client/src/protection.rs:599
+#: client/src/protection.rs:601
 msgid "The text is as it was written, and the key behind it ran out."
 msgstr "本文は署名時のままですが、鍵の有効期限が切れています。"
 
-#: client/src/protection.rs:605
+#: client/src/protection.rs:607
 msgid "Signed by {signer}, whose certificate has run out"
 msgstr "{signer} による署名、証明書は期限切れ"
 
-#: client/src/protection.rs:609
+#: client/src/protection.rs:611
 msgid ""
 "The text is as it was written, and the certificate behind it has expired."
 msgstr "本文は署名時のままですが、証明書の有効期限が切れています。"
 
-#: client/src/protection.rs:615
+#: client/src/protection.rs:617
 msgid "Signed by {signer}, who took this key back"
 msgstr "{signer} による署名、鍵は失効済み"
 
-#: client/src/protection.rs:619
+#: client/src/protection.rs:621
 msgid "The owner revoked it, so it says nothing about who wrote this."
 msgstr "所有者が鍵を失効させたため、作成者を証明できません。"
 
-#: client/src/protection.rs:625
+#: client/src/protection.rs:627
 msgid "Signed by {signer}, whose certificate was taken back"
 msgstr "{signer} による署名、証明書は失効済み"
 
-#: client/src/protection.rs:629
+#: client/src/protection.rs:631
 msgid "Whoever issued it revoked it, so it says nothing about who wrote this."
 msgstr "発行者が証明書を失効させたため、作成者を証明できません。"
 
-#: client/src/protection.rs:635
+#: client/src/protection.rs:637
 msgid "Signed by {signer}, and the signature has run out"
 msgstr "{signer} による署名、署名は期限切れ"
 
-#: client/src/protection.rs:639
+#: client/src/protection.rs:641
 msgid "It carried a date to stop being good on, and that date has passed."
 msgstr "署名に設定された有効期限を過ぎています。"
 
-#: client/src/protection.rs:644
+#: client/src/protection.rs:646
 msgid "Signed by a key this computer does not hold"
 msgstr "このコンピューターにない鍵による署名"
 
-#: client/src/protection.rs:646
+#: client/src/protection.rs:648
 msgid "Nothing here can check it. Ask gpg for key {key}."
 msgstr "ここでは検証できません。gpg で鍵 {key} を取得してください。"
 
-#: client/src/protection.rs:653
+#: client/src/protection.rs:655
 msgid "it names"
 msgstr "記載された名義"
 
-#: client/src/protection.rs:659
+#: client/src/protection.rs:661
 msgid "Signed by a certificate this computer does not hold"
 msgstr "このコンピューターにない証明書による署名"
 
-#: client/src/protection.rs:661
+#: client/src/protection.rs:663
 msgid ""
 "The message carried none either, so there is nothing here to check it "
 "against."
 msgstr "メッセージにも証明書が含まれていないため、検証できません。"
 
-#: client/src/protection.rs:667
+#: client/src/protection.rs:669
 msgid "gpg could not check this signature"
 msgstr "gpg がこの署名を検証できませんでした"
 
-#: client/src/protection.rs:672
+#: client/src/protection.rs:674
 msgid "gpgsm could not check this signature"
 msgstr "gpgsm がこの署名を検証できませんでした"
 
-#: client/src/protection.rs:695
+#: client/src/protection.rs:697
 msgid "Encrypted, and signed by {signer}"
 msgstr "暗号化済み、{signer} による署名"
 
-#: client/src/protection.rs:704
+#: client/src/protection.rs:706
 msgid "Encrypted. {what}"
 msgstr "暗号化済み。{what}"
 
-#: client/src/protection.rs:710
+#: client/src/protection.rs:712
 msgid "This message arrived encrypted"
 msgstr "このメッセージは暗号化されて届きました"
 
-#: client/src/protection.rs:712
+#: client/src/protection.rs:714
 msgid "Nobody signed it, so it says nothing about who sent it."
 msgstr "署名がないため、送信者を証明できません。"
 
-#: client/src/protection.rs:720
+#: client/src/protection.rs:722
 msgid "{detail} {files}"
 msgstr "{detail} {files}"
 
-#: client/src/protection.rs:734
+#: client/src/protection.rs:736
 msgid "This message is encrypted to a key you do not hold"
 msgstr "このメッセージは、お持ちでない鍵に対して暗号化されています"
 
-#: client/src/protection.rs:736
+#: client/src/protection.rs:738
 msgid "Whoever sent it used a key gpg has no secret half of."
 msgstr "送信者が使用した鍵に対応する秘密鍵が gpg にありません。"
 
-#: client/src/protection.rs:741
+#: client/src/protection.rs:743
 msgid "This message is encrypted to a certificate you do not hold"
 msgstr "このメッセージは、お持ちでない証明書に対して暗号化されています"
 
-#: client/src/protection.rs:743
+#: client/src/protection.rs:745
 msgid "Whoever sent it used a certificate gpgsm has no secret key for."
 msgstr "送信者が使用した証明書に対応する秘密鍵が gpgsm にありません。"
 
-#: client/src/protection.rs:749
+#: client/src/protection.rs:751
 msgid "This message says it is OpenPGP and is not"
 msgstr "このメッセージは OpenPGP と記載されていますが、形式が異なります"
 
-#: client/src/protection.rs:750
+#: client/src/protection.rs:752
 msgid "This message says it is S/MIME and is not"
 msgstr "このメッセージは S/MIME と記載されていますが、形式が異なります"
 
-#: client/src/protection.rs:753
+#: client/src/protection.rs:755
 msgid "Its parts are not where a signed or encrypted message keeps them."
 msgstr "署名・暗号化されたメッセージに必要な構造になっていません。"
 
-#: client/src/protection.rs:758
+#: client/src/protection.rs:760
 msgid "This message is too large to open"
 msgstr "このメッセージは大きすぎて開けません"
 
-#: client/src/protection.rs:760
+#: client/src/protection.rs:762
 msgid "It opens to more than {size} MB, so Penguin Mail stopped reading it."
 msgstr "展開後のサイズが {size} MB を超えるため、読み取りを停止しました。"
 
-#: client/src/protection.rs:767
+#: client/src/protection.rs:769
 msgid "gpg could not open this message"
 msgstr "gpg がこのメッセージを開けませんでした"
 
-#: client/src/protection.rs:768
+#: client/src/protection.rs:770
 msgid "gpgsm could not open this message"
 msgstr "gpgsm がこのメッセージを開けませんでした"
 
-#: client/src/protection.rs:781
+#: client/src/protection.rs:783
 msgid "You marked this key as one not to trust."
 msgstr "この鍵を信頼しないと設定しています。"
 
-#: client/src/protection.rs:782
+#: client/src/protection.rs:784
 msgid "This is one of your own keys."
 msgstr "これはご自身の鍵です。"
 
-#: client/src/protection.rs:783
+#: client/src/protection.rs:785
 msgid "You have vouched for this key."
 msgstr "この鍵を信頼すると承認しています。"
 
-#: client/src/protection.rs:785
+#: client/src/protection.rs:787
 msgid ""
 "Only people you partly trust have vouched for this key, so it is not fully "
 "checked."
@@ -12653,11 +12554,11 @@ msgstr ""
 "限定的に信頼している人だけがこの鍵を承認しているため、十分に検証されていませ"
 "ん。"
 
-#: client/src/protection.rs:788
+#: client/src/protection.rs:790
 msgid "Nobody has vouched for this key, so it names no one."
 msgstr "この鍵を承認した人がいないため、所有者を確認できません。"
 
-#: client/src/protection.rs:791
+#: client/src/protection.rs:793
 msgid ""
 "Its certificate leads back to an authority you trust, but this computer "
 "could not check whether it was revoked."
@@ -12665,48 +12566,61 @@ msgstr ""
 "この証明書は信頼する認証局につながっていますが、このコンピューターでは失効の"
 "有無を確認できませんでした。"
 
-#: client/src/protection.rs:795
+#: client/src/protection.rs:797
 msgid "Its certificate leads back to an authority you trust."
 msgstr "この証明書は信頼する認証局につながっています。"
 
-#: client/src/protection.rs:798
+#: client/src/protection.rs:800
 msgid "Its certificate leads back to nobody you trust, so it names no one."
 msgstr ""
 "この証明書は信頼する認証局につながっていないため、所有者を確認できません。"
 
-#: client/src/protection.rs:801
+#: client/src/protection.rs:803
 msgid "Nothing here says who that certificate belongs to."
 msgstr "この証明書の所有者を確認する情報がありません。"
 
-#: client/src/protection.rs:837
+#: client/src/protection.rs:839
 msgid "key {key}"
 msgstr "鍵 {key}"
 
-#: client/src/protection.rs:840
+#: client/src/protection.rs:842
 msgid "a key gpg would not name"
 msgstr "gpg が名前を返さなかった鍵"
 
-#: client/src/protection.rs:841
+#: client/src/protection.rs:843
 msgid "a certificate gpgsm would not name"
 msgstr "gpgsm が名前を返さなかった証明書"
 
-#: client/src/protection.rs:852
+#: client/src/protection.rs:854
 msgid "It carries a file, kept in this window only."
 msgstr "ファイルを添付しています。このウィンドウにのみ保持します。"
 
-#: client/src/protection.rs:854
+#: client/src/protection.rs:856
 msgid "It carries {count} file, kept in this window only."
 msgid_plural "It carries {count} files, kept in this window only."
 msgstr[0] ""
 "{count} 個のファイルを添付しています。このウィンドウにのみ保持します。"
 
-#: client/src/protection.rs:884
+#: client/src/protection.rs:886
 msgid "{names} or {last}"
 msgstr "{names} または {last}"
 
-#: client/src/protection.rs:896
+#: client/src/protection.rs:898
 msgid "{names} and {last}"
 msgstr "{names} と {last}"
+
+#: client/src/protection/saving.rs:31 client/src/protection/saving.rs:108
+msgid "Draft not saved: {reason}"
+msgstr "下書きを保存できませんでした: {reason}"
+
+#: client/src/protection/saving.rs:63
+msgid ""
+"Draft not saved. An encrypted message waits in Drafts encrypted to your own "
+"key, and this computer holds no key or certificate for {address}."
+msgstr ""
+"下書きを保存できませんでした。暗号化されたメッセージは自分の鍵で暗号化して下"
+"書きに保存しますが、このコンピューターには {address} の鍵も証明書もありませ"
+"ん。"
 
 #: client/src/render.rs:170
 msgid "{count} message"
@@ -13410,6 +13324,94 @@ msgid ""
 msgstr ""
 "メッセージを Anthropic に送り、サブスクリプションを通じて Claude が読み取りま"
 "す。"
+
+#: client/src/unsubscribe.rs:60
+msgid "Unsubscribe from {sender}?"
+msgstr "{sender}の配信を停止しますか？"
+
+#: client/src/unsubscribe.rs:64
+msgid "Unsubscribe from {count} list?"
+msgid_plural "Unsubscribe from {count} lists?"
+msgstr[0] "{count}件のメーリングリストの配信を停止しますか？"
+
+#: client/src/unsubscribe.rs:79
+msgid "Loading a page tells the sender you acted, as opening it yourself does."
+msgstr ""
+"自分でページを開くときと同様に、ページを読み込むと、操作したことが差出人に伝"
+"わります。"
+
+#: client/src/unsubscribe.rs:85
+msgid "Reading the page…"
+msgstr "ページを読み取り中…"
+
+#: client/src/unsubscribe.rs:86
+msgid "ask the sender to take you off the list"
+msgstr "メーリングリストからの削除を差出人に依頼"
+
+#: client/src/unsubscribe.rs:88
+msgid "send this request from {address}"
+msgstr "{address}からこのリクエストを送信"
+
+#: client/src/unsubscribe.rs:117
+msgid "To: {address}"
+msgstr "宛先: {address}"
+
+#: client/src/unsubscribe.rs:128
+msgid "nothing: the page says you are off the list already"
+msgstr "操作なし: ページによると、すでに配信停止済みです"
+
+#: client/src/unsubscribe.rs:129
+msgid "open the page in the browser"
+msgstr "ブラウザーでページを開く"
+
+#: client/src/unsubscribe.rs:142
+msgid "press “{button}” on {site} with {address}, all emails"
+msgstr ""
+"{site}で{address}を使い、「{button}」を押してすべてのメールの配信を停止"
+
+#: client/src/unsubscribe.rs:146
+msgid "press “{button}” on {site} with {address}"
+msgstr "{site}で{address}を使い、「{button}」を押す"
+
+#: client/src/unsubscribe.rs:149
+msgid "press “{button}” on {site}, all emails"
+msgstr "{site}で「{button}」を押してすべてのメールの配信を停止"
+
+#: client/src/unsubscribe.rs:150
+msgid "press “{button}” on {site}"
+msgstr "{site}で「{button}」を押す"
+
+#: client/src/unsubscribe.rs:159
+msgid "Unsubscribed from {sender}"
+msgstr "{sender}の配信を停止しました"
+
+#: client/src/unsubscribe.rs:160
+msgid "Sent, but the page did not say it worked"
+msgstr "送信しましたが、ページで成功を確認できませんでした"
+
+#: client/src/unsubscribe.rs:161
+msgid "The page needs you to finish it"
+msgstr "ページで残りの操作を行ってください"
+
+#: client/src/unsubscribe.rs:163
+msgid "Could not unsubscribe from {sender}: {reason}"
+msgstr "{sender}の配信を停止できませんでした: {reason}"
+
+#: client/src/unsubscribe_page.rs:171
+msgid "the page took longer than 20 seconds"
+msgstr "ページの読み込みに20秒以上かかりました"
+
+#: client/src/unsubscribe_page.rs:173
+msgid "the page did not load: {reason}"
+msgstr "ページを読み込めませんでした: {reason}"
+
+#: client/src/unsubscribe_page.rs:177
+msgid "the page could not be read: {reason}"
+msgstr "ページを読み取れませんでした: {reason}"
+
+#: client/src/unsubscribe_page.rs:180
+msgid "the page changed while it was waiting to be asked"
+msgstr "操作の待機中にページが変わりました"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".
