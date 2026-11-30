@@ -35,6 +35,9 @@ pub struct Needs {
     pub controls: i32,
     /// The assistant's panel.
     pub panel: i32,
+    /// The person chose the full-width list: the list and the open
+    /// conversation stack at any width.
+    pub list_alone: bool,
 }
 
 /// What the window folds away or lays over the rest.
@@ -66,6 +69,14 @@ const PANEL_WIDEST: i32 = 460;
 /// answer still says how it would open, so it opens in place rather than
 /// opening beside the space and then jumping over it.
 pub fn arrange(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
+    let arranged = fit(width, panel_open, needs);
+    Arrangement {
+        columns_fold: arranged.columns_fold || needs.list_alone,
+        ..arranged
+    }
+}
+
+fn fit(width: i32, panel_open: bool, needs: Needs) -> Arrangement {
     let share = (f64::from(width) * PANEL_SHARE) as i32;
     let panel_natural = share.clamp(needs.panel, PANEL_WIDEST.max(needs.panel));
     let with_mailboxes = needs.mailboxes + needs.space;
@@ -248,6 +259,7 @@ mod tests {
         columns: 767,
         controls: 108,
         panel: 320,
+        list_alone: false,
     };
 
     #[test]

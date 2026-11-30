@@ -265,6 +265,22 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         settings.preview_lines,
         Change::PreviewLines,
     ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Density"),
+        Some(&gettext("Compact shows a message on one line")),
+        settings.list_density,
+        Change::ListDensity,
+    ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Layout"),
+        Some(&gettext(
+            "Full window width shows the list alone until you open a message",
+        )),
+        settings.list_layout,
+        Change::ListLayout,
+    ));
     appearance.add(&switch(
         app,
         &gettext("Bold Unread Messages"),

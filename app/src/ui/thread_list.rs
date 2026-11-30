@@ -83,7 +83,15 @@ pub struct ThreadList {
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
-    appearance: Rc<Cell<(crate::settings::PreviewLines, bool, bool, bool)>>,
+    appearance: Rc<
+        Cell<(
+            crate::settings::PreviewLines,
+            crate::settings::ListDensity,
+            bool,
+            bool,
+            bool,
+        )>,
+    >,
     /// The local day the on-screen dates were drawn against. A slow tick
     /// compares against this and notices midnight passing while the list
     /// stays open.
@@ -176,6 +184,7 @@ impl ThreadList {
         });
         let appearance = Rc::new(Cell::new((
             crate::settings::PreviewLines::Two,
+            crate::settings::ListDensity::Comfortable,
             true,
             false,
             true,
@@ -198,7 +207,7 @@ impl ThreadList {
             // recipient's, not the sender's own.
             let sender = super::thread_row::person(&thread).1.to_lowercase();
             let vip = starred_people.borrow().contains(&sender);
-            let (lines, bold, bold_senders, show_avatars) = row_appearance.get();
+            let (lines, density, bold, bold_senders, show_avatars) = row_appearance.get();
             let faces = faces
                 .borrow()
                 .clone()
@@ -210,7 +219,7 @@ impl ThreadList {
                 (Some(_), None) => Avatar::Initials,
             };
             row.bind(&thread, shown.get(), vip, avatar);
-            row.set_appearance(&thread, lines, bold, bold_senders);
+            row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
         let binds = Rc::clone(&bind);
         factory.connect_bind(move |_, item| {
@@ -618,11 +627,12 @@ impl ThreadList {
     pub fn set_appearance(
         &self,
         lines: crate::settings::PreviewLines,
+        density: crate::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
     ) {
-        let appearance = (lines, bold, bold_senders, show_avatars);
+        let appearance = (lines, density, bold, bold_senders, show_avatars);
         if self.appearance.replace(appearance) != appearance {
             self.rebind();
         }
@@ -905,6 +915,20 @@ impl ThreadList {
             self.view
                 .scroll_to(position as u32, gtk::ListScrollFlags::FOCUS, None);
         }
+    }
+
+    /// Puts the keyboard focus back on the selected row, once the list is
+    /// on screen again after a conversation stacked over it.
+    pub fn focus_selected(&self) {
+        let (view, chosen) = (self.view.downgrade(), self.selection.selection());
+        if chosen.is_empty() {
+            return;
+        }
+        glib::idle_add_local_once(move || {
+            if let Some(view) = view.upgrade() {
+                view.scroll_to(chosen.minimum(), gtk::ListScrollFlags::FOCUS, None);
+            }
+        });
     }
 
     pub fn unselect(&self) {

@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -23,6 +23,16 @@ mod imp {
         /// The sender's name, and after it the address (ruling R4), so a
         /// look-alike display name does not hide the real address.
         pub from: OnceCell<gtk::Label>,
+        /// The sender's room: the name alone in a compact row.
+        pub sender: OnceCell<gtk::Overlay>,
+        /// The row's text column, and its sender line, which a compact
+        /// row stretches into the whole row.
+        pub content: OnceCell<gtk::Box>,
+        pub top: OnceCell<gtk::Box>,
+        pub middle: OnceCell<gtk::Box>,
+        /// One line per message: the subject and the preview share a
+        /// line with the sender and the date.
+        pub compact: Cell<bool>,
         /// The name alone, shown in place of `from` while the row is too
         /// narrow for `floor`.
         pub from_name: OnceCell<gtk::Label>,
@@ -113,11 +123,14 @@ mod imp {
                 let row = weak.upgrade()?;
                 let imp = row.imp();
                 let (full, short) = (imp.from.get()?, imp.from_name.get()?);
-                let fits = imp.floor.borrow().as_deref().is_none_or(|floor| {
-                    let layout = full.create_pango_layout(None);
-                    layout.set_markup(floor);
-                    layout.pixel_size().0 <= overlay.width()
-                });
+                // A compact row has no room for the address, which its
+                // tooltip carries.
+                let fits = !imp.compact.get()
+                    && imp.floor.borrow().as_deref().is_none_or(|floor| {
+                        let layout = full.create_pango_layout(None);
+                        layout.set_markup(floor);
+                        layout.pixel_size().0 <= overlay.width()
+                    });
                 full.set_child_visible(fits);
                 short.set_child_visible(!fits);
                 Some(gdk::Rectangle::new(0, 0, overlay.width(), overlay.height()))
@@ -191,6 +204,10 @@ mod imp {
             row.append(&avatar);
             row.append(&content);
 
+            let _ = self.sender.set(sender);
+            let _ = self.content.set(content);
+            let _ = self.top.set(top);
+            let _ = self.middle.set(middle);
             let _ = self.avatar.set(avatar);
             let _ = self.account.set(account);
             let _ = self.vip.set(vip);
@@ -381,9 +398,12 @@ impl ThreadRow {
         &self,
         thread: &ThreadSummary,
         lines: crate::settings::PreviewLines,
+        density: crate::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
     ) {
+        let compact = density == crate::settings::ListDensity::Compact;
+        self.set_compact(compact);
         if bold_senders {
             self.add_css_class("bold-senders");
         } else {
@@ -402,7 +422,29 @@ impl ThreadRow {
             lines.count()
         };
         snippet.set_lines(count.max(1));
-        snippet.set_visible(count > 0 && !thread.snippet.trim().is_empty());
+        snippet.set_visible(!compact && count > 0 && !thread.snippet.trim().is_empty());
+        let imp = self.imp();
+        let sender = imp.sender.get().expect("sender exists");
+        sender.set_tooltip_text(
+            (compact && !thread.from_email.is_empty()).then_some(&*thread.from_email),
+        );
+        if compact {
+            let preview = match thread.held {
+                true => held_lines(&thread.snippet).0.to_owned(),
+                false => one_line(&thread.snippet),
+            };
+            let subject = imp.subject.get().expect("subject exists");
+            let shown = match thread.subject.trim().is_empty() {
+                true => gettext("(no subject)"),
+                false => thread.subject.clone(),
+            };
+            subject.set_markup(&compact_markup(
+                &shown,
+                if count > 0 { &preview } else { "" },
+            ));
+            imp.note.get().expect("note exists").set_visible(false);
+            imp.avatar.get().expect("avatar exists").set_visible(false);
+        }
         if count == 0 {
             self.set_spoken(&spoken(
                 thread.unread,
@@ -412,6 +454,40 @@ impl ThreadRow {
                 "",
             ));
         }
+    }
+
+    /// Moves the subject line up beside the sender, or back under it. The
+    /// widgets are the same ones either way, so a row keeps its marks,
+    /// its states and its spoken name.
+    fn set_compact(&self, compact: bool) {
+        let imp = self.imp();
+        if imp.compact.replace(compact) == compact {
+            return;
+        }
+        let (content, top, middle, sender) = (
+            imp.content.get().expect("content exists"),
+            imp.top.get().expect("top exists"),
+            imp.middle.get().expect("middle exists"),
+            imp.sender.get().expect("sender exists"),
+        );
+        match compact {
+            true => {
+                content.remove(middle);
+                top.insert_child_after(middle, Some(sender));
+                sender.set_hexpand(false);
+                sender.set_width_request(COMPACT_SENDER);
+                self.add_css_class("compact");
+            }
+            false => {
+                top.remove(middle);
+                content.insert_child_after(middle, Some(top));
+                sender.set_hexpand(true);
+                sender.set_width_request(-1);
+                self.remove_css_class("compact");
+            }
+        }
+        // The sender line chooses between name and address on the next layout.
+        sender.queue_allocate();
     }
 
     pub fn bind(&self, thread: &ThreadSummary, show_account: bool, vip: bool, avatar: Avatar) {
@@ -465,6 +541,7 @@ impl ThreadRow {
         } else {
             date.remove_css_class("unread");
         }
+        get(&imp.subject).set_use_markup(false);
         match thread.subject.trim().is_empty() {
             true => get(&imp.subject).set_label(&gettext("(no subject)")),
             false => get(&imp.subject).set_label(&thread.subject),
@@ -562,6 +639,22 @@ fn sender_markup(name: &str, address: &str) -> String {
     )
 }
 
+/// The width of a compact row's sender, which Gmail's list also fixes so
+/// the subjects line up.
+const COMPACT_SENDER: i32 = 180;
+
+/// A compact row's subject and, dimmed after it, the start of the message.
+fn compact_markup(subject: &str, preview: &str) -> String {
+    let subject = glib::markup_escape_text(subject);
+    if preview.is_empty() {
+        return subject.to_string();
+    }
+    format!(
+        "{subject}\u{2002}<span weight=\"normal\" alpha=\"70%\">{}</span>",
+        glib::markup_escape_text(preview)
+    )
+}
+
 /// The sender's line cut after the address's "@": the least of the
 /// address worth showing, since a few letters of it cannot tell a real
 /// sender from a look-alike. A row narrower than this shows the name
@@ -592,7 +685,7 @@ fn one_line(text: &str) -> String {
 
 #[cfg(test)]
 pub(crate) fn check_appearance() {
-    use crate::settings::PreviewLines;
+    use crate::settings::{ListDensity, PreviewLines};
     let row = ThreadRow::default();
     let item = glib::Object::new::<gtk::ListItem>();
     item.set_child(Some(&row));
@@ -609,7 +702,7 @@ pub(crate) fn check_appearance() {
         PreviewLines::None,
     ] {
         row.bind(&thread, false, false, Avatar::Hidden);
-        row.set_appearance(&thread, lines, false, false);
+        row.set_appearance(&thread, lines, ListDensity::Comfortable, false, false);
         assert!(row.has_css_class("unread"));
         assert!(row.has_css_class("normal-unread"));
         let snippet = row.imp().snippet.get().unwrap();
@@ -635,7 +728,13 @@ pub(crate) fn check_appearance() {
         for bold_unread in [false, true] {
             for bold_senders in [true, false] {
                 row.bind(&thread, false, false, Avatar::Initials);
-                row.set_appearance(&thread, PreviewLines::Two, bold_unread, bold_senders);
+                row.set_appearance(
+                    &thread,
+                    PreviewLines::Two,
+                    ListDensity::Comfortable,
+                    bold_unread,
+                    bold_senders,
+                );
                 assert_eq!(row.has_css_class("bold-senders"), bold_senders);
                 assert_eq!(row.has_css_class("normal-unread"), !bold_unread);
                 assert_eq!(row.has_css_class("unread"), unread);
@@ -647,20 +746,38 @@ pub(crate) fn check_appearance() {
     }
     thread.snippet.clear();
     row.bind(&thread, false, false, Avatar::Hidden);
-    row.set_appearance(&thread, PreviewLines::Two, true, false);
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
     assert!(!row.imp().snippet.get().unwrap().is_visible());
     assert!(!row.has_css_class("normal-unread"));
     thread.scheduled = true;
     thread.snippet = "Sends tomorrow".into();
     row.bind(&thread, false, false, Avatar::Hidden);
-    row.set_appearance(&thread, PreviewLines::None, false, false);
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Comfortable,
+        false,
+        false,
+    );
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
     thread.scheduled = false;
     thread.id = mailrs_sync::mailbox::outbox_row(1);
     thread.snippet = "Sending failed, retrying later".into();
     row.bind(&thread, false, false, Avatar::Hidden);
-    row.set_appearance(&thread, PreviewLines::None, false, false);
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Comfortable,
+        false,
+        false,
+    );
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
 }

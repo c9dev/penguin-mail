@@ -984,6 +984,9 @@ impl MainWindow {
                             .upgrade()
                             .map_or(0, |w| least(&w))
                             .max(room::PANEL_LEAST),
+                        list_alone: contacts_on.upgrade().is_some_and(|a| {
+                            a.settings().list_layout == crate::settings::ListLayout::FullWidth
+                        }),
                     }
                 })
             };
@@ -1226,6 +1229,7 @@ impl MainWindow {
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
         window.list.set_appearance(
             settings.preview_lines,
+            settings.list_density,
             settings.bold_unread,
             settings.bold_senders,
             settings.show_avatars,
@@ -3919,7 +3923,13 @@ impl MainWindow {
 
     /// Whether Escape has a selection of several rows or a search to close.
     fn has_selection_to_clear(&self) -> bool {
-        self.list.selected_count() > 1 || self.list.search_open()
+        self.list.selected_count() > 1 || self.list.search_open() || self.reading_alone()
+    }
+
+    /// Whether the list has folded behind the open conversation, so Escape
+    /// can take the person back to it.
+    fn reading_alone(&self) -> bool {
+        self.nav.is_collapsed() && self.nav.shows_content()
     }
 
     /// Escape: drops a selection of several rows, or else closes the search.
@@ -3929,6 +3939,9 @@ impl MainWindow {
             self.conversation.leave();
         } else if self.list.search_open() {
             self.list.close_search();
+        } else if self.reading_alone() {
+            self.nav.set_show_content(false);
+            self.list.focus_selected();
         }
     }
 
@@ -4491,12 +4504,22 @@ impl MainWindow {
             Effect::RowAppearance => {
                 self.list.set_appearance(
                     settings.preview_lines,
+                    settings.list_density,
                     settings.bold_unread,
                     settings.bold_senders,
                     settings.show_avatars,
                 );
                 if settings.preview_lines == crate::settings::PreviewLines::None {
                     self.listing.previews(Vec::new());
+                }
+            }
+            Effect::MailLayout => {
+                if let Some(room) = self
+                    .nav
+                    .ancestor(room::Room::static_type())
+                    .and_downcast::<room::Room>()
+                {
+                    room.rearrange();
                 }
             }
             Effect::RowColors => {
