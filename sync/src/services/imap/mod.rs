@@ -459,7 +459,7 @@ impl<I: ImapApi, S: Submit> MailBackend for Imap<I, S> {
         self.remove_mailbox(id).await
     }
 
-    /// IMAP keeps no colour for a mailbox.
+    /// IMAP keeps no colour for a mailbox; this computer does.
     async fn set_mailbox_color(
         &self,
         _id: &str,

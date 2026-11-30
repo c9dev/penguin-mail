@@ -198,6 +198,12 @@ impl AnyMail {
         !matches!(self, AnyMail::GmailImap(_))
     }
 
+    /// The server cannot keep a label's colour, so this computer does, and
+    /// a listing leaves it as it is.
+    pub fn keeps_colors_here(&self) -> bool {
+        matches!(self, AnyMail::Imap(_) | AnyMail::Jmap(_))
+    }
+
     /// The account's session offers Masked Email.
     pub fn masked_email(&self) -> bool {
         match self {
