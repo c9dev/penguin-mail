@@ -329,7 +329,12 @@ pub(crate) async fn signing_in<S: SignInServer>(
     // `jmap_signed_in` retires the old one once it keeps the token.
     let address = new.address.clone();
     let account = match jmap_signed_in(db, secrets, new, now_millis()).await {
-        Ok(account) => account,
+        Ok((account, replaced)) => {
+            if let Some(grant) = replaced {
+                server.revoke(grant);
+            }
+            account
+        }
         Err(err) => {
             // The grant belongs to another account, or a keyring or store
             // failure left it unkept: a live refresh token nothing holds is
@@ -736,7 +741,7 @@ mod tests {
             dav_password: None,
             signed_as: SignedAs::address("alias@fastmail.com"),
         };
-        let held = jmap_signed_in(&db, &reach.secrets, token, 1).await.unwrap();
+        let held = jmap_signed_in(&db, &reach.secrets, token, 1).await.unwrap().0;
         let server = FakeServer::answering("client", vec![tokens("r1")]);
         let pages = Arc::new(Mutex::new(Vec::new()));
         let signed = sign_in_as(&server, &reach, &session_url, &pages, "alias@fastmail.com")
