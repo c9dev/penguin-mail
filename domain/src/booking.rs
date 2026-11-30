@@ -20,7 +20,7 @@ pub mod time;
 pub use change::{Change, Field, changes, merge};
 pub use likely::{Meta, likely, registrable};
 pub use pass::Pass;
-pub use schema::{Mail, from_pass, from_things};
+pub use schema::{Mail, from_pass, from_things, group};
 pub use thing::{HttpsUrl, Thing, Value};
 pub use time::{Clock, Day, Written, Zone, Zoned, duration_minutes};
 
@@ -490,7 +490,12 @@ pub struct Subscription {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Code {
+    /// The registrable domain the signature vouches for.
     pub service: String,
+    /// What the sender calls itself, which anyone can write: shown only
+    /// beside the domain.
+    #[serde(default)]
+    pub name: Option<String>,
     pub code: String,
     /// The instant it stops working, when the mail says how long it lasts.
     pub expires: Option<EpochMillis>,
@@ -499,6 +504,8 @@ pub struct Code {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SignIn {
     pub service: String,
+    #[serde(default)]
+    pub name: Option<String>,
     pub device: Option<String>,
     pub place: Option<String>,
     pub when: Option<String>,
@@ -515,6 +522,8 @@ pub enum Purpose {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AccountLink {
     pub service: String,
+    #[serde(default)]
+    pub name: Option<String>,
     pub purpose: Purpose,
     pub expires: Option<EpochMillis>,
 }
@@ -662,29 +671,165 @@ impl Booking {
 mod brief;
 pub use brief::{BRIEF_LIMIT, Brief, Gist};
 
-/// Whether the sender's own domain signed a mail. The provider's header
-/// counts, and only the provider's: any server can write an
-/// `Authentication-Results` line above the real one, and an account on a
-/// provider this table does not name gets no verified mail.
-///
-/// shortcut: only Gmail's `mx.google.com` is known, since it is the one
-/// authserv-id confirmed against real mail; add the others, and an IMAP
-/// account's own host, once real headers from them are on hand.
+/// The account's own receiving server, which is whose
+/// `Authentication-Results` can be believed.
+#[derive(Debug, Clone, Copy)]
+pub struct Receiver<'a> {
+    pub provider: crate::Provider,
+    /// The host of the account's IMAP or POP3 server, or of its JMAP
+    /// session, when it has one.
+    pub host: Option<&'a str>,
+}
+
+/// Hosts whose own mail carries a header with no authserv-id: Microsoft's.
+const KEYLESS: [&str; 5] = [
+    "office365.com",
+    "outlook.com",
+    "hotmail.com",
+    "live.com",
+    "microsoft.com",
+];
+
+/// Receiving hosts whose authserv-id sits under another registrable domain:
+/// the host the account connects to, and the domains its header may name.
+const PAIRS: [(&str, &[&str]); 8] = [
+    ("fastmail.com", &["messagingengine.com", "fastmail.com"]),
+    ("fastmail.fm", &["messagingengine.com", "fastmail.com"]),
+    ("messagingengine.com", &["messagingengine.com"]),
+    ("me.com", &["icloud.com", "me.com", "apple.com"]),
+    ("icloud.com", &["icloud.com", "me.com", "apple.com"]),
+    ("aol.com", &["aol.com", "yahoo.com"]),
+    ("gmail.com", &["google.com"]),
+    ("googlemail.com", &["google.com"]),
+];
+
+/// Whether the sender's own domain signed a mail, by the account's own
+/// receiving server's word. Only the topmost `Authentication-Results`
+/// header is read (the reader takes the first), since a sender can add
+/// lines below the real one, and any server can add lines above it, so the
+/// header counts only when it comes from this account's server:
+/// - Gmail: `mx.google.com`.
+/// - Microsoft, on a Microsoft account or an IMAP host of Microsoft's: the
+///   header has no authserv-id, so the lack of one is the sign.
+/// - Any other IMAP, POP3 or JMAP account: an authserv-id under the same
+///   registrable domain as the host the account connects to, or one the
+///   table of known pairs names (Fastmail's `messagingengine.com`, iCloud).
 pub fn verified(
-    provider: crate::Provider,
+    receiver: &Receiver<'_>,
     authentication: Option<&crate::Authentication>,
     from_domain: &str,
 ) -> bool {
+    use crate::Provider;
     let Some(auth) = authentication else {
         return false;
     };
-    let trusted = match provider {
-        crate::Provider::Gmail => auth.server.as_deref() == Some("mx.google.com"),
-        _ => false,
-    };
-    trusted
-        && auth
-            .dkim
-            .iter()
-            .any(|domain| registrable(domain).as_deref() == Some(from_domain))
+    let signed = auth
+        .dkim
+        .iter()
+        .any(|domain| registrable(domain).as_deref() == Some(from_domain));
+    if !signed {
+        return false;
+    }
+    let host = receiver.host.and_then(registrable);
+    let server = auth.server.as_deref().and_then(registrable);
+    match (receiver.provider, auth.server.as_deref()) {
+        (Provider::Gmail, server) => server == Some("mx.google.com"),
+        (Provider::Microsoft, None) => true,
+        (Provider::Microsoft, Some(_)) => server.as_deref().is_some_and(|s| KEYLESS.contains(&s)),
+        (Provider::Imap | Provider::Pop3 | Provider::Jmap, None) => {
+            host.as_deref().is_some_and(|h| KEYLESS.contains(&h))
+        }
+        (Provider::Imap | Provider::Pop3 | Provider::Jmap, Some(_)) => {
+            match (host.as_deref(), server.as_deref()) {
+                (Some(host), Some(server)) => {
+                    host == server
+                        || PAIRS
+                            .iter()
+                            .any(|(known, names)| *known == host && names.contains(&server))
+                }
+                _ => false,
+            }
+        }
+        (Provider::CalDav, _) => false,
+    }
+}
+
+#[cfg(test)]
+mod verified_tests {
+    use super::*;
+    use crate::{Authentication, Provider};
+
+    fn auth(server: Option<&str>, signer: &str) -> Authentication {
+        Authentication {
+            server: server.map(str::to_string),
+            dkim: vec![signer.to_string()],
+        }
+    }
+
+    fn check(provider: Provider, host: Option<&str>, header: &Authentication, from: &str) -> bool {
+        verified(&Receiver { provider, host }, Some(header), from)
+    }
+
+    #[test]
+    fn each_provider_trusts_its_own_shape_and_nothing_else() {
+        let gmail = auth(Some("mx.google.com"), "example.com");
+        let keyless = auth(None, "example.com");
+        let fastmail = auth(Some("mx6.messagingengine.com"), "example.com");
+        let own = auth(Some("mail.example.net"), "example.com");
+        let icloud = auth(Some("mx.icloud.com"), "example.com");
+        // (provider, host, header, should verify)
+        let table: [(Provider, Option<&str>, &Authentication, bool); 18] = [
+            (Provider::Gmail, None, &gmail, true),
+            (Provider::Gmail, None, &keyless, false),
+            (
+                Provider::Gmail,
+                None,
+                &auth(Some("mx.attacker.example"), "example.com"),
+                false,
+            ),
+            (Provider::Microsoft, None, &keyless, true),
+            (
+                Provider::Imap,
+                Some("outlook.office365.com"),
+                &keyless,
+                true,
+            ),
+            (Provider::Imap, Some("imap.example.net"), &keyless, false),
+            (Provider::Imap, Some("imap.fastmail.com"), &fastmail, true),
+            (Provider::Jmap, Some("api.fastmail.com"), &fastmail, true),
+            (Provider::Imap, Some("imap.example.org"), &fastmail, false),
+            (Provider::Imap, Some("imap.example.net"), &own, true),
+            (Provider::Pop3, Some("pop.example.net"), &own, true),
+            (Provider::Pop3, Some("pop.other.org"), &own, false),
+            (Provider::Imap, Some("imap.mail.me.com"), &icloud, true),
+            (Provider::Imap, Some("imap.example.net"), &icloud, false),
+            (Provider::Imap, None, &own, false),
+            (Provider::Imap, Some("imap.example.net"), &gmail, false),
+            (Provider::Microsoft, None, &gmail, false),
+            (Provider::CalDav, Some("example.net"), &own, false),
+        ];
+        for (at, (provider, host, header, expected)) in table.into_iter().enumerate() {
+            assert_eq!(
+                check(provider, host, header, "example.com"),
+                expected,
+                "row {at}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_signer_must_share_the_senders_domain_and_a_missing_header_never_verifies() {
+        let gmail = auth(Some("mx.google.com"), "other.example");
+        assert!(!check(Provider::Gmail, None, &gmail, "example.com"));
+        assert!(!verified(
+            &Receiver {
+                provider: Provider::Gmail,
+                host: None
+            },
+            None,
+            "example.com"
+        ));
+        let sub = auth(Some("mx.google.com"), "mail.example.com");
+        assert!(check(Provider::Gmail, None, &sub, "example.com"));
+    }
 }

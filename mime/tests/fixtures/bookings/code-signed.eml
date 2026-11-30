@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@accounts.exampleid.example header.s=s1 header.d=accounts.exampleid.example;
- spf=pass smtp.mailfrom=no-reply@accounts.exampleid.example
+ dkim=pass header.i=@accounts.exampleid.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of no-reply@accounts.exampleid.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=no-reply@accounts.exampleid.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=accounts.exampleid.example
 From: No-Reply <no-reply@accounts.exampleid.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your verification code

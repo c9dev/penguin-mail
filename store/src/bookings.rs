@@ -15,6 +15,10 @@ use crate::Result;
 /// has no end.
 const KEEP_FOR: i64 = 90 * 24 * 60 * 60 * 1000;
 
+/// How long a record of a read stays: as long as the arrival scan can
+/// reach the message.
+const READ_KEPT: i64 = 60 * 24 * 60 * 60 * 1000;
+
 /// A stored booking and its row id.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Row {
@@ -242,16 +246,19 @@ pub fn candidates(
     since: EpochMillis,
     scan: usize,
 ) -> Result<Vec<Candidate>> {
+    // The scan limit counts messages still to read, so mail the scanner has
+    // finished with never crowds out older mail it has not met.
     let mut stmt = conn.prepare_cached(
         "SELECT m.id, COALESCE(m.from_addr, ''), m.subject, m.date, m.has_attachments, \
                 COALESCE(r.tries, 0) \
-         FROM (SELECT * FROM messages WHERE account_id = ?1 AND date >= ?2 \
-               ORDER BY date DESC, id DESC LIMIT ?3) m \
+         FROM (SELECT * FROM messages z WHERE z.account_id = ?1 AND z.date >= ?2 \
+                 AND NOT EXISTS (SELECT 1 FROM booking_reads f WHERE f.account_id = z.account_id \
+                                 AND f.message_id = z.id AND f.outcome <> 'retry') \
+                 AND NOT EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox \
+                                 WHERE l.account_id = z.account_id AND l.message_id = z.id \
+                                   AND b.role IN ('junk', 'trash', 'sent', 'drafts')) \
+               ORDER BY z.date DESC, z.id DESC LIMIT ?3) m \
          LEFT JOIN booking_reads r ON r.account_id = m.account_id AND r.message_id = m.id \
-         WHERE (r.outcome IS NULL OR r.outcome = 'retry') \
-           AND NOT EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox \
-                           WHERE l.account_id = m.account_id AND l.message_id = m.id \
-                             AND b.role IN ('junk', 'trash', 'sent', 'drafts')) \
          ORDER BY m.date DESC, m.id DESC",
     )?;
     let scan = i64::try_from(scan).unwrap_or(i64::MAX);
@@ -308,11 +315,22 @@ pub fn prune(conn: &Connection, now: EpochMillis) -> Result<()> {
         "DELETE FROM bookings WHERE COALESCE(ends_at, version_at) < ?1",
         params![now - KEEP_FOR],
     )?;
+    // A booking no message of the store carries any more has no row to
+    // show it on, and its links go with it.
     conn.execute(
-        "DELETE FROM booking_reads WHERE NOT EXISTS \
+        "DELETE FROM bookings WHERE NOT EXISTS \
+         (SELECT 1 FROM booking_messages x JOIN messages m \
+            ON m.account_id = x.account_id AND m.id = x.message_id \
+          WHERE x.booking_id = bookings.id)",
+        [],
+    )?;
+    // A read is kept as long as the scan can reach the message, and while
+    // its message is there.
+    conn.execute(
+        "DELETE FROM booking_reads WHERE read_at < ?1 OR NOT EXISTS \
          (SELECT 1 FROM messages m WHERE m.account_id = booking_reads.account_id \
           AND m.id = booking_reads.message_id)",
-        [],
+        params![now - READ_KEPT],
     )?;
     Ok(())
 }

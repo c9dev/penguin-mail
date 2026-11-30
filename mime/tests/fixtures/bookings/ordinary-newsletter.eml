@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@gardenweekly.example header.s=s1 header.d=gardenweekly.example;
- spf=pass smtp.mailfrom=news@gardenweekly.example
+ dkim=pass header.i=@gardenweekly.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of news@gardenweekly.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=news@gardenweekly.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=gardenweekly.example
 From: News <news@gardenweekly.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: This week in the allotment

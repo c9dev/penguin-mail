@@ -26,18 +26,31 @@ pub fn provenance(header: impl Fn(&str) -> Option<String>) -> Provenance {
 
 /// The server that wrote an `Authentication-Results` header and the
 /// domains whose DKIM it says passed. A `dkim=fail` clause names no one,
-/// and a `header.d` only counts inside the clause that says `dkim=pass`.
+/// and a domain only counts inside the clause that says `dkim=pass`: its
+/// `header.d`, or the part after the `@` of its `header.i`, which is all
+/// Gmail writes. The header opens with the authserv-id, except Microsoft's,
+/// which opens with the first result and so has no server.
 fn authentication_of(header: &str) -> Authentication {
     let mut clauses = header.split(';');
-    let server = clauses
-        .next()
-        .and_then(|id| id.split_whitespace().next())
-        .map(str::to_ascii_lowercase)
-        .filter(|id| !id.is_empty() && !id.contains('='));
-    let dkim = clauses
+    let first = clauses.next().unwrap_or_default();
+    let token = first.split_whitespace().next().unwrap_or_default();
+    let (server, lead) = match token.is_empty() || token.contains('=') {
+        true => (None, Some(first)),
+        false => (Some(token.to_ascii_lowercase()), None),
+    };
+    let dkim = lead
+        .into_iter()
+        .chain(clauses)
         .filter(|clause| clause.trim_start().starts_with("dkim=pass"))
-        .filter_map(|clause| value_after(clause, "header.d="))
-        .map(|domain| domain.to_ascii_lowercase())
+        .filter_map(|clause| {
+            value_after(clause, "header.d=").or_else(|| {
+                let signer = value_after(clause, "header.i=")?;
+                signer
+                    .rsplit_once('@')
+                    .map(|(_, domain)| domain.to_string())
+            })
+        })
+        .map(|domain| domain.trim_end_matches('.').to_ascii_lowercase())
         .collect();
     Authentication { server, dkim }
 }
@@ -120,6 +133,47 @@ mod tests {
         assert!(failed.dkim.is_empty());
         let nothing = authentication_of("");
         assert_eq!((nothing.server, nothing.dkim.len()), (None, 0));
+    }
+
+    #[test]
+    fn gmails_header_names_its_signer_by_header_i() {
+        let gmail = "mx.google.com; dkim=pass header.i=@example.com header.s=s1 header.b=AbCd; \
+                     spf=pass (google.com: domain of x@example.com designates 1.2.3.4 as permitted \
+                     sender) smtp.mailfrom=x@example.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE) \
+                     header.from=example.com";
+        let auth = authentication_of(gmail);
+        assert_eq!(
+            (auth.server.as_deref(), auth.dkim),
+            (Some("mx.google.com"), vec!["example.com".to_string()])
+        );
+    }
+
+    #[test]
+    fn microsofts_header_has_no_server_and_fastmails_names_messagingengine() {
+        let microsoft = "spf=pass (sender IP is 1.2.3.4) smtp.mailfrom=example.com; dkim=pass \
+                         (signature was verified) header.d=example.com;dmarc=pass action=none \
+                         header.from=example.com;compauth=pass reason=100";
+        let auth = authentication_of(microsoft);
+        assert_eq!(
+            (auth.server, auth.dkim),
+            (None, vec!["example.com".to_string()])
+        );
+        let dkim_first = authentication_of("dkim=pass header.d=example.com; spf=pass");
+        assert_eq!(
+            (dkim_first.server, dkim_first.dkim),
+            (None, vec!["example.com".to_string()])
+        );
+        let fastmail = "mx6.messagingengine.com; dkim=pass (2048-bit rsa key sha256) header.d=example.com \
+                        header.i=@example.com header.b=Zm9v header.a=rsa-sha256 header.s=s1 x-bits=2048; \
+                        spf=pass smtp.mailfrom=x@example.com";
+        let auth = authentication_of(fastmail);
+        assert_eq!(
+            (auth.server.as_deref(), auth.dkim),
+            (
+                Some("mx6.messagingengine.com"),
+                vec!["example.com".to_string()]
+            )
+        );
     }
 
     #[test]

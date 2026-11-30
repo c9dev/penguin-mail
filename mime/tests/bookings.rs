@@ -24,6 +24,13 @@ struct Opened {
     subject: String,
 }
 
+fn gmail() -> booking::Receiver<'static> {
+    booking::Receiver {
+        provider: Provider::Gmail,
+        host: None,
+    }
+}
+
 fn open(name: &str) -> Opened {
     let raw = raw(name);
     let summary = mailrs_mime::summary(&raw);
@@ -31,7 +38,7 @@ fn open(name: &str) -> Opened {
     let from = summary.from.expect("a sender").email;
     let from_domain = registrable(&from).expect("a domain");
     let verified = booking::verified(
-        Provider::Gmail,
+        &gmail(),
         body.provenance.authentication.as_ref(),
         &from_domain,
     );
@@ -482,4 +489,79 @@ fn a_forged_header_below_the_providers_own_does_not_verify() {
         "the topmost header says dkim=none: {auth:?}"
     );
     assert!(!o.mail.verified);
+}
+
+/// Whether the mail `name` verifies on an account of `provider` that
+/// connects to `host`.
+fn verifies_on(name: &str, provider: Provider, host: Option<&str>) -> bool {
+    let o = open(name);
+    booking::verified(
+        &booking::Receiver { provider, host },
+        o.body.provenance.authentication.as_ref(),
+        &o.mail.from_domain,
+    )
+}
+
+#[test]
+fn each_providers_real_header_verifies_on_its_own_account_and_nowhere_else() {
+    // Gmail writes no header.d: the signer is the domain of header.i.
+    assert!(verifies_on("code-signed", Provider::Gmail, None));
+    assert!(!verifies_on(
+        "code-signed",
+        Provider::Imap,
+        Some("imap.example.org")
+    ));
+    // Microsoft's header has no authserv-id.
+    assert!(verifies_on("code-microsoft", Provider::Microsoft, None));
+    assert!(verifies_on(
+        "code-microsoft",
+        Provider::Imap,
+        Some("outlook.office365.com")
+    ));
+    assert!(!verifies_on("code-microsoft", Provider::Gmail, None));
+    assert!(!verifies_on(
+        "code-microsoft",
+        Provider::Imap,
+        Some("imap.example.org")
+    ));
+    // Fastmail's authserv-id is under messagingengine.com.
+    assert!(verifies_on(
+        "code-fastmail",
+        Provider::Imap,
+        Some("imap.fastmail.com")
+    ));
+    assert!(verifies_on(
+        "code-fastmail",
+        Provider::Jmap,
+        Some("api.fastmail.com")
+    ));
+    assert!(!verifies_on(
+        "code-fastmail",
+        Provider::Imap,
+        Some("imap.example.org")
+    ));
+    assert!(!verifies_on(
+        "code-fastmail",
+        Provider::Pop3,
+        Some("pop.example.org")
+    ));
+    // A header from another server, a forged one below the real one, and
+    // a signature for another domain.
+    assert!(!verifies_on("code-spoofed-server", Provider::Gmail, None));
+    assert!(!verifies_on("code-forged-below", Provider::Gmail, None));
+    assert!(!verifies_on(
+        "code-microsoft-forged-below",
+        Provider::Microsoft,
+        None
+    ));
+    assert!(!verifies_on("code-unsigned", Provider::Gmail, None));
+}
+
+#[test]
+fn a_lookalike_domain_that_signs_for_itself_reads_as_its_own_domain() {
+    let booking = only("code-signed");
+    let Kind::Code(code) = &booking.kind else {
+        panic!("a code")
+    };
+    assert_eq!(code.service, "exampleid.example");
 }

@@ -135,7 +135,7 @@ pub fn changes(old: &Kind, new: &Kind) -> Vec<Change> {
 
 /// Gives `new` what `old` knew and `new` leaves out, so a short mail (a
 /// cancellation, a parcel notice) does not erase the facts of a long one.
-fn fill(new: &mut Kind, old: &Kind) {
+pub(super) fn fill(new: &mut Kind, old: &Kind) {
     match (new, old) {
         (Kind::Stay(n), Kind::Stay(o)) => {
             n.image = n.image.take().or_else(|| o.image.clone());

@@ -194,9 +194,38 @@ fn pruning_drops_old_bookings_and_the_reads_of_gone_mail() {
         );
     }
     bookings::link(&conn, account, "m1", ids[0], 0).unwrap();
-    bookings::record(&conn, account, "m1", "markup", 0, 1).unwrap();
-    bookings::record(&conn, account, "gone", "markup", 0, 1).unwrap();
+    // The October stay is carried by a message that is gone, and the
+    // November one by a message that is still here.
+    let orphan = stay(
+        "ORPHAN",
+        "2026-12-16T15:00:00",
+        "2026-12-19T11:00:00",
+        now - DAY,
+    );
+    let orphan_id = bookings::save(&conn, account, None, &orphan)
+        .unwrap()
+        .unwrap();
+    bookings::link(&conn, account, "deleted", orphan_id, 0).unwrap();
+    let kept = stay(
+        "KEPT",
+        "2026-12-20T15:00:00",
+        "2026-12-22T11:00:00",
+        now - DAY,
+    );
+    let kept_id = bookings::save(&conn, account, None, &kept)
+        .unwrap()
+        .unwrap();
+    bookings::link(&conn, account, "m1", kept_id, 0).unwrap();
+    bookings::link(&conn, account, "m1", ids[1], 1).unwrap();
+    bookings::record(&conn, account, "m1", "markup", 0, now).unwrap();
+    bookings::record(&conn, account, "gone", "markup", 0, now).unwrap();
     bookings::prune(&conn, now).unwrap();
+    assert!(
+        bookings::find(&conn, account, &orphan.key)
+            .unwrap()
+            .is_none()
+    );
+    assert!(bookings::find(&conn, account, &kept.key).unwrap().is_some());
     assert!(
         bookings::find(&conn, account, &finished.key)
             .unwrap()
@@ -207,12 +236,38 @@ fn pruning_drops_old_bookings_and_the_reads_of_gone_mail() {
             .unwrap()
             .is_some()
     );
-    assert!(
-        bookings::for_message(&conn, account, "m1")
-            .unwrap()
-            .is_empty(),
-        "its links go with it"
+    assert_eq!(
+        bookings::for_message(&conn, account, "m1").unwrap().len(),
+        2,
+        "the links of the finished stay went with it"
     );
     assert!(bookings::outcome(&conn, account, "m1").unwrap().is_some());
     assert!(bookings::outcome(&conn, account, "gone").unwrap().is_none());
+    // A read older than the scan can reach goes too.
+    bookings::record(&conn, account, "m1", "markup", 0, now - 61 * DAY).unwrap();
+    bookings::prune(&conn, now).unwrap();
+    assert!(bookings::outcome(&conn, account, "m1").unwrap().is_none());
+}
+
+#[test]
+fn finished_mail_does_not_crowd_older_unread_mail_out_of_the_scan() {
+    let (conn, account) = db();
+    let mail: Vec<_> = (0..10)
+        .map(|i| {
+            meta(
+                account,
+                &format!("m{i}"),
+                &format!("t{i}"),
+                1_000 + i,
+                &["INBOX"],
+            )
+        })
+        .collect();
+    store(&conn, &mail);
+    for i in 3..10 {
+        bookings::record(&conn, account, &format!("m{i}"), "skip", 0, 1).unwrap();
+    }
+    let found = bookings::candidates(&conn, account, 0, 3).unwrap();
+    let ids: Vec<_> = found.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["m2", "m1", "m0"]);
 }

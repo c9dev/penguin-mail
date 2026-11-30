@@ -754,44 +754,25 @@ fn visit(thing: &Thing, mail: &Mail, out: &mut Vec<Booking>, depth: usize) {
     }
 }
 
-/// Folds bookings of one mail that share a key into one: flights into a
-/// trip, stays into one stay with its rooms, an order with its parcels.
-fn group(found: Vec<Booking>) -> Vec<Booking> {
+/// Folds bookings that share a key into one: flights into a trip, stays
+/// into one stay with its rooms, an order with its parcels, and the same
+/// booking read twice (markup and a pass) into one that has what either
+/// said. The first has priority.
+pub fn group(found: Vec<Booking>) -> Vec<Booking> {
     let mut out: Vec<Booking> = Vec::new();
     for next in found {
         let Some(first) = out.iter_mut().find(|b| b.key == next.key) else {
             out.push(next);
             continue;
         };
-        match (&mut first.kind, next.kind) {
-            (Kind::Flight(a), Kind::Flight(b)) => {
-                a.legs.extend(b.legs);
-                a.legs
-                    .sort_by_key(|l| l.departs.at.unwrap_or(l.departs.local * 1000));
-            }
-            (Kind::Journey(a), Kind::Journey(b)) => {
-                a.hops.extend(b.hops);
-                a.hops
-                    .sort_by_key(|h| h.departs.at.unwrap_or(h.departs.local * 1000));
-            }
-            (Kind::Stay(a), Kind::Stay(b)) => {
-                for room in b.rooms {
-                    if !a.rooms.contains(&room) {
-                        a.rooms.push(room);
-                    }
+        if let (Kind::Stay(a), Kind::Stay(b)) = (&mut first.kind, &next.kind) {
+            for room in &b.rooms {
+                if !a.rooms.contains(room) {
+                    a.rooms.push(room.clone());
                 }
             }
-            (Kind::Order(a), Kind::Order(b)) => {
-                a.parcels.extend(b.parcels);
-                if a.items.is_empty() {
-                    a.items = b.items;
-                    a.more = b.more;
-                }
-                a.total = a.total.take().or(b.total);
-                a.placed = a.placed.take().or(b.placed);
-            }
-            _ => {}
         }
+        super::change::fill(&mut first.kind, &next.kind);
         first.links = std::mem::take(&mut first.links).or(&next.links);
     }
     out

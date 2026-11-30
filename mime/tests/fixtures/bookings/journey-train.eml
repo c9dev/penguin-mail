@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@rapidorail.example header.s=s1 header.d=rapidorail.example;
- spf=pass smtp.mailfrom=tickets@rapidorail.example
+ dkim=pass header.i=@rapidorail.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of tickets@rapidorail.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=tickets@rapidorail.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=rapidorail.example
 From: Tickets <tickets@rapidorail.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your train ticket

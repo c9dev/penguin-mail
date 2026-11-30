@@ -467,7 +467,9 @@ pub(crate) async fn tick(
     // After the look at new mail, so a longer window never holds it up.
     sync.follow_window().await?;
     if local {
-        return Ok(false);
+        // Mail that lives only in the store is read for bookings too, from
+        // the store; there is nothing to prefetch or prune.
+        return reading_for_bookings(sync).await;
     }
     // Also after the look at new mail, for the same reason.
     sync.list_mailboxes_once().await?;
@@ -482,11 +484,30 @@ pub(crate) async fn tick(
     if sync.backfill_step().await? {
         return Ok(true);
     }
-    let more = sync.bookings_step().await?;
+    let more = reading_for_bookings(sync).await?;
     Ok(sync
         .prefetch_bodies_step(config.body_prefetch_count)
         .await?
         || more)
+}
+
+/// One step of reading mail for bookings. A failure is logged and the tick
+/// goes on, so a body that will not come never holds up the prefetch; a
+/// sign-in that needs care is the exception, since the prefetch would meet
+/// it too.
+async fn reading_for_bookings(sync: &AccountSync) -> Result<bool, SyncError> {
+    match sync.bookings_step().await {
+        Err(
+            err @ SyncError::Backend(
+                crate::BackendError::NeedsReauth | crate::BackendError::NeedsPermission,
+            ),
+        ) => Err(err),
+        Err(err) => {
+            tracing::debug!(account = sync.account_id(), %err, "reading for bookings failed");
+            Ok(false)
+        }
+        Ok(more) => Ok(more),
+    }
 }
 
 /// How long to wait before the first prune and inbox check, given when

@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@cloudbox.example header.s=s1 header.d=cloudbox.example;
- spf=pass smtp.mailfrom=billing@cloudbox.example
+ dkim=pass header.i=@cloudbox.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of billing@cloudbox.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=billing@cloudbox.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=cloudbox.example
 From: Billing <billing@cloudbox.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Invoice INV-2026-11

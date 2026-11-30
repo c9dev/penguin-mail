@@ -254,6 +254,11 @@ pub fn things(html: &str) -> Vec<Thing> {
                     (_, true) => Some(String::new()),
                     _ => None,
                 };
+                // Open elements are capped, so a page of unclosed ones costs
+                // a bounded scan each, not a quadratic one.
+                if stack.len() >= DEPTH * 2 {
+                    return;
+                }
                 stack.push(Open {
                     name: tag.name.to_string(),
                     props,
@@ -393,6 +398,21 @@ mod tests {
         assert_eq!(things(&many).len(), BLOCKS);
         // A broken block is skipped.
         assert!(things(r#"<script type="application/ld+json">{"@type":</script>"#).is_empty());
+    }
+
+    #[test]
+    fn a_megabyte_of_unclosed_things_finishes_fast() {
+        let html =
+            "<i itemscope itemtype=\"http://schema.org/Order\"><b itemprop=\"x\">".repeat(40_000);
+        assert!(html.len() > 1_000_000);
+        let started = std::time::Instant::now();
+        let found = things(&html);
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(2),
+            "{:?}",
+            started.elapsed()
+        );
+        assert!(found.len() <= THINGS);
     }
 
     #[test]

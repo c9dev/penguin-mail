@@ -412,3 +412,29 @@ async fn a_shops_offer_is_no_account_mail_even_when_signed() {
         0
     );
 }
+
+#[tokio::test]
+async fn a_pop3_accounts_stored_mail_is_read_for_bookings_too() {
+    use super::pop3::pop3_harness;
+    use crate::MailBackend;
+    use crate::fake::FakePop3;
+    use mailrs_domain::RemoveSetting;
+
+    let today = chrono::Utc::now().to_rfc2822();
+    let raw = String::from_utf8(mail_file!("stay-jsonld"))
+        .unwrap()
+        .replace("Mon, 05 Oct 2026 10:00:00 +0100", &today);
+    let h = pop3_harness(
+        FakePop3::default().with_message("u1", raw.as_bytes()),
+        RemoveSetting::Never,
+    )
+    .await;
+    h.sync.services().mail.look_for_mail().await;
+    assert!(!h.sync.bookings_step().await.unwrap());
+    let account = h.account_id;
+    let stays =
+        h.db.read(move |c| bookings::count(c, account, Tag::Stay))
+            .await
+            .unwrap();
+    assert_eq!(stays, 1);
+}

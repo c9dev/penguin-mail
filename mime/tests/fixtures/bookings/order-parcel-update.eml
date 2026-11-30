@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@pinecone.example header.s=s1 header.d=pinecone.example;
- spf=pass smtp.mailfrom=orders@pinecone.example
+ dkim=pass header.i=@pinecone.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of orders@pinecone.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=orders@pinecone.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=pinecone.example
 From: Orders <orders@pinecone.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Parcel one is out for delivery

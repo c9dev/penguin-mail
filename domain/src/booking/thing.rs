@@ -90,11 +90,19 @@ pub struct Thing {
     pub props: Vec<(String, Value)>,
 }
 
+fn is_invisible(c: char) -> bool {
+    matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}'
+        | '\u{2066}'..='\u{206F}' | '\u{FEFF}' | '\u{00AD}')
+}
+
 /// A text value as a card may show it: trimmed, control characters out,
 /// at most [`TEXT_LIMIT`] characters, never empty.
 pub fn clean(text: &str) -> Option<String> {
+    // Bidi controls and zero-width marks can make a name read as another
+    // one, so they go; other control characters become spaces.
     let text: String = text
         .chars()
+        .filter(|c| !is_invisible(*c))
         .map(|c| if c.is_control() { ' ' } else { c })
         .collect();
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
@@ -211,6 +219,11 @@ mod tests {
             Some("Dana Reyes".into())
         );
         assert_eq!(clean("\u{1}\u{2}"), None);
+        assert_eq!(
+            clean("Pay\u{202E}lap\u{2066}al\u{200B}"),
+            Some("Paylapal".into()),
+            "bidi and zero-width marks go"
+        );
         assert_eq!(
             clean(&"x".repeat(2000)).map(|t| t.chars().count()),
             Some(TEXT_LIMIT)

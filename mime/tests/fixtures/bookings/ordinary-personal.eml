@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@gmail.example header.s=s1 header.d=gmail.example;
- spf=pass smtp.mailfrom=mara@gmail.example
+ dkim=pass header.i=@gmail.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of mara@gmail.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=mara@gmail.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=gmail.example
 From: Mara <mara@gmail.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Saturday hike?

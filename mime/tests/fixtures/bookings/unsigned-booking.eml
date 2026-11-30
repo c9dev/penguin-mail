@@ -1,5 +1,6 @@
 Authentication-Results: mx.google.com;
- dkim=none; spf=softfail smtp.mailfrom=reservas@casadomiradouro.example
+ dkim=none; spf=softfail (google.com: domain of transitioning reservas@casadomiradouro.example does not designate 1.2.3.4 as permitted sender) smtp.mailfrom=reservas@casadomiradouro.example;
+ dmarc=fail (p=REJECT sp=REJECT dis=QUARANTINE) header.from=casadomiradouro.example
 From: Reservas <reservas@casadomiradouro.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your booking is confirmed

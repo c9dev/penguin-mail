@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@roadrunner.example header.s=s1 header.d=roadrunner.example;
- spf=pass smtp.mailfrom=bookings@roadrunner.example
+ dkim=pass header.i=@roadrunner.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of bookings@roadrunner.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=bookings@roadrunner.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=roadrunner.example
 From: Bookings <bookings@roadrunner.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your rental car

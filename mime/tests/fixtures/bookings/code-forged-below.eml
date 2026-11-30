@@ -1,7 +1,8 @@
 Authentication-Results: mx.google.com;
- dkim=none; spf=softfail
+ dkim=none; spf=softfail smtp.mailfrom=no-reply@accounts.exampleid.example;
+ dmarc=fail header.from=accounts.exampleid.example
 Authentication-Results: mx.google.com;
- dkim=pass header.d=accounts.exampleid.example
+ dkim=pass header.i=@accounts.exampleid.example header.s=s1 header.b=ZZZZ
 From: No-Reply <no-reply@accounts.exampleid.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your verification code

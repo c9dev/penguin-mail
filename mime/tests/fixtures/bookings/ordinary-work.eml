@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@work.example header.s=s1 header.d=work.example;
- spf=pass smtp.mailfrom=boss@work.example
+ dkim=pass header.i=@work.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of boss@work.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=boss@work.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=work.example
 From: Boss <boss@work.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Notes from the review

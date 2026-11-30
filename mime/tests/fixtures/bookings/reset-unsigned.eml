@@ -1,5 +1,6 @@
 Authentication-Results: mx.google.com;
- dkim=none; spf=softfail smtp.mailfrom=no-reply@accounts.exampleid.example
+ dkim=none; spf=softfail (google.com: domain of transitioning no-reply@accounts.exampleid.example does not designate 1.2.3.4 as permitted sender) smtp.mailfrom=no-reply@accounts.exampleid.example;
+ dmarc=fail (p=REJECT sp=REJECT dis=QUARANTINE) header.from=accounts.exampleid.example
 From: No-Reply <no-reply@accounts.exampleid.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Reset your password

@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@cttexpresso.example header.s=s1 header.d=cttexpresso.example;
- spf=pass smtp.mailfrom=alerts@cttexpresso.example
+ dkim=pass header.i=@cttexpresso.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of alerts@cttexpresso.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=alerts@cttexpresso.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=cttexpresso.example
 From: Alerts <alerts@cttexpresso.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Out for delivery

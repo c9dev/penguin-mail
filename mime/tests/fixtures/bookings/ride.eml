@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@hopcab.example header.s=s1 header.d=hopcab.example;
- spf=pass smtp.mailfrom=rides@hopcab.example
+ dkim=pass header.i=@hopcab.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of rides@hopcab.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=rides@hopcab.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=hopcab.example
 From: Rides <rides@hopcab.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your ride is booked

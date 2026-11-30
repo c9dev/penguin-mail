@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@clinicasol.example header.s=s1 header.d=clinicasol.example;
- spf=pass smtp.mailfrom=desk@clinicasol.example
+ dkim=pass header.i=@clinicasol.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of desk@clinicasol.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=desk@clinicasol.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=clinicasol.example
 From: Desk <desk@clinicasol.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your appointment

@@ -86,6 +86,15 @@ fn is_date_number(digits: &str) -> bool {
 /// least one digit, or two groups of 3 or 4 digits joined by a dash.
 fn code_shape(token: &str) -> Option<String> {
     let token = bare(token);
+    // `G-123456`, as Google writes it.
+    if let Some((letters, digits)) = token.split_once('-')
+        && (1..=3).contains(&letters.len())
+        && letters.bytes().all(|b| b.is_ascii_uppercase())
+        && (4..=8).contains(&digits.len())
+        && digits.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Some(token.to_string());
+    }
     let joined = match token.split_once('-') {
         Some((a, b)) if (3..=4).contains(&a.len()) && a.len() == b.len() => format!("{a}{b}"),
         Some(_) => return None,
@@ -96,7 +105,12 @@ fn code_shape(token: &str) -> Option<String> {
             .bytes()
             .all(|b| b.is_ascii_digit() || b.is_ascii_uppercase())
         && joined.bytes().any(|b| b.is_ascii_digit());
-    (fits && !is_date_number(&joined)).then_some(token.to_string())
+    // A bare year is a year, not a code.
+    let year = joined.len() == 4
+        && joined
+            .parse::<u32>()
+            .is_ok_and(|n| (1900..=2100).contains(&n));
+    (fits && !year && !is_date_number(&joined)).then_some(token.to_string())
 }
 
 fn words_before(tokens: &[&str], at: usize, count: usize) -> Vec<String> {
@@ -143,7 +157,7 @@ pub fn find_code(body: &str) -> Option<String> {
             .rev()
             .take(3)
             .any(|w| NOT_A_CODE.contains(&w.as_str()) || w == "#");
-        let after = refs.get(i + 1..(i + 4).min(refs.len())).unwrap_or_default();
+        let after = refs.get(i + 1..(i + 6).min(refs.len())).unwrap_or_default();
         let near = before.iter().any(|w| CODE_WORDS.contains(&w.as_str()))
             || after
                 .iter()
@@ -191,11 +205,15 @@ fn find_expiry(body: &str, from: EpochMillis) -> Option<EpochMillis> {
     None
 }
 
-fn service(mail: &Mail, text: &Text) -> String {
-    clean(text.sender_name)
-        .filter(|name| !name.contains('@'))
-        .or_else(|| mail.from_domain.split('.').next().map(str::to_string))
-        .unwrap_or_default()
+/// Who the mail says it is from: the registrable domain the signature
+/// vouches for. A display name is anyone's to write, so it only ever stands
+/// beside the domain.
+fn service(mail: &Mail) -> String {
+    mail.from_domain.clone()
+}
+
+fn display_name(text: &Text) -> Option<String> {
+    clean(text.sender_name).filter(|name| !name.contains('@'))
 }
 
 fn account_link(mail: &Mail, text: &Text, words: &[&str]) -> Option<HttpsUrl> {
@@ -229,22 +247,155 @@ fn booking(mail: &Mail, kind: Kind, print: String, links: Links) -> Booking {
     }
 }
 
-const SIGN_IN_SUBJECTS: [&str; 14] = [
-    " new sign in ",
-    " new login ",
-    " new device ",
-    " sign in attempt ",
-    " security alert ",
-    " novo inicio de sessao ",
-    " nuevo inicio de sesion ",
-    " nouvelle connexion ",
-    " nuovo accesso ",
-    " neue anmeldung ",
-    " alerta de seguranca ",
-    " alerta de seguridad ",
-    " alerte de securite ",
-    " sign in from ",
+// The phrases that mark each kind of account mail, in one place: the rules
+// below read them, and `cue_hit` hands the same lists to the likely check.
+const SIGN_IN_CUES: [&str; 14] = [
+    "new sign in",
+    "new login",
+    "new device",
+    "sign in attempt",
+    "security alert",
+    "novo inicio de sessao",
+    "nuevo inicio de sesion",
+    "nouvelle connexion",
+    "nuovo accesso",
+    "neue anmeldung",
+    "alerta de seguranca",
+    "alerta de seguridad",
+    "alerte de securite",
+    "sign in from",
 ];
+const RESET_CUES: [&str; 11] = [
+    "reset your password",
+    "password reset",
+    "reset password",
+    "redefinir a sua palavra",
+    "redefinir senha",
+    "redefinir a senha",
+    "restablecer tu contrasena",
+    "restablecer la contrasena",
+    "reinitialiser votre mot de passe",
+    "passwort zurucksetzen",
+    "reimposta la password",
+];
+const SIGN_IN_LINK_CUES: [&str; 10] = [
+    "sign in to",
+    "log in to",
+    "magic link",
+    "sign in link",
+    "login link",
+    "iniciar sessao",
+    "iniciar sesion",
+    "connectez vous",
+    "anmelden bei",
+    "accedi a",
+];
+const CONFIRM_CUES: [&str; 18] = [
+    "confirm your email",
+    "confirm your e mail",
+    "confirm your account",
+    "confirm your address",
+    "verify your email",
+    "verify your e mail",
+    "verify your account",
+    "verify your identity",
+    "activate your account",
+    "confirme o seu e mail",
+    "confirme seu e mail",
+    "confirma tu correo",
+    "confirma tu cuenta",
+    "confirmez votre adresse",
+    "bestatige deine e mail",
+    "bestatigen sie ihre e mail",
+    "conferma il tuo indirizzo",
+    "verifica tu correo",
+];
+const CODE_CUES: [&str; 26] = [
+    "verification code",
+    "login code",
+    "log in code",
+    "confirmation code",
+    "security code",
+    "one time passcode",
+    "one time code",
+    "your code",
+    "access code",
+    "codigo de verificacao",
+    "codigo de confirmacao",
+    "codigo de seguranca",
+    "codigo de acesso",
+    "codigo de verificacion",
+    "codigo de confirmacion",
+    "codigo de seguridad",
+    "code de verification",
+    "code de confirmation",
+    "code de securite",
+    "code d acces",
+    "bestatigungscode",
+    "sicherheitscode",
+    "einmalcode",
+    "codice di verifica",
+    "codice di conferma",
+    "codice di sicurezza",
+];
+/// A subject that names a court, a notice or a tax office on its own.
+const STRONG_DEADLINE_CUES: [&str; 14] = [
+    "final notice",
+    "summons",
+    "court order",
+    "court date",
+    "tribunal",
+    "citacao",
+    "intimacao",
+    "citacion",
+    "emplazamiento",
+    "assignation",
+    "mise en demeure",
+    "ladung",
+    "mahnung",
+    "citazione",
+];
+/// A subject that names a date to meet: enough from a signed sender.
+const DEADLINE_CUES: [&str; 18] = [
+    "deadline",
+    "due by",
+    "respond by",
+    "reply by",
+    "tax return",
+    "tax notice",
+    "financas",
+    "finanzamt",
+    "hacienda",
+    "impots",
+    "agenzia delle entrate",
+    "prazo",
+    "plazo",
+    "delai",
+    "frist",
+    "scadenza",
+    "date limite",
+    "fecha limite",
+];
+
+fn has(folded: &str, cues: &[&str]) -> bool {
+    cues.iter().any(|cue| folded.contains(&format!(" {cue}")))
+}
+
+/// Whether a folded subject carries a cue of account mail, for the likely
+/// check, which must let such mail through to be read.
+pub(super) fn cue_hit(folded: &str) -> bool {
+    [
+        &SIGN_IN_CUES[..],
+        &RESET_CUES,
+        &SIGN_IN_LINK_CUES,
+        &CONFIRM_CUES,
+        &CODE_CUES,
+        &STRONG_DEADLINE_CUES,
+        &DEADLINE_CUES,
+    ]
+    .iter()
+    .any(|cues| has(folded, cues))
+}
 
 fn labeled(body: &str, labels: &[&str]) -> Option<String> {
     body.lines().find_map(|line| {
@@ -260,12 +411,10 @@ fn labeled(body: &str, labels: &[&str]) -> Option<String> {
 
 fn sign_in(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
     let subject = fold(text.subject);
-    SIGN_IN_SUBJECTS
-        .iter()
-        .any(|p| subject.contains(p))
-        .then_some(())?;
+    has(&subject, &SIGN_IN_CUES).then_some(())?;
     let kind = SignIn {
-        service: service(mail, text),
+        service: service(mail),
+        name: display_name(text),
         device: labeled(
             text.body,
             &["device", "dispositivo", "appareil", "gerat", "browser"],
@@ -318,54 +467,11 @@ fn sign_in(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
 
 fn link(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
     let subject = fold(text.subject);
-    let has = |phrases: &[&str]| phrases.iter().any(|p| subject.contains(&format!(" {p}")));
-    let purpose = if has(&[
-        "reset your password",
-        "password reset",
-        "reset password",
-        "redefinir a sua palavra",
-        "redefinir senha",
-        "redefinir a senha",
-        "restablecer tu contrasena",
-        "restablecer la contrasena",
-        "reinitialiser votre mot de passe",
-        "passwort zurucksetzen",
-        "reimposta la password",
-    ]) {
+    let purpose = if has(&subject, &RESET_CUES) {
         Purpose::Reset
-    } else if has(&[
-        "sign in to",
-        "log in to",
-        "magic link",
-        "sign in link",
-        "login link",
-        "iniciar sessao",
-        "iniciar sesion",
-        "connectez vous",
-        "anmelden bei",
-        "accedi a",
-    ]) {
+    } else if has(&subject, &SIGN_IN_LINK_CUES) {
         Purpose::SignIn
-    } else if has(&[
-        "confirm your email",
-        "confirm your e mail",
-        "confirm your account",
-        "confirm your address",
-        "verify your email",
-        "verify your e mail",
-        "verify your account",
-        "verify your identity",
-        "activate your account",
-        "confirme o seu e mail",
-        "confirme seu e mail",
-        "confirma tu correo",
-        "confirma tu cuenta",
-        "confirmez votre adresse",
-        "bestatige deine e mail",
-        "bestatigen sie ihre e mail",
-        "conferma il tuo indirizzo",
-        "verifica tu correo",
-    ]) {
+    } else if has(&subject, &CONFIRM_CUES) {
         Purpose::Confirm
     } else {
         return None;
@@ -398,7 +504,8 @@ fn link(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
         ],
     );
     let kind = AccountLink {
-        service: service(mail, text),
+        service: service(mail),
+        name: display_name(text),
         purpose,
         expires: find_expiry(text.body, mail.date),
     };
@@ -480,36 +587,17 @@ pub fn find_date(text: &str, after: NaiveDate) -> Option<NaiveDate> {
     None
 }
 
-const DEADLINE_CUES: [&str; 17] = [
-    "final notice",
-    "deadline",
-    "due by",
-    "respond by",
-    "reply by",
-    "court",
-    "summons",
-    "tax",
-    "prazo",
-    "tribunal",
-    "citacao",
-    "intimacao",
-    "financas",
-    "plazo",
-    "delai",
-    "frist",
-    "scadenza",
-];
-
 fn deadline(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
     let subject = fold(text.subject);
-    DEADLINE_CUES
-        .iter()
-        .any(|c| subject.contains(&format!(" {c} ")))
-        .then_some(())?;
+    // A signed sender may name a date; an unsigned one has to name a court,
+    // a notice or a tax office to make a card.
+    let cue =
+        has(&subject, &STRONG_DEADLINE_CUES) || (mail.verified && has(&subject, &DEADLINE_CUES));
+    cue.then_some(())?;
     let after = chrono::DateTime::from_timestamp(mail.date / 1000, 0)?.date_naive();
     let due = find_date(text.subject, after).or_else(|| find_date(text.body, after))?;
     let kind = Deadline {
-        sender: service(mail, text),
+        sender: service(mail),
         what: clean(text.subject)?,
         due: Zoned {
             local: due.and_hms_opt(0, 0, 0)?.and_utc().timestamp(),
@@ -536,11 +624,12 @@ pub fn read(mail: &Mail, text: &Text, message: &str) -> Vec<Booking> {
     if mail.verified {
         if let Some(alert) = sign_in(mail, text, message) {
             found.push(alert);
-        } else if let Some(code) = find_code(text.body) {
+        } else if let Some(code) = find_code(text.subject).or_else(|| find_code(text.body)) {
             found.push(booking(
                 mail,
                 Kind::Code(Code {
-                    service: service(mail, text),
+                    service: service(mail),
+                    name: display_name(text),
                     code,
                     expires: find_expiry(text.body, mail.date),
                 }),
@@ -591,6 +680,66 @@ mod tests {
         assert_eq!(find_code("Your code is 482 913"), Some("482-913".into()));
         assert_eq!(find_code("Code: A7K9Q2"), Some("A7K9Q2".into()));
         assert_eq!(find_code("482913 is your PIN"), Some("482913".into()));
+    }
+
+    #[test]
+    fn google_codes_and_a_code_before_a_longer_phrase_are_found_and_a_year_is_not() {
+        assert_eq!(
+            find_code("G-123456 is your Google verification code"),
+            Some("G-123456".into())
+        );
+        assert_eq!(
+            find_code("123456 is your Instagram code"),
+            Some("123456".into())
+        );
+        assert_eq!(find_code("Your code is 2026"), None, "a year");
+        assert_eq!(find_code("Your code is 2718"), Some("2718".into()));
+    }
+
+    #[test]
+    fn the_subject_is_read_first_and_the_display_name_never_stands_alone() {
+        let lookalike = Mail {
+            from_domain: "examp1e.example".into(),
+            ..mail(true)
+        };
+        let found = read(
+            &lookalike,
+            &text("482913 is your Example code", "", &[]),
+            "m",
+        );
+        let Kind::Code(code) = &found[0].kind else {
+            panic!("a code")
+        };
+        assert_eq!(
+            (code.code.as_str(), code.service.as_str()),
+            ("482913", "examp1e.example")
+        );
+        assert_eq!(
+            code.name.as_deref(),
+            Some("Example"),
+            "the name sits beside the domain"
+        );
+    }
+
+    #[test]
+    fn an_unsigned_deadline_needs_a_strong_phrase_and_a_lone_court_or_tax_is_none() {
+        let weak = text("Deadline: respond by 15 December 2026", "", &[]);
+        assert!(read(&mail(false), &weak, "m").is_empty());
+        assert_eq!(read(&mail(true), &weak, "m").len(), 1);
+        let strong = text("Final notice: respond by 15 December 2026", "", &[]);
+        assert_eq!(read(&mail(false), &strong, "m").len(), 1);
+        assert!(
+            read(
+                &mail(true),
+                &text(
+                    "Tax tips for the court of public opinion, 15 December 2026",
+                    "",
+                    &[]
+                ),
+                "m"
+            )
+            .is_empty()
+        );
     }
 
     #[test]

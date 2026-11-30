@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@riverfest.example header.s=s1 header.d=riverfest.example;
- spf=pass smtp.mailfrom=tickets@riverfest.example
+ dkim=pass header.i=@riverfest.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of tickets@riverfest.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=tickets@riverfest.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=riverfest.example
 From: Tickets <tickets@riverfest.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your tickets for Riverfest

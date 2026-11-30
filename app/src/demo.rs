@@ -248,7 +248,7 @@ fn samples() -> Vec<Sample> {
             id: "stay-1",
             from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
             subject: "Your booking is confirmed",
-            minutes_ago: 9,
+            minutes_ago: 18,
             labels: &["INBOX", "UNREAD"],
             text: "Olá Dana, we look forward to welcoming you. Your reference is K7QX2M.",
             html: Some(
@@ -262,7 +262,7 @@ fn samples() -> Vec<Sample> {
             id: "flight-1",
             from: ("Lusa Air", "trips@lusaair.example"),
             subject: "Your trip to London",
-            minutes_ago: 7,
+            minutes_ago: 16,
             labels: &["INBOX", "UNREAD"],
             text: "Your booking K7QX2M is confirmed. Check in opens 24 hours before departure.",
             html: Some(
@@ -276,7 +276,7 @@ fn samples() -> Vec<Sample> {
             id: "order-1",
             from: ("Pinecone Workshop", "orders@pinecone.example"),
             subject: "Your order is on its way",
-            minutes_ago: 5,
+            minutes_ago: 14,
             labels: &["INBOX"],
             text: "Good news: your order #4821 left our workshop this morning.",
             html: Some(

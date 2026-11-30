@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@flyseeker.example header.s=s1 header.d=flyseeker.example;
- spf=pass smtp.mailfrom=service@flyseeker.example
+ dkim=pass header.i=@flyseeker.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of service@flyseeker.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=service@flyseeker.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=flyseeker.example
 From: Service <service@flyseeker.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Your flight is booked

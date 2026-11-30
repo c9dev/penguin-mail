@@ -68,6 +68,7 @@ pub(crate) fn subject_hit(subject: &str) -> bool {
         .lines()
         .filter(|line| !line.is_empty())
         .any(|phrase| folded.contains(&format!(" {phrase}")))
+        || super::account::cue_hit(&folded)
 }
 
 fn attachment_hit(name: &str) -> bool {

@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@casadomiradouro.example header.s=s1 header.d=casadomiradouro.example;
- spf=pass smtp.mailfrom=reservas@casadomiradouro.example
+ dkim=pass header.i=@casadomiradouro.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of reservas@casadomiradouro.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=reservas@casadomiradouro.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=casadomiradouro.example
 From: Reservas <reservas@casadomiradouro.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Booking confirmation K7QX2M

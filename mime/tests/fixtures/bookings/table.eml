@@ -1,6 +1,7 @@
 Authentication-Results: mx.google.com;
- dkim=pass header.i=@cantinaverde.example header.s=s1 header.d=cantinaverde.example;
- spf=pass smtp.mailfrom=hello@cantinaverde.example
+ dkim=pass header.i=@cantinaverde.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of hello@cantinaverde.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=hello@cantinaverde.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=cantinaverde.example
 From: Hello <hello@cantinaverde.example>
 To: Dana Reyes <dana.reyes@gmail.example>
 Subject: Table for 4 on Saturday

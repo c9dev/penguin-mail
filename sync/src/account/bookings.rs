@@ -6,11 +6,12 @@
 //! filed. Filing is one transaction per booking: it finds the booking by
 //! its key, lets a newer mail change it, and links the message to it.
 
+use mailrs_domain::Provider;
 use mailrs_domain::booking::{
     self, Booking, Kind, Mail, Meta, account, from_pass, from_things, likely, registrable,
 };
 use mailrs_domain::{AccountId, EpochMillis, MessageBody};
-use mailrs_store::{accounts, bodies, bookings, messages};
+use mailrs_store::{accounts, bodies, bookings, jmap, messages, servers};
 
 use super::AccountSync;
 use crate::{BackendError, SyncError, now_millis};
@@ -23,6 +24,28 @@ const SCAN: usize = 300;
 const FETCHES: usize = 20;
 /// Failed fetches before a message is given up on.
 const TRIES: i64 = 3;
+
+/// The host the account connects to for mail, which tells whose
+/// `Authentication-Results` is the account's own server's.
+fn receiving_host(
+    conn: &rusqlite::Connection,
+    account: &mailrs_domain::Account,
+) -> mailrs_store::Result<Option<String>> {
+    Ok(match account.provider {
+        Provider::Imap => servers::load(conn, account.id)?.map(|s| s.imap.host),
+        Provider::Pop3 => servers::load_pop3(conn, account.id)?.map(|s| s.pop3.host),
+        Provider::Jmap => jmap::load(conn, account.id)?.and_then(|j| host_of(&j.session_url)),
+        _ => None,
+    })
+}
+
+/// The host of a URL, without its scheme, user, port and path.
+fn host_of(url: &str) -> Option<String> {
+    let rest = url.split_once("://").map_or(url, |(_, rest)| rest);
+    let authority = rest.split(['/', '?', '#']).next()?;
+    let host = authority.rsplit('@').next()?.split(':').next()?;
+    (!host.is_empty()).then(|| host.to_ascii_lowercase())
+}
 
 /// Files `found` from one message, and returns the id of each booking the
 /// message now carries.
@@ -75,14 +98,20 @@ impl AccountSync {
         body: &MessageBody,
     ) -> Result<usize, SyncError> {
         let (account_id, id) = (self.account_id, message_id.to_string());
-        let (meta, account) = self
+        let (meta, account, host) = self
             .db
             .read(move |c| {
+                let account = accounts::account(c, account_id)?;
+                let host = match &account {
+                    Some(account) => receiving_host(c, account)?,
+                    None => None,
+                };
                 Ok((
                     messages::by_ids(c, account_id, std::slice::from_ref(&id))?
                         .into_iter()
                         .next(),
-                    accounts::account(c, account_id)?,
+                    account,
+                    host,
                 ))
             })
             .await?;
@@ -99,7 +128,10 @@ impl AccountSync {
         };
         let mail = Mail {
             verified: booking::verified(
-                account.provider,
+                &booking::Receiver {
+                    provider: account.provider,
+                    host: host.as_deref(),
+                },
                 body.provenance.authentication.as_ref(),
                 &from_domain,
             ),
@@ -149,6 +181,8 @@ impl AccountSync {
             },
             message_id,
         ));
+        // The same booking read from the markup and from a pass is one.
+        let mut found = booking::group(found);
         found.truncate(16);
         let names: Vec<&str> = body
             .attachments
@@ -212,6 +246,11 @@ impl AccountSync {
         if let Some(body) = cached.filter(|b| b.provenance.authentication.is_some()) {
             return Ok(body);
         }
+        // An account whose mail lives in the store has no server to ask:
+        // read the message it holds, and leave the store's body alone.
+        if self.mail.capabilities().local_mailboxes {
+            return Ok(mailrs_mime::read(&self.raw(message_id).await?));
+        }
         let (body, complete) = self.download_body(message_id, false).await?;
         if !complete {
             return Err(BackendError::IncompleteBody.into());
@@ -225,7 +264,10 @@ impl AccountSync {
     /// Returns whether more wait. A transient or sign-in failure leaves the
     /// message untried so the engine's backoff can retry it.
     pub(crate) async fn bookings_step(&self) -> Result<bool, SyncError> {
-        if self.mail.capabilities().local_mailboxes {
+        let local = self.mail.capabilities().local_mailboxes;
+        // Offline fetches fail for no fault of the message, so they are not
+        // counted: wait for the network.
+        if !local && !self.network_available() {
             return Ok(false);
         }
         let account_id = self.account_id;
@@ -281,21 +323,21 @@ impl AccountSync {
                 Ok(body) => {
                     self.file_bookings(&candidate.id, &body).await?;
                 }
-                Err(SyncError::Backend(err))
-                    if err.is_transient()
-                        || matches!(
-                            err,
-                            BackendError::NeedsReauth | BackendError::NeedsPermission
-                        ) =>
-                {
-                    return Err(err.into());
-                }
                 Err(SyncError::Store(err)) => return Err(err.into()),
+                Err(SyncError::Backend(
+                    err @ (BackendError::NeedsReauth | BackendError::NeedsPermission),
+                )) => return Err(err.into()),
                 Err(err) => {
+                    // A failure counts as a try, transient or not, so a body
+                    // that will not come cannot hold the step up for ever.
                     let tries = candidate.tries + 1;
                     tracing::warn!(account = account_id, %err, tries, "could not fetch a body to read for bookings");
                     let outcome = if tries >= TRIES { "failed" } else { "retry" };
                     self.record_read(&candidate.id, outcome, tries).await?;
+                    // The server is struggling: leave the rest for the next tick.
+                    if matches!(&err, SyncError::Backend(e) if e.is_transient()) {
+                        break;
+                    }
                 }
             }
         }
