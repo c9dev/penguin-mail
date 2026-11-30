@@ -1461,6 +1461,64 @@ pub fn parse_recipients(text: &str) -> Vec<Address> {
     parse_address_list_keeping_invalid(&text.replace(';', ","))
 }
 
+/// What a `mailto:` link fills in: the recipients and, when it has them,
+/// the subject and the body, percent-decoded (RFC 6068).
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Mailto {
+    pub to: String,
+    pub cc: String,
+    pub bcc: String,
+    pub subject: String,
+    pub body: String,
+}
+
+/// Reads what follows `mailto:`. A `to` field joins the address before the
+/// `?`; a repeated subject or body keeps its last value.
+pub fn parse_mailto(rest: &str) -> Mailto {
+    fn decode(text: &str) -> String {
+        let bytes = text.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'%'
+                && let Some(hex) = text.get(i + 1..i + 3)
+                && let Ok(byte) = u8::from_str_radix(hex, 16)
+            {
+                out.push(byte);
+                i += 3;
+                continue;
+            }
+            out.push(bytes[i]);
+            i += 1;
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    }
+    let (address, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let mut mailto = Mailto {
+        to: decode(address),
+        ..Mailto::default()
+    };
+    for field in query.split('&') {
+        let (name, value) = field.split_once('=').unwrap_or((field, ""));
+        let value = decode(value);
+        let join = |into: &mut String| {
+            if !into.is_empty() && !value.is_empty() {
+                into.push_str(", ");
+            }
+            into.push_str(&value);
+        };
+        match name.to_ascii_lowercase().as_str() {
+            "to" => join(&mut mailto.to),
+            "cc" => join(&mut mailto.cc),
+            "bcc" => join(&mut mailto.bcc),
+            "subject" => mailto.subject = value,
+            "body" => mailto.body = value.replace("\r\n", "\n"),
+            _ => {}
+        }
+    }
+    mailto
+}
+
 /// A fresh `Message-ID`, without angle brackets, in the sender's domain.
 pub fn new_message_id(from_email: &str) -> String {
     let domain = from_email
@@ -1857,6 +1915,29 @@ mod tests {
     use mail_parser::MessageParser;
 
     use super::*;
+
+    #[test]
+    fn a_mailto_link_keeps_every_field_it_names() {
+        assert_eq!(parse_mailto("ann@example.com").to, "ann@example.com");
+        assert_eq!(
+            parse_mailto("Ann%20Lee%20%3Cann@example.com%3E").to,
+            "Ann Lee <ann@example.com>"
+        );
+        let all = parse_mailto(
+            "ann@example.com?cc=bo@example.com&BCC=cy%40example.com&subject=Lunch%20%26%20plans&body=Hi%2C%0D%0ASee%20you&to=di@example.com",
+        );
+        assert_eq!(
+            all,
+            Mailto {
+                to: "ann@example.com, di@example.com".into(),
+                cc: "bo@example.com".into(),
+                bcc: "cy@example.com".into(),
+                subject: "Lunch & plans".into(),
+                body: "Hi,\nSee you".into(),
+            }
+        );
+        assert_eq!(parse_mailto("?subject=Hi").to, "");
+    }
 
     fn addr(name: Option<&str>, email: &str) -> Address {
         Address {

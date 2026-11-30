@@ -1417,7 +1417,10 @@ impl Core {
                 dav_password,
                 signed_as: mailrs_sync::sign_in::SignedAs::of(&checked),
             };
-            let account = jmap_signed_in(&db, &secrets, new, now_millis()).await?;
+            let (account, replaced) = jmap_signed_in(&db, &secrets, new, now_millis()).await?;
+            if let Some(grant) = replaced {
+                tokio::spawn(grant.revoke());
+            }
             let services = connect_jmap(&db, &secrets, &account, window_days).await?;
             engine.start_account(account.id, services);
             Ok::<_, anyhow::Error>(account)

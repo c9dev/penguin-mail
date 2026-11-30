@@ -23,8 +23,8 @@ mod writes;
 pub use api::{ImapApi, Submit};
 pub use gmail::GmailImap;
 pub use mailboxes::FolderSubscription;
-pub(crate) use outgoing::{envelope_of, submit_over, without_bcc};
 use outgoing::landing_flags;
+pub(crate) use outgoing::{envelope_of, submit_over, without_bcc};
 
 use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::ops::RangeInclusive;
@@ -459,7 +459,7 @@ impl<I: ImapApi, S: Submit> MailBackend for Imap<I, S> {
         self.remove_mailbox(id).await
     }
 
-    /// IMAP keeps no colour for a mailbox.
+    /// IMAP keeps no colour for a mailbox; this computer does.
     async fn set_mailbox_color(
         &self,
         _id: &str,

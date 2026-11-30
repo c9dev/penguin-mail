@@ -68,11 +68,28 @@ impl App {
     /// Opens a composer on a new, signed message to `to`, which may be
     /// empty, from the default account. False when there is no account.
     pub fn new_message(self: &Rc<Self>, hint: Option<AccountId>, to: &str) -> bool {
+        let mailto = crate::compose::Mailto {
+            to: to.to_string(),
+            ..Default::default()
+        };
+        self.new_mailto(hint, mailto)
+    }
+
+    /// As [`App::new_message`], with what a `mailto:` link fills in.
+    pub fn new_mailto(
+        self: &Rc<Self>,
+        hint: Option<AccountId>,
+        mailto: crate::compose::Mailto,
+    ) -> bool {
         let Some(account_id) = self.default_account(hint) else {
             return false;
         };
         let mut draft = self.blank_draft(account_id);
-        draft.to = crate::compose::parse_recipients(to);
+        draft.to = crate::compose::parse_recipients(&mailto.to);
+        draft.cc = crate::compose::parse_recipients(&mailto.cc);
+        draft.bcc = crate::compose::parse_recipients(&mailto.bcc);
+        draft.subject = mailto.subject;
+        draft.markdown = mailto.body;
         self.open_composer(draft, Signature::Add);
         true
     }
@@ -197,10 +214,11 @@ impl App {
         draft
     }
 
-    /// Opens a composer on a new message to `to`, or the window when there
-    /// is no account to write from yet.
-    pub(super) fn compose_to(self: &Rc<Self>, to: &str) {
-        if !self.new_message(None, to) {
+    /// Opens a composer on the new message that `rest`, what follows
+    /// `mailto:`, describes, or the window when there is no account to
+    /// write from yet.
+    pub(super) fn compose_to(self: &Rc<Self>, rest: &str) {
+        if !self.new_mailto(None, crate::compose::parse_mailto(rest)) {
             self.show_window();
         }
     }

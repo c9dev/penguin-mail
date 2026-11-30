@@ -38,12 +38,16 @@ impl AccountSync {
     pub async fn bootstrap(&self) -> Result<(), SyncError> {
         self.set_state(AccountState::Bootstrapping).await?;
         let start = self.mail.state_now().await?;
-        let listed = self.mail.mailboxes().await?;
+        let mut listed = self.mail.mailboxes().await?;
         let account_id = self.account_id;
         let window_days = self.window_days;
+        let colors_here = self.mail.keeps_colors_here();
         let generation = self
             .db
             .write(move |c| {
+                if colors_here {
+                    mailboxes::keep_colors(c, account_id, &mut listed)?;
+                }
                 mailboxes::replace_listed(c, account_id, &listed)?;
                 accounts::set_window_days(c, account_id, window_days)?;
                 accounts::start_generation(c, account_id, start.as_str())
@@ -133,11 +137,15 @@ impl AccountSync {
         }
         self.set_state(AccountState::Bootstrapping).await?;
         let start = self.mail.state_now().await?;
-        let listed = self.mail.mailboxes().await?;
+        let mut listed = self.mail.mailboxes().await?;
         let listed_ids: Vec<String> = listed.iter().map(|m| m.id.clone()).collect();
+        let colors_here = self.mail.keeps_colors_here();
         let generation = self
             .db
             .write(move |c| {
+                if colors_here {
+                    mailboxes::keep_colors(c, account_id, &mut listed)?;
+                }
                 mailboxes::replace_listed(c, account_id, &listed)?;
                 accounts::start_generation(c, account_id, start.as_str())
             })

@@ -28,7 +28,7 @@ use mailrs_domain::{
 use mailrs_gmail::OAuthClient;
 use mailrs_imap::{CheckError, ImapError};
 use mailrs_pop3::{Pop3Api, Pop3Client, Pop3Error};
-use mailrs_store::jmap::{JmapSaved, SessionOwner};
+use mailrs_store::jmap::{JmapAuth, JmapSaved, SessionOwner};
 use mailrs_store::servers::{self, Pop3Servers, Servers};
 use mailrs_store::services::{self, ServiceKind};
 use mailrs_store::{Db, StoreError, accounts};
@@ -1089,12 +1089,14 @@ pub enum JmapSignInError {
 /// and a new row goes again when it refuses. A new row may take the id of
 /// an account removed before it, so any password still kept under that id
 /// goes first: part 3 would send it to this account's CalDAV server.
+/// Answers the grant of a browser sign-in this one replaced, when its
+/// token is not the new one: the caller revokes it.
 pub async fn jmap_signed_in(
     db: &Db,
     secrets: &Secrets,
     new: NewJmap,
     now: EpochMillis,
-) -> Result<Account, JmapSignInError> {
+) -> Result<(Account, Option<crate::JmapGrant>), JmapSignInError> {
     let NewJmap {
         address,
         provider_name,
@@ -1129,15 +1131,29 @@ pub async fn jmap_signed_in(
         return Err(JmapSignInError::DifferentAccount { address });
     }
     saved.owner = Some(signed_as.owner);
+    let secret_kept = secret.clone();
+    let old_client = held_row
+        .filter(|row| row.auth == JmapAuth::OAuth)
+        .and_then(|row| Some((row.session_url, row.oauth?.client_id)));
+    let mut old_token = None;
     if let Some(held) = &before {
         // The old session keeps running, and saving, until the new token
         // is in the keyring. Retiring it then waits for any save it had
         // under way and stops later ones. A save that finished between the
         // write and the retire is undone by writing the token once more.
+        let jmap = Arc::clone(&secrets.jmap);
+        let id = held.id;
+        let kept = match tokio::task::spawn_blocking(move || jmap.load(id)).await {
+            Ok(Ok(token)) => token,
+            _ => None,
+        };
         keep_secret(Arc::clone(&secrets.jmap), held.id, secret.clone()).await?;
-        if secrets.jmap_sessions.forget(held.id).await.is_some() {
+        let running = secrets.jmap_sessions.forget(held.id).await;
+        if running.is_some() {
             keep_secret(Arc::clone(&secrets.jmap), held.id, secret.clone()).await?;
         }
+        // The session's token is the newest one the server gave the old grant.
+        old_token = running.filter(|token| !token.is_empty()).or(kept);
         if let Some(password) = dav_password.clone() {
             keep_secret(Arc::clone(&secrets.passwords), held.id, password).await?;
         }
@@ -1168,11 +1184,25 @@ pub async fn jmap_signed_in(
         db.write(move |c| accounts::delete_account(c, id)).await?;
         return Err(err);
     }
-    db.read(move |c| accounts::account_by_email(c, &address))
+    // The grant the new sign-in replaced would stay valid on the server
+    // with nothing here to use it.
+    let old_grant = old_token
+        .zip(old_client)
+        .filter(|(token, _)| *token != secret_kept)
+        .map(
+            |(refresh_token, (session_url, client_id))| crate::JmapGrant {
+                session_url,
+                client_id,
+                refresh_token,
+            },
+        );
+    let account = db
+        .read(move |c| accounts::account_by_email(c, &address))
         .await?
         .ok_or(JmapSignInError::Store(StoreError::Sqlite(
             rusqlite::Error::QueryReturnedNoRows,
-        )))
+        )))?;
+    Ok((account, old_grant))
 }
 
 /// Deletes the passwords a removed account may have left under `id`, then

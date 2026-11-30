@@ -1811,3 +1811,166 @@ async fn a_failed_first_read_is_not_tried_again_for_a_minute() {
         "a minute on, the read is tried again"
     );
 }
+
+#[tokio::test]
+async fn a_yes_puts_an_invitation_the_copy_lacks_on_a_jmap_calendar() {
+    let h = super::jmap::over(crate::fake::FakeJmap::new().with_calendars()).await;
+    h.db.write(|c| Ok(c.execute("UPDATE accounts SET provider = 'jmap'", [])?))
+        .await
+        .unwrap();
+    let connected = Arc::new(Connected(HashMap::from([(
+        h.account_id,
+        Arc::clone(&h.sync),
+    )])));
+    let copy = Arc::new(CalendarCopy::new(Arc::clone(&connected), h.db.clone()));
+    let invitations = Invitations::new(connected, h.db.clone(), copy);
+    let invitation = read(&invite(0, "20300310T090000Z"));
+    let me = me();
+    let yes = |answer| {
+        invitations.answer(
+            h.account_id,
+            &invitation,
+            &me,
+            answer,
+            Scope::Series,
+            None,
+            1_000,
+        )
+    };
+
+    assert_eq!(yes(Answer::No).await.unwrap().told, Told::Organizer);
+    assert!(
+        h.fake.with(|s| s.events.is_empty()),
+        "a No leaves the calendar alone"
+    );
+    assert_eq!(yes(Answer::Yes).await.unwrap().told, Told::Organizer);
+    let uids = h.fake.with(|s| {
+        s.events
+            .values()
+            .filter_map(|e| e["uid"].as_str().map(str::to_string))
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(uids, [UID]);
+}
+
+#[tokio::test]
+async fn a_yes_on_gmail_leaves_the_calendar_to_google() {
+    let h = harness().await;
+    let invitations = invitations(&h);
+    let invitation = read(&invite(0, "20300310T090000Z"));
+    let events = h.fake.with(|s| s.calendar_events.len());
+    invitations
+        .answer(
+            h.account_id,
+            &invitation,
+            &me(),
+            Answer::Yes,
+            Scope::Series,
+            None,
+            1_000,
+        )
+        .await
+        .unwrap();
+    assert_eq!(h.fake.with(|s| s.calendar_events.len()), events);
+}
+
+/// A card nobody opened has no saved row, but the mail it came in sits in
+/// the store with its calendar part.
+#[tokio::test]
+async fn an_unopened_invitation_still_finds_its_mail() {
+    let h = harness().await;
+    store_message(&h, "m1", "t1").await;
+    let ics = invite(0, "20300310T090000Z");
+    h.db.write(move |c| {
+        mailrs_store::bodies::put_prefetched_body(
+            c,
+            1,
+            "m1",
+            &mailrs_domain::MessageBody {
+                calendar: Some(ics),
+                ..Default::default()
+            },
+            1_000,
+        )
+    })
+    .await
+    .unwrap();
+    let thread = invitations(&h)
+        .mail_thread(h.account_id, UID)
+        .await
+        .unwrap();
+    assert_eq!(thread.as_deref(), Some("t1"));
+}
+
+/// The copy can be a minute behind the server: an event the server holds
+/// under the UID is left as it is, not replaced by the file's.
+#[tokio::test]
+async fn a_yes_leaves_an_event_the_server_already_holds() {
+    let h = super::jmap::over(crate::fake::FakeJmap::new().with_calendars()).await;
+    h.db.write(|c| Ok(c.execute("UPDATE accounts SET provider = 'jmap'", [])?))
+        .await
+        .unwrap();
+    let connected = Arc::new(Connected(HashMap::from([(
+        h.account_id,
+        Arc::clone(&h.sync),
+    )])));
+    let copy = Arc::new(CalendarCopy::new(Arc::clone(&connected), h.db.clone()));
+    let invitations = Invitations::new(connected, h.db.clone(), copy);
+    let invitation = read(&invite(0, "20300310T090000Z"));
+    let me = me();
+    let answer = |answer| {
+        invitations.answer(
+            h.account_id,
+            &invitation,
+            &me,
+            answer,
+            Scope::Series,
+            None,
+            1_000,
+        )
+    };
+    answer(Answer::No).await.unwrap();
+    h.fake.add_event(serde_json::json!({
+        "@type": "Event", "uid": UID, "title": "Theirs", "calendarIds": {"cal-1": true},
+        "start": "2030-03-10T09:00:00", "timeZone": "Europe/Lisbon", "duration": "PT1H"
+    }));
+    answer(Answer::Yes).await.unwrap();
+    let titles = h.fake.with(|s| {
+        s.events
+            .values()
+            .filter_map(|e| e["title"].as_str().map(str::to_string))
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(titles, ["Theirs"]);
+}
+
+/// Exchange's UIDs are over 75 octets, so the calendar file folds them.
+#[tokio::test]
+async fn an_unopened_invitation_with_a_folded_uid_still_finds_its_mail() {
+    let h = harness().await;
+    store_message(&h, "m1", "t1").await;
+    let long = format!("{}{}", "040000008200E00074C5B7101A82E008", "0".repeat(60));
+    let ics = invite(0, "20300310T090000Z").replace(
+        &format!("UID:{UID}"),
+        &format!("UID:{}\r\n {}", &long[..40], &long[40..]),
+    );
+    h.db.write(move |c| {
+        mailrs_store::bodies::put_prefetched_body(
+            c,
+            1,
+            "m1",
+            &mailrs_domain::MessageBody {
+                calendar: Some(ics),
+                ..Default::default()
+            },
+            1_000,
+        )
+    })
+    .await
+    .unwrap();
+    let thread = invitations(&h)
+        .mail_thread(h.account_id, &long)
+        .await
+        .unwrap();
+    assert_eq!(thread.as_deref(), Some("t1"));
+}

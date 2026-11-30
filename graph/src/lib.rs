@@ -17,9 +17,9 @@ pub use auth::{
     random_token,
 };
 pub use calendar::{
-    Attendee, CALENDAR_COLORS, GraphCalendar, GraphEvent, Location, OnlineMeeting,
+    Attendee, CALENDAR_COLORS, EVENT_UID_ID, GraphCalendar, GraphEvent, Location, OnlineMeeting,
     PatternedRecurrence, RecurrencePattern, RecurrenceRange, Response, ResponseStatus,
-    nearest_color,
+    nearest_color, uid_property,
 };
 pub use error::{GraphError, classify};
 pub use http::{

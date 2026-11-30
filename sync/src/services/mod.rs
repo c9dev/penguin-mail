@@ -765,7 +765,8 @@ impl AccountServices {
             focus_time: features.focus_time,
             declines: features.declines,
             masked_email: self.mail.masked_email(),
-            label_colors: caps.labels && self.mail.label_colors(),
+            label_colors: self.mail.label_colors()
+                && (caps.labels || self.mail.keeps_colors_here()),
         }
     }
 }
@@ -1005,7 +1006,8 @@ pub struct Offers {
     pub declines: bool,
     /// The account makes masked addresses on its server, as Fastmail does.
     pub masked_email: bool,
-    /// A label can take a colour. Gmail over IMAP keeps none.
+    /// A label can take a colour. Gmail over IMAP keeps none; an IMAP or JMAP
+    /// folder takes one that stays on this computer.
     pub label_colors: bool,
 }
 
@@ -1679,6 +1681,16 @@ pub trait CalendarService: Send + Sync + 'static {
         &self,
         event: &model::Event,
     ) -> impl Future<Output = Result<model::Event, BackendError>> + Send;
+
+    /// Whether the server holds an event under `uid` on `calendar`. A
+    /// service that cannot tell says yes, so nothing is added over it.
+    fn holds_uid(
+        &self,
+        _calendar: &str,
+        _uid: &str,
+    ) -> impl Future<Output = Result<bool, BackendError>> + Send {
+        async { Ok(true) }
+    }
 
     /// Uploads a file waiting on this computer (`file.waiting` names its
     /// path) to the provider's file store, and answers it as an

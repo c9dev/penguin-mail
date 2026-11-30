@@ -65,6 +65,50 @@ pub fn saved(conn: &Connection, account_id: AccountId, uid: &str) -> Result<Opti
     Ok(row)
 }
 
+/// The threads of the stored messages whose calendar part invites to one
+/// of `uids` (compared in lower case), for invitations no card has opened
+/// yet, so no row names their message. One read of the calendar parts
+/// serves them all; the newest message wins.
+pub fn threads_carrying(
+    conn: &Connection,
+    account_id: AccountId,
+    uids: &[String],
+) -> Result<std::collections::HashMap<String, String>> {
+    let mut found = std::collections::HashMap::new();
+    if uids.is_empty() {
+        return Ok(found);
+    }
+    let mut stmt = conn.prepare_cached(
+        "SELECT m.thread_id, b.calendar FROM bodies b \
+         JOIN messages m ON m.account_id = b.account_id AND m.id = b.message_id \
+         WHERE b.account_id = ?1 AND b.calendar LIKE '%METHOD:REQUEST%' \
+         ORDER BY m.rowid DESC",
+    )?;
+    let rows = stmt.query_map(params![account_id], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    for row in rows {
+        let (thread, ics) = row?;
+        // A line over 75 octets is folded: the next one starts with a space.
+        let ics = ics.replace("\r\n ", "").replace("\n ", "");
+        for line in ics.lines() {
+            let Some(rest) = line.strip_prefix("UID") else {
+                continue;
+            };
+            let value = match rest.chars().next() {
+                Some(':') => &rest[1..],
+                Some(';') => rest.split_once(':').map_or("", |(_, value)| value),
+                _ => continue,
+            };
+            let uid = value.trim().to_lowercase();
+            if uids.iter().any(|wanted| wanted.to_lowercase() == uid) {
+                found.entry(uid).or_insert_with(|| thread.clone());
+            }
+        }
+    }
+    Ok(found)
+}
+
 /// Records the version of an event that just arrived. A version at least as
 /// new as the stored one replaces it; an older one changes nothing, which
 /// is what happens when the user opens the first invitation again after an
