@@ -14153,460 +14153,477 @@ msgstr "{hours} ω. {minutes} λ."
 msgid "Open Map"
 msgstr "Άνοιγμα χάρτη"
 
-#: client/src/render/cards.rs:440 client/src/render/cards.rs:819
+#: client/src/render/cards.rs:448 client/src/render/cards.rs:827
 msgid "was {value}"
 msgstr "ήταν {value}"
 
-#: client/src/render/cards.rs:499
+#: client/src/render/cards.rs:507
 msgid "{city} time"
 msgstr "Ώρα {city}"
 
-#: client/src/render/cards.rs:500
+#: client/src/render/cards.rs:508
 msgid "{code} time"
 msgstr "Ώρα {code}"
 
-#: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
+#: client/src/render/cards.rs:534 client/src/render/cards.rs:1219
 msgid "Direct"
 msgstr "Απευθείας"
 
-#: client/src/render/cards.rs:548
+#: client/src/render/cards.rs:556
 msgid "Confirmed"
 msgstr "Επιβεβαιώθηκε"
 
-#: client/src/render/cards.rs:549
+#: client/src/render/cards.rs:557
 msgid "Pending"
 msgstr "Σε εκκρεμότητα"
 
-#: client/src/render/cards.rs:562
+#: client/src/render/cards.rs:570
 msgid "Cancelled on {date}."
 msgstr "Ακυρώθηκε στις {date}."
 
-#: client/src/render/cards.rs:580
+#: client/src/render/cards.rs:588
 msgid "Changed on {date}"
 msgstr "Άλλαξε στις {date}"
 
-#: client/src/render/cards.rs:595 client/src/render/cards.rs:596
+#: client/src/render/cards.rs:603 client/src/render/cards.rs:604
 msgid "Hotel booking"
 msgstr "Κράτηση ξενοδοχείου"
 
-#: client/src/render/cards.rs:610
+#: client/src/render/cards.rs:618
 msgid "The nights below are free again."
 msgstr "Οι νύχτες παρακάτω είναι πάλι ελεύθερες."
 
-#: client/src/render/cards.rs:652
+#: client/src/render/cards.rs:660
 msgid "Check-in"
 msgstr "Άφιξη"
 
-#: client/src/render/cards.rs:654
+#: client/src/render/cards.rs:662
 msgid "from {time}"
 msgstr "από {time}"
 
-#: client/src/render/cards.rs:664
+#: client/src/render/cards.rs:672
 msgid "Check-out"
 msgstr "Αναχώρηση"
 
-#: client/src/render/cards.rs:666
+#: client/src/render/cards.rs:674
 msgid "until {time}"
 msgstr "έως {time}"
 
-#: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1588
 msgid "Confirmation"
 msgstr "Επιβεβαίωση"
 
-#: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1588
 msgid "Copy confirmation number"
 msgstr "Αντιγραφή αριθμού επιβεβαίωσης"
 
-#: client/src/render/cards.rs:692
+#: client/src/render/cards.rs:700
 msgid "Room"
 msgstr "Δωμάτιο"
 
-#: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
-#: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
+#: client/src/render/cards.rs:714 client/src/render/cards.rs:1468
+#: client/src/render/cards.rs:1610 client/src/render/cards.rs:1678
 msgid "Directions"
 msgstr "Οδηγίες"
 
-#: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
-#: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
+#: client/src/render/cards.rs:721 client/src/render/cards.rs:1385
+#: client/src/render/cards.rs:1474 client/src/render/cards.rs:1617
 msgid "Manage Booking"
 msgstr "Διαχείριση κράτησης"
 
-#: client/src/render/cards.rs:744
+#: client/src/render/cards.rs:752
 msgid "Trip"
 msgstr "Ταξίδι"
 
-#: client/src/render/cards.rs:752 client/src/render/cards.rs:854
-#: client/src/render/cards.rs:1482
+#: client/src/render/cards.rs:760 client/src/render/cards.rs:862
+#: client/src/render/cards.rs:1531
 msgid "Booking"
 msgstr "Κράτηση"
 
-#: client/src/render/cards.rs:754 client/src/render/cards.rs:854
-#: client/src/render/cards.rs:1482
+#: client/src/render/cards.rs:762 client/src/render/cards.rs:862
+#: client/src/render/cards.rs:1531
 msgid "Copy booking code"
 msgstr "Αντιγραφή κωδικού κράτησης"
 
-#: client/src/render/cards.rs:791
+#: client/src/render/cards.rs:799
 msgid "Outbound"
 msgstr "Μετάβαση"
 
-#: client/src/render/cards.rs:793
+#: client/src/render/cards.rs:801
 msgid "Return"
 msgstr "Επιστροφή"
 
-#: client/src/render/cards.rs:796
+#: client/src/render/cards.rs:804
 msgid "Flight {number}"
 msgstr "Πτήση {number}"
 
-#: client/src/render/cards.rs:810
+#: client/src/render/cards.rs:818
 msgid "Terminal {terminal}"
 msgstr "Τερματικός σταθμός {terminal}"
 
-#: client/src/render/cards.rs:813
+#: client/src/render/cards.rs:821
 msgid "Gate {gate}"
 msgstr "Πύλη {gate}"
 
-#: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
+#: client/src/render/cards.rs:835 client/src/render/cards.rs:1304
 msgid "Seat {seat}"
 msgstr "Θέση {seat}"
 
-#: client/src/render/cards.rs:841
+#: client/src/render/cards.rs:849
 msgid "Terminal"
 msgstr "Τερματικός σταθμός"
 
-#: client/src/render/cards.rs:844
+#: client/src/render/cards.rs:852
 msgid "Gate"
 msgstr "Πύλη"
 
-#: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
+#: client/src/render/cards.rs:857 client/src/render/cards.rs:1363
 msgid "Seat"
 msgstr "Θέση"
 
-#: client/src/render/cards.rs:866
+#: client/src/render/cards.rs:874
 msgid "Check In"
 msgstr "Check-in"
 
-#: client/src/render/cards.rs:913
+#: client/src/render/cards.rs:921
 msgid "Adds both flights"
 msgstr "Προσθέτει και τις δύο πτήσεις"
 
-#: client/src/render/cards.rs:917
+#: client/src/render/cards.rs:925
 msgid "Check-in is open"
 msgstr "Το check-in είναι ανοιχτό"
 
-#: client/src/render/cards.rs:923
+#: client/src/render/cards.rs:931
 msgid "Check-in opens by {when}"
 msgstr "Το check-in ανοίγει το αργότερο {when}"
 
-#: client/src/render/cards.rs:946
+#: client/src/render/cards.rs:954
 msgid "Ordered"
 msgstr "Παραγγέλθηκε"
 
-#: client/src/render/cards.rs:947
+#: client/src/render/cards.rs:955
 msgid "Shipped"
 msgstr "Απεστάλη"
 
-#: client/src/render/cards.rs:948
+#: client/src/render/cards.rs:956
 msgid "Out for delivery"
 msgstr "Σε παράδοση"
 
-#: client/src/render/cards.rs:949
+#: client/src/render/cards.rs:957
 msgid "Ready for pickup"
 msgstr "Έτοιμο για παραλαβή"
 
-#: client/src/render/cards.rs:1053
+#: client/src/render/cards.rs:970
+msgid "Today, {time}"
+msgstr "Σήμερα, {time}"
+
+#: client/src/render/cards.rs:1082
 msgid "Placed {date}"
 msgstr "Έγινε στις {date}"
 
-#: client/src/render/cards.rs:1089
+#: client/src/render/cards.rs:1118
 msgid "Qty {count}"
 msgstr "Ποσότητα {count}"
 
-#: client/src/render/cards.rs:1131
+#: client/src/render/cards.rs:1162
 msgid "Track Parcel"
 msgstr "Παρακολούθηση δέματος"
 
-#: client/src/render/cards.rs:1139
+#: client/src/render/cards.rs:1168
 msgid "View Order"
 msgstr "Προβολή παραγγελίας"
 
-#: client/src/render/cards.rs:1170
+#: client/src/render/cards.rs:1199
 msgid "Platform {platform}"
 msgstr "Αποβάθρα {platform}"
 
-#: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
+#: client/src/render/cards.rs:1282 client/src/render/cards.rs:1366
 msgid "Copy ticket code"
 msgstr "Αντιγραφή κωδικού εισιτηρίου"
 
-#: client/src/render/cards.rs:1254
+#: client/src/render/cards.rs:1295
 msgid "Leg {number}"
 msgstr "Σκέλος {number}"
 
-#: client/src/render/cards.rs:1260
+#: client/src/render/cards.rs:1301
 msgid "Coach {coach}"
 msgstr "Βαγόνι {coach}"
 
-#: client/src/render/cards.rs:1279
+#: client/src/render/cards.rs:1320
 msgid "Change at {station}"
 msgstr "Αλλαγή στο {station}"
 
-#: client/src/render/cards.rs:1285
+#: client/src/render/cards.rs:1326
 msgid "platform {from} to {to}"
 msgstr "αποβάθρα {from} προς {to}"
 
-#: client/src/render/cards.rs:1319
+#: client/src/render/cards.rs:1360
 msgid "Coach"
 msgstr "Βαγόνι"
 
-#: client/src/render/cards.rs:1349
+#: client/src/render/cards.rs:1389
 msgid "Adds both trains"
 msgstr "Προσθέτει και τα δύο τρένα"
 
-#: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
+#: client/src/render/cards.rs:1432 client/src/render/cards.rs:1526
 msgid "Pick-up"
 msgstr "Παραλαβή"
 
-#: client/src/render/cards.rs:1404
+#: client/src/render/cards.rs:1435
+msgid "From {time}"
+msgstr "Από {time}"
+
+#: client/src/render/cards.rs:1445
 msgid "Drop-off"
 msgstr "Επιστροφή"
 
-#: client/src/render/cards.rs:1409
+#: client/src/render/cards.rs:1448
+msgid "By {time}"
+msgstr "Έως {time}"
+
+#: client/src/render/cards.rs:1454
 msgid "Copy reservation code"
 msgstr "Αντιγραφή κωδικού κράτησης"
 
-#: client/src/render/cards.rs:1409
+#: client/src/render/cards.rs:1454
 msgid "Reservation"
 msgstr "Κράτηση"
 
-#: client/src/render/cards.rs:1412
+#: client/src/render/cards.rs:1457
 msgid "Car"
 msgstr "Αυτοκίνητο"
 
-#: client/src/render/cards.rs:1495
+#: client/src/render/cards.rs:1494
+msgid "Booked"
+msgstr "Κρατήθηκε"
+
+#: client/src/render/cards.rs:1544
 msgid "The drop-off time is an estimate"
 msgstr "Η ώρα άφιξης είναι μόνο εκτίμηση"
 
-#: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
-#: client/src/render/cards.rs:1979
+#: client/src/render/cards.rs:1572 client/src/render/cards.rs:1720
+#: client/src/render/cards.rs:2020
 msgid "Time"
 msgstr "Ώρα"
 
-#: client/src/render/cards.rs:1527
+#: client/src/render/cards.rs:1576
 msgid "Party"
 msgstr "Άτομα"
 
-#: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
+#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1686
 msgid "Tickets"
 msgstr "Εισιτήρια"
 
-#: client/src/render/cards.rs:1610
+#: client/src/render/cards.rs:1657
 msgid "Section"
 msgstr "Τμήμα"
 
-#: client/src/render/cards.rs:1613
+#: client/src/render/cards.rs:1660
 msgid "Row"
 msgstr "Σειρά"
 
-#: client/src/render/cards.rs:1616
+#: client/src/render/cards.rs:1663
 msgid "Seats"
 msgstr "Θέσεις"
 
-#: client/src/render/cards.rs:1619
+#: client/src/render/cards.rs:1666
 msgid "Copy order number"
 msgstr "Αντιγραφή αριθμού παραγγελίας"
 
-#: client/src/render/cards.rs:1674
+#: client/src/render/cards.rs:1721
 msgid "With"
 msgstr "Με"
 
-#: client/src/render/cards.rs:1683
+#: client/src/render/cards.rs:1730
 msgid "Copy reference"
 msgstr "Αντιγραφή αναφοράς"
 
-#: client/src/render/cards.rs:1683
+#: client/src/render/cards.rs:1730
 msgid "Reference"
 msgstr "Αναφορά"
 
-#: client/src/render/cards.rs:1705
+#: client/src/render/cards.rs:1752
 msgid "Due today"
 msgstr "Λήγει σήμερα"
 
-#: client/src/render/cards.rs:1710
+#: client/src/render/cards.rs:1757
 msgid "Overdue"
 msgstr "Εκπρόθεσμο"
 
-#: client/src/render/cards.rs:1715
+#: client/src/render/cards.rs:1762
 msgid "Invoice {number}"
 msgstr "Τιμολόγιο {number}"
 
-#: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
+#: client/src/render/cards.rs:1763 client/src/render/cards.rs:1797
 msgid "Invoice"
 msgstr "Τιμολόγιο"
 
-#: client/src/render/cards.rs:1727
+#: client/src/render/cards.rs:1774
 msgid "Paid."
 msgstr "Πληρώθηκε."
 
-#: client/src/render/cards.rs:1728
+#: client/src/render/cards.rs:1775
 msgid "Nothing left to do."
 msgstr "Δεν μένει τίποτα να γίνει."
 
-#: client/src/render/cards.rs:1732
+#: client/src/render/cards.rs:1779
 msgid "Amount"
 msgstr "Ποσό"
 
-#: client/src/render/cards.rs:1739
+#: client/src/render/cards.rs:1786
 msgid "Paid by"
 msgstr "Πληρώθηκε στις"
 
-#: client/src/render/cards.rs:1741
+#: client/src/render/cards.rs:1788
 msgid "Due"
 msgstr "Λήξη"
 
-#: client/src/render/cards.rs:1750
+#: client/src/render/cards.rs:1797
 msgid "Copy invoice number"
 msgstr "Αντιγραφή αριθμού τιμολογίου"
 
-#: client/src/render/cards.rs:1756
+#: client/src/render/cards.rs:1803
 msgid "Pay"
 msgstr "Πληρωμή"
 
-#: client/src/render/cards.rs:1801
+#: client/src/render/cards.rs:1848
 msgid "Subscription · Free trial"
 msgstr "Συνδρομή · Δωρεάν δοκιμή"
 
-#: client/src/render/cards.rs:1812
+#: client/src/render/cards.rs:1859
 msgid "Cancel before {date}"
 msgstr "Ακυρώστε πριν από τις {date}"
 
-#: client/src/render/cards.rs:1813
+#: client/src/render/cards.rs:1860
 msgid "to avoid the first charge."
 msgstr "για να αποφύγετε την πρώτη χρέωση."
 
-#: client/src/render/cards.rs:1820
+#: client/src/render/cards.rs:1867
 msgid "After the trial"
 msgstr "Μετά τη δοκιμή"
 
-#: client/src/render/cards.rs:1822
+#: client/src/render/cards.rs:1869
 msgid "Price"
 msgstr "Τιμή"
 
-#: client/src/render/cards.rs:1831
+#: client/src/render/cards.rs:1878
 msgid "Trial ends"
 msgstr "Λήξη δοκιμής"
 
-#: client/src/render/cards.rs:1833
+#: client/src/render/cards.rs:1880
 msgid "Renews"
 msgstr "Ανανεώνεται"
 
-#: client/src/render/cards.rs:1843
+#: client/src/render/cards.rs:1890
 msgid "Manage Subscription"
 msgstr "Διαχείριση συνδρομής"
 
-#: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
+#: client/src/render/cards.rs:1918 client/src/render/cards.rs:2074
 msgid "Expired"
 msgstr "Έληξε"
 
-#: client/src/render/cards.rs:1875
+#: client/src/render/cards.rs:1922
 msgid "Valid for {minutes} min"
 msgstr "Ισχύει για {minutes} λ."
 
-#: client/src/render/cards.rs:1898
+#: client/src/render/cards.rs:1942
 msgid "Expired at {time}."
 msgstr "Έληξε στις {time}."
 
-#: client/src/render/cards.rs:1900
+#: client/src/render/cards.rs:1944
 msgid "Ask {service} for a new code."
 msgstr "Ζητήστε νέο κωδικό από {service}."
 
-#: client/src/render/cards.rs:1912
+#: client/src/render/cards.rs:1956
 msgid "Expired at {time}"
 msgstr "Έληξε στις {time}"
 
-#: client/src/render/cards.rs:1913
+#: client/src/render/cards.rs:1957
 msgid "Expires at {time}"
 msgstr "Λήγει στις {time}"
 
-#: client/src/render/cards.rs:1920
+#: client/src/render/cards.rs:1964
 msgid "Your code"
 msgstr "Ο κωδικός σας"
 
-#: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
+#: client/src/render/cards.rs:1976 client/src/render/cards.rs:2008
+#: client/src/render/cards.rs:2084
 msgid "Signed by {domain}"
 msgstr "Υπογραφή από {domain}"
 
-#: client/src/render/cards.rs:1969
+#: client/src/render/cards.rs:2010
 msgid "New device"
 msgstr "Νέα συσκευή"
 
-#: client/src/render/cards.rs:1973
+#: client/src/render/cards.rs:2014
 msgid "Device"
 msgstr "Συσκευή"
 
-#: client/src/render/cards.rs:1985
+#: client/src/render/cards.rs:2026
 msgid "Secure Account"
 msgstr "Ασφάλιση λογαριασμού"
 
-#: client/src/render/cards.rs:1992
+#: client/src/render/cards.rs:2033
 msgid "It Was Me"
 msgstr "Ήμουν εγώ"
 
-#: client/src/render/cards.rs:2001
+#: client/src/render/cards.rs:2042
 msgid "It Was Me hides this card."
 msgstr "Το «Ήμουν εγώ» κρύβει αυτήν την κάρτα."
 
-#: client/src/render/cards.rs:2009
+#: client/src/render/cards.rs:2050
 msgid "Reset your password"
 msgstr "Επαναφέρετε τον κωδικό σας"
 
-#: client/src/render/cards.rs:2010
+#: client/src/render/cards.rs:2051
 msgid "Reset Password"
 msgstr "Επαναφορά κωδικού"
 
-#: client/src/render/cards.rs:2014
+#: client/src/render/cards.rs:2055
 msgid "Confirm your address"
 msgstr "Επιβεβαιώστε τη διεύθυνσή σας"
 
-#: client/src/render/cards.rs:2015
+#: client/src/render/cards.rs:2056
 msgid "Confirm Address"
 msgstr "Επιβεβαίωση διεύθυνσης"
 
-#: client/src/render/cards.rs:2018
+#: client/src/render/cards.rs:2059
 msgid "Sign in with a link"
 msgstr "Σύνδεση με σύνδεσμο"
 
-#: client/src/render/cards.rs:2034
+#: client/src/render/cards.rs:2075
 msgid "Link valid"
 msgstr "Ο σύνδεσμος ισχύει"
 
-#: client/src/render/cards.rs:2052
+#: client/src/render/cards.rs:2089
 msgid "Link stops working"
 msgstr "Ο σύνδεσμος παύει να λειτουργεί"
 
-#: client/src/render/cards.rs:2056
+#: client/src/render/cards.rs:2093
 msgid "Opens {domain}"
 msgstr "Ανοίγει το {domain}"
 
-#: client/src/render/cards.rs:2057
+#: client/src/render/cards.rs:2094
 msgid "Ignore this mail if it was not you."
 msgstr "Αγνοήστε αυτό το μήνυμα αν δεν ήσασταν εσείς."
 
-#: client/src/render/cards.rs:2076
+#: client/src/render/cards.rs:2113
 msgid "Urgent"
 msgstr "Επείγον"
 
-#: client/src/render/cards.rs:2078
+#: client/src/render/cards.rs:2115
 msgid "Urgent mail."
 msgstr "Επείγον μήνυμα."
 
-#: client/src/render/cards.rs:2082
+#: client/src/render/cards.rs:2119
 msgid "Due by"
 msgstr "Προθεσμία"
 
-#: client/src/render/cards.rs:2091
+#: client/src/render/cards.rs:2128
 msgid "From today"
 msgstr "Από σήμερα"
 
-#: client/src/render/cards.rs:2143
+#: client/src/render/cards.rs:2180
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14614,7 +14631,7 @@ msgstr ""
 "Το Penguin Mail δεν μπόρεσε να επιβεβαιώσει ότι αυτό προέρχεται από το "
 "{domain}, γι’ αυτό η κάρτα δεν έχει συνδέσμους."
 
-#: client/src/render/cards.rs:2163
+#: client/src/render/cards.rs:2200
 msgid "Cancelled, {card}"
 msgstr "Ακυρώθηκε, {card}"
 

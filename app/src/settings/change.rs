@@ -1974,6 +1974,7 @@ mod tests {
         let mut after = before.clone();
         after.threading = !before.threading;
         after.pull_to_refresh = !before.pull_to_refresh;
+        after.show_booking_cards = !before.show_booking_cards;
         after.smart_mailboxes[0].name = "Renamed".into();
         after.account_colors.insert("ann@example.com".into(), 2);
         after.vips.insert("bo@example.com".into(), "Bo".into());

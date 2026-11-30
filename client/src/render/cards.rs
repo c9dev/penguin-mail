@@ -2301,7 +2301,7 @@ const RULES: &str = "\
 .rt:not(.s26):not(.s24) .rl .i{width:15px;height:15px}\
 .rt.s26 .rl .i,.rt.s24 .rl .i{fill:none;stroke:currentColor;width:16px;height:16px}\
 .bleg{box-sizing:border-box;margin-bottom:10px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
-.bleg>.bl{margin-bottom:0}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
+.bleg>.bl{margin:0}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
 .bdet{margin:0 -16px;padding:6px 16px 7px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;line-height:16px;font-weight:500}\
 .bchg{position:relative;display:flex;justify-content:center;align-items:center;height:44px;margin:0}\
 .bchg::before{content:\"\";position:absolute;left:50%;top:0;bottom:0;border-left:2px dotted var(--l2)}\
@@ -2573,6 +2573,7 @@ mod tests {
                     name: "Rua 1".into(),
                     ..Default::default()
                 },
+                dropoff: None,
                 at: zoned.clone(),
             }),
             Kind::Table(Table {
