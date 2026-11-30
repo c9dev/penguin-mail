@@ -1,0 +1,34 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@cantinaverde.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of hello@cantinaverde.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=hello@cantinaverde.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=cantinaverde.example
+From: Hello <hello@cantinaverde.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Table for 4 on Saturday
+Date: Mon, 05 Oct 2026 11:00:00 +0100
+Message-ID: <table@cantinaverde.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "FoodEstablishmentReservation",
+ "reservationNumber": "CV-204",
+ "partySize": 4,
+ "startTime": "2026-10-17T19:30:00+01:00",
+ "url": "https://cantinaverde.example/r/CV-204",
+ "reservationFor": {
+  "@type": "FoodEstablishment",
+  "name": "Cantina Verde",
+  "address": {
+   "@type": "PostalAddress",
+   "streetAddress": "Rua Verde 3",
+   "addressLocality": "Porto"
+  }
+ }
+}</script></body></html>
+--=_b1--

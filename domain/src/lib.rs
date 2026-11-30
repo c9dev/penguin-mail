@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::mailbox::keyword;
 use crate::translate::gettext;
 
+pub mod booking;
 pub mod calendar;
 pub mod category;
 pub mod contact;
@@ -532,6 +533,10 @@ pub struct ThreadSummary {
     /// metadata does not say whether a message has a calendar part.
     #[serde(default)]
     pub invitation: bool,
+    /// The newest booking of the thread, as a list row shows it. Boxed, so
+    /// a row with none pays one pointer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub booking: Option<Box<booking::Brief>>,
     /// A Send Later row: its preview says when it goes, so the row shows
     /// no date of its own.
     #[serde(default)]
@@ -675,6 +680,19 @@ pub struct Provenance {
     /// message says nothing either way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encrypted: Option<bool>,
+    /// What the receiving provider's own `Authentication-Results` header
+    /// said. `None` means a cache from before this was read; `Some` with
+    /// nothing in it means the message had no such header.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub authentication: Option<Authentication>,
+}
+
+/// The part of `Authentication-Results` that says who signed a message:
+/// the server that wrote the header and the domains whose DKIM passed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Authentication {
+    pub server: Option<String>,
+    pub dkim: Vec<String>,
 }
 
 impl Provenance {
@@ -688,6 +706,7 @@ impl Provenance {
             && self.signed_by.is_none()
             && self.encrypted.is_none()
             && self.delivered_to.is_none()
+            && self.authentication.is_none()
     }
 }
 

@@ -1,0 +1,29 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@cttexpresso.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of alerts@cttexpresso.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=alerts@cttexpresso.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=cttexpresso.example
+From: Alerts <alerts@cttexpresso.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Out for delivery
+Date: Wed, 14 Oct 2026 08:00:00 +0100
+Message-ID: <parcel-only@cttexpresso.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "ParcelDelivery",
+ "trackingNumber": "CT12345670",
+ "trackingUrl": "https://cttexpresso.example/t/CT12345670",
+ "provider": {
+  "@type": "Organization",
+  "name": "CTT Expresso"
+ },
+ "expectedArrivalUntil": "2026-10-14T18:00:00+01:00",
+ "deliveryStatus": "OutForDelivery"
+}</script></body></html>
+--=_b1--

@@ -9,6 +9,7 @@ use gtk::subclass::prelude::*;
 use gtk::{glib, pango};
 use mailrs_domain::{FlagColor, ThreadSummary};
 
+use mailrs_client::booking_words;
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
 use mailrs_domain::translate::{fill, gettext};
 
@@ -44,6 +45,11 @@ mod imp {
         /// The calendar mark beside the subject, on while an open message
         /// of the thread carried a live invitation.
         pub invite: OnceCell<gtk::Image>,
+        /// The mark of a booking beside the subject: a bed, a plane, a
+        /// parcel. It takes the invitation mark's place.
+        pub booking: OnceCell<gtk::Image>,
+        /// The booking's key facts, the first line of the preview.
+        pub facts: OnceCell<gtk::Label>,
         /// Opens the row's menu: at a point for a click, over the whole
         /// row for a key.
         pub menu: RefCell<Option<super::OpenMenu>>,
@@ -163,12 +169,16 @@ mod imp {
             let invite = marker("x-office-calendar-symbolic");
             invite.add_css_class("invite");
             invite.set_tooltip_text(Some(&gettext("Invitation")));
+            let booking = marker("penguin-mail-plane-symbolic");
+            booking.add_css_class("booking");
+            booking.set_visible(false);
             let count = gtk::Label::builder()
                 .css_classes(["count"])
                 .valign(gtk::Align::Center)
                 .build();
             middle.append(&subject);
             middle.append(&invite);
+            middle.append(&booking);
             middle.append(&count);
 
             let snippet = text_label("snippet");
@@ -176,6 +186,8 @@ mod imp {
             snippet.set_wrap_mode(pango::WrapMode::WordChar);
             snippet.set_lines(2);
             snippet.set_yalign(0.0);
+            let facts = text_label("facts");
+            facts.set_visible(false);
             let note = text_label("snippet");
             note.add_css_class("held-note");
             note.set_wrap(true);
@@ -185,6 +197,7 @@ mod imp {
 
             content.append(&top);
             content.append(&middle);
+            content.append(&facts);
             content.append(&snippet);
             content.append(&note);
             row.append(&dot);
@@ -202,6 +215,8 @@ mod imp {
             let _ = self.date.set(date);
             let _ = self.subject.set(subject);
             let _ = self.invite.set(invite);
+            let _ = self.booking.set(booking);
+            let _ = self.facts.set(facts);
             let _ = self.count.set(count);
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
@@ -336,6 +351,17 @@ fn spoken(unread: bool, invitation: bool, sender: &str, subject: &str, snippet: 
     )
 }
 
+/// `described` with the booking's kind and facts ahead of it.
+fn with_booking(thread: &ThreadSummary, described: String) -> String {
+    match thread.booking.as_deref() {
+        Some(brief) => format!(
+            "{}, {described}",
+            booking_words::spoken_lead(brief, Local::now().date_naive())
+        ),
+        None => described,
+    }
+}
+
 /// What opens a row's menu, at the point a click landed on, or over the
 /// whole row for `None`.
 pub type OpenMenu = Rc<dyn Fn(Option<(f64, f64)>)>;
@@ -401,15 +427,21 @@ impl ThreadRow {
         } else {
             lines.count()
         };
+        // The booking's facts take one of the preview's lines, as the
+        // mockup draws, and show even when the preview is off.
+        let count = count.saturating_sub(i32::from(thread.booking.is_some()));
         snippet.set_lines(count.max(1));
         snippet.set_visible(count > 0 && !thread.snippet.trim().is_empty());
         if count == 0 {
-            self.set_spoken(&spoken(
-                thread.unread,
-                thread.invitation,
-                &thread.from,
-                &thread.subject,
-                "",
+            self.set_spoken(&with_booking(
+                thread,
+                spoken(
+                    thread.unread,
+                    thread.invitation,
+                    &thread.from,
+                    &thread.subject,
+                    "",
+                ),
             ));
         }
     }
@@ -506,10 +538,20 @@ impl ThreadRow {
             .get()
             .expect("mute mark exists")
             .set_visible(thread.muted);
+        let brief = thread.booking.as_deref();
         imp.invite
             .get()
             .expect("invitation mark exists")
-            .set_visible(thread.invitation);
+            .set_visible(thread.invitation && brief.is_none());
+        let mark = imp.booking.get().expect("booking mark exists");
+        mark.set_visible(brief.is_some());
+        let facts = get(&imp.facts);
+        facts.set_visible(brief.is_some() && !thread.held);
+        if let Some(brief) = brief {
+            mark.set_icon_name(Some(booking_words::icon(brief.tag)));
+            mark.set_tooltip_text(Some(&booking_words::kind_name(brief.tag)));
+            facts.set_label(&booking_words::fact_line(brief, Local::now().date_naive()));
+        }
         let account = imp.account.get().expect("account dot exists");
         account.set_visible(show_account);
         let wanted =
@@ -527,12 +569,15 @@ impl ThreadRow {
             ),
             false => thread.snippet.clone(),
         };
-        let described = spoken(
-            thread.unread,
-            thread.invitation,
-            &thread.from,
-            &thread.subject,
-            &snippet,
+        let described = with_booking(
+            thread,
+            spoken(
+                thread.unread,
+                thread.invitation,
+                &thread.from,
+                &thread.subject,
+                &snippet,
+            ),
         );
         self.set_spoken(&described);
     }
@@ -630,6 +675,39 @@ pub(crate) fn check_appearance() {
             )
         );
     }
+    // A booking row: its mark replaces the invitation's, its facts head the
+    // preview and take one of the preview's lines.
+    let booked = ThreadSummary {
+        invitation: true,
+        booking: Some(Box::new(mailrs_domain::booking::Brief {
+            tag: mailrs_domain::booking::Tag::Stay,
+            cancelled: false,
+            gist: mailrs_domain::booking::Gist::Stay {
+                from: mailrs_domain::booking::Day(20_000),
+                to: Some(mailrs_domain::booking::Day(20_003)),
+            },
+        })),
+        snippet: "Your reference is K7QX2M.".into(),
+        ..Default::default()
+    };
+    row.bind(&booked, false, false, Avatar::Hidden);
+    row.set_appearance(&booked, PreviewLines::Two, false, false);
+    let imp = row.imp();
+    assert!(imp.booking.get().unwrap().is_visible());
+    assert!(!imp.invite.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().label().contains("3 nights"));
+    assert_eq!(imp.snippet.get().unwrap().lines(), 1);
+    row.set_appearance(&booked, PreviewLines::One, false, false);
+    assert!(!imp.snippet.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().is_visible());
+    assert!(
+        item.accessible_label().starts_with("Stay, "),
+        "the row says its kind first"
+    );
+    row.bind(&thread, false, false, Avatar::Hidden);
+    assert!(!imp.booking.get().unwrap().is_visible());
+    assert!(!imp.facts.get().unwrap().is_visible());
     for unread in [false, true] {
         thread.unread = unread;
         for bold_unread in [false, true] {

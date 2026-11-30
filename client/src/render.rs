@@ -1976,6 +1976,7 @@ mod tests {
                 mailed_by: Some("bounce.example.net".into()),
                 signed_by: Some("example.net".into()),
                 encrypted: Some(true),
+                authentication: None,
             },
             ..Default::default()
         };

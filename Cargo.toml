@@ -51,6 +51,10 @@ dirs = "7.0.0"
 encodify = "1.0.2"
 encoding_rs = "0.8.42"
 futures = "0.3.34"
+# A `.pkpass` is a zip of a few small files; mime reads its `pass.json`
+# through the central directory and inflates it with this. async-compression
+# already brings the crate.
+flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
 # `gettext-system` links the C library the desktop already ships, so the
 # app and the desktop read the same catalogues.
 gettext-rs = { version = "0.8.0", features = ["gettext-system"] }

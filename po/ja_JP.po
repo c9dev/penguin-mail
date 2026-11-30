@@ -4140,7 +4140,7 @@ msgstr "ルール"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "このコンピューター上で、Penguin Mail の起動中に実行"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "サーバー上"
 
@@ -11362,39 +11362,39 @@ msgstr "メッセージを並べ替える"
 msgid "This list can't be sorted"
 msgstr "このリストは並べ替えできません"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:421
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:421
 msgid "Muted"
 msgstr "ミュート中"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "招待"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "未読の招待、{sender}、{subject}、{snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "未読、{sender}、{subject}、{snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "招待、{sender}、{subject}、{snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}、{subject}、{snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:479
 msgid "Unknown sender"
 msgstr "不明な送信者"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:567
 msgid "On the server, {lines}"
 msgstr "サーバー上、{lines}"
 
@@ -13023,6 +13023,135 @@ msgid ""
 msgstr ""
 "リリースの署名の検証にはgpgvまたはgpgが必要ですが、どちらもインストールされて"
 "いません。"
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "宿泊"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "フライト"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "移動"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "レンタカー"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "配車"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "席の予約"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "チケット"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "予約"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "請求書"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "定期購読"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "ワンタイムコード"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "サインイン通知"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "アカウントのリンク"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "期限"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%Y年%-m月%-d日（%a）"
+
+#: client/src/booking_words.rs:84
+msgid "%a %-d"
+msgstr "%-d日（%a）"
+
+#: client/src/booking_words.rs:89
+msgid "{from} to {to}"
+msgstr "{from}から{to}"
+
+#: client/src/booking_words.rs:109
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count}泊"
+
+#: client/src/booking_words.rs:142
+msgid "back {day}"
+msgstr "復路 {day}"
+
+#: client/src/booking_words.rs:157
+msgid "Delivered"
+msgstr "配達済み"
+
+#: client/src/booking_words.rs:160
+msgid "today"
+msgstr "今日"
+
+#: client/src/booking_words.rs:161
+msgid "tomorrow"
+msgstr "明日"
+
+#: client/src/booking_words.rs:166
+msgid "by {time}"
+msgstr "{time}まで"
+
+#: client/src/booking_words.rs:167
+msgid "Arrives {when}"
+msgstr "{when}に到着"
+
+#: client/src/booking_words.rs:181
+msgid "Order #{number}"
+msgstr "注文 #{number}"
+
+#: client/src/booking_words.rs:196 client/src/booking_words.rs:218
+msgid "Due {date}"
+msgstr "期限 {date}"
+
+#: client/src/booking_words.rs:209
+msgid "Paid"
+msgstr "支払い済み"
+
+#: client/src/booking_words.rs:213
+msgid "{amount} due {date}"
+msgstr "{amount}（期限 {date}）"
+
+#: client/src/booking_words.rs:227
+msgid "Code {code}"
+msgstr "コード {code}"
+
+#: client/src/booking_words.rs:232
+msgid "New sign-in"
+msgstr "新しいサインイン"
+
+#: client/src/booking_words.rs:239
+msgid "Cancelled"
+msgstr "キャンセル済み"
+
+#: client/src/booking_words.rs:248
+msgid "{kind}, {facts}"
+msgstr "{kind}、{facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"

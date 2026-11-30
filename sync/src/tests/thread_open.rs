@@ -51,6 +51,8 @@ async fn bodies_are_fetched_once_then_served_from_the_cache() {
         text: Some("hello".into()),
         provenance: mailrs_domain::Provenance {
             delivered_to: Some(vec![]),
+            // Read from the message, so a message with no such header says so.
+            authentication: Some(Default::default()),
             ..Default::default()
         },
         ..Default::default()
