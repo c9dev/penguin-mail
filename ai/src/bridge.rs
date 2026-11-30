@@ -522,3 +522,21 @@ fn rpc_result(id: Value, result: Value) -> Value {
 fn rpc_error(id: Value, code: i64, message: &str) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
 }
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::transport;
+
+    #[tokio::test]
+    async fn a_peer_with_another_user_id_is_not_trusted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s.sock");
+        let listener = tokio::net::UnixListener::bind(&path).unwrap();
+        let client = tokio::net::UnixStream::connect(&path).await.unwrap();
+        let (server, _) = listener.accept().await.unwrap();
+        let me = transport::owner(&path).unwrap();
+        assert!(transport::trusted(&server, me));
+        assert!(!transport::trusted(&server, me.wrapping_add(1)));
+        drop(client);
+    }
+}
