@@ -14,8 +14,9 @@ use serde_json::{Value, json};
 use super::mcp::McpServer;
 
 use super::{
-    Choice, ColorScheme, ComposeFormat, Feature, MAX_ROUNDS, MIN_ROUNDS, MarkRead, PreviewLines,
-    ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use, WebSearch,
+    Choice, ColorScheme, ComposeFormat, Feature, ListDensity, ListLayout, MAX_ROUNDS, MIN_ROUNDS,
+    MarkRead, PreviewLines, ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use,
+    WebSearch,
 };
 
 /// One named change to the preferences.
@@ -28,6 +29,8 @@ pub enum Change {
     RemoteImages(RemoteImages),
     TextSize(TextSize),
     PreviewLines(PreviewLines),
+    ListDensity(ListDensity),
+    ListLayout(ListLayout),
     BoldUnread(bool),
     BoldSenders(bool),
     ShowAvatars(bool),
@@ -323,6 +326,8 @@ impl Change {
             Change::RemoteImages(when) => settings.remote_images = when,
             Change::TextSize(size) => settings.text_size = size,
             Change::PreviewLines(lines) => settings.preview_lines = lines,
+            Change::ListDensity(density) => settings.list_density = density,
+            Change::ListLayout(layout) => settings.list_layout = layout,
             Change::BoldUnread(on) => settings.bold_unread = on,
             Change::BoldSenders(on) => settings.bold_senders = on,
             Change::ShowAvatars(on) => settings.show_avatars = on,
@@ -709,6 +714,8 @@ settable! {
         RemoteImages => remote_images,
         TextSize => text_size,
         PreviewLines => preview_lines,
+        ListDensity => list_density,
+        ListLayout => list_layout,
         BoldUnread => bold_unread,
         BoldSenders => bold_senders,
         ShowAvatars => show_avatars,
@@ -847,6 +854,8 @@ pub enum Effect {
     RowColors,
     /// Preview length and unread weight, without fetching the list again.
     RowAppearance,
+    /// Whether the list and the conversation sit side by side or one at a time.
+    MailLayout,
     /// A smart mailbox's conditions, which the one on screen holds a copy of.
     SmartMailboxes,
     /// Who counts as a VIP, which the open conversation marks.
@@ -883,12 +892,13 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 18] = [
+    pub const ALL: [Effect; 19] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Accounts,
         Effect::RowColors,
         Effect::RowAppearance,
+        Effect::MailLayout,
         Effect::SmartMailboxes,
         Effect::Vips,
         Effect::FollowUps,
@@ -980,6 +990,8 @@ impl Effects {
             remote_images,
             text_size,
             preview_lines,
+            list_density,
+            list_layout,
             bold_unread,
             bold_senders,
             show_avatars,
@@ -1153,10 +1165,12 @@ impl Effects {
                 Effect::RowColors => colors_changed,
                 Effect::RowAppearance => {
                     *preview_lines != before.preview_lines
+                        || *list_density != before.list_density
                         || *bold_unread != before.bold_unread
                         || *bold_senders != before.bold_senders
                         || *show_avatars != before.show_avatars
                 }
+                Effect::MailLayout => *list_layout != before.list_layout,
                 Effect::SmartMailboxes => smart_changed,
                 Effect::Vips => vips_changed,
                 Effect::FollowUps => *suggest_follow_ups != before.suggest_follow_ups,
@@ -1219,6 +1233,34 @@ mod tests {
             assert_eq!(
                 Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
                 vec![Effect::RowAppearance]
+            );
+        }
+    }
+
+    #[test]
+    fn list_density_and_layout_persist_and_default_to_todays_list() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{ListDensity, ListLayout, Settings};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.list_density, ListDensity::Comfortable);
+        assert_eq!(before.list_layout, ListLayout::Columns);
+        for (change, effect) in [
+            (
+                Change::ListDensity(ListDensity::Compact),
+                Effect::RowAppearance,
+            ),
+            (
+                Change::ListLayout(ListLayout::FullWidth),
+                Effect::MailLayout,
+            ),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![effect]
             );
         }
     }
@@ -1966,6 +2008,7 @@ mod tests {
         after.ai.provider = AiProvider::Local;
         after.text_size = TextSize::Small;
         after.bold_unread = false;
+        after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
         after.language = "pt_PT".into();
@@ -2116,6 +2159,7 @@ mod tests {
             Change::Threading(false),
             Change::PullToRefresh(true),
             Change::BoldUnread(false),
+            Change::ListLayout(crate::settings::ListLayout::FullWidth),
             Change::AccountName {
                 email: "ann@example.com".into(),
                 name: "Ann".into(),
