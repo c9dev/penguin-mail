@@ -863,6 +863,11 @@ impl Contacts {
                 details,
                 ..original.clone()
             };
+            // Greying the focused Save button and replacing the pane would
+            // leave GTK moving a focus that no longer has a widget.
+            if let Some(root) = b.root() {
+                root.set_focus(None::<&gtk::Widget>);
+            }
             b.set_sensitive(false);
             error_label.set_visible(false);
             let (weak, error_label, b) = (Rc::downgrade(&this), error_label.clone(), b.clone());
