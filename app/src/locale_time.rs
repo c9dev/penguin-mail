@@ -171,7 +171,8 @@ pub fn week_start_weekday() -> Weekday {
 
 /// Whether the system locale's own clock spells the hour in twelve-hour
 /// form, for `mailrs::clock_format` to fall back to where GNOME's
-/// `clock-format` schema is missing.
+/// `clock-format` key does not apply: no schema, or a desktop that is not
+/// GNOME and has not set it.
 pub fn prefers_12_hour() -> bool {
     PREFERS_12_HOUR.with(|cell| {
         cell.get().unwrap_or_else(|| {
