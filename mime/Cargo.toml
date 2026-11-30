@@ -12,5 +12,7 @@ mailrs-domain.workspace = true
 base64.workspace = true
 encodify.workspace = true
 encoding_rs.workspace = true
+flate2.workspace = true
 html5ever.workspace = true
 mail-parser.workspace = true
+serde_json.workspace = true

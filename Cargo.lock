@@ -2857,6 +2857,7 @@ dependencies = [
  "gettext-rs",
  "iana-time-zone",
  "icalendar",
+ "psl",
  "rrule",
  "serde",
  "serde_json",
@@ -2959,9 +2960,11 @@ dependencies = [
  "base64 0.23.1",
  "encodify",
  "encoding_rs",
+ "flate2",
  "html5ever",
  "mail-parser 1.0.1",
  "mailrs-domain",
+ "serde_json",
 ]
 
 [[package]]

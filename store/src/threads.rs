@@ -1039,7 +1039,12 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                                WHERE im.account_id = t.account_id AND im.thread_id = t.id \
                                AND i.cancelled = 0), \
                        (SELECT MAX(pm.id) FROM messages pm WHERE pm.account_id = t.account_id \
-                        AND pm.thread_id = t.id AND pm.date = t.last_message_at)";
+                        AND pm.thread_id = t.id AND pm.date = t.last_message_at), \
+                       (SELECT b.brief FROM messages bm CROSS JOIN booking_messages x \
+                               ON x.account_id = bm.account_id AND x.message_id = bm.id \
+                               CROSS JOIN bookings b ON b.id = x.booking_id \
+                        WHERE bm.account_id = t.account_id AND bm.thread_id = t.id AND b.hidden = 0 \
+                        ORDER BY b.version_at DESC LIMIT 1)";
 
 fn flag_color(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<FlagColor>> {
     Ok(row
@@ -1065,6 +1070,7 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
+        booking: row.get::<_, Option<String>>(15)?.as_deref().and_then(crate::bookings::brief_of),
         scheduled: false,
         held: false,
         recipient: None,
@@ -1122,7 +1128,7 @@ pub fn decorate_rows(
                 let row = row?;
                 decorated.insert(
                     row.message_id.unwrap_or(row.id),
-                    (row.flag_color, row.invitation),
+                    (row.flag_color, row.invitation, row.booking),
                 );
             }
         }
@@ -1130,11 +1136,12 @@ pub fn decorate_rows(
             .iter_mut()
             .filter(|r| r.account_id == account_id && r.message_id.is_some() == messages)
         {
-            if let Some(&(color, invitation)) =
+            if let Some((color, invitation, booking)) =
                 decorated.get(row.message_id.as_ref().unwrap_or(&row.id))
             {
-                row.flag_color = color;
-                row.invitation = invitation;
+                row.flag_color = *color;
+                row.invitation = *invitation;
+                row.booking = booking.clone();
             }
         }
     }
@@ -1239,7 +1246,11 @@ const MESSAGE_COLUMNS: &str = "m.account_id, m.thread_id, m.id, m.date, m.subjec
      EXISTS (SELECT 1 FROM message_keywords z WHERE z.account_id = m.account_id AND z.message_id = m.id \
              AND z.keyword = '$muted'), \
      EXISTS (SELECT 1 FROM invitations i WHERE i.account_id = m.account_id \
-             AND i.message_id = m.id AND i.cancelled = 0)";
+             AND i.message_id = m.id AND i.cancelled = 0), \
+     NULL, \
+     (SELECT b.brief FROM booking_messages x CROSS JOIN bookings b ON b.id = x.booking_id \
+      WHERE x.account_id = m.account_id AND x.message_id = m.id AND b.hidden = 0 \
+      ORDER BY b.version_at DESC LIMIT 1)";
 
 fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
     Ok(ThreadSummary {
@@ -1259,6 +1270,7 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
+        booking: row.get::<_, Option<String>>(15)?.as_deref().and_then(crate::bookings::brief_of),
         scheduled: false,
         held: false,
         recipient: None,

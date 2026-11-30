@@ -7,7 +7,7 @@
 //! are what tells a real invoice from one that only looks like it came
 //! from the same company.
 
-use mailrs_domain::Provenance;
+use mailrs_domain::{Authentication, Provenance};
 
 /// Reads the three lines the details panel shows from a message's
 /// headers. `header` answers a header's first value, unfolded, or `None`.
@@ -20,7 +20,26 @@ pub fn provenance(header: impl Fn(&str) -> Option<String>) -> Provenance {
         mailed_by: mailed_by(header("Return-Path").as_deref(), &authentication),
         signed_by: signed_by(header("DKIM-Signature").as_deref(), &authentication),
         encrypted: encrypted(header("Received").as_deref()),
+        authentication: Some(authentication_of(&authentication)),
     }
+}
+
+/// The server that wrote an `Authentication-Results` header and the
+/// domains whose DKIM it says passed. A `dkim=fail` clause names no one,
+/// and a `header.d` only counts inside the clause that says `dkim=pass`.
+fn authentication_of(header: &str) -> Authentication {
+    let mut clauses = header.split(';');
+    let server = clauses
+        .next()
+        .and_then(|id| id.split_whitespace().next())
+        .map(str::to_ascii_lowercase)
+        .filter(|id| !id.is_empty() && !id.contains('='));
+    let dkim = clauses
+        .filter(|clause| clause.trim_start().starts_with("dkim=pass"))
+        .filter_map(|clause| value_after(clause, "header.d="))
+        .map(|domain| domain.to_ascii_lowercase())
+        .collect();
+    Authentication { server, dkim }
 }
 
 /// The domain that handed the message over. The envelope sender says it
@@ -89,6 +108,19 @@ fn value_after(header: &str, key: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_dkim_pass_clause_names_a_signer() {
+        let header = "mx.google.com;\n dkim=pass header.i=@tap.pt header.s=s1 header.d=tap.pt;\n \
+                      dkim=fail header.d=other.example; spf=pass smtp.mailfrom=a@b.example";
+        let auth = authentication_of(header);
+        assert_eq!(auth.server.as_deref(), Some("mx.google.com"));
+        assert_eq!(auth.dkim, ["tap.pt"]);
+        let failed = authentication_of("mx.google.com; dkim=fail header.d=tap.pt");
+        assert!(failed.dkim.is_empty());
+        let nothing = authentication_of("");
+        assert_eq!((nothing.server, nothing.dkim.len()), (None, 0));
+    }
 
     #[test]
     fn the_envelope_sender_names_who_mailed_it() {

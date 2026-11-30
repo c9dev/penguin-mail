@@ -1155,6 +1155,66 @@ CREATE TABLE IF NOT EXISTS contact_local_groups (
     PRIMARY KEY (account_id, resource, name)
 );
 "#,
+    // What mail says about a stay, a trip, an order, a bill or an account,
+    // read on this computer. One row per booking, keyed by its kind, the
+    // sender's domain and the sender's reference, so a later mail changes
+    // the one row. The body is the whole booking as JSON and nothing queries
+    // inside it; `brief` is the small part a list row reads. `booking_events`
+    // and `leg_status` wait for the calendar link and the flight status.
+    r#"
+CREATE TABLE bookings (
+    id           INTEGER PRIMARY KEY,
+    account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    kind         TEXT NOT NULL,
+    sender       TEXT NOT NULL,
+    reference    TEXT NOT NULL,
+    state        TEXT NOT NULL,
+    source       TEXT NOT NULL,
+    verified     INTEGER NOT NULL,
+    body         TEXT NOT NULL,
+    before       TEXT,
+    brief        TEXT NOT NULL,
+    starts_at    INTEGER,
+    ends_at      INTEGER,
+    version_at   INTEGER NOT NULL,
+    cancelled_at INTEGER,
+    hidden       INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (account_id, kind, sender, reference)
+);
+CREATE TABLE booking_messages (
+    account_id INTEGER NOT NULL,
+    message_id TEXT NOT NULL,
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    position   INTEGER NOT NULL,
+    PRIMARY KEY (account_id, message_id, booking_id)
+);
+CREATE INDEX booking_messages_by_booking ON booking_messages(booking_id);
+CREATE TABLE booking_events (
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    part       TEXT NOT NULL,
+    account_id INTEGER NOT NULL,
+    calendar   TEXT NOT NULL,
+    uid        TEXT NOT NULL,
+    PRIMARY KEY (booking_id, part)
+);
+CREATE TABLE booking_reads (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL,
+    outcome    TEXT NOT NULL,
+    tries      INTEGER NOT NULL DEFAULT 0,
+    read_at    INTEGER NOT NULL,
+    PRIMARY KEY (account_id, message_id)
+);
+CREATE TABLE leg_status (
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    leg        TEXT NOT NULL,
+    source     TEXT NOT NULL,
+    status     TEXT NOT NULL,
+    checked_at INTEGER NOT NULL,
+    calls      INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (booking_id, leg, source)
+);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has
