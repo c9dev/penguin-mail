@@ -71,6 +71,7 @@ impl MainWindow {
                 .collect(),
             not_downloading,
             switchable,
+            muted_inboxes: settings.muted_inboxes.iter().copied().collect(),
         };
         (sorted, extras)
     }

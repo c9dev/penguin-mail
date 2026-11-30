@@ -171,6 +171,8 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
   font-weight: 700;
   font-feature-settings: "tnum";
 }
+/* The mark on an Inbox whose notifications are muted: present, not loud. */
+.mailbox-row .muted-mark { opacity: 0.55; }
 /* Before the unread count's rule, which has the same weight and has to
    win. */
 .app-dark .mailbox-row .count { opacity: 0.64; }
