@@ -179,7 +179,10 @@ fn stay(t: &Thing, mail: &Mail) -> Option<Booking> {
 fn leg(t: &Thing) -> Option<Leg> {
     let flight = t.thing(&["reservationFor"])?;
     let airline = flight.thing(&["airline"]);
-    let code = airline.and_then(iata);
+    let code = airline
+        .and_then(|a| a.text(&["iataCode"]))
+        .filter(|c| c.len() == 2 && c.bytes().all(|b| b.is_ascii_alphanumeric()))
+        .map(|c| c.to_ascii_uppercase());
     let raw = flight.text(&["flightNumber"])?;
     let digits: String = raw.chars().filter(char::is_ascii_digit).collect();
     if digits.is_empty() || digits.len() > 4 || raw.chars().any(|c| !c.is_ascii_alphanumeric() && c != ' ') {
@@ -239,7 +242,7 @@ fn journey(t: &Thing, mail: &Mail, mode: Mode) -> Option<Booking> {
     };
     let seat = t.thing(&["reservedTicket"]).and_then(|k| k.thing(&["ticketedSeat"]));
     let hop = Hop {
-        carrier: trip.thing(&["provider"]).and_then(|p| p.text(&["name"])),
+        carrier: trip.text(&["provider"]),
         number: trip.text(&["trainNumber", "busNumber", "boatNumber", "trainName", "busName", "boatName"]),
         departs: zoned(trip, &["departureTime"], None)?,
         arrives: zoned(trip, &["arrivalTime"], None),
@@ -265,8 +268,7 @@ fn rental_car(t: &Thing, mail: &Mail) -> Option<Booking> {
         return None;
     }
     let company = t
-        .thing(&["provider"])
-        .and_then(|p| p.text(&["name"]))
+        .text(&["provider"])
         .or_else(|| car.and_then(|c| c.thing(&["rentalCompany"])).and_then(|c| c.text(&["name"])))
         .or_else(|| car.and_then(|c| c.thing(&["brand"])).and_then(|b| b.text(&["name"])))?;
     let pickup_at = zoned(t, &["pickupTime"], None)?;
@@ -286,8 +288,7 @@ fn rental_car(t: &Thing, mail: &Mail) -> Option<Booking> {
 fn ride(t: &Thing, mail: &Mail) -> Option<Booking> {
     let at = zoned(t, &["pickupTime"], None)?;
     let service = t
-        .thing(&["provider"])
-        .and_then(|p| p.text(&["name"]))
+        .text(&["provider"])
         .or_else(|| t.thing(&["reservationFor"]).and_then(|r| r.text(&["name"])))?;
     let pickup = t.thing(&["pickupLocation"]).map(place).unwrap_or_default();
     let print = format!("{service}|{}", at.text());
@@ -338,8 +339,7 @@ fn appointment(t: &Thing, mail: &Mail) -> Option<Booking> {
     let at = zoned(t, &["startTime"], None)?;
     let subject = t.thing(&["reservationFor"]);
     let who = t
-        .thing(&["provider"])
-        .and_then(|p| p.text(&["name"]))
+        .text(&["provider"])
         .or_else(|| subject.and_then(|s| s.text(&["name"])))?;
     let print = format!("{who}|{}", at.text());
     let kind = Appointment {
@@ -377,6 +377,7 @@ fn parcel(t: &Thing, mail: &Mail, fallback: Step) -> Parcel {
         tracking: t.text(&["trackingNumber"]),
         from: zoned(t, &["expectedArrivalFrom"], None),
         until: zoned(t, &["expectedArrivalUntil"], None),
+        track: t.link(&["trackingUrl"]).filter(|_| mail.verified),
         step,
         steps: vec![(step, mail.date)],
     }
@@ -431,9 +432,7 @@ fn order(t: &Thing, mail: &Mail) -> Option<Booking> {
     if parcel_only {
         links.order = base.and_then(|b| mail.verified.then(|| b.link(&["url"])).flatten());
     }
-    if let Some(parcel_links) = t.link(&["trackingUrl"]).filter(|_| mail.verified) {
-        links.track = Some(parcel_links);
-    }
+    links.track = parcels.iter().find_map(|p| p.track.clone());
     if base.is_some_and(is_renewal) && !parcel_only {
         let b = base?;
         let kind = Subscription {
@@ -454,7 +453,7 @@ fn order(t: &Thing, mail: &Mail) -> Option<Booking> {
         number,
         placed,
         total,
-        more: read.saturating_sub(items.len()) as u32,
+        more: read.min(ITEMS_READ).saturating_sub(items.len()) as u32,
         items,
         parcels,
     };

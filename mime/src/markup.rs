@@ -39,7 +39,8 @@ fn from_json(json: &Json, depth: usize, out: &mut Vec<Thing>) {
             if let Some(Json::Array(graph)) = map.get("@graph") {
                 graph.iter().for_each(|item| from_json(item, depth, out));
             }
-            if out.len() < THINGS {
+            // A wrapper that only holds a graph is not a thing itself.
+            if out.len() < THINGS && (map.contains_key("@type") || !map.contains_key("@graph")) {
                 out.push(thing_of(map, depth));
             }
         }
@@ -83,25 +84,36 @@ fn add_json(thing: &mut Thing, name: &str, value: &Json, depth: usize) {
 
 struct Open {
     name: String,
-    /// The things this element's value is, by property name.
+    /// The properties this element's value is, by name.
     props: Vec<String>,
-    /// Gathers the element's text when no attribute gives the value.
+    /// The element's value when it is text: an attribute's, or the text it
+    /// holds, gathered while `gather` is on.
     text: Option<String>,
+    gather: bool,
+    /// The thing an `itemscope` element opens.
     scope: Option<Thing>,
-    itemprop_depth: usize,
 }
 
-fn attribute_value(tag: &Tag<'_>) -> Option<(Value, bool)> {
+/// The value an element carries in an attribute: `content` of a `meta`,
+/// `href` of a link, `datetime` of a `time`.
+fn attribute_value(tag: &Tag<'_>) -> Option<Value> {
     let get = |name: &str| tag.attribute(name).map(short);
     match tag.name {
-        "meta" => get("content").map(|v| (Value::Text(v), true)),
-        "a" | "area" | "link" => get("href").map(|v| (Value::Url(v), true)),
-        "img" | "source" | "audio" | "video" | "embed" | "iframe" | "track" => {
-            get("src").map(|v| (Value::Url(v), true))
+        "meta" => get("content").map(Value::Text),
+        "a" | "area" | "link" => get("href").map(Value::Url),
+        "img" | "source" | "audio" | "video" | "embed" | "iframe" | "track" => get("src").map(Value::Url),
+        "data" | "meter" => get("value").map(Value::Text),
+        "time" => get("datetime").map(Value::Text),
+        _ => get("content").map(Value::Text),
+    }
+}
+
+/// Files `value` under each name in `props` on the nearest open thing.
+fn file_value(stack: &mut [Open], props: &[String], value: &Value) {
+    if let Some(parent) = stack.iter_mut().rev().find_map(|o| o.scope.as_mut()) {
+        for name in props {
+            parent.props.push((name.clone(), value.clone()));
         }
-        "data" | "meter" => get("value").map(|v| (Value::Text(v), true)),
-        "time" => get("datetime").map(|v| (Value::Text(v), true)),
-        _ => get("content").map(|v| (Value::Text(v), true)),
     }
 }
 
@@ -130,7 +142,7 @@ pub fn things(html: &str) -> Vec<Thing> {
                     }
                     return;
                 }
-                for open in stack.iter_mut().filter(|o| o.text.is_some()) {
+                for open in stack.iter_mut().filter(|o| o.gather) {
                     if let Some(gathered) = open.text.as_mut()
                         && gathered.chars().count() < KEPT_CHARS
                     {
@@ -156,23 +168,20 @@ pub fn things(html: &str) -> Vec<Thing> {
                 let closed: Vec<Open> = stack.drain(at..).collect();
                 for open in closed.into_iter().rev() {
                     let value = match (open.scope, open.text) {
-                        (Some(thing), _) => Some(Value::Thing(thing)),
-                        (None, Some(text)) => Some(Value::Text(short(&text))),
-                        _ => None,
+                        (Some(thing), _) => Value::Thing(thing),
+                        (None, Some(text)) => Value::Text(short(&text)),
+                        (None, None) => continue,
                     };
-                    let Some(value) = value else { continue };
-                    if open.props.is_empty() {
-                        if let Value::Thing(thing) = value
-                            && stack.iter().all(|o| o.scope.is_none())
-                        {
-                            out.push(thing);
+                    match (open.props.is_empty(), value) {
+                        // A thing with no property name is a top-level one,
+                        // unless it sits inside another thing.
+                        (true, Value::Thing(thing)) => {
+                            if stack.iter().all(|o| o.scope.is_none()) {
+                                out.push(thing);
+                            }
                         }
-                        continue;
-                    }
-                    if let Some(parent) = stack.iter_mut().rev().find_map(|o| o.scope.as_mut()) {
-                        for name in &open.props {
-                            parent.props.push((name.clone(), value.clone()));
-                        }
+                        (false, value) => file_value(&mut stack, &open.props, &value),
+                        _ => {}
                     }
                 }
             }
@@ -192,6 +201,9 @@ pub fn things(html: &str) -> Vec<Thing> {
                     .attribute("itemprop")
                     .map(|p| p.split_whitespace().map(str::to_string).collect())
                     .unwrap_or_default();
+                if !scope && props.is_empty() {
+                    return;
+                }
                 if !props.is_empty() {
                     itemprops += 1;
                     if itemprops > ITEMPROPS {
@@ -199,9 +211,6 @@ pub fn things(html: &str) -> Vec<Thing> {
                     }
                 }
                 let nested = stack.iter().filter(|o| o.scope.is_some()).count();
-                if (!scope && props.is_empty()) || crate::html::is_void(tag.name) && !scope && props.is_empty() {
-                    return;
-                }
                 let thing = (scope && nested < DEPTH).then(|| Thing {
                     types: tag
                         .attribute("itemtype")
@@ -212,40 +221,21 @@ pub fn things(html: &str) -> Vec<Thing> {
                 let given = (!props.is_empty() && thing.is_none())
                     .then(|| attribute_value(&tag))
                     .flatten();
-                if let Some((value, _)) = given.as_ref().filter(|_| crate::html::is_void(tag.name) || tag.name == "a") {
-                    // A void element has no end tag to wait for, so it
-                    // files its value now; a link also gathers its words
-                    // but its address is its value.
-                    if crate::html::is_void(tag.name) {
-                        if let Some(parent) = stack.iter_mut().rev().find_map(|o| o.scope.as_mut()) {
-                            for name in &props {
-                                parent.props.push((name.clone(), value.clone()));
-                            }
-                        }
-                        return;
-                    }
-                }
+                // A void element has no end tag to wait for: its value is
+                // filed now.
                 if crate::html::is_void(tag.name) {
+                    if let Some(value) = &given {
+                        file_value(&mut stack, &props, value);
+                    }
                     return;
                 }
-                stack.push(Open {
-                    name: tag.name.to_string(),
-                    text: (thing.is_none() && !props.is_empty() && given.is_none()).then(String::new),
-                    props,
-                    scope: thing,
-                    itemprop_depth: nested,
-                });
-                if let Some((value, _)) = given
-                    && let Some(open) = stack.last_mut()
-                {
-                    open.text = Some(match &value {
-                        Value::Text(v) | Value::Url(v) => v.clone(),
-                        Value::Thing(_) => String::new(),
-                    });
-                    // The attribute is the value; the element's own text is
-                    // not read on top of it.
-                    open.itemprop_depth = usize::MAX;
-                }
+                let gather = thing.is_none() && !props.is_empty() && given.is_none();
+                let text = match (&given, gather) {
+                    (Some(Value::Text(v) | Value::Url(v)), _) => Some(v.clone()),
+                    (_, true) => Some(String::new()),
+                    _ => None,
+                };
+                stack.push(Open { name: tag.name.to_string(), props, text, gather, scope: thing });
             }
         }
     });
@@ -339,7 +329,7 @@ mod tests {
         assert_eq!(text_of(stay, "checkinTime"), Some("2026-10-16T15:00:00"));
         let hotel = stay.thing(&["reservationFor"]).unwrap();
         assert_eq!(text_of(hotel, "name").map(str::trim), Some("Hotel  Aurora"));
-        assert!(matches!(hotel.values("url").next(), Some(Value::Url(u)) if u == "https://aurora.example/"));
+        assert_eq!(hotel.link(&["url"]).map(|u| u.as_str().to_string()), Some("https://aurora.example/".into()));
         assert_eq!(text_of(hotel.thing(&["address"]).unwrap(), "addressLocality"), Some("Porto"));
     }
 

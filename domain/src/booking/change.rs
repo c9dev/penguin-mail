@@ -200,6 +200,7 @@ fn carry_steps(parcel: &mut Parcel, was: &Parcel) {
     parcel.tracking = parcel.tracking.take().or_else(|| was.tracking.clone());
     parcel.from = parcel.from.take().or_else(|| was.from.clone());
     parcel.until = parcel.until.take().or_else(|| was.until.clone());
+    parcel.track = parcel.track.take().or_else(|| was.track.clone());
 }
 
 /// The booking after `incoming` has been filed on `current`. `None` when

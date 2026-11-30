@@ -67,7 +67,14 @@ pub struct Written {
 /// `2026-10-15`. Anything else is not a time.
 pub fn parse(text: &str) -> Option<Written> {
     let text = text.trim();
-    if let Ok(at) = DateTime::parse_from_rfc3339(text) {
+    // PassKit writes `2026-10-15T07:05+01:00`, with no seconds.
+    let text = &match text.strip_suffix('Z') {
+        Some(utc) => format!("{utc}+00:00"),
+        None => text.to_string(),
+    };
+    let found = DateTime::parse_from_rfc3339(text)
+        .or_else(|_| DateTime::parse_from_str(text, "%Y-%m-%dT%H:%M%:z"));
+    if let Ok(at) = found {
         return Some(Written {
             naive: at.naive_local(),
             offset: Some(at.offset().local_minus_utc()),
@@ -248,15 +255,20 @@ mod tests {
     fn a_leg_over_the_date_line_keeps_each_airports_date() {
         // Auckland is a day ahead of Los Angeles.
         let out = zoned("2026-10-15T22:00:00-07:00", Some(Tz::America__Los_Angeles));
-        let back = zoned("2026-10-17T06:00:00+13:00", Some(Tz::Pacific__Auckland));
+        let back = zoned("2026-10-18T06:00:00+13:00", Some(Tz::Pacific__Auckland));
         assert_eq!(out.day().and_then(Day::date), NaiveDate::from_ymd_opt(2026, 10, 15));
-        assert_eq!(back.day().and_then(Day::date), NaiveDate::from_ymd_opt(2026, 10, 17));
+        assert_eq!(back.day().and_then(Day::date), NaiveDate::from_ymd_opt(2026, 10, 18));
         assert_eq!(duration_minutes(&out, &back), None, "over 24 hours");
+        // 22:00 in Los Angeles to 06:00 on the 17th in Auckland is 12 hours.
+        let short = zoned("2026-10-17T06:00:00+13:00", Some(Tz::Pacific__Auckland));
+        assert_eq!(duration_minutes(&out, &short), Some(720));
     }
 
     #[test]
     fn only_iso_times_parse() {
         assert!(parse("2026-10-15").is_some_and(|w| w.date_only));
+        assert!(parse("2026-10-15T07:05+01:00").is_some_and(|w| w.offset == Some(3600)));
+        assert!(parse("2026-10-15T07:05Z").is_some_and(|w| w.offset == Some(0)));
         assert!(parse("15/10/2026").is_none());
         assert!(parse("tomorrow").is_none());
         assert!(parse("").is_none());

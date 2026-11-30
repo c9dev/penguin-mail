@@ -332,6 +332,9 @@ pub struct Parcel {
     pub tracking: Option<String>,
     pub from: Option<Zoned>,
     pub until: Option<Zoned>,
+    /// Where to follow this parcel, when the sender signed the mail.
+    #[serde(default)]
+    pub track: Option<HttpsUrl>,
     pub step: Step,
     /// The date of the first mail to report each step.
     pub steps: Vec<(Step, EpochMillis)>,

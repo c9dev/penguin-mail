@@ -99,7 +99,7 @@ pub fn find_code(body: &str) -> Option<String> {
         let refs: Vec<&str> = spaced.iter().map(String::as_str).collect();
         let before = words_before(&refs, i, 6);
         let ordinary = before.iter().rev().take(3).any(|w| NOT_A_CODE.contains(&w.as_str()) || w == "#");
-        let after = refs.get(i + 1..(i + 3).min(refs.len())).unwrap_or_default();
+        let after = refs.get(i + 1..(i + 4).min(refs.len())).unwrap_or_default();
         let near = before.iter().any(|w| CODE_WORDS.contains(&w.as_str()))
             || after.iter().any(|t| CODE_WORDS.contains(&fold(bare(t)).trim()));
         let after_ordinary = after.first().is_some_and(|t| t.starts_with('%') || t.starts_with('#'));
@@ -194,12 +194,25 @@ fn sign_in(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
 
 fn link(mail: &Mail, text: &Text, message: &str) -> Option<Booking> {
     let subject = fold(text.subject);
-    let has = |words: &[&str]| words.iter().any(|w| subject.contains(&format!(" {w}")));
-    let purpose = if has(&["reset", "redefin", "restablec", "reinit", "zurucks", "reimposta", "recuper"]) {
+    let has = |phrases: &[&str]| phrases.iter().any(|p| subject.contains(&format!(" {p}")));
+    let purpose = if has(&[
+        "reset your password", "password reset", "reset password", "redefinir a sua palavra",
+        "redefinir senha", "redefinir a senha", "restablecer tu contrasena", "restablecer la contrasena",
+        "reinitialiser votre mot de passe", "passwort zurucksetzen", "reimposta la password",
+    ]) {
         Purpose::Reset
-    } else if has(&["sign in to", "magic link", "log in to", "iniciar", "connexion", "accedi", "anmelden"]) {
+    } else if has(&[
+        "sign in to", "log in to", "magic link", "sign in link", "login link", "iniciar sessao",
+        "iniciar sesion", "connectez vous", "anmelden bei", "accedi a",
+    ]) {
         Purpose::SignIn
-    } else if has(&["confirm", "verify", "verifica", "bestatig", "activate", "ativ"]) {
+    } else if has(&[
+        "confirm your email", "confirm your e mail", "confirm your account", "confirm your address",
+        "verify your email", "verify your e mail", "verify your account", "verify your identity",
+        "activate your account", "confirme o seu e mail", "confirme seu e mail", "confirma tu correo",
+        "confirma tu cuenta", "confirmez votre adresse", "bestatige deine e mail",
+        "bestatigen sie ihre e mail", "conferma il tuo indirizzo", "verifica tu correo",
+    ]) {
         Purpose::Confirm
     } else {
         return None;
@@ -297,8 +310,6 @@ pub fn read(mail: &Mail, text: &Text, message: &str) -> Vec<Booking> {
     if mail.verified {
         if let Some(alert) = sign_in(mail, text, message) {
             found.push(alert);
-        } else if let Some(link) = link(mail, text, message) {
-            found.push(link);
         } else if let Some(code) = find_code(text.body) {
             found.push(booking(
                 mail,
@@ -310,6 +321,8 @@ pub fn read(mail: &Mail, text: &Text, message: &str) -> Vec<Booking> {
                 message.to_string(),
                 Links::default(),
             ));
+        } else if let Some(link) = link(mail, text, message) {
+            found.push(link);
         }
     }
     found.extend(deadline(mail, text, message));

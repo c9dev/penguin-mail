@@ -10,6 +10,7 @@ use crate::mailbox::Role;
 static SENDERS: &str = include_str!("senders.txt");
 /// Subject phrases in English, Portuguese, Spanish, French, German and
 /// Italian, folded: lower case, no accents, words split on anything else.
+/// The last word of a phrase may be the start of a longer word.
 static SUBJECTS: &str = include_str!("subjects.txt");
 
 /// What `likely` reads of a message.
@@ -61,15 +62,17 @@ pub(crate) fn fold(text: &str) -> String {
 
 pub(crate) fn subject_hit(subject: &str) -> bool {
     let folded = fold(subject);
+    // A phrase starts at a word and may end inside one, so "booking
+    // confirm" hears "confirmation" and "confirmed".
     SUBJECTS
         .lines()
         .filter(|line| !line.is_empty())
-        .any(|phrase| folded.contains(&format!(" {phrase} ")))
+        .any(|phrase| folded.contains(&format!(" {phrase}")))
 }
 
 fn attachment_hit(name: &str) -> bool {
     let name = name.to_lowercase();
-    let [.., extension] = name.rsplit('.').collect::<Vec<_>>()[..] else {
+    let Some((_, extension)) = name.rsplit_once('.') else {
         return false;
     };
     match extension {
