@@ -283,7 +283,7 @@ impl App {
                 }
             }
             Restart::Now => {
-                let Ok(exe) = crate::exe::launcher() else {
+                let Ok(exe) = mailrs_client::exe::launcher() else {
                     return;
                 };
                 // exec keeps the process, so the new copy takes over the

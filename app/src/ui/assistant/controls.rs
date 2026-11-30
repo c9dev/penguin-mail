@@ -248,7 +248,7 @@ fn models(
                 model: "list".into(),
             },
         );
-        let config = crate::assistant::model_for(&configured, Feature::Assistant);
+        let config = mailrs_client::assistant::model_for(&configured, Feature::Assistant);
         let core = Rc::clone(&pane.core);
         let found = match config {
             Ok(config) => {

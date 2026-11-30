@@ -8,7 +8,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::app::App;
-use crate::assistant::sources::skills::{self, Skill, sandbox};
+use mailrs_client::assistant::sources::skills::{self, Skill, sandbox};
 use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 

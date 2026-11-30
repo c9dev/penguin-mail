@@ -11,8 +11,8 @@ use gtk::glib;
 use mailrs_domain::{Account, Filter, Label, LabelKind, MailRoute, Provider};
 use mailrs_sync::{BackendError, Permitted, Replaced, RuleList, SyncError};
 
-use crate::core::Core;
 use crate::ui::permission;
+use mailrs_client::core::Core;
 use mailrs_client::offered::Filing;
 use mailrs_client::permission::Permission;
 use mailrs_client::rules::{

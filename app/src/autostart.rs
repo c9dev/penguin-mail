@@ -53,7 +53,7 @@ pub fn is_enabled(path: &Path) -> bool {
 
 /// Turns the login item on or off for this copy, however it was packaged.
 pub fn apply(path: &Path, enabled: bool) -> std::io::Result<()> {
-    let (exe, flags) = crate::exe::login().unwrap_or_else(|_| ("penguin-mail".into(), &[]));
+    let (exe, flags) = mailrs_client::exe::login().unwrap_or_else(|_| ("penguin-mail".into(), &[]));
     #[cfg(windows)]
     {
         let _ = path;

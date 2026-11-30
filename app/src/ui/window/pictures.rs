@@ -23,8 +23,8 @@ use futures::StreamExt;
 use futures::future::LocalBoxFuture;
 use mailrs_domain::{AccountId, MessageBody};
 
-use crate::core::{Core, Sync};
 use crate::recent::Weighed;
+use mailrs_client::core::{Core, Sync};
 use mailrs_client::inline::InlineImage;
 use mailrs_client::open_thread::run::InlinePictures as Found;
 

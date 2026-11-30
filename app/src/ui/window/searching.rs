@@ -18,9 +18,9 @@ use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 use super::listing::{Answer, FollowAccount, Lists, Pane, Work};
 use super::on_screen::{Redraw, Revealed};
 use super::{MainWindow, follows, load_failed};
-use crate::core::Core;
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh};
+use mailrs_client::core::Core;
 use mailrs_client::settings::Change;
 
 impl MainWindow {
@@ -186,7 +186,7 @@ impl Pane for ListPane {
 /// The store, the servers and the main loop, as the listing run asks them.
 pub(super) struct CoreLists(
     Rc<Core>,
-    RefCell<Option<(Mailbox, Arc<crate::core::Lists>)>>,
+    RefCell<Option<(Mailbox, Arc<mailrs_client::core::Lists>)>>,
 );
 
 impl CoreLists {
@@ -196,7 +196,7 @@ impl CoreLists {
 
     /// Give each first page its own cursors before work reaches the
     /// runtime. An older task can start later without resetting this view.
-    fn reader(&self, mailbox: &Mailbox, held: &Loaded) -> Arc<crate::core::Lists> {
+    fn reader(&self, mailbox: &Mailbox, held: &Loaded) -> Arc<mailrs_client::core::Lists> {
         let mut current = self.1.borrow_mut();
         if held.count > 0 {
             if let Some((shown, reader)) = current.as_ref()

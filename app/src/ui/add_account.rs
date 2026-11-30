@@ -22,8 +22,6 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId, MailSet, Provider, RemoveSetting, Role as MailRole};
 use mailrs_store::{accounts, servers};
 
-use crate::core::Core;
-use crate::own_project::{self, Step as OwnStep};
 use crate::ui::gmail_password_page::GmailPasswordPage;
 use crate::ui::goa_page::{self, GoaPage, PageState};
 use crate::ui::own_project::{Hooks, OwnProject};
@@ -38,7 +36,9 @@ use mailrs_client::add_account::{
     self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Outcome, Proposal,
     Protocol, Removal, Role, Running, Typed,
 };
+use mailrs_client::core::Core;
 use mailrs_client::gmail_password::{self, Action as GmailAction};
+use mailrs_client::own_project::{self, Step as OwnStep};
 use mailrs_client::permission::Permission;
 use mailrs_client::route_choice::{
     self, Goa, Platform, Ready, Route, footer, other_ways, ready_now, rows,
@@ -2105,7 +2105,7 @@ impl Dialog {
             browser_timer: RefCell::new(None),
             browser_expected: RefCell::new(None),
             browser_provider: Cell::new(Browser::Google),
-            browser_wait: Cell::new(crate::core::BROWSER_WAIT),
+            browser_wait: Cell::new(mailrs_client::core::BROWSER_WAIT),
             browser_jmap: RefCell::new(None),
             browser_canceling: Cell::new(false),
             added: Cell::new(None),
@@ -3961,7 +3961,7 @@ impl Dialog {
             &[("provider", provider)],
         ));
         fill_steps(&page.steps, &browser.steps());
-        self.browser_wait.set(crate::core::BROWSER_WAIT);
+        self.browser_wait.set(mailrs_client::core::BROWSER_WAIT);
         page.note
             .set_text(&gettext("Penguin Mail stops waiting after five minutes."));
         page.steps.set_visible(true);
@@ -4005,7 +4005,7 @@ impl Dialog {
         let (urls, opened) = async_channel::unbounded::<String>();
         let (cancel, canceled) = async_channel::bounded::<()>(1);
         self.browser_cancel.replace(Some(cancel));
-        self.count_down(Instant::now() + crate::core::BROWSER_WAIT);
+        self.count_down(Instant::now() + mailrs_client::core::BROWSER_WAIT);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             while let Ok(url) = opened.recv().await {

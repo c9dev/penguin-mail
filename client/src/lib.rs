@@ -1,18 +1,21 @@
 //! Shared client logic without GTK or a dependency on the frontend.
 
 pub mod add_account;
-/// The assistant, as far as it has moved out of the GTK app.
-pub mod assistant {
-    pub mod language;
-}
+#[cfg(any(feature = "packaging-appimage", test))]
+pub mod appimage;
+pub mod assistant;
 pub mod attachcheck;
 pub mod calendar_layout;
 pub mod calendar_words;
 pub mod clock_format;
 pub mod compose;
 pub mod contacts;
+pub mod core;
+pub mod demo;
 pub mod diff;
 pub mod event_reminders;
+pub mod exe;
+pub mod folders;
 pub mod format;
 pub mod gmail_password;
 pub mod goa_notice;
@@ -27,6 +30,7 @@ pub mod loose;
 pub mod notify;
 pub mod offered;
 pub mod open_thread;
+pub mod own_project;
 pub mod packaging;
 pub mod permission;
 pub mod pgp;
@@ -46,4 +50,7 @@ pub mod stray_markdown;
 pub mod templates;
 pub mod toolbar;
 pub mod translation;
+pub mod unread;
+pub mod unsubscribe;
+pub mod unsubscribe_page;
 pub mod wanted;

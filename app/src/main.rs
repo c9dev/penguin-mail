@@ -8,34 +8,25 @@
 #[cfg(test)]
 mod accent_contrast;
 mod app;
-#[cfg(any(feature = "packaging-appimage", test))]
-mod appimage;
-mod assistant;
 mod autostart;
 #[cfg(target_os = "macos")]
 mod bundle;
 mod clock_format;
-mod core;
-mod demo;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;
-mod exe;
 mod goa;
 mod icon_theme;
+mod key_file;
 mod keyring_plug;
 mod language;
 mod logging;
 mod old_id;
-mod own_project;
 mod photos;
-mod protection;
 mod recent;
 #[cfg(test)]
 mod text_contrast;
 mod tray;
 mod ui;
-mod unread;
-mod unsubscribe;
 mod unsubscribe_page;
 mod update;
 mod web;
@@ -154,7 +145,7 @@ fn main() -> glib::ExitCode {
     // included. The app's caches live in its own folder instead.
     #[cfg(target_os = "windows")]
     if std::env::var_os("XDG_CACHE_HOME").is_none()
-        && let Some(local) = exe::local_data()
+        && let Some(local) = mailrs_client::exe::local_data()
     {
         putenv("XDG_CACHE_HOME", local.join("cache"));
     }
@@ -168,7 +159,7 @@ fn main() -> glib::ExitCode {
         )
     };
     #[cfg(feature = "packaging-appimage")]
-    appimage::prepare().expect("could not prepare the AppImage");
+    mailrs_client::appimage::prepare().expect("could not prepare the AppImage");
     #[cfg(target_os = "macos")]
     bundle::prepare().expect("could not prepare the application bundle");
     // On macOS this has to come before GTK starts; see `web`.
@@ -196,6 +187,15 @@ fn main() -> glib::ExitCode {
     }
     #[cfg(all(target_os = "macos", debug_assertions))]
     drive::from_env();
+    // The assistant and the contact photos keep their files where GLib
+    // says, which on Windows is not where the `dirs` crate says. GLib
+    // reads the cache folder once, so this comes after it is set above.
+    mailrs_client::folders::use_these(mailrs_client::folders::Folders {
+        cache: glib::user_cache_dir(),
+        config: glib::user_config_dir(),
+        data: glib::user_data_dir(),
+        home: glib::home_dir(),
+    });
     // async-imap logs passwords and mail at trace level; `quiet` drops
     // those lines whatever RUST_LOG says.
     tracing_subscriber::util::SubscriberInitExt::init(mailrs_imap::quiet(
@@ -354,13 +354,13 @@ fn main() -> glib::ExitCode {
         gio::resources_register_include!("penguin-mail.gresource")
             .expect("the resources are built into the binary");
         #[cfg(feature = "packaging-appimage")]
-        if let sandbox @ (appimage::Sandbox::Missing | appimage::Sandbox::Blocked { .. }) =
-            appimage::sandbox()
+        if let sandbox @ (mailrs_client::appimage::Sandbox::Missing | mailrs_client::appimage::Sandbox::Blocked { .. }) =
+            mailrs_client::appimage::sandbox()
         {
             ui::sandbox_setup::present(gio_app, &sandbox);
             return;
         }
-        match core::Core::open(demo) {
+        match mailrs_client::core::Core::open(demo) {
             Ok(core) => {
                 *started.borrow_mut() = Some(app::App::new(
                     gio_app,
@@ -371,7 +371,7 @@ fn main() -> glib::ExitCode {
                 ))
             }
             Err(err) => {
-                let report = err.downcast_ref::<core::StoreNotUpdated>().is_some();
+                let report = err.downcast_ref::<mailrs_client::core::StoreNotUpdated>().is_some();
                 show_fatal(gio_app, &format!("{err:#}"), report)
             }
         }
@@ -397,9 +397,9 @@ fn main() -> glib::ExitCode {
             // Only the copy that ran the app; one that handed its launch to
             // it leaves the files that copy runs from.
             #[cfg(feature = "packaging-appimage")]
-            appimage::leave();
+            mailrs_client::appimage::leave();
         }
-        None => assistant::sources::mcp::registry().stop_all(),
+        None => mailrs_client::assistant::sources::mcp::registry().stop_all(),
     }
     code
 }
@@ -517,7 +517,7 @@ pub fn ensure_gtk() {
     adw::init().expect("libadwaita starts");
     #[cfg(feature = "packaging-appimage")]
     if let Some(context) = webkit::WebContext::default() {
-        context.add_path_to_sandbox(appimage::root().expect("AppImage root is configured"), true);
+        context.add_path_to_sandbox(mailrs_client::appimage::root().expect("AppImage root is configured"), true);
     }
     if let Some(display) = gdk::Display::default() {
         let icons = gtk::IconTheme::for_display(&display);

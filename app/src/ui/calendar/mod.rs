@@ -62,13 +62,13 @@ use mailrs_sync::calendar_copy::event_change::{self, Action, Ask, Edit, EventCha
 use mailrs_sync::calendar_copy::{Held, new_event_id};
 use mailrs_sync::{Offers, SyncError, Withheld};
 
-use crate::core::Core;
 use crate::ui::autocomplete::Contacts;
 use agenda::Agenda;
 use block::{EventKey, key_of};
 use draft::Draft;
 use header::{Extra, HeaderRoom};
 use holding::Holding;
+use mailrs_client::core::Core;
 use mailrs_client::permission::Permission;
 use mailrs_client::settings::{Change, Settings};
 use month::MonthGrid;

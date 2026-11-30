@@ -10,8 +10,8 @@ use mailrs_domain::translate::gettext;
 use mailrs_sync::sign_in::own_client::{FileProblem, OwnClient, from_pasted};
 
 use super::add_account::{banded, heading, label};
-use crate::core::Core;
-use crate::own_project::{self, Step};
+use mailrs_client::core::Core;
+use mailrs_client::own_project::{self, Step};
 use mailrs_client::route_choice::Platform;
 
 /// What the pages ask of the dialog that hosts them.
@@ -417,7 +417,7 @@ impl OwnProject {
     fn read(self: &Rc<Self>, file: gio::File) {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            match own_project::read_key_file(&file).await {
+            match crate::key_file::read_key_file(&file).await {
                 Ok(own) => this.found_key(own),
                 Err(problem) => this.refused(problem),
             }

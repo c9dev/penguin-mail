@@ -33,7 +33,6 @@ use self::saving::Saving;
 use self::work::Work;
 use super::autocomplete::Contacts;
 use super::{labelled_by, name, name_with_shortcut, roving};
-use crate::core::Core;
 use crate::web::WebView;
 use mailrs_client::attachcheck::Promise;
 use mailrs_client::compose::{
@@ -41,6 +40,7 @@ use mailrs_client::compose::{
     format_recipients, gate, html_to_send, is_address, kept_mask, masked_site, new_message_id,
     off_thread, opening_identity,
 };
+use mailrs_client::core::Core;
 use mailrs_client::format::{future_date, human_size, send_later_presets};
 use mailrs_client::protection::{self, Held, Standard};
 use mailrs_client::richtext::{BlockKind, RichBody};
@@ -1743,7 +1743,7 @@ impl Composer {
         *self.asked_keys.borrow_mut() = asked.clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let held = crate::protection::held(&this.core, &asked.addresses).await;
+            let held = mailrs_client::protection::held(&this.core, &asked.addresses).await;
             // The recipients moved on while the engines were answering.
             if *this.asked_keys.borrow() != asked {
                 return;
@@ -1805,7 +1805,7 @@ impl Composer {
         let from = identity.address.email.clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let standard = crate::protection::signing_for(&this.core, &from).await;
+            let standard = mailrs_client::protection::signing_for(&this.core, &from).await;
             if this.identity().is_some_and(|i| i.address.email == from) {
                 this.signing_with.set(standard);
             }
@@ -2243,7 +2243,8 @@ impl Composer {
         self.last_try.set(std::time::Instant::now());
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let saved = crate::protection::saving::save(&this.core, &draft, secret, standard).await;
+            let saved =
+                mailrs_client::protection::saving::save(&this.core, &draft, secret, standard).await;
             let made = saved.as_ref().ok().map(|saved| saved.draft_id.as_str());
             // Whoever waits on this save hears of it here, and runs only
             // once this has set the draft id below, since nothing in

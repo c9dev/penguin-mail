@@ -435,7 +435,7 @@ fn ensure_shortcut() {
             return;
         }
         let lnk = folder.join("Penguin Mail.lnk");
-        let Ok(exe) = crate::exe::path() else {
+        let Ok(exe) = mailrs_client::exe::path() else {
             return;
         };
         let link: IShellLinkW = match CoCreateInstance(&ShellLink, None, CLSCTX_ALL) {

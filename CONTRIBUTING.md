@@ -164,7 +164,9 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           said about a message, translating one, the thread on
           screen with the two runs that change it, the settings,
           account setup, what an account offers, rules, contacts,
-          search words, notifications and event reminders
+          search words, notifications and event reminders, the
+          assistant and its tools, reading an unsubscribe page, the
+          demo, and the core each frontend starts the engine through
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

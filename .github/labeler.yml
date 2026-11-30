@@ -29,7 +29,7 @@ domain:
 
 assistant:
   - changed-files:
-      - any-glob-to-any-file: ["ai/**", "app/src/assistant/**"]
+      - any-glob-to-any-file: ["ai/**", "client/src/assistant/**"]
 
 crypto:
   - changed-files:

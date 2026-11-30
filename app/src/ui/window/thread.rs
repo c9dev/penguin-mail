@@ -23,9 +23,9 @@ use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
 
 use super::pictures::Pictures;
 use super::{BODY_FETCHES, MainWindow, read_cached_body};
-use crate::assistant;
-use crate::core::Core;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::assistant;
+use mailrs_client::core::Core;
 use mailrs_client::invitation::strip::{self, Strip};
 use mailrs_client::invitation::{AddTo, Showing};
 use mailrs_client::open_thread::run::{
@@ -146,7 +146,10 @@ impl Ports {
         self.window.upgrade()
     }
 
-    fn sync(&self, account_id: AccountId) -> Result<std::sync::Arc<crate::core::Sync>, String> {
+    fn sync(
+        &self,
+        account_id: AccountId,
+    ) -> Result<std::sync::Arc<mailrs_client::core::Sync>, String> {
         self.core
             .account(account_id)
             .ok_or_else(|| "the account has stopped syncing".to_string())
