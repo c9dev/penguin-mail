@@ -2945,6 +2945,7 @@ impl Sample {
                 mailed_by: Some(sender_domain(self.from.1)),
                 signed_by: Some(sender_domain(self.from.1)),
                 encrypted: Some(!self.in_the_clear),
+                authentication: None,
             },
             ..MessageBody::default()
         }

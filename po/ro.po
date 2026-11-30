@@ -4330,7 +4330,7 @@ msgstr "Reguli"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Pe acest calculator, cât timp Penguin Mail este deschis"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "Pe server"
 
@@ -11725,39 +11725,39 @@ msgstr "Sortează mesajele"
 msgid "This list can't be sorted"
 msgstr "Această listă nu poate fi sortată"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "Ignorată"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "Invitație"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Invitație necitită, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Necitit, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Invitație, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:476
 msgid "Unknown sender"
 msgstr "Expeditor necunoscut"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:564
 msgid "On the server, {lines}"
 msgstr "Pe server, {lines}"
 
@@ -13488,6 +13488,137 @@ msgid ""
 msgstr ""
 "Verificarea semnăturii versiunii necesită gpgv sau gpg, iar niciunul nu este "
 "instalat."
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "Sejur"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "Zbor"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "Călătorie"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "Mașină închiriată"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "Cursă"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "Masă"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "Bilet"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "Programare"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "Factură"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "Abonament"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "Cod de unică folosință"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "Alertă de autentificare"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "Link de cont"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "Termen limită"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%a, %-d %b %Y"
+
+#: client/src/booking_words.rs:83
+msgid "%a %-d"
+msgstr "%a %-d"
+
+#: client/src/booking_words.rs:87
+msgid "{from} to {to}"
+msgstr "de la {from} la {to}"
+
+#: client/src/booking_words.rs:106
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count} noapte"
+msgstr[1] "{count} nopți"
+msgstr[2] "{count} de nopți"
+
+#: client/src/booking_words.rs:122
+msgid "back {day}"
+msgstr "retur {day}"
+
+#: client/src/booking_words.rs:129
+msgid "Delivered"
+msgstr "Livrat"
+
+#: client/src/booking_words.rs:132
+msgid "today"
+msgstr "astăzi"
+
+#: client/src/booking_words.rs:133
+msgid "tomorrow"
+msgstr "mâine"
+
+#: client/src/booking_words.rs:136
+msgid "by {time}"
+msgstr "până la {time}"
+
+#: client/src/booking_words.rs:137
+msgid "Arrives {when}"
+msgstr "Ajunge {when}"
+
+#: client/src/booking_words.rs:145
+msgid "Order #{number}"
+msgstr "Comanda nr. {number}"
+
+#: client/src/booking_words.rs:158 client/src/booking_words.rs:171
+msgid "Due {date}"
+msgstr "Scadent {date}"
+
+#: client/src/booking_words.rs:166
+msgid "Paid"
+msgstr "Plătită"
+
+#: client/src/booking_words.rs:169
+msgid "{amount} due {date}"
+msgstr "{amount} scadent {date}"
+
+#: client/src/booking_words.rs:179
+msgid "Code {code}"
+msgstr "Cod {code}"
+
+#: client/src/booking_words.rs:184
+msgid "New sign-in"
+msgstr "Autentificare nouă"
+
+#: client/src/booking_words.rs:191
+msgid "Cancelled"
+msgstr "Anulat"
+
+#: client/src/booking_words.rs:200
+msgid "{kind}, {facts}"
+msgstr "{kind}, {facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"

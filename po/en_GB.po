@@ -3685,7 +3685,7 @@ msgstr "Rules"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "On this computer, while Penguin Mail is open"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "On the server"
 
@@ -10426,39 +10426,39 @@ msgstr "Sort Messages"
 msgid "This list can't be sorted"
 msgstr "This list can't be sorted"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "Muted"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "Invitation"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Unread invitation, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Unread, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Invitation, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:476
 msgid "Unknown sender"
 msgstr "Unknown sender"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:564
 msgid "On the server, {lines}"
 msgstr "On the server, {lines}"
 
@@ -12004,6 +12004,136 @@ msgstr "This release is not signed with Penguin Mail's key, so Penguin Mail will
 #: app/src/update/signature.rs:183
 msgid "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr "Checking the release's signature needs gpgv or gpg, and neither is installed."
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "Stay"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "Flight"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "Journey"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "Rental car"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "Ride"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "Table"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "Ticket"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "Appointment"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "Bill"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "Subscription"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "One-time code"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "Sign-in alert"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "Account link"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "Deadline"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%a %-d %b %Y"
+
+#: client/src/booking_words.rs:83
+msgid "%a %-d"
+msgstr "%a %-d"
+
+#: client/src/booking_words.rs:87
+msgid "{from} to {to}"
+msgstr "{from} to {to}"
+
+#: client/src/booking_words.rs:106
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count} night"
+msgstr[1] "{count} nights"
+
+#: client/src/booking_words.rs:122
+msgid "back {day}"
+msgstr "back {day}"
+
+#: client/src/booking_words.rs:129
+msgid "Delivered"
+msgstr "Delivered"
+
+#: client/src/booking_words.rs:132
+msgid "today"
+msgstr "today"
+
+#: client/src/booking_words.rs:133
+msgid "tomorrow"
+msgstr "tomorrow"
+
+#: client/src/booking_words.rs:136
+msgid "by {time}"
+msgstr "by {time}"
+
+#: client/src/booking_words.rs:137
+msgid "Arrives {when}"
+msgstr "Arrives {when}"
+
+#: client/src/booking_words.rs:145
+msgid "Order #{number}"
+msgstr "Order #{number}"
+
+#: client/src/booking_words.rs:158 client/src/booking_words.rs:171
+msgid "Due {date}"
+msgstr "Due {date}"
+
+#: client/src/booking_words.rs:166
+msgid "Paid"
+msgstr "Paid"
+
+#: client/src/booking_words.rs:169
+msgid "{amount} due {date}"
+msgstr "{amount} due {date}"
+
+#: client/src/booking_words.rs:179
+msgid "Code {code}"
+msgstr "Code {code}"
+
+#: client/src/booking_words.rs:184
+msgid "New sign-in"
+msgstr "New sign-in"
+
+#: client/src/booking_words.rs:191
+msgid "Cancelled"
+msgstr "Cancelled"
+
+#: client/src/booking_words.rs:200
+msgid "{kind}, {facts}"
+msgstr "{kind}, {facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"

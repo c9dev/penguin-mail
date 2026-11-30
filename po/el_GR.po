@@ -1246,7 +1246,7 @@ msgstr ""
 #: app/src/assistant/run.rs:1391 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
-msgstr "%a %-d %b"
+msgstr "%a, %-d %b"
 
 #: app/src/assistant/run.rs:1397
 msgid " from {first} to {last}"
@@ -4384,7 +4384,7 @@ msgstr "Κανόνες"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Σε αυτόν τον υπολογιστή, όσο το Penguin Mail είναι ανοιχτό"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "Στον διακομιστή"
 
@@ -11798,39 +11798,39 @@ msgstr "Ταξινόμηση μηνυμάτων"
 msgid "This list can't be sorted"
 msgstr "Αυτή η λίστα δεν μπορεί να ταξινομηθεί"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "Σε σίγαση"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "Πρόσκληση"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Μη αναγνωσμένη πρόσκληση, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Μη αναγνωσμένο, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Πρόσκληση, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:476
 msgid "Unknown sender"
 msgstr "Άγνωστος αποστολέας"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:564
 msgid "On the server, {lines}"
 msgstr "Στον διακομιστή, {lines}"
 
@@ -13534,6 +13534,136 @@ msgid ""
 msgstr ""
 "Ο έλεγχος της υπογραφής της έκδοσης χρειάζεται το gpgv ή το gpg, και κανένα "
 "από τα δύο δεν είναι εγκατεστημένο."
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "Διαμονή"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "Πτήση"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "Ταξίδι"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "Ενοικιαζόμενο αυτοκίνητο"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "Διαδρομή"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "Τραπέζι"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "Εισιτήριο"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "Ραντεβού"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "Λογαριασμός"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "Συνδρομή"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "Κωδικός μίας χρήσης"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "Ειδοποίηση σύνδεσης"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "Σύνδεσμος λογαριασμού"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "Προθεσμία"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%a, %-d %b %Y"
+
+#: client/src/booking_words.rs:83
+msgid "%a %-d"
+msgstr "%a %-d"
+
+#: client/src/booking_words.rs:87
+msgid "{from} to {to}"
+msgstr "{from} έως {to}"
+
+#: client/src/booking_words.rs:106
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count} διανυκτέρευση"
+msgstr[1] "{count} διανυκτερεύσεις"
+
+#: client/src/booking_words.rs:122
+msgid "back {day}"
+msgstr "επιστροφή {day}"
+
+#: client/src/booking_words.rs:129
+msgid "Delivered"
+msgstr "Παραδόθηκε"
+
+#: client/src/booking_words.rs:132
+msgid "today"
+msgstr "σήμερα"
+
+#: client/src/booking_words.rs:133
+msgid "tomorrow"
+msgstr "αύριο"
+
+#: client/src/booking_words.rs:136
+msgid "by {time}"
+msgstr "έως τις {time}"
+
+#: client/src/booking_words.rs:137
+msgid "Arrives {when}"
+msgstr "Άφιξη {when}"
+
+#: client/src/booking_words.rs:145
+msgid "Order #{number}"
+msgstr "Παραγγελία #{number}"
+
+#: client/src/booking_words.rs:158 client/src/booking_words.rs:171
+msgid "Due {date}"
+msgstr "Λήγει {date}"
+
+#: client/src/booking_words.rs:166
+msgid "Paid"
+msgstr "Πληρωμένο"
+
+#: client/src/booking_words.rs:169
+msgid "{amount} due {date}"
+msgstr "{amount} έως {date}"
+
+#: client/src/booking_words.rs:179
+msgid "Code {code}"
+msgstr "Κωδικός {code}"
+
+#: client/src/booking_words.rs:184
+msgid "New sign-in"
+msgstr "Νέα σύνδεση"
+
+#: client/src/booking_words.rs:191
+msgid "Cancelled"
+msgstr "Ακυρώθηκε"
+
+#: client/src/booking_words.rs:200
+msgid "{kind}, {facts}"
+msgstr "{kind}, {facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"

@@ -1200,7 +1200,7 @@ msgstr ""
 #: app/src/assistant/run.rs:1391 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
-msgstr "%a %-d %b"
+msgstr "%a, %-d %b"
 
 #: app/src/assistant/run.rs:1397
 msgid " from {first} to {last}"
@@ -4244,7 +4244,7 @@ msgstr "Aturan"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Di komputer ini, selama Penguin Mail terbuka"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "Di server"
 
@@ -11554,39 +11554,39 @@ msgstr "Urutkan Pesan"
 msgid "This list can't be sorted"
 msgstr "Daftar ini tidak dapat diurutkan"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "Dibisukan"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "Undangan"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Undangan belum dibaca, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Belum dibaca, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Undangan, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:476
 msgid "Unknown sender"
 msgstr "Pengirim tidak dikenal"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:564
 msgid "On the server, {lines}"
 msgstr "Di server, {lines}"
 
@@ -13270,6 +13270,136 @@ msgid ""
 msgstr ""
 "Pemeriksaan tanda tangan rilis memerlukan gpgv atau gpg, dan keduanya belum "
 "terpasang."
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "Menginap"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "Penerbangan"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "Perjalanan"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "Mobil sewa"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "Perjalanan mobil"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "Meja"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "Tiket"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "Janji temu"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "Tagihan"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "Langganan"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "Kode sekali pakai"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "Peringatan masuk"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "Tautan akun"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "Tenggat"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%a, %-d %b %Y"
+
+#: client/src/booking_words.rs:83
+msgid "%a %-d"
+msgstr "%a %-d"
+
+#: client/src/booking_words.rs:87
+msgid "{from} to {to}"
+msgstr "{from} sampai {to}"
+
+#: client/src/booking_words.rs:106
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count} malam"
+msgstr[1] "{count} malam"
+
+#: client/src/booking_words.rs:122
+msgid "back {day}"
+msgstr "kembali {day}"
+
+#: client/src/booking_words.rs:129
+msgid "Delivered"
+msgstr "Terkirim"
+
+#: client/src/booking_words.rs:132
+msgid "today"
+msgstr "hari ini"
+
+#: client/src/booking_words.rs:133
+msgid "tomorrow"
+msgstr "besok"
+
+#: client/src/booking_words.rs:136
+msgid "by {time}"
+msgstr "sebelum {time}"
+
+#: client/src/booking_words.rs:137
+msgid "Arrives {when}"
+msgstr "Tiba {when}"
+
+#: client/src/booking_words.rs:145
+msgid "Order #{number}"
+msgstr "Pesanan #{number}"
+
+#: client/src/booking_words.rs:158 client/src/booking_words.rs:171
+msgid "Due {date}"
+msgstr "Jatuh tempo {date}"
+
+#: client/src/booking_words.rs:166
+msgid "Paid"
+msgstr "Lunas"
+
+#: client/src/booking_words.rs:169
+msgid "{amount} due {date}"
+msgstr "{amount} jatuh tempo {date}"
+
+#: client/src/booking_words.rs:179
+msgid "Code {code}"
+msgstr "Kode {code}"
+
+#: client/src/booking_words.rs:184
+msgid "New sign-in"
+msgstr "Masuk baru"
+
+#: client/src/booking_words.rs:191
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+#: client/src/booking_words.rs:200
+msgid "{kind}, {facts}"
+msgstr "{kind}, {facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"
