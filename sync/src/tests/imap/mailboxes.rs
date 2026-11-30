@@ -69,7 +69,7 @@ fn an_imap_account_offers_mail_alone() {
             focus_time: false,
             declines: false,
             masked_email: false,
-            label_colors: false,
+            label_colors: true,
         }
     );
 }
@@ -468,4 +468,48 @@ async fn folder_placements_report_new_ids_and_descendants_before_refresh() {
         |e| matches!(e, ChangeEvent::LabelsPlaced { moved, order, .. }
         if order.is_empty() && moved.contains(&("Home/Work/Child".into(), "Jobs/Child".into())))
     ));
+}
+
+async fn colors(h: &crate::tests::ImapHarness) -> Vec<(String, Option<String>)> {
+    let account_id = h.account_id;
+    h.db.read(move |c| mailboxes::listed(c, account_id))
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|m| (m.id, m.color))
+        .collect()
+}
+
+/// A folder server stores no colour, so this computer keeps it, through a
+/// new listing, a bootstrap and a rename.
+#[tokio::test]
+async fn a_folder_colour_stays_on_this_computer() {
+    let h = imap_harness().await;
+    h.bootstrap().await;
+    h.imap.add_mailbox("Trips", None);
+    h.sync.refresh_labels().await.unwrap();
+    let color = mailrs_gmail::LabelColor {
+        background_color: "#16a766".into(),
+        text_color: "#ffffff".into(),
+    };
+    h.sync.set_label_color("Trips", color).await.unwrap();
+    let green = Some("#16a766".to_string());
+    let trips = |colors: &[(String, Option<String>)]| {
+        colors
+            .iter()
+            .find(|(id, _)| id == "Trips")
+            .map(|(_, c)| c.clone())
+    };
+    assert_eq!(trips(&colors(&h).await), Some(green.clone()));
+
+    h.sync.refresh_labels().await.unwrap();
+    assert_eq!(trips(&colors(&h).await), Some(green.clone()));
+
+    h.sync.rebootstrap().await.unwrap();
+    assert_eq!(trips(&colors(&h).await), Some(green.clone()));
+
+    h.sync.rename_label("Trips", "Journeys").await.unwrap();
+    let after = colors(&h).await;
+    let journeys = after.iter().find(|(id, _)| id == "Journeys").unwrap();
+    assert_eq!(journeys.1, green);
 }

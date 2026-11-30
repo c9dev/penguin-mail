@@ -2226,7 +2226,7 @@ msgstr "Отсортированные"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail продолжает синхронизацию без открытого окна"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3569
+#: app/src/compose.rs:679 app/src/compose.rs:3650
 msgid "Add at least one recipient."
 msgstr "Добавьте хотя бы одного получателя."
 
@@ -2234,7 +2234,7 @@ msgstr "Добавьте хотя бы одного получателя."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не является адресом электронной почты."
 
-#: app/src/compose.rs:914 app/src/compose.rs:3575
+#: app/src/compose.rs:914 app/src/compose.rs:3656
 msgid "Choose a time in the future"
 msgstr "Выберите время в будущем"
 
@@ -2246,11 +2246,11 @@ msgstr "{date}, {sender} пишет:"
 msgid "{sender} wrote:"
 msgstr "{sender} пишет:"
 
-#: app/src/compose.rs:1528
+#: app/src/compose.rs:1586
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail не удалось собрать сообщение."
 
-#: app/src/compose.rs:1552
+#: app/src/compose.rs:1610
 msgid "The list did not give one address to write to."
 msgstr "Список рассылки не указал единственного адреса для писем."
 
@@ -2322,37 +2322,37 @@ msgstr ""
 
 #: app/src/core.rs:1007 app/src/core.rs:1080 app/src/core.rs:1156
 #: app/src/core.rs:1285 app/src/core.rs:1299 app/src/core.rs:1364
-#: app/src/core.rs:1460 app/src/core.rs:1712
+#: app/src/core.rs:1463 app/src/core.rs:1715
 msgid "Demo mode cannot add real accounts."
 msgstr "В демо-режиме нельзя добавлять настоящие учётные записи."
 
-#: app/src/core.rs:1025 app/src/core.rs:1736 app/src/core.rs:1777
-#: app/src/core.rs:2033
+#: app/src/core.rs:1025 app/src/core.rs:1739 app/src/core.rs:1780
+#: app/src/core.rs:2036
 msgid "Canceled."
 msgstr "Отменено."
 
-#: app/src/core.rs:1632 app/src/core.rs:1657
+#: app/src/core.rs:1635 app/src/core.rs:1660
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "В этой учётной записи нет пароля, который принял бы сервер календарей или "
 "контактов."
 
-#: app/src/core.rs:1781
+#: app/src/core.rs:1784
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Удалите общие почтовые ящики этой учётной записи, прежде чем удалять учётную "
 "запись для входа."
 
-#: app/src/core.rs:1959 app/src/core.rs:2059
+#: app/src/core.rs:1962 app/src/core.rs:2062
 msgid "The demo cannot switch accounts."
 msgstr "В демо-режиме нельзя переключать учётные записи."
 
-#: app/src/core.rs:2013
+#: app/src/core.rs:2016
 msgid "The demo cannot connect a calendar."
 msgstr "В демонстрационном режиме нельзя подключить календарь."
 
-#: app/src/core.rs:2079
+#: app/src/core.rs:2082
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Ожидание браузера прекращено через пять минут."
 
@@ -2557,17 +2557,17 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: неизвестный параметр {option}"
 
-#: app/src/main.rs:599
+#: app/src/main.rs:578
 msgid "Penguin Mail Could Not Start"
 msgstr "Не удалось запустить Penguin Mail"
 
-#: app/src/main.rs:604 app/src/ui/about.rs:192
+#: app/src/main.rs:583 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Сообщить о проблеме"
 
 #: app/src/notify.rs:61 app/src/ui/conversation.rs:481
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:1158
-#: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
+#: app/src/ui/smart_editor.rs:119 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:396
 msgid "Archive"
 msgstr "Архивировать"
@@ -4060,8 +4060,8 @@ msgstr ""
 "зашифрованное вашим собственным ключом, а на этом компьютере нет ключа или "
 "сертификата для {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2376
-#: app/src/ui/composer/mod.rs:2379
+#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2368
+#: app/src/ui/composer/mod.rs:2371
 msgid "That account is not connected."
 msgstr "Эта учётная запись не подключена."
 
@@ -4069,8 +4069,8 @@ msgstr "Эта учётная запись не подключена."
 msgid "Could not save: {reason}"
 msgstr "Не удалось сохранить: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3100
-#: app/src/ui/window.rs:3123
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3101
+#: app/src/ui/window.rs:3124
 msgid "Could not open the draft: {reason}"
 msgstr "Не удалось открыть черновик: {reason}"
 
@@ -4130,7 +4130,7 @@ msgid "Set up a different project"
 msgstr "Настроить другой проект"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3453
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3454
 msgid "Set up your own Google project"
 msgstr "Настроить собственный проект Google"
 
@@ -4281,7 +4281,7 @@ msgstr "Календарь"
 #: app/src/ui/contacts_prefs.rs:285 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
 #: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
-#: app/src/ui/window.rs:3864
+#: app/src/ui/window.rs:3865
 msgid "Contacts"
 msgstr "Контакты"
 
@@ -4315,8 +4315,8 @@ msgstr "Anthropic API"
 msgid "Claude Subscription"
 msgstr "Подписка Claude"
 
-#: app/src/settings/mod.rs:279 app/src/ui/window.rs:3857
-#: app/src/ui/window.rs:3946
+#: app/src/settings/mod.rs:279 app/src/ui/window.rs:3858
+#: app/src/ui/window.rs:3947
 msgid "Assistant"
 msgstr "Ассистент"
 
@@ -4689,57 +4689,57 @@ msgid ""
 msgstr ""
 "Сообщение отправляется в Anthropic, его прочитает Claude по вашей подписке."
 
-#: app/src/tray.rs:27
+#: app/src/tray.rs:26
 msgid "No unread mail"
 msgstr "Нет непрочитанной почты"
 
-#: app/src/tray.rs:43 app/src/ui/sidebar.rs:2002
+#: app/src/tray.rs:42 app/src/ui/sidebar.rs:2002
 msgid "{account}, {count} unread message"
 msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} непрочитанное сообщение"
 msgstr[1] "{account}, {count} непрочитанных сообщения"
 msgstr[2] "{account}, {count} непрочитанных сообщений"
 
-#: app/src/tray.rs:247 app/src/ui/sidebar.rs:2380
+#: app/src/tray.rs:202 app/src/ui/sidebar.rs:2380
 msgid "Mark All as Read"
 msgstr "Отметить всё как прочитанное"
 
-#: app/src/tray.rs:251
+#: app/src/tray.rs:206
 msgid "Open Penguin Mail"
 msgstr "Открыть Penguin Mail"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
+#: app/src/tray.rs:207 app/src/ui/composer/mod.rs:424
+#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1667
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
 #: app/src/ui/thread_list.rs:517
 msgid "New Message"
 msgstr "Новое сообщение"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3863
+#: app/src/tray.rs:208 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3864
 msgid "Check for Mail"
 msgstr "Проверить почту"
 
-#: app/src/tray.rs:258 app/src/update/mod.rs:98
+#: app/src/tray.rs:213 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Установить обновление {version}"
 
-#: app/src/tray.rs:264
+#: app/src/tray.rs:219
 msgid "What's New in {version}"
 msgstr "Что нового в {version}"
 
-#: app/src/tray.rs:269 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:224 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Проверить обновления"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:3885
+#: app/src/tray.rs:229 app/src/ui/window.rs:3886
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Выйти"
 
-#: app/src/tray.rs:286 app/src/tray.rs:333 app/src/tray/windows.rs:179
+#: app/src/tray.rs:241 app/src/tray.rs:279 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -4761,7 +4761,7 @@ msgstr "Что нового"
 msgid "Website"
 msgstr "Веб-сайт"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3884
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3885
 msgid "Donate"
 msgstr "Пожертвовать"
 
@@ -4769,7 +4769,7 @@ msgstr "Пожертвовать"
 msgid "License"
 msgstr "Лицензия"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3883
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3884
 msgid "About Penguin Mail"
 msgstr "О программе Penguin Mail"
 
@@ -4912,18 +4912,18 @@ msgid "Copy Link"
 msgstr "Скопировать ссылку"
 
 #: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
-#: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:366
+#: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:365
 #: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
-#: app/src/ui/composer/mod.rs:2768 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
+#: app/src/ui/composer/mod.rs:2760 app/src/ui/composer/mod.rs:3182
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/rules.rs:536 app/src/ui/rules.rs:725
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
-#: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
+#: app/src/ui/rules.rs:535 app/src/ui/rules.rs:724
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
+#: app/src/ui/smart_editor.rs:326 app/src/ui/switch_jmap.rs:174
 #: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
 #: app/src/ui/unsubscribe.rs:79 app/src/ui/unsubscribe.rs:142
 #: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
@@ -5212,7 +5212,7 @@ msgstr "Войти снова"
 
 #: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2358
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2359
 msgid "Open Google Cloud"
 msgstr "Открыть Google Cloud"
 
@@ -5302,14 +5302,14 @@ msgstr "Написать черновик ответа на открытую ц�
 msgid "Choose a Model"
 msgstr "Выбрать модель"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3993
-#: app/src/ui/window.rs:3994
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3994
+#: app/src/ui/window.rs:3995
 msgid "Detach"
 msgstr "Открепить"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4706
+#: app/src/ui/window.rs:4707
 msgid "Close"
 msgstr "Закрыть"
 
@@ -5327,7 +5327,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2089
+#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2081
 #: app/src/ui/window/shortcuts.rs:496
 msgid "Send"
 msgstr "Отправить"
@@ -5489,7 +5489,7 @@ msgid "No models found."
 msgstr "Модели не найдены."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
-#: app/src/ui/composer/mod.rs:2537
+#: app/src/ui/composer/mod.rs:2529
 msgid "Remove {file}"
 msgstr "Убрать {file}"
 
@@ -5507,7 +5507,7 @@ msgstr ""
 "отправляет ассистент."
 
 #: app/src/ui/assistant_mcp_prefs.rs:46 app/src/ui/assistant_mcp_prefs.rs:48
-#: app/src/ui/assistant_mcp_prefs.rs:380
+#: app/src/ui/assistant_mcp_prefs.rs:379
 msgid "Add Server"
 msgstr "Добавить сервер"
 
@@ -5532,9 +5532,9 @@ msgid "Edit {server}"
 msgstr "Изменить {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3609
+#: app/src/ui/window.rs:3610
 msgid "Remove"
 msgstr "Убрать"
 
@@ -5577,7 +5577,7 @@ msgstr ""
 "серверу по HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3185 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3177 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Название"
@@ -5586,7 +5586,7 @@ msgstr "Название"
 msgid "Command"
 msgstr "Команда"
 
-#: app/src/ui/assistant_mcp_prefs.rs:273 app/src/ui/assistant_mcp_prefs.rs:282
+#: app/src/ui/assistant_mcp_prefs.rs:273 app/src/ui/assistant_mcp_prefs.rs:281
 msgid "URL"
 msgstr "URL"
 
@@ -5594,60 +5594,60 @@ msgstr "URL"
 msgid "Connect With"
 msgstr "Способ подключения"
 
-#: app/src/ui/assistant_mcp_prefs.rs:280
+#: app/src/ui/assistant_mcp_prefs.rs:279
 msgid "Command Line"
 msgstr "Командная строка"
 
-#: app/src/ui/assistant_mcp_prefs.rs:284
+#: app/src/ui/assistant_mcp_prefs.rs:283
 msgid "Bearer Token (Optional)"
 msgstr "Токен Bearer (необязательно)"
 
-#: app/src/ui/assistant_mcp_prefs.rs:287
+#: app/src/ui/assistant_mcp_prefs.rs:286
 msgid "Test the Server"
 msgstr "Проверить сервер"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:405
+#: app/src/ui/assistant_mcp_prefs.rs:290 app/src/ui/assistant_prefs.rs:405
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Проверить"
 
-#: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:185
+#: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:185
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
-#: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:529
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
-#: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
+#: app/src/ui/dav_edit.rs:48 app/src/ui/rules.rs:528
+#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:78
+#: app/src/ui/smart_editor.rs:320 app/src/ui/templates.rs:234
 #: app/src/ui/vacation.rs:42 app/src/ui/window/arrange.rs:170
 #: app/src/ui/window/save_contacts.rs:112
 msgid "Save"
 msgstr "Сохранить"
 
-#: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
+#: app/src/ui/assistant_mcp_prefs.rs:361 app/src/ui/calendar/manage.rs:574
 msgid "Add"
 msgstr "Добавить"
 
-#: app/src/ui/assistant_mcp_prefs.rs:378
+#: app/src/ui/assistant_mcp_prefs.rs:377
 msgid "Edit Server"
 msgstr "Изменить сервер"
 
-#: app/src/ui/assistant_mcp_prefs.rs:401
+#: app/src/ui/assistant_mcp_prefs.rs:400
 msgid "Give the server a short name of letters, digits, - and _"
 msgstr "Дайте серверу короткое имя из букв, цифр, - и _"
 
-#: app/src/ui/assistant_mcp_prefs.rs:410
+#: app/src/ui/assistant_mcp_prefs.rs:409
 msgid "Another server has that name"
 msgstr "Сервер с таким именем уже есть"
 
-#: app/src/ui/assistant_mcp_prefs.rs:415
+#: app/src/ui/assistant_mcp_prefs.rs:414
 msgid "Enter a URL that starts with http:// or https://"
 msgstr "Введите URL, начинающийся с http:// или https://"
 
-#: app/src/ui/assistant_mcp_prefs.rs:421
+#: app/src/ui/assistant_mcp_prefs.rs:420
 msgid "The command line does not read: {problem}"
 msgstr "Не удаётся разобрать командную строку: {problem}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:455
+#: app/src/ui/assistant_mcp_prefs.rs:454
 msgid "Connecting…"
 msgstr "Подключение…"
 
@@ -6042,7 +6042,7 @@ msgid "Keenable API Key (Optional)"
 msgstr "Ключ API Keenable (необязательно)"
 
 #: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2407
-#: app/src/ui/composer/recipients.rs:212
+#: app/src/ui/composer/recipients.rs:200
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
 
@@ -6050,7 +6050,7 @@ msgstr "{name}, {address}"
 msgid "{person}, {source}"
 msgstr "{person}, {source}"
 
-#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:671
+#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:667
 msgid "{title}, {kind}"
 msgstr "{title}, {kind}"
 
@@ -6098,39 +6098,39 @@ msgstr "Открыть {file} в браузере"
 msgid "Open in Browser"
 msgstr "Открыть в браузере"
 
-#: app/src/ui/calendar/block.rs:585
+#: app/src/ui/calendar/block.rs:581
 msgid "Waiting to be sent"
 msgstr "Ожидает отправки"
 
-#: app/src/ui/calendar/block.rs:588 app/src/ui/calendar/popover.rs:828
+#: app/src/ui/calendar/block.rs:584 app/src/ui/calendar/popover.rs:828
 msgid "Not answered yet"
 msgstr "Ответа пока нет"
 
-#: app/src/ui/calendar/block.rs:589
+#: app/src/ui/calendar/block.rs:585
 msgid "Declined"
 msgstr "Отклонено"
 
-#: app/src/ui/calendar/block.rs:590
+#: app/src/ui/calendar/block.rs:586
 msgid "Canceled"
 msgstr "Отменено"
 
-#: app/src/ui/calendar/block.rs:591
+#: app/src/ui/calendar/block.rs:587
 msgid "Tentative"
 msgstr "Под вопросом"
 
-#: app/src/ui/calendar/block.rs:632 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
-#: app/src/ui/calendar/block.rs:678
+#: app/src/ui/calendar/block.rs:674
 msgid "{title}, {day}"
 msgstr "{title}, {day}"
 
-#: app/src/ui/calendar/block.rs:689
+#: app/src/ui/calendar/block.rs:685
 msgid "{title}, all day, {calendar}"
 msgstr "{title}, весь день, {calendar}"
 
-#: app/src/ui/calendar/block.rs:694
+#: app/src/ui/calendar/block.rs:690
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, с {start} до {end}, {calendar}"
 
@@ -6527,147 +6527,147 @@ msgstr "Напоминание"
 msgid "Uses the calendar's default"
 msgstr "Используется значение календаря по умолчанию"
 
-#: app/src/ui/calendar/holidays.rs:34
+#: app/src/ui/calendar/holidays.rs:25
 msgid "Holidays in {region}"
 msgstr "Праздники: {region}"
 
-#: app/src/ui/calendar/holidays.rs:46
+#: app/src/ui/calendar/holidays.rs:37
 msgid "Australia"
 msgstr "Австралия"
 
-#: app/src/ui/calendar/holidays.rs:47
+#: app/src/ui/calendar/holidays.rs:38
 msgid "Austria"
 msgstr "Австрия"
 
-#: app/src/ui/calendar/holidays.rs:48
+#: app/src/ui/calendar/holidays.rs:39
 msgid "Brazil"
 msgstr "Бразилия"
 
-#: app/src/ui/calendar/holidays.rs:49
+#: app/src/ui/calendar/holidays.rs:40
 msgid "Canada"
 msgstr "Канада"
 
-#: app/src/ui/calendar/holidays.rs:50
+#: app/src/ui/calendar/holidays.rs:41
 msgid "China"
 msgstr "Китай"
 
-#: app/src/ui/calendar/holidays.rs:51
+#: app/src/ui/calendar/holidays.rs:42
 msgid "Denmark"
 msgstr "Дания"
 
-#: app/src/ui/calendar/holidays.rs:52
+#: app/src/ui/calendar/holidays.rs:43
 msgid "Netherlands"
 msgstr "Нидерланды"
 
-#: app/src/ui/calendar/holidays.rs:53
+#: app/src/ui/calendar/holidays.rs:44
 msgid "Finland"
 msgstr "Финляндия"
 
-#: app/src/ui/calendar/holidays.rs:54
+#: app/src/ui/calendar/holidays.rs:45
 msgid "France"
 msgstr "Франция"
 
-#: app/src/ui/calendar/holidays.rs:55
+#: app/src/ui/calendar/holidays.rs:46
 msgid "Germany"
 msgstr "Германия"
 
-#: app/src/ui/calendar/holidays.rs:56
+#: app/src/ui/calendar/holidays.rs:47
 msgid "Greece"
 msgstr "Греция"
 
-#: app/src/ui/calendar/holidays.rs:57
+#: app/src/ui/calendar/holidays.rs:48
 msgid "Hong Kong"
 msgstr "Гонконг"
 
-#: app/src/ui/calendar/holidays.rs:58
+#: app/src/ui/calendar/holidays.rs:49
 msgid "India"
 msgstr "Индия"
 
-#: app/src/ui/calendar/holidays.rs:59
+#: app/src/ui/calendar/holidays.rs:50
 msgid "Indonesia"
 msgstr "Индонезия"
 
-#: app/src/ui/calendar/holidays.rs:60
+#: app/src/ui/calendar/holidays.rs:51
 msgid "Ireland"
 msgstr "Ирландия"
 
-#: app/src/ui/calendar/holidays.rs:61
+#: app/src/ui/calendar/holidays.rs:52
 msgid "Italy"
 msgstr "Италия"
 
-#: app/src/ui/calendar/holidays.rs:62
+#: app/src/ui/calendar/holidays.rs:53
 msgid "Japan"
 msgstr "Япония"
 
-#: app/src/ui/calendar/holidays.rs:63
+#: app/src/ui/calendar/holidays.rs:54
 msgid "Malaysia"
 msgstr "Малайзия"
 
-#: app/src/ui/calendar/holidays.rs:64
+#: app/src/ui/calendar/holidays.rs:55
 msgid "Mexico"
 msgstr "Мексика"
 
-#: app/src/ui/calendar/holidays.rs:65
+#: app/src/ui/calendar/holidays.rs:56
 msgid "New Zealand"
 msgstr "Новая Зеландия"
 
-#: app/src/ui/calendar/holidays.rs:66
+#: app/src/ui/calendar/holidays.rs:57
 msgid "Norway"
 msgstr "Норвегия"
 
-#: app/src/ui/calendar/holidays.rs:67
+#: app/src/ui/calendar/holidays.rs:58
 msgid "Philippines"
 msgstr "Филиппины"
 
-#: app/src/ui/calendar/holidays.rs:68
+#: app/src/ui/calendar/holidays.rs:59
 msgid "Poland"
 msgstr "Польша"
 
-#: app/src/ui/calendar/holidays.rs:69
+#: app/src/ui/calendar/holidays.rs:60
 msgid "Portugal"
 msgstr "Португалия"
 
-#: app/src/ui/calendar/holidays.rs:70
+#: app/src/ui/calendar/holidays.rs:61
 msgid "Russia"
 msgstr "Россия"
 
-#: app/src/ui/calendar/holidays.rs:71
+#: app/src/ui/calendar/holidays.rs:62
 msgid "South Africa"
 msgstr "ЮАР"
 
-#: app/src/ui/calendar/holidays.rs:72
+#: app/src/ui/calendar/holidays.rs:63
 msgid "Singapore"
 msgstr "Сингапур"
 
-#: app/src/ui/calendar/holidays.rs:73
+#: app/src/ui/calendar/holidays.rs:64
 msgid "South Korea"
 msgstr "Южная Корея"
 
-#: app/src/ui/calendar/holidays.rs:74
+#: app/src/ui/calendar/holidays.rs:65
 msgid "Spain"
 msgstr "Испания"
 
-#: app/src/ui/calendar/holidays.rs:75
+#: app/src/ui/calendar/holidays.rs:66
 msgid "Sweden"
 msgstr "Швеция"
 
-#: app/src/ui/calendar/holidays.rs:76
+#: app/src/ui/calendar/holidays.rs:67
 msgid "Taiwan"
 msgstr "Тайвань"
 
-#: app/src/ui/calendar/holidays.rs:77
+#: app/src/ui/calendar/holidays.rs:68
 msgid "Thailand"
 msgstr "Таиланд"
 
-#: app/src/ui/calendar/holidays.rs:78
+#: app/src/ui/calendar/holidays.rs:69
 msgid "United Kingdom"
 msgstr "Великобритания"
 
-#: app/src/ui/calendar/holidays.rs:79
+#: app/src/ui/calendar/holidays.rs:70
 msgid "United States"
 msgstr "США"
 
-#: app/src/ui/calendar/holidays.rs:80
+#: app/src/ui/calendar/holidays.rs:71
 msgid "Vietnam"
 msgstr "Вьетнам"
 
@@ -6795,7 +6795,7 @@ msgstr ""
 "Он исчезнет из вашего списка календарей в Google Календаре на всех "
 "устройствах. Позже на него можно подписаться снова."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2173
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2171
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Отписаться"
@@ -6809,7 +6809,7 @@ msgid "New Calendar"
 msgstr "Новый календарь"
 
 #: app/src/ui/calendar/manage.rs:445 app/src/ui/hide_my_email.rs:704
-#: app/src/ui/rules.rs:530 app/src/ui/smart_editor.rs:325
+#: app/src/ui/rules.rs:529 app/src/ui/smart_editor.rs:322
 #: app/src/ui/templates.rs:236 app/src/ui/window/organize.rs:79
 #: app/src/ui/window/organize.rs:363
 msgid "Create"
@@ -6863,11 +6863,11 @@ msgstr "Календари праздников"
 msgid "Added"
 msgstr "Добавлен"
 
-#: app/src/ui/calendar/manage.rs:585
+#: app/src/ui/calendar/manage.rs:580
 msgid "Add holidays in {region}"
 msgstr "Добавить праздники: {region}"
 
-#: app/src/ui/calendar/manage.rs:603
+#: app/src/ui/calendar/manage.rs:598
 msgid "Could not add the holidays: {reason}"
 msgstr "Не удалось добавить праздники: {reason}"
 
@@ -6943,7 +6943,7 @@ msgstr "Событие «{title}» удалено"
 msgid "Could not delete the event: {reason}"
 msgstr "Не удалось удалить событие: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2218 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2218 app/src/ui/composer/mod.rs:1504
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:462
@@ -7455,12 +7455,12 @@ msgstr "Запросить уведомление о прочтении"
 msgid "Choose a Time…"
 msgstr "Выбрать время…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2186
+#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2178
 #: app/src/ui/sidebar.rs:1529 app/src/ui/sidebar.rs:2083
 msgid "Send Later"
 msgstr "Отправить позже"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1719
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1711
 msgid "Send (Ctrl+Enter)"
 msgstr "Отправить (Ctrl+Enter)"
 
@@ -7494,7 +7494,7 @@ msgstr "Скрытая копия"
 msgid "Cc/Bcc"
 msgstr "Копия/скрытая"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1305
 msgid "Show Cc and Bcc"
 msgstr "Показать копию и скрытую копию"
 
@@ -7545,328 +7545,328 @@ msgstr "Показать скрытое содержимое"
 msgid "Formatting"
 msgstr "Форматирование"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1478
+#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1470
 msgid "Forwarded Message"
 msgstr "Пересланное сообщение"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1303
 msgid "Hide Cc and Bcc"
 msgstr "Скрыть копию и скрытую копию"
 
-#: app/src/ui/composer/mod.rs:1396
+#: app/src/ui/composer/mod.rs:1388
 msgid "Remove Quoted Text"
 msgstr "Убрать цитату"
 
-#: app/src/ui/composer/mod.rs:1397
+#: app/src/ui/composer/mod.rs:1389
 msgid "Do Not Forward the Original"
 msgstr "Не пересылать оригинал"
 
-#: app/src/ui/composer/mod.rs:1507
+#: app/src/ui/composer/mod.rs:1499
 msgid "Quoted text removed"
 msgstr "Цитата убрана"
 
-#: app/src/ui/composer/mod.rs:1508
+#: app/src/ui/composer/mod.rs:1500
 msgid "Forwarded message removed"
 msgstr "Пересланное сообщение убрано"
 
-#: app/src/ui/composer/mod.rs:1613
+#: app/src/ui/composer/mod.rs:1605
 msgid "Sending from {address}"
 msgstr "Отправка с адреса {address}"
 
-#: app/src/ui/composer/mod.rs:1619
+#: app/src/ui/composer/mod.rs:1611
 msgid "Could not make a masked address: {reason}"
 msgstr "Не удалось создать маскированный адрес: {reason}"
 
-#: app/src/ui/composer/mod.rs:1683
+#: app/src/ui/composer/mod.rs:1675
 msgid "Scheduled to send {when}"
 msgstr "Отправка запланирована на {when}"
 
-#: app/src/ui/composer/mod.rs:1707 app/src/ui/composer/mod.rs:2208
+#: app/src/ui/composer/mod.rs:1699 app/src/ui/composer/mod.rs:2200
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Выберите отправителя и введите допустимый суффикс адреса."
 
-#: app/src/ui/composer/mod.rs:1882 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1874 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:489
 msgid "Cancel Send"
 msgstr "Отменить отправку"
 
-#: app/src/ui/composer/mod.rs:2081 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2073 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Отправка…"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2125
 msgid "Attachment Missing?"
 msgstr "Забыли вложение?"
 
-#: app/src/ui/composer/mod.rs:2135
+#: app/src/ui/composer/mod.rs:2127
 msgid "The message says “{sentence}” and carries no file."
 msgstr "В письме сказано «{sentence}», но файл не прикреплён."
 
-#: app/src/ui/composer/mod.rs:2140
+#: app/src/ui/composer/mod.rs:2132
 msgid "Add Attachment"
 msgstr "Добавить вложение"
 
-#: app/src/ui/composer/mod.rs:2141
+#: app/src/ui/composer/mod.rs:2133
 msgid "Send Anyway"
 msgstr "Всё равно отправить"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2155
 msgid "Send Without Encryption?"
 msgstr "Отправить без шифрования?"
 
-#: app/src/ui/composer/mod.rs:2165
+#: app/src/ui/composer/mod.rs:2157
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Это сообщение должно было уйти зашифрованным, но зашифровать его нельзя. "
 "{reason}"
 
-#: app/src/ui/composer/mod.rs:2171
+#: app/src/ui/composer/mod.rs:2163
 msgid "Send Readable"
 msgstr "Отправить незашифрованным"
 
-#: app/src/ui/composer/mod.rs:2187
+#: app/src/ui/composer/mod.rs:2179
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail отправит его в это время, если будет запущен, даже в системном "
 "лотке."
 
-#: app/src/ui/composer/mod.rs:2188
+#: app/src/ui/composer/mod.rs:2180
 msgid "Schedule"
 msgstr "Запланировать"
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2284
 msgid "Draft saved, encrypted to your own key"
 msgstr "Черновик сохранён и зашифрован вашим ключом"
 
-#: app/src/ui/composer/mod.rs:2294
+#: app/src/ui/composer/mod.rs:2286
 msgid "Draft saved"
 msgstr "Черновик сохранён"
 
-#: app/src/ui/composer/mod.rs:2388
+#: app/src/ui/composer/mod.rs:2380
 msgid "Save as Draft?"
 msgstr "Сохранить как черновик?"
 
-#: app/src/ui/composer/mod.rs:2392 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2384 app/src/ui/contacts/mod.rs:1629
 msgid "Discard"
 msgstr "Не сохранять"
 
-#: app/src/ui/composer/mod.rs:2394
+#: app/src/ui/composer/mod.rs:2386
 msgid "Save Draft"
 msgstr "Сохранить черновик"
 
-#: app/src/ui/composer/mod.rs:2436
+#: app/src/ui/composer/mod.rs:2428
 msgid "Attach Files"
 msgstr "Прикрепить файлы"
 
-#: app/src/ui/composer/mod.rs:2475
+#: app/src/ui/composer/mod.rs:2467
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2480
+#: app/src/ui/composer/mod.rs:2472
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} вложение"
 msgstr[1] "{count} вложения"
 msgstr[2] "{count} вложений"
 
-#: app/src/ui/composer/mod.rs:2521
+#: app/src/ui/composer/mod.rs:2513
 msgid "Open {file}"
 msgstr "Открыть {file}"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2566
 msgid "Bold (Ctrl+B)"
 msgstr "Полужирный (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2575
+#: app/src/ui/composer/mod.rs:2567
 msgid "Italic (Ctrl+I)"
 msgstr "Курсив (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2570
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Зачёркнутый (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2581
+#: app/src/ui/composer/mod.rs:2573
 msgid "Code (Ctrl+E)"
 msgstr "Код (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2618
+#: app/src/ui/composer/mod.rs:2610
 msgid "Link (Ctrl+K)"
 msgstr "Ссылка (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2620
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Маркированный список (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2625
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Нумерованный список (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2638
+#: app/src/ui/composer/mod.rs:2630
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Цитата (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2658
+#: app/src/ui/composer/mod.rs:2650
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Вставить изображение (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2660
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: app/src/ui/composer/mod.rs:2669
+#: app/src/ui/composer/mod.rs:2661
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
-#: app/src/ui/composer/mod.rs:2670
+#: app/src/ui/composer/mod.rs:2662
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
-#: app/src/ui/composer/mod.rs:2671
+#: app/src/ui/composer/mod.rs:2663
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2664
 msgid "Code Block"
 msgstr "Блок кода"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2678
 msgid "Turn Markdown into Formatting"
 msgstr "Преобразовать Markdown в форматирование"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2682
 msgid "Clear Formatting"
 msgstr "Очистить форматирование"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2688
 msgid "Write in Markdown"
 msgstr "Писать в Markdown"
 
-#: app/src/ui/composer/mod.rs:2703 app/src/ui/composer/mod.rs:2707
+#: app/src/ui/composer/mod.rs:2695 app/src/ui/composer/mod.rs:2699
 msgid "More Formatting"
 msgstr "Другое форматирование"
 
-#: app/src/ui/composer/mod.rs:2751
+#: app/src/ui/composer/mod.rs:2743
 msgid "Add a Link"
 msgstr "Добавить ссылку"
 
-#: app/src/ui/composer/mod.rs:2757
+#: app/src/ui/composer/mod.rs:2749
 msgid "Text"
 msgstr "Текст"
 
-#: app/src/ui/composer/mod.rs:2769
+#: app/src/ui/composer/mod.rs:2761
 msgid "Add Link"
 msgstr "Добавить ссылку"
 
-#: app/src/ui/composer/mod.rs:2805
+#: app/src/ui/composer/mod.rs:2797
 msgid "Markdown formatted"
 msgstr "Markdown отформатирован"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2916
 msgid "Pasted as rich text"
 msgstr "Вставлено с форматированием"
 
-#: app/src/ui/composer/mod.rs:2925
+#: app/src/ui/composer/mod.rs:2917
 msgid "Paste as Plain Text"
 msgstr "Вставить как простой текст"
 
-#: app/src/ui/composer/mod.rs:2959
+#: app/src/ui/composer/mod.rs:2951
 msgid "Editing as Markdown"
 msgstr "Редактирование в Markdown"
 
-#: app/src/ui/composer/mod.rs:2995
+#: app/src/ui/composer/mod.rs:2987
 msgid "Images"
 msgstr "Изображения"
 
-#: app/src/ui/composer/mod.rs:3000
+#: app/src/ui/composer/mod.rs:2992
 msgid "Insert Image"
 msgstr "Вставить изображение"
 
-#: app/src/ui/composer/mod.rs:3047
+#: app/src/ui/composer/mod.rs:3039
 msgid "Could not read the file: {reason}"
 msgstr "Не удалось прочитать файл: {reason}"
 
-#: app/src/ui/composer/mod.rs:3129
+#: app/src/ui/composer/mod.rs:3121
 msgid "No Templates Yet"
 msgstr "Шаблонов пока нет"
 
-#: app/src/ui/composer/mod.rs:3179
+#: app/src/ui/composer/mod.rs:3171
 msgid "Save as Template"
 msgstr "Сохранить как шаблон"
 
-#: app/src/ui/composer/mod.rs:3181
+#: app/src/ui/composer/mod.rs:3173
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Заполнители, например {{first_name}}, подставляются при каждом использовании "
 "шаблона."
 
-#: app/src/ui/composer/mod.rs:3209 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3201 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Дайте шаблону название"
 
-#: app/src/ui/composer/mod.rs:3217
+#: app/src/ui/composer/mod.rs:3209
 msgid "Template saved"
 msgstr "Шаблон сохранён"
 
-#: app/src/ui/composer/mod.rs:3220
+#: app/src/ui/composer/mod.rs:3212
 msgid "Template not saved: {reason}"
 msgstr "Шаблон не сохранён: {reason}"
 
-#: app/src/ui/composer/mod.rs:3343
+#: app/src/ui/composer/mod.rs:3335
 msgid "This looks like Markdown"
 msgstr "Похоже на Markdown"
 
-#: app/src/ui/composer/mod.rs:3349
+#: app/src/ui/composer/mod.rs:3341
 msgid "Format"
 msgstr "Форматировать"
 
-#: app/src/ui/composer/mod.rs:3350
+#: app/src/ui/composer/mod.rs:3342
 msgid "Turn the Markdown into rich text"
 msgstr "Преобразовать Markdown в форматированный текст"
 
-#: app/src/ui/composer/mod.rs:3356 app/src/ui/composer/mod.rs:3360
+#: app/src/ui/composer/mod.rs:3348 app/src/ui/composer/mod.rs:3352
 msgid "Dismiss"
 msgstr "Скрыть"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3435
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Черновик хранится на этом компьютере, и вы сможете закончить его здесь позже."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3439
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Черновик хранится в {provider}, и вы сможете закончить его позже на любом "
 "устройстве."
 
-#: app/src/ui/composer/mod.rs:3451
+#: app/src/ui/composer/mod.rs:3443
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
 "Черновик хранится в вашей учётной записи, и вы сможете закончить его позже "
 "на любом устройстве."
 
-#: app/src/ui/composer/recipients.rs:219
+#: app/src/ui/composer/recipients.rs:207
 msgid "{recipient}, not an address"
 msgstr "{recipient}, не адрес"
 
-#: app/src/ui/composer/recipients.rs:390
+#: app/src/ui/composer/recipients.rs:378
 msgid "Move to To"
 msgstr "Переместить в «Кому»"
 
-#: app/src/ui/composer/recipients.rs:391
+#: app/src/ui/composer/recipients.rs:379
 msgid "Move to Cc"
 msgstr "Переместить в «Копия»"
 
-#: app/src/ui/composer/recipients.rs:392
+#: app/src/ui/composer/recipients.rs:380
 msgid "Move to Bcc"
 msgstr "Переместить в «Скрытая копия»"
 
-#: app/src/ui/composer/recipients.rs:608
+#: app/src/ui/composer/recipients.rs:596
 msgid "Remove {recipient}"
 msgstr "Убрать {recipient}"
 
-#: app/src/ui/composer/recipients.rs:622
+#: app/src/ui/composer/recipients.rs:610
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Нажмите Delete, чтобы убрать, или клавишу Меню, чтобы переместить"
 
@@ -8104,11 +8104,11 @@ msgstr "Введите правильный адрес эл. почты."
 msgid "Contacts access for this account was turned off."
 msgstr "Доступ к контактам этой учётной записи выключен."
 
-#: app/src/ui/contacts/editor.rs:899
+#: app/src/ui/contacts/editor.rs:882
 msgid "Could not save the contact: {reason}"
 msgstr "Не удалось сохранить контакт: {reason}"
 
-#: app/src/ui/contacts/editor.rs:944
+#: app/src/ui/contacts/editor.rs:927
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -8118,7 +8118,7 @@ msgstr ""
 "В {other_account} по-прежнему есть {other}, а связывание эту запись не "
 "меняет. Ничего не записывается, пока вы не нажмёте «Сохранить»."
 
-#: app/src/ui/contacts/editor.rs:955
+#: app/src/ui/contacts/editor.rs:938
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -8126,13 +8126,13 @@ msgstr ""
 "Вы меняете контакт {name} в {account}. В {other_account} остаётся {other}. "
 "Ничего не записывается, пока вы не нажмёте «Сохранить»."
 
-#: app/src/ui/contacts/editor.rs:978
+#: app/src/ui/contacts/editor.rs:961
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr ""
 "Вы меняете контакт в {account}. Ничего не записывается, пока вы не нажмёте "
 "«Сохранить»."
 
-#: app/src/ui/contacts/editor.rs:984
+#: app/src/ui/contacts/editor.rs:967
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -8823,7 +8823,7 @@ msgid "Export…"
 msgstr "Экспорт…"
 
 #: app/src/ui/conversation.rs:294 app/src/ui/conversation.rs:670
-#: app/src/ui/window.rs:3874
+#: app/src/ui/window.rs:3875
 msgid "Customize Toolbar…"
 msgstr "Настроить панель инструментов…"
 
@@ -9021,23 +9021,23 @@ msgstr "Отметить как прочитанное (U)"
 msgid "Mark as Unread (U)"
 msgstr "Отметить как непрочитанное (U)"
 
-#: app/src/ui/conversation.rs:2168
+#: app/src/ui/conversation.rs:2166
 msgid "This message is from a mailing list"
 msgstr "Это сообщение из списка рассылки"
 
-#: app/src/ui/conversation.rs:2178
+#: app/src/ui/conversation.rs:2176
 msgid "Hide for This Sender"
 msgstr "Скрывать для этого отправителя"
 
-#: app/src/ui/conversation.rs:2184
+#: app/src/ui/conversation.rs:2182
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Скрыть уведомление о рассылке для этого отправителя"
 
-#: app/src/ui/conversation.rs:2246
+#: app/src/ui/conversation.rs:2244
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2263 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2261 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Снять флажок"
 
@@ -9401,7 +9401,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Разрешить «Скрыть e-mail»"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4087
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4088
 msgid "Add an account first"
 msgstr "Сначала добавьте учётную запись"
 
@@ -10230,7 +10230,7 @@ msgstr ""
 "Уведомление перед каждым событием в сроки, заданные событием или его "
 "календарём"
 
-#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3848
+#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3849
 msgid "Show Declined Events"
 msgstr "Показывать отклонённые события"
 
@@ -10766,8 +10766,8 @@ msgstr "Переместить {account} ниже"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
-#: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3881 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
+#: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "Настройки"
 
@@ -10916,7 +10916,7 @@ msgid "Recommended"
 msgstr "Рекомендуется"
 
 #: app/src/ui/rules.rs:78 app/src/ui/rules.rs:91 app/src/ui/rules.rs:93
-#: app/src/ui/rules.rs:530
+#: app/src/ui/rules.rs:529
 msgid "New Rule"
 msgstr "Новое правило"
 
@@ -11026,47 +11026,47 @@ msgstr "Не перемещать"
 msgid "Move to Folder"
 msgstr "Переместить в папку"
 
-#: app/src/ui/rules.rs:478
+#: app/src/ui/rules.rs:477
 msgid "Do This"
 msgstr "Выполнить"
 
-#: app/src/ui/rules.rs:518
+#: app/src/ui/rules.rs:517
 msgid "This rule also does things this form can't show. Saving keeps them."
 msgstr ""
 "Это правило делает и то, что эта форма не может показать. При сохранении это "
 "останется."
 
-#: app/src/ui/rules.rs:529
+#: app/src/ui/rules.rs:528
 msgid "Edit Rule"
 msgstr "Изменить правило"
 
-#: app/src/ui/rules.rs:606
+#: app/src/ui/rules.rs:605
 msgid "Rule added"
 msgstr "Правило добавлено"
 
-#: app/src/ui/rules.rs:621 app/src/ui/rules.rs:697
+#: app/src/ui/rules.rs:620 app/src/ui/rules.rs:696
 msgid "Could not add the rule: {reason}"
 msgstr "Не удалось добавить правило: {reason}"
 
-#: app/src/ui/rules.rs:639
+#: app/src/ui/rules.rs:638
 msgid "Rule saved"
 msgstr "Правило сохранено"
 
-#: app/src/ui/rules.rs:644
+#: app/src/ui/rules.rs:643
 msgid "Saved, but Gmail kept the old rule too, so both run now: {reason}"
 msgstr ""
 "Сохранено, но Gmail оставил и старое правило, поэтому теперь работают оба: "
 "{reason}"
 
-#: app/src/ui/rules.rs:668
+#: app/src/ui/rules.rs:667
 msgid "Could not save the rule: {reason}"
 msgstr "Не удалось сохранить правило: {reason}"
 
-#: app/src/ui/rules.rs:718
+#: app/src/ui/rules.rs:717
 msgid "Replace “{script}”?"
 msgstr "Заменить «{script}»?"
 
-#: app/src/ui/rules.rs:720
+#: app/src/ui/rules.rs:719
 msgid ""
 "{provider} runs one set of rules at a time, and it runs “{script}” now. "
 "Penguin Mail's rules would take its place; “{script}” stays on the server, "
@@ -11076,7 +11076,7 @@ msgstr ""
 "Правила Penguin Mail займут его место; «{script}» останется на сервере "
 "выключенным."
 
-#: app/src/ui/rules.rs:726
+#: app/src/ui/rules.rs:725
 msgid "Replace"
 msgstr "Заменить"
 
@@ -11194,7 +11194,7 @@ msgstr "Подпись учётной записи"
 msgid "Custom Signature"
 msgstr "Своя подпись"
 
-#: app/src/ui/sender_prefs/signature.rs:50
+#: app/src/ui/sender_prefs/signature.rs:49
 msgid ""
 "Markdown or HTML works. <email> becomes the sending address, including its "
 "suffix; <domain> becomes its domain."
@@ -11314,7 +11314,7 @@ msgstr "Автоответ…"
 msgid "Rules…"
 msgstr "Правила…"
 
-#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3867
+#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3868
 msgid "Hide My Email…"
 msgstr "Скрыть e-mail…"
 
@@ -11386,45 +11386,45 @@ msgstr "Избранное"
 msgid "Smart Mailboxes"
 msgstr "Умные ящики"
 
-#: app/src/ui/smart_editor.rs:43 app/src/ui/smart_editor.rs:206
+#: app/src/ui/smart_editor.rs:43 app/src/ui/smart_editor.rs:203
 msgid "All Accounts"
 msgstr "Все учётные записи"
 
-#: app/src/ui/smart_editor.rs:59
+#: app/src/ui/smart_editor.rs:58
 msgid "Match"
 msgstr "Соответствие"
 
-#: app/src/ui/smart_editor.rs:61
+#: app/src/ui/smart_editor.rs:60
 msgid "All of the conditions"
 msgstr "Всем условиям"
 
-#: app/src/ui/smart_editor.rs:62
+#: app/src/ui/smart_editor.rs:61
 msgid "Any of the conditions"
 msgstr "Любому из условий"
 
-#: app/src/ui/smart_editor.rs:68
+#: app/src/ui/smart_editor.rs:66
 msgid "Unread count"
 msgstr "Число непрочитанных"
 
-#: app/src/ui/smart_editor.rs:70
+#: app/src/ui/smart_editor.rs:68
 msgid "Do not show"
 msgstr "Не показывать"
 
-#: app/src/ui/smart_editor.rs:71
+#: app/src/ui/smart_editor.rs:69
 msgid "Fast, approximate"
 msgstr "Быстро, приблизительно"
 
-#: app/src/ui/smart_editor.rs:72
+#: app/src/ui/smart_editor.rs:70
 msgid "Slow, exact"
 msgstr "Медленно, точно"
 
-#: app/src/ui/smart_editor.rs:83
+#: app/src/ui/smart_editor.rs:80
 msgid "Counts downloaded unread messages. Older mail may be missing."
 msgstr ""
 "Считает загруженные непрочитанные сообщения. Более старая почта может не "
 "учитываться."
 
-#: app/src/ui/smart_editor.rs:84
+#: app/src/ui/smart_editor.rs:81
 msgid ""
 "Counts unread messages on the server in the background. Some servers or "
 "conditions are unsupported."
@@ -11432,62 +11432,62 @@ msgstr ""
 "Считает непрочитанные сообщения на сервере в фоне. Некоторые серверы или "
 "условия не поддерживаются."
 
-#: app/src/ui/smart_editor.rs:85
+#: app/src/ui/smart_editor.rs:82
 msgid "No unread count beside this smart mailbox."
 msgstr "Рядом с этим умным ящиком не показывается число непрочитанных."
 
-#: app/src/ui/smart_editor.rs:91
+#: app/src/ui/smart_editor.rs:88
 msgid "Delete Sent Messages Without Asking"
 msgstr "Удалять отправленные сообщения без вопросов"
 
-#: app/src/ui/smart_editor.rs:93
+#: app/src/ui/smart_editor.rs:90
 msgid ""
 "When deleting a conversation here, also move matching sent messages to Trash"
 msgstr ""
 "При удалении переписки здесь также переместить подходящие отправленные "
 "сообщения в корзину"
 
-#: app/src/ui/smart_editor.rs:105
+#: app/src/ui/smart_editor.rs:102
 msgid "Conditions"
 msgstr "Условия"
 
-#: app/src/ui/smart_editor.rs:111
+#: app/src/ui/smart_editor.rs:108
 msgid "Add Condition"
 msgstr "Добавить условие"
 
-#: app/src/ui/smart_editor.rs:125
+#: app/src/ui/smart_editor.rs:122
 msgid "All Mail"
 msgstr "Вся почта"
 
-#: app/src/ui/smart_editor.rs:240 app/src/ui/smart_editor.rs:244
+#: app/src/ui/smart_editor.rs:237 app/src/ui/smart_editor.rs:241
 msgid "Choose Mailboxes"
 msgstr "Выбор ящиков"
 
-#: app/src/ui/smart_editor.rs:279 app/src/ui/smart_editor.rs:285
+#: app/src/ui/smart_editor.rs:276 app/src/ui/smart_editor.rs:282
 msgid "Remove Condition"
 msgstr "Убрать условие"
 
-#: app/src/ui/smart_editor.rs:283
+#: app/src/ui/smart_editor.rs:280
 msgid "Condition"
 msgstr "Условие"
 
-#: app/src/ui/smart_editor.rs:284
+#: app/src/ui/smart_editor.rs:281
 msgid "Matches"
 msgstr "Совпадает с"
 
-#: app/src/ui/smart_editor.rs:341
+#: app/src/ui/smart_editor.rs:338
 msgid "Edit Smart Mailbox"
 msgstr "Изменить умный ящик"
 
-#: app/src/ui/smart_editor.rs:343
+#: app/src/ui/smart_editor.rs:340
 msgid "New Smart Mailbox"
 msgstr "Новый умный ящик"
 
-#: app/src/ui/smart_editor.rs:378
+#: app/src/ui/smart_editor.rs:375
 msgid "Give the mailbox a name"
 msgstr "Дайте ящику название"
 
-#: app/src/ui/smart_editor.rs:382
+#: app/src/ui/smart_editor.rs:379
 msgid "Add a condition with a value"
 msgstr "Добавьте условие со значением"
 
@@ -11987,7 +11987,7 @@ msgstr "Не удалось загрузить почту: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "Учётная запись {account} добавлена. Загрузка почты…"
 
-#: app/src/ui/window.rs:372 app/src/ui/window.rs:3215
+#: app/src/ui/window.rs:372 app/src/ui/window.rs:3216
 msgid "{account} is signed in again."
 msgstr "Вход в {account} снова выполнен."
 
@@ -12146,61 +12146,61 @@ msgstr "Penguin Mail (демо)"
 msgid "Could not read accounts: {reason}"
 msgstr "Не удалось прочитать учётные записи: {reason}"
 
-#: app/src/ui/window.rs:2249
+#: app/src/ui/window.rs:2250
 msgid "Could not delete the mail: {reason}"
 msgstr "Не удалось удалить почту: {reason}"
 
-#: app/src/ui/window.rs:2356
+#: app/src/ui/window.rs:2357
 msgid "Turn On the {service}"
 msgstr "Включите {service}"
 
-#: app/src/ui/window.rs:2543 app/src/ui/window.rs:2546
+#: app/src/ui/window.rs:2544 app/src/ui/window.rs:2547
 msgid "Move to Inbox"
 msgstr "Переместить во «Входящие»"
 
-#: app/src/ui/window.rs:2714 app/src/ui/window.rs:2719
+#: app/src/ui/window.rs:2715 app/src/ui/window.rs:2720
 msgid "Search all folders"
 msgstr "Искать во всех папках"
 
-#: app/src/ui/window.rs:2788
+#: app/src/ui/window.rs:2789
 msgid "Select mail from one account to tag it."
 msgstr "Чтобы назначить тег, выберите письма из одной учётной записи."
 
-#: app/src/ui/window.rs:2800
+#: app/src/ui/window.rs:2801
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "В этой учётной записи пока нет тегов. Создайте тег в Outlook."
 
-#: app/src/ui/window.rs:2893
+#: app/src/ui/window.rs:2894
 msgid "Add an account to reply or forward"
 msgstr "Добавьте учётную запись, чтобы отвечать или пересылать"
 
-#: app/src/ui/window.rs:2998
+#: app/src/ui/window.rs:2999
 msgid "Could not include {file}: {reason}"
 msgstr "Не удалось добавить {file}: {reason}"
 
-#: app/src/ui/window.rs:3079
+#: app/src/ui/window.rs:3080
 msgid "The server had already sent this message."
 msgstr "Сервер уже отправил это сообщение."
 
-#: app/src/ui/window.rs:3084
+#: app/src/ui/window.rs:3085
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Это сообщение отменено в другом приложении и больше не находится в "
 "«Черновиках»."
 
-#: app/src/ui/window.rs:3400
+#: app/src/ui/window.rs:3401
 msgid "Continue in your browser"
 msgstr "Продолжите в браузере"
 
-#: app/src/ui/window.rs:3450
+#: app/src/ui/window.rs:3451
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Эта копия Penguin Mail собрана без входа через Google."
 
-#: app/src/ui/window.rs:3472
+#: app/src/ui/window.rs:3473
 msgid "Get a Release"
 msgstr "Скачать выпуск"
 
-#: app/src/ui/window.rs:3595
+#: app/src/ui/window.rs:3596
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -12208,80 +12208,80 @@ msgstr ""
 "Не удалось проверить, есть ли на сервере сообщения для отложенной отправки, "
 "поэтому {account} остаётся: {reason}"
 
-#: app/src/ui/window.rs:3606
+#: app/src/ui/window.rs:3607
 msgid "Remove {account}?"
 msgstr "Удалить {account}?"
 
-#: app/src/ui/window.rs:3625
+#: app/src/ui/window.rs:3626
 msgid "Remove Anyway"
 msgstr "Всё равно удалить"
 
-#: app/src/ui/window.rs:3638
+#: app/src/ui/window.rs:3639
 msgid "Removed {account}"
 msgstr "Учётная запись {account} удалена"
 
-#: app/src/ui/window.rs:3640
+#: app/src/ui/window.rs:3641
 msgid "Could not remove {account}: {reason}"
 msgstr "Не удалось удалить {account}: {reason}"
 
-#: app/src/ui/window.rs:3844
+#: app/src/ui/window.rs:3845
 msgid "Refresh"
 msgstr "Обновить"
 
-#: app/src/ui/window.rs:3865
+#: app/src/ui/window.rs:3866
 msgid "Add Account…"
 msgstr "Добавить учётную запись…"
 
-#: app/src/ui/window.rs:3866
+#: app/src/ui/window.rs:3867
 msgid "New Smart Mailbox…"
 msgstr "Новый умный ящик…"
 
-#: app/src/ui/window.rs:3878
+#: app/src/ui/window.rs:3879
 msgid "Customize Mailboxes…"
 msgstr "Настроить ящики…"
 
-#: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3883 app/src/ui/window/shortcuts.rs:833
 msgid "Keyboard Shortcuts"
 msgstr "Сочетания клавиш"
 
-#: app/src/ui/window.rs:3891 app/src/ui/window.rs:3893
+#: app/src/ui/window.rs:3892 app/src/ui/window.rs:3894
 msgid "Main Menu"
 msgstr "Главное меню"
 
-#: app/src/ui/window.rs:3958 app/src/ui/window.rs:3959
+#: app/src/ui/window.rs:3959 app/src/ui/window.rs:3960
 msgid "Dock"
 msgstr "Закрепить"
 
-#: app/src/ui/window.rs:4088
+#: app/src/ui/window.rs:4089
 msgid "Add a mail account first"
 msgstr "Сначала добавьте почтовую учётную запись"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4354
+#: app/src/ui/window.rs:4355
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Календарь и контакты для {account} подключены."
 
-#: app/src/ui/window.rs:4470
+#: app/src/ui/window.rs:4471
 msgid "Open a message from the person first"
 msgstr "Сначала откройте сообщение от этого человека"
 
-#: app/src/ui/window.rs:4589
+#: app/src/ui/window.rs:4590
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail покажет новый язык после перезапуска"
 
-#: app/src/ui/window.rs:4591 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4592 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Перезапустить"
 
-#: app/src/ui/window.rs:4655
+#: app/src/ui/window.rs:4656
 msgid "Show Rules"
 msgstr "Показать правила"
 
-#: app/src/ui/window.rs:4681
+#: app/src/ui/window.rs:4682
 msgid "Messages That Will Not Download"
 msgstr "Сообщения, которые не загружаются"
 
-#: app/src/ui/window.rs:4683
+#: app/src/ui/window.rs:4684
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -14537,23 +14537,23 @@ msgstr "Связка ключей отказала: {reason}"
 msgid "A rule on this computer forwarded the attached message from {address}."
 msgstr "Правило на этом компьютере переслало вложенное сообщение от {address}."
 
-#: sync/src/services/caldav.rs:640
+#: sync/src/services/caldav.rs:649
 msgid "An event needs an ID to be imported."
 msgstr "Для импорта у события должен быть ID."
 
-#: sync/src/services/caldav.rs:699
+#: sync/src/services/caldav.rs:708
 msgid "A CalDAV calendar cannot store attached files."
 msgstr "Календарь CalDAV не может хранить вложенные файлы."
 
-#: sync/src/services/caldav.rs:705
+#: sync/src/services/caldav.rs:714
 msgid "A CalDAV calendar has no files to share."
 msgstr "В календаре CalDAV нет файлов для общего доступа."
 
-#: sync/src/services/caldav.rs:761
+#: sync/src/services/caldav.rs:770
 msgid "You are not a guest of this event."
 msgstr "Вы не являетесь гостем этого события."
 
-#: sync/src/services/caldav.rs:770
+#: sync/src/services/caldav.rs:779
 msgid "Penguin Mail cannot change the calendar list of a CalDAV server."
 msgstr "Penguin Mail не может изменить список календарей на сервере CalDAV."
 
@@ -14654,16 +14654,16 @@ msgstr "статус"
 msgid "The server kept the event but did not say its id."
 msgstr "Сервер сохранил событие, но не сообщил его ID."
 
-#: sync/src/services/jmap/calendar.rs:1119
+#: sync/src/services/jmap/calendar.rs:1123
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr ""
 "Penguin Mail не может прикреплять файлы к событиям в этом календаре JMAP."
 
-#: sync/src/services/jmap/calendar.rs:1125
+#: sync/src/services/jmap/calendar.rs:1129
 msgid "This JMAP calendar has no files to share."
 msgstr "В этом календаре JMAP нет файлов для общего доступа."
 
-#: sync/src/services/jmap/calendar.rs:1263
+#: sync/src/services/jmap/calendar.rs:1267
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr "Penguin Mail не может изменить список календарей на сервере JMAP."
 
@@ -14687,15 +14687,11 @@ msgstr ""
 msgid "Penguin Mail cannot save this repeat to a JMAP calendar."
 msgstr "Penguin Mail не может сохранить такое повторение в календарь JMAP."
 
-#: sync/src/services/jmap/mod.rs:312
-msgid "This server keeps no colors for its mailboxes."
-msgstr "Этот сервер не хранит цвета почтовых ящиков."
-
-#: sync/src/services/jmap/mod.rs:425
+#: sync/src/services/jmap/mod.rs:424
 msgid "This server files sent mail itself."
 msgstr "Этот сервер сам сохраняет отправленную почту."
 
-#: sync/src/services/jmap/mod.rs:636
+#: sync/src/services/jmap/mod.rs:635
 msgid "The server made an address Penguin Mail cannot read."
 msgstr "Сервер создал адрес, который Penguin Mail не может прочитать."
 
@@ -14786,31 +14782,31 @@ msgstr ""
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook не умеет повторять событие таким образом."
 
-#: sync/src/services/microsoft/calendar.rs:837
+#: sync/src/services/microsoft/calendar.rs:849
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook не может прикрепить файл к событию."
 
-#: sync/src/services/microsoft/calendar.rs:842
+#: sync/src/services/microsoft/calendar.rs:854
 msgid "Outlook has no files to share."
 msgstr "В Outlook нет файлов для общего доступа."
 
-#: sync/src/services/microsoft/calendar.rs:852
+#: sync/src/services/microsoft/calendar.rs:864
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook не может переместить событие в другой календарь."
 
-#: sync/src/services/microsoft/calendar.rs:910
+#: sync/src/services/microsoft/calendar.rs:922
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook не может убрать календарь из списка."
 
-#: sync/src/services/microsoft/calendar.rs:915
+#: sync/src/services/microsoft/calendar.rs:927
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook не может скрыть календарь на всех ваших устройствах."
 
-#: sync/src/services/microsoft/calendar.rs:920
+#: sync/src/services/microsoft/calendar.rs:932
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook не может подписаться на календарь по его адресу."
 
-#: sync/src/services/microsoft/calendar.rs:924
+#: sync/src/services/microsoft/calendar.rs:936
 msgid "Outlook has no other calendars to add."
 msgstr "В Outlook нет других календарей для добавления."
 
@@ -15135,6 +15131,9 @@ msgstr "Отметить как не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Переместить в {folder}"
+
+#~ msgid "This server keeps no colors for its mailboxes."
+#~ msgstr "Этот сервер не хранит цвета почтовых ящиков."
 
 #~ msgid "No app on this desktop opens calendar files"
 #~ msgstr "В этой системе нет приложения для открытия файлов календаря"

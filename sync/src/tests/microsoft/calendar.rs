@@ -997,6 +997,24 @@ async fn importing_a_known_uid_updates_it_and_a_new_one_invites_nobody() {
 }
 
 #[tokio::test]
+async fn a_file_opened_twice_finds_the_event_the_first_time_made() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let file = Event {
+        calendar: "cal-1".into(),
+        id: "pm1".into(),
+        uid: "file@x".into(),
+        title: "Offsite".into(),
+        ..Event::default()
+    };
+    let first = calendar.import_event(&file).await.unwrap();
+    assert_eq!(first.uid, "file@x", "Graph's own UID is not the file's");
+    let again = calendar.import_event(&file).await.unwrap();
+    assert_eq!(again.id, first.id);
+    assert_eq!(h.fake.with(|s| s.events.len()), 1);
+}
+
+#[tokio::test]
 async fn importing_a_file_for_a_meeting_on_the_calendar_keeps_its_guests_and_its_repeat() {
     let h = outlook().await;
     let guest = Attendee {

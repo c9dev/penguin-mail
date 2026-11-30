@@ -303,14 +303,13 @@ impl<J: JmapApi> MailBackend for Jmap<J> {
         self.remove_mailbox(id).await
     }
 
+    /// JMAP keeps no colour for a mailbox; this computer does.
     async fn set_mailbox_color(
         &self,
         _: &str,
         _: &LabelColor,
     ) -> Result<RemoteMailbox, BackendError> {
-        Err(BackendError::Refused(mailrs_domain::translate::gettext(
-            "This server keeps no colors for its mailboxes.",
-        )))
+        Err(BackendError::Unsupported)
     }
 
     async fn mailbox_threads(&self, id: &str) -> Result<u64, BackendError> {
