@@ -4415,7 +4415,7 @@ msgstr "打开 Penguin Mail"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:526
+#: app/src/ui/thread_list.rs:528
 msgid "New Message"
 msgstr "新建邮件"
 
@@ -6035,8 +6035,8 @@ msgid "Time zone"
 msgstr "时区"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:368 app/src/ui/thread_list.rs:374
-#: app/src/ui/thread_list.rs:1220
+#: app/src/ui/thread_list.rs:370 app/src/ui/thread_list.rs:376
+#: app/src/ui/thread_list.rs:1222
 msgid "More"
 msgstr "更多"
 
@@ -7981,7 +7981,7 @@ msgstr "将 {name} 加入 VIP"
 msgid "Every conversation with this person"
 msgstr "与此人的所有会话"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:315
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:317
 msgid "New Message (C)"
 msgstr "新建邮件（C）"
 
@@ -8011,7 +8011,7 @@ msgstr "您还没有给他写过信。"
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:389
+#: app/src/ui/thread_list.rs:391
 msgid "Mail"
 msgstr "邮件"
 
@@ -10198,7 +10198,7 @@ msgstr "上次使用的日历账号"
 msgid "Same as New Messages"
 msgstr "与新邮件相同"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:290
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:292
 msgid "All Inboxes"
 msgstr "所有收件箱"
 
@@ -10985,26 +10985,26 @@ msgstr "正文"
 msgid "New Template"
 msgstr "新建模板"
 
-#: app/src/ui/thread_list.rs:253
+#: app/src/ui/thread_list.rs:255
 msgid "No Mail"
 msgstr "没有邮件"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:271
+#: app/src/ui/thread_list.rs:273
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "搜索邮件，例如 from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:310 app/src/ui/thread_list.rs:330
+#: app/src/ui/thread_list.rs:312 app/src/ui/thread_list.rs:332
 msgid "Show Mailboxes"
 msgstr "显示邮箱"
 
-#: app/src/ui/thread_list.rs:320
+#: app/src/ui/thread_list.rs:322
 msgid "Search (/)"
 msgstr "搜索（/）"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:329
+#: app/src/ui/thread_list.rs:331
 msgid "Search mail"
 msgstr "搜索邮件"
 

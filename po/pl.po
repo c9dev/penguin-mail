@@ -4733,7 +4733,7 @@ msgstr "Otwórz Penguin Mail"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:526
+#: app/src/ui/thread_list.rs:528
 msgid "New Message"
 msgstr "Nowa wiadomość"
 
@@ -6405,8 +6405,8 @@ msgid "Time zone"
 msgstr "Strefa czasowa"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:368 app/src/ui/thread_list.rs:374
-#: app/src/ui/thread_list.rs:1220
+#: app/src/ui/thread_list.rs:370 app/src/ui/thread_list.rs:376
+#: app/src/ui/thread_list.rs:1222
 msgid "More"
 msgstr "Więcej"
 
@@ -8430,7 +8430,7 @@ msgstr "Dodaj {name} do VIP-ów"
 msgid "Every conversation with this person"
 msgstr "Wszystkie rozmowy z tą osobą"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:315
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:317
 msgid "New Message (C)"
 msgstr "Nowa wiadomość (C)"
 
@@ -8460,7 +8460,7 @@ msgstr "Nie napisano do tej osoby."
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:389
+#: app/src/ui/thread_list.rs:391
 msgid "Mail"
 msgstr "Poczta"
 
@@ -10769,7 +10769,7 @@ msgstr "Ostatnio używane konto kalendarza"
 msgid "Same as New Messages"
 msgstr "Takie jak dla nowych wiadomości"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:290
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:292
 msgid "All Inboxes"
 msgstr "Wszystkie skrzynki odbiorcze"
 
@@ -11587,26 +11587,26 @@ msgstr "Treść"
 msgid "New Template"
 msgstr "Nowy szablon"
 
-#: app/src/ui/thread_list.rs:253
+#: app/src/ui/thread_list.rs:255
 msgid "No Mail"
 msgstr "Brak poczty"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:271
+#: app/src/ui/thread_list.rs:273
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Szukaj poczty, np. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:310 app/src/ui/thread_list.rs:330
+#: app/src/ui/thread_list.rs:312 app/src/ui/thread_list.rs:332
 msgid "Show Mailboxes"
 msgstr "Pokaż skrzynki"
 
-#: app/src/ui/thread_list.rs:320
+#: app/src/ui/thread_list.rs:322
 msgid "Search (/)"
 msgstr "Szukaj (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:329
+#: app/src/ui/thread_list.rs:331
 msgid "Search mail"
 msgstr "Szukaj poczty"
 
