@@ -10,6 +10,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId, Provider};
 use mailrs_gmail::{KeyringTokenStore, MemoryTokenStore, TokenStore};
+use mailrs_store::services::ServiceKind;
 
 /// The keyring would not read, keep or delete a password.
 #[derive(Debug, Clone, thiserror::Error)]
@@ -38,6 +39,19 @@ pub trait PasswordStore: Send + Sync {
     fn save_outgoing(&self, account_id: AccountId, password: &str) -> Result<(), PasswordError>;
     /// Succeeds when there is nothing to delete.
     fn delete_outgoing(&self, account_id: AccountId) -> Result<(), PasswordError>;
+    /// The password of a CalDAV or CardDAV server the person typed with a
+    /// login of its own; `None` means the account's password. A store that
+    /// keeps none (a test double) answers the defaults.
+    fn load_dav(&self, _: AccountId, _: ServiceKind) -> Result<Option<String>, PasswordError> {
+        Ok(None)
+    }
+    fn save_dav(&self, _: AccountId, _: ServiceKind, _: &str) -> Result<(), PasswordError> {
+        Ok(())
+    }
+    /// Succeeds when there is nothing to delete.
+    fn delete_dav(&self, _: AccountId, _: ServiceKind) -> Result<(), PasswordError> {
+        Ok(())
+    }
 }
 
 /// Passwords under one service name: the desktop keyring through Secret
@@ -126,6 +140,12 @@ fn outgoing_user(account_id: AccountId) -> String {
     format!("{account_id}/smtp")
 }
 
+/// The keyring's user name for the password of an account's CalDAV or
+/// CardDAV server that has a login of its own, beside the incoming one.
+fn dav_user(account_id: AccountId, kind: ServiceKind) -> String {
+    format!("{account_id}/{}", kind.as_str())
+}
+
 /// Windows keeps at most 1280 characters per credential, so a long token
 /// goes in parts (see `mailrs_gmail::chunked`).
 #[cfg(all(windows, not(feature = "packaging-flatpak")))]
@@ -136,8 +156,12 @@ impl KeyringPasswords {
     }
 
     fn save_as(&self, user: &str, password: &str) -> Result<(), PasswordError> {
-        mailrs_gmail::chunked::save(&mailrs_gmail::chunked::Native(&self.service), user, password)
-            .map_err(PasswordError::Keyring)
+        mailrs_gmail::chunked::save(
+            &mailrs_gmail::chunked::Native(&self.service),
+            user,
+            password,
+        )
+        .map_err(PasswordError::Keyring)
     }
 
     fn delete_as(&self, user: &str) -> Result<(), PasswordError> {
@@ -209,6 +233,27 @@ impl PasswordStore for KeyringPasswords {
 
     fn delete_outgoing(&self, account_id: AccountId) -> Result<(), PasswordError> {
         self.delete_as(&outgoing_user(account_id))
+    }
+
+    fn load_dav(
+        &self,
+        account_id: AccountId,
+        kind: ServiceKind,
+    ) -> Result<Option<String>, PasswordError> {
+        self.load_as(&dav_user(account_id, kind))
+    }
+
+    fn save_dav(
+        &self,
+        account_id: AccountId,
+        kind: ServiceKind,
+        password: &str,
+    ) -> Result<(), PasswordError> {
+        self.save_as(&dav_user(account_id, kind), password)
+    }
+
+    fn delete_dav(&self, account_id: AccountId, kind: ServiceKind) -> Result<(), PasswordError> {
+        self.delete_as(&dav_user(account_id, kind))
     }
 }
 
@@ -308,6 +353,27 @@ impl PasswordStore for MemoryPasswords {
     fn delete_outgoing(&self, account_id: AccountId) -> Result<(), PasswordError> {
         self.delete_as(outgoing_user(account_id))
     }
+
+    fn load_dav(
+        &self,
+        account_id: AccountId,
+        kind: ServiceKind,
+    ) -> Result<Option<String>, PasswordError> {
+        self.load_as(dav_user(account_id, kind))
+    }
+
+    fn save_dav(
+        &self,
+        account_id: AccountId,
+        kind: ServiceKind,
+        password: &str,
+    ) -> Result<(), PasswordError> {
+        self.save_as(dav_user(account_id, kind), password)
+    }
+
+    fn delete_dav(&self, account_id: AccountId, kind: ServiceKind) -> Result<(), PasswordError> {
+        self.delete_as(dav_user(account_id, kind))
+    }
 }
 
 /// The app's password store: the keyring, or memory in the demo. One
@@ -357,6 +423,36 @@ impl PasswordStore for Passwords {
         match self {
             Passwords::Keyring(store) => store.delete_outgoing(account_id),
             Passwords::Memory(store) => store.delete_outgoing(account_id),
+        }
+    }
+
+    fn load_dav(
+        &self,
+        account_id: AccountId,
+        kind: ServiceKind,
+    ) -> Result<Option<String>, PasswordError> {
+        match self {
+            Passwords::Keyring(store) => store.load_dav(account_id, kind),
+            Passwords::Memory(store) => store.load_dav(account_id, kind),
+        }
+    }
+
+    fn save_dav(
+        &self,
+        account_id: AccountId,
+        kind: ServiceKind,
+        password: &str,
+    ) -> Result<(), PasswordError> {
+        match self {
+            Passwords::Keyring(store) => store.save_dav(account_id, kind, password),
+            Passwords::Memory(store) => store.save_dav(account_id, kind, password),
+        }
+    }
+
+    fn delete_dav(&self, account_id: AccountId, kind: ServiceKind) -> Result<(), PasswordError> {
+        match self {
+            Passwords::Keyring(store) => store.delete_dav(account_id, kind),
+            Passwords::Memory(store) => store.delete_dav(account_id, kind),
         }
     }
 }
@@ -438,6 +534,8 @@ impl Secrets {
                     first_error([
                         passwords.delete_outgoing(id),
                         passwords.delete(id),
+                        passwords.delete_dav(id, ServiceKind::CalDav),
+                        passwords.delete_dav(id, ServiceKind::CardDav),
                         jmap.delete(id),
                     ])
                 })
@@ -457,6 +555,8 @@ impl Secrets {
                         jmap.delete(id),
                         passwords.delete(id),
                         passwords.delete_outgoing(id),
+                        passwords.delete_dav(id, ServiceKind::CalDav),
+                        passwords.delete_dav(id, ServiceKind::CardDav),
                     ])
                 })
             }

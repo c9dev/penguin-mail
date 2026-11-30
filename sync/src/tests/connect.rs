@@ -1800,3 +1800,42 @@ async fn an_account_with_an_outgoing_password_starts() {
         .unwrap();
     assert!(connect_imap(&db, passwords, &dana, 30).await.is_ok());
 }
+
+#[tokio::test]
+async fn a_typed_server_signs_in_with_its_own_password_and_the_others_with_the_accounts() {
+    let (db, id, _dir) = crate::tests::store_with_imap_account().await;
+    let row = |kind, user: &str, source: &str| FoundService {
+        kind,
+        url: "https://dav.example.org/".into(),
+        user_name: user.into(),
+        confirmed: true,
+        source: source.into(),
+    };
+    db.write(move |c| {
+        services::save(c, id, &row(ServiceKind::CalDav, "me", "probe"))?;
+        services::save(c, id, &row(ServiceKind::CardDav, "dav-user", "typed"))
+    })
+    .await
+    .unwrap();
+    let passwords = Arc::new(MemoryPasswords::default());
+    passwords
+        .save_dav(id, ServiceKind::CardDav, "dav-pw")
+        .unwrap();
+    // A password kept for a row that is not typed is never read.
+    passwords
+        .save_dav(id, ServiceKind::CalDav, "stale")
+        .unwrap();
+    let found = crate::connect::confirmed(&db, id, "mail-pw", passwords, crate::connect::STEP_WAIT)
+        .await
+        .unwrap();
+    let secret = |kind| {
+        found
+            .iter()
+            .find(|f| f.service.kind == kind)
+            .unwrap()
+            .secret
+            .as_str()
+    };
+    assert_eq!(secret(ServiceKind::CalDav), "mail-pw");
+    assert_eq!(secret(ServiceKind::CardDav), "dav-pw");
+}

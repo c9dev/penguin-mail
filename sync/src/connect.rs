@@ -544,6 +544,7 @@ pub(crate) async fn connect_imap_within<P: PasswordStore + 'static>(
         db.read(move |c| Ok((servers::load(c, id)?, accounts::all_folders(c, id)?))),
     )
     .await?;
+    let dav = Arc::clone(&passwords);
     let (password, outgoing) = read_passwords(passwords, id, wait).await?;
     let (Some(saved), Some(password)) = (saved, password) else {
         let marked = db.write(move |c| accounts::set_state(c, id, AccountState::NeedsReauth));
@@ -583,7 +584,7 @@ pub(crate) async fn connect_imap_within<P: PasswordStore + 'static>(
             all_folders,
         },
     );
-    let found = confirmed(db, id, &secret, wait).await?;
+    let found = confirmed(db, id, &secret, dav, wait).await?;
     let beside = Beside {
         account_id: id,
         address: account.email.clone(),
@@ -624,6 +625,7 @@ pub(crate) async fn connect_pop3_within<P: PasswordStore + 'static>(
         db.read(move |c| servers::load_pop3(c, id)),
     )
     .await?;
+    let dav = Arc::clone(&passwords);
     let (password, outgoing) = read_passwords(passwords, id, wait).await?;
     let (Some(saved), Some(password)) = (saved, password) else {
         let marked = db.write(move |c| accounts::set_state(c, id, AccountState::NeedsReauth));
@@ -652,7 +654,7 @@ pub(crate) async fn connect_pop3_within<P: PasswordStore + 'static>(
         },
     );
     // Its rules are kept on this computer from the start.
-    let found = confirmed(db, id, &secret, wait).await?;
+    let found = confirmed(db, id, &secret, dav, wait).await?;
     let beside = Beside {
         account_id: id,
         address: account.email.clone(),
@@ -666,10 +668,11 @@ pub(crate) async fn connect_pop3_within<P: PasswordStore + 'static>(
 
 /// The servers found for the account that the person confirmed, each to
 /// sign in with `password`, which goes to no other server.
-async fn confirmed(
+pub(crate) async fn confirmed<P: PasswordStore + 'static>(
     db: &Db,
     id: AccountId,
     password: &str,
+    passwords: Arc<P>,
     wait: Duration,
 ) -> Result<Vec<FoundServer>, SyncError> {
     let found = bounded(
@@ -679,15 +682,53 @@ async fn confirmed(
         db.read(move |c| mailrs_store::services::load(c, id)),
     )
     .await?;
+    let found: Vec<_> = found.into_iter().filter(|f| f.confirmed).collect();
+    let mut own = dav_passwords(passwords, id, &found, wait).await?;
     Ok(found
         .into_iter()
-        .filter(|f| f.confirmed)
         .map(|service| FoundServer {
+            secret: own
+                .remove(&service.kind)
+                .unwrap_or_else(|| password.to_string()),
             service,
-            secret: password.to_string(),
             bearer: None,
         })
         .collect())
+}
+
+/// The passwords of the typed CalDAV and CardDAV servers among `found`
+/// that keep one of their own. The keyring is asked only for a typed row,
+/// so an account that never set one pays no read.
+pub(crate) async fn dav_passwords<P: PasswordStore + 'static>(
+    passwords: Arc<P>,
+    id: AccountId,
+    found: &[FoundService],
+    wait: Duration,
+) -> Result<std::collections::HashMap<ServiceKind, String>, SyncError> {
+    let kinds: Vec<ServiceKind> = found
+        .iter()
+        .filter(|f| {
+            f.source == "typed" && matches!(f.kind, ServiceKind::CalDav | ServiceKind::CardDav)
+        })
+        .map(|f| f.kind)
+        .collect();
+    if kinds.is_empty() {
+        return Ok(Default::default());
+    }
+    let read = async move {
+        tokio::task::spawn_blocking(move || {
+            let mut own = std::collections::HashMap::new();
+            for kind in kinds {
+                if let Some(password) = passwords.load_dav(id, kind)? {
+                    own.insert(kind, password);
+                }
+            }
+            Ok::<_, PasswordError>(own)
+        })
+        .await
+        .map_err(|err| PasswordError::Keyring(err.to_string()))?
+    };
+    bounded(id, KEYRING, wait, read).await
 }
 
 /// The credentials a saved JMAP account signs in with, for a password or
@@ -1079,7 +1120,7 @@ pub(crate) async fn jmap_services<P: PasswordStore + 'static>(
             && !saved.offers(mailrs_jmap::VACATION)
             && !saved.offers(mailrs_jmap::SIEVE),
     };
-    let app_password = read_secret(dav, id, wait).await?;
+    let app_password = read_secret(Arc::clone(&dav), id, wait).await?;
     let read = db.read(move |c| {
         let refused = mailrs_store::services::all_misses(c)?
             .into_iter()
@@ -1090,6 +1131,10 @@ pub(crate) async fn jmap_services<P: PasswordStore + 'static>(
         Ok((mailrs_store::services::load(c, id)?, refused, local))
     });
     let (found, refused, local_kept) = bounded(id, "the mail store", wait, read).await?;
+    let mut own = dav_passwords(dav, id, &found, wait).await?;
+    // shortcut: a typed server's own password reaches only a server the
+    // plan already keeps, so an off-site one under a browser sign-in
+    // still waits for an app password; widen the plan if anyone needs it.
     let found = dav_plan(
         found,
         &saved,
@@ -1101,8 +1146,13 @@ pub(crate) async fn jmap_services<P: PasswordStore + 'static>(
     .into_iter()
     .filter_map(|(service, sign)| match (sign, &bearer) {
         (DavSign::Password(secret), _) => Some(FoundServer {
+            secret: own.remove(&service.kind).unwrap_or(secret),
             service,
-            secret,
+            bearer: None,
+        }),
+        (DavSign::Bearer, _) if own.contains_key(&service.kind) => Some(FoundServer {
+            secret: own.remove(&service.kind).unwrap_or_default(),
+            service,
             bearer: None,
         }),
         (DavSign::Bearer, Some(tokens)) => {

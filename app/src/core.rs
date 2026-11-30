@@ -1620,12 +1620,15 @@ impl Core {
         .await
     }
 
-    /// Checks a CalDAV or CardDAV address the person typed and uses it.
+    /// Checks a CalDAV or CardDAV address the person typed and uses it,
+    /// with the user name and password typed beside it, or the account's
+    /// own login where both are empty.
     pub async fn use_typed_server(
         &self,
         account: Account,
         kind: ServiceKind,
         url: String,
+        login: (String, String),
     ) -> Result<()> {
         let (db, secrets, engine) = (self.db.clone(), self.secrets.clone(), self.engine.current());
         let connector = self.connector();
@@ -1635,14 +1638,15 @@ impl Core {
                     "This account keeps no password a calendar or contacts server takes."
                 ));
             };
-            finding::use_typed(
+            finding::use_typed_login(
                 &finding::RealProbe,
                 &db,
+                Arc::clone(&secrets.passwords),
                 account.id,
                 kind,
                 &url,
-                &user,
-                &password,
+                (user.as_str(), password.as_str()),
+                (login.0.as_str(), login.1.as_str()),
             )
             .await?;
             restart_services(&connector, engine, &account).await

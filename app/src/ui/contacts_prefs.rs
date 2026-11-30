@@ -205,16 +205,21 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 });
             });
         }
-        let calendar = found
-            .iter()
-            .find(|f| f.kind == ServiceKind::CalDav)
-            .map(|f| f.url.clone())
-            .unwrap_or_default();
-        let contacts = found
-            .iter()
-            .find(|f| f.kind == ServiceKind::CardDav)
-            .map(|f| f.url.clone())
-            .unwrap_or_default();
+        let typed = |kind| {
+            found
+                .iter()
+                .find(|f| f.kind == kind)
+                .map(|f| {
+                    let user = if f.source == "typed" {
+                        f.user_name.clone()
+                    } else {
+                        String::new()
+                    };
+                    (f.url.clone(), user)
+                })
+                .unwrap_or_default()
+        };
+        let (calendar, contacts) = (typed(ServiceKind::CalDav), typed(ServiceKind::CardDav));
         edit.connect_clicked(move |button| {
             let (again_app, again_row, again_account, again_shown) = (
                 Rc::clone(&app),
@@ -222,11 +227,18 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 account.clone(),
                 Rc::clone(&shown),
             );
-            super::dav_edit::present(&app, &account, &calendar, &contacts, button, move || {
-                if let Some(row) = again_row.upgrade() {
-                    fill_servers(&again_app, &row, &again_account, &again_shown);
-                }
-            });
+            super::dav_edit::present(
+                &app,
+                &account,
+                (calendar.0.as_str(), calendar.1.as_str()),
+                (contacts.0.as_str(), contacts.1.as_str()),
+                button,
+                move || {
+                    if let Some(row) = again_row.upgrade() {
+                        fill_servers(&again_app, &row, &again_account, &again_shown);
+                    }
+                },
+            );
         });
     });
 }
