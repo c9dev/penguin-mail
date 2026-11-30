@@ -143,7 +143,7 @@ gettext is fixed:
 - `sync/src/config.rs`: unconditional `OpenOptionsExt`, `.mode(0o600)`
   and `private_dir`'s `0o700`.
 - `app/src/ui/window/previews.rs`: unconditional unix fs imports.
-- `app/src/web/mod.rs` and `app/src/unsubscribe_page.rs`: no `windows`
+- `app/src/web/mod.rs` and `app/src/unsubscribe_page/mod.rs`: no `windows`
   branch, so `WebView`, `PageBrowser` and friends do not exist.
 - `app/src/app/notifications.rs` and `app/src/app/dock_badge.rs`:
   `cfg(not(macos))` selects the Linux backend on Windows; re-gate to

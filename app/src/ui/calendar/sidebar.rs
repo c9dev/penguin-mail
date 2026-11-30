@@ -1580,8 +1580,8 @@ fn calendar_menu(
     );
     menu.append_item(&mute);
     let colors = gio::Menu::new();
-    for (index, (hex, _)) in crate::ui::LABEL_COLORS.iter().enumerate() {
-        let entry = gio::MenuItem::new(Some(&crate::ui::label_color_name(index)), None);
+    for (index, (hex, _)) in mailrs_client::format::LABEL_COLORS.iter().enumerate() {
+        let entry = gio::MenuItem::new(Some(&mailrs_client::format::label_color_name(index)), None);
         entry.set_action_and_target_value(
             Some("calendars.color"),
             Some(&(account_id, calendar, *hex).to_variant()),

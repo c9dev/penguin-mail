@@ -9,8 +9,8 @@ use adw::prelude::*;
 use gtk::glib;
 
 use crate::app::App;
-use crate::assistant;
-use crate::assistant::sources::mcp::{
+use mailrs_client::assistant;
+use mailrs_client::assistant::sources::mcp::{
     self, McpServer, McpTransport, Status, join_command_line, registry, split_command_line,
 };
 use mailrs_client::settings::Change;

@@ -9,7 +9,7 @@ use std::time::Duration;
 use mailrs_ai::{AgentEvent, Conversation, NoTools};
 use mailrs_sync::{Ask, Asking, BookingReader};
 
-use crate::assistant;
+use mailrs_client::assistant;
 use mailrs_client::settings::{AiProvider, AiSettings, Feature};
 use mailrs_client::translation::{host_of, is_this_computer};
 

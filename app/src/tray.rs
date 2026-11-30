@@ -107,7 +107,7 @@ pub struct MailTray {
 /// Flatpak's are exported to the host's theme, and its /app path means
 /// nothing to the host, so it names none.
 pub fn installed_icons() -> String {
-    crate::exe::path()
+    mailrs_client::exe::path()
         .map(|exe| icon_theme_path(mailrs_client::packaging::BUILT_FOR, &exe))
         .unwrap_or_default()
 }

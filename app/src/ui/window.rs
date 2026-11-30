@@ -31,18 +31,18 @@ use super::sidebar::Sidebar;
 use super::thread_list::{Picked, ThreadList};
 use super::{Mailbox, welcome};
 use crate::app::{App, Signature};
-use crate::assistant::ToolRequest;
-use crate::core::Core;
-use crate::unread::Counted;
 use aftermath::Cause;
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
 use listing::ListingRun;
+use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
+use mailrs_client::core::Core;
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::OpenThread;
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, Effect, Settings};
+use mailrs_client::unread::Counted;
 use on_screen::{OnScreen, Redraw};
 use press::{Press, PressEffects, Pressed, Question};
 use reach::Reach;
@@ -1539,7 +1539,14 @@ impl MainWindow {
             app.google_sign_in(a.id)
                 .is_some_and(|s| s.on_online_accounts())
         });
-        self.core.set_goa_linked(linked, self.goa_changed());
+        if let Some(changes) = self.core.set_goa_linked(linked) {
+            let on_change = self.goa_changed();
+            glib::spawn_future_local(async move {
+                while changes.recv().await.is_ok() {
+                    on_change();
+                }
+            });
+        }
         let reauth = data
             .iter()
             .map(|(a, _)| a)
@@ -2082,8 +2089,8 @@ impl MainWindow {
     pub(super) fn act(self: &Rc<Self>, view: &Rc<ConversationView>, action: Action) {
         match action {
             Action::Invitation(action) => self.invitation_action(view, action),
-            Action::Summarize => self.analyze(view, crate::assistant::Analysis::Summarize),
-            Action::Explain => self.analyze(view, crate::assistant::Analysis::Explain),
+            Action::Summarize => self.analyze(view, mailrs_client::assistant::Analysis::Summarize),
+            Action::Explain => self.analyze(view, mailrs_client::assistant::Analysis::Explain),
             Action::Receipt { message_id, send } => self.answer_receipt(view, message_id, send),
             Action::Card(act) => self.card_action(view, act),
             Action::Reply(kind) => self.reply(view, kind),
@@ -2465,7 +2472,7 @@ impl MainWindow {
     pub(super) fn explain_api_off(self: &Rc<Self>, service: &str, enable_url: &str) {
         let question = confirm(
             &fill(&gettext("Turn On the {service}"), &[("service", service)]),
-            &crate::own_project::api_off_body(service),
+            &mailrs_client::own_project::api_off_body(service),
             &gettext("Open Google Cloud"),
             Tone::Suggested,
         )
@@ -3264,7 +3271,7 @@ impl MainWindow {
                 }
             };
             if let Err(problem) =
-                crate::protection::saving::reopened(&this.core, raw, &mut draft).await
+                mailrs_client::protection::saving::reopened(&this.core, raw, &mut draft).await
             {
                 return this.toast(&problem);
             }
@@ -3593,7 +3600,7 @@ impl MainWindow {
                 {
                     let start = match this.core.saved_project().await {
                         Some(own) => OwnStart::Saved(own),
-                        None => OwnStart::At(crate::own_project::Step::File),
+                        None => OwnStart::At(mailrs_client::own_project::Step::File),
                     };
                     this.present_add_account(Opening::OwnProject {
                         start,
@@ -4209,7 +4216,11 @@ impl MainWindow {
     /// Opens the assistant beside the mail if it is closed, and asks it to
     /// summarize the conversation on screen, as the suggestion in an empty
     /// chat does.
-    fn analyze(self: &Rc<Self>, view: &Rc<ConversationView>, action: crate::assistant::Analysis) {
+    fn analyze(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        action: mailrs_client::assistant::Analysis,
+    ) {
         if view.detached() {
             return;
         }
@@ -4219,7 +4230,7 @@ impl MainWindow {
         } else {
             self.assistant_split.set_show_sidebar(true);
         }
-        match view.read(crate::assistant::analysis_context) {
+        match view.read(mailrs_client::assistant::analysis_context) {
             Some(Ok(context)) => self.assistant.analyze(action, context),
             Some(Err(problem)) => self.toast(&problem),
             None => self.toast(&gettext("Open a conversation first.")),
@@ -4229,7 +4240,7 @@ impl MainWindow {
     /// Offers Summarize above the conversation while the assistant has a
     /// model to answer with.
     fn offer_summary(&self) {
-        let offered = self.settings_with(|s| crate::assistant::offers_summary(&s.ai));
+        let offered = self.settings_with(|s| mailrs_client::assistant::offers_summary(&s.ai));
         self.conversation.offer_summary(offered);
     }
 
@@ -4242,7 +4253,8 @@ impl MainWindow {
             self.assistant_split.shows_sidebar() && self.assistant_window.borrow().is_none();
         self.conversation.set_assistant_docked(docked);
         self.calendar.set_assistant_docked(docked);
-        let state = self.settings_with(|s| crate::assistant::assistant_toggle(&s.ai, panel_open));
+        let state =
+            self.settings_with(|s| mailrs_client::assistant::assistant_toggle(&s.ai, panel_open));
         for button in [
             &self.conversation.assistant_toggle,
             &self.calendar.assistant_toggle,
@@ -5107,10 +5119,10 @@ impl reveal::Waiting for Replying {
 /// sidebar shows, and where each count goes.
 struct ShownCounts(Weak<MainWindow>);
 
-impl crate::unread::Shows for ShownCounts {
-    fn wanted(&self) -> Option<crate::unread::Wanted> {
+impl mailrs_client::unread::Shows for ShownCounts {
+    fn wanted(&self) -> Option<mailrs_client::unread::Wanted> {
         let window = self.0.upgrade()?;
-        Some(crate::unread::Wanted {
+        Some(mailrs_client::unread::Wanted {
             mailboxes: window.sidebar.mailboxes(),
             shown: window.shown(),
             view: window.view(),

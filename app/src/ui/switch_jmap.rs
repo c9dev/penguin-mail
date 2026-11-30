@@ -15,8 +15,8 @@ use mailrs_domain::Account;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_sync::switch::{SwitchSignIn, SwitchTo, Switched};
 
-use crate::core::Core;
 use mailrs_client::add_account::{self, Address, JmapProposal};
+use mailrs_client::core::Core;
 use mailrs_client::offered::{self, SwitchAsked, SwitchRow};
 
 /// The page's side margin, and the narrower one under 400 px.

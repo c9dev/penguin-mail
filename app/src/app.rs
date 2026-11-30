@@ -19,16 +19,16 @@ use mailrs_store::{accounts, labels, messages};
 use mailrs_sync::{History, MovedFrom};
 
 use crate::app::announce::announced;
-use crate::core::Core;
 use crate::tray::{AccountUnread, MailTray, TrayCommand};
 use crate::ui::autocomplete::Contacts;
 use crate::ui::composer::spell;
 use crate::ui::window::{MainWindow, Notice, Reveal};
-use crate::unread::{Ask, Counted, Counter, Unread};
 use mailrs_client::compose::Identity;
+use mailrs_client::core::Core;
 use mailrs_client::notify;
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, ColorScheme, Effect, Effects, Settings};
+use mailrs_client::unread::{Ask, Counted, Counter, Unread};
 use mailrs_sync::mailbox::Counts;
 
 const BLOCK_REMOTE_RULES: &str = r#"[
@@ -186,7 +186,7 @@ pub struct App {
     /// setting is on.
     mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
     /// Where those calls arrive, to run on the main window.
-    mcp_requests: async_channel::Sender<crate::assistant::ToolRequest>,
+    mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -213,7 +213,7 @@ impl App {
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
         let logos = Rc::new(crate::logos::Logos::new(
-            crate::core::logo_dir(core.demo_folder()),
+            mailrs_client::core::logo_dir(core.demo_folder()),
             Rc::clone(&core),
             opened.settings.show_logos,
         ));
@@ -355,8 +355,8 @@ impl App {
         app.listen_for_outside_tools(mcp_calls);
         app.sync_mcp_socket();
         if !app.core.demo {
-            crate::assistant::preload_keys();
-            crate::assistant::sources::skills::shell::clear_leftovers();
+            mailrs_client::assistant::preload_keys();
+            mailrs_client::assistant::sources::skills::shell::clear_leftovers();
         }
         app
     }
@@ -372,7 +372,7 @@ impl App {
             tracing::warn!("no runtime folder of this user, so the MCP server stays off");
             return;
         };
-        let host = crate::assistant::external::host(self.mcp_requests.clone());
+        let host = mailrs_client::assistant::external::host(self.mcp_requests.clone());
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let served = this
@@ -394,11 +394,11 @@ impl App {
     /// window, which the tools read and act through.
     fn listen_for_outside_tools(
         self: &Rc<Self>,
-        calls: async_channel::Receiver<crate::assistant::ToolRequest>,
+        calls: async_channel::Receiver<mailrs_client::assistant::ToolRequest>,
     ) {
         let weak = Rc::downgrade(self);
         let on = weak.clone();
-        glib::spawn_future_local(crate::assistant::external::run_queued(
+        glib::spawn_future_local(mailrs_client::assistant::external::run_queued(
             calls,
             move || on.upgrade().is_some_and(|app| app.settings().mcp_server),
             move |name, input| {
@@ -602,7 +602,7 @@ impl App {
     /// one: the MCP servers it started stop, since nothing else would stop
     /// a stdio server, and the last saved preferences reach the disk.
     pub(crate) fn before_leaving(&self) {
-        crate::assistant::sources::mcp::registry().stop_all();
+        mailrs_client::assistant::sources::mcp::registry().stop_all();
         self.settings_saver.flush();
         #[cfg(windows)]
         crate::tray::remove();
@@ -755,7 +755,7 @@ impl App {
                 app.shed_after(generation, 10);
                 return;
             }
-            let Ok(exe) = crate::exe::launcher() else {
+            let Ok(exe) = mailrs_client::exe::launcher() else {
                 return;
             };
             tracing::info!("no window for a while; restarting in the background to return memory");
@@ -1666,13 +1666,13 @@ impl App {
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
     pub fn restart(&self) {
-        let Ok(exe) = crate::exe::launcher() else {
+        let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         let mut command = std::process::Command::new(exe);
         command.args(args);
-        if crate::exe::restarts_in_place() {
+        if mailrs_client::exe::restarts_in_place() {
             let err = self.exec_into(command);
             tracing::warn!(error = %err, "could not restart in place");
             return;
@@ -2388,7 +2388,7 @@ impl Counter for CoreCounts {
     async fn count(&self, ask: Ask) -> Result<Counts, String> {
         let lists = self.0.lists();
         self.0
-            .call(async move { crate::unread::read(&lists, ask).await })
+            .call(async move { mailrs_client::unread::read(&lists, ask).await })
             .await
             .map_err(|err| err.to_string())
     }

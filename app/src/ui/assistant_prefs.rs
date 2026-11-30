@@ -9,7 +9,7 @@ use gtk::glib;
 use mailrs_ai::{ApiProvider, CliTool, Model, ModelList, ProviderConfig};
 
 use crate::app::App;
-use crate::assistant::{self, ANTHROPIC_KEY, LOCAL_KEY};
+use mailrs_client::assistant::{self, ANTHROPIC_KEY, LOCAL_KEY};
 use mailrs_client::settings::{
     AiChange, AiProvider, AiSettings, Change, Choice, Feature, MAX_ROUNDS, MIN_ROUNDS, Use,
 };

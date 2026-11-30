@@ -20,8 +20,9 @@ use mailrs_domain::{
 use mailrs_sync::Offers;
 
 use super::count_badge::CountBadge;
-use super::{FolderLook, LABEL_COLORS, Mailbox, Standard, describe, label_color_name};
+use super::{FolderLook, Mailbox, Standard, describe};
 use keys::ListKey;
+use mailrs_client::format::{LABEL_COLORS, label_color_name};
 use mailrs_client::format::{PALETTE, account_color_index, palette_name};
 use mailrs_client::offered::Filing;
 use mailrs_client::settings::{SidebarLayout, Space};

@@ -7,8 +7,8 @@ use adw::prelude::*;
 use gtk::glib;
 
 use crate::app::App;
-use crate::assistant::sources::web::{self, SearchEngine};
-use crate::assistant::{self, BRAVE_KEY, KEENABLE_KEY};
+use mailrs_client::assistant::sources::web::{self, SearchEngine};
+use mailrs_client::assistant::{self, BRAVE_KEY, KEENABLE_KEY};
 use mailrs_client::settings::{AiChange, Change, Choice, WebSearch};
 use mailrs_domain::translate::{fill, gettext};
 

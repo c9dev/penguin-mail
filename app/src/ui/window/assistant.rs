@@ -1,4 +1,4 @@
-//! The window behind the assistant's tools. `crate::assistant::run` decides
+//! The window behind the assistant's tools. `mailrs_client::assistant::run` decides
 //! what each tool does; this file is the adapter that gives it the window's
 //! state and carries out the effects it asks for, on the GTK thread.
 
@@ -15,17 +15,18 @@ use serde_json::Value;
 use super::MainWindow;
 use super::aftermath::Cause;
 use crate::app::Signature;
-use crate::assistant::run::{
+use crate::ui::unsubscribe;
+use crate::unsubscribe_page::PageBrowser;
+use mailrs_client::assistant::run::{
     Answer, Background, Desk, Effects, OnScreen, OpenConversation, Permission, Tools,
 };
-use crate::core::RunningEngine;
-use crate::ui::unsubscribe::{self, ListLine, Way};
-use crate::unsubscribe::RequestSent;
-use crate::unsubscribe_page::{Adviser, Browser, PageBrowser, model_adviser};
 use mailrs_client::compose::{Draft, SendWhen};
+use mailrs_client::core::RunningEngine;
 use mailrs_client::permission::Occasion;
 use mailrs_client::protection::{Held, Standard};
 use mailrs_client::settings::{Change, Settings};
+use mailrs_client::unsubscribe::{ListLine, RequestSent, Way};
+use mailrs_client::unsubscribe_page::{Adviser, Browser, model_adviser};
 
 impl MainWindow {
     /// Runs one tool call from the assistant.
@@ -105,6 +106,13 @@ impl Desk for Ports {
     fn downloads(&self) -> PathBuf {
         gtk::glib::user_special_dir(gtk::glib::UserDirectory::Downloads)
             .unwrap_or_else(gtk::glib::home_dir)
+    }
+
+    fn file_type(&self, filename: &str, data: &[u8]) -> String {
+        let (guess, _) = gtk::gio::content_type_guess(Some(filename), data);
+        gtk::gio::content_type_get_mime_type(&guess)
+            .map(|m| m.to_string())
+            .unwrap_or_else(|| "application/octet-stream".into())
     }
 }
 
@@ -247,26 +255,31 @@ impl Effects for Ports {
     }
 
     fn keys(&self, addresses: Vec<String>) -> Answer<'_, Held> {
-        Box::pin(async move { crate::protection::held(&self.0.core, &addresses).await })
+        Box::pin(async move { mailrs_client::protection::held(&self.0.core, &addresses).await })
     }
 
     fn signing_standard(&self, from: String) -> Answer<'_, Standard> {
-        Box::pin(async move { crate::protection::signing_for(&self.0.core, &from).await })
+        Box::pin(async move { mailrs_client::protection::signing_for(&self.0.core, &from).await })
     }
 
     fn reopen_draft(&self, raw: Vec<u8>, draft: Draft) -> Answer<'_, Result<Draft, String>> {
         Box::pin(async move {
             let mut draft = draft;
-            crate::protection::saving::reopened(&self.0.core, raw, &mut draft).await?;
+            mailrs_client::protection::saving::reopened(&self.0.core, raw, &mut draft).await?;
             Ok(draft)
         })
     }
 
     fn save_draft(&self, draft: Draft) -> Answer<'_, Result<(), String>> {
         Box::pin(async move {
-            crate::protection::saving::save(&self.0.core, &draft, draft.encrypt, draft.standard)
-                .await
-                .map(|_| ())
+            mailrs_client::protection::saving::save(
+                &self.0.core,
+                &draft,
+                draft.encrypt,
+                draft.standard,
+            )
+            .await
+            .map(|_| ())
         })
     }
 }

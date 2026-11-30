@@ -7,7 +7,7 @@ use gtk::gio::prelude::AppInfoExt;
 use gtk::glib::prelude::ToVariant;
 use gtk::{gio, glib};
 
-use crate::core::Core;
+use mailrs_client::core::Core;
 use mailrs_client::packaging::Packaging;
 
 /// The desktop files of the app that adds an account, newest name first.

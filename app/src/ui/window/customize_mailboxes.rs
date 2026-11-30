@@ -883,7 +883,7 @@ impl MainWindow {
 
 #[cfg(test)]
 pub(crate) async fn check_released() {
-    let core = crate::core::Core::open(true).expect("isolated demo core");
+    let core = mailrs_client::core::Core::open(true).expect("isolated demo core");
     let gio = gtk::gio::Application::builder()
         .application_id("io.github.c9dev.PenguinMail.CustomizationTest")
         .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)

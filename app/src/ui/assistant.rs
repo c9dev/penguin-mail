@@ -7,7 +7,10 @@
 
 mod controls;
 mod files;
+mod markup;
 mod model_catalog;
+
+use markup::to_pango;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -18,14 +21,14 @@ use adw::prelude::*;
 use gtk::{gdk, glib, pango};
 use mailrs_ai::AgentEvent;
 
-use crate::assistant::Analysis;
-use crate::assistant::chat::{Chat, Question, Tools};
-use crate::assistant::sources::{ApprovalRequest, Verdict};
-use crate::assistant::turn::{
+use mailrs_client::assistant::Analysis;
+use mailrs_client::assistant::chat::{Chat, Question, Tools};
+use mailrs_client::assistant::sources::{ApprovalRequest, Verdict};
+use mailrs_client::assistant::turn::{
     self, Phase, Step, ToolState, Turn, Update, thinking_title, tool_label,
 };
-use crate::assistant::{self, ToolRequest, to_pango};
-use crate::core::Core;
+use mailrs_client::assistant::{self, ToolRequest};
+use mailrs_client::core::Core;
 use mailrs_client::settings::{AiProvider, Settings};
 use mailrs_domain::translate::gettext;
 
@@ -477,7 +480,11 @@ impl AssistantPane {
         self.ask_shown(text.clone(), text, Arc::default());
     }
 
-    pub fn analyze(self: &Rc<Self>, action: Analysis, context: crate::assistant::AnalysisContext) {
+    pub fn analyze(
+        self: &Rc<Self>,
+        action: Analysis,
+        context: mailrs_client::assistant::AnalysisContext,
+    ) {
         if self.running.get() {
             return;
         }

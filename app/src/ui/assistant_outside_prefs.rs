@@ -17,7 +17,7 @@ fn client_settings() -> Option<String> {
     let (command, args) = client_command(
         mailrs_client::packaging::BUILT_FOR,
         std::env::var("FLATPAK_ID").ok().as_deref(),
-        crate::exe::login().ok(),
+        mailrs_client::exe::login().ok(),
     )?;
     serde_json::to_string_pretty(&serde_json::json!({
         "mcpServers": {

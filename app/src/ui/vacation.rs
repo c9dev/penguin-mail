@@ -10,8 +10,8 @@ use gtk::glib;
 use mailrs_domain::{Account, MailRoute, Provider};
 use mailrs_sync::{AutomaticReply, Offers, Permitted};
 
-use crate::core::Core;
 use crate::ui::permission;
+use mailrs_client::core::Core;
 use mailrs_client::permission::Permission;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
