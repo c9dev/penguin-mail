@@ -464,6 +464,10 @@ impl ThreadRow {
         if imp.compact.replace(compact) == compact {
             return;
         }
+        let (from, from_name) = (
+            imp.from.get().expect("sender exists"),
+            imp.from_name.get().expect("name exists"),
+        );
         let (content, top, middle, sender) = (
             imp.content.get().expect("content exists"),
             imp.top.get().expect("top exists"),
@@ -475,14 +479,21 @@ impl ThreadRow {
                 content.remove(middle);
                 top.insert_child_after(middle, Some(sender));
                 sender.set_hexpand(false);
-                sender.set_width_request(COMPACT_SENDER);
+                // Every sender takes the same room, so the subjects line up.
+                // The name alone sets it: the label with the address would
+                // ask for its whole width.
+                from.set_visible(false);
+                from_name.set_width_chars(COMPACT_SENDER);
+                from_name.set_max_width_chars(COMPACT_SENDER);
                 self.add_css_class("compact");
             }
             false => {
                 top.remove(middle);
                 content.insert_child_after(middle, Some(top));
                 sender.set_hexpand(true);
-                sender.set_width_request(-1);
+                from.set_visible(true);
+                from_name.set_width_chars(1);
+                from_name.set_max_width_chars(-1);
                 self.remove_css_class("compact");
             }
         }
@@ -639,9 +650,8 @@ fn sender_markup(name: &str, address: &str) -> String {
     )
 }
 
-/// The width of a compact row's sender, which Gmail's list also fixes so
-/// the subjects line up.
-const COMPACT_SENDER: i32 = 180;
+/// The room a compact row gives its sender, in characters.
+const COMPACT_SENDER: i32 = 16;
 
 /// A compact row's subject and, dimmed after it, the start of the message.
 fn compact_markup(subject: &str, preview: &str) -> String {
