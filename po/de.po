@@ -4760,15 +4760,15 @@ msgid_plural "{account}, {count} unread messages"
 msgstr[0] "{account}, {count} ungelesene Nachricht"
 msgstr[1] "{account}, {count} ungelesene Nachrichten"
 
-#: app/src/tray.rs:254 app/src/ui/sidebar.rs:2380
+#: app/src/tray.rs:247 app/src/ui/sidebar.rs:2380
 msgid "Mark All as Read"
 msgstr "Alle als gelesen markieren"
 
-#: app/src/tray.rs:258
+#: app/src/tray.rs:251
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail öffnen"
 
-#: app/src/tray.rs:259 app/src/ui/composer/mod.rs:424
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
@@ -4776,30 +4776,30 @@ msgstr "Penguin Mail öffnen"
 msgid "New Message"
 msgstr "Neue Nachricht"
 
-#: app/src/tray.rs:260 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3863
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3863
 msgid "Check for Mail"
 msgstr "Nach E-Mails sehen"
 
-#: app/src/tray.rs:265 app/src/update/mod.rs:98
+#: app/src/tray.rs:258 app/src/update/mod.rs:98
 msgid "Install Update {version}"
 msgstr "Aktualisierung {version} installieren"
 
-#: app/src/tray.rs:271
+#: app/src/tray.rs:264
 msgid "What's New in {version}"
 msgstr "Neuigkeiten in {version}"
 
-#: app/src/tray.rs:276 app/src/ui/about.rs:130 app/src/ui/about.rs:238
+#: app/src/tray.rs:269 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
 #: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Nach Aktualisierungen suchen"
 
-#: app/src/tray.rs:281 app/src/ui/window.rs:3885
+#: app/src/tray.rs:274 app/src/ui/window.rs:3885
 #: app/src/ui/window/shortcuts.rs:649
 msgid "Quit"
 msgstr "Beenden"
 
-#: app/src/tray.rs:293 app/src/tray.rs:338 app/src/tray/windows.rs:179
+#: app/src/tray.rs:286 app/src/tray.rs:333 app/src/tray/windows.rs:179
 msgid "Penguin Mail: {summary}"
 msgstr "Penguin Mail: {summary}"
 
@@ -5539,15 +5539,15 @@ msgid "Manage in Preferences"
 msgstr "In den Einstellungen verwalten"
 
 #: app/src/ui/assistant/controls.rs:179 app/src/ui/assistant/controls.rs:181
-#: app/src/ui/assistant_prefs.rs:699
+#: app/src/ui/assistant_prefs.rs:697
 msgid "Search models"
 msgstr "Modelle durchsuchen"
 
-#: app/src/ui/assistant/controls.rs:230 app/src/ui/assistant_prefs.rs:716
+#: app/src/ui/assistant/controls.rs:230 app/src/ui/assistant_prefs.rs:714
 msgid "Asking for the model list…"
 msgstr "Modellliste wird abgefragt …"
 
-#: app/src/ui/assistant/controls.rs:292 app/src/ui/assistant_prefs.rs:647
+#: app/src/ui/assistant/controls.rs:292 app/src/ui/assistant_prefs.rs:645
 msgid "Claude Code's own default"
 msgstr "Standard von Claude Code"
 
@@ -5602,7 +5602,7 @@ msgid "Edit {server}"
 msgstr "{server} bearbeiten"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
-#: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:605
+#: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3609
 msgid "Remove"
@@ -5675,8 +5675,8 @@ msgstr "Bearer-Token (optional)"
 msgid "Test the Server"
 msgstr "Server testen"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:406
-#: app/src/ui/assistant_web_prefs.rs:71
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:405
+#: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Testen"
 
@@ -5884,11 +5884,11 @@ msgstr "Wie die Oberfläche"
 msgid "Other…"
 msgstr "Andere …"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:299
 msgid "Language Name"
 msgstr "Name der Sprache"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:328
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -5896,11 +5896,11 @@ msgstr ""
 "Geben Sie einen Sprachnamen mit bis zu 80 Zeichen ein, aus Buchstaben, "
 "Leerzeichen, Bindestrichen, Apostrophen oder Klammern."
 
-#: app/src/ui/assistant_prefs.rs:347
+#: app/src/ui/assistant_prefs.rs:346
 msgid "Always Allowed"
 msgstr "Immer erlaubt"
 
-#: app/src/ui/assistant_prefs.rs:349
+#: app/src/ui/assistant_prefs.rs:348
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -5908,57 +5908,57 @@ msgstr ""
 "Werkzeuge aus externen Quellen, die ohne Nachfrage laufen. Entfernen Sie "
 "eines, um beim nächsten Mal wieder gefragt zu werden."
 
-#: app/src/ui/assistant_prefs.rs:365
+#: app/src/ui/assistant_prefs.rs:364
 msgid "Ask Again"
 msgstr "Wieder fragen"
 
-#: app/src/ui/assistant_prefs.rs:369
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Ask again before {tool}"
 msgstr "Vor {tool} wieder fragen"
 
-#: app/src/ui/assistant_prefs.rs:410
+#: app/src/ui/assistant_prefs.rs:409
 msgid "Test the Connection"
 msgstr "Verbindung testen"
 
-#: app/src/ui/assistant_prefs.rs:437 app/src/ui/assistant_web_prefs.rs:102
+#: app/src/ui/assistant_prefs.rs:436 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Keine Antwort: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:500
+#: app/src/ui/assistant_prefs.rs:499
 msgid "Connection"
 msgstr "Verbindung"
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:653
 msgid "Model"
 msgstr "Modell"
 
-#: app/src/ui/assistant_prefs.rs:674 app/src/ui/assistant_prefs.rs:678
+#: app/src/ui/assistant_prefs.rs:672 app/src/ui/assistant_prefs.rs:676
 msgid "Models You Can Use"
 msgstr "Verfügbare Modelle"
 
-#: app/src/ui/assistant_prefs.rs:832
+#: app/src/ui/assistant_prefs.rs:830
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Dieser Anbieter listet keine Modelle auf. Geben Sie stattdessen einen Namen "
 "in das Feld ein."
 
-#: app/src/ui/assistant_prefs.rs:867
+#: app/src/ui/assistant_prefs.rs:865
 msgid "alias"
 msgstr "Alias"
 
-#: app/src/ui/assistant_prefs.rs:907
+#: app/src/ui/assistant_prefs.rs:905
 msgid "Found on This Computer"
 msgstr "Auf diesem Rechner gefunden"
 
-#: app/src/ui/assistant_prefs.rs:911
+#: app/src/ui/assistant_prefs.rs:909
 msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
 msgstr "Suche nach LM Studio, Ollama, Unsloth und Claude Code …"
 
-#: app/src/ui/assistant_prefs.rs:927
+#: app/src/ui/assistant_prefs.rs:925
 msgid "Nothing found"
 msgstr "Nichts gefunden"
 
-#: app/src/ui/assistant_prefs.rs:929
+#: app/src/ui/assistant_prefs.rs:927
 msgid ""
 "Start LM Studio's server or Ollama, or install Claude Code, then open "
 "Preferences again."
@@ -5966,17 +5966,17 @@ msgstr ""
 "Starten Sie den Server von LM Studio oder Ollama oder installieren Sie "
 "Claude Code und öffnen Sie dann die Einstellungen erneut."
 
-#: app/src/ui/assistant_prefs.rs:941
+#: app/src/ui/assistant_prefs.rs:939
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} und {count} weiteres"
 msgstr[1] "{model} und {count} weitere"
 
-#: app/src/ui/assistant_prefs.rs:953
+#: app/src/ui/assistant_prefs.rs:951
 msgid "Use"
 msgstr "Verwenden"
 
-#: app/src/ui/assistant_prefs.rs:958
+#: app/src/ui/assistant_prefs.rs:956
 msgid "Use {provider}"
 msgstr "{provider} verwenden"
 
@@ -6078,44 +6078,44 @@ msgstr ""
 msgid "Search With"
 msgstr "Suchen mit"
 
-#: app/src/ui/assistant_web_prefs.rs:59
+#: app/src/ui/assistant_web_prefs.rs:58
 msgid "SearXNG Server Address"
 msgstr "SearXNG-Serveradresse"
 
-#: app/src/ui/assistant_web_prefs.rs:75
+#: app/src/ui/assistant_web_prefs.rs:74
 msgid "Test the Search"
 msgstr "Suche testen"
 
-#: app/src/ui/assistant_web_prefs.rs:76
+#: app/src/ui/assistant_web_prefs.rs:75
 msgid "Runs one search and shows the first result"
 msgstr "Führt eine Suche aus und zeigt das erste Ergebnis"
 
-#: app/src/ui/assistant_web_prefs.rs:91
+#: app/src/ui/assistant_web_prefs.rs:90
 msgid "Searching…"
 msgstr "Suche läuft …"
 
-#: app/src/ui/assistant_web_prefs.rs:100
+#: app/src/ui/assistant_web_prefs.rs:99
 msgid "First result: {title}"
 msgstr "Erstes Ergebnis: {title}"
 
-#: app/src/ui/assistant_web_prefs.rs:148
+#: app/src/ui/assistant_web_prefs.rs:147
 msgid "Brave Search API Key (Saved)"
 msgstr "API-Schlüssel für Brave Search (gespeichert)"
 
-#: app/src/ui/assistant_web_prefs.rs:149
+#: app/src/ui/assistant_web_prefs.rs:148
 msgid "Brave Search API Key"
 msgstr "API-Schlüssel für Brave Search"
 
-#: app/src/ui/assistant_web_prefs.rs:156
+#: app/src/ui/assistant_web_prefs.rs:155
 msgid "Keenable API Key (Saved)"
 msgstr "API-Schlüssel für Keenable (gespeichert)"
 
-#: app/src/ui/assistant_web_prefs.rs:157
+#: app/src/ui/assistant_web_prefs.rs:156
 msgid "Keenable API Key (Optional)"
 msgstr "API-Schlüssel für Keenable (optional)"
 
 #: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2407
-#: app/src/ui/composer/recipients.rs:214
+#: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
 
@@ -6123,7 +6123,7 @@ msgstr "{name}, {address}"
 msgid "{person}, {source}"
 msgstr "{person}, {source}"
 
-#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:667
+#: app/src/ui/calendar/agenda.rs:467 app/src/ui/calendar/block.rs:671
 msgid "{title}, {kind}"
 msgstr "{title}, {kind}"
 
@@ -6171,39 +6171,39 @@ msgstr "{file} im Browser öffnen"
 msgid "Open in Browser"
 msgstr "Im Browser öffnen"
 
-#: app/src/ui/calendar/block.rs:581
+#: app/src/ui/calendar/block.rs:585
 msgid "Waiting to be sent"
 msgstr "Wartet auf das Senden"
 
-#: app/src/ui/calendar/block.rs:584 app/src/ui/calendar/popover.rs:828
+#: app/src/ui/calendar/block.rs:588 app/src/ui/calendar/popover.rs:828
 msgid "Not answered yet"
 msgstr "Noch nicht beantwortet"
 
-#: app/src/ui/calendar/block.rs:585
+#: app/src/ui/calendar/block.rs:589
 msgid "Declined"
 msgstr "Abgelehnt"
 
-#: app/src/ui/calendar/block.rs:586
+#: app/src/ui/calendar/block.rs:590
 msgid "Canceled"
 msgstr "Abgesagt"
 
-#: app/src/ui/calendar/block.rs:587
+#: app/src/ui/calendar/block.rs:591
 msgid "Tentative"
 msgstr "Vorläufig"
 
-#: app/src/ui/calendar/block.rs:628 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:632 app/src/ui/preferences.rs:1422
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
-#: app/src/ui/calendar/block.rs:674
+#: app/src/ui/calendar/block.rs:678
 msgid "{title}, {day}"
 msgstr "{title}, {day}"
 
-#: app/src/ui/calendar/block.rs:685
+#: app/src/ui/calendar/block.rs:689
 msgid "{title}, all day, {calendar}"
 msgstr "{title}, ganztägig, {calendar}"
 
-#: app/src/ui/calendar/block.rs:690
+#: app/src/ui/calendar/block.rs:694
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, {start} bis {end}, {calendar}"
 
@@ -7905,27 +7905,27 @@ msgstr ""
 "Der Entwurf bleibt in Ihrem Konto, sodass Sie ihn später auf jedem Gerät "
 "fertigstellen können."
 
-#: app/src/ui/composer/recipients.rs:221
+#: app/src/ui/composer/recipients.rs:219
 msgid "{recipient}, not an address"
 msgstr "{recipient}, keine Adresse"
 
-#: app/src/ui/composer/recipients.rs:392
+#: app/src/ui/composer/recipients.rs:390
 msgid "Move to To"
 msgstr "Nach An verschieben"
 
-#: app/src/ui/composer/recipients.rs:393
+#: app/src/ui/composer/recipients.rs:391
 msgid "Move to Cc"
 msgstr "Nach Cc verschieben"
 
-#: app/src/ui/composer/recipients.rs:394
+#: app/src/ui/composer/recipients.rs:392
 msgid "Move to Bcc"
 msgstr "Nach Bcc verschieben"
 
-#: app/src/ui/composer/recipients.rs:610
+#: app/src/ui/composer/recipients.rs:608
 msgid "Remove {recipient}"
 msgstr "{recipient} entfernen"
 
-#: app/src/ui/composer/recipients.rs:624
+#: app/src/ui/composer/recipients.rs:622
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Zum Entfernen Entf drücken, zum Verschieben die Menütaste"
 
@@ -8163,11 +8163,11 @@ msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
 msgid "Contacts access for this account was turned off."
 msgstr "Der Zugriff auf die Kontakte dieses Kontos wurde ausgeschaltet."
 
-#: app/src/ui/contacts/editor.rs:887
+#: app/src/ui/contacts/editor.rs:899
 msgid "Could not save the contact: {reason}"
 msgstr "Der Kontakt konnte nicht gespeichert werden: {reason}"
 
-#: app/src/ui/contacts/editor.rs:932
+#: app/src/ui/contacts/editor.rs:944
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -8178,7 +8178,7 @@ msgstr ""
 "Verknüpfen ändert diesen Eintrag nicht. Nichts wird geschrieben, bis Sie auf "
 "„Speichern“ drücken."
 
-#: app/src/ui/contacts/editor.rs:943
+#: app/src/ui/contacts/editor.rs:955
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -8186,13 +8186,13 @@ msgstr ""
 "Sie bearbeiten den Kontakt in {account} für {name}. {other_account} behält "
 "{other}. Nichts wird geschrieben, bis Sie auf „Speichern“ drücken."
 
-#: app/src/ui/contacts/editor.rs:966
+#: app/src/ui/contacts/editor.rs:978
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr ""
 "Sie bearbeiten den Kontakt in {account}. Nichts wird geschrieben, bis Sie "
 "auf „Speichern“ drücken."
 
-#: app/src/ui/contacts/editor.rs:972
+#: app/src/ui/contacts/editor.rs:984
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -10827,7 +10827,7 @@ msgstr "{account} nach unten verschieben"
 
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
-#: app/src/ui/preferences/dialog.rs:353 app/src/ui/preferences/dialog.rs:355
+#: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
 #: app/src/ui/window.rs:3881 app/src/ui/window/shortcuts.rs:621
 msgid "Preferences"
 msgstr "Einstellungen"

@@ -58,7 +58,7 @@ pub struct Moves {
     /// The chip being thrown, from the row it was lifted out of.
     moving: RefCell<Option<Moving>>,
     /// The gesture of the throw in progress, so Escape can end it.
-    thrower: RefCell<Option<gtk::GestureDrag>>,
+    thrower: RefCell<Option<Box<dyn Fn()>>>,
     /// The three rows, so the release can ask which one stands under
     /// the pointer. Weak: the rows outlive the gesture, not the other
     /// way around.
@@ -85,12 +85,10 @@ impl Moves {
 
     /// Puts a chip being thrown back where it was. False when none is.
     fn cancel_throw(&self) -> bool {
-        let Some(gesture) = self.thrower.take() else {
+        let Some(undo) = self.thrower.take() else {
             return false;
         };
-        // Resetting runs the gesture's cancel handler, which puts the
-        // chip and the stage back.
-        gesture.reset();
+        undo();
         true
     }
 }
@@ -734,7 +732,17 @@ impl Recipients {
                             return;
                         }
                         lift.up.set(true);
-                        *moves.thrower.borrow_mut() = Some(gesture.clone());
+                        // Escape puts everything back itself, then ends the
+                        // gesture so its release does nothing.
+                        let (undo_lift, undo_gesture, held) =
+                            (Rc::clone(&lift), gesture.clone(), Rc::downgrade(&moves));
+                        *moves.thrower.borrow_mut() = Some(Box::new(move || {
+                            undo_lift.put_down(&undo_gesture);
+                            if let Some(moves) = held.upgrade() {
+                                *moves.moving.borrow_mut() = None;
+                            }
+                            undo_gesture.reset();
+                        }));
                         *moves.moving.borrow_mut() = Some(Moving {
                             address: carried.clone(),
                             from: Rc::clone(&field),
