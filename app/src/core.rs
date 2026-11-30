@@ -2160,6 +2160,25 @@ pub(crate) async fn dav_login(
     account: &Account,
 ) -> anyhow::Result<Option<(String, String, String)>> {
     let id = account.id;
+    if account.provider == Provider::CalDav {
+        // A calendar account has no mail server: its login is the one its
+        // calendar server took, and its password is the only one kept.
+        let row = db
+            .read(move |c| mailrs_store::services::load(c, id))
+            .await?
+            .into_iter()
+            .find(|f| f.kind == ServiceKind::CalDav)
+            .ok_or_else(|| anyhow!("no calendar server kept"))?;
+        let passwords = Arc::clone(&secrets.passwords);
+        let password = tokio::task::spawn_blocking(move || passwords.load(id))
+            .await??
+            .ok_or_else(|| anyhow!("no password kept"))?;
+        let host = url::Url::parse(&row.url)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_string))
+            .unwrap_or_default();
+        return Ok(Some((host, row.user_name, password)));
+    }
     if account.provider != Provider::Jmap {
         let saved = db
             .read(move |c| {

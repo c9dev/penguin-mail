@@ -22,8 +22,8 @@ use mailrs_sync::services::CalDav;
 use mailrs_sync::services::finding::{RealProbe, use_typed_login};
 use mailrs_sync::sign_in::{CalDavSignInError, NewCalDav, caldav_signed_in};
 use mailrs_sync::{
-    AccountServices, AnyMail, BackendError, CalendarService, EngineConfig, ImapSettings, NoMail,
-    SyncEngine, SyncError, connect_caldav,
+    AccountServices, AnyMail, BackendError, CalendarService, ContactsService, EngineConfig,
+    ImapSettings, NoMail, SyncEngine, SyncError, connect_caldav,
 };
 use mailrs_testmail::{Certs, Radicale};
 
@@ -300,5 +300,36 @@ fn the_caldav_adapter_reads_and_writes_radicale() {
             Some(password.as_str()),
             "a refused login leaves the kept password alone"
         );
+
+        // An address book typed for the calendar account, with its own
+        // login. The account's kept password is made wrong, so only the
+        // book's own password can read it.
+        radicale.make_address_book(USER, &password, "people").await;
+        use_typed_login(
+            &RealProbe,
+            &db,
+            Arc::clone(&passwords_for_dav),
+            id,
+            ServiceKind::CardDav,
+            &radicale.url(),
+            account_login,
+            (USER, &password),
+        )
+        .await
+        .expect("the book takes its own login");
+        passwords_for_dav
+            .save(id, "no longer the account's password")
+            .unwrap();
+        let both = connect_caldav(&db, Arc::clone(&passwords_for_dav), &account)
+            .await
+            .expect("the services with a book");
+        let books = both
+            .contacts
+            .as_ref()
+            .expect("the typed book is served")
+            .address_books()
+            .await
+            .expect("the book is read with its own login");
+        assert!(!books.is_empty(), "{books:?}");
     });
 }

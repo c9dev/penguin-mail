@@ -7,8 +7,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_domain::Account;
 use mailrs_domain::translate::{fill, gettext, with_reason};
+use mailrs_domain::{Account, Provider};
 use mailrs_store::services::ServiceKind;
 
 use crate::app::App;
@@ -64,16 +64,26 @@ pub fn present(
             &[("account", &account.email)],
         ))
         .build();
-    group.add(&caldav);
-    group.add(&caldav_user);
-    group.add(&caldav_password);
-    let contacts_group = adw::PreferencesGroup::new();
-    contacts_group.add(&carddav);
-    contacts_group.add(&carddav_user);
-    contacts_group.add(&carddav_password);
     let page = adw::PreferencesPage::new();
-    page.add(&group);
-    page.add(&contacts_group);
+    // A calendar account's own server is its sign-in, so only the address
+    // book beside it is typed here; its rows stay out of the dialog and,
+    // unchanged, out of the save.
+    if account.provider == Provider::CalDav {
+        group.add(&carddav);
+        group.add(&carddav_user);
+        group.add(&carddav_password);
+        page.add(&group);
+    } else {
+        group.add(&caldav);
+        group.add(&caldav_user);
+        group.add(&caldav_password);
+        let contacts_group = adw::PreferencesGroup::new();
+        contacts_group.add(&carddav);
+        contacts_group.add(&carddav_user);
+        contacts_group.add(&carddav_password);
+        page.add(&group);
+        page.add(&contacts_group);
+    }
     let save = gtk::Button::builder()
         .label(gettext("Save"))
         .css_classes(["suggested-action"])

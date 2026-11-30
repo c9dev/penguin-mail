@@ -782,8 +782,16 @@ pub(crate) async fn connect_caldav_within<P: PasswordStore + 'static>(
     )
     .await?;
     let server = found
+        .iter()
+        .find(|f| f.kind == ServiceKind::CalDav && f.confirmed)
+        .cloned();
+    // An address book typed beside the calendar, with a login of its own
+    // or the account's.
+    let book: Vec<FoundService> = found
         .into_iter()
-        .find(|f| f.kind == ServiceKind::CalDav && f.confirmed);
+        .filter(|f| f.kind == ServiceKind::CardDav && f.confirmed)
+        .collect();
+    let mut own = dav_passwords(Arc::clone(&passwords), id, &book, wait).await?;
     let password = read_secret(passwords, id, wait).await?;
     let (Some(server), Some(password)) = (server, password) else {
         let marked = db.write(move |c| accounts::set_state(c, id, AccountState::NeedsReauth));
@@ -793,10 +801,28 @@ pub(crate) async fn connect_caldav_within<P: PasswordStore + 'static>(
     let client = DavClient::new(
         &server.url,
         DavKind::Calendar,
-        DavLogin::new(&server.user_name, password),
+        DavLogin::new(&server.user_name, password.clone()),
     )
     .map_err(|err| BackendError::Refused(err.to_string()))?;
-    Ok(AccountServices::calendar_only(client))
+    let services = AccountServices::calendar_only(client);
+    let Some(book) = book.into_iter().next() else {
+        return Ok(services);
+    };
+    let secret = own.remove(&ServiceKind::CardDav).unwrap_or(password);
+    // A book that cannot be set up is left out: the calendar still works.
+    match DavClient::new(
+        &book.url,
+        DavKind::AddressBook,
+        DavLogin::new(&book.user_name, secret),
+    ) {
+        Ok(client) => Ok(services.with_contacts(crate::services::AnyContacts::Dav(
+            crate::services::CardDav::new(Arc::new(crate::services::AnyDav::from(client))),
+        ))),
+        Err(err) => {
+            tracing::warn!(account = id, %err, "could not set up the contacts server");
+            Ok(services)
+        }
+    }
 }
 
 /// This run's OAuth sessions, one per JMAP account, so a restart of the

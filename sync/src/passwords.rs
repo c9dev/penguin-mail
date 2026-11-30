@@ -524,7 +524,12 @@ impl Secrets {
             }
             Provider::CalDav => {
                 let passwords = Arc::clone(&self.passwords);
-                Box::new(move || passwords.delete(id))
+                Box::new(move || {
+                    first_error([
+                        passwords.delete(id),
+                        passwords.delete_dav(id, ServiceKind::CardDav),
+                    ])
+                })
             }
             Provider::Imap | Provider::Pop3 => {
                 // A switch to JMAP that stopped between saving its secret
