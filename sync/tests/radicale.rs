@@ -15,10 +15,11 @@ use mailrs_domain::Provider;
 use mailrs_domain::calendar::{Event, Notify, occurrence_id};
 use mailrs_imap::{ImapClient, SmtpClient};
 use mailrs_store::Db;
+use mailrs_store::services::ServiceKind;
 use mailrs_sync::calendar_copy::CalendarCopy;
-use mailrs_sync::passwords::MemoryPasswords;
+use mailrs_sync::passwords::{MemoryPasswords, PasswordStore};
 use mailrs_sync::services::CalDav;
-use mailrs_sync::services::finding::RealProbe;
+use mailrs_sync::services::finding::{RealProbe, use_typed_login};
 use mailrs_sync::sign_in::{CalDavSignInError, NewCalDav, caldav_signed_in};
 use mailrs_sync::{
     AccountServices, AnyMail, BackendError, CalendarService, EngineConfig, ImapSettings, NoMail,
@@ -214,6 +215,7 @@ fn the_caldav_adapter_reads_and_writes_radicale() {
             refused.map(|a| a.email)
         );
 
+        let passwords_for_dav = Arc::clone(&passwords);
         let services = connect_caldav(&db, passwords, &account)
             .await
             .expect("the services");
@@ -235,5 +237,68 @@ fn the_caldav_adapter_reads_and_writes_radicale() {
             .await
             .expect("the store");
         assert_eq!(held.map(|e| e.title).as_deref(), Some("Lunch"));
+
+        // A typed server with a login of its own, beside an account whose
+        // own login Radicale would refuse: the account's login is refused,
+        // the typed one is kept with its password in the keyring only, and
+        // a wrong password changes neither.
+        let own = ServiceKind::CalDav;
+        let account_login = ("someone-else", "the mail password");
+        let by_account = use_typed_login(
+            &RealProbe,
+            &db,
+            Arc::clone(&passwords_for_dav),
+            id,
+            own,
+            &radicale.url(),
+            account_login,
+            ("", ""),
+        )
+        .await;
+        assert!(
+            matches!(
+                by_account,
+                Err(SyncError::Backend(BackendError::NeedsReauth))
+            ),
+            "{:?}",
+            by_account.map(|s| s.user_name)
+        );
+        let kept = use_typed_login(
+            &RealProbe,
+            &db,
+            Arc::clone(&passwords_for_dav),
+            id,
+            own,
+            &radicale.url(),
+            account_login,
+            (USER, &password),
+        )
+        .await
+        .expect("the typed login works");
+        assert_eq!(
+            (kept.user_name.as_str(), kept.source.as_str()),
+            (USER, "typed")
+        );
+        assert_eq!(
+            passwords_for_dav.load_dav(id, own).unwrap().as_deref(),
+            Some(password.as_str())
+        );
+        let wrong = use_typed_login(
+            &RealProbe,
+            &db,
+            Arc::clone(&passwords_for_dav),
+            id,
+            own,
+            &radicale.url(),
+            account_login,
+            (USER, "not the password"),
+        )
+        .await;
+        assert!(wrong.is_err());
+        assert_eq!(
+            passwords_for_dav.load_dav(id, own).unwrap().as_deref(),
+            Some(password.as_str()),
+            "a refused login leaves the kept password alone"
+        );
     });
 }
