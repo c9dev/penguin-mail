@@ -7,6 +7,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Show each message on one line, with the sender, subject, a dimmed preview and the date, by choosing Compact list density in Preferences. Hover the sender to see the address.
+- Let the message list fill the window and open a conversation at full width, with the back button or Escape returning to the list, by choosing Full Window Width for the list layout in Preferences.
 - Mute the notifications of one account's Inbox from its menu in the sidebar. The mail still arrives and counts as unread.
 - Each message in an open conversation has a More Actions button on its header, opening the same menu as a right click: reply, forward, archive, move, delete, mark read or unread, and flag.
 - Sort the message list by date, sender or subject, either way round, from the button beside Filter in the list header. The choice stays for every mailbox, and server-listed views such as search and smart mailboxes keep their own order.

@@ -1238,6 +1238,34 @@ mod tests {
     }
 
     #[test]
+    fn list_density_and_layout_persist_and_default_to_todays_list() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{ListDensity, ListLayout, Settings};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.list_density, ListDensity::Comfortable);
+        assert_eq!(before.list_layout, ListLayout::Columns);
+        for (change, effect) in [
+            (
+                Change::ListDensity(ListDensity::Compact),
+                Effect::RowAppearance,
+            ),
+            (
+                Change::ListLayout(ListLayout::FullWidth),
+                Effect::MailLayout,
+            ),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![effect]
+            );
+        }
+    }
+
+    #[test]
     fn sender_appearance_changes_persist_and_only_redraw_rows() {
         use super::{Change, Effect, Effects};
         use crate::settings::Settings;

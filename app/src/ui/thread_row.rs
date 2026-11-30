@@ -780,6 +780,78 @@ pub(crate) fn check_appearance() {
     );
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
+
+    // Compact: the subject line joins the sender's line, the preview follows
+    // the subject, the address moves to a tooltip, and the spoken name stays.
+    let thread = ThreadSummary {
+        unread: true,
+        from: "Ada".into(),
+        from_email: "ada@example.com".into(),
+        subject: "Plans & dates".into(),
+        snippet: "See you\nthen".into(),
+        invitation: true,
+        starred: true,
+        ..Default::default()
+    };
+    row.bind(&thread, false, false, Avatar::Initials);
+    let said = spoken(true, true, "Ada", "Plans & dates", "See you\nthen");
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
+    let comfortable_said = item.accessible_label();
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Compact,
+        true,
+        false,
+    );
+    let imp = row.imp();
+    assert!(row.has_css_class("compact"));
+    assert_eq!(
+        imp.middle.get().unwrap().parent(),
+        imp.top.get().map(|t| t.clone().upcast())
+    );
+    assert!(!imp.snippet.get().unwrap().is_visible());
+    assert!(!imp.avatar.get().unwrap().is_visible());
+    assert!(imp.invite.get().unwrap().is_visible());
+    assert!(imp.star.get().unwrap().is_visible());
+    assert_eq!(
+        imp.sender.get().unwrap().tooltip_text().as_deref(),
+        Some("ada@example.com")
+    );
+    assert_eq!(
+        imp.subject.get().unwrap().text(),
+        "Plans & dates\u{2002}See you then"
+    );
+    assert_eq!(item.accessible_label(), comfortable_said);
+    assert_eq!(comfortable_said.as_str(), said);
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Compact,
+        true,
+        false,
+    );
+    assert_eq!(imp.subject.get().unwrap().text(), "Plans & dates");
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
+    assert!(!row.has_css_class("compact"));
+    assert_eq!(
+        imp.middle.get().unwrap().parent(),
+        imp.content.get().map(|c| c.clone().upcast())
+    );
+    assert!(imp.snippet.get().unwrap().is_visible());
+    assert!(imp.sender.get().unwrap().tooltip_text().is_none());
 }
 
 #[cfg(test)]

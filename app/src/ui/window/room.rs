@@ -263,6 +263,18 @@ mod tests {
     };
 
     #[test]
+    fn the_full_width_list_stacks_at_any_width() {
+        let alone = Needs {
+            list_alone: true,
+            ..MAIL
+        };
+        for width in [500, 1000, 1600] {
+            assert!(arrange(width, false, alone).columns_fold, "at {width}");
+        }
+        assert!(!arrange(1600, false, MAIL).columns_fold);
+    }
+
+    #[test]
     fn a_wide_window_keeps_everything_side_by_side() {
         let arranged = arrange(1600, true, MAIL);
         assert_eq!(
