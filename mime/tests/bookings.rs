@@ -571,7 +571,19 @@ fn a_renewal_invoice_named_for_its_plan_gives_a_subscription() {
         date: 1,
         verified: true,
     };
-    let found = from_things(&markup::things(html), &mail);
-    assert_eq!(found.len(), 1);
-    assert_eq!(found[0].kind.tag(), Tag::Subscription);
+    let mut found = from_things(&markup::things(html), &mail);
+    found.extend(account::read(
+        &mail,
+        &account::Text {
+            subject: "Your plan renews on 9 December",
+            body: "Your Family plan renews on the date below.",
+            sender_name: "Dobra Music",
+            bulk: false,
+            links: &[],
+        },
+        "m",
+    ));
+    let found = booking::group(found);
+    let tags: Vec<_> = found.iter().map(|b| b.kind.tag()).collect();
+    assert_eq!(tags, [Tag::Subscription]);
 }
