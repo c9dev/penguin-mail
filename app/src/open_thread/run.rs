@@ -45,6 +45,7 @@ use mailrs_client::inline::InlineImage;
 pub use mailrs_client::wanted::Answer;
 use mailrs_client::wanted::{Screen, Wanted};
 
+mod bookings;
 #[cfg(test)]
 mod fake;
 mod receipt;
@@ -92,6 +93,8 @@ pub struct Preferences {
     pub never_translate: Vec<String>,
     /// Whether the person wants to be asked about read receipts at all.
     pub offers_receipts: bool,
+    /// Whether booking and account cards show.
+    pub show_cards: bool,
 }
 
 /// What the run reads from the window. Every method answers from what the
@@ -237,6 +240,15 @@ pub trait Effects {
         account_id: AccountId,
         message_id: String,
     ) -> Answer<'_, Result<bool, String>>;
+    /// The booking cards of the thread: files what the bodies hold when
+    /// nobody has read them for bookings yet, and answers the message that
+    /// carries the newest ones with its cards.
+    fn bookings(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+        bodies: Vec<(String, Arc<MessageBody>)>,
+    ) -> Answer<'_, Result<Option<(String, Vec<mailrs_client::render::cards::Card>)>, String>>;
     /// Sends or declines the receipt and records the answer.
     fn answer_receipt(
         &self,
@@ -293,6 +305,8 @@ pub trait Effects {
     fn start_engines(&self);
     fn translation_card(&self, card: Card);
     fn receipt_card(&self, card: ReceiptCard);
+    /// Puts the booking cards in the message they belong to.
+    fn bookings_known(&self, message_id: String, cards: Vec<mailrs_client::render::cards::Card>);
     /// Whether a receipt answers mail the person sent, and the redraw that
     /// shows it as one line when it does.
     fn report_checked(&self, message_id: String, sent: bool);
@@ -356,6 +370,8 @@ pub struct Stale {
     /// The receipt card and the receipts drawn as a line, read from the
     /// bodies.
     pub receipt: bool,
+    /// The booking and account cards, read from the bodies.
+    pub bookings: bool,
 }
 
 impl Stale {
@@ -369,6 +385,7 @@ impl Stale {
                 invitation: true,
                 images: true,
                 receipt: true,
+                bookings: true,
                 ..Stale::default()
             },
             Event::BodiesArrived => Stale {
@@ -380,6 +397,7 @@ impl Stale {
                 thumbnails: true,
                 unread: true,
                 receipt: true,
+                bookings: true,
             },
             // The stored copy brought the bodies, and what they carry was
             // brought up to date when it went on screen. The pictures and
@@ -397,6 +415,7 @@ impl Stale {
                 translation: true,
                 invitation: true,
                 receipt: true,
+                bookings: true,
                 ..Stale::default()
             },
             // The writer's own words need no translation, no engine and no
@@ -838,6 +857,11 @@ impl ThreadRun {
             async {
                 if stale.receipt {
                     self.receipt(wanted).await;
+                }
+            },
+            async {
+                if stale.bookings {
+                    self.bookings(wanted).await;
                 }
             },
         );

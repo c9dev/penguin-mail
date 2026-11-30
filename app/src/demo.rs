@@ -240,6 +240,220 @@ const CLIENT_WORKSHOP_NOTES: &str = "Agenda:\n1. Where the pilot stands\n2. What
 
 fn samples() -> Vec<Sample> {
     vec![
+        // One mail for each kind of card the page can draw.
+        Sample {
+            account: 0,
+            thread: "t-train",
+            id: "train-1",
+            from: ("Rota Rail", "tickets@rotarail.example"),
+            subject: "Your train to Porto",
+            minutes_ago: 20,
+            labels: &["INBOX"],
+            text: "Your ticket R8K2XD is confirmed. Coach 5, seat 42.",
+            html: Some(r#"<html><body><p>Your ticket is confirmed. Show it with a photo ID.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"R8K2XD","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/R8K2XD","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T08:30:00+00:00","arrivalTime":"{in:8}T11:35:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-train-change",
+            id: "train-2",
+            from: ("Rota Rail", "tickets@rotarail.example"),
+            subject: "Your train to Porto, with a change",
+            minutes_ago: 22,
+            labels: &["INBOX"],
+            text: "Your ticket K4M2TQ covers both trains.",
+            html: Some(r#"<html><body><p>Your ticket covers both trains. Stay on the platform at Coimbra-B.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Coimbra-B"},"departureTime":"{in:8}T09:05:00+00:00","arrivalTime":"{in:8}T10:50:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"R 4310","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Coimbra-B"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T11:04:00+00:00","arrivalTime":"{in:8}T12:15:00+00:00","departurePlatform":"5"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"2","seatNumber":"17"}}}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-car",
+            id: "car-1",
+            from: ("Vento Car Rental", "bookings@ventocar.example"),
+            subject: "Your rental car in Faro",
+            minutes_ago: 24,
+            labels: &["INBOX"],
+            text: "Your reservation VR-77310 is confirmed.",
+            html: Some(r#"<html><body><p>Bring your licence and the card you paid with.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"RentalCarReservation","reservationNumber":"VR-77310","underName":{"@type":"Person","name":"Dana Reyes"},"modifyReservationUrl":"https://ventocar.example/r/VR-77310","provider":{"@type":"Organization","name":"Vento Car Rental"},"reservationFor":{"@type":"Car","name":"Compact, automatic"},"pickupLocation":{"@type":"Place","name":"Faro Airport, desk 3","address":"Faro Airport, desk 3"},"pickupTime":"{in:11}T10:00:00+00:00","dropoffLocation":{"@type":"Place","name":"Faro Airport, car park P2","address":"Faro Airport, car park P2"},"dropoffTime":"{in:14}T10:00:00+00:00"}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-ride",
+            id: "ride-1",
+            from: ("Kombi Ride", "rides@kombiride.example"),
+            subject: "Your ride tomorrow at 06:15",
+            minutes_ago: 26,
+            labels: &["INBOX"],
+            text: "Your ride KR-5530 is booked.",
+            html: Some(r#"<html><body><p>Your driver will message you when he is outside.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TaxiReservation","reservationNumber":"KR-5530","provider":{"@type":"Organization","name":"Kombi Ride"},"pickupLocation":{"@type":"Place","name":"Rua Augusta 118, Lisbon"},"pickupTime":"{in:1}T06:15:00+00:00"}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-table",
+            id: "table-1",
+            from: ("Taberna do Largo", "hello@tabernadolargo.example"),
+            subject: "Table for 4 on Saturday",
+            minutes_ago: 28,
+            labels: &["INBOX"],
+            text: "Your table TL-90417 is confirmed.",
+            html: Some(r#"<html><body><p>We hold the table for 15 minutes after the time.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FoodEstablishmentReservation","reservationNumber":"TL-90417","partySize":4,"startTime":"{in:12}T20:30:00+00:00","modifyReservationUrl":"https://tabernadolargo.example/r/TL-90417","reservationFor":{"@type":"FoodEstablishment","name":"Taberna do Largo","address":{"@type":"PostalAddress","streetAddress":"Largo do Carmo 7","postalCode":"1200-092","addressLocality":"Lisboa"}}}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-event",
+            id: "event-1",
+            from: ("Teatro das Marés", "tickets@teatrodasmares.example"),
+            subject: "Your tickets for Orquestra do Tejo",
+            minutes_ago: 30,
+            labels: &["INBOX"],
+            text: "Your order TM-30871 is confirmed.",
+            html: Some(r#"<html><body><p>Your tickets are attached. Doors open at 19:30.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"EventReservation","reservationNumber":"TM-30871","numSeats":2,"ticketDownloadUrl":"https://teatrodasmares.example/t/TM-30871","reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"Stalls","seatRow":"H","seatNumber":"12 and 13"}},"reservationFor":{"@type":"Event","name":"Orquestra do Tejo","startDate":"{in:19}T20:30:00+00:00","location":{"@type":"Place","name":"Teatro das Marés","address":"Rua do Teatro 3, Porto"}}}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-appointment",
+            id: "appointment-1",
+            from: ("Clínica Aurora", "desk@clinicaaurora.example"),
+            subject: "Your appointment on 2 December",
+            minutes_ago: 32,
+            labels: &["INBOX"],
+            text: "Your appointment CA-2208 is confirmed.",
+            html: Some(r#"<html><body><p>Please arrive ten minutes early to fill in the form.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Reservation","reservationNumber":"CA-2208","startTime":"{in:2}T15:40:00+00:00","provider":{"@type":"Organization","name":"Clínica Aurora"},"modifyReservationUrl":"https://clinicaaurora.example/a/CA-2208","reservationFor":{"@type":"Service","name":"Dental check-up","location":{"@type":"Place","name":"Clínica Aurora","address":"Avenida da Boavista 48, 4100-114 Porto"}}}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-bill",
+            id: "bill-1",
+            from: ("Lume Energia", "billing@lumeenergia.example"),
+            subject: "Your November invoice",
+            minutes_ago: 34,
+            labels: &["INBOX"],
+            text: "Your invoice for November is ready.",
+            html: Some(r#"<html><body><p>Your invoice for November is ready. Pay by bank transfer or card.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-11-0418","name":"Invoice November","totalPaymentDue":{"@type":"PriceSpecification","price":"64.20","priceCurrency":"EUR"},"paymentDueDate":"{in:4}","paymentStatus":"http://schema.org/PaymentDue","url":"https://lumeenergia.example/pay/2026-11-0418","paymentUrl":"https://lumeenergia.example/pay/2026-11-0418"}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-bill-paid",
+            id: "bill-2",
+            from: ("Lume Energia", "billing@lumeenergia.example"),
+            subject: "Your October invoice",
+            minutes_ago: 36,
+            labels: &["INBOX"],
+            text: "Thank you. We received your payment.",
+            html: Some(r#"<html><body><p>Thank you. We received your payment.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-10-0391","name":"Invoice October","totalPaymentDue":{"@type":"PriceSpecification","price":"58.10","priceCurrency":"EUR"},"paymentDueDate":"{in:-6}","paymentStatus":"http://schema.org/PaymentComplete","url":"https://lumeenergia.example/i/2026-10-0391","paymentUrl":"https://lumeenergia.example/i/2026-10-0391"}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-sub",
+            id: "sub-1",
+            from: ("Dobra Music", "billing@dobramusic.example"),
+            subject: "Your plan renews on 9 December",
+            minutes_ago: 38,
+            labels: &["INBOX"],
+            text: "Your Family plan renews soon.",
+            html: Some(r#"<html><body><p>Your Family plan renews on the date below.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Dobra Music"},"referenceNumber":"DM-5521","name":"Subscription renewal Family plan","totalPaymentDue":{"@type":"PriceSpecification","price":"17.99","priceCurrency":"EUR"},"paymentDueDate":"{in:9}","paymentStatus":"http://schema.org/PaymentDue","url":"https://dobramusic.example/account","paymentUrl":"https://dobramusic.example/account"}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-trial",
+            id: "sub-2",
+            from: ("Fitoro Studio", "hello@fitorostudio.example"),
+            subject: "Your free trial ends soon",
+            minutes_ago: 40,
+            labels: &["INBOX"],
+            text: "After the trial, Fitoro Studio costs 9.99 a month.",
+            html: Some(r#"<html><body><p>After the trial, Fitoro Studio costs 9.99 a month.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Fitoro Studio"},"referenceNumber":"FS-9021","name":"Free trial subscription","totalPaymentDue":{"@type":"PriceSpecification","price":"9.99","priceCurrency":"EUR"},"paymentDueDate":"{in:2}","paymentStatus":"http://schema.org/PaymentDue","url":"https://fitorostudio.example/account","paymentUrl":"https://fitorostudio.example/account"}</script></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-code",
+            id: "code-1",
+            from: ("Alder Bank", "security@alder-bank.example"),
+            subject: "Your sign-in code",
+            minutes_ago: 2,
+            labels: &["INBOX"],
+            text: "Your verification code is 482913.\n\nIt expires in 10 minutes. Never share it. Alder Bank will not ask for it.",
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-code-old",
+            id: "code-2",
+            from: ("Alder Bank", "security@alder-bank.example"),
+            subject: "Your sign-in code",
+            minutes_ago: 45,
+            labels: &["INBOX"],
+            text: "Your verification code is 731508.\n\nIt expires in 10 minutes. Never share it.",
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-alert",
+            id: "alert-1",
+            from: ("Vireo Cloud", "security@vireo-cloud.example"),
+            subject: "New sign-in to your Vireo account",
+            minutes_ago: 44,
+            labels: &["INBOX"],
+            text: "We saw a sign-in from a device we do not know.\nDevice: Firefox on Windows 11\nLocation: Madrid, Spain\nTime: Today, 13:52",
+            html: Some(r#"<html><body><p>We saw a sign-in from a device we do not know.</p><p>Device: Firefox on Windows 11<br>Location: Madrid, Spain<br>Time: Today, 13:52</p><p><a href="https://vireo-cloud.example/security">Secure your account</a></p></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-confirm",
+            id: "link-1",
+            from: ("Vireo Cloud", "hello@vireo-cloud.example"),
+            subject: "Confirm your email address",
+            minutes_ago: 46,
+            labels: &["INBOX"],
+            text: "Confirm your address to finish creating your account. This link expires in 24 hours.",
+            html: Some(r#"<html><body><p>Confirm your address to finish creating your account. This link expires in 24 hours.</p><p><a href="https://vireo-cloud.example/confirm?t=Zx81">Confirm address</a></p></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-reset",
+            id: "link-2",
+            from: ("Linden Notes", "help@linden-notes.example"),
+            subject: "Reset your password",
+            minutes_ago: 48,
+            labels: &["INBOX"],
+            text: "Someone asked to reset the password for your account. This link expires in 1 hour.",
+            html: Some(r#"<html><body><p>Someone asked to reset the password for your account. This link expires in 1 hour.</p><p><a href="https://linden-notes.example/reset?t=Qp12">Reset password</a></p></body></html>"#),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-deadline",
+            id: "deadline-1",
+            from: ("Harbour District Court", "registry@harbour-court.example"),
+            subject: "Final notice: written reply needed",
+            minutes_ago: 50,
+            labels: &["INBOX"],
+            text: "Dear Ms. Reyes, send your written reply to the court office by {in:11}. Case 2026/04418. Late replies are not accepted.",
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-cancelled",
+            id: "stay-2",
+            from: ("Hotel Aurora Porto", "reservas@hotelaurora.example"),
+            subject: "Your booking was cancelled",
+            minutes_ago: 52,
+            labels: &["INBOX"],
+            text: "Your booking was cancelled.",
+            html: Some(r#"<html><body><p>Your booking was cancelled. The nights are free again.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"HA-3317","reservationStatus":"http://schema.org/ReservationCancelled","checkinTime":"{in:20}T15:00:00","checkoutTime":"{in:23}T11:00:00","reservationFor":{"@type":"LodgingBusiness","name":"Hotel Aurora Porto","address":{"@type":"PostalAddress","streetAddress":"Rua de Santa Catarina 40","addressLocality":"Porto"}}}</script></body></html>"#),
+            ..PLAIN
+        },
         // Mail with schema.org markup: the list marks each with its kind and
         // heads its preview with the facts.
         Sample {
@@ -2937,8 +3151,7 @@ impl Sample {
             cc: vec![],
             subject: self.subject.into(),
             date: now - self.minutes_ago * 60_000,
-            snippet: self
-                .text
+            snippet: at_days(self.text)
                 .split_whitespace()
                 .collect::<Vec<_>>()
                 .join(" ")
@@ -2964,10 +3177,10 @@ impl Sample {
 
     fn body(&self, now: EpochMillis) -> MessageBody {
         MessageBody {
-            text: Some(self.text.into()),
+            text: Some(at_days(self.text)),
             // A newsletter's own footer link points at the demo's pages
             // the same way a header does.
-            html: self.html.map(at_pages),
+            html: self.html.map(|html| at_days(&at_pages(html))),
             attachments: self
                 .attachments
                 .iter()
@@ -3012,6 +3225,30 @@ fn at_pages(text: &str) -> String {
         true => text.replace("{pages}", pages::base()),
         false => text.to_string(),
     }
+}
+
+/// `text` with `{in:N}` replaced by the date N days from today, as
+/// `2026-12-04`, so a sample's dates stay ahead of the day the demo opens.
+fn at_days(text: &str) -> String {
+    let today = chrono::Local::now().date_naive();
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find("{in:") {
+        out.push_str(&rest[..at]);
+        let tail = &rest[at + 4..];
+        match tail.split_once('}').and_then(|(n, after)| Some((n.parse::<i64>().ok()?, after))) {
+            Some((days, after)) => {
+                out.push_str(&(today + chrono::Days::new(0) + chrono::Duration::days(days)).format("%Y-%m-%d").to_string());
+                rest = after;
+            }
+            None => {
+                out.push_str("{in:");
+                rest = tail;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The domain a demo sender writes from.

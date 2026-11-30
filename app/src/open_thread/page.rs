@@ -525,6 +525,7 @@ impl OpenThread {
             }),
             thumbnails,
             event_slot: self.invitation_at.as_deref() == Some(meta.id.as_str()),
+            cards: self.cards_of(&meta.id).to_vec(),
             receipt: match self.receipt_view(meta) {
                 None => Asks::Nothing,
                 Some(Receipt::Noted) => Asks::Noted,
@@ -593,6 +594,7 @@ impl OpenThread {
                 history: cleaned.history.clone(),
             }),
             event_slot: self.invitation_at.as_deref() == Some(meta.id.as_str()),
+            cards: self.cards_of(&meta.id),
             receipt: self.receipt_view(meta),
             read_by: self.read_by(&meta.id),
         }
@@ -719,6 +721,7 @@ struct Inputs {
     /// Which attachment rows have their picture.
     thumbnails: u64,
     event_slot: bool,
+    cards: Vec<mailrs_client::render::cards::Card>,
     receipt: Asks,
     read_by: bool,
 }
@@ -735,6 +738,7 @@ impl PartialEq for Inputs {
             && self.expanded == other.expanded
             && self.thumbnails == other.thumbnails
             && self.event_slot == other.event_slot
+            && self.cards == other.cards
             && self.receipt == other.receipt
             && self.read_by == other.read_by
             && self.meta == other.meta

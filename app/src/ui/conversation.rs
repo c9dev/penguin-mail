@@ -67,6 +67,8 @@ pub enum Action {
         message_id: String,
         send: bool,
     },
+    /// A button of a booking or account card.
+    Card(mailrs_client::render::cards::Act),
     Reply(ReplyKind),
     EditDraft,
     Archive,
@@ -1568,6 +1570,23 @@ impl ConversationView {
         }
     }
 
+    /// Puts the booking and account cards in the message they belong to.
+    pub fn bookings_known(&self, message_id: String, cards: Vec<mailrs_client::render::cards::Card>) {
+        if self
+            .change(|open| open.take_cards(message_id, cards))
+            .is_some()
+        {
+            self.render(false);
+        }
+    }
+
+    /// Takes booking `id`'s card off the page.
+    pub fn hide_card(&self, id: i64) {
+        if self.change(|open| open.hide_card(id)) == Some(true) {
+            self.render(false);
+        }
+    }
+
     /// Whether a receipt answers mail the person sent. One that does is
     /// drawn again as one line.
     pub fn report_checked(&self, message_id: String, sent: bool) {
@@ -2037,6 +2056,8 @@ impl ConversationView {
                 message_id: message_id.to_string(),
                 send,
             });
+        } else if let Some(act) = mailrs_client::render::cards::action_of(uri) {
+            actions(Action::Card(act));
         } else if let Some(address) = uri.strip_prefix("mailto:") {
             actions(Action::Mailto(address.to_string()));
         } else if uri.starts_with("https://") || uri.starts_with("http://") {

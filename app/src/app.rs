@@ -1769,6 +1769,14 @@ impl App {
         if !notify::still_applies(button, &message) {
             return;
         }
+        if button == notify::Button::CopyCode {
+            if let Some(code) = mailrs_domain::booking::account::find_code(&message.snippet) {
+                if let Some(display) = gtk::gdk::Display::default() {
+                    display.clipboard().set_text(&code);
+                }
+            }
+            return;
+        }
         let Some(action) = button.action() else {
             self.show_window()
                 .reveal(account_id, thread_id, Reveal::Reply);

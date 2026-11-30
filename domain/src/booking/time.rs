@@ -163,7 +163,8 @@ impl Zoned {
         }
     }
 
-    fn naive(&self) -> Option<NaiveDateTime> {
+    /// The clock reading as a date and time.
+    pub fn naive(&self) -> Option<NaiveDateTime> {
         DateTime::from_timestamp(self.local, 0).map(|at| at.naive_utc())
     }
 

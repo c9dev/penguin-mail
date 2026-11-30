@@ -10,6 +10,7 @@ use crate::EpochMillis;
 
 pub mod account;
 pub mod airports;
+pub mod calendar;
 mod change;
 mod likely;
 pub mod pass;

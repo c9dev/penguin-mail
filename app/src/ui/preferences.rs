@@ -173,6 +173,24 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         settings.pull_to_refresh,
         Change::PullToRefresh,
     ));
+    reading.add(&switch(
+        app,
+        &gettext("Show Booking Cards"),
+        Some(&gettext(
+            "Show a card for a stay, a flight, an order, a bill or a code, and mark its mail in the list",
+        )),
+        settings.show_booking_cards,
+        Change::ShowBookingCards,
+    ));
+    reading.add(&switch(
+        app,
+        &gettext("File Away Sign-in Alerts and Old Codes"),
+        Some(&gettext(
+            "Archive a new sign-in alert and a code that has stopped working as they are read",
+        )),
+        settings.file_away_alerts,
+        Change::FileAwayAlerts,
+    ));
     reading.add(&combo(
         app,
         &gettext("Open the Inbox On"),

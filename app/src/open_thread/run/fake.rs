@@ -675,6 +675,7 @@ impl Desk for FakeWindow {
             translation_revision: Some(screen.language_revision),
             never_translate: screen.never.clone(),
             offers_receipts: screen.offers_receipts,
+            show_cards: false,
         })
     }
 }
@@ -923,6 +924,15 @@ impl Effects for FakeWindow {
         })
     }
 
+    fn bookings(
+        &self,
+        _account_id: AccountId,
+        _thread_id: String,
+        _bodies: Vec<(String, Arc<MessageBody>)>,
+    ) -> Answer<'_, Result<Option<(String, Vec<mailrs_client::render::cards::Card>)>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
     fn answer_receipt(
         &self,
         _account_id: AccountId,
@@ -1061,6 +1071,8 @@ impl Effects for FakeWindow {
         self.reached(Step::Card);
         self.with(|screen| screen.cards.push(card));
     }
+
+    fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {}
 
     fn receipt_card(&self, card: ReceiptCard) {
         self.change(Step::ReceiptCard, |open| {

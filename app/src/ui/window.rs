@@ -51,6 +51,7 @@ mod aftermath;
 mod arrange;
 mod assistant;
 mod attachments;
+mod cards;
 mod categories;
 mod column_width;
 mod customize_mailboxes;
@@ -1224,6 +1225,9 @@ impl MainWindow {
         let settings = window.settings();
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
+        mailrs_sync::set_reading(settings.show_booking_cards);
+        mailrs_sync::set_file_away(settings.file_away_alerts);
+        crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
         window.list.set_appearance(
             settings.preview_lines,
             settings.bold_unread,
@@ -1980,6 +1984,7 @@ impl MainWindow {
             Action::Summarize => self.analyze(view, crate::assistant::Analysis::Summarize),
             Action::Explain => self.analyze(view, crate::assistant::Analysis::Explain),
             Action::Receipt { message_id, send } => self.answer_receipt(view, message_id, send),
+            Action::Card(act) => self.card_action(view, act),
             Action::Reply(kind) => self.reply(view, kind),
             Action::EditDraft => self.edit_draft_from(view),
             Action::Archive
@@ -4487,6 +4492,12 @@ impl MainWindow {
         match effect {
             Effect::ListShape => self.listing.change(|screen| Some(screen.list_shape())),
             Effect::PullToRefresh => self.list.set_pull_to_refresh(settings.pull_to_refresh),
+            Effect::Bookings => {
+                mailrs_sync::set_reading(settings.show_booking_cards);
+                mailrs_sync::set_file_away(settings.file_away_alerts);
+                crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
+                self.list.rebind();
+            }
             Effect::Accounts => self.refresh_accounts(Reload::Yes),
             Effect::RowAppearance => {
                 self.list.set_appearance(

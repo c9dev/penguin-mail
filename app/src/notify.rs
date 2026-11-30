@@ -30,6 +30,9 @@ pub enum Button {
     MarkRead,
     Delete,
     Reply,
+    /// On the notification of a mail with a sign-in code, which the app
+    /// adds itself; no preference lists it.
+    CopyCode,
 }
 
 impl Button {
@@ -53,6 +56,7 @@ impl Button {
             Button::MarkRead => "mark-read",
             Button::Delete => "delete",
             Button::Reply => "reply",
+            Button::CopyCode => "copy-code",
         }
     }
 
@@ -62,6 +66,7 @@ impl Button {
             Button::MarkRead => gettext("Mark as Read"),
             Button::Delete => gettext("Delete"),
             Button::Reply => gettext("Reply"),
+            Button::CopyCode => gettext("Copy Code"),
         }
     }
 
@@ -73,7 +78,7 @@ impl Button {
             Button::Archive => TriageAction::Archive,
             Button::MarkRead => TriageAction::MarkRead,
             Button::Delete => TriageAction::Trash,
-            Button::Reply => return None,
+            Button::Reply | Button::CopyCode => return None,
         };
         Some(MailAction::Triage(triage))
     }
@@ -104,7 +109,7 @@ pub fn still_applies(button: Button, message: &MessageMeta) -> bool {
         Button::Archive => message.in_role(Role::Inbox),
         Button::MarkRead => message.is_unread(),
         Button::Delete => !message.in_role(Role::Trash),
-        Button::Reply => true,
+        Button::Reply | Button::CopyCode => true,
     }
 }
 
@@ -193,8 +198,20 @@ pub fn notices(
                 } else {
                     String::new()
                 };
+                // A mail with a code gets Copy Code ahead of the others, and
+                // GNOME Shell shows three buttons at most.
+                let with_code = |mut made: Notice| {
+                    if !made.buttons.is_empty()
+                        && mailrs_domain::booking::account::find_code(&message.snippet).is_some()
+                    {
+                        made.buttons.truncate(2);
+                        made.buttons.insert(0, Button::CopyCode);
+                    }
+                    made
+                };
                 if bold_subject {
                     let mut notice = notice(sender, snippet, Some(target_of(message)));
+                    notice = with_code(notice);
                     notice.subtitle = subject;
                     return notice;
                 }
@@ -203,7 +220,7 @@ pub fn notices(
                 } else {
                     format!("{subject}\n{snippet}")
                 };
-                notice(sender, body, Some(target_of(message)))
+                with_code(notice(sender, body, Some(target_of(message))))
             })
             .collect();
     }

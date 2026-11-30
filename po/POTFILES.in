@@ -49,6 +49,7 @@ app/src/pgp.rs
 app/src/protection/draft.rs
 app/src/protection.rs
 client/src/render.rs
+client/src/render/cards.rs
 client/src/render/receipt.rs
 app/src/route_choice.rs
 app/src/rules.rs
@@ -179,6 +180,7 @@ app/src/unsubscribe_page/hidden.rs
 app/src/unsubscribe_page/webkit.rs
 app/src/update/mod.rs
 app/src/update/signature.rs
+domain/src/booking/calendar.rs
 domain/src/calendar/clock.rs
 domain/src/category.rs
 domain/src/invitation/recurrence.rs
