@@ -12,6 +12,7 @@ chrono.workspace = true
 chrono-tz.workspace = true
 gettext-rs.workspace = true
 icalendar.workspace = true
+psl.workspace = true
 rrule.workspace = true
 serde.workspace = true
 serde_json.workspace = true

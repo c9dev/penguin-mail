@@ -602,6 +602,8 @@ async fn a_seeded_provenance_reads_back_on_the_raw_message() {
         mailed_by: Some("fernwood.example".into()),
         signed_by: Some("fernwood.example".into()),
         encrypted: Some(false),
+        // Read from the message, so a message with no such header says so.
+        authentication: Some(Default::default()),
     };
     h.fake.with(|s| {
         s.messages

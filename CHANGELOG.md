@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Mail about a stay, a flight, an order, a train or bus ticket, a rental car, a ride, a table, a ticket, an appointment, a bill or a subscription shows its dates and times in the message list, with a mark beside the subject. Penguin Mail reads the details on your computer, with no network and no assistant.
 - Mute the notifications of one account's Inbox from its menu in the sidebar. The mail still arrives and counts as unread.
 - Each message in an open conversation has a More Actions button on its header, opening the same menu as a right click: reply, forward, archive, move, delete, mark read or unread, and flag.
 - Sort the message list by date, sender or subject, either way round, from the button beside Filter in the list header. The choice stays for every mailbox, and server-listed views such as search and smart mailboxes keep their own order.
@@ -32,6 +33,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Moving mail on an IMAP account offers the folders the sidebar shows, and its search finds every other folder on the server.
 - Drag a recipient from To, Cc or Bcc onto one of the other rows to move them there, or press the Menu key on a chip and choose Move to To, Cc or Bcc.
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
+- Give a CalDAV or CardDAV server you typed for an IMAP, POP3 or JMAP account its own user name and password, for servers such as Infomaniak's whose login differs from the mail login. Empty fields keep the account's login, and the password stays in the keyring. A calendar-only account can hold a CardDAV address book the same way: Edit beside Contacts (CardDAV) URL in its Preferences row.
+- A Join button appears for a video call link in an event's place or notes, and on an invitation card, for Google Meet, Microsoft Teams, Zoom, Jitsi, Webex and Whereby, and names the service. Only `https` links to those services count.
 
 ### Improved
 
