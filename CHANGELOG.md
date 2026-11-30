@@ -33,6 +33,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Moving mail on an IMAP account offers the folders the sidebar shows, and its search finds every other folder on the server.
 - Drag a recipient from To, Cc or Bcc onto one of the other rows to move them there, or press the Menu key on a chip and choose Move to To, Cc or Bcc.
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
+- Give a CalDAV or CardDAV server you typed for an IMAP, POP3 or JMAP account its own user name and password, for servers such as Infomaniak's whose login differs from the mail login. Empty fields keep the account's login, and the password stays in the keyring. A calendar-only account can hold a CardDAV address book the same way: Edit beside Contacts (CardDAV) URL in its Preferences row.
 - A Join button appears for a video call link in an event's place or notes, and on an invitation card, for Google Meet, Microsoft Teams, Zoom, Jitsi, Webex and Whereby, and names the service. Only `https` links to those services count.
 
 ### Improved
