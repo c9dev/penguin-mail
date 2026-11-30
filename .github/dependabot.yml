@@ -23,6 +23,10 @@ updates:
       default-days: 7
     open-pull-requests-limit: 5
     groups:
+      # The `implement` macro names windows_core itself, so windows and
+      # windows-core must move to matching versions in one pull request.
+      windows:
+        patterns: [windows, windows-core]
       # Compatible updates arrive as one pull request; each breaking one
       # gets its own, to read its changelog.
       crates:
@@ -33,4 +37,8 @@ updates:
       # per-file -O0 for jitterentropy, which then refuses to compile, and
       # only the Flatpak build fails. Lift this once aws-lc-sys or cc fixes it.
       - dependency-name: cc
+      # windows-core 0.100 has no windows release to match yet (windows is
+      # at 0.62.2, on windows-core 0.62). Lift this once windows reaches it.
+      - dependency-name: windows-core
+        versions: [">= 0.100"]
     labels: [build]
