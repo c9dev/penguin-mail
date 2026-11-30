@@ -1155,6 +1155,14 @@ CREATE TABLE IF NOT EXISTS contact_local_groups (
     PRIMARY KEY (account_id, resource, name)
 );
 "#,
+    // The wrapper a message arrived in, kept on the message so the list
+    // can mark it, and so it outlives the cached body it was read from.
+    r#"
+ALTER TABLE messages ADD COLUMN protection TEXT;
+UPDATE messages SET protection = b.protection FROM bodies b
+    WHERE b.account_id = messages.account_id AND b.message_id = messages.id
+      AND b.protection IS NOT NULL;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

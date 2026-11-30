@@ -427,3 +427,47 @@ fn a_cancelled_invitation_leaves_no_mark() {
             .all(|t| !t.invitation)
     );
 }
+
+#[test]
+fn a_row_carries_the_wrapper_its_message_arrived_in_even_after_the_body_is_evicted() {
+    use mailrs_domain::{MessageBody, Protection};
+    use mailrs_store::bodies;
+    let (conn, a, _) = two_accounts();
+    let inbox = ThreadFilter::account(a, set("INBOX"));
+    let marks = |conn: &Connection, filter: &ThreadFilter| -> Vec<(String, Option<Protection>)> {
+        threads::list_threads(conn, filter, 0, 10)
+            .unwrap()
+            .into_iter()
+            .map(|t| (t.id, t.protection))
+            .collect()
+    };
+    assert_eq!(
+        marks(&conn, &inbox),
+        [("ta2".into(), None), ("ta1".into(), None)],
+        "an unopened message has no wrapper yet"
+    );
+    let sealed = MessageBody {
+        text: Some("hi".into()),
+        protection: Some(Protection::SmimeEnveloped),
+        ..Default::default()
+    };
+    bodies::put_body(&conn, a, "a2", &sealed, 1).unwrap();
+    assert_eq!(
+        marks(&conn, &inbox),
+        [
+            ("ta2".into(), Some(Protection::SmimeEnveloped)),
+            ("ta1".into(), None)
+        ]
+    );
+    bodies::evict_bodies(&conn, 0).unwrap();
+    assert_eq!(bodies::get_body(&conn, a, "a2", 2).unwrap(), None);
+    assert_eq!(marks(&conn, &inbox)[0].1, Some(Protection::SmimeEnveloped));
+    let single = ThreadFilter::account(a, set("INBOX"));
+    let rows = threads::list_messages(&conn, &single, 0, 10).unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|r| (r.message_id.as_deref().unwrap(), r.protection))
+            .collect::<Vec<_>>(),
+        [("a2", Some(Protection::SmimeEnveloped)), ("a1", None)]
+    );
+}

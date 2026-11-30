@@ -1229,6 +1229,7 @@ impl MainWindow {
             settings.bold_unread,
             settings.bold_senders,
             settings.show_avatars,
+            settings.show_protection,
         );
         let weak = Rc::downgrade(&window);
         window.list.connect_previews(move |targets| {
@@ -4494,6 +4495,7 @@ impl MainWindow {
                     settings.bold_unread,
                     settings.bold_senders,
                     settings.show_avatars,
+                    settings.show_protection,
                 );
                 if settings.preview_lines == crate::settings::PreviewLines::None {
                     self.listing.previews(Vec::new());

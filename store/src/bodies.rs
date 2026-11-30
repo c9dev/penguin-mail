@@ -71,6 +71,14 @@ fn put_body_at(
         ],
     )?;
     conn.execute(
+        "UPDATE messages SET protection = ?3 WHERE account_id = ?1 AND id = ?2",
+        params![
+            account_id,
+            message_id,
+            body.protection.map(Protection::as_str)
+        ],
+    )?;
+    conn.execute(
         "DELETE FROM attachments WHERE account_id = ?1 AND message_id = ?2",
         params![account_id, message_id],
     )?;

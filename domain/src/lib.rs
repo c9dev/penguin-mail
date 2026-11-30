@@ -532,6 +532,12 @@ pub struct ThreadSummary {
     /// metadata does not say whether a message has a calendar part.
     #[serde(default)]
     pub invitation: bool,
+    /// The wrapper the newest protected message of the thread arrived in,
+    /// as the store learned it when that message's body was first read. A
+    /// message nobody has opened has none yet, since the list's metadata
+    /// does not say how a message is wrapped. The wrapper is not checked.
+    #[serde(default)]
+    pub protection: Option<Protection>,
     /// A Send Later row: its preview says when it goes, so the row shows
     /// no date of its own.
     #[serde(default)]

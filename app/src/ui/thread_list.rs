@@ -83,7 +83,7 @@ pub struct ThreadList {
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
-    appearance: Rc<Cell<(crate::settings::PreviewLines, bool, bool, bool)>>,
+    appearance: Rc<Cell<(crate::settings::PreviewLines, bool, bool, bool, bool)>>,
     /// The local day the on-screen dates were drawn against. A slow tick
     /// compares against this and notices midnight passing while the list
     /// stays open.
@@ -179,6 +179,7 @@ impl ThreadList {
             true,
             false,
             true,
+            false,
         )));
         let row_appearance = Rc::clone(&appearance);
         let shown = Rc::clone(&show_accounts);
@@ -198,7 +199,7 @@ impl ThreadList {
             // recipient's, not the sender's own.
             let sender = super::thread_row::person(&thread).1.to_lowercase();
             let vip = starred_people.borrow().contains(&sender);
-            let (lines, bold, bold_senders, show_avatars) = row_appearance.get();
+            let (lines, bold, bold_senders, show_avatars, show_protection) = row_appearance.get();
             let faces = faces
                 .borrow()
                 .clone()
@@ -209,7 +210,7 @@ impl ThreadList {
                 (Some(_), Some(photo)) => Avatar::Photo(photo),
                 (Some(_), None) => Avatar::Initials,
             };
-            row.bind(&thread, shown.get(), vip, avatar);
+            row.bind(&thread, shown.get(), vip, avatar, show_protection);
             row.set_appearance(&thread, lines, bold, bold_senders);
         });
         let binds = Rc::clone(&bind);
@@ -621,8 +622,9 @@ impl ThreadList {
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
+        show_protection: bool,
     ) {
-        let appearance = (lines, bold, bold_senders, show_avatars);
+        let appearance = (lines, bold, bold_senders, show_avatars, show_protection);
         if self.appearance.replace(appearance) != appearance {
             self.rebind();
         }

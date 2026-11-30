@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 
 use mailrs_domain::mailbox::keyword::{FLAGGED, MUTED};
 use mailrs_domain::{
-    AccountId, Category, FlagColor, ListSort, MailSet, Role, SortBy, ThreadSummary,
+    AccountId, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy, ThreadSummary,
 };
 
 use rusqlite::types::Value;
@@ -1039,7 +1039,10 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                                WHERE im.account_id = t.account_id AND im.thread_id = t.id \
                                AND i.cancelled = 0), \
                        (SELECT MAX(pm.id) FROM messages pm WHERE pm.account_id = t.account_id \
-                        AND pm.thread_id = t.id AND pm.date = t.last_message_at)";
+                        AND pm.thread_id = t.id AND pm.date = t.last_message_at), \
+                       (SELECT sm.protection FROM messages sm WHERE sm.account_id = t.account_id \
+                        AND sm.thread_id = t.id AND sm.protection IS NOT NULL \
+                        ORDER BY sm.date DESC LIMIT 1)";
 
 fn flag_color(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<FlagColor>> {
     Ok(row
@@ -1065,10 +1068,17 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
+        protection: protection(row, 15)?,
         scheduled: false,
         held: false,
         recipient: None,
     })
+}
+
+fn protection(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Protection>> {
+    Ok(row
+        .get::<_, Option<String>>(index)?
+        .and_then(|stored| stored.parse().ok()))
 }
 
 pub fn get_thread(
@@ -1122,7 +1132,7 @@ pub fn decorate_rows(
                 let row = row?;
                 decorated.insert(
                     row.message_id.unwrap_or(row.id),
-                    (row.flag_color, row.invitation),
+                    (row.flag_color, row.invitation, row.protection),
                 );
             }
         }
@@ -1130,11 +1140,12 @@ pub fn decorate_rows(
             .iter_mut()
             .filter(|r| r.account_id == account_id && r.message_id.is_some() == messages)
         {
-            if let Some(&(color, invitation)) =
+            if let Some(&(color, invitation, protection)) =
                 decorated.get(row.message_id.as_ref().unwrap_or(&row.id))
             {
                 row.flag_color = color;
                 row.invitation = invitation;
+                row.protection = protection;
             }
         }
     }
@@ -1239,7 +1250,8 @@ const MESSAGE_COLUMNS: &str = "m.account_id, m.thread_id, m.id, m.date, m.subjec
      EXISTS (SELECT 1 FROM message_keywords z WHERE z.account_id = m.account_id AND z.message_id = m.id \
              AND z.keyword = '$muted'), \
      EXISTS (SELECT 1 FROM invitations i WHERE i.account_id = m.account_id \
-             AND i.message_id = m.id AND i.cancelled = 0)";
+             AND i.message_id = m.id AND i.cancelled = 0), \
+     m.protection";
 
 fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
     Ok(ThreadSummary {
@@ -1259,6 +1271,7 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
+        protection: protection(row, 14)?,
         scheduled: false,
         held: false,
         recipient: None,

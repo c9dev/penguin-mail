@@ -1467,3 +1467,31 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
     let sign_in = crate::accounts::gmail_sign_in(&conn, id).unwrap();
     assert_eq!(sign_in.goa_id(), None);
 }
+
+/// The last migration copies the wrapper of each cached body onto its
+/// message, so the list can mark mail whose body is no longer cached.
+#[test]
+fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
+             VALUES (1, 'm1', 't1', 'a@example.org', '[]', '[]', 'Hi', 1, '', 1, 0, 1),
+                    (1, 'm2', 't2', 'a@example.org', '[]', '[]', 'Hi', 2, '', 1, 0, 1);
+         INSERT INTO bodies (account_id, message_id, size, fetched_at, accessed_at, protection)
+             VALUES (1, 'm1', 1, 1, 1, 'smime-signed'), (1, 'm2', 1, 1, 1, NULL);",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let kept: Vec<Option<String>> = conn
+        .prepare("SELECT protection FROM messages ORDER BY id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(kept, [Some("smime-signed".to_string()), None]);
+}

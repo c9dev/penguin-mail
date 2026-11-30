@@ -7,7 +7,7 @@ use chrono::Local;
 use gtk::gdk;
 use gtk::subclass::prelude::*;
 use gtk::{glib, pango};
-use mailrs_domain::{FlagColor, ThreadSummary};
+use mailrs_domain::{FlagColor, Protection, ThreadSummary};
 
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
 use mailrs_domain::translate::{fill, gettext};
@@ -44,6 +44,13 @@ mod imp {
         /// The calendar mark beside the subject, on while an open message
         /// of the thread carried a live invitation.
         pub invite: OnceCell<gtk::Image>,
+        /// The lock or seal beside the calendar mark, for a thread whose
+        /// message arrived encrypted or signed. Shown only while the
+        /// Show Security Marks setting is on.
+        pub secure: OnceCell<gtk::Image>,
+        /// Whether the setting was on at the last bind, so the words a
+        /// screen reader says change with the mark.
+        pub secure_on: std::cell::Cell<bool>,
         /// Opens the row's menu: at a point for a click, over the whole
         /// row for a key.
         pub menu: RefCell<Option<super::OpenMenu>>,
@@ -163,12 +170,16 @@ mod imp {
             let invite = marker("x-office-calendar-symbolic");
             invite.add_css_class("invite");
             invite.set_tooltip_text(Some(&gettext("Invitation")));
+            let secure = marker("penguin-mail-lock-symbolic");
+            secure.add_css_class("secure");
+            secure.set_visible(false);
             let count = gtk::Label::builder()
                 .css_classes(["count"])
                 .valign(gtk::Align::Center)
                 .build();
             middle.append(&subject);
             middle.append(&invite);
+            middle.append(&secure);
             middle.append(&count);
 
             let snippet = text_label("snippet");
@@ -202,6 +213,7 @@ mod imp {
             let _ = self.date.set(date);
             let _ = self.subject.set(subject);
             let _ = self.invite.set(invite);
+            let _ = self.secure.set(secure);
             let _ = self.count.set(count);
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
@@ -336,6 +348,24 @@ fn spoken(unread: bool, invitation: bool, sender: &str, subject: &str, snippet: 
     )
 }
 
+/// What the row says for a thread's wrapper, or nothing for none.
+fn protection_word(protection: Option<Protection>) -> Option<String> {
+    match protection? {
+        Protection::Encrypted | Protection::SmimeEnveloped => Some(gettext("Encrypted")),
+        Protection::Signed | Protection::SmimeSigned | Protection::SmimeOpaque => {
+            Some(gettext("Signed"))
+        }
+    }
+}
+
+/// `described` with the wrapper's word after it while the marks are on.
+fn with_protection(described: String, protection: Option<Protection>, on: bool) -> String {
+    match protection_word(protection).filter(|_| on) {
+        Some(word) => format!("{described}, {word}"),
+        None => described,
+    }
+}
+
 /// What opens a row's menu, at the point a click landed on, or over the
 /// whole row for `None`.
 pub type OpenMenu = Rc<dyn Fn(Option<(f64, f64)>)>;
@@ -404,18 +434,30 @@ impl ThreadRow {
         snippet.set_lines(count.max(1));
         snippet.set_visible(count > 0 && !thread.snippet.trim().is_empty());
         if count == 0 {
-            self.set_spoken(&spoken(
-                thread.unread,
-                thread.invitation,
-                &thread.from,
-                &thread.subject,
-                "",
+            self.set_spoken(&with_protection(
+                spoken(
+                    thread.unread,
+                    thread.invitation,
+                    &thread.from,
+                    &thread.subject,
+                    "",
+                ),
+                thread.protection,
+                self.imp().secure_on.get(),
             ));
         }
     }
 
-    pub fn bind(&self, thread: &ThreadSummary, show_account: bool, vip: bool, avatar: Avatar) {
+    pub fn bind(
+        &self,
+        thread: &ThreadSummary,
+        show_account: bool,
+        vip: bool,
+        avatar: Avatar,
+        show_protection: bool,
+    ) {
         let imp = self.imp();
+        imp.secure_on.set(show_protection);
         let face = imp.avatar.get().expect("avatar exists");
         match avatar {
             Avatar::Hidden => face.set_visible(false),
@@ -510,6 +552,16 @@ impl ThreadRow {
             .get()
             .expect("invitation mark exists")
             .set_visible(thread.invitation);
+        let secure = imp.secure.get().expect("security mark exists");
+        let word = protection_word(thread.protection).filter(|_| show_protection);
+        secure.set_visible(word.is_some());
+        secure.set_tooltip_text(word.as_deref());
+        secure.set_icon_name(Some(match thread.protection {
+            Some(Protection::Signed | Protection::SmimeSigned | Protection::SmimeOpaque) => {
+                "application-certificate-symbolic"
+            }
+            _ => "penguin-mail-lock-symbolic",
+        }));
         let account = imp.account.get().expect("account dot exists");
         account.set_visible(show_account);
         let wanted =
@@ -527,12 +579,16 @@ impl ThreadRow {
             ),
             false => thread.snippet.clone(),
         };
-        let described = spoken(
-            thread.unread,
-            thread.invitation,
-            &thread.from,
-            &thread.subject,
-            &snippet,
+        let described = with_protection(
+            spoken(
+                thread.unread,
+                thread.invitation,
+                &thread.from,
+                &thread.subject,
+                &snippet,
+            ),
+            thread.protection,
+            show_protection,
         );
         self.set_spoken(&described);
     }
@@ -608,7 +664,7 @@ pub(crate) fn check_appearance() {
         PreviewLines::One,
         PreviewLines::None,
     ] {
-        row.bind(&thread, false, false, Avatar::Hidden);
+        row.bind(&thread, false, false, Avatar::Hidden, false);
         row.set_appearance(&thread, lines, false, false);
         assert!(row.has_css_class("unread"));
         assert!(row.has_css_class("normal-unread"));
@@ -634,32 +690,32 @@ pub(crate) fn check_appearance() {
         thread.unread = unread;
         for bold_unread in [false, true] {
             for bold_senders in [true, false] {
-                row.bind(&thread, false, false, Avatar::Initials);
+                row.bind(&thread, false, false, Avatar::Initials, false);
                 row.set_appearance(&thread, PreviewLines::Two, bold_unread, bold_senders);
                 assert_eq!(row.has_css_class("bold-senders"), bold_senders);
                 assert_eq!(row.has_css_class("normal-unread"), !bold_unread);
                 assert_eq!(row.has_css_class("unread"), unread);
                 assert!(row.imp().avatar.get().unwrap().is_visible());
-                row.bind(&thread, false, false, Avatar::Hidden);
+                row.bind(&thread, false, false, Avatar::Hidden, false);
                 assert!(!row.imp().avatar.get().unwrap().is_visible());
             }
         }
     }
     thread.snippet.clear();
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     row.set_appearance(&thread, PreviewLines::Two, true, false);
     assert!(!row.imp().snippet.get().unwrap().is_visible());
     assert!(!row.has_css_class("normal-unread"));
     thread.scheduled = true;
     thread.snippet = "Sends tomorrow".into();
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     row.set_appearance(&thread, PreviewLines::None, false, false);
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
     thread.scheduled = false;
     thread.id = mailrs_sync::mailbox::outbox_row(1);
     thread.snippet = "Sending failed, retrying later".into();
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     row.set_appearance(&thread, PreviewLines::None, false, false);
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
