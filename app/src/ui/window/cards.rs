@@ -171,15 +171,16 @@ impl MainWindow {
                 } else {
                     added.calendar
                 };
-                self.toast(&fill_plural(
-                    "Added to {calendar}",
-                    "Added {count} events to {calendar}",
-                    added.spots.len(),
-                    &[
-                        ("count", &added.spots.len().to_string()),
-                        ("calendar", &calendar),
-                    ],
-                ));
+                let count = added.spots.len();
+                self.toast(&match count {
+                    1 => fill(&gettext("Added to {calendar}"), &[("calendar", &calendar)]),
+                    _ => fill_plural(
+                        "Added {count} events to {calendar}",
+                        "Added {count} events to {calendar}",
+                        count,
+                        &[("count", &count.to_string()), ("calendar", &calendar)],
+                    ),
+                });
                 self.calendar.reload();
             }
             Ok(Permitted::NeedsPermission) => {

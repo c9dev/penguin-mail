@@ -18,7 +18,7 @@ use mailrs_domain::booking::{
     Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, State, Step, Zoned,
     duration_minutes,
 };
-use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
+use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, pgettext};
 
 use super::card_icons::ICONS;
 use super::escape;
@@ -233,7 +233,18 @@ fn head(h: &Head) -> String {
          <div class=\"bw\"><h3 class=\"bti\">{}</h3><p class=\"bsub\">{}</p></div>\
          <div class=\"br\">{}</div></div>",
         if h.image.is_some() { " img" } else { "" },
-        h.image.as_deref().map_or_else(|| svg(h.glyph), picture),
+        h.image.as_deref().map_or_else(
+            || svg(h.glyph).replacen(
+                "class=\"i\"",
+                if h.glyph == "plane" {
+                    "class=\"i f\""
+                } else {
+                    "class=\"i\""
+                },
+                1
+            ),
+            picture
+        ),
         escape(&h.title),
         h.sub,
         h.right
@@ -452,7 +463,7 @@ struct End {
     caption: String,
 }
 
-fn route(from: &End, to: &End, middle: &str, note: &str, glyph: &str, small: bool) -> String {
+fn route(from: &End, to: &End, middle: &str, note: &str, glyph: &str, size: &str) -> String {
     let end = |e: &End, right: bool| {
         let time = match &e.old_time {
             Some(old) => format!(
@@ -471,10 +482,10 @@ fn route(from: &End, to: &End, middle: &str, note: &str, glyph: &str, small: boo
         )
     };
     format!(
-        "<div class=\"rt{}\">{}<div class=\"rm\"><span class=\"rd\">{}</span>\
+        "<div class=\"rt {}\">{}<div class=\"rm\"><span class=\"rd\">{}</span>\
          <div class=\"rl\" aria-hidden=\"true\"><i class=\"o\"></i><u></u>{}<s></s><i class=\"f\"></i></div>\
          <span class=\"rn\">{}</span></div>{}</div>",
-        if small { " sm" } else { "" },
+        size,
         end(from, false),
         escape(middle),
         svg(glyph),
@@ -490,7 +501,7 @@ fn city_time(leg_city: &Option<String>, code: &str) -> String {
     }
 }
 
-fn leg_route(b: &Booking, leg: &Leg, small: bool) -> String {
+fn leg_route(b: &Booking, leg: &Leg, size: &str) -> String {
     let part = leg.key();
     let old = was(b, &part, Field::Start).and_then(old_clock);
     let old_arrival = was(b, &part, Field::End).and_then(old_clock);
@@ -512,7 +523,7 @@ fn leg_route(b: &Booking, leg: &Leg, small: bool) -> String {
         .and_then(|a| duration_minutes(&leg.departs, a))
         .map(minutes_text)
         .unwrap_or_default();
-    route(&from, &to, &duration, &gettext("Direct"), "plane", small)
+    route(&from, &to, &duration, &gettext("Direct"), "plane", size)
 }
 
 // ---- the cards ----
@@ -819,12 +830,12 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 out,
                 "<section class=\"bleg\"><p class=\"bl\">{}</p>{}<p class=\"bdet\">{}</p></section>",
                 escape(&caption),
-                leg_route(b, leg, true),
+                leg_route(b, leg, "s28"),
                 line.join("  ·  ")
             );
         }
     } else {
-        out.push_str(&leg_route(b, first, false));
+        out.push_str(&leg_route(b, first, ""));
         let mut cells = Vec::new();
         if let Some(t) = &first.terminal {
             cells.push(fact(&gettext("Terminal"), t.clone()));
@@ -850,12 +861,14 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
         let open = hours_to.is_some_and(|h| (0..=24).contains(&h));
         let mut pills = Vec::new();
         if let (Some(url), false) = (&b.links.check_in, departed) {
+            // The drawing gives Check In no arrow, though it leaves the app.
             let mut pill = out_pill(
                 &gettext("Check In"),
                 Some("checkin"),
                 url,
                 if open { Look::Primary } else { Look::Plain },
-            );
+            )
+            .replace(&svg("external"), "");
             if !open {
                 pill = pill.replacen("class=\"bp\"", "class=\"bp dim\"", 1);
             }
@@ -981,7 +994,7 @@ fn track(parcel: &Parcel, ctx: &Ctx) -> String {
         .collect::<Vec<_>>()
         .join(" · ");
     let mut out = format!(
-        "<div class=\"btr\"><div class=\"btl\"><span>{lead}</span><span class=\"bdim\">{}{}</span></div><ol class=\"bsteps\">",
+        "<div class=\"btr\"><div class=\"btl\"><span>{lead}</span><span class=\"bdim\">{}{}</span></div><ol class=\"bsteps\" style=\"--done:{current}\">",
         if carrier.is_empty() {
             String::new()
         } else {
@@ -1005,7 +1018,7 @@ fn track(parcel: &Parcel, ctx: &Ctx) -> String {
         let name = step_name(*step);
         let _ = write!(
             out,
-            "<li class=\"{class}\" aria-label=\"{}\"><i aria-hidden=\"true\">{}</i><b>{}</b><span class=\"num\">{}</span></li>",
+            "<li class=\"{class}\" style=\"--k:{at}\" aria-label=\"{}\"><i aria-hidden=\"true\">{}</i><b>{}</b><span class=\"num\">{}</span></li>",
             escape(&if when.is_empty() {
                 name.clone()
             } else {
@@ -1029,11 +1042,11 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     let sub = {
         let mut parts = Vec::new();
         if let Some(n) = &o.number {
-            parts.push(format!(
-                "{} <b class=\"num\">{}</b>",
-                escape(&gettext("Order")),
-                escape(&format!("#{n}"))
-            ));
+            // The number stands out in bold, in whatever place the language puts it.
+            parts.push(
+                escape(&fill(&gettext("Order #{number}"), &[("number", "\u{1}")]))
+                    .replace("#\u{1}", &format!("<b class=\"num\">#{}</b>", escape(n))),
+            );
         }
         if let Some(d) = o.placed.as_ref().and_then(date_of) {
             parts.push(escape(&fill(
@@ -1146,7 +1159,7 @@ fn transport_title(h: &mailrs_domain::booking::Hop) -> String {
         .join(" ")
 }
 
-fn hop_route(h: &mailrs_domain::booking::Hop) -> String {
+fn hop_route(h: &mailrs_domain::booking::Hop, single: bool) -> String {
     let from = End {
         code: h.from.name.clone(),
         time: clock(&h.departs).unwrap_or_default(),
@@ -1169,7 +1182,18 @@ fn hop_route(h: &mailrs_domain::booking::Hop) -> String {
         .and_then(|a| duration_minutes(&h.departs, a))
         .map(minutes_text)
         .unwrap_or_default();
-    route(&from, &to, &duration, "", "train", true)
+    route(
+        &from,
+        &to,
+        &duration,
+        &if single {
+            gettext("Direct")
+        } else {
+            String::new()
+        },
+        "train",
+        if single { "s26" } else { "s24" },
+    )
 }
 
 fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> String {
@@ -1242,7 +1266,7 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
                 out,
                 "<section class=\"bleg\"><p class=\"bl\">{}</p>{}<p class=\"bdet\">{}</p></section>",
                 escape(&caption),
-                hop_route(hop),
+                hop_route(hop, false),
                 escape(&line.join("  ·  "))
             );
             if let Some(next) = j.hops.get(at + 1) {
@@ -1289,7 +1313,7 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
             sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
             right: state_status(b),
         }));
-        out.push_str(&hop_route(first));
+        out.push_str(&hop_route(first, true));
         let mut cells = Vec::new();
         if let Some(c) = &first.coach {
             cells.push(fact(&gettext("Coach"), c.clone()));
@@ -1424,17 +1448,34 @@ fn ride(card: &Card, ctx: &Ctx, r: &mailrs_domain::booking::Ride) -> String {
         right: state_status(b),
     });
     out.push_str(&cancelled_strip(b, ""));
+    let name = |p: &mailrs_domain::booking::Place| {
+        if p.name.is_empty() {
+            p.address.clone().unwrap_or_default()
+        } else {
+            p.name.clone()
+        }
+    };
+    let stops = match &r.dropoff {
+        Some(to) => {
+            format!(
+                "<p>{}</p><i class=\"o\" aria-hidden=\"true\"></i>",
+                escape(&name(&r.pickup))
+            ) + &format!(
+                "<p>{}</p><i class=\"h\" aria-hidden=\"true\"></i>",
+                escape(&name(to))
+            )
+        }
+        None => format!(
+            "<p>{}</p><i class=\"o\" aria-hidden=\"true\"></i>",
+            escape(&name(&r.pickup))
+        ),
+    };
     let _ = write!(
         out,
         "<div class=\"bride\"><div class=\"bpk\"><span class=\"bl\">{}</span><span class=\"bn num\">{}</span></div>\
-         <div class=\"bwp\"><i class=\"o\" aria-hidden=\"true\"></i><span>{}</span></div></div>",
+         <div class=\"bstops\">{stops}</div></div>",
         escape(&gettext("Pick-up")),
         escape(&clock(&r.at).unwrap_or_default()),
-        escape(if r.pickup.name.is_empty() {
-            r.pickup.address.as_deref().unwrap_or_default()
-        } else {
-            &r.pickup.name
-        })
     );
     out.push_str(&facts(
         reference(b)
@@ -1449,7 +1490,9 @@ fn ride(card: &Card, ctx: &Ctx, r: &mailrs_domain::booking::Ride) -> String {
                 &format!("mailrs:card/calendar/{}", card.id),
                 Look::Primary,
             )],
-            None,
+            r.dropoff
+                .as_ref()
+                .map(|_| gettext("The drop-off time is an estimate")),
         ));
     }
     out
@@ -1573,7 +1616,7 @@ fn ticket(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Ticket) -> String 
         row.push(fact(&gettext("Seats"), s.clone()));
     }
     if let Some(code) = reference(b) {
-        row.push(fact(&gettext("Order"), code).code(gettext("Copy order number")));
+        row.push(fact(&pgettext("a purchase", "Order"), code).code(gettext("Copy order number")));
     }
     out.push_str(&facts(row));
     if !b.state.cancelled() {
@@ -2143,6 +2186,142 @@ pub fn cards_html(cards: &[Card], ctx: &Ctx) -> String {
 
 // ---- the stylesheet ----
 
+/// The rules of the cards, in the geometry of `cards_mock.py`: every size
+/// and offset below is a number that script draws, written as CSS.
+const RULES: &str = "\
+.bcw{container-type:inline-size;margin:20px 0 24px}\
+.bc{position:relative;box-sizing:border-box;background:var(--w);border:1px solid var(--l2);border-radius:14px;padding:19px 33px;color:var(--t);font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}\
+.bc::before{content:\"\";position:absolute;left:17px;top:19px;width:4px;height:52px;border-radius:2px;background:var(--k)}\
+.bc.stay{--k:#2190a4}.bc.flight{--k:#3584e4}.bc.order{--k:#986a44}.bc.transport{--k:#5560d0}.bc.table{--k:#d6336c}\
+.bc.ticket{--k:#a67600}.bc.appointment{--k:#6f8f1c}.bc.money{--k:#5c6b82}.bc.security{--k:#b0307a}.bc.deadline{--k:#e01b24}\
+.bc.assistant::before{background:repeating-linear-gradient(var(--k) 0 6px,transparent 6px 10px)}\
+.bc.cancelled::before{background:var(--f)}.bc.cancelled .bt{opacity:.45}\
+.bc.cancelled .bti,.bc.cancelled .bdn,.bc.cancelled .bnt{text-decoration:line-through;color:var(--d)}\
+.bc .i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}\
+.bc a{text-decoration:none;color:inherit}.bc a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}\
+.bc .num{font-feature-settings:\"tnum\"}\
+.bc>:last-child{margin-bottom:0}\
+.bh{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px;min-height:52px}\
+.bt{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:#fff;background:color-mix(in srgb,var(--k) 85%,var(--w))}\
+.bt .i{width:26px;height:26px;stroke-width:1.5}.bt .i.f{fill:currentColor;stroke:none}\
+.bt.img{background:var(--v);overflow:hidden;border:1px solid var(--l2);box-sizing:border-box}\
+.bt img,.bth img{width:100%;height:100%;object-fit:cover;display:block}\
+.bw{min-width:0;flex:1}\
+.bti{margin:5px 0 0;font-size:18px;line-height:22px;font-weight:800;overflow-wrap:anywhere}\
+.bsub{margin:5px 0 0;color:var(--d);font-size:13px;line-height:16px;font-weight:500}\
+.br{flex:none;margin-left:auto;padding-top:2px;text-align:right}\
+.bs{display:inline-flex;align-items:center;gap:5.5px;height:24px;padding:0 9px 0 8.5px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) var(--tint),var(--w))}\
+.bs i{width:7px;height:7px;border-radius:50%;background:var(--c)}\
+.bs.ok{--c:var(--ok)}.bs.warn{--c:var(--warn)}.bs.bad{--c:var(--bad)}\
+.bst{margin:-4px 0 16px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--t);background:color-mix(in srgb,var(--c) var(--tint),var(--w))}\
+.bst b{color:var(--c);font-weight:700}.bst.ok{--c:var(--ok)}.bst.warn{--c:var(--warn)}.bst.bad{--c:var(--bad)}\
+.bl{display:block;font-size:10.5px;line-height:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--d)}\
+.bg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:12px;margin-bottom:24px}\
+.bg.n1{--n:1}.bg.n2{--n:2}.bg.n3{--n:3}.bg:has(+.bpl){margin-bottom:13px}\
+.bx{display:flex;flex-direction:column;box-sizing:border-box;min-height:100px;padding:14px 16px 12px;background:var(--v);border:1px solid var(--l);border-radius:12px;min-width:0}\
+.bn{margin-top:10px;font-size:30px;line-height:30px;font-weight:800;overflow-wrap:anywhere}.bg.sm .bn{margin-top:11px;font-size:28px;line-height:28px}\
+.b1{margin-top:4px;font-size:13px;line-height:17px;font-weight:600}.bg.sm .b1{margin-top:5px}.b2{margin-top:1px;font-size:12.5px;line-height:17px;font-weight:500;color:var(--d)}\
+.bds{position:relative;display:grid;grid-template-columns:236px minmax(0,1fr) 236px;align-items:center;margin-bottom:26px}\
+.bds:has(+.bpl){margin-bottom:13px}\
+.bds::before{content:\"\";position:absolute;left:248px;right:248px;top:50%;border-top:1.5px dotted var(--l2)}\
+.bd{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-content:start;box-sizing:border-box;height:88px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
+.bd .bl{grid-column:1;grid-row:1}.bwh{grid-column:2;grid-row:1;text-align:right;font-size:12.5px;line-height:16px;font-weight:600;color:var(--d);margin-top:-2px}\
+.bdn{grid-column:1;grid-row:2;align-self:start;margin-top:7px;font-size:34px;line-height:36px;font-weight:800}\
+.bdm{grid-column:2;grid-row:2;align-self:start;display:flex;flex-direction:column;margin-top:6px}\
+.bdm b{font-size:14px;line-height:18px;font-weight:700}.bdm em{font-style:normal;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
+.old{color:var(--d);font-weight:500;margin-right:6px}\
+.bnt{position:relative;z-index:1;justify-self:center;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 14px 0 12px;border-radius:14px;background:var(--p);font-size:12.5px;font-weight:700;white-space:nowrap}\
+.bpl{display:flex;align-items:center;gap:8px;margin:0 0 15px;font-size:13.5px;line-height:16px;font-weight:500}\
+.bpl .i{color:var(--d)}.bpl span{flex:1;min-width:0}.bpl a{color:var(--lk);font-size:13px;font-weight:700}\
+.bf{display:flex;flex-wrap:wrap;box-sizing:border-box;min-height:58px;margin:0 0 24px;padding:0;background:var(--v);border:1px solid var(--l);border-radius:12px;overflow:hidden}\
+.bfc{flex:1 1 140px;position:relative;box-sizing:border-box;min-height:56px;padding:11px 16px 0;display:flex;flex-direction:column;gap:5px;min-width:0}\
+.bfc+.bfc::before{content:\"\";position:absolute;left:0;top:11px;bottom:11px;width:1px;background:var(--l2)}\
+.bfc dt{font-size:10.5px;line-height:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--d)}\
+.bfc dd{margin:0;font-size:15px;line-height:20px;font-weight:700;overflow-wrap:anywhere}\
+.bfc:has(.bcp){padding-right:58px}\
+.bcp{position:absolute;right:15px;top:50%;margin-top:-13px;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--p);color:var(--t)!important}\
+.chg{color:var(--warn);font-weight:800}.was{color:var(--d);font-weight:500;font-size:12.5px;margin-left:6px}\
+.ba{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:20px}\
+.bp{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:10px;background:var(--p);color:var(--t)!important;font-size:13.5px;font-weight:700;white-space:nowrap}\
+.bp .i{width:15px;height:15px}.bp .i:last-child:not(:first-child){width:13px;height:13px}\
+.bp.pr{background:var(--pr);color:var(--prf)!important}\
+.bp:active,.bcp:active{transform:scale(.97)}\
+.bnote{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:20px;font-weight:500;color:var(--d)}\
+.bfoot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--l2);color:var(--d);font-size:12.5px}\
+.rt{--s:36px;--m:22px;--g:27px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:var(--g);margin:calc(-.122 * var(--s) - 4px) 0 19px}\
+.rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 11px}\
+.re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
+.rc{font-size:var(--s);line-height:var(--s);font-weight:800;letter-spacing:.5px;overflow-wrap:anywhere}\
+.rtm,.re .chg{margin-top:calc(9.2px - .158 * var(--s));font-size:17px;line-height:22px;font-weight:700}.re .chg{font-weight:800}\
+.re .old{font-size:14px}\
+.rcy{margin-top:1.5px;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
+.rm{display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--m) + .122 * var(--s) - 24.3px);min-width:0}\
+.rd{font-size:13px;line-height:16px;font-weight:700}.rn{margin-top:3px;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500;min-height:16px}\
+.rl{display:flex;align-items:center;gap:6px;width:100%;height:18px;color:var(--k)}\
+.rl .o,.rl .f{flex:none;width:7px;height:7px;box-sizing:border-box;border-radius:50%;border:1.6px solid var(--d)}.rl .f{background:var(--d)}\
+.rl u{flex:1;border-top:2px solid var(--l2);border-radius:1px;margin-right:6px}.rl s{flex:1;border-top:2px dotted var(--l2);margin-left:6px}\
+.rl .i{width:16px;height:16px;fill:currentColor;stroke:none}\
+.rt:not(.s26):not(.s24) .rl .i{width:15px;height:15px}\
+.rt.s26 .rl .i,.rt.s24 .rl .i{fill:none;stroke:currentColor;width:16px;height:16px}\
+.bleg{box-sizing:border-box;margin-bottom:10px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
+.bleg>.bl{margin-bottom:0}.bleg .rt{margin-top:0}\
+.bdet{margin:0 -16px;padding:9px 16px 10px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;line-height:16px;font-weight:500}\
+.bchg{position:relative;display:flex;justify-content:center;align-items:center;height:44px;margin:0}\
+.bchg::before{content:\"\";position:absolute;left:50%;top:0;bottom:0;border-left:2px dotted var(--l2)}\
+.bchg span{position:relative;display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 14px 0 12px;border-radius:14px;background:var(--p);font-size:12.5px;font-weight:700}\
+.bcode{display:flex;align-items:center;gap:10px;text-align:right;position:relative}.bcode .bl{position:absolute;right:36px;top:-2px}.bcode .num{font-size:15px;line-height:20px;font-weight:700;margin-right:0;padding-top:16px}\
+.bcode .bcp{position:static;margin-top:4px}\
+.btot{display:flex;flex-direction:column;align-items:flex-end}.btot b{font-size:20px;line-height:26px;font-weight:800}.btot span{font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
+.bit{list-style:none;margin:0;padding:0}\
+.bit li{position:relative;display:flex;align-items:center;gap:14px;height:54px}\
+.bit li::after{content:\"\";position:absolute;left:54px;right:0;bottom:0;border-bottom:1px solid var(--l)}.bit li:last-child::after{display:none}\
+.bth{flex:none;width:40px;height:40px;border-radius:8px;overflow:hidden;box-sizing:border-box;background:var(--v);border:1px solid var(--l2)}\
+.bin{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:3px}.bin b{font-size:13.5px;line-height:17px;font-weight:700}.bin span{font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
+.bip{font-size:13.5px;font-weight:600}\
+.bmore{margin:6px 0 18px 54px;color:var(--lk);font-size:13px;line-height:16px;font-weight:700}.bit:last-child{margin-bottom:24px}\
+.btr{box-sizing:border-box;margin:0 0 24px;padding:14px 18px 6px;background:var(--v);border:1px solid var(--l);border-radius:12px}\
+.bmore+.btr{margin-top:0}.bit+.btr{margin-top:6px}\
+.btl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:20px;font-size:15px;line-height:20px}.btl b{font-weight:800}\
+.btl .bdim{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--d);font-weight:500}\
+.bsteps{position:relative;list-style:none;height:50px;margin:26px 26px 0;padding:0}\
+.bsteps::before,.bsteps::after{content:\"\";position:absolute;left:0;top:-1.5px;height:0;border-top:3px solid var(--l2);border-radius:2px;width:100%}\
+.bsteps::after{border-color:var(--ok);width:calc(var(--done,0) / 3 * 100%)}\
+.bsteps li{position:absolute;top:0;left:calc(var(--k) / 3 * 100%);width:0;font-size:12.5px;color:var(--d);font-weight:600}\
+.bsteps i{position:absolute;left:-8px;top:-8px;display:grid;place-items:center;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:var(--v);border:2px solid var(--l2)}\
+.bsteps li.done i{background:var(--ok);border-color:var(--ok);color:var(--v)}.bsteps li.done i .i{width:10px;height:10px;stroke-width:2.6}\
+.bsteps b,.bsteps span{position:absolute;left:0;white-space:nowrap;transform:translateX(-50%)}\
+.bsteps b{top:17.7px;font-size:12.5px;line-height:16px;font-weight:600}.bsteps span{top:34.6px;font-size:11.5px;line-height:15px;font-weight:500;color:var(--d)}\
+.bsteps li:first-child b,.bsteps li:first-child span{transform:translateX(-8px)}\
+.bsteps li:last-child b,.bsteps li:last-child span{transform:translateX(calc(-100% + 8px))}\
+.bsteps li.now{color:var(--t)}.bsteps li.now b{font-weight:800;color:var(--t)}\
+.bsteps li.now i{left:-8px;border:0;background:var(--pr);box-shadow:0 0 0 5px color-mix(in srgb,var(--pr) 18%,var(--v))}\
+.bsteps li.now i::after{content:\"\";width:6px;height:6px;border-radius:50%;background:var(--prf)}\
+.bride{display:grid;grid-template-columns:200px minmax(0,1fr);box-sizing:border-box;height:124px;margin-bottom:24px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
+.bpk .bn{margin-top:14px;font-size:34px;line-height:36px}\
+.bstops{position:relative;margin:19px 0 0;padding-left:22px;border-left:2px dotted var(--l2);margin-left:0;height:52px}\
+.bstops p{position:absolute;left:20px;margin:0;font-size:14.5px;line-height:18px;font-weight:700}.bstops p:first-child{top:-6px}.bstops p:last-child{top:46px}\
+.bstops p span{display:block;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
+.bstops i{position:absolute;left:-7px;width:12px;height:12px;border-radius:50%;box-sizing:border-box}\
+.bstops i.o{top:-6px;background:var(--k)}.bstops i.h{top:46px;background:var(--v);border:2px solid var(--t)}\
+.bcb{box-sizing:border-box;height:136px;margin:0 0 24px;padding:15px 18px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
+.bdg{display:flex;justify-content:center;gap:34px;margin:0;font:700 60px/76px \"DejaVu Sans Mono\",ui-monospace,monospace;letter-spacing:5px}\
+.bcs{display:block;margin-top:0;text-align:center;color:var(--d);font-size:13.5px;line-height:16px;font-weight:500}\
+.bcb.ex .bdg{color:var(--d);text-decoration:line-through}\
+.bmorec{margin:-8px 0 24px}.bmorec summary{cursor:pointer;color:var(--lk);font-weight:700;font-size:13px;padding:6px 2px}\
+@container (max-width:560px){\
+.bc{padding:15px 15px 15px 23px}.bc::before{left:9px;top:15px}\
+.bh{flex-wrap:wrap;margin-bottom:16px}.br{margin-left:66px;text-align:left}\
+.bg{--n:1!important;grid-template-columns:1fr}.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}.bnt{justify-self:center}\
+.rt{column-gap:10px}.rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
+.bride{grid-template-columns:1fr;gap:14px;height:auto;padding-bottom:16px}.bstops{margin-top:10px}\
+.bdg{font-size:44px;line-height:56px;gap:20px}.bcb{height:auto;padding-bottom:12px}\
+.bfc{flex-basis:45%}.bnote{margin-left:0;flex-basis:100%}\
+.btr{padding-bottom:8px}.bsteps span{display:none}.bsteps{height:30px}\
+}\
+@media print{.bcw{display:none}}\
+@media (prefers-reduced-motion:no-preference){.bp,.bcp{transition:transform 120ms cubic-bezier(.23,1,.32,1)}}\
+@media (forced-colors:active){.bc,.bp,.bx,.bf,.bs{border:1px solid CanvasText}}";
+
 /// The cards' CSS, in the colours of the mockup's light or dark theme.
 pub fn css(dark: bool) -> String {
     let (
@@ -2173,121 +2352,7 @@ pub fn css(dark: bool) -> String {
         )
     };
     format!(
-        ".bcw{{container-type:inline-size;margin:20px 0 24px}}\
-.bc{{--k:#2190a4;--w:{win};--v:{view};--l:{line};--l2:{line2};--t:{text};--d:{dim};--f:{faint};--p:{pill};--lk:{link};--pr:{primary};--prf:{primary_fg};--ok:{ok};--warn:{warn};--bad:{bad};\
-position:relative;box-sizing:border-box;background:var(--w);border:1px solid var(--l2);border-radius:14px;padding:20px 34px 20px;color:var(--t);font-size:13px;line-height:1.3;font-variant-numeric:tabular-nums}}\
-.bc::before{{content:\"\";position:absolute;left:18px;top:20px;width:4px;height:52px;border-radius:2px;background:var(--k)}}\
-.bc.stay{{--k:#2190a4}}.bc.flight{{--k:#3584e4}}.bc.order{{--k:#986a44}}.bc.transport{{--k:#5560d0}}.bc.table{{--k:#d6336c}}\
-.bc.ticket{{--k:#a67600}}.bc.appointment{{--k:#6f8f1c}}.bc.money{{--k:#5c6b82}}.bc.security{{--k:#b0307a}}.bc.deadline{{--k:#e01b24}}\
-.bc.cancelled::before{{background:var(--f)}}.bc.cancelled .bt{{opacity:.45}}\
-.bc.cancelled .bti,.bc.cancelled .bdn,.bc.cancelled .bnt{{text-decoration:line-through;color:var(--d)}}\
-.bc .i{{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}}\
-.bc a{{text-decoration:none;color:inherit}}.bc a:focus-visible{{outline:2px solid var(--pr);outline-offset:2px}}\
-.bc .num{{font-feature-settings:\"tnum\"}}\
-.bh{{display:flex;align-items:flex-start;gap:14px;margin-bottom:24px;min-height:52px}}\
-.bt{{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;color:#fff;\
-background:color-mix(in srgb,var(--k) 85%,var(--w))}}\
-.bt .i{{width:26px;height:26px;stroke-width:1.5}}\
-.bt.img{{background:var(--v);overflow:hidden;border:1px solid var(--l2);box-sizing:border-box}}\
-.bt img,.bth img{{width:100%;height:100%;object-fit:cover;display:block}}\
-.bw{{min-width:0;flex:1}}\
-.bti{{margin:5px 0 0;font-size:18px;line-height:22px;font-weight:800;overflow-wrap:anywhere}}\
-.bsub{{margin:5px 0 0;color:var(--d);font-size:13px;line-height:16px;font-weight:500}}\
-.br{{flex:none;margin-left:auto;padding-top:2px;text-align:right}}\
-.bs{{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 12px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;\
-color:var(--c);background:color-mix(in srgb,var(--c) {tint},var(--w))}}\
-.bs i{{width:7px;height:7px;border-radius:50%;background:var(--c)}}\
-.bs.ok{{--c:var(--ok)}}.bs.warn{{--c:var(--warn)}}.bs.bad{{--c:var(--bad)}}\
-.bst{{margin:-4px 0 12px;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;\
-color:var(--t);background:color-mix(in srgb,var(--c) {tint},var(--w))}}\
-.bst b{{color:var(--c);font-weight:700}}.bst.ok{{--c:var(--ok)}}.bst.warn{{--c:var(--warn)}}.bst.bad{{--c:var(--bad)}}\
-.bl{{display:block;font-size:10.5px;line-height:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--d)}}\
-.bg{{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:12px;margin-bottom:24px}}\
-.bg.n1{{--n:1}}.bg.n2{{--n:2}}.bg.n3{{--n:3}}\
-.bx{{display:flex;flex-direction:column;box-sizing:border-box;padding:12px 16px 14px;background:var(--v);border:1px solid var(--l);border-radius:12px;min-width:0}}\
-.bn{{margin-top:10px;font-size:30px;line-height:36px;font-weight:800;overflow-wrap:anywhere}}.bg.sm .bn{{font-size:28px}}\
-.b1{{margin-top:4px;font-size:13px;font-weight:600}}.b2{{font-size:12.5px;font-weight:500;color:var(--d);margin-top:2px}}\
-.bds{{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;margin-bottom:26px}}\
-.bd{{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;box-sizing:border-box;padding:12px 16px 12px;\
-background:var(--v);border:1px solid var(--l);border-radius:12px;min-height:88px}}\
-.bd .bl{{grid-column:1}}.bwh{{grid-column:2;text-align:right;font-size:12.5px;font-weight:600;color:var(--d)}}\
-.bdn{{grid-column:1;grid-row:2;align-self:end;font-size:34px;line-height:36px;font-weight:800}}\
-.bdm{{grid-column:2;grid-row:2;align-self:end;display:flex;flex-direction:column;padding-bottom:2px}}\
-.bdm b{{font-size:14px;font-weight:700}}.bdm em{{font-style:normal;font-size:12.5px;color:var(--d);font-weight:500}}\
-.old{{color:var(--d);font-weight:500;margin-right:6px}}\
-.bnt{{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;background:var(--p);font-size:12.5px;font-weight:700;white-space:nowrap}}\
-.bpl{{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-size:13.5px;font-weight:500}}\
-.bpl .i{{color:var(--d)}}.bpl span{{flex:1;min-width:0}}.bpl a{{color:var(--lk);font-size:13px;font-weight:700}}\
-.bf{{display:flex;flex-wrap:wrap;margin:0 0 24px;padding:0;background:var(--v);border:1px solid var(--l);border-radius:12px;overflow:hidden}}\
-.bfc{{flex:1 1 140px;position:relative;box-sizing:border-box;min-height:56px;padding:10px 16px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}}\
-.bfc+.bfc::before{{content:\"\";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--l2)}}\
-.bfc dt{{font-size:10.5px;line-height:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--d)}}\
-.bfc dd{{margin:0;display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;font-weight:700;overflow-wrap:anywhere}}\
-.bcp{{margin-left:auto;flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--p);color:var(--t)!important}}\
-.chg{{color:var(--warn);font-weight:800}}.was{{color:var(--d);font-weight:500;font-size:12.5px;margin-left:6px}}\
-.ba{{display:flex;flex-wrap:wrap;align-items:center;gap:8px}}\
-.bp{{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:10px;background:var(--p);color:var(--t)!important;font-size:13.5px;font-weight:700;white-space:nowrap}}\
-.bp .i{{width:15px;height:15px}}.bp .i:last-child:not(:first-child){{width:13px;height:13px}}\
-.bp.pr{{background:var(--pr);color:var(--prf)!important}}.bp.dim{{opacity:.8}}\
-.bp:active,.bcp:active{{transform:scale(.97)}}\
-.bnote{{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--d)}}\
-.bfoot{{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--l2);color:var(--d);font-size:12.5px}}\
-.rt{{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:18px;margin-bottom:24px}}\
-.re{{display:flex;flex-direction:column;min-width:0}}.re.rr{{text-align:right;align-items:flex-end}}\
-.rc{{font-size:36px;line-height:40px;font-weight:800;letter-spacing:.5px;overflow-wrap:anywhere}}.rt.sm .rc{{font-size:26px;line-height:30px}}\
-.rtm,.re .chg{{margin-top:8px;font-size:17px;line-height:22px;font-weight:700}}.re .chg{{font-weight:800}}\
-.rcy{{font-size:12.5px;color:var(--d);font-weight:500;margin-top:3px}}\
-.rm{{display:flex;flex-direction:column;align-items:center;padding-top:6px;min-width:0}}\
-.rd{{font-size:13px;font-weight:700}}.rn{{font-size:12.5px;color:var(--d);font-weight:500;margin-top:6px}}\
-.rl{{display:flex;align-items:center;gap:6px;width:100%;margin-top:8px;color:var(--k)}}\
-.rl .o,.rl .f{{flex:none;width:7px;height:7px;box-sizing:border-box;border-radius:50%;border:1.6px solid var(--d)}}.rl .f{{background:var(--d)}}\
-.rl u{{flex:1;border-top:2px solid var(--l2);border-radius:1px}}.rl s{{flex:1;border-top:2px dotted var(--l2)}}\
-.rl .i{{width:18px;height:18px;fill:currentColor;stroke:none}}\
-.rt.sm .rl .i{{fill:none;stroke:currentColor}}\
-.bleg{{box-sizing:border-box;margin-bottom:10px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}}\
-.bleg .rt{{margin-bottom:14px}}.bleg .bl{{margin-bottom:8px}}\
-.bdet{{margin:0 -16px;padding:9px 16px 10px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;font-weight:500}}\
-.bchg{{display:flex;justify-content:center;margin:-2px 0 8px}}.bchg span{{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 14px;border-radius:14px;background:var(--p);font-size:12.5px;font-weight:700}}\
-.bcode{{display:flex;align-items:center;gap:10px;text-align:right}}.bcode .bl{{position:absolute;margin-top:-34px}}.bcode .num{{font-size:15px;font-weight:700}}\
-.btot{{display:flex;flex-direction:column;align-items:flex-end}}.btot b{{font-size:20px;line-height:26px;font-weight:800}}.btot span{{font-size:12.5px;color:var(--d);font-weight:500}}\
-.bit{{list-style:none;margin:0 0 4px;padding:0}}\
-.bit li{{display:flex;align-items:center;gap:14px;min-height:54px;border-bottom:1px solid var(--l)}}.bit li:last-child{{border-bottom:0}}\
-.bth{{flex:none;width:40px;height:40px;border-radius:8px;overflow:hidden;box-sizing:border-box;background:var(--v);border:1px solid var(--l2)}}\
-.bin{{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}}.bin b{{font-size:13.5px;font-weight:700}}.bin span{{font-size:12.5px;color:var(--d);font-weight:500}}\
-.bip{{font-size:13.5px;font-weight:600}}\
-.bmore{{margin:6px 0 20px 54px;color:var(--lk);font-size:13px;font-weight:700}}\
-.btr{{box-sizing:border-box;margin:0 0 24px;padding:16px 18px 14px;background:var(--v);border:1px solid var(--l);border-radius:12px}}\
-.btl{{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:15px}}.btl b{{font-weight:800}}\
-.btl .bdim{{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--d);font-weight:500}}\
-.bsteps{{display:flex;justify-content:space-between;list-style:none;margin:20px 8px 0;padding:0;position:relative}}\
-.bsteps::before{{content:\"\";position:absolute;left:0;right:0;top:11px;border-top:3px solid var(--l2);border-radius:2px}}\
-.bsteps li{{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--d);font-weight:600;min-width:0;flex:1}}\
-.bsteps li:first-child{{align-items:flex-start}}.bsteps li:last-child{{align-items:flex-end}}\
-.bsteps i{{display:grid;place-items:center;width:15px;height:15px;box-sizing:border-box;border-radius:50%;background:var(--v);border:2px solid var(--l2);margin:4px 0 8px}}\
-.bsteps li.done i{{background:var(--ok);border-color:var(--ok);color:var(--v)}}.bsteps li.done i .i{{width:9px;height:9px;stroke-width:2.4}}\
-.bsteps li.now{{color:var(--t)}}.bsteps li.now b{{font-weight:800}}\
-.bsteps li.now i{{width:16px;height:16px;border:0;background:var(--pr);box-shadow:0 0 0 5px color-mix(in srgb,var(--pr) 18%,var(--v))}}\
-.bsteps span{{font-size:11.5px;font-weight:500;color:var(--d)}}\
-.bride{{display:grid;grid-template-columns:200px minmax(0,1fr);box-sizing:border-box;margin-bottom:24px;padding:14px 16px 16px;background:var(--v);border:1px solid var(--l);border-radius:12px}}\
-.bpk .bn{{margin-top:12px;font-size:34px}}.bwp{{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:700;border-left:2px dotted var(--l2);padding-left:20px}}\
-.bwp .o{{width:11px;height:11px;border-radius:50%;background:var(--k);margin-left:-27px}}\
-.bcb{{box-sizing:border-box;margin:0 0 24px;padding:16px 18px 16px;background:var(--v);border:1px solid var(--l);border-radius:12px;text-align:left}}\
-.bdg{{display:flex;justify-content:center;gap:34px;margin:6px 0 0;font:700 60px/76px ui-monospace,\"Ubuntu Mono\",\"DejaVu Sans Mono\",monospace;letter-spacing:5px}}\
-.bcs{{display:block;margin-top:6px;text-align:center;color:var(--d);font-size:13.5px;font-weight:500}}\
-.bcb.ex .bdg{{color:var(--d);text-decoration:line-through}}\
-.bmorec{{margin:-8px 0 24px}}.bmorec summary{{cursor:pointer;color:var(--lk);font-weight:700;font-size:13px;padding:6px 2px}}\
-@container (max-width:560px){{\
-.bc{{padding:16px 16px 16px 24px}}.bc::before{{left:10px;top:16px}}\
-.bh{{flex-wrap:wrap;margin-bottom:16px}}.br{{margin-left:66px;text-align:left}}\
-.bg{{--n:1!important;grid-template-columns:1fr}}.bds{{grid-template-columns:1fr}}.bnt{{justify-self:center}}\
-.rt{{gap:10px}}.rc{{font-size:28px;line-height:32px}}.rt.sm .rc{{font-size:22px;line-height:26px}}\
-.bride{{grid-template-columns:1fr;gap:14px}}.bdg{{font-size:44px;line-height:56px;gap:20px}}\
-.bfc{{flex-basis:45%}}.bnote{{margin-left:0;flex-basis:100%}}\
-.bsteps span{{display:none}}.bsteps li:not(.now) b{{font-size:11px}}\
-}}\
-@media print{{.bcw{{display:none}}}}\
-@media (prefers-reduced-motion:no-preference){{.bp,.bcp{{transition:transform 120ms cubic-bezier(.23,1,.32,1)}}}}\
-@media (forced-colors:active){{.bc,.bp,.bx,.bf,.bs{{border:1px solid CanvasText}}}}"
+        ".bc{{--k:#2190a4;--w:{win};--v:{view};--l:{line};--l2:{line2};--t:{text};--d:{dim};--f:{faint};--p:{pill};--lk:{link};--pr:{primary};--prf:{primary_fg};--ok:{ok};--warn:{warn};--bad:{bad};--tint:{tint}}}{RULES}"
     )
 }
 
@@ -2513,8 +2578,14 @@ mod tests {
             airline: Some("TAP Air Portugal".into()),
             airline_code: Some("TP".into()),
             number: "TP 1352".into(),
-            from: Stop { code: "LIS".into(), city: Some("Lisbon".into()) },
-            to: Stop { code: "LHR".into(), city: Some("London".into()) },
+            from: Stop {
+                code: "LIS".into(),
+                city: Some("Lisbon".into()),
+            },
+            to: Stop {
+                code: "LHR".into(),
+                city: Some("London".into()),
+            },
             departs: at("2027-01-15T07:05:00"),
             arrives: Some(at("2027-01-15T09:45:00")),
             terminal: None,
@@ -2526,7 +2597,13 @@ mod tests {
         };
         Card {
             id: 3,
-            booking: booking(Kind::Flight(Trip { passenger: None, legs: vec![leg] }), true),
+            booking: booking(
+                Kind::Flight(Trip {
+                    passenger: None,
+                    legs: vec![leg],
+                }),
+                true,
+            ),
             file,
         }
     }
@@ -2562,7 +2639,11 @@ mod tests {
             id: 1,
             booking: booking(
                 Kind::Stay(Stay {
-                    place: Place { name: "Casa".into(), address: None, geo: None },
+                    place: Place {
+                        name: "Casa".into(),
+                        address: None,
+                        geo: None,
+                    },
                     image: HttpsUrl::parse("https://casa.example/front.jpg"),
                     check_in: Some(at("2026-12-11T15:00:00")),
                     check_out: Some(at("2026-12-14T11:00:00")),
@@ -2575,7 +2656,13 @@ mod tests {
         let shut = card_html(&stay, &ctx());
         assert!(!shut.contains("front.jpg"));
         assert!(shut.contains("<svg"), "the tile keeps its icon");
-        let open = card_html(&stay, &Ctx { images: true, ..ctx() });
+        let open = card_html(
+            &stay,
+            &Ctx {
+                images: true,
+                ..ctx()
+            },
+        );
         assert!(open.contains("<img src=\"https://casa.example/front.jpg\""));
         assert!(open.contains("referrerpolicy=\"no-referrer\""));
     }

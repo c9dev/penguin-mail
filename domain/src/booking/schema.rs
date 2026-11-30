@@ -391,12 +391,14 @@ fn ride(t: &Thing, mail: &Mail) -> Option<Booking> {
         .text(&["provider"])
         .or_else(|| t.thing(&["reservationFor"]).and_then(|r| r.text(&["name"])))?;
     let pickup = t.thing(&["pickupLocation"]).map(place).unwrap_or_default();
+    let dropoff = t.thing(&["dropoffLocation"]).map(place);
     let print = format!("{service}|{}", at.text());
     Some(finish(
         mail,
         Kind::Ride(Ride {
             service,
             pickup,
+            dropoff,
             at,
         }),
         t.text(&["reservationNumber"]),

@@ -8,6 +8,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Mail about a stay, a flight, an order, a train or bus ticket, a rental car, a ride, a table, a ticket, an appointment, a bill or a subscription shows its dates and times in the message list, with a mark beside the subject. Penguin Mail reads the details on your computer, with no network and no assistant.
+- Those messages also show a card in the reading pane: dates, times, codes and the next step, with buttons to add the trip to a calendar you pick, open a map, check in, show a boarding pass code, track a parcel, pay a bill or set a reminder. A one-time code shows large with a Copy Code button, also on its notification. Sign-in alerts, codes and account links appear only when the sender signed the mail, and Show Booking Cards in Preferences turns every card off.
 - Mute the notifications of one account's Inbox from its menu in the sidebar. The mail still arrives and counts as unread.
 - Each message in an open conversation has a More Actions button on its header, opening the same menu as a right click: reply, forward, archive, move, delete, mark read or unread, and flag.
 - Sort the message list by date, sender or subject, either way round, from the button beside Filter in the list header. The choice stays for every mailbox, and server-listed views such as search and smart mailboxes keep their own order.

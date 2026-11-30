@@ -453,6 +453,10 @@ pub struct RentalCar {
 pub struct Ride {
     pub service: String,
     pub pickup: Place,
+    /// Where the ride ends, when the mail says; the time is only an
+    /// estimate, so the card draws it hollow.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropoff: Option<Place>,
     pub at: Zoned,
 }
 

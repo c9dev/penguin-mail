@@ -480,7 +480,35 @@ fn samples() -> Vec<Sample> {
             labels: &["INBOX", "UNREAD"],
             text: "Your booking K7QX2M is confirmed. Check in opens 24 hours before departure.",
             html: Some(
-                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"2026-12-10T07:05:00+00:00","arrivalTime":"2026-12-10T09:45:00+00:00","departureGate":"12"}}</script></body></html>"#,
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservedTicket":{"@type":"Ticket","ticketToken":"qrCode:M1REYES/DANA KQ7M2X LISLHRLU 1352 345Y023A0001 100"},"modifyReservationUrl":"https://lusaair.example/manage/KQ7M2X","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"12"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-order",
+            id: "order-0",
+            from: ("Pinecone", "orders@pinecone.example"),
+            subject: "Your order is confirmed",
+            minutes_ago: 3 * DAY,
+            labels: &["INBOX"],
+            text: "Thank you for your order #4821.",
+            html: Some(
+                r#"<html><body><p>Thank you for your order. We are wrapping it now.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderDate":"{in:-3}T10:15:00+00:00","orderStatus":"http://schema.org/OrderProcessing","url":"https://pinecone.example/orders/4821","seller":{"@type":"Organization","name":"Pinecone"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Stoneware mug, sage"},"price":"36.00","priceCurrency":"EUR","eligibleQuantity":{"@type":"QuantitativeValue","value":2}},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Linen tea towel"},"price":"14.50","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Beeswax candle, tall"},"price":"12.90","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Wool coaster set"},"price":"13.00","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Seed packet, wildflower"},"price":"10.00","priceCurrency":"EUR"}]}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-order",
+            id: "order-2",
+            from: ("Pinecone", "orders@pinecone.example"),
+            subject: "Your order has shipped",
+            minutes_ago: 2 * DAY,
+            labels: &["INBOX"],
+            text: "Your order #4821 has shipped with CTT Expresso.",
+            html: Some(
+                r#"<html><body><p>Your order has shipped.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderDate":"{in:-3}T10:15:00+00:00","orderStatus":"http://schema.org/OrderInTransit","url":"https://pinecone.example/orders/4821","seller":{"@type":"Organization","name":"Pinecone"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Stoneware mug, sage"},"price":"36.00","priceCurrency":"EUR","eligibleQuantity":{"@type":"QuantitativeValue","value":2}},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Linen tea towel"},"price":"14.50","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Beeswax candle, tall"},"price":"12.90","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Wool coaster set"},"price":"13.00","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Seed packet, wildflower"},"price":"10.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"EA 318 204 776 PT","trackingUrl":"https://ctt.example/track/EA318204776PT","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"{in:0}T18:00:00+00:00","deliveryStatus":"http://schema.org/InTransit"}}</script></body></html>"#,
             ),
             ..PLAIN
         },
@@ -488,13 +516,41 @@ fn samples() -> Vec<Sample> {
             account: 0,
             thread: "t-order",
             id: "order-1",
-            from: ("Pinecone Workshop", "orders@pinecone.example"),
+            from: ("Pinecone", "orders@pinecone.example"),
             subject: "Your order is on its way",
             minutes_ago: 14,
             labels: &["INBOX"],
             text: "Good news: your order #4821 left our workshop this morning.",
             html: Some(
-                r#"<html><body><p>Good news: your order left our workshop.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderStatus":"http://schema.org/OrderInTransit","seller":{"@type":"Organization","name":"Pinecone Workshop"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Cedar candle"},"price":"20.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"CT12345670","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"2026-12-02T18:00:00+00:00","deliveryStatus":"OutForDelivery"}}</script></body></html>"#,
+                r#"<html><body><p>Good news: your order left our workshop.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderDate":"{in:-3}T10:15:00+00:00","orderStatus":"http://schema.org/OrderInTransit","url":"https://pinecone.example/orders/4821","seller":{"@type":"Organization","name":"Pinecone"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Stoneware mug, sage"},"price":"36.00","priceCurrency":"EUR","eligibleQuantity":{"@type":"QuantitativeValue","value":2}},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Linen tea towel"},"price":"14.50","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Beeswax candle, tall"},"price":"12.90","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Wool coaster set"},"price":"13.00","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Seed packet, wildflower"},"price":"10.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"EA 318 204 776 PT","trackingUrl":"https://ctt.example/track/EA318204776PT","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"{in:0}T18:00:00+00:00","deliveryStatus":"http://schema.org/OutForDelivery"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight",
+            id: "flight-2",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Gate change for LU1352",
+            minutes_ago: 6,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your gate for LU1352 is now 14.",
+            html: Some(
+                r#"<html><body><p>Your gate is now 14.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-return",
+            id: "flight-3",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your return trip to London",
+            minutes_ago: 5 * HOUR,
+            labels: &["INBOX"],
+            text: "Your booking RT4Q9N is confirmed: out on Thursday, back on Sunday.",
+            html: Some(
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"19C","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1363","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LHR"},"arrivalAirport":{"@type":"Airport","iataCode":"LIS"},"departureTime":"{in:13}T20:35:00+00:00","arrivalTime":"{in:13}T23:20:00+00:00","departureTerminal":"2","departureGate":"5"}}</script></body></html>"#,
             ),
             ..PLAIN
         },

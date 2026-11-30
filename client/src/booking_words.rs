@@ -4,7 +4,7 @@
 
 use chrono::{Datelike, NaiveDate, NaiveTime};
 use mailrs_domain::booking::{Brief, Clock, Day, Gist, Money, Step, Tag};
-use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
+use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, pgettext};
 
 use crate::clock_format::time_text;
 
@@ -27,7 +27,7 @@ pub fn kind_name(tag: Tag) -> String {
     match tag {
         Tag::Stay => gettext("Stay"),
         Tag::Flight => gettext("Flight"),
-        Tag::Order => gettext("Order"),
+        Tag::Order => pgettext("a purchase", "Order"),
         Tag::Journey => gettext("Journey"),
         Tag::RentalCar => gettext("Rental car"),
         Tag::Ride => gettext("Ride"),
