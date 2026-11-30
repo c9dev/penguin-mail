@@ -365,7 +365,8 @@ pub fn known_link_in(text: &str) -> Option<String> {
             .unwrap_or(rest.len());
         let link = rest[..end].trim_end_matches(['.', ',', ';', ')', ']', '!']);
         if Service::of(link).is_some() {
-            return Some(link.to_string());
+            // Outlook keeps notes as HTML, where a link's `&` reads `&amp;`.
+            return Some(link.replace("&amp;", "&"));
         }
         from = start + end.max(1);
     }
@@ -1072,10 +1073,11 @@ mod tests {
             meeting_link(None, "Room 2", notes),
             Some("https://us02web.zoom.us/j/123?pwd=ab".into())
         );
-        let html = r#"<a href="https://teams.microsoft.com/l/meetup-join/19%3a1">Join</a>"#;
+        let html =
+            r#"<a href="https://teams.microsoft.com/l/meetup-join/19%3a1?a=1&amp;b=2">Join</a>"#;
         assert_eq!(
             meeting_link(None, "", html),
-            Some("https://teams.microsoft.com/l/meetup-join/19%3a1".into())
+            Some("https://teams.microsoft.com/l/meetup-join/19%3a1?a=1&b=2".into())
         );
     }
 
