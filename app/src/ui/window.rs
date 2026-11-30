@@ -3654,6 +3654,7 @@ impl MainWindow {
         self.install_main_actions();
         self.install_empty_trash();
         self.install_read_folder();
+        self.install_inbox_mute();
         let remind_at = gio::SimpleAction::new("remind-at", Some(glib::VariantTy::INT64));
         let weak = Rc::downgrade(self);
         remind_at.connect_activate(move |_, parameter| {

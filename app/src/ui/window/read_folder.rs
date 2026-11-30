@@ -24,6 +24,25 @@ impl MainWindow {
         self.actions.add_action(&action);
     }
 
+    /// Mute Notifications and Unmute Notifications on an account's Inbox row.
+    pub(super) fn install_inbox_mute(self: &Rc<Self>) {
+        let action = gio::SimpleAction::new(
+            "inbox-mute",
+            Some(&glib::VariantType::new("(xb)").expect("valid type")),
+        );
+        let weak = Rc::downgrade(self);
+        action.connect_activate(move |_, parameter| {
+            let Some((account, muted)) = parameter.and_then(|p| p.get::<(AccountId, bool)>())
+            else {
+                return;
+            };
+            if let Some(app) = weak.upgrade().and_then(|win| win.app.upgrade()) {
+                app.change_settings(Change::InboxMuted { account, muted });
+            }
+        });
+        self.actions.add_action(&action);
+    }
+
     fn read_folder(
         self: &Rc<Self>,
         account: Option<AccountId>,
