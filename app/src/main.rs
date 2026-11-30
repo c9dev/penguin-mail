@@ -264,18 +264,24 @@ fn main() -> glib::ExitCode {
         .collect();
     // Claude Code starts this binary as the assistant's MCP server. It only
     // relays tool calls to the running window, so it needs no GTK.
-    if args.get(1).map(String::as_str) == Some("--mcp-bridge") {
-        let Some(socket) = args.get(2) else {
-            eprintln!("--mcp-bridge needs a socket path");
+    // `--mcp` is the same relay for outside AI tools, which find the app's
+    // standing socket themselves.
+    let flag = args.get(1).map(String::as_str);
+    if matches!(flag, Some("--mcp-bridge" | "--mcp")) {
+        let socket = match (flag, args.get(2)) {
+            (Some("--mcp"), _) => mailrs_ai::bridge::mcp_socket(),
+            (_, Some(socket)) => Some(std::path::PathBuf::from(socket)),
+            _ => None,
+        };
+        let Some(socket) = socket else {
+            eprintln!("--mcp-bridge needs a socket path, and --mcp a runtime folder of your own");
             return glib::ExitCode::FAILURE;
         };
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .expect("a tokio runtime starts");
-        return match runtime.block_on(mailrs_ai::bridge::run_mcp_stdio(std::path::Path::new(
-            socket,
-        ))) {
+        return match runtime.block_on(mailrs_ai::bridge::run_mcp_stdio(&socket)) {
             Ok(()) => glib::ExitCode::SUCCESS,
             Err(err) => {
                 eprintln!("mcp bridge: {err}");

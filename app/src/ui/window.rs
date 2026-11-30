@@ -1273,7 +1273,7 @@ impl MainWindow {
             while let Ok(request) = tool_calls.recv().await {
                 let Some(win) = weak.upgrade() else { break };
                 let outcome = win
-                    .run_tool(&request.name, request.input, request.picked_files)
+                    .run_tool(&request.name, request.input, request.picked_files, false)
                     .await;
                 let _ = request.reply.send(outcome).await;
             }

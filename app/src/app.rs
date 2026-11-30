@@ -179,6 +179,11 @@ pub struct App {
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
+    /// The socket outside MCP clients call the tools through, while the
+    /// setting is on.
+    mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
+    /// Where those calls arrive, to run on the main window.
+    mcp_requests: async_channel::Sender<crate::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -191,6 +196,7 @@ impl App {
         file: Option<crate::NamedFile>,
     ) -> Rc<App> {
         let (chosen, picked) = async_channel::unbounded();
+        let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
         // Demo mode must not change the real preferences.
         let demo_settings = core
@@ -264,6 +270,8 @@ impl App {
             reminder_wake: RefCell::new(None),
             reminders_running: Cell::new(false),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
+            mcp_socket: RefCell::new(None),
+            mcp_requests,
             _hold: gio_app.hold(),
         });
         mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
@@ -334,11 +342,67 @@ impl App {
         app.watch_calendars();
         app.watch_rules();
         app.start_update_checks();
+        app.listen_for_outside_tools(mcp_calls);
+        app.sync_mcp_socket();
         if !app.core.demo {
             crate::assistant::preload_keys();
             crate::assistant::sources::skills::shell::clear_leftovers();
         }
         app
+    }
+
+    /// Opens or closes the socket outside MCP clients use, to match the
+    /// setting.
+    pub(crate) fn sync_mcp_socket(self: &Rc<Self>) {
+        if !self.settings().mcp_server {
+            self.mcp_socket.take();
+            return;
+        }
+        let Some(socket) = mailrs_ai::bridge::mcp_socket() else {
+            tracing::warn!("no runtime folder of this user, so the MCP server stays off");
+            return;
+        };
+        let host = crate::assistant::external::host(self.mcp_requests.clone());
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let served = this
+                .core
+                .call(async move { mailrs_ai::bridge::serve_standing(&socket, host).await })
+                .await;
+            match served {
+                // The setting may have gone off while the socket opened.
+                Ok(bridge) if this.settings().mcp_server => {
+                    *this.mcp_socket.borrow_mut() = Some(bridge)
+                }
+                Ok(_) => {}
+                Err(err) => tracing::warn!("the MCP server did not start: {err}"),
+            }
+        });
+    }
+
+    /// Runs the calls outside clients make, one at a time, on the main
+    /// window, which the tools read and act through.
+    fn listen_for_outside_tools(
+        self: &Rc<Self>,
+        calls: async_channel::Receiver<crate::assistant::ToolRequest>,
+    ) {
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            while let Ok(request) = calls.recv().await {
+                let Some(app) = weak.upgrade() else { break };
+                let outcome = match app.window() {
+                    Some(window) => {
+                        window
+                            .run_tool(&request.name, request.input, request.picked_files, true)
+                            .await
+                    }
+                    None => mailrs_ai::ToolOutcome::Err(
+                        "Penguin Mail has no window open. Open its window and try again.".into(),
+                    ),
+                };
+                let _ = request.reply.send(outcome).await;
+            }
+        });
     }
 
     /// GApplication's activate: the first one is skipped with `--background`.
@@ -402,7 +466,11 @@ impl App {
             return Effects::default();
         }
         self.settings_saver.save(&after);
+        let mcp_changed = after.mcp_server != before.mcp_server;
         *self.settings.borrow_mut() = after;
+        if mcp_changed {
+            self.sync_mcp_socket();
+        }
         self.apply_effects(&effects);
         effects
     }

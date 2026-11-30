@@ -41,6 +41,8 @@ pub enum Change {
     Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
+    /// Whether the app serves its tools to outside MCP clients.
+    McpServer(bool),
     /// Moves one step up or down the text sizes; `0` goes back to the default.
     StepTextSize(i32),
     ColorScheme(ColorScheme),
@@ -343,6 +345,7 @@ impl Change {
             }
             Change::Sidebar(layout) => settings.sidebar = layout,
             Change::SoftwareRendering(on) => settings.software_rendering = on,
+            Change::McpServer(on) => settings.mcp_server = on,
             Change::StepTextSize(step) => {
                 settings.text_size = if step == 0 {
                     TextSize::Normal
@@ -808,6 +811,9 @@ settable! {
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
         mcp_servers,
+        // The switch that opens the app to outside AI tools: the assistant
+        // must never turn it on for itself, or for whoever wrote a message.
+        mcp_server,
         // Which buttons a notification carries is a list, and a setting the
         // assistant changes by name holds one value.
         notification_buttons,
@@ -1038,6 +1044,7 @@ impl Effects {
             account_colors,
             account_names,
             mcp_servers,
+            mcp_server,
             ai,
             assistant_details_expanded,
             assistant_allowed_tools,
@@ -1132,6 +1139,8 @@ impl Effects {
             assistant_allowed_tools,
             // So do these, and the AI page stops a server it turns off.
             mcp_servers,
+            // The app starts or stops the socket itself, in `commit_settings`.
+            mcp_server,
             // A chat reads the skills as it starts, so a switch changes the
             // next chat rather than the one on screen.
             assistant_skills,

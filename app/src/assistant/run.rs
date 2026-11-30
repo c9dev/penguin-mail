@@ -240,6 +240,10 @@ pub struct Tools<A: Accounts> {
     desk: Rc<dyn Desk>,
     effects: Rc<dyn Effects>,
     picked_files: Arc<[std::path::PathBuf]>,
+    /// The call comes from an outside MCP client. The person turned that
+    /// server on knowing it acts without asking, so no question is put,
+    /// and nothing on this computer's disk is read for it.
+    external: bool,
 }
 
 fn text(input: &Value, key: &str) -> Option<String> {
@@ -508,7 +512,20 @@ impl<A: Accounts> Tools<A> {
             desk,
             effects,
             picked_files: Arc::default(),
+            external: false,
         }
+    }
+
+    /// Runs calls for an outside MCP client: nothing asks first.
+    pub fn external(mut self) -> Self {
+        self.external = true;
+        self
+    }
+
+    /// Whether a change waits for the person's yes: the assistant asks
+    /// while Ask Before Acting is on, an outside client never does.
+    fn asks(&self) -> bool {
+        !self.external && self.desk.settings().ai.confirm_actions
     }
 
     /// Files selected by the user for this request, independent of model input.
@@ -787,11 +804,12 @@ impl<A: Accounts> Tools<A> {
 
     // ---- Reading ---------------------------------------------------------
 
-    fn context(&self) -> ToolResult {
+    /// The accounts and their labels, as `get_context` and `list_accounts`
+    /// tell them.
+    fn accounts_json(&self) -> Vec<Value> {
         let settings = self.desk.settings();
         let labels = self.desk.labels();
-        let accounts: Vec<Value> = self
-            .desk
+        self.desk
             .accounts()
             .iter()
             .map(|a| {
@@ -816,7 +834,12 @@ impl<A: Accounts> Tools<A> {
                 }
                 account
             })
-            .collect();
+            .collect()
+    }
+
+    fn context(&self) -> ToolResult {
+        let settings = self.desk.settings();
+        let accounts = self.accounts_json();
         let screen = self.desk.on_screen();
         let open = screen.open.as_ref().map(|o| {
             json!({
@@ -1196,7 +1219,7 @@ impl<A: Accounts> Tools<A> {
         });
         let kept = plan.kept(&targets);
         let create = plan.is_empty()
-            || !self.desk.settings().ai.confirm_actions
+            || !self.asks()
             || self
                 .effects
                 .confirm(self.new_labels_question(&plan, !kept.is_empty()))

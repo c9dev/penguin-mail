@@ -29,16 +29,18 @@ use crate::unsubscribe_page::{Adviser, Browser, PageBrowser, model_adviser};
 
 impl MainWindow {
     /// Runs one tool call from the assistant.
-    pub(super) async fn run_tool(
+    pub(crate) async fn run_tool(
         self: &Rc<Self>,
         name: &str,
         input: Value,
         picked_files: std::sync::Arc<[PathBuf]>,
+        external: bool,
     ) -> ToolOutcome {
-        self.tools()
-            .with_picked_files(picked_files)
-            .run(name, input)
-            .await
+        let tools = self.tools().with_picked_files(picked_files);
+        match external {
+            true => tools.external().run(name, input).await,
+            false => tools.run(name, input).await,
+        }
     }
 
     /// The tools, with this window behind both ports.

@@ -103,6 +103,10 @@ pub struct Settings {
     /// MCP servers whose tools the assistant may use, in the order the AI
     /// page lists them.
     pub mcp_servers: Vec<mcp::McpServer>,
+    /// Lets outside AI tools (Claude Desktop, Claude Code) read and change
+    /// mail, calendar and contacts through a socket only this user can
+    /// reach, with no question asked per action. Off until switched on.
+    pub mcp_server: bool,
     pub ai: AiSettings,
     /// Open the assistant's thinking and tool rows as they appear, rather
     /// than folded to one line each.
@@ -583,6 +587,7 @@ impl Default for Settings {
             account_colors: BTreeMap::new(),
             account_names: BTreeMap::new(),
             mcp_servers: Vec::new(),
+            mcp_server: false,
             ai: AiSettings::default(),
             assistant_details_expanded: false,
             assistant_allowed_tools: Vec::new(),

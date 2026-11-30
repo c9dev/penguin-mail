@@ -17,7 +17,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use futures::StreamExt;
 use futures::stream::FuturesUnordered;
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{
+    AsyncBufRead, AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader,
+};
 use tokio::task::{JoinHandle, JoinSet};
 
 /// The transport the bridge listens on. On Unix it is a socket file made
@@ -41,6 +43,20 @@ mod transport {
 
     pub async fn connect(path: &Path) -> std::io::Result<UnixStream> {
         UnixStream::connect(path).await
+    }
+
+    /// The user id that owns the socket file, which is this process's user.
+    pub type Owner = u32;
+
+    pub fn owner(path: &Path) -> std::io::Result<Owner> {
+        use std::os::unix::fs::MetadataExt;
+        Ok(std::fs::metadata(path)?.uid())
+    }
+
+    /// Whether the peer on `stream` runs as the socket's owner. The 0700
+    /// directory already keeps others out; this holds if it ever does not.
+    pub fn trusted(stream: &UnixStream, owner: Owner) -> bool {
+        stream.peer_cred().is_ok_and(|cred| cred.uid() == owner)
     }
 }
 
@@ -90,6 +106,17 @@ mod transport {
         ClientOptions::new().open(path)
     }
 
+    pub type Owner = ();
+
+    pub fn owner(_: &Path) -> std::io::Result<Owner> {
+        Ok(())
+    }
+
+    /// The pipe refuses remote clients and takes only this machine's.
+    pub fn trusted<S>(_: &S, _: Owner) -> bool {
+        true
+    }
+
     fn options() -> ServerOptions {
         let mut options = ServerOptions::new();
         options.reject_remote_clients(true);
@@ -102,6 +129,15 @@ use crate::{ToolHost, ToolOutcome, ToolSpec};
 /// The MCP server name Claude Code sees. Its tools appear to the model as
 /// `mcp__penguin-mail__<tool>`.
 pub const SERVER_NAME: &str = "penguin-mail";
+
+/// The program an MCP client starts to reach this app: the app itself,
+/// unless `PENGUIN_MAIL_BRIDGE_COMMAND` names another.
+pub fn bridge_command() -> std::io::Result<PathBuf> {
+    match std::env::var_os("PENGUIN_MAIL_BRIDGE_COMMAND") {
+        Some(command) if !command.is_empty() => Ok(PathBuf::from(command)),
+        _ => std::env::current_exe(),
+    }
+}
 
 /// A running socket server. Dropping it stops serving and removes the socket.
 pub struct Bridge {
@@ -135,10 +171,69 @@ pub async fn serve(dir: &Path, host: Arc<dyn ToolHost>) -> std::io::Result<Bridg
     #[cfg(unix)]
     std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))?;
     tracing::debug!(socket = %socket.display(), "tool bridge listening");
-    let task = tokio::spawn(accept_loop(listener, host));
+    let owner = transport::owner(&socket)?;
+    let task = tokio::spawn(accept_loop(listener, host, owner));
     Ok(Bridge {
         socket,
         dir: private,
+        task,
+    })
+}
+
+/// Where outside MCP clients find the app: a socket in the user's own
+/// runtime directory, or a named pipe for this user. `None` when the
+/// system gives no per-user place, since a shared one such as `/tmp`
+/// would let another user take the name.
+pub fn mcp_socket() -> Option<PathBuf> {
+    #[cfg(unix)]
+    {
+        let base = std::env::var_os("XDG_RUNTIME_DIR")
+            .or_else(|| std::env::var_os("TMPDIR").filter(|_| cfg!(target_os = "macos")))?;
+        let base = PathBuf::from(base);
+        base.is_absolute()
+            .then(|| base.join("penguin-mail").join("mcp.sock"))
+    }
+    #[cfg(windows)]
+    {
+        let user = std::env::var("USERNAME").ok()?;
+        Some(PathBuf::from(format!(r"\\.\pipe\penguin-mail-mcp-{user}")))
+    }
+}
+
+/// Serves `host` on the fixed `socket` that outside MCP clients start
+/// from, for as long as the returned [`Bridge`] lives. The folder holding
+/// it is made 0700 and the socket 0600. A socket left by a crash is
+/// replaced; one a running copy answers on is an error.
+pub async fn serve_standing(socket: &Path, host: Arc<dyn ToolHost>) -> std::io::Result<Bridge> {
+    #[cfg(unix)]
+    let dir = {
+        let dir = socket.parent().ok_or(std::io::ErrorKind::InvalidInput)?;
+        match std::fs::DirBuilder::new().mode(0o700).create(dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => return Err(e),
+            _ => {}
+        }
+        // A link in this place could point anywhere. The chmod fails on a
+        // folder that is not ours, which is the owner check.
+        if !std::fs::symlink_metadata(dir)?.is_dir() {
+            return Err(std::io::ErrorKind::NotADirectory.into());
+        }
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
+        if std::os::unix::net::UnixStream::connect(socket).is_ok() {
+            return Err(std::io::ErrorKind::AddrInUse.into());
+        }
+        let _ = std::fs::remove_file(socket);
+        dir.to_path_buf()
+    };
+    #[cfg(windows)]
+    let dir = PathBuf::new();
+    let listener = transport::bind(socket)?;
+    #[cfg(unix)]
+    std::fs::set_permissions(socket, std::fs::Permissions::from_mode(0o600))?;
+    let owner = transport::owner(socket)?;
+    let task = tokio::spawn(accept_loop(listener, host, owner));
+    Ok(Bridge {
+        socket: socket.to_path_buf(),
+        dir,
         task,
     })
 }
@@ -178,15 +273,20 @@ fn make_private_dir(parent: &Path) -> std::io::Result<PathBuf> {
     }
 }
 
-async fn accept_loop(mut listener: transport::Listener, host: Arc<dyn ToolHost>) {
+async fn accept_loop(
+    mut listener: transport::Listener,
+    host: Arc<dyn ToolHost>,
+    owner: transport::Owner,
+) {
     // Dropping the set when the task is aborted ends every open connection.
     let mut connections = JoinSet::new();
     loop {
         tokio::select! {
             accepted = transport::accept(&mut listener) => match accepted {
-                Ok(stream) => {
+                Ok(stream) if transport::trusted(&stream, owner) => {
                     connections.spawn(serve_connection(stream, host.clone()));
                 }
+                Ok(_) => tracing::warn!("tool bridge refused a connection from another user"),
                 Err(e) => {
                     tracing::warn!("tool bridge stopped accepting: {e}");
                     return;
@@ -202,8 +302,8 @@ where
     S: AsyncRead + AsyncWrite + Unpin,
 {
     let (read, mut write) = tokio::io::split(stream);
-    let mut lines = BufReader::new(read).lines();
-    while let Ok(Some(line)) = lines.next_line().await {
+    let mut lines = BufReader::new(read);
+    while let Ok(Some(line)) = read_line(&mut lines).await {
         if line.trim().is_empty() {
             continue;
         }
@@ -214,6 +314,32 @@ where
             return;
         }
     }
+}
+
+/// The most one request line may hold. A line that never ends would
+/// otherwise grow without bound in memory.
+pub const MAX_LINE: usize = 1 << 20;
+
+/// The next line, or `None` at the end of the stream. A line past
+/// [`MAX_LINE`] is an error and ends the stream.
+async fn read_line<R: AsyncBufRead + Unpin>(reader: &mut R) -> std::io::Result<Option<String>> {
+    let mut bytes = Vec::new();
+    let read = reader
+        .take(MAX_LINE as u64 + 1)
+        .read_until(b'\n', &mut bytes)
+        .await?;
+    if read == 0 {
+        return Ok(None);
+    }
+    if bytes.len() > MAX_LINE {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "a request line is too long",
+        ));
+    }
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
 }
 
 async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
@@ -280,12 +406,12 @@ where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Unpin,
 {
-    let mut lines = BufReader::new(input).lines();
+    let mut lines = BufReader::new(input);
     let mut pending = FuturesUnordered::new();
     let mut open = true;
     while open || !pending.is_empty() {
         tokio::select! {
-            line = lines.next_line(), if open => match line? {
+            line = read_line(&mut lines), if open => match line? {
                 Some(line) => {
                     if let Some(reply) = mcp_reply(socket.to_path_buf(), line) {
                         pending.push(reply);
