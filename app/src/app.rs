@@ -262,7 +262,7 @@ impl App {
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             _hold: gio_app.hold(),
         });
-        crate::locale_time::set_week_start_setting(app.settings.borrow().week_start);
+        mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
         crate::clock_format::set_preference(app.settings.borrow().calendar_clock);
         app.install_actions();
         app.listen();
@@ -410,7 +410,7 @@ impl App {
             self.apply_style();
         }
         if effects.has(Effect::Calendar) {
-            crate::locale_time::set_week_start_setting(self.settings.borrow().week_start);
+            mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
             crate::clock_format::set_preference(self.settings.borrow().calendar_clock);
         }
         if !effects.is_empty() {

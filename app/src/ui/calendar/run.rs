@@ -42,7 +42,8 @@ use mailrs_sync::{Permitted, Waiting};
 use super::block::{EventKey, key_of};
 use super::next::{self, NextUp};
 use super::range::{self, Range, ViewKind};
-use super::{layout, scope, time_grid};
+use super::{scope, time_grid};
+use mailrs_client::calendar_layout as layout;
 pub use mailrs_client::wanted::Answer;
 use mailrs_client::wanted::{Screen, Wanted};
 
@@ -1201,7 +1202,7 @@ impl NextCard {
 
 /// The local midnight after `now`.
 fn local_midnight_after(now: EpochMillis) -> Option<EpochMillis> {
-    crate::format::local(now)
+    mailrs_client::format::local(now)
         .and_then(|today| today.date_naive().succ_opt())
         .and_then(|day| day.and_hms_opt(0, 0, 0))
         .and_then(|midnight| midnight.and_local_timezone(chrono::Local).earliest())

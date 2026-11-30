@@ -104,7 +104,8 @@ impl EventBlock {
         let text = gtk::Box::new(gtk::Orientation::Vertical, 0);
         // A whole-day out of office comes as midnight to midnight and
         // sits with the all-day entries, where "00:00" says nothing.
-        let whole_days = event.all_day || super::layout::whole_days(o.start, o.end, zone).is_some();
+        let whole_days = event.all_day
+            || mailrs_client::calendar_layout::whole_days(o.start, o.end, zone).is_some();
         let row = if whole_days {
             let row = TitleRow::new(&title, None);
             text.append(&row);
@@ -589,13 +590,13 @@ pub(super) fn description(event: &Event) -> String {
 }
 
 /// "10:00" or "10:00 AM" in `zone`'s local time, in the clock
-/// [`crate::clock_format::current`] names.
+/// [`mailrs_client::clock_format::current`] names.
 fn clock<Z: TimeZone>(at: EpochMillis, zone: &Z) -> String
 where
     Z::Offset: std::fmt::Display,
 {
     DateTime::<Utc>::from_timestamp_millis(at)
-        .map(|utc| crate::clock_format::time_text(utc.with_timezone(zone).time()))
+        .map(|utc| mailrs_client::clock_format::time_text(utc.with_timezone(zone).time()))
         .unwrap_or_default()
 }
 
@@ -671,11 +672,15 @@ where
     let title = match day {
         Some(day) => fill(
             &gettext("{title}, {day}"),
-            &[("title", &named), ("day", &super::words::day_words(day))],
+            &[
+                ("title", &named),
+                ("day", &mailrs_client::calendar_words::day_words(day)),
+            ],
         ),
         None => named,
     };
-    if o.event.all_day || super::layout::whole_days(o.start, o.end, zone).is_some() {
+    if o.event.all_day || mailrs_client::calendar_layout::whole_days(o.start, o.end, zone).is_some()
+    {
         fill(
             &gettext("{title}, all day, {calendar}"),
             &[("title", &title), ("calendar", calendar_name)],
@@ -815,7 +820,7 @@ mod tests {
     #[test]
     fn the_accessible_name_reads_the_time_and_the_calendar() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(false, None));
         let o = Occurrence {
             account_id: 1,
@@ -832,7 +837,7 @@ mod tests {
     #[test]
     fn a_block_in_a_week_names_its_day() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(false, None));
         let o = Occurrence {
             account_id: 1,
@@ -850,7 +855,7 @@ mod tests {
     #[test]
     fn an_all_day_block_in_a_week_names_its_day() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(true, None));
         let o = Occurrence {
             account_id: 1,
@@ -869,7 +874,7 @@ mod tests {
     fn an_out_of_office_block_says_what_it_is() {
         use mailrs_domain::calendar::{Decline, Kind};
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             kind: Kind::OutOfOffice(Decline::default()),
             ..event(false, None)
@@ -890,7 +895,7 @@ mod tests {
     fn a_block_titled_with_its_type_says_it_once() {
         use mailrs_domain::calendar::{Decline, Kind};
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             kind: Kind::Focus(Decline::default()),
             title: "Focus time".into(),
@@ -912,7 +917,7 @@ mod tests {
     fn a_birthday_chip_says_it_is_a_birthday() {
         use mailrs_domain::calendar::Kind;
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             kind: Kind::Birthday,
             title: "Ana".into(),
@@ -953,7 +958,7 @@ mod tests {
     #[test]
     fn an_all_day_event_reads_all_day() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(true, None));
         let o = Occurrence {
             account_id: 1,

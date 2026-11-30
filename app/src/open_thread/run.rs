@@ -113,7 +113,7 @@ pub trait Desk: Screen {
     fn images_allowed(&self, senders: &[String]) -> bool;
     fn images_always_allowed(&self) -> bool;
     /// Contact photos for these senders, as `data:` URIs.
-    fn photos(&self, senders: &[String]) -> crate::render::Photos;
+    fn photos(&self, senders: &[String]) -> mailrs_client::render::Photos;
     fn is_vip(&self, email: &str) -> bool;
     /// The invitation on the card while the card offers no Show in
     /// Calendar, which the calendar copy may since have come to hold.

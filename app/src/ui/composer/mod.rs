@@ -39,11 +39,11 @@ use crate::compose::{
     opening_identity,
 };
 use crate::core::Core;
-use crate::format::{future_date, human_size, send_later_presets};
 use crate::protection::{self, Held, Standard};
 use crate::settings::ComposeFormat;
 use crate::web::WebView;
 use mailrs_client::attachcheck::Promise;
+use mailrs_client::format::{future_date, human_size, send_later_presets};
 use mailrs_client::richtext::{BlockKind, RichBody};
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};

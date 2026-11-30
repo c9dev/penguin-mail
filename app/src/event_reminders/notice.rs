@@ -167,7 +167,7 @@ where
 {
     zone.timestamp_millis_opt(at)
         .single()
-        .map(|t| crate::clock_format::time_text(t.time()))
+        .map(|t| mailrs_client::clock_format::time_text(t.time()))
         .unwrap_or_default()
 }
 
@@ -206,7 +206,7 @@ mod tests {
 
     fn due(title: &str, start: EpochMillis, end: EpochMillis) -> Due {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             calendar: "work".into(),
             id: "review".into(),

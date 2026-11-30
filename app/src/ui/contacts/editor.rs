@@ -14,7 +14,7 @@ use mailrs_store::address_book::Contact;
 
 use super::person::{body_box, editable_members};
 use super::{Contacts, List, Pane, parts, people};
-use crate::format::account_label;
+use mailrs_client::format::account_label;
 
 /// A repeated field: one entry box per value, with Add and a remove cross.
 struct Rows {

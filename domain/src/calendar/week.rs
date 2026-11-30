@@ -1,6 +1,6 @@
 //! Which day a week starts on, and the column order that follows from
 //! it. The desktop's locale decides it by default (glibc's
-//! `first_weekday`, read in `mailrs::locale_time`), unless Preferences'
+//! `first_weekday`, read in `mailrs_client::locale_time`), unless Preferences'
 //! Week Starts On row names a fixed day instead ([`WeekStart`]); this
 //! module holds the arithmetic that reads a platform's raw answer, folds
 //! in the person's own choice, and turns a start weekday into a grid's
@@ -37,7 +37,7 @@ pub fn weekday_from_first_weekday_byte(byte: u8) -> Weekday {
 #[serde(rename_all = "kebab-case")]
 pub enum WeekStart {
     /// The locale's own first weekday, as `nl_langinfo` names it
-    /// (`mailrs::locale_time::first_weekday`, read on the platform).
+    /// (`mailrs_client::locale_time::first_weekday`, read on the platform).
     #[default]
     Automatic,
     Monday,

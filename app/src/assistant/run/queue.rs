@@ -284,7 +284,7 @@ impl<A: Accounts> Tools<A> {
         if scheduled.is_empty() {
             return Err("Those messages are in the Outbox, which tries them again on its own. Use send_now to try one now.".into());
         }
-        let when = crate::format::future_date(at, Local::now());
+        let when = mailrs_client::format::future_date(at, Local::now());
         let question = about(
             &scheduled,
             |m| &m.subject,
@@ -330,7 +330,7 @@ impl<A: Accounts> Tools<A> {
                 "thread_id": r.thread_id,
                 "subject": r.subject,
                 "returns_at": local_text(r.remind_at),
-                "returns": crate::format::future_date(r.remind_at, Local::now()),
+                "returns": mailrs_client::format::future_date(r.remind_at, Local::now()),
             })).collect::<Vec<_>>(),
         }))
     }
@@ -408,7 +408,7 @@ impl<A: Accounts> Tools<A> {
     ) -> Result<Plan<'a>, String> {
         let at = future_instant(&required(input, "at")?)?;
         let named = self.reminders_named(input).await?;
-        let when = crate::format::future_date(at, Local::now());
+        let when = mailrs_client::format::future_date(at, Local::now());
         let question = about(
             &named,
             |(_, r)| &r.subject,

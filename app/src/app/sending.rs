@@ -17,10 +17,10 @@ use mailrs_sync::{Posted, now_millis};
 
 use super::{App, Signature};
 use crate::compose::{Built, Draft, SendWhen, build, build_protected, new_message_id, off_thread};
-use crate::format::future_date;
 use crate::protection::{self, Addressees, Standard};
 use crate::ui::window::Notice;
 use crate::unsubscribe::RequestSent;
+use mailrs_client::format::future_date;
 use mailrs_domain::translate::{fill, gettext};
 
 /// How often the scheduler looks for messages that are due.

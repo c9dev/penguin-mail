@@ -29,8 +29,8 @@ use super::draft;
 use super::kinds;
 use super::shown::{self, Refocus};
 use super::tint;
-use super::words;
 use crate::ui::safe_popover::{PopoverResult, safe_popup};
+use mailrs_client::calendar_words as words;
 
 /// Guests past this many collapse behind "Show all", so a meeting of
 /// forty does not fill the popover.

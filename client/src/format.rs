@@ -179,12 +179,12 @@ fn later_presets(now: DateTime<Local>) -> Vec<(String, EpochMillis)> {
 }
 
 /// When an event runs, in the reader's own time zone, in the words the
-/// calendar's event popover uses ([`crate::ui::calendar::words::span_words`])
+/// calendar's event popover uses ([`crate::calendar_words::span_words`])
 /// so an invitation card and the event agree: "Tuesday, 9 June 2026 ·
 /// 15:00–16:00", "Tuesday, 14 July 2026 · All day", or "Tuesday 14 –
 /// Thursday 16 July". The day is a [`long_date`], which names the year.
 pub fn event_when(when: &When, now: DateTime<Local>) -> String {
-    use crate::ui::calendar::words;
+    use crate::calendar_words as words;
     match when {
         When::Days { first, last } if first == last => fill(
             &gettext("{date} · All day"),

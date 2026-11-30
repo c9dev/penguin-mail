@@ -29,7 +29,7 @@ impl OpenThread {
             .filter(|(_, body)| {
                 body.html
                     .as_deref()
-                    .is_some_and(crate::compose::names_a_cid)
+                    .is_some_and(mailrs_mime::html::names_a_cid)
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
             .collect()

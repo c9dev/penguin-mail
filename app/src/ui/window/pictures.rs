@@ -79,7 +79,7 @@ pub(super) fn inline_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Pictur
         if !body
             .html
             .as_deref()
-            .is_some_and(crate::compose::names_a_cid)
+            .is_some_and(mailrs_mime::html::names_a_cid)
         {
             continue;
         }
@@ -113,7 +113,7 @@ pub(super) fn thumbnails_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Pi
             };
             if !attachment.mime_type.starts_with("image/")
                 || attachment.size > THUMBNAIL_LIMIT
-                || crate::render::shown_in_body(attachment, body)
+                || mailrs_client::render::shown_in_body(attachment, body)
                 || wanted.iter().any(|w| &w.attachment_id == attachment_id)
             {
                 continue;

@@ -24,12 +24,13 @@ use mail_builder::headers::raw::Raw;
 use mail_builder::mime::MimePart;
 use mailrs_domain::{AccountId, Address, EpochMillis, MessageBody, MessageMeta};
 use mailrs_mime::address::parse_address_list_keeping_invalid;
+use mailrs_mime::html::refers_to_cid;
 use pulldown_cmark::{Event, Options, Parser, html};
 use serde::{Deserialize, Serialize};
 
-use crate::format::full_date;
 use crate::protection::Standard;
 use mailrs_client::attachcheck::{self, Promise};
+use mailrs_client::format::full_date;
 use mailrs_client::richtext::{self, Block, RichBody};
 use mailrs_domain::translate::{fill, gettext};
 
@@ -518,51 +519,6 @@ fn header_of(text: &str, name: &str) -> String {
         .unwrap_or("")
         .trim()
         .to_string()
-}
-
-/// Whether `html` names an inline image at all: a quick look before
-/// anyone goes through the attachments. A scheme reads the same in any
-/// case, so `CID:` counts as `cid:` does.
-pub fn names_a_cid(html: &str) -> bool {
-    html.as_bytes()
-        .windows(SCHEME.len())
-        .any(|at| at.eq_ignore_ascii_case(SCHEME))
-}
-
-/// The scheme an HTML body names an inline image by.
-const SCHEME: &[u8] = b"cid:";
-
-/// Whether `html` points at the inline image `cid` from one of its tags,
-/// such as an image's `src` or a cell's `background`. The whole id has to
-/// match, because `cid:logo` and `cid:logo2` name two different images.
-/// Text that mentions the id, and a comment, point at nothing. The scheme
-/// may come in any case; the id is the sender's and keeps its own.
-pub fn refers_to_cid(html: &str, cid: &str) -> bool {
-    let names = |value: &str| {
-        let bytes = value.as_bytes();
-        (0..bytes.len()).any(|at| {
-            let Some(after) = bytes[at..]
-                .get(..SCHEME.len())
-                .filter(|scheme| scheme.eq_ignore_ascii_case(SCHEME))
-                // The scheme is ASCII, so the id starts on a character.
-                .and_then(|_| value[at + SCHEME.len()..].strip_prefix(cid))
-            else {
-                return false;
-            };
-            after.chars().next().is_none_or(|c| {
-                !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_' | '.' | '@' | '+')
-            })
-        })
-    };
-    let mut found = false;
-    mailrs_mime::html::walk(html, |piece| {
-        if let mailrs_mime::html::Piece::Tag(tag) = piece
-            && !found
-        {
-            found = tag.values().any(names);
-        }
-    });
-    found
 }
 
 /// A file of the message a forward carries, with the bytes fetched for it.
@@ -3298,24 +3254,6 @@ mod tests {
                 "{html}"
             );
         }
-    }
-
-    #[test]
-    fn only_a_tag_refers_to_an_inline_image() {
-        assert!(refers_to_cid(r#"<img alt="a > b" src="cid:logo">"#, "logo"));
-        assert!(!refers_to_cid(r#"<img src="cid:logo2">"#, "logo"));
-        // Words about the image, and markup nobody will render, are not it.
-        assert!(!refers_to_cid("<p>see cid:logo above</p>", "logo"));
-        assert!(!refers_to_cid(r#"<!-- <img src="cid:logo"> -->"#, "logo"));
-    }
-
-    #[test]
-    fn the_scheme_of_an_inline_image_reads_in_any_case() {
-        assert!(refers_to_cid(r#"<img src="CID:logo">"#, "logo"));
-        assert!(refers_to_cid(r#"<td background="Cid:logo">"#, "logo"));
-        assert!(!refers_to_cid(r#"<img src="CID:logo2">"#, "logo"));
-        // The id itself is the sender's, and keeps its case.
-        assert!(!refers_to_cid(r#"<img src="cid:LOGO">"#, "logo"));
     }
 
     #[test]

@@ -146,7 +146,7 @@ pub fn first_weekday() -> Weekday {
 /// Fixes the weekday [`first_weekday`] gives on this thread, as a test
 /// does to see a range built on a known week start rather than whatever
 /// this machine's own locale happens to name.
-#[cfg(test)]
+#[cfg(any(test, feature = "fake"))]
 pub fn set_first_weekday_for_test(day: Weekday) {
     FIRST_WEEKDAY.with(|cell| cell.set(Some(day)));
 }
@@ -170,9 +170,9 @@ pub fn week_start_weekday() -> Weekday {
 }
 
 /// Whether the system locale's own clock spells the hour in twelve-hour
-/// form, for `mailrs::clock_format` to fall back to where GNOME's
-/// `clock-format` key does not apply: no schema, or a desktop that is not
-/// GNOME and has not set it.
+/// form, for [`crate::clock_format`] to fall back to where the desktop
+/// names no clock of its own: the frontend reads none, or the key does not
+/// apply there.
 pub fn prefers_12_hour() -> bool {
     PREFERS_12_HOUR.with(|cell| {
         cell.get().unwrap_or_else(|| {
@@ -185,7 +185,7 @@ pub fn prefers_12_hour() -> bool {
 
 /// Fixes what [`prefers_12_hour`] answers on this thread, as a test does
 /// to check one clock's words rather than this machine's own.
-#[cfg(test)]
+#[cfg(any(test, feature = "fake"))]
 pub fn set_prefers_12_hour_for_test(prefers: bool) {
     PREFERS_12_HOUR.with(|cell| cell.set(Some(prefers)));
 }

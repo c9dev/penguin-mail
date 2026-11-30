@@ -2790,8 +2790,10 @@ version = "1.0.12"
 dependencies = [
  "ammonia",
  "chrono",
+ "chrono-tz",
  "gettext-rs",
  "mailrs-domain",
+ "mailrs-gmail",
  "mailrs-mime",
  "psl",
  "pulldown-cmark",
@@ -2800,6 +2802,7 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+ "windows",
 ]
 
 [[package]]
