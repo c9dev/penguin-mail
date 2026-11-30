@@ -18,6 +18,7 @@ use mailrs_domain::{AccountId, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
 use super::thread_row::{Avatar, OpenMenu, ThreadRow};
+use crate::logos::Logos;
 use crate::photos::ContactPhotos;
 use mailrs_client::diff::splice;
 use mailrs_domain::translate::gettext;
@@ -104,6 +105,8 @@ pub struct ThreadList {
     /// Contact photos, read as rows ask for them. None, or none on disk
     /// while contacts are off, and rows show no face at all.
     photos: Rc<RefCell<Option<Rc<ContactPhotos>>>>,
+    /// Sender logos, drawn where a contact has no photo.
+    logos: Rc<RefCell<Option<Rc<Logos>>>>,
     /// The row widgets the list made, which it recycles as it scrolls.
     made: Rc<RefCell<Vec<glib::WeakRef<ThreadRow>>>>,
     /// Draws one row for the item it holds.
@@ -201,6 +204,8 @@ impl ThreadList {
         let starred_people = Rc::clone(&vips);
         let photos: Rc<RefCell<Option<Rc<ContactPhotos>>>> = Rc::default();
         let faces = Rc::clone(&photos);
+        let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
+        let row_logos = Rc::clone(&logos);
         let bind: Rc<dyn Fn(&gtk::ListItem)> = Rc::new(move |item| {
             let (Some(row), Some(object)) = (
                 item.child().and_downcast::<ThreadRow>(),
@@ -215,11 +220,18 @@ impl ThreadList {
             let vip = starred_people.borrow().contains(&sender);
             let (lines, density, bold, bold_senders, show_avatars, show_protection) =
                 row_appearance.get();
+            let logos = row_logos.borrow().clone().filter(|logos| logos.enabled());
             let faces = faces
                 .borrow()
                 .clone()
-                .filter(|faces| show_avatars && faces.any());
+                .filter(|faces| show_avatars && (faces.any() || logos.is_some()));
             let photo = faces.as_ref().and_then(|faces| faces.texture(&sender));
+            // No contact photo: the sender's logo, when this message passed
+            // DMARC.
+            let photo = photo.or_else(|| {
+                faces.as_ref()?;
+                logos.as_ref()?.texture(&sender, crate::logos::passed(thread.security))
+            });
             let avatar = match (&faces, &photo) {
                 (None, _) => Avatar::Hidden,
                 (Some(_), Some(photo)) => Avatar::Photo(photo),
@@ -448,6 +460,7 @@ impl ThreadList {
             day: Cell::new(chrono::Local::now().date_naive()),
             vips,
             photos,
+            logos,
             made,
             bind,
             muted: Cell::new(false),
@@ -612,6 +625,27 @@ impl ThreadList {
             None => false,
         });
         *self.photos.borrow_mut() = Some(photos);
+        self.rebind();
+    }
+
+    /// Hands the list the sender logos its rows show where a contact has
+    /// no photo. A logo not read yet arrives later, and only the rows of
+    /// that domain are drawn again.
+    pub fn set_logos(self: &Rc<Self>, logos: Rc<Logos>) {
+        let list = Rc::downgrade(self);
+        logos.on_texture(move |domains| match list.upgrade() {
+            Some(list) => {
+                list.redraw_made(|thread| {
+                    let person = super::thread_row::person(thread).1;
+                    domains.iter().any(|d| {
+                        mailrs_domain::booking::registrable(person).as_deref() == Some(d)
+                    })
+                });
+                true
+            }
+            None => false,
+        });
+        *self.logos.borrow_mut() = Some(logos);
         self.rebind();
     }
 

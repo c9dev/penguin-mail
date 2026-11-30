@@ -37,6 +37,7 @@ pub enum Change {
     BoldUnread(bool),
     BoldSenders(bool),
     ShowAvatars(bool),
+    ShowLogos(bool),
     ShowProtection(bool),
     Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
@@ -337,6 +338,7 @@ impl Change {
             Change::BoldUnread(on) => settings.bold_unread = on,
             Change::BoldSenders(on) => settings.bold_senders = on,
             Change::ShowAvatars(on) => settings.show_avatars = on,
+            Change::ShowLogos(on) => settings.show_logos = on,
             Change::ShowProtection(on) => settings.show_protection = on,
             Change::Toolbar(slots) => {
                 settings.toolbar = slots.map(|s| crate::ui::toolbar::layout(Some(&s)))
@@ -726,6 +728,7 @@ settable! {
         BoldUnread => bold_unread,
         BoldSenders => bold_senders,
         ShowAvatars => show_avatars,
+        ShowLogos => show_logos,
         ShowProtection => show_protection,
         SoftwareRendering => software_rendering,
         ColorScheme => color_scheme,
@@ -1011,6 +1014,7 @@ impl Effects {
             bold_unread,
             bold_senders,
             show_avatars,
+            show_logos,
             show_protection,
             toolbar,
             sidebar,
@@ -1186,6 +1190,7 @@ impl Effects {
                         || *bold_unread != before.bold_unread
                         || *bold_senders != before.bold_senders
                         || *show_avatars != before.show_avatars
+                        || *show_logos != before.show_logos
                         || *show_protection != before.show_protection
                 }
                 Effect::Shortcuts => {
@@ -1327,6 +1332,7 @@ mod tests {
         for change in [
             Change::BoldSenders(true),
             Change::ShowAvatars(false),
+            Change::ShowLogos(false),
             Change::ShowProtection(true),
         ] {
             let mut after = before.clone();

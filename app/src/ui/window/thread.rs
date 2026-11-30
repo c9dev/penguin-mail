@@ -6,7 +6,7 @@
 //! The same [`Ports`] stand behind the engine run, in `pgp.rs`: both runs
 //! read one view and ask the same question of it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
@@ -189,10 +189,14 @@ impl Desk for Ports {
         })
     }
 
-    fn photos(&self, senders: &[String]) -> mailrs_client::render::Photos {
+    fn photos(
+        &self,
+        senders: &[String],
+        checked: &HashSet<String>,
+    ) -> mailrs_client::render::Photos {
         self.window()
             .and_then(|window| window.app.upgrade())
-            .map(|app| app.sender_photos(senders.iter().cloned()))
+            .map(|app| app.sender_photos(senders.iter().cloned(), checked))
             .unwrap_or_default()
     }
 
@@ -286,6 +290,20 @@ impl Effects for Ports {
                 .await
                 .map(|_| ())
                 .map_err(|err| err.to_string())
+        })
+    }
+
+    fn checked_senders(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+    ) -> Answer<'_, HashSet<String>> {
+        Box::pin(async move {
+            self.core
+                .read(move |c| mailrs_store::bodies::thread_security(c, account_id, &thread_id))
+                .await
+                .map(crate::logos::checked_senders)
+                .unwrap_or_default()
         })
     }
 

@@ -2306,6 +2306,17 @@ fn contact_photo_dir(demo: bool, data_dir: &std::path::Path) -> PathBuf {
         .join("contact-photos")
 }
 
+/// Where sender logos are kept: the cache directory, since a lookup finds
+/// them again. The demo's sit in its own folder.
+pub fn logo_dir(demo_folder: Option<&std::path::Path>) -> PathBuf {
+    match demo_folder {
+        Some(folder) => folder.join("sender-logos"),
+        None => gtk::glib::user_cache_dir()
+            .join(mailrs_sync::config::DIR_NAME)
+            .join("sender-logos"),
+    }
+}
+
 /// What connecting an account at startup needs: the store, the settings,
 /// the build's clients and the secrets, or the demo's sample servers.
 struct Reach {
