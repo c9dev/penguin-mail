@@ -32,6 +32,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Moving mail on an IMAP account offers the folders the sidebar shows, and its search finds every other folder on the server.
 - Drag a recipient from To, Cc or Bcc onto one of the other rows to move them there, or press the Menu key on a chip and choose Move to To, Cc or Bcc.
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
+- A Join button appears for a video call link in an event's place or notes, and on an invitation card, for Google Meet, Microsoft Teams, Zoom, Jitsi, Webex and Whereby, and names the service. Only `https` links to those services count.
 
 ### Improved
 

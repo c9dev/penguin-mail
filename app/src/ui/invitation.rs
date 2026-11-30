@@ -194,6 +194,10 @@ pub struct EventCard {
     /// Show in Calendar. It takes Add to Calendar's place once the event
     /// is known to be on a calendar the app shows.
     show_in_calendar: gtk::Button,
+    /// Join, for an invitation whose place or notes hold a known meeting
+    /// link, with the link it opens.
+    join: gtk::Button,
+    join_link: RefCell<Option<String>>,
     /// The menu beside No: Add a Note, and the other times to ask the
     /// organizer for. The approved card shows only Yes, Maybe and No, so
     /// the rest waits one step deeper.
@@ -234,6 +238,19 @@ pub struct EventCard {
 /// until an answer exists.
 fn dashed(this: bool, answer: Option<Answer>) -> bool {
     this && answer.is_none()
+}
+
+/// The link Join opens, from the invitation's own place and notes. A call
+/// that was called off has nothing to join.
+fn join_link(event: &Invitation) -> Option<String> {
+    if event.cancelled() {
+        return None;
+    }
+    words::meeting_link(
+        None,
+        event.location.as_deref().unwrap_or_default(),
+        event.description.as_deref().unwrap_or_default(),
+    )
 }
 
 /// The answers in the order the card offers them.
@@ -441,6 +458,10 @@ impl EventCard {
             .visible(false)
             .build();
         name(&show_in_calendar, &gettext("Show in Calendar"));
+        let join = gtk::Button::builder()
+            .css_classes(["invitation-pill"])
+            .visible(false)
+            .build();
         // The answers keep the left edge and the rest keep the right, on
         // one line while the card has room. In a narrow reading pane the
         // right group moves under the answers, and wraps again inside
@@ -453,6 +474,7 @@ impl EventCard {
             .line_spacing(8)
             .build();
         right.append(&picker);
+        right.append(&join);
         right.append(&show_in_calendar);
         right.append(&add);
         let actions = adw::WrapBox::builder()
@@ -579,6 +601,8 @@ impl EventCard {
             events,
             picks: RefCell::new(Vec::new()),
             show_in_calendar,
+            join,
+            join_link: RefCell::new(None),
             more,
             propose,
             proposals,
@@ -633,9 +657,24 @@ impl EventCard {
         let act = Rc::clone(&on_action);
         grant.connect_clicked(move |_| act(Action::GrantAccess));
 
+        let weak_join = Rc::downgrade(&card);
         let act = Rc::clone(&on_action);
         card.show_in_calendar
             .connect_clicked(move |_| act(Action::ShowInCalendar));
+        card.join.connect_clicked(move |button| {
+            let Some(card) = weak_join.upgrade() else {
+                return;
+            };
+            let link = card.join_link.borrow().clone();
+            if let Some(link) = link {
+                let window = button.root().and_downcast::<gtk::Window>();
+                gtk::UriLauncher::new(&link).launch(
+                    window.as_ref(),
+                    gtk::gio::Cancellable::NONE,
+                    |_| {},
+                );
+            }
+        });
         let weak = Rc::downgrade(&card);
         card.add.connect_clicked(move |_| {
             if let Some(card) = weak.upgrade() {
@@ -826,6 +865,16 @@ impl EventCard {
             showing.clone()
         };
         self.place_calendar_button(&updated);
+    }
+
+    fn place_join(&self, event: &Invitation) {
+        let link = join_link(event);
+        if let Some(link) = &link {
+            self.join.set_label(&words::join_words(link));
+            name(&self.join, &words::join_words(link));
+        }
+        self.join.set_visible(link.is_some());
+        self.join_link.replace(link);
     }
 
     fn place_calendar_button(&self, showing: &Showing) {
@@ -1075,6 +1124,7 @@ impl EventCard {
             .set_visible(answerable && event.occurrence.is_some());
         self.fill_proposals(showing, answerable);
         self.place_calendar_button(showing);
+        self.place_join(event);
         self.mark(showing.answer);
         self.widget.set_visible(true);
     }
@@ -1547,6 +1597,27 @@ mod tests {
             me: vec!["me@example.com".to_string()],
             on_calendar: None,
         }
+    }
+
+    #[test]
+    fn join_comes_from_the_invitations_place_or_notes_and_not_from_a_cancelled_one() {
+        let on_zoom = showing(
+            "REQUEST",
+            &["DESCRIPTION:Dial in at https://us02web.zoom.us/j/123?pwd=ab\\, then wait"],
+        );
+        assert_eq!(
+            join_link(&on_zoom.invitation).as_deref(),
+            Some("https://us02web.zoom.us/j/123?pwd=ab")
+        );
+        let in_place = showing("REQUEST", &["LOCATION:https://meet.jit.si/Standup"]);
+        assert_eq!(
+            join_link(&in_place.invitation).as_deref(),
+            Some("https://meet.jit.si/Standup")
+        );
+        let plain = showing("REQUEST", &["LOCATION:Room 2.04"]);
+        assert_eq!(join_link(&plain.invitation), None);
+        let cancelled = showing("CANCEL", &["LOCATION:https://meet.jit.si/Standup"]);
+        assert_eq!(join_link(&cancelled.invitation), None);
     }
 
     #[test]
