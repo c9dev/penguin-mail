@@ -91,7 +91,20 @@ pub enum RealNetError {
 pub struct RealNet {
     resolver: TokioResolver,
     http: reqwest::Client,
+    /// Follows no redirect, for [`Net::locate`], which reads them itself.
+    locator: reqwest::Client,
     tls: TlsConnector,
+}
+
+/// The most `/.well-known` redirects [`Net::locate`] follows.
+const WELL_KNOWN_HOPS: usize = 3;
+
+/// Where a redirect from `from` to `location` goes, when it is a web
+/// address over HTTPS.
+fn redirect_target(from: &url::Url, location: &str) -> Option<url::Url> {
+    from.join(location)
+        .ok()
+        .filter(|target| target.scheme() == "https")
 }
 
 impl RealNet {
@@ -117,9 +130,17 @@ impl RealNet {
             .with_safe_default_protocol_versions()?
             .with_platform_verifier()?
             .with_no_client_auth();
+        let locator = reqwest::Client::builder()
+            .https_only(true)
+            .redirect(reqwest::redirect::Policy::none())
+            .referer(false)
+            .timeout(REQUEST_LIMIT)
+            .user_agent(concat!("Penguin Mail/", env!("CARGO_PKG_VERSION")))
+            .build()?;
         Ok(RealNet {
             resolver,
             http,
+            locator,
             tls: TlsConnector::from(Arc::new(config)),
         })
     }
@@ -192,10 +213,31 @@ impl Net for RealNet {
             .collect()
     }
 
+    /// Follows a redirect to another `/.well-known` address, and stops at
+    /// the first one that goes anywhere else: that is the service, and a
+    /// redirect past it may lead to a web page.
     async fn locate(&self, url: &str) -> Option<String> {
-        let response = self.http.get(url).send().await.ok()?;
-        let status = response.status().as_u16();
-        (status != 404 && status != 410 && status < 500).then(|| response.url().to_string())
+        let mut at = url::Url::parse(url).ok()?;
+        for _ in 0..WELL_KNOWN_HOPS {
+            let response = self.locator.get(at.clone()).send().await.ok()?;
+            let status = response.status();
+            let next = status
+                .is_redirection()
+                .then(|| response.headers().get(reqwest::header::LOCATION))
+                .flatten()
+                .and_then(|location| location.to_str().ok())
+                .and_then(|location| redirect_target(&at, location));
+            if let Some(next) = next {
+                if !next.path().starts_with("/.well-known/") {
+                    return Some(next.to_string());
+                }
+                at = next;
+                continue;
+            }
+            let code = status.as_u16();
+            return (code != 404 && code != 410 && code < 500).then(|| at.to_string());
+        }
+        None
     }
 
     async fn get(&self, url: &str) -> Option<String> {
@@ -359,6 +401,18 @@ mod tests {
     fn a_probe_connects_to_the_name_from_the_root() {
         assert_eq!(rooted("imap.example.org"), "imap.example.org.");
         assert_eq!(rooted("imap.example.org."), "imap.example.org.");
+    }
+
+    #[test]
+    fn a_redirect_goes_where_it_says_over_https_only() {
+        let from = url::Url::parse("https://example.org/.well-known/caldav").unwrap();
+        let go = |to| redirect_target(&from, to).map(|u| u.to_string());
+        assert_eq!(go("/dav/").as_deref(), Some("https://example.org/dav/"));
+        assert_eq!(
+            go("https://dav.example.org/x").as_deref(),
+            Some("https://dav.example.org/x")
+        );
+        assert_eq!(go("http://example.org/dav/"), None);
     }
 
     #[test]
