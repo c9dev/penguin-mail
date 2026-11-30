@@ -37,6 +37,7 @@ pub enum Change {
     BoldUnread(bool),
     BoldSenders(bool),
     ShowAvatars(bool),
+    ShowProtection(bool),
     Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
@@ -336,6 +337,7 @@ impl Change {
             Change::BoldUnread(on) => settings.bold_unread = on,
             Change::BoldSenders(on) => settings.bold_senders = on,
             Change::ShowAvatars(on) => settings.show_avatars = on,
+            Change::ShowProtection(on) => settings.show_protection = on,
             Change::Toolbar(slots) => {
                 settings.toolbar = slots.map(|s| crate::ui::toolbar::layout(Some(&s)))
             }
@@ -724,6 +726,7 @@ settable! {
         BoldUnread => bold_unread,
         BoldSenders => bold_senders,
         ShowAvatars => show_avatars,
+        ShowProtection => show_protection,
         SoftwareRendering => software_rendering,
         ColorScheme => color_scheme,
         Notifications => notifications,
@@ -1008,6 +1011,7 @@ impl Effects {
             bold_unread,
             bold_senders,
             show_avatars,
+            show_protection,
             toolbar,
             sidebar,
             software_rendering,
@@ -1182,6 +1186,7 @@ impl Effects {
                         || *bold_unread != before.bold_unread
                         || *bold_senders != before.bold_senders
                         || *show_avatars != before.show_avatars
+                        || *show_protection != before.show_protection
                 }
                 Effect::Shortcuts => {
                     *shortcut_preset != before.shortcut_preset || *shortcuts != before.shortcuts
@@ -1319,7 +1324,11 @@ mod tests {
         use super::{Change, Effect, Effects};
         use crate::settings::Settings;
         let before = Settings::default();
-        for change in [Change::BoldSenders(true), Change::ShowAvatars(false)] {
+        for change in [
+            Change::BoldSenders(true),
+            Change::ShowAvatars(false),
+            Change::ShowProtection(true),
+        ] {
             let mut after = before.clone();
             change.apply_to(&mut after);
             let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();

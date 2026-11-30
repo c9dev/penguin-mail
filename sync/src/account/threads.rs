@@ -3,6 +3,8 @@
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, PoisonError};
 
+use mailrs_domain::booking::Receiver;
+use mailrs_domain::security::assess;
 use mailrs_domain::{MessageBody, MessageMeta};
 use mailrs_store::messages::Change;
 use mailrs_store::{accounts, bodies, messages};
@@ -434,6 +436,22 @@ impl AccountSync {
                 match prefetched {
                     true => bodies::put_prefetched_body(c, account_id, &key, &stored, now)?,
                     false => bodies::put_body(c, account_id, &key, &stored, now)?,
+                }
+                // Judged here, where the account's own server is known.
+                if let (Some(account), Some(meta)) = (
+                    accounts::account(c, account_id)?,
+                    messages::by_ids(c, account_id, std::slice::from_ref(&key))?
+                        .into_iter()
+                        .next(),
+                ) {
+                    let host = super::bookings::receiving_host(c, &account)?;
+                    let from = meta.from.as_ref().map_or("", |a| a.email.as_str());
+                    let receiver = Receiver {
+                        provider: account.provider,
+                        host: host.as_deref(),
+                    };
+                    let security = assess(&receiver, from, &stored.provenance);
+                    bodies::set_security(c, account_id, &key, security)?;
                 }
                 if sweep {
                     bodies::evict_bodies(c, cap)?;

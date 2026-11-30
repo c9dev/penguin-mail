@@ -38,6 +38,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
 - Give a CalDAV or CardDAV server you typed for an IMAP, POP3 or JMAP account its own user name and password, for servers such as Infomaniak's whose login differs from the mail login. Empty fields keep the account's login, and the password stays in the keyring. A calendar-only account can hold a CardDAV address book the same way: Edit beside Contacts (CardDAV) URL in its Preferences row.
 - A Join button appears for a video call link in an event's place or notes, and on an invitation card, for Google Meet, Microsoft Teams, Zoom, Jitsi, Webex and Whereby, and names the service. Only `https` links to those services count.
+- Show Security Marks in Preferences puts a lock or seal beside a conversation in the message list when its message arrived encrypted or signed with S/MIME or OpenPGP, and a shield that sums what your mail server checked: TLS, DKIM, SPF and DMARC. Hover the shield, or let a screen reader read it, for each check and its result; one the server did not report shows as unknown. It is off by default, and a message shows its marks once it has been opened or downloaded.
 
 ### Improved
 

@@ -7,8 +7,9 @@
 use std::collections::{HashMap, HashSet};
 
 use mailrs_domain::mailbox::keyword::{FLAGGED, MUTED};
+use mailrs_domain::security::Security;
 use mailrs_domain::{
-    AccountId, Category, FlagColor, ListSort, MailSet, Role, SortBy, ThreadSummary,
+    AccountId, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy, ThreadSummary,
 };
 
 use rusqlite::types::Value;
@@ -1049,7 +1050,11 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                         FROM messages bm CROSS JOIN booking_messages x \
                              ON x.account_id = bm.account_id AND x.message_id = bm.id \
                              CROSS JOIN bookings b ON b.id = x.booking_id \
-                        WHERE bm.account_id = t.account_id AND bm.thread_id = t.id AND b.hidden = 0)";
+                        WHERE bm.account_id = t.account_id AND bm.thread_id = t.id AND b.hidden = 0), \
+                       (SELECT sm.protection FROM messages sm WHERE sm.account_id = t.account_id \
+                        AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1), \
+                       (SELECT sm.security FROM messages sm WHERE sm.account_id = t.account_id \
+                        AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1)";
 
 fn flag_color(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<FlagColor>> {
     Ok(row
@@ -1079,10 +1084,22 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
             .get::<_, Option<String>>(15)?
             .as_deref()
             .and_then(crate::bookings::brief_of),
+        protection: protection(row, 16)?,
+        security: security(row, 17)?,
         scheduled: false,
         held: false,
         recipient: None,
     })
+}
+
+fn security(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Security>> {
+    Ok(row.get::<_, Option<u8>>(index)?.map(Security::from_bits))
+}
+
+fn protection(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Protection>> {
+    Ok(row
+        .get::<_, Option<String>>(index)?
+        .and_then(|stored| stored.parse().ok()))
 }
 
 pub fn get_thread(
@@ -1136,7 +1153,13 @@ pub fn decorate_rows(
                 let row = row?;
                 decorated.insert(
                     row.message_id.unwrap_or(row.id),
-                    (row.flag_color, row.invitation, row.booking),
+                    (
+                        row.flag_color,
+                        row.invitation,
+                        row.booking,
+                        row.protection,
+                        row.security,
+                    ),
                 );
             }
         }
@@ -1144,12 +1167,14 @@ pub fn decorate_rows(
             .iter_mut()
             .filter(|r| r.account_id == account_id && r.message_id.is_some() == messages)
         {
-            if let Some((color, invitation, booking)) =
+            if let Some((color, invitation, booking, protection, security)) =
                 decorated.get(row.message_id.as_ref().unwrap_or(&row.id))
             {
                 row.flag_color = *color;
                 row.invitation = *invitation;
                 row.booking = booking.clone();
+                row.protection = *protection;
+                row.security = *security;
             }
         }
     }
@@ -1255,10 +1280,11 @@ const MESSAGE_COLUMNS: &str = "m.account_id, m.thread_id, m.id, m.date, m.subjec
              AND z.keyword = '$muted'), \
      EXISTS (SELECT 1 FROM invitations i WHERE i.account_id = m.account_id \
              AND i.message_id = m.id AND i.cancelled = 0), \
-     NULL, \
+     m.protection, \
      (SELECT substr(MAX(printf('%020d', b.version_at) || b.brief), 21) \
       FROM booking_messages x CROSS JOIN bookings b ON b.id = x.booking_id \
-      WHERE x.account_id = m.account_id AND x.message_id = m.id AND b.hidden = 0)";
+      WHERE x.account_id = m.account_id AND x.message_id = m.id AND b.hidden = 0), \
+     m.security";
 
 fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
     Ok(ThreadSummary {
@@ -1278,6 +1304,8 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
+        protection: protection(row, 14)?,
+        security: security(row, 16)?,
         booking: row
             .get::<_, Option<String>>(15)?
             .as_deref()

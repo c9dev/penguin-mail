@@ -1,5 +1,6 @@
 //! Message bodies, cached separately from metadata and evicted least recently read first.
 
+use mailrs_domain::security::Security;
 use mailrs_domain::{AccountId, Attachment, EpochMillis, MessageBody, Protection};
 use rusqlite::{Connection, OptionalExtension, params};
 
@@ -14,6 +15,31 @@ pub fn put_body(
     now: EpochMillis,
 ) -> Result<()> {
     put_body_at(conn, account_id, message_id, body, now, now)
+}
+
+/// Keeps what the headers said about a message's transport and sender on
+/// the message itself, so evicting its body does not lose it. What this
+/// reading leaves unknown keeps the answer an earlier one gave.
+pub fn set_security(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+    security: Security,
+) -> Result<()> {
+    let earlier: Option<u8> = conn
+        .query_row(
+            "SELECT security FROM messages WHERE account_id = ?1 AND id = ?2",
+            params![account_id, message_id],
+            |row| row.get(0),
+        )
+        .optional()?
+        .flatten();
+    let merged = security.or(earlier.map_or_else(Security::default, Security::from_bits));
+    conn.execute(
+        "UPDATE messages SET security = ?3 WHERE account_id = ?1 AND id = ?2",
+        params![account_id, message_id, merged.to_bits()],
+    )?;
+    Ok(())
 }
 
 /// Stores a body fetched ahead of a read. It starts behind every body a
@@ -68,6 +94,14 @@ fn put_body_at(
                 .flatten(),
             body.receipt_to,
             body.read_report.as_ref().and_then(|r| serde_json::to_string(r).ok())
+        ],
+    )?;
+    conn.execute(
+        "UPDATE messages SET protection = ?3 WHERE account_id = ?1 AND id = ?2",
+        params![
+            account_id,
+            message_id,
+            body.protection.map(Protection::as_str)
         ],
     )?;
     conn.execute(

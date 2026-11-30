@@ -41,10 +41,10 @@ fn migrations_run_once_and_record_the_version() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 74);
+    assert_eq!(schema_version(&conn).unwrap(), 75);
     drop(conn);
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 74);
+    assert_eq!(schema_version(&conn).unwrap(), 75);
 }
 
 #[test]
@@ -446,6 +446,12 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
     c.execute(
         "INSERT INTO contact_books VALUES (?1, 'old-token', 123)",
         [account],
+    )
+    .unwrap();
+    // Going back to version 70 runs migration 75 again, which adds columns
+    // that ALTER TABLE cannot add twice, so the store is put as it was.
+    c.execute_batch(
+        "ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security",
     )
     .unwrap();
     c.pragma_update(None, "user_version", 70).unwrap();

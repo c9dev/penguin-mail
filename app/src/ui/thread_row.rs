@@ -7,7 +7,9 @@ use chrono::Local;
 use gtk::gdk;
 use gtk::subclass::prelude::*;
 use gtk::{glib, pango};
-use mailrs_domain::{FlagColor, ThreadSummary};
+use mailrs_domain::{FlagColor, Protection, ThreadSummary};
+
+use super::security_marks::{self, protection_word};
 
 use mailrs_client::booking_words;
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
@@ -57,6 +59,15 @@ mod imp {
         /// The calendar mark beside the subject, on while an open message
         /// of the thread carried a live invitation.
         pub invite: OnceCell<gtk::Image>,
+        /// The lock or seal beside the calendar mark, for a thread whose
+        /// message arrived encrypted or signed. Shown only while the
+        /// Show Security Marks setting is on.
+        pub secure: OnceCell<gtk::Image>,
+        /// The shield after it: what the sender checks add up to.
+        pub auth: OnceCell<gtk::Image>,
+        /// Whether the setting was on at the last bind, so the words a
+        /// screen reader says change with the mark.
+        pub secure_on: std::cell::Cell<bool>,
         /// The mark of a booking beside the subject: a bed, a plane, a
         /// parcel. It takes the invitation mark's place.
         pub booking: OnceCell<gtk::Image>,
@@ -184,6 +195,12 @@ mod imp {
             let invite = marker("x-office-calendar-symbolic");
             invite.add_css_class("invite");
             invite.set_tooltip_text(Some(&gettext("Invitation")));
+            let secure = marker("penguin-mail-lock-symbolic");
+            secure.add_css_class("secure");
+            secure.set_visible(false);
+            let auth = marker("penguin-mail-shield-symbolic");
+            auth.add_css_class("auth");
+            auth.set_visible(false);
             let booking = marker("penguin-mail-plane-symbolic");
             booking.add_css_class("booking");
             booking.set_visible(false);
@@ -193,6 +210,8 @@ mod imp {
                 .build();
             middle.append(&subject);
             middle.append(&invite);
+            middle.append(&secure);
+            middle.append(&auth);
             middle.append(&booking);
             middle.append(&count);
 
@@ -234,6 +253,8 @@ mod imp {
             let _ = self.date.set(date);
             let _ = self.subject.set(subject);
             let _ = self.invite.set(invite);
+            let _ = self.secure.set(secure);
+            let _ = self.auth.set(auth);
             let _ = self.booking.set(booking);
             let _ = self.facts.set(facts);
             let _ = self.count.set(count);
@@ -370,6 +391,18 @@ fn spoken(unread: bool, invitation: bool, sender: &str, subject: &str, snippet: 
     )
 }
 
+/// `described` with the wrapper's word and the shield's summary after it
+/// while the marks are on.
+fn with_protection(described: String, thread: &ThreadSummary, on: bool) -> String {
+    if !on {
+        return described;
+    }
+    let words = protection_word(thread.protection)
+        .into_iter()
+        .chain(security_marks::level(thread).map(security_marks::summary));
+    words.fold(described, |text, word| format!("{text}, {word}"))
+}
+
 /// `described` with the booking's kind and facts ahead of it.
 fn with_booking(thread: &ThreadSummary, described: String) -> String {
     match thread.booking.as_deref() {
@@ -482,12 +515,16 @@ impl ThreadRow {
         if count == 0 {
             self.set_spoken(&with_booking(
                 thread,
-                spoken(
-                    thread.unread,
-                    thread.invitation,
-                    &thread.from,
-                    &thread.subject,
-                    "",
+                with_protection(
+                    spoken(
+                        thread.unread,
+                        thread.invitation,
+                        &thread.from,
+                        &thread.subject,
+                        "",
+                    ),
+                    thread,
+                    self.imp().secure_on.get(),
                 ),
             ));
         }
@@ -550,8 +587,16 @@ impl ThreadRow {
         sender.queue_allocate();
     }
 
-    pub fn bind(&self, thread: &ThreadSummary, show_account: bool, vip: bool, avatar: Avatar) {
+    pub fn bind(
+        &self,
+        thread: &ThreadSummary,
+        show_account: bool,
+        vip: bool,
+        avatar: Avatar,
+        show_protection: bool,
+    ) {
         let imp = self.imp();
+        imp.secure_on.set(show_protection);
         let face = imp.avatar.get().expect("avatar exists");
         match avatar {
             Avatar::Hidden => face.set_visible(false),
@@ -648,6 +693,32 @@ impl ThreadRow {
             .get()
             .expect("invitation mark exists")
             .set_visible(thread.invitation && brief.is_none());
+        let secure = imp.secure.get().expect("security mark exists");
+        let word = protection_word(thread.protection).filter(|_| show_protection);
+        secure.set_visible(word.is_some());
+        secure.set_tooltip_text(word.as_deref());
+        secure.set_icon_name(Some(match thread.protection {
+            Some(Protection::Signed | Protection::SmimeSigned | Protection::SmimeOpaque) => {
+                "application-certificate-symbolic"
+            }
+            _ => "penguin-mail-lock-symbolic",
+        }));
+        let shield = imp.auth.get().expect("shield exists");
+        let level = security_marks::level(thread).filter(|_| show_protection);
+        shield.set_visible(level.is_some());
+        for class in ["auth-full", "auth-partial", "auth-warning"] {
+            shield.remove_css_class(class);
+        }
+        if let Some(level) = level {
+            let (icon, class) = security_marks::shield(level);
+            let details = security_marks::details(thread);
+            shield.set_icon_name(Some(icon));
+            shield.add_css_class(class);
+            shield.set_tooltip_text(details.as_deref());
+            shield.update_property(&[gtk::accessible::Property::Label(
+                &details.unwrap_or_default().replace('\n', ", "),
+            )]);
+        }
         let mark = imp.booking.get().expect("booking mark exists");
         mark.set_visible(brief.is_some());
         let facts = get(&imp.facts);
@@ -676,12 +747,16 @@ impl ThreadRow {
         };
         let described = with_booking(
             thread,
-            spoken(
-                thread.unread,
-                thread.invitation,
-                &thread.from,
-                &thread.subject,
-                &snippet,
+            with_protection(
+                spoken(
+                    thread.unread,
+                    thread.invitation,
+                    &thread.from,
+                    &thread.subject,
+                    &snippet,
+                ),
+                thread,
+                show_protection,
             ),
         );
         self.set_spoken(&described);
@@ -787,7 +862,7 @@ pub(crate) fn check_appearance() {
         PreviewLines::One,
         PreviewLines::None,
     ] {
-        row.bind(&thread, false, false, Avatar::Hidden);
+        row.bind(&thread, false, false, Avatar::Hidden, false);
         row.set_appearance(&thread, lines, ListDensity::Comfortable, false, false);
         assert!(row.has_css_class("unread"));
         assert!(row.has_css_class("normal-unread"));
@@ -824,7 +899,7 @@ pub(crate) fn check_appearance() {
         snippet: "Your reference is K7QX2M.".into(),
         ..Default::default()
     };
-    row.bind(&booked, false, false, Avatar::Hidden);
+    row.bind(&booked, false, false, Avatar::Hidden, false);
     row.set_appearance(
         &booked,
         PreviewLines::Two,
@@ -851,14 +926,41 @@ pub(crate) fn check_appearance() {
         item.accessible_label().starts_with("Stay, "),
         "the row says its kind first"
     );
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     assert!(!imp.booking.get().unwrap().is_visible());
     assert!(!imp.facts.get().unwrap().is_visible());
+    // The shield sums the sender checks: off with the setting, off while
+    // nothing is known, and a new class and icon when the level changes.
+    use mailrs_domain::security::{Dkim, Security};
+    thread.security = Some(Security {
+        dkim: Some(Dkim::Other),
+        spf: Some(true),
+        ..Security::default()
+    });
+    let shield = imp.auth.get().unwrap();
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    assert!(!shield.is_visible());
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(shield.is_visible() && shield.has_css_class("auth-partial"));
+    assert!(
+        shield
+            .tooltip_text()
+            .is_some_and(|t| t.contains("DKIM: Passed, signed by another domain\nSPF: Passed"))
+    );
+    thread.security = Some(Security {
+        dmarc: Some(false),
+        ..Security::default()
+    });
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(shield.has_css_class("auth-warning") && !shield.has_css_class("auth-partial"));
+    thread.security = None;
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(!shield.is_visible());
     for unread in [false, true] {
         thread.unread = unread;
         for bold_unread in [false, true] {
             for bold_senders in [true, false] {
-                row.bind(&thread, false, false, Avatar::Initials);
+                row.bind(&thread, false, false, Avatar::Initials, false);
                 row.set_appearance(
                     &thread,
                     PreviewLines::Two,
@@ -870,13 +972,13 @@ pub(crate) fn check_appearance() {
                 assert_eq!(row.has_css_class("normal-unread"), !bold_unread);
                 assert_eq!(row.has_css_class("unread"), unread);
                 assert!(row.imp().avatar.get().unwrap().is_visible());
-                row.bind(&thread, false, false, Avatar::Hidden);
+                row.bind(&thread, false, false, Avatar::Hidden, false);
                 assert!(!row.imp().avatar.get().unwrap().is_visible());
             }
         }
     }
     thread.snippet.clear();
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     row.set_appearance(
         &thread,
         PreviewLines::Two,
@@ -888,7 +990,7 @@ pub(crate) fn check_appearance() {
     assert!(!row.has_css_class("normal-unread"));
     thread.scheduled = true;
     thread.snippet = "Sends tomorrow".into();
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     row.set_appearance(
         &thread,
         PreviewLines::None,
@@ -901,7 +1003,7 @@ pub(crate) fn check_appearance() {
     thread.scheduled = false;
     thread.id = mailrs_sync::mailbox::outbox_row(1);
     thread.snippet = "Sending failed, retrying later".into();
-    row.bind(&thread, false, false, Avatar::Hidden);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
     row.set_appearance(
         &thread,
         PreviewLines::None,
@@ -924,7 +1026,7 @@ pub(crate) fn check_appearance() {
         starred: true,
         ..Default::default()
     };
-    row.bind(&thread, false, false, Avatar::Initials);
+    row.bind(&thread, false, false, Avatar::Initials, false);
     let said = spoken(true, true, "Ada", "Plans & dates", "See you\nthen");
     row.set_appearance(
         &thread,

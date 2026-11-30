@@ -46,6 +46,8 @@ pub struct Settings {
     pub bold_unread: bool,
     pub bold_senders: bool,
     pub show_avatars: bool,
+    /// Mark a message that arrived encrypted or signed in the message list.
+    pub show_protection: bool,
     /// None keeps the default toolbar; an empty list hides all optional buttons.
     pub toolbar: Option<Vec<crate::ui::toolbar::Slot>>,
     /// Visible sidebar rows and favorites.
@@ -554,6 +556,7 @@ impl Default for Settings {
             bold_unread: true,
             bold_senders: false,
             show_avatars: true,
+            show_protection: false,
             toolbar: None,
             sidebar: SidebarLayout::default(),
             software_rendering: false,

@@ -144,6 +144,7 @@ pub fn body(parts: &Parts) -> MessageBody {
         ..MessageBody::default()
     };
     body.provenance.delivered_to = Some(crate::delivery::addresses(&parts.headers));
+    body.provenance.hops = crate::provenance::hops(&parts.headers);
     let start = match body.protection {
         // What the signature covers is the first part; the second is the
         // signature itself.

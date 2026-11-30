@@ -49,6 +49,7 @@ mod read_inbox;
 mod rsvp;
 mod rule_queue;
 mod search;
+mod security;
 mod senders;
 mod settings;
 mod sieve;

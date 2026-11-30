@@ -1,0 +1,16 @@
+Received: from mx.bank.example (mx.bank.example [203.0.113.7])
+	by mail.example.net (Postfix) with ESMTP id 4A1B2C3D4E
+	for <dana.reyes@example.net>; Mon, 30 Nov 2026 12:00:03 +0000 (UTC)
+Authentication-Results: mail.example.net;
+	dkim=pass header.d=esp.example.org header.s=s1;
+	spf=pass smtp.mailfrom=bounce@bank.example;
+	dmarc=pass header.from=bank.example
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.

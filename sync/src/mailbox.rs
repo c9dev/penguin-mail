@@ -2258,6 +2258,8 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
             .unwrap_or_default(),
         invitation: false,
         booking: None,
+        protection: None,
+        security: None,
         scheduled: false,
         held: false,
         recipient: None,
