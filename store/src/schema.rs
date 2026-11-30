@@ -1162,7 +1162,7 @@ CREATE TABLE IF NOT EXISTS contact_local_groups (
     // inside it; `brief` is the small part a list row reads. `booking_events`
     // and `leg_status` wait for the calendar link and the flight status.
     r#"
-CREATE TABLE bookings (
+CREATE TABLE IF NOT EXISTS bookings (
     id           INTEGER PRIMARY KEY,
     account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     kind         TEXT NOT NULL,
@@ -1181,15 +1181,15 @@ CREATE TABLE bookings (
     hidden       INTEGER NOT NULL DEFAULT 0,
     UNIQUE (account_id, kind, sender, reference)
 );
-CREATE TABLE booking_messages (
+CREATE TABLE IF NOT EXISTS booking_messages (
     account_id INTEGER NOT NULL,
     message_id TEXT NOT NULL,
     booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
     position   INTEGER NOT NULL,
     PRIMARY KEY (account_id, message_id, booking_id)
 );
-CREATE INDEX booking_messages_by_booking ON booking_messages(booking_id);
-CREATE TABLE booking_events (
+CREATE INDEX IF NOT EXISTS booking_messages_by_booking ON booking_messages(booking_id);
+CREATE TABLE IF NOT EXISTS booking_events (
     booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
     part       TEXT NOT NULL,
     account_id INTEGER NOT NULL,
@@ -1197,7 +1197,7 @@ CREATE TABLE booking_events (
     uid        TEXT NOT NULL,
     PRIMARY KEY (booking_id, part)
 );
-CREATE TABLE booking_reads (
+CREATE TABLE IF NOT EXISTS booking_reads (
     account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     message_id TEXT NOT NULL,
     outcome    TEXT NOT NULL,
@@ -1205,7 +1205,7 @@ CREATE TABLE booking_reads (
     read_at    INTEGER NOT NULL,
     PRIMARY KEY (account_id, message_id)
 );
-CREATE TABLE leg_status (
+CREATE TABLE IF NOT EXISTS leg_status (
     booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
     leg        TEXT NOT NULL,
     source     TEXT NOT NULL,
