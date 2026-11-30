@@ -762,6 +762,16 @@ pub(crate) fn trusts(receiver: &Receiver<'_>, name: Option<&str>) -> bool {
     }
 }
 
+/// Whether a `Received` line's `by` host is the account's own server at the
+/// door mail comes in by. Exchange Online writes a line for every hop inside
+/// Microsoft, and those speak TLS to each other whatever the sender did, so
+/// only the `...mail.protection.outlook.com` line, where the sender's server
+/// connected, tells about the sender's hop.
+pub(crate) fn front_door(receiver: &Receiver<'_>, by: &str) -> bool {
+    let microsoft = registrable(by).is_some_and(|r| KEYLESS.contains(&r.as_str()));
+    trusts(receiver, Some(by)) && (!microsoft || by.contains(".protection."))
+}
+
 #[cfg(test)]
 mod verified_tests {
     use super::*;

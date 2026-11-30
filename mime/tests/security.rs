@@ -49,6 +49,13 @@ fn a_gmail_to_gmail_mail_has_no_tls_answer_and_still_passes_the_rest() {
 }
 
 #[test]
+fn gmails_real_utf8smtps_hop_and_two_dkim_signers_read_as_aligned_tls() {
+    // As an account of the owner's received it: two signatures, one the
+    // sender's own subdomain, and a `dara` clause the parser leaves alone.
+    assert_eq!(gmail("gmail-mailgun"), ALL_PASS);
+}
+
+#[test]
 fn a_hop_the_sender_wrote_below_googles_does_not_make_the_mail_encrypted() {
     assert_eq!(gmail("gmail-forged-hop").tls, Some(false));
 }
@@ -57,6 +64,20 @@ fn a_hop_the_sender_wrote_below_googles_does_not_make_the_mail_encrypted() {
 fn microsofts_https_hop_says_nothing_and_the_smtp_hop_below_it_says_tls() {
     let found = security("security", "microsoft", Provider::Microsoft, None);
     assert_eq!(found, ALL_PASS);
+}
+
+#[test]
+fn exchange_tells_about_the_senders_hop_only_at_its_front_door() {
+    // The inner hops all say TLS; the front door says nothing, so TLS stays
+    // unknown instead of borrowing the inner hops' answer.
+    let found = security(
+        "security",
+        "microsoft-plain-front-door",
+        Provider::Microsoft,
+        None,
+    );
+    assert_eq!(found.tls, None);
+    assert_eq!(found.level(), Some(Level::Full));
 }
 
 #[test]

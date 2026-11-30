@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::booking::{Receiver, registrable, trusts};
+use crate::booking::{Receiver, front_door, registrable, trusts};
 use crate::{Authentication, Provenance};
 
 /// How DKIM went. A pass counts only when the signer's domain is the
@@ -48,12 +48,12 @@ pub fn assess(receiver: &Receiver<'_>, from: &str, provenance: &Provenance) -> S
         .as_ref()
         .filter(|a| trusts(receiver, a.server.as_deref()));
     Security {
-        // The topmost line that names this server and says something: the
+        // The topmost line the sender's server connected through that says something: the
         // sender can only add lines below the ones the server wrote.
         tls: provenance
             .hops
             .iter()
-            .filter(|hop| trusts(receiver, Some(&hop.by)))
+            .filter(|hop| front_door(receiver, &hop.by))
             .find_map(|hop| hop.tls),
         dkim: auth.and_then(|a| dkim(a, from)),
         spf: auth.and_then(|a| a.spf),
