@@ -929,7 +929,7 @@ impl Effects for FakeWindow {
         _account_id: AccountId,
         _thread_id: String,
         _bodies: Vec<(String, Arc<MessageBody>)>,
-    ) -> Answer<'_, Result<Option<(String, Vec<mailrs_client::render::cards::Card>)>, String>> {
+    ) -> Answer<'_, Result<super::BookingCards, String>> {
         Box::pin(async { Ok(None) })
     }
 
@@ -1072,7 +1072,8 @@ impl Effects for FakeWindow {
         self.with(|screen| screen.cards.push(card));
     }
 
-    fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {}
+    fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {
+    }
 
     fn receipt_card(&self, card: ReceiptCard) {
         self.change(Step::ReceiptCard, |open| {

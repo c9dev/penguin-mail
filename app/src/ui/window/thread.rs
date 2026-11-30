@@ -636,7 +636,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
         bodies: Vec<(String, std::sync::Arc<mailrs_domain::MessageBody>)>,
-    ) -> Answer<'_, Result<Option<(String, Vec<mailrs_client::render::cards::Card>)>, String>> {
+    ) -> Answer<'_, Result<crate::open_thread::run::BookingCards, String>> {
         Box::pin(async move {
             // Not connected yet: the cards come once it is.
             let Some(sync) = self.core.account(account_id) else {

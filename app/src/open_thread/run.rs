@@ -131,6 +131,9 @@ pub trait Desk: Screen {
 
 /// What the run asks of the store, Gmail and the view. A test answers with
 /// what it likes and records the rest.
+/// The message that carries the cards of an open thread, with the cards.
+pub type BookingCards = Option<(String, Vec<mailrs_client::render::cards::Card>)>;
+
 pub trait Effects {
     /// The thread's messages and cached bodies, from the store.
     fn stored(
@@ -248,7 +251,7 @@ pub trait Effects {
         account_id: AccountId,
         thread_id: String,
         bodies: Vec<(String, Arc<MessageBody>)>,
-    ) -> Answer<'_, Result<Option<(String, Vec<mailrs_client::render::cards::Card>)>, String>>;
+    ) -> Answer<'_, Result<BookingCards, String>>;
     /// Sends or declines the receipt and records the answer.
     fn answer_receipt(
         &self,
