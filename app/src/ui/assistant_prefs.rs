@@ -10,7 +10,7 @@ use mailrs_ai::{Model, ModelList, ProviderConfig};
 
 use crate::app::App;
 use crate::assistant::{self, ANTHROPIC_KEY, LOCAL_KEY};
-use crate::settings::{
+use mailrs_client::settings::{
     AiChange, AiProvider, AiSettings, Change, Choice, Feature, MAX_ROUNDS, MIN_ROUNDS, Use,
 };
 use mailrs_domain::translate::{fill, fill_plural, gettext};
@@ -323,7 +323,7 @@ fn language_group(
     let toasts = dialog.downgrade();
     custom.connect_apply(move |row| {
         let Some(toasts) = toasts.upgrade() else { return };
-        let Some(name) = assistant::language::normalize(&row.text()).filter(|name| !name.is_empty()) else {
+        let Some(name) = mailrs_client::assistant::language::normalize(&row.text()).filter(|name| !name.is_empty()) else {
             row.add_css_class("error");
             toasts.add_toast(crate::ui::toast(&gettext("Enter a language name of up to 80 characters, using letters, spaces, hyphens, apostrophes, or parentheses.")));
             return;

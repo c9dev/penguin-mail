@@ -460,11 +460,11 @@ impl<A: Accounts> Tools<A> {
             None => None,
         };
         let task = if reply.is_some() {
-            crate::settings::AccountUse::Replies
+            mailrs_client::settings::AccountUse::Replies
         } else if forward.is_some() {
-            crate::settings::AccountUse::Forwards
+            mailrs_client::settings::AccountUse::Forwards
         } else {
-            crate::settings::AccountUse::Assistant
+            mailrs_client::settings::AccountUse::Assistant
         };
         let account = match text(input, "account") {
             Some(email) => self.account_named(&email)?,

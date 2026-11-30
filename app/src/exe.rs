@@ -50,7 +50,7 @@ pub fn launcher() -> io::Result<PathBuf> {
     path().map(|exe| {
         launcher_path(
             exe,
-            crate::packaging::BUILT_FOR,
+            mailrs_client::packaging::BUILT_FOR,
             std::env::var_os("PATH").as_deref(),
         )
     })
@@ -77,12 +77,12 @@ pub fn restarts_in_place() -> bool {
 #[cfg(any(not(feature = "packaging-appimage"), test))]
 fn launcher_path(
     exe: PathBuf,
-    packaging: crate::packaging::Packaging,
+    packaging: mailrs_client::packaging::Packaging,
     search_path: Option<&OsStr>,
 ) -> PathBuf {
     // Nix's GTK wrapper supplies the resources every fresh process needs.
     match packaging {
-        crate::packaging::Packaging::Nix => {
+        mailrs_client::packaging::Packaging::Nix => {
             let wrapper = exe.with_file_name("penguin-mail");
             // A profile path survives upgrades and garbage collection. Use it
             // only when it launches this build, rather than another install.
@@ -114,7 +114,7 @@ fn replaced(exe: PathBuf) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::{launcher_path, replaced};
-    use crate::packaging::Packaging;
+    use mailrs_client::packaging::Packaging;
     use std::path::PathBuf;
 
     #[test]

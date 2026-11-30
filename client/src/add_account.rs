@@ -3,8 +3,8 @@
 //! candidates gets tried and when a failed one hands off to the next, the
 //! line about app passwords, the words for a failed sign-in, the Server
 //! Settings form, and which answers still count. `post` decides the band
-//! and the tiles, `lookup` the lookup page's checks. `ui::add_account`
-//! draws what these say.
+//! and the tiles, `lookup` the lookup page's checks.
+//! `mailrs::ui::add_account` draws what these say.
 
 pub mod lookup;
 pub mod post;
@@ -1590,7 +1590,7 @@ pub fn jmap_at(index: u32) -> bool {
     index == JMAP_INDEX
 }
 
-pub(crate) fn host_of(url: &str) -> String {
+pub fn host_of(url: &str) -> String {
     url::Url::parse(url)
         .ok()
         .and_then(|u| u.host_str().map(str::to_string))

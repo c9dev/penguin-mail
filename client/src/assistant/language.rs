@@ -1,6 +1,6 @@
 //! The language of AI answers, independent of the interface and model.
 
-use mailrs_client::translation;
+use crate::translation;
 
 /// Keep a custom language name on one line, separate from prompt instructions.
 pub fn normalize(value: &str) -> Option<String> {

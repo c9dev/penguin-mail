@@ -13,7 +13,7 @@ use mailrs_domain::{Account, AccountId, GmailSignIn, MailRoute, Provider, SignIn
 use mailrs_sync::Offers;
 
 use crate::app::App;
-use crate::offered::{self, calendar_link};
+use mailrs_client::offered::{self, calendar_link};
 
 /// One line of a Gmail account's page.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -1,5 +1,5 @@
 use super::*;
-use crate::settings::{AiProvider, WebSearch};
+use mailrs_client::settings::{AiProvider, WebSearch};
 use serde_json::Value;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};

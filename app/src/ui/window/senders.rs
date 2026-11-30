@@ -7,12 +7,12 @@ use mailrs_store::unsubscribes::How;
 use mailrs_sync::{History, Leave, MailAction, Permitted, TriageAction};
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::conversation::ConversationView;
 use crate::ui::unsubscribe::{self, ListLine, Way, summary};
 use crate::unsubscribe::{RequestSent, Unsubscribe, choose_with_body};
 use crate::unsubscribe_page::{Adviser, Outcome, PageBrowser, finish, model_adviser, prepare};
+use mailrs_client::permission::{Occasion, Permission};
 use mailrs_domain::translate::{fill, gettext};
 
 /// How leaving a list without a page ended in the window.

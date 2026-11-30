@@ -1,6 +1,6 @@
 //! The taupe band at the top of Add Account and of the first-run window:
 //! the tuxedo envelope in one pose per state, and an overlay that draws
-//! what moves on it. `crate::add_account::post` decides which pose and
+//! what moves on it. `mailrs_client::add_account::post` decides which pose and
 //! which stamp; this draws them.
 //!
 //! Each pose is an SVG in the resource bundle, shown by a `gtk::Picture`
@@ -17,7 +17,7 @@ use adw::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
 
-use crate::add_account::post::{Band, Stamp};
+use mailrs_client::add_account::post::{Band, Stamp};
 
 /// The art's canvas, the same for every pose.
 pub const ART_W: f32 = 440.0;

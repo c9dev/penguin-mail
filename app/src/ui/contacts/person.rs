@@ -10,8 +10,8 @@ use mailrs_store::address_book::{self, Contact, Link};
 
 use super::people::Person;
 use super::{Contacts, List, Pane, RowKind, UndoRun, ops, parts};
-use crate::settings::Change;
 use mailrs_client::format::account_label;
+use mailrs_client::settings::Change;
 
 fn short(account: AccountId) -> String {
     account_label(account).short
@@ -604,7 +604,7 @@ impl Contacts {
         let allowed = !emails.is_empty()
             && emails
                 .iter()
-                .all(|e| crate::images::allowed(images, Some(e)));
+                .all(|e| mailrs_client::images::allowed(images, Some(e)));
         let images_line = parts::switch_line(
             "image",
             &gettext("Remote images"),

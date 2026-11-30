@@ -9,7 +9,7 @@ use mailrs_domain::Account;
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::app::App;
-use crate::settings::{AccountChoice, AccountUse, Change};
+use mailrs_client::settings::{AccountChoice, AccountUse, Change};
 
 pub(super) struct Defaults {
     pub group: adw::PreferencesGroup,
@@ -133,7 +133,7 @@ impl AccountPicker {
     }
 
     fn refresh(&self, app: &App, accounts: &[Account]) {
-        let accounts = crate::settings::accounts_for(self.task, accounts);
+        let accounts = mailrs_client::settings::accounts_for(self.task, accounts);
         let settings = app.settings();
         let saved = self.task.map_or_else(
             || {

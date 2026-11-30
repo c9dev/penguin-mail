@@ -108,7 +108,7 @@ impl MainWindow {
                         Ok(Some(message)) => this.sent(
                             gettext("Message sent"),
                             message.account_id,
-                            crate::contacts::queued_recipients(&message),
+                            mailrs_client::contacts::queued_recipients(&message),
                         ),
                         _ => this.toast(&gettext("Message sent")),
                     },

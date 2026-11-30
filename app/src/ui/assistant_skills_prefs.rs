@@ -9,7 +9,7 @@ use gtk::{gio, glib};
 
 use crate::app::App;
 use crate::assistant::sources::skills::{self, Skill, sandbox};
-use crate::settings::Change;
+use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
@@ -29,7 +29,7 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
             .subtitle_lines(0)
             .build(),
     );
-    if let Some(sandbox) = crate::packaging::BUILT_FOR.sandbox_name() {
+    if let Some(sandbox) = mailrs_client::packaging::BUILT_FOR.sandbox_name() {
         section.set_subtitle(&gettext("Not Available"));
         section.add_row(&off_row(sandbox));
         return group;

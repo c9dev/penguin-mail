@@ -19,12 +19,12 @@ use mailrs_domain::translate::gettext;
 use super::pictures;
 use super::removals::{Removal, Removals};
 use super::richbuffer::{self, Anchors};
-use crate::settings::ComposeFormat;
 use mailrs_client::compose::{
     LineChange, LinePrefix, OutgoingAttachment, Unfolding, markdown_to_html, signature_change,
     toggle_prefix,
 };
 use mailrs_client::richtext::{Block, BlockKind, RichBody, Style};
+use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 
 /// The body read out once, in the two forms a draft keeps.

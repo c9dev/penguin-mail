@@ -42,11 +42,11 @@ use mailrs_sync::{
     connect_jmap, connect_pop3, now_millis, pop3_servers_for, servers_for,
 };
 
-use crate::add_account::lookup::{Check, Heard, check_of_url};
-use crate::add_account::{Attempt, JmapAttempt};
 use crate::assistant::run::{Background, Modules};
 use crate::demo::{self, DemoMail};
-use crate::starting::{self, Connected, Starting};
+use mailrs_client::add_account::lookup::{Check, Heard, check_of_url};
+use mailrs_client::add_account::{Attempt, JmapAttempt};
+use mailrs_client::starting::{self, Connected, Starting};
 use mailrs_domain::translate::gettext;
 
 mod goa;

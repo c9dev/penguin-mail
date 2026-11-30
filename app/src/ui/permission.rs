@@ -1,4 +1,4 @@
-//! Asking for a permission on screen. `crate::permission` holds the
+//! Asking for a permission on screen. `mailrs_client::permission` holds the
 //! words and the rule for how often to ask; this puts them in a dialog, or
 //! on the page a dialog of its own shows in place of its content.
 
@@ -8,8 +8,8 @@ use adw::prelude::*;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Provider};
 
-use crate::permission::{Asked, Occasion, Permission};
 use crate::ui::confirm::{Tone, confirm};
+use mailrs_client::permission::{Asked, Occasion, Permission};
 
 thread_local! {
     /// The offers this run has made. It outlives any one window, so

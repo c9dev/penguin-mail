@@ -25,7 +25,6 @@ use super::pictures::Pictures;
 use super::{BODY_FETCHES, MainWindow, read_cached_body};
 use crate::assistant;
 use crate::core::Core;
-use crate::settings::{Feature, MarkRead, ReadReceipts};
 use crate::ui::conversation::ConversationView;
 use mailrs_client::invitation::strip::{self, Strip};
 use mailrs_client::invitation::{AddTo, Showing};
@@ -35,6 +34,7 @@ use mailrs_client::open_thread::run::{
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
 use mailrs_client::protection::Read;
+use mailrs_client::settings::{Feature, MarkRead, ReadReceipts};
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -185,7 +185,8 @@ impl Desk for Ports {
 
     fn images_always_allowed(&self) -> bool {
         self.window().is_some_and(|window| {
-            window.settings_with(|s| s.remote_images == crate::settings::RemoteImages::Always)
+            window
+                .settings_with(|s| s.remote_images == mailrs_client::settings::RemoteImages::Always)
         })
     }
 
@@ -232,7 +233,9 @@ impl Desk for Ports {
                 MarkRead::AfterDelay => Some(2),
                 MarkRead::Manually => None,
             },
-            translation_language: Some(crate::assistant::language::selected(&s.ai.language)),
+            translation_language: Some(mailrs_client::assistant::language::selected(
+                &s.ai.language,
+            )),
             translation_revision: Some(s.ai.language_revision),
             never_translate: s.never_translate.clone(),
             offers_receipts: s.read_receipts == ReadReceipts::Ask,

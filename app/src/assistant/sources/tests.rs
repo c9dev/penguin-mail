@@ -235,7 +235,7 @@ async fn turn_switches_remove_instructions_and_calls_without_replacing_sources()
 
 #[tokio::test]
 async fn provider_changes_refresh_web_tools_without_replacing_chat_sources() {
-    use crate::settings::{AiProvider, Settings, WebSearch};
+    use mailrs_client::settings::{AiProvider, Settings, WebSearch};
     let mut settings = Settings::default();
     settings.ai.provider = AiProvider::Anthropic;
     settings.ai.web_search = WebSearch::Searxng;

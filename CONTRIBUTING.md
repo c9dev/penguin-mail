@@ -161,8 +161,10 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           history, inline picture addresses, rich text, late answers,
           dates and clocks, the calendar's words, the conversation page,
           drafts and the messages built from them, what gpg and gpgsm
-          said about a message, translating one, and the thread on
-          screen with the two runs that change it
+          said about a message, translating one, the thread on
+          screen with the two runs that change it, the settings,
+          account setup, what an account offers, rules, contacts,
+          search words, notifications and event reminders
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

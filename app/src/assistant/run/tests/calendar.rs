@@ -63,7 +63,7 @@ async fn a_calendar_task_default_selects_that_accounts_writable_shared_calendar(
         .await
         .unwrap();
     h.desk.0.borrow_mut().settings.account_defaults.calendar =
-        crate::settings::AccountChoice::Account(super::super::fake::YOU.into());
+        mailrs_client::settings::AccountChoice::Account(super::super::fake::YOU.into());
     let made = h
         .ok(
             "create_event",

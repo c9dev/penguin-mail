@@ -12,13 +12,13 @@ use mailrs_domain::{Account, Filter, Label, LabelKind, MailRoute, Provider};
 use mailrs_sync::{BackendError, Permitted, Replaced, RuleList, SyncError};
 
 use crate::core::Core;
-use crate::offered::Filing;
-use crate::permission::Permission;
-use crate::rules::{
+use crate::ui::permission;
+use mailrs_client::offered::Filing;
+use mailrs_client::permission::Permission;
+use mailrs_client::rules::{
     RuleForm, Unshown, describe_action, describe_criteria, empty_line, offers_never_spam,
     place_line, waiting_line,
 };
-use crate::ui::permission;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
 /// The save to repeat once the person has agreed to replace a script.
@@ -100,11 +100,12 @@ pub fn present(
     {
         // The rules here run on this computer; Gmail's own filters stay
         // on gmail.com.
-        let text = crate::offered::reason_on(account, route, mailrs_sync::Missing::Rules, None);
+        let text =
+            mailrs_client::offered::reason_on(account, route, mailrs_sync::Missing::Rules, None);
         toolbar.add_top_bar(&link_banner(
             &text,
-            &crate::offered::filters_link_label(),
-            crate::offered::FILTERS_LINK,
+            &mailrs_client::offered::filters_link_label(),
+            mailrs_client::offered::FILTERS_LINK,
         ));
     }
     toolbar.set_content(Some(&stack));

@@ -8,7 +8,7 @@ use gtk::glib::prelude::ToVariant;
 use gtk::{gio, glib};
 
 use crate::core::Core;
-use crate::packaging::Packaging;
+use mailrs_client::packaging::Packaging;
 
 /// The desktop files of the app that adds an account, newest name first.
 const SETTINGS: [&str; 2] = [
@@ -61,7 +61,7 @@ pub enum Opened {
 /// Opens Online Accounts. A failed D-Bus call from a sandbox falls back to
 /// the menu, since the person can still get there by hand.
 pub async fn open_online_accounts() -> Result<Opened, glib::Error> {
-    let packaging = crate::packaging::BUILT_FOR;
+    let packaging = mailrs_client::packaging::BUILT_FOR;
     match opener(packaging, has_settings(), has_standalone()) {
         Opener::SettingsCommand => launch(PANEL).map(|()| Opened::Window),
         Opener::GoaGtk => launch(STANDALONE).map(|()| Opened::Window),

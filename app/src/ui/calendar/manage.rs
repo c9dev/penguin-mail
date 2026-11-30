@@ -23,8 +23,8 @@ use super::CalendarView;
 use super::holidays::{self, Region};
 use super::sidebar::{AddKind, ListChange};
 use super::tint;
-use crate::permission::Permission;
 use crate::ui::confirm::{Tone, confirm};
+use mailrs_client::permission::Permission;
 
 /// The colour a new calendar starts in: Blue, the fifth label colour.
 const FIRST_COLOR: usize = 5;

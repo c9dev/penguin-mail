@@ -166,7 +166,7 @@ impl Updater {
             return None;
         }
         let exe = crate::exe::path().ok()?;
-        install::method_for(crate::packaging::BUILT_FOR, &exe).map(Updater::new)
+        install::method_for(mailrs_client::packaging::BUILT_FOR, &exe).map(Updater::new)
     }
 
     pub fn new(method: Method) -> Updater {

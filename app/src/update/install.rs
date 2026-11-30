@@ -6,7 +6,7 @@ use std::process::Stdio;
 use sha2::{Digest, Sha256};
 
 use super::version::{Method, Version};
-use crate::packaging::Packaging;
+use mailrs_client::packaging::Packaging;
 
 /// How this copy updates itself, or None when it does not. The rpm, a
 /// Flatpak and a snap leave it to dnf or their store. Otherwise the

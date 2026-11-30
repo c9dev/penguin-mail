@@ -39,20 +39,20 @@ use super::find::FindBar;
 use super::invitation::{self, EventCard};
 use super::pgp::PgpCard;
 use super::queued::QueuedCard;
-use super::toolbar::{self, Holds};
 use super::translation::TranslationCard;
 use super::{name, name_with_shortcut};
-use crate::offered::Filing;
 use crate::web::{self, WebView};
 use mailrs_client::compose::ReplyKind;
 use mailrs_client::inline::{self, Address, Served};
 use mailrs_client::invitation::Showing;
+use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::Translation;
 use mailrs_client::open_thread::run::{Fetched, InlinePictures};
 use mailrs_client::open_thread::{Article, OpenThread, Page, Unsent};
 use mailrs_client::protection::run::{Claimed, Installed};
 use mailrs_client::protection::{self};
 use mailrs_client::render::{FOLD_MS, Theme};
+use mailrs_client::toolbar::{self, Holds};
 
 pub enum Action {
     /// The event card asked for something: an answer, or a hand-off to the
@@ -686,7 +686,7 @@ impl ConversationView {
         let categories = gio::Menu::new();
         fill_categorize(
             &categories,
-            &crate::offered::categorize_choices(mailrs_sync::Offers::EVERYTHING),
+            &mailrs_client::offered::categorize_choices(mailrs_sync::Offers::EVERYTHING),
         );
         sender.append_submenu(Some(&gettext("Categorize Sender")), &categories);
         more.append_section(None, &sender);

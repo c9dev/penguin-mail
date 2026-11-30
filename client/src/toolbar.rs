@@ -1,7 +1,5 @@
 //! Saved choices and visibility of the conversation toolbar.
 
-pub mod customize;
-
 use serde::{Deserialize, Serialize};
 
 /// One button of the header bar.

@@ -14,8 +14,8 @@ use mailrs_store::contacts::Correspondent;
 use mailrs_store::image_senders::ImageSender;
 
 use crate::app::App;
-use crate::settings::Change;
 use mailrs_client::format::account_label;
+use mailrs_client::settings::Change;
 
 mod editor;
 mod ops;

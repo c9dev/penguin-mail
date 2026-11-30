@@ -32,16 +32,16 @@ use super::{Mailbox, welcome};
 use crate::app::{App, Signature};
 use crate::assistant::ToolRequest;
 use crate::core::Core;
-use crate::offered::Filing;
-use crate::permission::{Occasion, Permission};
-use crate::settings::{Change, Effect, Settings};
 use crate::unread::Counted;
 use aftermath::Cause;
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
 use listing::ListingRun;
 use mailrs_client::compose::{self, ReplyKind};
+use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::OpenThread;
+use mailrs_client::permission::{Occasion, Permission};
+use mailrs_client::settings::{Change, Effect, Settings};
 use on_screen::{OnScreen, Redraw};
 use press::{Press, PressEffects, Pressed, Question};
 use reach::Reach;
@@ -136,7 +136,7 @@ pub struct MainWindow {
     /// connects it. Revealed once, for the rest of the run.
     keyring_banner: adw::Banner,
     /// One bar per account whose own consent leaves something out, at the
-    /// top of the mail list; see [`crate::permission::wants_banner`].
+    /// top of the mail list; see [`mailrs_client::permission::wants_banner`].
     /// Rebuilt whenever the accounts are read again.
     grant_banners: gtk::Box,
     goa_banner: goa_banner::Bar,
@@ -533,7 +533,7 @@ fn monitor_size() -> (i32, i32) {
 
 impl MainWindow {
     /// A drag may use spare room, but must not fold away its own divider.
-    fn fit_column_width(&self, column: crate::settings::MailColumn, width: i32) -> i32 {
+    fn fit_column_width(&self, column: mailrs_client::settings::MailColumn, width: i32) -> i32 {
         let (reading, reading_buttons) = self.conversation.least_width();
         let (calendar, calendar_buttons) = self.calendar.least_width();
         let controls =
@@ -543,7 +543,7 @@ impl MainWindow {
                 reading_buttons.max(calendar_buttons)
             };
         let available = match column {
-            crate::settings::MailColumn::Mailboxes => {
+            mailrs_client::settings::MailColumn::Mailboxes => {
                 let list = self
                     .list
                     .page
@@ -552,7 +552,7 @@ impl MainWindow {
                     .max(self.nav.min_sidebar_width() as i32);
                 self.split.width() - (list + reading).max(calendar) - controls
             }
-            crate::settings::MailColumn::Messages => self.nav.width() - reading - controls,
+            mailrs_client::settings::MailColumn::Messages => self.nav.width() - reading - controls,
         };
         let (least, most) = column.limits();
         width.clamp(least, available.clamp(least, most))
@@ -615,7 +615,7 @@ impl MainWindow {
                 .sidebar_width_fraction(0.331)
                 .build();
             if let Some(width) = settings.message_list_width {
-                let width = f64::from(crate::settings::MailColumn::Messages.clamp(width));
+                let width = f64::from(mailrs_client::settings::MailColumn::Messages.clamp(width));
                 nav.set_max_sidebar_width(width.max(nav.min_sidebar_width()));
                 nav.set_min_sidebar_width(width);
                 nav.set_max_sidebar_width(width);
@@ -626,10 +626,10 @@ impl MainWindow {
             let (list_body, list_divider) = column_width::wrap(
                 &content,
                 &nav,
-                crate::settings::MailColumn::Messages,
+                mailrs_client::settings::MailColumn::Messages,
                 move |width, save| {
                     let width = window.upgrade().map_or(width, |win| {
-                        win.fit_column_width(crate::settings::MailColumn::Messages, width)
+                        win.fit_column_width(mailrs_client::settings::MailColumn::Messages, width)
                     });
                     if let Some(nav) = columns.upgrade() {
                         let width = f64::from(width);
@@ -638,8 +638,8 @@ impl MainWindow {
                         nav.set_max_sidebar_width(width);
                     }
                     if save && let Some(app) = owner.upgrade() {
-                        app.change_settings(crate::settings::Change::MailColumnWidth {
-                            column: crate::settings::MailColumn::Messages,
+                        app.change_settings(mailrs_client::settings::Change::MailColumnWidth {
+                            column: mailrs_client::settings::MailColumn::Messages,
                             width,
                         });
                     }
@@ -753,7 +753,7 @@ impl MainWindow {
                                         format!("from:\"{a}\" OR to:\"{a}\"")
                                     })
                                     .collect();
-                                win.show_space(crate::settings::Space::Mail);
+                                win.show_space(mailrs_client::settings::Space::Mail);
                                 win.search(terms.join(" OR "));
                             }
                         }),
@@ -784,7 +784,7 @@ impl MainWindow {
                 .sidebar_width_fraction(0.178)
                 .build();
             if let Some(width) = settings.mailbox_width {
-                let width = f64::from(crate::settings::MailColumn::Mailboxes.clamp(width));
+                let width = f64::from(mailrs_client::settings::MailColumn::Mailboxes.clamp(width));
                 split.set_max_sidebar_width(width.max(split.min_sidebar_width()));
                 split.set_min_sidebar_width(width);
                 split.set_max_sidebar_width(width);
@@ -794,10 +794,10 @@ impl MainWindow {
             let (sidebar_body, sidebar_divider) = column_width::wrap(
                 &sidebar.page,
                 &split,
-                crate::settings::MailColumn::Mailboxes,
+                mailrs_client::settings::MailColumn::Mailboxes,
                 move |width, save| {
                     let width = window.upgrade().map_or(width, |win| {
-                        win.fit_column_width(crate::settings::MailColumn::Mailboxes, width)
+                        win.fit_column_width(mailrs_client::settings::MailColumn::Mailboxes, width)
                     });
                     if let Some(split) = panes.upgrade() {
                         let width = f64::from(width);
@@ -806,8 +806,8 @@ impl MainWindow {
                         split.set_max_sidebar_width(width);
                     }
                     if save && let Some(app) = owner.upgrade() {
-                        app.change_settings(crate::settings::Change::MailColumnWidth {
-                            column: crate::settings::MailColumn::Mailboxes,
+                        app.change_settings(mailrs_client::settings::Change::MailColumnWidth {
+                            column: mailrs_client::settings::MailColumn::Mailboxes,
                             width,
                         });
                     }
@@ -877,7 +877,7 @@ impl MainWindow {
                     let app = Rc::downgrade(app);
                     move |key| {
                         if let Some(app) = app.upgrade() {
-                            app.change_settings(crate::settings::Change::AllowTool(key));
+                            app.change_settings(mailrs_client::settings::Change::AllowTool(key));
                         }
                     }
                 },
@@ -1566,7 +1566,8 @@ impl MainWindow {
         if !data.is_empty()
             && !self.startup_account_applied.replace(true)
             && matches!(self.shown(), Mailbox::Unified(crate::ui::Standard::Inbox))
-            && let Some(email) = settings.preferred_account(crate::settings::AccountUse::Startup)
+            && let Some(email) =
+                settings.preferred_account(mailrs_client::settings::AccountUse::Startup)
             && let Some((account, _)) = data
                 .iter()
                 .find(|(account, _)| account.email.eq_ignore_ascii_case(email))
@@ -1577,7 +1578,7 @@ impl MainWindow {
         // works only while some account can hold them, and each account
         // action only while some account has what it opens.
         let offers: Vec<Offers> = data.iter().map(|(a, _)| self.offers(a.id)).collect();
-        for (name, enabled) in crate::offered::account_actions(&offers) {
+        for (name, enabled) in mailrs_client::offered::account_actions(&offers) {
             if let Some(action) = self
                 .actions
                 .lookup_action(name)
@@ -1599,7 +1600,7 @@ impl MainWindow {
                     .is_some_and(|app| app.signs_in_through_browser(account.id));
                 self.list
                     .banner
-                    .set_title(&crate::add_account::sign_in_again_banner(
+                    .set_title(&mailrs_client::add_account::sign_in_again_banner(
                         &account.email,
                         through_browser,
                     ));
@@ -1662,7 +1663,9 @@ impl MainWindow {
             banner.set_button_label(Some(&gettext("Copy Command")));
             let weak = Rc::downgrade(self);
             banner.connect_button_clicked(move |banner| {
-                banner.clipboard().set_text(crate::keyring_plug::COMMAND);
+                banner
+                    .clipboard()
+                    .set_text(mailrs_client::keyring_plug::COMMAND);
                 if let Some(win) = weak.upgrade() {
                     win.toast(&gettext("Command copied"));
                 }
@@ -1698,8 +1701,8 @@ impl MainWindow {
                 }
                 let withheld = self.withheld(account.id);
                 let asked = consent.get(&account.id).and_then(|c| c.asked.as_deref());
-                let own = crate::permission::own_scopes(account.provider, sign_in.as_ref());
-                crate::permission::wants_banner(withheld, asked, own)
+                let own = mailrs_client::permission::own_scopes(account.provider, sign_in.as_ref());
+                mailrs_client::permission::wants_banner(withheld, asked, own)
             })
             .collect();
         let wanted_ids: HashSet<AccountId> = wanted.iter().map(|a| a.id).collect();
@@ -1712,11 +1715,12 @@ impl MainWindow {
             keep
         });
         for account in wanted {
-            let missing = crate::permission::withheld_permissions(self.withheld(account.id));
+            let missing =
+                mailrs_client::permission::withheld_permissions(self.withheld(account.id));
             if let Some(banner) = widgets.get(&account.id) {
                 // The same widget stays; only its words follow what is
                 // still missing.
-                banner.set_title(&crate::permission::grant_bar_title(
+                banner.set_title(&mailrs_client::permission::grant_bar_title(
                     &account.email,
                     &missing,
                     account.provider,
@@ -1731,7 +1735,7 @@ impl MainWindow {
             // The title holds the address, which may carry an "&".
             let banner = adw::Banner::builder()
                 .use_markup(false)
-                .title(crate::permission::grant_bar_title(
+                .title(mailrs_client::permission::grant_bar_title(
                     &account.email,
                     &missing,
                     account.provider,
@@ -1784,15 +1788,15 @@ impl MainWindow {
             if this.goa_banner_reads.get() != generation {
                 return;
             }
-            let shown = notices.first().map(crate::goa_notice::shown);
+            let shown = notices.first().map(mailrs_client::goa_notice::shown);
             this.goa_banner.show(shown);
         });
     }
 
     /// A button on the Online Accounts banner.
-    fn press_goa_banner(self: &Rc<Self>, action: crate::goa_notice::Action) {
+    fn press_goa_banner(self: &Rc<Self>, action: mailrs_client::goa_notice::Action) {
         match action {
-            crate::goa_notice::Action::OpenOnlineAccounts => {
+            mailrs_client::goa_notice::Action::OpenOnlineAccounts => {
                 glib::spawn_future_local(async {
                     if let Err(err) = crate::goa::open_online_accounts().await {
                         tracing::warn!(error = %err, "could not open Online Accounts");
@@ -2335,7 +2339,8 @@ impl MainWindow {
             // again.
             let imap = self.route_of(account_id) == Some(mailrs_domain::MailRoute::Imap);
             if imap
-                && crate::offered::calendar_link(&account, self.offers(account_id)).shows_connect()
+                && mailrs_client::offered::calendar_link(&account, self.offers(account_id))
+                    .shows_connect()
             {
                 return self.connect_calendar(account);
             }
@@ -2920,9 +2925,9 @@ impl MainWindow {
             &thread,
         );
         let task = if kind == ReplyKind::Forward {
-            crate::settings::AccountUse::Forwards
+            mailrs_client::settings::AccountUse::Forwards
         } else {
-            crate::settings::AccountUse::Replies
+            mailrs_client::settings::AccountUse::Replies
         };
         if let Some(outgoing) = app.account_for(task, Some(account_id))
             && outgoing != account_id
@@ -3197,7 +3202,7 @@ impl MainWindow {
                     };
                     // The calendar shows when only calendar accounts were
                     // here before this one.
-                    win.show_space(crate::settings::Space::Mail);
+                    win.show_space(mailrs_client::settings::Space::Mail);
                     win.sidebar.select(&inbox);
                     win.show_mailbox(inbox);
                 }
@@ -3244,7 +3249,7 @@ impl MainWindow {
             if let Some(read) = read {
                 read.await;
             }
-            win.show_space(crate::settings::Space::Calendar);
+            win.show_space(mailrs_client::settings::Space::Calendar);
             if let Some(app) = win.app.upgrade() {
                 app.refresh_calendars();
             }
@@ -3267,7 +3272,7 @@ impl MainWindow {
                 .as_ref()
                 .is_some_and(mailrs_domain::GmailSignIn::on_online_accounts)
         {
-            self.press_goa_banner(crate::goa_notice::Action::OpenOnlineAccounts);
+            self.press_goa_banner(mailrs_client::goa_notice::Action::OpenOnlineAccounts);
             return;
         }
         let imap_route =
@@ -3503,7 +3508,8 @@ impl MainWindow {
     /// What `account_id` offers, or everything while it has not started.
     pub(super) fn offers(&self, account_id: AccountId) -> Offers {
         let running = self.core.account(account_id);
-        let offers = crate::offered::offers_for(running.as_ref().map(|sync| sync.services()));
+        let offers =
+            mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()));
         // The demo's account on the IMAP route runs on the sample Gmail
         // fake, which reaches everything; the screenshot shows what a real
         // one lacks.
@@ -3528,7 +3534,7 @@ impl MainWindow {
     /// has not started.
     pub(super) fn withheld(&self, account_id: AccountId) -> Withheld {
         let running = self.core.account(account_id);
-        crate::offered::withheld_for(running.as_ref().map(|sync| sync.services()))
+        mailrs_client::offered::withheld_for(running.as_ref().map(|sync| sync.services()))
     }
 
     fn labels(&self) -> HashMap<AccountId, Vec<Label>> {
@@ -3598,8 +3604,8 @@ impl MainWindow {
                     ));
                 }
             };
-            let mut body = crate::offered::remove_account_body(&account, remove);
-            if let Some(line) = crate::offered::held_back_line(held) {
+            let mut body = mailrs_client::offered::remove_account_body(&account, remove);
+            if let Some(line) = mailrs_client::offered::held_back_line(held) {
                 body = format!("{body}\n\n{line}");
             }
             let title = fill(
@@ -3621,7 +3627,7 @@ impl MainWindow {
                 if left > 0 {
                     let question = confirm(
                         &title,
-                        &crate::offered::still_held_line(left),
+                        &mailrs_client::offered::still_held_line(left),
                         &gettext("Remove Anyway"),
                         Tone::Destructive,
                     );
@@ -3686,7 +3692,7 @@ impl MainWindow {
                 (weak.upgrade(), parameter.and_then(|p| p.get::<i32>()))
             {
                 // A mailbox opens in the mail, whichever space showed.
-                win.show_space(crate::settings::Space::Mail);
+                win.show_space(mailrs_client::settings::Space::Mail);
                 win.go_to_mailbox(position as usize);
             }
         });
@@ -3704,7 +3710,7 @@ impl MainWindow {
                 };
                 // One action serves every account's menu, so it turns away
                 // an account that lacks what the action opens.
-                if !crate::offered::account_action_on(&gate, win.offers(id)) {
+                if !mailrs_client::offered::account_action_on(&gate, win.offers(id)) {
                     return;
                 }
                 if let Some(account) = win.account(id) {
@@ -3817,8 +3823,8 @@ impl MainWindow {
                 // A maximized window keeps its unmaximized default size,
                 // so the next start can come back from maximized too.
                 let (width, height) = win.window.default_size();
-                app.change_settings(crate::settings::Change::WindowSize(
-                    crate::settings::WindowSize {
+                app.change_settings(mailrs_client::settings::Change::WindowSize(
+                    mailrs_client::settings::WindowSize {
                         width,
                         height,
                         maximized: win.window.is_maximized(),
@@ -4235,7 +4241,7 @@ impl MainWindow {
 
     /// Shows the Contacts space.
     fn show_contacts(self: &Rc<Self>) {
-        self.show_space(crate::settings::Space::Contacts);
+        self.show_space(mailrs_client::settings::Space::Contacts);
     }
 
     /// A search key while Contacts shows: the contacts search takes it.
@@ -4254,7 +4260,7 @@ impl MainWindow {
     /// assistant does and leaves the list on the mailbox it showed. The
     /// row is selected only when the list holds it.
     fn open_invitation_mail(self: &Rc<Self>, account_id: AccountId, thread_id: String) {
-        self.show_space(crate::settings::Space::Mail);
+        self.show_space(mailrs_client::settings::Space::Mail);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let key = thread_id.clone();
@@ -4397,7 +4403,7 @@ impl MainWindow {
     fn show_rules(self: &Rc<Self>, account: Account) {
         let labels = self.labels_of(account.id);
         let (grant, email) = (Rc::downgrade(self), account.email.clone());
-        let filing = crate::offered::Filing::of([self.offers(account.id)]);
+        let filing = mailrs_client::offered::Filing::of([self.offers(account.id)]);
         let route = self.route_of(account.id);
         super::rules::present(
             &self.core,
@@ -4494,7 +4500,7 @@ impl MainWindow {
                     settings.bold_senders,
                     settings.show_avatars,
                 );
-                if settings.preview_lines == crate::settings::PreviewLines::None {
+                if settings.preview_lines == mailrs_client::settings::PreviewLines::None {
                     self.listing.previews(Vec::new());
                 }
             }
@@ -4648,7 +4654,8 @@ impl MainWindow {
     /// Says the switch went through, with a way to the Rules when it
     /// turned some off, and reads the accounts again.
     fn switched_to_jmap(self: &Rc<Self>, switched: mailrs_sync::switch::Switched) {
-        let line = crate::offered::switched_line(&switched.account.email, switched.rules_off);
+        let line =
+            mailrs_client::offered::switched_line(&switched.account.email, switched.rules_off);
         let toast = crate::ui::toast(&line);
         toast.set_timeout(if switched.rules_off > 0 { 10 } else { 4 });
         if switched.rules_off > 0 {
@@ -4676,7 +4683,7 @@ impl MainWindow {
                     return tracing::warn!(account = id, %err, "could not read the messages that will not download");
                 }
             };
-            let lines = crate::offered::failing_lines(&failing).join("\n");
+            let lines = mailrs_client::offered::failing_lines(&failing).join("\n");
             let dialog = adw::AlertDialog::builder()
                 .heading(gettext("Messages That Will Not Download"))
                 .body(fill(
@@ -4717,7 +4724,7 @@ impl MainWindow {
         let Some(app) = self.app.upgrade() else {
             return;
         };
-        let kept_here = crate::offered::kept_here_lines(&self.accounts());
+        let kept_here = mailrs_client::offered::kept_here_lines(&self.accounts());
         let about =
             crate::ui::about::About::new(app.can_update(), &self.core.store_path, &kept_here);
         if let Some(state) = app.update_state() {

@@ -2,7 +2,7 @@
 //! of the first-run window. Which pose each step of a flow shows, the
 //! stamp a provider gets on the envelope, the provider tiles, and the
 //! advice the built-in list gives for an address before anything leaves
-//! the computer. `ui::post_band` draws what these say.
+//! the computer. `mailrs::ui::post_band` draws what these say.
 
 use mailrs_discover::{PasswordKind, ProviderInfo, Unreachable, Verdict};
 use mailrs_domain::translate::{fill, gettext};
@@ -749,18 +749,6 @@ mod tests {
             ]
         );
         assert_eq!(ANY_SERVER.logo, None);
-    }
-
-    #[test]
-    fn every_logo_a_stamp_names_ships_in_the_resources() {
-        let manifest = include_str!("../../data/penguin-mail.gresource.xml");
-        for name in ["Google", "Microsoft", "iCloud Mail"] {
-            let logo = stamp_for(name).logo.expect(name);
-            let listed = manifest
-                .lines()
-                .any(|line| line.contains(&format!("logos/{logo}.")));
-            assert!(listed, "{logo} is not in the gresource manifest");
-        }
     }
 
     #[test]

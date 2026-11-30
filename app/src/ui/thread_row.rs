@@ -380,7 +380,7 @@ impl ThreadRow {
     pub fn set_appearance(
         &self,
         thread: &ThreadSummary,
-        lines: crate::settings::PreviewLines,
+        lines: mailrs_client::settings::PreviewLines,
         bold: bool,
         bold_senders: bool,
     ) {
@@ -592,7 +592,7 @@ fn one_line(text: &str) -> String {
 
 #[cfg(test)]
 pub(crate) fn check_appearance() {
-    use crate::settings::PreviewLines;
+    use mailrs_client::settings::PreviewLines;
     let row = ThreadRow::default();
     let item = glib::Object::new::<gtk::ListItem>();
     item.set_child(Some(&row));

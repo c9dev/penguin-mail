@@ -29,7 +29,7 @@ pub(crate) fn announced(
 
 pub(super) fn eligible(
     message: &MessageMeta,
-    settings: &crate::settings::Settings,
+    settings: &mailrs_client::settings::Settings,
     viewed: Option<&Target>,
 ) -> bool {
     still_news(
@@ -46,7 +46,7 @@ pub(super) fn eligible(
 
 pub(super) fn preview_targets(
     messages: &[MessageMeta],
-    settings: &crate::settings::Settings,
+    settings: &mailrs_client::settings::Settings,
 ) -> Vec<Target> {
     if !settings.notification_previews
         || !settings.notification_message_preview
@@ -104,7 +104,7 @@ mod tests {
     #[test]
     fn only_individual_notifications_with_consent_fetch_missing_previews() {
         use mailrs_sync::fake::meta;
-        let mut settings = crate::settings::Settings::default();
+        let mut settings = mailrs_client::settings::Settings::default();
         let mut messages = vec![meta("first", "t", 0, &["INBOX", "UNREAD"])];
         messages[0].snippet.clear();
         assert!(preview_targets(&messages, &settings).is_empty());
@@ -117,7 +117,8 @@ mod tests {
         settings.notification_previews = true;
         messages[0].snippet = "Cached text".into();
         assert!(preview_targets(&messages, &settings).is_empty());
-        settings.notification_preview_length = crate::settings::NotificationPreviewLength::Long;
+        settings.notification_preview_length =
+            mailrs_client::settings::NotificationPreviewLength::Long;
         assert_eq!(preview_targets(&messages, &settings).len(), 1);
         messages[0].snippet = "x".repeat(280);
         assert!(preview_targets(&messages, &settings).is_empty());
@@ -130,7 +131,7 @@ mod tests {
     fn mail_in_a_muted_inbox_is_not_announced() {
         use mailrs_sync::fake::meta;
         let message = meta("m", "t", 0, &["INBOX", "UNREAD"]);
-        let mut settings = crate::settings::Settings::default();
+        let mut settings = mailrs_client::settings::Settings::default();
         assert!(eligible(&message, &settings, None));
         settings.muted_inboxes.push(message.account_id);
         assert!(!eligible(&message, &settings, None));
@@ -220,7 +221,7 @@ mod tests {
     /// it. Each step here is the production piece the app runs.
     #[tokio::test]
     async fn a_read_landing_while_the_announcement_is_pending_settles_at_the_second_look() {
-        use crate::notify::{self, Issued};
+        use mailrs_client::notify::{self, Issued};
         use mailrs_domain::mailbox::keyword;
         use mailrs_domain::{MailboxKind, Membership, RemoteMailbox, Role};
         use mailrs_store::messages::{Change, apply, unread_in_inbox};
@@ -291,7 +292,7 @@ mod tests {
             true,
             false,
             false,
-            crate::settings::NotificationPreviewLength::Medium,
+            mailrs_client::settings::NotificationPreviewLength::Medium,
             vec![],
         ) {
             issued.issue("token".into(), notice.target.unwrap(), notice.buttons);

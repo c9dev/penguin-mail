@@ -197,7 +197,7 @@ impl<A: Accounts> Tools<A> {
                 left.push(json!({
                     "account": account.email,
                     "thread_id": target.thread_id,
-                    "unavailable": crate::offered::reason(account, Missing::DeleteForever, None),
+                    "unavailable": mailrs_client::offered::reason(account, Missing::DeleteForever, None),
                 }));
                 continue;
             }
