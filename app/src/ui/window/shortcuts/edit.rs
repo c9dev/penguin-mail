@@ -302,14 +302,16 @@ pub(crate) struct Row {
 pub(crate) fn rows(map: &Keymap) -> Vec<Row> {
     let mut rows = Vec::new();
     for shortcut in SHORTCUTS {
-        let movable = shortcut.keys.iter().filter(|k| editable(k)).count();
-        for key in shortcut.keys.iter().filter(|k| editable(k)) {
+        let movable: Vec<&Key> = shortcut.keys.iter().filter(|k| editable(k)).collect();
+        // A single key and a chord for the same action need telling apart.
+        let mixed = movable.iter().any(|k| k.letter) && movable.iter().any(|k| !k.letter);
+        for key in movable {
             let chord = map.chord(key);
             rows.push(Row {
                 slot: slot_of(key),
                 section: shortcut.section.title(),
-                title: (shortcut.description)(),
-                kind: (movable > 1).then(|| match key.letter {
+                title: action_title(key.action).unwrap_or_else(|| (shortcut.description)()),
+                kind: mixed.then(|| match key.letter {
                     true => gettext("Single key, not while typing"),
                     false => gettext("Key combination"),
                 }),
@@ -319,6 +321,18 @@ pub(crate) fn rows(map: &Keymap) -> Vec<Row> {
         }
     }
     rows
+}
+
+/// A line of the dialog that holds the keys of two actions, such as next
+/// and previous, gives each its own row and name.
+fn action_title(action: &str) -> Option<String> {
+    Some(match action {
+        "win.next-conversation" => gettext("Next conversation"),
+        "win.previous-conversation" => gettext("Previous conversation"),
+        "win.zoom-in" => gettext("Bigger text"),
+        "win.zoom-out" => gettext("Smaller text"),
+        _ => return None,
+    })
 }
 
 /// What recording a key on a slot comes to.
@@ -684,6 +698,13 @@ mod tests {
         let archive: Vec<&Row> = rows.iter().filter(|r| r.title == "Archive").collect();
         assert_eq!(archive.len(), 2);
         assert!(archive.iter().all(|r| r.kind.is_some()));
+        let checks: Vec<&Row> = rows
+            .iter()
+            .filter(|r| r.title == "Check for mail")
+            .collect();
+        assert!(checks.len() == 2 && checks.iter().all(|r| r.kind.is_none()));
+        assert!(rows.iter().any(|r| r.title == "Next conversation"));
+        assert!(rows.iter().any(|r| r.title == "Previous conversation"));
         assert_eq!(archive.iter().filter(|r| r.changed).count(), 1);
         assert_eq!(rows.iter().find(|r| r.title == "Print").unwrap().kind, None);
         assert_eq!(rows.first().unwrap().section, "Reading");

@@ -12524,13 +12524,29 @@ msgstr "此快速鍵需要將 Ctrl 或 Alt 與按鍵一起使用。"
 msgid "That key is not available for a shortcut."
 msgstr "該按鍵不能用作快速鍵。"
 
-#: app/src/ui/window/shortcuts/edit.rs:313
+#: app/src/ui/window/shortcuts/edit.rs:315
 msgid "Single key, not while typing"
 msgstr "單一按鍵，輸入文字時無效"
 
-#: app/src/ui/window/shortcuts/edit.rs:314
+#: app/src/ui/window/shortcuts/edit.rs:316
 msgid "Key combination"
 msgstr "組合鍵"
+
+#: app/src/ui/window/shortcuts/edit.rs:330
+msgid "Next conversation"
+msgstr "下一個對話"
+
+#: app/src/ui/window/shortcuts/edit.rs:331
+msgid "Previous conversation"
+msgstr "上一個對話"
+
+#: app/src/ui/window/shortcuts/edit.rs:332
+msgid "Bigger text"
+msgstr "放大文字"
+
+#: app/src/ui/window/shortcuts/edit.rs:333
+msgid "Smaller text"
+msgstr "縮小文字"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

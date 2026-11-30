@@ -12854,13 +12854,29 @@ msgstr "このショートカットには、Ctrl または Alt とキーの組�
 msgid "That key is not available for a shortcut."
 msgstr "このキーはショートカットに使えません。"
 
-#: app/src/ui/window/shortcuts/edit.rs:313
+#: app/src/ui/window/shortcuts/edit.rs:315
 msgid "Single key, not while typing"
 msgstr "1 つのキー（入力中は無効）"
 
-#: app/src/ui/window/shortcuts/edit.rs:314
+#: app/src/ui/window/shortcuts/edit.rs:316
 msgid "Key combination"
 msgstr "キーの組み合わせ"
+
+#: app/src/ui/window/shortcuts/edit.rs:330
+msgid "Next conversation"
+msgstr "次のスレッド"
+
+#: app/src/ui/window/shortcuts/edit.rs:331
+msgid "Previous conversation"
+msgstr "前のスレッド"
+
+#: app/src/ui/window/shortcuts/edit.rs:332
+msgid "Bigger text"
+msgstr "文字を大きく"
+
+#: app/src/ui/window/shortcuts/edit.rs:333
+msgid "Smaller text"
+msgstr "文字を小さく"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

@@ -11866,13 +11866,29 @@ msgstr "This shortcut needs Ctrl or Alt with the key."
 msgid "That key is not available for a shortcut."
 msgstr "That key is not available for a shortcut."
 
-#: app/src/ui/window/shortcuts/edit.rs:313
+#: app/src/ui/window/shortcuts/edit.rs:315
 msgid "Single key, not while typing"
 msgstr "Single key, not while typing"
 
-#: app/src/ui/window/shortcuts/edit.rs:314
+#: app/src/ui/window/shortcuts/edit.rs:316
 msgid "Key combination"
 msgstr "Key combination"
+
+#: app/src/ui/window/shortcuts/edit.rs:330
+msgid "Next conversation"
+msgstr "Next conversation"
+
+#: app/src/ui/window/shortcuts/edit.rs:331
+msgid "Previous conversation"
+msgstr "Previous conversation"
+
+#: app/src/ui/window/shortcuts/edit.rs:332
+msgid "Bigger text"
+msgstr "Bigger text"
+
+#: app/src/ui/window/shortcuts/edit.rs:333
+msgid "Smaller text"
+msgstr "Smaller text"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

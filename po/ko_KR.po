@@ -12770,13 +12770,29 @@ msgstr "이 단축키에는 Ctrl 또는 Alt와 키를 함께 눌러야 합니다
 msgid "That key is not available for a shortcut."
 msgstr "이 키는 단축키로 사용할 수 없습니다."
 
-#: app/src/ui/window/shortcuts/edit.rs:313
+#: app/src/ui/window/shortcuts/edit.rs:315
 msgid "Single key, not while typing"
 msgstr "한 키, 입력 중에는 사용 안 함"
 
-#: app/src/ui/window/shortcuts/edit.rs:314
+#: app/src/ui/window/shortcuts/edit.rs:316
 msgid "Key combination"
 msgstr "키 조합"
+
+#: app/src/ui/window/shortcuts/edit.rs:330
+msgid "Next conversation"
+msgstr "다음 대화"
+
+#: app/src/ui/window/shortcuts/edit.rs:331
+msgid "Previous conversation"
+msgstr "이전 대화"
+
+#: app/src/ui/window/shortcuts/edit.rs:332
+msgid "Bigger text"
+msgstr "글자 크게"
+
+#: app/src/ui/window/shortcuts/edit.rs:333
+msgid "Smaller text"
+msgstr "글자 작게"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

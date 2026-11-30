@@ -13253,13 +13253,29 @@ msgstr "Ce raccourci demande Ctrl ou Alt avec la touche."
 msgid "That key is not available for a shortcut."
 msgstr "Cette touche n’est pas disponible pour un raccourci."
 
-#: app/src/ui/window/shortcuts/edit.rs:313
+#: app/src/ui/window/shortcuts/edit.rs:315
 msgid "Single key, not while typing"
 msgstr "Une seule touche, pas pendant la saisie"
 
-#: app/src/ui/window/shortcuts/edit.rs:314
+#: app/src/ui/window/shortcuts/edit.rs:316
 msgid "Key combination"
 msgstr "Combinaison de touches"
+
+#: app/src/ui/window/shortcuts/edit.rs:330
+msgid "Next conversation"
+msgstr "Conversation suivante"
+
+#: app/src/ui/window/shortcuts/edit.rs:331
+msgid "Previous conversation"
+msgstr "Conversation précédente"
+
+#: app/src/ui/window/shortcuts/edit.rs:332
+msgid "Bigger text"
+msgstr "Texte plus grand"
+
+#: app/src/ui/window/shortcuts/edit.rs:333
+msgid "Smaller text"
+msgstr "Texte plus petit"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
