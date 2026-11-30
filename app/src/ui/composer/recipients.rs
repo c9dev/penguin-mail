@@ -840,7 +840,10 @@ impl Recipients {
     /// Ends a chip's throw that is still going, for Escape. False when
     /// no chip is in the air.
     pub fn cancel_throw(&self) -> bool {
-        self.moves.borrow().as_ref().is_some_and(|m| m.cancel_throw())
+        self.moves
+            .borrow()
+            .as_ref()
+            .is_some_and(|m| m.cancel_throw())
     }
 
     /// Whether `key`, pressed in the entry, moves the focus back onto the
@@ -1138,6 +1141,11 @@ pub(super) mod checks {
     /// there moves it, shows a hidden row and puts the focus on it.
     fn a_chip_can_be_sent_from_the_menu() {
         let [to, cc, bcc] = three_rows(&[an_address(None, "bea@example.com")]);
+        // Escape ends a throw in the air, once, and does nothing without one.
+        assert!(!to.cancel_throw());
+        let moves = to.moves.borrow().clone().unwrap();
+        *moves.thrower.borrow_mut() = Some(gtk::GestureDrag::new());
+        assert!(to.cancel_throw() && !to.cancel_throw());
         assert_eq!(labels(&to.move_menu()), ["Move to Cc", "Move to Bcc"]);
         assert_eq!(labels(&cc.move_menu()), ["Move to To", "Move to Bcc"]);
         assert_eq!(labels(&bcc.move_menu()), ["Move to To", "Move to Cc"]);

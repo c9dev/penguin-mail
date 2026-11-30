@@ -398,6 +398,36 @@ mod tests {
         }
     }
 
+    /// The padding at the end of each row is left out, and each pixel
+    /// goes from RGBA to the `[a, r, g, b]` a pixmap carries.
+    #[test]
+    fn a_padded_rgba_row_becomes_argb() {
+        let rgba = [
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9, 10, 11, 12, 13, 14, 15, 16, 17, 9, 9, 9, 9,
+        ];
+        assert_eq!(
+            super::argb(&rgba, 2, 2, 12),
+            [4, 1, 2, 3, 8, 5, 6, 7, 13, 10, 11, 12, 17, 14, 15, 16]
+        );
+    }
+
+    /// Every bundled size decodes, in the size its file name says, and
+    /// draws something.
+    #[test]
+    fn the_bundled_pngs_decode_at_every_size() {
+        for set in [super::READ, super::UNREAD] {
+            let icons = super::pixmaps(&set);
+            assert_eq!(
+                icons.iter().map(|i| i.width).collect::<Vec<_>>(),
+                [16, 22, 24, 32, 48]
+            );
+            for icon in icons {
+                assert_eq!(icon.data.len(), (icon.width * icon.height * 4) as usize);
+                assert!(icon.data.chunks_exact(4).any(|p| p[0] > 0));
+            }
+        }
+    }
+
     #[test]
     fn with_nothing_unread_the_tray_shows_the_plain_envelope_and_no_label() {
         use ksni::Tray;
