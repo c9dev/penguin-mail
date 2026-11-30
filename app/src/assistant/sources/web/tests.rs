@@ -7,7 +7,7 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 use super::*;
-use crate::settings::AiProvider;
+use mailrs_client::settings::AiProvider;
 
 fn names(web: &Web) -> Vec<String> {
     web.specs().into_iter().map(|spec| spec.name).collect()

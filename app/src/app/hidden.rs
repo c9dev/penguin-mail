@@ -14,7 +14,7 @@ use mailrs_sync::hidden::{self, HiddenAddress};
 use mailrs_sync::masked::{MaskedAddress, MaskedState};
 
 use super::App;
-use crate::settings::Change;
+use mailrs_client::settings::Change;
 
 impl App {
     pub fn hidden_addresses(&self) -> Vec<HiddenAddress> {

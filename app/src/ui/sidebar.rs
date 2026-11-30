@@ -20,10 +20,10 @@ use mailrs_sync::Offers;
 
 use super::count_badge::CountBadge;
 use super::{FolderLook, LABEL_COLORS, Mailbox, Standard, describe, label_color_name};
-use crate::offered::Filing;
-use crate::settings::{SidebarLayout, Space};
 use keys::ListKey;
 use mailrs_client::format::{PALETTE, account_color_index, palette_name};
+use mailrs_client::offered::Filing;
+use mailrs_client::settings::{SidebarLayout, Space};
 use sections::{Place, Section};
 use tree::label_rows;
 
@@ -1121,7 +1121,8 @@ impl Sidebar {
     /// starts mid-search does not leave its menu gated at "everything".
     pub fn regate(&self, offers: impl Fn(AccountId) -> Offers) {
         for heading in self.headings.borrow().iter() {
-            for (name, enabled) in crate::offered::account_menu_actions(offers(heading.account_id))
+            for (name, enabled) in
+                mailrs_client::offered::account_menu_actions(offers(heading.account_id))
             {
                 if let Some(action) = heading
                     .actions
@@ -2754,7 +2755,7 @@ fn heading(
         });
         own.add_action(&action);
     };
-    for (name, enabled) in crate::offered::account_menu_actions(offers) {
+    for (name, enabled) in mailrs_client::offered::account_menu_actions(offers) {
         add_own(name, enabled);
     }
     // On while the store holds a message the POP3 server refused three
@@ -2864,7 +2865,7 @@ mod tests {
             up: false,
             down: false,
         };
-        let filing = crate::offered::Filing::of([Offers::EVERYTHING]);
+        let filing = mailrs_client::offered::Filing::of([Offers::EVERYTHING]);
         let with = super::label_menu_model(1, &label, &filing, moves, true, true);
         let without = super::label_menu_model(1, &label, &filing, moves, false, true);
         assert_eq!(submenu_names(&with), ["Color"]);
@@ -3026,7 +3027,7 @@ mod tests {
             up: false,
             down: false,
         };
-        let filing = crate::offered::Filing::of([Offers::EVERYTHING]);
+        let filing = mailrs_client::offered::Filing::of([Offers::EVERYTHING]);
         let own = actions_of(&super::label_menu_model(
             7, &label, &filing, moves, false, true,
         ));
@@ -3337,7 +3338,7 @@ mod hold_tests {
 #[cfg(test)]
 mod badge_tests {
     use super::{badge_text, space_badges, toggle_name};
-    use crate::settings::Space;
+    use mailrs_client::settings::Space;
 
     #[test]
     fn no_badge_shows_at_zero() {

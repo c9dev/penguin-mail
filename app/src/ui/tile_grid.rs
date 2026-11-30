@@ -8,7 +8,7 @@ use adw::prelude::*;
 use gtk::glib;
 use gtk::subclass::prelude::*;
 
-use crate::add_account::post;
+use mailrs_client::add_account::post;
 
 /// The space between two tiles, across and down.
 const GAP: i32 = 12;

@@ -9,7 +9,7 @@ use mailrs_ai::{AgentEvent, BoxFuture, Conversation, NoTools, ToolHost};
 
 use super::sources::{self, ApprovalRequest, Source, Toolbox};
 use super::{Host, ToolRequest};
-use crate::settings::{Feature, Settings, WebSearch};
+use mailrs_client::settings::{Feature, Settings, WebSearch};
 
 #[derive(Clone, Copy)]
 pub struct Tools {
@@ -104,7 +104,7 @@ impl Chat {
                 conversation
             }
         };
-        let language = super::language::selected(&settings.ai.language);
+        let language = mailrs_client::assistant::language::selected(&settings.ai.language);
         let base = format!(
             "{}\n\n{}",
             if self.without_tools {
@@ -112,7 +112,7 @@ impl Chat {
             } else {
                 super::SYSTEM_PROMPT
             },
-            super::language::instruction(&language)
+            mailrs_client::assistant::language::instruction(&language)
         );
         let (prompt, sources) = if self.without_tools {
             (base, Vec::new())

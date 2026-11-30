@@ -20,7 +20,7 @@ use mailrs_ai::{AgentEvent, Conversation, NoTools, ProviderConfig};
 
 use super::{Adviser, Answer, PageForm, Plan};
 use crate::assistant;
-use crate::settings::{AiSettings, Feature};
+use mailrs_client::settings::{AiSettings, Feature};
 
 /// What the model is told, once per page. It is not translated: it goes
 /// to a model, not to a person.

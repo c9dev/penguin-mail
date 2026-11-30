@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 
 use super::super::fake::{Harness, ME, YOU};
 use super::{harness, target, thread_ids};
-use crate::compose::Draft;
+use mailrs_client::compose::Draft;
 
 /// A local time `days` from now, in the shape the tools take.
 fn in_days(days: i64) -> (String, EpochMillis) {

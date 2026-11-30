@@ -14,7 +14,7 @@ use gtk::{gio, glib, prelude::*};
 use mailrs_domain::translate::gettext;
 
 #[cfg(not(windows))]
-use crate::packaging::{BUILT_FOR, Packaging};
+use mailrs_client::packaging::{BUILT_FOR, Packaging};
 
 pub fn path() -> Option<PathBuf> {
     #[cfg(windows)]

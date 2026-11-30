@@ -7,7 +7,6 @@
 
 #[cfg(test)]
 mod accent_contrast;
-mod add_account;
 mod app;
 #[cfg(any(feature = "packaging-appimage", test))]
 mod appimage;
@@ -16,43 +15,23 @@ mod autostart;
 #[cfg(target_os = "macos")]
 mod bundle;
 mod clock_format;
-mod compose;
-mod contacts;
 mod core;
 mod demo;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;
-mod event_reminders;
 mod exe;
-mod gmail_password;
 mod goa;
-mod goa_notice;
 mod icon_theme;
-mod images;
 mod keyring_plug;
 mod language;
 mod logging;
-mod notify;
-mod offered;
 mod old_id;
-mod open_thread;
 mod own_project;
-mod packaging;
-mod permission;
-mod pgp;
 mod photos;
 mod protection;
 mod recent;
-mod route_choice;
-mod rules;
-mod search;
-mod servers;
-mod settings;
-mod smime;
-mod starting;
 #[cfg(test)]
 mod text_contrast;
-mod translation;
 mod tray;
 mod ui;
 mod unread;
@@ -69,7 +48,7 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::translate::{fill, gettext};
 
-use settings::Settings;
+use mailrs_client::settings::Settings;
 
 /// The ID this copy registers on the bus and names its desktop file and
 /// icon by. Flathub asks for one ending in the repository's name, and
@@ -624,6 +603,21 @@ fn show_fatal(gio_app: &gio::Application, message: &str, report: bool) {
     });
     window.present();
 }
+
+/// `mailrs_client::packaging` reads the package kind from its own cargo
+/// features, which this crate's features of the same name turn on. One
+/// that stopped doing so would build a package that takes itself for a
+/// plain build, so that build fails here instead.
+const _: () = {
+    use mailrs_client::packaging::{BUILT_FOR, Packaging};
+    assert!(cfg!(feature = "packaging-appimage") == matches!(BUILT_FOR, Packaging::AppImage));
+    assert!(cfg!(feature = "packaging-arch") == matches!(BUILT_FOR, Packaging::Arch));
+    assert!(cfg!(feature = "packaging-debian") == matches!(BUILT_FOR, Packaging::Debian));
+    assert!(cfg!(feature = "packaging-flatpak") == matches!(BUILT_FOR, Packaging::Flatpak));
+    assert!(cfg!(feature = "packaging-nix") == matches!(BUILT_FOR, Packaging::Nix));
+    assert!(cfg!(feature = "packaging-rpm") == matches!(BUILT_FOR, Packaging::Rpm));
+    assert!(cfg!(feature = "packaging-snap") == matches!(BUILT_FOR, Packaging::Snap));
+};
 
 #[cfg(test)]
 mod tests {

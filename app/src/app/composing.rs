@@ -10,9 +10,9 @@ use gtk::prelude::*;
 use mailrs_domain::{Account, AccountId};
 
 use super::App;
-use crate::compose::Draft;
-use crate::settings::{AccountUse, Change};
 use crate::ui::composer::{Composer, Remembered, Writing};
+use mailrs_client::compose::Draft;
+use mailrs_client::settings::{AccountUse, Change};
 
 /// Whether a message gets the signature of the address it comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,7 +72,7 @@ impl App {
             return false;
         };
         let mut draft = self.blank_draft(account_id);
-        draft.to = crate::compose::parse_recipients(to);
+        draft.to = mailrs_client::compose::parse_recipients(to);
         self.open_composer(draft, Signature::Add);
         true
     }
@@ -95,7 +95,7 @@ impl App {
             let settings = self.settings.borrow();
             Writing {
                 identities,
-                signature: crate::compose::expand_signature(
+                signature: mailrs_client::compose::expand_signature(
                     settings
                         .signature_for(&self.account_email(draft.account_id), &draft.from.email),
                     &draft.from.email,
@@ -189,11 +189,12 @@ impl App {
         let account = self.account_email(draft.account_id);
         let settings = self.settings.borrow();
         let template = settings.signature_for(&account, &draft.from.email);
-        draft.markdown = crate::compose::with_signature(
+        draft.markdown = mailrs_client::compose::with_signature(
             &draft.markdown,
-            &crate::compose::expand_signature(template, &draft.from.email),
+            &mailrs_client::compose::expand_signature(template, &draft.from.email),
         );
-        draft.html_signature = crate::compose::expand_html_signature(template, &draft.from.email);
+        draft.html_signature =
+            mailrs_client::compose::expand_html_signature(template, &draft.from.email);
         draft
     }
 

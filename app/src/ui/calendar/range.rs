@@ -18,9 +18,9 @@ const AGENDA_STEP: u64 = 30;
 /// How many days ahead of today the agenda keeps loading.
 const AGENDA_AHEAD: u64 = 730;
 
-/// Which grid the calendar page shows. Kept in [`crate::settings`], not
+/// Which grid the calendar page shows. Kept in [`mailrs_client::settings`], not
 /// here, so settings never has to import from `ui`.
-pub use crate::settings::CalendarView as ViewKind;
+pub use mailrs_client::settings::CalendarView as ViewKind;
 
 /// The days one view of the calendar shows: a single day, a week
 /// running from [`mailrs_client::locale_time::week_start_weekday`], or a

@@ -11,8 +11,8 @@ use serde_json::json;
 use super::super::fake::{Harness, ME, NOW, labelled, meta};
 use super::super::writing::{local_file, off_limits, plain};
 use super::{harness, mail};
-use crate::compose::{self, Draft, OutgoingAttachment};
-use crate::protection::{self, Addressees, Standard};
+use mailrs_client::compose::{self, Draft, OutgoingAttachment};
+use mailrs_client::protection::{self, Addressees, Standard};
 
 fn address(email: &str) -> Address {
     Address {
@@ -85,7 +85,7 @@ async fn with_ciphertext() -> Harness {
 async fn a_reply_default_changes_the_outgoing_account_and_keeps_source_headers() {
     let h = Harness::with_second(mail(), vec![]).await;
     h.desk.0.borrow_mut().settings.account_defaults.replies =
-        crate::settings::AccountChoice::Account(super::super::fake::YOU.into());
+        mailrs_client::settings::AccountChoice::Account(super::super::fake::YOU.into());
     h.ok(
         "draft_email",
         json!({
@@ -108,7 +108,7 @@ async fn a_reply_default_changes_the_outgoing_account_and_keeps_source_headers()
 async fn an_explicit_sending_account_wins_over_the_reply_default() {
     let h = Harness::with_second(mail(), vec![]).await;
     h.desk.0.borrow_mut().settings.account_defaults.replies =
-        crate::settings::AccountChoice::Account(super::super::fake::YOU.into());
+        mailrs_client::settings::AccountChoice::Account(super::super::fake::YOU.into());
     h.ok(
         "draft_email",
         json!({

@@ -21,7 +21,7 @@ use mailrs_ai::{BoxFuture, ToolOutcome, ToolSpec};
 use serde_json::{Value, json};
 
 use super::Source;
-use crate::settings::Settings;
+use mailrs_client::settings::Settings;
 use mailrs_domain::translate::gettext;
 
 /// The most of one file the model gets, SKILL.md included.
@@ -444,7 +444,7 @@ fn use_skill(skill: &Skill) -> Result<Value, String> {
 /// scripts and the sandbox works on this computer.
 pub fn sources(settings: &Settings) -> Vec<Arc<dyn Source>> {
     // A Flatpak or a snap turns skills off; see `Packaging::runs_skills`.
-    if !crate::packaging::BUILT_FOR.runs_skills() {
+    if !mailrs_client::packaging::BUILT_FOR.runs_skills() {
         return Vec::new();
     }
     let enabled: Vec<Skill> = discover(&roots())

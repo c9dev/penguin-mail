@@ -83,7 +83,7 @@ pub struct ThreadList {
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
-    appearance: Rc<Cell<(crate::settings::PreviewLines, bool, bool, bool)>>,
+    appearance: Rc<Cell<(mailrs_client::settings::PreviewLines, bool, bool, bool)>>,
     /// The local day the on-screen dates were drawn against. A slow tick
     /// compares against this and notices midnight passing while the list
     /// stays open.
@@ -175,7 +175,7 @@ impl ThreadList {
             item.set_child(Some(&row));
         });
         let appearance = Rc::new(Cell::new((
-            crate::settings::PreviewLines::Two,
+            mailrs_client::settings::PreviewLines::Two,
             true,
             false,
             true,
@@ -617,7 +617,7 @@ impl ThreadList {
 
     pub fn set_appearance(
         &self,
-        lines: crate::settings::PreviewLines,
+        lines: mailrs_client::settings::PreviewLines,
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
@@ -645,7 +645,8 @@ impl ThreadList {
     }
 
     fn visible_previews(&self) -> Vec<mailrs_domain::Target> {
-        if self.appearance.get().0 == crate::settings::PreviewLines::None || !self.view.is_mapped()
+        if self.appearance.get().0 == mailrs_client::settings::PreviewLines::None
+            || !self.view.is_mapped()
         {
             return Vec::new();
         }

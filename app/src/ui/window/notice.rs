@@ -10,8 +10,8 @@ use mailrs_domain::{AccountId, Address, ChangeEvent};
 use mailrs_sync::{MailAction, Outcome};
 
 use super::MainWindow;
-use crate::settings::Effects;
 use crate::update::State;
+use mailrs_client::settings::Effects;
 
 pub enum Notice<'a> {
     /// The engine changed mail, labels, or an account.

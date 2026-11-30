@@ -10,9 +10,9 @@ use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, gettext};
 
 use super::App;
-use crate::settings::Change;
 use crate::ui::window::Notice;
 use crate::update::{self, Blockers, Restart, State, github, install, signature, version};
+use mailrs_client::settings::Change;
 
 /// The first timed check waits for the app to settle after it starts.
 const FIRST_CHECK: u32 = 5 * 60;

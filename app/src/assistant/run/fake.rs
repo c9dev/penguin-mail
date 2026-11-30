@@ -30,13 +30,13 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 
 use super::{Answer, Background, Desk, Effects, Modules, OnScreen, Permission, Tools};
-use crate::compose::{self, Draft};
-use crate::protection::{self, Held, Standard};
-use crate::settings::{Change, Settings};
 use crate::ui::unsubscribe::{ListLine, Way, line_text, request_text};
 use crate::unsubscribe::RequestSent;
 use crate::unsubscribe_page::fake::FakeBrowser;
 use crate::unsubscribe_page::{Adviser, Browser, PageForm, Plan};
+use mailrs_client::compose::{self, Draft};
+use mailrs_client::protection::{self, Held, Standard};
+use mailrs_client::settings::{Change, Settings};
 
 /// The address every fixture account belongs to.
 pub const ME: &str = "dana@example.com";

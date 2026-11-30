@@ -12,8 +12,8 @@ use std::rc::Rc;
 use adw::prelude::*;
 use mailrs_domain::translate::gettext;
 
-use crate::protection::{Mark, Tone};
 use crate::ui::name;
+use mailrs_client::protection::{Mark, Tone};
 
 pub struct PgpCard {
     pub widget: adw::BreakpointBin,

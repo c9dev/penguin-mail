@@ -26,7 +26,7 @@ use crate::assistant::turn::{
 };
 use crate::assistant::{self, ToolRequest, to_pango};
 use crate::core::Core;
-use crate::settings::{AiProvider, Settings};
+use mailrs_client::settings::{AiProvider, Settings};
 use mailrs_domain::translate::gettext;
 
 /// Starting points shown in an empty chat. The reader types over them, so
@@ -99,7 +99,7 @@ impl AssistantPane {
         settings: impl Fn() -> Settings + 'static,
         on_setup: impl Fn() + 'static,
         on_allow: impl Fn(String) + 'static,
-        on_change: impl Fn(crate::settings::Change) + 'static,
+        on_change: impl Fn(mailrs_client::settings::Change) + 'static,
         on_analyze: impl Fn(Analysis) + 'static,
     ) -> Rc<AssistantPane> {
         let (approvals, asked) = async_channel::unbounded::<ApprovalRequest>();

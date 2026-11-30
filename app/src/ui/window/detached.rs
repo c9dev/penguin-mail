@@ -279,7 +279,7 @@ impl MainWindow {
 /// `offers`, and whether each is on for a conversation opened from
 /// `mailbox`.
 fn gates(mailbox: &Mailbox, offers: Offers) -> [(&'static str, bool); 3] {
-    let [block, categorize] = crate::offered::sender_actions(offers);
+    let [block, categorize] = mailrs_client::offered::sender_actions(offers);
     [
         block,
         categorize,

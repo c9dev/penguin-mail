@@ -19,9 +19,9 @@ use super::listing::{Answer, FollowAccount, Lists, Pane, Work};
 use super::on_screen::{Redraw, Revealed};
 use super::{MainWindow, follows, load_failed};
 use crate::core::Core;
-use crate::settings::Change;
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh};
+use mailrs_client::settings::Change;
 
 impl MainWindow {
     /// Hands the search field's keys and the search bar closing to the

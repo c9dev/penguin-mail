@@ -459,7 +459,7 @@ impl<A: Accounts> Tools<A> {
         let settings = self.desk.settings();
         let mut accounts = self.desk.accounts();
         accounts.sort_by_key(|account| settings.account_rank(&account.email));
-        let preferred = settings.preferred_account(crate::settings::AccountUse::Calendar);
+        let preferred = settings.preferred_account(mailrs_client::settings::AccountUse::Calendar);
         let preferred_account = preferred
             .and_then(|email| {
                 accounts
@@ -520,7 +520,7 @@ impl<A: Accounts> Tools<A> {
                 Ok((writable, uncached, cached))
             })
             .await?;
-        if let Some((id, calendar)) = crate::settings::preferred_calendar(
+        if let Some((id, calendar)) = mailrs_client::settings::preferred_calendar(
             &writable,
             preferred,
             settings.last_calendar_account.as_deref(),

@@ -197,7 +197,7 @@ impl<A: Accounts> Tools<A> {
                 left.push(json!({
                     "account": account.email,
                     "thread_id": target.thread_id,
-                    "unavailable": crate::offered::reason(account, Missing::DeleteForever, None),
+                    "unavailable": mailrs_client::offered::reason(account, Missing::DeleteForever, None),
                 }));
                 continue;
             }
@@ -306,7 +306,7 @@ impl<A: Accounts> Tools<A> {
             .await?;
         // An encrypted draft opens only with the writer's passphrase, so
         // the writer sends that one from the composer.
-        if crate::protection::draft::standard_of(&raw).is_some() {
+        if mailrs_client::protection::draft::standard_of(&raw).is_some() {
             return Err("That draft is encrypted, and the assistant cannot open it. Ask the user to open it and choose Send Later in the composer.".into());
         }
         let id = message.id.clone();
@@ -315,7 +315,7 @@ impl<A: Accounts> Tools<A> {
             .await?
             .ok_or("Gmail no longer holds that draft.")?;
         let mut draft = self.effects.new_draft(account.id)?;
-        crate::protection::draft::reopen_plain(&raw, &mut draft);
+        mailrs_client::protection::draft::reopen_plain(&raw, &mut draft);
         draft.thread_id = (found.len() > 1).then_some(thread_id);
         draft.draft_id = Some(draft_id);
         Ok(draft)

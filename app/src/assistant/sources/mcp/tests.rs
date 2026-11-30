@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::registry::Registry;
 use super::*;
-use crate::settings::{Change, Settings};
+use mailrs_client::settings::{Change, Settings};
 
 fn tool(name: &str) -> McpTool {
     McpTool::new(name, "", json!({"type": "object"}))
