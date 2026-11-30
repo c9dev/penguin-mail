@@ -983,6 +983,7 @@ impl<J: JmapApi> CalendarService for Jmap<J> {
                         .unwrap_or_default(),
                 ),
                 supports_teams: false,
+                supports_meet: false,
                 name: c.name,
                 id: c.id,
             })

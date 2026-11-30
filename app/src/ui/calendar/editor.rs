@@ -87,6 +87,12 @@ struct Upload {
     bar: gtk::ProgressBar,
 }
 
+struct VideoCall {
+    group: adw::PreferencesGroup,
+    teams: adw::SwitchRow,
+    meet: adw::SwitchRow,
+}
+
 struct Editor {
     dialog: adw::Dialog,
     nav: adw::NavigationView,
@@ -128,7 +134,7 @@ struct Editor {
     guest_rows: RefCell<Vec<adw::ActionRow>>,
     /// The field new guests are typed into, read again on Save.
     guest_entry: RefCell<Option<gtk::Entry>>,
-    teams_group: RefCell<Option<(adw::PreferencesGroup, adw::SwitchRow)>>,
+    video_call: RefCell<Option<VideoCall>>,
     teams_override: Cell<Option<bool>>,
     teams_defaults: HashSet<AccountId>,
     reminders_group: RefCell<Option<adw::PreferencesGroup>>,
@@ -224,7 +230,7 @@ pub fn open(
         guest_list: RefCell::new(None),
         guest_rows: RefCell::new(Vec::new()),
         guest_entry: RefCell::new(None),
-        teams_group: RefCell::new(None),
+        video_call: RefCell::new(None),
         teams_override: Cell::new(None),
         teams_defaults: choices.teams_defaults.clone(),
         reminders_group: RefCell::new(None),
@@ -386,27 +392,7 @@ impl Editor {
         page.add(&place_group);
         let guests_group = self.guests_group_widget(contacts);
         page.add(&guests_group);
-        if self.draft.borrow().is_new() {
-            let group = adw::PreferencesGroup::builder()
-                .title(gettext("Video Call"))
-                .visible(false)
-                .build();
-            let row = adw::SwitchRow::builder()
-                .title(gettext("Add Microsoft Teams Meeting"))
-                .build();
-            let weak = Rc::downgrade(self);
-            row.connect_active_notify(move |row| {
-                if let Some(this) = weak.upgrade()
-                    && !this.quiet.get()
-                {
-                    this.teams_override.set(Some(row.is_active()));
-                    this.sync_teams_row();
-                }
-            });
-            group.add(&row);
-            page.add(&group);
-            self.teams_group.replace(Some((group, row)));
-        }
+        page.add(&self.video_call_group());
         self.kind_hidden
             .borrow_mut()
             .extend([place_group.clone().upcast(), guests_group.upcast()]);
@@ -612,7 +598,7 @@ impl Editor {
         for widget in hidden {
             widget.set_visible(!typed);
         }
-        self.sync_teams_row();
+        self.sync_video_call();
         // A type picked after the editor opened brings its own decline
         // choice and message, which the rows show. Each write runs a
         // handler that borrows the draft, which is free by now.
@@ -1490,34 +1476,96 @@ impl Editor {
             rows.push(row);
         }
         *self.guest_rows.borrow_mut() = rows;
-        self.sync_teams_row();
+        self.sync_video_call();
         // Whether a file says the guests can open it follows the list.
         self.rebuild_files();
     }
 
-    fn sync_teams_row(&self) {
-        let Some((group, row)) = self.teams_group.borrow().clone() else {
+    fn video_call_group(self: &Rc<Self>) -> adw::PreferencesGroup {
+        let group = adw::PreferencesGroup::builder()
+            .title(gettext("Video Call"))
+            .build();
+        let draft = self.draft.borrow();
+        if let Some(link) = draft
+            .base
+            .as_ref()
+            .and_then(|event| event.conference.as_deref())
+        {
+            let row = ui::plain_row()
+                .title(words::conference_name(link))
+                .subtitle(link)
+                .build();
+            group.add(&row);
+            return group;
+        }
+        let teams = adw::SwitchRow::builder()
+            .title(gettext("Add Microsoft Teams Meeting"))
+            .build();
+        let weak = Rc::downgrade(self);
+        teams.connect_active_notify(move |row| {
+            if let Some(this) = weak.upgrade()
+                && !this.quiet.get()
+            {
+                this.teams_override.set(Some(row.is_active()));
+                this.sync_video_call();
+            }
+        });
+        let meet = adw::SwitchRow::builder()
+            .title(gettext("Add Google Meet"))
+            .sensitive(self.may(Part::Meet))
+            .build();
+        let weak = Rc::downgrade(self);
+        meet.connect_active_notify(move |row| {
+            if let Some(this) = weak.upgrade()
+                && !this.quiet.get()
+            {
+                this.draft.borrow_mut().add_meet = row.is_active();
+            }
+        });
+        group.add(&teams);
+        group.add(&meet);
+        self.video_call.replace(Some(VideoCall {
+            group: group.clone(),
+            teams,
+            meet,
+        }));
+        group
+    }
+
+    fn sync_video_call(&self) {
+        let widgets = self.video_call.borrow();
+        let Some(video) = widgets.as_ref() else {
             return;
         };
-        let (offered, active, has_guests) = {
-            let mut draft = self.draft.borrow_mut();
-            let offered = matches!(draft.kind, calendar::Kind::Event)
-                && self
-                    .calendars
-                    .get(&(draft.account_id, draft.calendar.clone()))
-                    .is_some_and(|c| c.supports_teams);
-            let active = self
-                .teams_override
-                .get()
-                .unwrap_or_else(|| self.teams_defaults.contains(&draft.account_id));
-            let has_guests = !draft.guests.is_empty();
-            draft.teams_request = offered && active && has_guests;
-            (offered, active, has_guests)
-        };
-        group.set_visible(offered);
-        row.set_sensitive(has_guests);
+        let mut draft = self.draft.borrow_mut();
+        let calendar = self
+            .calendars
+            .get(&(draft.account_id, draft.calendar.clone()));
+        let event = matches!(draft.kind, calendar::Kind::Event);
+        let teams = event && draft.is_new() && calendar.is_some_and(|c| c.supports_teams);
+        let meet = event
+            && calendar.is_some_and(|c| c.supports_meet)
+            && !draft
+                .occurrence
+                .as_ref()
+                .is_some_and(|o| calendar::series::in_series(&o.event));
+        let active = self
+            .teams_override
+            .get()
+            .unwrap_or_else(|| self.teams_defaults.contains(&draft.account_id));
+        let guests = !draft.guests.is_empty();
+        draft.teams_request = teams && active && guests;
+        draft.add_meet &= meet;
+        let add_meet = draft.add_meet;
+        drop(draft);
+
         let quiet = self.quiet.replace(true);
-        row.set_active(active);
+        video.teams.set_active(active);
+        video.teams.set_sensitive(guests);
+        video.meet.set_active(add_meet);
+        video.teams.set_visible(teams);
+        video.meet.set_visible(meet);
+        video.group.set_visible(teams || meet);
         self.quiet.set(quiet);
     }
 
@@ -2106,47 +2154,6 @@ impl Editor {
                 (index > 0).then(|| EVENT_COLORS[index - 1].1.to_string());
         });
         more.add_row(&colour_row);
-
-        let has_conference = self
-            .draft
-            .borrow()
-            .base
-            .as_ref()
-            .and_then(|b| b.conference.clone());
-        let in_series = self
-            .draft
-            .borrow()
-            .occurrence
-            .as_ref()
-            .is_some_and(|o| mailrs_domain::calendar::series::in_series(&o.event));
-        if let Some(link) = has_conference {
-            let row = ui::plain_row()
-                .title(words::conference_name(&link))
-                .subtitle(link)
-                .build();
-            row.set_sensitive(self.may(Part::Meet));
-            more.add_row(&row);
-        } else {
-            let row = adw::SwitchRow::builder()
-                .title(gettext("Add Google Meet"))
-                .active(self.draft.borrow().add_meet)
-                .build();
-            row.set_sensitive(self.may(Part::Meet));
-            // A Meet request on a patch of one occurrence would add the
-            // link to that occurrence alone; offering it there would read
-            // as changing the whole series.
-            row.set_visible(!in_series);
-            let weak = Rc::downgrade(self);
-            row.connect_active_notify(move |row| {
-                if let Some(this) = weak.upgrade() {
-                    this.draft.borrow_mut().add_meet = row.is_active();
-                }
-            });
-            more.add_row(&row);
-            if !in_series {
-                self.kind_hidden.borrow_mut().push(row.upcast());
-            }
-        }
 
         // A guest opens the editor for busy and the colour, which sit
         // here, so the rows start open for them.

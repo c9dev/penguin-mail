@@ -108,6 +108,9 @@ pub struct Calendar {
     /// Whether this calendar can organize Microsoft Teams meetings.
     #[serde(default)]
     pub supports_teams: bool,
+    /// Whether Google lists Meet among this calendar's conference solutions.
+    #[serde(default)]
+    pub supports_meet: bool,
 }
 
 impl Calendar {

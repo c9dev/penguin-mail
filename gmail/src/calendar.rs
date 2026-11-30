@@ -488,6 +488,10 @@ pub(crate) fn google_calendar(item: &Value) -> calendar::Calendar {
         hidden: item.get("hidden").and_then(Value::as_bool) == Some(true),
         reminders: reminders(item.get("defaultReminders")),
         all_day_reminders: None,
+        supports_meet: item
+            .pointer("/conferenceProperties/allowedConferenceSolutionTypes")
+            .and_then(Value::as_array)
+            .is_some_and(|types| types.iter().any(|t| t.as_str() == Some("hangoutsMeet"))),
         ..Default::default()
     }
 }

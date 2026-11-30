@@ -1055,6 +1055,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 id: "primary".into(),
                 name: "Personal".into(),
                 color: "#e8660c".into(),
+                supports_meet: true,
                 access: Access::Owner,
                 zone: LISBON.into(),
                 primary: true,
@@ -1067,12 +1068,13 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                     method: ReminderMethod::Notification,
                 }],
                 all_day_reminders: None,
-                supports_teams: false,
+                ..Default::default()
             },
             CalendarModel {
                 id: FAMILY.into(),
                 name: "Family".into(),
                 color: "#2ec27e".into(),
+                supports_meet: true,
                 access: Access::Owner,
                 zone: LISBON.into(),
                 primary: false,
@@ -1101,6 +1103,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 id: "primary".into(),
                 name: "Work".into(),
                 color: "#3584e4".into(),
+                supports_meet: true,
                 access: Access::Owner,
                 zone: LISBON.into(),
                 primary: true,
@@ -1114,6 +1117,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
                 id: DESIGN_TEAM.into(),
                 name: "Design team".into(),
                 color: "#9141ac".into(),
+                supports_meet: true,
                 access: Access::Writer,
                 zone: LISBON.into(),
                 primary: false,
@@ -1148,7 +1152,7 @@ fn demo_calendars(index: usize) -> Vec<CalendarModel> {
             hidden: false,
             reminders: Vec::new(),
             all_day_reminders: None,
-            supports_teams: false,
+            ..Default::default()
         }],
     }
 }

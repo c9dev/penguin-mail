@@ -514,7 +514,7 @@ async fn once_the_copy_has_read_the_account_listing_events_uses_it() {
             hidden: false,
             reminders: Vec::new(),
             all_day_reminders: None,
-            supports_teams: false,
+            ..Default::default()
         }];
     });
     h.gmail.put_calendar_event(mailrs_domain::calendar::Event {
@@ -718,7 +718,7 @@ fn calendars() -> Vec<Calendar> {
         hidden: false,
         reminders: Vec::new(),
         all_day_reminders: None,
-        supports_teams: false,
+        ..Default::default()
     };
     vec![
         one(ME, "Personal", "#e8660c", Access::Owner),

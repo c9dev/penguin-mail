@@ -1156,6 +1156,7 @@ CREATE TABLE IF NOT EXISTS contact_local_groups (
 );
 "#,
     "ALTER TABLE calendars ADD COLUMN supports_teams INTEGER NOT NULL DEFAULT 0;",
+    "ALTER TABLE calendars ADD COLUMN supports_meet INTEGER NOT NULL DEFAULT 0;",
 ];
 
 /// How long the copy taken before a migration stays once the store has

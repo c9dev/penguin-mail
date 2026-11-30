@@ -4723,8 +4723,8 @@ msgstr "Βρέθηκε στο {host}. Να χρησιμοποιηθεί;"
 msgid "{host} refused the login: {reason}"
 msgstr "Το {host} απέρριψε τη σύνδεση: {reason}"
 
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1253
-#: app/src/ui/calendar/editor.rs:1334 app/src/ui/contacts_prefs.rs:28
+#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1239
+#: app/src/ui/calendar/editor.rs:1320 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:498 app/src/ui/sidebar.rs:565
 #: app/src/ui/sidebar.rs:1943 app/src/ui/window/shortcuts.rs:240
@@ -4835,11 +4835,11 @@ msgstr "Markdown"
 msgid "Automatic"
 msgstr "Αυτόματα"
 
-#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2221
+#: app/src/settings/mod.rs:652 app/src/ui/calendar/editor.rs:2228
 msgid "Monday"
 msgstr "Δευτέρα"
 
-#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2227
+#: app/src/settings/mod.rs:653 app/src/ui/calendar/editor.rs:2234
 msgid "Sunday"
 msgstr "Κυριακή"
 
@@ -5384,7 +5384,7 @@ msgstr "Αντιγραφή συνδέσμου"
 
 #: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
 #: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:365
-#: app/src/ui/calendar/editor.rs:193 app/src/ui/calendar/manage.rs:290
+#: app/src/ui/calendar/editor.rs:199 app/src/ui/calendar/manage.rs:290
 #: app/src/ui/calendar/manage.rs:440 app/src/ui/calendar/manage.rs:491
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
 #: app/src/ui/composer/mod.rs:2162 app/src/ui/composer/mod.rs:2385
@@ -5531,7 +5531,7 @@ msgstr "Προσθήκη άλλου λογαριασμού"
 msgid "Not Now"
 msgstr "Όχι τώρα"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1748
+#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1796
 #: app/src/ui/calendar/sidebar.rs:1033 app/src/ui/contacts_prefs.rs:496
 #: app/src/ui/invitation.rs:493 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1716
@@ -5900,7 +5900,7 @@ msgid "Running"
 msgstr "Εκτελείται"
 
 #: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
-#: app/src/ui/calendar/editor.rs:276 app/src/ui/hide_my_email.rs:851
+#: app/src/ui/calendar/editor.rs:282 app/src/ui/hide_my_email.rs:851
 msgid "Done"
 msgstr "Τέλος"
 
@@ -5966,7 +5966,7 @@ msgstr "Τρέχον μοντέλο"
 msgid "No models found."
 msgstr "Δεν βρέθηκαν μοντέλα."
 
-#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1798
+#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1846
 #: app/src/ui/composer/mod.rs:2529
 msgid "Remove {file}"
 msgstr "Αφαίρεση του {file}"
@@ -6008,7 +6008,7 @@ msgstr "Επεξεργασία"
 msgid "Edit {server}"
 msgstr "Επεξεργασία του {server}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1793
+#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1841
 #: app/src/ui/composer/mod.rs:2525 app/src/ui/composer/recipients.rs:591
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3578
@@ -6087,7 +6087,7 @@ msgstr "Δοκιμή του διακομιστή"
 msgid "Test"
 msgstr "Δοκιμή"
 
-#: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:189
+#: app/src/ui/assistant_mcp_prefs.rs:359 app/src/ui/calendar/editor.rs:195
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3182
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
@@ -6524,7 +6524,7 @@ msgstr "Κλειδί API του Keenable (αποθηκευμένο)"
 msgid "Keenable API Key (Optional)"
 msgstr "Κλειδί API του Keenable (προαιρετικό)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2467
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2474
 #: app/src/ui/composer/recipients.rs:200
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6610,12 +6610,12 @@ msgstr "{title}, ολοήμερο, {calendar}"
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, {start} έως {end}, {calendar}"
 
-#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2184
+#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2191
 #: app/src/ui/calendar/kinds.rs:59
 msgid "Out of office"
 msgstr "Εκτός γραφείου"
 
-#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2183
+#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2190
 #: app/src/ui/calendar/kinds.rs:60
 msgid "Focus time"
 msgstr "Χρόνος συγκέντρωσης"
@@ -6624,27 +6624,19 @@ msgstr "Χρόνος συγκέντρωσης"
 msgid "Declined because I am out of office"
 msgstr "Απορρίφθηκε επειδή βρίσκομαι εκτός γραφείου"
 
-#: app/src/ui/calendar/editor.rs:184
+#: app/src/ui/calendar/editor.rs:190
 msgid "New Event"
 msgstr "Νέο συμβάν"
 
-#: app/src/ui/calendar/editor.rs:186
+#: app/src/ui/calendar/editor.rs:192
 msgid "Edit Event"
 msgstr "Επεξεργασία συμβάντος"
 
-#: app/src/ui/calendar/editor.rs:285
+#: app/src/ui/calendar/editor.rs:291
 msgid "Custom Repeat"
 msgstr "Προσαρμοσμένη επανάληψη"
 
-#: app/src/ui/calendar/editor.rs:391 app/src/ui/calendar/words.rs:323
-msgid "Video Call"
-msgstr "Βιντεοκλήση"
-
-#: app/src/ui/calendar/editor.rs:395
-msgid "Add Microsoft Teams Meeting"
-msgstr "Προσθήκη σύσκεψης Microsoft Teams"
-
-#: app/src/ui/calendar/editor.rs:432
+#: app/src/ui/calendar/editor.rs:418
 msgid ""
 "{organizer} organizes this event, so its time, place and guests stay as they "
 "set them."
@@ -6652,361 +6644,369 @@ msgstr ""
 "Το συμβάν οργανώνεται από {organizer}, γι' αυτό η ώρα, ο τόπος και οι "
 "προσκεκλημένοι μένουν όπως τα όρισε."
 
-#: app/src/ui/calendar/editor.rs:458 app/src/ui/calendar/quick.rs:191
+#: app/src/ui/calendar/editor.rs:444 app/src/ui/calendar/quick.rs:191
 msgid "Title"
 msgstr "Τίτλος"
 
-#: app/src/ui/calendar/editor.rs:493 app/src/ui/calendar/quick.rs:197
+#: app/src/ui/calendar/editor.rs:479 app/src/ui/calendar/quick.rs:197
 msgid "Type"
 msgstr "Τύπος"
 
-#: app/src/ui/calendar/editor.rs:595
+#: app/src/ui/calendar/editor.rs:581
 msgid "Out of office and focus time go on a primary calendar"
 msgstr ""
 "Τα συμβάντα «Εκτός γραφείου» και «Χρόνος συγκέντρωσης» μπαίνουν σε κύριο "
 "ημερολόγιο"
 
-#: app/src/ui/calendar/editor.rs:597
+#: app/src/ui/calendar/editor.rs:583
 msgid "Out of office goes on a primary calendar"
 msgstr "Το συμβάν «Εκτός γραφείου» μπαίνει σε κύριο ημερολόγιο"
 
-#: app/src/ui/calendar/editor.rs:643
+#: app/src/ui/calendar/editor.rs:629
 msgid "Meetings"
 msgstr "Συσκέψεις"
 
-#: app/src/ui/calendar/editor.rs:652
+#: app/src/ui/calendar/editor.rs:638
 msgid "Decline"
 msgstr "Απόρριψη"
 
-#: app/src/ui/calendar/editor.rs:657 app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/calendar/editor.rs:643 app/src/ui/contacts/mod.rs:1398
 #: app/src/ui/contacts/mod.rs:1411
 msgid "None"
 msgstr "Καμία"
 
-#: app/src/ui/calendar/editor.rs:658
+#: app/src/ui/calendar/editor.rs:644
 msgid "New only"
 msgstr "Μόνο νέες"
 
-#: app/src/ui/calendar/editor.rs:659
+#: app/src/ui/calendar/editor.rs:645
 msgid "New and existing"
 msgstr "Νέες και υπάρχουσες"
 
-#: app/src/ui/calendar/editor.rs:664 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:650 app/src/ui/composer/mod.rs:654
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:76
 #: app/src/ui/window/loose.rs:158
 msgid "Message"
 msgstr "Μήνυμα"
 
-#: app/src/ui/calendar/editor.rs:694 app/src/ui/calendar/words.rs:71
+#: app/src/ui/calendar/editor.rs:680 app/src/ui/calendar/words.rs:71
 #: app/src/ui/calendar/words.rs:187
 msgid "All day"
 msgstr "Ολοήμερο"
 
-#: app/src/ui/calendar/editor.rs:708
+#: app/src/ui/calendar/editor.rs:694
 msgid "Start date"
 msgstr "Ημερομηνία έναρξης"
 
-#: app/src/ui/calendar/editor.rs:726
+#: app/src/ui/calendar/editor.rs:712
 msgid "Start time"
 msgstr "Ώρα έναρξης"
 
-#: app/src/ui/calendar/editor.rs:746
+#: app/src/ui/calendar/editor.rs:732
 msgid "End date"
 msgstr "Ημερομηνία λήξης"
 
-#: app/src/ui/calendar/editor.rs:768
+#: app/src/ui/calendar/editor.rs:754
 msgid "End time"
 msgstr "Ώρα λήξης"
 
-#: app/src/ui/calendar/editor.rs:783 app/src/ui/preferences.rs:1573
+#: app/src/ui/calendar/editor.rs:769 app/src/ui/preferences.rs:1573
 msgid "Starts"
 msgstr "Έναρξη"
 
-#: app/src/ui/calendar/editor.rs:786 app/src/ui/preferences.rs:1575
+#: app/src/ui/calendar/editor.rs:772 app/src/ui/preferences.rs:1575
 msgid "Ends"
 msgstr "Λήξη"
 
-#: app/src/ui/calendar/editor.rs:930
+#: app/src/ui/calendar/editor.rs:916
 msgid "Repeats"
 msgstr "Επανάληψη"
 
-#: app/src/ui/calendar/editor.rs:973
+#: app/src/ui/calendar/editor.rs:959
 msgid "Custom…"
 msgstr "Προσαρμογή…"
 
-#: app/src/ui/calendar/editor.rs:1033
+#: app/src/ui/calendar/editor.rs:1019
 msgid "Every"
 msgstr "Κάθε"
 
-#: app/src/ui/calendar/editor.rs:1037
+#: app/src/ui/calendar/editor.rs:1023
 msgid "Unit"
 msgstr "Μονάδα"
 
-#: app/src/ui/calendar/editor.rs:1041 app/src/ui/contacts/side.rs:171
+#: app/src/ui/calendar/editor.rs:1027 app/src/ui/contacts/side.rs:171
 msgid "On"
 msgstr "Τις ημέρες"
 
-#: app/src/ui/calendar/editor.rs:1093
+#: app/src/ui/calendar/editor.rs:1079
 msgid "Stops"
 msgstr "Τέλος επανάληψης"
 
-#: app/src/ui/calendar/editor.rs:1100 app/src/ui/calendar/editor.rs:1105
+#: app/src/ui/calendar/editor.rs:1086 app/src/ui/calendar/editor.rs:1091
 #: app/src/ui/calendar/words.rs:510
 msgid "Never"
 msgstr "Ποτέ"
 
-#: app/src/ui/calendar/editor.rs:1101 app/src/ui/calendar/editor.rs:1124
+#: app/src/ui/calendar/editor.rs:1087 app/src/ui/calendar/editor.rs:1110
 msgid "On a date"
 msgstr "Σε ημερομηνία"
 
-#: app/src/ui/calendar/editor.rs:1102 app/src/ui/calendar/editor.rs:1150
+#: app/src/ui/calendar/editor.rs:1088 app/src/ui/calendar/editor.rs:1136
 msgid "After"
 msgstr "Μετά από"
 
-#: app/src/ui/calendar/editor.rs:1114
+#: app/src/ui/calendar/editor.rs:1100
 msgid "End date of the repeat"
 msgstr "Ημερομηνία λήξης της επανάληψης"
 
-#: app/src/ui/calendar/editor.rs:1137 app/src/ui/calendar/editor.rs:1146
+#: app/src/ui/calendar/editor.rs:1123 app/src/ui/calendar/editor.rs:1132
 msgid "time"
 msgid_plural "times"
 msgstr[0] "φορά"
 msgstr[1] "φορές"
 
-#: app/src/ui/calendar/editor.rs:1138
+#: app/src/ui/calendar/editor.rs:1124
 msgid "Number of times"
 msgstr "Αριθμός επαναλήψεων"
 
-#: app/src/ui/calendar/editor.rs:1346
+#: app/src/ui/calendar/editor.rs:1332
 msgid "Place"
 msgstr "Τόπος"
 
 #. Named for the moment Show all hands it the focus.
-#: app/src/ui/calendar/editor.rs:1361 app/src/ui/calendar/popover.rs:292
+#: app/src/ui/calendar/editor.rs:1347 app/src/ui/calendar/popover.rs:292
 msgid "Guests"
 msgstr "Προσκεκλημένοι"
 
-#: app/src/ui/calendar/editor.rs:1364 app/src/ui/calendar/editor.rs:1369
+#: app/src/ui/calendar/editor.rs:1350 app/src/ui/calendar/editor.rs:1355
 msgid "Add guests"
 msgstr "Προσθήκη προσκεκλημένων"
 
-#: app/src/ui/calendar/editor.rs:1431
+#: app/src/ui/calendar/editor.rs:1417
 msgid "Not an address: {text}"
 msgstr "Δεν είναι διεύθυνση: {text}"
 
-#: app/src/ui/calendar/editor.rs:1456
+#: app/src/ui/calendar/editor.rs:1442
 msgid "{address} · {answer}"
 msgstr "{address} · {answer}"
 
-#: app/src/ui/calendar/editor.rs:1474
+#: app/src/ui/calendar/editor.rs:1460
 msgid "Remove {guest}"
 msgstr "Αφαίρεση του {guest}"
 
-#: app/src/ui/calendar/editor.rs:1528
+#: app/src/ui/calendar/editor.rs:1486 app/src/ui/calendar/words.rs:323
+msgid "Video Call"
+msgstr "Βιντεοκλήση"
+
+#: app/src/ui/calendar/editor.rs:1502
+msgid "Add Microsoft Teams Meeting"
+msgstr "Προσθήκη σύσκεψης Microsoft Teams"
+
+#: app/src/ui/calendar/editor.rs:1514
+msgid "Add Google Meet"
+msgstr "Προσθήκη Google Meet"
+
+#: app/src/ui/calendar/editor.rs:1576
 msgid "Reminders"
 msgstr "Υπενθυμίσεις"
 
-#: app/src/ui/calendar/editor.rs:1578
+#: app/src/ui/calendar/editor.rs:1626
 msgid "Add Reminder"
 msgstr "Προσθήκη υπενθύμισης"
 
-#: app/src/ui/calendar/editor.rs:1621
+#: app/src/ui/calendar/editor.rs:1669
 msgid "Remove reminder"
 msgstr "Αφαίρεση υπενθύμισης"
 
-#: app/src/ui/calendar/editor.rs:1665 app/src/ui/calendar/editor.rs:1676
+#: app/src/ui/calendar/editor.rs:1713 app/src/ui/calendar/editor.rs:1724
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
 msgid "Notes"
 msgstr "Σημειώσεις"
 
-#: app/src/ui/calendar/editor.rs:1692
+#: app/src/ui/calendar/editor.rs:1740
 msgid "Attachments"
 msgstr "Συνημμένα"
 
-#: app/src/ui/calendar/editor.rs:1698 app/src/ui/calendar/editor.rs:1704
+#: app/src/ui/calendar/editor.rs:1746 app/src/ui/calendar/editor.rs:1752
 msgid "Attach File…"
 msgstr "Επισύναψη αρχείου…"
 
-#: app/src/ui/calendar/editor.rs:1755
+#: app/src/ui/calendar/editor.rs:1803
 msgid "Grant access to upload {file}"
 msgstr "Παραχώρηση πρόσβασης για μεταφόρτωση του {file}"
 
-#: app/src/ui/calendar/editor.rs:1771
+#: app/src/ui/calendar/editor.rs:1819
 msgid "Share with guests"
 msgstr "Κοινή χρήση με τους προσκεκλημένους"
 
-#: app/src/ui/calendar/editor.rs:1776
+#: app/src/ui/calendar/editor.rs:1824
 msgid "Share {file} with the guests"
 msgstr "Κοινή χρήση του {file} με τους προσκεκλημένους"
 
-#: app/src/ui/calendar/editor.rs:1835
+#: app/src/ui/calendar/editor.rs:1883
 msgid "Cancel Upload"
 msgstr "Ακύρωση μεταφόρτωσης"
 
-#: app/src/ui/calendar/editor.rs:1839
+#: app/src/ui/calendar/editor.rs:1887
 msgid "Cancel upload of {file}"
 msgstr "Ακύρωση μεταφόρτωσης του {file}"
 
-#: app/src/ui/calendar/editor.rs:1866
+#: app/src/ui/calendar/editor.rs:1914
 msgid "Attach File"
 msgstr "Επισύναψη αρχείου"
 
-#: app/src/ui/calendar/editor.rs:1885
+#: app/src/ui/calendar/editor.rs:1933
 msgid "Penguin Mail can attach only a file saved on this computer."
 msgstr ""
 "Το Penguin Mail μπορεί να επισυνάψει μόνο αρχείο αποθηκευμένο σε αυτόν τον "
 "υπολογιστή."
 
-#: app/src/ui/calendar/editor.rs:1920
+#: app/src/ui/calendar/editor.rs:1968
 msgid "Uploading {file}"
 msgstr "Μεταφόρτωση του {file}"
 
-#: app/src/ui/calendar/editor.rs:1967
+#: app/src/ui/calendar/editor.rs:2015
 msgid "Could not attach {file}: {reason}"
 msgstr "Αδυναμία επισύναψης του {file}: {reason}"
 
-#: app/src/ui/calendar/editor.rs:2014
+#: app/src/ui/calendar/editor.rs:2062
 msgid "Time zone"
 msgstr "Ζώνη ώρας"
 
-#: app/src/ui/calendar/editor.rs:2051 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2099 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:356 app/src/ui/thread_list.rs:362
 #: app/src/ui/thread_list.rs:1182
 msgid "More"
 msgstr "Περισσότερα"
 
-#: app/src/ui/calendar/editor.rs:2053
+#: app/src/ui/calendar/editor.rs:2101
 msgid "Show as busy"
 msgstr "Εμφάνιση ως απασχολημένος"
 
-#: app/src/ui/calendar/editor.rs:2067
+#: app/src/ui/calendar/editor.rs:2115
 msgid "Private"
 msgstr "Ιδιωτικό"
 
-#: app/src/ui/calendar/editor.rs:2069
+#: app/src/ui/calendar/editor.rs:2117
 msgid "Only people who can change this calendar see the details"
 msgstr ""
 "Τις λεπτομέρειες βλέπουν μόνο όσοι μπορούν να αλλάξουν αυτό το ημερολόγιο"
 
-#: app/src/ui/calendar/editor.rs:2083 app/src/ui/calendar/manage.rs:415
+#: app/src/ui/calendar/editor.rs:2131 app/src/ui/calendar/manage.rs:415
 #: app/src/ui/calendar/sidebar.rs:1544 app/src/ui/sidebar.rs:2278
 #: app/src/ui/sidebar.rs:2579
 msgid "Color"
 msgstr "Χρώμα"
 
-#: app/src/ui/calendar/editor.rs:2087
+#: app/src/ui/calendar/editor.rs:2135
 msgid "Calendar color"
 msgstr "Χρώμα ημερολογίου"
 
-#: app/src/ui/calendar/editor.rs:2131
-msgid "Add Google Meet"
-msgstr "Προσθήκη Google Meet"
-
-#: app/src/ui/calendar/editor.rs:2182 app/src/ui/calendar/mod.rs:2444
+#: app/src/ui/calendar/editor.rs:2189 app/src/ui/calendar/mod.rs:2444
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Συμβάν"
 
-#: app/src/ui/calendar/editor.rs:2206
+#: app/src/ui/calendar/editor.rs:2213
 msgid "day"
 msgid_plural "days"
 msgstr[0] "ημέρα"
 msgstr[1] "ημέρες"
 
-#: app/src/ui/calendar/editor.rs:2207
+#: app/src/ui/calendar/editor.rs:2214
 msgid "week"
 msgid_plural "weeks"
 msgstr[0] "εβδομάδα"
 msgstr[1] "εβδομάδες"
 
-#: app/src/ui/calendar/editor.rs:2208
+#: app/src/ui/calendar/editor.rs:2215
 msgid "month"
 msgid_plural "months"
 msgstr[0] "μήνας"
 msgstr[1] "μήνες"
 
-#: app/src/ui/calendar/editor.rs:2209
+#: app/src/ui/calendar/editor.rs:2216
 msgid "year"
 msgid_plural "years"
 msgstr[0] "έτος"
 msgstr[1] "έτη"
 
-#: app/src/ui/calendar/editor.rs:2222
+#: app/src/ui/calendar/editor.rs:2229
 msgid "Tuesday"
 msgstr "Τρίτη"
 
-#: app/src/ui/calendar/editor.rs:2223
+#: app/src/ui/calendar/editor.rs:2230
 msgid "Wednesday"
 msgstr "Τετάρτη"
 
-#: app/src/ui/calendar/editor.rs:2224
+#: app/src/ui/calendar/editor.rs:2231
 msgid "Thursday"
 msgstr "Πέμπτη"
 
-#: app/src/ui/calendar/editor.rs:2225
+#: app/src/ui/calendar/editor.rs:2232
 msgid "Friday"
 msgstr "Παρασκευή"
 
-#: app/src/ui/calendar/editor.rs:2226
+#: app/src/ui/calendar/editor.rs:2233
 msgid "Saturday"
 msgstr "Σάββατο"
 
-#: app/src/ui/calendar/editor.rs:2238
+#: app/src/ui/calendar/editor.rs:2245
 msgid "Lavender"
 msgstr "Λεβάντα"
 
-#: app/src/ui/calendar/editor.rs:2239
+#: app/src/ui/calendar/editor.rs:2246
 msgid "Sage"
 msgstr "Φασκόμηλο"
 
-#: app/src/ui/calendar/editor.rs:2240
+#: app/src/ui/calendar/editor.rs:2247
 msgid "Grape"
 msgstr "Σταφύλι"
 
-#: app/src/ui/calendar/editor.rs:2241
+#: app/src/ui/calendar/editor.rs:2248
 msgid "Flamingo"
 msgstr "Φλαμίνγκο"
 
-#: app/src/ui/calendar/editor.rs:2242
+#: app/src/ui/calendar/editor.rs:2249
 msgid "Banana"
 msgstr "Μπανάνα"
 
-#: app/src/ui/calendar/editor.rs:2243
+#: app/src/ui/calendar/editor.rs:2250
 msgid "Tangerine"
 msgstr "Μανταρίνι"
 
-#: app/src/ui/calendar/editor.rs:2244
+#: app/src/ui/calendar/editor.rs:2251
 msgid "Peacock"
 msgstr "Παγώνι"
 
-#: app/src/ui/calendar/editor.rs:2245
+#: app/src/ui/calendar/editor.rs:2252
 msgid "Graphite"
 msgstr "Γραφίτης"
 
-#: app/src/ui/calendar/editor.rs:2246
+#: app/src/ui/calendar/editor.rs:2253
 msgid "Blueberry"
 msgstr "Μύρτιλο"
 
-#: app/src/ui/calendar/editor.rs:2247
+#: app/src/ui/calendar/editor.rs:2254
 msgid "Basil"
 msgstr "Βασιλικός"
 
-#: app/src/ui/calendar/editor.rs:2248
+#: app/src/ui/calendar/editor.rs:2255
 msgid "Tomato"
 msgstr "Ντομάτα"
 
-#: app/src/ui/calendar/editor.rs:2256 app/src/ui/calendar/editor.rs:2507
+#: app/src/ui/calendar/editor.rs:2263 app/src/ui/calendar/editor.rs:2514
 msgid "By email"
 msgstr "Με email"
 
-#: app/src/ui/calendar/editor.rs:2257 app/src/ui/calendar/editor.rs:2503
-#: app/src/ui/calendar/editor.rs:2507
+#: app/src/ui/calendar/editor.rs:2264 app/src/ui/calendar/editor.rs:2510
+#: app/src/ui/calendar/editor.rs:2514
 msgid "Reminder"
 msgstr "Υπενθύμιση"
 
-#: app/src/ui/calendar/editor.rs:2263
+#: app/src/ui/calendar/editor.rs:2270
 msgid "Uses the calendar's default"
 msgstr "Χρησιμοποιεί την προεπιλογή του ημερολογίου"
 
@@ -14722,17 +14722,17 @@ msgstr "την κατάσταση"
 msgid "The server kept the event but did not say its id."
 msgstr "Ο διακομιστής κράτησε το συμβάν αλλά δεν ανέφερε το αναγνωριστικό του."
 
-#: sync/src/services/jmap/calendar.rs:1120
+#: sync/src/services/jmap/calendar.rs:1121
 msgid "Penguin Mail cannot attach files to events on this JMAP calendar."
 msgstr ""
 "Το Penguin Mail δεν μπορεί να επισυνάψει αρχεία σε συμβάντα αυτού του "
 "ημερολογίου JMAP."
 
-#: sync/src/services/jmap/calendar.rs:1126
+#: sync/src/services/jmap/calendar.rs:1127
 msgid "This JMAP calendar has no files to share."
 msgstr "Αυτό το ημερολόγιο JMAP δεν έχει αρχεία για κοινή χρήση."
 
-#: sync/src/services/jmap/calendar.rs:1264
+#: sync/src/services/jmap/calendar.rs:1265
 msgid "Penguin Mail cannot change the calendar list of a JMAP server."
 msgstr ""
 "Το Penguin Mail δεν μπορεί να αλλάξει τη λίστα ημερολογίων ενός διακομιστή "

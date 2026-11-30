@@ -61,11 +61,11 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
     }
     for calendar in list {
         conn.execute(
-            "INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary, shown, reminders, supports_teams) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) \
+            "INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary, shown, reminders, supports_teams, supports_meet) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) \
              ON CONFLICT (account_id, id) DO UPDATE SET name = excluded.name, color = excluded.color, \
              access = excluded.access, zone = excluded.zone, is_primary = excluded.is_primary, \
-             reminders = excluded.reminders, supports_teams = excluded.supports_teams",
+             reminders = excluded.reminders, supports_teams = excluded.supports_teams, supports_meet = excluded.supports_meet",
             params![
                 account_id,
                 calendar.id,
@@ -77,6 +77,7 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
                 calendar.shown,
                 reminders_text(calendar),
                 calendar.supports_teams,
+                calendar.supports_meet,
             ],
         )?;
     }
@@ -86,7 +87,7 @@ pub fn save_calendars(conn: &Connection, account_id: AccountId, list: &[Calendar
 pub fn calendars(conn: &Connection, account_id: AccountId) -> Result<Vec<Calendar>> {
     let mut stmt = conn.prepare(
         "SELECT id, name, COALESCE(own_color, color), access, zone, is_primary, shown, reminders, \
-         COALESCE(provider_hidden, 0), supports_teams \
+         COALESCE(provider_hidden, 0), supports_teams, supports_meet \
          FROM calendars WHERE account_id = ?1 ORDER BY is_primary DESC, name",
     )?;
     let rows = stmt.query_map(params![account_id], |row| {
@@ -103,6 +104,7 @@ pub fn calendars(conn: &Connection, account_id: AccountId) -> Result<Vec<Calenda
             all_day_reminders,
             hidden: row.get(8)?,
             supports_teams: row.get(9)?,
+            supports_meet: row.get(10)?,
         })
     })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -2193,16 +2195,20 @@ mod tests {
     }
 
     #[test]
-    fn teams_support_follows_the_calendar_list() {
+    fn conference_support_follows_the_calendar_list() {
         let (conn, id) = store();
         let mut primary = calendar("primary", true);
+        primary.supports_meet = true;
         primary.supports_teams = true;
         save_calendars(&conn, id, std::slice::from_ref(&primary)).unwrap();
         assert!(calendars(&conn, id).unwrap()[0].supports_teams);
+        assert!(calendars(&conn, id).unwrap()[0].supports_meet);
 
         primary.supports_teams = false;
+        primary.supports_meet = false;
         crate::calendar_list::refresh_calendar(&conn, id, &primary).unwrap();
         assert!(!calendars(&conn, id).unwrap()[0].supports_teams);
+        assert!(!calendars(&conn, id).unwrap()[0].supports_meet);
     }
 
     #[test]

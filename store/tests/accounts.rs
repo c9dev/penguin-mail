@@ -41,10 +41,10 @@ fn migrations_run_once_and_record_the_version() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 74);
+    assert_eq!(schema_version(&conn).unwrap(), 75);
     drop(conn);
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 74);
+    assert_eq!(schema_version(&conn).unwrap(), 75);
 }
 
 #[test]
@@ -448,7 +448,9 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
         [account],
     )
     .unwrap();
-    // Version 74 adds this column; rewinding to 70 must not leave it behind.
+    // Rewinding to 70 also removes the two conference capability columns.
+    c.execute("ALTER TABLE calendars DROP COLUMN supports_meet", [])
+        .unwrap();
     c.execute("ALTER TABLE calendars DROP COLUMN supports_teams", [])
         .unwrap();
     c.pragma_update(None, "user_version", 70).unwrap();
