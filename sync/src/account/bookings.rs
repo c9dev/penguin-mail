@@ -389,7 +389,9 @@ impl AccountSync {
                 .db
                 .read(move |c| bookings::outcome(c, account_id, &id))
                 .await?;
-            if seen.is_none() {
+            // The arrival step skips mail that does not look like a booking,
+            // but an opened body is here already, so it is read after all.
+            if seen.is_none_or(|(outcome, _)| outcome == "skip") {
                 self.file_bookings(&message_id, &body).await?;
             }
         }
@@ -425,7 +427,7 @@ impl AccountSync {
             .read(move |c| bookings::outcome(c, account_id, &id))
             .await
             .ok()?;
-        if seen.is_none() {
+        if seen.is_none_or(|(outcome, _)| outcome == "skip") {
             let body = self.body(message_id).await.ok()?;
             self.file_bookings(message_id, &body).await.ok()?;
         }

@@ -389,6 +389,32 @@ async fn a_notification_offers_only_a_code_the_scan_accepted_and_scans_mail_nobo
 }
 
 #[tokio::test]
+async fn an_opened_message_the_arrival_step_skipped_is_read_all_the_same() {
+    let h = harness().await;
+    deliver(
+        &h,
+        "plain",
+        mail_file!("subscription"),
+        1,
+        "someone@unlisted.example",
+        "Hello",
+        &["INBOX"],
+    );
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    assert_eq!(count(&h, Tag::Subscription).await, 0, "nothing marked it as likely");
+    let body = std::sync::Arc::new(h.sync.body("plain").await.unwrap());
+    let found = h
+        .sync
+        .open_bookings("t-plain", vec![("plain".into(), body)])
+        .await
+        .unwrap();
+    let (message, rows) = found.expect("the opened thread has a card");
+    assert_eq!(message, "plain");
+    assert_eq!(rows.len(), 1);
+}
+
+#[tokio::test]
 async fn a_forged_header_below_gmails_own_does_not_verify_over_the_fake_structure_path() {
     let h = harness().await;
     deliver(
