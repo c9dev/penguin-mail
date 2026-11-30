@@ -10894,70 +10894,68 @@ msgid "On gmail.com"
 msgstr "На gmail.com"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "Сочетания клавиш"
+msgstr "Клавиатура"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "Время начала"
+msgstr "Набор по умолчанию"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
 msgstr ""
+"Gmail использует однобуквенные клавиши там, где в приложении есть такое "
+"действие"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"Клавиши редактора письма, календаря и номера почтовых ящиков и флагов "
+"остаются прежними. Все клавиши перечислены в разделе «Сочетания клавиш»."
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "Сбросить все клавиши"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "Нажмите, чтобы выбрать другую клавишу. Сейчас: {key}."
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "Восстановить значения по умолчанию"
+msgstr "Вернуть клавишу по умолчанию"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "Удалить правило для {mail}"
+msgstr "Вернуть клавишу по умолчанию для «{action}»"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "Правила для {account}"
+msgstr "Нажмите клавишу для «{action}»"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr ""
+"Нажмите нужную клавишу или сочетание. Escape отменяет, Backspace возвращает "
+"значение по умолчанию."
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
-msgstr ""
+msgstr "{key} уже выполняет «{action}». Поменять две клавиши местами?"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "Поменять"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
+"{key} уже выполняет «{action}», и для этого действия нельзя выбрать другую "
+"клавишу."
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -13136,52 +13134,36 @@ msgid "General"
 msgstr "Общие"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "Открыть меню цепочки в фокусе"
+msgstr "Открыть выбранную клавиатурой переписку"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "Открыть меню цепочки в фокусе"
+msgstr "Выбрать или снять выбор с переписки в фокусе"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
-msgstr "Переместить во «Входящие»"
+msgstr "Перейти во входящие"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "С флажком"
+msgstr "Перейти к помеченным"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "Нет черновиков"
+msgstr "Перейти к черновикам"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "Перейти к дате"
+msgstr "Перейти к отправленным"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "Вся почта"
+msgstr "Перейти ко всей почте"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
-msgstr "Отметить как непрочитанное"
+msgstr "Отметить непрочитанным"
 
 #: app/src/ui/window/shortcuts.rs:389
 msgid "Next or previous conversation"
@@ -13362,40 +13344,31 @@ msgstr "Закрыть окно"
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
 msgstr ""
+"Для этого сочетания нужна клавиша Ctrl или Alt вместе с основной клавишей."
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "Эту клавишу нельзя использовать для сочетания."
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "Не отправлено"
+msgstr "Не задано"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "Эта цепочка"
+msgstr "Следующая переписка"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "Следующая или предыдущая цепочка"
+msgstr "Предыдущая переписка"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "Увеличить или уменьшить текст"
+msgstr "Крупнее текст"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "Увеличить или уменьшить текст"
+msgstr "Мельче текст"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

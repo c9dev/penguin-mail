@@ -10581,70 +10581,65 @@ msgid "On gmail.com"
 msgstr "gmail.com で"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "キーボードショートカット"
+msgstr "キーボード"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "開始時刻"
+msgstr "基本の設定"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
-msgstr ""
+msgstr "Gmail は、アプリに同じ操作がある場合に 1 文字のキーを使います"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"作成画面、カレンダー、メールボックスとフラグの番号のキーは変更できません。す"
+"べてのキーはキーボードショートカットで確認できます。"
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "すべてのキーをリセット"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "押して新しいキーを選びます。現在: {key}"
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "初期設定に戻す"
+msgstr "既定のキーに戻す"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "{mail}のルールを削除"
+msgstr "「{action}」を既定のキーに戻す"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "{account}のルール"
+msgstr "「{action}」のキーを押してください"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr ""
+"使いたいキーまたはキーの組み合わせを押してください。Escape で取り消し、"
+"Backspace で既定に戻します。"
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
 msgstr ""
+"{key} はすでに「{action}」に使われています。2つのキーを入れ替えますか？"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "入れ替える"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
-msgstr ""
+msgstr "{key} はすでに「{action}」に使われており、別のキーには変更できません。"
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -12728,50 +12723,34 @@ msgid "General"
 msgstr "全般"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "フォーカス中のスレッドのメニューを開く"
+msgstr "フォーカス中のスレッドを開く"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "フォーカス中のスレッドのメニューを開く"
+msgstr "フォーカス中のスレッドを選択または選択解除"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
-msgstr "受信トレイに移動"
+msgstr "受信トレイへ移動"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "フラグ付き"
+msgstr "フラグ付きへ移動"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "下書きがありません"
+msgstr "下書きへ移動"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "日付へ移動"
+msgstr "送信済みへ移動"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "すべてのメール"
+msgstr "すべてのメールへ移動"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
 msgstr "未読にする"
 
@@ -12953,41 +12932,31 @@ msgstr "ウィンドウを閉じる"
 
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
-msgstr ""
+msgstr "このショートカットには、Ctrl または Alt とキーの組み合わせが必要です。"
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "このキーはショートカットに使えません。"
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "未送信"
+msgstr "未設定"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "このスレッド"
+msgstr "次のスレッド"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "次または前のスレッド"
+msgstr "前のスレッド"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "文字を拡大／縮小"
+msgstr "文字を大きく"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "文字を拡大／縮小"
+msgstr "文字を小さく"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

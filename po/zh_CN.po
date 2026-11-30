@@ -10310,70 +10310,61 @@ msgid "On gmail.com"
 msgstr "在 gmail.com 上"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "键盘快捷键"
+msgstr "键盘"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "开始时间"
+msgstr "起始方案"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
-msgstr ""
+msgstr "Gmail 在应用有对应操作的地方使用其单字母快捷键"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"撰写窗口、日历以及邮箱和旗标编号的按键保持不变。键盘快捷键中列出了所有按键。"
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "重置所有按键"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "点按以选择新按键。当前为 {key}。"
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "恢复默认设置"
+msgstr "恢复默认按键"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "删除 {mail} 的规则"
+msgstr "恢复“{action}”的默认按键"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "{account} 的规则"
+msgstr "请为“{action}”按下一个键"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
-msgstr ""
+msgstr "请按下想要的按键或组合键。按 Escape 取消，按 Backspace 恢复默认。"
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
-msgstr ""
+msgstr "{key} 已用于“{action}”。要互换这两个按键吗？"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "互换"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
-msgstr ""
+msgstr "{key} 已用于“{action}”，该操作无法改用其他按键。"
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -12397,50 +12388,34 @@ msgid "General"
 msgstr "常规"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "打开焦点所在对话的菜单"
+msgstr "打开焦点所在的会话"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "打开焦点所在对话的菜单"
+msgstr "选中或取消选中焦点所在的会话"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
-msgstr "移至收件箱"
+msgstr "转到收件箱"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "已加标记"
+msgstr "转到已标记"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "没有草稿"
+msgstr "转到草稿"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "跳至日期"
+msgstr "转到已发送"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "所有邮件"
+msgstr "转到所有邮件"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
 msgstr "标记为未读"
 
@@ -12622,41 +12597,31 @@ msgstr "关闭窗口"
 
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
-msgstr ""
+msgstr "此快捷键需要将 Ctrl 或 Alt 与按键一起使用。"
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "该按键不能用作快捷键。"
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "未发送"
+msgstr "未设置"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "这个对话"
+msgstr "下一个会话"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "下一个或上一个对话"
+msgstr "上一个会话"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "放大或缩小文本"
+msgstr "放大文字"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "放大或缩小文本"
+msgstr "缩小文字"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"

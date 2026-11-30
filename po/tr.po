@@ -10724,70 +10724,69 @@ msgid "On gmail.com"
 msgstr "gmail.com'da"
 
 #: app/src/ui/preferences/keyboard.rs:17
-#, fuzzy
-#| msgid "Keyboard Shortcuts"
 msgid "Keyboard"
-msgstr "Klavye Kısayolları"
+msgstr "Klavye"
 
 #: app/src/ui/preferences/keyboard.rs:24
-#, fuzzy
-#| msgid "Start time"
 msgid "Start From"
-msgstr "Başlangıç saati"
+msgstr "Başlangıç"
 
 #: app/src/ui/preferences/keyboard.rs:26
 msgid "Gmail uses its single-letter keys where the app has the action"
 msgstr ""
+"Gmail, uygulamada karşılığı olan eylemler için tek harfli tuşlarını kullanır"
 
 #: app/src/ui/preferences/keyboard.rs:77
 msgid ""
 "The composer, the calendar, and the mailbox and flag numbers keep their "
 "keys. Keyboard Shortcuts lists every key."
 msgstr ""
+"Yazma penceresi, takvim ile posta kutusu ve bayrak numaralarının tuşları "
+"değişmez. Tüm tuşlar Klavye Kısayolları'nda listelenir."
 
 #: app/src/ui/preferences/keyboard.rs:81
 msgid "Reset All Keys"
-msgstr ""
+msgstr "Tüm Tuşları Sıfırla"
 
 #: app/src/ui/preferences/keyboard.rs:104
 msgid "Press to choose a new key. Now {key}."
-msgstr ""
+msgstr "Yeni bir tuş seçmek için basın. Şu an: {key}."
 
 #: app/src/ui/preferences/keyboard.rs:127
-#, fuzzy
-#| msgid "Restore Defaults"
 msgid "Restore Default Key"
-msgstr "Varsayılanları Geri Yükle"
+msgstr "Varsayılan Tuşa Dön"
 
 #: app/src/ui/preferences/keyboard.rs:131
-#, fuzzy
-#| msgid "Delete the rule for {mail}"
 msgid "Restore the default key for {action}"
-msgstr "{mail} kuralını sil"
+msgstr "{action} için varsayılan tuşa dön"
 
 #: app/src/ui/preferences/keyboard.rs:161
-#, fuzzy
-#| msgid "Rules for {account}"
 msgid "Press a Key for {action}"
-msgstr "{account} için kurallar"
+msgstr "{action} için Bir Tuşa Basın"
 
 #: app/src/ui/preferences/keyboard.rs:163
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr ""
+"İstediğiniz tuşa veya tuş birleşimine basın. Escape iptal eder, Backspace "
+"varsayılanı geri getirir."
 
 #: app/src/ui/preferences/keyboard.rs:233
 msgid "{key} already runs {action}. Swap the two keys?"
 msgstr ""
+"{key} zaten {action} eylemini çalıştırıyor. İki tuş birbiriyle değiştirilsin "
+"mi?"
 
 #: app/src/ui/preferences/keyboard.rs:236
 msgid "Swap"
-msgstr ""
+msgstr "Değiştir"
 
 #: app/src/ui/preferences/keyboard.rs:242
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
+"{key} zaten {action} eylemini çalıştırıyor ve bu eylem başka bir tuşa "
+"geçemez."
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -12917,52 +12916,36 @@ msgid "General"
 msgstr "Genel"
 
 #: app/src/ui/window/shortcuts.rs:326
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Open the conversation in focus"
-msgstr "Odaktaki yazışmanın menüsünü aç"
+msgstr "Odaktaki konuşmayı aç"
 
 #: app/src/ui/window/shortcuts.rs:331
-#, fuzzy
-#| msgid "Open the menu of the conversation in focus"
 msgid "Select or unselect the conversation in focus"
-msgstr "Odaktaki yazışmanın menüsünü aç"
+msgstr "Odaktaki konuşmayı seç veya seçimini kaldır"
 
 #: app/src/ui/window/shortcuts.rs:341
-#, fuzzy
-#| msgid "Move to Inbox"
 msgid "Go to Inbox"
-msgstr "Gelen Kutusu'na taşı"
+msgstr "Gelen Kutusu'na git"
 
 #: app/src/ui/window/shortcuts.rs:346
-#, fuzzy
-#| msgid "Flagged"
 msgid "Go to Flagged"
-msgstr "Bayraklı"
+msgstr "Bayraklılar'a git"
 
 #: app/src/ui/window/shortcuts.rs:351
-#, fuzzy
-#| msgid "No Drafts"
 msgid "Go to Drafts"
-msgstr "Taslak Yok"
+msgstr "Taslaklar'a git"
 
 #: app/src/ui/window/shortcuts.rs:356
-#, fuzzy
-#| msgid "Go to date"
 msgid "Go to Sent"
-msgstr "Tarihe git"
+msgstr "Gönderilenler'e git"
 
 #: app/src/ui/window/shortcuts.rs:361
-#, fuzzy
-#| msgid "All Mail"
 msgid "Go to All Mail"
-msgstr "Tüm Postalar"
+msgstr "Tüm Postalar'a git"
 
 #: app/src/ui/window/shortcuts.rs:371
-#, fuzzy
-#| msgid "Mark as Unread"
 msgid "Mark as unread"
-msgstr "Okunmadı İşaretle"
+msgstr "Okunmadı olarak işaretle"
 
 #: app/src/ui/window/shortcuts.rs:389
 msgid "Next or previous conversation"
@@ -13142,41 +13125,31 @@ msgstr "Pencereyi kapat"
 
 #: app/src/ui/window/shortcuts/edit.rs:235
 msgid "This shortcut needs Ctrl or Alt with the key."
-msgstr ""
+msgstr "Bu kısayol, tuşla birlikte Ctrl veya Alt gerektirir."
 
 #: app/src/ui/window/shortcuts/edit.rs:236
 msgid "That key is not available for a shortcut."
-msgstr ""
+msgstr "Bu tuş bir kısayol için kullanılamaz."
 
 #: app/src/ui/window/shortcuts/edit.rs:348
-#, fuzzy
-#| msgid "Not sent"
 msgid "Not Set"
-msgstr "Gönderilmedi"
+msgstr "Ayarlanmadı"
 
 #: app/src/ui/window/shortcuts/edit.rs:363
-#, fuzzy
-#| msgid "This conversation"
 msgid "Next conversation"
-msgstr "Bu yazışma"
+msgstr "Sonraki konuşma"
 
 #: app/src/ui/window/shortcuts/edit.rs:364
-#, fuzzy
-#| msgid "Next or previous conversation"
 msgid "Previous conversation"
-msgstr "Sonraki veya önceki yazışma"
+msgstr "Önceki konuşma"
 
 #: app/src/ui/window/shortcuts/edit.rs:365
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Bigger text"
-msgstr "Metni büyüt veya küçült"
+msgstr "Daha büyük metin"
 
 #: app/src/ui/window/shortcuts/edit.rs:366
-#, fuzzy
-#| msgid "Bigger or smaller text"
 msgid "Smaller text"
-msgstr "Metni büyüt veya küçült"
+msgstr "Daha küçük metin"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
