@@ -25,10 +25,11 @@ use std::sync::Arc;
 use mailrs_domain::calendar::series::{self, Picked, RepeatScope};
 use mailrs_domain::calendar::{Event, Occurrence, Series};
 use mailrs_domain::invitation::{self, Answer, Invitation, Method, Scope, When};
-use mailrs_domain::{AccountId, Address, EpochMillis};
+use mailrs_domain::{AccountId, Address, EpochMillis, Provider};
 use mailrs_store::calendar as calendar_store;
 use mailrs_store::{Db, invitations as store, messages};
 
+use crate::calendar::Calendar;
 use crate::calendar_copy::CalendarCopy;
 use crate::settings::Permitted;
 use crate::{AccountSync, Accounts, BackendError, SyncError};
@@ -531,6 +532,11 @@ impl<A: Accounts> Invitations<A> {
         sent.told = self
             .mail_reply(&sync, invitation, me, answer, scope, note.as_deref(), now)
             .await?;
+        // Gmail and Outlook put an invitation on the calendar themselves; a
+        // CalDAV or JMAP server does not, so a Yes puts it there.
+        if answer == Answer::Yes && !sent.needs_permission && sent.api_off.is_none() {
+            self.add_to_calendar(account_id, invitation).await;
+        }
         // A mailed reply leaves the copy alone: the provider's calendar
         // has not changed.
         if sent.told != Told::Nobody {
@@ -540,6 +546,39 @@ impl<A: Accounts> Invitations<A> {
                 .await?;
         }
         Ok(sent)
+    }
+
+    /// Puts the event on the account's own calendar, when the account has
+    /// one that its mail server does not fill from invitations and the
+    /// copy lacks the event. The answer has gone out already, so a failure
+    /// is logged and the card keeps what it says.
+    async fn add_to_calendar(&self, account_id: AccountId, invitation: &Invitation) {
+        let Some(services) = self.accounts.services(account_id) else {
+            return;
+        };
+        let provider = self
+            .db
+            .read(move |c| mailrs_store::accounts::account(c, account_id))
+            .await
+            .ok()
+            .flatten()
+            .map(|account| account.provider);
+        if !services.offers().calendar
+            || matches!(provider, None | Some(Provider::Gmail | Provider::Microsoft))
+        {
+            return;
+        }
+        let calendar = Calendar::new(
+            Arc::clone(&self.accounts),
+            self.db.clone(),
+            Arc::clone(&self.copy),
+        );
+        if let Err(err) = calendar
+            .import(account_id, None, std::slice::from_ref(invitation))
+            .await
+        {
+            tracing::warn!(error = %err, "could not put the accepted invitation on the calendar");
+        }
     }
 
     /// Answers `occurrence`'s event from the calendar view: `This`
