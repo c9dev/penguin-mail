@@ -179,7 +179,7 @@ fn pixmaps(pngs: &[&'static [u8]]) -> Vec<ksni::Icon> {
 /// bytes a StatusNotifierItem pixmap carries.
 fn argb(rgba: &[u8], width: usize, height: usize, stride: usize) -> Vec<u8> {
     (0..height)
-        .flat_map(|y| rgba[y * stride..y * stride + width * 4].chunks_exact(4))
+        .flat_map(|y| rgba[y * stride..y * stride + width * 4].as_chunks::<4>().0)
         .flat_map(|p| [p[3], p[0], p[1], p[2]])
         .collect()
 }
@@ -423,7 +423,7 @@ mod tests {
             );
             for icon in icons {
                 assert_eq!(icon.data.len(), (icon.width * icon.height * 4) as usize);
-                assert!(icon.data.chunks_exact(4).any(|p| p[0] > 0));
+                assert!(icon.data.as_chunks::<4>().0.iter().any(|p| p[0] > 0));
             }
         }
     }
