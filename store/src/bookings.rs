@@ -179,6 +179,41 @@ pub fn record(
     Ok(())
 }
 
+/// Records one outcome for several messages in one go.
+pub fn record_many(
+    conn: &Connection,
+    account_id: AccountId,
+    message_ids: &[String],
+    outcome: &str,
+    now: EpochMillis,
+) -> Result<()> {
+    for id in message_ids {
+        record(conn, account_id, id, outcome, 0, now)?;
+    }
+    Ok(())
+}
+
+/// The threads whose messages carry any of these bookings, which is whose
+/// list rows a change to them touches.
+pub fn threads_of(
+    conn: &Connection,
+    account_id: AccountId,
+    booking_ids: &[i64],
+) -> Result<std::collections::BTreeSet<String>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT m.thread_id FROM booking_messages x \
+         JOIN messages m ON m.account_id = x.account_id AND m.id = x.message_id \
+         WHERE x.account_id = ?1 AND x.booking_id = ?2",
+    )?;
+    let mut found = std::collections::BTreeSet::new();
+    for id in booking_ids {
+        for thread in stmt.query_map(params![account_id, id], |row| row.get::<_, String>(0))? {
+            found.insert(thread?);
+        }
+    }
+    Ok(found)
+}
+
 /// A message that has not been read for bookings yet, with what the store
 /// knows of it without a body.
 #[derive(Debug, Clone, PartialEq, Eq)]

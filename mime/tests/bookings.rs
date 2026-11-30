@@ -124,7 +124,7 @@ fn a_return_flight_is_one_trip_in_each_airports_own_time() {
     assert_eq!(out.arrives.as_ref().map(|a| a.text()), Some("2026-10-15 09:45".into()));
     assert_eq!(booking::duration_minutes(&out.departs, out.arrives.as_ref().unwrap()), Some(160), "07:05 in Lisbon to 09:45 in London, both at UTC+1 in October");
     assert_eq!(out.pass.as_deref(), Some("qrCode:M1REYES/DANA KQ7M2X"));
-    assert_eq!(booking.brief().to_json().len() < 256, true);
+    assert!(booking.brief().to_json().len() < 256);
 }
 
 #[test]

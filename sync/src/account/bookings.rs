@@ -24,14 +24,15 @@ const FETCHES: usize = 20;
 /// Failed fetches before a message is given up on.
 const TRIES: i64 = 3;
 
-/// Files `found` from one message in one transaction each.
+/// Files `found` from one message, and returns the id of each booking the
+/// message now carries.
 fn file(
     conn: &rusqlite::Connection,
     account_id: AccountId,
     message_id: &str,
     found: Vec<Booking>,
-) -> mailrs_store::Result<usize> {
-    let mut filed = 0;
+) -> mailrs_store::Result<Vec<i64>> {
+    let mut filed = Vec::new();
     for (position, mut booking) in found.into_iter().enumerate() {
         let mut existing = bookings::find(conn, account_id, &booking.key)?;
         if existing.is_none()
@@ -53,7 +54,7 @@ fn file(
         };
         if let Some(id) = id {
             bookings::link(conn, account_id, message_id, id, position)?;
-            filed += 1;
+            filed.push(id);
         }
     }
     Ok(filed)
@@ -128,21 +129,24 @@ impl AccountSync {
         let own = [account.email.clone()];
         let asks = likely(&Meta { from, subject: &meta.subject, own: &own, roles: &[] }, &names);
         let (key, text_id) = (self.account_id, message_id.to_string());
-        let filed = self
+        let (filed, threads) = self
             .db
             .write(move |c| {
                 let filed = file(c, key, &text_id, found)?;
-                let outcome = match (filed, asks) {
+                let outcome = match (filed.len(), asks) {
                     (0, true) => "ask",
                     (0, false) => "none",
                     _ => "markup",
                 };
                 bookings::record(c, key, &text_id, outcome, 0, now_millis())?;
-                Ok(filed)
+                // The rows that show these bookings, in this thread and in
+                // any other that an earlier mail about them sits in.
+                Ok((filed.len(), bookings::threads_of(c, key, &filed)?))
             })
             .await?;
         if filed > 0 {
             tracing::debug!(account = account_id, filed, "filed bookings from a message");
+            self.emit_threads(threads);
         }
         Ok(filed)
     }
@@ -189,6 +193,7 @@ impl AccountSync {
         };
         let own = [account.email.clone()];
         let mut todo = Vec::new();
+        let mut skipped = Vec::new();
         let mut more = false;
         for candidate in candidates {
             let meta = Meta { from: &candidate.from, subject: &candidate.subject, own: &own, roles: &[] };
@@ -197,13 +202,18 @@ impl AccountSync {
                 // The names of its files are not known until its body is
                 // stored, so a message with files stays unmarked until then.
                 if !(candidate.has_attachments && candidate.attachments.is_empty()) {
-                    self.record_read(&candidate.id, "skip", 0).await?;
+                    skipped.push(candidate.id);
                 }
             } else if todo.len() < FETCHES {
                 todo.push(candidate);
             } else {
                 more = true;
             }
+        }
+        if !skipped.is_empty() {
+            self.db
+                .write(move |c| bookings::record_many(c, account_id, &skipped, "skip", now_millis()))
+                .await?;
         }
         // Oldest first, so a later mail finds the booking an earlier one
         // filed and marks what it changed.
