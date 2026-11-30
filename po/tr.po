@@ -2540,10 +2540,8 @@ msgid "Reply"
 msgstr "Yanıtla"
 
 #: app/src/notify.rs:69
-#, fuzzy
-#| msgid "Copy Command"
 msgid "Copy Code"
-msgstr "Komutu Kopyala"
+msgstr "Kodu Kopyala"
 
 #: app/src/notify.rs:183
 msgid "{count} new message"
@@ -9963,32 +9961,32 @@ msgstr ""
 "komşuyu seç"
 
 #: app/src/ui/preferences.rs:210
-#, fuzzy
-#| msgid "Blocking a sender"
 msgid "Bookings and Orders"
-msgstr "Gönderen engelleniyor"
+msgstr "Rezervasyonlar ve Siparişler"
 
 #: app/src/ui/preferences.rs:214
-#, fuzzy
-#| msgid "Show in Calendar"
 msgid "Show Booking Cards"
-msgstr "Takvimde Göster"
+msgstr "Rezervasyon Kartlarını Göster"
 
 #: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
 msgstr ""
+"Konaklama, uçuş, sipariş, fatura veya kod için bir kart göster ve postasını "
+"listede işaretle"
 
 #: app/src/ui/preferences.rs:223
 msgid "File Away Sign-in Alerts and Old Codes"
-msgstr ""
+msgstr "Oturum açma uyarılarını ve eski kodları arşivle"
 
 #: app/src/ui/preferences.rs:225
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
+"Yeni bir oturum açma uyarısını ve geçerliliği biten bir kodu okunurken "
+"arşivle"
 
 #: app/src/ui/preferences.rs:232
 msgid "Images and Receipts"
@@ -12221,12 +12219,8 @@ msgid "Open in Another Program"
 msgstr "Başka Programda Aç"
 
 #: app/src/ui/window/cards.rs:166
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no start time"
 msgid "Nothing here can be added, since it has no start time"
-msgstr ""
-"Bu dosyadaki etkinliklerin başlangıç saati olmadığından hiçbir şey eklenemez"
+msgstr "Başlangıç saati olmadığı için eklenecek bir şey yok"
 
 #: app/src/ui/window/cards.rs:199
 msgid "Could not save the invitation: {reason}"
@@ -12237,20 +12231,16 @@ msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Bu masaüstünde davetleri açan uygulama yok: {reason}"
 
 #: app/src/ui/window/cards.rs:249
-#, fuzzy
-#| msgid "This message has not been sent"
 msgid "This boarding pass cannot be shown"
-msgstr "Bu ileti gönderilmedi"
+msgstr "Bu biniş kartı gösterilemiyor"
 
 #: app/src/ui/window/cards.rs:252
-#, fuzzy
-#| msgid "Outgoing Password"
 msgid "Boarding Pass"
-msgstr "Giden Parolası"
+msgstr "Biniş Kartı"
 
 #: app/src/ui/window/cards.rs:300
 msgid "Boarding pass code for {flight}"
-msgstr ""
+msgstr "{flight} biniş kartı kodu"
 
 #: app/src/ui/window/categories.rs:342
 msgid "Open a message from the sender first"
@@ -13287,11 +13277,9 @@ msgid "Flight"
 msgstr "Uçuş"
 
 #: client/src/booking_words.rs:30
-#, fuzzy
-#| msgid "Order"
 msgctxt "a purchase"
 msgid "Order"
-msgstr "Sıra"
+msgstr "Sipariş"
 
 #: client/src/booking_words.rs:31
 msgid "Journey"
@@ -13810,631 +13798,485 @@ msgid "me"
 msgstr "ben"
 
 #: client/src/render/cards.rs:167
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "{minutes} min"
-msgstr "Sıradaki · {minutes} dk sonra"
+msgstr "{minutes} dk"
 
 #: client/src/render/cards.rs:168
-#, fuzzy
-#| msgid "Next · in {hours} h"
 msgid "{hours} h"
-msgstr "Sıradaki · {hours} sa sonra"
+msgstr "{hours} sa"
 
 #: client/src/render/cards.rs:170
-#, fuzzy
-#| msgid "Next · in {hours} h {minutes} min"
 msgid "{hours} h {minutes} min"
-msgstr "Sıradaki · {hours} sa {minutes} dk sonra"
+msgstr "{hours} sa {minutes} dk"
 
 #: client/src/render/cards.rs:376
-#, fuzzy
-#| msgid "Open in Maps"
 msgid "Open Map"
-msgstr "Haritalar'da Aç"
+msgstr "Haritayı Aç"
 
 #: client/src/render/cards.rs:440 client/src/render/cards.rs:819
-#, fuzzy
-#| msgid "Starts: {value}"
 msgid "was {value}"
-msgstr "Başlangıç: {value}"
+msgstr "önceden {value}"
 
 #: client/src/render/cards.rs:499
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{city} time"
-msgstr "{count} kez"
+msgstr "{city} saati"
 
 #: client/src/render/cards.rs:500
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{code} time"
-msgstr "{count} kez"
+msgstr "{code} saati"
 
 #: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
 msgid "Direct"
-msgstr ""
+msgstr "Aktarmasız"
 
 #: client/src/render/cards.rs:548
 msgid "Confirmed"
-msgstr ""
+msgstr "Onaylandı"
 
 #: client/src/render/cards.rs:549
-#, fuzzy
-#| msgid "Reading"
 msgid "Pending"
-msgstr "Okuma"
+msgstr "Beklemede"
 
 #: client/src/render/cards.rs:562
-#, fuzzy
-#| msgid "Canceled in another app."
 msgid "Cancelled on {date}."
-msgstr "Başka uygulamada iptal edildi."
+msgstr "{date} tarihinde iptal edildi."
 
 #: client/src/render/cards.rs:580
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Changed on {date}"
-msgstr "Oluşturulma: {date}"
+msgstr "{date} tarihinde değişti"
 
 #: client/src/render/cards.rs:595 client/src/render/cards.rs:596
 msgid "Hotel booking"
-msgstr ""
+msgstr "Otel rezervasyonu"
 
 #: client/src/render/cards.rs:610
 msgid "The nights below are free again."
-msgstr ""
+msgstr "Aşağıdaki geceler yine boş."
 
 #: client/src/render/cards.rs:652
-#, fuzzy
-#| msgid "Checking"
 msgid "Check-in"
-msgstr "Kontrol"
+msgstr "Giriş"
 
 #: client/src/render/cards.rs:654
-#, fuzzy
-#| msgid "by {time}"
 msgid "from {time}"
-msgstr "{time} öncesi"
+msgstr "{time} itibarıyla"
 
 #: client/src/render/cards.rs:664
-#, fuzzy
-#| msgid "Checked"
 msgid "Check-out"
-msgstr "Kontrol edildi"
+msgstr "Çıkış"
 
 #: client/src/render/cards.rs:666
-#, fuzzy
-#| msgid " until {last}"
 msgid "until {time}"
-msgstr " {last} tarihine kadar"
+msgstr "{time} saatine kadar"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
-#, fuzzy
-#| msgid "Condition"
 msgid "Confirmation"
-msgstr "Koşul"
+msgstr "Onay"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 msgid "Copy confirmation number"
-msgstr ""
+msgstr "Onay numarasını kopyala"
 
 #: client/src/render/cards.rs:692
 msgid "Room"
-msgstr ""
+msgstr "Oda"
 
 #: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
 #: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
-#, fuzzy
-#| msgid "More Actions"
 msgid "Directions"
-msgstr "Diğer İşlemler"
+msgstr "Yol Tarifi"
 
 #: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
 #: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
 msgid "Manage Booking"
-msgstr ""
+msgstr "Rezervasyonu Yönet"
 
 #: client/src/render/cards.rs:744
 msgid "Trip"
-msgstr ""
+msgstr "Seyahat"
 
 #: client/src/render/cards.rs:752 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
-#, fuzzy
-#| msgid "Working"
 msgid "Booking"
-msgstr "Çalışıyor"
+msgstr "Rezervasyon"
 
 #: client/src/render/cards.rs:754 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
 msgid "Copy booking code"
-msgstr ""
+msgstr "Rezervasyon kodunu kopyala"
 
 #: client/src/render/cards.rs:791
-#, fuzzy
-#| msgid "Outbox"
 msgid "Outbound"
-msgstr "Giden Kutusu"
+msgstr "Gidiş"
 
 #: client/src/render/cards.rs:793
-#, fuzzy
-#| msgid "Returns {when}"
 msgid "Return"
-msgstr "Dönüş zamanı: {when}"
+msgstr "Dönüş"
 
 #: client/src/render/cards.rs:796
-#, fuzzy
-#| msgid "Step {number} of 6"
 msgid "Flight {number}"
-msgstr "Adım {number}/6"
+msgstr "Uçuş {number}"
 
 #: client/src/render/cards.rs:810
 msgid "Terminal {terminal}"
-msgstr ""
+msgstr "Terminal {terminal}"
 
 #: client/src/render/cards.rs:813
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Gate {gate}"
-msgstr "Oluşturulma: {date}"
+msgstr "Kapı {gate}"
 
 #: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
 msgid "Seat {seat}"
-msgstr ""
+msgstr "Koltuk {seat}"
 
 #: client/src/render/cards.rs:841
 msgid "Terminal"
-msgstr ""
+msgstr "Terminal"
 
 #: client/src/render/cards.rs:844
 msgid "Gate"
-msgstr ""
+msgstr "Kapı"
 
 #: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
 msgid "Seat"
-msgstr ""
+msgstr "Koltuk"
 
 #: client/src/render/cards.rs:866
-#, fuzzy
-#| msgid "Checking"
 msgid "Check In"
-msgstr "Kontrol"
+msgstr "Check-in Yap"
 
 #: client/src/render/cards.rs:913
 msgid "Adds both flights"
-msgstr ""
+msgstr "Her iki uçuşu da ekler"
 
 #: client/src/render/cards.rs:917
 msgid "Check-in is open"
-msgstr ""
+msgstr "Check-in açık"
 
 #: client/src/render/cards.rs:923
 msgid "Check-in opens by {when}"
-msgstr ""
+msgstr "Check-in en geç {when} açılır"
 
 #: client/src/render/cards.rs:946
-#, fuzzy
-#| msgid "Order"
 msgid "Ordered"
-msgstr "Sıra"
+msgstr "Sipariş verildi"
 
 #: client/src/render/cards.rs:947
 msgid "Shipped"
-msgstr ""
+msgstr "Gönderildi"
 
 #: client/src/render/cards.rs:948
 msgid "Out for delivery"
-msgstr ""
+msgstr "Dağıtımda"
 
 #: client/src/render/cards.rs:949
 msgid "Ready for pickup"
-msgstr ""
+msgstr "Teslim almaya hazır"
 
 #: client/src/render/cards.rs:1053
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Placed {date}"
-msgstr "Oluşturulma: {date}"
+msgstr "{date} tarihinde verildi"
 
 #: client/src/render/cards.rs:1089
-#, fuzzy
-#| msgid "Delete {count}"
 msgid "Qty {count}"
-msgstr "{count} kişiyi sil"
+msgstr "Adet {count}"
 
 #: client/src/render/cards.rs:1131
 msgid "Track Parcel"
-msgstr ""
+msgstr "Paketi Takip Et"
 
 #: client/src/render/cards.rs:1139
-#, fuzzy
-#| msgid "View Source"
 msgid "View Order"
-msgstr "Kaynağı Görüntüle"
+msgstr "Siparişi Gör"
 
 #: client/src/render/cards.rs:1170
 msgid "Platform {platform}"
-msgstr ""
+msgstr "Peron {platform}"
 
 #: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
 msgid "Copy ticket code"
-msgstr ""
+msgstr "Bilet kodunu kopyala"
 
 #: client/src/render/cards.rs:1254
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Leg {number}"
-msgstr "Sipariş no. {number}"
+msgstr "Etap {number}"
 
 #: client/src/render/cards.rs:1260
 msgid "Coach {coach}"
-msgstr ""
+msgstr "Vagon {coach}"
 
 #: client/src/render/cards.rs:1279
-#, fuzzy
-#| msgid "Changing a setting"
 msgid "Change at {station}"
-msgstr "Bir ayar değiştiriliyor"
+msgstr "{station} istasyonunda aktarma"
 
 #: client/src/render/cards.rs:1285
-#, fuzzy
-#| msgid "{from} to {to}"
 msgid "platform {from} to {to}"
-msgstr "{from} ile {to} arası"
+msgstr "peron {from}, sonra {to}"
 
 #: client/src/render/cards.rs:1319
 msgid "Coach"
-msgstr ""
+msgstr "Vagon"
 
 #: client/src/render/cards.rs:1349
 msgid "Adds both trains"
-msgstr ""
+msgstr "Her iki treni de ekler"
 
 #: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
 msgid "Pick-up"
-msgstr ""
+msgstr "Teslim alma"
 
 #: client/src/render/cards.rs:1404
 msgid "Drop-off"
-msgstr ""
+msgstr "İade"
 
 #: client/src/render/cards.rs:1409
 msgid "Copy reservation code"
-msgstr ""
+msgstr "Rezervasyon kodunu kopyala"
 
 #: client/src/render/cards.rs:1409
-#, fuzzy
-#| msgid "Description"
 msgid "Reservation"
-msgstr "Açıklama"
+msgstr "Rezervasyon"
 
 #: client/src/render/cards.rs:1412
 msgid "Car"
-msgstr ""
+msgstr "Araç"
 
 #: client/src/render/cards.rs:1495
 msgid "The drop-off time is an estimate"
-msgstr ""
+msgstr "Varış saati yalnızca bir tahmindir"
 
 #: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
 #: client/src/render/cards.rs:1979
-#, fuzzy
-#| msgid "Time left"
 msgid "Time"
-msgstr "Kalan süre"
+msgstr "Saat"
 
 #: client/src/render/cards.rs:1527
 msgid "Party"
-msgstr ""
+msgstr "Kişi"
 
 #: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
-#, fuzzy
-#| msgid "Ticket"
 msgid "Tickets"
-msgstr "Bilet"
+msgstr "Biletler"
 
 #: client/src/render/cards.rs:1610
-#, fuzzy
-#| msgid "Connection"
 msgid "Section"
-msgstr "Bağlantı"
+msgstr "Bölüm"
 
 #: client/src/render/cards.rs:1613
-#, fuzzy
-#| msgid "Now"
 msgid "Row"
-msgstr "Şimdi"
+msgstr "Sıra"
 
 #: client/src/render/cards.rs:1616
-#, fuzzy
-#| msgid "Repeats"
 msgid "Seats"
-msgstr "Yineleme"
+msgstr "Koltuklar"
 
 #: client/src/render/cards.rs:1619
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Copy order number"
-msgstr "Sipariş no. {number}"
+msgstr "Sipariş numarasını kopyala"
 
 #: client/src/render/cards.rs:1674
 msgid "With"
-msgstr ""
+msgstr "Kiminle"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Copy reference"
-msgstr "Tercihler"
+msgstr "Referansı kopyala"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Reference"
-msgstr "Tercihler"
+msgstr "Referans"
 
 #: client/src/render/cards.rs:1705
-#, fuzzy
-#| msgid "today"
 msgid "Due today"
-msgstr "bugün"
+msgstr "Bugün son gün"
 
 #: client/src/render/cards.rs:1710
 msgid "Overdue"
-msgstr ""
+msgstr "Gecikmiş"
 
 #: client/src/render/cards.rs:1715
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Invoice {number}"
-msgstr "Sipariş no. {number}"
+msgstr "Fatura {number}"
 
 #: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
 msgid "Invoice"
-msgstr ""
+msgstr "Fatura"
 
 #: client/src/render/cards.rs:1727
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid."
-msgstr "Ödendi"
+msgstr "Ödendi."
 
 #: client/src/render/cards.rs:1728
-#, fuzzy
-#| msgid "Nothing to undo"
 msgid "Nothing left to do."
-msgstr "Geri alınacak işlem yok"
+msgstr "Yapılacak bir şey kalmadı."
 
 #: client/src/render/cards.rs:1732
-#, fuzzy
-#| msgid "Account"
 msgid "Amount"
-msgstr "Hesap"
+msgstr "Tutar"
 
 #: client/src/render/cards.rs:1739
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid by"
-msgstr "Ödendi"
+msgstr "Ödeme tarihi"
 
 #: client/src/render/cards.rs:1741
 msgid "Due"
-msgstr ""
+msgstr "Son ödeme"
 
 #: client/src/render/cards.rs:1750
 msgid "Copy invoice number"
-msgstr ""
+msgstr "Fatura numarasını kopyala"
 
 #: client/src/render/cards.rs:1756
-#, fuzzy
-#| msgid "day"
-#| msgid_plural "days"
 msgid "Pay"
-msgstr "gün"
+msgstr "Öde"
 
 #: client/src/render/cards.rs:1801
-#, fuzzy
-#| msgid "Subscription"
 msgid "Subscription · Free trial"
-msgstr "Abonelik"
+msgstr "Abonelik · Ücretsiz deneme"
 
 #: client/src/render/cards.rs:1812
-#, fuzzy
-#| msgid "Ask again before {tool}"
 msgid "Cancel before {date}"
-msgstr "{tool} öncesinde tekrar sor"
+msgstr "{date} tarihinden önce iptal edin"
 
 #: client/src/render/cards.rs:1813
-#, fuzzy
-#| msgid "Undoing the last change"
 msgid "to avoid the first charge."
-msgstr "Son değişiklik geri alınıyor"
+msgstr "ilk ücretlendirmeden kaçınmak için."
 
 #: client/src/render/cards.rs:1820
-#, fuzzy
-#| msgid "At the start"
 msgid "After the trial"
-msgstr "Başlangıçta"
+msgstr "Denemeden sonra"
 
 #: client/src/render/cards.rs:1822
 msgid "Price"
-msgstr ""
+msgstr "Fiyat"
 
 #: client/src/render/cards.rs:1831
 msgid "Trial ends"
-msgstr ""
+msgstr "Deneme bitişi"
 
 #: client/src/render/cards.rs:1833
 msgid "Renews"
-msgstr ""
+msgstr "Yenilenme"
 
 #: client/src/render/cards.rs:1843
-#, fuzzy
-#| msgid "Claude Subscription"
 msgid "Manage Subscription"
-msgstr "Claude Aboneliği"
+msgstr "Aboneliği Yönet"
 
 #: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
 msgid "Expired"
-msgstr ""
+msgstr "Süresi doldu"
 
 #: client/src/render/cards.rs:1875
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "Valid for {minutes} min"
-msgstr "Sıradaki · {minutes} dk sonra"
+msgstr "{minutes} dk geçerli"
 
 #: client/src/render/cards.rs:1898
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}."
-msgstr "{date} saat {time}"
+msgstr "{time} saatinde süresi doldu."
 
 #: client/src/render/cards.rs:1900
 msgid "Ask {service} for a new code."
-msgstr ""
+msgstr "{service} hizmetinden yeni bir kod isteyin."
 
 #: client/src/render/cards.rs:1912
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}"
-msgstr "{date} saat {time}"
+msgstr "{time} saatinde süresi doldu"
 
 #: client/src/render/cards.rs:1913
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expires at {time}"
-msgstr "{date} saat {time}"
+msgstr "{time} saatinde sona erer"
 
 #: client/src/render/cards.rs:1920
-#, fuzzy
-#| msgid "Your Name"
 msgid "Your code"
-msgstr "Adınız"
+msgstr "Kodunuz"
 
 #: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
-#, fuzzy
-#| msgid "Signed by {signer}"
 msgid "Signed by {domain}"
-msgstr "{signer} tarafından imzalı"
+msgstr "İmzalayan: {domain}"
 
 #: client/src/render/cards.rs:1969
-#, fuzzy
-#| msgid "New event"
 msgid "New device"
-msgstr "Yeni etkinlik"
+msgstr "Yeni cihaz"
 
 #: client/src/render/cards.rs:1973
 msgid "Device"
-msgstr ""
+msgstr "Cihaz"
 
 #: client/src/render/cards.rs:1985
-#, fuzzy
-#| msgid "Default Account"
 msgid "Secure Account"
-msgstr "Varsayılan Hesap"
+msgstr "Hesabı Güvenceye Al"
 
 #: client/src/render/cards.rs:1992
 msgid "It Was Me"
-msgstr ""
+msgstr "Bendim"
 
 #: client/src/render/cards.rs:2001
 msgid "It Was Me hides this card."
-msgstr ""
+msgstr "Bendim bu kartı gizler."
 
 #: client/src/render/cards.rs:2009
-#, fuzzy
-#| msgid "Note with your answer"
 msgid "Reset your password"
-msgstr "Yanıtınıza eklenecek not"
+msgstr "Parolanızı sıfırlayın"
 
 #: client/src/render/cards.rs:2010
-#, fuzzy
-#| msgid "Password"
 msgid "Reset Password"
-msgstr "Parola"
+msgstr "Parolayı Sıfırla"
 
 #: client/src/render/cards.rs:2014
-#, fuzzy
-#| msgid "Copy {address}"
 msgid "Confirm your address"
-msgstr "{address} kopyala"
+msgstr "Adresinizi onaylayın"
 
 #: client/src/render/cards.rs:2015
-#, fuzzy
-#| msgid "Copy Address"
 msgid "Confirm Address"
-msgstr "Adresi Kopyala"
+msgstr "Adresi Onayla"
 
 #: client/src/render/cards.rs:2018
-#, fuzzy
-#| msgid "Sign in with Google"
 msgid "Sign in with a link"
-msgstr "Google ile oturum açın"
+msgstr "Bağlantıyla oturum aç"
 
 #: client/src/render/cards.rs:2034
-#, fuzzy
-#| msgid "Link copied"
 msgid "Link valid"
-msgstr "Bağlantı kopyalandı"
+msgstr "Bağlantı geçerli"
 
 #: client/src/render/cards.rs:2052
 msgid "Link stops working"
-msgstr ""
+msgstr "Bağlantı şu zamana kadar geçerli"
 
 #: client/src/render/cards.rs:2056
-#, fuzzy
-#| msgid "Open mail"
 msgid "Opens {domain}"
-msgstr "Postayı aç"
+msgstr "{domain} adresini açar"
 
 #: client/src/render/cards.rs:2057
 msgid "Ignore this mail if it was not you."
-msgstr ""
+msgstr "Siz değilseniz bu postayı yok sayın."
 
 #: client/src/render/cards.rs:2076
 msgid "Urgent"
-msgstr ""
+msgstr "Acil"
 
 #: client/src/render/cards.rs:2078
-#, fuzzy
-#| msgid "Open mail"
 msgid "Urgent mail."
-msgstr "Postayı aç"
+msgstr "Acil posta."
 
 #: client/src/render/cards.rs:2082
 msgid "Due by"
-msgstr ""
+msgstr "Son tarih"
 
 #: client/src/render/cards.rs:2091
-#, fuzzy
-#| msgid "Go to today"
 msgid "From today"
-msgstr "Bugüne git"
+msgstr "Bugünden itibaren"
 
 #: client/src/render/cards.rs:2143
-#, fuzzy
-#| msgid ""
-#| "Penguin Mail could not confirm whether {count} message went out. Check "
-#| "Sent."
-#| msgid_plural ""
-#| "Penguin Mail could not confirm whether {count} messages went out. Check "
-#| "Sent."
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr ""
-"Penguin Mail {count} iletinin gönderilip gönderilmediğini doğrulayamadı. "
-"Gönderilenler'i kontrol edin."
+"Penguin Mail bunun {domain} alan adından geldiğini doğrulayamadı, bu yüzden "
+"kartta bağlantı yok."
 
 #: client/src/render/cards.rs:2163
-#, fuzzy
-#| msgid "Cancelled"
 msgid "Cancelled, {card}"
-msgstr "İptal edildi"
+msgstr "İptal edildi, {card}"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -14478,23 +14320,19 @@ msgstr "%-d %B %Y"
 
 #: domain/src/booking/calendar.rs:50
 msgid "Reference {code}"
-msgstr ""
+msgstr "Referans {code}"
 
 #: domain/src/booking/calendar.rs:77
-#, fuzzy
-#| msgid "Name: {name}"
 msgid "Stay at {name}"
-msgstr "Ad: {name}"
+msgstr "{name} konaklaması"
 
 #: domain/src/booking/calendar.rs:144
 msgid "Car: {company}"
-msgstr ""
+msgstr "Kiralık araç: {company}"
 
 #: domain/src/booking/calendar.rs:151
-#, fuzzy
-#| msgid "Join {service}"
 msgid "Ride: {service}"
-msgstr "{service} ile Katıl"
+msgstr "Yolculuk: {service}"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

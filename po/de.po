@@ -2605,10 +2605,8 @@ msgid "Reply"
 msgstr "Antworten"
 
 #: app/src/notify.rs:69
-#, fuzzy
-#| msgid "Copy Command"
 msgid "Copy Code"
-msgstr "Befehl kopieren"
+msgstr "Code kopieren"
 
 #: app/src/notify.rs:183
 msgid "{count} new message"
@@ -10183,32 +10181,32 @@ msgstr ""
 "der zuletzt verwendeten Richtung auswählen"
 
 #: app/src/ui/preferences.rs:210
-#, fuzzy
-#| msgid "Blocking a sender"
 msgid "Bookings and Orders"
-msgstr "Absender wird blockiert"
+msgstr "Buchungen und Bestellungen"
 
 #: app/src/ui/preferences.rs:214
-#, fuzzy
-#| msgid "Show in Calendar"
 msgid "Show Booking Cards"
-msgstr "Im Kalender anzeigen"
+msgstr "Buchungskarten zeigen"
 
 #: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
 msgstr ""
+"Eine Karte für Aufenthalt, Flug, Bestellung, Rechnung oder Code zeigen und "
+"die Mail in der Liste markieren"
 
 #: app/src/ui/preferences.rs:223
 msgid "File Away Sign-in Alerts and Old Codes"
-msgstr ""
+msgstr "Anmeldewarnungen und alte Codes ablegen"
 
 #: app/src/ui/preferences.rs:225
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
+"Neue Anmeldewarnungen und Codes, die nicht mehr gelten, beim Lesen "
+"archivieren"
 
 #: app/src/ui/preferences.rs:232
 msgid "Images and Receipts"
@@ -12469,13 +12467,8 @@ msgid "Open in Another Program"
 msgstr "In einem anderen Programm öffnen"
 
 #: app/src/ui/window/cards.rs:166
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no start time"
 msgid "Nothing here can be added, since it has no start time"
-msgstr ""
-"In dieser Datei lässt sich nichts hinzufügen, da ihre Termine keine "
-"Startzeit haben"
+msgstr "Hier lässt sich nichts hinzufügen, da kein Beginn angegeben ist"
 
 #: app/src/ui/window/cards.rs:199
 msgid "Could not save the invitation: {reason}"
@@ -12486,20 +12479,16 @@ msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Keine App auf dieser Arbeitsumgebung öffnet Einladungen: {reason}"
 
 #: app/src/ui/window/cards.rs:249
-#, fuzzy
-#| msgid "This message has not been sent"
 msgid "This boarding pass cannot be shown"
-msgstr "Diese Nachricht wurde nicht gesendet"
+msgstr "Diese Bordkarte lässt sich nicht anzeigen"
 
 #: app/src/ui/window/cards.rs:252
-#, fuzzy
-#| msgid "Outgoing Password"
 msgid "Boarding Pass"
-msgstr "Passwort für ausgehende E-Mails"
+msgstr "Bordkarte"
 
 #: app/src/ui/window/cards.rs:300
 msgid "Boarding pass code for {flight}"
-msgstr ""
+msgstr "QR-Code der Bordkarte für {flight}"
 
 #: app/src/ui/window/categories.rs:342
 msgid "Open a message from the sender first"
@@ -13552,11 +13541,9 @@ msgid "Flight"
 msgstr "Flug"
 
 #: client/src/booking_words.rs:30
-#, fuzzy
-#| msgid "Order"
 msgctxt "a purchase"
 msgid "Order"
-msgstr "Reihenfolge"
+msgstr "Bestellung"
 
 #: client/src/booking_words.rs:31
 msgid "Journey"
@@ -14075,631 +14062,485 @@ msgid "me"
 msgstr "ich"
 
 #: client/src/render/cards.rs:167
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "{minutes} min"
-msgstr "Als Nächstes · in {minutes} Min."
+msgstr "{minutes} Min."
 
 #: client/src/render/cards.rs:168
-#, fuzzy
-#| msgid "Next · in {hours} h"
 msgid "{hours} h"
-msgstr "Als Nächstes · in {hours} Std."
+msgstr "{hours} Std."
 
 #: client/src/render/cards.rs:170
-#, fuzzy
-#| msgid "Next · in {hours} h {minutes} min"
 msgid "{hours} h {minutes} min"
-msgstr "Als Nächstes · in {hours} Std. {minutes} Min."
+msgstr "{hours} Std. {minutes} Min."
 
 #: client/src/render/cards.rs:376
-#, fuzzy
-#| msgid "Open in Maps"
 msgid "Open Map"
-msgstr "In Karten öffnen"
+msgstr "Karte öffnen"
 
 #: client/src/render/cards.rs:440 client/src/render/cards.rs:819
-#, fuzzy
-#| msgid "Starts: {value}"
 msgid "was {value}"
-msgstr "Beginn: {value}"
+msgstr "war {value}"
 
 #: client/src/render/cards.rs:499
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{city} time"
-msgstr "{count}-mal"
+msgstr "Ortszeit {city}"
 
 #: client/src/render/cards.rs:500
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{code} time"
-msgstr "{count}-mal"
+msgstr "Ortszeit {code}"
 
 #: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
 msgid "Direct"
-msgstr ""
+msgstr "Direkt"
 
 #: client/src/render/cards.rs:548
 msgid "Confirmed"
-msgstr ""
+msgstr "Bestätigt"
 
 #: client/src/render/cards.rs:549
-#, fuzzy
-#| msgid "Reading"
 msgid "Pending"
-msgstr "Lesen"
+msgstr "Ausstehend"
 
 #: client/src/render/cards.rs:562
-#, fuzzy
-#| msgid "Canceled in another app."
 msgid "Cancelled on {date}."
-msgstr "In einer anderen App abgebrochen."
+msgstr "Storniert am {date}."
 
 #: client/src/render/cards.rs:580
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Changed on {date}"
-msgstr "Erstellt am {date}"
+msgstr "Geändert am {date}"
 
 #: client/src/render/cards.rs:595 client/src/render/cards.rs:596
 msgid "Hotel booking"
-msgstr ""
+msgstr "Hotelbuchung"
 
 #: client/src/render/cards.rs:610
 msgid "The nights below are free again."
-msgstr ""
+msgstr "Die Nächte unten sind wieder frei."
 
 #: client/src/render/cards.rs:652
-#, fuzzy
-#| msgid "Checking"
 msgid "Check-in"
-msgstr "Abruf"
+msgstr "Check-in"
 
 #: client/src/render/cards.rs:654
-#, fuzzy
-#| msgid "by {time}"
 msgid "from {time}"
-msgstr "bis {time}"
+msgstr "ab {time}"
 
 #: client/src/render/cards.rs:664
-#, fuzzy
-#| msgid "Checked"
 msgid "Check-out"
-msgstr "Geprüft"
+msgstr "Check-out"
 
 #: client/src/render/cards.rs:666
-#, fuzzy
-#| msgid " until {last}"
 msgid "until {time}"
-msgstr " bis {last}"
+msgstr "bis {time}"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
-#, fuzzy
-#| msgid "Condition"
 msgid "Confirmation"
-msgstr "Bedingung"
+msgstr "Bestätigung"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 msgid "Copy confirmation number"
-msgstr ""
+msgstr "Bestätigungsnummer kopieren"
 
 #: client/src/render/cards.rs:692
 msgid "Room"
-msgstr ""
+msgstr "Zimmer"
 
 #: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
 #: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
-#, fuzzy
-#| msgid "More Actions"
 msgid "Directions"
-msgstr "Weitere Aktionen"
+msgstr "Route"
 
 #: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
 #: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
 msgid "Manage Booking"
-msgstr ""
+msgstr "Buchung verwalten"
 
 #: client/src/render/cards.rs:744
 msgid "Trip"
-msgstr ""
+msgstr "Reise"
 
 #: client/src/render/cards.rs:752 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
-#, fuzzy
-#| msgid "Working"
 msgid "Booking"
-msgstr "Arbeitet"
+msgstr "Buchung"
 
 #: client/src/render/cards.rs:754 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
 msgid "Copy booking code"
-msgstr ""
+msgstr "Buchungscode kopieren"
 
 #: client/src/render/cards.rs:791
-#, fuzzy
-#| msgid "Outbox"
 msgid "Outbound"
-msgstr "Postausgang"
+msgstr "Hinflug"
 
 #: client/src/render/cards.rs:793
-#, fuzzy
-#| msgid "Returns {when}"
 msgid "Return"
-msgstr "Kommt {when} zurück"
+msgstr "Rückflug"
 
 #: client/src/render/cards.rs:796
-#, fuzzy
-#| msgid "Step {number} of 6"
 msgid "Flight {number}"
-msgstr "Schritt {number} von 6"
+msgstr "Flug {number}"
 
 #: client/src/render/cards.rs:810
 msgid "Terminal {terminal}"
-msgstr ""
+msgstr "Terminal {terminal}"
 
 #: client/src/render/cards.rs:813
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Gate {gate}"
-msgstr "Erstellt am {date}"
+msgstr "Gate {gate}"
 
 #: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
 msgid "Seat {seat}"
-msgstr ""
+msgstr "Sitz {seat}"
 
 #: client/src/render/cards.rs:841
 msgid "Terminal"
-msgstr ""
+msgstr "Terminal"
 
 #: client/src/render/cards.rs:844
 msgid "Gate"
-msgstr ""
+msgstr "Gate"
 
 #: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
 msgid "Seat"
-msgstr ""
+msgstr "Sitz"
 
 #: client/src/render/cards.rs:866
-#, fuzzy
-#| msgid "Checking"
 msgid "Check In"
-msgstr "Abruf"
+msgstr "Einchecken"
 
 #: client/src/render/cards.rs:913
 msgid "Adds both flights"
-msgstr ""
+msgstr "Fügt beide Flüge hinzu"
 
 #: client/src/render/cards.rs:917
 msgid "Check-in is open"
-msgstr ""
+msgstr "Check-in ist offen"
 
 #: client/src/render/cards.rs:923
 msgid "Check-in opens by {when}"
-msgstr ""
+msgstr "Check-in öffnet spätestens {when}"
 
 #: client/src/render/cards.rs:946
-#, fuzzy
-#| msgid "Order"
 msgid "Ordered"
-msgstr "Reihenfolge"
+msgstr "Bestellt"
 
 #: client/src/render/cards.rs:947
 msgid "Shipped"
-msgstr ""
+msgstr "Versendet"
 
 #: client/src/render/cards.rs:948
 msgid "Out for delivery"
-msgstr ""
+msgstr "In Zustellung"
 
 #: client/src/render/cards.rs:949
 msgid "Ready for pickup"
-msgstr ""
+msgstr "Abholbereit"
 
 #: client/src/render/cards.rs:1053
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Placed {date}"
-msgstr "Erstellt am {date}"
+msgstr "Bestellt am {date}"
 
 #: client/src/render/cards.rs:1089
-#, fuzzy
-#| msgid "Delete {count}"
 msgid "Qty {count}"
-msgstr "{count} löschen"
+msgstr "Menge {count}"
 
 #: client/src/render/cards.rs:1131
 msgid "Track Parcel"
-msgstr ""
+msgstr "Paket verfolgen"
 
 #: client/src/render/cards.rs:1139
-#, fuzzy
-#| msgid "View Source"
 msgid "View Order"
-msgstr "Quelltext anzeigen"
+msgstr "Bestellung ansehen"
 
 #: client/src/render/cards.rs:1170
 msgid "Platform {platform}"
-msgstr ""
+msgstr "Gleis {platform}"
 
 #: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
 msgid "Copy ticket code"
-msgstr ""
+msgstr "Ticketcode kopieren"
 
 #: client/src/render/cards.rs:1254
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Leg {number}"
-msgstr "Bestellung Nr. {number}"
+msgstr "Teilstrecke {number}"
 
 #: client/src/render/cards.rs:1260
 msgid "Coach {coach}"
-msgstr ""
+msgstr "Wagen {coach}"
 
 #: client/src/render/cards.rs:1279
-#, fuzzy
-#| msgid "Changing a setting"
 msgid "Change at {station}"
-msgstr "Einstellung wird geändert"
+msgstr "Umstieg in {station}"
 
 #: client/src/render/cards.rs:1285
-#, fuzzy
-#| msgid "{from} to {to}"
 msgid "platform {from} to {to}"
-msgstr "{from} bis {to}"
+msgstr "Gleis {from} nach {to}"
 
 #: client/src/render/cards.rs:1319
 msgid "Coach"
-msgstr ""
+msgstr "Wagen"
 
 #: client/src/render/cards.rs:1349
 msgid "Adds both trains"
-msgstr ""
+msgstr "Fügt beide Züge hinzu"
 
 #: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
 msgid "Pick-up"
-msgstr ""
+msgstr "Abholung"
 
 #: client/src/render/cards.rs:1404
 msgid "Drop-off"
-msgstr ""
+msgstr "Rückgabe"
 
 #: client/src/render/cards.rs:1409
 msgid "Copy reservation code"
-msgstr ""
+msgstr "Reservierungscode kopieren"
 
 #: client/src/render/cards.rs:1409
-#, fuzzy
-#| msgid "Description"
 msgid "Reservation"
-msgstr "Beschreibung"
+msgstr "Reservierung"
 
 #: client/src/render/cards.rs:1412
 msgid "Car"
-msgstr ""
+msgstr "Fahrzeug"
 
 #: client/src/render/cards.rs:1495
 msgid "The drop-off time is an estimate"
-msgstr ""
+msgstr "Die Ankunftszeit ist nur geschätzt"
 
 #: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
 #: client/src/render/cards.rs:1979
-#, fuzzy
-#| msgid "Time left"
 msgid "Time"
-msgstr "Verbleibende Zeit"
+msgstr "Uhrzeit"
 
 #: client/src/render/cards.rs:1527
 msgid "Party"
-msgstr ""
+msgstr "Gruppe"
 
 #: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
-#, fuzzy
-#| msgid "Ticket"
 msgid "Tickets"
-msgstr "Ticket"
+msgstr "Tickets"
 
 #: client/src/render/cards.rs:1610
-#, fuzzy
-#| msgid "Connection"
 msgid "Section"
-msgstr "Verbindung"
+msgstr "Bereich"
 
 #: client/src/render/cards.rs:1613
-#, fuzzy
-#| msgid "Now"
 msgid "Row"
-msgstr "Jetzt"
+msgstr "Reihe"
 
 #: client/src/render/cards.rs:1616
-#, fuzzy
-#| msgid "Repeats"
 msgid "Seats"
-msgstr "Wiederholung"
+msgstr "Plätze"
 
 #: client/src/render/cards.rs:1619
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Copy order number"
-msgstr "Bestellung Nr. {number}"
+msgstr "Bestellnummer kopieren"
 
 #: client/src/render/cards.rs:1674
 msgid "With"
-msgstr ""
+msgstr "Mit"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Copy reference"
-msgstr "Einstellungen"
+msgstr "Referenz kopieren"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Reference"
-msgstr "Einstellungen"
+msgstr "Referenz"
 
 #: client/src/render/cards.rs:1705
-#, fuzzy
-#| msgid "today"
 msgid "Due today"
-msgstr "heute"
+msgstr "Heute fällig"
 
 #: client/src/render/cards.rs:1710
 msgid "Overdue"
-msgstr ""
+msgstr "Überfällig"
 
 #: client/src/render/cards.rs:1715
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Invoice {number}"
-msgstr "Bestellung Nr. {number}"
+msgstr "Rechnung {number}"
 
 #: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
 msgid "Invoice"
-msgstr ""
+msgstr "Rechnung"
 
 #: client/src/render/cards.rs:1727
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid."
-msgstr "Bezahlt"
+msgstr "Bezahlt."
 
 #: client/src/render/cards.rs:1728
-#, fuzzy
-#| msgid "Nothing to undo"
 msgid "Nothing left to do."
-msgstr "Nichts rückgängig zu machen"
+msgstr "Nichts mehr zu tun."
 
 #: client/src/render/cards.rs:1732
-#, fuzzy
-#| msgid "Account"
 msgid "Amount"
-msgstr "Konto"
+msgstr "Betrag"
 
 #: client/src/render/cards.rs:1739
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid by"
-msgstr "Bezahlt"
+msgstr "Bezahlt bis"
 
 #: client/src/render/cards.rs:1741
 msgid "Due"
-msgstr ""
+msgstr "Fällig"
 
 #: client/src/render/cards.rs:1750
 msgid "Copy invoice number"
-msgstr ""
+msgstr "Rechnungsnummer kopieren"
 
 #: client/src/render/cards.rs:1756
-#, fuzzy
-#| msgid "day"
-#| msgid_plural "days"
 msgid "Pay"
-msgstr "Tag"
+msgstr "Bezahlen"
 
 #: client/src/render/cards.rs:1801
-#, fuzzy
-#| msgid "Subscription"
 msgid "Subscription · Free trial"
-msgstr "Abonnement"
+msgstr "Abo · Kostenlose Testphase"
 
 #: client/src/render/cards.rs:1812
-#, fuzzy
-#| msgid "Ask again before {tool}"
 msgid "Cancel before {date}"
-msgstr "Vor {tool} wieder fragen"
+msgstr "Vor dem {date} kündigen,"
 
 #: client/src/render/cards.rs:1813
-#, fuzzy
-#| msgid "Undoing the last change"
 msgid "to avoid the first charge."
-msgstr "Letzte Änderung wird rückgängig gemacht"
+msgstr "um die erste Abbuchung zu vermeiden."
 
 #: client/src/render/cards.rs:1820
-#, fuzzy
-#| msgid "At the start"
 msgid "After the trial"
-msgstr "Zu Beginn"
+msgstr "Nach der Testphase"
 
 #: client/src/render/cards.rs:1822
 msgid "Price"
-msgstr ""
+msgstr "Preis"
 
 #: client/src/render/cards.rs:1831
 msgid "Trial ends"
-msgstr ""
+msgstr "Testphase endet"
 
 #: client/src/render/cards.rs:1833
 msgid "Renews"
-msgstr ""
+msgstr "Verlängert sich"
 
 #: client/src/render/cards.rs:1843
-#, fuzzy
-#| msgid "Claude Subscription"
 msgid "Manage Subscription"
-msgstr "Claude-Abonnement"
+msgstr "Abo verwalten"
 
 #: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
 msgid "Expired"
-msgstr ""
+msgstr "Abgelaufen"
 
 #: client/src/render/cards.rs:1875
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "Valid for {minutes} min"
-msgstr "Als Nächstes · in {minutes} Min."
+msgstr "Noch {minutes} Min. gültig"
 
 #: client/src/render/cards.rs:1898
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}."
-msgstr "{date} um {time}"
+msgstr "Abgelaufen um {time}."
 
 #: client/src/render/cards.rs:1900
 msgid "Ask {service} for a new code."
-msgstr ""
+msgstr "Fordere bei {service} einen neuen Code an."
 
 #: client/src/render/cards.rs:1912
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}"
-msgstr "{date} um {time}"
+msgstr "Abgelaufen um {time}"
 
 #: client/src/render/cards.rs:1913
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expires at {time}"
-msgstr "{date} um {time}"
+msgstr "Läuft um {time} ab"
 
 #: client/src/render/cards.rs:1920
-#, fuzzy
-#| msgid "Your Name"
 msgid "Your code"
-msgstr "Ihr Name"
+msgstr "Dein Code"
 
 #: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
-#, fuzzy
-#| msgid "Signed by {signer}"
 msgid "Signed by {domain}"
-msgstr "Signiert von {signer}"
+msgstr "Signiert von {domain}"
 
 #: client/src/render/cards.rs:1969
-#, fuzzy
-#| msgid "New event"
 msgid "New device"
-msgstr "Neuer Termin"
+msgstr "Neues Gerät"
 
 #: client/src/render/cards.rs:1973
 msgid "Device"
-msgstr ""
+msgstr "Gerät"
 
 #: client/src/render/cards.rs:1985
-#, fuzzy
-#| msgid "Default Account"
 msgid "Secure Account"
-msgstr "Standardkonto"
+msgstr "Konto sichern"
 
 #: client/src/render/cards.rs:1992
 msgid "It Was Me"
-msgstr ""
+msgstr "Das war ich"
 
 #: client/src/render/cards.rs:2001
 msgid "It Was Me hides this card."
-msgstr ""
+msgstr "„Das war ich“ blendet diese Karte aus."
 
 #: client/src/render/cards.rs:2009
-#, fuzzy
-#| msgid "Note with your answer"
 msgid "Reset your password"
-msgstr "Notiz zu Ihrer Antwort"
+msgstr "Passwort zurücksetzen"
 
 #: client/src/render/cards.rs:2010
-#, fuzzy
-#| msgid "Password"
 msgid "Reset Password"
-msgstr "Passwort"
+msgstr "Passwort zurücksetzen"
 
 #: client/src/render/cards.rs:2014
-#, fuzzy
-#| msgid "Copy {address}"
 msgid "Confirm your address"
-msgstr "{address} kopieren"
+msgstr "Adresse bestätigen"
 
 #: client/src/render/cards.rs:2015
-#, fuzzy
-#| msgid "Copy Address"
 msgid "Confirm Address"
-msgstr "Adresse kopieren"
+msgstr "Adresse bestätigen"
 
 #: client/src/render/cards.rs:2018
-#, fuzzy
-#| msgid "Sign in with Google"
 msgid "Sign in with a link"
-msgstr "Mit Google anmelden"
+msgstr "Mit einem Link anmelden"
 
 #: client/src/render/cards.rs:2034
-#, fuzzy
-#| msgid "Link copied"
 msgid "Link valid"
-msgstr "Link kopiert"
+msgstr "Link gültig"
 
 #: client/src/render/cards.rs:2052
 msgid "Link stops working"
-msgstr ""
+msgstr "Link gültig bis"
 
 #: client/src/render/cards.rs:2056
-#, fuzzy
-#| msgid "Open mail"
 msgid "Opens {domain}"
-msgstr "E-Mail öffnen"
+msgstr "Öffnet {domain}"
 
 #: client/src/render/cards.rs:2057
 msgid "Ignore this mail if it was not you."
-msgstr ""
+msgstr "Ignoriere diese Mail, wenn du es nicht warst."
 
 #: client/src/render/cards.rs:2076
 msgid "Urgent"
-msgstr ""
+msgstr "Dringend"
 
 #: client/src/render/cards.rs:2078
-#, fuzzy
-#| msgid "Open mail"
 msgid "Urgent mail."
-msgstr "E-Mail öffnen"
+msgstr "Dringende Mail."
 
 #: client/src/render/cards.rs:2082
 msgid "Due by"
-msgstr ""
+msgstr "Fällig bis"
 
 #: client/src/render/cards.rs:2091
-#, fuzzy
-#| msgid "Go to today"
 msgid "From today"
-msgstr "Gehe zu heute"
+msgstr "Ab heute"
 
 #: client/src/render/cards.rs:2143
-#, fuzzy
-#| msgid ""
-#| "Penguin Mail could not confirm whether {count} message went out. Check "
-#| "Sent."
-#| msgid_plural ""
-#| "Penguin Mail could not confirm whether {count} messages went out. Check "
-#| "Sent."
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr ""
-"Penguin Mail konnte nicht bestätigen, ob {count} Nachricht gesendet wurde. "
-"Sehen Sie in „Gesendet“ nach."
+"Penguin Mail konnte nicht bestätigen, dass dies von {domain} kommt. Deshalb "
+"hat die Karte keine Links."
 
 #: client/src/render/cards.rs:2163
-#, fuzzy
-#| msgid "Cancelled"
 msgid "Cancelled, {card}"
-msgstr "Storniert"
+msgstr "Storniert, {card}"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -14743,23 +14584,19 @@ msgstr "%-d. %B %Y"
 
 #: domain/src/booking/calendar.rs:50
 msgid "Reference {code}"
-msgstr ""
+msgstr "Referenz {code}"
 
 #: domain/src/booking/calendar.rs:77
-#, fuzzy
-#| msgid "Name: {name}"
 msgid "Stay at {name}"
-msgstr "Name: {name}"
+msgstr "Aufenthalt in {name}"
 
 #: domain/src/booking/calendar.rs:144
 msgid "Car: {company}"
-msgstr ""
+msgstr "Mietwagen: {company}"
 
 #: domain/src/booking/calendar.rs:151
-#, fuzzy
-#| msgid "Join {service}"
 msgid "Ride: {service}"
-msgstr "{service} beitreten"
+msgstr "Fahrt: {service}"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

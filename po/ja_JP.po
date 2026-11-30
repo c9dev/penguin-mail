@@ -2490,10 +2490,8 @@ msgid "Reply"
 msgstr "返信"
 
 #: app/src/notify.rs:69
-#, fuzzy
-#| msgid "Copy Command"
 msgid "Copy Code"
-msgstr "コマンドをコピー"
+msgstr "コードをコピー"
 
 #: app/src/notify.rs:183
 msgid "{count} new message"
@@ -9828,32 +9826,31 @@ msgid ""
 msgstr "削除、アーカイブ、移動後に、最後に移動した方向の隣のメールを選択する"
 
 #: app/src/ui/preferences.rs:210
-#, fuzzy
-#| msgid "Blocking a sender"
 msgid "Bookings and Orders"
-msgstr "送信者をブロック中"
+msgstr "予約と注文"
 
 #: app/src/ui/preferences.rs:214
-#, fuzzy
-#| msgid "Show in Calendar"
 msgid "Show Booking Cards"
-msgstr "カレンダーで表示"
+msgstr "予約カードを表示"
 
 #: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
 msgstr ""
+"宿泊、フライト、注文、請求書、コードのカードを表示し、一覧でそのメールに印を"
+"付ける"
 
 #: app/src/ui/preferences.rs:223
 msgid "File Away Sign-in Alerts and Old Codes"
-msgstr ""
+msgstr "サインインの通知と古いコードをアーカイブする"
 
 #: app/src/ui/preferences.rs:225
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
+"新しいサインインの通知と、使えなくなったコードを、読んだときにアーカイブする"
 
 #: app/src/ui/preferences.rs:232
 msgid "Images and Receipts"
@@ -12055,11 +12052,8 @@ msgid "Open in Another Program"
 msgstr "別のプログラムで開く"
 
 #: app/src/ui/window/cards.rs:166
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no start time"
 msgid "Nothing here can be added, since it has no start time"
-msgstr "このファイルの予定には開始時刻がないため、追加できるものがありません"
+msgstr "開始時刻がないため、追加できるものがありません"
 
 #: app/src/ui/window/cards.rs:199
 msgid "Could not save the invitation: {reason}"
@@ -12070,20 +12064,16 @@ msgid "No app on this desktop opens invitations: {reason}"
 msgstr "このデスクトップには招待を開くアプリがありません: {reason}"
 
 #: app/src/ui/window/cards.rs:249
-#, fuzzy
-#| msgid "This message has not been sent"
 msgid "This boarding pass cannot be shown"
-msgstr "このメッセージは送信されていません"
+msgstr "この搭乗券は表示できません"
 
 #: app/src/ui/window/cards.rs:252
-#, fuzzy
-#| msgid "Outgoing Password"
 msgid "Boarding Pass"
-msgstr "送信用パスワード"
+msgstr "搭乗券"
 
 #: app/src/ui/window/cards.rs:300
 msgid "Boarding pass code for {flight}"
-msgstr ""
+msgstr "{flight} の搭乗券コード"
 
 #: app/src/ui/window/categories.rs:342
 msgid "Open a message from the sender first"
@@ -13094,11 +13084,9 @@ msgid "Flight"
 msgstr "フライト"
 
 #: client/src/booking_words.rs:30
-#, fuzzy
-#| msgid "Order"
 msgctxt "a purchase"
 msgid "Order"
-msgstr "順序"
+msgstr "注文"
 
 #: client/src/booking_words.rs:31
 msgid "Journey"
@@ -13605,631 +13593,485 @@ msgid "me"
 msgstr "自分"
 
 #: client/src/render/cards.rs:167
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "{minutes} min"
-msgstr "次の予定 · {minutes} 分後"
+msgstr "{minutes}分"
 
 #: client/src/render/cards.rs:168
-#, fuzzy
-#| msgid "Next · in {hours} h"
 msgid "{hours} h"
-msgstr "次の予定 · {hours} 時間後"
+msgstr "{hours}時間"
 
 #: client/src/render/cards.rs:170
-#, fuzzy
-#| msgid "Next · in {hours} h {minutes} min"
 msgid "{hours} h {minutes} min"
-msgstr "次の予定 · {hours} 時間 {minutes} 分後"
+msgstr "{hours}時間{minutes}分"
 
 #: client/src/render/cards.rs:376
-#, fuzzy
-#| msgid "Open in Maps"
 msgid "Open Map"
-msgstr "地図で開く"
+msgstr "地図を開く"
 
 #: client/src/render/cards.rs:440 client/src/render/cards.rs:819
-#, fuzzy
-#| msgid "Starts: {value}"
 msgid "was {value}"
-msgstr "開始: {value}"
+msgstr "変更前 {value}"
 
 #: client/src/render/cards.rs:499
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{city} time"
-msgstr "{count}回"
+msgstr "{city}時間"
 
 #: client/src/render/cards.rs:500
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{code} time"
-msgstr "{count}回"
+msgstr "{code}時間"
 
 #: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
 msgid "Direct"
-msgstr ""
+msgstr "直行"
 
 #: client/src/render/cards.rs:548
 msgid "Confirmed"
-msgstr ""
+msgstr "確認済み"
 
 #: client/src/render/cards.rs:549
-#, fuzzy
-#| msgid "Reading"
 msgid "Pending"
-msgstr "閲覧"
+msgstr "保留中"
 
 #: client/src/render/cards.rs:562
-#, fuzzy
-#| msgid "Canceled in another app."
 msgid "Cancelled on {date}."
-msgstr "別のアプリでキャンセルされました。"
+msgstr "{date}にキャンセルされました。"
 
 #: client/src/render/cards.rs:580
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Changed on {date}"
-msgstr "{date}に作成"
+msgstr "{date}に変更"
 
 #: client/src/render/cards.rs:595 client/src/render/cards.rs:596
 msgid "Hotel booking"
-msgstr ""
+msgstr "ホテルの予約"
 
 #: client/src/render/cards.rs:610
 msgid "The nights below are free again."
-msgstr ""
+msgstr "下の宿泊日は再び空きになりました。"
 
 #: client/src/render/cards.rs:652
-#, fuzzy
-#| msgid "Checking"
 msgid "Check-in"
-msgstr "確認"
+msgstr "チェックイン"
 
 #: client/src/render/cards.rs:654
-#, fuzzy
-#| msgid "by {time}"
 msgid "from {time}"
-msgstr "{time}まで"
+msgstr "{time}から"
 
 #: client/src/render/cards.rs:664
-#, fuzzy
-#| msgid "Checked"
 msgid "Check-out"
-msgstr "確認済み"
+msgstr "チェックアウト"
 
 #: client/src/render/cards.rs:666
-#, fuzzy
-#| msgid " until {last}"
 msgid "until {time}"
-msgstr "、{last} まで"
+msgstr "{time}まで"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
-#, fuzzy
-#| msgid "Condition"
 msgid "Confirmation"
-msgstr "条件"
+msgstr "確認"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 msgid "Copy confirmation number"
-msgstr ""
+msgstr "確認番号をコピー"
 
 #: client/src/render/cards.rs:692
 msgid "Room"
-msgstr ""
+msgstr "部屋"
 
 #: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
 #: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
-#, fuzzy
-#| msgid "More Actions"
 msgid "Directions"
-msgstr "その他の操作"
+msgstr "経路"
 
 #: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
 #: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
 msgid "Manage Booking"
-msgstr ""
+msgstr "予約を管理"
 
 #: client/src/render/cards.rs:744
 msgid "Trip"
-msgstr ""
+msgstr "旅行"
 
 #: client/src/render/cards.rs:752 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
-#, fuzzy
-#| msgid "Working"
 msgid "Booking"
-msgstr "処理中"
+msgstr "予約"
 
 #: client/src/render/cards.rs:754 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
 msgid "Copy booking code"
-msgstr ""
+msgstr "予約コードをコピー"
 
 #: client/src/render/cards.rs:791
-#, fuzzy
-#| msgid "Outbox"
 msgid "Outbound"
-msgstr "送信トレイ"
+msgstr "往路"
 
 #: client/src/render/cards.rs:793
-#, fuzzy
-#| msgid "Returns {when}"
 msgid "Return"
-msgstr "{when}に戻ります"
+msgstr "復路"
 
 #: client/src/render/cards.rs:796
-#, fuzzy
-#| msgid "Step {number} of 6"
 msgid "Flight {number}"
-msgstr "手順 {number}/6"
+msgstr "{number}便"
 
 #: client/src/render/cards.rs:810
 msgid "Terminal {terminal}"
-msgstr ""
+msgstr "ターミナル {terminal}"
 
 #: client/src/render/cards.rs:813
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Gate {gate}"
-msgstr "{date}に作成"
+msgstr "ゲート {gate}"
 
 #: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
 msgid "Seat {seat}"
-msgstr ""
+msgstr "座席 {seat}"
 
 #: client/src/render/cards.rs:841
 msgid "Terminal"
-msgstr ""
+msgstr "ターミナル"
 
 #: client/src/render/cards.rs:844
 msgid "Gate"
-msgstr ""
+msgstr "ゲート"
 
 #: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
 msgid "Seat"
-msgstr ""
+msgstr "座席"
 
 #: client/src/render/cards.rs:866
-#, fuzzy
-#| msgid "Checking"
 msgid "Check In"
-msgstr "確認"
+msgstr "チェックイン"
 
 #: client/src/render/cards.rs:913
 msgid "Adds both flights"
-msgstr ""
+msgstr "両方のフライトを追加します"
 
 #: client/src/render/cards.rs:917
 msgid "Check-in is open"
-msgstr ""
+msgstr "チェックインが開始されています"
 
 #: client/src/render/cards.rs:923
 msgid "Check-in opens by {when}"
-msgstr ""
+msgstr "チェックイン開始は遅くとも {when}"
 
 #: client/src/render/cards.rs:946
-#, fuzzy
-#| msgid "Order"
 msgid "Ordered"
-msgstr "順序"
+msgstr "注文済み"
 
 #: client/src/render/cards.rs:947
 msgid "Shipped"
-msgstr ""
+msgstr "発送済み"
 
 #: client/src/render/cards.rs:948
 msgid "Out for delivery"
-msgstr ""
+msgstr "配達中"
 
 #: client/src/render/cards.rs:949
 msgid "Ready for pickup"
-msgstr ""
+msgstr "受け取り可能"
 
 #: client/src/render/cards.rs:1053
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Placed {date}"
-msgstr "{date}に作成"
+msgstr "{date}に注文"
 
 #: client/src/render/cards.rs:1089
-#, fuzzy
-#| msgid "Delete {count}"
 msgid "Qty {count}"
-msgstr "{count} 件を削除"
+msgstr "数量 {count}"
 
 #: client/src/render/cards.rs:1131
 msgid "Track Parcel"
-msgstr ""
+msgstr "荷物を追跡"
 
 #: client/src/render/cards.rs:1139
-#, fuzzy
-#| msgid "View Source"
 msgid "View Order"
-msgstr "ソースを表示"
+msgstr "注文を表示"
 
 #: client/src/render/cards.rs:1170
 msgid "Platform {platform}"
-msgstr ""
+msgstr "{platform} 番線"
 
 #: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
 msgid "Copy ticket code"
-msgstr ""
+msgstr "チケットコードをコピー"
 
 #: client/src/render/cards.rs:1254
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Leg {number}"
-msgstr "注文 #{number}"
+msgstr "区間 {number}"
 
 #: client/src/render/cards.rs:1260
 msgid "Coach {coach}"
-msgstr ""
+msgstr "{coach} 号車"
 
 #: client/src/render/cards.rs:1279
-#, fuzzy
-#| msgid "Changing a setting"
 msgid "Change at {station}"
-msgstr "設定を変更中"
+msgstr "{station}で乗り換え"
 
 #: client/src/render/cards.rs:1285
-#, fuzzy
-#| msgid "{from} to {to}"
 msgid "platform {from} to {to}"
-msgstr "{from}から{to}"
+msgstr "{from}番線から{to}番線へ"
 
 #: client/src/render/cards.rs:1319
 msgid "Coach"
-msgstr ""
+msgstr "号車"
 
 #: client/src/render/cards.rs:1349
 msgid "Adds both trains"
-msgstr ""
+msgstr "両方の列車を追加します"
 
 #: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
 msgid "Pick-up"
-msgstr ""
+msgstr "受け取り"
 
 #: client/src/render/cards.rs:1404
 msgid "Drop-off"
-msgstr ""
+msgstr "返却"
 
 #: client/src/render/cards.rs:1409
 msgid "Copy reservation code"
-msgstr ""
+msgstr "予約コードをコピー"
 
 #: client/src/render/cards.rs:1409
-#, fuzzy
-#| msgid "Description"
 msgid "Reservation"
-msgstr "説明"
+msgstr "予約"
 
 #: client/src/render/cards.rs:1412
 msgid "Car"
-msgstr ""
+msgstr "車"
 
 #: client/src/render/cards.rs:1495
 msgid "The drop-off time is an estimate"
-msgstr ""
+msgstr "到着時刻は目安です"
 
 #: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
 #: client/src/render/cards.rs:1979
-#, fuzzy
-#| msgid "Time left"
 msgid "Time"
-msgstr "残り時間"
+msgstr "時刻"
 
 #: client/src/render/cards.rs:1527
 msgid "Party"
-msgstr ""
+msgstr "人数"
 
 #: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
-#, fuzzy
-#| msgid "Ticket"
 msgid "Tickets"
 msgstr "チケット"
 
 #: client/src/render/cards.rs:1610
-#, fuzzy
-#| msgid "Connection"
 msgid "Section"
-msgstr "接続"
+msgstr "区画"
 
 #: client/src/render/cards.rs:1613
-#, fuzzy
-#| msgid "Now"
 msgid "Row"
-msgstr "今"
+msgstr "列"
 
 #: client/src/render/cards.rs:1616
-#, fuzzy
-#| msgid "Repeats"
 msgid "Seats"
-msgstr "繰り返し"
+msgstr "座席"
 
 #: client/src/render/cards.rs:1619
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Copy order number"
-msgstr "注文 #{number}"
+msgstr "注文番号をコピー"
 
 #: client/src/render/cards.rs:1674
 msgid "With"
-msgstr ""
+msgstr "担当"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Copy reference"
-msgstr "設定"
+msgstr "参照番号をコピー"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Reference"
-msgstr "設定"
+msgstr "参照番号"
 
 #: client/src/render/cards.rs:1705
-#, fuzzy
-#| msgid "today"
 msgid "Due today"
-msgstr "今日"
+msgstr "本日が期限"
 
 #: client/src/render/cards.rs:1710
 msgid "Overdue"
-msgstr ""
+msgstr "期限超過"
 
 #: client/src/render/cards.rs:1715
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Invoice {number}"
-msgstr "注文 #{number}"
+msgstr "請求書 {number}"
 
 #: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
 msgid "Invoice"
-msgstr ""
+msgstr "請求書"
 
 #: client/src/render/cards.rs:1727
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid."
-msgstr "支払い済み"
+msgstr "支払い済み。"
 
 #: client/src/render/cards.rs:1728
-#, fuzzy
-#| msgid "Nothing to undo"
 msgid "Nothing left to do."
-msgstr "元に戻せる操作がありません"
+msgstr "他にすることはありません。"
 
 #: client/src/render/cards.rs:1732
-#, fuzzy
-#| msgid "Account"
 msgid "Amount"
-msgstr "アカウント"
+msgstr "金額"
 
 #: client/src/render/cards.rs:1739
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid by"
-msgstr "支払い済み"
+msgstr "支払日"
 
 #: client/src/render/cards.rs:1741
 msgid "Due"
-msgstr ""
+msgstr "期限"
 
 #: client/src/render/cards.rs:1750
 msgid "Copy invoice number"
-msgstr ""
+msgstr "請求書番号をコピー"
 
 #: client/src/render/cards.rs:1756
-#, fuzzy
-#| msgid "day"
-#| msgid_plural "days"
 msgid "Pay"
-msgstr "日"
+msgstr "支払う"
 
 #: client/src/render/cards.rs:1801
-#, fuzzy
-#| msgid "Subscription"
 msgid "Subscription · Free trial"
-msgstr "定期購読"
+msgstr "サブスクリプション・無料トライアル"
 
 #: client/src/render/cards.rs:1812
-#, fuzzy
-#| msgid "Ask again before {tool}"
 msgid "Cancel before {date}"
-msgstr "{tool} の前に再び確認"
+msgstr "{date}までに解約してください"
 
 #: client/src/render/cards.rs:1813
-#, fuzzy
-#| msgid "Undoing the last change"
 msgid "to avoid the first charge."
-msgstr "最後の変更を元に戻しています"
+msgstr "最初の請求を避けるためです。"
 
 #: client/src/render/cards.rs:1820
-#, fuzzy
-#| msgid "At the start"
 msgid "After the trial"
-msgstr "開始時刻"
+msgstr "トライアル後"
 
 #: client/src/render/cards.rs:1822
 msgid "Price"
-msgstr ""
+msgstr "価格"
 
 #: client/src/render/cards.rs:1831
 msgid "Trial ends"
-msgstr ""
+msgstr "試用の終了"
 
 #: client/src/render/cards.rs:1833
 msgid "Renews"
-msgstr ""
+msgstr "更新日"
 
 #: client/src/render/cards.rs:1843
-#, fuzzy
-#| msgid "Claude Subscription"
 msgid "Manage Subscription"
-msgstr "Claude サブスクリプション"
+msgstr "サブスクリプションを管理"
 
 #: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
 msgid "Expired"
-msgstr ""
+msgstr "期限切れ"
 
 #: client/src/render/cards.rs:1875
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "Valid for {minutes} min"
-msgstr "次の予定 · {minutes} 分後"
+msgstr "あと{minutes}分有効"
 
 #: client/src/render/cards.rs:1898
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}."
-msgstr "{date} {time}"
+msgstr "{time}に期限切れになりました。"
 
 #: client/src/render/cards.rs:1900
 msgid "Ask {service} for a new code."
-msgstr ""
+msgstr "{service} に新しいコードを依頼してください。"
 
 #: client/src/render/cards.rs:1912
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}"
-msgstr "{date} {time}"
+msgstr "{time}に期限切れ"
 
 #: client/src/render/cards.rs:1913
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expires at {time}"
-msgstr "{date} {time}"
+msgstr "{time}に期限切れ"
 
 #: client/src/render/cards.rs:1920
-#, fuzzy
-#| msgid "Your Name"
 msgid "Your code"
-msgstr "名前"
+msgstr "コード"
 
 #: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
-#, fuzzy
-#| msgid "Signed by {signer}"
 msgid "Signed by {domain}"
-msgstr "{signer} による署名"
+msgstr "署名者: {domain}"
 
 #: client/src/render/cards.rs:1969
-#, fuzzy
-#| msgid "New event"
 msgid "New device"
-msgstr "新しい予定"
+msgstr "新しいデバイス"
 
 #: client/src/render/cards.rs:1973
 msgid "Device"
-msgstr ""
+msgstr "デバイス"
 
 #: client/src/render/cards.rs:1985
-#, fuzzy
-#| msgid "Default Account"
 msgid "Secure Account"
-msgstr "既定のアカウント"
+msgstr "アカウントを保護"
 
 #: client/src/render/cards.rs:1992
 msgid "It Was Me"
-msgstr ""
+msgstr "自分です"
 
 #: client/src/render/cards.rs:2001
 msgid "It Was Me hides this card."
-msgstr ""
+msgstr "「自分です」を押すとこのカードを非表示にします。"
 
 #: client/src/render/cards.rs:2009
-#, fuzzy
-#| msgid "Note with your answer"
 msgid "Reset your password"
-msgstr "回答に添えるメモ"
+msgstr "パスワードをリセット"
 
 #: client/src/render/cards.rs:2010
-#, fuzzy
-#| msgid "Password"
 msgid "Reset Password"
-msgstr "パスワード"
+msgstr "パスワードをリセット"
 
 #: client/src/render/cards.rs:2014
-#, fuzzy
-#| msgid "Copy {address}"
 msgid "Confirm your address"
-msgstr "{address}をコピー"
+msgstr "アドレスを確認"
 
 #: client/src/render/cards.rs:2015
-#, fuzzy
-#| msgid "Copy Address"
 msgid "Confirm Address"
-msgstr "アドレスをコピー"
+msgstr "アドレスを確認"
 
 #: client/src/render/cards.rs:2018
-#, fuzzy
-#| msgid "Sign in with Google"
 msgid "Sign in with a link"
-msgstr "Google でログイン"
+msgstr "リンクでサインイン"
 
 #: client/src/render/cards.rs:2034
-#, fuzzy
-#| msgid "Link copied"
 msgid "Link valid"
-msgstr "リンクをコピーしました"
+msgstr "リンクは有効"
 
 #: client/src/render/cards.rs:2052
 msgid "Link stops working"
-msgstr ""
+msgstr "リンクの有効期限"
 
 #: client/src/render/cards.rs:2056
-#, fuzzy
-#| msgid "Open mail"
 msgid "Opens {domain}"
-msgstr "メールを開く"
+msgstr "{domain}を開きます"
 
 #: client/src/render/cards.rs:2057
 msgid "Ignore this mail if it was not you."
-msgstr ""
+msgstr "心当たりがない場合は、このメールを無視してください。"
 
 #: client/src/render/cards.rs:2076
 msgid "Urgent"
-msgstr ""
+msgstr "至急"
 
 #: client/src/render/cards.rs:2078
-#, fuzzy
-#| msgid "Open mail"
 msgid "Urgent mail."
-msgstr "メールを開く"
+msgstr "至急のメールです。"
 
 #: client/src/render/cards.rs:2082
 msgid "Due by"
-msgstr ""
+msgstr "期限"
 
 #: client/src/render/cards.rs:2091
-#, fuzzy
-#| msgid "Go to today"
 msgid "From today"
-msgstr "今日に移動"
+msgstr "今日から"
 
 #: client/src/render/cards.rs:2143
-#, fuzzy
-#| msgid ""
-#| "Penguin Mail could not confirm whether {count} message went out. Check "
-#| "Sent."
-#| msgid_plural ""
-#| "Penguin Mail could not confirm whether {count} messages went out. Check "
-#| "Sent."
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr ""
-"Penguin Mailは{count}件のメッセージを送信したか確認できませんでした。送信済み"
-"を確認してください。"
+"Penguin Mail はこのメールが {domain} から届いたことを確認できなかったため、"
+"カードにはリンクがありません。"
 
 #: client/src/render/cards.rs:2163
-#, fuzzy
-#| msgid "Cancelled"
 msgid "Cancelled, {card}"
-msgstr "キャンセル済み"
+msgstr "キャンセル済み、{card}"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -14273,23 +14115,19 @@ msgstr "%Y年%-m月%-d日"
 
 #: domain/src/booking/calendar.rs:50
 msgid "Reference {code}"
-msgstr ""
+msgstr "参照番号 {code}"
 
 #: domain/src/booking/calendar.rs:77
-#, fuzzy
-#| msgid "Name: {name}"
 msgid "Stay at {name}"
-msgstr "名前: {name}"
+msgstr "{name}に宿泊"
 
 #: domain/src/booking/calendar.rs:144
 msgid "Car: {company}"
-msgstr ""
+msgstr "レンタカー: {company}"
 
 #: domain/src/booking/calendar.rs:151
-#, fuzzy
-#| msgid "Join {service}"
 msgid "Ride: {service}"
-msgstr "{service}で参加"
+msgstr "乗車: {service}"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

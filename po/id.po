@@ -2543,10 +2543,8 @@ msgid "Reply"
 msgstr "Balas"
 
 #: app/src/notify.rs:69
-#, fuzzy
-#| msgid "Copy Command"
 msgid "Copy Code"
-msgstr "Salin Perintah"
+msgstr "Salin Kode"
 
 #: app/src/notify.rs:183
 msgid "{count} new message"
@@ -10021,32 +10019,31 @@ msgstr ""
 "dalam arah perpindahan terakhir"
 
 #: app/src/ui/preferences.rs:210
-#, fuzzy
-#| msgid "Blocking a sender"
 msgid "Bookings and Orders"
-msgstr "Memblokir pengirim"
+msgstr "Pemesanan dan Pesanan"
 
 #: app/src/ui/preferences.rs:214
-#, fuzzy
-#| msgid "Show in Calendar"
 msgid "Show Booking Cards"
-msgstr "Tampilkan di Kalender"
+msgstr "Tampilkan Kartu Pemesanan"
 
 #: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
 msgstr ""
+"Tampilkan kartu untuk penginapan, penerbangan, pesanan, tagihan, atau kode, "
+"dan tandai suratnya di daftar"
 
 #: app/src/ui/preferences.rs:223
 msgid "File Away Sign-in Alerts and Old Codes"
-msgstr ""
+msgstr "Arsipkan peringatan masuk dan kode lama"
 
 #: app/src/ui/preferences.rs:225
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
+"Arsipkan peringatan masuk baru dan kode yang sudah tidak berlaku saat dibaca"
 
 #: app/src/ui/preferences.rs:232
 msgid "Images and Receipts"
@@ -12287,13 +12284,8 @@ msgid "Open in Another Program"
 msgstr "Buka di Program Lain"
 
 #: app/src/ui/window/cards.rs:166
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no start time"
 msgid "Nothing here can be added, since it has no start time"
-msgstr ""
-"Tidak ada yang bisa ditambahkan dari berkas ini, karena acaranya tidak punya "
-"waktu mulai"
+msgstr "Tidak ada yang bisa ditambahkan karena tidak punya waktu mulai"
 
 #: app/src/ui/window/cards.rs:199
 msgid "Could not save the invitation: {reason}"
@@ -12304,20 +12296,16 @@ msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Tidak ada aplikasi di desktop ini yang membuka undangan: {reason}"
 
 #: app/src/ui/window/cards.rs:249
-#, fuzzy
-#| msgid "This message has not been sent"
 msgid "This boarding pass cannot be shown"
-msgstr "Pesan ini belum dikirim"
+msgstr "Boarding pass ini tidak bisa ditampilkan"
 
 #: app/src/ui/window/cards.rs:252
-#, fuzzy
-#| msgid "Outgoing Password"
 msgid "Boarding Pass"
-msgstr "Sandi Keluar"
+msgstr "Boarding Pass"
 
 #: app/src/ui/window/cards.rs:300
 msgid "Boarding pass code for {flight}"
-msgstr ""
+msgstr "Kode boarding pass untuk {flight}"
 
 #: app/src/ui/window/categories.rs:342
 msgid "Open a message from the sender first"
@@ -13364,11 +13352,9 @@ msgid "Flight"
 msgstr "Penerbangan"
 
 #: client/src/booking_words.rs:30
-#, fuzzy
-#| msgid "Order"
 msgctxt "a purchase"
 msgid "Order"
-msgstr "Urutan"
+msgstr "Pesanan"
 
 #: client/src/booking_words.rs:31
 msgid "Journey"
@@ -13887,631 +13873,485 @@ msgid "me"
 msgstr "saya"
 
 #: client/src/render/cards.rs:167
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "{minutes} min"
-msgstr "Berikutnya · dalam {minutes} mnt"
+msgstr "{minutes} mnt"
 
 #: client/src/render/cards.rs:168
-#, fuzzy
-#| msgid "Next · in {hours} h"
 msgid "{hours} h"
-msgstr "Berikutnya · dalam {hours} jam"
+msgstr "{hours} j"
 
 #: client/src/render/cards.rs:170
-#, fuzzy
-#| msgid "Next · in {hours} h {minutes} min"
 msgid "{hours} h {minutes} min"
-msgstr "Berikutnya · dalam {hours} jam {minutes} mnt"
+msgstr "{hours} j {minutes} mnt"
 
 #: client/src/render/cards.rs:376
-#, fuzzy
-#| msgid "Open in Maps"
 msgid "Open Map"
-msgstr "Buka di Peta"
+msgstr "Buka Peta"
 
 #: client/src/render/cards.rs:440 client/src/render/cards.rs:819
-#, fuzzy
-#| msgid "Starts: {value}"
 msgid "was {value}"
-msgstr "Mulai: {value}"
+msgstr "sebelumnya {value}"
 
 #: client/src/render/cards.rs:499
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{city} time"
-msgstr "{count} kali"
+msgstr "Waktu {city}"
 
 #: client/src/render/cards.rs:500
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{code} time"
-msgstr "{count} kali"
+msgstr "Waktu {code}"
 
 #: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
 msgid "Direct"
-msgstr ""
+msgstr "Langsung"
 
 #: client/src/render/cards.rs:548
 msgid "Confirmed"
-msgstr ""
+msgstr "Dikonfirmasi"
 
 #: client/src/render/cards.rs:549
-#, fuzzy
-#| msgid "Reading"
 msgid "Pending"
-msgstr "Membaca"
+msgstr "Tertunda"
 
 #: client/src/render/cards.rs:562
-#, fuzzy
-#| msgid "Canceled in another app."
 msgid "Cancelled on {date}."
-msgstr "Dibatalkan di aplikasi lain."
+msgstr "Dibatalkan pada {date}."
 
 #: client/src/render/cards.rs:580
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Changed on {date}"
-msgstr "Dibuat {date}"
+msgstr "Diubah pada {date}"
 
 #: client/src/render/cards.rs:595 client/src/render/cards.rs:596
 msgid "Hotel booking"
-msgstr ""
+msgstr "Pemesanan hotel"
 
 #: client/src/render/cards.rs:610
 msgid "The nights below are free again."
-msgstr ""
+msgstr "Malam-malam di bawah ini kosong lagi."
 
 #: client/src/render/cards.rs:652
-#, fuzzy
-#| msgid "Checking"
 msgid "Check-in"
-msgstr "Pemeriksaan"
+msgstr "Check-in"
 
 #: client/src/render/cards.rs:654
-#, fuzzy
-#| msgid "by {time}"
 msgid "from {time}"
-msgstr "sebelum {time}"
+msgstr "mulai {time}"
 
 #: client/src/render/cards.rs:664
-#, fuzzy
-#| msgid "Checked"
 msgid "Check-out"
-msgstr "Diperiksa"
+msgstr "Check-out"
 
 #: client/src/render/cards.rs:666
-#, fuzzy
-#| msgid " until {last}"
 msgid "until {time}"
-msgstr " sampai {last}"
+msgstr "sampai {time}"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
-#, fuzzy
-#| msgid "Condition"
 msgid "Confirmation"
-msgstr "Kondisi"
+msgstr "Konfirmasi"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 msgid "Copy confirmation number"
-msgstr ""
+msgstr "Salin nomor konfirmasi"
 
 #: client/src/render/cards.rs:692
 msgid "Room"
-msgstr ""
+msgstr "Kamar"
 
 #: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
 #: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
-#, fuzzy
-#| msgid "More Actions"
 msgid "Directions"
-msgstr "Tindakan Lainnya"
+msgstr "Petunjuk Arah"
 
 #: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
 #: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
 msgid "Manage Booking"
-msgstr ""
+msgstr "Kelola Pemesanan"
 
 #: client/src/render/cards.rs:744
 msgid "Trip"
-msgstr ""
+msgstr "Perjalanan"
 
 #: client/src/render/cards.rs:752 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
-#, fuzzy
-#| msgid "Working"
 msgid "Booking"
-msgstr "Bekerja"
+msgstr "Pemesanan"
 
 #: client/src/render/cards.rs:754 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
 msgid "Copy booking code"
-msgstr ""
+msgstr "Salin kode pemesanan"
 
 #: client/src/render/cards.rs:791
-#, fuzzy
-#| msgid "Outbox"
 msgid "Outbound"
-msgstr "Kotak Keluar"
+msgstr "Pergi"
 
 #: client/src/render/cards.rs:793
-#, fuzzy
-#| msgid "Returns {when}"
 msgid "Return"
-msgstr "Kembali {when}"
+msgstr "Pulang"
 
 #: client/src/render/cards.rs:796
-#, fuzzy
-#| msgid "Step {number} of 6"
 msgid "Flight {number}"
-msgstr "Langkah {number} dari 6"
+msgstr "Penerbangan {number}"
 
 #: client/src/render/cards.rs:810
 msgid "Terminal {terminal}"
-msgstr ""
+msgstr "Terminal {terminal}"
 
 #: client/src/render/cards.rs:813
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Gate {gate}"
-msgstr "Dibuat {date}"
+msgstr "Gerbang {gate}"
 
 #: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
 msgid "Seat {seat}"
-msgstr ""
+msgstr "Kursi {seat}"
 
 #: client/src/render/cards.rs:841
 msgid "Terminal"
-msgstr ""
+msgstr "Terminal"
 
 #: client/src/render/cards.rs:844
 msgid "Gate"
-msgstr ""
+msgstr "Gerbang"
 
 #: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
 msgid "Seat"
-msgstr ""
+msgstr "Kursi"
 
 #: client/src/render/cards.rs:866
-#, fuzzy
-#| msgid "Checking"
 msgid "Check In"
-msgstr "Pemeriksaan"
+msgstr "Check-in"
 
 #: client/src/render/cards.rs:913
 msgid "Adds both flights"
-msgstr ""
+msgstr "Menambahkan kedua penerbangan"
 
 #: client/src/render/cards.rs:917
 msgid "Check-in is open"
-msgstr ""
+msgstr "Check-in sudah dibuka"
 
 #: client/src/render/cards.rs:923
 msgid "Check-in opens by {when}"
-msgstr ""
+msgstr "Check-in dibuka paling lambat {when}"
 
 #: client/src/render/cards.rs:946
-#, fuzzy
-#| msgid "Order"
 msgid "Ordered"
-msgstr "Urutan"
+msgstr "Dipesan"
 
 #: client/src/render/cards.rs:947
 msgid "Shipped"
-msgstr ""
+msgstr "Dikirim"
 
 #: client/src/render/cards.rs:948
 msgid "Out for delivery"
-msgstr ""
+msgstr "Sedang diantar"
 
 #: client/src/render/cards.rs:949
 msgid "Ready for pickup"
-msgstr ""
+msgstr "Siap diambil"
 
 #: client/src/render/cards.rs:1053
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Placed {date}"
-msgstr "Dibuat {date}"
+msgstr "Dipesan {date}"
 
 #: client/src/render/cards.rs:1089
-#, fuzzy
-#| msgid "Delete {count}"
 msgid "Qty {count}"
-msgstr "Hapus {count}"
+msgstr "Jml {count}"
 
 #: client/src/render/cards.rs:1131
 msgid "Track Parcel"
-msgstr ""
+msgstr "Lacak Paket"
 
 #: client/src/render/cards.rs:1139
-#, fuzzy
-#| msgid "View Source"
 msgid "View Order"
-msgstr "Lihat Sumber"
+msgstr "Lihat Pesanan"
 
 #: client/src/render/cards.rs:1170
 msgid "Platform {platform}"
-msgstr ""
+msgstr "Peron {platform}"
 
 #: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
 msgid "Copy ticket code"
-msgstr ""
+msgstr "Salin kode tiket"
 
 #: client/src/render/cards.rs:1254
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Leg {number}"
-msgstr "Pesanan #{number}"
+msgstr "Etape {number}"
 
 #: client/src/render/cards.rs:1260
 msgid "Coach {coach}"
-msgstr ""
+msgstr "Gerbong {coach}"
 
 #: client/src/render/cards.rs:1279
-#, fuzzy
-#| msgid "Changing a setting"
 msgid "Change at {station}"
-msgstr "Mengubah pengaturan"
+msgstr "Pindah di {station}"
 
 #: client/src/render/cards.rs:1285
-#, fuzzy
-#| msgid "{from} to {to}"
 msgid "platform {from} to {to}"
-msgstr "{from} sampai {to}"
+msgstr "peron {from} ke {to}"
 
 #: client/src/render/cards.rs:1319
 msgid "Coach"
-msgstr ""
+msgstr "Gerbong"
 
 #: client/src/render/cards.rs:1349
 msgid "Adds both trains"
-msgstr ""
+msgstr "Menambahkan kedua kereta"
 
 #: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
 msgid "Pick-up"
-msgstr ""
+msgstr "Pengambilan"
 
 #: client/src/render/cards.rs:1404
 msgid "Drop-off"
-msgstr ""
+msgstr "Pengembalian"
 
 #: client/src/render/cards.rs:1409
 msgid "Copy reservation code"
-msgstr ""
+msgstr "Salin kode reservasi"
 
 #: client/src/render/cards.rs:1409
-#, fuzzy
-#| msgid "Description"
 msgid "Reservation"
-msgstr "Deskripsi"
+msgstr "Reservasi"
 
 #: client/src/render/cards.rs:1412
 msgid "Car"
-msgstr ""
+msgstr "Mobil"
 
 #: client/src/render/cards.rs:1495
 msgid "The drop-off time is an estimate"
-msgstr ""
+msgstr "Waktu tiba hanya perkiraan"
 
 #: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
 #: client/src/render/cards.rs:1979
-#, fuzzy
-#| msgid "Time left"
 msgid "Time"
-msgstr "Waktu tersisa"
+msgstr "Waktu"
 
 #: client/src/render/cards.rs:1527
 msgid "Party"
-msgstr ""
+msgstr "Rombongan"
 
 #: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
-#, fuzzy
-#| msgid "Ticket"
 msgid "Tickets"
 msgstr "Tiket"
 
 #: client/src/render/cards.rs:1610
-#, fuzzy
-#| msgid "Connection"
 msgid "Section"
-msgstr "Koneksi"
+msgstr "Bagian"
 
 #: client/src/render/cards.rs:1613
-#, fuzzy
-#| msgid "Now"
 msgid "Row"
-msgstr "Sekarang"
+msgstr "Baris"
 
 #: client/src/render/cards.rs:1616
-#, fuzzy
-#| msgid "Repeats"
 msgid "Seats"
-msgstr "Berulang"
+msgstr "Kursi"
 
 #: client/src/render/cards.rs:1619
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Copy order number"
-msgstr "Pesanan #{number}"
+msgstr "Salin nomor pesanan"
 
 #: client/src/render/cards.rs:1674
 msgid "With"
-msgstr ""
+msgstr "Dengan"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Copy reference"
-msgstr "Preferensi"
+msgstr "Salin referensi"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Reference"
-msgstr "Preferensi"
+msgstr "Referensi"
 
 #: client/src/render/cards.rs:1705
-#, fuzzy
-#| msgid "today"
 msgid "Due today"
-msgstr "hari ini"
+msgstr "Jatuh tempo hari ini"
 
 #: client/src/render/cards.rs:1710
 msgid "Overdue"
-msgstr ""
+msgstr "Lewat jatuh tempo"
 
 #: client/src/render/cards.rs:1715
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Invoice {number}"
-msgstr "Pesanan #{number}"
+msgstr "Faktur {number}"
 
 #: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
 msgid "Invoice"
-msgstr ""
+msgstr "Faktur"
 
 #: client/src/render/cards.rs:1727
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid."
-msgstr "Lunas"
+msgstr "Lunas."
 
 #: client/src/render/cards.rs:1728
-#, fuzzy
-#| msgid "Nothing to undo"
 msgid "Nothing left to do."
-msgstr "Tidak ada yang dapat diurungkan"
+msgstr "Tidak ada lagi yang perlu dilakukan."
 
 #: client/src/render/cards.rs:1732
-#, fuzzy
-#| msgid "Account"
 msgid "Amount"
-msgstr "Akun"
+msgstr "Jumlah"
 
 #: client/src/render/cards.rs:1739
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid by"
-msgstr "Lunas"
+msgstr "Dibayar pada"
 
 #: client/src/render/cards.rs:1741
 msgid "Due"
-msgstr ""
+msgstr "Jatuh tempo"
 
 #: client/src/render/cards.rs:1750
 msgid "Copy invoice number"
-msgstr ""
+msgstr "Salin nomor faktur"
 
 #: client/src/render/cards.rs:1756
-#, fuzzy
-#| msgid "day"
-#| msgid_plural "days"
 msgid "Pay"
-msgstr "hari"
+msgstr "Bayar"
 
 #: client/src/render/cards.rs:1801
-#, fuzzy
-#| msgid "Subscription"
 msgid "Subscription · Free trial"
-msgstr "Langganan"
+msgstr "Langganan · Uji coba gratis"
 
 #: client/src/render/cards.rs:1812
-#, fuzzy
-#| msgid "Ask again before {tool}"
 msgid "Cancel before {date}"
-msgstr "Tanya lagi sebelum {tool}"
+msgstr "Batalkan sebelum {date}"
 
 #: client/src/render/cards.rs:1813
-#, fuzzy
-#| msgid "Undoing the last change"
 msgid "to avoid the first charge."
-msgstr "Membatalkan perubahan terakhir"
+msgstr "untuk menghindari tagihan pertama."
 
 #: client/src/render/cards.rs:1820
-#, fuzzy
-#| msgid "At the start"
 msgid "After the trial"
-msgstr "Saat dimulai"
+msgstr "Setelah uji coba"
 
 #: client/src/render/cards.rs:1822
 msgid "Price"
-msgstr ""
+msgstr "Harga"
 
 #: client/src/render/cards.rs:1831
 msgid "Trial ends"
-msgstr ""
+msgstr "Uji coba berakhir"
 
 #: client/src/render/cards.rs:1833
 msgid "Renews"
-msgstr ""
+msgstr "Diperbarui"
 
 #: client/src/render/cards.rs:1843
-#, fuzzy
-#| msgid "Claude Subscription"
 msgid "Manage Subscription"
-msgstr "Langganan Claude"
+msgstr "Kelola Langganan"
 
 #: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
 msgid "Expired"
-msgstr ""
+msgstr "Kedaluwarsa"
 
 #: client/src/render/cards.rs:1875
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "Valid for {minutes} min"
-msgstr "Berikutnya · dalam {minutes} mnt"
+msgstr "Berlaku {minutes} mnt"
 
 #: client/src/render/cards.rs:1898
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}."
-msgstr "{date} pukul {time}"
+msgstr "Kedaluwarsa pukul {time}."
 
 #: client/src/render/cards.rs:1900
 msgid "Ask {service} for a new code."
-msgstr ""
+msgstr "Minta kode baru dari {service}."
 
 #: client/src/render/cards.rs:1912
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}"
-msgstr "{date} pukul {time}"
+msgstr "Kedaluwarsa pukul {time}"
 
 #: client/src/render/cards.rs:1913
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expires at {time}"
-msgstr "{date} pukul {time}"
+msgstr "Kedaluwarsa pukul {time}"
 
 #: client/src/render/cards.rs:1920
-#, fuzzy
-#| msgid "Your Name"
 msgid "Your code"
-msgstr "Nama Anda"
+msgstr "Kode Anda"
 
 #: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
-#, fuzzy
-#| msgid "Signed by {signer}"
 msgid "Signed by {domain}"
-msgstr "Ditandatangani oleh {signer}"
+msgstr "Ditandatangani oleh {domain}"
 
 #: client/src/render/cards.rs:1969
-#, fuzzy
-#| msgid "New event"
 msgid "New device"
-msgstr "Acara baru"
+msgstr "Perangkat baru"
 
 #: client/src/render/cards.rs:1973
 msgid "Device"
-msgstr ""
+msgstr "Perangkat"
 
 #: client/src/render/cards.rs:1985
-#, fuzzy
-#| msgid "Default Account"
 msgid "Secure Account"
-msgstr "Akun Bawaan"
+msgstr "Amankan Akun"
 
 #: client/src/render/cards.rs:1992
 msgid "It Was Me"
-msgstr ""
+msgstr "Itu Saya"
 
 #: client/src/render/cards.rs:2001
 msgid "It Was Me hides this card."
-msgstr ""
+msgstr "Itu Saya menyembunyikan kartu ini."
 
 #: client/src/render/cards.rs:2009
-#, fuzzy
-#| msgid "Note with your answer"
 msgid "Reset your password"
-msgstr "Catatan bersama jawaban Anda"
+msgstr "Setel ulang kata sandi Anda"
 
 #: client/src/render/cards.rs:2010
-#, fuzzy
-#| msgid "Password"
 msgid "Reset Password"
-msgstr "Sandi"
+msgstr "Setel Ulang Kata Sandi"
 
 #: client/src/render/cards.rs:2014
-#, fuzzy
-#| msgid "Copy {address}"
 msgid "Confirm your address"
-msgstr "Salin {address}"
+msgstr "Konfirmasi alamat Anda"
 
 #: client/src/render/cards.rs:2015
-#, fuzzy
-#| msgid "Copy Address"
 msgid "Confirm Address"
-msgstr "Salin Alamat"
+msgstr "Konfirmasi Alamat"
 
 #: client/src/render/cards.rs:2018
-#, fuzzy
-#| msgid "Sign in with Google"
 msgid "Sign in with a link"
-msgstr "Masuk dengan Google"
+msgstr "Masuk dengan tautan"
 
 #: client/src/render/cards.rs:2034
-#, fuzzy
-#| msgid "Link copied"
 msgid "Link valid"
-msgstr "Tautan disalin"
+msgstr "Tautan berlaku"
 
 #: client/src/render/cards.rs:2052
 msgid "Link stops working"
-msgstr ""
+msgstr "Tautan berhenti berlaku"
 
 #: client/src/render/cards.rs:2056
-#, fuzzy
-#| msgid "Open mail"
 msgid "Opens {domain}"
-msgstr "Buka email"
+msgstr "Membuka {domain}"
 
 #: client/src/render/cards.rs:2057
 msgid "Ignore this mail if it was not you."
-msgstr ""
+msgstr "Abaikan surat ini jika itu bukan Anda."
 
 #: client/src/render/cards.rs:2076
 msgid "Urgent"
-msgstr ""
+msgstr "Mendesak"
 
 #: client/src/render/cards.rs:2078
-#, fuzzy
-#| msgid "Open mail"
 msgid "Urgent mail."
-msgstr "Buka email"
+msgstr "Surat mendesak."
 
 #: client/src/render/cards.rs:2082
 msgid "Due by"
-msgstr ""
+msgstr "Batas waktu"
 
 #: client/src/render/cards.rs:2091
-#, fuzzy
-#| msgid "Go to today"
 msgid "From today"
-msgstr "Buka hari ini"
+msgstr "Mulai hari ini"
 
 #: client/src/render/cards.rs:2143
-#, fuzzy
-#| msgid ""
-#| "Penguin Mail could not confirm whether {count} message went out. Check "
-#| "Sent."
-#| msgid_plural ""
-#| "Penguin Mail could not confirm whether {count} messages went out. Check "
-#| "Sent."
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr ""
-"Penguin Mail tidak dapat memastikan apakah {count} pesan terkirim. Periksa "
-"Terkirim."
+"Penguin Mail tidak dapat memastikan surat ini berasal dari {domain}, jadi "
+"kartu ini tidak memiliki tautan."
 
 #: client/src/render/cards.rs:2163
-#, fuzzy
-#| msgid "Cancelled"
 msgid "Cancelled, {card}"
-msgstr "Dibatalkan"
+msgstr "Dibatalkan, {card}"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -14555,23 +14395,19 @@ msgstr "%-d %B %Y"
 
 #: domain/src/booking/calendar.rs:50
 msgid "Reference {code}"
-msgstr ""
+msgstr "Referensi {code}"
 
 #: domain/src/booking/calendar.rs:77
-#, fuzzy
-#| msgid "Name: {name}"
 msgid "Stay at {name}"
-msgstr "Nama: {name}"
+msgstr "Menginap di {name}"
 
 #: domain/src/booking/calendar.rs:144
 msgid "Car: {company}"
-msgstr ""
+msgstr "Mobil sewaan: {company}"
 
 #: domain/src/booking/calendar.rs:151
-#, fuzzy
-#| msgid "Join {service}"
 msgid "Ride: {service}"
-msgstr "Gabung {service}"
+msgstr "Perjalanan: {service}"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".

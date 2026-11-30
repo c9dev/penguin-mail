@@ -2595,10 +2595,8 @@ msgid "Reply"
 msgstr "Ответить"
 
 #: app/src/notify.rs:69
-#, fuzzy
-#| msgid "Copy Command"
 msgid "Copy Code"
-msgstr "Скопировать команду"
+msgstr "Скопировать код"
 
 #: app/src/notify.rs:183
 msgid "{count} new message"
@@ -10122,32 +10120,32 @@ msgstr ""
 "последнем направлении навигации"
 
 #: app/src/ui/preferences.rs:210
-#, fuzzy
-#| msgid "Blocking a sender"
 msgid "Bookings and Orders"
-msgstr "Блокировка отправителя"
+msgstr "Бронирования и заказы"
 
 #: app/src/ui/preferences.rs:214
-#, fuzzy
-#| msgid "Show in Calendar"
 msgid "Show Booking Cards"
-msgstr "Показать в календаре"
+msgstr "Показывать карточки бронирований"
 
 #: app/src/ui/preferences.rs:216
 msgid ""
 "Show a card for a stay, a flight, an order, a bill or a code, and mark its "
 "mail in the list"
 msgstr ""
+"Показывать карточку для проживания, рейса, заказа, счёта или кода и отмечать "
+"письмо в списке"
 
 #: app/src/ui/preferences.rs:223
 msgid "File Away Sign-in Alerts and Old Codes"
-msgstr ""
+msgstr "Архивировать уведомления о входе и старые коды"
 
 #: app/src/ui/preferences.rs:225
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
 msgstr ""
+"Архивировать при прочтении новое уведомление о входе и код, который перестал "
+"действовать"
 
 #: app/src/ui/preferences.rs:232
 msgid "Images and Receipts"
@@ -12422,13 +12420,8 @@ msgid "Open in Another Program"
 msgstr "Открыть в другой программе"
 
 #: app/src/ui/window/cards.rs:166
-#, fuzzy
-#| msgid ""
-#| "Nothing in this file can be added, since its events have no start time"
 msgid "Nothing here can be added, since it has no start time"
-msgstr ""
-"Из этого файла ничего нельзя добавить, так как у его событий нет времени "
-"начала"
+msgstr "Нечего добавить: нет времени начала"
 
 #: app/src/ui/window/cards.rs:199
 msgid "Could not save the invitation: {reason}"
@@ -12439,20 +12432,16 @@ msgid "No app on this desktop opens invitations: {reason}"
 msgstr "В этой системе нет приложения, открывающего приглашения: {reason}"
 
 #: app/src/ui/window/cards.rs:249
-#, fuzzy
-#| msgid "This message has not been sent"
 msgid "This boarding pass cannot be shown"
-msgstr "Это сообщение не отправлено"
+msgstr "Этот посадочный талон нельзя показать"
 
 #: app/src/ui/window/cards.rs:252
-#, fuzzy
-#| msgid "Outgoing Password"
 msgid "Boarding Pass"
-msgstr "Пароль для исходящей почты"
+msgstr "Посадочный талон"
 
 #: app/src/ui/window/cards.rs:300
 msgid "Boarding pass code for {flight}"
-msgstr ""
+msgstr "Код посадочного талона для рейса {flight}"
 
 #: app/src/ui/window/categories.rs:342
 msgid "Open a message from the sender first"
@@ -13512,11 +13501,9 @@ msgid "Flight"
 msgstr "Рейс"
 
 #: client/src/booking_words.rs:30
-#, fuzzy
-#| msgid "Order"
 msgctxt "a purchase"
 msgid "Order"
-msgstr "Порядок"
+msgstr "Заказ"
 
 #: client/src/booking_words.rs:31
 msgid "Journey"
@@ -14047,631 +14034,485 @@ msgid "me"
 msgstr "я"
 
 #: client/src/render/cards.rs:167
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "{minutes} min"
-msgstr "Далее · через {minutes} мин"
+msgstr "{minutes} мин"
 
 #: client/src/render/cards.rs:168
-#, fuzzy
-#| msgid "Next · in {hours} h"
 msgid "{hours} h"
-msgstr "Далее · через {hours} ч"
+msgstr "{hours} ч"
 
 #: client/src/render/cards.rs:170
-#, fuzzy
-#| msgid "Next · in {hours} h {minutes} min"
 msgid "{hours} h {minutes} min"
-msgstr "Далее · через {hours} ч {minutes} мин"
+msgstr "{hours} ч {minutes} мин"
 
 #: client/src/render/cards.rs:376
-#, fuzzy
-#| msgid "Open in Maps"
 msgid "Open Map"
-msgstr "Открыть в «Картах»"
+msgstr "Открыть карту"
 
 #: client/src/render/cards.rs:440 client/src/render/cards.rs:819
-#, fuzzy
-#| msgid "Starts: {value}"
 msgid "was {value}"
-msgstr "Начало: {value}"
+msgstr "было {value}"
 
 #: client/src/render/cards.rs:499
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{city} time"
-msgstr "{count} раз"
+msgstr "Время: {city}"
 
 #: client/src/render/cards.rs:500
-#, fuzzy
-#| msgid "{count} time"
-#| msgid_plural "{count} times"
 msgid "{code} time"
-msgstr "{count} раз"
+msgstr "Время: {code}"
 
 #: client/src/render/cards.rs:526 client/src/render/cards.rs:1190
 msgid "Direct"
-msgstr ""
+msgstr "Прямой"
 
 #: client/src/render/cards.rs:548
 msgid "Confirmed"
-msgstr ""
+msgstr "Подтверждено"
 
 #: client/src/render/cards.rs:549
-#, fuzzy
-#| msgid "Reading"
 msgid "Pending"
-msgstr "Чтение"
+msgstr "Ожидает"
 
 #: client/src/render/cards.rs:562
-#, fuzzy
-#| msgid "Canceled in another app."
 msgid "Cancelled on {date}."
-msgstr "Отменено в другом приложении."
+msgstr "Отменено {date}."
 
 #: client/src/render/cards.rs:580
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Changed on {date}"
-msgstr "Создан {date}"
+msgstr "Изменено {date}"
 
 #: client/src/render/cards.rs:595 client/src/render/cards.rs:596
 msgid "Hotel booking"
-msgstr ""
+msgstr "Бронирование отеля"
 
 #: client/src/render/cards.rs:610
 msgid "The nights below are free again."
-msgstr ""
+msgstr "Ночи ниже снова свободны."
 
 #: client/src/render/cards.rs:652
-#, fuzzy
-#| msgid "Checking"
 msgid "Check-in"
-msgstr "Проверка"
+msgstr "Заезд"
 
 #: client/src/render/cards.rs:654
-#, fuzzy
-#| msgid "by {time}"
 msgid "from {time}"
-msgstr "до {time}"
+msgstr "с {time}"
 
 #: client/src/render/cards.rs:664
-#, fuzzy
-#| msgid "Checked"
 msgid "Check-out"
-msgstr "Проверено"
+msgstr "Выезд"
 
 #: client/src/render/cards.rs:666
-#, fuzzy
-#| msgid " until {last}"
 msgid "until {time}"
-msgstr " до {last}"
+msgstr "до {time}"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
-#, fuzzy
-#| msgid "Condition"
 msgid "Confirmation"
-msgstr "Условие"
+msgstr "Подтверждение"
 
 #: client/src/render/cards.rs:675 client/src/render/cards.rs:1539
 msgid "Copy confirmation number"
-msgstr ""
+msgstr "Скопировать номер подтверждения"
 
 #: client/src/render/cards.rs:692
 msgid "Room"
-msgstr ""
+msgstr "Номер"
 
 #: client/src/render/cards.rs:706 client/src/render/cards.rs:1423
 #: client/src/render/cards.rs:1561 client/src/render/cards.rs:1631
-#, fuzzy
-#| msgid "More Actions"
 msgid "Directions"
-msgstr "Другие действия"
+msgstr "Маршрут"
 
 #: client/src/render/cards.rs:713 client/src/render/cards.rs:1345
 #: client/src/render/cards.rs:1429 client/src/render/cards.rs:1568
 msgid "Manage Booking"
-msgstr ""
+msgstr "Управление бронированием"
 
 #: client/src/render/cards.rs:744
 msgid "Trip"
-msgstr ""
+msgstr "Поездка"
 
 #: client/src/render/cards.rs:752 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
-#, fuzzy
-#| msgid "Working"
 msgid "Booking"
-msgstr "Работа"
+msgstr "Бронирование"
 
 #: client/src/render/cards.rs:754 client/src/render/cards.rs:854
 #: client/src/render/cards.rs:1482
 msgid "Copy booking code"
-msgstr ""
+msgstr "Скопировать код бронирования"
 
 #: client/src/render/cards.rs:791
-#, fuzzy
-#| msgid "Outbox"
 msgid "Outbound"
-msgstr "Исходящие"
+msgstr "Туда"
 
 #: client/src/render/cards.rs:793
-#, fuzzy
-#| msgid "Returns {when}"
 msgid "Return"
-msgstr "Вернётся {when}"
+msgstr "Обратно"
 
 #: client/src/render/cards.rs:796
-#, fuzzy
-#| msgid "Step {number} of 6"
 msgid "Flight {number}"
-msgstr "Шаг {number} из 6"
+msgstr "Рейс {number}"
 
 #: client/src/render/cards.rs:810
 msgid "Terminal {terminal}"
-msgstr ""
+msgstr "Терминал {terminal}"
 
 #: client/src/render/cards.rs:813
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Gate {gate}"
-msgstr "Создан {date}"
+msgstr "Выход {gate}"
 
 #: client/src/render/cards.rs:827 client/src/render/cards.rs:1263
 msgid "Seat {seat}"
-msgstr ""
+msgstr "Место {seat}"
 
 #: client/src/render/cards.rs:841
 msgid "Terminal"
-msgstr ""
+msgstr "Терминал"
 
 #: client/src/render/cards.rs:844
 msgid "Gate"
-msgstr ""
+msgstr "Выход"
 
 #: client/src/render/cards.rs:849 client/src/render/cards.rs:1322
 msgid "Seat"
-msgstr ""
+msgstr "Место"
 
 #: client/src/render/cards.rs:866
-#, fuzzy
-#| msgid "Checking"
 msgid "Check In"
-msgstr "Проверка"
+msgstr "Регистрация"
 
 #: client/src/render/cards.rs:913
 msgid "Adds both flights"
-msgstr ""
+msgstr "Добавляет оба рейса"
 
 #: client/src/render/cards.rs:917
 msgid "Check-in is open"
-msgstr ""
+msgstr "Регистрация открыта"
 
 #: client/src/render/cards.rs:923
 msgid "Check-in opens by {when}"
-msgstr ""
+msgstr "Регистрация откроется не позднее {when}"
 
 #: client/src/render/cards.rs:946
-#, fuzzy
-#| msgid "Order"
 msgid "Ordered"
-msgstr "Порядок"
+msgstr "Оформлен"
 
 #: client/src/render/cards.rs:947
 msgid "Shipped"
-msgstr ""
+msgstr "Отправлен"
 
 #: client/src/render/cards.rs:948
 msgid "Out for delivery"
-msgstr ""
+msgstr "Передан курьеру"
 
 #: client/src/render/cards.rs:949
 msgid "Ready for pickup"
-msgstr ""
+msgstr "Готов к выдаче"
 
 #: client/src/render/cards.rs:1053
-#, fuzzy
-#| msgid "Created {date}"
 msgid "Placed {date}"
-msgstr "Создан {date}"
+msgstr "Оформлен {date}"
 
 #: client/src/render/cards.rs:1089
-#, fuzzy
-#| msgid "Delete {count}"
 msgid "Qty {count}"
-msgstr "Удалить: {count}"
+msgstr "Кол-во {count}"
 
 #: client/src/render/cards.rs:1131
 msgid "Track Parcel"
-msgstr ""
+msgstr "Отследить посылку"
 
 #: client/src/render/cards.rs:1139
-#, fuzzy
-#| msgid "View Source"
 msgid "View Order"
-msgstr "Показать исходный код"
+msgstr "Открыть заказ"
 
 #: client/src/render/cards.rs:1170
 msgid "Platform {platform}"
-msgstr ""
+msgstr "Платформа {platform}"
 
 #: client/src/render/cards.rs:1241 client/src/render/cards.rs:1325
 msgid "Copy ticket code"
-msgstr ""
+msgstr "Скопировать код билета"
 
 #: client/src/render/cards.rs:1254
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Leg {number}"
-msgstr "Заказ № {number}"
+msgstr "Участок {number}"
 
 #: client/src/render/cards.rs:1260
 msgid "Coach {coach}"
-msgstr ""
+msgstr "Вагон {coach}"
 
 #: client/src/render/cards.rs:1279
-#, fuzzy
-#| msgid "Changing a setting"
 msgid "Change at {station}"
-msgstr "Изменение настройки"
+msgstr "Пересадка в {station}"
 
 #: client/src/render/cards.rs:1285
-#, fuzzy
-#| msgid "{from} to {to}"
 msgid "platform {from} to {to}"
-msgstr "с {from} по {to}"
+msgstr "платформа {from} на {to}"
 
 #: client/src/render/cards.rs:1319
 msgid "Coach"
-msgstr ""
+msgstr "Вагон"
 
 #: client/src/render/cards.rs:1349
 msgid "Adds both trains"
-msgstr ""
+msgstr "Добавляет оба поезда"
 
 #: client/src/render/cards.rs:1392 client/src/render/cards.rs:1477
 msgid "Pick-up"
-msgstr ""
+msgstr "Получение"
 
 #: client/src/render/cards.rs:1404
 msgid "Drop-off"
-msgstr ""
+msgstr "Возврат"
 
 #: client/src/render/cards.rs:1409
 msgid "Copy reservation code"
-msgstr ""
+msgstr "Скопировать код брони"
 
 #: client/src/render/cards.rs:1409
-#, fuzzy
-#| msgid "Description"
 msgid "Reservation"
-msgstr "Описание"
+msgstr "Бронь"
 
 #: client/src/render/cards.rs:1412
 msgid "Car"
-msgstr ""
+msgstr "Автомобиль"
 
 #: client/src/render/cards.rs:1495
 msgid "The drop-off time is an estimate"
-msgstr ""
+msgstr "Время прибытия приблизительное"
 
 #: client/src/render/cards.rs:1523 client/src/render/cards.rs:1673
 #: client/src/render/cards.rs:1979
-#, fuzzy
-#| msgid "Time left"
 msgid "Time"
-msgstr "Осталось времени"
+msgstr "Время"
 
 #: client/src/render/cards.rs:1527
 msgid "Party"
-msgstr ""
+msgstr "Гости"
 
 #: client/src/render/cards.rs:1599 client/src/render/cards.rs:1639
-#, fuzzy
-#| msgid "Ticket"
 msgid "Tickets"
-msgstr "Билет"
+msgstr "Билеты"
 
 #: client/src/render/cards.rs:1610
-#, fuzzy
-#| msgid "Connection"
 msgid "Section"
-msgstr "Подключение"
+msgstr "Сектор"
 
 #: client/src/render/cards.rs:1613
-#, fuzzy
-#| msgid "Now"
 msgid "Row"
-msgstr "Сейчас"
+msgstr "Ряд"
 
 #: client/src/render/cards.rs:1616
-#, fuzzy
-#| msgid "Repeats"
 msgid "Seats"
-msgstr "Повторение"
+msgstr "Места"
 
 #: client/src/render/cards.rs:1619
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Copy order number"
-msgstr "Заказ № {number}"
+msgstr "Скопировать номер заказа"
 
 #: client/src/render/cards.rs:1674
 msgid "With"
-msgstr ""
+msgstr "С кем"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Copy reference"
-msgstr "Настройки"
+msgstr "Скопировать номер"
 
 #: client/src/render/cards.rs:1683
-#, fuzzy
-#| msgid "Preferences"
 msgid "Reference"
-msgstr "Настройки"
+msgstr "Номер"
 
 #: client/src/render/cards.rs:1705
-#, fuzzy
-#| msgid "today"
 msgid "Due today"
-msgstr "сегодня"
+msgstr "Срок сегодня"
 
 #: client/src/render/cards.rs:1710
 msgid "Overdue"
-msgstr ""
+msgstr "Просрочен"
 
 #: client/src/render/cards.rs:1715
-#, fuzzy
-#| msgid "Order #{number}"
 msgid "Invoice {number}"
-msgstr "Заказ № {number}"
+msgstr "Счёт {number}"
 
 #: client/src/render/cards.rs:1716 client/src/render/cards.rs:1750
 msgid "Invoice"
-msgstr ""
+msgstr "Счёт"
 
 #: client/src/render/cards.rs:1727
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid."
-msgstr "Оплачено"
+msgstr "Оплачено."
 
 #: client/src/render/cards.rs:1728
-#, fuzzy
-#| msgid "Nothing to undo"
 msgid "Nothing left to do."
-msgstr "Нечего отменять"
+msgstr "Больше ничего делать не нужно."
 
 #: client/src/render/cards.rs:1732
-#, fuzzy
-#| msgid "Account"
 msgid "Amount"
-msgstr "Учётная запись"
+msgstr "Сумма"
 
 #: client/src/render/cards.rs:1739
-#, fuzzy
-#| msgid "Paid"
 msgid "Paid by"
 msgstr "Оплачено"
 
 #: client/src/render/cards.rs:1741
 msgid "Due"
-msgstr ""
+msgstr "Срок"
 
 #: client/src/render/cards.rs:1750
 msgid "Copy invoice number"
-msgstr ""
+msgstr "Скопировать номер счёта"
 
 #: client/src/render/cards.rs:1756
-#, fuzzy
-#| msgid "day"
-#| msgid_plural "days"
 msgid "Pay"
-msgstr "день"
+msgstr "Оплатить"
 
 #: client/src/render/cards.rs:1801
-#, fuzzy
-#| msgid "Subscription"
 msgid "Subscription · Free trial"
-msgstr "Подписка"
+msgstr "Подписка · Бесплатный пробный период"
 
 #: client/src/render/cards.rs:1812
-#, fuzzy
-#| msgid "Ask again before {tool}"
 msgid "Cancel before {date}"
-msgstr "Снова спрашивать перед {tool}"
+msgstr "Отмените до {date},"
 
 #: client/src/render/cards.rs:1813
-#, fuzzy
-#| msgid "Undoing the last change"
 msgid "to avoid the first charge."
-msgstr "Отмена последнего изменения"
+msgstr "чтобы не платить за первый период."
 
 #: client/src/render/cards.rs:1820
-#, fuzzy
-#| msgid "At the start"
 msgid "After the trial"
-msgstr "В момент начала"
+msgstr "После пробного периода"
 
 #: client/src/render/cards.rs:1822
 msgid "Price"
-msgstr ""
+msgstr "Цена"
 
 #: client/src/render/cards.rs:1831
 msgid "Trial ends"
-msgstr ""
+msgstr "Конец пробного периода"
 
 #: client/src/render/cards.rs:1833
 msgid "Renews"
-msgstr ""
+msgstr "Продление"
 
 #: client/src/render/cards.rs:1843
-#, fuzzy
-#| msgid "Claude Subscription"
 msgid "Manage Subscription"
-msgstr "Подписка Claude"
+msgstr "Управление подпиской"
 
 #: client/src/render/cards.rs:1871 client/src/render/cards.rs:2033
 msgid "Expired"
-msgstr ""
+msgstr "Истёк"
 
 #: client/src/render/cards.rs:1875
-#, fuzzy
-#| msgid "Next · in {minutes} min"
 msgid "Valid for {minutes} min"
-msgstr "Далее · через {minutes} мин"
+msgstr "Действует {minutes} мин"
 
 #: client/src/render/cards.rs:1898
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}."
-msgstr "{date} в {time}"
+msgstr "Истёк в {time}."
 
 #: client/src/render/cards.rs:1900
 msgid "Ask {service} for a new code."
-msgstr ""
+msgstr "Запросите новый код у {service}."
 
 #: client/src/render/cards.rs:1912
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expired at {time}"
-msgstr "{date} в {time}"
+msgstr "Истёк в {time}"
 
 #: client/src/render/cards.rs:1913
-#, fuzzy
-#| msgid "{date} at {time}"
 msgid "Expires at {time}"
-msgstr "{date} в {time}"
+msgstr "Истекает в {time}"
 
 #: client/src/render/cards.rs:1920
-#, fuzzy
-#| msgid "Your Name"
 msgid "Your code"
-msgstr "Ваше имя"
+msgstr "Ваш код"
 
 #: client/src/render/cards.rs:1932 client/src/render/cards.rs:2043
-#, fuzzy
-#| msgid "Signed by {signer}"
 msgid "Signed by {domain}"
-msgstr "Подписано: {signer}"
+msgstr "Подписано: {domain}"
 
 #: client/src/render/cards.rs:1969
-#, fuzzy
-#| msgid "New event"
 msgid "New device"
-msgstr "Новое событие"
+msgstr "Новое устройство"
 
 #: client/src/render/cards.rs:1973
 msgid "Device"
-msgstr ""
+msgstr "Устройство"
 
 #: client/src/render/cards.rs:1985
-#, fuzzy
-#| msgid "Default Account"
 msgid "Secure Account"
-msgstr "Учётная запись по умолчанию"
+msgstr "Защитить аккаунт"
 
 #: client/src/render/cards.rs:1992
 msgid "It Was Me"
-msgstr ""
+msgstr "Это я"
 
 #: client/src/render/cards.rs:2001
 msgid "It Was Me hides this card."
-msgstr ""
+msgstr "Кнопка «Это я» скрывает эту карточку."
 
 #: client/src/render/cards.rs:2009
-#, fuzzy
-#| msgid "Note with your answer"
 msgid "Reset your password"
-msgstr "Примечание к ответу"
+msgstr "Сбросьте пароль"
 
 #: client/src/render/cards.rs:2010
-#, fuzzy
-#| msgid "Password"
 msgid "Reset Password"
-msgstr "Пароль"
+msgstr "Сбросить пароль"
 
 #: client/src/render/cards.rs:2014
-#, fuzzy
-#| msgid "Copy {address}"
 msgid "Confirm your address"
-msgstr "Скопировать {address}"
+msgstr "Подтвердите адрес"
 
 #: client/src/render/cards.rs:2015
-#, fuzzy
-#| msgid "Copy Address"
 msgid "Confirm Address"
-msgstr "Скопировать адрес"
+msgstr "Подтвердить адрес"
 
 #: client/src/render/cards.rs:2018
-#, fuzzy
-#| msgid "Sign in with Google"
 msgid "Sign in with a link"
-msgstr "Войти через Google"
+msgstr "Вход по ссылке"
 
 #: client/src/render/cards.rs:2034
-#, fuzzy
-#| msgid "Link copied"
 msgid "Link valid"
-msgstr "Ссылка скопирована"
+msgstr "Ссылка действует"
 
 #: client/src/render/cards.rs:2052
 msgid "Link stops working"
-msgstr ""
+msgstr "Ссылка перестанет работать"
 
 #: client/src/render/cards.rs:2056
-#, fuzzy
-#| msgid "Open mail"
 msgid "Opens {domain}"
-msgstr "Открыть письмо"
+msgstr "Откроет {domain}"
 
 #: client/src/render/cards.rs:2057
 msgid "Ignore this mail if it was not you."
-msgstr ""
+msgstr "Проигнорируйте это письмо, если это были не вы."
 
 #: client/src/render/cards.rs:2076
 msgid "Urgent"
-msgstr ""
+msgstr "Срочно"
 
 #: client/src/render/cards.rs:2078
-#, fuzzy
-#| msgid "Open mail"
 msgid "Urgent mail."
-msgstr "Открыть письмо"
+msgstr "Срочное письмо."
 
 #: client/src/render/cards.rs:2082
 msgid "Due by"
-msgstr ""
+msgstr "Оплатить до"
 
 #: client/src/render/cards.rs:2091
-#, fuzzy
-#| msgid "Go to today"
 msgid "From today"
-msgstr "Перейти к сегодняшнему дню"
+msgstr "С сегодняшнего дня"
 
 #: client/src/render/cards.rs:2143
-#, fuzzy
-#| msgid ""
-#| "Penguin Mail could not confirm whether {count} message went out. Check "
-#| "Sent."
-#| msgid_plural ""
-#| "Penguin Mail could not confirm whether {count} messages went out. Check "
-#| "Sent."
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr ""
-"Penguin Mail не удалось подтвердить, ушло ли {count} сообщение. Проверьте "
-"«Отправленные»."
+"Penguin Mail не смог подтвердить, что письмо пришло от {domain}, поэтому в "
+"карточке нет ссылок."
 
 #: client/src/render/cards.rs:2163
-#, fuzzy
-#| msgid "Cancelled"
 msgid "Cancelled, {card}"
-msgstr "Отменено"
+msgstr "Отменено, {card}"
 
 #: client/src/render/receipt.rs:35
 msgid "Read receipt requested"
@@ -14715,23 +14556,19 @@ msgstr "%-d %B %Y"
 
 #: domain/src/booking/calendar.rs:50
 msgid "Reference {code}"
-msgstr ""
+msgstr "Ссылка {code}"
 
 #: domain/src/booking/calendar.rs:77
-#, fuzzy
-#| msgid "Name: {name}"
 msgid "Stay at {name}"
-msgstr "Имя: {name}"
+msgstr "Проживание: {name}"
 
 #: domain/src/booking/calendar.rs:144
 msgid "Car: {company}"
-msgstr ""
+msgstr "Прокат автомобиля: {company}"
 
 #: domain/src/booking/calendar.rs:151
-#, fuzzy
-#| msgid "Join {service}"
 msgid "Ride: {service}"
-msgstr "Подключиться к {service}"
+msgstr "Поездка: {service}"
 
 #. A leading zero on the hour would read "03:05 PM" where every
 #. 12-hour clock on the desktop reads "3:05 PM".
