@@ -1118,6 +1118,11 @@ button.event-block.unanswered:hover,
 }
 .event-block:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .all-day-strip button.event-block { border-radius: 6px; }
+/* The 24 px card's content needs 19 px, which 3 px of padding each side
+   leaves 1 px short; 2 px of padding and 1 px more bar margin keep the
+   same look. */
+.all-day-strip button.event-block { padding-top: 2px; padding-bottom: 2px; }
+.all-day-strip button.event-block .bar { margin: 1px 0; }
 /* Out of office: the calendar's tint with stripes of its colour at 22 %
    across the hours, so the block reads as time taken rather than a
    meeting. The tint provider in tint.rs sets only the background colour,

@@ -33,6 +33,7 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .model(&gtk::StringList::new(&refs))
         .selected(selected)
         .build();
+    crate::ui::combo_value::widen_value(&choice);
     group.add(&choice);
     let text = gtk::TextView::builder()
         .wrap_mode(gtk::WrapMode::WordChar)

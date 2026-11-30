@@ -1187,7 +1187,15 @@ impl Composer {
         add("<Primary><Shift>a", Box::new(|c| c.pick_files()));
         add("<Primary><Shift>p", Box::new(|c| c.pick_images()));
         add("<Primary>s", Box::new(|c| c.save_draft(false)));
-        add("Escape", Box::new(|c| c.window.close()));
+        add(
+            "Escape",
+            Box::new(|c| {
+                // Escape ends a chip's throw first, and closes only when none is going.
+                if !c.to.cancel_throw() {
+                    c.window.close();
+                }
+            }),
+        );
         self.window.add_controller(shortcuts);
 
         // Formatting keys run before the text view's own bindings.
