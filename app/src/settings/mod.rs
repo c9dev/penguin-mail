@@ -34,6 +34,11 @@ pub struct Settings {
     pub remote_images: RemoteImages,
     pub text_size: TextSize,
     pub preview_lines: PreviewLines,
+    /// One line per message, as Gmail draws it, or the two-line rows.
+    pub list_density: ListDensity,
+    /// Whether the list sits beside the open conversation or takes the
+    /// whole window until a conversation opens.
+    pub list_layout: ListLayout,
     pub bold_unread: bool,
     pub bold_senders: bool,
     pub show_avatars: bool,
@@ -540,6 +545,8 @@ impl Default for Settings {
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
             preview_lines: PreviewLines::Two,
+            list_density: ListDensity::Comfortable,
+            list_layout: ListLayout::Columns,
             bold_unread: true,
             bold_senders: false,
             show_avatars: true,
@@ -824,6 +831,40 @@ impl Choice for PreviewLines {
             Self::None => gettext("No Preview"),
             Self::One => gettext("1 Line"),
             Self::Two => gettext("2 Lines"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ListDensity {
+    Comfortable,
+    Compact,
+}
+
+impl Choice for ListDensity {
+    const ALL: &'static [Self] = &[Self::Comfortable, Self::Compact];
+    fn label(self) -> String {
+        match self {
+            Self::Comfortable => gettext("Comfortable"),
+            Self::Compact => gettext("Compact"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ListLayout {
+    Columns,
+    FullWidth,
+}
+
+impl Choice for ListLayout {
+    const ALL: &'static [Self] = &[Self::Columns, Self::FullWidth];
+    fn label(self) -> String {
+        match self {
+            Self::Columns => gettext("Beside the Message"),
+            Self::FullWidth => gettext("Full Window Width"),
         }
     }
 }

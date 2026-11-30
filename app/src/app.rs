@@ -57,7 +57,11 @@ mod updates;
 
 type AppAction = Box<dyn Fn(&Rc<App>)>;
 
-type CalendarFile = (PathBuf, Option<(Option<std::time::SystemTime>, u64)>, glib::WeakRef<adw::Window>);
+type CalendarFile = (
+    PathBuf,
+    Option<(Option<std::time::SystemTime>, u64)>,
+    glib::WeakRef<adw::Window>,
+);
 
 pub struct App {
     pub gio: gio::Application,

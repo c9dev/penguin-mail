@@ -116,6 +116,9 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
   padding: 9px 0 10px 0; margin-left: 11px;
   border-bottom: 1px solid alpha(currentColor, 0.05);
 }
+/* Compact: one line of sender, subject, marks and date, about 34 px tall. */
+.thread-row.compact .thread-text { padding: 7px 0 7px 0; margin-left: 8px; }
+.thread-row.compact .unread-dot { margin: 13px 0 0 2px; }
 .thread-list > row:selected .thread-text,
 .thread-list > row:hover .thread-text { border-bottom-color: transparent; }
 .thread-row .from { font-weight: 600; }

@@ -275,7 +275,8 @@ impl App {
                 let State::Installed(version) = updater.state() else {
                     return;
                 };
-                let setup = install::work_dir(version).join(format!("penguin-mail-{version}-setup.exe"));
+                let setup =
+                    install::work_dir(version).join(format!("penguin-mail-{version}-setup.exe"));
                 tracing::info!("handing over to the installer");
                 match install::windows_installer(&setup, window_open).spawn() {
                     Ok(_) => self.quit(),

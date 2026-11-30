@@ -1038,7 +1038,12 @@ mod tests {
             else {
                 panic!("the drop on {to:?} is taken");
             };
-            assert_eq!(action, MailAction::MoveTo { at: Box::new(to.clone()) });
+            assert_eq!(
+                action,
+                MailAction::MoveTo {
+                    at: Box::new(to.clone())
+                }
+            );
             assert_eq!(history, History::Record, "a carry can be undone");
             assert!(words.is_some(), "the carry names the mailbox");
         }
