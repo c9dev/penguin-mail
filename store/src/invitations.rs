@@ -65,6 +65,31 @@ pub fn saved(conn: &Connection, account_id: AccountId, uid: &str) -> Result<Opti
     Ok(row)
 }
 
+/// The thread of a stored message whose calendar part invites to `uid`,
+/// for an invitation no card has opened yet, so no row names its message.
+pub fn thread_carrying(
+    conn: &Connection,
+    account_id: AccountId,
+    uid: &str,
+) -> Result<Option<String>> {
+    let escaped = uid
+        .replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_");
+    Ok(conn
+        .query_row(
+            "SELECT m.thread_id FROM bodies b \
+             JOIN messages m ON m.account_id = b.account_id AND m.id = b.message_id \
+             WHERE b.account_id = ?1 AND b.calendar LIKE '%METHOD:REQUEST%' \
+             AND (b.calendar LIKE '%UID:' || ?2 || char(13) || '%' ESCAPE '\\' \
+               OR b.calendar LIKE '%UID:' || ?2 || char(10) || '%' ESCAPE '\\') \
+             ORDER BY m.rowid DESC LIMIT 1",
+            params![account_id, escaped],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
 /// Records the version of an event that just arrived. A version at least as
 /// new as the stored one replaces it; an older one changes nothing, which
 /// is what happens when the user opens the first invitation again after an

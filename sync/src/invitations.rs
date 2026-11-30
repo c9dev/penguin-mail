@@ -1012,7 +1012,7 @@ fn mail_thread_of(
     uid: &str,
 ) -> mailrs_store::Result<Option<String>> {
     let Some(saved) = store::saved(c, account_id, uid)? else {
-        return Ok(None);
+        return store::thread_carrying(c, account_id, uid);
     };
     Ok(messages::thread_id_of(c, account_id, &saved.message_id)
         .ok()
