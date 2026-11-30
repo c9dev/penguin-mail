@@ -82,6 +82,26 @@ pub fn account_rows(
     Contacts { build, added }
 }
 
+/// A server's address and the user name the person typed for it, empty for
+/// a login that is the account's own.
+pub(crate) fn typed_server(
+    found: &[mailrs_store::services::FoundService],
+    kind: ServiceKind,
+) -> (String, String) {
+    found
+        .iter()
+        .find(|f| f.kind == kind)
+        .map(|f| {
+            let user = if f.source == "typed" {
+                f.user_name.clone()
+            } else {
+                String::new()
+            };
+            (f.url.clone(), user)
+        })
+        .unwrap_or_default()
+}
+
 /// The rows an earlier fill put in an account's row. They are held
 /// weakly, as is the account's row in the buttons' handlers: the buttons
 /// live inside those rows, so a strong hold would keep every row, button
@@ -205,16 +225,10 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 });
             });
         }
-        let calendar = found
-            .iter()
-            .find(|f| f.kind == ServiceKind::CalDav)
-            .map(|f| f.url.clone())
-            .unwrap_or_default();
-        let contacts = found
-            .iter()
-            .find(|f| f.kind == ServiceKind::CardDav)
-            .map(|f| f.url.clone())
-            .unwrap_or_default();
+        let (calendar, contacts) = (
+            typed_server(&found, ServiceKind::CalDav),
+            typed_server(&found, ServiceKind::CardDav),
+        );
         edit.connect_clicked(move |button| {
             let (again_app, again_row, again_account, again_shown) = (
                 Rc::clone(&app),
@@ -222,11 +236,18 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 account.clone(),
                 Rc::clone(&shown),
             );
-            super::dav_edit::present(&app, &account, &calendar, &contacts, button, move || {
-                if let Some(row) = again_row.upgrade() {
-                    fill_servers(&again_app, &row, &again_account, &again_shown);
-                }
-            });
+            super::dav_edit::present(
+                &app,
+                &account,
+                (calendar.0.as_str(), calendar.1.as_str()),
+                (contacts.0.as_str(), contacts.1.as_str()),
+                button,
+                move || {
+                    if let Some(row) = again_row.upgrade() {
+                        fill_servers(&again_app, &row, &again_account, &again_shown);
+                    }
+                },
+            );
         });
     });
 }

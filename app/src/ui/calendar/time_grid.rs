@@ -583,8 +583,13 @@ mod imp {
                     && reach > bottom
                 {
                     let room = (reach - top) as f32 * HOUR - CARD_INSET;
-                    let (_, wanted, _, _) =
-                        child.measure(gtk::Orientation::Vertical, w.round().max(0.0) as i32);
+                    // At the width allocate_at will give it, which is never
+                    // under its own minimum.
+                    let least = child.measure(gtk::Orientation::Horizontal, -1).0;
+                    let (_, wanted, _, _) = child.measure(
+                        gtk::Orientation::Vertical,
+                        (w.round().max(0.0) as i32).max(least),
+                    );
                     h = h.max((wanted as f32).min(room));
                 }
                 allocate_at(child, x, y, w, h, baseline);
@@ -848,8 +853,12 @@ fn placement_pixels(placement: imp::Placement, width: f32) -> (f32, f32, f32, f3
 }
 
 fn allocate_at(child: &gtk::Widget, x: f32, y: f32, w: f32, h: f32, baseline: i32) {
+    // A lane narrower than the card's own padding overlaps its neighbour
+    // by the difference, rather than asking GTK to measure below the
+    // minimum, which it warns about on every pass.
+    let least = child.measure(gtk::Orientation::Horizontal, -1).0;
     child.allocate(
-        w.round().max(0.0) as i32,
+        (w.round().max(0.0) as i32).max(least),
         h.round().max(0.0) as i32,
         baseline,
         Some(gsk::Transform::new().translate(&graphene::Point::new(x, y))),

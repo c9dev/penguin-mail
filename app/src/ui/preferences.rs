@@ -2,9 +2,9 @@
 //! when the dialog closes, so the engine restarts once.
 
 mod accounts;
-mod keyboard;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
+mod keyboard;
 mod shared_mailbox;
 pub(crate) mod space;
 
@@ -266,6 +266,22 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Some(&gettext("Lines of message text below the subject")),
         settings.preview_lines,
         Change::PreviewLines,
+    ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Density"),
+        Some(&gettext("Compact shows a message on one line")),
+        settings.list_density,
+        Change::ListDensity,
+    ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Layout"),
+        Some(&gettext(
+            "Full window width shows the list alone until you open a message",
+        )),
+        settings.list_layout,
+        Change::ListLayout,
     ));
     appearance.add(&switch(
         app,

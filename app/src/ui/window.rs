@@ -14,6 +14,7 @@ use mailrs_domain::{
     Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, MessageBody,
     Provider, RemoveSetting, Role, SignInClient, Target, ThreadSummary,
 };
+use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
     Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction,
@@ -986,6 +987,9 @@ impl MainWindow {
                             .upgrade()
                             .map_or(0, |w| least(&w))
                             .max(room::PANEL_LEAST),
+                        list_alone: contacts_on.upgrade().is_some_and(|a| {
+                            a.settings().list_layout == crate::settings::ListLayout::FullWidth
+                        }),
                     }
                 })
             };
@@ -1229,6 +1233,7 @@ impl MainWindow {
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
         window.list.set_appearance(
             settings.preview_lines,
+            settings.list_density,
             settings.bold_unread,
             settings.bold_senders,
             settings.show_avatars,
@@ -3288,6 +3293,32 @@ impl MainWindow {
     /// Signs `account` in again the way it signed in first: its
     /// provider's page in the browser, step 2 of Another Provider with
     /// its servers, or the calendar page for a calendar account.
+    /// Opens the dialog that types the address book beside a calendar
+    /// account, with its own login if the server wants one.
+    fn show_contacts_server(self: &Rc<Self>, account: Account) {
+        let Some(app) = self.app.upgrade() else {
+            return;
+        };
+        let window = self.window.clone();
+        glib::spawn_future_local(async move {
+            let found = app
+                .core
+                .services_found(account.id)
+                .await
+                .unwrap_or_default();
+            let book = crate::ui::contacts_prefs::typed_server(&found, ServiceKind::CardDav);
+            let calendar = crate::ui::contacts_prefs::typed_server(&found, ServiceKind::CalDav);
+            crate::ui::dav_edit::present(
+                &app,
+                &account,
+                (calendar.0.as_str(), calendar.1.as_str()),
+                (book.0.as_str(), book.1.as_str()),
+                &window,
+                || {},
+            );
+        });
+    }
+
     fn sign_in_again(self: &Rc<Self>, account: Account) {
         // A Gmail account that reads its mail over IMAP signs in again
         // with a new app password, and one on Online Accounts signs in
@@ -3848,6 +3879,10 @@ impl MainWindow {
             Box::new(|win, account| win.show_preferences_for(Some(account.email))),
         );
         with_account(
+            "account-contacts-server",
+            Box::new(|win, account| win.show_contacts_server(account)),
+        );
+        with_account(
             "account-remove",
             Box::new(|win, account| win.confirm_remove(account)),
         );
@@ -3964,7 +3999,13 @@ impl MainWindow {
 
     /// Whether Escape has a selection of several rows or a search to close.
     fn has_selection_to_clear(&self) -> bool {
-        self.list.selected_count() > 1 || self.list.search_open()
+        self.list.selected_count() > 1 || self.list.search_open() || self.reading_alone()
+    }
+
+    /// Whether the list has folded behind the open conversation, so Escape
+    /// can take the person back to it.
+    fn reading_alone(&self) -> bool {
+        self.nav.is_collapsed() && self.nav.shows_content()
     }
 
     /// Escape: drops a selection of several rows, or else closes the search.
@@ -3974,6 +4015,9 @@ impl MainWindow {
             self.conversation.leave();
         } else if self.list.search_open() {
             self.list.close_search();
+        } else if self.reading_alone() {
+            self.nav.set_show_content(false);
+            self.list.focus_selected();
         }
     }
 
@@ -4536,6 +4580,7 @@ impl MainWindow {
             Effect::RowAppearance => {
                 self.list.set_appearance(
                     settings.preview_lines,
+                    settings.list_density,
                     settings.bold_unread,
                     settings.bold_senders,
                     settings.show_avatars,
@@ -4545,6 +4590,15 @@ impl MainWindow {
                 }
             }
             Effect::Shortcuts => shortcuts::apply(&settings),
+            Effect::MailLayout => {
+                if let Some(room) = self
+                    .nav
+                    .ancestor(room::Room::static_type())
+                    .and_downcast::<room::Room>()
+                {
+                    room.rearrange();
+                }
+            }
             Effect::RowColors => {
                 // Rows carry account colours, which come with the accounts
                 // read that Effect::Accounts started just before.
@@ -5023,6 +5077,19 @@ fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
     }
 }
 
+/// Whether the panel is still sliding out, or open: the content has not
+/// yet got the split's whole width. A pane the content leaves less than
+/// its minimum has nothing left to ease out of, so it counts as gone.
+fn panel_in_view(split: &adw::OverlaySplitView) -> bool {
+    let Some(page) = split.sidebar().filter(|page| page.is_mapped()) else {
+        return false;
+    };
+    page.width() >= page.measure(gtk::Orientation::Horizontal, -1).0
+        && split
+            .content()
+            .is_some_and(|content| content.width() < split.width())
+}
+
 /// Wraps the assistant's split view in a [`room::Room`] that folds the
 /// mailboxes and lays the assistant over the space as the window's width
 /// requires, from what `needs` measures.
@@ -5032,9 +5099,38 @@ fn arranged_room(
     columns: &adw::NavigationSplitView,
     needs: impl Fn() -> room::Needs + 'static,
 ) -> room::Room {
+    // The panel eases out beside the space when closed, and goes over it
+    // only once it is out of sight: until then it counts as open, so the
+    // content keeps its room and the pane is never squeezed.
+    let closing = Rc::new(Cell::new(false));
+    assistant_split.connect_show_sidebar_notify({
+        let closing = Rc::clone(&closing);
+        move |split| {
+            if split.shows_sidebar() || split.is_collapsed() {
+                closing.set(false);
+                return;
+            }
+            closing.set(true);
+            let closing = Rc::clone(&closing);
+            split.add_tick_callback(move |split, _| {
+                if !closing.get() {
+                    return glib::ControlFlow::Break;
+                }
+                if !panel_in_view(split) {
+                    closing.set(false);
+                    if let Some(room) = split.parent().and_downcast::<room::Room>() {
+                        room.rearrange();
+                    }
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
+        }
+    });
     let open = assistant_split.downgrade();
+    let still_closing = Rc::clone(&closing);
     let decide = move |width: i32| {
-        let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar());
+        let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar()) || still_closing.get();
         room::arrange(width, panel_open, needs())
     };
     let (split_weak, assistant_weak) = (split.downgrade(), assistant_split.downgrade());

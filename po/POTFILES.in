@@ -87,6 +87,7 @@ app/src/ui/calendar/scope.rs
 app/src/ui/calendar/shown.rs
 app/src/ui/calendar/sidebar.rs
 app/src/ui/calendar/time_grid.rs
+client/src/booking_words.rs
 client/src/calendar_words.rs
 app/src/ui/composer/editor.rs
 app/src/ui/composer/mod.rs

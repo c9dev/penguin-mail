@@ -2276,6 +2276,22 @@ fn built_raw(state: &FakeState, id: &str) -> Result<Vec<u8>, GmailError> {
         let signature = format!("v=1; a=rsa-sha256; d={domain}; s=fake");
         message = message.header("DKIM-Signature", Raw::new(signature));
     }
+    if let Some(server) = provenance
+        .authentication
+        .as_ref()
+        .and_then(|auth| auth.server.as_ref())
+    {
+        let passes: String = provenance
+            .authentication
+            .iter()
+            .flat_map(|auth| &auth.dkim)
+            .map(|domain| format!("; dkim=pass header.d={domain}"))
+            .collect();
+        message = message.header(
+            "Authentication-Results",
+            Raw::new(format!("{server}{passes}")),
+        );
+    }
     if let Some(encrypted) = provenance.encrypted {
         let with = if encrypted { "ESMTPS" } else { "SMTP" };
         let received = format!("from mail.example by mx.example with {with} id fake");

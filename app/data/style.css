@@ -116,6 +116,9 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
   padding: 9px 0 10px 0; margin-left: 11px;
   border-bottom: 1px solid alpha(currentColor, 0.05);
 }
+/* Compact: one line of sender, subject, marks and date, about 34 px tall. */
+.thread-row.compact .thread-text { padding: 7px 0 7px 0; margin-left: 8px; }
+.thread-row.compact .unread-dot { margin: 13px 0 0 2px; }
 .thread-list > row:selected .thread-text,
 .thread-list > row:hover .thread-text { border-bottom-color: transparent; }
 .thread-row .from { font-weight: 600; }
@@ -145,6 +148,12 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 .thread-row .marker { opacity: 0.55; }
 .thread-row .starred.marker { opacity: 1; }
 .thread-row .invite.marker { color: var(--accent-color); opacity: 1; }
+/* A booking's mark takes the invitation's place, in the accent and, on
+   the selected row, in the text colour. Its facts head the preview in the
+   text colour, so a person can plan the week from the list. */
+.thread-row .booking.marker { color: var(--accent-color); opacity: 1; }
+.thread-list > row:selected .booking.marker { color: inherit; }
+.thread-row .facts { font-size: 0.93em; font-weight: 600; font-feature-settings: "tnum"; }
 /* Send Later's "On the server" chip (phase6_mock.py's `chip`): 24 px
    tall, 12 px in at each end, 12 px bold text in the accent on 7 % of it.
    The negative margins keep the sender's line as tall as on any other
