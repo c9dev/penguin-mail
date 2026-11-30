@@ -797,16 +797,17 @@ impl EventPopover {
         let people = words::people_words(organizer.as_deref(), &event.guests);
         self.people_row.set_visible(!people.is_empty());
         self.people_label.set_label(&people);
-        let conference = event
-            .conference
-            .as_deref()
-            .filter(|link| link.starts_with("https://"));
+        let conference = words::meeting_link(
+            event.conference.as_deref(),
+            &event.place,
+            &event.description,
+        );
         self.join.set_visible(conference.is_some());
-        if let Some(link) = conference {
+        if let Some(link) = &conference {
             self.join.set_label(&words::join_words(link));
             crate::ui::name(&self.join, &words::join_words(link));
         }
-        self.conference_url.replace(conference.map(str::to_string));
+        self.conference_url.replace(conference);
 
         self.guests.replace(event.guests.clone());
         self.rebuild_guests(MOST_GUESTS_SHOWN);
@@ -1013,7 +1014,10 @@ struct Closer {
 
 impl Closer {
     fn close(&self) {
-        let typed = self.note.upgrade().is_some_and(|n| !n.text().trim().is_empty());
+        let typed = self
+            .note
+            .upgrade()
+            .is_some_and(|n| !n.text().trim().is_empty());
         if let Some(popover) = self.popover.upgrade()
             && !typed
         {

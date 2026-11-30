@@ -159,8 +159,7 @@ impl App {
             let Some(link) = found
                 .ok()
                 .flatten()
-                .and_then(|event| event.conference)
-                .filter(|link| notice::joinable(link))
+                .and_then(|event| notice::join_link(&event))
             else {
                 return;
             };
