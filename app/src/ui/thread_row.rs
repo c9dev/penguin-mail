@@ -480,11 +480,11 @@ impl ThreadRow {
                 top.insert_child_after(middle, Some(sender));
                 sender.set_hexpand(false);
                 // Every sender takes the same room, so the subjects line up.
-                // The name alone sets it: the label with the address would
-                // ask for its whole width.
+                // The label with the address would ask for its whole width,
+                // so it steps aside and the room is a number of characters.
                 from.set_visible(false);
-                from_name.set_width_chars(COMPACT_SENDER);
-                from_name.set_max_width_chars(COMPACT_SENDER);
+                let digit = from_name.create_pango_layout(Some("0")).pixel_size().0;
+                sender.set_width_request(digit * COMPACT_SENDER);
                 self.add_css_class("compact");
             }
             false => {
@@ -492,8 +492,7 @@ impl ThreadRow {
                 content.insert_child_after(middle, Some(top));
                 sender.set_hexpand(true);
                 from.set_visible(true);
-                from_name.set_width_chars(1);
-                from_name.set_max_width_chars(-1);
+                sender.set_width_request(-1);
                 self.remove_css_class("compact");
             }
         }
