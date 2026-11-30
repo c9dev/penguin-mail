@@ -2578,12 +2578,12 @@ msgstr "Problem melden"
 #: app/src/notify.rs:61 app/src/ui/conversation.rs:481
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:1158
 #: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
-#: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:396
+#: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:413
 msgid "Archive"
 msgstr "Archivieren"
 
 #: app/src/notify.rs:62 app/src/ui/conversation.rs:482
-#: app/src/ui/conversation.rs:1202 app/src/ui/preferences.rs:194
+#: app/src/ui/conversation.rs:1202 app/src/ui/preferences.rs:196
 #: app/src/ui/rules.rs:460 app/src/ui/window/message_menu.rs:135
 msgid "Mark as Read"
 msgstr "Als gelesen markieren"
@@ -2600,7 +2600,7 @@ msgstr "Löschen"
 
 #: app/src/notify.rs:64 app/src/ui/conversation.rs:284
 #: app/src/ui/conversation.rs:633 app/src/ui/toolbar/customize.rs:16
-#: app/src/ui/window/message_menu.rs:129 app/src/ui/window/shortcuts.rs:475
+#: app/src/ui/window/message_menu.rs:129 app/src/ui/window/shortcuts.rs:492
 msgid "Reply"
 msgstr "Antworten"
 
@@ -2610,7 +2610,7 @@ msgid_plural "{count} new messages"
 msgstr[0] "{count} neue Nachricht"
 msgstr[1] "{count} neue Nachrichten"
 
-#: app/src/notify.rs:185 app/src/ui/window/shortcuts.rs:467
+#: app/src/notify.rs:185 app/src/ui/window/shortcuts.rs:484
 msgid "New message"
 msgstr "Neue Nachricht"
 
@@ -2618,7 +2618,7 @@ msgstr "Neue Nachricht"
 msgid "From {senders}"
 msgstr "Von {senders}"
 
-#: app/src/offered.rs:291 app/src/ui/window/shortcuts.rs:454
+#: app/src/offered.rs:291 app/src/ui/window/shortcuts.rs:471
 msgid "Labels"
 msgstr "Labels"
 
@@ -4252,7 +4252,7 @@ msgstr "Kleiner als {size}"
 msgid "Larger than {size}"
 msgstr "Größer als {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1016
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1048
 msgid "All mail"
 msgstr "Alle E-Mails"
 
@@ -4328,7 +4328,7 @@ msgstr "{host} hat die Anmeldung abgelehnt: {reason}"
 #: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:361 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:502 app/src/ui/sidebar.rs:569
-#: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:240
+#: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:256
 msgid "Calendar"
 msgstr "Kalender"
 
@@ -4338,7 +4338,7 @@ msgstr "Kalender"
 #: app/src/ui/contacts_prefs.rs:285 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
 #: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
-#: app/src/ui/window.rs:3865
+#: app/src/ui/window.rs:3866
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -4354,232 +4354,238 @@ msgstr "Auf diesem Rechner, solange Penguin Mail geöffnet ist"
 msgid "On the server"
 msgstr "Auf dem Server"
 
-#: app/src/settings/mod.rs:251 app/src/settings/mod.rs:460
-#: app/src/settings/mod.rs:926 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1195
+#: app/src/settings/mod.rs:255 app/src/settings/mod.rs:464
+#: app/src/settings/mod.rs:958 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1197
 msgid "Off"
 msgstr "Aus"
 
-#: app/src/settings/mod.rs:252
+#: app/src/settings/mod.rs:256
 msgid "Local Server"
 msgstr "Lokaler Server"
 
-#: app/src/settings/mod.rs:253
+#: app/src/settings/mod.rs:257
 msgid "Anthropic API"
 msgstr "Anthropic-API"
 
-#: app/src/settings/mod.rs:254
+#: app/src/settings/mod.rs:258
 msgid "Claude Subscription"
 msgstr "Claude-Abonnement"
 
-#: app/src/settings/mod.rs:279 app/src/ui/window.rs:3858
-#: app/src/ui/window.rs:3947
+#: app/src/settings/mod.rs:283 app/src/ui/window.rs:3859
+#: app/src/ui/window.rs:3948
 msgid "Assistant"
 msgstr "Assistent"
 
-#: app/src/settings/mod.rs:280 app/src/ui/preferences.rs:233
+#: app/src/settings/mod.rs:284 app/src/ui/preferences.rs:235
 msgid "Translation"
 msgstr "Übersetzung"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:284
+#: app/src/settings/mod.rs:288
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Abbestellen"
 
-#: app/src/settings/mod.rs:290
+#: app/src/settings/mod.rs:294
 msgid "Answers questions and acts on your mail"
 msgstr "Beantwortet Fragen und bearbeitet Ihre E-Mails"
 
-#: app/src/settings/mod.rs:291
+#: app/src/settings/mod.rs:295
 msgid "Translates a message when you ask"
 msgstr "Übersetzt eine Nachricht, wenn Sie darum bitten"
 
-#: app/src/settings/mod.rs:293
+#: app/src/settings/mod.rs:297
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Liest die Abmeldeseite eines Newsletters, wenn die Regeln nicht weiterhelfen"
 
-#: app/src/settings/mod.rs:331
+#: app/src/settings/mod.rs:335
 msgid "Same as the Assistant"
 msgstr "Wie der Assistent"
 
-#: app/src/settings/mod.rs:461
+#: app/src/settings/mod.rs:465
 msgid "Claude's own only"
 msgstr "Nur Claudes eigene"
 
-#: app/src/settings/mod.rs:462
+#: app/src/settings/mod.rs:466
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:463
+#: app/src/settings/mod.rs:467
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:464
+#: app/src/settings/mod.rs:468
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:675
+#: app/src/settings/mod.rs:681
 msgid "Rich text"
 msgstr "Formatierter Text"
 
-#: app/src/settings/mod.rs:676
+#: app/src/settings/mod.rs:682
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:695 app/src/settings/mod.rs:717
+#: app/src/settings/mod.rs:701 app/src/settings/mod.rs:723
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Automatisch"
 
-#: app/src/settings/mod.rs:696 app/src/ui/calendar/editor.rs:2161
+#: app/src/settings/mod.rs:702 app/src/ui/calendar/editor.rs:2161
 msgid "Monday"
 msgstr "Montag"
 
-#: app/src/settings/mod.rs:697 app/src/ui/calendar/editor.rs:2167
+#: app/src/settings/mod.rs:703 app/src/ui/calendar/editor.rs:2167
 msgid "Sunday"
 msgstr "Sonntag"
 
-#: app/src/settings/mod.rs:718
+#: app/src/settings/mod.rs:724
 msgid "12-hour (AM/PM)"
 msgstr "12 Stunden (AM/PM)"
 
-#: app/src/settings/mod.rs:719
+#: app/src/settings/mod.rs:725
 msgid "24-hour"
 msgstr "24 Stunden"
 
-#: app/src/settings/mod.rs:757
+#: app/src/settings/mod.rs:763
 msgid "When opened"
 msgstr "Beim Öffnen"
 
-#: app/src/settings/mod.rs:758
+#: app/src/settings/mod.rs:764
 msgid "After 2 seconds"
 msgstr "Nach 2 Sekunden"
 
-#: app/src/settings/mod.rs:759
+#: app/src/settings/mod.rs:765
 msgid "Only when I choose"
 msgstr "Nur wenn ich es wähle"
 
-#: app/src/settings/mod.rs:775 app/src/settings/mod.rs:793
+#: app/src/settings/mod.rs:781 app/src/settings/mod.rs:799
 msgid "Ask each time"
 msgstr "Jedes Mal fragen"
 
-#: app/src/settings/mod.rs:776
+#: app/src/settings/mod.rs:782
 msgid "Always load"
 msgstr "Immer laden"
 
-#: app/src/settings/mod.rs:794
+#: app/src/settings/mod.rs:800
 msgid "Never ask"
 msgstr "Nie fragen"
 
-#: app/src/settings/mod.rs:821
+#: app/src/settings/mod.rs:827
 msgid "No Preview"
 msgstr "Keine Vorschau"
 
-#: app/src/settings/mod.rs:822
+#: app/src/settings/mod.rs:828
 msgid "1 Line"
 msgstr "1 Zeile"
 
-#: app/src/settings/mod.rs:823
+#: app/src/settings/mod.rs:829
 msgid "2 Lines"
 msgstr "2 Zeilen"
 
-#: app/src/settings/mod.rs:850
+#. Translators: a small heading over the Gmail account's rows; Gmail
+#. is a name, keep it as it is.
+#: app/src/settings/mod.rs:846 app/src/ui/preferences/google_route.rs:236
+msgid "Gmail"
+msgstr "Gmail"
+
+#: app/src/settings/mod.rs:882
 msgid "Short (80 Characters)"
 msgstr "Kurz (80 Zeichen)"
 
-#: app/src/settings/mod.rs:851
+#: app/src/settings/mod.rs:883
 msgid "Medium (140 Characters)"
 msgstr "Mittel (140 Zeichen)"
 
-#: app/src/settings/mod.rs:852
+#: app/src/settings/mod.rs:884
 msgid "Long (280 Characters)"
 msgstr "Lang (280 Zeichen)"
 
-#: app/src/settings/mod.rs:886
+#: app/src/settings/mod.rs:918
 msgid "Small"
 msgstr "Klein"
 
-#: app/src/settings/mod.rs:887
+#: app/src/settings/mod.rs:919
 msgid "Default"
 msgstr "Standard"
 
-#: app/src/settings/mod.rs:888
+#: app/src/settings/mod.rs:920
 msgid "Large"
 msgstr "Groß"
 
-#: app/src/settings/mod.rs:889
+#: app/src/settings/mod.rs:921
 msgid "Larger"
 msgstr "Größer"
 
-#: app/src/settings/mod.rs:927
+#: app/src/settings/mod.rs:959
 msgid "5 seconds"
 msgstr "5 Sekunden"
 
-#: app/src/settings/mod.rs:928
+#: app/src/settings/mod.rs:960
 msgid "10 seconds"
 msgstr "10 Sekunden"
 
-#: app/src/settings/mod.rs:929
+#: app/src/settings/mod.rs:961
 msgid "20 seconds"
 msgstr "20 Sekunden"
 
-#: app/src/settings/mod.rs:930
+#: app/src/settings/mod.rs:962
 msgid "30 seconds"
 msgstr "30 Sekunden"
 
-#: app/src/settings/mod.rs:947
+#: app/src/settings/mod.rs:979
 msgid "Follow system"
 msgstr "Systemeinstellung folgen"
 
-#: app/src/settings/mod.rs:948
+#: app/src/settings/mod.rs:980
 msgid "Light"
 msgstr "Hell"
 
-#: app/src/settings/mod.rs:949
+#: app/src/settings/mod.rs:981
 msgid "Dark"
 msgstr "Dunkel"
 
-#: app/src/settings/mod.rs:985
+#: app/src/settings/mod.rs:1017
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Jede Sekunde"
 msgstr[1] "Alle {count} Sekunden"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:1025
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Jede Minute"
 msgstr[1] "Alle {count} Minuten"
 
-#: app/src/settings/mod.rs:1010
+#: app/src/settings/mod.rs:1042
 msgid "2 weeks"
 msgstr "2 Wochen"
 
-#: app/src/settings/mod.rs:1011
+#: app/src/settings/mod.rs:1043
 msgid "30 days"
 msgstr "30 Tage"
 
-#: app/src/settings/mod.rs:1012
+#: app/src/settings/mod.rs:1044
 msgid "90 days"
 msgstr "90 Tage"
 
-#: app/src/settings/mod.rs:1013
+#: app/src/settings/mod.rs:1045
 msgid "1 year"
 msgstr "1 Jahr"
 
-#: app/src/settings/mod.rs:1014
+#: app/src/settings/mod.rs:1046
 msgid "2 years"
 msgstr "2 Jahre"
 
-#: app/src/settings/mod.rs:1015
+#: app/src/settings/mod.rs:1047
 msgid "5 years"
 msgstr "5 Jahre"
 
-#: app/src/settings/mod.rs:1037
+#: app/src/settings/mod.rs:1069
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4588,21 +4594,21 @@ msgstr ""
 "Speicherplatz und Arbeitsspeicher, und ältere E-Mails werden im Hintergrund "
 "heruntergeladen."
 
-#: app/src/settings/mod.rs:1039
+#: app/src/settings/mod.rs:1071
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Alles in Ihrem Posteingang bleibt ebenfalls, und ältere E-Mails bleiben "
 "durchsuchbar"
 
-#: app/src/settings/mod.rs:1046
+#: app/src/settings/mod.rs:1078
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1047
+#: app/src/settings/mod.rs:1079
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1048
+#: app/src/settings/mod.rs:1080
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4776,7 +4782,7 @@ msgstr "Penguin Mail öffnen"
 msgid "New Message"
 msgstr "Neue Nachricht"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3864
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3865
 msgid "Check for Mail"
 msgstr "Nach E-Mails sehen"
 
@@ -4790,12 +4796,12 @@ msgstr "Neuigkeiten in {version}"
 
 #: app/src/tray.rs:269 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1255 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1257 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Nach Aktualisierungen suchen"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:3886
-#: app/src/ui/window/shortcuts.rs:649
+#: app/src/tray.rs:274 app/src/ui/window.rs:3887
+#: app/src/ui/window/shortcuts.rs:666
 msgid "Quit"
 msgstr "Beenden"
 
@@ -4821,7 +4827,7 @@ msgstr "Neuigkeiten"
 msgid "Website"
 msgstr "Webseite"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3885
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3886
 msgid "Donate"
 msgstr "Spenden"
 
@@ -4829,7 +4835,7 @@ msgstr "Spenden"
 msgid "License"
 msgstr "Lizenz"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3884
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3885
 msgid "About Penguin Mail"
 msgstr "Info zu Penguin Mail"
 
@@ -4982,15 +4988,16 @@ msgstr "Link kopieren"
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/rules.rs:536 app/src/ui/rules.rs:725
-#: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
-#: app/src/ui/smart_editor.rs:329 app/src/ui/switch_jmap.rs:174
-#: app/src/ui/switch_jmap.rs:225 app/src/ui/templates.rs:240
-#: app/src/ui/unsubscribe.rs:79 app/src/ui/unsubscribe.rs:142
-#: app/src/ui/vacation.rs:46 app/src/ui/when.rs:52
-#: app/src/ui/window/arrange.rs:170 app/src/ui/window/images.rs:87
-#: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
-#: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
+#: app/src/ui/preferences/keyboard.rs:157 app/src/ui/rules.rs:536
+#: app/src/ui/rules.rs:725 app/src/ui/sender_prefs.rs:210
+#: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
+#: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
+#: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
+#: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
+#: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
+#: app/src/ui/window/images.rs:87 app/src/ui/window/images.rs:157
+#: app/src/ui/window/organize.rs:78 app/src/ui/window/organize.rs:127
+#: app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -5144,7 +5151,7 @@ msgstr ""
 "Penguin Mail bewahrt jede heruntergeladene Nachricht auf diesem Rechner auf."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1622
+#: app/src/ui/preferences.rs:1624
 msgid "Days"
 msgstr "Tage"
 
@@ -5370,14 +5377,14 @@ msgstr "Eine Antwort auf die geöffnete Unterhaltung entwerfen"
 msgid "Choose a Model"
 msgstr "Modell wählen"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3994
-#: app/src/ui/window.rs:3995
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:3995
+#: app/src/ui/window.rs:3996
 msgid "Detach"
 msgstr "Abtrennen"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4707
+#: app/src/ui/window.rs:4709
 msgid "Close"
 msgstr "Schließen"
 
@@ -5397,7 +5404,7 @@ msgstr ""
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
 #: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2089
-#: app/src/ui/window/shortcuts.rs:496
+#: app/src/ui/window/shortcuts.rs:513
 msgid "Send"
 msgstr "Senden"
 
@@ -5997,7 +6004,7 @@ msgstr ""
 "in einer Sandbox ohne Zugriff auf Ihre E-Mails, Schlüssel oder Ihren "
 "persönlichen Ordner, und der Assistent fragt vor jedem Befehl nach."
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:592
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:594
 msgid "Not Available"
 msgstr "Nicht verfügbar"
 
@@ -6191,7 +6198,7 @@ msgstr "Abgesagt"
 msgid "Tentative"
 msgstr "Vorläufig"
 
-#: app/src/ui/calendar/block.rs:632 app/src/ui/preferences.rs:1422
+#: app/src/ui/calendar/block.rs:632 app/src/ui/preferences.rs:1424
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6305,11 +6312,11 @@ msgstr "Enddatum"
 msgid "End time"
 msgstr "Endzeit"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1574
+#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1576
 msgid "Starts"
 msgstr "Beginn"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1576
+#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1578
 msgid "Ends"
 msgstr "Ende"
 
@@ -6968,7 +6975,7 @@ msgstr "Kalender durchsuchen"
 msgid "Loading older events"
 msgstr "Ältere Termine werden geladen"
 
-#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:580
+#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:597
 msgid "Go to date"
 msgstr "Gehe zu Datum"
 
@@ -6989,8 +6996,8 @@ msgid "All-day"
 msgstr "Ganztägig"
 
 #: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1442
-#: app/src/ui/preferences.rs:1630
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1632
 msgid "%a"
 msgstr "%a"
 
@@ -7009,7 +7016,7 @@ msgstr "Der Termin konnte nicht gelöscht werden: {reason}"
 #: app/src/ui/calendar/mod.rs:2218 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
-#: app/src/ui/window/shortcuts.rs:462
+#: app/src/ui/window/shortcuts.rs:479
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -8765,8 +8772,8 @@ msgstr ""
 msgid "A close name in two accounts. Linking deletes nothing."
 msgstr "Ein ähnlicher Name in zwei Konten. Verknüpfen löscht nichts."
 
-#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:486
-#: app/src/ui/preferences.rs:493 app/src/ui/sidebar/sections.rs:28
+#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:488
+#: app/src/ui/preferences.rs:495 app/src/ui/sidebar/sections.rs:28
 #: app/src/ui/smart_editor.rs:47 app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "Konten"
@@ -8801,7 +8808,7 @@ msgstr "Erneut suchen"
 msgid "Edit…"
 msgstr "Bearbeiten …"
 
-#: app/src/ui/contacts_prefs.rs:257 app/src/ui/preferences.rs:577
+#: app/src/ui/contacts_prefs.rs:257 app/src/ui/preferences.rs:579
 msgid "Shared mailboxes support mail only."
 msgstr "Freigegebene Postfächer unterstützen nur E-Mails."
 
@@ -8867,7 +8874,7 @@ msgstr "Allen antworten"
 
 #: app/src/ui/conversation.rs:286 app/src/ui/conversation.rs:635
 #: app/src/ui/toolbar/customize.rs:18 app/src/ui/window/message_menu.rs:131
-#: app/src/ui/window/shortcuts.rs:488
+#: app/src/ui/window/shortcuts.rs:505
 msgid "Forward"
 msgstr "Weiterleiten"
 
@@ -8887,7 +8894,7 @@ msgid "Export…"
 msgstr "Exportieren …"
 
 #: app/src/ui/conversation.rs:294 app/src/ui/conversation.rs:670
-#: app/src/ui/window.rs:3875
+#: app/src/ui/window.rs:3876
 msgid "Customize Toolbar…"
 msgstr "Werkzeugleiste anpassen…"
 
@@ -9153,7 +9160,7 @@ msgstr[0] "{position} von {total} Treffer"
 msgstr[1] "{position} von {total} Treffern"
 
 #: app/src/ui/find.rs:115 app/src/ui/find.rs:130
-#: app/src/ui/window/shortcuts.rs:334
+#: app/src/ui/window/shortcuts.rs:351
 msgid "Find in the conversation"
 msgstr "In der Unterhaltung suchen"
 
@@ -9465,7 +9472,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Hide My Email erlauben"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4088
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4089
 msgid "Add an account first"
 msgstr "Fügen Sie zuerst ein Konto hinzu"
 
@@ -9949,7 +9956,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}, immer sichtbar"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:706
+#: app/src/ui/preferences.rs:708
 msgid "This account is not syncing yet"
 msgstr "Dieses Konto wird noch nicht abgeglichen"
 
@@ -10089,60 +10096,60 @@ msgstr "Warnung"
 msgid "Not checked"
 msgstr "Nicht geprüft"
 
-#: app/src/ui/preferences.rs:142 app/src/ui/window/shortcuts.rs:237
+#: app/src/ui/preferences.rs:144 app/src/ui/window/shortcuts.rs:253
 msgid "Reading"
 msgstr "Lesen"
 
-#: app/src/ui/preferences.rs:151
+#: app/src/ui/preferences.rs:153
 msgid "Group Messages into Conversations"
 msgstr "Nachrichten zu Unterhaltungen gruppieren"
 
-#: app/src/ui/preferences.rs:153
+#: app/src/ui/preferences.rs:155
 msgid "Show a thread's replies together instead of one row per message"
 msgstr ""
 "Antworten eines Verlaufs zusammen anzeigen statt einer Zeile pro Nachricht"
 
-#: app/src/ui/preferences.rs:160
+#: app/src/ui/preferences.rs:162
 msgid "Group Inbox into Categories"
 msgstr "Posteingang in Kategorien gruppieren"
 
-#: app/src/ui/preferences.rs:162
+#: app/src/ui/preferences.rs:164
 msgid ""
 "Sort the inbox into Primary, Updates, Promotions, and Social, as Gmail does"
 msgstr ""
 "Den Posteingang wie Gmail in Allgemein, Benachrichtigungen, Werbung und "
 "Soziale Netzwerke sortieren"
 
-#: app/src/ui/preferences.rs:169
+#: app/src/ui/preferences.rs:171
 msgid "Pull to Check for Mail"
 msgstr "Zum Abrufen von E-Mails ziehen"
 
-#: app/src/ui/preferences.rs:171
+#: app/src/ui/preferences.rs:173
 msgid "Slowly pull past the top of the message list with a touchpad"
 msgstr ""
 "Mit dem Touchpad langsam über den Anfang der Nachrichtenliste hinausziehen"
 
-#: app/src/ui/preferences.rs:178
+#: app/src/ui/preferences.rs:180
 msgid "Open the Inbox On"
 msgstr "Posteingang öffnen mit"
 
-#: app/src/ui/preferences.rs:179
+#: app/src/ui/preferences.rs:181
 msgid "Which category the window starts on"
 msgstr "Die Kategorie, mit der das Fenster startet"
 
-#: app/src/ui/preferences.rs:185
+#: app/src/ui/preferences.rs:187
 msgid "Suggest Follow-Ups"
 msgstr "Nachfassen vorschlagen"
 
-#: app/src/ui/preferences.rs:187
+#: app/src/ui/preferences.rs:189
 msgid "List mail you sent that has had no reply for three days"
 msgstr "Gesendete E-Mails auflisten, die seit drei Tagen unbeantwortet sind"
 
-#: app/src/ui/preferences.rs:201
+#: app/src/ui/preferences.rs:203
 msgid "Follow Navigation After Removing Mail"
 msgstr "Nach dem Entfernen von E-Mails der Navigationsrichtung folgen"
 
-#: app/src/ui/preferences.rs:203
+#: app/src/ui/preferences.rs:205
 msgid ""
 "After deleting, archiving, or moving mail, select the neighbor in the "
 "direction you last moved"
@@ -10150,152 +10157,152 @@ msgstr ""
 "Nach dem Löschen, Archivieren oder Verschieben von E-Mails den Nachbarn in "
 "der zuletzt verwendeten Richtung auswählen"
 
-#: app/src/ui/preferences.rs:210
+#: app/src/ui/preferences.rs:212
 msgid "Images and Receipts"
 msgstr "Bilder und Lesebestätigungen"
 
-#: app/src/ui/preferences.rs:214
+#: app/src/ui/preferences.rs:216
 msgid "Remote Images"
 msgstr "Externe Bilder"
 
-#: app/src/ui/preferences.rs:216
+#: app/src/ui/preferences.rs:218
 msgid "Loading them can tell senders when you read their mail"
 msgstr "Das Laden kann Absendern verraten, wann Sie ihre E-Mails lesen"
 
-#: app/src/ui/preferences.rs:224
+#: app/src/ui/preferences.rs:226
 msgid "Read Receipts"
 msgstr "Lesebestätigungen"
 
-#: app/src/ui/preferences.rs:226
+#: app/src/ui/preferences.rs:228
 msgid "When a sender asks to know you read their message"
 msgstr "Wenn ein Absender wissen möchte, ob Sie seine Nachricht gelesen haben"
 
-#: app/src/ui/preferences.rs:242
+#: app/src/ui/preferences.rs:244
 msgid "Appearance"
 msgstr "Darstellung"
 
-#: app/src/ui/preferences.rs:249
+#: app/src/ui/preferences.rs:251
 msgid "Style"
 msgstr "Stil"
 
-#: app/src/ui/preferences.rs:256
+#: app/src/ui/preferences.rs:258
 msgid "Text Size"
 msgstr "Textgröße"
 
-#: app/src/ui/preferences.rs:263
+#: app/src/ui/preferences.rs:265
 msgid "Message Preview"
 msgstr "Nachrichtenvorschau"
 
-#: app/src/ui/preferences.rs:264
+#: app/src/ui/preferences.rs:266
 msgid "Lines of message text below the subject"
 msgstr "Zeilen des Nachrichtentexts unter dem Betreff"
 
-#: app/src/ui/preferences.rs:270
+#: app/src/ui/preferences.rs:272
 msgid "Bold Unread Messages"
 msgstr "Ungelesene Nachrichten fett"
 
-#: app/src/ui/preferences.rs:272
+#: app/src/ui/preferences.rs:274
 msgid "Use heavier text for unread senders, subjects, and dates"
 msgstr "Ungelesene Absender, Betreffzeilen und Daten kräftiger darstellen"
 
-#: app/src/ui/preferences.rs:279
+#: app/src/ui/preferences.rs:281
 msgid "Always Bold Senders"
 msgstr "Absender immer fett"
 
-#: app/src/ui/preferences.rs:281
+#: app/src/ui/preferences.rs:283
 msgid "Use heavier sender text for both read and unread messages"
 msgstr ""
 "Absender bei gelesenen und ungelesenen Nachrichten kräftiger darstellen"
 
-#: app/src/ui/preferences.rs:288
+#: app/src/ui/preferences.rs:290
 msgid "Show Avatars"
 msgstr "Avatare anzeigen"
 
-#: app/src/ui/preferences.rs:290
+#: app/src/ui/preferences.rs:292
 msgid "Show contact pictures or initials in the message list"
 msgstr "Kontaktbilder oder Initialen in der Nachrichtenliste anzeigen"
 
-#: app/src/ui/preferences.rs:301
+#: app/src/ui/preferences.rs:303
 msgid "Draw Messages Without the GPU"
 msgstr "Nachrichten ohne GPU darstellen"
 
-#: app/src/ui/preferences.rs:303
+#: app/src/ui/preferences.rs:305
 msgid ""
 "Turn on when messages show blank or garbled. Takes effect after a restart"
 msgstr ""
 "Aktivieren, wenn Nachrichten leer oder fehlerhaft erscheinen. Wird nach "
 "einem Neustart wirksam"
 
-#: app/src/ui/preferences.rs:315 app/src/ui/preferences.rs:320
+#: app/src/ui/preferences.rs:317 app/src/ui/preferences.rs:322
 msgid "Notifications"
 msgstr "Benachrichtigungen"
 
-#: app/src/ui/preferences.rs:324
+#: app/src/ui/preferences.rs:326
 msgid "Notify About New Mail"
 msgstr "Über neue E-Mails benachrichtigen"
 
-#: app/src/ui/preferences.rs:331
+#: app/src/ui/preferences.rs:333
 msgid "Show Sender and Subject"
 msgstr "Absender und Betreff anzeigen"
 
-#: app/src/ui/preferences.rs:332
+#: app/src/ui/preferences.rs:334
 msgid "Turn off to see only how much mail arrived"
 msgstr "Ausschalten, um nur zu sehen, wie viele E-Mails eingegangen sind"
 
-#: app/src/ui/preferences.rs:342
+#: app/src/ui/preferences.rs:344
 msgid "Show Message Preview"
 msgstr "Nachrichtenvorschau anzeigen"
 
-#: app/src/ui/preferences.rs:344
+#: app/src/ui/preferences.rs:346
 msgid "Include a short extract of the message below the subject"
 msgstr "Einen kurzen Auszug der Nachricht unter dem Betreff anzeigen"
 
-#: app/src/ui/preferences.rs:365
+#: app/src/ui/preferences.rs:367
 msgid "Bold Subject"
 msgstr "Betreff fett"
 
-#: app/src/ui/preferences.rs:382
+#: app/src/ui/preferences.rs:384
 msgid "Message Preview Length"
 msgstr "Länge der Nachrichtenvorschau"
 
-#: app/src/ui/preferences.rs:384
+#: app/src/ui/preferences.rs:386
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
 "Die Desktop-Umgebung zeigt möglicherweise weniger Zeichen, damit sie in die "
 "Benachrichtigung passen"
 
-#: app/src/ui/preferences.rs:402
+#: app/src/ui/preferences.rs:404
 msgid "Only for VIPs"
 msgstr "Nur für VIPs"
 
-#: app/src/ui/preferences.rs:403
+#: app/src/ui/preferences.rs:405
 msgid "Stay quiet about mail from everyone else"
 msgstr "Bei E-Mails von allen anderen still bleiben"
 
-#: app/src/ui/preferences.rs:413
+#: app/src/ui/preferences.rs:415
 msgid "Buttons"
 msgstr "Knöpfe"
 
-#: app/src/ui/preferences.rs:415
+#: app/src/ui/preferences.rs:417
 msgid "What a notification offers besides opening the conversation"
 msgstr "Was eine Benachrichtigung neben dem Öffnen der Unterhaltung anbietet"
 
-#: app/src/ui/preferences.rs:451
+#: app/src/ui/preferences.rs:453
 msgid "Event Reminders"
 msgstr "Terminerinnerungen"
 
-#: app/src/ui/preferences.rs:453
+#: app/src/ui/preferences.rs:455
 msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr ""
 "Eine Benachrichtigung vor jedem Termin, zu den Zeiten, die der Termin oder "
 "sein Kalender festlegt"
 
-#: app/src/ui/preferences.rs:461 app/src/ui/window.rs:3849
+#: app/src/ui/preferences.rs:463 app/src/ui/window.rs:3850
 msgid "Show Declined Events"
 msgstr "Abgelehnte Termine anzeigen"
 
-#: app/src/ui/preferences.rs:463
+#: app/src/ui/preferences.rs:465
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
@@ -10303,7 +10310,7 @@ msgstr ""
 "Abgelehnte oder abgesagte Termine bleiben im Kalender, blass und "
 "durchgestrichen"
 
-#: app/src/ui/preferences.rs:494
+#: app/src/ui/preferences.rs:496
 msgid ""
 "Signature, addresses you send from, servers, contacts, and the space the "
 "server reports."
@@ -10311,41 +10318,41 @@ msgstr ""
 "Signatur, Absenderadressen, Server, Kontakte und der vom Server gemeldete "
 "Speicherplatz."
 
-#: app/src/ui/preferences.rs:499 app/src/ui/preferences.rs:769
+#: app/src/ui/preferences.rs:501 app/src/ui/preferences.rs:771
 msgid "No Accounts Yet"
 msgstr "Noch keine Konten"
 
-#: app/src/ui/preferences.rs:501 app/src/ui/preferences.rs:771
+#: app/src/ui/preferences.rs:503 app/src/ui/preferences.rs:773
 msgid "Add an account to choose a sender and write signatures."
 msgstr ""
 "Fügen Sie ein Konto hinzu, um einen Absender zu wählen und Signaturen zu "
 "schreiben."
 
-#: app/src/ui/preferences.rs:551
+#: app/src/ui/preferences.rs:553
 msgid "Mailbox storage is not available through this connection."
 msgstr "Der Postfachspeicher ist über diese Verbindung nicht verfügbar."
 
-#: app/src/ui/preferences.rs:553
+#: app/src/ui/preferences.rs:555
 msgid "The server has not reported its storage usage."
 msgstr "Der Server hat seine Speichernutzung nicht gemeldet."
 
-#: app/src/ui/preferences.rs:556
+#: app/src/ui/preferences.rs:558
 msgid "Space on the Server"
 msgstr "Speicher auf dem Server"
 
-#: app/src/ui/preferences.rs:570
+#: app/src/ui/preferences.rs:572
 msgid "Shared Mailbox"
 msgstr "Freigegebenes Postfach"
 
-#: app/src/ui/preferences.rs:574
+#: app/src/ui/preferences.rs:576
 msgid "Signed in through {account}"
 msgstr "Über {account} angemeldet"
 
-#: app/src/ui/preferences.rs:650 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:652 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "Signatur"
 
-#: app/src/ui/preferences.rs:664
+#: app/src/ui/preferences.rs:666
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -10355,81 +10362,81 @@ msgstr ""
 "HTML werden unterstützt. <email> wird zur Absenderadresse samt Zusatz, "
 "<domain> zu ihrer Domain."
 
-#: app/src/ui/preferences.rs:672 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:674 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "Signatur für {account}"
 
-#: app/src/ui/preferences.rs:686
+#: app/src/ui/preferences.rs:688
 msgid "Import from Gmail"
 msgstr "Aus Gmail importieren"
 
-#: app/src/ui/preferences.rs:722
+#: app/src/ui/preferences.rs:724
 msgid "Imported the signature from Gmail"
 msgstr "Signatur aus Gmail importiert"
 
-#: app/src/ui/preferences.rs:726
+#: app/src/ui/preferences.rs:728
 msgid "Gmail has no signature for this account"
 msgstr "Gmail hat keine Signatur für dieses Konto"
 
-#: app/src/ui/preferences.rs:729
+#: app/src/ui/preferences.rs:731
 msgid "Could not import: {reason}"
 msgstr "Import fehlgeschlagen: {reason}"
 
-#: app/src/ui/preferences.rs:764 app/src/ui/window/shortcuts.rs:239
+#: app/src/ui/preferences.rs:766 app/src/ui/window/shortcuts.rs:255
 msgid "Writing"
 msgstr "Schreiben"
 
-#: app/src/ui/preferences.rs:780 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:782 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "Neue Nachrichten"
 
-#: app/src/ui/preferences.rs:784
+#: app/src/ui/preferences.rs:786
 msgid "New Messages Start As"
 msgstr "Neue Nachrichten beginnen als"
 
-#: app/src/ui/preferences.rs:786
+#: app/src/ui/preferences.rs:788
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "Formatierter Text gestaltet die Wörter selbst, Markdown zeigt seine Zeichen"
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:793 app/src/ui/sidebar.rs:67
+#: app/src/ui/preferences.rs:795 app/src/ui/sidebar.rs:67
 #: app/src/ui/sidebar.rs:80
 msgid "Undo Send"
 msgstr "Senden rückgängig"
 
-#: app/src/ui/preferences.rs:795
+#: app/src/ui/preferences.rs:797
 msgid "How long you can take a message back after sending it"
 msgstr "Wie lange Sie eine Nachricht nach dem Senden zurückholen können"
 
-#: app/src/ui/preferences.rs:802
+#: app/src/ui/preferences.rs:804
 msgid "Check for Missing Attachments"
 msgstr "Auf fehlende Anhänge prüfen"
 
-#: app/src/ui/preferences.rs:804
+#: app/src/ui/preferences.rs:806
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr ""
 "Nachfragen, bevor eine Nachricht gesendet wird, die eine Datei ankündigt, "
 "aber keine enthält"
 
-#: app/src/ui/preferences.rs:811
+#: app/src/ui/preferences.rs:813
 msgid "Save Drafts While Writing"
 msgstr "Entwürfe beim Schreiben speichern"
 
-#: app/src/ui/preferences.rs:813
+#: app/src/ui/preferences.rs:815
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "Eine offene Nachricht beim Schreiben in Entwürfen halten, damit beim "
 "vorzeitigen Schließen nichts verloren geht"
 
-#: app/src/ui/preferences.rs:847
+#: app/src/ui/preferences.rs:849
 msgid "Signing and Encryption"
 msgstr "Signieren und Verschlüsseln"
 
-#: app/src/ui/preferences.rs:849
+#: app/src/ui/preferences.rs:851
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -10437,51 +10444,51 @@ msgstr ""
 "Penguin Mail signiert und verschlüsselt über GnuPG, das Ihre Schlüssel "
 "verwaltet und selbst nach Ihrer Passphrase fragt."
 
-#: app/src/ui/preferences.rs:854
+#: app/src/ui/preferences.rs:856
 msgid "Your OpenPGP Keys"
 msgstr "Ihre OpenPGP-Schlüssel"
 
-#: app/src/ui/preferences.rs:855
+#: app/src/ui/preferences.rs:857
 msgid "Asking gpg…"
 msgstr "gpg wird gefragt …"
 
-#: app/src/ui/preferences.rs:859
+#: app/src/ui/preferences.rs:861
 msgid "Your S/MIME Certificates"
 msgstr "Ihre S/MIME-Zertifikate"
 
-#: app/src/ui/preferences.rs:860
+#: app/src/ui/preferences.rs:862
 msgid "Asking gpgsm…"
 msgstr "gpgsm wird gefragt …"
 
-#: app/src/ui/preferences.rs:867
+#: app/src/ui/preferences.rs:869
 msgid "Sign My Messages by Default"
 msgstr "Meine Nachrichten standardmäßig signieren"
 
-#: app/src/ui/preferences.rs:868
+#: app/src/ui/preferences.rs:870
 msgid "New messages open with Sign turned on"
 msgstr "Neue Nachrichten öffnen mit eingeschaltetem Signieren"
 
-#: app/src/ui/preferences.rs:874
+#: app/src/ui/preferences.rs:876
 msgid "Encrypt When I Can"
 msgstr "Verschlüsseln, wenn möglich"
 
-#: app/src/ui/preferences.rs:876
+#: app/src/ui/preferences.rs:878
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr ""
 "Verschlüsseln einschalten, sobald jeder Empfänger einen Schlüssel oder ein "
 "Zertifikat hat"
 
-#: app/src/ui/preferences.rs:965
+#: app/src/ui/preferences.rs:967
 msgid "gpg could not be asked: {reason}"
 msgstr "gpg konnte nicht gefragt werden: {reason}"
 
-#: app/src/ui/preferences.rs:984
+#: app/src/ui/preferences.rs:986
 msgid "gpgsm could not be asked: {reason}"
 msgstr "gpgsm konnte nicht gefragt werden: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:993
+#: app/src/ui/preferences.rs:995
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10495,7 +10502,7 @@ msgstr[1] ""
 "Penguin Mail signiert und verschlüsselt über {programs}, die Ihre Schlüssel "
 "verwalten und selbst nach Ihrer Passphrase fragen."
 
-#: app/src/ui/preferences.rs:1017
+#: app/src/ui/preferences.rs:1019
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10505,7 +10512,7 @@ msgstr ""
 "Rechtschreibung nicht. Installieren Sie ein Hunspell-Wörterbuch, etwa "
 "hunspell-de-de oder hunspell-en-us, und öffnen Sie den Editor erneut."
 
-#: app/src/ui/preferences.rs:1030
+#: app/src/ui/preferences.rs:1032
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10514,11 +10521,11 @@ msgstr ""
 "Rechtschreibung nicht. Legen Sie die .aff- und .dic-Dateien eines "
 "Wörterbuchs in {folder} ab und öffnen Sie den Editor erneut."
 
-#: app/src/ui/preferences.rs:1051 app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1053 app/src/ui/preferences.rs:1062
 msgid "Spelling"
 msgstr "Rechtschreibung"
 
-#: app/src/ui/preferences.rs:1062
+#: app/src/ui/preferences.rs:1064
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -10526,59 +10533,59 @@ msgstr ""
 "Die Sprache, in der jedes Konto die Rechtschreibung prüft. Installierte "
 "Wörterbücher: {languages}."
 
-#: app/src/ui/preferences.rs:1074
+#: app/src/ui/preferences.rs:1076
 msgid "System: {language}"
 msgstr "System: {language}"
 
-#: app/src/ui/preferences.rs:1089
+#: app/src/ui/preferences.rs:1091
 msgid "All Installed Languages"
 msgstr "Alle installierten Sprachen"
 
-#: app/src/ui/preferences.rs:1132
+#: app/src/ui/preferences.rs:1134
 msgid "Sync"
 msgstr "Abgleich"
 
-#: app/src/ui/preferences.rs:1140
+#: app/src/ui/preferences.rs:1142
 msgid "Checking"
 msgstr "Abruf"
 
-#: app/src/ui/preferences.rs:1146
+#: app/src/ui/preferences.rs:1148
 msgid "Check for New Mail"
 msgstr "Nach neuen E-Mails sehen"
 
-#: app/src/ui/preferences.rs:1155
+#: app/src/ui/preferences.rs:1157
 msgid "Storage"
 msgstr "Speicher"
 
-#: app/src/ui/preferences.rs:1163
+#: app/src/ui/preferences.rs:1165
 msgid "Keep Mail on This Computer For"
 msgstr "E-Mails auf diesem Rechner aufbewahren für"
 
-#: app/src/ui/preferences.rs:1184
+#: app/src/ui/preferences.rs:1186
 msgid "Message text kept for opening offline"
 msgstr "Nachrichtentext, zum Öffnen ohne Verbindung aufbewahrt"
 
-#: app/src/ui/preferences.rs:1187
+#: app/src/ui/preferences.rs:1189
 msgid "Message Cache"
 msgstr "Nachrichtenzwischenspeicher"
 
-#: app/src/ui/preferences.rs:1196
+#: app/src/ui/preferences.rs:1198
 msgid "100 messages"
 msgstr "100 Nachrichten"
 
-#: app/src/ui/preferences.rs:1197
+#: app/src/ui/preferences.rs:1199
 msgid "300 messages"
 msgstr "300 Nachrichten"
 
-#: app/src/ui/preferences.rs:1198
+#: app/src/ui/preferences.rs:1200
 msgid "1,000 messages"
 msgstr "1.000 Nachrichten"
 
-#: app/src/ui/preferences.rs:1202
+#: app/src/ui/preferences.rs:1204
 msgid "Download Recent Inbox Messages"
 msgstr "Neueste Nachrichten im Posteingang herunterladen"
 
-#: app/src/ui/preferences.rs:1203
+#: app/src/ui/preferences.rs:1205
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10587,121 +10594,121 @@ msgstr ""
 "öffnen und ohne Verbindung lesbar sind. Anhänge und externe Bilder werden "
 "nicht heruntergeladen."
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1232
 msgid "Startup"
 msgstr "Start"
 
-#: app/src/ui/preferences.rs:1233
+#: app/src/ui/preferences.rs:1235
 msgid "Start in the Tray at Login"
 msgstr "Bei der Anmeldung im Infobereich starten"
 
-#: app/src/ui/preferences.rs:1248
+#: app/src/ui/preferences.rs:1250
 msgid "Not available in demo mode"
 msgstr "Im Demo-Modus nicht verfügbar"
 
-#: app/src/ui/preferences.rs:1256
+#: app/src/ui/preferences.rs:1258
 msgid "Look for a new release once a day"
 msgstr "Einmal täglich nach einer neuen Version suchen"
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1299
 msgid "{used} of {limit}"
 msgstr "{used} von {limit}"
 
-#: app/src/ui/preferences.rs:1309
+#: app/src/ui/preferences.rs:1311
 msgid "{amount} · Full"
 msgstr "{amount} · Voll"
 
-#: app/src/ui/preferences.rs:1311
+#: app/src/ui/preferences.rs:1313
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Fast voll"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1325
 msgid "Senders Who May Load Images"
 msgstr "Absender, die Bilder laden dürfen"
 
-#: app/src/ui/preferences.rs:1324 app/src/ui/preferences.rs:1333
+#: app/src/ui/preferences.rs:1326 app/src/ui/preferences.rs:1335
 msgid "Nobody yet"
 msgstr "Noch niemand"
 
-#: app/src/ui/preferences.rs:1335
+#: app/src/ui/preferences.rs:1337
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} Absender"
 msgstr[1] "{count} Absender"
 
-#: app/src/ui/preferences.rs:1345
+#: app/src/ui/preferences.rs:1347
 msgid "Anyone at this domain"
 msgstr "Alle bei dieser Domain"
 
-#: app/src/ui/preferences.rs:1347
+#: app/src/ui/preferences.rs:1349
 msgid "This address"
 msgstr "Diese Adresse"
 
-#: app/src/ui/preferences.rs:1352
+#: app/src/ui/preferences.rs:1354
 msgid "Stop Loading Images from This Sender"
 msgstr "Bilder dieses Absenders nicht mehr laden"
 
-#: app/src/ui/preferences.rs:1359
+#: app/src/ui/preferences.rs:1361
 msgid "Stop loading images from {sender}"
 msgstr "Bilder von {sender} nicht mehr laden"
 
-#: app/src/ui/preferences.rs:1435
+#: app/src/ui/preferences.rs:1437
 msgid "Monday to Friday"
 msgstr "Montag bis Freitag"
 
-#: app/src/ui/preferences.rs:1436
+#: app/src/ui/preferences.rs:1438
 msgid "Every day of the week"
 msgstr "Jeden Tag der Woche"
 
-#: app/src/ui/preferences.rs:1437
+#: app/src/ui/preferences.rs:1439
 msgid "No days"
 msgstr "Keine Tage"
 
-#: app/src/ui/preferences.rs:1444
+#: app/src/ui/preferences.rs:1446
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1447
+#: app/src/ui/preferences.rs:1449
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1510
+#: app/src/ui/preferences.rs:1512
 msgid "Time Format"
 msgstr "Zeitformat"
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1516
 msgid "Automatic follows the system clock format"
 msgstr "Automatisch folgt dem Zeitformat des Systems"
 
-#: app/src/ui/preferences.rs:1528
+#: app/src/ui/preferences.rs:1530
 msgid "Week Starts On"
 msgstr "Woche beginnt am"
 
-#: app/src/ui/preferences.rs:1533
+#: app/src/ui/preferences.rs:1535
 msgid "Automatic follows the locale's own first day of the week"
 msgstr "„Automatisch“ folgt dem ersten Wochentag der Region"
 
-#: app/src/ui/preferences.rs:1547
+#: app/src/ui/preferences.rs:1549
 msgid "Working Hours"
 msgstr "Arbeitszeiten"
 
-#: app/src/ui/preferences.rs:1566
+#: app/src/ui/preferences.rs:1568
 msgid "Hours"
 msgstr "Stunden"
 
-#: app/src/ui/preferences.rs:1617
+#: app/src/ui/preferences.rs:1619
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1640
+#: app/src/ui/preferences.rs:1642
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1675
+#: app/src/ui/preferences.rs:1677
 msgid "Show Only Subscribed Folders"
 msgstr "Nur abonnierte Ordner anzeigen"
 
-#: app/src/ui/preferences.rs:1677
+#: app/src/ui/preferences.rs:1679
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10709,31 +10716,31 @@ msgstr ""
 "Ordner, die Sie nicht abonniert haben, erscheinen nicht in der Seitenleiste. "
 "Wählen Sie sie unter „Ordner verwalten“ im Menü des Kontos aus."
 
-#: app/src/ui/preferences.rs:1721
+#: app/src/ui/preferences.rs:1723
 msgid "Could not change the folders: {reason}"
 msgstr "Die Ordner konnten nicht geändert werden: {reason}"
 
-#: app/src/ui/preferences.rs:1765
+#: app/src/ui/preferences.rs:1767
 msgid "Never Translate"
 msgstr "Nie übersetzen"
 
-#: app/src/ui/preferences.rs:1767
+#: app/src/ui/preferences.rs:1769
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Für Nachrichten in diesen Sprachen wird keine Übersetzung angeboten"
 
-#: app/src/ui/preferences.rs:1796
+#: app/src/ui/preferences.rs:1798
 msgid "Follow System"
 msgstr "Systemeinstellung folgen"
 
-#: app/src/ui/preferences.rs:1800
+#: app/src/ui/preferences.rs:1802
 msgid "Language"
 msgstr "Sprache"
 
-#: app/src/ui/preferences.rs:1801
+#: app/src/ui/preferences.rs:1803
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Penguin Mail zeigt eine neue Sprache nach einem Neustart an"
 
-#: app/src/ui/preferences.rs:1882 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1884 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Keine Signatur"
 
@@ -10828,7 +10835,7 @@ msgstr "{account} nach unten verschieben"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3882 app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window.rs:3883 app/src/ui/window/shortcuts.rs:638
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -10837,7 +10844,7 @@ msgid "Search preferences"
 msgstr "Einstellungen durchsuchen"
 
 #: app/src/ui/preferences/dialog.rs:48 app/src/ui/preferences/dialog.rs:50
-#: app/src/ui/window/on_screen.rs:226 app/src/ui/window/shortcuts.rs:322
+#: app/src/ui/window/on_screen.rs:226 app/src/ui/window/shortcuts.rs:339
 msgid "Search"
 msgstr "Suchen"
 
@@ -10860,12 +10867,6 @@ msgstr ""
 #: app/src/ui/preferences/google_route.rs:196
 msgid "Connected"
 msgstr "Verbunden"
-
-#. Translators: a small heading over the Gmail account's rows; Gmail
-#. is a name, keep it as it is.
-#: app/src/ui/preferences/google_route.rs:236
-msgid "Gmail"
-msgstr "Gmail"
 
 #. Translators: Gmail is a name; keep it as it is.
 #: app/src/ui/preferences/google_route.rs:242
@@ -10898,6 +10899,67 @@ msgstr "Kontakte für {account} verbinden"
 #: app/src/ui/preferences/google_route.rs:302
 msgid "On gmail.com"
 msgstr "Auf gmail.com"
+
+#: app/src/ui/preferences/keyboard.rs:17
+msgid "Keyboard"
+msgstr "Tastatur"
+
+#: app/src/ui/preferences/keyboard.rs:24
+msgid "Start From"
+msgstr "Ausgangspunkt"
+
+#: app/src/ui/preferences/keyboard.rs:26
+msgid "Gmail uses its single-letter keys where the app has the action"
+msgstr "Gmail nutzt seine Einzeltasten, wo die App die Aktion kennt"
+
+#: app/src/ui/preferences/keyboard.rs:77
+msgid ""
+"The composer, the calendar, and the mailbox and flag numbers keep their "
+"keys. Keyboard Shortcuts lists every key."
+msgstr ""
+"Der Editor, der Kalender sowie die Nummern für Postfächer und Markierungen "
+"behalten ihre Tasten. Alle Tasten stehen unter Tastenkürzel."
+
+#: app/src/ui/preferences/keyboard.rs:81
+msgid "Reset All Keys"
+msgstr "Alle Tasten zurücksetzen"
+
+#: app/src/ui/preferences/keyboard.rs:106
+msgid "Press to choose a new key. Now {key}."
+msgstr "Drücken, um eine neue Taste zu wählen. Jetzt: {key}."
+
+#: app/src/ui/preferences/keyboard.rs:119
+msgid "Restore Default Key"
+msgstr "Standardtaste wiederherstellen"
+
+#: app/src/ui/preferences/keyboard.rs:123
+msgid "Restore the default key for {action}"
+msgstr "Standardtaste für {action} wiederherstellen"
+
+#: app/src/ui/preferences/keyboard.rs:152
+msgid "Press a Key for {action}"
+msgstr "Taste für „{action}“ drücken"
+
+#: app/src/ui/preferences/keyboard.rs:154
+msgid ""
+"Press the key or combination you want. Escape cancels and Backspace restores "
+"the default."
+msgstr ""
+"Drücken Sie die gewünschte Taste oder Tastenkombination. Esc bricht ab, die "
+"Rücktaste stellt den Standard wieder her."
+
+#: app/src/ui/preferences/keyboard.rs:219
+msgid "{key} already runs {action}. Swap the two keys?"
+msgstr "{key} gehört schon zu „{action}“. Die beiden Tasten tauschen?"
+
+#: app/src/ui/preferences/keyboard.rs:222
+msgid "Swap"
+msgstr "Tauschen"
+
+#: app/src/ui/preferences/keyboard.rs:228
+msgid "{key} already runs {action}, which cannot take another key."
+msgstr ""
+"{key} gehört schon zu „{action}“, das keine andere Taste annehmen kann."
 
 #: app/src/ui/preferences/shared_mailbox.rs:15
 #: app/src/ui/preferences/shared_mailbox.rs:33
@@ -11375,7 +11437,7 @@ msgstr "Automatische Antwort …"
 msgid "Rules…"
 msgstr "Regeln …"
 
-#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3868
+#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3869
 msgid "Hide My Email…"
 msgstr "Hide My Email …"
 
@@ -11690,7 +11752,7 @@ msgstr "Nachrichten filtern (aktiv)"
 msgid "Pull to check for mail"
 msgstr "Zum Abrufen von E-Mails ziehen"
 
-#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:873
+#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:934
 msgid "Checking for mail"
 msgstr "Nach E-Mails wird gesehen"
 
@@ -12272,64 +12334,64 @@ msgstr "{account} entfernt"
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} konnte nicht entfernt werden: {reason}"
 
-#: app/src/ui/window.rs:3845
+#: app/src/ui/window.rs:3846
 msgid "Refresh"
 msgstr "Aktualisieren"
 
-#: app/src/ui/window.rs:3866
+#: app/src/ui/window.rs:3867
 msgid "Add Account…"
 msgstr "Konto hinzufügen …"
 
-#: app/src/ui/window.rs:3867
+#: app/src/ui/window.rs:3868
 msgid "New Smart Mailbox…"
 msgstr "Neues intelligentes Postfach …"
 
-#: app/src/ui/window.rs:3879
+#: app/src/ui/window.rs:3880
 msgid "Customize Mailboxes…"
 msgstr "Postfächer anpassen …"
 
-#: app/src/ui/window.rs:3883 app/src/ui/window/shortcuts.rs:833
+#: app/src/ui/window.rs:3884 app/src/ui/window/shortcuts.rs:894
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: app/src/ui/window.rs:3892 app/src/ui/window.rs:3894
+#: app/src/ui/window.rs:3893 app/src/ui/window.rs:3895
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: app/src/ui/window.rs:3959 app/src/ui/window.rs:3960
+#: app/src/ui/window.rs:3960 app/src/ui/window.rs:3961
 msgid "Dock"
 msgstr "Andocken"
 
-#: app/src/ui/window.rs:4089
+#: app/src/ui/window.rs:4090
 msgid "Add a mail account first"
 msgstr "Fügen Sie zuerst ein E-Mail-Konto hinzu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4355
+#: app/src/ui/window.rs:4356
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender und Kontakte von {account} sind verbunden."
 
-#: app/src/ui/window.rs:4471
+#: app/src/ui/window.rs:4472
 msgid "Open a message from the person first"
 msgstr "Öffnen Sie zuerst eine Nachricht dieser Person"
 
-#: app/src/ui/window.rs:4590
+#: app/src/ui/window.rs:4592
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail zeigt die neue Sprache nach einem Neustart an"
 
-#: app/src/ui/window.rs:4592 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4594 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Neu starten"
 
-#: app/src/ui/window.rs:4656
+#: app/src/ui/window.rs:4658
 msgid "Show Rules"
 msgstr "Regeln anzeigen"
 
-#: app/src/ui/window.rs:4682
+#: app/src/ui/window.rs:4684
 msgid "Messages That Will Not Download"
 msgstr "Nachrichten, die sich nicht herunterladen lassen"
 
-#: app/src/ui/window.rs:4684
+#: app/src/ui/window.rs:4686
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -13045,189 +13107,205 @@ msgstr "{sender} blockiert"
 msgid "Could not block the sender: {reason}"
 msgstr "Der Absender konnte nicht blockiert werden: {reason}"
 
-#: app/src/ui/window/shortcuts.rs:238
+#: app/src/ui/window/shortcuts.rs:254
 msgid "Organizing"
 msgstr "Organisieren"
 
-#: app/src/ui/window/shortcuts.rs:241
+#: app/src/ui/window/shortcuts.rs:257
 msgid "General"
 msgstr "Allgemein"
 
-#: app/src/ui/window/shortcuts.rs:299
+#: app/src/ui/window/shortcuts.rs:316
 msgid "Next or previous conversation"
 msgstr "Nächste oder vorherige Unterhaltung"
 
-#: app/src/ui/window/shortcuts.rs:307
+#: app/src/ui/window/shortcuts.rs:324
 msgid "Open mailbox 1 to 9"
 msgstr "Postfach 1 bis 9 öffnen"
 
-#: app/src/ui/window/shortcuts.rs:329
+#: app/src/ui/window/shortcuts.rs:346
 msgid "Search from a text field"
 msgstr "Aus einem Textfeld suchen"
 
-#: app/src/ui/window/shortcuts.rs:339
+#: app/src/ui/window/shortcuts.rs:356
 msgid "Check for mail"
 msgstr "Nach E-Mails sehen"
 
-#: app/src/ui/window/shortcuts.rs:347
+#: app/src/ui/window/shortcuts.rs:364
 msgid "Select all"
 msgstr "Alles auswählen"
 
-#: app/src/ui/window/shortcuts.rs:352
+#: app/src/ui/window/shortcuts.rs:369
 msgid "Clear the selection"
 msgstr "Auswahl aufheben"
 
-#: app/src/ui/window/shortcuts.rs:357
+#: app/src/ui/window/shortcuts.rs:374
 msgid "Bigger or smaller text"
 msgstr "Größerer oder kleinerer Text"
 
-#: app/src/ui/window/shortcuts.rs:366
+#: app/src/ui/window/shortcuts.rs:383
 msgid "Open the menu of the conversation in focus"
 msgstr "Menü der fokussierten Unterhaltung öffnen"
 
-#: app/src/ui/window/shortcuts.rs:371
+#: app/src/ui/window/shortcuts.rs:388
 msgid "Open the menu of the message in focus"
 msgstr "Menü der fokussierten Nachricht öffnen"
 
-#: app/src/ui/window/shortcuts.rs:376
+#: app/src/ui/window/shortcuts.rs:393
 msgid "Open in a new window"
 msgstr "In neuem Fenster öffnen"
 
-#: app/src/ui/window/shortcuts.rs:381
+#: app/src/ui/window/shortcuts.rs:398
 msgid "Print"
 msgstr "Drucken"
 
-#: app/src/ui/window/shortcuts.rs:386
+#: app/src/ui/window/shortcuts.rs:403
 msgid "View source"
 msgstr "Quelltext anzeigen"
 
-#: app/src/ui/window/shortcuts.rs:391
+#: app/src/ui/window/shortcuts.rs:408
 msgid "Normal text size"
 msgstr "Normale Textgröße"
 
-#: app/src/ui/window/shortcuts.rs:404
+#: app/src/ui/window/shortcuts.rs:421
 msgid "Move to trash"
 msgstr "In den Papierkorb verschieben"
 
-#: app/src/ui/window/shortcuts.rs:420
+#: app/src/ui/window/shortcuts.rs:437
 msgid "Flag or unflag"
 msgstr "Markierung setzen oder entfernen"
 
-#: app/src/ui/window/shortcuts.rs:428
+#: app/src/ui/window/shortcuts.rs:445
 msgid "Flag colors"
 msgstr "Markierungsfarben"
 
-#: app/src/ui/window/shortcuts.rs:441
+#: app/src/ui/window/shortcuts.rs:458
 msgid "Mark read or unread"
 msgstr "Als gelesen oder ungelesen markieren"
 
-#: app/src/ui/window/shortcuts.rs:449
+#: app/src/ui/window/shortcuts.rs:466
 msgid "Mute or unmute"
 msgstr "Stummschalten oder Stummschaltung aufheben"
 
-#: app/src/ui/window/shortcuts.rs:480
+#: app/src/ui/window/shortcuts.rs:497
 msgid "Reply all"
 msgstr "Allen antworten"
 
-#: app/src/ui/window/shortcuts.rs:501
+#: app/src/ui/window/shortcuts.rs:518
 msgid "Attach files"
 msgstr "Dateien anhängen"
 
-#: app/src/ui/window/shortcuts.rs:506
+#: app/src/ui/window/shortcuts.rs:523
 msgid "Insert image"
 msgstr "Bild einfügen"
 
-#: app/src/ui/window/shortcuts.rs:511
+#: app/src/ui/window/shortcuts.rs:528
 msgid "Bold, italic, link"
 msgstr "Fett, kursiv, Link"
 
-#: app/src/ui/window/shortcuts.rs:520
+#: app/src/ui/window/shortcuts.rs:537
 msgid "Save draft"
 msgstr "Entwurf speichern"
 
-#: app/src/ui/window/shortcuts.rs:525
+#: app/src/ui/window/shortcuts.rs:542
 msgid "Show mail"
 msgstr "E-Mails anzeigen"
 
-#: app/src/ui/window/shortcuts.rs:530
+#: app/src/ui/window/shortcuts.rs:547
 msgid "Show the calendar"
 msgstr "Kalender anzeigen"
 
-#: app/src/ui/window/shortcuts.rs:535
+#: app/src/ui/window/shortcuts.rs:552
 msgid "Show contacts"
 msgstr "Kontakte anzeigen"
 
-#: app/src/ui/window/shortcuts.rs:540
+#: app/src/ui/window/shortcuts.rs:557
 msgid "Go to today"
 msgstr "Gehe zu heute"
 
-#: app/src/ui/window/shortcuts.rs:545
+#: app/src/ui/window/shortcuts.rs:562
 msgid "Day, week, month or agenda"
 msgstr "Tag, Woche, Monat oder Terminliste"
 
-#: app/src/ui/window/shortcuts.rs:550
+#: app/src/ui/window/shortcuts.rs:567
 msgid "Previous or next"
 msgstr "Zurück oder weiter"
 
-#: app/src/ui/window/shortcuts.rs:555
+#: app/src/ui/window/shortcuts.rs:572
 msgid "Edit the event"
 msgstr "Termin bearbeiten"
 
-#: app/src/ui/window/shortcuts.rs:560
+#: app/src/ui/window/shortcuts.rs:577
 msgid "Show the event"
 msgstr "Termin anzeigen"
 
-#: app/src/ui/window/shortcuts.rs:565
+#: app/src/ui/window/shortcuts.rs:582
 msgid "Delete the event, with Undo"
 msgstr "Termin löschen, mit Rückgängig"
 
-#: app/src/ui/window/shortcuts.rs:570
+#: app/src/ui/window/shortcuts.rs:587
 msgid "New event"
 msgstr "Neuer Termin"
 
-#: app/src/ui/window/shortcuts.rs:575
+#: app/src/ui/window/shortcuts.rs:592
 msgid "Search the calendar"
 msgstr "Kalender durchsuchen"
 
-#: app/src/ui/window/shortcuts.rs:585
+#: app/src/ui/window/shortcuts.rs:602
 msgid "Undo, while its toast is still up"
 msgstr "Rückgängig, solange die Meldung noch angezeigt wird"
 
-#: app/src/ui/window/shortcuts.rs:590
+#: app/src/ui/window/shortcuts.rs:607
 msgid "Move the focused event a day earlier or later"
 msgstr "Fokussierten Termin einen Tag früher oder später legen"
 
-#: app/src/ui/window/shortcuts.rs:595
+#: app/src/ui/window/shortcuts.rs:612
 msgid "Move the focused event by 15 minutes"
 msgstr "Fokussierten Termin um 15 Minuten verschieben"
 
-#: app/src/ui/window/shortcuts.rs:600
+#: app/src/ui/window/shortcuts.rs:617
 msgid "Change when the focused event ends"
 msgstr "Ende des fokussierten Termins ändern"
 
-#: app/src/ui/window/shortcuts.rs:608
+#: app/src/ui/window/shortcuts.rs:625
 msgid "Change when the focused event starts"
 msgstr "Beginn des fokussierten Termins ändern"
 
-#: app/src/ui/window/shortcuts.rs:616
+#: app/src/ui/window/shortcuts.rs:633
 msgid "Refresh the calendar"
 msgstr "Kalender aktualisieren"
 
-#: app/src/ui/window/shortcuts.rs:626
+#: app/src/ui/window/shortcuts.rs:643
 msgid "Keyboard shortcuts"
 msgstr "Tastenkürzel"
 
-#: app/src/ui/window/shortcuts.rs:631
+#: app/src/ui/window/shortcuts.rs:648
 msgid "Show or hide mailboxes"
 msgstr "Postfächer ein- oder ausblenden"
 
-#: app/src/ui/window/shortcuts.rs:636
+#: app/src/ui/window/shortcuts.rs:653
 msgid "Show or hide the assistant"
 msgstr "Assistenten ein- oder ausblenden"
 
-#: app/src/ui/window/shortcuts.rs:641
+#: app/src/ui/window/shortcuts.rs:658
 msgid "Close window"
 msgstr "Fenster schließen"
+
+#: app/src/ui/window/shortcuts/edit.rs:213
+msgid "This shortcut needs Ctrl or Alt with the key."
+msgstr "Dieses Kürzel braucht Strg oder Alt zusammen mit der Taste."
+
+#: app/src/ui/window/shortcuts/edit.rs:214
+msgid "That key is not available for a shortcut."
+msgstr "Diese Taste ist für ein Kürzel nicht verfügbar."
+
+#: app/src/ui/window/shortcuts/edit.rs:313
+msgid "Single key, not while typing"
+msgstr "Einzeltaste, nicht beim Tippen"
+
+#: app/src/ui/window/shortcuts/edit.rs:314
+msgid "Key combination"
+msgstr "Tastenkombination"
 
 #: app/src/ui/window/smart_trash.rs:56
 msgid "Could not check sent messages: {reason}"
