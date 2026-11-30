@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Choose your own keyboard shortcuts in Preferences, on the new Keyboard page: press a row, press the key you want, and swap it with the shortcut that already has it. Start from Gmail's single-letter keys or Penguin Mail's, and reset everything with one button.
 - Show each message on one line, with the sender, subject, a dimmed preview and the date, by choosing Compact list density in Preferences. Hover the sender to see the address.
 - Let the message list fill the window and open a conversation at full width, with the back button or Escape returning to the list, by choosing Full Window Width for the list layout in Preferences.
 - Mail about a stay, a flight, an order, a train or bus ticket, a rental car, a ride, a table, a ticket, an appointment, a bill or a subscription shows its dates and times in the message list, with a mark beside the subject. Penguin Mail reads the details on your computer, with no network and no assistant.

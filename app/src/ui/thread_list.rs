@@ -949,6 +949,36 @@ impl ThreadList {
         }
     }
 
+    /// The position of the row with the keyboard focus, if it has one.
+    fn focused_position(&self) -> Option<u32> {
+        self.view
+            .focus_child()?
+            .first_child()
+            .and_downcast::<ThreadRow>()?
+            .position()
+    }
+
+    /// Selects the row in focus, which opens it, or keeps the selected
+    /// one. Says whether a row is selected.
+    pub fn open_focused(&self) -> bool {
+        if let Some(position) = self.focused_position() {
+            self.selection.select_item(position, true);
+        }
+        !self.selection.selection().is_empty()
+    }
+
+    /// Adds the row in focus to the selection, or takes it out.
+    pub fn toggle_focused(&self) {
+        let Some(position) = self.focused_position() else {
+            return;
+        };
+        if self.selection.is_selected(position) {
+            self.selection.unselect_item(position);
+        } else {
+            self.selection.select_item(position, false);
+        }
+    }
+
     /// Puts the keyboard focus back on the selected row, once the list is
     /// on screen again after a conversation stacked over it.
     pub fn focus_selected(&self) {

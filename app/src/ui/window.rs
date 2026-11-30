@@ -86,7 +86,7 @@ mod save_contacts;
 mod scheduled;
 mod searching;
 mod senders;
-mod shortcuts;
+pub(crate) mod shortcuts;
 mod smart_trash;
 mod spaces;
 mod storage;
@@ -144,6 +144,8 @@ pub struct MainWindow {
     /// Counts the Online Accounts banner's refreshes, so an older one that
     /// ends late does not show a stale notice.
     goa_banner_reads: Cell<u64>,
+    /// When the first key of a two-key sequence such as G then I came.
+    sequence: Cell<Option<std::time::Instant>>,
     /// The banner `grant_banners` holds for each account that wants one,
     /// so a later rebuild changes only what changed rather than tearing
     /// every banner down and putting it back: a screen reader can be
@@ -1096,6 +1098,7 @@ impl MainWindow {
                 keyring_banner,
                 grant_banners,
                 goa_banner_reads: Cell::new(0),
+                sequence: Cell::new(None),
                 goa_banner,
                 grant_banner_widgets: RefCell::new(HashMap::new()),
                 storage_banner_widgets: RefCell::new(HashMap::new()),
@@ -1992,7 +1995,9 @@ impl MainWindow {
             | Action::Trash
             | Action::Junk
             | Action::ToggleStar
-            | Action::ToggleRead => {
+            | Action::ToggleRead
+            | Action::MarkRead
+            | Action::MarkUnread => {
                 if let Some(button) = press::Button::of(&action) {
                     self.press(view, Press::Button(button));
                 }
@@ -2879,6 +2884,34 @@ impl MainWindow {
         self.show_mailbox(mailbox);
     }
 
+    /// Opens the mailbox a key sequence names: "inbox", "flagged",
+    /// "drafts", "sent" or "all-mail".
+    fn go_to_named(self: &Rc<Self>, name: &str) {
+        use crate::ui::Standard;
+        let wanted = match name {
+            "inbox" => Mailbox::Unified(Standard::Inbox),
+            "flagged" => Mailbox::Unified(Standard::Flagged),
+            "drafts" => Mailbox::Unified(Standard::Drafts),
+            "sent" => Mailbox::Unified(Standard::Sent),
+            "all-mail" => Mailbox::Folder {
+                account_id: None,
+                folder: mailrs_domain::Folder::AllMail,
+            },
+            _ => return,
+        };
+        if let Some(position) = self.sidebar.mailboxes().iter().position(|m| *m == wanted) {
+            self.go_to_mailbox(position + 1);
+        }
+    }
+
+    /// The `o` key: opens the conversation in focus, or the selected one,
+    /// and shows it where the list and the conversation stack.
+    fn open_focused(&self) {
+        if self.list.open_focused() {
+            self.nav.set_show_content(true);
+        }
+    }
+
     /// Replies to or forwards the newest message in `view`.
     pub(super) fn reply(self: &Rc<Self>, view: &ConversationView, kind: ReplyKind) {
         self.reply_to(view, kind, None)
@@ -3724,6 +3757,17 @@ impl MainWindow {
             }
         });
         self.actions.add_action(&go);
+        let go_to = gio::SimpleAction::new("go-to", Some(glib::VariantTy::STRING));
+        let weak = Rc::downgrade(self);
+        go_to.connect_activate(move |_, parameter| {
+            if let (Some(win), Some(name)) =
+                (weak.upgrade(), parameter.and_then(|p| p.get::<String>()))
+            {
+                win.show_space(crate::settings::Space::Mail);
+                win.go_to_named(&name);
+            }
+        });
+        self.actions.add_action(&go_to);
 
         let with_account = |name: &str, run: AccountAction| {
             let action = gio::SimpleAction::new(name, Some(glib::VariantTy::INT64));
@@ -3844,6 +3888,7 @@ impl MainWindow {
             Box::new(|win, account| win.confirm_remove(account)),
         );
 
+        shortcuts::apply(&self.settings());
         self.window.add_controller(shortcuts::main_chords());
 
         let weak = Rc::downgrade(self);
@@ -4546,6 +4591,7 @@ impl MainWindow {
                     self.listing.previews(Vec::new());
                 }
             }
+            Effect::Shortcuts => shortcuts::apply(&settings),
             Effect::MailLayout => {
                 if let Some(room) = self
                     .nav

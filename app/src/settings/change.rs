@@ -15,8 +15,8 @@ use super::mcp::McpServer;
 
 use super::{
     Choice, ColorScheme, ComposeFormat, Feature, ListDensity, ListLayout, MAX_ROUNDS, MIN_ROUNDS,
-    MarkRead, PreviewLines, ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use,
-    WebSearch,
+    MarkRead, PreviewLines, ReadReceipts, RemoteImages, Settings, ShortcutOverride, ShortcutPreset,
+    TextSize, UndoSend, Use, WebSearch,
 };
 
 /// One named change to the preferences.
@@ -29,6 +29,9 @@ pub enum Change {
     RemoteImages(RemoteImages),
     TextSize(TextSize),
     PreviewLines(PreviewLines),
+    ShortcutPreset(ShortcutPreset),
+    /// Every key the person moved, replacing the last list.
+    Shortcuts(Vec<ShortcutOverride>),
     ListDensity(ListDensity),
     ListLayout(ListLayout),
     BoldUnread(bool),
@@ -327,6 +330,8 @@ impl Change {
             Change::RemoteImages(when) => settings.remote_images = when,
             Change::TextSize(size) => settings.text_size = size,
             Change::PreviewLines(lines) => settings.preview_lines = lines,
+            Change::ShortcutPreset(preset) => settings.shortcut_preset = preset,
+            Change::Shortcuts(keys) => settings.shortcuts = keys,
             Change::ListDensity(density) => settings.list_density = density,
             Change::ListLayout(layout) => settings.list_layout = layout,
             Change::BoldUnread(on) => settings.bold_unread = on,
@@ -733,6 +738,9 @@ settable! {
         ComposeFormat => compose_format,
     }
     held_back {
+        // The person's own keys, a list of changes and a set to start from.
+        shortcut_preset,
+        shortcuts,
         account_colors,
         account_names,
         account_order,
@@ -857,6 +865,8 @@ pub enum Effect {
     RowColors,
     /// Preview length and unread weight, without fetching the list again.
     RowAppearance,
+    /// The keys the windows answer to.
+    Shortcuts,
     /// Whether the list and the conversation sit side by side or one at a time.
     MailLayout,
     /// A smart mailbox's conditions, which the one on screen holds a copy of.
@@ -895,12 +905,13 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 19] = [
+    pub const ALL: [Effect; 20] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Accounts,
         Effect::RowColors,
         Effect::RowAppearance,
+        Effect::Shortcuts,
         Effect::MailLayout,
         Effect::SmartMailboxes,
         Effect::Vips,
@@ -993,6 +1004,8 @@ impl Effects {
             remote_images,
             text_size,
             preview_lines,
+            shortcut_preset,
+            shortcuts,
             list_density,
             list_layout,
             bold_unread,
@@ -1175,6 +1188,9 @@ impl Effects {
                         || *show_avatars != before.show_avatars
                         || *show_protection != before.show_protection
                 }
+                Effect::Shortcuts => {
+                    *shortcut_preset != before.shortcut_preset || *shortcuts != before.shortcuts
+                }
                 Effect::MailLayout => *list_layout != before.list_layout,
                 Effect::SmartMailboxes => smart_changed,
                 Effect::Vips => vips_changed,
@@ -1240,6 +1256,39 @@ mod tests {
                 vec![Effect::RowAppearance]
             );
         }
+    }
+
+    #[test]
+    fn shortcut_choices_persist_and_only_move_the_keys() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{Settings, ShortcutOverride, ShortcutPreset};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.shortcut_preset, ShortcutPreset::PenguinMail);
+        assert!(before.shortcuts.is_empty());
+        let moved = ShortcutOverride {
+            action: "win.archive".into(),
+            default: "e".into(),
+            trigger: "y".into(),
+        };
+        for change in [
+            Change::ShortcutPreset(ShortcutPreset::Gmail),
+            Change::Shortcuts(vec![moved.clone()]),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![Effect::Shortcuts]
+            );
+        }
+        let text = toml::to_string(&Settings {
+            shortcuts: vec![moved],
+            ..Settings::default()
+        })
+        .unwrap();
+        assert!(text.contains("[[shortcuts]]") && text.contains("default = \"e\""));
     }
 
     #[test]
@@ -2017,6 +2066,7 @@ mod tests {
         after.ai.provider = AiProvider::Local;
         after.text_size = TextSize::Small;
         after.bold_unread = false;
+        after.shortcut_preset = crate::settings::ShortcutPreset::Gmail;
         after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
@@ -2168,6 +2218,7 @@ mod tests {
             Change::Threading(false),
             Change::PullToRefresh(true),
             Change::BoldUnread(false),
+            Change::ShortcutPreset(crate::settings::ShortcutPreset::Gmail),
             Change::ListLayout(crate::settings::ListLayout::FullWidth),
             Change::AccountName {
                 email: "ann@example.com".into(),

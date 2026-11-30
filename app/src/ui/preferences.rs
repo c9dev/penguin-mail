@@ -4,6 +4,7 @@
 mod accounts;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
+mod keyboard;
 mod shared_mailbox;
 pub(crate) mod space;
 
@@ -103,6 +104,7 @@ pub fn present(
         &calendar_rows(app, &settings),
     ));
     dialog.add(&appearance_page(app, &settings));
+    dialog.add(&keyboard::page(app, &settings));
     let pending = Rc::new(RefCell::new(app.core.sync_config()));
     dialog.add(&sync_page(app, &pending, &narrow));
     dialog.add(&super::assistant_prefs::page(app, &dialog.toasts));

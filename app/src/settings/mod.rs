@@ -34,6 +34,10 @@ pub struct Settings {
     pub remote_images: RemoteImages,
     pub text_size: TextSize,
     pub preview_lines: PreviewLines,
+    /// Which set of single-letter keys the main window answers.
+    pub shortcut_preset: ShortcutPreset,
+    /// The keys the person changed, and only those.
+    pub shortcuts: Vec<ShortcutOverride>,
     /// One line per message, as Gmail draws it, or the two-line rows.
     pub list_density: ListDensity,
     /// Whether the list sits beside the open conversation or takes the
@@ -545,6 +549,8 @@ impl Default for Settings {
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
             preview_lines: PreviewLines::Two,
+            shortcut_preset: ShortcutPreset::PenguinMail,
+            shortcuts: Vec::new(),
             list_density: ListDensity::Comfortable,
             list_layout: ListLayout::Columns,
             bold_unread: true,
@@ -837,6 +843,23 @@ impl Choice for PreviewLines {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+pub enum ShortcutPreset {
+    PenguinMail,
+    Gmail,
+}
+
+impl Choice for ShortcutPreset {
+    const ALL: &'static [Self] = &[Self::PenguinMail, Self::Gmail];
+    fn label(self) -> String {
+        match self {
+            Self::PenguinMail => gettext("Penguin Mail"),
+            Self::Gmail => gettext("Gmail"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum ListDensity {
     Comfortable,
     Compact,
@@ -850,6 +873,15 @@ impl Choice for ListDensity {
             Self::Compact => gettext("Compact"),
         }
     }
+}
+
+/// One key the person moved: the action it runs, the key the table gives
+/// it, and the key it answers to now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShortcutOverride {
+    pub action: String,
+    pub default: String,
+    pub trigger: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
