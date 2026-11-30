@@ -2010,9 +2010,10 @@ impl MainWindow {
                 self.save_all_attachments_from(view, message_id)
             }
             Action::ViewSource { message_id } => self.view_source_of(view, Some(message_id)),
-            Action::Mailto(address) => {
+            Action::Mailto(rest) => {
                 if let Some(app) = self.app.upgrade() {
-                    app.new_message(self.account_in_view(), &address);
+                    let mailto = crate::compose::parse_mailto(&rest);
+                    app.new_mailto(self.account_in_view(), mailto);
                 }
             }
             Action::ShowContact(address) => self.show_contact_from(view, address),

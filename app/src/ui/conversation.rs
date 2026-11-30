@@ -2038,9 +2038,7 @@ impl ConversationView {
                 send,
             });
         } else if let Some(address) = uri.strip_prefix("mailto:") {
-            actions(Action::Mailto(
-                address.split('?').next().unwrap_or(address).to_string(),
-            ));
+            actions(Action::Mailto(address.to_string()));
         } else if uri.starts_with("https://") || uri.starts_with("http://") {
             let window = self.page.root().and_downcast::<gtk::Window>();
             gtk::UriLauncher::new(uri).launch(window.as_ref(), gio::Cancellable::NONE, |_| {});
