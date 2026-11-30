@@ -4721,7 +4721,7 @@ msgstr "링크 복사"
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/preferences/keyboard.rs:157 app/src/ui/rules.rs:536
+#: app/src/ui/preferences/keyboard.rs:160 app/src/ui/rules.rs:536
 #: app/src/ui/rules.rs:725 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
 #: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
@@ -10489,19 +10489,19 @@ msgstr "모든 키 초기화"
 msgid "Press to choose a new key. Now {key}."
 msgstr "눌러서 새 키를 선택하세요. 현재: {key}"
 
-#: app/src/ui/preferences/keyboard.rs:119
+#: app/src/ui/preferences/keyboard.rs:122
 msgid "Restore Default Key"
 msgstr "기본 키로 복원"
 
-#: app/src/ui/preferences/keyboard.rs:123
+#: app/src/ui/preferences/keyboard.rs:126
 msgid "Restore the default key for {action}"
 msgstr "{action}의 기본 키로 복원"
 
-#: app/src/ui/preferences/keyboard.rs:152
+#: app/src/ui/preferences/keyboard.rs:155
 msgid "Press a Key for {action}"
 msgstr "{action}에 사용할 키를 누르세요"
 
-#: app/src/ui/preferences/keyboard.rs:154
+#: app/src/ui/preferences/keyboard.rs:157
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
@@ -10509,15 +10509,15 @@ msgstr ""
 "원하는 키나 조합을 누르세요. Escape는 취소하고 Backspace는 기본값으로 되돌립"
 "니다."
 
-#: app/src/ui/preferences/keyboard.rs:219
+#: app/src/ui/preferences/keyboard.rs:222
 msgid "{key} already runs {action}. Swap the two keys?"
 msgstr "{key}은(는) 이미 {action}에 사용 중입니다. 두 키를 서로 바꿀까요?"
 
-#: app/src/ui/preferences/keyboard.rs:222
+#: app/src/ui/preferences/keyboard.rs:225
 msgid "Swap"
 msgstr "바꾸기"
 
-#: app/src/ui/preferences/keyboard.rs:228
+#: app/src/ui/preferences/keyboard.rs:231
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
 "{key}은(는) 이미 {action}에 사용 중이며, 이 동작은 다른 키로 바꿀 수 없습니"
@@ -12762,35 +12762,35 @@ msgstr "도우미 표시 또는 숨기기"
 msgid "Close window"
 msgstr "창 닫기"
 
-#: app/src/ui/window/shortcuts/edit.rs:213
+#: app/src/ui/window/shortcuts/edit.rs:226
 msgid "This shortcut needs Ctrl or Alt with the key."
 msgstr "이 단축키에는 Ctrl 또는 Alt와 키를 함께 눌러야 합니다."
 
-#: app/src/ui/window/shortcuts/edit.rs:214
+#: app/src/ui/window/shortcuts/edit.rs:227
 msgid "That key is not available for a shortcut."
 msgstr "이 키는 단축키로 사용할 수 없습니다."
 
-#: app/src/ui/window/shortcuts/edit.rs:315
+#: app/src/ui/window/shortcuts/edit.rs:328
 msgid "Single key, not while typing"
 msgstr "한 키, 입력 중에는 사용 안 함"
 
-#: app/src/ui/window/shortcuts/edit.rs:316
+#: app/src/ui/window/shortcuts/edit.rs:329
 msgid "Key combination"
 msgstr "키 조합"
 
-#: app/src/ui/window/shortcuts/edit.rs:330
+#: app/src/ui/window/shortcuts/edit.rs:343
 msgid "Next conversation"
 msgstr "다음 대화"
 
-#: app/src/ui/window/shortcuts/edit.rs:331
+#: app/src/ui/window/shortcuts/edit.rs:344
 msgid "Previous conversation"
 msgstr "이전 대화"
 
-#: app/src/ui/window/shortcuts/edit.rs:332
+#: app/src/ui/window/shortcuts/edit.rs:345
 msgid "Bigger text"
 msgstr "글자 크게"
 
-#: app/src/ui/window/shortcuts/edit.rs:333
+#: app/src/ui/window/shortcuts/edit.rs:346
 msgid "Smaller text"
 msgstr "글자 작게"
 

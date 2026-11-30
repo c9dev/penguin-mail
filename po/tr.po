@@ -4843,7 +4843,7 @@ msgstr "Bağlantıyı Kopyala"
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/preferences/keyboard.rs:157 app/src/ui/rules.rs:536
+#: app/src/ui/preferences/keyboard.rs:160 app/src/ui/rules.rs:536
 #: app/src/ui/rules.rs:725 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
 #: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
@@ -10697,19 +10697,19 @@ msgstr "Tüm Tuşları Sıfırla"
 msgid "Press to choose a new key. Now {key}."
 msgstr "Yeni bir tuş seçmek için basın. Şu an: {key}."
 
-#: app/src/ui/preferences/keyboard.rs:119
+#: app/src/ui/preferences/keyboard.rs:122
 msgid "Restore Default Key"
 msgstr "Varsayılan Tuşa Dön"
 
-#: app/src/ui/preferences/keyboard.rs:123
+#: app/src/ui/preferences/keyboard.rs:126
 msgid "Restore the default key for {action}"
 msgstr "{action} için varsayılan tuşa dön"
 
-#: app/src/ui/preferences/keyboard.rs:152
+#: app/src/ui/preferences/keyboard.rs:155
 msgid "Press a Key for {action}"
 msgstr "{action} için Bir Tuşa Basın"
 
-#: app/src/ui/preferences/keyboard.rs:154
+#: app/src/ui/preferences/keyboard.rs:157
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
@@ -10717,17 +10717,17 @@ msgstr ""
 "İstediğiniz tuşa veya tuş birleşimine basın. Escape iptal eder, Backspace "
 "varsayılanı geri getirir."
 
-#: app/src/ui/preferences/keyboard.rs:219
+#: app/src/ui/preferences/keyboard.rs:222
 msgid "{key} already runs {action}. Swap the two keys?"
 msgstr ""
 "{key} zaten {action} eylemini çalıştırıyor. İki tuş birbiriyle değiştirilsin "
 "mi?"
 
-#: app/src/ui/preferences/keyboard.rs:222
+#: app/src/ui/preferences/keyboard.rs:225
 msgid "Swap"
 msgstr "Değiştir"
 
-#: app/src/ui/preferences/keyboard.rs:228
+#: app/src/ui/preferences/keyboard.rs:231
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
 "{key} zaten {action} eylemini çalıştırıyor ve bu eylem başka bir tuşa "
@@ -13036,35 +13036,35 @@ msgstr "Asistanı göster veya gizle"
 msgid "Close window"
 msgstr "Pencereyi kapat"
 
-#: app/src/ui/window/shortcuts/edit.rs:213
+#: app/src/ui/window/shortcuts/edit.rs:226
 msgid "This shortcut needs Ctrl or Alt with the key."
 msgstr "Bu kısayol, tuşla birlikte Ctrl veya Alt gerektirir."
 
-#: app/src/ui/window/shortcuts/edit.rs:214
+#: app/src/ui/window/shortcuts/edit.rs:227
 msgid "That key is not available for a shortcut."
 msgstr "Bu tuş bir kısayol için kullanılamaz."
 
-#: app/src/ui/window/shortcuts/edit.rs:315
+#: app/src/ui/window/shortcuts/edit.rs:328
 msgid "Single key, not while typing"
 msgstr "Tek tuş, yazarken çalışmaz"
 
-#: app/src/ui/window/shortcuts/edit.rs:316
+#: app/src/ui/window/shortcuts/edit.rs:329
 msgid "Key combination"
 msgstr "Tuş birleşimi"
 
-#: app/src/ui/window/shortcuts/edit.rs:330
+#: app/src/ui/window/shortcuts/edit.rs:343
 msgid "Next conversation"
 msgstr "Sonraki konuşma"
 
-#: app/src/ui/window/shortcuts/edit.rs:331
+#: app/src/ui/window/shortcuts/edit.rs:344
 msgid "Previous conversation"
 msgstr "Önceki konuşma"
 
-#: app/src/ui/window/shortcuts/edit.rs:332
+#: app/src/ui/window/shortcuts/edit.rs:345
 msgid "Bigger text"
 msgstr "Daha büyük metin"
 
-#: app/src/ui/window/shortcuts/edit.rs:333
+#: app/src/ui/window/shortcuts/edit.rs:346
 msgid "Smaller text"
 msgstr "Daha küçük metin"
 

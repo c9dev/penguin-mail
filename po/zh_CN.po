@@ -4613,7 +4613,7 @@ msgstr "复制链接"
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/preferences/keyboard.rs:157 app/src/ui/rules.rs:536
+#: app/src/ui/preferences/keyboard.rs:160 app/src/ui/rules.rs:536
 #: app/src/ui/rules.rs:725 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
 #: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
@@ -10284,33 +10284,33 @@ msgstr "重置所有按键"
 msgid "Press to choose a new key. Now {key}."
 msgstr "点按以选择新按键。当前为 {key}。"
 
-#: app/src/ui/preferences/keyboard.rs:119
+#: app/src/ui/preferences/keyboard.rs:122
 msgid "Restore Default Key"
 msgstr "恢复默认按键"
 
-#: app/src/ui/preferences/keyboard.rs:123
+#: app/src/ui/preferences/keyboard.rs:126
 msgid "Restore the default key for {action}"
 msgstr "恢复“{action}”的默认按键"
 
-#: app/src/ui/preferences/keyboard.rs:152
+#: app/src/ui/preferences/keyboard.rs:155
 msgid "Press a Key for {action}"
 msgstr "请为“{action}”按下一个键"
 
-#: app/src/ui/preferences/keyboard.rs:154
+#: app/src/ui/preferences/keyboard.rs:157
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
 msgstr "请按下想要的按键或组合键。按 Escape 取消，按 Backspace 恢复默认。"
 
-#: app/src/ui/preferences/keyboard.rs:219
+#: app/src/ui/preferences/keyboard.rs:222
 msgid "{key} already runs {action}. Swap the two keys?"
 msgstr "{key} 已用于“{action}”。要互换这两个按键吗？"
 
-#: app/src/ui/preferences/keyboard.rs:222
+#: app/src/ui/preferences/keyboard.rs:225
 msgid "Swap"
 msgstr "互换"
 
-#: app/src/ui/preferences/keyboard.rs:228
+#: app/src/ui/preferences/keyboard.rs:231
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr "{key} 已用于“{action}”，该操作无法改用其他按键。"
 
@@ -12511,35 +12511,35 @@ msgstr "显示或隐藏助手"
 msgid "Close window"
 msgstr "关闭窗口"
 
-#: app/src/ui/window/shortcuts/edit.rs:213
+#: app/src/ui/window/shortcuts/edit.rs:226
 msgid "This shortcut needs Ctrl or Alt with the key."
 msgstr "此快捷键需要将 Ctrl 或 Alt 与按键一起使用。"
 
-#: app/src/ui/window/shortcuts/edit.rs:214
+#: app/src/ui/window/shortcuts/edit.rs:227
 msgid "That key is not available for a shortcut."
 msgstr "该按键不能用作快捷键。"
 
-#: app/src/ui/window/shortcuts/edit.rs:315
+#: app/src/ui/window/shortcuts/edit.rs:328
 msgid "Single key, not while typing"
 msgstr "单个按键，输入文字时无效"
 
-#: app/src/ui/window/shortcuts/edit.rs:316
+#: app/src/ui/window/shortcuts/edit.rs:329
 msgid "Key combination"
 msgstr "组合键"
 
-#: app/src/ui/window/shortcuts/edit.rs:330
+#: app/src/ui/window/shortcuts/edit.rs:343
 msgid "Next conversation"
 msgstr "下一个会话"
 
-#: app/src/ui/window/shortcuts/edit.rs:331
+#: app/src/ui/window/shortcuts/edit.rs:344
 msgid "Previous conversation"
 msgstr "上一个会话"
 
-#: app/src/ui/window/shortcuts/edit.rs:332
+#: app/src/ui/window/shortcuts/edit.rs:345
 msgid "Bigger text"
 msgstr "放大文字"
 
-#: app/src/ui/window/shortcuts/edit.rs:333
+#: app/src/ui/window/shortcuts/edit.rs:346
 msgid "Smaller text"
 msgstr "缩小文字"
 

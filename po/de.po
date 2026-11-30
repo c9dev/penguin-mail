@@ -4988,7 +4988,7 @@ msgstr "Link kopieren"
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
 #: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
-#: app/src/ui/preferences/keyboard.rs:157 app/src/ui/rules.rs:536
+#: app/src/ui/preferences/keyboard.rs:160 app/src/ui/rules.rs:536
 #: app/src/ui/rules.rs:725 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
 #: app/src/ui/switch_jmap.rs:174 app/src/ui/switch_jmap.rs:225
@@ -10928,19 +10928,19 @@ msgstr "Alle Tasten zurücksetzen"
 msgid "Press to choose a new key. Now {key}."
 msgstr "Drücken, um eine neue Taste zu wählen. Jetzt: {key}."
 
-#: app/src/ui/preferences/keyboard.rs:119
+#: app/src/ui/preferences/keyboard.rs:122
 msgid "Restore Default Key"
 msgstr "Standardtaste wiederherstellen"
 
-#: app/src/ui/preferences/keyboard.rs:123
+#: app/src/ui/preferences/keyboard.rs:126
 msgid "Restore the default key for {action}"
 msgstr "Standardtaste für {action} wiederherstellen"
 
-#: app/src/ui/preferences/keyboard.rs:152
+#: app/src/ui/preferences/keyboard.rs:155
 msgid "Press a Key for {action}"
 msgstr "Taste für „{action}“ drücken"
 
-#: app/src/ui/preferences/keyboard.rs:154
+#: app/src/ui/preferences/keyboard.rs:157
 msgid ""
 "Press the key or combination you want. Escape cancels and Backspace restores "
 "the default."
@@ -10948,15 +10948,15 @@ msgstr ""
 "Drücken Sie die gewünschte Taste oder Tastenkombination. Esc bricht ab, die "
 "Rücktaste stellt den Standard wieder her."
 
-#: app/src/ui/preferences/keyboard.rs:219
+#: app/src/ui/preferences/keyboard.rs:222
 msgid "{key} already runs {action}. Swap the two keys?"
 msgstr "{key} gehört schon zu „{action}“. Die beiden Tasten tauschen?"
 
-#: app/src/ui/preferences/keyboard.rs:222
+#: app/src/ui/preferences/keyboard.rs:225
 msgid "Swap"
 msgstr "Tauschen"
 
-#: app/src/ui/preferences/keyboard.rs:228
+#: app/src/ui/preferences/keyboard.rs:231
 msgid "{key} already runs {action}, which cannot take another key."
 msgstr ""
 "{key} gehört schon zu „{action}“, das keine andere Taste annehmen kann."
@@ -13291,35 +13291,35 @@ msgstr "Assistenten ein- oder ausblenden"
 msgid "Close window"
 msgstr "Fenster schließen"
 
-#: app/src/ui/window/shortcuts/edit.rs:213
+#: app/src/ui/window/shortcuts/edit.rs:226
 msgid "This shortcut needs Ctrl or Alt with the key."
 msgstr "Dieses Kürzel braucht Strg oder Alt zusammen mit der Taste."
 
-#: app/src/ui/window/shortcuts/edit.rs:214
+#: app/src/ui/window/shortcuts/edit.rs:227
 msgid "That key is not available for a shortcut."
 msgstr "Diese Taste ist für ein Kürzel nicht verfügbar."
 
-#: app/src/ui/window/shortcuts/edit.rs:315
+#: app/src/ui/window/shortcuts/edit.rs:328
 msgid "Single key, not while typing"
 msgstr "Einzeltaste, nicht beim Tippen"
 
-#: app/src/ui/window/shortcuts/edit.rs:316
+#: app/src/ui/window/shortcuts/edit.rs:329
 msgid "Key combination"
 msgstr "Tastenkombination"
 
-#: app/src/ui/window/shortcuts/edit.rs:330
+#: app/src/ui/window/shortcuts/edit.rs:343
 msgid "Next conversation"
 msgstr "Nächste Unterhaltung"
 
-#: app/src/ui/window/shortcuts/edit.rs:331
+#: app/src/ui/window/shortcuts/edit.rs:344
 msgid "Previous conversation"
 msgstr "Vorherige Unterhaltung"
 
-#: app/src/ui/window/shortcuts/edit.rs:332
+#: app/src/ui/window/shortcuts/edit.rs:345
 msgid "Bigger text"
 msgstr "Größerer Text"
 
-#: app/src/ui/window/shortcuts/edit.rs:333
+#: app/src/ui/window/shortcuts/edit.rs:346
 msgid "Smaller text"
 msgstr "Kleinerer Text"
 

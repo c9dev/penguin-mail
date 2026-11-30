@@ -190,11 +190,24 @@ impl Chord {
 
     /// What a row shows: "Ctrl+Shift+N", "E", "#".
     pub(crate) fn label(&self) -> String {
-        let trigger = crate::ui::primary_accelerator(&self.trigger());
-        match gtk::accelerator_parse(&trigger) {
-            Some((key, modifiers)) => gtk::accelerator_get_label(key, modifiers).to_string(),
-            None => self.trigger(),
-        }
+        let key = match gdk::Key::from_name(&self.name).and_then(|k| k.to_unicode()) {
+            Some(c) if !c.is_control() => c.to_uppercase().collect(),
+            _ => self.name.clone(),
+        };
+        format!(
+            "{}{}{}{key}",
+            if self.primary {
+                if cfg!(target_os = "macos") {
+                    "\u{2318}"
+                } else {
+                    "Ctrl+"
+                }
+            } else {
+                ""
+            },
+            if self.shift { "Shift+" } else { "" },
+            if self.alt { "Alt+" } else { "" },
+        )
     }
 }
 
@@ -634,15 +647,24 @@ mod tests {
 
     #[test]
     fn the_same_action_on_two_keys_is_no_collision() {
-        let archive = slot("win.archive", "e");
-        let planned = plan(
-            ShortcutPreset::PenguinMail,
-            &[],
-            archive,
-            &chord("<Primary><Alt>a"),
-        )
-        .unwrap();
-        assert!(matches!(planned, Plan::Set(_)), "{planned:?}");
+        let map = Keymap::of(ShortcutPreset::PenguinMail, &[]);
+        let find = |action: &str, default: &str| {
+            keys()
+                .find(|k| k.action == action && k.trigger == default)
+                .unwrap()
+        };
+        let taken = chord("<Primary><Alt>a");
+        assert!(holders(&map, find("win.archive", "e"), &taken).is_empty());
+        assert_eq!(holders(&map, find("win.reply", "r"), &taken).len(), 1);
+    }
+
+    #[test]
+    fn a_key_reads_the_way_a_person_says_it() {
+        assert_eq!(chord("<Primary><Shift>n").label(), "Ctrl+Shift+N");
+        assert_eq!(chord("e").label(), "E");
+        assert_eq!(chord("numbersign").label(), "#");
+        assert_eq!(chord("<Primary><Alt>f").label(), "Ctrl+Alt+F");
+        assert_eq!(chord("Delete").label(), "Delete");
     }
 
     #[test]
