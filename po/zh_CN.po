@@ -3996,7 +3996,7 @@ msgstr "规则"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "在此电脑上，Penguin Mail 打开时"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "在服务器上"
 
@@ -11066,39 +11066,39 @@ msgstr "排序邮件"
 msgid "This list can't be sorted"
 msgstr "无法对此列表排序"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:421
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:421
 msgid "Muted"
 msgstr "已静音"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "邀请"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "未读邀请，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "未读，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "邀请，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:479
 msgid "Unknown sender"
 msgstr "未知发件人"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:567
 msgid "On the server, {lines}"
 msgstr "在服务器上，{lines}"
 
@@ -12685,6 +12685,135 @@ msgstr "此发行版本未以 Penguin Mail 的密钥签名，因此 Penguin Mail
 msgid ""
 "Checking the release's signature needs gpgv or gpg, and neither is installed."
 msgstr "验证发行版本签名需要 gpgv 或 gpg，但两者都未安装。"
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "住宿"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "航班"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "行程"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "租车"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "用车"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "订座"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "门票"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "预约"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "账单"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "订阅"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "一次性验证码"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "登录提醒"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "账户链接"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "截止日期"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%Y 年 %b %-d 日（周%a）"
+
+#: client/src/booking_words.rs:84
+msgid "%a %-d"
+msgstr "%-d 日（周%a）"
+
+#: client/src/booking_words.rs:89
+msgid "{from} to {to}"
+msgstr "{from}至{to}"
+
+#: client/src/booking_words.rs:109
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count} 晚"
+
+#: client/src/booking_words.rs:142
+msgid "back {day}"
+msgstr "返程 {day}"
+
+#: client/src/booking_words.rs:157
+msgid "Delivered"
+msgstr "已送达"
+
+#: client/src/booking_words.rs:160
+msgid "today"
+msgstr "今天"
+
+#: client/src/booking_words.rs:161
+msgid "tomorrow"
+msgstr "明天"
+
+#: client/src/booking_words.rs:166
+msgid "by {time}"
+msgstr "{time}前"
+
+#: client/src/booking_words.rs:167
+msgid "Arrives {when}"
+msgstr "{when}到达"
+
+#: client/src/booking_words.rs:181
+msgid "Order #{number}"
+msgstr "订单 #{number}"
+
+#: client/src/booking_words.rs:196 client/src/booking_words.rs:218
+msgid "Due {date}"
+msgstr "截止 {date}"
+
+#: client/src/booking_words.rs:209
+msgid "Paid"
+msgstr "已支付"
+
+#: client/src/booking_words.rs:213
+msgid "{amount} due {date}"
+msgstr "{amount}，{date}到期"
+
+#: client/src/booking_words.rs:227
+msgid "Code {code}"
+msgstr "验证码 {code}"
+
+#: client/src/booking_words.rs:232
+msgid "New sign-in"
+msgstr "新登录"
+
+#: client/src/booking_words.rs:239
+msgid "Cancelled"
+msgstr "已取消"
+
+#: client/src/booking_words.rs:248
+msgid "{kind}, {facts}"
+msgstr "{kind}，{facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"

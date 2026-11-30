@@ -4216,7 +4216,7 @@ msgstr "Kurallar"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Bu bilgisayarda, Penguin Mail açıkken"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:146
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:152
 msgid "On the server"
 msgstr "Sunucuda"
 
@@ -11508,39 +11508,39 @@ msgstr "İletileri Sırala"
 msgid "This list can't be sorted"
 msgstr "Bu liste sıralanamaz"
 
-#: app/src/ui/thread_row.rs:102
+#: app/src/ui/thread_row.rs:108
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:127 app/src/ui/window.rs:421
+#: app/src/ui/thread_row.rs:133 app/src/ui/window.rs:421
 msgid "Muted"
 msgstr "Sessize alınmış"
 
-#: app/src/ui/thread_row.rs:165
+#: app/src/ui/thread_row.rs:171
 msgid "Invitation"
 msgstr "Davet"
 
-#: app/src/ui/thread_row.rs:324
+#: app/src/ui/thread_row.rs:339
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Okunmamış davet, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:325
+#: app/src/ui/thread_row.rs:340
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Okunmamış, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:326
+#: app/src/ui/thread_row.rs:341
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Davet, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:327
+#: app/src/ui/thread_row.rs:342
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:447
+#: app/src/ui/thread_row.rs:479
 msgid "Unknown sender"
 msgstr "Bilinmeyen gönderen"
 
-#: app/src/ui/thread_row.rs:525
+#: app/src/ui/thread_row.rs:567
 msgid "On the server, {lines}"
 msgstr "Sunucuda, {lines}"
 
@@ -13215,6 +13215,136 @@ msgid ""
 msgstr ""
 "Sürümün imzasını doğrulamak için gpgv veya gpg gerekiyor, ancak ikisi de "
 "kurulu değil."
+
+#: client/src/booking_words.rs:28
+msgid "Stay"
+msgstr "Konaklama"
+
+#: client/src/booking_words.rs:29
+msgid "Flight"
+msgstr "Uçuş"
+
+#: client/src/booking_words.rs:31
+msgid "Journey"
+msgstr "Yolculuk"
+
+#: client/src/booking_words.rs:32
+msgid "Rental car"
+msgstr "Kiralık araç"
+
+#: client/src/booking_words.rs:33
+msgid "Ride"
+msgstr "Araç yolculuğu"
+
+#: client/src/booking_words.rs:34
+msgid "Table"
+msgstr "Masa"
+
+#: client/src/booking_words.rs:35
+msgid "Ticket"
+msgstr "Bilet"
+
+#: client/src/booking_words.rs:36
+msgid "Appointment"
+msgstr "Randevu"
+
+#: client/src/booking_words.rs:37
+msgid "Bill"
+msgstr "Fatura"
+
+#: client/src/booking_words.rs:38
+msgid "Subscription"
+msgstr "Abonelik"
+
+#: client/src/booking_words.rs:39
+msgid "One-time code"
+msgstr "Tek kullanımlık kod"
+
+#: client/src/booking_words.rs:40
+msgid "Sign-in alert"
+msgstr "Oturum açma uyarısı"
+
+#: client/src/booking_words.rs:41
+msgid "Account link"
+msgstr "Hesap bağlantısı"
+
+#: client/src/booking_words.rs:42
+msgid "Deadline"
+msgstr "Son tarih"
+
+#: client/src/booking_words.rs:54
+msgid "%a %-d %b %Y"
+msgstr "%a, %-d %b %Y"
+
+#: client/src/booking_words.rs:84
+msgid "%a %-d"
+msgstr "%-d %a"
+
+#: client/src/booking_words.rs:89
+msgid "{from} to {to}"
+msgstr "{from} ile {to} arası"
+
+#: client/src/booking_words.rs:109
+msgid "{count} night"
+msgid_plural "{count} nights"
+msgstr[0] "{count} gece"
+msgstr[1] "{count} gece"
+
+#: client/src/booking_words.rs:142
+msgid "back {day}"
+msgstr "dönüş {day}"
+
+#: client/src/booking_words.rs:157
+msgid "Delivered"
+msgstr "Teslim edildi"
+
+#: client/src/booking_words.rs:160
+msgid "today"
+msgstr "bugün"
+
+#: client/src/booking_words.rs:161
+msgid "tomorrow"
+msgstr "yarın"
+
+#: client/src/booking_words.rs:166
+msgid "by {time}"
+msgstr "{time} öncesi"
+
+#: client/src/booking_words.rs:167
+msgid "Arrives {when}"
+msgstr "Varış {when}"
+
+#: client/src/booking_words.rs:181
+msgid "Order #{number}"
+msgstr "Sipariş no. {number}"
+
+#: client/src/booking_words.rs:196 client/src/booking_words.rs:218
+msgid "Due {date}"
+msgstr "Son ödeme {date}"
+
+#: client/src/booking_words.rs:209
+msgid "Paid"
+msgstr "Ödendi"
+
+#: client/src/booking_words.rs:213
+msgid "{amount} due {date}"
+msgstr "{amount}, son ödeme {date}"
+
+#: client/src/booking_words.rs:227
+msgid "Code {code}"
+msgstr "Kod {code}"
+
+#: client/src/booking_words.rs:232
+msgid "New sign-in"
+msgstr "Yeni oturum açma"
+
+#: client/src/booking_words.rs:239
+msgid "Cancelled"
+msgstr "İptal edildi"
+
+#: client/src/booking_words.rs:248
+msgid "{kind}, {facts}"
+msgstr "{kind}, {facts}"
 
 #: client/src/calendar_words.rs:77
 msgid "{date} · {start}–{end}"
