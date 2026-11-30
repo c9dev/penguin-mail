@@ -872,6 +872,12 @@ impl Recipients {
                 field.commit();
             }
             field.announce();
+            // A typed address grows the entry, which wraps to a line of its
+            // own when it no longer fits beside the chips, so its start is
+            // not scrolled out of view in a 90 px box.
+            let chars = (entry.text().chars().count() as i32).clamp(8, 40);
+            entry.set_width_chars(chars);
+            entry.set_max_width_chars(chars);
         });
 
         let keys = gtk::EventControllerKey::new();
