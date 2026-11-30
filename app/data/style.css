@@ -2427,3 +2427,9 @@ button.cts-btn:focus-visible { outline: 2px solid #1c1c21; outline-offset: 2px; 
 .app-dark .cts-rows > row:selected .cts-chip-more { background: #4c4c54; }
 button.cts-nav:active { background: alpha(black, 0.12); }
 .app-dark button.cts-nav:active { background: alpha(white, 0.14); }
+
+/* A shortcut's current key on the Keyboard page of Preferences. */
+.keycap {
+  padding: 2px 8px; border-radius: 6px; font-feature-settings: "tnum";
+  background-color: alpha(currentColor, 0.08);
+}

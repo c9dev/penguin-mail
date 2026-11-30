@@ -2,6 +2,7 @@
 //! when the dialog closes, so the engine restarts once.
 
 mod accounts;
+mod keyboard;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
 mod shared_mailbox;
@@ -103,6 +104,7 @@ pub fn present(
         &calendar_rows(app, &settings),
     ));
     dialog.add(&appearance_page(app, &settings));
+    dialog.add(&keyboard::page(app, &settings));
     let pending = Rc::new(RefCell::new(app.core.sync_config()));
     dialog.add(&sync_page(app, &pending, &narrow));
     dialog.add(&super::assistant_prefs::page(app, &dialog.toasts));

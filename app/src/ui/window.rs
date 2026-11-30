@@ -85,7 +85,7 @@ mod save_contacts;
 mod scheduled;
 mod searching;
 mod senders;
-mod shortcuts;
+pub(crate) mod shortcuts;
 mod smart_trash;
 mod spaces;
 mod storage;
@@ -3808,6 +3808,7 @@ impl MainWindow {
             Box::new(|win, account| win.confirm_remove(account)),
         );
 
+        shortcuts::apply(&self.settings());
         self.window.add_controller(shortcuts::main_chords());
 
         let weak = Rc::downgrade(self);
@@ -4499,6 +4500,7 @@ impl MainWindow {
                     self.listing.previews(Vec::new());
                 }
             }
+            Effect::Shortcuts => shortcuts::apply(&settings),
             Effect::RowColors => {
                 // Rows carry account colours, which come with the accounts
                 // read that Effect::Accounts started just before.

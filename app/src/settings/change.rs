@@ -15,6 +15,7 @@ use super::mcp::McpServer;
 
 use super::{
     Choice, ColorScheme, ComposeFormat, Feature, MAX_ROUNDS, MIN_ROUNDS, MarkRead, PreviewLines,
+    ShortcutOverride, ShortcutPreset,
     ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use, WebSearch,
 };
 
@@ -28,6 +29,9 @@ pub enum Change {
     RemoteImages(RemoteImages),
     TextSize(TextSize),
     PreviewLines(PreviewLines),
+    ShortcutPreset(ShortcutPreset),
+    /// Every key the person moved, replacing the last list.
+    Shortcuts(Vec<ShortcutOverride>),
     BoldUnread(bool),
     BoldSenders(bool),
     ShowAvatars(bool),
@@ -323,6 +327,8 @@ impl Change {
             Change::RemoteImages(when) => settings.remote_images = when,
             Change::TextSize(size) => settings.text_size = size,
             Change::PreviewLines(lines) => settings.preview_lines = lines,
+            Change::ShortcutPreset(preset) => settings.shortcut_preset = preset,
+            Change::Shortcuts(keys) => settings.shortcuts = keys,
             Change::BoldUnread(on) => settings.bold_unread = on,
             Change::BoldSenders(on) => settings.bold_senders = on,
             Change::ShowAvatars(on) => settings.show_avatars = on,
@@ -723,6 +729,9 @@ settable! {
         ComposeFormat => compose_format,
     }
     held_back {
+        // The person's own keys, a list of changes and a set to start from.
+        shortcut_preset,
+        shortcuts,
         account_colors,
         account_names,
         account_order,
@@ -847,6 +856,8 @@ pub enum Effect {
     RowColors,
     /// Preview length and unread weight, without fetching the list again.
     RowAppearance,
+    /// The keys the windows answer to.
+    Shortcuts,
     /// A smart mailbox's conditions, which the one on screen holds a copy of.
     SmartMailboxes,
     /// Who counts as a VIP, which the open conversation marks.
@@ -883,12 +894,13 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 18] = [
+    pub const ALL: [Effect; 19] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Accounts,
         Effect::RowColors,
         Effect::RowAppearance,
+        Effect::Shortcuts,
         Effect::SmartMailboxes,
         Effect::Vips,
         Effect::FollowUps,
@@ -980,6 +992,8 @@ impl Effects {
             remote_images,
             text_size,
             preview_lines,
+            shortcut_preset,
+            shortcuts,
             bold_unread,
             bold_senders,
             show_avatars,
@@ -1156,6 +1170,9 @@ impl Effects {
                         || *bold_unread != before.bold_unread
                         || *bold_senders != before.bold_senders
                         || *show_avatars != before.show_avatars
+                }
+                Effect::Shortcuts => {
+                    *shortcut_preset != before.shortcut_preset || *shortcuts != before.shortcuts
                 }
                 Effect::SmartMailboxes => smart_changed,
                 Effect::Vips => vips_changed,

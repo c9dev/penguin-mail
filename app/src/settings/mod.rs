@@ -34,6 +34,10 @@ pub struct Settings {
     pub remote_images: RemoteImages,
     pub text_size: TextSize,
     pub preview_lines: PreviewLines,
+    /// Which set of single-letter keys the main window answers.
+    pub shortcut_preset: ShortcutPreset,
+    /// The keys the person changed, and only those.
+    pub shortcuts: Vec<ShortcutOverride>,
     pub bold_unread: bool,
     pub bold_senders: bool,
     pub show_avatars: bool,
@@ -538,6 +542,8 @@ impl Default for Settings {
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
             preview_lines: PreviewLines::Two,
+            shortcut_preset: ShortcutPreset::PenguinMail,
+            shortcuts: Vec::new(),
             bold_unread: true,
             bold_senders: false,
             show_avatars: true,
@@ -823,6 +829,32 @@ impl Choice for PreviewLines {
             Self::Two => gettext("2 Lines"),
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ShortcutPreset {
+    PenguinMail,
+    Gmail,
+}
+
+impl Choice for ShortcutPreset {
+    const ALL: &'static [Self] = &[Self::PenguinMail, Self::Gmail];
+    fn label(self) -> String {
+        match self {
+            Self::PenguinMail => gettext("Penguin Mail"),
+            Self::Gmail => gettext("Gmail"),
+        }
+    }
+}
+
+/// One key the person moved: the action it runs, the key the table gives
+/// it, and the key it answers to now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShortcutOverride {
+    pub action: String,
+    pub default: String,
+    pub trigger: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

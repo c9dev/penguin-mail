@@ -9,12 +9,15 @@
 //! conversation and a separate window for the conversation it shows, so
 //! the two windows run the same code for the same name.
 
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::Category;
 use mailrs_domain::translate::gettext;
+
+pub(crate) mod edit;
 
 use super::MainWindow;
 use crate::compose::ReplyKind;
@@ -179,7 +182,20 @@ impl Key {
     /// Control elsewhere, names the one modifier a letter may carry, and
     /// then no other: Ctrl+Shift+A is not Ctrl+A.
     pub(super) fn pressed(&self, pressed: gdk::Key, modifiers: gdk::ModifierType) -> bool {
-        let (primary, name) = strip(self.trigger, "<Primary>");
+        self.pressed_as(&self.trigger_now(), pressed, modifiers)
+    }
+
+    /// The trigger this key answers to now, which a change in Preferences
+    /// may have moved off the table's.
+    pub(super) fn trigger_now(&self) -> std::borrow::Cow<'static, str> {
+        edit::KEYMAP
+            .read()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .trigger(self)
+    }
+
+    fn pressed_as(&self, trigger: &str, pressed: gdk::Key, modifiers: gdk::ModifierType) -> bool {
+        let (primary, name) = strip(trigger, "<Primary>");
         let (shift, name) = strip(name, "<Shift>");
         let Some(wanted) = gdk::Key::from_name(name) else {
             return false;
@@ -271,12 +287,13 @@ impl Shortcut {
                 .iter()
                 .all(|k| k.argument.is_some() && k.action == first.action)
         {
-            return format!("{}...{}", first.trigger, last.trigger);
+            return format!("{}...{}", first.trigger_now(), last.trigger_now());
         }
-        let mut triggers: Vec<&str> = Vec::new();
+        let mut triggers: Vec<String> = Vec::new();
         for key in shown {
-            if !triggers.contains(&key.trigger) {
-                triggers.push(key.trigger);
+            let trigger = key.trigger_now().into_owned();
+            if !triggers.contains(&trigger) {
+                triggers.push(trigger);
             }
         }
         triggers.join(" ")
@@ -661,6 +678,16 @@ pub(super) fn letter_for(pressed: gdk::Key, modifiers: gdk::ModifierType) -> Opt
     keys().find(|key| key.letter && key.pressed(pressed, modifiers))
 }
 
+/// [`letter_for`] under `map`, whatever the windows answer to now.
+#[cfg(test)]
+fn letter_in(
+    map: &edit::Keymap,
+    pressed: gdk::Key,
+    modifiers: gdk::ModifierType,
+) -> Option<&'static Key> {
+    keys().find(|key| key.letter && key.pressed_as(&map.trigger(key), pressed, modifiers))
+}
+
 /// What a key on the calendar page asks the calendar to do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum CalendarKey {
@@ -774,12 +801,17 @@ pub(super) fn route(space: Space, name: &str) -> Route {
     }
 }
 
-/// A controller holding every chord that works in `window`.
-fn chords(window: Place) -> gtk::ShortcutController {
-    let controller = gtk::ShortcutController::new();
+thread_local! {
+    /// The chord controllers of the windows that are open, which a change
+    /// of keys fills again.
+    static CHORDS: RefCell<Vec<(Place, glib::WeakRef<gtk::ShortcutController>)>> =
+        const { RefCell::new(Vec::new()) };
+}
+
+fn fill_chords(controller: &gtk::ShortcutController, window: Place) {
     for key in keys().filter(|k| !k.letter && k.place.reaches(window)) {
         let shortcut = gtk::Shortcut::new(
-            crate::ui::primary_trigger(key.trigger),
+            crate::ui::primary_trigger(&key.trigger_now()),
             Some(gtk::NamedAction::new(key.action)),
         );
         if let Some(argument) = key.argument {
@@ -787,7 +819,36 @@ fn chords(window: Place) -> gtk::ShortcutController {
         }
         controller.add_shortcut(shortcut);
     }
+}
+
+/// A controller holding every chord that works in `window`.
+fn chords(window: Place) -> gtk::ShortcutController {
+    let controller = gtk::ShortcutController::new();
+    fill_chords(&controller, window);
+    CHORDS.with_borrow_mut(|open| {
+        open.retain(|(_, weak)| weak.upgrade().is_some());
+        open.push((window, controller.downgrade()));
+    });
     controller
+}
+
+/// Puts the keys in `settings` into effect, in every window that is open.
+pub(crate) fn apply(settings: &crate::settings::Settings) {
+    edit::apply(settings);
+    let open: Vec<_> = CHORDS.with_borrow(|open| {
+        open.iter()
+            .filter_map(|(place, weak)| Some((*place, weak.upgrade()?)))
+            .collect()
+    });
+    for (window, controller) in open {
+        let old: Vec<gtk::Shortcut> = (0..controller.n_items())
+            .filter_map(|i| controller.item(i).and_downcast())
+            .collect();
+        for shortcut in old {
+            controller.remove_shortcut(&shortcut);
+        }
+        fill_chords(&controller, window);
+    }
 }
 
 /// The chords of the main window. They work wherever its focus is.
@@ -1447,6 +1508,32 @@ mod tests {
             };
             assert_eq!(route(Space::Contacts, name), expected, "{name}");
         }
+    }
+
+    #[test]
+    fn an_edited_letter_fires_its_action_and_the_old_one_stops() {
+        use crate::settings::{ShortcutOverride, ShortcutPreset};
+        let map = edit::Keymap::of(
+            ShortcutPreset::PenguinMail,
+            &[ShortcutOverride {
+                action: "win.archive".into(),
+                default: "e".into(),
+                trigger: "y".into(),
+            }],
+        );
+        let none = gdk::ModifierType::empty();
+        let action = |key| letter_in(&map, key, none).map(|k| k.action);
+        assert_eq!(action(gdk::Key::y), Some("win.archive"));
+        assert_eq!(action(gdk::Key::e), None);
+        assert_eq!(action(gdk::Key::r), Some("win.reply"));
+        let gmail = edit::Keymap::of(ShortcutPreset::Gmail, &[]);
+        let action = |key, modifiers| letter_in(&gmail, key, modifiers).map(|k| k.action);
+        assert_eq!(action(gdk::Key::m, none), Some("win.mute"));
+        assert_eq!(
+            action(gdk::Key::U, gdk::ModifierType::SHIFT_MASK),
+            Some("win.toggle-read")
+        );
+        assert_eq!(action(gdk::Key::u, none), None);
     }
 
     #[test]
