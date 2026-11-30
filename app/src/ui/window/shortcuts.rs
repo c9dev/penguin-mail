@@ -1704,11 +1704,19 @@ mod tests {
         let gmail = edit::Keymap::of(ShortcutPreset::Gmail, &[]);
         let action = |key, modifiers| letter_in(&gmail, key, modifiers).map(|k| k.action);
         assert_eq!(action(gdk::Key::m, none), Some("win.mute"));
+        let shift = gdk::ModifierType::SHIFT_MASK;
+        assert_eq!(action(gdk::Key::U, shift), Some("win.mark-unread"));
+        assert_eq!(action(gdk::Key::I, shift), Some("win.mark-read"));
+        assert_eq!(action(gdk::Key::u, none), Some("win.back-to-list"));
+        assert_eq!(action(gdk::Key::o, none), Some("win.open-focused"));
+        assert_eq!(action(gdk::Key::x, none), Some("win.select-focused"));
+        // The default set has none of them.
+        let default = edit::Keymap::of(ShortcutPreset::PenguinMail, &[]);
+        assert_eq!(letter_in(&default, gdk::Key::x, none), None);
         assert_eq!(
-            action(gdk::Key::U, gdk::ModifierType::SHIFT_MASK),
+            letter_in(&default, gdk::Key::u, none).map(|k| k.action),
             Some("win.toggle-read")
         );
-        assert_eq!(action(gdk::Key::u, none), None);
     }
 
     #[test]
