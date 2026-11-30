@@ -390,6 +390,8 @@ mod title_row {
                     if room >= 0 {
                         self.fit_lines(&title, room);
                     }
+                    // A label cannot be measured narrower than its ellipsis.
+                    let room = room.max(title.measure(gtk::Orientation::Horizontal, -1).0);
                     let (title_min, title_nat, _, _) = title.measure(orientation, room);
                     let clock_height = clock.map_or(0, |c| c.measure(orientation, -1).1);
                     (
@@ -414,7 +416,9 @@ mod title_row {
                 && super::beside_title(width, clock_width, title_width) == TimeShown::Start;
             let room = self.room(width, clock_width, title_width);
             self.fit_lines(&title, room);
-            title.allocate(room, height, baseline, None);
+            // A lane narrower than the ellipsis lets the label overhang.
+            let least = title.measure(gtk::Orientation::Horizontal, -1).0;
+            title.allocate(room.max(least), height, baseline, None);
             if let Some(clock) = clock {
                 clock.set_child_visible(beside);
                 if beside {

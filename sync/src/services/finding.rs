@@ -368,6 +368,98 @@ pub async fn use_typed<P: ServiceProbe>(
     Ok(found)
 }
 
+/// The login a typed server is checked and kept with.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Picked {
+    pub user: String,
+    pub password: String,
+    /// The server has a login of its own: its password goes to the
+    /// keyring beside the account's.
+    pub separate: bool,
+}
+
+/// Which login a typed server takes. Both fields empty keeps the
+/// account's login. A user name alone keeps the password already kept for
+/// that user on this server, or the account's when the user is the
+/// account's own. A password alone is a new password for the account's
+/// user name. `kept` is the typed row's user name and the password kept
+/// for it.
+pub fn pick_login(
+    account: (&str, &str),
+    typed: (&str, &str),
+    kept: Option<(&str, &str)>,
+) -> Result<Picked, BackendError> {
+    let (user, password) = (typed.0.trim(), typed.1);
+    let own = |user: &str, password: &str, separate| Picked {
+        user: user.to_string(),
+        password: password.to_string(),
+        separate,
+    };
+    match (user.is_empty(), password.is_empty()) {
+        (true, true) => Ok(own(account.0, account.1, false)),
+        (true, false) => Ok(own(account.0, password, true)),
+        (false, false) => Ok(own(user, password, true)),
+        (false, true) => match kept {
+            Some((kept_user, kept_password)) if kept_user == user => {
+                Ok(own(user, kept_password, true))
+            }
+            _ if user == account.0 => Ok(own(account.0, account.1, false)),
+            _ => Err(BackendError::Refused(mailrs_domain::translate::gettext(
+                "Enter the password for that user name.",
+            ))),
+        },
+    }
+}
+
+/// A URL the person typed for `kind`, with the login they typed beside it
+/// (empty for the account's), checked, then kept. A login of its own keeps
+/// its password in the keyring only after the server took it, and an
+/// account login clears any password kept before, so the row and the
+/// keyring never disagree.
+#[allow(clippy::too_many_arguments)]
+pub async fn use_typed_login<P: ServiceProbe, S: crate::passwords::PasswordStore + 'static>(
+    probe: &P,
+    db: &Db,
+    passwords: std::sync::Arc<S>,
+    account_id: AccountId,
+    kind: ServiceKind,
+    url: &str,
+    account: (&str, &str),
+    typed_login: (&str, &str),
+) -> Result<FoundService, SyncError> {
+    let url = https_url(url).ok_or_else(|| BackendError::Refused(https_only()))?;
+    let held = db.read(move |c| services::load(c, account_id)).await?;
+    let row = held
+        .into_iter()
+        .find(|h| h.kind == kind && h.source == "typed");
+    let kept_password = match &row {
+        Some(_) => {
+            let store = std::sync::Arc::clone(&passwords);
+            tokio::task::spawn_blocking(move || store.load_dav(account_id, kind))
+                .await
+                .map_err(|err| BackendError::Refused(err.to_string()))??
+        }
+        None => None,
+    };
+    let kept = row
+        .as_ref()
+        .zip(kept_password.as_deref())
+        .map(|(row, password)| (row.user_name.as_str(), password));
+    let login = pick_login(account, typed_login, kept)?;
+    let found = typed(probe, kind, url, &login.user, &login.password).await?;
+    let (store, password) = (passwords, login.password);
+    tokio::task::spawn_blocking(move || match login.separate {
+        true => store.save_dav(account_id, kind, &password),
+        false => store.delete_dav(account_id, kind),
+    })
+    .await
+    .map_err(|err| BackendError::Refused(err.to_string()))??;
+    let kept = found.clone();
+    db.write(move |c| services::save(c, account_id, &kept))
+        .await?;
+    Ok(found)
+}
+
 /// What an address under any scheme but HTTPS is refused with.
 pub(crate) fn https_only() -> String {
     mailrs_domain::translate::gettext(

@@ -2257,6 +2257,7 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
             .map(|a| a.email.clone())
             .unwrap_or_default(),
         invitation: false,
+        booking: None,
         protection: None,
         scheduled: false,
         held: false,

@@ -1028,6 +1028,11 @@ fn count(conn: &Connection, sql: &Sql) -> Result<i64> {
         .query_row(params_from_iter(&sql.params), |row| row.get(0))?)
 }
 
+// The booking mark takes the brief of the thread's newest booking: the
+// newest version date, zero-padded, in front of the brief, and the largest
+// of them with the date cut off. A sort inside the subquery would show in
+// the plan of every list walk.
+//
 // The invitation mark walks the thread's messages first: SQLite keeps a
 // CROSS JOIN's order, and a store with few invitations could otherwise
 // lead it to read every invitation of the account for each row.
@@ -1040,6 +1045,11 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                                AND i.cancelled = 0), \
                        (SELECT MAX(pm.id) FROM messages pm WHERE pm.account_id = t.account_id \
                         AND pm.thread_id = t.id AND pm.date = t.last_message_at), \
+                       (SELECT substr(MAX(printf('%020d', b.version_at) || b.brief), 21) \
+                        FROM messages bm CROSS JOIN booking_messages x \
+                             ON x.account_id = bm.account_id AND x.message_id = bm.id \
+                             CROSS JOIN bookings b ON b.id = x.booking_id \
+                        WHERE bm.account_id = t.account_id AND bm.thread_id = t.id AND b.hidden = 0), \
                        (SELECT sm.protection FROM messages sm WHERE sm.account_id = t.account_id \
                         AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1)";
 
@@ -1067,7 +1077,11 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
-        protection: protection(row, 15)?,
+        booking: row
+            .get::<_, Option<String>>(15)?
+            .as_deref()
+            .and_then(crate::bookings::brief_of),
+        protection: protection(row, 16)?,
         scheduled: false,
         held: false,
         recipient: None,
@@ -1131,7 +1145,7 @@ pub fn decorate_rows(
                 let row = row?;
                 decorated.insert(
                     row.message_id.unwrap_or(row.id),
-                    (row.flag_color, row.invitation, row.protection),
+                    (row.flag_color, row.invitation, row.booking, row.protection),
                 );
             }
         }
@@ -1139,12 +1153,13 @@ pub fn decorate_rows(
             .iter_mut()
             .filter(|r| r.account_id == account_id && r.message_id.is_some() == messages)
         {
-            if let Some(&(color, invitation, protection)) =
+            if let Some((color, invitation, booking, protection)) =
                 decorated.get(row.message_id.as_ref().unwrap_or(&row.id))
             {
-                row.flag_color = color;
-                row.invitation = invitation;
-                row.protection = protection;
+                row.flag_color = *color;
+                row.invitation = *invitation;
+                row.booking = booking.clone();
+                row.protection = *protection;
             }
         }
     }
@@ -1250,7 +1265,10 @@ const MESSAGE_COLUMNS: &str = "m.account_id, m.thread_id, m.id, m.date, m.subjec
              AND z.keyword = '$muted'), \
      EXISTS (SELECT 1 FROM invitations i WHERE i.account_id = m.account_id \
              AND i.message_id = m.id AND i.cancelled = 0), \
-     m.protection";
+     m.protection, \
+     (SELECT substr(MAX(printf('%020d', b.version_at) || b.brief), 21) \
+      FROM booking_messages x CROSS JOIN bookings b ON b.id = x.booking_id \
+      WHERE x.account_id = m.account_id AND x.message_id = m.id AND b.hidden = 0)";
 
 fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
     Ok(ThreadSummary {
@@ -1271,6 +1289,10 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         muted: row.get(12)?,
         invitation: row.get(13)?,
         protection: protection(row, 14)?,
+        booking: row
+            .get::<_, Option<String>>(15)?
+            .as_deref()
+            .and_then(crate::bookings::brief_of),
         scheduled: false,
         held: false,
         recipient: None,
@@ -1962,6 +1984,40 @@ mod walk_tests {
                 reads_invitations
                     .iter()
                     .all(|p| p.contains("invitations_by_message (account_id=? AND message_id=?)")),
+                "{plan:?}"
+            );
+        }
+    }
+
+    /// The booking mark looks bookings up through the primary key of
+    /// `booking_messages`, which starts with the account and the message.
+    #[test]
+    fn the_booking_mark_finds_bookings_by_message() {
+        let (conn, _, _) = mailbox();
+        let filter = ThreadFilter::unified(set("INBOX"));
+        for (rows, select) in [
+            (Rows::Threads, format!("SELECT {COLUMNS}")),
+            (Rows::Messages, format!("SELECT {MESSAGE_COLUMNS}")),
+        ] {
+            let mut sql =
+                filter.query_walking(&filter.resolve(&conn).unwrap(), rows, &select, &Walk::Date);
+            rows.order(&mut sql, Page::Offset(0, 50), ListSort::default());
+            let plan: Vec<String> = conn
+                .prepare(&format!("EXPLAIN QUERY PLAN {}", sql.text))
+                .unwrap()
+                .query_map(params_from_iter(&sql.params), |r| r.get::<_, String>(3))
+                .unwrap()
+                .map(|r| r.unwrap())
+                .collect();
+            let reads: Vec<&String> = plan
+                .iter()
+                .filter(|p| p.contains("booking_messages"))
+                .collect();
+            assert!(!reads.is_empty(), "{plan:?}");
+            assert!(
+                reads
+                    .iter()
+                    .all(|p| p.contains("(account_id=? AND message_id=?)")),
                 "{plan:?}"
             );
         }

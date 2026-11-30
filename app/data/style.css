@@ -145,6 +145,12 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 .thread-row .marker { opacity: 0.55; }
 .thread-row .starred.marker { opacity: 1; }
 .thread-row .invite.marker { color: var(--accent-color); opacity: 1; }
+/* A booking's mark takes the invitation's place, in the accent and, on
+   the selected row, in the text colour. Its facts head the preview in the
+   text colour, so a person can plan the week from the list. */
+.thread-row .booking.marker { color: var(--accent-color); opacity: 1; }
+.thread-list > row:selected .booking.marker { color: inherit; }
+.thread-row .facts { font-size: 0.93em; font-weight: 600; font-feature-settings: "tnum"; }
 /* Send Later's "On the server" chip (phase6_mock.py's `chip`): 24 px
    tall, 12 px in at each end, 12 px bold text in the accent on 7 % of it.
    The negative margins keep the sender's line as tall as on any other
@@ -1118,6 +1124,11 @@ button.event-block.unanswered:hover,
 }
 .event-block:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .all-day-strip button.event-block { border-radius: 6px; }
+/* The 24 px card's content needs 19 px, which 3 px of padding each side
+   leaves 1 px short; 2 px of padding and 1 px more bar margin keep the
+   same look. */
+.all-day-strip button.event-block { padding-top: 2px; padding-bottom: 2px; }
+.all-day-strip button.event-block .bar { margin: 1px 0; }
 /* Out of office: the calendar's tint with stripes of its colour at 22 %
    across the hours, so the block reads as time taken rather than a
    meeting. The tint provider in tint.rs sets only the background colour,

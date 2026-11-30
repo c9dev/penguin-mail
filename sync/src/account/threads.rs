@@ -8,8 +8,8 @@ use mailrs_store::messages::Change;
 use mailrs_store::{accounts, bodies, messages};
 
 use super::AccountSync;
-use super::outbox::raw_batches;
 use super::fetch::{Fetched, overtaken};
+use super::outbox::raw_batches;
 use crate::{BackendError, RAW_LIMIT, SyncError, Want, now_millis};
 
 /// Fetches of one thread before an answer history keeps overtaking is
@@ -398,7 +398,7 @@ impl AccountSync {
         self.store_body(message_id, &body, now_millis(), true).await
     }
 
-    async fn download_body(
+    pub(super) async fn download_body(
         &self,
         message_id: &str,
         read_small_whole: bool,
@@ -410,7 +410,7 @@ impl AccountSync {
         Ok((mailrs_mime::body(&parts), !parts.incomplete))
     }
 
-    async fn store_body(
+    pub(super) async fn store_body(
         &self,
         message_id: &str,
         body: &MessageBody,
