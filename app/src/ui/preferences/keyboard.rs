@@ -106,7 +106,9 @@ impl Pages {
             &gettext("Press to choose a new key. Now {key}."),
             &[("key", &row.label)],
         )));
-        widget.update_property(&[gtk::accessible::Property::Description(&row.label)]);
+        widget
+            .upcast_ref::<gtk::Widget>()
+            .update_property(&[gtk::accessible::Property::Description(&row.label)]);
         let keycap = gtk::Label::builder()
             .label(&row.label)
             .valign(gtk::Align::Center)

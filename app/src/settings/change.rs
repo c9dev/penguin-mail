@@ -15,8 +15,8 @@ use super::mcp::McpServer;
 
 use super::{
     Choice, ColorScheme, ComposeFormat, Feature, MAX_ROUNDS, MIN_ROUNDS, MarkRead, PreviewLines,
-    ShortcutOverride, ShortcutPreset,
-    ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use, WebSearch,
+    ReadReceipts, RemoteImages, Settings, ShortcutOverride, ShortcutPreset, TextSize, UndoSend,
+    Use, WebSearch,
 };
 
 /// One named change to the preferences.
@@ -1241,6 +1241,39 @@ mod tests {
     }
 
     #[test]
+    fn shortcut_choices_persist_and_only_move_the_keys() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{Settings, ShortcutOverride, ShortcutPreset};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.shortcut_preset, ShortcutPreset::PenguinMail);
+        assert!(before.shortcuts.is_empty());
+        let moved = ShortcutOverride {
+            action: "win.archive".into(),
+            default: "e".into(),
+            trigger: "y".into(),
+        };
+        for change in [
+            Change::ShortcutPreset(ShortcutPreset::Gmail),
+            Change::Shortcuts(vec![moved.clone()]),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![Effect::Shortcuts]
+            );
+        }
+        let text = toml::to_string(&Settings {
+            shortcuts: vec![moved],
+            ..Settings::default()
+        })
+        .unwrap();
+        assert!(text.contains("[[shortcuts]]") && text.contains("default = \"e\""));
+    }
+
+    #[test]
     fn sender_appearance_changes_persist_and_only_redraw_rows() {
         use super::{Change, Effect, Effects};
         use crate::settings::Settings;
@@ -1983,6 +2016,7 @@ mod tests {
         after.ai.provider = AiProvider::Local;
         after.text_size = TextSize::Small;
         after.bold_unread = false;
+        after.shortcut_preset = crate::settings::ShortcutPreset::Gmail;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
         after.language = "pt_PT".into();
@@ -2133,6 +2167,7 @@ mod tests {
             Change::Threading(false),
             Change::PullToRefresh(true),
             Change::BoldUnread(false),
+            Change::ShortcutPreset(crate::settings::ShortcutPreset::Gmail),
             Change::AccountName {
                 email: "ann@example.com".into(),
                 name: "Ann".into(),
