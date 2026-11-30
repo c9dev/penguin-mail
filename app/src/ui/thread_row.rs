@@ -825,14 +825,14 @@ pub(crate) fn check_appearance() {
         ..Default::default()
     };
     row.bind(&booked, false, false, Avatar::Hidden);
-    row.set_appearance(&booked, PreviewLines::Two, false, false);
+    row.set_appearance(&booked, PreviewLines::Two, ListDensity::Comfortable, false, false);
     let imp = row.imp();
     assert!(imp.booking.get().unwrap().is_visible());
     assert!(!imp.invite.get().unwrap().is_visible());
     assert!(imp.facts.get().unwrap().is_visible());
     assert!(imp.facts.get().unwrap().label().contains("3 nights"));
     assert_eq!(imp.snippet.get().unwrap().lines(), 1);
-    row.set_appearance(&booked, PreviewLines::One, false, false);
+    row.set_appearance(&booked, PreviewLines::One, ListDensity::Comfortable, false, false);
     assert!(!imp.snippet.get().unwrap().is_visible());
     assert!(imp.facts.get().unwrap().is_visible());
     assert!(
