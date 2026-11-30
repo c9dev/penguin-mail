@@ -1075,7 +1075,10 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
-        booking: row.get::<_, Option<String>>(15)?.as_deref().and_then(crate::bookings::brief_of),
+        booking: row
+            .get::<_, Option<String>>(15)?
+            .as_deref()
+            .and_then(crate::bookings::brief_of),
         scheduled: false,
         held: false,
         recipient: None,
@@ -1275,7 +1278,10 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         from_email: row.get(11)?,
         muted: row.get(12)?,
         invitation: row.get(13)?,
-        booking: row.get::<_, Option<String>>(15)?.as_deref().and_then(crate::bookings::brief_of),
+        booking: row
+            .get::<_, Option<String>>(15)?
+            .as_deref()
+            .and_then(crate::bookings::brief_of),
         scheduled: false,
         held: false,
         recipient: None,
@@ -1998,7 +2004,9 @@ mod walk_tests {
                 .collect();
             assert!(!reads.is_empty(), "{plan:?}");
             assert!(
-                reads.iter().all(|p| p.contains("(account_id=? AND message_id=?)")),
+                reads
+                    .iter()
+                    .all(|p| p.contains("(account_id=? AND message_id=?)")),
                 "{plan:?}"
             );
         }

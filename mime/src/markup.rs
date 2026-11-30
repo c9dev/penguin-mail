@@ -57,7 +57,10 @@ fn thing_of(map: &serde_json::Map<String, Json>, depth: usize) -> Thing {
             .collect(),
         _ => vec![],
     };
-    let mut thing = Thing { types, props: vec![] };
+    let mut thing = Thing {
+        types,
+        props: vec![],
+    };
     for (name, value) in map {
         if name.starts_with('@') {
             continue;
@@ -69,12 +72,22 @@ fn thing_of(map: &serde_json::Map<String, Json>, depth: usize) -> Thing {
 
 fn add_json(thing: &mut Thing, name: &str, value: &Json, depth: usize) {
     match value {
-        Json::String(text) => thing.props.push((name.to_string(), Value::Text(short(text)))),
-        Json::Number(n) => thing.props.push((name.to_string(), Value::Text(n.to_string()))),
-        Json::Bool(b) => thing.props.push((name.to_string(), Value::Text(b.to_string()))),
-        Json::Array(items) => items.iter().for_each(|item| add_json(thing, name, item, depth)),
+        Json::String(text) => thing
+            .props
+            .push((name.to_string(), Value::Text(short(text)))),
+        Json::Number(n) => thing
+            .props
+            .push((name.to_string(), Value::Text(n.to_string()))),
+        Json::Bool(b) => thing
+            .props
+            .push((name.to_string(), Value::Text(b.to_string()))),
+        Json::Array(items) => items
+            .iter()
+            .for_each(|item| add_json(thing, name, item, depth)),
         Json::Object(map) if depth < DEPTH => {
-            thing.props.push((name.to_string(), Value::Thing(thing_of(map, depth + 1))));
+            thing
+                .props
+                .push((name.to_string(), Value::Thing(thing_of(map, depth + 1))));
         }
         _ => {}
     }
@@ -101,7 +114,9 @@ fn attribute_value(tag: &Tag<'_>) -> Option<Value> {
     match tag.name {
         "meta" => get("content").map(Value::Text),
         "a" | "area" | "link" => get("href").map(Value::Url),
-        "img" | "source" | "audio" | "video" | "embed" | "iframe" | "track" => get("src").map(Value::Url),
+        "img" | "source" | "audio" | "video" | "embed" | "iframe" | "track" => {
+            get("src").map(Value::Url)
+        }
         "data" | "meter" => get("value").map(Value::Text),
         "time" => get("datetime").map(Value::Text),
         _ => get("content").map(Value::Text),
@@ -188,7 +203,11 @@ pub fn things(html: &str) -> Vec<Thing> {
             Piece::Tag(tag) => {
                 if tag.name == "script" {
                     let ld = tag.attribute("type").is_some_and(|t| {
-                        t.split(';').next().unwrap_or_default().trim().eq_ignore_ascii_case("application/ld+json")
+                        t.split(';')
+                            .next()
+                            .unwrap_or_default()
+                            .trim()
+                            .eq_ignore_ascii_case("application/ld+json")
                     });
                     if ld && blocks < BLOCKS {
                         blocks += 1;
@@ -235,7 +254,13 @@ pub fn things(html: &str) -> Vec<Thing> {
                     (_, true) => Some(String::new()),
                     _ => None,
                 };
-                stack.push(Open { name: tag.name.to_string(), props, text, gather, scope: thing });
+                stack.push(Open {
+                    name: tag.name.to_string(),
+                    props,
+                    text,
+                    gather,
+                    scope: thing,
+                });
             }
         }
     });
@@ -298,7 +323,10 @@ mod tests {
         let flight = found[0].thing(&["reservationFor"]).unwrap();
         assert_eq!(text_of(flight, "flightNumber"), Some("1352"));
         // Script text is not entity-decoded: `&reg` stays what the sender wrote.
-        assert_eq!(text_of(&found[0], "checkinUrl"), Some("https://tap.pt/c?a=1&reg=1"));
+        assert_eq!(
+            text_of(&found[0], "checkinUrl"),
+            Some("https://tap.pt/c?a=1&reg=1")
+        );
     }
 
     #[test]
@@ -329,22 +357,34 @@ mod tests {
         assert_eq!(text_of(stay, "checkinTime"), Some("2026-10-16T15:00:00"));
         let hotel = stay.thing(&["reservationFor"]).unwrap();
         assert_eq!(text_of(hotel, "name").map(str::trim), Some("Hotel  Aurora"));
-        assert_eq!(hotel.link(&["url"]).map(|u| u.as_str().to_string()), Some("https://aurora.example/".into()));
-        assert_eq!(text_of(hotel.thing(&["address"]).unwrap(), "addressLocality"), Some("Porto"));
+        assert_eq!(
+            hotel.link(&["url"]).map(|u| u.as_str().to_string()),
+            Some("https://aurora.example/".into())
+        );
+        assert_eq!(
+            text_of(hotel.thing(&["address"]).unwrap(), "addressLocality"),
+            Some("Porto")
+        );
     }
 
     #[test]
     fn hostile_markup_stops_at_its_limits_and_keeps_what_it_read() {
         // A block over 64 KiB is dropped; the next one is still read.
-        let big = format!(r#"<script type="application/ld+json">{{"@type":"Order","note":"{}"}}</script>"#, "x".repeat(70_000));
-        let good = r#"<script type="application/ld+json">{"@type":"Order","orderNumber":"1"}</script>"#;
+        let big = format!(
+            r#"<script type="application/ld+json">{{"@type":"Order","note":"{}"}}</script>"#,
+            "x".repeat(70_000)
+        );
+        let good =
+            r#"<script type="application/ld+json">{"@type":"Order","orderNumber":"1"}</script>"#;
         assert_eq!(things(&format!("{big}{good}")).len(), 1);
         // JSON nested 200 deep does not blow the stack.
         let deep = format!("{}1{}", r#"{"@type":"A","x":"#.repeat(200), "}".repeat(200));
         let html = format!(r#"<script type="application/ld+json">{deep}</script>{good}"#);
         assert!(things(&html).len() <= 2);
         // 10,000 itemprop elements: only 2,000 are read.
-        let props: String = (0..10_000).map(|i| format!(r#"<i itemprop="p{i}">v</i>"#)).collect();
+        let props: String = (0..10_000)
+            .map(|i| format!(r#"<i itemprop="p{i}">v</i>"#))
+            .collect();
         let html = format!(r#"<div itemscope itemtype="https://schema.org/Order">{props}</div>"#);
         let found = things(&html);
         assert_eq!(found[0].props.len(), ITEMPROPS);
@@ -359,7 +399,13 @@ mod tests {
     fn links_come_with_their_words() {
         let html = r#"<p><a href="https://a.example/x">Reset <b>your</b> password</a> and <a href="/rel">rel</a></p>"#;
         let found = links(html);
-        assert_eq!(found[0], ("https://a.example/x".to_string(), "Reset your password".to_string()));
+        assert_eq!(
+            found[0],
+            (
+                "https://a.example/x".to_string(),
+                "Reset your password".to_string()
+            )
+        );
         assert_eq!(found[1].0, "/rel");
     }
 }

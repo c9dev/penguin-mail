@@ -1,0 +1,18 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@pinecone.example header.s=s1 header.d=pinecone.example;
+ spf=pass smtp.mailfrom=offers@pinecone.example
+From: Offers <offers@pinecone.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Deadline: order by 18 December 2026
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <promo-deadline@pinecone.example>
+MIME-Version: 1.0
+List-Unsubscribe: <https://pinecone.example/u/1>
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Order by the date in the subject to get it before the holidays.
+--=_b1--

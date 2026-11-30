@@ -256,8 +256,14 @@ mod tests {
         // Auckland is a day ahead of Los Angeles.
         let out = zoned("2026-10-15T22:00:00-07:00", Some(Tz::America__Los_Angeles));
         let back = zoned("2026-10-18T06:00:00+13:00", Some(Tz::Pacific__Auckland));
-        assert_eq!(out.day().and_then(Day::date), NaiveDate::from_ymd_opt(2026, 10, 15));
-        assert_eq!(back.day().and_then(Day::date), NaiveDate::from_ymd_opt(2026, 10, 18));
+        assert_eq!(
+            out.day().and_then(Day::date),
+            NaiveDate::from_ymd_opt(2026, 10, 15)
+        );
+        assert_eq!(
+            back.day().and_then(Day::date),
+            NaiveDate::from_ymd_opt(2026, 10, 18)
+        );
         assert_eq!(duration_minutes(&out, &back), None, "over 24 hours");
         // 22:00 in Los Angeles to 06:00 on the 17th in Auckland is 12 hours.
         let short = zoned("2026-10-17T06:00:00+13:00", Some(Tz::Pacific__Auckland));

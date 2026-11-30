@@ -90,7 +90,11 @@ pub fn likely(meta: &Meta<'_>, attachments: &[&str]) -> bool {
     if meta.roles.iter().any(|role| excluded.contains(role)) {
         return false;
     }
-    if meta.own.iter().any(|own| own.eq_ignore_ascii_case(meta.from)) {
+    if meta
+        .own
+        .iter()
+        .any(|own| own.eq_ignore_ascii_case(meta.from))
+    {
         return false;
     }
     registrable(meta.from).is_some_and(|domain| SENDERS.lines().any(|line| line == domain))
@@ -103,14 +107,23 @@ mod tests {
     use super::*;
 
     fn meta<'a>(from: &'a str, subject: &'a str) -> Meta<'a> {
-        Meta { from, subject, own: &[], roles: &[Role::Inbox] }
+        Meta {
+            from,
+            subject,
+            own: &[],
+            roles: &[Role::Inbox],
+        }
     }
 
     #[test]
     fn the_sender_list_is_sorted_and_free_of_blanks() {
         let lines: Vec<&str> = SENDERS.lines().collect();
         assert!(lines.windows(2).all(|w| w[0] < w[1]), "sorted, no repeats");
-        assert!(lines.iter().all(|l| !l.is_empty() && l.contains('.') && *l == l.to_lowercase()));
+        assert!(
+            lines
+                .iter()
+                .all(|l| !l.is_empty() && l.contains('.') && *l == l.to_lowercase())
+        );
     }
 
     #[test]
@@ -148,10 +161,16 @@ mod tests {
             ("news@substack.example", "This week in syntax and taxonomy"),
             ("boss@work.example", "Notes from the review"),
             ("mum@example.org", "Photos from the weekend"),
-            ("list@dev.example", "[rust-lang] RFC discussion: tickets and logins"),
+            (
+                "list@dev.example",
+                "[rust-lang] RFC discussion: tickets and logins",
+            ),
         ];
         for (from, subject) in misses {
-            assert!(!likely(&meta(from, subject), &["photo.jpg", "notes.pdf"]), "{from} / {subject}");
+            assert!(
+                !likely(&meta(from, subject), &["photo.jpg", "notes.pdf"]),
+                "{from} / {subject}"
+            );
         }
     }
 
@@ -163,7 +182,12 @@ mod tests {
         m.roles = &[Role::Sent, Role::Inbox];
         assert!(!likely(&m, &[]));
         let own = vec!["Me@Example.org".to_string()];
-        let mine = Meta { from: "me@example.org", subject: "Booking confirmation", own: &own, roles: &[] };
+        let mine = Meta {
+            from: "me@example.org",
+            subject: "Booking confirmation",
+            own: &own,
+            roles: &[],
+        };
         assert!(!likely(&mine, &[]));
     }
 }

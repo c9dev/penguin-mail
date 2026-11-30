@@ -2287,7 +2287,10 @@ fn built_raw(state: &FakeState, id: &str) -> Result<Vec<u8>, GmailError> {
             .flat_map(|auth| &auth.dkim)
             .map(|domain| format!("; dkim=pass header.d={domain}"))
             .collect();
-        message = message.header("Authentication-Results", Raw::new(format!("{server}{passes}")));
+        message = message.header(
+            "Authentication-Results",
+            Raw::new(format!("{server}{passes}")),
+        );
     }
     if let Some(encrypted) = provenance.encrypted {
         let with = if encrypted { "ESMTPS" } else { "SMTP" };

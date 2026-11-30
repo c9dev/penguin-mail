@@ -22,7 +22,10 @@ pub struct Brief {
 #[serde(tag = "g", rename_all = "snake_case")]
 pub enum Gist {
     /// A stay: the first and last day.
-    Stay { from: Day, to: Option<Day> },
+    Stay {
+        from: Day,
+        to: Option<Day>,
+    },
     /// A flight or a journey: the first leg, and the day the last one
     /// leaves when the trip has more than one.
     Trip {
@@ -55,8 +58,13 @@ pub enum Gist {
         what: String,
         paid: bool,
     },
-    Code { code: String, service: String },
-    Notice { service: String },
+    Code {
+        code: String,
+        service: String,
+    },
+    Notice {
+        service: String,
+    },
 }
 
 fn cut(text: &str, limit: usize) -> String {
@@ -226,8 +234,14 @@ mod tests {
             airline: None,
             airline_code: Some("TP".into()),
             number: "TP1352".into(),
-            from: Stop { code: from.into(), city: None },
-            to: Stop { code: to.into(), city: None },
+            from: Stop {
+                code: from.into(),
+                city: None,
+            },
+            to: Stop {
+                code: to.into(),
+                city: None,
+            },
             departs: at(dep),
             arrives: Some(at(arr)),
             terminal: None,
@@ -248,22 +262,38 @@ mod tests {
                 leg("LHR", "LIS", "2026-10-18T18:00", "2026-10-18T20:40"),
             ],
         }));
-        let Gist::Trip { from, dep, to, arr, back, .. } = trip.brief().gist else {
+        let Gist::Trip {
+            from,
+            dep,
+            to,
+            arr,
+            back,
+            ..
+        } = trip.brief().gist
+        else {
             panic!("a trip")
         };
-        assert_eq!((from.as_str(), dep, to.as_str(), arr), ("LIS", Some(425), "LHR", Some(585)));
+        assert_eq!(
+            (from.as_str(), dep, to.as_str(), arr),
+            ("LIS", Some(425), "LHR", Some(585))
+        );
         assert_eq!(back, at("2026-10-18T00:00").day());
     }
 
     #[test]
     fn a_stay_gives_both_days() {
         let stay = booking(Kind::Stay(Stay {
-            place: Place { name: "Hotel Aurora".into(), ..Default::default() },
+            place: Place {
+                name: "Hotel Aurora".into(),
+                ..Default::default()
+            },
             check_in: Some(at("2026-10-16")),
             check_out: Some(at("2026-10-19")),
             ..Default::default()
         }));
-        let Gist::Stay { from, to } = stay.brief().gist else { panic!("a stay") };
+        let Gist::Stay { from, to } = stay.brief().gist else {
+            panic!("a stay")
+        };
         assert_eq!(to.map(|d| d.0 - from.0), Some(3));
     }
 

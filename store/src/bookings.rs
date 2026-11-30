@@ -59,11 +59,17 @@ pub fn find_trip(
          WHERE account_id = ?1 AND kind = 'flight' AND reference = ?2 AND verified = 1",
     )?;
     let rows = stmt.query_map(params![account_id, reference], |row| {
-        Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, bool>(2)?))
+        Ok((
+            row.get::<_, i64>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, bool>(2)?,
+        ))
     })?;
     for row in rows {
         let (id, body, hidden) = row?;
-        let Some(found) = parse(id, &body, hidden) else { continue };
+        let Some(found) = parse(id, &body, hidden) else {
+            continue;
+        };
         if let mailrs_domain::booking::Kind::Flight(trip) = &found.booking.kind
             && trip.legs.iter().any(|leg| legs.contains(&leg.key()))
         {

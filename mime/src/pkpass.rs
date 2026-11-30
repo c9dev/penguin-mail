@@ -16,7 +16,9 @@ const MAX_JSON: usize = 256 * 1024;
 const FIELDS: usize = 100;
 
 fn u16_at(bytes: &[u8], at: usize) -> Option<usize> {
-    Some(usize::from(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?)))
+    Some(usize::from(u16::from_le_bytes(
+        bytes.get(at..at + 2)?.try_into().ok()?,
+    )))
 }
 
 fn u32_at(bytes: &[u8], at: usize) -> Option<usize> {
@@ -29,16 +31,20 @@ fn member(zip: &[u8], wanted: &str) -> Option<Vec<u8>> {
         return None;
     }
     let start = zip.len().saturating_sub(22 + 65_535);
-    let end = (0..=zip.len().checked_sub(22)?).rev().find(|&at| {
-        at >= start && zip.get(at..at + 4) == Some(&[0x50, 0x4b, 0x05, 0x06])
-    })?;
+    let end = (0..=zip.len().checked_sub(22)?)
+        .rev()
+        .find(|&at| at >= start && zip.get(at..at + 4) == Some(&[0x50, 0x4b, 0x05, 0x06]))?;
     let (count, mut at) = (u16_at(zip, end + 10)?, u32_at(zip, end + 16)?);
     for _ in 0..count.min(1_000) {
         if zip.get(at..at + 4)? != [0x50, 0x4b, 0x01, 0x02] {
             return None;
         }
         let (method, size) = (u16_at(zip, at + 10)?, u32_at(zip, at + 20)?);
-        let (name_len, extra, comment) = (u16_at(zip, at + 28)?, u16_at(zip, at + 30)?, u16_at(zip, at + 32)?);
+        let (name_len, extra, comment) = (
+            u16_at(zip, at + 28)?,
+            u16_at(zip, at + 30)?,
+            u16_at(zip, at + 32)?,
+        );
         let local = u32_at(zip, at + 42)?;
         let name = zip.get(at + 46..at + 46 + name_len)?;
         at += 46 + name_len + extra + comment;
@@ -53,7 +59,9 @@ fn member(zip: &[u8], wanted: &str) -> Option<Vec<u8>> {
         let mut out = Vec::new();
         let read = match method {
             0 => packed.take(MAX_JSON as u64 + 1).read_to_end(&mut out),
-            8 => DeflateDecoder::new(packed).take(MAX_JSON as u64 + 1).read_to_end(&mut out),
+            8 => DeflateDecoder::new(packed)
+                .take(MAX_JSON as u64 + 1)
+                .read_to_end(&mut out),
             _ => return None,
         };
         return (read.is_ok() && out.len() <= MAX_JSON).then_some(out);
@@ -74,9 +82,13 @@ fn text(value: &Value) -> String {
 /// generic pass.
 pub fn read(zip: &[u8]) -> Option<Pass> {
     let json: Value = serde_json::from_slice(&member(zip, "pass.json")?).ok()?;
-    let (style, body) = [("boardingPass", Style::BoardingPass), ("eventTicket", Style::EventTicket), ("generic", Style::Generic)]
-        .into_iter()
-        .find_map(|(key, style)| Some((style, json.get(key)?)))?;
+    let (style, body) = [
+        ("boardingPass", Style::BoardingPass),
+        ("eventTicket", Style::EventTicket),
+        ("generic", Style::Generic),
+    ]
+    .into_iter()
+    .find_map(|(key, style)| Some((style, json.get(key)?)))?;
     let transit = match body.get("transitType").and_then(Value::as_str) {
         Some("PKTransitTypeAir") => Transit::Air,
         Some("PKTransitTypeTrain") => Transit::Train,
@@ -84,17 +96,23 @@ pub fn read(zip: &[u8]) -> Option<Pass> {
         Some("PKTransitTypeBoat") => Transit::Boat,
         _ => Transit::Other,
     };
-    let fields = ["headerFields", "primaryFields", "secondaryFields", "auxiliaryFields", "backFields"]
-        .iter()
-        .filter_map(|group| body.get(group)?.as_array())
-        .flatten()
-        .take(FIELDS)
-        .map(|field| PassField {
-            key: text(&field["key"]),
-            label: text(&field["label"]),
-            value: text(&field["value"]),
-        })
-        .collect();
+    let fields = [
+        "headerFields",
+        "primaryFields",
+        "secondaryFields",
+        "auxiliaryFields",
+        "backFields",
+    ]
+    .iter()
+    .filter_map(|group| body.get(group)?.as_array())
+    .flatten()
+    .take(FIELDS)
+    .map(|field| PassField {
+        key: text(&field["key"]),
+        label: text(&field["label"]),
+        value: text(&field["value"]),
+    })
+    .collect();
     let barcode = json
         .get("barcodes")
         .and_then(|b| b.get(0))
@@ -154,7 +172,8 @@ mod tests {
     }
 
     fn deflate(data: &[u8]) -> Vec<u8> {
-        let mut encoder = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
+        let mut encoder =
+            flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
         encoder.write_all(data).unwrap();
         encoder.finish().unwrap()
     }

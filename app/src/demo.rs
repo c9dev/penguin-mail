@@ -251,7 +251,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 3 * HOUR,
             labels: &["INBOX", "UNREAD"],
             text: "Olá Dana, we look forward to welcoming you. Your reference is K7QX2M.",
-            html: Some(r#"<html><body><p>Olá Dana, we look forward to welcoming you.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"K7QX2M","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"modifyReservationUrl":"https://casadomiradouro.example/booking/K7QX2M","reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Olá Dana, we look forward to welcoming you.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"K7QX2M","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"modifyReservationUrl":"https://casadomiradouro.example/booking/K7QX2M","reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -263,7 +265,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 5 * HOUR,
             labels: &["INBOX", "UNREAD"],
             text: "Your booking K7QX2M is confirmed. Check in opens 24 hours before departure.",
-            html: Some(r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"2026-12-10T07:05:00+00:00","arrivalTime":"2026-12-10T09:45:00+00:00","departureGate":"12"}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"2026-12-10T07:05:00+00:00","arrivalTime":"2026-12-10T09:45:00+00:00","departureGate":"12"}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -275,7 +279,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 8 * HOUR,
             labels: &["INBOX"],
             text: "Good news: your order #4821 left our workshop this morning.",
-            html: Some(r#"<html><body><p>Good news: your order left our workshop.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderStatus":"http://schema.org/OrderInTransit","seller":{"@type":"Organization","name":"Pinecone Workshop"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Cedar candle"},"price":"20.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"CT12345670","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"2026-12-02T18:00:00+00:00","deliveryStatus":"OutForDelivery"}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Good news: your order left our workshop.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderStatus":"http://schema.org/OrderInTransit","seller":{"@type":"Organization","name":"Pinecone Workshop"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Cedar candle"},"price":"20.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"CT12345670","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"2026-12-02T18:00:00+00:00","deliveryStatus":"OutForDelivery"}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {

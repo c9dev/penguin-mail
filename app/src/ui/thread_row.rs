@@ -427,6 +427,9 @@ impl ThreadRow {
         } else {
             lines.count()
         };
+        // The booking's facts take one of the preview's lines, as the
+        // mockup draws, and show even when the preview is off.
+        let count = count.saturating_sub(usize::from(thread.booking.is_some()));
         snippet.set_lines(count.max(1));
         snippet.set_visible(count > 0 && !thread.snippet.trim().is_empty());
         if count == 0 {
@@ -672,6 +675,40 @@ pub(crate) fn check_appearance() {
             )
         );
     }
+    // A booking row: its mark replaces the invitation's, its facts head the
+    // preview and take one of the preview's lines.
+    let booked = ThreadSummary {
+        invitation: true,
+        booking: Some(Box::new(mailrs_domain::booking::Brief {
+            tag: mailrs_domain::booking::Tag::Stay,
+            cancelled: false,
+            gist: mailrs_domain::booking::Gist::Stay {
+                from: mailrs_domain::booking::Day(20_000),
+                to: Some(mailrs_domain::booking::Day(20_003)),
+            },
+        })),
+        snippet: "Your reference is K7QX2M.".into(),
+        ..Default::default()
+    };
+    row.bind(&booked, false, false, Avatar::Hidden);
+    row.set_appearance(&booked, PreviewLines::Two, false, false);
+    let imp = row.imp();
+    assert!(imp.booking.get().unwrap().is_visible());
+    assert!(!imp.invite.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().label().contains("3 nights"));
+    assert_eq!(imp.snippet.get().unwrap().lines(), 1);
+    row.set_appearance(&booked, PreviewLines::One, false, false);
+    assert!(!imp.snippet.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().is_visible());
+    assert!(
+        item.accessible_label()
+            .is_some_and(|l| l.starts_with("Stay, ")),
+        "the row says its kind first"
+    );
+    row.bind(&thread, false, false, Avatar::Hidden);
+    assert!(!imp.booking.get().unwrap().is_visible());
+    assert!(!imp.facts.get().unwrap().is_visible());
     for unread in [false, true] {
         thread.unread = unread;
         for bold_unread in [false, true] {

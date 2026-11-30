@@ -47,8 +47,13 @@ fn file(
                 booking.key = row.booking.key.clone();
             }
         }
-        let id = match (booking::merge(existing.as_ref().map(|r| &r.booking), booking.clone()), &existing) {
-            (Some(next), row) => bookings::save(conn, account_id, row.as_ref().map(|r| r.id), &next)?,
+        let id = match (
+            booking::merge(existing.as_ref().map(|r| &r.booking), booking.clone()),
+            &existing,
+        ) {
+            (Some(next), row) => {
+                bookings::save(conn, account_id, row.as_ref().map(|r| r.id), &next)?
+            }
             (None, Some(row)) => Some(row.id),
             (None, None) => None,
         };
@@ -84,12 +89,20 @@ impl AccountSync {
         let (Some(meta), Some(account)) = (meta, account) else {
             return Ok(0);
         };
-        let from = meta.from.as_ref().map(|a| a.email.as_str()).unwrap_or_default();
+        let from = meta
+            .from
+            .as_ref()
+            .map(|a| a.email.as_str())
+            .unwrap_or_default();
         let Some(from_domain) = registrable(from) else {
             return self.record_read(message_id, "none", 0).await.map(|()| 0);
         };
         let mail = Mail {
-            verified: booking::verified(account.provider, body.provenance.authentication.as_ref(), &from_domain),
+            verified: booking::verified(
+                account.provider,
+                body.provenance.authentication.as_ref(),
+                &from_domain,
+            ),
             from_domain,
             date: meta.date,
         };
@@ -98,17 +111,24 @@ impl AccountSync {
             found.extend(from_things(&mailrs_mime::markup::things(html), &mail));
         }
         for file in body.attachments.iter().filter(|a| {
-            a.filename.to_lowercase().ends_with(".pkpass") && a.size <= mailrs_mime::pkpass::MAX_ZIP as i64
+            a.filename.to_lowercase().ends_with(".pkpass")
+                && a.size <= mailrs_mime::pkpass::MAX_ZIP as i64
         }) {
             match self.attachment(message_id, &file.part_id).await {
                 Ok(bytes) => found.extend(
-                    mailrs_mime::pkpass::read(&bytes).iter().flat_map(|pass| from_pass(pass, &mail)),
+                    mailrs_mime::pkpass::read(&bytes)
+                        .iter()
+                        .flat_map(|pass| from_pass(pass, &mail)),
                 ),
                 Err(SyncError::Backend(err)) if err.is_transient() => return Err(err.into()),
                 Err(err) => tracing::debug!(account = account_id, %err, "could not read a pass"),
             }
         }
-        let links = body.html.as_deref().map(mailrs_mime::markup::links).unwrap_or_default();
+        let links = body
+            .html
+            .as_deref()
+            .map(mailrs_mime::markup::links)
+            .unwrap_or_default();
         let text = body
             .text
             .clone()
@@ -119,15 +139,32 @@ impl AccountSync {
             &account::Text {
                 subject: &meta.subject,
                 body: &text,
-                sender_name: meta.from.as_ref().and_then(|a| a.name.as_deref()).unwrap_or_default(),
+                sender_name: meta
+                    .from
+                    .as_ref()
+                    .and_then(|a| a.name.as_deref())
+                    .unwrap_or_default(),
+                bulk: body.list_unsubscribe.is_some(),
                 links: &links,
             },
             message_id,
         ));
         found.truncate(16);
-        let names: Vec<&str> = body.attachments.iter().map(|a| a.filename.as_str()).collect();
+        let names: Vec<&str> = body
+            .attachments
+            .iter()
+            .map(|a| a.filename.as_str())
+            .collect();
         let own = [account.email.clone()];
-        let asks = likely(&Meta { from, subject: &meta.subject, own: &own, roles: &[] }, &names);
+        let asks = likely(
+            &Meta {
+                from,
+                subject: &meta.subject,
+                own: &own,
+                roles: &[],
+            },
+            &names,
+        );
         let (key, text_id) = (self.account_id, message_id.to_string());
         let (filed, threads) = self
             .db
@@ -151,7 +188,12 @@ impl AccountSync {
         Ok(filed)
     }
 
-    async fn record_read(&self, message_id: &str, outcome: &'static str, tries: i64) -> Result<(), SyncError> {
+    async fn record_read(
+        &self,
+        message_id: &str,
+        outcome: &'static str,
+        tries: i64,
+    ) -> Result<(), SyncError> {
         let (account_id, id) = (self.account_id, message_id.to_string());
         self.db
             .write(move |c| bookings::record(c, account_id, &id, outcome, tries, now_millis()))
@@ -163,7 +205,10 @@ impl AccountSync {
     /// said about the signature, else a fresh one, which is stored too.
     async fn body_to_read(&self, message_id: &str) -> Result<MessageBody, SyncError> {
         let (account_id, key) = (self.account_id, message_id.to_string());
-        let cached = self.db.read(move |c| bodies::peek_body(c, account_id, &key)).await?;
+        let cached = self
+            .db
+            .read(move |c| bodies::peek_body(c, account_id, &key))
+            .await?;
         if let Some(body) = cached.filter(|b| b.provenance.authentication.is_some()) {
             return Ok(body);
         }
@@ -171,7 +216,8 @@ impl AccountSync {
         if !complete {
             return Err(BackendError::IncompleteBody.into());
         }
-        self.store_body(message_id, &body, now_millis(), true).await?;
+        self.store_body(message_id, &body, now_millis(), true)
+            .await?;
         Ok(body)
     }
 
@@ -186,7 +232,12 @@ impl AccountSync {
         let since = now_millis() - REACH;
         let (account, candidates) = self
             .db
-            .read(move |c| Ok((accounts::account(c, account_id)?, bookings::candidates(c, account_id, since, SCAN)?)))
+            .read(move |c| {
+                Ok((
+                    accounts::account(c, account_id)?,
+                    bookings::candidates(c, account_id, since, SCAN)?,
+                ))
+            })
             .await?;
         let Some(account) = account else {
             return Ok(false);
@@ -196,7 +247,12 @@ impl AccountSync {
         let mut skipped = Vec::new();
         let mut more = false;
         for candidate in candidates {
-            let meta = Meta { from: &candidate.from, subject: &candidate.subject, own: &own, roles: &[] };
+            let meta = Meta {
+                from: &candidate.from,
+                subject: &candidate.subject,
+                own: &own,
+                roles: &[],
+            };
             let names: Vec<&str> = candidate.attachments.iter().map(String::as_str).collect();
             if !likely(&meta, &names) {
                 // The names of its files are not known until its body is
@@ -212,7 +268,9 @@ impl AccountSync {
         }
         if !skipped.is_empty() {
             self.db
-                .write(move |c| bookings::record_many(c, account_id, &skipped, "skip", now_millis()))
+                .write(move |c| {
+                    bookings::record_many(c, account_id, &skipped, "skip", now_millis())
+                })
                 .await?;
         }
         // Oldest first, so a later mail finds the booking an earlier one
@@ -225,7 +283,10 @@ impl AccountSync {
                 }
                 Err(SyncError::Backend(err))
                     if err.is_transient()
-                        || matches!(err, BackendError::NeedsReauth | BackendError::NeedsPermission) =>
+                        || matches!(
+                            err,
+                            BackendError::NeedsReauth | BackendError::NeedsPermission
+                        ) =>
                 {
                     return Err(err.into());
                 }

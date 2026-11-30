@@ -14,14 +14,30 @@ const DAY: i64 = 24 * 60 * 60 * 1000;
 
 macro_rules! mail_file {
     ($name:literal) => {
-        include_bytes!(concat!("../../../mime/tests/fixtures/bookings/", $name, ".eml")).to_vec()
+        include_bytes!(concat!(
+            "../../../mime/tests/fixtures/bookings/",
+            $name,
+            ".eml"
+        ))
+        .to_vec()
     };
 }
 
 /// Puts a mail in the inbox as message `id`, `days` old, from `from`.
-fn deliver(h: &Harness, id: &str, raw: Vec<u8>, days: i64, from: &str, subject: &str, labels: &[&str]) {
+fn deliver(
+    h: &Harness,
+    id: &str,
+    raw: Vec<u8>,
+    days: i64,
+    from: &str,
+    subject: &str,
+    labels: &[&str],
+) {
     let mut m = meta(id, &format!("t-{id}"), now_millis() - days * DAY, labels);
-    m.from = Some(Address { name: Some("Sender".into()), email: from.into() });
+    m.from = Some(Address {
+        name: Some("Sender".into()),
+        email: from.into(),
+    });
     m.subject = subject.into();
     h.fake.seed(m);
     h.fake.with(|s| {
@@ -31,13 +47,14 @@ fn deliver(h: &Harness, id: &str, raw: Vec<u8>, days: i64, from: &str, subject: 
 
 async fn count(h: &Harness, tag: Tag) -> i64 {
     let account = h.account_id;
-    h.db.read(move |c| bookings::count(c, account, tag)).await.unwrap()
+    h.db.read(move |c| bookings::count(c, account, tag))
+        .await
+        .unwrap()
 }
 
 async fn row(h: &Harness, thread: &str) -> ThreadSummary {
     let (account, thread) = (h.account_id, thread.to_string());
-    h.db
-        .read(move |c| threads::get_thread(c, account, &thread))
+    h.db.read(move |c| threads::get_thread(c, account, &thread))
         .await
         .unwrap()
         .expect("a thread")
@@ -45,8 +62,7 @@ async fn row(h: &Harness, thread: &str) -> ThreadSummary {
 
 async fn carried(h: &Harness, message: &str) -> Vec<bookings::Row> {
     let (account, message) = (h.account_id, message.to_string());
-    h.db
-        .read(move |c| bookings::for_message(c, account, &message))
+    h.db.read(move |c| bookings::for_message(c, account, &message))
         .await
         .unwrap()
 }
@@ -57,8 +73,24 @@ const LUSA: &str = "trips@lusaair.example";
 #[tokio::test]
 async fn an_arriving_booking_is_filed_and_marks_its_list_row() {
     let h = harness().await;
-    deliver(&h, "stay", mail_file!("stay-jsonld"), 2, CASA, "Your booking is confirmed", &["INBOX"]);
-    deliver(&h, "news", mail_file!("ordinary-newsletter"), 1, "news@gardenweekly.example", "This week in the allotment", &["INBOX"]);
+    deliver(
+        &h,
+        "stay",
+        mail_file!("stay-jsonld"),
+        2,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "news",
+        mail_file!("ordinary-newsletter"),
+        1,
+        "news@gardenweekly.example",
+        "This week in the allotment",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     assert!(!h.sync.bookings_step().await.unwrap());
     assert_eq!(count(&h, Tag::Stay).await, 1);
@@ -76,29 +108,77 @@ async fn an_arriving_booking_is_filed_and_marks_its_list_row() {
 #[tokio::test]
 async fn a_later_mail_about_the_booking_changes_it_and_an_earlier_one_does_not() {
     let h = harness().await;
-    deliver(&h, "first", mail_file!("flight-oneway"), 10, LUSA, "Your trip to London", &["INBOX"]);
-    deliver(&h, "gate", mail_file!("flight-gate-change"), 3, LUSA, "Gate change for LU1352", &["INBOX"]);
-    deliver(&h, "late", mail_file!("flight-oneway"), 20, LUSA, "Your trip to London", &["INBOX"]);
+    deliver(
+        &h,
+        "first",
+        mail_file!("flight-oneway"),
+        10,
+        LUSA,
+        "Your trip to London",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "gate",
+        mail_file!("flight-gate-change"),
+        3,
+        LUSA,
+        "Gate change for LU1352",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "late",
+        mail_file!("flight-oneway"),
+        20,
+        LUSA,
+        "Your trip to London",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     assert_eq!(count(&h, Tag::Flight).await, 1, "one booking, three mails");
     let gate = carried(&h, "gate").await;
     assert_eq!(gate[0].booking.before.len(), 1);
     assert_eq!(gate[0].booking.before[0].was, "12");
-    let Kind::Flight(trip) = &gate[0].booking.kind else { panic!() };
+    let Kind::Flight(trip) = &gate[0].booking.kind else {
+        panic!()
+    };
     assert_eq!(trip.legs[0].gate.as_deref(), Some("14"));
-    assert_eq!(carried(&h, "first").await[0].id, gate[0].id, "both mails link to the one booking");
+    assert_eq!(
+        carried(&h, "first").await[0].id,
+        gate[0].id,
+        "both mails link to the one booking"
+    );
     // The oldest confirmation, read after the change, leaves the change alone.
     let late = carried(&h, "late").await;
-    let Kind::Flight(trip) = &late[0].booking.kind else { panic!() };
+    let Kind::Flight(trip) = &late[0].booking.kind else {
+        panic!()
+    };
     assert_eq!(trip.legs[0].gate.as_deref(), Some("14"));
 }
 
 #[tokio::test]
 async fn the_airlines_mail_joins_the_trip_a_booking_site_sold() {
     let h = harness().await;
-    deliver(&h, "site", mail_file!("flight-from-a-booking-site"), 12, "service@flyseeker.example", "Your flight is booked", &["INBOX"]);
-    deliver(&h, "airline", mail_file!("flight-gate-change"), 3, LUSA, "Gate change for LU1352", &["INBOX"]);
+    deliver(
+        &h,
+        "site",
+        mail_file!("flight-from-a-booking-site"),
+        12,
+        "service@flyseeker.example",
+        "Your flight is booked",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "airline",
+        mail_file!("flight-gate-change"),
+        3,
+        LUSA,
+        "Gate change for LU1352",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     assert_eq!(count(&h, Tag::Flight).await, 1);
@@ -107,8 +187,24 @@ async fn the_airlines_mail_joins_the_trip_a_booking_site_sold() {
 #[tokio::test]
 async fn an_unverified_mail_never_changes_a_verified_booking() {
     let h = harness().await;
-    deliver(&h, "real", mail_file!("stay-jsonld"), 5, CASA, "Your booking is confirmed", &["INBOX"]);
-    deliver(&h, "fake", mail_file!("spoofed-sender"), 1, CASA, "Your booking is confirmed", &["INBOX"]);
+    deliver(
+        &h,
+        "real",
+        mail_file!("stay-jsonld"),
+        5,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "fake",
+        mail_file!("spoofed-sender"),
+        1,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     assert_eq!(count(&h, Tag::Stay).await, 2, "the two never merge");
@@ -120,9 +216,33 @@ async fn an_unverified_mail_never_changes_a_verified_booking() {
 #[tokio::test]
 async fn a_cancellation_changes_the_state_and_several_bookings_in_one_mail_are_all_filed() {
     let h = harness().await;
-    deliver(&h, "stay", mail_file!("stay-jsonld"), 6, CASA, "Your booking is confirmed", &["INBOX"]);
-    deliver(&h, "cancel", mail_file!("stay-cancelled"), 1, CASA, "Your booking was cancelled", &["INBOX"]);
-    deliver(&h, "two", mail_file!("two-unrelated"), 2, "hello@cantinaverde.example", "Your bookings", &["INBOX"]);
+    deliver(
+        &h,
+        "stay",
+        mail_file!("stay-jsonld"),
+        6,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "cancel",
+        mail_file!("stay-cancelled"),
+        1,
+        CASA,
+        "Your booking was cancelled",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "two",
+        mail_file!("two-unrelated"),
+        2,
+        "hello@cantinaverde.example",
+        "Your bookings",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     assert!(row(&h, "t-cancel").await.booking.expect("a mark").cancelled);
@@ -133,8 +253,24 @@ async fn a_cancellation_changes_the_state_and_several_bookings_in_one_mail_are_a
 #[tokio::test]
 async fn junk_and_mail_older_than_sixty_days_are_not_read() {
     let h = harness().await;
-    deliver(&h, "junk", mail_file!("stay-jsonld"), 1, CASA, "Your booking is confirmed", &["SPAM"]);
-    deliver(&h, "old", mail_file!("stay-jsonld"), 90, CASA, "Your booking is confirmed", &["INBOX"]);
+    deliver(
+        &h,
+        "junk",
+        mail_file!("stay-jsonld"),
+        1,
+        CASA,
+        "Your booking is confirmed",
+        &["SPAM"],
+    );
+    deliver(
+        &h,
+        "old",
+        mail_file!("stay-jsonld"),
+        90,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     assert_eq!(count(&h, Tag::Stay).await, 0);
@@ -145,7 +281,15 @@ async fn junk_and_mail_older_than_sixty_days_are_not_read() {
 async fn a_tick_fetches_at_most_twenty_bodies_and_says_more_wait() {
     let h = harness().await;
     for i in 0..25 {
-        deliver(&h, &format!("p{i}"), mail_file!("plain-confirmation"), 1, CASA, "Booking confirmation K7QX2M", &["INBOX"]);
+        deliver(
+            &h,
+            &format!("p{i}"),
+            mail_file!("plain-confirmation"),
+            1,
+            CASA,
+            "Booking confirmation K7QX2M",
+            &["INBOX"],
+        );
     }
     h.bootstrap_all().await;
     assert!(h.sync.bookings_step().await.unwrap());
@@ -153,34 +297,118 @@ async fn a_tick_fetches_at_most_twenty_bodies_and_says_more_wait() {
     assert!(!h.sync.bookings_step().await.unwrap());
     assert_eq!(h.fake.with(|s| s.structure_fetches), 25);
     let account = h.account_id;
-    let outcome = h.db.read(move |c| bookings::outcome(c, account, "p0")).await.unwrap();
-    assert_eq!(outcome.map(|o| o.0), Some("ask".into()), "likely mail with no markup waits for the assistant");
+    let outcome =
+        h.db.read(move |c| bookings::outcome(c, account, "p0"))
+            .await
+            .unwrap();
+    assert_eq!(
+        outcome.map(|o| o.0),
+        Some("ask".into()),
+        "likely mail with no markup waits for the assistant"
+    );
 }
 
 #[tokio::test]
 async fn a_failed_fetch_is_tried_again_and_given_up_on_the_third_time() {
     let h = harness().await;
-    deliver(&h, "stay", mail_file!("stay-jsonld"), 1, CASA, "Your booking is confirmed", &["INBOX"]);
+    deliver(
+        &h,
+        "stay",
+        mail_file!("stay-jsonld"),
+        1,
+        CASA,
+        "Your booking is confirmed",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     let account = h.account_id;
     for (round, expected) in ["retry", "retry", "failed"].into_iter().enumerate() {
         h.fake.fail_next(GmailError::NotFound);
         h.sync.bookings_step().await.unwrap();
-        let outcome = h.db.read(move |c| bookings::outcome(c, account, "stay")).await.unwrap();
+        let outcome =
+            h.db.read(move |c| bookings::outcome(c, account, "stay"))
+                .await
+                .unwrap();
         assert_eq!(outcome, Some((expected.into(), round as i64 + 1)));
     }
     h.sync.bookings_step().await.unwrap();
-    assert_eq!(count(&h, Tag::Stay).await, 0, "a message given up on is not asked again");
+    assert_eq!(
+        count(&h, Tag::Stay).await,
+        0,
+        "a message given up on is not asked again"
+    );
 }
 
 #[tokio::test]
 async fn account_mail_shows_only_with_the_providers_signature() {
     let h = harness().await;
-    deliver(&h, "code", mail_file!("code-signed"), 1, "no-reply@accounts.exampleid.example", "Your verification code", &["INBOX"]);
-    deliver(&h, "phish", mail_file!("code-unsigned"), 1, "no-reply@accounts.exampleid.example", "Your verification code", &["INBOX"]);
+    deliver(
+        &h,
+        "code",
+        mail_file!("code-signed"),
+        1,
+        "no-reply@accounts.exampleid.example",
+        "Your verification code",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "phish",
+        mail_file!("code-unsigned"),
+        1,
+        "no-reply@accounts.exampleid.example",
+        "Your verification code",
+        &["INBOX"],
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     assert_eq!(count(&h, Tag::Code).await, 1);
     assert!(row(&h, "t-code").await.booking.is_some());
     assert!(row(&h, "t-phish").await.booking.is_none());
+}
+
+#[tokio::test]
+async fn a_forged_header_below_gmails_own_does_not_verify_over_the_fake_structure_path() {
+    let h = harness().await;
+    deliver(
+        &h,
+        "forged",
+        mail_file!("code-forged-below"),
+        1,
+        "no-reply@accounts.exampleid.example",
+        "Your verification code",
+        &["INBOX"],
+    );
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    assert_eq!(count(&h, Tag::Code).await, 0);
+}
+
+#[tokio::test]
+async fn a_shops_offer_is_no_account_mail_even_when_signed() {
+    let h = harness().await;
+    deliver(
+        &h,
+        "offer",
+        mail_file!("promo-code"),
+        1,
+        "offers@pinecone.example",
+        "Use code SAVE20 at checkout",
+        &["INBOX"],
+    );
+    deliver(
+        &h,
+        "notice",
+        mail_file!("promo-deadline"),
+        1,
+        "offers@pinecone.example",
+        "Deadline: order by 18 December 2026",
+        &["INBOX"],
+    );
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    assert_eq!(
+        count(&h, Tag::Code).await + count(&h, Tag::Deadline).await,
+        0
+    );
 }

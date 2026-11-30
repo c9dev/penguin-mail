@@ -73,7 +73,10 @@ fn facts(kind: &Kind) -> Vec<(String, Field, String)> {
             put(
                 "",
                 Field::Total,
-                o.total.as_ref().map(|m| format!("{} {}", m.amount(), m.currency)).unwrap_or_default(),
+                o.total
+                    .as_ref()
+                    .map(|m| format!("{} {}", m.amount(), m.currency))
+                    .unwrap_or_default(),
             );
             for parcel in &o.parcels {
                 let part = parcel.tracking.clone().unwrap_or_default();
@@ -87,7 +90,11 @@ fn facts(kind: &Kind) -> Vec<(String, Field, String)> {
         Kind::Ride(r) => put("", Field::Start, r.at.text()),
         Kind::Table(t) => {
             put("", Field::Start, t.at.text());
-            put("", Field::Party, t.party.map(|p| p.to_string()).unwrap_or_default());
+            put(
+                "",
+                Field::Party,
+                t.party.map(|p| p.to_string()).unwrap_or_default(),
+            );
         }
         Kind::Ticket(t) => {
             put("", Field::Start, t.start.text());
@@ -96,7 +103,11 @@ fn facts(kind: &Kind) -> Vec<(String, Field, String)> {
         Kind::Appointment(a) => put("", Field::Start, a.at.text()),
         Kind::Bill(b) => {
             put("", Field::Due, time(&b.due));
-            put("", Field::Total, b.amount.as_ref().map(|m| m.amount()).unwrap_or_default());
+            put(
+                "",
+                Field::Total,
+                b.amount.as_ref().map(|m| m.amount()).unwrap_or_default(),
+            );
         }
         Kind::Subscription(s) => put("", Field::End, time(&s.ends)),
         Kind::Code(_) | Kind::SignIn(_) | Kind::Link(_) | Kind::Deadline(_) => {}
@@ -141,9 +152,15 @@ fn fill(new: &mut Kind, old: &Kind) {
         }
         (Kind::Flight(n), Kind::Flight(o)) => {
             n.passenger = n.passenger.take().or_else(|| o.passenger.clone());
-            if n.legs.is_empty() {
-                n.legs = o.legs.clone();
+            // A mail that names one leg of a trip leaves the other legs as
+            // they were.
+            for was in &o.legs {
+                if !n.legs.iter().any(|l| l.key() == was.key()) {
+                    n.legs.push(was.clone());
+                }
             }
+            n.legs
+                .sort_by_key(|l| l.departs.at.unwrap_or(l.departs.local * 1000));
             for leg in &mut n.legs {
                 let Some(was) = o.legs.iter().find(|l| l.key() == leg.key()) else {
                     continue;
@@ -166,21 +183,34 @@ fn fill(new: &mut Kind, old: &Kind) {
                 n.items = o.items.clone();
                 n.more = o.more;
             }
+            // A parcel carries what its earlier mails said; one this mail
+            // does not mention stays as it was.
+            let single = n.parcels.len() == 1 && o.parcels.len() == 1;
+            let mut used = vec![false; o.parcels.len()];
             for parcel in &mut n.parcels {
-                if let Some(was) = o
-                    .parcels
-                    .iter()
-                    .find(|p| p.tracking.is_some() && p.tracking == parcel.tracking)
-                    .or_else(|| (o.parcels.len() == 1).then(|| &o.parcels[0]))
-                {
-                    carry_steps(parcel, was);
+                let found = o.parcels.iter().position(|p| {
+                    (p.tracking.is_some() && p.tracking == parcel.tracking) || single
+                });
+                if let Some(at) = found {
+                    used[at] = true;
+                    carry_steps(parcel, &o.parcels[at]);
                 }
             }
-            if n.parcels.is_empty() {
-                n.parcels = o.parcels.clone();
+            for (was, used) in o.parcels.iter().zip(used) {
+                if !used {
+                    n.parcels.push(was.clone());
+                }
             }
         }
-        (Kind::Journey(n), Kind::Journey(o)) if n.hops.is_empty() => n.hops = o.hops.clone(),
+        (Kind::Journey(n), Kind::Journey(o)) => {
+            for was in &o.hops {
+                if !n.hops.iter().any(|h| h.key() == was.key()) {
+                    n.hops.push(was.clone());
+                }
+            }
+            n.hops
+                .sort_by_key(|h| h.departs.at.unwrap_or(h.departs.local * 1000));
+        }
         _ => {}
     }
 }
@@ -222,15 +252,21 @@ pub fn merge(current: Option<&Booking>, mut incoming: Booking) -> Option<Booking
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::booking::{Key, Leg, Source, State, Stop, Tag, Trip, time};
+    use crate::booking::{Key, Leg, Parcel, Source, State, Stop, Tag, Trip, time};
 
     fn leg(gate: Option<&str>, dep: &str) -> Leg {
         Leg {
             airline: Some("TAP".into()),
             airline_code: Some("TP".into()),
             number: "TP1352".into(),
-            from: Stop { code: "LIS".into(), city: None },
-            to: Stop { code: "LHR".into(), city: None },
+            from: Stop {
+                code: "LIS".into(),
+                city: None,
+            },
+            to: Stop {
+                code: "LHR".into(),
+                city: None,
+            },
             departs: Zoned::new(time::parse(dep).unwrap(), None),
             arrives: None,
             terminal: None,
@@ -245,7 +281,10 @@ mod tests {
     fn flight(version_at: i64, state: State, legs: Vec<Leg>) -> Booking {
         Booking {
             key: Key::new(Tag::Flight, "tap.pt", Some("ABC123"), ""),
-            kind: Kind::Flight(Trip { passenger: None, legs }),
+            kind: Kind::Flight(Trip {
+                passenger: None,
+                legs,
+            }),
             state,
             source: Source::Markup,
             verified: true,
@@ -257,17 +296,40 @@ mod tests {
 
     #[test]
     fn a_newer_mail_marks_what_it_replaced() {
-        let first = flight(10, State::Confirmed, vec![leg(Some("12"), "2026-10-15T07:05")]);
-        let next = flight(20, State::Confirmed, vec![leg(Some("14"), "2026-10-15T07:35")]);
+        let first = flight(
+            10,
+            State::Confirmed,
+            vec![leg(Some("12"), "2026-10-15T07:05")],
+        );
+        let next = flight(
+            20,
+            State::Confirmed,
+            vec![leg(Some("14"), "2026-10-15T07:35")],
+        );
         let merged = merge(Some(&first), next).expect("newer");
-        let marks: Vec<_> = merged.before.iter().map(|c| (c.field, c.was.as_str())).collect();
-        assert_eq!(marks, [(Field::Start, "2026-10-15 07:05"), (Field::Gate, "12")]);
+        let marks: Vec<_> = merged
+            .before
+            .iter()
+            .map(|c| (c.field, c.was.as_str()))
+            .collect();
+        assert_eq!(
+            marks,
+            [(Field::Start, "2026-10-15 07:05"), (Field::Gate, "12")]
+        );
     }
 
     #[test]
     fn an_older_mail_leaves_the_booking_alone() {
-        let now = flight(20, State::Confirmed, vec![leg(Some("14"), "2026-10-15T07:05")]);
-        let old = flight(10, State::Confirmed, vec![leg(Some("12"), "2026-10-15T07:05")]);
+        let now = flight(
+            20,
+            State::Confirmed,
+            vec![leg(Some("14"), "2026-10-15T07:05")],
+        );
+        let old = flight(
+            10,
+            State::Confirmed,
+            vec![leg(Some("12"), "2026-10-15T07:05")],
+        );
         assert_eq!(merge(Some(&now), old), None);
         let same_date = flight(20, State::Pending, vec![]);
         assert_eq!(merge(Some(&now), same_date), None);
@@ -275,18 +337,104 @@ mod tests {
 
     #[test]
     fn a_cancellation_without_legs_keeps_the_legs_it_cancels() {
-        let first = flight(10, State::Confirmed, vec![leg(Some("12"), "2026-10-15T07:05")]);
+        let first = flight(
+            10,
+            State::Confirmed,
+            vec![leg(Some("12"), "2026-10-15T07:05")],
+        );
         let cancel = flight(20, State::Cancelled { on: 20 }, vec![]);
         let merged = merge(Some(&first), cancel).unwrap();
         assert!(merged.state.cancelled());
-        let Kind::Flight(trip) = &merged.kind else { panic!() };
+        let Kind::Flight(trip) = &merged.kind else {
+            panic!()
+        };
         assert_eq!(trip.legs.len(), 1);
     }
 
     #[test]
     fn a_gate_that_was_empty_is_news_and_not_a_change() {
         let first = flight(10, State::Confirmed, vec![leg(None, "2026-10-15T07:05")]);
-        let next = flight(20, State::Confirmed, vec![leg(Some("14"), "2026-10-15T07:05")]);
+        let next = flight(
+            20,
+            State::Confirmed,
+            vec![leg(Some("14"), "2026-10-15T07:05")],
+        );
         assert!(merge(Some(&first), next).unwrap().before.is_empty());
+    }
+
+    #[test]
+    fn a_mail_about_one_leg_keeps_the_other_leg_of_the_trip() {
+        let both = flight(
+            10,
+            State::Confirmed,
+            vec![leg(Some("12"), "2026-10-15T07:05"), {
+                let mut back = leg(Some("3"), "2026-10-18T18:00");
+                back.number = "TP1359".into();
+                back
+            }],
+        );
+        let one = flight(
+            20,
+            State::Confirmed,
+            vec![leg(Some("14"), "2026-10-15T07:05")],
+        );
+        let merged = merge(Some(&both), one).unwrap();
+        let Kind::Flight(trip) = &merged.kind else {
+            panic!()
+        };
+        let gates: Vec<_> = trip.legs.iter().map(|l| l.gate.as_deref()).collect();
+        assert_eq!(
+            gates,
+            [Some("14"), Some("3")],
+            "the new gate, and the return leg as it was"
+        );
+    }
+
+    #[test]
+    fn a_mail_about_one_parcel_keeps_the_other_parcel() {
+        use crate::booking::{Order, Step};
+        let parcel = |tracking: &str, step| Parcel {
+            carrier: None,
+            tracking: Some(tracking.into()),
+            from: None,
+            until: None,
+            track: None,
+            step,
+            steps: vec![(step, 1)],
+        };
+        let order = |version_at, parcels| Booking {
+            key: Key::new(Tag::Order, "shop.example", Some("4821"), ""),
+            kind: Kind::Order(Order {
+                shop: "Shop".into(),
+                parcels,
+                ..Default::default()
+            }),
+            state: State::Confirmed,
+            source: Source::Markup,
+            verified: true,
+            version_at,
+            links: Default::default(),
+            before: vec![],
+        };
+        let two = order(
+            10,
+            vec![parcel("A", Step::Shipped), parcel("B", Step::Shipped)],
+        );
+        let update = order(20, vec![parcel("B", Step::OutForDelivery)]);
+        let Kind::Order(merged) = merge(Some(&two), update).unwrap().kind else {
+            panic!()
+        };
+        let steps: Vec<_> = merged
+            .parcels
+            .iter()
+            .map(|p| (p.tracking.as_deref(), p.step))
+            .collect();
+        assert_eq!(
+            steps,
+            [
+                (Some("B"), Step::OutForDelivery),
+                (Some("A"), Step::Shipped)
+            ]
+        );
     }
 }

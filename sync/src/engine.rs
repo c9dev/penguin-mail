@@ -483,7 +483,10 @@ pub(crate) async fn tick(
         return Ok(true);
     }
     let more = sync.bookings_step().await?;
-    Ok(sync.prefetch_bodies_step(config.body_prefetch_count).await? || more)
+    Ok(sync
+        .prefetch_bodies_step(config.body_prefetch_count)
+        .await?
+        || more)
 }
 
 /// How long to wait before the first prune and inbox check, given when

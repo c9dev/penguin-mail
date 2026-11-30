@@ -32,12 +32,14 @@ impl HttpsUrl {
         if authority.contains('@') {
             return None;
         }
-        let host = authority.rsplit_once(':').map_or(authority, |(host, port)| {
-            match port.bytes().all(|b| b.is_ascii_digit()) {
-                true => host,
-                false => authority,
-            }
-        });
+        let host = authority
+            .rsplit_once(':')
+            .map_or(authority, |(host, port)| {
+                match port.bytes().all(|b| b.is_ascii_digit()) {
+                    true => host,
+                    false => authority,
+                }
+            });
         let valid = !host.is_empty()
             && host.contains('.')
             && !host.starts_with(['.', '-'])
@@ -204,8 +206,14 @@ mod tests {
 
     #[test]
     fn text_loses_control_characters_and_stops_at_the_limit() {
-        assert_eq!(clean("  Dana\u{0}\u{7}  Reyes\n"), Some("Dana Reyes".into()));
+        assert_eq!(
+            clean("  Dana\u{0}\u{7}  Reyes\n"),
+            Some("Dana Reyes".into())
+        );
         assert_eq!(clean("\u{1}\u{2}"), None);
-        assert_eq!(clean(&"x".repeat(2000)).map(|t| t.chars().count()), Some(TEXT_LIMIT));
+        assert_eq!(
+            clean(&"x".repeat(2000)).map(|t| t.chars().count()),
+            Some(TEXT_LIMIT)
+        );
     }
 }

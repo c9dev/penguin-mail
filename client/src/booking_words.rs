@@ -80,7 +80,9 @@ fn join(parts: impl IntoIterator<Item = Option<String>>) -> String {
 fn stay_days(from: NaiveDate, to: NaiveDate, today: NaiveDate) -> String {
     let same_month = from.year() == to.year() && from.month() == to.month();
     let first = match same_month {
-        true => from.format_localized(&gettext("%a %-d"), date_locale()).to_string(),
+        true => from
+            .format_localized(&gettext("%a %-d"), date_locale())
+            .to_string(),
         false => day_text(from, today),
     };
     fill(
@@ -103,28 +105,54 @@ pub fn fact_line(brief: &Brief, today: NaiveDate) -> String {
                     join([
                         Some(stay_days(first, last, today)),
                         (nights > 0).then(|| {
-                            fill_plural("{count} night", "{count} nights", nights, &[("count", &nights.to_string())])
+                            fill_plural(
+                                "{count} night",
+                                "{count} nights",
+                                nights,
+                                &[("count", &nights.to_string())],
+                            )
                         }),
                     ])
                 }
                 None => day_text(first, today),
             }
         }
-        Gist::Trip { day, from, dep, to, arr, back } => {
-            let Some(first) = date(*day) else { return String::new() };
+        Gist::Trip {
+            day,
+            from,
+            dep,
+            to,
+            arr,
+            back,
+        } => {
+            let Some(first) = date(*day) else {
+                return String::new();
+            };
             let end = |code: &str, clock: &Option<Clock>| {
-                [Some(code.to_string()), clock.and_then(clock_text)].into_iter().flatten().collect::<Vec<_>>().join(" ")
+                [Some(code.to_string()), clock.and_then(clock_text)]
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+                    .join(" ")
             };
             join([
                 Some(day_text(first, today)),
                 Some(format!("{} → {}", end(from, dep), end(to, arr))),
-                back.and_then(date).map(|back| {
-                    fill(&gettext("back {day}"), &[("day", &day_text(back, today))])
-                }),
+                back.and_then(date)
+                    .map(|back| fill(&gettext("back {day}"), &[("day", &day_text(back, today))])),
             ])
         }
-        Gist::Parcel { number, total, arrives, carrier, step } => {
-            let on_the_way = matches!(step, Some(Step::Shipped | Step::OutForDelivery | Step::ReadyForPickup));
+        Gist::Parcel {
+            number,
+            total,
+            arrives,
+            carrier,
+            step,
+        } => {
+            let on_the_way = matches!(
+                step,
+                Some(Step::Shipped | Step::OutForDelivery | Step::ReadyForPickup)
+            );
             let lead = match (step, arrives) {
                 (Some(Step::Delivered), _) => Some(gettext("Delivered")),
                 (_, Some((day, clock))) if on_the_way => date(*day).map(|d| {
@@ -133,22 +161,32 @@ pub fn fact_line(brief: &Brief, today: NaiveDate) -> String {
                         1 => gettext("tomorrow"),
                         _ => day_text(d, today),
                     };
-                    let by = clock.and_then(clock_text).map(|time| fill(&gettext("by {time}"), &[("time", &time)]));
+                    let by = clock
+                        .and_then(clock_text)
+                        .map(|time| fill(&gettext("by {time}"), &[("time", &time)]));
                     let arrives = fill(&gettext("Arrives {when}"), &[("when", &when)]);
-                    [Some(arrives), by].into_iter().flatten().collect::<Vec<_>>().join(" ")
+                    [Some(arrives), by]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>()
+                        .join(" ")
                 }),
                 _ => None,
             };
             match lead {
                 Some(lead) => join([Some(lead), carrier.clone()]),
                 None => join([
-                    number.as_ref().map(|n| fill(&gettext("Order #{number}"), &[("number", n)])),
+                    number
+                        .as_ref()
+                        .map(|n| fill(&gettext("Order #{number}"), &[("number", n)])),
                     total.as_ref().map(money_text),
                 ]),
             }
         }
         Gist::When { day, clock, what } => {
-            let Some(first) = date(*day) else { return String::new() };
+            let Some(first) = date(*day) else {
+                return String::new();
+            };
             let when = [Some(day_text(first, today)), clock.and_then(clock_text)]
                 .into_iter()
                 .flatten()
@@ -160,15 +198,25 @@ pub fn fact_line(brief: &Brief, today: NaiveDate) -> String {
             };
             join([Some(when), Some(what.clone())])
         }
-        Gist::Due { day, amount, what, paid } => {
+        Gist::Due {
+            day,
+            amount,
+            what,
+            paid,
+        } => {
             let due = day.and_then(date).map(|d| day_text(d, today));
             match (brief.tag, paid) {
                 (Tag::Bill, true) => join([Some(gettext("Paid")), Some(what.clone())]),
                 (Tag::Bill, false) => join([
                     match (amount.as_ref().map(money_text), due) {
-                        (Some(amount), Some(due)) => Some(fill(&gettext("{amount} due {date}"), &[("amount", &amount), ("date", &due)])),
+                        (Some(amount), Some(due)) => Some(fill(
+                            &gettext("{amount} due {date}"),
+                            &[("amount", &amount), ("date", &due)],
+                        )),
                         (Some(amount), None) => Some(amount),
-                        (None, due) => due.map(|due| fill(&gettext("Due {date}"), &[("date", &due)])),
+                        (None, due) => {
+                            due.map(|due| fill(&gettext("Due {date}"), &[("date", &due)]))
+                        }
                     },
                     Some(what.clone()),
                 ]),
@@ -198,7 +246,10 @@ pub fn fact_line(brief: &Brief, today: NaiveDate) -> String {
 pub fn spoken_lead(brief: &Brief, today: NaiveDate) -> String {
     fill(
         &gettext("{kind}, {facts}"),
-        &[("kind", &kind_name(brief.tag)), ("facts", &fact_line(brief, today))],
+        &[
+            ("kind", &kind_name(brief.tag)),
+            ("facts", &fact_line(brief, today)),
+        ],
     )
 }
 
@@ -216,12 +267,37 @@ mod tests {
 
     #[test]
     fn a_stay_says_its_days_and_nights() {
-        let brief = Brief { tag: Tag::Stay, cancelled: false, gist: Gist::Stay { from: day(2026, 10, 16), to: Some(day(2026, 10, 19)) } };
-        assert_eq!(fact_line(&brief, today()), "Fri 16 to Mon 19 Oct · 3 nights");
-        let one = Brief { gist: Gist::Stay { from: day(2026, 10, 16), to: Some(day(2026, 10, 17)) }, ..brief.clone() };
+        let brief = Brief {
+            tag: Tag::Stay,
+            cancelled: false,
+            gist: Gist::Stay {
+                from: day(2026, 10, 16),
+                to: Some(day(2026, 10, 19)),
+            },
+        };
+        assert_eq!(
+            fact_line(&brief, today()),
+            "Fri 16 to Mon 19 Oct · 3 nights"
+        );
+        let one = Brief {
+            gist: Gist::Stay {
+                from: day(2026, 10, 16),
+                to: Some(day(2026, 10, 17)),
+            },
+            ..brief.clone()
+        };
         assert!(fact_line(&one, today()).ends_with("1 night"));
-        let across = Brief { gist: Gist::Stay { from: day(2026, 10, 30), to: Some(day(2026, 11, 2)) }, ..brief };
-        assert_eq!(fact_line(&across, today()), "Fri 30 Oct to Mon 2 Nov · 3 nights");
+        let across = Brief {
+            gist: Gist::Stay {
+                from: day(2026, 10, 30),
+                to: Some(day(2026, 11, 2)),
+            },
+            ..brief
+        };
+        assert_eq!(
+            fact_line(&across, today()),
+            "Fri 30 Oct to Mon 2 Nov · 3 nights"
+        );
     }
 
     #[test]
@@ -229,10 +305,23 @@ mod tests {
         let brief = Brief {
             tag: Tag::Flight,
             cancelled: false,
-            gist: Gist::Trip { day: day(2026, 10, 15), from: "LIS".into(), dep: Some(425), to: "LHR".into(), arr: Some(585), back: Some(day(2026, 10, 18)) },
+            gist: Gist::Trip {
+                day: day(2026, 10, 15),
+                from: "LIS".into(),
+                dep: Some(425),
+                to: "LHR".into(),
+                arr: Some(585),
+                back: Some(day(2026, 10, 18)),
+            },
         };
-        assert_eq!(fact_line(&brief, today()), "Thu 15 Oct · LIS 07:05 → LHR 09:45 · back Sun 18 Oct");
-        let cancelled = Brief { cancelled: true, ..brief };
+        assert_eq!(
+            fact_line(&brief, today()),
+            "Thu 15 Oct · LIS 07:05 → LHR 09:45 · back Sun 18 Oct"
+        );
+        let cancelled = Brief {
+            cancelled: true,
+            ..brief
+        };
         assert!(fact_line(&cancelled, today()).starts_with("Cancelled · Thu 15 Oct"));
     }
 
@@ -243,28 +332,79 @@ mod tests {
             cancelled: false,
             gist: Gist::Parcel {
                 number: Some("4821".into()),
-                total: Some(Money { minor: 8640, currency: "EUR".into() }),
+                total: Some(Money {
+                    minor: 8640,
+                    currency: "EUR".into(),
+                }),
                 arrives: Some((day(2026, 10, 12), Some(18 * 60))),
                 carrier: Some("CTT Expresso".into()),
                 step: Some(Step::OutForDelivery),
             },
         };
-        assert_eq!(fact_line(&shipped, today()), "Arrives today by 18:00 · CTT Expresso");
-        let placed = Brief { gist: Gist::Parcel { number: Some("4821".into()), total: Some(Money { minor: 8640, currency: "EUR".into() }), arrives: None, carrier: None, step: None }, ..shipped };
+        assert_eq!(
+            fact_line(&shipped, today()),
+            "Arrives today by 18:00 · CTT Expresso"
+        );
+        let placed = Brief {
+            gist: Gist::Parcel {
+                number: Some("4821".into()),
+                total: Some(Money {
+                    minor: 8640,
+                    currency: "EUR".into(),
+                }),
+                arrives: None,
+                carrier: None,
+                step: None,
+            },
+            ..shipped
+        };
         assert_eq!(fact_line(&placed, today()), "Order #4821 · €86.40");
     }
 
     #[test]
     fn account_mail_and_bills_have_their_own_lines() {
-        let code = Brief { tag: Tag::Code, cancelled: false, gist: Gist::Code { code: "482913".into(), service: "Example".into() } };
+        let code = Brief {
+            tag: Tag::Code,
+            cancelled: false,
+            gist: Gist::Code {
+                code: "482913".into(),
+                service: "Example".into(),
+            },
+        };
         assert_eq!(fact_line(&code, today()), "Code 482913 · Example");
-        let bill = Brief { tag: Tag::Bill, cancelled: false, gist: Gist::Due { day: Some(day(2026, 11, 1)), amount: Some(Money { minor: 999, currency: "USD".into() }), what: "Cloudbox".into(), paid: false } };
+        let bill = Brief {
+            tag: Tag::Bill,
+            cancelled: false,
+            gist: Gist::Due {
+                day: Some(day(2026, 11, 1)),
+                amount: Some(Money {
+                    minor: 999,
+                    currency: "USD".into(),
+                }),
+                what: "Cloudbox".into(),
+                paid: false,
+            },
+        };
         assert_eq!(fact_line(&bill, today()), "$9.99 due Sun 1 Nov · Cloudbox");
     }
 
     #[test]
     fn the_spoken_lead_names_the_kind_first() {
-        let brief = Brief { tag: Tag::Flight, cancelled: false, gist: Gist::Trip { day: day(2026, 10, 15), from: "LIS".into(), dep: None, to: "LHR".into(), arr: None, back: None } };
-        assert_eq!(spoken_lead(&brief, today()), "Flight, Thu 15 Oct · LIS → LHR");
+        let brief = Brief {
+            tag: Tag::Flight,
+            cancelled: false,
+            gist: Gist::Trip {
+                day: day(2026, 10, 15),
+                from: "LIS".into(),
+                dep: None,
+                to: "LHR".into(),
+                arr: None,
+                back: None,
+            },
+        };
+        assert_eq!(
+            spoken_lead(&brief, today()),
+            "Flight, Thu 15 Oct · LIS → LHR"
+        );
     }
 }

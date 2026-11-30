@@ -120,7 +120,10 @@ impl Key {
 
     /// The reference the sender gave, if it gave one.
     pub fn given(&self) -> Option<&str> {
-        let bare = self.reference.strip_prefix(UNVERIFIED).unwrap_or(&self.reference);
+        let bare = self
+            .reference
+            .strip_prefix(UNVERIFIED)
+            .unwrap_or(&self.reference);
         (!bare.starts_with(FINGERPRINT)).then_some(bare)
     }
 
@@ -199,13 +202,27 @@ impl Money {
         if currency.len() != 3 || !currency.bytes().all(|b| b.is_ascii_uppercase()) {
             return None;
         }
-        let amount = amount.trim().replace(',', "");
+        let amount = amount.trim();
+        // "86,40" is a decimal comma; "1,234.50" and "1,234" use it to group.
+        let decimal_comma = !amount.contains('.')
+            && amount.matches(',').count() == 1
+            && amount
+                .rsplit(',')
+                .next()
+                .is_some_and(|f| (1..=2).contains(&f.len()));
+        let amount = match decimal_comma {
+            true => amount.replace(',', "."),
+            false => amount.replace(',', ""),
+        };
         let (whole, fraction) = amount.split_once('.').unwrap_or((&amount, ""));
         let digits = exponent(&currency) as usize;
         if whole.is_empty()
             || whole.len() > 12
             || fraction.len() > digits.max(2)
-            || !whole.bytes().chain(fraction.bytes()).all(|b| b.is_ascii_digit())
+            || !whole
+                .bytes()
+                .chain(fraction.bytes())
+                .all(|b| b.is_ascii_digit())
         {
             return None;
         }
@@ -234,6 +251,23 @@ impl Money {
             self.minor % unit,
             width = digits as usize
         )
+    }
+}
+
+#[cfg(test)]
+mod money_tests {
+    use super::Money;
+
+    #[test]
+    fn a_price_reads_with_a_point_a_decimal_comma_or_grouping() {
+        let amount = |text: &str, currency: &str| Money::parse(text, currency).map(|m| m.amount());
+        assert_eq!(amount("86.40", "EUR"), Some("86.40".into()));
+        assert_eq!(amount("86,40", "EUR"), Some("86.40".into()));
+        assert_eq!(amount("1,234.50", "USD"), Some("1234.50".into()));
+        assert_eq!(amount("1,234", "USD"), Some("1234.00".into()));
+        assert_eq!(amount("5000", "JPY"), Some("5000".into()));
+        assert_eq!(amount("€86.40", "EUR"), None);
+        assert_eq!(amount("86.40", "EURO"), None);
     }
 }
 
