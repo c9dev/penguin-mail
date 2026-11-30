@@ -143,6 +143,7 @@ fn the_conversation_pages_dim_text_passes_aa_on_the_page_and_the_message() {
         }
     }
 }
+
 #[test]
 fn translucent_theme_text_keeps_contrast_on_page_and_message() {
     use gtk::gdk::RGBA;
