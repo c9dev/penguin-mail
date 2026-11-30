@@ -292,41 +292,101 @@ pub fn more_guests_words(count: usize) -> String {
     )
 }
 
-/// The full-width "Join" button's label: Google Meet gets its own name,
-/// any other conference link a plain one.
+/// The video call services Join knows by their link.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Service {
+    Meet,
+    Teams,
+    Zoom,
+    Jitsi,
+    Webex,
+    Whereby,
+}
+
+impl Service {
+    /// The service a link's host belongs to: the host or a subdomain of
+    /// one of its domains, so `zoom.us.example.com` is none.
+    pub fn of(link: &str) -> Option<Service> {
+        let url = url::Url::parse(link).ok()?;
+        let host = url.host_str()?.to_ascii_lowercase();
+        let on = |domain: &str| host == domain || host.ends_with(&format!(".{domain}"));
+        // shortcut: only these public hosts, so a self-hosted Jitsi is
+        // not found; add a host here when a user needs one.
+        if on("meet.google.com") {
+            Some(Service::Meet)
+        } else if on("teams.microsoft.com") || on("teams.live.com") {
+            Some(Service::Teams)
+        } else if on("zoom.us") || on("zoomgov.com") {
+            Some(Service::Zoom)
+        } else if on("meet.jit.si") || on("8x8.vc") {
+            Some(Service::Jitsi)
+        } else if on("webex.com") {
+            Some(Service::Webex)
+        } else if on("whereby.com") {
+            Some(Service::Whereby)
+        } else {
+            None
+        }
+    }
+
+    fn name(self) -> String {
+        match self {
+            Service::Meet => gettext("Google Meet"),
+            Service::Teams => gettext("Microsoft Teams"),
+            Service::Zoom => gettext("Zoom"),
+            Service::Jitsi => gettext("Jitsi Meet"),
+            Service::Webex => gettext("Webex"),
+            Service::Whereby => gettext("Whereby"),
+        }
+    }
+}
+
+/// The link Join opens for an event: its own conference link when it
+/// has an `https` one, else the first known meeting link in its place or
+/// its notes. Only `https` links to a known service count in the text, so
+/// a pasted tracking link or a look-alike host never gets a button.
+pub fn meeting_link(conference: Option<&str>, place: &str, notes: &str) -> Option<String> {
+    conference
+        .filter(|link| link.starts_with("https://"))
+        .map(str::to_string)
+        .or_else(|| known_link_in(place))
+        .or_else(|| known_link_in(notes))
+}
+
+/// The first `https` link in `text` that belongs to a known service.
+pub fn known_link_in(text: &str) -> Option<String> {
+    let lower = text.to_ascii_lowercase();
+    let mut from = 0;
+    while let Some(at) = lower[from..].find("https://") {
+        let start = from + at;
+        let rest = &text[start..];
+        let end = rest
+            .find(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '"' | '\'' | '\\'))
+            .unwrap_or(rest.len());
+        let link = rest[..end].trim_end_matches(['.', ',', ';', ')', ']', '!']);
+        if Service::of(link).is_some() {
+            // Outlook keeps notes as HTML, where a link's `&` reads `&amp;`.
+            return Some(link.replace("&amp;", "&"));
+        }
+        from = start + end.max(1);
+    }
+    None
+}
+
+/// The full-width "Join" button's label: Google Meet keeps its own
+/// wording, a known service is named, any other link gets a plain one.
 pub fn join_words(link: &str) -> String {
-    if is_meet(link) {
-        gettext("Join with Google Meet")
-    } else {
-        gettext("Join Call")
+    match Service::of(link) {
+        Some(Service::Meet) => gettext("Join with Google Meet"),
+        Some(service) => fill(&gettext("Join {service}"), &[("service", &service.name())]),
+        None => gettext("Join Call"),
     }
 }
 
 /// The name of the service a conference link opens, for the editor's row:
-/// Google Meet, Microsoft Teams or Zoom by the link's host, and a plain
-/// "Video Call" for any other.
+/// the service by the link's host, and a plain "Video Call" for any other.
 pub fn conference_name(link: &str) -> String {
-    let host = url::Url::parse(link)
-        .ok()
-        .and_then(|url| url.host_str().map(str::to_ascii_lowercase));
-    let on = |domain: &str| {
-        host.as_deref()
-            .is_some_and(|host| host == domain || host.ends_with(&format!(".{domain}")))
-    };
-    if on("meet.google.com") {
-        gettext("Google Meet")
-    } else if on("teams.microsoft.com") || on("teams.live.com") {
-        gettext("Microsoft Teams")
-    } else if on("zoom.us") || on("zoomgov.com") {
-        gettext("Zoom")
-    } else {
-        gettext("Video Call")
-    }
-}
-
-/// Whether `link` is a Google Meet call.
-pub fn is_meet(link: &str) -> bool {
-    link.contains("meet.google.com")
+    Service::of(link).map_or_else(|| gettext("Video Call"), Service::name)
 }
 
 /// What the popover's place row says it does: it opens the place in a
@@ -996,6 +1056,61 @@ mod tests {
             "Join with Google Meet"
         );
         assert_eq!(join_words("https://zoom.example/call/1"), "Join Call");
+        assert_eq!(join_words("https://us02web.zoom.us/j/1"), "Join Zoom");
+        assert_eq!(join_words("https://acme.webex.com/meet/jo"), "Join Webex");
+        assert_eq!(join_words("https://meet.jit.si/Standup"), "Join Jitsi Meet");
+    }
+
+    #[test]
+    fn a_known_link_is_found_in_the_place_or_the_notes() {
+        assert_eq!(
+            meeting_link(None, "https://whereby.com/team", ""),
+            Some("https://whereby.com/team".into())
+        );
+        let notes =
+            "Dial in: https://us02web.zoom.us/j/123?pwd=ab, see you.\nAgenda https://example.com/a";
+        assert_eq!(
+            meeting_link(None, "Room 2", notes),
+            Some("https://us02web.zoom.us/j/123?pwd=ab".into())
+        );
+        let html =
+            r#"<a href="https://teams.microsoft.com/l/meetup-join/19%3a1?a=1&amp;b=2">Join</a>"#;
+        assert_eq!(
+            meeting_link(None, "", html),
+            Some("https://teams.microsoft.com/l/meetup-join/19%3a1?a=1&b=2".into())
+        );
+    }
+
+    #[test]
+    fn the_events_own_conference_link_comes_first() {
+        assert_eq!(
+            meeting_link(
+                Some("https://meet.google.com/a-b-c"),
+                "",
+                "https://zoom.us/j/1"
+            ),
+            Some("https://meet.google.com/a-b-c".into())
+        );
+        // A conference link that is not https is passed over for the text.
+        assert_eq!(
+            meeting_link(Some("javascript:x"), "", "https://zoom.us/j/1"),
+            Some("https://zoom.us/j/1".into())
+        );
+    }
+
+    #[test]
+    fn look_alike_and_plain_http_links_get_no_join() {
+        for text in [
+            "http://zoom.us/j/1",
+            "https://zoom.us.example.com/j/1",
+            "https://notzoom.us/j/1",
+            "https://example.com/?next=https://zoom.us/j/1",
+            "zoom.us/j/1",
+            "https://user@evil.example/zoom.us",
+        ] {
+            let found = meeting_link(None, "", text);
+            assert!(found.is_none(), "{text} gave {found:?}");
+        }
     }
 
     #[test]
@@ -1017,19 +1132,14 @@ mod tests {
             "Zoom"
         );
         assert_eq!(conference_name("https://zoom.us/j/123456789"), "Zoom");
-        assert_eq!(conference_name("https://whereby.com/team"), "Video Call");
+        assert_eq!(conference_name("https://whereby.com/team"), "Whereby");
+        assert_eq!(conference_name("https://example.com/call"), "Video Call");
         // A host that only mentions a service's name is not that service.
         assert_eq!(
             conference_name("https://zoom.us.example.com/j/1"),
             "Video Call"
         );
         assert_eq!(conference_name("not a link"), "Video Call");
-    }
-
-    #[test]
-    fn is_meet_reads_a_google_meet_link() {
-        assert!(is_meet("https://meet.google.com/abc-defg-hij"));
-        assert!(!is_meet("https://zoom.example/meet/1"));
     }
 
     #[test]
