@@ -425,6 +425,12 @@ impl ThreadRow {
         snippet.set_visible(!compact && count > 0 && !thread.snippet.trim().is_empty());
         let imp = self.imp();
         let sender = imp.sender.get().expect("sender exists");
+        if compact {
+            // Every sender takes the same room, so the subjects line up.
+            let metrics = sender.pango_context().metrics(None, None);
+            let digit = (metrics.approximate_digit_width() / pango::SCALE).max(6);
+            sender.set_width_request(digit * COMPACT_SENDER);
+        }
         sender.set_tooltip_text(
             (compact && !thread.from_email.is_empty()).then_some(&*thread.from_email),
         );
@@ -464,10 +470,7 @@ impl ThreadRow {
         if imp.compact.replace(compact) == compact {
             return;
         }
-        let (from, from_name) = (
-            imp.from.get().expect("sender exists"),
-            imp.from_name.get().expect("name exists"),
-        );
+        let from = imp.from.get().expect("sender exists");
         let (content, top, middle, sender) = (
             imp.content.get().expect("content exists"),
             imp.top.get().expect("top exists"),
@@ -479,12 +482,9 @@ impl ThreadRow {
                 content.remove(middle);
                 top.insert_child_after(middle, Some(sender));
                 sender.set_hexpand(false);
-                // Every sender takes the same room, so the subjects line up.
                 // The label with the address would ask for its whole width,
-                // so it steps aside and the room is a number of characters.
+                // so it steps aside; `set_appearance` sizes what is left.
                 from.set_visible(false);
-                let digit = from_name.create_pango_layout(Some("0")).pixel_size().0;
-                sender.set_width_request(digit * COMPACT_SENDER);
                 self.add_css_class("compact");
             }
             false => {
