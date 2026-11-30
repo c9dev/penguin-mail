@@ -2347,13 +2347,17 @@ const RULES: &str = "\
 .bmorec{margin:-8px 0 24px}.bmorec summary{cursor:pointer;color:var(--lk);font-weight:700;font-size:13px;padding:6px 2px}\
 @container (max-width:560px){\
 .bc{padding:15px 15px 15px 23px}.bc::before{left:9px;top:15px}\
-.bh{flex-wrap:wrap;margin-bottom:16px}.br{margin-left:66px;text-align:left}\
+.bh{flex-wrap:wrap;margin-bottom:16px}.bw{flex:1 1 calc(100% - 66px)}.br{flex-basis:100%;margin-left:66px;text-align:left}\
 .bg{--n:1!important;grid-template-columns:1fr}.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}.bnt{justify-self:center}\
-.rt{column-gap:10px}.rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
+.rt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:0}.rt .re{grid-row:1}.rt .re:first-child{grid-column:1}.rt .re.rr{grid-column:2}\
+.rm{grid-column:1 / -1;grid-row:2;padding-top:10px}.rt.s24 .rm,.rt.s26 .rm{padding-top:8px}\
+.rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
 .bride{grid-template-columns:1fr;gap:14px;height:auto;padding-bottom:16px}.bstops{margin-top:10px}\
 .bdg{font-size:44px;line-height:56px;gap:20px}.bcb{height:auto;padding-bottom:12px}\
 .bfc{flex-basis:45%}.bnote{margin-left:0;flex-basis:100%}\
-.btr{padding-bottom:8px}.bsteps span{display:none}.bsteps{height:30px}\
+.btr{padding-bottom:8px}.bsteps span{display:none}.bsteps{height:44px}\
+.bsteps b{white-space:normal;width:68px;text-align:center;line-height:13px}.bsteps li:first-child b{text-align:left}.bsteps li:last-child b{text-align:right}\
+.bstops{height:auto;margin-top:6px}.bstops p{position:static;margin:0 0 12px}.bstops i{display:none}\
 }\
 @media print{.bcw{display:none}}\
 @media (prefers-reduced-motion:no-preference){.bp,.bcp{transition:transform 120ms cubic-bezier(.23,1,.32,1)}}\
