@@ -3996,7 +3996,7 @@ msgstr "规则"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "在此电脑上，Penguin Mail 打开时"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:159
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:161
 msgid "On the server"
 msgstr "在服务器上"
 
@@ -4415,7 +4415,7 @@ msgstr "打开 Penguin Mail"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:528
+#: app/src/ui/thread_list.rs:547
 msgid "New Message"
 msgstr "新建邮件"
 
@@ -6035,8 +6035,8 @@ msgid "Time zone"
 msgstr "时区"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:370 app/src/ui/thread_list.rs:376
-#: app/src/ui/thread_list.rs:1222
+#: app/src/ui/thread_list.rs:389 app/src/ui/thread_list.rs:395
+#: app/src/ui/thread_list.rs:1241
 msgid "More"
 msgstr "更多"
 
@@ -7981,7 +7981,7 @@ msgstr "将 {name} 加入 VIP"
 msgid "Every conversation with this person"
 msgstr "与此人的所有会话"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:317
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:336
 msgid "New Message (C)"
 msgstr "新建邮件（C）"
 
@@ -8011,7 +8011,7 @@ msgstr "您还没有给他写过信。"
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:391
+#: app/src/ui/thread_list.rs:410
 msgid "Mail"
 msgstr "邮件"
 
@@ -10198,7 +10198,7 @@ msgstr "上次使用的日历账号"
 msgid "Same as New Messages"
 msgstr "与新邮件相同"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:292
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:311
 msgid "All Inboxes"
 msgstr "所有收件箱"
 
@@ -10985,26 +10985,26 @@ msgstr "正文"
 msgid "New Template"
 msgstr "新建模板"
 
-#: app/src/ui/thread_list.rs:255
+#: app/src/ui/thread_list.rs:274
 msgid "No Mail"
 msgstr "没有邮件"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:273
+#: app/src/ui/thread_list.rs:292
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "搜索邮件，例如 from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:312 app/src/ui/thread_list.rs:332
+#: app/src/ui/thread_list.rs:331 app/src/ui/thread_list.rs:351
 msgid "Show Mailboxes"
 msgstr "显示邮箱"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:341
 msgid "Search (/)"
 msgstr "搜索（/）"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:331
+#: app/src/ui/thread_list.rs:350
 msgid "Search mail"
 msgstr "搜索邮件"
 
@@ -11078,39 +11078,39 @@ msgstr "排序邮件"
 msgid "This list can't be sorted"
 msgstr "无法对此列表排序"
 
-#: app/src/ui/thread_row.rs:112
+#: app/src/ui/thread_row.rs:114
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:140 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:142 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "已静音"
 
-#: app/src/ui/thread_row.rs:178
+#: app/src/ui/thread_row.rs:180
 msgid "Invitation"
 msgstr "邀请"
 
-#: app/src/ui/thread_row.rs:341
+#: app/src/ui/thread_row.rs:343
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "未读邀请，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:342
+#: app/src/ui/thread_row.rs:344
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "未读，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:343
+#: app/src/ui/thread_row.rs:345
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "邀请，{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:344
+#: app/src/ui/thread_row.rs:346
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}，{subject}，{snippet}"
 
-#: app/src/ui/thread_row.rs:533
+#: app/src/ui/thread_row.rs:551
 msgid "Unknown sender"
 msgstr "未知发件人"
 
-#: app/src/ui/thread_row.rs:612
+#: app/src/ui/thread_row.rs:630
 msgid "On the server, {lines}"
 msgstr "在服务器上，{lines}"
 

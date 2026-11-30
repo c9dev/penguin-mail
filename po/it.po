@@ -4278,7 +4278,7 @@ msgstr "Regole"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Su questo computer, mentre Penguin Mail è aperto"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:159
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:161
 msgid "On the server"
 msgstr "Sul server"
 
@@ -4719,7 +4719,7 @@ msgstr "Apri Penguin Mail"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:528
+#: app/src/ui/thread_list.rs:547
 msgid "New Message"
 msgstr "Nuovo messaggio"
 
@@ -6385,8 +6385,8 @@ msgid "Time zone"
 msgstr "Fuso orario"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:370 app/src/ui/thread_list.rs:376
-#: app/src/ui/thread_list.rs:1222
+#: app/src/ui/thread_list.rs:389 app/src/ui/thread_list.rs:395
+#: app/src/ui/thread_list.rs:1241
 msgid "More"
 msgstr "Altro"
 
@@ -8393,7 +8393,7 @@ msgstr "Aggiungi {name} ai VIP"
 msgid "Every conversation with this person"
 msgstr "Ogni conversazione con questa persona"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:317
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:336
 msgid "New Message (C)"
 msgstr "Nuovo messaggio (C)"
 
@@ -8423,7 +8423,7 @@ msgstr "Non le hai ancora scritto."
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:391
+#: app/src/ui/thread_list.rs:410
 msgid "Mail"
 msgstr "Posta"
 
@@ -10722,7 +10722,7 @@ msgstr "Ultimo account calendario usato"
 msgid "Same as New Messages"
 msgstr "Come i nuovi messaggi"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:292
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:311
 msgid "All Inboxes"
 msgstr "Tutte le caselle in arrivo"
 
@@ -11545,26 +11545,26 @@ msgstr "Corpo"
 msgid "New Template"
 msgstr "Nuovo modello"
 
-#: app/src/ui/thread_list.rs:255
+#: app/src/ui/thread_list.rs:274
 msgid "No Mail"
 msgstr "Nessuna posta"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:273
+#: app/src/ui/thread_list.rs:292
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Cerca nella posta, ad es. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:312 app/src/ui/thread_list.rs:332
+#: app/src/ui/thread_list.rs:331 app/src/ui/thread_list.rs:351
 msgid "Show Mailboxes"
 msgstr "Mostra caselle di posta"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:341
 msgid "Search (/)"
 msgstr "Cerca (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:331
+#: app/src/ui/thread_list.rs:350
 msgid "Search mail"
 msgstr "Cerca nella posta"
 
@@ -11638,39 +11638,39 @@ msgstr "Ordina messaggi"
 msgid "This list can't be sorted"
 msgstr "Questo elenco non può essere ordinato"
 
-#: app/src/ui/thread_row.rs:112
+#: app/src/ui/thread_row.rs:114
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:140 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:142 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "Silenziata"
 
-#: app/src/ui/thread_row.rs:178
+#: app/src/ui/thread_row.rs:180
 msgid "Invitation"
 msgstr "Invito"
 
-#: app/src/ui/thread_row.rs:341
+#: app/src/ui/thread_row.rs:343
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Invito da leggere, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:342
+#: app/src/ui/thread_row.rs:344
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Da leggere, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:343
+#: app/src/ui/thread_row.rs:345
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Invito, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:344
+#: app/src/ui/thread_row.rs:346
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:533
+#: app/src/ui/thread_row.rs:551
 msgid "Unknown sender"
 msgstr "Mittente sconosciuto"
 
-#: app/src/ui/thread_row.rs:612
+#: app/src/ui/thread_row.rs:630
 msgid "On the server, {lines}"
 msgstr "Sul server, {lines}"
 

@@ -4099,7 +4099,7 @@ msgstr "규칙"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Penguin Mail이 열려 있는 동안 이 컴퓨터에서"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:159
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:161
 msgid "On the server"
 msgstr "서버에서"
 
@@ -4523,7 +4523,7 @@ msgstr "Penguin Mail 열기"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:528
+#: app/src/ui/thread_list.rs:547
 msgid "New Message"
 msgstr "새 메시지"
 
@@ -6169,8 +6169,8 @@ msgid "Time zone"
 msgstr "시간대"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:370 app/src/ui/thread_list.rs:376
-#: app/src/ui/thread_list.rs:1222
+#: app/src/ui/thread_list.rs:389 app/src/ui/thread_list.rs:395
+#: app/src/ui/thread_list.rs:1241
 msgid "More"
 msgstr "더 보기"
 
@@ -8143,7 +8143,7 @@ msgstr "{name}을(를) VIP에 추가"
 msgid "Every conversation with this person"
 msgstr "이 사람과의 모든 대화"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:317
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:336
 msgid "New Message (C)"
 msgstr "새 메시지 (C)"
 
@@ -8173,7 +8173,7 @@ msgstr "아직 보낸 적이 없습니다."
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:391
+#: app/src/ui/thread_list.rs:410
 msgid "Mail"
 msgstr "메일"
 
@@ -10402,7 +10402,7 @@ msgstr "마지막으로 사용한 캘린더 계정"
 msgid "Same as New Messages"
 msgstr "새 메시지와 동일"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:292
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:311
 msgid "All Inboxes"
 msgstr "모든 받은편지함"
 
@@ -11206,26 +11206,26 @@ msgstr "본문"
 msgid "New Template"
 msgstr "새 템플릿"
 
-#: app/src/ui/thread_list.rs:255
+#: app/src/ui/thread_list.rs:274
 msgid "No Mail"
 msgstr "메일 없음"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:273
+#: app/src/ui/thread_list.rs:292
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "메일 검색, 예: from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:312 app/src/ui/thread_list.rs:332
+#: app/src/ui/thread_list.rs:331 app/src/ui/thread_list.rs:351
 msgid "Show Mailboxes"
 msgstr "메일함 표시"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:341
 msgid "Search (/)"
 msgstr "검색 (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:331
+#: app/src/ui/thread_list.rs:350
 msgid "Search mail"
 msgstr "메일 검색"
 
@@ -11299,39 +11299,39 @@ msgstr "메시지 정렬"
 msgid "This list can't be sorted"
 msgstr "이 목록은 정렬할 수 없습니다"
 
-#: app/src/ui/thread_row.rs:112
+#: app/src/ui/thread_row.rs:114
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:140 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:142 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "알림 끔"
 
-#: app/src/ui/thread_row.rs:178
+#: app/src/ui/thread_row.rs:180
 msgid "Invitation"
 msgstr "초대"
 
-#: app/src/ui/thread_row.rs:341
+#: app/src/ui/thread_row.rs:343
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "읽지 않은 초대, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:342
+#: app/src/ui/thread_row.rs:344
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "읽지 않음, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:343
+#: app/src/ui/thread_row.rs:345
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "초대, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:344
+#: app/src/ui/thread_row.rs:346
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:533
+#: app/src/ui/thread_row.rs:551
 msgid "Unknown sender"
 msgstr "알 수 없는 발신자"
 
-#: app/src/ui/thread_row.rs:612
+#: app/src/ui/thread_row.rs:630
 msgid "On the server, {lines}"
 msgstr "서버에 있음, {lines}"
 

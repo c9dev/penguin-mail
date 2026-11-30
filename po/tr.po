@@ -4216,7 +4216,7 @@ msgstr "Kurallar"
 msgid "On this computer, while Penguin Mail is open"
 msgstr "Bu bilgisayarda, Penguin Mail açıkken"
 
-#: app/src/servers.rs:72 app/src/ui/thread_row.rs:159
+#: app/src/servers.rs:72 app/src/ui/thread_row.rs:161
 msgid "On the server"
 msgstr "Sunucuda"
 
@@ -4645,7 +4645,7 @@ msgstr "Penguin Mail'i Aç"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:528
+#: app/src/ui/thread_list.rs:547
 msgid "New Message"
 msgstr "Yeni İleti"
 
@@ -6306,8 +6306,8 @@ msgid "Time zone"
 msgstr "Saat dilimi"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:370 app/src/ui/thread_list.rs:376
-#: app/src/ui/thread_list.rs:1222
+#: app/src/ui/thread_list.rs:389 app/src/ui/thread_list.rs:395
+#: app/src/ui/thread_list.rs:1241
 msgid "More"
 msgstr "Diğer"
 
@@ -8301,7 +8301,7 @@ msgstr "{name} kişisini VIP’lere ekle"
 msgid "Every conversation with this person"
 msgstr "Bu kişiyle olan tüm yazışmalar"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:317
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:336
 msgid "New Message (C)"
 msgstr "Yeni İleti (C)"
 
@@ -8331,7 +8331,7 @@ msgstr "Ona henüz yazmadınız."
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:391
+#: app/src/ui/thread_list.rs:410
 msgid "Mail"
 msgstr "Posta"
 
@@ -10610,7 +10610,7 @@ msgstr "Son Kullanılan Takvim Hesabı"
 msgid "Same as New Messages"
 msgstr "Yeni İletilerle Aynı"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:292
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:311
 msgid "All Inboxes"
 msgstr "Tüm Gelen Kutuları"
 
@@ -11426,26 +11426,26 @@ msgstr "Gövde"
 msgid "New Template"
 msgstr "Yeni Şablon"
 
-#: app/src/ui/thread_list.rs:255
+#: app/src/ui/thread_list.rs:274
 msgid "No Mail"
 msgstr "Posta Yok"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:273
+#: app/src/ui/thread_list.rs:292
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Posta ara, ör. from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:312 app/src/ui/thread_list.rs:332
+#: app/src/ui/thread_list.rs:331 app/src/ui/thread_list.rs:351
 msgid "Show Mailboxes"
 msgstr "Posta Kutularını Göster"
 
-#: app/src/ui/thread_list.rs:322
+#: app/src/ui/thread_list.rs:341
 msgid "Search (/)"
 msgstr "Ara (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:331
+#: app/src/ui/thread_list.rs:350
 msgid "Search mail"
 msgstr "Posta ara"
 
@@ -11519,39 +11519,39 @@ msgstr "İletileri Sırala"
 msgid "This list can't be sorted"
 msgstr "Bu liste sıralanamaz"
 
-#: app/src/ui/thread_row.rs:112
+#: app/src/ui/thread_row.rs:114
 msgid "VIP"
 msgstr "VIP"
 
-#: app/src/ui/thread_row.rs:140 app/src/ui/window.rs:420
+#: app/src/ui/thread_row.rs:142 app/src/ui/window.rs:420
 msgid "Muted"
 msgstr "Sessize alınmış"
 
-#: app/src/ui/thread_row.rs:178
+#: app/src/ui/thread_row.rs:180
 msgid "Invitation"
 msgstr "Davet"
 
-#: app/src/ui/thread_row.rs:341
+#: app/src/ui/thread_row.rs:343
 msgid "Unread invitation, {sender}, {subject}, {snippet}"
 msgstr "Okunmamış davet, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:342
+#: app/src/ui/thread_row.rs:344
 msgid "Unread, {sender}, {subject}, {snippet}"
 msgstr "Okunmamış, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:343
+#: app/src/ui/thread_row.rs:345
 msgid "Invitation, {sender}, {subject}, {snippet}"
 msgstr "Davet, {sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:344
+#: app/src/ui/thread_row.rs:346
 msgid "{sender}, {subject}, {snippet}"
 msgstr "{sender}, {subject}, {snippet}"
 
-#: app/src/ui/thread_row.rs:533
+#: app/src/ui/thread_row.rs:551
 msgid "Unknown sender"
 msgstr "Bilinmeyen gönderen"
 
-#: app/src/ui/thread_row.rs:612
+#: app/src/ui/thread_row.rs:630
 msgid "On the server, {lines}"
 msgstr "Sunucuda, {lines}"
 
