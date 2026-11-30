@@ -1793,6 +1793,52 @@ async fn a_sign_in_again_the_keyring_refuses_leaves_the_old_session_saving() {
     ));
 }
 
+#[tokio::test]
+async fn signing_in_again_hands_back_the_grant_it_replaced_to_revoke() {
+    let (db, _dir) = store().await;
+    let secrets = Secrets::memory();
+    let saved = oauth_row(
+        "https://api.fastmail.com/jmap/session",
+        &[mailrs_jmap::MAIL],
+    );
+    let (account, none) =
+        crate::sign_in::jmap_signed_in(&db, &secrets, new_oauth(saved.clone()), 0)
+            .await
+            .unwrap();
+    assert!(none.is_none(), "a first sign-in replaces nothing");
+    let mut same = new_oauth(saved.clone());
+    same.secret = "refresh-1".into();
+    let (_, none) = crate::sign_in::jmap_signed_in(&db, &secrets, same, 1)
+        .await
+        .unwrap();
+    assert!(none.is_none(), "the same token is still the grant");
+    let mut again = new_oauth(saved);
+    again.secret = "refresh-2".into();
+    let (again_account, grant) = crate::sign_in::jmap_signed_in(&db, &secrets, again, 2)
+        .await
+        .unwrap();
+    assert_eq!(again_account.id, account.id);
+    let grant = grant.expect("the first grant is no longer kept");
+    assert_eq!(
+        (grant.session_url.as_str(), grant.client_id.as_str(), grant.refresh_token.as_str()),
+        ("https://api.fastmail.com/jmap/session", "c1", "refresh-1")
+    );
+}
+
+#[tokio::test]
+async fn signing_in_again_with_a_token_revokes_nothing() {
+    let (db, _dir) = store().await;
+    let secrets = Secrets::memory();
+    crate::sign_in::jmap_signed_in(&db, &secrets, new_jmap("me@fastmail.com", "old"), 0)
+        .await
+        .unwrap();
+    let (_, grant) =
+        crate::sign_in::jmap_signed_in(&db, &secrets, new_jmap("me@fastmail.com", "new"), 1)
+            .await
+            .unwrap();
+    assert!(grant.is_none());
+}
+
 /// What the account keeps for `kind`, if anything.
 async fn kept(
     db: &Db,
