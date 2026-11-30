@@ -57,6 +57,8 @@ pub struct Recipients {
 pub struct Moves {
     /// The chip being thrown, from the row it was lifted out of.
     moving: RefCell<Option<Moving>>,
+    /// The gesture of the throw in progress, so Escape can end it.
+    thrower: RefCell<Option<Box<dyn Fn()>>>,
     /// The three rows, so the release can ask which one stands under
     /// the pointer. Weak: the rows outlive the gesture, not the other
     /// way around.
@@ -69,6 +71,7 @@ impl Moves {
     pub fn new() -> Rc<Moves> {
         Rc::new(Moves {
             moving: RefCell::new(None),
+            thrower: RefCell::new(None),
             siblings: RefCell::new(Vec::new()),
             reveal: RefCell::new(None),
         })
@@ -78,6 +81,15 @@ impl Moves {
     /// hidden one comes up first.
     pub fn on_reveal(&self, show: impl Fn() + 'static) {
         *self.reveal.borrow_mut() = Some(Box::new(show));
+    }
+
+    /// Puts a chip being thrown back where it was. False when none is.
+    fn cancel_throw(&self) -> bool {
+        let Some(undo) = self.thrower.take() else {
+            return false;
+        };
+        undo();
+        true
     }
 }
 
@@ -720,6 +732,17 @@ impl Recipients {
                             return;
                         }
                         lift.up.set(true);
+                        // Escape puts everything back itself, then ends the
+                        // gesture so its release does nothing.
+                        let (undo_lift, undo_gesture, held) =
+                            (Rc::clone(&lift), gesture.clone(), Rc::downgrade(&moves));
+                        *moves.thrower.borrow_mut() = Some(Box::new(move || {
+                            undo_lift.put_down(&undo_gesture);
+                            if let Some(moves) = held.upgrade() {
+                                *moves.moving.borrow_mut() = None;
+                            }
+                            undo_gesture.reset();
+                        }));
                         *moves.moving.borrow_mut() = Some(Moving {
                             address: carried.clone(),
                             from: Rc::clone(&field),
@@ -786,6 +809,7 @@ impl Recipients {
                     let Some(moves) = field.moves.borrow().clone() else {
                         return;
                     };
+                    moves.thrower.take();
                     let Some(moving) = moves.moving.borrow_mut().take() else {
                         return;
                     };
@@ -807,6 +831,7 @@ impl Recipients {
                 lift.put_down(gesture);
                 if let Some(moves) = owner.upgrade().and_then(|f| f.moves.borrow().clone()) {
                     *moves.moving.borrow_mut() = None;
+                    moves.thrower.take();
                 }
             });
             holder.add_controller(drag);
@@ -818,6 +843,15 @@ impl Recipients {
         if typing {
             self.entry.grab_focus();
         }
+    }
+
+    /// Ends a chip's throw that is still going, for Escape. False when
+    /// no chip is in the air.
+    pub fn cancel_throw(&self) -> bool {
+        self.moves
+            .borrow()
+            .as_ref()
+            .is_some_and(|m| m.cancel_throw())
     }
 
     /// Whether `key`, pressed in the entry, moves the focus back onto the
@@ -846,6 +880,20 @@ impl Recipients {
                 field.commit();
             }
             field.announce();
+            // A typed address grows the entry to the text's own width, and
+            // the flow box wraps it to a line of its own when it no longer
+            // fits beside the chips, so the start stays in view. A field
+            // not on screen yet caps nothing.
+            let room = match field.field.width() {
+                0 => i32::MAX,
+                width => width - 8,
+            };
+            let text = entry.text();
+            let wanted = match text.is_empty() {
+                true => -1,
+                false => (entry.create_pango_layout(Some(&text)).pixel_size().0 + 24).min(room),
+            };
+            entry.set_width_request(wanted);
         });
 
         let keys = gtk::EventControllerKey::new();
@@ -1115,6 +1163,24 @@ pub(super) mod checks {
     /// there moves it, shows a hidden row and puts the focus on it.
     fn a_chip_can_be_sent_from_the_menu() {
         let [to, cc, bcc] = three_rows(&[an_address(None, "bea@example.com")]);
+        // Escape ends a throw in the air, once, and does nothing without one.
+        assert!(!to.cancel_throw());
+        let moves = to.moves.borrow().clone().unwrap();
+        let holder = to.chips.borrow()[0].clone();
+        let pill = holder.child().expect("the chip has a pill");
+        let gesture = holder
+            .observe_controllers()
+            .into_iter()
+            .filter_map(|c| c.ok().and_downcast::<gtk::GestureDrag>())
+            .next()
+            .expect("a chip carries its throw gesture");
+        // A drag past THROW lifts the chip, as the pointer would.
+        gesture.emit_by_name::<()>("drag-update", &[&40.0_f64, &0.0_f64]);
+        assert!(moves.moving.borrow().is_some());
+        assert!(pill.has_css_class("dragging"));
+        assert!(to.cancel_throw() && !to.cancel_throw());
+        assert!(moves.moving.borrow().is_none());
+        assert!(!pill.has_css_class("dragging"));
         assert_eq!(labels(&to.move_menu()), ["Move to Cc", "Move to Bcc"]);
         assert_eq!(labels(&cc.move_menu()), ["Move to To", "Move to Bcc"]);
         assert_eq!(labels(&bcc.move_menu()), ["Move to To", "Move to Cc"]);
