@@ -53,6 +53,9 @@ pub(super) enum Place {
     /// the dialog shows them, since they need no `calendar_key` answer
     /// of their own.
     CalendarGrid,
+    /// The second half of a two-key sequence such as G then I, which the
+    /// main window's letter handler answers once the first key came.
+    Sequence,
 }
 
 impl Place {
@@ -146,6 +149,16 @@ const fn list(trigger: &'static str) -> Key {
 /// A key the message on screen answers in the page itself.
 const fn page(trigger: &'static str) -> Key {
     key(trigger, "", Place::Page)
+}
+
+/// The second key of a sequence: `trigger` is "g+i", the key that
+/// starts it, a plus and the key that finishes it. It goes to the
+/// mailbox named `target`.
+const fn sequence(trigger: &'static str, target: &'static str) -> Key {
+    Key {
+        argument: Some(Argument::Text(target)),
+        ..key(trigger, "win.go-to", Place::Sequence)
+    }
 }
 
 /// A key the calendar page answers itself.
@@ -292,13 +305,73 @@ impl Shortcut {
         let mut triggers: Vec<String> = Vec::new();
         for key in shown {
             let trigger = key.trigger_now().into_owned();
-            if !triggers.contains(&trigger) {
+            // A key a preset leaves unset shows nothing.
+            if !trigger.is_empty() && !triggers.contains(&trigger) {
                 triggers.push(trigger);
             }
         }
         triggers.join(" ")
     }
 }
+
+/// The lines only the Gmail preset has: Gmail's keys for actions the
+/// default set has no key for.
+///
+/// shortcut: Gmail's other sequences (`g` then `k`, `l`, `b`, `n`, `p`) and
+/// `*` then a letter are left out, since the app has no Tasks or Snoozed
+/// mailboxes, pages or selection by kind to go to. Add them with those.
+pub(super) static GMAIL_SHORTCUTS: &[Shortcut] = &[
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Open the conversation in focus"),
+        keys: &[letter("o", "win.open-focused")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Select or unselect the conversation in focus"),
+        keys: &[letter("x", "win.select-focused")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Back to the list"),
+        keys: &[letter("u", "win.back-to-list")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Go to Inbox"),
+        keys: &[sequence("g+i", "inbox")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Go to Flagged"),
+        keys: &[sequence("g+s", "flagged")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Go to Drafts"),
+        keys: &[sequence("g+d", "drafts")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Go to Sent"),
+        keys: &[sequence("g+t", "sent")],
+    },
+    Shortcut {
+        section: Section::Reading,
+        description: || gettext("Go to All Mail"),
+        keys: &[sequence("g+a", "all-mail")],
+    },
+    Shortcut {
+        section: Section::Organizing,
+        description: || gettext("Mark as read"),
+        keys: &[letter("<Shift>i", "win.mark-read")],
+    },
+    Shortcut {
+        section: Section::Organizing,
+        description: || gettext("Mark as unread"),
+        keys: &[letter("<Shift>u", "win.mark-unread")],
+    },
+];
 
 const fn mailbox(number: i32, trigger: &'static str) -> Key {
     main(trigger, "win.go-mailbox").with(Argument::Number(number))
@@ -670,7 +743,78 @@ pub(super) static SHORTCUTS: &[Shortcut] = &[
 
 /// Every key in the table, with the line it belongs to.
 fn keys() -> impl Iterator<Item = &'static Key> {
-    SHORTCUTS.iter().flat_map(|shortcut| shortcut.keys)
+    lines().flat_map(|shortcut| shortcut.keys)
+}
+
+/// The lines of the dialog for the preset the windows answer to now.
+pub(super) fn lines() -> impl Iterator<Item = &'static Shortcut> {
+    let preset = edit::KEYMAP
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .preset();
+    lines_for(preset)
+}
+
+/// The lines of the dialog for `preset`.
+pub(super) fn lines_for(
+    preset: crate::settings::ShortcutPreset,
+) -> impl Iterator<Item = &'static Shortcut> {
+    let extra: &[Shortcut] = match preset {
+        crate::settings::ShortcutPreset::Gmail => GMAIL_SHORTCUTS,
+        crate::settings::ShortcutPreset::PenguinMail => &[],
+    };
+    SHORTCUTS.iter().chain(extra)
+}
+
+/// What a letter press does to a pending two-key sequence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Step {
+    /// The press finished a sequence: run this key's action.
+    Fire(&'static Key),
+    /// The press started one; wait for the next key.
+    Wait,
+    /// Nothing to do with a sequence: handle the press as a letter.
+    Pass,
+}
+
+/// How long a sequence waits for its second key.
+pub(super) const SEQUENCE_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(1500);
+
+/// Moves a two-key sequence along. `pending` is when the first key came,
+/// and the answer's second part is what to remember for the next press.
+/// Only Gmail's preset has sequences, and none starts while `typing`, the
+/// same give-way as every letter key.
+///
+/// shortcut: a sequence is two keys with nothing between, not a general
+/// chord engine; a third key, or a key that is not the second, drops it.
+pub(super) fn sequence_step(
+    preset: crate::settings::ShortcutPreset,
+    pending: Option<std::time::Instant>,
+    now: std::time::Instant,
+    pressed: gdk::Key,
+    modifiers: gdk::ModifierType,
+    typing: bool,
+) -> (Step, Option<std::time::Instant>) {
+    if typing {
+        return (Step::Pass, None);
+    }
+    let sequences = || {
+        lines_for(preset)
+            .flat_map(|line| line.keys)
+            .filter(|k| k.place == Place::Sequence)
+    };
+    let halves = |k: &Key| -> (&'static str, &'static str) {
+        k.trigger.split_once('+').unwrap_or((k.trigger, ""))
+    };
+    if pending.is_some_and(|at| now.duration_since(at) <= SEQUENCE_TIMEOUT)
+        && let Some(done) = sequences().find(|k| k.pressed_as(halves(k).1, pressed, modifiers))
+    {
+        return (Step::Fire(done), None);
+    }
+    match sequences().any(|k| k.pressed_as(halves(k).0, pressed, modifiers)) {
+        true => (Step::Wait, Some(now)),
+        false => (Step::Pass, None),
+    }
 }
 
 /// The letter key a press in the main window stands for, if any.
@@ -685,7 +829,9 @@ fn letter_in(
     pressed: gdk::Key,
     modifiers: gdk::ModifierType,
 ) -> Option<&'static Key> {
-    keys().find(|key| key.letter && key.pressed_as(&map.trigger(key), pressed, modifiers))
+    lines_for(map.preset())
+        .flat_map(|line| line.keys)
+        .find(|key| key.letter && key.pressed_as(&map.trigger(key), pressed, modifiers))
 }
 
 /// What a key on the calendar page asks the calendar to do.
@@ -761,6 +907,10 @@ const MAIL_ONLY: &[&str] = &[
     "next-conversation",
     "previous-conversation",
     "clear-selection",
+    "open-focused",
+    "select-focused",
+    "back-to-list",
+    "go-to",
     "flag-color",
     // The text size is the message's, which the calendar hides.
     "zoom-in",
@@ -871,7 +1021,7 @@ pub(super) fn show(filing: Filing, parent: &impl IsA<gtk::Widget>) {
     let dialog = adw::ShortcutsDialog::new();
     for section in Section::ALL {
         let group = adw::ShortcutsSection::new(Some(&section.title()));
-        for shortcut in SHORTCUTS.iter().filter(|s| s.section == section) {
+        for shortcut in lines().filter(|s| s.section == section) {
             group.add(adw::ShortcutsItem::new(
                 &shortcut.line(filing),
                 &crate::ui::primary_accelerator(&shortcut.accelerators()),
@@ -900,7 +1050,7 @@ pub(super) fn show(filing: Filing, parent: &impl IsA<gtk::Window>) {
         let group = gtk::ShortcutsGroup::builder()
             .title(section.title())
             .build();
-        for shortcut in SHORTCUTS.iter().filter(|s| s.section == section) {
+        for shortcut in lines().filter(|s| s.section == section) {
             group.add_shortcut(
                 &gtk::ShortcutsShortcut::builder()
                     .title(shortcut.line(filing))
@@ -961,6 +1111,9 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("next-conversation", |win| win.list.step(1)),
     ("previous-conversation", |win| win.list.step(-1)),
     ("clear-selection", |win| win.clear_selection()),
+    ("open-focused", |win| win.open_focused()),
+    ("select-focused", |win| win.list.toggle_focused()),
+    ("back-to-list", |win| win.nav.set_show_content(false)),
     ("about", |win| win.show_about()),
     ("donate", |win| {
         gtk::UriLauncher::new(crate::ui::about::DONATE_URL).launch(
@@ -1000,6 +1153,8 @@ pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
     ("junk", |win, view| win.act(view, Action::Junk)),
     ("toggle-star", |win, view| win.act(view, Action::ToggleStar)),
     ("toggle-read", |win, view| win.act(view, Action::ToggleRead)),
+    ("mark-read", |win, view| win.act(view, Action::MarkRead)),
+    ("mark-unread", |win, view| win.act(view, Action::MarkUnread)),
     ("find", |win, view| win.find(view)),
     ("print", |_, view| view.print()),
     ("view-source", |win, view| win.view_source(view)),
@@ -1183,7 +1338,27 @@ impl MainWindow {
             || self.stack.visible_child_name().as_deref() != Some("mail")
             || self.space() != Space::Mail
         {
+            self.sequence.set(None);
             return glib::Propagation::Proceed;
+        }
+        let preset = self.settings().shortcut_preset;
+        let (step, pending) = sequence_step(
+            preset,
+            self.sequence.get(),
+            std::time::Instant::now(),
+            pressed,
+            modifiers,
+            false,
+        );
+        self.sequence.set(pending);
+        match step {
+            Step::Wait => return glib::Propagation::Stop,
+            Step::Fire(key) => {
+                let argument = key.argument.map(Argument::variant);
+                let _ = WidgetExt::activate_action(&self.window, key.action, argument.as_ref());
+                return glib::Propagation::Stop;
+            }
+            Step::Pass => {}
         }
         let Some(key) = letter_for(pressed, modifiers) else {
             return glib::Propagation::Proceed;
@@ -1219,7 +1394,7 @@ mod tests {
 
     /// The main window's actions that take an argument, which
     /// `install_actions` adds by hand.
-    const MAIN_ACTIONS_WITH_ARGUMENT: [&str; 2] = ["flag-color", "go-mailbox"];
+    const MAIN_ACTIONS_WITH_ARGUMENT: [&str; 3] = ["flag-color", "go-mailbox", "go-to"];
 
     #[test]
     fn every_line_says_what_its_keys_do() {
@@ -1534,6 +1709,102 @@ mod tests {
             Some("win.toggle-read")
         );
         assert_eq!(action(gdk::Key::u, none), None);
+    }
+
+    #[test]
+    fn every_gmail_key_names_an_action_the_main_window_has() {
+        use crate::settings::ShortcutPreset;
+        let known: Vec<String> = MAIN_ACTIONS
+            .iter()
+            .map(|(name, _)| *name)
+            .chain(MAIN_ACTIONS_WITH_ARGUMENT)
+            .chain(VIEW_ACTIONS.iter().map(|(name, _)| *name))
+            .map(|name| format!("win.{name}"))
+            .collect();
+        for line in GMAIL_SHORTCUTS {
+            assert!(!(line.description)().is_empty());
+            for key in line.keys {
+                assert!(known.iter().any(|n| n == key.action), "{}", key.action);
+                assert!(
+                    key.place == Place::Sequence || key.letter,
+                    "{}",
+                    key.trigger
+                );
+            }
+        }
+        assert!(
+            lines_for(ShortcutPreset::Gmail).count()
+                > lines_for(ShortcutPreset::PenguinMail).count()
+        );
+    }
+
+    #[test]
+    fn a_sequence_fires_on_its_second_key_and_gives_way() {
+        use crate::settings::ShortcutPreset::{Gmail, PenguinMail};
+        use std::time::{Duration, Instant};
+        let none = gdk::ModifierType::empty();
+        let now = Instant::now();
+        let fired = |step| match step {
+            Step::Fire(key) => Some((key.action, key.argument)),
+            _ => None,
+        };
+        // G waits for a second key, and the second key fires.
+        assert_eq!(
+            sequence_step(Gmail, None, now, gdk::Key::g, none, false),
+            (Step::Wait, Some(now))
+        );
+        let later = now + Duration::from_millis(900);
+        let (step, pending) = sequence_step(Gmail, Some(now), later, gdk::Key::i, none, false);
+        assert_eq!(
+            fired(step),
+            Some(("win.go-to", Some(Argument::Text("inbox"))))
+        );
+        assert_eq!(pending, None);
+        for (second, mailbox) in [
+            (gdk::Key::s, "flagged"),
+            (gdk::Key::d, "drafts"),
+            (gdk::Key::t, "sent"),
+            (gdk::Key::a, "all-mail"),
+        ] {
+            let (step, _) = sequence_step(Gmail, Some(now), later, second, none, false);
+            assert_eq!(
+                fired(step),
+                Some(("win.go-to", Some(Argument::Text(mailbox))))
+            );
+        }
+        // After the timeout the second key is an ordinary letter.
+        let late = now + SEQUENCE_TIMEOUT + Duration::from_millis(1);
+        assert_eq!(
+            sequence_step(Gmail, Some(now), late, gdk::Key::i, none, false),
+            (Step::Pass, None)
+        );
+        // Another key drops the sequence, and G again starts a new one.
+        assert_eq!(
+            sequence_step(Gmail, Some(now), later, gdk::Key::j, none, false),
+            (Step::Pass, None)
+        );
+        assert_eq!(
+            sequence_step(Gmail, Some(now), later, gdk::Key::g, none, false),
+            (Step::Wait, Some(later))
+        );
+        // Typing in a field starts none and ends none.
+        assert_eq!(
+            sequence_step(Gmail, None, now, gdk::Key::g, none, true),
+            (Step::Pass, None)
+        );
+        assert_eq!(
+            sequence_step(Gmail, Some(now), later, gdk::Key::i, none, true),
+            (Step::Pass, None)
+        );
+        // The default set has no sequences, and Shift or Ctrl is not G.
+        assert_eq!(
+            sequence_step(PenguinMail, None, now, gdk::Key::g, none, false),
+            (Step::Pass, None)
+        );
+        assert_eq!(
+            sequence_step(Gmail, None, now, gdk::Key::g, PRIMARY, false),
+            (Step::Pass, None)
+        );
     }
 
     #[test]

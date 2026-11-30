@@ -99,22 +99,27 @@ impl Pages {
             .title(glib::markup_escape_text(&row.title))
             .activatable(true)
             .build();
-        if let Some(kind) = &row.kind {
-            widget.set_subtitle(&glib::markup_escape_text(kind));
-        }
+        let now = row.labels.join(", ");
         widget.set_tooltip_text(Some(&fill(
             &gettext("Press to choose a new key. Now {key}."),
-            &[("key", &row.label)],
+            &[("key", &now)],
         )));
         widget
             .upcast_ref::<gtk::Widget>()
-            .update_property(&[gtk::accessible::Property::Description(&row.label)]);
-        let keycap = gtk::Label::builder()
-            .label(&row.label)
+            .update_property(&[gtk::accessible::Property::Description(&now)]);
+        let keys = gtk::Box::builder()
+            .spacing(6)
             .valign(gtk::Align::Center)
-            .css_classes(["keycap"])
             .build();
-        widget.add_suffix(&keycap);
+        for label in &row.labels {
+            keys.append(
+                &gtk::Label::builder()
+                    .label(label)
+                    .css_classes(["keycap"])
+                    .build(),
+            );
+        }
+        widget.add_suffix(&keys);
         if row.changed {
             let undo = gtk::Button::builder()
                 .icon_name("edit-undo-symbolic")
@@ -126,31 +131,32 @@ impl Pages {
                 &gettext("Restore the default key for {action}"),
                 &[("action", &row.title)],
             ))]);
-            let (pages, slot) = (Rc::downgrade(self), row.slot);
+            let (pages, slots) = (Rc::downgrade(self), row.slots.clone());
             undo.connect_clicked(move |_| {
                 let Some(pages) = pages.upgrade() else { return };
                 if let Some(app) = pages.app.upgrade() {
                     let user = app.settings().shortcuts;
-                    app.change_settings(Change::Shortcuts(edit::reset(&user, slot)));
+                    app.change_settings(Change::Shortcuts(edit::reset(&user, &slots)));
                 }
                 pages.refresh();
             });
             widget.add_suffix(&undo);
         }
-        let (pages, title, slot) = (Rc::downgrade(self), row.title.clone(), row.slot);
+        let (pages, title, slots) = (Rc::downgrade(self), row.title.clone(), row.slots.clone());
         let weak = Rc::downgrade(app);
         widget.connect_activated(move |row| {
             if let (Some(pages), Some(app)) = (pages.upgrade(), weak.upgrade()) {
-                record(&app, &pages, row, &title, slot);
+                record(&app, &pages, row, &title, &slots);
             }
         });
         widget
     }
 }
 
-/// Asks for a key and puts it on `slot`. Escape cancels, Backspace goes
+/// Asks for a key and puts it on the key of `slots` that suits it. Escape cancels, Backspace goes
 /// back to the default, and a key another shortcut has asks what to do.
-fn record(app: &Rc<App>, pages: &Rc<Pages>, over: &adw::ActionRow, title: &str, slot: Slot) {
+fn record(app: &Rc<App>, pages: &Rc<Pages>, over: &adw::ActionRow, title: &str, slots: &[Slot]) {
+    let slots = slots.to_vec();
     let dialog = adw::AlertDialog::builder()
         .heading(fill(&gettext("Press a Key for {action}"), &[("action", title)]))
         .body(gettext(
@@ -198,14 +204,19 @@ fn record(app: &Rc<App>, pages: &Rc<Pages>, over: &adw::ActionRow, title: &str, 
             return glib::Propagation::Stop;
         }
         if plain && key == gdk::Key::BackSpace {
-            apply_now(edit::reset(&settings.shortcuts, slot));
+            apply_now(edit::reset(&settings.shortcuts, &slots));
             dialog.force_close();
             return glib::Propagation::Stop;
         }
         let Some(chord) = Chord::from_press(key, state) else {
             return glib::Propagation::Stop;
         };
-        match edit::plan(settings.shortcut_preset, &settings.shortcuts, slot, &chord) {
+        match edit::plan(
+            settings.shortcut_preset,
+            &settings.shortcuts,
+            &slots,
+            &chord,
+        ) {
             None => dialog.force_close(),
             Some(Plan::Set(list)) => {
                 apply_now(list);

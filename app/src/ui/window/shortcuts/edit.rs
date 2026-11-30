@@ -19,7 +19,7 @@ use std::sync::RwLock;
 use gtk::gdk;
 use mailrs_domain::translate::gettext;
 
-use super::{Key, Place, SHORTCUTS, keys, strip};
+use super::{Key, Place, lines_for, strip};
 use crate::settings::{Settings, ShortcutOverride, ShortcutPreset};
 use crate::ui::PRIMARY;
 
@@ -36,18 +36,19 @@ pub(crate) fn apply(settings: &Settings) {
     map.user = settings.shortcuts.clone();
 }
 
-/// The keys the Gmail preset moves, as `(action, default key, key)`. Gmail's
-/// single keys mostly match the table already (j, k, c, r, a, f, e, s, l, #,
-/// and the slash); these are the ones that differ and have an action here.
+/// The keys the Gmail preset moves, as `(action, default key, key)`; an
+/// empty key leaves one unset. Gmail's single keys mostly match the table
+/// already (j, k, c, r, a, f, e, s, l, # and the slash). These differ, and
+/// `GMAIL_SHORTCUTS` in the parent module adds the keys the default set
+/// has no use for: o, x, u, Shift+I, Shift+U and the G sequences.
 ///
-/// shortcut: Gmail's `g` then a letter, `*` then a letter, `o`, `x`, `!`, `?`,
-/// `Shift+i` and `y` have no counterpart: the table has no two-key
-/// sequence, no action to open or select the focused row from the keyboard,
-/// and a key with a modifier cannot move to a bare `!` or `?` without
-/// answering while you type. `Shift+u` toggles read, since the app has no
-/// separate Mark as Unread action. Add them when those actions exist.
+/// shortcut: a bare `!` or `?` cannot move onto a Ctrl chord slot without
+/// answering while you type, so Gmail's Report Spam and Help keys stay
+/// off; Enter already opens a row in the list. Add them with a letter
+/// slot for each.
 const GMAIL: &[(&str, &str, &str)] = &[
-    ("win.toggle-read", "u", "<Shift>u"),
+    // Gmail's `u` goes back to the list; the toggle keeps its Ctrl chord.
+    ("win.toggle-read", "u", ""),
     ("win.mute", "<Shift>m", "m"),
     ("win.undo", "<Primary>z", "z"),
 ];
@@ -103,8 +104,16 @@ impl Keymap {
         self.baseline(key)
     }
 
+    pub(super) fn preset(&self) -> ShortcutPreset {
+        self.preset
+    }
+
     fn chord(&self, key: &Key) -> Chord {
-        Chord::parse(&self.trigger(key))
+        match key.place {
+            // A sequence answers to the key that starts it.
+            Place::Sequence => Chord::parse(key.trigger.split('+').next().unwrap_or("")),
+            _ => Chord::parse(&self.trigger(key)),
+        }
     }
 }
 
@@ -293,43 +302,54 @@ fn slot_of(key: &Key) -> Slot {
     }
 }
 
-fn key_of(slot: Slot) -> Option<&'static Key> {
-    keys().find(|k| editable(k) && slot_of(k) == slot)
+fn keys_in(preset: ShortcutPreset) -> impl Iterator<Item = &'static Key> {
+    lines_for(preset).flat_map(|line| line.keys)
 }
 
-/// One line of the Preferences page: a key that can move.
+fn key_of(preset: ShortcutPreset, slot: Slot) -> Option<&'static Key> {
+    keys_in(preset).find(|k| editable(k) && slot_of(k) == slot)
+}
+
+/// One line of the Preferences page: an action and the keys it answers to.
 pub(crate) struct Row {
-    pub slot: Slot,
+    /// The keys that can move, in the table's order.
+    pub slots: Vec<Slot>,
     pub section: String,
     pub title: String,
-    /// Set when the line has a single key and a chord, which the title
-    /// alone would not tell apart.
-    pub kind: Option<String>,
-    /// The key as a person reads it: "Ctrl+Shift+N", "E", "#".
-    pub label: String,
+    /// Each key as a person reads it: "Ctrl+Shift+N", "E", "#".
+    pub labels: Vec<String>,
     pub changed: bool,
 }
 
-/// Every key that can move, in the order the dialog lists them, with the
-/// key it answers to now.
+/// Every action with a key that can move, in the order the dialog lists
+/// them, with the keys it answers to now.
 pub(crate) fn rows(map: &Keymap) -> Vec<Row> {
     let mut rows = Vec::new();
-    for shortcut in SHORTCUTS {
-        let movable: Vec<&Key> = shortcut.keys.iter().filter(|k| editable(k)).collect();
-        // A single key and a chord for the same action need telling apart.
-        let mixed = movable.iter().any(|k| k.letter) && movable.iter().any(|k| !k.letter);
-        for key in movable {
-            let chord = map.chord(key);
+    for shortcut in lines_for(map.preset()) {
+        let mut actions: Vec<&'static str> = Vec::new();
+        for key in shortcut.keys.iter().filter(|k| editable(k)) {
+            if !actions.contains(&key.action) {
+                actions.push(key.action);
+            }
+        }
+        for action in actions {
+            let movable: Vec<&Key> = shortcut
+                .keys
+                .iter()
+                .filter(|k| editable(k) && k.action == action)
+                .collect();
             rows.push(Row {
-                slot: slot_of(key),
+                slots: movable.iter().map(|k| slot_of(k)).collect(),
                 section: shortcut.section.title(),
-                title: action_title(key.action).unwrap_or_else(|| (shortcut.description)()),
-                kind: mixed.then(|| match key.letter {
-                    true => gettext("Single key, not while typing"),
-                    false => gettext("Key combination"),
-                }),
-                label: chord.label(),
-                changed: map.trigger(key) != key.trigger,
+                title: action_title(action).unwrap_or_else(|| (shortcut.description)()),
+                labels: movable
+                    .iter()
+                    .map(|k| match map.trigger(k).is_empty() {
+                        true => gettext("Not Set"),
+                        false => map.chord(k).label(),
+                    })
+                    .collect(),
+                changed: movable.iter().any(|k| map.trigger(k) != k.trigger),
             });
         }
     }
@@ -372,19 +392,24 @@ fn holders(map: &Keymap, key: &Key, chord: &Chord) -> Vec<&'static Key> {
         )
     };
     let (main, conversation) = live(key.place);
-    keys()
+    let live_with_sequences = |p: Place| match p {
+        Place::Sequence => (true, false),
+        p => live(p),
+    };
+    keys_in(map.preset())
         .filter(|other| {
-            let (m, c) = live(other.place);
+            let (m, c) = live_with_sequences(other.place);
             (main && m || conversation && c)
                 && !(other.action == key.action && other.argument == key.argument)
+                && !(key.place == Place::Sequence && other.place == Place::Sequence)
+                && !chord.name.is_empty()
                 && map.chord(other) == *chord
         })
         .collect()
 }
 
-fn line_of(key: &Key) -> String {
-    SHORTCUTS
-        .iter()
+fn line_of(preset: ShortcutPreset, key: &Key) -> String {
+    lines_for(preset)
         .find(|s| s.keys.iter().any(|k| std::ptr::eq(k, key)))
         .map_or_else(String::new, |s| (s.description)())
 }
@@ -413,23 +438,35 @@ fn assigned(
     list
 }
 
-/// The list without the change for `slot`, which puts it back on the
-/// preset's key or the table's.
-pub(crate) fn reset(user: &[ShortcutOverride], slot: Slot) -> Vec<ShortcutOverride> {
+/// The list without the changes for `slots`, which puts them back on the
+/// preset's keys or the table's.
+pub(crate) fn reset(user: &[ShortcutOverride], slots: &[Slot]) -> Vec<ShortcutOverride> {
     user.iter()
-        .filter(|o| (o.action.as_str(), o.default.as_str()) != (slot.action, slot.default))
+        .filter(|o| {
+            !slots
+                .iter()
+                .any(|s| (o.action.as_str(), o.default.as_str()) == (s.action, s.default))
+        })
         .cloned()
         .collect()
 }
 
-/// Works out what recording `chord` for `slot` does.
+/// Works out what recording `chord` for an action with these `slots` does.
+/// The key goes to the slot that suits it: a plain key to a single-key
+/// slot, one with Ctrl or Alt to a chord slot, so the other key stays.
 pub(crate) fn plan(
     preset: ShortcutPreset,
     user: &[ShortcutOverride],
-    slot: Slot,
+    slots: &[Slot],
     chord: &Chord,
 ) -> Option<Plan> {
-    let key = key_of(slot)?;
+    let plain = !chord.primary && !chord.alt;
+    let mut keys: Vec<&'static Key> = slots.iter().filter_map(|s| key_of(preset, *s)).collect();
+    keys.sort_by_key(|k| k.letter != plain);
+    let key = *keys
+        .iter()
+        .find(|k| check(k, chord).is_ok())
+        .or(keys.first())?;
     if let Err(refusal) = check(key, chord) {
         return Some(Plan::Refused(refusal));
     }
@@ -449,7 +486,7 @@ pub(crate) fn plan(
         })
         .flatten();
     Some(Plan::Taken {
-        by: line_of(holder),
+        by: line_of(preset, holder),
         swap,
     })
 }
@@ -459,6 +496,11 @@ mod tests {
     use super::*;
 
     const NONE: gdk::ModifierType = gdk::ModifierType::empty();
+
+    /// Every key of the biggest set, which holds the default one's.
+    fn keys() -> impl Iterator<Item = &'static Key> {
+        keys_in(ShortcutPreset::Gmail)
+    }
 
     fn slot(action: &str, default: &str) -> Slot {
         let key = keys()
@@ -606,18 +648,18 @@ mod tests {
     fn a_free_key_is_set_and_the_default_leaves_the_list() {
         let archive = slot("win.archive", "e");
         let plan = |user: &[ShortcutOverride], to: &str| {
-            plan(ShortcutPreset::PenguinMail, user, archive, &chord(to))
+            plan(ShortcutPreset::PenguinMail, user, &[archive], &chord(to))
         };
         let moved = vec![own("win.archive", "e", "y")];
         assert_eq!(plan(&[], "y"), Some(Plan::Set(moved.clone())));
         assert_eq!(plan(&moved, "e"), Some(Plan::Set(vec![])));
-        assert_eq!(reset(&moved, archive), vec![]);
+        assert_eq!(reset(&moved, &[archive]), vec![]);
     }
 
     #[test]
     fn a_taken_key_names_the_shortcut_and_offers_a_swap() {
         let archive = slot("win.archive", "e");
-        let planned = plan(ShortcutPreset::PenguinMail, &[], archive, &chord("r")).unwrap();
+        let planned = plan(ShortcutPreset::PenguinMail, &[], &[archive], &chord("r")).unwrap();
         let Plan::Taken { by, swap } = planned else {
             panic!("r is Reply's")
         };
@@ -635,7 +677,7 @@ mod tests {
         let planned = plan(
             ShortcutPreset::PenguinMail,
             &[],
-            archive,
+            &[archive],
             &chord(super::super::MENU_KEYS[0]),
         )
         .unwrap();
@@ -671,7 +713,7 @@ mod tests {
     fn a_calendar_letter_does_not_block_a_mail_letter() {
         // The calendar's `m` answers only while the calendar shows.
         let mute = slot("win.mute", "<Shift>m");
-        let planned = plan(ShortcutPreset::PenguinMail, &[], mute, &chord("m")).unwrap();
+        let planned = plan(ShortcutPreset::PenguinMail, &[], &[mute], &chord("m")).unwrap();
         assert!(matches!(planned, Plan::Set(_)), "{planned:?}");
     }
 
@@ -683,11 +725,75 @@ mod tests {
                 .find(|k| k.action == *action && k.trigger == *default && editable(k))
                 .unwrap_or_else(|| panic!("the table has no {action} on {default}"));
             assert_eq!(map.trigger(key), *trigger);
-            assert_eq!(check(key, &chord(trigger)), Ok(()), "{action}");
+            if !trigger.is_empty() {
+                assert_eq!(check(key, &chord(trigger)), Ok(()), "{action}");
+            }
             assert!(holders(&map, key, &chord(trigger)).is_empty(), "{action}");
         }
         assert_eq!(trigger_of(&map, "win.compose", "c"), "c");
-        assert_eq!(trigger_of(&map, "win.toggle-read", "u"), "<Shift>u");
+        assert_eq!(trigger_of(&map, "win.toggle-read", "u"), "");
+    }
+
+    #[test]
+    fn gmails_own_keys_name_actions_and_collide_with_nothing() {
+        let map = Keymap::of(ShortcutPreset::Gmail, &[]);
+        for key in keys_in(ShortcutPreset::Gmail) {
+            let mine = map.chord(key);
+            if mine.name.is_empty() {
+                continue;
+            }
+            // A key may share a chord only with itself or its own action, and
+            // a sequence's first key counts as the key that starts it.
+            let clash: Vec<&Key> = holders(&map, key, &mine);
+            assert!(
+                clash.is_empty(),
+                "{} {} clashes with {}",
+                key.action,
+                key.trigger,
+                clash
+                    .iter()
+                    .map(|k| k.trigger)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
+        }
+        let gmail = |trigger: &str| {
+            keys_in(ShortcutPreset::Gmail)
+                .find(|k| k.trigger == trigger)
+                .map(|k| (k.action, k.argument))
+        };
+        use super::super::Argument::Text;
+        assert_eq!(gmail("o"), Some(("win.open-focused", None)));
+        assert_eq!(gmail("x"), Some(("win.select-focused", None)));
+        assert_eq!(gmail("<Shift>i"), Some(("win.mark-read", None)));
+        assert_eq!(gmail("<Shift>u"), Some(("win.mark-unread", None)));
+        assert_eq!(gmail("g+i"), Some(("win.go-to", Some(Text("inbox")))));
+        assert_eq!(gmail("g+a"), Some(("win.go-to", Some(Text("all-mail")))));
+        // None of them exists in the default set.
+        let default: Vec<&str> = keys_in(ShortcutPreset::PenguinMail)
+            .map(|k| k.action)
+            .collect();
+        for action in [
+            "win.open-focused",
+            "win.mark-read",
+            "win.back-to-list",
+            "win.go-to",
+        ] {
+            assert!(!default.contains(&action), "{action}");
+        }
+    }
+
+    #[test]
+    fn a_key_that_starts_a_sequence_is_taken() {
+        let archive = slot("win.archive", "e");
+        let planned = plan(ShortcutPreset::Gmail, &[], &[archive], &chord("g")).unwrap();
+        assert!(
+            matches!(planned, Plan::Taken { swap: None, .. }),
+            "{planned:?}"
+        );
+        // The default set has no sequence, so g is free there.
+        let planned = plan(ShortcutPreset::PenguinMail, &[], &[archive], &chord("g")).unwrap();
+        assert!(matches!(planned, Plan::Set(_)), "{planned:?}");
     }
 
     #[test]
@@ -708,27 +814,67 @@ mod tests {
         // Back to the preset's key, not the table's, leaves the list.
         let gmail_mute = slot("win.mute", "<Shift>m");
         assert_eq!(
-            plan(ShortcutPreset::Gmail, &map.user, gmail_mute, &chord("m")),
+            plan(ShortcutPreset::Gmail, &map.user, &[gmail_mute], &chord("m")),
             Some(Plan::Set(vec![]))
         );
     }
 
     #[test]
-    fn rows_follow_the_dialog_and_show_the_current_key() {
+    fn an_action_with_two_keys_is_one_row_and_a_new_key_goes_to_the_slot_that_suits_it() {
         let map = Keymap::of(ShortcutPreset::PenguinMail, &[own("win.archive", "e", "y")]);
         let rows = rows(&map);
         let archive: Vec<&Row> = rows.iter().filter(|r| r.title == "Archive").collect();
-        assert_eq!(archive.len(), 2);
-        assert!(archive.iter().all(|r| r.kind.is_some()));
-        let checks: Vec<&Row> = rows
+        assert_eq!(archive.len(), 1);
+        assert_eq!(archive[0].labels, ["Ctrl+Alt+A", "Y"]);
+        assert!(archive[0].changed);
+        let check: Vec<&Row> = rows
             .iter()
             .filter(|r| r.title == "Check for mail")
             .collect();
-        assert!(checks.len() == 2 && checks.iter().all(|r| r.kind.is_none()));
+        assert_eq!(check.len(), 1);
+        assert_eq!(check[0].labels, ["Ctrl+Shift+N", "F5"]);
+        assert!(!check[0].changed);
+        // A plain key replaces the single key; a chord replaces the chord.
+        let slots = &archive[0].slots;
+        let user = &map.user;
+        let Some(Plan::Set(plain)) = plan(ShortcutPreset::PenguinMail, user, slots, &chord("z"))
+        else {
+            panic!("z is free")
+        };
+        assert_eq!(plain, [own("win.archive", "e", "z")]);
+        let Some(Plan::Set(chorded)) = plan(
+            ShortcutPreset::PenguinMail,
+            user,
+            slots,
+            &chord("<Primary><Alt>y"),
+        ) else {
+            panic!("Ctrl+Alt+Y is free")
+        };
+        assert_eq!(chorded.len(), 2);
+        assert!(chorded.contains(&own("win.archive", "e", "y")));
+        assert!(chorded.contains(&own("win.archive", "<Primary><Alt>a", "<Primary><Alt>y")));
+        assert!(reset(&chorded, slots).is_empty());
+    }
+
+    #[test]
+    fn rows_follow_the_dialog_and_name_each_action() {
+        let rows = rows(&Keymap::of(ShortcutPreset::PenguinMail, &[]));
         assert!(rows.iter().any(|r| r.title == "Next conversation"));
         assert!(rows.iter().any(|r| r.title == "Previous conversation"));
-        assert_eq!(archive.iter().filter(|r| r.changed).count(), 1);
-        assert_eq!(rows.iter().find(|r| r.title == "Print").unwrap().kind, None);
         assert_eq!(rows.first().unwrap().section, "Reading");
+        assert!(rows.iter().all(|r| !r.labels.is_empty()));
+        assert!(!rows.iter().any(|r| r.title == "Go to Inbox"));
+        let gmail = super::rows(&Keymap::of(ShortcutPreset::Gmail, &[]));
+        let unread = gmail.iter().find(|r| r.title == "Mark as unread").unwrap();
+        assert_eq!(unread.labels, ["Shift+U"]);
+        assert!(
+            !gmail.iter().any(|r| r.title == "Go to Inbox"),
+            "sequences cannot move"
+        );
+        let toggle = gmail
+            .iter()
+            .find(|r| r.title == "Mark read or unread")
+            .unwrap();
+        assert_eq!(toggle.labels, ["Ctrl+Shift+U", "Not Set"]);
     }
 }
