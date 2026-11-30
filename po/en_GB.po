@@ -3215,7 +3215,7 @@ msgid "Signed"
 msgstr "Signed"
 
 #: app/src/protection.rs:302 app/src/ui/security_marks.rs:11
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:67
 msgid "Encrypted"
 msgstr "Encrypted"
 
@@ -9988,7 +9988,7 @@ msgstr "Passed, signed by another domain"
 msgid "{check}: {result}"
 msgstr "{check}: {result}"
 
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:68
 msgid "Not encrypted"
 msgstr "Not encrypted"
 

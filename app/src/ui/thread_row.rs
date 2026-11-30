@@ -469,15 +469,15 @@ impl ThreadRow {
             self.set_spoken(&with_booking(
                 thread,
                 with_protection(
-                spoken(
-                    thread.unread,
-                    thread.invitation,
-                    &thread.from,
-                    &thread.subject,
-                    "",
-                ),
-                thread,
-                self.imp().secure_on.get(),
+                    spoken(
+                        thread.unread,
+                        thread.invitation,
+                        &thread.from,
+                        &thread.subject,
+                        "",
+                    ),
+                    thread,
+                    self.imp().secure_on.get(),
                 ),
             ));
         }
@@ -643,15 +643,15 @@ impl ThreadRow {
         let described = with_booking(
             thread,
             with_protection(
-            spoken(
-                thread.unread,
-                thread.invitation,
-                &thread.from,
-                &thread.subject,
-                &snippet,
-            ),
-            thread,
-            show_protection,
+                spoken(
+                    thread.unread,
+                    thread.invitation,
+                    &thread.from,
+                    &thread.subject,
+                    &snippet,
+                ),
+                thread,
+                show_protection,
             ),
         );
         self.set_spoken(&described);

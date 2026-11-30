@@ -62,14 +62,22 @@ pub fn lines(security: Security, protection: Option<Protection>) -> Vec<String> 
     let mut lines = vec![
         line(
             "TLS",
-            &flag(security.tls, &gettext("Encrypted"), &gettext("Not encrypted")),
+            &flag(
+                security.tls,
+                &gettext("Encrypted"),
+                &gettext("Not encrypted"),
+            ),
         ),
         line("DKIM", &dkim),
         line("SPF", &flag(security.spf, &passed, &failed)),
         line("DMARC", &flag(security.dmarc, &passed, &failed)),
     ];
     if let (Some(protection), Some(word)) = (protection, protection_word(protection)) {
-        let name = if protection.is_smime() { "S/MIME" } else { "OpenPGP" };
+        let name = if protection.is_smime() {
+            "S/MIME"
+        } else {
+            "OpenPGP"
+        };
         lines.push(line(name, &word));
     }
     lines
@@ -106,7 +114,10 @@ mod tests {
                 "S/MIME: Signed",
             ]
         );
-        assert_eq!(lines(Security::default(), Some(Protection::Encrypted))[4], "OpenPGP: Encrypted");
+        assert_eq!(
+            lines(Security::default(), Some(Protection::Encrypted))[4],
+            "OpenPGP: Encrypted"
+        );
     }
 
     #[test]
@@ -115,7 +126,10 @@ mod tests {
         assert_eq!(details(&thread), None);
         thread.security = Some(Security::default());
         assert_eq!(details(&thread), None);
-        thread.security = Some(Security { tls: Some(false), ..Security::default() });
+        thread.security = Some(Security {
+            spf: Some(false),
+            ..Security::default()
+        });
         assert!(details(&thread).is_some_and(|t| t.starts_with("A security check failed\n")));
     }
 }

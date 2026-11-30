@@ -491,7 +491,17 @@ fn a_row_carries_the_checks_of_its_newest_message_after_the_body_is_evicted() {
         [("ta2".into(), None), ("ta1".into(), None)],
         "an unread message has no answer yet"
     );
-    bodies::put_body(&conn, a, "a2", &MessageBody::default(), 1).unwrap();
+    bodies::put_body(
+        &conn,
+        a,
+        "a2",
+        &MessageBody {
+            text: Some("hi".into()),
+            ..Default::default()
+        },
+        1,
+    )
+    .unwrap();
     let read = Security {
         tls: Some(true),
         dkim: Some(Dkim::Aligned),
@@ -505,7 +515,11 @@ fn a_row_carries_the_checks_of_its_newest_message_after_the_body_is_evicted() {
     assert_eq!(checks(&conn)[0].1, Some(read), "eviction keeps the level");
     // A later reading from a cached body has no `Received` lines: it does
     // not take back what the first one learned.
-    let again = Security { tls: None, spf: Some(false), ..read };
+    let again = Security {
+        tls: None,
+        spf: Some(false),
+        ..read
+    };
     bodies::set_security(&conn, a, "a2", again).unwrap();
     let kept = checks(&conn)[0].1.unwrap();
     assert_eq!((kept.tls, kept.spf), (Some(true), Some(false)));

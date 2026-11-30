@@ -77,22 +77,23 @@ fn dkim(auth: &Authentication, from: &str) -> Option<Dkim> {
 }
 
 impl Security {
-    /// `None` while nothing is known, so a row shows no mark at all.
+    /// `None` while no sender check passed or failed, so a row shows no mark
+    /// at all. A clear-text hop is listed with the checks but is not one
+    /// of the sender's, so it never turns the shield into a warning.
     pub fn level(self) -> Option<Level> {
-        if self == Security::default() {
-            return None;
-        }
-        let failed = self.tls == Some(false)
-            || self.dkim == Some(Dkim::Failed)
-            || self.spf == Some(false)
-            || self.dmarc == Some(false);
-        Some(if failed {
-            Level::Warning
+        let failed =
+            self.dkim == Some(Dkim::Failed) || self.spf == Some(false) || self.dmarc == Some(false);
+        let passed = self.tls == Some(true)
+            || matches!(self.dkim, Some(Dkim::Aligned | Dkim::Other))
+            || self.spf == Some(true)
+            || self.dmarc == Some(true);
+        if failed {
+            Some(Level::Warning)
         } else if self.dkim == Some(Dkim::Aligned) && self.dmarc == Some(true) {
-            Level::Full
+            Some(Level::Full)
         } else {
-            Level::Partial
-        })
+            passed.then_some(Level::Partial)
+        }
     }
 
     /// This reading, with `earlier` answering what it leaves unknown. A body
@@ -146,12 +147,22 @@ mod tests {
     #[test]
     fn bits_round_trip_every_combination() {
         let flags = [None, Some(true), Some(false)];
-        let dkims = [None, Some(Dkim::Aligned), Some(Dkim::Other), Some(Dkim::Failed)];
+        let dkims = [
+            None,
+            Some(Dkim::Aligned),
+            Some(Dkim::Other),
+            Some(Dkim::Failed),
+        ];
         for tls in flags {
             for dkim in dkims {
                 for spf in flags {
                     for dmarc in flags {
-                        let security = Security { tls, dkim, spf, dmarc };
+                        let security = Security {
+                            tls,
+                            dkim,
+                            spf,
+                            dmarc,
+                        };
                         assert_eq!(Security::from_bits(security.to_bits()), security);
                     }
                 }
@@ -161,10 +172,21 @@ mod tests {
 
     #[test]
     fn a_later_reading_keeps_what_an_earlier_one_knew() {
-        let earlier = Security { tls: Some(true), spf: Some(true), ..Security::default() };
-        let later = Security { spf: Some(false), dmarc: Some(true), ..Security::default() };
+        let earlier = Security {
+            tls: Some(true),
+            spf: Some(true),
+            ..Security::default()
+        };
+        let later = Security {
+            spf: Some(false),
+            dmarc: Some(true),
+            ..Security::default()
+        };
         let merged = later.or(earlier);
-        assert_eq!((merged.tls, merged.spf, merged.dmarc), (Some(true), Some(false), Some(true)));
+        assert_eq!(
+            (merged.tls, merged.spf, merged.dmarc),
+            (Some(true), Some(false), Some(true))
+        );
     }
 
     #[test]
@@ -176,12 +198,38 @@ mod tests {
             dmarc: Some(true),
         };
         assert_eq!(pass.level(), Some(Level::Full));
-        let other = Security { dkim: Some(Dkim::Other), ..pass };
+        let other = Security {
+            dkim: Some(Dkim::Other),
+            ..pass
+        };
         assert_eq!(other.level(), Some(Level::Partial));
-        let tls_only = Security { tls: Some(true), ..Security::default() };
+        let tls_only = Security {
+            tls: Some(true),
+            ..Security::default()
+        };
         assert_eq!(tls_only.level(), Some(Level::Partial));
-        let failed = Security { spf: Some(false), ..pass };
+        let failed = Security {
+            spf: Some(false),
+            ..pass
+        };
         assert_eq!(failed.level(), Some(Level::Warning));
         assert_eq!(Security::default().level(), None);
+        let clear = Security {
+            tls: Some(false),
+            ..Security::default()
+        };
+        assert_eq!(
+            clear.level(),
+            None,
+            "a clear-text hop alone says nothing of the sender"
+        );
+        assert_eq!(
+            Security {
+                tls: Some(false),
+                ..pass
+            }
+            .level(),
+            Some(Level::Full)
+        );
     }
 }

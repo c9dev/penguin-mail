@@ -3714,7 +3714,7 @@ msgid "Signed"
 msgstr "Ditandatangani"
 
 #: app/src/protection.rs:302 app/src/ui/security_marks.rs:11
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:67
 msgid "Encrypted"
 msgstr "Dienkripsi"
 
@@ -11083,7 +11083,7 @@ msgstr "Lolos, ditandatangani domain lain"
 msgid "{check}: {result}"
 msgstr "{check}: {result}"
 
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:68
 msgid "Not encrypted"
 msgstr "Tidak terenkripsi"
 

@@ -6,8 +6,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use mailrs_domain::security::Security;
 use mailrs_domain::mailbox::keyword::{FLAGGED, MUTED};
+use mailrs_domain::security::Security;
 use mailrs_domain::{
     AccountId, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy, ThreadSummary,
 };
@@ -1093,9 +1093,7 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
 }
 
 fn security(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Security>> {
-    Ok(row
-        .get::<_, Option<u8>>(index)?
-        .map(Security::from_bits))
+    Ok(row.get::<_, Option<u8>>(index)?.map(Security::from_bits))
 }
 
 fn protection(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Protection>> {

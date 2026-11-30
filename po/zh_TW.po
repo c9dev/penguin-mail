@@ -3514,7 +3514,7 @@ msgid "Signed"
 msgstr "已簽署"
 
 #: app/src/protection.rs:302 app/src/ui/security_marks.rs:11
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:67
 msgid "Encrypted"
 msgstr "已加密"
 
@@ -10600,7 +10600,7 @@ msgstr "通過，由其他網域簽章"
 msgid "{check}: {result}"
 msgstr "{check}：{result}"
 
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:68
 msgid "Not encrypted"
 msgstr "未加密"
 

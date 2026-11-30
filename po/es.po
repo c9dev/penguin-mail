@@ -3753,7 +3753,7 @@ msgid "Signed"
 msgstr "Firmado"
 
 #: app/src/protection.rs:302 app/src/ui/security_marks.rs:11
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:67
 msgid "Encrypted"
 msgstr "Cifrado"
 
@@ -11140,7 +11140,7 @@ msgstr "Superada, firmado por otro dominio"
 msgid "{check}: {result}"
 msgstr "{check}: {result}"
 
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:68
 msgid "Not encrypted"
 msgstr "Sin cifrar"
 

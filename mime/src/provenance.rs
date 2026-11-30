@@ -290,7 +290,9 @@ mod tests {
         );
         assert_eq!(encrypted(None), None);
         assert_eq!(
-            encrypted(Some("from a by b with HTTPS; Mon, 30 Nov 2026 12:00:04 +0000")),
+            encrypted(Some(
+                "from a by b with HTTPS; Mon, 30 Nov 2026 12:00:04 +0000"
+            )),
             None,
             "a protocol that is not mail transport says nothing"
         );

@@ -49,6 +49,7 @@ pub mod safe_popover;
 #[cfg(feature = "packaging-appimage")]
 pub mod sandbox_setup;
 pub mod search_suggest;
+pub mod security_marks;
 pub mod sender_prefs;
 pub mod sidebar;
 pub mod smart_editor;
@@ -56,7 +57,6 @@ pub mod switch_jmap;
 pub mod templates;
 pub mod texture;
 pub mod thread_list;
-pub mod security_marks;
 pub mod thread_row;
 pub mod tile_grid;
 pub mod toolbar;

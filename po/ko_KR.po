@@ -3600,7 +3600,7 @@ msgid "Signed"
 msgstr "서명됨"
 
 #: app/src/protection.rs:302 app/src/ui/security_marks.rs:11
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:67
 msgid "Encrypted"
 msgstr "암호화됨"
 
@@ -10807,7 +10807,7 @@ msgstr "통과, 다른 도메인이 서명함"
 msgid "{check}: {result}"
 msgstr "{check}: {result}"
 
-#: app/src/ui/security_marks.rs:65
+#: app/src/ui/security_marks.rs:68
 msgid "Not encrypted"
 msgstr "암호화되지 않음"
 

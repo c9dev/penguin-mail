@@ -1497,11 +1497,7 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     assert_eq!(kept, [Some("smime-signed".to_string()), None]);
     // Only a body read judges the headers, against the account's server.
     let security: i64 = conn
-        .query_row(
-            "SELECT COUNT(security) FROM messages",
-            [],
-            |r| r.get(0),
-        )
+        .query_row("SELECT COUNT(security) FROM messages", [], |r| r.get(0))
         .unwrap();
     assert_eq!(security, 0);
 }
