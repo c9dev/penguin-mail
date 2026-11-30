@@ -13,14 +13,15 @@ use crate::StoreError;
 
 const TO_MAILBOXES: &str = include_str!("26-mailboxes.sql");
 
-/// `put_body` writes the receipt columns migration 57 adds, which a store
-/// held back to an older version lacks. This gives it the columns for the
-/// write, then takes them away so the migration finds the store as it was.
+/// `put_body` writes the receipt columns migration 57 adds and the wrapper
+/// column the last migration adds, which a store held back to an older
+/// version lacks. This gives it the columns for the write, then takes them
+/// away so the migration finds the store as it was.
 fn put_body_before_57(conn: &Connection, message_id: &str, body: &mailrs_domain::MessageBody) {
-    conn.execute_batch("ALTER TABLE bodies ADD COLUMN receipt_to TEXT; ALTER TABLE bodies ADD COLUMN read_report TEXT;").unwrap();
+    conn.execute_batch("ALTER TABLE bodies ADD COLUMN receipt_to TEXT; ALTER TABLE bodies ADD COLUMN read_report TEXT; ALTER TABLE messages ADD COLUMN protection TEXT;").unwrap();
     crate::bodies::put_body(conn, 1, message_id, body, 1).unwrap();
     conn.execute_batch(
-        "ALTER TABLE bodies DROP COLUMN receipt_to; ALTER TABLE bodies DROP COLUMN read_report;",
+        "ALTER TABLE bodies DROP COLUMN receipt_to; ALTER TABLE bodies DROP COLUMN read_report; ALTER TABLE messages DROP COLUMN protection;",
     )
     .unwrap();
 }

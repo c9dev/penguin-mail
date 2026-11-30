@@ -1041,8 +1041,7 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                        (SELECT MAX(pm.id) FROM messages pm WHERE pm.account_id = t.account_id \
                         AND pm.thread_id = t.id AND pm.date = t.last_message_at), \
                        (SELECT sm.protection FROM messages sm WHERE sm.account_id = t.account_id \
-                        AND sm.thread_id = t.id AND sm.protection IS NOT NULL \
-                        ORDER BY sm.date DESC LIMIT 1)";
+                        AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1)";
 
 fn flag_color(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<FlagColor>> {
     Ok(row
