@@ -278,7 +278,7 @@ impl App {
                     this.tell_window(Notice::Sent {
                         said: gettext("Message sent"),
                         account_id: draft.account_id,
-                        recipients: crate::contacts::recipients_of(&draft),
+                        recipients: mailrs_client::contacts::recipients_of(&draft),
                     });
                 }
                 Ok(Posted::Waiting(_)) => {
@@ -391,7 +391,7 @@ impl App {
                         this.core.poke(message.account_id);
                     }
                     for message in &drained.sent {
-                        let recipients = crate::contacts::queued_recipients(message);
+                        let recipients = mailrs_client::contacts::queued_recipients(message);
                         this.tell_window(Notice::Sent {
                             said: fill(
                                 &gettext("Sent {message}"),

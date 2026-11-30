@@ -16,10 +16,10 @@ use mailrs_sync::Permitted;
 use qrcode::QrCode;
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::conversation::ConversationView;
 use crate::ui::invitation::targets_of;
 use mailrs_client::invitation::AddTo;
+use mailrs_client::permission::{Occasion, Permission};
 
 impl MainWindow {
     /// What a card's button does. Booking buttons look the booking up in

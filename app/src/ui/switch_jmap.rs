@@ -2,7 +2,7 @@
 //! for what the JMAP sign-in needs, and runs the switch. The account stays
 //! where it is, with its name and colour. A server that takes a sign-in
 //! on its own page also gets Sign In With Browser, which hands the switch
-//! a grant in place of a token. The words come from `crate::offered`; the
+//! a grant in place of a token. The words come from `mailrs_client::offered`; the
 //! work happens in `Core::switch_grant` and `Core::switch_to_jmap`.
 
 use std::cell::RefCell;
@@ -15,9 +15,9 @@ use mailrs_domain::Account;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_sync::switch::{SwitchSignIn, SwitchTo, Switched};
 
-use crate::add_account::{self, Address, JmapProposal};
 use crate::core::Core;
-use crate::offered::{self, SwitchAsked, SwitchRow};
+use mailrs_client::add_account::{self, Address, JmapProposal};
+use mailrs_client::offered::{self, SwitchAsked, SwitchRow};
 
 /// The page's side margin, and the narrower one under 400 px.
 const SIDE: i32 = 20;

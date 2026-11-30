@@ -17,7 +17,7 @@ use mailrs_sync::now_millis;
 use mailrs_sync::sign_in::goa_link;
 
 use super::{Core, Reach, start_again};
-use crate::goa_notice::{self, Notice};
+use mailrs_client::goa_notice::{self, Notice};
 
 /// How long the watch waits before it opens Online Accounts' change stream
 /// again, doubling up to the longest.

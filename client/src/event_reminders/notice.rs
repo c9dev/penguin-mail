@@ -151,7 +151,7 @@ pub fn key_of(target: &str) -> Option<Key> {
 /// The link Join opens for an event: `https` only, found in the
 /// conference field or the event's place and notes.
 pub fn join_link(event: &mailrs_domain::calendar::Event) -> Option<String> {
-    mailrs_client::calendar_words::meeting_link(
+    crate::calendar_words::meeting_link(
         event.conference.as_deref(),
         &event.place,
         &event.description,
@@ -171,7 +171,7 @@ where
 {
     zone.timestamp_millis_opt(at)
         .single()
-        .map(|t| mailrs_client::clock_format::time_text(t.time()))
+        .map(|t| crate::clock_format::time_text(t.time()))
         .unwrap_or_default()
 }
 
@@ -210,7 +210,7 @@ mod tests {
 
     fn due(title: &str, start: EpochMillis, end: EpochMillis) -> Due {
         mailrs_domain::translate::set_date_locale("en_US");
-        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
+        crate::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             calendar: "work".into(),
             id: "review".into(),

@@ -702,7 +702,7 @@ pub fn default_calendar(
     writable: &[(AccountId, String, Calendar)],
     last: Option<&str>,
 ) -> Option<(AccountId, Calendar)> {
-    crate::settings::preferred_calendar(writable, None, last)
+    mailrs_client::settings::preferred_calendar(writable, None, last)
 }
 
 /// An explicit task default can use any writable calendar of that account.
@@ -711,7 +711,7 @@ pub fn preferred_calendar(
     preferred: Option<&str>,
     last: Option<&str>,
 ) -> Option<(AccountId, Calendar)> {
-    crate::settings::preferred_calendar(writable, preferred, last)
+    mailrs_client::settings::preferred_calendar(writable, preferred, last)
 }
 
 /// Whether someone else organizes the event and the account is only a

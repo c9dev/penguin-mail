@@ -473,12 +473,12 @@ impl ThreadRow {
     pub fn set_appearance(
         &self,
         thread: &ThreadSummary,
-        lines: crate::settings::PreviewLines,
-        density: crate::settings::ListDensity,
+        lines: mailrs_client::settings::PreviewLines,
+        density: mailrs_client::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
     ) {
-        let compact = density == crate::settings::ListDensity::Compact;
+        let compact = density == mailrs_client::settings::ListDensity::Compact;
         self.set_compact(compact);
         if bold_senders {
             self.add_css_class("bold-senders");
@@ -862,7 +862,7 @@ fn one_line(text: &str) -> String {
 
 #[cfg(test)]
 pub(crate) fn check_appearance() {
-    use crate::settings::{ListDensity, PreviewLines};
+    use mailrs_client::settings::{ListDensity, PreviewLines};
     let row = ThreadRow::default();
     let item = glib::Object::new::<gtk::ListItem>();
     item.set_child(Some(&row));

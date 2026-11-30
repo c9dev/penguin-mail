@@ -25,9 +25,9 @@ use super::MainWindow;
 use super::press::{Button, Press, Scope};
 use super::reach::Reach;
 use super::triage::Marks;
-use crate::offered::Filing;
 use crate::ui::Mailbox;
 use crate::ui::conversation::{Action, ConversationView};
+use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::OpenThread;
 
 /// One message of the open thread, as far as its menu cares.

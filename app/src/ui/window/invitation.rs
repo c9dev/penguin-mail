@@ -17,10 +17,10 @@ use mailrs_domain::{AccountId, Address, EpochMillis};
 use mailrs_sync::{Told, now_millis};
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::conversation::ConversationView;
 use crate::ui::invitation::{Action, Proposal};
 use mailrs_client::invitation::AddTo;
+use mailrs_client::permission::{Occasion, Permission};
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
@@ -33,7 +33,7 @@ impl MainWindow {
         view: &Rc<ConversationView>,
         account_id: AccountId,
     ) {
-        if crate::permission::card_offers_calendar_access(
+        if mailrs_client::permission::card_offers_calendar_access(
             self.offers(account_id),
             self.withheld(account_id),
         ) {

@@ -25,7 +25,7 @@ use url::Host;
 
 use super::Source;
 use crate::assistant::{self, BRAVE_KEY, KEENABLE_KEY};
-use crate::settings::{AiProvider, AiSettings, Feature, Settings, WebSearch};
+use mailrs_client::settings::{AiProvider, AiSettings, Feature, Settings, WebSearch};
 
 /// Brave's API, which the tests point elsewhere.
 pub const BRAVE_BASE: &str = "https://api.search.brave.com";

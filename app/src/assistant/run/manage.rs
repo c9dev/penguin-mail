@@ -15,8 +15,8 @@ use mailrs_store::threads;
 use mailrs_sync::export;
 
 use super::*;
-use crate::images;
 use crate::ui::{LABEL_COLORS, label_color_name};
+use mailrs_client::images;
 
 /// The colours `recolor_label` takes, in the order of Gmail's palette in
 /// [`LABEL_COLORS`]. Their keys make the schema's enum.

@@ -110,7 +110,7 @@ wiremock.workspace = true
 # The tray regression uses a private bus and a host that reads its signals.
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }
 
-# The kind of package a build is for; see src/packaging.rs. A plain build
+# The kind of package a build is for; see client/src/packaging.rs. A plain build
 # is the .deb or the tarball.
 [features]
 # What a build against Ubuntu 26.04 uses. A build for Debian 13 passes
@@ -118,15 +118,19 @@ zbus = { version = "6", default-features = false, features = ["tokio", "proxy", 
 default = ["gtk-4-20", "adwaita-1-8"]
 gtk-4-20 = ["gtk/v4_20"]
 adwaita-1-8 = ["adw/v1_8"]
-packaging-appimage = []
-packaging-rpm = []
+packaging-appimage = ["mailrs-client/packaging-appimage"]
+packaging-rpm = ["mailrs-client/packaging-rpm"]
 # A .deb built on Debian 13; see scripts/package-debian.sh. The apt
 # repository serves Ubuntu builds, so this one leaves updates to the person.
-packaging-debian = []
-packaging-arch = []
-packaging-nix = []
+packaging-debian = ["mailrs-client/packaging-debian"]
+packaging-arch = ["mailrs-client/packaging-arch"]
+packaging-nix = ["mailrs-client/packaging-nix"]
 # Also moves the Google refresh tokens, the IMAP passwords and the
 # assistant's API keys and MCP tokens from the desktop keyring to the
 # Secret portal; see gmail/src/secret_portal.rs.
-packaging-flatpak = ["mailrs-gmail/packaging-flatpak", "mailrs-sync/packaging-flatpak"]
-packaging-snap = []
+packaging-flatpak = [
+    "mailrs-client/packaging-flatpak",
+    "mailrs-gmail/packaging-flatpak",
+    "mailrs-sync/packaging-flatpak",
+]
+packaging-snap = ["mailrs-client/packaging-snap"]

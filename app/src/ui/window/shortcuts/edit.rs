@@ -20,8 +20,8 @@ use gtk::gdk;
 use mailrs_domain::translate::gettext;
 
 use super::{Key, Place, lines_for, strip};
-use crate::settings::{Settings, ShortcutOverride, ShortcutPreset};
 use crate::ui::PRIMARY;
+use mailrs_client::settings::{Settings, ShortcutOverride, ShortcutPreset};
 
 /// What the windows answer to now. Set from the settings at start and on
 /// every change to them.

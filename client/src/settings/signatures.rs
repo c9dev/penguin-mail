@@ -46,7 +46,7 @@ impl Settings {
             } else {
                 self.send_as
                     .get(&account.to_lowercase())
-                    .and_then(|senders| mailrs_client::compose::sender_for(senders, email))
+                    .and_then(|senders| crate::compose::sender_for(senders, email))
                     .map_or(email, |s| s.email.as_str())
             };
         if base.eq_ignore_ascii_case(account) {
@@ -63,7 +63,7 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_client::compose::{SendAsAddress, Suffixes};
+    use crate::compose::{SendAsAddress, Suffixes};
 
     #[test]
     fn signatures_follow_exact_addresses_suffixes_and_explicit_choices() {

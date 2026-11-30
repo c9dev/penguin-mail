@@ -19,13 +19,13 @@ use crate::assistant::run::{
     Answer, Background, Desk, Effects, OnScreen, OpenConversation, Permission, Tools,
 };
 use crate::core::RunningEngine;
-use crate::permission::Occasion;
-use crate::settings::{Change, Settings};
 use crate::ui::unsubscribe::{self, ListLine, Way};
 use crate::unsubscribe::RequestSent;
 use crate::unsubscribe_page::{Adviser, Browser, PageBrowser, model_adviser};
 use mailrs_client::compose::{Draft, SendWhen};
+use mailrs_client::permission::Occasion;
 use mailrs_client::protection::{Held, Standard};
+use mailrs_client::settings::{Change, Settings};
 
 impl MainWindow {
     /// Runs one tool call from the assistant.
@@ -97,7 +97,7 @@ impl Desk for Ports {
     fn default_account(&self) -> Option<AccountId> {
         let app = self.0.app.upgrade()?;
         app.account_for(
-            crate::settings::AccountUse::Assistant,
+            mailrs_client::settings::AccountUse::Assistant,
             self.0.account_in_view(),
         )
     }

@@ -142,12 +142,14 @@ impl Dialog {
     /// The Online Accounts page for an Online Accounts that does not answer:
     /// the snap needs permission, or the computer has none.
     async fn goa_unavailable(self: &Rc<Self>, address: String) {
-        let plug = match crate::packaging::BUILT_FOR {
-            crate::packaging::Packaging::Snap => Some(crate::keyring_plug::accounts_plug().await),
+        let plug = match mailrs_client::packaging::BUILT_FOR {
+            mailrs_client::packaging::Packaging::Snap => {
+                Some(crate::keyring_plug::accounts_plug().await)
+            }
             _ => None,
         };
         self.goa_address.replace(Some(address.clone()));
-        match plug == Some(crate::keyring_plug::Plug::Disconnected) {
+        match plug == Some(mailrs_client::keyring_plug::Plug::Disconnected) {
             true => self.goa.show(PageState::SnapPlug { address }),
             false => self.goa.show(PageState::NotInstalled { address }),
         }
@@ -326,10 +328,11 @@ impl Dialog {
                     });
                     if this.asking.wants(ticket) {
                         this.typed.replace(Address::parse(&account.email));
-                        let missing =
-                            crate::permission::withheld_permissions(crate::offered::withheld_for(
+                        let missing = mailrs_client::permission::withheld_permissions(
+                            mailrs_client::offered::withheld_for(
                                 this.core.account(account.id).as_ref().map(|s| s.services()),
-                            ));
+                            ),
+                        );
                         this.show_added(&account, Some(post::stamp_for("Google")), Some(&missing));
                         this.note_limits();
                     }

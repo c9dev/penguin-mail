@@ -36,7 +36,8 @@ impl MainWindow {
         let Some(row) = rows.first() else {
             if let Some(id) = view.find(|open| {
                 let mine = self.own_addresses(open.messages.first()?.account_id);
-                crate::rules::source_message(&open.messages, None, &mine).map(|m| m.id.clone())
+                mailrs_client::rules::source_message(&open.messages, None, &mine)
+                    .map(|m| m.id.clone())
             }) {
                 self.rule_from_message(view, &id);
             }
@@ -61,7 +62,7 @@ impl MainWindow {
                             target.account_id,
                             &target.thread_id,
                         )?;
-                        Ok(crate::rules::source_message(
+                        Ok(mailrs_client::rules::source_message(
                             &messages,
                             target.message_id.as_deref(),
                             &mine,
@@ -114,7 +115,7 @@ impl MainWindow {
             return;
         };
         let labels = self.labels_of(account.id);
-        let filing = crate::offered::Filing::of([self.offers(account.id)]);
+        let filing = mailrs_client::offered::Filing::of([self.offers(account.id)]);
         let (weak, email) = (Rc::downgrade(self), account.email.clone());
         let rules = crate::ui::rules::present(
             &self.core,

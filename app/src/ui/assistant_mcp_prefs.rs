@@ -13,7 +13,7 @@ use crate::assistant;
 use crate::assistant::sources::mcp::{
     self, McpServer, McpTransport, Status, join_command_line, registry, split_command_line,
 };
-use crate::settings::Change;
+use mailrs_client::settings::Change;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 /// How often the rows read each server's status again while the page is

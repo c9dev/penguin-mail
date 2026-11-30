@@ -108,7 +108,7 @@ pub struct MailTray {
 /// nothing to the host, so it names none.
 pub fn installed_icons() -> String {
     crate::exe::path()
-        .map(|exe| icon_theme_path(crate::packaging::BUILT_FOR, &exe))
+        .map(|exe| icon_theme_path(mailrs_client::packaging::BUILT_FOR, &exe))
         .unwrap_or_default()
 }
 
@@ -116,8 +116,11 @@ pub fn installed_icons() -> String {
 /// host, and the AppIndicator extension then draws "..." without trying
 /// its own theme. The Flatpak exports every icon named after its app ID,
 /// so the host finds them by name.
-fn icon_theme_path(packaging: crate::packaging::Packaging, exe: &std::path::Path) -> String {
-    if packaging == crate::packaging::Packaging::Flatpak {
+fn icon_theme_path(
+    packaging: mailrs_client::packaging::Packaging,
+    exe: &std::path::Path,
+) -> String {
+    if packaging == mailrs_client::packaging::Packaging::Flatpak {
         return String::new();
     }
     icons_beside(exe)
@@ -562,7 +565,7 @@ mod tests {
     /// the tray names no folder there, though the glyph sits in it.
     #[test]
     fn a_flatpak_names_no_icon_folder_but_a_snap_does() {
-        use crate::packaging::Packaging;
+        use mailrs_client::packaging::Packaging;
         let root = tempfile::tempdir().unwrap();
         let exe = root.path().join("bin/penguin-mail");
         let glyph = root

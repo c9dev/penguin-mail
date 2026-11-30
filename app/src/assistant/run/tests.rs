@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use super::catalog::{Run, catalog};
 use super::fake::{Connected, Harness, ME, NOW, YOU, labelled, meta};
 use super::{OpenConversation, Permission};
-use crate::settings::{Change, TextSize};
+use mailrs_client::settings::{Change, TextSize};
 use mailrs_sync::hidden;
 
 mod calendar;
@@ -170,7 +170,7 @@ async fn nothing_is_written_or_listed_from_a_calendar_account() {
 async fn a_default_set_to_a_calendar_account_writes_from_one_with_mail() {
     let h = with_calendar_account().await;
     h.desk.0.borrow_mut().settings.account_defaults.assistant =
-        crate::settings::AccountChoice::Account(CALENDARS.into());
+        mailrs_client::settings::AccountChoice::Account(CALENDARS.into());
     h.ok(
         "draft_email",
         json!({"to": ["ann@example.com"], "body": "Friday works."}),

@@ -1,6 +1,6 @@
 //! The permissions an account grants after sign-in, and the words
 //! the window uses to ask for one. The window and the assistant both name
-//! a permission with [`Permission`]; `crate::ui::permission` puts the
+//! a permission with [`Permission`]; `mailrs::ui::permission` puts the
 //! question on screen, and `MainWindow::ask_permission` is the one place a
 //! `Permitted::NeedsPermission` answer leads to.
 //!
@@ -337,7 +337,7 @@ pub fn grant_bar_title(account: &str, missing: &[Permission], provider: Provider
         &gettext("{account} has not allowed Penguin Mail to {missing}"),
         &[
             ("account", account),
-            ("missing", &mailrs_client::protection::joined(&allows)),
+            ("missing", &crate::protection::joined(&allows)),
         ],
     )
 }

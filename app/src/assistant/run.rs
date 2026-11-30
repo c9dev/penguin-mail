@@ -32,15 +32,15 @@ use mailrs_sync::{
 };
 use serde_json::{Value, json};
 
-use crate::rules::{RuleForm, describe_action, describe_criteria};
-use crate::settings::{
-    Change, Choice, ColorScheme, MarkRead, RemoteImages, Setting, Settings, TextSize, UndoSend,
-};
 use crate::ui::unsubscribe::{ListLine, Way};
 use crate::unsubscribe::RequestSent;
 use crate::unsubscribe_page::{Adviser, Browser};
 use mailrs_client::compose::{self, Draft};
 use mailrs_client::protection::{self, Held};
+use mailrs_client::rules::{RuleForm, describe_action, describe_criteria};
+use mailrs_client::settings::{
+    Change, Choice, ColorScheme, MarkRead, RemoteImages, Setting, Settings, TextSize, UndoSend,
+};
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext};
 
 mod calendar;
@@ -107,7 +107,7 @@ pub trait Desk {
 
 /// A Google permission a tool can find missing. The window asks for the
 /// same four, so the two share one type.
-pub use crate::permission::Permission;
+pub use mailrs_client::permission::Permission;
 
 /// What the tools ask the window to do. A test records the calls instead.
 pub trait Effects {
@@ -668,12 +668,14 @@ impl<A: Accounts> Tools<A> {
             true => mailrs_domain::MailRoute::Imap,
             false => mailrs_domain::MailRoute::GmailApi,
         };
-        Some(json!({"unavailable": crate::offered::reason_on(account, route, missing, None)}))
+        Some(
+            json!({"unavailable": mailrs_client::offered::reason_on(account, route, missing, None)}),
+        )
     }
 
     fn offers(&self, account_id: AccountId) -> mailrs_sync::Offers {
         let services = self.modules.accounts.services(account_id);
-        crate::offered::offers_for(services.as_ref())
+        mailrs_client::offered::offers_for(services.as_ref())
     }
 
     /// Whether the account named `email` reads a search in its own
@@ -1849,7 +1851,7 @@ impl<A: Accounts> Tools<A> {
         if let Some(answer) = self.unavailable(&account, Missing::Rules) {
             return Ok(answer);
         }
-        if !crate::offered::hides_addresses(self.offers(account.id)) {
+        if !mailrs_client::offered::hides_addresses(self.offers(account.id)) {
             return Ok(Self::hides_nothing(&account));
         }
         let taken = self.desk.settings().hidden_addresses;
@@ -1885,7 +1887,7 @@ impl<A: Accounts> Tools<A> {
         if let Some(answer) = self.unavailable(&account, Missing::Rules) {
             return Ok(Plan::without_asking(std::future::ready(Ok(answer))));
         }
-        if !crate::offered::hides_addresses(self.offers(account.id)) {
+        if !mailrs_client::offered::hides_addresses(self.offers(account.id)) {
             let answer = Self::hides_nothing(&account);
             return Ok(Plan::without_asking(std::future::ready(Ok(answer))));
         }

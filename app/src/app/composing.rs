@@ -10,9 +10,9 @@ use gtk::prelude::*;
 use mailrs_domain::{Account, AccountId};
 
 use super::App;
-use crate::settings::{AccountUse, Change};
 use crate::ui::composer::{Composer, Remembered, Writing};
 use mailrs_client::compose::Draft;
+use mailrs_client::settings::{AccountUse, Change};
 
 /// Whether a message gets the signature of the address it comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

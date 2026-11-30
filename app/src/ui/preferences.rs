@@ -23,12 +23,12 @@ use mailrs_sync::{Offers, Withheld};
 use crate::app::App;
 use crate::autostart;
 use crate::language;
-use crate::offered::missing_lines;
-use crate::settings::{
+use crate::ui::window::Notice;
+use mailrs_client::offered::missing_lines;
+use mailrs_client::settings::{
     Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices, window_choices,
     window_note,
 };
-use crate::ui::window::Notice;
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 
 #[derive(Clone, Copy)]
@@ -235,7 +235,7 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
                     "connection",
                     &settings
                         .ai
-                        .resolved(crate::settings::Feature::Bookings)
+                        .resolved(mailrs_client::settings::Feature::Bookings)
                         .0
                         .label(),
                 )],
@@ -511,7 +511,7 @@ fn notifications_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPag
             .build(),
     );
     actions.add_css_class("preference-explanation");
-    for button in crate::notify::Button::ALL {
+    for button in mailrs_client::notify::Button::ALL {
         actions.add_row(&switch(
             app,
             &button.label(),
@@ -706,7 +706,7 @@ fn accounts_page(
                 .reset_relation(gtk::AccessibleRelation::LabelledBy);
             super::name(
                 &unavailable,
-                &crate::offered::missing_name(&account.email, reasons),
+                &mailrs_client::offered::missing_name(&account.email, reasons),
             );
             row.add_row(&unavailable);
         }
@@ -1370,7 +1370,7 @@ fn sync_page(
             app.settings().check_for_updates,
             Change::CheckForUpdates,
         ));
-    } else if let Some(updater) = crate::packaging::BUILT_FOR.updated_by() {
+    } else if let Some(updater) = mailrs_client::packaging::BUILT_FOR.updated_by() {
         startup.add(
             &adw::ActionRow::builder()
                 .title(gettext("Updates"))
@@ -1619,7 +1619,10 @@ fn ending_at(mut hours: WorkingHours, hour: u32) -> WorkingHours {
     hours
 }
 
-fn calendar_clock_row(app: &Rc<App>, clock: crate::settings::CalendarClock) -> adw::ComboRow {
+fn calendar_clock_row(
+    app: &Rc<App>,
+    clock: mailrs_client::settings::CalendarClock,
+) -> adw::ComboRow {
     let title = gettext("Time Format");
     let row = combo(
         app,

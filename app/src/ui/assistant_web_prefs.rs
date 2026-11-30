@@ -9,7 +9,7 @@ use gtk::glib;
 use crate::app::App;
 use crate::assistant::sources::web::{self, SearchEngine};
 use crate::assistant::{self, BRAVE_KEY, KEENABLE_KEY};
-use crate::settings::{AiChange, Change, Choice, WebSearch};
+use mailrs_client::settings::{AiChange, Change, Choice, WebSearch};
 use mailrs_domain::translate::{fill, gettext};
 
 pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {

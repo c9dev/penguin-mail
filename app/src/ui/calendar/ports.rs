@@ -28,7 +28,7 @@ use super::run::{
 };
 use super::shown::{self, Showing};
 use super::{CalendarView, PageView, SEARCH_LIMIT, scope, sidebar};
-use crate::permission::Permission;
+use mailrs_client::permission::Permission;
 
 /// The view, as the run sees it.
 pub(super) struct Ports(pub(super) Weak<CalendarView>);

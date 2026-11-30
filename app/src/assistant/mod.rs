@@ -4,7 +4,6 @@
 pub mod chat;
 pub mod external;
 mod host;
-pub mod language;
 mod markup;
 mod prompt;
 pub mod run;
@@ -22,7 +21,7 @@ pub use host::{Host, ToolRequest};
 pub use markup::to_pango;
 pub use prompt::SYSTEM_PROMPT;
 
-use crate::settings::{AiProvider, AiSettings, Feature};
+use mailrs_client::settings::{AiProvider, AiSettings, Feature};
 use mailrs_domain::translate::{fill, gettext};
 
 /// The keyring service that holds the assistant's API keys.
@@ -355,7 +354,7 @@ pub fn analysis_context(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settings::Use;
+    use mailrs_client::settings::Use;
 
     #[test]
     fn with_no_model_a_feature_says_so_rather_than_failing() {
@@ -626,19 +625,19 @@ mod tests {
 
     #[test]
     fn summarize_waits_for_an_assistant_with_a_model() {
-        let mut ai = crate::settings::AiSettings::default();
+        let mut ai = mailrs_client::settings::AiSettings::default();
         assert!(!offers_summary(&ai), "the assistant starts off");
-        ai.provider = crate::settings::AiProvider::Local;
+        ai.provider = mailrs_client::settings::AiProvider::Local;
         assert!(!offers_summary(&ai), "a local server with no model named");
         ai.local_model = "qwen3".into();
         assert!(offers_summary(&ai));
-        ai.provider = crate::settings::AiProvider::Anthropic;
+        ai.provider = mailrs_client::settings::AiProvider::Anthropic;
         assert!(offers_summary(&ai));
     }
 
     #[test]
     fn the_assistant_toggle_hides_while_the_assistant_is_off() {
-        let ai = crate::settings::AiSettings::default();
+        let ai = mailrs_client::settings::AiSettings::default();
         assert_eq!(
             assistant_toggle(&ai, false),
             AssistantToggle {
@@ -650,8 +649,8 @@ mod tests {
 
     #[test]
     fn the_assistant_toggle_shows_and_follows_the_panel_once_the_assistant_has_a_model() {
-        let ai = crate::settings::AiSettings {
-            provider: crate::settings::AiProvider::Anthropic,
+        let ai = mailrs_client::settings::AiSettings {
+            provider: mailrs_client::settings::AiProvider::Anthropic,
             ..Default::default()
         };
         assert_eq!(

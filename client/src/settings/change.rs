@@ -43,7 +43,7 @@ pub enum Change {
     ShowLogos(bool),
     ShowProtection(bool),
     RemoveTrackers(bool),
-    Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
+    Toolbar(Option<Vec<crate::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
     /// Whether the app serves its tools to outside MCP clients.
@@ -211,7 +211,7 @@ pub enum Change {
     SaveSender {
         account: String,
         was: Option<String>,
-        sender: mailrs_client::compose::SendAsAddress,
+        sender: crate::compose::SendAsAddress,
     },
     RemoveSender {
         account: String,
@@ -220,7 +220,7 @@ pub enum Change {
     /// Every address an account may send as, as Gmail just reported them.
     SendAsAddresses {
         account: String,
-        addresses: Vec<mailrs_client::compose::SendAsAddress>,
+        addresses: Vec<crate::compose::SendAsAddress>,
         /// When Gmail answered, in milliseconds since the epoch.
         at: i64,
     },
@@ -358,7 +358,7 @@ impl Change {
             Change::ShowProtection(on) => settings.show_protection = on,
             Change::RemoveTrackers(on) => settings.remove_trackers = on,
             Change::Toolbar(slots) => {
-                settings.toolbar = slots.map(|s| crate::ui::toolbar::layout(Some(&s)))
+                settings.toolbar = slots.map(|s| crate::toolbar::layout(Some(&s)))
             }
             Change::Sidebar(layout) => settings.sidebar = layout,
             Change::SoftwareRendering(on) => settings.software_rendering = on,

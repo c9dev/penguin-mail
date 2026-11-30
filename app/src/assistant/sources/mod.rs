@@ -18,7 +18,7 @@ use mailrs_ai::{BoxFuture, ToolHost, ToolOutcome, ToolSpec};
 use serde_json::Value;
 
 use super::Host;
-use crate::settings::Settings;
+use mailrs_client::settings::Settings;
 
 pub mod skills;
 

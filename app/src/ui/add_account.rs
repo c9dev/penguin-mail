@@ -2,7 +2,7 @@
 //! password with Server Settings beside it, the browser sign-in, and the
 //! page that says the account is added while its first sync runs. The
 //! band at the top shows each step with the tuxedo envelope.
-//! `crate::add_account` decides what each step shows; this file draws it
+//! `mailrs_client::add_account` decides what each step shows; this file draws it
 //! and carries the person's answers there and back.
 //!
 //! The band sits under the navigation view. Each page leaves its top
@@ -22,25 +22,27 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId, MailSet, Provider, RemoveSetting, Role as MailRole};
 use mailrs_store::{accounts, servers};
 
-use crate::add_account::lookup::{Check, Checks, State};
-use crate::add_account::post::{
-    self, Advice, AdviceKind, Band, Browser, BrowserWords, Stamp, Step, Tile,
-};
-use crate::add_account::{
-    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Outcome, Proposal,
-    Protocol, Removal, Role, Running, Typed,
-};
 use crate::core::Core;
-use crate::gmail_password::{self, Action as GmailAction};
 use crate::own_project::{self, Step as OwnStep};
-use crate::permission::Permission;
-use crate::route_choice::{self, Goa, Platform, Ready, Route, footer, other_ways, ready_now, rows};
 use crate::ui::gmail_password_page::GmailPasswordPage;
 use crate::ui::goa_page::{self, GoaPage, PageState};
 use crate::ui::own_project::{Hooks, OwnProject};
 use crate::ui::post_band::PostBand;
 use crate::ui::route_page::{self, ConsentPage, RoutePage};
 use crate::ui::tile_grid::TileGrid;
+use mailrs_client::add_account::lookup::{Check, Checks, State};
+use mailrs_client::add_account::post::{
+    self, Advice, AdviceKind, Band, Browser, BrowserWords, Stamp, Step, Tile,
+};
+use mailrs_client::add_account::{
+    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Outcome, Proposal,
+    Protocol, Removal, Role, Running, Typed,
+};
+use mailrs_client::gmail_password::{self, Action as GmailAction};
+use mailrs_client::permission::Permission;
+use mailrs_client::route_choice::{
+    self, Goa, Platform, Ready, Route, footer, other_ways, ready_now, rows,
+};
 use mailrs_sync::sign_in::own_client::OwnClient;
 use mailrs_sync::sign_in::{BrowserSignInError, ClientSource, Wanted};
 
@@ -4336,8 +4338,8 @@ impl Dialog {
                         // Microsoft's consent is all or nothing, so only
                         // Google's page can leave a feature off.
                         let missing = match browser {
-                            Browser::Google => crate::permission::withheld_permissions(
-                                crate::offered::withheld_for(
+                            Browser::Google => mailrs_client::permission::withheld_permissions(
+                                mailrs_client::offered::withheld_for(
                                     this.core.account(account.id).as_ref().map(|s| s.services()),
                                 ),
                             ),
@@ -4355,7 +4357,10 @@ impl Dialog {
                             return;
                         }
                     }
-                    match add_account::keyring_unplugged(&err, crate::keyring_plug::current()) {
+                    match add_account::keyring_unplugged(
+                        &err,
+                        mailrs_client::keyring_plug::current(),
+                    ) {
                         Some(unplugged) => this.browser_failed_with(&unplugged),
                         None => this.browser_failed(&err.to_string()),
                     }
@@ -4576,9 +4581,11 @@ impl Dialog {
                 }
                 Err(err) if this.asking.wants(ticket) => {
                     this.stop_browser();
-                    let failure =
-                        add_account::keyring_unplugged(&err, crate::keyring_plug::current())
-                            .unwrap_or_else(|| add_account::jmap_browser_failure(&err, &proposal));
+                    let failure = add_account::keyring_unplugged(
+                        &err,
+                        mailrs_client::keyring_plug::current(),
+                    )
+                    .unwrap_or_else(|| add_account::jmap_browser_failure(&err, &proposal));
                     this.back_to("password");
                     this.show_browser_failure(&failure);
                 }
@@ -5385,5 +5392,22 @@ pub(crate) mod checks {
         unfold_token(&page);
         assert!(page.password.get_visible() && page.use_token.get_visible());
         assert!(page.password_list.get_visible() && !page.token_instead.get_visible());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_client::add_account::post::stamp_for;
+
+    #[test]
+    fn every_logo_a_stamp_names_ships_in_the_resources() {
+        let manifest = include_str!("../../data/penguin-mail.gresource.xml");
+        for name in ["Google", "Microsoft", "iCloud Mail"] {
+            let logo = stamp_for(name).logo.expect(name);
+            let listed = manifest
+                .lines()
+                .any(|line| line.contains(&format!("logos/{logo}.")));
+            assert!(listed, "{logo} is not in the gresource manifest");
+        }
     }
 }

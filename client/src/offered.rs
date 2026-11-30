@@ -337,7 +337,7 @@ impl Filing {
     /// The header button's icon: the tag Gmail's labels wear, since mail
     /// there can carry several at once, or the plain folder icon once
     /// every account in question keeps mail in one place at a time.
-    /// `ui::sidebar::label_icon` draws the same choice for a sidebar row.
+    /// `mailrs::ui::sidebar::label_icon` draws the same choice in the sidebar.
     pub fn icon(self) -> &'static str {
         match self {
             Filing::Labels => "penguin-mail-tag-symbolic",

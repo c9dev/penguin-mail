@@ -63,14 +63,14 @@ use mailrs_sync::calendar_copy::{Held, new_event_id};
 use mailrs_sync::{Offers, SyncError, Withheld};
 
 use crate::core::Core;
-use crate::permission::Permission;
-use crate::settings::{Change, Settings};
 use crate::ui::autocomplete::Contacts;
 use agenda::Agenda;
 use block::{EventKey, key_of};
 use draft::Draft;
 use header::{Extra, HeaderRoom};
 use holding::Holding;
+use mailrs_client::permission::Permission;
+use mailrs_client::settings::{Change, Settings};
 use month::MonthGrid;
 use popover::EventPopover;
 use quick::Quick;
@@ -2044,7 +2044,7 @@ impl CalendarView {
         // with no mail to send it.
         let proposable = !o.event.all_day
             && (o.event.organizer.is_some() || o.event.guests.iter().any(|g| g.organizer && !g.me))
-            && crate::offered::can_propose(self.provider_of(o.account_id), services);
+            && mailrs_client::offered::can_propose(self.provider_of(o.account_id), services);
         let propose_view = Rc::downgrade(self);
         let propose_o = o.clone();
         let on_propose = proposable.then(|| {
@@ -2058,7 +2058,7 @@ impl CalendarView {
             anchor,
             o,
             &calendar,
-            crate::offered::organizer_hears(self.provider_of(o.account_id), services),
+            mailrs_client::offered::organizer_hears(self.provider_of(o.account_id), services),
             move |answer, note| {
                 if let Some(view) = weak.upgrade() {
                     view.answer(occurrence.clone(), answer, note);
@@ -2609,7 +2609,7 @@ impl CalendarView {
         let (account, calendar) = self.settings_with(|settings| {
             draft::preferred_calendar(
                 &self.offered(),
-                settings.preferred_account(crate::settings::AccountUse::Calendar),
+                settings.preferred_account(mailrs_client::settings::AccountUse::Calendar),
                 settings.last_calendar_account.as_deref(),
             )
         })?;
@@ -2678,7 +2678,7 @@ impl CalendarView {
         let Some(default) = self.settings_with(|settings| {
             draft::preferred_calendar(
                 &offered,
-                settings.preferred_account(crate::settings::AccountUse::Calendar),
+                settings.preferred_account(mailrs_client::settings::AccountUse::Calendar),
                 settings.last_calendar_account.as_deref(),
             )
         }) else {

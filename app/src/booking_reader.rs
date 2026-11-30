@@ -10,7 +10,7 @@ use mailrs_ai::{AgentEvent, Conversation, NoTools};
 use mailrs_sync::{Ask, Asking, BookingReader};
 
 use crate::assistant;
-use crate::settings::{AiProvider, AiSettings, Feature};
+use mailrs_client::settings::{AiProvider, AiSettings, Feature};
 use mailrs_client::translation::{host_of, is_this_computer};
 
 /// How long a read may take before it counts as failed.
@@ -46,7 +46,7 @@ pub fn reader_for(ai: &AiSettings, demo: bool) -> Option<Arc<dyn BookingReader>>
 
 /// Hands the booking preferences to the sync engine. The start calls it
 /// as well as the window, so a start in the tray reads bookings too.
-pub fn apply(settings: &crate::settings::Settings, demo: bool) {
+pub fn apply(settings: &mailrs_client::settings::Settings, demo: bool) {
     mailrs_sync::set_reading(settings.show_booking_cards);
     mailrs_sync::set_file_away(settings.file_away_alerts);
     mailrs_sync::set_reader(
@@ -126,7 +126,7 @@ impl BookingReader for DemoReader {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settings::Use;
+    use mailrs_client::settings::Use;
 
     fn ai(provider: AiProvider, base_url: &str, model: &str) -> AiSettings {
         AiSettings {

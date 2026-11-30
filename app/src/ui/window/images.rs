@@ -3,7 +3,7 @@
 //! The banner loads images for the thread in front of the reader and
 //! forgets it. This is the other answer: allow this sender, or everyone
 //! who writes from their domain, and stop being asked. The rule that
-//! decides lives in `crate::images`; this is the part that reads and
+//! decides lives in `mailrs_client::images`; this is the part that reads and
 //! writes the list and puts the choice in front of the reader.
 
 use std::rc::Rc;
@@ -14,10 +14,10 @@ use mailrs_domain::Target;
 use mailrs_store::image_senders;
 
 use super::MainWindow;
-use crate::images;
-use crate::settings::RemoteImages;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::images;
 use mailrs_client::open_thread::OpenThread;
+use mailrs_client::settings::RemoteImages;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {

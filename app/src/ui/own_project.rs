@@ -12,7 +12,7 @@ use mailrs_sync::sign_in::own_client::{FileProblem, OwnClient, from_pasted};
 use super::add_account::{banded, heading, label};
 use crate::core::Core;
 use crate::own_project::{self, Step};
-use crate::route_choice::Platform;
+use mailrs_client::route_choice::Platform;
 
 /// What the pages ask of the dialog that hosts them.
 pub struct Hooks {

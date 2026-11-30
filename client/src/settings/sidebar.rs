@@ -89,7 +89,7 @@ pub struct FavoriteMailbox {
     pub name: String,
 }
 
-pub(crate) fn reorder_siblings(mut ids: Vec<String>, siblings: &[String]) -> Vec<String> {
+pub fn reorder_siblings(mut ids: Vec<String>, siblings: &[String]) -> Vec<String> {
     for id in siblings {
         if !ids.contains(id) {
             ids.push(id.clone());

@@ -11,6 +11,15 @@ publish.workspace = true
 # Lets other crates' tests fix the week start and the clock the locale
 # gives, and open the loose message this crate's own tests open.
 fake = []
+# The kind of package a build is for; see src/packaging.rs. `mailrs`
+# passes its own feature of the same name through.
+packaging-appimage = []
+packaging-rpm = []
+packaging-debian = []
+packaging-arch = []
+packaging-nix = []
+packaging-flatpak = []
+packaging-snap = []
 
 [dependencies]
 mailrs-domain.workspace = true
@@ -25,6 +34,13 @@ mailrs-smime.workspace = true
 # The open thread reads the store and the outbox, and asks sync to act.
 mailrs-store.workspace = true
 mailrs-sync.workspace = true
+# Account setup finds a domain's servers and signs in to them.
+mailrs-discover.workspace = true
+mailrs-graph.workspace = true
+mailrs-imap.workspace = true
+mailrs-jmap.workspace = true
+mailrs-tls.workspace = true
+anyhow.workspace = true
 async-channel.workspace = true
 base64.workspace = true
 futures.workspace = true
@@ -41,6 +57,10 @@ pulldown-cmark.workspace = true
 rand.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+# Starting up waits on the engine's first connection.
+tokio.workspace = true
+# The settings file.
+toml.workspace = true
 tracing.workspace = true
 url.workspace = true
 
@@ -49,6 +69,9 @@ url.workspace = true
 windows = { version = "0.62", features = ["Win32_Globalization"] }
 
 [dev-dependencies]
+# Tests build messages and services from sync's fakes.
+mailrs-sync = { workspace = true, features = ["fake"] }
 tempfile.workspace = true
-tokio.workspace = true
+# Paused time, for the tests of waiting on the first connection.
+tokio = { workspace = true, features = ["test-util"] }
 wiremock.workspace = true
