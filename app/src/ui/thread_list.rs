@@ -220,24 +220,30 @@ impl ThreadList {
             let vip = starred_people.borrow().contains(&sender);
             let (lines, density, bold, bold_senders, show_avatars, show_protection) =
                 row_appearance.get();
-            let logos = row_logos.borrow().clone().filter(|logos| logos.enabled());
-            let faces = faces
+            let contacts = faces.borrow().clone();
+            // Asked even while the column is hidden: a logo in the cache
+            // is what brings the column. Show Avatars off asks nothing.
+            let logos = row_logos
                 .borrow()
                 .clone()
-                .filter(|faces| show_avatars && (faces.any() || logos.is_some()));
-            let photo = faces.as_ref().and_then(|faces| faces.texture(&sender));
-            // No contact photo: the sender's logo, when this message passed
-            // DMARC.
-            let photo = photo.or_else(|| {
-                faces.as_ref()?;
-                logos
-                    .as_ref()?
-                    .texture(&sender, crate::logos::passed(thread.security))
-            });
-            let avatar = match (&faces, &photo) {
-                (None, _) => Avatar::Hidden,
-                (Some(_), Some(photo)) => Avatar::Photo(photo),
-                (Some(_), None) => Avatar::Initials,
+                .filter(|logos| show_avatars && logos.enabled());
+            let logo = logos
+                .as_ref()
+                .and_then(|l| l.texture(&sender, crate::logos::passed(thread.security)));
+            let shown = crate::logos::column(
+                show_avatars,
+                contacts.as_ref().is_some_and(|c| c.any()),
+                logos.as_ref().is_some_and(|l| l.any()),
+            );
+            let photo = contacts
+                .as_ref()
+                .filter(|_| shown)
+                .and_then(|faces| faces.texture(&sender))
+                .or(logo);
+            let avatar = match (shown, &photo) {
+                (false, _) => Avatar::Hidden,
+                (true, Some(photo)) => Avatar::Photo(photo),
+                (true, None) => Avatar::Initials,
             };
             row.bind(&thread, shown.get(), vip, avatar, show_protection);
             row.set_list_width(row_width.get());
@@ -631,18 +637,15 @@ impl ThreadList {
     }
 
     /// Hands the list the sender logos its rows show where a contact has
-    /// no photo. A logo not read yet arrives later, and only the rows of
-    /// that domain are drawn again.
+    /// no photo. A logo not read yet arrives later and the rows are drawn
+    /// again.
     pub fn set_logos(self: &Rc<Self>, logos: Rc<Logos>) {
         let list = Rc::downgrade(self);
-        logos.on_texture(move |domains| match list.upgrade() {
+        // A logo arriving can bring the avatar column, so every row is
+        // drawn again, not only the ones from that domain.
+        logos.on_texture(move |_| match list.upgrade() {
             Some(list) => {
-                list.redraw_made(|thread| {
-                    let person = super::thread_row::person(thread).1;
-                    domains
-                        .iter()
-                        .any(|d| mailrs_domain::booking::registrable(person).as_deref() == Some(d))
-                });
+                list.rebind();
                 true
             }
             None => false,

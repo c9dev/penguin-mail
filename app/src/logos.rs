@@ -68,19 +68,33 @@ pub fn checked_senders(messages: Vec<(String, Option<Security>)>) -> HashSet<Str
     checked
 }
 
-/// The domain whose logo `address` may show, or `None` when logos are off,
-/// DMARC did not pass, or the address has no registrable domain. The one
-/// gate in front of every lookup and every logo drawn.
+/// The From domain `address` names, which is the one looked up and the
+/// one the cache is keyed by. `None` for an address with no registrable
+/// domain, and for anything but a host name, since the name is a file below.
+pub fn sender_domain(address: &str) -> Option<String> {
+    let host = address.rsplit_once('@').map_or(address, |(_, host)| host);
+    let host = host.trim().trim_end_matches('.').to_ascii_lowercase();
+    mailrs_domain::booking::registrable(&host)?;
+    host.bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
+        .then_some(host)
+}
+
+/// The domain whose logo `address` may show, or `None` when logos are off
+/// or DMARC did not pass. The one gate in front of every lookup and every
+/// logo drawn.
 pub fn wanted(enabled: bool, dmarc_passed: bool, address: &str) -> Option<String> {
     if !enabled || !dmarc_passed {
         return None;
     }
-    let domain = mailrs_domain::booking::registrable(address)?;
-    // The domain names a file below; nothing but a host name may.
-    domain
-        .bytes()
-        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.')
-        .then_some(domain)
+    sender_domain(address)
+}
+
+/// Whether the message list shows its avatar column: Show Avatars is on and
+/// some row has a face to put in it, a contact photo or a logo already
+/// found. A list where nobody has either shows no column of initials.
+pub fn column(show_avatars: bool, contact_photos: bool, logos: bool) -> bool {
+    show_avatars && (contact_photos || logos)
 }
 
 /// The address a BIMI record names for the logo, when exactly one record
@@ -160,11 +174,33 @@ pub fn screen(svg: &[u8]) -> bool {
     })
 }
 
-/// The SVG logo of `domain`, screened: its BIMI record, then the file the
-/// record names.
-pub async fn fetch(net: &impl Net, client: &reqwest::Client, domain: &str) -> Option<Vec<u8>> {
+/// Whether the answer holds a BIMI record at all, even one that names no
+/// logo: a domain that publishes `l=` empty has declined, and says so.
+fn has_record(records: &[String]) -> bool {
+    records.iter().any(|record| {
+        record
+            .trim_start()
+            .get(..2)
+            .is_some_and(|v| v.eq_ignore_ascii_case("v="))
+            && record.to_ascii_uppercase().contains("BIMI1")
+    })
+}
+
+/// The logo address for mail from `domain`: the record at the From domain,
+/// and only when it has no record, the one at its organisational domain.
+async fn bimi_url(net: &impl Net, domain: &str) -> Option<Url> {
     let records = net.txt(&format!("default._bimi.{domain}")).await;
-    let (url, bytes) = download(client, record_url(&records)?).await?;
+    if has_record(&records) {
+        return record_url(&records);
+    }
+    let organisational = mailrs_domain::booking::registrable(domain).filter(|o| o != domain)?;
+    record_url(&net.txt(&format!("default._bimi.{organisational}")).await)
+}
+
+/// The SVG logo for mail from `domain`, screened: its BIMI record, then the
+/// file the record names.
+pub async fn fetch(net: &impl Net, client: &reqwest::Client, domain: &str) -> Option<Vec<u8>> {
+    let (url, bytes) = download(client, bimi_url(net, domain).await?).await?;
     // A redirect may have led away from https.
     (url.scheme() == "https" && screen(&bytes)).then_some(bytes)
 }
@@ -321,6 +357,12 @@ impl Logos {
 
     pub fn enabled(&self) -> bool {
         self.enabled.get()
+    }
+
+    /// Whether any logo has been found, which is what brings the avatar
+    /// column to a list with no contact photos.
+    pub fn any(&self) -> bool {
+        self.photos.any()
     }
 
     pub fn set_enabled(&self, on: bool) {
@@ -533,8 +575,8 @@ mod tests {
     #[test]
     fn a_logo_is_wanted_only_when_on_and_dmarc_passed() {
         assert_eq!(
-            wanted(true, true, "news@mail.example.co.uk").as_deref(),
-            Some("example.co.uk")
+            wanted(true, true, "News@Mail.Example.co.uk").as_deref(),
+            Some("mail.example.co.uk")
         );
         assert_eq!(wanted(false, true, "a@example.com"), None);
         assert_eq!(wanted(true, false, "a@example.com"), None);
@@ -611,7 +653,17 @@ mod tests {
         assert!(!dir.path().join("example.com.none").exists());
     }
 
-    struct Dns(Vec<(String, Vec<String>)>);
+    struct Dns(Vec<(String, Vec<String>)>, std::sync::Mutex<Vec<String>>);
+
+    impl Dns {
+        fn new(records: Vec<(String, Vec<String>)>) -> Dns {
+            Dns(records, Default::default())
+        }
+
+        fn asked(&self) -> Vec<String> {
+            self.1.lock().unwrap().clone()
+        }
+    }
 
     impl Net for Dns {
         async fn mx(&self, _: &str) -> Vec<String> {
@@ -621,6 +673,7 @@ mod tests {
             Vec::new()
         }
         async fn txt(&self, name: &str) -> Vec<String> {
+            self.1.lock().unwrap().push(name.to_string());
             self.0
                 .iter()
                 .find(|(asked, _)| asked == name)
@@ -646,7 +699,7 @@ mod tests {
             .await;
         // The record names an http address, which the fetch refuses before
         // it asks the server anything.
-        let dns = Dns(vec![(
+        let dns = Dns::new(vec![(
             "default._bimi.example.com".into(),
             vec![format!("v=BIMI1; l={}/logo.svg", server.uri())],
         )]);
@@ -660,6 +713,53 @@ mod tests {
             fetch(&dns, &reqwest::Client::new(), "other.example").await,
             None
         );
+    }
+
+    #[tokio::test]
+    async fn a_subdomain_sender_tries_its_own_record_before_the_organisational_one() {
+        let own = "v=BIMI1; l=https://mail.example.co.uk/own.svg";
+        let parent = "v=BIMI1; l=https://example.co.uk/parent.svg";
+        let records = |own_answer: Vec<String>| {
+            Dns::new(vec![
+                ("default._bimi.mail.example.co.uk".into(), own_answer),
+                ("default._bimi.example.co.uk".into(), vec![parent.into()]),
+            ])
+        };
+        // A record at the From domain is used, and the parent never asked.
+        let dns = records(vec![own.into()]);
+        let url = bimi_url(&dns, "mail.example.co.uk").await.unwrap();
+        assert_eq!(url.path(), "/own.svg");
+        assert_eq!(dns.asked(), ["default._bimi.mail.example.co.uk"]);
+        // With none there, the organisational domain answers.
+        let dns = records(Vec::new());
+        let url = bimi_url(&dns, "mail.example.co.uk").await.unwrap();
+        assert_eq!(url.path(), "/parent.svg");
+        assert_eq!(
+            dns.asked(),
+            [
+                "default._bimi.mail.example.co.uk",
+                "default._bimi.example.co.uk"
+            ]
+        );
+        // A record that declines is an answer: no fall back.
+        let dns = records(vec!["v=BIMI1; l=; a=".into()]);
+        assert_eq!(bimi_url(&dns, "mail.example.co.uk").await, None);
+        assert_eq!(dns.asked().len(), 1);
+        // The organisational domain itself is asked once.
+        let dns = records(Vec::new());
+        assert_eq!(
+            bimi_url(&dns, "example.co.uk").await.unwrap().path(),
+            "/parent.svg"
+        );
+        assert_eq!(dns.asked(), ["default._bimi.example.co.uk"]);
+    }
+
+    #[test]
+    fn the_avatar_column_follows_what_there_is_to_show() {
+        assert!(!column(true, false, false), "nothing to show, no column");
+        assert!(column(true, true, false));
+        assert!(column(true, false, true));
+        assert!(!column(false, true, true), "Show Avatars off wins");
     }
 
     #[tokio::test]
