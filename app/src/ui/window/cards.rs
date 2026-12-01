@@ -209,12 +209,26 @@ impl MainWindow {
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
-            // shortcut: a later Undo toast commits the one before it, so
-            // only the last leg of a trip can be undone; upgrade with a
-            // toast that holds several changes.
-            for spot in this.spots_of(account_id, &booking, &filed).await {
-                this.calendar.delete_event(account_id, &spot.id).await;
-            }
+            let spots = this.spots_of(account_id, &booking, &filed).await;
+            let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
+            // Undo brings every event back and files the link again.
+            let (back, window, shown) = (filed.clone(), Rc::clone(&this), Rc::clone(&view));
+            let at = booking.version_at;
+            let undone = move || {
+                let (back, window, shown) = (back.clone(), Rc::clone(&window), Rc::clone(&shown));
+                glib::spawn_future_local(async move {
+                    if let Some(sync) = window.core.account(account_id) {
+                        let _ = window
+                            .core
+                            .call_for(account_id, async move {
+                                sync.booking_filed(id, at, back).await
+                            })
+                            .await;
+                    }
+                    shown.card_synced(id, Some(at));
+                });
+            };
+            this.calendar.delete_events(account_id, &ids, undone).await;
             this.unfile(&view, account_id, id).await;
         });
     }

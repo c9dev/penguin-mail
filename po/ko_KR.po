@@ -4761,7 +4761,7 @@ msgstr "링크 복사"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:276 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:290 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5139,7 +5139,7 @@ msgstr "분리"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:421
+#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "닫기"
 
@@ -5448,7 +5448,7 @@ msgid "Save"
 msgstr "저장"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:277
+#: app/src/ui/window/cards.rs:291
 msgid "Add"
 msgstr "추가"
 
@@ -6267,7 +6267,7 @@ msgstr "캘린더 색"
 msgid "Add Google Meet"
 msgstr "Google Meet 추가"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2482
+#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2550
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "일정"
@@ -6700,102 +6700,107 @@ msgstr "{region} 공휴일 추가"
 msgid "Could not add the holidays: {reason}"
 msgstr "공휴일을 추가할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:341 app/src/ui/calendar/mod.rs:361
+#: app/src/ui/calendar/mod.rs:347 app/src/ui/calendar/mod.rs:367
 msgid "View"
 msgstr "보기"
 
-#: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
-#: app/src/ui/calendar/mod.rs:2467
+#: app/src/ui/calendar/mod.rs:382 app/src/ui/calendar/mod.rs:390
+#: app/src/ui/calendar/mod.rs:2535
 msgid "New Event (N)"
 msgstr "새 일정(N)"
 
-#: app/src/ui/calendar/mod.rs:381
+#: app/src/ui/calendar/mod.rs:387
 msgid "New Focus Time or Out of Office"
 msgstr "새 집중 시간 또는 부재중"
 
-#: app/src/ui/calendar/mod.rs:390 app/src/ui/calendar/mod.rs:392
+#: app/src/ui/calendar/mod.rs:396 app/src/ui/calendar/mod.rs:398
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "캘린더 검색(Ctrl+F)"
 
-#: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:398
+#: app/src/ui/calendar/mod.rs:401 app/src/ui/calendar/mod.rs:404
 msgid "Show Calendars"
 msgstr "캘린더 표시"
 
-#: app/src/ui/calendar/mod.rs:404 app/src/ui/calendar/mod.rs:408
+#: app/src/ui/calendar/mod.rs:410 app/src/ui/calendar/mod.rs:414
 #: app/src/ui/conversation.rs:664 app/src/ui/conversation.rs:668
 msgid "Assistant (Ctrl+J)"
 msgstr "도우미(Ctrl+J)"
 
-#: app/src/ui/calendar/mod.rs:441 app/src/ui/calendar/mod.rs:443
+#: app/src/ui/calendar/mod.rs:447 app/src/ui/calendar/mod.rs:449
 msgid "Search the Calendar"
 msgstr "캘린더 검색"
 
-#: app/src/ui/calendar/mod.rs:510 app/src/ui/calendar/ports.rs:513
+#: app/src/ui/calendar/mod.rs:516 app/src/ui/calendar/ports.rs:513
 msgid "Loading older events"
 msgstr "이전 일정 불러오는 중"
 
-#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:670
+#: app/src/ui/calendar/mod.rs:955 app/src/ui/window/shortcuts.rs:670
 msgid "Go to date"
 msgstr "날짜로 이동"
 
-#: app/src/ui/calendar/mod.rs:1389
+#: app/src/ui/calendar/mod.rs:1397
 msgid "Moved “{title}”"
 msgstr "\"{title}\" 이동됨"
 
-#: app/src/ui/calendar/mod.rs:1390
+#: app/src/ui/calendar/mod.rs:1398
 msgid "Could not move the event: {reason}"
 msgstr "일정을 이동할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:1521
+#: app/src/ui/calendar/mod.rs:1529
 msgid "All-day events"
 msgstr "종일 일정"
 
-#: app/src/ui/calendar/mod.rs:1523
+#: app/src/ui/calendar/mod.rs:1531
 msgid "All-day"
 msgstr "종일"
 
-#: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3158
+#: app/src/ui/calendar/mod.rs:1836 app/src/ui/calendar/mod.rs:3226
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1509
 #: app/src/ui/preferences.rs:1697
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2156
+#: app/src/ui/calendar/mod.rs:2164
 msgid "Removed “{title}” from your calendar"
 msgstr "캘린더에서 \"{title}\" 제거됨"
 
-#: app/src/ui/calendar/mod.rs:2157
+#: app/src/ui/calendar/mod.rs:2165
 msgid "Deleted “{title}”"
 msgstr "\"{title}\" 삭제됨"
 
-#: app/src/ui/calendar/mod.rs:2170
+#: app/src/ui/calendar/mod.rs:2178
 msgid "Could not delete the event: {reason}"
 msgstr "일정을 삭제할 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2251 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2229
+msgid "Removed {count} events from your calendar"
+msgid_plural "Removed {count} events from your calendar"
+msgstr[0] "캘린더에서 일정 {count}개 제거됨"
+
+#: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "실행 취소"
 
-#: app/src/ui/calendar/mod.rs:2408
+#: app/src/ui/calendar/mod.rs:2476
 msgid "Could not send your answer: {reason}"
 msgstr "응답을 보낼 수 없습니다: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2471
+#: app/src/ui/calendar/mod.rs:2539
 msgid "None of your calendars take new events"
 msgstr "새 일정을 추가할 수 있는 캘린더가 없습니다"
 
-#: app/src/ui/calendar/mod.rs:2483 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2551 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "집중 시간"
 
-#: app/src/ui/calendar/mod.rs:2484 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2552 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "부재중"
 
-#: app/src/ui/calendar/mod.rs:2853
+#: app/src/ui/calendar/mod.rs:2921
 msgid "Could not save the event: {reason}"
 msgstr "일정을 저장할 수 없습니다: {reason}"
 
@@ -9290,7 +9295,7 @@ msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "이 캘린더를 사용할 권한이 없습니다. 환경설정에서 허용하세요."
 
-#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:355
+#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:369
 msgid "Could not add to your calendar: {reason}"
 msgstr "캘린더에 추가할 수 없습니다: {reason}"
 
@@ -9319,7 +9324,7 @@ msgid "More Answers"
 msgstr "응답 더 보기"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:273
+#: app/src/ui/window/cards.rs:287
 msgid "Add to Calendar"
 msgstr "캘린더에 추가"
 
@@ -9353,11 +9358,11 @@ msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "캘린더에 일정 {count}개 추가됨"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:342
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:356
 msgid "Added to {calendar}"
 msgstr "{calendar}에 추가됨"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:344
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:358
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{calendar}에 일정 {count}개 추가됨"
@@ -12183,31 +12188,31 @@ msgstr "열기"
 msgid "Open in Another Program"
 msgstr "다른 프로그램에서 열기"
 
-#: app/src/ui/window/cards.rs:308
+#: app/src/ui/window/cards.rs:322
 msgid "Nothing here can be added, since it has no start time"
 msgstr "시작 시간이 없어서 추가할 수 없습니다"
 
-#: app/src/ui/window/cards.rs:341
+#: app/src/ui/window/cards.rs:355
 msgid "Updated {calendar}"
 msgstr "{calendar} 업데이트됨"
 
-#: app/src/ui/window/cards.rs:365
+#: app/src/ui/window/cards.rs:379
 msgid "Could not save the invitation: {reason}"
 msgstr "초대를 저장할 수 없습니다: {reason}"
 
-#: app/src/ui/window/cards.rs:374
+#: app/src/ui/window/cards.rs:388
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "이 데스크톱에 초대를 열 수 있는 앱이 없습니다: {reason}"
 
-#: app/src/ui/window/cards.rs:415
+#: app/src/ui/window/cards.rs:429
 msgid "This boarding pass cannot be shown"
 msgstr "이 탑승권은 표시할 수 없습니다"
 
-#: app/src/ui/window/cards.rs:418
+#: app/src/ui/window/cards.rs:432
 msgid "Boarding Pass"
 msgstr "탑승권"
 
-#: app/src/ui/window/cards.rs:466
+#: app/src/ui/window/cards.rs:480
 msgid "Boarding pass code for {flight}"
 msgstr "{flight} 탑승권 코드"
 

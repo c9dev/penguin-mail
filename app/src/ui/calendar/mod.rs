@@ -54,7 +54,7 @@ use gtk::{gdk, gio, glib};
 use mailrs_domain::calendar::series::{self, RepeatScope};
 use mailrs_domain::calendar::{Access, Calendar, Event, Occurrence};
 use mailrs_domain::invitation::Answer;
-use mailrs_domain::translate::{date_locale, gettext, with_reason};
+use mailrs_domain::translate::{date_locale, fill_plural, gettext, with_reason};
 use mailrs_domain::{Account, AccountId, EpochMillis, Provider};
 use mailrs_sync::Permitted;
 use mailrs_sync::calendar_copy::Listed;
@@ -262,6 +262,12 @@ pub struct CalendarView {
     /// The toast that change's Undo is on, so a new one can dismiss it
     /// and its own watcher can tell it apart from a later toast.
     toast_up: RefCell<Option<adw::Toast>>,
+    /// While a card removes several events: the toast words and the held
+    /// changes so far, which share one Undo toast instead of one each.
+    batch: RefCell<Option<(String, Vec<u64>)>>,
+    /// The held changes that share a toast, with what Undo does besides
+    /// taking them back.
+    groups: RefCell<holding::Groups<Rc<dyn Fn()>>>,
     /// Whether the last calendar sync attempt came back with an error,
     /// for the offline line under the mini month.
     sync_failed: Cell<bool>,
@@ -651,6 +657,8 @@ impl CalendarView {
                 refocus_owed: Cell::new(false),
                 holding: RefCell::new(Holding::new()),
                 toast_up: RefCell::new(None),
+                batch: RefCell::new(None),
+                groups: RefCell::new(holding::Groups::new()),
                 sync_failed: Cell::new(false),
                 last_synced: Cell::new(None),
             }
@@ -2176,31 +2184,57 @@ impl CalendarView {
         outcome
     }
 
-    /// Deletes the event `id` of the copy with its Undo toast, for a card
-    /// that put it there. `None` when the copy no longer holds it or the
-    /// account may not change it.
-    pub async fn delete_event(self: &Rc<Self>, account_id: AccountId, id: &str) -> Option<Outcome> {
-        let wanted = id.to_string();
-        let event = self
-            .core
-            .read(move |c| mailrs_store::calendar::find_event(c, account_id, &wanted))
-            .await
-            .ok()??;
-        let (start, end) = (event.start, event.end);
-        let o = Occurrence {
-            account_id,
-            event: std::sync::Arc::new(event),
-            start,
-            end,
-        };
-        match self.editing(&o) {
-            draft::Editing::Whole | draft::Editing::Guest => Some(self.remove(&o).await),
-            draft::Editing::NeedsPermission => {
-                self.needs(Permission::Calendar, account_id);
-                None
+    /// Deletes the events `ids` of the copy, for a card that put them
+    /// there, under one Undo toast that brings every one back and then
+    /// calls `on_undo`. Answers whether any change was written. An event
+    /// the copy no longer holds, or the account may not change, is skipped.
+    pub async fn delete_events(
+        self: &Rc<Self>,
+        account_id: AccountId,
+        ids: &[String],
+        on_undo: impl Fn() + 'static,
+    ) -> bool {
+        self.batch.replace(Some((String::new(), Vec::new())));
+        for id in ids {
+            let wanted = id.clone();
+            let found = self
+                .core
+                .read(move |c| mailrs_store::calendar::find_event(c, account_id, &wanted))
+                .await;
+            let Ok(Some(event)) = found else { continue };
+            let (start, end) = (event.start, event.end);
+            let o = Occurrence {
+                account_id,
+                event: std::sync::Arc::new(event),
+                start,
+                end,
+            };
+            match self.editing(&o) {
+                draft::Editing::Whole | draft::Editing::Guest => {
+                    self.remove(&o).await;
+                }
+                draft::Editing::NeedsPermission => self.needs(Permission::Calendar, account_id),
+                draft::Editing::None => {}
             }
-            draft::Editing::None => None,
         }
+        let Some((said, held)) = self.batch.replace(None) else {
+            return false;
+        };
+        if held.is_empty() {
+            return false;
+        }
+        let said = match held.len() {
+            1 => said,
+            n => fill_plural(
+                "Removed {count} events from your calendar",
+                "Removed {count} events from your calendar",
+                n,
+                &[("count", &n.to_string())],
+            ),
+        };
+        self.groups.borrow_mut().add(held.clone(), Rc::new(on_undo));
+        self.offer_undo_for(said, held);
+        true
     }
 
     /// Moves the keyboard focus off `key`'s block, which a delete is about
@@ -2237,7 +2271,18 @@ impl CalendarView {
     /// toast shows at a time, so two Undo offers never stack: holding
     /// another dismisses this one, whose own `dismissed` handler queues
     /// it.
-    fn offer_undo(self: &Rc<Self>, said: String, id: u64) {
+    fn offer_undo(self: &Rc<Self>, said: String, ids: Vec<u64>) {
+        // A card removing several events collects them into one toast.
+        if let Some((words, held)) = self.batch.borrow_mut().as_mut() {
+            *words = said;
+            held.extend(ids);
+            return;
+        }
+        self.offer_undo_for(said, ids);
+    }
+
+    fn offer_undo_for(self: &Rc<Self>, said: String, ids: Vec<u64>) {
+        let Some(&id) = ids.first() else { return };
         // Take the toast out in a statement of its own: `dismiss` runs the
         // toast's dismissed handler at once, which borrows `toast_up`
         // again, and a borrow held across the call panics inside a GTK
@@ -2257,33 +2302,41 @@ impl CalendarView {
                 view.undo_held(id);
             }
         });
+        let (watched, ids) = (ids.clone(), ids);
         let weak = Rc::downgrade(self);
         toast.connect_dismissed(move |_| {
             if let Some(view) = weak.upgrade() {
                 view.toast_up.borrow_mut().take();
-                view.commit_held(id);
+                view.groups.borrow_mut().take(id);
+                for id in &ids {
+                    view.commit_held(*id);
+                }
             }
         });
         self.toast_up.replace(Some(toast.clone()));
         (self.hooks.toast)(toast);
-        self.watch_held(id);
+        self.watch_held(watched);
     }
 
     /// Polls whether `id` is still the copy's own waiting change, closing
     /// the toast at once if an assistant edit, made through `apply`,
     /// committed it first: an Undo that would do nothing is worse than
     /// none. Stops once the toast has gone, however it went.
-    fn watch_held(self: &Rc<Self>, id: u64) {
+    fn watch_held(self: &Rc<Self>, ids: Vec<u64>) {
         let weak = Rc::downgrade(self);
         glib::timeout_add_local(std::time::Duration::from_millis(500), move || {
             let Some(view) = weak.upgrade() else {
                 return glib::ControlFlow::Break;
             };
             let holding = view.holding.borrow();
-            let Some(held) = holding.peek(id) else {
+            let held: Vec<_> = ids.iter().filter_map(|id| holding.peek(*id)).collect();
+            if held.is_empty() {
                 return glib::ControlFlow::Break;
-            };
-            if view.core.calendar_copy().still_waiting(held) {
+            }
+            if held
+                .iter()
+                .all(|h| view.core.calendar_copy().still_waiting(h))
+            {
                 return glib::ControlFlow::Continue;
             }
             drop(holding);
@@ -2307,15 +2360,30 @@ impl CalendarView {
     }
 
     fn undo_held(self: &Rc<Self>, id: u64) {
-        let Some(held) = self.holding.borrow_mut().take(id) else {
-            return;
+        // One toast may hold several changes: Undo takes them all back.
+        let group = self.groups.borrow_mut().take(id);
+        let (ids, after) = match group {
+            Some((ids, after)) => (ids, Some(after)),
+            None => (vec![id], None),
         };
+        let held: Vec<_> = ids
+            .into_iter()
+            .filter_map(|id| self.holding.borrow_mut().take(id))
+            .collect();
+        if held.is_empty() {
+            return;
+        }
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let copy = this.core.calendar_copy();
-            if let Err(err) = this.core.call(async move { copy.revert(held).await }).await {
-                tracing::warn!(%err, "could not take a calendar change back");
-                this.say(&words::undo_failed(&err));
+            for one in held {
+                let copy = this.core.calendar_copy();
+                if let Err(err) = this.core.call(async move { copy.revert(one).await }).await {
+                    tracing::warn!(%err, "could not take a calendar change back");
+                    this.say(&words::undo_failed(&err));
+                }
+            }
+            if let Some(after) = after {
+                after();
             }
             this.reload();
         });

@@ -5028,7 +5028,7 @@ msgstr "Link kopieren"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:276 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:290 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5417,7 +5417,7 @@ msgstr "Abtrennen"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:421
+#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "Schließen"
 
@@ -5734,7 +5734,7 @@ msgid "Save"
 msgstr "Speichern"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:277
+#: app/src/ui/window/cards.rs:291
 msgid "Add"
 msgstr "Hinzufügen"
 
@@ -6572,7 +6572,7 @@ msgstr "Kalenderfarbe"
 msgid "Add Google Meet"
 msgstr "Google Meet hinzufügen"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2482
+#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2550
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Termin"
@@ -7018,102 +7018,108 @@ msgstr "Feiertage in {region} hinzufügen"
 msgid "Could not add the holidays: {reason}"
 msgstr "Die Feiertage konnten nicht hinzugefügt werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:341 app/src/ui/calendar/mod.rs:361
+#: app/src/ui/calendar/mod.rs:347 app/src/ui/calendar/mod.rs:367
 msgid "View"
 msgstr "Ansicht"
 
-#: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
-#: app/src/ui/calendar/mod.rs:2467
+#: app/src/ui/calendar/mod.rs:382 app/src/ui/calendar/mod.rs:390
+#: app/src/ui/calendar/mod.rs:2535
 msgid "New Event (N)"
 msgstr "Neuer Termin (N)"
 
-#: app/src/ui/calendar/mod.rs:381
+#: app/src/ui/calendar/mod.rs:387
 msgid "New Focus Time or Out of Office"
 msgstr "Neue Fokuszeit oder Abwesenheit"
 
-#: app/src/ui/calendar/mod.rs:390 app/src/ui/calendar/mod.rs:392
+#: app/src/ui/calendar/mod.rs:396 app/src/ui/calendar/mod.rs:398
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Kalender durchsuchen (Strg+F)"
 
-#: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:398
+#: app/src/ui/calendar/mod.rs:401 app/src/ui/calendar/mod.rs:404
 msgid "Show Calendars"
 msgstr "Kalender anzeigen"
 
-#: app/src/ui/calendar/mod.rs:404 app/src/ui/calendar/mod.rs:408
+#: app/src/ui/calendar/mod.rs:410 app/src/ui/calendar/mod.rs:414
 #: app/src/ui/conversation.rs:664 app/src/ui/conversation.rs:668
 msgid "Assistant (Ctrl+J)"
 msgstr "Assistent (Strg+J)"
 
-#: app/src/ui/calendar/mod.rs:441 app/src/ui/calendar/mod.rs:443
+#: app/src/ui/calendar/mod.rs:447 app/src/ui/calendar/mod.rs:449
 msgid "Search the Calendar"
 msgstr "Kalender durchsuchen"
 
-#: app/src/ui/calendar/mod.rs:510 app/src/ui/calendar/ports.rs:513
+#: app/src/ui/calendar/mod.rs:516 app/src/ui/calendar/ports.rs:513
 msgid "Loading older events"
 msgstr "Ältere Termine werden geladen"
 
-#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:670
+#: app/src/ui/calendar/mod.rs:955 app/src/ui/window/shortcuts.rs:670
 msgid "Go to date"
 msgstr "Gehe zu Datum"
 
-#: app/src/ui/calendar/mod.rs:1389
+#: app/src/ui/calendar/mod.rs:1397
 msgid "Moved “{title}”"
 msgstr "„{title}“ verschoben"
 
-#: app/src/ui/calendar/mod.rs:1390
+#: app/src/ui/calendar/mod.rs:1398
 msgid "Could not move the event: {reason}"
 msgstr "Der Termin konnte nicht verschoben werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:1521
+#: app/src/ui/calendar/mod.rs:1529
 msgid "All-day events"
 msgstr "Ganztägige Termine"
 
-#: app/src/ui/calendar/mod.rs:1523
+#: app/src/ui/calendar/mod.rs:1531
 msgid "All-day"
 msgstr "Ganztägig"
 
-#: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3158
+#: app/src/ui/calendar/mod.rs:1836 app/src/ui/calendar/mod.rs:3226
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1509
 #: app/src/ui/preferences.rs:1697
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2156
+#: app/src/ui/calendar/mod.rs:2164
 msgid "Removed “{title}” from your calendar"
 msgstr "„{title}“ aus Ihrem Kalender entfernt"
 
-#: app/src/ui/calendar/mod.rs:2157
+#: app/src/ui/calendar/mod.rs:2165
 msgid "Deleted “{title}”"
 msgstr "„{title}“ gelöscht"
 
-#: app/src/ui/calendar/mod.rs:2170
+#: app/src/ui/calendar/mod.rs:2178
 msgid "Could not delete the event: {reason}"
 msgstr "Der Termin konnte nicht gelöscht werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2251 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2229
+msgid "Removed {count} events from your calendar"
+msgid_plural "Removed {count} events from your calendar"
+msgstr[0] "{count} Termin aus Ihrem Kalender entfernt"
+msgstr[1] "{count} Termine aus Ihrem Kalender entfernt"
+
+#: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: app/src/ui/calendar/mod.rs:2408
+#: app/src/ui/calendar/mod.rs:2476
 msgid "Could not send your answer: {reason}"
 msgstr "Ihre Antwort konnte nicht gesendet werden: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2471
+#: app/src/ui/calendar/mod.rs:2539
 msgid "None of your calendars take new events"
 msgstr "Keiner Ihrer Kalender nimmt neue Termine an"
 
-#: app/src/ui/calendar/mod.rs:2483 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2551 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Fokuszeit"
 
-#: app/src/ui/calendar/mod.rs:2484 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2552 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Abwesenheit"
 
-#: app/src/ui/calendar/mod.rs:2853
+#: app/src/ui/calendar/mod.rs:2921
 msgid "Could not save the event: {reason}"
 msgstr "Der Termin konnte nicht gespeichert werden: {reason}"
 
@@ -9674,7 +9680,7 @@ msgstr ""
 "Penguin Mail hat keine Berechtigung, diesen Kalender zu verwenden. Erlauben "
 "Sie es in den Einstellungen."
 
-#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:355
+#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:369
 msgid "Could not add to your calendar: {reason}"
 msgstr "Hinzufügen zu Ihrem Kalender fehlgeschlagen: {reason}"
 
@@ -9703,7 +9709,7 @@ msgid "More Answers"
 msgstr "Weitere Antworten"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:273
+#: app/src/ui/window/cards.rs:287
 msgid "Add to Calendar"
 msgstr "Zum Kalender hinzufügen"
 
@@ -9739,11 +9745,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} Termin zu Ihrem Kalender hinzugefügt"
 msgstr[1] "{count} Termine zu Ihrem Kalender hinzugefügt"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:342
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:356
 msgid "Added to {calendar}"
 msgstr "Zu {calendar} hinzugefügt"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:344
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:358
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} Termin zu {calendar} hinzugefügt"
@@ -12684,31 +12690,31 @@ msgstr "Öffnen"
 msgid "Open in Another Program"
 msgstr "In einem anderen Programm öffnen"
 
-#: app/src/ui/window/cards.rs:308
+#: app/src/ui/window/cards.rs:322
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Hier lässt sich nichts hinzufügen, da kein Beginn angegeben ist"
 
-#: app/src/ui/window/cards.rs:341
+#: app/src/ui/window/cards.rs:355
 msgid "Updated {calendar}"
 msgstr "{calendar} aktualisiert"
 
-#: app/src/ui/window/cards.rs:365
+#: app/src/ui/window/cards.rs:379
 msgid "Could not save the invitation: {reason}"
 msgstr "Die Einladung konnte nicht gespeichert werden: {reason}"
 
-#: app/src/ui/window/cards.rs:374
+#: app/src/ui/window/cards.rs:388
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Keine App auf dieser Arbeitsumgebung öffnet Einladungen: {reason}"
 
-#: app/src/ui/window/cards.rs:415
+#: app/src/ui/window/cards.rs:429
 msgid "This boarding pass cannot be shown"
 msgstr "Diese Bordkarte lässt sich nicht anzeigen"
 
-#: app/src/ui/window/cards.rs:418
+#: app/src/ui/window/cards.rs:432
 msgid "Boarding Pass"
 msgstr "Bordkarte"
 
-#: app/src/ui/window/cards.rs:466
+#: app/src/ui/window/cards.rs:480
 msgid "Boarding pass code for {flight}"
 msgstr "QR-Code der Bordkarte für {flight}"
 

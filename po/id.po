@@ -4921,7 +4921,7 @@ msgstr "Salin Tautan"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:276 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:290 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5301,7 +5301,7 @@ msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:421
+#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "Tutup"
 
@@ -5618,7 +5618,7 @@ msgid "Save"
 msgstr "Simpan"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:277
+#: app/src/ui/window/cards.rs:291
 msgid "Add"
 msgstr "Tambahkan"
 
@@ -6450,7 +6450,7 @@ msgstr "Warna kalender"
 msgid "Add Google Meet"
 msgstr "Tambahkan Google Meet"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2482
+#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2550
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Acara"
@@ -6895,102 +6895,108 @@ msgstr "Tambahkan hari libur di {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Tidak dapat menambahkan hari libur: {reason}"
 
-#: app/src/ui/calendar/mod.rs:341 app/src/ui/calendar/mod.rs:361
+#: app/src/ui/calendar/mod.rs:347 app/src/ui/calendar/mod.rs:367
 msgid "View"
 msgstr "Tampilan"
 
-#: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
-#: app/src/ui/calendar/mod.rs:2467
+#: app/src/ui/calendar/mod.rs:382 app/src/ui/calendar/mod.rs:390
+#: app/src/ui/calendar/mod.rs:2535
 msgid "New Event (N)"
 msgstr "Acara Baru (N)"
 
-#: app/src/ui/calendar/mod.rs:381
+#: app/src/ui/calendar/mod.rs:387
 msgid "New Focus Time or Out of Office"
 msgstr "Waktu Fokus atau Di Luar Kantor Baru"
 
-#: app/src/ui/calendar/mod.rs:390 app/src/ui/calendar/mod.rs:392
+#: app/src/ui/calendar/mod.rs:396 app/src/ui/calendar/mod.rs:398
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Cari di Kalender (Ctrl+F)"
 
-#: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:398
+#: app/src/ui/calendar/mod.rs:401 app/src/ui/calendar/mod.rs:404
 msgid "Show Calendars"
 msgstr "Tampilkan Kalender"
 
-#: app/src/ui/calendar/mod.rs:404 app/src/ui/calendar/mod.rs:408
+#: app/src/ui/calendar/mod.rs:410 app/src/ui/calendar/mod.rs:414
 #: app/src/ui/conversation.rs:664 app/src/ui/conversation.rs:668
 msgid "Assistant (Ctrl+J)"
 msgstr "Asisten (Ctrl+J)"
 
-#: app/src/ui/calendar/mod.rs:441 app/src/ui/calendar/mod.rs:443
+#: app/src/ui/calendar/mod.rs:447 app/src/ui/calendar/mod.rs:449
 msgid "Search the Calendar"
 msgstr "Cari di Kalender"
 
-#: app/src/ui/calendar/mod.rs:510 app/src/ui/calendar/ports.rs:513
+#: app/src/ui/calendar/mod.rs:516 app/src/ui/calendar/ports.rs:513
 msgid "Loading older events"
 msgstr "Memuat acara lama"
 
-#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:670
+#: app/src/ui/calendar/mod.rs:955 app/src/ui/window/shortcuts.rs:670
 msgid "Go to date"
 msgstr "Buka tanggal"
 
-#: app/src/ui/calendar/mod.rs:1389
+#: app/src/ui/calendar/mod.rs:1397
 msgid "Moved “{title}”"
 msgstr "“{title}” dipindahkan"
 
-#: app/src/ui/calendar/mod.rs:1390
+#: app/src/ui/calendar/mod.rs:1398
 msgid "Could not move the event: {reason}"
 msgstr "Tidak dapat memindahkan acara: {reason}"
 
-#: app/src/ui/calendar/mod.rs:1521
+#: app/src/ui/calendar/mod.rs:1529
 msgid "All-day events"
 msgstr "Acara sepanjang hari"
 
-#: app/src/ui/calendar/mod.rs:1523
+#: app/src/ui/calendar/mod.rs:1531
 msgid "All-day"
 msgstr "Sepanjang Hari"
 
-#: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3158
+#: app/src/ui/calendar/mod.rs:1836 app/src/ui/calendar/mod.rs:3226
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1509
 #: app/src/ui/preferences.rs:1697
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2156
+#: app/src/ui/calendar/mod.rs:2164
 msgid "Removed “{title}” from your calendar"
 msgstr "“{title}” dihapus dari kalender Anda"
 
-#: app/src/ui/calendar/mod.rs:2157
+#: app/src/ui/calendar/mod.rs:2165
 msgid "Deleted “{title}”"
 msgstr "“{title}” dihapus"
 
-#: app/src/ui/calendar/mod.rs:2170
+#: app/src/ui/calendar/mod.rs:2178
 msgid "Could not delete the event: {reason}"
 msgstr "Tidak dapat menghapus acara: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2251 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2229
+msgid "Removed {count} events from your calendar"
+msgid_plural "Removed {count} events from your calendar"
+msgstr[0] "{count} acara dihapus dari kalender Anda"
+msgstr[1] "{count} acara dihapus dari kalender Anda"
+
+#: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Urungkan"
 
-#: app/src/ui/calendar/mod.rs:2408
+#: app/src/ui/calendar/mod.rs:2476
 msgid "Could not send your answer: {reason}"
 msgstr "Tidak dapat mengirim jawaban Anda: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2471
+#: app/src/ui/calendar/mod.rs:2539
 msgid "None of your calendars take new events"
 msgstr "Tidak ada kalender Anda yang menerima acara baru"
 
-#: app/src/ui/calendar/mod.rs:2483 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2551 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Waktu Fokus"
 
-#: app/src/ui/calendar/mod.rs:2484 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2552 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Di Luar Kantor"
 
-#: app/src/ui/calendar/mod.rs:2853
+#: app/src/ui/calendar/mod.rs:2921
 msgid "Could not save the event: {reason}"
 msgstr "Tidak dapat menyimpan acara: {reason}"
 
@@ -9524,7 +9530,7 @@ msgstr ""
 "Penguin Mail tidak memiliki izin menggunakan kalender ini. Izinkan di "
 "Preferensi."
 
-#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:355
+#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:369
 msgid "Could not add to your calendar: {reason}"
 msgstr "Tidak dapat menambahkan ke kalender Anda: {reason}"
 
@@ -9553,7 +9559,7 @@ msgid "More Answers"
 msgstr "Jawaban Lainnya"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:273
+#: app/src/ui/window/cards.rs:287
 msgid "Add to Calendar"
 msgstr "Tambahkan ke Kalender"
 
@@ -9588,11 +9594,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} acara ditambahkan ke kalender Anda"
 msgstr[1] "{count} acara ditambahkan ke kalender Anda"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:342
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:356
 msgid "Added to {calendar}"
 msgstr "Ditambahkan ke {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:344
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:358
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} acara ditambahkan ke {calendar}"
@@ -12498,31 +12504,31 @@ msgstr "Buka"
 msgid "Open in Another Program"
 msgstr "Buka di Program Lain"
 
-#: app/src/ui/window/cards.rs:308
+#: app/src/ui/window/cards.rs:322
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Tidak ada yang bisa ditambahkan karena tidak punya waktu mulai"
 
-#: app/src/ui/window/cards.rs:341
+#: app/src/ui/window/cards.rs:355
 msgid "Updated {calendar}"
 msgstr "{calendar} diperbarui"
 
-#: app/src/ui/window/cards.rs:365
+#: app/src/ui/window/cards.rs:379
 msgid "Could not save the invitation: {reason}"
 msgstr "Tidak dapat menyimpan undangan: {reason}"
 
-#: app/src/ui/window/cards.rs:374
+#: app/src/ui/window/cards.rs:388
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Tidak ada aplikasi di desktop ini yang membuka undangan: {reason}"
 
-#: app/src/ui/window/cards.rs:415
+#: app/src/ui/window/cards.rs:429
 msgid "This boarding pass cannot be shown"
 msgstr "Boarding pass ini tidak bisa ditampilkan"
 
-#: app/src/ui/window/cards.rs:418
+#: app/src/ui/window/cards.rs:432
 msgid "Boarding Pass"
 msgstr "Boarding Pass"
 
-#: app/src/ui/window/cards.rs:466
+#: app/src/ui/window/cards.rs:480
 msgid "Boarding pass code for {flight}"
 msgstr "Kode boarding pass untuk {flight}"
 
