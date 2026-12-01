@@ -45,9 +45,24 @@ impl MainWindow {
                     }
                 });
             }
-            Act::Calendar(id) => self.with_booking(account_id, id, move |this, booking| {
-                this.add_booking(account_id, booking);
-            }),
+            Act::Calendar(id) => {
+                let view = Rc::clone(view);
+                self.with_booking(account_id, id, move |this, booking| {
+                    this.add_booking(&view, account_id, id, booking);
+                })
+            }
+            Act::Show(id) => {
+                let view = Rc::clone(view);
+                self.with_booking(account_id, id, move |this, booking| {
+                    this.show_booking(&view, account_id, id, booking);
+                })
+            }
+            Act::Remove(id) => {
+                let view = Rc::clone(view);
+                self.with_booking(account_id, id, move |this, booking| {
+                    this.remove_booking(&view, account_id, id, booking);
+                })
+            }
             Act::Pass(id) => self.with_booking(account_id, id, |this, booking| {
                 this.show_pass(&booking);
             }),
@@ -93,17 +108,37 @@ impl MainWindow {
     }
 
     /// Adds the events of a booking to a calendar the person picks, the way
-    /// a calendar file does: the account's own calendar first. One that
-    /// has no calendar to add to gets the events as an `.ics` file for the
-    /// desktop, which is all an IMAP account can offer.
-    fn add_booking(self: &Rc<Self>, account_id: AccountId, booking: Booking) {
+    /// a calendar file does: the account's own calendar first. Events
+    /// already filed go back to the calendar they went to, under the same
+    /// UIDs, which is Update Calendar. An account that has no calendar to
+    /// add to gets the events as an `.ics` file for the desktop, which is
+    /// all an IMAP account can offer.
+    fn add_booking(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        account_id: AccountId,
+        id: i64,
+        booking: Booking,
+    ) {
         let now = chrono::Utc::now().timestamp_millis();
         let Some(text) = calendar::ics(&booking, now) else {
             return;
         };
         let events = crate::ui::ics_file::events_of(&text).unwrap_or_default();
-        let (this, calendars) = (Rc::clone(self), self.core.calendar());
+        let (this, view, calendars) = (Rc::clone(self), Rc::clone(view), self.core.calendar());
         glib::spawn_future_local(async move {
+            let filed = this.filed_events(account_id, id).await;
+            if let Some(first) = filed.first() {
+                let target = AddTo {
+                    account_id,
+                    calendar: first.calendar.clone(),
+                    label: String::new(),
+                    primary: false,
+                };
+                return this
+                    .import_booking(&view, id, &booking, events, target, true)
+                    .await;
+            }
             let listed = this
                 .core
                 .call(async move { calendars.calendars(account_id).await })
@@ -121,9 +156,120 @@ impl MainWindow {
                 _ => this.pick_calendar(targets).await,
             };
             if let Some(target) = target {
-                this.import_booking(events, target).await;
+                this.import_booking(&view, id, &booking, events, target, false)
+                    .await;
             }
         });
+    }
+
+    async fn filed_events(
+        &self,
+        account_id: AccountId,
+        id: i64,
+    ) -> Vec<mailrs_store::bookings::Filed> {
+        let Some(sync) = self.core.account(account_id) else {
+            return Vec::new();
+        };
+        self.core
+            .call_for(account_id, async move { sync.booking_events(id).await })
+            .await
+            .unwrap_or_default()
+    }
+
+    /// Opens the first filed event of a booking in the calendar. An event
+    /// the copy no longer holds, since the person deleted it there, takes
+    /// the link with it and the card offers Add to Calendar again.
+    fn show_booking(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        account_id: AccountId,
+        id: i64,
+        _booking: Booking,
+    ) {
+        let (this, view) = (Rc::clone(self), Rc::clone(view));
+        glib::spawn_future_local(async move {
+            let filed = this.filed_events(account_id, id).await;
+            let spots = this.spots_of(account_id, &filed).await;
+            match spots.first() {
+                Some(spot) => this.show_spot(spot),
+                None => this.unfile(&view, account_id, id).await,
+            }
+        });
+    }
+
+    /// Takes the filed events of a cancelled booking off the calendar,
+    /// each with the calendar's own Undo toast, and forgets the link.
+    fn remove_booking(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        account_id: AccountId,
+        id: i64,
+        booking: Booking,
+    ) {
+        let (this, view) = (Rc::clone(self), Rc::clone(view));
+        glib::spawn_future_local(async move {
+            let filed = this.filed_events(account_id, id).await;
+            let spots = this.spots_of(account_id, &filed).await;
+            let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
+            // Undo brings every event back and files the link again.
+            let (back, window, shown) = (filed.clone(), Rc::clone(&this), Rc::clone(&view));
+            let at = booking.version_at;
+            let undone = move || {
+                let (back, window, shown) = (back.clone(), Rc::clone(&window), Rc::clone(&shown));
+                glib::spawn_future_local(async move {
+                    if let Some(sync) = window.core.account(account_id) {
+                        let _ = window
+                            .core
+                            .call_for(
+                                account_id,
+                                async move { sync.booking_filed(id, at, back).await },
+                            )
+                            .await;
+                    }
+                    shown.card_synced(id, Some(at));
+                });
+            };
+            this.calendar.delete_events(account_id, &ids, undone).await;
+            this.unfile(&view, account_id, id).await;
+        });
+    }
+
+    async fn unfile(&self, view: &Rc<ConversationView>, account_id: AccountId, id: i64) {
+        if let Some(sync) = self.core.account(account_id) {
+            let _ = self
+                .core
+                .call_for(account_id, async move { sync.booking_unfiled(id).await })
+                .await;
+        }
+        view.card_synced(id, None);
+    }
+
+    /// Where the copy holds each filed event of the booking, found by the
+    /// id the import gave it: Outlook reads an event back under its own
+    /// UID, so the booking's would find nothing. An event the person
+    /// deleted from the calendar is left out.
+    async fn spots_of(
+        &self,
+        account_id: AccountId,
+        filed: &[mailrs_store::bookings::Filed],
+    ) -> Vec<mailrs_sync::Spot> {
+        let mut spots = Vec::new();
+        for f in filed.iter().filter(|f| !f.event_id.is_empty()) {
+            let id = f.event_id.clone();
+            let held = self
+                .core
+                .read(move |c| mailrs_store::calendar::find_event(c, account_id, &id))
+                .await;
+            if matches!(held, Ok(Some(_))) {
+                spots.push(mailrs_sync::Spot {
+                    account_id,
+                    calendar: f.calendar.clone(),
+                    id: f.event_id.clone(),
+                    start: f.event_start,
+                });
+            }
+        }
+        spots
     }
 
     /// The calendar the person names in a dialog, starting on the
@@ -150,7 +296,15 @@ impl MainWindow {
         targets.into_iter().nth(picker.selected() as usize)
     }
 
-    async fn import_booking(self: &Rc<Self>, events: Vec<Invitation>, target: AddTo) {
+    async fn import_booking(
+        self: &Rc<Self>,
+        view: &Rc<ConversationView>,
+        id: i64,
+        booking: &Booking,
+        events: Vec<Invitation>,
+        target: AddTo,
+        update: bool,
+    ) {
         let (calendar, account_id) = (self.core.calendar(), target.account_id);
         let name = target.label.clone();
         let done = self
@@ -166,15 +320,41 @@ impl MainWindow {
                 "Nothing here can be added, since it has no start time",
             )),
             Ok(Permitted::Done(added)) => {
+                let parts = calendar::events(booking);
+                let filed: Vec<_> = added
+                    .uids
+                    .iter()
+                    .zip(&added.spots)
+                    .filter_map(|(uid, spot)| {
+                        Some(mailrs_store::bookings::Filed {
+                            part: parts.iter().find(|e| e.uid == *uid)?.part.clone(),
+                            calendar: spot.calendar.clone(),
+                            uid: uid.clone(),
+                            event_id: spot.id.clone(),
+                            event_start: spot.start,
+                        })
+                    })
+                    .collect();
+                let (sync, at) = (self.core.account(account_id), booking.version_at);
+                if let Some(sync) = sync {
+                    let _ = self
+                        .core
+                        .call_for(account_id, async move {
+                            sync.booking_filed(id, at, filed).await
+                        })
+                        .await;
+                    view.card_synced(id, Some(at));
+                }
                 let calendar = if added.calendar.is_empty() {
                     name
                 } else {
                     added.calendar
                 };
                 let count = added.spots.len();
-                self.toast(&match count {
-                    1 => fill(&gettext("Added to {calendar}"), &[("calendar", &calendar)]),
-                    _ => fill_plural(
+                self.toast(&match (update, count) {
+                    (true, _) => fill(&gettext("Updated {calendar}"), &[("calendar", &calendar)]),
+                    (false, 1) => fill(&gettext("Added to {calendar}"), &[("calendar", &calendar)]),
+                    (false, _) => fill_plural(
                         "Added {count} events to {calendar}",
                         "Added {count} events to {calendar}",
                         count,

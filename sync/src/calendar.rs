@@ -87,6 +87,8 @@ pub struct Added {
     /// Where each event sits, in the order the file listed them, for
     /// Show in Calendar.
     pub spots: Vec<Spot>,
+    /// The UID of each event in `spots`, in the same order.
+    pub uids: Vec<String>,
     /// Events the file lists that could not go: no start time.
     pub skipped: usize,
 }
@@ -252,9 +254,11 @@ impl<A: Accounts> Calendar<A> {
                 start: event.start,
             })
             .collect();
+        let uids = saved.iter().map(|event| event.uid.clone()).collect();
         Ok(Permitted::Done(Added {
             calendar: target.name,
             spots,
+            uids,
             skipped,
         }))
     }

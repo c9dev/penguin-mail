@@ -575,7 +575,7 @@ impl Effects for Ports {
 
     fn offer_undo(&self, said: String, held: u64) {
         if let Some(view) = self.view() {
-            view.offer_undo(said, held);
+            view.offer_undo(said, vec![held]);
         }
     }
 

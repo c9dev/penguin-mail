@@ -67,8 +67,8 @@ mod hide_my_email;
 mod images;
 mod in_flight;
 mod invitation;
-mod listing;
 mod link_menu;
+mod listing;
 mod loose;
 mod message_menu;
 mod notice;
@@ -4304,12 +4304,56 @@ impl MainWindow {
                                         index,
                                     );
                                 }
+                                if let Ok(how) = std::env::var("MAILRS_DEMO_CARD") {
+                                    replier.demo_link_card(how == "stale", 0);
+                                }
                                 replier.run_demo_action();
                             },
                         );
                     }
                 });
             }
+        });
+    }
+
+    /// `MAILRS_DEMO_CARD=linked|stale`: files a calendar link for the open
+    /// thread's first card, as if its events had been added from the
+    /// version it shows (`linked`) or from an older one (`stale`), once the
+    /// card is on the page.
+    fn demo_link_card(self: &Rc<Self>, stale: bool, tries: u32) {
+        let this = Rc::clone(self);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(500), move || {
+            let card = this
+                .conversation
+                .read(|open| open.first_card().map(|card| (open.account_id, card)))
+                .flatten();
+            let Some((account_id, (id, version))) = card else {
+                if tries < 40 {
+                    this.demo_link_card(stale, tries + 1);
+                }
+                return;
+            };
+            let synced = if stale { 1 } else { version };
+            let filed = vec![mailrs_store::bookings::Filed {
+                part: String::new(),
+                calendar: "primary".into(),
+                uid: "booking-demo@penguin-mail".into(),
+                event_id: "demo".into(),
+                event_start: 0,
+            }];
+            let window = Rc::clone(&this);
+            glib::spawn_future_local(async move {
+                let Some(sync) = window.core.account(account_id) else {
+                    return;
+                };
+                let _ = window
+                    .core
+                    .call_for(account_id, async move {
+                        sync.booking_filed(id, synced, filed).await
+                    })
+                    .await;
+                window.conversation.card_synced(id, Some(synced));
+            });
         });
     }
 

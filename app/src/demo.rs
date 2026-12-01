@@ -250,7 +250,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 20,
             labels: &["INBOX"],
             text: "Your ticket R8K2XD is confirmed. Coach 5, seat 42.",
-            html: Some(r#"<html><body><p>Your ticket is confirmed. Show it with a photo ID.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"R8K2XD","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/R8K2XD","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T08:30:00+00:00","arrivalTime":"{in:8}T11:35:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your ticket is confirmed. Show it with a photo ID.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"R8K2XD","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/R8K2XD","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T08:30:00+00:00","arrivalTime":"{in:8}T11:35:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -262,7 +264,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 22,
             labels: &["INBOX"],
             text: "Your ticket K4M2TQ covers both trains.",
-            html: Some(r#"<html><body><p>Your ticket covers both trains. Stay on the platform at Coimbra-B.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Coimbra-B"},"departureTime":"{in:8}T09:05:00+00:00","arrivalTime":"{in:8}T10:50:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"R 4310","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Coimbra-B"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T11:04:00+00:00","arrivalTime":"{in:8}T12:15:00+00:00","departurePlatform":"5"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"2","seatNumber":"17"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your ticket covers both trains. Stay on the platform at Coimbra-B.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Coimbra-B"},"departureTime":"{in:8}T09:05:00+00:00","arrivalTime":"{in:8}T10:50:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"R 4310","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Coimbra-B"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T11:04:00+00:00","arrivalTime":"{in:8}T12:15:00+00:00","departurePlatform":"5"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"2","seatNumber":"17"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -274,7 +278,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 24,
             labels: &["INBOX"],
             text: "Your reservation VR-77310 is confirmed.",
-            html: Some(r#"<html><body><p>Bring your licence and the card you paid with.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"RentalCarReservation","reservationNumber":"VR-77310","underName":{"@type":"Person","name":"Dana Reyes"},"modifyReservationUrl":"https://ventocar.example/r/VR-77310","provider":{"@type":"Organization","name":"Vento Car Rental"},"reservationFor":{"@type":"Car","name":"Compact, automatic"},"pickupLocation":{"@type":"Place","name":"Faro Airport, desk 3","address":"Faro Airport, desk 3"},"pickupTime":"{in:11}T10:00:00+00:00","dropoffLocation":{"@type":"Place","name":"Faro Airport, car park P2","address":"Faro Airport, car park P2"},"dropoffTime":"{in:14}T10:00:00+00:00"}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Bring your licence and the card you paid with.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"RentalCarReservation","reservationNumber":"VR-77310","underName":{"@type":"Person","name":"Dana Reyes"},"modifyReservationUrl":"https://ventocar.example/r/VR-77310","provider":{"@type":"Organization","name":"Vento Car Rental"},"reservationFor":{"@type":"Car","name":"Compact, automatic"},"pickupLocation":{"@type":"Place","name":"Faro Airport, desk 3","address":"Faro Airport, desk 3"},"pickupTime":"{in:11}T10:00:00+00:00","dropoffLocation":{"@type":"Place","name":"Faro Airport, car park P2","address":"Faro Airport, car park P2"},"dropoffTime":"{in:14}T10:00:00+00:00"}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -286,7 +292,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 26,
             labels: &["INBOX"],
             text: "Your ride KR-5530 is booked.",
-            html: Some(r#"<html><body><p>Your driver will message you when he is outside.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TaxiReservation","reservationNumber":"KR-5530","provider":{"@type":"Organization","name":"Kombi Ride"},"pickupLocation":{"@type":"Place","name":"Rua Augusta 118, Lisbon"},"dropoffLocation":{"@type":"Place","name":"Lisbon Airport, Terminal 1"},"pickupTime":"{in:1}T06:15:00+00:00"}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your driver will message you when he is outside.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TaxiReservation","reservationNumber":"KR-5530","provider":{"@type":"Organization","name":"Kombi Ride"},"pickupLocation":{"@type":"Place","name":"Rua Augusta 118, Lisbon"},"dropoffLocation":{"@type":"Place","name":"Lisbon Airport, Terminal 1"},"pickupTime":"{in:1}T06:15:00+00:00"}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -298,7 +306,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 28,
             labels: &["INBOX"],
             text: "Your table TL-90417 is confirmed.",
-            html: Some(r#"<html><body><p>We hold the table for 15 minutes after the time.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FoodEstablishmentReservation","reservationNumber":"TL-90417","partySize":4,"startTime":"{in:12}T20:30:00+00:00","modifyReservationUrl":"https://tabernadolargo.example/r/TL-90417","reservationFor":{"@type":"FoodEstablishment","name":"Taberna do Largo","address":{"@type":"PostalAddress","streetAddress":"Largo do Carmo 7","postalCode":"1200-092","addressLocality":"Lisboa"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>We hold the table for 15 minutes after the time.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FoodEstablishmentReservation","reservationNumber":"TL-90417","partySize":4,"startTime":"{in:12}T20:30:00+00:00","modifyReservationUrl":"https://tabernadolargo.example/r/TL-90417","reservationFor":{"@type":"FoodEstablishment","name":"Taberna do Largo","address":{"@type":"PostalAddress","streetAddress":"Largo do Carmo 7","postalCode":"1200-092","addressLocality":"Lisboa"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -310,7 +320,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 30,
             labels: &["INBOX"],
             text: "Your order TM-30871 is confirmed.",
-            html: Some(r#"<html><body><p>Your tickets are attached. Doors open at 19:30.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"EventReservation","reservationNumber":"TM-30871","numSeats":2,"ticketDownloadUrl":"https://teatrodasmares.example/t/TM-30871","reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"Stalls","seatRow":"H","seatNumber":"12 and 13"}},"reservationFor":{"@type":"Event","name":"Orquestra do Tejo","startDate":"{in:19}T20:30:00+00:00","location":{"@type":"Place","name":"Teatro das Marés","address":"Rua do Teatro 3, Porto"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your tickets are attached. Doors open at 19:30.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"EventReservation","reservationNumber":"TM-30871","numSeats":2,"ticketDownloadUrl":"https://teatrodasmares.example/t/TM-30871","reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"Stalls","seatRow":"H","seatNumber":"12 and 13"}},"reservationFor":{"@type":"Event","name":"Orquestra do Tejo","startDate":"{in:19}T20:30:00+00:00","location":{"@type":"Place","name":"Teatro das Marés","address":"Rua do Teatro 3, Porto"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -322,7 +334,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 32,
             labels: &["INBOX"],
             text: "Your appointment CA-2208 is confirmed.",
-            html: Some(r#"<html><body><p>Please arrive ten minutes early to fill in the form.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Reservation","reservationNumber":"CA-2208","startTime":"{in:2}T15:40:00+00:00","provider":{"@type":"Organization","name":"Clínica Aurora"},"modifyReservationUrl":"https://clinicaaurora.example/a/CA-2208","reservationFor":{"@type":"Service","name":"Dental check-up","location":{"@type":"Place","name":"Clínica Aurora","address":"Avenida da Boavista 48, 4100-114 Porto"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Please arrive ten minutes early to fill in the form.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Reservation","reservationNumber":"CA-2208","startTime":"{in:2}T15:40:00+00:00","provider":{"@type":"Organization","name":"Clínica Aurora"},"modifyReservationUrl":"https://clinicaaurora.example/a/CA-2208","reservationFor":{"@type":"Service","name":"Dental check-up","location":{"@type":"Place","name":"Clínica Aurora","address":"Avenida da Boavista 48, 4100-114 Porto"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -334,7 +348,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 34,
             labels: &["INBOX"],
             text: "Your invoice for November is ready.",
-            html: Some(r#"<html><body><p>Your invoice for November is ready. Pay by bank transfer or card.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-11-0418","name":"Invoice November","totalPaymentDue":{"@type":"PriceSpecification","price":"64.20","priceCurrency":"EUR"},"paymentDueDate":"{in:4}","paymentStatus":"http://schema.org/PaymentDue","url":"https://lumeenergia.example/pay/2026-11-0418","paymentUrl":"https://lumeenergia.example/pay/2026-11-0418"}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your invoice for November is ready. Pay by bank transfer or card.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-11-0418","name":"Invoice November","totalPaymentDue":{"@type":"PriceSpecification","price":"64.20","priceCurrency":"EUR"},"paymentDueDate":"{in:4}","paymentStatus":"http://schema.org/PaymentDue","url":"https://lumeenergia.example/pay/2026-11-0418","paymentUrl":"https://lumeenergia.example/pay/2026-11-0418"}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -346,7 +362,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 36,
             labels: &["INBOX"],
             text: "Thank you. We received your payment.",
-            html: Some(r#"<html><body><p>Thank you. We received your payment.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-10-0391","name":"Invoice October","totalPaymentDue":{"@type":"PriceSpecification","price":"58.10","priceCurrency":"EUR"},"paymentDueDate":"{in:-6}","paymentStatus":"http://schema.org/PaymentComplete","url":"https://lumeenergia.example/i/2026-10-0391","paymentUrl":"https://lumeenergia.example/i/2026-10-0391"}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Thank you. We received your payment.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-10-0391","name":"Invoice October","totalPaymentDue":{"@type":"PriceSpecification","price":"58.10","priceCurrency":"EUR"},"paymentDueDate":"{in:-6}","paymentStatus":"http://schema.org/PaymentComplete","url":"https://lumeenergia.example/i/2026-10-0391","paymentUrl":"https://lumeenergia.example/i/2026-10-0391"}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -358,7 +376,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 38,
             labels: &["INBOX"],
             text: "Your Family plan renews soon.",
-            html: Some(r#"<html><body><p>Your Family plan renews on the date below.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Dobra Music"},"referenceNumber":"DM-5521","name":"Subscription renewal Family plan","totalPaymentDue":{"@type":"PriceSpecification","price":"17.99","priceCurrency":"EUR"},"paymentDueDate":"{in:9}","paymentStatus":"http://schema.org/PaymentDue","url":"https://dobramusic.example/account","paymentUrl":"https://dobramusic.example/account"}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your Family plan renews on the date below.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Dobra Music"},"referenceNumber":"DM-5521","name":"Subscription renewal Family plan","totalPaymentDue":{"@type":"PriceSpecification","price":"17.99","priceCurrency":"EUR"},"paymentDueDate":"{in:9}","paymentStatus":"http://schema.org/PaymentDue","url":"https://dobramusic.example/account","paymentUrl":"https://dobramusic.example/account"}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -370,7 +390,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 40,
             labels: &["INBOX"],
             text: "After the trial, Fitoro Studio costs 9.99 a month.",
-            html: Some(r#"<html><body><p>After the trial, Fitoro Studio costs 9.99 a month.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Fitoro Studio"},"referenceNumber":"FS-9021","name":"Free trial subscription","totalPaymentDue":{"@type":"PriceSpecification","price":"9.99","priceCurrency":"EUR"},"paymentDueDate":"{in:2}","paymentStatus":"http://schema.org/PaymentDue","url":"https://fitorostudio.example/account","paymentUrl":"https://fitorostudio.example/account"}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>After the trial, Fitoro Studio costs 9.99 a month.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Fitoro Studio"},"referenceNumber":"FS-9021","name":"Free trial subscription","totalPaymentDue":{"@type":"PriceSpecification","price":"9.99","priceCurrency":"EUR"},"paymentDueDate":"{in:2}","paymentStatus":"http://schema.org/PaymentDue","url":"https://fitorostudio.example/account","paymentUrl":"https://fitorostudio.example/account"}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -404,7 +426,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 44,
             labels: &["INBOX"],
             text: "We saw a sign-in from a device we do not know.\nDevice: Firefox on Windows 11\nLocation: Madrid, Spain\nTime: Today, 13:52",
-            html: Some(r#"<html><body><p>We saw a sign-in from a device we do not know.</p><p>Device: Firefox on Windows 11<br>Location: Madrid, Spain<br>Time: Today, 13:52</p><p><a href="https://vireo-cloud.example/security">Secure your account</a></p></body></html>"#),
+            html: Some(
+                r#"<html><body><p>We saw a sign-in from a device we do not know.</p><p>Device: Firefox on Windows 11<br>Location: Madrid, Spain<br>Time: Today, 13:52</p><p><a href="https://vireo-cloud.example/security">Secure your account</a></p></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -416,7 +440,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 46,
             labels: &["INBOX"],
             text: "Confirm your address to finish creating your account. This link expires in 24 hours.",
-            html: Some(r#"<html><body><p>Confirm your address to finish creating your account. This link expires in 24 hours.</p><p><a href="https://vireo-cloud.example/confirm?t=Zx81">Confirm address</a></p></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Confirm your address to finish creating your account. This link expires in 24 hours.</p><p><a href="https://vireo-cloud.example/confirm?t=Zx81">Confirm address</a></p></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -428,7 +454,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 48,
             labels: &["INBOX"],
             text: "Someone asked to reset the password for your account. This link expires in 1 hour.",
-            html: Some(r#"<html><body><p>Someone asked to reset the password for your account. This link expires in 1 hour.</p><p><a href="https://linden-notes.example/reset?t=Qp12">Reset password</a></p></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Someone asked to reset the password for your account. This link expires in 1 hour.</p><p><a href="https://linden-notes.example/reset?t=Qp12">Reset password</a></p></body></html>"#,
+            ),
             ..PLAIN
         },
         Sample {
@@ -451,7 +479,9 @@ fn samples() -> Vec<Sample> {
             minutes_ago: 52,
             labels: &["INBOX"],
             text: "Your booking was cancelled.",
-            html: Some(r#"<html><body><p>Your booking was cancelled. The nights are free again.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"HA-3317","reservationStatus":"http://schema.org/ReservationCancelled","checkinTime":"{in:20}T15:00:00","checkoutTime":"{in:23}T11:00:00","reservationFor":{"@type":"LodgingBusiness","name":"Hotel Aurora Porto","address":{"@type":"PostalAddress","streetAddress":"Rua de Santa Catarina 40","addressLocality":"Porto"}}}</script></body></html>"#),
+            html: Some(
+                r#"<html><body><p>Your booking was cancelled. The nights are free again.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"HA-3317","reservationStatus":"http://schema.org/ReservationCancelled","checkinTime":"{in:20}T15:00:00","checkoutTime":"{in:23}T11:00:00","reservationFor":{"@type":"LodgingBusiness","name":"Hotel Aurora Porto","address":{"@type":"PostalAddress","streetAddress":"Rua de Santa Catarina 40","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
             ..PLAIN
         },
         // Mail with schema.org markup: the list marks each with its kind and
@@ -537,6 +567,48 @@ fn samples() -> Vec<Sample> {
             text: "Your gate for LU1352 is now 14.",
             html: Some(
                 r#"<html><body><p>Your gate is now 14.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-change",
+            id: "stay-3",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking is confirmed",
+            minutes_ago: 17,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your reference is R4D8LT.",
+            html: Some(
+                r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-change",
+            id: "stay-4",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking has changed",
+            minutes_ago: 7,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your reference is R4D8LT.",
+            html: Some(
+                r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-12T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-cancelled",
+            id: "flight-5",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your flight was cancelled",
+            minutes_ago: 25,
+            labels: &["INBOX"],
+            text: "Your booking MN4P7R.",
+            html: Some(
+                r#"<html><body><p>Your booking MN4P7R.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"MN4P7R","reservationStatus":"http://schema.org/ReservationCancelled","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/MN4P7R","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:12}T07:05:00+00:00","arrivalTime":"{in:12}T09:45:00+00:00","departureTerminal":"1"}}</script></body></html>"#,
             ),
             ..PLAIN
         },
@@ -3370,9 +3442,16 @@ fn at_days(text: &str) -> String {
     while let Some(at) = rest.find("{in:") {
         out.push_str(&rest[..at]);
         let tail = &rest[at + 4..];
-        match tail.split_once('}').and_then(|(n, after)| Some((n.parse::<i64>().ok()?, after))) {
+        match tail
+            .split_once('}')
+            .and_then(|(n, after)| Some((n.parse::<i64>().ok()?, after)))
+        {
             Some((days, after)) => {
-                out.push_str(&(today + chrono::Days::new(0) + chrono::Duration::days(days)).format("%Y-%m-%d").to_string());
+                out.push_str(
+                    &(today + chrono::Days::new(0) + chrono::Duration::days(days))
+                        .format("%Y-%m-%d")
+                        .to_string(),
+                );
                 rest = after;
             }
             None => {

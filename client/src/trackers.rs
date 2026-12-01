@@ -14,14 +14,36 @@ const EVERYWHERE_PREFIXES: &[&str] = &["utm_", "mtm_", "hsa_", "bsft_", "pk_"];
 
 /// Parameters that are tracking on any site, compared in lower case.
 const EVERYWHERE: &[&str] = &[
-    "fbclid", "gclid", "gclsrc", "gbraid", "wbraid", "dclid", "msclkid", "twclid", "ttclid",
-    "li_fat_id", "yclid", "igshid", "mc_eid", "mc_cid", "_hsenc", "_hsmi", "mkt_tok", "vero_id",
-    "oly_enc_id", "oly_anon_id", "rb_clickid",
+    "fbclid",
+    "gclid",
+    "gclsrc",
+    "gbraid",
+    "wbraid",
+    "dclid",
+    "msclkid",
+    "twclid",
+    "ttclid",
+    "li_fat_id",
+    "yclid",
+    "igshid",
+    "mc_eid",
+    "mc_cid",
+    "_hsenc",
+    "_hsmi",
+    "mkt_tok",
+    "vero_id",
+    "oly_enc_id",
+    "oly_anon_id",
+    "rb_clickid",
 ];
 
 /// A site, its parameters, and the prefixes of more of them. A domain
 /// ending in `.*` matches the name under any suffix (`amazon.de`).
-type Site = (&'static str, &'static [&'static str], &'static [&'static str]);
+type Site = (
+    &'static str,
+    &'static [&'static str],
+    &'static [&'static str],
+);
 
 const PER_SITE: &[Site] = &[
     ("youtube.com", &["si", "feature", "pp"], &[]),
@@ -37,8 +59,16 @@ const PER_SITE: &[Site] = &[
     (
         "linkedin.com",
         &[
-            "trk", "trkinfo", "trackingid", "refid", "lipi", "midtoken", "midsig", "trkemail",
-            "eid", "otptoken",
+            "trk",
+            "trkinfo",
+            "trackingid",
+            "refid",
+            "lipi",
+            "midtoken",
+            "midsig",
+            "trkemail",
+            "eid",
+            "otptoken",
         ],
         &[],
     ),
@@ -56,7 +86,14 @@ const PER_SITE: &[Site] = &[
     (
         "ebay.*",
         &[
-            "_trkparms", "_trksid", "mkevt", "mkcid", "mkrid", "campid", "customid", "toolid",
+            "_trkparms",
+            "_trksid",
+            "mkevt",
+            "mkcid",
+            "mkrid",
+            "campid",
+            "customid",
+            "toolid",
             "amdata",
         ],
         &[],
@@ -65,8 +102,18 @@ const PER_SITE: &[Site] = &[
     (
         "tiktok.com",
         &[
-            "_r", "_t", "is_from_webapp", "sender_device", "sender_web_id", "share_app_id",
-            "share_link_id", "share_item_id", "u_code", "tt_from", "enter_method", "enter_from",
+            "_r",
+            "_t",
+            "is_from_webapp",
+            "sender_device",
+            "sender_web_id",
+            "share_app_id",
+            "share_link_id",
+            "share_item_id",
+            "u_code",
+            "tt_from",
+            "enter_method",
+            "enter_from",
         ],
         &[],
     ),
@@ -95,7 +142,9 @@ pub fn strip(href: &str) -> Option<String> {
     if redirector(&host, domain, &url) {
         return None;
     }
-    let site = PER_SITE.iter().find(|(name, ..)| on_site(name, domain, &host));
+    let site = PER_SITE
+        .iter()
+        .find(|(name, ..)| on_site(name, domain, &host));
     let query = url.query()?;
     let mut kept = Vec::new();
     for part in query.split('&') {
@@ -116,7 +165,9 @@ pub fn strip(href: &str) -> Option<String> {
 
 fn tracking(key: &str, site: Option<&Site>) -> bool {
     EVERYWHERE.contains(&key)
-        || EVERYWHERE_PREFIXES.iter().any(|prefix| key.starts_with(prefix))
+        || EVERYWHERE_PREFIXES
+            .iter()
+            .any(|prefix| key.starts_with(prefix))
         || site.is_some_and(|(_, names, prefixes)| {
             names.contains(&key) || prefixes.iter().any(|prefix| key.starts_with(prefix))
         })
@@ -126,7 +177,10 @@ fn on_site(entry: &str, domain: &str, host: &str) -> bool {
     match entry.strip_suffix(".*") {
         Some(name) => {
             let suffix = psl::suffix_str(host).unwrap_or_default();
-            domain.strip_suffix(suffix).and_then(|rest| rest.strip_suffix('.')) == Some(name)
+            domain
+                .strip_suffix(suffix)
+                .and_then(|rest| rest.strip_suffix('.'))
+                == Some(name)
         }
         None => entry == domain,
     }
@@ -174,7 +228,10 @@ mod tests {
             strip("https://youtu.be/abc?si=zzz&t=30"),
             Some("https://youtu.be/abc?t=30".into())
         );
-        assert_eq!(strip("https://example.org/page?si=1&s=2&t=3&ref=4&tag=5"), None);
+        assert_eq!(
+            strip("https://example.org/page?si=1&s=2&t=3&ref=4&tag=5"),
+            None
+        );
         assert_eq!(strip("https://youtube.example/watch?si=1"), None);
     }
 

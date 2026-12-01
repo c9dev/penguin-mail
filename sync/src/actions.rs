@@ -12,8 +12,8 @@ use mailrs_domain::{AccountId, Applied, EpochMillis, FlagColor, Folder, MailSet,
 use mailrs_store::reminders::{self, Reminder};
 use mailrs_store::{Db, flags, follow_ups, labels, messages, threads};
 
-use crate::account::carry::CopyOut;
 use crate::account::Snapshot;
+use crate::account::carry::CopyOut;
 use crate::mailbox::Mailbox;
 use crate::ops::undo_ops;
 use crate::{
@@ -21,10 +21,10 @@ use crate::{
     Permitted, SyncEngine, SyncError, TriageAction,
 };
 
+pub(crate) mod carry;
 mod categorize;
 mod labelling;
 mod returning;
-pub(crate) mod carry;
 mod smart_trash;
 
 pub use categorize::Categorized;
@@ -135,10 +135,9 @@ impl MailAction {
             MailAction::Mute { muted: false } => TriageAction::Unmute.describe(),
             MailAction::Label { .. } => gettext("Change labels"),
             MailAction::DismissFollowUp => gettext("Dismiss Follow-Up"),
-            MailAction::MoveTo { at } => fill(
-                &gettext("Move to {mailbox}"),
-                &[("mailbox", &at.title())],
-            ),
+            MailAction::MoveTo { at } => {
+                fill(&gettext("Move to {mailbox}"), &[("mailbox", &at.title())])
+            }
         }
     }
 }

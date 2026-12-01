@@ -370,7 +370,10 @@ async fn account_mail_shows_only_with_the_providers_signature() {
 #[tokio::test]
 async fn a_notification_offers_only_a_code_the_scan_accepted_and_scans_mail_nobody_has() {
     let h = harness().await;
-    for (id, file) in [("code", mail_file!("code-signed")), ("phish", mail_file!("code-unsigned"))] {
+    for (id, file) in [
+        ("code", mail_file!("code-signed")),
+        ("phish", mail_file!("code-unsigned")),
+    ] {
         deliver(
             &h,
             id,
@@ -402,7 +405,11 @@ async fn an_opened_message_the_arrival_step_skipped_is_read_all_the_same() {
     );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
-    assert_eq!(count(&h, Tag::Subscription).await, 0, "nothing marked it as likely");
+    assert_eq!(
+        count(&h, Tag::Subscription).await,
+        0,
+        "nothing marked it as likely"
+    );
     let body = std::sync::Arc::new(h.sync.body("plain").await.unwrap());
     let found = h
         .sync

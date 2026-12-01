@@ -1025,6 +1025,11 @@ async fn identical_events_in_one_file_count_once() {
         .unwrap();
 
     assert_eq!(added.spots.len(), 1);
+    assert_eq!(
+        added.uids.len(),
+        1,
+        "one UID for each spot, for the booking link"
+    );
     assert_eq!(added.skipped, 0);
 }
 

@@ -174,7 +174,13 @@ pub(crate) async fn menu_button_asks_for_the_menu() {
     )
     .await;
     for _ in 0..100 {
-        if asked.borrow().iter().filter(|uri| uri.starts_with("mailrs:link/")).count() == 2 {
+        if asked
+            .borrow()
+            .iter()
+            .filter(|uri| uri.starts_with("mailrs:link/"))
+            .count()
+            == 2
+        {
             break;
         }
         gtk::glib::timeout_future(Duration::from_millis(50)).await;
@@ -185,7 +191,10 @@ pub(crate) async fn menu_button_asks_for_the_menu() {
         asked.iter().any(|uri| uri.starts_with("mailrs:menu/old/")),
         "the older message's button asks for its menu: {asked:?}"
     );
-    let links: Vec<_> = asked.iter().filter(|uri| uri.starts_with("mailrs:link/")).collect();
+    let links: Vec<_> = asked
+        .iter()
+        .filter(|uri| uri.starts_with("mailrs:link/"))
+        .collect();
     let address = "https%3A%2F%2Fexample.com%2Fa%3Futm_source%3Dx%26b%3D1";
     assert!(
         links.len() == 2 && links.iter().all(|uri| uri.ends_with(address)),
