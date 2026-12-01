@@ -402,10 +402,11 @@ impl AccountSync {
                 let Some(message) = bookings::carrier_in(c, account_id, &thread)? else {
                     return Ok(None);
                 };
-                let rows = bookings::for_message(c, account_id, &message)?
+                let mut rows: Vec<_> = bookings::for_message(c, account_id, &message)?
                     .into_iter()
                     .filter(|row| !row.hidden)
                     .collect();
+                bookings::with_synced(c, &mut rows)?;
                 Ok(Some((message, rows)))
             })
             .await?)
@@ -472,6 +473,34 @@ impl AccountSync {
             .read(move |c| bookings::get(c, id))
             .await?
             .map(|row| row.booking))
+    }
+
+    /// The events filed for booking `id`.
+    pub async fn booking_events(&self, id: i64) -> Result<Vec<bookings::Filed>, SyncError> {
+        Ok(self.db.read(move |c| bookings::events_of(c, id)).await?)
+    }
+
+    /// Records that `filed` are the calendar events of booking `id` as of
+    /// its version `synced_at`.
+    pub async fn booking_filed(
+        &self,
+        id: i64,
+        synced_at: i64,
+        filed: Vec<bookings::Filed>,
+    ) -> Result<(), SyncError> {
+        let account_id = self.account_id;
+        self.db
+            .write(move |c| bookings::link_events(c, account_id, id, synced_at, &filed))
+            .await?;
+        Ok(())
+    }
+
+    /// Forgets the calendar events of booking `id`.
+    pub async fn booking_unfiled(&self, id: i64) -> Result<(), SyncError> {
+        self.db
+            .write(move |c| bookings::unlink_events(c, id))
+            .await?;
+        Ok(())
     }
 
     /// Drops what the store keeps for bookings past their time.

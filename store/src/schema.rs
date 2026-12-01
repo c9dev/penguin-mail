@@ -1227,6 +1227,11 @@ UPDATE messages SET protection = b.protection FROM bodies b
     WHERE b.account_id = messages.account_id AND b.message_id = messages.id
       AND b.protection IS NOT NULL;
 "#,
+    // The version of a booking its calendar events were last filed from,
+    // so a card knows when a later mail makes Update Calendar the answer.
+    r#"
+ALTER TABLE booking_events ADD COLUMN synced_at INTEGER NOT NULL DEFAULT 0;
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

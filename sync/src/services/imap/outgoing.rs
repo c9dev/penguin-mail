@@ -296,7 +296,11 @@ mod tests {
 
     #[test]
     fn a_moved_message_keeps_its_marks_and_theirs_is_spelled_the_imap_way() {
-        let keywords = ["$seen".to_string(), "$flagged".to_string(), "$muted".to_string()];
+        let keywords = [
+            "$seen".to_string(),
+            "$flagged".to_string(),
+            "$muted".to_string(),
+        ];
         // The store's own spellings of read and flagged become the
         // server's system flags; a keyword both sides already share,
         // like muted, rides along untouched.

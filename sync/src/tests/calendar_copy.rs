@@ -169,13 +169,19 @@ async fn without_any_calendar_permission_the_refresh_says_so() {
 #[tokio::test]
 async fn a_failed_refresh_waits_for_the_cadence() {
     let h = harness().await;
-    h.fake.fail_call("calendar.calendarList.list", 0, mailrs_gmail::GmailError::NeedsReauth);
+    h.fake.fail_call(
+        "calendar.calendarList.list",
+        0,
+        mailrs_gmail::GmailError::NeedsReauth,
+    );
     let copy = copy(&h);
     let accounts = [h.account_id];
     let lists = || h.fake.usage().calls_to("calendar.calendarList.list");
     copy.refresh_due(&accounts, NOW, true).await.unwrap();
     assert_eq!(lists(), 1);
-    copy.refresh_due(&accounts, NOW + 15_000, true).await.unwrap();
+    copy.refresh_due(&accounts, NOW + 15_000, true)
+        .await
+        .unwrap();
     assert_eq!(lists(), 1, "the next tick leaves the account alone");
     copy.refresh_due(&accounts, NOW + READ_EVERY_OPEN, true)
         .await

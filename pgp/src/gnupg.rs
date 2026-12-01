@@ -527,7 +527,8 @@ fn status_fd(command: &mut Command, writer: &std::io::PipeWriter) -> std::io::Re
 #[cfg(windows)]
 pub fn inheritable_handles() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    LOCK.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// Hands the write end of the status pipe to the child as an inherited

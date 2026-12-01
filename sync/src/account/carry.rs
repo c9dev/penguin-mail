@@ -32,28 +32,23 @@ impl AccountSync {
     /// The store must know them; a conversation the person only ever
     /// saw listed has to be fetched before a message can be read out
     /// of it, which a carry will not do silently.
-    pub(crate) async fn copies_to_carry(
-        &self,
-        target: &Target,
-    ) -> Result<Vec<CopyOut>, SyncError> {
+    pub(crate) async fn copies_to_carry(&self, target: &Target) -> Result<Vec<CopyOut>, SyncError> {
         let account_id = self.account_id;
         let thread = target.thread_id.clone();
         let only = target.message_id.clone();
         let read = self
             .db
             .read(move |c| {
-                Ok(
-                    messages::thread_messages(c, account_id, &thread)?
-                        .into_iter()
-                        .filter(|m| only.as_ref().is_none_or(|id| *id == m.id))
-                        .map(|m| CopyOut {
-                            id: m.id,
-                            mailboxes: m.held.mailboxes,
-                            keywords: m.held.keywords,
-                            at: m.date,
-                        })
-                        .collect::<Vec<CopyOut>>(),
-                )
+                Ok(messages::thread_messages(c, account_id, &thread)?
+                    .into_iter()
+                    .filter(|m| only.as_ref().is_none_or(|id| *id == m.id))
+                    .map(|m| CopyOut {
+                        id: m.id,
+                        mailboxes: m.held.mailboxes,
+                        keywords: m.held.keywords,
+                        at: m.date,
+                    })
+                    .collect::<Vec<CopyOut>>())
             })
             .await?;
         if read.is_empty() {
@@ -68,19 +63,21 @@ impl AccountSync {
     /// is in both places.
     pub(crate) async fn erase_carried(&self, target: &Target, id: &str) -> Result<(), SyncError> {
         let moves = self.mail.hold_moves().await;
-        self.erase_ids(std::slice::from_ref(target), vec![vec![id.to_string()]], &moves, None)
-            .await?
-            .into_iter()
-            .next()
-            .unwrap_or_else(|| Err(SyncError::from(BackendError::NotFound)))
+        self.erase_ids(
+            std::slice::from_ref(target),
+            vec![vec![id.to_string()]],
+            &moves,
+            None,
+        )
+        .await?
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| Err(SyncError::from(BackendError::NotFound)))
     }
 
     /// The messages as they arrived, each under its store id: what a
     /// carry sends to the other account.
-    pub(crate) async fn fetch_raw(
-        &self,
-        ids: &[String],
-    ) -> Result<Vec<RawMessage>, SyncError> {
+    pub(crate) async fn fetch_raw(&self, ids: &[String]) -> Result<Vec<RawMessage>, SyncError> {
         self.mail.fetch_raw(ids).await
     }
 

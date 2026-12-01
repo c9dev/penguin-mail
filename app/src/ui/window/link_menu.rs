@@ -36,7 +36,11 @@ pub(super) fn entries(href: &str) -> Option<(String, Vec<Entry>)> {
     };
     let items = if url.scheme() == "mailto" {
         let address = gtk::glib::Uri::unescape_string(url.path(), None)?;
-        vec![entry(gettext("Copy Address"), "link-copy-address", &address)]
+        vec![entry(
+            gettext("Copy Address"),
+            "link-copy-address",
+            &address,
+        )]
     } else {
         let mut items = vec![entry(gettext("Copy Link"), "link-copy", href)];
         if trackers::strip(href).is_some() {

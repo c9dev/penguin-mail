@@ -42,6 +42,16 @@ impl OpenThread {
         gone
     }
 
+    /// Notes that booking `id`'s calendar events are now filed from
+    /// version `synced`, or gone with `None`. Answers whether the page held it.
+    pub fn card_synced(&mut self, id: i64, synced: Option<i64>) -> bool {
+        let card = self
+            .cards
+            .as_mut()
+            .and_then(|(_, cards)| cards.iter_mut().find(|card| card.id == id));
+        card.map(|card| card.synced = synced).is_some()
+    }
+
     /// The cards `message_id` carries.
     pub(super) fn cards_of(&self, message_id: &str) -> &[Card] {
         match &self.cards {

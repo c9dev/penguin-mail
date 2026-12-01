@@ -2147,27 +2147,60 @@ impl CalendarView {
         let this = Rc::clone(self);
         let o = o.clone();
         glib::spawn_future_local(async move {
-            let said = match draft::limited(&o.event) {
-                true => gettext("Removed “{title}” from your calendar"),
-                false => gettext("Deleted “{title}”"),
-            };
-            // The block leaves with the refill the change starts, so the
-            // focus moves off it first.
-            let key = key_of(&o);
-            let changing = Changing {
-                account_id: o.account_id,
-                change: EventChange::Remove(o.clone()),
-                kept_time: None,
-                shown: Event::clone(&o.event),
-                when: None,
-                undo: Undo::Offer,
-                said,
-                failed: gettext("Could not delete the event: {reason}"),
-            };
-            if this.run.change(changing).await == Outcome::Done {
-                this.focus_past(&key);
-            }
+            this.remove(&o).await;
         });
+    }
+
+    async fn remove(self: &Rc<Self>, o: &Occurrence) -> Outcome {
+        let said = match draft::limited(&o.event) {
+            true => gettext("Removed “{title}” from your calendar"),
+            false => gettext("Deleted “{title}”"),
+        };
+        // The block leaves with the refill the change starts, so the
+        // focus moves off it first.
+        let key = key_of(o);
+        let changing = Changing {
+            account_id: o.account_id,
+            change: EventChange::Remove(o.clone()),
+            kept_time: None,
+            shown: Event::clone(&o.event),
+            when: None,
+            undo: Undo::Offer,
+            said,
+            failed: gettext("Could not delete the event: {reason}"),
+        };
+        let outcome = self.run.change(changing).await;
+        if outcome == Outcome::Done {
+            self.focus_past(&key);
+        }
+        outcome
+    }
+
+    /// Deletes the event `id` of the copy with its Undo toast, for a card
+    /// that put it there. `None` when the copy no longer holds it or the
+    /// account may not change it.
+    pub async fn delete_event(self: &Rc<Self>, account_id: AccountId, id: &str) -> Option<Outcome> {
+        let wanted = id.to_string();
+        let event = self
+            .core
+            .read(move |c| mailrs_store::calendar::find_event(c, account_id, &wanted))
+            .await
+            .ok()??;
+        let (start, end) = (event.start, event.end);
+        let o = Occurrence {
+            account_id,
+            event: std::sync::Arc::new(event),
+            start,
+            end,
+        };
+        match self.editing(&o) {
+            draft::Editing::Whole | draft::Editing::Guest => Some(self.remove(&o).await),
+            draft::Editing::NeedsPermission => {
+                self.needs(Permission::Calendar, account_id);
+                None
+            }
+            draft::Editing::None => None,
+        }
     }
 
     /// Moves the keyboard focus off `key`'s block, which a delete is about

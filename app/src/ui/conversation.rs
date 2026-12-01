@@ -1620,11 +1620,23 @@ impl ConversationView {
     }
 
     /// Puts the booking and account cards in the message they belong to.
-    pub fn bookings_known(&self, message_id: String, cards: Vec<mailrs_client::render::cards::Card>) {
+    pub fn bookings_known(
+        &self,
+        message_id: String,
+        cards: Vec<mailrs_client::render::cards::Card>,
+    ) {
         if self
             .change(|open| open.take_cards(message_id, cards))
             .is_some()
         {
+            self.render(false);
+        }
+    }
+
+    /// Redraws booking `id`'s card for its calendar events now filed from
+    /// version `synced`, or gone with `None`.
+    pub fn card_synced(&self, id: i64, synced: Option<i64>) {
+        if self.change(|open| open.card_synced(id, synced)) == Some(true) {
             self.render(false);
         }
     }

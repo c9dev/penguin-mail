@@ -25,29 +25,27 @@ struct Other {
 }
 
 async fn other(h: &Harness) -> Other {
-    let account_id = h
-        .db
-        .write(|c| accounts::insert_account(c, "you@example.org", 0))
-        .await
-        .unwrap();
+    let account_id =
+        h.db.write(|c| accounts::insert_account(c, "you@example.org", 0))
+            .await
+            .unwrap();
     assert_eq!(account_id, 2, "the second account is the second stored");
-    h.db
-        .write(move |c| {
-            for (id, role) in mailrs_gmail::labels::ROLES {
-                let mailbox = RemoteMailbox {
-                    id: id.into(),
-                    name: id.into(),
-                    kind: MailboxKind::System,
-                    role: Some(role),
-                    color: None,
-                    hidden: false,
-                };
-                mailboxes::upsert(c, account_id, &mailbox)?;
-            }
-            Ok(())
-        })
-        .await
-        .unwrap();
+    h.db.write(move |c| {
+        for (id, role) in mailrs_gmail::labels::ROLES {
+            let mailbox = RemoteMailbox {
+                id: id.into(),
+                name: id.into(),
+                kind: MailboxKind::System,
+                role: Some(role),
+                color: None,
+                hidden: false,
+            };
+            mailboxes::upsert(c, account_id, &mailbox)?;
+        }
+        Ok(())
+    })
+    .await
+    .unwrap();
     let fake = Arc::new(FakeGmail::new());
     let (sender, _events) = async_channel::unbounded();
     let sync = Arc::new(AccountSync::new(
@@ -65,8 +63,7 @@ async fn other(h: &Harness) -> Other {
 }
 
 fn actions(h: &Harness, other: &Other) -> MailActions<Connected> {
-    let connected =
-        HashMap::from([(h.account_id, Arc::clone(&h.sync)), (2, other.sync.clone())]);
+    let connected = HashMap::from([(h.account_id, Arc::clone(&h.sync)), (2, other.sync.clone())]);
     MailActions::new(
         Arc::new(Connected(connected)),
         h.db.clone(),
@@ -102,18 +99,16 @@ fn held(fake: &FakeGmail) -> Vec<String> {
 
 /// The store's message ids for one account, each with its date.
 async fn stored(h: &Harness, account_id: i64) -> Vec<(String, i64)> {
-    h.db
-        .read(move |c| {
-            let mut stmt = c.prepare(
-                "SELECT id, date FROM messages WHERE account_id = ?1 ORDER BY id",
-            )?;
-            let rows = stmt
-                .query_map([account_id], |r| Ok((r.get(0)?, r.get(1)?)))?
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(rows)
-        })
-        .await
-        .unwrap()
+    h.db.read(move |c| {
+        let mut stmt =
+            c.prepare("SELECT id, date FROM messages WHERE account_id = ?1 ORDER BY id")?;
+        let rows = stmt
+            .query_map([account_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(rows)
+    })
+    .await
+    .unwrap()
 }
 
 #[tokio::test]
@@ -141,13 +136,16 @@ async fn a_carried_message_keeps_its_date_and_marks_and_leaves_nothing_behind() 
     // it was read at home.
     assert_eq!(held(&other.fake), [format!("moved1: Travel, {at}")]);
     assert_eq!(
-        other.fake.with(|s| s.messages["moved1"].held.keywords.clone()),
+        other
+            .fake
+            .with(|s| s.messages["moved1"].held.keywords.clone()),
         ["$seen"],
         "its marks ride along"
     );
     let raws = other.fake.with(|s| s.raws["moved1"].clone());
     assert!(
-        raws.windows(b"Subject: Subject a".len()).any(|w| w == b"Subject: Subject a"),
+        raws.windows(b"Subject: Subject a".len())
+            .any(|w| w == b"Subject: Subject a"),
         "the bytes landed as they arrived: {}",
         String::from_utf8_lossy(&raws)
     );
@@ -251,11 +249,10 @@ async fn a_move_from_an_account_that_cannot_take_its_mail_back_never_starts() {
     // server takes no copy, so an erasure there could never be undone.
     let graph = Arc::new(crate::fake::FakeGraph::new());
     let id = graph.deliver(&graph.folder_id("inbox"), fresh());
-    let account_id = h
-        .db
-        .write(|c| accounts::insert_account(c, "me@outlook.example", 2))
-        .await
-        .unwrap();
+    let account_id =
+        h.db.write(|c| accounts::insert_account(c, "me@outlook.example", 2))
+            .await
+            .unwrap();
     assert_eq!(account_id, 3, "the third account is the third stored");
     let (sender, _events) = async_channel::unbounded();
     let sync = Arc::new(AccountSync::new(
@@ -351,9 +348,7 @@ async fn a_drop_across_accounts_moves_its_own_account_rows_by_label() {
     h.fake.seed(meta("a", "t1", at, &["INBOX"]));
     h.bootstrap_all().await;
     let other = other(&h).await;
-    other
-        .fake
-        .seed(meta("b", "t2", at, &["INBOX", "UNREAD"]));
+    other.fake.seed(meta("b", "t2", at, &["INBOX", "UNREAD"]));
     other.sync.look_for_mail().await.unwrap();
     let actions = actions(&h, &other);
     let outcome = actions
@@ -373,10 +368,13 @@ async fn a_drop_across_accounts_moves_its_own_account_rows_by_label() {
     );
     // The account's own row took the ordinary label change, unread as
     // it was; the foreign row was carried.
-    assert_eq!(held(&other.fake), [
-        format!("b: INBOX+Travel+UNREAD, {at}"),
-        format!("moved2: Travel, {at}")
-    ]);
+    assert_eq!(
+        held(&other.fake),
+        [
+            format!("b: INBOX+Travel+UNREAD, {at}"),
+            format!("moved2: Travel, {at}")
+        ]
+    );
     assert!(held(&h.fake).is_empty());
 }
 
@@ -405,10 +403,13 @@ async fn a_carry_spells_its_marks_the_way_the_destination_keeps_them() {
     assert!(outcome.failed.is_empty(), "{:?}", outcome.failed);
     // The starred one arrives starred and read, the unread one unread:
     // no stray flag spellings, and unread said by its own label.
-    assert_eq!(held(&other.fake), [
-        format!("moved1: STARRED+Travel, {at}"),
-        format!("moved2: Travel+UNREAD, {at}")
-    ]);
+    assert_eq!(
+        held(&other.fake),
+        [
+            format!("moved1: STARRED+Travel, {at}"),
+            format!("moved2: Travel+UNREAD, {at}")
+        ]
+    );
 }
 
 /// One conversation carried, one message of it refused by the
@@ -501,7 +502,11 @@ async fn deleting_other_mail_for_good_leaves_a_carries_undo_in_place() {
 #[test]
 fn accounts_offer_a_landing_where_their_server_takes_one() {
     use crate::fake::{FakeGmail, FakeGraph, FakeJmap};
-    assert!(AccountServices::google(Arc::new(FakeGmail::new())).offers().lands_mail);
+    assert!(
+        AccountServices::google(Arc::new(FakeGmail::new()))
+            .offers()
+            .lands_mail
+    );
     let jmap = AccountServices::jmap(
         Arc::new(FakeJmap::new()),
         crate::JmapSettings {
@@ -523,5 +528,8 @@ fn accounts_offer_a_landing_where_their_server_takes_one() {
             window_days: 30,
         },
     );
-    assert!(!graph.offers().lands_mail, "Graph cannot file into a folder");
+    assert!(
+        !graph.offers().lands_mail,
+        "Graph cannot file into a folder"
+    );
 }

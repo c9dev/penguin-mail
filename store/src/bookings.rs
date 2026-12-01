@@ -25,6 +25,9 @@ pub struct Row {
     pub id: i64,
     pub booking: Booking,
     pub hidden: bool,
+    /// The booking's `version_at` its calendar events were filed from, or
+    /// `None` while it has none. Only [`with_synced`] fills it.
+    pub synced: Option<i64>,
 }
 
 fn parse(id: i64, body: &str, hidden: bool) -> Option<Row> {
@@ -33,6 +36,7 @@ fn parse(id: i64, body: &str, hidden: bool) -> Option<Row> {
         id,
         booking: serde_json::from_str(body).ok()?,
         hidden,
+        synced: None,
     })
 }
 
@@ -327,6 +331,74 @@ pub fn set_hidden(conn: &Connection, id: i64, hidden: bool) -> Result<()> {
     conn.execute(
         "UPDATE bookings SET hidden = ?2 WHERE id = ?1",
         params![id, hidden],
+    )?;
+    Ok(())
+}
+
+/// Fills `synced` of each row from its calendar link.
+pub fn with_synced(conn: &Connection, rows: &mut [Row]) -> Result<()> {
+    let mut ask =
+        conn.prepare_cached("SELECT MAX(synced_at) FROM booking_events WHERE booking_id = ?1")?;
+    for row in rows {
+        row.synced = ask.query_row(params![row.id], |r| r.get(0))?;
+    }
+    Ok(())
+}
+
+/// One filed event of a booking: the calendar it went on and its UID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Filed {
+    pub part: String,
+    pub calendar: String,
+    pub uid: String,
+}
+
+/// Replaces the calendar link of booking `id` with the events just filed
+/// from its version `synced_at`.
+pub fn link_events(
+    conn: &Connection,
+    account_id: AccountId,
+    id: i64,
+    synced_at: i64,
+    filed: &[Filed],
+) -> Result<()> {
+    let tx = conn.unchecked_transaction()?;
+    tx.execute(
+        "DELETE FROM booking_events WHERE booking_id = ?1",
+        params![id],
+    )?;
+    for f in filed {
+        tx.execute(
+            "INSERT INTO booking_events (booking_id, part, account_id, calendar, uid, synced_at) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![id, f.part, account_id, f.calendar, f.uid, synced_at],
+        )?;
+    }
+    Ok(tx.commit()?)
+}
+
+/// The events filed for booking `id`, in the order of their parts.
+pub fn events_of(conn: &Connection, id: i64) -> Result<Vec<Filed>> {
+    let mut ask = conn.prepare_cached(
+        "SELECT part, calendar, uid FROM booking_events WHERE booking_id = ?1 ORDER BY rowid",
+    )?;
+    let found = ask
+        .query_map(params![id], |r| {
+            Ok(Filed {
+                part: r.get(0)?,
+                calendar: r.get(1)?,
+                uid: r.get(2)?,
+            })
+        })?
+        .collect::<std::result::Result<_, _>>()?;
+    Ok(found)
+}
+
+/// Forgets the calendar link of booking `id`.
+pub fn unlink_events(conn: &Connection, id: i64) -> Result<()> {
+    conn.execute(
+        "DELETE FROM booking_events WHERE booking_id = ?1",
+        params![id],
     )?;
     Ok(())
 }

@@ -1703,7 +1703,10 @@ mod tests {
     #[tokio::test]
     async fn append_files_a_carried_copy_under_the_date_it_arrived_at_home() {
         let log = log();
-        let stream = pipe(GREETING, server(ALL, log.clone(), |_| vec!["{tag} OK".into()]));
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), |_| vec!["{tag} OK".into()]),
+        );
         let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
         // Noon on New Year's Day 2025, in UTC.
         let at = 1_735_732_800_000;
@@ -1909,10 +1912,9 @@ mod tests {
         let stream = pipe(
             GREETING,
             server(ALL, log.clone(), |command| match command {
-                c if c.starts_with("LIST") => vec![
-                    "* LIST () \"/\" INBOX".into(),
-                    "{tag} OK".into(),
-                ],
+                c if c.starts_with("LIST") => {
+                    vec!["* LIST () \"/\" INBOX".into(), "{tag} OK".into()]
+                }
                 _ => vec!["{tag} OK".into()],
             }),
         );
@@ -2195,7 +2197,11 @@ mod tests {
 
         conn.uidvalidity("Sent").await.unwrap();
         assert_eq!(selects().len(), 2, "another mailbox is selected first");
-        assert!(selects()[1].starts_with("SELECT \"Sent\""), "{:?}", selects());
+        assert!(
+            selects()[1].starts_with("SELECT \"Sent\""),
+            "{:?}",
+            selects()
+        );
     }
 
     #[tokio::test]

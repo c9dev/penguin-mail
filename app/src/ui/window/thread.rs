@@ -687,6 +687,7 @@ impl Effects for Ports {
                         id: row.id,
                         booking: row.booking,
                         file: file.clone(),
+                        synced: row.synced,
                     })
                     .collect();
                 (message, cards)

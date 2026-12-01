@@ -44,6 +44,18 @@ pub struct Card {
     /// A boarding pass or ticket the message carries as a file: its
     /// message and the file's place among the attachments.
     pub file: Option<(String, usize)>,
+    /// The version of the booking its calendar events were filed from, or
+    /// `None` while no event is filed.
+    pub synced: Option<i64>,
+}
+
+impl Card {
+    /// A later mail changed the booking since its events were filed.
+    fn stale(&self) -> bool {
+        let b = &self.booking;
+        self.synced
+            .is_some_and(|at| !b.before.is_empty() && b.version_at > at)
+    }
 }
 
 /// What a button of a card asks the window to do.
@@ -55,6 +67,10 @@ pub enum Act {
     Hide(i64),
     /// Hand the events of booking `id` to the calendar.
     Calendar(i64),
+    /// Show the first filed event of booking `id` in the calendar.
+    Show(i64),
+    /// Take the filed events of booking `id` off the calendar.
+    Remove(i64),
     /// Remind the person about booking `id` before its date.
     Remind(i64),
     /// Open the maps handler on the place of booking `id`.
@@ -74,6 +90,8 @@ pub fn action_of(uri: &str) -> Option<Act> {
         "copy" => Some(Act::Copy(decode(tail)?)),
         "hide" => Some(Act::Hide(id()?)),
         "calendar" => Some(Act::Calendar(id()?)),
+        "show" => Some(Act::Show(id()?)),
+        "remove" => Some(Act::Remove(id()?)),
         "remind" => Some(Act::Remind(id()?)),
         "directions" => Some(Act::Directions(id()?)),
         "pass" => Some(Act::Pass(id()?)),
@@ -402,6 +420,25 @@ fn app_pill(label: &str, icon: &str, uri: &str, look: Look) -> String {
     )
 }
 
+/// The calendar pill of a card: Update Calendar when a later mail changed
+/// a booking whose events are filed (always the filled one), Show in
+/// Calendar once they are, Add to Calendar before. Update and Add both
+/// press `calendar`; the window files under the same UIDs either way.
+fn calendar_pill(card: &Card, look: Look) -> String {
+    let (label, verb) = match (card.synced, card.stale()) {
+        (Some(_), true) => (gettext("Update Calendar"), "calendar"),
+        (Some(_), false) => (gettext("Show in Calendar"), "show"),
+        (None, _) => (gettext("Add to Calendar"), "calendar"),
+    };
+    let look = if card.stale() { Look::Primary } else { look };
+    app_pill(
+        &label,
+        "calendar",
+        &format!("mailrs:card/{verb}/{}", card.id),
+        look,
+    )
+}
+
 /// A pill that leaves the app, with the arrow after its label and the
 /// host it opens as its tooltip, so the reader sees where it goes.
 fn out_pill(label: &str, icon: Option<&str>, url: &HttpsUrl, look: Look) -> String {
@@ -703,12 +740,7 @@ fn stay(card: &Card, ctx: &Ctx, s: &mailrs_domain::booking::Stay) -> String {
     }
     out.push_str(&facts(cells));
     if !cancelled {
-        let mut pills = vec![app_pill(
-            &gettext("Add to Calendar"),
-            "calendar",
-            &format!("mailrs:card/calendar/{}", card.id),
-            Look::Primary,
-        )];
+        let mut pills = vec![calendar_pill(card, Look::Primary)];
         if s.place.address.is_some() || s.place.geo.is_some() {
             pills.push(app_pill(
                 &gettext("Directions"),
@@ -874,7 +906,11 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 &gettext("Check In"),
                 Some("checkin"),
                 url,
-                if open { Look::Primary } else { Look::Plain },
+                if open && !card.stale() {
+                    Look::Primary
+                } else {
+                    Look::Plain
+                },
             )
             .replace(&svg("external"), "");
             if !open {
@@ -882,16 +918,19 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             }
             pills.push(pill);
         }
-        pills.push(app_pill(
-            &gettext("Add to Calendar"),
-            "calendar",
-            &format!("mailrs:card/calendar/{}", card.id),
+        let events = calendar_pill(
+            card,
             if pills.is_empty() {
                 Look::Primary
             } else {
                 Look::Plain
             },
-        ));
+        );
+        // Update Calendar is the filled pill, so it leads the row.
+        match card.stale() {
+            true => pills.insert(0, events),
+            false => pills.push(events),
+        }
         // A code the mail carries opens in the app; a file it attaches
         // opens with the desktop. Once the last flight has left, neither
         // is any use.
@@ -1386,12 +1425,7 @@ fn journey(card: &Card, ctx: &Ctx, j: &mailrs_domain::booking::Journey) -> Strin
         out.push_str(&facts(cells));
     }
     if !b.state.cancelled() {
-        let mut pills = vec![app_pill(
-            &gettext("Add to Calendar"),
-            "calendar",
-            &format!("mailrs:card/calendar/{}", card.id),
-            Look::Primary,
-        )];
+        let mut pills = vec![calendar_pill(card, Look::Primary)];
         if let Some(url) = &b.links.ticket {
             // As drawn, this Ticket pill has no arrow.
             pills.push(
@@ -1476,12 +1510,7 @@ fn rental(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::RentalCar) -> Stri
     }
     out.push_str(&facts(facts_row));
     if !b.state.cancelled() {
-        let mut pills = vec![app_pill(
-            &gettext("Add to Calendar"),
-            "calendar",
-            &format!("mailrs:card/calendar/{}", card.id),
-            Look::Primary,
-        )];
+        let mut pills = vec![calendar_pill(card, Look::Primary)];
         pills.push(app_pill(
             &gettext("Directions"),
             "route",
@@ -1551,12 +1580,7 @@ fn ride(card: &Card, ctx: &Ctx, r: &mailrs_domain::booking::Ride) -> String {
     ));
     if !b.state.cancelled() {
         out.push_str(&actions(
-            vec![app_pill(
-                &gettext("Add to Calendar"),
-                "calendar",
-                &format!("mailrs:card/calendar/{}", card.id),
-                Look::Primary,
-            )],
+            vec![calendar_pill(card, Look::Primary)],
             r.dropoff
                 .as_ref()
                 .map(|_| gettext("The drop-off time is an estimate")),
@@ -1617,12 +1641,7 @@ fn visit_actions(card: &Card, directions: bool) -> String {
     if b.state.cancelled() {
         return String::new();
     }
-    let mut pills = vec![app_pill(
-        &gettext("Add to Calendar"),
-        "calendar",
-        &format!("mailrs:card/calendar/{}", card.id),
-        Look::Primary,
-    )];
+    let mut pills = vec![calendar_pill(card, Look::Primary)];
     if directions {
         pills.push(app_pill(
             &gettext("Directions"),
@@ -1685,12 +1704,7 @@ fn ticket(card: &Card, ctx: &Ctx, t: &mailrs_domain::booking::Ticket) -> String 
     }
     out.push_str(&facts(row));
     if !b.state.cancelled() {
-        let mut pills = vec![app_pill(
-            &gettext("Add to Calendar"),
-            "calendar",
-            &format!("mailrs:card/calendar/{}", card.id),
-            Look::Primary,
-        )];
+        let mut pills = vec![calendar_pill(card, Look::Primary)];
         if t.venue.is_some() {
             pills.push(app_pill(
                 &gettext("Directions"),
@@ -2160,12 +2174,7 @@ fn deadline(card: &Card, ctx: &Ctx, d: &mailrs_domain::booking::Deadline) -> Str
             &format!("mailrs:card/remind/{}", card.id),
             Look::Primary,
         ),
-        app_pill(
-            &gettext("Add to Calendar"),
-            "calendar",
-            &format!("mailrs:card/calendar/{}", card.id),
-            Look::Plain,
-        ),
+        calendar_pill(card, Look::Plain),
     ];
     out.push_str(&actions(pills, Some(remind_note(3))));
     let _ = b;
@@ -2195,6 +2204,19 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
     if body.is_empty() {
         return String::new();
     }
+    // A cancelled booking has no other action, and its filed events can go.
+    let remove = match (b.state.cancelled(), card.synced) {
+        (true, Some(_)) => actions(
+            vec![app_pill(
+                &gettext("Remove from Calendar"),
+                "calendar",
+                &format!("mailrs:card/remove/{}", card.id),
+                Look::Primary,
+            )],
+            None,
+        ),
+        _ => String::new(),
+    };
     let foot = match (b.verified, &b.kind) {
         (false, Kind::Deadline(_)) | (true, _) => String::new(),
         (false, _) => format!(
@@ -2208,7 +2230,7 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
         ),
     };
     format!(
-        "<div class=\"bcw\"><section class=\"bc {} {}\" role=\"group\" aria-label=\"{}\">{body}{foot}</section></div>",
+        "<div class=\"bcw\"><section class=\"bc {} {}\" role=\"group\" aria-label=\"{}\">{body}{remove}{foot}</section></div>",
         kind_class(&b.kind),
         if b.state.cancelled() { "cancelled" } else { "" },
         escape(&spoken(b, ctx))

@@ -13,6 +13,8 @@ use crate::translate::{fill, gettext};
 /// One event of a booking.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Event {
+    /// Empty for a stay, the leg's key for a flight.
+    pub part: String,
     /// Stable for the booking and its part, so adding twice leaves one.
     pub uid: String,
     pub summary: String,
@@ -63,6 +65,7 @@ pub fn events(b: &Booking) -> Vec<Event> {
                 location: Option<String>,
                 start: &Zoned,
                 end: Option<Zoned>| Event {
+        part: part.to_string(),
         uid: uid(b, part),
         summary,
         location,

@@ -739,9 +739,13 @@ impl JmapClient {
             message["receivedAt"] = json!(hour);
         }
         let mut request = Request::new();
-        let import = request.call(MAIL, "Email/import", json!({
-            "accountId": account, "emails": { "m": message }
-        }));
+        let import = request.call(
+            MAIL,
+            "Email/import",
+            json!({
+                "accountId": account, "emails": { "m": message }
+            }),
+        );
         let email = match self
             .send(&request)
             .await?
