@@ -230,17 +230,17 @@ impl ThreadList {
             let logo = logos
                 .as_ref()
                 .and_then(|l| l.texture(&sender, crate::logos::passed(thread.security)));
-            let shown = crate::logos::column(
+            let column = crate::logos::column(
                 show_avatars,
                 contacts.as_ref().is_some_and(|c| c.any()),
                 logos.as_ref().is_some_and(|l| l.any()),
             );
             let photo = contacts
                 .as_ref()
-                .filter(|_| shown)
+                .filter(|_| column)
                 .and_then(|faces| faces.texture(&sender))
                 .or(logo);
-            let avatar = match (shown, &photo) {
+            let avatar = match (column, &photo) {
                 (false, _) => Avatar::Hidden,
                 (true, Some(photo)) => Avatar::Photo(photo),
                 (true, None) => Avatar::Initials,
