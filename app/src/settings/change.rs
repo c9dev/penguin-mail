@@ -25,6 +25,7 @@ pub enum Change {
     Threading(bool),
     PullToRefresh(bool),
     ShowBookingCards(bool),
+    ReadBookingsWithAssistant(bool),
     FileAwayAlerts(bool),
     MarkRead(MarkRead),
     FollowSelectionDirection(bool),
@@ -332,6 +333,7 @@ impl Change {
             Change::Threading(on) => settings.threading = on,
             Change::PullToRefresh(on) => settings.pull_to_refresh = on,
             Change::ShowBookingCards(on) => settings.show_booking_cards = on,
+            Change::ReadBookingsWithAssistant(on) => settings.read_bookings_with_assistant = on,
             Change::FileAwayAlerts(on) => settings.file_away_alerts = on,
             Change::MarkRead(when) => settings.mark_read = when,
             Change::FollowSelectionDirection(on) => settings.follow_selection_direction = on,
@@ -752,6 +754,7 @@ settable! {
     }
     held_back {
         show_booking_cards,
+        read_bookings_with_assistant,
         file_away_alerts,
         // The person's own keys, a list of changes and a set to start from.
         shortcut_preset,
@@ -1022,6 +1025,7 @@ impl Effects {
             threading,
             pull_to_refresh,
             show_booking_cards,
+            read_bookings_with_assistant,
             file_away_alerts,
             mark_read,
             follow_selection_direction,
@@ -1203,6 +1207,9 @@ impl Effects {
                 Effect::PullToRefresh => *pull_to_refresh != before.pull_to_refresh,
                 Effect::Bookings => {
                     *show_booking_cards != before.show_booking_cards
+                        || *read_bookings_with_assistant != before.read_bookings_with_assistant
+                        || ai.resolved(Feature::Bookings) != before.ai.resolved(Feature::Bookings)
+                        || ai.base_url != before.ai.base_url
                         || *file_away_alerts != before.file_away_alerts
                 }
                 Effect::Accounts => {

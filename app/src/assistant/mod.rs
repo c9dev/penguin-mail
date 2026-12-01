@@ -127,6 +127,9 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
             Feature::Unsubscribe => {
                 gettext("Unsubscribing has no model. Choose one in Preferences, on the AI page.")
             }
+            Feature::Bookings => {
+                gettext("Reading bookings has no model. Choose one in Preferences, on the AI page.")
+            }
         }),
         AiProvider::Local => {
             if model.is_empty() {

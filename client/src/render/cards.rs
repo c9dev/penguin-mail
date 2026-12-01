@@ -15,7 +15,7 @@ use std::fmt::Write;
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
 use mailrs_domain::EpochMillis;
 use mailrs_domain::booking::{
-    Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, State, Step, Zoned,
+    Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, Source, State, Step, Zoned,
     duration_minutes,
 };
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, pgettext};
@@ -47,6 +47,9 @@ pub struct Card {
     /// The version of the booking its calendar events were filed from, or
     /// `None` while no event is filed.
     pub synced: Option<i64>,
+    /// The connection that read the mail for the assistant, named when it
+    /// sends mail off this computer, so the card's footer can say so.
+    pub reader: Option<String>,
 }
 
 impl Card {
@@ -79,6 +82,8 @@ pub enum Act {
     Pass(i64),
     /// Open attachment `index` of a message with the desktop.
     File(String, usize),
+    /// Say the assistant got booking `id` wrong.
+    Report(i64),
 }
 
 /// The action a `mailrs:card/...` link asks for.
@@ -95,6 +100,7 @@ pub fn action_of(uri: &str) -> Option<Act> {
         "remind" => Some(Act::Remind(id()?)),
         "directions" => Some(Act::Directions(id()?)),
         "pass" => Some(Act::Pass(id()?)),
+        "report" => Some(Act::Report(id()?)),
         "file" => {
             let (index, message) = tail.split_once('/')?;
             Some(Act::File(decode(message)?, index.parse().ok()?))
@@ -2218,7 +2224,7 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
         ),
         _ => String::new(),
     };
-    let foot = match (b.verified, &b.kind) {
+    let unverified = match (b.verified, &b.kind) {
         (false, Kind::Deadline(_)) | (true, _) => String::new(),
         (false, _) => format!(
             "<p class=\"bfoot\">{}</p>",
@@ -2230,11 +2236,58 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
             ))
         ),
     };
+    let assisted = b.source == Source::Assistant;
+    let (body, foot) = match assisted {
+        true => (without_status(&body), unverified + &assistant_foot(card)),
+        false => (body, unverified),
+    };
     format!(
         "<div class=\"bcw\"><section class=\"bc {} {}\" role=\"group\" aria-label=\"{}\">{body}{remove}{foot}</section></div>",
         kind_class(&b.kind),
-        if b.state.cancelled() { "cancelled" } else { "" },
+        match (b.state.cancelled(), assisted) {
+            (true, _) => "cancelled",
+            (false, true) => "assistant",
+            (false, false) => "",
+        },
         escape(&spoken(b, ctx))
+    )
+}
+
+/// The card of a mail the assistant read draws only what it found, so the
+/// status pills, which would claim a state the assistant cannot vouch for,
+/// are taken out.
+fn without_status(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(at) = rest.find("<span class=\"bs ") {
+        out.push_str(&rest[..at]);
+        match rest[at..].find("</span>") {
+            Some(end) => rest = &rest[at + end + "</span>".len()..],
+            None => return out,
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The footer of a card the assistant filled in: who read it, a way to say
+/// it is wrong.
+fn assistant_foot(card: &Card) -> String {
+    let who = match &card.reader {
+        Some(name) => fill(
+            &gettext("Read by the assistant with {connection}."),
+            &[("connection", name)],
+        ),
+        None => gettext("Read by the assistant."),
+    };
+    format!(
+        "<p class=\"bfoot ai\"><span>{}<b>{}</b> {}</span><a role=\"button\" href=\"mailrs:card/report/{}\">{}<span>{}</span></a></p>",
+        svg("sparkle"),
+        escape(&who),
+        escape(&gettext("Check times and codes against the message.")),
+        card.id,
+        svg("flag"),
+        escape(&gettext("Report a Mistake"))
     )
 }
 
@@ -2332,6 +2385,9 @@ const RULES: &str = "\
 .bp:active,.bcp:active{transform:scale(.97)}\
 .bnote{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:20px;font-weight:500;color:var(--d)}\
 .bfoot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--l2);color:var(--d);font-size:12.5px}\
+.bfoot.ai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;line-height:16px}\
+.bfoot.ai>span,.bfoot.ai a{display:inline-flex;align-items:center;gap:8px}.bfoot.ai b{color:var(--t);font-weight:600}\
+.bfoot.ai>span{flex:1 1 280px}.bfoot.ai .i{width:14px;height:14px;flex:none;color:var(--lk)}.bfoot.ai a{color:var(--lk);font-weight:700}\
 .rt{--s:36px;--m:22px;--g:27px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:var(--g);margin:calc(-.122 * var(--s) - 4px) 0 19px}\
 .rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 12px}\
 .re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
@@ -2489,6 +2545,7 @@ mod tests {
             ),
             file: None,
             synced: None,
+            reader: None,
         }
     }
 
@@ -2539,6 +2596,7 @@ mod tests {
             ),
             file: None,
             synced: None,
+            reader: None,
         };
         let html = card_html(&stay, &ctx());
         assert!(html.contains("could not confirm this came from alder-bank.example"));
@@ -2655,6 +2713,7 @@ mod tests {
                     booking: booking(kind, true),
                     file: None,
                     synced: None,
+                    reader: None,
                 },
                 &ctx(),
             );
@@ -2700,6 +2759,7 @@ mod tests {
             ),
             file,
             synced: None,
+            reader: None,
         }
     }
 
@@ -2748,6 +2808,7 @@ mod tests {
             ),
             file: None,
             synced: None,
+            reader: None,
         };
         let shut = card_html(&stay, &ctx());
         assert!(!shut.contains("front.jpg"));
@@ -2795,6 +2856,7 @@ mod tests {
             booking: b,
             file: None,
             synced,
+            reader: None,
         }
     }
 

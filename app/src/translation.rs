@@ -982,7 +982,7 @@ pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> 
 }
 
 /// The host part of a server address, without the port.
-fn host_of(base_url: &str) -> Option<String> {
+pub(crate) fn host_of(base_url: &str) -> Option<String> {
     let rest = base_url
         .split_once("://")
         .map_or(base_url, |(_, after)| after);
@@ -994,7 +994,7 @@ fn host_of(base_url: &str) -> Option<String> {
 
 /// Whether a server address names this computer. Anything else is named
 /// in full, because a box on the network is not this one.
-fn is_this_computer(host: &str) -> bool {
+pub(crate) fn is_this_computer(host: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "::1" | "0.0.0.0")
 }
 

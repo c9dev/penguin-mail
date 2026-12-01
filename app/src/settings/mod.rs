@@ -32,6 +32,9 @@ pub struct Settings {
     /// Whether booking and account cards show in messages and marks in the
     /// list, and arriving mail is read for them.
     pub show_booking_cards: bool,
+    /// Whether the assistant reads mail that looks like a booking and has
+    /// no markup, once it has a model.
+    pub read_bookings_with_assistant: bool,
     /// Whether a sign-in alert and a code that has stopped working are
     /// archived as they are read.
     pub file_away_alerts: bool,
@@ -290,14 +293,16 @@ pub enum Feature {
     Assistant,
     Translation,
     Unsubscribe,
+    Bookings,
 }
 
 impl Feature {
     /// In the order the AI page lists them.
-    pub const ALL: [Feature; 3] = [
+    pub const ALL: [Feature; 4] = [
         Feature::Assistant,
         Feature::Translation,
         Feature::Unsubscribe,
+        Feature::Bookings,
     ];
 
     pub fn label(self) -> String {
@@ -308,6 +313,7 @@ impl Feature {
             // means the act rather than the feature, which Portuguese
             // words differently.
             Feature::Unsubscribe => pgettext("ai feature", "Unsubscribing"),
+            Feature::Bookings => gettext("Reading Bookings"),
         }
     }
 
@@ -317,6 +323,9 @@ impl Feature {
             Feature::Translation => gettext("Translates a message when you ask"),
             Feature::Unsubscribe => {
                 gettext("Reads a newsletter's unsubscribe page when the rules cannot")
+            }
+            Feature::Bookings => {
+                gettext("Fills in a card for booking mail that has no details built in")
             }
         }
     }
@@ -560,6 +569,7 @@ impl Default for Settings {
             threading: true,
             pull_to_refresh: false,
             show_booking_cards: true,
+            read_bookings_with_assistant: true,
             file_away_alerts: false,
             mark_read: MarkRead::Immediately,
             follow_selection_direction: true,
@@ -1741,10 +1751,13 @@ mod tests {
         // stops compiling when a feature is added, until it is listed.
         for feature in Feature::ALL {
             match feature {
-                Feature::Assistant | Feature::Translation | Feature::Unsubscribe => {}
+                Feature::Assistant
+                | Feature::Translation
+                | Feature::Unsubscribe
+                | Feature::Bookings => {}
             }
         }
-        assert_eq!(Feature::ALL.len(), 3);
+        assert_eq!(Feature::ALL.len(), 4);
         for feature in Feature::ALL {
             assert!(!feature.label().is_empty());
             assert!(!feature.description().is_empty());

@@ -42,6 +42,28 @@ impl OpenThread {
         gone
     }
 
+    /// Takes booking `id`'s card off the page and gives it back with the
+    /// message that carries it, for a report that Undo may put back.
+    pub fn take_card(&mut self, id: i64) -> Option<(String, Card)> {
+        let (message, cards) = self.cards.as_mut()?;
+        let at = cards.iter().position(|card| card.id == id)?;
+        let card = cards.remove(at);
+        let message = message.clone();
+        if cards.is_empty() {
+            self.cards = None;
+        }
+        Some((message, card))
+    }
+
+    /// Puts a card taken by [`Self::take_card`] back on its message, at the
+    /// front, since a message holds few.
+    pub fn restore_card(&mut self, message_id: String, card: Card) {
+        match &mut self.cards {
+            Some((at, cards)) if *at == message_id => cards.insert(0, card),
+            _ => self.cards = Some((message_id, vec![card])),
+        }
+    }
+
     /// The id and version of the first card on the page, for the demo's
     /// screenshot hook.
     pub fn first_card(&self) -> Option<(i64, i64)> {

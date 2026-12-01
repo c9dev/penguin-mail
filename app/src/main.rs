@@ -53,6 +53,7 @@ mod smime;
 mod starting;
 #[cfg(test)]
 mod text_contrast;
+mod booking_reader;
 mod translation;
 mod tray;
 mod ui;

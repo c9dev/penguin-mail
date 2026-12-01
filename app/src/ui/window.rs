@@ -1237,6 +1237,12 @@ impl MainWindow {
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
         mailrs_sync::set_reading(settings.show_booking_cards);
         mailrs_sync::set_file_away(settings.file_away_alerts);
+        mailrs_sync::set_reader(
+            settings
+                .read_bookings_with_assistant
+                .then(|| crate::booking_reader::reader_for(&settings.ai))
+                .flatten(),
+        );
         crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
         window.list.set_appearance(
             settings.preview_lines,
@@ -4644,6 +4650,12 @@ impl MainWindow {
             Effect::Bookings => {
                 mailrs_sync::set_reading(settings.show_booking_cards);
                 mailrs_sync::set_file_away(settings.file_away_alerts);
+                mailrs_sync::set_reader(
+                    settings
+                        .read_bookings_with_assistant
+                        .then(|| crate::booking_reader::reader_for(&settings.ai))
+                        .flatten(),
+                );
                 crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
                 self.list.rebind();
             }
