@@ -426,9 +426,13 @@ pub fn read(ics: &str) -> Option<Invitation> {
 /// booking with an outbound and a return leg holds two. Empty when the
 /// text held none.
 pub fn read_all(ics: &str) -> Vec<Invitation> {
-    let Ok(calendar) = repair(ics).parse::<Calendar>() else {
-        return Vec::new();
-    };
+    try_read_all(ics).unwrap_or_default()
+}
+
+/// [`read_all`] that tells a file the parser refused, with its reason,
+/// from a file that parsed and holds no events.
+pub fn try_read_all(ics: &str) -> Result<Vec<Invitation>, String> {
+    let calendar = repair(ics).parse::<Calendar>()?;
     // Without a METHOD the file is not somebody's request. RFC 5545 has
     // it describe events, which is what PUBLISH says.
     let method = match calendar.property_value("METHOD") {
@@ -439,12 +443,12 @@ pub fn read_all(ics: &str) -> Vec<Invitation> {
         _ => Method::Request,
     };
     let zones = Zones::read(&calendar);
-    calendar
+    Ok(calendar
         .components
         .iter()
         .filter_map(event_of)
         .map(|event| invitation_of(&event, method, &zones))
-        .collect()
+        .collect())
 }
 
 fn invitation_of(event: &Block<'_>, method: Method, zones: &Zones) -> Invitation {

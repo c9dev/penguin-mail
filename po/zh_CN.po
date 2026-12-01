@@ -3987,8 +3987,8 @@ msgstr "在 {host} 找到。是否使用？"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} 拒绝登录：{reason}"
 
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1224
-#: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
+#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1253
+#: app/src/ui/calendar/editor.rs:1330 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:382 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:502 app/src/ui/sidebar.rs:569
 #: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:269
@@ -4097,11 +4097,11 @@ msgstr "Markdown"
 msgid "Automatic"
 msgstr "自动"
 
-#: app/src/settings/mod.rs:732 app/src/ui/calendar/editor.rs:2161
+#: app/src/settings/mod.rs:732 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "星期一"
 
-#: app/src/settings/mod.rs:733 app/src/ui/calendar/editor.rs:2167
+#: app/src/settings/mod.rs:733 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "星期日"
 
@@ -4638,7 +4638,7 @@ msgstr "复制链接"
 
 #: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
 #: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
+#: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
 #: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
@@ -4779,7 +4779,7 @@ msgstr "添加其他账号"
 msgid "Not Now"
 msgstr "暂时不要"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
+#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1717
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1763
@@ -5134,7 +5134,7 @@ msgid "Running"
 msgstr "运行中"
 
 #: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
-#: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:854
+#: app/src/ui/calendar/editor.rs:273 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "完成"
 
@@ -5200,7 +5200,7 @@ msgstr "目前的模型"
 msgid "No models found."
 msgstr "找不到模型。"
 
-#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
+#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1767
 #: app/src/ui/composer/mod.rs:2537
 msgid "Remove {file}"
 msgstr "移除 {file}"
@@ -5240,7 +5240,7 @@ msgstr "编辑"
 msgid "Edit {server}"
 msgstr "编辑 {server}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
+#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3695
@@ -5317,7 +5317,7 @@ msgstr "测试服务器"
 msgid "Test"
 msgstr "测试"
 
-#: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:185
+#: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
@@ -5763,7 +5763,7 @@ msgstr "Keenable API 密钥（已保存）"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 密钥（选填）"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2407
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2466
 #: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}，{address}"
@@ -5856,12 +5856,12 @@ msgstr "{title}，全天，{calendar}"
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}，{start} 至 {end}，{calendar}"
 
-#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2124
+#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2154
 #: app/src/ui/calendar/kinds.rs:59
 msgid "Out of office"
 msgstr "外出"
 
-#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2123
+#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2153
 #: app/src/ui/calendar/kinds.rs:60
 msgid "Focus time"
 msgstr "专注时间"
@@ -5870,367 +5870,367 @@ msgstr "专注时间"
 msgid "Declined because I am out of office"
 msgstr "因外出而拒绝"
 
-#: app/src/ui/calendar/editor.rs:180
+#: app/src/ui/calendar/editor.rs:183
 msgid "New Event"
 msgstr "新建活动"
 
-#: app/src/ui/calendar/editor.rs:182
+#: app/src/ui/calendar/editor.rs:185
 msgid "Edit Event"
 msgstr "编辑活动"
 
-#: app/src/ui/calendar/editor.rs:278
+#: app/src/ui/calendar/editor.rs:282
 msgid "Custom Repeat"
 msgstr "自定义重复"
 
-#: app/src/ui/calendar/editor.rs:404
+#: app/src/ui/calendar/editor.rs:408
 msgid ""
 "{organizer} organizes this event, so its time, place and guests stay as they "
 "set them."
 msgstr "此活动由 {organizer} 组织，时间、地点及参与者均依组织者的设置。"
 
-#: app/src/ui/calendar/editor.rs:430 app/src/ui/calendar/quick.rs:191
+#: app/src/ui/calendar/editor.rs:434 app/src/ui/calendar/quick.rs:191
 msgid "Title"
 msgstr "标题"
 
-#: app/src/ui/calendar/editor.rs:465 app/src/ui/calendar/quick.rs:197
+#: app/src/ui/calendar/editor.rs:469 app/src/ui/calendar/quick.rs:197
 msgid "Type"
 msgstr "类型"
 
-#: app/src/ui/calendar/editor.rs:567
+#: app/src/ui/calendar/editor.rs:571
 msgid "Out of office and focus time go on a primary calendar"
 msgstr "外出与专注时间需加入主要日历"
 
-#: app/src/ui/calendar/editor.rs:569
+#: app/src/ui/calendar/editor.rs:573
 msgid "Out of office goes on a primary calendar"
 msgstr "外出需加入主要日历"
 
-#: app/src/ui/calendar/editor.rs:614
+#: app/src/ui/calendar/editor.rs:618
 msgid "Meetings"
 msgstr "会议"
 
-#: app/src/ui/calendar/editor.rs:623
+#: app/src/ui/calendar/editor.rs:627
 msgid "Decline"
 msgstr "拒绝"
 
-#: app/src/ui/calendar/editor.rs:628 app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/calendar/editor.rs:632 app/src/ui/contacts/mod.rs:1398
 #: app/src/ui/contacts/mod.rs:1411
 msgid "None"
 msgstr "无"
 
-#: app/src/ui/calendar/editor.rs:629
+#: app/src/ui/calendar/editor.rs:633
 msgid "New only"
 msgstr "仅新会议"
 
-#: app/src/ui/calendar/editor.rs:630
+#: app/src/ui/calendar/editor.rs:634
 msgid "New and existing"
 msgstr "新旧会议"
 
-#: app/src/ui/calendar/editor.rs:635 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:654
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
 msgid "Message"
 msgstr "消息"
 
-#: app/src/ui/calendar/editor.rs:665
+#: app/src/ui/calendar/editor.rs:669
 msgid "All day"
 msgstr "全天"
 
-#: app/src/ui/calendar/editor.rs:679
+#: app/src/ui/calendar/editor.rs:683
 msgid "Start date"
 msgstr "开始日期"
 
-#: app/src/ui/calendar/editor.rs:697
+#: app/src/ui/calendar/editor.rs:701
 msgid "Start time"
 msgstr "开始时间"
 
-#: app/src/ui/calendar/editor.rs:717
+#: app/src/ui/calendar/editor.rs:721
 msgid "End date"
 msgstr "结束日期"
 
-#: app/src/ui/calendar/editor.rs:739
+#: app/src/ui/calendar/editor.rs:743
 msgid "End time"
 msgstr "结束时间"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1641
+#: app/src/ui/calendar/editor.rs:758 app/src/ui/preferences.rs:1641
 msgid "Starts"
 msgstr "开始"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1643
+#: app/src/ui/calendar/editor.rs:763 app/src/ui/preferences.rs:1643
 msgid "Ends"
 msgstr "结束"
 
-#: app/src/ui/calendar/editor.rs:901
+#: app/src/ui/calendar/editor.rs:930
 msgid "Repeats"
 msgstr "重复"
 
-#: app/src/ui/calendar/editor.rs:944
+#: app/src/ui/calendar/editor.rs:973
 msgid "Custom…"
 msgstr "自定义…"
 
-#: app/src/ui/calendar/editor.rs:1004
+#: app/src/ui/calendar/editor.rs:1033
 msgid "Every"
 msgstr "每"
 
-#: app/src/ui/calendar/editor.rs:1008
+#: app/src/ui/calendar/editor.rs:1037
 msgid "Unit"
 msgstr "单位"
 
-#: app/src/ui/calendar/editor.rs:1012 app/src/ui/contacts/side.rs:171
+#: app/src/ui/calendar/editor.rs:1041 app/src/ui/contacts/side.rs:171
 msgid "On"
 msgstr "于"
 
-#: app/src/ui/calendar/editor.rs:1064
+#: app/src/ui/calendar/editor.rs:1093
 msgid "Stops"
 msgstr "结束"
 
-#: app/src/ui/calendar/editor.rs:1071 app/src/ui/calendar/editor.rs:1076
+#: app/src/ui/calendar/editor.rs:1100 app/src/ui/calendar/editor.rs:1105
 msgid "Never"
 msgstr "永不"
 
-#: app/src/ui/calendar/editor.rs:1072 app/src/ui/calendar/editor.rs:1095
+#: app/src/ui/calendar/editor.rs:1101 app/src/ui/calendar/editor.rs:1124
 msgid "On a date"
 msgstr "于指定日期"
 
-#: app/src/ui/calendar/editor.rs:1073 app/src/ui/calendar/editor.rs:1121
+#: app/src/ui/calendar/editor.rs:1102 app/src/ui/calendar/editor.rs:1150
 msgid "After"
 msgstr "经过"
 
-#: app/src/ui/calendar/editor.rs:1085
+#: app/src/ui/calendar/editor.rs:1114
 msgid "End date of the repeat"
 msgstr "重复结束日期"
 
-#: app/src/ui/calendar/editor.rs:1108 app/src/ui/calendar/editor.rs:1117
+#: app/src/ui/calendar/editor.rs:1137 app/src/ui/calendar/editor.rs:1146
 msgid "time"
 msgid_plural "times"
 msgstr[0] "次"
 
-#: app/src/ui/calendar/editor.rs:1109
+#: app/src/ui/calendar/editor.rs:1138
 msgid "Number of times"
 msgstr "次数"
 
-#: app/src/ui/calendar/editor.rs:1313
+#: app/src/ui/calendar/editor.rs:1342
 msgid "Place"
 msgstr "地点"
 
 #. Named for the moment Show all hands it the focus.
-#: app/src/ui/calendar/editor.rs:1328 app/src/ui/calendar/popover.rs:292
+#: app/src/ui/calendar/editor.rs:1357 app/src/ui/calendar/popover.rs:292
 msgid "Guests"
 msgstr "参与者"
 
-#: app/src/ui/calendar/editor.rs:1331 app/src/ui/calendar/editor.rs:1336
+#: app/src/ui/calendar/editor.rs:1360 app/src/ui/calendar/editor.rs:1365
 msgid "Add guests"
 msgstr "添加参与者"
 
-#: app/src/ui/calendar/editor.rs:1398
+#: app/src/ui/calendar/editor.rs:1427
 msgid "Not an address: {text}"
 msgstr "不是地址：{text}"
 
-#: app/src/ui/calendar/editor.rs:1423
+#: app/src/ui/calendar/editor.rs:1452
 msgid "{address} · {answer}"
 msgstr "{address} · {answer}"
 
-#: app/src/ui/calendar/editor.rs:1441
+#: app/src/ui/calendar/editor.rs:1470
 msgid "Remove {guest}"
 msgstr "移除 {guest}"
 
-#: app/src/ui/calendar/editor.rs:1468
+#: app/src/ui/calendar/editor.rs:1497
 msgid "Reminders"
 msgstr "提醒"
 
-#: app/src/ui/calendar/editor.rs:1518
+#: app/src/ui/calendar/editor.rs:1547
 msgid "Add Reminder"
 msgstr "添加提醒"
 
-#: app/src/ui/calendar/editor.rs:1561
+#: app/src/ui/calendar/editor.rs:1590
 msgid "Remove reminder"
 msgstr "移除提醒"
 
-#: app/src/ui/calendar/editor.rs:1605 app/src/ui/calendar/editor.rs:1616
+#: app/src/ui/calendar/editor.rs:1634 app/src/ui/calendar/editor.rs:1645
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
 msgid "Notes"
 msgstr "备注"
 
-#: app/src/ui/calendar/editor.rs:1632
+#: app/src/ui/calendar/editor.rs:1661
 msgid "Attachments"
 msgstr "附件"
 
-#: app/src/ui/calendar/editor.rs:1638 app/src/ui/calendar/editor.rs:1644
+#: app/src/ui/calendar/editor.rs:1667 app/src/ui/calendar/editor.rs:1673
 msgid "Attach File…"
 msgstr "附加文件…"
 
-#: app/src/ui/calendar/editor.rs:1695
+#: app/src/ui/calendar/editor.rs:1724
 msgid "Grant access to upload {file}"
 msgstr "授予上传 {file} 的访问权限"
 
-#: app/src/ui/calendar/editor.rs:1711
+#: app/src/ui/calendar/editor.rs:1740
 msgid "Share with guests"
 msgstr "与参与者共享"
 
-#: app/src/ui/calendar/editor.rs:1716
+#: app/src/ui/calendar/editor.rs:1745
 msgid "Share {file} with the guests"
 msgstr "与参与者共享 {file}"
 
-#: app/src/ui/calendar/editor.rs:1775
+#: app/src/ui/calendar/editor.rs:1804
 msgid "Cancel Upload"
 msgstr "取消上传"
 
-#: app/src/ui/calendar/editor.rs:1779
+#: app/src/ui/calendar/editor.rs:1808
 msgid "Cancel upload of {file}"
 msgstr "取消上传 {file}"
 
-#: app/src/ui/calendar/editor.rs:1806
+#: app/src/ui/calendar/editor.rs:1835
 msgid "Attach File"
 msgstr "附加文件"
 
-#: app/src/ui/calendar/editor.rs:1825
+#: app/src/ui/calendar/editor.rs:1854
 msgid "Penguin Mail can attach only a file saved on this computer."
 msgstr "Penguin Mail 只能附加保存在此电脑上的文件。"
 
-#: app/src/ui/calendar/editor.rs:1860
+#: app/src/ui/calendar/editor.rs:1889
 msgid "Uploading {file}"
 msgstr "正在上传 {file}"
 
-#: app/src/ui/calendar/editor.rs:1907
+#: app/src/ui/calendar/editor.rs:1936
 msgid "Could not attach {file}: {reason}"
 msgstr "无法附加 {file}：{reason}"
 
-#: app/src/ui/calendar/editor.rs:1954
+#: app/src/ui/calendar/editor.rs:1983
 msgid "Time zone"
 msgstr "时区"
 
-#: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
 msgstr "更多"
 
-#: app/src/ui/calendar/editor.rs:1993
+#: app/src/ui/calendar/editor.rs:2023
 msgid "Show as busy"
 msgstr "显示为忙碌"
 
-#: app/src/ui/calendar/editor.rs:2007
+#: app/src/ui/calendar/editor.rs:2037
 msgid "Private"
 msgstr "私密"
 
-#: app/src/ui/calendar/editor.rs:2009
+#: app/src/ui/calendar/editor.rs:2039
 msgid "Only people who can change this calendar see the details"
 msgstr "仅有可更改此日历的人能查看详细数据"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
+#: app/src/ui/calendar/editor.rs:2053 app/src/ui/calendar/manage.rs:419
 #: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2323
 #: app/src/ui/sidebar.rs:2699
 msgid "Color"
 msgstr "颜色"
 
-#: app/src/ui/calendar/editor.rs:2027
+#: app/src/ui/calendar/editor.rs:2057
 msgid "Calendar color"
 msgstr "日历颜色"
 
-#: app/src/ui/calendar/editor.rs:2071
+#: app/src/ui/calendar/editor.rs:2101
 msgid "Add Google Meet"
 msgstr "添加 Google Meet"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2449
+#: app/src/ui/calendar/editor.rs:2152 app/src/ui/calendar/mod.rs:2449
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "活动"
 
-#: app/src/ui/calendar/editor.rs:2146
+#: app/src/ui/calendar/editor.rs:2176
 msgid "day"
 msgid_plural "days"
 msgstr[0] "天"
 
-#: app/src/ui/calendar/editor.rs:2147
+#: app/src/ui/calendar/editor.rs:2177
 msgid "week"
 msgid_plural "weeks"
 msgstr[0] "周"
 
-#: app/src/ui/calendar/editor.rs:2148
+#: app/src/ui/calendar/editor.rs:2178
 msgid "month"
 msgid_plural "months"
 msgstr[0] "月"
 
-#: app/src/ui/calendar/editor.rs:2149
+#: app/src/ui/calendar/editor.rs:2179
 msgid "year"
 msgid_plural "years"
 msgstr[0] "年"
 
-#: app/src/ui/calendar/editor.rs:2162
+#: app/src/ui/calendar/editor.rs:2192
 msgid "Tuesday"
 msgstr "星期二"
 
-#: app/src/ui/calendar/editor.rs:2163
+#: app/src/ui/calendar/editor.rs:2193
 msgid "Wednesday"
 msgstr "星期三"
 
-#: app/src/ui/calendar/editor.rs:2164
+#: app/src/ui/calendar/editor.rs:2194
 msgid "Thursday"
 msgstr "星期四"
 
-#: app/src/ui/calendar/editor.rs:2165
+#: app/src/ui/calendar/editor.rs:2195
 msgid "Friday"
 msgstr "星期五"
 
-#: app/src/ui/calendar/editor.rs:2166
+#: app/src/ui/calendar/editor.rs:2196
 msgid "Saturday"
 msgstr "星期六"
 
-#: app/src/ui/calendar/editor.rs:2178
+#: app/src/ui/calendar/editor.rs:2208
 msgid "Lavender"
 msgstr "薰衣草紫"
 
-#: app/src/ui/calendar/editor.rs:2179
+#: app/src/ui/calendar/editor.rs:2209
 msgid "Sage"
 msgstr "鼠尾草绿"
 
-#: app/src/ui/calendar/editor.rs:2180
+#: app/src/ui/calendar/editor.rs:2210
 msgid "Grape"
 msgstr "葡萄紫"
 
-#: app/src/ui/calendar/editor.rs:2181
+#: app/src/ui/calendar/editor.rs:2211
 msgid "Flamingo"
 msgstr "火烈鸟粉"
 
-#: app/src/ui/calendar/editor.rs:2182
+#: app/src/ui/calendar/editor.rs:2212
 msgid "Banana"
 msgstr "香蕉黄"
 
-#: app/src/ui/calendar/editor.rs:2183
+#: app/src/ui/calendar/editor.rs:2213
 msgid "Tangerine"
 msgstr "橘子橙"
 
-#: app/src/ui/calendar/editor.rs:2184
+#: app/src/ui/calendar/editor.rs:2214
 msgid "Peacock"
 msgstr "孔雀蓝"
 
-#: app/src/ui/calendar/editor.rs:2185
+#: app/src/ui/calendar/editor.rs:2215
 msgid "Graphite"
 msgstr "石墨灰"
 
-#: app/src/ui/calendar/editor.rs:2186
+#: app/src/ui/calendar/editor.rs:2216
 msgid "Blueberry"
 msgstr "蓝莓蓝"
 
-#: app/src/ui/calendar/editor.rs:2187
+#: app/src/ui/calendar/editor.rs:2217
 msgid "Basil"
 msgstr "罗勒绿"
 
-#: app/src/ui/calendar/editor.rs:2188
+#: app/src/ui/calendar/editor.rs:2218
 msgid "Tomato"
 msgstr "番茄红"
 
-#: app/src/ui/calendar/editor.rs:2196 app/src/ui/calendar/editor.rs:2447
+#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2515
 msgid "By email"
 msgstr "以电子邮件"
 
-#: app/src/ui/calendar/editor.rs:2197 app/src/ui/calendar/editor.rs:2443
-#: app/src/ui/calendar/editor.rs:2447
+#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2511
+#: app/src/ui/calendar/editor.rs:2515
 msgid "Reminder"
 msgstr "提醒"
 
-#: app/src/ui/calendar/editor.rs:2203
+#: app/src/ui/calendar/editor.rs:2233
 msgid "Uses the calendar's default"
 msgstr "使用日历默认值"
 
@@ -8700,7 +8700,8 @@ msgstr "此文件为空。"
 msgid "This file does not hold a message."
 msgstr "此文件不包含邮件。"
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:68
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:79
+#: app/src/ui/ics_file.rs:81
 msgid "Could Not Open This File"
 msgstr "无法打开此文件"
 
@@ -9059,27 +9060,39 @@ msgstr "新地址"
 msgid "Address Created"
 msgstr "已创建地址"
 
-#: app/src/ui/ics_file.rs:46
+#: app/src/ui/ics_file.rs:56
+msgid "The event at line {line} is not written the way calendar files are."
+msgstr "第 {line} 行的日程不是日历文件的写法。"
+
+#: app/src/ui/ics_file.rs:59
+msgid "The text is not written the way calendar files are."
+msgstr "文本不是日历文件的写法。"
+
+#: app/src/ui/ics_file.rs:68
 msgid "This file is too large to be a calendar."
 msgstr "此文件过大，无法作为日历。"
 
-#: app/src/ui/ics_file.rs:54
+#: app/src/ui/ics_file.rs:76
 msgid "Calendar File"
 msgstr "日历文件"
 
-#: app/src/ui/ics_file.rs:65
+#: app/src/ui/ics_file.rs:85
+msgid "Could Not Read This Calendar File"
+msgstr "无法读取此日历文件"
+
+#: app/src/ui/ics_file.rs:94
 msgid "No Events in This File"
 msgstr "此文件没有活动"
 
-#: app/src/ui/ics_file.rs:66
+#: app/src/ui/ics_file.rs:95
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail 找不到可添加的活动。"
 
-#: app/src/ui/ics_file.rs:128
+#: app/src/ui/ics_file.rs:157
 msgid "A file has nobody to answer to"
 msgstr "文件没有可回复的对象"
 
-#: app/src/ui/ics_file.rs:168
+#: app/src/ui/ics_file.rs:197
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9088,20 +9101,20 @@ msgstr ""
 "目前没有账号提供可让 Penguin Mail 添加活动的日历。请添加具有日历的账号，或在"
 "首选项的 [日历] 中启用日历，然后重新打开文件。"
 
-#: app/src/ui/ics_file.rs:250
+#: app/src/ui/ics_file.rs:279
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr "此文件中的活动没有开始时间，因此无法添加任何内容"
 
-#: app/src/ui/ics_file.rs:256
+#: app/src/ui/ics_file.rs:285
 msgid "Some events were left out, since they have no start time"
 msgstr "部分活动没有开始时间，已被略过"
 
-#: app/src/ui/ics_file.rs:266
+#: app/src/ui/ics_file.rs:295
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "Penguin Mail 没有使用此日历的权限。请在 [首选项] 中允许。"
 
-#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:189
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:189
 msgid "Could not add to your calendar: {reason}"
 msgstr "无法加入日历：{reason}"
 
@@ -14932,35 +14945,35 @@ msgstr "邮件必须至少留在一个邮箱中，而此服务器没有 [归档]
 msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr "此为只读规则，Penguin Mail 会保留原样。"
 
-#: sync/src/services/microsoft/calendar.rs:444
+#: sync/src/services/microsoft/calendar.rs:441
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook 无法以此方式重复活动。"
 
-#: sync/src/services/microsoft/calendar.rs:849
+#: sync/src/services/microsoft/calendar.rs:846
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook 无法将文件附加至活动。"
 
-#: sync/src/services/microsoft/calendar.rs:854
+#: sync/src/services/microsoft/calendar.rs:851
 msgid "Outlook has no files to share."
 msgstr "Outlook 没有可共享的文件。"
 
-#: sync/src/services/microsoft/calendar.rs:864
+#: sync/src/services/microsoft/calendar.rs:861
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook 无法将活动移至其他日历。"
 
-#: sync/src/services/microsoft/calendar.rs:922
+#: sync/src/services/microsoft/calendar.rs:919
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook 无法从列表移除日历。"
 
-#: sync/src/services/microsoft/calendar.rs:927
+#: sync/src/services/microsoft/calendar.rs:924
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook 无法在所有设备上隐藏日历。"
 
-#: sync/src/services/microsoft/calendar.rs:932
+#: sync/src/services/microsoft/calendar.rs:929
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook 无法使用网址订阅日历。"
 
-#: sync/src/services/microsoft/calendar.rs:936
+#: sync/src/services/microsoft/calendar.rs:933
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook 没有可添加的其他日历。"
 

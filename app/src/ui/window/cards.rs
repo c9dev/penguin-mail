@@ -101,7 +101,7 @@ impl MainWindow {
         let Some(text) = calendar::ics(&booking, now) else {
             return;
         };
-        let events = crate::ui::ics_file::events_of(&text);
+        let events = crate::ui::ics_file::events_of(&text).unwrap_or_default();
         let (this, calendars) = (Rc::clone(self), self.core.calendar());
         glib::spawn_future_local(async move {
             let listed = this
