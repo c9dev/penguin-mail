@@ -64,6 +64,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Link previews for IP-address links show the full host (such as `192.168.0.1`) instead of the last two octets.
 - Show event reminders and mail notifications from the Snap on GNOME, where the desktop portal refused them as an unknown app, and keep a reminder the desktop refused due until its event ends, so a later check or a restart posts it instead of skipping it as shown.
 - Typing a time such as 17:00 in the Start or End time list of the event editor now narrows the list to that time.
 - A calendar file Penguin Mail cannot read says "Could Not Read This Calendar File" and where the problem is, instead of "No Events in This File".
