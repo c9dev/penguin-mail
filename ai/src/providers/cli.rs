@@ -88,7 +88,7 @@ impl CliTool {
 /// Codex's tools and features that reach past the bridge. The lockdown is
 /// a denylist, so a Codex release can add a tool this list does not name;
 /// recheck `codex features list` at each Codex version the app is tested on.
-const CODEX_OFF: [&str; 22] = [
+const CODEX_OFF: [&str; 20] = [
     "shell_tool",
     "unified_exec",
     "view_image",
@@ -109,8 +109,6 @@ const CODEX_OFF: [&str; 22] = [
     "remote_plugin",
     "hooks",
     "daemon_auto_start",
-    "memories",
-    "personality",
 ];
 
 /// How much of the earlier chat a new session carries, in characters. The
@@ -818,6 +816,8 @@ impl Turn {
                 // `search_tool` only looks them up.
                 if event["toolName"] != "use_tool" {
                     self.ignored.insert(id);
+                    self.answer.clear();
+                    self.break_next = true;
                     return;
                 }
                 let called = event["rawInput"]["tool_name"].as_str().unwrap_or_default();
