@@ -124,7 +124,7 @@ impl MainWindow {
         let Some(text) = calendar::ics(&booking, now) else {
             return;
         };
-        let events = crate::ui::ics_file::events_of(&text);
+        let events = crate::ui::ics_file::events_of(&text).unwrap_or_default();
         let (this, view, calendars) = (Rc::clone(self), Rc::clone(view), self.core.calendar());
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;

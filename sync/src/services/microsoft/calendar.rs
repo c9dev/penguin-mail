@@ -101,12 +101,9 @@ fn answer(response: &str) -> Option<Answer> {
     }
 }
 
-/// Where a series keeps its clock: the zone Outlook made it in. UTC for a
-/// name the table lacks, and for anything that does not repeat.
+/// Where an event keeps its clock: the zone Outlook made it in. UTC for a
+/// name the table lacks. The instants stay the ones Graph answers in UTC.
 fn series_zone(e: &GraphEvent) -> Tz {
-    if e.recurrence.is_none() {
-        return chrono_tz::UTC;
-    }
     let named = e
         .recurrence
         .as_ref()

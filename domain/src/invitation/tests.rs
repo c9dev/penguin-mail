@@ -1016,3 +1016,24 @@ fn a_made_id_follows_the_repeat_rules_but_not_the_description() {
     let described = text.replace("SUMMARY", "DESCRIPTION:new text\r\nSUMMARY");
     assert_eq!(id(&text), id(&described));
 }
+
+/// A description line that continues the one before it with no leading space,
+/// which is not valid iCalendar and which the parser refuses.
+const BAD_CONTINUATION: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Example//Calendar Test//EN\r\n\
+    BEGIN:VEVENT\r\nUID:calendar-test@example.invalid\r\nDTSTAMP:20270101T120000Z\r\n\
+    DTSTART:20270102T120000Z\r\nDTEND:20270102T130000Z\r\nSUMMARY:Example event\r\n\
+    DESCRIPTION:First paragraph\r\n\\nWir wünschen Ihnen eine gute Fahrt.\r\n\
+    END:VEVENT\r\nEND:VCALENDAR\r\n";
+
+#[test]
+fn a_file_the_parser_refuses_is_an_error_with_a_reason() {
+    let reason = try_read_all(BAD_CONTINUATION).expect_err("the parser refuses it");
+    assert!(!reason.is_empty());
+    assert!(read_all(BAD_CONTINUATION).is_empty());
+}
+
+#[test]
+fn a_calendar_with_no_events_reads_as_an_empty_list() {
+    let text = ics(&["BEGIN:VCALENDAR", "VERSION:2.0", "END:VCALENDAR"]);
+    assert_eq!(try_read_all(&text), Ok(Vec::new()));
+}

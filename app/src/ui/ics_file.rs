@@ -24,9 +24,10 @@ const MOST_BYTES: u64 = 4 * 1024 * 1024;
 
 /// The events of a file, as the card offers them. A request asks somebody
 /// to answer it, and a file has nobody to answer to, so it reads as an
-/// event to keep like the rest.
-pub fn events_of(text: &str) -> Vec<Invitation> {
-    invitation::read_all(text)
+/// event to keep like the rest. `Err` holds the parser's reason for a file
+/// it refused, which is not the same as a file with no events.
+pub fn events_of(text: &str) -> Result<Vec<Invitation>, String> {
+    Ok(invitation::try_read_all(text)?
         .into_iter()
         .map(|event| match event.method {
             Method::Request => Invitation {
@@ -35,7 +36,28 @@ pub fn events_of(text: &str) -> Vec<Invitation> {
             },
             _ => event,
         })
-        .collect()
+        .collect())
+}
+
+/// The parser's refusal in one line: it spells out a trace of every nested
+/// block, which no window should show. The first line number in it is the
+/// event the parser stopped in.
+fn short_reason(parser: &str) -> String {
+    let line = parser
+        .split_once("at line ")
+        .map(|(_, rest)| {
+            rest.chars()
+                .take_while(char::is_ascii_digit)
+                .collect::<String>()
+        })
+        .filter(|digits| !digits.is_empty());
+    match line {
+        Some(line) => fill(
+            &gettext("The event at line {line} is not written the way calendar files are."),
+            &[("line", &line)],
+        ),
+        None => gettext("The text is not written the way calendar files are."),
+    }
 }
 
 /// Why a file gave no events, in words for the window.
@@ -53,19 +75,26 @@ pub fn open(app: &Rc<App>, path: &Path) -> adw::Window {
     crate::ensure_gtk();
     let (window, toasts) = crate::ui::file_window::shell(&gettext("Calendar File"));
 
-    let events = match unreadable(path) {
-        Some(why) => Err(why),
+    let read = match unreadable(path) {
+        Some(why) => Err((gettext("Could Not Open This File"), why)),
         None => std::fs::read(path)
-            .map(|bytes| events_of(&String::from_utf8_lossy(&bytes)))
-            .map_err(|err| err.to_string()),
+            .map_err(|err| (gettext("Could Not Open This File"), err.to_string()))
+            .and_then(|bytes| {
+                events_of(&String::from_utf8_lossy(&bytes)).map_err(|why| {
+                    (
+                        gettext("Could Not Read This Calendar File"),
+                        short_reason(&why),
+                    )
+                })
+            }),
     };
-    match events {
+    match read {
         Ok(events) if !events.is_empty() => show_events(app, &window, &toasts, events),
         Ok(_) => toasts.set_child(Some(&status(
             &gettext("No Events in This File"),
             &gettext("Penguin Mail found no event to add in it."),
         ))),
-        Err(why) => toasts.set_child(Some(&status(&gettext("Could Not Open This File"), &why))),
+        Err((title, why)) => toasts.set_child(Some(&status(&title, &why))),
     }
     window.present();
     window
@@ -288,16 +317,24 @@ mod tests {
         SUMMARY:PLANE to London\r\nDTSTART:20261130T161000Z\r\n\
         DTEND:20261130T174500Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
+    /// The file from issue 265: a line that continues the description
+    /// without a leading space.
+    const BAD_CONTINUATION: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n\
+        PRODID:-//Example//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:calendar-test@example.invalid\r\n\
+        DTSTAMP:20270101T120000Z\r\nDTSTART:20270102T120000Z\r\nDTEND:20270102T130000Z\r\n\
+        SUMMARY:Example event\r\nDESCRIPTION:First paragraph\r\n\
+        \\nWir wünschen Ihnen eine gute Fahrt.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
     #[test]
     fn a_saved_invitation_reads_as_an_event_to_keep() {
-        let events = events_of(REQUEST);
+        let events = events_of(REQUEST).unwrap();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].card(), invitation::Card::Add);
     }
 
     #[test]
     fn a_booking_with_no_ids_still_reads_as_events_to_add() {
-        let events = events_of(BOOKING);
+        let events = events_of(BOOKING).unwrap();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].uid, "");
         assert_eq!(events[0].card(), invitation::Card::Add);
@@ -305,12 +342,36 @@ mod tests {
 
     #[test]
     fn a_cancellation_stays_news() {
-        let events = events_of(&REQUEST.replace("REQUEST", "CANCEL"));
+        let events = events_of(&REQUEST.replace("REQUEST", "CANCEL")).unwrap();
         assert_eq!(events[0].card(), invitation::Card::News);
     }
 
     #[test]
-    fn text_that_is_no_calendar_holds_no_events() {
-        assert!(events_of("just some words").is_empty());
+    fn text_that_is_no_calendar_is_unreadable_not_empty() {
+        assert!(events_of("just some words").is_err());
+    }
+
+    #[test]
+    fn the_parsers_trace_shrinks_to_the_line_it_stopped_at() {
+        let why = events_of(BAD_CONTINUATION).unwrap_err();
+        assert_eq!(
+            short_reason(&why),
+            "The event at line 4 is not written the way calendar files are."
+        );
+        assert_eq!(
+            short_reason("no position"),
+            "The text is not written the way calendar files are."
+        );
+    }
+
+    #[test]
+    fn a_calendar_with_no_events_is_readable_and_empty() {
+        let empty = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
+        assert_eq!(events_of(empty).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_bad_continuation_line_is_unreadable() {
+        assert!(events_of(BAD_CONTINUATION).is_err());
     }
 }

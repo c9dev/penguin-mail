@@ -4307,8 +4307,8 @@ msgstr "Trouvé sur {host}. L’utiliser ?"
 msgid "{host} refused the login: {reason}"
 msgstr "{host} a refusé la connexion : {reason}"
 
-#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1224
-#: app/src/ui/calendar/editor.rs:1301 app/src/ui/contacts_prefs.rs:28
+#: app/src/servers.rs:59 app/src/ui/calendar/editor.rs:1253
+#: app/src/ui/calendar/editor.rs:1330 app/src/ui/contacts_prefs.rs:28
 #: app/src/ui/contacts_prefs.rs:382 app/src/ui/preferences/google_route.rs:279
 #: app/src/ui/sidebar.rs:502 app/src/ui/sidebar.rs:569
 #: app/src/ui/sidebar.rs:1977 app/src/ui/window/shortcuts.rs:269
@@ -4419,11 +4419,11 @@ msgstr "Markdown"
 msgid "Automatic"
 msgstr "Automatique"
 
-#: app/src/settings/mod.rs:732 app/src/ui/calendar/editor.rs:2161
+#: app/src/settings/mod.rs:732 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "Lundi"
 
-#: app/src/settings/mod.rs:733 app/src/ui/calendar/editor.rs:2167
+#: app/src/settings/mod.rs:733 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "Dimanche"
 
@@ -4975,13 +4975,13 @@ msgstr "Penguin Mail arrête d’attendre après cinq minutes."
 msgid "Open Page Again"
 msgstr "Rouvrir la page"
 
-#: app/src/ui/add_account.rs:931 app/src/ui/window/link_menu.rs:45
+#: app/src/ui/add_account.rs:931 app/src/ui/window/link_menu.rs:41
 msgid "Copy Link"
 msgstr "Copier le lien"
 
 #: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4278
 #: app/src/ui/add_account.rs:4347 app/src/ui/assistant_mcp_prefs.rs:366
-#: app/src/ui/calendar/editor.rs:189 app/src/ui/calendar/manage.rs:294
+#: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
 #: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
@@ -4996,7 +4996,7 @@ msgstr "Copier le lien"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:288 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:142 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5127,7 +5127,7 @@ msgstr "Ajouter un autre compte"
 msgid "Not Now"
 msgstr "Pas maintenant"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1688
+#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1717
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
 #: app/src/ui/permission.rs:66 app/src/ui/window.rs:1763
@@ -5382,7 +5382,7 @@ msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4883 app/src/ui/window/cards.rs:435
+#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:255
 msgid "Close"
 msgstr "Fermer"
 
@@ -5496,7 +5496,7 @@ msgid "Running"
 msgstr "En cours"
 
 #: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
-#: app/src/ui/calendar/editor.rs:269 app/src/ui/hide_my_email.rs:854
+#: app/src/ui/calendar/editor.rs:273 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "Terminé"
 
@@ -5566,7 +5566,7 @@ msgstr "Modèle actuel"
 msgid "No models found."
 msgstr "Aucun modèle trouvé."
 
-#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1738
+#: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1767
 #: app/src/ui/composer/mod.rs:2537
 msgid "Remove {file}"
 msgstr "Retirer {file}"
@@ -5608,7 +5608,7 @@ msgstr "Modifier"
 msgid "Edit {server}"
 msgstr "Modifier {server}"
 
-#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1733
+#: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3695
@@ -5687,7 +5687,7 @@ msgstr "Tester le serveur"
 msgid "Test"
 msgstr "Tester"
 
-#: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:185
+#: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
@@ -5700,7 +5700,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:289
+#: app/src/ui/window/cards.rs:143
 msgid "Add"
 msgstr "Ajouter"
 
@@ -6165,7 +6165,7 @@ msgstr "Clé d’API Keenable (enregistrée)"
 msgid "Keenable API Key (Optional)"
 msgstr "Clé d’API Keenable (facultative)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2407
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2466
 #: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6258,12 +6258,12 @@ msgstr "{title}, toute la journée, {calendar}"
 msgid "{title}, {start} to {end}, {calendar}"
 msgstr "{title}, de {start} à {end}, {calendar}"
 
-#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2124
+#: app/src/ui/calendar/draft.rs:121 app/src/ui/calendar/editor.rs:2154
 #: app/src/ui/calendar/kinds.rs:59
 msgid "Out of office"
 msgstr "Absent du bureau"
 
-#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2123
+#: app/src/ui/calendar/draft.rs:122 app/src/ui/calendar/editor.rs:2153
 #: app/src/ui/calendar/kinds.rs:60
 msgid "Focus time"
 msgstr "Temps de concentration"
@@ -6272,19 +6272,19 @@ msgstr "Temps de concentration"
 msgid "Declined because I am out of office"
 msgstr "Refusé car je suis absent du bureau"
 
-#: app/src/ui/calendar/editor.rs:180
+#: app/src/ui/calendar/editor.rs:183
 msgid "New Event"
 msgstr "Nouvel événement"
 
-#: app/src/ui/calendar/editor.rs:182
+#: app/src/ui/calendar/editor.rs:185
 msgid "Edit Event"
 msgstr "Modifier l’événement"
 
-#: app/src/ui/calendar/editor.rs:278
+#: app/src/ui/calendar/editor.rs:282
 msgid "Custom Repeat"
 msgstr "Répétition personnalisée"
 
-#: app/src/ui/calendar/editor.rs:404
+#: app/src/ui/calendar/editor.rs:408
 msgid ""
 "{organizer} organizes this event, so its time, place and guests stay as they "
 "set them."
@@ -6292,356 +6292,356 @@ msgstr ""
 "{organizer} organise cet événement, son horaire, son lieu et ses invités "
 "restent donc tels qu’il les a définis."
 
-#: app/src/ui/calendar/editor.rs:430 app/src/ui/calendar/quick.rs:191
+#: app/src/ui/calendar/editor.rs:434 app/src/ui/calendar/quick.rs:191
 msgid "Title"
 msgstr "Titre"
 
-#: app/src/ui/calendar/editor.rs:465 app/src/ui/calendar/quick.rs:197
+#: app/src/ui/calendar/editor.rs:469 app/src/ui/calendar/quick.rs:197
 msgid "Type"
 msgstr "Type"
 
-#: app/src/ui/calendar/editor.rs:567
+#: app/src/ui/calendar/editor.rs:571
 msgid "Out of office and focus time go on a primary calendar"
 msgstr ""
 "Absent du bureau et temps de concentration vont dans un agenda principal"
 
-#: app/src/ui/calendar/editor.rs:569
+#: app/src/ui/calendar/editor.rs:573
 msgid "Out of office goes on a primary calendar"
 msgstr "Absent du bureau va dans un agenda principal"
 
-#: app/src/ui/calendar/editor.rs:614
+#: app/src/ui/calendar/editor.rs:618
 msgid "Meetings"
 msgstr "Réunions"
 
-#: app/src/ui/calendar/editor.rs:623
+#: app/src/ui/calendar/editor.rs:627
 msgid "Decline"
 msgstr "Refuser"
 
-#: app/src/ui/calendar/editor.rs:628 app/src/ui/contacts/mod.rs:1398
+#: app/src/ui/calendar/editor.rs:632 app/src/ui/contacts/mod.rs:1398
 #: app/src/ui/contacts/mod.rs:1411
 msgid "None"
 msgstr "Aucune"
 
-#: app/src/ui/calendar/editor.rs:629
+#: app/src/ui/calendar/editor.rs:633
 msgid "New only"
 msgstr "Nouvelles uniquement"
 
-#: app/src/ui/calendar/editor.rs:630
+#: app/src/ui/calendar/editor.rs:634
 msgid "New and existing"
 msgstr "Nouvelles et existantes"
 
-#: app/src/ui/calendar/editor.rs:635 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:654
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
 msgid "Message"
 msgstr "Message"
 
-#: app/src/ui/calendar/editor.rs:665
+#: app/src/ui/calendar/editor.rs:669
 msgid "All day"
 msgstr "Toute la journée"
 
-#: app/src/ui/calendar/editor.rs:679
+#: app/src/ui/calendar/editor.rs:683
 msgid "Start date"
 msgstr "Date de début"
 
-#: app/src/ui/calendar/editor.rs:697
+#: app/src/ui/calendar/editor.rs:701
 msgid "Start time"
 msgstr "Heure de début"
 
-#: app/src/ui/calendar/editor.rs:717
+#: app/src/ui/calendar/editor.rs:721
 msgid "End date"
 msgstr "Date de fin"
 
-#: app/src/ui/calendar/editor.rs:739
+#: app/src/ui/calendar/editor.rs:743
 msgid "End time"
 msgstr "Heure de fin"
 
-#: app/src/ui/calendar/editor.rs:754 app/src/ui/preferences.rs:1641
+#: app/src/ui/calendar/editor.rs:758 app/src/ui/preferences.rs:1641
 msgid "Starts"
 msgstr "Début"
 
-#: app/src/ui/calendar/editor.rs:757 app/src/ui/preferences.rs:1643
+#: app/src/ui/calendar/editor.rs:763 app/src/ui/preferences.rs:1643
 msgid "Ends"
 msgstr "Fin"
 
-#: app/src/ui/calendar/editor.rs:901
+#: app/src/ui/calendar/editor.rs:930
 msgid "Repeats"
 msgstr "Répétition"
 
-#: app/src/ui/calendar/editor.rs:944
+#: app/src/ui/calendar/editor.rs:973
 msgid "Custom…"
 msgstr "Personnalisée…"
 
-#: app/src/ui/calendar/editor.rs:1004
+#: app/src/ui/calendar/editor.rs:1033
 msgid "Every"
 msgstr "Intervalle"
 
-#: app/src/ui/calendar/editor.rs:1008
+#: app/src/ui/calendar/editor.rs:1037
 msgid "Unit"
 msgstr "Unité"
 
-#: app/src/ui/calendar/editor.rs:1012 app/src/ui/contacts/side.rs:171
+#: app/src/ui/calendar/editor.rs:1041 app/src/ui/contacts/side.rs:171
 msgid "On"
 msgstr "Jours"
 
-#: app/src/ui/calendar/editor.rs:1064
+#: app/src/ui/calendar/editor.rs:1093
 msgid "Stops"
 msgstr "Fin"
 
-#: app/src/ui/calendar/editor.rs:1071 app/src/ui/calendar/editor.rs:1076
+#: app/src/ui/calendar/editor.rs:1100 app/src/ui/calendar/editor.rs:1105
 msgid "Never"
 msgstr "Jamais"
 
-#: app/src/ui/calendar/editor.rs:1072 app/src/ui/calendar/editor.rs:1095
+#: app/src/ui/calendar/editor.rs:1101 app/src/ui/calendar/editor.rs:1124
 msgid "On a date"
 msgstr "À une date"
 
-#: app/src/ui/calendar/editor.rs:1073 app/src/ui/calendar/editor.rs:1121
+#: app/src/ui/calendar/editor.rs:1102 app/src/ui/calendar/editor.rs:1150
 msgid "After"
 msgstr "Après"
 
-#: app/src/ui/calendar/editor.rs:1085
+#: app/src/ui/calendar/editor.rs:1114
 msgid "End date of the repeat"
 msgstr "Date de fin de la répétition"
 
-#: app/src/ui/calendar/editor.rs:1108 app/src/ui/calendar/editor.rs:1117
+#: app/src/ui/calendar/editor.rs:1137 app/src/ui/calendar/editor.rs:1146
 msgid "time"
 msgid_plural "times"
 msgstr[0] "fois"
 msgstr[1] "fois"
 
-#: app/src/ui/calendar/editor.rs:1109
+#: app/src/ui/calendar/editor.rs:1138
 msgid "Number of times"
 msgstr "Nombre de fois"
 
-#: app/src/ui/calendar/editor.rs:1313
+#: app/src/ui/calendar/editor.rs:1342
 msgid "Place"
 msgstr "Lieu"
 
 #. Named for the moment Show all hands it the focus.
-#: app/src/ui/calendar/editor.rs:1328 app/src/ui/calendar/popover.rs:292
+#: app/src/ui/calendar/editor.rs:1357 app/src/ui/calendar/popover.rs:292
 msgid "Guests"
 msgstr "Invités"
 
-#: app/src/ui/calendar/editor.rs:1331 app/src/ui/calendar/editor.rs:1336
+#: app/src/ui/calendar/editor.rs:1360 app/src/ui/calendar/editor.rs:1365
 msgid "Add guests"
 msgstr "Ajouter des invités"
 
-#: app/src/ui/calendar/editor.rs:1398
+#: app/src/ui/calendar/editor.rs:1427
 msgid "Not an address: {text}"
 msgstr "Pas une adresse : {text}"
 
-#: app/src/ui/calendar/editor.rs:1423
+#: app/src/ui/calendar/editor.rs:1452
 msgid "{address} · {answer}"
 msgstr "{address} · {answer}"
 
-#: app/src/ui/calendar/editor.rs:1441
+#: app/src/ui/calendar/editor.rs:1470
 msgid "Remove {guest}"
 msgstr "Retirer {guest}"
 
-#: app/src/ui/calendar/editor.rs:1468
+#: app/src/ui/calendar/editor.rs:1497
 msgid "Reminders"
 msgstr "Rappels"
 
-#: app/src/ui/calendar/editor.rs:1518
+#: app/src/ui/calendar/editor.rs:1547
 msgid "Add Reminder"
 msgstr "Ajouter un rappel"
 
-#: app/src/ui/calendar/editor.rs:1561
+#: app/src/ui/calendar/editor.rs:1590
 msgid "Remove reminder"
 msgstr "Supprimer le rappel"
 
-#: app/src/ui/calendar/editor.rs:1605 app/src/ui/calendar/editor.rs:1616
+#: app/src/ui/calendar/editor.rs:1634 app/src/ui/calendar/editor.rs:1645
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
 #: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
 msgid "Notes"
 msgstr "Notes"
 
-#: app/src/ui/calendar/editor.rs:1632
+#: app/src/ui/calendar/editor.rs:1661
 msgid "Attachments"
 msgstr "Pièces jointes"
 
-#: app/src/ui/calendar/editor.rs:1638 app/src/ui/calendar/editor.rs:1644
+#: app/src/ui/calendar/editor.rs:1667 app/src/ui/calendar/editor.rs:1673
 msgid "Attach File…"
 msgstr "Joindre un fichier…"
 
-#: app/src/ui/calendar/editor.rs:1695
+#: app/src/ui/calendar/editor.rs:1724
 msgid "Grant access to upload {file}"
 msgstr "Accorder l’accès pour envoyer {file}"
 
-#: app/src/ui/calendar/editor.rs:1711
+#: app/src/ui/calendar/editor.rs:1740
 msgid "Share with guests"
 msgstr "Partager avec les invités"
 
-#: app/src/ui/calendar/editor.rs:1716
+#: app/src/ui/calendar/editor.rs:1745
 msgid "Share {file} with the guests"
 msgstr "Partager {file} avec les invités"
 
-#: app/src/ui/calendar/editor.rs:1775
+#: app/src/ui/calendar/editor.rs:1804
 msgid "Cancel Upload"
 msgstr "Annuler l’envoi"
 
-#: app/src/ui/calendar/editor.rs:1779
+#: app/src/ui/calendar/editor.rs:1808
 msgid "Cancel upload of {file}"
 msgstr "Annuler l’envoi de {file}"
 
-#: app/src/ui/calendar/editor.rs:1806
+#: app/src/ui/calendar/editor.rs:1835
 msgid "Attach File"
 msgstr "Joindre un fichier"
 
-#: app/src/ui/calendar/editor.rs:1825
+#: app/src/ui/calendar/editor.rs:1854
 msgid "Penguin Mail can attach only a file saved on this computer."
 msgstr ""
 "Penguin Mail ne peut joindre qu’un fichier enregistré sur cet ordinateur."
 
-#: app/src/ui/calendar/editor.rs:1860
+#: app/src/ui/calendar/editor.rs:1889
 msgid "Uploading {file}"
 msgstr "Envoi de {file}"
 
-#: app/src/ui/calendar/editor.rs:1907
+#: app/src/ui/calendar/editor.rs:1936
 msgid "Could not attach {file}: {reason}"
 msgstr "Impossible de joindre {file} : {reason}"
 
-#: app/src/ui/calendar/editor.rs:1954
+#: app/src/ui/calendar/editor.rs:1983
 msgid "Time zone"
 msgstr "Fuseau horaire"
 
-#: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:468
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
 msgstr "Plus"
 
-#: app/src/ui/calendar/editor.rs:1993
+#: app/src/ui/calendar/editor.rs:2023
 msgid "Show as busy"
 msgstr "Afficher comme occupé"
 
-#: app/src/ui/calendar/editor.rs:2007
+#: app/src/ui/calendar/editor.rs:2037
 msgid "Private"
 msgstr "Privé"
 
-#: app/src/ui/calendar/editor.rs:2009
+#: app/src/ui/calendar/editor.rs:2039
 msgid "Only people who can change this calendar see the details"
 msgstr "Seules les personnes pouvant modifier cet agenda voient les détails"
 
-#: app/src/ui/calendar/editor.rs:2023 app/src/ui/calendar/manage.rs:419
+#: app/src/ui/calendar/editor.rs:2053 app/src/ui/calendar/manage.rs:419
 #: app/src/ui/calendar/sidebar.rs:1597 app/src/ui/sidebar.rs:2323
 #: app/src/ui/sidebar.rs:2699
 msgid "Color"
 msgstr "Couleur"
 
-#: app/src/ui/calendar/editor.rs:2027
+#: app/src/ui/calendar/editor.rs:2057
 msgid "Calendar color"
 msgstr "Couleur de l’agenda"
 
-#: app/src/ui/calendar/editor.rs:2071
+#: app/src/ui/calendar/editor.rs:2101
 msgid "Add Google Meet"
 msgstr "Ajouter Google Meet"
 
-#: app/src/ui/calendar/editor.rs:2122 app/src/ui/calendar/mod.rs:2550
+#: app/src/ui/calendar/editor.rs:2152 app/src/ui/calendar/mod.rs:2449
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Événement"
 
-#: app/src/ui/calendar/editor.rs:2146
+#: app/src/ui/calendar/editor.rs:2176
 msgid "day"
 msgid_plural "days"
 msgstr[0] "jour"
 msgstr[1] "jours"
 
-#: app/src/ui/calendar/editor.rs:2147
+#: app/src/ui/calendar/editor.rs:2177
 msgid "week"
 msgid_plural "weeks"
 msgstr[0] "semaine"
 msgstr[1] "semaines"
 
-#: app/src/ui/calendar/editor.rs:2148
+#: app/src/ui/calendar/editor.rs:2178
 msgid "month"
 msgid_plural "months"
 msgstr[0] "mois"
 msgstr[1] "mois"
 
-#: app/src/ui/calendar/editor.rs:2149
+#: app/src/ui/calendar/editor.rs:2179
 msgid "year"
 msgid_plural "years"
 msgstr[0] "an"
 msgstr[1] "ans"
 
-#: app/src/ui/calendar/editor.rs:2162
+#: app/src/ui/calendar/editor.rs:2192
 msgid "Tuesday"
 msgstr "Mardi"
 
-#: app/src/ui/calendar/editor.rs:2163
+#: app/src/ui/calendar/editor.rs:2193
 msgid "Wednesday"
 msgstr "Mercredi"
 
-#: app/src/ui/calendar/editor.rs:2164
+#: app/src/ui/calendar/editor.rs:2194
 msgid "Thursday"
 msgstr "Jeudi"
 
-#: app/src/ui/calendar/editor.rs:2165
+#: app/src/ui/calendar/editor.rs:2195
 msgid "Friday"
 msgstr "Vendredi"
 
-#: app/src/ui/calendar/editor.rs:2166
+#: app/src/ui/calendar/editor.rs:2196
 msgid "Saturday"
 msgstr "Samedi"
 
-#: app/src/ui/calendar/editor.rs:2178
+#: app/src/ui/calendar/editor.rs:2208
 msgid "Lavender"
 msgstr "Lavande"
 
-#: app/src/ui/calendar/editor.rs:2179
+#: app/src/ui/calendar/editor.rs:2209
 msgid "Sage"
 msgstr "Sauge"
 
-#: app/src/ui/calendar/editor.rs:2180
+#: app/src/ui/calendar/editor.rs:2210
 msgid "Grape"
 msgstr "Raisin"
 
-#: app/src/ui/calendar/editor.rs:2181
+#: app/src/ui/calendar/editor.rs:2211
 msgid "Flamingo"
 msgstr "Flamant rose"
 
-#: app/src/ui/calendar/editor.rs:2182
+#: app/src/ui/calendar/editor.rs:2212
 msgid "Banana"
 msgstr "Banane"
 
-#: app/src/ui/calendar/editor.rs:2183
+#: app/src/ui/calendar/editor.rs:2213
 msgid "Tangerine"
 msgstr "Mandarine"
 
-#: app/src/ui/calendar/editor.rs:2184
+#: app/src/ui/calendar/editor.rs:2214
 msgid "Peacock"
 msgstr "Paon"
 
-#: app/src/ui/calendar/editor.rs:2185
+#: app/src/ui/calendar/editor.rs:2215
 msgid "Graphite"
 msgstr "Graphite"
 
-#: app/src/ui/calendar/editor.rs:2186
+#: app/src/ui/calendar/editor.rs:2216
 msgid "Blueberry"
 msgstr "Myrtille"
 
-#: app/src/ui/calendar/editor.rs:2187
+#: app/src/ui/calendar/editor.rs:2217
 msgid "Basil"
 msgstr "Basilic"
 
-#: app/src/ui/calendar/editor.rs:2188
+#: app/src/ui/calendar/editor.rs:2218
 msgid "Tomato"
 msgstr "Tomate"
 
-#: app/src/ui/calendar/editor.rs:2196 app/src/ui/calendar/editor.rs:2447
+#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2515
 msgid "By email"
 msgstr "Par courriel"
 
-#: app/src/ui/calendar/editor.rs:2197 app/src/ui/calendar/editor.rs:2443
-#: app/src/ui/calendar/editor.rs:2447
+#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2511
+#: app/src/ui/calendar/editor.rs:2515
 msgid "Reminder"
 msgstr "Rappel"
 
-#: app/src/ui/calendar/editor.rs:2203
+#: app/src/ui/calendar/editor.rs:2233
 msgid "Uses the calendar's default"
 msgstr "Utilise la valeur par défaut de l’agenda"
 
@@ -6908,7 +6908,7 @@ msgstr ""
 "Il quitte votre liste d’agendas dans Google Agenda sur tous les appareils. "
 "Vous pourrez vous y réabonner plus tard."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2265
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2253
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Se désabonner"
@@ -6984,108 +6984,102 @@ msgstr "Ajouter les jours fériés : {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Impossible d’ajouter les jours fériés : {reason}"
 
-#: app/src/ui/calendar/mod.rs:347 app/src/ui/calendar/mod.rs:367
+#: app/src/ui/calendar/mod.rs:341 app/src/ui/calendar/mod.rs:361
 msgid "View"
 msgstr "Vue"
 
-#: app/src/ui/calendar/mod.rs:382 app/src/ui/calendar/mod.rs:390
-#: app/src/ui/calendar/mod.rs:2535
+#: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
+#: app/src/ui/calendar/mod.rs:2434
 msgid "New Event (N)"
 msgstr "Nouvel événement (N)"
 
-#: app/src/ui/calendar/mod.rs:387
+#: app/src/ui/calendar/mod.rs:381
 msgid "New Focus Time or Out of Office"
 msgstr "Nouveau temps de concentration ou absence du bureau"
 
-#: app/src/ui/calendar/mod.rs:396 app/src/ui/calendar/mod.rs:398
+#: app/src/ui/calendar/mod.rs:390 app/src/ui/calendar/mod.rs:392
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Rechercher dans l’agenda (Ctrl+F)"
 
-#: app/src/ui/calendar/mod.rs:401 app/src/ui/calendar/mod.rs:404
+#: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:398
 msgid "Show Calendars"
 msgstr "Afficher les agendas"
 
-#: app/src/ui/calendar/mod.rs:410 app/src/ui/calendar/mod.rs:414
+#: app/src/ui/calendar/mod.rs:404 app/src/ui/calendar/mod.rs:408
 #: app/src/ui/conversation.rs:664 app/src/ui/conversation.rs:668
 msgid "Assistant (Ctrl+J)"
 msgstr "Assistant (Ctrl+J)"
 
-#: app/src/ui/calendar/mod.rs:447 app/src/ui/calendar/mod.rs:449
+#: app/src/ui/calendar/mod.rs:441 app/src/ui/calendar/mod.rs:443
 msgid "Search the Calendar"
 msgstr "Rechercher dans l’agenda"
 
-#: app/src/ui/calendar/mod.rs:516 app/src/ui/calendar/ports.rs:513
+#: app/src/ui/calendar/mod.rs:510 app/src/ui/calendar/ports.rs:513
 msgid "Loading older events"
 msgstr "Chargement des événements plus anciens"
 
-#: app/src/ui/calendar/mod.rs:955 app/src/ui/window/shortcuts.rs:670
+#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:670
 msgid "Go to date"
 msgstr "Aller à la date"
 
-#: app/src/ui/calendar/mod.rs:1397
+#: app/src/ui/calendar/mod.rs:1389
 msgid "Moved “{title}”"
 msgstr "« {title} » déplacé"
 
-#: app/src/ui/calendar/mod.rs:1398
+#: app/src/ui/calendar/mod.rs:1390
 msgid "Could not move the event: {reason}"
 msgstr "Impossible de déplacer l’événement : {reason}"
 
-#: app/src/ui/calendar/mod.rs:1529
+#: app/src/ui/calendar/mod.rs:1521
 msgid "All-day events"
 msgstr "Événements sur toute la journée"
 
-#: app/src/ui/calendar/mod.rs:1531
+#: app/src/ui/calendar/mod.rs:1523
 msgid "All-day"
 msgstr "Journée"
 
-#: app/src/ui/calendar/mod.rs:1836 app/src/ui/calendar/mod.rs:3226
+#: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1509
 #: app/src/ui/preferences.rs:1697
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2164
+#: app/src/ui/calendar/mod.rs:2151
 msgid "Removed “{title}” from your calendar"
 msgstr "« {title} » retiré de votre agenda"
 
-#: app/src/ui/calendar/mod.rs:2165
+#: app/src/ui/calendar/mod.rs:2152
 msgid "Deleted “{title}”"
 msgstr "« {title} » supprimé"
 
-#: app/src/ui/calendar/mod.rs:2178
+#: app/src/ui/calendar/mod.rs:2165
 msgid "Could not delete the event: {reason}"
 msgstr "Impossible de supprimer l’événement : {reason}"
 
-#: app/src/ui/calendar/mod.rs:2229
-msgid "Removed {count} events from your calendar"
-msgid_plural "Removed {count} events from your calendar"
-msgstr[0] "{count} événement retiré de votre agenda"
-msgstr[1] "{count} événements retirés de votre agenda"
-
-#: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2218 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Annuler"
 
-#: app/src/ui/calendar/mod.rs:2476
+#: app/src/ui/calendar/mod.rs:2375
 msgid "Could not send your answer: {reason}"
 msgstr "Impossible d’envoyer votre réponse : {reason}"
 
-#: app/src/ui/calendar/mod.rs:2539
+#: app/src/ui/calendar/mod.rs:2438
 msgid "None of your calendars take new events"
 msgstr "Aucun de vos agendas n’accepte de nouveaux événements"
 
-#: app/src/ui/calendar/mod.rs:2551 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2450 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Temps de concentration"
 
-#: app/src/ui/calendar/mod.rs:2552 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2451 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Absent du bureau"
 
-#: app/src/ui/calendar/mod.rs:2921
+#: app/src/ui/calendar/mod.rs:2820
 msgid "Could not save the event: {reason}"
 msgstr "Impossible d’enregistrer l’événement : {reason}"
 
@@ -7571,7 +7565,7 @@ msgstr "Chiffrer"
 msgid "Request Read Receipt"
 msgstr "Demander un accusé de lecture"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1918
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1906
 msgid "Choose a Time…"
 msgstr "Choisir une heure…"
 
@@ -9001,7 +8995,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Marquer comme non lu (Ctrl+Maj+U)"
 
 #: app/src/ui/conversation.rs:625 app/src/ui/conversation.rs:629
-#: app/src/ui/conversation.rs:1964
+#: app/src/ui/conversation.rs:1952
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Drapeau (Ctrl+Maj+L)"
 
@@ -9123,35 +9117,35 @@ msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} message sélectionné"
 msgstr[1] "{count} messages sélectionnés"
 
-#: app/src/ui/conversation.rs:1963
+#: app/src/ui/conversation.rs:1951
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Retirer le drapeau (Ctrl+Maj+L)"
 
-#: app/src/ui/conversation.rs:1976
+#: app/src/ui/conversation.rs:1964
 msgid "Mark as Read (U)"
 msgstr "Marquer comme lu (U)"
 
-#: app/src/ui/conversation.rs:1977
+#: app/src/ui/conversation.rs:1965
 msgid "Mark as Unread (U)"
 msgstr "Marquer comme non lu (U)"
 
-#: app/src/ui/conversation.rs:2260
+#: app/src/ui/conversation.rs:2248
 msgid "This message is from a mailing list"
 msgstr "Ce message provient d’une liste de diffusion"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2258
 msgid "Hide for This Sender"
 msgstr "Masquer pour cet expéditeur"
 
-#: app/src/ui/conversation.rs:2276
+#: app/src/ui/conversation.rs:2264
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Masquer l’avis de liste de diffusion pour cet expéditeur"
 
-#: app/src/ui/conversation.rs:2338
+#: app/src/ui/conversation.rs:2326
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2355 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2343 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Retirer le drapeau"
 
@@ -9210,7 +9204,8 @@ msgstr "Ce fichier est vide."
 msgid "This file does not hold a message."
 msgstr "Ce fichier ne contient pas de message."
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:68
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:79
+#: app/src/ui/ics_file.rs:81
 msgid "Could Not Open This File"
 msgstr "Impossible d’ouvrir ce fichier"
 
@@ -9463,7 +9458,7 @@ msgid "Off: mail goes to the Trash"
 msgstr "Désactivée : le courrier va à la corbeille"
 
 #: app/src/ui/hide_my_email.rs:413 app/src/ui/hide_my_email.rs:500
-#: app/src/ui/window/link_menu.rs:40 app/src/ui/window/message_menu.rs:144
+#: app/src/ui/window/link_menu.rs:39 app/src/ui/window/message_menu.rs:144
 msgid "Copy Address"
 msgstr "Copier l’adresse"
 
@@ -9593,27 +9588,41 @@ msgstr "Votre nouvelle adresse"
 msgid "Address Created"
 msgstr "Adresse créée"
 
-#: app/src/ui/ics_file.rs:46
+#: app/src/ui/ics_file.rs:56
+msgid "The event at line {line} is not written the way calendar files are."
+msgstr ""
+"L’événement de la ligne {line} n’est pas écrit comme le sont les fichiers "
+"d’agenda."
+
+#: app/src/ui/ics_file.rs:59
+msgid "The text is not written the way calendar files are."
+msgstr "Le texte n’est pas écrit comme le sont les fichiers d’agenda."
+
+#: app/src/ui/ics_file.rs:68
 msgid "This file is too large to be a calendar."
 msgstr "Ce fichier est trop volumineux pour être un agenda."
 
-#: app/src/ui/ics_file.rs:54
+#: app/src/ui/ics_file.rs:76
 msgid "Calendar File"
 msgstr "Fichier d’agenda"
 
-#: app/src/ui/ics_file.rs:65
+#: app/src/ui/ics_file.rs:85
+msgid "Could Not Read This Calendar File"
+msgstr "Impossible de lire ce fichier d’agenda"
+
+#: app/src/ui/ics_file.rs:94
 msgid "No Events in This File"
 msgstr "Aucun événement dans ce fichier"
 
-#: app/src/ui/ics_file.rs:66
+#: app/src/ui/ics_file.rs:95
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail n’y a trouvé aucun événement à ajouter."
 
-#: app/src/ui/ics_file.rs:128
+#: app/src/ui/ics_file.rs:157
 msgid "A file has nobody to answer to"
 msgstr "Un fichier n’a personne à qui répondre"
 
-#: app/src/ui/ics_file.rs:168
+#: app/src/ui/ics_file.rs:197
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9623,25 +9632,25 @@ msgstr ""
 "événements. Ajoutez un compte avec un agenda, ou activez-en un dans les "
 "Préférences, sous Agenda, puis rouvrez le fichier."
 
-#: app/src/ui/ics_file.rs:250
+#: app/src/ui/ics_file.rs:279
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "Rien ne peut être ajouté depuis ce fichier, car ses événements n’ont pas "
 "d’heure de début"
 
-#: app/src/ui/ics_file.rs:256
+#: app/src/ui/ics_file.rs:285
 msgid "Some events were left out, since they have no start time"
 msgstr ""
 "Certains événements ont été ignorés, car ils n’ont pas d’heure de début"
 
-#: app/src/ui/ics_file.rs:266
+#: app/src/ui/ics_file.rs:295
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Penguin Mail n’a pas l’autorisation d’utiliser cet agenda. Autorisez-le dans "
 "les Préférences."
 
-#: app/src/ui/ics_file.rs:269 app/src/ui/window/cards.rs:369
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:189
 msgid "Could not add to your calendar: {reason}"
 msgstr "Impossible d’ajouter à votre agenda : {reason}"
 
@@ -9670,7 +9679,7 @@ msgid "More Answers"
 msgstr "Autres réponses"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:285
+#: app/src/ui/window/cards.rs:139
 msgid "Add to Calendar"
 msgstr "Ajouter à l’agenda"
 
@@ -9707,11 +9716,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} événement ajouté à votre agenda"
 msgstr[1] "{count} événements ajoutés à votre agenda"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:356
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:176
 msgid "Added to {calendar}"
 msgstr "Ajouté à {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:358
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:178
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} événement ajouté à {calendar}"
@@ -12544,31 +12553,31 @@ msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4509
+#: app/src/ui/window.rs:4465
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4625
+#: app/src/ui/window.rs:4581
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4766
+#: app/src/ui/window.rs:4722
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4768 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4724 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:4832
+#: app/src/ui/window.rs:4788
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:4858
+#: app/src/ui/window.rs:4814
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:4860
+#: app/src/ui/window.rs:4816
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12646,31 +12655,27 @@ msgstr "Ouvrir"
 msgid "Open in Another Program"
 msgstr "Ouvrir avec un autre programme"
 
-#: app/src/ui/window/cards.rs:320
+#: app/src/ui/window/cards.rs:166
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Rien ne peut être ajouté, car il n’y a pas d’heure de début"
 
-#: app/src/ui/window/cards.rs:355
-msgid "Updated {calendar}"
-msgstr "{calendar} mis à jour"
-
-#: app/src/ui/window/cards.rs:379
+#: app/src/ui/window/cards.rs:199
 msgid "Could not save the invitation: {reason}"
 msgstr "Impossible d’enregistrer l’invitation : {reason}"
 
-#: app/src/ui/window/cards.rs:388
+#: app/src/ui/window/cards.rs:208
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Aucune application de ce bureau n’ouvre les invitations : {reason}"
 
-#: app/src/ui/window/cards.rs:429
+#: app/src/ui/window/cards.rs:249
 msgid "This boarding pass cannot be shown"
 msgstr "Cette carte d’embarquement ne peut pas être affichée"
 
-#: app/src/ui/window/cards.rs:432
+#: app/src/ui/window/cards.rs:252
 msgid "Boarding Pass"
 msgstr "Carte d’embarquement"
 
-#: app/src/ui/window/cards.rs:480
+#: app/src/ui/window/cards.rs:300
 msgid "Boarding pass code for {flight}"
 msgstr "Code de la carte d’embarquement pour {flight}"
 
@@ -12952,7 +12957,7 @@ msgstr "Répondu par courriel à {organizer}"
 msgid "Replied by email"
 msgstr "Répondu par courriel"
 
-#: app/src/ui/window/link_menu.rs:48
+#: app/src/ui/window/link_menu.rs:44
 msgid "Copy Link Without Trackers"
 msgstr "Copier le lien sans traceurs"
 
@@ -13622,7 +13627,7 @@ msgstr "Vérifier le stockage"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Masquer l’alerte d’espace jusqu’au prochain lancement"
 
-#: app/src/ui/window/thread.rs:708
+#: app/src/ui/window/thread.rs:707
 msgid "The account is not connected yet."
 msgstr "Le compte n’est pas encore connecté."
 
@@ -14311,501 +14316,493 @@ msgstr[1] "{named}, et {count} autres"
 msgid "me"
 msgstr "moi"
 
-#: client/src/render/cards.rs:185
+#: client/src/render/cards.rs:167
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: client/src/render/cards.rs:186
+#: client/src/render/cards.rs:168
 msgid "{hours} h"
 msgstr "{hours} h"
 
-#: client/src/render/cards.rs:188
+#: client/src/render/cards.rs:170
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
-#: client/src/render/cards.rs:394
+#: client/src/render/cards.rs:376
 msgid "Open Map"
 msgstr "Ouvrir le plan"
 
-#: client/src/render/cards.rs:429
-msgid "Update Calendar"
-msgstr "Mettre à jour l’agenda"
-
-#: client/src/render/cards.rs:485 client/src/render/cards.rs:859
+#: client/src/render/cards.rs:448 client/src/render/cards.rs:827
 msgid "was {value}"
 msgstr "était {value}"
 
-#: client/src/render/cards.rs:544
+#: client/src/render/cards.rs:507
 msgid "{city} time"
 msgstr "Heure de {city}"
 
-#: client/src/render/cards.rs:545
+#: client/src/render/cards.rs:508
 msgid "{code} time"
 msgstr "Heure de {code}"
 
-#: client/src/render/cards.rs:571 client/src/render/cards.rs:1277
+#: client/src/render/cards.rs:534 client/src/render/cards.rs:1237
 msgid "Direct"
 msgstr "Direct"
 
-#: client/src/render/cards.rs:593
+#: client/src/render/cards.rs:556
 msgid "Confirmed"
 msgstr "Confirmée"
 
-#: client/src/render/cards.rs:594
+#: client/src/render/cards.rs:557
 msgid "Pending"
 msgstr "En attente"
 
-#: client/src/render/cards.rs:607
+#: client/src/render/cards.rs:570
 msgid "Cancelled on {date}."
 msgstr "Annulée le {date}."
 
-#: client/src/render/cards.rs:625
+#: client/src/render/cards.rs:588
 msgid "Changed on {date}"
 msgstr "Modifiée le {date}"
 
-#: client/src/render/cards.rs:640 client/src/render/cards.rs:641
+#: client/src/render/cards.rs:603 client/src/render/cards.rs:604
 msgid "Hotel booking"
 msgstr "Réservation d’hôtel"
 
-#: client/src/render/cards.rs:655
+#: client/src/render/cards.rs:618
 msgid "The nights below are free again."
 msgstr "Les nuits ci-dessous sont de nouveau libres."
 
-#: client/src/render/cards.rs:697
+#: client/src/render/cards.rs:660
 msgid "Check-in"
 msgstr "Arrivée"
 
-#: client/src/render/cards.rs:699
+#: client/src/render/cards.rs:662
 msgid "from {time}"
 msgstr "à partir de {time}"
 
-#: client/src/render/cards.rs:709
+#: client/src/render/cards.rs:672
 msgid "Check-out"
 msgstr "Départ"
 
-#: client/src/render/cards.rs:711
+#: client/src/render/cards.rs:674
 msgid "until {time}"
 msgstr "jusqu’à {time}"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1606
 msgid "Confirmation"
 msgstr "Confirmation"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1606
 msgid "Copy confirmation number"
 msgstr "Copier le numéro de confirmation"
 
-#: client/src/render/cards.rs:737
+#: client/src/render/cards.rs:700
 msgid "Room"
 msgstr "Chambre"
 
-#: client/src/render/cards.rs:746 client/src/render/cards.rs:1516
-#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1711
+#: client/src/render/cards.rs:714 client/src/render/cards.rs:1486
+#: client/src/render/cards.rs:1628 client/src/render/cards.rs:1696
 msgid "Directions"
 msgstr "Itinéraire"
 
-#: client/src/render/cards.rs:753 client/src/render/cards.rs:1438
-#: client/src/render/cards.rs:1522 client/src/render/cards.rs:1655
+#: client/src/render/cards.rs:721 client/src/render/cards.rs:1403
+#: client/src/render/cards.rs:1492 client/src/render/cards.rs:1635
 msgid "Manage Booking"
 msgstr "Gérer la réservation"
 
-#: client/src/render/cards.rs:784
+#: client/src/render/cards.rs:752
 msgid "Trip"
 msgstr "Voyage"
 
-#: client/src/render/cards.rs:792 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1579
+#: client/src/render/cards.rs:760 client/src/render/cards.rs:862
+#: client/src/render/cards.rs:1549
 msgid "Booking"
 msgstr "Réservation"
 
-#: client/src/render/cards.rs:794 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1579
+#: client/src/render/cards.rs:762 client/src/render/cards.rs:862
+#: client/src/render/cards.rs:1549
 msgid "Copy booking code"
 msgstr "Copier le code de réservation"
 
-#: client/src/render/cards.rs:831
+#: client/src/render/cards.rs:799
 msgid "Outbound"
 msgstr "Aller"
 
-#: client/src/render/cards.rs:833
+#: client/src/render/cards.rs:801
 msgid "Return"
 msgstr "Retour"
 
-#: client/src/render/cards.rs:836
+#: client/src/render/cards.rs:804
 msgid "Flight {number}"
 msgstr "Vol {number}"
 
-#: client/src/render/cards.rs:850
+#: client/src/render/cards.rs:818
 msgid "Terminal {terminal}"
 msgstr "Terminal {terminal}"
 
-#: client/src/render/cards.rs:853
+#: client/src/render/cards.rs:821
 msgid "Gate {gate}"
 msgstr "Porte {gate}"
 
-#: client/src/render/cards.rs:867 client/src/render/cards.rs:1362
+#: client/src/render/cards.rs:835 client/src/render/cards.rs:1322
 msgid "Seat {seat}"
 msgstr "Siège {seat}"
 
-#: client/src/render/cards.rs:881
+#: client/src/render/cards.rs:849
 msgid "Terminal"
 msgstr "Terminal"
 
-#: client/src/render/cards.rs:884
+#: client/src/render/cards.rs:852
 msgid "Gate"
 msgstr "Porte"
 
-#: client/src/render/cards.rs:889 client/src/render/cards.rs:1421
+#: client/src/render/cards.rs:857 client/src/render/cards.rs:1381
 msgid "Seat"
 msgstr "Siège"
 
-#: client/src/render/cards.rs:906
+#: client/src/render/cards.rs:874
 msgid "Check In"
 msgstr "S’enregistrer"
 
-#: client/src/render/cards.rs:961
+#: client/src/render/cards.rs:921
 msgid "Adds both flights"
 msgstr "Ajoute les deux vols"
 
-#: client/src/render/cards.rs:965
+#: client/src/render/cards.rs:925
 msgid "Check-in is open"
 msgstr "L’enregistrement est ouvert"
 
-#: client/src/render/cards.rs:971
+#: client/src/render/cards.rs:931
 msgid "Check-in opens by {when}"
 msgstr "Enregistrement ouvert au plus tard {when}"
 
-#: client/src/render/cards.rs:994
+#: client/src/render/cards.rs:954
 msgid "Ordered"
 msgstr "Commandé"
 
-#: client/src/render/cards.rs:995
+#: client/src/render/cards.rs:955
 msgid "Shipped"
 msgstr "Expédiée"
 
-#: client/src/render/cards.rs:996
+#: client/src/render/cards.rs:956
 msgid "Out for delivery"
 msgstr "En cours de livraison"
 
-#: client/src/render/cards.rs:997
+#: client/src/render/cards.rs:957
 msgid "Ready for pickup"
 msgstr "Prête au retrait"
 
-#: client/src/render/cards.rs:1010
+#: client/src/render/cards.rs:970
 msgid "Today, {time}"
 msgstr "Aujourd’hui, {time}"
 
-#: client/src/render/cards.rs:1122
+#: client/src/render/cards.rs:1082
 msgid "Placed {date}"
 msgstr "Passée le {date}"
 
-#: client/src/render/cards.rs:1175
+#: client/src/render/cards.rs:1135
 msgid "Qty {count}"
 msgstr "Qté {count}"
 
-#: client/src/render/cards.rs:1220
+#: client/src/render/cards.rs:1180
 msgid "Track Parcel"
 msgstr "Suivre le colis"
 
-#: client/src/render/cards.rs:1226
+#: client/src/render/cards.rs:1186
 msgid "View Order"
 msgstr "Voir la commande"
 
-#: client/src/render/cards.rs:1257
+#: client/src/render/cards.rs:1217
 msgid "Platform {platform}"
 msgstr "Voie {platform}"
 
-#: client/src/render/cards.rs:1340 client/src/render/cards.rs:1424
+#: client/src/render/cards.rs:1300 client/src/render/cards.rs:1384
 msgid "Copy ticket code"
 msgstr "Copier le code du billet"
 
-#: client/src/render/cards.rs:1353
+#: client/src/render/cards.rs:1313
 msgid "Leg {number}"
 msgstr "Trajet {number}"
 
-#: client/src/render/cards.rs:1359
+#: client/src/render/cards.rs:1319
 msgid "Coach {coach}"
 msgstr "Voiture {coach}"
 
-#: client/src/render/cards.rs:1378
+#: client/src/render/cards.rs:1338
 msgid "Change at {station}"
 msgstr "Correspondance à {station}"
 
-#: client/src/render/cards.rs:1384
+#: client/src/render/cards.rs:1344
 msgid "platform {from} to {to}"
 msgstr "voie {from} à {to}"
 
-#: client/src/render/cards.rs:1418
+#: client/src/render/cards.rs:1378
 msgid "Coach"
 msgstr "Voiture"
 
-#: client/src/render/cards.rs:1442
+#: client/src/render/cards.rs:1407
 msgid "Adds both trains"
 msgstr "Ajoute les deux trains"
 
-#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1574
+#: client/src/render/cards.rs:1450 client/src/render/cards.rs:1544
 msgid "Pick-up"
 msgstr "Prise en charge"
 
-#: client/src/render/cards.rs:1488
+#: client/src/render/cards.rs:1453
 msgid "From {time}"
 msgstr "À partir de {time}"
 
-#: client/src/render/cards.rs:1498
+#: client/src/render/cards.rs:1463
 msgid "Drop-off"
 msgstr "Retour"
 
-#: client/src/render/cards.rs:1501
+#: client/src/render/cards.rs:1466
 msgid "By {time}"
 msgstr "Avant {time}"
 
-#: client/src/render/cards.rs:1507
+#: client/src/render/cards.rs:1472
 msgid "Copy reservation code"
 msgstr "Copier le code de réservation"
 
-#: client/src/render/cards.rs:1507
+#: client/src/render/cards.rs:1472
 msgid "Reservation"
 msgstr "Réservation"
 
-#: client/src/render/cards.rs:1510
+#: client/src/render/cards.rs:1475
 msgid "Car"
 msgstr "Véhicule"
 
-#: client/src/render/cards.rs:1542
+#: client/src/render/cards.rs:1512
 msgid "Booked"
 msgstr "Réservée"
 
-#: client/src/render/cards.rs:1587
+#: client/src/render/cards.rs:1562
 msgid "The drop-off time is an estimate"
 msgstr "L’heure d’arrivée n’est qu’une estimation"
 
-#: client/src/render/cards.rs:1615 client/src/render/cards.rs:1753
-#: client/src/render/cards.rs:2059
+#: client/src/render/cards.rs:1590 client/src/render/cards.rs:1738
+#: client/src/render/cards.rs:2044
 msgid "Time"
 msgstr "Heure"
 
-#: client/src/render/cards.rs:1619
+#: client/src/render/cards.rs:1594
 msgid "Party"
 msgstr "Convives"
 
-#: client/src/render/cards.rs:1686 client/src/render/cards.rs:1719
+#: client/src/render/cards.rs:1666 client/src/render/cards.rs:1704
 msgid "Tickets"
 msgstr "Billets"
 
-#: client/src/render/cards.rs:1695
+#: client/src/render/cards.rs:1675
 msgid "Section"
 msgstr "Zone"
 
-#: client/src/render/cards.rs:1698
+#: client/src/render/cards.rs:1678
 msgid "Row"
 msgstr "Rang"
 
-#: client/src/render/cards.rs:1701
+#: client/src/render/cards.rs:1681
 msgid "Seats"
 msgstr "Places"
 
-#: client/src/render/cards.rs:1704
+#: client/src/render/cards.rs:1684
 msgid "Copy order number"
 msgstr "Copier le numéro de commande"
 
-#: client/src/render/cards.rs:1754
+#: client/src/render/cards.rs:1739
 msgid "With"
 msgstr "Avec"
 
-#: client/src/render/cards.rs:1763
+#: client/src/render/cards.rs:1748
 msgid "Copy reference"
 msgstr "Copier la référence"
 
-#: client/src/render/cards.rs:1763
+#: client/src/render/cards.rs:1748
 msgid "Reference"
 msgstr "Référence"
 
-#: client/src/render/cards.rs:1785
+#: client/src/render/cards.rs:1770
 msgid "Due today"
 msgstr "À régler aujourd’hui"
 
-#: client/src/render/cards.rs:1790
+#: client/src/render/cards.rs:1775
 msgid "Overdue"
 msgstr "En retard"
 
-#: client/src/render/cards.rs:1795
+#: client/src/render/cards.rs:1780
 msgid "Invoice {number}"
 msgstr "Facture {number}"
 
-#: client/src/render/cards.rs:1796 client/src/render/cards.rs:1830
+#: client/src/render/cards.rs:1781 client/src/render/cards.rs:1815
 msgid "Invoice"
 msgstr "Facture"
 
-#: client/src/render/cards.rs:1807
+#: client/src/render/cards.rs:1792
 msgid "Paid."
 msgstr "Payée."
 
-#: client/src/render/cards.rs:1808
+#: client/src/render/cards.rs:1793
 msgid "Nothing left to do."
 msgstr "Plus rien à faire."
 
-#: client/src/render/cards.rs:1812
+#: client/src/render/cards.rs:1797
 msgid "Amount"
 msgstr "Montant"
 
-#: client/src/render/cards.rs:1819
+#: client/src/render/cards.rs:1804
 msgid "Paid by"
 msgstr "Payée le"
 
-#: client/src/render/cards.rs:1821
+#: client/src/render/cards.rs:1806
 msgid "Due"
 msgstr "Échéance"
 
-#: client/src/render/cards.rs:1830
+#: client/src/render/cards.rs:1815
 msgid "Copy invoice number"
 msgstr "Copier le numéro de facture"
 
-#: client/src/render/cards.rs:1836
+#: client/src/render/cards.rs:1821
 msgid "Pay"
 msgstr "Payer"
 
-#: client/src/render/cards.rs:1881
+#: client/src/render/cards.rs:1866
 msgid "Subscription · Free trial"
 msgstr "Abonnement · Essai gratuit"
 
-#: client/src/render/cards.rs:1892
+#: client/src/render/cards.rs:1877
 msgid "Cancel before {date}"
 msgstr "Annulez avant le {date}"
 
-#: client/src/render/cards.rs:1893
+#: client/src/render/cards.rs:1878
 msgid "to avoid the first charge."
 msgstr "pour éviter le premier prélèvement."
 
-#: client/src/render/cards.rs:1900
+#: client/src/render/cards.rs:1885
 msgid "After the trial"
 msgstr "Après l’essai"
 
-#: client/src/render/cards.rs:1902
+#: client/src/render/cards.rs:1887
 msgid "Price"
 msgstr "Prix"
 
-#: client/src/render/cards.rs:1911
+#: client/src/render/cards.rs:1896
 msgid "Trial ends"
 msgstr "Fin de l’essai"
 
-#: client/src/render/cards.rs:1913
+#: client/src/render/cards.rs:1898
 msgid "Renews"
 msgstr "Renouvellement"
 
-#: client/src/render/cards.rs:1923
+#: client/src/render/cards.rs:1908
 msgid "Manage Subscription"
 msgstr "Gérer l’abonnement"
 
-#: client/src/render/cards.rs:1951 client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:1936 client/src/render/cards.rs:2098
 msgid "Expired"
 msgstr "Expiré"
 
-#: client/src/render/cards.rs:1955
+#: client/src/render/cards.rs:1940
 msgid "Valid for {minutes} min"
 msgstr "Valable {minutes} min"
 
-#: client/src/render/cards.rs:1975
+#: client/src/render/cards.rs:1960
 msgid "Expired at {time}."
 msgstr "Expiré à {time}."
 
-#: client/src/render/cards.rs:1977
+#: client/src/render/cards.rs:1962
 msgid "Ask {service} for a new code."
 msgstr "Demandez un nouveau code à {service}."
 
-#: client/src/render/cards.rs:1989
+#: client/src/render/cards.rs:1974
 msgid "Expired at {time}"
 msgstr "Expiré à {time}"
 
-#: client/src/render/cards.rs:1991
+#: client/src/render/cards.rs:1976
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Expire à {time}, dans {minutes} min"
 
-#: client/src/render/cards.rs:2003
+#: client/src/render/cards.rs:1988
 msgid "Your code"
 msgstr "Votre code"
 
-#: client/src/render/cards.rs:2015 client/src/render/cards.rs:2047
-#: client/src/render/cards.rs:2123
+#: client/src/render/cards.rs:2000 client/src/render/cards.rs:2032
+#: client/src/render/cards.rs:2108
 msgid "Signed by {domain}"
 msgstr "Signé par {domain}"
 
-#: client/src/render/cards.rs:2049
+#: client/src/render/cards.rs:2034
 msgid "New device"
 msgstr "Nouvel appareil"
 
-#: client/src/render/cards.rs:2053
+#: client/src/render/cards.rs:2038
 msgid "Device"
 msgstr "Appareil"
 
-#: client/src/render/cards.rs:2065
+#: client/src/render/cards.rs:2050
 msgid "Secure Account"
 msgstr "Sécuriser le compte"
 
-#: client/src/render/cards.rs:2072
+#: client/src/render/cards.rs:2057
 msgid "It Was Me"
 msgstr "C’était moi"
 
-#: client/src/render/cards.rs:2081
+#: client/src/render/cards.rs:2066
 msgid "It Was Me hides this card."
 msgstr "« C’était moi » masque cette carte."
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2074
 msgid "Reset your password"
 msgstr "Réinitialisez votre mot de passe"
 
-#: client/src/render/cards.rs:2090
+#: client/src/render/cards.rs:2075
 msgid "Reset Password"
 msgstr "Réinitialiser le mot de passe"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2079
 msgid "Confirm your address"
 msgstr "Confirmez votre adresse"
 
-#: client/src/render/cards.rs:2095
+#: client/src/render/cards.rs:2080
 msgid "Confirm Address"
 msgstr "Confirmer l’adresse"
 
-#: client/src/render/cards.rs:2098
+#: client/src/render/cards.rs:2083
 msgid "Sign in with a link"
 msgstr "Se connecter avec un lien"
 
-#: client/src/render/cards.rs:2114
+#: client/src/render/cards.rs:2099
 msgid "Link valid"
 msgstr "Lien valide"
 
-#: client/src/render/cards.rs:2128
+#: client/src/render/cards.rs:2113
 msgid "Link stops working"
 msgstr "Le lien cesse de fonctionner"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2117
 msgid "Opens {domain}"
 msgstr "Ouvre {domain}"
 
-#: client/src/render/cards.rs:2133
+#: client/src/render/cards.rs:2118
 msgid "Ignore this mail if it was not you."
 msgstr "Ignorez ce message si ce n’était pas vous."
 
-#: client/src/render/cards.rs:2152
+#: client/src/render/cards.rs:2137
 msgid "Urgent"
 msgstr "Urgent"
 
-#: client/src/render/cards.rs:2154
+#: client/src/render/cards.rs:2139
 msgid "Urgent mail."
 msgstr "Message urgent."
 
-#: client/src/render/cards.rs:2158
+#: client/src/render/cards.rs:2143
 msgid "Due by"
 msgstr "À régler avant le"
 
-#: client/src/render/cards.rs:2167
+#: client/src/render/cards.rs:2152
 msgid "From today"
 msgstr "À partir d’aujourd’hui"
 
-#: client/src/render/cards.rs:2212
-msgid "Remove from Calendar"
-msgstr "Retirer de l’agenda"
-
-#: client/src/render/cards.rs:2227
+#: client/src/render/cards.rs:2204
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14813,7 +14810,7 @@ msgstr ""
 "Penguin Mail n’a pas pu confirmer que ce message vient de {domain}, la carte "
 "n’a donc aucun lien."
 
-#: client/src/render/cards.rs:2247
+#: client/src/render/cards.rs:2224
 msgid "Cancelled, {card}"
 msgstr "Annulée, {card}"
 
@@ -14857,19 +14854,19 @@ msgstr "Supprimé par {who} sans avoir été lu"
 msgid "%-d %B %Y"
 msgstr "%-d %B %Y"
 
-#: domain/src/booking/calendar.rs:52
+#: domain/src/booking/calendar.rs:50
 msgid "Reference {code}"
 msgstr "Référence {code}"
 
-#: domain/src/booking/calendar.rs:80
+#: domain/src/booking/calendar.rs:77
 msgid "Stay at {name}"
 msgstr "Séjour à {name}"
 
-#: domain/src/booking/calendar.rs:147
+#: domain/src/booking/calendar.rs:144
 msgid "Car: {company}"
 msgstr "Voiture de location : {company}"
 
-#: domain/src/booking/calendar.rs:154
+#: domain/src/booking/calendar.rs:151
 msgid "Ride: {service}"
 msgstr "Course : {service}"
 
@@ -15213,7 +15210,7 @@ msgstr[1] "{count} secondes"
 msgid "a minute"
 msgstr "une minute"
 
-#: sync/src/actions.rs:136 sync/src/actions.rs:915 sync/src/actions.rs:1022
+#: sync/src/actions.rs:136 sync/src/actions.rs:916 sync/src/actions.rs:1023
 msgid "Change labels"
 msgstr "Modifier les étiquettes"
 
@@ -15221,17 +15218,17 @@ msgstr "Modifier les étiquettes"
 msgid "Move to {mailbox}"
 msgstr "Déplacer vers {mailbox}"
 
-#: sync/src/actions.rs:472
+#: sync/src/actions.rs:473
 msgid "Delete Forever failed: {reason}"
 msgstr "Échec de la suppression définitive : {reason}"
 
-#: sync/src/actions.rs:776 sync/src/actions.rs:906
+#: sync/src/actions.rs:777 sync/src/actions.rs:907
 msgid "This mail has moved since, so Undo left it where it is."
 msgstr ""
 "Ce courrier a été déplacé depuis, l’annulation l’a donc laissé où il est."
 
-#: sync/src/actions.rs:846 sync/src/actions.rs:873 sync/src/actions.rs:1029
-#: sync/src/actions/carry.rs:287
+#: sync/src/actions.rs:847 sync/src/actions.rs:874 sync/src/actions.rs:1030
+#: sync/src/actions/carry.rs:288
 msgid "Could not undo: {reason}"
 msgstr "Annulation impossible : {reason}"
 
@@ -15253,16 +15250,16 @@ msgstr "Le serveur n’a pas envoyé le message."
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "Déplacé vers {mailbox}, mais une copie est restée : {reason}"
 
-#: sync/src/actions/carry.rs:294
+#: sync/src/actions/carry.rs:297
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr ""
 "L’un des comptes n’existe plus, ce courrier est donc resté où il était."
 
-#: sync/src/actions/carry.rs:353
+#: sync/src/actions/carry.rs:357
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "Rien n’a été récupéré : la copie dans {mailbox} a changé de place"
 
-#: sync/src/actions/carry.rs:373
+#: sync/src/actions/carry.rs:377
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr ""
@@ -15805,35 +15802,35 @@ msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr ""
 "Cette règle est en lecture seule, Penguin Mail la laisse donc telle quelle."
 
-#: sync/src/services/microsoft/calendar.rs:444
+#: sync/src/services/microsoft/calendar.rs:441
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook ne peut pas répéter un événement de cette manière."
 
-#: sync/src/services/microsoft/calendar.rs:849
+#: sync/src/services/microsoft/calendar.rs:846
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook ne peut pas joindre de fichier à un événement."
 
-#: sync/src/services/microsoft/calendar.rs:854
+#: sync/src/services/microsoft/calendar.rs:851
 msgid "Outlook has no files to share."
 msgstr "Outlook n’a pas de fichiers à partager."
 
-#: sync/src/services/microsoft/calendar.rs:864
+#: sync/src/services/microsoft/calendar.rs:861
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook ne peut pas déplacer un événement vers un autre agenda."
 
-#: sync/src/services/microsoft/calendar.rs:922
+#: sync/src/services/microsoft/calendar.rs:919
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook ne peut pas retirer un agenda de la liste."
 
-#: sync/src/services/microsoft/calendar.rs:927
+#: sync/src/services/microsoft/calendar.rs:924
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook ne peut pas masquer un agenda sur tous vos appareils."
 
-#: sync/src/services/microsoft/calendar.rs:932
+#: sync/src/services/microsoft/calendar.rs:929
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook ne peut pas s’abonner à un agenda par son adresse."
 
-#: sync/src/services/microsoft/calendar.rs:936
+#: sync/src/services/microsoft/calendar.rs:933
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook n’a pas d’autres agendas à ajouter."
 
