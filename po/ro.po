@@ -4992,7 +4992,7 @@ msgstr "Penguin Mail nu mai așteaptă după cinci minute."
 msgid "Open Page Again"
 msgstr "Deschide din nou pagina"
 
-#: app/src/ui/add_account.rs:931 app/src/ui/window/link_menu.rs:41
+#: app/src/ui/add_account.rs:931 app/src/ui/window/link_menu.rs:45
 msgid "Copy Link"
 msgstr "Copiază legătura"
 
@@ -5013,7 +5013,7 @@ msgstr "Copiază legătura"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:142 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:288 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5399,7 +5399,7 @@ msgstr "Detașează"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:255
+#: app/src/ui/window.rs:4883 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "Închide"
 
@@ -5715,7 +5715,7 @@ msgid "Save"
 msgstr "Salvează"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:143
+#: app/src/ui/window/cards.rs:289
 msgid "Add"
 msgstr "Adaugă"
 
@@ -6550,7 +6550,7 @@ msgstr "Culoarea calendarului"
 msgid "Add Google Meet"
 msgstr "Adaugă Google Meet"
 
-#: app/src/ui/calendar/editor.rs:2152 app/src/ui/calendar/mod.rs:2449
+#: app/src/ui/calendar/editor.rs:2152 app/src/ui/calendar/mod.rs:2550
 #: app/src/ui/calendar/quick.rs:55
 msgid "Event"
 msgstr "Eveniment"
@@ -6927,7 +6927,7 @@ msgstr ""
 "Va dispărea din lista de calendare din Google Calendar pe toate "
 "dispozitivele. Vă puteți abona din nou mai târziu."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2253
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2265
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Dezabonare"
@@ -7001,102 +7001,109 @@ msgstr "Adaugă sărbătorile din {region}"
 msgid "Could not add the holidays: {reason}"
 msgstr "Nu s-au putut adăuga sărbătorile: {reason}"
 
-#: app/src/ui/calendar/mod.rs:341 app/src/ui/calendar/mod.rs:361
+#: app/src/ui/calendar/mod.rs:347 app/src/ui/calendar/mod.rs:367
 msgid "View"
 msgstr "Vizualizare"
 
-#: app/src/ui/calendar/mod.rs:376 app/src/ui/calendar/mod.rs:384
-#: app/src/ui/calendar/mod.rs:2434
+#: app/src/ui/calendar/mod.rs:382 app/src/ui/calendar/mod.rs:390
+#: app/src/ui/calendar/mod.rs:2535
 msgid "New Event (N)"
 msgstr "Eveniment nou (N)"
 
-#: app/src/ui/calendar/mod.rs:381
+#: app/src/ui/calendar/mod.rs:387
 msgid "New Focus Time or Out of Office"
 msgstr "Timp de concentrare sau absență nouă"
 
-#: app/src/ui/calendar/mod.rs:390 app/src/ui/calendar/mod.rs:392
+#: app/src/ui/calendar/mod.rs:396 app/src/ui/calendar/mod.rs:398
 msgid "Search the Calendar (Ctrl+F)"
 msgstr "Caută în calendar (Ctrl+F)"
 
-#: app/src/ui/calendar/mod.rs:395 app/src/ui/calendar/mod.rs:398
+#: app/src/ui/calendar/mod.rs:401 app/src/ui/calendar/mod.rs:404
 msgid "Show Calendars"
 msgstr "Afișează calendarele"
 
-#: app/src/ui/calendar/mod.rs:404 app/src/ui/calendar/mod.rs:408
+#: app/src/ui/calendar/mod.rs:410 app/src/ui/calendar/mod.rs:414
 #: app/src/ui/conversation.rs:664 app/src/ui/conversation.rs:668
 msgid "Assistant (Ctrl+J)"
 msgstr "Asistent (Ctrl+J)"
 
-#: app/src/ui/calendar/mod.rs:441 app/src/ui/calendar/mod.rs:443
+#: app/src/ui/calendar/mod.rs:447 app/src/ui/calendar/mod.rs:449
 msgid "Search the Calendar"
 msgstr "Caută în calendar"
 
-#: app/src/ui/calendar/mod.rs:510 app/src/ui/calendar/ports.rs:513
+#: app/src/ui/calendar/mod.rs:516 app/src/ui/calendar/ports.rs:513
 msgid "Loading older events"
 msgstr "Se încarcă evenimentele mai vechi"
 
-#: app/src/ui/calendar/mod.rs:947 app/src/ui/window/shortcuts.rs:670
+#: app/src/ui/calendar/mod.rs:955 app/src/ui/window/shortcuts.rs:670
 msgid "Go to date"
 msgstr "Mergi la dată"
 
-#: app/src/ui/calendar/mod.rs:1389
+#: app/src/ui/calendar/mod.rs:1397
 msgid "Moved “{title}”"
 msgstr "„{title}” a fost mutat"
 
-#: app/src/ui/calendar/mod.rs:1390
+#: app/src/ui/calendar/mod.rs:1398
 msgid "Could not move the event: {reason}"
 msgstr "Nu s-a putut muta evenimentul: {reason}"
 
-#: app/src/ui/calendar/mod.rs:1521
+#: app/src/ui/calendar/mod.rs:1529
 msgid "All-day events"
 msgstr "Evenimente de o zi întreagă"
 
-#: app/src/ui/calendar/mod.rs:1523
+#: app/src/ui/calendar/mod.rs:1531
 msgid "All-day"
 msgstr "Toată ziua"
 
-#: app/src/ui/calendar/mod.rs:1828 app/src/ui/calendar/mod.rs:3125
+#: app/src/ui/calendar/mod.rs:1836 app/src/ui/calendar/mod.rs:3226
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1509
 #: app/src/ui/preferences.rs:1697
 msgid "%a"
 msgstr "%a"
 
-#: app/src/ui/calendar/mod.rs:2151
+#: app/src/ui/calendar/mod.rs:2164
 msgid "Removed “{title}” from your calendar"
 msgstr "„{title}” a fost eliminat din calendarul dumneavoastră"
 
-#: app/src/ui/calendar/mod.rs:2152
+#: app/src/ui/calendar/mod.rs:2165
 msgid "Deleted “{title}”"
 msgstr "„{title}” a fost șters"
 
-#: app/src/ui/calendar/mod.rs:2165
+#: app/src/ui/calendar/mod.rs:2178
 msgid "Could not delete the event: {reason}"
 msgstr "Nu s-a putut șterge evenimentul: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2218 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2229
+msgid "Removed {count} events from your calendar"
+msgid_plural "Removed {count} events from your calendar"
+msgstr[0] "S-a eliminat {count} eveniment din calendar"
+msgstr[1] "S-au eliminat {count} evenimente din calendar"
+msgstr[2] "S-au eliminat {count} de evenimente din calendar"
+
+#: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
 #: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
 #: app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Anulează"
 
-#: app/src/ui/calendar/mod.rs:2375
+#: app/src/ui/calendar/mod.rs:2476
 msgid "Could not send your answer: {reason}"
 msgstr "Nu s-a putut trimite răspunsul: {reason}"
 
-#: app/src/ui/calendar/mod.rs:2438
+#: app/src/ui/calendar/mod.rs:2539
 msgid "None of your calendars take new events"
 msgstr "Niciunul dintre calendarele dumneavoastră nu acceptă evenimente noi"
 
-#: app/src/ui/calendar/mod.rs:2450 app/src/ui/calendar/quick.rs:56
+#: app/src/ui/calendar/mod.rs:2551 app/src/ui/calendar/quick.rs:56
 msgid "Focus Time"
 msgstr "Timp de concentrare"
 
-#: app/src/ui/calendar/mod.rs:2451 app/src/ui/calendar/quick.rs:57
+#: app/src/ui/calendar/mod.rs:2552 app/src/ui/calendar/quick.rs:57
 msgid "Out of Office"
 msgstr "Absent de la birou"
 
-#: app/src/ui/calendar/mod.rs:2820
+#: app/src/ui/calendar/mod.rs:2921
 msgid "Could not save the event: {reason}"
 msgstr "Nu s-a putut salva evenimentul: {reason}"
 
@@ -7584,7 +7591,7 @@ msgstr "Criptează"
 msgid "Request Read Receipt"
 msgstr "Cere confirmare de citire"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1906
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1918
 msgid "Choose a Time…"
 msgstr "Alegeți o oră…"
 
@@ -9020,7 +9027,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Marchează ca necitit (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:625 app/src/ui/conversation.rs:629
-#: app/src/ui/conversation.rs:1952
+#: app/src/ui/conversation.rs:1964
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Marchează cu steguleț (Ctrl+Shift+L)"
 
@@ -9145,35 +9152,35 @@ msgstr[0] "{count} mesaj selectat"
 msgstr[1] "{count} mesaje selectate"
 msgstr[2] "{count} de mesaje selectate"
 
-#: app/src/ui/conversation.rs:1951
+#: app/src/ui/conversation.rs:1963
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Elimină stegulețul (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1964
+#: app/src/ui/conversation.rs:1976
 msgid "Mark as Read (U)"
 msgstr "Marchează ca citit (U)"
 
-#: app/src/ui/conversation.rs:1965
+#: app/src/ui/conversation.rs:1977
 msgid "Mark as Unread (U)"
 msgstr "Marchează ca necitit (U)"
 
-#: app/src/ui/conversation.rs:2248
+#: app/src/ui/conversation.rs:2260
 msgid "This message is from a mailing list"
 msgstr "Acest mesaj provine de la o listă de discuții"
 
-#: app/src/ui/conversation.rs:2258
+#: app/src/ui/conversation.rs:2270
 msgid "Hide for This Sender"
 msgstr "Ascunde pentru acest expeditor"
 
-#: app/src/ui/conversation.rs:2264
+#: app/src/ui/conversation.rs:2276
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ascunde notificarea listei de discuții pentru acest expeditor"
 
-#: app/src/ui/conversation.rs:2326
+#: app/src/ui/conversation.rs:2338
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2343 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2355 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Elimină stegulețul"
 
@@ -9484,7 +9491,7 @@ msgid "Off: mail goes to the Trash"
 msgstr "Dezactivată: corespondența ajunge în Coșul de gunoi"
 
 #: app/src/ui/hide_my_email.rs:413 app/src/ui/hide_my_email.rs:500
-#: app/src/ui/window/link_menu.rs:39 app/src/ui/window/message_menu.rs:144
+#: app/src/ui/window/link_menu.rs:40 app/src/ui/window/message_menu.rs:144
 msgid "Copy Address"
 msgstr "Copiază adresa"
 
@@ -9674,7 +9681,7 @@ msgstr ""
 "Penguin Mail nu are permisiunea de a folosi acest calendar. Permiteți-o în "
 "Preferințe."
 
-#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:189
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:369
 msgid "Could not add to your calendar: {reason}"
 msgstr "Nu s-a putut adăuga în calendar: {reason}"
 
@@ -9703,7 +9710,7 @@ msgid "More Answers"
 msgstr "Mai multe răspunsuri"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:139
+#: app/src/ui/window/cards.rs:285
 msgid "Add to Calendar"
 msgstr "Adaugă în calendar"
 
@@ -9741,11 +9748,11 @@ msgstr[0] "S-a adăugat {count} eveniment în calendar"
 msgstr[1] "S-au adăugat {count} evenimente în calendar"
 msgstr[2] "S-au adăugat {count} de evenimente în calendar"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:176
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:356
 msgid "Added to {calendar}"
 msgstr "Adăugat în {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:178
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:358
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "S-a adăugat {count} eveniment în {calendar}"
@@ -12605,31 +12612,31 @@ msgid "Add a mail account first"
 msgstr "Adăugați mai întâi un cont de e-mail"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4465
+#: app/src/ui/window.rs:4509
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Calendarul și contactele pentru {account} sunt conectate."
 
-#: app/src/ui/window.rs:4581
+#: app/src/ui/window.rs:4625
 msgid "Open a message from the person first"
 msgstr "Deschideți mai întâi un mesaj de la persoana respectivă"
 
-#: app/src/ui/window.rs:4722
+#: app/src/ui/window.rs:4766
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail afișează noua limbă după o repornire"
 
-#: app/src/ui/window.rs:4724 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4768 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Repornește"
 
-#: app/src/ui/window.rs:4788
+#: app/src/ui/window.rs:4832
 msgid "Show Rules"
 msgstr "Arată regulile"
 
-#: app/src/ui/window.rs:4814
+#: app/src/ui/window.rs:4858
 msgid "Messages That Will Not Download"
 msgstr "Mesaje care nu se descarcă"
 
-#: app/src/ui/window.rs:4816
+#: app/src/ui/window.rs:4860
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12709,27 +12716,31 @@ msgstr "Deschide"
 msgid "Open in Another Program"
 msgstr "Deschide în alt program"
 
-#: app/src/ui/window/cards.rs:166
+#: app/src/ui/window/cards.rs:320
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Nu se poate adăuga nimic, deoarece nu are oră de început"
 
-#: app/src/ui/window/cards.rs:199
+#: app/src/ui/window/cards.rs:355
+msgid "Updated {calendar}"
+msgstr "{calendar} actualizat"
+
+#: app/src/ui/window/cards.rs:379
 msgid "Could not save the invitation: {reason}"
 msgstr "Invitația nu a putut fi salvată: {reason}"
 
-#: app/src/ui/window/cards.rs:208
+#: app/src/ui/window/cards.rs:388
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Nicio aplicație de pe acest desktop nu deschide invitații: {reason}"
 
-#: app/src/ui/window/cards.rs:249
+#: app/src/ui/window/cards.rs:429
 msgid "This boarding pass cannot be shown"
 msgstr "Acest cartonaș de îmbarcare nu poate fi afișat"
 
-#: app/src/ui/window/cards.rs:252
+#: app/src/ui/window/cards.rs:432
 msgid "Boarding Pass"
 msgstr "Cartonaș de îmbarcare"
 
-#: app/src/ui/window/cards.rs:300
+#: app/src/ui/window/cards.rs:480
 msgid "Boarding pass code for {flight}"
 msgstr "Codul cartonașului de îmbarcare pentru {flight}"
 
@@ -13012,7 +13023,7 @@ msgstr "Răspuns trimis prin e-mail către {organizer}"
 msgid "Replied by email"
 msgstr "Răspuns trimis prin e-mail"
 
-#: app/src/ui/window/link_menu.rs:44
+#: app/src/ui/window/link_menu.rs:48
 msgid "Copy Link Without Trackers"
 msgstr "Copiază linkul fără urmăritoare"
 
@@ -13699,7 +13710,7 @@ msgstr "Verifică spațiul de stocare"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Ascunde avertismentul de stocare până la următoarea pornire"
 
-#: app/src/ui/window/thread.rs:707
+#: app/src/ui/window/thread.rs:708
 msgid "The account is not connected yet."
 msgstr "Contul nu este încă conectat."
 
@@ -14403,493 +14414,501 @@ msgstr[2] "{named} și încă {count}"
 msgid "me"
 msgstr "eu"
 
-#: client/src/render/cards.rs:167
+#: client/src/render/cards.rs:185
 msgid "{minutes} min"
 msgstr "{minutes} min"
 
-#: client/src/render/cards.rs:168
+#: client/src/render/cards.rs:186
 msgid "{hours} h"
 msgstr "{hours} h"
 
-#: client/src/render/cards.rs:170
+#: client/src/render/cards.rs:188
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
-#: client/src/render/cards.rs:376
+#: client/src/render/cards.rs:394
 msgid "Open Map"
 msgstr "Deschide harta"
 
-#: client/src/render/cards.rs:448 client/src/render/cards.rs:827
+#: client/src/render/cards.rs:429
+msgid "Update Calendar"
+msgstr "Actualizează calendarul"
+
+#: client/src/render/cards.rs:485 client/src/render/cards.rs:859
 msgid "was {value}"
 msgstr "era {value}"
 
-#: client/src/render/cards.rs:507
+#: client/src/render/cards.rs:544
 msgid "{city} time"
 msgstr "Ora din {city}"
 
-#: client/src/render/cards.rs:508
+#: client/src/render/cards.rs:545
 msgid "{code} time"
 msgstr "Ora din {code}"
 
-#: client/src/render/cards.rs:534 client/src/render/cards.rs:1237
+#: client/src/render/cards.rs:571 client/src/render/cards.rs:1277
 msgid "Direct"
 msgstr "Direct"
 
-#: client/src/render/cards.rs:556
+#: client/src/render/cards.rs:593
 msgid "Confirmed"
 msgstr "Confirmată"
 
-#: client/src/render/cards.rs:557
+#: client/src/render/cards.rs:594
 msgid "Pending"
 msgstr "În așteptare"
 
-#: client/src/render/cards.rs:570
+#: client/src/render/cards.rs:607
 msgid "Cancelled on {date}."
 msgstr "Anulată pe {date}."
 
-#: client/src/render/cards.rs:588
+#: client/src/render/cards.rs:625
 msgid "Changed on {date}"
 msgstr "Modificată pe {date}"
 
-#: client/src/render/cards.rs:603 client/src/render/cards.rs:604
+#: client/src/render/cards.rs:640 client/src/render/cards.rs:641
 msgid "Hotel booking"
 msgstr "Rezervare la hotel"
 
-#: client/src/render/cards.rs:618
+#: client/src/render/cards.rs:655
 msgid "The nights below are free again."
 msgstr "Nopțile de mai jos sunt din nou libere."
 
-#: client/src/render/cards.rs:660
+#: client/src/render/cards.rs:697
 msgid "Check-in"
 msgstr "Check-in"
 
-#: client/src/render/cards.rs:662
+#: client/src/render/cards.rs:699
 msgid "from {time}"
 msgstr "de la {time}"
 
-#: client/src/render/cards.rs:672
+#: client/src/render/cards.rs:709
 msgid "Check-out"
 msgstr "Check-out"
 
-#: client/src/render/cards.rs:674
+#: client/src/render/cards.rs:711
 msgid "until {time}"
 msgstr "până la {time}"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1606
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Confirmation"
 msgstr "Confirmare"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1606
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Copy confirmation number"
 msgstr "Copiază numărul de confirmare"
 
-#: client/src/render/cards.rs:700
+#: client/src/render/cards.rs:737
 msgid "Room"
 msgstr "Cameră"
 
-#: client/src/render/cards.rs:714 client/src/render/cards.rs:1486
-#: client/src/render/cards.rs:1628 client/src/render/cards.rs:1696
+#: client/src/render/cards.rs:746 client/src/render/cards.rs:1516
+#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1711
 msgid "Directions"
 msgstr "Indicații"
 
-#: client/src/render/cards.rs:721 client/src/render/cards.rs:1403
-#: client/src/render/cards.rs:1492 client/src/render/cards.rs:1635
+#: client/src/render/cards.rs:753 client/src/render/cards.rs:1438
+#: client/src/render/cards.rs:1522 client/src/render/cards.rs:1655
 msgid "Manage Booking"
 msgstr "Gestionează rezervarea"
 
-#: client/src/render/cards.rs:752
+#: client/src/render/cards.rs:784
 msgid "Trip"
 msgstr "Călătorie"
 
-#: client/src/render/cards.rs:760 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1549
+#: client/src/render/cards.rs:792 client/src/render/cards.rs:894
+#: client/src/render/cards.rs:1579
 msgid "Booking"
 msgstr "Rezervare"
 
-#: client/src/render/cards.rs:762 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1549
+#: client/src/render/cards.rs:794 client/src/render/cards.rs:894
+#: client/src/render/cards.rs:1579
 msgid "Copy booking code"
 msgstr "Copiază codul rezervării"
 
-#: client/src/render/cards.rs:799
+#: client/src/render/cards.rs:831
 msgid "Outbound"
 msgstr "Dus"
 
-#: client/src/render/cards.rs:801
+#: client/src/render/cards.rs:833
 msgid "Return"
 msgstr "Întors"
 
-#: client/src/render/cards.rs:804
+#: client/src/render/cards.rs:836
 msgid "Flight {number}"
 msgstr "Zbor {number}"
 
-#: client/src/render/cards.rs:818
+#: client/src/render/cards.rs:850
 msgid "Terminal {terminal}"
 msgstr "Terminal {terminal}"
 
-#: client/src/render/cards.rs:821
+#: client/src/render/cards.rs:853
 msgid "Gate {gate}"
 msgstr "Poarta {gate}"
 
-#: client/src/render/cards.rs:835 client/src/render/cards.rs:1322
+#: client/src/render/cards.rs:867 client/src/render/cards.rs:1362
 msgid "Seat {seat}"
 msgstr "Loc {seat}"
 
-#: client/src/render/cards.rs:849
+#: client/src/render/cards.rs:881
 msgid "Terminal"
 msgstr "Terminal"
 
-#: client/src/render/cards.rs:852
+#: client/src/render/cards.rs:884
 msgid "Gate"
 msgstr "Poartă"
 
-#: client/src/render/cards.rs:857 client/src/render/cards.rs:1381
+#: client/src/render/cards.rs:889 client/src/render/cards.rs:1421
 msgid "Seat"
 msgstr "Loc"
 
-#: client/src/render/cards.rs:874
+#: client/src/render/cards.rs:906
 msgid "Check In"
 msgstr "Fă check-in"
 
-#: client/src/render/cards.rs:921
+#: client/src/render/cards.rs:961
 msgid "Adds both flights"
 msgstr "Adaugă ambele zboruri"
 
-#: client/src/render/cards.rs:925
+#: client/src/render/cards.rs:965
 msgid "Check-in is open"
 msgstr "Check-in-ul este deschis"
 
-#: client/src/render/cards.rs:931
+#: client/src/render/cards.rs:971
 msgid "Check-in opens by {when}"
 msgstr "Check-in-ul se deschide cel târziu {when}"
 
-#: client/src/render/cards.rs:954
+#: client/src/render/cards.rs:994
 msgid "Ordered"
 msgstr "Comandată"
 
-#: client/src/render/cards.rs:955
+#: client/src/render/cards.rs:995
 msgid "Shipped"
 msgstr "Expediată"
 
-#: client/src/render/cards.rs:956
+#: client/src/render/cards.rs:996
 msgid "Out for delivery"
 msgstr "În curs de livrare"
 
-#: client/src/render/cards.rs:957
+#: client/src/render/cards.rs:997
 msgid "Ready for pickup"
 msgstr "Gata de ridicare"
 
-#: client/src/render/cards.rs:970
+#: client/src/render/cards.rs:1010
 msgid "Today, {time}"
 msgstr "Azi, {time}"
 
-#: client/src/render/cards.rs:1082
+#: client/src/render/cards.rs:1122
 msgid "Placed {date}"
 msgstr "Plasată pe {date}"
 
-#: client/src/render/cards.rs:1135
+#: client/src/render/cards.rs:1175
 msgid "Qty {count}"
 msgstr "Cant. {count}"
 
-#: client/src/render/cards.rs:1180
+#: client/src/render/cards.rs:1220
 msgid "Track Parcel"
 msgstr "Urmărește coletul"
 
-#: client/src/render/cards.rs:1186
+#: client/src/render/cards.rs:1226
 msgid "View Order"
 msgstr "Vezi comanda"
 
-#: client/src/render/cards.rs:1217
+#: client/src/render/cards.rs:1257
 msgid "Platform {platform}"
 msgstr "Peron {platform}"
 
-#: client/src/render/cards.rs:1300 client/src/render/cards.rs:1384
+#: client/src/render/cards.rs:1340 client/src/render/cards.rs:1424
 msgid "Copy ticket code"
 msgstr "Copiază codul biletului"
 
-#: client/src/render/cards.rs:1313
+#: client/src/render/cards.rs:1353
 msgid "Leg {number}"
 msgstr "Tronson {number}"
 
-#: client/src/render/cards.rs:1319
+#: client/src/render/cards.rs:1359
 msgid "Coach {coach}"
 msgstr "Vagon {coach}"
 
-#: client/src/render/cards.rs:1338
+#: client/src/render/cards.rs:1378
 msgid "Change at {station}"
 msgstr "Schimbare la {station}"
 
-#: client/src/render/cards.rs:1344
+#: client/src/render/cards.rs:1384
 msgid "platform {from} to {to}"
 msgstr "peron {from} spre {to}"
 
-#: client/src/render/cards.rs:1378
+#: client/src/render/cards.rs:1418
 msgid "Coach"
 msgstr "Vagon"
 
-#: client/src/render/cards.rs:1407
+#: client/src/render/cards.rs:1442
 msgid "Adds both trains"
 msgstr "Adaugă ambele trenuri"
 
-#: client/src/render/cards.rs:1450 client/src/render/cards.rs:1544
+#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1574
 msgid "Pick-up"
 msgstr "Ridicare"
 
-#: client/src/render/cards.rs:1453
+#: client/src/render/cards.rs:1488
 msgid "From {time}"
 msgstr "De la {time}"
 
-#: client/src/render/cards.rs:1463
+#: client/src/render/cards.rs:1498
 msgid "Drop-off"
 msgstr "Returnare"
 
-#: client/src/render/cards.rs:1466
+#: client/src/render/cards.rs:1501
 msgid "By {time}"
 msgstr "Până la {time}"
 
-#: client/src/render/cards.rs:1472
+#: client/src/render/cards.rs:1507
 msgid "Copy reservation code"
 msgstr "Copiază codul rezervării"
 
-#: client/src/render/cards.rs:1472
+#: client/src/render/cards.rs:1507
 msgid "Reservation"
 msgstr "Rezervare"
 
-#: client/src/render/cards.rs:1475
+#: client/src/render/cards.rs:1510
 msgid "Car"
 msgstr "Mașină"
 
-#: client/src/render/cards.rs:1512
+#: client/src/render/cards.rs:1542
 msgid "Booked"
 msgstr "Rezervată"
 
-#: client/src/render/cards.rs:1562
+#: client/src/render/cards.rs:1587
 msgid "The drop-off time is an estimate"
 msgstr "Ora de sosire este doar estimată"
 
-#: client/src/render/cards.rs:1590 client/src/render/cards.rs:1738
-#: client/src/render/cards.rs:2044
+#: client/src/render/cards.rs:1615 client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:2059
 msgid "Time"
 msgstr "Ora"
 
-#: client/src/render/cards.rs:1594
+#: client/src/render/cards.rs:1619
 msgid "Party"
 msgstr "Persoane"
 
-#: client/src/render/cards.rs:1666 client/src/render/cards.rs:1704
+#: client/src/render/cards.rs:1686 client/src/render/cards.rs:1719
 msgid "Tickets"
 msgstr "Bilete"
 
-#: client/src/render/cards.rs:1675
+#: client/src/render/cards.rs:1695
 msgid "Section"
 msgstr "Sector"
 
-#: client/src/render/cards.rs:1678
+#: client/src/render/cards.rs:1698
 msgid "Row"
 msgstr "Rând"
 
-#: client/src/render/cards.rs:1681
+#: client/src/render/cards.rs:1701
 msgid "Seats"
 msgstr "Locuri"
 
-#: client/src/render/cards.rs:1684
+#: client/src/render/cards.rs:1704
 msgid "Copy order number"
 msgstr "Copiază numărul comenzii"
 
-#: client/src/render/cards.rs:1739
+#: client/src/render/cards.rs:1754
 msgid "With"
 msgstr "Cu"
 
-#: client/src/render/cards.rs:1748
+#: client/src/render/cards.rs:1763
 msgid "Copy reference"
 msgstr "Copiază referința"
 
-#: client/src/render/cards.rs:1748
+#: client/src/render/cards.rs:1763
 msgid "Reference"
 msgstr "Referință"
 
-#: client/src/render/cards.rs:1770
+#: client/src/render/cards.rs:1785
 msgid "Due today"
 msgstr "Scadentă azi"
 
-#: client/src/render/cards.rs:1775
+#: client/src/render/cards.rs:1790
 msgid "Overdue"
 msgstr "Întârziată"
 
-#: client/src/render/cards.rs:1780
+#: client/src/render/cards.rs:1795
 msgid "Invoice {number}"
 msgstr "Factura {number}"
 
-#: client/src/render/cards.rs:1781 client/src/render/cards.rs:1815
+#: client/src/render/cards.rs:1796 client/src/render/cards.rs:1830
 msgid "Invoice"
 msgstr "Factură"
 
-#: client/src/render/cards.rs:1792
+#: client/src/render/cards.rs:1807
 msgid "Paid."
 msgstr "Plătită."
 
-#: client/src/render/cards.rs:1793
+#: client/src/render/cards.rs:1808
 msgid "Nothing left to do."
 msgstr "Nu mai e nimic de făcut."
 
-#: client/src/render/cards.rs:1797
+#: client/src/render/cards.rs:1812
 msgid "Amount"
 msgstr "Sumă"
 
-#: client/src/render/cards.rs:1804
+#: client/src/render/cards.rs:1819
 msgid "Paid by"
 msgstr "Plătită la"
 
-#: client/src/render/cards.rs:1806
+#: client/src/render/cards.rs:1821
 msgid "Due"
 msgstr "Scadență"
 
-#: client/src/render/cards.rs:1815
+#: client/src/render/cards.rs:1830
 msgid "Copy invoice number"
 msgstr "Copiază numărul facturii"
 
-#: client/src/render/cards.rs:1821
+#: client/src/render/cards.rs:1836
 msgid "Pay"
 msgstr "Plătește"
 
-#: client/src/render/cards.rs:1866
+#: client/src/render/cards.rs:1881
 msgid "Subscription · Free trial"
 msgstr "Abonament · Perioadă de probă gratuită"
 
-#: client/src/render/cards.rs:1877
+#: client/src/render/cards.rs:1892
 msgid "Cancel before {date}"
 msgstr "Anulează înainte de {date}"
 
-#: client/src/render/cards.rs:1878
+#: client/src/render/cards.rs:1893
 msgid "to avoid the first charge."
 msgstr "ca să eviți prima taxare."
 
-#: client/src/render/cards.rs:1885
+#: client/src/render/cards.rs:1900
 msgid "After the trial"
 msgstr "După perioada de probă"
 
-#: client/src/render/cards.rs:1887
+#: client/src/render/cards.rs:1902
 msgid "Price"
 msgstr "Preț"
 
-#: client/src/render/cards.rs:1896
+#: client/src/render/cards.rs:1911
 msgid "Trial ends"
 msgstr "Sfârșitul perioadei de probă"
 
-#: client/src/render/cards.rs:1898
+#: client/src/render/cards.rs:1913
 msgid "Renews"
 msgstr "Se reînnoiește"
 
-#: client/src/render/cards.rs:1908
+#: client/src/render/cards.rs:1923
 msgid "Manage Subscription"
 msgstr "Gestionează abonamentul"
 
-#: client/src/render/cards.rs:1936 client/src/render/cards.rs:2098
+#: client/src/render/cards.rs:1951 client/src/render/cards.rs:2113
 msgid "Expired"
 msgstr "Expirat"
 
-#: client/src/render/cards.rs:1940
+#: client/src/render/cards.rs:1955
 msgid "Valid for {minutes} min"
 msgstr "Valabil {minutes} min"
 
-#: client/src/render/cards.rs:1960
+#: client/src/render/cards.rs:1975
 msgid "Expired at {time}."
 msgstr "A expirat la {time}."
 
-#: client/src/render/cards.rs:1962
+#: client/src/render/cards.rs:1977
 msgid "Ask {service} for a new code."
 msgstr "Cere un cod nou de la {service}."
 
-#: client/src/render/cards.rs:1974
+#: client/src/render/cards.rs:1989
 msgid "Expired at {time}"
 msgstr "A expirat la {time}"
 
-#: client/src/render/cards.rs:1976
+#: client/src/render/cards.rs:1991
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Expiră la {time}, în {minutes} min"
 
-#: client/src/render/cards.rs:1988
+#: client/src/render/cards.rs:2003
 msgid "Your code"
 msgstr "Codul tău"
 
-#: client/src/render/cards.rs:2000 client/src/render/cards.rs:2032
-#: client/src/render/cards.rs:2108
+#: client/src/render/cards.rs:2015 client/src/render/cards.rs:2047
+#: client/src/render/cards.rs:2123
 msgid "Signed by {domain}"
 msgstr "Semnat de {domain}"
 
-#: client/src/render/cards.rs:2034
+#: client/src/render/cards.rs:2049
 msgid "New device"
 msgstr "Dispozitiv nou"
 
-#: client/src/render/cards.rs:2038
+#: client/src/render/cards.rs:2053
 msgid "Device"
 msgstr "Dispozitiv"
 
-#: client/src/render/cards.rs:2050
+#: client/src/render/cards.rs:2065
 msgid "Secure Account"
 msgstr "Securizează contul"
 
-#: client/src/render/cards.rs:2057
+#: client/src/render/cards.rs:2072
 msgid "It Was Me"
 msgstr "Am fost eu"
 
-#: client/src/render/cards.rs:2066
+#: client/src/render/cards.rs:2081
 msgid "It Was Me hides this card."
 msgstr "„Am fost eu” ascunde acest card."
 
-#: client/src/render/cards.rs:2074
+#: client/src/render/cards.rs:2089
 msgid "Reset your password"
 msgstr "Resetează-ți parola"
 
-#: client/src/render/cards.rs:2075
+#: client/src/render/cards.rs:2090
 msgid "Reset Password"
 msgstr "Resetează parola"
 
-#: client/src/render/cards.rs:2079
+#: client/src/render/cards.rs:2094
 msgid "Confirm your address"
 msgstr "Confirmă-ți adresa"
 
-#: client/src/render/cards.rs:2080
+#: client/src/render/cards.rs:2095
 msgid "Confirm Address"
 msgstr "Confirmă adresa"
 
-#: client/src/render/cards.rs:2083
+#: client/src/render/cards.rs:2098
 msgid "Sign in with a link"
 msgstr "Autentifică-te cu un link"
 
-#: client/src/render/cards.rs:2099
+#: client/src/render/cards.rs:2114
 msgid "Link valid"
 msgstr "Link valid"
 
-#: client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:2128
 msgid "Link stops working"
 msgstr "Linkul nu mai funcționează"
 
-#: client/src/render/cards.rs:2117
+#: client/src/render/cards.rs:2132
 msgid "Opens {domain}"
 msgstr "Deschide {domain}"
 
-#: client/src/render/cards.rs:2118
+#: client/src/render/cards.rs:2133
 msgid "Ignore this mail if it was not you."
 msgstr "Ignoră acest mesaj dacă nu ai fost tu."
 
-#: client/src/render/cards.rs:2137
+#: client/src/render/cards.rs:2152
 msgid "Urgent"
 msgstr "Urgent"
 
-#: client/src/render/cards.rs:2139
+#: client/src/render/cards.rs:2154
 msgid "Urgent mail."
 msgstr "Mesaj urgent."
 
-#: client/src/render/cards.rs:2143
+#: client/src/render/cards.rs:2158
 msgid "Due by"
 msgstr "De plătit până la"
 
-#: client/src/render/cards.rs:2152
+#: client/src/render/cards.rs:2167
 msgid "From today"
 msgstr "Din această zi"
 
-#: client/src/render/cards.rs:2204
+#: client/src/render/cards.rs:2212
+msgid "Remove from Calendar"
+msgstr "Elimină din calendar"
+
+#: client/src/render/cards.rs:2227
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14897,7 +14916,7 @@ msgstr ""
 "Penguin Mail nu a putut confirma că mesajul vine de la {domain}, de aceea "
 "cardul nu are linkuri."
 
-#: client/src/render/cards.rs:2224
+#: client/src/render/cards.rs:2247
 msgid "Cancelled, {card}"
 msgstr "Anulată, {card}"
 
@@ -14941,19 +14960,19 @@ msgstr "Șters de {who} fără a fi citit"
 msgid "%-d %B %Y"
 msgstr "%-d %B %Y"
 
-#: domain/src/booking/calendar.rs:50
+#: domain/src/booking/calendar.rs:52
 msgid "Reference {code}"
 msgstr "Referință {code}"
 
-#: domain/src/booking/calendar.rs:77
+#: domain/src/booking/calendar.rs:80
 msgid "Stay at {name}"
 msgstr "Ședere la {name}"
 
-#: domain/src/booking/calendar.rs:144
+#: domain/src/booking/calendar.rs:147
 msgid "Car: {company}"
 msgstr "Mașină închiriată: {company}"
 
-#: domain/src/booking/calendar.rs:151
+#: domain/src/booking/calendar.rs:154
 msgid "Ride: {service}"
 msgstr "Cursă: {service}"
 
@@ -15304,7 +15323,7 @@ msgstr[2] "{count} de secunde"
 msgid "a minute"
 msgstr "un minut"
 
-#: sync/src/actions.rs:136 sync/src/actions.rs:916 sync/src/actions.rs:1023
+#: sync/src/actions.rs:136 sync/src/actions.rs:915 sync/src/actions.rs:1022
 msgid "Change labels"
 msgstr "Schimbă etichetele"
 
@@ -15312,17 +15331,17 @@ msgstr "Schimbă etichetele"
 msgid "Move to {mailbox}"
 msgstr "Mută în {mailbox}"
 
-#: sync/src/actions.rs:473
+#: sync/src/actions.rs:472
 msgid "Delete Forever failed: {reason}"
 msgstr "Ștergerea definitivă a eșuat: {reason}"
 
-#: sync/src/actions.rs:777 sync/src/actions.rs:907
+#: sync/src/actions.rs:776 sync/src/actions.rs:906
 msgid "This mail has moved since, so Undo left it where it is."
 msgstr ""
 "Acest mesaj a fost mutat între timp, așa că anularea l-a lăsat unde este."
 
-#: sync/src/actions.rs:847 sync/src/actions.rs:874 sync/src/actions.rs:1030
-#: sync/src/actions/carry.rs:288
+#: sync/src/actions.rs:846 sync/src/actions.rs:873 sync/src/actions.rs:1029
+#: sync/src/actions/carry.rs:287
 msgid "Could not undo: {reason}"
 msgstr "Nu s-a putut anula: {reason}"
 
@@ -15344,16 +15363,16 @@ msgstr "Serverul nu a trimis mesajul."
 msgid "Moved to {mailbox}, but a copy stayed behind: {reason}"
 msgstr "Mutat în {mailbox}, dar a rămas o copie: {reason}"
 
-#: sync/src/actions/carry.rs:297
+#: sync/src/actions/carry.rs:294
 msgid "One of the accounts is gone, so this mail stayed where it is."
 msgstr ""
 "Unul dintre conturi nu mai există, deci această poștă a rămas unde era."
 
-#: sync/src/actions/carry.rs:357
+#: sync/src/actions/carry.rs:353
 msgid "Nothing was brought back: the copy in {mailbox} has moved on"
 msgstr "Nimic nu a fost adus înapoi: copia din {mailbox} a fost mutată"
 
-#: sync/src/actions/carry.rs:377
+#: sync/src/actions/carry.rs:373
 msgid ""
 "Back where it started, but the copy in {mailbox} stayed behind: {reason}"
 msgstr "Înapoi unde a început, dar copia din {mailbox} a rămas: {reason}"
