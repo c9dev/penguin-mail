@@ -903,7 +903,7 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 let line = fill(&gettext("Gate {gate}"), &[("gate", g)]);
                 match was(b, &part, Field::Gate) {
                     Some(old) => format!(
-                        "{}<span class=\"chg\">{}</span>, <span class=\"was\">{}</span>",
+                        "{}<span class=\"chg\">{}</span>,<span class=\"was\">{}</span>",
                         escape(&line.replace(g, "")),
                         escape(g),
                         escape(&fill(&gettext("was {value}"), &[("value", old)]))
