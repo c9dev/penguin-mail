@@ -2870,7 +2870,7 @@ mod tests {
                     file: None,
                     synced: None,
                     reader: None,
-            status: vec![],
+                    status: vec![],
                 },
                 &ctx(),
             );
@@ -3142,7 +3142,9 @@ mod tests {
     fn a_later_mail_turns_the_state_pill_into_the_flight_status() {
         let html = card_html(&said(flight_card(None, None), 0, false), &ctx());
         assert_eq!(pills(&html).len(), 1);
-        assert!(pills(&html)[0].starts_with("ok\" role=\"status\"><i aria-hidden=\"true\"></i>On time"));
+        assert!(
+            pills(&html)[0].starts_with("ok\" role=\"status\"><i aria-hidden=\"true\"></i>On time")
+        );
         let html = card_html(&said(flight_card(None, None), 25, true), &ctx());
         assert!(pills(&html)[0].starts_with("warn"));
         assert!(pills(&html)[0].ends_with("Delayed 25 min"));

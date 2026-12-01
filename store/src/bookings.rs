@@ -447,7 +447,9 @@ pub fn statuses(conn: &Connection, id: i64) -> Result<Vec<(String, LegStatus)>> 
     let mut ask = conn.prepare_cached(
         "SELECT leg, status FROM leg_status WHERE booking_id = ?1 AND source = 'mail'",
     )?;
-    let rows = ask.query_map(params![id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+    let rows = ask.query_map(params![id], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+    })?;
     let mut out = Vec::new();
     for row in rows {
         let (leg, json) = row?;

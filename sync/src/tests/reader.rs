@@ -513,11 +513,7 @@ async fn a_mail_without_markup_that_moves_the_departure_gives_the_leg_a_delay() 
     h.sync.assistant_step(&reader).await.unwrap();
     assert_eq!(reader.asked(), 2);
     let id = carried(&h, "late").await[0].id;
-    let status = h
-        .db
-        .read(move |c| bookings::statuses(c, id))
-        .await
-        .unwrap();
+    let status = h.db.read(move |c| bookings::statuses(c, id)).await.unwrap();
     assert_eq!(status.len(), 1);
     assert_eq!(status[0].1.pill(), Pill::Delayed(40));
 }

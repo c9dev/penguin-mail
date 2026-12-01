@@ -503,8 +503,18 @@ async fn statuses(h: &Harness, message: &str) -> Vec<(String, LegStatus)> {
 async fn later_mail_from_the_airline_gives_a_leg_its_delay_and_its_gate_change() {
     let h = harness().await;
     for (id, file, days, subject) in [
-        ("first", mail_file!("flight-oneway"), 10, "Your trip to London"),
-        ("gate", mail_file!("flight-gate-change"), 3, "Gate change for LU1352"),
+        (
+            "first",
+            mail_file!("flight-oneway"),
+            10,
+            "Your trip to London",
+        ),
+        (
+            "gate",
+            mail_file!("flight-gate-change"),
+            3,
+            "Gate change for LU1352",
+        ),
         ("delay", mail_file!("flight-delay"), 1, "LU1352 is delayed"),
     ] {
         deliver(&h, id, file, days, LUSA, subject, &["INBOX"]);
@@ -518,7 +528,8 @@ async fn later_mail_from_the_airline_gives_a_leg_its_delay_and_its_gate_change()
 }
 
 #[tokio::test]
-async fn a_gate_change_that_arrives_after_the_booking_is_a_gate_change_and_a_lone_confirmation_says_nothing() {
+async fn a_gate_change_that_arrives_after_the_booking_is_a_gate_change_and_a_lone_confirmation_says_nothing()
+ {
     let h = harness().await;
     deliver(
         &h,
