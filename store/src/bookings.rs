@@ -5,6 +5,7 @@
 //! columns beside it are the ones a query filters or sorts on, and `brief`
 //! is the 256 bytes a list row parses.
 
+use mailrs_domain::booking::status::LegStatus;
 use mailrs_domain::booking::{Booking, Brief, Key, Tag};
 use mailrs_domain::{AccountId, EpochMillis};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -28,6 +29,9 @@ pub struct Row {
     /// The booking's `version_at` its calendar events were filed from, or
     /// `None` while it has none. Only [`with_synced`] fills it.
     pub synced: Option<i64>,
+    /// What later mails said of each leg, by leg key. Only
+    /// [`with_status`] fills it.
+    pub status: Vec<(String, LegStatus)>,
 }
 
 fn parse(id: i64, body: &str, hidden: bool) -> Option<Row> {
@@ -37,6 +41,7 @@ fn parse(id: i64, body: &str, hidden: bool) -> Option<Row> {
         booking: serde_json::from_str(body).ok()?,
         hidden,
         synced: None,
+        status: Vec::new(),
     })
 }
 
@@ -434,6 +439,52 @@ pub fn with_synced(conn: &Connection, rows: &mut [Row]) -> Result<()> {
     for row in rows {
         row.synced = ask.query_row(params![row.id], |r| r.get(0))?;
     }
+    Ok(())
+}
+
+/// What later mails said of each leg of booking `id`, by leg key.
+pub fn statuses(conn: &Connection, id: i64) -> Result<Vec<(String, LegStatus)>> {
+    let mut ask = conn.prepare_cached(
+        "SELECT leg, status FROM leg_status WHERE booking_id = ?1 AND source = 'mail'",
+    )?;
+    let rows = ask.query_map(params![id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+    let mut out = Vec::new();
+    for row in rows {
+        let (leg, json) = row?;
+        // A status this build cannot read is skipped, as a body is.
+        if let Ok(status) = serde_json::from_str(&json) {
+            out.push((leg, status));
+        }
+    }
+    Ok(out)
+}
+
+/// Fills `status` of each row.
+pub fn with_status(conn: &Connection, rows: &mut [Row]) -> Result<()> {
+    for row in rows {
+        row.status = statuses(conn, row.id)?;
+    }
+    Ok(())
+}
+
+/// Records what a mail said of leg `leg` of booking `id`.
+pub fn set_status(
+    conn: &Connection,
+    id: i64,
+    leg: &str,
+    status: &LegStatus,
+    now: EpochMillis,
+) -> Result<()> {
+    let Ok(json) = serde_json::to_string(status) else {
+        return Ok(());
+    };
+    conn.execute(
+        "INSERT INTO leg_status (booking_id, leg, source, status, checked_at) \
+         VALUES (?1, ?2, 'mail', ?3, ?4) \
+         ON CONFLICT (booking_id, leg, source) DO UPDATE SET status = excluded.status, \
+         checked_at = excluded.checked_at",
+        params![id, leg, json, now],
+    )?;
     Ok(())
 }
 

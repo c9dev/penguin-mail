@@ -638,7 +638,49 @@ fn samples() -> Vec<Sample> {
             labels: &["INBOX"],
             text: "Your booking RT4Q9N is confirmed: out on Thursday, back on Sunday.",
             html: Some(
-                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"19C","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1363","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LHR"},"arrivalAirport":{"@type":"Airport","iataCode":"LIS"},"departureTime":"{in:13}T20:35:00+00:00","arrivalTime":"{in:13}T23:20:00+00:00","departureTerminal":"2","departureGate":"5"}}</script></body></html>"#,
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"12"}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"19C","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1363","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LHR"},"arrivalAirport":{"@type":"Airport","iataCode":"LIS"},"departureTime":"{in:13}T20:35:00+00:00","arrivalTime":"{in:13}T23:20:00+00:00","departureTerminal":"2","departureGate":"5"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-return",
+            id: "flight-6",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Changes to your trip RT4Q9N",
+            minutes_ago: 4 * HOUR,
+            labels: &["INBOX"],
+            text: "Your trip RT4Q9N has changed: the outbound gate is now 14 and the return flight leaves later.",
+            html: Some(
+                r#"<html><body><p>Your trip has changed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"19C","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1363","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LHR"},"arrivalAirport":{"@type":"Airport","iataCode":"LIS"},"departureTime":"{in:13}T21:00:00+00:00","arrivalTime":"{in:13}T23:45:00+00:00","departureTerminal":"2","departureGate":"5"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-ontime",
+            id: "flight-7",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your flight to Amsterdam",
+            minutes_ago: 3 * HOUR,
+            labels: &["INBOX"],
+            text: "Your booking OT5R8K is confirmed.",
+            html: Some(
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"OT5R8K","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/OT5R8K","airplaneSeat":"12F","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1346","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"AMS"},"departureTime":"{in:11}T09:30:00+00:00","arrivalTime":"{in:11}T13:20:00+00:00","departureTerminal":"1","departureGate":"8"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-ontime",
+            id: "flight-8",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "LU1346 is on time",
+            minutes_ago: 2 * HOUR,
+            labels: &["INBOX"],
+            text: "LU1346 is on time. Check-in is open.",
+            html: Some(
+                r#"<html><body><p>Your flight is on time.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"OT5R8K","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/OT5R8K","airplaneSeat":"12F","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1346","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"AMS"},"departureTime":"{in:11}T09:30:00+00:00","arrivalTime":"{in:11}T13:20:00+00:00","departureTerminal":"1","departureGate":"8"}}</script></body></html>"#,
             ),
             ..PLAIN
         },

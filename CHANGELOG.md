@@ -16,6 +16,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Those messages also show a card in the reading pane: dates, times, codes and the next step, with buttons to add the trip to a calendar you pick, open a map, check in, show a boarding pass code, track a parcel, pay a bill or set a reminder. A one-time code shows large with a Copy Code button, also on its notification. Sign-in alerts, codes and account links appear only when the sender signed the mail, and Show Booking Cards in Preferences turns every card off.
 - Add a hotel stay or a flight to your calendar from its card. Once it is there the card says Show in Calendar, a later mail that changes the booking offers Update Calendar, and a cancelled booking offers Remove from Calendar.
 - With the assistant on, bookings without built-in details get a card too.
+- Flight cards show delays and gate changes.
 - Right-click a link in a message, or press the Menu key on it, to copy the link or its address, and to copy it without the tracking codes senders add when it has any. Penguin Mail also strips those codes from a link you click, which you can turn off with Remove Trackers From Links in Preferences.
 - Mute the notifications of one account's Inbox from its menu in the sidebar. The mail still arrives and counts as unread.
 - Each message in an open conversation has a More Actions button on its header, opening the same menu as a right click: reply, forward, archive, move, delete, mark read or unread, and flag.

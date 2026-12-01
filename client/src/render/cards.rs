@@ -14,6 +14,7 @@ use std::fmt::Write;
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
 use mailrs_domain::EpochMillis;
+use mailrs_domain::booking::status::{LegStatus, Pill};
 use mailrs_domain::booking::{
     Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, Source, State, Step, Zoned,
     duration_minutes,
@@ -50,9 +51,27 @@ pub struct Card {
     /// The connection that read the mail for the assistant, named when it
     /// sends mail off this computer, so the card's footer can say so.
     pub reader: Option<String>,
+    /// What later mail from the airline said of each leg, by leg key.
+    pub status: Vec<(String, LegStatus)>,
 }
 
 impl Card {
+    /// The words of the pill a later mail earned `leg`, if one did.
+    fn leg_words(&self, leg: &Leg) -> Option<(Tone, String)> {
+        let (_, status) = self.status.iter().find(|(key, _)| *key == leg.key())?;
+        Some(match status.pill() {
+            Pill::OnTime => (Tone::Ok, gettext("On time")),
+            Pill::Delayed(minutes) => (
+                Tone::Warn,
+                fill(
+                    &gettext("Delayed {minutes} min"),
+                    &[("minutes", &minutes.to_string())],
+                ),
+            ),
+            Pill::GateChanged => (Tone::Warn, gettext("Gate changed")),
+        })
+    }
+
     /// A later mail changed the booking since its events were filed.
     fn stale(&self) -> bool {
         let b = &self.booking;
@@ -848,7 +867,10 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 .collect::<Vec<_>>()
                 .join(" "),
             sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
-            right: state_status(b),
+            right: match card.leg_words(first).filter(|_| !cancelled) {
+                Some((tone, words)) => status(tone, &words),
+                None => state_status(b),
+            },
         }));
     }
     out.push_str(&cancelled_strip(b, ""));
@@ -894,9 +916,14 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             if let Some(seat) = &leg.seat {
                 line.push(escape(&fill(&gettext("Seat {seat}"), &[("seat", seat)])));
             }
+            let pill = match (cancelled, card.leg_words(leg)) {
+                (true, _) => status(Tone::Bad, &gettext("Cancelled")),
+                (false, Some((tone, words))) => status(tone, &words),
+                (false, None) => String::new(),
+            };
             let _ = write!(
                 out,
-                "<section class=\"bleg\"><p class=\"bl\">{}</p>{}<p class=\"bdet\">{}</p></section>",
+                "<section class=\"bleg\"><div class=\"blh\"><p class=\"bl\">{}</p>{pill}</div>{}<p class=\"bdet\">{}</p></section>",
                 escape(&caption),
                 leg_route(b, leg, "s28"),
                 line.join("  ·  ")
@@ -2282,6 +2309,19 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
         ),
     };
     let assisted = b.source == Source::Assistant;
+    // A one-flight card says its flight status last, as its pill does.
+    let name = match (&b.kind, b.state.cancelled()) {
+        (Kind::Flight(trip), false) if trip.legs.len() == 1 => card
+            .leg_words(&trip.legs[0])
+            .map(|(_, words)| {
+                fill(
+                    &gettext("{card}, {status}"),
+                    &[("card", &spoken(b, ctx)), ("status", &words)],
+                )
+            })
+            .unwrap_or_else(|| spoken(b, ctx)),
+        _ => spoken(b, ctx),
+    };
     let (body, foot) = match assisted {
         true => (without_status(&body), unverified + &assistant_foot(card)),
         false => (body, unverified),
@@ -2294,7 +2334,7 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
             (false, true) => "assistant",
             (false, false) => "",
         },
-        escape(&spoken(b, ctx))
+        escape(&name)
     )
 }
 
@@ -2449,7 +2489,7 @@ const RULES: &str = "\
 .rt:not(.s26):not(.s24) .rl .i{width:15px;height:15px}\
 .rt.s26 .rl .i,.rt.s24 .rl .i{fill:none;stroke:currentColor;width:16px;height:16px}\
 .bleg{box-sizing:border-box;margin-bottom:10px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
-.bleg>.bl{margin:0}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
+.blh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:-5px -4px -6px 0}.blh .bl{margin:5px 0 0}.blh .bs{flex:none}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
 .bdet{margin:0 -16px;padding:6px 16px 7px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;line-height:16px;font-weight:500}\
 .bchg{position:relative;display:flex;justify-content:center;align-items:center;height:44px;margin:0}\
 .bchg::before{content:\"\";position:absolute;left:50%;top:0;bottom:0;border-left:2px dotted var(--l2)}\
@@ -2591,6 +2631,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         }
     }
 
@@ -2711,6 +2752,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         };
         let html = card_html(&stay, &ctx());
         assert!(html.contains("could not confirm this came from alder-bank.example"));
@@ -2828,6 +2870,7 @@ mod tests {
                     file: None,
                     synced: None,
                     reader: None,
+            status: vec![],
                 },
                 &ctx(),
             );
@@ -2874,6 +2917,7 @@ mod tests {
             file,
             synced: None,
             reader: None,
+            status: vec![],
         }
     }
 
@@ -2923,6 +2967,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         };
         let shut = card_html(&stay, &ctx());
         assert!(!shut.contains("front.jpg"));
@@ -2971,6 +3016,7 @@ mod tests {
             file: None,
             synced,
             reader: None,
+            status: vec![],
         }
     }
 

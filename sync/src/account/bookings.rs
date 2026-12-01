@@ -88,16 +88,30 @@ pub(super) fn file(
                 booking.key = row.booking.key.clone();
             }
         }
-        let id = match (
-            booking::merge(existing.as_ref().map(|r| &r.booking), booking.clone()),
-            &existing,
-        ) {
+        let merged = booking::merge(existing.as_ref().map(|r| &r.booking), booking.clone());
+        let id = match (&merged, &existing) {
             (Some(next), row) => {
-                bookings::save(conn, account_id, row.as_ref().map(|r| r.id), &next)?
+                bookings::save(conn, account_id, row.as_ref().map(|r| r.id), next)?
             }
             (None, Some(row)) => Some(row.id),
             (None, None) => None,
         };
+        // Mail about a flight the store already knew says how it is going.
+        // A newer mail is read against the booking; an older one, read
+        // after a newer, is the schedule the booking now differs from.
+        if let (Some(id), Some(row)) = (id, &existing) {
+            let known = bookings::statuses(conn, id)?;
+            let said = match &merged {
+                Some(next) => booking::status::update(&row.booking, next, &booking, &known),
+                None if booking.version_at < row.booking.version_at => {
+                    booking::status::update(&booking, &row.booking, &row.booking, &known)
+                }
+                None => Vec::new(),
+            };
+            for (leg, state) in said {
+                bookings::set_status(conn, id, &leg, &state, now_millis())?;
+            }
+        }
         if let Some(id) = id {
             bookings::link(conn, account_id, message_id, id, position)?;
             filed.push(id);
@@ -470,6 +484,7 @@ impl AccountSync {
                     .filter(|row| !row.hidden)
                     .collect();
                 bookings::with_synced(c, &mut rows)?;
+                bookings::with_status(c, &mut rows)?;
                 Ok(Some((message, rows)))
             })
             .await?)
