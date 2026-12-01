@@ -193,6 +193,8 @@ pub(crate) struct ClaudeCodeChat {
     bridge_command: Option<PathBuf>,
     /// Let Claude Code search the web with its own tool.
     pub(crate) web: bool,
+    /// The JSON schema the answer must follow, passed as `--json-schema`.
+    pub(crate) format: Option<serde_json::Value>,
 }
 
 /// Claude Code's built-in web tools, as `--tools` names them. WebSearch
@@ -218,6 +220,7 @@ impl ClaudeCodeChat {
             work_dir: default_work_dir(),
             bridge_command: None,
             web: false,
+            format: None,
         }
     }
 
@@ -407,6 +410,9 @@ impl ClaudeCodeChat {
         args.push(prompt.to_os_string());
         if let Some(model) = &self.model {
             args.extend(["--model", model].map(OsString::from));
+        }
+        if let Some(schema) = &self.format {
+            args.extend(["--json-schema".into(), schema.to_string().into()]);
         }
         if let Some(session) = &self.session_id {
             args.extend(["--resume", session].map(OsString::from));

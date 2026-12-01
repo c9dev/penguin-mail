@@ -672,6 +672,9 @@ impl Effects for Ports {
                     Some((id.clone(), at))
                 })
                 .collect();
+            let reader = self
+                .window()
+                .and_then(|w| w.settings_with(|s| crate::booking_reader::off_computer(&s.ai)));
             let found = self
                 .core
                 .call_for(account_id, async move {
@@ -688,6 +691,7 @@ impl Effects for Ports {
                         booking: row.booking,
                         file: file.clone(),
                         synced: row.synced,
+                        reader: reader.clone(),
                     })
                     .collect();
                 (message, cards)

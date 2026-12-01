@@ -11,6 +11,7 @@ mod listed;
 mod muted;
 mod outbox;
 mod prefetch;
+pub(crate) mod reader;
 mod receipts;
 mod snapshot;
 mod space;

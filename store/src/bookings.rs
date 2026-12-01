@@ -207,6 +207,98 @@ pub fn record_many(
     Ok(())
 }
 
+/// The newest messages the arrival step marked `ask` that arrived since
+/// `since`: mail the assistant may read in the background. Older mail
+/// waits for its reader to open it.
+pub fn asked(
+    conn: &Connection,
+    account_id: AccountId,
+    since: EpochMillis,
+    limit: usize,
+) -> Result<Vec<String>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT r.message_id FROM booking_reads r \
+         JOIN messages m ON m.account_id = r.account_id AND m.id = r.message_id \
+         WHERE r.account_id = ?1 AND r.outcome = 'ask' AND m.date >= ?2 \
+           AND NOT EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox \
+                           WHERE l.account_id = r.account_id AND l.message_id = r.message_id \
+                             AND b.role IN ('junk', 'trash', 'sent', 'drafts')) \
+         ORDER BY m.date DESC, m.id DESC LIMIT ?3",
+    )?;
+    let limit = i64::try_from(limit).unwrap_or(i64::MAX);
+    let rows = stmt.query_map(params![account_id, since, limit], |row| row.get(0))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// How many messages the assistant has read since `since`, across every
+/// account. A model that failed counts, since the question was asked; a
+/// body that would not come (`failed` with tries) does not.
+pub fn assistant_reads_since(conn: &Connection, since: EpochMillis) -> Result<i64> {
+    Ok(conn.query_row(
+        "SELECT COUNT(*) FROM booking_reads WHERE read_at >= ?1 \
+         AND (outcome IN ('assistant', 'reported') OR (outcome = 'failed' AND tries = 0))",
+        params![since],
+        |row| row.get(0),
+    )?)
+}
+
+/// What reporting a card did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Reported {
+    /// The threads whose rows and pages show the booking.
+    pub threads: std::collections::BTreeSet<String>,
+    /// No message carries the booking any more, so it is hidden.
+    pub hid: bool,
+}
+
+/// The reader said the assistant got `booking_id` wrong in `message_id`:
+/// the message no longer carries it, the assistant never reads the message
+/// again, and the booking hides when no other message carries it.
+pub fn report(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+    booking_id: i64,
+    now: EpochMillis,
+) -> Result<Reported> {
+    let threads = threads_of(conn, account_id, &[booking_id])?;
+    conn.execute(
+        "DELETE FROM booking_messages WHERE account_id = ?1 AND message_id = ?2 AND booking_id = ?3",
+        params![account_id, message_id, booking_id],
+    )?;
+    let left: i64 = conn.query_row(
+        "SELECT COUNT(*) FROM booking_messages WHERE booking_id = ?1",
+        params![booking_id],
+        |row| row.get(0),
+    )?;
+    if left == 0 {
+        set_hidden(conn, booking_id, true)?;
+    }
+    record(conn, account_id, message_id, "reported", 0, now)?;
+    Ok(Reported {
+        threads,
+        hid: left == 0,
+    })
+}
+
+/// Takes back [`report`]: the message carries the booking again, shown if
+/// the report hid it.
+pub fn unreport(
+    conn: &Connection,
+    account_id: AccountId,
+    message_id: &str,
+    booking_id: i64,
+    hid: bool,
+    now: EpochMillis,
+) -> Result<std::collections::BTreeSet<String>> {
+    link(conn, account_id, message_id, booking_id, 0)?;
+    if hid {
+        set_hidden(conn, booking_id, false)?;
+    }
+    record(conn, account_id, message_id, "assistant", 0, now)?;
+    threads_of(conn, account_id, &[booking_id])
+}
+
 /// The threads whose messages carry any of these bookings, which is whose
 /// list rows a change to them touches.
 pub fn threads_of(

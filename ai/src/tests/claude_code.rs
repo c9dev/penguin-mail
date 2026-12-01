@@ -194,6 +194,31 @@ async fn web_search_turns_on_claude_codes_own_search_and_never_its_fetch() {
 
 #[tokio::test]
 #[cfg(unix)]
+async fn passes_the_answer_schema_to_claude_code() {
+    let dir = tempfile::tempdir().unwrap();
+    let bin = dir.path().join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let script = write_script(&bin);
+    let result = lines(&[json!({"type": "result", "subtype": "success",
+        "is_error": false, "result": "{\"bookings\":[]}", "session_id": "sess-f"})]);
+    std::fs::write(bin.join("out-0"), &result).unwrap();
+    let mut chat = ClaudeCodeChat::new(script, None, String::new())
+        .with_paths(dir.path().join("work"), dir.path().join("bridge"));
+    let schema = json!({"type": "object", "required": ["bookings"]});
+    chat.format = Some(schema.clone());
+    let (tx, _rx) = async_channel::unbounded();
+    let reply = chat
+        .send("read".into(), Arc::new(FakeHost::default()), &tx)
+        .await
+        .unwrap();
+    assert_eq!(reply, "{\"bookings\":[]}");
+    let passed: Value =
+        serde_json::from_str(flag(&argv(&bin, 0), "--json-schema").unwrap()).unwrap();
+    assert_eq!(passed, schema);
+}
+
+#[tokio::test]
+#[cfg(unix)]
 async fn reports_a_crash_with_its_stderr() {
     let dir = tempfile::tempdir().unwrap();
     let script = dir.path().join("claude");

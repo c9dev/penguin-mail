@@ -15,7 +15,7 @@ use std::fmt::Write;
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
 use mailrs_domain::EpochMillis;
 use mailrs_domain::booking::{
-    Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, State, Step, Zoned,
+    Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, Source, State, Step, Zoned,
     duration_minutes,
 };
 use mailrs_domain::translate::{date_locale, fill, fill_plural, gettext, pgettext};
@@ -47,6 +47,9 @@ pub struct Card {
     /// The version of the booking its calendar events were filed from, or
     /// `None` while no event is filed.
     pub synced: Option<i64>,
+    /// The connection that read the mail for the assistant, named when it
+    /// sends mail off this computer, so the card's footer can say so.
+    pub reader: Option<String>,
 }
 
 impl Card {
@@ -79,6 +82,8 @@ pub enum Act {
     Pass(i64),
     /// Open attachment `index` of a message with the desktop.
     File(String, usize),
+    /// Say the assistant got booking `id` wrong.
+    Report(i64),
 }
 
 /// The action a `mailrs:card/...` link asks for.
@@ -95,6 +100,7 @@ pub fn action_of(uri: &str) -> Option<Act> {
         "remind" => Some(Act::Remind(id()?)),
         "directions" => Some(Act::Directions(id()?)),
         "pass" => Some(Act::Pass(id()?)),
+        "report" => Some(Act::Report(id()?)),
         "file" => {
             let (index, message) = tail.split_once('/')?;
             Some(Act::File(decode(message)?, index.parse().ok()?))
@@ -806,15 +812,37 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             right,
         }));
     } else {
-        let sub = [date_of(&first.departs).map(long_day), first.cabin.clone()]
-            .into_iter()
-            .flatten()
-            .collect::<Vec<_>>()
-            .join(" · ");
+        let asked = b.source == Source::Assistant;
+        // The assistant's card names the route where the markup's names the
+        // cabin, since a mail without markup seldom gives one.
+        let route = match (&first.from.city, &first.to.city) {
+            (Some(from), Some(to)) if asked => Some(fill(
+                &gettext("{from} to {to}"),
+                &[("from", from), ("to", to)],
+            )),
+            _ => None,
+        };
+        let sub = [
+            date_of(&first.departs).map(long_day),
+            first.cabin.clone(),
+            route,
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" · ");
+        // "U2 7613", not "U27613": a code that ends in a digit needs its gap.
+        let number = match (&first.airline_code, asked) {
+            (Some(code), true) => first
+                .number
+                .strip_prefix(code.as_str())
+                .map_or(first.number.clone(), |digits| format!("{code} {digits}")),
+            _ => first.number.clone(),
+        };
         out.push_str(&head(&Head {
             glyph: "plane",
             image: None,
-            title: [first.airline.clone(), Some(first.number.clone())]
+            title: [first.airline.clone(), Some(number)]
                 .into_iter()
                 .flatten()
                 .collect::<Vec<_>>()
@@ -877,6 +905,19 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
     } else {
         out.push_str(&leg_route(b, first, ""));
         let mut cells = Vec::new();
+        // The assistant's card leads with the booking code and shows what
+        // the mail said of the passenger and the bags, then the rest.
+        let asked = b.source == Source::Assistant;
+        if asked {
+            if let Some(code) = &code {
+                cells.push(
+                    fact(&gettext("Booking"), code.clone()).code(gettext("Copy booking code")),
+                );
+            }
+            if let Some(name) = &trip.passenger {
+                cells.push(fact(&gettext("Passenger"), name.clone()));
+            }
+        }
         if let Some(t) = &first.terminal {
             cells.push(fact(&gettext("Terminal"), t.clone()));
         }
@@ -890,7 +931,11 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             cell.mono = true;
             cells.push(cell);
         }
-        if let Some(code) = &code {
+        if asked {
+            if let Some(bags) = &first.baggage {
+                cells.push(fact(&gettext("Bags"), bags.clone()));
+            }
+        } else if let Some(code) = &code {
             cells.push(fact(&gettext("Booking"), code.clone()).code(gettext("Copy booking code")));
         }
         out.push_str(&facts(cells));
@@ -957,9 +1002,15 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 ));
             }
         }
+        // The assistant's card offers Manage Booking beside the calendar.
+        if let (Some(url), true, false) = (&b.links.manage, b.source == Source::Assistant, gone) {
+            pills.push(out_pill(&gettext("Manage Booking"), None, url, Look::Plain));
+        }
+        // With no check-in link the assistant found, there is no check-in
+        // to say anything about.
         let note = if several {
             Some(gettext("Adds both flights"))
-        } else if departed {
+        } else if departed || (b.source == Source::Assistant && b.links.check_in.is_none()) {
             None
         } else if open {
             Some(gettext("Check-in is open"))
@@ -2218,7 +2269,7 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
         ),
         _ => String::new(),
     };
-    let foot = match (b.verified, &b.kind) {
+    let unverified = match (b.verified, &b.kind) {
         (false, Kind::Deadline(_)) | (true, _) => String::new(),
         (false, _) => format!(
             "<p class=\"bfoot\">{}</p>",
@@ -2230,11 +2281,58 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
             ))
         ),
     };
+    let assisted = b.source == Source::Assistant;
+    let (body, foot) = match assisted {
+        true => (without_status(&body), unverified + &assistant_foot(card)),
+        false => (body, unverified),
+    };
     format!(
         "<div class=\"bcw\"><section class=\"bc {} {}\" role=\"group\" aria-label=\"{}\">{body}{remove}{foot}</section></div>",
         kind_class(&b.kind),
-        if b.state.cancelled() { "cancelled" } else { "" },
+        match (b.state.cancelled(), assisted) {
+            (true, _) => "cancelled",
+            (false, true) => "assistant",
+            (false, false) => "",
+        },
         escape(&spoken(b, ctx))
+    )
+}
+
+/// The card of a mail the assistant read draws only what it found, so the
+/// status pills, which would claim a state the assistant cannot vouch for,
+/// are taken out.
+fn without_status(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(at) = rest.find("<span class=\"bs ") {
+        out.push_str(&rest[..at]);
+        match rest[at..].find("</span>") {
+            Some(end) => rest = &rest[at + end + "</span>".len()..],
+            None => return out,
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The footer of a card the assistant filled in: who read it, a way to say
+/// it is wrong.
+fn assistant_foot(card: &Card) -> String {
+    let who = match &card.reader {
+        Some(name) => fill(
+            &gettext("Read by the assistant with {connection}."),
+            &[("connection", name)],
+        ),
+        None => gettext("Read by the assistant."),
+    };
+    format!(
+        "<p class=\"bfoot ai\"><span>{}<b>{}</b> {}</span><a role=\"button\" href=\"mailrs:card/report/{}\">{}<span>{}</span></a></p>",
+        svg("sparkle"),
+        escape(&who),
+        escape(&gettext("Check times and codes against the message.")),
+        card.id,
+        svg("flag"),
+        escape(&gettext("Report a Mistake"))
     )
 }
 
@@ -2332,6 +2430,9 @@ const RULES: &str = "\
 .bp:active,.bcp:active{transform:scale(.97)}\
 .bnote{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:20px;font-weight:500;color:var(--d)}\
 .bfoot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--l2);color:var(--d);font-size:12.5px}\
+.bfoot.ai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;line-height:16px}\
+.bfoot.ai a{display:inline-flex;align-items:center;gap:8px;color:var(--lk);font-weight:700}.bfoot.ai b{color:var(--t);font-weight:600}\
+.bfoot.ai>span{flex:1 1 280px}.bfoot.ai .i{width:14px;height:14px;flex:none;color:var(--lk)}.bfoot.ai>span .i{display:inline-block;vertical-align:-2px;margin-right:8px}\
 .rt{--s:36px;--m:22px;--g:27px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:var(--g);margin:calc(-.122 * var(--s) - 4px) 0 19px}\
 .rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 12px}\
 .re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
@@ -2448,7 +2549,7 @@ pub fn css(dark: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_domain::booking::{Booking, Code, Key, Links, Source, State, Zoned, time};
+    use mailrs_domain::booking::{Booking, Code, HttpsUrl, Key, Links, Source, State, Zoned, time};
 
     fn ctx() -> Ctx {
         Ctx {
@@ -2489,6 +2590,7 @@ mod tests {
             ),
             file: None,
             synced: None,
+            reader: None,
         }
     }
 
@@ -2510,6 +2612,75 @@ mod tests {
             html.contains("aria-label=\"482913\""),
             "a screen reader reads the whole code"
         );
+    }
+
+    #[test]
+    fn a_card_the_assistant_read_is_dashed_has_no_status_pill_and_says_who_read_it() {
+        let mut card = flight_card(None, None);
+        let plain = card_html(&card, &ctx());
+        assert!(
+            plain.contains("role=\"status\""),
+            "a markup card has its pill"
+        );
+        assert!(!plain.contains("Read by the assistant"));
+        card.booking.source = Source::Assistant;
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("class=\"bc flight assistant\""));
+        assert!(!html.contains("role=\"status\""));
+        assert!(
+            html.contains("Read by the assistant.</b> Check times and codes against the message.")
+        );
+        assert!(html.contains(&format!("mailrs:card/report/{}", card.id)));
+        assert!(html.contains("Report a Mistake"));
+        card.reader = Some("Claude".into());
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("Read by the assistant with Claude.</b>"));
+    }
+
+    #[test]
+    fn the_assistant_s_flight_card_shows_what_it_found_as_the_mockup_draws_it() {
+        let mut card = flight_card(None, None);
+        card.booking.source = Source::Assistant;
+        card.booking.links.manage = HttpsUrl::parse("https://easyjet.example/manage/K4M9TQX");
+        if let Kind::Flight(trip) = &mut card.booking.kind {
+            trip.passenger = Some("Dana Reyes".into());
+            let leg = &mut trip.legs[0];
+            leg.airline = Some("easyJet".into());
+            leg.airline_code = Some("U2".into());
+            leg.number = "U27613".into();
+            leg.baggage = Some("1 cabin bag".into());
+            leg.from.city = Some("Lisbon".into());
+            leg.to.city = Some("Amsterdam".into());
+        }
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("easyJet U2 7613"));
+        assert!(html.contains("Lisbon to Amsterdam"));
+        for word in [
+            "Passenger",
+            "Dana Reyes",
+            "Bags",
+            "1 cabin bag",
+            "Manage Booking",
+        ] {
+            assert!(html.contains(word), "{word}");
+        }
+        assert!(!html.contains("Check-in"), "no check-in link was found");
+    }
+
+    #[test]
+    fn the_report_button_parses_back_and_a_cancelled_assistant_card_stays_cancelled() {
+        assert_eq!(action_of("mailrs:card/report/7"), Some(Act::Report(7)));
+        assert_eq!(action_of("mailrs:card/report/x"), None);
+        let mut card = flight_card(None, None);
+        card.booking.source = Source::Assistant;
+        card.booking.state = State::Cancelled { on: 0 };
+        assert!(card_html(&card, &ctx()).contains("cancelled"));
+    }
+
+    #[test]
+    fn taking_status_pills_out_leaves_the_rest_of_the_markup() {
+        let html = "a<span class=\"bs ok\" role=\"status\"><i></i>Confirmed</span>b<span class=\"x\">c</span>";
+        assert_eq!(without_status(html), "ab<span class=\"x\">c</span>");
     }
 
     #[test]
@@ -2539,6 +2710,7 @@ mod tests {
             ),
             file: None,
             synced: None,
+            reader: None,
         };
         let html = card_html(&stay, &ctx());
         assert!(html.contains("could not confirm this came from alder-bank.example"));
@@ -2655,6 +2827,7 @@ mod tests {
                     booking: booking(kind, true),
                     file: None,
                     synced: None,
+                    reader: None,
                 },
                 &ctx(),
             );
@@ -2700,6 +2873,7 @@ mod tests {
             ),
             file,
             synced: None,
+            reader: None,
         }
     }
 
@@ -2748,6 +2922,7 @@ mod tests {
             ),
             file: None,
             synced: None,
+            reader: None,
         };
         let shut = card_html(&stay, &ctx());
         assert!(!shut.contains("front.jpg"));
@@ -2795,6 +2970,7 @@ mod tests {
             booking: b,
             file: None,
             synced,
+            reader: None,
         }
     }
 

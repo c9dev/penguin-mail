@@ -514,6 +514,22 @@ fn samples() -> Vec<Sample> {
             ),
             ..PLAIN
         },
+        // A booking with no markup: the demo's reader, which answers
+        // without a model, fills in its card.
+        Sample {
+            account: 0,
+            thread: "t-assistant",
+            id: "assistant-1",
+            from: ("easyJet", "bookings@easyjet.example"),
+            subject: "Booking confirmation U2 7613",
+            minutes_ago: 14,
+            labels: &["INBOX"],
+            text: "Hi Dana,\n\nThanks for booking with easyJet. Your flight details are below.\n\nBooking reference: K4M9TQX\nFlight U2 7613 from Lisbon (LIS) at 06:10 to Amsterdam (AMS) at 10:05, on {in:12}.\nPassenger: Dana Reyes\nBags: 1 cabin bag\n\nRemember: bag drop closes 40 minutes before departure.\n\nManage your booking: https://easyjet.example/manage/K4M9TQX",
+            html: Some(
+                r#"<html><body><p>Hi Dana,</p><p>Thanks for booking with easyJet. Your flight details are below.</p><p>Booking reference: K4M9TQX<br>Flight U2 7613 from Lisbon (LIS) at 06:10 to Amsterdam (AMS) at 10:05, on {in:12}.<br>Passenger: Dana Reyes<br>Bags: 1 cabin bag</p><p>Remember: bag drop closes 40 minutes before departure.</p><p><a href="https://easyjet.example/manage/K4M9TQX">Manage your booking</a></p></body></html>"#,
+            ),
+            ..PLAIN
+        },
         Sample {
             account: 0,
             thread: "t-order",

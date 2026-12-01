@@ -46,6 +46,7 @@ mod pop3_look;
 mod priority;
 mod quota;
 mod read_inbox;
+mod reader;
 mod rsvp;
 mod rule_queue;
 mod search;

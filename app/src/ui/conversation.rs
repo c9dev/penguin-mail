@@ -1648,6 +1648,35 @@ impl ConversationView {
         }
     }
 
+    /// Takes booking `id`'s card off the page and gives it back, with its
+    /// message, so a report can put it back.
+    pub fn take_card(&self, id: i64) -> Option<(String, mailrs_client::render::cards::Card)> {
+        let taken = self.change(|open| open.take_card(id)).flatten();
+        if taken.is_some() {
+            self.render(false);
+        }
+        taken
+    }
+
+    /// Puts a reported card back, only while the thread it came from is on
+    /// screen: an Undo that arrives after the reader moved on changes nothing.
+    pub fn restore_card(
+        &self,
+        target: &Target,
+        message_id: String,
+        card: mailrs_client::render::cards::Card,
+    ) {
+        if !self.is_showing(target) {
+            return;
+        }
+        if self
+            .change(|open| open.restore_card(message_id, card))
+            .is_some()
+        {
+            self.render(false);
+        }
+    }
+
     /// Whether a receipt answers mail the person sent. One that does is
     /// drawn again as one line.
     pub fn report_checked(&self, message_id: String, sent: bool) {

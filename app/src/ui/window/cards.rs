@@ -45,6 +45,7 @@ impl MainWindow {
                     }
                 });
             }
+            Act::Report(id) => self.report_card(view, account_id, id),
             Act::Calendar(id) => {
                 let view = Rc::clone(view);
                 self.with_booking(account_id, id, move |this, booking| {
@@ -105,6 +106,60 @@ impl MainWindow {
                 }
             }),
         }
+    }
+
+    /// The card says the assistant got it wrong: it goes off the page, the
+    /// store keeps the assistant from reading the mail again, and a toast
+    /// offers Undo. Nothing is sent anywhere.
+    fn report_card(self: &Rc<Self>, view: &Rc<ConversationView>, account_id: AccountId, id: i64) {
+        let Some(target) = view.read(|open| open.target()) else {
+            return;
+        };
+        let Some((message, card)) = view.take_card(id) else {
+            return;
+        };
+        let (this, view) = (Rc::clone(self), Rc::clone(view));
+        glib::spawn_future_local(async move {
+            let Some(sync) = this.core.account(account_id) else {
+                return view.restore_card(&target, message, card);
+            };
+            let (asked, said) = (sync.clone(), message.clone());
+            let done = this
+                .core
+                .call_for(
+                    account_id,
+                    async move { asked.report_booking(&said, id).await },
+                )
+                .await;
+            let Ok(hid) = done else {
+                view.restore_card(&target, message, card);
+                this.toast(&gettext("Could not report the card. Try again."));
+                return;
+            };
+            let toast = adw::Toast::builder()
+                .title(gettext("Card reported"))
+                .button_label(gettext("Undo"))
+                .timeout(10)
+                .build();
+            let again = Rc::clone(&this);
+            toast.connect_button_clicked(move |_| {
+                let (again, view, sync) = (Rc::clone(&again), Rc::clone(&view), sync.clone());
+                let (message, card, target) = (message.clone(), card.clone(), target.clone());
+                glib::spawn_future_local(async move {
+                    let said = message.clone();
+                    let undone = again
+                        .core
+                        .call_for(account_id, async move {
+                            sync.restore_booking(&said, id, hid).await
+                        })
+                        .await;
+                    if undone.is_ok() {
+                        view.restore_card(&target, message, card);
+                    }
+                });
+            });
+            this.toast_overlay().add_toast(toast);
+        });
     }
 
     /// Adds the events of a booking to a calendar the person picks, the way
