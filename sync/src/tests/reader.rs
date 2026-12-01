@@ -478,3 +478,46 @@ fn the_flat_answer_schema_has_only_plain_string_fields() {
         .unwrap();
     assert!(fields.values().all(|f| f["type"] == "string"));
 }
+
+#[tokio::test]
+async fn a_mail_without_markup_that_moves_the_departure_gives_the_leg_a_delay() {
+    use mailrs_domain::booking::status::Pill;
+    let h = harness().await;
+    deliver(
+        &h,
+        "first",
+        mail_file!("assistant-flight"),
+        2,
+        EASYJET,
+        "Booking confirmation U2 7613",
+    );
+    deliver(
+        &h,
+        "late",
+        mail_file!("assistant-flight-delay"),
+        1,
+        EASYJET,
+        "Booking reference K4M9TQX: flight update",
+    );
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    // The newest mail is read first, so the delay files the booking and the
+    // confirmation then turns out to be the schedule it differs from.
+    let reader = Fake::saying(vec![
+        Ok(flight(json!({
+            "start": "2026-11-06T06:50:00+00:00", "end": "2026-11-06T10:45:00+01:00"
+        }))
+        .to_string()),
+        Ok(flight(json!({})).to_string()),
+    ]);
+    h.sync.assistant_step(&reader).await.unwrap();
+    assert_eq!(reader.asked(), 2);
+    let id = carried(&h, "late").await[0].id;
+    let status = h
+        .db
+        .read(move |c| bookings::statuses(c, id))
+        .await
+        .unwrap();
+    assert_eq!(status.len(), 1);
+    assert_eq!(status[0].1.pill(), Pill::Delayed(40));
+}

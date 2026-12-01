@@ -3107,4 +3107,105 @@ mod tests {
         let filled = html.find("class=\"bp pr\"").unwrap();
         assert!(filled > html.find("Check In").unwrap());
     }
+
+    fn said(mut card: Card, delay: i64, gate_changed: bool) -> Card {
+        let Kind::Flight(trip) = &card.booking.kind else {
+            panic!("a flight")
+        };
+        let leg = &trip.legs[0];
+        card.status = vec![(
+            leg.key(),
+            LegStatus {
+                planned: leg.departs.clone(),
+                delay,
+                gate_changed,
+            },
+        )];
+        card
+    }
+
+    fn pills(html: &str) -> Vec<String> {
+        html.split("<span class=\"bs ")
+            .skip(1)
+            .map(|p| p.split("</span>").next().unwrap().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn a_flight_no_later_mail_spoke_of_shows_the_booking_state() {
+        let html = card_html(&flight_card(None, None), &ctx());
+        assert_eq!(pills(&html).len(), 1);
+        assert!(pills(&html)[0].contains("Confirmed"));
+    }
+
+    #[test]
+    fn a_later_mail_turns_the_state_pill_into_the_flight_status() {
+        let html = card_html(&said(flight_card(None, None), 0, false), &ctx());
+        assert_eq!(pills(&html).len(), 1);
+        assert!(pills(&html)[0].starts_with("ok\" role=\"status\"><i aria-hidden=\"true\"></i>On time"));
+        let html = card_html(&said(flight_card(None, None), 25, true), &ctx());
+        assert!(pills(&html)[0].starts_with("warn"));
+        assert!(pills(&html)[0].ends_with("Delayed 25 min"));
+        let html = card_html(&said(flight_card(None, None), 3, true), &ctx());
+        assert!(pills(&html)[0].ends_with("Gate changed"));
+    }
+
+    #[test]
+    fn a_delay_under_five_minutes_draws_no_delay_pill() {
+        let html = card_html(&said(flight_card(None, None), 4, false), &ctx());
+        assert!(pills(&html)[0].ends_with("On time"));
+    }
+
+    #[test]
+    fn a_cancelled_flight_keeps_the_cancelled_pill_whatever_was_said() {
+        let mut card = said(flight_card(None, None), 25, false);
+        card.booking.state = State::Cancelled { on: 0 };
+        let html = card_html(&card, &ctx());
+        assert_eq!(pills(&html).len(), 1);
+        assert!(pills(&html)[0].ends_with("Cancelled"));
+    }
+
+    #[test]
+    fn the_cards_spoken_name_ends_with_its_flight_status() {
+        let html = card_html(&said(flight_card(None, None), 25, false), &ctx());
+        assert!(html.contains("aria-label=\"Flight, "));
+        assert!(html.contains(", Delayed 25 min\""));
+    }
+
+    #[test]
+    fn each_leg_of_a_return_trip_carries_its_own_pill() {
+        let mut card = said(flight_card(None, None), 25, false);
+        let Kind::Flight(trip) = &mut card.booking.kind else {
+            panic!()
+        };
+        let mut back = trip.legs[0].clone();
+        back.number = "TP 1363".into();
+        back.departs = at("2027-01-18T20:35:00");
+        trip.legs.push(back.clone());
+        card.status.push((
+            back.key(),
+            LegStatus {
+                planned: back.departs.clone(),
+                delay: 0,
+                gate_changed: true,
+            },
+        ));
+        let html = card_html(&card, &ctx());
+        let found = pills(&html);
+        assert_eq!(found.len(), 2);
+        assert!(found[0].ends_with("Delayed 25 min"));
+        assert!(found[1].ends_with("Gate changed"));
+    }
+
+    #[test]
+    fn a_return_trip_nobody_wrote_about_draws_no_leg_pill() {
+        let mut card = flight_card(None, None);
+        let Kind::Flight(trip) = &mut card.booking.kind else {
+            panic!()
+        };
+        let mut back = trip.legs[0].clone();
+        back.departs = at("2027-01-18T20:35:00");
+        trip.legs.push(back);
+        assert!(pills(&card_html(&card, &ctx())).is_empty());
+    }
 }
