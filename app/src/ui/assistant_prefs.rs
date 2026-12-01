@@ -259,6 +259,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
     // settings that choose and restrain the model itself.
     page.add(&crate::ui::assistant_web_prefs::group(app));
     page.add(&crate::ui::assistant_mcp_prefs::group(app, dialog));
+    page.add(&crate::ui::assistant_outside_prefs::group(app));
     page.add(&crate::ui::assistant_skills_prefs::group(app));
 
     page

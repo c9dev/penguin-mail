@@ -64,6 +64,7 @@ app/src/ui/about.rs
 app/src/ui/add_account.rs
 app/src/ui/add_account/routes.rs
 app/src/ui/assistant_mcp_prefs.rs
+app/src/ui/assistant_outside_prefs.rs
 app/src/ui/assistant_prefs.rs
 app/src/ui/assistant.rs
 app/src/ui/assistant_skills_prefs.rs
@@ -123,6 +124,7 @@ app/src/ui/preferences/shared_mailbox.rs
 app/src/ui/preferences/dialog.rs
 app/src/ui/preferences/accounts.rs
 app/src/ui/preferences/google_route.rs
+app/src/ui/preferences/keyboard.rs
 app/src/ui/sender_prefs.rs
 app/src/ui/sender_prefs/signature.rs
 app/src/ui/queued.rs
@@ -136,6 +138,7 @@ app/src/ui/switch_jmap.rs
 app/src/ui/templates.rs
 app/src/ui/thread_list.rs
 app/src/ui/thread_list/pull.rs
+app/src/ui/security_marks.rs
 app/src/ui/thread_row.rs
 app/src/ui/translation.rs
 app/src/ui/unsubscribe.rs
@@ -172,6 +175,7 @@ app/src/ui/window.rs
 app/src/ui/window/scheduled.rs
 app/src/ui/window/senders.rs
 app/src/ui/window/shortcuts.rs
+app/src/ui/window/shortcuts/edit.rs
 app/src/ui/window/spaces.rs
 app/src/ui/window/storage.rs
 app/src/ui/window/thread.rs

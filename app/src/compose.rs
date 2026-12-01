@@ -1960,6 +1960,21 @@ mod tests {
         assert_eq!(fine, Ok(7));
     }
 
+    /// An outside client writes the subject and the names, so a line break
+    /// in one must not start a header of its own.
+    #[test]
+    fn a_line_break_in_the_subject_or_a_name_starts_no_header() {
+        let mut draft = Draft::new(1, addr(Some("Dana"), "dana@fastmail.example"));
+        draft.to = vec![addr(
+            Some("Ann\r\nBcc: spy@evil.example"),
+            "ann@example.com",
+        )];
+        draft.subject = "Rota\r\nBcc: spy@evil.example".into();
+        let raw = String::from_utf8(build_mime(&draft, 0, "a@fastmail.example").unwrap()).unwrap();
+        let head = raw.split("\r\n\r\n").next().unwrap();
+        assert!(!head.lines().any(|line| line.starts_with("Bcc:")), "{head}");
+    }
+
     #[test]
     fn a_draft_that_asks_for_a_receipt_names_its_sender() {
         let mut draft = Draft::new(1, addr(Some("Dana"), "dana@fastmail.example"));

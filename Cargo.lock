@@ -2728,6 +2728,7 @@ dependencies = [
  "rand 0.10.4",
  "regex",
  "reqwest",
+ "roxmltree",
  "rusqlite",
  "serde",
  "serde_json",

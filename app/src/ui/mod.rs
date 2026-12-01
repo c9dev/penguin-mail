@@ -5,6 +5,7 @@ pub mod about;
 pub mod add_account;
 pub mod assistant;
 pub mod assistant_mcp_prefs;
+pub mod assistant_outside_prefs;
 pub mod assistant_prefs;
 pub mod assistant_skills_prefs;
 pub mod assistant_web_prefs;
@@ -49,6 +50,7 @@ pub mod safe_popover;
 #[cfg(feature = "packaging-appimage")]
 pub mod sandbox_setup;
 pub mod search_suggest;
+pub mod security_marks;
 pub mod sender_prefs;
 pub mod sidebar;
 pub mod smart_editor;

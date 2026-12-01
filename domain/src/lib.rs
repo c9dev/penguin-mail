@@ -17,6 +17,7 @@ pub mod invitation;
 mod location;
 pub mod mailbox;
 pub mod query;
+pub mod security;
 pub mod sign_in_page;
 pub mod smart;
 pub mod subject;
@@ -537,6 +538,17 @@ pub struct ThreadSummary {
     /// a row with none pays one pointer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub booking: Option<Box<booking::Brief>>,
+    /// The wrapper the thread's newest message arrived in,
+    /// as the store learned it when that message's body was first read. A
+    /// message nobody has opened has none yet, since the list's metadata
+    /// does not say how a message is wrapped. The wrapper is not checked.
+    #[serde(default)]
+    pub protection: Option<Protection>,
+    /// What the receiving server's headers said about that message's
+    /// transport and sender, as learned with the wrapper. Those are the
+    /// server's word; the message itself proves none of it.
+    #[serde(default)]
+    pub security: Option<security::Security>,
     /// A Send Later row: its preview says when it goes, so the row shows
     /// no date of its own.
     #[serde(default)]
@@ -685,6 +697,19 @@ pub struct Provenance {
     /// nothing in it means the message had no such header.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub authentication: Option<Authentication>,
+    /// The newest `Received` lines, topmost first. Read when a body is
+    /// fetched and judged against the account's server then; not stored
+    /// with the body.
+    #[serde(skip)]
+    pub hops: Vec<Hop>,
+}
+
+/// One `Received` line: the server that wrote it and whether it says the
+/// hop used TLS. `None` when its protocol says nothing either way.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hop {
+    pub by: String,
+    pub tls: Option<bool>,
 }
 
 /// The part of `Authentication-Results` that says who signed a message:
@@ -693,6 +718,15 @@ pub struct Provenance {
 pub struct Authentication {
     pub server: Option<String>,
     pub dkim: Vec<String>,
+    /// A `dkim=fail` clause, and no pass, was in the header.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dkim_failed: bool,
+    /// What the header says of SPF and DMARC: `Some(true)` for a pass,
+    /// `Some(false)` for a fail or softfail, `None` for anything else.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub spf: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dmarc: Option<bool>,
 }
 
 impl Provenance {

@@ -14,8 +14,9 @@ use serde_json::{Value, json};
 use super::mcp::McpServer;
 
 use super::{
-    Choice, ColorScheme, ComposeFormat, Feature, MAX_ROUNDS, MIN_ROUNDS, MarkRead, PreviewLines,
-    ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use, WebSearch,
+    Choice, ColorScheme, ComposeFormat, Feature, ListDensity, ListLayout, MAX_ROUNDS, MIN_ROUNDS,
+    MarkRead, PreviewLines, ReadReceipts, RemoteImages, Settings, ShortcutOverride, ShortcutPreset,
+    TextSize, UndoSend, Use, WebSearch,
 };
 
 /// One named change to the preferences.
@@ -30,12 +31,21 @@ pub enum Change {
     RemoteImages(RemoteImages),
     TextSize(TextSize),
     PreviewLines(PreviewLines),
+    ShortcutPreset(ShortcutPreset),
+    /// Every key the person moved, replacing the last list.
+    Shortcuts(Vec<ShortcutOverride>),
+    ListDensity(ListDensity),
+    ListLayout(ListLayout),
     BoldUnread(bool),
     BoldSenders(bool),
     ShowAvatars(bool),
+    ShowLogos(bool),
+    ShowProtection(bool),
     Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
+    /// Whether the app serves its tools to outside MCP clients.
+    McpServer(bool),
     /// Moves one step up or down the text sizes; `0` goes back to the default.
     StepTextSize(i32),
     ColorScheme(ColorScheme),
@@ -327,14 +337,21 @@ impl Change {
             Change::RemoteImages(when) => settings.remote_images = when,
             Change::TextSize(size) => settings.text_size = size,
             Change::PreviewLines(lines) => settings.preview_lines = lines,
+            Change::ShortcutPreset(preset) => settings.shortcut_preset = preset,
+            Change::Shortcuts(keys) => settings.shortcuts = keys,
+            Change::ListDensity(density) => settings.list_density = density,
+            Change::ListLayout(layout) => settings.list_layout = layout,
             Change::BoldUnread(on) => settings.bold_unread = on,
             Change::BoldSenders(on) => settings.bold_senders = on,
             Change::ShowAvatars(on) => settings.show_avatars = on,
+            Change::ShowLogos(on) => settings.show_logos = on,
+            Change::ShowProtection(on) => settings.show_protection = on,
             Change::Toolbar(slots) => {
                 settings.toolbar = slots.map(|s| crate::ui::toolbar::layout(Some(&s)))
             }
             Change::Sidebar(layout) => settings.sidebar = layout,
             Change::SoftwareRendering(on) => settings.software_rendering = on,
+            Change::McpServer(on) => settings.mcp_server = on,
             Change::StepTextSize(step) => {
                 settings.text_size = if step == 0 {
                     TextSize::Normal
@@ -713,9 +730,13 @@ settable! {
         RemoteImages => remote_images,
         TextSize => text_size,
         PreviewLines => preview_lines,
+        ListDensity => list_density,
+        ListLayout => list_layout,
         BoldUnread => bold_unread,
         BoldSenders => bold_senders,
         ShowAvatars => show_avatars,
+        ShowLogos => show_logos,
+        ShowProtection => show_protection,
         SoftwareRendering => software_rendering,
         ColorScheme => color_scheme,
         Notifications => notifications,
@@ -729,6 +750,9 @@ settable! {
     held_back {
         show_booking_cards,
         file_away_alerts,
+        // The person's own keys, a list of changes and a set to start from.
+        shortcut_preset,
+        shortcuts,
         account_colors,
         account_names,
         account_order,
@@ -796,6 +820,9 @@ settable! {
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
         mcp_servers,
+        // The switch that opens the app to outside AI tools: the assistant
+        // must never turn it on for itself, or for whoever wrote a message.
+        mcp_server,
         // Which buttons a notification carries is a list, and a setting the
         // assistant changes by name holds one value.
         notification_buttons,
@@ -856,6 +883,10 @@ pub enum Effect {
     RowColors,
     /// Preview length and unread weight, without fetching the list again.
     RowAppearance,
+    /// The keys the windows answer to.
+    Shortcuts,
+    /// Whether the list and the conversation sit side by side or one at a time.
+    MailLayout,
     /// A smart mailbox's conditions, which the one on screen holds a copy of.
     SmartMailboxes,
     /// Who counts as a VIP, which the open conversation marks.
@@ -892,13 +923,15 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 19] = [
+    pub const ALL: [Effect; 21] = [
         Effect::ListShape,
         Effect::PullToRefresh,
         Effect::Bookings,
         Effect::Accounts,
         Effect::RowColors,
         Effect::RowAppearance,
+        Effect::Shortcuts,
+        Effect::MailLayout,
         Effect::SmartMailboxes,
         Effect::Vips,
         Effect::FollowUps,
@@ -992,9 +1025,15 @@ impl Effects {
             remote_images,
             text_size,
             preview_lines,
+            shortcut_preset,
+            shortcuts,
+            list_density,
+            list_layout,
             bold_unread,
             bold_senders,
             show_avatars,
+            show_logos,
+            show_protection,
             toolbar,
             sidebar,
             software_rendering,
@@ -1021,6 +1060,7 @@ impl Effects {
             account_colors,
             account_names,
             mcp_servers,
+            mcp_server,
             ai,
             assistant_details_expanded,
             assistant_allowed_tools,
@@ -1115,6 +1155,8 @@ impl Effects {
             assistant_allowed_tools,
             // So do these, and the AI page stops a server it turns off.
             mcp_servers,
+            // The app starts or stops the socket itself, in `commit_settings`.
+            mcp_server,
             // A chat reads the skills as it starts, so a switch changes the
             // next chat rather than the one on screen.
             assistant_skills,
@@ -1169,10 +1211,17 @@ impl Effects {
                 Effect::RowColors => colors_changed,
                 Effect::RowAppearance => {
                     *preview_lines != before.preview_lines
+                        || *list_density != before.list_density
                         || *bold_unread != before.bold_unread
                         || *bold_senders != before.bold_senders
                         || *show_avatars != before.show_avatars
+                        || *show_logos != before.show_logos
+                        || *show_protection != before.show_protection
                 }
+                Effect::Shortcuts => {
+                    *shortcut_preset != before.shortcut_preset || *shortcuts != before.shortcuts
+                }
+                Effect::MailLayout => *list_layout != before.list_layout,
                 Effect::SmartMailboxes => smart_changed,
                 Effect::Vips => vips_changed,
                 Effect::FollowUps => *suggest_follow_ups != before.suggest_follow_ups,
@@ -1240,11 +1289,77 @@ mod tests {
     }
 
     #[test]
+    fn shortcut_choices_persist_and_only_move_the_keys() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{Settings, ShortcutOverride, ShortcutPreset};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.shortcut_preset, ShortcutPreset::PenguinMail);
+        assert!(before.shortcuts.is_empty());
+        let moved = ShortcutOverride {
+            action: "win.archive".into(),
+            default: "e".into(),
+            trigger: "y".into(),
+        };
+        for change in [
+            Change::ShortcutPreset(ShortcutPreset::Gmail),
+            Change::Shortcuts(vec![moved.clone()]),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![Effect::Shortcuts]
+            );
+        }
+        let text = toml::to_string(&Settings {
+            shortcuts: vec![moved],
+            ..Settings::default()
+        })
+        .unwrap();
+        assert!(text.contains("[[shortcuts]]") && text.contains("default = \"e\""));
+    }
+
+    #[test]
+    fn list_density_and_layout_persist_and_default_to_todays_list() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{ListDensity, ListLayout, Settings};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.list_density, ListDensity::Comfortable);
+        assert_eq!(before.list_layout, ListLayout::Columns);
+        for (change, effect) in [
+            (
+                Change::ListDensity(ListDensity::Compact),
+                Effect::RowAppearance,
+            ),
+            (
+                Change::ListLayout(ListLayout::FullWidth),
+                Effect::MailLayout,
+            ),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![effect]
+            );
+        }
+    }
+
+    #[test]
     fn sender_appearance_changes_persist_and_only_redraw_rows() {
         use super::{Change, Effect, Effects};
         use crate::settings::Settings;
         let before = Settings::default();
-        for change in [Change::BoldSenders(true), Change::ShowAvatars(false)] {
+        for change in [
+            Change::BoldSenders(true),
+            Change::ShowAvatars(false),
+            Change::ShowLogos(false),
+            Change::ShowProtection(true),
+        ] {
             let mut after = before.clone();
             change.apply_to(&mut after);
             let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
@@ -1983,6 +2098,8 @@ mod tests {
         after.ai.provider = AiProvider::Local;
         after.text_size = TextSize::Small;
         after.bold_unread = false;
+        after.shortcut_preset = crate::settings::ShortcutPreset::Gmail;
+        after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
         after.language = "pt_PT".into();
@@ -2134,6 +2251,8 @@ mod tests {
             Change::PullToRefresh(true),
             Change::ShowBookingCards(false),
             Change::BoldUnread(false),
+            Change::ShortcutPreset(crate::settings::ShortcutPreset::Gmail),
+            Change::ListLayout(crate::settings::ListLayout::FullWidth),
             Change::AccountName {
                 email: "ann@example.com".into(),
                 name: "Ann".into(),

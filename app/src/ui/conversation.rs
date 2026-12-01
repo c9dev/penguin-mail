@@ -76,6 +76,10 @@ pub enum Action {
     Junk,
     ToggleStar,
     ToggleRead,
+    /// Mark read or unread whatever the thread is now, for the keys that
+    /// say which.
+    MarkRead,
+    MarkUnread,
     LoadImages,
     Unsubscribe,
     /// Close the mailing list band, for good when the message names a

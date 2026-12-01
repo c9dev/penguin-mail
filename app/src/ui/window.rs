@@ -87,7 +87,7 @@ mod save_contacts;
 mod scheduled;
 mod searching;
 mod senders;
-mod shortcuts;
+pub(crate) mod shortcuts;
 mod smart_trash;
 mod spaces;
 mod storage;
@@ -145,6 +145,8 @@ pub struct MainWindow {
     /// Counts the Online Accounts banner's refreshes, so an older one that
     /// ends late does not show a stale notice.
     goa_banner_reads: Cell<u64>,
+    /// When the first key of a two-key sequence such as G then I came.
+    sequence: Cell<Option<std::time::Instant>>,
     /// The banner `grant_banners` holds for each account that wants one,
     /// so a later rebuild changes only what changed rather than tearing
     /// every banner down and putting it back: a screen reader can be
@@ -986,6 +988,9 @@ impl MainWindow {
                             .upgrade()
                             .map_or(0, |w| least(&w))
                             .max(room::PANEL_LEAST),
+                        list_alone: contacts_on.upgrade().is_some_and(|a| {
+                            a.settings().list_layout == crate::settings::ListLayout::FullWidth
+                        }),
                     }
                 })
             };
@@ -1094,6 +1099,7 @@ impl MainWindow {
                 keyring_banner,
                 grant_banners,
                 goa_banner_reads: Cell::new(0),
+                sequence: Cell::new(None),
                 goa_banner,
                 grant_banner_widgets: RefCell::new(HashMap::new()),
                 storage_banner_widgets: RefCell::new(HashMap::new()),
@@ -1223,6 +1229,8 @@ impl MainWindow {
         // conversation is drawn again once its senders' photos arrive.
         let photos = app.photos();
         window.list.set_photos(Rc::clone(&photos));
+        let logos = app.logos();
+        window.list.set_logos(Rc::clone(&logos));
         let settings = window.settings();
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
@@ -1231,9 +1239,11 @@ impl MainWindow {
         crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
         window.list.set_appearance(
             settings.preview_lines,
+            settings.list_density,
             settings.bold_unread,
             settings.bold_senders,
             settings.show_avatars,
+            settings.show_protection,
         );
         let weak = Rc::downgrade(&window);
         window.list.connect_previews(move |targets| {
@@ -1243,6 +1253,14 @@ impl MainWindow {
         });
         let weak = Rc::downgrade(&window);
         photos.on_uri(move |_| match weak.upgrade() {
+            Some(win) => {
+                win.reopen_for_photos();
+                true
+            }
+            None => false,
+        });
+        let weak = Rc::downgrade(&window);
+        logos.on_uri(move |_| match weak.upgrade() {
             Some(win) => {
                 win.reopen_for_photos();
                 true
@@ -1269,7 +1287,7 @@ impl MainWindow {
             while let Ok(request) = tool_calls.recv().await {
                 let Some(win) = weak.upgrade() else { break };
                 let outcome = win
-                    .run_tool(&request.name, request.input, request.picked_files)
+                    .run_tool(&request.name, request.input, request.picked_files, false)
                     .await;
                 let _ = request.reply.send(outcome).await;
             }
@@ -1992,7 +2010,9 @@ impl MainWindow {
             | Action::Trash
             | Action::Junk
             | Action::ToggleStar
-            | Action::ToggleRead => {
+            | Action::ToggleRead
+            | Action::MarkRead
+            | Action::MarkUnread => {
                 if let Some(button) = press::Button::of(&action) {
                     self.press(view, Press::Button(button));
                 }
@@ -2273,9 +2293,11 @@ impl MainWindow {
             return;
         };
         for view in self.views() {
-            let senders = view.read(OpenThread::senders);
-            if let Some(senders) = senders {
-                view.set_photos(app.sender_photos(senders.into_iter().filter(|s| !s.is_empty())));
+            let found = view.read(|open| (open.senders(), open.checked_senders.clone()));
+            if let Some((senders, checked)) = found {
+                view.set_photos(
+                    app.sender_photos(senders.into_iter().filter(|s| !s.is_empty()), &checked),
+                );
             }
         }
     }
@@ -2877,6 +2899,34 @@ impl MainWindow {
         };
         self.sidebar.select(&mailbox);
         self.show_mailbox(mailbox);
+    }
+
+    /// Opens the mailbox a key sequence names: "inbox", "flagged",
+    /// "drafts", "sent" or "all-mail".
+    fn go_to_named(self: &Rc<Self>, name: &str) {
+        use crate::ui::Standard;
+        let wanted = match name {
+            "inbox" => Mailbox::Unified(Standard::Inbox),
+            "flagged" => Mailbox::Unified(Standard::Flagged),
+            "drafts" => Mailbox::Unified(Standard::Drafts),
+            "sent" => Mailbox::Unified(Standard::Sent),
+            "all-mail" => Mailbox::Folder {
+                account_id: None,
+                folder: mailrs_domain::Folder::AllMail,
+            },
+            _ => return,
+        };
+        if let Some(position) = self.sidebar.mailboxes().iter().position(|m| *m == wanted) {
+            self.go_to_mailbox(position + 1);
+        }
+    }
+
+    /// The `o` key: opens the conversation in focus, or the selected one,
+    /// and shows it where the list and the conversation stack.
+    fn open_focused(&self) {
+        if self.list.open_focused() {
+            self.nav.set_show_content(true);
+        }
     }
 
     /// Replies to or forwards the newest message in `view`.
@@ -3724,6 +3774,17 @@ impl MainWindow {
             }
         });
         self.actions.add_action(&go);
+        let go_to = gio::SimpleAction::new("go-to", Some(glib::VariantTy::STRING));
+        let weak = Rc::downgrade(self);
+        go_to.connect_activate(move |_, parameter| {
+            if let (Some(win), Some(name)) =
+                (weak.upgrade(), parameter.and_then(|p| p.get::<String>()))
+            {
+                win.show_space(crate::settings::Space::Mail);
+                win.go_to_named(&name);
+            }
+        });
+        self.actions.add_action(&go_to);
 
         let with_account = |name: &str, run: AccountAction| {
             let action = gio::SimpleAction::new(name, Some(glib::VariantTy::INT64));
@@ -3844,6 +3905,7 @@ impl MainWindow {
             Box::new(|win, account| win.confirm_remove(account)),
         );
 
+        shortcuts::apply(&self.settings());
         self.window.add_controller(shortcuts::main_chords());
 
         let weak = Rc::downgrade(self);
@@ -3955,7 +4017,13 @@ impl MainWindow {
 
     /// Whether Escape has a selection of several rows or a search to close.
     fn has_selection_to_clear(&self) -> bool {
-        self.list.selected_count() > 1 || self.list.search_open()
+        self.list.selected_count() > 1 || self.list.search_open() || self.reading_alone()
+    }
+
+    /// Whether the list has folded behind the open conversation, so Escape
+    /// can take the person back to it.
+    fn reading_alone(&self) -> bool {
+        self.nav.is_collapsed() && self.nav.shows_content()
     }
 
     /// Escape: drops a selection of several rows, or else closes the search.
@@ -3965,6 +4033,9 @@ impl MainWindow {
             self.conversation.leave();
         } else if self.list.search_open() {
             self.list.close_search();
+        } else if self.reading_alone() {
+            self.nav.set_show_content(false);
+            self.list.focus_selected();
         }
     }
 
@@ -4531,14 +4602,30 @@ impl MainWindow {
             }
             Effect::Accounts => self.refresh_accounts(Reload::Yes),
             Effect::RowAppearance => {
+                if let Some(app) = self.app.upgrade() {
+                    app.logos().set_enabled(settings.show_logos);
+                }
+                self.reopen_for_photos();
                 self.list.set_appearance(
                     settings.preview_lines,
+                    settings.list_density,
                     settings.bold_unread,
                     settings.bold_senders,
                     settings.show_avatars,
+                    settings.show_protection,
                 );
                 if settings.preview_lines == crate::settings::PreviewLines::None {
                     self.listing.previews(Vec::new());
+                }
+            }
+            Effect::Shortcuts => shortcuts::apply(&settings),
+            Effect::MailLayout => {
+                if let Some(room) = self
+                    .nav
+                    .ancestor(room::Room::static_type())
+                    .and_downcast::<room::Room>()
+                {
+                    room.rearrange();
                 }
             }
             Effect::RowColors => {
@@ -5019,6 +5106,19 @@ fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
     }
 }
 
+/// Whether the panel is still sliding out, or open: the content has not
+/// yet got the split's whole width. A pane the content leaves less than
+/// its minimum has nothing left to ease out of, so it counts as gone.
+fn panel_in_view(split: &adw::OverlaySplitView) -> bool {
+    let Some(page) = split.sidebar().filter(|page| page.is_mapped()) else {
+        return false;
+    };
+    page.width() >= page.measure(gtk::Orientation::Horizontal, -1).0
+        && split
+            .content()
+            .is_some_and(|content| content.width() < split.width())
+}
+
 /// Wraps the assistant's split view in a [`room::Room`] that folds the
 /// mailboxes and lays the assistant over the space as the window's width
 /// requires, from what `needs` measures.
@@ -5028,9 +5128,38 @@ fn arranged_room(
     columns: &adw::NavigationSplitView,
     needs: impl Fn() -> room::Needs + 'static,
 ) -> room::Room {
+    // The panel eases out beside the space when closed, and goes over it
+    // only once it is out of sight: until then it counts as open, so the
+    // content keeps its room and the pane is never squeezed.
+    let closing = Rc::new(Cell::new(false));
+    assistant_split.connect_show_sidebar_notify({
+        let closing = Rc::clone(&closing);
+        move |split| {
+            if split.shows_sidebar() || split.is_collapsed() {
+                closing.set(false);
+                return;
+            }
+            closing.set(true);
+            let closing = Rc::clone(&closing);
+            split.add_tick_callback(move |split, _| {
+                if !closing.get() {
+                    return glib::ControlFlow::Break;
+                }
+                if !panel_in_view(split) {
+                    closing.set(false);
+                    if let Some(room) = split.parent().and_downcast::<room::Room>() {
+                        room.rearrange();
+                    }
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            });
+        }
+    });
     let open = assistant_split.downgrade();
+    let still_closing = Rc::clone(&closing);
     let decide = move |width: i32| {
-        let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar());
+        let panel_open = open.upgrade().is_some_and(|s| s.shows_sidebar()) || still_closing.get();
         room::arrange(width, panel_open, needs())
     };
     let (split_weak, assistant_weak) = (split.downgrade(), assistant_split.downgrade());

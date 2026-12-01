@@ -290,6 +290,7 @@ impl Core {
         if demo {
             let photos = photo_dir.clone();
             runtime.block_on(db.write(move |c| demo::seed_contacts(c, &photos)))?;
+            demo::seed_logos(&logo_dir(Some(&dir)));
         }
         let contacts = Arc::new(ContactBook::new(Arc::clone(&engine), db.clone(), photo_dir));
         let outbox = Arc::new(Outbox::new(Arc::clone(&engine), db.clone()));
@@ -2304,6 +2305,17 @@ fn contact_photo_dir(demo: bool, data_dir: &std::path::Path) -> PathBuf {
     gtk::glib::user_cache_dir()
         .join(mailrs_sync::config::DIR_NAME)
         .join("contact-photos")
+}
+
+/// Where sender logos are kept: the cache directory, since a lookup finds
+/// them again. The demo's sit in its own folder.
+pub fn logo_dir(demo_folder: Option<&std::path::Path>) -> PathBuf {
+    match demo_folder {
+        Some(folder) => folder.join("sender-logos"),
+        None => gtk::glib::user_cache_dir()
+            .join(mailrs_sync::config::DIR_NAME)
+            .join("sender-logos"),
+    }
 }
 
 /// What connecting an account at startup needs: the store, the settings,

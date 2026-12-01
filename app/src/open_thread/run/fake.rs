@@ -9,7 +9,7 @@
 //! widget or talks to Gmail.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -652,7 +652,11 @@ impl Desk for FakeWindow {
         self.with(|screen| screen.images_always_allowed)
     }
 
-    fn photos(&self, _senders: &[String]) -> mailrs_client::render::Photos {
+    fn photos(
+        &self,
+        _senders: &[String],
+        _checked: &HashSet<String>,
+    ) -> mailrs_client::render::Photos {
         HashMap::new()
     }
 
@@ -714,6 +718,14 @@ impl Effects for FakeWindow {
             }
             Ok(())
         })
+    }
+
+    fn checked_senders(
+        &self,
+        _account_id: AccountId,
+        _thread_id: String,
+    ) -> Answer<'_, HashSet<String>> {
+        Box::pin(async { HashSet::new() })
     }
 
     fn thread_messages(

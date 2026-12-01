@@ -678,6 +678,9 @@ impl<A: Accounts> Tools<A> {
         let mut private = None;
         for item in items {
             if let Some(path) = text(item, "path") {
+                if self.external {
+                    return Err("Files on this computer cannot be attached from here. Attach a file from a message with message_id and attachment.".into());
+                }
                 let private = private.get_or_insert_with(private_dirs);
                 local.push(local_file(
                     &path,

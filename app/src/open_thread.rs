@@ -81,6 +81,9 @@ pub struct OpenThread {
     /// Contact photos by lower-case sender address, as `data:` URIs shared
     /// with the photo cache. A sender with none keeps the initials avatar.
     pub photos: mailrs_client::render::Photos,
+    /// Lower-case sender addresses whose every message in this thread
+    /// passed DMARC on the account's server, which may show a sender logo.
+    pub checked_senders: HashSet<String>,
     /// Set once the user unsubscribed from this thread's list.
     pub unsubscribed: bool,
     /// What the engine made of each protected message in this thread, by
@@ -166,6 +169,7 @@ impl OpenThread {
             opened_files: HashMap::new(),
             sealed: HashSet::new(),
             photos: HashMap::new(),
+            checked_senders: HashSet::new(),
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
@@ -675,6 +679,7 @@ mod tests {
             opened_files: HashMap::new(),
             sealed: HashSet::new(),
             photos: HashMap::new(),
+            checked_senders: HashSet::new(),
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),

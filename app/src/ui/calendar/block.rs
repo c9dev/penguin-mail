@@ -131,7 +131,7 @@ impl EventBlock {
         // The bar sits 1 px in and the text 11 px in, as the mockup has
         // them. Focus time and a birthday put their icon between the two,
         // level with the title's first line.
-        let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let content = RowBox::new(6);
         content.append(&bar);
         if let Some(icon) = look.icon() {
             let image = gtk::Image::builder()
@@ -208,6 +208,9 @@ impl EventBlock {
     /// enough to hold them above its time.
     pub fn set_title_lines(&self, lines: i32) {
         self.title.imp().lines.set(lines.max(1));
+        if let Some((_, all)) = &*self.title.imp().probes.borrow() {
+            all.set_lines(lines.max(1));
+        }
         self.title.queue_resize();
     }
 }
@@ -306,6 +309,137 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::Actionable, gtk::Buildable, gtk::ConstraintTarget;
 }
 
+mod row_box {
+    use std::cell::{Cell, RefCell};
+
+    use super::*;
+
+    /// A row of children side by side that gives the last one the width
+    /// the rest leave, and measures a height for any width from that one
+    /// division. A `gtk::Box` measures its children's height at one width
+    /// for its minimum and another for its natural size, and a title that
+    /// wraps taller when narrower then makes a minimum above the natural
+    /// height, which GTK warns about on every measure.
+    #[derive(Default)]
+    pub struct RowBox {
+        pub children: RefCell<Vec<gtk::Widget>>,
+        pub spacing: Cell<i32>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for RowBox {
+        const NAME: &'static str = "MailrsRowBox";
+        type Type = super::RowBox;
+        type ParentType = gtk::Widget;
+    }
+
+    impl ObjectImpl for RowBox {
+        fn dispose(&self) {
+            self.children.take();
+            while let Some(child) = self.obj().first_child() {
+                child.unparent();
+            }
+        }
+    }
+
+    impl RowBox {
+        fn shown(&self) -> Vec<gtk::Widget> {
+            self.children
+                .borrow()
+                .iter()
+                .filter(|child| child.is_visible())
+                .cloned()
+                .collect()
+        }
+
+        /// The width each shown child gets in `width`: every child but
+        /// the last its natural width, the last what is left, between its
+        /// own minimum and natural width.
+        fn widths(&self, children: &[gtk::Widget], width: i32) -> Vec<i32> {
+            let Some((last, rest)) = children.split_last() else {
+                return Vec::new();
+            };
+            let mut widths: Vec<i32> = rest
+                .iter()
+                .map(|child| child.measure(gtk::Orientation::Horizontal, -1).1)
+                .collect();
+            let used: i32 = widths.iter().sum::<i32>() + self.spacing.get() * rest.len() as i32;
+            let (least, wanted, _, _) = last.measure(gtk::Orientation::Horizontal, -1);
+            widths.push((width - used).clamp(least, wanted.max(least)));
+            widths
+        }
+    }
+
+    impl WidgetImpl for RowBox {
+        fn request_mode(&self) -> gtk::SizeRequestMode {
+            gtk::SizeRequestMode::HeightForWidth
+        }
+
+        fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
+            let children = self.shown();
+            let gaps = self.spacing.get() * children.len().saturating_sub(1) as i32;
+            if orientation == gtk::Orientation::Horizontal {
+                let (mut least, mut wanted) = (gaps, gaps);
+                for child in &children {
+                    let (min, nat, _, _) = child.measure(orientation, -1);
+                    least += min;
+                    wanted += nat;
+                }
+                return (least, wanted, -1, -1);
+            }
+            let widths = if for_size < 0 {
+                vec![-1; children.len()]
+            } else {
+                self.widths(&children, for_size)
+            };
+            let (mut least, mut wanted) = (0, 0);
+            for (child, width) in children.iter().zip(widths) {
+                let (min, nat, _, _) = child.measure(orientation, width);
+                least = least.max(min);
+                wanted = wanted.max(nat);
+            }
+            (least, wanted, -1, -1)
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+            let children = self.shown();
+            let widths = self.widths(&children, width);
+            let mut x = 0;
+            for (child, w) in children.iter().zip(widths) {
+                child.size_allocate(&gdk::Rectangle::new(x, 0, w, height), baseline);
+                x += w + self.spacing.get();
+            }
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct RowBox(ObjectSubclass<row_box::RowBox>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl RowBox {
+    fn new(spacing: i32) -> RowBox {
+        let row: RowBox = glib::Object::new();
+        row.imp().spacing.set(spacing);
+        row
+    }
+
+    fn append(&self, child: &impl IsA<gtk::Widget>) {
+        child.set_parent(self);
+        self.imp()
+            .children
+            .borrow_mut()
+            .push(child.clone().upcast());
+    }
+
+    fn set_spacing(&self, spacing: i32) {
+        self.imp().spacing.set(spacing);
+        self.queue_resize();
+    }
+}
+
 mod title_row {
     use std::cell::{Cell, RefCell};
 
@@ -320,6 +454,11 @@ mod title_row {
     pub struct TitleRow {
         pub title: RefCell<Option<gtk::Label>>,
         pub clock: RefCell<Option<gtk::Widget>>,
+        /// Copies of the title that are never drawn, at one line and at
+        /// all the lines the block has: measuring one asks what the title
+        /// would need without changing the title, so a measure gives the
+        /// same answer each time and asks GTK for no new layout.
+        pub probes: RefCell<Option<(gtk::Label, gtk::Label)>>,
         /// The lines the block is tall enough for.
         pub lines: Cell<i32>,
     }
@@ -329,6 +468,7 @@ mod title_row {
             TitleRow {
                 title: RefCell::default(),
                 clock: RefCell::default(),
+                probes: RefCell::default(),
                 lines: Cell::new(1),
             }
         }
@@ -345,6 +485,7 @@ mod title_row {
         fn dispose(&self) {
             self.title.take();
             self.clock.take();
+            self.probes.take();
             while let Some(child) = self.obj().first_child() {
                 child.unparent();
             }
@@ -378,21 +519,27 @@ mod title_row {
                 }
                 _ => {
                     // The height depends on how many lines the title
-                    // keeps at this width, so that is chosen here, before
-                    // the label measures; a change made while allocating
-                    // would come after the height was already settled.
+                    // keeps at this width, so that is chosen here, from
+                    // a copy of the title rather than the title itself.
                     let title_nat = title.measure(gtk::Orientation::Horizontal, -1).1;
                     let room = if for_size >= 0 {
                         self.room(for_size, clock_nat, title_nat)
                     } else {
                         -1
                     };
-                    if room >= 0 {
-                        self.fit_lines(&title, room);
+                    let probes = self.probes.borrow().clone();
+                    let (one, all) = probes.unzip();
+                    let probe = if room >= 0
+                        && super::title_lines(self.lines.get(), widest_word(&title), room) == 1
+                    {
+                        one
+                    } else {
+                        all
                     }
+                    .unwrap_or_else(|| title.clone());
                     // A label cannot be measured narrower than its ellipsis.
-                    let room = room.max(title.measure(gtk::Orientation::Horizontal, -1).0);
-                    let (title_min, title_nat, _, _) = title.measure(orientation, room);
+                    let room = room.max(probe.measure(gtk::Orientation::Horizontal, -1).0);
+                    let (title_min, title_nat, _, _) = probe.measure(orientation, room);
                     let clock_height = clock.map_or(0, |c| c.measure(orientation, -1).1);
                     (
                         title_min.max(clock_height),
@@ -477,6 +624,22 @@ impl TitleRow {
         }
         row.imp().title.replace(Some(title.clone()));
         row.imp().clock.replace(clock.cloned());
+        let probe = |lines| {
+            let probe = gtk::Label::builder()
+                .label(title.label())
+                .css_classes(["title"])
+                .xalign(0.0)
+                .ellipsize(pango::EllipsizeMode::End)
+                .wrap(true)
+                .wrap_mode(pango::WrapMode::Word)
+                .lines(lines)
+                .accessible_role(gtk::AccessibleRole::Presentation)
+                .build();
+            probe.set_child_visible(false);
+            probe.set_parent(&row);
+            probe
+        };
+        row.imp().probes.replace(Some((probe(1), probe(1))));
         row
     }
 }

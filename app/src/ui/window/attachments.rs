@@ -315,7 +315,7 @@ impl MainWindow {
                 Ok::<(), glib::Error>(())
             })
             .await
-                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
             match saved {
                 Ok(()) => {
                     let shown = file

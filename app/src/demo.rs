@@ -1264,7 +1264,48 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
             .await?;
     }
 
+    mark_some_messages(db).await?;
     Ok(DemoMail(mail))
+}
+
+/// Gives some sample messages a wrapper and some header checks, so the list
+/// shows each security mark when Show Security Marks is on. The sample
+/// bodies carry no `Received` lines or real wrapper of their own.
+async fn mark_some_messages(db: &Db) -> std::result::Result<(), SyncError> {
+    use mailrs_domain::security::{Dkim, Security};
+    let pass = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Aligned),
+        spf: Some(true),
+        dmarc: Some(true),
+    };
+    let some = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Other),
+        spf: Some(true),
+        dmarc: None,
+    };
+    let failed = Security {
+        spf: Some(false),
+        dmarc: Some(false),
+        ..some
+    };
+    let (pass, some, failed) = (pass.to_bits(), some.to_bits(), failed.to_bits());
+    db.write(move |c| {
+        c.execute(
+            "WITH ranked AS (SELECT account_id, id, ROW_NUMBER() OVER (ORDER BY date DESC) AS n \
+                             FROM messages) \
+             UPDATE messages SET \
+                 security = CASE ranked.n % 4 WHEN 1 THEN ?1 WHEN 2 THEN ?2 WHEN 3 THEN ?3 END, \
+                 protection = CASE ranked.n % 4 WHEN 1 THEN 'smime-signed' WHEN 3 THEN 'encrypted' \
+                              ELSE messages.protection END \
+             FROM ranked WHERE ranked.account_id = messages.account_id AND ranked.id = messages.id",
+            rusqlite::params![pass, some, failed],
+        )?;
+        Ok(())
+    })
+    .await?;
+    Ok(())
 }
 
 /// The accounts `seed` builds, so a `CalendarCopy` can read their
@@ -2946,6 +2987,41 @@ pub fn seed_contacts(conn: &Connection, photo_dir: &std::path::Path) -> Result<(
     Ok(())
 }
 
+/// Writes sender logos for some of the demo's sender domains, as the
+/// lookup would have kept them, so the demo shows them without a network.
+/// Each is a mark on white in one colour.
+pub fn seed_logos(dir: &std::path::Path) {
+    const LOGOS: [(&str, (u8, u8, u8)); 6] = [
+        ("fernwood.example", (30, 120, 70)),
+        ("uni.example", (150, 40, 60)),
+        ("allotment.example", (200, 120, 20)),
+        ("trailnotes.example", (40, 100, 170)),
+        ("pinecone.example", (20, 90, 80)),
+        ("juniper.example", (110, 60, 160)),
+    ];
+    let _ = std::fs::create_dir_all(dir);
+    for (domain, (r, g, b)) in LOGOS {
+        const SIZE: usize = 128;
+        let mut pixels = vec![255u8; SIZE * SIZE * 3];
+        for y in 0..SIZE {
+            for x in 0..SIZE {
+                let (dx, dy) = (x as f32 - 64.0, y as f32 - 64.0);
+                let radius = (dx * dx + dy * dy).sqrt();
+                // A ring with a leaf-shaped gap, in the sender's colour.
+                let ink =
+                    (30.0..46.0).contains(&radius) && !(dx > 8.0 && dy < -8.0) || radius < 14.0;
+                if ink {
+                    pixels[(y * SIZE + x) * 3..][..3].copy_from_slice(&[r, g, b]);
+                }
+            }
+        }
+        if let Err(err) = std::fs::write(dir.join(format!("{domain}.png")), png(pixels, SIZE, SIZE))
+        {
+            tracing::warn!(error = %err, "could not write a demo sender logo");
+        }
+    }
+}
+
 /// A stand-in portrait: a head and shoulders in one colour on a lighter
 /// wash of it, as a PNG.
 fn portrait(color: (u8, u8, u8)) -> Vec<u8> {
@@ -3266,7 +3342,9 @@ impl Sample {
                         .filter(|domain| !domain.is_empty())
                         .into_iter()
                         .collect(),
+                    ..Default::default()
                 }),
+                ..Default::default()
             },
             ..MessageBody::default()
         }

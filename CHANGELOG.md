@@ -7,6 +7,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Let Claude Desktop, Claude Code and other MCP apps on your computer read, search, send, move, flag and delete mail, and read and change calendar events and contacts, by turning on Let Other AI Apps Use Penguin Mail on the AI page in Preferences and pasting the settings it shows. It is off until you turn it on, nothing asks first, and only programs you run can reach it.
+- See a sender's logo in place of their initials, in the message list and on each message in a conversation, for mail that passed the sender checks. Penguin Mail looks a logo up once for each sender domain, never for each message, and tells the sender nothing about your mail. Turn it off with Show Sender Logos in Preferences.
+- Choose your own keyboard shortcuts in Preferences, on the new Keyboard page: press a row, press the key you want, and swap it with the shortcut that already has it. Start from Gmail's single-letter keys or Penguin Mail's, and reset everything with one button.
+- Show each message on one line, with the sender, subject, a dimmed preview and the date, by choosing Compact list density in Preferences. Hover the sender to see the address.
+- Let the message list fill the window and open a conversation at full width, with the back button or Escape returning to the list, by choosing Full Window Width for the list layout in Preferences.
 - Mail about a stay, a flight, an order, a train or bus ticket, a rental car, a ride, a table, a ticket, an appointment, a bill or a subscription shows its dates and times in the message list, with a mark beside the subject. Penguin Mail reads the details on your computer, with no network and no assistant.
 - Those messages also show a card in the reading pane: dates, times, codes and the next step, with buttons to add the trip to a calendar you pick, open a map, check in, show a boarding pass code, track a parcel, pay a bill or set a reminder. A one-time code shows large with a Copy Code button, also on its notification. Sign-in alerts, codes and account links appear only when the sender signed the mail, and Show Booking Cards in Preferences turns every card off.
 - Mute the notifications of one account's Inbox from its menu in the sidebar. The mail still arrives and counts as unread.
@@ -36,6 +41,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
 - Give a CalDAV or CardDAV server you typed for an IMAP, POP3 or JMAP account its own user name and password, for servers such as Infomaniak's whose login differs from the mail login. Empty fields keep the account's login, and the password stays in the keyring. A calendar-only account can hold a CardDAV address book the same way: Edit beside Contacts (CardDAV) URL in its Preferences row.
 - A Join button appears for a video call link in an event's place or notes, and on an invitation card, for Google Meet, Microsoft Teams, Zoom, Jitsi, Webex and Whereby, and names the service. Only `https` links to those services count.
+- Show Security Marks in Preferences puts a lock or seal beside a conversation in the message list when its message arrived encrypted or signed with S/MIME or OpenPGP, and a shield that sums what your mail server checked: TLS, DKIM, SPF and DMARC. Hover the shield, or let a screen reader read it, for each check and its result; one the server did not report shows as unknown. It is off by default, and a message shows its marks once it has been opened or downloaded.
 
 ### Improved
 

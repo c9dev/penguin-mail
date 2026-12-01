@@ -40,9 +40,23 @@ pub struct Settings {
     pub remote_images: RemoteImages,
     pub text_size: TextSize,
     pub preview_lines: PreviewLines,
+    /// Which set of single-letter keys the main window answers.
+    pub shortcut_preset: ShortcutPreset,
+    /// The keys the person changed, and only those.
+    pub shortcuts: Vec<ShortcutOverride>,
+    /// One line per message, as Gmail draws it, or the two-line rows.
+    pub list_density: ListDensity,
+    /// Whether the list sits beside the open conversation or takes the
+    /// whole window until a conversation opens.
+    pub list_layout: ListLayout,
     pub bold_unread: bool,
     pub bold_senders: bool,
     pub show_avatars: bool,
+    /// Look up a sender's logo, once per sender domain, for mail that
+    /// passed the sender checks.
+    pub show_logos: bool,
+    /// Mark a message that arrived encrypted or signed in the message list.
+    pub show_protection: bool,
     /// None keeps the default toolbar; an empty list hides all optional buttons.
     pub toolbar: Option<Vec<crate::ui::toolbar::Slot>>,
     /// Visible sidebar rows and favorites.
@@ -98,6 +112,10 @@ pub struct Settings {
     /// MCP servers whose tools the assistant may use, in the order the AI
     /// page lists them.
     pub mcp_servers: Vec<mcp::McpServer>,
+    /// Lets outside AI tools (Claude Desktop, Claude Code) read and change
+    /// mail, calendar and contacts through a socket only this user can
+    /// reach, with no question asked per action. Off until switched on.
+    pub mcp_server: bool,
     pub ai: AiSettings,
     /// Open the assistant's thinking and tool rows as they appear, rather
     /// than folded to one line each.
@@ -546,9 +564,15 @@ impl Default for Settings {
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
             preview_lines: PreviewLines::Two,
+            shortcut_preset: ShortcutPreset::PenguinMail,
+            shortcuts: Vec::new(),
+            list_density: ListDensity::Comfortable,
+            list_layout: ListLayout::Columns,
             bold_unread: true,
             bold_senders: false,
             show_avatars: true,
+            show_logos: true,
+            show_protection: false,
             toolbar: None,
             sidebar: SidebarLayout::default(),
             software_rendering: false,
@@ -575,6 +599,7 @@ impl Default for Settings {
             account_colors: BTreeMap::new(),
             account_names: BTreeMap::new(),
             mcp_servers: Vec::new(),
+            mcp_server: false,
             ai: AiSettings::default(),
             assistant_details_expanded: false,
             assistant_allowed_tools: Vec::new(),
@@ -829,6 +854,66 @@ impl Choice for PreviewLines {
             Self::None => gettext("No Preview"),
             Self::One => gettext("1 Line"),
             Self::Two => gettext("2 Lines"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ShortcutPreset {
+    PenguinMail,
+    Gmail,
+}
+
+impl Choice for ShortcutPreset {
+    const ALL: &'static [Self] = &[Self::PenguinMail, Self::Gmail];
+    fn label(self) -> String {
+        match self {
+            Self::PenguinMail => gettext("Penguin Mail"),
+            Self::Gmail => gettext("Gmail"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ListDensity {
+    Comfortable,
+    Compact,
+}
+
+impl Choice for ListDensity {
+    const ALL: &'static [Self] = &[Self::Comfortable, Self::Compact];
+    fn label(self) -> String {
+        match self {
+            Self::Comfortable => gettext("Comfortable"),
+            Self::Compact => gettext("Compact"),
+        }
+    }
+}
+
+/// One key the person moved: the action it runs, the key the table gives
+/// it, and the key it answers to now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShortcutOverride {
+    pub action: String,
+    pub default: String,
+    pub trigger: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ListLayout {
+    Columns,
+    FullWidth,
+}
+
+impl Choice for ListLayout {
+    const ALL: &'static [Self] = &[Self::Columns, Self::FullWidth];
+    fn label(self) -> String {
+        match self {
+            Self::Columns => gettext("Beside the Message"),
+            Self::FullWidth => gettext("Full Window Width"),
         }
     }
 }

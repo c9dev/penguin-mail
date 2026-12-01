@@ -4,6 +4,7 @@
 mod accounts;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
+mod keyboard;
 mod shared_mailbox;
 pub(crate) mod space;
 
@@ -103,6 +104,7 @@ pub fn present(
         &calendar_rows(app, &settings),
     ));
     dialog.add(&appearance_page(app, &settings));
+    dialog.add(&keyboard::page(app, &settings));
     let pending = Rc::new(RefCell::new(app.core.sync_config()));
     dialog.add(&sync_page(app, &pending, &narrow));
     dialog.add(&super::assistant_prefs::page(app, &dialog.toasts));
@@ -241,6 +243,15 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::RemoteImages,
     ));
     images.add(&allowed_image_senders(app));
+    images.add(&switch(
+        app,
+        &gettext("Show Sender Logos"),
+        Some(&gettext(
+            "Show a sender's logo, looked up once for each sender domain, for mail that passed the sender checks",
+        )),
+        settings.show_logos,
+        Change::ShowLogos,
+    ));
     images.add(&combo(
         app,
         &gettext("Read Receipts"),
@@ -287,6 +298,22 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         settings.preview_lines,
         Change::PreviewLines,
     ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Density"),
+        Some(&gettext("Compact shows a message on one line")),
+        settings.list_density,
+        Change::ListDensity,
+    ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Layout"),
+        Some(&gettext(
+            "Full window width shows the list alone until you open a message",
+        )),
+        settings.list_layout,
+        Change::ListLayout,
+    ));
     appearance.add(&switch(
         app,
         &gettext("Bold Unread Messages"),
@@ -313,6 +340,15 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         )),
         settings.show_avatars,
         Change::ShowAvatars,
+    ));
+    appearance.add(&switch(
+        app,
+        &gettext("Show Security Marks"),
+        Some(&gettext(
+            "Mark messages that arrived encrypted or signed, and show whether the sender passed the checks the mail server ran. A message shows its marks once it has been opened or downloaded",
+        )),
+        settings.show_protection,
+        Change::ShowProtection,
     ));
     // WebKitGTK takes the GPU by way of DMA-BUF buffers, which some
     // drivers, hybrid laptops and virtual machines leave blank. macOS's

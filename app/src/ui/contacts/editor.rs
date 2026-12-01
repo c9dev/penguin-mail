@@ -885,13 +885,16 @@ impl Contacts {
                         // The new pane arrives with the reload; give the
                         // keyboard a place in it unless focus went elsewhere.
                         let pane = this.pane.downgrade();
-                        glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
-                            if let Some(pane) = pane.upgrade()
-                                && pane.root().is_some_and(|r| r.focus().is_none())
-                            {
-                                pane.child_focus(gtk::DirectionType::TabForward);
-                            }
-                        });
+                        glib::timeout_add_local_once(
+                            std::time::Duration::from_millis(300),
+                            move || {
+                                if let Some(pane) = pane.upgrade()
+                                    && pane.root().is_some_and(|r| r.focus().is_none())
+                                {
+                                    pane.child_focus(gtk::DirectionType::TabForward);
+                                }
+                            },
+                        );
                     }
                     Err(err) => {
                         b.grab_focus();

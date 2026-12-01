@@ -198,7 +198,7 @@ fn search_client() -> reqwest::Client {
 /// and every redirect. An address written as numbers skips the lookup, so
 /// the redirect policy checks those. A proxy would look the name up itself,
 /// out of the guard's sight, so this client uses none.
-fn page_client(guard: Guard) -> Result<reqwest::Client, String> {
+pub(crate) fn page_client(guard: Guard) -> Result<reqwest::Client, String> {
     let local = guard.local;
     let policy = reqwest::redirect::Policy::custom(move |attempt| {
         if attempt.previous().len() >= MAX_REDIRECTS {
@@ -235,7 +235,7 @@ type Lookup = Arc<dyn Fn(String) -> BoxFuture<std::io::Result<Vec<SocketAddr>>> 
 /// The page client's resolver. It looks a name up once and hands the client
 /// the addresses it checked, so a second lookup cannot answer differently
 /// between the check and the connection.
-struct Guard {
+pub(crate) struct Guard {
     lookup: Lookup,
     /// Which addresses a page may not come from.
     refuse: fn(IpAddr) -> bool,
@@ -254,7 +254,7 @@ impl Guard {
     }
 
     /// A guard over the system's own lookup, which reads /etc/hosts too.
-    fn system(local: bool) -> Guard {
+    pub(crate) fn system(local: bool) -> Guard {
         let lookup: Lookup = Arc::new(|name: String| {
             Box::pin(async move {
                 tokio::net::lookup_host((name.as_str(), 0))

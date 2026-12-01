@@ -1336,7 +1336,10 @@ impl Editor {
             };
             match depth {
                 0 => lines.push(text),
-                depth => lines.push(format!("{}{text}", mailrs_client::richtext::quote_marks(depth))),
+                depth => lines.push(format!(
+                    "{}{text}",
+                    mailrs_client::richtext::quote_marks(depth)
+                )),
             }
             if quoted && line >= signature_end {
                 break;
@@ -1712,7 +1715,10 @@ pub(super) mod checks {
         let buffer = editor.view.buffer();
         let link = richbuffer::link_tag(&buffer, "https://example.org/");
         let deeper = richbuffer::quote_tag(&buffer, 9).unwrap();
-        assert!(deeper.priority() < link.priority(), "a deep quote leaves a link its colour");
+        assert!(
+            deeper.priority() < link.priority(),
+            "a deep quote leaves a link its colour"
+        );
         // A line turned into a list keeps its quote, in either order.
         let (_view, editor) = opened("> said");
         cursor_at(&editor, 0);

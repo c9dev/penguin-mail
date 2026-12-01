@@ -160,6 +160,8 @@ pub struct App {
     /// Contact photos, read from disk as rows and conversations ask. The
     /// files on disk are known whenever the suggestions load.
     photos: Rc<crate::photos::ContactPhotos>,
+    /// Sender logos, by domain, shown where a contact has no photo.
+    logos: Rc<crate::logos::Logos>,
     /// Messages waiting out the Undo Send delay.
     pending_sends: Cell<usize>,
     /// Hunspell dictionaries already read, by the languages they cover.
@@ -179,6 +181,11 @@ pub struct App {
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
+    /// The socket outside MCP clients call the tools through, while the
+    /// setting is on.
+    mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
+    /// Where those calls arrive, to run on the main window.
+    mcp_requests: async_channel::Sender<crate::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -191,6 +198,7 @@ impl App {
         file: Option<crate::NamedFile>,
     ) -> Rc<App> {
         let (chosen, picked) = async_channel::unbounded();
+        let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
         // Demo mode must not change the real preferences.
         let demo_settings = core
@@ -203,6 +211,11 @@ impl App {
         };
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
+        let logos = Rc::new(crate::logos::Logos::new(
+            crate::core::logo_dir(core.demo_folder()),
+            Rc::clone(&core),
+            opened.settings.show_logos,
+        ));
         let storage = storage::ServerSpace::new(storage::CoreStorage(Rc::clone(&core)));
         let app_id = gio_app
             .application_id()
@@ -256,6 +269,7 @@ impl App {
             contacts_visible: Cell::new(false),
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
+            logos,
             pending_sends: Cell::new(0),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
@@ -264,6 +278,8 @@ impl App {
             reminder_wake: RefCell::new(None),
             reminders_running: Cell::new(false),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
+            mcp_socket: RefCell::new(None),
+            mcp_requests,
             _hold: gio_app.hold(),
         });
         mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
@@ -334,11 +350,73 @@ impl App {
         app.watch_calendars();
         app.watch_rules();
         app.start_update_checks();
+        app.listen_for_outside_tools(mcp_calls);
+        app.sync_mcp_socket();
         if !app.core.demo {
             crate::assistant::preload_keys();
             crate::assistant::sources::skills::shell::clear_leftovers();
         }
         app
+    }
+
+    /// Opens or closes the socket outside MCP clients use, to match the
+    /// setting.
+    pub(crate) fn sync_mcp_socket(self: &Rc<Self>) {
+        if !self.settings().mcp_server {
+            self.mcp_socket.take();
+            return;
+        }
+        let Some(socket) = mailrs_ai::bridge::mcp_socket() else {
+            tracing::warn!("no runtime folder of this user, so the MCP server stays off");
+            return;
+        };
+        let host = crate::assistant::external::host(self.mcp_requests.clone());
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let served = this
+                .core
+                .call(async move { mailrs_ai::bridge::serve_standing(&socket, host).await })
+                .await;
+            match served {
+                // The setting may have gone off while the socket opened.
+                Ok(bridge) if this.settings().mcp_server => {
+                    *this.mcp_socket.borrow_mut() = Some(bridge)
+                }
+                Ok(_) => {}
+                Err(err) => tracing::warn!("the MCP server did not start: {err}"),
+            }
+        });
+    }
+
+    /// Runs the calls outside clients make, one at a time, on the main
+    /// window, which the tools read and act through.
+    fn listen_for_outside_tools(
+        self: &Rc<Self>,
+        calls: async_channel::Receiver<crate::assistant::ToolRequest>,
+    ) {
+        let weak = Rc::downgrade(self);
+        let on = weak.clone();
+        glib::spawn_future_local(crate::assistant::external::run_queued(
+            calls,
+            move || on.upgrade().is_some_and(|app| app.settings().mcp_server),
+            move |name, input| {
+                let weak = weak.clone();
+                async move {
+                    let window = weak.upgrade().and_then(|app| app.window());
+                    match window {
+                        Some(window) => {
+                            window
+                                .run_tool(&name, input, std::sync::Arc::default(), true)
+                                .await
+                        }
+                        None => mailrs_ai::ToolOutcome::Err(
+                            "Penguin Mail has no window open. Open its window and try again."
+                                .into(),
+                        ),
+                    }
+                }
+            },
+        ));
     }
 
     /// GApplication's activate: the first one is skipped with `--background`.
@@ -402,7 +480,11 @@ impl App {
             return Effects::default();
         }
         self.settings_saver.save(&after);
+        let mcp_changed = after.mcp_server != before.mcp_server;
         *self.settings.borrow_mut() = after;
+        if mcp_changed {
+            self.sync_mcp_socket();
+        }
         self.apply_effects(&effects);
         effects
     }
@@ -1199,6 +1281,11 @@ impl App {
         Rc::clone(&self.photos)
     }
 
+    /// The sender logos rows and conversations show.
+    pub fn logos(&self) -> Rc<crate::logos::Logos> {
+        Rc::clone(&self.logos)
+    }
+
     /// The photo of `email`, when a contact has one on this computer.
     pub fn photo(&self, email: &str) -> Option<PathBuf> {
         self.photos.path(email)
@@ -1209,14 +1296,22 @@ impl App {
     /// from disk or the network, so a photo travels inline or not at all.
     /// The rest are read off the main thread, and the window hears when
     /// they arrive.
+    ///
+    /// A sender with no contact photo shows their domain's logo when every
+    /// message from them in the thread passed DMARC (`checked`).
     pub fn sender_photos(
         &self,
         addresses: impl Iterator<Item = String>,
+        checked: &HashSet<String>,
     ) -> HashMap<String, Rc<str>> {
         addresses
             .filter_map(|address| {
-                let uri = self.photos.uri(&address)?;
-                Some((address.trim().to_lowercase(), uri))
+                let key = address.trim().to_lowercase();
+                let uri = self
+                    .photos
+                    .uri(&address)
+                    .or_else(|| self.logos.uri(&key, checked.contains(&key)))?;
+                Some((key, uri))
             })
             .collect()
     }

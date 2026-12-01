@@ -604,6 +604,7 @@ async fn a_seeded_provenance_reads_back_on_the_raw_message() {
         encrypted: Some(false),
         // Read from the message, so a message with no such header says so.
         authentication: Some(Default::default()),
+        hops: Vec::new(),
     };
     h.fake.with(|s| {
         s.messages
@@ -618,7 +619,10 @@ async fn a_seeded_provenance_reads_back_on_the_raw_message() {
         );
     });
     let raw = h.fake.raw_message("m1").await.unwrap();
-    assert_eq!(mailrs_mime::read(&raw).provenance, provenance);
+    let mut read = mailrs_mime::read(&raw).provenance;
+    // The `Received` lines are judged where the body is stored, not kept.
+    read.hops.clear();
+    assert_eq!(read, provenance);
 }
 
 /// A 429 on the calendar of a large invitation leaves that one opening

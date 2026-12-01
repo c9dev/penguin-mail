@@ -1,0 +1,23 @@
+Received: by 2002:a05:6a20:1234:b0:1e0:abcd with SMTP id cz23csp2483245jab;
+        Mon, 30 Nov 2026 04:00:11 -0800 (PST)
+Return-Path: <bounce@mail.bank.example>
+Received: from mailer.example.net (mailer.example.net. [203.0.113.8])
+        by mx.google.com with UTF8SMTPS id 6a1803df08f44-91c47ccfe50si78270776d6.327.2026.11.30.04.00.10
+        for <dana.reyes@gmail.example>
+        (version=TLS1_2 cipher=ECDHE-ECDSA-AES128-GCM-SHA256 bits=128/128);
+        Mon, 30 Nov 2026 04:00:11 -0800 (PST)
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@mail.bank.example header.s=mailo header.b=U7H3dKD8;
+       dkim=pass header.i=@mailer.example.net header.s=mg header.b=eQmPooC2;
+       spf=pass (google.com: domain of bounce@mail.bank.example designates 203.0.113.8 as permitted sender) smtp.mailfrom=bounce@mail.bank.example;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=bank.example;
+       dara=pass header.i=@gmail.example
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.

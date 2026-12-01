@@ -125,7 +125,9 @@ fn deliver(arguments: &str) {
 /// handler and to the COM activator, and Reply must open one composer.
 fn repeated(arguments: &str, now: std::time::Instant) -> bool {
     static LAST: Mutex<Option<(String, std::time::Instant)>> = Mutex::new(None);
-    let mut last = LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut last = LAST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let repeat = last.as_ref().is_some_and(|(seen, at)| {
         seen == arguments && now.duration_since(*at) < std::time::Duration::from_secs(2)
     });
@@ -190,9 +192,12 @@ impl Desktop {
             let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
             SetCurrentProcessExplicitAppUserModelID(PCWSTR(HSTRING::from(crate::APP_ID).as_ptr()))?;
             let factory: IClassFactory = Factory.into();
-            if let Err(err) =
-                CoRegisterClassObject(&ACTIVATOR, &factory, CLSCTX_LOCAL_SERVER, REGCLS_MULTIPLEUSE)
-            {
+            if let Err(err) = CoRegisterClassObject(
+                &ACTIVATOR,
+                &factory,
+                CLSCTX_LOCAL_SERVER,
+                REGCLS_MULTIPLEUSE,
+            ) {
                 tracing::warn!(error = %err, "a toast clicked after quit will not open its mail");
             }
             ensure_shortcut();
@@ -338,7 +343,11 @@ pub fn post_action_notice(title: &str, body: &str, button: &str, action: &str) {
     })();
     match shown {
         // The toast must outlive this call for its click handler to run.
-        Ok(toast) => *NOTICE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(toast),
+        Ok(toast) => {
+            *NOTICE
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(toast)
+        }
         Err(err) => tracing::warn!(error = %err, "a notice did not show"),
     }
 }
@@ -520,9 +529,18 @@ mod tests {
     fn one_click_reported_twice_is_delivered_once() {
         let start = std::time::Instant::now();
         assert!(!repeated("reply-1", start));
-        assert!(repeated("reply-1", start + std::time::Duration::from_millis(30)));
-        assert!(!repeated("delete-1", start + std::time::Duration::from_millis(40)));
-        assert!(!repeated("delete-1", start + std::time::Duration::from_secs(5)));
+        assert!(repeated(
+            "reply-1",
+            start + std::time::Duration::from_millis(30)
+        ));
+        assert!(!repeated(
+            "delete-1",
+            start + std::time::Duration::from_millis(40)
+        ));
+        assert!(!repeated(
+            "delete-1",
+            start + std::time::Duration::from_secs(5)
+        ));
     }
 
     #[test]
@@ -552,7 +570,10 @@ mod tests {
             t: "7:thread-1".into(),
         })
         .unwrap();
-        assert!(xml.contains(&format!("launch=\"{}\"", escaped(&launch))), "{xml}");
+        assert!(
+            xml.contains(&format!("launch=\"{}\"", escaped(&launch))),
+            "{xml}"
+        );
     }
 
     #[test]

@@ -14,6 +14,7 @@ use crate::settings::{Change, TextSize};
 use mailrs_sync::hidden;
 
 mod calendar;
+mod external;
 mod mail;
 mod manage;
 mod queue;
@@ -1400,6 +1401,7 @@ async fn set_signature_names_the_account() {
 fn sample(name: &str, later: &str) -> Option<Value> {
     Some(match name {
         "get_context"
+        | "list_accounts"
         | "get_settings"
         | "list_hidden_addresses"
         | "list_templates"
@@ -1457,6 +1459,7 @@ fn sample(name: &str, later: &str) -> Option<Value> {
         | "delete_smart_mailbox"
         | "delete_template"
         | "update_contact"
+        | "delete_contact"
         | "forget_image_sender"
         | "edit_draft"
         | "delete_draft" => return None,

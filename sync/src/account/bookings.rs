@@ -41,7 +41,7 @@ const TRIES: i64 = 3;
 
 /// The host the account connects to for mail, which tells whose
 /// `Authentication-Results` is the account's own server's.
-fn receiving_host(
+pub(super) fn receiving_host(
     conn: &rusqlite::Connection,
     account: &mailrs_domain::Account,
 ) -> mailrs_store::Result<Option<String>> {
