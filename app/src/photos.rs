@@ -106,6 +106,13 @@ impl ContactPhotos {
         self.textures.any()
     }
 
+    /// One more photo file on disk, which a read may now find. Nothing
+    /// already read is let go.
+    pub(crate) fn add_file(&self, address: &str, path: PathBuf) {
+        self.textures.add_file(address, path.clone());
+        self.uris.add_file(address, path);
+    }
+
     /// The photo files on disk now, after the address books load or are
     /// forgotten. Every photo read before is let go.
     pub(crate) fn set_files(&self, files: Files) {
@@ -424,6 +431,15 @@ impl<V: Weighed + 'static> Shelf<V> {
         state.queued.clear();
         state.reading.clear();
         state.generation += 1;
+    }
+
+    /// One more photo file on disk. What was read before stays.
+    pub(crate) fn add_file(&self, address: &str, path: PathBuf) {
+        let key = address.trim().to_lowercase();
+        let mut state = self.state.borrow_mut();
+        Rc::make_mut(&mut state.files).insert(key.clone(), path);
+        state.missing.remove(&key);
+        state.failed.remove(&key);
     }
 
     /// Calls `listener` with the addresses whose photos arrived, after

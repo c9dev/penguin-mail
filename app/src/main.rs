@@ -32,6 +32,7 @@ mod images;
 mod keyring_plug;
 mod language;
 mod logging;
+mod logos;
 mod notify;
 mod offered;
 mod old_id;

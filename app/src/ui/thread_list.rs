@@ -18,6 +18,7 @@ use mailrs_domain::{AccountId, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
 use super::thread_row::{Avatar, OpenMenu, ThreadRow};
+use crate::logos::Logos;
 use crate::photos::ContactPhotos;
 use mailrs_client::diff::splice;
 use mailrs_domain::translate::gettext;
@@ -104,6 +105,8 @@ pub struct ThreadList {
     /// Contact photos, read as rows ask for them. None, or none on disk
     /// while contacts are off, and rows show no face at all.
     photos: Rc<RefCell<Option<Rc<ContactPhotos>>>>,
+    /// Sender logos, drawn where a contact has no photo.
+    logos: Rc<RefCell<Option<Rc<Logos>>>>,
     /// The row widgets the list made, which it recycles as it scrolls.
     made: Rc<RefCell<Vec<glib::WeakRef<ThreadRow>>>>,
     /// Draws one row for the item it holds.
@@ -201,6 +204,8 @@ impl ThreadList {
         let starred_people = Rc::clone(&vips);
         let photos: Rc<RefCell<Option<Rc<ContactPhotos>>>> = Rc::default();
         let faces = Rc::clone(&photos);
+        let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
+        let row_logos = Rc::clone(&logos);
         let bind: Rc<dyn Fn(&gtk::ListItem)> = Rc::new(move |item| {
             let (Some(row), Some(object)) = (
                 item.child().and_downcast::<ThreadRow>(),
@@ -215,15 +220,30 @@ impl ThreadList {
             let vip = starred_people.borrow().contains(&sender);
             let (lines, density, bold, bold_senders, show_avatars, show_protection) =
                 row_appearance.get();
-            let faces = faces
+            let contacts = faces.borrow().clone();
+            // Asked even while the column is hidden: a logo in the cache
+            // is what brings the column. Show Avatars off asks nothing.
+            let logos = row_logos
                 .borrow()
                 .clone()
-                .filter(|faces| show_avatars && faces.any());
-            let photo = faces.as_ref().and_then(|faces| faces.texture(&sender));
-            let avatar = match (&faces, &photo) {
-                (None, _) => Avatar::Hidden,
-                (Some(_), Some(photo)) => Avatar::Photo(photo),
-                (Some(_), None) => Avatar::Initials,
+                .filter(|logos| show_avatars && logos.enabled());
+            let logo = logos
+                .as_ref()
+                .and_then(|l| l.texture(&sender, crate::logos::passed(thread.security)));
+            let column = crate::logos::column(
+                show_avatars,
+                contacts.as_ref().is_some_and(|c| c.any()),
+                logos.as_ref().is_some_and(|l| l.any()),
+            );
+            let photo = contacts
+                .as_ref()
+                .filter(|_| column)
+                .and_then(|faces| faces.texture(&sender))
+                .or(logo);
+            let avatar = match (column, &photo) {
+                (false, _) => Avatar::Hidden,
+                (true, Some(photo)) => Avatar::Photo(photo),
+                (true, None) => Avatar::Initials,
             };
             row.bind(&thread, shown.get(), vip, avatar, show_protection);
             row.set_list_width(row_width.get());
@@ -448,6 +468,7 @@ impl ThreadList {
             day: Cell::new(chrono::Local::now().date_naive()),
             vips,
             photos,
+            logos,
             made,
             bind,
             muted: Cell::new(false),
@@ -612,6 +633,24 @@ impl ThreadList {
             None => false,
         });
         *self.photos.borrow_mut() = Some(photos);
+        self.rebind();
+    }
+
+    /// Hands the list the sender logos its rows show where a contact has
+    /// no photo. A logo not read yet arrives later and the rows are drawn
+    /// again.
+    pub fn set_logos(self: &Rc<Self>, logos: Rc<Logos>) {
+        let list = Rc::downgrade(self);
+        // A logo arriving can bring the avatar column, so every row is
+        // drawn again, not only the ones from that domain.
+        logos.on_texture(move |_| match list.upgrade() {
+            Some(list) => {
+                list.rebind();
+                true
+            }
+            None => false,
+        });
+        *self.logos.borrow_mut() = Some(logos);
         self.rebind();
     }
 

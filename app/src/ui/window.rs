@@ -1228,6 +1228,8 @@ impl MainWindow {
         // conversation is drawn again once its senders' photos arrive.
         let photos = app.photos();
         window.list.set_photos(Rc::clone(&photos));
+        let logos = app.logos();
+        window.list.set_logos(Rc::clone(&logos));
         let settings = window.settings();
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
@@ -1247,6 +1249,14 @@ impl MainWindow {
         });
         let weak = Rc::downgrade(&window);
         photos.on_uri(move |_| match weak.upgrade() {
+            Some(win) => {
+                win.reopen_for_photos();
+                true
+            }
+            None => false,
+        });
+        let weak = Rc::downgrade(&window);
+        logos.on_uri(move |_| match weak.upgrade() {
             Some(win) => {
                 win.reopen_for_photos();
                 true
@@ -2278,9 +2288,11 @@ impl MainWindow {
             return;
         };
         for view in self.views() {
-            let senders = view.read(OpenThread::senders);
-            if let Some(senders) = senders {
-                view.set_photos(app.sender_photos(senders.into_iter().filter(|s| !s.is_empty())));
+            let found = view.read(|open| (open.senders(), open.checked_senders.clone()));
+            if let Some((senders, checked)) = found {
+                view.set_photos(
+                    app.sender_photos(senders.into_iter().filter(|s| !s.is_empty()), &checked),
+                );
             }
         }
     }
@@ -4579,6 +4591,10 @@ impl MainWindow {
             Effect::PullToRefresh => self.list.set_pull_to_refresh(settings.pull_to_refresh),
             Effect::Accounts => self.refresh_accounts(Reload::Yes),
             Effect::RowAppearance => {
+                if let Some(app) = self.app.upgrade() {
+                    app.logos().set_enabled(settings.show_logos);
+                }
+                self.reopen_for_photos();
                 self.list.set_appearance(
                     settings.preview_lines,
                     settings.list_density,

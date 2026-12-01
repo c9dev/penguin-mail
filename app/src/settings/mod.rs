@@ -46,6 +46,9 @@ pub struct Settings {
     pub bold_unread: bool,
     pub bold_senders: bool,
     pub show_avatars: bool,
+    /// Look up a sender's logo, once per sender domain, for mail that
+    /// passed the sender checks.
+    pub show_logos: bool,
     /// Mark a message that arrived encrypted or signed in the message list.
     pub show_protection: bool,
     /// None keeps the default toolbar; an empty list hides all optional buttons.
@@ -560,6 +563,7 @@ impl Default for Settings {
             bold_unread: true,
             bold_senders: false,
             show_avatars: true,
+            show_logos: true,
             show_protection: false,
             toolbar: None,
             sidebar: SidebarLayout::default(),

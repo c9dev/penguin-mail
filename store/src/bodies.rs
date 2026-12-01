@@ -42,6 +42,28 @@ pub fn set_security(
     Ok(())
 }
 
+/// What the headers said about each message of a thread, by the sender's
+/// address as written, for the messages that name one.
+pub fn thread_security(
+    conn: &Connection,
+    account_id: AccountId,
+    thread_id: &str,
+) -> Result<Vec<(String, Option<Security>)>> {
+    let mut stmt = conn.prepare_cached(
+        "SELECT from_addr, security FROM messages \
+         WHERE account_id = ?1 AND thread_id = ?2 AND from_addr IS NOT NULL",
+    )?;
+    let rows = stmt
+        .query_map(params![account_id, thread_id], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, Option<u8>>(1)?.map(Security::from_bits),
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
 /// Stores a body fetched ahead of a read. It starts behind every body a
 /// person has read when the cache needs room.
 pub fn put_prefetched_body(
