@@ -1362,6 +1362,19 @@ mod tests {
     }
 
     #[test]
+    fn removing_trackers_is_on_by_default_and_persists_without_redrawing() {
+        use super::{Change, Effects};
+        use crate::settings::Settings;
+        let before: Settings = toml::from_str("").unwrap();
+        assert!(before.remove_trackers);
+        let mut after = before.clone();
+        Change::RemoveTrackers(false).apply_to(&mut after);
+        let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+        assert!(!saved.remove_trackers);
+        assert!(Effects::between(&before, &saved).iter().next().is_none());
+    }
+
+    #[test]
     fn the_window_size_round_trips_without_refreshing_mail() {
         use crate::settings::{Settings, WindowSize};
         let size = WindowSize {

@@ -155,10 +155,44 @@ pub(crate) async fn menu_button_asks_for_the_menu() {
         }
         gtk::glib::timeout_future(Duration::from_millis(50)).await;
     }
+    // A link in an open message's body asks for the link menu, with its
+    // address, from a right click and from the Menu key on the focused link.
+    evaluate(
+        &page,
+        "var host = document.createElement('div'); host.className = 'body html'; \
+         document.getElementById('m-new').appendChild(host); \
+         host.attachShadow({mode: 'open'}).innerHTML = \
+         '<a id=\"l\" href=\"https://example.com/a?utm_source=x&amp;b=1\">go</a>'; \
+         host.shadowRoot.getElementById('l').dispatchEvent(new MouseEvent('contextmenu', \
+         {bubbles: true, composed: true, cancelable: true, clientX: 5, clientY: 6})); 'ok'",
+    )
+    .await;
+    evaluate(
+        &page,
+        "host = document.querySelector('#m-new .body'); \
+         host.shadowRoot.getElementById('l').focus(); window.mailrsMenuKey(); 'ok'",
+    )
+    .await;
+    for _ in 0..100 {
+        if asked.borrow().iter().filter(|uri| uri.starts_with("mailrs:link/")).count() == 2 {
+            break;
+        }
+        gtk::glib::timeout_future(Duration::from_millis(50)).await;
+    }
     window.close();
     let asked = asked.borrow();
     assert!(
         asked.iter().any(|uri| uri.starts_with("mailrs:menu/old/")),
         "the older message's button asks for its menu: {asked:?}"
+    );
+    let links: Vec<_> = asked.iter().filter(|uri| uri.starts_with("mailrs:link/")).collect();
+    let address = "https%3A%2F%2Fexample.com%2Fa%3Futm_source%3Dx%26b%3D1";
+    assert!(
+        links.len() == 2 && links.iter().all(|uri| uri.ends_with(address)),
+        "a body link asks for the link menu from the pointer and the key: {asked:?}"
+    );
+    assert!(
+        links[0].starts_with("mailrs:link/5/6/"),
+        "the right click opens at the pointer: {links:?}"
     );
 }

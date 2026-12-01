@@ -78,8 +78,10 @@ const REDIRECTOR_HOSTS: &[&str] = &[
     "l", "e", "em",
 ];
 
-/// First path segments of the same kind of link.
-const REDIRECTOR_PATHS: &[&str] = &["track", "tracking", "click", "redirect", "url"];
+/// First path segments of the same kind of link. A `click` second segment
+/// counts too (`/track/click`, `/ls/click`); `/track/` alone does not,
+/// since Spotify's tracks live there.
+const REDIRECTOR_PATHS: &[&str] = &["click", "redirect", "url"];
 
 /// `href` without its tracking parameters, or `None` when it is no web link
 /// or has none to take off.
@@ -132,13 +134,15 @@ fn on_site(entry: &str, domain: &str, host: &str) -> bool {
 
 fn redirector(host: &str, domain: &str, url: &Url) -> bool {
     let first_label = host.split('.').next().unwrap_or_default();
-    let first_segment = url
+    let mut segments = url
         .path_segments()
-        .and_then(|mut segments| segments.next())
-        .unwrap_or_default()
-        .to_ascii_lowercase();
+        .into_iter()
+        .flatten()
+        .map(str::to_ascii_lowercase);
+    let (first, second) = (segments.next(), segments.next());
     (host != domain && REDIRECTOR_HOSTS.contains(&first_label))
-        || REDIRECTOR_PATHS.contains(&first_segment.as_str())
+        || first.is_some_and(|first| REDIRECTOR_PATHS.contains(&first.as_str()))
+        || second.is_some_and(|second| second == "click")
 }
 
 #[cfg(test)]
