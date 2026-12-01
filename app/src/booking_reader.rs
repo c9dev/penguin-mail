@@ -6,11 +6,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use mailrs_ai::{AgentEvent, Conversation, NoTools, ProviderConfig};
+use mailrs_ai::{AgentEvent, Conversation, NoTools};
 use mailrs_sync::{Ask, Asking, BookingReader};
 
 use crate::assistant;
-use crate::settings::{AiSettings, Feature};
+use crate::settings::{AiProvider, AiSettings, Feature};
 use crate::translation::{host_of, is_this_computer};
 
 /// How long a read may take before it counts as failed.
@@ -20,26 +20,35 @@ pub struct ModelReader {
     ai: AiSettings,
 }
 
+/// Whether Reading Bookings has a model, as far as the settings say: a
+/// connection other than Off, and for a local server a model named. The
+/// keyring is not read, so asking costs nothing; a missing key shows when a
+/// read fails.
+pub fn offers(ai: &AiSettings) -> bool {
+    match ai.resolved(Feature::Bookings) {
+        (AiProvider::Off, _) => false,
+        (AiProvider::Local, model) => !model.trim().is_empty(),
+        _ => true,
+    }
+}
+
 /// The reader the settings call for, or `None` while Reading Bookings has
-/// no model, so a feature that is off never asks one.
+/// no model, so a feature that is off never asks one. The demo gets a
+/// reader that answers without one.
 pub fn reader_for(ai: &AiSettings, demo: bool) -> Option<Arc<dyn BookingReader>> {
     if demo {
         return Some(Arc::new(DemoReader));
     }
-    assistant::model_for(ai, Feature::Bookings).ok()?;
-    Some(Arc::new(ModelReader { ai: ai.clone() }))
+    offers(ai).then(|| Arc::new(ModelReader { ai: ai.clone() }) as Arc<dyn BookingReader>)
 }
 
 /// Who gets the mail, named, when the model runs anywhere but this
 /// computer: what the card's footer says read it.
 pub fn off_computer(ai: &AiSettings) -> Option<String> {
-    match assistant::model_for(ai, Feature::Bookings).ok()? {
-        ProviderConfig::Anthropic { .. } | ProviderConfig::ClaudeCode { .. } => {
-            Some("Claude".to_string())
-        }
-        ProviderConfig::OpenAiCompatible { base_url, .. } => {
-            host_of(&base_url).filter(|host| !is_this_computer(host))
-        }
+    match ai.resolved(Feature::Bookings).0 {
+        AiProvider::Off => None,
+        AiProvider::Anthropic | AiProvider::ClaudeCode => Some("Claude".to_string()),
+        AiProvider::Local => host_of(&ai.base_url).filter(|host| !is_this_computer(host)),
     }
 }
 
@@ -90,5 +99,69 @@ impl BookingReader for DemoReader {
             .unwrap_or("2026-12-13")
             .to_string();
         Box::pin(async move { Ok(reply.to_string().replace("{day}", &day)) })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings::Use;
+
+    fn ai(provider: AiProvider, base_url: &str, model: &str) -> AiSettings {
+        AiSettings {
+            provider,
+            base_url: base_url.into(),
+            local_model: model.into(),
+            ..AiSettings::default()
+        }
+    }
+
+    #[test]
+    fn reading_bookings_needs_a_model_and_follows_the_assistant() {
+        assert!(!offers(&AiSettings::default()));
+        assert!(!offers(&ai(AiProvider::Local, "http://127.0.0.1:1/v1", " ")));
+        assert!(offers(&ai(AiProvider::Local, "http://127.0.0.1:1/v1", "qwen")));
+        assert!(offers(&ai(AiProvider::ClaudeCode, "", "")));
+        let mut own = ai(AiProvider::Local, "http://127.0.0.1:1/v1", "qwen");
+        own.set_use(
+            Feature::Bookings,
+            Use::Model {
+                connection: AiProvider::Off,
+                model: String::new(),
+            },
+        );
+        assert!(!offers(&own), "its own choice of Off turns it off");
+        assert!(reader_for(&own, false).is_none());
+        assert!(reader_for(&own, true).is_some(), "the demo reads without a model");
+    }
+
+    #[test]
+    fn the_card_names_the_connection_only_when_mail_leaves_the_computer() {
+        let local = ai(AiProvider::Local, "http://localhost:1234/v1", "qwen");
+        assert_eq!(off_computer(&local), None);
+        let remote = ai(AiProvider::Local, "https://models.example.com/v1", "qwen");
+        assert_eq!(off_computer(&remote).as_deref(), Some("models.example.com"));
+        assert_eq!(
+            off_computer(&ai(AiProvider::Anthropic, "", "haiku")).as_deref(),
+            Some("Claude")
+        );
+        assert_eq!(off_computer(&AiSettings::default()), None);
+    }
+
+    #[tokio::test]
+    async fn the_demo_reader_fills_in_its_one_mail_and_finds_nothing_in_others() {
+        let ask = |prompt: &str| Ask {
+            system: "",
+            schema: serde_json::Value::Null,
+            prompt: prompt.into(),
+        };
+        let found = DemoReader
+            .ask(ask("Subject: U2 7613\n\non 2026-12-13."))
+            .await
+            .unwrap();
+        let found: serde_json::Value = serde_json::from_str(&found).unwrap();
+        assert_eq!(found["bookings"][0]["start"], "2026-12-13T06:10:00+00:00");
+        let none = DemoReader.ask(ask("Subject: hello")).await.unwrap();
+        assert_eq!(none, "{\"bookings\":[]}");
     }
 }

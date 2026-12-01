@@ -1454,7 +1454,7 @@ mod tests {
     }
 
     use super::*;
-    use crate::settings::AiProvider;
+    use crate::settings::{AiProvider, Use};
     use mailrs_domain::smart::{Condition, Field};
 
     fn effects(change: Change) -> Effects {
@@ -2266,6 +2266,25 @@ mod tests {
         };
         let folded = Change::AllContacts(vec!["ann@example.com".into()]).apply(&mut settings);
         assert!(folded.address_books().read);
+    }
+
+    #[test]
+    fn reading_bookings_with_the_assistant_starts_on_and_touches_the_reader() {
+        let mut settings = Settings::default();
+        assert!(settings.read_bookings_with_assistant);
+        let effects = Change::ReadBookingsWithAssistant(false).apply(&mut settings);
+        assert!(!settings.read_bookings_with_assistant);
+        assert!(effects.has(Effect::Bookings));
+        // Choosing another model for Reading Bookings does too.
+        let effects = Change::Ai(AiChange::Use {
+            feature: Feature::Bookings,
+            choice: Use::Model {
+                connection: AiProvider::ClaudeCode,
+                model: String::new(),
+            },
+        })
+        .apply(&mut settings);
+        assert!(effects.has(Effect::Bookings));
     }
 
     #[test]

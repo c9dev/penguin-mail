@@ -72,8 +72,12 @@ pub(super) fn file(
     let mut filed = Vec::new();
     for (position, mut booking) in found.into_iter().enumerate() {
         let mut existing = bookings::find(conn, account_id, &booking.key)?;
+        // A model's answer joins a booking by its exact key only: a trip
+        // another sender's mail made is not found by its legs, which would
+        // let a stranger's mail change it.
         if existing.is_none()
             && booking.verified
+            && booking.source != mailrs_domain::booking::Source::Assistant
             && let (Kind::Flight(trip), Some(code)) = (&booking.kind, booking.key.given())
         {
             let legs: Vec<String> = trip.legs.iter().map(|leg| leg.key()).collect();

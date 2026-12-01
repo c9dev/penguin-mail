@@ -222,12 +222,12 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
     ));
     // Without a model for Reading Bookings the switch has nothing to turn
     // on, so it says where to choose one.
-    let model = crate::assistant::model_for(&settings.ai, crate::settings::Feature::Bookings);
+    let model = crate::booking_reader::offers(&settings.ai);
     let reads = switch(
         app,
         &gettext("Read Bookings With the Assistant"),
         Some(&match model {
-            Ok(_) => fill(
+            true => fill(
                 &gettext(
                     "Sends mail that looks like a booking and has no booking details built in to {connection}, to fill in a card.",
                 ),
@@ -236,12 +236,12 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
                     &settings.ai.resolved(crate::settings::Feature::Bookings).0.label(),
                 )],
             ),
-            Err(_) => gettext("Choose a model on the AI page first"),
+            false => gettext("Choose a model on the AI page first"),
         }),
         settings.read_bookings_with_assistant,
         Change::ReadBookingsWithAssistant,
     );
-    reads.set_sensitive(model.is_ok());
+    reads.set_sensitive(model);
     bookings.add(&reads);
     bookings.add(&switch(
         app,

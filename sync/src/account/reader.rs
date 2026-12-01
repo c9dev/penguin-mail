@@ -518,3 +518,59 @@ impl AccountSync {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn quoted_history_and_the_footer_below_the_signature_are_cut() {
+        let text = "Hi Dana,\nYour flight is booked.\n> an old line\n\nThanks\n-- \nLuton Airport\nUnsubscribe\nOn Mon, 5 Oct, Dana wrote:\n> hello";
+        assert_eq!(words(text), "Hi Dana,\nYour flight is booked.\n\nThanks");
+        assert_eq!(
+            words("Fine.\n-----Original Message-----\nFrom: a\nOld words"),
+            "Fine."
+        );
+        assert_eq!(words("Ok.\nEm segunda, Dana escreveu:\n> antigo"), "Ok.");
+    }
+
+    #[test]
+    fn the_text_stops_at_twelve_thousand_characters() {
+        let long = "word ".repeat(5_000);
+        assert_eq!(words(&long).chars().count(), TEXT_CHARS);
+    }
+
+    #[test]
+    fn links_are_https_each_once_and_at_most_forty() {
+        let mut html = String::from(
+            "<a href=\"https://a.example/x\">One</a><a href=\"https://a.example/x\">Again</a>\
+             <a href=\"http://a.example/y\">Plain</a><a href=\"javascript:alert(1)\">Script</a>",
+        );
+        for n in 0..60 {
+            html.push_str(&format!("<a href=\"https://b.example/{n}\">Link {n}</a>"));
+        }
+        let found = links_of(Some(&html));
+        assert_eq!(found.len(), LINKS);
+        assert_eq!(found[0], ("https://a.example/x".into(), "One".into()));
+        assert!(found.iter().all(|(href, _)| href.starts_with("https://")));
+        assert_eq!(
+            found.iter().filter(|(href, _)| href == "https://a.example/x").count(),
+            1
+        );
+    }
+
+    #[test]
+    fn the_schema_asks_for_every_field_and_allows_no_other() {
+        let schema = schema();
+        let item = &schema["properties"]["bookings"]["items"];
+        assert_eq!(item["additionalProperties"], false);
+        let names = item["properties"].as_object().unwrap();
+        let required: Vec<&str> = item["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Json::as_str)
+            .collect();
+        assert!(names.keys().all(|k| required.contains(&k.as_str())));
+    }
+}

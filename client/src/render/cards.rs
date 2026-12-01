@@ -2570,6 +2570,40 @@ mod tests {
     }
 
     #[test]
+    fn a_card_the_assistant_read_is_dashed_has_no_status_pill_and_says_who_read_it() {
+        let mut card = flight_card(None, None);
+        let plain = card_html(&card, &ctx());
+        assert!(plain.contains("role=\"status\""), "a markup card has its pill");
+        assert!(!plain.contains("Read by the assistant"));
+        card.booking.source = Source::Assistant;
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("class=\"bc flight assistant\""));
+        assert!(!html.contains("role=\"status\""));
+        assert!(html.contains("Read by the assistant.</b> Check times and codes against the message."));
+        assert!(html.contains(&format!("mailrs:card/report/{}", card.id)));
+        assert!(html.contains("Report a Mistake"));
+        card.reader = Some("Claude".into());
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("Read by the assistant with Claude.</b>"));
+    }
+
+    #[test]
+    fn the_report_button_parses_back_and_a_cancelled_assistant_card_stays_cancelled() {
+        assert_eq!(action_of("mailrs:card/report/7"), Some(Act::Report(7)));
+        assert_eq!(action_of("mailrs:card/report/x"), None);
+        let mut card = flight_card(None, None);
+        card.booking.source = Source::Assistant;
+        card.booking.state = State::Cancelled { on: 0 };
+        assert!(card_html(&card, &ctx()).contains("cancelled"));
+    }
+
+    #[test]
+    fn taking_status_pills_out_leaves_the_rest_of_the_markup() {
+        let html = "a<span class=\"bs ok\" role=\"status\"><i></i>Confirmed</span>b<span class=\"x\">c</span>";
+        assert_eq!(without_status(html), "ab<span class=\"x\">c</span>");
+    }
+
+    #[test]
     fn an_expired_code_is_struck_and_has_no_copy_button() {
         let html = card_html(&code_card(Some(ctx().now - 60_000)), &ctx());
         assert!(html.contains("bcb ex"));
