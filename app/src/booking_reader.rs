@@ -119,8 +119,16 @@ mod tests {
     #[test]
     fn reading_bookings_needs_a_model_and_follows_the_assistant() {
         assert!(!offers(&AiSettings::default()));
-        assert!(!offers(&ai(AiProvider::Local, "http://127.0.0.1:1/v1", " ")));
-        assert!(offers(&ai(AiProvider::Local, "http://127.0.0.1:1/v1", "qwen")));
+        assert!(!offers(&ai(
+            AiProvider::Local,
+            "http://127.0.0.1:1/v1",
+            " "
+        )));
+        assert!(offers(&ai(
+            AiProvider::Local,
+            "http://127.0.0.1:1/v1",
+            "qwen"
+        )));
         assert!(offers(&ai(AiProvider::ClaudeCode, "", "")));
         let mut own = ai(AiProvider::Local, "http://127.0.0.1:1/v1", "qwen");
         own.set_use(
@@ -132,7 +140,10 @@ mod tests {
         );
         assert!(!offers(&own), "its own choice of Off turns it off");
         assert!(reader_for(&own, false).is_none());
-        assert!(reader_for(&own, true).is_some(), "the demo reads without a model");
+        assert!(
+            reader_for(&own, true).is_some(),
+            "the demo reads without a model"
+        );
     }
 
     #[test]

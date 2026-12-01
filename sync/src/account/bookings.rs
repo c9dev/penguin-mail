@@ -114,8 +114,14 @@ impl AccountSync {
         &self,
         message_id: &str,
         body: &MessageBody,
-    ) -> Result<Option<(mailrs_domain::MessageMeta, mailrs_domain::Account, Option<Mail>)>, SyncError>
-    {
+    ) -> Result<
+        Option<(
+            mailrs_domain::MessageMeta,
+            mailrs_domain::Account,
+            Option<Mail>,
+        )>,
+        SyncError,
+    > {
         let (account_id, id) = (self.account_id, message_id.to_string());
         let (meta, account, host) = self
             .db

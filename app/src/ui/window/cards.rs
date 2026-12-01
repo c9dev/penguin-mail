@@ -123,7 +123,10 @@ impl MainWindow {
             let (asked, said) = (sync.clone(), message.clone());
             let done = this
                 .core
-                .call_for(account_id, async move { asked.report_booking(&said, id).await })
+                .call_for(
+                    account_id,
+                    async move { asked.report_booking(&said, id).await },
+                )
                 .await;
             let Ok(hid) = done else {
                 view.restore_card(message, card);
@@ -131,7 +134,9 @@ impl MainWindow {
                 return;
             };
             let toast = adw::Toast::builder()
-                .title(gettext("Reported. The assistant will not read this mail again."))
+                .title(gettext(
+                    "Reported. The assistant will not read this mail again.",
+                ))
                 .button_label(gettext("Undo"))
                 .build();
             let again = Rc::clone(&this);

@@ -2573,13 +2573,18 @@ mod tests {
     fn a_card_the_assistant_read_is_dashed_has_no_status_pill_and_says_who_read_it() {
         let mut card = flight_card(None, None);
         let plain = card_html(&card, &ctx());
-        assert!(plain.contains("role=\"status\""), "a markup card has its pill");
+        assert!(
+            plain.contains("role=\"status\""),
+            "a markup card has its pill"
+        );
         assert!(!plain.contains("Read by the assistant"));
         card.booking.source = Source::Assistant;
         let html = card_html(&card, &ctx());
         assert!(html.contains("class=\"bc flight assistant\""));
         assert!(!html.contains("role=\"status\""));
-        assert!(html.contains("Read by the assistant.</b> Check times and codes against the message."));
+        assert!(
+            html.contains("Read by the assistant.</b> Check times and codes against the message.")
+        );
         assert!(html.contains(&format!("mailrs:card/report/{}", card.id)));
         assert!(html.contains("Report a Mistake"));
         card.reader = Some("Claude".into());

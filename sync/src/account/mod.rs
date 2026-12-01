@@ -2,7 +2,6 @@
 //! fetches, and triage. Each file adds methods to `AccountSync`.
 
 pub(crate) mod bookings;
-pub(crate) mod reader;
 pub(crate) mod carry;
 mod fetch;
 mod held;
@@ -12,6 +11,7 @@ mod listed;
 mod muted;
 mod outbox;
 mod prefetch;
+pub(crate) mod reader;
 mod receipts;
 mod snapshot;
 mod space;

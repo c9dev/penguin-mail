@@ -13,6 +13,7 @@ mod app;
 mod appimage;
 mod assistant;
 mod autostart;
+mod booking_reader;
 #[cfg(target_os = "macos")]
 mod bundle;
 mod clock_format;
@@ -53,7 +54,6 @@ mod smime;
 mod starting;
 #[cfg(test)]
 mod text_contrast;
-mod booking_reader;
 mod translation;
 mod tray;
 mod ui;

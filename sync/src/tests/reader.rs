@@ -84,7 +84,12 @@ macro_rules! mail_file {
 }
 
 fn deliver(h: &Harness, id: &str, raw: Vec<u8>, days: i64, from: &str, subject: &str) {
-    let mut m = meta(id, &format!("t-{id}"), now_millis() - days * DAY, &["INBOX"]);
+    let mut m = meta(
+        id,
+        &format!("t-{id}"),
+        now_millis() - days * DAY,
+        &["INBOX"],
+    );
     m.from = Some(Address {
         name: Some("Sender".into()),
         email: from.into(),
@@ -133,7 +138,10 @@ async fn a_good_answer_files_a_card_the_assistant_made() {
     assert!(booking.verified);
     assert_eq!(booking.state, State::Confirmed);
     assert_eq!(booking.key.sender, "easyjet.example");
-    assert_eq!(booking.links.manage.as_ref().map(|u| u.as_str()), Some(MANAGE));
+    assert_eq!(
+        booking.links.manage.as_ref().map(|u| u.as_str()),
+        Some(MANAGE)
+    );
     let Kind::Flight(trip) = &booking.kind else {
         panic!("a flight");
     };
@@ -212,7 +220,10 @@ async fn mail_that_was_not_verified_takes_the_unverified_path() {
     let booking = &rows[0].booking;
     assert!(!booking.verified);
     assert!(booking.key.reference.starts_with("unverified:"));
-    assert!(booking.links.manage.is_none(), "no link from unverified mail");
+    assert!(
+        booking.links.manage.is_none(),
+        "no link from unverified mail"
+    );
 }
 
 #[tokio::test]
@@ -250,16 +261,19 @@ async fn an_injected_cancellation_from_another_domain_cannot_touch_a_booking() {
     let account = h.account_id;
     let real = carried(&h, "real").await;
     assert_eq!(real.len(), 1);
-    assert_eq!(real[0].booking.state, State::Confirmed, "the real booking stands");
+    assert_eq!(
+        real[0].booking.state,
+        State::Confirmed,
+        "the real booking stands"
+    );
     // The other mail made a booking of its own, under its own domain.
     let evil = carried(&h, "evil").await;
     assert_eq!(evil[0].booking.key.sender, "cheapfares.example");
     assert_ne!(evil[0].id, real[0].id);
-    let flights = h
-        .db
-        .read(move |c| bookings::count(c, account, Tag::Flight))
-        .await
-        .unwrap();
+    let flights =
+        h.db.read(move |c| bookings::count(c, account, Tag::Flight))
+            .await
+            .unwrap();
     assert_eq!(flights, 2);
 }
 
@@ -270,7 +284,14 @@ async fn thirty_reads_in_a_day_across_accounts_stop_the_next_one() {
     let now = now_millis();
     h.db.write(move |c| {
         for n in 0..30 {
-            bookings::record(c, account, &format!("read-{n}"), "assistant", 0, now - 1_000)?;
+            bookings::record(
+                c,
+                account,
+                &format!("read-{n}"),
+                "assistant",
+                0,
+                now - 1_000,
+            )?;
         }
         Ok(())
     })
@@ -282,7 +303,10 @@ async fn thirty_reads_in_a_day_across_accounts_stop_the_next_one() {
     assert_eq!(outcome(&h, "m").await.as_deref(), Some("ask"), "it waits");
     // A day later the reads wait no more.
     h.db.write(move |c| {
-        c.execute("UPDATE booking_reads SET read_at = read_at - ?1 WHERE message_id LIKE 'read-%'", [DAY])?;
+        c.execute(
+            "UPDATE booking_reads SET read_at = read_at - ?1 WHERE message_id LIKE 'read-%'",
+            [DAY],
+        )?;
         Ok(())
     })
     .await
@@ -357,8 +381,22 @@ async fn reporting_a_card_hides_it_keeps_the_assistant_away_and_undo_brings_it_b
 #[tokio::test]
 async fn a_report_keeps_a_booking_another_message_still_carries() {
     let h = harness().await;
-    deliver(&h, "a", mail_file!("assistant-flight"), 2, EASYJET, "Booking confirmation U2 7613");
-    deliver(&h, "b", mail_file!("assistant-flight"), 1, EASYJET, "Booking confirmation U2 7613");
+    deliver(
+        &h,
+        "a",
+        mail_file!("assistant-flight"),
+        2,
+        EASYJET,
+        "Booking confirmation U2 7613",
+    );
+    deliver(
+        &h,
+        "b",
+        mail_file!("assistant-flight"),
+        1,
+        EASYJET,
+        "Booking confirmation U2 7613",
+    );
     h.bootstrap_all().await;
     h.sync.bookings_step().await.unwrap();
     let reader = Fake::saying(vec![
@@ -367,7 +405,11 @@ async fn a_report_keeps_a_booking_another_message_still_carries() {
     ]);
     h.sync.assistant_step(&reader).await.unwrap();
     let id = carried(&h, "b").await[0].id;
-    assert_eq!(carried(&h, "a").await[0].id, id, "one booking from two mails");
+    assert_eq!(
+        carried(&h, "a").await[0].id,
+        id,
+        "one booking from two mails"
+    );
     let hid = h.sync.report_booking("b", id).await.unwrap();
     assert!(!hid);
     assert!(carried(&h, "b").await.is_empty());

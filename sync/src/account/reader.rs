@@ -15,9 +15,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
-use mailrs_domain::booking::{
-    self, Booking, Kind, Mail, Source, Thing, Value, from_things,
-};
+use mailrs_domain::booking::{self, Booking, Kind, Mail, Source, Thing, Value, from_things};
 use mailrs_domain::{EpochMillis, MessageBody};
 use mailrs_store::bookings;
 use serde_json::{Value as Json, json};
@@ -63,10 +61,7 @@ fn field(kinds: &[&str]) -> Json {
 pub fn schema() -> Json {
     let text = |what: &str| field(&[what]);
     let mut properties = serde_json::Map::new();
-    properties.insert(
-        "kind".into(),
-        json!({"type": "string", "enum": KINDS}),
-    );
+    properties.insert("kind".into(), json!({"type": "string", "enum": KINDS}));
     properties.insert(
         "status".into(),
         json!({"type": ["string", "null"], "enum": [
@@ -115,9 +110,7 @@ pub fn schema() -> Json {
     })
 }
 
-const KINDS: [&str; 7] = [
-    "stay", "flight", "train", "bus", "ferry", "order", "bill",
-];
+const KINDS: [&str; 7] = ["stay", "flight", "train", "bus", "ferry", "order", "bill"];
 
 /// One question for the model.
 #[derive(Debug, Clone)]
@@ -157,9 +150,17 @@ fn starts_history(line: &str) -> bool {
     let line = line.trim();
     (line.starts_with("---") && line.to_lowercase().contains("original message"))
         || (line.chars().count() < 200
-            && ["wrote:", "escreveu:", "a écrit :", "a écrit:", "schrieb:", "escribió:", "ha scritto:"]
-                .iter()
-                .any(|end| line.ends_with(end)))
+            && [
+                "wrote:",
+                "escreveu:",
+                "a écrit :",
+                "a écrit:",
+                "schrieb:",
+                "escribió:",
+                "ha scritto:",
+            ]
+            .iter()
+            .any(|end| line.ends_with(end)))
 }
 
 /// The message's words as the model reads them: no quoted history, nothing
@@ -261,8 +262,12 @@ fn thing_of(item: &Json, offered: &HashSet<String>) -> Option<Thing> {
     let reference = get("reference");
     let status = get("status");
     let who = || {
-        get("passenger")
-            .map(|name| ("underName".to_string(), child("Person", text_prop("name", Some(name)))))
+        get("passenger").map(|name| {
+            (
+                "underName".to_string(),
+                child("Person", text_prop("name", Some(name))),
+            )
+        })
     };
     Some(match kind.as_str() {
         "stay" => {
@@ -298,9 +303,27 @@ fn thing_of(item: &Json, offered: &HashSet<String>) -> Option<Thing> {
         }
         "train" | "bus" | "ferry" => {
             let (reservation, trip, number, from, to) = match kind.as_str() {
-                "train" => ("TrainReservation", "TrainTrip", "trainNumber", "departureStation", "arrivalStation"),
-                "bus" => ("BusReservation", "BusTrip", "busNumber", "departureBusStop", "arrivalBusStop"),
-                _ => ("BoatReservation", "BoatTrip", "boatNumber", "departureBoatTerminal", "arrivalBoatTerminal"),
+                "train" => (
+                    "TrainReservation",
+                    "TrainTrip",
+                    "trainNumber",
+                    "departureStation",
+                    "arrivalStation",
+                ),
+                "bus" => (
+                    "BusReservation",
+                    "BusTrip",
+                    "busNumber",
+                    "departureBusStop",
+                    "arrivalBusStop",
+                ),
+                _ => (
+                    "BoatReservation",
+                    "BoatTrip",
+                    "boatNumber",
+                    "departureBoatTerminal",
+                    "arrivalBoatTerminal",
+                ),
             };
             prop(&mut props, "reservationNumber", reference);
             prop(&mut props, "reservationStatus", status);
@@ -375,10 +398,12 @@ pub fn bookings_of(reply: &str, mail: &Mail, offered: &HashSet<String>) -> Vec<B
     for booking in &mut found {
         booking.source = Source::Assistant;
     }
-    if let Some(Kind::Flight(trip)) = found.iter_mut().map(|b| &mut b.kind).find(|k| matches!(k, Kind::Flight(_))) {
-        if let Some(leg) = trip.legs.first_mut() {
-            leg.baggage = baggage;
-        }
+    let first_leg = found.iter_mut().find_map(|b| match &mut b.kind {
+        Kind::Flight(trip) => trip.legs.first_mut(),
+        _ => None,
+    });
+    if let Some(leg) = first_leg {
+        leg.baggage = baggage;
     }
     found
 }
@@ -475,7 +500,11 @@ impl AccountSync {
             let body = match self.body_to_read(&id).await {
                 Ok(body) => body,
                 Err(SyncError::Store(err)) => return Err(err.into()),
-                Err(err @ SyncError::Backend(BackendError::NeedsReauth | BackendError::NeedsPermission)) => {
+                Err(
+                    err @ SyncError::Backend(
+                        BackendError::NeedsReauth | BackendError::NeedsPermission,
+                    ),
+                ) => {
                     return Err(err);
                 }
                 Err(err) => {
@@ -554,7 +583,10 @@ mod tests {
         assert_eq!(found[0], ("https://a.example/x".into(), "One".into()));
         assert!(found.iter().all(|(href, _)| href.starts_with("https://")));
         assert_eq!(
-            found.iter().filter(|(href, _)| href == "https://a.example/x").count(),
+            found
+                .iter()
+                .filter(|(href, _)| href == "https://a.example/x")
+                .count(),
             1
         );
     }

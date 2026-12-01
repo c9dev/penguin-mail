@@ -233,7 +233,11 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
                 ),
                 &[(
                     "connection",
-                    &settings.ai.resolved(crate::settings::Feature::Bookings).0.label(),
+                    &settings
+                        .ai
+                        .resolved(crate::settings::Feature::Bookings)
+                        .0
+                        .label(),
                 )],
             ),
             false => gettext("Choose a model on the AI page first"),
