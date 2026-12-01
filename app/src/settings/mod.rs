@@ -4,6 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use mailrs_ai::{ApiProvider, CliTool};
 use mailrs_domain::calendar::week::WeekStart;
 use mailrs_domain::translate::{fill_plural, gettext, pgettext};
 use mailrs_domain::{AccountId, Category};
@@ -256,7 +257,7 @@ pub struct SkillSettings {
 
 /// A connection: where a model runs. `Off` is no connection, which turns a
 /// feature off.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum AiProvider {
     Off,
@@ -266,6 +267,14 @@ pub enum AiProvider {
     Anthropic,
     /// The user's Claude subscription, through Claude Code.
     ClaudeCode,
+    /// The user's own login on another coding-agent CLI.
+    Codex,
+    Grok,
+    Copilot,
+    #[serde(rename = "opencode")]
+    OpenCode,
+    /// A hosted API with the user's key. Which one is `AiSettings::api_provider`.
+    Api,
 }
 
 impl Choice for AiProvider {
@@ -274,6 +283,11 @@ impl Choice for AiProvider {
         AiProvider::Local,
         AiProvider::Anthropic,
         AiProvider::ClaudeCode,
+        AiProvider::Codex,
+        AiProvider::Grok,
+        AiProvider::Copilot,
+        AiProvider::OpenCode,
+        AiProvider::Api,
     ];
     fn label(self) -> String {
         match self {
@@ -281,6 +295,34 @@ impl Choice for AiProvider {
             AiProvider::Local => gettext("Local Server"),
             AiProvider::Anthropic => gettext("Anthropic API"),
             AiProvider::ClaudeCode => gettext("Claude Subscription"),
+            AiProvider::Codex => "Codex".to_string(),
+            AiProvider::Grok => "Grok".to_string(),
+            AiProvider::Copilot => "GitHub Copilot".to_string(),
+            AiProvider::OpenCode => "OpenCode".to_string(),
+            AiProvider::Api => gettext("API Key"),
+        }
+    }
+}
+
+impl AiProvider {
+    /// The connection that runs on a coding-agent CLI.
+    pub fn of_cli(tool: CliTool) -> AiProvider {
+        match tool {
+            CliTool::Codex => AiProvider::Codex,
+            CliTool::Grok => AiProvider::Grok,
+            CliTool::Copilot => AiProvider::Copilot,
+            CliTool::OpenCode => AiProvider::OpenCode,
+        }
+    }
+
+    /// The coding-agent CLI behind this connection, if it is one.
+    pub fn cli(self) -> Option<CliTool> {
+        match self {
+            AiProvider::Codex => Some(CliTool::Codex),
+            AiProvider::Grok => Some(CliTool::Grok),
+            AiProvider::Copilot => Some(CliTool::Copilot),
+            AiProvider::OpenCode => Some(CliTool::OpenCode),
+            _ => None,
         }
     }
 }
@@ -413,6 +455,12 @@ pub struct AiSettings {
     pub claude_model: String,
     /// The `claude` command; empty finds it automatically.
     pub claude_command: String,
+    /// The model on each coding-agent CLI. Empty uses the CLI's default.
+    pub cli_models: BTreeMap<AiProvider, String>,
+    /// The hosted API the "API Key" connection talks to.
+    pub api_provider: ApiProvider,
+    /// The model on each hosted API, since a model name belongs to one.
+    pub api_models: BTreeMap<ApiProvider, String>,
     /// Ask before the assistant sends mail or changes Gmail settings.
     pub confirm_actions: bool,
     /// Model requests one assistant turn may make before it gives up. Each
@@ -452,6 +500,9 @@ impl Default for AiSettings {
             anthropic_model: "claude-opus-5".into(),
             claude_model: String::new(),
             claude_command: String::new(),
+            cli_models: BTreeMap::new(),
+            api_provider: ApiProvider::OpenAi,
+            api_models: BTreeMap::new(),
             confirm_actions: true,
             max_rounds: mailrs_ai::DEFAULT_ROUNDS,
             analysis_tools: false,
@@ -509,7 +560,14 @@ impl AiSettings {
             AiProvider::Local => &self.local_model,
             AiProvider::Anthropic => &self.anthropic_model,
             AiProvider::ClaudeCode => &self.claude_model,
+            AiProvider::Api => self.api_model(self.api_provider),
+            cli => self.cli_models.get(&cli).map_or("", String::as_str),
         }
+    }
+
+    /// The model on one hosted API.
+    pub fn api_model(&self, provider: ApiProvider) -> &str {
+        self.api_models.get(&provider).map_or("", String::as_str)
     }
 
     /// What a feature's row shows: the assistant's connection and model,
@@ -549,6 +607,12 @@ impl AiSettings {
                     AiProvider::Local => self.local_model = model,
                     AiProvider::Anthropic => self.anthropic_model = model,
                     AiProvider::ClaudeCode => self.claude_model = model,
+                    AiProvider::Api => {
+                        self.api_models.insert(self.api_provider, model);
+                    }
+                    cli => {
+                        self.cli_models.insert(cli, model);
+                    }
                 }
             }
             // Following the assistant is what a missing entry means, so the

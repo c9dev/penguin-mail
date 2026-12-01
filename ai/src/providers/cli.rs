@@ -78,6 +78,24 @@ impl CliTool {
         }
     }
 
+    /// Who receives what a feature reads when it runs here. OpenCode
+    /// reaches whichever provider the model name starts with.
+    pub fn destination(self, model: Option<&str>) -> String {
+        match self {
+            CliTool::Codex => "OpenAI".to_string(),
+            CliTool::Grok => "xAI".to_string(),
+            CliTool::Copilot => "GitHub".to_string(),
+            CliTool::OpenCode => match model.and_then(|m| m.split_once('/')).map(|(p, _)| p) {
+                Some("openai") => "OpenAI".to_string(),
+                Some("anthropic") => "Anthropic".to_string(),
+                Some("google") => "Google".to_string(),
+                Some("github-copilot") => "GitHub".to_string(),
+                Some(other) => other.to_string(),
+                None => "OpenCode's provider".to_string(),
+            },
+        }
+    }
+
     /// Whether the CLI takes the answer's JSON schema as an option. The
     /// others get the schema in the prompt.
     fn takes_schema(self) -> bool {

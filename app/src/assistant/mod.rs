@@ -15,7 +15,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use mailrs_ai::ProviderConfig;
+use mailrs_ai::{ApiProvider, ProviderConfig};
 use mailrs_gmail::{KeyringTokenStore, TokenStore};
 
 pub use host::{Host, ToolRequest};
@@ -23,7 +23,7 @@ pub use markup::to_pango;
 pub use prompt::SYSTEM_PROMPT;
 
 use crate::settings::{AiProvider, AiSettings, Feature};
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill, gettext};
 
 /// The keyring service that holds the assistant's API keys.
 const KEY_SERVICE: &str = "mailrs-ai";
@@ -46,11 +46,14 @@ static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 pub fn preload_keys() {
     std::thread::spawn(|| {
         let store = keys();
-        let found: HashMap<String, String> = [LOCAL_KEY, ANTHROPIC_KEY, BRAVE_KEY, KEENABLE_KEY]
+        let names = [LOCAL_KEY, ANTHROPIC_KEY, BRAVE_KEY, KEENABLE_KEY]
+            .map(str::to_string)
             .into_iter()
+            .chain(ApiProvider::ALL.map(ApiProvider::key_name));
+        let found: HashMap<String, String> = names
             .filter_map(|name| {
-                let key = store.load(name).ok().flatten()?;
-                (!key.is_empty()).then(|| (name.to_string(), key))
+                let key = store.load(&name).ok().flatten()?;
+                (!key.is_empty()).then_some((name, key))
             })
             .collect();
         let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");
@@ -149,6 +152,52 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
                 .ok_or_else(|| gettext("Add an Anthropic API key in Preferences."))?;
             Ok(ProviderConfig::Anthropic { api_key, model })
         }
+        AiProvider::Api => {
+            let provider = ai.api_provider;
+            if model.is_empty() {
+                return Err(fill(
+                    &gettext("Choose a model for {provider} in Preferences."),
+                    &[("provider", provider.name())],
+                ));
+            }
+            let api_key = load_key(&provider.key_name())
+                .or_else(|| provider.env_key())
+                .ok_or_else(|| {
+                    fill(
+                        &gettext("Add a {provider} API key in Preferences."),
+                        &[("provider", provider.name())],
+                    )
+                })?;
+            Ok(ProviderConfig::Api {
+                provider,
+                api_key,
+                model,
+            })
+        }
+        cli @ (AiProvider::Codex
+        | AiProvider::Grok
+        | AiProvider::Copilot
+        | AiProvider::OpenCode) => {
+            let tool = cli.cli().expect("these connections are CLIs");
+            let command = mailrs_ai::find_program(tool.program()).ok_or_else(|| {
+                fill(
+                    &gettext("{tool} is not installed. Install it and sign in, then try again."),
+                    &[("tool", tool.name())],
+                )
+            })?;
+            // OpenCode's default model is a free tier that runs out.
+            if tool == mailrs_ai::CliTool::OpenCode && model.is_empty() {
+                return Err(fill(
+                    &gettext("Choose a model for {provider} in Preferences."),
+                    &[("provider", tool.name())],
+                ));
+            }
+            Ok(ProviderConfig::Cli {
+                tool,
+                command,
+                model: Some(model).filter(|m| !m.is_empty()),
+            })
+        }
         AiProvider::ClaudeCode => {
             let command = if ai.claude_command.trim().is_empty() {
                 find_claude().ok_or_else(|| {
@@ -175,7 +224,9 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
 pub fn offers_summary(ai: &AiSettings) -> bool {
     match ai.resolved(Feature::Assistant) {
         (AiProvider::Off, _) => false,
-        (AiProvider::Local, model) => !model.trim().is_empty(),
+        (AiProvider::Local | AiProvider::Api | AiProvider::OpenCode, model) => {
+            !model.trim().is_empty()
+        }
         _ => true,
     }
 }

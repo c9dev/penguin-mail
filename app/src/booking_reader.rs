@@ -27,7 +27,9 @@ pub struct ModelReader {
 pub fn offers(ai: &AiSettings) -> bool {
     match ai.resolved(Feature::Bookings) {
         (AiProvider::Off, _) => false,
-        (AiProvider::Local, model) => !model.trim().is_empty(),
+        (AiProvider::Local | AiProvider::Api | AiProvider::OpenCode, model) => {
+            !model.trim().is_empty()
+        }
         _ => true,
     }
 }
@@ -58,8 +60,13 @@ pub fn apply(settings: &crate::settings::Settings, demo: bool) {
 /// Who gets the mail, named, when the model runs anywhere but this
 /// computer: what the card's footer says read it.
 pub fn off_computer(ai: &AiSettings) -> Option<String> {
-    match ai.resolved(Feature::Bookings).0 {
+    let (connection, model) = ai.resolved(Feature::Bookings);
+    match connection {
         AiProvider::Off => None,
+        AiProvider::Api => Some(ai.api_provider.name().to_string()),
+        AiProvider::Codex | AiProvider::Grok | AiProvider::Copilot | AiProvider::OpenCode => {
+            connection.cli().map(|tool| tool.destination(Some(&model)))
+        }
         AiProvider::Anthropic | AiProvider::ClaudeCode => Some("Claude".to_string()),
         AiProvider::Local => host_of(&ai.base_url).filter(|host| !is_this_computer(host)),
     }

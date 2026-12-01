@@ -21,7 +21,7 @@ mod sse;
 mod tests;
 
 pub use api::ApiProvider;
-pub use detect::{Detected, detect};
+pub use detect::{Detected, detect, find_program};
 pub use providers::CliTool;
 
 /// A boxed future, so [`ToolHost`] stays object-safe.

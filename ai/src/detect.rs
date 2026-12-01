@@ -169,7 +169,7 @@ async fn probe_one(client: &reqwest::Client, probe: &Probe) -> Option<Detected> 
 }
 
 /// A coding-agent CLI on `PATH`, or where its installers put it.
-fn find_program(program: &str) -> Option<PathBuf> {
+pub fn find_program(program: &str) -> Option<PathBuf> {
     // The npm install is a batch shim on Windows; the native installer
     // drops claude.exe under ~/.local/bin on every platform.
     let names: Vec<String> = if cfg!(windows) {

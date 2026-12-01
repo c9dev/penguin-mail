@@ -296,6 +296,8 @@ pub enum AiChange {
     },
     BaseUrl(String),
     ClaudeCommand(String),
+    /// The hosted API the "API Key" connection uses.
+    ApiProvider(mailrs_ai::ApiProvider),
     ConfirmActions(bool),
     /// How many model requests one assistant turn may make.
     MaxRounds(usize),
@@ -642,6 +644,21 @@ impl AiChange {
             }
             AiChange::BaseUrl(url) => ai.base_url = url,
             AiChange::ClaudeCommand(command) => ai.claude_command = command,
+            AiChange::ApiProvider(provider) => {
+                ai.api_provider = provider;
+                // A model name belongs to one provider, so a feature on
+                // this connection takes the new provider's model.
+                let model = ai.api_model(provider).to_string();
+                for choice in ai.uses.values_mut() {
+                    if let super::Use::Model {
+                        connection: super::AiProvider::Api,
+                        model: was,
+                    } = choice
+                    {
+                        *was = model.clone();
+                    }
+                }
+            }
             AiChange::ConfirmActions(on) => ai.confirm_actions = on,
             AiChange::MaxRounds(rounds) => ai.max_rounds = rounds.clamp(MIN_ROUNDS, MAX_ROUNDS),
             AiChange::AnalysisTools(on) => ai.analysis_tools = on,
