@@ -2580,11 +2580,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail : option inconnue {option}"
 
-#: app/src/main.rs:586
+#: app/src/main.rs:588
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail n’a pas pu démarrer"
 
-#: app/src/main.rs:591 app/src/ui/about.rs:192
+#: app/src/main.rs:593 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Signaler un problème"
 
@@ -4112,8 +4112,8 @@ msgstr "Ce compte n’est pas connecté."
 msgid "Could not save: {reason}"
 msgstr "Impossible d’enregistrer : {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3167
-#: app/src/ui/window.rs:3190
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3159
+#: app/src/ui/window.rs:3182
 msgid "Could not open the draft: {reason}"
 msgstr "Impossible d’ouvrir le brouillon : {reason}"
 
@@ -4174,7 +4174,7 @@ msgid "Set up a different project"
 msgstr "Configurer un autre projet"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3546
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3538
 msgid "Set up your own Google project"
 msgstr "Configurer votre propre projet Google"
 
@@ -4328,7 +4328,7 @@ msgstr "Agenda"
 #: app/src/ui/contacts_prefs.rs:306 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
 #: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
-#: app/src/ui/window.rs:3973
+#: app/src/ui/window.rs:3965
 msgid "Contacts"
 msgstr "Contacts"
 
@@ -4362,8 +4362,8 @@ msgstr "API Anthropic"
 msgid "Claude Subscription"
 msgstr "Abonnement Claude"
 
-#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3966
-#: app/src/ui/window.rs:4064
+#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3958
+#: app/src/ui/window.rs:4056
 msgid "Assistant"
 msgstr "Assistant"
 
@@ -4801,7 +4801,7 @@ msgstr "Ouvrir Penguin Mail"
 msgid "New Message"
 msgstr "Nouveau message"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3972
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3964
 msgid "Check for Mail"
 msgstr "Relever le courrier"
 
@@ -4819,7 +4819,7 @@ msgstr "Nouveautés de la version {version}"
 msgid "Check for Updates"
 msgstr "Rechercher des mises à jour"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:3994
+#: app/src/tray.rs:274 app/src/ui/window.rs:3986
 #: app/src/ui/window/shortcuts.rs:739
 msgid "Quit"
 msgstr "Quitter"
@@ -4847,7 +4847,7 @@ msgstr "Nouveautés"
 msgid "Website"
 msgstr "Site web"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3993
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3985
 msgid "Donate"
 msgstr "Faire un don"
 
@@ -4855,7 +4855,7 @@ msgstr "Faire un don"
 msgid "License"
 msgstr "Licence"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3992
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3984
 msgid "About Penguin Mail"
 msgstr "À propos de Penguin Mail"
 
@@ -4904,12 +4904,12 @@ msgid "The update to {version} failed"
 msgstr "La mise à jour vers {version} a échoué"
 
 #: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1693
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1685
 msgid "Copy Command"
 msgstr "Copier la commande"
 
 #: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1698
+#: app/src/ui/window.rs:1690
 msgid "Command copied"
 msgstr "Commande copiée"
 
@@ -5013,7 +5013,7 @@ msgstr "Copier le lien"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:345 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:343 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5023,7 +5023,7 @@ msgstr "Annuler"
 #: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3254
 #: app/src/ui/add_account.rs:3711 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1637
+#: app/src/ui/window.rs:1629
 msgid "Sign In"
 msgstr "Se connecter"
 
@@ -5147,7 +5147,7 @@ msgstr "Pas maintenant"
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1717
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1770
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1762
 msgid "Grant Access"
 msgstr "Accorder l’accès"
 
@@ -5299,7 +5299,7 @@ msgstr "Se reconnecter"
 
 #: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2397
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2389
 msgid "Open Google Cloud"
 msgstr "Ouvrir Google Cloud"
 
@@ -5392,14 +5392,14 @@ msgstr "Rédiger une réponse à la conversation ouverte"
 msgid "Choose a Model"
 msgstr "Choisir un modèle"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4111
-#: app/src/ui/window.rs:4112
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4103
+#: app/src/ui/window.rs:4104
 msgid "Detach"
 msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4904 app/src/ui/window/cards.rs:492
+#: app/src/ui/window.rs:4888 app/src/ui/window/cards.rs:490
 msgid "Close"
 msgstr "Fermer"
 
@@ -5628,7 +5628,7 @@ msgstr "Modifier {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3702
+#: app/src/ui/window.rs:3694
 msgid "Remove"
 msgstr "Supprimer"
 
@@ -5717,7 +5717,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:346
+#: app/src/ui/window/cards.rs:344
 msgid "Add"
 msgstr "Ajouter"
 
@@ -7081,7 +7081,7 @@ msgstr[1] "{count} événements retirés de votre agenda"
 
 #: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
-#: app/src/ui/window/cards.rs:143 app/src/ui/window/in_flight.rs:252
+#: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Annuler"
@@ -8955,7 +8955,7 @@ msgid "Export…"
 msgstr "Exporter…"
 
 #: app/src/ui/conversation.rs:345 app/src/ui/conversation.rs:721
-#: app/src/ui/window.rs:3983
+#: app/src/ui/window.rs:3975
 msgid "Customize Toolbar…"
 msgstr "Personnaliser la barre d'outils…"
 
@@ -9557,7 +9557,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Autoriser Masquer mon adresse"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4205
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4197
 msgid "Add an account first"
 msgstr "Ajoutez d’abord un compte"
 
@@ -9673,7 +9673,7 @@ msgstr ""
 "Penguin Mail n’a pas l’autorisation d’utiliser cet agenda. Autorisez-le dans "
 "les Préférences."
 
-#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:426
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:424
 msgid "Could not add to your calendar: {reason}"
 msgstr "Impossible d’ajouter à votre agenda : {reason}"
 
@@ -9702,7 +9702,7 @@ msgid "More Answers"
 msgstr "Autres réponses"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:342
+#: app/src/ui/window/cards.rs:340
 msgid "Add to Calendar"
 msgstr "Ajouter à l’agenda"
 
@@ -9739,11 +9739,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "{count} événement ajouté à votre agenda"
 msgstr[1] "{count} événements ajoutés à votre agenda"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:413
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:411
 msgid "Added to {calendar}"
 msgstr "Ajouté à {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:415
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:413
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "{count} événement ajouté à {calendar}"
@@ -10492,7 +10492,7 @@ msgstr ""
 "Une notification avant chaque événement, aux moments définis par l’événement "
 "ou son agenda"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:3957
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:3949
 msgid "Show Declined Events"
 msgstr "Afficher les événements refusés"
 
@@ -11030,7 +11030,7 @@ msgstr "Déplacer {account} vers le bas"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3990 app/src/ui/window/shortcuts.rs:711
+#: app/src/ui/window.rs:3982 app/src/ui/window/shortcuts.rs:711
 msgid "Preferences"
 msgstr "Préférences"
 
@@ -11662,7 +11662,7 @@ msgstr "Réponse automatique…"
 msgid "Rules…"
 msgstr "Règles…"
 
-#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3976
+#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3968
 msgid "Hide My Email…"
 msgstr "Masquer mon adresse…"
 
@@ -12334,7 +12334,7 @@ msgstr "Impossible de charger le courrier : {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} ajouté. Téléchargement du courrier…"
 
-#: app/src/ui/window.rs:377 app/src/ui/window.rs:3282
+#: app/src/ui/window.rs:377 app/src/ui/window.rs:3274
 msgid "{account} is signed in again."
 msgstr "{account} est de nouveau connecté."
 
@@ -12476,66 +12476,66 @@ msgstr[1] "{count} messages déplacés vers la boîte de réception"
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (démo)"
 
-#: app/src/ui/window.rs:1513
+#: app/src/ui/window.rs:1505
 msgid "Could not read accounts: {reason}"
 msgstr "Impossible de lire les comptes : {reason}"
 
-#: app/src/ui/window.rs:2286
+#: app/src/ui/window.rs:2278
 msgid "Could not delete the mail: {reason}"
 msgstr "Impossible de supprimer le courrier : {reason}"
 
-#: app/src/ui/window.rs:2395
+#: app/src/ui/window.rs:2387
 msgid "Turn On the {service}"
 msgstr "Activer {service}"
 
-#: app/src/ui/window.rs:2582 app/src/ui/window.rs:2585
+#: app/src/ui/window.rs:2574 app/src/ui/window.rs:2577
 msgid "Move to Inbox"
 msgstr "Déplacer vers la boîte de réception"
 
-#: app/src/ui/window.rs:2753 app/src/ui/window.rs:2758
+#: app/src/ui/window.rs:2745 app/src/ui/window.rs:2750
 msgid "Search all folders"
 msgstr "Rechercher dans tous les dossiers"
 
-#: app/src/ui/window.rs:2827
+#: app/src/ui/window.rs:2819
 msgid "Select mail from one account to tag it."
 msgstr ""
 "Sélectionnez du courrier d’un seul compte pour lui attribuer un mot-clé."
 
-#: app/src/ui/window.rs:2839
+#: app/src/ui/window.rs:2831
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "Ce compte n’a pas encore de mots-clés. Créez-en un dans Outlook."
 
-#: app/src/ui/window.rs:2960
+#: app/src/ui/window.rs:2952
 msgid "Add an account to reply or forward"
 msgstr "Ajoutez un compte pour répondre ou transférer"
 
-#: app/src/ui/window.rs:3065
+#: app/src/ui/window.rs:3057
 msgid "Could not include {file}: {reason}"
 msgstr "Impossible d’inclure {file} : {reason}"
 
-#: app/src/ui/window.rs:3146
+#: app/src/ui/window.rs:3138
 msgid "The server had already sent this message."
 msgstr "Le serveur avait déjà envoyé ce message."
 
-#: app/src/ui/window.rs:3151
+#: app/src/ui/window.rs:3143
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Ce message a été annulé dans une autre application et n’est plus dans les "
 "Brouillons."
 
-#: app/src/ui/window.rs:3493
+#: app/src/ui/window.rs:3485
 msgid "Continue in your browser"
 msgstr "Continuez dans votre navigateur"
 
-#: app/src/ui/window.rs:3543
+#: app/src/ui/window.rs:3535
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Cette version de Penguin Mail a été compilée sans la connexion Google."
 
-#: app/src/ui/window.rs:3565
+#: app/src/ui/window.rs:3557
 msgid "Get a Release"
 msgstr "Obtenir une version publiée"
 
-#: app/src/ui/window.rs:3688
+#: app/src/ui/window.rs:3680
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -12543,80 +12543,80 @@ msgstr ""
 "Impossible de vérifier les messages que le serveur garde pour un envoi "
 "ultérieur, donc {account} reste : {reason}"
 
-#: app/src/ui/window.rs:3699
+#: app/src/ui/window.rs:3691
 msgid "Remove {account}?"
 msgstr "Supprimer {account} ?"
 
-#: app/src/ui/window.rs:3718
+#: app/src/ui/window.rs:3710
 msgid "Remove Anyway"
 msgstr "Supprimer quand même"
 
-#: app/src/ui/window.rs:3731
+#: app/src/ui/window.rs:3723
 msgid "Removed {account}"
 msgstr "{account} supprimé"
 
-#: app/src/ui/window.rs:3733
+#: app/src/ui/window.rs:3725
 msgid "Could not remove {account}: {reason}"
 msgstr "Impossible de supprimer {account} : {reason}"
 
-#: app/src/ui/window.rs:3953
+#: app/src/ui/window.rs:3945
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: app/src/ui/window.rs:3974
+#: app/src/ui/window.rs:3966
 msgid "Add Account…"
 msgstr "Ajouter un compte…"
 
-#: app/src/ui/window.rs:3975
+#: app/src/ui/window.rs:3967
 msgid "New Smart Mailbox…"
 msgstr "Nouvelle boîte intelligente…"
 
-#: app/src/ui/window.rs:3987
+#: app/src/ui/window.rs:3979
 msgid "Customize Mailboxes…"
 msgstr "Personnaliser les boîtes…"
 
-#: app/src/ui/window.rs:3991 app/src/ui/window/shortcuts.rs:1044
+#: app/src/ui/window.rs:3983 app/src/ui/window/shortcuts.rs:1044
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: app/src/ui/window.rs:4000 app/src/ui/window.rs:4002
+#: app/src/ui/window.rs:3992 app/src/ui/window.rs:3994
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: app/src/ui/window.rs:4076 app/src/ui/window.rs:4077
+#: app/src/ui/window.rs:4068 app/src/ui/window.rs:4069
 msgid "Dock"
 msgstr "Ancrer"
 
-#: app/src/ui/window.rs:4206
+#: app/src/ui/window.rs:4198
 msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4523
+#: app/src/ui/window.rs:4515
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4639
+#: app/src/ui/window.rs:4631
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4787
+#: app/src/ui/window.rs:4771
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4789 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4773 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:4853
+#: app/src/ui/window.rs:4837
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:4879
+#: app/src/ui/window.rs:4863
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:4881
+#: app/src/ui/window.rs:4865
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12698,35 +12698,35 @@ msgstr "Ouvrir avec un autre programme"
 msgid "Could not report the card. Try again."
 msgstr "Impossible de signaler la carte. Réessayez."
 
-#: app/src/ui/window/cards.rs:141
+#: app/src/ui/window/cards.rs:140
 msgid "Card reported"
 msgstr "Carte signalée"
 
-#: app/src/ui/window/cards.rs:377
+#: app/src/ui/window/cards.rs:375
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Rien ne peut être ajouté, car il n’y a pas d’heure de début"
 
-#: app/src/ui/window/cards.rs:412
+#: app/src/ui/window/cards.rs:410
 msgid "Updated {calendar}"
 msgstr "{calendar} mis à jour"
 
-#: app/src/ui/window/cards.rs:436
+#: app/src/ui/window/cards.rs:434
 msgid "Could not save the invitation: {reason}"
 msgstr "Impossible d’enregistrer l’invitation : {reason}"
 
-#: app/src/ui/window/cards.rs:445
+#: app/src/ui/window/cards.rs:443
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Aucune application de ce bureau n’ouvre les invitations : {reason}"
 
-#: app/src/ui/window/cards.rs:486
+#: app/src/ui/window/cards.rs:484
 msgid "This boarding pass cannot be shown"
 msgstr "Cette carte d’embarquement ne peut pas être affichée"
 
-#: app/src/ui/window/cards.rs:489
+#: app/src/ui/window/cards.rs:487
 msgid "Boarding Pass"
 msgstr "Carte d’embarquement"
 
-#: app/src/ui/window/cards.rs:537
+#: app/src/ui/window/cards.rs:535
 msgid "Boarding pass code for {flight}"
 msgstr "Code de la carte d’embarquement pour {flight}"
 
