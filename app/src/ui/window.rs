@@ -4312,7 +4312,7 @@ impl MainWindow {
                                     );
                                 }
                                 if let Ok(how) = std::env::var("MAILRS_DEMO_CARD") {
-                                    replier.demo_link_card(how == "stale", 0);
+                                    replier.demo_link_card(&how, 0);
                                 }
                                 replier.run_demo_action();
                             },
@@ -4323,11 +4323,13 @@ impl MainWindow {
         });
     }
 
-    /// `MAILRS_DEMO_CARD=linked|stale`: files a calendar link for the open
-    /// thread's first card, as if its events had been added from the
-    /// version it shows (`linked`) or from an older one (`stale`), once the
-    /// card is on the page.
-    fn demo_link_card(self: &Rc<Self>, stale: bool, tries: u32) {
+    /// `MAILRS_DEMO_CARD=linked|stale|report`: files a calendar link for the
+    /// open thread's first card, as if its events had been added from the
+    /// version it shows (`linked`) or from an older one (`stale`), or
+    /// presses Report a Mistake on it (`report`), once the card is on the
+    /// page.
+    fn demo_link_card(self: &Rc<Self>, how: &str, tries: u32) {
+        let (stale, how) = (how == "stale", how.to_string());
         let this = Rc::clone(self);
         glib::timeout_add_local_once(std::time::Duration::from_millis(500), move || {
             let card = this
@@ -4336,10 +4338,15 @@ impl MainWindow {
                 .flatten();
             let Some((account_id, (id, version))) = card else {
                 if tries < 40 {
-                    this.demo_link_card(stale, tries + 1);
+                    this.demo_link_card(&how, tries + 1);
                 }
                 return;
             };
+            if how == "report" {
+                let view = Rc::clone(&this.conversation);
+                this.card_action(&view, mailrs_client::render::cards::Act::Report(id));
+                return;
+            }
             let synced = if stale { 1 } else { version };
             let filed = vec![mailrs_store::bookings::Filed {
                 part: String::new(),

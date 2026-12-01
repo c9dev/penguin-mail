@@ -434,6 +434,8 @@ impl AccountSync {
             return Ok(Spent::Passed);
         };
         let Some(mail) = mail else {
+            // No sender domain to key a booking by, so nothing to ask for.
+            self.record_read(message_id, "none", 0).await?;
             return Ok(Spent::Passed);
         };
         let _one = ONE_AT_A_TIME.lock().await;
@@ -495,7 +497,8 @@ impl AccountSync {
             .db
             .read(move |c| bookings::asked(c, account_id, since, PER_TICK + 1))
             .await?;
-        let more = ids.len() > PER_TICK;
+        let mut more = ids.len() > PER_TICK;
+        let mut asked = false;
         for id in ids.into_iter().take(PER_TICK) {
             let body = match self.body_to_read(&id).await {
                 Ok(body) => body,
@@ -512,10 +515,15 @@ impl AccountSync {
                     return Ok(false);
                 }
             };
-            if self.read_by_assistant(reader, &id, &body).await? == Spent::Capped {
-                return Ok(false);
+            match self.read_by_assistant(reader, &id, &body).await? {
+                Spent::Capped => return Ok(false),
+                Spent::Asked => asked = true,
+                Spent::Passed => {}
             }
         }
+        // More waiting is only worth another tick when this one made
+        // progress, or a message nobody can read would spin the engine.
+        more &= asked;
         Ok(more)
     }
 

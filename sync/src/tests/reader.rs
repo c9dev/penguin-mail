@@ -415,3 +415,26 @@ async fn a_report_keeps_a_booking_another_message_still_carries() {
     assert!(carried(&h, "b").await.is_empty());
     assert_eq!(carried(&h, "a").await.len(), 1);
 }
+
+#[tokio::test]
+async fn a_message_with_no_sender_domain_is_settled_so_the_step_does_not_spin() {
+    let h = harness().await;
+    let mut m = meta("nobody", "t-nobody", now_millis() - DAY, &["INBOX"]);
+    m.from = None;
+    m.subject = "Booking confirmation".into();
+    h.fake.seed(m);
+    h.fake.with(|s| {
+        s.raws
+            .insert("nobody".into(), mail_file!("assistant-flight"));
+    });
+    h.bootstrap_all().await;
+    let account = h.account_id;
+    h.db.write(move |c| bookings::record(c, account, "nobody", "ask", 0, now_millis()))
+        .await
+        .unwrap();
+    let reader = Fake::answering(flight(json!({})));
+    // Four waiting messages would otherwise say "more" for ever.
+    assert!(!h.sync.assistant_step(&reader).await.unwrap());
+    assert_eq!(reader.asked(), 0);
+    assert_eq!(outcome(&h, "nobody").await.as_deref(), Some("none"));
+}
