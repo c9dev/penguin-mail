@@ -920,7 +920,8 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
         }
         let events = calendar_pill(
             card,
-            if pills.is_empty() {
+            // The calendar pill is the filled one until check-in opens.
+            if pills.is_empty() || !open {
                 Look::Primary
             } else {
                 Look::Plain
@@ -2870,5 +2871,18 @@ mod tests {
         );
         assert!(update < check);
         assert_eq!(html.matches("class=\"bp pr\"").count(), 1);
+    }
+
+    #[test]
+    fn before_check_in_opens_the_calendar_pill_is_the_filled_one() {
+        let mut card = flight_card(None, None);
+        card.booking.links.check_in =
+            mailrs_domain::booking::HttpsUrl::parse("https://tap.example/in");
+        // 2027-01-15 is far from the test's now: check-in is not open.
+        let html = card_html(&card, &ctx());
+        assert_eq!(html.matches("class=\"bp pr\"").count(), 1);
+        assert!(html.find("Check In").unwrap() < html.find("Add to Calendar").unwrap());
+        let filled = html.find("class=\"bp pr\"").unwrap();
+        assert!(filled > html.find("Check In").unwrap());
     }
 }

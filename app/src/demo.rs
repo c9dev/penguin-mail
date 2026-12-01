@@ -576,8 +576,8 @@ fn samples() -> Vec<Sample> {
             id: "stay-3",
             from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
             subject: "Your booking is confirmed",
-            minutes_ago: 120,
-            labels: &["INBOX"],
+            minutes_ago: 17,
+            labels: &["INBOX", "UNREAD"],
             text: "Your reference is R4D8LT.",
             html: Some(
                 r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
@@ -590,8 +590,8 @@ fn samples() -> Vec<Sample> {
             id: "stay-4",
             from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
             subject: "Your booking has changed",
-            minutes_ago: 30,
-            labels: &["INBOX"],
+            minutes_ago: 7,
+            labels: &["INBOX", "UNREAD"],
             text: "Your reference is R4D8LT.",
             html: Some(
                 r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-12T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
