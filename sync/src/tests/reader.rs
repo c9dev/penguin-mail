@@ -129,7 +129,8 @@ async fn carried(h: &Harness, message: &str) -> Vec<bookings::Row> {
 #[tokio::test]
 async fn a_good_answer_files_a_card_the_assistant_made() {
     let h = waiting(mail_file!("assistant-flight"), EASYJET, 1).await;
-    let reader = Fake::answering(flight(json!({})));
+    // Fenced, as a model held to no schema writes it.
+    let reader = Fake::saying(vec![Ok(format!("```json\n{}\n```", flight(json!({}))))]);
     assert!(!h.sync.assistant_step(&reader).await.unwrap());
     let rows = carried(&h, "m").await;
     assert_eq!(rows.len(), 1);
@@ -172,6 +173,8 @@ async fn what_goes_to_the_model_is_the_words_and_the_offered_links_only() {
     // Links: once each, https only.
     assert_eq!(prompt.matches(MANAGE).count(), 1, "{prompt}");
     assert!(!prompt.contains("http://easyjet.example/plain"));
+    // The field names travel in the prompt too, for a model that takes no schema.
+    assert!(prompt.contains("\"manage_link\""), "{prompt}");
 }
 
 #[tokio::test]

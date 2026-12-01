@@ -129,8 +129,10 @@ impl State {
     /// Only Anthropic's API takes a schema for the reply. The other
     /// providers answer from the prompt, which says the shape in words.
     pub(crate) fn set_format(&mut self, schema: Value) {
-        if let State::Anthropic(chat) = self {
-            chat.format = Some(schema);
+        match self {
+            State::Anthropic(chat) => chat.format = Some(schema),
+            State::ClaudeCode(chat) => chat.format = Some(schema),
+            State::OpenAi(_) => {}
         }
     }
 

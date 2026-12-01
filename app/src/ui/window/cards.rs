@@ -137,9 +137,7 @@ impl MainWindow {
                 return;
             };
             let toast = adw::Toast::builder()
-                .title(gettext(
-                    "Card reported",
-                ))
+                .title(gettext("Card reported"))
                 .button_label(gettext("Undo"))
                 .timeout(10)
                 .build();

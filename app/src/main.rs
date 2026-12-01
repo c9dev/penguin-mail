@@ -342,6 +342,8 @@ fn main() -> glib::ExitCode {
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {
         old_id::carry_over_on_start();
+        // A demo keeps its own preferences; its window applies them.
+        booking_reader::apply(&early, false);
     }
 
     // Wayland and X11 name the window after the program; matching the

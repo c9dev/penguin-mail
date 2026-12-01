@@ -217,9 +217,13 @@ fn question(
     for (href, label) in &links {
         prompt.push_str(&format!("- {href} | {label}\n"));
     }
+    // A model whose connection takes no schema (a local server, an older
+    // Claude) learns the field names from here.
+    let schema = schema();
+    prompt.push_str(&format!("\nThe JSON schema of the answer:\n{schema}\n"));
     let ask = Ask {
         system: SYSTEM,
-        schema: schema(),
+        schema,
         prompt,
     };
     (ask, links.into_iter().map(|(href, _)| href).collect())
@@ -375,6 +379,13 @@ fn text_prop(name: &str, value: Option<String>) -> Vec<(String, Value)> {
 /// The bookings an answer holds, after the validation of the markup. An
 /// answer that is not the JSON the schema asks for holds none.
 pub fn bookings_of(reply: &str, mail: &Mail, offered: &HashSet<String>) -> Vec<Booking> {
+    // A model held to no schema often wraps its JSON in a code block.
+    let reply = reply.trim();
+    let reply = reply
+        .strip_prefix("```json")
+        .or_else(|| reply.strip_prefix("```"))
+        .and_then(|rest| rest.trim_end().strip_suffix("```"))
+        .unwrap_or(reply);
     let Ok(answer) = serde_json::from_str::<Json>(reply.trim()) else {
         return Vec::new();
     };

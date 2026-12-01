@@ -42,6 +42,19 @@ pub fn reader_for(ai: &AiSettings, demo: bool) -> Option<Arc<dyn BookingReader>>
     offers(ai).then(|| Arc::new(ModelReader { ai: ai.clone() }) as Arc<dyn BookingReader>)
 }
 
+/// Hands the booking preferences to the sync engine. The start calls it
+/// as well as the window, so a start in the tray reads bookings too.
+pub fn apply(settings: &crate::settings::Settings, demo: bool) {
+    mailrs_sync::set_reading(settings.show_booking_cards);
+    mailrs_sync::set_file_away(settings.file_away_alerts);
+    mailrs_sync::set_reader(
+        settings
+            .read_bookings_with_assistant
+            .then(|| reader_for(&settings.ai, demo))
+            .flatten(),
+    );
+}
+
 /// Who gets the mail, named, when the model runs anywhere but this
 /// computer: what the card's footer says read it.
 pub fn off_computer(ai: &AiSettings) -> Option<String> {

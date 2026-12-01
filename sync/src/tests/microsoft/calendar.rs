@@ -1766,7 +1766,8 @@ fn berlin_call(zone: &str) -> GraphEvent {
 #[tokio::test]
 async fn a_one_off_event_keeps_the_zone_it_was_made_in_and_its_instants() {
     let h = outlook().await;
-    h.fake.put_event("cal-1", berlin_call("W. Europe Standard Time"));
+    h.fake
+        .put_event("cal-1", berlin_call("W. Europe Standard Time"));
     let page = read_all(&h).await;
     let call = page.events.iter().find(|e| e.id == "s1").unwrap();
     assert_eq!(call.zone, "Europe/Berlin");
@@ -1777,7 +1778,8 @@ async fn a_one_off_event_keeps_the_zone_it_was_made_in_and_its_instants() {
 #[tokio::test]
 async fn a_one_off_event_in_a_zone_the_table_lacks_stays_utc() {
     let h = outlook().await;
-    h.fake.put_event("cal-1", berlin_call("tzone://Microsoft/Custom"));
+    h.fake
+        .put_event("cal-1", berlin_call("tzone://Microsoft/Custom"));
     let page = read_all(&h).await;
     let call = page.events.iter().find(|e| e.id == "s1").unwrap();
     assert_eq!(call.zone, "UTC");
