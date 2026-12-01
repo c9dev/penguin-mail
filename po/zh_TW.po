@@ -983,11 +983,11 @@ msgstr "{provider} 透過瀏覽器登入"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "選擇 [繼續] 會在瀏覽器中開啟 {provider} 的登入頁面。"
 
-#: app/src/app.rs:530
+#: app/src/app.rs:536
 msgid "Could not mark all mail as read: {reason}"
 msgstr "無法將所有郵件標示為已讀：{reason}"
 
-#: app/src/app.rs:577
+#: app/src/app.rs:583
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5359,11 +5359,11 @@ msgstr "無法解析指令列：{problem}"
 msgid "Connecting…"
 msgstr "正在連線…"
 
-#: app/src/ui/assistant_outside_prefs.rs:29
+#: app/src/ui/assistant_outside_prefs.rs:64
 msgid "Other AI Apps"
 msgstr "其他 AI 應用程式"
 
-#: app/src/ui/assistant_outside_prefs.rs:31
+#: app/src/ui/assistant_outside_prefs.rs:66
 msgid ""
 "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, "
 "search, send, move and delete your mail, and change your calendar events and "
@@ -5374,24 +5374,28 @@ msgstr ""
 "送、移動和刪除你的郵件，並變更行事曆事件和聯絡人。事前不會詢問。只有你執行的"
 "程式才能存取，且僅在 Penguin Mail 開啟時有效。"
 
-#: app/src/ui/assistant_outside_prefs.rs:36
+#: app/src/ui/assistant_outside_prefs.rs:71
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "允許其他 AI 應用程式使用 Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:37
+#: app/src/ui/assistant_outside_prefs.rs:73
 msgid "They act as you, with no question asked first"
 msgstr "它們以你的身分操作，事前不會詢問"
 
-#: app/src/ui/assistant_outside_prefs.rs:50
+#: app/src/ui/assistant_outside_prefs.rs:74
+msgid "Not available on this computer"
+msgstr "此電腦上無法使用"
+
+#: app/src/ui/assistant_outside_prefs.rs:93
 msgid "Settings for the App"
 msgstr "應用程式所需的設定"
 
-#: app/src/ui/assistant_outside_prefs.rs:60
-#: app/src/ui/assistant_outside_prefs.rs:62
+#: app/src/ui/assistant_outside_prefs.rs:103
+#: app/src/ui/assistant_outside_prefs.rs:105
 msgid "Copy Settings"
 msgstr "複製設定"
 
-#: app/src/ui/assistant_outside_prefs.rs:68
+#: app/src/ui/assistant_outside_prefs.rs:111
 msgid "Settings copied"
 msgstr "設定已複製"
 

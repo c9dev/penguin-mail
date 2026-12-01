@@ -1073,11 +1073,11 @@ msgstr "{provider} używa logowania przez przeglądarkę"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Dalej otworzy stronę logowania dostawcy {provider} w przeglądarce."
 
-#: app/src/app.rs:530
+#: app/src/app.rs:536
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Nie można oznaczyć całej poczty jako przeczytanej: {reason}"
 
-#: app/src/app.rs:577
+#: app/src/app.rs:583
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5694,11 +5694,11 @@ msgstr "Nie można odczytać wiersza poleceń: {problem}"
 msgid "Connecting…"
 msgstr "Łączenie…"
 
-#: app/src/ui/assistant_outside_prefs.rs:29
+#: app/src/ui/assistant_outside_prefs.rs:64
 msgid "Other AI Apps"
 msgstr "Inne aplikacje AI"
 
-#: app/src/ui/assistant_outside_prefs.rs:31
+#: app/src/ui/assistant_outside_prefs.rs:66
 msgid ""
 "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, "
 "search, send, move and delete your mail, and change your calendar events and "
@@ -5711,24 +5711,28 @@ msgstr ""
 "tylko programy uruchomione przez Ciebie i tylko gdy Penguin Mail jest "
 "otwarty."
 
-#: app/src/ui/assistant_outside_prefs.rs:36
+#: app/src/ui/assistant_outside_prefs.rs:71
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Zezwalaj innym aplikacjom AI na używanie Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:37
+#: app/src/ui/assistant_outside_prefs.rs:73
 msgid "They act as you, with no question asked first"
 msgstr "Działają w Twoim imieniu, bez pytania wcześniej"
 
-#: app/src/ui/assistant_outside_prefs.rs:50
+#: app/src/ui/assistant_outside_prefs.rs:74
+msgid "Not available on this computer"
+msgstr "Niedostępne na tym komputerze"
+
+#: app/src/ui/assistant_outside_prefs.rs:93
 msgid "Settings for the App"
 msgstr "Ustawienia dla aplikacji"
 
-#: app/src/ui/assistant_outside_prefs.rs:60
-#: app/src/ui/assistant_outside_prefs.rs:62
+#: app/src/ui/assistant_outside_prefs.rs:103
+#: app/src/ui/assistant_outside_prefs.rs:105
 msgid "Copy Settings"
 msgstr "Kopiuj ustawienia"
 
-#: app/src/ui/assistant_outside_prefs.rs:68
+#: app/src/ui/assistant_outside_prefs.rs:111
 msgid "Settings copied"
 msgstr "Skopiowano ustawienia"
 

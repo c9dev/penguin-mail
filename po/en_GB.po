@@ -863,11 +863,11 @@ msgstr "{provider} signs in through your browser"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Continue opens {provider}'s sign-in page in your browser."
 
-#: app/src/app.rs:530
+#: app/src/app.rs:536
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Could not mark all mail as read: {reason}"
 
-#: app/src/app.rs:577
+#: app/src/app.rs:583
 msgid "Your preferences could not be read, so Penguin Mail started from the defaults. The old file is kept as {file}."
 msgstr "Your preferences could not be read, so Penguin Mail started from the defaults. The old file is kept as {file}."
 
@@ -4990,32 +4990,36 @@ msgstr "The command line does not read: {problem}"
 msgid "Connecting…"
 msgstr "Connecting…"
 
-#: app/src/ui/assistant_outside_prefs.rs:29
+#: app/src/ui/assistant_outside_prefs.rs:64
 msgid "Other AI Apps"
 msgstr "Other AI Apps"
 
-#: app/src/ui/assistant_outside_prefs.rs:31
+#: app/src/ui/assistant_outside_prefs.rs:66
 msgid "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, and change your calendar events and contacts. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open."
 msgstr "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, and change your calendar events and contacts. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open."
 
-#: app/src/ui/assistant_outside_prefs.rs:36
+#: app/src/ui/assistant_outside_prefs.rs:71
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Let Other AI Apps Use Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:37
+#: app/src/ui/assistant_outside_prefs.rs:73
 msgid "They act as you, with no question asked first"
 msgstr "They act as you, with no question asked first"
 
-#: app/src/ui/assistant_outside_prefs.rs:50
+#: app/src/ui/assistant_outside_prefs.rs:74
+msgid "Not available on this computer"
+msgstr "Not available on this computer"
+
+#: app/src/ui/assistant_outside_prefs.rs:93
 msgid "Settings for the App"
 msgstr "Settings for the App"
 
-#: app/src/ui/assistant_outside_prefs.rs:60
-#: app/src/ui/assistant_outside_prefs.rs:62
+#: app/src/ui/assistant_outside_prefs.rs:103
+#: app/src/ui/assistant_outside_prefs.rs:105
 msgid "Copy Settings"
 msgstr "Copy Settings"
 
-#: app/src/ui/assistant_outside_prefs.rs:68
+#: app/src/ui/assistant_outside_prefs.rs:111
 msgid "Settings copied"
 msgstr "Settings copied"
 

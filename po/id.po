@@ -1045,11 +1045,11 @@ msgstr "{provider} menggunakan peramban Anda untuk masuk"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Lanjutkan membuka halaman masuk {provider} di peramban Anda."
 
-#: app/src/app.rs:530
+#: app/src/app.rs:536
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Tidak dapat menandai semua email sebagai sudah dibaca: {reason}"
 
-#: app/src/app.rs:577
+#: app/src/app.rs:583
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -5641,11 +5641,11 @@ msgstr "Baris perintah tidak dapat dibaca: {problem}"
 msgid "Connecting…"
 msgstr "Menghubungkan…"
 
-#: app/src/ui/assistant_outside_prefs.rs:29
+#: app/src/ui/assistant_outside_prefs.rs:64
 msgid "Other AI Apps"
 msgstr "Aplikasi AI lain"
 
-#: app/src/ui/assistant_outside_prefs.rs:31
+#: app/src/ui/assistant_outside_prefs.rs:66
 msgid ""
 "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, "
 "search, send, move and delete your mail, and change your calendar events and "
@@ -5658,24 +5658,28 @@ msgstr ""
 "dulu. Hanya program yang Anda jalankan yang dapat menjangkaunya, dan hanya "
 "saat Penguin Mail terbuka."
 
-#: app/src/ui/assistant_outside_prefs.rs:36
+#: app/src/ui/assistant_outside_prefs.rs:71
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Izinkan aplikasi AI lain memakai Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:37
+#: app/src/ui/assistant_outside_prefs.rs:73
 msgid "They act as you, with no question asked first"
 msgstr "Mereka bertindak atas nama Anda, tanpa bertanya lebih dulu"
 
-#: app/src/ui/assistant_outside_prefs.rs:50
+#: app/src/ui/assistant_outside_prefs.rs:74
+msgid "Not available on this computer"
+msgstr "Tidak tersedia di komputer ini"
+
+#: app/src/ui/assistant_outside_prefs.rs:93
 msgid "Settings for the App"
 msgstr "Pengaturan untuk aplikasi"
 
-#: app/src/ui/assistant_outside_prefs.rs:60
-#: app/src/ui/assistant_outside_prefs.rs:62
+#: app/src/ui/assistant_outside_prefs.rs:103
+#: app/src/ui/assistant_outside_prefs.rs:105
 msgid "Copy Settings"
 msgstr "Salin pengaturan"
 
-#: app/src/ui/assistant_outside_prefs.rs:68
+#: app/src/ui/assistant_outside_prefs.rs:111
 msgid "Settings copied"
 msgstr "Pengaturan disalin"
 

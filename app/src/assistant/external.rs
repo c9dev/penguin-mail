@@ -70,3 +70,85 @@ impl ToolHost for Window {
 pub fn host(requests: async_channel::Sender<ToolRequest>) -> Arc<dyn ToolHost> {
     Arc::new(Guarded::new(Window(requests), TOOLS))
 }
+
+/// Runs the queued calls one at a time with `run`. A call that waited in
+/// the queue is looked at again when its turn comes: one whose caller has
+/// gone is dropped, and while `on` says the server is off the rest are
+/// refused, so turning the switch off stops what was already queued.
+pub async fn run_queued<F, Fut>(
+    calls: async_channel::Receiver<ToolRequest>,
+    on: impl Fn() -> bool,
+    mut run: F,
+) where
+    F: FnMut(String, Value) -> Fut,
+    Fut: std::future::Future<Output = ToolOutcome>,
+{
+    while let Ok(request) = calls.recv().await {
+        if request.reply.is_closed() {
+            continue;
+        }
+        let outcome = match on() {
+            true => run(request.name, request.input).await,
+            false => ToolOutcome::Err("Other AI apps are turned off in Preferences.".into()),
+        };
+        let _ = request.reply.send(outcome).await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::{Cell, RefCell};
+
+    use serde_json::json;
+
+    use super::*;
+
+    fn request(name: &str) -> (ToolRequest, async_channel::Receiver<ToolOutcome>) {
+        let (reply, answer) = async_channel::bounded(1);
+        let request = ToolRequest {
+            name: name.into(),
+            input: json!({}),
+            picked_files: Arc::default(),
+            reply,
+        };
+        (request, answer)
+    }
+
+    #[tokio::test]
+    async fn switching_off_refuses_what_was_already_queued_and_gone_callers_are_skipped() {
+        let (queue, calls) = async_channel::unbounded();
+        let (first, first_answer) = request("first");
+        let (gone, gone_answer) = request("gone");
+        let (late, late_answer) = request("late");
+        for r in [first, gone, late] {
+            queue.send(r).await.unwrap();
+        }
+        drop(gone_answer);
+        drop(queue);
+        let on = Cell::new(true);
+        let ran = RefCell::new(Vec::new());
+        run_queued(
+            calls,
+            || on.get(),
+            |name, _| {
+                ran.borrow_mut().push(name);
+                // The person turns the switch off while the first call runs.
+                on.set(false);
+                std::future::ready(ToolOutcome::Ok(json!(1)))
+            },
+        )
+        .await;
+        assert_eq!(
+            *ran.borrow(),
+            ["first"],
+            "the gone caller and the late call never ran"
+        );
+        assert_eq!(
+            first_answer.recv().await.unwrap(),
+            ToolOutcome::Ok(json!(1))
+        );
+        assert!(
+            matches!(late_answer.recv().await.unwrap(), ToolOutcome::Err(e) if e.contains("turned off"))
+        );
+    }
+}

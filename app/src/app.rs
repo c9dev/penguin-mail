@@ -387,22 +387,28 @@ impl App {
         calls: async_channel::Receiver<crate::assistant::ToolRequest>,
     ) {
         let weak = Rc::downgrade(self);
-        glib::spawn_future_local(async move {
-            while let Ok(request) = calls.recv().await {
-                let Some(app) = weak.upgrade() else { break };
-                let outcome = match app.window() {
-                    Some(window) => {
-                        window
-                            .run_tool(&request.name, request.input, request.picked_files, true)
-                            .await
+        let on = weak.clone();
+        glib::spawn_future_local(crate::assistant::external::run_queued(
+            calls,
+            move || on.upgrade().is_some_and(|app| app.settings().mcp_server),
+            move |name, input| {
+                let weak = weak.clone();
+                async move {
+                    let window = weak.upgrade().and_then(|app| app.window());
+                    match window {
+                        Some(window) => {
+                            window
+                                .run_tool(&name, input, std::sync::Arc::default(), true)
+                                .await
+                        }
+                        None => mailrs_ai::ToolOutcome::Err(
+                            "Penguin Mail has no window open. Open its window and try again."
+                                .into(),
+                        ),
                     }
-                    None => mailrs_ai::ToolOutcome::Err(
-                        "Penguin Mail has no window open. Open its window and try again.".into(),
-                    ),
-                };
-                let _ = request.reply.send(outcome).await;
-            }
-        });
+                }
+            },
+        ));
     }
 
     /// GApplication's activate: the first one is skipped with `--background`.

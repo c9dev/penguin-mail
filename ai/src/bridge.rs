@@ -181,23 +181,45 @@ pub async fn serve(dir: &Path, host: Arc<dyn ToolHost>) -> std::io::Result<Bridg
 }
 
 /// Where outside MCP clients find the app: a socket in the user's own
-/// runtime directory, or a named pipe for this user. `None` when the
-/// system gives no per-user place, since a shared one such as `/tmp`
-/// would let another user take the name.
+/// runtime directory. `None` when the system gives no per-user place, since
+/// a shared one such as `/tmp` would let another user take the name.
+/// shortcut: Windows has none, because its pipe takes the default security
+/// descriptor and another user could take the name; give the pipe a DACL
+/// for this user's SID and have the relay check the server's SID, then
+/// turn it on.
 pub fn mcp_socket() -> Option<PathBuf> {
     #[cfg(unix)]
     {
-        let base = std::env::var_os("XDG_RUNTIME_DIR")
-            .or_else(|| std::env::var_os("TMPDIR").filter(|_| cfg!(target_os = "macos")))?;
-        let base = PathBuf::from(base);
-        base.is_absolute()
-            .then(|| base.join("penguin-mail").join("mcp.sock"))
+        standing_path(
+            std::env::var_os("XDG_RUNTIME_DIR"),
+            std::env::var_os("TMPDIR").filter(|_| cfg!(target_os = "macos")),
+            std::env::var("FLATPAK_ID").ok().as_deref(),
+        )
     }
     #[cfg(windows)]
     {
-        let user = std::env::var("USERNAME").ok()?;
-        Some(PathBuf::from(format!(r"\\.\pipe\penguin-mail-mcp-{user}")))
+        None
     }
+}
+
+/// The socket's place under `runtime`, or under `tmpdir` where macOS has no
+/// runtime folder. A Flatpak copy uses the folder Flatpak keeps for its
+/// app, which every sandbox of the app shares and the host sees too.
+#[cfg(unix)]
+fn standing_path(
+    runtime: Option<std::ffi::OsString>,
+    tmpdir: Option<std::ffi::OsString>,
+    flatpak_id: Option<&str>,
+) -> Option<PathBuf> {
+    let base = PathBuf::from(runtime.or(tmpdir)?);
+    if !base.is_absolute() {
+        return None;
+    }
+    let base = match flatpak_id.filter(|id| !id.is_empty() && !id.contains('/')) {
+        Some(id) => base.join("app").join(id),
+        None => base,
+    };
+    Some(base.join("penguin-mail").join("mcp.sock"))
 }
 
 /// Serves `host` on the fixed `socket` that outside MCP clients start
@@ -306,7 +328,8 @@ where
 {
     let (read, mut write) = tokio::io::split(stream);
     let mut lines = BufReader::new(read);
-    while let Ok(Some(line)) = read_line(&mut lines).await {
+    // A client that says nothing for a while is gone or stuck.
+    while let Ok(Ok(Some(line))) = tokio::time::timeout(IDLE, read_line(&mut lines)).await {
         if line.trim().is_empty() {
             continue;
         }
@@ -318,6 +341,12 @@ where
         }
     }
 }
+
+/// How long a connection may stay silent before it is closed.
+const IDLE: std::time::Duration = std::time::Duration::from_secs(120);
+
+/// How long one tool call may run before the caller is told it took too long.
+const CALL: std::time::Duration = std::time::Duration::from_secs(300);
 
 /// The most connections served at once. A relay opens one per call, so
 /// this only stops a client that opens them and never closes them.
@@ -365,9 +394,10 @@ async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
                 Value::Null => json!({}),
                 input => input.clone(),
             };
-            match host.call(name.to_string(), input).await {
-                ToolOutcome::Ok(result) => json!({"id": id, "result": result}),
-                ToolOutcome::Err(error) => json!({"id": id, "error": error}),
+            match tokio::time::timeout(CALL, host.call(name.to_string(), input)).await {
+                Ok(ToolOutcome::Ok(result)) => json!({"id": id, "result": result}),
+                Ok(ToolOutcome::Err(error)) => json!({"id": id, "error": error}),
+                Err(_) => json!({"id": id, "error": "the tool took too long"}),
             }
         }
         _ => json!({"id": id, "error": "unknown method"}),
@@ -545,5 +575,60 @@ mod tests {
         assert!(transport::trusted(&server, me));
         assert!(!transport::trusted(&server, me.wrapping_add(1)));
         drop(client);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_call_that_never_answers_times_out_and_a_silent_client_is_dropped() {
+        use std::sync::Arc;
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+        struct Stuck;
+        impl crate::ToolHost for Stuck {
+            fn specs(&self) -> Vec<crate::ToolSpec> {
+                Vec::new()
+            }
+            fn call(
+                &self,
+                _: String,
+                _: serde_json::Value,
+            ) -> crate::BoxFuture<crate::ToolOutcome> {
+                Box::pin(std::future::pending())
+            }
+        }
+        let (mut client, server) = tokio::io::duplex(4096);
+        let served = tokio::spawn(super::serve_connection(server, Arc::new(Stuck)));
+        client
+            .write_all(b"{\"id\":1,\"method\":\"call\",\"name\":\"x\"}\n")
+            .await
+            .unwrap();
+        let mut lines = BufReader::new(&mut client).lines();
+        let reply = lines.next_line().await.unwrap().unwrap();
+        assert!(reply.contains("took too long"), "{reply}");
+        // Now silent: the server hangs up after the idle time.
+        assert_eq!(lines.next_line().await.unwrap(), None);
+        served.await.unwrap();
+    }
+
+    #[test]
+    fn the_socket_path_follows_the_package() {
+        use std::ffi::OsString;
+        let run = || Some(OsString::from("/run/user/1000"));
+        let at = |runtime, tmp, id| super::standing_path(runtime, tmp, id);
+        assert_eq!(
+            at(run(), None, None),
+            Some("/run/user/1000/penguin-mail/mcp.sock".into())
+        );
+        // Flatpak: the app's own shared folder, the same from every sandbox.
+        assert_eq!(
+            at(run(), None, Some("io.github.c9dev.penguin-mail")),
+            Some("/run/user/1000/app/io.github.c9dev.penguin-mail/penguin-mail/mcp.sock".into())
+        );
+        assert_eq!(at(run(), None, Some("../x")), at(run(), None, None));
+        assert_eq!(
+            at(None, Some("/var/folders/ab/T".into()), None),
+            Some("/var/folders/ab/T/penguin-mail/mcp.sock".into())
+        );
+        assert_eq!(at(None, None, None), None);
+        assert_eq!(at(Some("relative".into()), None, None), None);
     }
 }
