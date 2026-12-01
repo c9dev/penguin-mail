@@ -18,6 +18,23 @@ pub(super) fn without_thinking(mut message: Value) -> Option<Value> {
 }
 
 pub(super) fn as_text(message: Value) -> Option<Value> {
+    // The Responses API keeps calls and results as items of their own.
+    match message["type"].as_str() {
+        Some("function_call") => {
+            return Some(json!({"role":"assistant","content":format!(
+                "Past tool call {} ({}): {}",
+                message["name"], message["call_id"], message["arguments"]
+            )}));
+        }
+        Some("function_call_output") => {
+            return Some(json!({"role":"user","content":format!(
+                "Past tool result {}: {}",
+                message["call_id"], message["output"]
+            )}));
+        }
+        Some("reasoning") => return None,
+        _ => {}
+    }
     let role = match message["role"].as_str()? {
         "assistant" => "assistant",
         _ => "user",
@@ -33,7 +50,7 @@ pub(super) fn as_text(message: Value) -> Option<Value> {
     } else if let Some(blocks) = message["content"].as_array() {
         for block in blocks {
             match block["type"].as_str() {
-                Some("text") => parts.push(block["text"].as_str().unwrap_or_default().to_string()),
+                Some("text" | "output_text") => parts.push(block["text"].as_str().unwrap_or_default().to_string()),
                 Some("tool_use" | "server_tool_use") => parts.push(format!(
                     "Past tool call {} ({}): {}",
                     block["name"], block["id"], block["input"]

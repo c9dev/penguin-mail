@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use crate::ProviderConfig;
-use crate::providers::claude_aliases;
+use crate::providers::{claude_aliases, signed_in};
+use crate::{ApiProvider, CliTool, ProviderConfig};
 
 /// How long a local server gets to answer before we call the port empty.
 const PROBE_TIMEOUT: Duration = Duration::from_millis(400);
@@ -21,6 +21,9 @@ pub struct Detected {
     pub label: String,
     pub config: ProviderConfig,
     pub models: Vec<String>,
+    /// For a coding-agent CLI that is installed but not signed in, the
+    /// command that signs in. The config is then not ready to use.
+    pub sign_in: Option<&'static str>,
 }
 
 /// A local server to look for: its name and its OpenAI-style base URL.
@@ -49,10 +52,11 @@ fn default_probes() -> Vec<Probe> {
 }
 
 /// Looks for LM Studio, Ollama, llama.cpp and similar servers on their
-/// usual local ports, and for the Claude Code CLI.
+/// usual local ports, for the coding-agent CLIs, and for API keys in the
+/// environment.
 pub async fn detect() -> Vec<Detected> {
     let mut found = probe_servers(&default_probes()).await;
-    if let Some(command) = find_claude() {
+    if let Some(command) = find_program("claude") {
         found.push(Detected {
             label: "Claude Code, with your Claude subscription".to_string(),
             config: ProviderConfig::ClaudeCode {
@@ -60,7 +64,37 @@ pub async fn detect() -> Vec<Detected> {
                 model: None,
             },
             models: claude_aliases(),
+            sign_in: None,
         });
+    }
+    let checks = CliTool::ALL.map(|tool| async move {
+        let command = find_program(tool.program())?;
+        let signed = signed_in(tool, &command).await;
+        Some(Detected {
+            label: format!("{}, with your own login", tool.name()),
+            config: ProviderConfig::Cli {
+                tool,
+                command,
+                model: None,
+            },
+            models: Vec::new(),
+            sign_in: (!signed).then(|| tool.sign_in_hint()),
+        })
+    });
+    found.extend(futures::future::join_all(checks).await.into_iter().flatten());
+    for provider in ApiProvider::ALL {
+        if let Some(api_key) = provider.env_key() {
+            found.push(Detected {
+                label: format!("{} API key from {}", provider.name(), provider.env_var()),
+                config: ProviderConfig::Api {
+                    provider,
+                    api_key,
+                    model: String::new(),
+                },
+                models: Vec::new(),
+                sign_in: None,
+            });
+        }
     }
     if let Some(api_key) = std::env::var("ANTHROPIC_API_KEY")
         .ok()
@@ -73,6 +107,7 @@ pub async fn detect() -> Vec<Detected> {
                 model: DEFAULT_ANTHROPIC_MODEL.to_string(),
             },
             models: vec![DEFAULT_ANTHROPIC_MODEL.to_string()],
+            sign_in: None,
         });
     }
     found
@@ -129,24 +164,32 @@ async fn probe_one(client: &reqwest::Client, probe: &Probe) -> Option<Detected> 
             model,
         },
         models,
+        sign_in: None,
     })
 }
 
-/// The Claude Code CLI on `PATH`, or where its installers put it.
-fn find_claude() -> Option<PathBuf> {
+/// A coding-agent CLI on `PATH`, or where its installers put it.
+fn find_program(program: &str) -> Option<PathBuf> {
     // The npm install is a batch shim on Windows; the native installer
     // drops claude.exe under ~/.local/bin on every platform.
-    let names: &[&str] = if cfg!(windows) {
-        &["claude.exe", "claude.cmd", "claude.bat"]
+    let names: Vec<String> = if cfg!(windows) {
+        ["exe", "cmd", "bat"]
+            .map(|ext| format!("{program}.{ext}"))
+            .into()
     } else {
-        &["claude"]
+        vec![program.to_string()]
     };
     let on_path = std::env::var_os("PATH")
         .into_iter()
         .flat_map(|path| std::env::split_paths(&path).collect::<Vec<_>>())
         .flat_map(|dir| names.iter().map(move |name| dir.join(name)));
     let installed = std::env::home_dir().into_iter().flat_map(|home| {
-        [home.join(".local/bin"), home.join(".claude/local")]
+        [
+            home.join(".local/bin"),
+            home.join(".claude/local"),
+            home.join(format!(".{program}/bin")),
+            home.join(".npm-global/bin"),
+        ]
             .into_iter()
             .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
     });

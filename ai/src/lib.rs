@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+mod api;
 pub mod bridge;
 mod detect;
 pub mod guard;
@@ -19,7 +20,9 @@ mod sse;
 #[cfg(test)]
 mod tests;
 
+pub use api::ApiProvider;
 pub use detect::{Detected, detect};
+pub use providers::CliTool;
 
 /// A boxed future, so [`ToolHost`] stays object-safe.
 pub type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send + 'static>>;
@@ -92,6 +95,18 @@ pub enum ProviderConfig {
     ClaudeCode {
         command: PathBuf,
         model: Option<String>,
+    },
+    /// The user's login on another coding-agent CLI.
+    Cli {
+        tool: CliTool,
+        command: PathBuf,
+        model: Option<String>,
+    },
+    /// A hosted API with the user's key, under "API Key".
+    Api {
+        provider: ApiProvider,
+        api_key: String,
+        model: String,
     },
 }
 
