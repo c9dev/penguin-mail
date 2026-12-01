@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod bridge;
 mod detect;
+pub mod guard;
 mod history;
 pub mod mcp;
 mod providers;

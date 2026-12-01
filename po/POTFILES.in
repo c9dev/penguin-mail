@@ -63,6 +63,7 @@ app/src/ui/about.rs
 app/src/ui/add_account.rs
 app/src/ui/add_account/routes.rs
 app/src/ui/assistant_mcp_prefs.rs
+app/src/ui/assistant_outside_prefs.rs
 app/src/ui/assistant_prefs.rs
 app/src/ui/assistant.rs
 app/src/ui/assistant_skills_prefs.rs

@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Let Claude Desktop, Claude Code and other MCP apps on your computer read, search, send, move, flag and delete mail, and read and change calendar events and contacts, by turning on Let Other AI Apps Use Penguin Mail on the AI page in Preferences and pasting the settings it shows. It is off until you turn it on, nothing asks first, and only programs you run can reach it.
 - See a sender's logo in place of their initials, in the message list and on each message in a conversation, for mail that passed the sender checks. Penguin Mail looks a logo up once for each sender domain, never for each message, and tells the sender nothing about your mail. Turn it off with Show Sender Logos in Preferences.
 - Choose your own keyboard shortcuts in Preferences, on the new Keyboard page: press a row, press the key you want, and swap it with the shortcut that already has it. Start from Gmail's single-letter keys or Penguin Mail's, and reset everything with one button.
 - Show each message on one line, with the sender, subject, a dimmed preview and the date, by choosing Compact list density in Preferences. Hover the sender to see the address.

@@ -2,6 +2,7 @@
 //! calls reach the window. The GTK pane lives in `ui::assistant`.
 
 pub mod chat;
+pub mod external;
 mod host;
 pub mod language;
 mod markup;

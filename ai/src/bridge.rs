@@ -17,7 +17,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use futures::StreamExt;
 use futures::stream::FuturesUnordered;
 use serde_json::{Value, json};
-use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
+use tokio::io::{
+    AsyncBufRead, AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader,
+};
 use tokio::task::{JoinHandle, JoinSet};
 
 /// The transport the bridge listens on. On Unix it is a socket file made
@@ -41,6 +43,20 @@ mod transport {
 
     pub async fn connect(path: &Path) -> std::io::Result<UnixStream> {
         UnixStream::connect(path).await
+    }
+
+    /// The user id that owns the socket file, which is this process's user.
+    pub type Owner = u32;
+
+    pub fn owner(path: &Path) -> std::io::Result<Owner> {
+        use std::os::unix::fs::MetadataExt;
+        Ok(std::fs::metadata(path)?.uid())
+    }
+
+    /// Whether the peer on `stream` runs as the socket's owner. The 0700
+    /// directory already keeps others out; this holds if it ever does not.
+    pub fn trusted(stream: &UnixStream, owner: Owner) -> bool {
+        stream.peer_cred().is_ok_and(|cred| cred.uid() == owner)
     }
 }
 
@@ -90,6 +106,19 @@ mod transport {
         ClientOptions::new().open(path)
     }
 
+    /// Windows checks no owner yet: the outside-tools pipe stays off there.
+    #[derive(Debug, Clone, Copy)]
+    pub struct Owner;
+
+    pub fn owner(_: &Path) -> std::io::Result<Owner> {
+        Ok(Owner)
+    }
+
+    /// The pipe refuses remote clients and takes only this machine's.
+    pub fn trusted<S>(_: &S, _: Owner) -> bool {
+        true
+    }
+
     fn options() -> ServerOptions {
         let mut options = ServerOptions::new();
         options.reject_remote_clients(true);
@@ -102,6 +131,15 @@ use crate::{ToolHost, ToolOutcome, ToolSpec};
 /// The MCP server name Claude Code sees. Its tools appear to the model as
 /// `mcp__penguin-mail__<tool>`.
 pub const SERVER_NAME: &str = "penguin-mail";
+
+/// The program an MCP client starts to reach this app: the app itself,
+/// unless `PENGUIN_MAIL_BRIDGE_COMMAND` names another.
+pub fn bridge_command() -> std::io::Result<PathBuf> {
+    match std::env::var_os("PENGUIN_MAIL_BRIDGE_COMMAND") {
+        Some(command) if !command.is_empty() => Ok(PathBuf::from(command)),
+        _ => std::env::current_exe(),
+    }
+}
 
 /// A running socket server. Dropping it stops serving and removes the socket.
 pub struct Bridge {
@@ -135,10 +173,91 @@ pub async fn serve(dir: &Path, host: Arc<dyn ToolHost>) -> std::io::Result<Bridg
     #[cfg(unix)]
     std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))?;
     tracing::debug!(socket = %socket.display(), "tool bridge listening");
-    let task = tokio::spawn(accept_loop(listener, host));
+    let owner = transport::owner(&socket)?;
+    let task = tokio::spawn(accept_loop(listener, host, owner));
     Ok(Bridge {
         socket,
         dir: private,
+        task,
+    })
+}
+
+/// Where outside MCP clients find the app: a socket in the user's own
+/// runtime directory. `None` when the system gives no per-user place, since
+/// a shared one such as `/tmp` would let another user take the name.
+/// shortcut: Windows has none, because its pipe takes the default security
+/// descriptor and another user could take the name; give the pipe a DACL
+/// for this user's SID and have the relay check the server's SID, then
+/// turn it on.
+pub fn mcp_socket() -> Option<PathBuf> {
+    #[cfg(unix)]
+    {
+        standing_path(
+            std::env::var_os("XDG_RUNTIME_DIR"),
+            std::env::var_os("TMPDIR").filter(|_| cfg!(target_os = "macos")),
+            std::env::var("FLATPAK_ID").ok().as_deref(),
+        )
+    }
+    #[cfg(windows)]
+    {
+        None
+    }
+}
+
+/// The socket's place under `runtime`, or under `tmpdir` where macOS has no
+/// runtime folder. A Flatpak copy uses the folder Flatpak keeps for its
+/// app, which every sandbox of the app shares and the host sees too.
+#[cfg(unix)]
+fn standing_path(
+    runtime: Option<std::ffi::OsString>,
+    tmpdir: Option<std::ffi::OsString>,
+    flatpak_id: Option<&str>,
+) -> Option<PathBuf> {
+    let base = PathBuf::from(runtime.or(tmpdir)?);
+    if !base.is_absolute() {
+        return None;
+    }
+    let base = match flatpak_id.filter(|id| !id.is_empty() && !id.contains('/')) {
+        Some(id) => base.join("app").join(id),
+        None => base,
+    };
+    Some(base.join("penguin-mail").join("mcp.sock"))
+}
+
+/// Serves `host` on the fixed `socket` that outside MCP clients start
+/// from, for as long as the returned [`Bridge`] lives. The folder holding
+/// it is made 0700 and the socket 0600. A socket left by a crash is
+/// replaced; one a running copy answers on is an error.
+pub async fn serve_standing(socket: &Path, host: Arc<dyn ToolHost>) -> std::io::Result<Bridge> {
+    #[cfg(unix)]
+    let dir = {
+        let dir = socket.parent().ok_or(std::io::ErrorKind::InvalidInput)?;
+        match std::fs::DirBuilder::new().mode(0o700).create(dir) {
+            Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => return Err(e),
+            _ => {}
+        }
+        // A link in this place could point anywhere. The chmod fails on a
+        // folder that is not ours, which is the owner check.
+        if !std::fs::symlink_metadata(dir)?.is_dir() {
+            return Err(std::io::ErrorKind::NotADirectory.into());
+        }
+        std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
+        if std::os::unix::net::UnixStream::connect(socket).is_ok() {
+            return Err(std::io::ErrorKind::AddrInUse.into());
+        }
+        let _ = std::fs::remove_file(socket);
+        dir.to_path_buf()
+    };
+    #[cfg(windows)]
+    let dir = PathBuf::new();
+    let listener = transport::bind(socket)?;
+    #[cfg(unix)]
+    std::fs::set_permissions(socket, std::fs::Permissions::from_mode(0o600))?;
+    let owner = transport::owner(socket)?;
+    let task = tokio::spawn(accept_loop(listener, host, owner));
+    Ok(Bridge {
+        socket: socket.to_path_buf(),
+        dir,
         task,
     })
 }
@@ -178,15 +297,23 @@ fn make_private_dir(parent: &Path) -> std::io::Result<PathBuf> {
     }
 }
 
-async fn accept_loop(mut listener: transport::Listener, host: Arc<dyn ToolHost>) {
+async fn accept_loop(
+    mut listener: transport::Listener,
+    host: Arc<dyn ToolHost>,
+    owner: transport::Owner,
+) {
     // Dropping the set when the task is aborted ends every open connection.
     let mut connections = JoinSet::new();
     loop {
         tokio::select! {
             accepted = transport::accept(&mut listener) => match accepted {
-                Ok(stream) => {
+                Ok(_) if connections.len() >= MAX_CONNECTIONS => {
+                    tracing::warn!("tool bridge is full, so it refused a connection");
+                }
+                Ok(stream) if transport::trusted(&stream, owner) => {
                     connections.spawn(serve_connection(stream, host.clone()));
                 }
+                Ok(_) => tracing::warn!("tool bridge refused a connection from another user"),
                 Err(e) => {
                     tracing::warn!("tool bridge stopped accepting: {e}");
                     return;
@@ -202,8 +329,9 @@ where
     S: AsyncRead + AsyncWrite + Unpin,
 {
     let (read, mut write) = tokio::io::split(stream);
-    let mut lines = BufReader::new(read).lines();
-    while let Ok(Some(line)) = lines.next_line().await {
+    let mut lines = BufReader::new(read);
+    // A client that says nothing for a while is gone or stuck.
+    while let Ok(Ok(Some(line))) = tokio::time::timeout(IDLE, read_line(&mut lines)).await {
         if line.trim().is_empty() {
             continue;
         }
@@ -214,6 +342,42 @@ where
             return;
         }
     }
+}
+
+/// How long a connection may stay silent before it is closed.
+const IDLE: std::time::Duration = std::time::Duration::from_secs(120);
+
+/// How long one tool call may run before the caller is told it took too long.
+const CALL: std::time::Duration = std::time::Duration::from_secs(300);
+
+/// The most connections served at once. A relay opens one per call, so
+/// this only stops a client that opens them and never closes them.
+const MAX_CONNECTIONS: usize = 32;
+
+/// The most one request line may hold. A line that never ends would
+/// otherwise grow without bound in memory.
+pub const MAX_LINE: usize = 1 << 20;
+
+/// The next line, or `None` at the end of the stream. A line past
+/// [`MAX_LINE`] is an error and ends the stream.
+async fn read_line<R: AsyncBufRead + Unpin>(reader: &mut R) -> std::io::Result<Option<String>> {
+    let mut bytes = Vec::new();
+    let read = reader
+        .take(MAX_LINE as u64 + 1)
+        .read_until(b'\n', &mut bytes)
+        .await?;
+    if read == 0 {
+        return Ok(None);
+    }
+    if bytes.len() > MAX_LINE {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "a request line is too long",
+        ));
+    }
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
 }
 
 async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
@@ -232,9 +396,10 @@ async fn answer(line: &str, host: &Arc<dyn ToolHost>) -> Value {
                 Value::Null => json!({}),
                 input => input.clone(),
             };
-            match host.call(name.to_string(), input).await {
-                ToolOutcome::Ok(result) => json!({"id": id, "result": result}),
-                ToolOutcome::Err(error) => json!({"id": id, "error": error}),
+            match tokio::time::timeout(CALL, host.call(name.to_string(), input)).await {
+                Ok(ToolOutcome::Ok(result)) => json!({"id": id, "result": result}),
+                Ok(ToolOutcome::Err(error)) => json!({"id": id, "error": error}),
+                Err(_) => json!({"id": id, "error": "the tool took too long"}),
             }
         }
         _ => json!({"id": id, "error": "unknown method"}),
@@ -280,12 +445,12 @@ where
     R: AsyncRead + Unpin,
     W: AsyncWrite + Unpin,
 {
-    let mut lines = BufReader::new(input).lines();
+    let mut lines = BufReader::new(input);
     let mut pending = FuturesUnordered::new();
     let mut open = true;
     while open || !pending.is_empty() {
         tokio::select! {
-            line = lines.next_line(), if open => match line? {
+            line = read_line(&mut lines), if open => match line? {
                 Some(line) => {
                     if let Some(reply) = mcp_reply(socket.to_path_buf(), line) {
                         pending.push(reply);
@@ -395,4 +560,77 @@ fn rpc_result(id: Value, result: Value) -> Value {
 
 fn rpc_error(id: Value, code: i64, message: &str) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::transport;
+
+    #[tokio::test]
+    async fn a_peer_with_another_user_id_is_not_trusted() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("s.sock");
+        let listener = tokio::net::UnixListener::bind(&path).unwrap();
+        let client = tokio::net::UnixStream::connect(&path).await.unwrap();
+        let (server, _) = listener.accept().await.unwrap();
+        let me = transport::owner(&path).unwrap();
+        assert!(transport::trusted(&server, me));
+        assert!(!transport::trusted(&server, me.wrapping_add(1)));
+        drop(client);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_call_that_never_answers_times_out_and_a_silent_client_is_dropped() {
+        use std::sync::Arc;
+        use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+        struct Stuck;
+        impl crate::ToolHost for Stuck {
+            fn specs(&self) -> Vec<crate::ToolSpec> {
+                Vec::new()
+            }
+            fn call(
+                &self,
+                _: String,
+                _: serde_json::Value,
+            ) -> crate::BoxFuture<crate::ToolOutcome> {
+                Box::pin(std::future::pending())
+            }
+        }
+        let (mut client, server) = tokio::io::duplex(4096);
+        let served = tokio::spawn(super::serve_connection(server, Arc::new(Stuck)));
+        client
+            .write_all(b"{\"id\":1,\"method\":\"call\",\"name\":\"x\"}\n")
+            .await
+            .unwrap();
+        let mut lines = BufReader::new(&mut client).lines();
+        let reply = lines.next_line().await.unwrap().unwrap();
+        assert!(reply.contains("took too long"), "{reply}");
+        // Now silent: the server hangs up after the idle time.
+        assert_eq!(lines.next_line().await.unwrap(), None);
+        served.await.unwrap();
+    }
+
+    #[test]
+    fn the_socket_path_follows_the_package() {
+        use std::ffi::OsString;
+        let run = || Some(OsString::from("/run/user/1000"));
+        let at = |runtime, tmp, id| super::standing_path(runtime, tmp, id);
+        assert_eq!(
+            at(run(), None, None),
+            Some("/run/user/1000/penguin-mail/mcp.sock".into())
+        );
+        // Flatpak: the app's own shared folder, the same from every sandbox.
+        assert_eq!(
+            at(run(), None, Some("io.github.c9dev.penguin-mail")),
+            Some("/run/user/1000/app/io.github.c9dev.penguin-mail/penguin-mail/mcp.sock".into())
+        );
+        assert_eq!(at(run(), None, Some("../x")), at(run(), None, None));
+        assert_eq!(
+            at(None, Some("/var/folders/ab/T".into()), None),
+            Some("/var/folders/ab/T/penguin-mail/mcp.sock".into())
+        );
+        assert_eq!(at(None, None, None), None);
+        assert_eq!(at(Some("relative".into()), None, None), None);
+    }
 }

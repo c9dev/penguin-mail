@@ -96,7 +96,7 @@ impl<A: Accounts> MailTool<A> {
             Run::AsksFirst(planner) => {
                 let plan = planner(tools, input).await?;
                 if let Some(question) = plan.question
-                    && tools.desk.settings().ai.confirm_actions
+                    && tools.asks()
                     && !tools.effects.confirm(question).await
                 {
                     return Err("The user declined.".into());
@@ -260,6 +260,14 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             input: || json!({}),
             required: &[],
             run: Run::Now(|t, _| Box::pin(ready(t.context()))),
+        },
+        MailTool {
+            name: "list_accounts",
+            label: || gettext("Listing the accounts"),
+            description: "The user's accounts, each with its email address, name and labels, and whether it holds calendars and no mail.",
+            input: || json!({}),
+            required: &[],
+            run: Run::Now(|t, _| Box::pin(ready(Ok(json!({"accounts": t.accounts_json()}))))),
         },
         MailTool {
             name: "list_mail",
@@ -630,6 +638,19 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
             },
             required: &["contact"],
             run: Run::AsksFirst(|t, input| Box::pin(t.update_contact(input))),
+        },
+        MailTool {
+            name: "delete_contact",
+            label: || gettext("Deleting a contact"),
+            description: "Deletes a person from an account's contacts, by the id find_contact gave or one of the contact's addresses. The user approves it first.",
+            input: || {
+                json!({
+                    "contact": {"type": "string", "description": "The id find_contact gave, or one of the contact's addresses."},
+                    "account": account("The account the contact belongs to. Defaults to the default account.")
+                })
+            },
+            required: &["contact"],
+            run: Run::AsksFirst(|t, input| Box::pin(t.delete_contact(input))),
         },
         MailTool {
             name: "list_image_senders",

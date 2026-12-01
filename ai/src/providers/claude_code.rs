@@ -183,15 +183,6 @@ fn default_work_dir() -> PathBuf {
     base.join("penguin-mail")
 }
 
-/// The program Claude Code starts as the MCP server: this app, unless
-/// `PENGUIN_MAIL_BRIDGE_COMMAND` names another.
-fn default_bridge_command() -> std::io::Result<PathBuf> {
-    match std::env::var_os("PENGUIN_MAIL_BRIDGE_COMMAND") {
-        Some(command) if !command.is_empty() => Ok(PathBuf::from(command)),
-        _ => std::env::current_exe(),
-    }
-}
-
 pub(crate) struct ClaudeCodeChat {
     pub(super) command: PathBuf,
     pub(super) model: Option<String>,
@@ -259,7 +250,7 @@ impl ClaudeCodeChat {
             .map_err(|e| io("could not create Claude Code's working directory", e))?;
         let bridge_command = match &self.bridge_command {
             Some(command) => command.clone(),
-            None => default_bridge_command()
+            None => bridge::bridge_command()
                 .map_err(|e| io("could not find the app binary for the tool bridge", e))?,
         };
         let bridge = bridge::serve(&self.work_dir, host)
