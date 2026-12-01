@@ -2785,7 +2785,9 @@ mod tests {
             }];
         }
         if cancelled {
-            b.state = State::Cancelled { on: 1_796_000_000_000 };
+            b.state = State::Cancelled {
+                on: 1_796_000_000_000,
+            };
         }
         Card {
             id: 7,
@@ -2816,7 +2818,9 @@ mod tests {
     fn a_changed_booking_with_filed_events_leads_with_update_calendar() {
         let html = card_html(&stay_card(Some(ctx().now - 1), true, false), &ctx());
         assert!(html.contains("Update Calendar"));
-        assert!(html.contains("<a class=\"bp pr\" role=\"button\" href=\"mailrs:card/calendar/7\""));
+        assert!(
+            html.contains("<a class=\"bp pr\" role=\"button\" href=\"mailrs:card/calendar/7\"")
+        );
         assert_eq!(html.matches("class=\"bp pr\"").count(), 1);
     }
 
@@ -2851,7 +2855,8 @@ mod tests {
     #[test]
     fn update_calendar_leads_a_flight_row_and_check_in_turns_plain() {
         let mut card = flight_card(None, None);
-        card.booking.links.check_in = mailrs_domain::booking::HttpsUrl::parse("https://tap.example/in");
+        card.booking.links.check_in =
+            mailrs_domain::booking::HttpsUrl::parse("https://tap.example/in");
         card.booking.before = vec![mailrs_domain::booking::Change {
             part: String::new(),
             field: Field::Start,
@@ -2859,7 +2864,10 @@ mod tests {
         }];
         card.synced = Some(card.booking.version_at - 1);
         let html = card_html(&card, &ctx());
-        let (update, check) = (html.find("Update Calendar").unwrap(), html.find("Check In").unwrap());
+        let (update, check) = (
+            html.find("Update Calendar").unwrap(),
+            html.find("Check In").unwrap(),
+        );
         assert!(update < check);
         assert_eq!(html.matches("class=\"bp pr\"").count(), 1);
     }
