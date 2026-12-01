@@ -67,6 +67,7 @@ mod images;
 mod in_flight;
 mod invitation;
 mod listing;
+mod link_menu;
 mod loose;
 mod message_menu;
 mod notice;
@@ -2041,6 +2042,8 @@ impl MainWindow {
             Action::MessageMenu { message_id, x, y } => {
                 self.open_message_menu(view, &message_id, x, y)
             }
+            Action::LinkMenu { href, x, y } => self.open_link_menu(view, &href, x, y),
+            Action::OpenLink(href) => self.open_link(view, &href),
             Action::Translate => self.translate_message(view),
             Action::NeverTranslate(language) => self.never_translate(language),
         }

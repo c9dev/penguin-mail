@@ -15,7 +15,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::Category;
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill, gettext};
 
 pub(crate) mod edit;
 
@@ -1203,6 +1203,25 @@ pub(super) static MESSAGE_ACTIONS: &[(&str, MessageRun)] = &[
     }),
     ("message-copy-address", |win, view, id| {
         win.copy_sender_address(view, id)
+    }),
+    // The link menu's items take the text itself, not a message id.
+    ("link-copy", |win, view, link| {
+        win.copy_link_text(view, link, &gettext("Link copied"))
+    }),
+    ("link-copy-clean", |win, view, link| {
+        let clean = mailrs_client::trackers::strip(link);
+        win.copy_link_text(
+            view,
+            clean.as_deref().unwrap_or(link),
+            &gettext("Link copied without trackers"),
+        )
+    }),
+    ("link-copy-address", |win, view, address| {
+        win.copy_link_text(
+            view,
+            address,
+            &fill(&gettext("Copied {address}"), &[("address", address)]),
+        )
     }),
 ];
 
