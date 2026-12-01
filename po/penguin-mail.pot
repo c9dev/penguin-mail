@@ -11821,7 +11821,7 @@ msgid "Could not report the card. Try again."
 msgstr ""
 
 #: app/src/ui/window/cards.rs:141
-msgid "Reported. The assistant will not read this mail again."
+msgid "Card reported"
 msgstr ""
 
 #: app/src/ui/window/cards.rs:377

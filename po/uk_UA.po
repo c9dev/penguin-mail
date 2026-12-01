@@ -12685,8 +12685,8 @@ msgid "Could not report the card. Try again."
 msgstr "Не вдалося повідомити про картку. Спробуйте ще раз."
 
 #: app/src/ui/window/cards.rs:141
-msgid "Reported. The assistant will not read this mail again."
-msgstr "Надіслано. Асистент більше не читатиме цей лист."
+msgid "Card reported"
+msgstr "Картку надіслано"
 
 #: app/src/ui/window/cards.rs:377
 msgid "Nothing here can be added, since it has no start time"
@@ -16244,6 +16244,9 @@ msgstr "Позначити як не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
+
+#~ msgid "Reported. The assistant will not read this mail again."
+#~ msgstr "Надіслано. Асистент більше не читатиме цей лист."
 
 #~ msgid "Penguin Mail signs in to these with {account}'s password."
 #~ msgstr "Penguin Mail входить на них із паролем облікового запису {account}."

@@ -12318,8 +12318,8 @@ msgid "Could not report the card. Try again."
 msgstr "カードを報告できませんでした。もう一度お試しください。"
 
 #: app/src/ui/window/cards.rs:141
-msgid "Reported. The assistant will not read this mail again."
-msgstr "報告しました。アシスタントはこのメールを二度と読み取りません。"
+msgid "Card reported"
+msgstr "カードを報告しました"
 
 #: app/src/ui/window/cards.rs:377
 msgid "Nothing here can be added, since it has no start time"
@@ -15775,6 +15775,9 @@ msgstr "迷惑メールではないとする"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
+
+#~ msgid "Reported. The assistant will not read this mail again."
+#~ msgstr "報告しました。アシスタントはこのメールを二度と読み取りません。"
 
 #~ msgid "Penguin Mail signs in to these with {account}'s password."
 #~ msgstr ""

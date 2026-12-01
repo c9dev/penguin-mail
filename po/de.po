@@ -12741,8 +12741,8 @@ msgid "Could not report the card. Try again."
 msgstr "Die Karte konnte nicht gemeldet werden. Versuchen Sie es erneut."
 
 #: app/src/ui/window/cards.rs:141
-msgid "Reported. The assistant will not read this mail again."
-msgstr "Gemeldet. Der Assistent liest diese Mail nicht noch einmal."
+msgid "Card reported"
+msgstr "Karte gemeldet"
 
 #: app/src/ui/window/cards.rs:377
 msgid "Nothing here can be added, since it has no start time"
@@ -16306,6 +16306,9 @@ msgstr "Als kein Spam markieren"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Nach {folder} verschieben"
+
+#~ msgid "Reported. The assistant will not read this mail again."
+#~ msgstr "Gemeldet. Der Assistent liest diese Mail nicht noch einmal."
 
 #~ msgid "Penguin Mail signs in to these with {account}'s password."
 #~ msgstr ""

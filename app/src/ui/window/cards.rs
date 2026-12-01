@@ -138,7 +138,7 @@ impl MainWindow {
             };
             let toast = adw::Toast::builder()
                 .title(gettext(
-                    "Reported. The assistant will not read this mail again.",
+                    "Card reported",
                 ))
                 .button_label(gettext("Undo"))
                 .timeout(10)
