@@ -162,6 +162,20 @@ pub fn plan(
     plan
 }
 
+/// What a check records as shown: every quiet reminder, and each posted
+/// one the notification service accepted (`accepted` runs parallel to
+/// `plan.post`). A rejected one stays unrecorded, so a later check or a
+/// restart posts it again while its event has not ended.
+pub fn recorded(plan: &Plan, accepted: &[bool]) -> Vec<(Key, EpochMillis)> {
+    plan.post
+        .iter()
+        .zip(accepted)
+        .filter_map(|(due, &ok)| ok.then_some(due))
+        .chain(&plan.quiet)
+        .map(|due| (due.key.clone(), due.ends))
+        .collect()
+}
+
 /// How long to sleep before the next check: until `next`, never more
 /// than [`LONGEST_WAIT`], and never less than a second, so a time
 /// already past cannot spin the loop.
@@ -604,5 +618,38 @@ mod tests {
         assert_eq!(ten, notification_id(&key("standup", TWO_PM, 10)));
         assert_ne!(ten, notification_id(&key("standup", TWO_PM, 30)));
         assert_ne!(ten, notification_id(&key("standup", TWO_PM + DAY, 10)));
+    }
+
+    #[test]
+    fn a_rejected_reminder_stays_due_until_its_event_ends_and_an_accepted_one_never_repeats() {
+        let work = calendar(vec![minutes(10), minutes(30)]);
+        let standup = [meeting("standup", TWO_PM, TWO_PM + HOUR, None)];
+        let now = TWO_PM - 5 * MIN;
+        let first = run(&standup, &work, &nothing(), now);
+        assert_eq!(posted(&first), vec![("standup".to_string(), 10)]);
+        // The service rejected it: only the quiet 30 minute one is kept.
+        let kept = recorded(&first, &[false]);
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].0, key("standup", TWO_PM, 30));
+        let shown = Logged {
+            shown_at: now,
+            snoozed_until: None,
+        };
+        let log: HashMap<Key, Logged> = kept.into_iter().map(|(k, _)| (k, shown)).collect();
+        // A later check, or a restart, posts it again while the event runs...
+        let retry = run(&standup, &work, &log, TWO_PM + 20 * MIN);
+        assert_eq!(posted(&retry), vec![("standup".to_string(), 10)]);
+        // ...and never once it has ended.
+        assert!(run(&standup, &work, &log, TWO_PM + HOUR).post.is_empty());
+        // Accepted, it is recorded and the next check leaves it alone.
+        let mut log = log;
+        for (k, _) in recorded(&retry, &[true]) {
+            log.insert(k, shown);
+        }
+        assert!(
+            run(&standup, &work, &log, TWO_PM + 21 * MIN)
+                .post
+                .is_empty()
+        );
     }
 }
