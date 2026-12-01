@@ -159,8 +159,9 @@ desktop's keyring, as described below.
   Codex, Grok, Copilot and OpenCode run on your computer as the programs
   you installed, signed in as you. Penguin Mail starts each one for a single
   answer with only its own mail tools turned on: no shell, no file access,
-  no web fetch, no helper agents, and none of your other servers, plugins
-  or hooks. It never changes the settings of these programs. Copilot and
+  no web fetch, and none of your other servers, plugins or hooks. Codex
+  can still start helper agents of its own, which have the same limits.
+  Penguin Mail never changes the settings of these programs. Copilot and
   OpenCode keep their own record of each conversation in their own folders
   on your computer, which Penguin Mail does not read, change or delete.
   Penguin Mail does not use your data to train or improve any AI model.

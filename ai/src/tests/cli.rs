@@ -176,7 +176,10 @@ async fn codex_runs_read_only_with_every_other_tool_off() {
             .iter()
             .any(|s| s.starts_with("mcp_servers.penguin-mail.args=[\"--mcp-bridge\","))
     );
-    assert!(settings.contains(&"developer_instructions=\"You sort mail.\""));
+    assert!(settings.iter().any(
+        |s| s.starts_with("developer_instructions=\"You sort mail.\\n\\n")
+            && s.contains("MCP tools of the server named penguin-mail")
+    ));
     // The tools and features that reach past the bridge.
     let off = flags(&args, "--disable");
     for feature in [

@@ -106,6 +106,10 @@ impl CliTool {
 /// Codex's tools and features that reach past the bridge. The lockdown is
 /// a denylist, so a Codex release can add a tool this list does not name;
 /// recheck `codex features list` at each Codex version the app is tested on.
+/// shortcut: Codex 0.172 still offers `collaboration.spawn_agent` and no
+/// feature switch removes it (`multi_agent` and `collaboration_modes` off
+/// change nothing); a helper agent has the same sandbox and no shell, so
+/// this stays until Codex adds a switch.
 const CODEX_OFF: [&str; 20] = [
     "shell_tool",
     "unified_exec",
@@ -216,7 +220,12 @@ fn codex(c: &Ctx) -> Plan {
         s("-c"),
         s(format!(
             "developer_instructions={}",
-            json_str(c.system_prompt)
+            // Codex keeps MCP tools out of sight until the model looks for
+            // them, so a question about mail can get an answer without one.
+            json_str(&format!(
+                "{}\n\nYour mail tools are the MCP tools of the server named {SERVER_NAME}. Use them for anything about the user's mail.",
+                c.system_prompt
+            ))
         )),
         s("-C"),
         c.run_dir.as_os_str().to_os_string(),
