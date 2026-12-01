@@ -10,7 +10,7 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use super::{FakeHost, drain};
-use crate::providers::{CliChat, Ctx, cli_plan};
+use crate::providers::{CliChat, Ctx, cli_plan, copilot_servers};
 use crate::{AgentEvent, AiError, CliTool};
 
 const FAKE_CLI: &str = r#"#!/bin/sh
@@ -223,6 +223,9 @@ async fn codex_runs_read_only_with_every_other_tool_off() {
     assert!(matches!(result, Err(AiError::Api(ref m)) if m == "Usage limit reached"));
     assert!(cli.stdin(1).contains("Previous conversation as JSON"));
     assert!(cli.stdin(1).contains("Two hits."));
+    // What the tool returned goes along, so a follow-up can point at it.
+    assert!(cli.stdin(1).contains("search_mail"));
+    assert!(cli.stdin(1).contains("hits"));
 }
 
 #[tokio::test]
@@ -408,6 +411,8 @@ fn copilot_servers_of_the_user_are_disabled_by_name() {
         r#"{"mcpServers":{"workiq":{}}}"#,
     )
     .unwrap();
+    let found = copilot_servers(Some(home.path()));
+    assert_eq!(found, ["sonar", "workiq"], "the app's own name is not one");
     let plan = cli_plan(
         CliTool::Copilot,
         &Ctx {
@@ -418,7 +423,7 @@ fn copilot_servers_of_the_user_are_disabled_by_name() {
             model: None,
             format: None,
             input: "hi",
-            other_servers: &["sonar".to_string(), "workiq".to_string()],
+            other_servers: &found,
             home: Some(home.path()),
         },
     );

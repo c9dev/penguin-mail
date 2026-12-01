@@ -18,7 +18,7 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
         .title(gettext("Web Search"))
         .description(gettext(
             "Lets the assistant search the web and read pages. Claude searches with \
-             Anthropic's own tools. A local model searches with the engine chosen here, \
+             Anthropic's own tools. Any other model searches with the engine chosen here, \
              which receives every query.",
         ))
         .build();

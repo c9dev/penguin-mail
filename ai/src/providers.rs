@@ -26,7 +26,7 @@ pub(crate) use claude_code::{ClaudeCodeChat, claude_aliases};
 pub use cli::CliTool;
 pub(crate) use cli::{CliChat, signed_in};
 #[cfg(test)]
-pub(crate) use cli::{Ctx, plan as cli_plan};
+pub(crate) use cli::{Ctx, copilot_servers, plan as cli_plan};
 pub(crate) use openai::{OpenAiChat, model_ids};
 pub(crate) use responses::ResponsesChat;
 #[cfg(test)]

@@ -5956,11 +5956,12 @@ msgstr "Nachdenken"
 #: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"Unterstützte Modelle vor dem Antworten nachdenken lassen. Ohne diese Option "
-"können Antworten schneller sein. Claude Code verwendet seine eigenen "
-"Einstellungen."
+"Bittet unterstützte Modelle, vor der Antwort nachzudenken. Ausgeschaltet "
+"kann es Antworten beschleunigen. Claude Code und die anderen Coding-Tools "
+"verwenden ihre eigenen Einstellungen."
 
 #: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
@@ -6237,11 +6238,11 @@ msgstr "Websuche"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"Erlaubt dem Assistenten, im Web zu suchen und Seiten zu lesen. Claude sucht "
-"mit Anthropics eigenen Werkzeugen. Ein lokales Modell sucht mit der hier "
+"Lässt den Assistenten im Web suchen und Seiten lesen. Claude sucht mit den "
+"eigenen Werkzeugen von Anthropic. Jedes andere Modell sucht mit der hier "
 "gewählten Suchmaschine, die jede Anfrage erhält."
 
 #: app/src/ui/assistant_web_prefs.rs:29

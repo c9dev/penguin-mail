@@ -5676,10 +5676,12 @@ msgstr "Suy luận"
 #: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"Yêu cầu các mô hình có hỗ trợ suy nghĩ trước khi trả lời. Tắt tùy chọn này "
-"có thể giúp trả lời nhanh hơn. Claude Code dùng thiết lập riêng."
+"Yêu cầu các mô hình được hỗ trợ suy nghĩ trước khi trả lời. Tắt tùy chọn này "
+"có thể giúp phản hồi nhanh hơn. Claude Code và các công cụ lập trình khác "
+"dùng cài đặt riêng của chúng."
 
 #: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
@@ -5945,11 +5947,12 @@ msgstr "Tìm kiếm web"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"Cho trợ lý tìm trên web và đọc trang. Claude tìm bằng công cụ của Anthropic. "
-"Mô hình cục bộ tìm bằng công cụ chọn tại đây; công cụ đó nhận mọi truy vấn."
+"Cho phép trợ lý tìm kiếm trên web và đọc trang. Claude tìm kiếm bằng công cụ "
+"riêng của Anthropic. Mọi mô hình khác tìm kiếm bằng công cụ bạn chọn ở đây, "
+"và công cụ đó nhận mọi truy vấn."
 
 #: app/src/ui/assistant_web_prefs.rs:29
 msgid "Search With"

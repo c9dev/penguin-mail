@@ -5661,10 +5661,11 @@ msgstr "추론"
 #: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"지원하는 모델에 답변 전에 생각하도록 요청합니다. 이 옵션을 끄면 답변이 빨라"
-"질 수 있습니다. Claude Code는 자체 설정을 사용합니다."
+"지원되는 모델에 답하기 전에 생각하도록 요청합니다. 끄면 응답이 더 빨라질 수 "
+"있습니다. Claude Code와 다른 코딩 도구는 자체 설정을 사용합니다."
 
 #: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
@@ -5930,12 +5931,12 @@ msgstr "웹 검색"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"도우미가 웹을 검색하고 페이지를 읽도록 허용합니다. Claude는 Anthropic 자체 도"
-"구로 검색합니다. 로컬 모델은 여기서 선택한 검색 엔진을 사용하며 모든 검색어"
-"를 해당 엔진에 전송합니다."
+"어시스턴트가 웹을 검색하고 페이지를 읽을 수 있게 합니다. Claude는 Anthropic "
+"자체 도구로 검색합니다. 그 밖의 모델은 여기서 선택한 검색 엔진으로 검색하며, "
+"해당 엔진이 모든 검색어를 받습니다."
 
 #: app/src/ui/assistant_web_prefs.rs:29
 msgid "Search With"

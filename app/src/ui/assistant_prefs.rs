@@ -281,7 +281,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         .title(gettext("Reasoning"))
         .description(gettext(
             "Ask supported models to think before answering. Turning this off can make \
-             replies faster. Claude Code uses its own settings.",
+             replies faster. Claude Code and the other coding tools use their own settings.",
         ))
         .build();
     for (title, on, change) in [

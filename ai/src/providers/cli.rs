@@ -443,6 +443,15 @@ fn read_dirs(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+/// A run's folder, removed when the run ends or is dropped.
+struct RunDir(PathBuf);
+
+impl Drop for RunDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 /// A counter, so two runs at once never share a folder.
 static RUNS: AtomicU32 = AtomicU32::new(0);
 
@@ -532,9 +541,9 @@ impl CliChat {
         builder
             .create(&run_dir)
             .map_err(|e| io(&format!("could not create {name}'s working directory"), e))?;
-        let result = self.run(&text, host, events, &run_dir).await;
-        let _ = std::fs::remove_dir_all(&run_dir);
-        result
+        // Dropped with the turn, so Stop leaves nothing behind either.
+        let _cleanup = RunDir(run_dir.clone());
+        self.run(&text, host, events, &run_dir).await
     }
 
     async fn run(
@@ -634,8 +643,13 @@ impl CliChat {
             Some(task) => task.await.unwrap_or_default(),
             None => String::new(),
         };
+        let records = std::mem::take(&mut turn.records);
         match turn.outcome(self.format.is_some()) {
             Some(Ok(answer)) => {
+                for record in records {
+                    self.history
+                        .push(json!({"role":"assistant","content":record}));
+                }
                 self.history
                     .push(json!({"role":"assistant","content":answer}));
                 self.history.commit();
@@ -656,11 +670,17 @@ impl CliChat {
     }
 }
 
+/// The most of one tool result the next turn's history keeps.
+const RECORD_CHARS: usize = 2_000;
+
 /// What one run has reported so far.
 struct Turn {
     tool: CliTool,
     /// Tool names by call id, to label results.
     names: HashMap<String, String>,
+    /// Each finished call as a line of text, for the next turn's history.
+    records: Vec<String>,
+    inputs: HashMap<String, Value>,
     /// Calls that are not the app's tools, such as Grok's search.
     ignored: HashSet<String>,
     /// The answer: the text since the last tool call.
@@ -682,6 +702,8 @@ impl Turn {
         Turn {
             tool,
             names: HashMap::new(),
+            records: Vec::new(),
+            inputs: HashMap::new(),
             ignored: HashSet::new(),
             answer: String::new(),
             wrote_text: false,
@@ -729,6 +751,7 @@ impl Turn {
             return;
         }
         self.names.insert(id.to_string(), name.to_string());
+        self.inputs.insert(id.to_string(), input.clone());
         self.answer.clear();
         self.break_next = true;
         emit(
@@ -754,6 +777,14 @@ impl Turn {
             .get(id)
             .cloned()
             .unwrap_or_else(|| id.to_string());
+        // The next turn is a new session, so what this one's tools returned
+        // goes into its history as text, or "archive the second one" has
+        // nothing to point at.
+        self.records.push(format!(
+            "Past tool call {name} ({id}): {} returned: {}",
+            self.inputs.get(id).cloned().unwrap_or_default(),
+            truncate(&output, RECORD_CHARS)
+        ));
         emit(
             events,
             AgentEvent::ToolFinished {
