@@ -85,6 +85,17 @@ fn attachment_hit(name: &str) -> bool {
     }
 }
 
+/// Whether a file name is a boarding pass or a ticket a mail carries: a
+/// `.pkpass`, or a PDF named for one.
+pub fn is_boarding_file(name: &str) -> bool {
+    let name = name.to_lowercase();
+    name.ends_with(".pkpass")
+        || (name.ends_with(".pdf")
+            && ["boarding", "e-ticket", "eticket", "itinerary"]
+                .iter()
+                .any(|word| name.contains(word)))
+}
+
 /// Whether a message may hold a booking or account mail worth reading.
 pub fn likely(meta: &Meta<'_>, attachments: &[&str]) -> bool {
     let excluded = [Role::Junk, Role::Trash, Role::Sent, Role::Drafts];
@@ -190,5 +201,14 @@ mod tests {
             roles: &[],
         };
         assert!(!likely(&mine, &[]));
+    }
+
+    #[test]
+    fn a_pass_file_is_a_pkpass_or_a_pdf_named_for_one() {
+        assert!(is_boarding_file("TP1352.PKPASS"));
+        assert!(is_boarding_file("Boarding-Pass.pdf"));
+        assert!(is_boarding_file("your e-ticket.pdf"));
+        assert!(!is_boarding_file("invoice.pdf"));
+        assert!(!is_boarding_file("boarding.png"));
     }
 }

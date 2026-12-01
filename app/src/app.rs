@@ -1773,9 +1773,10 @@ impl App {
         &self,
         messages: Vec<mailrs_domain::MessageMeta>,
         settings: &Settings,
+        with_code: &HashSet<String>,
     ) {
         use rand::distr::{Alphanumeric, SampleString};
-        for notice in notify::notices(
+        for mut notice in notify::notices(
             messages,
             settings.notification_previews,
             settings.notification_message_preview,
@@ -1783,6 +1784,14 @@ impl App {
             settings.notification_preview_length,
             settings.notification_buttons.clone(),
         ) {
+            if notice
+                .target
+                .as_ref()
+                .and_then(|t| t.message_id.as_ref())
+                .is_some_and(|id| with_code.contains(id))
+            {
+                notice.offer_code();
+            }
             let token = Alphanumeric.sample_string(&mut rand::rng(), 24);
             let evicted = if let Some(target) = &notice.target {
                 self.issued.borrow_mut().issue(
@@ -1866,6 +1875,14 @@ impl App {
         // Mail the store no longer holds leaves nothing to act on.
         let Ok(Some(message)) = message else { return };
         if !notify::still_applies(button, &message) {
+            return;
+        }
+        if button == notify::Button::CopyCode {
+            if let Some(code) = self.notice_code(account_id, message.id.clone()).await
+                && let Some(display) = gtk::gdk::Display::default()
+            {
+                display.clipboard().set_text(&code);
+            }
             return;
         }
         let Some(action) = button.action() else {
@@ -2130,8 +2147,35 @@ impl App {
             .collect::<HashSet<_>>()
             .into_iter()
             .collect();
-        self.announce_mail(found, &settings);
-        self.settle_notifications(account_id, &threads);
+        // A code is offered only when the booking scan accepted it, which
+        // needs the body, so those messages are looked at first.
+        let coded: Vec<String> = found
+            .iter()
+            .filter(|m| mailrs_domain::booking::account::find_code(&m.snippet).is_some())
+            .map(|m| m.id.clone())
+            .collect();
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let mut accepted = HashSet::new();
+            for id in coded {
+                if this.notice_code(account_id, id.clone()).await.is_some() {
+                    accepted.insert(id);
+                }
+            }
+            this.announce_mail(found, &settings, &accepted);
+            this.settle_notifications(account_id, &threads);
+        });
+    }
+
+    /// The code of `message_id` the booking scan accepted, for a
+    /// notification to offer or copy.
+    async fn notice_code(&self, account_id: AccountId, message_id: String) -> Option<String> {
+        let sync = self.core.account(account_id)?;
+        self.core
+            .call(async move { Ok::<_, anyhow::Error>(sync.notice_code(&message_id).await) })
+            .await
+            .ok()
+            .flatten()
     }
 
     /// Registers the tray icon whenever a tray host appears on the session

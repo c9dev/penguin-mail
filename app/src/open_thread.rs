@@ -13,6 +13,7 @@ use crate::protection::run::{Claimed, Installed};
 use crate::protection::{self, Engine, Mark};
 use crate::translation::{Body, Language, Prose, Translation};
 
+mod bookings;
 mod inline;
 pub mod loose;
 mod page;
@@ -112,6 +113,9 @@ pub struct OpenThread {
     /// The message the receipt card asks about, and whether its answer is
     /// on its way. `None` while the card is down.
     receipt_card: Option<(String, bool)>,
+    /// The booking and account cards, and the message they sit in. `None`
+    /// while there are none.
+    cards: Option<(String, Vec<mailrs_client::render::cards::Card>)>,
     /// The messages whose receipt card was answered while this thread
     /// was open. A store read that started before the answer was kept
     /// still says "not answered", and must not bring the card back.
@@ -175,6 +179,7 @@ impl OpenThread {
             loose: None,
             invitation_at: None,
             receipt_card: None,
+            cards: None,
             receipts_answered: HashSet::new(),
             reports: HashMap::new(),
             cleaned: HashMap::new(),
@@ -684,6 +689,7 @@ mod tests {
             loose: None,
             invitation_at: None,
             receipt_card: None,
+            cards: None,
             receipts_answered: HashSet::new(),
             reports: HashMap::new(),
             cleaned: HashMap::new(),

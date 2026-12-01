@@ -391,12 +391,14 @@ fn ride(t: &Thing, mail: &Mail) -> Option<Booking> {
         .text(&["provider"])
         .or_else(|| t.thing(&["reservationFor"]).and_then(|r| r.text(&["name"])))?;
     let pickup = t.thing(&["pickupLocation"]).map(place).unwrap_or_default();
+    let dropoff = t.thing(&["dropoffLocation"]).map(place);
     let print = format!("{service}|{}", at.text());
     Some(finish(
         mail,
         Kind::Ride(Ride {
             service,
             pickup,
+            dropoff,
             at,
         }),
         t.text(&["reservationNumber"]),
@@ -624,8 +626,13 @@ fn order(t: &Thing, mail: &Mail) -> Option<Booking> {
     }
     let placed = base.and_then(|b| zoned(b, &["orderDate"], None));
     let print = format!("{shop}|{}", day_of(&placed));
+    let logo = base
+        .and_then(|b| b.thing(&["seller", "merchant"]))
+        .and_then(|s| s.link(&["logo", "image"]))
+        .filter(|_| mail.verified);
     let kind = Order {
         shop,
+        logo,
         number,
         placed,
         total,

@@ -236,12 +236,36 @@ fn carry_steps(parcel: &mut Parcel, was: &Parcel) {
 /// The booking after `incoming` has been filed on `current`. `None` when
 /// the incoming mail is not newer than the version the booking holds: an
 /// old confirmation read after a later change leaves the change in place.
+/// An older mail changes nothing the booking says now, but it may hold the
+/// date of a parcel step the newer mails never reported, when mail is read
+/// newest first. Those dates are filed; the rest of the mail is dropped.
+fn older_steps(old: &Booking, older: &Booking) -> Option<Booking> {
+    let (Kind::Order(now), Kind::Order(was)) = (&old.kind, &older.kind) else {
+        return None;
+    };
+    let mut next = old.clone();
+    let Kind::Order(order) = &mut next.kind else {
+        return None;
+    };
+    let single = now.parcels.len() == 1 && was.parcels.len() == 1;
+    for parcel in &mut order.parcels {
+        if let Some(early) = was
+            .parcels
+            .iter()
+            .find(|p| (p.tracking.is_some() && p.tracking == parcel.tracking) || single)
+        {
+            carry_steps(parcel, early);
+        }
+    }
+    (next.kind != old.kind).then_some(next)
+}
+
 pub fn merge(current: Option<&Booking>, mut incoming: Booking) -> Option<Booking> {
     let Some(old) = current else {
         return Some(incoming);
     };
     if incoming.version_at <= old.version_at {
-        return None;
+        return older_steps(old, &incoming);
     }
     fill(&mut incoming.kind, &old.kind);
     incoming.before = changes(&old.kind, &incoming.kind);
@@ -436,5 +460,41 @@ mod tests {
                 (Some("A"), Step::Shipped)
             ]
         );
+    }
+
+    #[test]
+    fn an_older_mail_still_gives_a_parcel_the_date_of_a_step() {
+        let parcel = |step, date| Parcel {
+            carrier: Some("CTT".into()),
+            tracking: Some("EA1".into()),
+            from: None,
+            until: None,
+            track: None,
+            step,
+            steps: vec![(step, date)],
+        };
+        let order = |version_at, p| Booking {
+            key: Key::new(Tag::Order, "shop.example", Some("4821"), ""),
+            kind: Kind::Order(crate::booking::Order {
+                shop: "Shop".into(),
+                parcels: vec![p],
+                ..Default::default()
+            }),
+            state: State::Confirmed,
+            source: Source::Markup,
+            verified: true,
+            version_at,
+            links: Default::default(),
+            before: vec![],
+        };
+        let newest = order(30, parcel(crate::booking::Step::OutForDelivery, 30));
+        let older = order(20, parcel(crate::booking::Step::Shipped, 20));
+        let merged = merge(Some(&newest), older).expect("the step date is filed");
+        let Kind::Order(o) = &merged.kind else {
+            panic!()
+        };
+        assert_eq!(o.parcels[0].steps.len(), 2);
+        assert_eq!(merged.version_at, 30);
+        assert_eq!(o.parcels[0].step, crate::booking::Step::OutForDelivery);
     }
 }

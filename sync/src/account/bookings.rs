@@ -16,6 +16,20 @@ use mailrs_store::{accounts, bodies, bookings, jmap, messages, servers};
 use super::AccountSync;
 use crate::{BackendError, SyncError, now_millis};
 
+/// Whether arriving mail is read for bookings at all, and whether sign-in
+/// alerts and expired codes are filed away as they are read. The window
+/// sets them from the preferences.
+static READING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+static FILE_AWAY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_reading(on: bool) {
+    READING.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+pub fn set_file_away(on: bool) {
+    FILE_AWAY.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// How far back arrival reading looks.
 const REACH: i64 = 60 * 24 * 60 * 60 * 1000;
 /// The newest messages one tick looks over.
@@ -184,6 +198,14 @@ impl AccountSync {
         // The same booking read from the markup and from a pass is one.
         let mut found = booking::group(found);
         found.truncate(16);
+        // A sign-in alert, and a code that has already stopped working, are
+        // mail nobody needs to keep in the Inbox.
+        let file_away = FILE_AWAY.load(std::sync::atomic::Ordering::Relaxed)
+            && found.iter().any(|b| match &b.kind {
+                Kind::SignIn(_) => true,
+                Kind::Code(code) => code.expires.is_some_and(|at| at < now_millis()),
+                _ => false,
+            });
         let names: Vec<&str> = body
             .attachments
             .iter()
@@ -218,6 +240,10 @@ impl AccountSync {
         if filed > 0 {
             tracing::debug!(account = account_id, filed, "filed bookings from a message");
             self.emit_threads(threads);
+        }
+        if file_away && meta.in_role(mailrs_domain::Role::Inbox) {
+            self.triage_thread(&meta.thread_id, &crate::TriageAction::Archive)
+                .await?;
         }
         Ok(filed)
     }
@@ -264,6 +290,9 @@ impl AccountSync {
     /// Returns whether more wait. A transient or sign-in failure leaves the
     /// message untried so the engine's backoff can retry it.
     pub(crate) async fn bookings_step(&self) -> Result<bool, SyncError> {
+        if !READING.load(std::sync::atomic::Ordering::Relaxed) {
+            return Ok(false);
+        }
         let local = self.mail.capabilities().local_mailboxes;
         // Offline fetches fail for no fault of the message, so they are not
         // counted: wait for the network.
@@ -342,6 +371,107 @@ impl AccountSync {
             }
         }
         Ok(more)
+    }
+
+    /// The booking cards of an open thread: files what its bodies hold when
+    /// no read has looked at their messages yet, so mail opened before the
+    /// arrival step reached it still gets its cards, then answers the
+    /// newest message of the thread that carries bookings, with them.
+    pub async fn open_bookings(
+        &self,
+        thread_id: &str,
+        bodies: Vec<(String, std::sync::Arc<MessageBody>)>,
+    ) -> Result<Option<(String, Vec<bookings::Row>)>, SyncError> {
+        let account_id = self.account_id;
+        for (message_id, body) in bodies {
+            let id = message_id.clone();
+            let seen = self
+                .db
+                .read(move |c| bookings::outcome(c, account_id, &id))
+                .await?;
+            // The arrival step skips mail that does not look like a booking,
+            // but an opened body is here already, so it is read after all.
+            if seen.is_none_or(|(outcome, _)| outcome == "skip") {
+                self.file_bookings(&message_id, &body).await?;
+            }
+        }
+        let thread = thread_id.to_string();
+        Ok(self
+            .db
+            .read(move |c| {
+                let Some(message) = bookings::carrier_in(c, account_id, &thread)? else {
+                    return Ok(None);
+                };
+                let rows = bookings::for_message(c, account_id, &message)?
+                    .into_iter()
+                    .filter(|row| !row.hidden)
+                    .collect();
+                Ok(Some((message, rows)))
+            })
+            .await?)
+    }
+
+    /// The code a notification may offer to copy: the one the booking scan
+    /// accepted for `message_id`, which means its sender signed the mail,
+    /// and which has not run out. A message nobody has scanned yet is
+    /// scanned first, since the notification comes before the arrival
+    /// step. `None` when cards are off, the mail has no accepted code, or
+    /// the body cannot be fetched now.
+    pub async fn notice_code(&self, message_id: &str) -> Option<String> {
+        if !READING.load(std::sync::atomic::Ordering::Relaxed) {
+            return None;
+        }
+        let (account_id, id) = (self.account_id, message_id.to_string());
+        let seen = self
+            .db
+            .read(move |c| bookings::outcome(c, account_id, &id))
+            .await
+            .ok()?;
+        if seen.is_none_or(|(outcome, _)| outcome == "skip") {
+            let body = self.body(message_id).await.ok()?;
+            self.file_bookings(message_id, &body).await.ok()?;
+        }
+        let id = message_id.to_string();
+        let rows = self
+            .db
+            .read(move |c| bookings::for_message(c, account_id, &id))
+            .await
+            .ok()?;
+        let now = now_millis();
+        rows.into_iter()
+            .filter(|row| !row.hidden)
+            .find_map(|row| match row.booking {
+                Booking {
+                    verified: true,
+                    kind: Kind::Code(code),
+                    ..
+                } if code.expires.is_none_or(|at| at > now) => Some(code.code),
+                _ => None,
+            })
+    }
+
+    /// Hides booking `id`: its cards and its list mark go, and the store
+    /// keeps what it knows.
+    pub async fn hide_booking(&self, id: i64) -> Result<(), SyncError> {
+        let account_id = self.account_id;
+        let threads = self
+            .db
+            .write(move |c| {
+                bookings::set_hidden(c, id, true)?;
+                bookings::threads_of(c, account_id, &[id])
+            })
+            .await?;
+        self.emit_threads(threads);
+        Ok(())
+    }
+
+    /// The booking `id` as the store holds it.
+    pub async fn booking(&self, id: i64) -> Result<Option<Booking>, SyncError> {
+        Ok(self
+            .db
+            .read(move |c| bookings::get(c, id))
+            .await?
+            .map(|row| row.booking))
     }
 
     /// Drops what the store keeps for bookings past their time.

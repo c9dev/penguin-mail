@@ -201,6 +201,14 @@ fn categories() -> Vec<Retained<UNNotificationCategory>> {
                 .collect()
         })
         .collect();
+    // Copy Code leads, with at most two of the others after it.
+    let code = Action::Mail(notify::Button::CopyCode);
+    let with_code: Vec<Vec<Action>> = layouts
+        .iter()
+        .filter(|buttons| buttons.len() <= 2)
+        .map(|buttons| [vec![code], buttons.clone()].concat())
+        .collect();
+    layouts.extend(with_code);
     layouts.extend([vec![Action::Join, Action::Snooze], vec![Action::Snooze]]);
     layouts
         .iter()
@@ -308,7 +316,7 @@ mod tests {
             .iter()
             .map(|category| category.identifier().to_string())
             .collect();
-        assert_eq!(ids.len(), 18);
+        assert_eq!(ids.len(), 29);
         for category in all {
             let buttons: Vec<Action> =
                 serde_json::from_str(&category.identifier().to_string()).unwrap();

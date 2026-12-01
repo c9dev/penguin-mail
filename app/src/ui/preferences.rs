@@ -208,6 +208,28 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::FollowSelectionDirection,
     ));
     page.add(&reading);
+    let bookings = adw::PreferencesGroup::builder()
+        .title(gettext("Bookings and Orders"))
+        .build();
+    bookings.add(&switch(
+        app,
+        &gettext("Show Booking Cards"),
+        Some(&gettext(
+            "Show a card for a stay, a flight, an order, a bill or a code, and mark its mail in the list",
+        )),
+        settings.show_booking_cards,
+        Change::ShowBookingCards,
+    ));
+    bookings.add(&switch(
+        app,
+        &gettext("File Away Sign-in Alerts and Old Codes"),
+        Some(&gettext(
+            "Archive a new sign-in alert and a code that has stopped working as they are read",
+        )),
+        settings.file_away_alerts,
+        Change::FileAwayAlerts,
+    ));
+    page.add(&bookings);
     let images = adw::PreferencesGroup::builder()
         .title(gettext("Images and Receipts"))
         .build();

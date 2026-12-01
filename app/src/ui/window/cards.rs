@@ -1,0 +1,315 @@
+//! The buttons of the booking and account cards that stay in the app:
+//! copy a code, hide a card, hand the events to the calendar, remind
+//! before a date, and open a map.
+
+use std::rc::Rc;
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+use mailrs_client::calendar_words::maps_url;
+use mailrs_client::render::cards::Act;
+use mailrs_domain::AccountId;
+use mailrs_domain::booking::{Booking, Kind, calendar};
+use mailrs_domain::invitation::Invitation;
+use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_sync::Permitted;
+use qrcode::QrCode;
+
+use super::MainWindow;
+use crate::permission::{Occasion, Permission};
+use crate::ui::conversation::ConversationView;
+use crate::ui::invitation::{AddTo, targets_of};
+
+impl MainWindow {
+    /// What a card's button does. Booking buttons look the booking up in
+    /// the store by its id, so a link in a page never carries the facts.
+    pub(super) fn card_action(self: &Rc<Self>, view: &Rc<ConversationView>, act: Act) {
+        let Some(account_id) = view.find(|open| Some(open.account_id)) else {
+            return;
+        };
+        match act {
+            Act::Copy(text) => {
+                self.window.clipboard().set_text(&text);
+                self.toast_overlay()
+                    .add_toast(adw::Toast::new(&gettext("Copied")));
+            }
+            Act::Hide(id) => {
+                view.hide_card(id);
+                let this = Rc::clone(self);
+                glib::spawn_future_local(async move {
+                    if let Some(sync) = this.core.account(account_id) {
+                        let _ = this
+                            .core
+                            .call_for(account_id, async move { sync.hide_booking(id).await })
+                            .await;
+                    }
+                });
+            }
+            Act::Calendar(id) => self.with_booking(account_id, id, move |this, booking| {
+                this.add_booking(account_id, booking);
+            }),
+            Act::Pass(id) => self.with_booking(account_id, id, |this, booking| {
+                this.show_pass(&booking);
+            }),
+            Act::File(message_id, index) => self.preview_attachment_from(view, message_id, index),
+            Act::Remind(id) => self.with_booking(account_id, id, |this, booking| {
+                let now = chrono::Utc::now().timestamp_millis();
+                if let Some(at) = calendar::remind_at(&booking, now) {
+                    this.remind(at);
+                }
+            }),
+            Act::Directions(id) => self.with_booking(account_id, id, |this, booking| {
+                let Some((text, geo)) = calendar::place_of(&booking) else {
+                    return;
+                };
+                let map = maps_url(&text);
+                let window = this.window.clone();
+                match geo {
+                    Some((lat, lon)) => {
+                        let geo = format!("geo:{lat:.6},{lon:.6}?q={lat:.6},{lon:.6}");
+                        gtk::UriLauncher::new(&geo).launch(
+                            Some(&window.clone()),
+                            gio::Cancellable::NONE,
+                            move |done| {
+                                // No handler for `geo:` falls back to the map page.
+                                if done.is_err() {
+                                    gtk::UriLauncher::new(&map).launch(
+                                        Some(&window),
+                                        gio::Cancellable::NONE,
+                                        |_| {},
+                                    );
+                                }
+                            },
+                        );
+                    }
+                    None => gtk::UriLauncher::new(&map).launch(
+                        Some(&window),
+                        gio::Cancellable::NONE,
+                        |_| {},
+                    ),
+                }
+            }),
+        }
+    }
+
+    /// Adds the events of a booking to a calendar the person picks, the way
+    /// a calendar file does: the account's own calendar first. One that
+    /// has no calendar to add to gets the events as an `.ics` file for the
+    /// desktop, which is all an IMAP account can offer.
+    fn add_booking(self: &Rc<Self>, account_id: AccountId, booking: Booking) {
+        let now = chrono::Utc::now().timestamp_millis();
+        let Some(text) = calendar::ics(&booking, now) else {
+            return;
+        };
+        let events = crate::ui::ics_file::events_of(&text);
+        let (this, calendars) = (Rc::clone(self), self.core.calendar());
+        glib::spawn_future_local(async move {
+            let listed = this
+                .core
+                .call(async move { calendars.calendars(account_id).await })
+                .await;
+            let targets = match listed {
+                Ok(Permitted::Done(list)) => targets_of(account_id, list, None),
+                Ok(Permitted::NeedsPermission) => {
+                    return this.ask_permission(account_id, Permission::Calendar, Occasion::Offer);
+                }
+                Err(_) => Vec::new(),
+            };
+            let target = match targets.len() {
+                0 => return this.hand_to_desktop(&text),
+                1 => targets.into_iter().next(),
+                _ => this.pick_calendar(targets).await,
+            };
+            if let Some(target) = target {
+                this.import_booking(events, target).await;
+            }
+        });
+    }
+
+    /// The calendar the person names in a dialog, starting on the
+    /// account's own. `None` when they cancel.
+    async fn pick_calendar(&self, targets: Vec<AddTo>) -> Option<AddTo> {
+        let labels: Vec<&str> = targets.iter().map(|t| t.label.as_str()).collect();
+        let picker = gtk::DropDown::builder()
+            .model(&gtk::StringList::new(&labels))
+            .selected(targets.iter().position(|t| t.primary).unwrap_or(0) as u32)
+            .css_classes(["invitation-picker"])
+            .build();
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Add to Calendar"))
+            .extra_child(&picker)
+            .build();
+        dialog.add_response("cancel", &gettext("Cancel"));
+        dialog.add_response("add", &gettext("Add"));
+        dialog.set_response_appearance("add", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("add"));
+        dialog.set_close_response("cancel");
+        if dialog.choose_future(Some(&self.window)).await != "add" {
+            return None;
+        }
+        targets.into_iter().nth(picker.selected() as usize)
+    }
+
+    async fn import_booking(self: &Rc<Self>, events: Vec<Invitation>, target: AddTo) {
+        let (calendar, account_id) = (self.core.calendar(), target.account_id);
+        let name = target.label.clone();
+        let done = self
+            .core
+            .call(async move {
+                calendar
+                    .import(account_id, Some(&target.calendar), &events)
+                    .await
+            })
+            .await;
+        match done {
+            Ok(Permitted::Done(added)) if added.spots.is_empty() => self.toast(&gettext(
+                "Nothing here can be added, since it has no start time",
+            )),
+            Ok(Permitted::Done(added)) => {
+                let calendar = if added.calendar.is_empty() {
+                    name
+                } else {
+                    added.calendar
+                };
+                let count = added.spots.len();
+                self.toast(&match count {
+                    1 => fill(&gettext("Added to {calendar}"), &[("calendar", &calendar)]),
+                    _ => fill_plural(
+                        "Added {count} events to {calendar}",
+                        "Added {count} events to {calendar}",
+                        count,
+                        &[("count", &count.to_string()), ("calendar", &calendar)],
+                    ),
+                });
+                self.calendar.reload();
+            }
+            Ok(Permitted::NeedsPermission) => {
+                self.ask_permission(account_id, Permission::Calendar, Occasion::Offer)
+            }
+            Err(err) => self.failed(&gettext("Could not add to your calendar: {reason}"), &err),
+        }
+    }
+
+    fn hand_to_desktop(self: &Rc<Self>, text: &str) {
+        let dir = glib::user_cache_dir()
+            .join("penguin-mail")
+            .join("invitations");
+        let path = dir.join("booking.ics");
+        if let Err(err) = std::fs::create_dir_all(&dir).and_then(|()| std::fs::write(&path, text)) {
+            return self.failed(&gettext("Could not save the invitation: {reason}"), &err);
+        }
+        let this = Rc::clone(self);
+        gtk::FileLauncher::new(Some(&gio::File::for_path(&path))).launch(
+            Some(&self.window),
+            gio::Cancellable::NONE,
+            move |result| {
+                if let Err(err) = result {
+                    this.failed(
+                        &gettext("No app on this desktop opens invitations: {reason}"),
+                        &err,
+                    );
+                }
+            },
+        );
+    }
+
+    /// The QR code of a flight's boarding pass, in a dialog the person can
+    /// hold up to a scanner.
+    fn show_pass(self: &Rc<Self>, booking: &Booking) {
+        let Kind::Flight(trip) = &booking.kind else {
+            return;
+        };
+        let column = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(18)
+            .build();
+        for leg in &trip.legs {
+            let Some(code) = leg
+                .qr_data()
+                .and_then(|data| QrCode::new(data.as_bytes()).ok())
+            else {
+                continue;
+            };
+            let name = format!(
+                "{} {}, {} → {}",
+                leg.airline.as_deref().unwrap_or_default(),
+                leg.number,
+                leg.from.code,
+                leg.to.code
+            );
+            column.append(&qr_area(&code, &name));
+            column.append(
+                &gtk::Label::builder()
+                    .label(name.trim())
+                    .css_classes(["heading"])
+                    .build(),
+            );
+        }
+        if column.first_child().is_none() {
+            return self.toast(&gettext("This boarding pass cannot be shown"));
+        }
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Boarding Pass"))
+            .extra_child(&column)
+            .build();
+        dialog.add_response("close", &gettext("Close"));
+        dialog.set_close_response("close");
+        dialog.present(Some(&self.window));
+    }
+
+    fn with_booking(
+        self: &Rc<Self>,
+        account_id: AccountId,
+        id: i64,
+        then: impl FnOnce(&Rc<Self>, Booking) + 'static,
+    ) {
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let Some(sync) = this.core.account(account_id) else {
+                return;
+            };
+            let found = this
+                .core
+                .call_for(account_id, async move { sync.booking(id).await })
+                .await;
+            if let Ok(Some(booking)) = found {
+                then(&this, booking);
+            }
+        });
+    }
+}
+
+/// The code on a white square with its quiet zone, as a scanner needs it
+/// in the dark theme too.
+fn qr_area(code: &QrCode, name: &str) -> gtk::DrawingArea {
+    const QUIET: usize = 4;
+    let width = code.width();
+    let dark: Vec<bool> = code
+        .to_colors()
+        .into_iter()
+        .map(|c| c == qrcode::Color::Dark)
+        .collect();
+    let side = width + 2 * QUIET;
+    let cell = (260 / side).max(3);
+    let area = gtk::DrawingArea::builder()
+        .content_width((cell * side) as i32)
+        .content_height((cell * side) as i32)
+        .halign(gtk::Align::Center)
+        .build();
+    area.update_property(&[gtk::accessible::Property::Label(&fill(
+        &gettext("Boarding pass code for {flight}"),
+        &[("flight", name.trim())],
+    ))]);
+    area.set_draw_func(move |_, cr, _, _| {
+        cr.set_source_rgb(1.0, 1.0, 1.0);
+        cr.rectangle(0.0, 0.0, (cell * side) as f64, (cell * side) as f64);
+        let _ = cr.fill();
+        cr.set_source_rgb(0.0, 0.0, 0.0);
+        for (at, _) in dark.iter().enumerate().filter(|(_, on)| **on) {
+            let (x, y) = ((at % width + QUIET) * cell, (at / width + QUIET) * cell);
+            cr.rectangle(x as f64, y as f64, cell as f64, cell as f64);
+        }
+        let _ = cr.fill();
+    });
+    area
+}

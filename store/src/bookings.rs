@@ -302,6 +302,47 @@ pub fn for_message(conn: &Connection, account_id: AccountId, message_id: &str) -
         .collect())
 }
 
+/// The newest message of the thread that carries a booking nobody hid, or
+/// `None`: the one message whose booking cards the page shows.
+pub fn carrier_in(
+    conn: &Connection,
+    account_id: AccountId,
+    thread_id: &str,
+) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT m.id FROM messages m \
+             WHERE m.account_id = ?1 AND m.thread_id = ?2 AND EXISTS \
+               (SELECT 1 FROM booking_messages x JOIN bookings b ON b.id = x.booking_id \
+                WHERE x.account_id = m.account_id AND x.message_id = m.id AND b.hidden = 0) \
+             ORDER BY m.date DESC, m.id DESC LIMIT 1",
+            params![account_id, thread_id],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
+/// Hides or shows booking `id` everywhere: its cards and its list mark.
+pub fn set_hidden(conn: &Connection, id: i64, hidden: bool) -> Result<()> {
+    conn.execute(
+        "UPDATE bookings SET hidden = ?2 WHERE id = ?1",
+        params![id, hidden],
+    )?;
+    Ok(())
+}
+
+/// One booking by its row id.
+pub fn get(conn: &Connection, id: i64) -> Result<Option<Row>> {
+    let found: Option<(String, bool)> = conn
+        .query_row(
+            "SELECT body, hidden FROM bookings WHERE id = ?1",
+            params![id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    Ok(found.and_then(|(body, hidden)| parse(id, &body, hidden)))
+}
+
 /// The list's mark of a thread: the brief of its newest booking.
 pub fn brief_of(json: &str) -> Option<Box<Brief>> {
     serde_json::from_str(json).ok().map(Box::new)
