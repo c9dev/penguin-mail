@@ -537,7 +537,7 @@ fn route(from: &End, to: &End, middle: &str, note: &str, glyph: &str, size: &str
     let end = |e: &End, right: bool| {
         let time = match &e.old_time {
             Some(old) => format!(
-                "<s class=\"old\">{}</s><span class=\"chg num\">{}</span>",
+                "<span class=\"rtc\"><s class=\"old\">{}</s><span class=\"chg num\">{}</span></span>",
                 escape(old),
                 escape(&e.time)
             ),
@@ -2477,7 +2477,7 @@ const RULES: &str = "\
 .rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 12px}\
 .re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
 .rc{font-size:var(--s);line-height:var(--s);font-weight:800;letter-spacing:.5px;overflow-wrap:anywhere}\
-.rtm,.re .chg{margin-top:calc(9.2px - .158 * var(--s));font-size:17px;line-height:22px;font-weight:700}.re .chg{font-weight:800}\
+.rtm,.rtc{margin-top:calc(9.2px - .158 * var(--s));font-size:17px;line-height:22px;font-weight:700}.re .chg{font-weight:800}\
 .re .old{font-size:14px}\
 .rcy{margin-top:1.5px;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
 .rm{display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--m) + .122 * var(--s) - 24.3px);min-width:0}\

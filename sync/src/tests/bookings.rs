@@ -556,3 +556,39 @@ async fn a_gate_change_that_arrives_after_the_booking_is_a_gate_change_and_a_lon
     h.sync.bookings_step().await.unwrap();
     assert_eq!(statuses(&h, "gate").await[0].1.pill(), Pill::GateChanged);
 }
+
+#[tokio::test]
+async fn each_leg_of_a_return_trip_gets_its_own_status_and_the_changes_stay_marked() {
+    let h = harness().await;
+    for (id, file, days, subject) in [
+        (
+            "first",
+            mail_file!("flight-return"),
+            10,
+            "Your trip to London",
+        ),
+        (
+            "changes",
+            mail_file!("flight-return-changes"),
+            1,
+            "Changes to your trip KQ7M2X",
+        ),
+    ] {
+        deliver(&h, id, file, days, LUSA, subject, &["INBOX"]);
+    }
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    let rows = carried(&h, "changes").await;
+    assert_eq!(
+        rows[0].booking.before.len(),
+        3,
+        "gate, departure and arrival"
+    );
+    let mut said: Vec<_> = statuses(&h, "changes")
+        .await
+        .into_iter()
+        .map(|(_, s)| s.pill())
+        .collect();
+    said.sort_by_key(|p| matches!(p, Pill::Delayed(_)));
+    assert_eq!(said, [Pill::GateChanged, Pill::Delayed(25)]);
+}
