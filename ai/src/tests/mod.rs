@@ -1,6 +1,9 @@
 mod anthropic;
+mod api;
 mod bridge;
 mod claude_code;
+#[cfg(unix)]
+mod cli;
 mod detect;
 mod guard;
 mod mcp;

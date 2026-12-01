@@ -105,7 +105,38 @@ mod tests {
             State::OpenAi(chat) => &mut chat.history,
             State::Anthropic(chat) => &mut chat.history,
             State::ClaudeCode(chat) => &mut chat.history,
+            State::Cli(chat) => &mut chat.history,
+            State::Responses(chat) => &mut chat.history,
         }
+    }
+
+    #[test]
+    fn the_responses_api_and_a_cli_carry_the_chat_as_text() {
+        let mut state = State::new(
+            ProviderConfig::Api {
+                provider: crate::ApiProvider::OpenAi,
+                api_key: "k".into(),
+                model: "gpt-6.2-sol".into(),
+            },
+            String::new(),
+        );
+        let h = history(&mut state);
+        h.begin(json!({"role":"user","content":"Find invoices"}));
+        h.push(json!({"type":"reasoning","id":"rs_1","encrypted_content":"secret"}));
+        h.push(json!({"type":"function_call","call_id":"one","name":"search_mail","arguments":"{}"}));
+        h.push(json!({"type":"function_call_output","call_id":"one","output":"Invoice 2291"}));
+        h.push(json!({"type":"message","role":"assistant","content":[
+            {"type":"output_text","text":"Found your invoice."}]}));
+        h.commit();
+        state.set_provider(ProviderConfig::Cli {
+            tool: crate::CliTool::Codex,
+            command: "codex".into(),
+            model: None,
+        });
+        let text = serde_json::to_string(&history(&mut state).messages()).unwrap();
+        assert!(text.contains("search_mail") && text.contains("Invoice 2291"));
+        assert!(text.contains("Found your invoice."));
+        assert!(!text.contains("secret"), "reasoning stays behind");
     }
 
     #[test]
@@ -188,6 +219,7 @@ mod tests {
                 }
                 State::ClaudeCode(state) => assert!(state.web),
                 State::OpenAi(state) => assert_eq!(state.rounds, 7),
+                State::Cli(_) | State::Responses(_) => unreachable!(),
             }
         }
     }

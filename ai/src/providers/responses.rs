@@ -21,7 +21,7 @@ pub(crate) struct ResponsesChat {
     pub(super) system_prompt: String,
     pub(super) history: History,
     pub(super) rounds: usize,
-    pub(super) format: Option<Value>,
+    pub(crate) format: Option<Value>,
     base_url: String,
     client: reqwest::Client,
 }

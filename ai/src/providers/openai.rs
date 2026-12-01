@@ -81,6 +81,12 @@ impl OpenAiChat {
     }
 
     /// A chat with one of the hosted APIs under "API Key".
+    #[cfg(test)]
+    pub(crate) fn at(mut self, base_url: &str) -> OpenAiChat {
+        self.base_url = trim_base(base_url);
+        self
+    }
+
     pub(crate) fn named(
         provider: ApiProvider,
         api_key: String,
