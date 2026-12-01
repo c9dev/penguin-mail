@@ -24,9 +24,10 @@ const MOST_BYTES: u64 = 4 * 1024 * 1024;
 
 /// The events of a file, as the card offers them. A request asks somebody
 /// to answer it, and a file has nobody to answer to, so it reads as an
-/// event to keep like the rest.
-pub fn events_of(text: &str) -> Vec<Invitation> {
-    invitation::read_all(text)
+/// event to keep like the rest. `Err` holds the parser's reason for a file
+/// it refused, which is not the same as a file with no events.
+pub fn events_of(text: &str) -> Result<Vec<Invitation>, String> {
+    Ok(invitation::try_read_all(text)?
         .into_iter()
         .map(|event| match event.method {
             Method::Request => Invitation {
@@ -35,7 +36,7 @@ pub fn events_of(text: &str) -> Vec<Invitation> {
             },
             _ => event,
         })
-        .collect()
+        .collect())
 }
 
 /// Why a file gave no events, in words for the window.
@@ -53,19 +54,22 @@ pub fn open(app: &Rc<App>, path: &Path) -> adw::Window {
     crate::ensure_gtk();
     let (window, toasts) = crate::ui::file_window::shell(&gettext("Calendar File"));
 
-    let events = match unreadable(path) {
-        Some(why) => Err(why),
+    let read = match unreadable(path) {
+        Some(why) => Err((gettext("Could Not Open This File"), why)),
         None => std::fs::read(path)
-            .map(|bytes| events_of(&String::from_utf8_lossy(&bytes)))
-            .map_err(|err| err.to_string()),
+            .map_err(|err| (gettext("Could Not Open This File"), err.to_string()))
+            .and_then(|bytes| {
+                events_of(&String::from_utf8_lossy(&bytes))
+                    .map_err(|why| (gettext("Could Not Read This Calendar File"), why))
+            }),
     };
-    match events {
+    match read {
         Ok(events) if !events.is_empty() => show_events(app, &window, &toasts, events),
         Ok(_) => toasts.set_child(Some(&status(
             &gettext("No Events in This File"),
             &gettext("Penguin Mail found no event to add in it."),
         ))),
-        Err(why) => toasts.set_child(Some(&status(&gettext("Could Not Open This File"), &why))),
+        Err((title, why)) => toasts.set_child(Some(&status(&title, &why))),
     }
     window.present();
     window
@@ -290,14 +294,14 @@ mod tests {
 
     #[test]
     fn a_saved_invitation_reads_as_an_event_to_keep() {
-        let events = events_of(REQUEST);
+        let events = events_of(REQUEST).unwrap();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].card(), invitation::Card::Add);
     }
 
     #[test]
     fn a_booking_with_no_ids_still_reads_as_events_to_add() {
-        let events = events_of(BOOKING);
+        let events = events_of(BOOKING).unwrap();
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].uid, "");
         assert_eq!(events[0].card(), invitation::Card::Add);
@@ -305,12 +309,28 @@ mod tests {
 
     #[test]
     fn a_cancellation_stays_news() {
-        let events = events_of(&REQUEST.replace("REQUEST", "CANCEL"));
+        let events = events_of(&REQUEST.replace("REQUEST", "CANCEL")).unwrap();
         assert_eq!(events[0].card(), invitation::Card::News);
     }
 
     #[test]
-    fn text_that_is_no_calendar_holds_no_events() {
-        assert!(events_of("just some words").is_empty());
+    fn text_that_is_no_calendar_is_unreadable_not_empty() {
+        assert!(events_of("just some words").is_err());
+    }
+
+    #[test]
+    fn a_calendar_with_no_events_is_readable_and_empty() {
+        let empty = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
+        assert_eq!(events_of(empty).unwrap().len(), 0);
+    }
+
+    /// The file from issue 265: a line that continues the description
+    /// without a leading space.
+    #[test]
+    fn a_bad_continuation_line_names_the_problem() {
+        let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@example.invalid\r\n\
+            DTSTART:20270102T120000Z\r\nSUMMARY:Example event\r\nDESCRIPTION:First paragraph\r\n\
+            \\nWir wünschen Ihnen eine gute Fahrt.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        assert!(events_of(text).is_err_and(|why| !why.is_empty()));
     }
 }

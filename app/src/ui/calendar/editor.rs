@@ -19,7 +19,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use adw::prelude::*;
-use chrono::{Datelike, NaiveDate, NaiveTime, Timelike, Weekday};
+use chrono::{Datelike, NaiveDate, NaiveTime, Offset, Timelike, Weekday};
 use chrono_tz::{TZ_VARIANTS, Tz};
 use gtk::glib;
 use mailrs_domain::calendar::repeat::{Custom, Ends, Frequency, Repeat};
@@ -102,6 +102,9 @@ struct Editor {
     start_time: RefCell<Option<gtk::DropDown>>,
     /// The Time zone row, shown only for a timed event.
     zone_row: RefCell<Option<adw::ComboRow>>,
+    /// The zone names beside the start and end times, shown while the
+    /// event's zone differs from the system's.
+    zone_tags: RefCell<Option<(gtk::Label, gtk::Label)>>,
     /// Set while a handler is writing a widget from the draft rather than
     /// the other way round, so that write does not read back as a change.
     quiet: Cell<bool>,
@@ -207,6 +210,7 @@ pub fn open(
         start_date: RefCell::new(None),
         start_time: RefCell::new(None),
         zone_row: RefCell::new(None),
+        zone_tags: RefCell::new(None),
         quiet: Cell::new(false),
         zone_touched: Cell::new(false),
         title_row: RefCell::new(None),
@@ -754,9 +758,14 @@ impl Editor {
         let starts = adw::ActionRow::builder().title(gettext("Starts")).build();
         starts.add_suffix(&start_date);
         starts.add_suffix(&start_time_drop);
+        let (start_tag, end_tag) = (zone_tag_label(), zone_tag_label());
+        starts.add_suffix(&start_tag);
         let ends = adw::ActionRow::builder().title(gettext("Ends")).build();
         ends.add_suffix(&end_date_button);
         ends.add_suffix(&end_time_drop);
+        ends.add_suffix(&end_tag);
+        *self.zone_tags.borrow_mut() = Some((start_tag, end_tag));
+        self.show_zone_tags();
 
         let weak = Rc::downgrade(self);
         let (t1, t2) = (start_time_drop.clone(), end_time_drop.clone());
@@ -852,6 +861,7 @@ impl Editor {
             select_time(drop, local_time(start, zone));
         }
         self.quiet.set(false);
+        self.show_zone_tags();
     }
 
     /// Shows the Time zone row for a timed event only, on the zone the
@@ -892,6 +902,25 @@ impl Editor {
             select_time(drop, time);
         }
         self.quiet.set(false);
+        self.show_zone_tags();
+    }
+
+    /// Names the zone beside each time when it is not the system's, so a
+    /// clock read in another zone is never mistaken for local time.
+    fn show_zone_tags(&self) {
+        let Some((start_tag, end_tag)) = self.zone_tags.borrow().clone() else {
+            return;
+        };
+        let (zone, start, end, all_day) = {
+            let d = self.draft.borrow();
+            (d.shown_zone(), d.start, d.end, d.all_day)
+        };
+        for (tag, at) in [(start_tag, start), (end_tag, end)] {
+            let text = zone_tag(zone, self.view_zone, at).filter(|_| !all_day);
+            tag.set_visible(text.is_some());
+            tag.set_label(text.as_deref().unwrap_or_default());
+            tag.set_tooltip_text(Some(zone.name()));
+        }
     }
 
     // ---- Repeats ----
@@ -1977,6 +2006,7 @@ impl Editor {
             if let Some(tz) = TZ_VARIANTS.get(row.selected() as usize) {
                 this.draft.borrow_mut().zone = tz.name().to_string();
                 this.zone_touched.set(true);
+                this.show_zone_tags();
             }
         });
         *self.zone_row.borrow_mut() = Some(row.clone());
@@ -2269,10 +2299,33 @@ fn time_dropdown(current: NaiveTime) -> gtk::DropDown {
         .enable_search(true)
         .valign(gtk::Align::Center)
         .build();
+    // Search filters on this; without it typing matches nothing.
+    drop.set_expression(Some(&gtk::PropertyExpression::new(
+        gtk::StringObject::static_type(),
+        None::<gtk::Expression>,
+        "string",
+    )));
     if let Some(i) = times.iter().position(|t| *t == current) {
         drop.set_selected(i as u32);
     }
     drop
+}
+
+fn zone_tag_label() -> gtk::Label {
+    gtk::Label::builder()
+        .valign(gtk::Align::Center)
+        .css_classes(["dim-label"])
+        .visible(false)
+        .build()
+}
+
+/// The short name of `zone` at `at` ("UTC", "CET"), or `None` when its clock
+/// reads the same as the system zone's `local` at that instant.
+fn zone_tag(zone: Tz, local: Tz, at: EpochMillis) -> Option<String> {
+    let instant = chrono::DateTime::from_timestamp_millis(at)?;
+    let there = instant.with_timezone(&zone);
+    (there.offset().fix() != instant.with_timezone(&local).offset().fix())
+        .then(|| there.format("%Z").to_string())
 }
 
 /// The time an open `gtk::DropDown` built by [`time_dropdown`] holds now,
@@ -2413,6 +2466,31 @@ fn fill_calendar_item(item: &gtk::Widget, calendar: &Calendar, address: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_time_drop_downs_filter_on_the_time_they_show() {
+        crate::ensure_gtk();
+        let drop = time_dropdown(NaiveTime::from_hms_opt(17, 0, 0).unwrap());
+        let item = drop.selected_item().expect("a time is selected");
+        let shown = drop
+            .expression()
+            .expect("search needs an expression")
+            .evaluate_as::<String>(Some(&item))
+            .expect("it reads the string");
+        assert_eq!(
+            shown,
+            mailrs_client::clock_format::time_text(NaiveTime::from_hms_opt(17, 0, 0).unwrap())
+        );
+    }
+
+    #[test]
+    fn a_zone_other_than_the_systems_is_named_beside_the_time() {
+        let at = 1_791_214_200_000; // 2026-10-05 15:30 UTC
+        let (utc, berlin) = (chrono_tz::UTC, chrono_tz::Europe::Berlin);
+        assert_eq!(zone_tag(utc, berlin, at).as_deref(), Some("UTC"));
+        assert_eq!(zone_tag(berlin, utc, at).as_deref(), Some("CEST"));
+        assert_eq!(zone_tag(berlin, berlin, at), None);
+    }
 
     fn calendar(id: &str, name: &str) -> Calendar {
         Calendar {
