@@ -97,7 +97,11 @@ mod tests {
         let mut groups = Groups::new();
         groups.add(vec![4, 5], "relink");
         assert_eq!(groups.take(5), Some((vec![4, 5], "relink")));
-        assert_eq!(groups.take(4), None, "the toast closing after Undo finds nothing");
+        assert_eq!(
+            groups.take(4),
+            None,
+            "the toast closing after Undo finds nothing"
+        );
         assert_eq!(groups.take(9), None);
     }
 

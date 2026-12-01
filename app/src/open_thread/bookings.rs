@@ -42,6 +42,13 @@ impl OpenThread {
         gone
     }
 
+    /// The id and version of the first card on the page, for the demo's
+    /// screenshot hook.
+    pub fn first_card(&self) -> Option<(i64, i64)> {
+        let (_, cards) = self.cards.as_ref()?;
+        cards.first().map(|c| (c.id, c.booking.version_at))
+    }
+
     /// Notes that booking `id`'s calendar events are now filed from
     /// version `synced`, or gone with `None`. Answers whether the page held it.
     pub fn card_synced(&mut self, id: i64, synced: Option<i64>) -> bool {

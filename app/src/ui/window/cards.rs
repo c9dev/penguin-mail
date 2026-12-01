@@ -184,12 +184,12 @@ impl MainWindow {
         view: &Rc<ConversationView>,
         account_id: AccountId,
         id: i64,
-        booking: Booking,
+        _booking: Booking,
     ) {
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
-            let spots = this.spots_of(account_id, &booking, &filed).await;
+            let spots = this.spots_of(account_id, &filed).await;
             match spots.first() {
                 Some(spot) => this.show_spot(spot),
                 None => this.unfile(&view, account_id, id).await,
@@ -209,7 +209,7 @@ impl MainWindow {
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;
-            let spots = this.spots_of(account_id, &booking, &filed).await;
+            let spots = this.spots_of(account_id, &filed).await;
             let ids: Vec<String> = spots.into_iter().map(|spot| spot.id).collect();
             // Undo brings every event back and files the link again.
             let (back, window, shown) = (filed.clone(), Rc::clone(&this), Rc::clone(&view));
@@ -220,9 +220,10 @@ impl MainWindow {
                     if let Some(sync) = window.core.account(account_id) {
                         let _ = window
                             .core
-                            .call_for(account_id, async move {
-                                sync.booking_filed(id, at, back).await
-                            })
+                            .call_for(
+                                account_id,
+                                async move { sync.booking_filed(id, at, back).await },
+                            )
                             .await;
                     }
                     shown.card_synced(id, Some(at));
@@ -243,32 +244,29 @@ impl MainWindow {
         view.card_synced(id, None);
     }
 
-    /// Where the copy holds each filed event of the booking.
+    /// Where the copy holds each filed event of the booking, found by the
+    /// id the import gave it: Outlook reads an event back under its own
+    /// UID, so the booking's would find nothing. An event the person
+    /// deleted from the calendar is left out.
     async fn spots_of(
         &self,
         account_id: AccountId,
-        booking: &Booking,
         filed: &[mailrs_store::bookings::Filed],
     ) -> Vec<mailrs_sync::Spot> {
-        let now = chrono::Utc::now().timestamp_millis();
-        let Some(text) = calendar::ics(booking, now) else {
-            return Vec::new();
-        };
-        let events = crate::ui::ics_file::events_of(&text);
         let mut spots = Vec::new();
-        for f in filed {
-            let Some(event) = events.iter().find(|e| e.uid == f.uid).cloned() else {
-                continue;
-            };
-            let invitations = self.core.invitations();
-            let found = self
+        for f in filed.iter().filter(|f| !f.event_id.is_empty()) {
+            let id = f.event_id.clone();
+            let held = self
                 .core
-                .call_for(account_id, async move {
-                    invitations.on_calendar(account_id, &event, now).await
-                })
+                .read(move |c| mailrs_store::calendar::find_event(c, account_id, &id))
                 .await;
-            if let Ok(Some(spot)) = found {
-                spots.push(spot);
+            if matches!(held, Ok(Some(_))) {
+                spots.push(mailrs_sync::Spot {
+                    account_id,
+                    calendar: f.calendar.clone(),
+                    id: f.event_id.clone(),
+                    start: f.event_start,
+                });
             }
         }
         spots
@@ -332,6 +330,8 @@ impl MainWindow {
                             part: parts.iter().find(|e| e.uid == *uid)?.part.clone(),
                             calendar: spot.calendar.clone(),
                             uid: uid.clone(),
+                            event_id: spot.id.clone(),
+                            event_start: spot.start,
                         })
                     })
                     .collect();

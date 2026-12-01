@@ -288,6 +288,8 @@ fn filed_events_link_to_their_booking_and_a_second_filing_replaces_them() {
             part: String::new(),
             calendar: calendar.into(),
             uid: "booking-ab@penguin-mail".into(),
+            event_id: "ev1".into(),
+            event_start: 5,
         }]
     };
     bookings::link_events(&conn, account, id, 100, &filed("cal-1")).unwrap();
@@ -298,4 +300,43 @@ fn filed_events_link_to_their_booking_and_a_second_filing_replaces_them() {
 
     bookings::unlink_events(&conn, id).unwrap();
     assert!(bookings::events_of(&conn, id).unwrap().is_empty());
+}
+
+#[test]
+fn a_filed_event_is_found_by_its_id_when_the_copy_reads_it_back_under_another_uid() {
+    let (conn, account) = db();
+    store(&conn, &[meta(account, "m1", "t1", 100, &["INBOX"])]);
+    let b = stay("K7QX2M", "2026-10-16T15:00:00", "2026-10-19T11:00:00", 100);
+    let id = bookings::save(&conn, account, None, &b).unwrap().unwrap();
+    // What Outlook's delta sync stores: its own iCalUId, not ours.
+    let copy = mailrs_domain::calendar::Event {
+        calendar: "primary".into(),
+        id: "AAMk-ev1".into(),
+        uid: "040000008200E00074C5B7".into(),
+        ..Default::default()
+    };
+    let calendar = mailrs_domain::calendar::Calendar {
+        id: "primary".into(),
+        name: "Personal".into(),
+        access: mailrs_domain::calendar::Access::Owner,
+        zone: "UTC".into(),
+        ..Default::default()
+    };
+    mailrs_store::calendar::save_calendars(&conn, account, &[calendar]).unwrap();
+    mailrs_store::calendar::save_events(&conn, account, &[copy], 1).unwrap();
+    let filed = vec![bookings::Filed {
+        part: String::new(),
+        calendar: "primary".into(),
+        uid: "booking-ab@penguin-mail".into(),
+        event_id: "AAMk-ev1".into(),
+        event_start: 7,
+    }];
+    bookings::link_events(&conn, account, id, 100, &filed).unwrap();
+    let found = bookings::events_of(&conn, id).unwrap();
+    let held = mailrs_store::calendar::find_event(&conn, account, &found[0].event_id).unwrap();
+    assert_eq!(held.unwrap().uid, "040000008200E00074C5B7");
+    assert_eq!(
+        found[0].uid, "booking-ab@penguin-mail",
+        "the UID stays for filing again"
+    );
 }

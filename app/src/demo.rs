@@ -572,6 +572,48 @@ fn samples() -> Vec<Sample> {
         },
         Sample {
             account: 0,
+            thread: "t-stay-change",
+            id: "stay-3",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking is confirmed",
+            minutes_ago: 120,
+            labels: &["INBOX"],
+            text: "Your reference is R4D8LT.",
+            html: Some(
+                r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-change",
+            id: "stay-4",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking has changed",
+            minutes_ago: 30,
+            labels: &["INBOX"],
+            text: "Your reference is R4D8LT.",
+            html: Some(
+                r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-12T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-cancelled",
+            id: "flight-5",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your flight was cancelled",
+            minutes_ago: 25,
+            labels: &["INBOX"],
+            text: "Your booking MN4P7R.",
+            html: Some(
+                r#"<html><body><p>Your booking MN4P7R.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"MN4P7R","reservationStatus":"http://schema.org/ReservationCancelled","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/MN4P7R","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:12}T07:05:00+00:00","arrivalTime":"{in:12}T09:45:00+00:00","departureTerminal":"1"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
             thread: "t-flight-return",
             id: "flight-3",
             from: ("Lusa Air", "trips@lusaair.example"),

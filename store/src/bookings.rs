@@ -351,6 +351,10 @@ pub struct Filed {
     pub part: String,
     pub calendar: String,
     pub uid: String,
+    /// The event's id in the calendar's copy, and the start of its
+    /// occurrence there.
+    pub event_id: String,
+    pub event_start: i64,
 }
 
 /// Replaces the calendar link of booking `id` with the events just filed
@@ -369,9 +373,19 @@ pub fn link_events(
     )?;
     for f in filed {
         tx.execute(
-            "INSERT INTO booking_events (booking_id, part, account_id, calendar, uid, synced_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            params![id, f.part, account_id, f.calendar, f.uid, synced_at],
+            "INSERT INTO booking_events \
+             (booking_id, part, account_id, calendar, uid, synced_at, event_id, event_start) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+            params![
+                id,
+                f.part,
+                account_id,
+                f.calendar,
+                f.uid,
+                synced_at,
+                f.event_id,
+                f.event_start
+            ],
         )?;
     }
     Ok(tx.commit()?)
@@ -380,7 +394,7 @@ pub fn link_events(
 /// The events filed for booking `id`, in the order of their parts.
 pub fn events_of(conn: &Connection, id: i64) -> Result<Vec<Filed>> {
     let mut ask = conn.prepare_cached(
-        "SELECT part, calendar, uid FROM booking_events WHERE booking_id = ?1 ORDER BY rowid",
+        "SELECT part, calendar, uid, event_id, event_start FROM booking_events WHERE booking_id = ?1 ORDER BY rowid",
     )?;
     let found = ask
         .query_map(params![id], |r| {
@@ -388,6 +402,8 @@ pub fn events_of(conn: &Connection, id: i64) -> Result<Vec<Filed>> {
                 part: r.get(0)?,
                 calendar: r.get(1)?,
                 uid: r.get(2)?,
+                event_id: r.get(3)?,
+                event_start: r.get(4)?,
             })
         })?
         .collect::<std::result::Result<_, _>>()?;

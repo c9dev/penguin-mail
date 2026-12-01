@@ -452,7 +452,8 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
     // columns that ALTER TABLE cannot add twice, so the store is put as it was.
     c.execute_batch(
         "ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security; \
-         ALTER TABLE booking_events DROP COLUMN synced_at",
+         ALTER TABLE booking_events DROP COLUMN synced_at; \
+         ALTER TABLE booking_events DROP COLUMN event_id; ALTER TABLE booking_events DROP COLUMN event_start",
     )
     .unwrap();
     c.pragma_update(None, "user_version", 70).unwrap();

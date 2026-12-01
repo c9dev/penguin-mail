@@ -1228,9 +1228,14 @@ UPDATE messages SET protection = b.protection FROM bodies b
       AND b.protection IS NOT NULL;
 "#,
     // The version of a booking its calendar events were last filed from,
-    // so a card knows when a later mail makes Update Calendar the answer.
+    // so a card knows when a later mail makes Update Calendar the answer,
+    // and where each event sits in the calendar's copy. Outlook reads an
+    // event back under its own UID, so the card finds it by id, and keeps
+    // the UID only to file the event again.
     r#"
 ALTER TABLE booking_events ADD COLUMN synced_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE booking_events ADD COLUMN event_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE booking_events ADD COLUMN event_start INTEGER NOT NULL DEFAULT 0;
 "#,
 ];
 
