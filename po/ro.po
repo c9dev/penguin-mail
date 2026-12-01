@@ -14400,7 +14400,7 @@ msgstr "Ora din {city}"
 msgid "{code} time"
 msgstr "Ora din {code}"
 
-#: client/src/render/cards.rs:534 client/src/render/cards.rs:1234
+#: client/src/render/cards.rs:534 client/src/render/cards.rs:1237
 msgid "Direct"
 msgstr "Direct"
 
@@ -14444,11 +14444,11 @@ msgstr "Check-out"
 msgid "until {time}"
 msgstr "până la {time}"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1603
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1606
 msgid "Confirmation"
 msgstr "Confirmare"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1603
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1606
 msgid "Copy confirmation number"
 msgstr "Copiază numărul de confirmare"
 
@@ -14456,13 +14456,13 @@ msgstr "Copiază numărul de confirmare"
 msgid "Room"
 msgstr "Cameră"
 
-#: client/src/render/cards.rs:714 client/src/render/cards.rs:1483
-#: client/src/render/cards.rs:1625 client/src/render/cards.rs:1693
+#: client/src/render/cards.rs:714 client/src/render/cards.rs:1486
+#: client/src/render/cards.rs:1628 client/src/render/cards.rs:1696
 msgid "Directions"
 msgstr "Indicații"
 
-#: client/src/render/cards.rs:721 client/src/render/cards.rs:1400
-#: client/src/render/cards.rs:1489 client/src/render/cards.rs:1632
+#: client/src/render/cards.rs:721 client/src/render/cards.rs:1403
+#: client/src/render/cards.rs:1492 client/src/render/cards.rs:1635
 msgid "Manage Booking"
 msgstr "Gestionează rezervarea"
 
@@ -14471,12 +14471,12 @@ msgid "Trip"
 msgstr "Călătorie"
 
 #: client/src/render/cards.rs:760 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1546
+#: client/src/render/cards.rs:1549
 msgid "Booking"
 msgstr "Rezervare"
 
 #: client/src/render/cards.rs:762 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1546
+#: client/src/render/cards.rs:1549
 msgid "Copy booking code"
 msgstr "Copiază codul rezervării"
 
@@ -14500,7 +14500,7 @@ msgstr "Terminal {terminal}"
 msgid "Gate {gate}"
 msgstr "Poarta {gate}"
 
-#: client/src/render/cards.rs:835 client/src/render/cards.rs:1319
+#: client/src/render/cards.rs:835 client/src/render/cards.rs:1322
 msgid "Seat {seat}"
 msgstr "Loc {seat}"
 
@@ -14512,7 +14512,7 @@ msgstr "Terminal"
 msgid "Gate"
 msgstr "Poartă"
 
-#: client/src/render/cards.rs:857 client/src/render/cards.rs:1378
+#: client/src/render/cards.rs:857 client/src/render/cards.rs:1381
 msgid "Seat"
 msgstr "Loc"
 
@@ -14556,309 +14556,309 @@ msgstr "Azi, {time}"
 msgid "Placed {date}"
 msgstr "Plasată pe {date}"
 
-#: client/src/render/cards.rs:1132
+#: client/src/render/cards.rs:1135
 msgid "Qty {count}"
 msgstr "Cant. {count}"
 
-#: client/src/render/cards.rs:1177
+#: client/src/render/cards.rs:1180
 msgid "Track Parcel"
 msgstr "Urmărește coletul"
 
-#: client/src/render/cards.rs:1183
+#: client/src/render/cards.rs:1186
 msgid "View Order"
 msgstr "Vezi comanda"
 
-#: client/src/render/cards.rs:1214
+#: client/src/render/cards.rs:1217
 msgid "Platform {platform}"
 msgstr "Peron {platform}"
 
-#: client/src/render/cards.rs:1297 client/src/render/cards.rs:1381
+#: client/src/render/cards.rs:1300 client/src/render/cards.rs:1384
 msgid "Copy ticket code"
 msgstr "Copiază codul biletului"
 
-#: client/src/render/cards.rs:1310
+#: client/src/render/cards.rs:1313
 msgid "Leg {number}"
 msgstr "Tronson {number}"
 
-#: client/src/render/cards.rs:1316
+#: client/src/render/cards.rs:1319
 msgid "Coach {coach}"
 msgstr "Vagon {coach}"
 
-#: client/src/render/cards.rs:1335
+#: client/src/render/cards.rs:1338
 msgid "Change at {station}"
 msgstr "Schimbare la {station}"
 
-#: client/src/render/cards.rs:1341
+#: client/src/render/cards.rs:1344
 msgid "platform {from} to {to}"
 msgstr "peron {from} spre {to}"
 
-#: client/src/render/cards.rs:1375
+#: client/src/render/cards.rs:1378
 msgid "Coach"
 msgstr "Vagon"
 
-#: client/src/render/cards.rs:1404
+#: client/src/render/cards.rs:1407
 msgid "Adds both trains"
 msgstr "Adaugă ambele trenuri"
 
-#: client/src/render/cards.rs:1447 client/src/render/cards.rs:1541
+#: client/src/render/cards.rs:1450 client/src/render/cards.rs:1544
 msgid "Pick-up"
 msgstr "Ridicare"
 
-#: client/src/render/cards.rs:1450
+#: client/src/render/cards.rs:1453
 msgid "From {time}"
 msgstr "De la {time}"
 
-#: client/src/render/cards.rs:1460
+#: client/src/render/cards.rs:1463
 msgid "Drop-off"
 msgstr "Returnare"
 
-#: client/src/render/cards.rs:1463
+#: client/src/render/cards.rs:1466
 msgid "By {time}"
 msgstr "Până la {time}"
 
-#: client/src/render/cards.rs:1469
+#: client/src/render/cards.rs:1472
 msgid "Copy reservation code"
 msgstr "Copiază codul rezervării"
 
-#: client/src/render/cards.rs:1469
+#: client/src/render/cards.rs:1472
 msgid "Reservation"
 msgstr "Rezervare"
 
-#: client/src/render/cards.rs:1472
+#: client/src/render/cards.rs:1475
 msgid "Car"
 msgstr "Mașină"
 
-#: client/src/render/cards.rs:1509
+#: client/src/render/cards.rs:1512
 msgid "Booked"
 msgstr "Rezervată"
 
-#: client/src/render/cards.rs:1559
+#: client/src/render/cards.rs:1562
 msgid "The drop-off time is an estimate"
 msgstr "Ora de sosire este doar estimată"
 
-#: client/src/render/cards.rs:1587 client/src/render/cards.rs:1735
-#: client/src/render/cards.rs:2038
+#: client/src/render/cards.rs:1590 client/src/render/cards.rs:1738
+#: client/src/render/cards.rs:2044
 msgid "Time"
 msgstr "Ora"
 
-#: client/src/render/cards.rs:1591
+#: client/src/render/cards.rs:1594
 msgid "Party"
 msgstr "Persoane"
 
-#: client/src/render/cards.rs:1663 client/src/render/cards.rs:1701
+#: client/src/render/cards.rs:1666 client/src/render/cards.rs:1704
 msgid "Tickets"
 msgstr "Bilete"
 
-#: client/src/render/cards.rs:1672
+#: client/src/render/cards.rs:1675
 msgid "Section"
 msgstr "Sector"
 
-#: client/src/render/cards.rs:1675
+#: client/src/render/cards.rs:1678
 msgid "Row"
 msgstr "Rând"
 
-#: client/src/render/cards.rs:1678
+#: client/src/render/cards.rs:1681
 msgid "Seats"
 msgstr "Locuri"
 
-#: client/src/render/cards.rs:1681
+#: client/src/render/cards.rs:1684
 msgid "Copy order number"
 msgstr "Copiază numărul comenzii"
 
-#: client/src/render/cards.rs:1736
+#: client/src/render/cards.rs:1739
 msgid "With"
 msgstr "Cu"
 
-#: client/src/render/cards.rs:1745
+#: client/src/render/cards.rs:1748
 msgid "Copy reference"
 msgstr "Copiază referința"
 
-#: client/src/render/cards.rs:1745
+#: client/src/render/cards.rs:1748
 msgid "Reference"
 msgstr "Referință"
 
-#: client/src/render/cards.rs:1767
+#: client/src/render/cards.rs:1770
 msgid "Due today"
 msgstr "Scadentă azi"
 
-#: client/src/render/cards.rs:1772
+#: client/src/render/cards.rs:1775
 msgid "Overdue"
 msgstr "Întârziată"
 
-#: client/src/render/cards.rs:1777
+#: client/src/render/cards.rs:1780
 msgid "Invoice {number}"
 msgstr "Factura {number}"
 
-#: client/src/render/cards.rs:1778 client/src/render/cards.rs:1812
+#: client/src/render/cards.rs:1781 client/src/render/cards.rs:1815
 msgid "Invoice"
 msgstr "Factură"
 
-#: client/src/render/cards.rs:1789
+#: client/src/render/cards.rs:1792
 msgid "Paid."
 msgstr "Plătită."
 
-#: client/src/render/cards.rs:1790
+#: client/src/render/cards.rs:1793
 msgid "Nothing left to do."
 msgstr "Nu mai e nimic de făcut."
 
-#: client/src/render/cards.rs:1794
+#: client/src/render/cards.rs:1797
 msgid "Amount"
 msgstr "Sumă"
 
-#: client/src/render/cards.rs:1801
+#: client/src/render/cards.rs:1804
 msgid "Paid by"
 msgstr "Plătită la"
 
-#: client/src/render/cards.rs:1803
+#: client/src/render/cards.rs:1806
 msgid "Due"
 msgstr "Scadență"
 
-#: client/src/render/cards.rs:1812
+#: client/src/render/cards.rs:1815
 msgid "Copy invoice number"
 msgstr "Copiază numărul facturii"
 
-#: client/src/render/cards.rs:1818
+#: client/src/render/cards.rs:1821
 msgid "Pay"
 msgstr "Plătește"
 
-#: client/src/render/cards.rs:1863
+#: client/src/render/cards.rs:1866
 msgid "Subscription · Free trial"
 msgstr "Abonament · Perioadă de probă gratuită"
 
-#: client/src/render/cards.rs:1874
+#: client/src/render/cards.rs:1877
 msgid "Cancel before {date}"
 msgstr "Anulează înainte de {date}"
 
-#: client/src/render/cards.rs:1875
+#: client/src/render/cards.rs:1878
 msgid "to avoid the first charge."
 msgstr "ca să eviți prima taxare."
 
-#: client/src/render/cards.rs:1882
+#: client/src/render/cards.rs:1885
 msgid "After the trial"
 msgstr "După perioada de probă"
 
-#: client/src/render/cards.rs:1884
+#: client/src/render/cards.rs:1887
 msgid "Price"
 msgstr "Preț"
 
-#: client/src/render/cards.rs:1893
+#: client/src/render/cards.rs:1896
 msgid "Trial ends"
 msgstr "Sfârșitul perioadei de probă"
 
-#: client/src/render/cards.rs:1895
+#: client/src/render/cards.rs:1898
 msgid "Renews"
 msgstr "Se reînnoiește"
 
-#: client/src/render/cards.rs:1905
+#: client/src/render/cards.rs:1908
 msgid "Manage Subscription"
 msgstr "Gestionează abonamentul"
 
-#: client/src/render/cards.rs:1933 client/src/render/cards.rs:2092
+#: client/src/render/cards.rs:1936 client/src/render/cards.rs:2098
 msgid "Expired"
 msgstr "Expirat"
 
-#: client/src/render/cards.rs:1937
+#: client/src/render/cards.rs:1940
 msgid "Valid for {minutes} min"
 msgstr "Valabil {minutes} min"
 
-#: client/src/render/cards.rs:1957
+#: client/src/render/cards.rs:1960
 msgid "Expired at {time}."
 msgstr "A expirat la {time}."
 
-#: client/src/render/cards.rs:1959
+#: client/src/render/cards.rs:1962
 msgid "Ask {service} for a new code."
 msgstr "Cere un cod nou de la {service}."
 
-#: client/src/render/cards.rs:1971
+#: client/src/render/cards.rs:1974
 msgid "Expired at {time}"
 msgstr "A expirat la {time}"
 
-#: client/src/render/cards.rs:1973
+#: client/src/render/cards.rs:1976
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Expiră la {time}, în {minutes} min"
 
-#: client/src/render/cards.rs:1982
+#: client/src/render/cards.rs:1988
 msgid "Your code"
 msgstr "Codul tău"
 
-#: client/src/render/cards.rs:1994 client/src/render/cards.rs:2026
-#: client/src/render/cards.rs:2102
+#: client/src/render/cards.rs:2000 client/src/render/cards.rs:2032
+#: client/src/render/cards.rs:2108
 msgid "Signed by {domain}"
 msgstr "Semnat de {domain}"
 
-#: client/src/render/cards.rs:2028
+#: client/src/render/cards.rs:2034
 msgid "New device"
 msgstr "Dispozitiv nou"
 
-#: client/src/render/cards.rs:2032
+#: client/src/render/cards.rs:2038
 msgid "Device"
 msgstr "Dispozitiv"
 
-#: client/src/render/cards.rs:2044
+#: client/src/render/cards.rs:2050
 msgid "Secure Account"
 msgstr "Securizează contul"
 
-#: client/src/render/cards.rs:2051
+#: client/src/render/cards.rs:2057
 msgid "It Was Me"
 msgstr "Am fost eu"
 
-#: client/src/render/cards.rs:2060
+#: client/src/render/cards.rs:2066
 msgid "It Was Me hides this card."
 msgstr "„Am fost eu” ascunde acest card."
 
-#: client/src/render/cards.rs:2068
+#: client/src/render/cards.rs:2074
 msgid "Reset your password"
 msgstr "Resetează-ți parola"
 
-#: client/src/render/cards.rs:2069
+#: client/src/render/cards.rs:2075
 msgid "Reset Password"
 msgstr "Resetează parola"
 
-#: client/src/render/cards.rs:2073
+#: client/src/render/cards.rs:2079
 msgid "Confirm your address"
 msgstr "Confirmă-ți adresa"
 
-#: client/src/render/cards.rs:2074
+#: client/src/render/cards.rs:2080
 msgid "Confirm Address"
 msgstr "Confirmă adresa"
 
-#: client/src/render/cards.rs:2077
+#: client/src/render/cards.rs:2083
 msgid "Sign in with a link"
 msgstr "Autentifică-te cu un link"
 
-#: client/src/render/cards.rs:2093
+#: client/src/render/cards.rs:2099
 msgid "Link valid"
 msgstr "Link valid"
 
-#: client/src/render/cards.rs:2107
+#: client/src/render/cards.rs:2113
 msgid "Link stops working"
 msgstr "Linkul nu mai funcționează"
 
-#: client/src/render/cards.rs:2111
+#: client/src/render/cards.rs:2117
 msgid "Opens {domain}"
 msgstr "Deschide {domain}"
 
-#: client/src/render/cards.rs:2112
+#: client/src/render/cards.rs:2118
 msgid "Ignore this mail if it was not you."
 msgstr "Ignoră acest mesaj dacă nu ai fost tu."
 
-#: client/src/render/cards.rs:2131
+#: client/src/render/cards.rs:2137
 msgid "Urgent"
 msgstr "Urgent"
 
-#: client/src/render/cards.rs:2133
+#: client/src/render/cards.rs:2139
 msgid "Urgent mail."
 msgstr "Mesaj urgent."
 
-#: client/src/render/cards.rs:2137
+#: client/src/render/cards.rs:2143
 msgid "Due by"
 msgstr "De plătit până la"
 
-#: client/src/render/cards.rs:2146
+#: client/src/render/cards.rs:2152
 msgid "From today"
 msgstr "Din această zi"
 
-#: client/src/render/cards.rs:2198
+#: client/src/render/cards.rs:2204
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14866,7 +14866,7 @@ msgstr ""
 "Penguin Mail nu a putut confirma că mesajul vine de la {domain}, de aceea "
 "cardul nu are linkuri."
 
-#: client/src/render/cards.rs:2218
+#: client/src/render/cards.rs:2224
 msgid "Cancelled, {card}"
 msgstr "Anulată, {card}"
 
