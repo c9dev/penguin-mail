@@ -72,15 +72,18 @@ fn mailto_address(url: &Url) -> Option<String> {
 }
 
 impl MainWindow {
-    /// Opens the menu for `href` at the point the reader asked from.
+    /// Opens the menu for `href` at the point the reader asked from, falling
+    /// back to the message menu when `href` is not a usable web or mail link.
     pub(super) fn open_link_menu(
-        &self,
+        self: &Rc<Self>,
         view: &Rc<ConversationView>,
+        message_id: &str,
         href: &str,
         x: f64,
         y: f64,
     ) {
         let Some((heading, items)) = entries(href) else {
+            self.open_message_menu(view, message_id, x, y);
             return;
         };
         let section = gio::Menu::new();

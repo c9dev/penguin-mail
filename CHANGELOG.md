@@ -64,6 +64,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- On macOS, right-clicking a link or text inside a message opens Penguin Mail's link or message menu instead of selecting the word under the pointer and opening WebKit's menu.
+- Right-clicking a message or pressing its menu button now opens the message menu on IMAP, POP3, and Microsoft 365 accounts whose message ids contain slashes, non-ASCII characters, or `=`.
 - Link previews for IP-address links show the full host (such as `192.168.0.1`) instead of the last two octets.
 - Show event reminders and mail notifications from the Snap on GNOME, where the desktop portal refused them as an unknown app, and keep a reminder the desktop refused due until its event ends, so a later check or a restart posts it instead of skipping it as shown.
 - Typing a time such as 17:00 in the Start or End time list of the event editor now narrows the list to that time.
