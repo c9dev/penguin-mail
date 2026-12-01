@@ -812,15 +812,33 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             right,
         }));
     } else {
-        let sub = [date_of(&first.departs).map(long_day), first.cabin.clone()]
+        let asked = b.source == Source::Assistant;
+        // The assistant's card names the route where the markup's names the
+        // cabin, since a mail without markup seldom gives one.
+        let route = match (&first.from.city, &first.to.city) {
+            (Some(from), Some(to)) if asked => Some(fill(
+                &gettext("{from} to {to}"),
+                &[("from", from), ("to", to)],
+            )),
+            _ => None,
+        };
+        let sub = [date_of(&first.departs).map(long_day), first.cabin.clone(), route]
             .into_iter()
             .flatten()
             .collect::<Vec<_>>()
             .join(" · ");
+        // "U2 7613", not "U27613": a code that ends in a digit needs its gap.
+        let number = match (&first.airline_code, asked) {
+            (Some(code), true) => first
+                .number
+                .strip_prefix(code.as_str())
+                .map_or(first.number.clone(), |digits| format!("{code} {digits}")),
+            _ => first.number.clone(),
+        };
         out.push_str(&head(&Head {
             glyph: "plane",
             image: None,
-            title: [first.airline.clone(), Some(first.number.clone())]
+            title: [first.airline.clone(), Some(number)]
                 .into_iter()
                 .flatten()
                 .collect::<Vec<_>>()
@@ -883,6 +901,19 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
     } else {
         out.push_str(&leg_route(b, first, ""));
         let mut cells = Vec::new();
+        // The assistant's card leads with the booking code and shows what
+        // the mail said of the passenger and the bags, then the rest.
+        let asked = b.source == Source::Assistant;
+        if asked {
+            if let Some(code) = &code {
+                cells.push(
+                    fact(&gettext("Booking"), code.clone()).code(gettext("Copy booking code")),
+                );
+            }
+            if let Some(name) = &trip.passenger {
+                cells.push(fact(&gettext("Passenger"), name.clone()));
+            }
+        }
         if let Some(t) = &first.terminal {
             cells.push(fact(&gettext("Terminal"), t.clone()));
         }
@@ -896,7 +927,11 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             cell.mono = true;
             cells.push(cell);
         }
-        if let Some(code) = &code {
+        if asked {
+            if let Some(bags) = &first.baggage {
+                cells.push(fact(&gettext("Bags"), bags.clone()));
+            }
+        } else if let Some(code) = &code {
             cells.push(fact(&gettext("Booking"), code.clone()).code(gettext("Copy booking code")));
         }
         out.push_str(&facts(cells));
@@ -963,9 +998,15 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 ));
             }
         }
+        // The assistant's card offers Manage Booking beside the calendar.
+        if let (Some(url), true, false) = (&b.links.manage, b.source == Source::Assistant, gone) {
+            pills.push(out_pill(&gettext("Manage Booking"), None, url, Look::Plain));
+        }
+        // With no check-in link the assistant found, there is no check-in
+        // to say anything about.
         let note = if several {
             Some(gettext("Adds both flights"))
-        } else if departed {
+        } else if departed || (b.source == Source::Assistant && b.links.check_in.is_none()) {
             None
         } else if open {
             Some(gettext("Check-in is open"))
@@ -2504,7 +2545,9 @@ pub fn css(dark: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_domain::booking::{Booking, Code, Key, Links, Source, State, Zoned, time};
+    use mailrs_domain::booking::{
+        Booking, Code, HttpsUrl, Key, Links, Source, State, Zoned, time,
+    };
 
     fn ctx() -> Ctx {
         Ctx {
@@ -2590,6 +2633,30 @@ mod tests {
         card.reader = Some("Claude".into());
         let html = card_html(&card, &ctx());
         assert!(html.contains("Read by the assistant with Claude.</b>"));
+    }
+
+    #[test]
+    fn the_assistant_s_flight_card_shows_what_it_found_as_the_mockup_draws_it() {
+        let mut card = flight_card(None, None);
+        card.booking.source = Source::Assistant;
+        card.booking.links.manage = HttpsUrl::parse("https://easyjet.example/manage/K4M9TQX");
+        if let Kind::Flight(trip) = &mut card.booking.kind {
+            trip.passenger = Some("Dana Reyes".into());
+            let leg = &mut trip.legs[0];
+            leg.airline = Some("easyJet".into());
+            leg.airline_code = Some("U2".into());
+            leg.number = "U27613".into();
+            leg.baggage = Some("1 cabin bag".into());
+            leg.from.city = Some("Lisbon".into());
+            leg.to.city = Some("Amsterdam".into());
+        }
+        let html = card_html(&card, &ctx());
+        assert!(html.contains("easyJet U2 7613"), "{html}");
+        assert!(html.contains("Lisbon to Amsterdam"));
+        for word in ["Passenger", "Dana Reyes", "Bags", "1 cabin bag", "Manage Booking"] {
+            assert!(html.contains(word), "{word}");
+        }
+        assert!(!html.contains("Check-in"), "no check-in link was found");
     }
 
     #[test]

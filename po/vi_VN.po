@@ -1122,8 +1122,10 @@ msgstr ""
 "Chưa có mô hình để hủy đăng ký. Chọn mô hình trên trang AI trong Tùy chọn."
 
 #: app/src/assistant/mod.rs:131
-msgid "Reading bookings has no model. Choose one in Preferences, on the AI page."
-msgstr "Chưa có mô hình để đọc đặt chỗ. Chọn mô hình trên trang AI trong Tùy chọn."
+msgid ""
+"Reading bookings has no model. Choose one in Preferences, on the AI page."
+msgstr ""
+"Chưa có mô hình để đọc đặt chỗ. Chọn mô hình trên trang AI trong Tùy chọn."
 
 #: app/src/assistant/mod.rs:137
 msgid "Choose a model for the local server in Preferences."
@@ -5165,7 +5167,7 @@ msgstr "Tách cửa sổ"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4897 app/src/ui/window/cards.rs:488
+#: app/src/ui/window.rs:4904 app/src/ui/window/cards.rs:488
 msgid "Close"
 msgstr "Đóng"
 
@@ -9917,8 +9919,12 @@ msgid "Read Bookings With the Assistant"
 msgstr "Đọc đặt chỗ bằng trợ lý"
 
 #: app/src/ui/preferences.rs:232
-msgid "Sends mail that looks like a booking and has no booking details built in to {connection}, to fill in a card."
-msgstr "Gửi thư trông như đặt chỗ và không có chi tiết đặt chỗ tích hợp sẵn đến {connection}, để điền thẻ."
+msgid ""
+"Sends mail that looks like a booking and has no booking details built in to "
+"{connection}, to fill in a card."
+msgstr ""
+"Gửi thư trông như đặt chỗ và không có chi tiết đặt chỗ tích hợp sẵn đến "
+"{connection}, để điền thẻ."
 
 #: app/src/ui/preferences.rs:243
 msgid "Choose a model on the AI page first"
@@ -12152,31 +12158,31 @@ msgid "Add a mail account first"
 msgstr "Thêm tài khoản thư trước"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4516
+#: app/src/ui/window.rs:4523
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Lịch và danh bạ của {account} đã được kết nối."
 
-#: app/src/ui/window.rs:4632
+#: app/src/ui/window.rs:4639
 msgid "Open a message from the person first"
 msgstr "Mở thư từ người đó trước"
 
-#: app/src/ui/window.rs:4780
+#: app/src/ui/window.rs:4787
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail hiển thị ngôn ngữ mới sau khi khởi động lại"
 
-#: app/src/ui/window.rs:4782 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4789 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Khởi động lại"
 
-#: app/src/ui/window.rs:4846
+#: app/src/ui/window.rs:4853
 msgid "Show Rules"
 msgstr "Hiện quy tắc"
 
-#: app/src/ui/window.rs:4872
+#: app/src/ui/window.rs:4879
 msgid "Messages That Will Not Download"
 msgstr "Thư không thể tải"
 
-#: app/src/ui/window.rs:4874
+#: app/src/ui/window.rs:4881
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -13886,7 +13892,7 @@ msgstr "Mở bản đồ"
 msgid "Update Calendar"
 msgstr "Cập nhật lịch"
 
-#: client/src/render/cards.rs:491 client/src/render/cards.rs:865
+#: client/src/render/cards.rs:491 client/src/render/cards.rs:883
 msgid "was {value}"
 msgstr "trước là {value}"
 
@@ -13898,7 +13904,7 @@ msgstr "Giờ {city}"
 msgid "{code} time"
 msgstr "Giờ {code}"
 
-#: client/src/render/cards.rs:577 client/src/render/cards.rs:1283
+#: client/src/render/cards.rs:577 client/src/render/cards.rs:1324
 msgid "Direct"
 msgstr "Bay thẳng"
 
@@ -13942,11 +13948,11 @@ msgstr "Trả phòng"
 msgid "until {time}"
 msgstr "đến {time}"
 
-#: client/src/render/cards.rs:726 client/src/render/cards.rs:1637
+#: client/src/render/cards.rs:726 client/src/render/cards.rs:1678
 msgid "Confirmation"
 msgstr "Xác nhận"
 
-#: client/src/render/cards.rs:726 client/src/render/cards.rs:1637
+#: client/src/render/cards.rs:726 client/src/render/cards.rs:1678
 msgid "Copy confirmation number"
 msgstr "Sao chép số xác nhận"
 
@@ -13954,13 +13960,14 @@ msgstr "Sao chép số xác nhận"
 msgid "Room"
 msgstr "Phòng"
 
-#: client/src/render/cards.rs:752 client/src/render/cards.rs:1522
-#: client/src/render/cards.rs:1654 client/src/render/cards.rs:1717
+#: client/src/render/cards.rs:752 client/src/render/cards.rs:1563
+#: client/src/render/cards.rs:1695 client/src/render/cards.rs:1758
 msgid "Directions"
 msgstr "Chỉ đường"
 
-#: client/src/render/cards.rs:759 client/src/render/cards.rs:1444
-#: client/src/render/cards.rs:1528 client/src/render/cards.rs:1661
+#: client/src/render/cards.rs:759 client/src/render/cards.rs:1003
+#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1569
+#: client/src/render/cards.rs:1702
 msgid "Manage Booking"
 msgstr "Quản lý đặt chỗ"
 
@@ -13968,399 +13975,407 @@ msgstr "Quản lý đặt chỗ"
 msgid "Trip"
 msgstr "Chuyến đi"
 
-#: client/src/render/cards.rs:798 client/src/render/cards.rs:900
-#: client/src/render/cards.rs:1585
+#: client/src/render/cards.rs:798 client/src/render/cards.rs:910
+#: client/src/render/cards.rs:935 client/src/render/cards.rs:1626
 msgid "Booking"
 msgstr "Đặt chỗ"
 
-#: client/src/render/cards.rs:800 client/src/render/cards.rs:900
-#: client/src/render/cards.rs:1585
+#: client/src/render/cards.rs:800 client/src/render/cards.rs:910
+#: client/src/render/cards.rs:935 client/src/render/cards.rs:1626
 msgid "Copy booking code"
 msgstr "Sao chép mã đặt chỗ"
 
-#: client/src/render/cards.rs:837
+#: client/src/render/cards.rs:855
 msgid "Outbound"
 msgstr "Chiều đi"
 
-#: client/src/render/cards.rs:839
+#: client/src/render/cards.rs:857
 msgid "Return"
 msgstr "Chiều về"
 
-#: client/src/render/cards.rs:842
+#: client/src/render/cards.rs:860
 msgid "Flight {number}"
 msgstr "Chuyến bay {number}"
 
-#: client/src/render/cards.rs:856
+#: client/src/render/cards.rs:874
 msgid "Terminal {terminal}"
 msgstr "Nhà ga {terminal}"
 
-#: client/src/render/cards.rs:859
+#: client/src/render/cards.rs:877
 msgid "Gate {gate}"
 msgstr "Cổng {gate}"
 
-#: client/src/render/cards.rs:873 client/src/render/cards.rs:1368
+#: client/src/render/cards.rs:891 client/src/render/cards.rs:1409
 msgid "Seat {seat}"
 msgstr "Ghế {seat}"
 
-#: client/src/render/cards.rs:887
+#: client/src/render/cards.rs:914
+msgid "Passenger"
+msgstr "Hành khách"
+
+#: client/src/render/cards.rs:918
 msgid "Terminal"
 msgstr "Nhà ga"
 
-#: client/src/render/cards.rs:890
+#: client/src/render/cards.rs:921
 msgid "Gate"
 msgstr "Cổng"
 
-#: client/src/render/cards.rs:895 client/src/render/cards.rs:1427
+#: client/src/render/cards.rs:926 client/src/render/cards.rs:1468
 msgid "Seat"
 msgstr "Ghế"
 
-#: client/src/render/cards.rs:912
+#: client/src/render/cards.rs:932
+msgid "Bags"
+msgstr "Hành lý"
+
+#: client/src/render/cards.rs:947
 msgid "Check In"
 msgstr "Làm thủ tục"
 
-#: client/src/render/cards.rs:967
+#: client/src/render/cards.rs:1008
 msgid "Adds both flights"
 msgstr "Thêm cả hai chuyến bay"
 
-#: client/src/render/cards.rs:971
+#: client/src/render/cards.rs:1012
 msgid "Check-in is open"
 msgstr "Đã mở làm thủ tục"
 
-#: client/src/render/cards.rs:977
+#: client/src/render/cards.rs:1018
 msgid "Check-in opens by {when}"
 msgstr "Làm thủ tục mở chậm nhất vào {when}"
 
-#: client/src/render/cards.rs:1000
+#: client/src/render/cards.rs:1041
 msgid "Ordered"
 msgstr "Đã đặt"
 
-#: client/src/render/cards.rs:1001
+#: client/src/render/cards.rs:1042
 msgid "Shipped"
 msgstr "Đã gửi"
 
-#: client/src/render/cards.rs:1002
+#: client/src/render/cards.rs:1043
 msgid "Out for delivery"
 msgstr "Đang giao"
 
-#: client/src/render/cards.rs:1003
+#: client/src/render/cards.rs:1044
 msgid "Ready for pickup"
 msgstr "Sẵn sàng để nhận"
 
-#: client/src/render/cards.rs:1016
+#: client/src/render/cards.rs:1057
 msgid "Today, {time}"
 msgstr "Hôm nay, {time}"
 
-#: client/src/render/cards.rs:1128
+#: client/src/render/cards.rs:1169
 msgid "Placed {date}"
 msgstr "Đặt ngày {date}"
 
-#: client/src/render/cards.rs:1181
+#: client/src/render/cards.rs:1222
 msgid "Qty {count}"
 msgstr "SL {count}"
 
-#: client/src/render/cards.rs:1226
+#: client/src/render/cards.rs:1267
 msgid "Track Parcel"
 msgstr "Theo dõi bưu kiện"
 
-#: client/src/render/cards.rs:1232
+#: client/src/render/cards.rs:1273
 msgid "View Order"
 msgstr "Xem đơn hàng"
 
-#: client/src/render/cards.rs:1263
+#: client/src/render/cards.rs:1304
 msgid "Platform {platform}"
 msgstr "Sân ga {platform}"
 
-#: client/src/render/cards.rs:1346 client/src/render/cards.rs:1430
+#: client/src/render/cards.rs:1387 client/src/render/cards.rs:1471
 msgid "Copy ticket code"
 msgstr "Sao chép mã vé"
 
-#: client/src/render/cards.rs:1359
+#: client/src/render/cards.rs:1400
 msgid "Leg {number}"
 msgstr "Chặng {number}"
 
-#: client/src/render/cards.rs:1365
+#: client/src/render/cards.rs:1406
 msgid "Coach {coach}"
 msgstr "Toa {coach}"
 
-#: client/src/render/cards.rs:1384
+#: client/src/render/cards.rs:1425
 msgid "Change at {station}"
 msgstr "Đổi tàu tại {station}"
 
-#: client/src/render/cards.rs:1390
+#: client/src/render/cards.rs:1431
 msgid "platform {from} to {to}"
 msgstr "sân ga {from} sang {to}"
 
-#: client/src/render/cards.rs:1424
+#: client/src/render/cards.rs:1465
 msgid "Coach"
 msgstr "Toa"
 
-#: client/src/render/cards.rs:1448
+#: client/src/render/cards.rs:1489
 msgid "Adds both trains"
 msgstr "Thêm cả hai chuyến tàu"
 
-#: client/src/render/cards.rs:1491 client/src/render/cards.rs:1580
+#: client/src/render/cards.rs:1532 client/src/render/cards.rs:1621
 msgid "Pick-up"
 msgstr "Nhận xe"
 
-#: client/src/render/cards.rs:1494
+#: client/src/render/cards.rs:1535
 msgid "From {time}"
 msgstr "Từ {time}"
 
-#: client/src/render/cards.rs:1504
+#: client/src/render/cards.rs:1545
 msgid "Drop-off"
 msgstr "Trả xe"
 
-#: client/src/render/cards.rs:1507
+#: client/src/render/cards.rs:1548
 msgid "By {time}"
 msgstr "Trước {time}"
 
-#: client/src/render/cards.rs:1513
+#: client/src/render/cards.rs:1554
 msgid "Copy reservation code"
 msgstr "Sao chép mã đặt chỗ"
 
-#: client/src/render/cards.rs:1513
+#: client/src/render/cards.rs:1554
 msgid "Reservation"
 msgstr "Đặt chỗ"
 
-#: client/src/render/cards.rs:1516
+#: client/src/render/cards.rs:1557
 msgid "Car"
 msgstr "Xe"
 
-#: client/src/render/cards.rs:1548
+#: client/src/render/cards.rs:1589
 msgid "Booked"
 msgstr "Đã đặt"
 
-#: client/src/render/cards.rs:1593
+#: client/src/render/cards.rs:1634
 msgid "The drop-off time is an estimate"
 msgstr "Giờ đến chỉ là ước tính"
 
-#: client/src/render/cards.rs:1621 client/src/render/cards.rs:1759
-#: client/src/render/cards.rs:2065
+#: client/src/render/cards.rs:1662 client/src/render/cards.rs:1800
+#: client/src/render/cards.rs:2106
 msgid "Time"
 msgstr "Giờ"
 
-#: client/src/render/cards.rs:1625
+#: client/src/render/cards.rs:1666
 msgid "Party"
 msgstr "Số người"
 
-#: client/src/render/cards.rs:1692 client/src/render/cards.rs:1725
+#: client/src/render/cards.rs:1733 client/src/render/cards.rs:1766
 msgid "Tickets"
 msgstr "Vé"
 
-#: client/src/render/cards.rs:1701
+#: client/src/render/cards.rs:1742
 msgid "Section"
 msgstr "Khu"
 
-#: client/src/render/cards.rs:1704
+#: client/src/render/cards.rs:1745
 msgid "Row"
 msgstr "Hàng"
 
-#: client/src/render/cards.rs:1707
+#: client/src/render/cards.rs:1748
 msgid "Seats"
 msgstr "Ghế"
 
-#: client/src/render/cards.rs:1710
+#: client/src/render/cards.rs:1751
 msgid "Copy order number"
 msgstr "Sao chép số đơn hàng"
 
-#: client/src/render/cards.rs:1760
+#: client/src/render/cards.rs:1801
 msgid "With"
 msgstr "Gặp"
 
-#: client/src/render/cards.rs:1769
+#: client/src/render/cards.rs:1810
 msgid "Copy reference"
 msgstr "Sao chép mã tham chiếu"
 
-#: client/src/render/cards.rs:1769
+#: client/src/render/cards.rs:1810
 msgid "Reference"
 msgstr "Tham chiếu"
 
-#: client/src/render/cards.rs:1791
+#: client/src/render/cards.rs:1832
 msgid "Due today"
 msgstr "Hạn hôm nay"
 
-#: client/src/render/cards.rs:1796
+#: client/src/render/cards.rs:1837
 msgid "Overdue"
 msgstr "Quá hạn"
 
-#: client/src/render/cards.rs:1801
+#: client/src/render/cards.rs:1842
 msgid "Invoice {number}"
 msgstr "Hóa đơn {number}"
 
-#: client/src/render/cards.rs:1802 client/src/render/cards.rs:1836
+#: client/src/render/cards.rs:1843 client/src/render/cards.rs:1877
 msgid "Invoice"
 msgstr "Hóa đơn"
 
-#: client/src/render/cards.rs:1813
+#: client/src/render/cards.rs:1854
 msgid "Paid."
 msgstr "Đã thanh toán."
 
-#: client/src/render/cards.rs:1814
+#: client/src/render/cards.rs:1855
 msgid "Nothing left to do."
 msgstr "Không còn gì phải làm."
 
-#: client/src/render/cards.rs:1818
+#: client/src/render/cards.rs:1859
 msgid "Amount"
 msgstr "Số tiền"
 
-#: client/src/render/cards.rs:1825
+#: client/src/render/cards.rs:1866
 msgid "Paid by"
 msgstr "Thanh toán ngày"
 
-#: client/src/render/cards.rs:1827
+#: client/src/render/cards.rs:1868
 msgid "Due"
 msgstr "Đến hạn"
 
-#: client/src/render/cards.rs:1836
+#: client/src/render/cards.rs:1877
 msgid "Copy invoice number"
 msgstr "Sao chép số hóa đơn"
 
-#: client/src/render/cards.rs:1842
+#: client/src/render/cards.rs:1883
 msgid "Pay"
 msgstr "Thanh toán"
 
-#: client/src/render/cards.rs:1887
+#: client/src/render/cards.rs:1928
 msgid "Subscription · Free trial"
 msgstr "Gói đăng ký · Dùng thử miễn phí"
 
-#: client/src/render/cards.rs:1898
+#: client/src/render/cards.rs:1939
 msgid "Cancel before {date}"
 msgstr "Hủy trước {date}"
 
-#: client/src/render/cards.rs:1899
+#: client/src/render/cards.rs:1940
 msgid "to avoid the first charge."
 msgstr "để tránh bị tính phí lần đầu."
 
-#: client/src/render/cards.rs:1906
+#: client/src/render/cards.rs:1947
 msgid "After the trial"
 msgstr "Sau khi dùng thử"
 
-#: client/src/render/cards.rs:1908
+#: client/src/render/cards.rs:1949
 msgid "Price"
 msgstr "Giá"
 
-#: client/src/render/cards.rs:1917
+#: client/src/render/cards.rs:1958
 msgid "Trial ends"
 msgstr "Kết thúc dùng thử"
 
-#: client/src/render/cards.rs:1919
+#: client/src/render/cards.rs:1960
 msgid "Renews"
 msgstr "Gia hạn"
 
-#: client/src/render/cards.rs:1929
+#: client/src/render/cards.rs:1970
 msgid "Manage Subscription"
 msgstr "Quản lý gói đăng ký"
 
-#: client/src/render/cards.rs:1957 client/src/render/cards.rs:2119
+#: client/src/render/cards.rs:1998 client/src/render/cards.rs:2160
 msgid "Expired"
 msgstr "Đã hết hạn"
 
-#: client/src/render/cards.rs:1961
+#: client/src/render/cards.rs:2002
 msgid "Valid for {minutes} min"
 msgstr "Có hiệu lực {minutes} phút"
 
-#: client/src/render/cards.rs:1981
+#: client/src/render/cards.rs:2022
 msgid "Expired at {time}."
 msgstr "Đã hết hạn lúc {time}."
 
-#: client/src/render/cards.rs:1983
+#: client/src/render/cards.rs:2024
 msgid "Ask {service} for a new code."
 msgstr "Hãy xin {service} một mã mới."
 
-#: client/src/render/cards.rs:1995
+#: client/src/render/cards.rs:2036
 msgid "Expired at {time}"
 msgstr "Đã hết hạn lúc {time}"
 
-#: client/src/render/cards.rs:1997
+#: client/src/render/cards.rs:2038
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Hết hạn lúc {time}, sau {minutes} phút"
 
-#: client/src/render/cards.rs:2009
+#: client/src/render/cards.rs:2050
 msgid "Your code"
 msgstr "Mã của bạn"
 
-#: client/src/render/cards.rs:2021 client/src/render/cards.rs:2053
-#: client/src/render/cards.rs:2129
+#: client/src/render/cards.rs:2062 client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2170
 msgid "Signed by {domain}"
 msgstr "Được ký bởi {domain}"
 
-#: client/src/render/cards.rs:2055
+#: client/src/render/cards.rs:2096
 msgid "New device"
 msgstr "Thiết bị mới"
 
-#: client/src/render/cards.rs:2059
+#: client/src/render/cards.rs:2100
 msgid "Device"
 msgstr "Thiết bị"
 
-#: client/src/render/cards.rs:2071
+#: client/src/render/cards.rs:2112
 msgid "Secure Account"
 msgstr "Bảo vệ tài khoản"
 
-#: client/src/render/cards.rs:2078
+#: client/src/render/cards.rs:2119
 msgid "It Was Me"
 msgstr "Là tôi"
 
-#: client/src/render/cards.rs:2087
+#: client/src/render/cards.rs:2128
 msgid "It Was Me hides this card."
 msgstr "Chọn “Là tôi” sẽ ẩn thẻ này."
 
-#: client/src/render/cards.rs:2095
+#: client/src/render/cards.rs:2136
 msgid "Reset your password"
 msgstr "Đặt lại mật khẩu của bạn"
 
-#: client/src/render/cards.rs:2096
+#: client/src/render/cards.rs:2137
 msgid "Reset Password"
 msgstr "Đặt lại mật khẩu"
 
-#: client/src/render/cards.rs:2100
+#: client/src/render/cards.rs:2141
 msgid "Confirm your address"
 msgstr "Xác nhận địa chỉ của bạn"
 
-#: client/src/render/cards.rs:2101
+#: client/src/render/cards.rs:2142
 msgid "Confirm Address"
 msgstr "Xác nhận địa chỉ"
 
-#: client/src/render/cards.rs:2104
+#: client/src/render/cards.rs:2145
 msgid "Sign in with a link"
 msgstr "Đăng nhập bằng liên kết"
 
-#: client/src/render/cards.rs:2120
+#: client/src/render/cards.rs:2161
 msgid "Link valid"
 msgstr "Liên kết còn hiệu lực"
 
-#: client/src/render/cards.rs:2134
+#: client/src/render/cards.rs:2175
 msgid "Link stops working"
 msgstr "Liên kết hết hiệu lực"
 
-#: client/src/render/cards.rs:2138
+#: client/src/render/cards.rs:2179
 msgid "Opens {domain}"
 msgstr "Mở {domain}"
 
-#: client/src/render/cards.rs:2139
+#: client/src/render/cards.rs:2180
 msgid "Ignore this mail if it was not you."
 msgstr "Bỏ qua thư này nếu không phải bạn."
 
-#: client/src/render/cards.rs:2158
+#: client/src/render/cards.rs:2199
 msgid "Urgent"
 msgstr "Khẩn"
 
-#: client/src/render/cards.rs:2160
+#: client/src/render/cards.rs:2201
 msgid "Urgent mail."
 msgstr "Thư khẩn."
 
-#: client/src/render/cards.rs:2164
+#: client/src/render/cards.rs:2205
 msgid "Due by"
 msgstr "Hạn chót"
 
-#: client/src/render/cards.rs:2173
+#: client/src/render/cards.rs:2214
 msgid "From today"
 msgstr "Từ hôm nay"
 
-#: client/src/render/cards.rs:2218
+#: client/src/render/cards.rs:2259
 msgid "Remove from Calendar"
 msgstr "Xóa khỏi lịch"
 
-#: client/src/render/cards.rs:2233
+#: client/src/render/cards.rs:2274
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14368,23 +14383,23 @@ msgstr ""
 "Penguin Mail không thể xác nhận thư này đến từ {domain}, nên thẻ không có "
 "liên kết."
 
-#: client/src/render/cards.rs:2278
+#: client/src/render/cards.rs:2319
 msgid "Read by the assistant with {connection}."
 msgstr "Trợ lý đã đọc bằng {connection}."
 
-#: client/src/render/cards.rs:2281
+#: client/src/render/cards.rs:2322
 msgid "Read by the assistant."
 msgstr "Trợ lý đã đọc."
 
-#: client/src/render/cards.rs:2287
+#: client/src/render/cards.rs:2328
 msgid "Check times and codes against the message."
 msgstr "Hãy đối chiếu giờ và mã với thư."
 
-#: client/src/render/cards.rs:2290
+#: client/src/render/cards.rs:2331
 msgid "Report a Mistake"
 msgstr "Báo cáo lỗi"
 
-#: client/src/render/cards.rs:2300
+#: client/src/render/cards.rs:2341
 msgid "Cancelled, {card}"
 msgstr "Đã hủy, {card}"
 
