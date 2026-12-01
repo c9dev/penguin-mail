@@ -43,7 +43,7 @@ pub fn inspect(href: &str, text: &str) -> Option<Link> {
     })
 }
 
-fn site_of(url: &Url) -> Option<&str> {
+pub(crate) fn site_of(url: &Url) -> Option<&str> {
     let host = url.host_str()?;
     Some(psl::domain_str(host).unwrap_or(host).trim_end_matches('.'))
 }
