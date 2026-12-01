@@ -271,3 +271,31 @@ fn finished_mail_does_not_crowd_older_unread_mail_out_of_the_scan() {
     let ids: Vec<_> = found.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(ids, ["m2", "m1", "m0"]);
 }
+
+#[test]
+fn filed_events_link_to_their_booking_and_a_second_filing_replaces_them() {
+    let (conn, account) = db();
+    store(&conn, &[meta(account, "m1", "t1", 100, &["INBOX"])]);
+    let b = stay("K7QX2M", "2026-10-16T15:00:00", "2026-10-19T11:00:00", 100);
+    let id = bookings::save(&conn, account, None, &b).unwrap().unwrap();
+    bookings::link(&conn, account, "m1", id, 0).unwrap();
+    let mut rows = bookings::for_message(&conn, account, "m1").unwrap();
+    bookings::with_synced(&conn, &mut rows).unwrap();
+    assert_eq!(rows[0].synced, None);
+
+    let filed = |calendar: &str| {
+        vec![bookings::Filed {
+            part: String::new(),
+            calendar: calendar.into(),
+            uid: "booking-ab@penguin-mail".into(),
+        }]
+    };
+    bookings::link_events(&conn, account, id, 100, &filed("cal-1")).unwrap();
+    bookings::link_events(&conn, account, id, 200, &filed("cal-2")).unwrap();
+    assert_eq!(bookings::events_of(&conn, id).unwrap(), filed("cal-2"));
+    bookings::with_synced(&conn, &mut rows).unwrap();
+    assert_eq!(rows[0].synced, Some(200));
+
+    bookings::unlink_events(&conn, id).unwrap();
+    assert!(bookings::events_of(&conn, id).unwrap().is_empty());
+}

@@ -2487,6 +2487,7 @@ mod tests {
                 true,
             ),
             file: None,
+            synced: None,
         }
     }
 
@@ -2536,6 +2537,7 @@ mod tests {
                 false,
             ),
             file: None,
+            synced: None,
         };
         let html = card_html(&stay, &ctx());
         assert!(html.contains("could not confirm this came from alder-bank.example"));
@@ -2651,6 +2653,7 @@ mod tests {
                     id: 1,
                     booking: booking(kind, true),
                     file: None,
+                    synced: None,
                 },
                 &ctx(),
             );
@@ -2695,6 +2698,7 @@ mod tests {
                 true,
             ),
             file,
+            synced: None,
         }
     }
 
@@ -2742,6 +2746,7 @@ mod tests {
                 true,
             ),
             file: None,
+            synced: None,
         };
         let shut = card_html(&stay, &ctx());
         assert!(!shut.contains("front.jpg"));
@@ -2755,5 +2760,107 @@ mod tests {
         );
         assert!(open.contains("<img src=\"https://casa.example/front.jpg\""));
         assert!(open.contains("referrerpolicy=\"no-referrer\""));
+    }
+
+    fn stay_card(synced: Option<i64>, changed: bool, cancelled: bool) -> Card {
+        use mailrs_domain::booking::{Place, Stay};
+        let mut b = booking(
+            Kind::Stay(Stay {
+                place: Place {
+                    name: "Casa".into(),
+                    address: Some("Rua 1".into()),
+                    geo: None,
+                },
+                check_in: Some(at("2026-12-11T15:00:00")),
+                check_out: Some(at("2026-12-14T11:00:00")),
+                ..Default::default()
+            }),
+            true,
+        );
+        if changed {
+            b.before = vec![mailrs_domain::booking::Change {
+                part: String::new(),
+                field: Field::Start,
+                was: "2026-12-10".into(),
+            }];
+        }
+        if cancelled {
+            b.state = State::Cancelled { on: 1_796_000_000_000 };
+        }
+        Card {
+            id: 7,
+            booking: b,
+            file: None,
+            synced,
+        }
+    }
+
+    #[test]
+    fn a_booking_not_on_the_calendar_offers_add_to_calendar() {
+        let html = card_html(&stay_card(None, false, false), &ctx());
+        assert!(html.contains("Add to Calendar"));
+        assert!(html.contains("href=\"mailrs:card/calendar/7\""));
+        assert!(!html.contains("Show in Calendar"));
+    }
+
+    #[test]
+    fn a_booking_on_the_calendar_offers_show_in_calendar() {
+        let at = ctx().now;
+        let html = card_html(&stay_card(Some(at), false, false), &ctx());
+        assert!(html.contains("Show in Calendar"));
+        assert!(html.contains("href=\"mailrs:card/show/7\""));
+        assert_eq!(action_of("mailrs:card/show/7"), Some(Act::Show(7)));
+    }
+
+    #[test]
+    fn a_changed_booking_with_filed_events_leads_with_update_calendar() {
+        let html = card_html(&stay_card(Some(ctx().now - 1), true, false), &ctx());
+        assert!(html.contains("Update Calendar"));
+        assert!(html.contains("<a class=\"bp pr\" role=\"button\" href=\"mailrs:card/calendar/7\""));
+        assert_eq!(html.matches("class=\"bp pr\"").count(), 1);
+    }
+
+    #[test]
+    fn a_changed_booking_already_updated_goes_back_to_show_in_calendar() {
+        let html = card_html(&stay_card(Some(ctx().now), true, false), &ctx());
+        assert!(html.contains("Show in Calendar"));
+        assert!(!html.contains("Update Calendar"));
+    }
+
+    #[test]
+    fn a_changed_booking_with_no_filed_events_still_offers_add() {
+        let html = card_html(&stay_card(None, true, false), &ctx());
+        assert!(html.contains("Add to Calendar"));
+    }
+
+    #[test]
+    fn a_cancelled_booking_with_filed_events_offers_only_remove_from_calendar() {
+        let html = card_html(&stay_card(Some(ctx().now), false, true), &ctx());
+        assert!(html.contains("Remove from Calendar"));
+        assert!(html.contains("href=\"mailrs:card/remove/7\""));
+        assert!(!html.contains("Show in Calendar"));
+        assert_eq!(action_of("mailrs:card/remove/7"), Some(Act::Remove(7)));
+    }
+
+    #[test]
+    fn a_cancelled_booking_with_no_filed_events_has_no_action() {
+        let html = card_html(&stay_card(None, false, true), &ctx());
+        assert!(!html.contains("Calendar"));
+    }
+
+    #[test]
+    fn update_calendar_leads_a_flight_row_and_check_in_turns_plain() {
+        let mut card = flight_card(None, None);
+        card.booking.links.check_in = mailrs_domain::booking::HttpsUrl::parse("https://tap.example/in");
+        card.booking.before = vec![mailrs_domain::booking::Change {
+            part: String::new(),
+            field: Field::Start,
+            was: "x".into(),
+        }];
+        card.synced = Some(card.booking.version_at - 1);
+        let html = card_html(&card, &ctx());
+        let (update, check) = (html.find("Update Calendar").unwrap(), html.find("Check In").unwrap());
+        assert!(update < check);
+        assert_eq!(html.matches("class=\"bp pr\"").count(), 1);
     }
 }

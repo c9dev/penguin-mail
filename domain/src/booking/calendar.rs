@@ -379,6 +379,14 @@ mod tests {
         assert_eq!(text.matches("BEGIN:VEVENT").count(), 2);
         assert!(text.contains("DTSTART:20261015T060500Z\r\nDTEND:20261015T070500Z"));
         assert!(text.contains("SUMMARY:Lusa Air LU1352\\, LIS to LHR"));
+        let found = events(&trip);
+        let keys: Vec<_> = found.iter().map(|e| e.part.as_str()).collect();
+        let legs = match &trip.kind {
+            Kind::Flight(t) => t.legs.iter().map(Leg::key).collect::<Vec<_>>(),
+            _ => unreachable!(),
+        };
+        assert_eq!(keys, legs.iter().map(String::as_str).collect::<Vec<_>>());
+        assert_ne!(found[0].uid, found[1].uid);
     }
 
     #[test]
