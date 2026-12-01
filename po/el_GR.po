@@ -6234,7 +6234,7 @@ msgstr "Κλειδί API του Keenable (αποθηκευμένο)"
 msgid "Keenable API Key (Optional)"
 msgstr "Κλειδί API του Keenable (προαιρετικό)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2460
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2466
 #: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6704,12 +6704,12 @@ msgstr "Βασιλικός"
 msgid "Tomato"
 msgstr "Ντομάτα"
 
-#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2515
 msgid "By email"
 msgstr "Με email"
 
-#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2521
-#: app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2511
+#: app/src/ui/calendar/editor.rs:2515
 msgid "Reminder"
 msgstr "Υπενθύμιση"
 
@@ -9289,8 +9289,8 @@ msgstr "Αυτό το αρχείο είναι κενό."
 msgid "This file does not hold a message."
 msgstr "Αυτό το αρχείο δεν περιέχει μήνυμα."
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:58
-#: app/src/ui/ics_file.rs:60
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:79
+#: app/src/ui/ics_file.rs:81
 msgid "Could Not Open This File"
 msgstr "Δεν ήταν δυνατό το άνοιγμα του αρχείου"
 
@@ -9675,31 +9675,39 @@ msgstr "Η νέα σας διεύθυνση"
 msgid "Address Created"
 msgstr "Η διεύθυνση δημιουργήθηκε"
 
-#: app/src/ui/ics_file.rs:47
+#: app/src/ui/ics_file.rs:56
+msgid "The event at line {line} is not written the way calendar files are."
+msgstr "Το συμβάν στη γραμμή {line} δεν είναι γραμμένο όπως τα αρχεία ημερολογίου."
+
+#: app/src/ui/ics_file.rs:59
+msgid "The text is not written the way calendar files are."
+msgstr "Το κείμενο δεν είναι γραμμένο όπως τα αρχεία ημερολογίου."
+
+#: app/src/ui/ics_file.rs:68
 msgid "This file is too large to be a calendar."
 msgstr "Αυτό το αρχείο είναι πολύ μεγάλο για να είναι ημερολόγιο."
 
-#: app/src/ui/ics_file.rs:55
+#: app/src/ui/ics_file.rs:76
 msgid "Calendar File"
 msgstr "Αρχείο ημερολογίου"
 
-#: app/src/ui/ics_file.rs:63
+#: app/src/ui/ics_file.rs:85
 msgid "Could Not Read This Calendar File"
 msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου ημερολογίου"
 
-#: app/src/ui/ics_file.rs:69
+#: app/src/ui/ics_file.rs:94
 msgid "No Events in This File"
 msgstr "Κανένα συμβάν σε αυτό το αρχείο"
 
-#: app/src/ui/ics_file.rs:70
+#: app/src/ui/ics_file.rs:95
 msgid "Penguin Mail found no event to add in it."
 msgstr "Το Penguin Mail δεν βρήκε σε αυτό κανένα συμβάν για προσθήκη."
 
-#: app/src/ui/ics_file.rs:132
+#: app/src/ui/ics_file.rs:157
 msgid "A file has nobody to answer to"
 msgstr "Ένα αρχείο δεν έχει κανέναν στον οποίο να απαντήσετε"
 
-#: app/src/ui/ics_file.rs:172
+#: app/src/ui/ics_file.rs:197
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9709,24 +9717,24 @@ msgstr ""
 "Penguin Mail. Προσθέστε λογαριασμό με ημερολόγιο ή ενεργοποιήστε έναν στις "
 "«Προτιμήσεις», στην ενότητα «Ημερολόγιο», και ανοίξτε ξανά το αρχείο."
 
-#: app/src/ui/ics_file.rs:254
+#: app/src/ui/ics_file.rs:279
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "Δεν μπορεί να προστεθεί τίποτα από αυτό το αρχείο, επειδή τα συμβάντα του "
 "δεν έχουν ώρα έναρξης"
 
-#: app/src/ui/ics_file.rs:260
+#: app/src/ui/ics_file.rs:285
 msgid "Some events were left out, since they have no start time"
 msgstr "Ορισμένα συμβάντα παραλείφθηκαν, επειδή δεν έχουν ώρα έναρξης"
 
-#: app/src/ui/ics_file.rs:270
+#: app/src/ui/ics_file.rs:295
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Το Penguin Mail δεν έχει άδεια χρήσης αυτού του ημερολογίου. Επιτρέψτε το "
 "στις «Προτιμήσεις»."
 
-#: app/src/ui/ics_file.rs:273
+#: app/src/ui/ics_file.rs:298
 msgid "Could not add to your calendar: {reason}"
 msgstr "Δεν ήταν δυνατή η προσθήκη στο ημερολόγιό σας: {reason}"
 

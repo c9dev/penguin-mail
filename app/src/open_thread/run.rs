@@ -1068,7 +1068,9 @@ impl ThreadRun {
 /// The events of a loose message's calendar part, as a file's: the first
 /// to show and the rest beside it, with no change and no answer.
 fn kept_events(ics: &str) -> Option<Opened> {
-    let mut events = crate::ui::ics_file::events_of(ics).unwrap_or_default().into_iter();
+    let mut events = crate::ui::ics_file::events_of(ics)
+        .unwrap_or_default()
+        .into_iter();
     let invitation = events.next()?;
     Some(Opened {
         invitation,

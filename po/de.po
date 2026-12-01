@@ -6193,7 +6193,7 @@ msgstr "API-Schlüssel für Keenable (gespeichert)"
 msgid "Keenable API Key (Optional)"
 msgstr "API-Schlüssel für Keenable (optional)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2460
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2466
 #: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6660,12 +6660,12 @@ msgstr "Basilikum"
 msgid "Tomato"
 msgstr "Tomate"
 
-#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2515
 msgid "By email"
 msgstr "Per E-Mail"
 
-#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2521
-#: app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2511
+#: app/src/ui/calendar/editor.rs:2515
 msgid "Reminder"
 msgstr "Erinnerung"
 
@@ -9239,8 +9239,8 @@ msgstr "Diese Datei ist leer."
 msgid "This file does not hold a message."
 msgstr "Diese Datei enthält keine Nachricht."
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:58
-#: app/src/ui/ics_file.rs:60
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:79
+#: app/src/ui/ics_file.rs:81
 msgid "Could Not Open This File"
 msgstr "Diese Datei konnte nicht geöffnet werden"
 
@@ -9621,31 +9621,39 @@ msgstr "Ihre neue Adresse"
 msgid "Address Created"
 msgstr "Adresse erstellt"
 
-#: app/src/ui/ics_file.rs:47
+#: app/src/ui/ics_file.rs:56
+msgid "The event at line {line} is not written the way calendar files are."
+msgstr "Das Ereignis in Zeile {line} ist nicht so geschrieben, wie Kalenderdateien es sind."
+
+#: app/src/ui/ics_file.rs:59
+msgid "The text is not written the way calendar files are."
+msgstr "Der Text ist nicht so geschrieben, wie Kalenderdateien es sind."
+
+#: app/src/ui/ics_file.rs:68
 msgid "This file is too large to be a calendar."
 msgstr "Diese Datei ist zu groß für einen Kalender."
 
-#: app/src/ui/ics_file.rs:55
+#: app/src/ui/ics_file.rs:76
 msgid "Calendar File"
 msgstr "Kalenderdatei"
 
-#: app/src/ui/ics_file.rs:63
+#: app/src/ui/ics_file.rs:85
 msgid "Could Not Read This Calendar File"
 msgstr "Diese Kalenderdatei konnte nicht gelesen werden"
 
-#: app/src/ui/ics_file.rs:69
+#: app/src/ui/ics_file.rs:94
 msgid "No Events in This File"
 msgstr "Keine Termine in dieser Datei"
 
-#: app/src/ui/ics_file.rs:70
+#: app/src/ui/ics_file.rs:95
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail hat darin keinen Termin zum Hinzufügen gefunden."
 
-#: app/src/ui/ics_file.rs:132
+#: app/src/ui/ics_file.rs:157
 msgid "A file has nobody to answer to"
 msgstr "Eine Datei hat niemanden, dem geantwortet werden kann"
 
-#: app/src/ui/ics_file.rs:172
+#: app/src/ui/ics_file.rs:197
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9656,24 +9664,24 @@ msgstr ""
 "einen unter Kalender in den Einstellungen. Öffnen Sie die Datei anschließend "
 "erneut."
 
-#: app/src/ui/ics_file.rs:254
+#: app/src/ui/ics_file.rs:279
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr ""
 "In dieser Datei lässt sich nichts hinzufügen, da ihre Termine keine "
 "Startzeit haben"
 
-#: app/src/ui/ics_file.rs:260
+#: app/src/ui/ics_file.rs:285
 msgid "Some events were left out, since they have no start time"
 msgstr "Einige Termine wurden ausgelassen, da sie keine Startzeit haben"
 
-#: app/src/ui/ics_file.rs:270
+#: app/src/ui/ics_file.rs:295
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr ""
 "Penguin Mail hat keine Berechtigung, diesen Kalender zu verwenden. Erlauben "
 "Sie es in den Einstellungen."
 
-#: app/src/ui/ics_file.rs:273
+#: app/src/ui/ics_file.rs:298
 msgid "Could not add to your calendar: {reason}"
 msgstr "Hinzufügen zu Ihrem Kalender fehlgeschlagen: {reason}"
 

@@ -39,6 +39,27 @@ pub fn events_of(text: &str) -> Result<Vec<Invitation>, String> {
         .collect())
 }
 
+/// The parser's refusal in one line: it spells out a trace of every nested
+/// block, which no window should show. The first line number in it is the
+/// event the parser stopped in.
+fn short_reason(parser: &str) -> String {
+    let line = parser
+        .split_once("at line ")
+        .map(|(_, rest)| {
+            rest.chars()
+                .take_while(char::is_ascii_digit)
+                .collect::<String>()
+        })
+        .filter(|digits| !digits.is_empty());
+    match line {
+        Some(line) => fill(
+            &gettext("The event at line {line} is not written the way calendar files are."),
+            &[("line", &line)],
+        ),
+        None => gettext("The text is not written the way calendar files are."),
+    }
+}
+
 /// Why a file gave no events, in words for the window.
 fn unreadable(path: &Path) -> Option<String> {
     let size = std::fs::metadata(path).map(|m| m.len());
@@ -59,8 +80,12 @@ pub fn open(app: &Rc<App>, path: &Path) -> adw::Window {
         None => std::fs::read(path)
             .map_err(|err| (gettext("Could Not Open This File"), err.to_string()))
             .and_then(|bytes| {
-                events_of(&String::from_utf8_lossy(&bytes))
-                    .map_err(|why| (gettext("Could Not Read This Calendar File"), why))
+                events_of(&String::from_utf8_lossy(&bytes)).map_err(|why| {
+                    (
+                        gettext("Could Not Read This Calendar File"),
+                        short_reason(&why),
+                    )
+                })
             }),
     };
     match read {
@@ -292,6 +317,14 @@ mod tests {
         SUMMARY:PLANE to London\r\nDTSTART:20261130T161000Z\r\n\
         DTEND:20261130T174500Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
+    /// The file from issue 265: a line that continues the description
+    /// without a leading space.
+    const BAD_CONTINUATION: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n\
+        PRODID:-//Example//Calendar Test//EN\r\nBEGIN:VEVENT\r\nUID:calendar-test@example.invalid\r\n\
+        DTSTAMP:20270101T120000Z\r\nDTSTART:20270102T120000Z\r\nDTEND:20270102T130000Z\r\n\
+        SUMMARY:Example event\r\nDESCRIPTION:First paragraph\r\n\
+        \\nWir wünschen Ihnen eine gute Fahrt.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
     #[test]
     fn a_saved_invitation_reads_as_an_event_to_keep() {
         let events = events_of(REQUEST).unwrap();
@@ -319,18 +352,26 @@ mod tests {
     }
 
     #[test]
+    fn the_parsers_trace_shrinks_to_the_line_it_stopped_at() {
+        let why = events_of(BAD_CONTINUATION).unwrap_err();
+        assert_eq!(
+            short_reason(&why),
+            "The event at line 4 is not written the way calendar files are."
+        );
+        assert_eq!(
+            short_reason("no position"),
+            "The text is not written the way calendar files are."
+        );
+    }
+
+    #[test]
     fn a_calendar_with_no_events_is_readable_and_empty() {
         let empty = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
         assert_eq!(events_of(empty).unwrap().len(), 0);
     }
 
-    /// The file from issue 265: a line that continues the description
-    /// without a leading space.
     #[test]
-    fn a_bad_continuation_line_names_the_problem() {
-        let text = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a@example.invalid\r\n\
-            DTSTART:20270102T120000Z\r\nSUMMARY:Example event\r\nDESCRIPTION:First paragraph\r\n\
-            \\nWir wünschen Ihnen eine gute Fahrt.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-        assert!(events_of(text).is_err_and(|why| !why.is_empty()));
+    fn a_bad_continuation_line_is_unreadable() {
+        assert!(events_of(BAD_CONTINUATION).is_err());
     }
 }

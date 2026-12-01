@@ -5891,7 +5891,7 @@ msgstr "Keenable API 키(저장됨)"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 키(선택 사항)"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2460
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2466
 #: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}, {address}"
@@ -6351,12 +6351,12 @@ msgstr "바질"
 msgid "Tomato"
 msgstr "토마토"
 
-#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2515
 msgid "By email"
 msgstr "이메일로"
 
-#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2521
-#: app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2511
+#: app/src/ui/calendar/editor.rs:2515
 msgid "Reminder"
 msgstr "알림"
 
@@ -8873,8 +8873,8 @@ msgstr "이 파일은 비어 있습니다."
 msgid "This file does not hold a message."
 msgstr "이 파일에는 메시지가 없습니다."
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:58
-#: app/src/ui/ics_file.rs:60
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:79
+#: app/src/ui/ics_file.rs:81
 msgid "Could Not Open This File"
 msgstr "파일을 열 수 없습니다"
 
@@ -9243,31 +9243,39 @@ msgstr "새 주소"
 msgid "Address Created"
 msgstr "주소 생성됨"
 
-#: app/src/ui/ics_file.rs:47
+#: app/src/ui/ics_file.rs:56
+msgid "The event at line {line} is not written the way calendar files are."
+msgstr "{line}번째 줄의 일정이 캘린더 파일 형식으로 작성되지 않았습니다."
+
+#: app/src/ui/ics_file.rs:59
+msgid "The text is not written the way calendar files are."
+msgstr "텍스트가 캘린더 파일 형식으로 작성되지 않았습니다."
+
+#: app/src/ui/ics_file.rs:68
 msgid "This file is too large to be a calendar."
 msgstr "캘린더 파일로 사용하기에는 너무 큽니다."
 
-#: app/src/ui/ics_file.rs:55
+#: app/src/ui/ics_file.rs:76
 msgid "Calendar File"
 msgstr "캘린더 파일"
 
-#: app/src/ui/ics_file.rs:63
+#: app/src/ui/ics_file.rs:85
 msgid "Could Not Read This Calendar File"
 msgstr "이 캘린더 파일을 읽을 수 없습니다"
 
-#: app/src/ui/ics_file.rs:69
+#: app/src/ui/ics_file.rs:94
 msgid "No Events in This File"
 msgstr "파일에 일정 없음"
 
-#: app/src/ui/ics_file.rs:70
+#: app/src/ui/ics_file.rs:95
 msgid "Penguin Mail found no event to add in it."
 msgstr "추가할 일정을 찾지 못했습니다."
 
-#: app/src/ui/ics_file.rs:132
+#: app/src/ui/ics_file.rs:157
 msgid "A file has nobody to answer to"
 msgstr "파일에는 응답을 받을 사람이 없습니다"
 
-#: app/src/ui/ics_file.rs:172
+#: app/src/ui/ics_file.rs:197
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9276,20 +9284,20 @@ msgstr ""
 "일정을 추가할 수 있는 캘린더가 있는 계정이 없습니다. 캘린더가 있는 계정을 추"
 "가하거나 환경설정의 캘린더에서 활성화한 후 파일을 다시 여세요."
 
-#: app/src/ui/ics_file.rs:254
+#: app/src/ui/ics_file.rs:279
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr "이 파일의 일정에는 시작 시간이 없어 추가할 수 있는 항목이 없습니다"
 
-#: app/src/ui/ics_file.rs:260
+#: app/src/ui/ics_file.rs:285
 msgid "Some events were left out, since they have no start time"
 msgstr "시작 시간이 없는 일정은 제외되었습니다"
 
-#: app/src/ui/ics_file.rs:270
+#: app/src/ui/ics_file.rs:295
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "이 캘린더를 사용할 권한이 없습니다. 환경설정에서 허용하세요."
 
-#: app/src/ui/ics_file.rs:273
+#: app/src/ui/ics_file.rs:298
 msgid "Could not add to your calendar: {reason}"
 msgstr "캘린더에 추가할 수 없습니다: {reason}"
 

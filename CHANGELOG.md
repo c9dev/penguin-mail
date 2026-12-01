@@ -61,6 +61,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Typing a time such as 17:00 in the Start or End time list of the event editor now narrows the list to that time.
+- A calendar file Penguin Mail cannot read says "Could Not Read This Calendar File" and where the problem is, instead of "No Events in This File".
+- A one-off Outlook or Microsoft 365 event keeps the time zone it was made in, and the event editor names that zone beside the start and end times when it differs from your computer's. Events already synced keep their stored zone until they change on the server.
 - A picture inside a message shows when the message refers to it as `CID:` in capital letters; it stayed blank before.
 - On a desktop other than GNOME, such as KDE Plasma, the calendar's Automatic clock follows your region's 12-hour or 24-hour format instead of always showing 24-hour.
 - When the message list is scrolled to the top and new mail arrives, the list stays at the top so the new mail shows. A list you scrolled down stays where it is.

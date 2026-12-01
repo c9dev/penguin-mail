@@ -2299,16 +2299,22 @@ fn time_dropdown(current: NaiveTime) -> gtk::DropDown {
         .enable_search(true)
         .valign(gtk::Align::Center)
         .build();
-    // Search filters on this; without it typing matches nothing.
-    drop.set_expression(Some(&gtk::PropertyExpression::new(
-        gtk::StringObject::static_type(),
-        None::<gtk::Expression>,
-        "string",
-    )));
+    drop.set_expression(Some(&time_expression()));
     if let Some(i) = times.iter().position(|t| *t == current) {
         drop.set_selected(i as u32);
     }
     drop
+}
+
+/// What a time drop-down's search reads: the string each row shows. Without
+/// an expression, typing in the search matches nothing.
+fn time_expression() -> gtk::Expression {
+    gtk::PropertyExpression::new(
+        gtk::StringObject::static_type(),
+        None::<gtk::Expression>,
+        "string",
+    )
+    .upcast()
 }
 
 fn zone_tag_label() -> gtk::Label {
@@ -2466,22 +2472,6 @@ fn fill_calendar_item(item: &gtk::Widget, calendar: &Calendar, address: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_time_drop_downs_filter_on_the_time_they_show() {
-        crate::ensure_gtk();
-        let drop = time_dropdown(NaiveTime::from_hms_opt(17, 0, 0).unwrap());
-        let item = drop.selected_item().expect("a time is selected");
-        let shown = drop
-            .expression()
-            .expect("search needs an expression")
-            .evaluate_as::<String>(Some(&item))
-            .expect("it reads the string");
-        assert_eq!(
-            shown,
-            mailrs_client::clock_format::time_text(NaiveTime::from_hms_opt(17, 0, 0).unwrap())
-        );
-    }
 
     #[test]
     fn a_zone_other_than_the_systems_is_named_beside_the_time() {

@@ -5764,7 +5764,7 @@ msgstr "Keenable API 金鑰（已儲存）"
 msgid "Keenable API Key (Optional)"
 msgstr "Keenable API 金鑰（選填）"
 
-#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2460
+#: app/src/ui/autocomplete.rs:311 app/src/ui/calendar/editor.rs:2466
 #: app/src/ui/composer/recipients.rs:212
 msgid "{name}, {address}"
 msgstr "{name}，{address}"
@@ -6222,12 +6222,12 @@ msgstr "羅勒綠"
 msgid "Tomato"
 msgstr "番茄紅"
 
-#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2226 app/src/ui/calendar/editor.rs:2515
 msgid "By email"
 msgstr "以電子郵件"
 
-#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2521
-#: app/src/ui/calendar/editor.rs:2525
+#: app/src/ui/calendar/editor.rs:2227 app/src/ui/calendar/editor.rs:2511
+#: app/src/ui/calendar/editor.rs:2515
 msgid "Reminder"
 msgstr "提醒"
 
@@ -8700,8 +8700,8 @@ msgstr "此檔案是空的。"
 msgid "This file does not hold a message."
 msgstr "此檔案不包含郵件。"
 
-#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:58
-#: app/src/ui/ics_file.rs:60
+#: app/src/ui/eml_file.rs:74 app/src/ui/ics_file.rs:79
+#: app/src/ui/ics_file.rs:81
 msgid "Could Not Open This File"
 msgstr "無法開啟此檔案"
 
@@ -9058,31 +9058,39 @@ msgstr "新地址"
 msgid "Address Created"
 msgstr "已建立地址"
 
-#: app/src/ui/ics_file.rs:47
+#: app/src/ui/ics_file.rs:56
+msgid "The event at line {line} is not written the way calendar files are."
+msgstr "第 {line} 行的行程不是日曆檔案的寫法。"
+
+#: app/src/ui/ics_file.rs:59
+msgid "The text is not written the way calendar files are."
+msgstr "文字不是日曆檔案的寫法。"
+
+#: app/src/ui/ics_file.rs:68
 msgid "This file is too large to be a calendar."
 msgstr "此檔案過大，無法作為行事曆。"
 
-#: app/src/ui/ics_file.rs:55
+#: app/src/ui/ics_file.rs:76
 msgid "Calendar File"
 msgstr "行事曆檔案"
 
-#: app/src/ui/ics_file.rs:63
+#: app/src/ui/ics_file.rs:85
 msgid "Could Not Read This Calendar File"
 msgstr "無法讀取此日曆檔案"
 
-#: app/src/ui/ics_file.rs:69
+#: app/src/ui/ics_file.rs:94
 msgid "No Events in This File"
 msgstr "此檔案沒有活動"
 
-#: app/src/ui/ics_file.rs:70
+#: app/src/ui/ics_file.rs:95
 msgid "Penguin Mail found no event to add in it."
 msgstr "Penguin Mail 找不到可新增的活動。"
 
-#: app/src/ui/ics_file.rs:132
+#: app/src/ui/ics_file.rs:157
 msgid "A file has nobody to answer to"
 msgstr "檔案沒有可回覆的對象"
 
-#: app/src/ui/ics_file.rs:172
+#: app/src/ui/ics_file.rs:197
 msgid ""
 "No account here has a calendar Penguin Mail can add to. Add an account with "
 "a calendar, or turn one on in Preferences, under Calendar, then open the "
@@ -9091,20 +9099,20 @@ msgstr ""
 "目前沒有帳號提供可讓 Penguin Mail 新增事件的行事曆。請新增具有行事曆的帳號，"
 "或在偏好設定的「行事曆」中啟用行事曆，然後重新開啟檔案。"
 
-#: app/src/ui/ics_file.rs:254
+#: app/src/ui/ics_file.rs:279
 msgid "Nothing in this file can be added, since its events have no start time"
 msgstr "此檔案中的活動沒有開始時間，因此無法新增任何內容"
 
-#: app/src/ui/ics_file.rs:260
+#: app/src/ui/ics_file.rs:285
 msgid "Some events were left out, since they have no start time"
 msgstr "部分活動沒有開始時間，已略過"
 
-#: app/src/ui/ics_file.rs:270
+#: app/src/ui/ics_file.rs:295
 msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "Penguin Mail 沒有使用此行事曆的權限。請在 [偏好設定] 中允許。"
 
-#: app/src/ui/ics_file.rs:273
+#: app/src/ui/ics_file.rs:298
 msgid "Could not add to your calendar: {reason}"
 msgstr "無法加入行事曆：{reason}"
 
