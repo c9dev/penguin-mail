@@ -273,7 +273,10 @@ fn on_white(picture: &gdk::Texture) -> Option<Vec<u8>> {
     let (pixels, stride) = downloader.download_bytes();
     let mut out = Vec::with_capacity(width as usize * height as usize * 4);
     for row in 0..height as usize {
-        for pixel in pixels[row * stride..][..width as usize * 4].chunks_exact(4) {
+        for pixel in pixels[row * stride..][..width as usize * 4]
+            .as_chunks::<4>()
+            .0
+        {
             // Premultiplied: white behind is what the pixel lacks of its alpha.
             let behind = 255 - pixel[3];
             out.extend([
