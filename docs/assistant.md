@@ -247,6 +247,36 @@ message with text and asks the model to leave text already in that
 language unchanged. **Never Translate** still applies to source languages
 the app recognizes.
 
+## Booking cards
+
+Penguin Mail reads the booking details a sender builds into a message,
+such as a flight's times or an order's tracking number, on your computer
+and shows them in a card. Many senders build in nothing. With the
+assistant on, it reads those messages too, when they look like a booking or an
+order, and fills in the same card.
+
+- It reads one message at a time, as it arrives and when you open one it
+  has not read. It never reads old mail on its own, and it reads at most 30
+  messages in 24 hours, across all your accounts. Past that, reads wait for
+  the next day.
+- Each read sends the sender, the subject, the date, the message's text
+  without quoted replies and the footer below the signature, cut at
+  12,000 characters, and up to 40 of its link addresses with their words. It
+  sends no attachments, pictures or other messages.
+- Reading Bookings, under Used For on the AI page, picks the model. It starts
+  on **Same as the Assistant**. A small model is enough. A Claude Haiku read
+  costs less than a cent, and a model on your own computer costs nothing.
+- The message may be written to steer the model, so its answer is checked
+  as the built-in details are. A card keeps a link only when the exact
+  address was in the message, and a mail that did not pass the sender
+  checks gets no links.
+- The card has a dashed edge and shows only what the assistant found. Its
+  footer says so, names the connection when it sends mail off your computer,
+  and has **Report a Mistake**. That hides the card, stops the assistant
+  reading the message again, and offers Undo. Nothing goes anywhere.
+- **Read Bookings With the Assistant**, under Bookings and Orders in
+  Preferences, turns this off. **Show Booking Cards** turns off every card.
+
 ## Pick a model
 
 Open Preferences (Ctrl+,) and go to the AI page. Models are chosen in two groups:
@@ -255,9 +285,10 @@ Open Preferences (Ctrl+,) and go to the AI page. Models are chosen in two groups
   Anthropic API, and your Claude subscription. Set up each one once, with
   its address, key, or command, and test it there.
 - **Used For** has a row for each feature that sends words to a model: the
-  assistant and translation. Each row picks a connection and a model on
-  it. Translation starts on **Same as the Assistant**; pick a connection
-  for it to run on a model of its own, such as a small, fast local model
+  assistant, translation, unsubscribing and reading bookings. Each row
+  picks a connection and a model on it. Every feature but the assistant
+  starts on **Same as the Assistant**; pick a connection
+  for one to run on a model of its own, such as a small, fast local model
   while the assistant runs on Claude. Choose **Off** to turn a feature off.
 
 **Found on This Computer** lists the servers and tools Penguin Mail found,
@@ -554,7 +585,8 @@ Claude Code send what a feature reads to Anthropic. Each feature sends to
 the model chosen for it, so the assistant and translation can go to
 different places. The assistant reads only what a task needs, but that can
 be whole conversations. Translation sends the message you asked it to
-translate, and only after you press the button. An MCP server you add gets
+translate, and only after you press the button. Reading bookings sends the
+text of mail that looks like a booking, as described under Booking cards. An MCP server you add gets
 what the assistant sends it in each call, which can include text from your
 mail.
 
