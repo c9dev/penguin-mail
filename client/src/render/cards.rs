@@ -822,11 +822,15 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             )),
             _ => None,
         };
-        let sub = [date_of(&first.departs).map(long_day), first.cabin.clone(), route]
-            .into_iter()
-            .flatten()
-            .collect::<Vec<_>>()
-            .join(" · ");
+        let sub = [
+            date_of(&first.departs).map(long_day),
+            first.cabin.clone(),
+            route,
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" · ");
         // "U2 7613", not "U27613": a code that ends in a digit needs its gap.
         let number = match (&first.airline_code, asked) {
             (Some(code), true) => first
@@ -2545,9 +2549,7 @@ pub fn css(dark: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use mailrs_domain::booking::{
-        Booking, Code, HttpsUrl, Key, Links, Source, State, Zoned, time,
-    };
+    use mailrs_domain::booking::{Booking, Code, HttpsUrl, Key, Links, Source, State, Zoned, time};
 
     fn ctx() -> Ctx {
         Ctx {
@@ -2653,7 +2655,13 @@ mod tests {
         let html = card_html(&card, &ctx());
         assert!(html.contains("easyJet U2 7613"), "{html}");
         assert!(html.contains("Lisbon to Amsterdam"));
-        for word in ["Passenger", "Dana Reyes", "Bags", "1 cabin bag", "Manage Booking"] {
+        for word in [
+            "Passenger",
+            "Dana Reyes",
+            "Bags",
+            "1 cabin bag",
+            "Manage Booking",
+        ] {
             assert!(html.contains(word), "{word}");
         }
         assert!(!html.contains("Check-in"), "no check-in link was found");
