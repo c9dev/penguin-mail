@@ -426,7 +426,8 @@ def web_place(node):
     own corner, and the page node itself reports (0, 0), so a click aimed
     at a list item of a message lands that far up and to the left of it,
     on the sidebar. The page's place in the window is the first ancestor
-    above it that has one."""
+    above it that has one, past the scroll pane that holds the page, whose
+    extents are the page's scroll offset."""
     parent = node.get_parent()
     while parent is not None and parent.get_role_name() != "document web":
         parent = parent.get_parent()
@@ -435,6 +436,12 @@ def web_place(node):
     size = parent.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
     above = parent.get_parent()
     while above is not None:
+        # The page's own scroll pane and filler report where the page's
+        # content has scrolled to, as (0, -offset): that is no place in the
+        # window, so they are passed over.
+        if above.get_role_name() in ("scroll pane", "filler"):
+            above = above.get_parent()
+            continue
         box = above.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
         if box.x or box.y:
             return box.x, box.y, size
