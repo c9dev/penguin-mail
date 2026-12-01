@@ -41,6 +41,7 @@ pub enum Change {
     ShowAvatars(bool),
     ShowLogos(bool),
     ShowProtection(bool),
+    RemoveTrackers(bool),
     Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
@@ -346,6 +347,7 @@ impl Change {
             Change::ShowAvatars(on) => settings.show_avatars = on,
             Change::ShowLogos(on) => settings.show_logos = on,
             Change::ShowProtection(on) => settings.show_protection = on,
+            Change::RemoveTrackers(on) => settings.remove_trackers = on,
             Change::Toolbar(slots) => {
                 settings.toolbar = slots.map(|s| crate::ui::toolbar::layout(Some(&s)))
             }
@@ -737,6 +739,7 @@ settable! {
         ShowAvatars => show_avatars,
         ShowLogos => show_logos,
         ShowProtection => show_protection,
+        RemoveTrackers => remove_trackers,
         SoftwareRendering => software_rendering,
         ColorScheme => color_scheme,
         Notifications => notifications,
@@ -1034,6 +1037,7 @@ impl Effects {
             show_avatars,
             show_logos,
             show_protection,
+            remove_trackers,
             toolbar,
             sidebar,
             software_rendering,
@@ -1148,6 +1152,8 @@ impl Effects {
             read_receipts,
             sign_by_default,
             encrypt_when_possible,
+            // Read when a link is clicked, so nothing on screen changes.
+            remove_trackers,
             // The pane reads this as it adds a row, and rows already in the
             // chat stay as the reader left them.
             assistant_details_expanded,
@@ -1369,6 +1375,19 @@ mod tests {
                 vec![Effect::RowAppearance]
             );
         }
+    }
+
+    #[test]
+    fn removing_trackers_is_on_by_default_and_persists_without_redrawing() {
+        use super::{Change, Effects};
+        use crate::settings::Settings;
+        let before: Settings = toml::from_str("").unwrap();
+        assert!(before.remove_trackers);
+        let mut after = before.clone();
+        Change::RemoveTrackers(false).apply_to(&mut after);
+        let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+        assert!(!saved.remove_trackers);
+        assert!(Effects::between(&before, &saved).iter().next().is_none());
     }
 
     #[test]

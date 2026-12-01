@@ -19,8 +19,7 @@ for file in bin/penguin-mail bin/penguin-mail-cli share/applications/io.github.c
     share/metainfo/io.github.c9dev.PenguinMail.metainfo.xml; do
     test -s "$appdir/usr/$file" || { echo "Missing staged file: $file" >&2; exit 1; }
 done
-# appimagetool reads and checks the store listing only under its older
-# appdata name.
+# Older tools read the store listing only under its appdata name.
 ln -s io.github.c9dev.PenguinMail.metainfo.xml \
     "$appdir/usr/share/metainfo/io.github.c9dev.PenguinMail.appdata.xml"
 mkdir -p "$appdir/usr/lib/penguin-mail"
@@ -47,5 +46,9 @@ chmod 755 "$work/appimagetool"
 # Unpacked here rather than with --appimage-extract-and-run, whose runtime
 # leaves its copy in the temporary folder.
 (cd "$work" && ./appimagetool --appimage-extract >/dev/null)
-ARCH=x86_64 "$work/squashfs-root/AppRun" --runtime-file "$work/runtime" \
+# appimagetool's own check also fetches every link in the listing, and GitHub's
+# runners are refused by some of those sites. Run the same check offline and
+# tell appimagetool to skip its copy.
+appstreamcli validate-tree --no-net "$appdir"
+ARCH=x86_64 "$work/squashfs-root/AppRun" --no-appstream --runtime-file "$work/runtime" \
     "$appdir" "$out/penguin-mail-$version-x86_64.AppImage"

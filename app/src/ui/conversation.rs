@@ -114,6 +114,16 @@ pub enum Action {
         x: f64,
         y: f64,
     },
+    /// A web link the reader clicked in a message body.
+    OpenLink(String),
+    /// The menu for a web or mail link in a message body, asked for by a
+    /// right click, or the Menu key at the focused link. The point is in
+    /// the web view's own coordinates.
+    LinkMenu {
+        href: String,
+        x: f64,
+        y: f64,
+    },
     /// The translation card's button: translate the open message, or turn
     /// the translation it already has over.
     Translate,
@@ -133,7 +143,9 @@ pub enum Action {
 /// already intercepts, by clicking a link the way the page's own links are
 /// clicked.
 ///
-/// The `.menu` button on each message's header asks the same way.
+/// The `.menu` button on each message's header asks the same way. A web or
+/// mail link in an open message's body asks for its own menu through
+/// `mailrs:link/`, at the pointer, or at the focused link for the Menu key.
 ///
 /// A right click over selected words keeps WebKit's own menu, so Copy
 /// still works on a quotation the reader picked out.
@@ -151,8 +163,31 @@ const MENU_SCRIPT: &str = r#"(function () {
   var messageAt = function (node) {
     return node && node.closest ? node.closest('.message') : null;
   };
+  // A web or mail link inside an open message's body. The body sits in a
+  // shadow root, so the page's own closest() stops at its edge.
+  var bodyLink = function (node) {
+    var link = node && node.closest ? node.closest('a[href]') : null;
+    if (!link || !/^(https?|mailto):/i.test(link.href)) return null;
+    var root = link.getRootNode();
+    var host = root instanceof ShadowRoot ? root.host : link;
+    return host.closest('.message.expanded .body') ? link : null;
+  };
+  var askLink = function (link, x, y) {
+    var anchor = document.createElement('a');
+    anchor.href = 'mailrs:link/' + Math.round(x) + '/' + Math.round(y) + '/' +
+      (++asked) + '/' + encodeURIComponent(link.href);
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+  };
   document.addEventListener('contextmenu', function (event) {
     if (String(window.getSelection())) return;
+    var link = bodyLink(event.composedPath()[0]);
+    if (link) {
+      event.preventDefault();
+      askLink(link, event.clientX, event.clientY);
+      return;
+    }
     var article = messageAt(event.target);
     if (!article) return;
     event.preventDefault();
@@ -168,6 +203,16 @@ const MENU_SCRIPT: &str = r#"(function () {
     ask(messageAt(button), box.right, box.bottom + 2);
   });
   window.mailrsMenuKey = function () {
+    var active = document.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    var link = bodyLink(active);
+    if (link) {
+      var at = link.getBoundingClientRect();
+      askLink(link, at.left, at.bottom + 2);
+      return;
+    }
     var article = messageAt(document.activeElement) ||
       document.querySelector('.message.expanded');
     if (!article) return;
@@ -2045,6 +2090,19 @@ impl ConversationView {
                     y,
                 });
             }
+        } else if let Some(rest) = uri.strip_prefix("mailrs:link/") {
+            let mut parts = rest.splitn(4, '/');
+            if let (Some(x), Some(y), Some(_), Some(href)) =
+                (parts.next(), parts.next(), parts.next(), parts.next())
+                && let (Ok(x), Ok(y)) = (x.parse(), y.parse())
+                && let Some(href) = gtk::glib::Uri::unescape_string(href, None)
+            {
+                actions(Action::LinkMenu {
+                    href: href.to_string(),
+                    x,
+                    y,
+                });
+            }
         } else if let Some(message_id) = mailrs_client::render::source_of(uri) {
             actions(Action::ViewSource {
                 message_id: message_id.to_string(),
@@ -2065,8 +2123,7 @@ impl ConversationView {
         } else if let Some(address) = uri.strip_prefix("mailto:") {
             actions(Action::Mailto(address.to_string()));
         } else if uri.starts_with("https://") || uri.starts_with("http://") {
-            let window = self.page.root().and_downcast::<gtk::Window>();
-            gtk::UriLauncher::new(uri).launch(window.as_ref(), gio::Cancellable::NONE, |_| {});
+            actions(Action::OpenLink(uri.to_string()));
         }
     }
 

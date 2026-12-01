@@ -161,6 +161,7 @@ app/src/ui/window/images.rs
 app/src/ui/window/in_flight.rs
 app/src/ui/window/invitation.rs
 app/src/ui/window/loose.rs
+app/src/ui/window/link_menu.rs
 app/src/ui/window/message_menu.rs
 app/src/ui/window/notice.rs
 app/src/ui/window/on_screen.rs

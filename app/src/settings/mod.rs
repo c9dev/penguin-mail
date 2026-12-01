@@ -57,6 +57,8 @@ pub struct Settings {
     pub show_logos: bool,
     /// Mark a message that arrived encrypted or signed in the message list.
     pub show_protection: bool,
+    /// Open a clicked web link without the tracking parameters senders add.
+    pub remove_trackers: bool,
     /// None keeps the default toolbar; an empty list hides all optional buttons.
     pub toolbar: Option<Vec<crate::ui::toolbar::Slot>>,
     /// Visible sidebar rows and favorites.
@@ -573,6 +575,7 @@ impl Default for Settings {
             show_avatars: true,
             show_logos: true,
             show_protection: false,
+            remove_trackers: true,
             toolbar: None,
             sidebar: SidebarLayout::default(),
             software_rendering: false,

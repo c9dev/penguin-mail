@@ -17,4 +17,5 @@ pub mod richtext;
 pub mod sanitize;
 pub mod stray_markdown;
 pub mod templates;
+pub mod trackers;
 pub mod wanted;

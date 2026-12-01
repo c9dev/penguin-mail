@@ -252,6 +252,15 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         settings.show_logos,
         Change::ShowLogos,
     ));
+    images.add(&switch(
+        app,
+        &gettext("Remove Trackers From Links"),
+        Some(&gettext(
+            "Open links without the tracking codes senders add to them",
+        )),
+        settings.remove_trackers,
+        Change::RemoveTrackers,
+    ));
     images.add(&combo(
         app,
         &gettext("Read Receipts"),
