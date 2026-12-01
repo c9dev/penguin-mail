@@ -562,3 +562,28 @@ fn a_lookalike_domain_that_signs_for_itself_reads_as_its_own_domain() {
     };
     assert_eq!(code.service, "exampleid.example");
 }
+
+#[test]
+fn a_renewal_invoice_named_for_its_plan_gives_a_subscription() {
+    let html = "<html><body><p>Your Family plan renews on the date below.</p><script type=\"application/ld+json\">{\"@context\":\"http://schema.org\",\"@type\":\"Invoice\",\"provider\":{\"@type\":\"Organization\",\"name\":\"Dobra Music\"},\"referenceNumber\":\"DM-5521\",\"name\":\"Subscription renewal Family plan\",\"totalPaymentDue\":{\"@type\":\"PriceSpecification\",\"price\":\"17.99\",\"priceCurrency\":\"EUR\"},\"paymentDueDate\":\"2026-12-09\",\"paymentStatus\":\"http://schema.org/PaymentDue\",\"url\":\"https://dobramusic.example/account\",\"paymentUrl\":\"https://dobramusic.example/account\"}</script></body></html>";
+    let mail = Mail {
+        from_domain: "dobramusic.example".into(),
+        date: 1,
+        verified: true,
+    };
+    let mut found = from_things(&markup::things(html), &mail);
+    found.extend(account::read(
+        &mail,
+        &account::Text {
+            subject: "Your plan renews on 9 December",
+            body: "Your Family plan renews on the date below.",
+            sender_name: "Dobra Music",
+            bulk: false,
+            links: &[],
+        },
+        "m",
+    ));
+    let found = booking::group(found);
+    let tags: Vec<_> = found.iter().map(|b| b.kind.tag()).collect();
+    assert_eq!(tags, [Tag::Subscription]);
+}

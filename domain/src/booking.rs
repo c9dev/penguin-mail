@@ -10,6 +10,7 @@ use crate::EpochMillis;
 
 pub mod account;
 pub mod airports;
+pub mod calendar;
 mod change;
 mod likely;
 pub mod pass;
@@ -18,7 +19,7 @@ mod thing;
 pub mod time;
 
 pub use change::{Change, Field, changes, merge};
-pub use likely::{Meta, likely, registrable};
+pub use likely::{Meta, is_boarding_file, likely, registrable};
 pub use pass::Pass;
 pub use schema::{Mail, from_pass, from_things, group};
 pub use thing::{HttpsUrl, Thing, Value};
@@ -323,6 +324,14 @@ pub struct Stop {
 }
 
 impl Leg {
+    /// The boarding pass as the data of a QR code, when the markup gave it
+    /// as one. Other barcode types draw nothing, and a token past what a
+    /// code can hold is no pass.
+    pub fn qr_data(&self) -> Option<&str> {
+        let data = self.pass.as_deref()?.strip_prefix("qrCode:")?;
+        (!data.is_empty() && data.len() <= 1_500).then_some(data)
+    }
+
     /// Airline, number and local departure date: what a later mail about
     /// the same flight has in common with this one.
     pub fn key(&self) -> String {
@@ -377,6 +386,9 @@ pub struct Parcel {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Order {
     pub shop: String,
+    /// The shop's logo, when the sender signed the mail.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub logo: Option<HttpsUrl>,
     pub number: Option<String>,
     pub placed: Option<Zoned>,
     pub total: Option<Money>,
@@ -441,6 +453,10 @@ pub struct RentalCar {
 pub struct Ride {
     pub service: String,
     pub pickup: Place,
+    /// Where the ride ends, when the mail says; the time is only an
+    /// estimate, so the card draws it hollow.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropoff: Option<Place>,
     pub at: Zoned,
 }
 

@@ -15,6 +15,21 @@ use mailrs_client::booking_words;
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
 use mailrs_domain::translate::{fill, gettext};
 
+/// Whether rows draw the mark and the facts of a booking, which the
+/// "Show Booking Cards" preference turns off.
+static SHOW_BOOKINGS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn show_booking_marks(on: bool) {
+    SHOW_BOOKINGS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn booking_of(thread: &ThreadSummary) -> Option<&mailrs_domain::booking::Brief> {
+    thread
+        .booking
+        .as_deref()
+        .filter(|_| SHOW_BOOKINGS.load(std::sync::atomic::Ordering::Relaxed))
+}
+
 mod imp {
     use super::*;
 
@@ -405,7 +420,7 @@ fn with_protection(described: String, thread: &ThreadSummary, on: bool) -> Strin
 
 /// `described` with the booking's kind and facts ahead of it.
 fn with_booking(thread: &ThreadSummary, described: String) -> String {
-    match thread.booking.as_deref() {
+    match booking_of(thread) {
         Some(brief) => format!(
             "{}, {described}",
             booking_words::spoken_lead(brief, Local::now().date_naive())
@@ -484,7 +499,7 @@ impl ThreadRow {
         };
         // The booking's facts take one of the preview's lines, as the
         // mockup draws, and show even when the preview is off.
-        let count = count.saturating_sub(i32::from(thread.booking.is_some()));
+        let count = count.saturating_sub(i32::from(booking_of(thread).is_some()));
         snippet.set_lines(count.max(1));
         snippet.set_visible(!compact && count > 0 && !thread.snippet.trim().is_empty());
         let imp = self.imp();
@@ -688,7 +703,7 @@ impl ThreadRow {
             .get()
             .expect("mute mark exists")
             .set_visible(thread.muted);
-        let brief = thread.booking.as_deref();
+        let brief = booking_of(thread);
         imp.invite
             .get()
             .expect("invitation mark exists")

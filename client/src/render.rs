@@ -14,6 +14,8 @@ use crate::format::{avatar_hue, full_date, header_date, human_size, initials};
 use crate::quoted;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
+mod card_icons;
+pub mod cards;
 pub mod receipt;
 
 pub use receipt::Receipt;
@@ -65,6 +67,12 @@ pub struct MessageView<'a> {
     /// article then keeps an empty place between the header and the body,
     /// which the card, a widget of the window, is laid over.
     pub event_slot: bool,
+    /// The booking and account cards this message carries, drawn in the
+    /// page between its header and its body.
+    pub cards: &'a [cards::Card],
+    /// Whether the page may load remote pictures, which the cards' photos
+    /// and thumbnails wait on.
+    pub images: bool,
     /// What the message says about the read receipt its sender asked for,
     /// or `None` when it asked for none the app would offer.
     pub receipt: Option<Receipt<'a>>,
@@ -361,6 +369,17 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
             "<div class=\"event-slot\" tabindex=\"0\" role=\"group\" aria-label=\"{}\"></div>",
             escape(&gettext("Invitation"))
         );
+    }
+    if !view.cards.is_empty() {
+        let now = chrono::Local::now();
+        html.push_str(&cards::cards_html(
+            view.cards,
+            &cards::Ctx {
+                now: now.timestamp_millis(),
+                today: now.date_naive(),
+                images: view.images,
+            },
+        ));
     }
     if let Some(Receipt::Asked { to, working }) = view.receipt {
         receipt::card(html, &meta.id, to, working);
@@ -1140,6 +1159,7 @@ opacity 180ms cubic-bezier(0.23,1,0.32,1)}}\
 @media (prefers-reduced-motion:reduce){{.fold,.message{{transition:none}}}}\
 .event-slot{{height:var(--event-card,0px);margin:20px 0 24px;outline:none}}\
 @media print{{.event-slot{{display:none}}}}\
+{cards}\
 .body{{margin:14px 0 2px 52px}}\
 .text{{white-space:pre-wrap;overflow-wrap:anywhere}}\
 .body.text{{margin-left:0}}\
@@ -1185,6 +1205,7 @@ color:inherit;text-decoration:none;min-width:0}}\
         fold = FOLD_MS,
         trimmed = TRIMMED_CSS,
         receipts = receipt::css(theme.dark),
+        cards = cards::css(theme.dark),
         scheme = if theme.dark { "dark" } else { "light" },
         accent = theme.accent,
         accent_text = theme.accent_text,
@@ -1433,6 +1454,8 @@ mod tests {
                 expanded: false,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1456,6 +1479,8 @@ mod tests {
             thumbnails: &no_thumbs,
             // Both fixtures are already clean.
             event_slot: false,
+            cards: &[],
+            images: false,
             receipt: None,
             read_by: None,
             sanitized: body.html.as_deref().map(|html| Sanitized {
@@ -1509,6 +1534,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1572,6 +1599,8 @@ mod tests {
             expanded: false,
             thumbnails: &no_thumbs,
             event_slot: false,
+            cards: &[],
+            images: false,
             receipt: None,
             read_by: None,
             sanitized: None,
@@ -1619,6 +1648,8 @@ mod tests {
                 expanded: false,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1647,6 +1678,8 @@ mod tests {
                     expanded: false,
                     thumbnails: &no_thumbs,
                     event_slot: false,
+                    cards: &[],
+                    images: false,
                     receipt: None,
                     read_by: None,
                     sanitized: None,
@@ -1657,6 +1690,8 @@ mod tests {
                     expanded: true,
                     thumbnails: &no_thumbs,
                     event_slot: false,
+                    cards: &[],
+                    images: false,
                     receipt: None,
                     read_by: None,
                     sanitized: None,
@@ -1711,6 +1746,8 @@ mod tests {
             thumbnails: &no_thumbs,
             sanitized: None,
             event_slot,
+            cards: &[],
+            images: false,
             receipt: None,
             read_by: None,
         };
@@ -1748,6 +1785,8 @@ mod tests {
                 thumbnails: &no_thumbs,
                 sanitized: None,
                 event_slot: true,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
             }],
@@ -1773,6 +1812,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: Some(Sanitized {
@@ -1822,6 +1863,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1866,6 +1909,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1910,6 +1955,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1954,6 +2001,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -1990,6 +2039,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2023,6 +2074,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2064,6 +2117,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2096,6 +2151,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2130,6 +2187,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2163,6 +2222,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2183,6 +2244,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2197,6 +2260,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2241,6 +2306,8 @@ mod tests {
                 expanded: true,
                 thumbnails: &no_thumbs,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
                 sanitized: None,
@@ -2375,6 +2442,8 @@ mod tests {
                 thumbnails: &thumbs,
                 sanitized: None,
                 event_slot: false,
+                cards: &[],
+                images: false,
                 receipt: None,
                 read_by: None,
             }],
@@ -2400,6 +2469,8 @@ mod tests {
             thumbnails: no_thumbs,
             sanitized: None,
             event_slot: false,
+            cards: &[],
+            images: false,
             receipt: None,
             read_by: body.read_report.as_ref(),
         }

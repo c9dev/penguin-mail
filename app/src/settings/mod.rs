@@ -29,6 +29,12 @@ pub struct Settings {
     /// Group replies into conversations instead of listing each message.
     pub threading: bool,
     pub pull_to_refresh: bool,
+    /// Whether booking and account cards show in messages and marks in the
+    /// list, and arriving mail is read for them.
+    pub show_booking_cards: bool,
+    /// Whether a sign-in alert and a code that has stopped working are
+    /// archived as they are read.
+    pub file_away_alerts: bool,
     pub mark_read: MarkRead,
     pub follow_selection_direction: bool,
     pub remote_images: RemoteImages,
@@ -553,6 +559,8 @@ impl Default for Settings {
         Settings {
             threading: true,
             pull_to_refresh: false,
+            show_booking_cards: true,
+            file_away_alerts: false,
             mark_read: MarkRead::Immediately,
             follow_selection_direction: true,
             remote_images: RemoteImages::Ask,

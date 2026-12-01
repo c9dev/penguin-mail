@@ -41,6 +41,7 @@ impl Notifications {
                 target: id.to_string(),
                 buttons: notify::Button::ALL
                     .into_iter()
+                    .chain([notify::Button::CopyCode])
                     .filter(|button| notice.buttons.contains(button))
                     .map(Action::Mail)
                     .collect(),

@@ -24,6 +24,8 @@ use super::{
 pub enum Change {
     Threading(bool),
     PullToRefresh(bool),
+    ShowBookingCards(bool),
+    FileAwayAlerts(bool),
     MarkRead(MarkRead),
     FollowSelectionDirection(bool),
     RemoteImages(RemoteImages),
@@ -329,6 +331,8 @@ impl Change {
             Change::WindowSize(size) => settings.window_size = Some(size),
             Change::Threading(on) => settings.threading = on,
             Change::PullToRefresh(on) => settings.pull_to_refresh = on,
+            Change::ShowBookingCards(on) => settings.show_booking_cards = on,
+            Change::FileAwayAlerts(on) => settings.file_away_alerts = on,
             Change::MarkRead(when) => settings.mark_read = when,
             Change::FollowSelectionDirection(on) => settings.follow_selection_direction = on,
             Change::RemoteImages(when) => settings.remote_images = when,
@@ -747,6 +751,8 @@ settable! {
         ComposeFormat => compose_format,
     }
     held_back {
+        show_booking_cards,
+        file_away_alerts,
         // The person's own keys, a list of changes and a set to start from.
         shortcut_preset,
         shortcuts,
@@ -870,6 +876,9 @@ pub enum Effect {
     ListShape,
     /// Whether a touchpad pull checks for mail.
     PullToRefresh,
+    /// Booking cards on or off, and alerts filed away or not: the sync
+    /// reads both, and the rows show or hide their marks.
+    Bookings,
     /// The sidebar's accounts: their order, names, colours, smart
     /// mailboxes, and VIPs.
     Accounts,
@@ -917,9 +926,10 @@ pub enum Effect {
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 20] = [
+    pub const ALL: [Effect; 21] = [
         Effect::ListShape,
         Effect::PullToRefresh,
+        Effect::Bookings,
         Effect::Accounts,
         Effect::RowColors,
         Effect::RowAppearance,
@@ -1011,6 +1021,8 @@ impl Effects {
         let Settings {
             threading,
             pull_to_refresh,
+            show_booking_cards,
+            file_away_alerts,
             mark_read,
             follow_selection_direction,
             remote_images,
@@ -1189,6 +1201,10 @@ impl Effects {
             .filter(|effect| match effect {
                 Effect::ListShape => *threading != before.threading,
                 Effect::PullToRefresh => *pull_to_refresh != before.pull_to_refresh,
+                Effect::Bookings => {
+                    *show_booking_cards != before.show_booking_cards
+                        || *file_away_alerts != before.file_away_alerts
+                }
                 Effect::Accounts => {
                     smart_changed
                         || colors_changed
@@ -2092,6 +2108,7 @@ mod tests {
         let mut after = before.clone();
         after.threading = !before.threading;
         after.pull_to_refresh = !before.pull_to_refresh;
+        after.show_booking_cards = !before.show_booking_cards;
         after.smart_mailboxes[0].name = "Renamed".into();
         after.account_colors.insert("ann@example.com".into(), 2);
         after.vips.insert("bo@example.com".into(), "Bo".into());
@@ -2251,6 +2268,7 @@ mod tests {
             Change::Toolbar(Some(vec![])),
             Change::Threading(false),
             Change::PullToRefresh(true),
+            Change::ShowBookingCards(false),
             Change::BoldUnread(false),
             Change::ShortcutPreset(crate::settings::ShortcutPreset::Gmail),
             Change::ListLayout(crate::settings::ListLayout::FullWidth),

@@ -368,6 +368,53 @@ async fn account_mail_shows_only_with_the_providers_signature() {
 }
 
 #[tokio::test]
+async fn a_notification_offers_only_a_code_the_scan_accepted_and_scans_mail_nobody_has() {
+    let h = harness().await;
+    for (id, file) in [("code", mail_file!("code-signed")), ("phish", mail_file!("code-unsigned"))] {
+        deliver(
+            &h,
+            id,
+            file,
+            0,
+            "no-reply@accounts.exampleid.example",
+            "Your verification code",
+            &["INBOX"],
+        );
+    }
+    h.bootstrap_all().await;
+    // No arrival step has run: the notification's own look files the mail.
+    assert_eq!(h.sync.notice_code("code").await.as_deref(), Some("482913"));
+    assert_eq!(h.sync.notice_code("phish").await, None);
+    assert_eq!(h.sync.notice_code("missing").await, None);
+}
+
+#[tokio::test]
+async fn an_opened_message_the_arrival_step_skipped_is_read_all_the_same() {
+    let h = harness().await;
+    deliver(
+        &h,
+        "plain",
+        mail_file!("subscription"),
+        1,
+        "someone@unlisted.example",
+        "Hello",
+        &["INBOX"],
+    );
+    h.bootstrap_all().await;
+    h.sync.bookings_step().await.unwrap();
+    assert_eq!(count(&h, Tag::Subscription).await, 0, "nothing marked it as likely");
+    let body = std::sync::Arc::new(h.sync.body("plain").await.unwrap());
+    let found = h
+        .sync
+        .open_bookings("t-plain", vec![("plain".into(), body)])
+        .await
+        .unwrap();
+    let (message, rows) = found.expect("the opened thread has a card");
+    assert_eq!(message, "plain");
+    assert_eq!(rows.len(), 1);
+}
+
+#[tokio::test]
 async fn a_forged_header_below_gmails_own_does_not_verify_over_the_fake_structure_path() {
     let h = harness().await;
     deliver(

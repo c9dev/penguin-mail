@@ -237,6 +237,7 @@ impl Desk for Ports {
             translation_revision: Some(s.ai.language_revision),
             never_translate: s.never_translate.clone(),
             offers_receipts: s.read_receipts == ReadReceipts::Ask,
+            show_cards: s.show_booking_cards,
         })
     }
 }
@@ -648,6 +649,51 @@ impl Effects for Ports {
         })
     }
 
+    fn bookings(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+        bodies: Vec<(String, std::sync::Arc<mailrs_domain::MessageBody>)>,
+    ) -> Answer<'_, Result<crate::open_thread::run::BookingCards, String>> {
+        Box::pin(async move {
+            // Not connected yet: the cards come once it is.
+            let Some(sync) = self.core.account(account_id) else {
+                return Ok(None);
+            };
+            // A boarding pass or ticket the message attaches, by its place
+            // among the attachments.
+            let files: std::collections::HashMap<String, usize> = bodies
+                .iter()
+                .filter_map(|(id, body)| {
+                    let at = body
+                        .attachments
+                        .iter()
+                        .position(|a| mailrs_domain::booking::is_boarding_file(&a.filename))?;
+                    Some((id.clone(), at))
+                })
+                .collect();
+            let found = self
+                .core
+                .call_for(account_id, async move {
+                    sync.open_bookings(&thread_id, bodies).await
+                })
+                .await
+                .map_err(|err| err.to_string())?;
+            Ok(found.map(|(message, rows)| {
+                let file = files.get(&message).map(|at| (message.clone(), *at));
+                let cards = rows
+                    .into_iter()
+                    .map(|row| mailrs_client::render::cards::Card {
+                        id: row.id,
+                        booking: row.booking,
+                        file: file.clone(),
+                    })
+                    .collect();
+                (message, cards)
+            }))
+        })
+    }
+
     fn answer_receipt(
         &self,
         account_id: AccountId,
@@ -776,6 +822,10 @@ impl Effects for Ports {
 
     fn receipt_card(&self, card: ReceiptCard) {
         self.view.receipt_card(card);
+    }
+
+    fn bookings_known(&self, message_id: String, cards: Vec<mailrs_client::render::cards::Card>) {
+        self.view.bookings_known(message_id, cards);
     }
 
     fn report_checked(&self, message_id: String, sent: bool) {
