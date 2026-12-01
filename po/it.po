@@ -5693,15 +5693,15 @@ msgstr ""
 "Solo i programmi che avvii tu possono raggiungerlo, e solo finché Penguin "
 "Mail è aperto."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Consenti ad altre app di IA di usare Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Agiscono a tuo nome, senza chiedere prima"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Non disponibile su questo computer"
 

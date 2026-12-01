@@ -5487,15 +5487,15 @@ msgstr ""
 "다. 사전에 묻지 않습니다. 직접 실행한 프로그램만 접근할 수 있으며, Penguin "
 "Mail이 열려 있는 동안에만 가능합니다."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "다른 AI 앱이 Penguin Mail을 사용하도록 허용"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "사용자를 대신해 먼저 묻지 않고 작업합니다"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "이 컴퓨터에서는 사용할 수 없습니다"
 

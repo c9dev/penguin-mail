@@ -5775,15 +5775,15 @@ msgstr ""
 "nichts vorher nach. Nur Programme, die Sie selbst ausführen, erreichen es, "
 "und nur solange Penguin Mail geöffnet ist."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Andere KI-Apps dürfen Penguin Mail verwenden"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Sie handeln in Ihrem Namen, ohne vorher zu fragen"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Auf diesem Computer nicht verfügbar"
 

@@ -5812,15 +5812,15 @@ msgstr ""
 "μόνο προγράμματα που εκτελείτε εσείς και μόνο όσο το Penguin Mail είναι "
 "ανοιχτό."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Να επιτρέπεται η χρήση του Penguin Mail σε άλλες εφαρμογές ΤΝ"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Ενεργούν εκ μέρους σας, χωρίς να ρωτήσουν πρώτα"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Δεν είναι διαθέσιμο σε αυτόν τον υπολογιστή"
 

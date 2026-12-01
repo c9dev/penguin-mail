@@ -5711,15 +5711,15 @@ msgstr ""
 "tylko programy uruchomione przez Ciebie i tylko gdy Penguin Mail jest "
 "otwarty."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Zezwalaj innym aplikacjom AI na używanie Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Działają w Twoim imieniu, bez pytania wcześniej"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Niedostępne na tym komputerze"
 

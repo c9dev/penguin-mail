@@ -5755,15 +5755,15 @@ msgstr ""
 "întreabă nimic în prealabil. Îl pot accesa doar programele pe care le "
 "porniți dvs., și doar cât timp Penguin Mail este deschis."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Permite altor aplicații de IA să folosească Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Acționează în numele dvs., fără să întrebe mai întâi"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Indisponibil pe acest computer"
 

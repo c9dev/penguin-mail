@@ -5705,15 +5705,15 @@ msgstr ""
 "Доступ есть только у программ, которые запускаете вы, и только пока открыт "
 "Penguin Mail."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Разрешить другим ИИ-приложениям использовать Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Они действуют от вашего имени и ничего не спрашивают заранее"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Недоступно на этом компьютере"
 

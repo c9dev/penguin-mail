@@ -5539,15 +5539,15 @@ msgstr ""
 "にします。事前の確認はありません。あなたが起動したプログラムだけが接続でき、"
 "Penguin Mail が開いている間に限ります。"
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "ほかのAIアプリに Penguin Mail の使用を許可する"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "あなたの代わりに、事前の確認なしで操作します"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "このコンピュータでは利用できません"
 

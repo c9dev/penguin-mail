@@ -5374,15 +5374,15 @@ msgstr ""
 "送、移動和刪除你的郵件，並變更行事曆事件和聯絡人。事前不會詢問。只有你執行的"
 "程式才能存取，且僅在 Penguin Mail 開啟時有效。"
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "允許其他 AI 應用程式使用 Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "它們以你的身分操作，事前不會詢問"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "此電腦上無法使用"
 

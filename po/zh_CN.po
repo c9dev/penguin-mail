@@ -5368,15 +5368,15 @@ msgstr ""
 "移动和删除你的邮件，并更改日历事件和联系人。事前不会询问。只有你运行的程序才"
 "能访问，且仅在 Penguin Mail 打开时有效。"
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "允许其他 AI 应用使用 Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "它们以你的身份操作，事前不会询问"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "此电脑上不可用"
 

@@ -5714,15 +5714,15 @@ msgstr ""
 "також змінювати події календаря та контакти. Жодних запитань наперед. Доступ "
 "мають лише програми, які запускаєте ви, і лише поки відкрито Penguin Mail."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Дозволити іншим ШІ-застосункам використовувати Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Вони діють від вашого імені й нічого не питають наперед"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Недоступно на цьому комп’ютері"
 

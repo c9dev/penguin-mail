@@ -5618,15 +5618,15 @@ msgstr ""
 "hiçbir şey sormaz. Yalnızca sizin çalıştırdığınız programlar erişebilir ve "
 "yalnızca Penguin Mail açıkken."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Diğer YZ uygulamalarının Penguin Mail’i kullanmasına izin ver"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Önce sormadan sizin adınıza işlem yaparlar"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Bu bilgisayarda kullanılamıyor"
 

@@ -5658,15 +5658,15 @@ msgstr ""
 "dulu. Hanya program yang Anda jalankan yang dapat menjangkaunya, dan hanya "
 "saat Penguin Mail terbuka."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Izinkan aplikasi AI lain memakai Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Mereka bertindak atas nama Anda, tanpa bertanya lebih dulu"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Tidak tersedia di komputer ini"
 

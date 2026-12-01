@@ -5501,15 +5501,15 @@ msgstr ""
 "và danh bạ. Không hỏi trước. Chỉ các chương trình do bạn chạy mới truy cập "
 "được, và chỉ khi Penguin Mail đang mở."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Cho phép các ứng dụng AI khác dùng Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Chúng hành động thay bạn, không hỏi trước"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Không khả dụng trên máy này"
 

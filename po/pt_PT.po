@@ -5680,15 +5680,15 @@ msgstr ""
 "programas que executa o podem alcançar, e só enquanto o Penguin Mail estiver "
 "aberto."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Permitir que outras aplicações de IA usem o Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Agem em seu nome, sem perguntar antes"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "Não disponível neste computador"
 

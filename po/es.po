@@ -5694,15 +5694,15 @@ msgstr ""
 "tu calendario y tus contactos. No pregunta nada antes. Solo los programas "
 "que ejecutas tú pueden acceder, y solo mientras Penguin Mail esté abierto."
 
-#: app/src/ui/assistant_outside_prefs.rs:71
+#: app/src/ui/assistant_outside_prefs.rs:76
 msgid "Let Other AI Apps Use Penguin Mail"
 msgstr "Permitir que otras apps de IA usen Penguin Mail"
 
-#: app/src/ui/assistant_outside_prefs.rs:73
+#: app/src/ui/assistant_outside_prefs.rs:78
 msgid "They act as you, with no question asked first"
 msgstr "Actúan como tú, sin preguntar antes"
 
-#: app/src/ui/assistant_outside_prefs.rs:74
+#: app/src/ui/assistant_outside_prefs.rs:79
 msgid "Not available on this computer"
 msgstr "No disponible en este equipo"
 
