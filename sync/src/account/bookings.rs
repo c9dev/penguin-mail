@@ -63,7 +63,7 @@ fn host_of(url: &str) -> Option<String> {
 
 /// Files `found` from one message, and returns the id of each booking the
 /// message now carries.
-fn file(
+pub(super) fn file(
     conn: &rusqlite::Connection,
     account_id: AccountId,
     message_id: &str,
@@ -103,14 +103,15 @@ fn file(
 }
 
 impl AccountSync {
-    /// Reads `body` of `message_id` for bookings and files what it finds.
-    /// Records the read, so nobody reads the message twice. Returns how
-    /// many bookings the message carries.
-    pub async fn file_bookings(
+    /// The message's store record, its account and what its markup cannot
+    /// vouch for, which is whose domain signed it. `None` for a message
+    /// that is gone; the mail is `None` when no registrable domain sent it.
+    pub(super) async fn read_context(
         &self,
         message_id: &str,
         body: &MessageBody,
-    ) -> Result<usize, SyncError> {
+    ) -> Result<Option<(mailrs_domain::MessageMeta, mailrs_domain::Account, Option<Mail>)>, SyncError>
+    {
         let (account_id, id) = (self.account_id, message_id.to_string());
         let (meta, account, host) = self
             .db
@@ -130,17 +131,14 @@ impl AccountSync {
             })
             .await?;
         let (Some(meta), Some(account)) = (meta, account) else {
-            return Ok(0);
+            return Ok(None);
         };
         let from = meta
             .from
             .as_ref()
             .map(|a| a.email.as_str())
             .unwrap_or_default();
-        let Some(from_domain) = registrable(from) else {
-            return self.record_read(message_id, "none", 0).await.map(|()| 0);
-        };
-        let mail = Mail {
+        let mail = registrable(from).map(|from_domain| Mail {
             verified: booking::verified(
                 &booking::Receiver {
                     provider: account.provider,
@@ -151,6 +149,29 @@ impl AccountSync {
             ),
             from_domain,
             date: meta.date,
+        });
+        Ok(Some((meta, account, mail)))
+    }
+
+    /// Reads `body` of `message_id` for bookings and files what it finds.
+    /// Records the read, so nobody reads the message twice. Returns how
+    /// many bookings the message carries.
+    pub async fn file_bookings(
+        &self,
+        message_id: &str,
+        body: &MessageBody,
+    ) -> Result<usize, SyncError> {
+        let account_id = self.account_id;
+        let Some((meta, account, mail)) = self.read_context(message_id, body).await? else {
+            return Ok(0);
+        };
+        let from = meta
+            .from
+            .as_ref()
+            .map(|a| a.email.as_str())
+            .unwrap_or_default();
+        let Some(mail) = mail else {
+            return self.record_read(message_id, "none", 0).await.map(|()| 0);
         };
         let mut found = Vec::new();
         if let Some(html) = &body.html {
@@ -248,7 +269,7 @@ impl AccountSync {
         Ok(filed)
     }
 
-    async fn record_read(
+    pub(super) async fn record_read(
         &self,
         message_id: &str,
         outcome: &'static str,
@@ -263,7 +284,7 @@ impl AccountSync {
 
     /// A body to read: the stored one when it carries what the provider
     /// said about the signature, else a fresh one, which is stored too.
-    async fn body_to_read(&self, message_id: &str) -> Result<MessageBody, SyncError> {
+    pub(super) async fn body_to_read(&self, message_id: &str) -> Result<MessageBody, SyncError> {
         let (account_id, key) = (self.account_id, message_id.to_string());
         let cached = self
             .db
@@ -370,7 +391,13 @@ impl AccountSync {
                 }
             }
         }
-        Ok(more)
+        // The assistant reads what the markup and the rules left, when the
+        // reader has turned it on.
+        let asking = match super::reader::reader() {
+            Some(reader) => self.assistant_step(reader.as_ref()).await?,
+            None => false,
+        };
+        Ok(more || asking)
     }
 
     /// The booking cards of an open thread: files what its bodies hold when
@@ -381,6 +408,17 @@ impl AccountSync {
         &self,
         thread_id: &str,
         bodies: Vec<(String, std::sync::Arc<MessageBody>)>,
+    ) -> Result<Option<(String, Vec<bookings::Row>)>, SyncError> {
+        let reader = super::reader::reader();
+        self.open_bookings_with(thread_id, bodies, reader.as_deref())
+            .await
+    }
+
+    pub(crate) async fn open_bookings_with(
+        &self,
+        thread_id: &str,
+        bodies: Vec<(String, std::sync::Arc<MessageBody>)>,
+        reader: Option<&dyn super::reader::BookingReader>,
     ) -> Result<Option<(String, Vec<bookings::Row>)>, SyncError> {
         let account_id = self.account_id;
         for (message_id, body) in bodies {
@@ -393,6 +431,11 @@ impl AccountSync {
             // but an opened body is here already, so it is read after all.
             if seen.is_none_or(|(outcome, _)| outcome == "skip") {
                 self.file_bookings(&message_id, &body).await?;
+            }
+            // A likely message the markup could not read goes to the
+            // assistant now, however old it is: its reader has opened it.
+            if let Some(reader) = reader {
+                self.read_by_assistant(reader, &message_id, &body).await?;
             }
         }
         let thread = thread_id.to_string();
