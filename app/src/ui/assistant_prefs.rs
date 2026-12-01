@@ -1120,7 +1120,9 @@ fn detected_group(
         for item in found {
             let subtitle = match item.models.len() {
                 _ if item.sign_in.is_some() => fill(
-                    &gettext("Not signed in. Run {command} in a terminal, then open Preferences again."),
+                    &gettext(
+                        "Not signed in. Run {command} in a terminal, then open Preferences again.",
+                    ),
                     &[("command", item.sign_in.unwrap_or_default())],
                 ),
                 0 => String::new(),

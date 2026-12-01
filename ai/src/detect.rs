@@ -81,7 +81,12 @@ pub async fn detect() -> Vec<Detected> {
             sign_in: (!signed).then(|| tool.sign_in_hint()),
         })
     });
-    found.extend(futures::future::join_all(checks).await.into_iter().flatten());
+    found.extend(
+        futures::future::join_all(checks)
+            .await
+            .into_iter()
+            .flatten(),
+    );
     for provider in ApiProvider::ALL {
         if let Some(api_key) = provider.env_key() {
             found.push(Detected {
@@ -190,8 +195,8 @@ pub fn find_program(program: &str) -> Option<PathBuf> {
             home.join(format!(".{program}/bin")),
             home.join(".npm-global/bin"),
         ]
-            .into_iter()
-            .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
+        .into_iter()
+        .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
     });
     on_path.chain(installed).find(|p| is_executable(p))
 }

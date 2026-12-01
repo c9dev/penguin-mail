@@ -1822,7 +1822,11 @@ mod tests {
         assert_eq!(settings.ai.model_on(AiProvider::Codex), "gpt-6.2-sol");
         assert_eq!(settings.ai.model_on(AiProvider::Api), "llama");
         // A name from an older file keeps its meaning.
-        std::fs::write(&path, "[ai]\nprovider = \"claude-code\"\nclaude_model = \"sonnet\"\n").unwrap();
+        std::fs::write(
+            &path,
+            "[ai]\nprovider = \"claude-code\"\nclaude_model = \"sonnet\"\n",
+        )
+        .unwrap();
         let ai = Settings::load(&path).ai;
         assert_eq!(ai.provider, AiProvider::ClaudeCode);
         assert_eq!(ai.api_provider, ApiProvider::OpenAi);

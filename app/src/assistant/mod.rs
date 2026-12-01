@@ -579,7 +579,10 @@ mod tests {
             .get_or_insert_with(HashMap::new)
             .insert(ApiProvider::Mistral.key_name(), "saved-key".into());
         assert_eq!(
-            model_for(&on_api(ApiProvider::Mistral, " mistral-large "), Feature::Assistant),
+            model_for(
+                &on_api(ApiProvider::Mistral, " mistral-large "),
+                Feature::Assistant
+            ),
             Ok(ProviderConfig::Api {
                 provider: ApiProvider::Mistral,
                 api_key: "saved-key".into(),
@@ -596,8 +599,8 @@ mod tests {
 
     #[test]
     fn an_api_connection_and_opencode_need_a_model_name() {
-        let problem = model_for(&on_api(ApiProvider::OpenAi, " "), Feature::Assistant)
-            .expect_err("no model");
+        let problem =
+            model_for(&on_api(ApiProvider::OpenAi, " "), Feature::Assistant).expect_err("no model");
         assert!(problem.contains("OpenAI"), "{problem}");
         let ai = AiSettings {
             provider: AiProvider::OpenCode,

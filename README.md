@@ -172,8 +172,10 @@ also reads and changes your Google Calendar, finds free time, looks people
 up in your contacts, and reads attachments.
 
 - **Any model, per job.** It runs on a local model (LM Studio, Ollama, or
-  any OpenAI-compatible server), an Anthropic API key, or your Claude
-  subscription through Claude Code, and translation can use a different
+  any OpenAI-compatible server), an Anthropic API key, an API key from
+  OpenAI, xAI, Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together,
+  Fireworks or Cerebras, or your own login on Claude Code, Codex, Grok, GitHub
+  Copilot or OpenCode, and translation can use a different
   model from the assistant.
 - **You see the work.** Each answer shows the model's thinking and every
   tool it ran, folded up until you open them, and a line saying what it is
@@ -553,8 +555,8 @@ a window: `account add`, `sync`, `threads`, `show`, `triage` and `export`.
   `%APPDATA%\penguin-mail` on Windows: the last 30 days
   plus everything in your inbox. Opening an older thread fetches it on demand.
 - The assistant is off until you pick a model. A local model keeps mail on
-  your computer; the Anthropic API and Claude Code send what the assistant
-  reads to Anthropic. API keys live in the same credential store.
+  your computer; every other connection sends what the assistant reads to the
+  provider behind it, such as Anthropic, OpenAI or xAI. API keys live in the same credential store.
 
 The full policy is in [docs/privacy-policy.md](docs/privacy-policy.md).
 

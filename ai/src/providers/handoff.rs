@@ -50,7 +50,9 @@ pub(super) fn as_text(message: Value) -> Option<Value> {
     } else if let Some(blocks) = message["content"].as_array() {
         for block in blocks {
             match block["type"].as_str() {
-                Some("text" | "output_text") => parts.push(block["text"].as_str().unwrap_or_default().to_string()),
+                Some("text" | "output_text") => {
+                    parts.push(block["text"].as_str().unwrap_or_default().to_string())
+                }
                 Some("tool_use" | "server_tool_use") => parts.push(format!(
                     "Past tool call {} ({}): {}",
                     block["name"], block["id"], block["input"]
@@ -123,7 +125,9 @@ mod tests {
         let h = history(&mut state);
         h.begin(json!({"role":"user","content":"Find invoices"}));
         h.push(json!({"type":"reasoning","id":"rs_1","encrypted_content":"secret"}));
-        h.push(json!({"type":"function_call","call_id":"one","name":"search_mail","arguments":"{}"}));
+        h.push(
+            json!({"type":"function_call","call_id":"one","name":"search_mail","arguments":"{}"}),
+        );
         h.push(json!({"type":"function_call_output","call_id":"one","output":"Invoice 2291"}));
         h.push(json!({"type":"message","role":"assistant","content":[
             {"type":"output_text","text":"Found your invoice."}]}));

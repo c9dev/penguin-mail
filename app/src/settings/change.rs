@@ -1749,8 +1749,14 @@ mod tests {
     fn another_api_provider_brings_its_own_model_to_every_feature_on_the_connection() {
         let mut settings = Settings::default();
         settings.ai.provider = AiProvider::Api;
-        settings.ai.api_models.insert(ApiProvider::OpenAi, "gpt-6.2-sol".into());
-        settings.ai.api_models.insert(ApiProvider::Xai, "grok-4.7".into());
+        settings
+            .ai
+            .api_models
+            .insert(ApiProvider::OpenAi, "gpt-6.2-sol".into());
+        settings
+            .ai
+            .api_models
+            .insert(ApiProvider::Xai, "grok-4.7".into());
         settings.ai.uses.insert(
             Feature::Bookings,
             Use::Model {

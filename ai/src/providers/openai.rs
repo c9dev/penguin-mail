@@ -14,7 +14,8 @@ use super::{
 use crate::history::History;
 use crate::sse::SseReader;
 use crate::{
-    AgentEvent, AiError, ApiProvider, DEFAULT_ROUNDS, Model, ModelList, ToolHost, ToolOutcome, ToolSpec,
+    AgentEvent, AiError, ApiProvider, DEFAULT_ROUNDS, Model, ModelList, ToolHost, ToolOutcome,
+    ToolSpec,
 };
 
 /// Added to the system prompt when the server refuses tool definitions.

@@ -138,9 +138,7 @@ async fn codex_runs_read_only_with_every_other_tool_off() {
         json!({"type": "item.completed", "item": {"id": "i3", "type": "agent_message", "text": "Two hits."}}),
         json!({"type": "turn.completed", "usage": {}}),
     ];
-    let second = [
-        json!({"type": "turn.failed", "error": {"message": "Usage limit reached"}}),
-    ];
+    let second = [json!({"type": "turn.failed", "error": {"message": "Usage limit reached"}})];
     let cli = fake(&[&first, &second]);
     let mut chat = cli.chat(CliTool::Codex, Some("gpt-6.2-sol"));
     let (result, events) = send(&mut chat, "-hello").await;
@@ -209,7 +207,11 @@ async fn codex_runs_read_only_with_every_other_tool_off() {
         !off.contains(&"code_mode_host"),
         "every tool call needs the code-mode host"
     );
-    for bad in ["--full-auto", "--yolo", "--dangerously-bypass-approvals-and-sandbox"] {
+    for bad in [
+        "--full-auto",
+        "--yolo",
+        "--dangerously-bypass-approvals-and-sandbox",
+    ] {
         assert!(!args.contains(&bad.to_string()), "{bad}");
     }
     assert_eq!(flag(&args, "-m"), Some("gpt-6.2-sol"));
@@ -235,7 +237,11 @@ async fn codex_takes_the_answer_schema_as_a_file() {
     let (result, _) = send(&mut chat, "read").await;
     assert_eq!(result.unwrap(), "{\"a\":1}");
     let args = cli.argv(0);
-    assert!(flag(&args, "--output-schema").unwrap().ends_with("schema.json"));
+    assert!(
+        flag(&args, "--output-schema")
+            .unwrap()
+            .ends_with("schema.json")
+    );
     assert_eq!(cli.file(0, "schema.json"), "{\"type\":\"object\"}");
     assert!(!cli.stdin(0).contains("JSON schema of the answer"));
     assert!(!args.contains(&"-m".to_string()));
@@ -257,9 +263,7 @@ async fn grok_runs_in_an_empty_home_with_only_the_bridge_tools() {
         json!({"type": "text", "data": "hits."}),
         json!({"type": "end", "stopReason": "end_turn", "sessionId": "s1"}),
     ];
-    let denied = [
-        json!({"type": "end", "stopReason": "cancelled", "sessionId": "s2"}),
-    ];
+    let denied = [json!({"type": "end", "stopReason": "cancelled", "sessionId": "s2"})];
     let cli = fake(&[&out, &denied]);
     let mut chat = cli.chat(CliTool::Grok, Some("grok-4.7"));
     let (result, events) = send(&mut chat, "hi").await;
@@ -286,7 +290,9 @@ async fn grok_runs_in_an_empty_home_with_only_the_bridge_tools() {
     assert_eq!(flag(&args, "--allow"), Some("MCPTool(penguin-mail__*)"));
     assert_eq!(flag(&args, "-m"), Some("grok-4.7"));
     assert!(
-        !args.iter().any(|a| a.contains("dontAsk") || a.contains("permission")),
+        !args
+            .iter()
+            .any(|a| a.contains("dontAsk") || a.contains("permission")),
         "the default permission mode, with an explicit allow"
     );
     // A home with nothing in it hides Claude Code's and Cursor's setup.
@@ -307,7 +313,10 @@ async fn grok_runs_in_an_empty_home_with_only_the_bridge_tools() {
 
     // A run the permission rules cancelled is an error, not an answer.
     let (result, _) = send(&mut chat, "again").await;
-    assert!(matches!(result, Err(AiError::Api(ref m)) if m.contains("cancelled")), "{result:?}");
+    assert!(
+        matches!(result, Err(AiError::Api(ref m)) if m.contains("cancelled")),
+        "{result:?}"
+    );
 }
 
 #[tokio::test]
@@ -323,7 +332,10 @@ async fn grok_answers_with_its_structured_output_not_the_placeholder_text() {
     chat.format = Some(json!({"type": "object"}));
     let (result, _) = send(&mut chat, "read").await;
     assert_eq!(result.unwrap(), "{\"a\":1}");
-    assert_eq!(flag(&cli.argv(0), "--json-schema"), Some("{\"type\":\"object\"}"));
+    assert_eq!(
+        flag(&cli.argv(0), "--json-schema"),
+        Some("{\"type\":\"object\"}")
+    );
 }
 
 #[tokio::test]
@@ -371,7 +383,8 @@ async fn copilot_sees_only_the_bridge_and_none_of_the_users_servers() {
     assert_eq!(flag(&args, "--agent"), Some("penguin"));
     assert!(!args.contains(&"--allow-all-tools".to_string()));
     assert!(!args.contains(&"--yolo".to_string()));
-    let config: Value = serde_json::from_str(flag(&args, "--additional-mcp-config").unwrap()).unwrap();
+    let config: Value =
+        serde_json::from_str(flag(&args, "--additional-mcp-config").unwrap()).unwrap();
     let server = &config["mcpServers"]["penguin-mail"];
     assert_eq!(server["command"], json!("/app/penguin-mail"));
     assert_eq!(server["args"][0], json!("--mcp-bridge"));
@@ -442,7 +455,10 @@ async fn opencode_denies_everything_but_the_bridge_in_a_private_config() {
     let args = cli.argv(0);
     assert_eq!(args[0], "run");
     assert!(args.contains(&"--standalone".to_string()));
-    assert!(!args.contains(&"--auto".to_string()), "--auto approves everything");
+    assert!(
+        !args.contains(&"--auto".to_string()),
+        "--auto approves everything"
+    );
     assert_eq!(flag(&args, "--format"), Some("json"));
     assert_eq!(flag(&args, "--agent"), Some("penguin"));
     assert_eq!(flag(&args, "-m"), Some("openai/gpt-5.6-luna"));
@@ -486,13 +502,19 @@ async fn opencode_denies_everything_but_the_bridge_in_a_private_config() {
         .unwrap();
     let config: Value = serde_json::from_str(&config).unwrap();
     let rules = &config["agents"]["penguin"]["permissions"];
-    assert_eq!(rules[0], json!({"action": "*", "resource": "*", "effect": "deny"}));
+    assert_eq!(
+        rules[0],
+        json!({"action": "*", "resource": "*", "effect": "deny"})
+    );
     assert_eq!(
         rules[1],
         json!({"action": "penguin-mail_*", "resource": "*", "effect": "allow"})
     );
     assert_eq!(rules.as_array().unwrap().len(), 2);
-    assert_eq!(config["agents"]["penguin"]["system"], json!("You sort mail."));
+    assert_eq!(
+        config["agents"]["penguin"]["system"],
+        json!("You sort mail.")
+    );
     let server = &config["mcp"]["servers"]["penguin-mail"];
     assert_eq!(server["command"][0], json!("/app/penguin-mail"));
     assert_eq!(server["command"][1], json!("--mcp-bridge"));
@@ -547,6 +569,12 @@ async fn the_chat_handed_to_a_new_session_stays_inside_the_argument_limit() {
 #[test]
 fn each_cli_names_who_gets_the_mail() {
     assert_eq!(CliTool::Codex.destination(None), "OpenAI");
-    assert_eq!(CliTool::OpenCode.destination(Some("openai/gpt-5.6-luna")), "OpenAI");
-    assert_eq!(CliTool::OpenCode.destination(Some("lmstudio/qwen")), "lmstudio");
+    assert_eq!(
+        CliTool::OpenCode.destination(Some("openai/gpt-5.6-luna")),
+        "OpenAI"
+    );
+    assert_eq!(
+        CliTool::OpenCode.destination(Some("lmstudio/qwen")),
+        "lmstudio"
+    );
 }

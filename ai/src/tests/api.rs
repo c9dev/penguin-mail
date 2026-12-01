@@ -28,7 +28,8 @@ fn responses_chat(server: &MockServer) -> ResponsesChat {
 #[tokio::test]
 async fn the_responses_api_runs_a_tool_and_sends_its_own_output_back() {
     let server = MockServer::start().await;
-    let reasoning = json!({"type": "reasoning", "id": "rs_1", "encrypted_content": "blob", "summary": []});
+    let reasoning =
+        json!({"type": "reasoning", "id": "rs_1", "encrypted_content": "blob", "summary": []});
     let call = json!({"type": "function_call", "id": "fc_1", "call_id": "call_1",
         "name": "search_mail", "arguments": "{\"query\":\"x\"}", "status": "completed"});
     let message = json!({"type": "message", "id": "msg_1", "role": "assistant", "status": "completed",
@@ -55,15 +56,23 @@ async fn the_responses_api_runs_a_tool_and_sends_its_own_output_back() {
     let host = Arc::new(FakeHost::default());
     let (tx, rx) = async_channel::unbounded();
     let mut chat = responses_chat(&server);
-    let reply = chat.send("Find it".into(), host.clone(), &tx).await.unwrap();
+    let reply = chat
+        .send("Find it".into(), host.clone(), &tx)
+        .await
+        .unwrap();
     assert_eq!(reply, "Two hits.");
-    assert_eq!(host.calls(), vec![("search_mail".to_string(), json!({"query": "x"}))]);
+    assert_eq!(
+        host.calls(),
+        vec![("search_mail".to_string(), json!({"query": "x"}))]
+    );
 
     let seen = drain(&rx);
     assert!(seen.contains(&AgentEvent::Thinking("Thinking.".into())));
     assert!(seen.contains(&AgentEvent::Text("Two ".into())));
-    assert!(matches!(&seen.iter().find(|e| matches!(e, AgentEvent::ToolStarted { .. })),
-        Some(AgentEvent::ToolStarted { id, name, .. }) if id == "call_1" && name == "search_mail"));
+    assert!(
+        matches!(&seen.iter().find(|e| matches!(e, AgentEvent::ToolStarted { .. })),
+        Some(AgentEvent::ToolStarted { id, name, .. }) if id == "call_1" && name == "search_mail")
+    );
 
     let requests = server.received_requests().await.unwrap();
     let first: Value = requests[0].body_json().unwrap();
@@ -72,7 +81,10 @@ async fn the_responses_api_runs_a_tool_and_sends_its_own_output_back() {
     assert_eq!(first["store"], false, "nothing stays on OpenAI's side");
     assert_eq!(first["instructions"], "Be brief.");
     assert_eq!(first["include"], json!(["reasoning.encrypted_content"]));
-    assert_eq!(first["input"], json!([{"role": "user", "content": "Find it"}]));
+    assert_eq!(
+        first["input"],
+        json!([{"role": "user", "content": "Find it"}])
+    );
     assert_eq!(first["tools"][0]["type"], "function");
     assert_eq!(first["tools"][0]["name"], "search_mail");
     assert!(first["tools"][0]["parameters"].is_object());
@@ -105,7 +117,10 @@ async fn the_responses_api_shows_its_error_and_keeps_the_chat_clean() {
         .send("One".into(), Arc::new(FakeHost::default()), &tx)
         .await
         .unwrap_err();
-    assert!(matches!(err, AiError::Api(ref m) if m.contains("Unsupported parameter")), "{err}");
+    assert!(
+        matches!(err, AiError::Api(ref m) if m.contains("Unsupported parameter")),
+        "{err}"
+    );
     chat.send("Two".into(), Arc::new(FakeHost::default()), &tx)
         .await
         .unwrap();
@@ -163,7 +178,11 @@ async fn a_named_provider_shows_the_tools_error_where_a_local_server_drops_them(
         .await
         .unwrap_err();
     assert!(err.to_string().contains("tools are not supported"), "{err}");
-    assert_eq!(server.received_requests().await.unwrap().len(), 1, "no retry without tools");
+    assert_eq!(
+        server.received_requests().await.unwrap().len(),
+        1,
+        "no retry without tools"
+    );
 }
 
 #[tokio::test]
@@ -198,7 +217,13 @@ async fn reasoning_none_goes_only_where_the_provider_takes_it() {
             sent,
             "{provider:?} {model}"
         );
-        for field in ["presence_penalty", "frequency_penalty", "stop", "logprobs", "logit_bias"] {
+        for field in [
+            "presence_penalty",
+            "frequency_penalty",
+            "stop",
+            "logprobs",
+            "logit_bias",
+        ] {
             assert!(body.get(field).is_none(), "{field} breaks xAI and Groq");
         }
     }
@@ -227,13 +252,27 @@ fn every_provider_has_its_own_address_key_and_variable() {
 fn settings_name_a_provider_by_the_same_word_every_time() {
     let all: Vec<String> = ApiProvider::ALL
         .iter()
-        .map(|p| serde_json::to_value(p).unwrap().as_str().unwrap().to_string())
+        .map(|p| {
+            serde_json::to_value(p)
+                .unwrap()
+                .as_str()
+                .unwrap()
+                .to_string()
+        })
         .collect();
     assert_eq!(
         all,
         [
-            "openai", "xai", "gemini", "mistral", "openrouter", "groq", "deepseek", "together",
-            "fireworks", "cerebras"
+            "openai",
+            "xai",
+            "gemini",
+            "mistral",
+            "openrouter",
+            "groq",
+            "deepseek",
+            "together",
+            "fireworks",
+            "cerebras"
         ]
     );
 }

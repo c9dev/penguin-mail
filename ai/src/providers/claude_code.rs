@@ -658,7 +658,9 @@ fn is_batch(path: &Path) -> bool {
 /// for writing somewhere ("Text file busy"). A process forked elsewhere in
 /// the app keeps such a handle until it starts its own program, so a CLI
 /// that was just installed or updated can refuse to start for a moment.
-pub(super) async fn spawn_when_free(command: &mut Command) -> std::io::Result<tokio::process::Child> {
+pub(super) async fn spawn_when_free(
+    command: &mut Command,
+) -> std::io::Result<tokio::process::Child> {
     const TEXT_FILE_BUSY: i32 = 26;
     let mut tries = 0;
     loop {

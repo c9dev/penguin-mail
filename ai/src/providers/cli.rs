@@ -240,12 +240,14 @@ fn codex(c: &Ctx) -> Plan {
 
 fn grok(c: &Ctx) -> Plan {
     let home = c.run_dir.join("home");
-    let login = std::env::var_os("GROK_AUTH_PATH").map(PathBuf::from).or_else(|| {
-        let dir = std::env::var_os("GROK_HOME")
-            .map(PathBuf::from)
-            .or_else(|| c.home.map(|h| h.join(".grok")))?;
-        Some(dir.join("auth.json"))
-    });
+    let login = std::env::var_os("GROK_AUTH_PATH")
+        .map(PathBuf::from)
+        .or_else(|| {
+            let dir = std::env::var_os("GROK_HOME")
+                .map(PathBuf::from)
+                .or_else(|| c.home.map(|h| h.join(".grok")))?;
+            Some(dir.join("auth.json"))
+        });
     // The agent file carries the bridge: Grok takes MCP servers from no
     // flag, and `GROK_CONFIG` cannot add one.
     let agent = format!(
@@ -747,7 +749,11 @@ impl Turn {
         output: String,
         events: &async_channel::Sender<AgentEvent>,
     ) {
-        let name = self.names.get(id).cloned().unwrap_or_else(|| id.to_string());
+        let name = self
+            .names
+            .get(id)
+            .cloned()
+            .unwrap_or_else(|| id.to_string());
         emit(
             events,
             AgentEvent::ToolFinished {
@@ -768,7 +774,10 @@ impl Turn {
 
     async fn handle(&mut self, line: &str, events: &async_channel::Sender<AgentEvent>) {
         let Ok(event) = serde_json::from_str::<Value>(line) else {
-            tracing::debug!("skipping a line of {} output that is not JSON", self.tool.name());
+            tracing::debug!(
+                "skipping a line of {} output that is not JSON",
+                self.tool.name()
+            );
             return;
         };
         match self.tool {
@@ -858,10 +867,7 @@ impl Turn {
                 let out = &event["rawOutput"]["output"];
                 let (ok, output) = match (out["OkayOutput"].as_str(), out) {
                     (Some(text), _) if status == "completed" => (true, text.to_string()),
-                    (None, Value::Null) => (
-                        status == "completed",
-                        text_parts(&event["content"]),
-                    ),
+                    (None, Value::Null) => (status == "completed", text_parts(&event["content"])),
                     (_, out) => (false, out.to_string()),
                 };
                 self.finished(&id, ok, output, events).await;
@@ -887,7 +893,10 @@ impl Turn {
         match event["type"].as_str().unwrap_or_default() {
             "assistant.message_delta" => {
                 self.saw_deltas = true;
-                let piece = data["deltaContent"].as_str().unwrap_or_default().to_string();
+                let piece = data["deltaContent"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_string();
                 self.text(&piece, events).await;
             }
             "assistant.message" => {
@@ -926,10 +935,7 @@ impl Turn {
                 if event["exitCode"].as_i64().unwrap_or(0) == 0 {
                     self.done = true;
                 } else {
-                    self.failed = Some(format!(
-                        "Copilot exited with code {}",
-                        event["exitCode"]
-                    ));
+                    self.failed = Some(format!("Copilot exited with code {}", event["exitCode"]));
                 }
             }
             "session.error" | "error" => {
@@ -958,7 +964,9 @@ impl Turn {
                     format!("{SERVER_NAME}_"),
                     format!("{}_", SERVER_NAME.replace('-', "_")),
                 ];
-                let Some(name) = prefixes.iter().find_map(|p| called.strip_prefix(p.as_str()))
+                let Some(name) = prefixes
+                    .iter()
+                    .find_map(|p| called.strip_prefix(p.as_str()))
                 else {
                     return;
                 };
@@ -968,7 +976,8 @@ impl Turn {
                     .map(str::to_string)
                     .unwrap_or_else(|| self.next_id());
                 let state = &part["state"];
-                self.started(&id, name, state["input"].clone(), events).await;
+                self.started(&id, name, state["input"].clone(), events)
+                    .await;
                 match state["status"].as_str().unwrap_or_default() {
                     "completed" => {
                         let output = state["output"].as_str().unwrap_or_default().to_string();
@@ -1084,7 +1093,11 @@ fn grok_models(out: &str) -> Vec<Model> {
         .skip_while(|line| !line.starts_with("Available models"))
         .skip(1)
         .filter_map(|line| {
-            let id = line.trim().trim_start_matches(['*', '-']).split_whitespace().next()?;
+            let id = line
+                .trim()
+                .trim_start_matches(['*', '-'])
+                .split_whitespace()
+                .next()?;
             Some(Model::new(id))
         })
         .collect()
