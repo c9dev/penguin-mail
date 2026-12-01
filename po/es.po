@@ -4719,7 +4719,7 @@ msgstr "Abrir Penguin Mail"
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
 #: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
-#: app/src/ui/thread_list.rs:563
+#: app/src/ui/thread_list.rs:565
 msgid "New Message"
 msgstr "Mensaje nuevo"
 
@@ -6399,8 +6399,8 @@ msgid "Time zone"
 msgstr "Zona horaria"
 
 #: app/src/ui/calendar/editor.rs:1991 app/src/ui/composer/mod.rs:468
-#: app/src/ui/thread_list.rs:404 app/src/ui/thread_list.rs:410
-#: app/src/ui/thread_list.rs:1316
+#: app/src/ui/thread_list.rs:406 app/src/ui/thread_list.rs:412
+#: app/src/ui/thread_list.rs:1318
 msgid "More"
 msgstr "Más"
 
@@ -8409,7 +8409,7 @@ msgstr "Añadir a {name} a los VIP"
 msgid "Every conversation with this person"
 msgstr "Todas las conversaciones con esta persona"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:351
+#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:353
 msgid "New Message (C)"
 msgstr "Mensaje nuevo (C)"
 
@@ -8439,7 +8439,7 @@ msgstr "No le has escrito."
 
 #: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:498
 #: app/src/ui/sidebar.rs:568 app/src/ui/sidebar.rs:1976
-#: app/src/ui/thread_list.rs:425
+#: app/src/ui/thread_list.rs:427
 msgid "Mail"
 msgstr "Correo"
 
@@ -10106,7 +10106,9 @@ msgstr "Mostrar logotipos de remitentes"
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
-msgstr "Muestra el logotipo de un remitente, buscado una vez por cada dominio de remitente, en los mensajes que superaron las comprobaciones del remitente"
+msgstr ""
+"Muestra el logotipo de un remitente, buscado una vez por cada dominio de "
+"remitente, en los mensajes que superaron las comprobaciones del remitente"
 
 #: app/src/ui/preferences.rs:235
 msgid "Read Receipts"
@@ -10783,7 +10785,7 @@ msgstr "Última cuenta de calendario utilizada"
 msgid "Same as New Messages"
 msgstr "Igual que para mensajes nuevos"
 
-#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:326
+#: app/src/ui/preferences/accounts.rs:204 app/src/ui/thread_list.rs:328
 msgid "All Inboxes"
 msgstr "Todas las bandejas de entrada"
 
@@ -11690,26 +11692,26 @@ msgstr "Cuerpo"
 msgid "New Template"
 msgstr "Plantilla nueva"
 
-#: app/src/ui/thread_list.rs:289
+#: app/src/ui/thread_list.rs:291
 msgid "No Mail"
 msgstr "No hay correo"
 
 #. The two search terms are Gmail's own and stay in English.
-#: app/src/ui/thread_list.rs:307
+#: app/src/ui/thread_list.rs:309
 msgid "Search mail, e.g. from:ann has:attachment"
 msgstr "Buscar correo, p. ej., from:ann has:attachment"
 
-#: app/src/ui/thread_list.rs:346 app/src/ui/thread_list.rs:366
+#: app/src/ui/thread_list.rs:348 app/src/ui/thread_list.rs:368
 msgid "Show Mailboxes"
 msgstr "Mostrar buzones"
 
-#: app/src/ui/thread_list.rs:356
+#: app/src/ui/thread_list.rs:358
 msgid "Search (/)"
 msgstr "Buscar (/)"
 
 #. The tooltips already say what these do; the spoken name takes
 #. the words and leaves the keys to a property of their own.
-#: app/src/ui/thread_list.rs:365
+#: app/src/ui/thread_list.rs:367
 msgid "Search mail"
 msgstr "Buscar correo"
 
