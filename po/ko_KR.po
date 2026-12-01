@@ -2126,7 +2126,7 @@ msgstr "중요"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "열린 창이 없어도 Penguin Mail은 동기화를 계속합니다"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3650
+#: app/src/compose.rs:679 app/src/compose.rs:3665
 msgid "Add at least one recipient."
 msgstr "받는 사람을 한 명 이상 추가하세요."
 
@@ -2134,7 +2134,7 @@ msgstr "받는 사람을 한 명 이상 추가하세요."
 msgid "“{address}” is not an email address."
 msgstr "\"{address}\"는 이메일 주소가 아닙니다."
 
-#: app/src/compose.rs:914 app/src/compose.rs:3656
+#: app/src/compose.rs:914 app/src/compose.rs:3671
 msgid "Choose a time in the future"
 msgstr "미래 시간을 선택하세요"
 
@@ -5499,12 +5499,12 @@ msgstr "사용자를 대신해 먼저 묻지 않고 작업합니다"
 msgid "Settings for the App"
 msgstr "앱용 설정"
 
-#: app/src/ui/assistant_outside_prefs.rs:61
-#: app/src/ui/assistant_outside_prefs.rs:63
+#: app/src/ui/assistant_outside_prefs.rs:60
+#: app/src/ui/assistant_outside_prefs.rs:62
 msgid "Copy Settings"
 msgstr "설정 복사"
 
-#: app/src/ui/assistant_outside_prefs.rs:69
+#: app/src/ui/assistant_outside_prefs.rs:68
 msgid "Settings copied"
 msgstr "설정을 복사했습니다"
 

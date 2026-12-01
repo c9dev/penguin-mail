@@ -2194,7 +2194,7 @@ msgstr "Prioritas"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail terus menyinkronkan meskipun tidak ada jendela terbuka"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3650
+#: app/src/compose.rs:679 app/src/compose.rs:3665
 msgid "Add at least one recipient."
 msgstr "Tambahkan setidaknya satu penerima."
 
@@ -2202,7 +2202,7 @@ msgstr "Tambahkan setidaknya satu penerima."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bukan alamat email."
 
-#: app/src/compose.rs:914 app/src/compose.rs:3656
+#: app/src/compose.rs:914 app/src/compose.rs:3671
 msgid "Choose a time in the future"
 msgstr "Pilih waktu di masa depan"
 
@@ -5670,12 +5670,12 @@ msgstr "Mereka bertindak atas nama Anda, tanpa bertanya lebih dulu"
 msgid "Settings for the App"
 msgstr "Pengaturan untuk aplikasi"
 
-#: app/src/ui/assistant_outside_prefs.rs:61
-#: app/src/ui/assistant_outside_prefs.rs:63
+#: app/src/ui/assistant_outside_prefs.rs:60
+#: app/src/ui/assistant_outside_prefs.rs:62
 msgid "Copy Settings"
 msgstr "Salin pengaturan"
 
-#: app/src/ui/assistant_outside_prefs.rs:69
+#: app/src/ui/assistant_outside_prefs.rs:68
 msgid "Settings copied"
 msgstr "Pengaturan disalin"
 

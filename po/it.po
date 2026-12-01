@@ -2210,7 +2210,7 @@ msgstr "Evidenziata"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail continua a sincronizzare senza finestre aperte"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3650
+#: app/src/compose.rs:679 app/src/compose.rs:3665
 msgid "Add at least one recipient."
 msgstr "Aggiungi almeno un destinatario."
 
@@ -2218,7 +2218,7 @@ msgstr "Aggiungi almeno un destinatario."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» non è un indirizzo email."
 
-#: app/src/compose.rs:914 app/src/compose.rs:3656
+#: app/src/compose.rs:914 app/src/compose.rs:3671
 msgid "Choose a time in the future"
 msgstr "Scegli un orario futuro"
 
@@ -5705,12 +5705,12 @@ msgstr "Agiscono a tuo nome, senza chiedere prima"
 msgid "Settings for the App"
 msgstr "Impostazioni per l’app"
 
-#: app/src/ui/assistant_outside_prefs.rs:61
-#: app/src/ui/assistant_outside_prefs.rs:63
+#: app/src/ui/assistant_outside_prefs.rs:60
+#: app/src/ui/assistant_outside_prefs.rs:62
 msgid "Copy Settings"
 msgstr "Copia impostazioni"
 
-#: app/src/ui/assistant_outside_prefs.rs:69
+#: app/src/ui/assistant_outside_prefs.rs:68
 msgid "Settings copied"
 msgstr "Impostazioni copiate"
 

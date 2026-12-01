@@ -2240,7 +2240,7 @@ msgstr "Зосереджені"
 msgid "Penguin Mail keeps syncing with no window open"
 msgstr "Penguin Mail продовжує синхронізацію без відкритого вікна"
 
-#: app/src/compose.rs:679 app/src/compose.rs:3650
+#: app/src/compose.rs:679 app/src/compose.rs:3665
 msgid "Add at least one recipient."
 msgstr "Додайте принаймні одного отримувача."
 
@@ -2248,7 +2248,7 @@ msgstr "Додайте принаймні одного отримувача."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» не є адресою електронної пошти."
 
-#: app/src/compose.rs:914 app/src/compose.rs:3656
+#: app/src/compose.rs:914 app/src/compose.rs:3671
 msgid "Choose a time in the future"
 msgstr "Виберіть час у майбутньому"
 
@@ -5726,12 +5726,12 @@ msgstr "Вони діють від вашого імені й нічого не 
 msgid "Settings for the App"
 msgstr "Налаштування для застосунку"
 
-#: app/src/ui/assistant_outside_prefs.rs:61
-#: app/src/ui/assistant_outside_prefs.rs:63
+#: app/src/ui/assistant_outside_prefs.rs:60
+#: app/src/ui/assistant_outside_prefs.rs:62
 msgid "Copy Settings"
 msgstr "Копіювати налаштування"
 
-#: app/src/ui/assistant_outside_prefs.rs:69
+#: app/src/ui/assistant_outside_prefs.rs:68
 msgid "Settings copied"
 msgstr "Налаштування скопійовано"
 
