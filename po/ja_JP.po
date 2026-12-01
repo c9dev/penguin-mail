@@ -4811,7 +4811,7 @@ msgstr "リンクをコピー"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:290 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:288 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5191,7 +5191,7 @@ msgstr "切り離す"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:435
+#: app/src/ui/window.rs:4883 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "閉じる"
 
@@ -5500,7 +5500,7 @@ msgid "Save"
 msgstr "保存"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:291
+#: app/src/ui/window/cards.rs:289
 msgid "Add"
 msgstr "追加"
 
@@ -9384,7 +9384,7 @@ msgid "More Answers"
 msgstr "その他の回答"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:287
+#: app/src/ui/window/cards.rs:285
 msgid "Add to Calendar"
 msgstr "カレンダーに追加"
 
@@ -12171,31 +12171,31 @@ msgid "Add a mail account first"
 msgstr "先にメールアカウントを追加してください"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4465
+#: app/src/ui/window.rs:4509
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} のカレンダーと連絡先を接続しました。"
 
-#: app/src/ui/window.rs:4581
+#: app/src/ui/window.rs:4625
 msgid "Open a message from the person first"
 msgstr "先にその人からのメッセージを開いてください"
 
-#: app/src/ui/window.rs:4722
+#: app/src/ui/window.rs:4766
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "再起動後に新しい言語で表示します"
 
-#: app/src/ui/window.rs:4724 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4768 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "再起動"
 
-#: app/src/ui/window.rs:4788
+#: app/src/ui/window.rs:4832
 msgid "Show Rules"
 msgstr "ルールを表示"
 
-#: app/src/ui/window.rs:4814
+#: app/src/ui/window.rs:4858
 msgid "Messages That Will Not Download"
 msgstr "ダウンロードできないメッセージ"
 
-#: app/src/ui/window.rs:4816
+#: app/src/ui/window.rs:4860
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12270,7 +12270,7 @@ msgstr "開く"
 msgid "Open in Another Program"
 msgstr "別のプログラムで開く"
 
-#: app/src/ui/window/cards.rs:322
+#: app/src/ui/window/cards.rs:320
 msgid "Nothing here can be added, since it has no start time"
 msgstr "開始時刻がないため、追加できるものがありません"
 
@@ -13915,7 +13915,7 @@ msgstr "{city}時間"
 msgid "{code} time"
 msgstr "{code}時間"
 
-#: client/src/render/cards.rs:571 client/src/render/cards.rs:1276
+#: client/src/render/cards.rs:571 client/src/render/cards.rs:1277
 msgid "Direct"
 msgstr "直行"
 
@@ -13959,11 +13959,11 @@ msgstr "チェックアウト"
 msgid "until {time}"
 msgstr "{time}まで"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Confirmation"
 msgstr "確認"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Copy confirmation number"
 msgstr "確認番号をコピー"
 
@@ -13971,13 +13971,13 @@ msgstr "確認番号をコピー"
 msgid "Room"
 msgstr "部屋"
 
-#: client/src/render/cards.rs:746 client/src/render/cards.rs:1515
-#: client/src/render/cards.rs:1647 client/src/render/cards.rs:1710
+#: client/src/render/cards.rs:746 client/src/render/cards.rs:1516
+#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1711
 msgid "Directions"
 msgstr "経路"
 
-#: client/src/render/cards.rs:753 client/src/render/cards.rs:1437
-#: client/src/render/cards.rs:1521 client/src/render/cards.rs:1654
+#: client/src/render/cards.rs:753 client/src/render/cards.rs:1438
+#: client/src/render/cards.rs:1522 client/src/render/cards.rs:1655
 msgid "Manage Booking"
 msgstr "予約を管理"
 
@@ -13986,12 +13986,12 @@ msgid "Trip"
 msgstr "旅行"
 
 #: client/src/render/cards.rs:792 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1578
+#: client/src/render/cards.rs:1579
 msgid "Booking"
 msgstr "予約"
 
 #: client/src/render/cards.rs:794 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1578
+#: client/src/render/cards.rs:1579
 msgid "Copy booking code"
 msgstr "予約コードをコピー"
 
@@ -14015,7 +14015,7 @@ msgstr "ターミナル {terminal}"
 msgid "Gate {gate}"
 msgstr "ゲート {gate}"
 
-#: client/src/render/cards.rs:867 client/src/render/cards.rs:1361
+#: client/src/render/cards.rs:867 client/src/render/cards.rs:1362
 msgid "Seat {seat}"
 msgstr "座席 {seat}"
 
@@ -14027,7 +14027,7 @@ msgstr "ターミナル"
 msgid "Gate"
 msgstr "ゲート"
 
-#: client/src/render/cards.rs:889 client/src/render/cards.rs:1420
+#: client/src/render/cards.rs:889 client/src/render/cards.rs:1421
 msgid "Seat"
 msgstr "座席"
 
@@ -14035,349 +14035,349 @@ msgstr "座席"
 msgid "Check In"
 msgstr "チェックイン"
 
-#: client/src/render/cards.rs:960
+#: client/src/render/cards.rs:961
 msgid "Adds both flights"
 msgstr "両方のフライトを追加します"
 
-#: client/src/render/cards.rs:964
+#: client/src/render/cards.rs:965
 msgid "Check-in is open"
 msgstr "チェックインが開始されています"
 
-#: client/src/render/cards.rs:970
+#: client/src/render/cards.rs:971
 msgid "Check-in opens by {when}"
 msgstr "チェックイン開始は遅くとも {when}"
 
-#: client/src/render/cards.rs:993
+#: client/src/render/cards.rs:994
 msgid "Ordered"
 msgstr "注文済み"
 
-#: client/src/render/cards.rs:994
+#: client/src/render/cards.rs:995
 msgid "Shipped"
 msgstr "発送済み"
 
-#: client/src/render/cards.rs:995
+#: client/src/render/cards.rs:996
 msgid "Out for delivery"
 msgstr "配達中"
 
-#: client/src/render/cards.rs:996
+#: client/src/render/cards.rs:997
 msgid "Ready for pickup"
 msgstr "受け取り可能"
 
-#: client/src/render/cards.rs:1009
+#: client/src/render/cards.rs:1010
 msgid "Today, {time}"
 msgstr "今日 {time}"
 
-#: client/src/render/cards.rs:1121
+#: client/src/render/cards.rs:1122
 msgid "Placed {date}"
 msgstr "{date}に注文"
 
-#: client/src/render/cards.rs:1174
+#: client/src/render/cards.rs:1175
 msgid "Qty {count}"
 msgstr "数量 {count}"
 
-#: client/src/render/cards.rs:1219
+#: client/src/render/cards.rs:1220
 msgid "Track Parcel"
 msgstr "荷物を追跡"
 
-#: client/src/render/cards.rs:1225
+#: client/src/render/cards.rs:1226
 msgid "View Order"
 msgstr "注文を表示"
 
-#: client/src/render/cards.rs:1256
+#: client/src/render/cards.rs:1257
 msgid "Platform {platform}"
 msgstr "{platform} 番線"
 
-#: client/src/render/cards.rs:1339 client/src/render/cards.rs:1423
+#: client/src/render/cards.rs:1340 client/src/render/cards.rs:1424
 msgid "Copy ticket code"
 msgstr "チケットコードをコピー"
 
-#: client/src/render/cards.rs:1352
+#: client/src/render/cards.rs:1353
 msgid "Leg {number}"
 msgstr "区間 {number}"
 
-#: client/src/render/cards.rs:1358
+#: client/src/render/cards.rs:1359
 msgid "Coach {coach}"
 msgstr "{coach} 号車"
 
-#: client/src/render/cards.rs:1377
+#: client/src/render/cards.rs:1378
 msgid "Change at {station}"
 msgstr "{station}で乗り換え"
 
-#: client/src/render/cards.rs:1383
+#: client/src/render/cards.rs:1384
 msgid "platform {from} to {to}"
 msgstr "{from}番線から{to}番線へ"
 
-#: client/src/render/cards.rs:1417
+#: client/src/render/cards.rs:1418
 msgid "Coach"
 msgstr "号車"
 
-#: client/src/render/cards.rs:1441
+#: client/src/render/cards.rs:1442
 msgid "Adds both trains"
 msgstr "両方の列車を追加します"
 
-#: client/src/render/cards.rs:1484 client/src/render/cards.rs:1573
+#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1574
 msgid "Pick-up"
 msgstr "受け取り"
 
-#: client/src/render/cards.rs:1487
+#: client/src/render/cards.rs:1488
 msgid "From {time}"
 msgstr "{time}から"
 
-#: client/src/render/cards.rs:1497
+#: client/src/render/cards.rs:1498
 msgid "Drop-off"
 msgstr "返却"
 
-#: client/src/render/cards.rs:1500
+#: client/src/render/cards.rs:1501
 msgid "By {time}"
 msgstr "{time}まで"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1507
 msgid "Copy reservation code"
 msgstr "予約コードをコピー"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1507
 msgid "Reservation"
 msgstr "予約"
 
-#: client/src/render/cards.rs:1509
+#: client/src/render/cards.rs:1510
 msgid "Car"
 msgstr "車"
 
-#: client/src/render/cards.rs:1541
+#: client/src/render/cards.rs:1542
 msgid "Booked"
 msgstr "予約済み"
 
-#: client/src/render/cards.rs:1586
+#: client/src/render/cards.rs:1587
 msgid "The drop-off time is an estimate"
 msgstr "到着時刻は目安です"
 
-#: client/src/render/cards.rs:1614 client/src/render/cards.rs:1752
-#: client/src/render/cards.rs:2058
+#: client/src/render/cards.rs:1615 client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:2059
 msgid "Time"
 msgstr "時刻"
 
-#: client/src/render/cards.rs:1618
+#: client/src/render/cards.rs:1619
 msgid "Party"
 msgstr "人数"
 
-#: client/src/render/cards.rs:1685 client/src/render/cards.rs:1718
+#: client/src/render/cards.rs:1686 client/src/render/cards.rs:1719
 msgid "Tickets"
 msgstr "チケット"
 
-#: client/src/render/cards.rs:1694
+#: client/src/render/cards.rs:1695
 msgid "Section"
 msgstr "区画"
 
-#: client/src/render/cards.rs:1697
+#: client/src/render/cards.rs:1698
 msgid "Row"
 msgstr "列"
 
-#: client/src/render/cards.rs:1700
+#: client/src/render/cards.rs:1701
 msgid "Seats"
 msgstr "座席"
 
-#: client/src/render/cards.rs:1703
+#: client/src/render/cards.rs:1704
 msgid "Copy order number"
 msgstr "注文番号をコピー"
 
-#: client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:1754
 msgid "With"
 msgstr "担当"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1763
 msgid "Copy reference"
 msgstr "参照番号をコピー"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1763
 msgid "Reference"
 msgstr "参照番号"
 
-#: client/src/render/cards.rs:1784
+#: client/src/render/cards.rs:1785
 msgid "Due today"
 msgstr "本日が期限"
 
-#: client/src/render/cards.rs:1789
+#: client/src/render/cards.rs:1790
 msgid "Overdue"
 msgstr "期限超過"
 
-#: client/src/render/cards.rs:1794
+#: client/src/render/cards.rs:1795
 msgid "Invoice {number}"
 msgstr "請求書 {number}"
 
-#: client/src/render/cards.rs:1795 client/src/render/cards.rs:1829
+#: client/src/render/cards.rs:1796 client/src/render/cards.rs:1830
 msgid "Invoice"
 msgstr "請求書"
 
-#: client/src/render/cards.rs:1806
+#: client/src/render/cards.rs:1807
 msgid "Paid."
 msgstr "支払い済み。"
 
-#: client/src/render/cards.rs:1807
+#: client/src/render/cards.rs:1808
 msgid "Nothing left to do."
 msgstr "他にすることはありません。"
 
-#: client/src/render/cards.rs:1811
+#: client/src/render/cards.rs:1812
 msgid "Amount"
 msgstr "金額"
 
-#: client/src/render/cards.rs:1818
+#: client/src/render/cards.rs:1819
 msgid "Paid by"
 msgstr "支払日"
 
-#: client/src/render/cards.rs:1820
+#: client/src/render/cards.rs:1821
 msgid "Due"
 msgstr "期限"
 
-#: client/src/render/cards.rs:1829
+#: client/src/render/cards.rs:1830
 msgid "Copy invoice number"
 msgstr "請求書番号をコピー"
 
-#: client/src/render/cards.rs:1835
+#: client/src/render/cards.rs:1836
 msgid "Pay"
 msgstr "支払う"
 
-#: client/src/render/cards.rs:1880
+#: client/src/render/cards.rs:1881
 msgid "Subscription · Free trial"
 msgstr "サブスクリプション・無料トライアル"
 
-#: client/src/render/cards.rs:1891
+#: client/src/render/cards.rs:1892
 msgid "Cancel before {date}"
 msgstr "{date}までに解約してください"
 
-#: client/src/render/cards.rs:1892
+#: client/src/render/cards.rs:1893
 msgid "to avoid the first charge."
 msgstr "最初の請求を避けるためです。"
 
-#: client/src/render/cards.rs:1899
+#: client/src/render/cards.rs:1900
 msgid "After the trial"
 msgstr "トライアル後"
 
-#: client/src/render/cards.rs:1901
+#: client/src/render/cards.rs:1902
 msgid "Price"
 msgstr "価格"
 
-#: client/src/render/cards.rs:1910
+#: client/src/render/cards.rs:1911
 msgid "Trial ends"
 msgstr "試用の終了"
 
-#: client/src/render/cards.rs:1912
+#: client/src/render/cards.rs:1913
 msgid "Renews"
 msgstr "更新日"
 
-#: client/src/render/cards.rs:1922
+#: client/src/render/cards.rs:1923
 msgid "Manage Subscription"
 msgstr "サブスクリプションを管理"
 
-#: client/src/render/cards.rs:1950 client/src/render/cards.rs:2112
+#: client/src/render/cards.rs:1951 client/src/render/cards.rs:2113
 msgid "Expired"
 msgstr "期限切れ"
 
-#: client/src/render/cards.rs:1954
+#: client/src/render/cards.rs:1955
 msgid "Valid for {minutes} min"
 msgstr "あと{minutes}分有効"
 
-#: client/src/render/cards.rs:1974
+#: client/src/render/cards.rs:1975
 msgid "Expired at {time}."
 msgstr "{time}に期限切れになりました。"
 
-#: client/src/render/cards.rs:1976
+#: client/src/render/cards.rs:1977
 msgid "Ask {service} for a new code."
 msgstr "{service} に新しいコードを依頼してください。"
 
-#: client/src/render/cards.rs:1988
+#: client/src/render/cards.rs:1989
 msgid "Expired at {time}"
 msgstr "{time}に期限切れ"
 
-#: client/src/render/cards.rs:1990
+#: client/src/render/cards.rs:1991
 msgid "Expires at {time}, in {minutes} min"
 msgstr "{time}に期限切れ（あと{minutes}分）"
 
-#: client/src/render/cards.rs:2002
+#: client/src/render/cards.rs:2003
 msgid "Your code"
 msgstr "コード"
 
-#: client/src/render/cards.rs:2014 client/src/render/cards.rs:2046
-#: client/src/render/cards.rs:2122
+#: client/src/render/cards.rs:2015 client/src/render/cards.rs:2047
+#: client/src/render/cards.rs:2123
 msgid "Signed by {domain}"
 msgstr "署名者: {domain}"
 
-#: client/src/render/cards.rs:2048
+#: client/src/render/cards.rs:2049
 msgid "New device"
 msgstr "新しいデバイス"
 
-#: client/src/render/cards.rs:2052
+#: client/src/render/cards.rs:2053
 msgid "Device"
 msgstr "デバイス"
 
-#: client/src/render/cards.rs:2064
+#: client/src/render/cards.rs:2065
 msgid "Secure Account"
 msgstr "アカウントを保護"
 
-#: client/src/render/cards.rs:2071
+#: client/src/render/cards.rs:2072
 msgid "It Was Me"
 msgstr "自分です"
 
-#: client/src/render/cards.rs:2080
+#: client/src/render/cards.rs:2081
 msgid "It Was Me hides this card."
 msgstr "「自分です」を押すとこのカードを非表示にします。"
 
-#: client/src/render/cards.rs:2088
+#: client/src/render/cards.rs:2089
 msgid "Reset your password"
 msgstr "パスワードをリセット"
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2090
 msgid "Reset Password"
 msgstr "パスワードをリセット"
 
-#: client/src/render/cards.rs:2093
+#: client/src/render/cards.rs:2094
 msgid "Confirm your address"
 msgstr "アドレスを確認"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2095
 msgid "Confirm Address"
 msgstr "アドレスを確認"
 
-#: client/src/render/cards.rs:2097
+#: client/src/render/cards.rs:2098
 msgid "Sign in with a link"
 msgstr "リンクでサインイン"
 
-#: client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:2114
 msgid "Link valid"
 msgstr "リンクは有効"
 
-#: client/src/render/cards.rs:2127
+#: client/src/render/cards.rs:2128
 msgid "Link stops working"
 msgstr "リンクの有効期限"
 
-#: client/src/render/cards.rs:2131
+#: client/src/render/cards.rs:2132
 msgid "Opens {domain}"
 msgstr "{domain}を開きます"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2133
 msgid "Ignore this mail if it was not you."
 msgstr "心当たりがない場合は、このメールを無視してください。"
 
-#: client/src/render/cards.rs:2151
+#: client/src/render/cards.rs:2152
 msgid "Urgent"
 msgstr "至急"
 
-#: client/src/render/cards.rs:2153
+#: client/src/render/cards.rs:2154
 msgid "Urgent mail."
 msgstr "至急のメールです。"
 
-#: client/src/render/cards.rs:2157
+#: client/src/render/cards.rs:2158
 msgid "Due by"
 msgstr "期限"
 
-#: client/src/render/cards.rs:2166
+#: client/src/render/cards.rs:2167
 msgid "From today"
 msgstr "今日から"
 
-#: client/src/render/cards.rs:2211
+#: client/src/render/cards.rs:2212
 msgid "Remove from Calendar"
 msgstr "カレンダーから削除"
 
-#: client/src/render/cards.rs:2226
+#: client/src/render/cards.rs:2227
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14385,7 +14385,7 @@ msgstr ""
 "Penguin Mail はこのメールが {domain} から届いたことを確認できなかったため、"
 "カードにはリンクがありません。"
 
-#: client/src/render/cards.rs:2246
+#: client/src/render/cards.rs:2247
 msgid "Cancelled, {card}"
 msgstr "キャンセル済み、{card}"
 

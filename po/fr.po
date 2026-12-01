@@ -4996,7 +4996,7 @@ msgstr "Copier le lien"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:290 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:288 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5382,7 +5382,7 @@ msgstr "Détacher"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:435
+#: app/src/ui/window.rs:4883 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "Fermer"
 
@@ -5700,7 +5700,7 @@ msgid "Save"
 msgstr "Enregistrer"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:291
+#: app/src/ui/window/cards.rs:289
 msgid "Add"
 msgstr "Ajouter"
 
@@ -9670,7 +9670,7 @@ msgid "More Answers"
 msgstr "Autres réponses"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:287
+#: app/src/ui/window/cards.rs:285
 msgid "Add to Calendar"
 msgstr "Ajouter à l’agenda"
 
@@ -12544,31 +12544,31 @@ msgid "Add a mail account first"
 msgstr "Ajoutez d’abord un compte de courrier"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4465
+#: app/src/ui/window.rs:4509
 msgid "The calendar and contacts of {account} are connected."
 msgstr "L’agenda et les contacts de {account} sont connectés."
 
-#: app/src/ui/window.rs:4581
+#: app/src/ui/window.rs:4625
 msgid "Open a message from the person first"
 msgstr "Ouvrez d’abord un message de cette personne"
 
-#: app/src/ui/window.rs:4722
+#: app/src/ui/window.rs:4766
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail affiche la nouvelle langue après un redémarrage"
 
-#: app/src/ui/window.rs:4724 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4768 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: app/src/ui/window.rs:4788
+#: app/src/ui/window.rs:4832
 msgid "Show Rules"
 msgstr "Afficher les règles"
 
-#: app/src/ui/window.rs:4814
+#: app/src/ui/window.rs:4858
 msgid "Messages That Will Not Download"
 msgstr "Messages qui ne se téléchargent pas"
 
-#: app/src/ui/window.rs:4816
+#: app/src/ui/window.rs:4860
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12646,7 +12646,7 @@ msgstr "Ouvrir"
 msgid "Open in Another Program"
 msgstr "Ouvrir avec un autre programme"
 
-#: app/src/ui/window/cards.rs:322
+#: app/src/ui/window/cards.rs:320
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Rien ne peut être ajouté, car il n’y a pas d’heure de début"
 
@@ -14343,7 +14343,7 @@ msgstr "Heure de {city}"
 msgid "{code} time"
 msgstr "Heure de {code}"
 
-#: client/src/render/cards.rs:571 client/src/render/cards.rs:1276
+#: client/src/render/cards.rs:571 client/src/render/cards.rs:1277
 msgid "Direct"
 msgstr "Direct"
 
@@ -14387,11 +14387,11 @@ msgstr "Départ"
 msgid "until {time}"
 msgstr "jusqu’à {time}"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Confirmation"
 msgstr "Confirmation"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Copy confirmation number"
 msgstr "Copier le numéro de confirmation"
 
@@ -14399,13 +14399,13 @@ msgstr "Copier le numéro de confirmation"
 msgid "Room"
 msgstr "Chambre"
 
-#: client/src/render/cards.rs:746 client/src/render/cards.rs:1515
-#: client/src/render/cards.rs:1647 client/src/render/cards.rs:1710
+#: client/src/render/cards.rs:746 client/src/render/cards.rs:1516
+#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1711
 msgid "Directions"
 msgstr "Itinéraire"
 
-#: client/src/render/cards.rs:753 client/src/render/cards.rs:1437
-#: client/src/render/cards.rs:1521 client/src/render/cards.rs:1654
+#: client/src/render/cards.rs:753 client/src/render/cards.rs:1438
+#: client/src/render/cards.rs:1522 client/src/render/cards.rs:1655
 msgid "Manage Booking"
 msgstr "Gérer la réservation"
 
@@ -14414,12 +14414,12 @@ msgid "Trip"
 msgstr "Voyage"
 
 #: client/src/render/cards.rs:792 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1578
+#: client/src/render/cards.rs:1579
 msgid "Booking"
 msgstr "Réservation"
 
 #: client/src/render/cards.rs:794 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1578
+#: client/src/render/cards.rs:1579
 msgid "Copy booking code"
 msgstr "Copier le code de réservation"
 
@@ -14443,7 +14443,7 @@ msgstr "Terminal {terminal}"
 msgid "Gate {gate}"
 msgstr "Porte {gate}"
 
-#: client/src/render/cards.rs:867 client/src/render/cards.rs:1361
+#: client/src/render/cards.rs:867 client/src/render/cards.rs:1362
 msgid "Seat {seat}"
 msgstr "Siège {seat}"
 
@@ -14455,7 +14455,7 @@ msgstr "Terminal"
 msgid "Gate"
 msgstr "Porte"
 
-#: client/src/render/cards.rs:889 client/src/render/cards.rs:1420
+#: client/src/render/cards.rs:889 client/src/render/cards.rs:1421
 msgid "Seat"
 msgstr "Siège"
 
@@ -14463,349 +14463,349 @@ msgstr "Siège"
 msgid "Check In"
 msgstr "S’enregistrer"
 
-#: client/src/render/cards.rs:960
+#: client/src/render/cards.rs:961
 msgid "Adds both flights"
 msgstr "Ajoute les deux vols"
 
-#: client/src/render/cards.rs:964
+#: client/src/render/cards.rs:965
 msgid "Check-in is open"
 msgstr "L’enregistrement est ouvert"
 
-#: client/src/render/cards.rs:970
+#: client/src/render/cards.rs:971
 msgid "Check-in opens by {when}"
 msgstr "Enregistrement ouvert au plus tard {when}"
 
-#: client/src/render/cards.rs:993
+#: client/src/render/cards.rs:994
 msgid "Ordered"
 msgstr "Commandé"
 
-#: client/src/render/cards.rs:994
+#: client/src/render/cards.rs:995
 msgid "Shipped"
 msgstr "Expédiée"
 
-#: client/src/render/cards.rs:995
+#: client/src/render/cards.rs:996
 msgid "Out for delivery"
 msgstr "En cours de livraison"
 
-#: client/src/render/cards.rs:996
+#: client/src/render/cards.rs:997
 msgid "Ready for pickup"
 msgstr "Prête au retrait"
 
-#: client/src/render/cards.rs:1009
+#: client/src/render/cards.rs:1010
 msgid "Today, {time}"
 msgstr "Aujourd’hui, {time}"
 
-#: client/src/render/cards.rs:1121
+#: client/src/render/cards.rs:1122
 msgid "Placed {date}"
 msgstr "Passée le {date}"
 
-#: client/src/render/cards.rs:1174
+#: client/src/render/cards.rs:1175
 msgid "Qty {count}"
 msgstr "Qté {count}"
 
-#: client/src/render/cards.rs:1219
+#: client/src/render/cards.rs:1220
 msgid "Track Parcel"
 msgstr "Suivre le colis"
 
-#: client/src/render/cards.rs:1225
+#: client/src/render/cards.rs:1226
 msgid "View Order"
 msgstr "Voir la commande"
 
-#: client/src/render/cards.rs:1256
+#: client/src/render/cards.rs:1257
 msgid "Platform {platform}"
 msgstr "Voie {platform}"
 
-#: client/src/render/cards.rs:1339 client/src/render/cards.rs:1423
+#: client/src/render/cards.rs:1340 client/src/render/cards.rs:1424
 msgid "Copy ticket code"
 msgstr "Copier le code du billet"
 
-#: client/src/render/cards.rs:1352
+#: client/src/render/cards.rs:1353
 msgid "Leg {number}"
 msgstr "Trajet {number}"
 
-#: client/src/render/cards.rs:1358
+#: client/src/render/cards.rs:1359
 msgid "Coach {coach}"
 msgstr "Voiture {coach}"
 
-#: client/src/render/cards.rs:1377
+#: client/src/render/cards.rs:1378
 msgid "Change at {station}"
 msgstr "Correspondance à {station}"
 
-#: client/src/render/cards.rs:1383
+#: client/src/render/cards.rs:1384
 msgid "platform {from} to {to}"
 msgstr "voie {from} à {to}"
 
-#: client/src/render/cards.rs:1417
+#: client/src/render/cards.rs:1418
 msgid "Coach"
 msgstr "Voiture"
 
-#: client/src/render/cards.rs:1441
+#: client/src/render/cards.rs:1442
 msgid "Adds both trains"
 msgstr "Ajoute les deux trains"
 
-#: client/src/render/cards.rs:1484 client/src/render/cards.rs:1573
+#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1574
 msgid "Pick-up"
 msgstr "Prise en charge"
 
-#: client/src/render/cards.rs:1487
+#: client/src/render/cards.rs:1488
 msgid "From {time}"
 msgstr "À partir de {time}"
 
-#: client/src/render/cards.rs:1497
+#: client/src/render/cards.rs:1498
 msgid "Drop-off"
 msgstr "Retour"
 
-#: client/src/render/cards.rs:1500
+#: client/src/render/cards.rs:1501
 msgid "By {time}"
 msgstr "Avant {time}"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1507
 msgid "Copy reservation code"
 msgstr "Copier le code de réservation"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1507
 msgid "Reservation"
 msgstr "Réservation"
 
-#: client/src/render/cards.rs:1509
+#: client/src/render/cards.rs:1510
 msgid "Car"
 msgstr "Véhicule"
 
-#: client/src/render/cards.rs:1541
+#: client/src/render/cards.rs:1542
 msgid "Booked"
 msgstr "Réservée"
 
-#: client/src/render/cards.rs:1586
+#: client/src/render/cards.rs:1587
 msgid "The drop-off time is an estimate"
 msgstr "L’heure d’arrivée n’est qu’une estimation"
 
-#: client/src/render/cards.rs:1614 client/src/render/cards.rs:1752
-#: client/src/render/cards.rs:2058
+#: client/src/render/cards.rs:1615 client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:2059
 msgid "Time"
 msgstr "Heure"
 
-#: client/src/render/cards.rs:1618
+#: client/src/render/cards.rs:1619
 msgid "Party"
 msgstr "Convives"
 
-#: client/src/render/cards.rs:1685 client/src/render/cards.rs:1718
+#: client/src/render/cards.rs:1686 client/src/render/cards.rs:1719
 msgid "Tickets"
 msgstr "Billets"
 
-#: client/src/render/cards.rs:1694
+#: client/src/render/cards.rs:1695
 msgid "Section"
 msgstr "Zone"
 
-#: client/src/render/cards.rs:1697
+#: client/src/render/cards.rs:1698
 msgid "Row"
 msgstr "Rang"
 
-#: client/src/render/cards.rs:1700
+#: client/src/render/cards.rs:1701
 msgid "Seats"
 msgstr "Places"
 
-#: client/src/render/cards.rs:1703
+#: client/src/render/cards.rs:1704
 msgid "Copy order number"
 msgstr "Copier le numéro de commande"
 
-#: client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:1754
 msgid "With"
 msgstr "Avec"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1763
 msgid "Copy reference"
 msgstr "Copier la référence"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1763
 msgid "Reference"
 msgstr "Référence"
 
-#: client/src/render/cards.rs:1784
+#: client/src/render/cards.rs:1785
 msgid "Due today"
 msgstr "À régler aujourd’hui"
 
-#: client/src/render/cards.rs:1789
+#: client/src/render/cards.rs:1790
 msgid "Overdue"
 msgstr "En retard"
 
-#: client/src/render/cards.rs:1794
+#: client/src/render/cards.rs:1795
 msgid "Invoice {number}"
 msgstr "Facture {number}"
 
-#: client/src/render/cards.rs:1795 client/src/render/cards.rs:1829
+#: client/src/render/cards.rs:1796 client/src/render/cards.rs:1830
 msgid "Invoice"
 msgstr "Facture"
 
-#: client/src/render/cards.rs:1806
+#: client/src/render/cards.rs:1807
 msgid "Paid."
 msgstr "Payée."
 
-#: client/src/render/cards.rs:1807
+#: client/src/render/cards.rs:1808
 msgid "Nothing left to do."
 msgstr "Plus rien à faire."
 
-#: client/src/render/cards.rs:1811
+#: client/src/render/cards.rs:1812
 msgid "Amount"
 msgstr "Montant"
 
-#: client/src/render/cards.rs:1818
+#: client/src/render/cards.rs:1819
 msgid "Paid by"
 msgstr "Payée le"
 
-#: client/src/render/cards.rs:1820
+#: client/src/render/cards.rs:1821
 msgid "Due"
 msgstr "Échéance"
 
-#: client/src/render/cards.rs:1829
+#: client/src/render/cards.rs:1830
 msgid "Copy invoice number"
 msgstr "Copier le numéro de facture"
 
-#: client/src/render/cards.rs:1835
+#: client/src/render/cards.rs:1836
 msgid "Pay"
 msgstr "Payer"
 
-#: client/src/render/cards.rs:1880
+#: client/src/render/cards.rs:1881
 msgid "Subscription · Free trial"
 msgstr "Abonnement · Essai gratuit"
 
-#: client/src/render/cards.rs:1891
+#: client/src/render/cards.rs:1892
 msgid "Cancel before {date}"
 msgstr "Annulez avant le {date}"
 
-#: client/src/render/cards.rs:1892
+#: client/src/render/cards.rs:1893
 msgid "to avoid the first charge."
 msgstr "pour éviter le premier prélèvement."
 
-#: client/src/render/cards.rs:1899
+#: client/src/render/cards.rs:1900
 msgid "After the trial"
 msgstr "Après l’essai"
 
-#: client/src/render/cards.rs:1901
+#: client/src/render/cards.rs:1902
 msgid "Price"
 msgstr "Prix"
 
-#: client/src/render/cards.rs:1910
+#: client/src/render/cards.rs:1911
 msgid "Trial ends"
 msgstr "Fin de l’essai"
 
-#: client/src/render/cards.rs:1912
+#: client/src/render/cards.rs:1913
 msgid "Renews"
 msgstr "Renouvellement"
 
-#: client/src/render/cards.rs:1922
+#: client/src/render/cards.rs:1923
 msgid "Manage Subscription"
 msgstr "Gérer l’abonnement"
 
-#: client/src/render/cards.rs:1950 client/src/render/cards.rs:2112
+#: client/src/render/cards.rs:1951 client/src/render/cards.rs:2113
 msgid "Expired"
 msgstr "Expiré"
 
-#: client/src/render/cards.rs:1954
+#: client/src/render/cards.rs:1955
 msgid "Valid for {minutes} min"
 msgstr "Valable {minutes} min"
 
-#: client/src/render/cards.rs:1974
+#: client/src/render/cards.rs:1975
 msgid "Expired at {time}."
 msgstr "Expiré à {time}."
 
-#: client/src/render/cards.rs:1976
+#: client/src/render/cards.rs:1977
 msgid "Ask {service} for a new code."
 msgstr "Demandez un nouveau code à {service}."
 
-#: client/src/render/cards.rs:1988
+#: client/src/render/cards.rs:1989
 msgid "Expired at {time}"
 msgstr "Expiré à {time}"
 
-#: client/src/render/cards.rs:1990
+#: client/src/render/cards.rs:1991
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Expire à {time}, dans {minutes} min"
 
-#: client/src/render/cards.rs:2002
+#: client/src/render/cards.rs:2003
 msgid "Your code"
 msgstr "Votre code"
 
-#: client/src/render/cards.rs:2014 client/src/render/cards.rs:2046
-#: client/src/render/cards.rs:2122
+#: client/src/render/cards.rs:2015 client/src/render/cards.rs:2047
+#: client/src/render/cards.rs:2123
 msgid "Signed by {domain}"
 msgstr "Signé par {domain}"
 
-#: client/src/render/cards.rs:2048
+#: client/src/render/cards.rs:2049
 msgid "New device"
 msgstr "Nouvel appareil"
 
-#: client/src/render/cards.rs:2052
+#: client/src/render/cards.rs:2053
 msgid "Device"
 msgstr "Appareil"
 
-#: client/src/render/cards.rs:2064
+#: client/src/render/cards.rs:2065
 msgid "Secure Account"
 msgstr "Sécuriser le compte"
 
-#: client/src/render/cards.rs:2071
+#: client/src/render/cards.rs:2072
 msgid "It Was Me"
 msgstr "C’était moi"
 
-#: client/src/render/cards.rs:2080
+#: client/src/render/cards.rs:2081
 msgid "It Was Me hides this card."
 msgstr "« C’était moi » masque cette carte."
 
-#: client/src/render/cards.rs:2088
+#: client/src/render/cards.rs:2089
 msgid "Reset your password"
 msgstr "Réinitialisez votre mot de passe"
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2090
 msgid "Reset Password"
 msgstr "Réinitialiser le mot de passe"
 
-#: client/src/render/cards.rs:2093
+#: client/src/render/cards.rs:2094
 msgid "Confirm your address"
 msgstr "Confirmez votre adresse"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2095
 msgid "Confirm Address"
 msgstr "Confirmer l’adresse"
 
-#: client/src/render/cards.rs:2097
+#: client/src/render/cards.rs:2098
 msgid "Sign in with a link"
 msgstr "Se connecter avec un lien"
 
-#: client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:2114
 msgid "Link valid"
 msgstr "Lien valide"
 
-#: client/src/render/cards.rs:2127
+#: client/src/render/cards.rs:2128
 msgid "Link stops working"
 msgstr "Le lien cesse de fonctionner"
 
-#: client/src/render/cards.rs:2131
+#: client/src/render/cards.rs:2132
 msgid "Opens {domain}"
 msgstr "Ouvre {domain}"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2133
 msgid "Ignore this mail if it was not you."
 msgstr "Ignorez ce message si ce n’était pas vous."
 
-#: client/src/render/cards.rs:2151
+#: client/src/render/cards.rs:2152
 msgid "Urgent"
 msgstr "Urgent"
 
-#: client/src/render/cards.rs:2153
+#: client/src/render/cards.rs:2154
 msgid "Urgent mail."
 msgstr "Message urgent."
 
-#: client/src/render/cards.rs:2157
+#: client/src/render/cards.rs:2158
 msgid "Due by"
 msgstr "À régler avant le"
 
-#: client/src/render/cards.rs:2166
+#: client/src/render/cards.rs:2167
 msgid "From today"
 msgstr "À partir d’aujourd’hui"
 
-#: client/src/render/cards.rs:2211
+#: client/src/render/cards.rs:2212
 msgid "Remove from Calendar"
 msgstr "Retirer de l’agenda"
 
-#: client/src/render/cards.rs:2226
+#: client/src/render/cards.rs:2227
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14813,7 +14813,7 @@ msgstr ""
 "Penguin Mail n’a pas pu confirmer que ce message vient de {domain}, la carte "
 "n’a donc aucun lien."
 
-#: client/src/render/cards.rs:2246
+#: client/src/render/cards.rs:2247
 msgid "Cancelled, {card}"
 msgstr "Annulée, {card}"
 

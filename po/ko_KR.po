@@ -4761,7 +4761,7 @@ msgstr "링크 복사"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:290 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:288 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5139,7 +5139,7 @@ msgstr "분리"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4839 app/src/ui/window/cards.rs:435
+#: app/src/ui/window.rs:4883 app/src/ui/window/cards.rs:435
 msgid "Close"
 msgstr "닫기"
 
@@ -5448,7 +5448,7 @@ msgid "Save"
 msgstr "저장"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:291
+#: app/src/ui/window/cards.rs:289
 msgid "Add"
 msgstr "추가"
 
@@ -9324,7 +9324,7 @@ msgid "More Answers"
 msgstr "응답 더 보기"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:287
+#: app/src/ui/window/cards.rs:285
 msgid "Add to Calendar"
 msgstr "캘린더에 추가"
 
@@ -12092,31 +12092,31 @@ msgid "Add a mail account first"
 msgstr "먼저 메일 계정을 추가하세요"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4465
+#: app/src/ui/window.rs:4509
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account}의 캘린더와 연락처가 연결되었습니다."
 
-#: app/src/ui/window.rs:4581
+#: app/src/ui/window.rs:4625
 msgid "Open a message from the person first"
 msgstr "먼저 해당 사람의 메시지를 여세요"
 
-#: app/src/ui/window.rs:4722
+#: app/src/ui/window.rs:4766
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:4724 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4768 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "다시 시작"
 
-#: app/src/ui/window.rs:4788
+#: app/src/ui/window.rs:4832
 msgid "Show Rules"
 msgstr "규칙 표시"
 
-#: app/src/ui/window.rs:4814
+#: app/src/ui/window.rs:4858
 msgid "Messages That Will Not Download"
 msgstr "다운로드할 수 없는 메시지"
 
-#: app/src/ui/window.rs:4816
+#: app/src/ui/window.rs:4860
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12188,7 +12188,7 @@ msgstr "열기"
 msgid "Open in Another Program"
 msgstr "다른 프로그램에서 열기"
 
-#: app/src/ui/window/cards.rs:322
+#: app/src/ui/window/cards.rs:320
 msgid "Nothing here can be added, since it has no start time"
 msgstr "시작 시간이 없어서 추가할 수 없습니다"
 
@@ -13830,7 +13830,7 @@ msgstr "{city} 시간"
 msgid "{code} time"
 msgstr "{code} 시간"
 
-#: client/src/render/cards.rs:571 client/src/render/cards.rs:1276
+#: client/src/render/cards.rs:571 client/src/render/cards.rs:1277
 msgid "Direct"
 msgstr "직항"
 
@@ -13874,11 +13874,11 @@ msgstr "체크아웃"
 msgid "until {time}"
 msgstr "{time}까지"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Confirmation"
 msgstr "확인"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
 msgid "Copy confirmation number"
 msgstr "확인 번호 복사"
 
@@ -13886,13 +13886,13 @@ msgstr "확인 번호 복사"
 msgid "Room"
 msgstr "객실"
 
-#: client/src/render/cards.rs:746 client/src/render/cards.rs:1515
-#: client/src/render/cards.rs:1647 client/src/render/cards.rs:1710
+#: client/src/render/cards.rs:746 client/src/render/cards.rs:1516
+#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1711
 msgid "Directions"
 msgstr "길찾기"
 
-#: client/src/render/cards.rs:753 client/src/render/cards.rs:1437
-#: client/src/render/cards.rs:1521 client/src/render/cards.rs:1654
+#: client/src/render/cards.rs:753 client/src/render/cards.rs:1438
+#: client/src/render/cards.rs:1522 client/src/render/cards.rs:1655
 msgid "Manage Booking"
 msgstr "예약 관리"
 
@@ -13901,12 +13901,12 @@ msgid "Trip"
 msgstr "여행"
 
 #: client/src/render/cards.rs:792 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1578
+#: client/src/render/cards.rs:1579
 msgid "Booking"
 msgstr "예약"
 
 #: client/src/render/cards.rs:794 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1578
+#: client/src/render/cards.rs:1579
 msgid "Copy booking code"
 msgstr "예약 코드 복사"
 
@@ -13930,7 +13930,7 @@ msgstr "터미널 {terminal}"
 msgid "Gate {gate}"
 msgstr "게이트 {gate}"
 
-#: client/src/render/cards.rs:867 client/src/render/cards.rs:1361
+#: client/src/render/cards.rs:867 client/src/render/cards.rs:1362
 msgid "Seat {seat}"
 msgstr "좌석 {seat}"
 
@@ -13942,7 +13942,7 @@ msgstr "터미널"
 msgid "Gate"
 msgstr "게이트"
 
-#: client/src/render/cards.rs:889 client/src/render/cards.rs:1420
+#: client/src/render/cards.rs:889 client/src/render/cards.rs:1421
 msgid "Seat"
 msgstr "좌석"
 
@@ -13950,349 +13950,349 @@ msgstr "좌석"
 msgid "Check In"
 msgstr "체크인"
 
-#: client/src/render/cards.rs:960
+#: client/src/render/cards.rs:961
 msgid "Adds both flights"
 msgstr "두 항공편을 모두 추가합니다"
 
-#: client/src/render/cards.rs:964
+#: client/src/render/cards.rs:965
 msgid "Check-in is open"
 msgstr "체크인이 열려 있습니다"
 
-#: client/src/render/cards.rs:970
+#: client/src/render/cards.rs:971
 msgid "Check-in opens by {when}"
 msgstr "체크인은 늦어도 {when}에 열립니다"
 
-#: client/src/render/cards.rs:993
+#: client/src/render/cards.rs:994
 msgid "Ordered"
 msgstr "주문됨"
 
-#: client/src/render/cards.rs:994
+#: client/src/render/cards.rs:995
 msgid "Shipped"
 msgstr "발송됨"
 
-#: client/src/render/cards.rs:995
+#: client/src/render/cards.rs:996
 msgid "Out for delivery"
 msgstr "배송 중"
 
-#: client/src/render/cards.rs:996
+#: client/src/render/cards.rs:997
 msgid "Ready for pickup"
 msgstr "수령 가능"
 
-#: client/src/render/cards.rs:1009
+#: client/src/render/cards.rs:1010
 msgid "Today, {time}"
 msgstr "오늘 {time}"
 
-#: client/src/render/cards.rs:1121
+#: client/src/render/cards.rs:1122
 msgid "Placed {date}"
 msgstr "{date} 주문"
 
-#: client/src/render/cards.rs:1174
+#: client/src/render/cards.rs:1175
 msgid "Qty {count}"
 msgstr "수량 {count}"
 
-#: client/src/render/cards.rs:1219
+#: client/src/render/cards.rs:1220
 msgid "Track Parcel"
 msgstr "소포 추적"
 
-#: client/src/render/cards.rs:1225
+#: client/src/render/cards.rs:1226
 msgid "View Order"
 msgstr "주문 보기"
 
-#: client/src/render/cards.rs:1256
+#: client/src/render/cards.rs:1257
 msgid "Platform {platform}"
 msgstr "{platform}번 승강장"
 
-#: client/src/render/cards.rs:1339 client/src/render/cards.rs:1423
+#: client/src/render/cards.rs:1340 client/src/render/cards.rs:1424
 msgid "Copy ticket code"
 msgstr "승차권 코드 복사"
 
-#: client/src/render/cards.rs:1352
+#: client/src/render/cards.rs:1353
 msgid "Leg {number}"
 msgstr "구간 {number}"
 
-#: client/src/render/cards.rs:1358
+#: client/src/render/cards.rs:1359
 msgid "Coach {coach}"
 msgstr "{coach}호차"
 
-#: client/src/render/cards.rs:1377
+#: client/src/render/cards.rs:1378
 msgid "Change at {station}"
 msgstr "{station}에서 환승"
 
-#: client/src/render/cards.rs:1383
+#: client/src/render/cards.rs:1384
 msgid "platform {from} to {to}"
 msgstr "{from}번 승강장에서 {to}번 승강장"
 
-#: client/src/render/cards.rs:1417
+#: client/src/render/cards.rs:1418
 msgid "Coach"
 msgstr "호차"
 
-#: client/src/render/cards.rs:1441
+#: client/src/render/cards.rs:1442
 msgid "Adds both trains"
 msgstr "두 열차를 모두 추가합니다"
 
-#: client/src/render/cards.rs:1484 client/src/render/cards.rs:1573
+#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1574
 msgid "Pick-up"
 msgstr "인수"
 
-#: client/src/render/cards.rs:1487
+#: client/src/render/cards.rs:1488
 msgid "From {time}"
 msgstr "{time}부터"
 
-#: client/src/render/cards.rs:1497
+#: client/src/render/cards.rs:1498
 msgid "Drop-off"
 msgstr "반납"
 
-#: client/src/render/cards.rs:1500
+#: client/src/render/cards.rs:1501
 msgid "By {time}"
 msgstr "{time}까지"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1507
 msgid "Copy reservation code"
 msgstr "예약 코드 복사"
 
-#: client/src/render/cards.rs:1506
+#: client/src/render/cards.rs:1507
 msgid "Reservation"
 msgstr "예약"
 
-#: client/src/render/cards.rs:1509
+#: client/src/render/cards.rs:1510
 msgid "Car"
 msgstr "차량"
 
-#: client/src/render/cards.rs:1541
+#: client/src/render/cards.rs:1542
 msgid "Booked"
 msgstr "예약됨"
 
-#: client/src/render/cards.rs:1586
+#: client/src/render/cards.rs:1587
 msgid "The drop-off time is an estimate"
 msgstr "도착 시간은 예상치입니다"
 
-#: client/src/render/cards.rs:1614 client/src/render/cards.rs:1752
-#: client/src/render/cards.rs:2058
+#: client/src/render/cards.rs:1615 client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:2059
 msgid "Time"
 msgstr "시간"
 
-#: client/src/render/cards.rs:1618
+#: client/src/render/cards.rs:1619
 msgid "Party"
 msgstr "인원"
 
-#: client/src/render/cards.rs:1685 client/src/render/cards.rs:1718
+#: client/src/render/cards.rs:1686 client/src/render/cards.rs:1719
 msgid "Tickets"
 msgstr "티켓"
 
-#: client/src/render/cards.rs:1694
+#: client/src/render/cards.rs:1695
 msgid "Section"
 msgstr "구역"
 
-#: client/src/render/cards.rs:1697
+#: client/src/render/cards.rs:1698
 msgid "Row"
 msgstr "열"
 
-#: client/src/render/cards.rs:1700
+#: client/src/render/cards.rs:1701
 msgid "Seats"
 msgstr "좌석"
 
-#: client/src/render/cards.rs:1703
+#: client/src/render/cards.rs:1704
 msgid "Copy order number"
 msgstr "주문 번호 복사"
 
-#: client/src/render/cards.rs:1753
+#: client/src/render/cards.rs:1754
 msgid "With"
 msgstr "담당"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1763
 msgid "Copy reference"
 msgstr "참조 복사"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1763
 msgid "Reference"
 msgstr "참조"
 
-#: client/src/render/cards.rs:1784
+#: client/src/render/cards.rs:1785
 msgid "Due today"
 msgstr "오늘까지"
 
-#: client/src/render/cards.rs:1789
+#: client/src/render/cards.rs:1790
 msgid "Overdue"
 msgstr "기한 초과"
 
-#: client/src/render/cards.rs:1794
+#: client/src/render/cards.rs:1795
 msgid "Invoice {number}"
 msgstr "청구서 {number}"
 
-#: client/src/render/cards.rs:1795 client/src/render/cards.rs:1829
+#: client/src/render/cards.rs:1796 client/src/render/cards.rs:1830
 msgid "Invoice"
 msgstr "청구서"
 
-#: client/src/render/cards.rs:1806
+#: client/src/render/cards.rs:1807
 msgid "Paid."
 msgstr "결제 완료."
 
-#: client/src/render/cards.rs:1807
+#: client/src/render/cards.rs:1808
 msgid "Nothing left to do."
 msgstr "더 할 일이 없습니다."
 
-#: client/src/render/cards.rs:1811
+#: client/src/render/cards.rs:1812
 msgid "Amount"
 msgstr "금액"
 
-#: client/src/render/cards.rs:1818
+#: client/src/render/cards.rs:1819
 msgid "Paid by"
 msgstr "결제일"
 
-#: client/src/render/cards.rs:1820
+#: client/src/render/cards.rs:1821
 msgid "Due"
 msgstr "기한"
 
-#: client/src/render/cards.rs:1829
+#: client/src/render/cards.rs:1830
 msgid "Copy invoice number"
 msgstr "청구서 번호 복사"
 
-#: client/src/render/cards.rs:1835
+#: client/src/render/cards.rs:1836
 msgid "Pay"
 msgstr "결제"
 
-#: client/src/render/cards.rs:1880
+#: client/src/render/cards.rs:1881
 msgid "Subscription · Free trial"
 msgstr "구독 · 무료 체험"
 
-#: client/src/render/cards.rs:1891
+#: client/src/render/cards.rs:1892
 msgid "Cancel before {date}"
 msgstr "{date} 전에 해지하세요"
 
-#: client/src/render/cards.rs:1892
+#: client/src/render/cards.rs:1893
 msgid "to avoid the first charge."
 msgstr "첫 결제를 피하려면 그렇게 해야 합니다."
 
-#: client/src/render/cards.rs:1899
+#: client/src/render/cards.rs:1900
 msgid "After the trial"
 msgstr "체험 후"
 
-#: client/src/render/cards.rs:1901
+#: client/src/render/cards.rs:1902
 msgid "Price"
 msgstr "가격"
 
-#: client/src/render/cards.rs:1910
+#: client/src/render/cards.rs:1911
 msgid "Trial ends"
 msgstr "체험 종료"
 
-#: client/src/render/cards.rs:1912
+#: client/src/render/cards.rs:1913
 msgid "Renews"
 msgstr "갱신일"
 
-#: client/src/render/cards.rs:1922
+#: client/src/render/cards.rs:1923
 msgid "Manage Subscription"
 msgstr "구독 관리"
 
-#: client/src/render/cards.rs:1950 client/src/render/cards.rs:2112
+#: client/src/render/cards.rs:1951 client/src/render/cards.rs:2113
 msgid "Expired"
 msgstr "만료됨"
 
-#: client/src/render/cards.rs:1954
+#: client/src/render/cards.rs:1955
 msgid "Valid for {minutes} min"
 msgstr "{minutes}분간 유효"
 
-#: client/src/render/cards.rs:1974
+#: client/src/render/cards.rs:1975
 msgid "Expired at {time}."
 msgstr "{time}에 만료되었습니다."
 
-#: client/src/render/cards.rs:1976
+#: client/src/render/cards.rs:1977
 msgid "Ask {service} for a new code."
 msgstr "{service}에 새 코드를 요청하세요."
 
-#: client/src/render/cards.rs:1988
+#: client/src/render/cards.rs:1989
 msgid "Expired at {time}"
 msgstr "{time}에 만료됨"
 
-#: client/src/render/cards.rs:1990
+#: client/src/render/cards.rs:1991
 msgid "Expires at {time}, in {minutes} min"
 msgstr "{time}에 만료 ({minutes}분 후)"
 
-#: client/src/render/cards.rs:2002
+#: client/src/render/cards.rs:2003
 msgid "Your code"
 msgstr "내 코드"
 
-#: client/src/render/cards.rs:2014 client/src/render/cards.rs:2046
-#: client/src/render/cards.rs:2122
+#: client/src/render/cards.rs:2015 client/src/render/cards.rs:2047
+#: client/src/render/cards.rs:2123
 msgid "Signed by {domain}"
 msgstr "서명: {domain}"
 
-#: client/src/render/cards.rs:2048
+#: client/src/render/cards.rs:2049
 msgid "New device"
 msgstr "새 기기"
 
-#: client/src/render/cards.rs:2052
+#: client/src/render/cards.rs:2053
 msgid "Device"
 msgstr "기기"
 
-#: client/src/render/cards.rs:2064
+#: client/src/render/cards.rs:2065
 msgid "Secure Account"
 msgstr "계정 보호"
 
-#: client/src/render/cards.rs:2071
+#: client/src/render/cards.rs:2072
 msgid "It Was Me"
 msgstr "본인입니다"
 
-#: client/src/render/cards.rs:2080
+#: client/src/render/cards.rs:2081
 msgid "It Was Me hides this card."
 msgstr "「본인입니다」를 누르면 이 카드가 숨겨집니다."
 
-#: client/src/render/cards.rs:2088
+#: client/src/render/cards.rs:2089
 msgid "Reset your password"
 msgstr "비밀번호를 재설정하세요"
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2090
 msgid "Reset Password"
 msgstr "비밀번호 재설정"
 
-#: client/src/render/cards.rs:2093
+#: client/src/render/cards.rs:2094
 msgid "Confirm your address"
 msgstr "주소를 확인하세요"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2095
 msgid "Confirm Address"
 msgstr "주소 확인"
 
-#: client/src/render/cards.rs:2097
+#: client/src/render/cards.rs:2098
 msgid "Sign in with a link"
 msgstr "링크로 로그인"
 
-#: client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:2114
 msgid "Link valid"
 msgstr "링크 유효"
 
-#: client/src/render/cards.rs:2127
+#: client/src/render/cards.rs:2128
 msgid "Link stops working"
 msgstr "링크 만료"
 
-#: client/src/render/cards.rs:2131
+#: client/src/render/cards.rs:2132
 msgid "Opens {domain}"
 msgstr "{domain} 열기"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2133
 msgid "Ignore this mail if it was not you."
 msgstr "본인이 아니라면 이 메일을 무시하세요."
 
-#: client/src/render/cards.rs:2151
+#: client/src/render/cards.rs:2152
 msgid "Urgent"
 msgstr "긴급"
 
-#: client/src/render/cards.rs:2153
+#: client/src/render/cards.rs:2154
 msgid "Urgent mail."
 msgstr "긴급 메일입니다."
 
-#: client/src/render/cards.rs:2157
+#: client/src/render/cards.rs:2158
 msgid "Due by"
 msgstr "기한"
 
-#: client/src/render/cards.rs:2166
+#: client/src/render/cards.rs:2167
 msgid "From today"
 msgstr "오늘부터"
 
-#: client/src/render/cards.rs:2211
+#: client/src/render/cards.rs:2212
 msgid "Remove from Calendar"
 msgstr "캘린더에서 제거"
 
-#: client/src/render/cards.rs:2226
+#: client/src/render/cards.rs:2227
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14300,7 +14300,7 @@ msgstr ""
 "Penguin Mail이 이 메일이 {domain}에서 왔는지 확인하지 못해 카드에 링크가 없습"
 "니다."
 
-#: client/src/render/cards.rs:2246
+#: client/src/render/cards.rs:2247
 msgid "Cancelled, {card}"
 msgstr "취소됨, {card}"
 
