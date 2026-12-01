@@ -160,6 +160,8 @@ pub struct App {
     /// Contact photos, read from disk as rows and conversations ask. The
     /// files on disk are known whenever the suggestions load.
     photos: Rc<crate::photos::ContactPhotos>,
+    /// Sender logos, by domain, shown where a contact has no photo.
+    logos: Rc<crate::logos::Logos>,
     /// Messages waiting out the Undo Send delay.
     pending_sends: Cell<usize>,
     /// Hunspell dictionaries already read, by the languages they cover.
@@ -203,6 +205,11 @@ impl App {
         };
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
+        let logos = Rc::new(crate::logos::Logos::new(
+            crate::core::logo_dir(core.demo_folder()),
+            Rc::clone(&core),
+            opened.settings.show_logos,
+        ));
         let storage = storage::ServerSpace::new(storage::CoreStorage(Rc::clone(&core)));
         let app_id = gio_app
             .application_id()
@@ -256,6 +263,7 @@ impl App {
             contacts_visible: Cell::new(false),
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
+            logos,
             pending_sends: Cell::new(0),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
@@ -1199,6 +1207,11 @@ impl App {
         Rc::clone(&self.photos)
     }
 
+    /// The sender logos rows and conversations show.
+    pub fn logos(&self) -> Rc<crate::logos::Logos> {
+        Rc::clone(&self.logos)
+    }
+
     /// The photo of `email`, when a contact has one on this computer.
     pub fn photo(&self, email: &str) -> Option<PathBuf> {
         self.photos.path(email)
@@ -1209,14 +1222,22 @@ impl App {
     /// from disk or the network, so a photo travels inline or not at all.
     /// The rest are read off the main thread, and the window hears when
     /// they arrive.
+    ///
+    /// A sender with no contact photo shows their domain's logo when every
+    /// message from them in the thread passed DMARC (`checked`).
     pub fn sender_photos(
         &self,
         addresses: impl Iterator<Item = String>,
+        checked: &HashSet<String>,
     ) -> HashMap<String, Rc<str>> {
         addresses
             .filter_map(|address| {
-                let uri = self.photos.uri(&address)?;
-                Some((address.trim().to_lowercase(), uri))
+                let key = address.trim().to_lowercase();
+                let uri = self
+                    .photos
+                    .uri(&address)
+                    .or_else(|| self.logos.uri(&key, checked.contains(&key)))?;
+                Some((key, uri))
             })
             .collect()
     }

@@ -221,6 +221,15 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::RemoteImages,
     ));
     images.add(&allowed_image_senders(app));
+    images.add(&switch(
+        app,
+        &gettext("Show Sender Logos"),
+        Some(&gettext(
+            "Show a sender's logo, looked up once for each sender domain, for mail that passed the sender checks",
+        )),
+        settings.show_logos,
+        Change::ShowLogos,
+    ));
     images.add(&combo(
         app,
         &gettext("Read Receipts"),

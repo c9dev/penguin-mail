@@ -24,7 +24,7 @@
 //! Nothing here touches GTK. The window is one adapter behind the ports
 //! and the tests are another.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -113,7 +113,11 @@ pub trait Desk: Screen {
     fn images_allowed(&self, senders: &[String]) -> bool;
     fn images_always_allowed(&self) -> bool;
     /// Contact photos for these senders, as `data:` URIs.
-    fn photos(&self, senders: &[String]) -> mailrs_client::render::Photos;
+    fn photos(
+        &self,
+        senders: &[String],
+        checked: &HashSet<String>,
+    ) -> mailrs_client::render::Photos;
     fn is_vip(&self, email: &str) -> bool;
     /// The invitation on the card while the card offers no Show in
     /// Calendar, which the calendar copy may since have come to hold.
@@ -153,6 +157,13 @@ pub trait Effects {
         account_id: AccountId,
         message_ids: Vec<String>,
     ) -> Answer<'_, Vec<(String, Result<MessageBody, String>)>>;
+    /// The sender addresses, in lower case, whose every message in the
+    /// thread passed DMARC on the account's server.
+    fn checked_senders(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+    ) -> Answer<'_, HashSet<String>>;
     /// Cleans HTML for the page, away from the GTK thread. The one place
     /// cleaning happens: drawing a page never cleans.
     fn clean(&self, html: ToClean) -> Answer<'_, HashMap<String, Cleaned>>;
@@ -506,7 +517,11 @@ impl ThreadRun {
         let named: Vec<String> = senders.iter().filter(|s| !s.is_empty()).cloned().collect();
         thread.images_always_allowed = self.desk.images_always_allowed();
         thread.images_allowed = self.desk.images_allowed(&senders);
-        thread.photos = self.desk.photos(&named);
+        thread.checked_senders = self
+            .effects
+            .checked_senders(target.account_id, target.thread_id.clone())
+            .await;
+        thread.photos = self.desk.photos(&named, &thread.checked_senders);
         thread.flag_color = summary.flag_color;
         let vip = thread
             .other_sender()
