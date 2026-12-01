@@ -49,26 +49,33 @@ impl Notifications {
         );
     }
 
-    pub fn reminder(&self, notice: &reminder::Notice) {
-        self.0.post(
-            &notice.id,
-            &notice.title,
-            "",
-            &notice.body,
-            Actions {
-                open: Some(Action::OpenEvent),
-                shows: None,
-                target: notice.target.clone(),
-                buttons: notice
-                    .buttons
-                    .iter()
-                    .map(|button| match button {
-                        reminder::Button::Join => Action::Join,
-                        reminder::Button::Snooze => Action::Snooze,
-                    })
-                    .collect(),
-            },
-        );
+    /// Posts a reminder and says whether the desktop accepted it.
+    pub async fn reminder(&self, notice: &reminder::Notice) -> bool {
+        let actions = Actions {
+            open: Some(Action::OpenEvent),
+            shows: None,
+            target: notice.target.clone(),
+            buttons: notice
+                .buttons
+                .iter()
+                .map(|button| match button {
+                    reminder::Button::Join => Action::Join,
+                    reminder::Button::Snooze => Action::Snooze,
+                })
+                .collect(),
+        };
+        #[cfg(not(any(target_os = "macos", windows)))]
+        return self
+            .0
+            .post_checked(&notice.id, &notice.title, "", &notice.body, actions)
+            .await;
+        // These two report nothing back.
+        #[cfg(any(target_os = "macos", windows))]
+        {
+            self.0
+                .post(&notice.id, &notice.title, "", &notice.body, actions);
+            true
+        }
     }
 
     pub fn withdraw(&self, id: &str) {

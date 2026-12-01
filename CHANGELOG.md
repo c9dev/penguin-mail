@@ -64,6 +64,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Show event reminders and mail notifications from the Snap on GNOME, where the desktop portal refused them as an unknown app, and keep a reminder the desktop refused due until its event ends, so a later check or a restart posts it instead of skipping it as shown.
 - Typing a time such as 17:00 in the Start or End time list of the event editor now narrows the list to that time.
 - A calendar file Penguin Mail cannot read says "Could Not Read This Calendar File" and where the problem is, instead of "No Events in This File".
 - A one-off Outlook or Microsoft 365 event keeps the time zone it was made in, and the event editor names that zone beside the start and end times when it differs from your computer's. Events already synced keep their stored zone until they change on the server.
