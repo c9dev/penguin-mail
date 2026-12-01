@@ -342,6 +342,11 @@ that list runs. Claude reads a page through Penguin Mail's own page tool,
 over the same bridge, which asks you first. Claude Code still reads your global
 `~/.claude/CLAUDE.md` and runs your hooks, as it does in any session.
 
+The model field lists what your `claude` install offers: its own default,
+the aliases with the version each points at today, and the dated ids for
+pinning one. Penguin Mail reads that list from the catalog the CLI keeps,
+so it matches whatever version you have.
+
 ### Codex, Grok, GitHub Copilot and OpenCode
 
 Each of these is a program you install and sign in to once (`codex login`,
@@ -377,11 +382,6 @@ Penguin Mail reads the provider's usual variable, such as `OPENAI_API_KEY`,
 the others use the chat completions API. When one of these providers
 refuses the mail tools, the assistant shows its error and does not carry
 on without them, which a local server does.
-
-The model field lists what your `claude` install offers: its own default,
-the aliases with the version each points at today, and the dated ids for
-pinning one. Penguin Mail reads that list from the catalog the CLI keeps,
-so it matches whatever version you have.
 
 ## Web search
 
