@@ -1235,12 +1235,13 @@ impl MainWindow {
         let settings = window.settings();
         window.conversation.set_toolbar(settings.toolbar.as_deref());
         window.list.set_pull_to_refresh(settings.pull_to_refresh);
+        let demo = window.core.demo;
         mailrs_sync::set_reading(settings.show_booking_cards);
         mailrs_sync::set_file_away(settings.file_away_alerts);
         mailrs_sync::set_reader(
             settings
                 .read_bookings_with_assistant
-                .then(|| crate::booking_reader::reader_for(&settings.ai))
+                .then(|| crate::booking_reader::reader_for(&settings.ai, demo))
                 .flatten(),
         );
         crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);
@@ -4648,12 +4649,13 @@ impl MainWindow {
             Effect::ListShape => self.listing.change(|screen| Some(screen.list_shape())),
             Effect::PullToRefresh => self.list.set_pull_to_refresh(settings.pull_to_refresh),
             Effect::Bookings => {
+                let demo = self.core.demo;
                 mailrs_sync::set_reading(settings.show_booking_cards);
                 mailrs_sync::set_file_away(settings.file_away_alerts);
                 mailrs_sync::set_reader(
                     settings
                         .read_bookings_with_assistant
-                        .then(|| crate::booking_reader::reader_for(&settings.ai))
+                        .then(|| crate::booking_reader::reader_for(&settings.ai, demo))
                         .flatten(),
                 );
                 crate::ui::thread_row::show_booking_marks(settings.show_booking_cards);

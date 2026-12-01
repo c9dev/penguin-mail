@@ -22,7 +22,10 @@ pub struct ModelReader {
 
 /// The reader the settings call for, or `None` while Reading Bookings has
 /// no model, so a feature that is off never asks one.
-pub fn reader_for(ai: &AiSettings) -> Option<Arc<dyn BookingReader>> {
+pub fn reader_for(ai: &AiSettings, demo: bool) -> Option<Arc<dyn BookingReader>> {
+    if demo {
+        return Some(Arc::new(DemoReader));
+    }
     assistant::model_for(ai, Feature::Bookings).ok()?;
     Some(Arc::new(ModelReader { ai: ai.clone() }))
 }
@@ -57,5 +60,35 @@ impl BookingReader for ModelReader {
                 Err(_) => Err("the model took too long".to_string()),
             }
         })
+    }
+}
+
+/// The demo's reader: it answers the one sample mail the way a model
+/// would and finds nothing in any other, so the demo never asks a model.
+pub struct DemoReader;
+
+impl BookingReader for DemoReader {
+    fn ask(&self, ask: Ask) -> Asking<'_> {
+        let reply = match ask.prompt.contains("U2 7613") {
+            true => serde_json::json!({"bookings": [{
+                "kind": "flight", "status": "confirmed", "reference": "K4M9TQX",
+                "name": "easyJet", "address": null,
+                "start": "{day}T06:10:00+00:00", "end": "{day}T10:05:00+01:00",
+                "from": "LIS", "to": "AMS", "code": "U2", "number": "7613",
+                "passenger": "Dana Reyes", "seat": null, "baggage": "1 cabin bag",
+                "amount": null, "currency": null,
+                "manage_link": "https://easyjet.example/manage/K4M9TQX",
+                "check_in_link": null, "track_link": null, "pay_link": null,
+            }]}),
+            false => serde_json::json!({"bookings": []}),
+        };
+        let day = ask
+            .prompt
+            .split("on ")
+            .filter_map(|rest| rest.get(..10))
+            .find(|day| chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").is_ok())
+            .unwrap_or("2026-12-13")
+            .to_string();
+        Box::pin(async move { Ok(reply.to_string().replace("{day}", &day)) })
     }
 }
