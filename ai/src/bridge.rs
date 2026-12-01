@@ -106,10 +106,12 @@ mod transport {
         ClientOptions::new().open(path)
     }
 
-    pub type Owner = ();
+    /// Windows checks no owner yet: the outside-tools pipe stays off there.
+    #[derive(Debug, Clone, Copy)]
+    pub struct Owner;
 
     pub fn owner(_: &Path) -> std::io::Result<Owner> {
-        Ok(())
+        Ok(Owner)
     }
 
     /// The pipe refuses remote clients and takes only this machine's.
