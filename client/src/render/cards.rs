@@ -2653,7 +2653,7 @@ mod tests {
             leg.to.city = Some("Amsterdam".into());
         }
         let html = card_html(&card, &ctx());
-        assert!(html.contains("easyJet U2 7613"), "{html}");
+        assert!(html.contains("easyJet U2 7613"));
         assert!(html.contains("Lisbon to Amsterdam"));
         for word in [
             "Passenger",
