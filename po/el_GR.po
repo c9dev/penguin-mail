@@ -1190,37 +1190,41 @@ msgstr ""
 "Η κατάργηση εγγραφής δεν έχει μοντέλο. Επιλέξτε ένα στις «Προτιμήσεις», στη "
 "σελίδα «Τεχνητή νοημοσύνη»."
 
-#: app/src/assistant/mod.rs:134
+#: app/src/assistant/mod.rs:131
+msgid "Reading bookings has no model. Choose one in Preferences, on the AI page."
+msgstr "Η ανάγνωση κρατήσεων δεν έχει μοντέλο. Επιλέξτε ένα στις «Προτιμήσεις», στη σελίδα «Τεχνητή νοημοσύνη»."
+
+#: app/src/assistant/mod.rs:137
 msgid "Choose a model for the local server in Preferences."
 msgstr "Επιλέξτε μοντέλο για τον τοπικό διακομιστή στις «Προτιμήσεις»."
 
-#: app/src/assistant/mod.rs:146
+#: app/src/assistant/mod.rs:149
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Προσθέστε ένα κλειδί API της Anthropic στις «Προτιμήσεις»."
 
-#: app/src/assistant/mod.rs:153
+#: app/src/assistant/mod.rs:156
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Το Claude Code δεν είναι εγκατεστημένο. Εγκαταστήστε το, συνδεθείτε και "
 "δοκιμάστε ξανά."
 
-#: app/src/assistant/mod.rs:227
+#: app/src/assistant/mod.rs:230
 msgid "Summarize this conversation"
 msgstr "Σύνοψη αυτής της συζήτησης"
 
-#: app/src/assistant/mod.rs:228
+#: app/src/assistant/mod.rs:231
 msgid "Explain this conversation"
 msgstr "Εξήγηση αυτής της συνομιλίας"
 
-#: app/src/assistant/mod.rs:261
+#: app/src/assistant/mod.rs:264
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Περιμένετε να ολοκληρωθεί η φόρτωση της συνομιλίας και δοκιμάστε ξανά."
 
-#: app/src/assistant/mod.rs:286
+#: app/src/assistant/mod.rs:289
 msgid "This message's headers are too large to analyze."
 msgstr "Οι κεφαλίδες αυτού του μηνύματος είναι πολύ μεγάλες για ανάλυση."
 
-#: app/src/assistant/mod.rs:296
+#: app/src/assistant/mod.rs:299
 msgid "Open a conversation first."
 msgstr "Ανοίξτε πρώτα μια συνομιλία."
 
@@ -2568,7 +2572,7 @@ msgstr ""
 "αποκτήσει πρόσβαση στην κλειδοθήκη σας. Εκτελέστε {command} σε ένα τερματικό "
 "και, στη συνέχεια, επανεκκινήστε το Penguin Mail."
 
-#: app/src/main.rs:97
+#: app/src/main.rs:98
 msgid ""
 "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] "
 "[FILE.ics]\n"
@@ -2592,15 +2596,15 @@ msgstr ""
 "  FILE.ics       άνοιγμα αρχείου ημερολογίου, για προσθήκη των συμβάντων του "
 "σε ημερολόγιο"
 
-#: app/src/main.rs:325
+#: app/src/main.rs:326
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: άγνωστη επιλογή {option}"
 
-#: app/src/main.rs:585
+#: app/src/main.rs:586
 msgid "Penguin Mail Could Not Start"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του Penguin Mail"
 
-#: app/src/main.rs:590 app/src/ui/about.rs:192
+#: app/src/main.rs:591 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Αναφορά προβλήματος"
 
@@ -4173,8 +4177,8 @@ msgstr "Αυτός ο λογαριασμός δεν είναι συνδεδεμ�
 msgid "Could not save: {reason}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3160
-#: app/src/ui/window.rs:3183
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3167
+#: app/src/ui/window.rs:3190
 msgid "Could not open the draft: {reason}"
 msgstr "Δεν ήταν δυνατό το άνοιγμα του πρόχειρου: {reason}"
 
@@ -4234,7 +4238,7 @@ msgid "Set up a different project"
 msgstr "Ρύθμιση διαφορετικού έργου"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3539
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3546
 msgid "Set up your own Google project"
 msgstr "Ρύθμιση δικού σας έργου Google"
 
@@ -4303,7 +4307,7 @@ msgstr "Μικρότερο από {size}"
 msgid "Larger than {size}"
 msgstr "Μεγαλύτερο από {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1112
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1122
 msgid "All mail"
 msgstr "Όλη η αλληλογραφία"
 
@@ -4389,7 +4393,7 @@ msgstr "Ημερολόγιο"
 #: app/src/ui/contacts_prefs.rs:306 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:508 app/src/ui/sidebar.rs:570
 #: app/src/ui/sidebar.rs:924 app/src/ui/sidebar.rs:1978
-#: app/src/ui/window.rs:3966
+#: app/src/ui/window.rs:3973
 msgid "Contacts"
 msgstr "Επαφές"
 
@@ -4405,255 +4409,263 @@ msgstr "Σε αυτόν τον υπολογιστή, όσο το Penguin Mail ε
 msgid "On the server"
 msgstr "Στον διακομιστή"
 
-#: app/src/settings/mod.rs:277 app/src/settings/mod.rs:486
-#: app/src/settings/mod.rs:1022 app/src/ui/assistant_mcp_prefs.rs:202
-#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1262
+#: app/src/settings/mod.rs:280 app/src/settings/mod.rs:495
+#: app/src/settings/mod.rs:1032 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "Ανενεργό"
 
-#: app/src/settings/mod.rs:278
+#: app/src/settings/mod.rs:281
 msgid "Local Server"
 msgstr "Τοπικός διακομιστής"
 
-#: app/src/settings/mod.rs:279
+#: app/src/settings/mod.rs:282
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: app/src/settings/mod.rs:280
+#: app/src/settings/mod.rs:283
 msgid "Claude Subscription"
 msgstr "Συνδρομή Claude"
 
-#: app/src/settings/mod.rs:305 app/src/ui/window.rs:3959
-#: app/src/ui/window.rs:4057
+#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3966
+#: app/src/ui/window.rs:4064
 msgid "Assistant"
 msgstr "Βοηθός"
 
-#: app/src/settings/mod.rs:306 app/src/ui/preferences.rs:275
+#: app/src/settings/mod.rs:311 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "Μετάφραση"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:310
+#: app/src/settings/mod.rs:315
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Κατάργηση εγγραφής"
 
 #: app/src/settings/mod.rs:316
+msgid "Reading Bookings"
+msgstr "Ανάγνωση κρατήσεων"
+
+#: app/src/settings/mod.rs:322
 msgid "Answers questions and acts on your mail"
 msgstr "Απαντά σε ερωτήσεις και ενεργεί στην αλληλογραφία σας"
 
-#: app/src/settings/mod.rs:317
+#: app/src/settings/mod.rs:323
 msgid "Translates a message when you ask"
 msgstr "Μεταφράζει ένα μήνυμα όταν το ζητάτε"
 
-#: app/src/settings/mod.rs:319
+#: app/src/settings/mod.rs:325
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Διαβάζει τη σελίδα κατάργησης εγγραφής ενός ενημερωτικού δελτίου όταν οι "
 "κανόνες δεν μπορούν"
 
-#: app/src/settings/mod.rs:357
+#: app/src/settings/mod.rs:328
+msgid "Fills in a card for booking mail that has no details built in"
+msgstr "Συμπληρώνει κάρτα για μηνύματα κράτησης που δεν έχουν ενσωματωμένα στοιχεία"
+
+#: app/src/settings/mod.rs:366
 msgid "Same as the Assistant"
 msgstr "Όπως ο Βοηθός"
 
-#: app/src/settings/mod.rs:487
+#: app/src/settings/mod.rs:496
 msgid "Claude's own only"
 msgstr "Μόνο η αναζήτηση του Claude"
 
-#: app/src/settings/mod.rs:488
+#: app/src/settings/mod.rs:497
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:489
+#: app/src/settings/mod.rs:498
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:490
+#: app/src/settings/mod.rs:499
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:711
+#: app/src/settings/mod.rs:721
 msgid "Rich text"
 msgstr "Εμπλουτισμένο κείμενο"
 
-#: app/src/settings/mod.rs:712
+#: app/src/settings/mod.rs:722
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:731 app/src/settings/mod.rs:753
+#: app/src/settings/mod.rs:741 app/src/settings/mod.rs:763
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Αυτόματα"
 
-#: app/src/settings/mod.rs:732 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:742 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "Δευτέρα"
 
-#: app/src/settings/mod.rs:733 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:743 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "Κυριακή"
 
-#: app/src/settings/mod.rs:754
+#: app/src/settings/mod.rs:764
 msgid "12-hour (AM/PM)"
 msgstr "12ωρη (AM/PM)"
 
-#: app/src/settings/mod.rs:755
+#: app/src/settings/mod.rs:765
 msgid "24-hour"
 msgstr "24ωρη"
 
-#: app/src/settings/mod.rs:793
+#: app/src/settings/mod.rs:803
 msgid "When opened"
 msgstr "Μόλις ανοίξει"
 
-#: app/src/settings/mod.rs:794
+#: app/src/settings/mod.rs:804
 msgid "After 2 seconds"
 msgstr "Μετά από 2 δευτερόλεπτα"
 
-#: app/src/settings/mod.rs:795
+#: app/src/settings/mod.rs:805
 msgid "Only when I choose"
 msgstr "Μόνο όταν το επιλέγω"
 
-#: app/src/settings/mod.rs:811 app/src/settings/mod.rs:829
+#: app/src/settings/mod.rs:821 app/src/settings/mod.rs:839
 msgid "Ask each time"
 msgstr "Ερώτηση κάθε φορά"
 
-#: app/src/settings/mod.rs:812
+#: app/src/settings/mod.rs:822
 msgid "Always load"
 msgstr "Πάντα φόρτωση"
 
-#: app/src/settings/mod.rs:830
+#: app/src/settings/mod.rs:840
 msgid "Never ask"
 msgstr "Ποτέ ερώτηση"
 
-#: app/src/settings/mod.rs:857
+#: app/src/settings/mod.rs:867
 msgid "No Preview"
 msgstr "Χωρίς προεπισκόπηση"
 
-#: app/src/settings/mod.rs:858
+#: app/src/settings/mod.rs:868
 msgid "1 Line"
 msgstr "1 γραμμή"
 
-#: app/src/settings/mod.rs:859
+#: app/src/settings/mod.rs:869
 msgid "2 Lines"
 msgstr "2 γραμμές"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:876 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:886 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:892
+#: app/src/settings/mod.rs:902
 msgid "Comfortable"
 msgstr "Άνετη"
 
-#: app/src/settings/mod.rs:893
+#: app/src/settings/mod.rs:903
 msgid "Compact"
 msgstr "Συμπαγής"
 
-#: app/src/settings/mod.rs:918
+#: app/src/settings/mod.rs:928
 msgid "Beside the Message"
 msgstr "Δίπλα στο μήνυμα"
 
-#: app/src/settings/mod.rs:919
+#: app/src/settings/mod.rs:929
 msgid "Full Window Width"
 msgstr "Πλήρες πλάτος παραθύρου"
 
-#: app/src/settings/mod.rs:946
+#: app/src/settings/mod.rs:956
 msgid "Short (80 Characters)"
 msgstr "Σύντομη (80 χαρακτήρες)"
 
-#: app/src/settings/mod.rs:947
+#: app/src/settings/mod.rs:957
 msgid "Medium (140 Characters)"
 msgstr "Μεσαία (140 χαρακτήρες)"
 
-#: app/src/settings/mod.rs:948
+#: app/src/settings/mod.rs:958
 msgid "Long (280 Characters)"
 msgstr "Μακριά (280 χαρακτήρες)"
 
-#: app/src/settings/mod.rs:982
+#: app/src/settings/mod.rs:992
 msgid "Small"
 msgstr "Μικρό"
 
-#: app/src/settings/mod.rs:983
+#: app/src/settings/mod.rs:993
 msgid "Default"
 msgstr "Προεπιλογή"
 
-#: app/src/settings/mod.rs:984
+#: app/src/settings/mod.rs:994
 msgid "Large"
 msgstr "Μεγάλο"
 
-#: app/src/settings/mod.rs:985
+#: app/src/settings/mod.rs:995
 msgid "Larger"
 msgstr "Μεγαλύτερο"
 
-#: app/src/settings/mod.rs:1023
+#: app/src/settings/mod.rs:1033
 msgid "5 seconds"
 msgstr "5 δευτερόλεπτα"
 
-#: app/src/settings/mod.rs:1024
+#: app/src/settings/mod.rs:1034
 msgid "10 seconds"
 msgstr "10 δευτερόλεπτα"
 
-#: app/src/settings/mod.rs:1025
+#: app/src/settings/mod.rs:1035
 msgid "20 seconds"
 msgstr "20 δευτερόλεπτα"
 
-#: app/src/settings/mod.rs:1026
+#: app/src/settings/mod.rs:1036
 msgid "30 seconds"
 msgstr "30 δευτερόλεπτα"
 
-#: app/src/settings/mod.rs:1043
+#: app/src/settings/mod.rs:1053
 msgid "Follow system"
 msgstr "Όπως το σύστημα"
 
-#: app/src/settings/mod.rs:1044
+#: app/src/settings/mod.rs:1054
 msgid "Light"
 msgstr "Φωτεινό"
 
-#: app/src/settings/mod.rs:1045
+#: app/src/settings/mod.rs:1055
 msgid "Dark"
 msgstr "Σκοτεινό"
 
-#: app/src/settings/mod.rs:1081
+#: app/src/settings/mod.rs:1091
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Κάθε δευτερόλεπτο"
 msgstr[1] "Κάθε {count} δευτερόλεπτα"
 
-#: app/src/settings/mod.rs:1089
+#: app/src/settings/mod.rs:1099
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Κάθε λεπτό"
 msgstr[1] "Κάθε {count} λεπτά"
 
-#: app/src/settings/mod.rs:1106
+#: app/src/settings/mod.rs:1116
 msgid "2 weeks"
 msgstr "2 εβδομάδες"
 
-#: app/src/settings/mod.rs:1107
+#: app/src/settings/mod.rs:1117
 msgid "30 days"
 msgstr "30 ημέρες"
 
-#: app/src/settings/mod.rs:1108
+#: app/src/settings/mod.rs:1118
 msgid "90 days"
 msgstr "90 ημέρες"
 
-#: app/src/settings/mod.rs:1109
+#: app/src/settings/mod.rs:1119
 msgid "1 year"
 msgstr "1 έτος"
 
-#: app/src/settings/mod.rs:1110
+#: app/src/settings/mod.rs:1120
 msgid "2 years"
 msgstr "2 έτη"
 
-#: app/src/settings/mod.rs:1111
+#: app/src/settings/mod.rs:1121
 msgid "5 years"
 msgstr "5 έτη"
 
-#: app/src/settings/mod.rs:1133
+#: app/src/settings/mod.rs:1143
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4662,21 +4674,21 @@ msgstr ""
 "καταλαμβάνει πολύ χώρο στον δίσκο και πολλή μνήμη, και η παλαιότερη "
 "αλληλογραφία του λαμβάνεται στο παρασκήνιο."
 
-#: app/src/settings/mod.rs:1135
+#: app/src/settings/mod.rs:1145
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Ό,τι υπάρχει στα Εισερχόμενα παραμένει επίσης, και η παλαιότερη αλληλογραφία "
 "μένει διαθέσιμη στην αναζήτηση"
 
-#: app/src/settings/mod.rs:1142
+#: app/src/settings/mod.rs:1152
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1143
+#: app/src/settings/mod.rs:1153
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1144
+#: app/src/settings/mod.rs:1154
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4853,7 +4865,7 @@ msgstr "Άνοιγμα του Penguin Mail"
 msgid "New Message"
 msgstr "Νέο μήνυμα"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3965
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2681 app/src/ui/window.rs:3972
 msgid "Check for Mail"
 msgstr "Έλεγχος για αλληλογραφία"
 
@@ -4867,11 +4879,11 @@ msgstr "Τι νέο υπάρχει στην έκδοση {version}"
 
 #: app/src/tray.rs:269 app/src/ui/about.rs:130 app/src/ui/about.rs:238
 #: app/src/ui/about.rs:246 app/src/ui/about.rs:253
-#: app/src/ui/preferences.rs:1322 app/src/update/mod.rs:108
+#: app/src/ui/preferences.rs:1349 app/src/update/mod.rs:108
 msgid "Check for Updates"
 msgstr "Έλεγχος για ενημερώσεις"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:3987
+#: app/src/tray.rs:274 app/src/ui/window.rs:3994
 #: app/src/ui/window/shortcuts.rs:739
 msgid "Quit"
 msgstr "Έξοδος"
@@ -4900,7 +4912,7 @@ msgstr "Τι νέο υπάρχει"
 msgid "Website"
 msgstr "Ιστότοπος"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3986
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3993
 msgid "Donate"
 msgstr "Δωρεά"
 
@@ -4908,7 +4920,7 @@ msgstr "Δωρεά"
 msgid "License"
 msgstr "Άδεια χρήσης"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3985
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3992
 msgid "About Penguin Mail"
 msgstr "Σχετικά με το Penguin Mail"
 
@@ -4959,12 +4971,12 @@ msgid "The update to {version} failed"
 msgstr "Η ενημέρωση στην έκδοση {version} απέτυχε"
 
 #: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1686
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1693
 msgid "Copy Command"
 msgstr "Αντιγραφή εντολής"
 
 #: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1691
+#: app/src/ui/window.rs:1698
 msgid "Command copied"
 msgstr "Η εντολή αντιγράφηκε"
 
@@ -5069,7 +5081,7 @@ msgstr "Αντιγραφή συνδέσμου"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:288 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:341 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5079,7 +5091,7 @@ msgstr "Ακύρωση"
 #: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3254
 #: app/src/ui/add_account.rs:3711 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1630
+#: app/src/ui/window.rs:1637
 msgid "Sign In"
 msgstr "Σύνδεση"
 
@@ -5205,7 +5217,7 @@ msgstr "Όχι τώρα"
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1717
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1763
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1770
 msgid "Grant Access"
 msgstr "Παραχώρηση πρόσβασης"
 
@@ -5227,7 +5239,7 @@ msgstr ""
 "Το Penguin Mail κρατά σε αυτόν τον υπολογιστή κάθε μήνυμα που λαμβάνει."
 
 #: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
-#: app/src/ui/preferences.rs:1689
+#: app/src/ui/preferences.rs:1716
 msgid "Days"
 msgstr "Ημέρες"
 
@@ -5356,7 +5368,7 @@ msgstr "Νέα σύνδεση"
 
 #: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
 #: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2390
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2397
 msgid "Open Google Cloud"
 msgstr "Άνοιγμα του Google Cloud"
 
@@ -5449,14 +5461,14 @@ msgstr "Σύνταξη πρόχειρης απάντησης στην ανοιχ
 msgid "Choose a Model"
 msgstr "Επιλογή μοντέλου"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4104
-#: app/src/ui/window.rs:4105
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4111
+#: app/src/ui/window.rs:4112
 msgid "Detach"
 msgstr "Αποκόλληση"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4883 app/src/ui/window/cards.rs:435
+#: app/src/ui/window.rs:4897 app/src/ui/window/cards.rs:488
 msgid "Close"
 msgstr "Κλείσιμο"
 
@@ -5682,7 +5694,7 @@ msgstr "Επεξεργασία του {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3695
+#: app/src/ui/window.rs:3702
 msgid "Remove"
 msgstr "Αφαίρεση"
 
@@ -5771,7 +5783,7 @@ msgid "Save"
 msgstr "Αποθήκευση"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:289
+#: app/src/ui/window/cards.rs:342
 msgid "Add"
 msgstr "Προσθήκη"
 
@@ -6120,7 +6132,7 @@ msgstr ""
 "εκτελούνται σε περιβάλλον απομόνωσης χωρίς πρόσβαση στην αλληλογραφία, στα "
 "κλειδιά ή στον προσωπικό σας φάκελο, και ο βοηθός ρωτά πριν από κάθε εντολή."
 
-#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:659
+#: app/src/ui/assistant_skills_prefs.rs:33 app/src/ui/preferences.rs:686
 msgid "Not Available"
 msgstr "Μη διαθέσιμο"
 
@@ -6316,7 +6328,7 @@ msgstr "Ακυρώθηκε"
 msgid "Tentative"
 msgstr "Προσωρινό"
 
-#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1489
+#: app/src/ui/calendar/block.rs:795 app/src/ui/preferences.rs:1516
 msgid "{start}–{end}"
 msgstr "{start}–{end}"
 
@@ -6432,11 +6444,11 @@ msgstr "Ημερομηνία λήξης"
 msgid "End time"
 msgstr "Ώρα λήξης"
 
-#: app/src/ui/calendar/editor.rs:758 app/src/ui/preferences.rs:1641
+#: app/src/ui/calendar/editor.rs:758 app/src/ui/preferences.rs:1668
 msgid "Starts"
 msgstr "Έναρξη"
 
-#: app/src/ui/calendar/editor.rs:763 app/src/ui/preferences.rs:1643
+#: app/src/ui/calendar/editor.rs:763 app/src/ui/preferences.rs:1670
 msgid "Ends"
 msgstr "Λήξη"
 
@@ -6985,7 +6997,7 @@ msgstr ""
 "Αφαιρείται από τη λίστα ημερολογίων σας στο Google Calendar σε κάθε συσκευή. "
 "Μπορείτε να εγγραφείτε ξανά αργότερα."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2265
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2284
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Κατάργηση εγγραφής"
@@ -7118,8 +7130,8 @@ msgid "All-day"
 msgstr "Ολοήμερα"
 
 #: app/src/ui/calendar/mod.rs:1836 app/src/ui/calendar/mod.rs:3226
-#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1509
-#: app/src/ui/preferences.rs:1697
+#: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1536
+#: app/src/ui/preferences.rs:1724
 msgid "%a"
 msgstr "%a"
 
@@ -7143,8 +7155,8 @@ msgstr[1] "Αφαιρέθηκαν {count} συμβάντα από το ημερ�
 
 #: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
-#: app/src/ui/window/in_flight.rs:252 app/src/ui/window/scheduled.rs:98
-#: app/src/ui/window/shortcuts.rs:552
+#: app/src/ui/window/cards.rs:140 app/src/ui/window/in_flight.rs:252
+#: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Αναίρεση"
 
@@ -7651,7 +7663,7 @@ msgstr "Κρυπτογράφηση"
 msgid "Request Read Receipt"
 msgstr "Αίτηση απόδειξης ανάγνωσης"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1918
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1937
 msgid "Choose a Time…"
 msgstr "Επιλογή ώρας…"
 
@@ -8904,8 +8916,8 @@ msgstr ""
 msgid "A close name in two accounts. Linking deletes nothing."
 msgstr "Παρόμοιο όνομα σε δύο λογαριασμούς. Η σύνδεση δεν διαγράφει τίποτα."
 
-#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:553
-#: app/src/ui/preferences.rs:560 app/src/ui/sidebar/sections.rs:28
+#: app/src/ui/contacts/side.rs:133 app/src/ui/preferences.rs:580
+#: app/src/ui/preferences.rs:587 app/src/ui/sidebar/sections.rs:28
 #: app/src/ui/smart_editor.rs:47 app/src/ui/window/customize_mailboxes.rs:638
 msgid "Accounts"
 msgstr "Λογαριασμοί"
@@ -8940,7 +8952,7 @@ msgstr "Νέα αναζήτηση"
 msgid "Edit…"
 msgstr "Επεξεργασία…"
 
-#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:644
+#: app/src/ui/contacts_prefs.rs:278 app/src/ui/preferences.rs:671
 msgid "Shared mailboxes support mail only."
 msgstr "Τα κοινόχρηστα γραμματοκιβώτια υποστηρίζουν μόνο αλληλογραφία."
 
@@ -9027,7 +9039,7 @@ msgid "Export…"
 msgstr "Εξαγωγή…"
 
 #: app/src/ui/conversation.rs:345 app/src/ui/conversation.rs:721
-#: app/src/ui/window.rs:3976
+#: app/src/ui/window.rs:3983
 msgid "Customize Toolbar…"
 msgstr "Προσαρμογή γραμμής εργαλείων…"
 
@@ -9091,7 +9103,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Σήμανση ως μη αναγνωσμένο (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:625 app/src/ui/conversation.rs:629
-#: app/src/ui/conversation.rs:1964
+#: app/src/ui/conversation.rs:1983
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Σήμανση με σημαία (Ctrl+Shift+L)"
 
@@ -9214,35 +9226,35 @@ msgid_plural "{count} Messages Selected"
 msgstr[0] "Επιλέχθηκε {count} μήνυμα"
 msgstr[1] "Επιλέχθηκαν {count} μηνύματα"
 
-#: app/src/ui/conversation.rs:1963
+#: app/src/ui/conversation.rs:1982
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Αφαίρεση σημαίας (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1976
+#: app/src/ui/conversation.rs:1995
 msgid "Mark as Read (U)"
 msgstr "Σήμανση ως αναγνωσμένο (U)"
 
-#: app/src/ui/conversation.rs:1977
+#: app/src/ui/conversation.rs:1996
 msgid "Mark as Unread (U)"
 msgstr "Σήμανση ως μη αναγνωσμένο (U)"
 
-#: app/src/ui/conversation.rs:2260
+#: app/src/ui/conversation.rs:2279
 msgid "This message is from a mailing list"
 msgstr "Αυτό το μήνυμα προέρχεται από λίστα αλληλογραφίας"
 
-#: app/src/ui/conversation.rs:2270
+#: app/src/ui/conversation.rs:2289
 msgid "Hide for This Sender"
 msgstr "Απόκρυψη για αυτόν τον αποστολέα"
 
-#: app/src/ui/conversation.rs:2276
+#: app/src/ui/conversation.rs:2295
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Απόκρυψη της ειδοποίησης λίστας αλληλογραφίας για αυτόν τον αποστολέα"
 
-#: app/src/ui/conversation.rs:2338
+#: app/src/ui/conversation.rs:2357
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2355 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2374 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Αφαίρεση σημαίας"
 
@@ -9634,7 +9646,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Να επιτραπεί το Hide My Email"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4198
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4205
 msgid "Add an account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό"
 
@@ -9747,7 +9759,7 @@ msgstr ""
 "Το Penguin Mail δεν έχει άδεια χρήσης αυτού του ημερολογίου. Επιτρέψτε το "
 "στις «Προτιμήσεις»."
 
-#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:369
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:422
 msgid "Could not add to your calendar: {reason}"
 msgstr "Δεν ήταν δυνατή η προσθήκη στο ημερολόγιό σας: {reason}"
 
@@ -9776,7 +9788,7 @@ msgid "More Answers"
 msgstr "Περισσότερες απαντήσεις"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:285
+#: app/src/ui/window/cards.rs:338
 msgid "Add to Calendar"
 msgstr "Προσθήκη στο ημερολόγιο"
 
@@ -9813,11 +9825,11 @@ msgid_plural "Added {count} events to your calendar"
 msgstr[0] "Προστέθηκε {count} συμβάν στο ημερολόγιό σας"
 msgstr[1] "Προστέθηκαν {count} συμβάντα στο ημερολόγιό σας"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:356
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:409
 msgid "Added to {calendar}"
 msgstr "Προστέθηκε στο {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:358
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:411
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "Προστέθηκε {count} συμβάν στο {calendar}"
@@ -10135,7 +10147,7 @@ msgid "{folder}, always shown"
 msgstr "{folder}, εμφανίζεται πάντα"
 
 #: app/src/ui/manage_folders.rs:402 app/src/ui/manage_folders.rs:508
-#: app/src/ui/preferences.rs:773
+#: app/src/ui/preferences.rs:800
 msgid "This account is not syncing yet"
 msgstr "Αυτός ο λογαριασμός δεν συγχρονίζεται ακόμη"
 
@@ -10353,11 +10365,23 @@ msgstr ""
 "Εμφάνιση κάρτας για διαμονή, πτήση, παραγγελία, λογαριασμό ή κωδικό, και "
 "σήμανση του μηνύματός της στη λίστα"
 
-#: app/src/ui/preferences.rs:225
+#: app/src/ui/preferences.rs:228
+msgid "Read Bookings With the Assistant"
+msgstr "Ανάγνωση κρατήσεων από τον βοηθό"
+
+#: app/src/ui/preferences.rs:232
+msgid "Sends mail that looks like a booking and has no booking details built in to {connection}, to fill in a card."
+msgstr "Στέλνει στο «{connection}» μηνύματα που μοιάζουν με κράτηση και δεν έχουν ενσωματωμένα στοιχεία κράτησης, για να συμπληρωθεί μια κάρτα."
+
+#: app/src/ui/preferences.rs:243
+msgid "Choose a model on the AI page first"
+msgstr "Επιλέξτε πρώτα ένα μοντέλο στη σελίδα «Τεχνητή νοημοσύνη»"
+
+#: app/src/ui/preferences.rs:252
 msgid "File Away Sign-in Alerts and Old Codes"
 msgstr "Αρχειοθέτηση ειδοποιήσεων σύνδεσης και παλιών κωδικών"
 
-#: app/src/ui/preferences.rs:227
+#: app/src/ui/preferences.rs:254
 msgid ""
 "Archive a new sign-in alert and a code that has stopped working as they are "
 "read"
@@ -10365,25 +10389,25 @@ msgstr ""
 "Αρχειοθέτηση, μόλις διαβαστούν, μιας νέας ειδοποίησης σύνδεσης και ενός "
 "κωδικού που έχει λήξει"
 
-#: app/src/ui/preferences.rs:234
+#: app/src/ui/preferences.rs:261
 msgid "Images and Receipts"
 msgstr "Εικόνες και αποδείξεις"
 
-#: app/src/ui/preferences.rs:238
+#: app/src/ui/preferences.rs:265
 msgid "Remote Images"
 msgstr "Απομακρυσμένες εικόνες"
 
-#: app/src/ui/preferences.rs:240
+#: app/src/ui/preferences.rs:267
 msgid "Loading them can tell senders when you read their mail"
 msgstr ""
 "Η φόρτωσή τους μπορεί να ενημερώσει τους αποστολείς πότε διαβάσατε το μήνυμά "
 "τους"
 
-#: app/src/ui/preferences.rs:248
+#: app/src/ui/preferences.rs:275
 msgid "Show Sender Logos"
 msgstr "Εμφάνιση λογοτύπων αποστολέων"
 
-#: app/src/ui/preferences.rs:250
+#: app/src/ui/preferences.rs:277
 msgid ""
 "Show a sender's logo, looked up once for each sender domain, for mail that "
 "passed the sender checks"
@@ -10391,92 +10415,92 @@ msgstr ""
 "Εμφανίζει το λογότυπο ενός αποστολέα, που αναζητείται μία φορά για κάθε "
 "τομέα αποστολέα, για μηνύματα που πέρασαν τους ελέγχους αποστολέα"
 
-#: app/src/ui/preferences.rs:257
+#: app/src/ui/preferences.rs:284
 msgid "Remove Trackers From Links"
 msgstr "Αφαίρεση ιχνηλατών από συνδέσμους"
 
-#: app/src/ui/preferences.rs:259
+#: app/src/ui/preferences.rs:286
 msgid "Open links without the tracking codes senders add to them"
 msgstr ""
 "Άνοιγμα συνδέσμων χωρίς τους κωδικούς παρακολούθησης που προσθέτουν οι "
 "αποστολείς"
 
-#: app/src/ui/preferences.rs:266
+#: app/src/ui/preferences.rs:293
 msgid "Read Receipts"
 msgstr "Αποδείξεις ανάγνωσης"
 
-#: app/src/ui/preferences.rs:268
+#: app/src/ui/preferences.rs:295
 msgid "When a sender asks to know you read their message"
 msgstr "Όταν ένας αποστολέας ζητά να μάθει ότι διαβάσατε το μήνυμά του"
 
-#: app/src/ui/preferences.rs:284
+#: app/src/ui/preferences.rs:311
 msgid "Appearance"
 msgstr "Εμφάνιση"
 
-#: app/src/ui/preferences.rs:291
+#: app/src/ui/preferences.rs:318
 msgid "Style"
 msgstr "Στυλ"
 
-#: app/src/ui/preferences.rs:298
+#: app/src/ui/preferences.rs:325
 msgid "Text Size"
 msgstr "Μέγεθος κειμένου"
 
-#: app/src/ui/preferences.rs:305
+#: app/src/ui/preferences.rs:332
 msgid "Message Preview"
 msgstr "Προεπισκόπηση μηνύματος"
 
-#: app/src/ui/preferences.rs:306
+#: app/src/ui/preferences.rs:333
 msgid "Lines of message text below the subject"
 msgstr "Γραμμές κειμένου του μηνύματος κάτω από το θέμα"
 
-#: app/src/ui/preferences.rs:312
+#: app/src/ui/preferences.rs:339
 msgid "List Density"
 msgstr "Πυκνότητα λίστας"
 
-#: app/src/ui/preferences.rs:313
+#: app/src/ui/preferences.rs:340
 msgid "Compact shows a message on one line"
 msgstr "Η συμπαγής εμφανίζει ένα μήνυμα σε μία γραμμή"
 
-#: app/src/ui/preferences.rs:319
+#: app/src/ui/preferences.rs:346
 msgid "List Layout"
 msgstr "Διάταξη λίστας"
 
-#: app/src/ui/preferences.rs:321
+#: app/src/ui/preferences.rs:348
 msgid "Full window width shows the list alone until you open a message"
 msgstr ""
 "Το πλήρες πλάτος παραθύρου δείχνει μόνο τη λίστα μέχρι να ανοίξετε ένα μήνυμα"
 
-#: app/src/ui/preferences.rs:328
+#: app/src/ui/preferences.rs:355
 msgid "Bold Unread Messages"
 msgstr "Έντονα τα μη αναγνωσμένα"
 
-#: app/src/ui/preferences.rs:330
+#: app/src/ui/preferences.rs:357
 msgid "Use heavier text for unread senders, subjects, and dates"
 msgstr ""
 "Πιο έντονο κείμενο για μη αναγνωσμένους αποστολείς, θέματα και ημερομηνίες"
 
-#: app/src/ui/preferences.rs:337
+#: app/src/ui/preferences.rs:364
 msgid "Always Bold Senders"
 msgstr "Πάντα έντονοι αποστολείς"
 
-#: app/src/ui/preferences.rs:339
+#: app/src/ui/preferences.rs:366
 msgid "Use heavier sender text for both read and unread messages"
 msgstr ""
 "Πιο έντονο κείμενο αποστολέα για αναγνωσμένα και μη αναγνωσμένα μηνύματα"
 
-#: app/src/ui/preferences.rs:346
+#: app/src/ui/preferences.rs:373
 msgid "Show Avatars"
 msgstr "Εμφάνιση άβαταρ"
 
-#: app/src/ui/preferences.rs:348
+#: app/src/ui/preferences.rs:375
 msgid "Show contact pictures or initials in the message list"
 msgstr "Εμφάνιση εικόνων ή αρχικών επαφών στη λίστα μηνυμάτων"
 
-#: app/src/ui/preferences.rs:355
+#: app/src/ui/preferences.rs:382
 msgid "Show Security Marks"
 msgstr "Εμφάνιση ενδείξεων ασφαλείας"
 
-#: app/src/ui/preferences.rs:357
+#: app/src/ui/preferences.rs:384
 msgid ""
 "Mark messages that arrived encrypted or signed, and show whether the sender "
 "passed the checks the mail server ran. A message shows its marks once it has "
@@ -10486,87 +10510,87 @@ msgstr ""
 "δείχνει αν ο αποστολέας πέρασε τους ελέγχους του διακομιστή αλληλογραφίας. "
 "Ένα μήνυμα δείχνει τις ενδείξεις του αφού ανοιχτεί ή ληφθεί"
 
-#: app/src/ui/preferences.rs:368
+#: app/src/ui/preferences.rs:395
 msgid "Draw Messages Without the GPU"
 msgstr "Σχεδίαση μηνυμάτων χωρίς GPU"
 
-#: app/src/ui/preferences.rs:370
+#: app/src/ui/preferences.rs:397
 msgid ""
 "Turn on when messages show blank or garbled. Takes effect after a restart"
 msgstr ""
 "Ενεργοποιήστε το όταν τα μηνύματα εμφανίζονται κενά ή αλλοιωμένα. "
 "Εφαρμόζεται μετά από επανεκκίνηση"
 
-#: app/src/ui/preferences.rs:382 app/src/ui/preferences.rs:387
+#: app/src/ui/preferences.rs:409 app/src/ui/preferences.rs:414
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
 
-#: app/src/ui/preferences.rs:391
+#: app/src/ui/preferences.rs:418
 msgid "Notify About New Mail"
 msgstr "Ειδοποίηση για νέα μηνύματα"
 
-#: app/src/ui/preferences.rs:398
+#: app/src/ui/preferences.rs:425
 msgid "Show Sender and Subject"
 msgstr "Εμφάνιση αποστολέα και θέματος"
 
-#: app/src/ui/preferences.rs:399
+#: app/src/ui/preferences.rs:426
 msgid "Turn off to see only how much mail arrived"
 msgstr "Απενεργοποιήστε για να βλέπετε μόνο πόσα μηνύματα έφτασαν"
 
-#: app/src/ui/preferences.rs:409
+#: app/src/ui/preferences.rs:436
 msgid "Show Message Preview"
 msgstr "Εμφάνιση προεπισκόπησης μηνύματος"
 
-#: app/src/ui/preferences.rs:411
+#: app/src/ui/preferences.rs:438
 msgid "Include a short extract of the message below the subject"
 msgstr "Συμπερίληψη σύντομου αποσπάσματος του μηνύματος κάτω από το θέμα"
 
-#: app/src/ui/preferences.rs:432
+#: app/src/ui/preferences.rs:459
 msgid "Bold Subject"
 msgstr "Έντονο θέμα"
 
-#: app/src/ui/preferences.rs:449
+#: app/src/ui/preferences.rs:476
 msgid "Message Preview Length"
 msgstr "Μήκος προεπισκόπησης μηνύματος"
 
-#: app/src/ui/preferences.rs:451
+#: app/src/ui/preferences.rs:478
 msgid "The desktop may show fewer characters to fit the notification"
 msgstr ""
 "Η επιφάνεια εργασίας μπορεί να εμφανίσει λιγότερους χαρακτήρες ώστε να "
 "χωρούν στην ειδοποίηση"
 
-#: app/src/ui/preferences.rs:469
+#: app/src/ui/preferences.rs:496
 msgid "Only for VIPs"
 msgstr "Μόνο για επαφές VIP"
 
-#: app/src/ui/preferences.rs:470
+#: app/src/ui/preferences.rs:497
 msgid "Stay quiet about mail from everyone else"
 msgstr "Χωρίς ειδοποιήσεις για μηνύματα από όλους τους άλλους"
 
-#: app/src/ui/preferences.rs:480
+#: app/src/ui/preferences.rs:507
 msgid "Buttons"
 msgstr "Κουμπιά"
 
-#: app/src/ui/preferences.rs:482
+#: app/src/ui/preferences.rs:509
 msgid "What a notification offers besides opening the conversation"
 msgstr "Τι προσφέρει μια ειδοποίηση εκτός από το άνοιγμα της συζήτησης"
 
-#: app/src/ui/preferences.rs:518
+#: app/src/ui/preferences.rs:545
 msgid "Event Reminders"
 msgstr "Υπενθυμίσεις συμβάντων"
 
-#: app/src/ui/preferences.rs:520
+#: app/src/ui/preferences.rs:547
 msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr ""
 "Ειδοποίηση πριν από κάθε συμβάν, τις ώρες που ορίζει το συμβάν ή το "
 "ημερολόγιό του"
 
-#: app/src/ui/preferences.rs:528 app/src/ui/window.rs:3950
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:3957
 msgid "Show Declined Events"
 msgstr "Εμφάνιση απορριφθέντων συμβάντων"
 
-#: app/src/ui/preferences.rs:530
+#: app/src/ui/preferences.rs:557
 msgid ""
 "Events you declined or that were canceled stay on the calendar, faded and "
 "struck through"
@@ -10574,7 +10598,7 @@ msgstr ""
 "Τα συμβάντα που απορρίψατε ή ακυρώθηκαν παραμένουν στο ημερολόγιο, αχνά και "
 "διαγραμμένα"
 
-#: app/src/ui/preferences.rs:561
+#: app/src/ui/preferences.rs:588
 msgid ""
 "Signature, addresses you send from, servers, contacts, and the space the "
 "server reports."
@@ -10582,43 +10606,43 @@ msgstr ""
 "Υπογραφή, διευθύνσεις αποστολής, διακομιστές, επαφές και ο χώρος που "
 "αναφέρει ο διακομιστής."
 
-#: app/src/ui/preferences.rs:566 app/src/ui/preferences.rs:836
+#: app/src/ui/preferences.rs:593 app/src/ui/preferences.rs:863
 msgid "No Accounts Yet"
 msgstr "Δεν υπάρχουν λογαριασμοί ακόμη"
 
-#: app/src/ui/preferences.rs:568 app/src/ui/preferences.rs:838
+#: app/src/ui/preferences.rs:595 app/src/ui/preferences.rs:865
 msgid "Add an account to choose a sender and write signatures."
 msgstr ""
 "Προσθέστε έναν λογαριασμό για να επιλέξετε αποστολέα και να γράψετε "
 "υπογραφές."
 
-#: app/src/ui/preferences.rs:618
+#: app/src/ui/preferences.rs:645
 msgid "Mailbox storage is not available through this connection."
 msgstr ""
 "Ο χώρος αποθήκευσης του γραμματοκιβωτίου δεν είναι διαθέσιμος μέσω αυτής της "
 "σύνδεσης."
 
-#: app/src/ui/preferences.rs:620
+#: app/src/ui/preferences.rs:647
 msgid "The server has not reported its storage usage."
 msgstr "Ο διακομιστής δεν έχει αναφέρει τη χρήση του χώρου αποθήκευσης."
 
-#: app/src/ui/preferences.rs:623
+#: app/src/ui/preferences.rs:650
 msgid "Space on the Server"
 msgstr "Χώρος στον διακομιστή"
 
-#: app/src/ui/preferences.rs:637
+#: app/src/ui/preferences.rs:664
 msgid "Shared Mailbox"
 msgstr "Κοινόχρηστο γραμματοκιβώτιο"
 
-#: app/src/ui/preferences.rs:641
+#: app/src/ui/preferences.rs:668
 msgid "Signed in through {account}"
 msgstr "Σύνδεση μέσω {account}"
 
-#: app/src/ui/preferences.rs:717 app/src/ui/sender_prefs/signature.rs:32
+#: app/src/ui/preferences.rs:744 app/src/ui/sender_prefs/signature.rs:32
 msgid "Signature"
 msgstr "Υπογραφή"
 
-#: app/src/ui/preferences.rs:731
+#: app/src/ui/preferences.rs:758
 msgid ""
 "Used by this account and addresses without their own signature. Markdown or "
 "HTML works. <email> becomes the sending address, including its suffix; "
@@ -10628,40 +10652,40 @@ msgstr ""
 "υπογραφή. Υποστηρίζονται Markdown και HTML. Το <email> γίνεται η διεύθυνση "
 "αποστολής, μαζί με την κατάληξή της· το <domain> γίνεται ο τομέας της."
 
-#: app/src/ui/preferences.rs:739 app/src/ui/sender_prefs.rs:127
+#: app/src/ui/preferences.rs:766 app/src/ui/sender_prefs.rs:127
 #: app/src/ui/sender_prefs/signature.rs:22
 msgid "Signature for {account}"
 msgstr "Υπογραφή για {account}"
 
-#: app/src/ui/preferences.rs:753
+#: app/src/ui/preferences.rs:780
 msgid "Import from Gmail"
 msgstr "Εισαγωγή από το Gmail"
 
-#: app/src/ui/preferences.rs:789
+#: app/src/ui/preferences.rs:816
 msgid "Imported the signature from Gmail"
 msgstr "Η υπογραφή εισήχθη από το Gmail"
 
-#: app/src/ui/preferences.rs:793
+#: app/src/ui/preferences.rs:820
 msgid "Gmail has no signature for this account"
 msgstr "Το Gmail δεν έχει υπογραφή για αυτόν τον λογαριασμό"
 
-#: app/src/ui/preferences.rs:796
+#: app/src/ui/preferences.rs:823
 msgid "Could not import: {reason}"
 msgstr "Δεν ήταν δυνατή η εισαγωγή: {reason}"
 
-#: app/src/ui/preferences.rs:831 app/src/ui/window/shortcuts.rs:268
+#: app/src/ui/preferences.rs:858 app/src/ui/window/shortcuts.rs:268
 msgid "Writing"
 msgstr "Σύνταξη"
 
-#: app/src/ui/preferences.rs:847 app/src/ui/preferences/accounts.rs:188
+#: app/src/ui/preferences.rs:874 app/src/ui/preferences/accounts.rs:188
 msgid "New Messages"
 msgstr "Νέα μηνύματα"
 
-#: app/src/ui/preferences.rs:851
+#: app/src/ui/preferences.rs:878
 msgid "New Messages Start As"
 msgstr "Μορφή νέων μηνυμάτων"
 
-#: app/src/ui/preferences.rs:853
+#: app/src/ui/preferences.rs:880
 msgid "Rich text styles the words themselves; Markdown shows its marks"
 msgstr ""
 "Το εμπλουτισμένο κείμενο μορφοποιεί τις ίδιες τις λέξεις· το Markdown "
@@ -10669,41 +10693,41 @@ msgstr ""
 
 #. The seconds change every second and the name stays put, so a
 #. screen reader is not told each one.
-#: app/src/ui/preferences.rs:860 app/src/ui/sidebar.rs:67
+#: app/src/ui/preferences.rs:887 app/src/ui/sidebar.rs:67
 #: app/src/ui/sidebar.rs:80
 msgid "Undo Send"
 msgstr "Αναίρεση αποστολής"
 
-#: app/src/ui/preferences.rs:862
+#: app/src/ui/preferences.rs:889
 msgid "How long you can take a message back after sending it"
 msgstr "Πόσο χρόνο έχετε για να ανακαλέσετε ένα μήνυμα μετά την αποστολή του"
 
-#: app/src/ui/preferences.rs:869
+#: app/src/ui/preferences.rs:896
 msgid "Check for Missing Attachments"
 msgstr "Έλεγχος για συνημμένα που λείπουν"
 
-#: app/src/ui/preferences.rs:871
+#: app/src/ui/preferences.rs:898
 msgid "Ask before sending a message that promises a file and carries none"
 msgstr ""
 "Ερώτηση πριν από την αποστολή μηνύματος που αναφέρει αρχείο χωρίς να "
 "περιέχει κανένα"
 
-#: app/src/ui/preferences.rs:878
+#: app/src/ui/preferences.rs:905
 msgid "Save Drafts While Writing"
 msgstr "Αποθήκευση πρόχειρων κατά τη σύνταξη"
 
-#: app/src/ui/preferences.rs:880
+#: app/src/ui/preferences.rs:907
 msgid ""
 "Keep an open message in Drafts as you write, so closing early loses nothing"
 msgstr ""
 "Διατήρηση ενός ανοιχτού μηνύματος στα Πρόχειρα καθώς γράφετε, ώστε να μη "
 "χαθεί τίποτα αν κλείσετε νωρίτερα"
 
-#: app/src/ui/preferences.rs:914
+#: app/src/ui/preferences.rs:941
 msgid "Signing and Encryption"
 msgstr "Υπογραφή και κρυπτογράφηση"
 
-#: app/src/ui/preferences.rs:916
+#: app/src/ui/preferences.rs:943
 msgid ""
 "Penguin Mail signs and encrypts through GnuPG, which holds your keys and "
 "asks for your passphrase itself."
@@ -10711,51 +10735,51 @@ msgstr ""
 "Το Penguin Mail υπογράφει και κρυπτογραφεί μέσω του GnuPG, το οποίο διατηρεί "
 "τα κλειδιά σας και ζητά το ίδιο τη φράση πρόσβασής σας."
 
-#: app/src/ui/preferences.rs:921
+#: app/src/ui/preferences.rs:948
 msgid "Your OpenPGP Keys"
 msgstr "Τα κλειδιά σας OpenPGP"
 
-#: app/src/ui/preferences.rs:922
+#: app/src/ui/preferences.rs:949
 msgid "Asking gpg…"
 msgstr "Ερώτημα στο gpg…"
 
-#: app/src/ui/preferences.rs:926
+#: app/src/ui/preferences.rs:953
 msgid "Your S/MIME Certificates"
 msgstr "Τα πιστοποιητικά σας S/MIME"
 
-#: app/src/ui/preferences.rs:927
+#: app/src/ui/preferences.rs:954
 msgid "Asking gpgsm…"
 msgstr "Ερώτημα στο gpgsm…"
 
-#: app/src/ui/preferences.rs:934
+#: app/src/ui/preferences.rs:961
 msgid "Sign My Messages by Default"
 msgstr "Υπογραφή των μηνυμάτων μου από προεπιλογή"
 
-#: app/src/ui/preferences.rs:935
+#: app/src/ui/preferences.rs:962
 msgid "New messages open with Sign turned on"
 msgstr "Τα νέα μηνύματα ανοίγουν με ενεργή την «Υπογραφή»"
 
-#: app/src/ui/preferences.rs:941
+#: app/src/ui/preferences.rs:968
 msgid "Encrypt When I Can"
 msgstr "Κρυπτογράφηση όποτε είναι δυνατό"
 
-#: app/src/ui/preferences.rs:943
+#: app/src/ui/preferences.rs:970
 msgid "Turn Encrypt on as soon as every recipient has a key or a certificate"
 msgstr ""
 "Ενεργοποίηση της «Κρυπτογράφησης» μόλις κάθε παραλήπτης έχει κλειδί ή "
 "πιστοποιητικό"
 
-#: app/src/ui/preferences.rs:1032
+#: app/src/ui/preferences.rs:1059
 msgid "gpg could not be asked: {reason}"
 msgstr "Δεν ήταν δυνατή η επικοινωνία με το gpg: {reason}"
 
-#: app/src/ui/preferences.rs:1051
+#: app/src/ui/preferences.rs:1078
 msgid "gpgsm could not be asked: {reason}"
 msgstr "Δεν ήταν δυνατή η επικοινωνία με το gpgsm: {reason}"
 
 #. The verb agrees with the programs: "gpg, which holds" but "gpg and
 #. gpgsm, which hold".
-#: app/src/ui/preferences.rs:1060
+#: app/src/ui/preferences.rs:1087
 msgid ""
 "Penguin Mail signs and encrypts through {programs}, which holds your keys "
 "and asks for your passphrase itself."
@@ -10769,7 +10793,7 @@ msgstr[1] ""
 "Το Penguin Mail υπογράφει και κρυπτογραφεί μέσω των {programs}, τα οποία "
 "διατηρούν τα κλειδιά σας και ζητούν τα ίδια τη φράση πρόσβασής σας."
 
-#: app/src/ui/preferences.rs:1084
+#: app/src/ui/preferences.rs:1111
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. "
 "Install a Hunspell dictionary, such as hunspell-en-us or hunspell-pt-pt, and "
@@ -10779,7 +10803,7 @@ msgstr ""
 "ορθογραφία. Εγκαταστήστε ένα λεξικό Hunspell, όπως το hunspell-el ή το "
 "hunspell-en-us, και ανοίξτε ξανά το παράθυρο σύνταξης."
 
-#: app/src/ui/preferences.rs:1097
+#: app/src/ui/preferences.rs:1124
 msgid ""
 "No dictionaries are installed, so Penguin Mail is not checking spelling. Put "
 "a dictionary's .aff and .dic files in {folder} and reopen the composer."
@@ -10788,11 +10812,11 @@ msgstr ""
 "ορθογραφία. Τοποθετήστε τα αρχεία .aff και .dic ενός λεξικού στο {folder} "
 "και ανοίξτε ξανά το παράθυρο σύνταξης."
 
-#: app/src/ui/preferences.rs:1118 app/src/ui/preferences.rs:1127
+#: app/src/ui/preferences.rs:1145 app/src/ui/preferences.rs:1154
 msgid "Spelling"
 msgstr "Ορθογραφία"
 
-#: app/src/ui/preferences.rs:1129
+#: app/src/ui/preferences.rs:1156
 msgid ""
 "The language each account checks spelling in. Dictionaries installed: "
 "{languages}."
@@ -10800,59 +10824,59 @@ msgstr ""
 "Η γλώσσα στην οποία ελέγχει την ορθογραφία κάθε λογαριασμός. Εγκατεστημένα "
 "λεξικά: {languages}."
 
-#: app/src/ui/preferences.rs:1141
+#: app/src/ui/preferences.rs:1168
 msgid "System: {language}"
 msgstr "Σύστημα: {language}"
 
-#: app/src/ui/preferences.rs:1156
+#: app/src/ui/preferences.rs:1183
 msgid "All Installed Languages"
 msgstr "Όλες οι εγκατεστημένες γλώσσες"
 
-#: app/src/ui/preferences.rs:1199
+#: app/src/ui/preferences.rs:1226
 msgid "Sync"
 msgstr "Συγχρονισμός"
 
-#: app/src/ui/preferences.rs:1207
+#: app/src/ui/preferences.rs:1234
 msgid "Checking"
 msgstr "Έλεγχος"
 
-#: app/src/ui/preferences.rs:1213
+#: app/src/ui/preferences.rs:1240
 msgid "Check for New Mail"
 msgstr "Έλεγχος για νέα μηνύματα"
 
-#: app/src/ui/preferences.rs:1222
+#: app/src/ui/preferences.rs:1249
 msgid "Storage"
 msgstr "Αποθήκευση"
 
-#: app/src/ui/preferences.rs:1230
+#: app/src/ui/preferences.rs:1257
 msgid "Keep Mail on This Computer For"
 msgstr "Διατήρηση αλληλογραφίας σε αυτόν τον υπολογιστή για"
 
-#: app/src/ui/preferences.rs:1251
+#: app/src/ui/preferences.rs:1278
 msgid "Message text kept for opening offline"
 msgstr "Κείμενο μηνυμάτων που φυλάσσεται για άνοιγμα χωρίς σύνδεση"
 
-#: app/src/ui/preferences.rs:1254
+#: app/src/ui/preferences.rs:1281
 msgid "Message Cache"
 msgstr "Προσωρινή μνήμη μηνυμάτων"
 
-#: app/src/ui/preferences.rs:1263
+#: app/src/ui/preferences.rs:1290
 msgid "100 messages"
 msgstr "100 μηνύματα"
 
-#: app/src/ui/preferences.rs:1264
+#: app/src/ui/preferences.rs:1291
 msgid "300 messages"
 msgstr "300 μηνύματα"
 
-#: app/src/ui/preferences.rs:1265
+#: app/src/ui/preferences.rs:1292
 msgid "1,000 messages"
 msgstr "1.000 μηνύματα"
 
-#: app/src/ui/preferences.rs:1269
+#: app/src/ui/preferences.rs:1296
 msgid "Download Recent Inbox Messages"
 msgstr "Λήψη πρόσφατων μηνυμάτων εισερχομένων"
 
-#: app/src/ui/preferences.rs:1270
+#: app/src/ui/preferences.rs:1297
 msgid ""
 "Download message text in each account for faster opening and offline "
 "reading. Attachments and remote images aren't downloaded."
@@ -10861,123 +10885,123 @@ msgstr ""
 "ανάγνωση χωρίς σύνδεση. Τα συνημμένα και οι απομακρυσμένες εικόνες δεν "
 "λαμβάνονται."
 
-#: app/src/ui/preferences.rs:1297
+#: app/src/ui/preferences.rs:1324
 msgid "Startup"
 msgstr "Εκκίνηση"
 
-#: app/src/ui/preferences.rs:1300
+#: app/src/ui/preferences.rs:1327
 msgid "Start in the Tray at Login"
 msgstr "Εκκίνηση στην περιοχή ειδοποιήσεων κατά τη σύνδεση"
 
-#: app/src/ui/preferences.rs:1315
+#: app/src/ui/preferences.rs:1342
 msgid "Not available in demo mode"
 msgstr "Μη διαθέσιμο σε λειτουργία επίδειξης"
 
-#: app/src/ui/preferences.rs:1323
+#: app/src/ui/preferences.rs:1350
 msgid "Look for a new release once a day"
 msgstr "Αναζήτηση νέας έκδοσης μία φορά την ημέρα"
 
-#: app/src/ui/preferences.rs:1364
+#: app/src/ui/preferences.rs:1391
 msgid "{used} of {limit}"
 msgstr "{used} από {limit}"
 
-#: app/src/ui/preferences.rs:1376
+#: app/src/ui/preferences.rs:1403
 msgid "{amount} · Full"
 msgstr "{amount} · Πλήρες"
 
-#: app/src/ui/preferences.rs:1378
+#: app/src/ui/preferences.rs:1405
 msgid "{amount} · Nearly full"
 msgstr "{amount} · Σχεδόν πλήρες"
 
-#: app/src/ui/preferences.rs:1390
+#: app/src/ui/preferences.rs:1417
 msgid "Senders Who May Load Images"
 msgstr "Αποστολείς με άδεια φόρτωσης εικόνων"
 
-#: app/src/ui/preferences.rs:1391 app/src/ui/preferences.rs:1400
+#: app/src/ui/preferences.rs:1418 app/src/ui/preferences.rs:1427
 msgid "Nobody yet"
 msgstr "Κανείς ακόμη"
 
-#: app/src/ui/preferences.rs:1402
+#: app/src/ui/preferences.rs:1429
 msgid "{count} sender"
 msgid_plural "{count} senders"
 msgstr[0] "{count} αποστολέας"
 msgstr[1] "{count} αποστολείς"
 
-#: app/src/ui/preferences.rs:1412
+#: app/src/ui/preferences.rs:1439
 msgid "Anyone at this domain"
 msgstr "Οποιοσδήποτε σε αυτόν τον τομέα"
 
-#: app/src/ui/preferences.rs:1414
+#: app/src/ui/preferences.rs:1441
 msgid "This address"
 msgstr "Αυτή η διεύθυνση"
 
-#: app/src/ui/preferences.rs:1419
+#: app/src/ui/preferences.rs:1446
 msgid "Stop Loading Images from This Sender"
 msgstr "Διακοπή φόρτωσης εικόνων από αυτόν τον αποστολέα"
 
-#: app/src/ui/preferences.rs:1426
+#: app/src/ui/preferences.rs:1453
 msgid "Stop loading images from {sender}"
 msgstr "Διακοπή φόρτωσης εικόνων από {sender}"
 
-#: app/src/ui/preferences.rs:1502
+#: app/src/ui/preferences.rs:1529
 msgid "Monday to Friday"
 msgstr "Δευτέρα έως Παρασκευή"
 
-#: app/src/ui/preferences.rs:1503
+#: app/src/ui/preferences.rs:1530
 msgid "Every day of the week"
 msgstr "Κάθε ημέρα της εβδομάδας"
 
-#: app/src/ui/preferences.rs:1504
+#: app/src/ui/preferences.rs:1531
 msgid "No days"
 msgstr "Καμία ημέρα"
 
-#: app/src/ui/preferences.rs:1511
+#: app/src/ui/preferences.rs:1538
 msgid ", "
 msgstr ", "
 
-#: app/src/ui/preferences.rs:1514
+#: app/src/ui/preferences.rs:1541
 msgid "{time}, {days}"
 msgstr "{time}, {days}"
 
-#: app/src/ui/preferences.rs:1577
+#: app/src/ui/preferences.rs:1604
 msgid "Time Format"
 msgstr "Μορφή ώρας"
 
-#: app/src/ui/preferences.rs:1581
+#: app/src/ui/preferences.rs:1608
 msgid "Automatic follows the system clock format"
 msgstr "Η αυτόματη επιλογή ακολουθεί τη μορφή ώρας του συστήματος"
 
-#: app/src/ui/preferences.rs:1595
+#: app/src/ui/preferences.rs:1622
 msgid "Week Starts On"
 msgstr "Η εβδομάδα ξεκινά την"
 
-#: app/src/ui/preferences.rs:1600
+#: app/src/ui/preferences.rs:1627
 msgid "Automatic follows the locale's own first day of the week"
 msgstr ""
 "Η αυτόματη επιλογή ακολουθεί την πρώτη ημέρα της εβδομάδας των τοπικών "
 "ρυθμίσεων"
 
-#: app/src/ui/preferences.rs:1614
+#: app/src/ui/preferences.rs:1641
 msgid "Working Hours"
 msgstr "Ώρες εργασίας"
 
-#: app/src/ui/preferences.rs:1633
+#: app/src/ui/preferences.rs:1660
 msgid "Hours"
 msgstr "Ώρες"
 
-#: app/src/ui/preferences.rs:1684
+#: app/src/ui/preferences.rs:1711
 msgid "–"
 msgstr "–"
 
-#: app/src/ui/preferences.rs:1707
+#: app/src/ui/preferences.rs:1734
 msgid "%A"
 msgstr "%A"
 
-#: app/src/ui/preferences.rs:1742
+#: app/src/ui/preferences.rs:1769
 msgid "Show Only Subscribed Folders"
 msgstr "Εμφάνιση μόνο των φακέλων με εγγραφή"
 
-#: app/src/ui/preferences.rs:1744
+#: app/src/ui/preferences.rs:1771
 msgid ""
 "Folders you do not subscribe to stay out of the sidebar. Choose them in "
 "Manage Folders, in the account's menu."
@@ -10985,31 +11009,31 @@ msgstr ""
 "Οι φάκελοι στους οποίους δεν έχετε εγγραφεί δεν εμφανίζονται στην πλαϊνή "
 "στήλη. Επιλέξτε τους από τη Διαχείριση φακέλων, στο μενού του λογαριασμού."
 
-#: app/src/ui/preferences.rs:1788
+#: app/src/ui/preferences.rs:1815
 msgid "Could not change the folders: {reason}"
 msgstr "Δεν ήταν δυνατή η αλλαγή των φακέλων: {reason}"
 
-#: app/src/ui/preferences.rs:1832
+#: app/src/ui/preferences.rs:1859
 msgid "Never Translate"
 msgstr "Να μη γίνεται ποτέ μετάφραση"
 
-#: app/src/ui/preferences.rs:1834
+#: app/src/ui/preferences.rs:1861
 msgid "Messages in these languages get no offer to translate them"
 msgstr "Για μηνύματα σε αυτές τις γλώσσες δεν προτείνεται μετάφραση"
 
-#: app/src/ui/preferences.rs:1863
+#: app/src/ui/preferences.rs:1890
 msgid "Follow System"
 msgstr "Όπως το σύστημα"
 
-#: app/src/ui/preferences.rs:1867
+#: app/src/ui/preferences.rs:1894
 msgid "Language"
 msgstr "Γλώσσα"
 
-#: app/src/ui/preferences.rs:1868
+#: app/src/ui/preferences.rs:1895
 msgid "Penguin Mail shows a new language after a restart"
 msgstr "Το Penguin Mail εμφανίζει μια νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/preferences.rs:1949 app/src/ui/sender_prefs/signature.rs:28
+#: app/src/ui/preferences.rs:1976 app/src/ui/sender_prefs/signature.rs:28
 msgid "No signature"
 msgstr "Χωρίς υπογραφή"
 
@@ -11104,7 +11128,7 @@ msgstr "Μετακίνηση του {account} κάτω"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3983 app/src/ui/window/shortcuts.rs:711
+#: app/src/ui/window.rs:3990 app/src/ui/window/shortcuts.rs:711
 msgid "Preferences"
 msgstr "Προτιμήσεις"
 
@@ -11742,7 +11766,7 @@ msgstr "Αυτόματη απάντηση…"
 msgid "Rules…"
 msgstr "Κανόνες…"
 
-#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3969
+#: app/src/ui/sidebar.rs:2592 app/src/ui/window.rs:3976
 msgid "Hide My Email…"
 msgstr "Hide My Email…"
 
@@ -12416,7 +12440,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση της αλληλογρα
 msgid "Added {account}. Downloading mail…"
 msgstr "Προστέθηκε ο λογαριασμός {account}. Λήψη αλληλογραφίας…"
 
-#: app/src/ui/window.rs:377 app/src/ui/window.rs:3275
+#: app/src/ui/window.rs:377 app/src/ui/window.rs:3282
 msgid "{account} is signed in again."
 msgstr "Ο λογαριασμός {account} συνδέθηκε ξανά."
 
@@ -12560,66 +12584,66 @@ msgstr[1] "Μετακινήθηκαν {count} μηνύματα στα Εισερ
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (Επίδειξη)"
 
-#: app/src/ui/window.rs:1506
+#: app/src/ui/window.rs:1513
 msgid "Could not read accounts: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση των λογαριασμών: {reason}"
 
-#: app/src/ui/window.rs:2279
+#: app/src/ui/window.rs:2286
 msgid "Could not delete the mail: {reason}"
 msgstr "Δεν ήταν δυνατή η διαγραφή της αλληλογραφίας: {reason}"
 
-#: app/src/ui/window.rs:2388
+#: app/src/ui/window.rs:2395
 msgid "Turn On the {service}"
 msgstr "Ενεργοποίηση του {service}"
 
-#: app/src/ui/window.rs:2575 app/src/ui/window.rs:2578
+#: app/src/ui/window.rs:2582 app/src/ui/window.rs:2585
 msgid "Move to Inbox"
 msgstr "Μετακίνηση στα Εισερχόμενα"
 
-#: app/src/ui/window.rs:2746 app/src/ui/window.rs:2751
+#: app/src/ui/window.rs:2753 app/src/ui/window.rs:2758
 msgid "Search all folders"
 msgstr "Αναζήτηση σε όλους τους φακέλους"
 
-#: app/src/ui/window.rs:2820
+#: app/src/ui/window.rs:2827
 msgid "Select mail from one account to tag it."
 msgstr "Επιλέξτε αλληλογραφία από έναν λογαριασμό για να της βάλετε ετικέτα."
 
-#: app/src/ui/window.rs:2832
+#: app/src/ui/window.rs:2839
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr ""
 "Αυτός ο λογαριασμός δεν έχει ακόμη ετικέτες. Δημιουργήστε μία στο Outlook."
 
-#: app/src/ui/window.rs:2953
+#: app/src/ui/window.rs:2960
 msgid "Add an account to reply or forward"
 msgstr "Προσθέστε έναν λογαριασμό για απάντηση ή προώθηση"
 
-#: app/src/ui/window.rs:3058
+#: app/src/ui/window.rs:3065
 msgid "Could not include {file}: {reason}"
 msgstr "Δεν ήταν δυνατή η συμπερίληψη του {file}: {reason}"
 
-#: app/src/ui/window.rs:3139
+#: app/src/ui/window.rs:3146
 msgid "The server had already sent this message."
 msgstr "Ο διακομιστής είχε ήδη στείλει αυτό το μήνυμα."
 
-#: app/src/ui/window.rs:3144
+#: app/src/ui/window.rs:3151
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Η αποστολή αυτού του μηνύματος ακυρώθηκε σε άλλη εφαρμογή και δεν βρίσκεται "
 "πια στα Πρόχειρα."
 
-#: app/src/ui/window.rs:3486
+#: app/src/ui/window.rs:3493
 msgid "Continue in your browser"
 msgstr "Συνεχίστε στο πρόγραμμα περιήγησης"
 
-#: app/src/ui/window.rs:3536
+#: app/src/ui/window.rs:3543
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Αυτό το αντίγραφο του Penguin Mail δημιουργήθηκε χωρίς σύνδεση Google."
 
-#: app/src/ui/window.rs:3558
+#: app/src/ui/window.rs:3565
 msgid "Get a Release"
 msgstr "Λήψη έκδοσης"
 
-#: app/src/ui/window.rs:3681
+#: app/src/ui/window.rs:3688
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -12627,80 +12651,80 @@ msgstr ""
 "Δεν ήταν δυνατός ο έλεγχος για μηνύματα που κρατά ο διακομιστής για αποστολή "
 "αργότερα, οπότε ο λογαριασμός {account} παραμένει: {reason}"
 
-#: app/src/ui/window.rs:3692
+#: app/src/ui/window.rs:3699
 msgid "Remove {account}?"
 msgstr "Αφαίρεση του {account};"
 
-#: app/src/ui/window.rs:3711
+#: app/src/ui/window.rs:3718
 msgid "Remove Anyway"
 msgstr "Αφαίρεση παρ' όλα αυτά"
 
-#: app/src/ui/window.rs:3724
+#: app/src/ui/window.rs:3731
 msgid "Removed {account}"
 msgstr "Αφαιρέθηκε ο λογαριασμός {account}"
 
-#: app/src/ui/window.rs:3726
+#: app/src/ui/window.rs:3733
 msgid "Could not remove {account}: {reason}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του {account}: {reason}"
 
-#: app/src/ui/window.rs:3946
+#: app/src/ui/window.rs:3953
 msgid "Refresh"
 msgstr "Ανανέωση"
 
-#: app/src/ui/window.rs:3967
+#: app/src/ui/window.rs:3974
 msgid "Add Account…"
 msgstr "Προσθήκη λογαριασμού…"
 
-#: app/src/ui/window.rs:3968
+#: app/src/ui/window.rs:3975
 msgid "New Smart Mailbox…"
 msgstr "Νέο έξυπνο γραμματοκιβώτιο…"
 
-#: app/src/ui/window.rs:3980
+#: app/src/ui/window.rs:3987
 msgid "Customize Mailboxes…"
 msgstr "Προσαρμογή γραμματοκιβωτίων…"
 
-#: app/src/ui/window.rs:3984 app/src/ui/window/shortcuts.rs:1044
+#: app/src/ui/window.rs:3991 app/src/ui/window/shortcuts.rs:1044
 msgid "Keyboard Shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
 
-#: app/src/ui/window.rs:3993 app/src/ui/window.rs:3995
+#: app/src/ui/window.rs:4000 app/src/ui/window.rs:4002
 msgid "Main Menu"
 msgstr "Κύριο μενού"
 
-#: app/src/ui/window.rs:4069 app/src/ui/window.rs:4070
+#: app/src/ui/window.rs:4076 app/src/ui/window.rs:4077
 msgid "Dock"
 msgstr "Προσάρτηση"
 
-#: app/src/ui/window.rs:4199
+#: app/src/ui/window.rs:4206
 msgid "Add a mail account first"
 msgstr "Προσθέστε πρώτα έναν λογαριασμό αλληλογραφίας"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4509
+#: app/src/ui/window.rs:4516
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Το ημερολόγιο και οι επαφές του {account} είναι συνδεδεμένα."
 
-#: app/src/ui/window.rs:4625
+#: app/src/ui/window.rs:4632
 msgid "Open a message from the person first"
 msgstr "Ανοίξτε πρώτα ένα μήνυμα από το άτομο"
 
-#: app/src/ui/window.rs:4766
+#: app/src/ui/window.rs:4780
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Το Penguin Mail θα εμφανίσει τη νέα γλώσσα μετά από επανεκκίνηση"
 
-#: app/src/ui/window.rs:4768 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4782 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
-#: app/src/ui/window.rs:4832
+#: app/src/ui/window.rs:4846
 msgid "Show Rules"
 msgstr "Εμφάνιση κανόνων"
 
-#: app/src/ui/window.rs:4858
+#: app/src/ui/window.rs:4872
 msgid "Messages That Will Not Download"
 msgstr "Μηνύματα που δεν γίνεται λήψη τους"
 
-#: app/src/ui/window.rs:4860
+#: app/src/ui/window.rs:4874
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -12778,33 +12802,41 @@ msgstr "Άνοιγμα"
 msgid "Open in Another Program"
 msgstr "Άνοιγμα με άλλο πρόγραμμα"
 
-#: app/src/ui/window/cards.rs:320
+#: app/src/ui/window/cards.rs:133
+msgid "Could not report the card. Try again."
+msgstr "Δεν ήταν δυνατή η αναφορά της κάρτας. Δοκιμάστε ξανά."
+
+#: app/src/ui/window/cards.rs:138
+msgid "Reported. The assistant will not read this mail again."
+msgstr "Η αναφορά στάλθηκε. Ο βοηθός δεν θα διαβάσει ξανά αυτό το μήνυμα."
+
+#: app/src/ui/window/cards.rs:373
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Δεν μπορεί να προστεθεί τίποτα, αφού δεν έχει ώρα έναρξης"
 
-#: app/src/ui/window/cards.rs:355
+#: app/src/ui/window/cards.rs:408
 msgid "Updated {calendar}"
 msgstr "Ενημερώθηκε το {calendar}"
 
-#: app/src/ui/window/cards.rs:379
+#: app/src/ui/window/cards.rs:432
 msgid "Could not save the invitation: {reason}"
 msgstr "Δεν ήταν δυνατή η αποθήκευση της πρόσκλησης: {reason}"
 
-#: app/src/ui/window/cards.rs:388
+#: app/src/ui/window/cards.rs:441
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr ""
 "Καμία εφαρμογή σε αυτή την επιφάνεια εργασίας δεν ανοίγει προσκλήσεις: "
 "{reason}"
 
-#: app/src/ui/window/cards.rs:429
+#: app/src/ui/window/cards.rs:482
 msgid "This boarding pass cannot be shown"
 msgstr "Αυτή η κάρτα επιβίβασης δεν μπορεί να εμφανιστεί"
 
-#: app/src/ui/window/cards.rs:432
+#: app/src/ui/window/cards.rs:485
 msgid "Boarding Pass"
 msgstr "Κάρτα επιβίβασης"
 
-#: app/src/ui/window/cards.rs:480
+#: app/src/ui/window/cards.rs:533
 msgid "Boarding pass code for {flight}"
 msgstr "Κωδικός κάρτας επιβίβασης για {flight}"
 
@@ -13758,7 +13790,7 @@ msgstr "Έλεγχος χώρου αποθήκευσης"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "Απόκρυψη προειδοποίησης χώρου έως την επόμενη εκκίνηση"
 
-#: app/src/ui/window/thread.rs:708
+#: app/src/ui/window/thread.rs:712
 msgid "The account is not connected yet."
 msgstr "Ο λογαριασμός δεν έχει συνδεθεί ακόμη."
 
@@ -14450,501 +14482,501 @@ msgstr[1] "{named} και {count} ακόμη"
 msgid "me"
 msgstr "εγώ"
 
-#: client/src/render/cards.rs:185
+#: client/src/render/cards.rs:191
 msgid "{minutes} min"
 msgstr "{minutes} λ."
 
-#: client/src/render/cards.rs:186
+#: client/src/render/cards.rs:192
 msgid "{hours} h"
 msgstr "{hours} ω."
 
-#: client/src/render/cards.rs:188
+#: client/src/render/cards.rs:194
 msgid "{hours} h {minutes} min"
 msgstr "{hours} ω. {minutes} λ."
 
-#: client/src/render/cards.rs:394
+#: client/src/render/cards.rs:400
 msgid "Open Map"
 msgstr "Άνοιγμα χάρτη"
 
-#: client/src/render/cards.rs:429
+#: client/src/render/cards.rs:435
 msgid "Update Calendar"
 msgstr "Ενημέρωση ημερολογίου"
 
-#: client/src/render/cards.rs:485 client/src/render/cards.rs:859
+#: client/src/render/cards.rs:491 client/src/render/cards.rs:865
 msgid "was {value}"
 msgstr "ήταν {value}"
 
-#: client/src/render/cards.rs:544
+#: client/src/render/cards.rs:550
 msgid "{city} time"
 msgstr "Ώρα {city}"
 
-#: client/src/render/cards.rs:545
+#: client/src/render/cards.rs:551
 msgid "{code} time"
 msgstr "Ώρα {code}"
 
-#: client/src/render/cards.rs:571 client/src/render/cards.rs:1277
+#: client/src/render/cards.rs:577 client/src/render/cards.rs:1283
 msgid "Direct"
 msgstr "Απευθείας"
 
-#: client/src/render/cards.rs:593
+#: client/src/render/cards.rs:599
 msgid "Confirmed"
 msgstr "Επιβεβαιώθηκε"
 
-#: client/src/render/cards.rs:594
+#: client/src/render/cards.rs:600
 msgid "Pending"
 msgstr "Σε εκκρεμότητα"
 
-#: client/src/render/cards.rs:607
+#: client/src/render/cards.rs:613
 msgid "Cancelled on {date}."
 msgstr "Ακυρώθηκε στις {date}."
 
-#: client/src/render/cards.rs:625
+#: client/src/render/cards.rs:631
 msgid "Changed on {date}"
 msgstr "Άλλαξε στις {date}"
 
-#: client/src/render/cards.rs:640 client/src/render/cards.rs:641
+#: client/src/render/cards.rs:646 client/src/render/cards.rs:647
 msgid "Hotel booking"
 msgstr "Κράτηση ξενοδοχείου"
 
-#: client/src/render/cards.rs:655
+#: client/src/render/cards.rs:661
 msgid "The nights below are free again."
 msgstr "Οι νύχτες παρακάτω είναι πάλι ελεύθερες."
 
-#: client/src/render/cards.rs:697
+#: client/src/render/cards.rs:703
 msgid "Check-in"
 msgstr "Άφιξη"
 
-#: client/src/render/cards.rs:699
+#: client/src/render/cards.rs:705
 msgid "from {time}"
 msgstr "από {time}"
 
-#: client/src/render/cards.rs:709
+#: client/src/render/cards.rs:715
 msgid "Check-out"
 msgstr "Αναχώρηση"
 
-#: client/src/render/cards.rs:711
+#: client/src/render/cards.rs:717
 msgid "until {time}"
 msgstr "έως {time}"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
+#: client/src/render/cards.rs:726 client/src/render/cards.rs:1637
 msgid "Confirmation"
 msgstr "Επιβεβαίωση"
 
-#: client/src/render/cards.rs:720 client/src/render/cards.rs:1631
+#: client/src/render/cards.rs:726 client/src/render/cards.rs:1637
 msgid "Copy confirmation number"
 msgstr "Αντιγραφή αριθμού επιβεβαίωσης"
 
-#: client/src/render/cards.rs:737
+#: client/src/render/cards.rs:743
 msgid "Room"
 msgstr "Δωμάτιο"
 
-#: client/src/render/cards.rs:746 client/src/render/cards.rs:1516
-#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1711
+#: client/src/render/cards.rs:752 client/src/render/cards.rs:1522
+#: client/src/render/cards.rs:1654 client/src/render/cards.rs:1717
 msgid "Directions"
 msgstr "Οδηγίες"
 
-#: client/src/render/cards.rs:753 client/src/render/cards.rs:1438
-#: client/src/render/cards.rs:1522 client/src/render/cards.rs:1655
+#: client/src/render/cards.rs:759 client/src/render/cards.rs:1444
+#: client/src/render/cards.rs:1528 client/src/render/cards.rs:1661
 msgid "Manage Booking"
 msgstr "Διαχείριση κράτησης"
 
-#: client/src/render/cards.rs:784
+#: client/src/render/cards.rs:790
 msgid "Trip"
 msgstr "Ταξίδι"
 
-#: client/src/render/cards.rs:792 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1579
+#: client/src/render/cards.rs:798 client/src/render/cards.rs:900
+#: client/src/render/cards.rs:1585
 msgid "Booking"
 msgstr "Κράτηση"
 
-#: client/src/render/cards.rs:794 client/src/render/cards.rs:894
-#: client/src/render/cards.rs:1579
+#: client/src/render/cards.rs:800 client/src/render/cards.rs:900
+#: client/src/render/cards.rs:1585
 msgid "Copy booking code"
 msgstr "Αντιγραφή κωδικού κράτησης"
 
-#: client/src/render/cards.rs:831
+#: client/src/render/cards.rs:837
 msgid "Outbound"
 msgstr "Μετάβαση"
 
-#: client/src/render/cards.rs:833
+#: client/src/render/cards.rs:839
 msgid "Return"
 msgstr "Επιστροφή"
 
-#: client/src/render/cards.rs:836
+#: client/src/render/cards.rs:842
 msgid "Flight {number}"
 msgstr "Πτήση {number}"
 
-#: client/src/render/cards.rs:850
+#: client/src/render/cards.rs:856
 msgid "Terminal {terminal}"
 msgstr "Τερματικός σταθμός {terminal}"
 
-#: client/src/render/cards.rs:853
+#: client/src/render/cards.rs:859
 msgid "Gate {gate}"
 msgstr "Πύλη {gate}"
 
-#: client/src/render/cards.rs:867 client/src/render/cards.rs:1362
+#: client/src/render/cards.rs:873 client/src/render/cards.rs:1368
 msgid "Seat {seat}"
 msgstr "Θέση {seat}"
 
-#: client/src/render/cards.rs:881
+#: client/src/render/cards.rs:887
 msgid "Terminal"
 msgstr "Τερματικός σταθμός"
 
-#: client/src/render/cards.rs:884
+#: client/src/render/cards.rs:890
 msgid "Gate"
 msgstr "Πύλη"
 
-#: client/src/render/cards.rs:889 client/src/render/cards.rs:1421
+#: client/src/render/cards.rs:895 client/src/render/cards.rs:1427
 msgid "Seat"
 msgstr "Θέση"
 
-#: client/src/render/cards.rs:906
+#: client/src/render/cards.rs:912
 msgid "Check In"
 msgstr "Check-in"
 
-#: client/src/render/cards.rs:961
+#: client/src/render/cards.rs:967
 msgid "Adds both flights"
 msgstr "Προσθέτει και τις δύο πτήσεις"
 
-#: client/src/render/cards.rs:965
+#: client/src/render/cards.rs:971
 msgid "Check-in is open"
 msgstr "Το check-in είναι ανοιχτό"
 
-#: client/src/render/cards.rs:971
+#: client/src/render/cards.rs:977
 msgid "Check-in opens by {when}"
 msgstr "Το check-in ανοίγει το αργότερο {when}"
 
-#: client/src/render/cards.rs:994
+#: client/src/render/cards.rs:1000
 msgid "Ordered"
 msgstr "Παραγγέλθηκε"
 
-#: client/src/render/cards.rs:995
+#: client/src/render/cards.rs:1001
 msgid "Shipped"
 msgstr "Απεστάλη"
 
-#: client/src/render/cards.rs:996
+#: client/src/render/cards.rs:1002
 msgid "Out for delivery"
 msgstr "Σε παράδοση"
 
-#: client/src/render/cards.rs:997
+#: client/src/render/cards.rs:1003
 msgid "Ready for pickup"
 msgstr "Έτοιμο για παραλαβή"
 
-#: client/src/render/cards.rs:1010
+#: client/src/render/cards.rs:1016
 msgid "Today, {time}"
 msgstr "Σήμερα, {time}"
 
-#: client/src/render/cards.rs:1122
+#: client/src/render/cards.rs:1128
 msgid "Placed {date}"
 msgstr "Έγινε στις {date}"
 
-#: client/src/render/cards.rs:1175
+#: client/src/render/cards.rs:1181
 msgid "Qty {count}"
 msgstr "Ποσότητα {count}"
 
-#: client/src/render/cards.rs:1220
+#: client/src/render/cards.rs:1226
 msgid "Track Parcel"
 msgstr "Παρακολούθηση δέματος"
 
-#: client/src/render/cards.rs:1226
+#: client/src/render/cards.rs:1232
 msgid "View Order"
 msgstr "Προβολή παραγγελίας"
 
-#: client/src/render/cards.rs:1257
+#: client/src/render/cards.rs:1263
 msgid "Platform {platform}"
 msgstr "Αποβάθρα {platform}"
 
-#: client/src/render/cards.rs:1340 client/src/render/cards.rs:1424
+#: client/src/render/cards.rs:1346 client/src/render/cards.rs:1430
 msgid "Copy ticket code"
 msgstr "Αντιγραφή κωδικού εισιτηρίου"
 
-#: client/src/render/cards.rs:1353
+#: client/src/render/cards.rs:1359
 msgid "Leg {number}"
 msgstr "Σκέλος {number}"
 
-#: client/src/render/cards.rs:1359
+#: client/src/render/cards.rs:1365
 msgid "Coach {coach}"
 msgstr "Βαγόνι {coach}"
 
-#: client/src/render/cards.rs:1378
+#: client/src/render/cards.rs:1384
 msgid "Change at {station}"
 msgstr "Αλλαγή στο {station}"
 
-#: client/src/render/cards.rs:1384
+#: client/src/render/cards.rs:1390
 msgid "platform {from} to {to}"
 msgstr "αποβάθρα {from} προς {to}"
 
-#: client/src/render/cards.rs:1418
+#: client/src/render/cards.rs:1424
 msgid "Coach"
 msgstr "Βαγόνι"
 
-#: client/src/render/cards.rs:1442
+#: client/src/render/cards.rs:1448
 msgid "Adds both trains"
 msgstr "Προσθέτει και τα δύο τρένα"
 
-#: client/src/render/cards.rs:1485 client/src/render/cards.rs:1574
+#: client/src/render/cards.rs:1491 client/src/render/cards.rs:1580
 msgid "Pick-up"
 msgstr "Παραλαβή"
 
-#: client/src/render/cards.rs:1488
+#: client/src/render/cards.rs:1494
 msgid "From {time}"
 msgstr "Από {time}"
 
-#: client/src/render/cards.rs:1498
+#: client/src/render/cards.rs:1504
 msgid "Drop-off"
 msgstr "Επιστροφή"
 
-#: client/src/render/cards.rs:1501
+#: client/src/render/cards.rs:1507
 msgid "By {time}"
 msgstr "Έως {time}"
 
-#: client/src/render/cards.rs:1507
+#: client/src/render/cards.rs:1513
 msgid "Copy reservation code"
 msgstr "Αντιγραφή κωδικού κράτησης"
 
-#: client/src/render/cards.rs:1507
+#: client/src/render/cards.rs:1513
 msgid "Reservation"
 msgstr "Κράτηση"
 
-#: client/src/render/cards.rs:1510
+#: client/src/render/cards.rs:1516
 msgid "Car"
 msgstr "Αυτοκίνητο"
 
-#: client/src/render/cards.rs:1542
+#: client/src/render/cards.rs:1548
 msgid "Booked"
 msgstr "Κρατήθηκε"
 
-#: client/src/render/cards.rs:1587
+#: client/src/render/cards.rs:1593
 msgid "The drop-off time is an estimate"
 msgstr "Η ώρα άφιξης είναι μόνο εκτίμηση"
 
-#: client/src/render/cards.rs:1615 client/src/render/cards.rs:1753
-#: client/src/render/cards.rs:2059
+#: client/src/render/cards.rs:1621 client/src/render/cards.rs:1759
+#: client/src/render/cards.rs:2065
 msgid "Time"
 msgstr "Ώρα"
 
-#: client/src/render/cards.rs:1619
+#: client/src/render/cards.rs:1625
 msgid "Party"
 msgstr "Άτομα"
 
-#: client/src/render/cards.rs:1686 client/src/render/cards.rs:1719
+#: client/src/render/cards.rs:1692 client/src/render/cards.rs:1725
 msgid "Tickets"
 msgstr "Εισιτήρια"
 
-#: client/src/render/cards.rs:1695
+#: client/src/render/cards.rs:1701
 msgid "Section"
 msgstr "Τμήμα"
 
-#: client/src/render/cards.rs:1698
+#: client/src/render/cards.rs:1704
 msgid "Row"
 msgstr "Σειρά"
 
-#: client/src/render/cards.rs:1701
+#: client/src/render/cards.rs:1707
 msgid "Seats"
 msgstr "Θέσεις"
 
-#: client/src/render/cards.rs:1704
+#: client/src/render/cards.rs:1710
 msgid "Copy order number"
 msgstr "Αντιγραφή αριθμού παραγγελίας"
 
-#: client/src/render/cards.rs:1754
+#: client/src/render/cards.rs:1760
 msgid "With"
 msgstr "Με"
 
-#: client/src/render/cards.rs:1763
+#: client/src/render/cards.rs:1769
 msgid "Copy reference"
 msgstr "Αντιγραφή αναφοράς"
 
-#: client/src/render/cards.rs:1763
+#: client/src/render/cards.rs:1769
 msgid "Reference"
 msgstr "Αναφορά"
 
-#: client/src/render/cards.rs:1785
+#: client/src/render/cards.rs:1791
 msgid "Due today"
 msgstr "Λήγει σήμερα"
 
-#: client/src/render/cards.rs:1790
+#: client/src/render/cards.rs:1796
 msgid "Overdue"
 msgstr "Εκπρόθεσμο"
 
-#: client/src/render/cards.rs:1795
+#: client/src/render/cards.rs:1801
 msgid "Invoice {number}"
 msgstr "Τιμολόγιο {number}"
 
-#: client/src/render/cards.rs:1796 client/src/render/cards.rs:1830
+#: client/src/render/cards.rs:1802 client/src/render/cards.rs:1836
 msgid "Invoice"
 msgstr "Τιμολόγιο"
 
-#: client/src/render/cards.rs:1807
+#: client/src/render/cards.rs:1813
 msgid "Paid."
 msgstr "Πληρώθηκε."
 
-#: client/src/render/cards.rs:1808
+#: client/src/render/cards.rs:1814
 msgid "Nothing left to do."
 msgstr "Δεν μένει τίποτα να γίνει."
 
-#: client/src/render/cards.rs:1812
+#: client/src/render/cards.rs:1818
 msgid "Amount"
 msgstr "Ποσό"
 
-#: client/src/render/cards.rs:1819
+#: client/src/render/cards.rs:1825
 msgid "Paid by"
 msgstr "Πληρώθηκε στις"
 
-#: client/src/render/cards.rs:1821
+#: client/src/render/cards.rs:1827
 msgid "Due"
 msgstr "Λήξη"
 
-#: client/src/render/cards.rs:1830
+#: client/src/render/cards.rs:1836
 msgid "Copy invoice number"
 msgstr "Αντιγραφή αριθμού τιμολογίου"
 
-#: client/src/render/cards.rs:1836
+#: client/src/render/cards.rs:1842
 msgid "Pay"
 msgstr "Πληρωμή"
 
-#: client/src/render/cards.rs:1881
+#: client/src/render/cards.rs:1887
 msgid "Subscription · Free trial"
 msgstr "Συνδρομή · Δωρεάν δοκιμή"
 
-#: client/src/render/cards.rs:1892
+#: client/src/render/cards.rs:1898
 msgid "Cancel before {date}"
 msgstr "Ακυρώστε πριν από τις {date}"
 
-#: client/src/render/cards.rs:1893
+#: client/src/render/cards.rs:1899
 msgid "to avoid the first charge."
 msgstr "για να αποφύγετε την πρώτη χρέωση."
 
-#: client/src/render/cards.rs:1900
+#: client/src/render/cards.rs:1906
 msgid "After the trial"
 msgstr "Μετά τη δοκιμή"
 
-#: client/src/render/cards.rs:1902
+#: client/src/render/cards.rs:1908
 msgid "Price"
 msgstr "Τιμή"
 
-#: client/src/render/cards.rs:1911
+#: client/src/render/cards.rs:1917
 msgid "Trial ends"
 msgstr "Λήξη δοκιμής"
 
-#: client/src/render/cards.rs:1913
+#: client/src/render/cards.rs:1919
 msgid "Renews"
 msgstr "Ανανεώνεται"
 
-#: client/src/render/cards.rs:1923
+#: client/src/render/cards.rs:1929
 msgid "Manage Subscription"
 msgstr "Διαχείριση συνδρομής"
 
-#: client/src/render/cards.rs:1951 client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:1957 client/src/render/cards.rs:2119
 msgid "Expired"
 msgstr "Έληξε"
 
-#: client/src/render/cards.rs:1955
+#: client/src/render/cards.rs:1961
 msgid "Valid for {minutes} min"
 msgstr "Ισχύει για {minutes} λ."
 
-#: client/src/render/cards.rs:1975
+#: client/src/render/cards.rs:1981
 msgid "Expired at {time}."
 msgstr "Έληξε στις {time}."
 
-#: client/src/render/cards.rs:1977
+#: client/src/render/cards.rs:1983
 msgid "Ask {service} for a new code."
 msgstr "Ζητήστε νέο κωδικό από {service}."
 
-#: client/src/render/cards.rs:1989
+#: client/src/render/cards.rs:1995
 msgid "Expired at {time}"
 msgstr "Έληξε στις {time}"
 
-#: client/src/render/cards.rs:1991
+#: client/src/render/cards.rs:1997
 msgid "Expires at {time}, in {minutes} min"
 msgstr "Λήγει στις {time}, σε {minutes} λ."
 
-#: client/src/render/cards.rs:2003
+#: client/src/render/cards.rs:2009
 msgid "Your code"
 msgstr "Ο κωδικός σας"
 
-#: client/src/render/cards.rs:2015 client/src/render/cards.rs:2047
-#: client/src/render/cards.rs:2123
+#: client/src/render/cards.rs:2021 client/src/render/cards.rs:2053
+#: client/src/render/cards.rs:2129
 msgid "Signed by {domain}"
 msgstr "Υπογραφή από {domain}"
 
-#: client/src/render/cards.rs:2049
+#: client/src/render/cards.rs:2055
 msgid "New device"
 msgstr "Νέα συσκευή"
 
-#: client/src/render/cards.rs:2053
+#: client/src/render/cards.rs:2059
 msgid "Device"
 msgstr "Συσκευή"
 
-#: client/src/render/cards.rs:2065
+#: client/src/render/cards.rs:2071
 msgid "Secure Account"
 msgstr "Ασφάλιση λογαριασμού"
 
-#: client/src/render/cards.rs:2072
+#: client/src/render/cards.rs:2078
 msgid "It Was Me"
 msgstr "Ήμουν εγώ"
 
-#: client/src/render/cards.rs:2081
+#: client/src/render/cards.rs:2087
 msgid "It Was Me hides this card."
 msgstr "Το «Ήμουν εγώ» κρύβει αυτήν την κάρτα."
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2095
 msgid "Reset your password"
 msgstr "Επαναφέρετε τον κωδικό σας"
 
-#: client/src/render/cards.rs:2090
+#: client/src/render/cards.rs:2096
 msgid "Reset Password"
 msgstr "Επαναφορά κωδικού"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2100
 msgid "Confirm your address"
 msgstr "Επιβεβαιώστε τη διεύθυνσή σας"
 
-#: client/src/render/cards.rs:2095
+#: client/src/render/cards.rs:2101
 msgid "Confirm Address"
 msgstr "Επιβεβαίωση διεύθυνσης"
 
-#: client/src/render/cards.rs:2098
+#: client/src/render/cards.rs:2104
 msgid "Sign in with a link"
 msgstr "Σύνδεση με σύνδεσμο"
 
-#: client/src/render/cards.rs:2114
+#: client/src/render/cards.rs:2120
 msgid "Link valid"
 msgstr "Ο σύνδεσμος ισχύει"
 
-#: client/src/render/cards.rs:2128
+#: client/src/render/cards.rs:2134
 msgid "Link stops working"
 msgstr "Ο σύνδεσμος παύει να λειτουργεί"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2138
 msgid "Opens {domain}"
 msgstr "Ανοίγει το {domain}"
 
-#: client/src/render/cards.rs:2133
+#: client/src/render/cards.rs:2139
 msgid "Ignore this mail if it was not you."
 msgstr "Αγνοήστε αυτό το μήνυμα αν δεν ήσασταν εσείς."
 
-#: client/src/render/cards.rs:2152
+#: client/src/render/cards.rs:2158
 msgid "Urgent"
 msgstr "Επείγον"
 
-#: client/src/render/cards.rs:2154
+#: client/src/render/cards.rs:2160
 msgid "Urgent mail."
 msgstr "Επείγον μήνυμα."
 
-#: client/src/render/cards.rs:2158
+#: client/src/render/cards.rs:2164
 msgid "Due by"
 msgstr "Προθεσμία"
 
-#: client/src/render/cards.rs:2167
+#: client/src/render/cards.rs:2173
 msgid "From today"
 msgstr "Από σήμερα"
 
-#: client/src/render/cards.rs:2212
+#: client/src/render/cards.rs:2218
 msgid "Remove from Calendar"
 msgstr "Αφαίρεση από το ημερολόγιο"
 
-#: client/src/render/cards.rs:2227
+#: client/src/render/cards.rs:2233
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14952,7 +14984,23 @@ msgstr ""
 "Το Penguin Mail δεν μπόρεσε να επιβεβαιώσει ότι αυτό προέρχεται από το "
 "{domain}, γι’ αυτό η κάρτα δεν έχει συνδέσμους."
 
-#: client/src/render/cards.rs:2247
+#: client/src/render/cards.rs:2278
+msgid "Read by the assistant with {connection}."
+msgstr "Διαβάστηκε από τον βοηθό με «{connection}»."
+
+#: client/src/render/cards.rs:2281
+msgid "Read by the assistant."
+msgstr "Διαβάστηκε από τον βοηθό."
+
+#: client/src/render/cards.rs:2287
+msgid "Check times and codes against the message."
+msgstr "Ελέγξτε ώρες και κωδικούς με το μήνυμα."
+
+#: client/src/render/cards.rs:2290
+msgid "Report a Mistake"
+msgstr "Αναφορά λάθους"
+
+#: client/src/render/cards.rs:2300
 msgid "Cancelled, {card}"
 msgstr "Ακυρώθηκε, {card}"
 
