@@ -220,6 +220,9 @@ pub fn asked(
         "SELECT r.message_id FROM booking_reads r \
          JOIN messages m ON m.account_id = r.account_id AND m.id = r.message_id \
          WHERE r.account_id = ?1 AND r.outcome = 'ask' AND m.date >= ?2 \
+           AND NOT EXISTS (SELECT 1 FROM message_mailboxes l JOIN mailboxes b ON b.key = l.mailbox \
+                           WHERE l.account_id = r.account_id AND l.message_id = r.message_id \
+                             AND b.role IN ('junk', 'trash', 'sent', 'drafts')) \
          ORDER BY m.date DESC, m.id DESC LIMIT ?3",
     )?;
     let limit = i64::try_from(limit).unwrap_or(i64::MAX);

@@ -4991,7 +4991,7 @@ msgstr "Kopiuj odnośnik"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:342 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:345 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5372,7 +5372,7 @@ msgstr "Odłącz"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4904 app/src/ui/window/cards.rs:489
+#: app/src/ui/window.rs:4904 app/src/ui/window/cards.rs:492
 msgid "Close"
 msgstr "Zamknij"
 
@@ -5688,7 +5688,7 @@ msgid "Save"
 msgstr "Zapisz"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:343
+#: app/src/ui/window/cards.rs:346
 msgid "Add"
 msgstr "Dodaj"
 
@@ -6897,7 +6897,7 @@ msgstr ""
 "Zniknie z listy kalendarzy w Kalendarzu Google na każdym urządzeniu. Możesz "
 "go później zasubskrybować ponownie."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2284
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2294
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Zrezygnuj z subskrypcji"
@@ -7054,7 +7054,7 @@ msgstr[2] "Usunięto {count} wydarzeń z twojego kalendarza"
 
 #: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
-#: app/src/ui/window/cards.rs:140 app/src/ui/window/in_flight.rs:252
+#: app/src/ui/window/cards.rs:143 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Cofnij"
@@ -7563,7 +7563,7 @@ msgstr "Zaszyfruj"
 msgid "Request Read Receipt"
 msgstr "Poproś o potwierdzenie przeczytania"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1937
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1947
 msgid "Choose a Time…"
 msgstr "Wybierz termin…"
 
@@ -8995,7 +8995,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Oznacz jako nieprzeczytane (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:625 app/src/ui/conversation.rs:629
-#: app/src/ui/conversation.rs:1983
+#: app/src/ui/conversation.rs:1993
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Oznacz flagą (Ctrl+Shift+L)"
 
@@ -9119,35 +9119,35 @@ msgstr[0] "Wybrano {count} wiadomość"
 msgstr[1] "Wybrano {count} wiadomości"
 msgstr[2] "Wybrano {count} wiadomości"
 
-#: app/src/ui/conversation.rs:1982
+#: app/src/ui/conversation.rs:1992
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Usuń flagę (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1995
+#: app/src/ui/conversation.rs:2005
 msgid "Mark as Read (U)"
 msgstr "Oznacz jako przeczytane (U)"
 
-#: app/src/ui/conversation.rs:1996
+#: app/src/ui/conversation.rs:2006
 msgid "Mark as Unread (U)"
 msgstr "Oznacz jako nieprzeczytane (U)"
 
-#: app/src/ui/conversation.rs:2279
+#: app/src/ui/conversation.rs:2289
 msgid "This message is from a mailing list"
 msgstr "Ta wiadomość pochodzi z listy dyskusyjnej"
 
-#: app/src/ui/conversation.rs:2289
+#: app/src/ui/conversation.rs:2299
 msgid "Hide for This Sender"
 msgstr "Ukryj dla tego nadawcy"
 
-#: app/src/ui/conversation.rs:2295
+#: app/src/ui/conversation.rs:2305
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ukryj informację o liście dyskusyjnej dla tego nadawcy"
 
-#: app/src/ui/conversation.rs:2357
+#: app/src/ui/conversation.rs:2367
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2374 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2384 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Usuń flagę"
 
@@ -9641,7 +9641,7 @@ msgid ""
 msgstr ""
 "Penguin Mail nie ma uprawnień do tego kalendarza. Udziel ich w Preferencjach."
 
-#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:423
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:426
 msgid "Could not add to your calendar: {reason}"
 msgstr "Nie udało się dodać do kalendarza: {reason}"
 
@@ -9670,7 +9670,7 @@ msgid "More Answers"
 msgstr "Więcej odpowiedzi"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:339
+#: app/src/ui/window/cards.rs:342
 msgid "Add to Calendar"
 msgstr "Dodaj do kalendarza"
 
@@ -9707,11 +9707,11 @@ msgstr[0] "Dodano {count} wydarzenie do twojego kalendarza"
 msgstr[1] "Dodano {count} wydarzenia do twojego kalendarza"
 msgstr[2] "Dodano {count} wydarzeń do twojego kalendarza"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:410
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:413
 msgid "Added to {calendar}"
 msgstr "Dodano do {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:412
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:415
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "Dodano {count} wydarzenie do {calendar}"
@@ -12669,39 +12669,39 @@ msgstr "Otwórz"
 msgid "Open in Another Program"
 msgstr "Otwórz w innym programie"
 
-#: app/src/ui/window/cards.rs:133
+#: app/src/ui/window/cards.rs:136
 msgid "Could not report the card. Try again."
 msgstr "Nie udało się zgłosić karty. Spróbuj ponownie."
 
-#: app/src/ui/window/cards.rs:138
+#: app/src/ui/window/cards.rs:141
 msgid "Reported. The assistant will not read this mail again."
 msgstr "Zgłoszono. Asystent nie przeczyta ponownie tej wiadomości."
 
-#: app/src/ui/window/cards.rs:374
+#: app/src/ui/window/cards.rs:377
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Nie można nic dodać, bo brak godziny rozpoczęcia"
 
-#: app/src/ui/window/cards.rs:409
+#: app/src/ui/window/cards.rs:412
 msgid "Updated {calendar}"
 msgstr "Zaktualizowano {calendar}"
 
-#: app/src/ui/window/cards.rs:433
+#: app/src/ui/window/cards.rs:436
 msgid "Could not save the invitation: {reason}"
 msgstr "Nie udało się zapisać zaproszenia: {reason}"
 
-#: app/src/ui/window/cards.rs:442
+#: app/src/ui/window/cards.rs:445
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Żadna aplikacja w tym środowisku nie otwiera zaproszeń: {reason}"
 
-#: app/src/ui/window/cards.rs:483
+#: app/src/ui/window/cards.rs:486
 msgid "This boarding pass cannot be shown"
 msgstr "Nie można pokazać tej karty pokładowej"
 
-#: app/src/ui/window/cards.rs:486
+#: app/src/ui/window/cards.rs:489
 msgid "Boarding Pass"
 msgstr "Karta pokładowa"
 
-#: app/src/ui/window/cards.rs:534
+#: app/src/ui/window/cards.rs:537
 msgid "Boarding pass code for {flight}"
 msgstr "Kod karty pokładowej dla lotu {flight}"
 

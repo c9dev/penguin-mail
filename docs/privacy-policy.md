@@ -1,6 +1,6 @@
 # Penguin Mail privacy policy
 
-Last updated: 1 December 2026
+Last updated: 9 October 2026
 
 Penguin Mail is a mail and calendar app for Linux and macOS, published by
 Pivotd (https://pivotd.com), at https://penguin-mail.com. It works with Google
@@ -128,7 +128,8 @@ desktop's keyring, as described below.
   mail on its own. You can turn this off under Bookings and Orders in
   Preferences.
 - Penguin Mail has four AI features: the assistant, translation, help
-  with unsubscribe pages, and reading bookings. Each is off until you choose a model for it, and
+  with unsubscribe pages, and reading bookings. Each is off until you
+  choose a model for it, and
   each sends what it reads to the model chosen for it, which may run on
   your own computer or at Anthropic. The assistant sends the messages it
   reads to answer your request, and only when you ask it something.

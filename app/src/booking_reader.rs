@@ -81,13 +81,13 @@ impl BookingReader for DemoReader {
         let reply = match ask.prompt.contains("U2 7613") {
             true => serde_json::json!({"bookings": [{
                 "kind": "flight", "status": "confirmed", "reference": "K4M9TQX",
-                "name": "easyJet", "address": null,
+                "name": "easyJet", "address": "",
                 "start": "{day}T06:10:00+00:00", "end": "{day}T10:05:00+01:00",
                 "from": "LIS", "to": "AMS", "code": "U2", "number": "7613",
-                "passenger": "Dana Reyes", "seat": null, "baggage": "1 cabin bag",
-                "amount": null, "currency": null,
+                "passenger": "Dana Reyes", "seat": "", "baggage": "1 cabin bag",
+                "amount": "", "currency": "",
                 "manage_link": "https://easyjet.example/manage/K4M9TQX",
-                "check_in_link": null, "track_link": null, "pay_link": null,
+                "check_in_link": "", "track_link": "", "pay_link": "",
             }]}),
             false => serde_json::json!({"bookings": []}),
         };

@@ -902,6 +902,40 @@ mod tests {
     }
 
     #[test]
+    fn a_reported_card_goes_back_only_to_a_message_of_its_own_thread() {
+        use mailrs_client::render::cards::Card;
+        use mailrs_domain::booking::{Booking, Key, Kind, Links, Source, State, Stay, Tag};
+        let card = Card {
+            id: 7,
+            booking: Booking {
+                key: Key::new(Tag::Stay, "a.example", Some("1"), ""),
+                kind: Kind::Stay(Stay::default()),
+                state: State::Confirmed,
+                source: Source::Assistant,
+                verified: true,
+                version_at: 0,
+                links: Links::default(),
+                before: vec![],
+            },
+            file: None,
+            synced: None,
+            reader: None,
+        };
+        let mut open = thread(vec![message("m1", false)]);
+        open.take_cards("m1".into(), vec![card]);
+        let (at, taken) = open.take_card(7).expect("the page held it");
+        assert_eq!(at, "m1");
+        assert!(open.cards_of("m1").is_empty());
+        open.restore_card("elsewhere".into(), taken.clone());
+        assert!(
+            open.cards_of("elsewhere").is_empty(),
+            "not a message of this thread"
+        );
+        open.restore_card(at, taken);
+        assert_eq!(open.cards_of("m1").len(), 1);
+    }
+
+    #[test]
     fn new_senders_cannot_inherit_a_threads_image_permission() {
         let first = sent_by("m1", "ann@example.com");
         let stranger = sent_by("m2", "bob@example.com");

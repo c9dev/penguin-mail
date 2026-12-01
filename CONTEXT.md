@@ -258,7 +258,9 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 **Likely booking**: a message whose sender, subject or attachments suggest a booking or account notice, decided from what the store holds, with no body and no model. `booking::likely`. Only likely mail has its body read for bookings.
 
-**Booking read**: one attempt to find bookings in one message, and what it found: `markup`, `none`, `skip` (not likely), `ask` (likely, nothing found, left for the assistant), `retry` or `failed`. `mailrs_store::bookings::record`.
+**Booking read**: one attempt to find bookings in one message, and what it found: `markup`, `none`, `skip` (not likely), `ask` (likely, nothing found, left for the assistant), `assistant` (the assistant read it, with a card or none), `reported` (the reader said the assistant got it wrong), `retry` or `failed`. A `failed` read with no tries is a model that could not be asked. `mailrs_store::bookings::record`.
+
+**Assistant reader**: what reads a `Booking read` of `ask` with a model, one message at a time across accounts, at most 30 in 24 hours. It sends the sender, subject, date, the message's text without quoted history and footer (12,000 characters) and up to 40 `https` link addresses, and gets back flat JSON that becomes schema.org things and passes the markup's validation. A link survives only when its exact address was sent, and the answer joins a booking by its exact key only. `mailrs_sync::BookingReader`, behind the Reading Bookings feature; the card it fills has `Source::Assistant`, a dashed edge and Report a Mistake. _Avoid_: AI card, smart read.
 
 **Brief**: what a list row needs from a booking, as data: its kind, whether it is cancelled and the facts that head the preview. At most 256 bytes of JSON in `bookings.brief`. `booking::Brief`; `mailrs_client::booking_words` turns it into words.
 

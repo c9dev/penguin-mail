@@ -1210,6 +1210,7 @@ impl Effects {
                         || *read_bookings_with_assistant != before.read_bookings_with_assistant
                         || ai.resolved(Feature::Bookings) != before.ai.resolved(Feature::Bookings)
                         || ai.base_url != before.ai.base_url
+                        || ai.claude_command != before.ai.claude_command
                         || *file_away_alerts != before.file_away_alerts
                 }
                 Effect::Accounts => {

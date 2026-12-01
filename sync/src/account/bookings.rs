@@ -243,15 +243,25 @@ impl AccountSync {
             .map(|a| a.filename.as_str())
             .collect();
         let own = [account.email.clone()];
-        let asks = likely(
-            &Meta {
-                from,
-                subject: &meta.subject,
-                own: &own,
-                roles: &[],
-            },
-            &names,
-        );
+        // Mail in Junk, Trash, Sent or Drafts is never sent to a model.
+        let kept_out = [
+            mailrs_domain::Role::Junk,
+            mailrs_domain::Role::Trash,
+            mailrs_domain::Role::Sent,
+            mailrs_domain::Role::Drafts,
+        ]
+        .into_iter()
+        .any(|role| meta.in_role(role));
+        let asks = !kept_out
+            && likely(
+                &Meta {
+                    from,
+                    subject: &meta.subject,
+                    own: &own,
+                    roles: &[],
+                },
+                &names,
+            );
         let (key, text_id) = (self.account_id, message_id.to_string());
         let (filed, threads) = self
             .db

@@ -4786,7 +4786,7 @@ msgstr "Sao chép liên kết"
 #: app/src/ui/templates.rs:240 app/src/ui/unsubscribe.rs:79
 #: app/src/ui/unsubscribe.rs:142 app/src/ui/vacation.rs:46
 #: app/src/ui/when.rs:52 app/src/ui/window/arrange.rs:170
-#: app/src/ui/window/cards.rs:342 app/src/ui/window/images.rs:87
+#: app/src/ui/window/cards.rs:345 app/src/ui/window/images.rs:87
 #: app/src/ui/window/images.rs:157 app/src/ui/window/organize.rs:78
 #: app/src/ui/window/organize.rs:127 app/src/ui/window/smart_trash.rs:81
 msgid "Cancel"
@@ -5167,7 +5167,7 @@ msgstr "Tách cửa sổ"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4904 app/src/ui/window/cards.rs:489
+#: app/src/ui/window.rs:4904 app/src/ui/window/cards.rs:492
 msgid "Close"
 msgstr "Đóng"
 
@@ -5476,7 +5476,7 @@ msgid "Save"
 msgstr "Lưu"
 
 #: app/src/ui/assistant_mcp_prefs.rs:362 app/src/ui/calendar/manage.rs:579
-#: app/src/ui/window/cards.rs:343
+#: app/src/ui/window/cards.rs:346
 msgid "Add"
 msgstr "Thêm"
 
@@ -6654,7 +6654,7 @@ msgstr ""
 "Lịch sẽ rời khỏi danh sách lịch trong Google Calendar trên mọi thiết bị. Bạn "
 "có thể đăng ký lại sau."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2284
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2294
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Hủy đăng ký"
@@ -6807,7 +6807,7 @@ msgstr[0] "Đã xóa {count} sự kiện khỏi lịch của bạn"
 
 #: app/src/ui/calendar/mod.rs:2296 app/src/ui/composer/mod.rs:1512
 #: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
-#: app/src/ui/window/cards.rs:140 app/src/ui/window/in_flight.rs:252
+#: app/src/ui/window/cards.rs:143 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
 msgstr "Hoàn tác"
@@ -7311,7 +7311,7 @@ msgstr "Mã hóa"
 msgid "Request Read Receipt"
 msgstr "Yêu cầu xác nhận đã đọc"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1937
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:1947
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
@@ -8707,7 +8707,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Đánh dấu chưa đọc (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:625 app/src/ui/conversation.rs:629
-#: app/src/ui/conversation.rs:1983
+#: app/src/ui/conversation.rs:1993
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Gắn cờ (Ctrl+Shift+L)"
 
@@ -8827,35 +8827,35 @@ msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "Đã chọn {count} thư"
 
-#: app/src/ui/conversation.rs:1982
+#: app/src/ui/conversation.rs:1992
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bỏ cờ (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:1995
+#: app/src/ui/conversation.rs:2005
 msgid "Mark as Read (U)"
 msgstr "Đánh dấu đã đọc (U)"
 
-#: app/src/ui/conversation.rs:1996
+#: app/src/ui/conversation.rs:2006
 msgid "Mark as Unread (U)"
 msgstr "Đánh dấu chưa đọc (U)"
 
-#: app/src/ui/conversation.rs:2279
+#: app/src/ui/conversation.rs:2289
 msgid "This message is from a mailing list"
 msgstr "Thư này từ danh sách gửi thư"
 
-#: app/src/ui/conversation.rs:2289
+#: app/src/ui/conversation.rs:2299
 msgid "Hide for This Sender"
 msgstr "Ẩn với người gửi này"
 
-#: app/src/ui/conversation.rs:2295
+#: app/src/ui/conversation.rs:2305
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ẩn thông báo danh sách gửi thư với người gửi này"
 
-#: app/src/ui/conversation.rs:2357
+#: app/src/ui/conversation.rs:2367
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2374 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2384 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Bỏ cờ"
 
@@ -9343,7 +9343,7 @@ msgid ""
 "Penguin Mail has no permission to use this calendar. Allow it in Preferences."
 msgstr "Penguin Mail chưa có quyền dùng lịch này. Cho phép trong Tùy chọn."
 
-#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:423
+#: app/src/ui/ics_file.rs:298 app/src/ui/window/cards.rs:426
 msgid "Could not add to your calendar: {reason}"
 msgstr "Không thể thêm vào lịch: {reason}"
 
@@ -9372,7 +9372,7 @@ msgid "More Answers"
 msgstr "Thêm lựa chọn trả lời"
 
 #: app/src/ui/invitation.rs:426 app/src/ui/invitation.rs:431
-#: app/src/ui/window/cards.rs:339
+#: app/src/ui/window/cards.rs:342
 msgid "Add to Calendar"
 msgstr "Thêm vào lịch"
 
@@ -9406,11 +9406,11 @@ msgid "Added {count} events to your calendar"
 msgid_plural "Added {count} events to your calendar"
 msgstr[0] "Đã thêm {count} sự kiện vào lịch của bạn"
 
-#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:410
+#: app/src/ui/invitation.rs:1002 app/src/ui/window/cards.rs:413
 msgid "Added to {calendar}"
 msgstr "Đã thêm vào {calendar}"
 
-#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:412
+#: app/src/ui/invitation.rs:1004 app/src/ui/window/cards.rs:415
 msgid "Added {count} events to {calendar}"
 msgid_plural "Added {count} events to {calendar}"
 msgstr[0] "Đã thêm {count} sự kiện vào {calendar}"
@@ -12253,39 +12253,39 @@ msgstr "Mở"
 msgid "Open in Another Program"
 msgstr "Mở bằng chương trình khác"
 
-#: app/src/ui/window/cards.rs:133
+#: app/src/ui/window/cards.rs:136
 msgid "Could not report the card. Try again."
 msgstr "Không thể báo cáo thẻ. Hãy thử lại."
 
-#: app/src/ui/window/cards.rs:138
+#: app/src/ui/window/cards.rs:141
 msgid "Reported. The assistant will not read this mail again."
 msgstr "Đã báo cáo. Trợ lý sẽ không đọc lại thư này."
 
-#: app/src/ui/window/cards.rs:374
+#: app/src/ui/window/cards.rs:377
 msgid "Nothing here can be added, since it has no start time"
 msgstr "Không có gì để thêm vì chưa có giờ bắt đầu"
 
-#: app/src/ui/window/cards.rs:409
+#: app/src/ui/window/cards.rs:412
 msgid "Updated {calendar}"
 msgstr "Đã cập nhật {calendar}"
 
-#: app/src/ui/window/cards.rs:433
+#: app/src/ui/window/cards.rs:436
 msgid "Could not save the invitation: {reason}"
 msgstr "Không thể lưu lời mời: {reason}"
 
-#: app/src/ui/window/cards.rs:442
+#: app/src/ui/window/cards.rs:445
 msgid "No app on this desktop opens invitations: {reason}"
 msgstr "Không có ứng dụng nào trên máy tính mở được lời mời: {reason}"
 
-#: app/src/ui/window/cards.rs:483
+#: app/src/ui/window/cards.rs:486
 msgid "This boarding pass cannot be shown"
 msgstr "Không thể hiện thẻ lên máy bay này"
 
-#: app/src/ui/window/cards.rs:486
+#: app/src/ui/window/cards.rs:489
 msgid "Boarding Pass"
 msgstr "Thẻ lên máy bay"
 
-#: app/src/ui/window/cards.rs:534
+#: app/src/ui/window/cards.rs:537
 msgid "Boarding pass code for {flight}"
 msgstr "Mã thẻ lên máy bay cho {flight}"
 

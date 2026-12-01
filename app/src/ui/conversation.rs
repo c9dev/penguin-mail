@@ -1658,7 +1658,17 @@ impl ConversationView {
         taken
     }
 
-    pub fn restore_card(&self, message_id: String, card: mailrs_client::render::cards::Card) {
+    /// Puts a reported card back, only while the thread it came from is on
+    /// screen: an Undo that arrives after the reader moved on changes nothing.
+    pub fn restore_card(
+        &self,
+        target: &Target,
+        message_id: String,
+        card: mailrs_client::render::cards::Card,
+    ) {
+        if !self.is_showing(target) {
+            return;
+        }
         if self
             .change(|open| open.restore_card(message_id, card))
             .is_some()

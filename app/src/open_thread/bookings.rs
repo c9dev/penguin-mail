@@ -58,6 +58,9 @@ impl OpenThread {
     /// Puts a card taken by [`Self::take_card`] back on its message, at the
     /// front, since a message holds few.
     pub fn restore_card(&mut self, message_id: String, card: Card) {
+        if !self.messages.iter().any(|m| m.id == message_id) {
+            return;
+        }
         match &mut self.cards {
             Some((at, cards)) if *at == message_id => cards.insert(0, card),
             _ => self.cards = Some((message_id, vec![card])),

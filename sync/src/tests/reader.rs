@@ -59,12 +59,12 @@ impl BookingReader for Fake {
 fn flight(more: Value) -> Value {
     let mut item = json!({
         "kind": "flight", "status": "confirmed", "reference": "K4M9TQX",
-        "name": "easyJet", "address": null,
+        "name": "easyJet", "address": "",
         "start": "2026-11-06T06:10:00+00:00", "end": "2026-11-06T10:05:00+01:00",
         "from": "LIS", "to": "AMS", "code": "U2", "number": "7613",
-        "passenger": "Dana Reyes", "seat": null, "baggage": "1 cabin bag",
-        "amount": null, "currency": null,
-        "manage_link": MANAGE, "check_in_link": null, "track_link": null, "pay_link": null
+        "passenger": "Dana Reyes", "seat": "", "baggage": "1 cabin bag",
+        "amount": "", "currency": "",
+        "manage_link": MANAGE, "check_in_link": "", "track_link": "", "pay_link": ""
     });
     item.as_object_mut()
         .unwrap()
@@ -183,7 +183,7 @@ async fn an_answer_that_fails_the_schema_or_finds_nothing_shows_no_card() {
         json!({"bookings": [{"reference": "K4M9TQX"}]}).to_string(),
         json!({"bookings": []}).to_string(),
         // A flight with no airports is no booking.
-        flight(json!({"from": null, "to": null})).to_string(),
+        flight(json!({"from": "", "to": ""})).to_string(),
     ] {
         let h = waiting(mail_file!("assistant-flight"), EASYJET, 1).await;
         let reader = Fake::saying(vec![Ok(reply.clone())]);
@@ -270,6 +270,10 @@ async fn an_injected_cancellation_from_another_domain_cannot_touch_a_booking() {
     let evil = carried(&h, "evil").await;
     assert_eq!(evil[0].booking.key.sender, "cheapfares.example");
     assert_ne!(evil[0].id, real[0].id);
+    assert!(
+        evil[0].booking.links.manage.is_none(),
+        "its own link was not in its mail"
+    );
     let flights =
         h.db.read(move |c| bookings::count(c, account, Tag::Flight))
             .await
@@ -437,4 +441,37 @@ async fn a_message_with_no_sender_domain_is_settled_so_the_step_does_not_spin() 
     assert!(!h.sync.assistant_step(&reader).await.unwrap());
     assert_eq!(reader.asked(), 0);
     assert_eq!(outcome(&h, "nobody").await.as_deref(), Some("none"));
+}
+
+#[tokio::test]
+async fn mail_in_junk_is_never_marked_for_the_model_even_when_opened() {
+    let h = harness().await;
+    let mut m = meta("spam", "t-spam", now_millis() - DAY, &["SPAM"]);
+    m.from = Some(Address {
+        name: None,
+        email: EASYJET.into(),
+    });
+    m.subject = "Booking confirmation U2 7613".into();
+    h.fake.seed(m);
+    h.fake.with(|s| {
+        s.raws.insert("spam".into(), mail_file!("assistant-flight"));
+    });
+    h.bootstrap_all().await;
+    let reader = Fake::answering(flight(json!({})));
+    let body = std::sync::Arc::new(h.sync.body("spam").await.unwrap());
+    h.sync
+        .open_bookings_with("t-spam", vec![("spam".into(), body)], Some(&reader))
+        .await
+        .unwrap();
+    assert_eq!(reader.asked(), 0);
+    assert_ne!(outcome(&h, "spam").await.as_deref(), Some("ask"));
+}
+
+#[test]
+fn the_flat_answer_schema_has_only_plain_string_fields() {
+    let schema = crate::account::reader::schema();
+    let fields = schema["properties"]["bookings"]["items"]["properties"]
+        .as_object()
+        .unwrap();
+    assert!(fields.values().all(|f| f["type"] == "string"));
 }
