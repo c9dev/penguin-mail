@@ -138,6 +138,7 @@ impl MainWindow {
                     "Reported. The assistant will not read this mail again.",
                 ))
                 .button_label(gettext("Undo"))
+                .timeout(10)
                 .build();
             let again = Rc::clone(&this);
             toast.connect_button_clicked(move |_| {

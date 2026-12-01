@@ -2427,8 +2427,8 @@ const RULES: &str = "\
 .bnote{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;line-height:20px;font-weight:500;color:var(--d)}\
 .bfoot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--l2);color:var(--d);font-size:12.5px}\
 .bfoot.ai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;line-height:16px}\
-.bfoot.ai>span,.bfoot.ai a{display:inline-flex;align-items:center;gap:8px}.bfoot.ai b{color:var(--t);font-weight:600}\
-.bfoot.ai>span{flex:1 1 280px}.bfoot.ai .i{width:14px;height:14px;flex:none;color:var(--lk)}.bfoot.ai a{color:var(--lk);font-weight:700}\
+.bfoot.ai a{display:inline-flex;align-items:center;gap:8px;color:var(--lk);font-weight:700}.bfoot.ai b{color:var(--t);font-weight:600}\
+.bfoot.ai>span{flex:1 1 280px}.bfoot.ai .i{width:14px;height:14px;flex:none;color:var(--lk)}.bfoot.ai>span .i{display:inline-block;vertical-align:-2px;margin-right:8px}\
 .rt{--s:36px;--m:22px;--g:27px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:var(--g);margin:calc(-.122 * var(--s) - 4px) 0 19px}\
 .rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 12px}\
 .re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
