@@ -66,6 +66,11 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
             "Lets Claude Desktop, Claude Code and other MCP apps on this computer read, search, send, move and delete your mail, and change your calendar events and contacts. Nothing asks first. Only programs you run can reach it, and only while Penguin Mail is open.",
         ))
         .build();
+    // Without a place for the socket or a command a client can run, the
+    // switch says so and stays off.
+    let settings = client_settings().filter(|_| mailrs_ai::bridge::mcp_socket().is_some());
+    let available = settings.is_some();
+    let settings = settings.unwrap_or_default();
     let on = app.settings().mcp_server;
     let switch = adw::SwitchRow::builder()
         .title(gettext("Let Other AI Apps Use Penguin Mail"))
@@ -84,11 +89,6 @@ pub fn group(app: &Rc<App>) -> adw::PreferencesGroup {
     });
     group.add(&switch);
 
-    // Without a place for the socket or a command a client can run, the
-    // switch says so and stays off.
-    let settings = client_settings().filter(|_| mailrs_ai::bridge::mcp_socket().is_some());
-    let available = settings.is_some();
-    let settings = settings.unwrap_or_default();
     let row = adw::ActionRow::builder()
         .title(gettext("Settings for the App"))
         .subtitle(format!("<tt>{}</tt>", glib::markup_escape_text(&settings)))
