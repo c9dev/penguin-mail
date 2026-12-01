@@ -239,7 +239,7 @@ msgstr "{first} 和 {host}"
 
 #: app/src/add_account.rs:591
 msgid "{first} and {second}"
-msgstr "{first} 和 {second}"
+msgstr "{first}和{second}"
 
 #: app/src/add_account.rs:599
 msgid "{hosts} · {security}"
@@ -13535,7 +13535,7 @@ msgstr "{city}时间"
 msgid "{code} time"
 msgstr "{code}时间"
 
-#: client/src/render/cards.rs:534 client/src/render/cards.rs:1219
+#: client/src/render/cards.rs:534 client/src/render/cards.rs:1234
 msgid "Direct"
 msgstr "直飞"
 
@@ -13579,11 +13579,11 @@ msgstr "退房"
 msgid "until {time}"
 msgstr "至 {time}"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1588
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1603
 msgid "Confirmation"
 msgstr "确认"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1588
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1603
 msgid "Copy confirmation number"
 msgstr "复制确认号"
 
@@ -13591,13 +13591,13 @@ msgstr "复制确认号"
 msgid "Room"
 msgstr "房间"
 
-#: client/src/render/cards.rs:714 client/src/render/cards.rs:1468
-#: client/src/render/cards.rs:1610 client/src/render/cards.rs:1678
+#: client/src/render/cards.rs:714 client/src/render/cards.rs:1483
+#: client/src/render/cards.rs:1625 client/src/render/cards.rs:1693
 msgid "Directions"
 msgstr "路线"
 
-#: client/src/render/cards.rs:721 client/src/render/cards.rs:1385
-#: client/src/render/cards.rs:1474 client/src/render/cards.rs:1617
+#: client/src/render/cards.rs:721 client/src/render/cards.rs:1400
+#: client/src/render/cards.rs:1489 client/src/render/cards.rs:1632
 msgid "Manage Booking"
 msgstr "管理预订"
 
@@ -13606,12 +13606,12 @@ msgid "Trip"
 msgstr "行程"
 
 #: client/src/render/cards.rs:760 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1531
+#: client/src/render/cards.rs:1546
 msgid "Booking"
 msgstr "预订"
 
 #: client/src/render/cards.rs:762 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1531
+#: client/src/render/cards.rs:1546
 msgid "Copy booking code"
 msgstr "复制预订码"
 
@@ -13635,7 +13635,7 @@ msgstr "{terminal} 号航站楼"
 msgid "Gate {gate}"
 msgstr "登机口 {gate}"
 
-#: client/src/render/cards.rs:835 client/src/render/cards.rs:1304
+#: client/src/render/cards.rs:835 client/src/render/cards.rs:1319
 msgid "Seat {seat}"
 msgstr "座位 {seat}"
 
@@ -13647,7 +13647,7 @@ msgstr "航站楼"
 msgid "Gate"
 msgstr "登机口"
 
-#: client/src/render/cards.rs:857 client/src/render/cards.rs:1363
+#: client/src/render/cards.rs:857 client/src/render/cards.rs:1378
 msgid "Seat"
 msgstr "座位"
 
@@ -13691,315 +13691,315 @@ msgstr "今天，{time}"
 msgid "Placed {date}"
 msgstr "{date} 下单"
 
-#: client/src/render/cards.rs:1118
+#: client/src/render/cards.rs:1132
 msgid "Qty {count}"
 msgstr "数量 {count}"
 
-#: client/src/render/cards.rs:1162
+#: client/src/render/cards.rs:1177
 msgid "Track Parcel"
 msgstr "追踪包裹"
 
-#: client/src/render/cards.rs:1168
+#: client/src/render/cards.rs:1183
 msgid "View Order"
 msgstr "查看订单"
 
-#: client/src/render/cards.rs:1199
+#: client/src/render/cards.rs:1214
 msgid "Platform {platform}"
 msgstr "{platform} 站台"
 
-#: client/src/render/cards.rs:1282 client/src/render/cards.rs:1366
+#: client/src/render/cards.rs:1297 client/src/render/cards.rs:1381
 msgid "Copy ticket code"
 msgstr "复制车票码"
 
-#: client/src/render/cards.rs:1295
+#: client/src/render/cards.rs:1310
 msgid "Leg {number}"
 msgstr "第 {number} 段"
 
-#: client/src/render/cards.rs:1301
+#: client/src/render/cards.rs:1316
 msgid "Coach {coach}"
 msgstr "{coach} 号车厢"
 
-#: client/src/render/cards.rs:1320
+#: client/src/render/cards.rs:1335
 msgid "Change at {station}"
 msgstr "在 {station} 换乘"
 
-#: client/src/render/cards.rs:1326
+#: client/src/render/cards.rs:1341
 msgid "platform {from} to {to}"
 msgstr "{from} 站台到 {to} 站台"
 
-#: client/src/render/cards.rs:1360
+#: client/src/render/cards.rs:1375
 msgid "Coach"
 msgstr "车厢"
 
-#: client/src/render/cards.rs:1389
+#: client/src/render/cards.rs:1404
 msgid "Adds both trains"
 msgstr "会添加两趟列车"
 
-#: client/src/render/cards.rs:1432 client/src/render/cards.rs:1526
+#: client/src/render/cards.rs:1447 client/src/render/cards.rs:1541
 msgid "Pick-up"
 msgstr "取车"
 
-#: client/src/render/cards.rs:1435
+#: client/src/render/cards.rs:1450
 msgid "From {time}"
 msgstr "{time} 起"
 
-#: client/src/render/cards.rs:1445
+#: client/src/render/cards.rs:1460
 msgid "Drop-off"
 msgstr "还车"
 
-#: client/src/render/cards.rs:1448
+#: client/src/render/cards.rs:1463
 msgid "By {time}"
 msgstr "{time} 前"
 
-#: client/src/render/cards.rs:1454
+#: client/src/render/cards.rs:1469
 msgid "Copy reservation code"
 msgstr "复制预订码"
 
-#: client/src/render/cards.rs:1454
+#: client/src/render/cards.rs:1469
 msgid "Reservation"
 msgstr "预订"
 
-#: client/src/render/cards.rs:1457
+#: client/src/render/cards.rs:1472
 msgid "Car"
 msgstr "车辆"
 
-#: client/src/render/cards.rs:1494
+#: client/src/render/cards.rs:1509
 msgid "Booked"
 msgstr "已预订"
 
-#: client/src/render/cards.rs:1544
+#: client/src/render/cards.rs:1559
 msgid "The drop-off time is an estimate"
 msgstr "到达时间只是估计"
 
-#: client/src/render/cards.rs:1572 client/src/render/cards.rs:1720
-#: client/src/render/cards.rs:2020
+#: client/src/render/cards.rs:1587 client/src/render/cards.rs:1735
+#: client/src/render/cards.rs:2038
 msgid "Time"
 msgstr "时间"
 
-#: client/src/render/cards.rs:1576
+#: client/src/render/cards.rs:1591
 msgid "Party"
 msgstr "人数"
 
-#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1686
+#: client/src/render/cards.rs:1663 client/src/render/cards.rs:1701
 msgid "Tickets"
 msgstr "票"
 
-#: client/src/render/cards.rs:1657
+#: client/src/render/cards.rs:1672
 msgid "Section"
 msgstr "区域"
 
-#: client/src/render/cards.rs:1660
+#: client/src/render/cards.rs:1675
 msgid "Row"
 msgstr "排"
 
-#: client/src/render/cards.rs:1663
+#: client/src/render/cards.rs:1678
 msgid "Seats"
 msgstr "座位"
 
-#: client/src/render/cards.rs:1666
+#: client/src/render/cards.rs:1681
 msgid "Copy order number"
 msgstr "复制订单号"
 
-#: client/src/render/cards.rs:1721
+#: client/src/render/cards.rs:1736
 msgid "With"
 msgstr "对象"
 
-#: client/src/render/cards.rs:1730
+#: client/src/render/cards.rs:1745
 msgid "Copy reference"
 msgstr "复制参考号"
 
-#: client/src/render/cards.rs:1730
+#: client/src/render/cards.rs:1745
 msgid "Reference"
 msgstr "参考号"
 
-#: client/src/render/cards.rs:1752
+#: client/src/render/cards.rs:1767
 msgid "Due today"
 msgstr "今天到期"
 
-#: client/src/render/cards.rs:1757
+#: client/src/render/cards.rs:1772
 msgid "Overdue"
 msgstr "已逾期"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1777
 msgid "Invoice {number}"
 msgstr "账单 {number}"
 
-#: client/src/render/cards.rs:1763 client/src/render/cards.rs:1797
+#: client/src/render/cards.rs:1778 client/src/render/cards.rs:1812
 msgid "Invoice"
 msgstr "账单"
 
-#: client/src/render/cards.rs:1774
+#: client/src/render/cards.rs:1789
 msgid "Paid."
 msgstr "已付款。"
 
-#: client/src/render/cards.rs:1775
+#: client/src/render/cards.rs:1790
 msgid "Nothing left to do."
 msgstr "无需再做任何事。"
 
-#: client/src/render/cards.rs:1779
+#: client/src/render/cards.rs:1794
 msgid "Amount"
 msgstr "金额"
 
-#: client/src/render/cards.rs:1786
+#: client/src/render/cards.rs:1801
 msgid "Paid by"
 msgstr "付款日期"
 
-#: client/src/render/cards.rs:1788
+#: client/src/render/cards.rs:1803
 msgid "Due"
 msgstr "到期"
 
-#: client/src/render/cards.rs:1797
+#: client/src/render/cards.rs:1812
 msgid "Copy invoice number"
 msgstr "复制账单号"
 
-#: client/src/render/cards.rs:1803
+#: client/src/render/cards.rs:1818
 msgid "Pay"
 msgstr "付款"
 
-#: client/src/render/cards.rs:1848
+#: client/src/render/cards.rs:1863
 msgid "Subscription · Free trial"
 msgstr "订阅 · 免费试用"
 
-#: client/src/render/cards.rs:1859
+#: client/src/render/cards.rs:1874
 msgid "Cancel before {date}"
 msgstr "请在 {date} 前取消"
 
-#: client/src/render/cards.rs:1860
+#: client/src/render/cards.rs:1875
 msgid "to avoid the first charge."
 msgstr "以免被收取首次费用。"
 
-#: client/src/render/cards.rs:1867
+#: client/src/render/cards.rs:1882
 msgid "After the trial"
 msgstr "试用结束后"
 
-#: client/src/render/cards.rs:1869
+#: client/src/render/cards.rs:1884
 msgid "Price"
 msgstr "价格"
 
-#: client/src/render/cards.rs:1878
+#: client/src/render/cards.rs:1893
 msgid "Trial ends"
 msgstr "试用结束"
 
-#: client/src/render/cards.rs:1880
+#: client/src/render/cards.rs:1895
 msgid "Renews"
 msgstr "续订"
 
-#: client/src/render/cards.rs:1890
+#: client/src/render/cards.rs:1905
 msgid "Manage Subscription"
 msgstr "管理订阅"
 
-#: client/src/render/cards.rs:1918 client/src/render/cards.rs:2074
+#: client/src/render/cards.rs:1933 client/src/render/cards.rs:2092
 msgid "Expired"
 msgstr "已过期"
 
-#: client/src/render/cards.rs:1922
+#: client/src/render/cards.rs:1937
 msgid "Valid for {minutes} min"
 msgstr "{minutes} 分钟内有效"
 
-#: client/src/render/cards.rs:1942
+#: client/src/render/cards.rs:1957
 msgid "Expired at {time}."
 msgstr "已于 {time} 过期。"
 
-#: client/src/render/cards.rs:1944
+#: client/src/render/cards.rs:1959
 msgid "Ask {service} for a new code."
 msgstr "请向 {service} 索取新验证码。"
 
-#: client/src/render/cards.rs:1956
+#: client/src/render/cards.rs:1971
 msgid "Expired at {time}"
 msgstr "已于 {time} 过期"
 
-#: client/src/render/cards.rs:1957
-msgid "Expires at {time}"
-msgstr "{time} 过期"
+#: client/src/render/cards.rs:1973
+msgid "Expires at {time}, in {minutes} min"
+msgstr "{time} 过期，还有 {minutes} 分钟"
 
-#: client/src/render/cards.rs:1964
+#: client/src/render/cards.rs:1982
 msgid "Your code"
 msgstr "你的验证码"
 
-#: client/src/render/cards.rs:1976 client/src/render/cards.rs:2008
-#: client/src/render/cards.rs:2084
+#: client/src/render/cards.rs:1994 client/src/render/cards.rs:2026
+#: client/src/render/cards.rs:2102
 msgid "Signed by {domain}"
 msgstr "签名方：{domain}"
 
-#: client/src/render/cards.rs:2010
+#: client/src/render/cards.rs:2028
 msgid "New device"
 msgstr "新设备"
 
-#: client/src/render/cards.rs:2014
+#: client/src/render/cards.rs:2032
 msgid "Device"
 msgstr "设备"
 
-#: client/src/render/cards.rs:2026
+#: client/src/render/cards.rs:2044
 msgid "Secure Account"
 msgstr "保护账号"
 
-#: client/src/render/cards.rs:2033
+#: client/src/render/cards.rs:2051
 msgid "It Was Me"
 msgstr "是我本人"
 
-#: client/src/render/cards.rs:2042
+#: client/src/render/cards.rs:2060
 msgid "It Was Me hides this card."
 msgstr "点“是我本人”会隐藏这张卡片。"
 
-#: client/src/render/cards.rs:2050
+#: client/src/render/cards.rs:2068
 msgid "Reset your password"
 msgstr "重置你的密码"
 
-#: client/src/render/cards.rs:2051
+#: client/src/render/cards.rs:2069
 msgid "Reset Password"
 msgstr "重置密码"
 
-#: client/src/render/cards.rs:2055
+#: client/src/render/cards.rs:2073
 msgid "Confirm your address"
 msgstr "确认你的地址"
 
-#: client/src/render/cards.rs:2056
+#: client/src/render/cards.rs:2074
 msgid "Confirm Address"
 msgstr "确认地址"
 
-#: client/src/render/cards.rs:2059
+#: client/src/render/cards.rs:2077
 msgid "Sign in with a link"
 msgstr "用链接登录"
 
-#: client/src/render/cards.rs:2075
+#: client/src/render/cards.rs:2093
 msgid "Link valid"
 msgstr "链接有效"
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2107
 msgid "Link stops working"
 msgstr "链接失效时间"
 
-#: client/src/render/cards.rs:2093
+#: client/src/render/cards.rs:2111
 msgid "Opens {domain}"
 msgstr "将打开 {domain}"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2112
 msgid "Ignore this mail if it was not you."
 msgstr "如果不是你本人，请忽略这封邮件。"
 
-#: client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:2131
 msgid "Urgent"
 msgstr "紧急"
 
-#: client/src/render/cards.rs:2115
+#: client/src/render/cards.rs:2133
 msgid "Urgent mail."
 msgstr "紧急邮件。"
 
-#: client/src/render/cards.rs:2119
+#: client/src/render/cards.rs:2137
 msgid "Due by"
 msgstr "截止"
 
-#: client/src/render/cards.rs:2128
+#: client/src/render/cards.rs:2146
 msgid "From today"
 msgstr "从今天起"
 
-#: client/src/render/cards.rs:2180
+#: client/src/render/cards.rs:2198
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr "Penguin Mail 无法确认这封邮件来自 {domain}，所以卡片没有链接。"
 
-#: client/src/render/cards.rs:2200
+#: client/src/render/cards.rs:2218
 msgid "Cancelled, {card}"
 msgstr "已取消，{card}"
 
@@ -15237,6 +15237,9 @@ msgstr "标记为非垃圾邮件"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
+
+#~ msgid "Expires at {time}"
+#~ msgstr "{time} 过期"
 
 #~ msgid "Penguin Mail signs in to these with {account}'s password."
 #~ msgstr "Penguin Mail 会使用 {account} 的密码登录这些服务器。"

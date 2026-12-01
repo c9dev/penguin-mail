@@ -584,7 +584,7 @@ fn changed_line(b: &Booking, ctx: &Ctx) -> String {
         .map(|d| long_day(d.date_naive()))
         .unwrap_or_default();
     format!(
-        " <span class=\"was\">{}</span>",
+        "<span class=\"chd\">{}</span>",
         escape(&fill(&gettext("Changed on {date}"), &[("date", &date)]))
     )
 }
@@ -1103,16 +1103,33 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
         right,
     });
     out.push_str(&cancelled_strip(b, ""));
-    out.push_str("<ul class=\"bit\">");
-    for item in o.items.iter().take(3) {
-        let _ = write!(
-            out,
-            "<li><span class=\"bth\" aria-hidden=\"true\">{}</span><span class=\"bin\"><b>{}</b><span>{}</span></span><span class=\"num bip\">{}</span></li>",
-            item.image
+    // With no picture to show, the rows have no thumbnail at all: an empty
+    // box says nothing. Once one row has a picture, the others get a symbol.
+    let pictures: Vec<Option<String>> = o
+        .items
+        .iter()
+        .take(3)
+        .map(|i| {
+            i.image
                 .as_ref()
                 .filter(|_| ctx.images)
                 .map(|u| picture(u.as_str()))
-                .unwrap_or_default(),
+        })
+        .collect();
+    let thumbs = pictures.iter().any(Option::is_some);
+    let _ = write!(out, "<ul class=\"bit{}\">", if thumbs { "" } else { " nt" });
+    for (item, picture) in o.items.iter().take(3).zip(pictures) {
+        let thumb = match (thumbs, picture) {
+            (false, _) => String::new(),
+            (true, Some(img)) => format!("<span class=\"bth\" aria-hidden=\"true\">{img}</span>"),
+            (true, None) => format!(
+                "<span class=\"bth\" aria-hidden=\"true\">{}</span>",
+                svg("box")
+            ),
+        };
+        let _ = write!(
+            out,
+            "<li>{thumb}<span class=\"bin\"><b>{}</b><span>{}</span></span><span class=\"num bip\">{}</span></li>",
             escape(&item.name),
             escape(&fill(
                 &gettext("Qty {count}"),
@@ -1126,7 +1143,8 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     if rest > 0 {
         let _ = write!(
             out,
-            "<p class=\"bmore\">{}</p>",
+            "<p class=\"bmore{}\">{}</p>",
+            if thumbs { "" } else { " nt" },
             escape(&plural("and {count} more", "and {count} more", rest))
         );
     }
@@ -1954,7 +1972,13 @@ fn code(card: &Card, ctx: &Ctx, c: &mailrs_domain::booking::Code) -> String {
     };
     let sub = match (&expiry, expired) {
         (Some(at), true) => fill(&gettext("Expired at {time}"), &[("time", at)]),
-        (Some(at), false) => fill(&gettext("Expires at {time}"), &[("time", at)]),
+        (Some(at), false) => fill(
+            &gettext("Expires at {time}, in {minutes} min"),
+            &[
+                ("time", at),
+                ("minutes", &(left.unwrap_or(0) + 1).to_string()),
+            ],
+        ),
         _ => String::new(),
     };
     let _ = write!(
@@ -2277,7 +2301,7 @@ const RULES: &str = "\
 .bfc dd{margin:0;font-size:15px;line-height:20px;font-weight:700;overflow-wrap:anywhere}\
 .bfc:has(.bcp){padding-right:58px}\
 .bcp{position:absolute;right:15px;top:50%;margin-top:-13px;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--p);color:var(--t)!important}\
-.chg{color:var(--warn);font-weight:800}.was{color:var(--d);font-weight:500;font-size:12.5px;margin-left:6px}\
+.bsub .chd{display:block;color:var(--d)}.chg{color:var(--warn);font-weight:800}.was{color:var(--d);font-weight:500;font-size:12.5px;margin-left:6px}\
 .ba{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:20px}\
 .bp{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px;border-radius:10px;background:var(--p);color:var(--t)!important;font-size:13.5px;font-weight:700;white-space:nowrap}\
 .bp .i{width:15px;height:15px}.bp .i:last-child:not(:first-child){width:13px;height:13px}\
@@ -2315,6 +2339,8 @@ const RULES: &str = "\
 .bth{flex:none;width:40px;height:40px;border-radius:8px;overflow:hidden;box-sizing:border-box;background:var(--v);border:1px solid var(--l2)}\
 .bin{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:3px}.bin b{font-size:13.5px;line-height:17px;font-weight:700}.bin span{font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
 .bip{font-size:13.5px;font-weight:600}\
+.bth{display:grid;place-items:center}.bth .i{width:20px;height:20px;color:var(--d)}\
+.bit.nt li{gap:0}.bit.nt li::after{left:0}.bmore.nt{margin-left:0}\
 .bmore{margin:6px 0 18px 54px;color:var(--lk);font-size:13px;line-height:16px;font-weight:700}.bit:last-child{margin-bottom:24px}\
 .btr{box-sizing:border-box;margin:0 0 24px;padding:14px 18px 6px;background:var(--v);border:1px solid var(--l);border-radius:12px}\
 .bmore+.btr{margin-top:0}.bit+.btr{margin-top:6px}\
@@ -2349,14 +2375,13 @@ const RULES: &str = "\
 .bc{padding:15px 15px 15px 23px}.bc::before{left:9px;top:15px}\
 .bh{flex-wrap:wrap;margin-bottom:16px}.bw{flex:1 1 calc(100% - 66px)}.br{flex-basis:calc(100% - 66px);margin-left:66px;text-align:left}.bcode .bl{position:static}.bcode .num{padding-top:0}.btot{align-items:flex-start}\
 .bg{--n:1!important;grid-template-columns:1fr}.bds{grid-template-columns:1fr;row-gap:8px}.bds::before{display:none}.bnt{justify-self:center}\
-.rt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;row-gap:0}.rt .re{grid-row:1}.rt .re:first-child{grid-column:1}.rt .re.rr{grid-column:2}\
-.rm{grid-column:1 / -1;grid-row:2;padding-top:10px}.rt.s24 .rm,.rt.s26 .rm{padding-top:8px}\
+.rt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:10px;row-gap:0}.rt .re{display:grid;grid-template-rows:subgrid;grid-row:1 / span 3;align-content:start}.rt .re.rr{justify-items:end}.rt .re:first-child{grid-column:1}.rt .re.rr{grid-column:2}\
+.rm{grid-column:1 / -1;grid-row:4;padding-top:10px}.rt.s24 .rm,.rt.s26 .rm{padding-top:8px}\
 .rc{font-size:calc(var(--s) * .78);line-height:calc(var(--s) * .86)}\
 .bride{grid-template-columns:1fr;gap:14px;height:auto;padding-bottom:16px}.bstops{margin-top:10px}\
 .bdg{font-size:44px;line-height:56px;gap:20px}.bcb{height:auto;padding-bottom:12px}\
-.bfc{flex-basis:45%;padding-bottom:9px}.bnote{margin-left:0;flex-basis:100%}\
-.btr{padding-bottom:8px}.bsteps span{display:none}.bsteps{height:44px}\
-.bsteps b{white-space:normal;width:68px;text-align:center;line-height:13px}.bsteps li:first-child b{text-align:left}.bsteps li:last-child b{text-align:right}\
+.bfc{flex-basis:45%;padding-bottom:9px}.bfc:nth-child(odd)::before{display:none}.bnote{margin-left:0;flex-basis:100%}\
+.btr{padding-bottom:8px}.bsteps li:not(.now) b,.bsteps li:not(.now) span{display:none}\
 .bstops{height:auto;margin-top:6px}.bstops p{position:static;margin:0 0 12px}.bstops i{display:none}\
 }\
 @media print{.bcw{display:none}}\
@@ -2452,6 +2477,7 @@ mod tests {
         assert!(html.contains("href=\"mailrs:card/copy/482913\""));
         assert!(html.contains("Valid for 9 min") || html.contains("Valid for 8 min"));
         assert!(html.contains("Signed by alder-bank.example"));
+        assert!(html.contains(", in 9 min") || html.contains(", in 8 min"));
         assert!(
             html.contains("Alder Bank"),
             "the name stands beside the domain"

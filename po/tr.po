@@ -14097,7 +14097,7 @@ msgstr "{city} saati"
 msgid "{code} time"
 msgstr "{code} saati"
 
-#: client/src/render/cards.rs:534 client/src/render/cards.rs:1219
+#: client/src/render/cards.rs:534 client/src/render/cards.rs:1234
 msgid "Direct"
 msgstr "Aktarmasız"
 
@@ -14141,11 +14141,11 @@ msgstr "Çıkış"
 msgid "until {time}"
 msgstr "{time} saatine kadar"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1588
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1603
 msgid "Confirmation"
 msgstr "Onay"
 
-#: client/src/render/cards.rs:683 client/src/render/cards.rs:1588
+#: client/src/render/cards.rs:683 client/src/render/cards.rs:1603
 msgid "Copy confirmation number"
 msgstr "Onay numarasını kopyala"
 
@@ -14153,13 +14153,13 @@ msgstr "Onay numarasını kopyala"
 msgid "Room"
 msgstr "Oda"
 
-#: client/src/render/cards.rs:714 client/src/render/cards.rs:1468
-#: client/src/render/cards.rs:1610 client/src/render/cards.rs:1678
+#: client/src/render/cards.rs:714 client/src/render/cards.rs:1483
+#: client/src/render/cards.rs:1625 client/src/render/cards.rs:1693
 msgid "Directions"
 msgstr "Yol Tarifi"
 
-#: client/src/render/cards.rs:721 client/src/render/cards.rs:1385
-#: client/src/render/cards.rs:1474 client/src/render/cards.rs:1617
+#: client/src/render/cards.rs:721 client/src/render/cards.rs:1400
+#: client/src/render/cards.rs:1489 client/src/render/cards.rs:1632
 msgid "Manage Booking"
 msgstr "Rezervasyonu Yönet"
 
@@ -14168,12 +14168,12 @@ msgid "Trip"
 msgstr "Seyahat"
 
 #: client/src/render/cards.rs:760 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1531
+#: client/src/render/cards.rs:1546
 msgid "Booking"
 msgstr "Rezervasyon"
 
 #: client/src/render/cards.rs:762 client/src/render/cards.rs:862
-#: client/src/render/cards.rs:1531
+#: client/src/render/cards.rs:1546
 msgid "Copy booking code"
 msgstr "Rezervasyon kodunu kopyala"
 
@@ -14197,7 +14197,7 @@ msgstr "Terminal {terminal}"
 msgid "Gate {gate}"
 msgstr "Kapı {gate}"
 
-#: client/src/render/cards.rs:835 client/src/render/cards.rs:1304
+#: client/src/render/cards.rs:835 client/src/render/cards.rs:1319
 msgid "Seat {seat}"
 msgstr "Koltuk {seat}"
 
@@ -14209,7 +14209,7 @@ msgstr "Terminal"
 msgid "Gate"
 msgstr "Kapı"
 
-#: client/src/render/cards.rs:857 client/src/render/cards.rs:1363
+#: client/src/render/cards.rs:857 client/src/render/cards.rs:1378
 msgid "Seat"
 msgstr "Koltuk"
 
@@ -14253,309 +14253,309 @@ msgstr "Bugün, {time}"
 msgid "Placed {date}"
 msgstr "{date} tarihinde verildi"
 
-#: client/src/render/cards.rs:1118
+#: client/src/render/cards.rs:1132
 msgid "Qty {count}"
 msgstr "Adet {count}"
 
-#: client/src/render/cards.rs:1162
+#: client/src/render/cards.rs:1177
 msgid "Track Parcel"
 msgstr "Paketi Takip Et"
 
-#: client/src/render/cards.rs:1168
+#: client/src/render/cards.rs:1183
 msgid "View Order"
 msgstr "Siparişi Gör"
 
-#: client/src/render/cards.rs:1199
+#: client/src/render/cards.rs:1214
 msgid "Platform {platform}"
 msgstr "Peron {platform}"
 
-#: client/src/render/cards.rs:1282 client/src/render/cards.rs:1366
+#: client/src/render/cards.rs:1297 client/src/render/cards.rs:1381
 msgid "Copy ticket code"
 msgstr "Bilet kodunu kopyala"
 
-#: client/src/render/cards.rs:1295
+#: client/src/render/cards.rs:1310
 msgid "Leg {number}"
 msgstr "Etap {number}"
 
-#: client/src/render/cards.rs:1301
+#: client/src/render/cards.rs:1316
 msgid "Coach {coach}"
 msgstr "Vagon {coach}"
 
-#: client/src/render/cards.rs:1320
+#: client/src/render/cards.rs:1335
 msgid "Change at {station}"
 msgstr "{station} istasyonunda aktarma"
 
-#: client/src/render/cards.rs:1326
+#: client/src/render/cards.rs:1341
 msgid "platform {from} to {to}"
 msgstr "peron {from}, sonra {to}"
 
-#: client/src/render/cards.rs:1360
+#: client/src/render/cards.rs:1375
 msgid "Coach"
 msgstr "Vagon"
 
-#: client/src/render/cards.rs:1389
+#: client/src/render/cards.rs:1404
 msgid "Adds both trains"
 msgstr "Her iki treni de ekler"
 
-#: client/src/render/cards.rs:1432 client/src/render/cards.rs:1526
+#: client/src/render/cards.rs:1447 client/src/render/cards.rs:1541
 msgid "Pick-up"
 msgstr "Teslim alma"
 
-#: client/src/render/cards.rs:1435
+#: client/src/render/cards.rs:1450
 msgid "From {time}"
 msgstr "{time} itibarıyla"
 
-#: client/src/render/cards.rs:1445
+#: client/src/render/cards.rs:1460
 msgid "Drop-off"
 msgstr "İade"
 
-#: client/src/render/cards.rs:1448
+#: client/src/render/cards.rs:1463
 msgid "By {time}"
 msgstr "{time} saatine kadar"
 
-#: client/src/render/cards.rs:1454
+#: client/src/render/cards.rs:1469
 msgid "Copy reservation code"
 msgstr "Rezervasyon kodunu kopyala"
 
-#: client/src/render/cards.rs:1454
+#: client/src/render/cards.rs:1469
 msgid "Reservation"
 msgstr "Rezervasyon"
 
-#: client/src/render/cards.rs:1457
+#: client/src/render/cards.rs:1472
 msgid "Car"
 msgstr "Araç"
 
-#: client/src/render/cards.rs:1494
+#: client/src/render/cards.rs:1509
 msgid "Booked"
 msgstr "Rezerve edildi"
 
-#: client/src/render/cards.rs:1544
+#: client/src/render/cards.rs:1559
 msgid "The drop-off time is an estimate"
 msgstr "Varış saati yalnızca bir tahmindir"
 
-#: client/src/render/cards.rs:1572 client/src/render/cards.rs:1720
-#: client/src/render/cards.rs:2020
+#: client/src/render/cards.rs:1587 client/src/render/cards.rs:1735
+#: client/src/render/cards.rs:2038
 msgid "Time"
 msgstr "Saat"
 
-#: client/src/render/cards.rs:1576
+#: client/src/render/cards.rs:1591
 msgid "Party"
 msgstr "Kişi"
 
-#: client/src/render/cards.rs:1648 client/src/render/cards.rs:1686
+#: client/src/render/cards.rs:1663 client/src/render/cards.rs:1701
 msgid "Tickets"
 msgstr "Biletler"
 
-#: client/src/render/cards.rs:1657
+#: client/src/render/cards.rs:1672
 msgid "Section"
 msgstr "Bölüm"
 
-#: client/src/render/cards.rs:1660
+#: client/src/render/cards.rs:1675
 msgid "Row"
 msgstr "Sıra"
 
-#: client/src/render/cards.rs:1663
+#: client/src/render/cards.rs:1678
 msgid "Seats"
 msgstr "Koltuklar"
 
-#: client/src/render/cards.rs:1666
+#: client/src/render/cards.rs:1681
 msgid "Copy order number"
 msgstr "Sipariş numarasını kopyala"
 
-#: client/src/render/cards.rs:1721
+#: client/src/render/cards.rs:1736
 msgid "With"
 msgstr "Kiminle"
 
-#: client/src/render/cards.rs:1730
+#: client/src/render/cards.rs:1745
 msgid "Copy reference"
 msgstr "Referansı kopyala"
 
-#: client/src/render/cards.rs:1730
+#: client/src/render/cards.rs:1745
 msgid "Reference"
 msgstr "Referans"
 
-#: client/src/render/cards.rs:1752
+#: client/src/render/cards.rs:1767
 msgid "Due today"
 msgstr "Bugün son gün"
 
-#: client/src/render/cards.rs:1757
+#: client/src/render/cards.rs:1772
 msgid "Overdue"
 msgstr "Gecikmiş"
 
-#: client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:1777
 msgid "Invoice {number}"
 msgstr "Fatura {number}"
 
-#: client/src/render/cards.rs:1763 client/src/render/cards.rs:1797
+#: client/src/render/cards.rs:1778 client/src/render/cards.rs:1812
 msgid "Invoice"
 msgstr "Fatura"
 
-#: client/src/render/cards.rs:1774
+#: client/src/render/cards.rs:1789
 msgid "Paid."
 msgstr "Ödendi."
 
-#: client/src/render/cards.rs:1775
+#: client/src/render/cards.rs:1790
 msgid "Nothing left to do."
 msgstr "Yapılacak bir şey kalmadı."
 
-#: client/src/render/cards.rs:1779
+#: client/src/render/cards.rs:1794
 msgid "Amount"
 msgstr "Tutar"
 
-#: client/src/render/cards.rs:1786
+#: client/src/render/cards.rs:1801
 msgid "Paid by"
 msgstr "Ödeme tarihi"
 
-#: client/src/render/cards.rs:1788
+#: client/src/render/cards.rs:1803
 msgid "Due"
 msgstr "Son ödeme"
 
-#: client/src/render/cards.rs:1797
+#: client/src/render/cards.rs:1812
 msgid "Copy invoice number"
 msgstr "Fatura numarasını kopyala"
 
-#: client/src/render/cards.rs:1803
+#: client/src/render/cards.rs:1818
 msgid "Pay"
 msgstr "Öde"
 
-#: client/src/render/cards.rs:1848
+#: client/src/render/cards.rs:1863
 msgid "Subscription · Free trial"
 msgstr "Abonelik · Ücretsiz deneme"
 
-#: client/src/render/cards.rs:1859
+#: client/src/render/cards.rs:1874
 msgid "Cancel before {date}"
 msgstr "{date} tarihinden önce iptal edin"
 
-#: client/src/render/cards.rs:1860
+#: client/src/render/cards.rs:1875
 msgid "to avoid the first charge."
 msgstr "ilk ücretlendirmeden kaçınmak için."
 
-#: client/src/render/cards.rs:1867
+#: client/src/render/cards.rs:1882
 msgid "After the trial"
 msgstr "Denemeden sonra"
 
-#: client/src/render/cards.rs:1869
+#: client/src/render/cards.rs:1884
 msgid "Price"
 msgstr "Fiyat"
 
-#: client/src/render/cards.rs:1878
+#: client/src/render/cards.rs:1893
 msgid "Trial ends"
 msgstr "Deneme bitişi"
 
-#: client/src/render/cards.rs:1880
+#: client/src/render/cards.rs:1895
 msgid "Renews"
 msgstr "Yenilenme"
 
-#: client/src/render/cards.rs:1890
+#: client/src/render/cards.rs:1905
 msgid "Manage Subscription"
 msgstr "Aboneliği Yönet"
 
-#: client/src/render/cards.rs:1918 client/src/render/cards.rs:2074
+#: client/src/render/cards.rs:1933 client/src/render/cards.rs:2092
 msgid "Expired"
 msgstr "Süresi doldu"
 
-#: client/src/render/cards.rs:1922
+#: client/src/render/cards.rs:1937
 msgid "Valid for {minutes} min"
 msgstr "{minutes} dk geçerli"
 
-#: client/src/render/cards.rs:1942
+#: client/src/render/cards.rs:1957
 msgid "Expired at {time}."
 msgstr "{time} saatinde süresi doldu."
 
-#: client/src/render/cards.rs:1944
+#: client/src/render/cards.rs:1959
 msgid "Ask {service} for a new code."
 msgstr "{service} hizmetinden yeni bir kod isteyin."
 
-#: client/src/render/cards.rs:1956
+#: client/src/render/cards.rs:1971
 msgid "Expired at {time}"
 msgstr "{time} saatinde süresi doldu"
 
-#: client/src/render/cards.rs:1957
-msgid "Expires at {time}"
-msgstr "{time} saatinde sona erer"
+#: client/src/render/cards.rs:1973
+msgid "Expires at {time}, in {minutes} min"
+msgstr "{time} saatinde sona erer, {minutes} dk sonra"
 
-#: client/src/render/cards.rs:1964
+#: client/src/render/cards.rs:1982
 msgid "Your code"
 msgstr "Kodunuz"
 
-#: client/src/render/cards.rs:1976 client/src/render/cards.rs:2008
-#: client/src/render/cards.rs:2084
+#: client/src/render/cards.rs:1994 client/src/render/cards.rs:2026
+#: client/src/render/cards.rs:2102
 msgid "Signed by {domain}"
 msgstr "İmzalayan: {domain}"
 
-#: client/src/render/cards.rs:2010
+#: client/src/render/cards.rs:2028
 msgid "New device"
 msgstr "Yeni cihaz"
 
-#: client/src/render/cards.rs:2014
+#: client/src/render/cards.rs:2032
 msgid "Device"
 msgstr "Cihaz"
 
-#: client/src/render/cards.rs:2026
+#: client/src/render/cards.rs:2044
 msgid "Secure Account"
 msgstr "Hesabı Güvenceye Al"
 
-#: client/src/render/cards.rs:2033
+#: client/src/render/cards.rs:2051
 msgid "It Was Me"
 msgstr "Bendim"
 
-#: client/src/render/cards.rs:2042
+#: client/src/render/cards.rs:2060
 msgid "It Was Me hides this card."
 msgstr "Bendim bu kartı gizler."
 
-#: client/src/render/cards.rs:2050
+#: client/src/render/cards.rs:2068
 msgid "Reset your password"
 msgstr "Parolanızı sıfırlayın"
 
-#: client/src/render/cards.rs:2051
+#: client/src/render/cards.rs:2069
 msgid "Reset Password"
 msgstr "Parolayı Sıfırla"
 
-#: client/src/render/cards.rs:2055
+#: client/src/render/cards.rs:2073
 msgid "Confirm your address"
 msgstr "Adresinizi onaylayın"
 
-#: client/src/render/cards.rs:2056
+#: client/src/render/cards.rs:2074
 msgid "Confirm Address"
 msgstr "Adresi Onayla"
 
-#: client/src/render/cards.rs:2059
+#: client/src/render/cards.rs:2077
 msgid "Sign in with a link"
 msgstr "Bağlantıyla oturum aç"
 
-#: client/src/render/cards.rs:2075
+#: client/src/render/cards.rs:2093
 msgid "Link valid"
 msgstr "Bağlantı geçerli"
 
-#: client/src/render/cards.rs:2089
+#: client/src/render/cards.rs:2107
 msgid "Link stops working"
 msgstr "Bağlantı şu zamana kadar geçerli"
 
-#: client/src/render/cards.rs:2093
+#: client/src/render/cards.rs:2111
 msgid "Opens {domain}"
 msgstr "{domain} adresini açar"
 
-#: client/src/render/cards.rs:2094
+#: client/src/render/cards.rs:2112
 msgid "Ignore this mail if it was not you."
 msgstr "Siz değilseniz bu postayı yok sayın."
 
-#: client/src/render/cards.rs:2113
+#: client/src/render/cards.rs:2131
 msgid "Urgent"
 msgstr "Acil"
 
-#: client/src/render/cards.rs:2115
+#: client/src/render/cards.rs:2133
 msgid "Urgent mail."
 msgstr "Acil posta."
 
-#: client/src/render/cards.rs:2119
+#: client/src/render/cards.rs:2137
 msgid "Due by"
 msgstr "Son tarih"
 
-#: client/src/render/cards.rs:2128
+#: client/src/render/cards.rs:2146
 msgid "From today"
 msgstr "Bugünden itibaren"
 
-#: client/src/render/cards.rs:2180
+#: client/src/render/cards.rs:2198
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14563,7 +14563,7 @@ msgstr ""
 "Penguin Mail bunun {domain} alan adından geldiğini doğrulayamadı, bu yüzden "
 "kartta bağlantı yok."
 
-#: client/src/render/cards.rs:2200
+#: client/src/render/cards.rs:2218
 msgid "Cancelled, {card}"
 msgstr "İptal edildi, {card}"
 
@@ -15886,6 +15886,9 @@ msgstr "Gereksiz değil işaretle"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder} klasörüne taşı"
+
+#~ msgid "Expires at {time}"
+#~ msgstr "{time} saatinde sona erer"
 
 #~ msgid "Penguin Mail signs in to these with {account}'s password."
 #~ msgstr "Penguin Mail bunlarda {account} parolasıyla oturum açar."
