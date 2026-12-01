@@ -5826,23 +5826,23 @@ msgstr ""
 "OpenCode를 설치하거나, OPENAI_API_KEY 같은 API 키 변수를 설정한 다음 환경설정"
 "을 다시 여세요."
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "로그인하지 않았습니다. 터미널에서 {command}을(를) 실행한 다음 환경설정을 다"
 "시 여세요."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 외 {count}개"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "사용"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "{provider} 사용"
 

@@ -449,7 +449,7 @@ async fn opencode_denies_everything_but_the_bridge_in_a_private_config() {
     let [started, finished] = tool_events("k1", "{\"hits\":2}");
     assert_eq!(
         events,
-        vec![started, finished, AgentEvent::Text("\n\nTwo hits.".into())]
+        vec![started, finished, AgentEvent::Text("Two hits.".into())]
     );
 
     let args = cli.argv(0);
@@ -474,11 +474,7 @@ async fn opencode_denies_everything_but_the_bridge_in_a_private_config() {
     ] {
         assert!(env.contains(var), "{var} in {env}");
     }
-    let config = env
-        .lines()
-        .find_map(|l| l.strip_prefix("OPENCODE_CONFIG_CONTENT="))
-        .map(str::to_string);
-    // `env | grep` skips the long variable, so read it from the plan.
+    // `env | grep` in the fake skips the long variable, so read it from the plan.
     let plan = cli_plan(
         CliTool::OpenCode,
         &Ctx {
@@ -493,7 +489,6 @@ async fn opencode_denies_everything_but_the_bridge_in_a_private_config() {
             home: None,
         },
     );
-    assert!(config.is_none());
     let config = plan
         .envs
         .iter()

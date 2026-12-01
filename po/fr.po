@@ -6094,24 +6094,24 @@ msgstr ""
 "Grok, Copilot ou OpenCode, ou définissez une variable de clé d’API comme "
 "OPENAI_API_KEY, puis rouvrez les Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Non connecté. Exécutez {command} dans un terminal, puis rouvrez les "
 "Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} et {count} autre"
 msgstr[1] "{model} et {count} autres"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "Utiliser"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "Utiliser {provider}"
 

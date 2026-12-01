@@ -1820,7 +1820,13 @@ mod tests {
         assert!(text.contains("connection = \"opencode\""), "{text}");
         assert_eq!(Settings::load(&path), settings);
         assert_eq!(settings.ai.model_on(AiProvider::Codex), "gpt-6.2-sol");
-        assert_eq!(settings.ai.model_on(AiProvider::Api), "llama");
+        assert_eq!(
+            settings.ai.use_for(Feature::Bookings),
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "llama".into()
+            }
+        );
         // A name from an older file keeps its meaning.
         std::fs::write(
             &path,

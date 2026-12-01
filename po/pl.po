@@ -6060,25 +6060,25 @@ msgstr ""
 "Copilot lub OpenCode albo ustaw zmienną klucza API, taką jak OPENAI_API_KEY, "
 "a potem otwórz Preferencje ponownie."
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Nie zalogowano. Uruchom {command} w terminalu, a potem otwórz Preferencje "
 "ponownie."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} i jeszcze {count}"
 msgstr[1] "{model} i jeszcze {count}"
 msgstr[2] "{model} i jeszcze {count}"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "Użyj"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "Użyj {provider}"
 

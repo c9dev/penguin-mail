@@ -600,10 +600,10 @@ impl CliChat {
             .await
             .map_err(|e| io(&format!("could not run {}", self.command.display()), e))?;
         self.history.begin(json!({"role":"user","content":text}));
-        if let Some(mut stdin) = child.stdin.take() {
-            if let Some(body) = &plan.stdin {
-                let _ = stdin.write_all(body.as_bytes()).await;
-            }
+        if let Some(mut stdin) = child.stdin.take()
+            && let Some(body) = &plan.stdin
+        {
+            let _ = stdin.write_all(body.as_bytes()).await;
         }
         let stderr = child.stderr.take().map(|mut stderr| {
             tokio::spawn(async move {
@@ -1052,9 +1052,12 @@ fn strip_fence(reply: &str) -> &str {
         .map_or(reply, str::trim)
 }
 
+/// Reads a CLI's model list from what its list command printed.
+type ModelParser = fn(&str) -> Vec<Model>;
+
 /// The models a CLI says it can run. Copilot lists none.
 pub(crate) async fn list_models(tool: CliTool, command: &Path) -> Result<ModelList, AiError> {
-    let (args, parse): (&[&str], fn(&str) -> Vec<Model>) = match tool {
+    let (args, parse): (&[&str], ModelParser) = match tool {
         CliTool::Codex => (&["debug", "models"], codex_models),
         CliTool::Grok => (&["models"], grok_models),
         CliTool::OpenCode => (&["models"], opencode_models),

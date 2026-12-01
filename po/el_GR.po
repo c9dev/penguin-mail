@@ -6168,24 +6168,24 @@ msgstr ""
 "Code, το Codex, το Grok, το Copilot ή το OpenCode, ή ορίστε μια μεταβλητή "
 "κλειδιού API όπως η OPENAI_API_KEY και ανοίξτε ξανά τις Προτιμήσεις."
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Δεν έχει γίνει σύνδεση. Εκτελέστε {command} σε ένα τερματικό και ανοίξτε "
 "ξανά τις Προτιμήσεις."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} και {count} ακόμη"
 msgstr[1] "{model} και {count} ακόμη"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "Χρήση"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "Χρήση του {provider}"
 

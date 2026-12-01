@@ -6053,24 +6053,24 @@ msgstr ""
 "Copilot или OpenCode либо задайте переменную с ключом API, например "
 "OPENAI_API_KEY, и снова откройте настройки."
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1124
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Вход не выполнен. Выполните {command} в терминале и снова откройте настройки."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1131
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} и ещё {count}"
 msgstr[1] "{model} и ещё {count}"
 msgstr[2] "{model} и ещё {count}"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1143
 msgid "Use"
 msgstr "Использовать"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1148
 msgid "Use {provider}"
 msgstr "Использовать {provider}"
 
