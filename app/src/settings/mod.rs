@@ -1787,6 +1787,49 @@ mod tests {
     }
 
     #[test]
+    fn the_new_connections_survive_the_settings_file_and_old_ones_still_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        let mut settings = Settings::default();
+        settings.ai.set_use(
+            Feature::Assistant,
+            Use::Model {
+                connection: AiProvider::Codex,
+                model: "gpt-6.2-sol".into(),
+            },
+        );
+        settings.ai.api_provider = ApiProvider::Groq;
+        settings.ai.set_use(
+            Feature::Bookings,
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "llama".into(),
+            },
+        );
+        settings.ai.set_use(
+            Feature::Translation,
+            Use::Model {
+                connection: AiProvider::OpenCode,
+                model: "openai/gpt-5.6-luna".into(),
+            },
+        );
+        settings.save(&path).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("provider = \"codex\""), "{text}");
+        assert!(text.contains("api_provider = \"groq\""), "{text}");
+        assert!(text.contains("connection = \"opencode\""), "{text}");
+        assert_eq!(Settings::load(&path), settings);
+        assert_eq!(settings.ai.model_on(AiProvider::Codex), "gpt-6.2-sol");
+        assert_eq!(settings.ai.model_on(AiProvider::Api), "llama");
+        // A name from an older file keeps its meaning.
+        std::fs::write(&path, "[ai]\nprovider = \"claude-code\"\nclaude_model = \"sonnet\"\n").unwrap();
+        let ai = Settings::load(&path).ai;
+        assert_eq!(ai.provider, AiProvider::ClaudeCode);
+        assert_eq!(ai.api_provider, ApiProvider::OpenAi);
+        assert!(ai.cli_models.is_empty());
+    }
+
+    #[test]
     fn a_feature_with_its_own_model_survives_the_settings_file() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.toml");
@@ -1822,6 +1865,7 @@ mod tests {
             }
         }
         assert_eq!(Feature::ALL.len(), 4);
+        assert_eq!(AiProvider::ALL.len(), 9);
         for feature in Feature::ALL {
             assert!(!feature.label().is_empty());
             assert!(!feature.description().is_empty());

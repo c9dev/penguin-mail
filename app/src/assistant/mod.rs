@@ -179,12 +179,6 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
         | AiProvider::Copilot
         | AiProvider::OpenCode) => {
             let tool = cli.cli().expect("these connections are CLIs");
-            let command = mailrs_ai::find_program(tool.program()).ok_or_else(|| {
-                fill(
-                    &gettext("{tool} is not installed. Install it and sign in, then try again."),
-                    &[("tool", tool.name())],
-                )
-            })?;
             // OpenCode's default model is a free tier that runs out.
             if tool == mailrs_ai::CliTool::OpenCode && model.is_empty() {
                 return Err(fill(
@@ -192,6 +186,12 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
                     &[("provider", tool.name())],
                 ));
             }
+            let command = mailrs_ai::find_program(tool.program()).ok_or_else(|| {
+                fill(
+                    &gettext("{tool} is not installed. Install it and sign in, then try again."),
+                    &[("tool", tool.name())],
+                )
+            })?;
             Ok(ProviderConfig::Cli {
                 tool,
                 command,
@@ -559,6 +559,60 @@ mod tests {
     fn a_local_server_needs_a_model_name() {
         let problem = model_for(&local("  "), Feature::Assistant).expect_err("no model");
         assert!(problem.contains("local server"), "{problem}");
+    }
+
+    fn on_api(provider: ApiProvider, model: &str) -> AiSettings {
+        let mut ai = AiSettings {
+            provider: AiProvider::Api,
+            api_provider: provider,
+            ..AiSettings::default()
+        };
+        ai.api_models.insert(provider, model.into());
+        ai
+    }
+
+    #[test]
+    fn an_api_connection_uses_the_key_saved_for_its_provider() {
+        CACHE
+            .lock()
+            .unwrap()
+            .get_or_insert_with(HashMap::new)
+            .insert(ApiProvider::Mistral.key_name(), "saved-key".into());
+        assert_eq!(
+            model_for(&on_api(ApiProvider::Mistral, " mistral-large "), Feature::Assistant),
+            Ok(ProviderConfig::Api {
+                provider: ApiProvider::Mistral,
+                api_key: "saved-key".into(),
+                model: "mistral-large".into(),
+            })
+        );
+        // The same key is not another provider's.
+        let other = model_for(&on_api(ApiProvider::Fireworks, "m"), Feature::Assistant);
+        if ApiProvider::Fireworks.env_key().is_none() {
+            let problem = other.expect_err("no Fireworks key");
+            assert!(problem.contains("Fireworks"), "{problem}");
+        }
+    }
+
+    #[test]
+    fn an_api_connection_and_opencode_need_a_model_name() {
+        let problem = model_for(&on_api(ApiProvider::OpenAi, " "), Feature::Assistant)
+            .expect_err("no model");
+        assert!(problem.contains("OpenAI"), "{problem}");
+        let ai = AiSettings {
+            provider: AiProvider::OpenCode,
+            ..AiSettings::default()
+        };
+        let problem = model_for(&ai, Feature::Assistant).expect_err("no model");
+        assert!(problem.contains("OpenCode"), "{problem}");
+        assert!(!offers_summary(&ai));
+        assert!(!offers_summary(&on_api(ApiProvider::OpenAi, "")));
+        assert!(offers_summary(&on_api(ApiProvider::OpenAi, "gpt-6.2-sol")));
+        let codex = AiSettings {
+            provider: AiProvider::Codex,
+            ..AiSettings::default()
+        };
+        assert!(offers_summary(&codex), "Codex has a default model");
     }
 
     #[test]
