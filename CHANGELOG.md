@@ -5,6 +5,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+## 1.1.0 (2026-12-02)
+
 ### New
 
 - Use the assistant, translation and the other AI features with more providers. Grok, GitHub Copilot and OpenCode work through the login you already have on your computer, and each runs with only Penguin Mail's own mail tools, never a shell, your files or your other servers. The new API Key connection takes a key from OpenAI, xAI, Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together, Fireworks or Cerebras and keeps it in your credential store. Found on This Computer now lists the tools you have signed in to and the keys in your environment.
