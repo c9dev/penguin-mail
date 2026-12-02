@@ -1209,12 +1209,7 @@ pub(super) static MESSAGE_ACTIONS: &[(&str, MessageRun)] = &[
         win.copy_link_text(view, link, &gettext("Link copied"))
     }),
     ("link-copy-clean", |win, view, link| {
-        let clean = mailrs_client::trackers::strip(link);
-        win.copy_link_text(
-            view,
-            clean.as_deref().unwrap_or(link),
-            &gettext("Link copied without trackers"),
-        )
+        win.copy_link_text(view, link, &gettext("Link copied without trackers"))
     }),
     ("link-copy-address", |win, view, address| {
         win.copy_link_text(

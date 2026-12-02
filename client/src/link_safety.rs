@@ -43,9 +43,14 @@ pub fn inspect(href: &str, text: &str) -> Option<Link> {
     })
 }
 
-fn site_of(url: &Url) -> Option<&str> {
-    let host = url.host_str()?;
-    Some(psl::domain_str(host).unwrap_or(host).trim_end_matches('.'))
+pub(crate) fn site_of(url: &Url) -> Option<&str> {
+    match url.domain() {
+        Some(domain) => {
+            let domain = domain.trim_end_matches('.');
+            (!domain.is_empty()).then(|| psl::domain_str(domain).unwrap_or(domain))
+        }
+        None => url.host_str(),
+    }
 }
 
 fn displayed_url(text: &str) -> Option<Url> {
@@ -66,6 +71,11 @@ fn displayed_url(text: &str) -> Option<Url> {
             })
     })?;
     matches!(url.scheme(), "http" | "https").then_some(url)
+}
+
+/// Whether `text` holds any control or invisible formatting character.
+pub fn has_hidden(text: &str) -> bool {
+    text.chars().any(hidden)
 }
 
 fn hidden(c: char) -> bool {
@@ -204,6 +214,25 @@ mod tests {
                 .site,
             "ann@example.com"
         );
+    }
+
+    #[test]
+    fn ip_address_links_keep_their_full_host_as_site() {
+        assert_eq!(
+            inspect("http://192.168.0.1/status", "Status").unwrap().site,
+            "192.168.0.1"
+        );
+        assert_eq!(
+            inspect("http://[::1]:8080/status", "Status").unwrap().site,
+            "[::1]"
+        );
+        assert_eq!(
+            inspect("https://www.amazon.co.uk../dp/B0", "Shop")
+                .unwrap()
+                .site,
+            "amazon.co.uk"
+        );
+        assert!(inspect("https://.../x", "Dots").is_none());
     }
 
     #[test]
