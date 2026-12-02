@@ -114,15 +114,15 @@ mod tests {
         ]
     }
 
-    /// Gmail, an IMAP server with folders and no rules, and an account
-    /// that offers none of what the table asks.
+    /// Gmail, an Outlook account that keeps tags, and an account that
+    /// offers none of what the table asks.
     fn kinds() -> Vec<Offers> {
         vec![
             Offers::EVERYTHING,
             Offers {
                 categories: false,
-                rules: false,
-                tags: false,
+                focused: true,
+                tags: true,
                 ..Offers::EVERYTHING
             },
             Offers {
@@ -229,17 +229,17 @@ mod tests {
     #[test]
     fn tags_need_exactly_one_account_that_keeps_them() {
         let inbox = Mailbox::Unified(Standard::Inbox);
-        let keeps = Offers::EVERYTHING;
-        let lacks = Offers {
-            tags: false,
+        let keeps = Offers {
+            tags: true,
             ..Offers::EVERYTHING
         };
+        let lacks = Offers::EVERYTHING;
         let mut two = scene(Space::Mail, &inbox, keeps, false);
         two.reached = vec![(1, keeps), (2, keeps)];
         assert!(!on(&table(&two), "tag"));
-        let mut two_lacking = scene(Space::Mail, &inbox, keeps, false);
-        two_lacking.reached = vec![(1, keeps), (1, keeps)];
-        assert!(on(&table(&two_lacking), "tag"));
+        let mut twice_one = scene(Space::Mail, &inbox, keeps, false);
+        twice_one.reached = vec![(1, keeps), (1, keeps)];
+        assert!(on(&table(&twice_one), "tag"));
         let mut one = scene(Space::Mail, &inbox, lacks, false);
         one.reached = vec![(1, lacks)];
         assert!(!on(&table(&one), "tag"));
