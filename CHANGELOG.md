@@ -60,6 +60,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - The smart mailbox folder picker groups folders by account and searches only the accounts chosen for each folder.
 - The smart mailbox folder picker shows readable folder names in a wider list.
 - Customize Mailboxes separates sections into tabs and places available mailboxes beside editable, draggable Favorites.
+- The first download of an IMAP account is about eight times faster: 100,000 messages from a local server now take under two minutes instead of fourteen.
 - On IMAP accounts, the messages of a conversation opened for the first time load faster.
 - An IMAP account counts unread mail only in the folders it shows, which takes far fewer trips to a server with hundreds of folders.
 - An account with hundreds of folders uses far less memory: on one with 800 folders, about 230 MB less.
