@@ -1090,7 +1090,7 @@ msgstr "请在 [首选项] 中选择本地服务器的模型。"
 msgid "Add an Anthropic API key in Preferences."
 msgstr "请在 [首选项] 中添加 Anthropic API 密钥。"
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:185
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
 msgid "Choose a model for {provider} in Preferences."
 msgstr "请在首选项中为 {provider} 选择模型。"
 
@@ -1098,31 +1098,31 @@ msgstr "请在首选项中为 {provider} 选择模型。"
 msgid "Add a {provider} API key in Preferences."
 msgstr "请在首选项中添加 {provider} API 密钥。"
 
-#: app/src/assistant/mod.rs:191
+#: app/src/assistant/mod.rs:188
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "未安装 {tool}。请安装并登录，然后重试。"
 
-#: app/src/assistant/mod.rs:205
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "尚未安装 Claude Code。请安装并登录后重试。"
 
-#: app/src/assistant/mod.rs:281
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "生成此对话的摘要"
 
-#: app/src/assistant/mod.rs:282
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "解释此会话"
 
-#: app/src/assistant/mod.rs:315
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "请等待会话加载完成，然后重试。"
 
-#: app/src/assistant/mod.rs:340
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "此邮件的标头过大，无法分析。"
 
-#: app/src/assistant/mod.rs:350
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
@@ -3932,7 +3932,7 @@ msgstr "小于 {size}"
 msgid "Larger than {size}"
 msgstr "大于 {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "所有邮件"
 
@@ -4034,8 +4034,8 @@ msgstr "在此电脑上，Penguin Mail 打开时"
 msgid "On the server"
 msgstr "在服务器上"
 
-#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:546
-#: app/src/settings/mod.rs:1096 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "关闭"
@@ -4052,245 +4052,245 @@ msgstr "Anthropic API"
 msgid "Claude Subscription"
 msgstr "Claude 订阅"
 
-#: app/src/settings/mod.rs:302
+#: app/src/settings/mod.rs:301
 msgid "API Key"
 msgstr "API 密钥"
 
-#: app/src/settings/mod.rs:352 app/src/ui/window.rs:3958
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3958
 #: app/src/ui/window.rs:4056
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/settings/mod.rs:353 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "翻译"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:357
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "取消订阅"
 
-#: app/src/settings/mod.rs:358
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "读取预订"
 
-#: app/src/settings/mod.rs:364
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "回答问题并处理邮件"
 
-#: app/src/settings/mod.rs:365
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "依要求翻译邮件"
 
-#: app/src/settings/mod.rs:367
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "规则无法处理时，读取邮件简报的取消订阅页面"
 
-#: app/src/settings/mod.rs:370
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "为没有内置详情的预订邮件填写卡片"
 
-#: app/src/settings/mod.rs:408
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "与助手相同"
 
-#: app/src/settings/mod.rs:547
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "仅限 Claude 内置搜索"
 
-#: app/src/settings/mod.rs:548
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:549
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:550
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:785
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "富文本"
 
-#: app/src/settings/mod.rs:786
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:805 app/src/settings/mod.rs:827
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "自动"
 
-#: app/src/settings/mod.rs:806 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "星期一"
 
-#: app/src/settings/mod.rs:807 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "星期日"
 
-#: app/src/settings/mod.rs:828
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12 小时制（AM/PM）"
 
-#: app/src/settings/mod.rs:829
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24 小时制"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "打开时"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "2 秒后"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "仅在手动选择时"
 
-#: app/src/settings/mod.rs:885 app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "每次询问"
 
-#: app/src/settings/mod.rs:886
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "始终加载"
 
-#: app/src/settings/mod.rs:904
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "永不询问"
 
-#: app/src/settings/mod.rs:931
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "无预览"
 
-#: app/src/settings/mod.rs:932
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 行"
 
-#: app/src/settings/mod.rs:933
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 行"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:950 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "舒适"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "紧凑"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "在邮件旁边"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "整个窗口宽度"
 
-#: app/src/settings/mod.rs:1020
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "简短（80 个字符）"
 
-#: app/src/settings/mod.rs:1021
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "中等（140 个字符）"
 
-#: app/src/settings/mod.rs:1022
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "较长（280 个字符）"
 
-#: app/src/settings/mod.rs:1056
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "小"
 
-#: app/src/settings/mod.rs:1057
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "默认"
 
-#: app/src/settings/mod.rs:1058
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "大"
 
-#: app/src/settings/mod.rs:1059
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "更大"
 
-#: app/src/settings/mod.rs:1097
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: app/src/settings/mod.rs:1098
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: app/src/settings/mod.rs:1100
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "跟随系统"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "浅色"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "深色"
 
-#: app/src/settings/mod.rs:1155
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "每 {count} 秒"
 
-#: app/src/settings/mod.rs:1163
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "每 {count} 分钟"
 
-#: app/src/settings/mod.rs:1180
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 周"
 
-#: app/src/settings/mod.rs:1181
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 天"
 
-#: app/src/settings/mod.rs:1182
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 天"
 
-#: app/src/settings/mod.rs:1183
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 年"
 
-#: app/src/settings/mod.rs:1184
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 年"
 
-#: app/src/settings/mod.rs:1185
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 年"
 
-#: app/src/settings/mod.rs:1207
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4298,19 +4298,19 @@ msgstr ""
 "每封邮件都会保留在此电脑上。大型账号会占用大量磁盘空间和内存，较旧的邮件会在"
 "后台下载。"
 
-#: app/src/settings/mod.rs:1209
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "收件箱中的所有邮件也会保留，较旧的邮件仍可搜索"
 
-#: app/src/settings/mod.rs:1216
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1217
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1218
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -5210,27 +5210,27 @@ msgid "Manage in Preferences"
 msgstr "在首选项中管理"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:879
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "搜索模型"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:896
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "正在查找模型列表…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:820
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Claude Code 内置默认模型"
 
-#: app/src/ui/assistant/controls.rs:306 app/src/ui/assistant_prefs.rs:823
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
 msgid "{tool}'s own default"
 msgstr "{tool} 自身的默认值"
 
-#: app/src/ui/assistant/controls.rs:354
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "目前的模型"
 
-#: app/src/ui/assistant/controls.rs:405
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "找不到模型。"
 
@@ -5346,7 +5346,7 @@ msgstr "Bearer 令牌（可选）"
 msgid "Test the Server"
 msgstr "测试服务器"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:555
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "测试"
@@ -5476,11 +5476,11 @@ msgstr ""
 
 #: app/src/ui/assistant_prefs.rs:77
 msgid ""
-"With Codex, Grok, Copilot, OpenCode, or an API key, what a feature reads "
-"goes to the provider you choose."
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
 msgstr ""
-"使用 Codex、Grok、Copilot、OpenCode 或 API 密钥时，功能读取的内容会发送给你选"
-"择的提供商。"
+"使用 Grok、Copilot、OpenCode 或 API 密钥时，功能读取的内容会发送给你选择的提"
+"供商。"
 
 #: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
@@ -5510,11 +5510,11 @@ msgstr "已移除密钥"
 msgid "Saved in the keyring"
 msgstr "已保存至密钥环"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:509
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "已将密钥保存至密钥环"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:516
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "尚未保存密钥"
 
@@ -5631,86 +5631,82 @@ msgstr "未找到。请安装 {tool}，并运行 {command} 登录。"
 msgid "Uses your {tool} login through {path}"
 msgstr "通过 {path} 使用你的 {tool} 登录"
 
-#: app/src/ui/assistant_prefs.rs:491
-msgid "It uses more of your plan than other connections."
-msgstr "它比其他连接消耗更多套餐额度。"
-
-#: app/src/ui/assistant_prefs.rs:512
+#: app/src/ui/assistant_prefs.rs:504
 msgid "Using the key in {variable}"
 msgstr "正在使用 {variable} 中的密钥"
 
-#: app/src/ui/assistant_prefs.rs:523
+#: app/src/ui/assistant_prefs.rs:515
 msgid "{provider} API Key"
 msgstr "{provider} API 密钥"
 
-#: app/src/ui/assistant_prefs.rs:528
+#: app/src/ui/assistant_prefs.rs:520
 msgid "{provider} API Key (Saved)"
 msgstr "{provider} API 密钥（已保存）"
 
-#: app/src/ui/assistant_prefs.rs:559
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "测试连接"
 
-#: app/src/ui/assistant_prefs.rs:586 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "未响应：{reason}"
 
-#: app/src/ui/assistant_prefs.rs:657
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "连接"
 
-#: app/src/ui/assistant_prefs.rs:835
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "模型"
 
-#: app/src/ui/assistant_prefs.rs:854 app/src/ui/assistant_prefs.rs:858
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "可用的模型"
 
-#: app/src/ui/assistant_prefs.rs:1012
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "此服务商未列出模型。请在输入框中输入名称。"
 
-#: app/src/ui/assistant_prefs.rs:1047
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "别名"
 
-#: app/src/ui/assistant_prefs.rs:1089
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "在此电脑上找到"
 
-#: app/src/ui/assistant_prefs.rs:1093
+#: app/src/ui/assistant_prefs.rs:1085
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "正在查找本地服务器、编程代理工具和 API 密钥…"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "未找到"
 
-#: app/src/ui/assistant_prefs.rs:1112
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, install Claude Code, Codex, Grok, "
-"Copilot, or OpenCode, or set an API key variable such as OPENAI_API_KEY, "
-"then open Preferences again."
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
+"Preferences again."
 msgstr ""
-"请启动 LM Studio 服务器或 Ollama，安装 Claude Code、Codex、Grok、Copilot 或 "
+"请启动 LM Studio 服务器或 Ollama，安装 Claude Code、Grok、Copilot 或 "
 "OpenCode，或设置 OPENAI_API_KEY 之类的 API 密钥变量，然后重新打开首选项。"
 
-#: app/src/ui/assistant_prefs.rs:1124
+#: app/src/ui/assistant_prefs.rs:1116
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr "尚未登录。请在终端中运行 {command}，然后重新打开首选项。"
 
-#: app/src/ui/assistant_prefs.rs:1131
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 与其他 {count} 个模型"
 
-#: app/src/ui/assistant_prefs.rs:1143
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "使用"
 
-#: app/src/ui/assistant_prefs.rs:1148
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "使用 {provider}"
 
@@ -15409,6 +15405,9 @@ msgstr "标记为非垃圾邮件"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "它比其他连接消耗更多套餐额度。"
 
 #~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
 #~ msgstr "正在寻找 LM Studio、Ollama、Unsloth 和 Claude Code…"

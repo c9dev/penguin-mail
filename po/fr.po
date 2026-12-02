@@ -1198,7 +1198,7 @@ msgstr "Choisissez un modèle pour le serveur local dans les Préférences."
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Ajoutez une clé d’API Anthropic dans les Préférences."
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:185
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Choisissez un modèle pour {provider} dans les Préférences."
 
@@ -1206,34 +1206,34 @@ msgstr "Choisissez un modèle pour {provider} dans les Préférences."
 msgid "Add a {provider} API key in Preferences."
 msgstr "Ajoutez une clé d’API {provider} dans les Préférences."
 
-#: app/src/assistant/mod.rs:191
+#: app/src/assistant/mod.rs:188
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} n’est pas installé. Installez-le, connectez-vous, puis réessayez."
 
-#: app/src/assistant/mod.rs:205
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code n’est pas installé. Installez-le et connectez-vous, puis "
 "réessayez."
 
-#: app/src/assistant/mod.rs:281
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "Résumer cette conversation"
 
-#: app/src/assistant/mod.rs:282
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "Expliquer cette conversation"
 
-#: app/src/assistant/mod.rs:315
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Attendez la fin du chargement de la conversation, puis réessayez."
 
-#: app/src/assistant/mod.rs:340
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "Les en-têtes de ce message sont trop volumineux pour être analysés."
 
-#: app/src/assistant/mod.rs:350
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "Ouvrez d'abord une conversation."
 
@@ -4255,7 +4255,7 @@ msgstr "Plus petit que {size}"
 msgid "Larger than {size}"
 msgstr "Plus grand que {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "Tout le courrier"
 
@@ -4357,8 +4357,8 @@ msgstr "Sur cet ordinateur, tant que Penguin Mail est ouvert"
 msgid "On the server"
 msgstr "Sur le serveur"
 
-#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:546
-#: app/src/settings/mod.rs:1096 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "Désactivé"
@@ -4375,251 +4375,251 @@ msgstr "API Anthropic"
 msgid "Claude Subscription"
 msgstr "Abonnement Claude"
 
-#: app/src/settings/mod.rs:302
+#: app/src/settings/mod.rs:301
 msgid "API Key"
 msgstr "Clé d’API"
 
-#: app/src/settings/mod.rs:352 app/src/ui/window.rs:3958
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3958
 #: app/src/ui/window.rs:4056
 msgid "Assistant"
 msgstr "Assistant"
 
-#: app/src/settings/mod.rs:353 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "Traduction"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:357
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Désabonnement"
 
-#: app/src/settings/mod.rs:358
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "Lecture des réservations"
 
-#: app/src/settings/mod.rs:364
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "Répond aux questions et agit sur votre courrier"
 
-#: app/src/settings/mod.rs:365
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "Traduit un message à votre demande"
 
-#: app/src/settings/mod.rs:367
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr ""
 "Lit la page de désabonnement d’une lettre d’information quand les règles n’y "
 "arrivent pas"
 
-#: app/src/settings/mod.rs:370
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr ""
 "Remplit une carte pour les courriels de réservation qui n’ont pas de détails "
 "intégrés"
 
-#: app/src/settings/mod.rs:408
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "Comme l’assistant"
 
-#: app/src/settings/mod.rs:547
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "Celle de Claude uniquement"
 
-#: app/src/settings/mod.rs:548
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:549
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:550
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:785
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "Texte enrichi"
 
-#: app/src/settings/mod.rs:786
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:805 app/src/settings/mod.rs:827
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Automatique"
 
-#: app/src/settings/mod.rs:806 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "Lundi"
 
-#: app/src/settings/mod.rs:807 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "Dimanche"
 
-#: app/src/settings/mod.rs:828
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12 heures (AM/PM)"
 
-#: app/src/settings/mod.rs:829
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24 heures"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "À l’ouverture"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "Après 2 secondes"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "Seulement quand je le choisis"
 
-#: app/src/settings/mod.rs:885 app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "Demander à chaque fois"
 
-#: app/src/settings/mod.rs:886
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "Toujours charger"
 
-#: app/src/settings/mod.rs:904
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "Ne jamais demander"
 
-#: app/src/settings/mod.rs:931
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "Pas d’aperçu"
 
-#: app/src/settings/mod.rs:932
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 ligne"
 
-#: app/src/settings/mod.rs:933
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 lignes"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:950 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "Confortable"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "Compacte"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "À côté du message"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "Pleine largeur de la fenêtre"
 
-#: app/src/settings/mod.rs:1020
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "Court (80 caractères)"
 
-#: app/src/settings/mod.rs:1021
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "Moyen (140 caractères)"
 
-#: app/src/settings/mod.rs:1022
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "Long (280 caractères)"
 
-#: app/src/settings/mod.rs:1056
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "Petite"
 
-#: app/src/settings/mod.rs:1057
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "Par défaut"
 
-#: app/src/settings/mod.rs:1058
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "Grande"
 
-#: app/src/settings/mod.rs:1059
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "Plus grande"
 
-#: app/src/settings/mod.rs:1097
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 secondes"
 
-#: app/src/settings/mod.rs:1098
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 secondes"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 secondes"
 
-#: app/src/settings/mod.rs:1100
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 secondes"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "Suivre le système"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "Clair"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "Sombre"
 
-#: app/src/settings/mod.rs:1155
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Chaque seconde"
 msgstr[1] "Toutes les {count} secondes"
 
-#: app/src/settings/mod.rs:1163
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Chaque minute"
 msgstr[1] "Toutes les {count} minutes"
 
-#: app/src/settings/mod.rs:1180
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 semaines"
 
-#: app/src/settings/mod.rs:1181
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 jours"
 
-#: app/src/settings/mod.rs:1182
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 jours"
 
-#: app/src/settings/mod.rs:1183
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 an"
 
-#: app/src/settings/mod.rs:1184
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 ans"
 
-#: app/src/settings/mod.rs:1185
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 ans"
 
-#: app/src/settings/mod.rs:1207
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4628,21 +4628,21 @@ msgstr ""
 "d’espace disque et de mémoire, et son courrier plus ancien se télécharge en "
 "arrière-plan."
 
-#: app/src/settings/mod.rs:1209
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Tout ce qui est dans votre boîte de réception reste aussi, et le courrier "
 "plus ancien reste consultable par la recherche"
 
-#: app/src/settings/mod.rs:1216
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 Mo"
 
-#: app/src/settings/mod.rs:1217
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 Go"
 
-#: app/src/settings/mod.rs:1218
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 Go"
 
@@ -5581,27 +5581,27 @@ msgid "Manage in Preferences"
 msgstr "Gérer dans les Préférences"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:879
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "Rechercher des modèles"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:896
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "Demande de la liste des modèles…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:820
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Valeur par défaut de Claude Code"
 
-#: app/src/ui/assistant/controls.rs:306 app/src/ui/assistant_prefs.rs:823
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
 msgid "{tool}'s own default"
 msgstr "Valeur par défaut de {tool}"
 
-#: app/src/ui/assistant/controls.rs:354
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "Modèle actuel"
 
-#: app/src/ui/assistant/controls.rs:405
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "Aucun modèle trouvé."
 
@@ -5721,7 +5721,7 @@ msgstr "Jeton porteur (facultatif)"
 msgid "Test the Server"
 msgstr "Tester le serveur"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:555
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Tester"
@@ -5859,11 +5859,11 @@ msgstr ""
 
 #: app/src/ui/assistant_prefs.rs:77
 msgid ""
-"With Codex, Grok, Copilot, OpenCode, or an API key, what a feature reads "
-"goes to the provider you choose."
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
 msgstr ""
-"Avec Codex, Grok, Copilot, OpenCode ou une clé d’API, ce qu’une fonction lit "
-"est envoyé au fournisseur que vous choisissez."
+"Avec Grok, Copilot, OpenCode ou une clé d’API, ce qu’une fonction lit est "
+"envoyé au fournisseur que vous choisissez."
 
 #: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
@@ -5895,11 +5895,11 @@ msgstr "Clé supprimée"
 msgid "Saved in the keyring"
 msgstr "Enregistrée dans le trousseau"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:509
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "Clé enregistrée dans le trousseau"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:516
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "Aucune clé enregistrée"
 
@@ -6028,91 +6028,87 @@ msgstr ""
 msgid "Uses your {tool} login through {path}"
 msgstr "Utilise votre connexion à {tool} via {path}"
 
-#: app/src/ui/assistant_prefs.rs:491
-msgid "It uses more of your plan than other connections."
-msgstr "Il consomme davantage de votre forfait que les autres connexions."
-
-#: app/src/ui/assistant_prefs.rs:512
+#: app/src/ui/assistant_prefs.rs:504
 msgid "Using the key in {variable}"
 msgstr "Utilisation de la clé de {variable}"
 
-#: app/src/ui/assistant_prefs.rs:523
+#: app/src/ui/assistant_prefs.rs:515
 msgid "{provider} API Key"
 msgstr "Clé d’API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:528
+#: app/src/ui/assistant_prefs.rs:520
 msgid "{provider} API Key (Saved)"
 msgstr "Clé d’API {provider} (enregistrée)"
 
-#: app/src/ui/assistant_prefs.rs:559
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "Tester la connexion"
 
-#: app/src/ui/assistant_prefs.rs:586 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Aucune réponse : {reason}"
 
-#: app/src/ui/assistant_prefs.rs:657
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "Connexion"
 
-#: app/src/ui/assistant_prefs.rs:835
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "Modèle"
 
-#: app/src/ui/assistant_prefs.rs:854 app/src/ui/assistant_prefs.rs:858
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "Modèles disponibles"
 
-#: app/src/ui/assistant_prefs.rs:1012
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Ce fournisseur ne liste aucun modèle. Saisissez plutôt un nom dans le champ."
 
-#: app/src/ui/assistant_prefs.rs:1047
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "alias"
 
-#: app/src/ui/assistant_prefs.rs:1089
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "Trouvés sur cet ordinateur"
 
-#: app/src/ui/assistant_prefs.rs:1093
+#: app/src/ui/assistant_prefs.rs:1085
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Recherche de serveurs locaux, d’outils de codage et de clés d’API…"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "Rien trouvé"
 
-#: app/src/ui/assistant_prefs.rs:1112
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, install Claude Code, Codex, Grok, "
-"Copilot, or OpenCode, or set an API key variable such as OPENAI_API_KEY, "
-"then open Preferences again."
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
+"Preferences again."
 msgstr ""
-"Démarrez le serveur de LM Studio ou Ollama, installez Claude Code, Codex, "
-"Grok, Copilot ou OpenCode, ou définissez une variable de clé d’API comme "
+"Démarrez le serveur de LM Studio ou Ollama, installez Claude Code, Grok, "
+"Copilot ou OpenCode, ou définissez une variable de clé d’API comme "
 "OPENAI_API_KEY, puis rouvrez les Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1124
+#: app/src/ui/assistant_prefs.rs:1116
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Non connecté. Exécutez {command} dans un terminal, puis rouvrez les "
 "Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1131
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} et {count} autre"
 msgstr[1] "{model} et {count} autres"
 
-#: app/src/ui/assistant_prefs.rs:1143
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "Utiliser"
 
-#: app/src/ui/assistant_prefs.rs:1148
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "Utiliser {provider}"
 
@@ -16316,6 +16312,9 @@ msgstr "Marquer comme non indésirable"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Déplacer vers {folder}"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "Il consomme davantage de votre forfait que les autres connexions."
 
 #~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
 #~ msgstr "Recherche de LM Studio, Ollama, Unsloth et Claude Code…"

@@ -1135,7 +1135,7 @@ msgstr "Chọn mô hình cho máy chủ cục bộ trong Tùy chọn."
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Thêm khóa API Anthropic trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:185
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Chọn một mô hình cho {provider} trong Tùy chọn."
 
@@ -1143,31 +1143,31 @@ msgstr "Chọn một mô hình cho {provider} trong Tùy chọn."
 msgid "Add a {provider} API key in Preferences."
 msgstr "Thêm khóa API {provider} trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:191
+#: app/src/assistant/mod.rs:188
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} chưa được cài đặt. Hãy cài đặt, đăng nhập rồi thử lại."
 
-#: app/src/assistant/mod.rs:205
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Chưa cài Claude Code. Hãy cài đặt và đăng nhập, rồi thử lại."
 
-#: app/src/assistant/mod.rs:281
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "Tóm tắt cuộc hội thoại này"
 
-#: app/src/assistant/mod.rs:282
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "Giải thích cuộc hội thoại này"
 
-#: app/src/assistant/mod.rs:315
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Chờ cuộc hội thoại tải xong rồi thử lại."
 
-#: app/src/assistant/mod.rs:340
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "Tiêu đề của thư này quá lớn để phân tích."
 
-#: app/src/assistant/mod.rs:350
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "Hãy mở một cuộc hội thoại trước."
 
@@ -4049,7 +4049,7 @@ msgstr "Nhỏ hơn {size}"
 msgid "Larger than {size}"
 msgstr "Lớn hơn {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "Mọi thư"
 
@@ -4151,8 +4151,8 @@ msgstr "Trên máy tính này, khi Penguin Mail mở"
 msgid "On the server"
 msgstr "Trên máy chủ"
 
-#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:546
-#: app/src/settings/mod.rs:1096 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "Tắt"
@@ -4169,245 +4169,245 @@ msgstr "API Anthropic"
 msgid "Claude Subscription"
 msgstr "Gói đăng ký Claude"
 
-#: app/src/settings/mod.rs:302
+#: app/src/settings/mod.rs:301
 msgid "API Key"
 msgstr "Khóa API"
 
-#: app/src/settings/mod.rs:352 app/src/ui/window.rs:3958
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3958
 #: app/src/ui/window.rs:4056
 msgid "Assistant"
 msgstr "Trợ lý"
 
-#: app/src/settings/mod.rs:353 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "Dịch"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:357
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Hủy đăng ký"
 
-#: app/src/settings/mod.rs:358
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "Đọc đặt chỗ"
 
-#: app/src/settings/mod.rs:364
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "Trả lời câu hỏi và thao tác với thư"
 
-#: app/src/settings/mod.rs:365
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "Dịch thư khi bạn yêu cầu"
 
-#: app/src/settings/mod.rs:367
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "Đọc trang hủy đăng ký bản tin khi các quy tắc không xử lý được"
 
-#: app/src/settings/mod.rs:370
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "Điền thẻ cho thư đặt chỗ không có chi tiết tích hợp sẵn"
 
-#: app/src/settings/mod.rs:408
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "Giống trợ lý"
 
-#: app/src/settings/mod.rs:547
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "Chỉ dùng công cụ của Claude"
 
-#: app/src/settings/mod.rs:548
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:549
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:550
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:785
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "Văn bản có định dạng"
 
-#: app/src/settings/mod.rs:786
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:805 app/src/settings/mod.rs:827
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Tự động"
 
-#: app/src/settings/mod.rs:806 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "Thứ Hai"
 
-#: app/src/settings/mod.rs:807 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "Chủ nhật"
 
-#: app/src/settings/mod.rs:828
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12 giờ (AM/PM)"
 
-#: app/src/settings/mod.rs:829
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24 giờ"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "Khi mở"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "Sau 2 giây"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "Chỉ khi tôi chọn"
 
-#: app/src/settings/mod.rs:885 app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "Hỏi mỗi lần"
 
-#: app/src/settings/mod.rs:886
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "Luôn tải"
 
-#: app/src/settings/mod.rs:904
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "Không bao giờ hỏi"
 
-#: app/src/settings/mod.rs:931
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "Không xem trước"
 
-#: app/src/settings/mod.rs:932
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 dòng"
 
-#: app/src/settings/mod.rs:933
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 dòng"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:950 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "Thoải mái"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "Gọn"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "Bên cạnh thư"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "Toàn bộ chiều rộng cửa sổ"
 
-#: app/src/settings/mod.rs:1020
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "Ngắn (80 ký tự)"
 
-#: app/src/settings/mod.rs:1021
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "Vừa (140 ký tự)"
 
-#: app/src/settings/mod.rs:1022
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "Dài (280 ký tự)"
 
-#: app/src/settings/mod.rs:1056
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "Nhỏ"
 
-#: app/src/settings/mod.rs:1057
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "Mặc định"
 
-#: app/src/settings/mod.rs:1058
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "Lớn"
 
-#: app/src/settings/mod.rs:1059
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "Lớn hơn"
 
-#: app/src/settings/mod.rs:1097
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 giây"
 
-#: app/src/settings/mod.rs:1098
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 giây"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 giây"
 
-#: app/src/settings/mod.rs:1100
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 giây"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "Theo hệ thống"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "Sáng"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "Tối"
 
-#: app/src/settings/mod.rs:1155
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Mỗi {count} giây"
 
-#: app/src/settings/mod.rs:1163
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Mỗi {count} phút"
 
-#: app/src/settings/mod.rs:1180
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 tuần"
 
-#: app/src/settings/mod.rs:1181
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 ngày"
 
-#: app/src/settings/mod.rs:1182
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 ngày"
 
-#: app/src/settings/mod.rs:1183
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 năm"
 
-#: app/src/settings/mod.rs:1184
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 năm"
 
-#: app/src/settings/mod.rs:1185
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 năm"
 
-#: app/src/settings/mod.rs:1207
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4415,20 +4415,20 @@ msgstr ""
 "Mọi thư được giữ trên máy tính này. Tài khoản lớn dùng nhiều dung lượng ổ "
 "đĩa và bộ nhớ; thư cũ được tải trong nền."
 
-#: app/src/settings/mod.rs:1209
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr ""
 "Mọi thư trong hộp thư đến cũng được giữ lại và thư cũ vẫn tìm kiếm được"
 
-#: app/src/settings/mod.rs:1216
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1217
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1218
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -5343,27 +5343,27 @@ msgid "Manage in Preferences"
 msgstr "Quản lý trong Tùy chọn"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:879
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "Tìm mô hình"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:896
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "Đang yêu cầu danh sách mô hình…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:820
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Mặc định của Claude Code"
 
-#: app/src/ui/assistant/controls.rs:306 app/src/ui/assistant_prefs.rs:823
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
 msgid "{tool}'s own default"
 msgstr "Mặc định của {tool}"
 
-#: app/src/ui/assistant/controls.rs:354
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "Mô hình hiện tại"
 
-#: app/src/ui/assistant/controls.rs:405
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "Không tìm thấy mô hình."
 
@@ -5479,7 +5479,7 @@ msgstr "Mã thông báo Bearer (không bắt buộc)"
 msgid "Test the Server"
 msgstr "Thử máy chủ"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:555
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Thử"
@@ -5614,11 +5614,11 @@ msgstr ""
 
 #: app/src/ui/assistant_prefs.rs:77
 msgid ""
-"With Codex, Grok, Copilot, OpenCode, or an API key, what a feature reads "
-"goes to the provider you choose."
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
 msgstr ""
-"Với Codex, Grok, Copilot, OpenCode hoặc khóa API, nội dung mà một tính năng "
-"đọc sẽ được gửi đến nhà cung cấp bạn chọn."
+"Với Grok, Copilot, OpenCode hoặc khóa API, nội dung mà một tính năng đọc sẽ "
+"được gửi đến nhà cung cấp bạn chọn."
 
 #: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
@@ -5649,11 +5649,11 @@ msgstr "Đã xóa khóa"
 msgid "Saved in the keyring"
 msgstr "Đã lưu trong kho khóa"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:509
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "Đã lưu khóa trong kho khóa"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:516
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "Chưa lưu khóa"
 
@@ -5778,87 +5778,83 @@ msgstr ""
 msgid "Uses your {tool} login through {path}"
 msgstr "Dùng thông tin đăng nhập {tool} của bạn qua {path}"
 
-#: app/src/ui/assistant_prefs.rs:491
-msgid "It uses more of your plan than other connections."
-msgstr "Kết nối này dùng nhiều gói của bạn hơn các kết nối khác."
-
-#: app/src/ui/assistant_prefs.rs:512
+#: app/src/ui/assistant_prefs.rs:504
 msgid "Using the key in {variable}"
 msgstr "Đang dùng khóa trong {variable}"
 
-#: app/src/ui/assistant_prefs.rs:523
+#: app/src/ui/assistant_prefs.rs:515
 msgid "{provider} API Key"
 msgstr "Khóa API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:528
+#: app/src/ui/assistant_prefs.rs:520
 msgid "{provider} API Key (Saved)"
 msgstr "Khóa API {provider} (đã lưu)"
 
-#: app/src/ui/assistant_prefs.rs:559
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "Thử kết nối"
 
-#: app/src/ui/assistant_prefs.rs:586 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Không có phản hồi: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:657
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "Kết nối"
 
-#: app/src/ui/assistant_prefs.rs:835
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "Mô hình"
 
-#: app/src/ui/assistant_prefs.rs:854 app/src/ui/assistant_prefs.rs:858
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "Các mô hình có thể dùng"
 
-#: app/src/ui/assistant_prefs.rs:1012
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Nhà cung cấp này không liệt kê mô hình. Hãy nhập tên vào trường."
 
-#: app/src/ui/assistant_prefs.rs:1047
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "bí danh"
 
-#: app/src/ui/assistant_prefs.rs:1089
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "Tìm thấy trên máy tính này"
 
-#: app/src/ui/assistant_prefs.rs:1093
+#: app/src/ui/assistant_prefs.rs:1085
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Đang tìm máy chủ cục bộ, công cụ lập trình và khóa API…"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "Không tìm thấy"
 
-#: app/src/ui/assistant_prefs.rs:1112
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, install Claude Code, Codex, Grok, "
-"Copilot, or OpenCode, or set an API key variable such as OPENAI_API_KEY, "
-"then open Preferences again."
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
+"Preferences again."
 msgstr ""
-"Khởi động máy chủ LM Studio hoặc Ollama, cài đặt Claude Code, Codex, Grok, "
-"Copilot hoặc OpenCode, hoặc đặt một biến khóa API như OPENAI_API_KEY, rồi mở "
-"lại Tùy chọn."
+"Khởi động máy chủ LM Studio hoặc Ollama, cài đặt Claude Code, Grok, Copilot "
+"hoặc OpenCode, hoặc đặt một biến khóa API như OPENAI_API_KEY, rồi mở lại Tùy "
+"chọn."
 
-#: app/src/ui/assistant_prefs.rs:1124
+#: app/src/ui/assistant_prefs.rs:1116
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr "Chưa đăng nhập. Chạy {command} trong terminal, rồi mở lại Tùy chọn."
 
-#: app/src/ui/assistant_prefs.rs:1131
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} và {count} mô hình khác"
 
-#: app/src/ui/assistant_prefs.rs:1143
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "Dùng"
 
-#: app/src/ui/assistant_prefs.rs:1148
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "Dùng {provider}"
 
@@ -15757,6 +15753,9 @@ msgstr "Đánh dấu không phải thư rác"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Chuyển vào {folder}"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "Kết nối này dùng nhiều gói của bạn hơn các kết nối khác."
 
 #~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
 #~ msgstr "Đang tìm LM Studio, Ollama, Unsloth và Claude Code…"
