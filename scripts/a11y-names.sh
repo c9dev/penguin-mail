@@ -594,6 +594,11 @@ def walk_conversation(keys):
     # open; the invitation is the one worth reading, for its card.
     invitation = [row for row, name in rows() if "Offline editor design review" in name]
     others = [row for row, name in rows() if name] if not page_loaded() else []
+    if not any(clickable(row) for row in invitation):
+        print("The invitation's row is not on screen (%d found). Rows:" % len(invitation), file=sys.stderr)
+        for row, name in rows():
+            box = row.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+            print("  %r at %d,%d %dx%d" % (name[:50], box.x, box.y, box.width, box.height), file=sys.stderr)
     for row in invitation + others:
         spot = clickable(row)
         if spot is not None:
