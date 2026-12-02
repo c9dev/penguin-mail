@@ -2558,15 +2558,15 @@ msgstr ""
 "  ARCHIVO.ics    abre un archivo de calendario para añadir sus eventos a un "
 "calendario"
 
-#: app/src/main.rs:326
+#: app/src/main.rs:336
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opción desconocida {option}"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:604
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail no se ha podido iniciar"
 
-#: app/src/main.rs:593 app/src/ui/about.rs:192
+#: app/src/main.rs:609 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Informar de un problema"
 

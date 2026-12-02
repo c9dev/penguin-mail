@@ -2222,15 +2222,15 @@ msgstr ""
 "  mailto:...     the same as --compose mailto:...\n"
 "  FILE.ics       open a calendar file, to add its events to a calendar"
 
-#: app/src/main.rs:326
+#: app/src/main.rs:336
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: unknown option {option}"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:604
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail Could Not Start"
 
-#: app/src/main.rs:593 app/src/ui/about.rs:192
+#: app/src/main.rs:609 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Report a Problem"
 

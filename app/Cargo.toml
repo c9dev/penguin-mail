@@ -69,6 +69,7 @@ url.workspace = true
 # WebKitGTK draws the conversation on Linux. It does not exist on macOS,
 # where WKWebView draws it instead; see src/web.
 [target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
 webkit.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
