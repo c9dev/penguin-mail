@@ -175,7 +175,7 @@ fn title_case(word: &str) -> String {
 
 /// The directory Claude Code runs in. It stays the same across turns, since
 /// Claude Code files sessions by working directory and `--resume` looks there.
-fn default_work_dir() -> PathBuf {
+pub(super) fn default_work_dir() -> PathBuf {
     let base = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)
         .filter(|p| p.is_dir())
@@ -577,7 +577,7 @@ fn final_result(message: &Value) -> Result<String, String> {
 
 /// The installed CLI's version, such as `2.1.278`, or an error saying why it
 /// did not answer. The CLI prints "2.1.278 (Claude Code)".
-async fn version_output(command: &Path) -> Result<String, AiError> {
+pub(super) async fn version_output(command: &Path) -> Result<String, AiError> {
     let mut run = cli_command(command);
     run.arg("--version")
         .stdin(Stdio::null())
@@ -635,7 +635,7 @@ pub(crate) async fn test(command: &Path) -> Result<String, AiError> {
 
 /// A `Command` that runs the Claude Code CLI. Windows batch shims
 /// (`.cmd`, `.bat`) only run inside `cmd.exe`.
-fn cli_command(path: &Path) -> Command {
+pub(super) fn cli_command(path: &Path) -> Command {
     #[allow(unused_mut)] // only Windows adds a creation flag
     let mut command = if is_batch(path) {
         let mut command = Command::new("cmd");
@@ -658,7 +658,9 @@ fn is_batch(path: &Path) -> bool {
 /// for writing somewhere ("Text file busy"). A process forked elsewhere in
 /// the app keeps such a handle until it starts its own program, so a CLI
 /// that was just installed or updated can refuse to start for a moment.
-async fn spawn_when_free(command: &mut Command) -> std::io::Result<tokio::process::Child> {
+pub(super) async fn spawn_when_free(
+    command: &mut Command,
+) -> std::io::Result<tokio::process::Child> {
     const TEXT_FILE_BUSY: i32 = 26;
     let mut tries = 0;
     loop {

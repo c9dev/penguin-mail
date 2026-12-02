@@ -282,7 +282,8 @@ order, and fills in the same card.
 Open Preferences (Ctrl+,) and go to the AI page. Models are chosen in two groups:
 
 - **Connections** holds each place a model can run: a local server, the
-  Anthropic API, and your Claude subscription. Set up each one once, with
+  Anthropic API, your Claude subscription, your login on Grok, GitHub
+  Copilot or OpenCode, and an API key from another provider. Set up each one once, with
   its address, key, or command, and test it there.
 - **Used For** has a row for each feature that sends words to a model: the
   assistant, translation, unsubscribing and reading bookings. Each row
@@ -345,6 +346,38 @@ The model field lists what your `claude` install offers: its own default,
 the aliases with the version each points at today, and the dated ids for
 pinning one. Penguin Mail reads that list from the catalog the CLI keeps,
 so it matches whatever version you have.
+
+### Grok, GitHub Copilot and OpenCode
+
+Each of these is a program you install and sign in to once (`grok login`,
+`copilot login`, `opencode auth login`). The Found list shows
+the ones it finds on your PATH, and says how to sign in to one that has no
+login yet. Penguin Mail never opens a login for you.
+
+Penguin Mail starts the program for each message, hands it the mail tools
+over MCP, and turns off everything else it can: the shell, file access, web
+fetch, and your own MCP servers, plugins and hooks. Nothing waits for an
+approval. The program keeps your login, and Penguin Mail never writes its
+settings. A turn is a new session, with the earlier turns handed over as
+text.
+
+- **Grok** runs with an empty home folder, so it ignores Claude Code's and
+  Cursor's setup, and keeps your login by path.
+- **GitHub Copilot** has no model list. Leave the model empty for its
+  default. It keeps its own record of each conversation in its own folder.
+- **OpenCode** needs a model name such as `openai/gpt-5.6-luna`; its default
+  is a free tier that runs out. Its mail tools can show up a step late.
+
+### An API key
+
+Choose **API Key**, pick the provider (OpenAI, xAI, Google Gemini, Mistral,
+OpenRouter, Groq, DeepSeek, Together, Fireworks or Cerebras), and paste its
+key. Each provider keeps its own key in the keyring. With no saved key,
+Penguin Mail reads the provider's usual variable, such as `OPENAI_API_KEY`,
+`XAI_API_KEY` or `GEMINI_API_KEY`. OpenAI goes through its Responses API;
+the others use the chat completions API. When one of these providers
+refuses the mail tools, the assistant shows its error and does not carry
+on without them, which a local server does.
 
 ## Web search
 
@@ -581,7 +614,8 @@ API keys live in the GNOME keyring, under the service `mailrs-ai`. The
 settings file never holds them.
 
 A local server keeps your mail on your computer. The Anthropic API and
-Claude Code send what a feature reads to Anthropic. Each feature sends to
+Claude Code send what a feature reads to Anthropic. The other connections
+send it to the provider behind each one, such as xAI for Grok. Each feature sends to
 the model chosen for it, so the assistant and translation can go to
 different places. The assistant reads only what a task needs, but that can
 be whole conversations. Translation sends the message you asked it to
