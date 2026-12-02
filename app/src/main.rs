@@ -394,6 +394,12 @@ fn main() -> glib::ExitCode {
     gio_app.connect_startup(move |gio_app| {
         gio::resources_register_include!("penguin-mail.gresource")
             .expect("the resources are built into the binary");
+        #[cfg(all(target_os = "linux", target_env = "gnu"))]
+        glib::timeout_add_seconds_local(30, || {
+            // SAFETY: malloc_trim only hands free pages back to the system.
+            unsafe { libc::malloc_trim(0) };
+            glib::ControlFlow::Continue
+        });
         #[cfg(feature = "packaging-appimage")]
         if let sandbox @ (appimage::Sandbox::Missing | appimage::Sandbox::Blocked { .. }) =
             appimage::sandbox()
