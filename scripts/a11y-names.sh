@@ -581,15 +581,20 @@ def walk_conversation(keys):
         return None
 
     # The menu walk scrolled the lists down, which can leave the
-    # invitation's row above the fold.
-    for app in penguins()[0]:
-        for scrolled in nodes(app):
-            if scrolled.get_role_name() == "scroll pane":
-                box = scrolled.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
-                if box.width > 0 and box.height > 0:
-                    for _ in range(4):
+    # invitation's row above the fold, where the list has not made it yet.
+    def invitation_on_screen():
+        return any(clickable(row) for row, name in rows() if "Offline editor design review" in name)
+
+    for _ in range(12):
+        if invitation_on_screen():
+            break
+        for app in penguins()[0]:
+            for scrolled in nodes(app):
+                if scrolled.get_role_name() == "scroll pane":
+                    box = scrolled.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+                    if box.width > 0 and box.height > 0:
                         keys.scroll_up(box.x + box.width // 2, box.y + box.height // 2)
-    time.sleep(0.5)
+        time.sleep(0.5)
     # The menu walk's right clicks may have left some other conversation
     # open; the invitation is the one worth reading, for its card.
     invitation = [row for row, name in rows() if "Offline editor design review" in name]
