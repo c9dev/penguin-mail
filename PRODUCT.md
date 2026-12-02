@@ -73,7 +73,6 @@ supported and checked.
 
 - Screenshots of the real app in `docs/screenshots/` (inbox, dark, categories, composer, assistant, flags, VIPs,
   selection, send later, rules, preferences, phone width, welcome, Hide My Email, automatic reply).
-- A demo video on YouTube (https://youtu.be/0PyJCsw1FSE) with its poster `docs/screenshots/tour.png`.
 - Approved mockups of the calendar and the refreshed mail screen in `docs/superpowers/specs/calendar-mockup/`.
 - No user counts, reviews, testimonials, press or benchmarks against other clients exist. Do not invent any.
 
