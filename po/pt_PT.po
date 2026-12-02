@@ -2544,15 +2544,15 @@ msgstr ""
 "  FICHEIRO.ics   abre um ficheiro de calendário, para adicionar os seus "
 "eventos a um calendário"
 
-#: app/src/main.rs:326
+#: app/src/main.rs:336
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: opção desconhecida {option}"
 
-#: app/src/main.rs:588
+#: app/src/main.rs:604
 msgid "Penguin Mail Could Not Start"
 msgstr "O Penguin Mail não conseguiu arrancar"
 
-#: app/src/main.rs:593 app/src/ui/about.rs:192
+#: app/src/main.rs:609 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Comunicar um problema"
 
