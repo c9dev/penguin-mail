@@ -1158,57 +1158,70 @@ msgstr "Penguin Mail {version} — последняя версия"
 msgid "Could not reach GitHub to check for updates"
 msgstr "Не удалось подключиться к GitHub для проверки обновлений"
 
-#: app/src/assistant/mod.rs:123
+#: app/src/assistant/mod.rs:126
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Ассистент выключен. Выберите модель в настройках."
 
-#: app/src/assistant/mod.rs:125
+#: app/src/assistant/mod.rs:128
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Для перевода не выбрана модель. Выберите её в настройках на странице «ИИ»."
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:131
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Для отписки не выбрана модель. Выберите её в настройках на странице «ИИ»."
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:134
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Для чтения бронирований не выбрана модель. Выберите её в настройках на "
 "странице «ИИ»."
 
-#: app/src/assistant/mod.rs:137
+#: app/src/assistant/mod.rs:140
 msgid "Choose a model for the local server in Preferences."
 msgstr "Выберите модель для локального сервера в настройках."
 
-#: app/src/assistant/mod.rs:149
+#: app/src/assistant/mod.rs:152
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Добавьте ключ API Anthropic в настройках."
 
-#: app/src/assistant/mod.rs:156
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+msgid "Choose a model for {provider} in Preferences."
+msgstr "Выберите модель для {provider} в настройках."
+
+#: app/src/assistant/mod.rs:167
+msgid "Add a {provider} API key in Preferences."
+msgstr "Добавьте ключ API {provider} в настройках."
+
+#: app/src/assistant/mod.rs:188
+msgid "{tool} is not installed. Install it and sign in, then try again."
+msgstr ""
+"{tool} не установлен. Установите его, войдите в аккаунт и повторите попытку."
+
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code не установлен. Установите его и войдите, затем повторите попытку."
 
-#: app/src/assistant/mod.rs:230
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "Кратко изложить эту цепочку"
 
-#: app/src/assistant/mod.rs:231
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "Объяснить эту переписку"
 
-#: app/src/assistant/mod.rs:264
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Дождитесь завершения загрузки переписки и повторите попытку."
 
-#: app/src/assistant/mod.rs:289
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "Заголовки этого сообщения слишком велики для анализа."
 
-#: app/src/assistant/mod.rs:299
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "Сначала откройте переписку."
 
@@ -2125,7 +2138,7 @@ msgstr ""
 "Выберите Brave Search или SearXNG, чтобы локальная модель могла искать в "
 "интернете."
 
-#: app/src/assistant/sources/web.rs:354
+#: app/src/assistant/sources/web.rs:356
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -2141,7 +2154,7 @@ msgstr ""
 "Сайт получит весь адрес, включая всё, что идёт после вопросительного знака. "
 "«Всегда разрешать» относится только к этому адресу."
 
-#: app/src/assistant/sources/web.rs:468
+#: app/src/assistant/sources/web.rs:470
 msgid "Keenable refused the API key."
 msgstr "Keenable отклонил ключ API."
 
@@ -4219,7 +4232,7 @@ msgstr "Меньше {size}"
 msgid "Larger than {size}"
 msgstr "Больше {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1122
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "Вся почта"
 
@@ -4321,264 +4334,268 @@ msgstr "На этом компьютере, пока открыт Penguin Mail"
 msgid "On the server"
 msgstr "На сервере"
 
-#: app/src/settings/mod.rs:280 app/src/settings/mod.rs:495
-#: app/src/settings/mod.rs:1032 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "Выключено"
 
-#: app/src/settings/mod.rs:281
+#: app/src/settings/mod.rs:295
 msgid "Local Server"
 msgstr "Локальный сервер"
 
-#: app/src/settings/mod.rs:282
+#: app/src/settings/mod.rs:296
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: app/src/settings/mod.rs:283
+#: app/src/settings/mod.rs:297
 msgid "Claude Subscription"
 msgstr "Подписка Claude"
 
-#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3958
+#: app/src/settings/mod.rs:301
+msgid "API Key"
+msgstr "Ключ API"
+
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3958
 #: app/src/ui/window.rs:4056
 msgid "Assistant"
 msgstr "Ассистент"
 
-#: app/src/settings/mod.rs:311 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "Перевод"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:315
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Отписка"
 
-#: app/src/settings/mod.rs:316
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "Чтение бронирований"
 
-#: app/src/settings/mod.rs:322
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "Отвечает на вопросы и работает с вашей почтой"
 
-#: app/src/settings/mod.rs:323
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "Переводит сообщение по вашему запросу"
 
-#: app/src/settings/mod.rs:325
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "Читает страницу отписки от рассылки, когда правила не справляются"
 
-#: app/src/settings/mod.rs:328
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr ""
 "Заполняет карточку для писем о бронировании, в которых нет встроенных данных"
 
-#: app/src/settings/mod.rs:366
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "Как у ассистента"
 
-#: app/src/settings/mod.rs:496
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "Только собственный поиск Claude"
 
-#: app/src/settings/mod.rs:497
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:498
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:499
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:721
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "Форматированный текст"
 
-#: app/src/settings/mod.rs:722
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:741 app/src/settings/mod.rs:763
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "Автоматически"
 
-#: app/src/settings/mod.rs:742 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "понедельник"
 
-#: app/src/settings/mod.rs:743 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "воскресенье"
 
-#: app/src/settings/mod.rs:764
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12-часовой (AM/PM)"
 
-#: app/src/settings/mod.rs:765
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24-часовой"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "При открытии"
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "Через 2 секунды"
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "Только по моему выбору"
 
-#: app/src/settings/mod.rs:821 app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "Спрашивать каждый раз"
 
-#: app/src/settings/mod.rs:822
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "Всегда загружать"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "Никогда не спрашивать"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "Без предпросмотра"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 строка"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 строки"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:886 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "Обычная"
 
-#: app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "Компактная"
 
-#: app/src/settings/mod.rs:928
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "Рядом с письмом"
 
-#: app/src/settings/mod.rs:929
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "Во всю ширину окна"
 
-#: app/src/settings/mod.rs:956
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "Короткий (80 символов)"
 
-#: app/src/settings/mod.rs:957
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "Средний (140 символов)"
 
-#: app/src/settings/mod.rs:958
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "Длинный (280 символов)"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "Мелкий"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "По умолчанию"
 
-#: app/src/settings/mod.rs:994
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "Крупный"
 
-#: app/src/settings/mod.rs:995
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "Очень крупный"
 
-#: app/src/settings/mod.rs:1033
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 секунд"
 
-#: app/src/settings/mod.rs:1034
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 секунд"
 
-#: app/src/settings/mod.rs:1035
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 секунд"
 
-#: app/src/settings/mod.rs:1036
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 секунд"
 
-#: app/src/settings/mod.rs:1053
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "Как в системе"
 
-#: app/src/settings/mod.rs:1054
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "Светлая"
 
-#: app/src/settings/mod.rs:1055
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "Тёмная"
 
-#: app/src/settings/mod.rs:1091
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "Каждую {count} секунду"
 msgstr[1] "Каждые {count} секунды"
 msgstr[2] "Каждые {count} секунд"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "Каждую {count} минуту"
 msgstr[1] "Каждые {count} минуты"
 msgstr[2] "Каждые {count} минут"
 
-#: app/src/settings/mod.rs:1116
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 недели"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 дней"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 дней"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 год"
 
-#: app/src/settings/mod.rs:1120
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 года"
 
-#: app/src/settings/mod.rs:1121
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 лет"
 
-#: app/src/settings/mod.rs:1143
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4586,19 +4603,19 @@ msgstr ""
 "Все сообщения хранятся на этом компьютере. Большая учётная запись занимает "
 "много места на диске и памяти, а старая почта загружается в фоновом режиме."
 
-#: app/src/settings/mod.rs:1145
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "Всё из папки «Входящие» тоже остаётся, а по старой почте можно искать"
 
-#: app/src/settings/mod.rs:1152
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 МБ"
 
-#: app/src/settings/mod.rs:1153
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 ГБ"
 
-#: app/src/settings/mod.rs:1154
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 ГБ"
 
@@ -4725,7 +4742,8 @@ msgstr "Китайский"
 msgid "English"
 msgstr "Английский"
 
-#: app/src/translation.rs:965
+#: app/src/translation.rs:965 app/src/translation.rs:981
+#: app/src/translation.rs:990
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Сообщение отправляется на {host}, его прочитает {model}."
 
@@ -5203,7 +5221,7 @@ msgstr "Оставьте имя пользователя пустым, чтоб�
 msgid "Use These Settings"
 msgstr "Использовать эти настройки"
 
-#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:78
+#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:85
 msgid "Server Address"
 msgstr "Адрес сервера"
 
@@ -5495,53 +5513,57 @@ msgstr "Результат"
 msgid "Input"
 msgstr "Входные данные"
 
-#: app/src/ui/assistant/controls.rs:74 app/src/ui/assistant/controls.rs:77
+#: app/src/ui/assistant/controls.rs:77 app/src/ui/assistant/controls.rs:80
 msgid "Tools"
 msgstr "Инструменты"
 
-#: app/src/ui/assistant/controls.rs:92 app/src/ui/assistant_mcp_prefs.rs:28
+#: app/src/ui/assistant/controls.rs:95 app/src/ui/assistant_mcp_prefs.rs:28
 msgid "MCP Servers"
 msgstr "Серверы MCP"
 
-#: app/src/ui/assistant/controls.rs:93
+#: app/src/ui/assistant/controls.rs:96
 msgid "Servers you added. The assistant asks before each call."
 msgstr "Добавленные вами серверы. Ассистент спрашивает перед каждым вызовом."
 
-#: app/src/ui/assistant/controls.rs:97 app/src/ui/assistant_skills_prefs.rs:18
+#: app/src/ui/assistant/controls.rs:100 app/src/ui/assistant_skills_prefs.rs:18
 msgid "Skills"
 msgstr "Навыки"
 
-#: app/src/ui/assistant/controls.rs:98
+#: app/src/ui/assistant/controls.rs:101
 msgid "Instruction folders. Each stays off until you turn it on."
 msgstr ""
 "Папки с инструкциями. Каждая остаётся выключенной, пока вы её не включите."
 
-#: app/src/ui/assistant/controls.rs:142
+#: app/src/ui/assistant/controls.rs:145
 msgid "Changes apply to your next question."
 msgstr "Изменения вступят в силу со следующего вопроса."
 
-#: app/src/ui/assistant/controls.rs:151 app/src/ui/assistant/controls.rs:203
+#: app/src/ui/assistant/controls.rs:154 app/src/ui/assistant/controls.rs:206
 msgid "Manage in Preferences"
 msgstr "Управлять в настройках"
 
-#: app/src/ui/assistant/controls.rs:179 app/src/ui/assistant/controls.rs:181
-#: app/src/ui/assistant_prefs.rs:698
+#: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "Поиск моделей"
 
-#: app/src/ui/assistant/controls.rs:230 app/src/ui/assistant_prefs.rs:715
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "Запрос списка моделей…"
 
-#: app/src/ui/assistant/controls.rs:292 app/src/ui/assistant_prefs.rs:646
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Модель Claude Code по умолчанию"
 
-#: app/src/ui/assistant/controls.rs:337
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
+msgid "{tool}'s own default"
+msgstr "Модель {tool} по умолчанию"
+
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "Текущая модель"
 
-#: app/src/ui/assistant/controls.rs:388
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "Модели не найдены."
 
@@ -5663,7 +5685,7 @@ msgstr "Токен Bearer (необязательно)"
 msgid "Test the Server"
 msgstr "Проверить сервер"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:406
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Проверить"
@@ -5787,7 +5809,7 @@ msgstr ""
 msgid "Connections"
 msgstr "Подключения"
 
-#: app/src/ui/assistant_prefs.rs:70
+#: app/src/ui/assistant_prefs.rs:72
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -5797,92 +5819,105 @@ msgstr ""
 "Локальные модели оставляют вашу почту на этом компьютере. С Anthropic или "
 "подпиской Claude то, что читает функция, отправляется в Anthropic."
 
-#: app/src/ui/assistant_prefs.rs:83
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
+msgstr ""
+"С Grok, Copilot, OpenCode или ключом API то, что читает функция, уходит "
+"выбранному вами поставщику."
+
+#: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
 msgstr "Ключ API (необязательно)"
 
-#: app/src/ui/assistant_prefs.rs:88
+#: app/src/ui/assistant_prefs.rs:95
 msgid "Anthropic API Key"
 msgstr "Ключ API Anthropic"
 
-#: app/src/ui/assistant_prefs.rs:111
+#: app/src/ui/assistant_prefs.rs:101
+msgid "Provider"
+msgstr "Поставщик"
+
+#: app/src/ui/assistant_prefs.rs:135
 msgid "Uses your Claude subscription through {path}"
 msgstr "Использует вашу подписку Claude через {path}"
 
-#: app/src/ui/assistant_prefs.rs:114
+#: app/src/ui/assistant_prefs.rs:138
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "Не найдено. Установите Claude Code и войдите, запустив claude один раз."
 
-#: app/src/ui/assistant_prefs.rs:142
+#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
 msgstr "Ключ удалён"
 
-#: app/src/ui/assistant_prefs.rs:144
+#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
 msgid "Saved in the keyring"
 msgstr "Сохранено в связке ключей"
 
-#: app/src/ui/assistant_prefs.rs:151
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "Ключ сохранён в связке ключей"
 
-#: app/src/ui/assistant_prefs.rs:153
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "Ключ не сохранён"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:202
 msgid "Anthropic API Key (Saved)"
 msgstr "Ключ API Anthropic (сохранён)"
 
-#: app/src/ui/assistant_prefs.rs:171
+#: app/src/ui/assistant_prefs.rs:206
 msgid "Used For"
 msgstr "Назначение"
 
-#: app/src/ui/assistant_prefs.rs:173
+#: app/src/ui/assistant_prefs.rs:208
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Каждая функция отправляет то, что читает, выбранной для неё модели."
 
-#: app/src/ui/assistant_prefs.rs:193
+#: app/src/ui/assistant_prefs.rs:281
 msgid "Reasoning"
 msgstr "Рассуждения"
 
-#: app/src/ui/assistant_prefs.rs:195
+#: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"Просить модели с поддержкой рассуждений думать перед ответом. Отключение "
-"этой функции может ускорить ответы. Claude Code использует собственные "
-"настройки."
+"Просит поддерживаемые модели подумать перед ответом. Если отключить, ответы "
+"могут стать быстрее. Claude Code и другие инструменты для программирования "
+"используют собственные настройки."
 
-#: app/src/ui/assistant_prefs.rs:201
+#: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
 msgstr "Чаты с ассистентом"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:294
 msgid "Email Translations"
 msgstr "Перевод писем"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/conversation.rs:790
+#: app/src/ui/assistant_prefs.rs:311 app/src/ui/conversation.rs:790
 #: app/src/ui/window/detached.rs:71
 msgid "Conversation"
 msgstr "Цепочка"
 
-#: app/src/ui/assistant_prefs.rs:226
+#: app/src/ui/assistant_prefs.rs:314
 msgid "Show Details Expanded"
 msgstr "Показывать подробности развёрнутыми"
 
-#: app/src/ui/assistant_prefs.rs:228
+#: app/src/ui/assistant_prefs.rs:316
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Раскрывать рассуждения модели и каждый запускаемый инструмент по мере "
 "появления"
 
-#: app/src/ui/assistant_prefs.rs:243 app/src/ui/assistant_prefs.rs:249
+#: app/src/ui/assistant_prefs.rs:331 app/src/ui/assistant_prefs.rs:337
 msgid "Model Requests per Answer"
 msgstr "Запросов к модели на ответ"
 
-#: app/src/ui/assistant_prefs.rs:245
+#: app/src/ui/assistant_prefs.rs:333
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -5890,11 +5925,11 @@ msgstr ""
 "Сколько раз за ход можно обратиться к модели, прежде чем помощник "
 "остановится. Каждый запуск инструмента считается одним запросом."
 
-#: app/src/ui/assistant_prefs.rs:274 app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:362 app/src/ui/assistant_prefs.rs:383
 msgid "AI Language"
 msgstr "Язык ИИ"
 
-#: app/src/ui/assistant_prefs.rs:276
+#: app/src/ui/assistant_prefs.rs:364
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -5903,19 +5938,19 @@ msgstr ""
 "Язык ответов ассистента, кратких изложений и переводов. Ответы на письма и "
 "черновики пишутся на языке переписки, если вы не попросите иначе."
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:369
 msgid "Same as Interface"
 msgstr "Как в интерфейсе"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:371
 msgid "Other…"
 msgstr "Другой…"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:388
 msgid "Language Name"
 msgstr "Название языка"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:417
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -5923,11 +5958,11 @@ msgstr ""
 "Введите название языка длиной до 80 символов, используя буквы, пробелы, "
 "дефисы, апострофы или скобки."
 
-#: app/src/ui/assistant_prefs.rs:347
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Always Allowed"
 msgstr "Всегда разрешённые"
 
-#: app/src/ui/assistant_prefs.rs:349
+#: app/src/ui/assistant_prefs.rs:437
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -5935,75 +5970,104 @@ msgstr ""
 "Инструменты из внешних источников, которые запускаются без запроса. Уберите "
 "инструмент, чтобы в следующий раз снова получить запрос."
 
-#: app/src/ui/assistant_prefs.rs:365
+#: app/src/ui/assistant_prefs.rs:453
 msgid "Ask Again"
 msgstr "Спрашивать снова"
 
-#: app/src/ui/assistant_prefs.rs:369
+#: app/src/ui/assistant_prefs.rs:457
 msgid "Ask again before {tool}"
 msgstr "Снова спрашивать перед {tool}"
 
-#: app/src/ui/assistant_prefs.rs:410
+#: app/src/ui/assistant_prefs.rs:479
+msgid "Not found. Install {tool} and sign in by running {command}."
+msgstr "Не найдено. Установите {tool} и войдите, выполнив {command}."
+
+#: app/src/ui/assistant_prefs.rs:484
+msgid "Uses your {tool} login through {path}"
+msgstr "Использует ваш вход в {tool} через {path}"
+
+#: app/src/ui/assistant_prefs.rs:504
+msgid "Using the key in {variable}"
+msgstr "Используется ключ из {variable}"
+
+#: app/src/ui/assistant_prefs.rs:515
+msgid "{provider} API Key"
+msgstr "Ключ API {provider}"
+
+#: app/src/ui/assistant_prefs.rs:520
+msgid "{provider} API Key (Saved)"
+msgstr "Ключ API {provider} (сохранён)"
+
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "Проверить подключение"
 
-#: app/src/ui/assistant_prefs.rs:437 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Нет ответа: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:500
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "Подключение"
 
-#: app/src/ui/assistant_prefs.rs:654
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "Модель"
 
-#: app/src/ui/assistant_prefs.rs:673 app/src/ui/assistant_prefs.rs:677
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "Доступные модели"
 
-#: app/src/ui/assistant_prefs.rs:831
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Этот поставщик не предоставляет список моделей. Введите название в поле."
 
-#: app/src/ui/assistant_prefs.rs:866
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "псевдоним"
 
-#: app/src/ui/assistant_prefs.rs:906
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "Найдено на этом компьютере"
 
-#: app/src/ui/assistant_prefs.rs:910
-msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
-msgstr "Поиск LM Studio, Ollama, Unsloth и Claude Code…"
+#: app/src/ui/assistant_prefs.rs:1085
+msgid "Looking for local servers, coding-agent tools, and API keys…"
+msgstr ""
+"Поиск локальных серверов, инструментов для программирования и ключей API…"
 
-#: app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "Ничего не найдено"
 
-#: app/src/ui/assistant_prefs.rs:928
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, or install Claude Code, then open "
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
 "Preferences again."
 msgstr ""
-"Запустите сервер LM Studio или Ollama либо установите Claude Code, затем "
-"снова откройте настройки."
+"Запустите сервер LM Studio или Ollama, установите Claude Code, Grok, Copilot "
+"или OpenCode либо задайте переменную с ключом API, например OPENAI_API_KEY, "
+"и снова откройте настройки."
 
-#: app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant_prefs.rs:1116
+msgid ""
+"Not signed in. Run {command} in a terminal, then open Preferences again."
+msgstr ""
+"Вход не выполнен. Выполните {command} в терминале и снова откройте настройки."
+
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} и ещё {count}"
 msgstr[1] "{model} и ещё {count}"
 msgstr[2] "{model} и ещё {count}"
 
-#: app/src/ui/assistant_prefs.rs:952
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "Использовать"
 
-#: app/src/ui/assistant_prefs.rs:957
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "Использовать {provider}"
 
@@ -6094,11 +6158,11 @@ msgstr "Поиск в интернете"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"Позволяет ассистенту искать в интернете и читать страницы. Claude ищет с "
-"помощью собственных инструментов Anthropic. Локальная модель ищет через "
+"Позволяет ассистенту искать в интернете и читать страницы. Claude ищет "
+"собственными инструментами Anthropic. Любая другая модель ищет через "
 "выбранную здесь поисковую систему, которая получает каждый запрос."
 
 #: app/src/ui/assistant_web_prefs.rs:29
@@ -16259,6 +16323,12 @@ msgstr "Отметить как не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Переместить в {folder}"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "Расходует больше вашего тарифа, чем другие подключения."
+
+#~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
+#~ msgstr "Поиск LM Studio, Ollama, Unsloth и Claude Code…"
 
 #~ msgid "Reported. The assistant will not read this mail again."
 #~ msgstr "Отправлено. Ассистент больше не будет читать это письмо."

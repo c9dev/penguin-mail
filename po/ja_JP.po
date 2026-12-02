@@ -1115,55 +1115,69 @@ msgstr "Penguin Mail {version} は最新です"
 msgid "Could not reach GitHub to check for updates"
 msgstr "更新の確認のために GitHub に接続できませんでした"
 
-#: app/src/assistant/mod.rs:123
+#: app/src/assistant/mod.rs:126
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "アシスタントは無効です。設定でモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:125
+#: app/src/assistant/mod.rs:128
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "翻訳用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:131
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "配信停止用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:134
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "予約の読み取り用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:137
+#: app/src/assistant/mod.rs:140
 msgid "Choose a model for the local server in Preferences."
 msgstr "設定でローカルサーバー用のモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:149
+#: app/src/assistant/mod.rs:152
 msgid "Add an Anthropic API key in Preferences."
 msgstr "設定で Anthropic API キーを追加してください。"
 
-#: app/src/assistant/mod.rs:156
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+msgid "Choose a model for {provider} in Preferences."
+msgstr "設定で {provider} のモデルを選んでください。"
+
+#: app/src/assistant/mod.rs:167
+msgid "Add a {provider} API key in Preferences."
+msgstr "設定で {provider} の API キーを追加してください。"
+
+#: app/src/assistant/mod.rs:188
+msgid "{tool} is not installed. Install it and sign in, then try again."
+msgstr ""
+"{tool} がインストールされていません。インストールしてサインインしてから、もう"
+"一度お試しください。"
+
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code がインストールされていません。インストールしてログインした後、再"
 "試行してください。"
 
-#: app/src/assistant/mod.rs:230
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "このスレッドを要約して"
 
-#: app/src/assistant/mod.rs:231
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "この会話を説明"
 
-#: app/src/assistant/mod.rs:264
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "会話の読み込みが完了してから、もう一度お試しください。"
 
-#: app/src/assistant/mod.rs:289
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "このメッセージのヘッダーは大きすぎるため解析できません。"
 
-#: app/src/assistant/mod.rs:299
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "先に会話を開いてください。"
 
@@ -2037,7 +2051,7 @@ msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr ""
 "ローカルモデルの検索に使う Brave Search または SearXNG を選んでください。"
 
-#: app/src/assistant/sources/web.rs:354
+#: app/src/assistant/sources/web.rs:356
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -2053,7 +2067,7 @@ msgstr ""
 "疑問符以降の部分も含め、アドレス全体をサイトに送信します。「常に許可」は、こ"
 "のアドレスだけに適用します。"
 
-#: app/src/assistant/sources/web.rs:468
+#: app/src/assistant/sources/web.rs:470
 msgid "Keenable refused the API key."
 msgstr "Keenable が API キーを拒否しました。"
 
@@ -4065,7 +4079,7 @@ msgstr "{size} 未満"
 msgid "Larger than {size}"
 msgstr "{size} 超"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1122
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "すべてのメール"
 
@@ -4167,259 +4181,263 @@ msgstr "このコンピューター上で、Penguin Mail の起動中に実行"
 msgid "On the server"
 msgstr "サーバー上"
 
-#: app/src/settings/mod.rs:280 app/src/settings/mod.rs:495
-#: app/src/settings/mod.rs:1032 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "無効"
 
-#: app/src/settings/mod.rs:281
+#: app/src/settings/mod.rs:295
 msgid "Local Server"
 msgstr "ローカルサーバー"
 
-#: app/src/settings/mod.rs:282
+#: app/src/settings/mod.rs:296
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: app/src/settings/mod.rs:283
+#: app/src/settings/mod.rs:297
 msgid "Claude Subscription"
 msgstr "Claude サブスクリプション"
 
-#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3958
+#: app/src/settings/mod.rs:301
+msgid "API Key"
+msgstr "API キー"
+
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3958
 #: app/src/ui/window.rs:4056
 msgid "Assistant"
 msgstr "アシスタント"
 
-#: app/src/settings/mod.rs:311 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "翻訳"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:315
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "配信停止"
 
-#: app/src/settings/mod.rs:316
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "予約の読み取り"
 
-#: app/src/settings/mod.rs:322
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "メールに関する質問に答え、操作します"
 
-#: app/src/settings/mod.rs:323
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "要求に応じてメッセージを翻訳します"
 
-#: app/src/settings/mod.rs:325
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "ルールで処理できないニュースレターの配信停止ページを読み取ります"
 
-#: app/src/settings/mod.rs:328
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "予約情報が埋め込まれていない予約メールのカードを作成します"
 
-#: app/src/settings/mod.rs:366
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "アシスタントと同じ"
 
-#: app/src/settings/mod.rs:496
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "Claude 内蔵のみ"
 
-#: app/src/settings/mod.rs:497
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:498
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:499
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:721
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "リッチテキスト"
 
-#: app/src/settings/mod.rs:722
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:741 app/src/settings/mod.rs:763
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "自動"
 
-#: app/src/settings/mod.rs:742 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "月曜日"
 
-#: app/src/settings/mod.rs:743 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "日曜日"
 
-#: app/src/settings/mod.rs:764
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12時間制（AM/PM）"
 
-#: app/src/settings/mod.rs:765
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24時間制"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "開いたとき"
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "2 秒後"
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "自分で選んだときのみ"
 
-#: app/src/settings/mod.rs:821 app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "毎回確認"
 
-#: app/src/settings/mod.rs:822
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "常に読み込む"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "確認しない"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "プレビューなし"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 行"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 行"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:886 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "標準"
 
-#: app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "コンパクト"
 
-#: app/src/settings/mod.rs:928
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "メッセージの横"
 
-#: app/src/settings/mod.rs:929
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "ウィンドウ全体"
 
-#: app/src/settings/mod.rs:956
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "短い（80文字）"
 
-#: app/src/settings/mod.rs:957
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "中くらい（140文字）"
 
-#: app/src/settings/mod.rs:958
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "長い（280文字）"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "小"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "標準"
 
-#: app/src/settings/mod.rs:994
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "大"
 
-#: app/src/settings/mod.rs:995
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "特大"
 
-#: app/src/settings/mod.rs:1033
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: app/src/settings/mod.rs:1034
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: app/src/settings/mod.rs:1035
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: app/src/settings/mod.rs:1036
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: app/src/settings/mod.rs:1053
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "システムに従う"
 
-#: app/src/settings/mod.rs:1054
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "ライト"
 
-#: app/src/settings/mod.rs:1055
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "ダーク"
 
-#: app/src/settings/mod.rs:1091
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "{count} 秒ごと"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "{count} 分ごと"
 
-#: app/src/settings/mod.rs:1116
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 週間"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 日"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 日"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 年"
 
-#: app/src/settings/mod.rs:1120
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 年"
 
-#: app/src/settings/mod.rs:1121
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 年"
 
-#: app/src/settings/mod.rs:1143
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4428,19 +4446,19 @@ msgstr ""
 "のディスク容量とメモリーを使い、古いメールはバックグラウンドでダウンロードし"
 "ます。"
 
-#: app/src/settings/mod.rs:1145
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "受信トレイのメールもすべて保存し、古いメールも検索できます"
 
-#: app/src/settings/mod.rs:1152
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1153
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1154
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4568,7 +4586,8 @@ msgstr "中国語"
 msgid "English"
 msgstr "英語"
 
-#: app/src/translation.rs:965
+#: app/src/translation.rs:965 app/src/translation.rs:981
+#: app/src/translation.rs:990
 msgid "The message goes to {host}, for {model} to read."
 msgstr "メッセージを {host} に送り、{model} が読み取ります。"
 
@@ -5044,7 +5063,7 @@ msgstr "ユーザー名を空欄にすると、メールアドレスでログイ
 msgid "Use These Settings"
 msgstr "この設定を使う"
 
-#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:78
+#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:85
 msgid "Server Address"
 msgstr "サーバーアドレス"
 
@@ -5335,52 +5354,56 @@ msgstr "結果"
 msgid "Input"
 msgstr "入力"
 
-#: app/src/ui/assistant/controls.rs:74 app/src/ui/assistant/controls.rs:77
+#: app/src/ui/assistant/controls.rs:77 app/src/ui/assistant/controls.rs:80
 msgid "Tools"
 msgstr "ツール"
 
-#: app/src/ui/assistant/controls.rs:92 app/src/ui/assistant_mcp_prefs.rs:28
+#: app/src/ui/assistant/controls.rs:95 app/src/ui/assistant_mcp_prefs.rs:28
 msgid "MCP Servers"
 msgstr "MCP サーバー"
 
-#: app/src/ui/assistant/controls.rs:93
+#: app/src/ui/assistant/controls.rs:96
 msgid "Servers you added. The assistant asks before each call."
 msgstr "追加したサーバーです。呼び出しのたびにアシスタントが確認します。"
 
-#: app/src/ui/assistant/controls.rs:97 app/src/ui/assistant_skills_prefs.rs:18
+#: app/src/ui/assistant/controls.rs:100 app/src/ui/assistant_skills_prefs.rs:18
 msgid "Skills"
 msgstr "スキル"
 
-#: app/src/ui/assistant/controls.rs:98
+#: app/src/ui/assistant/controls.rs:101
 msgid "Instruction folders. Each stays off until you turn it on."
 msgstr "指示を含むフォルダーです。有効にするまで使用しません。"
 
-#: app/src/ui/assistant/controls.rs:142
+#: app/src/ui/assistant/controls.rs:145
 msgid "Changes apply to your next question."
 msgstr "変更は次の質問から適用します。"
 
-#: app/src/ui/assistant/controls.rs:151 app/src/ui/assistant/controls.rs:203
+#: app/src/ui/assistant/controls.rs:154 app/src/ui/assistant/controls.rs:206
 msgid "Manage in Preferences"
 msgstr "設定で管理"
 
-#: app/src/ui/assistant/controls.rs:179 app/src/ui/assistant/controls.rs:181
-#: app/src/ui/assistant_prefs.rs:698
+#: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "モデルを検索"
 
-#: app/src/ui/assistant/controls.rs:230 app/src/ui/assistant_prefs.rs:715
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "モデル一覧を取得中…"
 
-#: app/src/ui/assistant/controls.rs:292 app/src/ui/assistant_prefs.rs:646
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Claude Code 自身の既定値"
 
-#: app/src/ui/assistant/controls.rs:337
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
+msgid "{tool}'s own default"
+msgstr "{tool} 自身の既定値"
+
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "現在のモデル"
 
-#: app/src/ui/assistant/controls.rs:388
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "モデルが見つかりません。"
 
@@ -5496,7 +5519,7 @@ msgstr "Bearer トークン（任意）"
 msgid "Test the Server"
 msgstr "サーバーをテスト"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:406
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "テスト"
@@ -5619,7 +5642,7 @@ msgstr ""
 msgid "Connections"
 msgstr "接続先"
 
-#: app/src/ui/assistant_prefs.rs:70
+#: app/src/ui/assistant_prefs.rs:72
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -5630,90 +5653,104 @@ msgstr ""
 "や Claude サブスクリプションでは、各機能が読み取る内容を Anthropic に送信しま"
 "す。"
 
-#: app/src/ui/assistant_prefs.rs:83
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
+msgstr ""
+"Grok、Copilot、OpenCode、または API キーを使うと、機能が読み取った内容は選択"
+"したプロバイダーに送られます。"
+
+#: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
 msgstr "API キー（任意）"
 
-#: app/src/ui/assistant_prefs.rs:88
+#: app/src/ui/assistant_prefs.rs:95
 msgid "Anthropic API Key"
 msgstr "Anthropic API キー"
 
-#: app/src/ui/assistant_prefs.rs:111
+#: app/src/ui/assistant_prefs.rs:101
+msgid "Provider"
+msgstr "プロバイダー"
+
+#: app/src/ui/assistant_prefs.rs:135
 msgid "Uses your Claude subscription through {path}"
 msgstr "{path} を通じて Claude サブスクリプションを使います"
 
-#: app/src/ui/assistant_prefs.rs:114
+#: app/src/ui/assistant_prefs.rs:138
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "見つかりません。Claude Code をインストールし、一度 claude を実行してログイン"
 "してください。"
 
-#: app/src/ui/assistant_prefs.rs:142
+#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
 msgstr "キーを削除しました"
 
-#: app/src/ui/assistant_prefs.rs:144
+#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
 msgid "Saved in the keyring"
 msgstr "キーリングに保存しました"
 
-#: app/src/ui/assistant_prefs.rs:151
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "キーをキーリングに保存しました"
 
-#: app/src/ui/assistant_prefs.rs:153
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "保存済みのキーなし"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:202
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API キー（保存済み）"
 
-#: app/src/ui/assistant_prefs.rs:171
+#: app/src/ui/assistant_prefs.rs:206
 msgid "Used For"
 msgstr "用途"
 
-#: app/src/ui/assistant_prefs.rs:173
+#: app/src/ui/assistant_prefs.rs:208
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "各機能は、読み取った内容をその機能用に選んだモデルに送信します。"
 
-#: app/src/ui/assistant_prefs.rs:193
+#: app/src/ui/assistant_prefs.rs:281
 msgid "Reasoning"
 msgstr "推論"
 
-#: app/src/ui/assistant_prefs.rs:195
+#: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"対応するモデルに、回答前に思考するよう依頼します。オフにすると回答が速くなる"
-"場合があります。Claude Code は独自の設定を使用します。"
+"対応するモデルに、回答の前に考えるよう求めます。オフにすると返答が速くなるこ"
+"とがあります。Claude Code とその他のコーディングツールは、それぞれ独自の設定"
+"を使います。"
 
-#: app/src/ui/assistant_prefs.rs:201
+#: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
 msgstr "アシスタントとのチャット"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:294
 msgid "Email Translations"
 msgstr "メールの翻訳"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/conversation.rs:790
+#: app/src/ui/assistant_prefs.rs:311 app/src/ui/conversation.rs:790
 #: app/src/ui/window/detached.rs:71
 msgid "Conversation"
 msgstr "会話"
 
-#: app/src/ui/assistant_prefs.rs:226
+#: app/src/ui/assistant_prefs.rs:314
 msgid "Show Details Expanded"
 msgstr "詳細を展開して表示"
 
-#: app/src/ui/assistant_prefs.rs:228
+#: app/src/ui/assistant_prefs.rs:316
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "モデルの思考とツールの実行を、表示されるたびに展開します"
 
-#: app/src/ui/assistant_prefs.rs:243 app/src/ui/assistant_prefs.rs:249
+#: app/src/ui/assistant_prefs.rs:331 app/src/ui/assistant_prefs.rs:337
 msgid "Model Requests per Answer"
 msgstr "回答ごとのモデルリクエスト数"
 
-#: app/src/ui/assistant_prefs.rs:245
+#: app/src/ui/assistant_prefs.rs:333
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -5721,11 +5758,11 @@ msgstr ""
 "アシスタントが中止するまでに、1ターンでモデルに問い合わせることができる回数で"
 "す。ツールの実行ごとに1回と数えます。"
 
-#: app/src/ui/assistant_prefs.rs:274 app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:362 app/src/ui/assistant_prefs.rs:383
 msgid "AI Language"
 msgstr "AI の言語"
 
-#: app/src/ui/assistant_prefs.rs:276
+#: app/src/ui/assistant_prefs.rs:364
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -5734,19 +5771,19 @@ msgstr ""
 "アシスタントの回答、要約、翻訳の言語です。メールの返信と下書きは、別の指定が"
 "なければやり取りの言語に合わせます。"
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:369
 msgid "Same as Interface"
 msgstr "画面表示と同じ"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:371
 msgid "Other…"
 msgstr "その他…"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:388
 msgid "Language Name"
 msgstr "言語名"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:417
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -5754,83 +5791,115 @@ msgstr ""
 "文字、スペース、ハイフン、アポストロフィ、括弧を使って、80 文字以内で言語名を"
 "入力してください。"
 
-#: app/src/ui/assistant_prefs.rs:347
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Always Allowed"
 msgstr "常に許可"
 
-#: app/src/ui/assistant_prefs.rs:349
+#: app/src/ui/assistant_prefs.rs:437
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "確認せずに実行する外部のツールです。削除すると次回から再び確認します。"
 
-#: app/src/ui/assistant_prefs.rs:365
+#: app/src/ui/assistant_prefs.rs:453
 msgid "Ask Again"
 msgstr "再び確認"
 
-#: app/src/ui/assistant_prefs.rs:369
+#: app/src/ui/assistant_prefs.rs:457
 msgid "Ask again before {tool}"
 msgstr "{tool} の前に再び確認"
 
-#: app/src/ui/assistant_prefs.rs:410
+#: app/src/ui/assistant_prefs.rs:479
+msgid "Not found. Install {tool} and sign in by running {command}."
+msgstr ""
+"見つかりません。{tool} をインストールし、{command} を実行してサインインしてく"
+"ださい。"
+
+#: app/src/ui/assistant_prefs.rs:484
+msgid "Uses your {tool} login through {path}"
+msgstr "{path} を通じて {tool} のログインを使用します"
+
+#: app/src/ui/assistant_prefs.rs:504
+msgid "Using the key in {variable}"
+msgstr "{variable} のキーを使用しています"
+
+#: app/src/ui/assistant_prefs.rs:515
+msgid "{provider} API Key"
+msgstr "{provider} API キー"
+
+#: app/src/ui/assistant_prefs.rs:520
+msgid "{provider} API Key (Saved)"
+msgstr "{provider} API キー（保存済み）"
+
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "接続をテスト"
 
-#: app/src/ui/assistant_prefs.rs:437 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "応答なし: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:500
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "接続"
 
-#: app/src/ui/assistant_prefs.rs:654
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "モデル"
 
-#: app/src/ui/assistant_prefs.rs:673 app/src/ui/assistant_prefs.rs:677
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "使用できるモデル"
 
-#: app/src/ui/assistant_prefs.rs:831
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "このプロバイダーはモデルを一覧表示しません。代わりに名前を入力してください。"
 
-#: app/src/ui/assistant_prefs.rs:866
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "エイリアス"
 
-#: app/src/ui/assistant_prefs.rs:906
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "このコンピューターで検出"
 
-#: app/src/ui/assistant_prefs.rs:910
-msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
-msgstr "LM Studio、Ollama、Unsloth、Claude Code を検索中…"
+#: app/src/ui/assistant_prefs.rs:1085
+msgid "Looking for local servers, coding-agent tools, and API keys…"
+msgstr ""
+"ローカルサーバー、コーディングエージェントのツール、API キーを探しています…"
 
-#: app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "見つかりません"
 
-#: app/src/ui/assistant_prefs.rs:928
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, or install Claude Code, then open "
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
 "Preferences again."
 msgstr ""
-"LM Studio のサーバーや Ollama を起動するか、Claude Code をインストールしてか"
-"ら、設定を開き直してください。"
+"LM Studio のサーバーまたは Ollama を起動する、Claude Code、Grok、Copilot、"
+"OpenCode をインストールする、または OPENAI_API_KEY などの API キー変数を設定"
+"してから、設定をもう一度開いてください。"
 
-#: app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant_prefs.rs:1116
+msgid ""
+"Not signed in. Run {command} in a terminal, then open Preferences again."
+msgstr ""
+"サインインしていません。ターミナルで {command} を実行してから、設定をもう一度"
+"開いてください。"
+
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} と他 {count} 件"
 
-#: app/src/ui/assistant_prefs.rs:952
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "使う"
 
-#: app/src/ui/assistant_prefs.rs:957
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "{provider} を使う"
 
@@ -5918,12 +5987,12 @@ msgstr "ウェブ検索"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"アシスタントがウェブを検索し、ページを読み取れるようにします。Claude は "
-"Anthropic のツールで検索します。ローカルモデルはここで選ぶ検索エンジンを使"
-"い、すべての検索語をそこに送信します。"
+"アシスタントが Web を検索してページを読めるようにします。Claude は Anthropic "
+"自身のツールで検索します。それ以外のモデルは、ここで選んだ検索エンジンで検索"
+"し、そのエンジンがすべてのクエリを受け取ります。"
 
 #: app/src/ui/assistant_web_prefs.rs:29
 msgid "Search With"
@@ -15775,6 +15844,12 @@ msgstr "迷惑メールではないとする"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "他の接続よりもプランの使用量が多くなります。"
+
+#~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
+#~ msgstr "LM Studio、Ollama、Unsloth、Claude Code を検索中…"
 
 #~ msgid "Reported. The assistant will not read this mail again."
 #~ msgstr "報告しました。アシスタントはこのメールを二度と読み取りません。"

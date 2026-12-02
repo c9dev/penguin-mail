@@ -148,8 +148,10 @@ pub fn for_settings(settings: &Settings) -> Option<Arc<dyn Source>> {
     }
     let engine = match ai.resolved(Feature::Assistant).0 {
         AiProvider::Off => return None,
-        AiProvider::Local => SearchEngine::chosen(ai, assistant::load_key).ok(),
+        // Only Claude brings its own search. Every other model searches
+        // with the engine chosen on the AI page.
         AiProvider::Anthropic | AiProvider::ClaudeCode => None,
+        _ => SearchEngine::chosen(ai, assistant::load_key).ok(),
     };
     Some(Arc::new(Web::new(engine)))
 }
