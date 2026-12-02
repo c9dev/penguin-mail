@@ -296,6 +296,8 @@ pub enum AiChange {
     },
     BaseUrl(String),
     ClaudeCommand(String),
+    /// The hosted API the "API Key" connection uses.
+    ApiProvider(mailrs_ai::ApiProvider),
     ConfirmActions(bool),
     /// How many model requests one assistant turn may make.
     MaxRounds(usize),
@@ -642,6 +644,21 @@ impl AiChange {
             }
             AiChange::BaseUrl(url) => ai.base_url = url,
             AiChange::ClaudeCommand(command) => ai.claude_command = command,
+            AiChange::ApiProvider(provider) => {
+                ai.api_provider = provider;
+                // A model name belongs to one provider, so a feature on
+                // this connection takes the new provider's model.
+                let model = ai.api_model(provider).to_string();
+                for choice in ai.uses.values_mut() {
+                    if let super::Use::Model {
+                        connection: super::AiProvider::Api,
+                        model: was,
+                    } = choice
+                    {
+                        *was = model.clone();
+                    }
+                }
+            }
             AiChange::ConfirmActions(on) => ai.confirm_actions = on,
             AiChange::MaxRounds(rounds) => ai.max_rounds = rounds.clamp(MIN_ROUNDS, MAX_ROUNDS),
             AiChange::AnalysisTools(on) => ai.analysis_tools = on,
@@ -1456,6 +1473,7 @@ mod tests {
 
     use super::*;
     use crate::settings::{AiProvider, Use};
+    use mailrs_ai::ApiProvider;
     use mailrs_domain::smart::{Condition, Field};
 
     fn effects(change: Change) -> Effects {
@@ -1725,6 +1743,51 @@ mod tests {
             },
         });
         assert!(effects(anthropic).has(Effect::Assistant));
+    }
+
+    #[test]
+    fn another_api_provider_brings_its_own_model_to_every_feature_on_the_connection() {
+        let mut settings = Settings::default();
+        settings.ai.provider = AiProvider::Api;
+        settings
+            .ai
+            .api_models
+            .insert(ApiProvider::OpenAi, "gpt-6.2-sol".into());
+        settings
+            .ai
+            .api_models
+            .insert(ApiProvider::Xai, "grok-4.7".into());
+        settings.ai.uses.insert(
+            Feature::Bookings,
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "gpt-6.2-sol".into(),
+            },
+        );
+        settings.ai.uses.insert(
+            Feature::Translation,
+            Use::Model {
+                connection: AiProvider::Local,
+                model: "qwen".into(),
+            },
+        );
+        let effects = Change::Ai(AiChange::ApiProvider(ApiProvider::Xai)).apply(&mut settings);
+        assert!(effects.has(Effect::Assistant), "the pane shows the model");
+        assert_eq!(settings.ai.model_on(AiProvider::Api), "grok-4.7");
+        assert_eq!(
+            settings.ai.use_for(Feature::Bookings),
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "grok-4.7".into()
+            }
+        );
+        assert_eq!(
+            settings.ai.use_for(Feature::Translation),
+            Use::Model {
+                connection: AiProvider::Local,
+                model: "qwen".into()
+            }
+        );
     }
 
     #[test]

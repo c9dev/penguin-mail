@@ -1115,55 +1115,69 @@ msgstr "Penguin Mail {version} は最新です"
 msgid "Could not reach GitHub to check for updates"
 msgstr "更新の確認のために GitHub に接続できませんでした"
 
-#: app/src/assistant/mod.rs:123
+#: app/src/assistant/mod.rs:126
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "アシスタントは無効です。設定でモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:125
+#: app/src/assistant/mod.rs:128
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "翻訳用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:131
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "配信停止用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:134
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "予約の読み取り用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:137
+#: app/src/assistant/mod.rs:140
 msgid "Choose a model for the local server in Preferences."
 msgstr "設定でローカルサーバー用のモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:149
+#: app/src/assistant/mod.rs:152
 msgid "Add an Anthropic API key in Preferences."
 msgstr "設定で Anthropic API キーを追加してください。"
 
-#: app/src/assistant/mod.rs:156
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+msgid "Choose a model for {provider} in Preferences."
+msgstr "設定で {provider} のモデルを選んでください。"
+
+#: app/src/assistant/mod.rs:167
+msgid "Add a {provider} API key in Preferences."
+msgstr "設定で {provider} の API キーを追加してください。"
+
+#: app/src/assistant/mod.rs:188
+msgid "{tool} is not installed. Install it and sign in, then try again."
+msgstr ""
+"{tool} がインストールされていません。インストールしてサインインしてから、もう"
+"一度お試しください。"
+
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code がインストールされていません。インストールしてログインした後、再"
 "試行してください。"
 
-#: app/src/assistant/mod.rs:230
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "このスレッドを要約して"
 
-#: app/src/assistant/mod.rs:231
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "この会話を説明"
 
-#: app/src/assistant/mod.rs:264
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "会話の読み込みが完了してから、もう一度お試しください。"
 
-#: app/src/assistant/mod.rs:289
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "このメッセージのヘッダーは大きすぎるため解析できません。"
 
-#: app/src/assistant/mod.rs:299
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "先に会話を開いてください。"
 
@@ -2037,7 +2051,7 @@ msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr ""
 "ローカルモデルの検索に使う Brave Search または SearXNG を選んでください。"
 
-#: app/src/assistant/sources/web.rs:354
+#: app/src/assistant/sources/web.rs:356
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -2053,7 +2067,7 @@ msgstr ""
 "疑問符以降の部分も含め、アドレス全体をサイトに送信します。「常に許可」は、こ"
 "のアドレスだけに適用します。"
 
-#: app/src/assistant/sources/web.rs:468
+#: app/src/assistant/sources/web.rs:470
 msgid "Keenable refused the API key."
 msgstr "Keenable が API キーを拒否しました。"
 
@@ -4065,7 +4079,7 @@ msgstr "{size} 未満"
 msgid "Larger than {size}"
 msgstr "{size} 超"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1122
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "すべてのメール"
 
@@ -4167,259 +4181,263 @@ msgstr "このコンピューター上で、Penguin Mail の起動中に実行"
 msgid "On the server"
 msgstr "サーバー上"
 
-#: app/src/settings/mod.rs:280 app/src/settings/mod.rs:495
-#: app/src/settings/mod.rs:1032 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "無効"
 
-#: app/src/settings/mod.rs:281
+#: app/src/settings/mod.rs:295
 msgid "Local Server"
 msgstr "ローカルサーバー"
 
-#: app/src/settings/mod.rs:282
+#: app/src/settings/mod.rs:296
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: app/src/settings/mod.rs:283
+#: app/src/settings/mod.rs:297
 msgid "Claude Subscription"
 msgstr "Claude サブスクリプション"
 
-#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3963
+#: app/src/settings/mod.rs:301
+msgid "API Key"
+msgstr "API キー"
+
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3963
 #: app/src/ui/window.rs:4061
 msgid "Assistant"
 msgstr "アシスタント"
 
-#: app/src/settings/mod.rs:311 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "翻訳"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:315
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "配信停止"
 
-#: app/src/settings/mod.rs:316
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "予約の読み取り"
 
-#: app/src/settings/mod.rs:322
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "メールに関する質問に答え、操作します"
 
-#: app/src/settings/mod.rs:323
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "要求に応じてメッセージを翻訳します"
 
-#: app/src/settings/mod.rs:325
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "ルールで処理できないニュースレターの配信停止ページを読み取ります"
 
-#: app/src/settings/mod.rs:328
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "予約情報が埋め込まれていない予約メールのカードを作成します"
 
-#: app/src/settings/mod.rs:366
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "アシスタントと同じ"
 
-#: app/src/settings/mod.rs:496
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "Claude 内蔵のみ"
 
-#: app/src/settings/mod.rs:497
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:498
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:499
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:721
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "リッチテキスト"
 
-#: app/src/settings/mod.rs:722
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:741 app/src/settings/mod.rs:763
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "自動"
 
-#: app/src/settings/mod.rs:742 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "月曜日"
 
-#: app/src/settings/mod.rs:743 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "日曜日"
 
-#: app/src/settings/mod.rs:764
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12時間制（AM/PM）"
 
-#: app/src/settings/mod.rs:765
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24時間制"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "開いたとき"
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "2 秒後"
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "自分で選んだときのみ"
 
-#: app/src/settings/mod.rs:821 app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "毎回確認"
 
-#: app/src/settings/mod.rs:822
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "常に読み込む"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "確認しない"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "プレビューなし"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 行"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 行"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:886 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "標準"
 
-#: app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "コンパクト"
 
-#: app/src/settings/mod.rs:928
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "メッセージの横"
 
-#: app/src/settings/mod.rs:929
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "ウィンドウ全体"
 
-#: app/src/settings/mod.rs:956
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "短い（80文字）"
 
-#: app/src/settings/mod.rs:957
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "中くらい（140文字）"
 
-#: app/src/settings/mod.rs:958
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "長い（280文字）"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "小"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "標準"
 
-#: app/src/settings/mod.rs:994
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "大"
 
-#: app/src/settings/mod.rs:995
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "特大"
 
-#: app/src/settings/mod.rs:1033
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: app/src/settings/mod.rs:1034
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: app/src/settings/mod.rs:1035
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: app/src/settings/mod.rs:1036
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: app/src/settings/mod.rs:1053
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "システムに従う"
 
-#: app/src/settings/mod.rs:1054
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "ライト"
 
-#: app/src/settings/mod.rs:1055
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "ダーク"
 
-#: app/src/settings/mod.rs:1091
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "{count} 秒ごと"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "{count} 分ごと"
 
-#: app/src/settings/mod.rs:1116
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 週間"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 日"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 日"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 年"
 
-#: app/src/settings/mod.rs:1120
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 年"
 
-#: app/src/settings/mod.rs:1121
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 年"
 
-#: app/src/settings/mod.rs:1143
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4428,19 +4446,19 @@ msgstr ""
 "のディスク容量とメモリーを使い、古いメールはバックグラウンドでダウンロードし"
 "ます。"
 
-#: app/src/settings/mod.rs:1145
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "受信トレイのメールもすべて保存し、古いメールも検索できます"
 
-#: app/src/settings/mod.rs:1152
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1153
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1154
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4568,7 +4586,8 @@ msgstr "中国語"
 msgid "English"
 msgstr "英語"
 
-#: app/src/translation.rs:965
+#: app/src/translation.rs:965 app/src/translation.rs:981
+#: app/src/translation.rs:990
 msgid "The message goes to {host}, for {model} to read."
 msgstr "メッセージを {host} に送り、{model} が読み取ります。"
 
@@ -5044,7 +5063,7 @@ msgstr "ユーザー名を空欄にすると、メールアドレスでログイ
 msgid "Use These Settings"
 msgstr "この設定を使う"
 
-#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:78
+#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:85
 msgid "Server Address"
 msgstr "サーバーアドレス"
 
@@ -5335,52 +5354,56 @@ msgstr "結果"
 msgid "Input"
 msgstr "入力"
 
-#: app/src/ui/assistant/controls.rs:74 app/src/ui/assistant/controls.rs:77
+#: app/src/ui/assistant/controls.rs:77 app/src/ui/assistant/controls.rs:80
 msgid "Tools"
 msgstr "ツール"
 
-#: app/src/ui/assistant/controls.rs:92 app/src/ui/assistant_mcp_prefs.rs:28
+#: app/src/ui/assistant/controls.rs:95 app/src/ui/assistant_mcp_prefs.rs:28
 msgid "MCP Servers"
 msgstr "MCP サーバー"
 
-#: app/src/ui/assistant/controls.rs:93
+#: app/src/ui/assistant/controls.rs:96
 msgid "Servers you added. The assistant asks before each call."
 msgstr "追加したサーバーです。呼び出しのたびにアシスタントが確認します。"
 
-#: app/src/ui/assistant/controls.rs:97 app/src/ui/assistant_skills_prefs.rs:18
+#: app/src/ui/assistant/controls.rs:100 app/src/ui/assistant_skills_prefs.rs:18
 msgid "Skills"
 msgstr "スキル"
 
-#: app/src/ui/assistant/controls.rs:98
+#: app/src/ui/assistant/controls.rs:101
 msgid "Instruction folders. Each stays off until you turn it on."
 msgstr "指示を含むフォルダーです。有効にするまで使用しません。"
 
-#: app/src/ui/assistant/controls.rs:142
+#: app/src/ui/assistant/controls.rs:145
 msgid "Changes apply to your next question."
 msgstr "変更は次の質問から適用します。"
 
-#: app/src/ui/assistant/controls.rs:151 app/src/ui/assistant/controls.rs:203
+#: app/src/ui/assistant/controls.rs:154 app/src/ui/assistant/controls.rs:206
 msgid "Manage in Preferences"
 msgstr "設定で管理"
 
-#: app/src/ui/assistant/controls.rs:179 app/src/ui/assistant/controls.rs:181
-#: app/src/ui/assistant_prefs.rs:698
+#: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "モデルを検索"
 
-#: app/src/ui/assistant/controls.rs:230 app/src/ui/assistant_prefs.rs:715
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "モデル一覧を取得中…"
 
-#: app/src/ui/assistant/controls.rs:292 app/src/ui/assistant_prefs.rs:646
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Claude Code 自身の既定値"
 
-#: app/src/ui/assistant/controls.rs:337
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
+msgid "{tool}'s own default"
+msgstr "{tool} 自身の既定値"
+
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "現在のモデル"
 
-#: app/src/ui/assistant/controls.rs:388
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "モデルが見つかりません。"
 
@@ -5496,7 +5519,7 @@ msgstr "Bearer トークン（任意）"
 msgid "Test the Server"
 msgstr "サーバーをテスト"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:406
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "テスト"
@@ -5619,7 +5642,7 @@ msgstr ""
 msgid "Connections"
 msgstr "接続先"
 
-#: app/src/ui/assistant_prefs.rs:70
+#: app/src/ui/assistant_prefs.rs:72
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -5630,90 +5653,104 @@ msgstr ""
 "や Claude サブスクリプションでは、各機能が読み取る内容を Anthropic に送信しま"
 "す。"
 
-#: app/src/ui/assistant_prefs.rs:83
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
+msgstr ""
+"Grok、Copilot、OpenCode、または API キーを使うと、機能が読み取った内容は選択"
+"したプロバイダーに送られます。"
+
+#: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
 msgstr "API キー（任意）"
 
-#: app/src/ui/assistant_prefs.rs:88
+#: app/src/ui/assistant_prefs.rs:95
 msgid "Anthropic API Key"
 msgstr "Anthropic API キー"
 
-#: app/src/ui/assistant_prefs.rs:111
+#: app/src/ui/assistant_prefs.rs:101
+msgid "Provider"
+msgstr "プロバイダー"
+
+#: app/src/ui/assistant_prefs.rs:135
 msgid "Uses your Claude subscription through {path}"
 msgstr "{path} を通じて Claude サブスクリプションを使います"
 
-#: app/src/ui/assistant_prefs.rs:114
+#: app/src/ui/assistant_prefs.rs:138
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "見つかりません。Claude Code をインストールし、一度 claude を実行してログイン"
 "してください。"
 
-#: app/src/ui/assistant_prefs.rs:142
+#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
 msgstr "キーを削除しました"
 
-#: app/src/ui/assistant_prefs.rs:144
+#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
 msgid "Saved in the keyring"
 msgstr "キーリングに保存しました"
 
-#: app/src/ui/assistant_prefs.rs:151
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "キーをキーリングに保存しました"
 
-#: app/src/ui/assistant_prefs.rs:153
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "保存済みのキーなし"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:202
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API キー（保存済み）"
 
-#: app/src/ui/assistant_prefs.rs:171
+#: app/src/ui/assistant_prefs.rs:206
 msgid "Used For"
 msgstr "用途"
 
-#: app/src/ui/assistant_prefs.rs:173
+#: app/src/ui/assistant_prefs.rs:208
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "各機能は、読み取った内容をその機能用に選んだモデルに送信します。"
 
-#: app/src/ui/assistant_prefs.rs:193
+#: app/src/ui/assistant_prefs.rs:281
 msgid "Reasoning"
 msgstr "推論"
 
-#: app/src/ui/assistant_prefs.rs:195
+#: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"対応するモデルに、回答前に思考するよう依頼します。オフにすると回答が速くなる"
-"場合があります。Claude Code は独自の設定を使用します。"
+"対応するモデルに、回答の前に考えるよう求めます。オフにすると返答が速くなるこ"
+"とがあります。Claude Code とその他のコーディングツールは、それぞれ独自の設定"
+"を使います。"
 
-#: app/src/ui/assistant_prefs.rs:201
+#: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
 msgstr "アシスタントとのチャット"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:294
 msgid "Email Translations"
 msgstr "メールの翻訳"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:311 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:71
 msgid "Conversation"
 msgstr "会話"
 
-#: app/src/ui/assistant_prefs.rs:226
+#: app/src/ui/assistant_prefs.rs:314
 msgid "Show Details Expanded"
 msgstr "詳細を展開して表示"
 
-#: app/src/ui/assistant_prefs.rs:228
+#: app/src/ui/assistant_prefs.rs:316
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "モデルの思考とツールの実行を、表示されるたびに展開します"
 
-#: app/src/ui/assistant_prefs.rs:243 app/src/ui/assistant_prefs.rs:249
+#: app/src/ui/assistant_prefs.rs:331 app/src/ui/assistant_prefs.rs:337
 msgid "Model Requests per Answer"
 msgstr "回答ごとのモデルリクエスト数"
 
-#: app/src/ui/assistant_prefs.rs:245
+#: app/src/ui/assistant_prefs.rs:333
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -5721,11 +5758,11 @@ msgstr ""
 "アシスタントが中止するまでに、1ターンでモデルに問い合わせることができる回数で"
 "す。ツールの実行ごとに1回と数えます。"
 
-#: app/src/ui/assistant_prefs.rs:274 app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:362 app/src/ui/assistant_prefs.rs:383
 msgid "AI Language"
 msgstr "AI の言語"
 
-#: app/src/ui/assistant_prefs.rs:276
+#: app/src/ui/assistant_prefs.rs:364
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -5734,19 +5771,19 @@ msgstr ""
 "アシスタントの回答、要約、翻訳の言語です。メールの返信と下書きは、別の指定が"
 "なければやり取りの言語に合わせます。"
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:369
 msgid "Same as Interface"
 msgstr "画面表示と同じ"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:371
 msgid "Other…"
 msgstr "その他…"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:388
 msgid "Language Name"
 msgstr "言語名"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:417
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -5754,83 +5791,115 @@ msgstr ""
 "文字、スペース、ハイフン、アポストロフィ、括弧を使って、80 文字以内で言語名を"
 "入力してください。"
 
-#: app/src/ui/assistant_prefs.rs:347
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Always Allowed"
 msgstr "常に許可"
 
-#: app/src/ui/assistant_prefs.rs:349
+#: app/src/ui/assistant_prefs.rs:437
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "確認せずに実行する外部のツールです。削除すると次回から再び確認します。"
 
-#: app/src/ui/assistant_prefs.rs:365
+#: app/src/ui/assistant_prefs.rs:453
 msgid "Ask Again"
 msgstr "再び確認"
 
-#: app/src/ui/assistant_prefs.rs:369
+#: app/src/ui/assistant_prefs.rs:457
 msgid "Ask again before {tool}"
 msgstr "{tool} の前に再び確認"
 
-#: app/src/ui/assistant_prefs.rs:410
+#: app/src/ui/assistant_prefs.rs:479
+msgid "Not found. Install {tool} and sign in by running {command}."
+msgstr ""
+"見つかりません。{tool} をインストールし、{command} を実行してサインインしてく"
+"ださい。"
+
+#: app/src/ui/assistant_prefs.rs:484
+msgid "Uses your {tool} login through {path}"
+msgstr "{path} を通じて {tool} のログインを使用します"
+
+#: app/src/ui/assistant_prefs.rs:504
+msgid "Using the key in {variable}"
+msgstr "{variable} のキーを使用しています"
+
+#: app/src/ui/assistant_prefs.rs:515
+msgid "{provider} API Key"
+msgstr "{provider} API キー"
+
+#: app/src/ui/assistant_prefs.rs:520
+msgid "{provider} API Key (Saved)"
+msgstr "{provider} API キー（保存済み）"
+
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "接続をテスト"
 
-#: app/src/ui/assistant_prefs.rs:437 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "応答なし: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:500
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "接続"
 
-#: app/src/ui/assistant_prefs.rs:654
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "モデル"
 
-#: app/src/ui/assistant_prefs.rs:673 app/src/ui/assistant_prefs.rs:677
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "使用できるモデル"
 
-#: app/src/ui/assistant_prefs.rs:831
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "このプロバイダーはモデルを一覧表示しません。代わりに名前を入力してください。"
 
-#: app/src/ui/assistant_prefs.rs:866
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "エイリアス"
 
-#: app/src/ui/assistant_prefs.rs:906
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "このコンピューターで検出"
 
-#: app/src/ui/assistant_prefs.rs:910
-msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
-msgstr "LM Studio、Ollama、Unsloth、Claude Code を検索中…"
+#: app/src/ui/assistant_prefs.rs:1085
+msgid "Looking for local servers, coding-agent tools, and API keys…"
+msgstr ""
+"ローカルサーバー、コーディングエージェントのツール、API キーを探しています…"
 
-#: app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "見つかりません"
 
-#: app/src/ui/assistant_prefs.rs:928
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, or install Claude Code, then open "
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
 "Preferences again."
 msgstr ""
-"LM Studio のサーバーや Ollama を起動するか、Claude Code をインストールしてか"
-"ら、設定を開き直してください。"
+"LM Studio のサーバーまたは Ollama を起動する、Claude Code、Grok、Copilot、"
+"OpenCode をインストールする、または OPENAI_API_KEY などの API キー変数を設定"
+"してから、設定をもう一度開いてください。"
 
-#: app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant_prefs.rs:1116
+msgid ""
+"Not signed in. Run {command} in a terminal, then open Preferences again."
+msgstr ""
+"サインインしていません。ターミナルで {command} を実行してから、設定をもう一度"
+"開いてください。"
+
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} と他 {count} 件"
 
-#: app/src/ui/assistant_prefs.rs:952
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "使う"
 
-#: app/src/ui/assistant_prefs.rs:957
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "{provider} を使う"
 
@@ -5918,12 +5987,12 @@ msgstr "ウェブ検索"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"アシスタントがウェブを検索し、ページを読み取れるようにします。Claude は "
-"Anthropic のツールで検索します。ローカルモデルはここで選ぶ検索エンジンを使"
-"い、すべての検索語をそこに送信します。"
+"アシスタントが Web を検索してページを読めるようにします。Claude は Anthropic "
+"自身のツールで検索します。それ以外のモデルは、ここで選んだ検索エンジンで検索"
+"し、そのエンジンがすべてのクエリを受け取ります。"
 
 #: app/src/ui/assistant_web_prefs.rs:29
 msgid "Search With"
@@ -13263,7 +13332,7 @@ msgstr "使用容量を確認"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "次回起動まで容量の警告を非表示"
 
-#: app/src/ui/window/thread.rs:712
+#: app/src/ui/window/thread.rs:713
 msgid "The account is not connected yet."
 msgstr "アカウントはまだ接続していません。"
 
@@ -13934,510 +14003,522 @@ msgstr[0] "{named}、他 {count} 人"
 msgid "me"
 msgstr "自分"
 
-#: client/src/render/cards.rs:191
+#: client/src/render/cards.rs:63
+msgid "On time"
+msgstr "定刻通り"
+
+#: client/src/render/cards.rs:67
+msgid "Delayed {minutes} min"
+msgstr "{minutes}分遅れ"
+
+#: client/src/render/cards.rs:71
+msgid "Gate changed"
+msgstr "ゲート変更"
+
+#: client/src/render/cards.rs:210
 msgid "{minutes} min"
 msgstr "{minutes}分"
 
-#: client/src/render/cards.rs:192
+#: client/src/render/cards.rs:211
 msgid "{hours} h"
 msgstr "{hours}時間"
 
-#: client/src/render/cards.rs:194
+#: client/src/render/cards.rs:213
 msgid "{hours} h {minutes} min"
 msgstr "{hours}時間{minutes}分"
 
-#: client/src/render/cards.rs:400
+#: client/src/render/cards.rs:419
 msgid "Open Map"
 msgstr "地図を開く"
 
-#: client/src/render/cards.rs:435
+#: client/src/render/cards.rs:454
 msgid "Update Calendar"
 msgstr "カレンダーを更新"
 
-#: client/src/render/cards.rs:491 client/src/render/cards.rs:887
+#: client/src/render/cards.rs:510 client/src/render/cards.rs:909
 msgid "was {value}"
 msgstr "変更前 {value}"
 
-#: client/src/render/cards.rs:550
+#: client/src/render/cards.rs:569
 msgid "{city} time"
 msgstr "{city}時間"
 
-#: client/src/render/cards.rs:551
+#: client/src/render/cards.rs:570
 msgid "{code} time"
 msgstr "{code}時間"
 
-#: client/src/render/cards.rs:577 client/src/render/cards.rs:1328
+#: client/src/render/cards.rs:596 client/src/render/cards.rs:1355
 msgid "Direct"
 msgstr "直行"
 
-#: client/src/render/cards.rs:599
+#: client/src/render/cards.rs:618
 msgid "Confirmed"
 msgstr "確認済み"
 
-#: client/src/render/cards.rs:600
+#: client/src/render/cards.rs:619
 msgid "Pending"
 msgstr "保留中"
 
-#: client/src/render/cards.rs:613
+#: client/src/render/cards.rs:632
 msgid "Cancelled on {date}."
 msgstr "{date}にキャンセルされました。"
 
-#: client/src/render/cards.rs:631
+#: client/src/render/cards.rs:650
 msgid "Changed on {date}"
 msgstr "{date}に変更"
 
-#: client/src/render/cards.rs:646 client/src/render/cards.rs:647
+#: client/src/render/cards.rs:665 client/src/render/cards.rs:666
 msgid "Hotel booking"
 msgstr "ホテルの予約"
 
-#: client/src/render/cards.rs:661
+#: client/src/render/cards.rs:680
 msgid "The nights below are free again."
 msgstr "下の宿泊日は再び空きになりました。"
 
-#: client/src/render/cards.rs:703
+#: client/src/render/cards.rs:722
 msgid "Check-in"
 msgstr "チェックイン"
 
-#: client/src/render/cards.rs:705
+#: client/src/render/cards.rs:724
 msgid "from {time}"
 msgstr "{time}から"
 
-#: client/src/render/cards.rs:715
+#: client/src/render/cards.rs:734
 msgid "Check-out"
 msgstr "チェックアウト"
 
-#: client/src/render/cards.rs:717
+#: client/src/render/cards.rs:736
 msgid "until {time}"
 msgstr "{time}まで"
 
-#: client/src/render/cards.rs:726 client/src/render/cards.rs:1682
+#: client/src/render/cards.rs:745 client/src/render/cards.rs:1709
 msgid "Confirmation"
 msgstr "確認"
 
-#: client/src/render/cards.rs:726 client/src/render/cards.rs:1682
+#: client/src/render/cards.rs:745 client/src/render/cards.rs:1709
 msgid "Copy confirmation number"
 msgstr "確認番号をコピー"
 
-#: client/src/render/cards.rs:743
+#: client/src/render/cards.rs:762
 msgid "Room"
 msgstr "部屋"
 
-#: client/src/render/cards.rs:752 client/src/render/cards.rs:1567
-#: client/src/render/cards.rs:1699 client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:771 client/src/render/cards.rs:1594
+#: client/src/render/cards.rs:1726 client/src/render/cards.rs:1789
 msgid "Directions"
 msgstr "経路"
 
-#: client/src/render/cards.rs:759 client/src/render/cards.rs:1007
-#: client/src/render/cards.rs:1489 client/src/render/cards.rs:1573
-#: client/src/render/cards.rs:1706
+#: client/src/render/cards.rs:778 client/src/render/cards.rs:1034
+#: client/src/render/cards.rs:1516 client/src/render/cards.rs:1600
+#: client/src/render/cards.rs:1733
 msgid "Manage Booking"
 msgstr "予約を管理"
 
-#: client/src/render/cards.rs:790
+#: client/src/render/cards.rs:809
 msgid "Trip"
 msgstr "旅行"
 
-#: client/src/render/cards.rs:798 client/src/render/cards.rs:914
-#: client/src/render/cards.rs:939 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:817 client/src/render/cards.rs:941
+#: client/src/render/cards.rs:966 client/src/render/cards.rs:1657
 msgid "Booking"
 msgstr "予約"
 
-#: client/src/render/cards.rs:800 client/src/render/cards.rs:914
-#: client/src/render/cards.rs:939 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:819 client/src/render/cards.rs:941
+#: client/src/render/cards.rs:966 client/src/render/cards.rs:1657
 msgid "Copy booking code"
 msgstr "予約コードをコピー"
 
-#: client/src/render/cards.rs:859
+#: client/src/render/cards.rs:881
 msgid "Outbound"
 msgstr "往路"
 
-#: client/src/render/cards.rs:861
+#: client/src/render/cards.rs:883
 msgid "Return"
 msgstr "復路"
 
-#: client/src/render/cards.rs:864
+#: client/src/render/cards.rs:886
 msgid "Flight {number}"
 msgstr "{number}便"
 
-#: client/src/render/cards.rs:878
+#: client/src/render/cards.rs:900
 msgid "Terminal {terminal}"
 msgstr "ターミナル {terminal}"
 
-#: client/src/render/cards.rs:881
+#: client/src/render/cards.rs:903
 msgid "Gate {gate}"
 msgstr "ゲート {gate}"
 
-#: client/src/render/cards.rs:895 client/src/render/cards.rs:1413
+#: client/src/render/cards.rs:917 client/src/render/cards.rs:1440
 msgid "Seat {seat}"
 msgstr "座席 {seat}"
 
-#: client/src/render/cards.rs:918
+#: client/src/render/cards.rs:945
 msgid "Passenger"
 msgstr "搭乗者"
 
-#: client/src/render/cards.rs:922
+#: client/src/render/cards.rs:949
 msgid "Terminal"
 msgstr "ターミナル"
 
-#: client/src/render/cards.rs:925
+#: client/src/render/cards.rs:952
 msgid "Gate"
 msgstr "ゲート"
 
-#: client/src/render/cards.rs:930 client/src/render/cards.rs:1472
+#: client/src/render/cards.rs:957 client/src/render/cards.rs:1499
 msgid "Seat"
 msgstr "座席"
 
-#: client/src/render/cards.rs:936
+#: client/src/render/cards.rs:963
 msgid "Bags"
 msgstr "手荷物"
 
-#: client/src/render/cards.rs:951
+#: client/src/render/cards.rs:978
 msgid "Check In"
 msgstr "チェックイン"
 
-#: client/src/render/cards.rs:1012
+#: client/src/render/cards.rs:1039
 msgid "Adds both flights"
 msgstr "両方のフライトを追加します"
 
-#: client/src/render/cards.rs:1016
+#: client/src/render/cards.rs:1043
 msgid "Check-in is open"
 msgstr "チェックインが開始されています"
 
-#: client/src/render/cards.rs:1022
+#: client/src/render/cards.rs:1049
 msgid "Check-in opens by {when}"
 msgstr "チェックイン開始は遅くとも {when}"
 
-#: client/src/render/cards.rs:1045
+#: client/src/render/cards.rs:1072
 msgid "Ordered"
 msgstr "注文済み"
 
-#: client/src/render/cards.rs:1046
+#: client/src/render/cards.rs:1073
 msgid "Shipped"
 msgstr "発送済み"
 
-#: client/src/render/cards.rs:1047
+#: client/src/render/cards.rs:1074
 msgid "Out for delivery"
 msgstr "配達中"
 
-#: client/src/render/cards.rs:1048
+#: client/src/render/cards.rs:1075
 msgid "Ready for pickup"
 msgstr "受け取り可能"
 
-#: client/src/render/cards.rs:1061
+#: client/src/render/cards.rs:1088
 msgid "Today, {time}"
 msgstr "今日 {time}"
 
-#: client/src/render/cards.rs:1173
+#: client/src/render/cards.rs:1200
 msgid "Placed {date}"
 msgstr "{date}に注文"
 
-#: client/src/render/cards.rs:1226
+#: client/src/render/cards.rs:1253
 msgid "Qty {count}"
 msgstr "数量 {count}"
 
-#: client/src/render/cards.rs:1271
+#: client/src/render/cards.rs:1298
 msgid "Track Parcel"
 msgstr "荷物を追跡"
 
-#: client/src/render/cards.rs:1277
+#: client/src/render/cards.rs:1304
 msgid "View Order"
 msgstr "注文を表示"
 
-#: client/src/render/cards.rs:1308
+#: client/src/render/cards.rs:1335
 msgid "Platform {platform}"
 msgstr "{platform} 番線"
 
-#: client/src/render/cards.rs:1391 client/src/render/cards.rs:1475
+#: client/src/render/cards.rs:1418 client/src/render/cards.rs:1502
 msgid "Copy ticket code"
 msgstr "チケットコードをコピー"
 
-#: client/src/render/cards.rs:1404
+#: client/src/render/cards.rs:1431
 msgid "Leg {number}"
 msgstr "区間 {number}"
 
-#: client/src/render/cards.rs:1410
+#: client/src/render/cards.rs:1437
 msgid "Coach {coach}"
 msgstr "{coach} 号車"
 
-#: client/src/render/cards.rs:1429
+#: client/src/render/cards.rs:1456
 msgid "Change at {station}"
 msgstr "{station}で乗り換え"
 
-#: client/src/render/cards.rs:1435
+#: client/src/render/cards.rs:1462
 msgid "platform {from} to {to}"
 msgstr "{from}番線から{to}番線へ"
 
-#: client/src/render/cards.rs:1469
+#: client/src/render/cards.rs:1496
 msgid "Coach"
 msgstr "号車"
 
-#: client/src/render/cards.rs:1493
+#: client/src/render/cards.rs:1520
 msgid "Adds both trains"
 msgstr "両方の列車を追加します"
 
-#: client/src/render/cards.rs:1536 client/src/render/cards.rs:1625
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:1652
 msgid "Pick-up"
 msgstr "受け取り"
 
-#: client/src/render/cards.rs:1539
+#: client/src/render/cards.rs:1566
 msgid "From {time}"
 msgstr "{time}から"
 
-#: client/src/render/cards.rs:1549
+#: client/src/render/cards.rs:1576
 msgid "Drop-off"
 msgstr "返却"
 
-#: client/src/render/cards.rs:1552
+#: client/src/render/cards.rs:1579
 msgid "By {time}"
 msgstr "{time}まで"
 
-#: client/src/render/cards.rs:1558
+#: client/src/render/cards.rs:1585
 msgid "Copy reservation code"
 msgstr "予約コードをコピー"
 
-#: client/src/render/cards.rs:1558
+#: client/src/render/cards.rs:1585
 msgid "Reservation"
 msgstr "予約"
 
-#: client/src/render/cards.rs:1561
+#: client/src/render/cards.rs:1588
 msgid "Car"
 msgstr "車"
 
-#: client/src/render/cards.rs:1593
+#: client/src/render/cards.rs:1620
 msgid "Booked"
 msgstr "予約済み"
 
-#: client/src/render/cards.rs:1638
+#: client/src/render/cards.rs:1665
 msgid "The drop-off time is an estimate"
 msgstr "到着時刻は目安です"
 
-#: client/src/render/cards.rs:1666 client/src/render/cards.rs:1804
-#: client/src/render/cards.rs:2110
+#: client/src/render/cards.rs:1693 client/src/render/cards.rs:1831
+#: client/src/render/cards.rs:2137
 msgid "Time"
 msgstr "時刻"
 
-#: client/src/render/cards.rs:1670
+#: client/src/render/cards.rs:1697
 msgid "Party"
 msgstr "人数"
 
-#: client/src/render/cards.rs:1737 client/src/render/cards.rs:1770
+#: client/src/render/cards.rs:1764 client/src/render/cards.rs:1797
 msgid "Tickets"
 msgstr "チケット"
 
-#: client/src/render/cards.rs:1746
+#: client/src/render/cards.rs:1773
 msgid "Section"
 msgstr "区画"
 
-#: client/src/render/cards.rs:1749
+#: client/src/render/cards.rs:1776
 msgid "Row"
 msgstr "列"
 
-#: client/src/render/cards.rs:1752
+#: client/src/render/cards.rs:1779
 msgid "Seats"
 msgstr "座席"
 
-#: client/src/render/cards.rs:1755
+#: client/src/render/cards.rs:1782
 msgid "Copy order number"
 msgstr "注文番号をコピー"
 
-#: client/src/render/cards.rs:1805
+#: client/src/render/cards.rs:1832
 msgid "With"
 msgstr "担当"
 
-#: client/src/render/cards.rs:1814
+#: client/src/render/cards.rs:1841
 msgid "Copy reference"
 msgstr "参照番号をコピー"
 
-#: client/src/render/cards.rs:1814
+#: client/src/render/cards.rs:1841
 msgid "Reference"
 msgstr "参照番号"
 
-#: client/src/render/cards.rs:1836
+#: client/src/render/cards.rs:1863
 msgid "Due today"
 msgstr "本日が期限"
 
-#: client/src/render/cards.rs:1841
+#: client/src/render/cards.rs:1868
 msgid "Overdue"
 msgstr "期限超過"
 
-#: client/src/render/cards.rs:1846
+#: client/src/render/cards.rs:1873
 msgid "Invoice {number}"
 msgstr "請求書 {number}"
 
-#: client/src/render/cards.rs:1847 client/src/render/cards.rs:1881
+#: client/src/render/cards.rs:1874 client/src/render/cards.rs:1908
 msgid "Invoice"
 msgstr "請求書"
 
-#: client/src/render/cards.rs:1858
+#: client/src/render/cards.rs:1885
 msgid "Paid."
 msgstr "支払い済み。"
 
-#: client/src/render/cards.rs:1859
+#: client/src/render/cards.rs:1886
 msgid "Nothing left to do."
 msgstr "他にすることはありません。"
 
-#: client/src/render/cards.rs:1863
+#: client/src/render/cards.rs:1890
 msgid "Amount"
 msgstr "金額"
 
-#: client/src/render/cards.rs:1870
+#: client/src/render/cards.rs:1897
 msgid "Paid by"
 msgstr "支払日"
 
-#: client/src/render/cards.rs:1872
+#: client/src/render/cards.rs:1899
 msgid "Due"
 msgstr "期限"
 
-#: client/src/render/cards.rs:1881
+#: client/src/render/cards.rs:1908
 msgid "Copy invoice number"
 msgstr "請求書番号をコピー"
 
-#: client/src/render/cards.rs:1887
+#: client/src/render/cards.rs:1914
 msgid "Pay"
 msgstr "支払う"
 
-#: client/src/render/cards.rs:1932
+#: client/src/render/cards.rs:1959
 msgid "Subscription · Free trial"
 msgstr "サブスクリプション・無料トライアル"
 
-#: client/src/render/cards.rs:1943
+#: client/src/render/cards.rs:1970
 msgid "Cancel before {date}"
 msgstr "{date}までに解約してください"
 
-#: client/src/render/cards.rs:1944
+#: client/src/render/cards.rs:1971
 msgid "to avoid the first charge."
 msgstr "最初の請求を避けるためです。"
 
-#: client/src/render/cards.rs:1951
+#: client/src/render/cards.rs:1978
 msgid "After the trial"
 msgstr "トライアル後"
 
-#: client/src/render/cards.rs:1953
+#: client/src/render/cards.rs:1980
 msgid "Price"
 msgstr "価格"
 
-#: client/src/render/cards.rs:1962
+#: client/src/render/cards.rs:1989
 msgid "Trial ends"
 msgstr "試用の終了"
 
-#: client/src/render/cards.rs:1964
+#: client/src/render/cards.rs:1991
 msgid "Renews"
 msgstr "更新日"
 
-#: client/src/render/cards.rs:1974
+#: client/src/render/cards.rs:2001
 msgid "Manage Subscription"
 msgstr "サブスクリプションを管理"
 
-#: client/src/render/cards.rs:2002 client/src/render/cards.rs:2164
+#: client/src/render/cards.rs:2029 client/src/render/cards.rs:2191
 msgid "Expired"
 msgstr "期限切れ"
 
-#: client/src/render/cards.rs:2006
+#: client/src/render/cards.rs:2033
 msgid "Valid for {minutes} min"
 msgstr "あと{minutes}分有効"
 
-#: client/src/render/cards.rs:2026
+#: client/src/render/cards.rs:2053
 msgid "Expired at {time}."
 msgstr "{time}に期限切れになりました。"
 
-#: client/src/render/cards.rs:2028
+#: client/src/render/cards.rs:2055
 msgid "Ask {service} for a new code."
 msgstr "{service} に新しいコードを依頼してください。"
 
-#: client/src/render/cards.rs:2040
+#: client/src/render/cards.rs:2067
 msgid "Expired at {time}"
 msgstr "{time}に期限切れ"
 
-#: client/src/render/cards.rs:2042
+#: client/src/render/cards.rs:2069
 msgid "Expires at {time}, in {minutes} min"
 msgstr "{time}に期限切れ（あと{minutes}分）"
 
-#: client/src/render/cards.rs:2054
+#: client/src/render/cards.rs:2081
 msgid "Your code"
 msgstr "コード"
 
-#: client/src/render/cards.rs:2066 client/src/render/cards.rs:2098
-#: client/src/render/cards.rs:2174
+#: client/src/render/cards.rs:2093 client/src/render/cards.rs:2125
+#: client/src/render/cards.rs:2201
 msgid "Signed by {domain}"
 msgstr "署名者: {domain}"
 
-#: client/src/render/cards.rs:2100
+#: client/src/render/cards.rs:2127
 msgid "New device"
 msgstr "新しいデバイス"
 
-#: client/src/render/cards.rs:2104
+#: client/src/render/cards.rs:2131
 msgid "Device"
 msgstr "デバイス"
 
-#: client/src/render/cards.rs:2116
+#: client/src/render/cards.rs:2143
 msgid "Secure Account"
 msgstr "アカウントを保護"
 
-#: client/src/render/cards.rs:2123
+#: client/src/render/cards.rs:2150
 msgid "It Was Me"
 msgstr "自分です"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2159
 msgid "It Was Me hides this card."
 msgstr "「自分です」を押すとこのカードを非表示にします。"
 
-#: client/src/render/cards.rs:2140
+#: client/src/render/cards.rs:2167
 msgid "Reset your password"
 msgstr "パスワードをリセット"
 
-#: client/src/render/cards.rs:2141
+#: client/src/render/cards.rs:2168
 msgid "Reset Password"
 msgstr "パスワードをリセット"
 
-#: client/src/render/cards.rs:2145
+#: client/src/render/cards.rs:2172
 msgid "Confirm your address"
 msgstr "アドレスを確認"
 
-#: client/src/render/cards.rs:2146
+#: client/src/render/cards.rs:2173
 msgid "Confirm Address"
 msgstr "アドレスを確認"
 
-#: client/src/render/cards.rs:2149
+#: client/src/render/cards.rs:2176
 msgid "Sign in with a link"
 msgstr "リンクでサインイン"
 
-#: client/src/render/cards.rs:2165
+#: client/src/render/cards.rs:2192
 msgid "Link valid"
 msgstr "リンクは有効"
 
-#: client/src/render/cards.rs:2179
+#: client/src/render/cards.rs:2206
 msgid "Link stops working"
 msgstr "リンクの有効期限"
 
-#: client/src/render/cards.rs:2183
+#: client/src/render/cards.rs:2210
 msgid "Opens {domain}"
 msgstr "{domain}を開きます"
 
-#: client/src/render/cards.rs:2184
+#: client/src/render/cards.rs:2211
 msgid "Ignore this mail if it was not you."
 msgstr "心当たりがない場合は、このメールを無視してください。"
 
-#: client/src/render/cards.rs:2203
+#: client/src/render/cards.rs:2230
 msgid "Urgent"
 msgstr "至急"
 
-#: client/src/render/cards.rs:2205
+#: client/src/render/cards.rs:2232
 msgid "Urgent mail."
 msgstr "至急のメールです。"
 
-#: client/src/render/cards.rs:2209
+#: client/src/render/cards.rs:2236
 msgid "Due by"
 msgstr "期限"
 
-#: client/src/render/cards.rs:2218
+#: client/src/render/cards.rs:2245
 msgid "From today"
 msgstr "今日から"
 
-#: client/src/render/cards.rs:2263
+#: client/src/render/cards.rs:2290
 msgid "Remove from Calendar"
 msgstr "カレンダーから削除"
 
-#: client/src/render/cards.rs:2278
+#: client/src/render/cards.rs:2305
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
@@ -14445,23 +14526,27 @@ msgstr ""
 "Penguin Mail はこのメールが {domain} から届いたことを確認できなかったため、"
 "カードにはリンクがありません。"
 
-#: client/src/render/cards.rs:2323
+#: client/src/render/cards.rs:2318
+msgid "{card}, {status}"
+msgstr "{card}、{status}"
+
+#: client/src/render/cards.rs:2363
 msgid "Read by the assistant with {connection}."
 msgstr "{connection} を使ってアシスタントが読み取りました。"
 
-#: client/src/render/cards.rs:2326
+#: client/src/render/cards.rs:2366
 msgid "Read by the assistant."
 msgstr "アシスタントが読み取りました。"
 
-#: client/src/render/cards.rs:2332
+#: client/src/render/cards.rs:2372
 msgid "Check times and codes against the message."
 msgstr "時刻とコードはメッセージで確認してください。"
 
-#: client/src/render/cards.rs:2335
+#: client/src/render/cards.rs:2375
 msgid "Report a Mistake"
 msgstr "誤りを報告"
 
-#: client/src/render/cards.rs:2345
+#: client/src/render/cards.rs:2385
 msgid "Cancelled, {card}"
 msgstr "キャンセル済み、{card}"
 
@@ -15776,6 +15861,32 @@ msgstr "迷惑メールではないとする"
 msgid "Move to {folder}"
 msgstr "{folder}に移動"
 
+#~ msgid ""
+#~ "Ask supported models to think before answering. Turning this off can make "
+#~ "replies faster. Claude Code uses its own settings."
+#~ msgstr ""
+#~ "対応するモデルに、回答前に思考するよう依頼します。オフにすると回答が速くな"
+#~ "る場合があります。Claude Code は独自の設定を使用します。"
+
+#~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
+#~ msgstr "LM Studio、Ollama、Unsloth、Claude Code を検索中…"
+
+#~ msgid ""
+#~ "Start LM Studio's server or Ollama, or install Claude Code, then open "
+#~ "Preferences again."
+#~ msgstr ""
+#~ "LM Studio のサーバーや Ollama を起動するか、Claude Code をインストールして"
+#~ "から、設定を開き直してください。"
+
+#~ msgid ""
+#~ "Lets the assistant search the web and read pages. Claude searches with "
+#~ "Anthropic's own tools. A local model searches with the engine chosen "
+#~ "here, which receives every query."
+#~ msgstr ""
+#~ "アシスタントがウェブを検索し、ページを読み取れるようにします。Claude は "
+#~ "Anthropic のツールで検索します。ローカルモデルはここで選ぶ検索エンジンを使"
+#~ "い、すべての検索語をそこに送信します。"
+
 #~ msgid "Reported. The assistant will not read this mail again."
 #~ msgstr "報告しました。アシスタントはこのメールを二度と読み取りません。"
 
@@ -16024,3 +16135,6 @@ msgstr "{folder}に移動"
 
 #~ msgid "Delete Contact?"
 #~ msgstr "連絡先を削除しますか?"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "他の接続よりもプランの使用量が多くなります。"

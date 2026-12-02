@@ -14,6 +14,7 @@ use std::fmt::Write;
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime};
 use mailrs_domain::EpochMillis;
+use mailrs_domain::booking::status::{LegStatus, Pill};
 use mailrs_domain::booking::{
     Booking, Field, HttpsUrl, Kind, Leg, Money, Parcel, Purpose, Source, State, Step, Zoned,
     duration_minutes,
@@ -50,9 +51,27 @@ pub struct Card {
     /// The connection that read the mail for the assistant, named when it
     /// sends mail off this computer, so the card's footer can say so.
     pub reader: Option<String>,
+    /// What later mail from the airline said of each leg, by leg key.
+    pub status: Vec<(String, LegStatus)>,
 }
 
 impl Card {
+    /// The words of the pill a later mail earned `leg`, if one did.
+    fn leg_words(&self, leg: &Leg) -> Option<(Tone, String)> {
+        let (_, status) = self.status.iter().find(|(key, _)| *key == leg.key())?;
+        Some(match status.pill() {
+            Pill::OnTime => (Tone::Ok, gettext("On time")),
+            Pill::Delayed(minutes) => (
+                Tone::Warn,
+                fill(
+                    &gettext("Delayed {minutes} min"),
+                    &[("minutes", &minutes.to_string())],
+                ),
+            ),
+            Pill::GateChanged => (Tone::Warn, gettext("Gate changed")),
+        })
+    }
+
     /// A later mail changed the booking since its events were filed.
     fn stale(&self) -> bool {
         let b = &self.booking;
@@ -518,7 +537,7 @@ fn route(from: &End, to: &End, middle: &str, note: &str, glyph: &str, size: &str
     let end = |e: &End, right: bool| {
         let time = match &e.old_time {
             Some(old) => format!(
-                "<s class=\"old\">{}</s><span class=\"chg num\">{}</span>",
+                "<span class=\"rtc\"><s class=\"old\">{}</s><span class=\"chg num\">{}</span></span>",
                 escape(old),
                 escape(&e.time)
             ),
@@ -848,7 +867,10 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 .collect::<Vec<_>>()
                 .join(" "),
             sub: format!("{}{}", escape(&sub), changed_line(b, ctx)),
-            right: state_status(b),
+            right: match card.leg_words(first).filter(|_| !cancelled) {
+                Some((tone, words)) => status(tone, &words),
+                None => state_status(b),
+            },
         }));
     }
     out.push_str(&cancelled_strip(b, ""));
@@ -881,7 +903,7 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
                 let line = fill(&gettext("Gate {gate}"), &[("gate", g)]);
                 match was(b, &part, Field::Gate) {
                     Some(old) => format!(
-                        "{}<span class=\"chg\">{}</span>, <span class=\"was\">{}</span>",
+                        "{}<span class=\"chg\">{}</span>,<span class=\"was\">{}</span>",
                         escape(&line.replace(g, "")),
                         escape(g),
                         escape(&fill(&gettext("was {value}"), &[("value", old)]))
@@ -894,9 +916,14 @@ fn flight(card: &Card, ctx: &Ctx, trip: &mailrs_domain::booking::Trip) -> String
             if let Some(seat) = &leg.seat {
                 line.push(escape(&fill(&gettext("Seat {seat}"), &[("seat", seat)])));
             }
+            let pill = match (cancelled, card.leg_words(leg)) {
+                (true, _) => status(Tone::Bad, &gettext("Cancelled")),
+                (false, Some((tone, words))) => status(tone, &words),
+                (false, None) => String::new(),
+            };
             let _ = write!(
                 out,
-                "<section class=\"bleg\"><p class=\"bl\">{}</p>{}<p class=\"bdet\">{}</p></section>",
+                "<section class=\"bleg\"><div class=\"blh\"><p class=\"bl\">{}</p>{pill}</div>{}<p class=\"bdet\">{}</p></section>",
                 escape(&caption),
                 leg_route(b, leg, "s28"),
                 line.join("  ·  ")
@@ -2282,6 +2309,19 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
         ),
     };
     let assisted = b.source == Source::Assistant;
+    // A one-flight card says its flight status last, as its pill does.
+    let name = match (&b.kind, b.state.cancelled()) {
+        (Kind::Flight(trip), false) if trip.legs.len() == 1 => card
+            .leg_words(&trip.legs[0])
+            .map(|(_, words)| {
+                fill(
+                    &gettext("{card}, {status}"),
+                    &[("card", &spoken(b, ctx)), ("status", &words)],
+                )
+            })
+            .unwrap_or_else(|| spoken(b, ctx)),
+        _ => spoken(b, ctx),
+    };
     let (body, foot) = match assisted {
         true => (without_status(&body), unverified + &assistant_foot(card)),
         false => (body, unverified),
@@ -2294,7 +2334,7 @@ pub fn card_html(card: &Card, ctx: &Ctx) -> String {
             (false, true) => "assistant",
             (false, false) => "",
         },
-        escape(&spoken(b, ctx))
+        escape(&name)
     )
 }
 
@@ -2437,7 +2477,7 @@ const RULES: &str = "\
 .rt.s26{--s:26px;--m:15px;--g:22px;margin-bottom:19px}.rt.s28{--s:28px;--m:18px;--g:38px;margin:0 0 11px}.rt.s24{--s:24px;--m:13px;--g:22px;margin:0 0 12px}\
 .re{display:flex;flex-direction:column;min-width:0}.re.rr{text-align:right;align-items:flex-end}\
 .rc{font-size:var(--s);line-height:var(--s);font-weight:800;letter-spacing:.5px;overflow-wrap:anywhere}\
-.rtm,.re .chg{margin-top:calc(9.2px - .158 * var(--s));font-size:17px;line-height:22px;font-weight:700}.re .chg{font-weight:800}\
+.rtm,.rtc{margin-top:calc(9.2px - .158 * var(--s));font-size:17px;line-height:22px;font-weight:700}.re .chg{font-weight:800}\
 .re .old{font-size:14px}\
 .rcy{margin-top:1.5px;font-size:12.5px;line-height:16px;color:var(--d);font-weight:500}\
 .rm{display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--m) + .122 * var(--s) - 24.3px);min-width:0}\
@@ -2449,7 +2489,7 @@ const RULES: &str = "\
 .rt:not(.s26):not(.s24) .rl .i{width:15px;height:15px}\
 .rt.s26 .rl .i,.rt.s24 .rl .i{fill:none;stroke:currentColor;width:16px;height:16px}\
 .bleg{box-sizing:border-box;margin-bottom:10px;padding:14px 16px 0;background:var(--v);border:1px solid var(--l);border-radius:12px}\
-.bleg>.bl{margin:0}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
+.blh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:-5px -4px -6px 0}.blh .bl{margin:5px 0 0}.blh .bs{flex:none}.bleg .rt{margin-top:8px}.bleg .rt.s28{margin-top:10px}\
 .bdet{margin:0 -16px;padding:6px 16px 7px;border-top:1px solid var(--l);color:var(--d);font-size:12.5px;line-height:16px;font-weight:500}\
 .bchg{position:relative;display:flex;justify-content:center;align-items:center;height:44px;margin:0}\
 .bchg::before{content:\"\";position:absolute;left:50%;top:0;bottom:0;border-left:2px dotted var(--l2)}\
@@ -2591,6 +2631,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         }
     }
 
@@ -2711,6 +2752,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         };
         let html = card_html(&stay, &ctx());
         assert!(html.contains("could not confirm this came from alder-bank.example"));
@@ -2828,6 +2870,7 @@ mod tests {
                     file: None,
                     synced: None,
                     reader: None,
+                    status: vec![],
                 },
                 &ctx(),
             );
@@ -2874,6 +2917,7 @@ mod tests {
             file,
             synced: None,
             reader: None,
+            status: vec![],
         }
     }
 
@@ -2923,6 +2967,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         };
         let shut = card_html(&stay, &ctx());
         assert!(!shut.contains("front.jpg"));
@@ -2971,6 +3016,7 @@ mod tests {
             file: None,
             synced,
             reader: None,
+            status: vec![],
         }
     }
 
@@ -3060,5 +3106,108 @@ mod tests {
         assert!(html.find("Check In").unwrap() < html.find("Add to Calendar").unwrap());
         let filled = html.find("class=\"bp pr\"").unwrap();
         assert!(filled > html.find("Check In").unwrap());
+    }
+
+    fn said(mut card: Card, delay: i64, gate_changed: bool) -> Card {
+        let Kind::Flight(trip) = &card.booking.kind else {
+            panic!("a flight")
+        };
+        let leg = &trip.legs[0];
+        card.status = vec![(
+            leg.key(),
+            LegStatus {
+                planned: leg.departs.clone(),
+                delay,
+                gate_changed,
+            },
+        )];
+        card
+    }
+
+    fn pills(html: &str) -> Vec<String> {
+        html.split("<span class=\"bs ")
+            .skip(1)
+            .map(|p| p.split("</span>").next().unwrap().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn a_flight_no_later_mail_spoke_of_shows_the_booking_state() {
+        let html = card_html(&flight_card(None, None), &ctx());
+        assert_eq!(pills(&html).len(), 1);
+        assert!(pills(&html)[0].contains("Confirmed"));
+    }
+
+    #[test]
+    fn a_later_mail_turns_the_state_pill_into_the_flight_status() {
+        let html = card_html(&said(flight_card(None, None), 0, false), &ctx());
+        assert_eq!(pills(&html).len(), 1);
+        assert!(
+            pills(&html)[0].starts_with("ok\" role=\"status\"><i aria-hidden=\"true\"></i>On time")
+        );
+        let html = card_html(&said(flight_card(None, None), 25, true), &ctx());
+        assert!(pills(&html)[0].starts_with("warn"));
+        assert!(pills(&html)[0].ends_with("Delayed 25 min"));
+        let html = card_html(&said(flight_card(None, None), 3, true), &ctx());
+        assert!(pills(&html)[0].ends_with("Gate changed"));
+    }
+
+    #[test]
+    fn a_delay_under_five_minutes_draws_no_delay_pill() {
+        let html = card_html(&said(flight_card(None, None), 4, false), &ctx());
+        assert!(pills(&html)[0].ends_with("On time"));
+    }
+
+    #[test]
+    fn a_cancelled_flight_keeps_the_cancelled_pill_whatever_was_said() {
+        let mut card = said(flight_card(None, None), 25, false);
+        card.booking.state = State::Cancelled { on: 0 };
+        let html = card_html(&card, &ctx());
+        assert_eq!(pills(&html).len(), 1);
+        assert!(pills(&html)[0].ends_with("Cancelled"));
+    }
+
+    #[test]
+    fn the_cards_spoken_name_ends_with_its_flight_status() {
+        let html = card_html(&said(flight_card(None, None), 25, false), &ctx());
+        assert!(html.contains("aria-label=\"Flight, "));
+        assert!(html.contains(", Delayed 25 min\""));
+    }
+
+    #[test]
+    fn each_leg_of_a_return_trip_carries_its_own_pill() {
+        let mut card = said(flight_card(None, None), 25, false);
+        let Kind::Flight(trip) = &mut card.booking.kind else {
+            panic!()
+        };
+        let mut back = trip.legs[0].clone();
+        back.number = "TP 1363".into();
+        back.departs = at("2027-01-18T20:35:00");
+        trip.legs.push(back.clone());
+        card.status.push((
+            back.key(),
+            LegStatus {
+                planned: back.departs.clone(),
+                delay: 0,
+                gate_changed: true,
+            },
+        ));
+        let html = card_html(&card, &ctx());
+        let found = pills(&html);
+        assert_eq!(found.len(), 2);
+        assert!(found[0].ends_with("Delayed 25 min"));
+        assert!(found[1].ends_with("Gate changed"));
+    }
+
+    #[test]
+    fn a_return_trip_nobody_wrote_about_draws_no_leg_pill() {
+        let mut card = flight_card(None, None);
+        let Kind::Flight(trip) = &mut card.booking.kind else {
+            panic!()
+        };
+        let mut back = trip.legs[0].clone();
+        back.departs = at("2027-01-18T20:35:00");
+        trip.legs.push(back);
+        assert!(pills(&card_html(&card, &ctx())).is_empty());
     }
 }

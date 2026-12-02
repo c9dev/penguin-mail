@@ -1065,52 +1065,64 @@ msgstr "Penguin Mail {version} 已是最新版本"
 msgid "Could not reach GitHub to check for updates"
 msgstr "无法连接至 GitHub 检查更新"
 
-#: app/src/assistant/mod.rs:123
+#: app/src/assistant/mod.rs:126
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "助手尚未启用。请在 [首选项] 中选择模型。"
 
-#: app/src/assistant/mod.rs:125
+#: app/src/assistant/mod.rs:128
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "尚未设置翻译模型。请在 [首选项] 的 [AI] 页面中选择。"
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:131
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "尚未设置取消订阅的模型。请在 [首选项] 的 [AI] 页面中选择。"
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:134
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr "尚未设置读取预订的模型。请在 [首选项] 的 [AI] 页面中选择。"
 
-#: app/src/assistant/mod.rs:137
+#: app/src/assistant/mod.rs:140
 msgid "Choose a model for the local server in Preferences."
 msgstr "请在 [首选项] 中选择本地服务器的模型。"
 
-#: app/src/assistant/mod.rs:149
+#: app/src/assistant/mod.rs:152
 msgid "Add an Anthropic API key in Preferences."
 msgstr "请在 [首选项] 中添加 Anthropic API 密钥。"
 
-#: app/src/assistant/mod.rs:156
+#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+msgid "Choose a model for {provider} in Preferences."
+msgstr "请在首选项中为 {provider} 选择模型。"
+
+#: app/src/assistant/mod.rs:167
+msgid "Add a {provider} API key in Preferences."
+msgstr "请在首选项中添加 {provider} API 密钥。"
+
+#: app/src/assistant/mod.rs:188
+msgid "{tool} is not installed. Install it and sign in, then try again."
+msgstr "未安装 {tool}。请安装并登录，然后重试。"
+
+#: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "尚未安装 Claude Code。请安装并登录后重试。"
 
-#: app/src/assistant/mod.rs:230
+#: app/src/assistant/mod.rs:278
 msgid "Summarize this conversation"
 msgstr "生成此对话的摘要"
 
-#: app/src/assistant/mod.rs:231
+#: app/src/assistant/mod.rs:279
 msgid "Explain this conversation"
 msgstr "解释此会话"
 
-#: app/src/assistant/mod.rs:264
+#: app/src/assistant/mod.rs:312
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "请等待会话加载完成，然后重试。"
 
-#: app/src/assistant/mod.rs:289
+#: app/src/assistant/mod.rs:337
 msgid "This message's headers are too large to analyze."
 msgstr "此邮件的标头过大，无法分析。"
 
-#: app/src/assistant/mod.rs:299
+#: app/src/assistant/mod.rs:347
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
@@ -1965,7 +1977,7 @@ msgstr "请输入 SearXNG 服务器的地址。"
 msgid "Choose Brave Search or SearXNG for a local model to search with."
 msgstr "请选择 Brave Search 或 SearXNG 供本地模型搜索。"
 
-#: app/src/assistant/sources/web.rs:354
+#: app/src/assistant/sources/web.rs:356
 msgid ""
 "Open this web page?\n"
 "\n"
@@ -1981,7 +1993,7 @@ msgstr ""
 "网站会收到完整网址，包括问号后的所有内容。[始终允许] 只适用于此网址，不包含其"
 "他网址。"
 
-#: app/src/assistant/sources/web.rs:468
+#: app/src/assistant/sources/web.rs:470
 msgid "Keenable refused the API key."
 msgstr "Keenable 拒绝了 API 密钥。"
 
@@ -3920,7 +3932,7 @@ msgstr "小于 {size}"
 msgid "Larger than {size}"
 msgstr "大于 {size}"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1122
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1183
 msgid "All mail"
 msgstr "所有邮件"
 
@@ -4022,259 +4034,263 @@ msgstr "在此电脑上，Penguin Mail 打开时"
 msgid "On the server"
 msgstr "在服务器上"
 
-#: app/src/settings/mod.rs:280 app/src/settings/mod.rs:495
-#: app/src/settings/mod.rs:1032 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:543
+#: app/src/settings/mod.rs:1093 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "关闭"
 
-#: app/src/settings/mod.rs:281
+#: app/src/settings/mod.rs:295
 msgid "Local Server"
 msgstr "本地服务器"
 
-#: app/src/settings/mod.rs:282
+#: app/src/settings/mod.rs:296
 msgid "Anthropic API"
 msgstr "Anthropic API"
 
-#: app/src/settings/mod.rs:283
+#: app/src/settings/mod.rs:297
 msgid "Claude Subscription"
 msgstr "Claude 订阅"
 
-#: app/src/settings/mod.rs:310 app/src/ui/window.rs:3963
+#: app/src/settings/mod.rs:301
+msgid "API Key"
+msgstr "API 密钥"
+
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3963
 #: app/src/ui/window.rs:4061
 msgid "Assistant"
 msgstr "助手"
 
-#: app/src/settings/mod.rs:311 app/src/ui/preferences.rs:302
+#: app/src/settings/mod.rs:350 app/src/ui/preferences.rs:302
 msgid "Translation"
 msgstr "翻译"
 
 #. The assistant's running label says "Unsubscribing" too, and
 #. means the act rather than the feature, which Portuguese
 #. words differently.
-#: app/src/settings/mod.rs:315
+#: app/src/settings/mod.rs:354
 msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "取消订阅"
 
-#: app/src/settings/mod.rs:316
+#: app/src/settings/mod.rs:355
 msgid "Reading Bookings"
 msgstr "读取预订"
 
-#: app/src/settings/mod.rs:322
+#: app/src/settings/mod.rs:361
 msgid "Answers questions and acts on your mail"
 msgstr "回答问题并处理邮件"
 
-#: app/src/settings/mod.rs:323
+#: app/src/settings/mod.rs:362
 msgid "Translates a message when you ask"
 msgstr "依要求翻译邮件"
 
-#: app/src/settings/mod.rs:325
+#: app/src/settings/mod.rs:364
 msgid "Reads a newsletter's unsubscribe page when the rules cannot"
 msgstr "规则无法处理时，读取邮件简报的取消订阅页面"
 
-#: app/src/settings/mod.rs:328
+#: app/src/settings/mod.rs:367
 msgid "Fills in a card for booking mail that has no details built in"
 msgstr "为没有内置详情的预订邮件填写卡片"
 
-#: app/src/settings/mod.rs:366
+#: app/src/settings/mod.rs:405
 msgid "Same as the Assistant"
 msgstr "与助手相同"
 
-#: app/src/settings/mod.rs:496
+#: app/src/settings/mod.rs:544
 msgid "Claude's own only"
 msgstr "仅限 Claude 内置搜索"
 
-#: app/src/settings/mod.rs:497
+#: app/src/settings/mod.rs:545
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:498
+#: app/src/settings/mod.rs:546
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:499
+#: app/src/settings/mod.rs:547
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:721
+#: app/src/settings/mod.rs:782
 msgid "Rich text"
 msgstr "富文本"
 
-#: app/src/settings/mod.rs:722
+#: app/src/settings/mod.rs:783
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:741 app/src/settings/mod.rs:763
+#: app/src/settings/mod.rs:802 app/src/settings/mod.rs:824
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "自动"
 
-#: app/src/settings/mod.rs:742 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:803 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "星期一"
 
-#: app/src/settings/mod.rs:743 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:804 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "星期日"
 
-#: app/src/settings/mod.rs:764
+#: app/src/settings/mod.rs:825
 msgid "12-hour (AM/PM)"
 msgstr "12 小时制（AM/PM）"
 
-#: app/src/settings/mod.rs:765
+#: app/src/settings/mod.rs:826
 msgid "24-hour"
 msgstr "24 小时制"
 
-#: app/src/settings/mod.rs:803
+#: app/src/settings/mod.rs:864
 msgid "When opened"
 msgstr "打开时"
 
-#: app/src/settings/mod.rs:804
+#: app/src/settings/mod.rs:865
 msgid "After 2 seconds"
 msgstr "2 秒后"
 
-#: app/src/settings/mod.rs:805
+#: app/src/settings/mod.rs:866
 msgid "Only when I choose"
 msgstr "仅在手动选择时"
 
-#: app/src/settings/mod.rs:821 app/src/settings/mod.rs:839
+#: app/src/settings/mod.rs:882 app/src/settings/mod.rs:900
 msgid "Ask each time"
 msgstr "每次询问"
 
-#: app/src/settings/mod.rs:822
+#: app/src/settings/mod.rs:883
 msgid "Always load"
 msgstr "始终加载"
 
-#: app/src/settings/mod.rs:840
+#: app/src/settings/mod.rs:901
 msgid "Never ask"
 msgstr "永不询问"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:928
 msgid "No Preview"
 msgstr "无预览"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:929
 msgid "1 Line"
 msgstr "1 行"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:930
 msgid "2 Lines"
 msgstr "2 行"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:886 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:947 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:902
+#: app/src/settings/mod.rs:963
 msgid "Comfortable"
 msgstr "舒适"
 
-#: app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:964
 msgid "Compact"
 msgstr "紧凑"
 
-#: app/src/settings/mod.rs:928
+#: app/src/settings/mod.rs:989
 msgid "Beside the Message"
 msgstr "在邮件旁边"
 
-#: app/src/settings/mod.rs:929
+#: app/src/settings/mod.rs:990
 msgid "Full Window Width"
 msgstr "整个窗口宽度"
 
-#: app/src/settings/mod.rs:956
+#: app/src/settings/mod.rs:1017
 msgid "Short (80 Characters)"
 msgstr "简短（80 个字符）"
 
-#: app/src/settings/mod.rs:957
+#: app/src/settings/mod.rs:1018
 msgid "Medium (140 Characters)"
 msgstr "中等（140 个字符）"
 
-#: app/src/settings/mod.rs:958
+#: app/src/settings/mod.rs:1019
 msgid "Long (280 Characters)"
 msgstr "较长（280 个字符）"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:1053
 msgid "Small"
 msgstr "小"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:1054
 msgid "Default"
 msgstr "默认"
 
-#: app/src/settings/mod.rs:994
+#: app/src/settings/mod.rs:1055
 msgid "Large"
 msgstr "大"
 
-#: app/src/settings/mod.rs:995
+#: app/src/settings/mod.rs:1056
 msgid "Larger"
 msgstr "更大"
 
-#: app/src/settings/mod.rs:1033
+#: app/src/settings/mod.rs:1094
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: app/src/settings/mod.rs:1034
+#: app/src/settings/mod.rs:1095
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: app/src/settings/mod.rs:1035
+#: app/src/settings/mod.rs:1096
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: app/src/settings/mod.rs:1036
+#: app/src/settings/mod.rs:1097
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: app/src/settings/mod.rs:1053
+#: app/src/settings/mod.rs:1114
 msgid "Follow system"
 msgstr "跟随系统"
 
-#: app/src/settings/mod.rs:1054
+#: app/src/settings/mod.rs:1115
 msgid "Light"
 msgstr "浅色"
 
-#: app/src/settings/mod.rs:1055
+#: app/src/settings/mod.rs:1116
 msgid "Dark"
 msgstr "深色"
 
-#: app/src/settings/mod.rs:1091
+#: app/src/settings/mod.rs:1152
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "每 {count} 秒"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1160
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "每 {count} 分钟"
 
-#: app/src/settings/mod.rs:1116
+#: app/src/settings/mod.rs:1177
 msgid "2 weeks"
 msgstr "2 周"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1178
 msgid "30 days"
 msgstr "30 天"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1179
 msgid "90 days"
 msgstr "90 天"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1180
 msgid "1 year"
 msgstr "1 年"
 
-#: app/src/settings/mod.rs:1120
+#: app/src/settings/mod.rs:1181
 msgid "2 years"
 msgstr "2 年"
 
-#: app/src/settings/mod.rs:1121
+#: app/src/settings/mod.rs:1182
 msgid "5 years"
 msgstr "5 年"
 
-#: app/src/settings/mod.rs:1143
+#: app/src/settings/mod.rs:1204
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4282,19 +4298,19 @@ msgstr ""
 "每封邮件都会保留在此电脑上。大型账号会占用大量磁盘空间和内存，较旧的邮件会在"
 "后台下载。"
 
-#: app/src/settings/mod.rs:1145
+#: app/src/settings/mod.rs:1206
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "收件箱中的所有邮件也会保留，较旧的邮件仍可搜索"
 
-#: app/src/settings/mod.rs:1152
+#: app/src/settings/mod.rs:1213
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1153
+#: app/src/settings/mod.rs:1214
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1154
+#: app/src/settings/mod.rs:1215
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4413,7 +4429,8 @@ msgstr "中文"
 msgid "English"
 msgstr "英语"
 
-#: app/src/translation.rs:965
+#: app/src/translation.rs:965 app/src/translation.rs:981
+#: app/src/translation.rs:990
 msgid "The message goes to {host}, for {model} to read."
 msgstr "邮件会发送至 {host}，供 {model} 读取。"
 
@@ -4880,7 +4897,7 @@ msgstr "用户名留空即以电子邮件地址登录。"
 msgid "Use These Settings"
 msgstr "使用这些设置"
 
-#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:78
+#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:85
 msgid "Server Address"
 msgstr "服务器地址"
 
@@ -5164,52 +5181,56 @@ msgstr "结果"
 msgid "Input"
 msgstr "输入"
 
-#: app/src/ui/assistant/controls.rs:74 app/src/ui/assistant/controls.rs:77
+#: app/src/ui/assistant/controls.rs:77 app/src/ui/assistant/controls.rs:80
 msgid "Tools"
 msgstr "工具"
 
-#: app/src/ui/assistant/controls.rs:92 app/src/ui/assistant_mcp_prefs.rs:28
+#: app/src/ui/assistant/controls.rs:95 app/src/ui/assistant_mcp_prefs.rs:28
 msgid "MCP Servers"
 msgstr "MCP 服务器"
 
-#: app/src/ui/assistant/controls.rs:93
+#: app/src/ui/assistant/controls.rs:96
 msgid "Servers you added. The assistant asks before each call."
 msgstr "您添加的服务器。助手会在每次调用前征求同意。"
 
-#: app/src/ui/assistant/controls.rs:97 app/src/ui/assistant_skills_prefs.rs:18
+#: app/src/ui/assistant/controls.rs:100 app/src/ui/assistant_skills_prefs.rs:18
 msgid "Skills"
 msgstr "技能"
 
-#: app/src/ui/assistant/controls.rs:98
+#: app/src/ui/assistant/controls.rs:101
 msgid "Instruction folders. Each stays off until you turn it on."
 msgstr "提供任务指引的文件夹。各技能默认关闭，直到您启用。"
 
-#: app/src/ui/assistant/controls.rs:142
+#: app/src/ui/assistant/controls.rs:145
 msgid "Changes apply to your next question."
 msgstr "更改将应用到您的下一个问题。"
 
-#: app/src/ui/assistant/controls.rs:151 app/src/ui/assistant/controls.rs:203
+#: app/src/ui/assistant/controls.rs:154 app/src/ui/assistant/controls.rs:206
 msgid "Manage in Preferences"
 msgstr "在首选项中管理"
 
-#: app/src/ui/assistant/controls.rs:179 app/src/ui/assistant/controls.rs:181
-#: app/src/ui/assistant_prefs.rs:698
+#: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
+#: app/src/ui/assistant_prefs.rs:871
 msgid "Search models"
 msgstr "搜索模型"
 
-#: app/src/ui/assistant/controls.rs:230 app/src/ui/assistant_prefs.rs:715
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:888
 msgid "Asking for the model list…"
 msgstr "正在查找模型列表…"
 
-#: app/src/ui/assistant/controls.rs:292 app/src/ui/assistant_prefs.rs:646
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:812
 msgid "Claude Code's own default"
 msgstr "Claude Code 内置默认模型"
 
-#: app/src/ui/assistant/controls.rs:337
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:815
+msgid "{tool}'s own default"
+msgstr "{tool} 自身的默认值"
+
+#: app/src/ui/assistant/controls.rs:351
 msgid "Current model"
 msgstr "目前的模型"
 
-#: app/src/ui/assistant/controls.rs:388
+#: app/src/ui/assistant/controls.rs:402
 msgid "No models found."
 msgstr "找不到模型。"
 
@@ -5325,7 +5346,7 @@ msgstr "Bearer 令牌（可选）"
 msgid "Test the Server"
 msgstr "测试服务器"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:406
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:547
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "测试"
@@ -5443,7 +5464,7 @@ msgstr "允许这些聊天读取其他邮件、执行操作和联系外部服务
 msgid "Connections"
 msgstr "连接"
 
-#: app/src/ui/assistant_prefs.rs:70
+#: app/src/ui/assistant_prefs.rs:72
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -5453,98 +5474,111 @@ msgstr ""
 "让邮件留在此电脑上。使用 Anthropic 或 Claude 订阅时，功能读取的内容会发送至 "
 "Anthropic。"
 
-#: app/src/ui/assistant_prefs.rs:83
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
+"the provider you choose."
+msgstr ""
+"使用 Grok、Copilot、OpenCode 或 API 密钥时，功能读取的内容会发送给你选择的提"
+"供商。"
+
+#: app/src/ui/assistant_prefs.rs:90
 msgid "API Key (Optional)"
 msgstr "API 密钥（选填）"
 
-#: app/src/ui/assistant_prefs.rs:88
+#: app/src/ui/assistant_prefs.rs:95
 msgid "Anthropic API Key"
 msgstr "Anthropic API 密钥"
 
-#: app/src/ui/assistant_prefs.rs:111
+#: app/src/ui/assistant_prefs.rs:101
+msgid "Provider"
+msgstr "提供商"
+
+#: app/src/ui/assistant_prefs.rs:135
 msgid "Uses your Claude subscription through {path}"
 msgstr "通过 {path} 使用 Claude 订阅"
 
-#: app/src/ui/assistant_prefs.rs:114
+#: app/src/ui/assistant_prefs.rs:138
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr "找不到。请安装 Claude Code，并运行一次 claude 以登录。"
 
-#: app/src/ui/assistant_prefs.rs:142
+#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
 msgstr "已移除密钥"
 
-#: app/src/ui/assistant_prefs.rs:144
+#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
 msgid "Saved in the keyring"
 msgstr "已保存至密钥环"
 
-#: app/src/ui/assistant_prefs.rs:151
+#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:501
 msgid "Key saved in the keyring"
 msgstr "已将密钥保存至密钥环"
 
-#: app/src/ui/assistant_prefs.rs:153
+#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:508
 msgid "No key saved"
 msgstr "尚未保存密钥"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:202
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API 密钥（已保存）"
 
-#: app/src/ui/assistant_prefs.rs:171
+#: app/src/ui/assistant_prefs.rs:206
 msgid "Used For"
 msgstr "用途"
 
-#: app/src/ui/assistant_prefs.rs:173
+#: app/src/ui/assistant_prefs.rs:208
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "每项功能会将读取的内容发送至为该功能选择的模型。"
 
-#: app/src/ui/assistant_prefs.rs:193
+#: app/src/ui/assistant_prefs.rs:281
 msgid "Reasoning"
 msgstr "推理"
 
-#: app/src/ui/assistant_prefs.rs:195
+#: app/src/ui/assistant_prefs.rs:283
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
-"replies faster. Claude Code uses its own settings."
+"replies faster. Claude Code and the other coding tools use their own "
+"settings."
 msgstr ""
-"要求支持此功能的模型在回答前进行思考。关闭此选项可能会加快回复。Claude Code "
-"使用自己的设置。"
+"要求受支持的模型在回答前先思考。关闭后回复可能更快。Claude Code 和其他编程工"
+"具使用它们自己的设置。"
 
-#: app/src/ui/assistant_prefs.rs:201
+#: app/src/ui/assistant_prefs.rs:289
 msgid "Assistant Chats"
 msgstr "助手对话"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:294
 msgid "Email Translations"
 msgstr "邮件翻译"
 
-#: app/src/ui/assistant_prefs.rs:223 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:311 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:71
 msgid "Conversation"
 msgstr "对话"
 
-#: app/src/ui/assistant_prefs.rs:226
+#: app/src/ui/assistant_prefs.rs:314
 msgid "Show Details Expanded"
 msgstr "展开详细信息"
 
-#: app/src/ui/assistant_prefs.rs:228
+#: app/src/ui/assistant_prefs.rs:316
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "显示模型的思考过程及运行的每个工具时，自动展开内容"
 
-#: app/src/ui/assistant_prefs.rs:243 app/src/ui/assistant_prefs.rs:249
+#: app/src/ui/assistant_prefs.rs:331 app/src/ui/assistant_prefs.rs:337
 msgid "Model Requests per Answer"
 msgstr "每次回答的模型请求数"
 
-#: app/src/ui/assistant_prefs.rs:245
+#: app/src/ui/assistant_prefs.rs:333
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
 msgstr "助手放弃前，每轮可请求模型的次数。每次运行工具计为一次请求。"
 
-#: app/src/ui/assistant_prefs.rs:274 app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:362 app/src/ui/assistant_prefs.rs:383
 msgid "AI Language"
 msgstr "AI 语言"
 
-#: app/src/ui/assistant_prefs.rs:276
+#: app/src/ui/assistant_prefs.rs:364
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -5553,99 +5587,126 @@ msgstr ""
 "助手回答、摘要及翻译使用的语言。除非另有要求，邮件回复与草稿会沿用往来邮件的"
 "语言。"
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:369
 msgid "Same as Interface"
 msgstr "与界面相同"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:371
 msgid "Other…"
 msgstr "其他…"
 
-#: app/src/ui/assistant_prefs.rs:300
+#: app/src/ui/assistant_prefs.rs:388
 msgid "Language Name"
 msgstr "语言名称"
 
-#: app/src/ui/assistant_prefs.rs:329
+#: app/src/ui/assistant_prefs.rs:417
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
 msgstr "请输入最多 80 个字符的语言名称，可使用字母、空格、连字符、撇号或括号。"
 
-#: app/src/ui/assistant_prefs.rs:347
+#: app/src/ui/assistant_prefs.rs:435
 msgid "Always Allowed"
 msgstr "始终允许"
 
-#: app/src/ui/assistant_prefs.rs:349
+#: app/src/ui/assistant_prefs.rs:437
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "无须询问即可运行的外部工具。移除工具后，下次运行前会再次询问。"
 
-#: app/src/ui/assistant_prefs.rs:365
+#: app/src/ui/assistant_prefs.rs:453
 msgid "Ask Again"
 msgstr "再次询问"
 
-#: app/src/ui/assistant_prefs.rs:369
+#: app/src/ui/assistant_prefs.rs:457
 msgid "Ask again before {tool}"
 msgstr "运行 {tool} 前再次询问"
 
-#: app/src/ui/assistant_prefs.rs:410
+#: app/src/ui/assistant_prefs.rs:479
+msgid "Not found. Install {tool} and sign in by running {command}."
+msgstr "未找到。请安装 {tool}，并运行 {command} 登录。"
+
+#: app/src/ui/assistant_prefs.rs:484
+msgid "Uses your {tool} login through {path}"
+msgstr "通过 {path} 使用你的 {tool} 登录"
+
+#: app/src/ui/assistant_prefs.rs:504
+msgid "Using the key in {variable}"
+msgstr "正在使用 {variable} 中的密钥"
+
+#: app/src/ui/assistant_prefs.rs:515
+msgid "{provider} API Key"
+msgstr "{provider} API 密钥"
+
+#: app/src/ui/assistant_prefs.rs:520
+msgid "{provider} API Key (Saved)"
+msgstr "{provider} API 密钥（已保存）"
+
+#: app/src/ui/assistant_prefs.rs:551
 msgid "Test the Connection"
 msgstr "测试连接"
 
-#: app/src/ui/assistant_prefs.rs:437 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:578 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "未响应：{reason}"
 
-#: app/src/ui/assistant_prefs.rs:500
+#: app/src/ui/assistant_prefs.rs:649
 msgid "Connection"
 msgstr "连接"
 
-#: app/src/ui/assistant_prefs.rs:654
+#: app/src/ui/assistant_prefs.rs:827
 msgid "Model"
 msgstr "模型"
 
-#: app/src/ui/assistant_prefs.rs:673 app/src/ui/assistant_prefs.rs:677
+#: app/src/ui/assistant_prefs.rs:846 app/src/ui/assistant_prefs.rs:850
 msgid "Models You Can Use"
 msgstr "可用的模型"
 
-#: app/src/ui/assistant_prefs.rs:831
+#: app/src/ui/assistant_prefs.rs:1004
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "此服务商未列出模型。请在输入框中输入名称。"
 
-#: app/src/ui/assistant_prefs.rs:866
+#: app/src/ui/assistant_prefs.rs:1039
 msgid "alias"
 msgstr "别名"
 
-#: app/src/ui/assistant_prefs.rs:906
+#: app/src/ui/assistant_prefs.rs:1081
 msgid "Found on This Computer"
 msgstr "在此电脑上找到"
 
-#: app/src/ui/assistant_prefs.rs:910
-msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
-msgstr "正在寻找 LM Studio、Ollama、Unsloth 和 Claude Code…"
+#: app/src/ui/assistant_prefs.rs:1085
+msgid "Looking for local servers, coding-agent tools, and API keys…"
+msgstr "正在查找本地服务器、编程代理工具和 API 密钥…"
 
-#: app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant_prefs.rs:1102
 msgid "Nothing found"
 msgstr "未找到"
 
-#: app/src/ui/assistant_prefs.rs:928
+#: app/src/ui/assistant_prefs.rs:1104
 msgid ""
-"Start LM Studio's server or Ollama, or install Claude Code, then open "
+"Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
+"OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
 "Preferences again."
 msgstr ""
-"请启动 LM Studio 服务器或 Ollama，或安装 Claude Code，再重新打开 [首选项]。"
+"请启动 LM Studio 服务器或 Ollama，安装 Claude Code、Grok、Copilot 或 "
+"OpenCode，或设置 OPENAI_API_KEY 之类的 API 密钥变量，然后重新打开首选项。"
 
-#: app/src/ui/assistant_prefs.rs:940
+#: app/src/ui/assistant_prefs.rs:1116
+msgid ""
+"Not signed in. Run {command} in a terminal, then open Preferences again."
+msgstr "尚未登录。请在终端中运行 {command}，然后重新打开首选项。"
+
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 与其他 {count} 个模型"
 
-#: app/src/ui/assistant_prefs.rs:952
+#: app/src/ui/assistant_prefs.rs:1135
 msgid "Use"
 msgstr "使用"
 
-#: app/src/ui/assistant_prefs.rs:957
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Use {provider}"
 msgstr "使用 {provider}"
 
@@ -5730,11 +5791,11 @@ msgstr "网页搜索"
 #: app/src/ui/assistant_web_prefs.rs:20
 msgid ""
 "Lets the assistant search the web and read pages. Claude searches with "
-"Anthropic's own tools. A local model searches with the engine chosen here, "
+"Anthropic's own tools. Any other model searches with the engine chosen here, "
 "which receives every query."
 msgstr ""
-"让助手搜索网页及读取页面。Claude 使用 Anthropic 内置工具搜索。本地模型使用此"
-"处选择的搜索引擎，每次查询都会发送至该引擎。"
+"让助手搜索网页并阅读页面。Claude 使用 Anthropic 自己的工具搜索。其他任何模型"
+"都使用你在此选择的搜索引擎，该引擎会收到每一次查询。"
 
 #: app/src/ui/assistant_web_prefs.rs:29
 msgid "Search With"
@@ -12915,7 +12976,7 @@ msgstr "查看存储空间"
 msgid "Hide Storage Warning Until Next Launch"
 msgstr "隐藏空间警告至下次启动"
 
-#: app/src/ui/window/thread.rs:712
+#: app/src/ui/window/thread.rs:713
 msgid "The account is not connected yet."
 msgstr "账号尚未连接。"
 
@@ -13581,532 +13642,548 @@ msgstr[0] "{named} 与其他 {count} 位"
 msgid "me"
 msgstr "我"
 
-#: client/src/render/cards.rs:191
+#: client/src/render/cards.rs:63
+msgid "On time"
+msgstr "准点"
+
+#: client/src/render/cards.rs:67
+msgid "Delayed {minutes} min"
+msgstr "延误 {minutes} 分钟"
+
+#: client/src/render/cards.rs:71
+msgid "Gate changed"
+msgstr "登机口变更"
+
+#: client/src/render/cards.rs:210
 msgid "{minutes} min"
 msgstr "{minutes} 分钟"
 
-#: client/src/render/cards.rs:192
+#: client/src/render/cards.rs:211
 msgid "{hours} h"
 msgstr "{hours} 小时"
 
-#: client/src/render/cards.rs:194
+#: client/src/render/cards.rs:213
 msgid "{hours} h {minutes} min"
 msgstr "{hours} 小时 {minutes} 分钟"
 
-#: client/src/render/cards.rs:400
+#: client/src/render/cards.rs:419
 msgid "Open Map"
 msgstr "打开地图"
 
-#: client/src/render/cards.rs:435
+#: client/src/render/cards.rs:454
 msgid "Update Calendar"
 msgstr "更新日历"
 
-#: client/src/render/cards.rs:491 client/src/render/cards.rs:887
+#: client/src/render/cards.rs:510 client/src/render/cards.rs:909
 msgid "was {value}"
 msgstr "原为 {value}"
 
-#: client/src/render/cards.rs:550
+#: client/src/render/cards.rs:569
 msgid "{city} time"
 msgstr "{city}时间"
 
-#: client/src/render/cards.rs:551
+#: client/src/render/cards.rs:570
 msgid "{code} time"
 msgstr "{code}时间"
 
-#: client/src/render/cards.rs:577 client/src/render/cards.rs:1328
+#: client/src/render/cards.rs:596 client/src/render/cards.rs:1355
 msgid "Direct"
 msgstr "直飞"
 
-#: client/src/render/cards.rs:599
+#: client/src/render/cards.rs:618
 msgid "Confirmed"
 msgstr "已确认"
 
-#: client/src/render/cards.rs:600
+#: client/src/render/cards.rs:619
 msgid "Pending"
 msgstr "待处理"
 
-#: client/src/render/cards.rs:613
+#: client/src/render/cards.rs:632
 msgid "Cancelled on {date}."
 msgstr "已于 {date} 取消。"
 
-#: client/src/render/cards.rs:631
+#: client/src/render/cards.rs:650
 msgid "Changed on {date}"
 msgstr "已于 {date} 更改"
 
-#: client/src/render/cards.rs:646 client/src/render/cards.rs:647
+#: client/src/render/cards.rs:665 client/src/render/cards.rs:666
 msgid "Hotel booking"
 msgstr "酒店预订"
 
-#: client/src/render/cards.rs:661
+#: client/src/render/cards.rs:680
 msgid "The nights below are free again."
 msgstr "下面的几晚又空出来了。"
 
-#: client/src/render/cards.rs:703
+#: client/src/render/cards.rs:722
 msgid "Check-in"
 msgstr "入住"
 
-#: client/src/render/cards.rs:705
+#: client/src/render/cards.rs:724
 msgid "from {time}"
 msgstr "{time} 起"
 
-#: client/src/render/cards.rs:715
+#: client/src/render/cards.rs:734
 msgid "Check-out"
 msgstr "退房"
 
-#: client/src/render/cards.rs:717
+#: client/src/render/cards.rs:736
 msgid "until {time}"
 msgstr "至 {time}"
 
-#: client/src/render/cards.rs:726 client/src/render/cards.rs:1682
+#: client/src/render/cards.rs:745 client/src/render/cards.rs:1709
 msgid "Confirmation"
 msgstr "确认"
 
-#: client/src/render/cards.rs:726 client/src/render/cards.rs:1682
+#: client/src/render/cards.rs:745 client/src/render/cards.rs:1709
 msgid "Copy confirmation number"
 msgstr "复制确认号"
 
-#: client/src/render/cards.rs:743
+#: client/src/render/cards.rs:762
 msgid "Room"
 msgstr "房间"
 
-#: client/src/render/cards.rs:752 client/src/render/cards.rs:1567
-#: client/src/render/cards.rs:1699 client/src/render/cards.rs:1762
+#: client/src/render/cards.rs:771 client/src/render/cards.rs:1594
+#: client/src/render/cards.rs:1726 client/src/render/cards.rs:1789
 msgid "Directions"
 msgstr "路线"
 
-#: client/src/render/cards.rs:759 client/src/render/cards.rs:1007
-#: client/src/render/cards.rs:1489 client/src/render/cards.rs:1573
-#: client/src/render/cards.rs:1706
+#: client/src/render/cards.rs:778 client/src/render/cards.rs:1034
+#: client/src/render/cards.rs:1516 client/src/render/cards.rs:1600
+#: client/src/render/cards.rs:1733
 msgid "Manage Booking"
 msgstr "管理预订"
 
-#: client/src/render/cards.rs:790
+#: client/src/render/cards.rs:809
 msgid "Trip"
 msgstr "行程"
 
-#: client/src/render/cards.rs:798 client/src/render/cards.rs:914
-#: client/src/render/cards.rs:939 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:817 client/src/render/cards.rs:941
+#: client/src/render/cards.rs:966 client/src/render/cards.rs:1657
 msgid "Booking"
 msgstr "预订"
 
-#: client/src/render/cards.rs:800 client/src/render/cards.rs:914
-#: client/src/render/cards.rs:939 client/src/render/cards.rs:1630
+#: client/src/render/cards.rs:819 client/src/render/cards.rs:941
+#: client/src/render/cards.rs:966 client/src/render/cards.rs:1657
 msgid "Copy booking code"
 msgstr "复制预订码"
 
-#: client/src/render/cards.rs:859
+#: client/src/render/cards.rs:881
 msgid "Outbound"
 msgstr "去程"
 
-#: client/src/render/cards.rs:861
+#: client/src/render/cards.rs:883
 msgid "Return"
 msgstr "返程"
 
-#: client/src/render/cards.rs:864
+#: client/src/render/cards.rs:886
 msgid "Flight {number}"
 msgstr "航班 {number}"
 
-#: client/src/render/cards.rs:878
+#: client/src/render/cards.rs:900
 msgid "Terminal {terminal}"
 msgstr "{terminal} 号航站楼"
 
-#: client/src/render/cards.rs:881
+#: client/src/render/cards.rs:903
 msgid "Gate {gate}"
 msgstr "登机口 {gate}"
 
-#: client/src/render/cards.rs:895 client/src/render/cards.rs:1413
+#: client/src/render/cards.rs:917 client/src/render/cards.rs:1440
 msgid "Seat {seat}"
 msgstr "座位 {seat}"
 
-#: client/src/render/cards.rs:918
+#: client/src/render/cards.rs:945
 msgid "Passenger"
 msgstr "乘客"
 
-#: client/src/render/cards.rs:922
+#: client/src/render/cards.rs:949
 msgid "Terminal"
 msgstr "航站楼"
 
-#: client/src/render/cards.rs:925
+#: client/src/render/cards.rs:952
 msgid "Gate"
 msgstr "登机口"
 
-#: client/src/render/cards.rs:930 client/src/render/cards.rs:1472
+#: client/src/render/cards.rs:957 client/src/render/cards.rs:1499
 msgid "Seat"
 msgstr "座位"
 
-#: client/src/render/cards.rs:936
+#: client/src/render/cards.rs:963
 msgid "Bags"
 msgstr "行李"
 
-#: client/src/render/cards.rs:951
+#: client/src/render/cards.rs:978
 msgid "Check In"
 msgstr "办理值机"
 
-#: client/src/render/cards.rs:1012
+#: client/src/render/cards.rs:1039
 msgid "Adds both flights"
 msgstr "会添加两个航班"
 
-#: client/src/render/cards.rs:1016
+#: client/src/render/cards.rs:1043
 msgid "Check-in is open"
 msgstr "已开放值机"
 
-#: client/src/render/cards.rs:1022
+#: client/src/render/cards.rs:1049
 msgid "Check-in opens by {when}"
 msgstr "值机最迟在 {when} 开放"
 
-#: client/src/render/cards.rs:1045
+#: client/src/render/cards.rs:1072
 msgid "Ordered"
 msgstr "已下单"
 
-#: client/src/render/cards.rs:1046
+#: client/src/render/cards.rs:1073
 msgid "Shipped"
 msgstr "已发货"
 
-#: client/src/render/cards.rs:1047
+#: client/src/render/cards.rs:1074
 msgid "Out for delivery"
 msgstr "派送中"
 
-#: client/src/render/cards.rs:1048
+#: client/src/render/cards.rs:1075
 msgid "Ready for pickup"
 msgstr "可取件"
 
-#: client/src/render/cards.rs:1061
+#: client/src/render/cards.rs:1088
 msgid "Today, {time}"
 msgstr "今天，{time}"
 
-#: client/src/render/cards.rs:1173
+#: client/src/render/cards.rs:1200
 msgid "Placed {date}"
 msgstr "{date} 下单"
 
-#: client/src/render/cards.rs:1226
+#: client/src/render/cards.rs:1253
 msgid "Qty {count}"
 msgstr "数量 {count}"
 
-#: client/src/render/cards.rs:1271
+#: client/src/render/cards.rs:1298
 msgid "Track Parcel"
 msgstr "追踪包裹"
 
-#: client/src/render/cards.rs:1277
+#: client/src/render/cards.rs:1304
 msgid "View Order"
 msgstr "查看订单"
 
-#: client/src/render/cards.rs:1308
+#: client/src/render/cards.rs:1335
 msgid "Platform {platform}"
 msgstr "{platform} 站台"
 
-#: client/src/render/cards.rs:1391 client/src/render/cards.rs:1475
+#: client/src/render/cards.rs:1418 client/src/render/cards.rs:1502
 msgid "Copy ticket code"
 msgstr "复制车票码"
 
-#: client/src/render/cards.rs:1404
+#: client/src/render/cards.rs:1431
 msgid "Leg {number}"
 msgstr "第 {number} 段"
 
-#: client/src/render/cards.rs:1410
+#: client/src/render/cards.rs:1437
 msgid "Coach {coach}"
 msgstr "{coach} 号车厢"
 
-#: client/src/render/cards.rs:1429
+#: client/src/render/cards.rs:1456
 msgid "Change at {station}"
 msgstr "在 {station} 换乘"
 
-#: client/src/render/cards.rs:1435
+#: client/src/render/cards.rs:1462
 msgid "platform {from} to {to}"
 msgstr "{from} 站台到 {to} 站台"
 
-#: client/src/render/cards.rs:1469
+#: client/src/render/cards.rs:1496
 msgid "Coach"
 msgstr "车厢"
 
-#: client/src/render/cards.rs:1493
+#: client/src/render/cards.rs:1520
 msgid "Adds both trains"
 msgstr "会添加两趟列车"
 
-#: client/src/render/cards.rs:1536 client/src/render/cards.rs:1625
+#: client/src/render/cards.rs:1563 client/src/render/cards.rs:1652
 msgid "Pick-up"
 msgstr "取车"
 
-#: client/src/render/cards.rs:1539
+#: client/src/render/cards.rs:1566
 msgid "From {time}"
 msgstr "{time} 起"
 
-#: client/src/render/cards.rs:1549
+#: client/src/render/cards.rs:1576
 msgid "Drop-off"
 msgstr "还车"
 
-#: client/src/render/cards.rs:1552
+#: client/src/render/cards.rs:1579
 msgid "By {time}"
 msgstr "{time} 前"
 
-#: client/src/render/cards.rs:1558
+#: client/src/render/cards.rs:1585
 msgid "Copy reservation code"
 msgstr "复制预订码"
 
-#: client/src/render/cards.rs:1558
+#: client/src/render/cards.rs:1585
 msgid "Reservation"
 msgstr "预订"
 
-#: client/src/render/cards.rs:1561
+#: client/src/render/cards.rs:1588
 msgid "Car"
 msgstr "车辆"
 
-#: client/src/render/cards.rs:1593
+#: client/src/render/cards.rs:1620
 msgid "Booked"
 msgstr "已预订"
 
-#: client/src/render/cards.rs:1638
+#: client/src/render/cards.rs:1665
 msgid "The drop-off time is an estimate"
 msgstr "到达时间只是估计"
 
-#: client/src/render/cards.rs:1666 client/src/render/cards.rs:1804
-#: client/src/render/cards.rs:2110
+#: client/src/render/cards.rs:1693 client/src/render/cards.rs:1831
+#: client/src/render/cards.rs:2137
 msgid "Time"
 msgstr "时间"
 
-#: client/src/render/cards.rs:1670
+#: client/src/render/cards.rs:1697
 msgid "Party"
 msgstr "人数"
 
-#: client/src/render/cards.rs:1737 client/src/render/cards.rs:1770
+#: client/src/render/cards.rs:1764 client/src/render/cards.rs:1797
 msgid "Tickets"
 msgstr "票"
 
-#: client/src/render/cards.rs:1746
+#: client/src/render/cards.rs:1773
 msgid "Section"
 msgstr "区域"
 
-#: client/src/render/cards.rs:1749
+#: client/src/render/cards.rs:1776
 msgid "Row"
 msgstr "排"
 
-#: client/src/render/cards.rs:1752
+#: client/src/render/cards.rs:1779
 msgid "Seats"
 msgstr "座位"
 
-#: client/src/render/cards.rs:1755
+#: client/src/render/cards.rs:1782
 msgid "Copy order number"
 msgstr "复制订单号"
 
-#: client/src/render/cards.rs:1805
+#: client/src/render/cards.rs:1832
 msgid "With"
 msgstr "对象"
 
-#: client/src/render/cards.rs:1814
+#: client/src/render/cards.rs:1841
 msgid "Copy reference"
 msgstr "复制参考号"
 
-#: client/src/render/cards.rs:1814
+#: client/src/render/cards.rs:1841
 msgid "Reference"
 msgstr "参考号"
 
-#: client/src/render/cards.rs:1836
+#: client/src/render/cards.rs:1863
 msgid "Due today"
 msgstr "今天到期"
 
-#: client/src/render/cards.rs:1841
+#: client/src/render/cards.rs:1868
 msgid "Overdue"
 msgstr "已逾期"
 
-#: client/src/render/cards.rs:1846
+#: client/src/render/cards.rs:1873
 msgid "Invoice {number}"
 msgstr "账单 {number}"
 
-#: client/src/render/cards.rs:1847 client/src/render/cards.rs:1881
+#: client/src/render/cards.rs:1874 client/src/render/cards.rs:1908
 msgid "Invoice"
 msgstr "账单"
 
-#: client/src/render/cards.rs:1858
+#: client/src/render/cards.rs:1885
 msgid "Paid."
 msgstr "已付款。"
 
-#: client/src/render/cards.rs:1859
+#: client/src/render/cards.rs:1886
 msgid "Nothing left to do."
 msgstr "无需再做任何事。"
 
-#: client/src/render/cards.rs:1863
+#: client/src/render/cards.rs:1890
 msgid "Amount"
 msgstr "金额"
 
-#: client/src/render/cards.rs:1870
+#: client/src/render/cards.rs:1897
 msgid "Paid by"
 msgstr "付款日期"
 
-#: client/src/render/cards.rs:1872
+#: client/src/render/cards.rs:1899
 msgid "Due"
 msgstr "到期"
 
-#: client/src/render/cards.rs:1881
+#: client/src/render/cards.rs:1908
 msgid "Copy invoice number"
 msgstr "复制账单号"
 
-#: client/src/render/cards.rs:1887
+#: client/src/render/cards.rs:1914
 msgid "Pay"
 msgstr "付款"
 
-#: client/src/render/cards.rs:1932
+#: client/src/render/cards.rs:1959
 msgid "Subscription · Free trial"
 msgstr "订阅 · 免费试用"
 
-#: client/src/render/cards.rs:1943
+#: client/src/render/cards.rs:1970
 msgid "Cancel before {date}"
 msgstr "请在 {date} 前取消"
 
-#: client/src/render/cards.rs:1944
+#: client/src/render/cards.rs:1971
 msgid "to avoid the first charge."
 msgstr "以免被收取首次费用。"
 
-#: client/src/render/cards.rs:1951
+#: client/src/render/cards.rs:1978
 msgid "After the trial"
 msgstr "试用结束后"
 
-#: client/src/render/cards.rs:1953
+#: client/src/render/cards.rs:1980
 msgid "Price"
 msgstr "价格"
 
-#: client/src/render/cards.rs:1962
+#: client/src/render/cards.rs:1989
 msgid "Trial ends"
 msgstr "试用结束"
 
-#: client/src/render/cards.rs:1964
+#: client/src/render/cards.rs:1991
 msgid "Renews"
 msgstr "续订"
 
-#: client/src/render/cards.rs:1974
+#: client/src/render/cards.rs:2001
 msgid "Manage Subscription"
 msgstr "管理订阅"
 
-#: client/src/render/cards.rs:2002 client/src/render/cards.rs:2164
+#: client/src/render/cards.rs:2029 client/src/render/cards.rs:2191
 msgid "Expired"
 msgstr "已过期"
 
-#: client/src/render/cards.rs:2006
+#: client/src/render/cards.rs:2033
 msgid "Valid for {minutes} min"
 msgstr "{minutes} 分钟内有效"
 
-#: client/src/render/cards.rs:2026
+#: client/src/render/cards.rs:2053
 msgid "Expired at {time}."
 msgstr "已于 {time} 过期。"
 
-#: client/src/render/cards.rs:2028
+#: client/src/render/cards.rs:2055
 msgid "Ask {service} for a new code."
 msgstr "请向 {service} 索取新验证码。"
 
-#: client/src/render/cards.rs:2040
+#: client/src/render/cards.rs:2067
 msgid "Expired at {time}"
 msgstr "已于 {time} 过期"
 
-#: client/src/render/cards.rs:2042
+#: client/src/render/cards.rs:2069
 msgid "Expires at {time}, in {minutes} min"
 msgstr "{time} 过期，还有 {minutes} 分钟"
 
-#: client/src/render/cards.rs:2054
+#: client/src/render/cards.rs:2081
 msgid "Your code"
 msgstr "你的验证码"
 
-#: client/src/render/cards.rs:2066 client/src/render/cards.rs:2098
-#: client/src/render/cards.rs:2174
+#: client/src/render/cards.rs:2093 client/src/render/cards.rs:2125
+#: client/src/render/cards.rs:2201
 msgid "Signed by {domain}"
 msgstr "签名方：{domain}"
 
-#: client/src/render/cards.rs:2100
+#: client/src/render/cards.rs:2127
 msgid "New device"
 msgstr "新设备"
 
-#: client/src/render/cards.rs:2104
+#: client/src/render/cards.rs:2131
 msgid "Device"
 msgstr "设备"
 
-#: client/src/render/cards.rs:2116
+#: client/src/render/cards.rs:2143
 msgid "Secure Account"
 msgstr "保护账号"
 
-#: client/src/render/cards.rs:2123
+#: client/src/render/cards.rs:2150
 msgid "It Was Me"
 msgstr "是我本人"
 
-#: client/src/render/cards.rs:2132
+#: client/src/render/cards.rs:2159
 msgid "It Was Me hides this card."
 msgstr "点“是我本人”会隐藏这张卡片。"
 
-#: client/src/render/cards.rs:2140
+#: client/src/render/cards.rs:2167
 msgid "Reset your password"
 msgstr "重置你的密码"
 
-#: client/src/render/cards.rs:2141
+#: client/src/render/cards.rs:2168
 msgid "Reset Password"
 msgstr "重置密码"
 
-#: client/src/render/cards.rs:2145
+#: client/src/render/cards.rs:2172
 msgid "Confirm your address"
 msgstr "确认你的地址"
 
-#: client/src/render/cards.rs:2146
+#: client/src/render/cards.rs:2173
 msgid "Confirm Address"
 msgstr "确认地址"
 
-#: client/src/render/cards.rs:2149
+#: client/src/render/cards.rs:2176
 msgid "Sign in with a link"
 msgstr "用链接登录"
 
-#: client/src/render/cards.rs:2165
+#: client/src/render/cards.rs:2192
 msgid "Link valid"
 msgstr "链接有效"
 
-#: client/src/render/cards.rs:2179
+#: client/src/render/cards.rs:2206
 msgid "Link stops working"
 msgstr "链接失效时间"
 
-#: client/src/render/cards.rs:2183
+#: client/src/render/cards.rs:2210
 msgid "Opens {domain}"
 msgstr "将打开 {domain}"
 
-#: client/src/render/cards.rs:2184
+#: client/src/render/cards.rs:2211
 msgid "Ignore this mail if it was not you."
 msgstr "如果不是你本人，请忽略这封邮件。"
 
-#: client/src/render/cards.rs:2203
+#: client/src/render/cards.rs:2230
 msgid "Urgent"
 msgstr "紧急"
 
-#: client/src/render/cards.rs:2205
+#: client/src/render/cards.rs:2232
 msgid "Urgent mail."
 msgstr "紧急邮件。"
 
-#: client/src/render/cards.rs:2209
+#: client/src/render/cards.rs:2236
 msgid "Due by"
 msgstr "截止"
 
-#: client/src/render/cards.rs:2218
+#: client/src/render/cards.rs:2245
 msgid "From today"
 msgstr "从今天起"
 
-#: client/src/render/cards.rs:2263
+#: client/src/render/cards.rs:2290
 msgid "Remove from Calendar"
 msgstr "从日历中移除"
 
-#: client/src/render/cards.rs:2278
+#: client/src/render/cards.rs:2305
 msgid ""
 "Penguin Mail could not confirm this came from {domain}, so the card has no "
 "links."
 msgstr "Penguin Mail 无法确认这封邮件来自 {domain}，所以卡片没有链接。"
 
-#: client/src/render/cards.rs:2323
+#: client/src/render/cards.rs:2318
+msgid "{card}, {status}"
+msgstr "{card}，{status}"
+
+#: client/src/render/cards.rs:2363
 msgid "Read by the assistant with {connection}."
 msgstr "由助手通过{connection}读取。"
 
-#: client/src/render/cards.rs:2326
+#: client/src/render/cards.rs:2366
 msgid "Read by the assistant."
 msgstr "由助手读取。"
 
-#: client/src/render/cards.rs:2332
+#: client/src/render/cards.rs:2372
 msgid "Check times and codes against the message."
 msgstr "请对照邮件核对时间和代码。"
 
-#: client/src/render/cards.rs:2335
+#: client/src/render/cards.rs:2375
 msgid "Report a Mistake"
 msgstr "举报错误"
 
-#: client/src/render/cards.rs:2345
+#: client/src/render/cards.rs:2385
 msgid "Cancelled, {card}"
 msgstr "已取消，{card}"
 
@@ -15345,6 +15422,31 @@ msgstr "标记为非垃圾邮件"
 msgid "Move to {folder}"
 msgstr "移至 {folder}"
 
+#~ msgid ""
+#~ "Ask supported models to think before answering. Turning this off can make "
+#~ "replies faster. Claude Code uses its own settings."
+#~ msgstr ""
+#~ "要求支持此功能的模型在回答前进行思考。关闭此选项可能会加快回复。Claude "
+#~ "Code 使用自己的设置。"
+
+#~ msgid "Looking for LM Studio, Ollama, Unsloth, and Claude Code…"
+#~ msgstr "正在寻找 LM Studio、Ollama、Unsloth 和 Claude Code…"
+
+#~ msgid ""
+#~ "Start LM Studio's server or Ollama, or install Claude Code, then open "
+#~ "Preferences again."
+#~ msgstr ""
+#~ "请启动 LM Studio 服务器或 Ollama，或安装 Claude Code，再重新打开 [首选"
+#~ "项]。"
+
+#~ msgid ""
+#~ "Lets the assistant search the web and read pages. Claude searches with "
+#~ "Anthropic's own tools. A local model searches with the engine chosen "
+#~ "here, which receives every query."
+#~ msgstr ""
+#~ "让助手搜索网页及读取页面。Claude 使用 Anthropic 内置工具搜索。本地模型使用"
+#~ "此处选择的搜索引擎，每次查询都会发送至该引擎。"
+
 #~ msgid "Reported. The assistant will not read this mail again."
 #~ msgstr "已举报。助手不会再读取这封邮件。"
 
@@ -15572,3 +15674,6 @@ msgstr "移至 {folder}"
 
 #~ msgid "Delete Contact?"
 #~ msgstr "删除联系人？"
+
+#~ msgid "It uses more of your plan than other connections."
+#~ msgstr "它比其他连接消耗更多套餐额度。"

@@ -692,6 +692,7 @@ impl Effects for Ports {
                         file: file.clone(),
                         synced: row.synced,
                         reader: reader.clone(),
+                        status: row.status,
                     })
                     .collect();
                 (message, cards)

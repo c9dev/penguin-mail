@@ -977,6 +977,19 @@ pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> 
         ProviderConfig::ClaudeCode { .. } => {
             gettext("The message goes to Anthropic, for Claude to read through your subscription.")
         }
+        ProviderConfig::Cli { tool, model, .. } => fill(
+            &gettext("The message goes to {host}, for {model} to read."),
+            &[
+                ("host", &tool.destination(model.as_deref())),
+                ("model", model.as_deref().unwrap_or(tool.name())),
+            ],
+        ),
+        ProviderConfig::Api {
+            provider, model, ..
+        } => fill(
+            &gettext("The message goes to {host}, for {model} to read."),
+            &[("host", provider.name()), ("model", model)],
+        ),
     };
     Ok((config, said))
 }

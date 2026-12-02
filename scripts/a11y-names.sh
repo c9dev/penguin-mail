@@ -533,12 +533,11 @@ def open_menus():
 
 
 def walk_conversation(keys):
-    """Opens the design review invitation, or the first conversation in
-    the list when that one is not there, and walks the conversation pane
+    """Opens the design review invitation and walks the conversation pane
     once its message view has loaded, into a list of its own like the
-    calendar's. The walk above ran before any conversation was open, so
+    calendar's. The main walk runs before any conversation is open, so
     without this nothing in the message view, the invitation card among
-    it, was ever read.
+    it, was ever read. Fails when the invitation is not on screen.
 
     Reports the conversation's own line and gives back how many of its
     controls came back with no name."""
@@ -577,17 +576,29 @@ def walk_conversation(keys):
             return x, y
         return None
 
-    # The menu walk's right clicks may have left some other conversation
-    # open; the invitation is the one worth reading, for its card.
-    invitation = [row for row, name in rows() if "Offline editor design review" in name]
-    others = [row for row, name in rows() if name] if not page_loaded() else []
-    for row in invitation + others:
-        spot = clickable(row)
-        if spot is not None:
-            # A click selects the row, which opens it in the pane; Enter
-            # would open it in a window of its own.
-            keys.click(*spot)
-            break
+    # The list makes rows only near what it shows, and newer threads can
+    # fill the screen, so a search brings the invitation up first.
+    def invitation_spots():
+        spots = [clickable(row) for row, name in rows() if "Offline editor design review" in name]
+        return [spot for spot in spots if spot is not None]
+
+    if not invitation_spots():
+        keys.focus_largest()
+        keys.key(ord("/"))
+        time.sleep(0.5)
+        for letter in "offline editor":
+            keys.key(0x20 if letter == " " else ord(letter))
+        wait_until(lambda: bool(invitation_spots()), 10.0)
+    spots = invitation_spots()
+    if not spots:
+        print("The invitation's row is not on screen. Rows:", file=sys.stderr)
+        for row, name in rows():
+            box = row.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+            print("  %r at %d,%d" % (name[:50], box.x, box.y), file=sys.stderr)
+        sys.exit(2)
+    # A click selects the row, which opens it in the pane; Enter would
+    # open it in a window of its own.
+    keys.click(*spots[0])
     if not wait_until(page_loaded, 20.0):
         print("No conversation opened with its message view.", file=sys.stderr)
         sys.exit(2)
@@ -1388,10 +1399,16 @@ if sys.argv[1:2] == ["--shown"]:
     if not wait_until(stage_read, 30):
         sys.exit("The demo did not show %s %r." % (want_role, want_name))
 if sys.argv[1:] == ["--menus"]:
-    open_menus()
-    switch_unnamed = walk_switch_jmap(Input())
     conversation_unnamed = walk_conversation(Input())
     composer_unnamed = walk_composer()
+    # Out of the search, if the conversation walk opened one, so the menu
+    # walk sees every thread.
+    keys = Input()
+    keys.focus_largest()
+    keys.escape()
+    time.sleep(0.5)
+    open_menus()
+    switch_unnamed = walk_switch_jmap(Input())
     added_unnamed = walk_add_account(Input())
     calendar_unnamed = walk_calendar(Input())
 
