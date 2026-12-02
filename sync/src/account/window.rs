@@ -266,6 +266,16 @@ impl AccountSync {
         Ok((listed, members))
     }
 
+    /// Whether window pages remain to load, as `backfill_step` reads it.
+    /// A failed read counts as no.
+    pub(crate) async fn backfilling(&self) -> bool {
+        let account_id = self.account_id;
+        self.db
+            .read(move |c| accounts::sync_cursor(c, account_id))
+            .await
+            .is_ok_and(|cursor| !cursor.backfill_done && cursor.state.is_some())
+    }
+
     /// Loads the next window page. Returns true while pages remain.
     pub async fn backfill_step(&self) -> Result<bool, SyncError> {
         let account_id = self.account_id;

@@ -42,9 +42,14 @@ pub(crate) async fn dial(server: &Server) -> Result<(Tls, bool), ImapError> {
 
 /// A plain TCP connection to `server`'s host and port.
 pub(crate) async fn connect(server: &Server) -> Result<TcpStream, ImapError> {
-    TcpStream::connect((server.host.as_str(), server.port))
+    let tcp = TcpStream::connect((server.host.as_str(), server.port))
         .await
-        .map_err(|err| ImapError::Network(format!("{}:{}: {err}", server.host, server.port)))
+        .map_err(|err| ImapError::Network(format!("{}:{}: {err}", server.host, server.port)))?;
+    // A command goes out in two small writes. With Nagle's algorithm the
+    // second waits for the server's delayed ACK, about 40 ms a command.
+    // A failure here only costs that delay, so it is not an error.
+    let _ = tcp.set_nodelay(true);
+    Ok(tcp)
 }
 
 /// `host` as rustls wants it, which also refuses anything that is not a
@@ -308,6 +313,18 @@ mod tests {
 
     use super::{handshake_error, starttls};
     use crate::ImapError;
+
+    #[tokio::test]
+    async fn a_connection_sends_each_command_at_once() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let server = mailrs_discover::Server {
+            host: "127.0.0.1".into(),
+            port: listener.local_addr().unwrap().port(),
+            security: mailrs_discover::Security::Tls,
+            user_name: mailrs_discover::UserName::Address,
+        };
+        assert!(super::connect(&server).await.unwrap().nodelay().unwrap());
+    }
 
     #[test]
     fn local_pin_accepts_only_the_exact_certificate_and_loopback_name() {
