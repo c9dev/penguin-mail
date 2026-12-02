@@ -116,13 +116,6 @@ impl MainWindow {
                 && !banner.closed.get()
                 && self.settings_with(|s| s.suggest_follow_ups),
         );
-        if let Some(action) = self
-            .actions
-            .lookup_action("dismiss-follow-up")
-            .and_downcast::<gio::SimpleAction>()
-        {
-            action.set_enabled(mailbox == Mailbox::FollowUp);
-        }
     }
 
     /// Records how many conversations wait on a reply, from the sidebar counts.

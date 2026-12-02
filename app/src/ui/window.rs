@@ -62,6 +62,7 @@ mod detached;
 mod export;
 mod flags;
 mod followup;
+mod gates;
 pub(crate) mod goa_banner;
 mod hide_my_email;
 mod images;
@@ -1157,6 +1158,7 @@ impl MainWindow {
                     let reach = win.reach(&win.conversation);
                     let accounts = reach.targets.iter().map(|t| t.account_id);
                     win.word_filing(&win.conversation, accounts);
+                    win.gate(&win.scene());
                     button.set_popover(Some(&win.label_popover()));
                 }
             });
@@ -1596,19 +1598,6 @@ impl MainWindow {
         {
             self.show_inbox_of(account.id);
         }
-        // Each hidden address comes with its own rules, so Hide My Email
-        // works only while some account can hold them, and each account
-        // action only while some account has what it opens.
-        let offers: Vec<Offers> = data.iter().map(|(a, _)| self.offers(a.id)).collect();
-        for (name, enabled) in crate::offered::account_actions(&offers) {
-            if let Some(action) = self
-                .actions
-                .lookup_action(name)
-                .and_downcast::<gio::SimpleAction>()
-            {
-                action.set_enabled(enabled);
-            }
-        }
         // This runs when an account starts, so what the open
         // conversations offer is read again here.
         self.follow_gates();
@@ -1918,7 +1907,7 @@ impl MainWindow {
                 .set_show_accounts(mailbox.account().is_none() && self.mail_accounts().len() > 1);
             let accounts = self.accounts_of(&mailbox);
             self.word_buttons(&self.conversation, &mailbox, accounts);
-            self.follow_outbox();
+            self.gate(&self.scene());
             self.follow_categories();
             self.follow_follow_ups();
             self.place_storage_banners();
@@ -1966,8 +1955,11 @@ impl MainWindow {
             true => self.accounts_of(&shown),
             false => accounts.clone(),
         };
+        let mut scene = self.scene();
+        scene.reached = reached.iter().map(|id| (*id, self.offers(*id))).collect();
         self.word_buttons(&self.conversation, &shown, reached);
         self.word_filing(&self.conversation, accounts);
+        self.gate(&scene);
         match picked {
             // A queued message has no Gmail thread; the thread run shows
             // it from what the outbox kept.
@@ -2234,14 +2226,6 @@ impl MainWindow {
         view.set_folder(mailbox.folder(), erases);
         if let Some((word, tip)) = press::trash_words(mailbox) {
             view.set_trash_words(&word, &tip);
-        }
-        if !view.detached()
-            && let Some(action) = self
-                .actions
-                .lookup_action("trash")
-                .and_downcast::<gio::SimpleAction>()
-        {
-            action.set_enabled(triage::deletes(mailbox, erases));
         }
     }
 

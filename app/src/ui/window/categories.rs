@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::{gio, glib};
+use gtk::glib;
 use mailrs_domain::{AccountId, Category};
 use mailrs_sync::{Categorized, Permitted};
 
@@ -278,21 +278,12 @@ impl MainWindow {
         self.inbox_bar(mailbox).is_some()
     }
 
-    /// Enables Block Sender and Categorize Sender only while `account_id`
+    /// Turns Block Sender and Categorize Sender on only while `account_id`
     /// can do them, so the menu offers nothing the account cannot do.
     pub(super) fn follow_sender_actions(&self, account_id: AccountId) {
-        for (name, enabled) in crate::offered::sender_actions(self.offers(account_id)) {
-            if let Some(action) = self
-                .actions
-                .lookup_action(name)
-                .and_downcast::<gio::SimpleAction>()
-            {
-                action.set_enabled(enabled);
-            }
-            if name == "categorize-sender" {
-                self.conversation.offer_categorize_sender(enabled);
-            }
-        }
+        let mut scene = self.scene();
+        scene.open = Some(self.offers(account_id));
+        self.gate(&scene);
         self.conversation
             .set_categorize_choices(&crate::offered::categorize_choices(self.offers(account_id)));
     }

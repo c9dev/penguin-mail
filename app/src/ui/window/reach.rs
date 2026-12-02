@@ -8,11 +8,10 @@
 
 use std::borrow::Borrow;
 
-use gtk::gio;
-use gtk::prelude::*;
 use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::MainWindow;
+use super::gates::{self, Scene};
 use super::triage::Marks;
 use crate::offered::Filing;
 use crate::open_thread::OpenThread;
@@ -118,15 +117,46 @@ impl MainWindow {
                 self.offers(id)
             });
         view.set_tags_on(tags);
-        // The action belongs to the main window; a conversation in a
-        // window of its own has none, and its Tags… item stays hidden.
-        if !view.detached()
-            && let Some(action) = self
-                .actions
-                .lookup_action("tag")
-                .and_downcast::<gio::SimpleAction>()
-        {
-            action.set_enabled(tags);
+    }
+
+    /// What the gate table reads for the main window now: the accounts
+    /// the selection reaches, or with none the accounts of the mailbox.
+    pub(super) fn scene(&self) -> Scene {
+        let mailbox = self.shown();
+        let mut ids: Vec<AccountId> = self
+            .reach(&self.conversation)
+            .targets
+            .iter()
+            .map(|t| t.account_id)
+            .collect();
+        if ids.is_empty() {
+            ids = self.accounts_of(&mailbox);
+        }
+        Scene {
+            space: self.space(),
+            mailbox,
+            detached: false,
+            open: self
+                .conversation
+                .read(|o| o.account_id)
+                .map(|id| self.offers(id)),
+            reached: ids.into_iter().map(|id| (id, self.offers(id))).collect(),
+            all: self
+                .mail_accounts()
+                .iter()
+                .map(|a| self.offers(a.id))
+                .collect(),
+        }
+    }
+
+    /// Sets the main window's gated actions from `scene`, and tells the
+    /// conversation whether Categorize Sender shows.
+    pub(super) fn gate(&self, scene: &Scene) {
+        let table = gates::table(scene);
+        gates::apply(&self.actions, &table);
+        if scene.open.is_some() {
+            self.conversation
+                .offer_categorize_sender(gates::allows(&table, "categorize-sender"));
         }
     }
 
@@ -136,7 +166,10 @@ impl MainWindow {
     /// runs.
     pub(super) fn follow_gates(&self) {
         if let Some(account_id) = self.conversation.read(|o| o.account_id) {
-            self.follow_sender_actions(account_id);
+            self.conversation
+                .set_categorize_choices(&crate::offered::categorize_choices(
+                    self.offers(account_id),
+                ));
         }
         let shown = self.shown();
         let accounts: Vec<AccountId> = self
@@ -151,6 +184,7 @@ impl MainWindow {
         };
         self.word_buttons(&self.conversation, &shown, reached);
         self.word_filing(&self.conversation, accounts);
+        self.gate(&self.scene());
         // Collected first, so word_filing (which borrows `detached`
         // through mailbox_of) does not run while this loop holds it. A
         // window that closed between gates drops out of `detached` here,
