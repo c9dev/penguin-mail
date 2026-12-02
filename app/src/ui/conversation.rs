@@ -2597,7 +2597,12 @@ mod tests {
             );
             assert_eq!(
                 parse_link_uri(&format!("{encoded}/10/20/2/https%3A%2F%2Fexample.com")),
-                Some((id.to_string(), "https://example.com".to_string(), 10.0, 20.0))
+                Some((
+                    id.to_string(),
+                    "https://example.com".to_string(),
+                    10.0,
+                    20.0
+                ))
             );
         }
         assert!(parse_menu_uri("%FF/10/20/1").is_none());

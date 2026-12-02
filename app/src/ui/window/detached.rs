@@ -7,10 +7,11 @@ use std::rc::{Rc, Weak};
 use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::{AccountId, ThreadSummary};
-use mailrs_sync::{Mailbox, Offers};
+use mailrs_sync::Mailbox;
 
 use super::MainWindow;
-use super::triage::deletes;
+use super::gates::{self, Scene};
+use crate::settings::Space;
 use crate::ui::conversation::ConversationView;
 use mailrs_domain::translate::gettext;
 
@@ -211,17 +212,18 @@ impl MainWindow {
         mailbox: &Mailbox,
         account_id: AccountId,
     ) {
-        for (name, enabled) in gates(mailbox, self.offers(account_id)) {
-            if let Some(action) = group
-                .lookup_action(name)
-                .and_downcast::<gio::SimpleAction>()
-            {
-                action.set_enabled(enabled);
-            }
-            if name == "categorize-sender" {
-                view.offer_categorize_sender(enabled);
-            }
-        }
+        let offers = self.offers(account_id);
+        let scene = Scene {
+            space: Space::Mail,
+            mailbox: mailbox.clone(),
+            detached: true,
+            open: Some(offers),
+            reached: vec![(account_id, offers)],
+            all: Vec::new(),
+        };
+        let table = gates::table(&scene);
+        gates::apply(group, &table);
+        view.offer_categorize_sender(gates::allows(&table, "categorize-sender"));
     }
 
     /// Shows the newest message in `view` as it arrived, headers and all.
@@ -273,18 +275,6 @@ impl MainWindow {
             }
         });
     }
-}
-
-/// The actions of a separate window that depend on what its account
-/// `offers`, and whether each is on for a conversation opened from
-/// `mailbox`.
-fn gates(mailbox: &Mailbox, offers: Offers) -> [(&'static str, bool); 3] {
-    let [block, categorize] = crate::offered::sender_actions(offers);
-    [
-        block,
-        categorize,
-        ("trash", deletes(mailbox, offers.delete_forever)),
-    ]
 }
 
 fn show_source(parent: &adw::Window, subject: &str, raw: std::sync::Arc<Vec<u8>>) {
@@ -360,65 +350,4 @@ fn show_source(parent: &adw::Window, subject: &str, raw: std::sync::Arc<Vec<u8>>
     ));
     window.add_controller(keys);
     window.present();
-}
-
-#[cfg(test)]
-mod tests {
-    use mailrs_domain::Folder;
-    use mailrs_sync::Offers;
-    use mailrs_sync::mailbox::Standard;
-
-    use super::{Mailbox, gates};
-
-    fn trash() -> Mailbox {
-        Mailbox::Folder {
-            account_id: Some(1),
-            folder: Folder::Trash,
-        }
-    }
-
-    #[test]
-    fn a_gmail_conversation_window_keeps_every_action() {
-        let inbox = Mailbox::Standard {
-            account_id: 1,
-            which: Standard::Inbox,
-        };
-        for mailbox in [inbox, trash()] {
-            assert_eq!(
-                gates(&mailbox, Offers::EVERYTHING),
-                [
-                    ("block-sender", true),
-                    ("categorize-sender", true),
-                    ("trash", true)
-                ]
-            );
-        }
-    }
-
-    #[test]
-    fn a_conversation_window_turns_off_what_its_account_lacks() {
-        let bare = Offers {
-            categories: false,
-            delete_forever: false,
-            rules: false,
-            ..Offers::EVERYTHING
-        };
-        assert_eq!(
-            gates(&trash(), bare),
-            [
-                ("block-sender", false),
-                ("categorize-sender", false),
-                ("trash", false)
-            ]
-        );
-        let inbox = Mailbox::Unified(Standard::Inbox);
-        assert_eq!(
-            gates(&inbox, bare),
-            [
-                ("block-sender", false),
-                ("categorize-sender", false),
-                ("trash", true)
-            ]
-        );
-    }
 }

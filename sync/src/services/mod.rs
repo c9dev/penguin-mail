@@ -1179,6 +1179,12 @@ pub trait MailBackend: Send + Sync + 'static {
     /// Backfill reads it between pages and gives way.
     fn person_waiting(&self) -> bool;
 
+    /// The gap between window pages, for a server whose quota does not
+    /// call for the engine's. `None` keeps the engine's.
+    fn backfill_pause(&self) -> Option<Duration> {
+        None
+    }
+
     /// Sits out `wait` on the person's behalf, as a mail action waiting
     /// out a rate limit does. The account's background work stands aside
     /// for the whole wait.
