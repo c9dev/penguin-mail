@@ -236,13 +236,16 @@ class Input:
             self.x11.XFlush(self.display)
             time.sleep(0.05)
 
-    def scroll_down(self, x, y):
+    def scroll_down(self, x, y, button=5):
         self.xtst.XTestFakeMotionEvent(self.display, -1, x, y, 0)
         for _ in range(8):
             for pressed in (1, 0):
-                self.xtst.XTestFakeButtonEvent(self.display, 5, pressed, 0)
+                self.xtst.XTestFakeButtonEvent(self.display, button, pressed, 0)
             self.x11.XFlush(self.display)
             time.sleep(0.02)
+
+    def scroll_up(self, x, y):
+        self.scroll_down(x, y, button=4)
 
     def resize(self, width, height):
         """Sizes every top-level window, as a window manager would; the
@@ -577,6 +580,16 @@ def walk_conversation(keys):
             return x, y
         return None
 
+    # The menu walk scrolled the lists down, which can leave the
+    # invitation's row above the fold.
+    for app in penguins()[0]:
+        for scrolled in nodes(app):
+            if scrolled.get_role_name() == "scroll pane":
+                box = scrolled.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+                if box.width > 0 and box.height > 0:
+                    for _ in range(4):
+                        keys.scroll_up(box.x + box.width // 2, box.y + box.height // 2)
+    time.sleep(0.5)
     # The menu walk's right clicks may have left some other conversation
     # open; the invitation is the one worth reading, for its card.
     invitation = [row for row, name in rows() if "Offline editor design review" in name]
