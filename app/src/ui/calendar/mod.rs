@@ -162,7 +162,8 @@ pub struct CalendarView {
     /// binds it to the assistant panel's own toggle path.
     pub assistant_toggle: gtk::ToggleButton,
     core: Rc<Core>,
-    settings: Box<dyn Fn() -> Settings>,
+    /// Lends the preferences to the callback, which must not keep them.
+    settings: Box<dyn Fn(&mut dyn FnMut(&Settings))>,
     hooks: Hooks,
     calendar_sidebar: Rc<CalendarSidebar>,
     title_bold: gtk::Label,
@@ -239,6 +240,8 @@ pub struct CalendarView {
     before_day: Cell<ViewKind>,
     narrow: Cell<bool>,
     accounts: RefCell<Vec<CalendarAccount>>,
+    /// A read came while the page was hidden; it runs once the page maps.
+    stale: Cell<bool>,
     calendars: RefCell<Calendars>,
     /// The calendars the person took off the sidebar's list, by account
     /// and id, which the pickers for a new event leave out.
@@ -292,10 +295,11 @@ impl CalendarView {
 
     pub fn new(
         core: Rc<Core>,
-        settings: impl Fn() -> Settings + 'static,
+        settings: impl Fn(&mut dyn FnMut(&Settings)) + 'static,
         hooks: Hooks,
     ) -> Rc<CalendarView> {
-        let kind = settings().calendar_view;
+        let mut kind = ViewKind::default();
+        settings(&mut |s| kind = s.calendar_view);
         let today = chrono::Local::now().date_naive();
 
         let title_bold = gtk::Label::builder()
@@ -646,6 +650,7 @@ impl CalendarView {
                 }),
                 narrow: Cell::new(false),
                 accounts: RefCell::new(Vec::new()),
+                stale: Cell::new(false),
                 calendars: RefCell::new(HashMap::new()),
                 hidden: RefCell::new(HashSet::new()),
                 run: {
@@ -733,6 +738,14 @@ impl CalendarView {
             }
         });
         let weak = Rc::downgrade(&view);
+        view.page.connect_map(move |_| {
+            if let Some(view) = weak.upgrade()
+                && view.stale.replace(false)
+            {
+                view.run.read_sidebar(true);
+            }
+        });
+        let weak = Rc::downgrade(&view);
         view.carousel.connect_map(move |carousel| {
             // A mapped carousel is not laid out yet, and the middle page
             // needs a width.
@@ -791,14 +804,11 @@ impl CalendarView {
             }
         });
         view.calendar_sidebar.set_folded(
-            (view.settings)()
-                .folded_calendar_accounts
-                .into_iter()
-                .collect(),
+            view.settings_with(|s| s.folded_calendar_accounts.iter().cloned().collect()),
         );
 
         view.calendar_sidebar
-            .set_muted((view.settings)().muted_calendars.into_iter().collect());
+            .set_muted(view.settings_with(|s| s.muted_calendars.iter().cloned().collect()));
         view.build_switch();
         view.rebuild_pages();
         view.show_range();
@@ -806,9 +816,16 @@ impl CalendarView {
     }
 
     /// Reads the calendars and the ranges on screen again, as after the
-    /// copy changed.
+    /// copy changed. A hidden calendar reads only what shows beside the
+    /// mail, the count of events waiting for an answer, and the rest when
+    /// it next shows.
     pub fn reload(self: &Rc<Self>) {
-        self.run.reload();
+        if self.page.is_mapped() {
+            self.run.reload();
+        } else {
+            self.stale.set(true);
+            self.run.refresh_waiting();
+        }
     }
 
     /// Redraws the grids and the mini month after the week start or
@@ -817,7 +834,7 @@ impl CalendarView {
     pub fn preferences_changed(self: &Rc<Self>) {
         self.calendar_sidebar.week_start_changed();
         self.calendar_sidebar
-            .set_birthdays((self.settings)().show_contact_birthdays);
+            .set_birthdays(self.settings_with(|s| s.show_contact_birthdays));
         self.rebuild_pages();
         self.show_range();
         self.run.fill_all();
@@ -1102,6 +1119,13 @@ impl CalendarView {
     pub fn set_accounts(self: &Rc<Self>, accounts: Vec<CalendarAccount>) {
         self.accounts.replace(accounts);
         self.reload();
+    }
+
+    /// What `read` makes of the preferences, without copying them all.
+    fn settings_with<R>(&self, read: impl FnOnce(&Settings) -> R) -> R {
+        let (mut read, mut out) = (Some(read), None);
+        (self.settings)(&mut |s| out = read.take().map(|read| read(s)));
+        out.expect("the settings source calls back once")
     }
 
     /// What the view shows now.
@@ -1753,8 +1777,8 @@ impl CalendarView {
     /// Draws `found` on `page`, keeping the keyboard focus on the event
     /// that had it. The run scrolls the hours and opens a popover after.
     fn draw_page(self: &Rc<Self>, page: &Rc<Page>, found: Vec<Occurrence>) {
-        let settings = (self.settings)();
-        let show_declined = settings.show_declined_events;
+        let (show_declined, working_hours) =
+            self.settings_with(|s| (s.show_declined_events, s.working_hours));
         let pending = self.run.pending();
         let range = page.range.get();
         let days: Vec<NaiveDate> = (0..range.days)
@@ -1793,12 +1817,12 @@ impl CalendarView {
                     &calendars,
                     now,
                     &chrono::Local,
-                    settings.working_hours,
+                    working_hours,
                 );
                 Some(grid.scroller.clone())
             }
             PageView::Month(month) => {
-                month.show(range, &found, &places, &calendars, settings.working_hours);
+                month.show(range, &found, &places, &calendars, working_hours);
                 None
             }
         };
@@ -1894,7 +1918,7 @@ impl CalendarView {
         first: NaiveDate,
         last: NaiveDate,
     ) -> Vec<Occurrence> {
-        let show_declined = (self.settings)().show_declined_events;
+        let show_declined = self.settings_with(|s| s.show_declined_events);
         keep_agenda_events(
             found,
             show_declined,
@@ -2580,12 +2604,13 @@ impl CalendarView {
     /// The draft for a new event from `start` to `end` on the default
     /// calendar, or `None` when no calendar takes new events.
     fn fresh_draft(&self, start: EpochMillis, end: EpochMillis) -> Option<Draft> {
-        let settings = (self.settings)();
-        let (account, calendar) = draft::preferred_calendar(
-            &self.offered(),
-            settings.preferred_account(crate::settings::AccountUse::Calendar),
-            settings.last_calendar_account.as_deref(),
-        )?;
+        let (account, calendar) = self.settings_with(|settings| {
+            draft::preferred_calendar(
+                &self.offered(),
+                settings.preferred_account(crate::settings::AccountUse::Calendar),
+                settings.last_calendar_account.as_deref(),
+            )
+        })?;
         Some(Draft::new(
             account,
             &calendar,
@@ -2648,12 +2673,13 @@ impl CalendarView {
     pub fn new_event_as(self: &Rc<Self>, choice: draft::TypeChoice) {
         let (start, end) = self.slot();
         let offered = self.offered();
-        let settings = (self.settings)();
-        let Some(default) = draft::preferred_calendar(
-            &offered,
-            settings.preferred_account(crate::settings::AccountUse::Calendar),
-            settings.last_calendar_account.as_deref(),
-        ) else {
+        let Some(default) = self.settings_with(|settings| {
+            draft::preferred_calendar(
+                &offered,
+                settings.preferred_account(crate::settings::AccountUse::Calendar),
+                settings.last_calendar_account.as_deref(),
+            )
+        }) else {
             return;
         };
         let Some((account, calendar)) =
@@ -2951,7 +2977,7 @@ impl CalendarView {
     fn list_changed(self: &Rc<Self>, change: ListChange) {
         match change {
             ListChange::Birthdays(on) => {
-                if on != (self.settings)().show_contact_birthdays {
+                if on != self.settings_with(|s| s.show_contact_birthdays) {
                     (self.hooks.change)(Change::ShowContactBirthdays(on));
                 }
             }
@@ -2971,7 +2997,7 @@ impl CalendarView {
                     muted,
                 });
                 self.calendar_sidebar
-                    .set_muted((self.settings)().muted_calendars.into_iter().collect());
+                    .set_muted(self.settings_with(|s| s.muted_calendars.iter().cloned().collect()));
             }
             ListChange::Folded { address, folded } => {
                 (self.hooks.change)(Change::CalendarAccountFolded {
@@ -3013,20 +3039,21 @@ impl CalendarView {
     }
 
     fn birthday_accounts(&self) -> Vec<AccountId> {
-        let settings = (self.settings)();
-        self.accounts
-            .borrow()
-            .iter()
-            .filter(|(account, _, _)| {
-                settings.show_contact_birthdays
-                    && (self.core.demo || settings.reads_contacts(&account.email))
-            })
-            .map(|(account, _, _)| account.id)
-            .collect()
+        self.settings_with(|settings| {
+            self.accounts
+                .borrow()
+                .iter()
+                .filter(|(account, _, _)| {
+                    settings.show_contact_birthdays
+                        && (self.core.demo || settings.reads_contacts(&account.email))
+                })
+                .map(|(account, _, _)| account.id)
+                .collect()
+        })
     }
 
     pub fn contacts_changed(self: &Rc<Self>) {
-        if (self.settings)().show_contact_birthdays {
+        if self.settings_with(|s| s.show_contact_birthdays) {
             self.preferences_changed();
         }
     }
@@ -3045,7 +3072,7 @@ impl CalendarView {
             by_key.insert((account, calendar.id.clone()), calendar);
         }
         self.calendar_sidebar
-            .set_birthdays((self.settings)().show_contact_birthdays);
+            .set_birthdays(self.settings_with(|s| s.show_contact_birthdays));
         ensure_tints(by_key.values().map(|c| c.color.as_str()));
         self.calendars.replace(by_key);
         let rows: Vec<(Account, Offers, Withheld, Vec<Calendar>)> = self
@@ -3061,7 +3088,7 @@ impl CalendarView {
                 (account.clone(), *offers, *withheld, list)
             })
             .collect();
-        let show_declined = (self.settings)().show_declined_events;
+        let show_declined = self.settings_with(|s| s.show_declined_events);
         let pending = self.run.pending();
         let kept: Vec<Occurrence> = busy
             .iter()

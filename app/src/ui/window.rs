@@ -664,11 +664,9 @@ impl MainWindow {
             let p = weak.clone();
             let calendar = CalendarView::new(
                 Rc::clone(&app.core),
-                move || {
-                    read_settings
-                        .upgrade()
-                        .map(|a| a.settings())
-                        .unwrap_or_default()
+                move |read: &mut dyn FnMut(&Settings)| match read_settings.upgrade() {
+                    Some(app) => app.settings_with(read),
+                    None => read(&Settings::default()),
                 },
                 Hooks {
                     toast: Box::new(move |toast| {
