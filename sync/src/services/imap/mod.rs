@@ -380,6 +380,13 @@ impl<I: ImapApi, S: Submit> MailBackend for Imap<I, S> {
         false
     }
 
+    /// No quota to spare: a page costs one search, one fetch and one
+    /// write, so the pause only keeps the loop from starving the store's
+    /// other readers.
+    fn backfill_pause(&self) -> Option<Duration> {
+        Some(Duration::from_millis(10))
+    }
+
     async fn stand_by(&self, wait: Duration) {
         tokio::time::sleep(wait).await;
     }

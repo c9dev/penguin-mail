@@ -327,6 +327,10 @@ impl MailBackend for AnyMail {
         forward_all_now!(AnyMail, self, person_waiting())
     }
 
+    fn backfill_pause(&self) -> Option<Duration> {
+        forward_all_now!(AnyMail, self, backfill_pause())
+    }
+
     async fn stand_by(&self, wait: Duration) {
         forward_all!(AnyMail, self, stand_by(wait))
     }
