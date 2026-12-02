@@ -753,6 +753,32 @@ def event_popover():
     return run
 
 
+def flight_card():
+    run = launch(env={"MAILRS_DEMO_OPEN": "t-flight"})
+    window = main_window()
+    settle(5)
+    capture(window, "flight-card")
+    return run
+
+
+def contacts():
+    run = launch()
+    window = main_window()
+    act("radio button", contains="Contacts")
+    settle(3)
+    dump("contacts")
+    capture(window, "contacts")
+    return run
+
+
+def security_marks():
+    run = launch('show_protection = true\n', env={"MAILRS_DEMO_OPEN": "t-roadmap"})
+    window = main_window()
+    settle(5)
+    capture(window, "security-marks")
+    return run
+
+
 SHOTS = {
     "invitation": invitation,
     "calendar-week": calendar_week,
@@ -782,6 +808,9 @@ SHOTS = {
     "phone": phone,
     "preferences": preferences,
     "welcome": welcome,
+    "flight-card": flight_card,
+    "contacts": contacts,
+    "security-marks": security_marks,
 }
 
 

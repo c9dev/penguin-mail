@@ -268,6 +268,10 @@ with a native app menu.
 |---|---|
 | ![An invitation in a message, with the hours around the meeting](docs/screenshots/invitation.png) | ![An event's details, guests and answers](docs/screenshots/event-popover.png) |
 
+| Flight card | Contacts | Security marks |
+|---|---|---|
+| ![A flight's card above its message, with its times, seat and check-in](docs/screenshots/flight-card.png) | ![Contacts, one row per person across accounts](docs/screenshots/contacts.png) | ![The message list with a lock, seal or shield beside each conversation](docs/screenshots/security-marks.png) |
+
 | Dark | Writing | Narrow |
 |---|---|---|
 | ![The inbox in dark mode](docs/screenshots/dark.png) | ![Replying in the composer](docs/screenshots/composer.png) | ![The phone-width layout](docs/screenshots/phone.png) |
