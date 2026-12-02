@@ -15,18 +15,14 @@ Mail and calendar for Linux, macOS and Windows, written in Rust.
 [![Rust 1.98](https://img.shields.io/badge/rust-1.98-orange?logo=rust)](https://www.rust-lang.org)
 [![GTK 4 and libadwaita 1.8](https://img.shields.io/badge/GTK_4-libadwaita_1.8-4a86cf?logo=gnome)](https://gnome.pages.gitlab.gnome.org/libadwaita/)
 
-[Website](https://penguin-mail.com) · [Watch the tour](https://youtu.be/0PyJCsw1FSE) · [Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
+[Website](https://penguin-mail.com) · [Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Changelog](CHANGELOG.md)
 
 <a href="https://snapcraft.io/penguin-mail"><img src="https://snapcraft.io/en/dark/install.svg" height="56" alt="Get it from the Snap Store"></a>
 <a href="https://alternativeto.net/software/penguin-mail/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-wide-dark.svg" height="56" alt="Penguin Mail | AlternativeTo"></a>
 
 </div>
 
-> [!NOTE]
-> The next version is taking longer than usual because it brings a lot of
-> changes. It will be worth the wait.
-
-Penguin Mail is mail and calendar for Linux, macOS and Windows. It reads
+Penguin Mail is mail, calendar and contacts for Linux, macOS and Windows. It reads
 Gmail accounts, Microsoft accounts (Outlook.com, Hotmail, Live and Microsoft
 365) and any IMAP and SMTP account, such as Fastmail, iCloud and Yahoo, and
 finds the server settings for you. It shows your accounts in one inbox or
@@ -53,8 +49,6 @@ A new Gmail account signs in one of two ways, and you pick one for it:
 Preferences shows what each account has. An account keeps the way it signed
 in. To change it, remove the account and add it again.
 
-[![A two-minute tour of Penguin Mail: play the video](docs/screenshots/tour.png)](https://youtu.be/0PyJCsw1FSE)
-
 ## Features
 
 Penguin Mail has mail for Gmail, Microsoft (Outlook.com, Hotmail, Live and
@@ -75,6 +69,26 @@ and an IMAP account its rules over ManageSieve.
   moves a sender to another category for good.
 - **Gmail search** with its full query syntax, across one account or all,
   with suggestions for subjects, people and labels as you type.
+- **Cards for bookings, orders, bills and codes.** Mail about a flight, a
+  hotel stay, a train or bus ticket, a rental car, a table, an order, a bill
+  or a subscription shows its dates in the message list and a card above the
+  message: times, codes, the next step, and buttons to add the trip to your
+  calendar, open a map, check in, track a parcel or pay. Flight cards show
+  delays and gate changes from the airline's later mail. A one-time code
+  shows large with a Copy Code button. Penguin Mail reads all of this on
+  your computer, with no network and no assistant.
+- **Sender logos** in place of initials, for mail that passed the sender
+  checks. Penguin Mail looks a logo up once per sender domain and tells the
+  sender nothing.
+- **Security marks**, if you turn them on: a lock or seal for mail that
+  arrived encrypted or signed, and a shield that sums what your mail server
+  checked (TLS, DKIM, SPF and DMARC).
+- **A list your way.** Sort by date, sender or subject, show each message on
+  one line with Compact density, or let the list fill the window and open a
+  conversation at full width.
+- **Links without trackers.** Penguin Mail strips the tracking codes senders
+  add to links when you click them, and right-clicking a link copies it with
+  or without them.
 - **Junk, Trash and All Mail**, for every account or one, read live from
   Gmail. Delete Forever asks you to confirm each time, and needs the
   permission signing in already asked for.
@@ -100,6 +114,9 @@ and an IMAP account its rules over ManageSieve.
   back to you instead.
 - **Templates** you drop in at the cursor, and a spelling check while you
   write.
+- **Drafts that save themselves** while you write, so closing the lid loses
+  nothing. Paste an HTML signature with its table and logo, and it goes out
+  as designed.
 
 ### Organizing
 
@@ -121,6 +138,10 @@ and an IMAP account its rules over ManageSieve.
   answer for three days. **Mute** keeps a noisy thread out of the inbox.
 - **Labels** from the toolbar or with `l`, nested as a tree under their
   account. Drag mail onto any mailbox or label to move it there.
+- **Across accounts.** Drag mail onto another account's folder to carry it
+  there with its marks and date, and Undo brings it back.
+- **A sidebar you arrange.** Choose which mailboxes and accounts show, reorder
+  them, mark a whole folder read, and mute one account's notifications.
 - **Export** a conversation or a selection as mbox, or one message as `.eml`.
 
 ### Gmail settings
@@ -145,6 +166,21 @@ gmail.com. Your Gmail filters still run, and Penguin Mail links to the page.
   day, week, month or a scrolling list, read from this computer.
   Answer Yes, Maybe or No on an invitation from its event, and search
   across every account's events.
+- **Trips from your mail.** Add a flight or a hotel stay to a calendar from
+  its card. A later mail that changes the booking offers Update Calendar.
+- **Join** a Google Meet, Teams, Zoom, Jitsi, Webex or Whereby call from the
+  event or the invitation card.
+- **Birthdays** of your contacts, with the age they turn.
+
+### Contacts
+
+- **One list of the people you know**, across your accounts, with VIPs,
+  groups, and the people you only know from mail. Merge duplicates within an
+  account or link them across accounts, with Undo for each change.
+- **Full editing** on every account type: groups, birthdays, addresses,
+  websites, notes, custom fields and photos. Accounts with no contacts
+  server, such as plain IMAP and POP3, keep their contacts on this
+  computer.
 
 ### Security and privacy
 
@@ -188,18 +224,27 @@ up in your contacts, and reads attachments.
 
 It asks before it sends mail, changes Gmail settings or your calendar, or
 uses a tool from outside the app, and it is off until you pick a model.
+
+**Other AI apps** can use your mail too. Turn on Let Other AI Apps Use
+Penguin Mail, paste the settings it shows into Claude Desktop, Claude Code or
+another MCP app, and that app can read, search, send and file your mail and
+change your calendar and contacts. It is off until you turn it on, and only
+programs you run can reach it.
 [docs/assistant.md](docs/assistant.md) covers setup.
 
 ### On the desktop
 
 - **Tray and notifications on Linux and Windows.** An unread count in the
-  tray — and on the Windows taskbar — and new-mail notifications with
+  tray and on the Windows taskbar, and new-mail notifications with
   Archive, Mark Read, Delete and Reply buttons.
 - **Light on memory on Linux.** In the tray Penguin Mail uses about 55 MB. A minute
   after you close the window, it restarts itself in the background to give
   back the memory the window used.
-- **Apple Mail's shortcuts on Linux** with Ctrl in place of Command, plus Gmail's
-  single keys.
+- **Your own shortcuts.** Start from Apple Mail's (with Ctrl in place of
+  Command on Linux) or Gmail's single keys, and change any of them in
+  Preferences.
+- **Windows 10 and later**, with an installer, updates from About, and
+  OpenPGP and S/MIME through Gpg4win.
 - **American English, British English, French, German, Greek, Indonesian,
   Italian, Japanese, Korean, Polish, Romanian, Russian, Spanish, European
   Portuguese, Simplified Chinese, Traditional Chinese (Taiwan), Turkish,
