@@ -129,45 +129,8 @@ fn decode_key(raw: &str) -> Cow<'_, str> {
     Cow::Owned(decoded)
 }
 
-/// Dispatches an exact string match by its first byte while keeping the caller
-/// list grouped by provider. The `const` assertion ensures every literal's
-/// first byte has an arm, and inline `const` blocks fold non-matching checks
-/// away before codegen.
-macro_rules! match_by_first_byte {
-    ($key:expr, [$($b:literal),+ $(,)?], $($s:literal)|+ $(|)?) => {'matched: {
-        const _: () = {
-            const fn covered(byte: u8) -> bool {
-                matches!(byte, $($b)|+)
-            }
-            $(assert!(
-                !$s.is_empty() && covered($s.as_bytes()[0]),
-                "add the parameter's first byte to match_by_first_byte!",
-            );)+
-        };
-        let Some(&first) = $key.as_bytes().first() else {
-            break 'matched false;
-        };
-        macro_rules! arm {
-            ($byte:literal) => {{
-                $(
-                    if const { $s.as_bytes()[0] == $byte } && $key == $s {
-                        break 'matched true;
-                    }
-                )+
-                false
-            }};
-        }
-        match first {
-            $($b => arm!($b),)+
-            _ => false,
-        }
-    }};
-}
-
 /// Parameters and prefixes that only carry campaign, ad-click, or newsletter
-/// tracking on any host. Kept out of line and dispatched by first byte so
-/// common misses do not scan a large single-length bucket.
-#[inline(never)]
+/// tracking on any host.
 fn is_global_param(key: &str) -> bool {
     if key.starts_with("utm_")
         || key.starts_with("mtm_")
@@ -176,12 +139,8 @@ fn is_global_param(key: &str) -> bool {
     {
         return true;
     }
-    match_by_first_byte!(
+    matches!(
         key,
-        [
-            b'_', b'a', b'b', b'c', b'd', b'e', b'f', b'g', b'h', b'i', b'j', b'k', b'l', b'm',
-            b'n', b'o', b'p', b'q', b'r', b's', b't', b'u', b'v', b'w', b'x', b'y', b'z',
-        ],
         // Google ads and analytics.
         "gclid"
             | "gclsrc"
@@ -378,7 +337,6 @@ enum SiteRule {
 }
 
 impl SiteRule {
-    #[inline(never)]
     fn for_host(host: &str, domain: &str) -> Option<Self> {
         match domain {
             "youtube.com" | "youtu.be" | "youtube-nocookie.com" => Some(Self::YouTube),
@@ -407,7 +365,6 @@ impl SiteRule {
             _ => None,
         }
     }
-    #[inline(never)]
     fn is_tracker(self, key: &str) -> bool {
         match self {
             Self::YouTube => matches!(
@@ -598,7 +555,6 @@ fn is_ebay_storefront_tld(tld: &str) -> bool {
 /// Whether `url` looks like a click-tracking redirector whose query string
 /// may be signed (leaving it alone prevents breaking links on left click).
 /// `/track/` alone does not count, since Spotify's tracks live there.
-#[inline(never)]
 fn redirector(host: &str, domain: &str, url: &Url) -> bool {
     if host != domain {
         let first_label = host.split('.').next().unwrap_or_default();
