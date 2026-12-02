@@ -151,6 +151,9 @@ struct Page {
     view: RefCell<PageView>,
 }
 
+/// Lends the preferences to the callback, which must not keep them.
+type SettingsSource = Box<dyn Fn(&mut dyn FnMut(&Settings))>;
+
 pub struct CalendarView {
     /// The page the window puts beside the sidebar.
     pub page: adw::ToolbarView,
@@ -162,8 +165,7 @@ pub struct CalendarView {
     /// binds it to the assistant panel's own toggle path.
     pub assistant_toggle: gtk::ToggleButton,
     core: Rc<Core>,
-    /// Lends the preferences to the callback, which must not keep them.
-    settings: Box<dyn Fn(&mut dyn FnMut(&Settings))>,
+    settings: SettingsSource,
     hooks: Hooks,
     calendar_sidebar: Rc<CalendarSidebar>,
     title_bold: gtk::Label,
