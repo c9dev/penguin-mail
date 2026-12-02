@@ -1,5 +1,6 @@
 //! Mailboxes: the unified views, then one section per account.
 
+mod diff;
 mod keys;
 pub(crate) mod sections;
 pub(crate) mod tree;
@@ -337,6 +338,12 @@ pub struct Sidebar {
     keyed: RefCell<Option<gtk::ListBoxRow>>,
     rows: RefCell<Vec<Row>>,
     headings: RefCell<Vec<Heading>>,
+    /// What the rows were last built from, to see what a read changed.
+    seen: RefCell<Option<diff::Seen>>,
+    /// The label colour rules of each account's block.
+    label_rules: RefCell<HashMap<AccountId, String>>,
+    /// Where the next account row goes while a block is replaced in place.
+    insert_at: Cell<Option<i32>>,
     /// Accounts whose sections the user expanded or collapsed.
     expanded: RefCell<HashMap<AccountId, bool>>,
     /// Whether sections start open. Unset means open only with one account.
@@ -658,6 +665,9 @@ impl Sidebar {
             badges,
             unread: Cell::new(0),
             has_junk: RefCell::default(),
+            seen: RefCell::default(),
+            label_rules: RefCell::default(),
+            insert_at: Cell::default(),
             muted_inboxes: RefCell::default(),
             waiting: Cell::new(0),
             title,
@@ -1134,9 +1144,12 @@ impl Sidebar {
         }
     }
 
-    /// Rebuilds every row. `selected` is kept selected when it still exists.
-    /// Rebuilds every row. `vips` lists VIPs by address and name. `offers`
-    /// says what each account offers, which words its menu.
+    /// Brings the rows in line with `accounts`: every row after a change
+    /// outside the accounts, only the changed accounts' blocks after one
+    /// inside them, and none when nothing changed. `selected` is kept
+    /// selected when it still exists. `extras` holds the VIPs by address
+    /// and name, and `offers` says what each account offers, which words
+    /// its menu.
     pub fn rebuild(
         self: &Rc<Self>,
         accounts: &[(Account, Vec<Label>)],
@@ -1144,21 +1157,104 @@ impl Sidebar {
         selected: &Mailbox,
         offers: impl Fn(AccountId) -> Offers,
     ) {
-        let vips = &extras.vips;
-        let mut label_rules = String::new();
-        // A beat waits on a heading row, and every one of those is about
-        // to be torn down; a drag still resting on one gets no `leave`
-        // from its own corpse, so its beat is cancelled here.
-        self.holds.borrow_mut().left_all();
+        let seen = diff::Seen::of(accounts, extras, &offers);
+        let change = match self.seen.borrow().as_ref() {
+            Some(old) => diff::diff(old, &seen),
+            None => diff::Change::Everything,
+        };
+        *self.seen.borrow_mut() = Some(seen);
         *self.has_junk.borrow_mut() = accounts
             .iter()
             .filter(|(_, labels)| labels.iter().any(|l| l.role == Some(Role::Junk)))
             .map(|(account, _)| account.id)
             .collect();
         *self.muted_inboxes.borrow_mut() = extras.muted_inboxes.clone();
-        // Keep the scroll position; label changes rebuild every row.
+        // Keep the scroll position.
         let scrolled = self.scroller.vadjustment().value();
         self.muted.set(true);
+        match change {
+            diff::Change::Nothing => {}
+            diff::Change::Accounts(changed) => self.patch(accounts, extras, &changed, &offers),
+            diff::Change::Everything => self.build_all(accounts, extras, &offers),
+        }
+        let rules = self.label_rules.borrow();
+        let all: Vec<&str> = accounts
+            .iter()
+            .filter_map(|(a, _)| rules.get(&a.id).map(String::as_str))
+            .collect();
+        self.label_css.load_from_string(&all.concat());
+        drop(rules);
+        self.select(selected);
+        self.apply_expansion();
+        self.muted.set(false);
+        // The new rows get their height, and selecting a row scrolls to it,
+        // a moment later; put the view back once that has happened.
+        let adjustment = self.scroller.vadjustment();
+        glib::timeout_add_local_once(std::time::Duration::from_millis(120), move || {
+            adjustment.set_value(scrolled);
+        });
+    }
+
+    /// Replaces the block of each account in `changed` where it stands.
+    fn patch(
+        self: &Rc<Self>,
+        accounts: &[(Account, Vec<Label>)],
+        extras: &Extras,
+        changed: &[AccountId],
+        offers: &impl Fn(AccountId) -> Offers,
+    ) {
+        for id in changed {
+            self.holds.borrow_mut().left(*id);
+            let Some(heading) = self
+                .headings
+                .borrow()
+                .iter()
+                .position(|h| h.account_id == *id)
+            else {
+                continue;
+            };
+            let start = self.headings.borrow()[heading].row.index();
+            // A block runs to the next heading, or to the end of the list.
+            let mut stale = Vec::new();
+            let mut at = start;
+            while let Some(row) = self.list.row_at_index(at) {
+                if at > start && row.has_css_class("account-heading") {
+                    break;
+                }
+                stale.push(row);
+                at += 1;
+            }
+            for row in &stale {
+                self.list.remove(row);
+            }
+            self.rows.borrow_mut().retain(|r| !stale.contains(&r.row));
+            self.headings.borrow_mut().retain(|h| h.account_id != *id);
+            let Some((account, labels)) = accounts.iter().find(|(a, _)| a.id == *id) else {
+                continue;
+            };
+            self.insert_at.set(Some(start));
+            let mut rules = String::new();
+            self.add_account(account, labels, extras, offers(*id), &mut rules);
+            self.insert_at.set(None);
+            self.label_rules.borrow_mut().insert(*id, rules);
+        }
+        // New rows came in at the end of the vectors, which follow the list.
+        self.rows.borrow_mut().sort_by_key(|r| r.row.index());
+        self.headings.borrow_mut().sort_by_key(|h| h.row.index());
+    }
+
+    /// Builds every row again.
+    fn build_all(
+        self: &Rc<Self>,
+        accounts: &[(Account, Vec<Label>)],
+        extras: &Extras,
+        offers: &impl Fn(AccountId) -> Offers,
+    ) {
+        let vips = &extras.vips;
+        // A beat waits on a heading row, and every one of those is about
+        // to be torn down; a drag still resting on one gets no `leave`
+        // from its own corpse, so its beat is cancelled here.
+        self.holds.borrow_mut().left_all();
         self.list.remove_all();
         self.rows.borrow_mut().clear();
         self.headings.borrow_mut().clear();
@@ -1238,217 +1334,232 @@ impl Sidebar {
             // out from the addresses.
             self.list.append(&section_title(&Section::Accounts.title()));
         }
-        for (account, labels) in accounts
-            .iter()
-            .filter(|_| extras.sidebar.visible("section:accounts", true))
-        {
-            let root = format!("account:{}", account.email.to_ascii_lowercase());
-            if !extras.sidebar.visible(&root, true) {
-                continue;
+        let show_accounts = extras.sidebar.visible("section:accounts", true);
+        let mut rules: HashMap<AccountId, String> = HashMap::new();
+        for (account, labels) in accounts.iter().filter(|_| show_accounts) {
+            let mut mine = String::new();
+            self.add_account(account, labels, extras, offers(account.id), &mut mine);
+            rules.insert(account.id, mine);
+        }
+        *self.label_rules.borrow_mut() = rules;
+    }
+
+    /// Adds a heading or mailbox row at the end of the list, or at the
+    /// place a block being replaced came from.
+    fn put(&self, row: &gtk::ListBoxRow) {
+        match self.insert_at.get() {
+            Some(at) => {
+                self.list.insert(row, at);
+                self.insert_at.set(Some(at + 1));
             }
-            let shown = extras.names.get(&account.id);
-            let account_offers = offers(account.id);
-            let (row, count, actions) = heading(
-                account,
-                shown,
-                account_offers,
-                extras.not_downloading.contains(&account.id),
-                extras.switchable.contains(&account.id),
+            None => self.list.append(row),
+        }
+    }
+
+    /// Adds one account's block: its heading, its mailboxes and its labels.
+    /// The CSS its label colours need goes into `rules`.
+    fn add_account(
+        self: &Rc<Self>,
+        account: &Account,
+        labels: &[Label],
+        extras: &Extras,
+        account_offers: Offers,
+        rules: &mut String,
+    ) {
+        let root = format!("account:{}", account.email.to_ascii_lowercase());
+        if !extras.sidebar.visible(&root, true) {
+            return;
+        }
+        let shown = extras.names.get(&account.id);
+        let (row, count, actions) = heading(
+            account,
+            shown,
+            account_offers,
+            extras.not_downloading.contains(&account.id),
+            extras.switchable.contains(&account.id),
+        );
+        // A drag held on a closed heading opens the account after a
+        // beat. The heading itself is not a mailbox, so releasing on
+        // it never drops anything: the drop is left to the rows the
+        // opening reveals, as in Mac's Mail. The target still says
+        // MOVE on entry because refusing there would blind it to the
+        // resting drag; the always-false drop below is the truer word.
+        let (dragging, weak) = (Rc::clone(&self.dragging), Rc::downgrade(self));
+        let account_id = account.id;
+        let heading_drop = gtk::DropTarget::new(glib::Type::STRING, gdk::DragAction::MOVE);
+        let holds = Rc::clone(&self.holds);
+        let enter_holds = Rc::clone(&holds);
+        heading_drop.connect_enter(move |target, _, _| {
+            if dragging.borrow().is_some()
+                || !weak
+                    .upgrade()
+                    .is_some_and(|sidebar| !sidebar.is_expanded(account_id))
+            {
+                target.reject();
+                return gdk::DragAction::empty();
+            }
+            let opener = weak.clone();
+            Holds::arrived(
+                &enter_holds,
+                &glib::MainContext::default(),
+                account_id,
+                HOLD,
+                move || {
+                    if let Some(sidebar) = opener.upgrade() {
+                        sidebar.open_under_hold(account_id);
+                    }
+                },
             );
-            // A drag held on a closed heading opens the account after a
-            // beat. The heading itself is not a mailbox, so releasing on
-            // it never drops anything: the drop is left to the rows the
-            // opening reveals, as in Mac's Mail. The target still says
-            // MOVE on entry because refusing there would blind it to the
-            // resting drag; the always-false drop below is the truer word.
-            let (dragging, weak) = (Rc::clone(&self.dragging), Rc::downgrade(self));
-            let account_id = account.id;
-            let heading_drop = gtk::DropTarget::new(glib::Type::STRING, gdk::DragAction::MOVE);
-            let holds = Rc::clone(&self.holds);
-            let enter_holds = Rc::clone(&holds);
-            heading_drop.connect_enter(move |target, _, _| {
-                if dragging.borrow().is_some()
-                    || !weak
-                        .upgrade()
-                        .is_some_and(|sidebar| !sidebar.is_expanded(account_id))
-                {
-                    target.reject();
-                    return gdk::DragAction::empty();
-                }
-                let opener = weak.clone();
-                Holds::arrived(
-                    &enter_holds,
-                    &glib::MainContext::default(),
-                    account_id,
-                    HOLD,
-                    move || {
-                        if let Some(sidebar) = opener.upgrade() {
-                            sidebar.open_under_hold(account_id);
-                        }
-                    },
-                );
-                gdk::DragAction::MOVE
-            });
-            let (leave_holds, drop_holds) = (Rc::clone(&holds), holds);
-            heading_drop.connect_leave(move |_| {
-                leave_holds.borrow_mut().left(account_id);
-            });
-            heading_drop.connect_drop(move |_, _, _, _| {
-                drop_holds.borrow_mut().left(account_id);
-                false
-            });
-            row.add_controller(heading_drop);
-            self.list.append(&row);
-            self.headings.borrow_mut().push(Heading {
-                row,
-                account_id: account.id,
-                name: shown.unwrap_or(&account.email).clone(),
-                description: heading_description(account),
-                count,
-                actions,
-            });
-            let mut order = extras
-                .label_order
-                .get(&account.id)
-                .cloned()
-                .unwrap_or_default();
-            if let Some(ids) = extras.sidebar.label_order.get(&root) {
-                order = ids
-                    .iter()
-                    .enumerate()
-                    .map(|(position, id)| (id.clone(), position as i64))
-                    .collect();
-            }
-            let rows = label_rows(labels, &order);
-            let mut add_labels = |under| {
-                for entry in rows.iter().filter(|row| row.under == under) {
-                    let label = entry.label;
-                    if !extras
-                        .sidebar
-                        .visible(&format!("{root}:label:{}", label.id), true)
-                    {
-                        continue;
-                    }
-                    let mailbox = Mailbox::Label {
-                        account_id: account.id,
-                        label_id: label.id.clone(),
-                        name: label.name.replace('/', " › "),
-                    };
-                    let dest = mailbox.clone();
-                    let row = match entry.opens {
-                        true => self.add_mailbox(
-                            mailbox,
-                            entry.leaf,
-                            label_icon(account_offers),
-                            entry.depth,
-                        ),
-                        false => self.add_group(mailbox, entry.leaf, entry.depth),
-                    };
-                    if let Some(color) = label.color.as_deref().and_then(css_hex)
-                        && let Some(icon) = row.child().and_then(|c| c.first_child())
-                    {
-                        let class = format!("label-color-{color}");
-                        label_rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
-                        icon.add_css_class(&class);
-                    }
-                    let moves = tree::moves(&rows, &label.id);
-                    label_menu(
-                        &row,
-                        account.id,
-                        label,
-                        Filing::of([account_offers]),
-                        moves,
-                        account_offers.label_colors,
-                        entry.opens,
-                    );
-                    self.label_drag(&row, account.id, &label.id, entry.opens.then_some(dest));
-                }
-            };
-            let mut roots: Vec<(String, Mailbox, String, &'static str, Option<Role>)> =
-                Standard::ALL
-                    .into_iter()
-                    .map(|which| {
-                        let role = match which.set() {
-                            MailSet::Role(role) => Some(role),
-                            _ => None,
-                        };
-                        (
-                            format!("{root}:{}", which.key()),
-                            Mailbox::Standard {
-                                account_id: account.id,
-                                which,
-                            },
-                            which.name(),
-                            which.icon(),
-                            role,
-                        )
-                    })
-                    .chain(Folder::ALL.into_iter().map(|folder| {
-                        let role = match folder {
-                            Folder::Archive => Role::Archive,
-                            Folder::Junk => Role::Junk,
-                            Folder::Trash => Role::Trash,
-                            Folder::AllMail => Role::All,
-                        };
-                        (
-                            format!("{root}:{folder:?}"),
-                            Mailbox::Folder {
-                                account_id: Some(account.id),
-                                folder,
-                            },
-                            folder.name(),
-                            folder.icon(),
-                            Some(role),
-                        )
-                    }))
-                    .collect();
-            if let Some(order) = extras.sidebar.account_roots.get(&root) {
-                roots.sort_by_key(|(key, _, _, _, _)| order.iter().position(|item| item == key));
-            }
-            for (key, mailbox, name, icon, role) in roots {
-                if extras.sidebar.visible(&key, true) {
-                    self.add_mailbox(mailbox, &name, icon, 1);
-                }
-                if let Some(role) = role {
-                    add_labels(Some(role));
-                }
-            }
-            add_labels(None);
-            // Tags follow the folders, flat, with no menu and no drag: they
-            // cannot nest or move, and the person makes and renames them in
-            // Outlook.
-            for tag in tree::tag_rows(labels) {
+            gdk::DragAction::MOVE
+        });
+        let (leave_holds, drop_holds) = (Rc::clone(&holds), holds);
+        heading_drop.connect_leave(move |_| {
+            leave_holds.borrow_mut().left(account_id);
+        });
+        heading_drop.connect_drop(move |_, _, _, _| {
+            drop_holds.borrow_mut().left(account_id);
+            false
+        });
+        row.add_controller(heading_drop);
+        self.put(&row);
+        self.headings.borrow_mut().push(Heading {
+            row,
+            account_id: account.id,
+            name: shown.unwrap_or(&account.email).clone(),
+            description: heading_description(account),
+            count,
+            actions,
+        });
+        let mut order = extras
+            .label_order
+            .get(&account.id)
+            .cloned()
+            .unwrap_or_default();
+        if let Some(ids) = extras.sidebar.label_order.get(&root) {
+            order = ids
+                .iter()
+                .enumerate()
+                .map(|(position, id)| (id.clone(), position as i64))
+                .collect();
+        }
+        let rows = label_rows(labels, &order);
+        let mut add_labels = |under| {
+            for entry in rows.iter().filter(|row| row.under == under) {
+                let label = entry.label;
                 if !extras
                     .sidebar
-                    .visible(&format!("{root}:label:{}", tag.id), true)
+                    .visible(&format!("{root}:label:{}", label.id), true)
                 {
                     continue;
                 }
                 let mailbox = Mailbox::Label {
                     account_id: account.id,
-                    label_id: tag.id.clone(),
-                    name: tag.name.clone(),
+                    label_id: label.id.clone(),
+                    name: label.name.replace('/', " › "),
                 };
-                let row = self.add_mailbox(mailbox, &tag.name, "penguin-mail-tag-symbolic", 1);
-                if let Some(color) = tag.color.as_deref().and_then(css_hex)
+                let dest = mailbox.clone();
+                let row = match entry.opens {
+                    true => self.add_mailbox(
+                        mailbox,
+                        entry.leaf,
+                        label_icon(account_offers),
+                        entry.depth,
+                    ),
+                    false => self.add_group(mailbox, entry.leaf, entry.depth),
+                };
+                if let Some(color) = label.color.as_deref().and_then(css_hex)
                     && let Some(icon) = row.child().and_then(|c| c.first_child())
                 {
                     let class = format!("label-color-{color}");
-                    label_rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
+                    rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
                     icon.add_css_class(&class);
                 }
+                let moves = tree::moves(&rows, &label.id);
+                label_menu(
+                    &row,
+                    account.id,
+                    label,
+                    Filing::of([account_offers]),
+                    moves,
+                    account_offers.label_colors,
+                    entry.opens,
+                );
+                self.label_drag(&row, account.id, &label.id, entry.opens.then_some(dest));
+            }
+        };
+        let mut roots: Vec<(String, Mailbox, String, &'static str, Option<Role>)> = Standard::ALL
+            .into_iter()
+            .map(|which| {
+                let role = match which.set() {
+                    MailSet::Role(role) => Some(role),
+                    _ => None,
+                };
+                (
+                    format!("{root}:{}", which.key()),
+                    Mailbox::Standard {
+                        account_id: account.id,
+                        which,
+                    },
+                    which.name(),
+                    which.icon(),
+                    role,
+                )
+            })
+            .chain(Folder::ALL.into_iter().map(|folder| {
+                let role = match folder {
+                    Folder::Archive => Role::Archive,
+                    Folder::Junk => Role::Junk,
+                    Folder::Trash => Role::Trash,
+                    Folder::AllMail => Role::All,
+                };
+                (
+                    format!("{root}:{folder:?}"),
+                    Mailbox::Folder {
+                        account_id: Some(account.id),
+                        folder,
+                    },
+                    folder.name(),
+                    folder.icon(),
+                    Some(role),
+                )
+            }))
+            .collect();
+        if let Some(order) = extras.sidebar.account_roots.get(&root) {
+            roots.sort_by_key(|(key, _, _, _, _)| order.iter().position(|item| item == key));
+        }
+        for (key, mailbox, name, icon, role) in roots {
+            if extras.sidebar.visible(&key, true) {
+                self.add_mailbox(mailbox, &name, icon, 1);
+            }
+            if let Some(role) = role {
+                add_labels(Some(role));
             }
         }
-        self.label_css.load_from_string(&label_rules);
-        self.select(selected);
-        self.apply_expansion();
-        self.muted.set(false);
-        // The new rows get their height, and selecting a row scrolls to it,
-        // a moment later; put the view back once that has happened.
-        let adjustment = self.scroller.vadjustment();
-        glib::timeout_add_local_once(std::time::Duration::from_millis(120), move || {
-            adjustment.set_value(scrolled);
-        });
+        add_labels(None);
+        // Tags follow the folders, flat, with no menu and no drag: they
+        // cannot nest or move, and the person makes and renames them in
+        // Outlook.
+        for tag in tree::tag_rows(labels) {
+            if !extras
+                .sidebar
+                .visible(&format!("{root}:label:{}", tag.id), true)
+            {
+                continue;
+            }
+            let mailbox = Mailbox::Label {
+                account_id: account.id,
+                label_id: tag.id.clone(),
+                name: tag.name.clone(),
+            };
+            let row = self.add_mailbox(mailbox, &tag.name, "penguin-mail-tag-symbolic", 1);
+            if let Some(color) = tag.color.as_deref().and_then(css_hex)
+                && let Some(icon) = row.child().and_then(|c| c.first_child())
+            {
+                let class = format!("label-color-{color}");
+                rules.push_str(&format!(".{class} {{ color: #{color}; }}\n"));
+                icon.add_css_class(&class);
+            }
+        }
     }
 
     /// Adds the row, or the run of rows, that one place in the layout
@@ -1760,7 +1871,7 @@ impl Sidebar {
             row.add_controller(target);
         }
         super::name(&row, name);
-        self.list.append(&row);
+        self.put(&row);
         self.rows.borrow_mut().push(Row {
             row: row.clone(),
             mailbox,
@@ -3384,7 +3495,89 @@ mod badge_tests {
 pub(crate) mod checks {
     use super::*;
 
+    fn account(id: AccountId) -> Account {
+        Account {
+            id,
+            email: format!("person{id}@example.com"),
+            state: AccountState::Ok,
+            provider: Provider::Gmail,
+            provider_name: None,
+        }
+    }
+
+    fn label(account_id: AccountId, id: &str) -> Label {
+        Label {
+            role: None,
+            account_id,
+            id: id.into(),
+            name: id.into(),
+            kind: mailrs_domain::LabelKind::User,
+            color: None,
+        }
+    }
+
+    /// The rows an account owns, as the widgets on screen.
+    fn block_of(sidebar: &Sidebar, id: AccountId) -> Vec<gtk::ListBoxRow> {
+        let start = sidebar
+            .headings
+            .borrow()
+            .iter()
+            .find(|h| h.account_id == id)
+            .map(|h| h.row.index())
+            .expect("the account has a heading");
+        let mut block = Vec::new();
+        let mut at = start;
+        while let Some(row) = sidebar.list.row_at_index(at) {
+            if at > start && row.has_css_class("account-heading") {
+                break;
+            }
+            block.push(row);
+            at += 1;
+        }
+        block
+    }
+
+    /// A label added on one account builds that account's rows again, in
+    /// place, and leaves the other account's rows the same widgets.
+    fn a_label_change_patches_its_account_only() {
+        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {});
+        let extras = Extras::default();
+        let inbox = Mailbox::Unified(Standard::Inbox);
+        let mut accounts = vec![
+            (account(1), vec![label(1, "Work")]),
+            (account(2), vec![label(2, "Home")]),
+        ];
+        sidebar.rebuild(&accounts, &extras, &inbox, |_| Offers::EVERYTHING);
+        let (first, second) = (block_of(&sidebar, 1), block_of(&sidebar, 2));
+        accounts[0].1.push(label(1, "Trips"));
+        sidebar.rebuild(&accounts, &extras, &inbox, |_| Offers::EVERYTHING);
+        assert_eq!(
+            block_of(&sidebar, 2),
+            second,
+            "the other account was rebuilt"
+        );
+        let patched = block_of(&sidebar, 1);
+        assert_eq!(patched.len(), first.len() + 1, "the new label has no row");
+        assert!(
+            patched.iter().all(|row| !first.contains(row)),
+            "the changed account kept stale rows"
+        );
+        // The patched list is the list a full build makes.
+        let fresh = Sidebar::new(|_| {}, |_| false, |_| {});
+        fresh.rebuild(&accounts, &extras, &inbox, |_| Offers::EVERYTHING);
+        assert_eq!(sidebar.mailboxes(), fresh.mailboxes());
+        let heads = |s: &Sidebar| -> Vec<AccountId> {
+            s.headings.borrow().iter().map(|h| h.account_id).collect()
+        };
+        assert_eq!(heads(&sidebar), heads(&fresh));
+        assert_eq!(
+            sidebar.list.observe_children().n_items(),
+            fresh.list.observe_children().n_items()
+        );
+    }
+
     pub fn run() {
+        a_label_change_patches_its_account_only();
         let sidebar = Sidebar::new(|_| {}, |_| false, |_| {});
         // A held drag opens a closed account: every heading row carries
         // the drop target that starts the beat, and the beat's opener

@@ -12,7 +12,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use mailrs_sync::{Mailbox, Posted, outbox_id};
+use mailrs_sync::{Posted, outbox_id};
 
 use super::MainWindow;
 use crate::compose::Draft;
@@ -21,8 +21,6 @@ use mailrs_domain::translate::gettext;
 
 /// What one of the Outbox's actions runs.
 struct OutboxAction(fn(&Rc<MainWindow>, &Rc<ConversationView>));
-
-const NAMES: [&str; 3] = ["outbox-send", "outbox-edit", "outbox-delete"];
 
 impl MainWindow {
     /// Adds the Outbox's actions to `group`, acting on what `view`
@@ -40,8 +38,8 @@ impl MainWindow {
             OutboxAction(MainWindow::edit_queued),
             OutboxAction(MainWindow::drop_queued),
         ];
-        let on = view.detached() && self.mailbox_of(view) == Mailbox::Outbox;
-        for (name, OutboxAction(run)) in NAMES.into_iter().zip(each) {
+        let on = view.detached() && super::gates::outbox(&self.mailbox_of(view));
+        for (name, OutboxAction(run)) in super::gates::OUTBOX.into_iter().zip(each) {
             let action = gio::SimpleAction::new(name, None);
             action.set_enabled(on);
             let (win, target) = (Rc::downgrade(self), Rc::downgrade(view));
@@ -51,19 +49,6 @@ impl MainWindow {
                 }
             });
             group.add_action(&action);
-        }
-    }
-
-    /// Turns the Outbox's own actions on while it is the mailbox on screen.
-    pub(super) fn follow_outbox(self: &Rc<Self>) {
-        let showing = self.shown() == Mailbox::Outbox;
-        for name in NAMES {
-            if let Some(action) = self.actions.lookup_action(name) {
-                action
-                    .downcast_ref::<gio::SimpleAction>()
-                    .expect("the outbox actions are simple actions")
-                    .set_enabled(showing);
-            }
         }
     }
 

@@ -157,7 +157,7 @@ impl Effects for Ports {
         };
         let birthdays = view.birthday_accounts();
         // Cancelled events show beside declined ones, under the same switch.
-        let cancelled = (view.settings)().show_declined_events;
+        let cancelled = view.settings_with(|s| s.show_declined_events);
         let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
         Box::pin(async move {
             core.call(async move {
