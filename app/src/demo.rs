@@ -634,7 +634,7 @@ fn samples() -> Vec<Sample> {
             id: "flight-3",
             from: ("Lusa Air", "trips@lusaair.example"),
             subject: "Your trip to London and back",
-            minutes_ago: 7 * HOUR,
+            minutes_ago: 5 * HOUR,
             labels: &["INBOX"],
             text: "Your booking RT4Q9N is confirmed: out on Thursday, back on Sunday.",
             html: Some(
@@ -648,7 +648,7 @@ fn samples() -> Vec<Sample> {
             id: "flight-6",
             from: ("Lusa Air", "trips@lusaair.example"),
             subject: "Changes to your trip RT4Q9N",
-            minutes_ago: 6 * HOUR,
+            minutes_ago: 4 * HOUR,
             labels: &["INBOX"],
             text: "Your trip RT4Q9N has changed: the outbound gate is now 14 and the return flight leaves later.",
             html: Some(
@@ -662,7 +662,7 @@ fn samples() -> Vec<Sample> {
             id: "flight-7",
             from: ("Lusa Air", "trips@lusaair.example"),
             subject: "Your flight to Amsterdam",
-            minutes_ago: 9 * HOUR,
+            minutes_ago: 3 * HOUR,
             labels: &["INBOX"],
             text: "Your booking OT5R8K is confirmed.",
             html: Some(
@@ -676,7 +676,7 @@ fn samples() -> Vec<Sample> {
             id: "flight-8",
             from: ("Lusa Air", "trips@lusaair.example"),
             subject: "Your trip to Amsterdam: LU1346 is on time",
-            minutes_ago: 8 * HOUR,
+            minutes_ago: 2 * HOUR,
             labels: &["INBOX"],
             text: "LU1346 is on time. Check-in is open.",
             html: Some(
