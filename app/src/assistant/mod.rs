@@ -174,10 +174,7 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
                 model,
             })
         }
-        cli @ (AiProvider::Codex
-        | AiProvider::Grok
-        | AiProvider::Copilot
-        | AiProvider::OpenCode) => {
+        cli @ (AiProvider::Grok | AiProvider::Copilot | AiProvider::OpenCode) => {
             let tool = cli.cli().expect("these connections are CLIs");
             // OpenCode's default model is a free tier that runs out.
             if tool == mailrs_ai::CliTool::OpenCode && model.is_empty() {
@@ -611,11 +608,11 @@ mod tests {
         assert!(!offers_summary(&ai));
         assert!(!offers_summary(&on_api(ApiProvider::OpenAi, "")));
         assert!(offers_summary(&on_api(ApiProvider::OpenAi, "gpt-6.2-sol")));
-        let codex = AiSettings {
-            provider: AiProvider::Codex,
+        let grok = AiSettings {
+            provider: AiProvider::Grok,
             ..AiSettings::default()
         };
-        assert!(offers_summary(&codex), "Codex has a default model");
+        assert!(offers_summary(&grok), "Grok has a default model");
     }
 
     #[test]

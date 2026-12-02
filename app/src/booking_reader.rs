@@ -64,7 +64,7 @@ pub fn off_computer(ai: &AiSettings) -> Option<String> {
     match connection {
         AiProvider::Off => None,
         AiProvider::Api => Some(ai.api_provider.name().to_string()),
-        AiProvider::Codex | AiProvider::Grok | AiProvider::Copilot | AiProvider::OpenCode => {
+        AiProvider::Grok | AiProvider::Copilot | AiProvider::OpenCode => {
             connection.cli().map(|tool| tool.destination(Some(&model)))
         }
         AiProvider::Anthropic | AiProvider::ClaudeCode => Some("Claude".to_string()),

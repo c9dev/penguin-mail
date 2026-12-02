@@ -123,137 +123,6 @@ fn bridge_in(args: &str) {
 }
 
 #[tokio::test]
-async fn codex_runs_read_only_with_every_other_tool_off() {
-    let call = json!({"id": "i2", "type": "mcp_tool_call", "server": "penguin-mail",
-        "tool": "search_mail", "arguments": {"query": "x"}, "result": null, "error": null,
-        "status": "in_progress"});
-    let done = json!({"id": "i2", "type": "mcp_tool_call", "server": "penguin-mail",
-        "tool": "search_mail", "arguments": {"query": "x"}, "error": null, "status": "completed",
-        "result": {"content": [{"type": "text", "text": "{\"hits\":2}"}]}});
-    let first = [
-        json!({"type": "thread.started", "thread_id": "t1"}),
-        json!({"type": "item.completed", "item": {"id": "i1", "type": "agent_message", "text": "Looking."}}),
-        json!({"type": "item.started", "item": call}),
-        json!({"type": "item.completed", "item": done}),
-        json!({"type": "item.completed", "item": {"id": "i3", "type": "agent_message", "text": "Two hits."}}),
-        json!({"type": "turn.completed", "usage": {}}),
-    ];
-    let second = [json!({"type": "turn.failed", "error": {"message": "Usage limit reached"}})];
-    let cli = fake(&[&first, &second]);
-    let mut chat = cli.chat(CliTool::Codex, Some("gpt-6.2-sol"));
-    let (result, events) = send(&mut chat, "-hello").await;
-    assert_eq!(result.unwrap(), "Two hits.");
-    let [started, finished] = tool_events("i2", "{\"hits\":2}");
-    assert_eq!(
-        events,
-        vec![
-            AgentEvent::Text("Looking.".into()),
-            started,
-            finished,
-            AgentEvent::Text("\n\nTwo hits.".into()),
-        ]
-    );
-
-    let args = cli.argv(0);
-    assert_eq!(args[0], "exec");
-    for plain in [
-        "--json",
-        "--ephemeral",
-        "--skip-git-repo-check",
-        "--ignore-user-config",
-        "--ignore-rules",
-    ] {
-        assert!(args.contains(&plain.to_string()), "{plain} in {args:?}");
-    }
-    assert_eq!(flag(&args, "-s"), Some("read-only"));
-    let settings = flags(&args, "-c");
-    assert!(settings.contains(&"approval_policy=\"never\""));
-    assert!(settings.contains(&"web_search=\"disabled\""));
-    assert!(settings.contains(&"mcp_servers.penguin-mail.command=\"/app/penguin-mail\""));
-    assert!(settings.contains(&"mcp_servers.penguin-mail.default_tools_approval_mode=\"approve\""));
-    assert!(
-        settings
-            .iter()
-            .any(|s| s.starts_with("mcp_servers.penguin-mail.args=[\"--mcp-bridge\","))
-    );
-    assert!(settings.iter().any(
-        |s| s.starts_with("developer_instructions=\"You sort mail.\\n\\n")
-            && s.contains("MCP tools of the server named penguin-mail")
-    ));
-    // The tools and features that reach past the bridge.
-    let off = flags(&args, "--disable");
-    for feature in [
-        "shell_tool",
-        "unified_exec",
-        "view_image",
-        "apps",
-        "plugins",
-        "multi_agent",
-        "image_generation",
-        "goals",
-        "tool_suggest",
-        "browser_use",
-        "browser_use_external",
-        "computer_use",
-        "in_app_browser",
-        "in_app_local_automation",
-        "sleep_tool",
-        "skill_search",
-        "skill_mcp_dependency_install",
-        "remote_plugin",
-        "hooks",
-        "daemon_auto_start",
-    ] {
-        assert!(off.contains(&feature), "{feature} stays on");
-    }
-    assert!(
-        !off.contains(&"code_mode_host"),
-        "every tool call needs the code-mode host"
-    );
-    for bad in [
-        "--full-auto",
-        "--yolo",
-        "--dangerously-bypass-approvals-and-sandbox",
-    ] {
-        assert!(!args.contains(&bad.to_string()), "{bad}");
-    }
-    assert_eq!(flag(&args, "-m"), Some("gpt-6.2-sol"));
-    assert_eq!(args.last().map(String::as_str), Some("-"));
-    assert_eq!(cli.stdin(0), "-hello");
-
-    // The next turn starts a new session and carries the chat as text.
-    let (result, _) = send(&mut chat, "again").await;
-    assert!(matches!(result, Err(AiError::Api(ref m)) if m == "Usage limit reached"));
-    assert!(cli.stdin(1).contains("Previous conversation as JSON"));
-    assert!(cli.stdin(1).contains("Two hits."));
-    // What the tool returned goes along, so a follow-up can point at it.
-    assert!(cli.stdin(1).contains("search_mail"));
-    assert!(cli.stdin(1).contains("hits"));
-}
-
-#[tokio::test]
-async fn codex_takes_the_answer_schema_as_a_file() {
-    let out = [
-        json!({"type": "item.completed", "item": {"id": "i1", "type": "agent_message", "text": "{\"a\":1}"}}),
-        json!({"type": "turn.completed", "usage": {}}),
-    ];
-    let cli = fake(&[&out]);
-    let mut chat = cli.chat(CliTool::Codex, None);
-    chat.format = Some(json!({"type": "object"}));
-    let (result, _) = send(&mut chat, "read").await;
-    assert_eq!(result.unwrap(), "{\"a\":1}");
-    let args = cli.argv(0);
-    assert!(
-        flag(&args, "--output-schema")
-            .unwrap()
-            .ends_with("schema.json")
-    );
-    assert_eq!(cli.file(0, "schema.json"), "{\"type\":\"object\"}");
-    assert!(!cli.stdin(0).contains("JSON schema of the answer"));
-    assert!(!args.contains(&"-m".to_string()));
-}
-
-#[tokio::test]
 async fn grok_runs_in_an_empty_home_with_only_the_bridge_tools() {
     let out = [
         json!({"type": "text", "data": "Checking."}),
@@ -323,6 +192,11 @@ async fn grok_runs_in_an_empty_home_with_only_the_bridge_tools() {
         matches!(result, Err(AiError::Api(ref m)) if m.contains("cancelled")),
         "{result:?}"
     );
+    // The new session carries the chat as text, tool results included.
+    assert!(cli.stdin(1).contains("Previous conversation as JSON"));
+    assert!(cli.stdin(1).contains("Two hits."));
+    assert!(cli.stdin(1).contains("search_mail"));
+    assert!(cli.stdin(1).contains("hits"));
 }
 
 #[tokio::test]
@@ -555,11 +429,11 @@ async fn a_cli_that_stops_without_saying_why_reports_what_it_printed_to_stderr()
 async fn the_chat_handed_to_a_new_session_stays_inside_the_argument_limit() {
     let reply = "word ".repeat(4_000);
     let out = [
-        json!({"type": "item.completed", "item": {"id": "i", "type": "agent_message", "text": reply}}),
-        json!({"type": "turn.completed"}),
+        json!({"type": "text", "data": reply}),
+        json!({"type": "end", "stopReason": "end_turn", "sessionId": "s"}),
     ];
     let cli = fake(&[&out, &out, &out, &out, &out, &out, &out, &out]);
-    let mut chat = cli.chat(CliTool::Codex, None);
+    let mut chat = cli.chat(CliTool::Grok, None);
     for turn in 0..8 {
         let (result, _) = send(&mut chat, &format!("question {turn}")).await;
         result.unwrap();
@@ -571,7 +445,7 @@ async fn the_chat_handed_to_a_new_session_stays_inside_the_argument_limit() {
 
 #[test]
 fn each_cli_names_who_gets_the_mail() {
-    assert_eq!(CliTool::Codex.destination(None), "OpenAI");
+    assert_eq!(CliTool::Grok.destination(None), "xAI");
     assert_eq!(
         CliTool::OpenCode.destination(Some("openai/gpt-5.6-luna")),
         "OpenAI"

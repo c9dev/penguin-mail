@@ -282,7 +282,7 @@ order, and fills in the same card.
 Open Preferences (Ctrl+,) and go to the AI page. Models are chosen in two groups:
 
 - **Connections** holds each place a model can run: a local server, the
-  Anthropic API, your Claude subscription, your login on Codex, Grok, GitHub
+  Anthropic API, your Claude subscription, your login on Grok, GitHub
   Copilot or OpenCode, and an API key from another provider. Set up each one once, with
   its address, key, or command, and test it there.
 - **Used For** has a row for each feature that sends words to a model: the
@@ -347,10 +347,10 @@ the aliases with the version each points at today, and the dated ids for
 pinning one. Penguin Mail reads that list from the catalog the CLI keeps,
 so it matches whatever version you have.
 
-### Codex, Grok, GitHub Copilot and OpenCode
+### Grok, GitHub Copilot and OpenCode
 
-Each of these is a program you install and sign in to once (`codex login`,
-`grok login`, `copilot login`, `opencode auth login`). The Found list shows
+Each of these is a program you install and sign in to once (`grok login`,
+`copilot login`, `opencode auth login`). The Found list shows
 the ones it finds on your PATH, and says how to sign in to one that has no
 login yet. Penguin Mail never opens a login for you.
 
@@ -361,10 +361,6 @@ approval. The program keeps your login, and Penguin Mail never writes its
 settings. A turn is a new session, with the earlier turns handed over as
 text.
 
-- **Codex** runs read-only with its tools switched off one by one, so a Codex
-  update can add a tool the list does not name, and it can still start
-  helper agents of its own. A turn reads about 70,000 tokens before your
-  question, so it uses more of your plan than the others.
 - **Grok** runs with an empty home folder, so it ignores Claude Code's and
   Cursor's setup, and keeps your login by path.
 - **GitHub Copilot** has no model list. Leave the model empty for its
@@ -619,7 +615,7 @@ settings file never holds them.
 
 A local server keeps your mail on your computer. The Anthropic API and
 Claude Code send what a feature reads to Anthropic. The other connections
-send it to the provider behind each one, such as OpenAI for Codex. Each feature sends to
+send it to the provider behind each one, such as xAI for Grok. Each feature sends to
 the model chosen for it, so the assistant and translation can go to
 different places. The assistant reads only what a task needs, but that can
 be whole conversations. Translation sends the message you asked it to

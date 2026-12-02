@@ -174,7 +174,7 @@ up in your contacts, and reads attachments.
 - **Any model, per job.** It runs on a local model (LM Studio, Ollama, or
   any OpenAI-compatible server), an Anthropic API key, an API key from
   OpenAI, xAI, Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together,
-  Fireworks or Cerebras, or your own login on Claude Code, Codex, Grok, GitHub
+  Fireworks or Cerebras, or your own login on Claude Code, Grok, GitHub
   Copilot or OpenCode, and translation can use a different
   model from the assistant.
 - **You see the work.** Each answer shows the model's thinking and every

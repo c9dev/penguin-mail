@@ -1,4 +1,4 @@
-//! The coding-agent CLIs that sign in on their own: Codex, Grok, Copilot and
+//! The coding-agent CLIs that sign in on their own: Grok, Copilot and
 //! OpenCode. Each turn runs the CLI once, headless, with the app's MCP
 //! bridge as its only tool source. A CLI is offered only while its
 //! command line below shuts off everything else: shell, files, web,
@@ -34,7 +34,6 @@ use crate::{AgentEvent, AiError, Model, ModelList, ToolHost};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum CliTool {
-    Codex,
     Grok,
     Copilot,
     #[serde(rename = "opencode")]
@@ -42,16 +41,10 @@ pub enum CliTool {
 }
 
 impl CliTool {
-    pub const ALL: [CliTool; 4] = [
-        CliTool::Codex,
-        CliTool::Grok,
-        CliTool::Copilot,
-        CliTool::OpenCode,
-    ];
+    pub const ALL: [CliTool; 3] = [CliTool::Grok, CliTool::Copilot, CliTool::OpenCode];
 
     pub fn name(self) -> &'static str {
         match self {
-            CliTool::Codex => "Codex",
             CliTool::Grok => "Grok",
             CliTool::Copilot => "Copilot",
             CliTool::OpenCode => "OpenCode",
@@ -61,7 +54,6 @@ impl CliTool {
     /// The command that starts it.
     pub fn program(self) -> &'static str {
         match self {
-            CliTool::Codex => "codex",
             CliTool::Grok => "grok",
             CliTool::Copilot => "copilot",
             CliTool::OpenCode => "opencode",
@@ -71,7 +63,6 @@ impl CliTool {
     /// What to run, and say, when the CLI is installed but not signed in.
     pub fn sign_in_hint(self) -> &'static str {
         match self {
-            CliTool::Codex => "codex login",
             CliTool::Grok => "grok login",
             CliTool::Copilot => "copilot login",
             CliTool::OpenCode => "opencode auth login",
@@ -82,7 +73,6 @@ impl CliTool {
     /// reaches whichever provider the model name starts with.
     pub fn destination(self, model: Option<&str>) -> String {
         match self {
-            CliTool::Codex => "OpenAI".to_string(),
             CliTool::Grok => "xAI".to_string(),
             CliTool::Copilot => "GitHub".to_string(),
             CliTool::OpenCode => match model.and_then(|m| m.split_once('/')).map(|(p, _)| p) {
@@ -99,39 +89,9 @@ impl CliTool {
     /// Whether the CLI takes the answer's JSON schema as an option. The
     /// others get the schema in the prompt.
     fn takes_schema(self) -> bool {
-        matches!(self, CliTool::Codex | CliTool::Grok)
+        self == CliTool::Grok
     }
 }
-
-/// Codex's tools and features that reach past the bridge. The lockdown is
-/// a denylist, so a Codex release can add a tool this list does not name;
-/// recheck `codex features list` at each Codex version the app is tested on.
-/// shortcut: Codex 0.172 still offers `collaboration.spawn_agent` and no
-/// feature switch removes it (`multi_agent` and `collaboration_modes` off
-/// change nothing); a helper agent has the same sandbox and no shell, so
-/// this stays until Codex adds a switch.
-const CODEX_OFF: [&str; 20] = [
-    "shell_tool",
-    "unified_exec",
-    "view_image",
-    "apps",
-    "plugins",
-    "multi_agent",
-    "image_generation",
-    "goals",
-    "tool_suggest",
-    "browser_use",
-    "browser_use_external",
-    "computer_use",
-    "in_app_browser",
-    "in_app_local_automation",
-    "sleep_tool",
-    "skill_search",
-    "skill_mcp_dependency_install",
-    "remote_plugin",
-    "hooks",
-    "daemon_auto_start",
-];
 
 /// How much of the earlier chat a new session carries, in characters. The
 /// message is an argument on some CLIs, and the system limits one.
@@ -176,74 +136,9 @@ fn bridge_args(socket: &Path) -> Vec<String> {
 
 pub(crate) fn plan(tool: CliTool, c: &Ctx) -> Plan {
     match tool {
-        CliTool::Codex => codex(c),
         CliTool::Grok => grok(c),
         CliTool::Copilot => copilot(c),
         CliTool::OpenCode => opencode(c),
-    }
-}
-
-fn codex(c: &Ctx) -> Plan {
-    let mut args: Vec<OsString> = [
-        "exec",
-        "--json",
-        // Sessions stay out of ~/.codex.
-        "--ephemeral",
-        "--skip-git-repo-check",
-        // The user's config.toml carries their own servers and hooks.
-        "--ignore-user-config",
-        "--ignore-rules",
-        "-s",
-        "read-only",
-        "-c",
-        "approval_policy=\"never\"",
-    ]
-    .map(s)
-    .into();
-    for feature in CODEX_OFF {
-        args.extend([s("--disable"), s(feature)]);
-    }
-    let server = format!("mcp_servers.{SERVER_NAME}");
-    args.extend([
-        s("-c"),
-        s("web_search=\"disabled\""),
-        s("-c"),
-        s(format!(
-            "{server}.command={}",
-            json_str(&c.bridge_command.display().to_string())
-        )),
-        s("-c"),
-        s(format!("{server}.args={}", json!(bridge_args(c.socket)))),
-        // Without this an MCP call stops on "requires approval".
-        s("-c"),
-        s(format!("{server}.default_tools_approval_mode=\"approve\"")),
-        s("-c"),
-        s(format!(
-            "developer_instructions={}",
-            // Codex keeps MCP tools out of sight until the model looks for
-            // them, so a question about mail can get an answer without one.
-            json_str(&format!(
-                "{}\n\nYour mail tools are the MCP tools of the server named {SERVER_NAME}. Use them for anything about the user's mail.",
-                c.system_prompt
-            ))
-        )),
-        s("-C"),
-        c.run_dir.as_os_str().to_os_string(),
-    ]);
-    let mut files = Vec::new();
-    if let Some(schema) = c.format {
-        args.extend([s("--output-schema"), c.run_dir.join("schema.json").into()]);
-        files.push(("schema.json".to_string(), schema.to_string()));
-    }
-    if let Some(model) = c.model {
-        args.extend([s("-m"), s(model)]);
-    }
-    args.push(s("-"));
-    Plan {
-        args,
-        envs: Vec::new(),
-        stdin: Some(c.input.to_string()),
-        files,
     }
 }
 
@@ -821,53 +716,9 @@ impl Turn {
             return;
         };
         match self.tool {
-            CliTool::Codex => self.codex(&event, events).await,
             CliTool::Grok => self.grok(&event, events).await,
             CliTool::Copilot => self.copilot(&event, events).await,
             CliTool::OpenCode => self.opencode(&event, events).await,
-        }
-    }
-
-    async fn codex(&mut self, event: &Value, events: &async_channel::Sender<AgentEvent>) {
-        let item = &event["item"];
-        match event["type"].as_str().unwrap_or_default() {
-            "item.started" | "item.completed" if item["type"] == "mcp_tool_call" => {
-                let id = item["id"]
-                    .as_str()
-                    .map(str::to_string)
-                    .unwrap_or_else(|| self.next_id());
-                let name = item["tool"].as_str().unwrap_or_default().to_string();
-                self.started(&id, &name, item["arguments"].clone(), events)
-                    .await;
-                if event["type"] == "item.completed" {
-                    let error = item["error"]["message"]
-                        .as_str()
-                        .or_else(|| item["error"].as_str());
-                    let output = match error {
-                        Some(error) => error.to_string(),
-                        None => text_parts(&item["result"]["content"]),
-                    };
-                    let ok = error.is_none() && item["status"] == "completed";
-                    self.finished(&id, ok, output, events).await;
-                }
-            }
-            "item.completed" if item["type"] == "agent_message" => {
-                self.message(item["text"].as_str().unwrap_or_default(), events)
-                    .await;
-            }
-            "turn.completed" => self.done = true,
-            "turn.failed" => {
-                self.failed = Some(
-                    event["error"]["message"]
-                        .as_str()
-                        .unwrap_or("the turn failed")
-                        .to_string(),
-                );
-            }
-            "error" => {
-                self.last_error = event["message"].as_str().map(str::to_string);
-            }
-            _ => {}
         }
     }
 
@@ -1098,7 +949,6 @@ type ModelParser = fn(&str) -> Vec<Model>;
 /// The models a CLI says it can run. Copilot lists none.
 pub(crate) async fn list_models(tool: CliTool, command: &Path) -> Result<ModelList, AiError> {
     let (args, parse): (&[&str], ModelParser) = match tool {
-        CliTool::Codex => (&["debug", "models"], codex_models),
         CliTool::Grok => (&["models"], grok_models),
         CliTool::OpenCode => (&["models"], opencode_models),
         CliTool::Copilot => {
@@ -1110,25 +960,6 @@ pub(crate) async fn list_models(tool: CliTool, command: &Path) -> Result<ModelLi
     };
     let out = capture(command, args).await?;
     Ok(ModelList::new(parse(&out)))
-}
-
-fn codex_models(out: &str) -> Vec<Model> {
-    let Ok(body) = serde_json::from_str::<Value>(out) else {
-        return Vec::new();
-    };
-    body["models"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter(|m| m["visibility"] == "list")
-        .filter_map(|m| {
-            let slug = m["slug"].as_str()?;
-            Some(Model::named(
-                slug,
-                m["display_name"].as_str().unwrap_or_default(),
-            ))
-        })
-        .collect()
 }
 
 fn grok_models(out: &str) -> Vec<Model> {
@@ -1184,7 +1015,6 @@ async fn capture(command: &Path, args: &[&str]) -> Result<String, AiError> {
 pub(crate) async fn signed_in(tool: CliTool, command: &Path) -> bool {
     let home = std::env::home_dir();
     match tool {
-        CliTool::Codex => capture(command, &["login", "status"]).await.is_ok(),
         CliTool::Grok => {
             let dir = std::env::var_os("GROK_HOME")
                 .map(PathBuf::from)

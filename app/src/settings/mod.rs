@@ -260,6 +260,8 @@ pub struct SkillSettings {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum AiProvider {
+    // Codex was never released; a file that names it reads as off, not as an error.
+    #[serde(alias = "codex")]
     Off,
     /// A local or self-hosted server with OpenAI's API: LM Studio, Ollama,
     /// Unsloth, llama.cpp, vLLM, or OpenAI itself.
@@ -268,7 +270,6 @@ pub enum AiProvider {
     /// The user's Claude subscription, through Claude Code.
     ClaudeCode,
     /// The user's own login on another coding-agent CLI.
-    Codex,
     Grok,
     Copilot,
     #[serde(rename = "opencode")]
@@ -283,7 +284,6 @@ impl Choice for AiProvider {
         AiProvider::Local,
         AiProvider::Anthropic,
         AiProvider::ClaudeCode,
-        AiProvider::Codex,
         AiProvider::Grok,
         AiProvider::Copilot,
         AiProvider::OpenCode,
@@ -295,7 +295,6 @@ impl Choice for AiProvider {
             AiProvider::Local => gettext("Local Server"),
             AiProvider::Anthropic => gettext("Anthropic API"),
             AiProvider::ClaudeCode => gettext("Claude Subscription"),
-            AiProvider::Codex => "Codex".to_string(),
             AiProvider::Grok => "Grok".to_string(),
             AiProvider::Copilot => "GitHub Copilot".to_string(),
             AiProvider::OpenCode => "OpenCode".to_string(),
@@ -308,7 +307,6 @@ impl AiProvider {
     /// The connection that runs on a coding-agent CLI.
     pub fn of_cli(tool: CliTool) -> AiProvider {
         match tool {
-            CliTool::Codex => AiProvider::Codex,
             CliTool::Grok => AiProvider::Grok,
             CliTool::Copilot => AiProvider::Copilot,
             CliTool::OpenCode => AiProvider::OpenCode,
@@ -318,7 +316,6 @@ impl AiProvider {
     /// The coding-agent CLI behind this connection, if it is one.
     pub fn cli(self) -> Option<CliTool> {
         match self {
-            AiProvider::Codex => Some(CliTool::Codex),
             AiProvider::Grok => Some(CliTool::Grok),
             AiProvider::Copilot => Some(CliTool::Copilot),
             AiProvider::OpenCode => Some(CliTool::OpenCode),
@@ -1794,8 +1791,8 @@ mod tests {
         settings.ai.set_use(
             Feature::Assistant,
             Use::Model {
-                connection: AiProvider::Codex,
-                model: "gpt-6.2-sol".into(),
+                connection: AiProvider::Grok,
+                model: "grok-4.7".into(),
             },
         );
         settings.ai.api_provider = ApiProvider::Groq;
@@ -1815,11 +1812,11 @@ mod tests {
         );
         settings.save(&path).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.contains("provider = \"codex\""), "{text}");
+        assert!(text.contains("provider = \"grok\""), "{text}");
         assert!(text.contains("api_provider = \"groq\""), "{text}");
         assert!(text.contains("connection = \"opencode\""), "{text}");
         assert_eq!(Settings::load(&path), settings);
-        assert_eq!(settings.ai.model_on(AiProvider::Codex), "gpt-6.2-sol");
+        assert_eq!(settings.ai.model_on(AiProvider::Grok), "grok-4.7");
         assert_eq!(
             settings.ai.use_for(Feature::Bookings),
             Use::Model {
@@ -1837,6 +1834,15 @@ mod tests {
         assert_eq!(ai.provider, AiProvider::ClaudeCode);
         assert_eq!(ai.api_provider, ApiProvider::OpenAi);
         assert!(ai.cli_models.is_empty());
+        // Codex was never released; its name reads as off and the rest loads.
+        std::fs::write(
+            &path,
+            "[ai]\nprovider = \"codex\"\nclaude_model = \"sonnet\"\n",
+        )
+        .unwrap();
+        let ai = Settings::load(&path).ai;
+        assert_eq!(ai.provider, AiProvider::Off);
+        assert_eq!(ai.claude_model, "sonnet");
     }
 
     #[test]

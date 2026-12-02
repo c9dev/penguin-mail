@@ -294,10 +294,7 @@ fn models(
                             0,
                             mailrs_ai::Model::named("", gettext("Claude Code's own default")),
                         );
-                    } else if matches!(
-                        provider,
-                        AiProvider::Codex | AiProvider::Grok | AiProvider::Copilot
-                    ) {
+                    } else if matches!(provider, AiProvider::Grok | AiProvider::Copilot) {
                         catalog.models.insert(
                             0,
                             mailrs_ai::Model::named(

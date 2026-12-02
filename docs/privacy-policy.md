@@ -143,7 +143,6 @@ desktop's keyring, as described below.
   API or Claude Code, it goes to Anthropic, under Anthropic's terms. The
   other connections on the AI page send it to the provider behind each one,
   under that provider's own terms:
-  - Codex, through your ChatGPT login, sends it to OpenAI.
   - Grok, through your Grok login, sends it to xAI.
   - GitHub Copilot, through your GitHub login, sends it to GitHub and the
     company whose model you use there.
@@ -156,11 +155,10 @@ desktop's keyring, as described below.
     key from the provider's usual environment variable, such as
     `OPENAI_API_KEY`.
 
-  Codex, Grok, Copilot and OpenCode run on your computer as the programs
+  Grok, Copilot and OpenCode run on your computer as the programs
   you installed, signed in as you. Penguin Mail starts each one for a single
   answer with only its own mail tools turned on: no shell, no file access,
-  no web fetch, and none of your other servers, plugins or hooks. Codex
-  can still start helper agents of its own, which have the same limits.
+  no web fetch, and none of your other servers, plugins or hooks.
   Penguin Mail never changes the settings of these programs. Copilot and
   OpenCode keep their own record of each conversation in their own folders
   on your computer, which Penguin Mail does not read, change or delete.

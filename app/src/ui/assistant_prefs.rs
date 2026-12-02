@@ -74,7 +74,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
                  subscription, what a feature reads goes to Anthropic.",
             ),
             gettext(
-                "With Codex, Grok, Copilot, OpenCode, or an API key, what a feature reads \
+                "With Grok, Copilot, OpenCode, or an API key, what a feature reads \
                  goes to the provider you choose.",
             ),
         ))
@@ -480,18 +480,10 @@ fn cli_subtitle(tool: CliTool) -> String {
             &[("tool", tool.name()), ("command", tool.sign_in_hint())],
         );
     };
-    let found = fill(
+    fill(
         &gettext("Uses your {tool} login through {path}"),
         &[("tool", tool.name()), ("path", &path.display().to_string())],
-    );
-    match tool {
-        // A turn on Codex reads about 70,000 tokens before the question.
-        CliTool::Codex => format!(
-            "{found}. {}",
-            gettext("It uses more of your plan than other connections.")
-        ),
-        _ => found,
-    }
+    )
 }
 
 /// The API connection's row for the provider picked now: what its key
@@ -819,7 +811,7 @@ impl Picker {
         match connection {
             AiProvider::ClaudeCode => Some(gettext("Claude Code's own default")),
             // OpenCode's own default is a free tier that runs out.
-            AiProvider::Codex | AiProvider::Grok | AiProvider::Copilot => Some(fill(
+            AiProvider::Grok | AiProvider::Copilot => Some(fill(
                 &gettext("{tool}'s own default"),
                 &[("tool", &connection.label())],
             )),
@@ -1109,7 +1101,7 @@ fn detected_group(
                 &adw::ActionRow::builder()
                     .title(gettext("Nothing found"))
                     .subtitle(gettext(
-                        "Start LM Studio's server or Ollama, install Claude Code, Codex, \
+                        "Start LM Studio's server or Ollama, install Claude Code, \
                          Grok, Copilot, or OpenCode, or set an API key variable such as \
                          OPENAI_API_KEY, then open Preferences again.",
                     ))

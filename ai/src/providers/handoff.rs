@@ -133,8 +133,8 @@ mod tests {
             {"type":"output_text","text":"Found your invoice."}]}));
         h.commit();
         state.set_provider(ProviderConfig::Cli {
-            tool: crate::CliTool::Codex,
-            command: "codex".into(),
+            tool: crate::CliTool::Grok,
+            command: "grok".into(),
             model: None,
         });
         let text = serde_json::to_string(&history(&mut state).messages()).unwrap();
