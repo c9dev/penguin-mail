@@ -89,8 +89,10 @@ export LANG=en_US.UTF-8 LANGUAGE=en_US LC_ALL=en_US.UTF-8
 # small preload (scripts/demo-clock.c) shifts the demo's wall clock, so the
 # seeded mail, the Today and Yesterday labels and the Next card agree. The
 # machine's own clock may be at midnight. The preload goes only to the demo.
+# It defaults to 08:30, the time the README shots show.
 offset=0
 preload=
+MAILRS_DEMO_NOW=${MAILRS_DEMO_NOW:-08:30}
 if [ -n "${MAILRS_DEMO_NOW:-}" ]; then
     mkdir -p target
     cc -shared -fPIC -O2 -o target/demo-clock.so scripts/demo-clock.c -ldl

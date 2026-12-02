@@ -369,18 +369,18 @@ def settle(seconds=3):
 
 
 def hide_nudge():
-    """Closes the bar that offers to review unanswered sent mail, so the
-    list starts at its first row. It returns on the next launch. A window
-    that opens on another space has no such bar, so a miss is not an
-    error."""
+    """Closes the bars above the list, the Follow Up offer and the storage
+    warning, so the list starts at its first row. They return on the next
+    launch. A window that opens on another space has no such bar, so a
+    miss is not an error. Closing one can show the next, so it keeps
+    looking until the deadline."""
     deadline = time.time() + 6
     while time.time() < deadline:
         node = app_node()
-        for hit in find_all(node, "button", "Hide Until Next Launch") if node else []:
+        for hit in find_all(node, "button", contains="Until Next Launch") if node else []:
             if showing(hit):
                 Atspi.Action.do_action(hit, 0)
                 time.sleep(0.6)
-                return
         time.sleep(0.5)
 
 
@@ -388,8 +388,17 @@ def main_window():
     window = window_titled("Penguin Mail")
     resize(window, 1440, 900)
     # The window is on the bus a moment after it maps, and the mailboxes
-    # fill a moment after that.
-    find("list item", contains="Q4 roadmap review", patience=90)
+    # fill a moment after that. A thread row's name joins sender, subject
+    # and preview with commas, which no sidebar row has.
+    deadline = time.time() + 90
+    while time.time() < deadline:
+        node = app_node()
+        rows = find_all(node, "list item", contains=", ") if node else []
+        if any(showing(row) and row.get_name().count(", ") >= 2 for row in rows):
+            break
+        time.sleep(0.5)
+    else:
+        find("list item", contains="no thread row showed", patience=1)
     focus(window)
     hide_nudge()
     settle(2)
@@ -402,7 +411,7 @@ DARK = 'color_scheme = "dark"\n'
 
 
 def inbox():
-    run = launch(env={"MAILRS_DEMO_OPEN": "t-roadmap"})
+    run = launch(env={"MAILRS_DEMO_OPEN": "t-hike"})
     window = main_window()
     settle(5)
     capture(window, "inbox")
@@ -410,7 +419,7 @@ def inbox():
 
 
 def dark():
-    run = launch(DARK, env={"MAILRS_DEMO_OPEN": "t-roadmap"})
+    run = launch(DARK, env={"MAILRS_DEMO_OPEN": "t-hike"})
     window = main_window()
     # WebKit draws the HTML a beat after the conversation opens.
     settle(5)
@@ -434,8 +443,8 @@ def phone():
 def preferences():
     run = launch(env={"MAILRS_DEMO_ACTION": "preferences"})
     window = main_window()
-    find("page tab", name="General")
-    act("page tab", contains="Calendar")
+    find(contains="Default Account")
+    choose("Calendar")
     settle(2)
     capture(window, "preferences")
     return run
@@ -589,7 +598,7 @@ def assistant():
 def categories():
     run = launch()
     window = main_window()
-    act("radio button", contains="Promotions")
+    act("toggle button", contains="Promotions")
     time.sleep(2)
     select_rows(0)
     settle(3)
@@ -746,7 +755,7 @@ def event_popover():
     act("button", name="Next Week")
     time.sleep(1.5)
     scroll_to_morning()
-    act("button", contains="Offline editor design review, Tuesday 6")
+    act("button", contains="Offline editor design review, Tuesday")
     settle(2)
     dump("popover")
     capture(window, "event-popover", nudge=False, whole_screen=True)
@@ -772,7 +781,7 @@ def contacts():
 
 
 def security_marks():
-    run = launch('show_protection = true\n', env={"MAILRS_DEMO_OPEN": "t-roadmap"})
+    run = launch('show_protection = true\n', env={"MAILRS_DEMO_OPEN": "t-code"})
     window = main_window()
     settle(5)
     capture(window, "security-marks")
