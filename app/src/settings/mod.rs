@@ -1881,7 +1881,7 @@ mod tests {
             }
         }
         assert_eq!(Feature::ALL.len(), 4);
-        assert_eq!(AiProvider::ALL.len(), 9);
+        assert_eq!(AiProvider::ALL.len(), 8);
         for feature in Feature::ALL {
             assert!(!feature.label().is_empty());
             assert!(!feature.description().is_empty());
