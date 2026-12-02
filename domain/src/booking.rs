@@ -15,6 +15,7 @@ mod change;
 mod likely;
 pub mod pass;
 mod schema;
+pub mod status;
 mod thing;
 pub mod time;
 

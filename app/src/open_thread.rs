@@ -920,6 +920,7 @@ mod tests {
             file: None,
             synced: None,
             reader: None,
+            status: vec![],
         };
         let mut open = thread(vec![message("m1", false)]);
         open.take_cards("m1".into(), vec![card]);
