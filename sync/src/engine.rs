@@ -377,7 +377,7 @@ async fn run_account(
                     // user action that is already waiting.
                     let pause = match sync.foreground_waiting() {
                         true => config.backfill_busy_pause,
-                        false => config.backfill_pause,
+                        false => mail.backfill_pause().unwrap_or(config.backfill_pause),
                     };
                     tokio::select! {
                         _ = tokio::time::sleep(pause) => {}

@@ -1179,6 +1179,12 @@ pub trait MailBackend: Send + Sync + 'static {
     /// Backfill reads it between pages and gives way.
     fn person_waiting(&self) -> bool;
 
+    /// The gap between backfill pages when the server sets none of its
+    /// own. `None` keeps the engine's, which is sized for Gmail's quota.
+    fn backfill_pause(&self) -> Option<Duration> {
+        None
+    }
+
     /// Sits out `wait` on the person's behalf, as a mail action waiting
     /// out a rate limit does. The account's background work stands aside
     /// for the whole wait.
