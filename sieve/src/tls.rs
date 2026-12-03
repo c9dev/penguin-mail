@@ -16,8 +16,7 @@ pub(crate) async fn handshake(
     port: u16,
     tcp: TcpStream,
 ) -> Result<TlsStream<TcpStream>, SieveError> {
-    let config =
-        mailrs_tls::client_config(port).map_err(|err| SieveError::Tls(err.to_string()))?;
+    let config = mailrs_tls::client_config(port).map_err(|err| SieveError::Tls(err.to_string()))?;
     let name = ServerName::try_from(host.to_string())
         .map_err(|_| SieveError::Tls(format!("{host} is not a host name")))?;
     TlsConnector::from(Arc::new(config))

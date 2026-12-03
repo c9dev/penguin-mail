@@ -974,7 +974,8 @@ impl Core {
         account_id: AccountId,
         issue: &mailrs_tls::CertIssue,
     ) -> Result<()> {
-        self.keep_certificates(account_id, vec![issue.pin()]).await?;
+        self.keep_certificates(account_id, vec![issue.pin()])
+            .await?;
         mailrs_sync::certificate::clear(account_id);
         self.poke(account_id);
         Ok(())

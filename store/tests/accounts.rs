@@ -448,10 +448,10 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
         [account],
     )
     .unwrap();
-    // Going back to version 70 runs migrations 75 and 76 again, which add
-    // columns that ALTER TABLE cannot add twice, so the store is put as it was.
+    // Going back to version 70 runs migrations 75 to 77 again, which add
+    // columns and a table that cannot be added twice, so the store is put as it was.
     c.execute_batch(
-        "ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security; \
+        "DROP TABLE account_certificates; ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security; \
          ALTER TABLE booking_events DROP COLUMN synced_at; \
          ALTER TABLE booking_events DROP COLUMN event_id; ALTER TABLE booking_events DROP COLUMN event_start",
     )

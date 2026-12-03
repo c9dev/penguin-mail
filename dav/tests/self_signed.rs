@@ -58,8 +58,5 @@ async fn an_untrusted_certificate_fails_with_it_until_accepted() {
 
     mailrs_tls::add_pin(issue.pin());
     // Past the handshake the server answers 401.
-    assert!(matches!(
-        client.homes().await,
-        Err(DavError::Unauthorized)
-    ));
+    assert!(matches!(client.homes().await, Err(DavError::Unauthorized)));
 }

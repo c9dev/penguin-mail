@@ -147,7 +147,13 @@ impl Connect for Pop3Tls {
         .await?;
         match self.security {
             Security::Tls => Ok((
-                Box::new(within(self.limit, crate::tls::handshake(&self.host, self.port, tcp)).await?),
+                Box::new(
+                    within(
+                        self.limit,
+                        crate::tls::handshake(&self.host, self.port, tcp),
+                    )
+                    .await?,
+                ),
                 false,
             )),
             Security::StartTls => Ok((Box::new(tcp), true)),
@@ -158,7 +164,11 @@ impl Connect for Pop3Tls {
         // A server that takes the connection and never answers the
         // ClientHello would otherwise hold the session lock for good.
         Ok(Box::new(
-            within(self.limit, crate::tls::handshake(&self.host, self.port, plain)).await?,
+            within(
+                self.limit,
+                crate::tls::handshake(&self.host, self.port, plain),
+            )
+            .await?,
         ))
     }
 }

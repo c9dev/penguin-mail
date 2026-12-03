@@ -42,9 +42,9 @@ pub fn review(issue: &CertIssue, date: impl Fn(i64) -> String) -> Review {
     };
     let mut rows = vec![(gettext("Server"), server, false)];
     let mut why = match &issue.reason {
-        Reason::UnknownIssuer => gettext(
-            "No authority your computer trusts issued it, or the server signed it itself.",
-        ),
+        Reason::UnknownIssuer => {
+            gettext("No authority your computer trusts issued it, or the server signed it itself.")
+        }
         Reason::NotValidForName => fill(
             &gettext("It does not cover the name {host}."),
             &[("host", &issue.host)],
@@ -155,11 +155,19 @@ mod tests {
 
     #[test]
     fn the_review_shows_the_server_the_names_the_issuer_and_the_fingerprint() {
-        let found = issue(&["mail.mynet.test"], "mail.mynet.test", Reason::UnknownIssuer);
+        let found = issue(
+            &["mail.mynet.test"],
+            "mail.mynet.test",
+            Reason::UnknownIssuer,
+        );
         let shown = review(&found, |_| "1 Jan 2026".into());
         assert_eq!(value(&shown, "Server"), Some("mail.mynet.test:993"));
         assert_eq!(value(&shown, "Names it covers"), Some("mail.mynet.test"));
-        assert!(value(&shown, "Issued by").unwrap().contains("signed it itself"));
+        assert!(
+            value(&shown, "Issued by")
+                .unwrap()
+                .contains("signed it itself")
+        );
         assert_eq!(value(&shown, "Valid"), Some("1 Jan 2026 to 1 Jan 2026"));
         assert_eq!(
             value(&shown, "Fingerprint (SHA-256)"),
@@ -170,7 +178,11 @@ mod tests {
 
     #[test]
     fn a_name_mismatch_says_which_name_the_certificate_lacks() {
-        let found = issue(&["mail.mynet.test"], "ex-server.mynet.local", Reason::UnknownIssuer);
+        let found = issue(
+            &["mail.mynet.test"],
+            "ex-server.mynet.local",
+            Reason::UnknownIssuer,
+        );
         let shown = review(&found, |_| String::new());
         assert!(
             value(&shown, "Why it was refused")
@@ -181,7 +193,11 @@ mod tests {
 
     #[test]
     fn a_changed_certificate_shows_the_old_fingerprint_and_the_new() {
-        let mut found = issue(&["mail.mynet.test"], "mail.mynet.test", Reason::UnknownIssuer);
+        let mut found = issue(
+            &["mail.mynet.test"],
+            "mail.mynet.test",
+            Reason::UnknownIssuer,
+        );
         found.pinned = Some([7; 32]);
         let shown = review(&found, |_| String::new());
         assert_eq!(shown.heading, "This Server’s Certificate Changed");

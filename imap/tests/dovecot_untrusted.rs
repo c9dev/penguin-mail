@@ -40,14 +40,7 @@ fn check_refuses_a_certificate_from_a_root_nobody_trusts() {
             user_name: UserName::Address,
         };
         let (imaps, smtps) = (at(dovecot.imaps), at(sink.smtp));
-        let run = || check(
-            &imaps,
-            &smtps,
-            ADDRESS,
-            ADDRESS,
-            &password,
-            &password,
-        );
+        let run = || check(&imaps, &smtps, ADDRESS, ADDRESS, &password, &password);
         let refused = run().await.expect_err("a certificate nobody vouches for");
         let CheckError::Imap(ImapError::Certificate(imap_cert)) = refused else {
             panic!("an unknown root is a certificate error: {refused:?}");

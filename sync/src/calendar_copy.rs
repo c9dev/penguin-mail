@@ -473,7 +473,8 @@ impl<A: Accounts> CalendarCopy<A> {
             Some(_) => {
                 if let Err(SyncError::Backend(BackendError::Certificate(issue))) = &read {
                     crate::certificate::note(account_id, Arc::clone(issue));
-                    self.report(account_id, AccountState::NeedsCertificate).await;
+                    self.report(account_id, AccountState::NeedsCertificate)
+                        .await;
                 }
             }
             _ => {}

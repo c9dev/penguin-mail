@@ -308,8 +308,8 @@ fn net(err: reqwest::Error) -> DavError {
 fn http_client(https_only: bool, port: Option<u16>) -> Result<reqwest::Client, DavError> {
     let mut builder = reqwest::Client::builder();
     if let Some(port) = port {
-        let config = mailrs_tls::client_config(port)
-            .map_err(|err| DavError::Network(err.to_string()))?;
+        let config =
+            mailrs_tls::client_config(port).map_err(|err| DavError::Network(err.to_string()))?;
         builder = builder.use_preconfigured_tls(config);
     }
     builder
@@ -443,10 +443,7 @@ impl DavClient {
                     .header("Content-Type", "application/xml; charset=utf-8")
                     .body(body.clone());
             }
-            let mut response = request
-                .send()
-                .await
-                .map_err(net)?;
+            let mut response = request.send().await.map_err(net)?;
             let status = response.status();
             // A bearer token may have expired: ask for a fresh one, once.
             if status == StatusCode::UNAUTHORIZED
@@ -493,11 +490,7 @@ impl DavClient {
                 .and_then(|r| r.parse().ok())
                 .map(Duration::from_secs);
             let mut bytes = Vec::new();
-            while let Some(chunk) = response
-                .chunk()
-                .await
-                .map_err(net)?
-            {
+            while let Some(chunk) = response.chunk().await.map_err(net)? {
                 bytes.extend_from_slice(&chunk);
                 if bytes.len() > MOST_BYTES {
                     return Err(DavError::TooLarge(MOST_BYTES));
@@ -929,10 +922,7 @@ impl DavApi for DavClient {
             for (name, value) in &headers {
                 request = request.header(*name, value);
             }
-            let response = request
-                .send()
-                .await
-                .map_err(net)?;
+            let response = request.send().await.map_err(net)?;
             if response.status() == StatusCode::UNAUTHORIZED
                 && trusted
                 && refused.is_none()

@@ -52,7 +52,11 @@ fn self_signed(names: &[&str]) -> (CertificateDer<'static>, Vec<u8>) {
     (made.cert.der().clone(), made.signing_key.serialize_der())
 }
 
-fn verify(port: u16, refusal: CertificateError, der: &CertificateDer<'_>) -> Result<(), rustls::Error> {
+fn verify(
+    port: u16,
+    refusal: CertificateError,
+    der: &CertificateDer<'_>,
+) -> Result<(), rustls::Error> {
     let verifier = Pinned {
         port,
         fallback: Arc::new(Refuses(refusal)),
@@ -75,7 +79,10 @@ fn a_certificate_nobody_accepted_fails_with_it_and_the_reason() {
     let issue = issue_in(&err).expect("the issue rides in the error");
     assert_eq!(issue.reason, Reason::UnknownIssuer);
     assert_eq!(issue.der, der.as_ref());
-    assert_eq!((issue.host.as_str(), issue.port), ("mail.example.test", 40101));
+    assert_eq!(
+        (issue.host.as_str(), issue.port),
+        ("mail.example.test", 40101)
+    );
     assert_eq!(issue.pinned, None);
 }
 
@@ -122,12 +129,19 @@ fn each_refusal_gets_its_reason() {
     let reason = |refusal| {
         issue_in(&verify(40106, refusal, &der).unwrap_err())
             .unwrap()
-            .reason.clone()
+            .reason
+            .clone()
     };
-    assert_eq!(reason(CertificateError::NotValidForName), Reason::NotValidForName);
+    assert_eq!(
+        reason(CertificateError::NotValidForName),
+        Reason::NotValidForName
+    );
     assert_eq!(reason(CertificateError::Expired), Reason::Expired);
     assert_eq!(reason(CertificateError::NotValidYet), Reason::NotYetValid);
-    assert!(matches!(reason(CertificateError::BadSignature), Reason::Other(_)));
+    assert!(matches!(
+        reason(CertificateError::BadSignature),
+        Reason::Other(_)
+    ));
 }
 
 #[test]
@@ -189,7 +203,10 @@ async fn serve(cert: CertificateDer<'static>, key: Vec<u8>) -> u16 {
         .with_safe_default_protocol_versions()
         .unwrap()
         .with_no_client_auth()
-        .with_single_cert(vec![cert], PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key)))
+        .with_single_cert(
+            vec![cert],
+            PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key)),
+        )
         .unwrap();
     let acceptor = TlsAcceptor::from(Arc::new(config));
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
