@@ -69,10 +69,13 @@ pub enum AccountState {
     /// A Gmail account on the IMAP route that downloaded as much as Gmail
     /// allows in a day. It tries again later.
     DownloadLimit,
+    /// A server showed a certificate the system does not trust. The
+    /// account waits for the person to review it.
+    NeedsCertificate,
 }
 
 impl AccountState {
-    pub const ALL: [AccountState; 8] = [
+    pub const ALL: [AccountState; 9] = [
         AccountState::Ok,
         AccountState::Bootstrapping,
         AccountState::NeedsReauth,
@@ -81,6 +84,7 @@ impl AccountState {
         AccountState::Stopped,
         AccountState::WaitingForKeyring,
         AccountState::DownloadLimit,
+        AccountState::NeedsCertificate,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -93,6 +97,7 @@ impl AccountState {
             AccountState::Stopped => "stopped",
             AccountState::WaitingForKeyring => "waiting_for_keyring",
             AccountState::DownloadLimit => "download_limit",
+            AccountState::NeedsCertificate => "needs_certificate",
         }
     }
 }

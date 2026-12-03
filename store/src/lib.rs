@@ -6,6 +6,7 @@ pub mod address_book;
 pub mod bodies;
 pub mod bookings;
 pub mod calendar;
+pub mod certificates;
 pub mod calendar_list;
 pub mod contact_offers;
 pub mod contacts;

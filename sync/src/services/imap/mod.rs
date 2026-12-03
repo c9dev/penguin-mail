@@ -334,6 +334,7 @@ impl From<ImapError> for BackendError {
             ImapError::Auth { .. } | ImapError::ImapDisabled { .. } => BackendError::NeedsReauth,
             ImapError::TooManyConnections { .. } => BackendError::RateLimited(None),
             ImapError::BandwidthLimit { .. } => BackendError::DownloadLimit,
+            ImapError::Certificate(issue) => BackendError::Certificate(issue),
             ImapError::NoMailbox(_) => BackendError::NotFound,
             ImapError::Unsupported(_) => BackendError::Unsupported,
             other @ (ImapError::Tls { .. }

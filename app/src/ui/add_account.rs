@@ -3176,6 +3176,9 @@ impl Dialog {
         name: Option<String>,
         ticket: add_account::Ticket,
     ) {
+        // The certificates the person accepted during this run. They are
+        // kept with the account once it exists.
+        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
         loop {
             let attempt = add_account::attempt(&address, &proposal, &password, &smtp_password);
             let signed = match attempt.protocol {
@@ -3186,6 +3189,11 @@ impl Dialog {
                 // The account is kept whether or not the dialog is
                 // still open, so the window hears about it either way.
                 Ok(account) => {
+                    if !accepted.is_empty()
+                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
+                    {
+                        tracing::warn!(error = %err, "could not keep the accepted certificates");
+                    }
                     if self.again.is_some() {
                         return self.finish(Done::SignedInAgain(account));
                     }
@@ -3205,6 +3213,16 @@ impl Dialog {
                 let kind = add_account::failure_kind(&err);
                 tracing::info!(kind, "a sign-in failed after its dialog moved on");
                 return;
+            }
+            // A certificate the system refused: the person may accept it,
+            // and the sign-in runs again with it. Cancel goes on as any
+            // other TLS failure does.
+            if let Some(issue) = add_account::refused_certificate(&err)
+                && super::certificate::ask(&self.window, &issue).await
+            {
+                mailrs_tls::add_pin(issue.pin());
+                accepted.push(issue.pin());
+                continue;
             }
             match add_account::after_failure(&err, &proposal, &address) {
                 Outcome::TryNext(next) if !next.confirm => {

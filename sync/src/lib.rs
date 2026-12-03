@@ -5,6 +5,7 @@ mod actions;
 mod api;
 mod backoff;
 pub mod calendar;
+pub mod certificate;
 pub mod calendar_copy;
 pub mod calendar_reach;
 pub mod config;

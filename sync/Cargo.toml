@@ -29,6 +29,7 @@ mailrs-mime.workspace = true
 mailrs-pop3.workspace = true
 mailrs-sieve.workspace = true
 mailrs-store.workspace = true
+mailrs-tls.workspace = true
 async-channel.workspace = true
 chrono.workspace = true
 chrono-tz.workspace = true

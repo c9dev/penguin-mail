@@ -252,6 +252,10 @@ fn classify(err: &SyncError, password: bool) -> Failure {
             retry_after: None,
         },
         SyncError::Backend(BackendError::NeedsReauth) => Failure::Reauth,
+        SyncError::Backend(BackendError::Certificate(_)) => Failure::Retry {
+            state: AccountState::NeedsCertificate,
+            retry_after: None,
+        },
         SyncError::Backend(BackendError::Offline(_)) => Failure::Retry {
             state: AccountState::Offline,
             retry_after: None,
@@ -415,6 +419,9 @@ async fn run_account(
                 }
                 Failure::Retry { state, retry_after } => {
                     tracing::warn!(account = sync.account_id(), error = %err, "sync failed; backing off");
+                    if let SyncError::Backend(BackendError::Certificate(issue)) = &err {
+                        crate::certificate::note(sync.account_id(), Arc::clone(issue));
+                    }
                     if reported != Some(state) {
                         reported = Some(state);
                         report(&sync, state).await;

@@ -1274,6 +1274,7 @@ pub fn in_imap_words(err: Pop3Error) -> ImapError {
     match err {
         Pop3Error::Network(detail) => ImapError::Network(detail),
         Pop3Error::Tls { host, detail } => ImapError::Tls { host, detail },
+        Pop3Error::Certificate(issue) => ImapError::Certificate(issue),
         Pop3Error::Auth { text } => ImapError::Auth { text },
         Pop3Error::InUse(text) => ImapError::TooManyConnections { text },
         Pop3Error::Refused(text) => ImapError::Refused(text),

@@ -16,6 +16,10 @@ pub enum ImapError {
     /// validate for that name, or a server without TLS 1.2.
     #[error("TLS with {host} failed: {detail}")]
     Tls { host: String, detail: String },
+    /// The server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     /// The server holds as many connections for this account as it allows.
     #[error("the server allows no more connections: {text}")]
     TooManyConnections { text: String },
@@ -67,6 +71,7 @@ impl ImapError {
                 host,
                 detail: hide(detail),
             },
+            ImapError::Certificate(issue) => ImapError::Certificate(issue),
             ImapError::TooManyConnections { text } => {
                 ImapError::TooManyConnections { text: hide(text) }
             }
@@ -85,7 +90,10 @@ impl ImapError {
     pub(crate) fn drops_connection(&self) -> bool {
         matches!(
             self,
-            ImapError::Network(_) | ImapError::Protocol(_) | ImapError::Tls { .. }
+            ImapError::Network(_)
+                | ImapError::Protocol(_)
+                | ImapError::Tls { .. }
+                | ImapError::Certificate(_)
         )
     }
 }

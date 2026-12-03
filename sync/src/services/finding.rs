@@ -56,6 +56,7 @@ impl ServiceProbe for RealProbe {
             .map_err(|e| BackendError::Refused(e.to_string()))?;
         let homes = client.homes().await.map_err(|e| match e {
             mailrs_dav::DavError::Unauthorized => BackendError::NeedsReauth,
+            mailrs_dav::DavError::Certificate(issue) => BackendError::Certificate(issue),
             mailrs_dav::DavError::Network(detail) => BackendError::Offline(detail),
             other => BackendError::Refused(other.to_string()),
         })?;
@@ -81,6 +82,7 @@ impl ServiceProbe for RealProbe {
             .map(|c| c.sieve)
             .map_err(|e| match e {
                 SieveError::Auth(_) => BackendError::NeedsReauth,
+                SieveError::Certificate(issue) => BackendError::Certificate(issue),
                 SieveError::Network(detail) => BackendError::Offline(detail),
                 other => BackendError::Refused(other.to_string()),
             })

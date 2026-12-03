@@ -22,6 +22,7 @@ mailrs-imap.workspace = true
 mailrs-jmap.workspace = true
 mailrs-mime.workspace = true
 mailrs-store.workspace = true
+mailrs-tls.workspace = true
 # `--demo` runs on sync's in-memory Gmail, so the app asks for it.
 mailrs-sync = { workspace = true, features = ["fake"] }
 mailrs-ai.workspace = true

@@ -263,6 +263,12 @@ impl Core {
                 Err(err) => return Err(err.into()),
             }
         };
+        // Connections check the certificates the person accepted before any
+        // account starts.
+        match runtime.block_on(db.read(mailrs_store::certificates::all)) {
+            Ok(rows) => mailrs_tls::set_pins(pins_of(rows)),
+            Err(err) => tracing::warn!(%err, "could not read the accepted certificates"),
+        }
         let demo_mail = if demo {
             let seeded = runtime.block_on(demo::seed(&db, now_millis()))?;
             Some(Arc::new(seeded))
@@ -932,6 +938,46 @@ impl Core {
             .await
             .ok()
             .flatten()
+    }
+
+    /// Keeps `pins` for `account_id`, so its connections accept those exact
+    /// certificates now and after a restart.
+    pub async fn keep_certificates(
+        &self,
+        account_id: AccountId,
+        pins: Vec<mailrs_tls::Pin>,
+    ) -> Result<()> {
+        for pin in &pins {
+            mailrs_tls::add_pin(pin.clone());
+        }
+        self.write(move |c| {
+            for pin in pins {
+                mailrs_store::certificates::save(
+                    c,
+                    account_id,
+                    &mailrs_store::certificates::Saved {
+                        host: pin.host,
+                        port: pin.port,
+                        sha256: mailrs_tls::to_hex(&pin.sha256),
+                    },
+                )?;
+            }
+            Ok(())
+        })
+        .await
+    }
+
+    /// The person accepted the certificate `account_id` waited on: keep it
+    /// and connect again at once.
+    pub async fn accept_certificate(
+        &self,
+        account_id: AccountId,
+        issue: &mailrs_tls::CertIssue,
+    ) -> Result<()> {
+        self.keep_certificates(account_id, vec![issue.pin()]).await?;
+        mailrs_sync::certificate::clear(account_id);
+        self.poke(account_id);
+        Ok(())
     }
 
     pub fn poke(&self, account_id: AccountId) {
@@ -1801,6 +1847,11 @@ impl Core {
                 false => mailrs_sync::jmap_grant(&db, &account).await,
             };
             db.write(move |c| accounts::delete_account(c, id)).await?;
+            // The account's accepted certificates went with its row.
+            mailrs_sync::certificate::clear(id);
+            if let Ok(rows) = db.read(mailrs_store::certificates::all).await {
+                mailrs_tls::set_pins(pins_of(rows));
+            }
             // Only now that the row is gone: retiring the session stops it
             // saving, and the token it answers is the one to revoke.
             let grant = match grant {
@@ -1818,6 +1869,20 @@ impl Core {
         })
         .await
     }
+}
+
+/// The stored certificates as pins; a row that is not 64 hex digits is
+/// dropped, so it can never pass a connection.
+fn pins_of(rows: Vec<(AccountId, mailrs_store::certificates::Saved)>) -> Vec<mailrs_tls::Pin> {
+    rows.into_iter()
+        .filter_map(|(_, saved)| {
+            Some(mailrs_tls::Pin {
+                sha256: mailrs_tls::from_hex(&saved.sha256)?,
+                host: saved.host,
+                port: saved.port,
+            })
+        })
+        .collect()
 }
 
 /// Starts services prepared for an attached mailbox after a network wait.
