@@ -481,7 +481,19 @@ impl DavClient {
                     return Err(DavError::TooLarge(MOST_BYTES));
                 }
             }
-            let body = String::from_utf8_lossy(&bytes).into_owned();
+            let answer = String::from_utf8_lossy(&bytes).into_owned();
+            // For a report from a server that answers wrongly. A success's
+            // body holds events and contacts, so only a failure's is logged.
+            tracing::debug!(
+                %method,
+                %url,
+                status = status.as_u16(),
+                bytes = answer.len(),
+                asked = body.as_deref().map(log_prefix),
+                failure = (!status.is_success()).then(|| log_prefix(&answer)),
+                "DAV answer"
+            );
+            let body = answer;
             return check(Answer {
                 url,
                 status,
@@ -580,6 +592,15 @@ fn absolute(asked: &Url, href: &str) -> String {
         .join(&wire_href(href))
         .map(|url| canonical_href(url.as_str()))
         .unwrap_or_else(|_| canonical_href(href))
+}
+
+/// At most the first 2 KB of `text`, cut on a character boundary.
+fn log_prefix(text: &str) -> &str {
+    let mut end = text.len().min(2048);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    &text[..end]
 }
 
 /// How much of a failed write's answer is kept to explain it.
