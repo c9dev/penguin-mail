@@ -281,7 +281,8 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         .title(gettext("Reasoning"))
         .description(gettext(
             "Ask supported models to think before answering. Turning this off can make \
-             replies faster. Claude Code and the other coding tools use their own settings.",
+             replies faster. With it on, Claude Code thinks as its own settings say. The \
+             other coding tools always use their own settings.",
         ))
         .build();
     for (title, on, change) in [
@@ -294,6 +295,11 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
             gettext("Email Translations"),
             ai.translation_reasoning,
             AiChange::TranslationReasoning,
+        ),
+        (
+            gettext("Reading Bookings"),
+            ai.bookings_reasoning,
+            AiChange::BookingsReasoning,
         ),
     ] {
         let row = adw::SwitchRow::builder().title(title).active(on).build();

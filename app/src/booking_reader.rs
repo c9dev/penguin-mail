@@ -78,6 +78,7 @@ impl BookingReader for ModelReader {
             let config = assistant::model_for(&self.ai, Feature::Bookings)?;
             let mut chat =
                 Conversation::new(config, ask.system.to_string()).with_format(ask.schema);
+            chat.set_thinking(self.ai.bookings_reasoning);
             // Nobody watches a read go by.
             let (events, watching) = async_channel::unbounded::<AgentEvent>();
             drop(watching);

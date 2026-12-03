@@ -288,6 +288,7 @@ pub enum Change {
 pub enum AiChange {
     AssistantReasoning(bool),
     TranslationReasoning(bool),
+    BookingsReasoning(bool),
     Language(String),
     /// Which model one feature uses.
     Use {
@@ -633,6 +634,7 @@ impl AiChange {
         match self {
             AiChange::AssistantReasoning(on) => ai.assistant_reasoning = on,
             AiChange::TranslationReasoning(on) => ai.translation_reasoning = on,
+            AiChange::BookingsReasoning(on) => ai.bookings_reasoning = on,
             AiChange::Use { feature, choice } => ai.set_use(feature, choice),
             AiChange::Language(name) => {
                 if let Some(name) = crate::assistant::language::normalize(&name)
@@ -1228,6 +1230,7 @@ impl Effects {
                         || ai.resolved(Feature::Bookings) != before.ai.resolved(Feature::Bookings)
                         || ai.base_url != before.ai.base_url
                         || ai.claude_command != before.ai.claude_command
+                        || ai.bookings_reasoning != before.ai.bookings_reasoning
                         || *file_away_alerts != before.file_away_alerts
                 }
                 Effect::Accounts => {
@@ -2348,6 +2351,10 @@ mod tests {
             },
         })
         .apply(&mut settings);
+        assert!(effects.has(Effect::Bookings));
+        // So does letting it reason.
+        let effects = Change::Ai(AiChange::BookingsReasoning(true)).apply(&mut settings);
+        assert!(settings.ai.bookings_reasoning);
         assert!(effects.has(Effect::Bookings));
     }
 
