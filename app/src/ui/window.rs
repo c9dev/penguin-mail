@@ -842,6 +842,15 @@ impl MainWindow {
                 .bidirectional()
                 .sync_create()
                 .build();
+            split
+                .bind_property("collapsed", &contacts.sidebar_button, "visible")
+                .sync_create()
+                .build();
+            split
+                .bind_property("show-sidebar", &contacts.sidebar_button, "active")
+                .bidirectional()
+                .sync_create()
+                .build();
 
             let w = weak.clone();
             let microsoft = super::add_account::signs_in_to_microsoft(&app.core);

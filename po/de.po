@@ -4162,8 +4162,8 @@ msgstr "Dieses Konto ist nicht verbunden."
 msgid "Could not save: {reason}"
 msgstr "Speichern fehlgeschlagen: {reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3146
-#: app/src/ui/window.rs:3169
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3155
+#: app/src/ui/window.rs:3178
 msgid "Could not open the draft: {reason}"
 msgstr "Der Entwurf konnte nicht geöffnet werden: {reason}"
 
@@ -4224,7 +4224,7 @@ msgid "Set up a different project"
 msgstr "Ein anderes Projekt einrichten"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3525
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3534
 msgid "Set up your own Google project"
 msgstr "Eigenes Google-Projekt einrichten"
 
@@ -4371,13 +4371,13 @@ msgstr "{host} hat die Anmeldung abgelehnt: {reason}"
 msgid "Calendar"
 msgstr "Kalender"
 
-#: app/src/servers.rs:64 app/src/ui/contacts/mod.rs:191
-#: app/src/ui/contacts/mod.rs:247 app/src/ui/contacts_prefs.rs:277
+#: app/src/servers.rs:64 app/src/ui/contacts/mod.rs:196
+#: app/src/ui/contacts/mod.rs:252 app/src/ui/contacts_prefs.rs:277
 #: app/src/ui/contacts_prefs.rs:292 app/src/ui/contacts_prefs.rs:297
 #: app/src/ui/contacts_prefs.rs:306 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:515 app/src/ui/sidebar.rs:577
 #: app/src/ui/sidebar.rs:934 app/src/ui/sidebar.rs:2089
-#: app/src/ui/window.rs:3952
+#: app/src/ui/window.rs:3961
 msgid "Contacts"
 msgstr "Kontakte"
 
@@ -4415,8 +4415,8 @@ msgstr "Claude-Abonnement"
 msgid "API Key"
 msgstr "API-Schlüssel"
 
-#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3945
-#: app/src/ui/window.rs:4043
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:3954
+#: app/src/ui/window.rs:4052
 msgid "Assistant"
 msgstr "Assistent"
 
@@ -4844,13 +4844,13 @@ msgstr "Penguin Mail öffnen"
 
 #: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
 #: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
-#: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:310
-#: app/src/ui/contacts/person.rs:315 app/src/ui/contacts/person.rs:318
+#: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
+#: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
 msgid "New Message"
 msgstr "Neue Nachricht"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2792 app/src/ui/window.rs:3951
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2792 app/src/ui/window.rs:3960
 msgid "Check for Mail"
 msgstr "Nach E-Mails sehen"
 
@@ -4868,7 +4868,7 @@ msgstr "Neuigkeiten in {version}"
 msgid "Check for Updates"
 msgstr "Nach Aktualisierungen suchen"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:3973
+#: app/src/tray.rs:274 app/src/ui/window.rs:3982
 #: app/src/ui/window/shortcuts.rs:739
 msgid "Quit"
 msgstr "Beenden"
@@ -4890,12 +4890,12 @@ msgid "What's New"
 msgstr "Neuigkeiten"
 
 #: app/src/ui/about.rs:189 app/src/ui/contacts/editor.rs:357
-#: app/src/ui/contacts/person.rs:1265 app/src/ui/contacts/person.rs:1275
+#: app/src/ui/contacts/person.rs:1295 app/src/ui/contacts/person.rs:1305
 #: app/src/ui/hide_my_email.rs:671
 msgid "Website"
 msgstr "Webseite"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:3972
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:3981
 msgid "Donate"
 msgstr "Spenden"
 
@@ -4903,7 +4903,7 @@ msgstr "Spenden"
 msgid "License"
 msgstr "Lizenz"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:3971
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:3980
 msgid "About Penguin Mail"
 msgstr "Info zu Penguin Mail"
 
@@ -4954,12 +4954,12 @@ msgid "The update to {version} failed"
 msgstr "Die Aktualisierung auf {version} ist fehlgeschlagen"
 
 #: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1672
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1681
 msgid "Copy Command"
 msgstr "Befehl kopieren"
 
 #: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1677
+#: app/src/ui/window.rs:1686
 msgid "Command copied"
 msgstr "Befehl kopiert"
 
@@ -5054,8 +5054,8 @@ msgstr "Link kopieren"
 #: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
 #: app/src/ui/composer/mod.rs:2768 app/src/ui/composer/mod.rs:3190
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
-#: app/src/ui/contacts/mod.rs:1182 app/src/ui/contacts/mod.rs:1296
-#: app/src/ui/contacts/person.rs:764 app/src/ui/contacts/person.rs:921
+#: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
+#: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
 #: app/src/ui/preferences/keyboard.rs:166 app/src/ui/rules.rs:536
 #: app/src/ui/rules.rs:725 app/src/ui/sender_prefs.rs:210
 #: app/src/ui/sender_prefs/signature.rs:79 app/src/ui/smart_editor.rs:329
@@ -5073,7 +5073,7 @@ msgstr "Abbrechen"
 #: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3254
 #: app/src/ui/add_account.rs:3711 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1616
+#: app/src/ui/window.rs:1625
 msgid "Sign In"
 msgstr "Anmelden"
 
@@ -5197,7 +5197,7 @@ msgstr "Nicht jetzt"
 #: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1717
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1749
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1758
 msgid "Grant Access"
 msgstr "Zugriff gewähren"
 
@@ -5349,9 +5349,9 @@ msgstr "Suche läuft …"
 msgid "Sign In Again"
 msgstr "Erneut anmelden"
 
-#: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:304
-#: app/src/ui/contacts/mod.rs:541 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2376
+#: app/src/ui/add_account.rs:3898 app/src/ui/contacts/mod.rs:309
+#: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2385
 msgid "Open Google Cloud"
 msgstr "Google Cloud öffnen"
 
@@ -5445,14 +5445,14 @@ msgstr "Eine Antwort auf die geöffnete Unterhaltung entwerfen"
 msgid "Choose a Model"
 msgstr "Modell wählen"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4090
-#: app/src/ui/window.rs:4091
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4099
+#: app/src/ui/window.rs:4100
 msgid "Detach"
 msgstr "Abtrennen"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4875 app/src/ui/window/cards.rs:490
+#: app/src/ui/window.rs:4884 app/src/ui/window/cards.rs:490
 msgid "Close"
 msgstr "Schließen"
 
@@ -5673,7 +5673,7 @@ msgid "Use {server}"
 msgstr "{server} verwenden"
 
 #: app/src/ui/assistant_mcp_prefs.rs:127 app/src/ui/calendar/popover.rs:210
-#: app/src/ui/calendar/popover.rs:212 app/src/ui/contacts/person.rs:300
+#: app/src/ui/calendar/popover.rs:212 app/src/ui/contacts/person.rs:328
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -5683,8 +5683,8 @@ msgstr "{server} bearbeiten"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
-#: app/src/ui/contacts/editor.rs:770 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3681
+#: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
+#: app/src/ui/window.rs:3690
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -5763,7 +5763,7 @@ msgstr "Testen"
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
 #: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
-#: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:609
+#: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
 #: app/src/ui/smart_editor.rs:323 app/src/ui/templates.rs:234
@@ -6433,8 +6433,8 @@ msgstr "Besprechungen"
 msgid "Decline"
 msgstr "Ablehnen"
 
-#: app/src/ui/calendar/editor.rs:632 app/src/ui/contacts/mod.rs:1398
-#: app/src/ui/contacts/mod.rs:1411
+#: app/src/ui/calendar/editor.rs:632 app/src/ui/contacts/mod.rs:1474
+#: app/src/ui/contacts/mod.rs:1487
 msgid "None"
 msgstr "Keine"
 
@@ -6570,7 +6570,7 @@ msgstr "Erinnerung entfernen"
 
 #: app/src/ui/calendar/editor.rs:1634 app/src/ui/calendar/editor.rs:1645
 #: app/src/ui/calendar/popover.rs:273 app/src/ui/contacts/editor.rs:410
-#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:475
+#: app/src/ui/contacts/editor.rs:448 app/src/ui/contacts/person.rs:503
 msgid "Notes"
 msgstr "Notizen"
 
@@ -6911,7 +6911,7 @@ msgid "Working location"
 msgstr "Arbeitsort"
 
 #: app/src/ui/calendar/kinds.rs:62 app/src/ui/contacts/editor.rs:393
-#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/person.rs:437
+#: app/src/ui/contacts/editor.rs:446 app/src/ui/contacts/person.rs:465
 msgid "Birthday"
 msgstr "Geburtstag"
 
@@ -7181,7 +7181,7 @@ msgstr[0] "{count} Termin aus Ihrem Kalender entfernt"
 msgstr[1] "{count} Termine aus Ihrem Kalender entfernt"
 
 #: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1512
-#: app/src/ui/contacts/mod.rs:282 app/src/ui/contacts/mod.rs:1449
+#: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:552
 msgid "Undo"
@@ -7885,7 +7885,7 @@ msgstr "Entwurf gespeichert"
 msgid "Save as Draft?"
 msgstr "Als Entwurf speichern?"
 
-#: app/src/ui/composer/mod.rs:2392 app/src/ui/contacts/mod.rs:1629
+#: app/src/ui/composer/mod.rs:2392 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Verwerfen"
 
@@ -8123,36 +8123,36 @@ msgstr "Zum Wörterbuch hinzufügen"
 msgid "Ignore"
 msgstr "Ignorieren"
 
-#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:253
+#: app/src/ui/contact_card.rs:43 app/src/ui/contacts/mod.rs:258
 msgid "Contact"
 msgstr "Kontakt"
 
 #: app/src/ui/contact_card.rs:115 app/src/ui/contacts/editor.rs:319
-#: app/src/ui/contacts/person.rs:369 app/src/ui/contacts/person.rs:850
+#: app/src/ui/contacts/person.rs:397 app/src/ui/contacts/person.rs:879
 msgid "Email"
 msgstr "E-Mail"
 
 #: app/src/ui/contact_card.rs:117 app/src/ui/contacts/editor.rs:320
-#: app/src/ui/contacts/person.rs:371
+#: app/src/ui/contacts/person.rs:399
 msgid "Other email"
 msgstr "Andere E-Mail"
 
 #: app/src/ui/contact_card.rs:138 app/src/ui/contacts/editor.rs:333
-#: app/src/ui/contacts/person.rs:396 app/src/ui/contacts/person.rs:856
+#: app/src/ui/contacts/person.rs:424 app/src/ui/contacts/person.rs:885
 msgid "Phone"
 msgstr "Telefon"
 
-#: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:242
+#: app/src/ui/contact_card.rs:178 app/src/ui/contacts/person.rs:270
 #: app/src/ui/sidebar.rs:1603
 msgid "Remove from VIPs"
 msgstr "Aus VIPs entfernen"
 
-#: app/src/ui/contact_card.rs:180 app/src/ui/contacts/person.rs:244
+#: app/src/ui/contact_card.rs:180 app/src/ui/contacts/person.rs:272
 msgid "Add to VIPs"
 msgstr "Zu VIPs hinzufügen"
 
-#: app/src/ui/contact_card.rs:191 app/src/ui/contacts/person.rs:282
-#: app/src/ui/contacts/person.rs:1107
+#: app/src/ui/contact_card.rs:191 app/src/ui/contacts/person.rs:310
+#: app/src/ui/contacts/person.rs:1137
 msgid "All Their Mail"
 msgstr "Alle E-Mails dieses Kontakts"
 
@@ -8164,8 +8164,8 @@ msgstr "Feld entfernen"
 msgid "Full name"
 msgstr "Vollständiger Name"
 
-#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/person.rs:358
-#: app/src/ui/contacts/person.rs:853
+#: app/src/ui/contacts/editor.rs:308 app/src/ui/contacts/person.rs:386
+#: app/src/ui/contacts/person.rs:882
 msgid "Organization"
 msgstr "Organisation"
 
@@ -8253,7 +8253,7 @@ msgstr "Wert"
 msgid "YYYY-MM-DD"
 msgstr "JJJJ-MM-TT"
 
-#: app/src/ui/contacts/editor.rs:419 app/src/ui/contacts/person.rs:465
+#: app/src/ui/contacts/editor.rs:419 app/src/ui/contacts/person.rs:493
 msgid "Details"
 msgstr "Details"
 
@@ -8265,7 +8265,7 @@ msgstr "Postanschriften"
 msgid "Websites"
 msgstr "Websites"
 
-#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/person.rs:461
+#: app/src/ui/contacts/editor.rs:439 app/src/ui/contacts/person.rs:489
 #: app/src/ui/contacts/side.rs:121
 msgid "Groups"
 msgstr "Gruppen"
@@ -8291,7 +8291,7 @@ msgstr ""
 msgid "Unsaved changes"
 msgstr "Ungespeicherte Änderungen"
 
-#: app/src/ui/contacts/editor.rs:581 app/src/ui/contacts/mod.rs:1340
+#: app/src/ui/contacts/editor.rs:581 app/src/ui/contacts/mod.rs:1416
 msgid "New contact"
 msgstr "Neuer Kontakt"
 
@@ -8299,53 +8299,53 @@ msgstr "Neuer Kontakt"
 msgid "Edit contact"
 msgstr "Kontakt bearbeiten"
 
-#: app/src/ui/contacts/editor.rs:638 app/src/ui/contacts/mod.rs:1089
-#: app/src/ui/contacts/person.rs:1179
+#: app/src/ui/contacts/editor.rs:639 app/src/ui/contacts/mod.rs:1153
+#: app/src/ui/contacts/person.rs:1209
 msgid "Turn contacts on for an account first."
 msgstr "Schalten Sie zuerst die Kontakte für ein Konto ein."
 
-#: app/src/ui/contacts/editor.rs:642 app/src/ui/contacts/editor.rs:647
-#: app/src/ui/contacts/person.rs:1176 app/src/ui/contacts/person.rs:1183
+#: app/src/ui/contacts/editor.rs:643 app/src/ui/contacts/editor.rs:648
+#: app/src/ui/contacts/person.rs:1206 app/src/ui/contacts/person.rs:1213
 msgid "Save to"
 msgstr "Speichern in"
 
-#: app/src/ui/contacts/editor.rs:667
+#: app/src/ui/contacts/editor.rs:668
 msgid "Which account"
 msgstr "Welches Konto"
 
-#: app/src/ui/contacts/editor.rs:706
+#: app/src/ui/contacts/editor.rs:707
 msgid "Replace Photo"
 msgstr "Foto ersetzen"
 
-#: app/src/ui/contacts/editor.rs:708
+#: app/src/ui/contacts/editor.rs:709
 msgid "Add Photo"
 msgstr "Foto hinzufügen"
 
-#: app/src/ui/contacts/editor.rs:712
+#: app/src/ui/contacts/editor.rs:713
 msgid "Remove Photo"
 msgstr "Foto entfernen"
 
-#: app/src/ui/contacts/editor.rs:773 app/src/ui/contacts/person.rs:775
+#: app/src/ui/contacts/editor.rs:774 app/src/ui/contacts/person.rs:803
 msgid "Delete {name} from {account}"
 msgstr "{name} aus {account} löschen"
 
-#: app/src/ui/contacts/editor.rs:829
+#: app/src/ui/contacts/editor.rs:830
 msgid "Enter a name or an email address."
 msgstr "Geben Sie einen Namen oder eine E-Mail-Adresse ein."
 
-#: app/src/ui/contacts/editor.rs:835
+#: app/src/ui/contacts/editor.rs:836
 msgid "Enter a valid email address."
 msgstr "Geben Sie eine gültige E-Mail-Adresse ein."
 
-#: app/src/ui/contacts/editor.rs:838
+#: app/src/ui/contacts/editor.rs:839
 msgid "Contacts access for this account was turned off."
 msgstr "Der Zugriff auf die Kontakte dieses Kontos wurde ausgeschaltet."
 
-#: app/src/ui/contacts/editor.rs:902
+#: app/src/ui/contacts/editor.rs:903
 msgid "Could not save the contact: {reason}"
 msgstr "Der Kontakt konnte nicht gespeichert werden: {reason}"
 
-#: app/src/ui/contacts/editor.rs:947
+#: app/src/ui/contacts/editor.rs:948
 msgid ""
 "Editing the {account} contact. The All contacts row uses this name. "
 "{other_account} still has {other}, and linking does not change that record. "
@@ -8356,7 +8356,7 @@ msgstr ""
 "Verknüpfen ändert diesen Eintrag nicht. Nichts wird geschrieben, bis Sie auf "
 "„Speichern“ drücken."
 
-#: app/src/ui/contacts/editor.rs:958
+#: app/src/ui/contacts/editor.rs:959
 msgid ""
 "Editing the {account} contact for {name}. {other_account} keeps {other}. "
 "Nothing is written until you press Save."
@@ -8364,13 +8364,13 @@ msgstr ""
 "Sie bearbeiten den Kontakt in {account} für {name}. {other_account} behält "
 "{other}. Nichts wird geschrieben, bis Sie auf „Speichern“ drücken."
 
-#: app/src/ui/contacts/editor.rs:981
+#: app/src/ui/contacts/editor.rs:982
 msgid "Editing the {account} contact. Nothing is written until you press Save."
 msgstr ""
 "Sie bearbeiten den Kontakt in {account}. Nichts wird geschrieben, bis Sie "
 "auf „Speichern“ drücken."
 
-#: app/src/ui/contacts/editor.rs:987
+#: app/src/ui/contacts/editor.rs:988
 msgid ""
 "Editing the {account} contact. {others} keeps its own. Nothing is written "
 "until you press Save."
@@ -8384,41 +8384,45 @@ msgstr[1] ""
 "Sie bearbeiten den Kontakt in {account}. {others} behalten ihre eigenen. "
 "Nichts wird geschrieben, bis Sie auf „Speichern“ drücken."
 
-#: app/src/ui/contacts/mod.rs:227 app/src/ui/contacts/side.rs:193
+#: app/src/ui/contacts/mod.rs:232 app/src/ui/contacts/side.rs:193
 msgid "Turn Off Contacts"
 msgstr "Kontakte ausschalten"
 
-#: app/src/ui/contacts/mod.rs:303
+#: app/src/ui/contacts/mod.rs:308
 msgid "Turn on Contacts for your Google project"
 msgstr "Kontakte für Ihr Google-Projekt einschalten"
 
-#: app/src/ui/contacts/mod.rs:448
+#: app/src/ui/contacts/mod.rs:326 app/src/ui/contacts/mod.rs:331
+msgid "Show Lists"
+msgstr "Listen anzeigen"
+
+#: app/src/ui/contacts/mod.rs:495
 msgid "Selected"
 msgstr "Ausgewählt"
 
-#: app/src/ui/contacts/mod.rs:710
+#: app/src/ui/contacts/mod.rs:770
 msgid "Could not load contacts: {reason}"
 msgstr "Kontakte konnten nicht geladen werden: {reason}"
 
-#: app/src/ui/contacts/mod.rs:851
+#: app/src/ui/contacts/mod.rs:915
 msgid "Deletes {name} in {account}"
 msgstr "Löscht {name} in {account}"
 
-#: app/src/ui/contacts/mod.rs:877
+#: app/src/ui/contacts/mod.rs:941
 msgid "Keeps both contacts. Nothing is deleted."
 msgstr "Beide Kontakte bleiben erhalten. Nichts wird gelöscht."
 
-#: app/src/ui/contacts/mod.rs:910
+#: app/src/ui/contacts/mod.rs:974
 msgid "Seen in {count} message"
 msgid_plural "Seen in {count} messages"
 msgstr[0] "In {count} Nachricht gesehen"
 msgstr[1] "In {count} Nachrichten gesehen"
 
-#: app/src/ui/contacts/mod.rs:1036 app/src/ui/contacts/mod.rs:1088
+#: app/src/ui/contacts/mod.rs:1100 app/src/ui/contacts/mod.rs:1152
 msgid "Contacts are off"
 msgstr "Kontakte sind aus"
 
-#: app/src/ui/contacts/mod.rs:1040
+#: app/src/ui/contacts/mod.rs:1104
 msgid ""
 "{account} keeps its address book on this computer. Turn contacts on to show "
 "it here."
@@ -8426,7 +8430,7 @@ msgstr ""
 "{account} speichert sein Adressbuch auf diesem Computer. Schalten Sie die "
 "Kontakte ein, um es hier anzuzeigen."
 
-#: app/src/ui/contacts/mod.rs:1044
+#: app/src/ui/contacts/mod.rs:1108
 msgid ""
 "{account} can keep an address book. That book is on the server, not on this "
 "computer. Turn contacts on to copy it here. Turning contacts off later "
@@ -8437,19 +8441,19 @@ msgstr ""
 "kopieren. Wenn Sie die Kontakte später ausschalten, wird diese Kopie "
 "gelöscht."
 
-#: app/src/ui/contacts/mod.rs:1057
-msgid "No Matching Contacts"
+#: app/src/ui/contacts/mod.rs:1121
+msgid "No matching contacts"
 msgstr "Keine passenden Kontakte"
 
-#: app/src/ui/contacts/mod.rs:1058
+#: app/src/ui/contacts/mod.rs:1122
 msgid "Nothing matches that search."
 msgstr "Zu dieser Suche passt nichts."
 
-#: app/src/ui/contacts/mod.rs:1064
+#: app/src/ui/contacts/mod.rs:1128
 msgid "No shared addresses"
 msgstr "Keine gemeinsamen Adressen"
 
-#: app/src/ui/contacts/mod.rs:1066
+#: app/src/ui/contacts/mod.rs:1130
 msgid ""
 "No two contacts in one account share an address. Nothing is waiting to be "
 "deleted."
@@ -8457,66 +8461,66 @@ msgstr ""
 "Keine zwei Kontakte in einem Konto haben dieselbe Adresse. Nichts wartet "
 "darauf, gelöscht zu werden."
 
-#: app/src/ui/contacts/mod.rs:1071
+#: app/src/ui/contacts/mod.rs:1135
 msgid "No close names"
 msgstr "Keine ähnlichen Namen"
 
-#: app/src/ui/contacts/mod.rs:1072
+#: app/src/ui/contacts/mod.rs:1136
 msgid "No two accounts hold a close name that is not linked yet."
 msgstr ""
 "Keine zwei Konten enthalten einen ähnlichen Namen, der noch nicht verknüpft "
 "ist."
 
-#: app/src/ui/contacts/mod.rs:1076
+#: app/src/ui/contacts/mod.rs:1140
 msgid "Everyone is a contact"
 msgstr "Alle sind Kontakte"
 
-#: app/src/ui/contacts/mod.rs:1077
+#: app/src/ui/contacts/mod.rs:1141
 msgid "Everyone the mailbox has seen is saved as a contact already."
 msgstr ""
 "Alle, die das Postfach gesehen hat, sind schon als Kontakt gespeichert."
 
-#: app/src/ui/contacts/mod.rs:1081
+#: app/src/ui/contacts/mod.rs:1145
 msgid "No VIPs yet"
 msgstr "Noch keine VIPs"
 
-#: app/src/ui/contacts/mod.rs:1083
+#: app/src/ui/contacts/mod.rs:1147
 msgid ""
 "Add a person to VIPs from their page, so you can open them from this list."
 msgstr ""
 "Fügen Sie eine Person auf ihrer Seite zu den VIPs hinzu, um sie aus dieser "
 "Liste zu öffnen."
 
-#: app/src/ui/contacts/mod.rs:1093
+#: app/src/ui/contacts/mod.rs:1157
 msgid "No contacts yet"
 msgstr "Noch keine Kontakte"
 
-#: app/src/ui/contacts/mod.rs:1095
+#: app/src/ui/contacts/mod.rs:1159
 msgid ""
 "Contacts are on for this account. Nothing has been copied onto this computer."
 msgstr ""
 "Die Kontakte sind für dieses Konto eingeschaltet. Auf diesen Computer wurde "
 "noch nichts kopiert."
 
-#: app/src/ui/contacts/mod.rs:1120
+#: app/src/ui/contacts/mod.rs:1184
 msgid "Turn On"
 msgstr "Einschalten"
 
-#: app/src/ui/contacts/mod.rs:1148
+#: app/src/ui/contacts/mod.rs:1212
 msgid "Contacts are on for {account}."
 msgstr "Kontakte sind für {account} eingeschaltet."
 
-#: app/src/ui/contacts/mod.rs:1149
+#: app/src/ui/contacts/mod.rs:1213
 msgid "Contacts are on for {account}. The book on this computer is empty."
 msgstr ""
 "Die Kontakte sind für {account} eingeschaltet. Das Buch auf diesem Computer "
 "ist leer."
 
-#: app/src/ui/contacts/mod.rs:1171
+#: app/src/ui/contacts/mod.rs:1235
 msgid "Turn Off Contacts?"
 msgstr "Kontakte ausschalten?"
 
-#: app/src/ui/contacts/mod.rs:1174
+#: app/src/ui/contacts/mod.rs:1238
 msgid ""
 "Turn off contacts for {account}? Its contacts stay saved on this computer "
 "and come back when you turn them on."
@@ -8524,7 +8528,7 @@ msgstr ""
 "Kontakte für {account} ausschalten? Die Kontakte bleiben auf diesem Computer "
 "gespeichert und kommen zurück, wenn Sie sie einschalten."
 
-#: app/src/ui/contacts/mod.rs:1176
+#: app/src/ui/contacts/mod.rs:1240
 msgid ""
 "Turn off contacts for {account}? Its contacts are removed from this "
 "computer; the server keeps them."
@@ -8532,104 +8536,104 @@ msgstr ""
 "Kontakte für {account} ausschalten? Die Kontakte werden von diesem Computer "
 "entfernt; der Server behält sie."
 
-#: app/src/ui/contacts/mod.rs:1183
+#: app/src/ui/contacts/mod.rs:1247
 msgid "Turn Off"
 msgstr "Ausschalten"
 
-#: app/src/ui/contacts/mod.rs:1210
+#: app/src/ui/contacts/mod.rs:1274
 msgid "Contacts are off for {account}."
 msgstr "Kontakte sind für {account} ausgeschaltet."
 
-#: app/src/ui/contacts/mod.rs:1275
+#: app/src/ui/contacts/mod.rs:1351
 msgid "Search same address"
 msgstr "Gleiche Adresse suchen"
 
-#: app/src/ui/contacts/mod.rs:1276
+#: app/src/ui/contacts/mod.rs:1352
 msgid "Search same person"
 msgstr "Gleiche Person suchen"
 
-#: app/src/ui/contacts/mod.rs:1277
+#: app/src/ui/contacts/mod.rs:1353
 msgid "Search correspondents"
 msgstr "Korrespondenten suchen"
 
-#: app/src/ui/contacts/mod.rs:1278
+#: app/src/ui/contacts/mod.rs:1354
 msgid "Search contacts"
 msgstr "Kontakte suchen"
 
-#: app/src/ui/contacts/mod.rs:1287
+#: app/src/ui/contacts/mod.rs:1363
 msgid "{count} selected"
 msgid_plural "{count} selected"
 msgstr[0] "{count} ausgewählt"
 msgstr[1] "{count} ausgewählt"
 
-#: app/src/ui/contacts/mod.rs:1304
+#: app/src/ui/contacts/mod.rs:1380
 msgid "Delete {count}"
 msgstr "{count} löschen"
 
-#: app/src/ui/contacts/mod.rs:1327
+#: app/src/ui/contacts/mod.rs:1403
 msgid "Select several contacts"
 msgstr "Mehrere Kontakte auswählen"
 
-#: app/src/ui/contacts/mod.rs:1364 app/src/ui/contacts/mod.rs:1388
+#: app/src/ui/contacts/mod.rs:1440 app/src/ui/contacts/mod.rs:1464
 msgid "{count} person"
 msgid_plural "{count} people"
 msgstr[0] "{count} Person"
 msgstr[1] "{count} Personen"
 
-#: app/src/ui/contacts/mod.rs:1375
+#: app/src/ui/contacts/mod.rs:1451
 msgid "{count} of {total}"
 msgstr "{count} von {total}"
 
-#: app/src/ui/contacts/mod.rs:1384 app/src/ui/contacts/side.rs:90
+#: app/src/ui/contacts/mod.rs:1460 app/src/ui/contacts/side.rs:90
 msgid "All contacts"
 msgstr "Alle Kontakte"
 
-#: app/src/ui/contacts/mod.rs:1386 app/src/ui/contacts/side.rs:92
+#: app/src/ui/contacts/mod.rs:1462 app/src/ui/contacts/side.rs:92
 #: app/src/ui/sidebar.rs:1590 app/src/ui/sidebar.rs:1592
 #: app/src/ui/sidebar.rs:2217 app/src/ui/sidebar.rs:2219
 msgid "VIPs"
 msgstr "VIPs"
 
-#: app/src/ui/contacts/mod.rs:1394 app/src/ui/contacts/side.rs:98
+#: app/src/ui/contacts/mod.rs:1470 app/src/ui/contacts/side.rs:98
 msgid "From mail"
 msgstr "Aus E-Mails"
 
-#: app/src/ui/contacts/mod.rs:1394
+#: app/src/ui/contacts/mod.rs:1470
 msgid "Not contacts yet"
 msgstr "Noch keine Kontakte"
 
-#: app/src/ui/contacts/mod.rs:1396 app/src/ui/contacts/side.rs:104
+#: app/src/ui/contacts/mod.rs:1472 app/src/ui/contacts/side.rs:104
 msgid "Same address"
 msgstr "Gleiche Adresse"
 
-#: app/src/ui/contacts/mod.rs:1401 app/src/ui/contacts/mod.rs:1414
+#: app/src/ui/contacts/mod.rs:1477 app/src/ui/contacts/mod.rs:1490
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} Paar"
 msgstr[1] "{count} Paare"
 
-#: app/src/ui/contacts/mod.rs:1409 app/src/ui/contacts/person.rs:919
+#: app/src/ui/contacts/mod.rs:1485 app/src/ui/contacts/person.rs:948
 #: app/src/ui/contacts/side.rs:110
 msgid "Same person"
 msgstr "Gleiche Person"
 
-#: app/src/ui/contacts/mod.rs:1624
+#: app/src/ui/contacts/mod.rs:1700
 msgid "Discard Contact Changes?"
 msgstr "Änderungen am Kontakt verwerfen?"
 
-#: app/src/ui/contacts/mod.rs:1625
+#: app/src/ui/contacts/mod.rs:1701
 msgid "Your changes have not been saved to the account."
 msgstr "Ihre Änderungen wurden nicht im Konto gespeichert."
 
-#: app/src/ui/contacts/mod.rs:1628
+#: app/src/ui/contacts/mod.rs:1704
 msgid "Keep Editing"
 msgstr "Weiter bearbeiten"
 
-#: app/src/ui/contacts/mod.rs:1692
+#: app/src/ui/contacts/mod.rs:1768
 msgid "{name} from {account}"
 msgstr "{name} aus {account}"
 
-#: app/src/ui/contacts/mod.rs:1701
+#: app/src/ui/contacts/mod.rs:1777
 msgid "Deleted {list}."
 msgstr "{list} gelöscht."
 
@@ -8643,109 +8647,109 @@ msgstr ""
 msgid "View Photo"
 msgstr "Foto ansehen"
 
-#: app/src/ui/contacts/person.rs:250
+#: app/src/ui/contacts/person.rs:278
 msgid "{name} is in VIPs. Remove them from that list."
 msgstr "{name} ist bei den VIPs. Von dieser Liste entfernen."
 
-#: app/src/ui/contacts/person.rs:252
+#: app/src/ui/contacts/person.rs:280
 msgid "Add {name} to VIPs"
 msgstr "{name} zu den VIPs hinzufügen"
 
-#: app/src/ui/contacts/person.rs:283 app/src/ui/contacts/person.rs:1108
+#: app/src/ui/contacts/person.rs:311 app/src/ui/contacts/person.rs:1138
 msgid "Every conversation with this person"
 msgstr "Jede Unterhaltung mit dieser Person"
 
-#: app/src/ui/contacts/person.rs:311 app/src/ui/thread_list.rs:359
+#: app/src/ui/contacts/person.rs:339 app/src/ui/thread_list.rs:359
 msgid "New Message (C)"
 msgstr "Neue Nachricht (C)"
 
-#: app/src/ui/contacts/person.rs:343
+#: app/src/ui/contacts/person.rs:371
 msgid "Reach"
 msgstr "Erreichbar unter"
 
-#: app/src/ui/contacts/person.rs:422 app/src/ui/contacts/person.rs:1188
+#: app/src/ui/contacts/person.rs:450 app/src/ui/contacts/person.rs:1218
 msgid "Address"
 msgstr "Adresse"
 
-#: app/src/ui/contacts/person.rs:494
+#: app/src/ui/contacts/person.rs:522
 msgid "You wrote {date}. Waiting on a reply."
 msgstr "Sie haben am {date} geschrieben. Antwort steht aus."
 
-#: app/src/ui/contacts/person.rs:499
+#: app/src/ui/contacts/person.rs:527
 msgid "Last message, {date}"
 msgstr "Letzte Nachricht, {date}"
 
-#: app/src/ui/contacts/person.rs:518
+#: app/src/ui/contacts/person.rs:546
 msgid "You last wrote {date}"
 msgstr "Zuletzt haben Sie am {date} geschrieben"
 
-#: app/src/ui/contacts/person.rs:520
+#: app/src/ui/contacts/person.rs:548
 msgid "You have not written to them."
 msgstr "Sie haben ihr oder ihm noch nicht geschrieben."
 
-#: app/src/ui/contacts/person.rs:542 app/src/ui/sidebar.rs:505
+#: app/src/ui/contacts/person.rs:570 app/src/ui/sidebar.rs:505
 #: app/src/ui/sidebar.rs:575 app/src/ui/sidebar.rs:2087
 #: app/src/ui/thread_list.rs:433
 msgid "Mail"
 msgstr "E-Mail"
 
-#: app/src/ui/contacts/person.rs:548 app/src/ui/sidebar.rs:2712
+#: app/src/ui/contacts/person.rs:576 app/src/ui/sidebar.rs:2712
 msgid "On this computer"
 msgstr "Auf diesem Rechner"
 
-#: app/src/ui/contacts/person.rs:593
+#: app/src/ui/contacts/person.rs:621
 msgid "A key for {email} is on this computer."
 msgstr "Ein Schlüssel für {email} liegt auf diesem Computer."
 
-#: app/src/ui/contacts/person.rs:596
+#: app/src/ui/contacts/person.rs:624
 msgid "A key for these addresses is on this computer."
 msgstr "Ein Schlüssel für diese Adressen liegt auf diesem Computer."
 
-#: app/src/ui/contacts/person.rs:598
+#: app/src/ui/contacts/person.rs:626
 msgid "No key for {email} is on this computer."
 msgstr "Kein Schlüssel für {email} liegt auf diesem Computer."
 
-#: app/src/ui/contacts/person.rs:601
+#: app/src/ui/contacts/person.rs:629
 msgid "No key for these addresses is on this computer."
 msgstr "Kein Schlüssel für diese Adressen liegt auf diesem Computer."
 
-#: app/src/ui/contacts/person.rs:603
+#: app/src/ui/contacts/person.rs:631
 msgid "OpenPGP key"
 msgstr "OpenPGP-Schlüssel"
 
-#: app/src/ui/contacts/person.rs:610
+#: app/src/ui/contacts/person.rs:638
 msgid "Remote images"
 msgstr "Externe Bilder"
 
-#: app/src/ui/contacts/person.rs:612
+#: app/src/ui/contacts/person.rs:640
 msgid "Allowed for this sender."
 msgstr "Für diesen Absender erlaubt."
 
-#: app/src/ui/contacts/person.rs:614
+#: app/src/ui/contacts/person.rs:642
 msgid "Blocked until you allow them."
 msgstr "Blockiert, bis Sie sie erlauben."
 
-#: app/src/ui/contacts/person.rs:617
+#: app/src/ui/contacts/person.rs:645
 msgid "Remote images, allowed for this sender"
 msgstr "Externe Bilder, für diesen Absender erlaubt"
 
-#: app/src/ui/contacts/person.rs:619
+#: app/src/ui/contacts/person.rs:647
 msgid "Remote images, blocked until you allow them"
 msgstr "Externe Bilder, blockiert, bis Sie sie erlauben"
 
-#: app/src/ui/contacts/person.rs:697
+#: app/src/ui/contacts/person.rs:725
 msgid "Deleted {name} from {account}."
 msgstr "{name} aus {account} gelöscht."
 
-#: app/src/ui/contacts/person.rs:705
+#: app/src/ui/contacts/person.rs:733
 msgid "{base} {other} still has this person."
 msgstr "{base} {other} hat diese Person weiterhin."
 
-#: app/src/ui/contacts/person.rs:759
+#: app/src/ui/contacts/person.rs:787
 msgid "Merge in {account}"
 msgstr "Zusammenführen in {account}"
 
-#: app/src/ui/contacts/person.rs:808
+#: app/src/ui/contacts/person.rs:837
 msgid ""
 "Both contacts use {email}. {account} keeps one contact and deletes the "
 "other. Other accounts are not changed."
@@ -8753,24 +8757,24 @@ msgstr ""
 "Beide Kontakte verwenden {email}. {account} behält einen Kontakt und löscht "
 "den anderen. Andere Konten werden nicht geändert."
 
-#: app/src/ui/contacts/person.rs:811
+#: app/src/ui/contacts/person.rs:840
 msgid "Which contact"
 msgstr "Welcher Kontakt"
 
-#: app/src/ui/contacts/person.rs:839
+#: app/src/ui/contacts/person.rs:868
 msgid "{account} keeps"
 msgstr "{account} behält"
 
-#: app/src/ui/contacts/person.rs:869
+#: app/src/ui/contacts/person.rs:898
 msgid "Deleted {name} from {account}. {kept} is the contact {account} keeps."
 msgstr ""
 "{name} aus {account} gelöscht. {kept} ist der Kontakt, den {account} behält."
 
-#: app/src/ui/contacts/person.rs:930
+#: app/src/ui/contacts/person.rs:959
 msgid "Link"
 msgstr "Verknüpfen"
 
-#: app/src/ui/contacts/person.rs:952
+#: app/src/ui/contacts/person.rs:982
 msgid ""
 "{a} is in {account_a}. {b} is in {account_b}. The names differ, and the "
 "addresses differ. Linking keeps both contacts. All contacts shows one row."
@@ -8779,36 +8783,36 @@ msgstr ""
 "unterscheiden sich. Beim Verknüpfen bleiben beide Kontakte erhalten. „Alle "
 "Kontakte“ zeigt eine Zeile."
 
-#: app/src/ui/contacts/person.rs:960
+#: app/src/ui/contacts/person.rs:990
 msgid "The two contacts"
 msgstr "Die beiden Kontakte"
 
-#: app/src/ui/contacts/person.rs:975
+#: app/src/ui/contacts/person.rs:1005
 msgid "Name in All contacts"
 msgstr "Name in „Alle Kontakte“"
 
-#: app/src/ui/contacts/person.rs:999
+#: app/src/ui/contacts/person.rs:1029
 msgid "All contacts will show"
 msgstr "„Alle Kontakte“ zeigt"
 
-#: app/src/ui/contacts/person.rs:1011
+#: app/src/ui/contacts/person.rs:1041
 msgid "One row, two accounts"
 msgstr "Eine Zeile, zwei Konten"
 
-#: app/src/ui/contacts/person.rs:1074
+#: app/src/ui/contacts/person.rs:1104
 msgid "All contacts now shows one row for {name}. Nothing was deleted."
 msgstr ""
 "„Alle Kontakte“ zeigt jetzt eine Zeile für {name}. Nichts wurde gelöscht."
 
-#: app/src/ui/contacts/person.rs:1120
+#: app/src/ui/contacts/person.rs:1150
 msgid "Save to Contacts"
 msgstr "In Kontakten speichern"
 
-#: app/src/ui/contacts/person.rs:1138
+#: app/src/ui/contacts/person.rs:1168
 msgid "Not a contact"
 msgstr "Kein Kontakt"
 
-#: app/src/ui/contacts/person.rs:1142
+#: app/src/ui/contacts/person.rs:1172
 msgid ""
 "From mail lists people the mailbox has seen who are not saved as contacts. "
 "Seen in {count} message. Saving writes a contact into the account you pick."
@@ -8824,31 +8828,31 @@ msgstr[1] ""
 "nicht als Kontakte gespeichert sind. In {count} Nachrichten gesehen. Beim "
 "Speichern entsteht ein Kontakt in dem Konto, das Sie wählen."
 
-#: app/src/ui/contacts/person.rs:1160
+#: app/src/ui/contacts/person.rs:1190
 msgid "Latest message"
 msgstr "Neueste Nachricht"
 
-#: app/src/ui/contacts/person.rs:1192
+#: app/src/ui/contacts/person.rs:1222
 msgid "From the messages"
 msgstr "Aus den Nachrichten"
 
-#: app/src/ui/contacts/person.rs:1223
+#: app/src/ui/contacts/person.rs:1253
 msgid "Saved {name} to {account}."
 msgstr "{name} in {account} gespeichert."
 
-#: app/src/ui/contacts/person.rs:1299
+#: app/src/ui/contacts/person.rs:1329
 msgid "No organization, no phone"
 msgstr "Keine Organisation, kein Telefon"
 
-#: app/src/ui/contacts/person.rs:1301
+#: app/src/ui/contacts/person.rs:1331
 msgid "Organization {value}"
 msgstr "Organisation {value}"
 
-#: app/src/ui/contacts/person.rs:1302
+#: app/src/ui/contacts/person.rs:1332
 msgid "Phone {value}"
 msgstr "Telefon {value}"
 
-#: app/src/ui/contacts/person.rs:1367
+#: app/src/ui/contacts/person.rs:1397
 msgid ""
 "All contacts uses the name {name}. {account_a} still has its contact, and "
 "{account_b} still has {other}."
@@ -8856,7 +8860,7 @@ msgstr ""
 "„Alle Kontakte“ verwendet den Namen {name}. {account_a} hat seinen Kontakt "
 "weiterhin, und {account_b} hat weiterhin {other}."
 
-#: app/src/ui/contacts/person.rs:1398
+#: app/src/ui/contacts/person.rs:1428
 msgid ""
 "The chip is the account. {others} has its own contact for this person, and "
 "editing here changes {account}."
@@ -8864,7 +8868,7 @@ msgstr ""
 "Der Chip ist das Konto. {others} hat einen eigenen Kontakt für diese Person, "
 "und das Bearbeiten hier ändert {account}."
 
-#: app/src/ui/contacts/person.rs:1406
+#: app/src/ui/contacts/person.rs:1436
 msgid ""
 "VIPs are people you mark, so you can open them from this list. {name} is "
 "also stored in {accounts}."
@@ -8872,13 +8876,13 @@ msgstr ""
 "VIPs sind Personen, die Sie markieren, damit Sie sie aus dieser Liste öffnen "
 "können. {name} ist auch in {accounts} gespeichert."
 
-#: app/src/ui/contacts/person.rs:1414
+#: app/src/ui/contacts/person.rs:1444
 msgid "VIPs are people you mark, so you can open them from this list."
 msgstr ""
 "VIPs sind Personen, die Sie markieren, damit Sie sie aus dieser Liste öffnen "
 "können."
 
-#: app/src/ui/contacts/person.rs:1417
+#: app/src/ui/contacts/person.rs:1447
 msgid "One person, stored in {accounts}. Each account keeps its own contact."
 msgstr ""
 "Eine Person, gespeichert in {accounts}. Jedes Konto behält seinen eigenen "
@@ -9065,7 +9069,7 @@ msgid "Export…"
 msgstr "Exportieren …"
 
 #: app/src/ui/conversation.rs:447 app/src/ui/conversation.rs:823
-#: app/src/ui/window.rs:3962
+#: app/src/ui/window.rs:3971
 msgid "Customize Toolbar…"
 msgstr "Werkzeugleiste anpassen…"
 
@@ -9663,7 +9667,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Hide My Email erlauben"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4184
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4193
 msgid "Add an account first"
 msgstr "Fügen Sie zuerst ein Konto hinzu"
 
@@ -10601,7 +10605,7 @@ msgstr ""
 "Eine Benachrichtigung vor jedem Termin, zu den Zeiten, die der Termin oder "
 "sein Kalender festlegt"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:3936
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:3945
 msgid "Show Declined Events"
 msgstr "Abgelehnte Termine anzeigen"
 
@@ -11138,7 +11142,7 @@ msgstr "{account} nach unten verschieben"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:3969 app/src/ui/window/shortcuts.rs:711
+#: app/src/ui/window.rs:3978 app/src/ui/window/shortcuts.rs:711
 msgid "Preferences"
 msgstr "Einstellungen"
 
@@ -11772,7 +11776,7 @@ msgstr "Automatische Antwort …"
 msgid "Rules…"
 msgstr "Regeln …"
 
-#: app/src/ui/sidebar.rs:2703 app/src/ui/window.rs:3955
+#: app/src/ui/sidebar.rs:2703 app/src/ui/window.rs:3964
 msgid "Hide My Email…"
 msgstr "Hide My Email …"
 
@@ -12443,7 +12447,7 @@ msgstr "E-Mails konnten nicht geladen werden: {reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "{account} hinzugefügt. E-Mails werden heruntergeladen …"
 
-#: app/src/ui/window.rs:378 app/src/ui/window.rs:3261
+#: app/src/ui/window.rs:378 app/src/ui/window.rs:3270
 msgid "{account} is signed in again."
 msgstr "{account} ist wieder angemeldet."
 
@@ -12581,71 +12585,71 @@ msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "{count} Nachricht in den Posteingang verschoben"
 msgstr[1] "{count} Nachrichten in den Posteingang verschoben"
 
-#: app/src/ui/window.rs:1022
+#: app/src/ui/window.rs:1031
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail (Demo)"
 
-#: app/src/ui/window.rs:1505
+#: app/src/ui/window.rs:1514
 msgid "Could not read accounts: {reason}"
 msgstr "Konten konnten nicht gelesen werden: {reason}"
 
-#: app/src/ui/window.rs:2265
+#: app/src/ui/window.rs:2274
 msgid "Could not delete the mail: {reason}"
 msgstr "Die E-Mails konnten nicht gelöscht werden: {reason}"
 
-#: app/src/ui/window.rs:2374
+#: app/src/ui/window.rs:2383
 msgid "Turn On the {service}"
 msgstr "{service} einschalten"
 
-#: app/src/ui/window.rs:2561 app/src/ui/window.rs:2564
+#: app/src/ui/window.rs:2570 app/src/ui/window.rs:2573
 msgid "Move to Inbox"
 msgstr "In den Posteingang verschieben"
 
-#: app/src/ui/window.rs:2732 app/src/ui/window.rs:2737
+#: app/src/ui/window.rs:2741 app/src/ui/window.rs:2746
 msgid "Search all folders"
 msgstr "In allen Ordnern suchen"
 
-#: app/src/ui/window.rs:2806
+#: app/src/ui/window.rs:2815
 msgid "Select mail from one account to tag it."
 msgstr ""
 "Wählen Sie E-Mails aus einem einzigen Konto aus, um sie zu verschlagworten."
 
-#: app/src/ui/window.rs:2818
+#: app/src/ui/window.rs:2827
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr ""
 "Dieses Konto hat noch keine Schlagwörter. Erstellen Sie eines in Outlook."
 
-#: app/src/ui/window.rs:2939
+#: app/src/ui/window.rs:2948
 msgid "Add an account to reply or forward"
 msgstr "Fügen Sie ein Konto hinzu, um zu antworten oder weiterzuleiten"
 
-#: app/src/ui/window.rs:3044
+#: app/src/ui/window.rs:3053
 msgid "Could not include {file}: {reason}"
 msgstr "{file} konnte nicht eingefügt werden: {reason}"
 
-#: app/src/ui/window.rs:3125
+#: app/src/ui/window.rs:3134
 msgid "The server had already sent this message."
 msgstr "Der Server hatte diese Nachricht bereits gesendet."
 
-#: app/src/ui/window.rs:3130
+#: app/src/ui/window.rs:3139
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr ""
 "Diese Nachricht wurde in einer anderen App abgebrochen und ist nicht mehr in "
 "den Entwürfen."
 
-#: app/src/ui/window.rs:3472
+#: app/src/ui/window.rs:3481
 msgid "Continue in your browser"
 msgstr "Im Browser fortfahren"
 
-#: app/src/ui/window.rs:3522
+#: app/src/ui/window.rs:3531
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "Diese Ausgabe von Penguin Mail wurde ohne Google-Anmeldung gebaut."
 
-#: app/src/ui/window.rs:3544
+#: app/src/ui/window.rs:3553
 msgid "Get a Release"
 msgstr "Veröffentlichung herunterladen"
 
-#: app/src/ui/window.rs:3667
+#: app/src/ui/window.rs:3676
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
@@ -12653,80 +12657,80 @@ msgstr ""
 "Die Nachrichten, die der Server zum späteren Senden bereithält, konnten "
 "nicht geprüft werden, daher bleibt {account}: {reason}"
 
-#: app/src/ui/window.rs:3678
+#: app/src/ui/window.rs:3687
 msgid "Remove {account}?"
 msgstr "{account} entfernen?"
 
-#: app/src/ui/window.rs:3697
+#: app/src/ui/window.rs:3706
 msgid "Remove Anyway"
 msgstr "Trotzdem entfernen"
 
-#: app/src/ui/window.rs:3710
+#: app/src/ui/window.rs:3719
 msgid "Removed {account}"
 msgstr "{account} entfernt"
 
-#: app/src/ui/window.rs:3712
+#: app/src/ui/window.rs:3721
 msgid "Could not remove {account}: {reason}"
 msgstr "{account} konnte nicht entfernt werden: {reason}"
 
-#: app/src/ui/window.rs:3932
+#: app/src/ui/window.rs:3941
 msgid "Refresh"
 msgstr "Aktualisieren"
 
-#: app/src/ui/window.rs:3953
+#: app/src/ui/window.rs:3962
 msgid "Add Account…"
 msgstr "Konto hinzufügen …"
 
-#: app/src/ui/window.rs:3954
+#: app/src/ui/window.rs:3963
 msgid "New Smart Mailbox…"
 msgstr "Neues intelligentes Postfach …"
 
-#: app/src/ui/window.rs:3966
+#: app/src/ui/window.rs:3975
 msgid "Customize Mailboxes…"
 msgstr "Postfächer anpassen …"
 
-#: app/src/ui/window.rs:3970 app/src/ui/window/shortcuts.rs:1044
+#: app/src/ui/window.rs:3979 app/src/ui/window/shortcuts.rs:1044
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
-#: app/src/ui/window.rs:3979 app/src/ui/window.rs:3981
+#: app/src/ui/window.rs:3988 app/src/ui/window.rs:3990
 msgid "Main Menu"
 msgstr "Hauptmenü"
 
-#: app/src/ui/window.rs:4055 app/src/ui/window.rs:4056
+#: app/src/ui/window.rs:4064 app/src/ui/window.rs:4065
 msgid "Dock"
 msgstr "Andocken"
 
-#: app/src/ui/window.rs:4185
+#: app/src/ui/window.rs:4194
 msgid "Add a mail account first"
 msgstr "Fügen Sie zuerst ein E-Mail-Konto hinzu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4502
+#: app/src/ui/window.rs:4511
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender und Kontakte von {account} sind verbunden."
 
-#: app/src/ui/window.rs:4618
+#: app/src/ui/window.rs:4627
 msgid "Open a message from the person first"
 msgstr "Öffnen Sie zuerst eine Nachricht dieser Person"
 
-#: app/src/ui/window.rs:4758
+#: app/src/ui/window.rs:4767
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail zeigt die neue Sprache nach einem Neustart an"
 
-#: app/src/ui/window.rs:4760 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4769 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Neu starten"
 
-#: app/src/ui/window.rs:4824
+#: app/src/ui/window.rs:4833
 msgid "Show Rules"
 msgstr "Regeln anzeigen"
 
-#: app/src/ui/window.rs:4850
+#: app/src/ui/window.rs:4859
 msgid "Messages That Will Not Download"
 msgstr "Nachrichten, die sich nicht herunterladen lassen"
 
-#: app/src/ui/window.rs:4852
+#: app/src/ui/window.rs:4861
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."

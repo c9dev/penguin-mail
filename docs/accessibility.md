@@ -334,8 +334,9 @@ keeps both choices for later. Linux notifications keep the subject in plain text
 
 Open Contacts with the Contacts button at the top of the sidebar or Alt+3. Tab
 reaches the sidebar's lists, groups and accounts, then search, the contact list,
-and the selected person's actions. Arrow keys select a contact. In Select, each
-picked row says "Selected". Email and phone rows have named compose, mail search,
+and the selected person's actions. Arrow keys select a contact. In Select, arrow
+keys move without picking, Enter picks or unpicks the row, and each picked row
+says "Selected". On a narrow window, Show Lists opens the sidebar. Email and phone rows have named compose, mail search,
 copy, call and SMS buttons, and the photo and website lines are buttons too. A
 button that redraws its pane, such as Add to VIPs, keeps the keyboard on its
 place. Edit opens a keyboard-accessible form. Add and Remove Field buttons manage
