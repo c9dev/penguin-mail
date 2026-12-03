@@ -578,6 +578,26 @@ mod tests {
     }
 
     #[test]
+    fn an_untrusted_certificate_waits_for_the_person_and_keeps_its_state() {
+        let issue = std::sync::Arc::new(mailrs_tls::CertIssue {
+            host: "mail.mynet.test".into(),
+            port: 993,
+            der: vec![1],
+            reason: mailrs_tls::Reason::UnknownIssuer,
+            pinned: None,
+        });
+        let err = SyncError::Backend(BackendError::Certificate(issue.clone()));
+        let Failure::Retry { state, .. } = classify(&err, true) else {
+            panic!("a certificate waits");
+        };
+        assert_eq!(state, AccountState::NeedsCertificate);
+        crate::certificate::note(77_001, issue.clone());
+        assert_eq!(crate::certificate::pending(77_001), Some(issue));
+        crate::certificate::clear(77_001);
+        assert_eq!(crate::certificate::pending(77_001), None);
+    }
+
+    #[test]
     fn another_servers_refusal_stays_a_plain_refusal() {
         let refused = mailrs_imap::ImapError::Refused("[OVERQUOTA] Quota exceeded".into());
         assert!(matches!(

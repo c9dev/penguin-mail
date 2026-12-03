@@ -126,3 +126,83 @@ pub fn banner_title(address: &str) -> String {
         &[("address", address)],
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn issue(names: &[&str], host: &str, reason: Reason) -> CertIssue {
+        let made = rcgen::generate_simple_self_signed(
+            names.iter().map(|n| n.to_string()).collect::<Vec<_>>(),
+        )
+        .unwrap();
+        CertIssue {
+            host: host.into(),
+            port: 993,
+            der: made.cert.der().as_ref().to_vec(),
+            reason,
+            pinned: None,
+        }
+    }
+
+    fn value<'a>(shown: &'a Review, label: &str) -> Option<&'a str> {
+        shown
+            .rows
+            .iter()
+            .find(|(l, _, _)| l == label)
+            .map(|(_, v, _)| v.as_str())
+    }
+
+    #[test]
+    fn the_review_shows_the_server_the_names_the_issuer_and_the_fingerprint() {
+        let found = issue(&["mail.mynet.test"], "mail.mynet.test", Reason::UnknownIssuer);
+        let shown = review(&found, |_| "1 Jan 2026".into());
+        assert_eq!(value(&shown, "Server"), Some("mail.mynet.test:993"));
+        assert_eq!(value(&shown, "Names it covers"), Some("mail.mynet.test"));
+        assert!(value(&shown, "Issued by").unwrap().contains("signed it itself"));
+        assert_eq!(value(&shown, "Valid"), Some("1 Jan 2026 to 1 Jan 2026"));
+        assert_eq!(
+            value(&shown, "Fingerprint (SHA-256)"),
+            Some(grouped(&found.fingerprint()).as_str())
+        );
+        assert_eq!(shown.heading, "Review This Certificate");
+    }
+
+    #[test]
+    fn a_name_mismatch_says_which_name_the_certificate_lacks() {
+        let found = issue(&["mail.mynet.test"], "ex-server.mynet.local", Reason::UnknownIssuer);
+        let shown = review(&found, |_| String::new());
+        assert!(
+            value(&shown, "Why it was refused")
+                .unwrap()
+                .contains("ex-server.mynet.local")
+        );
+    }
+
+    #[test]
+    fn a_changed_certificate_shows_the_old_fingerprint_and_the_new() {
+        let mut found = issue(&["mail.mynet.test"], "mail.mynet.test", Reason::UnknownIssuer);
+        found.pinned = Some([7; 32]);
+        let shown = review(&found, |_| String::new());
+        assert_eq!(shown.heading, "This Server’s Certificate Changed");
+        assert_eq!(
+            value(&shown, "Fingerprint you accepted"),
+            Some(grouped(&[7; 32]).as_str())
+        );
+        assert!(value(&shown, "Fingerprint now (SHA-256)").is_some());
+    }
+
+    #[test]
+    fn a_certificate_that_does_not_parse_still_shows_its_fingerprint() {
+        let found = CertIssue {
+            host: "h".into(),
+            port: 1,
+            der: vec![1, 2, 3],
+            reason: Reason::Expired,
+            pinned: None,
+        };
+        let shown = review(&found, |_| String::new());
+        assert_eq!(value(&shown, "Why it was refused"), Some("It has expired."));
+        assert!(value(&shown, "Fingerprint (SHA-256)").is_some());
+    }
+}
