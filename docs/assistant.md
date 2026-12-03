@@ -175,16 +175,19 @@ dialog says so and opens the page that turns it on.
 
 ## Reasoning
 
-Preferences → AI has separate reasoning switches for assistant chats and
-email translations. Chats allow reasoning by default; translations request
-faster answers without it. Changes apply to the next request and keep the
+Preferences → AI has separate reasoning switches for assistant chats,
+email translations and reading bookings. Chats allow reasoning by default;
+translations and booking reads request faster answers without it. Changes apply to the next request and keep the
 chat history. Show Details Expanded controls how reasoning and tool rows
 are displayed, independently of whether reasoning is requested.
 
 OpenAI-compatible servers are asked to skip reasoning when it is off.
 A server that rejects the control falls back to its default. Anthropic
 models use their supported thinking controls; models that always reason
-use lower effort instead. Claude Code follows its own settings.
+use lower effort instead. With a switch on, Claude Code follows its own
+settings; with it off, Claude Code gets `MAX_THINKING_TOKENS=0` and
+`CLAUDE_CODE_EFFORT_LEVEL=low`. The other coding tools follow their own
+settings.
 
 ## What it did
 

@@ -195,6 +195,9 @@ pub(crate) struct ClaudeCodeChat {
     pub(crate) web: bool,
     /// The JSON schema the answer must follow, passed as `--json-schema`.
     pub(crate) format: Option<serde_json::Value>,
+    /// Let Claude Code think as its own settings say. Off turns thinking
+    /// off and asks for low effort.
+    pub(crate) think: bool,
 }
 
 /// Claude Code's built-in web tools, as `--tools` names them. WebSearch
@@ -221,6 +224,7 @@ impl ClaudeCodeChat {
             bridge_command: None,
             web: false,
             format: None,
+            think: false,
         }
     }
 
@@ -291,6 +295,13 @@ impl ClaudeCodeChat {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
+        if !self.think {
+            // Environment variables, not flags: an older CLI ignores a name
+            // it does not know but stops on an unknown flag.
+            command
+                .env("MAX_THINKING_TOKENS", "0")
+                .env("CLAUDE_CODE_EFFORT_LEVEL", "low");
+        }
         let mut child = spawn_when_free(&mut command)
             .await
             .map_err(|e| io(&format!("could not run {}", self.command.display()), e))?;
