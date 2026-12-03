@@ -366,6 +366,23 @@ async fn a_multiget_asks_for_fifty_at_a_time() {
     );
 }
 
+#[tokio::test]
+async fn a_multiget_names_each_resource_by_its_path() {
+    let server = MockServer::start().await;
+    Mock::given(method("REPORT"))
+        .and(path("/cal/work/"))
+        .and(body_string_contains("<D:href>/cal/work/a%20b.ics</D:href>"))
+        .respond_with(multistatus("<d:multistatus xmlns:d=\"DAV:\"/>".into()))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let href = format!("{}/cal/work/a b.ics", server.uri());
+    client(&server)
+        .fetch("/cal/work/", Kind::Calendar, &[href])
+        .await
+        .unwrap();
+}
+
 fn is_send<T: Send>(_: T) {}
 
 #[test]
