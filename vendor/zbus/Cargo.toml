@@ -1,0 +1,313 @@
+# zbus 6.6.0 from crates.io, patched in for Penguin Mail. zbus 6 sends
+# the whole client handshake in one write, and xdg-dbus-proxy before 0.1.6
+# drops such a connection (flatpak/xdg-dbus-proxy#21). Ubuntu 24.04 ships
+# 0.1.5, so inside the Flatpak every zbus connection failed there. The change
+# is in src/connection/handshake/client.rs: inside a Flatpak the client waits
+# for each answer, as zbus 5 did. The upstream tests, examples and benches
+# are left out. Drop this copy once the supported distributions ship
+# xdg-dbus-proxy 0.1.6 or later.
+
+# Its own workspace, so cargo can build it on its own.
+[workspace]
+
+[package]
+edition = "2024"
+rust-version = "1.89"
+name = "zbus"
+version = "6.6.0"
+authors = ["Zeeshan Ali Khan <zeeshanak@gnome.org>"]
+build = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "API for D-Bus communication and its wire format"
+readme = "README.md"
+keywords = [
+    "D-Bus",
+    "DBus",
+    "IPC",
+    "serde",
+]
+categories = [
+    "os::unix-apis",
+    "data-structures",
+    "encoding",
+    "parsing",
+]
+license = "MIT"
+repository = "https://github.com/z-galaxy/zbus/"
+
+[package.metadata.docs.rs]
+all-features = true
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "x86_64-pc-windows-gnu",
+    "x86_64-apple-darwin",
+    "x86_64-unknown-freebsd",
+    "x86_64-unknown-netbsd",
+    "aarch64-linux-android",
+]
+
+[features]
+arrayvec = ["dep:arrayvec"]
+bus-impl = ["p2p"]
+camino = ["dep:camino"]
+chrono = ["dep:chrono"]
+comms = [
+    "core",
+    "dep:futures-core",
+    "dep:ordered-stream",
+    "dep:zruntime",
+    "zruntime/broadcast",
+    "zruntime/lock",
+    "zruntime/unblock",
+    "dep:async-trait",
+    "dep:libc",
+    "dep:windows-sys",
+    "dep:uds_windows",
+    "dep:socket2",
+]
+core = [
+    "dep:bitflags",
+    "zbus_macros/comms",
+    "dep:serde_repr",
+    "dep:uuid",
+    "dep:libc",
+    "dep:windows-sys",
+    "dep:rustix",
+    "dep:hex",
+]
+core-p2p = [
+    "core",
+    "uuid?/v4",
+]
+default = [
+    "default-rt",
+    "proxy",
+    "service",
+    "object-manager",
+    "tracing",
+]
+default-rt = [
+    "comms",
+    "zruntime/runtime",
+    "zruntime/helper",
+    "zruntime/tcp",
+    "zruntime/unix",
+    "zruntime/process",
+]
+handover = [
+    "comms",
+    "dep:zoter",
+]
+heapless = ["dep:heapless"]
+ibus = [
+    "comms",
+    "tokio?/process",
+]
+jiff = ["dep:jiff"]
+object-manager = ["service"]
+option-as-array = []
+p2p = [
+    "comms",
+    "core-p2p",
+]
+proxy = [
+    "comms",
+    "zbus_macros/proxy",
+]
+serde_bytes = ["dep:serde_bytes"]
+service = [
+    "comms",
+    "zbus_macros/service",
+]
+time = ["dep:time"]
+tokio = [
+    "comms",
+    "dep:tokio",
+]
+tokio-multithread = [
+    "tokio",
+    "tokio/rt-multi-thread",
+]
+tracing = [
+    "dep:tracing",
+    "tokio?/tracing",
+    "zruntime?/tracing",
+]
+unixexec = [
+    "comms",
+    "tokio?/process",
+]
+url = ["dep:url"]
+uuid = ["dep:uuid"]
+
+[lib]
+name = "zbus"
+path = "src/lib.rs"
+bench = false
+
+[dependencies.arrayvec]
+version = "0.7.4"
+features = ["serde"]
+optional = true
+
+[dependencies.async-trait]
+version = "0.1.80"
+optional = true
+
+[dependencies.bitflags]
+version = "2.13.2"
+optional = true
+
+[dependencies.camino]
+version = "1.1.9"
+optional = true
+
+[dependencies.chrono]
+version = "0.4.38"
+features = ["serde"]
+optional = true
+default-features = false
+
+[dependencies.endi]
+version = "1.1.0"
+
+[dependencies.futures-core]
+version = "0.3.30"
+optional = true
+
+[dependencies.heapless]
+version = "0.9.0"
+features = ["serde"]
+optional = true
+
+[dependencies.hex]
+version = "0.4.3"
+optional = true
+
+[dependencies.jiff]
+version = "1.0"
+features = ["serde"]
+optional = true
+
+[dependencies.ordered-stream]
+version = "0.2"
+optional = true
+
+[dependencies.serde]
+version = "1.0.200"
+features = ["derive"]
+
+[dependencies.serde_bytes]
+version = "0.11.14"
+optional = true
+
+[dependencies.serde_repr]
+version = "0.1.19"
+optional = true
+
+[dependencies.time]
+version = "0.3.36"
+features = ["serde"]
+optional = true
+
+[dependencies.tokio]
+version = "1.53.3"
+features = [
+    "rt",
+    "net",
+    "time",
+    "sync",
+]
+optional = true
+
+[dependencies.tracing]
+version = "0.1.40"
+optional = true
+
+[dependencies.url]
+version = "2.5.0"
+features = ["serde"]
+optional = true
+
+[dependencies.uuid]
+version = "1.8.0"
+features = ["serde"]
+optional = true
+
+[dependencies.winnow]
+version = "1.0"
+
+[dependencies.zbus_macros]
+version = "6.6.0"
+default-features = false
+
+[dependencies.zbus_utils]
+version = "6.2.0"
+default-features = false
+
+[dependencies.zcheapstr]
+version = "1.3.0"
+features = ["serde"]
+
+[dependencies.zruntime]
+version = "0.2.0"
+optional = true
+default-features = false
+
+[target.'cfg(any(unix, target_os = "wasi"))'.dependencies.rustix]
+version = "1.1.2"
+features = [
+    "net",
+    "process",
+    "std",
+]
+optional = true
+default-features = false
+
+[target.'cfg(not(target_os = "wasi"))'.dependencies.socket2]
+version = "0.6.5"
+optional = true
+
+[target.'cfg(target_os = "linux")'.dependencies.zoter]
+version = "0.2.0"
+optional = true
+default-features = false
+
+[target.'cfg(target_os = "macos")'.dependencies.tokio]
+version = "1.53.3"
+features = ["process"]
+optional = true
+
+[target."cfg(unix)".dependencies.libc]
+version = "0.2"
+optional = true
+default-features = false
+
+[target."cfg(windows)".dependencies.uds_windows]
+version = "1.1.0"
+optional = true
+
+[target."cfg(windows)".dependencies.windows-sys]
+version = "0.61"
+features = [
+    "Win32_Foundation",
+    "Win32_Security_Authorization",
+    "Win32_System_Memory",
+    "Win32_System_WindowsProgramming",
+    "Win32_Networking",
+    "Win32_Networking_WinSock",
+    "Win32_NetworkManagement",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_System_IO",
+    "Win32_System_Threading",
+]
+optional = true
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+priority = 0
+check-cfg = ["cfg(tokio_unstable)"]

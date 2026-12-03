@@ -15512,86 +15512,86 @@ msgid "Change the filters or load more messages if available."
 msgstr ""
 "Altere os filtros ou carregue mais mensagens, se estiverem disponíveis."
 
-#: sync/src/mailbox.rs:1108
+#: sync/src/mailbox.rs:1117
 msgid "This smart mailbox has no conditions"
 msgstr "Esta caixa inteligente não tem condições"
 
-#: sync/src/mailbox.rs:1713
+#: sync/src/mailbox.rs:1727
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr ""
 "Os resultados de {account} vêm apenas do correio guardado neste computador"
 
-#: sync/src/mailbox.rs:1921
+#: sync/src/mailbox.rs:1935
 msgid "Returns {when}"
 msgstr "Volta {when}"
 
-#: sync/src/mailbox.rs:1964 sync/src/mailbox.rs:2067
+#: sync/src/mailbox.rs:1978 sync/src/mailbox.rs:2081
 msgid "No recipients"
 msgstr "Sem destinatários"
 
-#: sync/src/mailbox.rs:1967 sync/src/mailbox.rs:2070
+#: sync/src/mailbox.rs:1981 sync/src/mailbox.rs:2084
 msgid "To {recipients}"
 msgstr "Para {recipients}"
 
-#: sync/src/mailbox.rs:2010
+#: sync/src/mailbox.rs:2024
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} por ler · {category}"
 msgstr[1] "{count} por ler · {category}"
 
-#: sync/src/mailbox.rs:2015
+#: sync/src/mailbox.rs:2029
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} por ler"
 msgstr[1] "{count} por ler"
 
-#: sync/src/mailbox.rs:2022
+#: sync/src/mailbox.rs:2036
 msgid "Sent yesterday, no reply yet"
 msgstr "Enviada ontem, ainda sem resposta"
 
-#: sync/src/mailbox.rs:2024
+#: sync/src/mailbox.rs:2038
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Enviada há {days} dia, ainda sem resposta"
 msgstr[1] "Enviada há {days} dias, ainda sem resposta"
 
-#: sync/src/mailbox.rs:2108
+#: sync/src/mailbox.rs:2122
 msgid "The server has not sent this message yet."
 msgstr "O servidor ainda não enviou esta mensagem."
 
-#: sync/src/mailbox.rs:2109
+#: sync/src/mailbox.rs:2123
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "O Penguin Mail não confirmou que o servidor recebeu esta mensagem."
 
-#: sync/src/mailbox.rs:2119
+#: sync/src/mailbox.rs:2133
 msgid "Sends {when}."
 msgstr "Envia {when}."
 
-#: sync/src/mailbox.rs:2120
+#: sync/src/mailbox.rs:2134
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "O servidor envia-a mesmo com o Penguin Mail fechado."
 
-#: sync/src/mailbox.rs:2122
+#: sync/src/mailbox.rs:2136
 msgid "Sends {when}"
 msgstr "Envia {when}"
 
-#: sync/src/mailbox.rs:2129
+#: sync/src/mailbox.rs:2143
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr "Verifique as Enviadas. O Penguin Mail não conseguiu confirmar o envio."
 
-#: sync/src/mailbox.rs:2132
+#: sync/src/mailbox.rs:2146
 msgid "Canceled in another app."
 msgstr "Cancelada noutra aplicação."
 
-#: sync/src/mailbox.rs:2134
+#: sync/src/mailbox.rs:2148
 msgid "Not sent"
 msgstr "Não enviada"
 
-#: sync/src/mailbox.rs:2141
+#: sync/src/mailbox.rs:2155
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Nova tentativa {when}"
 
-#: sync/src/mailbox.rs:2148
+#: sync/src/mailbox.rs:2162
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. O Penguin Mail deixou de tentar"
 
