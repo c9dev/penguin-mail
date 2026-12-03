@@ -759,6 +759,14 @@ impl Drop for UnreadCounts {
     }
 }
 
+/// Whether Archive is what no other mailbox holds, as on Gmail, which has
+/// no Archive label. Every other server has an Archive folder to list.
+pub(crate) fn archive_is_computed<A: Accounts>(accounts: &A, account_id: AccountId) -> bool {
+    accounts
+        .services(account_id)
+        .is_some_and(|services| services.capabilities().native_search)
+}
+
 /// Reads mailboxes. One instance serves the window and the assistant.
 pub struct Mailboxes<A: Accounts> {
     accounts: Arc<A>,
@@ -1071,16 +1079,17 @@ impl<A: Accounts> Mailboxes<A> {
                     .await
             }
             Mailbox::Folder { account_id, folder } => {
-                let query = SearchQuery::Tree(folder.query());
-                self.remote(
-                    &query,
-                    *account_id,
-                    scope,
-                    view,
-                    base,
-                    Reading { from, stop },
-                )
-                .await
+                let targets = scope.searched(*account_id);
+                let queries = targets
+                    .iter()
+                    .map(|a| {
+                        SearchQuery::Tree(
+                            folder.query_on(archive_is_computed(&*self.accounts, a.id)),
+                        )
+                    })
+                    .collect();
+                self.remote_queries(queries, targets, view, base, Reading { from, stop })
+                    .await
             }
             Mailbox::Search { query, account_id } => {
                 let limit = view.limit.unwrap_or(SEARCH_LIMIT);
@@ -1279,6 +1288,7 @@ impl<A: Accounts> Mailboxes<A> {
             CountMode::InboxesOnly => (false, true),
         };
         let sidebar = sidebar.to_vec();
+        let accounts = Arc::clone(&self.accounts);
         let remote_counts = self.server_counts(&sidebar, refresh);
         let (smart_counts, smart) = self
             .smart_counts(&sidebar, refresh && !light, view.local_now())
@@ -1395,7 +1405,11 @@ impl<A: Accounts> Mailboxes<A> {
                                     .get(&id)
                                     .and_then(|counts| counts.get(&MailSet::Role(role)))
                                     .copied()
-                                    .unwrap_or_else(|| local.get(&id).copied().unwrap_or(0))
+                                    .unwrap_or_else(|| match archive_is_computed(&*accounts, id) {
+                                        true => local.get(&id).copied().unwrap_or(0),
+                                        // The folder's own unread threads.
+                                        false => unread(id, &MailSet::Role(role)),
+                                    })
                             };
                             match account_id {
                                 Some(id) => one(*id),
@@ -1487,6 +1501,7 @@ impl<A: Accounts> Mailboxes<A> {
                             threads::list_messages(c, &narrowed, 0, limit * 100)?
                         });
                     }
+                    name_recipients(&mut rows);
                     let unread = if threading {
                         threads::unread_threads(c, &filter)?
                     } else {
@@ -1551,6 +1566,7 @@ impl<A: Accounts> Mailboxes<A> {
                 Ok((rows, unread))
             })
             .await?;
+        name_recipients(&mut rows);
         let more = rows.len() > limit;
         rows.truncate(limit);
         Ok(Listing {
@@ -2196,6 +2212,17 @@ fn date_words(ts: EpochMillis, now: DateTime<Local>, weekdays: bool) -> String {
     when.format_localized(&pattern, date_locale()).to_string()
 }
 
+/// Names a row whose newest message the account sent after the person it
+/// went to ("To Ana"), the way Outbox and Follow Up rows read. The store
+/// fills `recipient` for those rows; the row's face follows it.
+pub fn name_recipients(rows: &mut [ThreadSummary]) {
+    for row in rows {
+        if let Some(to) = &row.recipient {
+            row.from = fill(&gettext("To {recipients}"), &[("recipients", to.display())]);
+        }
+    }
+}
+
 /// Turns search hits into list rows, newest first: one per thread when
 /// `grouped`, one per message otherwise.
 pub fn summarize_search(mut hits: Vec<MessageMeta>, grouped: bool) -> Vec<ThreadSummary> {
@@ -2232,7 +2259,12 @@ pub fn summarize_search(mut hits: Vec<MessageMeta>, grouped: bool) -> Vec<Thread
 /// One search hit as a list row. With `alone` the row stands for the one
 /// message rather than for its whole thread.
 fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
-    ThreadSummary {
+    // A message in Sent went from the account: the row names who it went to.
+    let recipient = hit
+        .in_role(Role::Sent)
+        .then(|| hit.to.first().cloned().map(Box::new))
+        .flatten();
+    let mut row = ThreadSummary {
         account_id: hit.account_id,
         id: hit.thread_id.clone(),
         message_id: alone.then(|| hit.id.clone()),
@@ -2262,13 +2294,15 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
         security: None,
         scheduled: false,
         held: false,
-        recipient: None,
-    }
+        recipient,
+    };
+    name_recipients(std::slice::from_mut(&mut row));
+    row
 }
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::{Address, Folder, MailSet, MessageMeta, Role};
+    use mailrs_domain::{Address, Folder, MailSet, MessageMeta, Role, ThreadSummary};
 
     use mailrs_domain::Category;
 
@@ -2312,6 +2346,27 @@ mod tests {
             None
         );
         assert_eq!(scope(Mailbox::Outbox), None);
+    }
+
+    #[test]
+    fn a_row_sent_by_the_account_reads_to_its_recipient() {
+        let mut rows = vec![
+            ThreadSummary {
+                from: "Me".into(),
+                recipient: Some(Box::new(Address {
+                    name: Some("Ana Lima".into()),
+                    email: "ana@example.com".into(),
+                })),
+                ..ThreadSummary::default()
+            },
+            ThreadSummary {
+                from: "Ines Duarte".into(),
+                ..ThreadSummary::default()
+            },
+        ];
+        super::name_recipients(&mut rows);
+        assert_eq!(rows[0].from, "To Ana Lima");
+        assert_eq!(rows[1].from, "Ines Duarte");
     }
 
     #[test]
@@ -2439,6 +2494,19 @@ mod tests {
         assert_eq!(plans.last_message_at, 200);
         assert_eq!(plans.preview_message_id.as_deref(), Some("a2"));
         assert!(plans.message_id.is_none());
+    }
+
+    #[test]
+    fn a_hit_in_sent_reads_to_its_first_recipient() {
+        let mut sent = hit("s1", "ts", 100, "Hello", &[]);
+        sent.roles = vec![Role::Sent];
+        sent.to = vec![Address {
+            name: None,
+            email: "ana@example.com".into(),
+        }];
+        let rows = summarize_search(vec![sent, hit("r1", "tr", 50, "Hi", &[])], true);
+        assert_eq!(rows[0].from, "To ana@example.com");
+        assert_eq!(rows[1].from, "Sender r1");
     }
 
     #[test]

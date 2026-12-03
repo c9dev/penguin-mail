@@ -283,7 +283,12 @@ impl Shortcut {
     /// What the dialog's line says. The label key opens the label picker,
     /// so its line reads the way the picker words itself for `filing`.
     pub(super) fn line(&self, filing: Filing) -> String {
-        match self.keys.iter().any(|k| k.action == "win.label") {
+        // Gmail's own `v` line keeps Gmail's name for it.
+        match self
+            .keys
+            .iter()
+            .any(|k| k.action == "win.label" && k.trigger != "v")
+        {
             true => filing.shortcut_line(),
             false => (self.description)(),
         }
@@ -360,6 +365,11 @@ pub(super) static GMAIL_SHORTCUTS: &[Shortcut] = &[
         section: Section::Reading,
         description: || gettext("Go to All Mail"),
         keys: &[sequence("g+a", "all-mail")],
+    },
+    Shortcut {
+        section: Section::Organizing,
+        description: || gettext("Move to"),
+        keys: &[letter("v", "win.label")],
     },
     Shortcut {
         section: Section::Organizing,
@@ -1728,9 +1738,11 @@ mod tests {
         assert_eq!(action(gdk::Key::u, none), Some("win.back-to-list"));
         assert_eq!(action(gdk::Key::o, none), Some("win.open-focused"));
         assert_eq!(action(gdk::Key::x, none), Some("win.select-focused"));
+        assert_eq!(action(gdk::Key::v, none), Some("win.label"));
         // The default set has none of them.
         let default = edit::Keymap::of(ShortcutPreset::PenguinMail, &[]);
         assert_eq!(letter_in(&default, gdk::Key::x, none), None);
+        assert_eq!(letter_in(&default, gdk::Key::v, none), None);
         assert_eq!(
             letter_in(&default, gdk::Key::u, none).map(|k| k.action),
             Some("win.toggle-read")

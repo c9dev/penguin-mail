@@ -8,9 +8,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### New
 
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
+- The label and folder picker has a search box that has focus when it opens. Type to narrow the list, press Up or Down to move through the matches, and press Enter to apply the first one or the one you moved to. With Gmail's shortcuts, `v` opens the picker.
 
 ### Fixed
 
+- In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.
+- Penguin Mail asks calendar and contact servers for each event and contact by its path, as other mail apps do, for iCloud calendars that listed no events and an iCloud address book that failed to load.
+- On an IMAP, JMAP or Microsoft account, Archive lists the Archive folder and no longer every message in a folder you made. Its unread count follows.
+- The Flatpak syncs again on Ubuntu 24.04, Linux Mint 22 and other systems with an older Flatpak D-Bus proxy. Since 1.1.0 it could not reach the keyring there, so no account synced.
 - In Contacts, moving the pointer over a person no longer opens them; a click does. Contacts now has the window's close, minimize and maximize buttons, and on a narrow window a button that opens the sidebar, and the person page fits a phone-width window.
 
 ## 1.1.0 (2026-12-02)

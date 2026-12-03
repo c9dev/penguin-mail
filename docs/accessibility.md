@@ -105,6 +105,11 @@ when the tag is ticked, since the tick itself is drawn without a name.
 An account with no tags, or mail from several accounts, gets a line of
 words instead of rows.
 
+The label and folder picker opens with focus in a search entry named
+"Find a label" or "Find a folder". Typing narrows the rows, Up and Down
+move the highlighted row, Enter applies it, and Escape closes the
+picker. When nothing matches, a line of words says so.
+
 Focused and Other are the category bar's toggles, the same control as
 Gmail's categories, and each is named with its unread count, as in
 "Focused, 6 unread". Only one of the two bars shows over an inbox.

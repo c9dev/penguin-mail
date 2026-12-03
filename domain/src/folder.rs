@@ -26,6 +26,26 @@ impl Folder {
         Folder::AllMail,
     ];
 
+    /// The query that lists this folder on an account whose server has a
+    /// folder of its own for it. Gmail has no Archive label, so there
+    /// Archive is what [`Folder::query`] leaves over; a folder account
+    /// lists its Archive folder, and mail in a folder the person made
+    /// stays out.
+    pub fn query_on(self, archive_is_computed: bool) -> Query {
+        match self {
+            Folder::Archive if !archive_is_computed => Query::is_in(MailSet::Role(Role::Archive)),
+            _ => self.query(),
+        }
+    }
+
+    /// [`Folder::holds`] for the same two kinds of account.
+    pub fn holds_on(self, message: &MessageMeta, archive_is_computed: bool) -> bool {
+        match self {
+            Folder::Archive if !archive_is_computed => message.in_role(Role::Archive),
+            _ => self.holds(message),
+        }
+    }
+
     /// The query that lists this folder. Archive and All Mail leave out
     /// the same mail [`Folder::holds`] does.
     pub fn query(self) -> Query {
@@ -115,6 +135,21 @@ mod tests {
                 "{place}"
             );
         }
+    }
+
+    #[test]
+    fn a_folder_account_archive_holds_its_archive_folder_alone() {
+        let archived = message(&["Archive"], &[Role::Archive]);
+        let own = message(&["Check later"], &[]);
+        assert!(Folder::Archive.holds_on(&archived, false));
+        assert!(!Folder::Archive.holds_on(&own, false));
+        assert!(Folder::Archive.holds_on(&own, true));
+        assert_eq!(
+            Folder::Archive.query_on(false),
+            Query::is_in(MailSet::Role(Role::Archive))
+        );
+        assert_eq!(Folder::Archive.query_on(true), Folder::Archive.query());
+        assert_eq!(Folder::Junk.query_on(false), Folder::Junk.query());
     }
 
     #[test]
