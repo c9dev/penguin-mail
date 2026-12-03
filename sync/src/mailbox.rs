@@ -759,7 +759,6 @@ impl Drop for UnreadCounts {
     }
 }
 
-/// Reads mailboxes. One instance serves the window and the assistant.
 /// Whether Archive is what no other mailbox holds, as on Gmail, which has
 /// no Archive label. Every other server has an Archive folder to list.
 pub(crate) fn archive_is_computed<A: Accounts>(accounts: &A, account_id: AccountId) -> bool {
@@ -768,6 +767,7 @@ pub(crate) fn archive_is_computed<A: Accounts>(accounts: &A, account_id: Account
         .is_some_and(|services| services.capabilities().native_search)
 }
 
+/// Reads mailboxes. One instance serves the window and the assistant.
 pub struct Mailboxes<A: Accounts> {
     accounts: Arc<A>,
     db: Db,
@@ -1082,7 +1082,11 @@ impl<A: Accounts> Mailboxes<A> {
                 let targets = scope.searched(*account_id);
                 let queries = targets
                     .iter()
-                    .map(|a| SearchQuery::Tree(folder.query_on(archive_is_computed(&*self.accounts, a.id))))
+                    .map(|a| {
+                        SearchQuery::Tree(
+                            folder.query_on(archive_is_computed(&*self.accounts, a.id)),
+                        )
+                    })
                     .collect();
                 self.remote_queries(queries, targets, view, base, Reading { from, stop })
                     .await
