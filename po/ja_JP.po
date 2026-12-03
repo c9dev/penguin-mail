@@ -2210,74 +2210,70 @@ msgstr ""
 "があります。承認する前に、サーバーの管理者にフィンガープリントを確認してくだ"
 "さい。"
 
-#: app/src/certificate.rs:43
-msgid "Server"
-msgstr "サーバー"
-
-#: app/src/certificate.rs:46
+#: app/src/certificate.rs:48
 msgid ""
 "No authority your computer trusts issued it, or the server signed it itself."
 msgstr ""
 "コンピューターが信頼する認証局が発行したものではないか、サーバーが自分で署名"
 "したものです。"
 
-#: app/src/certificate.rs:49 app/src/certificate.rs:65
+#: app/src/certificate.rs:51 app/src/certificate.rs:67
 msgid "It does not cover the name {host}."
 msgstr "名前 {host} には対応していません。"
 
-#: app/src/certificate.rs:52
+#: app/src/certificate.rs:54
 msgid "It has expired."
 msgstr "有効期限が切れています。"
 
-#: app/src/certificate.rs:53
+#: app/src/certificate.rs:55
 msgid "It is not valid yet."
 msgstr "まだ有効ではありません。"
 
-#: app/src/certificate.rs:54
+#: app/src/certificate.rs:56
 msgid "Your computer refused it."
 msgstr "コンピューターが拒否しました。"
 
-#: app/src/certificate.rs:70
+#: app/src/certificate.rs:72
 msgid "Why it was refused"
 msgstr "拒否された理由"
 
-#: app/src/certificate.rs:73
-msgid "Names it covers"
-msgstr "対応する名前"
-
-#: app/src/certificate.rs:77
-msgid "{issuer} (the server signed it itself)"
-msgstr "{issuer}（サーバーが自分で署名）"
-
-#: app/src/certificate.rs:83
-msgid "Issued by"
-msgstr "発行者"
-
-#: app/src/certificate.rs:85
-msgid "Valid"
-msgstr "有効期間"
-
-#: app/src/certificate.rs:87
-msgid "{from} to {to}"
-msgstr "{from}から{to}"
-
-#: app/src/certificate.rs:97
+#: app/src/certificate.rs:74
 msgid "Fingerprint you accepted"
 msgstr "承認したフィンガープリント"
 
-#: app/src/certificate.rs:99
+#: app/src/certificate.rs:76
 msgid "Fingerprint now (SHA-256)"
 msgstr "現在のフィンガープリント (SHA-256)"
 
-#: app/src/certificate.rs:105
+#: app/src/certificate.rs:82
 msgid "Fingerprint (SHA-256)"
 msgstr "フィンガープリント (SHA-256)"
 
-#: app/src/certificate.rs:119
+#: app/src/certificate.rs:89
+msgid "Names it covers"
+msgstr "対応する名前"
+
+#: app/src/certificate.rs:93
+msgid "{issuer} (the server signed it itself)"
+msgstr "{issuer}（サーバーが自分で署名）"
+
+#: app/src/certificate.rs:99
+msgid "Issued by"
+msgstr "発行者"
+
+#: app/src/certificate.rs:101
+msgid "Valid"
+msgstr "有効期間"
+
+#: app/src/certificate.rs:103
+msgid "{from} to {to}"
+msgstr "{from}から{to}"
+
+#: app/src/certificate.rs:121
 msgid "Review the server’s certificate to keep syncing"
 msgstr "同期を続けるには、サーバーの証明書を確認してください"
 
-#: app/src/certificate.rs:125
+#: app/src/certificate.rs:127
 msgid "{address} needs you to review its server’s certificate."
 msgstr "{address} は、サーバーの証明書の確認を必要としています。"
 
@@ -2365,39 +2361,39 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "メールストアを更新できなかったため、以前のストアを残しました。"
 
-#: app/src/core.rs:1054 app/src/core.rs:1127 app/src/core.rs:1203
-#: app/src/core.rs:1332 app/src/core.rs:1346 app/src/core.rs:1411
-#: app/src/core.rs:1510 app/src/core.rs:1766
+#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
+#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1412
+#: app/src/core.rs:1511 app/src/core.rs:1767
 msgid "Demo mode cannot add real accounts."
 msgstr "デモモードでは実際のアカウントを追加できません。"
 
-#: app/src/core.rs:1072 app/src/core.rs:1790 app/src/core.rs:1831
-#: app/src/core.rs:2106
+#: app/src/core.rs:1073 app/src/core.rs:1791 app/src/core.rs:1832
+#: app/src/core.rs:2107
 msgid "Canceled."
 msgstr "キャンセルしました。"
 
-#: app/src/core.rs:1685 app/src/core.rs:1711
+#: app/src/core.rs:1686 app/src/core.rs:1712
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "このアカウントには、カレンダーや連絡先のサーバーで使えるパスワードが保存され"
 "ていません。"
 
-#: app/src/core.rs:1835
+#: app/src/core.rs:1836
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "サインインに使うアカウントを削除する前に、そのアカウントの共有メールボックス"
 "を削除してください。"
 
-#: app/src/core.rs:2032 app/src/core.rs:2132
+#: app/src/core.rs:2033 app/src/core.rs:2133
 msgid "The demo cannot switch accounts."
 msgstr "デモではアカウントを切り替えられません。"
 
-#: app/src/core.rs:2086
+#: app/src/core.rs:2087
 msgid "The demo cannot connect a calendar."
 msgstr "デモではカレンダーを接続できません。"
 
-#: app/src/core.rs:2152
+#: app/src/core.rs:2153
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5 分経過したため、ブラウザーでの操作を待つのをやめました。"
 
@@ -5043,6 +5039,11 @@ msgid ""
 msgstr ""
 "Penguin Mail が推測したサーバーです。チェックボックスを選択した場合にのみパス"
 "ワードを送信します。"
+
+#: app/src/ui/add_account.rs:1205 app/src/ui/add_account.rs:1506
+#: app/src/ui/add_account.rs:1741
+msgid "Server"
+msgstr "サーバー"
 
 #: app/src/ui/add_account.rs:1209
 msgid "Use IMAP Instead"
@@ -15132,7 +15133,7 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts}に新しいラベルを作成します。"
 
-#: sync/src/calendar_copy.rs:1175
+#: sync/src/calendar_copy.rs:1176
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -15140,16 +15141,16 @@ msgstr ""
 "このアカウントのカレンダーは別のサーバーに移動し、そのサーバーにはこの予定が"
 "ありません"
 
-#: sync/src/calendar_copy.rs:1344 sync/src/calendar_copy.rs:1485
-#: sync/src/calendar_copy.rs:1542
+#: sync/src/calendar_copy.rs:1345 sync/src/calendar_copy.rs:1486
+#: sync/src/calendar_copy.rs:1543
 msgid "deleted elsewhere"
 msgstr "別の場所で削除されました"
 
-#: sync/src/calendar_copy.rs:1352
+#: sync/src/calendar_copy.rs:1353
 msgid "the calendar is gone"
 msgstr "カレンダーがありません"
 
-#: sync/src/calendar_copy.rs:2377
+#: sync/src/calendar_copy.rs:2378
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

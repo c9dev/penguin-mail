@@ -2255,74 +2255,70 @@ msgstr ""
 "okuyabilir. Kabul etmeden önce parmak izini sunucuyu işleten kişiyle "
 "doğrulayın."
 
-#: app/src/certificate.rs:43
-msgid "Server"
-msgstr "Sunucu"
-
-#: app/src/certificate.rs:46
+#: app/src/certificate.rs:48
 msgid ""
 "No authority your computer trusts issued it, or the server signed it itself."
 msgstr ""
 "Bilgisayarınızın güvendiği bir otorite vermedi ya da sunucu onu kendisi "
 "imzaladı."
 
-#: app/src/certificate.rs:49 app/src/certificate.rs:65
+#: app/src/certificate.rs:51 app/src/certificate.rs:67
 msgid "It does not cover the name {host}."
 msgstr "{host} adını kapsamıyor."
 
-#: app/src/certificate.rs:52
+#: app/src/certificate.rs:54
 msgid "It has expired."
 msgstr "Süresi dolmuş."
 
-#: app/src/certificate.rs:53
+#: app/src/certificate.rs:55
 msgid "It is not valid yet."
 msgstr "Henüz geçerli değil."
 
-#: app/src/certificate.rs:54
+#: app/src/certificate.rs:56
 msgid "Your computer refused it."
 msgstr "Bilgisayarınız reddetti."
 
-#: app/src/certificate.rs:70
+#: app/src/certificate.rs:72
 msgid "Why it was refused"
 msgstr "Neden reddedildi"
 
-#: app/src/certificate.rs:73
-msgid "Names it covers"
-msgstr "Kapsadığı adlar"
-
-#: app/src/certificate.rs:77
-msgid "{issuer} (the server signed it itself)"
-msgstr "{issuer} (sunucu kendisi imzaladı)"
-
-#: app/src/certificate.rs:83
-msgid "Issued by"
-msgstr "Veren"
-
-#: app/src/certificate.rs:85
-msgid "Valid"
-msgstr "Geçerlilik"
-
-#: app/src/certificate.rs:87
-msgid "{from} to {to}"
-msgstr "{from} ile {to} arası"
-
-#: app/src/certificate.rs:97
+#: app/src/certificate.rs:74
 msgid "Fingerprint you accepted"
 msgstr "Kabul ettiğiniz parmak izi"
 
-#: app/src/certificate.rs:99
+#: app/src/certificate.rs:76
 msgid "Fingerprint now (SHA-256)"
 msgstr "Şimdiki parmak izi (SHA-256)"
 
-#: app/src/certificate.rs:105
+#: app/src/certificate.rs:82
 msgid "Fingerprint (SHA-256)"
 msgstr "Parmak izi (SHA-256)"
 
-#: app/src/certificate.rs:119
+#: app/src/certificate.rs:89
+msgid "Names it covers"
+msgstr "Kapsadığı adlar"
+
+#: app/src/certificate.rs:93
+msgid "{issuer} (the server signed it itself)"
+msgstr "{issuer} (sunucu kendisi imzaladı)"
+
+#: app/src/certificate.rs:99
+msgid "Issued by"
+msgstr "Veren"
+
+#: app/src/certificate.rs:101
+msgid "Valid"
+msgstr "Geçerlilik"
+
+#: app/src/certificate.rs:103
+msgid "{from} to {to}"
+msgstr "{from} ile {to} arası"
+
+#: app/src/certificate.rs:121
 msgid "Review the server’s certificate to keep syncing"
 msgstr "Eşitlemenin sürmesi için sunucunun sertifikasını inceleyin"
 
-#: app/src/certificate.rs:125
+#: app/src/certificate.rs:127
 msgid "{address} needs you to review its server’s certificate."
 msgstr "{address} hesabı, sunucusunun sertifikasını incelemenizi bekliyor."
 
@@ -2414,39 +2410,39 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail posta deposunu güncelleyemedi ve eskisini sakladı."
 
-#: app/src/core.rs:1054 app/src/core.rs:1127 app/src/core.rs:1203
-#: app/src/core.rs:1332 app/src/core.rs:1346 app/src/core.rs:1411
-#: app/src/core.rs:1510 app/src/core.rs:1766
+#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
+#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1412
+#: app/src/core.rs:1511 app/src/core.rs:1767
 msgid "Demo mode cannot add real accounts."
 msgstr "Demo kipinde gerçek hesap eklenemez."
 
-#: app/src/core.rs:1072 app/src/core.rs:1790 app/src/core.rs:1831
-#: app/src/core.rs:2106
+#: app/src/core.rs:1073 app/src/core.rs:1791 app/src/core.rs:1832
+#: app/src/core.rs:2107
 msgid "Canceled."
 msgstr "İptal edildi."
 
-#: app/src/core.rs:1685 app/src/core.rs:1711
+#: app/src/core.rs:1686 app/src/core.rs:1712
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Bu hesapta, takvim veya kişi sunucusunun kabul ettiği bir parola kayıtlı "
 "değil."
 
-#: app/src/core.rs:1835
+#: app/src/core.rs:1836
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Oturum açma hesabını kaldırmadan önce bu hesabın paylaşılan posta kutularını "
 "kaldırın."
 
-#: app/src/core.rs:2032 app/src/core.rs:2132
+#: app/src/core.rs:2033 app/src/core.rs:2133
 msgid "The demo cannot switch accounts."
 msgstr "Demo hesap değiştiremez."
 
-#: app/src/core.rs:2086
+#: app/src/core.rs:2087
 msgid "The demo cannot connect a calendar."
 msgstr "Demo modunda takvim bağlanamaz."
 
-#: app/src/core.rs:2152
+#: app/src/core.rs:2153
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Tarayıcı beş dakika beklendikten sonra vazgeçildi."
 
@@ -5115,6 +5111,11 @@ msgid ""
 msgstr ""
 "Penguin Mail bu sunucuları tahmin etti. Parolanız yalnızca kutuyu "
 "işaretledikten sonra onlara gider."
+
+#: app/src/ui/add_account.rs:1205 app/src/ui/add_account.rs:1506
+#: app/src/ui/add_account.rs:1741
+msgid "Server"
+msgstr "Sunucu"
 
 #: app/src/ui/add_account.rs:1209
 msgid "Use IMAP Instead"
@@ -15357,23 +15358,23 @@ msgid_plural "{accounts} will get new labels."
 msgstr[0] "{accounts} yeni bir etiket alacak."
 msgstr[1] "{accounts} yeni etiketler alacak."
 
-#: sync/src/calendar_copy.rs:1175
+#: sync/src/calendar_copy.rs:1176
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr ""
 "bu hesabın takvimleri, bu etkinliğin bulunmadığı başka bir sunucuya taşındı"
 
-#: sync/src/calendar_copy.rs:1344 sync/src/calendar_copy.rs:1485
-#: sync/src/calendar_copy.rs:1542
+#: sync/src/calendar_copy.rs:1345 sync/src/calendar_copy.rs:1486
+#: sync/src/calendar_copy.rs:1543
 msgid "deleted elsewhere"
 msgstr "başka yerde silindi"
 
-#: sync/src/calendar_copy.rs:1352
+#: sync/src/calendar_copy.rs:1353
 msgid "the calendar is gone"
 msgstr "takvim artık yok"
 
-#: sync/src/calendar_copy.rs:2377
+#: sync/src/calendar_copy.rs:2378
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

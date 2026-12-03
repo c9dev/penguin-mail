@@ -2134,72 +2134,68 @@ msgstr ""
 "{server} 出示的憑證不受您的電腦信任。如果這不是您伺服器的憑證，您與伺服器之間"
 "的某個人就可能讀取您的郵件。接受之前，請向營運該伺服器的人核對指紋。"
 
-#: app/src/certificate.rs:43
-msgid "Server"
-msgstr "伺服器"
-
-#: app/src/certificate.rs:46
+#: app/src/certificate.rs:48
 msgid ""
 "No authority your computer trusts issued it, or the server signed it itself."
 msgstr "不是您的電腦所信任的機構簽發的，或者伺服器自行簽署了它。"
 
-#: app/src/certificate.rs:49 app/src/certificate.rs:65
+#: app/src/certificate.rs:51 app/src/certificate.rs:67
 msgid "It does not cover the name {host}."
 msgstr "它不涵蓋名稱 {host}。"
 
-#: app/src/certificate.rs:52
+#: app/src/certificate.rs:54
 msgid "It has expired."
 msgstr "它已過期。"
 
-#: app/src/certificate.rs:53
+#: app/src/certificate.rs:55
 msgid "It is not valid yet."
 msgstr "它尚未生效。"
 
-#: app/src/certificate.rs:54
+#: app/src/certificate.rs:56
 msgid "Your computer refused it."
 msgstr "您的電腦拒絕了它。"
 
-#: app/src/certificate.rs:70
+#: app/src/certificate.rs:72
 msgid "Why it was refused"
 msgstr "被拒絕的原因"
 
-#: app/src/certificate.rs:73
-msgid "Names it covers"
-msgstr "涵蓋的名稱"
-
-#: app/src/certificate.rs:77
-msgid "{issuer} (the server signed it itself)"
-msgstr "{issuer}（伺服器自行簽署）"
-
-#: app/src/certificate.rs:83
-msgid "Issued by"
-msgstr "簽發者"
-
-#: app/src/certificate.rs:85
-msgid "Valid"
-msgstr "有效期限"
-
-#: app/src/certificate.rs:87
-msgid "{from} to {to}"
-msgstr "{from}至{to}"
-
-#: app/src/certificate.rs:97
+#: app/src/certificate.rs:74
 msgid "Fingerprint you accepted"
 msgstr "您接受過的指紋"
 
-#: app/src/certificate.rs:99
+#: app/src/certificate.rs:76
 msgid "Fingerprint now (SHA-256)"
 msgstr "目前的指紋 (SHA-256)"
 
-#: app/src/certificate.rs:105
+#: app/src/certificate.rs:82
 msgid "Fingerprint (SHA-256)"
 msgstr "指紋 (SHA-256)"
 
-#: app/src/certificate.rs:119
+#: app/src/certificate.rs:89
+msgid "Names it covers"
+msgstr "涵蓋的名稱"
+
+#: app/src/certificate.rs:93
+msgid "{issuer} (the server signed it itself)"
+msgstr "{issuer}（伺服器自行簽署）"
+
+#: app/src/certificate.rs:99
+msgid "Issued by"
+msgstr "簽發者"
+
+#: app/src/certificate.rs:101
+msgid "Valid"
+msgstr "有效期限"
+
+#: app/src/certificate.rs:103
+msgid "{from} to {to}"
+msgstr "{from}至{to}"
+
+#: app/src/certificate.rs:121
 msgid "Review the server’s certificate to keep syncing"
 msgstr "檢查伺服器的憑證，以繼續同步"
 
-#: app/src/certificate.rs:125
+#: app/src/certificate.rs:127
 msgid "{address} needs you to review its server’s certificate."
 msgstr "{address} 需要您檢查其伺服器的憑證。"
 
@@ -2287,35 +2283,35 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 無法更新郵件資料庫，已保留舊資料庫。"
 
-#: app/src/core.rs:1054 app/src/core.rs:1127 app/src/core.rs:1203
-#: app/src/core.rs:1332 app/src/core.rs:1346 app/src/core.rs:1411
-#: app/src/core.rs:1510 app/src/core.rs:1766
+#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
+#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1412
+#: app/src/core.rs:1511 app/src/core.rs:1767
 msgid "Demo mode cannot add real accounts."
 msgstr "示範模式無法新增真實帳號。"
 
-#: app/src/core.rs:1072 app/src/core.rs:1790 app/src/core.rs:1831
-#: app/src/core.rs:2106
+#: app/src/core.rs:1073 app/src/core.rs:1791 app/src/core.rs:1832
+#: app/src/core.rs:2107
 msgid "Canceled."
 msgstr "已取消。"
 
-#: app/src/core.rs:1685 app/src/core.rs:1711
+#: app/src/core.rs:1686 app/src/core.rs:1712
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此帳號沒有保存行事曆或聯絡人伺服器接受的密碼。"
 
-#: app/src/core.rs:1835
+#: app/src/core.rs:1836
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "請先移除此帳號的共用信箱，再移除用於登入的帳號。"
 
-#: app/src/core.rs:2032 app/src/core.rs:2132
+#: app/src/core.rs:2033 app/src/core.rs:2133
 msgid "The demo cannot switch accounts."
 msgstr "示範模式無法切換帳號。"
 
-#: app/src/core.rs:2086
+#: app/src/core.rs:2087
 msgid "The demo cannot connect a calendar."
 msgstr "示範模式下無法連接行事曆。"
 
-#: app/src/core.rs:2152
+#: app/src/core.rs:2153
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等候瀏覽器五分鐘，停止等候。"
 
@@ -4880,6 +4876,11 @@ msgid ""
 "you check the box."
 msgstr ""
 "Penguin Mail 推測使用這些伺服器。勾選核取方塊後，才會將密碼傳送至伺服器。"
+
+#: app/src/ui/add_account.rs:1205 app/src/ui/add_account.rs:1506
+#: app/src/ui/add_account.rs:1741
+msgid "Server"
+msgstr "伺服器"
 
 #: app/src/ui/add_account.rs:1209
 msgid "Use IMAP Instead"
@@ -14761,22 +14762,22 @@ msgid "{accounts} will get a new label."
 msgid_plural "{accounts} will get new labels."
 msgstr[0] "將為 {accounts} 新增標籤。"
 
-#: sync/src/calendar_copy.rs:1175
+#: sync/src/calendar_copy.rs:1176
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
 msgstr "此帳號的行事曆已移到另一台伺服器，那裡沒有這個活動"
 
-#: sync/src/calendar_copy.rs:1344 sync/src/calendar_copy.rs:1485
-#: sync/src/calendar_copy.rs:1542
+#: sync/src/calendar_copy.rs:1345 sync/src/calendar_copy.rs:1486
+#: sync/src/calendar_copy.rs:1543
 msgid "deleted elsewhere"
 msgstr "已在其他地方刪除"
 
-#: sync/src/calendar_copy.rs:1352
+#: sync/src/calendar_copy.rs:1353
 msgid "the calendar is gone"
 msgstr "行事曆已不存在"
 
-#: sync/src/calendar_copy.rs:2377
+#: sync/src/calendar_copy.rs:2378
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

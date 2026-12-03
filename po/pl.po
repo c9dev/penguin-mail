@@ -2303,74 +2303,70 @@ msgstr ""
 "Twoją pocztę. Zanim go zaakceptujesz, sprawdź odcisk palca u osoby, która "
 "zarządza serwerem."
 
-#: app/src/certificate.rs:43
-msgid "Server"
-msgstr "Serwer"
-
-#: app/src/certificate.rs:46
+#: app/src/certificate.rs:48
 msgid ""
 "No authority your computer trusts issued it, or the server signed it itself."
 msgstr ""
 "Nie wystawił go żaden urząd, któremu ufa Twój komputer, albo serwer podpisał "
 "go sam."
 
-#: app/src/certificate.rs:49 app/src/certificate.rs:65
+#: app/src/certificate.rs:51 app/src/certificate.rs:67
 msgid "It does not cover the name {host}."
 msgstr "Nie obejmuje nazwy {host}."
 
-#: app/src/certificate.rs:52
+#: app/src/certificate.rs:54
 msgid "It has expired."
 msgstr "Wygasł."
 
-#: app/src/certificate.rs:53
+#: app/src/certificate.rs:55
 msgid "It is not valid yet."
 msgstr "Nie jest jeszcze ważny."
 
-#: app/src/certificate.rs:54
+#: app/src/certificate.rs:56
 msgid "Your computer refused it."
 msgstr "Twój komputer go odrzucił."
 
-#: app/src/certificate.rs:70
+#: app/src/certificate.rs:72
 msgid "Why it was refused"
 msgstr "Dlaczego go odrzucono"
 
-#: app/src/certificate.rs:73
-msgid "Names it covers"
-msgstr "Nazwy, które obejmuje"
-
-#: app/src/certificate.rs:77
-msgid "{issuer} (the server signed it itself)"
-msgstr "{issuer} (serwer podpisał go sam)"
-
-#: app/src/certificate.rs:83
-msgid "Issued by"
-msgstr "Wystawca"
-
-#: app/src/certificate.rs:85
-msgid "Valid"
-msgstr "Ważny"
-
-#: app/src/certificate.rs:87
-msgid "{from} to {to}"
-msgstr "{from} do {to}"
-
-#: app/src/certificate.rs:97
+#: app/src/certificate.rs:74
 msgid "Fingerprint you accepted"
 msgstr "Odcisk palca, który zaakceptowano"
 
-#: app/src/certificate.rs:99
+#: app/src/certificate.rs:76
 msgid "Fingerprint now (SHA-256)"
 msgstr "Odcisk palca teraz (SHA-256)"
 
-#: app/src/certificate.rs:105
+#: app/src/certificate.rs:82
 msgid "Fingerprint (SHA-256)"
 msgstr "Odcisk palca (SHA-256)"
 
-#: app/src/certificate.rs:119
+#: app/src/certificate.rs:89
+msgid "Names it covers"
+msgstr "Nazwy, które obejmuje"
+
+#: app/src/certificate.rs:93
+msgid "{issuer} (the server signed it itself)"
+msgstr "{issuer} (serwer podpisał go sam)"
+
+#: app/src/certificate.rs:99
+msgid "Issued by"
+msgstr "Wystawca"
+
+#: app/src/certificate.rs:101
+msgid "Valid"
+msgstr "Ważny"
+
+#: app/src/certificate.rs:103
+msgid "{from} to {to}"
+msgstr "{from} do {to}"
+
+#: app/src/certificate.rs:121
 msgid "Review the server’s certificate to keep syncing"
 msgstr "Sprawdź certyfikat serwera, aby synchronizacja trwała dalej"
 
-#: app/src/certificate.rs:125
+#: app/src/certificate.rs:127
 msgid "{address} needs you to review its server’s certificate."
 msgstr "Konto {address} czeka na sprawdzenie certyfikatu jego serwera."
 
@@ -2467,39 +2463,39 @@ msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr ""
 "Penguin Mail nie mógł zaktualizować magazynu poczty i zachował poprzedni."
 
-#: app/src/core.rs:1054 app/src/core.rs:1127 app/src/core.rs:1203
-#: app/src/core.rs:1332 app/src/core.rs:1346 app/src/core.rs:1411
-#: app/src/core.rs:1510 app/src/core.rs:1766
+#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
+#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1412
+#: app/src/core.rs:1511 app/src/core.rs:1767
 msgid "Demo mode cannot add real accounts."
 msgstr "W trybie demonstracyjnym nie można dodawać prawdziwych kont."
 
-#: app/src/core.rs:1072 app/src/core.rs:1790 app/src/core.rs:1831
-#: app/src/core.rs:2106
+#: app/src/core.rs:1073 app/src/core.rs:1791 app/src/core.rs:1832
+#: app/src/core.rs:2107
 msgid "Canceled."
 msgstr "Anulowano."
 
-#: app/src/core.rs:1685 app/src/core.rs:1711
+#: app/src/core.rs:1686 app/src/core.rs:1712
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "To konto nie przechowuje hasła akceptowanego przez serwer kalendarza lub "
 "kontaktów."
 
-#: app/src/core.rs:1835
+#: app/src/core.rs:1836
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Usuń udostępnione skrzynki tego konta przed usunięciem konta używanego do "
 "logowania."
 
-#: app/src/core.rs:2032 app/src/core.rs:2132
+#: app/src/core.rs:2033 app/src/core.rs:2133
 msgid "The demo cannot switch accounts."
 msgstr "W trybie demonstracyjnym nie można przełączać kont."
 
-#: app/src/core.rs:2086
+#: app/src/core.rs:2087
 msgid "The demo cannot connect a calendar."
 msgstr "W trybie demonstracyjnym nie można połączyć kalendarza."
 
-#: app/src/core.rs:2152
+#: app/src/core.rs:2153
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Przerwano oczekiwanie na przeglądarkę po pięciu minutach."
 
@@ -5208,6 +5204,11 @@ msgid ""
 msgstr ""
 "Penguin Mail odgadł te serwery. Hasło zostanie do nich wysłane dopiero po "
 "zaznaczeniu pola."
+
+#: app/src/ui/add_account.rs:1205 app/src/ui/add_account.rs:1506
+#: app/src/ui/add_account.rs:1741
+msgid "Server"
+msgstr "Serwer"
 
 #: app/src/ui/add_account.rs:1209
 msgid "Use IMAP Instead"
@@ -15588,7 +15589,7 @@ msgstr[0] "{accounts} otrzyma nową etykietę."
 msgstr[1] "{accounts} otrzyma nowe etykiety."
 msgstr[2] "{accounts} otrzyma nowe etykiety."
 
-#: sync/src/calendar_copy.rs:1175
+#: sync/src/calendar_copy.rs:1176
 msgid ""
 "this account's calendars moved to another server, which does not have this "
 "event"
@@ -15596,16 +15597,16 @@ msgstr ""
 "kalendarze tego konta przeniesiono na inny serwer, na którym nie ma tego "
 "wydarzenia"
 
-#: sync/src/calendar_copy.rs:1344 sync/src/calendar_copy.rs:1485
-#: sync/src/calendar_copy.rs:1542
+#: sync/src/calendar_copy.rs:1345 sync/src/calendar_copy.rs:1486
+#: sync/src/calendar_copy.rs:1543
 msgid "deleted elsewhere"
 msgstr "usunięto gdzie indziej"
 
-#: sync/src/calendar_copy.rs:1352
+#: sync/src/calendar_copy.rs:1353
 msgid "the calendar is gone"
 msgstr "kalendarz już nie istnieje"
 
-#: sync/src/calendar_copy.rs:2377
+#: sync/src/calendar_copy.rs:2378
 msgid ""
 "Google Calendar offers out of office and focus time only on some work and "
 "school accounts ({reason})"

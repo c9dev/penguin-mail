@@ -40,7 +40,9 @@ pub fn review(issue: &CertIssue, date: impl Fn(i64) -> String) -> Review {
             ),
         )
     };
-    let mut rows = vec![(gettext("Server"), server, false)];
+    // The body names the server; the rows read, in this order, why the
+    // certificate was refused and which one it is, then what it says.
+    let mut rows = Vec::new();
     let mut why = match &issue.reason {
         Reason::UnknownIssuer => {
             gettext("No authority your computer trusts issued it, or the server signed it itself.")
@@ -68,6 +70,20 @@ pub fn review(issue: &CertIssue, date: impl Fn(i64) -> String) -> Review {
         );
     }
     rows.push((gettext("Why it was refused"), why, false));
+    if let Some(old) = &issue.pinned {
+        rows.push((gettext("Fingerprint you accepted"), grouped(old), true));
+        rows.push((
+            gettext("Fingerprint now (SHA-256)"),
+            grouped(&issue.fingerprint()),
+            true,
+        ));
+    } else {
+        rows.push((
+            gettext("Fingerprint (SHA-256)"),
+            grouped(&issue.fingerprint()),
+            true,
+        ));
+    }
     if let Some(details) = &details {
         if !details.names.is_empty() {
             rows.push((gettext("Names it covers"), details.names.join(", "), false));
@@ -91,20 +107,6 @@ pub fn review(issue: &CertIssue, date: impl Fn(i64) -> String) -> Review {
                 ],
             ),
             false,
-        ));
-    }
-    if let Some(old) = &issue.pinned {
-        rows.push((gettext("Fingerprint you accepted"), grouped(old), true));
-        rows.push((
-            gettext("Fingerprint now (SHA-256)"),
-            grouped(&issue.fingerprint()),
-            true,
-        ));
-    } else {
-        rows.push((
-            gettext("Fingerprint (SHA-256)"),
-            grouped(&issue.fingerprint()),
-            true,
         ));
     }
     Review {
@@ -161,7 +163,7 @@ mod tests {
             Reason::UnknownIssuer,
         );
         let shown = review(&found, |_| "1 Jan 2026".into());
-        assert_eq!(value(&shown, "Server"), Some("mail.mynet.test:993"));
+        assert!(shown.body.starts_with("mail.mynet.test:993 shows"));
         assert_eq!(value(&shown, "Names it covers"), Some("mail.mynet.test"));
         assert!(
             value(&shown, "Issued by")

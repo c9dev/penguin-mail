@@ -41,7 +41,7 @@ fn facts(review: &Review) -> gtk::Widget {
     let scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .propagate_natural_height(true)
-        .max_content_height(320)
+        .max_content_height(420)
         .child(&list)
         .build();
     scroll.upcast()
