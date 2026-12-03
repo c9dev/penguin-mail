@@ -759,6 +759,14 @@ impl Drop for UnreadCounts {
     }
 }
 
+/// Whether Archive is what no other mailbox holds, as on Gmail, which has
+/// no Archive label. Every other server has an Archive folder to list.
+pub(crate) fn archive_is_computed<A: Accounts>(accounts: &A, account_id: AccountId) -> bool {
+    accounts
+        .services(account_id)
+        .is_some_and(|services| services.capabilities().native_search)
+}
+
 /// Reads mailboxes. One instance serves the window and the assistant.
 pub struct Mailboxes<A: Accounts> {
     accounts: Arc<A>,
@@ -1071,16 +1079,17 @@ impl<A: Accounts> Mailboxes<A> {
                     .await
             }
             Mailbox::Folder { account_id, folder } => {
-                let query = SearchQuery::Tree(folder.query());
-                self.remote(
-                    &query,
-                    *account_id,
-                    scope,
-                    view,
-                    base,
-                    Reading { from, stop },
-                )
-                .await
+                let targets = scope.searched(*account_id);
+                let queries = targets
+                    .iter()
+                    .map(|a| {
+                        SearchQuery::Tree(
+                            folder.query_on(archive_is_computed(&*self.accounts, a.id)),
+                        )
+                    })
+                    .collect();
+                self.remote_queries(queries, targets, view, base, Reading { from, stop })
+                    .await
             }
             Mailbox::Search { query, account_id } => {
                 let limit = view.limit.unwrap_or(SEARCH_LIMIT);
@@ -1279,6 +1288,7 @@ impl<A: Accounts> Mailboxes<A> {
             CountMode::InboxesOnly => (false, true),
         };
         let sidebar = sidebar.to_vec();
+        let accounts = Arc::clone(&self.accounts);
         let remote_counts = self.server_counts(&sidebar, refresh);
         let (smart_counts, smart) = self
             .smart_counts(&sidebar, refresh && !light, view.local_now())
@@ -1395,7 +1405,11 @@ impl<A: Accounts> Mailboxes<A> {
                                     .get(&id)
                                     .and_then(|counts| counts.get(&MailSet::Role(role)))
                                     .copied()
-                                    .unwrap_or_else(|| local.get(&id).copied().unwrap_or(0))
+                                    .unwrap_or_else(|| match archive_is_computed(&*accounts, id) {
+                                        true => local.get(&id).copied().unwrap_or(0),
+                                        // The folder's own unread threads.
+                                        false => unread(id, &MailSet::Role(role)),
+                                    })
                             };
                             match account_id {
                                 Some(id) => one(*id),

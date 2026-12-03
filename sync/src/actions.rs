@@ -1140,15 +1140,23 @@ impl<A: Accounts> MailActions<A> {
         targets: &[Target],
     ) -> Result<Vec<Target>, SyncError> {
         let targets = targets.to_vec();
+        let computed: std::collections::HashMap<AccountId, bool> = targets
+            .iter()
+            .map(|t| {
+                let is = crate::mailbox::archive_is_computed(self.accounts.as_ref(), t.account_id);
+                (t.account_id, is)
+            })
+            .collect();
         Ok(self
             .db
             .read(move |c| {
                 let mut gone = Vec::new();
                 for target in targets {
+                    let computed = computed.get(&target.account_id).copied().unwrap_or(true);
                     let held = messages::thread_messages(c, target.account_id, &target.thread_id)?
                         .iter()
                         .filter(|m| target.message_id.as_ref().is_none_or(|id| &m.id == id))
-                        .any(|m| folder.holds(m));
+                        .any(|m| folder.holds_on(m, computed));
                     if !held {
                         gone.push(target);
                     }

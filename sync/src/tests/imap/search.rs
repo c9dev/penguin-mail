@@ -357,6 +357,45 @@ async fn a_folder_the_server_cannot_search_ends_its_listing() {
     assert!(listing.is_ok());
 }
 
+/// A folder account has an Archive folder, so Archive lists that folder
+/// alone. Mail in a folder the person made is not archived mail.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn archive_lists_the_archive_folder_and_not_the_persons_own_folders() {
+    let h = imap_harness().await;
+    h.imap.add_mailbox("Check later", None);
+    h.imap.deliver_flagged(
+        "Archive",
+        &message("kept", "Archived mail", ""),
+        &["\\Seen"],
+        days_ago(1),
+    );
+    h.imap.deliver_flagged(
+        "Check later",
+        &message("later", "Check later mail", ""),
+        &["\\Seen"],
+        days_ago(1),
+    );
+    h.bootstrap().await;
+    h.sync.follow_mailbox("Check later").await.unwrap();
+    let (lists, scope) = listings(&h).await;
+    let archive = Mailbox::Folder {
+        account_id: Some(h.account_id),
+        folder: Folder::Archive,
+    };
+    let view = View {
+        now: crate::now_millis(),
+        ..View::default()
+    };
+
+    let listing = lists
+        .list(&archive, &scope, &view, Loaded::nothing())
+        .await
+        .unwrap();
+
+    let subjects: Vec<_> = listing.rows.iter().map(|r| r.subject.as_str()).collect();
+    assert_eq!(subjects, ["Archived mail"]);
+}
+
 /// An account whose search fails is listed once, with a notice, and not
 /// asked again and again for the rest of the page.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
