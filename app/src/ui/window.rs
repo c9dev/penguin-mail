@@ -2736,24 +2736,6 @@ impl MainWindow {
                 follow.as_ref(),
             );
         });
-        if searchable {
-            let search = gtk::SearchEntry::builder()
-                .placeholder_text(gettext("Search all folders"))
-                .margin_top(6)
-                .margin_start(6)
-                .margin_end(6)
-                .build();
-            crate::ui::name(&search, &gettext("Search all folders"));
-            search.connect_search_changed(move |search| fill(&search.text()));
-            // Enter takes the first folder found.
-            let first = list.clone();
-            search.connect_activate(move |_| {
-                if let Some(row) = first.row_at_index(0) {
-                    row.emit_activate();
-                }
-            });
-            content.append(&search);
-        }
         let scroller = gtk::ScrolledWindow::builder()
             .child(&list)
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -2761,7 +2743,21 @@ impl MainWindow {
             .max_content_height(360)
             .min_content_width(220)
             .build();
+        let placeholder = match searchable {
+            true => gettext("Search all folders"),
+            false => filing.find(),
+        };
+        let (search, none) = organize::picker_search(
+            &placeholder,
+            &filing.no_match(),
+            &popover,
+            &list,
+            &scroller,
+            fill,
+        );
+        content.append(&search);
         content.append(&scroller);
+        content.append(&none);
         content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         content.append(&create);
         popover.set_child(Some(&content));
