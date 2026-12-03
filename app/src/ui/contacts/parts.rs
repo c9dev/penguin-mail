@@ -283,6 +283,8 @@ pub fn button(text: &str, classes: &[&str]) -> gtk::Button {
 /// The window's own buttons (close, and whatever else the desktop adds),
 /// for the end of a head that reaches the window's right edge. Contacts
 /// has no header bar to carry them.
+// shortcut: only the end side; a desktop that puts buttons at the start
+// shows none in Contacts. Add start-side controls if someone reports it.
 pub fn window_controls() -> gtk::WindowControls {
     gtk::WindowControls::builder()
         .side(gtk::PackType::End)
