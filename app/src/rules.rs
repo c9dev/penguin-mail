@@ -45,10 +45,36 @@ pub fn offers_never_spam(filing: Filing) -> bool {
     filing == Filing::Labels
 }
 
+/// A message row keeps its own identity; a conversation uses its newest message.
+pub fn source_message<'a>(
+    messages: &'a [mailrs_domain::MessageMeta],
+    id: Option<&str>,
+) -> Option<&'a mailrs_domain::MessageMeta> {
+    match id {
+        Some(id) => messages.iter().find(|m| m.id == id),
+        None => messages
+            .iter()
+            .max_by(|a, b| (a.date, &a.id).cmp(&(b.date, &b.id))),
+    }
+}
+
+/// Recipient addresses from the chosen message, without duplicate choices.
+pub fn recipient_choices(message: &mailrs_domain::MessageMeta) -> Vec<String> {
+    let mut choices: Vec<String> = Vec::new();
+    for address in message.to.iter().chain(&message.cc) {
+        let email = address.email.trim();
+        if !email.is_empty() && !choices.iter().any(|a| a.eq_ignore_ascii_case(email)) {
+            choices.push(email.to_string());
+        }
+    }
+    choices
+}
+
 /// What the rule form collects.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RuleForm {
     pub from: String,
+    pub sender_domain: Option<mailrs_domain::SenderDomain>,
     pub to: String,
     pub subject: String,
     pub has_words: String,
@@ -67,6 +93,7 @@ pub struct RuleForm {
 /// them, and an edit carries them over as they were.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Unshown {
+    from: Option<String>,
     exclude_chats: bool,
     size: Option<u64>,
     size_comparison: Option<String>,
@@ -84,6 +111,9 @@ impl Unshown {
     /// `filter` with these parts put back. A set the form already adds
     /// or removes stays listed once.
     fn put_back(&self, mut filter: Filter) -> Filter {
+        if filter.criteria.from.is_none() {
+            filter.criteria.from = self.from.clone();
+        }
         filter.criteria.exclude_chats = self.exclude_chats;
         filter.criteria.size = self.size;
         filter.criteria.size_comparison = self.size_comparison.clone();
@@ -115,6 +145,7 @@ impl RuleForm {
         });
         let form = RuleForm {
             from: text(&criteria.from),
+            sender_domain: criteria.sender_domain.clone(),
             to: text(&criteria.to),
             subject: text(&criteria.subject),
             has_words: text(&criteria.query),
@@ -139,6 +170,7 @@ impl RuleForm {
             )
         };
         let unshown = Unshown {
+            from: criteria.sender_domain.as_ref().and(criteria.from.clone()),
             exclude_chats: criteria.exclude_chats,
             size: criteria.size,
             size_comparison: criteria.size_comparison.clone(),
@@ -163,6 +195,11 @@ impl RuleForm {
     /// counts, though the form shows no field for it.
     pub fn filter_keeping(&self, unshown: &Unshown) -> Result<Filter, &'static str> {
         let filter = unshown.put_back(self.built());
+        if self.sender_domain.as_ref().is_some_and(|d| {
+            mailrs_domain::SenderDomain::parse(&d.domain, d.include_subdomains).is_none()
+        }) {
+            return Err("Enter a domain such as example.com, without @ or wildcards");
+        }
         if filter.criteria == FilterCriteria::default() {
             return Err("Say which mail the rule is for");
         }
@@ -177,6 +214,7 @@ impl RuleForm {
         let field = |text: &str| Some(text.trim().to_string()).filter(|t| !t.is_empty());
         let criteria = FilterCriteria {
             from: field(&self.from),
+            sender_domain: self.sender_domain.clone(),
             to: field(&self.to),
             subject: field(&self.subject),
             query: field(&self.has_words),
@@ -215,6 +253,16 @@ impl RuleForm {
 /// "From ann@example.com, subject has “invoice”".
 pub fn describe_criteria(criteria: &FilterCriteria) -> String {
     let mut parts = Vec::new();
+    if let Some(domain) = &criteria.sender_domain {
+        parts.push(fill(
+            &if domain.include_subdomains {
+                gettext("From {domain} and its subdomains")
+            } else {
+                gettext("From domain {domain}")
+            },
+            &[("domain", &domain.domain)],
+        ));
+    }
     if let Some(from) = &criteria.from {
         parts.push(fill(&gettext("From {address}"), &[("address", from)]));
     }
@@ -321,6 +369,76 @@ fn lower_first(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_rule_keeps_its_domain_when_reopened() {
+        let form = RuleForm {
+            sender_domain: mailrs_domain::SenderDomain::parse("allegro.cz", true),
+            mark_read: true,
+            ..Default::default()
+        };
+        let rule = form.filter().unwrap();
+        let (again, hidden) = RuleForm::read(&rule, |_| false);
+        assert!(hidden.is_empty());
+        assert_eq!(again, form);
+        assert_eq!(again.filter().unwrap(), rule);
+        let mut combined = rule.clone();
+        combined.criteria.from = Some("orders@".into());
+        let (mut again, hidden) = RuleForm::read(&combined, |_| false);
+        assert!(!hidden.is_empty());
+        again.from.clear();
+        assert_eq!(again.filter_keeping(&hidden).unwrap(), combined);
+    }
+
+    #[test]
+    fn a_rule_uses_the_chosen_message_and_deduplicates_its_recipients() {
+        use mailrs_domain::{Address, MessageMeta};
+        let first = MessageMeta {
+            id: "first".into(),
+            date: 1,
+            subject: "First order".into(),
+            account_id: 1,
+            thread_id: "thread".into(),
+            rfc822_msgid: None,
+            from: None,
+            to: Vec::new(),
+            cc: Vec::new(),
+            snippet: String::new(),
+            size: 0,
+            has_attachments: false,
+            held: Default::default(),
+            roles: Vec::new(),
+            list_unsubscribe: None,
+            one_click: false,
+        };
+        let last = MessageMeta {
+            id: "last".into(),
+            date: 2,
+            to: vec![Address {
+                name: None,
+                email: "alias@example.com".into(),
+            }],
+            cc: vec![
+                Address {
+                    name: None,
+                    email: "ALIAS@example.com".into(),
+                },
+                Address {
+                    name: None,
+                    email: "other@example.com".into(),
+                },
+            ],
+            ..first.clone()
+        };
+        let messages = [last.clone(), first.clone()];
+        assert_eq!(source_message(&messages, Some("first")), Some(&first));
+        assert_eq!(source_message(&messages, None), Some(&last));
+        assert!(source_message(&messages, Some("gone")).is_none());
+        assert_eq!(
+            recipient_choices(&last),
+            ["alias@example.com", "other@example.com"]
+        );
+    }
 
     #[test]
     fn the_rules_say_where_they_run() {

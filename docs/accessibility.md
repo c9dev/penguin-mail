@@ -349,3 +349,10 @@ says.
 Phone and SMS actions open the system's `tel:` and `sms:` handlers. On Linux,
 KDE Connect can provide these handlers and let the person choose a paired phone.
 Penguin Mail does not place a call or send an SMS by itself.
+
+Create Rule from This Message is available in the message list menu and a
+message's own menu. The rule editor names the source message. Match Sender
+chooses no sender, sender text or a domain on accounts that support it;
+Include Subdomains controls child domains. Use Recipient from Message offers
+To and Cc addresses, and Use This Subject enables the editable Subject Contains
+field. Has an Attachment starts off. All selected conditions must match.
