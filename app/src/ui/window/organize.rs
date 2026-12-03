@@ -1,6 +1,7 @@
 //! Moving mail by drag and drop, and creating, renaming, and deleting labels.
 
 use std::collections::{HashMap, HashSet};
+use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -309,13 +310,22 @@ impl MainWindow {
             crate::ui::name(&row, &super::label_row_name(name, false));
             list.append(&row);
         }
+        let names = Rc::new(names);
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
+        let picked = Rc::clone(&names);
         list.connect_row_activated(move |_, row| {
-            let (Some(win), Some(name)) = (weak.upgrade(), names.get(row.index() as usize)) else {
+            let (Some(win), Some(name)) = (weak.upgrade(), picked.get(row.index() as usize)) else {
                 return;
             };
             pop.popdown();
             win.label_by_name(name.clone());
+        });
+        let query = Rc::new(RefCell::new(String::new()));
+        let shown = Rc::clone(&query);
+        list.set_filter_func(move |row| {
+            names
+                .get(row.index() as usize)
+                .is_some_and(|name| name_matches(name, &shown.borrow()))
         });
         let scroller = gtk::ScrolledWindow::builder()
             .child(&list)
@@ -324,7 +334,26 @@ impl MainWindow {
             .max_content_height(360)
             .min_content_width(220)
             .build();
-        Some(scroller.upcast())
+        let filing = Filing::Labels;
+        let (search, none) = picker_search(
+            &filing.find(),
+            &filing.no_match(),
+            popover,
+            &list,
+            &scroller,
+            {
+                let list = list.clone();
+                move |text| {
+                    *query.borrow_mut() = text.to_string();
+                    list.invalidate_filter();
+                }
+            },
+        );
+        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        content.append(&search);
+        content.append(&scroller);
+        content.append(&none);
+        Some(content.upcast())
     }
 
     /// Adds the label called `name` to the targets. An account without a
@@ -395,7 +424,7 @@ fn focus_at_end(entry: &gtk::Entry) {
     });
 }
 
-fn focus_when_shown(entry: &gtk::Entry) {
+fn focus_when_shown(entry: &(impl IsA<gtk::Widget> + Clone + 'static)) {
     entry.connect_map(|entry| {
         let entry = entry.clone();
         glib::idle_add_local_once(move || {
@@ -427,13 +456,127 @@ pub(super) fn picked<'a>(
         .collect()
 }
 
+/// The row to move to from `from` in a picker, `down` or up, skipping rows
+/// that cannot take a pick (`usable` is false). With no row chosen yet the
+/// first usable one comes first. `None` leaves the choice where it is.
+fn step_row(usable: &[bool], from: Option<usize>, down: bool) -> Option<usize> {
+    match (from, down) {
+        (None, _) => usable.iter().position(|u| *u),
+        (Some(i), true) => (i + 1..usable.len()).find(|&n| usable[n]),
+        (Some(i), false) => usable[..i.min(usable.len())].iter().rposition(|u| *u),
+    }
+}
+
+/// Whether a label called `name` answers a typed `query`: any part of the
+/// name, in any case, so a nested label is found by its parent too.
+pub(super) fn name_matches(name: &str, query: &str) -> bool {
+    name.to_lowercase().contains(&query.trim().to_lowercase())
+}
+
+/// The type-to-narrow entry of a label or folder picker, and the line shown
+/// when nothing matches. Typing runs `refilter`, which narrows `list`; the
+/// highlight then goes to the first row that can take a pick. Up and Down
+/// move it, Enter applies it as a click would, Escape closes `popover`.
+pub(super) fn picker_search(
+    placeholder: &str,
+    none: &str,
+    popover: &gtk::Popover,
+    list: &gtk::ListBox,
+    scroller: &gtk::ScrolledWindow,
+    refilter: impl Fn(&str) + 'static,
+) -> (gtk::SearchEntry, gtk::Label) {
+    list.set_selection_mode(gtk::SelectionMode::Single);
+    let search = gtk::SearchEntry::builder()
+        .placeholder_text(placeholder)
+        .margin_top(6)
+        .margin_bottom(2)
+        .margin_start(6)
+        .margin_end(6)
+        .build();
+    crate::ui::name(&search, placeholder);
+    let message = gtk::Label::builder()
+        .label(none)
+        .wrap(true)
+        .max_width_chars(28)
+        .margin_top(12)
+        .margin_bottom(12)
+        .margin_start(12)
+        .margin_end(12)
+        .visible(false)
+        .build();
+    let rows = {
+        let list = list.clone();
+        move || -> Vec<gtk::ListBoxRow> { (0..).map_while(|n| list.row_at_index(n)).collect() }
+    };
+    let usable = |rows: &[gtk::ListBoxRow]| -> Vec<bool> {
+        rows.iter()
+            .map(|r| r.is_sensitive() && r.is_child_visible())
+            .collect()
+    };
+    let settle = {
+        let (list, message, rows) = (list.clone(), message.clone(), rows.clone());
+        let scroller = scroller.clone();
+        move || {
+            let rows = rows();
+            let any = rows.iter().any(|r| r.is_child_visible());
+            message.set_visible(!any);
+            scroller.set_visible(any);
+            match step_row(&usable(&rows), None, true) {
+                Some(n) => list.select_row(Some(&rows[n])),
+                None => list.unselect_all(),
+            }
+        }
+    };
+    settle();
+    search.connect_search_changed(move |search| {
+        refilter(&search.text());
+        settle();
+    });
+    let pop = popover.clone();
+    search.connect_stop_search(move |_| pop.popdown());
+    let chosen = list.clone();
+    search.connect_activate(move |_| {
+        if let Some(row) = chosen.selected_row() {
+            row.emit_activate();
+        }
+    });
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let (list, adjustment) = (list.clone(), scroller.vadjustment());
+    keys.connect_key_pressed(move |_, key, _, _| {
+        let down = match key {
+            gtk::gdk::Key::Down => true,
+            gtk::gdk::Key::Up => false,
+            _ => return glib::Propagation::Proceed,
+        };
+        let rows = rows();
+        let current = list.selected_row().map(|r| r.index() as usize);
+        if let Some(n) = step_row(&usable(&rows), current, down) {
+            list.select_row(Some(&rows[n]));
+            // The entry keeps focus, so the list does not scroll by itself.
+            if let Some(b) = rows[n].compute_bounds(&list) {
+                let (top, bottom) = (f64::from(b.y()), f64::from(b.y() + b.height()));
+                if top < adjustment.value() {
+                    adjustment.set_value(top);
+                } else if bottom > adjustment.value() + adjustment.page_size() {
+                    adjustment.set_value(bottom - adjustment.page_size());
+                }
+            }
+        }
+        glib::Propagation::Stop
+    });
+    search.add_controller(keys);
+    focus_when_shown(&search);
+    (search, message)
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
 
     use mailrs_domain::{Label, LabelKind};
 
-    use super::picked;
+    use super::{name_matches, picked, step_row};
 
     fn label(id: &str) -> Label {
         Label {
@@ -466,5 +609,32 @@ mod tests {
             picked(&labels, &BTreeSet::new(), "archive").len(),
             super::MOST_FOUND
         );
+    }
+
+    #[test]
+    fn a_query_matches_anywhere_in_a_name_in_any_case() {
+        assert!(name_matches("Work/Tax 2025", "tax"));
+        assert!(name_matches("Work/Tax 2025", " WORK/t"));
+        assert!(name_matches("Receipts", ""));
+        assert!(!name_matches("Receipts", "work"));
+    }
+
+    #[test]
+    fn a_nested_folder_is_found_by_its_parent_name() {
+        let labels = [label("Work/Tax"), label("Home"), label("Workshop")];
+        let found = picked(&labels, &BTreeSet::new(), "work");
+        let ids: Vec<_> = found.iter().map(|l| l.id.as_str()).collect();
+        assert_eq!(ids, ["Work/Tax", "Workshop"]);
+    }
+
+    #[test]
+    fn the_highlight_starts_on_the_first_usable_row_and_skips_the_rest() {
+        let usable = [false, true, false, true];
+        assert_eq!(step_row(&usable, None, true), Some(1));
+        assert_eq!(step_row(&usable, Some(1), true), Some(3));
+        assert_eq!(step_row(&usable, Some(3), true), None);
+        assert_eq!(step_row(&usable, Some(3), false), Some(1));
+        assert_eq!(step_row(&usable, Some(1), false), None);
+        assert_eq!(step_row(&[false], None, true), None);
     }
 }
