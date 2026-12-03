@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use mailrs_domain::mailbox::keyword::{FLAGGED, MUTED};
 use mailrs_domain::security::Security;
 use mailrs_domain::{
-    AccountId, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy, ThreadSummary,
+    AccountId, Address, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy, ThreadSummary,
 };
 
 use rusqlite::types::Value;
@@ -1054,7 +1054,15 @@ const COLUMNS: &str = "t.account_id, t.id, t.last_message_at, t.subject, t.snipp
                        (SELECT sm.protection FROM messages sm WHERE sm.account_id = t.account_id \
                         AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1), \
                        (SELECT sm.security FROM messages sm WHERE sm.account_id = t.account_id \
-                        AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1)";
+                        AND sm.thread_id = t.id AND sm.date = t.last_message_at LIMIT 1), \
+                       (SELECT sm.to_addrs FROM messages sm WHERE sm.account_id = t.account_id \
+                        AND sm.thread_id = t.id AND sm.date = t.last_message_at \
+                        AND (EXISTS (SELECT 1 FROM message_mailboxes sf CROSS JOIN mailboxes sb \
+                                     ON sb.key = sf.mailbox WHERE sf.account_id = sm.account_id \
+                                     AND sf.message_id = sm.id AND sb.role = 'sent') \
+                             OR lower(sm.from_addr) = (SELECT lower(email) FROM accounts \
+                                                       WHERE id = t.account_id)) \
+                        ORDER BY sm.id DESC LIMIT 1)";
 
 fn flag_color(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<FlagColor>> {
     Ok(row
@@ -1088,8 +1096,20 @@ fn to_summary(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
         security: security(row, 17)?,
         scheduled: false,
         held: false,
-        recipient: None,
+        recipient: first_recipient(row, 18)?,
     })
+}
+
+/// The first person the newest message went to, read from the `to_addrs`
+/// the list query hands over only for a message the account sent. The row
+/// shows them in place of the account's own name. Unreadable JSON leaves
+/// the row as it was: this is a label, not data worth failing a list for.
+fn first_recipient(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Box<Address>>> {
+    Ok(row
+        .get::<_, Option<String>>(index)?
+        .and_then(|json| serde_json::from_str::<Vec<Address>>(&json).ok())
+        .and_then(|to| to.into_iter().find(|a| !a.email.is_empty()))
+        .map(Box::new))
 }
 
 fn security(row: &Row<'_>, index: usize) -> rusqlite::Result<Option<Security>> {
@@ -1284,7 +1304,12 @@ const MESSAGE_COLUMNS: &str = "m.account_id, m.thread_id, m.id, m.date, m.subjec
      (SELECT substr(MAX(printf('%020d', b.version_at) || b.brief), 21) \
       FROM booking_messages x CROSS JOIN bookings b ON b.id = x.booking_id \
       WHERE x.account_id = m.account_id AND x.message_id = m.id AND b.hidden = 0), \
-     m.security";
+     m.security, \
+     CASE WHEN EXISTS (SELECT 1 FROM message_mailboxes sf CROSS JOIN mailboxes sb \
+                       ON sb.key = sf.mailbox WHERE sf.account_id = m.account_id \
+                       AND sf.message_id = m.id AND sb.role = 'sent') \
+          OR lower(m.from_addr) = (SELECT lower(email) FROM accounts WHERE id = m.account_id) \
+     THEN m.to_addrs END";
 
 fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
     Ok(ThreadSummary {
@@ -1312,7 +1337,7 @@ fn to_message_row(row: &Row<'_>) -> rusqlite::Result<ThreadSummary> {
             .and_then(crate::bookings::brief_of),
         scheduled: false,
         held: false,
-        recipient: None,
+        recipient: first_recipient(row, 17)?,
     })
 }
 
@@ -1969,6 +1994,49 @@ mod walk_tests {
                 "{plan:?}"
             );
         }
+    }
+
+    /// A row whose newest message the account sent names who it went to:
+    /// by the account's address or by any address the Sent folder holds
+    /// (an alias), and a reply to a conversation shows the other party.
+    #[test]
+    fn a_row_whose_newest_message_was_sent_names_its_recipient() {
+        let (conn, a, _) = mailbox();
+        let ana = Address {
+            name: Some("Ana Lima".into()),
+            email: "ana@example.com".into(),
+        };
+        let put = |id: &str, thread: &str, date: i64, from: &str, labels: &[&str]| {
+            let mut meta = message(a, id, thread, date, labels);
+            meta.from = Some(Address {
+                name: None,
+                email: from.into(),
+            });
+            meta.to = vec![ana.clone()];
+            let change = messages::Change::Upsert {
+                meta: Box::new(meta),
+                generation: 1,
+            };
+            messages::apply(&conn, a, &[change]).unwrap();
+        };
+        put("x1", "sent-alias", 9000, "alias@example.com", &["SENT"]);
+        put("x2", "replied", 9000, "ana@example.com", &["INBOX"]);
+        put("x3", "replied", 9001, "a@example.com", &["SENT"]);
+        put("x4", "received", 9000, "ana@example.com", &["INBOX"]);
+        let to = |thread: &str| {
+            get_thread(&conn, a, thread)
+                .unwrap()
+                .unwrap()
+                .recipient
+                .map(|r| r.email)
+        };
+        assert_eq!(to("sent-alias").as_deref(), Some("ana@example.com"));
+        assert_eq!(to("replied").as_deref(), Some("ana@example.com"));
+        assert_eq!(to("received"), None);
+        let filter = ThreadFilter::account(a, set("SENT")).with_threads(vec!["replied".into()]);
+        let rows = list_messages(&conn, &filter, 0, 10).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].recipient.as_deref(), Some(&ana));
     }
 
     /// The mark on each row looks its invitations up by message. Through

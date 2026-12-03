@@ -644,10 +644,11 @@ impl ThreadRow {
         } else {
             thread.from.as_str().into()
         };
-        get(&imp.from).set_markup(&sender_markup(&name, &thread.from_email));
+        // The address beside the name is the shown person's, not the sender's.
+        let email = person(thread).1;
+        get(&imp.from).set_markup(&sender_markup(&name, email));
         get(&imp.from_name).set_text(&name);
-        imp.floor
-            .replace(address_floor_markup(&name, &thread.from_email));
+        imp.floor.replace(address_floor_markup(&name, email));
         let date = get(&imp.date);
         // A Send Later row's preview says when it goes.
         date.set_visible(!thread.scheduled);

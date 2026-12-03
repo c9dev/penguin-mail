@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.
 - In Contacts, moving the pointer over a person no longer opens them; a click does. Contacts now has the window's close, minimize and maximize buttons, and on a narrow window a button that opens the sidebar, and the person page fits a phone-width window.
 
 ## 1.1.0 (2026-12-02)
