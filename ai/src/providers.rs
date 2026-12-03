@@ -186,12 +186,15 @@ impl State {
     }
 
     /// Reasoning on an OpenAI-compatible server follows its default when
-    /// allowed, and asks to skip it otherwise. Claude Code has its own settings.
+    /// allowed, and asks to skip it otherwise. Claude Code follows its own
+    /// settings when allowed and skips thinking otherwise. The other coding
+    /// tools have their own settings.
     pub(crate) fn set_thinking(&mut self, on: bool) {
         match self {
             State::Anthropic(chat) => chat.think = on,
             State::OpenAi(chat) => chat.think = on,
-            State::ClaudeCode(_) | State::Cli(_) | State::Responses(_) => {}
+            State::ClaudeCode(chat) => chat.think = on,
+            State::Cli(_) | State::Responses(_) => {}
         }
     }
 

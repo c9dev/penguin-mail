@@ -190,7 +190,7 @@ impl Conversation {
     }
 
     /// Changes the next turn's reasoning preference without clearing history.
-    /// Claude Code follows its own settings; other providers may only reduce it.
+    /// Claude Code follows its own settings when on; other providers may only reduce it.
     pub fn set_thinking(&mut self, on: bool) {
         self.thinking = on;
         self.inner.set_thinking(on);
