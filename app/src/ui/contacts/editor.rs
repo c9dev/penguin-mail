@@ -600,6 +600,7 @@ impl Contacts {
         phead.append(&cancel);
         phead.append(&unsaved);
         phead.append(&save);
+        phead.append(&parts::window_controls());
         self.pane.append(&phead);
         self.pane.append(&error);
 
