@@ -12045,7 +12045,7 @@ msgstr "{sender}, {subject}, {snippet}"
 msgid "Unknown sender"
 msgstr "Mittente sconosciuto"
 
-#: app/src/ui/thread_row.rs:758
+#: app/src/ui/thread_row.rs:759
 msgid "On the server, {lines}"
 msgstr "Sul server, {lines}"
 
@@ -15534,85 +15534,85 @@ msgstr "Cambia i filtri o carica altri messaggi, se ce ne sono."
 msgid "This smart mailbox has no conditions"
 msgstr "Questa casella smart non ha condizioni"
 
-#: sync/src/mailbox.rs:1727
+#: sync/src/mailbox.rs:1729
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr ""
 "I risultati di {account} provengono solo dalla posta su questo computer"
 
-#: sync/src/mailbox.rs:1935
+#: sync/src/mailbox.rs:1937
 msgid "Returns {when}"
 msgstr "Ritorna {when}"
 
-#: sync/src/mailbox.rs:1978 sync/src/mailbox.rs:2081
+#: sync/src/mailbox.rs:1980 sync/src/mailbox.rs:2083
 msgid "No recipients"
 msgstr "Nessun destinatario"
 
-#: sync/src/mailbox.rs:1981 sync/src/mailbox.rs:2084
+#: sync/src/mailbox.rs:1983 sync/src/mailbox.rs:2086 sync/src/mailbox.rs:2221
 msgid "To {recipients}"
 msgstr "A {recipients}"
 
-#: sync/src/mailbox.rs:2024
+#: sync/src/mailbox.rs:2026
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} da leggere · {category}"
 msgstr[1] "{count} da leggere · {category}"
 
-#: sync/src/mailbox.rs:2029
+#: sync/src/mailbox.rs:2031
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} da leggere"
 msgstr[1] "{count} da leggere"
 
-#: sync/src/mailbox.rs:2036
+#: sync/src/mailbox.rs:2038
 msgid "Sent yesterday, no reply yet"
 msgstr "Inviato ieri, nessuna risposta ancora"
 
-#: sync/src/mailbox.rs:2038
+#: sync/src/mailbox.rs:2040
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Inviato {days} giorno fa, nessuna risposta ancora"
 msgstr[1] "Inviato {days} giorni fa, nessuna risposta ancora"
 
-#: sync/src/mailbox.rs:2122
+#: sync/src/mailbox.rs:2124
 msgid "The server has not sent this message yet."
 msgstr "Il server non ha ancora inviato questo messaggio."
 
-#: sync/src/mailbox.rs:2123
+#: sync/src/mailbox.rs:2125
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr ""
 "Penguin Mail non ha confermato che il server abbia accettato questo "
 "messaggio."
 
-#: sync/src/mailbox.rs:2133
+#: sync/src/mailbox.rs:2135
 msgid "Sends {when}."
 msgstr "Invio {when}."
 
-#: sync/src/mailbox.rs:2134
+#: sync/src/mailbox.rs:2136
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Il server lo invia anche se Penguin Mail è chiuso."
 
-#: sync/src/mailbox.rs:2136
+#: sync/src/mailbox.rs:2138
 msgid "Sends {when}"
 msgstr "Invio {when}"
 
-#: sync/src/mailbox.rs:2143
+#: sync/src/mailbox.rs:2145
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 "Controlla Posta inviata. Penguin Mail non ha potuto confermare l'invio."
 
-#: sync/src/mailbox.rs:2146
+#: sync/src/mailbox.rs:2148
 msgid "Canceled in another app."
 msgstr "Annullato in un'altra app."
 
-#: sync/src/mailbox.rs:2148
+#: sync/src/mailbox.rs:2150
 msgid "Not sent"
 msgstr "Non inviato"
 
-#: sync/src/mailbox.rs:2155
+#: sync/src/mailbox.rs:2157
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Nuovo tentativo {when}"
 
-#: sync/src/mailbox.rs:2162
+#: sync/src/mailbox.rs:2164
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail ha smesso di riprovare"
 

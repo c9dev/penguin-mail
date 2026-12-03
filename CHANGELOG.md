@@ -11,6 +11,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.
 - Penguin Mail asks calendar and contact servers for each event and contact by its path, as other mail apps do, for iCloud calendars that listed no events and an iCloud address book that failed to load.
 - On an IMAP, JMAP or Microsoft account, Archive lists the Archive folder and no longer every message in a folder you made. Its unread count follows.
 - The Flatpak syncs again on Ubuntu 24.04, Linux Mint 22 and other systems with an older Flatpak D-Bus proxy. Since 1.1.0 it could not reach the keyring there, so no account synced.
