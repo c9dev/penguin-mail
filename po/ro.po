@@ -2717,14 +2717,14 @@ msgid "Report a Problem"
 msgstr "Raportează o problemă"
 
 #: app/src/notify.rs:65 app/src/ui/conversation.rs:634
-#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1316
+#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1325
 #: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:133 app/src/ui/window/shortcuts.rs:496
 msgid "Archive"
 msgstr "Arhivează"
 
 #: app/src/notify.rs:66 app/src/ui/conversation.rs:635
-#: app/src/ui/conversation.rs:1360 app/src/ui/preferences.rs:196
+#: app/src/ui/conversation.rs:1369 app/src/ui/preferences.rs:196
 #: app/src/ui/rules.rs:571 app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "Marchează ca citit"
@@ -7148,7 +7148,7 @@ msgstr ""
 "Va dispărea din lista de calendare din Google Calendar pe toate "
 "dispozitivele. Vă puteți abona din nou mai târziu."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2389
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2398
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Dezabonare"
@@ -7816,7 +7816,7 @@ msgstr "Criptează"
 msgid "Request Read Receipt"
 msgstr "Cere confirmare de citire"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2054
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2063
 msgid "Choose a Time…"
 msgstr "Alegeți o oră…"
 
@@ -9215,18 +9215,18 @@ msgstr ""
 msgid "Load Images"
 msgstr "Încarcă imaginile"
 
-#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1367
+#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1376
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "Marchează cu steguleț"
 
 #: app/src/ui/conversation.rs:637 app/src/ui/conversation.rs:802
-#: app/src/ui/conversation.rs:1133 app/src/ui/conversation.rs:1372
+#: app/src/ui/conversation.rs:1142 app/src/ui/conversation.rs:1381
 msgid "Mute"
 msgstr "Ignoră"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:793
-#: app/src/ui/conversation.rs:1304 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:1313 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:134 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Mută în Coșul de gunoi"
@@ -9243,11 +9243,11 @@ msgstr "Acțiunile și scurtăturile se aplică tuturor. Esc golește selecția.
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Arhivează (E sau Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1287
+#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1296
 msgid "Move to Trash (Delete)"
 msgstr "Mută în Coșul de gunoi (Delete)"
 
-#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1297
+#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1306
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Spam (Ctrl+Shift+J)"
 
@@ -9256,7 +9256,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Marchează ca necitit (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:727 app/src/ui/conversation.rs:731
-#: app/src/ui/conversation.rs:2100
+#: app/src/ui/conversation.rs:2109
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Marchează cu steguleț (Ctrl+Shift+L)"
 
@@ -9319,7 +9319,7 @@ msgstr "Deschide în fereastră nouă"
 msgid "Create Rule from This Message…"
 msgstr ""
 
-#: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1100
+#: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
 msgstr "Adaugă expeditorul la contactele VIP"
 
@@ -9329,7 +9329,7 @@ msgstr "Adaugă expeditorul la contactele VIP"
 msgid "Block Sender…"
 msgstr "Blochează expeditorul…"
 
-#: app/src/ui/conversation.rs:847 app/src/ui/conversation.rs:1120
+#: app/src/ui/conversation.rs:847 app/src/ui/conversation.rs:1129
 msgid "Categorize Sender"
 msgstr "Clasifică expeditorul"
 
@@ -9338,82 +9338,82 @@ msgstr "Clasifică expeditorul"
 msgid "Tags"
 msgstr "Etichete"
 
-#: app/src/ui/conversation.rs:1098
+#: app/src/ui/conversation.rs:1107
 msgid "Remove Sender from VIPs"
 msgstr "Elimină expeditorul din contactele VIP"
 
-#: app/src/ui/conversation.rs:1131 app/src/ui/conversation.rs:1370
+#: app/src/ui/conversation.rs:1140 app/src/ui/conversation.rs:1379
 msgid "Unmute"
 msgstr "Nu mai ignora"
 
-#: app/src/ui/conversation.rs:1286
+#: app/src/ui/conversation.rs:1295
 msgid "Delete Forever (Delete)"
 msgstr "Șterge definitiv (Delete)"
 
-#: app/src/ui/conversation.rs:1295
+#: app/src/ui/conversation.rs:1304
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Nu este spam (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1303 app/src/ui/window/message_menu.rs:135
+#: app/src/ui/conversation.rs:1312 app/src/ui/window/message_menu.rs:135
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "Șterge definitiv"
 
-#: app/src/ui/conversation.rs:1308
+#: app/src/ui/conversation.rs:1317
 msgid "Not Junk"
 msgstr "Nu este spam"
 
-#: app/src/ui/conversation.rs:1362 app/src/ui/window/message_menu.rs:137
+#: app/src/ui/conversation.rs:1371 app/src/ui/window/message_menu.rs:137
 msgid "Mark as Unread"
 msgstr "Marchează ca necitit"
 
-#: app/src/ui/conversation.rs:1365 app/src/ui/window/message_menu.rs:139
+#: app/src/ui/conversation.rs:1374 app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "Elimină stegulețul"
 
-#: app/src/ui/conversation.rs:1381
+#: app/src/ui/conversation.rs:1390
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "{count} conversație selectată"
 msgstr[1] "{count} conversații selectate"
 msgstr[2] "{count} de conversații selectate"
 
-#: app/src/ui/conversation.rs:1387
+#: app/src/ui/conversation.rs:1396
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} mesaj selectat"
 msgstr[1] "{count} mesaje selectate"
 msgstr[2] "{count} de mesaje selectate"
 
-#: app/src/ui/conversation.rs:2099
+#: app/src/ui/conversation.rs:2108
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Elimină stegulețul (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2112
+#: app/src/ui/conversation.rs:2121
 msgid "Mark as Read (U)"
 msgstr "Marchează ca citit (U)"
 
-#: app/src/ui/conversation.rs:2113
+#: app/src/ui/conversation.rs:2122
 msgid "Mark as Unread (U)"
 msgstr "Marchează ca necitit (U)"
 
-#: app/src/ui/conversation.rs:2384
+#: app/src/ui/conversation.rs:2393
 msgid "This message is from a mailing list"
 msgstr "Acest mesaj provine de la o listă de discuții"
 
-#: app/src/ui/conversation.rs:2394
+#: app/src/ui/conversation.rs:2403
 msgid "Hide for This Sender"
 msgstr "Ascunde pentru acest expeditor"
 
-#: app/src/ui/conversation.rs:2400
+#: app/src/ui/conversation.rs:2409
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Ascunde notificarea listei de discuții pentru acest expeditor"
 
-#: app/src/ui/conversation.rs:2462
+#: app/src/ui/conversation.rs:2471
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2479 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2488 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Elimină stegulețul"
 

@@ -2705,14 +2705,14 @@ msgid "Report a Problem"
 msgstr "Повідомити про проблему"
 
 #: app/src/notify.rs:65 app/src/ui/conversation.rs:634
-#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1316
+#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1325
 #: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:133 app/src/ui/window/shortcuts.rs:496
 msgid "Archive"
 msgstr "Архівувати"
 
 #: app/src/notify.rs:66 app/src/ui/conversation.rs:635
-#: app/src/ui/conversation.rs:1360 app/src/ui/preferences.rs:196
+#: app/src/ui/conversation.rs:1369 app/src/ui/preferences.rs:196
 #: app/src/ui/rules.rs:571 app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "Позначити як прочитане"
@@ -7100,7 +7100,7 @@ msgstr ""
 "Його буде прибрано зі списку календарів у Google Calendar на всіх пристроях. "
 "Пізніше ви зможете підписатися на нього знову."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2389
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2398
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Відписатися"
@@ -7769,7 +7769,7 @@ msgstr "Зашифрувати"
 msgid "Request Read Receipt"
 msgstr "Запитати підтвердження прочитання"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2054
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2063
 msgid "Choose a Time…"
 msgstr "Вибрати час…"
 
@@ -9163,18 +9163,18 @@ msgstr "Віддалені зображення приховано для зах
 msgid "Load Images"
 msgstr "Завантажити зображення"
 
-#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1367
+#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1376
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "Позначити прапорцем"
 
 #: app/src/ui/conversation.rs:637 app/src/ui/conversation.rs:802
-#: app/src/ui/conversation.rs:1133 app/src/ui/conversation.rs:1372
+#: app/src/ui/conversation.rs:1142 app/src/ui/conversation.rs:1381
 msgid "Mute"
 msgstr "Ігнорувати"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:793
-#: app/src/ui/conversation.rs:1304 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:1313 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:134 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Перемістити до «Смітника»"
@@ -9191,11 +9191,11 @@ msgstr "Дії та комбінації клавіш застосовуютьс
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Архівувати (E або Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1287
+#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1296
 msgid "Move to Trash (Delete)"
 msgstr "Перемістити до «Смітника» (Delete)"
 
-#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1297
+#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1306
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Спам (Ctrl+Shift+J)"
 
@@ -9204,7 +9204,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Позначити як непрочитане (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:727 app/src/ui/conversation.rs:731
-#: app/src/ui/conversation.rs:2100
+#: app/src/ui/conversation.rs:2109
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Позначити прапорцем (Ctrl+Shift+L)"
 
@@ -9266,7 +9266,7 @@ msgstr "Відкрити в новому вікні"
 msgid "Create Rule from This Message…"
 msgstr ""
 
-#: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1100
+#: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
 msgstr "Додати відправника до VIP-контактів"
 
@@ -9276,7 +9276,7 @@ msgstr "Додати відправника до VIP-контактів"
 msgid "Block Sender…"
 msgstr "Заблокувати відправника…"
 
-#: app/src/ui/conversation.rs:847 app/src/ui/conversation.rs:1120
+#: app/src/ui/conversation.rs:847 app/src/ui/conversation.rs:1129
 msgid "Categorize Sender"
 msgstr "Визначити категорію відправника"
 
@@ -9285,82 +9285,82 @@ msgstr "Визначити категорію відправника"
 msgid "Tags"
 msgstr "Теги"
 
-#: app/src/ui/conversation.rs:1098
+#: app/src/ui/conversation.rs:1107
 msgid "Remove Sender from VIPs"
 msgstr "Прибрати відправника з VIP-контактів"
 
-#: app/src/ui/conversation.rs:1131 app/src/ui/conversation.rs:1370
+#: app/src/ui/conversation.rs:1140 app/src/ui/conversation.rs:1379
 msgid "Unmute"
 msgstr "Не ігнорувати"
 
-#: app/src/ui/conversation.rs:1286
+#: app/src/ui/conversation.rs:1295
 msgid "Delete Forever (Delete)"
 msgstr "Вилучити назавжди (Delete)"
 
-#: app/src/ui/conversation.rs:1295
+#: app/src/ui/conversation.rs:1304
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Не спам (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1303 app/src/ui/window/message_menu.rs:135
+#: app/src/ui/conversation.rs:1312 app/src/ui/window/message_menu.rs:135
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "Вилучити назавжди"
 
-#: app/src/ui/conversation.rs:1308
+#: app/src/ui/conversation.rs:1317
 msgid "Not Junk"
 msgstr "Не спам"
 
-#: app/src/ui/conversation.rs:1362 app/src/ui/window/message_menu.rs:137
+#: app/src/ui/conversation.rs:1371 app/src/ui/window/message_menu.rs:137
 msgid "Mark as Unread"
 msgstr "Позначити як непрочитане"
 
-#: app/src/ui/conversation.rs:1365 app/src/ui/window/message_menu.rs:139
+#: app/src/ui/conversation.rs:1374 app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "Зняти прапорець"
 
-#: app/src/ui/conversation.rs:1381
+#: app/src/ui/conversation.rs:1390
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "Вибрано {count} розмову"
 msgstr[1] "Вибрано {count} розмови"
 msgstr[2] "Вибрано {count} розмов"
 
-#: app/src/ui/conversation.rs:1387
+#: app/src/ui/conversation.rs:1396
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "Вибрано {count} повідомлення"
 msgstr[1] "Вибрано {count} повідомлення"
 msgstr[2] "Вибрано {count} повідомлень"
 
-#: app/src/ui/conversation.rs:2099
+#: app/src/ui/conversation.rs:2108
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Зняти прапорець (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2112
+#: app/src/ui/conversation.rs:2121
 msgid "Mark as Read (U)"
 msgstr "Позначити як прочитане (U)"
 
-#: app/src/ui/conversation.rs:2113
+#: app/src/ui/conversation.rs:2122
 msgid "Mark as Unread (U)"
 msgstr "Позначити як непрочитане (U)"
 
-#: app/src/ui/conversation.rs:2384
+#: app/src/ui/conversation.rs:2393
 msgid "This message is from a mailing list"
 msgstr "Це повідомлення зі списку розсилки"
 
-#: app/src/ui/conversation.rs:2394
+#: app/src/ui/conversation.rs:2403
 msgid "Hide for This Sender"
 msgstr "Приховати для цього відправника"
 
-#: app/src/ui/conversation.rs:2400
+#: app/src/ui/conversation.rs:2409
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Приховати сповіщення про розсилку для цього відправника"
 
-#: app/src/ui/conversation.rs:2462
+#: app/src/ui/conversation.rs:2471
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2479 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2488 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "Зняти прапорець"
 

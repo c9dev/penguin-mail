@@ -2569,14 +2569,14 @@ msgid "Report a Problem"
 msgstr "문제 보고"
 
 #: app/src/notify.rs:65 app/src/ui/conversation.rs:634
-#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1316
+#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1325
 #: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:133 app/src/ui/window/shortcuts.rs:496
 msgid "Archive"
 msgstr "보관"
 
 #: app/src/notify.rs:66 app/src/ui/conversation.rs:635
-#: app/src/ui/conversation.rs:1360 app/src/ui/preferences.rs:196
+#: app/src/ui/conversation.rs:1369 app/src/ui/preferences.rs:196
 #: app/src/ui/rules.rs:571 app/src/ui/window/message_menu.rs:136
 msgid "Mark as Read"
 msgstr "읽음으로 표시"
@@ -6839,7 +6839,7 @@ msgstr ""
 "모든 기기의 Google Calendar 목록에서 제거합니다. 나중에 다시 구독할 수 있습니"
 "다."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2389
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2398
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "구독 해지"
@@ -7497,7 +7497,7 @@ msgstr "암호화"
 msgid "Request Read Receipt"
 msgstr "수신 확인 요청"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2054
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2063
 msgid "Choose a Time…"
 msgstr "시간 선택…"
 
@@ -8856,18 +8856,18 @@ msgstr "개인정보 보호를 위해 외부 이미지를 숨겼습니다"
 msgid "Load Images"
 msgstr "이미지 불러오기"
 
-#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1367
+#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1376
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:138
 msgid "Flag"
 msgstr "깃발 표시"
 
 #: app/src/ui/conversation.rs:637 app/src/ui/conversation.rs:802
-#: app/src/ui/conversation.rs:1133 app/src/ui/conversation.rs:1372
+#: app/src/ui/conversation.rs:1142 app/src/ui/conversation.rs:1381
 msgid "Mute"
 msgstr "알림 끄기"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:793
-#: app/src/ui/conversation.rs:1304 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:1313 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:134 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "휴지통으로 이동"
@@ -8885,11 +8885,11 @@ msgstr ""
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "보관(E 또는 Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1287
+#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1296
 msgid "Move to Trash (Delete)"
 msgstr "휴지통으로 이동(Delete)"
 
-#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1297
+#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1306
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "스팸(Ctrl+Shift+J)"
 
@@ -8898,7 +8898,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "읽지 않음으로 표시(Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:727 app/src/ui/conversation.rs:731
-#: app/src/ui/conversation.rs:2100
+#: app/src/ui/conversation.rs:2109
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "깃발 표시(Ctrl+Shift+L)"
 
@@ -8960,7 +8960,7 @@ msgstr "새 창에서 열기"
 msgid "Create Rule from This Message…"
 msgstr ""
 
-#: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1100
+#: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
 msgstr "발신자를 VIP에 추가"
 
@@ -8970,7 +8970,7 @@ msgstr "발신자를 VIP에 추가"
 msgid "Block Sender…"
 msgstr "발신자 차단…"
 
-#: app/src/ui/conversation.rs:847 app/src/ui/conversation.rs:1120
+#: app/src/ui/conversation.rs:847 app/src/ui/conversation.rs:1129
 msgid "Categorize Sender"
 msgstr "발신자 분류"
 
@@ -8979,78 +8979,78 @@ msgstr "발신자 분류"
 msgid "Tags"
 msgstr "태그"
 
-#: app/src/ui/conversation.rs:1098
+#: app/src/ui/conversation.rs:1107
 msgid "Remove Sender from VIPs"
 msgstr "발신자를 VIP에서 제거"
 
-#: app/src/ui/conversation.rs:1131 app/src/ui/conversation.rs:1370
+#: app/src/ui/conversation.rs:1140 app/src/ui/conversation.rs:1379
 msgid "Unmute"
 msgstr "알림 켜기"
 
-#: app/src/ui/conversation.rs:1286
+#: app/src/ui/conversation.rs:1295
 msgid "Delete Forever (Delete)"
 msgstr "영구 삭제(Delete)"
 
-#: app/src/ui/conversation.rs:1295
+#: app/src/ui/conversation.rs:1304
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "스팸 아님(Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1303 app/src/ui/window/message_menu.rs:135
+#: app/src/ui/conversation.rs:1312 app/src/ui/window/message_menu.rs:135
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "영구 삭제"
 
-#: app/src/ui/conversation.rs:1308
+#: app/src/ui/conversation.rs:1317
 msgid "Not Junk"
 msgstr "스팸 아님"
 
-#: app/src/ui/conversation.rs:1362 app/src/ui/window/message_menu.rs:137
+#: app/src/ui/conversation.rs:1371 app/src/ui/window/message_menu.rs:137
 msgid "Mark as Unread"
 msgstr "읽지 않음으로 표시"
 
-#: app/src/ui/conversation.rs:1365 app/src/ui/window/message_menu.rs:139
+#: app/src/ui/conversation.rs:1374 app/src/ui/window/message_menu.rs:139
 msgid "Unflag"
 msgstr "깃발 해제"
 
-#: app/src/ui/conversation.rs:1381
+#: app/src/ui/conversation.rs:1390
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "대화 {count}개 선택됨"
 
-#: app/src/ui/conversation.rs:1387
+#: app/src/ui/conversation.rs:1396
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "메시지 {count}개 선택됨"
 
-#: app/src/ui/conversation.rs:2099
+#: app/src/ui/conversation.rs:2108
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "깃발 해제(Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2112
+#: app/src/ui/conversation.rs:2121
 msgid "Mark as Read (U)"
 msgstr "읽음으로 표시(U)"
 
-#: app/src/ui/conversation.rs:2113
+#: app/src/ui/conversation.rs:2122
 msgid "Mark as Unread (U)"
 msgstr "읽지 않음으로 표시(U)"
 
-#: app/src/ui/conversation.rs:2384
+#: app/src/ui/conversation.rs:2393
 msgid "This message is from a mailing list"
 msgstr "메일링 리스트에서 보낸 메시지입니다"
 
-#: app/src/ui/conversation.rs:2394
+#: app/src/ui/conversation.rs:2403
 msgid "Hide for This Sender"
 msgstr "이 보낸 사람에게는 숨기기"
 
-#: app/src/ui/conversation.rs:2400
+#: app/src/ui/conversation.rs:2409
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "이 보낸 사람의 메일링 리스트 안내 숨기기"
 
-#: app/src/ui/conversation.rs:2462
+#: app/src/ui/conversation.rs:2471
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color}(Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2479 app/src/ui/window/message_menu.rs:275
+#: app/src/ui/conversation.rs:2488 app/src/ui/window/message_menu.rs:275
 msgid "Clear Flag"
 msgstr "깃발 지우기"
 
