@@ -80,7 +80,7 @@ fn utf16le(text: &str) -> Vec<u8> {
     text.encode_utf16().flat_map(u16::to_le_bytes).collect()
 }
 
-fn hmac_md5(key: &[u8], parts: &[&[u8]]) -> [u8; 16] {
+pub(crate) fn hmac_md5(key: &[u8], parts: &[&[u8]]) -> [u8; 16] {
     // HMAC accepts a key of any length.
     let mut mac = HmacMd5::new_from_slice(key).expect("HMAC takes any key length");
     for part in parts {
@@ -320,3 +320,6 @@ pub fn filetime_now() -> u64 {
         .unwrap_or_default();
     (now.as_secs() + 11_644_473_600) * 10_000_000 + u64::from(now.subsec_nanos()) / 100
 }
+
+#[cfg(test)]
+mod tests;

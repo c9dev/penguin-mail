@@ -6,6 +6,8 @@ mod auth;
 mod client;
 mod connection;
 mod error;
+#[cfg(any(test, feature = "fake"))]
+pub mod fake;
 pub mod ntlm;
 
 pub use auth::Scheme;
@@ -14,3 +16,6 @@ pub use connection::{Connection, Endpoint, connect};
 pub use error::EwsError;
 pub use ews::{FlagStatus, ItemId, Message, Recipient};
 pub use ntlm::Credentials;
+
+#[cfg(test)]
+mod tests;

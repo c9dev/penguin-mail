@@ -7,9 +7,9 @@ use ews::response::ResponseCode;
 use ews::server_version::ExchangeServerVersion;
 use ews::soap::{Envelope, Header};
 use ews::{
-    BaseFolderId, BaseItemId, BaseShape, CopyMoveItemData, DeleteType, Flag, FlagStatus, Folder,
-    FolderShape, ItemShape, Message, MessageDisposition, MessageXml, MimeContent, Operation,
-    OperationResponse, PathToElement, RealItem, ResponseClass,
+    BaseFolderId, BaseItemId, BaseShape, CopyMoveItemData, DeleteType, Folder, FolderShape,
+    ItemShape, Message, MessageDisposition, MessageXml, MimeContent, Operation, OperationResponse,
+    PathToElement, RealItem, ResponseClass,
 };
 use ews::{
     create_item::CreateItem, delete_item::DeleteItem, get_folder::GetFolder, get_item::GetItem,
@@ -146,7 +146,11 @@ fn response_error(e: ews::response::ResponseError) -> EwsError {
 }
 
 fn parse<R: OperationResponse>(text: &str) -> Result<Vec<ResponseClass<R::Message>>, EwsError> {
-    match Envelope::<R>::from_xml_document(text.as_bytes()) {
+    // The `ews` crate panics on an answer with no SOAP header; a server's
+    // answer must not take the sync down.
+    let parsed = std::panic::catch_unwind(|| Envelope::<R>::from_xml_document(text.as_bytes()))
+        .unwrap_or_else(|_| Err(ews::Error::UnexpectedResponse(Vec::new())));
+    match parsed {
         Ok(envelope) => Ok(envelope.body.into_response_messages()),
         Err(ews::Error::RequestFault(fault)) => {
             let code = fault.detail.as_ref().and_then(|d| d.response_code);
@@ -244,6 +248,18 @@ impl EwsClient {
             .as_xml_document()
             .map_err(|e| EwsError::BadAnswer(e.to_string()))?;
         parse::<O::Response>(&self.send(xml).await?)
+    }
+
+    /// A call written by hand, for what `ews` 0.1.2 cannot say: `body` is
+    /// the operation's element, with the `m:` and `t:` prefixes bound.
+    async fn raw<R: OperationResponse>(
+        &self,
+        body: &str,
+    ) -> Result<Vec<ResponseClass<R::Message>>, EwsError> {
+        let xml = format!(
+            r#"<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS}" xmlns:t="{TYPES_NS}" xmlns:m="{MESSAGES_NS}"><soap:Header><t:RequestServerVersion Version="Exchange2013_SP1"/></soap:Header><soap:Body>{body}</soap:Body></soap:Envelope>"#
+        );
+        parse::<R>(&self.send(xml.into_bytes()).await?)
     }
 
     /// The mail folders that changed since `state`, and the state to keep.
@@ -431,21 +447,28 @@ impl EwsClient {
         self.update(ids, "message:IsRead", message).await
     }
 
+    /// Flags or unflags messages. Written by hand: `ews` 0.1.2 leaves the
+    /// `t:` prefix off `FlagStatus`, which Exchange reads in the wrong
+    /// namespace.
     pub async fn set_flag(&self, ids: &[String], flagged: bool) -> Result<(), EwsError> {
-        let message = Message {
-            flag: Some(Flag {
-                flag_status: Some(if flagged {
-                    FlagStatus::Flagged
-                } else {
-                    FlagStatus::NotFlagged
-                }),
-                start_date: None,
-                due_date: None,
-                complete_date: None,
-            }),
-            ..Default::default()
-        };
-        self.update(ids, "item:Flag", message).await
+        let status = if flagged { "Flagged" } else { "NotFlagged" };
+        let changes: String = ids
+            .iter()
+            .map(|id| {
+                format!(
+                    r#"<t:ItemChange><t:ItemId Id="{}"/><t:Updates><t:SetItemField><t:FieldURI FieldURI="item:Flag"/><t:Message><t:Flag><t:FlagStatus>{status}</t:FlagStatus></t:Flag></t:Message></t:SetItemField></t:Updates></t:ItemChange>"#,
+                    escape(id)
+                )
+            })
+            .collect();
+        let body = format!(
+            r#"<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AutoResolve"><m:ItemChanges>{changes}</m:ItemChanges></m:UpdateItem>"#
+        );
+        all_ok(
+            self.raw::<ews::update_item::UpdateItemResponse>(&body)
+                .await?,
+        )
+        .map(drop)
     }
 
     /// Moves items; the new ids come back in order. A move gives an item a
@@ -559,14 +582,13 @@ impl EwsClient {
             .query
             .map(|q| format!("<m:QueryString>{}</m:QueryString>", escape(q)))
             .unwrap_or_default();
-        let xml = format!(
-            r#"<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS}" xmlns:t="{TYPES_NS}" xmlns:m="{MESSAGES_NS}"><soap:Header><t:RequestServerVersion Version="Exchange2013_SP1"/></soap:Header><soap:Body><m:FindItem Traversal="Shallow"><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape></m:ItemShape><m:IndexedPageItemView MaxEntriesReturned="{max}" Offset="{offset}" BasePoint="Beginning"/>{restriction}<m:SortOrder><t:FieldOrder Order="Descending"><t:FieldURI FieldURI="item:DateTimeReceived"/></t:FieldOrder></m:SortOrder><m:ParentFolderIds><t:FolderId Id="{id}"/></m:ParentFolderIds>{query}</m:FindItem></soap:Body></soap:Envelope>"#,
+        let body = format!(
+            r#"<m:FindItem Traversal="Shallow"><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape></m:ItemShape><m:IndexedPageItemView MaxEntriesReturned="{max}" Offset="{offset}" BasePoint="Beginning"/>{restriction}<m:SortOrder><t:FieldOrder Order="Descending"><t:FieldURI FieldURI="item:DateTimeReceived"/></t:FieldOrder></m:SortOrder><m:ParentFolderIds><t:FolderId Id="{id}"/></m:ParentFolderIds>{query}</m:FindItem>"#,
             max = what.max,
             offset = what.offset,
             id = escape(what.folder),
         );
-        let text = self.send(xml.into_bytes()).await?;
-        let page = all_ok(parse::<ews::find_item::FindItemResponse>(&text)?)?
+        let page = all_ok(self.raw::<ews::find_item::FindItemResponse>(&body).await?)?
             .into_iter()
             .next()
             .ok_or_else(|| EwsError::BadAnswer("no find answer".into()))?;
