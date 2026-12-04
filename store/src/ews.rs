@@ -49,3 +49,85 @@ pub fn load(conn: &Connection, account_id: AccountId) -> Result<Option<EwsSaved>
         )
         .optional()?)
 }
+
+#[cfg(test)]
+mod tests {
+    use mailrs_domain::Provider;
+
+    use super::*;
+    use crate::{accounts, open_in_memory};
+
+    #[test]
+    fn an_exchange_account_keeps_its_address_and_user_name() {
+        let conn = open_in_memory().unwrap();
+        let id = accounts::insert_ews_account(&conn, "me@corp.example", 0)
+            .unwrap()
+            .unwrap();
+        assert_eq!(load(&conn, id).unwrap(), None);
+        let saved = EwsSaved {
+            url: "https://mail.corp.example/EWS/Exchange.asmx".into(),
+            user_name: "CORP\\me".into(),
+        };
+        save(&conn, id, &saved).unwrap();
+        assert_eq!(load(&conn, id).unwrap(), Some(saved));
+        let again = EwsSaved {
+            url: "https://mail2.corp.example/EWS/Exchange.asmx".into(),
+            user_name: "me@corp.example".into(),
+        };
+        save(&conn, id, &again).unwrap();
+        assert_eq!(load(&conn, id).unwrap(), Some(again));
+        let account = accounts::account_by_email(&conn, "me@corp.example")
+            .unwrap()
+            .unwrap();
+        assert_eq!(account.provider, Provider::Ews);
+        assert_eq!(account.provider_name(), "Exchange");
+    }
+
+    #[test]
+    fn adding_the_same_address_finds_the_account_and_another_provider_keeps_it() {
+        let conn = open_in_memory().unwrap();
+        let id = accounts::insert_ews_account(&conn, "me@corp.example", 0)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            accounts::insert_ews_account(&conn, "me@corp.example", 1).unwrap(),
+            Some(id)
+        );
+        accounts::insert_jmap_account(&conn, "me@fastmail.com", "Fastmail", 0).unwrap();
+        assert_eq!(
+            accounts::insert_ews_account(&conn, "me@fastmail.com", 0).unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn removing_the_account_removes_its_row() {
+        let conn = open_in_memory().unwrap();
+        let id = accounts::insert_ews_account(&conn, "me@corp.example", 0)
+            .unwrap()
+            .unwrap();
+        save(
+            &conn,
+            id,
+            &EwsSaved {
+                url: "https://mail.corp.example/EWS/Exchange.asmx".into(),
+                user_name: String::new(),
+            },
+        )
+        .unwrap();
+        accounts::delete_account(&conn, id).unwrap();
+        assert_eq!(load(&conn, id).unwrap(), None);
+    }
+
+    #[test]
+    fn the_debug_form_leaves_the_user_name_out() {
+        let shown = format!(
+            "{:?}",
+            EwsSaved {
+                url: "https://h/EWS/Exchange.asmx".into(),
+                user_name: "CORP\\me".into(),
+            }
+        );
+        assert!(!shown.contains("CORP"));
+    }
+}
