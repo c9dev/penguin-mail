@@ -14,6 +14,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- A company's registration number or a phone number near the word "code" no longer shows as a one-time code card, as it did for the "company code" in Revolut's statement mail.
 - Penguin Mail gives back the memory its mail viewer collects while you read. After a few minutes with the window minimized or hidden, or with no conversation open, the viewer restarts, and the next conversation you open appears as usual. It never restarts while a message is on screen.
 - In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.
 - Penguin Mail asks calendar and contact servers for each event and contact by its path, as other mail apps do, for iCloud calendars that listed no events and an iCloud address book that failed to load.
