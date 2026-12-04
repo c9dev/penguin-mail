@@ -26,12 +26,14 @@ app/src/assistant/sources/skills/shell.rs
 app/src/assistant/sources/web.rs
 app/src/assistant/turn.rs
 app/src/autostart.rs
+app/src/certificate.rs
 app/src/compose.rs
 app/src/compose/html_signature.rs
 app/src/contacts.rs
 app/src/core.rs
 app/src/core/goa.rs
 app/src/event_reminders/notice.rs
+app/src/ui/certificate.rs
 client/src/format.rs
 app/src/gmail_password.rs
 app/src/goa_notice.rs

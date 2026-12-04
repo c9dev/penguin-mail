@@ -1237,6 +1237,18 @@ ALTER TABLE booking_events ADD COLUMN synced_at INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE booking_events ADD COLUMN event_id TEXT NOT NULL DEFAULT '';
 ALTER TABLE booking_events ADD COLUMN event_start INTEGER NOT NULL DEFAULT 0;
 "#,
+    // Server certificates the person accepted, one row per account, host
+    // and port: the SHA-256 of the exact certificate, as 64 hex digits.
+    // Not secrets, so they live beside the account and go with it.
+    r#"
+CREATE TABLE account_certificates (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    host       TEXT NOT NULL,
+    port       INTEGER NOT NULL,
+    sha256     TEXT NOT NULL,
+    PRIMARY KEY (account_id, host, port)
+);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

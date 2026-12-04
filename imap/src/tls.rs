@@ -13,7 +13,6 @@ use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, Server
 use rustls::crypto::CryptoProvider;
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime, pem::PemObject};
 use rustls::{ClientConfig, DigitallySignedStruct, SignatureScheme};
-use rustls_platform_verifier::BuilderVerifierExt;
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader};
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
@@ -37,7 +36,7 @@ pub(crate) async fn dial(server: &Server) -> Result<(Tls, bool), ImapError> {
         Security::Tls => (tcp, false),
         Security::StartTls => (starttls(tcp, host).await?, true),
     };
-    Ok((handshake(host, tcp).await?, greeted))
+    Ok((handshake(host, server.port, tcp).await?, greeted))
 }
 
 /// A plain TCP connection to `server`'s host and port.
@@ -62,44 +61,34 @@ pub(crate) fn server_name(host: &str) -> Result<ServerName<'static>, ImapError> 
 }
 
 /// Runs the TLS handshake on `tcp` and checks the certificate for `host`.
-pub(crate) async fn handshake(host: &str, tcp: TcpStream) -> Result<Tls, ImapError> {
-    TlsConnector::from(config(host)?)
+pub(crate) async fn handshake(host: &str, port: u16, tcp: TcpStream) -> Result<Tls, ImapError> {
+    TlsConnector::from(config(host, port)?)
         .connect(server_name(host)?, tcp)
         .await
         .map_err(|err| handshake_error(host, err))
 }
 
 /// TLS 1.2 and 1.3 with the platform verifier or an exact local pin.
-fn config(host: &str) -> Result<Arc<ClientConfig>, ImapError> {
+fn config(host: &str, port: u16) -> Result<Arc<ClientConfig>, ImapError> {
     let setup = |err: rustls::Error| ImapError::Tls {
         host: host.to_string(),
         detail: err.to_string(),
     };
-    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-    let builder = ClientConfig::builder_with_provider(provider.clone())
-        .with_protocol_versions(rustls::DEFAULT_VERSIONS)
-        .map_err(setup)?;
-    let config = if host == "127.0.0.1" {
-        if let Some(cert) = local_pin(host)? {
-            builder
-                .dangerous()
-                .with_custom_certificate_verifier(Arc::new(
-                    PinnedLocalCert::new(cert, provider).map_err(setup)?,
-                ))
-                .with_no_client_auth()
-        } else {
-            builder
-                .with_platform_verifier()
-                .map_err(setup)?
-                .with_no_client_auth()
-        }
-    } else {
-        builder
-            .with_platform_verifier()
+    if host == "127.0.0.1"
+        && let Some(cert) = local_pin(host)?
+    {
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let config = ClientConfig::builder_with_provider(provider.clone())
+            .with_protocol_versions(rustls::DEFAULT_VERSIONS)
             .map_err(setup)?
-            .with_no_client_auth()
-    };
-    Ok(Arc::new(config))
+            .dangerous()
+            .with_custom_certificate_verifier(Arc::new(
+                PinnedLocalCert::new(cert, provider).map_err(setup)?,
+            ))
+            .with_no_client_auth();
+        return Ok(Arc::new(config));
+    }
+    Ok(Arc::new(mailrs_tls::client_config(port).map_err(setup)?))
 }
 
 /// A bridge export in this file is an exact pin, never a general trust root.
@@ -217,6 +206,9 @@ impl ServerCertVerifier for PinnedLocalCert {
 /// TLS, anything else the network. tokio-rustls hands rustls's own error
 /// inside the I/O error.
 pub(crate) fn handshake_error(host: &str, err: std::io::Error) -> ImapError {
+    if let Some(issue) = mailrs_tls::issue_in(&err) {
+        return ImapError::Certificate(issue);
+    }
     let tls = err
         .get_ref()
         .and_then(|inner| inner.downcast_ref::<rustls::Error>())
@@ -480,10 +472,7 @@ mod tests {
             "imap.example.com",
             std::io::Error::new(std::io::ErrorKind::InvalidData, bad),
         );
-        assert!(
-            matches!(err, ImapError::Tls { ref host, .. } if host == "imap.example.com"),
-            "{err:?}"
-        );
+        assert!(matches!(err, ImapError::Tls { ref host, .. } if host == "imap.example.com"));
     }
 
     #[test]

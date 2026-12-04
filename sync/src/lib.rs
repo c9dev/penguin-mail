@@ -7,6 +7,7 @@ mod backoff;
 pub mod calendar;
 pub mod calendar_copy;
 pub mod calendar_reach;
+pub mod certificate;
 pub mod config;
 mod connect;
 pub mod contacts;

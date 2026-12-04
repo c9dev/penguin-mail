@@ -32,6 +32,10 @@ pub enum BackendError {
     /// an hour before it asks again.
     #[error("{}", download_limit())]
     DownloadLimit,
+    /// A server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     #[error("not found")]
     NotFound,
     /// The server no longer knows the sync state it was handed, and the

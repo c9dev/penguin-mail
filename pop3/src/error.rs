@@ -6,6 +6,10 @@ pub enum Pop3Error {
     /// The TLS handshake with `host` failed.
     #[error("TLS with {host} failed: {detail}")]
     Tls { host: String, detail: String },
+    /// The server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     /// The server refused the user name or password, in its own words.
     #[error("the server refused the sign-in: {text}")]
     Auth { text: String },

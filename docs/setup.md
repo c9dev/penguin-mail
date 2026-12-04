@@ -128,8 +128,40 @@ If Bridge replaces its certificate, export and copy the new public certificate
 before signing in again. Penguin Mail reads the file on each connection, so
 you do not need to restart it. A different certificate on `127.0.0.1`, and
 all certificates on other hosts, still go through the system's certificate
-checks. [Proton's Bridge settings guide](https://proton.me/support/comprehensive-guide-to-bridge-settings)
+checks, and the review described under
+[A server with its own certificate](#a-server-with-its-own-certificate).
+[Proton's Bridge settings guide](https://proton.me/support/comprehensive-guide-to-bridge-settings)
 describes the export option.
+
+### A server with its own certificate
+
+A company server, or one you run yourself, often shows a certificate your
+computer does not trust: one signed by the company's own authority, one the
+server signed itself, or one made for another name. Penguin Mail checks it
+against your system's trusted authorities first. When that fails it stops and
+shows you the facts: the server and port, why your computer refused the
+certificate, the names it covers, who issued it, the dates it is valid, and its
+SHA-256 fingerprint in groups of four digits. Check the fingerprint with
+whoever runs the server, then choose **Accept This Certificate**, or Cancel.
+
+- While you add an account, the review opens when the connection test fails on
+  a certificate. After you accept, the test runs again. A server's incoming and
+  outgoing hosts can each show their own certificate, so you may see it twice.
+- On an account that is already set up, the sidebar marks the account and a
+  banner offers **Review Certificate** when a server's certificate is new or has
+  changed.
+
+What you accept is that exact certificate, for that host and port, for that
+account. It is not the issuer and not the server in general. If the server
+shows any other certificate later, Penguin Mail asks again and shows the old
+and the new fingerprint. The handshake's signature checks still run on a
+certificate you accepted. Removing the account removes what you accepted. A
+certificate your system does trust passes without a question, and sign-in and
+API hosts of Google and Microsoft never offer the choice.
+
+It applies to the mail, outgoing mail, POP3, ManageSieve, CalDAV and CardDAV
+servers of your own accounts. Adding your company's authority to the system's
+trusted authorities still works too, and then no review appears.
 
 ### Calendars, contacts and rules on other providers
 

@@ -156,6 +156,9 @@ pub struct MainWindow {
     /// mid-walk when the accounts are read again, and a banner that
     /// blinks out and back shifts every row below it for a moment.
     grant_banner_widgets: RefCell<HashMap<AccountId, adw::Banner>>,
+    /// The Review Certificate banner of each account whose server showed a
+    /// certificate the system does not trust, beside the Grant Access ones.
+    certificate_banner_widgets: RefCell<HashMap<AccountId, adw::Banner>>,
     /// The storage banner of each nearly full account, beside the Grant
     /// Access banners, and whether the account was full when it went up.
     storage_banner_widgets: RefCell<HashMap<AccountId, storage::StorageBand>>,
@@ -1112,6 +1115,7 @@ impl MainWindow {
                 sequence: Cell::new(None),
                 goa_banner,
                 grant_banner_widgets: RefCell::new(HashMap::new()),
+                certificate_banner_widgets: RefCell::new(HashMap::new()),
                 storage_banner_widgets: RefCell::new(HashMap::new()),
                 update_menu: gio::Menu::new(),
                 about: RefCell::new(None),
@@ -1645,6 +1649,7 @@ impl MainWindow {
         let mut accounts: Vec<Account> = data.iter().map(|(a, _)| a.clone()).collect();
         self.refresh_goa_banner();
         self.rebuild_grant_banners(&accounts, &app.consent());
+        self.rebuild_certificate_banners(&accounts);
         self.rebuild_storage_banners();
         // The mail accounts in the sidebar's order, then the calendar
         // accounts, which the mail sidebar has no place for.
@@ -1770,6 +1775,73 @@ impl MainWindow {
             self.grant_banners.append(&banner);
             widgets.insert(account.id, banner);
         }
+    }
+
+    /// One banner per account that waits for a certificate review. An
+    /// account that already has one keeps its widget.
+    fn rebuild_certificate_banners(self: &Rc<Self>, accounts: &[Account]) {
+        let waiting: HashSet<AccountId> = accounts
+            .iter()
+            .filter(|a| a.state == AccountState::NeedsCertificate)
+            .map(|a| a.id)
+            .collect();
+        let mut widgets = self.certificate_banner_widgets.borrow_mut();
+        widgets.retain(|id, banner| {
+            let keep = waiting.contains(id);
+            if !keep {
+                self.grant_banners.remove(banner);
+            }
+            keep
+        });
+        for account in accounts.iter().filter(|a| waiting.contains(&a.id)) {
+            if widgets.contains_key(&account.id) {
+                continue;
+            }
+            // The title holds the address, which may carry an "&".
+            let banner = adw::Banner::builder()
+                .use_markup(false)
+                .title(crate::certificate::banner_title(&account.email))
+                .button_label(gettext("Review Certificate"))
+                .revealed(true)
+                .build();
+            let (weak, account_id) = (Rc::downgrade(self), account.id);
+            banner.connect_button_clicked(move |_| {
+                if let Some(win) = weak.upgrade() {
+                    win.review_certificate(account_id);
+                }
+            });
+            self.grant_banners.append(&banner);
+            widgets.insert(account.id, banner);
+        }
+    }
+
+    /// Shows the certificate `account_id` waits on. On Accept it is kept
+    /// and the account connects again at once.
+    pub fn review_certificate(self: &Rc<Self>, account_id: AccountId) {
+        let Some(issue) = mailrs_sync::certificate::pending(account_id) else {
+            // The app started with the account waiting; connecting again
+            // finds the certificate.
+            self.core.poke(account_id);
+            return;
+        };
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            if !super::certificate::ask(&this.window, &issue).await {
+                return;
+            }
+            match this.core.accept_certificate(account_id, &issue).await {
+                Ok(()) => tracing::info!(
+                    account = account_id,
+                    sha256 = %mailrs_tls::to_hex(&issue.fingerprint()),
+                    "accepted a server certificate"
+                ),
+                Err(err) => {
+                    tracing::warn!(account = account_id, error = %err, "could not keep the certificate");
+                    this.toasts
+                        .add_toast(adw::Toast::new(&gettext("Could not keep the certificate")));
+                }
+            }
+        });
     }
 
     /// Whether `account` gets the Sign In banner: it needs to sign in again

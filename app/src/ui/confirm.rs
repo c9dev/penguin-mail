@@ -53,6 +53,14 @@ impl Confirm {
         self
     }
 
+    /// Puts `child` under the body, for the facts a choice rests on, and
+    /// makes Cancel the answer Enter gives.
+    pub fn extra_child(self, child: &impl IsA<gtk::Widget>) -> Self {
+        self.dialog.set_extra_child(Some(child));
+        self.dialog.set_default_response(Some("cancel"));
+        self
+    }
+
     /// Shows the question over `parent`. True when the person chose the
     /// verb.
     pub async fn ask(self, parent: &impl IsA<gtk::Widget>) -> bool {

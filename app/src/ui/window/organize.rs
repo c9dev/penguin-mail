@@ -1,7 +1,7 @@
 //! Moving mail by drag and drop, and creating, renaming, and deleting labels.
 
-use std::collections::{HashMap, HashSet};
 use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use adw::prelude::*;

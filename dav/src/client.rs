@@ -295,8 +295,24 @@ struct Answer {
 
 const REQUEST_LIMIT: Duration = Duration::from_secs(30);
 
-fn http_client(https_only: bool) -> Result<reqwest::Client, DavError> {
-    reqwest::Client::builder()
+/// A failed request: a certificate the person may accept, or the network.
+fn net(err: reqwest::Error) -> DavError {
+    match mailrs_tls::issue_in(&err) {
+        Some(issue) => DavError::Certificate(issue),
+        None => DavError::Network(err.to_string()),
+    }
+}
+
+/// `port` is the one a certificate may be accepted for; a client that signs
+/// in with a bearer token has none and keeps the platform check alone.
+fn http_client(https_only: bool, port: Option<u16>) -> Result<reqwest::Client, DavError> {
+    let mut builder = reqwest::Client::builder();
+    if let Some(port) = port {
+        let config =
+            mailrs_tls::client_config(port).map_err(|err| DavError::Network(err.to_string()))?;
+        builder = builder.use_preconfigured_tls(config);
+    }
+    builder
         .https_only(https_only)
         // Redirects are followed by hand, so the password goes only
         // where `same_site` allows.
@@ -315,13 +331,14 @@ impl DavClient {
                 "Penguin Mail reaches calendar and contact servers over HTTPS only".into(),
             ));
         }
+        let http = http_client(true, base.port_or_known_default())?;
         Ok(DavClient {
             base,
             kind,
             login,
             bearer: None,
             sync_depth_one: false,
-            http: http_client(true)?,
+            http,
         })
     }
 
@@ -330,13 +347,14 @@ impl DavClient {
     /// hand as `new` does and a test exercises the real credential rule.
     #[cfg(any(test, feature = "fake"))]
     pub fn over(base: Url, kind: Kind, login: Login) -> Result<DavClient, DavError> {
+        let http = http_client(false, base.port_or_known_default())?;
         Ok(DavClient {
             base,
             kind,
             login,
             bearer: None,
             sync_depth_one: false,
-            http: http_client(false)?,
+            http,
         })
     }
 
@@ -351,6 +369,10 @@ impl DavClient {
     /// Signs in with tokens from `source` in place of the password.
     pub fn with_bearer(mut self, source: Arc<dyn TokenSource>) -> DavClient {
         self.bearer = Some(source);
+        // Google and Microsoft hosts never offer to accept a certificate.
+        if let Ok(http) = http_client(self.base.scheme() == "https", None) {
+            self.http = http;
+        }
         self
     }
 
@@ -421,10 +443,7 @@ impl DavClient {
                     .header("Content-Type", "application/xml; charset=utf-8")
                     .body(body.clone());
             }
-            let mut response = request
-                .send()
-                .await
-                .map_err(|err| DavError::Network(err.to_string()))?;
+            let mut response = request.send().await.map_err(net)?;
             let status = response.status();
             // A bearer token may have expired: ask for a fresh one, once.
             if status == StatusCode::UNAUTHORIZED
@@ -471,11 +490,7 @@ impl DavClient {
                 .and_then(|r| r.parse().ok())
                 .map(Duration::from_secs);
             let mut bytes = Vec::new();
-            while let Some(chunk) = response
-                .chunk()
-                .await
-                .map_err(|err| DavError::Network(err.to_string()))?
-            {
+            while let Some(chunk) = response.chunk().await.map_err(net)? {
                 bytes.extend_from_slice(&chunk);
                 if bytes.len() > MOST_BYTES {
                     return Err(DavError::TooLarge(MOST_BYTES));
@@ -907,10 +922,7 @@ impl DavApi for DavClient {
             for (name, value) in &headers {
                 request = request.header(*name, value);
             }
-            let response = request
-                .send()
-                .await
-                .map_err(|err| DavError::Network(err.to_string()))?;
+            let response = request.send().await.map_err(net)?;
             if response.status() == StatusCode::UNAUTHORIZED
                 && trusted
                 && refused.is_none()
