@@ -153,6 +153,7 @@ impl WebView {
 
     fn wrap(view: webkit::WebView) -> WebView {
         view.set_vexpand(true);
+        Rest::watch(&view);
         keep_key_text_out_of_tab(&view);
         view.connect_realize(keep_key_text_out_of_tab);
         WebView { view }
@@ -241,6 +242,7 @@ impl WebView {
     }
 
     pub fn load_html(&self, html: &str) {
+        Rest::loaded();
         self.view.load_html(html, None);
     }
 
@@ -350,6 +352,103 @@ impl Request {
         let mut error = glib::Error::new(gio::IOErrorEnum::NotFound, "nothing at this address");
         self.0.finish_error(&mut error);
     }
+}
+
+/// How many pages the web process draws before it counts as large. The
+/// process starts near 110 MB and holds 300 MB or more after a few dozen
+/// pages with pictures, so restarting it earlier gains little.
+const LARGE_AFTER_PAGES: u32 = 20;
+
+/// How often the process is asked whether anything it draws is on screen.
+/// Two quiet looks in a row make 2.5 to 5 minutes: a short trip to the
+/// calendar or another window does not pay for a restart, and a coffee
+/// break gives the memory back.
+const LOOK_EVERY_SECS: u32 = 150;
+const QUIET_LOOKS: u32 = 2;
+
+/// What decides when WebKit's process ends for being large and unseen. The
+/// process keeps what it allocated for pictures after the page is gone, and
+/// ending it is the only way to return that memory.
+#[derive(Default)]
+struct Rest {
+    views: Vec<glib::WeakRef<webkit::WebView>>,
+    /// Pages loaded since the process started.
+    pages: u32,
+    /// Looks in a row that found nothing on screen.
+    quiet: u32,
+    watching: bool,
+}
+
+thread_local! {
+    static REST: RefCell<Rest> = RefCell::new(Rest::default());
+}
+
+impl Rest {
+    fn watch(view: &webkit::WebView) {
+        REST.with(|rest| rest.borrow_mut().views.push(view.downgrade()));
+        view.connect_web_process_terminated(|_, _| REST.with(|rest| rest.borrow_mut().pages = 0));
+    }
+
+    /// A page loads. From the first large one on, a timer looks for rest.
+    fn loaded() {
+        let start = REST.with(|rest| {
+            let mut rest = rest.borrow_mut();
+            rest.pages += 1;
+            rest.pages >= LARGE_AFTER_PAGES && !std::mem::replace(&mut rest.watching, true)
+        });
+        if start {
+            glib::timeout_add_seconds_local(LOOK_EVERY_SECS, || {
+                let drawn = REST.with(|rest| rest.borrow().views.iter().any(on_screen));
+                let (restart, go_on) = REST.with(|rest| {
+                    let mut rest = rest.borrow_mut();
+                    let restart = rest.look(drawn);
+                    rest.views.retain(|view| view.upgrade().is_some());
+                    rest.watching = rest.pages >= LARGE_AFTER_PAGES;
+                    (restart, rest.watching)
+                });
+                if restart {
+                    // Every view, in case the views do not share a process.
+                    // Each owner draws its page again, if it has one.
+                    let views: Vec<_> = REST.with(|rest| {
+                        rest.borrow().views.iter().filter_map(|view| view.upgrade()).collect()
+                    });
+                    views.iter().for_each(|view| view.terminate_web_process());
+                }
+                match go_on {
+                    true => glib::ControlFlow::Continue,
+                    false => glib::ControlFlow::Break,
+                }
+            });
+        }
+    }
+
+    /// One look at whether any page is on screen. Answers whether the
+    /// process should end now, and starts counting again when it does.
+    fn look(&mut self, drawn: bool) -> bool {
+        self.quiet = if drawn { 0 } else { self.quiet + 1 };
+        let due = self.pages >= LARGE_AFTER_PAGES && self.quiet >= QUIET_LOOKS;
+        if due {
+            self.pages = 0;
+            self.quiet = 0;
+        }
+        due
+    }
+}
+
+/// Whether a person can see the page: it is mapped, and its window is
+/// neither minimized nor suspended (hidden, or on another workspace).
+fn on_screen(view: &glib::WeakRef<webkit::WebView>) -> bool {
+    let Some(view) = view.upgrade() else {
+        return false;
+    };
+    let Some(window) = view.root().and_downcast::<gtk::Window>() else {
+        return false;
+    };
+    let minimized = window
+        .surface()
+        .and_downcast::<gdk::Toplevel>()
+        .is_some_and(|top| top.state().contains(gdk::ToplevelState::MINIMIZED));
+    view.is_mapped() && window.is_visible() && !window.is_suspended() && !minimized
 }
 
 type Serve = Rc<dyn Fn(Request)>;
@@ -558,4 +657,52 @@ fn context() -> webkit::WebContext {
         };
     }
     CONTEXT.with(Clone::clone)
+}
+
+#[cfg(test)]
+mod rest_tests {
+    use super::*;
+
+    fn large() -> Rest {
+        Rest {
+            pages: LARGE_AFTER_PAGES,
+            ..Rest::default()
+        }
+    }
+
+    #[test]
+    fn ends_the_process_after_quiet_looks_in_a_row() {
+        let mut rest = large();
+        assert!(!rest.look(false));
+        assert!(rest.look(false));
+    }
+
+    #[test]
+    fn a_page_on_screen_starts_the_count_again() {
+        let mut rest = large();
+        assert!(!rest.look(false));
+        assert!(!rest.look(true));
+        assert!(!rest.look(false));
+        assert!(rest.look(false));
+    }
+
+    #[test]
+    fn leaves_a_small_process_alone() {
+        let mut rest = Rest {
+            pages: LARGE_AFTER_PAGES - 1,
+            ..Rest::default()
+        };
+        assert!(!rest.look(false));
+        assert!(!rest.look(false));
+        assert!(!rest.look(false));
+    }
+
+    #[test]
+    fn counts_pages_again_after_an_end() {
+        let mut rest = large();
+        rest.look(false);
+        assert!(rest.look(false));
+        assert_eq!(rest.pages, 0);
+        assert!(!rest.look(false));
+    }
 }

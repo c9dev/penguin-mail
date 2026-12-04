@@ -1032,7 +1032,16 @@ impl ConversationView {
             // Whatever the page held went with the process, so the next
             // change draws the whole page rather than patching nothing.
             if let Some(view) = weak.upgrade() {
+                let parsed = view.ready.get() == view.loads.get();
                 view.change(OpenThread::page_lost);
+                // WebKit ends the process of an unseen window or pane to
+                // give its memory back, and the person finds the open
+                // conversation as it was. A page that went before it was
+                // parsed is not drawn again, or it would end the process
+                // in a loop.
+                if parsed {
+                    view.render(false);
+                }
             }
         });
         let weak = Rc::downgrade(&view);
