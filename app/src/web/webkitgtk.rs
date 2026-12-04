@@ -410,7 +410,11 @@ impl Rest {
                     // Every view, in case the views do not share a process.
                     // Each owner draws its page again, if it has one.
                     let views: Vec<_> = REST.with(|rest| {
-                        rest.borrow().views.iter().filter_map(|view| view.upgrade()).collect()
+                        rest.borrow()
+                            .views
+                            .iter()
+                            .filter_map(|view| view.upgrade())
+                            .collect()
                     });
                     views.iter().for_each(|view| view.terminate_web_process());
                 }
