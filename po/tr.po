@@ -2650,14 +2650,14 @@ msgid "Report a Problem"
 msgstr "Sorun Bildir"
 
 #: app/src/notify.rs:65 app/src/ui/conversation.rs:634
-#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1312
+#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1321
 #: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:496
 msgid "Archive"
 msgstr "Arşivle"
 
 #: app/src/notify.rs:66 app/src/ui/conversation.rs:635
-#: app/src/ui/conversation.rs:1356 app/src/ui/preferences.rs:196
+#: app/src/ui/conversation.rs:1365 app/src/ui/preferences.rs:196
 #: app/src/ui/rules.rs:460 app/src/ui/window/message_menu.rs:135
 msgid "Mark as Read"
 msgstr "Okundu İşaretle"
@@ -6979,7 +6979,7 @@ msgstr ""
 "Tüm cihazlarda Google Takvim listenizden çıkar. Daha sonra tekrar abone "
 "olabilirsiniz."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2385
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2394
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Abonelikten Çık"
@@ -7644,7 +7644,7 @@ msgstr "Şifrele"
 msgid "Request Read Receipt"
 msgstr "Okundu Bildirimi İste"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2050
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2059
 msgid "Choose a Time…"
 msgstr "Zaman Seç…"
 
@@ -9016,18 +9016,18 @@ msgstr "Gizliliğinizi korumak için uzak resimler gizlendi"
 msgid "Load Images"
 msgstr "Resimleri Yükle"
 
-#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1363
+#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1372
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:137
 msgid "Flag"
 msgstr "Bayrak Ekle"
 
 #: app/src/ui/conversation.rs:637 app/src/ui/conversation.rs:802
-#: app/src/ui/conversation.rs:1129 app/src/ui/conversation.rs:1368
+#: app/src/ui/conversation.rs:1138 app/src/ui/conversation.rs:1377
 msgid "Mute"
 msgstr "Sessize Al"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:793
-#: app/src/ui/conversation.rs:1300 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:1309 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:133 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Çöp Kutusu'na Taşı"
@@ -9044,11 +9044,11 @@ msgstr "İşlemler ve kısayollar tümüne uygulanır. Esc seçimi temizler."
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Arşivle (E veya Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1283
+#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1292
 msgid "Move to Trash (Delete)"
 msgstr "Çöp Kutusu'na Taşı (Delete)"
 
-#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1293
+#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1302
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Gereksiz (Ctrl+Shift+J)"
 
@@ -9057,7 +9057,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Okunmadı İşaretle (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:727 app/src/ui/conversation.rs:731
-#: app/src/ui/conversation.rs:2096
+#: app/src/ui/conversation.rs:2105
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Bayrak Ekle (Ctrl+Shift+L)"
 
@@ -9115,7 +9115,7 @@ msgstr "Bana Hatırlat"
 msgid "Open in New Window"
 msgstr "Yeni Pencerede Aç"
 
-#: app/src/ui/conversation.rs:827 app/src/ui/conversation.rs:1096
+#: app/src/ui/conversation.rs:827 app/src/ui/conversation.rs:1105
 msgid "Add Sender to VIPs"
 msgstr "Göndereni VIP'lere Ekle"
 
@@ -9125,7 +9125,7 @@ msgstr "Göndereni VIP'lere Ekle"
 msgid "Block Sender…"
 msgstr "Göndereni Engelle…"
 
-#: app/src/ui/conversation.rs:843 app/src/ui/conversation.rs:1116
+#: app/src/ui/conversation.rs:843 app/src/ui/conversation.rs:1125
 msgid "Categorize Sender"
 msgstr "Göndereni Kategorilendir"
 
@@ -9134,80 +9134,80 @@ msgstr "Göndereni Kategorilendir"
 msgid "Tags"
 msgstr "İşaret Etiketleri"
 
-#: app/src/ui/conversation.rs:1094
+#: app/src/ui/conversation.rs:1103
 msgid "Remove Sender from VIPs"
 msgstr "Göndereni VIP'lerden Kaldır"
 
-#: app/src/ui/conversation.rs:1127 app/src/ui/conversation.rs:1366
+#: app/src/ui/conversation.rs:1136 app/src/ui/conversation.rs:1375
 msgid "Unmute"
 msgstr "Sesi Aç"
 
-#: app/src/ui/conversation.rs:1282
+#: app/src/ui/conversation.rs:1291
 msgid "Delete Forever (Delete)"
 msgstr "Kalıcı Olarak Sil (Delete)"
 
-#: app/src/ui/conversation.rs:1291
+#: app/src/ui/conversation.rs:1300
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Gereksiz Değil (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1299 app/src/ui/window/message_menu.rs:134
+#: app/src/ui/conversation.rs:1308 app/src/ui/window/message_menu.rs:134
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "Kalıcı Olarak Sil"
 
-#: app/src/ui/conversation.rs:1304
+#: app/src/ui/conversation.rs:1313
 msgid "Not Junk"
 msgstr "Gereksiz Değil"
 
-#: app/src/ui/conversation.rs:1358 app/src/ui/window/message_menu.rs:136
+#: app/src/ui/conversation.rs:1367 app/src/ui/window/message_menu.rs:136
 msgid "Mark as Unread"
 msgstr "Okunmadı İşaretle"
 
-#: app/src/ui/conversation.rs:1361 app/src/ui/window/message_menu.rs:138
+#: app/src/ui/conversation.rs:1370 app/src/ui/window/message_menu.rs:138
 msgid "Unflag"
 msgstr "Bayrağı Kaldır"
 
-#: app/src/ui/conversation.rs:1377
+#: app/src/ui/conversation.rs:1386
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "{count} Yazışma Seçildi"
 msgstr[1] "{count} Yazışma Seçildi"
 
-#: app/src/ui/conversation.rs:1383
+#: app/src/ui/conversation.rs:1392
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "{count} İleti Seçildi"
 msgstr[1] "{count} İleti Seçildi"
 
-#: app/src/ui/conversation.rs:2095
+#: app/src/ui/conversation.rs:2104
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Bayrağı Kaldır (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2108
+#: app/src/ui/conversation.rs:2117
 msgid "Mark as Read (U)"
 msgstr "Okundu İşaretle (U)"
 
-#: app/src/ui/conversation.rs:2109
+#: app/src/ui/conversation.rs:2118
 msgid "Mark as Unread (U)"
 msgstr "Okunmadı İşaretle (U)"
 
-#: app/src/ui/conversation.rs:2380
+#: app/src/ui/conversation.rs:2389
 msgid "This message is from a mailing list"
 msgstr "Bu ileti bir posta listesinden geliyor"
 
-#: app/src/ui/conversation.rs:2390
+#: app/src/ui/conversation.rs:2399
 msgid "Hide for This Sender"
 msgstr "Bu Gönderen İçin Gizle"
 
-#: app/src/ui/conversation.rs:2396
+#: app/src/ui/conversation.rs:2405
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Bu Gönderen İçin Posta Listesi Bildirimini Gizle"
 
-#: app/src/ui/conversation.rs:2458
+#: app/src/ui/conversation.rs:2467
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2475 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2484 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Bayrağı Temizle"
 
