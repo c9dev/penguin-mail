@@ -2439,37 +2439,37 @@ msgstr ""
 
 #: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
 #: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1400
-#: app/src/core.rs:1454 app/src/core.rs:1553 app/src/core.rs:1809
+#: app/src/core.rs:1455 app/src/core.rs:1554 app/src/core.rs:1810
 msgid "Demo mode cannot add real accounts."
 msgstr "Mode demo tidak dapat menambahkan akun sungguhan."
 
-#: app/src/core.rs:1073 app/src/core.rs:1833 app/src/core.rs:1874
-#: app/src/core.rs:2149
+#: app/src/core.rs:1073 app/src/core.rs:1834 app/src/core.rs:1875
+#: app/src/core.rs:2150
 msgid "Canceled."
 msgstr "Dibatalkan."
 
-#: app/src/core.rs:1728 app/src/core.rs:1754
+#: app/src/core.rs:1729 app/src/core.rs:1755
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Akun ini tidak menyimpan sandi yang dapat digunakan server kalender atau "
 "kontak."
 
-#: app/src/core.rs:1878
+#: app/src/core.rs:1879
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Hapus kotak surat bersama akun ini sebelum menghapus akun yang digunakan "
 "untuk masuk."
 
-#: app/src/core.rs:2075 app/src/core.rs:2175
+#: app/src/core.rs:2076 app/src/core.rs:2176
 msgid "The demo cannot switch accounts."
 msgstr "Demo tidak dapat beralih akun."
 
-#: app/src/core.rs:2129
+#: app/src/core.rs:2130
 msgid "The demo cannot connect a calendar."
 msgstr "Mode demo tidak dapat menghubungkan kalender."
 
-#: app/src/core.rs:2195
+#: app/src/core.rs:2196
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Berhenti menunggu peramban setelah lima menit."
 
