@@ -84,7 +84,10 @@ fn check_signs_in_to_real_servers_and_refuses_a_certificate_for_another_name() {
             .await
             .expect_err("a certificate for another name");
         assert!(
-            matches!(mismatch, CheckError::Imap(ImapError::Tls { .. })),
+            matches!(
+                mismatch,
+                CheckError::Imap(ImapError::Certificate(_) | ImapError::Tls { .. })
+            ),
             "a name mismatch reads as a certificate error: {mismatch:?}"
         );
 

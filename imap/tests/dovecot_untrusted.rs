@@ -1,5 +1,6 @@
 //! `mailrs_imap::check` against a Dovecot whose certificate a root signed
-//! that this process does not trust: the check stops at the certificate.
+//! that this process does not trust: the check stops at the certificate,
+//! and passes once the person accepts the certificate of each server.
 //! Its own binary, because it trusts a different root from `dovecot.rs`,
 //! and the environment belongs to the whole process.
 
@@ -38,19 +39,19 @@ fn check_refuses_a_certificate_from_a_root_nobody_trusts() {
             security: Security::Tls,
             user_name: UserName::Address,
         };
-        let refused = check(
-            &at(dovecot.imaps),
-            &at(sink.smtp),
-            ADDRESS,
-            ADDRESS,
-            &password,
-            &password,
-        )
-        .await
-        .expect_err("a certificate nobody vouches for");
-        assert!(
-            matches!(refused, CheckError::Imap(ImapError::Tls { .. })),
-            "an unknown root reads as a certificate error: {refused:?}"
-        );
+        let (imaps, smtps) = (at(dovecot.imaps), at(sink.smtp));
+        let run = || check(&imaps, &smtps, ADDRESS, ADDRESS, &password, &password);
+        let refused = run().await.expect_err("a certificate nobody vouches for");
+        let CheckError::Imap(ImapError::Certificate(imap_cert)) = refused else {
+            panic!("an unknown root is a certificate error: {refused:?}");
+        };
+        mailrs_tls::add_pin(imap_cert.pin());
+        // The outgoing server shows its own certificate.
+        let refused = run().await.expect_err("the outgoing certificate too");
+        let CheckError::Smtp(ImapError::Certificate(smtp_cert)) = refused else {
+            panic!("the outgoing server is refused next: {refused:?}");
+        };
+        mailrs_tls::add_pin(smtp_cert.pin());
+        run().await.expect("both certificates accepted");
     });
 }

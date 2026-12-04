@@ -252,6 +252,10 @@ fn classify(err: &SyncError, password: bool) -> Failure {
             retry_after: None,
         },
         SyncError::Backend(BackendError::NeedsReauth) => Failure::Reauth,
+        SyncError::Backend(BackendError::Certificate(_)) => Failure::Retry {
+            state: AccountState::NeedsCertificate,
+            retry_after: None,
+        },
         SyncError::Backend(BackendError::Offline(_)) => Failure::Retry {
             state: AccountState::Offline,
             retry_after: None,
@@ -415,6 +419,9 @@ async fn run_account(
                 }
                 Failure::Retry { state, retry_after } => {
                     tracing::warn!(account = sync.account_id(), error = %err, "sync failed; backing off");
+                    if let SyncError::Backend(BackendError::Certificate(issue)) = &err {
+                        crate::certificate::note(sync.account_id(), Arc::clone(issue));
+                    }
                     if reported != Some(state) {
                         reported = Some(state);
                         report(&sync, state).await;
@@ -568,6 +575,26 @@ mod tests {
         };
         assert_eq!(state, AccountState::DownloadLimit);
         assert_eq!(retry_after, Some(crate::error::DOWNLOAD_LIMIT_WAIT));
+    }
+
+    #[test]
+    fn an_untrusted_certificate_waits_for_the_person_and_keeps_its_state() {
+        let issue = std::sync::Arc::new(mailrs_tls::CertIssue {
+            host: "mail.mynet.test".into(),
+            port: 993,
+            der: vec![1],
+            reason: mailrs_tls::Reason::UnknownIssuer,
+            pinned: None,
+        });
+        let err = SyncError::Backend(BackendError::Certificate(issue.clone()));
+        let Failure::Retry { state, .. } = classify(&err, true) else {
+            panic!("a certificate waits");
+        };
+        assert_eq!(state, AccountState::NeedsCertificate);
+        crate::certificate::note(77_001, issue.clone());
+        assert_eq!(crate::certificate::pending(77_001), Some(issue));
+        crate::certificate::clear(77_001);
+        assert_eq!(crate::certificate::pending(77_001), None);
     }
 
     #[test]

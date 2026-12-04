@@ -725,6 +725,16 @@ pub enum Outcome {
     Failed(Failure),
 }
 
+/// The certificate a failed sign-in was refused for, when the person may
+/// accept it.
+pub fn refused_certificate(err: &anyhow::Error) -> Option<std::sync::Arc<mailrs_tls::CertIssue>> {
+    match err.downcast_ref::<CheckError>()? {
+        CheckError::Imap(ImapError::Certificate(issue))
+        | CheckError::Smtp(ImapError::Certificate(issue)) => Some(issue.clone()),
+        _ => None,
+    }
+}
+
 /// What `tried`'s failure does next, for `address`. Only a connection or
 /// a TLS failure is worth another candidate: the port was blocked or the
 /// certificate did not match, which says nothing about the password. A
@@ -735,8 +745,11 @@ pub fn after_failure(err: &anyhow::Error, tried: &Proposal, address: &Address) -
     let worth_another_candidate = matches!(
         err.downcast_ref::<CheckError>(),
         Some(
-            CheckError::Imap(ImapError::Network(_) | ImapError::Tls { .. })
-                | CheckError::Smtp(ImapError::Network(_) | ImapError::Tls { .. })
+            CheckError::Imap(
+                ImapError::Network(_) | ImapError::Tls { .. } | ImapError::Certificate(_)
+            ) | CheckError::Smtp(
+                ImapError::Network(_) | ImapError::Tls { .. } | ImapError::Certificate(_)
+            )
         )
     );
     let next = worth_another_candidate
@@ -866,6 +879,13 @@ fn failure_given(err: &anyhow::Error, proposal: &Proposal, plug: Plug) -> Failur
         ),
         // A TLS failure can be an untrusted certificate, a wrong name, or
         // an unsupported protocol. Keep the detail in the log.
+        ImapError::Certificate(issue) => {
+            let line = fill(
+                &gettext("The certificate of {host} is not trusted."),
+                &[("host", &issue.host)],
+            );
+            Failure::plain(line.clone(), gettext("Certificate not trusted"), line)
+        }
         ImapError::Tls { host, .. } => {
             let line = fill(
                 &gettext("Could not verify the secure connection to {host}."),

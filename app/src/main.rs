@@ -16,6 +16,7 @@ mod autostart;
 mod booking_reader;
 #[cfg(target_os = "macos")]
 mod bundle;
+mod certificate;
 mod clock_format;
 mod compose;
 mod contacts;

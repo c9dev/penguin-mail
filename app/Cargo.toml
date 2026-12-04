@@ -22,6 +22,7 @@ mailrs-imap.workspace = true
 mailrs-jmap.workspace = true
 mailrs-mime.workspace = true
 mailrs-store.workspace = true
+mailrs-tls.workspace = true
 # `--demo` runs on sync's in-memory Gmail, so the app asks for it.
 mailrs-sync = { workspace = true, features = ["fake"] }
 mailrs-ai.workspace = true
@@ -97,6 +98,8 @@ windows-core = "0.62"
 embed-resource = "3.0.12"
 
 [dev-dependencies]
+# A self-signed certificate for the certificate review's tests.
+rcgen.workspace = true
 # Tests fix the locale's week start and clock.
 mailrs-client = { workspace = true, features = ["fake"] }
 mail-parser.workspace = true

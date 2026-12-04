@@ -2768,7 +2768,7 @@ fn heading(
         super::name(&image, &tip);
         if matches!(
             account.state,
-            AccountState::NeedsReauth | AccountState::Stopped
+            AccountState::NeedsReauth | AccountState::Stopped | AccountState::NeedsCertificate
         ) {
             image.add_css_class("warning");
         } else {
@@ -2891,6 +2891,10 @@ fn status_of(account: &Account) -> Option<(&'static str, String)> {
         AccountState::NeedsReauth => Some((
             "dialog-warning-symbolic",
             gettext("Sign in again to keep syncing"),
+        )),
+        AccountState::NeedsCertificate => Some((
+            "dialog-warning-symbolic",
+            crate::certificate::waiting_line(),
         )),
         AccountState::Offline => Some(("network-offline-symbolic", gettext("Offline"))),
         AccountState::BackingOff => Some((

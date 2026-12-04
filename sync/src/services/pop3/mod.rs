@@ -170,6 +170,7 @@ impl From<Pop3Error> for BackendError {
     fn from(err: Pop3Error) -> Self {
         match err {
             Pop3Error::Network(detail) => BackendError::Offline(detail),
+            Pop3Error::Certificate(issue) => BackendError::Certificate(issue),
             Pop3Error::Auth { .. } => BackendError::NeedsReauth,
             Pop3Error::InUse(_) => BackendError::RateLimited(None),
             other @ (Pop3Error::Tls { .. }

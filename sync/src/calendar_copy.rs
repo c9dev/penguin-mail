@@ -470,6 +470,13 @@ impl<A: Accounts> CalendarCopy<A> {
                 self.report(account_id, AccountState::NeedsReauth).await
             }
             Some(_) if read.is_ok() => self.report(account_id, AccountState::Ok).await,
+            Some(_) => {
+                if let Err(SyncError::Backend(BackendError::Certificate(issue))) = &read {
+                    crate::certificate::note(account_id, Arc::clone(issue));
+                    self.report(account_id, AccountState::NeedsCertificate)
+                        .await;
+                }
+            }
             _ => {}
         }
         read

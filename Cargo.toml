@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["domain", "mime", "gmail", "graph", "jmap", "discover", "imap", "dav", "sieve", "pop3", "store", "sync", "pgp", "smime", "ai", "cli", "client", "app", "testmail"]
+members = ["domain", "tls", "mime", "gmail", "graph", "jmap", "discover", "imap", "dav", "sieve", "pop3", "store", "sync", "pgp", "smime", "ai", "cli", "client", "app", "testmail"]
 exclude = ["vendor/ksni", "vendor/zbus"]
 
 [workspace.package]
@@ -26,6 +26,7 @@ mailrs-dav = { path = "dav" }
 mailrs-sieve = { path = "sieve" }
 mailrs-pop3 = { path = "pop3" }
 mailrs-store = { path = "store" }
+mailrs-tls = { path = "tls" }
 mailrs-sync = { path = "sync" }
 mailrs-pgp = { path = "pgp" }
 mailrs-smime = { path = "smime" }
@@ -109,6 +110,11 @@ toml = "1.2.3"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 url = "2.5.9"
+# Reads the names, issuer and dates of a server certificate the person is
+# asked to accept (Rusticata project; pure Rust, no network).
+x509-parser = { version = "0.18.1", default-features = false }
+# A self-signed certificate for the tests (rustls project).
+rcgen = "0.14.7"
 webkit = { package = "webkit6", version = "0.6.1", features = ["v2_50"] }
 # AppKit and WebKit's own API, for the web view on macOS.
 block2 = "0.6.2"
