@@ -110,6 +110,27 @@
 
   <!-- scripts/metainfo.sh writes this list from CHANGELOG.md. -->
   <releases>
+    <release version="1.1.1" date="2026-12-04">
+      <url type="details">https://github.com/c9dev/penguin-mail/releases/tag/v1.1.1</url>
+      <description translate="no">
+        <p>New</p>
+        <ul>
+          <li>Add a company Exchange Server account, for mail on an Exchange server your company runs itself that is reachable only through its web address. Choose Exchange Server when you add an account, then give your email address, the server address (the form starts from <code>https://mail.&lt;your domain&gt;/EWS/Exchange.asmx</code>), your user name and your password. A user name such as <code>DOMAINuser</code> signs in with NTLM, the way Outlook does, including on servers that require Extended Protection; a server that offers only Negotiate or Basic over HTTPS works too, and a plain <code>http://</code> server never gets your password. You get your folders, new mail, reading, read and unread, flags, moving, deleting, searching, drafts and sending, and a server certificate your computer does not trust goes through the same review as other accounts. Microsoft 365 stays on Microsoft Graph. Exchange accounts have so far run only against a test server, not a real Exchange server, so please report what you find. They have no calendar, contacts or rules on the server, and they check for mail instead of being told of it.</li>
+          <li>The label and folder picker has a search box that has focus when it opens. Type to narrow the list, press Up or Down to move through the matches, and press Enter to apply the first one or the one you moved to. With Gmail's shortcuts, <code>v</code> opens the picker.</li>
+          <li>Accept the certificate of a server your computer does not trust, as other mail apps let you. When adding an account, and later on an account whose server shows a new or changed certificate, a review shows the server, why it was refused, the names it covers, who issued it, its dates and its SHA-256 fingerprint. Accept This Certificate trusts that one certificate for that server and account, and Penguin Mail asks again if the server shows another. It covers mail, sending, POP3, rules, calendars and contacts.</li>
+        </ul>
+        <p>Fixed</p>
+        <ul>
+          <li>A company's registration number or a phone number near the word "code" no longer shows as a one-time code card, as it did for the "company code" in Revolut's statement mail.</li>
+          <li>Penguin Mail gives back the memory its mail viewer collects while you read. After a few minutes with the window minimized or hidden, or with no conversation open, the viewer restarts, and the next conversation you open appears as usual. It never restarts while a message is on screen.</li>
+          <li>In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.</li>
+          <li>Penguin Mail asks calendar and contact servers for each event and contact by its path, as other mail apps do, for iCloud calendars that listed no events and an iCloud address book that failed to load.</li>
+          <li>On an IMAP, JMAP or Microsoft account, Archive lists the Archive folder and no longer every message in a folder you made. Its unread count follows.</li>
+          <li>The Flatpak syncs again on Ubuntu 24.04, Linux Mint 22 and other systems with an older Flatpak D-Bus proxy. Since 1.1.0 it could not reach the keyring there, so no account synced.</li>
+          <li>In Contacts, moving the pointer over a person no longer opens them; a click does. Contacts now has the window's close, minimize and maximize buttons, and on a narrow window a button that opens the sidebar, and the person page fits a phone-width window.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-02">
       <url type="details">https://github.com/c9dev/penguin-mail/releases/tag/v1.1.0</url>
       <description translate="no">
