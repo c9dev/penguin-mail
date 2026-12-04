@@ -2694,6 +2694,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tracing",
+ "url",
  "x509-parser",
 ]
 

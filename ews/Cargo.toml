@@ -25,6 +25,7 @@ thiserror.workspace = true
 tokio.workspace = true
 tokio-rustls.workspace = true
 tracing.workspace = true
+url.workspace = true
 # The signature hash of the server certificate, for the channel binding.
 x509-parser.workspace = true
 
