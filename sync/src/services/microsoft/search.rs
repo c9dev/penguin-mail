@@ -1,6 +1,6 @@
 //! Searching on Graph with `$search`, in KQL.
 
-mod kql;
+pub(crate) mod kql;
 
 use std::collections::{HashSet, VecDeque};
 

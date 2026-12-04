@@ -210,6 +210,15 @@ impl Connector {
             }
             Provider::Pop3 => connect_pop3(db, Arc::clone(&self.secrets.passwords), account).await,
             Provider::Jmap => connect_jmap(db, &self.secrets, account, window_days).await,
+            Provider::Ews => {
+                connect_ews(
+                    db,
+                    Arc::clone(&self.secrets.passwords),
+                    account,
+                    window_days,
+                )
+                .await
+            }
             Provider::CalDav => {
                 connect_caldav(db, Arc::clone(&self.secrets.passwords), account).await
             }
@@ -659,6 +668,65 @@ pub(crate) async fn connect_pop3_within<P: PasswordStore + 'static>(
         account_id: id,
         address: account.email.clone(),
         provider_name,
+        found,
+        local: None,
+        local_kept: false,
+    };
+    Ok(services.with_beside(beside))
+}
+
+/// An Exchange account's services: its EWS address and user name from the
+/// store, its password from the keyring. Nothing here talks to a server;
+/// the client signs in when sync first asks.
+pub async fn connect_ews<P: PasswordStore + 'static>(
+    db: &Db,
+    passwords: Arc<P>,
+    account: &Account,
+    window_days: i64,
+) -> Result<AccountServices, SyncError> {
+    let (id, wait) = (account.id, STEP_WAIT);
+    let saved = bounded(
+        id,
+        "the mail store",
+        wait,
+        db.read(move |c| mailrs_store::ews::load(c, id)),
+    )
+    .await?;
+    let dav = Arc::clone(&passwords);
+    let password = read_secret(passwords, id, wait).await?;
+    let (Some(saved), Some(password)) = (saved, password) else {
+        let marked = db.write(move |c| accounts::set_state(c, id, AccountState::NeedsReauth));
+        bounded(id, "the mail store", wait, marked).await?;
+        return Err(BackendError::NeedsReauth.into());
+    };
+    let endpoint =
+        mailrs_ews::Endpoint::from_input(&saved.url).map_err(crate::services::ews::backend)?;
+    let user_name = match saved.user_name.trim() {
+        "" => account.email.clone(),
+        name => name.to_string(),
+    };
+    let secret = password.clone();
+    let client = mailrs_ews::EwsClient::new(
+        endpoint,
+        mailrs_ews::Credentials {
+            user_name,
+            password,
+        },
+    );
+    let services = AccountServices::ews(
+        db.clone(),
+        id,
+        Arc::new(client),
+        crate::services::EwsSettings {
+            address: account.email.clone(),
+            window_days,
+        },
+    );
+    let found = confirmed(db, id, &secret, dav, wait).await?;
+    let beside = Beside {
+        account_id: id,
+        address: account.email.clone(),
+        provider_name: "Exchange".to_string(),
         found,
         local: None,
         local_kept: false,

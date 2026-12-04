@@ -19,6 +19,7 @@ pub mod finding;
 mod google;
 
 pub use google::withheld as withheld_by_grant;
+pub mod ews;
 pub mod imap;
 pub mod jmap;
 pub(crate) mod local;
@@ -35,6 +36,7 @@ pub use beside::RulesBeside;
 pub use caldav::CalDav;
 pub use carddav::CardDav;
 pub use clients::{AnyDav, AnyGmail, AnyGraph, AnyImap, AnyJmap, AnyPop3, AnySieve, AnySmtp};
+pub use ews::{Ews, EwsSettings};
 pub use google::{Google, ID_PAGE_SIZE, LIST_PAGE_SIZE, is_workspace};
 pub use imap::{GmailImap, Imap, ImapApi, ImapSettings, Submit};
 pub use jmap::{Jmap, JmapApi, JmapSettings, JmapSieve, SERVER_REPLY_SCRIPT};
@@ -703,6 +705,28 @@ impl AccountServices {
             rules: Some(AnyRules::Local(LocalRules::new(db, account_id))),
             auto_reply: None,
             identities: AnyIdentities::Pop3(adapter),
+        }
+    }
+
+    /// An on-premises Exchange account over EWS. Contacts and rules live on
+    /// this computer, as for POP3.
+    pub fn ews(
+        db: Db,
+        account_id: AccountId,
+        client: Arc<mailrs_ews::EwsClient>,
+        settings: EwsSettings,
+    ) -> Self {
+        let adapter = Ews::new(client, settings);
+        AccountServices {
+            mail: AnyMail::Ews(adapter.clone()),
+            calendar: None,
+            contacts: Some(AnyContacts::Local(LocalContacts::new(
+                db.clone(),
+                account_id,
+            ))),
+            rules: Some(AnyRules::Local(LocalRules::new(db, account_id))),
+            auto_reply: None,
+            identities: AnyIdentities::Ews(adapter),
         }
     }
 

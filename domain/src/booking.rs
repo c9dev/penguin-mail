@@ -758,10 +758,10 @@ pub(crate) fn trusts(receiver: &Receiver<'_>, name: Option<&str>) -> bool {
         (Provider::Gmail, server) => server == Some("mx.google.com"),
         (Provider::Microsoft, None) => true,
         (Provider::Microsoft, Some(_)) => server.as_deref().is_some_and(|s| KEYLESS.contains(&s)),
-        (Provider::Imap | Provider::Pop3 | Provider::Jmap, None) => {
+        (Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews, None) => {
             host.as_deref().is_some_and(|h| KEYLESS.contains(&h))
         }
-        (Provider::Imap | Provider::Pop3 | Provider::Jmap, Some(_)) => {
+        (Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews, Some(_)) => {
             match (host.as_deref(), server.as_deref()) {
                 (Some(host), Some(server)) => {
                     host == server

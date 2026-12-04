@@ -21,6 +21,7 @@ mod contacts;
 mod engine;
 mod event_change;
 mod event_types;
+mod ews;
 mod export;
 mod finding;
 mod goa_connect;

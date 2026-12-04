@@ -49,6 +49,7 @@ pub(super) fn receiving_host(
         Provider::Imap => servers::load(conn, account.id)?.map(|s| s.imap.host),
         Provider::Pop3 => servers::load_pop3(conn, account.id)?.map(|s| s.pop3.host),
         Provider::Jmap => jmap::load(conn, account.id)?.and_then(|j| host_of(&j.session_url)),
+        Provider::Ews => mailrs_store::ews::load(conn, account.id)?.and_then(|e| host_of(&e.url)),
         _ => None,
     })
 }
