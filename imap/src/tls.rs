@@ -472,10 +472,7 @@ mod tests {
             "imap.example.com",
             std::io::Error::new(std::io::ErrorKind::InvalidData, bad),
         );
-        assert!(
-            matches!(err, ImapError::Tls { ref host, .. } if host == "imap.example.com"),
-            "{err:?}"
-        );
+        assert!(matches!(err, ImapError::Tls { ref host, .. } if host == "imap.example.com"));
     }
 
     #[test]
