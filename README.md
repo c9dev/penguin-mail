@@ -52,8 +52,8 @@ in. To change it, remove the account and add it again.
 ## Features
 
 Penguin Mail has mail for Gmail, Microsoft (Outlook.com, Hotmail, Live and
-Microsoft 365), IMAP and POP3 accounts, a calendar, contacts, OpenPGP and
-S/MIME, rules, and an optional assistant. An IMAP or POP3 account gets its
+Microsoft 365), IMAP, POP3 and company Exchange Server accounts, a calendar,
+contacts, OpenPGP and S/MIME, rules, and an optional assistant. An IMAP or POP3 account gets its
 calendar and contacts over CalDAV and CardDAV where the provider offers them,
 and an IMAP account its rules over ManageSieve.
 
