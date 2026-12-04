@@ -1,0 +1,536 @@
+//! The mail calls the client needs, typed with Thunderbird's `ews` crate
+//! and sent over the account's one connection.
+
+use base64::{Engine as _, engine::general_purpose::STANDARD};
+use ews::message_xml::ServerBusy;
+use ews::response::ResponseCode;
+use ews::server_version::ExchangeServerVersion;
+use ews::soap::{Envelope, Header};
+use ews::{
+    BaseFolderId, BaseItemId, BaseShape, CopyMoveItemData, DeleteType, Flag, FlagStatus,
+    Folder, FolderShape, ItemShape, Message, MessageDisposition, MessageXml, MimeContent, Operation,
+    OperationResponse, PathToElement, RealItem, ResponseClass,
+};
+use ews::{
+    create_item::CreateItem, delete_item::DeleteItem, get_folder::GetFolder, get_item::GetItem,
+    move_item::MoveItem, sync_folder_hierarchy::SyncFolderHierarchy,
+    sync_folder_items::SyncFolderItems, update_item::ConflictResolution,
+    update_item::ItemChange as UpdateChange, update_item::ItemChangeInner,
+    update_item::ItemChangeDescription, update_item::UpdateItem, update_item::Updates,
+};
+use tokio::sync::Mutex;
+
+use crate::{Connection, EwsError};
+
+
+const TYPES_NS: &str = "http://schemas.microsoft.com/exchange/services/2006/types";
+const MESSAGES_NS: &str = "http://schemas.microsoft.com/exchange/services/2006/messages";
+const SOAP_NS: &str = "http://schemas.xmlsoap.org/soap/envelope/";
+
+/// A mail folder from the hierarchy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FolderInfo {
+    pub id: String,
+    pub parent_id: Option<String>,
+    pub name: String,
+    pub class: Option<String>,
+    pub unread: u32,
+    pub total: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FolderChange {
+    Upsert(FolderInfo),
+    Deleted(String),
+}
+
+/// One change to a folder's items. EWS reports a read change as its own
+/// kind, not as an update.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ItemChange {
+    Created(Box<Message>),
+    Updated(Box<Message>),
+    Deleted(String),
+    ReadChanged { id: String, is_read: bool },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ItemsPage {
+    pub changes: Vec<ItemChange>,
+    pub state: String,
+    /// The page holds the last change in range.
+    pub done: bool,
+}
+
+/// What the metadata calls ask for beside the id.
+const META_FIELDS: &[&str] = &[
+    "item:Subject",
+    "message:From",
+    "message:ToRecipients",
+    "message:CcRecipients",
+    "item:DateTimeReceived",
+    "item:Size",
+    "item:HasAttachments",
+    "message:IsRead",
+    "item:Flag",
+    "message:InternetMessageId",
+    "item:ConversationId",
+    "item:Preview",
+    "item:InReplyTo",
+    "message:References",
+    "item:ParentFolderId",
+];
+
+fn field(uri: &str) -> PathToElement {
+    PathToElement::FieldURI {
+        field_URI: uri.to_owned(),
+    }
+}
+
+fn meta_shape() -> ItemShape {
+    let mut props: Vec<PathToElement> = META_FIELDS.iter().map(|f| field(f)).collect();
+    for header in ["List-Unsubscribe", "List-Unsubscribe-Post"] {
+        props.push(PathToElement::IndexedFieldURI {
+            field_URI: "item:InternetMessageHeader".into(),
+            field_index: header.into(),
+        });
+    }
+    ItemShape {
+        base_shape: BaseShape::IdOnly,
+        include_mime_content: None,
+        additional_properties: Some(props),
+    }
+}
+
+fn item_ids(ids: &[String]) -> Vec<BaseItemId> {
+    ids.iter()
+        .map(|id| BaseItemId::ItemId {
+            id: id.clone(),
+            change_key: None,
+        })
+        .collect()
+}
+
+fn response_error(e: ews::response::ResponseError) -> EwsError {
+    if e.response_code == ResponseCode::ErrorServerBusy
+        && let Some(MessageXml::ServerBusy(ServerBusy {
+            back_off_milliseconds,
+        })) = e.message_xml
+    {
+        return EwsError::Busy {
+            back_off_ms: u64::from(back_off_milliseconds),
+        };
+    }
+    EwsError::Server {
+        code: format!("{:?}", e.response_code),
+        message: e.message_text,
+    }
+}
+
+fn parse<R: OperationResponse>(text: &str) -> Result<Vec<ResponseClass<R::Message>>, EwsError> {
+    match Envelope::<R>::from_xml_document(text.as_bytes()) {
+        Ok(envelope) => Ok(envelope.body.into_response_messages()),
+        Err(ews::Error::RequestFault(fault)) => {
+            let code = fault.detail.as_ref().and_then(|d| d.response_code);
+            if code == Some(ResponseCode::ErrorServerBusy)
+                && let Some(MessageXml::ServerBusy(busy)) =
+                    fault.detail.as_ref().and_then(|d| d.message_xml.clone())
+            {
+                return Err(EwsError::Busy {
+                    back_off_ms: u64::from(busy.back_off_milliseconds),
+                });
+            }
+            Err(EwsError::Server {
+                code: code.map_or_else(|| fault.faultcode.clone(), |c| format!("{c:?}")),
+                message: fault.faultstring,
+            })
+        }
+        Err(other) => Err(EwsError::BadAnswer(other.to_string())),
+    }
+}
+
+/// The messages of the successes, or the first error.
+fn all_ok<M>(classes: Vec<ResponseClass<M>>) -> Result<Vec<M>, EwsError> {
+    classes
+        .into_iter()
+        .map(|class| match class {
+            ResponseClass::Success(m) | ResponseClass::Warning(m) => Ok(m),
+            ResponseClass::Error(e) => Err(response_error(e)),
+        })
+        .collect()
+}
+
+/// The messages of the successes. An item the server no longer has is
+/// skipped; any other error stops the call.
+fn present<M>(classes: Vec<ResponseClass<M>>) -> Result<Vec<M>, EwsError> {
+    let mut out = Vec::new();
+    for class in classes {
+        match class {
+            ResponseClass::Success(m) | ResponseClass::Warning(m) => out.push(m),
+            ResponseClass::Error(e) if e.response_code == ResponseCode::ErrorItemNotFound => {}
+            ResponseClass::Error(e) => return Err(response_error(e)),
+        }
+    }
+    Ok(out)
+}
+
+fn messages_of(items: ews::Items) -> impl Iterator<Item = Message> {
+    items.inner.into_iter().map(RealItem::into_inner_message)
+}
+
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+pub struct EwsClient {
+    connection: Mutex<Connection>,
+}
+
+impl EwsClient {
+    pub fn new(connection: Connection) -> Self {
+        Self {
+            connection: Mutex::new(connection),
+        }
+    }
+
+    async fn send(&self, xml: Vec<u8>) -> Result<String, EwsError> {
+        let xml = String::from_utf8(xml).map_err(|e| EwsError::BadAnswer(e.to_string()))?;
+        self.connection.lock().await.post(xml).await
+    }
+
+    async fn call<O: Operation>(
+        &self,
+        body: O,
+    ) -> Result<Vec<ResponseClass<<O::Response as OperationResponse>::Message>>, EwsError> {
+        let envelope = Envelope {
+            headers: vec![Header::RequestServerVersion {
+                version: ExchangeServerVersion::Exchange2013_SP1,
+            }],
+            body,
+        };
+        let xml = envelope
+            .as_xml_document()
+            .map_err(|e| EwsError::BadAnswer(e.to_string()))?;
+        parse::<O::Response>(&self.send(xml).await?)
+    }
+
+    /// The mail folders that changed since `state`, and the state to keep.
+    pub async fn sync_folder_hierarchy(
+        &self,
+        state: Option<&str>,
+    ) -> Result<(Vec<FolderChange>, String), EwsError> {
+        use ews::sync_folder_hierarchy::Change;
+        let mut state = state.map(str::to_owned);
+        let mut changes = Vec::new();
+        loop {
+            let op = SyncFolderHierarchy {
+                folder_shape: FolderShape {
+                    base_shape: BaseShape::Default,
+                },
+                sync_folder_id: None,
+                sync_state: state.clone(),
+            };
+            let page = all_ok(self.call(op).await?)?
+                .into_iter()
+                .next()
+                .ok_or_else(|| EwsError::BadAnswer("no hierarchy answer".into()))?;
+            for change in page.changes.inner {
+                match change {
+                    Change::Create { folder } | Change::Update { folder } => {
+                        if let Folder::Folder {
+                            folder_id: Some(id),
+                            parent_folder_id,
+                            folder_class,
+                            display_name,
+                            total_count,
+                            unread_count,
+                            ..
+                        } = folder
+                        {
+                            // Calendars, contacts and tasks come as other variants.
+                            if folder_class.as_deref().is_none_or(|c| c.starts_with("IPF.Note")) {
+                                changes.push(FolderChange::Upsert(FolderInfo {
+                                    id: id.id,
+                                    parent_id: parent_folder_id.map(|p| p.id),
+                                    name: display_name.unwrap_or_default(),
+                                    class: folder_class,
+                                    unread: unread_count.unwrap_or(0),
+                                    total: total_count.unwrap_or(0),
+                                }));
+                            }
+                        }
+                    }
+                    Change::Delete { folder_id } => changes.push(FolderChange::Deleted(folder_id.id)),
+                }
+            }
+            state = Some(page.sync_state);
+            if page.includes_last_folder_in_range {
+                return Ok((changes, state.unwrap_or_default()));
+            }
+        }
+    }
+
+    /// One page of item changes in a folder since `state`.
+    pub async fn sync_folder_items(
+        &self,
+        folder_id: &str,
+        state: Option<&str>,
+        max: u16,
+    ) -> Result<ItemsPage, EwsError> {
+        use ews::sync_folder_items::Change;
+        let op = SyncFolderItems {
+            item_shape: meta_shape(),
+            sync_folder_id: BaseFolderId::new_folder(folder_id),
+            sync_state: state.map(str::to_owned),
+            ignore: None,
+            max_changes_returned: max,
+            sync_scope: None,
+        };
+        let page = all_ok(self.call(op).await?)?
+            .into_iter()
+            .next()
+            .ok_or_else(|| EwsError::BadAnswer("no sync answer".into()))?;
+        let changes = page
+            .changes
+            .inner
+            .into_iter()
+            .map(|change| match change {
+                Change::Create { item } => ItemChange::Created(Box::new(item.into_inner_message())),
+                Change::Update { item } => ItemChange::Updated(Box::new(item.into_inner_message())),
+                Change::Delete { item_id } => ItemChange::Deleted(item_id.id),
+                Change::ReadFlagChange { item_id, is_read } => ItemChange::ReadChanged {
+                    id: item_id.id,
+                    is_read,
+                },
+            })
+            .collect();
+        Ok(ItemsPage {
+            changes,
+            state: page.sync_state,
+            done: page.includes_last_item_in_range,
+        })
+    }
+
+    /// Metadata for items by id; an item the server no longer has is left out.
+    pub async fn get_meta(&self, ids: &[String]) -> Result<Vec<Message>, EwsError> {
+        let op = GetItem {
+            item_shape: meta_shape(),
+            item_ids: item_ids(ids),
+        };
+        Ok(present(self.call(op).await?)?
+            .into_iter()
+            .flat_map(|m| messages_of(m.items))
+            .collect())
+    }
+
+    /// The MIME of items by id, as (id, bytes). An item the server no
+    /// longer has is left out.
+    pub async fn get_mime(&self, ids: &[String]) -> Result<Vec<(String, Vec<u8>)>, EwsError> {
+        let op = GetItem {
+            item_shape: ItemShape {
+                base_shape: BaseShape::IdOnly,
+                include_mime_content: Some(true),
+                additional_properties: None,
+            },
+            item_ids: item_ids(ids),
+        };
+        let mut out = Vec::new();
+        for message in present(self.call(op).await?)?
+            .into_iter()
+            .flat_map(|m| messages_of(m.items))
+        {
+            let (Some(id), Some(mime)) = (message.item_id, message.mime_content) else {
+                continue;
+            };
+            let clean: String = mime.content.split_whitespace().collect();
+            let bytes = STANDARD
+                .decode(clean)
+                .map_err(|e| EwsError::BadAnswer(format!("MIME content: {e}")))?;
+            out.push((id.id, bytes));
+        }
+        Ok(out)
+    }
+
+    async fn update(&self, ids: &[String], uri: &str, message: Message) -> Result<(), EwsError> {
+        let op = UpdateItem {
+            message_disposition: MessageDisposition::SaveOnly,
+            conflict_resolution: Some(ConflictResolution::AutoResolve),
+            item_changes: ids
+                .iter()
+                .map(|id| UpdateChange {
+                    item_change: ItemChangeInner {
+                        item_id: BaseItemId::ItemId {
+                            id: id.clone(),
+                            change_key: None,
+                        },
+                        updates: Updates {
+                            inner: vec![ItemChangeDescription::SetItemField {
+                                field_uri: field(uri),
+                                message: message.clone(),
+                            }],
+                        },
+                    },
+                })
+                .collect(),
+        };
+        all_ok(self.call(op).await?).map(drop)
+    }
+
+    pub async fn set_read(&self, ids: &[String], read: bool) -> Result<(), EwsError> {
+        let message = Message {
+            is_read: Some(read),
+            ..Default::default()
+        };
+        self.update(ids, "message:IsRead", message).await
+    }
+
+    pub async fn set_flag(&self, ids: &[String], flagged: bool) -> Result<(), EwsError> {
+        let message = Message {
+            flag: Some(Flag {
+                flag_status: Some(if flagged {
+                    FlagStatus::Flagged
+                } else {
+                    FlagStatus::NotFlagged
+                }),
+                start_date: None,
+                due_date: None,
+                complete_date: None,
+            }),
+            ..Default::default()
+        };
+        self.update(ids, "item:Flag", message).await
+    }
+
+    /// Moves items; the new ids come back in order. A move gives an item a
+    /// new id.
+    pub async fn move_items(
+        &self,
+        ids: &[String],
+        to_folder_id: &str,
+    ) -> Result<Vec<String>, EwsError> {
+        let op = MoveItem {
+            inner: CopyMoveItemData {
+                to_folder_id: BaseFolderId::new_folder(to_folder_id),
+                item_ids: item_ids(ids),
+                return_new_item_ids: None,
+            },
+        };
+        Ok(all_ok(self.call(op).await?)?
+            .into_iter()
+            .flat_map(|m| messages_of(m.items))
+            .filter_map(|m| m.item_id.map(|i| i.id))
+            .collect())
+    }
+
+    /// Deletes to Deleted Items, or for good when `hard`.
+    pub async fn delete(&self, ids: &[String], hard: bool) -> Result<(), EwsError> {
+        let op = DeleteItem {
+            delete_type: if hard {
+                DeleteType::HardDelete
+            } else {
+                DeleteType::MoveToDeletedItems
+            },
+            send_meeting_cancellations: None,
+            affected_task_occurrences: None,
+            suppress_read_receipts: None,
+            item_ids: item_ids(ids),
+        };
+        all_ok(self.call(op).await?).map(drop)
+    }
+
+    fn mime_item(mime: &[u8], draft: bool) -> RealItem {
+        let extended_property = draft.then(|| {
+            // PR_MESSAGE_FLAGS = MSGFLAG_UNSENT: Outlook then shows a draft.
+            vec![ews::ExtendedProperty {
+                extended_field_URI: ews::ExtendedFieldURI {
+                    distinguished_property_set_id: None,
+                    property_set_id: None,
+                    property_tag: Some("0x0E07".into()),
+                    property_name: None,
+                    property_id: None,
+                    property_type: Some(ews::PropertyType::Integer),
+                },
+                value: "8".into(),
+            }]
+        });
+        RealItem::Message(Message {
+            mime_content: Some(MimeContent {
+                character_set: Some("UTF-8".into()),
+                content: STANDARD.encode(mime),
+            }),
+            extended_property,
+            ..Default::default()
+        })
+    }
+
+    /// Sends a message and keeps a copy in Sent Items.
+    pub async fn send_mime(&self, mime: &[u8]) -> Result<(), EwsError> {
+        let op = CreateItem {
+            message_disposition: Some(MessageDisposition::SendAndSaveCopy),
+            saved_item_folder_id: Some(BaseFolderId::new_distinguished("sentitems")),
+            items: vec![Self::mime_item(mime, false)],
+        };
+        all_ok(self.call(op).await?).map(drop)
+    }
+
+    /// Saves a draft in Drafts and returns its id.
+    pub async fn save_draft(&self, mime: &[u8]) -> Result<String, EwsError> {
+        let op = CreateItem {
+            message_disposition: Some(MessageDisposition::SaveOnly),
+            saved_item_folder_id: Some(BaseFolderId::new_distinguished("drafts")),
+            items: vec![Self::mime_item(mime, true)],
+        };
+        all_ok(self.call(op).await?)?
+            .into_iter()
+            .flat_map(|m| messages_of(m.items))
+            .find_map(|m| m.item_id.map(|i| i.id))
+            .ok_or_else(|| EwsError::BadAnswer("the saved draft has no id".into()))
+    }
+
+    pub async fn delete_draft(&self, id: &str) -> Result<(), EwsError> {
+        self.delete(&[id.to_owned()], true).await
+    }
+
+    /// Item ids in a folder matching an AQS query. `ews` 0.1.2's FindItem has
+    /// no QueryString, so this one request is written by hand.
+    pub async fn find(
+        &self,
+        folder_id: &str,
+        query: &str,
+        max: u32,
+    ) -> Result<Vec<String>, EwsError> {
+        let xml = format!(
+            r#"<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS}" xmlns:t="{TYPES_NS}" xmlns:m="{MESSAGES_NS}"><soap:Header><t:RequestServerVersion Version="Exchange2013_SP1"/></soap:Header><soap:Body><m:FindItem Traversal="Shallow"><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape></m:ItemShape><m:IndexedPageItemView MaxEntriesReturned="{max}" Offset="0" BasePoint="Beginning"/><m:ParentFolderIds><t:FolderId Id="{id}"/></m:ParentFolderIds><m:QueryString>{query}</m:QueryString></m:FindItem></soap:Body></soap:Envelope>"#,
+            id = escape(folder_id),
+            query = escape(query),
+        );
+        let text = self.send(xml.into_bytes()).await?;
+        Ok(all_ok(parse::<ews::find_item::FindItemResponse>(&text)?)?
+            .into_iter()
+            .flat_map(|m| messages_of(m.root_folder.items))
+            .filter_map(|m| m.item_id.map(|i| i.id))
+            .collect())
+    }
+
+    /// The id of a well-known folder (`inbox`, `sentitems`, `drafts`,
+    /// `deleteditems`, `junkemail`, `archive`).
+    pub async fn distinguished(&self, name: &str) -> Result<String, EwsError> {
+        let op = GetFolder {
+            folder_shape: FolderShape {
+                base_shape: BaseShape::IdOnly,
+            },
+            folder_ids: vec![BaseFolderId::new_distinguished(name)],
+        };
+        all_ok(self.call(op).await?)?
+            .into_iter()
+            .flat_map(|m| m.folders.inner)
+            .find_map(|f| match f {
+                Folder::Folder { folder_id, .. } => folder_id.map(|i| i.id),
+                _ => None,
+            })
+            .ok_or_else(|| EwsError::BadAnswer(format!("no folder answer for {name}")))
+    }
+}

@@ -3,11 +3,14 @@
 //! TLS sign in; the SOAP types come from Thunderbird's `ews` crate.
 
 mod auth;
+mod client;
 mod connection;
 mod error;
 pub mod ntlm;
 
 pub use auth::Scheme;
+pub use client::{EwsClient, FolderChange, FolderInfo, ItemChange, ItemsPage};
 pub use connection::{Connection, Endpoint, connect};
 pub use error::EwsError;
 pub use ntlm::Credentials;
+pub use ews::{ItemId, Message};
