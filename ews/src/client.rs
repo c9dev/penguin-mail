@@ -20,7 +20,7 @@ use ews::{
 };
 use tokio::sync::Mutex;
 
-use crate::{Connection, EwsError};
+use crate::{Connection, Credentials, Endpoint, EwsError, connect};
 
 
 const TYPES_NS: &str = "http://schemas.microsoft.com/exchange/services/2006/types";
@@ -204,20 +204,31 @@ fn escape(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
+/// One account's calls. It connects when the first call needs it, so
+/// building one touches no network.
 pub struct EwsClient {
-    connection: Mutex<Connection>,
+    endpoint: Endpoint,
+    creds: Credentials,
+    connection: Mutex<Option<Connection>>,
 }
 
 impl EwsClient {
-    pub fn new(connection: Connection) -> Self {
+    pub fn new(endpoint: Endpoint, creds: Credentials) -> Self {
         Self {
-            connection: Mutex::new(connection),
+            endpoint,
+            creds,
+            connection: Mutex::new(None),
         }
     }
 
     async fn send(&self, xml: Vec<u8>) -> Result<String, EwsError> {
         let xml = String::from_utf8(xml).map_err(|e| EwsError::BadAnswer(e.to_string()))?;
-        self.connection.lock().await.post(xml).await
+        let mut guard = self.connection.lock().await;
+        let connection = match guard.as_mut() {
+            Some(connection) => connection,
+            None => guard.insert(connect(&self.endpoint, self.creds.clone()).await?),
+        };
+        connection.post(xml).await
     }
 
     async fn call<O: Operation>(

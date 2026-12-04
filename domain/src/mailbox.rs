@@ -28,18 +28,22 @@ pub enum Provider {
     /// A server that speaks JMAP (RFC 8620, RFC 8621) for mail. Who runs it,
     /// such as Fastmail or Stalwart, is the account's provider name.
     Jmap,
+    /// An on-premises Exchange server, over Exchange Web Services with
+    /// NTLM, Negotiate or Basic sign-in. Microsoft 365 uses Graph instead.
+    Ews,
     /// A CalDAV server on its own: calendars and no mail. The account is
     /// named for its user on its host rather than by a mail address.
     CalDav,
 }
 
 impl Provider {
-    pub const ALL: [Provider; 6] = [
+    pub const ALL: [Provider; 7] = [
         Provider::Gmail,
         Provider::Imap,
         Provider::Microsoft,
         Provider::Pop3,
         Provider::Jmap,
+        Provider::Ews,
         Provider::CalDav,
     ];
 
@@ -51,6 +55,7 @@ impl Provider {
             Provider::Microsoft => "microsoft",
             Provider::Pop3 => "pop3",
             Provider::Jmap => "jmap",
+            Provider::Ews => "ews",
             Provider::CalDav => "caldav",
         }
     }
@@ -65,6 +70,7 @@ impl Provider {
             Provider::Microsoft => "Microsoft",
             Provider::Pop3 => "POP3",
             Provider::Jmap => "JMAP",
+            Provider::Ews => "Exchange",
             Provider::CalDav => "CalDAV",
         }
     }

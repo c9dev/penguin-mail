@@ -965,6 +965,97 @@ pub async fn pop3_signed_in<P: PasswordStore + 'static>(
         )))
 }
 
+/// An Exchange account a person just signed in to. No `Debug`: the password
+/// must not reach a log line.
+pub struct NewEws {
+    pub address: String,
+    pub saved: mailrs_store::ews::EwsSaved,
+    pub password: String,
+}
+
+/// Signs in to the server once, as the account will: the address as the
+/// person typed it becomes the EWS URL, and the inbox's id comes back if the
+/// server takes the user name and password. On success it gives the URL the
+/// account keeps.
+pub async fn check_ews(
+    url: &str,
+    user_name: &str,
+    password: &str,
+) -> Result<String, mailrs_ews::EwsError> {
+    let endpoint = mailrs_ews::Endpoint::from_input(url)?;
+    let client = mailrs_ews::EwsClient::new(
+        endpoint.clone(),
+        mailrs_ews::Credentials {
+            user_name: user_name.to_string(),
+            password: password.to_string(),
+        },
+    );
+    client.distinguished("inbox").await?;
+    Ok(endpoint.url)
+}
+
+/// Keeps an Exchange account whose login worked, as [`imap_signed_in`] keeps
+/// an IMAP one: adds it, or finds the one already here for the address, with
+/// its address, its user name and its password. Signing in again keeps the
+/// mail and ends Needs Sign-In.
+pub async fn ews_signed_in<P: PasswordStore + 'static>(
+    db: &Db,
+    passwords: Arc<P>,
+    new: NewEws,
+    now: EpochMillis,
+) -> Result<Account, ImapSignInError> {
+    let NewEws {
+        address,
+        saved,
+        password,
+    } = new;
+    let email = address.clone();
+    let before = db
+        .read(move |c| accounts::account_by_email(c, &email))
+        .await?;
+    if let Some(held) = &before {
+        if held.provider != Provider::Ews {
+            return Err(ImapSignInError::Taken {
+                address,
+                provider: held.provider_name().to_string(),
+            });
+        }
+        save_passwords(Arc::clone(&passwords), held.id, password.clone(), None).await?;
+    }
+    let email = address.clone();
+    let again = before.as_ref().map(|held| held.state);
+    let added = db
+        .write(move |c| {
+            let Some(id) = accounts::insert_ews_account(c, &email, now)? else {
+                // Another provider's account took the address between the
+                // read and this write.
+                let held = accounts::account_by_email(c, &email)?;
+                return Ok(Err(held.map(|a| a.provider_name().to_string())));
+            };
+            mailrs_store::ews::save(c, id, &saved)?;
+            if again == Some(AccountState::NeedsReauth) {
+                accounts::set_state(c, id, AccountState::Ok)?;
+            }
+            Ok(Ok(id))
+        })
+        .await?;
+    let id = added.map_err(|provider| ImapSignInError::Taken {
+        address: address.clone(),
+        provider: provider.unwrap_or_default(),
+    })?;
+    if before.is_none()
+        && let Err(err) = save_passwords(passwords, id, password, None).await
+    {
+        db.write(move |c| accounts::delete_account(c, id)).await?;
+        return Err(err.into());
+    }
+    db.read(move |c| accounts::account_by_email(c, &address))
+        .await?
+        .ok_or(ImapSignInError::Store(StoreError::Sqlite(
+            rusqlite::Error::QueryReturnedNoRows,
+        )))
+}
+
 /// A JMAP account a person just signed in to. No `Debug`: the secret must
 /// not reach a log line.
 pub struct NewJmap {
