@@ -2739,14 +2739,14 @@ msgid "Report a Problem"
 msgstr "Αναφορά προβλήματος"
 
 #: app/src/notify.rs:65 app/src/ui/conversation.rs:634
-#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1312
+#: app/src/ui/conversation.rs:792 app/src/ui/conversation.rs:1321
 #: app/src/ui/smart_editor.rs:122 app/src/ui/toolbar/customize.rs:20
 #: app/src/ui/window/message_menu.rs:132 app/src/ui/window/shortcuts.rs:496
 msgid "Archive"
 msgstr "Αρχειοθέτηση"
 
 #: app/src/notify.rs:66 app/src/ui/conversation.rs:635
-#: app/src/ui/conversation.rs:1356 app/src/ui/preferences.rs:196
+#: app/src/ui/conversation.rs:1365 app/src/ui/preferences.rs:196
 #: app/src/ui/rules.rs:460 app/src/ui/window/message_menu.rs:135
 msgid "Mark as Read"
 msgstr "Σήμανση ως αναγνωσμένο"
@@ -7198,7 +7198,7 @@ msgstr ""
 "Αφαιρείται από τη λίστα ημερολογίων σας στο Google Calendar σε κάθε συσκευή. "
 "Μπορείτε να εγγραφείτε ξανά αργότερα."
 
-#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2385
+#: app/src/ui/calendar/manage.rs:384 app/src/ui/conversation.rs:2394
 #: app/src/ui/unsubscribe.rs:143
 msgid "Unsubscribe"
 msgstr "Κατάργηση εγγραφής"
@@ -7868,7 +7868,7 @@ msgstr "Κρυπτογράφηση"
 msgid "Request Read Receipt"
 msgstr "Αίτηση απόδειξης ανάγνωσης"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2050
+#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2059
 msgid "Choose a Time…"
 msgstr "Επιλογή ώρας…"
 
@@ -9269,18 +9269,18 @@ msgstr ""
 msgid "Load Images"
 msgstr "Φόρτωση εικόνων"
 
-#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1363
+#: app/src/ui/conversation.rs:636 app/src/ui/conversation.rs:1372
 #: app/src/ui/toolbar/customize.rs:24 app/src/ui/window/message_menu.rs:137
 msgid "Flag"
 msgstr "Σήμανση με σημαία"
 
 #: app/src/ui/conversation.rs:637 app/src/ui/conversation.rs:802
-#: app/src/ui/conversation.rs:1129 app/src/ui/conversation.rs:1368
+#: app/src/ui/conversation.rs:1138 app/src/ui/conversation.rs:1377
 msgid "Mute"
 msgstr "Σίγαση"
 
 #: app/src/ui/conversation.rs:639 app/src/ui/conversation.rs:793
-#: app/src/ui/conversation.rs:1300 app/src/ui/toolbar/customize.rs:21
+#: app/src/ui/conversation.rs:1309 app/src/ui/toolbar/customize.rs:21
 #: app/src/ui/window/message_menu.rs:133 app/src/ui/window/smart_trash.rs:82
 msgid "Move to Trash"
 msgstr "Μετακίνηση στον Κάδο"
@@ -9299,11 +9299,11 @@ msgstr ""
 msgid "Archive (E or Ctrl+Alt+A)"
 msgstr "Αρχειοθέτηση (E ή Ctrl+Alt+A)"
 
-#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1283
+#: app/src/ui/conversation.rs:718 app/src/ui/conversation.rs:1292
 msgid "Move to Trash (Delete)"
 msgstr "Μετακίνηση στον Κάδο (Delete)"
 
-#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1293
+#: app/src/ui/conversation.rs:719 app/src/ui/conversation.rs:1302
 msgid "Junk (Ctrl+Shift+J)"
 msgstr "Ανεπιθύμητο (Ctrl+Shift+J)"
 
@@ -9312,7 +9312,7 @@ msgid "Mark as Unread (Ctrl+Shift+U)"
 msgstr "Σήμανση ως μη αναγνωσμένο (Ctrl+Shift+U)"
 
 #: app/src/ui/conversation.rs:727 app/src/ui/conversation.rs:731
-#: app/src/ui/conversation.rs:2096
+#: app/src/ui/conversation.rs:2105
 msgid "Flag (Ctrl+Shift+L)"
 msgstr "Σήμανση με σημαία (Ctrl+Shift+L)"
 
@@ -9371,7 +9371,7 @@ msgstr "Υπενθύμιση"
 msgid "Open in New Window"
 msgstr "Άνοιγμα σε νέο παράθυρο"
 
-#: app/src/ui/conversation.rs:827 app/src/ui/conversation.rs:1096
+#: app/src/ui/conversation.rs:827 app/src/ui/conversation.rs:1105
 msgid "Add Sender to VIPs"
 msgstr "Προσθήκη αποστολέα στις επαφές VIP"
 
@@ -9381,7 +9381,7 @@ msgstr "Προσθήκη αποστολέα στις επαφές VIP"
 msgid "Block Sender…"
 msgstr "Αποκλεισμός αποστολέα…"
 
-#: app/src/ui/conversation.rs:843 app/src/ui/conversation.rs:1116
+#: app/src/ui/conversation.rs:843 app/src/ui/conversation.rs:1125
 msgid "Categorize Sender"
 msgstr "Κατηγοριοποίηση αποστολέα"
 
@@ -9390,80 +9390,80 @@ msgstr "Κατηγοριοποίηση αποστολέα"
 msgid "Tags"
 msgstr "Ετικέτες"
 
-#: app/src/ui/conversation.rs:1094
+#: app/src/ui/conversation.rs:1103
 msgid "Remove Sender from VIPs"
 msgstr "Αφαίρεση αποστολέα από τις επαφές VIP"
 
-#: app/src/ui/conversation.rs:1127 app/src/ui/conversation.rs:1366
+#: app/src/ui/conversation.rs:1136 app/src/ui/conversation.rs:1375
 msgid "Unmute"
 msgstr "Κατάργηση σίγασης"
 
-#: app/src/ui/conversation.rs:1282
+#: app/src/ui/conversation.rs:1291
 msgid "Delete Forever (Delete)"
 msgstr "Οριστική διαγραφή (Delete)"
 
-#: app/src/ui/conversation.rs:1291
+#: app/src/ui/conversation.rs:1300
 msgid "Not Junk (Ctrl+Shift+J)"
 msgstr "Όχι ανεπιθύμητο (Ctrl+Shift+J)"
 
-#: app/src/ui/conversation.rs:1299 app/src/ui/window/message_menu.rs:134
+#: app/src/ui/conversation.rs:1308 app/src/ui/window/message_menu.rs:134
 #: app/src/ui/window/press.rs:481
 msgid "Delete Forever"
 msgstr "Οριστική διαγραφή"
 
-#: app/src/ui/conversation.rs:1304
+#: app/src/ui/conversation.rs:1313
 msgid "Not Junk"
 msgstr "Όχι ανεπιθύμητο"
 
-#: app/src/ui/conversation.rs:1358 app/src/ui/window/message_menu.rs:136
+#: app/src/ui/conversation.rs:1367 app/src/ui/window/message_menu.rs:136
 msgid "Mark as Unread"
 msgstr "Σήμανση ως μη αναγνωσμένο"
 
-#: app/src/ui/conversation.rs:1361 app/src/ui/window/message_menu.rs:138
+#: app/src/ui/conversation.rs:1370 app/src/ui/window/message_menu.rs:138
 msgid "Unflag"
 msgstr "Αφαίρεση σημαίας"
 
-#: app/src/ui/conversation.rs:1377
+#: app/src/ui/conversation.rs:1386
 msgid "{count} Conversation Selected"
 msgid_plural "{count} Conversations Selected"
 msgstr[0] "Επιλέχθηκε {count} συζήτηση"
 msgstr[1] "Επιλέχθηκαν {count} συζητήσεις"
 
-#: app/src/ui/conversation.rs:1383
+#: app/src/ui/conversation.rs:1392
 msgid "{count} Message Selected"
 msgid_plural "{count} Messages Selected"
 msgstr[0] "Επιλέχθηκε {count} μήνυμα"
 msgstr[1] "Επιλέχθηκαν {count} μηνύματα"
 
-#: app/src/ui/conversation.rs:2095
+#: app/src/ui/conversation.rs:2104
 msgid "Unflag (Ctrl+Shift+L)"
 msgstr "Αφαίρεση σημαίας (Ctrl+Shift+L)"
 
-#: app/src/ui/conversation.rs:2108
+#: app/src/ui/conversation.rs:2117
 msgid "Mark as Read (U)"
 msgstr "Σήμανση ως αναγνωσμένο (U)"
 
-#: app/src/ui/conversation.rs:2109
+#: app/src/ui/conversation.rs:2118
 msgid "Mark as Unread (U)"
 msgstr "Σήμανση ως μη αναγνωσμένο (U)"
 
-#: app/src/ui/conversation.rs:2380
+#: app/src/ui/conversation.rs:2389
 msgid "This message is from a mailing list"
 msgstr "Αυτό το μήνυμα προέρχεται από λίστα αλληλογραφίας"
 
-#: app/src/ui/conversation.rs:2390
+#: app/src/ui/conversation.rs:2399
 msgid "Hide for This Sender"
 msgstr "Απόκρυψη για αυτόν τον αποστολέα"
 
-#: app/src/ui/conversation.rs:2396
+#: app/src/ui/conversation.rs:2405
 msgid "Hide the Mailing List Notice for This Sender"
 msgstr "Απόκρυψη της ειδοποίησης λίστας αλληλογραφίας για αυτόν τον αποστολέα"
 
-#: app/src/ui/conversation.rs:2458
+#: app/src/ui/conversation.rs:2467
 msgid "{color} (Ctrl+Alt+{number})"
 msgstr "{color} (Ctrl+Alt+{number})"
 
-#: app/src/ui/conversation.rs:2475 app/src/ui/window/message_menu.rs:269
+#: app/src/ui/conversation.rs:2484 app/src/ui/window/message_menu.rs:269
 msgid "Clear Flag"
 msgstr "Αφαίρεση σημαίας"
 
