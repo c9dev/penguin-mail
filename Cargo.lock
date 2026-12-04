@@ -2890,6 +2890,7 @@ dependencies = [
  "mailrs-dav",
  "mailrs-discover",
  "mailrs-domain",
+ "mailrs-ews",
  "mailrs-gmail",
  "mailrs-graph",
  "mailrs-imap",

@@ -24,7 +24,7 @@ use super::local_contacts::LocalContacts;
 use super::{
     AutoReplyService, Backfill, CalDav, CalendarService, CardDav, Changes, Claimed,
     ContactsService, Found, GmailImap, Google, Held, IdentityService, Imap, Jmap, JmapSieve,
-    KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3,
+    KeywordsPage, Landing, Look, MailBackend, MailCapabilities, Microsoft, NoMail, Pop3, Ews,
     RawMessage, ReceiptOut, Refused, Relocated, RemoteRef, RulesPlace, RulesService, SearchQuery,
     SendAsAddress, Settled, SieveRules, Storage, SyncState, Unapplied, Unheld, Want, Withheld,
 };
@@ -84,6 +84,7 @@ macro_rules! forward_all {
             $enum::Jmap(adapter) => adapter.$method($($arg),*).await,
             $enum::Microsoft(adapter) => adapter.$method($($arg),*).await,
             $enum::Pop3(adapter) => adapter.$method($($arg),*).await,
+            $enum::Ews(adapter) => adapter.$method($($arg),*).await,
             $enum::NoMail(adapter) => adapter.$method($($arg),*).await,
         }
     };
@@ -99,6 +100,7 @@ macro_rules! forward_all_now {
             $enum::Jmap(adapter) => adapter.$method($($arg),*),
             $enum::Microsoft(adapter) => adapter.$method($($arg),*),
             $enum::Pop3(adapter) => adapter.$method($($arg),*),
+            $enum::Ews(adapter) => adapter.$method($($arg),*),
             $enum::NoMail(adapter) => adapter.$method($($arg),*),
         }
     };
@@ -110,6 +112,7 @@ type GmailImapAdapter = GmailImap<AnyImap, AnySmtp>;
 type JmapAdapter = Jmap<AnyJmap>;
 type MicrosoftAdapter = Microsoft<AnyGraph>;
 type Pop3Adapter = Pop3<AnySmtp, AnyPop3>;
+type EwsAdapter = Ews;
 
 /// An account's mail.
 #[derive(Clone)]
@@ -121,6 +124,7 @@ pub enum AnyMail {
     Jmap(JmapAdapter),
     Microsoft(MicrosoftAdapter),
     Pop3(Pop3Adapter),
+    Ews(EwsAdapter),
     /// A calendar account, which has none.
     NoMail(NoMail),
 }
@@ -182,6 +186,7 @@ pub enum AnyIdentities {
     Jmap(JmapAdapter),
     Microsoft(MicrosoftAdapter),
     Pop3(Pop3Adapter),
+    Ews(EwsAdapter),
     /// A calendar account, which sends nothing.
     NoMail(NoMail),
 }
@@ -241,6 +246,7 @@ impl AnyMail {
             AnyMail::Jmap(_) => Withheld::NONE,
             AnyMail::Microsoft(adapter) => adapter.withheld(),
             AnyMail::Pop3(_) => Withheld::NONE,
+            AnyMail::Ews(_) => Withheld::NONE,
             AnyMail::NoMail(_) => Withheld::NONE,
         }
     }

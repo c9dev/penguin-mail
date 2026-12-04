@@ -23,6 +23,7 @@ pub mod imap;
 pub mod jmap;
 pub(crate) mod local;
 pub(crate) mod local_contacts;
+pub mod ews;
 pub mod microsoft;
 mod no_mail;
 mod pacing;
@@ -40,6 +41,7 @@ pub use imap::{GmailImap, Imap, ImapApi, ImapSettings, Submit};
 pub use jmap::{Jmap, JmapApi, JmapSettings, JmapSieve, SERVER_REPLY_SCRIPT};
 pub use local::LocalRules;
 pub use local_contacts::LocalContacts;
+pub use ews::{Ews, EwsSettings};
 pub use microsoft::{GraphApi, Microsoft, MicrosoftSettings};
 pub use no_mail::NoMail;
 pub use pacing::{Priority, background, priority};
@@ -703,6 +705,28 @@ impl AccountServices {
             rules: Some(AnyRules::Local(LocalRules::new(db, account_id))),
             auto_reply: None,
             identities: AnyIdentities::Pop3(adapter),
+        }
+    }
+
+    /// An on-premises Exchange account over EWS. Contacts and rules live on
+    /// this computer, as for POP3.
+    pub fn ews(
+        db: Db,
+        account_id: AccountId,
+        client: Arc<mailrs_ews::EwsClient>,
+        settings: EwsSettings,
+    ) -> Self {
+        let adapter = Ews::new(client, settings);
+        AccountServices {
+            mail: AnyMail::Ews(adapter.clone()),
+            calendar: None,
+            contacts: Some(AnyContacts::Local(LocalContacts::new(
+                db.clone(),
+                account_id,
+            ))),
+            rules: Some(AnyRules::Local(LocalRules::new(db, account_id))),
+            auto_reply: None,
+            identities: AnyIdentities::Ews(adapter),
         }
     }
 

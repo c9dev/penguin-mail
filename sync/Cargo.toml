@@ -21,6 +21,7 @@ base64 = { workspace = true }
 mailrs-dav.workspace = true
 mailrs-discover.workspace = true
 mailrs-domain.workspace = true
+mailrs-ews.workspace = true
 mailrs-gmail.workspace = true
 mailrs-graph.workspace = true
 mailrs-imap.workspace = true

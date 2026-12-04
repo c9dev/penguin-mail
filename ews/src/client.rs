@@ -62,6 +62,26 @@ pub struct ItemsPage {
     pub done: bool,
 }
 
+/// One page of ids to list in a folder.
+#[derive(Debug, Clone, Copy)]
+pub struct Listing<'a> {
+    pub folder: &'a str,
+    /// Received at or after this time, as ISO 8601 in UTC.
+    pub since: Option<&'a str>,
+    pub unread: bool,
+    /// An AQS query, such as `from:"ann"`.
+    pub query: Option<&'a str>,
+    pub offset: u32,
+    pub max: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HitsPage {
+    pub ids: Vec<String>,
+    /// The page holds the last hit in range.
+    pub done: bool,
+}
+
 /// What the metadata calls ask for beside the id.
 const META_FIELDS: &[&str] = &[
     "item:Subject",
@@ -74,7 +94,6 @@ const META_FIELDS: &[&str] = &[
     "message:IsRead",
     "item:Flag",
     "message:InternetMessageId",
-    "item:ConversationId",
     "item:Preview",
     "item:InReplyTo",
     "message:References",
@@ -273,16 +292,26 @@ impl EwsClient {
         }
     }
 
-    /// One page of item changes in a folder since `state`.
+    /// One page of item changes in a folder since `state`. `bare` asks for
+    /// ids only.
     pub async fn sync_folder_items(
         &self,
         folder_id: &str,
         state: Option<&str>,
         max: u16,
+        bare: bool,
     ) -> Result<ItemsPage, EwsError> {
         use ews::sync_folder_items::Change;
         let op = SyncFolderItems {
-            item_shape: meta_shape(),
+            // A first read only wants a place in the folder's changes.
+            item_shape: if bare {
+                ItemShape {
+                    base_shape: BaseShape::IdOnly,
+                    ..Default::default()
+                }
+            } else {
+                meta_shape()
+            },
             sync_folder_id: BaseFolderId::new_folder(folder_id),
             sync_state: state.map(str::to_owned),
             ignore: None,
@@ -494,43 +523,85 @@ impl EwsClient {
         self.delete(&[id.to_owned()], true).await
     }
 
-    /// Item ids in a folder matching an AQS query. `ews` 0.1.2's FindItem has
-    /// no QueryString, so this one request is written by hand.
-    pub async fn find(
-        &self,
-        folder_id: &str,
-        query: &str,
-        max: u32,
-    ) -> Result<Vec<String>, EwsError> {
+    /// One page of item ids in a folder, newest first. `ews` 0.1.2's FindItem has no
+    /// restriction or QueryString, so this one request is written by hand.
+    pub async fn list(&self, what: &Listing<'_>) -> Result<HitsPage, EwsError> {
+        let mut conditions = String::new();
+        if let Some(since) = what.since {
+            conditions += &format!(
+                r#"<t:IsGreaterThanOrEqualTo><t:FieldURI FieldURI="item:DateTimeReceived"/><t:FieldURIOrConstant><t:Constant Value="{}"/></t:FieldURIOrConstant></t:IsGreaterThanOrEqualTo>"#,
+                escape(since)
+            );
+        }
+        if what.unread {
+            conditions += r#"<t:IsEqualTo><t:FieldURI FieldURI="message:IsRead"/><t:FieldURIOrConstant><t:Constant Value="false"/></t:FieldURIOrConstant></t:IsEqualTo>"#;
+        }
+        let restriction = match conditions.is_empty() {
+            true => String::new(),
+            false => format!("<m:Restriction><t:And>{conditions}</t:And></m:Restriction>"),
+        };
+        let query = what
+            .query
+            .map(|q| format!("<m:QueryString>{}</m:QueryString>", escape(q)))
+            .unwrap_or_default();
         let xml = format!(
-            r#"<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS}" xmlns:t="{TYPES_NS}" xmlns:m="{MESSAGES_NS}"><soap:Header><t:RequestServerVersion Version="Exchange2013_SP1"/></soap:Header><soap:Body><m:FindItem Traversal="Shallow"><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape></m:ItemShape><m:IndexedPageItemView MaxEntriesReturned="{max}" Offset="0" BasePoint="Beginning"/><m:ParentFolderIds><t:FolderId Id="{id}"/></m:ParentFolderIds><m:QueryString>{query}</m:QueryString></m:FindItem></soap:Body></soap:Envelope>"#,
-            id = escape(folder_id),
-            query = escape(query),
+            r#"<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS}" xmlns:t="{TYPES_NS}" xmlns:m="{MESSAGES_NS}"><soap:Header><t:RequestServerVersion Version="Exchange2013_SP1"/></soap:Header><soap:Body><m:FindItem Traversal="Shallow"><m:ItemShape><t:BaseShape>IdOnly</t:BaseShape></m:ItemShape><m:IndexedPageItemView MaxEntriesReturned="{max}" Offset="{offset}" BasePoint="Beginning"/>{restriction}<m:SortOrder><t:FieldOrder Order="Descending"><t:FieldURI FieldURI="item:DateTimeReceived"/></t:FieldOrder></m:SortOrder><m:ParentFolderIds><t:FolderId Id="{id}"/></m:ParentFolderIds>{query}</m:FindItem></soap:Body></soap:Envelope>"#,
+            max = what.max,
+            offset = what.offset,
+            id = escape(what.folder),
         );
         let text = self.send(xml.into_bytes()).await?;
-        Ok(all_ok(parse::<ews::find_item::FindItemResponse>(&text)?)?
+        let page = all_ok(parse::<ews::find_item::FindItemResponse>(&text)?)?
             .into_iter()
-            .flat_map(|m| messages_of(m.root_folder.items))
+            .next()
+            .ok_or_else(|| EwsError::BadAnswer("no find answer".into()))?;
+        let done = page.root_folder.includes_last_item_in_range.unwrap_or(true);
+        let ids = messages_of(page.root_folder.items)
             .filter_map(|m| m.item_id.map(|i| i.id))
-            .collect())
+            .collect();
+        Ok(HitsPage { ids, done })
     }
 
-    /// The id of a well-known folder (`inbox`, `sentitems`, `drafts`,
-    /// `deleteditems`, `junkemail`, `archive`).
-    pub async fn distinguished(&self, name: &str) -> Result<String, EwsError> {
+    /// The ids of well-known folders (`inbox`, `sentitems`, `drafts`,
+    /// `deleteditems`, `junkemail`, `archive`), in order; `None` for one the
+    /// server does not have.
+    pub async fn distinguished_all(&self, names: &[&str]) -> Result<Vec<Option<String>>, EwsError> {
         let op = GetFolder {
             folder_shape: FolderShape {
                 base_shape: BaseShape::IdOnly,
             },
-            folder_ids: vec![BaseFolderId::new_distinguished(name)],
+            folder_ids: names.iter().map(|n| BaseFolderId::new_distinguished(*n)).collect(),
         };
-        all_ok(self.call(op).await?)?
+        self.call(op)
+            .await?
             .into_iter()
-            .flat_map(|m| m.folders.inner)
-            .find_map(|f| match f {
-                Folder::Folder { folder_id, .. } => folder_id.map(|i| i.id),
-                _ => None,
+            .map(|class| match class {
+                ResponseClass::Success(m) | ResponseClass::Warning(m) => Ok(m
+                    .folders
+                    .inner
+                    .into_iter()
+                    .find_map(|f| match f {
+                        Folder::Folder { folder_id, .. } => folder_id.map(|i| i.id),
+                        _ => None,
+                    })),
+                ResponseClass::Error(e) if e.response_code == ResponseCode::ErrorFolderNotFound => {
+                    Ok(None)
+                }
+                ResponseClass::Error(e) => Err(response_error(e)),
             })
-            .ok_or_else(|| EwsError::BadAnswer(format!("no folder answer for {name}")))
+            .collect()
+    }
+
+    /// The id of one well-known folder.
+    pub async fn distinguished(&self, name: &str) -> Result<String, EwsError> {
+        self.distinguished_all(&[name])
+            .await?
+            .into_iter()
+            .next()
+            .flatten()
+            .ok_or_else(|| EwsError::Server {
+                code: "ErrorFolderNotFound".into(),
+                message: format!("no {name} folder"),
+            })
     }
 }
