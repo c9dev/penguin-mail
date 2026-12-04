@@ -5,6 +5,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+### Fixed
+
+- Opening a conversation whose messages are not downloaded yet no longer jumps as each message replaces its Loading… line. The conversation appears once the messages are in, or after a short wait on a slow server.
+
 ## 1.1.1 (2026-12-04)
 
 ### New
