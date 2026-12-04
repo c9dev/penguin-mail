@@ -531,7 +531,7 @@ impl Secrets {
                     ])
                 })
             }
-            Provider::Imap | Provider::Pop3 => {
+            Provider::Imap | Provider::Pop3 | Provider::Ews => {
                 // A switch to JMAP that stopped between saving its secret
                 // and the swap leaves that secret under this id.
                 let (passwords, jmap) = (Arc::clone(&self.passwords), Arc::clone(&self.jmap));

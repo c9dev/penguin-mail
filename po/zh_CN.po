@@ -225,7 +225,7 @@ msgstr "请在 {provider} 的设置中创建。"
 msgid "App Password"
 msgstr "应用密码"
 
-#: app/src/add_account.rs:527 app/src/add_account.rs:1659
+#: app/src/add_account.rs:527 app/src/add_account.rs:1701
 msgid "Password"
 msgstr "密码"
 
@@ -319,116 +319,140 @@ msgid "{count} conversation"
 msgid_plural "{count} conversations"
 msgstr[0] "{count} 个对话"
 
-#: app/src/add_account.rs:812 app/src/add_account.rs:1998
-#: app/src/add_account.rs:2031 app/src/add_account.rs:2060
-#: app/src/add_account.rs:2127
+#: app/src/add_account.rs:757
+msgid ""
+"The server refused the user name or password. If your company signs in with "
+"a domain, type the user name as DOMAIN\\user."
+msgstr ""
+"服务器拒绝了用户名或密码。如果贵公司使用域登录，请将用户名输入为 "
+"DOMAIN\\user。"
+
+#: app/src/add_account.rs:760
+msgid ""
+"The server did not answer at that address. Check the address and your "
+"connection."
+msgstr "该地址的服务器没有响应。请检查地址与网络连接。"
+
+#: app/src/add_account.rs:763
+msgid ""
+"This server would get your password unencrypted, so Penguin Mail does not "
+"send it."
+msgstr "该服务器会以未加密的方式收到您的密码，因此 Penguin Mail 不会发送。"
+
+#: app/src/add_account.rs:765
+msgid "That does not look like an Exchange server address."
+msgstr "这看起来不像 Exchange 服务器地址。"
+
+#: app/src/add_account.rs:854 app/src/add_account.rs:2040
+#: app/src/add_account.rs:2073 app/src/add_account.rs:2102
+#: app/src/add_account.rs:2169
 msgid "Could not sign in"
 msgstr "无法登录"
 
-#: app/src/add_account.rs:825 app/src/add_account.rs:1365
+#: app/src/add_account.rs:867 app/src/add_account.rs:1407
 msgid "Could not sign in: {reason}"
 msgstr "无法登录：{reason}"
 
-#: app/src/add_account.rs:834
+#: app/src/add_account.rs:876
 msgid "The outgoing server refused the outgoing password."
 msgstr "发件服务器拒绝发件密码。"
 
-#: app/src/add_account.rs:837
+#: app/src/add_account.rs:879
 msgid "The outgoing server refused its password"
 msgstr "发件服务器拒绝其密码"
 
-#: app/src/add_account.rs:838
+#: app/src/add_account.rs:880
 msgid "Check the outgoing password in Server Settings, then choose Sign In."
 msgstr "请在 [服务器设置] 中检查发件密码，再选择 [登录]。"
 
-#: app/src/add_account.rs:842
+#: app/src/add_account.rs:884
 msgid "The outgoing server refused the password."
 msgstr "发件服务器拒绝此密码。"
 
-#: app/src/add_account.rs:850
+#: app/src/add_account.rs:892
 msgid "The incoming server refused the password."
 msgstr "收件服务器拒绝此密码。"
 
-#: app/src/add_account.rs:858
+#: app/src/add_account.rs:900
 msgid "The server refused the password."
 msgstr "服务器拒绝此密码。"
 
-#: app/src/add_account.rs:867
+#: app/src/add_account.rs:909
 msgid "IMAP is off for this account."
 msgstr "此账号尚未启用 IMAP。"
 
-#: app/src/add_account.rs:870
+#: app/src/add_account.rs:912
 msgid "IMAP is off for this account"
 msgstr "此账号尚未启用 IMAP"
 
-#: app/src/add_account.rs:873
+#: app/src/add_account.rs:915
 msgid "Turn on IMAP in {provider}'s settings, then choose Sign In."
 msgstr "请在 {provider} 的设置中启用 IMAP，再选择 [登录]。"
 
-#: app/src/add_account.rs:876
+#: app/src/add_account.rs:918
 msgid "Turn on IMAP in your mail settings, then choose Sign In."
 msgstr "请在邮件设置中启用 IMAP，再选择 [登录]。"
 
-#: app/src/add_account.rs:884
+#: app/src/add_account.rs:926
 msgid "The certificate of {host} is not trusted."
 msgstr "{host} 的证书不受信任。"
 
-#: app/src/add_account.rs:887
+#: app/src/add_account.rs:929
 msgid "Certificate not trusted"
 msgstr "证书不受信任"
 
-#: app/src/add_account.rs:891
+#: app/src/add_account.rs:933
 msgid "Could not verify the secure connection to {host}."
 msgstr "无法确认与 {host} 的连接是否安全。"
 
-#: app/src/add_account.rs:895
+#: app/src/add_account.rs:937
 msgid "Secure connection failed"
 msgstr "安全连接失败"
 
-#: app/src/add_account.rs:898
+#: app/src/add_account.rs:940
 msgid ""
 "If you use Proton Mail Bridge, export its TLS certificate and follow the "
 "setup guide, then try signing in again."
 msgstr ""
 "若使用 Proton Mail Bridge，请先导出 TLS 证书，依照设置指南操作后再尝试登录。"
 
-#: app/src/add_account.rs:902
+#: app/src/add_account.rs:944
 msgid "Set Up Proton Mail Bridge"
 msgstr "设置 Proton Mail Bridge"
 
-#: app/src/add_account.rs:910
+#: app/src/add_account.rs:952
 msgid "Could not reach {host}: {reason}"
 msgstr "无法连接至 {host}：{reason}"
 
-#: app/src/add_account.rs:914
+#: app/src/add_account.rs:956
 msgid "No answer on port {port}"
 msgstr "端口 {port} 未响应"
 
-#: app/src/add_account.rs:918
+#: app/src/add_account.rs:960
 msgid ""
 "The server did not answer. Check the server name and port, or try again when "
 "you are online."
 msgstr "服务器未响应。请检查服务器名称与端口，或在连上网络后重试。"
 
-#: app/src/add_account.rs:938
+#: app/src/add_account.rs:980
 msgid ""
 "{host} answered but turned down another connection. Try again in a few "
 "minutes."
 msgstr "{host} 已响应，但拒绝另一个连接。请稍候几分钟再试。"
 
-#: app/src/add_account.rs:942
+#: app/src/add_account.rs:984
 msgid "Too many connections"
 msgstr "连接数过多"
 
-#: app/src/add_account.rs:948
+#: app/src/add_account.rs:990
 msgid "{host} answered in a way this app cannot work with."
 msgstr "{host} 的响应格式无法供此应用使用。"
 
-#: app/src/add_account.rs:960
+#: app/src/add_account.rs:1002
 msgid "This app cannot send these sign-in details to the server."
 msgstr "此应用无法将这些登录信息发送至服务器。"
 
-#: app/src/add_account.rs:976
+#: app/src/add_account.rs:1018
 msgid ""
 "Penguin Mail cannot save your sign-in until the snap can reach your keyring. "
 "Run this command in a terminal, restart Penguin Mail, then add the account "
@@ -437,19 +461,19 @@ msgstr ""
 "此 snap 必须能访问密钥环，Penguin Mail 才能保存登录数据。请在终端中运行此命"
 "令，重新启动 Penguin Mail，再添加账号。"
 
-#: app/src/add_account.rs:981
+#: app/src/add_account.rs:1023
 msgid "Connect Your Keyring"
 msgstr "连接密钥环"
 
-#: app/src/add_account.rs:1010 app/src/add_account.rs:2073
+#: app/src/add_account.rs:1052 app/src/add_account.rs:2115
 msgid "{provider} refused the password"
 msgstr "{provider} 拒绝此密码"
 
-#: app/src/add_account.rs:1013
+#: app/src/add_account.rs:1055
 msgid "The server refused the password"
 msgstr "服务器拒绝此密码"
 
-#: app/src/add_account.rs:1021
+#: app/src/add_account.rs:1063
 msgid ""
 "{provider} wants an app password here, not your website password. Make one, "
 "paste it above, then choose Sign In."
@@ -457,39 +481,39 @@ msgstr ""
 "{provider} 在此需要应用密码，而非网站密码。请创建一个应用密码，粘贴到上方，再"
 "选择 [登录]。"
 
-#: app/src/add_account.rs:1025 app/src/add_account.rs:2074
+#: app/src/add_account.rs:1067 app/src/add_account.rs:2116
 msgid "Check the password, then choose Sign In."
 msgstr "请检查密码，再选择 [登录]。"
 
-#: app/src/add_account.rs:1042
+#: app/src/add_account.rs:1084
 msgid "The server said: {reason}"
 msgstr "服务器响应：{reason}"
 
-#: app/src/add_account.rs:1062
+#: app/src/add_account.rs:1104
 msgid "Make an App Password"
 msgstr "创建应用密码"
 
-#: app/src/add_account.rs:1066
+#: app/src/add_account.rs:1108
 msgid "Turn On IMAP"
 msgstr "启用 IMAP"
 
-#: app/src/add_account.rs:1212
+#: app/src/add_account.rs:1254
 msgid "{host} is not a server name."
 msgstr "{host} 不是服务器名称。"
 
-#: app/src/add_account.rs:1218
+#: app/src/add_account.rs:1260
 msgid "Type the incoming server's name."
 msgstr "请输入收件服务器名称。"
 
-#: app/src/add_account.rs:1219
+#: app/src/add_account.rs:1261
 msgid "Type the outgoing server's name."
 msgstr "请输入发件服务器名称。"
 
-#: app/src/add_account.rs:1366
+#: app/src/add_account.rs:1408
 msgid "Could not add the calendar: {reason}"
 msgstr "无法添加日历：{reason}"
 
-#: app/src/add_account.rs:1381
+#: app/src/add_account.rs:1423
 msgid ""
 "To see this server's calendars there, open Preferences, then Accounts, open "
 "that account, and type this server's address under Calendar, Contacts and "
@@ -498,31 +522,31 @@ msgstr ""
 "若要在该账号查看此服务器的日历，请打开 [首选项]，再前往 [账号]，展开该账号，"
 "并在 [日历、联系人与规则服务器] 中输入此服务器的地址。"
 
-#: app/src/add_account.rs:1394
+#: app/src/add_account.rs:1436
 msgid ""
 "The server did not take that user name and password. Where it uses two-step "
 "sign-in, it needs an app password."
 msgstr "服务器未接受该用户名与密码。若服务器使用两步登录，则需要应用密码。"
 
-#: app/src/add_account.rs:1398
+#: app/src/add_account.rs:1440
 msgid ""
 "Penguin Mail could not reach that server. Check the address and your "
 "connection."
 msgstr "Penguin Mail 无法连接至该服务器。请检查地址与网络连接。"
 
-#: app/src/add_account.rs:1403
+#: app/src/add_account.rs:1445
 msgid "No calendar was found at that address."
 msgstr "在该地址找不到日历。"
 
-#: app/src/add_account.rs:1424
+#: app/src/add_account.rs:1466
 msgid "Mail is downloading. You can close this window."
 msgstr "正在下载邮件。可以关闭此窗口。"
 
-#: app/src/add_account.rs:1425 app/src/add_account.rs:1454
+#: app/src/add_account.rs:1467 app/src/add_account.rs:1496
 msgid "Your mail is here."
 msgstr "邮件已下载。"
 
-#: app/src/add_account.rs:1439
+#: app/src/add_account.rs:1481
 msgid ""
 "Your organization did not allow one of the permissions Penguin Mail asked "
 "for, so this feature stays off:"
@@ -532,27 +556,27 @@ msgid_plural ""
 msgstr[0] ""
 "所属组织未允许 Penguin Mail 要求的 {count} 项权限，因此下列功能仍未启用："
 
-#: app/src/add_account.rs:1446
+#: app/src/add_account.rs:1488
 msgid "You left one box unticked on Google's page, so this feature stays off:"
 msgid_plural ""
 "You left {count} boxes unticked on Google's page, so these features stay off:"
 msgstr[0] "Google 页面上有 {count} 个复选框未勾选，因此下列功能仍未启用："
 
-#: app/src/add_account.rs:1453
+#: app/src/add_account.rs:1495
 msgid "Mail is downloading."
 msgstr "正在下载邮件。"
 
-#: app/src/add_account.rs:1473
+#: app/src/add_account.rs:1515
 msgid ""
 "Newest mail comes first. Older mail keeps coming in the background, even "
 "with the window closed."
 msgstr "先下载最新的邮件。即使关闭窗口，也会继续在后台下载较旧的邮件。"
 
-#: app/src/add_account.rs:1476
+#: app/src/add_account.rs:1518
 msgid "Penguin Mail keeps checking for new mail, even with the window closed."
 msgstr "即使关闭窗口，Penguin Mail 也会继续检查新邮件。"
 
-#: app/src/add_account.rs:1487
+#: app/src/add_account.rs:1529
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. Mail stays on the server."
@@ -560,7 +584,7 @@ msgstr ""
 "Penguin Mail 会将服务器上的邮件下载至 [收件箱]，即使关闭窗口，也会继续在后台"
 "检查。邮件会保留在服务器上。"
 
-#: app/src/add_account.rs:1490
+#: app/src/add_account.rs:1532
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -569,7 +593,7 @@ msgstr ""
 "Penguin Mail 会将服务器上的邮件下载至 [收件箱]，即使关闭窗口，也会继续在后台"
 "检查。每封邮件下载后，就会从服务器移除。"
 
-#: app/src/add_account.rs:1493
+#: app/src/add_account.rs:1535
 msgid ""
 "Penguin Mail downloads the server's mail into Inbox and keeps checking in "
 "the background, even with the window closed. It removes each message from "
@@ -582,27 +606,27 @@ msgstr[0] ""
 "Penguin Mail 会将服务器上的邮件下载至 [收件箱]，即使关闭窗口，也会继续在后台"
 "检查。每封邮件下载 {days} 天后，就会从服务器移除。"
 
-#: app/src/add_account.rs:1509
+#: app/src/add_account.rs:1551
 msgid "Penguin Mail needs the password for {address} again."
 msgstr "Penguin Mail 需要重新取得 {address} 的密码。"
 
-#: app/src/add_account.rs:1518
+#: app/src/add_account.rs:1560
 msgid "Choose Sign In With Browser to sign in to {address} again."
 msgstr "请选择 [使用浏览器登录]，重新登录 {address}。"
 
-#: app/src/add_account.rs:1527
+#: app/src/add_account.rs:1569
 msgid "Sign in again through the browser to keep {account} syncing"
 msgstr "请通过浏览器重新登录以继续同步 {account}"
 
-#: app/src/add_account.rs:1528
+#: app/src/add_account.rs:1570
 msgid "Sign in again to keep {account} syncing"
 msgstr "请重新登录以继续同步 {account}"
 
-#: app/src/add_account.rs:1658
+#: app/src/add_account.rs:1700
 msgid "API Token"
 msgstr "API 令牌"
 
-#: app/src/add_account.rs:1677
+#: app/src/add_account.rs:1719
 msgid ""
 "Make an API token in {provider}'s settings with this access: {access}. Paste "
 "it here."
@@ -610,171 +634,171 @@ msgstr ""
 "请在 {provider} 的设置中创建具有以下访问权限的 API 令牌：{access}。再粘贴到这"
 "里。"
 
-#: app/src/add_account.rs:1682
+#: app/src/add_account.rs:1724
 msgid "Make an API token in {provider}'s settings and paste it here."
 msgstr "请在 {provider} 的设置中创建 API 令牌，再粘贴到这里。"
 
-#: app/src/add_account.rs:1689
+#: app/src/add_account.rs:1731
 msgid "Tokens need a plan above {plan}."
 msgstr "使用令牌需要高于 {plan} 的套餐。"
 
-#: app/src/add_account.rs:1695 app/src/add_account/post.rs:447
+#: app/src/add_account.rs:1737 app/src/add_account/post.rs:447
 msgid "{provider} signs in with an API token"
 msgstr "{provider} 使用 API 令牌登录"
 
-#: app/src/add_account.rs:1705 app/src/add_account/post.rs:455
+#: app/src/add_account.rs:1747 app/src/add_account/post.rs:455
 msgid "How to Make a Token"
 msgstr "如何创建令牌"
 
-#: app/src/add_account.rs:1715
+#: app/src/add_account.rs:1757
 msgid "Sign in to {provider}"
 msgstr "登录 {provider}"
 
-#: app/src/add_account.rs:1719
+#: app/src/add_account.rs:1761
 msgid "Sign in to {domain}"
 msgstr "登录 {domain}"
 
-#: app/src/add_account.rs:1728
+#: app/src/add_account.rs:1770
 msgid "The JMAP server you gave."
 msgstr "指定的 JMAP 服务器。"
 
-#: app/src/add_account.rs:1732
+#: app/src/add_account.rs:1774
 msgid "Penguin Mail found {provider}'s JMAP server."
 msgstr "Penguin Mail 找到了 {provider} 的 JMAP 服务器。"
 
-#: app/src/add_account.rs:1736
+#: app/src/add_account.rs:1778
 msgid "Penguin Mail found a JMAP server for {domain}."
 msgstr "Penguin Mail 找到了 {domain} 的 JMAP 服务器。"
 
-#: app/src/add_account.rs:1755
+#: app/src/add_account.rs:1797
 msgid ""
 "{host} is outside {domain}. Your token goes there only after you check the "
 "box."
 msgstr "{host} 不属于 {domain}。勾选此复选框后，令牌才会发送到该处。"
 
-#: app/src/add_account.rs:1758
+#: app/src/add_account.rs:1800
 msgid ""
 "{host} is outside {domain}. Your password goes there only after you check "
 "the box."
 msgstr "{host} 不属于 {domain}。勾选此复选框后，密码才会发送到该处。"
 
-#: app/src/add_account.rs:1761
+#: app/src/add_account.rs:1803
 msgid "Use {host}"
 msgstr "使用 {host}"
 
-#: app/src/add_account.rs:1770
+#: app/src/add_account.rs:1812
 msgid "Sign in with an app password over IMAP and SMTP"
 msgstr "通过 IMAP 和 SMTP 以应用密码登录"
 
-#: app/src/add_account.rs:1772
+#: app/src/add_account.rs:1814
 msgid "Sign in with your password over IMAP and SMTP"
 msgstr "通过 IMAP 和 SMTP 以您的密码登录"
 
-#: app/src/add_account.rs:1800
+#: app/src/add_account.rs:1842
 msgid "Enter the server's address or its JMAP session URL."
 msgstr "请输入服务器地址或其 JMAP 会话网址。"
 
-#: app/src/add_account.rs:1812
+#: app/src/add_account.rs:1854
 msgid "Penguin Mail reaches JMAP servers over HTTPS only."
 msgstr "Penguin Mail 只通过 HTTPS 访问 JMAP 服务器。"
 
-#: app/src/add_account.rs:1957
+#: app/src/add_account.rs:1999
 msgid "Sign in on {provider}'s own page instead of making a token."
 msgstr "直接在 {provider} 的页面登录，不必创建令牌。"
 
-#: app/src/add_account.rs:1965
+#: app/src/add_account.rs:2007
 msgid "Masked Email needs an API token."
 msgstr "Masked Email 需要 API 令牌。"
 
-#: app/src/add_account.rs:1982
+#: app/src/add_account.rs:2024
 msgid "Sign in to {provider} if it asks."
 msgstr "若有要求，请登录 {provider}。"
 
-#: app/src/add_account.rs:1985
+#: app/src/add_account.rs:2027
 msgid "Read what Penguin Mail asks for and allow it."
 msgstr "请阅读 Penguin Mail 要求的权限，然后允许。"
 
-#: app/src/add_account.rs:2010
+#: app/src/add_account.rs:2052
 msgid "{provider} refused the sign-in"
 msgstr "{provider} 拒绝此登录"
 
-#: app/src/add_account.rs:2011
+#: app/src/add_account.rs:2053
 msgid "Choose Sign In With Browser to try again."
 msgstr "请选择 [使用浏览器登录] 再试一次。"
 
-#: app/src/add_account.rs:2014
+#: app/src/add_account.rs:2056
 msgid "The sign-in was declined"
 msgstr "登录遭到拒绝"
 
-#: app/src/add_account.rs:2016
+#: app/src/add_account.rs:2058
 msgid "Choose Sign In With Browser and allow access on {provider}'s page."
 msgstr "请选择 [使用浏览器登录]，并在 {provider} 的页面上允许访问。"
 
-#: app/src/add_account.rs:2021 app/src/add_account.rs:2117
+#: app/src/add_account.rs:2063 app/src/add_account.rs:2159
 msgid "{provider} does not answer"
 msgstr "{provider} 没有响应"
 
-#: app/src/add_account.rs:2022
+#: app/src/add_account.rs:2064
 msgid "Check your connection, then choose Sign In With Browser."
 msgstr "请检查网络连接，再选择 [使用浏览器登录]。"
 
-#: app/src/add_account.rs:2026
+#: app/src/add_account.rs:2068
 msgid "Wait a minute, then choose Sign In With Browser."
 msgstr "请等待一分钟，再选择 [使用浏览器登录]。"
 
-#: app/src/add_account.rs:2033 app/src/add_account.rs:2134
+#: app/src/add_account.rs:2075 app/src/add_account.rs:2176
 msgid "{provider} gave an answer Penguin Mail cannot use. Try again later."
 msgstr "{provider} 的响应无法供 Penguin Mail 使用。请稍后再试。"
 
-#: app/src/add_account.rs:2069
+#: app/src/add_account.rs:2111
 msgid "{provider} refused the token"
 msgstr "{provider} 拒绝此令牌"
 
-#: app/src/add_account.rs:2070
+#: app/src/add_account.rs:2112
 msgid "Check the token and the access it was made with, then choose Sign In."
 msgstr "请检查令牌及创建时设置的访问权限，再选择 [登录]。"
 
-#: app/src/add_account.rs:2079
+#: app/src/add_account.rs:2121
 msgid "The token holds a character that cannot be sent"
 msgstr "令牌含有无法发送的字符"
 
-#: app/src/add_account.rs:2080
+#: app/src/add_account.rs:2122
 msgid "The password holds a character that cannot be sent"
 msgstr "密码含有无法发送的字符"
 
-#: app/src/add_account.rs:2082
+#: app/src/add_account.rs:2124
 msgid "Paste it again without the line break, then choose Sign In."
 msgstr "请去掉换行后重新粘贴，再选择 [登录]。"
 
-#: app/src/add_account.rs:2086
+#: app/src/add_account.rs:2128
 msgid "No JMAP server at {host}"
 msgstr "{host} 没有 JMAP 服务器"
 
-#: app/src/add_account.rs:2090
+#: app/src/add_account.rs:2132
 msgid "Check the session URL in Server Settings, or use IMAP instead."
 msgstr "请在 [服务器设置] 中检查会话网址，或改用 IMAP。"
 
-#: app/src/add_account.rs:2091
+#: app/src/add_account.rs:2133
 msgid "Check the session URL in Server Settings."
 msgstr "请在 [服务器设置] 中检查会话网址。"
 
-#: app/src/add_account.rs:2095
+#: app/src/add_account.rs:2137
 msgid "{provider} offers no mail over JMAP"
 msgstr "{provider} 未通过 JMAP 提供邮件"
 
-#: app/src/add_account.rs:2097
+#: app/src/add_account.rs:2139
 msgid "Use IMAP for this account instead."
 msgstr "请改用 IMAP 设置此账号。"
 
-#: app/src/add_account.rs:2098
+#: app/src/add_account.rs:2140
 msgid "Choose IMAP in Server Settings to add this account."
 msgstr "请在 [服务器设置] 中选择 IMAP 以添加此账号。"
 
-#: app/src/add_account.rs:2105
+#: app/src/add_account.rs:2147
 msgid "{host} sends the sign-in elsewhere"
 msgstr "{host} 将登录转往他处"
 
-#: app/src/add_account.rs:2110
+#: app/src/add_account.rs:2152
 msgid ""
 "It tried to pass your sign-in on to {other}, and Penguin Mail refused. If "
 "you trust {other}, enter its session URL in Server Settings."
@@ -782,15 +806,15 @@ msgstr ""
 "它试图将您的登录转交给 {other}，Penguin Mail 已拒绝。若您信任 {other}，请在 "
 "[服务器设置] 中输入其会话网址。"
 
-#: app/src/add_account.rs:2118
+#: app/src/add_account.rs:2160
 msgid "Check your connection, then choose Sign In."
 msgstr "请检查网络连接，再选择 [登录]。"
 
-#: app/src/add_account.rs:2122
+#: app/src/add_account.rs:2164
 msgid "Wait a minute, then choose Sign In."
 msgstr "请等待一分钟，再选择 [登录]。"
 
-#: app/src/add_account.rs:2131
+#: app/src/add_account.rs:2173
 msgid ""
 "{provider} gave an answer Penguin Mail cannot use. Try again later, or use "
 "IMAP instead."
@@ -2283,34 +2307,34 @@ msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "Penguin Mail 无法更新邮件数据库，已保留旧数据库。"
 
 #: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
-#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1412
-#: app/src/core.rs:1511 app/src/core.rs:1767
+#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1400
+#: app/src/core.rs:1455 app/src/core.rs:1554 app/src/core.rs:1810
 msgid "Demo mode cannot add real accounts."
 msgstr "演示模式无法添加真实账号。"
 
-#: app/src/core.rs:1073 app/src/core.rs:1791 app/src/core.rs:1832
-#: app/src/core.rs:2107
+#: app/src/core.rs:1073 app/src/core.rs:1834 app/src/core.rs:1875
+#: app/src/core.rs:2150
 msgid "Canceled."
 msgstr "已取消。"
 
-#: app/src/core.rs:1686 app/src/core.rs:1712
+#: app/src/core.rs:1729 app/src/core.rs:1755
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr "此账号没有保存日历或联系人服务器接受的密码。"
 
-#: app/src/core.rs:1836
+#: app/src/core.rs:1879
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "请先移除此账户的共享邮箱，再移除用于登录的账户。"
 
-#: app/src/core.rs:2033 app/src/core.rs:2133
+#: app/src/core.rs:2076 app/src/core.rs:2176
 msgid "The demo cannot switch accounts."
 msgstr "演示模式无法切换账号。"
 
-#: app/src/core.rs:2087
+#: app/src/core.rs:2130
 msgid "The demo cannot connect a calendar."
 msgstr "演示模式下无法连接日历。"
 
-#: app/src/core.rs:2153
+#: app/src/core.rs:2196
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "已等待浏览器五分钟，停止等待。"
 
@@ -3391,15 +3415,15 @@ msgstr "由 Nix 提供更新"
 msgid "Download a new AppImage to update"
 msgstr "下载新的 AppImage 即可更新"
 
-#: app/src/permission.rs:86
+#: app/src/permission.rs:92
 msgid "Penguin Mail needs permission to change {service} settings"
 msgstr "Penguin Mail 需要权限才能更改 {service} 的设置"
 
-#: app/src/permission.rs:125
+#: app/src/permission.rs:131
 msgid "Allow Changes to {service} Settings"
 msgstr "允许更改 {service} 设置"
 
-#: app/src/permission.rs:129
+#: app/src/permission.rs:135
 msgid ""
 "Penguin Mail needs permission to change {service} settings for {account}. "
 "{company} asks you to confirm in your browser."
@@ -3407,22 +3431,22 @@ msgstr ""
 "Penguin Mail 需要权限才能更改 {service} 的设置（账号：{account}）。{company} "
 "会要求在浏览器中确认。"
 
-#: app/src/permission.rs:134
+#: app/src/permission.rs:140
 msgid "Allow Penguin Mail to Delete Mail"
 msgstr "允许 Penguin Mail 删除邮件"
 
-#: app/src/permission.rs:136
+#: app/src/permission.rs:142
 msgid ""
 "Deleting mail for good needs one more permission for {account}. {company} "
 "asks you to confirm in your browser."
 msgstr ""
 "永久删除邮件需要 {account} 的另一项权限。{company} 会要求在浏览器中确认。"
 
-#: app/src/permission.rs:141
+#: app/src/permission.rs:147
 msgid "Allow Penguin Mail to Read Your Contacts"
 msgstr "允许 Penguin Mail 读取联系人"
 
-#: app/src/permission.rs:143
+#: app/src/permission.rs:149
 msgid ""
 "Reading the contacts of {account} needs one more permission. {company} asks "
 "you to confirm in your browser. Names and photos stay on this computer."
@@ -3430,29 +3454,29 @@ msgstr ""
 "读取 {account} 的联系人需要另一项权限。{company} 会要求在浏览器中确认。姓名与"
 "照片会留在此电脑上。"
 
-#: app/src/permission.rs:149
+#: app/src/permission.rs:155
 msgid "Allow Penguin Mail to Change Your Contacts"
 msgstr "允许 Penguin Mail 更改联系人"
 
-#: app/src/permission.rs:151
+#: app/src/permission.rs:157
 msgid ""
 "The assistant needs permission to add and change the contacts of {account}. "
 "{company} asks you to confirm in your browser."
 msgstr ""
 "助手需要添加及更改 {account} 联系人的权限。{company} 会要求在浏览器中确认。"
 
-#: app/src/permission.rs:156 app/src/permission.rs:163
+#: app/src/permission.rs:162 app/src/permission.rs:169
 msgid "Allow Penguin Mail to Use Your Calendar"
 msgstr "允许 Penguin Mail 使用日历"
 
-#: app/src/permission.rs:158
+#: app/src/permission.rs:164
 msgid ""
 "The assistant needs permission to read and change events on the calendar for "
 "{account}. {company} asks you to confirm in your browser."
 msgstr ""
 "助手需要读取及更改 {account} 日历活动的权限。{company} 会要求在浏览器中确认。"
 
-#: app/src/permission.rs:165
+#: app/src/permission.rs:171
 msgid ""
 "Your reply went to the organizer as mail. With permission to change events "
 "on the calendar for {account}, the meeting is marked on your own calendar "
@@ -3461,11 +3485,11 @@ msgstr ""
 "已以邮件回复组织者。取得更改 {account} 日历活动的权限后，也会在自己的日历中标"
 "记此会议。{company} 会要求在浏览器中确认。"
 
-#: app/src/permission.rs:171
+#: app/src/permission.rs:177
 msgid "Allow Penguin Mail to Manage Your Calendars"
 msgstr "允许 Penguin Mail 管理日历"
 
-#: app/src/permission.rs:173
+#: app/src/permission.rs:179
 msgid ""
 "Making, renaming and deleting calendars, and subscribing to one, needs one "
 "more permission for {account}. {company} asks you to confirm in your browser."
@@ -3473,11 +3497,11 @@ msgstr ""
 "创建、重命名、删除及订阅日历需要 {account} 的另一项权限。{company} 会要求在浏"
 "览器中确认。"
 
-#: app/src/permission.rs:179
+#: app/src/permission.rs:185
 msgid "Allow Penguin Mail to Add Files to Google Drive"
 msgstr "允许 Penguin Mail 添加文件至 Google 云端硬盘"
 
-#: app/src/permission.rs:181
+#: app/src/permission.rs:187
 msgid ""
 "Attaching a file from this computer to an event puts it in Google Drive for "
 "{account}. Penguin Mail can reach only the files it adds there. Google asks "
@@ -3486,99 +3510,99 @@ msgstr ""
 "将此电脑上的文件附加至活动时，会上传至 {account} 的 Google 云端硬盘。Penguin "
 "Mail 只能访问自己添加的文件。Google 会要求在浏览器中确认。"
 
-#: app/src/permission.rs:256
+#: app/src/permission.rs:262
 msgid "change {service} settings"
 msgstr "更改 {service} 设置"
 
-#: app/src/permission.rs:259
+#: app/src/permission.rs:265
 msgid "delete mail for good"
 msgstr "永久删除邮件"
 
-#: app/src/permission.rs:260
+#: app/src/permission.rs:266
 msgid "read contacts"
 msgstr "读取联系人"
 
-#: app/src/permission.rs:261
+#: app/src/permission.rs:267
 msgid "add and change contacts"
 msgstr "添加及更改联系人"
 
-#: app/src/permission.rs:262
+#: app/src/permission.rs:268
 msgid "use the calendar"
 msgstr "使用日历"
 
-#: app/src/permission.rs:263
+#: app/src/permission.rs:269
 msgid "manage calendars"
 msgstr "管理日历"
 
-#: app/src/permission.rs:264
+#: app/src/permission.rs:270
 msgid "add files to Google Drive"
 msgstr "添加文件至 Google 云端硬盘"
 
-#: app/src/permission.rs:276
+#: app/src/permission.rs:282
 msgid "Change {service} settings"
 msgstr "更改 {service} 设置"
 
-#: app/src/permission.rs:279
+#: app/src/permission.rs:285
 msgid "Rules and automatic reply"
 msgstr "规则与自动回复"
 
-#: app/src/permission.rs:282
+#: app/src/permission.rs:288
 msgid "Change Gmail settings"
 msgstr "更改 Gmail 设置"
 
-#: app/src/permission.rs:283
+#: app/src/permission.rs:289
 msgid "Rules, automatic reply, send-as addresses"
 msgstr "规则、自动回复、发件别名地址"
 
-#: app/src/permission.rs:286
+#: app/src/permission.rs:292
 msgid "Delete mail for good"
 msgstr "永久删除邮件"
 
-#: app/src/permission.rs:287
+#: app/src/permission.rs:293
 msgid "Emptying the trash and spam"
 msgstr "清空回收站与垃圾邮件"
 
-#: app/src/permission.rs:290
+#: app/src/permission.rs:296
 msgid "Read contacts"
 msgstr "读取联系人"
 
-#: app/src/permission.rs:291
+#: app/src/permission.rs:297
 msgid "Names and photos as you write"
 msgstr "撰写时显示姓名与照片"
 
-#: app/src/permission.rs:294
+#: app/src/permission.rs:300
 msgid "Add and change contacts"
 msgstr "添加及更改联系人"
 
-#: app/src/permission.rs:295
+#: app/src/permission.rs:301
 msgid "Saving a sender as a contact"
 msgstr "将发件人保存为联系人"
 
-#: app/src/permission.rs:298
+#: app/src/permission.rs:304
 msgid "Use the calendar"
 msgstr "使用日历"
 
-#: app/src/permission.rs:299
+#: app/src/permission.rs:305
 msgid "Events, invitations, reminders"
 msgstr "活动、邀请、提醒"
 
-#: app/src/permission.rs:302
+#: app/src/permission.rs:308
 msgid "Manage calendars"
 msgstr "管理日历"
 
-#: app/src/permission.rs:303
+#: app/src/permission.rs:309
 msgid "New calendars, colors, subscriptions"
 msgstr "添加日历、颜色、订阅"
 
-#: app/src/permission.rs:306
+#: app/src/permission.rs:312
 msgid "Add files to Google Drive"
 msgstr "添加文件至 Google 云端硬盘"
 
-#: app/src/permission.rs:307
+#: app/src/permission.rs:313
 msgid "Files attached to events"
 msgstr "活动附件"
 
-#: app/src/permission.rs:331
+#: app/src/permission.rs:337
 msgid "{account} has not allowed Penguin Mail to {missing}"
 msgstr "{account} 尚未允许 Penguin Mail {missing}"
 
@@ -3933,8 +3957,8 @@ msgstr "此账号尚未连接。"
 msgid "Could not save: {reason}"
 msgstr "无法保存：{reason}"
 
-#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3224
-#: app/src/ui/window.rs:3247
+#: app/src/protection/draft.rs:212 app/src/ui/window.rs:3229
+#: app/src/ui/window.rs:3252
 msgid "Could not open the draft: {reason}"
 msgstr "无法打开草稿：{reason}"
 
@@ -3978,7 +4002,7 @@ msgid "Quickest. About 2 minutes"
 msgstr "最快。约 2 分钟"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:161 app/src/ui/add_account.rs:3897
+#: app/src/route_choice.rs:161 app/src/ui/add_account.rs:4153
 msgid "Use your Google project again"
 msgstr "再次使用你的 Google 项目"
 
@@ -3992,7 +4016,7 @@ msgid "Set up a different project"
 msgstr "设置另一个项目"
 
 #. Translators: Google is a name; keep it as it is.
-#: app/src/route_choice.rs:175 app/src/ui/window.rs:3603
+#: app/src/route_choice.rs:175 app/src/ui/window.rs:3611
 msgid "Set up your own Google project"
 msgstr "设置您自己的 Google 项目"
 
@@ -4149,7 +4173,7 @@ msgstr "日历"
 #: app/src/ui/contacts_prefs.rs:306 app/src/ui/preferences/google_route.rs:283
 #: app/src/ui/sidebar.rs:515 app/src/ui/sidebar.rs:577
 #: app/src/ui/sidebar.rs:934 app/src/ui/sidebar.rs:2089
-#: app/src/ui/window.rs:4030
+#: app/src/ui/window.rs:4038
 msgid "Contacts"
 msgstr "联系人"
 
@@ -4187,8 +4211,8 @@ msgstr "Claude 订阅"
 msgid "API Key"
 msgstr "API 密钥"
 
-#: app/src/settings/mod.rs:349 app/src/ui/window.rs:4023
-#: app/src/ui/window.rs:4121
+#: app/src/settings/mod.rs:349 app/src/ui/window.rs:4031
+#: app/src/ui/window.rs:4129
 msgid "Assistant"
 msgstr "助手"
 
@@ -4603,7 +4627,7 @@ msgstr "打开 Penguin Mail"
 msgid "New Message"
 msgstr "新建邮件"
 
-#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2792 app/src/ui/window.rs:4029
+#: app/src/tray.rs:253 app/src/ui/sidebar.rs:2792 app/src/ui/window.rs:4037
 msgid "Check for Mail"
 msgstr "检查邮件"
 
@@ -4621,7 +4645,7 @@ msgstr "{version} 的新功能"
 msgid "Check for Updates"
 msgstr "检查更新"
 
-#: app/src/tray.rs:274 app/src/ui/window.rs:4051
+#: app/src/tray.rs:274 app/src/ui/window.rs:4059
 #: app/src/ui/window/shortcuts.rs:749
 msgid "Quit"
 msgstr "退出"
@@ -4648,7 +4672,7 @@ msgstr "新功能"
 msgid "Website"
 msgstr "网站"
 
-#: app/src/ui/about.rs:190 app/src/ui/window.rs:4050
+#: app/src/ui/about.rs:190 app/src/ui/window.rs:4058
 msgid "Donate"
 msgstr "捐款"
 
@@ -4656,7 +4680,7 @@ msgstr "捐款"
 msgid "License"
 msgstr "许可证"
 
-#: app/src/ui/about.rs:214 app/src/ui/window.rs:4049
+#: app/src/ui/about.rs:214 app/src/ui/window.rs:4057
 msgid "About Penguin Mail"
 msgstr "关于 Penguin Mail"
 
@@ -4704,101 +4728,110 @@ msgstr "显示日志"
 msgid "The update to {version} failed"
 msgstr "更新至 {version} 失败"
 
-#: app/src/ui/add_account.rs:514 app/src/ui/sandbox_setup.rs:129
-#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1687
+#: app/src/ui/add_account.rs:521 app/src/ui/sandbox_setup.rs:129
+#: app/src/ui/sandbox_setup.rs:136 app/src/ui/window.rs:1692
 msgid "Copy Command"
 msgstr "复制命令"
 
-#: app/src/ui/add_account.rs:524 app/src/ui/sandbox_setup.rs:143
-#: app/src/ui/window.rs:1692
+#: app/src/ui/add_account.rs:531 app/src/ui/sandbox_setup.rs:143
+#: app/src/ui/window.rs:1697
 msgid "Command copied"
 msgstr "已复制命令"
 
-#: app/src/ui/add_account.rs:655
+#: app/src/ui/add_account.rs:663
 msgid "Signs in through your browser"
 msgstr "通过浏览器登录"
 
-#: app/src/ui/add_account.rs:666
+#: app/src/ui/add_account.rs:674
 msgid "Enter server settings by hand"
 msgstr "手动输入服务器设置"
 
-#: app/src/ui/add_account.rs:673
+#: app/src/ui/add_account.rs:681 app/src/ui/add_account.rs:1914
+#: app/src/ui/add_account.rs:1939
+msgid "Exchange Server"
+msgstr "Exchange Server"
+
+#: app/src/ui/add_account.rs:682
+msgid "Company Exchange with a server address"
+msgstr "使用服务器地址的公司 Exchange"
+
+#: app/src/ui/add_account.rs:688
 msgid "Add a calendar without mail"
 msgstr "添加不含邮件的日历"
 
-#: app/src/ui/add_account.rs:688 app/src/ui/add_account.rs:2051
+#: app/src/ui/add_account.rs:704 app/src/ui/add_account.rs:2142
 msgid "Add Account"
 msgstr "添加账号"
 
-#: app/src/ui/add_account.rs:691
+#: app/src/ui/add_account.rs:707
 msgid "Add an account"
 msgstr "添加账号"
 
-#: app/src/ui/add_account.rs:693
+#: app/src/ui/add_account.rs:709
 msgid "Choose where your mail lives."
 msgstr "请选择邮件服务。"
 
-#: app/src/ui/add_account.rs:726
+#: app/src/ui/add_account.rs:743
 msgid "Your Email Address"
 msgstr "电子邮件地址"
 
-#: app/src/ui/add_account.rs:728 app/src/ui/add_account.rs:731
-#: app/src/ui/gmail_password_page.rs:99 app/src/ui/gmail_password_page.rs:102
-#: app/src/ui/sender_prefs.rs:169
+#: app/src/ui/add_account.rs:745 app/src/ui/add_account.rs:748
+#: app/src/ui/add_account.rs:1897 app/src/ui/gmail_password_page.rs:99
+#: app/src/ui/gmail_password_page.rs:102 app/src/ui/sender_prefs.rs:169
 msgid "Email Address"
 msgstr "电子邮件地址"
 
-#: app/src/ui/add_account.rs:742
+#: app/src/ui/add_account.rs:759
 msgid "Use This Address"
 msgstr "使用此地址"
 
-#: app/src/ui/add_account.rs:759
+#: app/src/ui/add_account.rs:776
 msgid "Continue"
 msgstr "继续"
 
 #. The same full-width secondary button as on the address page.
-#: app/src/ui/add_account.rs:760 app/src/ui/add_account.rs:853
+#: app/src/ui/add_account.rs:777 app/src/ui/add_account.rs:870
 msgid "Enter Server Settings"
 msgstr "输入服务器设置"
 
-#: app/src/ui/add_account.rs:762
+#: app/src/ui/add_account.rs:779
 msgid "Your email address"
 msgstr "电子邮件地址"
 
-#: app/src/ui/add_account.rs:764
+#: app/src/ui/add_account.rs:781
 msgid "Penguin Mail finds the servers for you."
 msgstr "Penguin Mail 会自动寻找服务器。"
 
-#: app/src/ui/add_account.rs:797
+#: app/src/ui/add_account.rs:814
 msgid "Looking Up"
 msgstr "正在查找"
 
-#: app/src/ui/add_account.rs:857
+#: app/src/ui/add_account.rs:874
 msgid "Only the domain leaves this computer, never your full address."
 msgstr "仅会将域名发送至电脑外，不会发送完整地址。"
 
-#: app/src/ui/add_account.rs:894
+#: app/src/ui/add_account.rs:911
 msgid "Sign In in Your Browser"
 msgstr "在浏览器中登录"
 
-#: app/src/ui/add_account.rs:911
+#: app/src/ui/add_account.rs:928
 msgid "Time left"
 msgstr "剩余时间"
 
-#: app/src/ui/add_account.rs:920 app/src/ui/add_account.rs:3982
+#: app/src/ui/add_account.rs:937 app/src/ui/add_account.rs:4238
 msgid "Penguin Mail stops waiting after five minutes."
 msgstr "Penguin Mail 会在五分钟后停止等待。"
 
-#: app/src/ui/add_account.rs:926 app/src/ui/switch_jmap.rs:170
+#: app/src/ui/add_account.rs:943 app/src/ui/switch_jmap.rs:170
 msgid "Open Page Again"
 msgstr "再次打开页面"
 
-#: app/src/ui/add_account.rs:931 app/src/ui/window/link_menu.rs:49
+#: app/src/ui/add_account.rs:948 app/src/ui/window/link_menu.rs:49
 msgid "Copy Link"
 msgstr "复制链接"
 
-#: app/src/ui/add_account.rs:945 app/src/ui/add_account.rs:4296
-#: app/src/ui/add_account.rs:4365 app/src/ui/assistant_mcp_prefs.rs:366
+#: app/src/ui/add_account.rs:962 app/src/ui/add_account.rs:4552
+#: app/src/ui/add_account.rs:4621 app/src/ui/assistant_mcp_prefs.rs:366
 #: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
@@ -4820,159 +4853,160 @@ msgstr "复制链接"
 msgid "Cancel"
 msgstr "取消"
 
-#: app/src/ui/add_account.rs:1087 app/src/ui/add_account.rs:1242
-#: app/src/ui/add_account.rs:3164 app/src/ui/add_account.rs:3272
-#: app/src/ui/add_account.rs:3729 app/src/ui/gmail_password_page.rs:128
+#: app/src/ui/add_account.rs:1104 app/src/ui/add_account.rs:1259
+#: app/src/ui/add_account.rs:1927 app/src/ui/add_account.rs:3275
+#: app/src/ui/add_account.rs:3383 app/src/ui/add_account.rs:3840
+#: app/src/ui/add_account.rs:4015 app/src/ui/gmail_password_page.rs:128
 #: app/src/ui/gmail_password_page.rs:133 app/src/ui/gmail_password_page.rs:262
-#: app/src/ui/window.rs:1630
+#: app/src/ui/window.rs:1635
 msgid "Sign In"
 msgstr "登录"
 
-#: app/src/ui/add_account.rs:1092 app/src/ui/add_account.rs:1095
+#: app/src/ui/add_account.rs:1109 app/src/ui/add_account.rs:1112
 msgid "Your Name"
 msgstr "姓名"
 
-#: app/src/ui/add_account.rs:1112 app/src/ui/switch_jmap.rs:123
+#: app/src/ui/add_account.rs:1129 app/src/ui/switch_jmap.rs:123
 #: app/src/ui/switch_jmap.rs:128
 msgid "Sign In With Browser"
 msgstr "使用浏览器登录"
 
-#: app/src/ui/add_account.rs:1130
+#: app/src/ui/add_account.rs:1147
 msgid "Use an API Token Instead"
 msgstr "改用 API 令牌"
 
-#: app/src/ui/add_account.rs:1138 app/src/ui/add_account.rs:1141
+#: app/src/ui/add_account.rs:1155 app/src/ui/add_account.rs:1158
 msgid "Sign In With a Token"
 msgstr "使用令牌登录"
 
-#: app/src/ui/add_account.rs:1144 app/src/ui/add_account.rs:1150
+#: app/src/ui/add_account.rs:1161 app/src/ui/add_account.rs:1167
 msgid "App Password for Calendar"
 msgstr "日历的应用密码"
 
-#: app/src/ui/add_account.rs:1146
+#: app/src/ui/add_account.rs:1163
 msgid ""
 "Optional. Make an app password with calendar access in the provider's "
 "settings."
 msgstr "选填。请在服务商的设置中创建具有日历访问权限的应用密码。"
 
-#: app/src/ui/add_account.rs:1156 app/src/ui/add_account.rs:1785
+#: app/src/ui/add_account.rs:1173 app/src/ui/add_account.rs:1802
 msgid "Server Settings"
 msgstr "服务器设置"
 
-#: app/src/ui/add_account.rs:1180 app/src/ui/add_account.rs:3329
+#: app/src/ui/add_account.rs:1197 app/src/ui/add_account.rs:3440
 msgid "Outgoing"
 msgstr "发件"
 
-#: app/src/ui/add_account.rs:1185
+#: app/src/ui/add_account.rs:1202
 msgid "Keep this account's mail on this computer alone"
 msgstr "仅在此电脑上保留此账号的邮件"
 
-#: app/src/ui/add_account.rs:1190
+#: app/src/ui/add_account.rs:1207
 msgid "Servers"
 msgstr "服务器"
 
-#: app/src/ui/add_account.rs:1195 app/src/ui/add_account.rs:1197
-#: app/src/ui/add_account.rs:2804 app/src/ui/add_account.rs:2808
+#: app/src/ui/add_account.rs:1212 app/src/ui/add_account.rs:1214
+#: app/src/ui/add_account.rs:2914 app/src/ui/add_account.rs:2918
 msgid "Use these servers"
 msgstr "使用这些服务器"
 
-#: app/src/ui/add_account.rs:1199 app/src/ui/add_account.rs:2806
+#: app/src/ui/add_account.rs:1216 app/src/ui/add_account.rs:2916
 msgid ""
 "Penguin Mail guessed these servers. Your password goes to them only after "
 "you check the box."
 msgstr ""
 "Penguin Mail 推测使用这些服务器。勾选复选框后，才会将密码发送至服务器。"
 
-#: app/src/ui/add_account.rs:1205 app/src/ui/add_account.rs:1506
-#: app/src/ui/add_account.rs:1741
+#: app/src/ui/add_account.rs:1222 app/src/ui/add_account.rs:1523
+#: app/src/ui/add_account.rs:1758
 msgid "Server"
 msgstr "服务器"
 
-#: app/src/ui/add_account.rs:1209
+#: app/src/ui/add_account.rs:1226
 msgid "Use IMAP Instead"
 msgstr "改用 IMAP"
 
-#: app/src/ui/add_account.rs:1305
+#: app/src/ui/add_account.rs:1322
 msgid "No Other Mail Apps"
 msgstr "无法使用其他邮件程序"
 
-#: app/src/ui/add_account.rs:1311
+#: app/src/ui/add_account.rs:1328
 msgid "Use another address"
 msgstr "使用其他地址"
 
-#: app/src/ui/add_account.rs:1312
+#: app/src/ui/add_account.rs:1329
 msgid "Change the address and look it up again"
 msgstr "更改地址并重新查找"
 
-#: app/src/ui/add_account.rs:1318
+#: app/src/ui/add_account.rs:1335
 msgid "Choose another provider"
 msgstr "选择其他服务商"
 
-#: app/src/ui/add_account.rs:1319 app/src/ui/window/shortcuts.rs:341
+#: app/src/ui/add_account.rs:1336 app/src/ui/window/shortcuts.rs:341
 msgid "Back to the list"
 msgstr "回到列表"
 
-#: app/src/ui/add_account.rs:1365
+#: app/src/ui/add_account.rs:1382
 msgid "Account Added"
 msgstr "已添加账号"
 
-#: app/src/ui/add_account.rs:1388
+#: app/src/ui/add_account.rs:1405
 msgctxt "mailbox"
 msgid "Archive"
 msgstr "归档"
 
-#: app/src/ui/add_account.rs:1422
+#: app/src/ui/add_account.rs:1439
 msgid ""
 "Grant Access opens Google's page again. You can also do it later in "
 "Preferences."
 msgstr "[授予访问权限] 会再次打开 Google 页面。也可以稍后在 [首选项] 中授予。"
 
-#: app/src/ui/add_account.rs:1426
+#: app/src/ui/add_account.rs:1443
 msgid "Open Inbox"
 msgstr "打开收件箱"
 
-#: app/src/ui/add_account.rs:1428
+#: app/src/ui/add_account.rs:1445
 msgid "Add Another Account"
 msgstr "添加其他账号"
 
-#: app/src/ui/add_account.rs:1430 app/src/ui/confirm.rs:46
+#: app/src/ui/add_account.rs:1447 app/src/ui/confirm.rs:46
 #: app/src/ui/route_page.rs:138
 msgid "Not Now"
 msgstr "暂时不要"
 
-#: app/src/ui/add_account.rs:1435 app/src/ui/calendar/editor.rs:1717
+#: app/src/ui/add_account.rs:1452 app/src/ui/calendar/editor.rs:1717
 #: app/src/ui/calendar/sidebar.rs:1050 app/src/ui/contacts_prefs.rs:517
 #: app/src/ui/invitation.rs:519 app/src/ui/permission.rs:42
-#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1764
+#: app/src/ui/permission.rs:66 app/src/ui/window.rs:1769
 msgid "Grant Access"
 msgstr "授予访问权限"
 
-#: app/src/ui/add_account.rs:1509 app/src/ui/add_account.rs:1510
+#: app/src/ui/add_account.rs:1526 app/src/ui/add_account.rs:1527
 msgid "Port"
 msgstr "端口"
 
-#: app/src/ui/add_account.rs:1520 app/src/ui/add_account.rs:1521
+#: app/src/ui/add_account.rs:1537 app/src/ui/add_account.rs:1538
 msgid "Security"
 msgstr "安全性"
 
-#: app/src/ui/add_account.rs:1582
+#: app/src/ui/add_account.rs:1599
 msgid "Mail on the Server"
 msgstr "服务器上的邮件"
 
-#: app/src/ui/add_account.rs:1584
+#: app/src/ui/add_account.rs:1601
 msgid "Penguin Mail keeps every message it downloads on this computer."
 msgstr "Penguin Mail 会在此电脑上保留下载的每封邮件。"
 
-#: app/src/ui/add_account.rs:1589 app/src/ui/add_account.rs:1590
+#: app/src/ui/add_account.rs:1606 app/src/ui/add_account.rs:1607
 #: app/src/ui/preferences.rs:1716
 msgid "Days"
 msgstr "天数"
 
-#: app/src/ui/add_account.rs:1664 app/src/ui/add_account.rs:1742
+#: app/src/ui/add_account.rs:1681 app/src/ui/add_account.rs:1759
 msgid "Incoming User Name"
 msgstr "收件用户名"
 
-#: app/src/ui/add_account.rs:1665
+#: app/src/ui/add_account.rs:1682
 msgid "Outgoing User Name"
 msgstr "发件用户名"
 
@@ -4980,63 +5014,65 @@ msgstr "发件用户名"
 #. text draws over the title. The rule goes in a tooltip, since a
 #. second line under the group would push this row off a 768-pixel
 #. screen.
-#: app/src/ui/add_account.rs:1671
+#: app/src/ui/add_account.rs:1688
 msgid "Leave it empty to use the incoming user name."
 msgstr "留空以使用收件用户名。"
 
-#: app/src/ui/add_account.rs:1674 app/src/ui/add_account.rs:1676
+#: app/src/ui/add_account.rs:1691 app/src/ui/add_account.rs:1693
 msgid "Outgoing Password"
 msgstr "发件密码"
 
-#: app/src/ui/add_account.rs:1678
+#: app/src/ui/add_account.rs:1695
 msgid "Leave it empty to use the password you sign in with."
 msgstr "留空以使用登录时的密码。"
 
-#: app/src/ui/add_account.rs:1681
+#: app/src/ui/add_account.rs:1698
 msgid "Incoming Mail"
 msgstr "收件邮件"
 
-#: app/src/ui/add_account.rs:1690 app/src/ui/add_account.rs:1691
+#: app/src/ui/add_account.rs:1707 app/src/ui/add_account.rs:1708
 msgid "Protocol"
 msgstr "协议"
 
-#: app/src/ui/add_account.rs:1698
+#: app/src/ui/add_account.rs:1715
 msgid "Sign-In"
 msgstr "登录"
 
-#: app/src/ui/add_account.rs:1700 app/src/ui/add_account.rs:1743
+#: app/src/ui/add_account.rs:1717 app/src/ui/add_account.rs:1760
 msgid "Leave the user names empty to sign in with your address."
 msgstr "用户名留空即以电子邮件地址登录。"
 
-#: app/src/ui/add_account.rs:1704
+#: app/src/ui/add_account.rs:1721
 msgid "Outgoing Mail"
 msgstr "发件邮件"
 
-#: app/src/ui/add_account.rs:1736
+#: app/src/ui/add_account.rs:1753
 msgid "Session URL"
 msgstr "会话网址"
 
-#: app/src/ui/add_account.rs:1737 app/src/ui/add_account.rs:1816
+#: app/src/ui/add_account.rs:1754 app/src/ui/add_account.rs:1833
+#: app/src/ui/add_account.rs:1901
 msgid "User Name"
 msgstr "用户名"
 
-#: app/src/ui/add_account.rs:1738
+#: app/src/ui/add_account.rs:1755
 msgid "Leave the user name empty to sign in with your address."
 msgstr "用户名留空即以电子邮件地址登录。"
 
-#: app/src/ui/add_account.rs:1774 app/src/ui/add_account.rs:3642
+#: app/src/ui/add_account.rs:1791 app/src/ui/add_account.rs:3753
 msgid "Use These Settings"
 msgstr "使用这些设置"
 
-#: app/src/ui/add_account.rs:1814 app/src/ui/assistant_prefs.rs:85
+#: app/src/ui/add_account.rs:1831 app/src/ui/add_account.rs:1899
+#: app/src/ui/assistant_prefs.rs:85
 msgid "Server Address"
 msgstr "服务器地址"
 
-#: app/src/ui/add_account.rs:1829
+#: app/src/ui/add_account.rs:1846
 msgid "Calendar Server"
 msgstr "日历服务器"
 
-#: app/src/ui/add_account.rs:1831
+#: app/src/ui/add_account.rs:1848
 msgid ""
 "A CalDAV server, such as Nextcloud. Where it uses two-step sign-in, make an "
 "app password for Penguin Mail."
@@ -5044,24 +5080,34 @@ msgstr ""
 "CalDAV 服务器，例如 Nextcloud。若服务器使用两步登录，请为 Penguin Mail 创建应"
 "用密码。"
 
-#: app/src/ui/add_account.rs:1841 app/src/ui/calendar/sidebar.rs:1533
+#: app/src/ui/add_account.rs:1858 app/src/ui/calendar/sidebar.rs:1533
 #: app/src/ui/calendar/sidebar.rs:1544
 msgid "Add Calendar"
 msgstr "添加日历"
 
-#: app/src/ui/add_account.rs:1853
+#: app/src/ui/add_account.rs:1870
 msgid "Add a Calendar"
 msgstr "添加日历"
 
-#: app/src/ui/add_account.rs:2566 app/src/ui/add_account.rs:4705
+#: app/src/ui/add_account.rs:1916
+msgid ""
+"Your company's Exchange server. The server address looks like https://"
+"mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if "
+"your company signs in that way; leave it empty to use your email address."
+msgstr ""
+"贵公司的 Exchange 服务器。服务器地址类似 https://mail.example.com/EWS/"
+"Exchange.asmx。如果贵公司以这种方式登录，请将用户名输入为 DOMAIN\\user；留空"
+"则使用您的电子邮件地址。"
+
+#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4966
 msgid "Looking up {domain}"
 msgstr "正在查找 {domain}"
 
-#: app/src/ui/add_account.rs:2835
+#: app/src/ui/add_account.rs:2945
 msgid "{domain} uses {provider}"
 msgstr "{domain} 使用 {provider}"
 
-#: app/src/ui/add_account.rs:2859
+#: app/src/ui/add_account.rs:2969
 msgid ""
 "Not your {provider} website password. Make one with mail access in "
 "{provider}'s settings and paste it here."
@@ -5069,45 +5115,46 @@ msgstr ""
 "请勿使用 {provider} 网站密码。请在 {provider} 设置中创建具有邮件访问权限的应"
 "用密码，再粘贴至此处。"
 
-#: app/src/ui/add_account.rs:3156 app/src/ui/add_account.rs:3267
-#: app/src/ui/add_account.rs:3787 app/src/ui/add_account.rs:4776
-#: app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:3267 app/src/ui/add_account.rs:3378
+#: app/src/ui/add_account.rs:3898 app/src/ui/add_account.rs:4009
+#: app/src/ui/add_account.rs:5037 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "正在登录…"
 
-#: app/src/ui/add_account.rs:3348
+#: app/src/ui/add_account.rs:3459
 msgid "Could not reach {host}"
 msgstr "无法连接至 {host}"
 
-#: app/src/ui/add_account.rs:3350
+#: app/src/ui/add_account.rs:3461
 msgid "Your password was not sent."
 msgstr "未发送密码。"
 
-#: app/src/ui/add_account.rs:3620
+#: app/src/ui/add_account.rs:3731
 msgid "Looking Up…"
 msgstr "正在查找…"
 
-#: app/src/ui/add_account.rs:3728 app/src/ui/calendar/sidebar.rs:1334
+#: app/src/ui/add_account.rs:3839 app/src/ui/add_account.rs:3950
+#: app/src/ui/calendar/sidebar.rs:1334
 msgid "Sign In Again"
 msgstr "重新登录"
 
-#: app/src/ui/add_account.rs:3916 app/src/ui/contacts/mod.rs:309
+#: app/src/ui/add_account.rs:4172 app/src/ui/contacts/mod.rs:309
 #: app/src/ui/contacts/mod.rs:601 app/src/ui/own_project.rs:761
-#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2458
+#: app/src/ui/preferences/google_route.rs:259 app/src/ui/window.rs:2463
 msgid "Open Google Cloud"
 msgstr "打开 Google Cloud"
 
-#: app/src/ui/add_account.rs:3970 app/src/ui/add_account.rs:4346
+#: app/src/ui/add_account.rs:4226 app/src/ui/add_account.rs:4602
 msgid "Sign in with {provider} in your browser"
 msgstr "在浏览器中以 {provider} 登录"
 
-#: app/src/ui/add_account.rs:3975 app/src/ui/add_account.rs:4351
+#: app/src/ui/add_account.rs:4231 app/src/ui/add_account.rs:4607
 msgid ""
 "{provider}'s sign-in page is open in your browser. When you finish there, "
 "this window moves on."
 msgstr "已在浏览器中打开 {provider} 登录页面。完成登录后，此窗口会继续下一步。"
 
-#: app/src/ui/add_account.rs:4002
+#: app/src/ui/add_account.rs:4258
 msgid ""
 "This copy of Penguin Mail was built without Microsoft sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -5115,7 +5162,7 @@ msgstr ""
 "此版本的 Penguin Mail 未包含 Microsoft 登录功能。请从 github.com/c9dev/"
 "penguin-mail/releases 取得发行版本。"
 
-#: app/src/ui/add_account.rs:4015
+#: app/src/ui/add_account.rs:4271
 msgid ""
 "Signing in with your own Google client. Google's sign-in page is open in "
 "your browser. When you finish there, this window moves on."
@@ -5123,32 +5170,32 @@ msgstr ""
 "正在使用自己的 Google 客户端登录。Google 登录页面已在浏览器中打开，在该处完成"
 "后，此窗口会继续下一步。"
 
-#: app/src/ui/add_account.rs:4231 app/src/ui/window/shortcuts.rs:1223
+#: app/src/ui/add_account.rs:4487 app/src/ui/window/shortcuts.rs:1223
 msgid "Link copied"
 msgstr "已复制链接"
 
-#: app/src/ui/add_account.rs:4358
+#: app/src/ui/add_account.rs:4614
 msgid "Penguin Mail stops waiting after ten minutes."
 msgstr "Penguin Mail 会在十分钟后停止等待。"
 
-#: app/src/ui/add_account.rs:4381
+#: app/src/ui/add_account.rs:4637
 msgid "Canceling…"
 msgstr "正在取消…"
 
-#: app/src/ui/add_account.rs:4445
+#: app/src/ui/add_account.rs:4701
 msgid "{account} is added"
 msgstr "已添加 {account}"
 
-#: app/src/ui/add_account.rs:4465
+#: app/src/ui/add_account.rs:4721
 msgid "{account} is ready"
 msgstr "{account} 已准备就绪"
 
 #. Translators: the button that goes back to a step of the Google project setup.
-#: app/src/ui/add_account.rs:4623
+#: app/src/ui/add_account.rs:4879
 msgid "Go to Step {number}"
 msgstr "前往第 {number} 步"
 
-#: app/src/ui/add_account.rs:4779
+#: app/src/ui/add_account.rs:5040
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
@@ -5179,14 +5226,14 @@ msgstr "为打开的对话撰写回复草稿"
 msgid "Choose a Model"
 msgstr "选择模型"
 
-#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4168
-#: app/src/ui/window.rs:4169
+#: app/src/ui/assistant.rs:127 app/src/ui/window.rs:4176
+#: app/src/ui/window.rs:4177
 msgid "Detach"
 msgstr "分离窗口"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4953 app/src/ui/window/cards.rs:490
+#: app/src/ui/window.rs:4961 app/src/ui/window/cards.rs:490
 msgid "Close"
 msgstr "关闭"
 
@@ -5408,7 +5455,7 @@ msgstr "编辑 {server}"
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
 #: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
-#: app/src/ui/window.rs:3759
+#: app/src/ui/window.rs:3767
 msgid "Remove"
 msgstr "移除"
 
@@ -8652,7 +8699,7 @@ msgid "Export…"
 msgstr "导出…"
 
 #: app/src/ui/conversation.rs:447 app/src/ui/conversation.rs:827
-#: app/src/ui/window.rs:4040
+#: app/src/ui/window.rs:4048
 msgid "Customize Toolbar…"
 msgstr "自定义工具栏…"
 
@@ -9232,7 +9279,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "允许隐藏电子邮件地址"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4262
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4270
 msgid "Add an account first"
 msgstr "请先添加账号"
 
@@ -10102,7 +10149,7 @@ msgid ""
 "A notification before each event, at the times the event or its calendar sets"
 msgstr "依活动或日历设置的时间，在每个活动开始前通知"
 
-#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4014
+#: app/src/ui/preferences.rs:555 app/src/ui/window.rs:4022
 msgid "Show Declined Events"
 msgstr "显示已拒绝的活动"
 
@@ -10610,7 +10657,7 @@ msgstr "将 {account} 下移"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4047 app/src/ui/window/shortcuts.rs:721
+#: app/src/ui/window.rs:4055 app/src/ui/window/shortcuts.rs:721
 msgid "Preferences"
 msgstr "首选项"
 
@@ -11290,7 +11337,7 @@ msgstr "自动回复…"
 msgid "Rules…"
 msgstr "规则…"
 
-#: app/src/ui/sidebar.rs:2703 app/src/ui/window.rs:4033
+#: app/src/ui/sidebar.rs:2703 app/src/ui/window.rs:4041
 msgid "Hide My Email…"
 msgstr "隐藏电子邮件地址…"
 
@@ -11890,11 +11937,11 @@ msgstr "组织内外的人都会收到相同回复。"
 msgid "Only Reply to My Contacts"
 msgstr "仅回复联系人"
 
-#: app/src/ui/welcome.rs:32
+#: app/src/ui/welcome.rs:33
 msgid "Add your first account"
 msgstr "添加第一个账号"
 
-#: app/src/ui/welcome.rs:40
+#: app/src/ui/welcome.rs:41
 msgid ""
 "Choose where your mail lives. You can add more later from the main menu."
 msgstr "请选择邮件服务。之后可从主菜单添加其他账号。"
@@ -11933,7 +11980,7 @@ msgstr "无法加载邮件：{reason}"
 msgid "Added {account}. Downloading mail…"
 msgstr "已添加 {account}。正在下载邮件…"
 
-#: app/src/ui/window.rs:382 app/src/ui/window.rs:3339
+#: app/src/ui/window.rs:382 app/src/ui/window.rs:3344
 msgid "{account} is signed in again."
 msgstr "{account} 已重新登录。"
 
@@ -12058,154 +12105,154 @@ msgid "Moved {count} message to the Inbox"
 msgid_plural "Moved {count} messages to the Inbox"
 msgstr[0] "已将 {count} 封邮件移至收件箱"
 
-#: app/src/ui/window.rs:1035
+#: app/src/ui/window.rs:1040
 msgid "Penguin Mail (Demo)"
 msgstr "Penguin Mail（演示）"
 
-#: app/src/ui/window.rs:1519
+#: app/src/ui/window.rs:1524
 msgid "Could not read accounts: {reason}"
 msgstr "无法读取账号：{reason}"
 
-#: app/src/ui/window.rs:1804
+#: app/src/ui/window.rs:1809
 msgid "Review Certificate"
 msgstr "检查证书"
 
-#: app/src/ui/window.rs:1841
+#: app/src/ui/window.rs:1846
 msgid "Could not keep the certificate"
 msgstr "无法保存证书"
 
-#: app/src/ui/window.rs:2347
+#: app/src/ui/window.rs:2352
 msgid "Could not delete the mail: {reason}"
 msgstr "无法删除邮件：{reason}"
 
-#: app/src/ui/window.rs:2456
+#: app/src/ui/window.rs:2461
 msgid "Turn On the {service}"
 msgstr "启用 {service}"
 
-#: app/src/ui/window.rs:2643 app/src/ui/window.rs:2646
+#: app/src/ui/window.rs:2648 app/src/ui/window.rs:2651
 msgid "Move to Inbox"
 msgstr "移至收件箱"
 
-#: app/src/ui/window.rs:2820
+#: app/src/ui/window.rs:2825
 msgid "Search all folders"
 msgstr "搜索所有文件夹"
 
-#: app/src/ui/window.rs:2884
+#: app/src/ui/window.rs:2889
 msgid "Select mail from one account to tag it."
 msgstr "请选择同一账号中的邮件以添加类别。"
 
-#: app/src/ui/window.rs:2896
+#: app/src/ui/window.rs:2901
 msgid "This account has no tags yet. Make one in Outlook."
 msgstr "此账号尚无类别。请在 Outlook 中创建。"
 
-#: app/src/ui/window.rs:3017
+#: app/src/ui/window.rs:3022
 msgid "Add an account to reply or forward"
 msgstr "添加账号后即可回复或转发"
 
-#: app/src/ui/window.rs:3122
+#: app/src/ui/window.rs:3127
 msgid "Could not include {file}: {reason}"
 msgstr "无法加入 {file}：{reason}"
 
-#: app/src/ui/window.rs:3203
+#: app/src/ui/window.rs:3208
 msgid "The server had already sent this message."
 msgstr "服务器已经发送这封邮件。"
 
-#: app/src/ui/window.rs:3208
+#: app/src/ui/window.rs:3213
 msgid "This message was canceled in another app and is no longer in Drafts."
 msgstr "这封邮件已在其他应用中取消，且已不在草稿中。"
 
-#: app/src/ui/window.rs:3550
+#: app/src/ui/window.rs:3558
 msgid "Continue in your browser"
 msgstr "请在浏览器中继续"
 
-#: app/src/ui/window.rs:3600
+#: app/src/ui/window.rs:3608
 msgid "This copy of Penguin Mail was built without Google sign-in."
 msgstr "此版本的 Penguin Mail 未包含 Google 登录功能。"
 
-#: app/src/ui/window.rs:3622
+#: app/src/ui/window.rs:3630
 msgid "Get a Release"
 msgstr "取得发行版本"
 
-#: app/src/ui/window.rs:3745
+#: app/src/ui/window.rs:3753
 msgid ""
 "Could not check for messages the server holds to send later, so {account} "
 "stays: {reason}"
 msgstr "无法检查服务器保留待稍后发送的邮件，因此保留 {account}：{reason}"
 
-#: app/src/ui/window.rs:3756
+#: app/src/ui/window.rs:3764
 msgid "Remove {account}?"
 msgstr "是否移除 {account}？"
 
-#: app/src/ui/window.rs:3775
+#: app/src/ui/window.rs:3783
 msgid "Remove Anyway"
 msgstr "仍要移除"
 
-#: app/src/ui/window.rs:3788
+#: app/src/ui/window.rs:3796
 msgid "Removed {account}"
 msgstr "已移除 {account}"
 
-#: app/src/ui/window.rs:3790
+#: app/src/ui/window.rs:3798
 msgid "Could not remove {account}: {reason}"
 msgstr "无法移除 {account}：{reason}"
 
-#: app/src/ui/window.rs:4010
+#: app/src/ui/window.rs:4018
 msgid "Refresh"
 msgstr "刷新"
 
-#: app/src/ui/window.rs:4031
+#: app/src/ui/window.rs:4039
 msgid "Add Account…"
 msgstr "添加账号…"
 
-#: app/src/ui/window.rs:4032
+#: app/src/ui/window.rs:4040
 msgid "New Smart Mailbox…"
 msgstr "新建智能邮箱…"
 
-#: app/src/ui/window.rs:4044
+#: app/src/ui/window.rs:4052
 msgid "Customize Mailboxes…"
 msgstr "自定义邮箱…"
 
-#: app/src/ui/window.rs:4048 app/src/ui/window/shortcuts.rs:1054
+#: app/src/ui/window.rs:4056 app/src/ui/window/shortcuts.rs:1054
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: app/src/ui/window.rs:4057 app/src/ui/window.rs:4059
+#: app/src/ui/window.rs:4065 app/src/ui/window.rs:4067
 msgid "Main Menu"
 msgstr "主菜单"
 
-#: app/src/ui/window.rs:4133 app/src/ui/window.rs:4134
+#: app/src/ui/window.rs:4141 app/src/ui/window.rs:4142
 msgid "Dock"
 msgstr "固定到主窗口"
 
-#: app/src/ui/window.rs:4263
+#: app/src/ui/window.rs:4271
 msgid "Add a mail account first"
 msgstr "请先添加邮件账号"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4580
+#: app/src/ui/window.rs:4588
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account} 的日历和联系人已连接。"
 
-#: app/src/ui/window.rs:4696
+#: app/src/ui/window.rs:4704
 msgid "Open a message from the person first"
 msgstr "请先打开此人的邮件"
 
-#: app/src/ui/window.rs:4836
+#: app/src/ui/window.rs:4844
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "重新启动后，Penguin Mail 会显示新的语言"
 
-#: app/src/ui/window.rs:4838 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4846 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "重新启动"
 
-#: app/src/ui/window.rs:4902
+#: app/src/ui/window.rs:4910
 msgid "Show Rules"
 msgstr "显示规则"
 
-#: app/src/ui/window.rs:4928
+#: app/src/ui/window.rs:4936
 msgid "Messages That Will Not Download"
 msgstr "无法下载的邮件"
 
-#: app/src/ui/window.rs:4930
+#: app/src/ui/window.rs:4938
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -15170,6 +15217,10 @@ msgid ""
 "{reason}"
 msgstr "部分分组更改未能保存。请先刷新联系人再重试：{reason}"
 
+#: sync/src/services/ews/outgoing.rs:17
+msgid "The message has no Message-ID."
+msgstr "邮件没有 Message-ID。"
+
 #: sync/src/services/finding.rs:410
 msgid "Enter the password for that user name."
 msgstr "请输入该用户名的密码。"
@@ -15401,10 +15452,6 @@ msgid ""
 msgstr ""
 "Microsoft 无法发送或保存大于 3 MB 的共享邮箱邮件。请缩小文件或分开发送。"
 
-#: sync/src/services/microsoft/outgoing.rs:84
-msgid "The message has no Message-ID."
-msgstr "邮件没有 Message-ID。"
-
 #: sync/src/services/microsoft/outgoing.rs:98
 msgid "The message cannot be read."
 msgstr "无法读取邮件。"
@@ -15529,34 +15576,34 @@ msgstr ""
 "[重新登录] 会让 {name} 继续使用位于 {address} 的服务器。若要使用其他服务器或"
 "用户名，请将它添加为独立的日历账号。"
 
-#: sync/src/sign_in/browser.rs:96
+#: sync/src/sign_in/browser.rs:98
 msgid "This address is already in Penguin Mail."
 msgstr "此地址已在 Penguin Mail 中。"
 
 #. The JMAP server publishes no sign-in a browser can run.
-#: sync/src/sign_in/browser.rs:122
+#: sync/src/sign_in/browser.rs:124
 msgid "This server does not offer a sign-in in the browser."
 msgstr "此服务器不提供在浏览器中登录。"
 
-#: sync/src/sign_in/browser.rs:129
+#: sync/src/sign_in/browser.rs:131
 msgid ""
 "The server did not let Penguin Mail stay signed in. Sign in with a password "
 "or a token instead."
 msgstr "服务器未让 Penguin Mail 保持登录。请改用密码或令牌登录。"
 
 #. Nobody came back from the browser within the wait.
-#: sync/src/sign_in/browser.rs:144
+#: sync/src/sign_in/browser.rs:146
 msgid "Gave up waiting for the browser after ten minutes."
 msgstr "已等待浏览器十分钟，停止等待。"
 
-#: sync/src/sign_in/browser.rs:157
+#: sync/src/sign_in/browser.rs:159
 msgid ""
 "Penguin Mail can't find your Google project on this computer. Give it the "
 "key again to sign in."
 msgstr ""
 "Penguin Mail 在这台电脑上找不到你的 Google 项目。请再次提供密钥以登录。"
 
-#: sync/src/sign_in/browser.rs:169
+#: sync/src/sign_in/browser.rs:171
 msgid ""
 "This copy of Penguin Mail was built without Google sign-in. Get a release "
 "from github.com/c9dev/penguin-mail/releases."
@@ -15564,22 +15611,22 @@ msgstr ""
 "此版本的 Penguin Mail 未包含 Google 登录功能。请从 github.com/c9dev/penguin-"
 "mail/releases 取得发行版本。"
 
-#: sync/src/sign_in/browser.rs:182
+#: sync/src/sign_in/browser.rs:184
 msgid "You signed in as {account}. Choose {wanted} to reconnect that account."
 msgstr "已以 {account} 登录。请选择 {wanted} 以重新连接至该账号。"
 
-#: sync/src/sign_in/browser.rs:192
+#: sync/src/sign_in/browser.rs:194
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "leave the Gmail permission ticked."
 msgstr ""
 "Penguin Mail 需要邮件访问权限才能运作。请重新登录，并保留勾选 Gmail 权限。"
 
-#: sync/src/sign_in/browser.rs:202
+#: sync/src/sign_in/browser.rs:204
 msgid "Your organization's administrator must approve Penguin Mail."
 msgstr "所属组织的管理员必须批准 Penguin Mail。"
 
-#: sync/src/sign_in/browser.rs:205
+#: sync/src/sign_in/browser.rs:207
 msgid ""
 "Penguin Mail cannot work without access to your mail. Sign in again and "
 "allow it."

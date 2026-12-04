@@ -1384,6 +1384,49 @@ impl Core {
         .await
     }
 
+    /// Signs in to an Exchange Server account: signs in to the server once,
+    /// then keeps the account, its address, its user name and its password,
+    /// and starts syncing it. An empty `user_name` means the address. Nothing
+    /// is kept when the sign-in fails; the failure comes back as an
+    /// `EwsError` the dialog reads.
+    pub async fn sign_in_exchange(
+        &self,
+        address: String,
+        url: String,
+        user_name: String,
+        password: String,
+    ) -> Result<Account> {
+        if self.demo {
+            bail!(gettext("Demo mode cannot add real accounts."));
+        }
+        let engine = self
+            .engine
+            .current()
+            .ok_or_else(|| anyhow!("sync is not running"))?;
+        let (db, passwords) = (self.db.clone(), Arc::clone(&self.secrets.passwords));
+        let window_days = self.config.borrow().engine_config().window_days;
+        self.call(async move {
+            let user_name = if user_name.is_empty() {
+                address.clone()
+            } else {
+                user_name
+            };
+            let url = mailrs_sync::sign_in::check_ews(&url, &user_name, &password).await?;
+            let new = mailrs_sync::sign_in::NewEws {
+                address,
+                saved: mailrs_store::ews::EwsSaved { url, user_name },
+                password,
+            };
+            let account =
+                mailrs_sync::sign_in::ews_signed_in(&db, Arc::clone(&passwords), new, now_millis())
+                    .await?;
+            let services = mailrs_sync::connect_ews(&db, passwords, &account, window_days).await?;
+            engine.start_account(account.id, services);
+            Ok::<_, anyhow::Error>(account)
+        })
+        .await
+    }
+
     /// Where a JMAP well-known URL leads, followed without credentials,
     /// for a bare host typed in Server Settings. `None` when nothing
     /// answers in time; the demo asks nobody.

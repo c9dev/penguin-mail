@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written for these tests in the shape of the SyncFolderItems response on
+     https://learn.microsoft.com/en-us/exchange/client-developer/web-service-reference/syncfolderitems-operation
+     with mail items in place of the sample's meeting request. -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Header><t:ServerVersionInfo MajorVersion="15" MinorVersion="0" MajorBuildNumber="1497" MinorBuildNumber="2" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types" /></soap:Header>
+  <soap:Body>
+    <SyncFolderItemsResponse xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages"
+                             xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types"
+                             xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+      <m:ResponseMessages>
+        <m:SyncFolderItemsResponseMessage ResponseClass="Success">
+          <m:ResponseCode>NoError</m:ResponseCode>
+          <m:SyncState>S2</m:SyncState>
+          <m:IncludesLastItemInRange>true</m:IncludesLastItemInRange>
+          <m:Changes>
+            <t:Create>
+              <t:Message>
+                <t:ItemId Id="ID-A" ChangeKey="CK1" />
+                <t:ParentFolderId Id="F-INBOX" ChangeKey="FK" />
+                <t:Subject>Lunch on Friday</t:Subject>
+                <t:DateTimeReceived>2026-12-01T09:30:00Z</t:DateTimeReceived>
+                <t:Size>2048</t:Size>
+                <t:HasAttachments>true</t:HasAttachments>
+                <t:ToRecipients>
+                  <t:Mailbox>
+                    <t:Name>Test User</t:Name>
+                    <t:EmailAddress>test@example.com</t:EmailAddress>
+                    <t:RoutingType>SMTP</t:RoutingType>
+                  </t:Mailbox>
+                </t:ToRecipients>
+                <t:From>
+                  <t:Mailbox>
+                    <t:Name>Ann Park</t:Name>
+                    <t:EmailAddress>ann@example.com</t:EmailAddress>
+                    <t:RoutingType>SMTP</t:RoutingType>
+                  </t:Mailbox>
+                </t:From>
+                <t:InternetMessageId>&lt;a1@example.com&gt;</t:InternetMessageId>
+                <t:IsRead>false</t:IsRead>
+                <t:Preview>Shall we meet
+at noon?</t:Preview>
+                <t:InReplyTo>&lt;root@example.com&gt;</t:InReplyTo>
+                <t:References>&lt;root@example.com&gt; &lt;mid@example.com&gt;</t:References>
+                <t:Flag>
+                  <t:FlagStatus>Flagged</t:FlagStatus>
+                </t:Flag>
+                <t:InternetMessageHeaders>
+                  <t:InternetMessageHeader HeaderName="List-Unsubscribe">&lt;mailto:stop@example.com&gt;</t:InternetMessageHeader>
+                  <t:InternetMessageHeader HeaderName="List-Unsubscribe-Post">List-Unsubscribe=One-Click</t:InternetMessageHeader>
+                </t:InternetMessageHeaders>
+              </t:Message>
+            </t:Create>
+            <t:Update>
+              <t:Message>
+                <t:ItemId Id="ID-B" ChangeKey="CK2" />
+                <t:ParentFolderId Id="F-INBOX" ChangeKey="FK" />
+                <t:Subject>Report</t:Subject>
+                <t:IsRead>true</t:IsRead>
+                <t:Flag>
+                  <t:FlagStatus>NotFlagged</t:FlagStatus>
+                </t:Flag>
+              </t:Message>
+            </t:Update>
+            <t:ReadFlagChange>
+              <t:ItemId Id="ID-C" ChangeKey="CK3" />
+              <t:IsRead>true</t:IsRead>
+            </t:ReadFlagChange>
+            <t:ReadFlagChange>
+              <t:ItemId Id="ID-E" ChangeKey="CK5" />
+              <t:IsRead>false</t:IsRead>
+            </t:ReadFlagChange>
+            <t:Delete>
+              <t:ItemId Id="ID-D" ChangeKey="CK4" />
+            </t:Delete>
+          </m:Changes>
+        </m:SyncFolderItemsResponseMessage>
+      </m:ResponseMessages>
+    </SyncFolderItemsResponse>
+  </soap:Body>
+</soap:Envelope>

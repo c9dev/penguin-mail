@@ -1249,6 +1249,15 @@ CREATE TABLE account_certificates (
     PRIMARY KEY (account_id, host, port)
 );
 "#,
+    // An Exchange account's EWS address and the user name the server took at
+    // the last sign-in. The password lives in the keyring and never here.
+    r#"
+CREATE TABLE ews_accounts (
+    account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    url        TEXT NOT NULL,
+    user_name  TEXT NOT NULL
+);
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

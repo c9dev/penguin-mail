@@ -16,7 +16,7 @@ mod fetch;
 mod folders;
 mod outgoing;
 mod rules;
-mod search;
+pub(crate) mod search;
 mod settings;
 mod writes;
 

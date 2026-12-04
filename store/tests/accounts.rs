@@ -41,10 +41,10 @@ fn migrations_run_once_and_record_the_version() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 77);
+    assert_eq!(schema_version(&conn).unwrap(), 78);
     drop(conn);
     let conn = open_connection(&path).unwrap();
-    assert_eq!(schema_version(&conn).unwrap(), 77);
+    assert_eq!(schema_version(&conn).unwrap(), 78);
 }
 
 #[test]
@@ -448,10 +448,10 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
         [account],
     )
     .unwrap();
-    // Going back to version 70 runs migrations 75 to 77 again, which add
+    // Going back to version 70 runs migrations 75 to 78 again, which add
     // columns and a table that cannot be added twice, so the store is put as it was.
     c.execute_batch(
-        "DROP TABLE account_certificates; ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security; \
+        "DROP TABLE ews_accounts; DROP TABLE account_certificates; ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security; \
          ALTER TABLE booking_events DROP COLUMN synced_at; \
          ALTER TABLE booking_events DROP COLUMN event_id; ALTER TABLE booking_events DROP COLUMN event_start",
     )
