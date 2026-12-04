@@ -84,6 +84,9 @@ pub(super) struct Known {
     pub full_check_completed: u64,
 }
 
+/// A message id and its MIME.
+type LastRaw = Option<(String, Arc<Vec<u8>>)>;
+
 #[derive(Clone)]
 pub struct Ews {
     client: Arc<EwsClient>,
@@ -91,7 +94,7 @@ pub struct Ews {
     known: Arc<Mutex<Known>>,
     /// The last message read whole, so a message's structure and then its
     /// files cost one fetch. One message keeps memory low.
-    raw: Arc<Mutex<Option<(String, Arc<Vec<u8>>)>>>,
+    raw: Arc<Mutex<LastRaw>>,
 }
 
 pub(super) fn window_since(days: i64) -> Option<String> {
