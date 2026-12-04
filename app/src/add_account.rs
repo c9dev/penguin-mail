@@ -2291,8 +2291,54 @@ mod tests {
 
     use super::*;
 
-    use mailrs_sync::sign_in::CalDavSignInError;
+    use mailrs_sync::sign_in::{CalDavSignInError, EwsEndpoint, EwsError};
     use mailrs_sync::{BackendError, SyncError};
+
+    #[test]
+    fn the_exchange_page_suggests_a_server_from_the_email_domain() {
+        assert_eq!(
+            ews_server_for("ann@corp.example").as_deref(),
+            Some("https://mail.corp.example/EWS/Exchange.asmx")
+        );
+        assert_eq!(
+            ews_server_for("  ann@corp.example "),
+            ews_server_for("ann@corp.example")
+        );
+        assert_eq!(ews_server_for("ann"), None);
+        assert_eq!(ews_server_for("ann@"), None);
+        assert_eq!(ews_server_for("ann@bad domain"), None);
+    }
+
+    #[test]
+    fn a_bare_host_typed_on_the_exchange_page_becomes_the_ews_address() {
+        let url = EwsEndpoint::from_input("mail.corp.example").unwrap().url;
+        assert_eq!(url, "https://mail.corp.example/EWS/Exchange.asmx");
+    }
+
+    #[test]
+    fn the_exchange_page_needs_an_address_a_server_and_a_password() {
+        assert!(ews_ready("ann@corp.example", "mail.corp.example", "x"));
+        assert!(!ews_ready("ann", "mail.corp.example", "x"));
+        assert!(!ews_ready("ann@corp.example", "  ", "x"));
+        assert!(!ews_ready("ann@corp.example", "mail.corp.example", ""));
+        // A space may be part of a password.
+        assert!(ews_ready("ann@corp.example", "h", " "));
+    }
+
+    #[test]
+    fn each_way_an_exchange_sign_in_fails_has_its_own_words() {
+        let say = |err: EwsError| ews_problem(&anyhow::Error::new(err));
+        assert!(say(EwsError::Unauthorized).contains("DOMAIN"));
+        assert!(say(EwsError::Network("refused".into())).contains("did not answer"));
+        assert!(say(EwsError::Tls("handshake".into())).contains("did not answer"));
+        assert!(say(EwsError::InsecureBasic).contains("unencrypted"));
+        assert!(say(EwsError::BadUrl("x".into())).contains("server address"));
+        assert_eq!(
+            say(EwsError::BadAnswer("odd".into())),
+            "could not read the server's answer: odd"
+        );
+        assert!(refused_ews_certificate(&anyhow::Error::new(EwsError::Unauthorized)).is_none());
+    }
 
     #[test]
     fn each_way_a_calendar_sign_in_fails_has_its_own_words() {

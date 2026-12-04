@@ -366,6 +366,15 @@ mod tests {
     }
 
     #[test]
+    fn an_exchange_provider_is_stored_and_read_back() {
+        assert_eq!(Provider::Ews.as_str(), "ews");
+        assert_eq!("ews".parse::<Provider>().unwrap(), Provider::Ews);
+        assert_eq!(Provider::Ews.name(), "Exchange");
+        assert!(Provider::ALL.contains(&Provider::Ews));
+        assert!(Provider::Ews.serves_mail());
+    }
+
+    #[test]
     fn a_jmap_provider_is_stored_and_read_back() {
         assert_eq!(Provider::Jmap.as_str(), "jmap");
         assert_eq!("jmap".parse::<Provider>().unwrap(), Provider::Jmap);
