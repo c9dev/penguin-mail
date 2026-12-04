@@ -31,9 +31,9 @@ pub struct Text<'a> {
 const CODE_WORDS: [&str; 8] = [
     "code", "codigo", "codice", "pin", "otp", "passcode", "kod", "senha",
 ];
-/// Words that make the number before them an order, a reference, a price,
-/// a company's registration or a phone number.
-const NOT_A_CODE: [&str; 34] = [
+/// Words that make the number before them an order, a reference, a price
+/// or a company's registration.
+const NOT_A_CODE: [&str; 30] = [
     "order",
     "pedido",
     "encomenda",
@@ -64,10 +64,6 @@ const NOT_A_CODE: [&str; 34] = [
     "nif",
     "nipc",
     "tax",
-    "phone",
-    "tel",
-    "telefone",
-    "telephone",
 ];
 const EXPIRES: [&str; 12] = [
     "expire", "expires", "expira", "expiram", "valid", "validade", "valido", "valable", "gultig",
@@ -702,6 +698,10 @@ mod tests {
         assert_eq!(find_code("Your code is 482 913"), Some("482-913".into()));
         assert_eq!(find_code("Code: A7K9Q2"), Some("A7K9Q2".into()));
         assert_eq!(find_code("482913 is your PIN"), Some("482913".into()));
+        assert_eq!(
+            find_code("Your phone code is 123456"),
+            Some("123456".into())
+        );
     }
 
     #[test]
@@ -785,7 +785,7 @@ mod tests {
             "a company's registration code"
         );
         assert_eq!(find_code("Registration code: 304580906"), None);
-        assert_eq!(find_code("Phone code +351 213 456 789"), None);
+        assert_eq!(find_code("Call +351 213 456 789 for your code"), None);
     }
 
     #[test]
