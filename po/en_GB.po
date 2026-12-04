@@ -4730,7 +4730,7 @@ msgstr "Add a Calendar"
 msgid "Your company's Exchange server. The server address looks like https://mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if your company signs in that way; leave it empty to use your email address."
 msgstr "Your company's Exchange server. The server address looks like https://mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if your company signs in that way; leave it empty to use your email address."
 
-#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4961
+#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4966
 msgid "Looking up {domain}"
 msgstr "Looking up {domain}"
 
@@ -4744,7 +4744,7 @@ msgstr "Not your {provider} website password. Make one with mail access in {prov
 
 #: app/src/ui/add_account.rs:3267 app/src/ui/add_account.rs:3378
 #: app/src/ui/add_account.rs:3898 app/src/ui/add_account.rs:4009
-#: app/src/ui/add_account.rs:5032 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:5037 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "Signing In…"
 
@@ -4812,7 +4812,7 @@ msgstr "{account} is ready"
 msgid "Go to Step {number}"
 msgstr "Go to Step {number}"
 
-#: app/src/ui/add_account.rs:5035
+#: app/src/ui/add_account.rs:5040
 msgid "This server cannot tell its messages apart, so Penguin Mail cannot download from it safely."
 msgstr "This server cannot tell its messages apart, so Penguin Mail cannot download from it safely."
 

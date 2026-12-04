@@ -4924,6 +4924,11 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
             this.calendar.server.set_text("cloud.reyes.studio");
             this.calendar.user.set_text("dana");
         }
+        "exchange" => {
+            this.open_exchange();
+            this.exchange.email.set_text("dana@reyes.studio");
+            this.exchange.user.set_text("REYES\\dana");
+        }
         "browser" | "browser-microsoft" => {
             let browser = if stage == "browser" {
                 Browser::Google

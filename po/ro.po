@@ -5471,7 +5471,7 @@ msgstr ""
 "sub forma DOMAIN\\user dacă firma dumneavoastră se conectează așa; lăsați-l "
 "gol pentru a folosi adresa de e-mail."
 
-#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4961
+#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4966
 msgid "Looking up {domain}"
 msgstr "Se caută {domain}"
 
@@ -5489,7 +5489,7 @@ msgstr ""
 
 #: app/src/ui/add_account.rs:3267 app/src/ui/add_account.rs:3378
 #: app/src/ui/add_account.rs:3898 app/src/ui/add_account.rs:4009
-#: app/src/ui/add_account.rs:5032 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:5037 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "Se conectează…"
 
@@ -5569,7 +5569,7 @@ msgstr "{account} este gata"
 msgid "Go to Step {number}"
 msgstr "Mergi la pasul {number}"
 
-#: app/src/ui/add_account.rs:5035
+#: app/src/ui/add_account.rs:5040
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."

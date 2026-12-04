@@ -5406,7 +5406,7 @@ msgstr ""
 "usuario como DOMAIN\\user si tu empresa inicia sesión así; déjalo vacío para "
 "usar tu dirección de correo."
 
-#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4961
+#: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4966
 msgid "Looking up {domain}"
 msgstr "Buscando {domain}"
 
@@ -5424,7 +5424,7 @@ msgstr ""
 
 #: app/src/ui/add_account.rs:3267 app/src/ui/add_account.rs:3378
 #: app/src/ui/add_account.rs:3898 app/src/ui/add_account.rs:4009
-#: app/src/ui/add_account.rs:5032 app/src/ui/gmail_password_page.rs:261
+#: app/src/ui/add_account.rs:5037 app/src/ui/gmail_password_page.rs:261
 msgid "Signing In…"
 msgstr "Iniciando sesión…"
 
@@ -5505,7 +5505,7 @@ msgstr "{account} está lista"
 msgid "Go to Step {number}"
 msgstr "Ir al paso {number}"
 
-#: app/src/ui/add_account.rs:5035
+#: app/src/ui/add_account.rs:5040
 msgid ""
 "This server cannot tell its messages apart, so Penguin Mail cannot download "
 "from it safely."
