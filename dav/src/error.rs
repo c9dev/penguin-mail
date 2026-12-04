@@ -26,6 +26,10 @@ pub enum DavError {
     TooLarge(usize),
     #[error("network error: {0}")]
     Network(String),
+    /// The server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     /// 429 or 503, with the server's Retry-After.
     #[error("the server is busy")]
     Busy(Option<Duration>),

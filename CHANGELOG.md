@@ -9,6 +9,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - The label and folder picker has a search box that has focus when it opens. Type to narrow the list, press Up or Down to move through the matches, and press Enter to apply the first one or the one you moved to. With Gmail's shortcuts, `v` opens the picker.
 
+- Accept the certificate of a server your computer does not trust, as other mail apps let you. When adding an account, and later on an account whose server shows a new or changed certificate, a review shows the server, why it was refused, the names it covers, who issued it, its dates and its SHA-256 fingerprint. Accept This Certificate trusts that one certificate for that server and account, and Penguin Mail asks again if the server shows another. It covers mail, sending, POP3, rules, calendars and contacts.
+
 ### Fixed
 
 - In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.

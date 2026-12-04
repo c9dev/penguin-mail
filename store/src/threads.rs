@@ -9,7 +9,8 @@ use std::collections::{HashMap, HashSet};
 use mailrs_domain::mailbox::keyword::{FLAGGED, MUTED};
 use mailrs_domain::security::Security;
 use mailrs_domain::{
-    AccountId, Address, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy, ThreadSummary,
+    AccountId, Address, Category, FlagColor, ListSort, MailSet, Protection, Role, SortBy,
+    ThreadSummary,
 };
 
 use rusqlite::types::Value;
