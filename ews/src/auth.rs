@@ -31,7 +31,11 @@ fn scheme_of(value: &str) -> &str {
 /// NTLM first, then Negotiate, then Basic. Basic over `http://` is an error
 /// that says so, because the password would travel unencrypted.
 pub(crate) fn choose(offered: &[String], https: bool) -> Result<Scheme, EwsError> {
-    let has = |name: &str| offered.iter().any(|v| scheme_of(v).eq_ignore_ascii_case(name));
+    let has = |name: &str| {
+        offered
+            .iter()
+            .any(|v| scheme_of(v).eq_ignore_ascii_case(name))
+    };
     if has("NTLM") {
         Ok(Scheme::Ntlm)
     } else if has("Negotiate") {

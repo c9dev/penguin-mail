@@ -264,7 +264,11 @@ impl Ews {
         let wanted = message_id.trim_matches(['<', '>']);
         let metas = self.client().get_meta(&page.ids).await.map_err(backend)?;
         Ok(metas.into_iter().find_map(|m| {
-            let msgid = m.internet_message_id.as_deref()?.trim().trim_matches(['<', '>']);
+            let msgid = m
+                .internet_message_id
+                .as_deref()?
+                .trim()
+                .trim_matches(['<', '>']);
             (msgid == wanted).then(|| m.item_id.map(|i| i.id))?
         }))
     }

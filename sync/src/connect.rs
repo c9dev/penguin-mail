@@ -690,8 +690,8 @@ pub async fn connect_ews<P: PasswordStore + 'static>(
         bounded(id, "the mail store", wait, marked).await?;
         return Err(BackendError::NeedsReauth.into());
     };
-    let endpoint = mailrs_ews::Endpoint::from_input(&saved.url)
-        .map_err(crate::services::ews::backend)?;
+    let endpoint =
+        mailrs_ews::Endpoint::from_input(&saved.url).map_err(crate::services::ews::backend)?;
     let user_name = match saved.user_name.trim() {
         "" => account.email.clone(),
         name => name.to_string(),

@@ -37,7 +37,9 @@ impl Browser {
         match provider {
             Provider::Gmail => Some(Browser::Google),
             Provider::Microsoft => Some(Browser::Microsoft),
-            Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews | Provider::CalDav => None,
+            Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews | Provider::CalDav => {
+                None
+            }
         }
     }
 }

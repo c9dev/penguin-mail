@@ -857,7 +857,7 @@ impl MainWindow {
 
             let w = weak.clone();
             let microsoft = super::add_account::signs_in_to_microsoft(&app.core);
-            let (by_hand, calendar_alone) = (weak.clone(), weak.clone());
+            let (by_hand, exchange, calendar_alone) = (weak.clone(), weak.clone(), weak.clone());
             let first_page = welcome::first_account_page(
                 microsoft,
                 move |tile| {
@@ -871,6 +871,11 @@ impl MainWindow {
                 move || {
                     if let Some(win) = by_hand.upgrade() {
                         win.present_add_account(Opening::ByHand);
+                    }
+                },
+                move || {
+                    if let Some(win) = exchange.upgrade() {
+                        win.present_add_account(Opening::Exchange);
                     }
                 },
                 move || {
@@ -3439,7 +3444,10 @@ impl MainWindow {
         // The dialog stays open on the account's first sync, which says
         // what a toast would.
         self.refresh_accounts(Reload::Yes);
-        self.look_for_servers(account);
+        // An Exchange account has no CalDAV or CardDAV server to look for.
+        if account.provider != Provider::Ews {
+            self.look_for_servers(account);
+        }
     }
 
     /// Keeps `name` on the account's own send-as address, for a provider

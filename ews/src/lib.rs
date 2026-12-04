@@ -12,5 +12,5 @@ pub use auth::Scheme;
 pub use client::{EwsClient, FolderChange, FolderInfo, HitsPage, ItemChange, ItemsPage, Listing};
 pub use connection::{Connection, Endpoint, connect};
 pub use error::EwsError;
-pub use ntlm::Credentials;
 pub use ews::{FlagStatus, ItemId, Message, Recipient};
+pub use ntlm::Credentials;

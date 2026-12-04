@@ -70,7 +70,10 @@ impl Ews {
         let mut listed = Vec::new();
         for folder in &folders {
             let name = path_of(&folder.id, &by_id);
-            let role = roles.iter().find(|(_, id)| *id == folder.id).map(|(r, _)| *r);
+            let role = roles
+                .iter()
+                .find(|(_, id)| *id == folder.id)
+                .map(|(r, _)| *r);
             paths.insert(folder.id.clone(), name.clone());
             totals.insert(folder.id.clone(), u64::from(folder.total));
             unreads.insert(folder.id.clone(), u64::from(folder.unread));

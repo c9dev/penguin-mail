@@ -7,21 +7,20 @@ use ews::response::ResponseCode;
 use ews::server_version::ExchangeServerVersion;
 use ews::soap::{Envelope, Header};
 use ews::{
-    BaseFolderId, BaseItemId, BaseShape, CopyMoveItemData, DeleteType, Flag, FlagStatus,
-    Folder, FolderShape, ItemShape, Message, MessageDisposition, MessageXml, MimeContent, Operation,
+    BaseFolderId, BaseItemId, BaseShape, CopyMoveItemData, DeleteType, Flag, FlagStatus, Folder,
+    FolderShape, ItemShape, Message, MessageDisposition, MessageXml, MimeContent, Operation,
     OperationResponse, PathToElement, RealItem, ResponseClass,
 };
 use ews::{
     create_item::CreateItem, delete_item::DeleteItem, get_folder::GetFolder, get_item::GetItem,
     move_item::MoveItem, sync_folder_hierarchy::SyncFolderHierarchy,
     sync_folder_items::SyncFolderItems, update_item::ConflictResolution,
-    update_item::ItemChange as UpdateChange, update_item::ItemChangeInner,
-    update_item::ItemChangeDescription, update_item::UpdateItem, update_item::Updates,
+    update_item::ItemChange as UpdateChange, update_item::ItemChangeDescription,
+    update_item::ItemChangeInner, update_item::UpdateItem, update_item::Updates,
 };
 use tokio::sync::Mutex;
 
 use crate::{Connection, Credentials, Endpoint, EwsError, connect};
-
 
 const TYPES_NS: &str = "http://schemas.microsoft.com/exchange/services/2006/types";
 const MESSAGES_NS: &str = "http://schemas.microsoft.com/exchange/services/2006/messages";
@@ -281,7 +280,10 @@ impl EwsClient {
                         } = folder
                         {
                             // Calendars, contacts and tasks come as other variants.
-                            if folder_class.as_deref().is_none_or(|c| c.starts_with("IPF.Note")) {
+                            if folder_class
+                                .as_deref()
+                                .is_none_or(|c| c.starts_with("IPF.Note"))
+                            {
                                 changes.push(FolderChange::Upsert(FolderInfo {
                                     id: id.id,
                                     parent_id: parent_folder_id.map(|p| p.id),
@@ -293,7 +295,9 @@ impl EwsClient {
                             }
                         }
                     }
-                    Change::Delete { folder_id } => changes.push(FolderChange::Deleted(folder_id.id)),
+                    Change::Delete { folder_id } => {
+                        changes.push(FolderChange::Deleted(folder_id.id))
+                    }
                 }
             }
             state = Some(page.sync_state);
@@ -581,20 +585,21 @@ impl EwsClient {
             folder_shape: FolderShape {
                 base_shape: BaseShape::IdOnly,
             },
-            folder_ids: names.iter().map(|n| BaseFolderId::new_distinguished(*n)).collect(),
+            folder_ids: names
+                .iter()
+                .map(|n| BaseFolderId::new_distinguished(*n))
+                .collect(),
         };
         self.call(op)
             .await?
             .into_iter()
             .map(|class| match class {
-                ResponseClass::Success(m) | ResponseClass::Warning(m) => Ok(m
-                    .folders
-                    .inner
-                    .into_iter()
-                    .find_map(|f| match f {
+                ResponseClass::Success(m) | ResponseClass::Warning(m) => {
+                    Ok(m.folders.inner.into_iter().find_map(|f| match f {
                         Folder::Folder { folder_id, .. } => folder_id.map(|i| i.id),
                         _ => None,
-                    })),
+                    }))
+                }
                 ResponseClass::Error(e) if e.response_code == ResponseCode::ErrorFolderNotFound => {
                     Ok(None)
                 }

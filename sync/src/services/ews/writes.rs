@@ -76,7 +76,10 @@ impl Ews {
             self.client().set_read(ids, read).await.map_err(backend)?;
         }
         if let Some(flagged) = plan.flagged {
-            self.client().set_flag(ids, flagged).await.map_err(backend)?;
+            self.client()
+                .set_flag(ids, flagged)
+                .await
+                .map_err(backend)?;
         }
         if let Some(to) = &plan.to {
             let folder = match to {

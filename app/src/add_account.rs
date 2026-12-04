@@ -725,6 +725,48 @@ pub enum Outcome {
     Failed(Failure),
 }
 
+/// The EWS address an email's domain suggests for the Exchange page.
+pub fn ews_server_for(email: &str) -> Option<String> {
+    let domain = email.trim().rsplit_once('@')?.1;
+    (!domain.is_empty() && !domain.contains(char::is_whitespace))
+        .then(|| format!("https://mail.{domain}/EWS/Exchange.asmx"))
+}
+
+/// Whether the Exchange page has what a sign-in needs: an address, where
+/// the server is, and a password. The password is taken as typed.
+pub fn ews_ready(email: &str, server: &str, password: &str) -> bool {
+    email.trim().contains('@') && !server.trim().is_empty() && !password.is_empty()
+}
+
+/// The certificate an Exchange sign-in was refused for, when the person may
+/// accept it.
+pub fn refused_ews_certificate(
+    err: &anyhow::Error,
+) -> Option<std::sync::Arc<mailrs_tls::CertIssue>> {
+    match err.downcast_ref::<mailrs_sync::sign_in::EwsError>()? {
+        mailrs_sync::sign_in::EwsError::Certificate(issue) => Some(issue.clone()),
+        _ => None,
+    }
+}
+
+/// What the Exchange page says of a sign-in that failed.
+pub fn ews_problem(err: &anyhow::Error) -> String {
+    use mailrs_sync::sign_in::EwsError;
+    match err.downcast_ref::<EwsError>() {
+        Some(EwsError::Unauthorized) => gettext(
+            "The server refused the user name or password. If your company signs in with a domain, type the user name as DOMAIN\\user.",
+        ),
+        Some(EwsError::Network(_) | EwsError::Tls(_) | EwsError::Certificate(_)) => gettext(
+            "The server did not answer at that address. Check the address and your connection.",
+        ),
+        Some(EwsError::InsecureBasic) => gettext(
+            "This server would get your password unencrypted, so Penguin Mail does not send it.",
+        ),
+        Some(EwsError::BadUrl(_)) => gettext("That does not look like an Exchange server address."),
+        _ => err.to_string(),
+    }
+}
+
 /// The certificate a failed sign-in was refused for, when the person may
 /// accept it.
 pub fn refused_certificate(err: &anyhow::Error) -> Option<std::sync::Arc<mailrs_tls::CertIssue>> {

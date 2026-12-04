@@ -74,7 +74,9 @@ impl Endpoint {
     /// The host without a port, and the port with the scheme's default.
     pub fn host_port(&self) -> Result<(String, u16), EwsError> {
         let url = self.parsed()?;
-        let host = url.host_str().ok_or_else(|| EwsError::BadUrl(self.url.clone()))?;
+        let host = url
+            .host_str()
+            .ok_or_else(|| EwsError::BadUrl(self.url.clone()))?;
         let port = url
             .port_or_known_default()
             .ok_or_else(|| EwsError::BadUrl(self.url.clone()))?;
@@ -184,7 +186,10 @@ async fn exchange(
         .body(Full::new(body))
         .map_err(|e| Attempt::Fail(network(e)))?;
     let work = async {
-        sender.ready().await.map_err(|e| Attempt::Retry(network(e)))?;
+        sender
+            .ready()
+            .await
+            .map_err(|e| Attempt::Retry(network(e)))?;
         let response = match sender.try_send_request(request).await {
             Ok(response) => response,
             // `message` comes back only when the request never left.
@@ -205,7 +210,11 @@ async fn exchange(
     };
     tokio::time::timeout(REQUEST_TIMEOUT, work)
         .await
-        .map_err(|_| Attempt::Fail(EwsError::Network("the server did not answer in time".into())))?
+        .map_err(|_| {
+            Attempt::Fail(EwsError::Network(
+                "the server did not answer in time".into(),
+            ))
+        })?
 }
 
 fn offered(headers: &HeaderMap) -> Vec<String> {
@@ -239,11 +248,14 @@ pub async fn connect(endpoint: &Endpoint, creds: Credentials) -> Result<Connecti
     }
     let scheme = auth::choose(&offered(&first.headers), endpoint.is_https())?;
     let last = match scheme {
-        Scheme::Basic => {
-            exchange(&mut sender, endpoint, Some(&auth::basic(&creds)), Bytes::new())
-                .await
-                .map_err(into_error)?
-        }
+        Scheme::Basic => exchange(
+            &mut sender,
+            endpoint,
+            Some(&auth::basic(&creds)),
+            Bytes::new(),
+        )
+        .await
+        .map_err(into_error)?,
         Scheme::Ntlm | Scheme::NegotiateNtlm => {
             let negotiate = ntlm::negotiate_message();
             let step = exchange(
@@ -302,10 +314,14 @@ impl Connection {
             StatusCode::UNAUTHORIZED => Err(Attempt::Retry(EwsError::Unauthorized)),
             // A SOAP fault comes as 500 with an XML body the caller reads.
             StatusCode::OK | StatusCode::INTERNAL_SERVER_ERROR => {
-                String::from_utf8(answer.body.to_vec())
-                    .map_err(|_| Attempt::Fail(EwsError::BadAnswer("the answer is not UTF-8".into())))
+                String::from_utf8(answer.body.to_vec()).map_err(|_| {
+                    Attempt::Fail(EwsError::BadAnswer("the answer is not UTF-8".into()))
+                })
             }
-            other => Err(Attempt::Fail(EwsError::Network(format!("HTTP {}", other.as_u16())))),
+            other => Err(Attempt::Fail(EwsError::Network(format!(
+                "HTTP {}",
+                other.as_u16()
+            )))),
         }
     }
 

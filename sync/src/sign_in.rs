@@ -965,6 +965,8 @@ pub async fn pop3_signed_in<P: PasswordStore + 'static>(
         )))
 }
 
+pub use mailrs_ews::EwsError;
+
 /// An Exchange account a person just signed in to. No `Debug`: the password
 /// must not reach a log line.
 pub struct NewEws {

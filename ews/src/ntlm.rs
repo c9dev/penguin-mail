@@ -235,7 +235,10 @@ pub fn authenticate_message(
     }
     pairs.retain(|(id, _)| *id != AV_TARGET_NAME && *id != AV_CHANNEL_BINDINGS);
     pairs.push((AV_TARGET_NAME, utf16le(spn)));
-    pairs.push((AV_CHANNEL_BINDINGS, channel.copied().unwrap_or([0; 16]).to_vec()));
+    pairs.push((
+        AV_CHANNEL_BINDINGS,
+        channel.copied().unwrap_or([0; 16]).to_vec(),
+    ));
     let server_name = av_bytes(&pairs);
 
     let (proof, temp, base_key) = v2_response(
