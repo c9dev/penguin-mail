@@ -31,8 +31,9 @@ pub struct Text<'a> {
 const CODE_WORDS: [&str; 8] = [
     "code", "codigo", "codice", "pin", "otp", "passcode", "kod", "senha",
 ];
-/// Words that make the number before them an order, a reference or a price.
-const NOT_A_CODE: [&str; 21] = [
+/// Words that make the number before them an order, a reference, a price
+/// or a company's registration.
+const NOT_A_CODE: [&str; 30] = [
     "order",
     "pedido",
     "encomenda",
@@ -54,6 +55,15 @@ const NOT_A_CODE: [&str; 21] = [
     "gbp",
     "number",
     "no",
+    "company",
+    "registration",
+    "registry",
+    "registo",
+    "registro",
+    "vat",
+    "nif",
+    "nipc",
+    "tax",
 ];
 const EXPIRES: [&str; 12] = [
     "expire", "expires", "expira", "expiram", "valid", "validade", "valido", "valable", "gultig",
@@ -144,7 +154,15 @@ pub fn find_code(body: &str) -> Option<String> {
         let Some(code) = code_shape(token) else {
             continue;
         };
-        if is_currency(token)
+        // The tail of a longer number, such as a phone number in groups.
+        let tail = i > 0 && {
+            let prev = bare(&spaced[i - 1]);
+            let digits = prev.strip_prefix('+').unwrap_or(prev);
+            digits.bytes().any(|b| b.is_ascii_digit())
+                && digits.bytes().all(|b| b.is_ascii_digit() || b == b'-')
+        };
+        if tail
+            || is_currency(token)
             || (i > 0 && is_currency(&spaced[i - 1]))
             || (i + 1 < spaced.len() && is_currency(&spaced[i + 1]))
         {
@@ -680,6 +698,10 @@ mod tests {
         assert_eq!(find_code("Your code is 482 913"), Some("482-913".into()));
         assert_eq!(find_code("Code: A7K9Q2"), Some("A7K9Q2".into()));
         assert_eq!(find_code("482913 is your PIN"), Some("482913".into()));
+        assert_eq!(
+            find_code("Your phone code is 123456"),
+            Some("123456".into())
+        );
     }
 
     #[test]
@@ -757,6 +779,13 @@ mod tests {
             "no word for code near it"
         );
         assert_eq!(find_code("code ABCDEF"), None, "a code needs a digit");
+        assert_eq!(
+            find_code("Revolut Securities Europe UAB (company code 305799582), Vilnius"),
+            None,
+            "a company's registration code"
+        );
+        assert_eq!(find_code("Registration code: 304580906"), None);
+        assert_eq!(find_code("Call +351 213 456 789 for your code"), None);
     }
 
     #[test]
