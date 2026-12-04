@@ -12,7 +12,7 @@ base64.workspace = true
 ews.workspace = true
 hmac.workspace = true
 http-body-util.workspace = true
-hyper = { workspace = true, features = ["server"] }
+hyper.workspace = true
 hyper-util.workspace = true
 # The accepted-certificate review the other account types share.
 mailrs-tls.workspace = true
@@ -32,8 +32,9 @@ x509-parser.workspace = true
 
 [features]
 # The fake Exchange server tests in other crates sign in to.
-fake = ["dep:rcgen"]
+fake = ["dep:rcgen", "hyper/server"]
 
 [dev-dependencies]
+hyper = { workspace = true, features = ["server"] }
 rcgen.workspace = true
 tokio = { workspace = true, features = ["test-util"] }

@@ -48,24 +48,27 @@ impl Ews {
         })
     }
 
+    /// Sends the draft the server holds. Its MIME from the server is not
+    /// sure to carry the Bcc header, so the server sends the draft itself
+    /// to the recipients it lists, and files the copy in Sent Items.
     pub(super) async fn send_saved(&self, draft: &str) -> Result<String, BackendError> {
-        // shortcut: `ews` 0.1.2 has no SendItem, so the draft goes out as a
-        // new message and the draft is deleted; use SendItem if a server
-        // keeps the draft's own id in Sent Items.
-        let raw = self
+        let held = self
             .client()
-            .get_mime(&[draft.to_string()])
+            .get_meta(&[draft.to_string()])
             .await
             .map_err(backend)?
             .into_iter()
             .next()
-            .map(|(_, bytes)| bytes)
             .ok_or(BackendError::NotFound)?;
-        let id = self.send_raw(&raw).await?;
-        if let Err(err) = self.client().delete_draft(draft).await {
-            tracing::warn!(%err, "the sent draft stays in Drafts");
+        let message_id = held
+            .internet_message_id
+            .map(|m| m.trim().trim_matches(['<', '>']).to_string())
+            .unwrap_or_else(|| draft.to_string());
+        match self.client().send_item(draft).await {
+            Ok(()) => Ok(message_id),
+            Err(err) if gone(&err) => Err(BackendError::NotFound),
+            Err(err) => Err(backend(err)),
         }
-        Ok(id)
     }
 
     pub(super) async fn drop_draft(&self, draft: &str) -> Result<(), BackendError> {

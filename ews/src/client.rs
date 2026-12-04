@@ -14,9 +14,7 @@ use ews::{
 use ews::{
     create_item::CreateItem, delete_item::DeleteItem, get_folder::GetFolder, get_item::GetItem,
     move_item::MoveItem, sync_folder_hierarchy::SyncFolderHierarchy,
-    sync_folder_items::SyncFolderItems, update_item::ConflictResolution,
-    update_item::ItemChange as UpdateChange, update_item::ItemChangeDescription,
-    update_item::ItemChangeInner, update_item::UpdateItem, update_item::Updates,
+    sync_folder_items::SyncFolderItems,
 };
 use tokio::sync::Mutex;
 
@@ -414,37 +412,27 @@ impl EwsClient {
         Ok(out)
     }
 
-    async fn update(&self, ids: &[String], uri: &str, message: Message) -> Result<(), EwsError> {
-        let op = UpdateItem {
-            message_disposition: MessageDisposition::SaveOnly,
-            conflict_resolution: Some(ConflictResolution::AutoResolve),
-            item_changes: ids
-                .iter()
-                .map(|id| UpdateChange {
-                    item_change: ItemChangeInner {
-                        item_id: BaseItemId::ItemId {
-                            id: id.clone(),
-                            change_key: None,
-                        },
-                        updates: Updates {
-                            inner: vec![ItemChangeDescription::SetItemField {
-                                field_uri: field(uri),
-                                message: message.clone(),
-                            }],
-                        },
-                    },
-                })
-                .collect(),
-        };
-        all_ok(self.call(op).await?).map(drop)
-    }
-
+    /// Marks messages read or unread. Written by hand to set
+    /// `SuppressReadReceipts`: without it Exchange sends the sender a read
+    /// receipt itself, past the app's own prompt.
     pub async fn set_read(&self, ids: &[String], read: bool) -> Result<(), EwsError> {
-        let message = Message {
-            is_read: Some(read),
-            ..Default::default()
-        };
-        self.update(ids, "message:IsRead", message).await
+        let changes: String = ids
+            .iter()
+            .map(|id| {
+                format!(
+                    r#"<t:ItemChange><t:ItemId Id="{}"/><t:Updates><t:SetItemField><t:FieldURI FieldURI="message:IsRead"/><t:Message><t:IsRead>{read}</t:IsRead></t:Message></t:SetItemField></t:Updates></t:ItemChange>"#,
+                    escape(id)
+                )
+            })
+            .collect();
+        let body = format!(
+            r#"<m:UpdateItem MessageDisposition="SaveOnly" ConflictResolution="AutoResolve" SuppressReadReceipts="true"><m:ItemChanges>{changes}</m:ItemChanges></m:UpdateItem>"#
+        );
+        all_ok(
+            self.raw::<ews::update_item::UpdateItemResponse>(&body)
+                .await?,
+        )
+        .map(drop)
     }
 
     /// Flags or unflags messages. Written by hand: `ews` 0.1.2 leaves the
@@ -502,7 +490,7 @@ impl EwsClient {
             },
             send_meeting_cancellations: None,
             affected_task_occurrences: None,
-            suppress_read_receipts: None,
+            suppress_read_receipts: Some(true),
             item_ids: item_ids(ids),
         };
         all_ok(self.call(op).await?).map(drop)
@@ -541,6 +529,32 @@ impl EwsClient {
             items: vec![Self::mime_item(mime, false)],
         };
         all_ok(self.call(op).await?).map(drop)
+    }
+
+    /// Sends a draft the server holds, to every recipient it lists, Bcc
+    /// included, and files the copy in Sent Items. `ews` 0.1.2 has no
+    /// SendItem, so the call and its short answer are handwritten.
+    pub async fn send_item(&self, id: &str) -> Result<(), EwsError> {
+        let body = format!(
+            r#"<m:SendItem SaveItemToFolder="true"><m:ItemIds><t:ItemId Id="{}"/></m:ItemIds><m:SavedItemFolderId><t:DistinguishedFolderId Id="sentitems"/></m:SavedItemFolderId></m:SendItem>"#,
+            escape(id)
+        );
+        let xml = format!(
+            r#"<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="{SOAP_NS}" xmlns:t="{TYPES_NS}" xmlns:m="{MESSAGES_NS}"><soap:Header><t:RequestServerVersion Version="Exchange2013_SP1"/></soap:Header><soap:Body>{body}</soap:Body></soap:Envelope>"#
+        );
+        let answer = self.send(xml.into_bytes()).await?;
+        let between = |open: &str, close: &str| {
+            let from = answer.find(open)? + open.len();
+            Some(answer[from..from + answer[from..].find(close)?].to_string())
+        };
+        match between("ResponseClass=\"", "\"").as_deref() {
+            Some("Success" | "Warning") => Ok(()),
+            Some(_) => Err(EwsError::Server {
+                code: between("<m:ResponseCode>", "</m:ResponseCode>").unwrap_or_default(),
+                message: between("<m:MessageText>", "</m:MessageText>").unwrap_or_default(),
+            }),
+            None => Err(EwsError::BadAnswer("no send answer".into())),
+        }
     }
 
     /// Saves a draft in Drafts and returns its id.

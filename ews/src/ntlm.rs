@@ -292,16 +292,30 @@ pub fn authenticate_message(
 pub fn channel_binding(server_cert_der: &[u8]) -> [u8; 16] {
     use x509_parser::prelude::{FromDer, X509Certificate};
     let oid = X509Certificate::from_der(server_cert_der)
-        .map(|(_, cert)| cert.signature_algorithm.algorithm.to_id_string())
+        .map(|(_, cert)| signature_hash_oid(&cert.signature_algorithm))
         .unwrap_or_default();
     let hash: Vec<u8> = match oid.as_str() {
-        // RSA and ECDSA with SHA-384
-        "1.2.840.113549.1.1.12" | "1.2.840.10045.4.3.3" => Sha384::digest(server_cert_der).to_vec(),
-        // RSA and ECDSA with SHA-512
-        "1.2.840.113549.1.1.13" | "1.2.840.10045.4.3.4" => Sha512::digest(server_cert_der).to_vec(),
+        // RSA and ECDSA with SHA-384, and the SHA-384 OID itself (RSA-PSS)
+        "1.2.840.113549.1.1.12" | "1.2.840.10045.4.3.3" | "2.16.840.1.101.3.4.2.2" => {
+            Sha384::digest(server_cert_der).to_vec()
+        }
+        // RSA and ECDSA with SHA-512, and the SHA-512 OID itself (RSA-PSS)
+        "1.2.840.113549.1.1.13" | "1.2.840.10045.4.3.4" | "2.16.840.1.101.3.4.2.3" => {
+            Sha512::digest(server_cert_der).to_vec()
+        }
         _ => Sha256::digest(server_cert_der).to_vec(),
     };
     channel_binding_struct(&hash)
+}
+
+/// The signature algorithm OID, except for RSA-PSS, which names its hash
+/// in the parameters: then the hash OID.
+fn signature_hash_oid(alg: &x509_parser::x509::AlgorithmIdentifier) -> String {
+    use x509_parser::signature_algorithm::SignatureAlgorithm;
+    match SignatureAlgorithm::try_from(alg) {
+        Ok(SignatureAlgorithm::RSASSA_PSS(params)) => params.hash_algorithm_oid().to_id_string(),
+        _ => alg.algorithm.to_id_string(),
+    }
 }
 
 fn channel_binding_struct(cert_hash: &[u8]) -> [u8; 16] {

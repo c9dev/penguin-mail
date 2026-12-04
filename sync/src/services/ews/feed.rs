@@ -181,21 +181,8 @@ impl Ews {
             ..EwsState::default()
         };
         for folder in synced {
-            // shortcut: a very large folder takes many calls on the first
-            // look; page by date if reports say it is too slow.
-            let mut at: Option<String> = None;
-            loop {
-                let page = self
-                    .client()
-                    .sync_folder_items(&folder, at.as_deref(), 512, true)
-                    .await
-                    .map_err(backend)?;
-                at = Some(page.state);
-                if page.done {
-                    break;
-                }
-            }
-            state.folders.insert(folder, at.unwrap_or_default());
+            let at = self.state_at_end(&folder).await?;
+            state.folders.insert(folder, at);
         }
         Ok(Changes {
             changes: Vec::new(),
@@ -203,18 +190,70 @@ impl Ews {
         })
     }
 
+    /// A folder's sync state at its end, read with the bare shape: only the
+    /// state matters, not the history.
+    async fn state_at_end(&self, folder: &str) -> Result<String, BackendError> {
+        // shortcut: a very large folder takes many calls on the first
+        // look; page by date if reports say it is too slow.
+        let mut at: Option<String> = None;
+        loop {
+            let page = self
+                .client()
+                .sync_folder_items(folder, at.as_deref(), 512, true)
+                .await
+                .map_err(backend)?;
+            at = Some(page.state);
+            if page.done {
+                return Ok(at.unwrap_or_default());
+            }
+        }
+    }
+
+    /// A folder with no usable state, new to the feed or dropped by the
+    /// server: its state at the end, and the window's mail as gains. A read
+    /// of the whole history would ignore the window.
+    async fn resync_folder(
+        &self,
+        folder: &str,
+    ) -> Result<(Vec<RemoteChange>, String, bool), BackendError> {
+        let state = self.state_at_end(folder).await?;
+        let ids = match self
+            .ids_in(Some(self.settings.window_days), Some(folder.into()))
+            .await
+        {
+            Ok(ids) => ids,
+            // shortcut: a window too large to list whole brings in nothing
+            // here, as the sweep of a relist cannot run; narrow the window.
+            Err(BackendError::Unsupported) => {
+                tracing::warn!("the window is too large to list; no mail brought in");
+                Vec::new()
+            }
+            Err(err) => return Err(err),
+        };
+        let changes = ids
+            .into_iter()
+            .map(|r| RemoteChange::Gained {
+                id: r.id,
+                thread_id: r.thread_id,
+                memberships: vec![Membership::Mailbox(folder.to_string())],
+            })
+            .collect();
+        Ok((changes, state, true))
+    }
+
     /// Up to a look's pages of one folder: the changes, the state to keep,
-    /// and whether the folder is read to its end. When the server no longer
-    /// knows the state, the folder is read again from the start; items it
-    /// already holds match by id, so none is filed twice.
+    /// and whether the folder is read to its end. A folder with no state,
+    /// or one the server no longer knows, is synced again from its window.
     async fn read_folder(
         &self,
         folder: &str,
         start: Option<&String>,
     ) -> Result<(Vec<RemoteChange>, String, bool), BackendError> {
-        let mut at = start.cloned();
+        let Some(start) = start else {
+            return self.resync_folder(folder).await;
+        };
+        let mut at = Some(start.clone());
         let mut changes = Vec::new();
-        let mut restarted = false;
         let mut pages = 0;
         loop {
             match self
@@ -235,9 +274,9 @@ impl Ews {
                         return Ok((changes, at.unwrap_or_default(), page.done));
                     }
                 }
-                Err(BackendError::StateLost) if !restarted => {
-                    tracing::info!("the server dropped a folder's sync state; reading it again");
-                    (at, changes, restarted, pages) = (None, Vec::new(), true, 0);
+                Err(BackendError::StateLost) => {
+                    tracing::info!("the server dropped a folder's sync state; syncing it again");
+                    return self.resync_folder(folder).await;
                 }
                 Err(err) => return Err(err),
             }

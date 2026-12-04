@@ -130,6 +130,7 @@ async fn adapter() -> (FakeServer, Ews) {
         Arc::new(client),
         EwsSettings {
             address: "test@example.com".into(),
+            window_days: crate::DEFAULT_WINDOW_DAYS,
         },
     );
     (fake, ews)
@@ -209,24 +210,76 @@ async fn a_later_look_reports_each_change_in_the_inbox() {
     assert_eq!(kept["folders"]["F-INBOX"], "S2");
 }
 
+/// A FindItem answer holding these ids.
+fn found(ids: &[&str]) -> String {
+    let items: String = ids
+        .iter()
+        .map(|id| format!(r#"<t:Message><t:ItemId Id="{id}"/></t:Message>"#))
+        .collect();
+    answer(
+        "FindItem",
+        &ok(
+            "FindItem",
+            &format!(
+                r#"<m:RootFolder IndexedPagingOffset="{n}" TotalItemsInView="{n}" IncludesLastItemInRange="true"><t:Items>{items}</t:Items></m:RootFolder>"#,
+                n = ids.len()
+            ),
+        ),
+    )
+}
+
+/// The ids a look gained, in `folder`.
+fn gained_in(changes: &[RemoteChange], folder: &str) -> Vec<String> {
+    changes
+        .iter()
+        .filter_map(|c| match c {
+            RemoteChange::Gained {
+                id, memberships, ..
+            } if memberships.contains(&Membership::Mailbox(folder.into())) => Some(id.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
 #[tokio::test]
-async fn an_invalid_sync_state_resyncs_without_doubles() {
+async fn a_folder_new_to_the_feed_files_only_the_windows_mail() {
+    let (fake, ews) = adapter().await;
+    // The archive has no saved state; its history holds ID-A to ID-E, of
+    // which only ID-W is inside the window.
+    let state = SyncState::new(
+        r#"{"folders":{"F-INBOX":"S0","F-SENT":"S0","F-DRAFTS":"S0","F-TRASH":"S0"},"counts":{}}"#,
+    );
+    fake.respond_for("SyncFolderItems", "F-ARCHIVE", SYNC_ITEMS);
+    fake.respond_for("FindItem", "F-ARCHIVE", found(&["ID-W"]));
+    let next = ews.changes(Some(&state)).await.unwrap();
+    assert_eq!(gained_in(&next.changes, "F-ARCHIVE"), ids(&["ID-W"]));
+    assert_eq!(next.changes.len(), 1);
+    let kept: serde_json::Value = serde_json::from_str(next.state.as_str()).unwrap();
+    assert_eq!(kept["folders"]["F-ARCHIVE"], "S2");
+    // The history was read for its state only: the bare shape.
+    let read = fake
+        .requests_for("SyncFolderItems")
+        .into_iter()
+        .find(|b| b.contains("F-ARCHIVE"))
+        .unwrap();
+    assert!(!read.contains("item:Subject"));
+    assert!(fake.requests_for("FindItem")[0].contains("item:DateTimeReceived"));
+}
+
+#[tokio::test]
+async fn an_invalid_sync_state_resyncs_from_the_window_without_doubles() {
     let (fake, ews) = adapter().await;
     let state = SyncState::new(
         r#"{"folders":{"F-INBOX":"old","F-SENT":"S0","F-DRAFTS":"S0","F-TRASH":"S0","F-ARCHIVE":"S0"},"counts":{}}"#,
     );
-    // The server refuses the old state, then reads the folder from its start.
+    // The server refuses the old state. The Inbox history holds old unread
+    // mail, ID-A and ID-B, that the window does not reach.
     fake.respond_for("SyncFolderItems", "F-INBOX", INVALID_STATE);
     fake.respond_for("SyncFolderItems", "F-INBOX", SYNC_ITEMS);
+    fake.respond_for("FindItem", "F-INBOX", found(&["ID-W", "ID-X"]));
     let next = ews.changes(Some(&state)).await.unwrap();
-    let gained = |id: &str| {
-        next.changes
-            .iter()
-            .filter(|c| matches!(c, RemoteChange::Gained { id: got, .. } if got == id))
-            .count()
-    };
-    assert_eq!(gained("ID-A"), 1);
-    assert_eq!(gained("ID-B"), 1);
+    assert_eq!(gained_in(&next.changes, "F-INBOX"), ids(&["ID-W", "ID-X"]));
+    assert_eq!(next.changes.len(), 2);
     let asked: Vec<String> = fake
         .requests_for("SyncFolderItems")
         .into_iter()
@@ -235,6 +288,8 @@ async fn an_invalid_sync_state_resyncs_without_doubles() {
     assert_eq!(asked.len(), 2);
     assert!(asked[0].contains("<SyncState>old</SyncState>"));
     assert!(!asked[1].contains("<SyncState>"));
+    let kept: serde_json::Value = serde_json::from_str(next.state.as_str()).unwrap();
+    assert_eq!(kept["folders"]["F-INBOX"], "S2");
 }
 
 #[tokio::test]
@@ -375,6 +430,34 @@ async fn a_message_goes_out_as_its_mime_with_a_copy_kept() {
 }
 
 #[tokio::test]
+async fn a_saved_draft_is_sent_by_the_server_with_its_bcc() {
+    let (fake, ews) = adapter().await;
+    fake.respond("GetItem", meta_answer());
+    fake.respond("SendItem", answer("SendItem", &ok("SendItem", "")));
+    assert_eq!(ews.send_draft("ID-A").await.unwrap(), "a1@example.com");
+    let sent = fake.requests_for("SendItem").remove(0);
+    assert!(sent.contains(r#"<t:ItemId Id="ID-A""#));
+    assert!(sent.contains(r#"SaveItemToFolder="true""#));
+    // The draft's MIME is not fetched, and nothing is created or deleted.
+    assert!(fake.requests_for("CreateItem").is_empty());
+    assert!(fake.requests_for("DeleteItem").is_empty());
+}
+
+#[tokio::test]
+async fn a_saved_draft_the_server_lost_is_not_found() {
+    let (fake, ews) = adapter().await;
+    fake.respond("GetItem", meta_answer());
+    fake.respond(
+        "SendItem",
+        r#"<m:SendItemResponseMessage ResponseClass="Error"><m:MessageText>gone</m:MessageText><m:ResponseCode>ErrorItemNotFound</m:ResponseCode></m:SendItemResponseMessage>"#,
+    );
+    assert!(matches!(
+        ews.send_draft("ID-A").await,
+        Err(BackendError::NotFound)
+    ));
+}
+
+#[tokio::test]
 async fn a_draft_is_saved_before_the_old_one_goes_and_listed_from_drafts() {
     let (fake, ews) = adapter().await;
     ews.mailboxes().await.unwrap();
@@ -457,6 +540,7 @@ async fn a_wrong_password_needs_a_new_sign_in() {
         Arc::new(client),
         EwsSettings {
             address: "test@example.com".into(),
+            window_days: crate::DEFAULT_WINDOW_DAYS,
         },
     );
     assert!(matches!(ews.probe().await, Err(BackendError::NeedsReauth)));

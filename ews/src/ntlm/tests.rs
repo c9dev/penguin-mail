@@ -146,3 +146,27 @@ fn a_challenge_that_is_not_type_2_is_refused() {
     assert!(parse_challenge(b"short").is_err());
     assert!(parse_challenge(&negotiate_message()).is_err());
 }
+
+#[test]
+fn an_rsa_pss_certificate_names_its_hash_in_the_parameters() {
+    use x509_parser::prelude::FromDer;
+    // rsassaPss with hashAlgorithm [0] { sha384 / sha256 }, hand-built DER.
+    let pss = |hash_last: u8| {
+        let mut der = vec![
+            0x30, 0x1e, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x0a,
+        ];
+        der.extend_from_slice(&[0x30, 0x11, 0xa0, 0x0f, 0x30, 0x0d]);
+        der.extend_from_slice(&[
+            0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, hash_last,
+        ]);
+        der.extend_from_slice(&[0x05, 0x00]);
+        der
+    };
+    let oid = |der: Vec<u8>| {
+        let (_, alg) = x509_parser::x509::AlgorithmIdentifier::from_der(&der).unwrap();
+        signature_hash_oid(&alg)
+    };
+    assert_eq!(oid(pss(0x02)), "2.16.840.1.101.3.4.2.2");
+    assert_eq!(oid(pss(0x03)), "2.16.840.1.101.3.4.2.3");
+    assert_eq!(oid(pss(0x01)), "2.16.840.1.101.3.4.2.1");
+}

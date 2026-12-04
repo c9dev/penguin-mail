@@ -1404,6 +1404,7 @@ impl Core {
             .current()
             .ok_or_else(|| anyhow!("sync is not running"))?;
         let (db, passwords) = (self.db.clone(), Arc::clone(&self.secrets.passwords));
+        let window_days = self.config.borrow().engine_config().window_days;
         self.call(async move {
             let user_name = if user_name.is_empty() {
                 address.clone()
@@ -1419,7 +1420,7 @@ impl Core {
             let account =
                 mailrs_sync::sign_in::ews_signed_in(&db, Arc::clone(&passwords), new, now_millis())
                     .await?;
-            let services = mailrs_sync::connect_ews(&db, passwords, &account).await?;
+            let services = mailrs_sync::connect_ews(&db, passwords, &account, window_days).await?;
             engine.start_account(account.id, services);
             Ok::<_, anyhow::Error>(account)
         })

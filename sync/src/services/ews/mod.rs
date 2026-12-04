@@ -60,6 +60,7 @@ const EXCHANGE: MailCapabilities = MailCapabilities {
 #[derive(Debug, Clone)]
 pub struct EwsSettings {
     pub address: String,
+    pub window_days: i64,
 }
 
 /// What the adapter learned from its last listing and keeps between looks.

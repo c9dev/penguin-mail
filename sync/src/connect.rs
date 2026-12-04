@@ -210,7 +210,15 @@ impl Connector {
             }
             Provider::Pop3 => connect_pop3(db, Arc::clone(&self.secrets.passwords), account).await,
             Provider::Jmap => connect_jmap(db, &self.secrets, account, window_days).await,
-            Provider::Ews => connect_ews(db, Arc::clone(&self.secrets.passwords), account).await,
+            Provider::Ews => {
+                connect_ews(
+                    db,
+                    Arc::clone(&self.secrets.passwords),
+                    account,
+                    window_days,
+                )
+                .await
+            }
             Provider::CalDav => {
                 connect_caldav(db, Arc::clone(&self.secrets.passwords), account).await
             }
@@ -674,6 +682,7 @@ pub async fn connect_ews<P: PasswordStore + 'static>(
     db: &Db,
     passwords: Arc<P>,
     account: &Account,
+    window_days: i64,
 ) -> Result<AccountServices, SyncError> {
     let (id, wait) = (account.id, STEP_WAIT);
     let saved = bounded(
@@ -710,6 +719,7 @@ pub async fn connect_ews<P: PasswordStore + 'static>(
         Arc::new(client),
         crate::services::EwsSettings {
             address: account.email.clone(),
+            window_days,
         },
     );
     let found = confirmed(db, id, &secret, dav, wait).await?;

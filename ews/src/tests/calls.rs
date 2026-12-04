@@ -163,6 +163,11 @@ async fn marking_read_and_flagged_sends_an_update_per_message() {
     assert!(sent[0].contains(r#"FieldURI="message:IsRead""#));
     assert!(sent[0].contains("<t:IsRead>true</t:IsRead>"));
     assert!(sent[0].contains(r#"ConflictResolution="AutoResolve""#));
+    assert!(
+        sent[0].contains(r#"SuppressReadReceipts="true""#),
+        "{}",
+        sent[0]
+    );
     assert!(sent[1].contains(r#"FieldURI="item:Flag""#));
     assert!(
         sent[1].contains("<t:FlagStatus>NotFlagged</t:FlagStatus>"),
@@ -191,6 +196,11 @@ async fn delete_goes_to_deleted_items_or_for_good() {
     let sent = fake.requests_for("DeleteItem");
     assert!(sent[0].contains(r#"DeleteType="MoveToDeletedItems""#));
     assert!(sent[1].contains(r#"DeleteType="HardDelete""#));
+    assert!(
+        sent[0].contains(r#"SuppressReadReceipts="true""#),
+        "{}",
+        sent[0]
+    );
 }
 
 #[tokio::test]
