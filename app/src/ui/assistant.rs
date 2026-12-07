@@ -484,8 +484,9 @@ impl AssistantPane {
         self.reset();
         let settings = (self.settings)();
         if !settings.ai.analysis_tools {
-            self.note(&gettext("The assistant can read this conversation and its text or PDF attachments in parts. It cannot change mail or access other conversations."), false);
+            self.note(&gettext("The assistant can read this conversation and attachments allowed in AI preferences. It cannot change mail or access other conversations."), false);
         }
+        let reader = reader.with_files(settings.ai.image_attachments, settings.ai.file_attachments);
         let question = self.chat.borrow_mut().analyze(
             settings,
             Tools {

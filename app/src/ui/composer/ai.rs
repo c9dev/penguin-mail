@@ -93,7 +93,7 @@ impl Composer {
             .margin_bottom(18)
             .build();
         let disclosure = gtk::Label::builder().wrap(true).xalign(0.0)
-            .label(format!("{}\n{}", crate::translation::destination_of(&config), gettext("Review the suggestion before applying it. It replaces the selected text, or the body above the signature. Formatting in that part is replaced. Replies can read their conversation and text or PDF attachments."))).build();
+            .label(format!("{}\n{}", crate::translation::destination_of(&config), gettext("Review the suggestion before applying it. It replaces the selected text, or the body above the signature. Formatting in that part is replaced. Replies can read their conversation and attachments allowed in AI preferences."))).build();
         content.append(&disclosure);
         let instruction = gtk::TextView::builder()
             .wrap_mode(gtk::WrapMode::WordChar)
@@ -194,7 +194,7 @@ impl Composer {
             }
             let Some(draft) = c.collect() else { return };
             let text = original_text.clone();
-            let ai = (c.ai)();
+            let ai = ai.clone();
             generate.set_sensitive(false);
             apply.set_sensitive(false);
             stop.set_sensitive(true);
@@ -213,7 +213,7 @@ impl Composer {
             );
             glib::spawn_future_local(async move {
                 let loaded = futures::future::select(
-                    Box::pin(c.reply_reader(&draft)),
+                    Box::pin(c.reply_reader(&draft, &ai)),
                     Box::pin(stopped.recv()),
                 )
                 .await;
@@ -264,7 +264,11 @@ impl Composer {
         dialog.present(Some(&self.window));
     }
 
-    async fn reply_reader(&self, draft: &Draft) -> anyhow::Result<Option<Reader>> {
+    async fn reply_reader(
+        &self,
+        draft: &Draft,
+        ai: &crate::settings::AiSettings,
+    ) -> anyhow::Result<Option<Reader>> {
         let Some(thread) = draft
             .thread_id
             .clone()
@@ -294,6 +298,8 @@ impl Composer {
             let body = self.core.call(async move { s.body(&id).await }).await?;
             loaded.push((meta, Arc::new(body)));
         }
-        Ok(Some(Reader::new(loaded, Some(sync))))
+        Ok(Some(
+            Reader::new(loaded, Some(sync)).with_files(ai.image_attachments, ai.file_attachments),
+        ))
     }
 }

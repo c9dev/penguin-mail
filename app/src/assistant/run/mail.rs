@@ -360,7 +360,10 @@ impl<A: Accounts> Tools<A> {
         }))
     }
 
-    pub(super) async fn read_attachment(&self, input: &Value) -> ToolResult {
+    pub(super) async fn read_attachment(
+        &self,
+        input: &Value,
+    ) -> Result<mailrs_ai::ToolOutcome, String> {
         let (account, sync) = self.sync_for(&required(input, "account")?)?;
         let message_id = required(input, "message_id")?;
         let wanted = required(input, "attachment")?;
@@ -369,6 +372,17 @@ impl<A: Accounts> Tools<A> {
             .call_for(account.id, async move { s.body(&id).await })
             .await?;
         let file = named_attachment(&body.attachments, &wanted)?;
+        let ai = self.desk.settings().ai;
+        super::super::reading::check_file(
+            &file.mime_type,
+            &file.filename,
+            input,
+            ai.image_attachments,
+            ai.file_attachments,
+        )?;
+        if file.size > 25 * 1024 * 1024 {
+            return Err("This attachment is larger than 25 MB.".into());
+        }
         let handle = file
             .attachment_id
             .clone()
@@ -378,16 +392,15 @@ impl<A: Accounts> Tools<A> {
                 sync.attachment(&message_id, &handle).await
             })
             .await?;
-        let text =
-            super::super::reading::attachment_text(&file.mime_type, &file.filename, bytes).await;
-        let mut result = match text {
-            Ok(text) => super::super::reading::page(&text, super::super::reading::offset(input)?),
-            Err(note) => json!({"note": note}),
-        };
-        result["name"] = json!(file.filename);
-        result["type"] = json!(file.mime_type);
-        result["size"] = json!(file.size);
-        Ok(result)
+        super::super::reading::attachment(
+            &file.mime_type,
+            &file.filename,
+            bytes,
+            input,
+            ai.image_attachments,
+            ai.file_attachments,
+        )
+        .await
     }
 }
 

@@ -793,6 +793,9 @@ impl Harness {
     /// Runs one tool call and gives back its JSON, or its error message.
     pub async fn run(&self, name: &str, input: Value) -> Result<Value, String> {
         match self.tools.run(name, input).await {
+            mailrs_ai::ToolOutcome::File(_) => {
+                Err("Expected a JSON tool result, received an original file.".into())
+            }
             mailrs_ai::ToolOutcome::Ok(value) => Ok(value),
             mailrs_ai::ToolOutcome::Err(message) => Err(message),
         }

@@ -303,6 +303,8 @@ pub enum AiChange {
     /// How many model requests one assistant turn may make.
     MaxRounds(usize),
     AnalysisTools(bool),
+    ImageAttachments(bool),
+    FileAttachments(bool),
     /// A server the app found on this machine: its address and first model.
     LocalServer {
         base_url: String,
@@ -664,6 +666,8 @@ impl AiChange {
             AiChange::ConfirmActions(on) => ai.confirm_actions = on,
             AiChange::MaxRounds(rounds) => ai.max_rounds = rounds.clamp(MIN_ROUNDS, MAX_ROUNDS),
             AiChange::AnalysisTools(on) => ai.analysis_tools = on,
+            AiChange::ImageAttachments(on) => ai.image_attachments = on,
+            AiChange::FileAttachments(on) => ai.file_attachments = on,
             AiChange::LocalServer { base_url, model } => {
                 ai.base_url = base_url;
                 ai.local_model = model;
@@ -1518,6 +1522,13 @@ mod tests {
         // loop always had, rather than the range's floor.
         let older: Settings = toml::from_str("[ai]\n").unwrap();
         assert_eq!(older.ai.max_rounds, mailrs_ai::DEFAULT_ROUNDS);
+        assert!(!older.ai.image_attachments && !older.ai.file_attachments);
+        let mut ai = older.ai;
+        AiChange::ImageAttachments(true).apply_to(&mut ai);
+        AiChange::FileAttachments(true).apply_to(&mut ai);
+        let saved = toml::to_string(&ai).unwrap();
+        let loaded: crate::settings::AiSettings = toml::from_str(&saved).unwrap();
+        assert!(loaded.image_attachments && loaded.file_attachments);
     }
 
     #[test]

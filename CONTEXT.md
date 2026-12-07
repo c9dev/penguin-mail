@@ -538,7 +538,9 @@ The sidebar places nested folders under the server mailbox whose role it knows, 
 
 **List sort**: the order of the message list: date, sender or subject, and which end comes first (newest or oldest, A to Z or Z to A). One choice for every stored mailbox, kept in settings. The store sorts and pages in that order, with text compared case-insensitively and ties broken on account and id. A list a server orders (search, folders, smart mailboxes) ignores it and greys the button. `mailrs_domain::ListSort`.
 
-**Analysis chat**: a fresh assistant conversation started by Summarize or Explain with a read-only snapshot of the displayed messages. Its reader lists message headers and pages through bodies and text or PDF attachments. It cannot reach other mail or take actions by default, including in follow-up questions. The Safety preference can allow ordinary tools when a new analysis chat starts. `mailrs::assistant::chat::Chat::analyze`, `assistant::reading::Reader`.
+**Original attachment**: a message attachment sent as an image or file block for the selected AI model to read, instead of extracting its text locally. Requires permission in AI preferences; images also work with local OpenAI-compatible vision models. Files are not executed. `mailrs_ai::ToolFile`.
+
+**Analysis chat**: a fresh assistant conversation started by Summarize or Explain with a read-only snapshot of the displayed messages. Its reader lists message headers and pages through bodies and text or PDF attachments. AI preferences can also allow images or original attachments. It cannot reach other mail or take actions by default, including in follow-up questions. The Safety preference can allow ordinary tools when a new analysis chat starts. `mailrs::assistant::chat::Chat::analyze`, `assistant::reading::Reader`.
 
 **Writing suggestion**: text proposed by the assistant in a composer, reviewed before replacing selected text or the writer's body above the signature. Applying it is one Undo step. It cannot send mail or change recipients, attachments or folded history. `assistant::writing`, `ui::composer::ai`.
 

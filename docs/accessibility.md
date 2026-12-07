@@ -361,3 +361,6 @@ The composer's Write with AI menu opens a dialog with named Writing Instructions
 and Suggested Text fields, Generate Suggestion, Stop and Apply to Draft buttons.
 Suggestions remain editable before applying. Closing the dialog cancels work;
 applying returns focus to the body, where Undo restores the previous text.
+
+AI Safety preferences include named switches for Allow Image Attachments and
+Allow Any Attachment, with descriptions of where files go and supported formats.

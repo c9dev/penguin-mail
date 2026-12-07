@@ -67,7 +67,7 @@ impl<H: ToolHost> ToolHost for Guarded<H> {
             let outcome = call.await;
             // The name and the result's kind only: never the arguments,
             // which hold message text and addresses.
-            tracing::info!(tool = %name, ok = matches!(outcome, ToolOutcome::Ok(_)), "outside tool call");
+            tracing::info!(tool = %name, ok = !matches!(outcome, ToolOutcome::Err(_)), "outside tool call");
             outcome
         })
     }

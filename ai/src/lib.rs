@@ -22,6 +22,8 @@ mod tests;
 
 pub use api::ApiProvider;
 pub use detect::{Detected, detect, find_program};
+mod file;
+pub use file::ToolFile;
 pub use providers::CliTool;
 
 /// A boxed future, so [`ToolHost`] stays object-safe.
@@ -39,6 +41,7 @@ pub struct ToolSpec {
 /// What a tool call produced.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ToolOutcome {
+    File(ToolFile),
     Ok(serde_json::Value),
     /// Shown to the model as a failed tool result.
     Err(String),

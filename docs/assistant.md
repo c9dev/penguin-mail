@@ -93,15 +93,17 @@ When the view shows one message, the snapshot contains that message alone.
 
 These tools cannot read other conversations, change mail, read local files or
 browse the web. Follow-up questions keep the snapshot and permissions they
-started with. New Chat returns to the ordinary assistant. Unsupported attachments
-such as images and office documents are reported as unreadable; PDFs require
-`pdftotext`. Reading a scanned PDF does not perform OCR.
+started with. New Chat returns to the ordinary assistant. Without the optional file permissions below, images and office documents are
+reported as unreadable; PDF text extraction requires `pdftotext` and does not
+perform OCR.
 
 Ordinary chats can also page through `read_conversation` with `message_offset`,
 request headers alone, select a `message_id`, and continue message or attachment
 text with `offset`. Each result names the next offset or null when it ends.
-The API chat history retains about 240,000 bytes of serialized messages before
-removing older whole turns; this is a memory budget, not the model's token limit.
+The API chat history retains about 240,000 bytes of serialized text and file
+descriptions before removing older whole turns. Original file bytes stay only
+while an answer is running; later questions can read the attachment again.
+This is a history budget, not the model's token limit.
 The current turn can exceed that budget. Provider limits and Model Requests per
 Answer still apply, so a long task may need follow-up questions.
 
@@ -109,6 +111,32 @@ Under Preferences > AI > Safety, Allow Tools in Summaries and Explanations
 lets new analysis chats use the ordinary assistant tools. This is off by
 default. Turning it on allows those chats to read other mail, take actions,
 and contact external services, subject to their usual approval rules.
+
+## Images and original files
+
+Preferences > AI > Safety has two switches, both off by default:
+
+- **Allow Image Attachments** lets the model request PNG, JPEG, GIF and WebP
+  attachments as images. It also works with a local OpenAI-compatible server
+  running a vision model with tool calling, such as Qwen-VL. A text-only model cannot read them.
+- **Allow Any Attachment** also allows other original files, including images.
+  Ask to read the original when a PDF has a scan or diagrams. The model can use
+  `original: true` on the attachment-reading tool.
+
+Original files are limited to 5 MB each and go to the selected provider only
+when requested. They are never executed. OpenAI Responses accepts supported
+Office documents and spreadsheets as file inputs. Anthropic and Chat Completions
+accept native images and PDF files; other documents return an error. CLI
+connections receive MCP image or embedded-resource blocks, and the CLI decides
+which formats it can interpret. A server or model can still reject a file.
+
+The switches control new attachment reads in summaries, follow-up questions,
+ordinary assistant chats and reply suggestions. Changing provider replaces old
+binary content with descriptions; the new model can request the attachment again.
+Text extraction still works without either switch, up to 25 MB per file.
+
+See the [OpenAI file-input formats](https://developers.openai.com/api/docs/guides/file-inputs)
+and [Anthropic tool-result formats](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
 
 ## Writing in the composer
 
@@ -126,8 +154,8 @@ text. Recipients, subject, attached files and folded quoted history stay as they
 were. A changed or closed draft cannot receive a late suggestion. Stop or closing
 the dialog cancels the request, and nothing sends mail.
 
-For replies, the model can read the original account's conversation and its text
-or PDF attachments with the same paged reader. If that conversation is unavailable,
+For replies, the model can read the original account's conversation and its
+allowed attachments with the same reader. If that conversation is unavailable,
 the dialog reports the error. A reply with only a saved quote uses that quote.
 No mailbox actions, skills, MCP servers or web tools are available in the composer.
 

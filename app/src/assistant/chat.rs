@@ -109,6 +109,13 @@ impl Chat {
                 conversation
             }
         };
+        let reader = self.reader.as_ref().map(|reader| {
+            Arc::new(
+                (**reader)
+                    .clone()
+                    .with_files(settings.ai.image_attachments, settings.ai.file_attachments),
+            )
+        });
         let language = super::language::selected(&settings.ai.language);
         let base = format!(
             "{}\n\n{}",
@@ -127,7 +134,7 @@ impl Chat {
             sources::for_turn(&base, &self.sources, tools.mcp, tools.skills)
         };
         if !self.without_tools
-            && let Some(reader) = &self.reader
+            && let Some(reader) = &reader
         {
             sources.push(Arc::clone(reader) as Arc<dyn Source>);
             prompt.push('\n');
@@ -137,7 +144,7 @@ impl Chat {
         let reasoning = settings.ai.assistant_reasoning;
         let rounds = settings.ai.max_rounds;
         let host: Arc<dyn ToolHost> = if self.without_tools {
-            self.reader
+            reader
                 .clone()
                 .map_or_else(|| Arc::new(NoTools) as Arc<dyn ToolHost>, |r| r)
         } else {

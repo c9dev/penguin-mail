@@ -61,6 +61,38 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         }
     });
     safety.add(&analysis_tools);
+    for (title, subtitle, active, change) in [
+        (
+            gettext("Allow Image Attachments"),
+            gettext(
+                "Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the selected provider when requested. Off by default.",
+            ),
+            ai.image_attachments,
+            AiChange::ImageAttachments as fn(bool) -> AiChange,
+        ),
+        (
+            gettext("Allow Any Attachment"),
+            gettext(
+                "Also allow original documents and other files, including images. Up to 5 MB per file; supported formats depend on the provider. Files are never executed. Off by default.",
+            ),
+            ai.file_attachments,
+            AiChange::FileAttachments as fn(bool) -> AiChange,
+        ),
+    ] {
+        let row = adw::SwitchRow::builder()
+            .title(title)
+            .subtitle(subtitle)
+            .active(active)
+            .build();
+        row.add_css_class("preference-explanation");
+        let weak = Rc::downgrade(app);
+        row.connect_active_notify(move |row| {
+            if let Some(app) = weak.upgrade() {
+                app.change_settings(Change::Ai(change(row.is_active())));
+            }
+        });
+        safety.add(&row);
+    }
     page.add(&safety);
     page.add(&always_allowed(app));
 
