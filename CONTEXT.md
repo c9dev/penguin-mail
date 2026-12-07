@@ -538,7 +538,9 @@ The sidebar places nested folders under the server mailbox whose role it knows, 
 
 **List sort**: the order of the message list: date, sender or subject, and which end comes first (newest or oldest, A to Z or Z to A). One choice for every stored mailbox, kept in settings. The store sorts and pages in that order, with text compared case-insensitively and ties broken on account and id. A list a server orders (search, folders, smart mailboxes) ignores it and greys the button. `mailrs_domain::ListSort`.
 
-**Analysis chat**: a fresh assistant conversation started by Summarize or Explain with only the displayed mail's loaded text. Tools and web search are disabled by default, including for follow-up questions, until New Chat. The Safety preference can allow tools when a new analysis chat starts. `mailrs::assistant::chat::Chat::analyze`. _Avoid_: read-only agent, safe mode.
+**Analysis chat**: a fresh assistant conversation started by Summarize or Explain with a read-only snapshot of the displayed messages. Its reader lists message headers and pages through bodies and text or PDF attachments. It cannot reach other mail or take actions by default, including in follow-up questions. The Safety preference can allow ordinary tools when a new analysis chat starts. `mailrs::assistant::chat::Chat::analyze`, `assistant::reading::Reader`.
+
+**Writing suggestion**: text proposed by the assistant in a composer, reviewed before replacing selected text or the writer's body above the signature. Applying it is one Undo step. It cannot send mail or change recipients, attachments or folded history. `assistant::writing`, `ui::composer::ai`.
 
 Mailbox placements report their committed old-to-new IDs and sibling order through `ChangeEvent::LabelsPlaced`. The app applies them to saved sidebar keys before refreshing folders, including placements made by the assistant.
 

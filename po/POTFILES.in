@@ -9,6 +9,7 @@ app/src/app/mail_file.rs
 app/src/app/sending.rs
 app/src/app/updates.rs
 app/src/assistant/mod.rs
+app/src/assistant/reading.rs
 app/src/assistant/run/calendar.rs
 app/src/assistant/run/catalog.rs
 app/src/assistant/run/mail.rs
@@ -95,6 +96,7 @@ client/src/booking_words.rs
 client/src/calendar_words.rs
 app/src/ui/composer/editor.rs
 app/src/ui/composer/mod.rs
+app/src/ui/composer/ai.rs
 app/src/ui/composer/clipboard.rs
 app/src/ui/composer/files.rs
 app/src/ui/composer/recipients.rs

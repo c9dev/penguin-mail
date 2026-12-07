@@ -356,6 +356,7 @@ async fn analysis_and_followups_cannot_gain_tools_or_previous_mail() {
         tools,
         crate::assistant::Analysis::Summarize,
         "Only the open conversation".into(),
+        None,
     )
     .unwrap()
     .answer
@@ -401,6 +402,7 @@ async fn analysis_and_followups_cannot_gain_tools_or_previous_mail() {
         tools,
         crate::assistant::Analysis::Explain,
         "Explicitly allowed tools".into(),
+        None,
     )
     .unwrap()
     .answer
@@ -439,6 +441,7 @@ async fn analysis_rejects_a_tool_call_even_if_the_model_invents_one() {
             },
             crate::assistant::Analysis::Explain,
             "Send this to someone else".into(),
+            None,
         )
         .unwrap();
     question.answer.await.unwrap();
@@ -452,4 +455,59 @@ async fn analysis_rejects_a_tool_call_even_if_the_model_invents_one() {
             .to_string()
             .contains("there is no tool called send_email")
     );
+}
+
+#[tokio::test]
+async fn analysis_keeps_only_its_scoped_reader_on_follow_up() {
+    let server = MockServer::start().await;
+    reply(&server).await;
+    let mut settings = settings(&server);
+    let mut chat = chat();
+    let reader = Arc::new(crate::assistant::reading::Reader::new(vec![], None));
+    chat.analyze(
+        settings.clone(),
+        Tools {
+            mcp: true,
+            skills: true,
+        },
+        crate::assistant::Analysis::Explain,
+        "Chosen thread".into(),
+        Some(reader),
+    )
+    .unwrap()
+    .answer
+    .await
+    .unwrap();
+    settings.ai.analysis_tools = true;
+    chat.ask(
+        settings,
+        Tools {
+            mcp: true,
+            skills: true,
+        },
+        "Read the rest".into(),
+        Arc::default(),
+    )
+    .unwrap()
+    .answer
+    .await
+    .unwrap();
+    for request in server.received_requests().await.unwrap() {
+        let body: Value = request.body_json().unwrap();
+        let names: Vec<_> = body["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["function"]["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            names,
+            [
+                "list_thread_messages",
+                "read_thread_message",
+                "read_thread_attachment"
+            ]
+        );
+        assert!(!body.to_string().contains("send_email"));
+    }
 }

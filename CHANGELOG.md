@@ -5,6 +5,15 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+### New
+
+- Write, improve, correct and translate drafts with AI, or ask for a reply suggestion and review it before applying.
+
+### Improved
+
+- The assistant can read long conversations and text or PDF attachments in parts, including in summaries and explanations.
+
+
 ## 1.1.1 (2026-12-04)
 
 ### New

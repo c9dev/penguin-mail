@@ -477,17 +477,14 @@ impl AssistantPane {
         self.ask_shown(text.clone(), text, Arc::default());
     }
 
-    pub fn analyze(self: &Rc<Self>, action: Analysis, context: crate::assistant::AnalysisContext) {
+    pub fn analyze(self: &Rc<Self>, action: Analysis, reader: crate::assistant::reading::Reader) {
         if self.running.get() {
             return;
         }
         self.reset();
         let settings = (self.settings)();
-        if context.truncated {
-            self.note(&gettext("Some conversation text was left out because it is too long. This answer covers only the included text."), false);
-        }
         if !settings.ai.analysis_tools {
-            self.note(&gettext("Tools are off for this conversation and its follow-up questions. Choose New Chat to use tools again."), false);
+            self.note(&gettext("The assistant can read this conversation and its text or PDF attachments in parts. It cannot change mail or access other conversations."), false);
         }
         let question = self.chat.borrow_mut().analyze(
             settings,
@@ -496,7 +493,8 @@ impl AssistantPane {
                 skills: self.skills.get(),
             },
             action,
-            context.text,
+            reader.index(0).to_string(),
+            Some(Arc::new(reader)),
         );
         self.show_question(question, &action.question());
     }

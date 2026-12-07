@@ -84,21 +84,52 @@ finish, or declined.
 ## Summarize and Explain
 
 The Summarize and Explain buttons above a conversation start a fresh chat
-with only that conversation's loaded text. They cannot call mail tools,
-skills, MCP servers, or web search by default. Follow-up questions keep
-that restriction, even if you change preferences. New Chat returns to the
-ordinary assistant. The matching starting suggestions use the same controls;
-a request typed into an ordinary chat still has that chat's tools.
+with a read-only snapshot of the displayed messages. The assistant lists their
+headers in pages of 20, reads each message in pages of 8,000 Unicode characters,
+and can download their text, HTML or PDF attachments on demand, up to 25 MB per
+file. It follows page offsets to reach the rest of a long message or attachment.
+The initial request contains the first page of headers, not all message bodies.
+When the view shows one message, the snapshot contains that message alone.
 
-Analysis includes up to 8,000 characters from each message and at most
-64,000 bytes of conversation data, including headers and JSON formatting.
-Messages that do not fit and the messages after them are left out. The chat
-says when text is omitted; the model also receives truncation markers.
+These tools cannot read other conversations, change mail, read local files or
+browse the web. Follow-up questions keep the snapshot and permissions they
+started with. New Chat returns to the ordinary assistant. Unsupported attachments
+such as images and office documents are reported as unreadable; PDFs require
+`pdftotext`. Reading a scanned PDF does not perform OCR.
+
+Ordinary chats can also page through `read_conversation` with `message_offset`,
+request headers alone, select a `message_id`, and continue message or attachment
+text with `offset`. Each result names the next offset or null when it ends.
+The API chat history retains about 240,000 bytes of serialized messages before
+removing older whole turns; this is a memory budget, not the model's token limit.
+The current turn can exceed that budget. Provider limits and Model Requests per
+Answer still apply, so a long task may need follow-up questions.
 
 Under Preferences > AI > Safety, Allow Tools in Summaries and Explanations
 lets new analysis chats use the ordinary assistant tools. This is off by
 default. Turning it on allows those chats to read other mail, take actions,
 and contact external services, subject to their usual approval rules.
+
+## Writing in the composer
+
+The **Write with AI** button in a composer offers Write a Message, Improve
+Writing, Correct Spelling and Grammar, Translate, and, for replies, Suggest a
+Reply. Edit the instructions to specify a language, tone or the points to cover.
+It uses the assistant's selected model and shows where the words will go before
+you press Generate Suggestion.
+
+The suggestion appears in an editable preview. Apply to Draft replaces the
+selection, or the body above the recognized signature and unfolded history.
+The replacement is plain text; formatting in that part is replaced. Select text
+without inline images to edit a body that contains them. Undo restores the prior
+text. Recipients, subject, attached files and folded quoted history stay as they
+were. A changed or closed draft cannot receive a late suggestion. Stop or closing
+the dialog cancels the request, and nothing sends mail.
+
+For replies, the model can read the original account's conversation and its text
+or PDF attachments with the same paged reader. If that conversation is unavailable,
+the dialog reports the error. A reply with only a saved quote uses that quote.
+No mailbox actions, skills, MCP servers or web tools are available in the composer.
 
 ## Writing and drafts
 

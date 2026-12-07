@@ -1164,110 +1164,106 @@ msgstr "Penguin Mail {version} sudah versi terbaru"
 msgid "Could not reach GitHub to check for updates"
 msgstr "Tidak dapat menghubungi GitHub untuk memeriksa pembaruan"
 
-#: app/src/assistant/mod.rs:126
+#: app/src/assistant/mod.rs:128
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Asisten nonaktif. Pilih model di Preferensi."
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:130
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Belum ada model untuk penerjemahan. Pilih model di Preferensi, pada halaman "
 "AI."
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:133
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Belum ada model untuk berhenti berlangganan. Pilih model di Preferensi, pada "
 "halaman AI."
 
-#: app/src/assistant/mod.rs:134
+#: app/src/assistant/mod.rs:136
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Belum ada model untuk membaca pemesanan. Pilih model di Preferensi, pada "
 "halaman AI."
 
-#: app/src/assistant/mod.rs:140
+#: app/src/assistant/mod.rs:142
 msgid "Choose a model for the local server in Preferences."
 msgstr "Pilih model untuk server lokal di Preferensi."
 
-#: app/src/assistant/mod.rs:152
+#: app/src/assistant/mod.rs:154
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Tambahkan kunci API Anthropic di Preferensi."
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+#: app/src/assistant/mod.rs:161 app/src/assistant/mod.rs:184
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Pilih model untuk {provider} di Preferensi."
 
-#: app/src/assistant/mod.rs:167
+#: app/src/assistant/mod.rs:169
 msgid "Add a {provider} API key in Preferences."
 msgstr "Tambahkan kunci API {provider} di Preferensi."
 
-#: app/src/assistant/mod.rs:188
+#: app/src/assistant/mod.rs:190
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} belum terpasang. Pasang, masuk, lalu coba lagi."
 
-#: app/src/assistant/mod.rs:202
+#: app/src/assistant/mod.rs:204
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Claude Code belum terpasang. Pasang dan masuk, lalu coba lagi."
 
-#: app/src/assistant/mod.rs:278
+#: app/src/assistant/mod.rs:280
 msgid "Summarize this conversation"
 msgstr "Ringkas percakapan ini"
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:281
 msgid "Explain this conversation"
 msgstr "Jelaskan percakapan ini"
 
-#: app/src/assistant/mod.rs:312
+#: app/src/assistant/reading.rs:47
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Tunggu hingga percakapan selesai dimuat, lalu coba lagi."
 
-#: app/src/assistant/mod.rs:337
-msgid "This message's headers are too large to analyze."
-msgstr "Header pesan ini terlalu besar untuk dianalisis."
-
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/reading.rs:52
 msgid "Open a conversation first."
 msgstr "Buka percakapan terlebih dahulu."
 
-#: app/src/assistant/run.rs:1125
+#: app/src/assistant/run.rs:1150
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Pindahkan {count} percakapan ke Sampah?"
 msgstr[1] "Pindahkan {count} percakapan ke Sampah?"
 
-#: app/src/assistant/run.rs:1295
+#: app/src/assistant/run.rs:1320
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "Jangan Izinkan hanya memberi label pada email dalam akun yang sudah memiliki "
 "label tersebut."
 
-#: app/src/assistant/run.rs:1332
+#: app/src/assistant/run.rs:1357
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Blokir {address}? Email berikutnya dari pengirim ini akan langsung masuk ke "
 "Sampah."
 
-#: app/src/assistant/run.rs:1414 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: app/src/assistant/run.rs:1420
+#: app/src/assistant/run.rs:1445
 msgid " from {first} to {last}"
 msgstr " dari {first} sampai {last}"
 
-#: app/src/assistant/run.rs:1423
+#: app/src/assistant/run.rs:1448
 msgid " until {last}"
 msgstr " sampai {last}"
 
-#: app/src/assistant/run.rs:1424
+#: app/src/assistant/run.rs:1449
 msgid " from {first}"
 msgstr " mulai {first}"
 
-#: app/src/assistant/run.rs:1430
+#: app/src/assistant/run.rs:1455
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1279,37 +1275,37 @@ msgstr ""
 "“{subject}”\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1441
+#: app/src/assistant/run.rs:1466
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Nonaktifkan balasan otomatis untuk {account}?"
 
-#: app/src/assistant/run.rs:1543
+#: app/src/assistant/run.rs:1568
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Buat aturan untuk {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1586
+#: app/src/assistant/run.rs:1611
 msgid "Delete a rule from {account}?"
 msgstr "Hapus aturan dari {account}?"
 
-#: app/src/assistant/run.rs:1637
+#: app/src/assistant/run.rs:1662
 msgid "Load remote images from every sender?"
 msgstr "Muat gambar jarak jauh dari semua pengirim?"
 
-#: app/src/assistant/run.rs:1638 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Memuat gambar jarak jauh memberi tahu pengirim kapan Anda membuka email "
 "mereka."
 
-#: app/src/assistant/run.rs:1645
+#: app/src/assistant/run.rs:1670
 msgid "Change the setting {name} to {value}?"
 msgstr "Ubah pengaturan {name} menjadi {value}?"
 
-#: app/src/assistant/run.rs:1674
+#: app/src/assistant/run.rs:1699
 msgid "Remove your signature for {account}?"
 msgstr "Hapus tanda tangan Anda untuk {account}?"
 
-#: app/src/assistant/run.rs:1678
+#: app/src/assistant/run.rs:1703
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1319,7 +1315,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1825
+#: app/src/assistant/run.rs:1850
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1327,18 +1323,18 @@ msgstr ""
 "Sembunyikan Email Saya memerlukan alamat tersamar atau label, dan {provider} "
 "tidak menyediakannya untuk akun ini."
 
-#: app/src/assistant/run.rs:1893
+#: app/src/assistant/run.rs:1918
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Nonaktifkan {address}? Email yang dikirim ke alamat ini akan masuk ke Sampah."
 
-#: app/src/assistant/run.rs:1897
+#: app/src/assistant/run.rs:1922
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Aktifkan kembali {address}? Email yang dikirim ke alamat ini akan diterima "
 "lagi."
 
-#: app/src/assistant/run.rs:2006
+#: app/src/assistant/run.rs:2031
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1346,7 +1342,7 @@ msgstr ""
 "Pindahkan email dari {sender} ke {category} di {account}, dan arahkan email "
 "berikutnya ke sana juga?"
 
-#: app/src/assistant/run.rs:2018
+#: app/src/assistant/run.rs:2043
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1447,283 +1443,283 @@ msgstr "Mencari email"
 msgid "Reading a conversation"
 msgstr "Membaca percakapan"
 
-#: app/src/assistant/run/catalog.rs:319
+#: app/src/assistant/run/catalog.rs:323
 msgid "Organizing mail"
 msgstr "Mengatur email"
 
-#: app/src/assistant/run/catalog.rs:334
+#: app/src/assistant/run/catalog.rs:338
 msgid "Changing labels"
 msgstr "Mengubah label"
 
-#: app/src/assistant/run/catalog.rs:349
+#: app/src/assistant/run/catalog.rs:353
 msgid "Setting reminders"
 msgstr "Mengatur pengingat"
 
-#: app/src/assistant/run/catalog.rs:363
+#: app/src/assistant/run/catalog.rs:367
 msgid "Writing a draft"
 msgstr "Menulis draf"
 
-#: app/src/assistant/run/catalog.rs:371
+#: app/src/assistant/run/catalog.rs:375
 msgid "Sending mail"
 msgstr "Mengirim email"
 
-#: app/src/assistant/run/catalog.rs:379
+#: app/src/assistant/run/catalog.rs:383
 msgid "Reading drafts"
 msgstr "Membaca draf"
 
-#: app/src/assistant/run/catalog.rs:387
+#: app/src/assistant/run/catalog.rs:391
 msgid "Changing a draft"
 msgstr "Mengubah draf"
 
-#: app/src/assistant/run/catalog.rs:409
+#: app/src/assistant/run/catalog.rs:413
 msgid "Deleting a draft"
 msgstr "Menghapus draf"
 
-#: app/src/assistant/run/catalog.rs:422
+#: app/src/assistant/run/catalog.rs:426
 msgid "Blocking a sender"
 msgstr "Memblokir pengirim"
 
-#: app/src/assistant/run/catalog.rs:435
+#: app/src/assistant/run/catalog.rs:439
 msgid "Checking the automatic reply"
 msgstr "Memeriksa balasan otomatis"
 
-#: app/src/assistant/run/catalog.rs:443
+#: app/src/assistant/run/catalog.rs:447
 msgid "Setting the automatic reply"
 msgstr "Mengatur balasan otomatis"
 
-#: app/src/assistant/run/catalog.rs:461
+#: app/src/assistant/run/catalog.rs:465
 msgid "Reading rules"
 msgstr "Membaca aturan"
 
-#: app/src/assistant/run/catalog.rs:469
+#: app/src/assistant/run/catalog.rs:473
 msgid "Creating a rule"
 msgstr "Membuat aturan"
 
-#: app/src/assistant/run/catalog.rs:493
+#: app/src/assistant/run/catalog.rs:497
 msgid "Deleting a rule"
 msgstr "Menghapus aturan"
 
-#: app/src/assistant/run/catalog.rs:501
+#: app/src/assistant/run/catalog.rs:505
 msgid "Creating a label"
 msgstr "Membuat label"
 
-#: app/src/assistant/run/catalog.rs:509
+#: app/src/assistant/run/catalog.rs:513
 msgid "Renaming a label"
 msgstr "Mengganti nama label"
 
-#: app/src/assistant/run/catalog.rs:523
+#: app/src/assistant/run/catalog.rs:527
 msgid "Coloring a label"
 msgstr "Mewarnai label"
 
-#: app/src/assistant/run/catalog.rs:537
+#: app/src/assistant/run/catalog.rs:541
 msgid "Deleting a label"
 msgstr "Menghapus label"
 
-#: app/src/assistant/run/catalog.rs:545
+#: app/src/assistant/run/catalog.rs:549
 msgid "Reading smart mailboxes"
 msgstr "Membaca kotak surat cerdas"
 
-#: app/src/assistant/run/catalog.rs:553
+#: app/src/assistant/run/catalog.rs:557
 msgid "Changing a smart mailbox"
 msgstr "Mengubah kotak surat cerdas"
 
-#: app/src/assistant/run/catalog.rs:581
+#: app/src/assistant/run/catalog.rs:585
 msgid "Deleting a smart mailbox"
 msgstr "Menghapus kotak surat cerdas"
 
-#: app/src/assistant/run/catalog.rs:589
+#: app/src/assistant/run/catalog.rs:593
 msgid "Saving a template"
 msgstr "Menyimpan templat"
 
-#: app/src/assistant/run/catalog.rs:603
+#: app/src/assistant/run/catalog.rs:607
 msgid "Deleting a template"
 msgstr "Menghapus templat"
 
-#: app/src/assistant/run/catalog.rs:611
+#: app/src/assistant/run/catalog.rs:615
 msgid "Adding a contact"
 msgstr "Menambahkan kontak"
 
-#: app/src/assistant/run/catalog.rs:627
+#: app/src/assistant/run/catalog.rs:631
 msgid "Changing a contact"
 msgstr "Mengubah kontak"
 
-#: app/src/assistant/run/catalog.rs:644
+#: app/src/assistant/run/catalog.rs:648
 msgid "Deleting a contact"
 msgstr "Menghapus kontak"
 
-#: app/src/assistant/run/catalog.rs:657
+#: app/src/assistant/run/catalog.rs:661
 msgid "Reading who may load images"
 msgstr "Membaca izin pemuatan gambar"
 
-#: app/src/assistant/run/catalog.rs:665
+#: app/src/assistant/run/catalog.rs:669
 msgid "Allowing remote images"
 msgstr "Mengizinkan gambar jarak jauh"
 
-#: app/src/assistant/run/catalog.rs:678
+#: app/src/assistant/run/catalog.rs:682
 msgid "Blocking remote images"
 msgstr "Memblokir gambar jarak jauh"
 
-#: app/src/assistant/run/catalog.rs:686
+#: app/src/assistant/run/catalog.rs:690
 msgid "Exporting mail"
 msgstr "Mengekspor email"
 
-#: app/src/assistant/run/catalog.rs:700
+#: app/src/assistant/run/catalog.rs:704
 msgid "Reading settings"
 msgstr "Membaca pengaturan"
 
-#: app/src/assistant/run/catalog.rs:708
+#: app/src/assistant/run/catalog.rs:712
 msgid "Changing a setting"
 msgstr "Mengubah pengaturan"
 
-#: app/src/assistant/run/catalog.rs:721
+#: app/src/assistant/run/catalog.rs:725
 msgid "Setting a signature"
 msgstr "Mengatur tanda tangan"
 
-#: app/src/assistant/run/catalog.rs:729
+#: app/src/assistant/run/catalog.rs:733
 msgid "Updating VIPs"
 msgstr "Memperbarui VIP"
 
-#: app/src/assistant/run/catalog.rs:743
+#: app/src/assistant/run/catalog.rs:747
 msgid "Creating a smart mailbox"
 msgstr "Membuat kotak surat cerdas"
 
-#: app/src/assistant/run/catalog.rs:769
+#: app/src/assistant/run/catalog.rs:773
 msgid "Sorting a sender"
 msgstr "Mengelompokkan pengirim"
 
-#: app/src/assistant/run/catalog.rs:784
+#: app/src/assistant/run/catalog.rs:788
 msgid "Dismissing a follow-up"
 msgstr "Mengabaikan tindak lanjut"
 
-#: app/src/assistant/run/catalog.rs:792
+#: app/src/assistant/run/catalog.rs:796
 msgid "Reading hidden addresses"
 msgstr "Membaca alamat tersembunyi"
 
-#: app/src/assistant/run/catalog.rs:800
+#: app/src/assistant/run/catalog.rs:804
 msgid "Making a hidden address"
 msgstr "Membuat alamat tersembunyi"
 
-#: app/src/assistant/run/catalog.rs:814
+#: app/src/assistant/run/catalog.rs:818
 msgid "Changing a hidden address"
 msgstr "Mengubah alamat tersembunyi"
 
-#: app/src/assistant/run/catalog.rs:822
+#: app/src/assistant/run/catalog.rs:826
 msgid "Opening a conversation"
 msgstr "Membuka percakapan"
 
-#: app/src/assistant/run/catalog.rs:830
+#: app/src/assistant/run/catalog.rs:834
 msgid "Muting conversations"
 msgstr "Membisukan percakapan"
 
-#: app/src/assistant/run/catalog.rs:844
+#: app/src/assistant/run/catalog.rs:848
 msgid "Deleting mail forever"
 msgstr "Menghapus email secara permanen"
 
-#: app/src/assistant/run/catalog.rs:852
+#: app/src/assistant/run/catalog.rs:856
 msgid "Scheduling a message"
 msgstr "Menjadwalkan pesan"
 
-#: app/src/assistant/run/catalog.rs:874
+#: app/src/assistant/run/catalog.rs:878
 msgid "Sending a waiting message"
 msgstr "Mengirim pesan yang menunggu"
 
-#: app/src/assistant/run/catalog.rs:882
+#: app/src/assistant/run/catalog.rs:886
 msgid "Canceling a scheduled message"
 msgstr "Membatalkan pesan terjadwal"
 
-#: app/src/assistant/run/catalog.rs:890
+#: app/src/assistant/run/catalog.rs:894
 msgid "Deleting from the Outbox"
 msgstr "Menghapus dari Kotak Keluar"
 
-#: app/src/assistant/run/catalog.rs:898
+#: app/src/assistant/run/catalog.rs:902
 msgid "Changing when a message goes"
 msgstr "Mengubah waktu pengiriman pesan"
 
-#: app/src/assistant/run/catalog.rs:911
+#: app/src/assistant/run/catalog.rs:915
 msgid "Reading reminders"
 msgstr "Membaca pengingat"
 
-#: app/src/assistant/run/catalog.rs:919
+#: app/src/assistant/run/catalog.rs:923
 msgid "Canceling a reminder"
 msgstr "Membatalkan pengingat"
 
-#: app/src/assistant/run/catalog.rs:927
+#: app/src/assistant/run/catalog.rs:931
 msgid "Changing a reminder"
 msgstr "Mengubah pengingat"
 
-#: app/src/assistant/run/catalog.rs:940
+#: app/src/assistant/run/catalog.rs:944
 msgid "Unmuting conversations"
 msgstr "Membunyikan kembali percakapan"
 
-#: app/src/assistant/run/catalog.rs:948
+#: app/src/assistant/run/catalog.rs:952
 msgid "Undoing the last change"
 msgstr "Membatalkan perubahan terakhir"
 
-#: app/src/assistant/run/catalog.rs:956
+#: app/src/assistant/run/catalog.rs:960
 msgid "Reading templates"
 msgstr "Membaca templat"
 
-#: app/src/assistant/run/catalog.rs:964
+#: app/src/assistant/run/catalog.rs:968
 msgid "Writing from a template"
 msgstr "Menulis dari templat"
 
-#: app/src/assistant/run/catalog.rs:979
+#: app/src/assistant/run/catalog.rs:983
 msgid "Finding your newsletters"
 msgstr "Mencari nawala Anda"
 
-#: app/src/assistant/run/catalog.rs:992
+#: app/src/assistant/run/catalog.rs:996
 msgid "Unsubscribing"
 msgstr "Berhenti berlangganan"
 
-#: app/src/assistant/run/catalog.rs:1023
+#: app/src/assistant/run/catalog.rs:1027 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Membaca lampiran"
 
-#: app/src/assistant/run/catalog.rs:1037
+#: app/src/assistant/run/catalog.rs:1042
 msgid "Looking up a contact"
 msgstr "Mencari kontak"
 
-#: app/src/assistant/run/catalog.rs:1045
+#: app/src/assistant/run/catalog.rs:1050
 msgid "Reading the calendar"
 msgstr "Membaca kalender"
 
-#: app/src/assistant/run/catalog.rs:1059
+#: app/src/assistant/run/catalog.rs:1064
 msgid "Finding free time"
 msgstr "Mencari waktu luang"
 
-#: app/src/assistant/run/catalog.rs:1077
+#: app/src/assistant/run/catalog.rs:1082
 msgid "Listing the calendars"
 msgstr "Mendaftar kalender"
 
-#: app/src/assistant/run/catalog.rs:1085
+#: app/src/assistant/run/catalog.rs:1090
 msgid "Adding an event"
 msgstr "Menambahkan acara"
 
-#: app/src/assistant/run/catalog.rs:1104
+#: app/src/assistant/run/catalog.rs:1109
 msgid "Changing an event"
 msgstr "Mengubah acara"
 
-#: app/src/assistant/run/catalog.rs:1124
+#: app/src/assistant/run/catalog.rs:1129
 msgid "Deleting an event"
 msgstr "Menghapus acara"
 
-#: app/src/assistant/run/catalog.rs:1138
+#: app/src/assistant/run/catalog.rs:1143
 msgid "Answering an invitation"
 msgstr "Menjawab undangan"
 
-#: app/src/assistant/run/catalog.rs:1184 app/src/assistant/turn.rs:287
+#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Bekerja"
 
-#: app/src/assistant/run/mail.rs:271
+#: app/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Kirim “{subject}” ke {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:432
+#: app/src/assistant/run/mail.rs:401
 msgid "Each account's server"
 msgstr "Server setiap akun"
 
-#: app/src/assistant/run/mail.rs:435
+#: app/src/assistant/run/mail.rs:404
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -2174,72 +2170,84 @@ msgid_plural "Thought for {count} seconds"
 msgstr[0] "Berpikir selama {count} detik"
 msgstr[1] "Berpikir selama {count} detik"
 
-#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:281
+#, fuzzy
+#| msgid "Muting conversations"
+msgid "Listing conversation messages"
+msgstr "Membisukan percakapan"
+
 #: app/src/assistant/turn.rs:282
+#, fuzzy
+#| msgid "Scheduling a message"
+msgid "Reading a message"
+msgstr "Menjadwalkan pesan"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:285
 msgid "Searching the web"
 msgstr "Mencari di web"
 
-#: app/src/assistant/turn.rs:283
+#: app/src/assistant/turn.rs:286
 msgid "Reading a web page"
 msgstr "Membaca halaman web"
 
-#: app/src/assistant/turn.rs:284
+#: app/src/assistant/turn.rs:287
 msgid "Reading a skill"
 msgstr "Membaca keterampilan"
 
-#: app/src/assistant/turn.rs:285
+#: app/src/assistant/turn.rs:288
 msgid "Reading a skill's file"
 msgstr "Membaca berkas keterampilan"
 
-#: app/src/assistant/turn.rs:286
+#: app/src/assistant/turn.rs:289
 msgid "Running a command in the sandbox"
 msgstr "Menjalankan perintah dalam kotak pasir"
 
-#: app/src/assistant/turn.rs:302
+#: app/src/assistant/turn.rs:305
 msgid "Follow Up"
 msgstr "Tindak Lanjut"
 
-#: app/src/assistant/turn.rs:303
+#: app/src/assistant/turn.rs:306
 msgid "Promotions"
 msgstr "Promosi"
 
-#: app/src/assistant/turn.rs:304
+#: app/src/assistant/turn.rs:307
 msgid "Inbox"
 msgstr "Kotak Masuk"
 
-#: app/src/assistant/turn.rs:305
+#: app/src/assistant/turn.rs:308
 msgid "Sent"
 msgstr "Terkirim"
 
-#: app/src/assistant/turn.rs:306
+#: app/src/assistant/turn.rs:309
 msgid "Drafts"
 msgstr "Draf"
 
-#: app/src/assistant/turn.rs:307
+#: app/src/assistant/turn.rs:310
 msgid "Trash"
 msgstr "Sampah"
 
-#: app/src/assistant/turn.rs:308
+#: app/src/assistant/turn.rs:311
 msgid "Junk"
 msgstr "Spam"
 
-#: app/src/assistant/turn.rs:309
+#: app/src/assistant/turn.rs:312
 msgid "Flagged"
 msgstr "Berbendera"
 
-#: app/src/assistant/turn.rs:310
+#: app/src/assistant/turn.rs:313
 msgid "Updates"
 msgstr "Pembaruan"
 
-#: app/src/assistant/turn.rs:311
+#: app/src/assistant/turn.rs:314
 msgid "Social"
 msgstr "Sosial"
 
-#: app/src/assistant/turn.rs:312
+#: app/src/assistant/turn.rs:315
 msgid "Primary"
 msgstr "Utama"
 
-#: app/src/assistant/turn.rs:313
+#: app/src/assistant/turn.rs:316
 msgid "Focused"
 msgstr "Prioritas"
 
@@ -4196,8 +4204,8 @@ msgstr ""
 "menggunakan kunci Anda sendiri, dan komputer ini tidak menyimpan kunci atau "
 "sertifikat untuk {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2376
-#: app/src/ui/composer/mod.rs:2379
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:278
+#: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "Akun tersebut tidak terhubung."
 
@@ -4847,20 +4855,20 @@ msgstr "Tionghoa"
 msgid "English"
 msgstr "Inggris"
 
-#: app/src/translation.rs:965 app/src/translation.rs:981
-#: app/src/translation.rs:990
+#: app/src/translation.rs:970 app/src/translation.rs:986
+#: app/src/translation.rs:995
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Pesan dikirim ke {host} untuk dibaca oleh {model}."
 
-#: app/src/translation.rs:969
+#: app/src/translation.rs:974
 msgid "The message goes to {model} on this computer and no further."
 msgstr "Pesan dikirim ke {model} di komputer ini dan tidak ke tempat lain."
 
-#: app/src/translation.rs:974
+#: app/src/translation.rs:979
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "Pesan dikirim ke Anthropic untuk dibaca oleh {model}."
 
-#: app/src/translation.rs:978
+#: app/src/translation.rs:983
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""
@@ -4884,8 +4892,8 @@ msgstr "Tandai Semua Sudah Dibaca"
 msgid "Open Penguin Mail"
 msgstr "Buka Penguin Mail"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1681
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -5100,8 +5108,8 @@ msgstr "Salin Tautan"
 #: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
-#: app/src/ui/composer/mod.rs:2768 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/mod.rs:2176 app/src/ui/composer/mod.rs:2399
+#: app/src/ui/composer/mod.rs:2774 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5507,7 +5515,7 @@ msgstr "Pisahkan"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4960 app/src/ui/window/cards.rs:490
+#: app/src/ui/window.rs:4965 app/src/ui/window/cards.rs:490
 msgid "Close"
 msgstr "Tutup"
 
@@ -5525,8 +5533,8 @@ msgstr ""
 "pengaturan."
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
-#: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2089
+#: app/src/ui/assistant.rs:587 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2095
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "Kirim"
@@ -5558,83 +5566,73 @@ msgstr "Email Anda"
 
 #: app/src/ui/assistant.rs:487
 msgid ""
-"Some conversation text was left out because it is too long. This answer "
-"covers only the included text."
+"The assistant can read this conversation and its text or PDF attachments in "
+"parts. It cannot change mail or access other conversations."
 msgstr ""
-"Sebagian teks percakapan dihilangkan karena terlalu panjang. Jawaban ini "
-"hanya mencakup teks yang disertakan."
 
-#: app/src/ui/assistant.rs:490
-msgid ""
-"Tools are off for this conversation and its follow-up questions. Choose New "
-"Chat to use tools again."
-msgstr ""
-"Alat dinonaktifkan untuk percakapan ini dan pertanyaan lanjutannya. Pilih "
-"Obrolan Baru untuk menggunakan alat lagi."
-
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:586 app/src/ui/composer/ai.rs:112
 msgid "Stop"
 msgstr "Hentikan"
 
-#: app/src/ui/assistant.rs:609 app/src/ui/assistant.rs:610
+#: app/src/ui/assistant.rs:607 app/src/ui/assistant.rs:608
 msgid "What it did"
 msgstr "Tindakan yang dilakukan"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1424
+#: app/src/ui/assistant.rs:680 app/src/ui/invitation.rs:1424
 msgid "You"
 msgstr "Anda"
 
-#: app/src/ui/assistant.rs:742
+#: app/src/ui/assistant.rs:740
 msgid "Don't Allow"
 msgstr "Jangan Izinkan"
 
-#: app/src/ui/assistant.rs:744
+#: app/src/ui/assistant.rs:742
 msgid "Allow"
 msgstr "Izinkan"
 
-#: app/src/ui/assistant.rs:748
+#: app/src/ui/assistant.rs:746
 msgid "Always Allow"
 msgstr "Selalu Izinkan"
 
-#: app/src/ui/assistant.rs:788
+#: app/src/ui/assistant.rs:786
 msgid "Allowed"
 msgstr "Diizinkan"
 
-#: app/src/ui/assistant.rs:789
+#: app/src/ui/assistant.rs:787
 msgid "Always allowed"
 msgstr "Selalu diizinkan"
 
-#: app/src/ui/assistant.rs:790
+#: app/src/ui/assistant.rs:788
 msgid "Not allowed"
 msgstr "Tidak diizinkan"
 
-#: app/src/ui/assistant.rs:875
+#: app/src/ui/assistant.rs:873
 msgid "Ask Penguin Mail…"
 msgstr "Tanya Penguin Mail…"
 
-#: app/src/ui/assistant.rs:884
+#: app/src/ui/assistant.rs:882
 msgid "Ask Penguin Mail"
 msgstr "Tanya Penguin Mail"
 
-#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
+#: app/src/ui/assistant.rs:1096 app/src/ui/assistant.rs:1259
 msgid "Running"
 msgstr "Berjalan"
 
-#: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
+#: app/src/ui/assistant.rs:1097 app/src/ui/assistant.rs:1260
 #: app/src/ui/calendar/editor.rs:273 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "Selesai"
 
-#: app/src/ui/assistant.rs:1100 app/src/ui/assistant.rs:1263
+#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
 #: app/src/ui/security_marks.rs:49
 msgid "Failed"
 msgstr "Gagal"
 
-#: app/src/ui/assistant.rs:1169
+#: app/src/ui/assistant.rs:1167
 msgid "Result"
 msgstr "Hasil"
 
-#: app/src/ui/assistant.rs:1178
+#: app/src/ui/assistant.rs:1176
 msgid "Input"
 msgstr "Masukan"
 
@@ -5695,7 +5693,7 @@ msgid "No models found."
 msgstr "Tidak ada model ditemukan."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1767
-#: app/src/ui/composer/mod.rs:2537
+#: app/src/ui/composer/mod.rs:2543
 msgid "Remove {file}"
 msgstr "Hapus {file}"
 
@@ -5737,7 +5735,7 @@ msgid "Edit {server}"
 msgstr "Edit {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
-#: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2539 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3766
 msgid "Remove"
@@ -5781,7 +5779,7 @@ msgstr ""
 "mengakses server melalui HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3185 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3191 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Nama"
@@ -5817,7 +5815,7 @@ msgstr "Uji"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -5923,9 +5921,13 @@ msgid "Allow Tools in Summaries and Explanations"
 msgstr "Izinkan Alat dalam Ringkasan dan Penjelasan"
 
 #: app/src/ui/assistant_prefs.rs:53
+#, fuzzy
+#| msgid ""
+#| "Allow these chats to read other mail, take actions, and contact external "
+#| "services. Off by default."
 msgid ""
-"Allow these chats to read other mail, take actions, and contact external "
-"services. Off by default."
+"Allow access beyond the chosen conversation: other mail, actions, and "
+"external services. Off by default."
 msgstr ""
 "Izinkan obrolan ini membaca surel lain, melakukan tindakan, dan menghubungi "
 "layanan eksternal. Nonaktif secara bawaan."
@@ -6492,7 +6494,7 @@ msgstr "Hanya yang baru"
 msgid "New and existing"
 msgstr "Baru dan yang sudah ada"
 
-#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:658
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -6669,7 +6671,7 @@ msgstr "Tidak dapat melampirkan {file}: {reason}"
 msgid "Time zone"
 msgstr "Zona waktu"
 
-#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:472
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
@@ -7225,7 +7227,7 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "{count} acara dihapus dari kalender Anda"
 msgstr[1] "{count} acara dihapus dari kalender Anda"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1518
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7673,6 +7675,121 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Terima Sertifikat Ini"
 
+#: app/src/ui/composer/ai.rs:15
+#, fuzzy
+#| msgid "Filter Messages"
+msgid "Write a Message…"
+msgstr "Filter Pesan"
+
+#: app/src/ui/composer/ai.rs:16
+#, fuzzy
+#| msgid "Unread messages counted on the server"
+msgid "Write a message based on these notes:"
+msgstr "Pesan belum dibaca yang dihitung di server"
+
+#: app/src/ui/composer/ai.rs:20
+#, fuzzy
+#| msgid "Writing…"
+msgid "Improve Writing…"
+msgstr "Menulis…"
+
+#: app/src/ui/composer/ai.rs:21
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:25
+msgid "Correct Spelling and Grammar…"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:26
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:30
+#, fuzzy
+#| msgid "Translate"
+msgid "Translate…"
+msgstr "Terjemahkan"
+
+#: app/src/ui/composer/ai.rs:31
+msgid "Translate into the language chosen in AI preferences."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:35
+#, fuzzy
+#| msgid "Automatic Reply…"
+msgid "Suggest a Reply…"
+msgstr "Balasan Otomatis…"
+
+#: app/src/ui/composer/ai.rs:37
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
+#: app/src/ui/composer/ai.rs:81
+msgid "Write with AI"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:96
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Replies "
+"can read their conversation and text or PDF attachments."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:103
+#, fuzzy
+#| msgid "Working location"
+msgid "Writing Instructions"
+msgstr "Lokasi kerja"
+
+#: app/src/ui/composer/ai.rs:111
+#, fuzzy
+#| msgid "No Suggestions"
+msgid "Generate Suggestion"
+msgstr "Tidak Ada Saran"
+
+#: app/src/ui/composer/ai.rs:114
+#, fuzzy
+#| msgid "Go to Drafts"
+msgid "Apply to Draft"
+msgstr "Buka Draf"
+
+#: app/src/ui/composer/ai.rs:127
+msgid "Suggested Text"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:170
+msgid "The draft changed. Close this dialog and try again."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:202
+msgid "Generating suggestion…"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:252
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:256
+#, fuzzy
+#| msgid "Could not change the subscription: {reason}"
+msgid "Could not generate a suggestion: {reason}"
+msgstr "Tidak dapat mengubah langganan: {reason}"
+
+#: app/src/ui/composer/ai.rs:260
+#, fuzzy
+#| msgid "No Suggestions"
+msgid "No suggestion was applied."
+msgstr "Tidak Ada Saran"
+
+#: app/src/ui/composer/ai.rs:289
+#, fuzzy
+#| msgid "Penguin Mail {version} is available"
+msgid "The original conversation is no longer available."
+msgstr "Penguin Mail {version} tersedia"
+
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "Tidak dapat menempelkan gambar"
@@ -7697,6 +7814,10 @@ msgstr ""
 msgid "Description"
 msgstr "Deskripsi"
 
+#: app/src/ui/composer/editor.rs:763
+msgid "Select text without inline images to edit with AI."
+msgstr ""
+
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
 msgstr "{file}, pratinjau"
@@ -7713,416 +7834,416 @@ msgstr "Tidak dapat membuka {file}: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:154
+#: app/src/ui/composer/mod.rs:156
 msgid "Attach Files…"
 msgstr "Lampirkan Berkas…"
 
-#: app/src/ui/composer/mod.rs:157 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "Templat"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1140
 msgid "Preview"
 msgstr "Pratinjau"
 
-#: app/src/ui/composer/mod.rs:162
+#: app/src/ui/composer/mod.rs:164
 msgid "Sign"
 msgstr "Tandatangani"
 
-#: app/src/ui/composer/mod.rs:163
+#: app/src/ui/composer/mod.rs:165
 msgid "Encrypt"
 msgstr "Enkripsi"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:173
 msgid "Request Read Receipt"
 msgstr "Minta Konfirmasi Baca"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2059
+#: app/src/ui/composer/mod.rs:437 app/src/ui/conversation.rs:2059
 msgid "Choose a Time…"
 msgstr "Pilih Waktu…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2186
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2192
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "Kirim Nanti"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1719
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1725
 msgid "Send (Ctrl+Enter)"
 msgstr "Kirim (Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:454
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Lampirkan Berkas (Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:461
 msgid "Save as Template…"
 msgstr "Simpan sebagai Templat…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:478
 msgid "Add a recipient this computer can encrypt to."
 msgstr "Tambahkan penerima yang dapat dienkripsi oleh komputer ini."
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:523
 msgid "Recipients"
 msgstr "Penerima"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:524
 msgid "Carbon copy"
 msgstr "Salinan"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:525
 msgid "Blind carbon copy"
 msgstr "Salinan tersembunyi"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:544
 msgid "Cc/Bcc"
 msgstr "Cc/Bcc"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:545 app/src/ui/composer/mod.rs:1319
 msgid "Show Cc and Bcc"
 msgstr "Tampilkan Cc dan Bcc"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:559
 msgid "+suffix or .suffix"
 msgstr "+akhiran atau .akhiran"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:562
 msgid "Address Suffix"
 msgstr "Akhiran Alamat"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:574 app/src/ui/composer/mod.rs:579
 msgid "New Masked Address"
 msgstr "Alamat Tersamar Baru"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:596
 msgid "Masked"
 msgstr "Tersamar"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:624 app/src/ui/composer/mod.rs:625
 #: app/src/ui/rules.rs:443 app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "Dari"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:444
+#: app/src/ui/composer/mod.rs:630 app/src/ui/rules.rs:444
 msgid "To"
 msgstr "Kepada"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:634
 msgid "Cc"
 msgstr "Cc"
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:636
 msgid "Bcc"
 msgstr "Bcc"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/rules.rs:445
+#: app/src/ui/composer/mod.rs:646 app/src/ui/rules.rs:445
 #: app/src/ui/templates.rs:193 app/src/ui/thread_list/sort.rs:56
 #: app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "Subjek"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:685 app/src/ui/composer/mod.rs:689
 msgid "Show trimmed content"
 msgstr "Tampilkan konten yang dipangkas"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:710
 msgid "Formatting"
 msgstr "Pemformatan"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1478
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1484
 msgid "Forwarded Message"
 msgstr "Pesan yang Diteruskan"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1317
 msgid "Hide Cc and Bcc"
 msgstr "Sembunyikan Cc dan Bcc"
 
-#: app/src/ui/composer/mod.rs:1396
+#: app/src/ui/composer/mod.rs:1402
 msgid "Remove Quoted Text"
 msgstr "Hapus Teks Kutipan"
 
-#: app/src/ui/composer/mod.rs:1397
+#: app/src/ui/composer/mod.rs:1403
 msgid "Do Not Forward the Original"
 msgstr "Jangan Teruskan Pesan Asli"
 
-#: app/src/ui/composer/mod.rs:1507
+#: app/src/ui/composer/mod.rs:1513
 msgid "Quoted text removed"
 msgstr "Teks kutipan dihapus"
 
-#: app/src/ui/composer/mod.rs:1508
+#: app/src/ui/composer/mod.rs:1514
 msgid "Forwarded message removed"
 msgstr "Pesan yang diteruskan dihapus"
 
-#: app/src/ui/composer/mod.rs:1613
+#: app/src/ui/composer/mod.rs:1619
 msgid "Sending from {address}"
 msgstr "Mengirim dari {address}"
 
-#: app/src/ui/composer/mod.rs:1619
+#: app/src/ui/composer/mod.rs:1625
 msgid "Could not make a masked address: {reason}"
 msgstr "Tidak dapat membuat alamat tersamar: {reason}"
 
-#: app/src/ui/composer/mod.rs:1683
+#: app/src/ui/composer/mod.rs:1689
 msgid "Scheduled to send {when}"
 msgstr "Dijadwalkan dikirim {when}"
 
-#: app/src/ui/composer/mod.rs:1707 app/src/ui/composer/mod.rs:2208
+#: app/src/ui/composer/mod.rs:1713 app/src/ui/composer/mod.rs:2214
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Pilih pengirim dan masukkan akhiran alamat yang diizinkan."
 
-#: app/src/ui/composer/mod.rs:1882 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1888 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Batalkan Pengiriman"
 
-#: app/src/ui/composer/mod.rs:2081 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2087 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Mengirim…"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2139
 msgid "Attachment Missing?"
 msgstr "Lampiran Terlupa?"
 
-#: app/src/ui/composer/mod.rs:2135
+#: app/src/ui/composer/mod.rs:2141
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Pesan menyatakan “{sentence}” tetapi tidak menyertakan berkas."
 
-#: app/src/ui/composer/mod.rs:2140
+#: app/src/ui/composer/mod.rs:2146
 msgid "Add Attachment"
 msgstr "Tambahkan Lampiran"
 
-#: app/src/ui/composer/mod.rs:2141
+#: app/src/ui/composer/mod.rs:2147
 msgid "Send Anyway"
 msgstr "Tetap Kirim"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2169
 msgid "Send Without Encryption?"
 msgstr "Kirim Tanpa Enkripsi?"
 
-#: app/src/ui/composer/mod.rs:2165
+#: app/src/ui/composer/mod.rs:2171
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Pesan ini seharusnya dikirim dengan enkripsi, tetapi tidak dapat dienkripsi. "
 "{reason}"
 
-#: app/src/ui/composer/mod.rs:2171
+#: app/src/ui/composer/mod.rs:2177
 msgid "Send Readable"
 msgstr "Kirim Tanpa Enkripsi"
 
-#: app/src/ui/composer/mod.rs:2187
+#: app/src/ui/composer/mod.rs:2193
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail mengirim pada waktu ini selama aplikasi berjalan, termasuk di "
 "baki."
 
-#: app/src/ui/composer/mod.rs:2188
+#: app/src/ui/composer/mod.rs:2194
 msgid "Schedule"
 msgstr "Jadwalkan"
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2298
 msgid "Draft saved, encrypted to your own key"
 msgstr "Draf disimpan dengan enkripsi menggunakan kunci Anda sendiri"
 
-#: app/src/ui/composer/mod.rs:2294
+#: app/src/ui/composer/mod.rs:2300
 msgid "Draft saved"
 msgstr "Draf disimpan"
 
-#: app/src/ui/composer/mod.rs:2388
+#: app/src/ui/composer/mod.rs:2394
 msgid "Save as Draft?"
 msgstr "Simpan sebagai Draf?"
 
-#: app/src/ui/composer/mod.rs:2392 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2398 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Buang"
 
-#: app/src/ui/composer/mod.rs:2394
+#: app/src/ui/composer/mod.rs:2400
 msgid "Save Draft"
 msgstr "Simpan Draf"
 
-#: app/src/ui/composer/mod.rs:2436
+#: app/src/ui/composer/mod.rs:2442
 msgid "Attach Files"
 msgstr "Lampirkan Berkas"
 
-#: app/src/ui/composer/mod.rs:2475
+#: app/src/ui/composer/mod.rs:2481
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2480
+#: app/src/ui/composer/mod.rs:2486
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} lampiran"
 msgstr[1] "{count} lampiran"
 
-#: app/src/ui/composer/mod.rs:2521
+#: app/src/ui/composer/mod.rs:2527
 msgid "Open {file}"
 msgstr "Buka {file}"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2580
 msgid "Bold (Ctrl+B)"
 msgstr "Tebal (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2575
+#: app/src/ui/composer/mod.rs:2581
 msgid "Italic (Ctrl+I)"
 msgstr "Miring (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2584
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Coret (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2581
+#: app/src/ui/composer/mod.rs:2587
 msgid "Code (Ctrl+E)"
 msgstr "Kode (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2618
+#: app/src/ui/composer/mod.rs:2624
 msgid "Link (Ctrl+K)"
 msgstr "Tautan (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2634
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Daftar Berpoin (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2639
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Daftar Bernomor (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2638
+#: app/src/ui/composer/mod.rs:2644
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Kutipan (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2658
+#: app/src/ui/composer/mod.rs:2664
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Sisipkan Gambar (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2674
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: app/src/ui/composer/mod.rs:2669
+#: app/src/ui/composer/mod.rs:2675
 msgid "Heading 1"
 msgstr "Judul 1"
 
-#: app/src/ui/composer/mod.rs:2670
+#: app/src/ui/composer/mod.rs:2676
 msgid "Heading 2"
 msgstr "Judul 2"
 
-#: app/src/ui/composer/mod.rs:2671
+#: app/src/ui/composer/mod.rs:2677
 msgid "Heading 3"
 msgstr "Judul 3"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2678
 msgid "Code Block"
 msgstr "Blok Kode"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2692
 msgid "Turn Markdown into Formatting"
 msgstr "Ubah Markdown menjadi Format"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Clear Formatting"
 msgstr "Hapus Pemformatan"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2702
 msgid "Write in Markdown"
 msgstr "Tulis dalam Markdown"
 
-#: app/src/ui/composer/mod.rs:2703 app/src/ui/composer/mod.rs:2707
+#: app/src/ui/composer/mod.rs:2709 app/src/ui/composer/mod.rs:2713
 msgid "More Formatting"
 msgstr "Pemformatan Lainnya"
 
-#: app/src/ui/composer/mod.rs:2751
+#: app/src/ui/composer/mod.rs:2757
 msgid "Add a Link"
 msgstr "Tambahkan Tautan"
 
-#: app/src/ui/composer/mod.rs:2757
+#: app/src/ui/composer/mod.rs:2763
 msgid "Text"
 msgstr "Teks"
 
-#: app/src/ui/composer/mod.rs:2769
+#: app/src/ui/composer/mod.rs:2775
 msgid "Add Link"
 msgstr "Tambahkan Tautan"
 
-#: app/src/ui/composer/mod.rs:2805
+#: app/src/ui/composer/mod.rs:2811
 msgid "Markdown formatted"
 msgstr "Markdown diformat"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2930
 msgid "Pasted as rich text"
 msgstr "Ditempel sebagai teks berformat"
 
-#: app/src/ui/composer/mod.rs:2925
+#: app/src/ui/composer/mod.rs:2931
 msgid "Paste as Plain Text"
 msgstr "Tempel sebagai Teks Biasa"
 
-#: app/src/ui/composer/mod.rs:2959
+#: app/src/ui/composer/mod.rs:2965
 msgid "Editing as Markdown"
 msgstr "Mengedit sebagai Markdown"
 
-#: app/src/ui/composer/mod.rs:2995
+#: app/src/ui/composer/mod.rs:3001
 msgid "Images"
 msgstr "Gambar"
 
-#: app/src/ui/composer/mod.rs:3000
+#: app/src/ui/composer/mod.rs:3006
 msgid "Insert Image"
 msgstr "Sisipkan Gambar"
 
-#: app/src/ui/composer/mod.rs:3047
+#: app/src/ui/composer/mod.rs:3053
 msgid "Could not read the file: {reason}"
 msgstr "Tidak dapat membaca berkas: {reason}"
 
-#: app/src/ui/composer/mod.rs:3129
+#: app/src/ui/composer/mod.rs:3135
 msgid "No Templates Yet"
 msgstr "Belum Ada Templat"
 
-#: app/src/ui/composer/mod.rs:3179
+#: app/src/ui/composer/mod.rs:3185
 msgid "Save as Template"
 msgstr "Simpan sebagai Templat"
 
-#: app/src/ui/composer/mod.rs:3181
+#: app/src/ui/composer/mod.rs:3187
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Isian seperti {{first_name}} dilengkapi setiap kali Anda menggunakannya."
 
-#: app/src/ui/composer/mod.rs:3209 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3215 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Beri nama templat"
 
-#: app/src/ui/composer/mod.rs:3217
+#: app/src/ui/composer/mod.rs:3223
 msgid "Template saved"
 msgstr "Templat disimpan"
 
-#: app/src/ui/composer/mod.rs:3220
+#: app/src/ui/composer/mod.rs:3226
 msgid "Template not saved: {reason}"
 msgstr "Templat tidak disimpan: {reason}"
 
-#: app/src/ui/composer/mod.rs:3343
+#: app/src/ui/composer/mod.rs:3349
 msgid "This looks like Markdown"
 msgstr "Ini tampaknya Markdown"
 
-#: app/src/ui/composer/mod.rs:3349
+#: app/src/ui/composer/mod.rs:3355
 msgid "Format"
 msgstr "Format"
 
-#: app/src/ui/composer/mod.rs:3350
+#: app/src/ui/composer/mod.rs:3356
 msgid "Turn the Markdown into rich text"
 msgstr "Ubah Markdown menjadi teks berformat"
 
-#: app/src/ui/composer/mod.rs:3356 app/src/ui/composer/mod.rs:3360
+#: app/src/ui/composer/mod.rs:3362 app/src/ui/composer/mod.rs:3366
 msgid "Dismiss"
 msgstr "Abaikan"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3449
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Draf disimpan di komputer ini, sehingga Anda dapat menyelesaikannya nanti di "
 "sini."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3453
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Draf disimpan di {provider}, sehingga Anda dapat menyelesaikannya nanti di "
 "perangkat mana pun."
 
-#: app/src/ui/composer/mod.rs:3451
+#: app/src/ui/composer/mod.rs:3457
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -9690,7 +9811,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "Izinkan Sembunyikan Email Saya"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4269
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4274
 msgid "Add an account first"
 msgstr "Tambahkan akun terlebih dahulu"
 
@@ -12694,36 +12815,36 @@ msgstr "Menu Utama"
 msgid "Dock"
 msgstr "Dock"
 
-#: app/src/ui/window.rs:4270
+#: app/src/ui/window.rs:4275
 msgid "Add a mail account first"
 msgstr "Tambahkan akun email terlebih dahulu"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4587
+#: app/src/ui/window.rs:4592
 msgid "The calendar and contacts of {account} are connected."
 msgstr "Kalender dan kontak {account} telah terhubung."
 
-#: app/src/ui/window.rs:4703
+#: app/src/ui/window.rs:4708
 msgid "Open a message from the person first"
 msgstr "Buka pesan dari orang tersebut terlebih dahulu"
 
-#: app/src/ui/window.rs:4843
+#: app/src/ui/window.rs:4848
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail menampilkan bahasa baru setelah dimulai ulang"
 
-#: app/src/ui/window.rs:4845 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4850 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "Mulai Ulang"
 
-#: app/src/ui/window.rs:4909
+#: app/src/ui/window.rs:4914
 msgid "Show Rules"
 msgstr "Tampilkan Aturan"
 
-#: app/src/ui/window.rs:4935
+#: app/src/ui/window.rs:4940
 msgid "Messages That Will Not Download"
 msgstr "Pesan yang Tidak Dapat Diunduh"
 
-#: app/src/ui/window.rs:4937
+#: app/src/ui/window.rs:4942
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -16338,6 +16459,23 @@ msgstr "Tandai bukan spam"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Pindahkan ke {folder}"
+
+#~ msgid "This message's headers are too large to analyze."
+#~ msgstr "Header pesan ini terlalu besar untuk dianalisis."
+
+#~ msgid ""
+#~ "Some conversation text was left out because it is too long. This answer "
+#~ "covers only the included text."
+#~ msgstr ""
+#~ "Sebagian teks percakapan dihilangkan karena terlalu panjang. Jawaban ini "
+#~ "hanya mencakup teks yang disertakan."
+
+#~ msgid ""
+#~ "Tools are off for this conversation and its follow-up questions. Choose "
+#~ "New Chat to use tools again."
+#~ msgstr ""
+#~ "Alat dinonaktifkan untuk percakapan ini dan pertanyaan lanjutannya. Pilih "
+#~ "Obrolan Baru untuk menggunakan alat lagi."
 
 #~ msgid ""
 #~ "Ask supported models to think before answering. Turning this off can make "

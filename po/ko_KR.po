@@ -1132,104 +1132,100 @@ msgstr "Penguin Mail {version}은 최신 버전입니다"
 msgid "Could not reach GitHub to check for updates"
 msgstr "GitHub에 연결하여 업데이트를 확인할 수 없습니다"
 
-#: app/src/assistant/mod.rs:126
+#: app/src/assistant/mod.rs:128
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "도우미가 꺼져 있습니다. 환경설정에서 모델을 선택하세요."
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:130
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "번역 모델이 없습니다. 환경설정의 AI 페이지에서 모델을 선택하세요."
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:133
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "구독 해지 모델이 없습니다. 환경설정의 AI 페이지에서 모델을 선택하세요."
 
-#: app/src/assistant/mod.rs:134
+#: app/src/assistant/mod.rs:136
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr "예약 읽기 모델이 없습니다. 환경설정의 AI 페이지에서 모델을 선택하세요."
 
-#: app/src/assistant/mod.rs:140
+#: app/src/assistant/mod.rs:142
 msgid "Choose a model for the local server in Preferences."
 msgstr "환경설정에서 로컬 서버의 모델을 선택하세요."
 
-#: app/src/assistant/mod.rs:152
+#: app/src/assistant/mod.rs:154
 msgid "Add an Anthropic API key in Preferences."
 msgstr "환경설정에 Anthropic API 키를 추가하세요."
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+#: app/src/assistant/mod.rs:161 app/src/assistant/mod.rs:184
 msgid "Choose a model for {provider} in Preferences."
 msgstr "환경설정에서 {provider}용 모델을 선택하세요."
 
-#: app/src/assistant/mod.rs:167
+#: app/src/assistant/mod.rs:169
 msgid "Add a {provider} API key in Preferences."
 msgstr "환경설정에 {provider} API 키를 추가하세요."
 
-#: app/src/assistant/mod.rs:188
+#: app/src/assistant/mod.rs:190
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool}이(가) 설치되어 있지 않습니다. 설치하고 로그인한 다음 다시 시도하세요."
 
-#: app/src/assistant/mod.rs:202
+#: app/src/assistant/mod.rs:204
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code가 설치되어 있지 않습니다. 설치하고 로그인한 후 다시 시도하세요."
 
-#: app/src/assistant/mod.rs:278
+#: app/src/assistant/mod.rs:280
 msgid "Summarize this conversation"
 msgstr "이 대화 요약"
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:281
 msgid "Explain this conversation"
 msgstr "이 대화 설명"
 
-#: app/src/assistant/mod.rs:312
+#: app/src/assistant/reading.rs:47
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "대화가 모두 로드될 때까지 기다린 후 다시 시도하세요."
 
-#: app/src/assistant/mod.rs:337
-msgid "This message's headers are too large to analyze."
-msgstr "이 메시지의 헤더가 너무 커서 분석할 수 없습니다."
-
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/reading.rs:52
 msgid "Open a conversation first."
 msgstr "먼저 대화를 여세요."
 
-#: app/src/assistant/run.rs:1125
+#: app/src/assistant/run.rs:1150
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "대화 {count}개를 휴지통으로 이동할까요?"
 
-#: app/src/assistant/run.rs:1295
+#: app/src/assistant/run.rs:1320
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "허용 안 함을 선택하면 해당 라벨이 이미 있는 계정의 메일에만 라벨을 적용합니"
 "다."
 
-#: app/src/assistant/run.rs:1332
+#: app/src/assistant/run.rs:1357
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "{address}를 차단할까요? 앞으로 이 주소의 메일은 바로 휴지통으로 이동합니다."
 
-#: app/src/assistant/run.rs:1414 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%-m월 %-d일 %a"
 
-#: app/src/assistant/run.rs:1420
+#: app/src/assistant/run.rs:1445
 msgid " from {first} to {last}"
 msgstr ", {first}부터 {last}까지"
 
-#: app/src/assistant/run.rs:1423
+#: app/src/assistant/run.rs:1448
 msgid " until {last}"
 msgstr ", {last}까지"
 
-#: app/src/assistant/run.rs:1424
+#: app/src/assistant/run.rs:1449
 msgid " from {first}"
 msgstr ", {first}부터"
 
-#: app/src/assistant/run.rs:1430
+#: app/src/assistant/run.rs:1455
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1241,35 +1237,35 @@ msgstr ""
 "\"{subject}\"\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1441
+#: app/src/assistant/run.rs:1466
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account}의 자동 회신을 끌까요?"
 
-#: app/src/assistant/run.rs:1543
+#: app/src/assistant/run.rs:1568
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account}에 규칙을 만들까요: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1586
+#: app/src/assistant/run.rs:1611
 msgid "Delete a rule from {account}?"
 msgstr "{account}에서 규칙을 삭제할까요?"
 
-#: app/src/assistant/run.rs:1637
+#: app/src/assistant/run.rs:1662
 msgid "Load remote images from every sender?"
 msgstr "모든 발신자의 외부 이미지를 불러올까요?"
 
-#: app/src/assistant/run.rs:1638 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "외부 이미지를 불러오면 발신자가 메일을 연 시간을 알 수 있습니다."
 
-#: app/src/assistant/run.rs:1645
+#: app/src/assistant/run.rs:1670
 msgid "Change the setting {name} to {value}?"
 msgstr "{name} 설정을 {value}(으)로 변경할까요?"
 
-#: app/src/assistant/run.rs:1674
+#: app/src/assistant/run.rs:1699
 msgid "Remove your signature for {account}?"
 msgstr "{account}의 서명을 삭제할까요?"
 
-#: app/src/assistant/run.rs:1678
+#: app/src/assistant/run.rs:1703
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1279,7 +1275,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1825
+#: app/src/assistant/run.rs:1850
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1287,15 +1283,15 @@ msgstr ""
 "이메일 가리기에는 가려진 주소나 라벨이 필요하지만 {provider}에서는 이 계정에 "
 "둘 다 제공하지 않습니다."
 
-#: app/src/assistant/run.rs:1893
+#: app/src/assistant/run.rs:1918
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "{address}를 끌까요? 이 주소로 보낸 메일은 휴지통으로 이동합니다."
 
-#: app/src/assistant/run.rs:1897
+#: app/src/assistant/run.rs:1922
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "{address}를 다시 켤까요? 이 주소로 보낸 메일을 다시 받게 됩니다."
 
-#: app/src/assistant/run.rs:2006
+#: app/src/assistant/run.rs:2031
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1303,7 +1299,7 @@ msgstr ""
 "{account}에서 {sender}의 메일을 {category}(으)로 이동하고 앞으로 받을 메일도 "
 "그곳으로 보낼까요?"
 
-#: app/src/assistant/run.rs:2018
+#: app/src/assistant/run.rs:2043
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1405,283 +1401,283 @@ msgstr "메일 검색 중"
 msgid "Reading a conversation"
 msgstr "대화 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:319
+#: app/src/assistant/run/catalog.rs:323
 msgid "Organizing mail"
 msgstr "메일 정리 중"
 
-#: app/src/assistant/run/catalog.rs:334
+#: app/src/assistant/run/catalog.rs:338
 msgid "Changing labels"
 msgstr "라벨 변경 중"
 
-#: app/src/assistant/run/catalog.rs:349
+#: app/src/assistant/run/catalog.rs:353
 msgid "Setting reminders"
 msgstr "알림 설정 중"
 
-#: app/src/assistant/run/catalog.rs:363
+#: app/src/assistant/run/catalog.rs:367
 msgid "Writing a draft"
 msgstr "임시보관 메일 작성 중"
 
-#: app/src/assistant/run/catalog.rs:371
+#: app/src/assistant/run/catalog.rs:375
 msgid "Sending mail"
 msgstr "메일 보내는 중"
 
-#: app/src/assistant/run/catalog.rs:379
+#: app/src/assistant/run/catalog.rs:383
 msgid "Reading drafts"
 msgstr "임시보관 메일 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:387
+#: app/src/assistant/run/catalog.rs:391
 msgid "Changing a draft"
 msgstr "임시보관 메일 변경 중"
 
-#: app/src/assistant/run/catalog.rs:409
+#: app/src/assistant/run/catalog.rs:413
 msgid "Deleting a draft"
 msgstr "임시보관 메일 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:422
+#: app/src/assistant/run/catalog.rs:426
 msgid "Blocking a sender"
 msgstr "발신자 차단 중"
 
-#: app/src/assistant/run/catalog.rs:435
+#: app/src/assistant/run/catalog.rs:439
 msgid "Checking the automatic reply"
 msgstr "자동 회신 확인 중"
 
-#: app/src/assistant/run/catalog.rs:443
+#: app/src/assistant/run/catalog.rs:447
 msgid "Setting the automatic reply"
 msgstr "자동 회신 설정 중"
 
-#: app/src/assistant/run/catalog.rs:461
+#: app/src/assistant/run/catalog.rs:465
 msgid "Reading rules"
 msgstr "규칙 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:469
+#: app/src/assistant/run/catalog.rs:473
 msgid "Creating a rule"
 msgstr "규칙 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:493
+#: app/src/assistant/run/catalog.rs:497
 msgid "Deleting a rule"
 msgstr "규칙 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:501
+#: app/src/assistant/run/catalog.rs:505
 msgid "Creating a label"
 msgstr "라벨 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:509
+#: app/src/assistant/run/catalog.rs:513
 msgid "Renaming a label"
 msgstr "라벨 이름 변경 중"
 
-#: app/src/assistant/run/catalog.rs:523
+#: app/src/assistant/run/catalog.rs:527
 msgid "Coloring a label"
 msgstr "라벨 색 변경 중"
 
-#: app/src/assistant/run/catalog.rs:537
+#: app/src/assistant/run/catalog.rs:541
 msgid "Deleting a label"
 msgstr "라벨 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:545
+#: app/src/assistant/run/catalog.rs:549
 msgid "Reading smart mailboxes"
 msgstr "스마트 메일함 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:553
+#: app/src/assistant/run/catalog.rs:557
 msgid "Changing a smart mailbox"
 msgstr "스마트 메일함 변경 중"
 
-#: app/src/assistant/run/catalog.rs:581
+#: app/src/assistant/run/catalog.rs:585
 msgid "Deleting a smart mailbox"
 msgstr "스마트 메일함 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:589
+#: app/src/assistant/run/catalog.rs:593
 msgid "Saving a template"
 msgstr "템플릿 저장 중"
 
-#: app/src/assistant/run/catalog.rs:603
+#: app/src/assistant/run/catalog.rs:607
 msgid "Deleting a template"
 msgstr "템플릿 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:611
+#: app/src/assistant/run/catalog.rs:615
 msgid "Adding a contact"
 msgstr "연락처 추가 중"
 
-#: app/src/assistant/run/catalog.rs:627
+#: app/src/assistant/run/catalog.rs:631
 msgid "Changing a contact"
 msgstr "연락처 변경 중"
 
-#: app/src/assistant/run/catalog.rs:644
+#: app/src/assistant/run/catalog.rs:648
 msgid "Deleting a contact"
 msgstr "연락처 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:657
+#: app/src/assistant/run/catalog.rs:661
 msgid "Reading who may load images"
 msgstr "이미지 허용 발신자 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:665
+#: app/src/assistant/run/catalog.rs:669
 msgid "Allowing remote images"
 msgstr "외부 이미지 허용 중"
 
-#: app/src/assistant/run/catalog.rs:678
+#: app/src/assistant/run/catalog.rs:682
 msgid "Blocking remote images"
 msgstr "외부 이미지 차단 중"
 
-#: app/src/assistant/run/catalog.rs:686
+#: app/src/assistant/run/catalog.rs:690
 msgid "Exporting mail"
 msgstr "메일 내보내는 중"
 
-#: app/src/assistant/run/catalog.rs:700
+#: app/src/assistant/run/catalog.rs:704
 msgid "Reading settings"
 msgstr "설정 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:708
+#: app/src/assistant/run/catalog.rs:712
 msgid "Changing a setting"
 msgstr "설정 변경 중"
 
-#: app/src/assistant/run/catalog.rs:721
+#: app/src/assistant/run/catalog.rs:725
 msgid "Setting a signature"
 msgstr "서명 설정 중"
 
-#: app/src/assistant/run/catalog.rs:729
+#: app/src/assistant/run/catalog.rs:733
 msgid "Updating VIPs"
 msgstr "VIP 업데이트 중"
 
-#: app/src/assistant/run/catalog.rs:743
+#: app/src/assistant/run/catalog.rs:747
 msgid "Creating a smart mailbox"
 msgstr "스마트 메일함 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:769
+#: app/src/assistant/run/catalog.rs:773
 msgid "Sorting a sender"
 msgstr "발신자 분류 중"
 
-#: app/src/assistant/run/catalog.rs:784
+#: app/src/assistant/run/catalog.rs:788
 msgid "Dismissing a follow-up"
 msgstr "후속 조치 알림 해제 중"
 
-#: app/src/assistant/run/catalog.rs:792
+#: app/src/assistant/run/catalog.rs:796
 msgid "Reading hidden addresses"
 msgstr "가려진 주소 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:800
+#: app/src/assistant/run/catalog.rs:804
 msgid "Making a hidden address"
 msgstr "가려진 주소 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:814
+#: app/src/assistant/run/catalog.rs:818
 msgid "Changing a hidden address"
 msgstr "가려진 주소 변경 중"
 
-#: app/src/assistant/run/catalog.rs:822
+#: app/src/assistant/run/catalog.rs:826
 msgid "Opening a conversation"
 msgstr "대화 여는 중"
 
-#: app/src/assistant/run/catalog.rs:830
+#: app/src/assistant/run/catalog.rs:834
 msgid "Muting conversations"
 msgstr "대화 알림 끄는 중"
 
-#: app/src/assistant/run/catalog.rs:844
+#: app/src/assistant/run/catalog.rs:848
 msgid "Deleting mail forever"
 msgstr "메일 영구 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:852
+#: app/src/assistant/run/catalog.rs:856
 msgid "Scheduling a message"
 msgstr "메시지 발송 예약 중"
 
-#: app/src/assistant/run/catalog.rs:874
+#: app/src/assistant/run/catalog.rs:878
 msgid "Sending a waiting message"
 msgstr "대기 중인 메시지 보내는 중"
 
-#: app/src/assistant/run/catalog.rs:882
+#: app/src/assistant/run/catalog.rs:886
 msgid "Canceling a scheduled message"
 msgstr "예약 발송 취소 중"
 
-#: app/src/assistant/run/catalog.rs:890
+#: app/src/assistant/run/catalog.rs:894
 msgid "Deleting from the Outbox"
 msgstr "보낼편지함에서 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:898
+#: app/src/assistant/run/catalog.rs:902
 msgid "Changing when a message goes"
 msgstr "발송 시간 변경 중"
 
-#: app/src/assistant/run/catalog.rs:911
+#: app/src/assistant/run/catalog.rs:915
 msgid "Reading reminders"
 msgstr "알림 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:919
+#: app/src/assistant/run/catalog.rs:923
 msgid "Canceling a reminder"
 msgstr "알림 취소 중"
 
-#: app/src/assistant/run/catalog.rs:927
+#: app/src/assistant/run/catalog.rs:931
 msgid "Changing a reminder"
 msgstr "알림 변경 중"
 
-#: app/src/assistant/run/catalog.rs:940
+#: app/src/assistant/run/catalog.rs:944
 msgid "Unmuting conversations"
 msgstr "대화 알림 켜는 중"
 
-#: app/src/assistant/run/catalog.rs:948
+#: app/src/assistant/run/catalog.rs:952
 msgid "Undoing the last change"
 msgstr "마지막 변경 취소 중"
 
-#: app/src/assistant/run/catalog.rs:956
+#: app/src/assistant/run/catalog.rs:960
 msgid "Reading templates"
 msgstr "템플릿 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:964
+#: app/src/assistant/run/catalog.rs:968
 msgid "Writing from a template"
 msgstr "템플릿으로 작성 중"
 
-#: app/src/assistant/run/catalog.rs:979
+#: app/src/assistant/run/catalog.rs:983
 msgid "Finding your newsletters"
 msgstr "뉴스레터 찾는 중"
 
-#: app/src/assistant/run/catalog.rs:992
+#: app/src/assistant/run/catalog.rs:996
 msgid "Unsubscribing"
 msgstr "구독 해지 중"
 
-#: app/src/assistant/run/catalog.rs:1023
+#: app/src/assistant/run/catalog.rs:1027 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "첨부 파일 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:1037
+#: app/src/assistant/run/catalog.rs:1042
 msgid "Looking up a contact"
 msgstr "연락처 찾는 중"
 
-#: app/src/assistant/run/catalog.rs:1045
+#: app/src/assistant/run/catalog.rs:1050
 msgid "Reading the calendar"
 msgstr "캘린더 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:1059
+#: app/src/assistant/run/catalog.rs:1064
 msgid "Finding free time"
 msgstr "빈 시간 찾는 중"
 
-#: app/src/assistant/run/catalog.rs:1077
+#: app/src/assistant/run/catalog.rs:1082
 msgid "Listing the calendars"
 msgstr "캘린더 목록 불러오는 중"
 
-#: app/src/assistant/run/catalog.rs:1085
+#: app/src/assistant/run/catalog.rs:1090
 msgid "Adding an event"
 msgstr "일정 추가 중"
 
-#: app/src/assistant/run/catalog.rs:1104
+#: app/src/assistant/run/catalog.rs:1109
 msgid "Changing an event"
 msgstr "일정 변경 중"
 
-#: app/src/assistant/run/catalog.rs:1124
+#: app/src/assistant/run/catalog.rs:1129
 msgid "Deleting an event"
 msgstr "일정 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:1138
+#: app/src/assistant/run/catalog.rs:1143
 msgid "Answering an invitation"
 msgstr "초대 응답 중"
 
-#: app/src/assistant/run/catalog.rs:1184 app/src/assistant/turn.rs:287
+#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "작업 중"
 
-#: app/src/assistant/run/mail.rs:271
+#: app/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "\"{subject}\"을(를) {recipients}에게 {when}에 보낼까요?"
 
-#: app/src/assistant/run/mail.rs:432
+#: app/src/assistant/run/mail.rs:401
 msgid "Each account's server"
 msgstr "각 계정의 서버"
 
-#: app/src/assistant/run/mail.rs:435
+#: app/src/assistant/run/mail.rs:404
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -2105,72 +2101,84 @@ msgid "Thought for {count} second"
 msgid_plural "Thought for {count} seconds"
 msgstr[0] "{count}초 동안 생각함"
 
-#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:281
+#, fuzzy
+#| msgid "Muting conversations"
+msgid "Listing conversation messages"
+msgstr "대화 알림 끄는 중"
+
 #: app/src/assistant/turn.rs:282
+#, fuzzy
+#| msgid "Scheduling a message"
+msgid "Reading a message"
+msgstr "메시지 발송 예약 중"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:285
 msgid "Searching the web"
 msgstr "웹 검색 중"
 
-#: app/src/assistant/turn.rs:283
+#: app/src/assistant/turn.rs:286
 msgid "Reading a web page"
 msgstr "웹페이지 읽는 중"
 
-#: app/src/assistant/turn.rs:284
+#: app/src/assistant/turn.rs:287
 msgid "Reading a skill"
 msgstr "스킬 읽는 중"
 
-#: app/src/assistant/turn.rs:285
+#: app/src/assistant/turn.rs:288
 msgid "Reading a skill's file"
 msgstr "스킬 파일 읽는 중"
 
-#: app/src/assistant/turn.rs:286
+#: app/src/assistant/turn.rs:289
 msgid "Running a command in the sandbox"
 msgstr "샌드박스에서 명령 실행 중"
 
-#: app/src/assistant/turn.rs:302
+#: app/src/assistant/turn.rs:305
 msgid "Follow Up"
 msgstr "후속 조치"
 
-#: app/src/assistant/turn.rs:303
+#: app/src/assistant/turn.rs:306
 msgid "Promotions"
 msgstr "프로모션"
 
-#: app/src/assistant/turn.rs:304
+#: app/src/assistant/turn.rs:307
 msgid "Inbox"
 msgstr "받은편지함"
 
-#: app/src/assistant/turn.rs:305
+#: app/src/assistant/turn.rs:308
 msgid "Sent"
 msgstr "보낸편지함"
 
-#: app/src/assistant/turn.rs:306
+#: app/src/assistant/turn.rs:309
 msgid "Drafts"
 msgstr "임시보관함"
 
-#: app/src/assistant/turn.rs:307
+#: app/src/assistant/turn.rs:310
 msgid "Trash"
 msgstr "휴지통"
 
-#: app/src/assistant/turn.rs:308
+#: app/src/assistant/turn.rs:311
 msgid "Junk"
 msgstr "스팸"
 
-#: app/src/assistant/turn.rs:309
+#: app/src/assistant/turn.rs:312
 msgid "Flagged"
 msgstr "깃발 표시"
 
-#: app/src/assistant/turn.rs:310
+#: app/src/assistant/turn.rs:313
 msgid "Updates"
 msgstr "업데이트"
 
-#: app/src/assistant/turn.rs:311
+#: app/src/assistant/turn.rs:314
 msgid "Social"
 msgstr "소셜"
 
-#: app/src/assistant/turn.rs:312
+#: app/src/assistant/turn.rs:315
 msgid "Primary"
 msgstr "기본"
 
-#: app/src/assistant/turn.rs:313
+#: app/src/assistant/turn.rs:316
 msgid "Focused"
 msgstr "중요"
 
@@ -4049,8 +4057,8 @@ msgstr ""
 "임시보관 메일을 저장하지 못했습니다. 암호화된 메시지는 내 키로 암호화하여 임"
 "시보관함에 보관하지만 이 컴퓨터에는 {address}의 키나 인증서가 없습니다."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2376
-#: app/src/ui/composer/mod.rs:2379
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:278
+#: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "해당 계정이 연결되어 있지 않습니다."
 
@@ -4685,20 +4693,20 @@ msgstr "중국어"
 msgid "English"
 msgstr "영어"
 
-#: app/src/translation.rs:965 app/src/translation.rs:981
-#: app/src/translation.rs:990
+#: app/src/translation.rs:970 app/src/translation.rs:986
+#: app/src/translation.rs:995
 msgid "The message goes to {host}, for {model} to read."
 msgstr "{model}이 읽도록 메시지를 {host}에 보냅니다."
 
-#: app/src/translation.rs:969
+#: app/src/translation.rs:974
 msgid "The message goes to {model} on this computer and no further."
 msgstr "이 컴퓨터의 {model}에만 메시지를 보냅니다."
 
-#: app/src/translation.rs:974
+#: app/src/translation.rs:979
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "{model}이 읽도록 메시지를 Anthropic에 보냅니다."
 
-#: app/src/translation.rs:978
+#: app/src/translation.rs:983
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr "구독을 통해 Claude가 읽도록 메시지를 Anthropic에 보냅니다."
@@ -4720,8 +4728,8 @@ msgstr "모두 읽음으로 표시"
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail 열기"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1681
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -4936,8 +4944,8 @@ msgstr "링크 복사"
 #: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
-#: app/src/ui/composer/mod.rs:2768 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/mod.rs:2176 app/src/ui/composer/mod.rs:2399
+#: app/src/ui/composer/mod.rs:2774 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5340,7 +5348,7 @@ msgstr "분리"
 
 #: app/src/ui/assistant.rs:128 app/src/ui/contacts/photo.rs:77
 #: app/src/ui/key_import.rs:213 app/src/ui/key_import.rs:217
-#: app/src/ui/window.rs:4960 app/src/ui/window/cards.rs:490
+#: app/src/ui/window.rs:4965 app/src/ui/window/cards.rs:490
 msgid "Close"
 msgstr "닫기"
 
@@ -5357,8 +5365,8 @@ msgstr ""
 "과 설정 변경을 할 수 있습니다."
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
-#: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2089
+#: app/src/ui/assistant.rs:587 app/src/ui/calendar/scope.rs:152
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2095
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "보내기"
@@ -5390,83 +5398,73 @@ msgstr "내 메일"
 
 #: app/src/ui/assistant.rs:487
 msgid ""
-"Some conversation text was left out because it is too long. This answer "
-"covers only the included text."
+"The assistant can read this conversation and its text or PDF attachments in "
+"parts. It cannot change mail or access other conversations."
 msgstr ""
-"대화 텍스트의 일부가 너무 길어 제외되었습니다. 이 답변은 포함된 텍스트만 다룹"
-"니다."
 
-#: app/src/ui/assistant.rs:490
-msgid ""
-"Tools are off for this conversation and its follow-up questions. Choose New "
-"Chat to use tools again."
-msgstr ""
-"이 대화와 후속 질문에서는 도구가 꺼져 있습니다. 도구를 다시 사용하려면 새 채"
-"팅을 선택하세요."
-
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:586 app/src/ui/composer/ai.rs:112
 msgid "Stop"
 msgstr "중지"
 
-#: app/src/ui/assistant.rs:609 app/src/ui/assistant.rs:610
+#: app/src/ui/assistant.rs:607 app/src/ui/assistant.rs:608
 msgid "What it did"
 msgstr "수행한 작업"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1424
+#: app/src/ui/assistant.rs:680 app/src/ui/invitation.rs:1424
 msgid "You"
 msgstr "나"
 
-#: app/src/ui/assistant.rs:742
+#: app/src/ui/assistant.rs:740
 msgid "Don't Allow"
 msgstr "허용 안 함"
 
-#: app/src/ui/assistant.rs:744
+#: app/src/ui/assistant.rs:742
 msgid "Allow"
 msgstr "허용"
 
-#: app/src/ui/assistant.rs:748
+#: app/src/ui/assistant.rs:746
 msgid "Always Allow"
 msgstr "항상 허용"
 
-#: app/src/ui/assistant.rs:788
+#: app/src/ui/assistant.rs:786
 msgid "Allowed"
 msgstr "허용됨"
 
-#: app/src/ui/assistant.rs:789
+#: app/src/ui/assistant.rs:787
 msgid "Always allowed"
 msgstr "항상 허용됨"
 
-#: app/src/ui/assistant.rs:790
+#: app/src/ui/assistant.rs:788
 msgid "Not allowed"
 msgstr "허용되지 않음"
 
-#: app/src/ui/assistant.rs:875
+#: app/src/ui/assistant.rs:873
 msgid "Ask Penguin Mail…"
 msgstr "Penguin Mail에 질문…"
 
-#: app/src/ui/assistant.rs:884
+#: app/src/ui/assistant.rs:882
 msgid "Ask Penguin Mail"
 msgstr "Penguin Mail에 질문"
 
-#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
+#: app/src/ui/assistant.rs:1096 app/src/ui/assistant.rs:1259
 msgid "Running"
 msgstr "실행 중"
 
-#: app/src/ui/assistant.rs:1099 app/src/ui/assistant.rs:1262
+#: app/src/ui/assistant.rs:1097 app/src/ui/assistant.rs:1260
 #: app/src/ui/calendar/editor.rs:273 app/src/ui/hide_my_email.rs:854
 msgid "Done"
 msgstr "완료"
 
-#: app/src/ui/assistant.rs:1100 app/src/ui/assistant.rs:1263
+#: app/src/ui/assistant.rs:1098 app/src/ui/assistant.rs:1261
 #: app/src/ui/security_marks.rs:49
 msgid "Failed"
 msgstr "실패"
 
-#: app/src/ui/assistant.rs:1169
+#: app/src/ui/assistant.rs:1167
 msgid "Result"
 msgstr "결과"
 
-#: app/src/ui/assistant.rs:1178
+#: app/src/ui/assistant.rs:1176
 msgid "Input"
 msgstr "입력"
 
@@ -5524,7 +5522,7 @@ msgid "No models found."
 msgstr "모델을 찾지 못했습니다."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1767
-#: app/src/ui/composer/mod.rs:2537
+#: app/src/ui/composer/mod.rs:2543
 msgid "Remove {file}"
 msgstr "{file} 제거"
 
@@ -5564,7 +5562,7 @@ msgid "Edit {server}"
 msgstr "{server} 편집"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
-#: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2539 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3766
 msgid "Remove"
@@ -5606,7 +5604,7 @@ msgstr ""
 "NAME=value로 지정하세요. URL은 HTTP를 통해 서버에 연결합니다."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3185 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3191 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "이름"
@@ -5642,7 +5640,7 @@ msgstr "테스트"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -5746,9 +5744,13 @@ msgid "Allow Tools in Summaries and Explanations"
 msgstr "요약 및 설명에서 도구 허용"
 
 #: app/src/ui/assistant_prefs.rs:53
+#, fuzzy
+#| msgid ""
+#| "Allow these chats to read other mail, take actions, and contact external "
+#| "services. Off by default."
 msgid ""
-"Allow these chats to read other mail, take actions, and contact external "
-"services. Off by default."
+"Allow access beyond the chosen conversation: other mail, actions, and "
+"external services. Off by default."
 msgstr ""
 "이 채팅에서 다른 메일을 읽고, 작업을 수행하고, 외부 서비스에 연결하도록 허용"
 "합니다. 기본적으로 꺼져 있습니다."
@@ -6309,7 +6311,7 @@ msgstr "새 회의만"
 msgid "New and existing"
 msgstr "새 회의 및 기존 회의"
 
-#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:658
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -6484,7 +6486,7 @@ msgstr "{file}을(를) 첨부할 수 없습니다: {reason}"
 msgid "Time zone"
 msgstr "시간대"
 
-#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:472
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
@@ -7026,7 +7028,7 @@ msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "캘린더에서 일정 {count}개 제거됨"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1518
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7470,6 +7472,121 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "이 인증서 수락"
 
+#: app/src/ui/composer/ai.rs:15
+#, fuzzy
+#| msgid "Filter Messages"
+msgid "Write a Message…"
+msgstr "메시지 필터"
+
+#: app/src/ui/composer/ai.rs:16
+#, fuzzy
+#| msgid "Unread messages counted on the server"
+msgid "Write a message based on these notes:"
+msgstr "서버에서 센 읽지 않은 메시지"
+
+#: app/src/ui/composer/ai.rs:20
+#, fuzzy
+#| msgid "Writing…"
+msgid "Improve Writing…"
+msgstr "작성 중…"
+
+#: app/src/ui/composer/ai.rs:21
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:25
+msgid "Correct Spelling and Grammar…"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:26
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:30
+#, fuzzy
+#| msgid "Translate"
+msgid "Translate…"
+msgstr "번역"
+
+#: app/src/ui/composer/ai.rs:31
+msgid "Translate into the language chosen in AI preferences."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:35
+#, fuzzy
+#| msgid "Automatic Reply…"
+msgid "Suggest a Reply…"
+msgstr "자동 회신…"
+
+#: app/src/ui/composer/ai.rs:37
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
+#: app/src/ui/composer/ai.rs:81
+msgid "Write with AI"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:96
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Replies "
+"can read their conversation and text or PDF attachments."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:103
+#, fuzzy
+#| msgid "Working location"
+msgid "Writing Instructions"
+msgstr "근무 장소"
+
+#: app/src/ui/composer/ai.rs:111
+#, fuzzy
+#| msgid "No Suggestions"
+msgid "Generate Suggestion"
+msgstr "추천 단어 없음"
+
+#: app/src/ui/composer/ai.rs:114
+#, fuzzy
+#| msgid "Go to Drafts"
+msgid "Apply to Draft"
+msgstr "임시 보관함으로 이동"
+
+#: app/src/ui/composer/ai.rs:127
+msgid "Suggested Text"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:170
+msgid "The draft changed. Close this dialog and try again."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:202
+msgid "Generating suggestion…"
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:252
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr ""
+
+#: app/src/ui/composer/ai.rs:256
+#, fuzzy
+#| msgid "Could not change the subscription: {reason}"
+msgid "Could not generate a suggestion: {reason}"
+msgstr "구독을 변경할 수 없습니다: {reason}"
+
+#: app/src/ui/composer/ai.rs:260
+#, fuzzy
+#| msgid "No Suggestions"
+msgid "No suggestion was applied."
+msgstr "추천 단어 없음"
+
+#: app/src/ui/composer/ai.rs:289
+#, fuzzy
+#| msgid "Penguin Mail {version} is available"
+msgid "The original conversation is no longer available."
+msgstr "Penguin Mail {version} 사용 가능"
+
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "이미지를 붙여넣을 수 없습니다"
@@ -7494,6 +7611,10 @@ msgstr ""
 msgid "Description"
 msgstr "설명"
 
+#: app/src/ui/composer/editor.rs:763
+msgid "Select text without inline images to edit with AI."
+msgstr ""
+
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
 msgstr "{file}, 미리보기"
@@ -7510,410 +7631,410 @@ msgstr "{file}을(를) 열 수 없습니다: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:154
+#: app/src/ui/composer/mod.rs:156
 msgid "Attach Files…"
 msgstr "파일 첨부…"
 
-#: app/src/ui/composer/mod.rs:157 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "템플릿"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1140
 msgid "Preview"
 msgstr "미리 보기"
 
-#: app/src/ui/composer/mod.rs:162
+#: app/src/ui/composer/mod.rs:164
 msgid "Sign"
 msgstr "서명"
 
-#: app/src/ui/composer/mod.rs:163
+#: app/src/ui/composer/mod.rs:165
 msgid "Encrypt"
 msgstr "암호화"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:173
 msgid "Request Read Receipt"
 msgstr "수신 확인 요청"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2059
+#: app/src/ui/composer/mod.rs:437 app/src/ui/conversation.rs:2059
 msgid "Choose a Time…"
 msgstr "시간 선택…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2186
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2192
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "예약 발송"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1719
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1725
 msgid "Send (Ctrl+Enter)"
 msgstr "보내기(Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:454
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "파일 첨부(Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:461
 msgid "Save as Template…"
 msgstr "템플릿으로 저장…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:478
 msgid "Add a recipient this computer can encrypt to."
 msgstr "이 컴퓨터에서 암호화할 수 있는 받는 사람을 추가하세요."
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:523
 msgid "Recipients"
 msgstr "받는 사람"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:524
 msgid "Carbon copy"
 msgstr "참조"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:525
 msgid "Blind carbon copy"
 msgstr "숨은참조"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:544
 msgid "Cc/Bcc"
 msgstr "참조/숨은참조"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:545 app/src/ui/composer/mod.rs:1319
 msgid "Show Cc and Bcc"
 msgstr "참조 및 숨은참조 표시"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:559
 msgid "+suffix or .suffix"
 msgstr "+suffix 또는 .suffix"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:562
 msgid "Address Suffix"
 msgstr "주소 접미사"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:574 app/src/ui/composer/mod.rs:579
 msgid "New Masked Address"
 msgstr "새 가려진 주소"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:596
 msgid "Masked"
 msgstr "가려진 주소"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:624 app/src/ui/composer/mod.rs:625
 #: app/src/ui/rules.rs:443 app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "보낸 사람"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:444
+#: app/src/ui/composer/mod.rs:630 app/src/ui/rules.rs:444
 msgid "To"
 msgstr "받는 사람"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:634
 msgid "Cc"
 msgstr "참조"
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:636
 msgid "Bcc"
 msgstr "숨은참조"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/rules.rs:445
+#: app/src/ui/composer/mod.rs:646 app/src/ui/rules.rs:445
 #: app/src/ui/templates.rs:193 app/src/ui/thread_list/sort.rs:56
 #: app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "제목"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:685 app/src/ui/composer/mod.rs:689
 msgid "Show trimmed content"
 msgstr "생략한 내용 표시"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:710
 msgid "Formatting"
 msgstr "서식"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1478
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1484
 msgid "Forwarded Message"
 msgstr "전달된 메시지"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1317
 msgid "Hide Cc and Bcc"
 msgstr "참조 및 숨은참조 숨기기"
 
-#: app/src/ui/composer/mod.rs:1396
+#: app/src/ui/composer/mod.rs:1402
 msgid "Remove Quoted Text"
 msgstr "인용문 제거"
 
-#: app/src/ui/composer/mod.rs:1397
+#: app/src/ui/composer/mod.rs:1403
 msgid "Do Not Forward the Original"
 msgstr "원본 전달 안 함"
 
-#: app/src/ui/composer/mod.rs:1507
+#: app/src/ui/composer/mod.rs:1513
 msgid "Quoted text removed"
 msgstr "인용문 제거됨"
 
-#: app/src/ui/composer/mod.rs:1508
+#: app/src/ui/composer/mod.rs:1514
 msgid "Forwarded message removed"
 msgstr "전달 메시지 제거됨"
 
-#: app/src/ui/composer/mod.rs:1613
+#: app/src/ui/composer/mod.rs:1619
 msgid "Sending from {address}"
 msgstr "{address}에서 보내기"
 
-#: app/src/ui/composer/mod.rs:1619
+#: app/src/ui/composer/mod.rs:1625
 msgid "Could not make a masked address: {reason}"
 msgstr "가려진 주소를 만들 수 없습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:1683
+#: app/src/ui/composer/mod.rs:1689
 msgid "Scheduled to send {when}"
 msgstr "{when} 발송 예약됨"
 
-#: app/src/ui/composer/mod.rs:1707 app/src/ui/composer/mod.rs:2208
+#: app/src/ui/composer/mod.rs:1713 app/src/ui/composer/mod.rs:2214
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "발신자를 선택하고 허용된 주소 접미사를 입력하세요."
 
-#: app/src/ui/composer/mod.rs:1882 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1888 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "보내기 취소"
 
-#: app/src/ui/composer/mod.rs:2081 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2087 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "보내는 중…"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2139
 msgid "Attachment Missing?"
 msgstr "첨부 파일이 빠졌나요?"
 
-#: app/src/ui/composer/mod.rs:2135
+#: app/src/ui/composer/mod.rs:2141
 msgid "The message says “{sentence}” and carries no file."
 msgstr "메시지에 \"{sentence}\" 문구가 있지만 첨부 파일이 없습니다."
 
-#: app/src/ui/composer/mod.rs:2140
+#: app/src/ui/composer/mod.rs:2146
 msgid "Add Attachment"
 msgstr "첨부 파일 추가"
 
-#: app/src/ui/composer/mod.rs:2141
+#: app/src/ui/composer/mod.rs:2147
 msgid "Send Anyway"
 msgstr "그대로 보내기"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2169
 msgid "Send Without Encryption?"
 msgstr "암호화 없이 보낼까요?"
 
-#: app/src/ui/composer/mod.rs:2165
+#: app/src/ui/composer/mod.rs:2171
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "이 메시지는 암호화하여 보내도록 설정했으나 암호화할 수 없습니다. {reason}"
 
-#: app/src/ui/composer/mod.rs:2171
+#: app/src/ui/composer/mod.rs:2177
 msgid "Send Readable"
 msgstr "암호화 없이 보내기"
 
-#: app/src/ui/composer/mod.rs:2187
+#: app/src/ui/composer/mod.rs:2193
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr "트레이에 있을 때도 Penguin Mail이 실행 중이면 이 시간에 보냅니다."
 
-#: app/src/ui/composer/mod.rs:2188
+#: app/src/ui/composer/mod.rs:2194
 msgid "Schedule"
 msgstr "예약"
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2298
 msgid "Draft saved, encrypted to your own key"
 msgstr "내 키로 암호화하여 임시보관 메일 저장됨"
 
-#: app/src/ui/composer/mod.rs:2294
+#: app/src/ui/composer/mod.rs:2300
 msgid "Draft saved"
 msgstr "임시보관 메일 저장됨"
 
-#: app/src/ui/composer/mod.rs:2388
+#: app/src/ui/composer/mod.rs:2394
 msgid "Save as Draft?"
 msgstr "임시보관 메일로 저장할까요?"
 
-#: app/src/ui/composer/mod.rs:2392 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2398 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "버리기"
 
-#: app/src/ui/composer/mod.rs:2394
+#: app/src/ui/composer/mod.rs:2400
 msgid "Save Draft"
 msgstr "임시보관 메일 저장"
 
-#: app/src/ui/composer/mod.rs:2436
+#: app/src/ui/composer/mod.rs:2442
 msgid "Attach Files"
 msgstr "파일 첨부"
 
-#: app/src/ui/composer/mod.rs:2475
+#: app/src/ui/composer/mod.rs:2481
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2480
+#: app/src/ui/composer/mod.rs:2486
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "첨부 파일 {count}개"
 
-#: app/src/ui/composer/mod.rs:2521
+#: app/src/ui/composer/mod.rs:2527
 msgid "Open {file}"
 msgstr "{file} 열기"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2580
 msgid "Bold (Ctrl+B)"
 msgstr "굵게(Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2575
+#: app/src/ui/composer/mod.rs:2581
 msgid "Italic (Ctrl+I)"
 msgstr "기울임(Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2584
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "취소선(Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2581
+#: app/src/ui/composer/mod.rs:2587
 msgid "Code (Ctrl+E)"
 msgstr "코드(Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2618
+#: app/src/ui/composer/mod.rs:2624
 msgid "Link (Ctrl+K)"
 msgstr "링크(Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2634
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "글머리 기호 목록(Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2639
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "번호 목록(Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2638
+#: app/src/ui/composer/mod.rs:2644
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "인용(Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2658
+#: app/src/ui/composer/mod.rs:2664
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "이미지 삽입(Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2674
 msgid "Paragraph"
 msgstr "문단"
 
-#: app/src/ui/composer/mod.rs:2669
+#: app/src/ui/composer/mod.rs:2675
 msgid "Heading 1"
 msgstr "제목 1"
 
-#: app/src/ui/composer/mod.rs:2670
+#: app/src/ui/composer/mod.rs:2676
 msgid "Heading 2"
 msgstr "제목 2"
 
-#: app/src/ui/composer/mod.rs:2671
+#: app/src/ui/composer/mod.rs:2677
 msgid "Heading 3"
 msgstr "제목 3"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2678
 msgid "Code Block"
 msgstr "코드 블록"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2692
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown을 서식으로 변환"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Clear Formatting"
 msgstr "서식 지우기"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2702
 msgid "Write in Markdown"
 msgstr "Markdown으로 작성"
 
-#: app/src/ui/composer/mod.rs:2703 app/src/ui/composer/mod.rs:2707
+#: app/src/ui/composer/mod.rs:2709 app/src/ui/composer/mod.rs:2713
 msgid "More Formatting"
 msgstr "서식 더 보기"
 
-#: app/src/ui/composer/mod.rs:2751
+#: app/src/ui/composer/mod.rs:2757
 msgid "Add a Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:2757
+#: app/src/ui/composer/mod.rs:2763
 msgid "Text"
 msgstr "텍스트"
 
-#: app/src/ui/composer/mod.rs:2769
+#: app/src/ui/composer/mod.rs:2775
 msgid "Add Link"
 msgstr "링크 추가"
 
-#: app/src/ui/composer/mod.rs:2805
+#: app/src/ui/composer/mod.rs:2811
 msgid "Markdown formatted"
 msgstr "Markdown 서식 적용됨"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2930
 msgid "Pasted as rich text"
 msgstr "서식 있는 텍스트로 붙여넣음"
 
-#: app/src/ui/composer/mod.rs:2925
+#: app/src/ui/composer/mod.rs:2931
 msgid "Paste as Plain Text"
 msgstr "Markdown으로 편집 중"
 
-#: app/src/ui/composer/mod.rs:2959
+#: app/src/ui/composer/mod.rs:2965
 msgid "Editing as Markdown"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:2995
+#: app/src/ui/composer/mod.rs:3001
 msgid "Images"
 msgstr "이미지"
 
-#: app/src/ui/composer/mod.rs:3000
+#: app/src/ui/composer/mod.rs:3006
 msgid "Insert Image"
 msgstr "이미지 삽입"
 
-#: app/src/ui/composer/mod.rs:3047
+#: app/src/ui/composer/mod.rs:3053
 msgid "Could not read the file: {reason}"
 msgstr "파일을 읽을 수 없습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3129
+#: app/src/ui/composer/mod.rs:3135
 msgid "No Templates Yet"
 msgstr "아직 템플릿 없음"
 
-#: app/src/ui/composer/mod.rs:3179
+#: app/src/ui/composer/mod.rs:3185
 msgid "Save as Template"
 msgstr "템플릿으로 저장"
 
-#: app/src/ui/composer/mod.rs:3181
+#: app/src/ui/composer/mod.rs:3187
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} 같은 자리표시자는 사용할 때마다 채워집니다."
 
-#: app/src/ui/composer/mod.rs:3209 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3215 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "템플릿 이름을 입력하세요"
 
-#: app/src/ui/composer/mod.rs:3217
+#: app/src/ui/composer/mod.rs:3223
 msgid "Template saved"
 msgstr "템플릿 저장됨"
 
-#: app/src/ui/composer/mod.rs:3220
+#: app/src/ui/composer/mod.rs:3226
 msgid "Template not saved: {reason}"
 msgstr "템플릿을 저장하지 못했습니다: {reason}"
 
-#: app/src/ui/composer/mod.rs:3343
+#: app/src/ui/composer/mod.rs:3349
 msgid "This looks like Markdown"
 msgstr "Markdown으로 보입니다"
 
-#: app/src/ui/composer/mod.rs:3349
+#: app/src/ui/composer/mod.rs:3355
 msgid "Format"
 msgstr "서식 적용"
 
-#: app/src/ui/composer/mod.rs:3350
+#: app/src/ui/composer/mod.rs:3356
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown을 서식 있는 텍스트로 변환"
 
-#: app/src/ui/composer/mod.rs:3356 app/src/ui/composer/mod.rs:3360
+#: app/src/ui/composer/mod.rs:3362 app/src/ui/composer/mod.rs:3366
 msgid "Dismiss"
 msgstr "닫기"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3449
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "임시보관 메일은 이 컴퓨터에 보관하므로 나중에 여기서 마저 작성할 수 있습니다."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3453
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "임시보관 메일은 {provider}에 보관하므로 나중에 어떤 기기에서든 마저 작성할 "
 "수 있습니다."
 
-#: app/src/ui/composer/mod.rs:3451
+#: app/src/ui/composer/mod.rs:3457
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -9459,7 +9580,7 @@ msgstr ""
 msgid "Allow Hide My Email"
 msgstr "이메일 가리기 허용"
 
-#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4269
+#: app/src/ui/hide_my_email.rs:655 app/src/ui/window.rs:4274
 msgid "Add an account first"
 msgstr "먼저 계정을 추가하세요"
 
@@ -12381,36 +12502,36 @@ msgstr "기본 메뉴"
 msgid "Dock"
 msgstr "독"
 
-#: app/src/ui/window.rs:4270
+#: app/src/ui/window.rs:4275
 msgid "Add a mail account first"
 msgstr "먼저 메일 계정을 추가하세요"
 
 #. Translators: {account} is an email address.
-#: app/src/ui/window.rs:4587
+#: app/src/ui/window.rs:4592
 msgid "The calendar and contacts of {account} are connected."
 msgstr "{account}의 캘린더와 연락처가 연결되었습니다."
 
-#: app/src/ui/window.rs:4703
+#: app/src/ui/window.rs:4708
 msgid "Open a message from the person first"
 msgstr "먼저 해당 사람의 메시지를 여세요"
 
-#: app/src/ui/window.rs:4843
+#: app/src/ui/window.rs:4848
 msgid "Penguin Mail shows the new language after a restart"
 msgstr "Penguin Mail을 다시 시작하면 새 언어를 적용합니다"
 
-#: app/src/ui/window.rs:4845 app/src/update/mod.rs:130
+#: app/src/ui/window.rs:4850 app/src/update/mod.rs:130
 msgid "Restart"
 msgstr "다시 시작"
 
-#: app/src/ui/window.rs:4909
+#: app/src/ui/window.rs:4914
 msgid "Show Rules"
 msgstr "규칙 표시"
 
-#: app/src/ui/window.rs:4935
+#: app/src/ui/window.rs:4940
 msgid "Messages That Will Not Download"
 msgstr "다운로드할 수 없는 메시지"
 
-#: app/src/ui/window.rs:4937
+#: app/src/ui/window.rs:4942
 msgid ""
 "Penguin Mail could not download these from {address}'s server. It tries "
 "again at each check, except for a message too large to download."
@@ -15941,6 +16062,23 @@ msgstr "스팸 아님으로 표시"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "{folder}(으)로 이동"
+
+#~ msgid "This message's headers are too large to analyze."
+#~ msgstr "이 메시지의 헤더가 너무 커서 분석할 수 없습니다."
+
+#~ msgid ""
+#~ "Some conversation text was left out because it is too long. This answer "
+#~ "covers only the included text."
+#~ msgstr ""
+#~ "대화 텍스트의 일부가 너무 길어 제외되었습니다. 이 답변은 포함된 텍스트만 "
+#~ "다룹니다."
+
+#~ msgid ""
+#~ "Tools are off for this conversation and its follow-up questions. Choose "
+#~ "New Chat to use tools again."
+#~ msgstr ""
+#~ "이 대화와 후속 질문에서는 도구가 꺼져 있습니다. 도구를 다시 사용하려면 새 "
+#~ "채팅을 선택하세요."
 
 #~ msgid ""
 #~ "Ask supported models to think before answering. Turning this off can make "

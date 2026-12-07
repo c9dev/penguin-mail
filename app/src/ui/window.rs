@@ -4211,7 +4211,12 @@ impl MainWindow {
         } else {
             self.assistant_split.set_show_sidebar(true);
         }
-        match view.read(crate::assistant::analysis_context) {
+        match view.read(|thread| {
+            crate::assistant::reading::Reader::snapshot(
+                thread,
+                self.core.account(thread.account_id),
+            )
+        }) {
             Some(Ok(context)) => self.assistant.analyze(action, context),
             Some(Err(problem)) => self.toast(&problem),
             None => self.toast(&gettext("Open a conversation first.")),

@@ -111,6 +111,14 @@ impl App {
         let writing = {
             let settings = self.settings.borrow();
             Writing {
+                ai: {
+                    let app = Rc::downgrade(self);
+                    Rc::new(move || {
+                        app.upgrade()
+                            .map(|app| app.settings.borrow().ai.clone())
+                            .unwrap_or_default()
+                    })
+                },
                 identities,
                 signature: crate::compose::expand_signature(
                     settings
