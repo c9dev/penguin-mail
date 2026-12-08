@@ -5,6 +5,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+### Improved
+
+- Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
+
 ## 1.1.1 (2026-12-04)
 
 ### New

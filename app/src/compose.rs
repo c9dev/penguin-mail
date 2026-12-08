@@ -1737,13 +1737,14 @@ fn written(draft: &Draft, purpose: Purpose) -> (String, String, Vec<OutgoingAtta
     );
     let mut pictures = Vec::new();
     if purpose == Purpose::Send
-        && let Some(signature) = &draft.html_signature
-        && let Some((markdown, rich)) =
-            html_signature::marked(&draft.markdown, draft.rich.as_ref(), &signature.shown)
+        && let Some((signed, found)) = signed_html(
+            &draft.markdown,
+            draft.rich.as_ref(),
+            draft.quoted.as_deref(),
+            draft.html_signature.as_ref(),
+        )
     {
-        let (_, marked) = written_body(&markdown, rich.as_ref(), draft.quoted.as_deref(), purpose);
-        let (signature, found) = html_signature::with_inline_pictures(&signature.html);
-        html = html_signature::put(&marked, &signature);
+        html = signed;
         pictures = found;
     }
     if let Some(forwarded) = &draft.forwarded {
@@ -1753,10 +1754,54 @@ fn written(draft: &Draft, purpose: Purpose) -> (String, String, Vec<OutgoingAtta
     (text, html, pictures)
 }
 
-/// The HTML a message goes out with for these words and this folded
-/// quote, without anything forwarded. The composer's preview shows it.
-pub fn html_to_send(markdown: &str, rich: Option<&RichBody>, quoted: Option<&str>) -> String {
-    written_body(markdown, rich, quoted, Purpose::Send).1
+/// The HTML these words and this folded quote go out with when the HTML
+/// signature stands in them untouched: the signature's HTML in the place of
+/// its text, and the pictures it shows as parts to send with it. `None`
+/// when there is no such signature, or the writer changed it.
+fn signed_html(
+    markdown: &str,
+    rich: Option<&RichBody>,
+    quoted: Option<&str>,
+    signature: Option<&HtmlSignature>,
+) -> Option<(String, Vec<OutgoingAttachment>)> {
+    let signature = signature?;
+    let (markdown, rich) = html_signature::marked(markdown, rich, &signature.shown)?;
+    let (_, marked) = written_body(&markdown, rich.as_ref(), quoted, Purpose::Send);
+    let (html, pictures) = html_signature::with_inline_pictures(&signature.html);
+    Some((html_signature::put(&marked, &html), pictures))
+}
+
+/// The HTML a message goes out with for these words, this folded quote and
+/// this HTML signature, without anything forwarded. The composer's preview
+/// shows it, so it takes the path sending takes. The preview has no parts
+/// for a `cid:` address to name, so the signature's pictures come back as
+/// `data:` URIs.
+pub fn html_to_send(
+    markdown: &str,
+    rich: Option<&RichBody>,
+    quoted: Option<&str>,
+    signature: Option<&HtmlSignature>,
+) -> String {
+    match signed_html(markdown, rich, quoted, signature) {
+        Some((html, pictures)) => with_parts_as_data(html, &pictures),
+        None => written_body(markdown, rich, quoted, Purpose::Send).1,
+    }
+}
+
+/// `html` with every `cid:` address of `parts` swapped for the part's data
+/// as a `data:` URI, for a page that shows the message without its parts.
+pub fn with_parts_as_data(mut html: String, parts: &[OutgoingAttachment]) -> String {
+    for part in parts {
+        if let Some(cid) = &part.content_id {
+            let data =
+                base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &part.data[..]);
+            html = html.replace(
+                &format!("cid:{cid}"),
+                &format!("data:{};base64,{data}", part.mime_type),
+            );
+        }
+    }
+    html
 }
 
 /// [`written`] without the forwarded message.
