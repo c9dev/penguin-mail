@@ -5,6 +5,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ## Unreleased
 
+### Improved
+
+- Drop files from another app anywhere in a message you are writing to attach them, including pictures, without inserting their file addresses into the text.
+
 ## 1.1.1 (2026-12-04)
 
 ### New
