@@ -3088,6 +3088,7 @@ impl Composer {
 
     /// Dropped files, including images, become attachments.
     fn accept_files(self: &Rc<Self>) {
+        let context = glib::MainContext::ref_thread_default();
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
         // Take files before text fields can insert their addresses.
         drop.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -3096,7 +3097,8 @@ impl Composer {
             let (Some(c), Ok(list)) = (weak.upgrade(), value.get::<gdk::FileList>()) else {
                 return false;
             };
-            glib::spawn_future_local(async move {
+            // macOS ends its temporary drop context before file reads finish.
+            context.spawn_local(async move {
                 for file in list.files() {
                     c.add_file(&file, false).await;
                 }

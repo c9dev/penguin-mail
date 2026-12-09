@@ -9,6 +9,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Drop files from another app anywhere in a message you are writing to attach them, including pictures, without inserting their file addresses into the text.
 
+### Fixed
+
+- Files dropped from Finder finish attaching after the drop ends on macOS.
+
 ## 1.1.1 (2026-12-04)
 
 ### New
