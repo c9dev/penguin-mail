@@ -2675,7 +2675,7 @@ mod tests {
         let mut card = code_card(None);
         card.booking = booking(Kind::Order(order(vec![])), true);
         let html = card_html(&card, &ctx());
-        assert!(!html.contains("0 items"), "{html}");
+        assert!(!html.contains("0 items"));
         assert!(html.contains("Amazon.es"));
         let item = mailrs_domain::booking::Item {
             name: "Wooden train".into(),
