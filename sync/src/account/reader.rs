@@ -48,6 +48,7 @@ pub const SYSTEM: &str = "You read one email that may confirm, change or cancel 
     Report a booking only when this email confirms, changes or cancels it; an offer, an advert or a request to book is no booking. \
     Write times as ISO 8601 with the offset the email gives, or with none when it gives none. \
     Read relative dates against the email's date. \
+    For an order, list each item the email names with its quantity and price; give one entry per order number. \
     For a link, copy one of the Links given exactly; never write or change one. \
     For a flight, give the airline's two-letter code and the digits of the flight number apart, and the airports' three-letter codes. \
     Answer {\"bookings\":[]} when there is nothing to report.";
@@ -71,7 +72,10 @@ pub fn schema() -> Json {
     );
     for (name, what) in [
         ("reference", "Booking code, confirmation or order number"),
-        ("name", "Hotel, airline, carrier, shop or biller"),
+        (
+            "name",
+            "Hotel, airline, carrier or biller; for an order, the shop that sent the email, never a product or its brand",
+        ),
         ("address", "Hotel address"),
         ("start", "Check-in, departure, or due date of a bill"),
         ("end", "Check-out or arrival"),
@@ -91,6 +95,19 @@ pub fn schema() -> Json {
     ] {
         properties.insert(name.into(), field(what));
     }
+    properties.insert(
+        "items".into(),
+        json!({"type": "array", "items": {
+            "type": "object",
+            "properties": {
+                "name": field("What was bought"),
+                "quantity": field("How many, digits only"),
+                "price": field("Its price, digits only")
+            },
+            "required": ["name", "quantity", "price"],
+            "additionalProperties": false
+        }}),
+    );
     let required: Vec<&String> = properties.keys().collect();
     json!({
         "type": "object",
@@ -348,6 +365,26 @@ fn thing_of(item: &Json, offered: &HashSet<String>) -> Option<Thing> {
             prop(&mut props, "orderStatus", status.clone());
             prop(&mut props, "price", get("amount"));
             prop(&mut props, "priceCurrency", get("currency"));
+            for bought in item
+                .get("items")
+                .and_then(Json::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let Some(name) = string(bought, "name") else {
+                    continue;
+                };
+                let mut offer = text_prop("orderQuantity", string(bought, "quantity"));
+                if let (Some(price), Some(currency)) = (string(bought, "price"), get("currency")) {
+                    prop(&mut offer, "price", Some(price));
+                    prop(&mut offer, "priceCurrency", Some(currency));
+                }
+                offer.push((
+                    "itemOffered".into(),
+                    child("Product", text_prop("name", Some(name))),
+                ));
+                props.push(("acceptedOffer".into(), child("Offer", offer)));
+            }
             if let Some(number) = get("number") {
                 let mut parcel = text_prop("trackingNumber", Some(number));
                 prop(&mut parcel, "trackingUrl", link("track_link"));
@@ -618,6 +655,33 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn an_order_answer_keeps_its_shop_and_items() {
+        let mail = Mail {
+            from_domain: "amazon.es".into(),
+            verified: true,
+            date: 1_796_040_000_000,
+        };
+        let reply = json!({"bookings": [{
+            "kind": "order", "status": "", "reference": "171-4525429-8169160",
+            "name": "Amazon.es", "amount": "40.65", "currency": "EUR",
+            "items": [
+                {"name": "Sawyer Bikes balance bike", "quantity": "2", "price": "20.32"},
+                {"name": "", "quantity": "1", "price": ""}
+            ]
+        }]})
+        .to_string();
+        let found = bookings_of(&reply, &mail, &HashSet::new());
+        let Kind::Order(order) = &found[0].kind else {
+            panic!("{found:?}");
+        };
+        assert_eq!(order.shop, "Amazon.es");
+        assert_eq!(order.items.len(), 1, "an item with no name is dropped");
+        assert_eq!(order.items[0].name, "Sawyer Bikes balance bike");
+        assert_eq!(order.items[0].quantity, 2);
+        assert!(order.items[0].price.is_some());
     }
 
     #[test]
