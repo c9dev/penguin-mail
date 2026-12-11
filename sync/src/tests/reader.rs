@@ -476,7 +476,17 @@ fn the_flat_answer_schema_has_only_plain_string_fields() {
     let fields = schema["properties"]["bookings"]["items"]["properties"]
         .as_object()
         .unwrap();
-    assert!(fields.values().all(|f| f["type"] == "string"));
+    // No nullable types, which not every provider takes: plain strings,
+    // and the order's items as a list of objects of plain strings.
+    for (name, field) in fields {
+        if name == "items" {
+            assert_eq!(field["type"], "array");
+            let item = field["items"]["properties"].as_object().unwrap();
+            assert!(item.values().all(|f| f["type"] == "string"));
+        } else {
+            assert_eq!(field["type"], "string");
+        }
+    }
 }
 
 #[tokio::test]

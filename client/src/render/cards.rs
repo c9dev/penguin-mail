@@ -1207,7 +1207,12 @@ fn order(card: &Card, ctx: &Ctx, o: &mailrs_domain::booking::Order) -> String {
     let right = format!(
         "<div class=\"btot\"><b class=\"num\">{}</b><span>{}</span></div>",
         escape(&o.total.as_ref().map(money_cell).unwrap_or_default()),
-        escape(&plural("{count} item", "{count} items", items))
+        // A reader that found no items says nothing about them, not "0 items".
+        if items == 0 {
+            String::new()
+        } else {
+            escape(&plural("{count} item", "{count} items", items))
+        }
     );
     let mut out = head(&Head {
         glyph: "box",
@@ -2653,6 +2658,33 @@ mod tests {
             html.contains("aria-label=\"482913\""),
             "a screen reader reads the whole code"
         );
+    }
+
+    #[test]
+    fn an_order_with_no_items_read_shows_no_item_count() {
+        let order = |items| mailrs_domain::booking::Order {
+            shop: "Amazon.es".into(),
+            logo: None,
+            number: Some("171-4525429-8169160".into()),
+            placed: None,
+            total: None,
+            items,
+            more: 0,
+            parcels: vec![],
+        };
+        let mut card = code_card(None);
+        card.booking = booking(Kind::Order(order(vec![])), true);
+        let html = card_html(&card, &ctx());
+        assert!(!html.contains("0 items"));
+        assert!(html.contains("Amazon.es"));
+        let item = mailrs_domain::booking::Item {
+            name: "Wooden train".into(),
+            quantity: 1,
+            price: None,
+            image: None,
+        };
+        card.booking = booking(Kind::Order(order(vec![item])), true);
+        assert!(card_html(&card, &ctx()).contains("1 item"));
     }
 
     #[test]
