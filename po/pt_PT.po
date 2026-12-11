@@ -1874,7 +1874,7 @@ msgstr "Já existe um ficheiro com esse nome, e a exportação substitui-o."
 msgid "the message “{subject}”"
 msgstr "a mensagem “{subject}”"
 
-#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:283
+#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:282
 msgid "(no subject)"
 msgstr "(sem assunto)"
 
@@ -1949,93 +1949,93 @@ msgstr "Anular “{action}”?"
 msgid "this list"
 msgstr "esta lista"
 
-#: app/src/assistant/run/writing.rs:296
+#: app/src/assistant/run/writing.rs:295
 msgid "Signed with {standard}"
 msgstr "Assinada com {standard}"
 
-#: app/src/assistant/run/writing.rs:297
+#: app/src/assistant/run/writing.rs:296
 msgid "Encrypted with {standard}"
 msgstr "Encriptada com {standard}"
 
-#: app/src/assistant/run/writing.rs:298
+#: app/src/assistant/run/writing.rs:297
 msgid "Signed and encrypted with {standard}"
 msgstr "Assinada e encriptada com {standard}"
 
-#: app/src/assistant/run/writing.rs:310
+#: app/src/assistant/run/writing.rs:309
 msgid "Blind copy to {recipients}"
 msgstr "Cópia oculta para {recipients}"
 
-#: app/src/assistant/run/writing.rs:316
+#: app/src/assistant/run/writing.rs:315
 msgid "Forwards “{subject}” from {sender}"
 msgstr "Reencaminha “{subject}” de {sender}"
 
-#: app/src/assistant/run/writing.rs:326 app/src/assistant/run/writing.rs:1066
+#: app/src/assistant/run/writing.rs:325 app/src/assistant/run/writing.rs:1065
 msgid "Attached: {files}"
 msgstr "Em anexo: {files}"
 
-#: app/src/assistant/run/writing.rs:342
+#: app/src/assistant/run/writing.rs:341
 msgid "From this computer: {files}"
 msgstr "Deste computador: {files}"
 
-#: app/src/assistant/run/writing.rs:374
+#: app/src/assistant/run/writing.rs:373
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Pôr um ficheiro deste computador num rascunho?"
 msgstr[1] "Pôr {count} ficheiros deste computador num rascunho?"
 
-#: app/src/assistant/run/writing.rs:406
+#: app/src/assistant/run/writing.rs:405
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Enviar “{subject}” para {recipients}?"
 
-#: app/src/assistant/run/writing.rs:879
+#: app/src/assistant/run/writing.rs:878
 msgid "Change the draft “{subject}”?"
 msgstr "Alterar o rascunho “{subject}”?"
 
-#: app/src/assistant/run/writing.rs:1034
+#: app/src/assistant/run/writing.rs:1033
 msgid "nobody"
 msgstr "ninguém"
 
-#: app/src/assistant/run/writing.rs:1040
+#: app/src/assistant/run/writing.rs:1039
 msgid "To: {recipients}"
 msgstr "Para: {recipients}"
 
-#: app/src/assistant/run/writing.rs:1043
+#: app/src/assistant/run/writing.rs:1042
 msgid "Cc: {recipients}"
 msgstr "Cc: {recipients}"
 
-#: app/src/assistant/run/writing.rs:1046
+#: app/src/assistant/run/writing.rs:1045
 msgid "Bcc: {recipients}"
 msgstr "Bcc: {recipients}"
 
-#: app/src/assistant/run/writing.rs:1050
+#: app/src/assistant/run/writing.rs:1049
 msgid "Subject: {subject}"
 msgstr "Assunto: {subject}"
 
-#: app/src/assistant/run/writing.rs:1055
+#: app/src/assistant/run/writing.rs:1054
 msgid "New text in place of the old"
 msgstr "Texto novo em vez do antigo"
 
-#: app/src/assistant/run/writing.rs:1059
+#: app/src/assistant/run/writing.rs:1058
 msgid "Takes out: {files}"
 msgstr "Retira: {files}"
 
-#: app/src/assistant/run/writing.rs:1074
+#: app/src/assistant/run/writing.rs:1073
 msgid "Goes out encrypted"
 msgstr "Sai encriptada"
 
-#: app/src/assistant/run/writing.rs:1075
+#: app/src/assistant/run/writing.rs:1074
 msgid "Goes out unencrypted"
 msgstr "Sai sem encriptação"
 
-#: app/src/assistant/run/writing.rs:1079
+#: app/src/assistant/run/writing.rs:1078
 msgid "Goes out signed"
 msgstr "Sai assinada"
 
-#: app/src/assistant/run/writing.rs:1080
+#: app/src/assistant/run/writing.rs:1079
 msgid "Goes out unsigned"
 msgstr "Sai sem assinatura"
 
-#: app/src/assistant/run/writing.rs:1090
+#: app/src/assistant/run/writing.rs:1089
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Eliminar o rascunho “{subject}”? {provider} não o consegue recuperar."
 

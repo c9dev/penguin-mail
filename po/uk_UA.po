@@ -1898,7 +1898,7 @@ msgstr "Файл із такою назвою вже існує, і експор
 msgid "the message “{subject}”"
 msgstr "повідомлення «{subject}»"
 
-#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:283
+#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:282
 msgid "(no subject)"
 msgstr "(без теми)"
 
@@ -1984,94 +1984,94 @@ msgstr "Скасувати «{action}»?"
 msgid "this list"
 msgstr "цей список"
 
-#: app/src/assistant/run/writing.rs:296
+#: app/src/assistant/run/writing.rs:295
 msgid "Signed with {standard}"
 msgstr "Підписано за допомогою {standard}"
 
-#: app/src/assistant/run/writing.rs:297
+#: app/src/assistant/run/writing.rs:296
 msgid "Encrypted with {standard}"
 msgstr "Зашифровано за допомогою {standard}"
 
-#: app/src/assistant/run/writing.rs:298
+#: app/src/assistant/run/writing.rs:297
 msgid "Signed and encrypted with {standard}"
 msgstr "Підписано й зашифровано за допомогою {standard}"
 
-#: app/src/assistant/run/writing.rs:310
+#: app/src/assistant/run/writing.rs:309
 msgid "Blind copy to {recipients}"
 msgstr "Прихована копія: {recipients}"
 
-#: app/src/assistant/run/writing.rs:316
+#: app/src/assistant/run/writing.rs:315
 msgid "Forwards “{subject}” from {sender}"
 msgstr "Пересилає «{subject}» від {sender}"
 
-#: app/src/assistant/run/writing.rs:326 app/src/assistant/run/writing.rs:1066
+#: app/src/assistant/run/writing.rs:325 app/src/assistant/run/writing.rs:1065
 msgid "Attached: {files}"
 msgstr "Вкладено: {files}"
 
-#: app/src/assistant/run/writing.rs:342
+#: app/src/assistant/run/writing.rs:341
 msgid "From this computer: {files}"
 msgstr "З цього комп'ютера: {files}"
 
-#: app/src/assistant/run/writing.rs:374
+#: app/src/assistant/run/writing.rs:373
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Додати {count} файл із цього комп'ютера до чернетки?"
 msgstr[1] "Додати {count} файли з цього комп'ютера до чернетки?"
 msgstr[2] "Додати {count} файлів із цього комп'ютера до чернетки?"
 
-#: app/src/assistant/run/writing.rs:406
+#: app/src/assistant/run/writing.rs:405
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Надіслати «{subject}» до {recipients}?"
 
-#: app/src/assistant/run/writing.rs:879
+#: app/src/assistant/run/writing.rs:878
 msgid "Change the draft “{subject}”?"
 msgstr "Змінити чернетку «{subject}»?"
 
-#: app/src/assistant/run/writing.rs:1034
+#: app/src/assistant/run/writing.rs:1033
 msgid "nobody"
 msgstr "немає"
 
-#: app/src/assistant/run/writing.rs:1040
+#: app/src/assistant/run/writing.rs:1039
 msgid "To: {recipients}"
 msgstr "Кому: {recipients}"
 
-#: app/src/assistant/run/writing.rs:1043
+#: app/src/assistant/run/writing.rs:1042
 msgid "Cc: {recipients}"
 msgstr "Копія: {recipients}"
 
-#: app/src/assistant/run/writing.rs:1046
+#: app/src/assistant/run/writing.rs:1045
 msgid "Bcc: {recipients}"
 msgstr "Прихована копія: {recipients}"
 
-#: app/src/assistant/run/writing.rs:1050
+#: app/src/assistant/run/writing.rs:1049
 msgid "Subject: {subject}"
 msgstr "Тема: {subject}"
 
-#: app/src/assistant/run/writing.rs:1055
+#: app/src/assistant/run/writing.rs:1054
 msgid "New text in place of the old"
 msgstr "Новий текст замість старого"
 
-#: app/src/assistant/run/writing.rs:1059
+#: app/src/assistant/run/writing.rs:1058
 msgid "Takes out: {files}"
 msgstr "Прибирає: {files}"
 
-#: app/src/assistant/run/writing.rs:1074
+#: app/src/assistant/run/writing.rs:1073
 msgid "Goes out encrypted"
 msgstr "Надсилається зашифрованим"
 
-#: app/src/assistant/run/writing.rs:1075
+#: app/src/assistant/run/writing.rs:1074
 msgid "Goes out unencrypted"
 msgstr "Надсилається незашифрованим"
 
-#: app/src/assistant/run/writing.rs:1079
+#: app/src/assistant/run/writing.rs:1078
 msgid "Goes out signed"
 msgstr "Надсилається підписаним"
 
-#: app/src/assistant/run/writing.rs:1080
+#: app/src/assistant/run/writing.rs:1079
 msgid "Goes out unsigned"
 msgstr "Надсилається без підпису"
 
-#: app/src/assistant/run/writing.rs:1090
+#: app/src/assistant/run/writing.rs:1089
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr "Вилучити чернетку «{subject}»? {provider} не зможе її відновити."
 
