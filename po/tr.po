@@ -2356,7 +2356,7 @@ msgstr "Eşitlemenin sürmesi için sunucunun sertifikasını inceleyin"
 msgid "{address} needs you to review its server’s certificate."
 msgstr "{address} hesabı, sunucusunun sertifikasını incelemenizi bekliyor."
 
-#: app/src/compose.rs:679 app/src/compose.rs:3665
+#: app/src/compose.rs:679 app/src/compose.rs:3710
 msgid "Add at least one recipient."
 msgstr "En az bir alıcı ekleyin."
 
@@ -2364,7 +2364,7 @@ msgstr "En az bir alıcı ekleyin."
 msgid "“{address}” is not an email address."
 msgstr "“{address}” bir e-posta adresi değil."
 
-#: app/src/compose.rs:914 app/src/compose.rs:3671
+#: app/src/compose.rs:914 app/src/compose.rs:3716
 msgid "Choose a time in the future"
 msgstr "Gelecekte bir zaman seçin"
 
@@ -2675,11 +2675,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: bilinmeyen seçenek {option}"
 
-#: app/src/main.rs:605
+#: app/src/main.rs:600
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail Başlatılamadı"
 
-#: app/src/main.rs:610 app/src/ui/about.rs:192
+#: app/src/main.rs:605 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Sorun Bildir"
 
@@ -4177,7 +4177,7 @@ msgstr ""
 "sertifika yok."
 
 #: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:308
-#: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
+#: app/src/ui/composer/mod.rs:2386 app/src/ui/composer/mod.rs:2389
 msgid "That account is not connected."
 msgstr "Bu hesap bağlı değil."
 
@@ -4856,7 +4856,7 @@ msgid "Open Penguin Mail"
 msgstr "Penguin Mail'i Aç"
 
 #: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
-#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1681
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1685
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -5070,9 +5070,9 @@ msgstr "Bağlantıyı Kopyala"
 #: app/src/ui/add_account.rs:4621 app/src/ui/assistant_mcp_prefs.rs:366
 #: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
-#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2176 app/src/ui/composer/mod.rs:2399
-#: app/src/ui/composer/mod.rs:2774 app/src/ui/composer/mod.rs:3196
+#: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
+#: app/src/ui/composer/mod.rs:2180 app/src/ui/composer/mod.rs:2403
+#: app/src/ui/composer/mod.rs:2778 app/src/ui/composer/mod.rs:3188
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5498,7 +5498,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2095
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2099
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "Gönder"
@@ -5666,7 +5666,7 @@ msgid "No models found."
 msgstr "Model bulunamadı."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1767
-#: app/src/ui/composer/mod.rs:2543
+#: app/src/ui/composer/mod.rs:2547
 msgid "Remove {file}"
 msgstr "{file} dosyasını kaldır"
 
@@ -5707,7 +5707,7 @@ msgid "Edit {server}"
 msgstr "{server} düzenle"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
-#: app/src/ui/composer/mod.rs:2539 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2543 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3766
 msgid "Remove"
@@ -5751,7 +5751,7 @@ msgstr ""
 "erişir."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3191 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3183 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Ad"
@@ -5787,7 +5787,7 @@ msgstr "Sına"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3196
+#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3188
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -7190,7 +7190,7 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Takviminizden {count} etkinlik kaldırıldı"
 msgstr[1] "Takviminizden {count} etkinlik kaldırıldı"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1518
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1522
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7740,15 +7740,15 @@ msgstr "Özgün konuşma artık kullanılamıyor."
 msgid "Could not paste the image"
 msgstr "Resim yapıştırılamadı"
 
-#: app/src/ui/composer/editor.rs:302
+#: app/src/ui/composer/editor.rs:301
 msgid "Describe Picture…"
 msgstr "Resmi Açıkla…"
 
-#: app/src/ui/composer/editor.rs:333
+#: app/src/ui/composer/editor.rs:332
 msgid "Describe Picture"
 msgstr "Resmi Açıkla"
 
-#: app/src/ui/composer/editor.rs:335
+#: app/src/ui/composer/editor.rs:334
 msgid ""
 "Screen readers read these words in place of the picture, and they show where "
 "the picture does not load."
@@ -7756,15 +7756,15 @@ msgstr ""
 "Ekran okuyucular resim yerine bu sözcükleri okur. Resim yüklenemediğinde de "
 "bu metin gösterilir."
 
-#: app/src/ui/composer/editor.rs:339 app/src/ui/composer/editor.rs:343
+#: app/src/ui/composer/editor.rs:338 app/src/ui/composer/editor.rs:342
 msgid "Description"
 msgstr "Açıklama"
 
-#: app/src/ui/composer/editor.rs:757
+#: app/src/ui/composer/editor.rs:756
 msgid "The signature has changed. Select the text you want AI to edit."
 msgstr "İmza değişti. Yapay zekanın düzenlemesini istediğiniz metni seçin."
 
-#: app/src/ui/composer/editor.rs:768
+#: app/src/ui/composer/editor.rs:767
 msgid "Select text without inline images to edit with AI."
 msgstr ""
 "Yapay zeka ile düzenlemek için satır içi görüntü içermeyen metin seçin."
@@ -7813,12 +7813,12 @@ msgstr "Okundu Bildirimi İste"
 msgid "Choose a Time…"
 msgstr "Zaman Seç…"
 
-#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2192
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2196
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "Daha Sonra Gönder"
 
-#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1725
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1729
 msgid "Send (Ctrl+Enter)"
 msgstr "Gönder (Ctrl+Enter)"
 
@@ -7901,7 +7901,7 @@ msgstr "Kırpılmış içeriği göster"
 msgid "Formatting"
 msgstr "Biçimlendirme"
 
-#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1484
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1488
 msgid "Forwarded Message"
 msgstr "Yönlendirilen İleti"
 
@@ -7909,287 +7909,287 @@ msgstr "Yönlendirilen İleti"
 msgid "Hide Cc and Bcc"
 msgstr "Bilgi ve Gizli'yi Gizle"
 
-#: app/src/ui/composer/mod.rs:1402
+#: app/src/ui/composer/mod.rs:1406
 msgid "Remove Quoted Text"
 msgstr "Alıntılanan Metni Kaldır"
 
-#: app/src/ui/composer/mod.rs:1403
+#: app/src/ui/composer/mod.rs:1407
 msgid "Do Not Forward the Original"
 msgstr "Özgün İletiyi Yönlendirme"
 
-#: app/src/ui/composer/mod.rs:1513
+#: app/src/ui/composer/mod.rs:1517
 msgid "Quoted text removed"
 msgstr "Alıntılanan metin kaldırıldı"
 
-#: app/src/ui/composer/mod.rs:1514
+#: app/src/ui/composer/mod.rs:1518
 msgid "Forwarded message removed"
 msgstr "Yönlendirilen ileti kaldırıldı"
 
-#: app/src/ui/composer/mod.rs:1619
+#: app/src/ui/composer/mod.rs:1623
 msgid "Sending from {address}"
 msgstr "Gönderen: {address}"
 
-#: app/src/ui/composer/mod.rs:1625
+#: app/src/ui/composer/mod.rs:1629
 msgid "Could not make a masked address: {reason}"
 msgstr "Maskeli adres oluşturulamadı: {reason}"
 
-#: app/src/ui/composer/mod.rs:1689
+#: app/src/ui/composer/mod.rs:1693
 msgid "Scheduled to send {when}"
 msgstr "Gönderim zamanı: {when}"
 
-#: app/src/ui/composer/mod.rs:1713 app/src/ui/composer/mod.rs:2214
+#: app/src/ui/composer/mod.rs:1717 app/src/ui/composer/mod.rs:2218
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Bir gönderen seçip izin verilen bir adres soneki girin."
 
-#: app/src/ui/composer/mod.rs:1888 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1892 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Göndermeyi İptal Et"
 
-#: app/src/ui/composer/mod.rs:2087 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2091 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Gönderiliyor…"
 
-#: app/src/ui/composer/mod.rs:2139
+#: app/src/ui/composer/mod.rs:2143
 msgid "Attachment Missing?"
 msgstr "Ek Eksik mi?"
 
-#: app/src/ui/composer/mod.rs:2141
+#: app/src/ui/composer/mod.rs:2145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "İleti “{sentence}” diyor ancak dosya içermiyor."
 
-#: app/src/ui/composer/mod.rs:2146
+#: app/src/ui/composer/mod.rs:2150
 msgid "Add Attachment"
 msgstr "Ek Ekle"
 
-#: app/src/ui/composer/mod.rs:2147
+#: app/src/ui/composer/mod.rs:2151
 msgid "Send Anyway"
 msgstr "Yine de Gönder"
 
-#: app/src/ui/composer/mod.rs:2169
+#: app/src/ui/composer/mod.rs:2173
 msgid "Send Without Encryption?"
 msgstr "Şifrelemeden Gönderilsin mi?"
 
-#: app/src/ui/composer/mod.rs:2171
+#: app/src/ui/composer/mod.rs:2175
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Bu iletinin şifreli gönderilmesi istendi ancak şifrelenemiyor. {reason}"
 
-#: app/src/ui/composer/mod.rs:2177
+#: app/src/ui/composer/mod.rs:2181
 msgid "Send Readable"
 msgstr "Okunabilir Gönder"
 
-#: app/src/ui/composer/mod.rs:2193
+#: app/src/ui/composer/mod.rs:2197
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail, sistem tepsisinde olsa bile çalışırken bu saatte gönderir."
 
-#: app/src/ui/composer/mod.rs:2194
+#: app/src/ui/composer/mod.rs:2198
 msgid "Schedule"
 msgstr "Zamanla"
 
-#: app/src/ui/composer/mod.rs:2298
+#: app/src/ui/composer/mod.rs:2302
 msgid "Draft saved, encrypted to your own key"
 msgstr "Taslak, kendi anahtarınızla şifrelenerek kaydedildi"
 
-#: app/src/ui/composer/mod.rs:2300
+#: app/src/ui/composer/mod.rs:2304
 msgid "Draft saved"
 msgstr "Taslak kaydedildi"
 
-#: app/src/ui/composer/mod.rs:2394
+#: app/src/ui/composer/mod.rs:2398
 msgid "Save as Draft?"
 msgstr "Taslak Olarak Kaydedilsin mi?"
 
-#: app/src/ui/composer/mod.rs:2398 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2402 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Vazgeç"
 
-#: app/src/ui/composer/mod.rs:2400
+#: app/src/ui/composer/mod.rs:2404
 msgid "Save Draft"
 msgstr "Taslağı Kaydet"
 
-#: app/src/ui/composer/mod.rs:2442
+#: app/src/ui/composer/mod.rs:2446
 msgid "Attach Files"
 msgstr "Dosya Ekle"
 
-#: app/src/ui/composer/mod.rs:2481
+#: app/src/ui/composer/mod.rs:2485
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2486
+#: app/src/ui/composer/mod.rs:2490
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} ek"
 msgstr[1] "{count} ek"
 
-#: app/src/ui/composer/mod.rs:2527
+#: app/src/ui/composer/mod.rs:2531
 msgid "Open {file}"
 msgstr "{file} Dosyasını Aç"
 
-#: app/src/ui/composer/mod.rs:2580
+#: app/src/ui/composer/mod.rs:2584
 msgid "Bold (Ctrl+B)"
 msgstr "Kalın (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2581
+#: app/src/ui/composer/mod.rs:2585
 msgid "Italic (Ctrl+I)"
 msgstr "İtalik (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2584
+#: app/src/ui/composer/mod.rs:2588
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Üstü Çizili (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2587
+#: app/src/ui/composer/mod.rs:2591
 msgid "Code (Ctrl+E)"
 msgstr "Kod (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2624
+#: app/src/ui/composer/mod.rs:2628
 msgid "Link (Ctrl+K)"
 msgstr "Bağlantı (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2634
+#: app/src/ui/composer/mod.rs:2638
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Madde İşaretli Liste (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2639
+#: app/src/ui/composer/mod.rs:2643
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Numaralı Liste (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2644
+#: app/src/ui/composer/mod.rs:2648
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Alıntı (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2664
+#: app/src/ui/composer/mod.rs:2668
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Resim Ekle (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2678
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: app/src/ui/composer/mod.rs:2675
+#: app/src/ui/composer/mod.rs:2679
 msgid "Heading 1"
 msgstr "Başlık 1"
 
-#: app/src/ui/composer/mod.rs:2676
+#: app/src/ui/composer/mod.rs:2680
 msgid "Heading 2"
 msgstr "Başlık 2"
 
-#: app/src/ui/composer/mod.rs:2677
+#: app/src/ui/composer/mod.rs:2681
 msgid "Heading 3"
 msgstr "Başlık 3"
 
-#: app/src/ui/composer/mod.rs:2678
+#: app/src/ui/composer/mod.rs:2682
 msgid "Code Block"
 msgstr "Kod Bloğu"
 
-#: app/src/ui/composer/mod.rs:2692
+#: app/src/ui/composer/mod.rs:2696
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown'ı Biçimlendirmeye Dönüştür"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2700
 msgid "Clear Formatting"
 msgstr "Biçimlendirmeyi Temizle"
 
-#: app/src/ui/composer/mod.rs:2702
+#: app/src/ui/composer/mod.rs:2706
 msgid "Write in Markdown"
 msgstr "Markdown ile Yaz"
 
-#: app/src/ui/composer/mod.rs:2709 app/src/ui/composer/mod.rs:2713
+#: app/src/ui/composer/mod.rs:2713 app/src/ui/composer/mod.rs:2717
 msgid "More Formatting"
 msgstr "Diğer Biçimlendirmeler"
 
-#: app/src/ui/composer/mod.rs:2757
+#: app/src/ui/composer/mod.rs:2761
 msgid "Add a Link"
 msgstr "Bağlantı Ekle"
 
-#: app/src/ui/composer/mod.rs:2763
+#: app/src/ui/composer/mod.rs:2767
 msgid "Text"
 msgstr "Metin"
 
-#: app/src/ui/composer/mod.rs:2775
+#: app/src/ui/composer/mod.rs:2779
 msgid "Add Link"
 msgstr "Bağlantı Ekle"
 
-#: app/src/ui/composer/mod.rs:2811
+#: app/src/ui/composer/mod.rs:2815
 msgid "Markdown formatted"
 msgstr "Markdown biçimlendirildi"
 
-#: app/src/ui/composer/mod.rs:2930
+#: app/src/ui/composer/mod.rs:2934
 msgid "Pasted as rich text"
 msgstr "Zengin metin olarak yapıştırıldı"
 
-#: app/src/ui/composer/mod.rs:2931
+#: app/src/ui/composer/mod.rs:2935
 msgid "Paste as Plain Text"
 msgstr "Düz Metin Olarak Yapıştır"
 
-#: app/src/ui/composer/mod.rs:2965
+#: app/src/ui/composer/mod.rs:2969
 msgid "Editing as Markdown"
 msgstr "Markdown olarak düzenleniyor"
 
-#: app/src/ui/composer/mod.rs:3001
+#: app/src/ui/composer/mod.rs:3005
 msgid "Images"
 msgstr "Resimler"
 
-#: app/src/ui/composer/mod.rs:3006
+#: app/src/ui/composer/mod.rs:3010
 msgid "Insert Image"
 msgstr "Resim Ekle"
 
-#: app/src/ui/composer/mod.rs:3053
+#: app/src/ui/composer/mod.rs:3057
 msgid "Could not read the file: {reason}"
 msgstr "Dosya okunamadı: {reason}"
 
-#: app/src/ui/composer/mod.rs:3135
+#: app/src/ui/composer/mod.rs:3127
 msgid "No Templates Yet"
 msgstr "Henüz Şablon Yok"
 
-#: app/src/ui/composer/mod.rs:3185
+#: app/src/ui/composer/mod.rs:3177
 msgid "Save as Template"
 msgstr "Şablon Olarak Kaydet"
 
-#: app/src/ui/composer/mod.rs:3187
+#: app/src/ui/composer/mod.rs:3179
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} gibi yer tutucular her kullanımda doldurulur."
 
-#: app/src/ui/composer/mod.rs:3215 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3207 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Şablona bir ad verin"
 
-#: app/src/ui/composer/mod.rs:3223
+#: app/src/ui/composer/mod.rs:3215
 msgid "Template saved"
 msgstr "Şablon kaydedildi"
 
-#: app/src/ui/composer/mod.rs:3226
+#: app/src/ui/composer/mod.rs:3218
 msgid "Template not saved: {reason}"
 msgstr "Şablon kaydedilmedi: {reason}"
 
-#: app/src/ui/composer/mod.rs:3349
+#: app/src/ui/composer/mod.rs:3341
 msgid "This looks like Markdown"
 msgstr "Bu metin Markdown gibi görünüyor"
 
-#: app/src/ui/composer/mod.rs:3355
+#: app/src/ui/composer/mod.rs:3347
 msgid "Format"
 msgstr "Biçimlendir"
 
-#: app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3348
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown'ı zengin metne dönüştür"
 
-#: app/src/ui/composer/mod.rs:3362 app/src/ui/composer/mod.rs:3366
+#: app/src/ui/composer/mod.rs:3354 app/src/ui/composer/mod.rs:3358
 msgid "Dismiss"
 msgstr "Kapat"
 
-#: app/src/ui/composer/mod.rs:3449
+#: app/src/ui/composer/mod.rs:3441
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "Taslak bu bilgisayarda tutulur. Daha sonra burada tamamlayabilirsiniz."
 
-#: app/src/ui/composer/mod.rs:3453
+#: app/src/ui/composer/mod.rs:3445
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Taslak {provider} üzerinde tutulur. Daha sonra herhangi bir cihazda "
 "tamamlayabilirsiniz."
 
-#: app/src/ui/composer/mod.rs:3457
+#: app/src/ui/composer/mod.rs:3449
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
