@@ -690,6 +690,59 @@ mod tests {
         }
     }
 
+    /// What the composer's preview shows for `draft`.
+    fn previewed(draft: &super::super::Draft) -> String {
+        super::super::html_to_send(
+            &draft.markdown,
+            draft.rich.as_ref(),
+            draft.quoted.as_deref(),
+            draft.html_signature.as_ref(),
+        )
+    }
+
+    /// The HTML `draft` goes out with, its parts shown as `data:` URIs.
+    fn sent_html(draft: &super::super::Draft) -> String {
+        let (_, html, parts) = super::super::written(draft, super::super::Purpose::Send);
+        super::super::with_parts_as_data(html, &parts)
+    }
+
+    #[test]
+    fn the_preview_shows_the_html_signature_that_goes_out() {
+        let logo = base64::engine::general_purpose::STANDARD.encode(b"logo");
+        for rich in [true, false] {
+            for quoted in [None, Some("> Can we meet on Friday?".to_string())] {
+                let mut draft = draft_with("Hello Ann", rich);
+                draft.quoted = quoted.clone();
+                let preview = previewed(&draft);
+                assert_eq!(preview, sent_html(&draft), "rich {rich}, quoted {quoted:?}");
+                assert!(preview.contains("#e30613"), "{preview}");
+                assert!(preview.contains("Hello Ann"), "{preview}");
+                assert!(!preview.contains(MARK), "{preview}");
+                // The preview has no parts, so the logo shows from its data.
+                assert!(!preview.contains("cid:"), "{preview}");
+                assert!(
+                    preview.contains(&format!("data:image/png;base64,{logo}")),
+                    "{preview}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_preview_shows_a_changed_signature_as_the_writer_left_it() {
+        for rich in [true, false] {
+            let mut draft = draft_with("Hello Ann", rich);
+            draft.markdown = draft.markdown.replace("Project Manager", "Boss");
+            if rich {
+                draft.rich = Some(RichBody::from_markdown(&draft.markdown));
+            }
+            let preview = previewed(&draft);
+            assert_eq!(preview, sent_html(&draft));
+            assert!(!preview.contains("#e30613"), "{preview}");
+            assert!(preview.contains("Boss"), "{preview}");
+        }
+    }
+
     #[test]
     fn a_draft_kept_in_drafts_keeps_the_text() {
         let draft = draft_with("Hello Ann", true);
