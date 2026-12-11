@@ -935,7 +935,9 @@ impl ThreadRun {
                 return;
             }
             let target = wanted.target();
-            if marked.is_empty() {
+            // The whole-thread mark covers messages whose body failed, so use
+            // it only when every unread message is on screen.
+            if marked.is_empty() && visible.len() == unread.len() {
                 effects.mark_read(target.clone());
                 marked.extend(unread);
                 return;

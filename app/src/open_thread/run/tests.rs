@@ -337,6 +337,21 @@ async fn an_immediate_mark_leaves_a_message_unread_when_its_body_fails() {
 }
 
 #[tokio::test]
+async fn an_immediate_mark_skips_the_unread_message_whose_body_failed() {
+    let window = FakeWindow::new();
+    window.with(|screen| {
+        screen.delay = Some(0);
+        let thread = vec![meta("m1", true), meta("m2", true)];
+        if let Some(stored) = screen.stored.get_mut(THREAD) {
+            stored.messages = thread.clone();
+        }
+        screen.messages = thread;
+    });
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.0.borrow().marked, [target(Some("m1"))]);
+}
+
+#[tokio::test]
 async fn an_immediate_mark_reaches_unread_mail_the_server_adds_to_the_page() {
     let window = FakeWindow::new();
     window.with(|screen| {
