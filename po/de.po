@@ -7343,7 +7343,7 @@ msgstr "Ganztägige Termine"
 msgid "All-day"
 msgstr "Ganztägig"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3265
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1551
 #: app/src/ui/preferences.rs:1739
 msgid "%a"
@@ -7390,7 +7390,7 @@ msgstr "Fokuszeit"
 msgid "Out of Office"
 msgstr "Abwesenheit"
 
-#: app/src/ui/calendar/mod.rs:2959
+#: app/src/ui/calendar/mod.rs:2957
 msgid "Could not save the event: {reason}"
 msgstr "Der Termin konnte nicht gespeichert werden: {reason}"
 

@@ -7247,7 +7247,7 @@ msgstr "Eventi di tutto il giorno"
 msgid "All-day"
 msgstr "Tutto il giorno"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3265
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1551
 #: app/src/ui/preferences.rs:1739
 msgid "%a"
@@ -7294,7 +7294,7 @@ msgstr "Tempo di concentrazione"
 msgid "Out of Office"
 msgstr "Fuori sede"
 
-#: app/src/ui/calendar/mod.rs:2959
+#: app/src/ui/calendar/mod.rs:2957
 msgid "Could not save the event: {reason}"
 msgstr "Impossibile salvare l'evento: {reason}"
 

@@ -7273,7 +7273,7 @@ msgstr "События на весь день"
 msgid "All-day"
 msgstr "Весь день"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3265
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1551
 #: app/src/ui/preferences.rs:1739
 msgid "%a"
@@ -7321,7 +7321,7 @@ msgstr "Время для концентрации"
 msgid "Out of Office"
 msgstr "Не в офисе"
 
-#: app/src/ui/calendar/mod.rs:2959
+#: app/src/ui/calendar/mod.rs:2957
 msgid "Could not save the event: {reason}"
 msgstr "Не удалось сохранить событие: {reason}"
 

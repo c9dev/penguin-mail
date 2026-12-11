@@ -7076,7 +7076,7 @@ msgstr "終日の予定"
 msgid "All-day"
 msgstr "終日"
 
-#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3265
+#: app/src/ui/calendar/mod.rs:1862 app/src/ui/calendar/mod.rs:3263
 #: app/src/ui/calendar/sidebar.rs:357 app/src/ui/preferences.rs:1551
 #: app/src/ui/preferences.rs:1739
 msgid "%a"
@@ -7122,7 +7122,7 @@ msgstr "集中時間"
 msgid "Out of Office"
 msgstr "不在"
 
-#: app/src/ui/calendar/mod.rs:2959
+#: app/src/ui/calendar/mod.rs:2957
 msgid "Could not save the event: {reason}"
 msgstr "予定を保存できませんでした: {reason}"
 
