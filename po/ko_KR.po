@@ -1048,11 +1048,11 @@ msgstr "{provider}에는 브라우저에서 로그인합니다"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "계속을 선택하면 브라우저에서 {provider} 로그인 페이지가 열립니다."
 
-#: app/src/app.rs:544
+#: app/src/app.rs:546
 msgid "Could not mark all mail as read: {reason}"
 msgstr "모든 메일을 읽음으로 표시할 수 없습니다: {reason}"
 
-#: app/src/app.rs:591
+#: app/src/app.rs:593
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -2359,37 +2359,37 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr "메일 저장소를 업데이트할 수 없어 기존 저장소를 유지했습니다."
 
-#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
-#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1400
-#: app/src/core.rs:1455 app/src/core.rs:1554 app/src/core.rs:1810
+#: app/src/core.rs:1063 app/src/core.rs:1136 app/src/core.rs:1212
+#: app/src/core.rs:1341 app/src/core.rs:1355 app/src/core.rs:1408
+#: app/src/core.rs:1463 app/src/core.rs:1562 app/src/core.rs:1818
 msgid "Demo mode cannot add real accounts."
 msgstr "데모 모드에서는 실제 계정을 추가할 수 없습니다."
 
-#: app/src/core.rs:1073 app/src/core.rs:1834 app/src/core.rs:1875
-#: app/src/core.rs:2150
+#: app/src/core.rs:1081 app/src/core.rs:1842 app/src/core.rs:1883
+#: app/src/core.rs:2158
 msgid "Canceled."
 msgstr "취소했습니다."
 
-#: app/src/core.rs:1729 app/src/core.rs:1755
+#: app/src/core.rs:1737 app/src/core.rs:1763
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "이 계정에는 캘린더나 연락처 서버에서 사용할 수 있는 비밀번호가 저장되어 있지 "
 "않습니다."
 
-#: app/src/core.rs:1879
+#: app/src/core.rs:1887
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr "로그인 계정을 제거하기 전에 이 계정의 공유 사서함을 제거하세요."
 
-#: app/src/core.rs:2076 app/src/core.rs:2176
+#: app/src/core.rs:2084 app/src/core.rs:2184
 msgid "The demo cannot switch accounts."
 msgstr "데모에서는 계정을 전환할 수 없습니다."
 
-#: app/src/core.rs:2130
+#: app/src/core.rs:2138
 msgid "The demo cannot connect a calendar."
 msgstr "데모에서는 캘린더를 연결할 수 없습니다."
 
-#: app/src/core.rs:2196
+#: app/src/core.rs:2204
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "5분 동안 브라우저를 기다린 후 중단했습니다."
 
@@ -15265,83 +15265,83 @@ msgstr "{account}의 메일을 불러올 수 없습니다: {reason}"
 msgid "Change the filters or load more messages if available."
 msgstr "필터를 바꾸거나, 메시지가 더 있으면 불러오세요."
 
-#: sync/src/mailbox.rs:1117
+#: sync/src/mailbox.rs:1211
 msgid "This smart mailbox has no conditions"
 msgstr "이 스마트 메일함에는 조건이 없습니다"
 
-#: sync/src/mailbox.rs:1729
+#: sync/src/mailbox.rs:1819
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "{account}의 결과는 이 컴퓨터의 메일만 검색합니다"
 
-#: sync/src/mailbox.rs:1937
+#: sync/src/mailbox.rs:2027
 msgid "Returns {when}"
 msgstr "{when}에 다시 표시"
 
-#: sync/src/mailbox.rs:1980 sync/src/mailbox.rs:2083
+#: sync/src/mailbox.rs:2070 sync/src/mailbox.rs:2173
 msgid "No recipients"
 msgstr "수신자 없음"
 
-#: sync/src/mailbox.rs:1983 sync/src/mailbox.rs:2086 sync/src/mailbox.rs:2221
+#: sync/src/mailbox.rs:2073 sync/src/mailbox.rs:2176 sync/src/mailbox.rs:2311
 msgid "To {recipients}"
 msgstr "받는 사람 {recipients}"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2116
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "읽지 않음 {count}개 · {category}"
 
-#: sync/src/mailbox.rs:2031
+#: sync/src/mailbox.rs:2121
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "읽지 않음 {count}개"
 
-#: sync/src/mailbox.rs:2038
+#: sync/src/mailbox.rs:2128
 msgid "Sent yesterday, no reply yet"
 msgstr "어제 보냄, 아직 답장 없음"
 
-#: sync/src/mailbox.rs:2040
+#: sync/src/mailbox.rs:2130
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "{days}일 전에 보냄, 아직 답장 없음"
 
-#: sync/src/mailbox.rs:2124
+#: sync/src/mailbox.rs:2214
 msgid "The server has not sent this message yet."
 msgstr "서버가 아직 이 메시지를 보내지 않았습니다."
 
-#: sync/src/mailbox.rs:2125
+#: sync/src/mailbox.rs:2215
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr "Penguin Mail이 서버의 메시지 수신 여부를 확인하지 못했습니다."
 
-#: sync/src/mailbox.rs:2135
+#: sync/src/mailbox.rs:2225
 msgid "Sends {when}."
 msgstr "{when}에 보냅니다."
 
-#: sync/src/mailbox.rs:2136
+#: sync/src/mailbox.rs:2226
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Penguin Mail을 닫아도 서버가 전송합니다."
 
-#: sync/src/mailbox.rs:2138
+#: sync/src/mailbox.rs:2228
 msgid "Sends {when}"
 msgstr "{when}에 보냄"
 
-#: sync/src/mailbox.rs:2145
+#: sync/src/mailbox.rs:2235
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 "보낸편지함을 확인하세요. Penguin Mail이 전송 여부를 확인하지 못했습니다."
 
-#: sync/src/mailbox.rs:2148
+#: sync/src/mailbox.rs:2238
 msgid "Canceled in another app."
 msgstr "다른 앱에서 취소했습니다."
 
-#: sync/src/mailbox.rs:2150
+#: sync/src/mailbox.rs:2240
 msgid "Not sent"
 msgstr "보내지 않음"
 
-#: sync/src/mailbox.rs:2157
+#: sync/src/mailbox.rs:2247
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. {when}에 다시 시도"
 
-#: sync/src/mailbox.rs:2164
+#: sync/src/mailbox.rs:2254
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail이 재시도를 중지했습니다"
 

@@ -1105,11 +1105,11 @@ msgstr "{provider} использует вход через браузер"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Кнопка «Продолжить» откроет страницу входа {provider} в браузере."
 
-#: app/src/app.rs:544
+#: app/src/app.rs:546
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Не удалось отметить всю почту как прочитанную: {reason}"
 
-#: app/src/app.rs:591
+#: app/src/app.rs:593
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -2487,39 +2487,39 @@ msgstr ""
 "Penguin Mail не удалось обновить хранилище почты, поэтому оно осталось "
 "прежним."
 
-#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
-#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1400
-#: app/src/core.rs:1455 app/src/core.rs:1554 app/src/core.rs:1810
+#: app/src/core.rs:1063 app/src/core.rs:1136 app/src/core.rs:1212
+#: app/src/core.rs:1341 app/src/core.rs:1355 app/src/core.rs:1408
+#: app/src/core.rs:1463 app/src/core.rs:1562 app/src/core.rs:1818
 msgid "Demo mode cannot add real accounts."
 msgstr "В демо-режиме нельзя добавлять настоящие учётные записи."
 
-#: app/src/core.rs:1073 app/src/core.rs:1834 app/src/core.rs:1875
-#: app/src/core.rs:2150
+#: app/src/core.rs:1081 app/src/core.rs:1842 app/src/core.rs:1883
+#: app/src/core.rs:2158
 msgid "Canceled."
 msgstr "Отменено."
 
-#: app/src/core.rs:1729 app/src/core.rs:1755
+#: app/src/core.rs:1737 app/src/core.rs:1763
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "В этой учётной записи нет пароля, который принял бы сервер календарей или "
 "контактов."
 
-#: app/src/core.rs:1879
+#: app/src/core.rs:1887
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Удалите общие почтовые ящики этой учётной записи, прежде чем удалять учётную "
 "запись для входа."
 
-#: app/src/core.rs:2076 app/src/core.rs:2176
+#: app/src/core.rs:2084 app/src/core.rs:2184
 msgid "The demo cannot switch accounts."
 msgstr "В демо-режиме нельзя переключать учётные записи."
 
-#: app/src/core.rs:2130
+#: app/src/core.rs:2138
 msgid "The demo cannot connect a calendar."
 msgstr "В демонстрационном режиме нельзя подключить календарь."
 
-#: app/src/core.rs:2196
+#: app/src/core.rs:2204
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Ожидание браузера прекращено через пять минут."
 
@@ -15832,90 +15832,90 @@ msgstr "Не удалось загрузить почту для {account}: {rea
 msgid "Change the filters or load more messages if available."
 msgstr "Измените фильтры или загрузите ещё сообщения, если они есть."
 
-#: sync/src/mailbox.rs:1117
+#: sync/src/mailbox.rs:1211
 msgid "This smart mailbox has no conditions"
 msgstr "У этого умного ящика нет условий"
 
-#: sync/src/mailbox.rs:1729
+#: sync/src/mailbox.rs:1819
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr "Результаты для {account} берутся только из почты на этом компьютере"
 
-#: sync/src/mailbox.rs:1937
+#: sync/src/mailbox.rs:2027
 msgid "Returns {when}"
 msgstr "Вернётся {when}"
 
-#: sync/src/mailbox.rs:1980 sync/src/mailbox.rs:2083
+#: sync/src/mailbox.rs:2070 sync/src/mailbox.rs:2173
 msgid "No recipients"
 msgstr "Нет получателей"
 
-#: sync/src/mailbox.rs:1983 sync/src/mailbox.rs:2086 sync/src/mailbox.rs:2221
+#: sync/src/mailbox.rs:2073 sync/src/mailbox.rs:2176 sync/src/mailbox.rs:2311
 msgid "To {recipients}"
 msgstr "Кому: {recipients}"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2116
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} непрочитанное · {category}"
 msgstr[1] "{count} непрочитанных · {category}"
 msgstr[2] "{count} непрочитанных · {category}"
 
-#: sync/src/mailbox.rs:2031
+#: sync/src/mailbox.rs:2121
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} непрочитанное"
 msgstr[1] "{count} непрочитанных"
 msgstr[2] "{count} непрочитанных"
 
-#: sync/src/mailbox.rs:2038
+#: sync/src/mailbox.rs:2128
 msgid "Sent yesterday, no reply yet"
 msgstr "Отправлено вчера, ответа пока нет"
 
-#: sync/src/mailbox.rs:2040
+#: sync/src/mailbox.rs:2130
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Отправлено {days} день назад, ответа пока нет"
 msgstr[1] "Отправлено {days} дня назад, ответа пока нет"
 msgstr[2] "Отправлено {days} дней назад, ответа пока нет"
 
-#: sync/src/mailbox.rs:2124
+#: sync/src/mailbox.rs:2214
 msgid "The server has not sent this message yet."
 msgstr "Сервер ещё не отправил это сообщение."
 
-#: sync/src/mailbox.rs:2125
+#: sync/src/mailbox.rs:2215
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr ""
 "Penguin Mail не получил подтверждения, что сервер принял это сообщение."
 
-#: sync/src/mailbox.rs:2135
+#: sync/src/mailbox.rs:2225
 msgid "Sends {when}."
 msgstr "Отправка {when}."
 
-#: sync/src/mailbox.rs:2136
+#: sync/src/mailbox.rs:2226
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Сервер отправит его, даже если Penguin Mail закрыт."
 
-#: sync/src/mailbox.rs:2138
+#: sync/src/mailbox.rs:2228
 msgid "Sends {when}"
 msgstr "Отправка {when}"
 
-#: sync/src/mailbox.rs:2145
+#: sync/src/mailbox.rs:2235
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 "Проверьте папку «Отправленные». Penguin Mail не удалось подтвердить отправку."
 
-#: sync/src/mailbox.rs:2148
+#: sync/src/mailbox.rs:2238
 msgid "Canceled in another app."
 msgstr "Отменено в другом приложении."
 
-#: sync/src/mailbox.rs:2150
+#: sync/src/mailbox.rs:2240
 msgid "Not sent"
 msgstr "Не отправлено"
 
-#: sync/src/mailbox.rs:2157
+#: sync/src/mailbox.rs:2247
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Следующая попытка {when}"
 
-#: sync/src/mailbox.rs:2164
+#: sync/src/mailbox.rs:2254
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail прекратил попытки"
 

@@ -1096,11 +1096,11 @@ msgstr "{provider} usa il browser per l'accesso"
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr "Continua apre la pagina di accesso di {provider} nel browser."
 
-#: app/src/app.rs:544
+#: app/src/app.rs:546
 msgid "Could not mark all mail as read: {reason}"
 msgstr "Impossibile segnare tutta la posta come letta: {reason}"
 
-#: app/src/app.rs:591
+#: app/src/app.rs:593
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -2455,39 +2455,39 @@ msgstr ""
 "Penguin Mail non ha potuto aggiornare l'archivio della posta e ha conservato "
 "quello precedente."
 
-#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
-#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1400
-#: app/src/core.rs:1455 app/src/core.rs:1554 app/src/core.rs:1810
+#: app/src/core.rs:1063 app/src/core.rs:1136 app/src/core.rs:1212
+#: app/src/core.rs:1341 app/src/core.rs:1355 app/src/core.rs:1408
+#: app/src/core.rs:1463 app/src/core.rs:1562 app/src/core.rs:1818
 msgid "Demo mode cannot add real accounts."
 msgstr "La modalità demo non può aggiungere account reali."
 
-#: app/src/core.rs:1073 app/src/core.rs:1834 app/src/core.rs:1875
-#: app/src/core.rs:2150
+#: app/src/core.rs:1081 app/src/core.rs:1842 app/src/core.rs:1883
+#: app/src/core.rs:2158
 msgid "Canceled."
 msgstr "Annullato."
 
-#: app/src/core.rs:1729 app/src/core.rs:1755
+#: app/src/core.rs:1737 app/src/core.rs:1763
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 "Questo account non conserva una password accettata da un server di calendari "
 "o contatti."
 
-#: app/src/core.rs:1879
+#: app/src/core.rs:1887
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 "Rimuovi le caselle condivise di questo account prima di rimuovere l'account "
 "usato per accedere."
 
-#: app/src/core.rs:2076 app/src/core.rs:2176
+#: app/src/core.rs:2084 app/src/core.rs:2184
 msgid "The demo cannot switch accounts."
 msgstr "La demo non può cambiare account."
 
-#: app/src/core.rs:2130
+#: app/src/core.rs:2138
 msgid "The demo cannot connect a calendar."
 msgstr "La demo non può collegare un calendario."
 
-#: app/src/core.rs:2196
+#: app/src/core.rs:2204
 msgid "Gave up waiting for the browser after five minutes."
 msgstr "Attesa del browser interrotta dopo cinque minuti."
 
@@ -15714,89 +15714,89 @@ msgstr "Impossibile caricare la posta di {account}: {reason}"
 msgid "Change the filters or load more messages if available."
 msgstr "Cambia i filtri o carica altri messaggi, se ce ne sono."
 
-#: sync/src/mailbox.rs:1117
+#: sync/src/mailbox.rs:1211
 msgid "This smart mailbox has no conditions"
 msgstr "Questa casella smart non ha condizioni"
 
-#: sync/src/mailbox.rs:1729
+#: sync/src/mailbox.rs:1819
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr ""
 "I risultati di {account} provengono solo dalla posta su questo computer"
 
-#: sync/src/mailbox.rs:1937
+#: sync/src/mailbox.rs:2027
 msgid "Returns {when}"
 msgstr "Ritorna {when}"
 
-#: sync/src/mailbox.rs:1980 sync/src/mailbox.rs:2083
+#: sync/src/mailbox.rs:2070 sync/src/mailbox.rs:2173
 msgid "No recipients"
 msgstr "Nessun destinatario"
 
-#: sync/src/mailbox.rs:1983 sync/src/mailbox.rs:2086 sync/src/mailbox.rs:2221
+#: sync/src/mailbox.rs:2073 sync/src/mailbox.rs:2176 sync/src/mailbox.rs:2311
 msgid "To {recipients}"
 msgstr "A {recipients}"
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2116
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] "{count} da leggere · {category}"
 msgstr[1] "{count} da leggere · {category}"
 
-#: sync/src/mailbox.rs:2031
+#: sync/src/mailbox.rs:2121
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] "{count} da leggere"
 msgstr[1] "{count} da leggere"
 
-#: sync/src/mailbox.rs:2038
+#: sync/src/mailbox.rs:2128
 msgid "Sent yesterday, no reply yet"
 msgstr "Inviato ieri, nessuna risposta ancora"
 
-#: sync/src/mailbox.rs:2040
+#: sync/src/mailbox.rs:2130
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] "Inviato {days} giorno fa, nessuna risposta ancora"
 msgstr[1] "Inviato {days} giorni fa, nessuna risposta ancora"
 
-#: sync/src/mailbox.rs:2124
+#: sync/src/mailbox.rs:2214
 msgid "The server has not sent this message yet."
 msgstr "Il server non ha ancora inviato questo messaggio."
 
-#: sync/src/mailbox.rs:2125
+#: sync/src/mailbox.rs:2215
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr ""
 "Penguin Mail non ha confermato che il server abbia accettato questo "
 "messaggio."
 
-#: sync/src/mailbox.rs:2135
+#: sync/src/mailbox.rs:2225
 msgid "Sends {when}."
 msgstr "Invio {when}."
 
-#: sync/src/mailbox.rs:2136
+#: sync/src/mailbox.rs:2226
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr "Il server lo invia anche se Penguin Mail è chiuso."
 
-#: sync/src/mailbox.rs:2138
+#: sync/src/mailbox.rs:2228
 msgid "Sends {when}"
 msgstr "Invio {when}"
 
-#: sync/src/mailbox.rs:2145
+#: sync/src/mailbox.rs:2235
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 "Controlla Posta inviata. Penguin Mail non ha potuto confermare l'invio."
 
-#: sync/src/mailbox.rs:2148
+#: sync/src/mailbox.rs:2238
 msgid "Canceled in another app."
 msgstr "Annullato in un'altra app."
 
-#: sync/src/mailbox.rs:2150
+#: sync/src/mailbox.rs:2240
 msgid "Not sent"
 msgstr "Non inviato"
 
-#: sync/src/mailbox.rs:2157
+#: sync/src/mailbox.rs:2247
 msgid "{problem}. Trying again {when}"
 msgstr "{problem}. Nuovo tentativo {when}"
 
-#: sync/src/mailbox.rs:2164
+#: sync/src/mailbox.rs:2254
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr "{problem}. Penguin Mail ha smesso di riprovare"
 

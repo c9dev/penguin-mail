@@ -971,11 +971,11 @@ msgstr ""
 msgid "Continue opens {provider}'s sign-in page in your browser."
 msgstr ""
 
-#: app/src/app.rs:544
+#: app/src/app.rs:546
 msgid "Could not mark all mail as read: {reason}"
 msgstr ""
 
-#: app/src/app.rs:591
+#: app/src/app.rs:593
 msgid ""
 "Your preferences could not be read, so Penguin Mail started from the "
 "defaults. The old file is kept as {file}."
@@ -2234,35 +2234,35 @@ msgstr ""
 msgid "Penguin Mail could not update its mail store, and kept the old one."
 msgstr ""
 
-#: app/src/core.rs:1055 app/src/core.rs:1128 app/src/core.rs:1204
-#: app/src/core.rs:1333 app/src/core.rs:1347 app/src/core.rs:1400
-#: app/src/core.rs:1455 app/src/core.rs:1554 app/src/core.rs:1810
+#: app/src/core.rs:1063 app/src/core.rs:1136 app/src/core.rs:1212
+#: app/src/core.rs:1341 app/src/core.rs:1355 app/src/core.rs:1408
+#: app/src/core.rs:1463 app/src/core.rs:1562 app/src/core.rs:1818
 msgid "Demo mode cannot add real accounts."
 msgstr ""
 
-#: app/src/core.rs:1073 app/src/core.rs:1834 app/src/core.rs:1875
-#: app/src/core.rs:2150
+#: app/src/core.rs:1081 app/src/core.rs:1842 app/src/core.rs:1883
+#: app/src/core.rs:2158
 msgid "Canceled."
 msgstr ""
 
-#: app/src/core.rs:1729 app/src/core.rs:1755
+#: app/src/core.rs:1737 app/src/core.rs:1763
 msgid "This account keeps no password a calendar or contacts server takes."
 msgstr ""
 
-#: app/src/core.rs:1879
+#: app/src/core.rs:1887
 msgid ""
 "Remove this account's shared mailboxes before removing its sign-in account."
 msgstr ""
 
-#: app/src/core.rs:2076 app/src/core.rs:2176
+#: app/src/core.rs:2084 app/src/core.rs:2184
 msgid "The demo cannot switch accounts."
 msgstr ""
 
-#: app/src/core.rs:2130
+#: app/src/core.rs:2138
 msgid "The demo cannot connect a calendar."
 msgstr ""
 
-#: app/src/core.rs:2196
+#: app/src/core.rs:2204
 msgid "Gave up waiting for the browser after five minutes."
 msgstr ""
 
