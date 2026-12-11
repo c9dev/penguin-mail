@@ -123,6 +123,32 @@ async fn a_draft_saved_twice_keeps_one_copy_under_a_new_id() {
 }
 
 #[tokio::test]
+async fn a_replaced_draft_leaves_the_store_with_the_save() {
+    let h = fastmail().await;
+    h.bootstrap_all().await;
+    let first = h
+        .sync
+        .save_draft(letter("me@example.com", ""), None, None)
+        .await
+        .unwrap();
+    h.look().await;
+    assert!(h.stored(&first.draft_id).await, "the look stores it");
+
+    let second = h
+        .sync
+        .save_draft(
+            letter("me@example.com", ""),
+            None,
+            Some(first.draft_id.clone()),
+        )
+        .await
+        .unwrap();
+
+    assert_ne!(first.draft_id, second.draft_id);
+    assert!(!h.stored(&first.draft_id).await);
+}
+
+#[tokio::test]
 async fn an_unchanged_draft_saved_again_keeps_its_one_copy() {
     let h = over(FakeJmap::new().keeping_one_copy()).await;
     let first = h

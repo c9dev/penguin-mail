@@ -58,6 +58,31 @@ async fn a_saved_draft_shows_its_own_words_in_the_fake() {
     assert_eq!(snippet, "Here are the maps.");
 }
 
+/// Autosave gives a Gmail draft a new message each time. The old message
+/// leaves the store with the save, not at the next history pass.
+#[tokio::test]
+async fn saving_a_gmail_draft_again_takes_its_old_message_out_of_the_store() {
+    let h = harness().await;
+    let first = h
+        .sync
+        .save_draft(b"draft one".to_vec(), None, None)
+        .await
+        .unwrap();
+    store_draft_message(&h, &first.message_id).await;
+    let second = h
+        .sync
+        .save_draft(b"draft two".to_vec(), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+    assert_ne!(first.message_id, second.message_id);
+    let (account_id, wanted) = (h.account_id, vec![first.message_id.clone()]);
+    let left =
+        h.db.read(move |c| messages::existing_ids(c, account_id, &wanted))
+            .await
+            .unwrap();
+    assert!(left.is_empty(), "the replaced message stays: {left:?}");
+}
+
 #[tokio::test]
 async fn sending_a_saved_draft_deletes_the_draft() {
     let h = harness().await;

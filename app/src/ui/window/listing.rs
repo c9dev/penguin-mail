@@ -98,6 +98,13 @@ pub(super) trait Lists {
         view: View,
         held: Loaded,
     ) -> Answer<'_, anyhow::Result<Listing>>;
+    /// The first page already in the store, without contacting the server.
+    fn cached_page(
+        &self,
+        mailbox: Mailbox,
+        scope: Scope,
+        view: View,
+    ) -> Answer<'_, anyhow::Result<Listing>>;
     /// The stored mail that matches a search.
     fn stored_search(
         &self,
@@ -577,19 +584,60 @@ impl ListingRun {
             let spinner = waiting == Waiting::Spinner;
             return self.search_first_page(ticket, query.clone(), *account_id, spinner);
         }
-        if self.lists.is_remote(&mailbox, &self.pane.scope()) && waiting == Waiting::Spinner {
-            self.pane.loading();
-        }
         let (scope, view) = self.asks(&mailbox);
+        let remote = self.lists.is_remote(&mailbox, &scope);
+        let show_cache = waiting == Waiting::Spinner && remote;
         let this = Rc::clone(self);
         self.lists.spawn(Box::pin(async move {
             if !this.state.borrow_mut().screen.feed().current(ticket) {
                 return;
             }
-            let loaded = this
+            let mut cached = None;
+            if show_cache {
+                let found = this
+                    .lists
+                    .cached_page(mailbox.clone(), scope.clone(), view.clone())
+                    .await;
+                if !this.state.borrow_mut().screen.feed().current(ticket) {
+                    return;
+                }
+                match found {
+                    Ok(page) if !page.rows.is_empty() => {
+                        this.put_rows(ticket, page.clone());
+                        cached = Some(page);
+                    }
+                    Ok(_) => this.pane.loading(),
+                    Err(err) => {
+                        tracing::warn!(error = %err, "could not list the stored folder");
+                        this.pane.loading();
+                    }
+                }
+            }
+            // Only the server's first page starts the paging cursor.
+            let mut loaded = this
                 .lists
-                .list(mailbox, scope, view, Loaded::nothing())
+                .list(
+                    mailbox.clone(),
+                    scope.clone(),
+                    view.clone(),
+                    Loaded::nothing(),
+                )
                 .await;
+            if let Ok(listing) = &mut loaded
+                && remote
+                && listing.rows.is_empty()
+                && !listing.more
+                && !listing.notices.is_empty()
+            {
+                // A failed remote query may return notices with no rows.
+                // Retain a cached page even when this was a reload.
+                if !show_cache && this.state.borrow_mut().screen.feed().current(ticket) {
+                    cached = this.lists.cached_page(mailbox, scope, view).await.ok();
+                }
+                if let Some(page) = cached {
+                    listing.rows = page.rows;
+                }
+            }
             this.land(ticket, loaded);
         }));
     }

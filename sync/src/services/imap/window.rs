@@ -47,6 +47,10 @@ pub(super) fn windows(from: u32, to: u32) -> impl Iterator<Item = RangeInclusive
     })
 }
 
+/// How many windows of UID span a mailbox must cover before a backfill
+/// page searches it whole instead of walking down from the top.
+const SPARSE_WINDOWS: u32 = 10;
+
 /// The UIDs a backfill page searches first below its cursor: four pages'
 /// worth, so a mailbox without gaps fills a page with one search and each
 /// UID is answered about four times over the whole backfill.
@@ -191,8 +195,18 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         }
     }
 
+    /// Whether the last SELECT of `mailbox` counted no more messages than
+    /// one SEARCH may answer.
+    fn fits_one_answer(&self, mailbox: &str) -> bool {
+        self.known()
+            .exists
+            .get(mailbox)
+            .is_some_and(|&n| n <= WINDOW)
+    }
+
     /// The UIDs in `from` to `to` that match `keys`, searched a
-    /// [`WINDOW`] at a time. Each window's answer goes to `take` sorted,
+    /// [`WINDOW`] at a time, or in one search when the mailbox holds no
+    /// more than a window's worth of messages. Each window's answer goes to `take` sorted,
     /// lowest first, before the next is asked for, so the caller holds
     /// one window's answer at a time.
     pub(super) async fn search_windows(
@@ -202,6 +216,24 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         keys: &str,
         mut take: impl FnMut(Vec<u32>) + Send,
     ) -> Result<(), BackendError> {
+        // Servers with sparse, timestamp-like UIDs (UIDNEXT near 1.7
+        // billion) would cost a search per 50,000 UIDs of empty span. When
+        // the last SELECT counted few enough messages for one answer, ask
+        // once. shortcut: a mailbox that grew past WINDOW since that SELECT
+        // fails the client's answer cap, and the next look selects anew.
+        let from = from.max(1);
+        if self.fits_one_answer(mailbox) && to >= from && to - from >= WINDOW {
+            let keys = match keys.is_empty() {
+                true => format!("UID {from}:{to}"),
+                false => format!("UID {from}:{to} {keys}"),
+            };
+            let mut uids = self.api.search(mailbox, &keys).await?;
+            uids.retain(|uid| (from..=to).contains(uid));
+            uids.sort_unstable();
+            uids.dedup();
+            take(uids);
+            return Ok(());
+        }
         for window in windows(from, to) {
             let (start, end) = (*window.start(), *window.end());
             let keys = match keys.is_empty() {
@@ -314,6 +346,16 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     ) -> Result<Vec<u32>, BackendError> {
         let want = LIST_PAGE_SIZE as usize;
         let mut page = Vec::with_capacity(want);
+        // With UIDs this high, walking down in spans costs a search per few
+        // thousand UIDs of nothing (NetEase's UIDNEXT is near 1.7 billion).
+        // A mailbox that fits one answer is searched whole instead.
+        if top / WINDOW >= SPARSE_WINDOWS && self.fits_one_answer(mailbox) {
+            self.search_windows(mailbox, (1, top), keys, |uids| {
+                page.extend(uids.iter().rev().take(want));
+            })
+            .await?;
+            return Ok(page);
+        }
         let (mut high, mut span) = (top, FIRST_SPAN);
         while high >= 1 && page.len() < want {
             let low = high.saturating_sub(span - 1).max(1);
