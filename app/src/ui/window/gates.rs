@@ -47,6 +47,22 @@ pub(super) fn table(scene: &Scene) -> Vec<(&'static str, bool)> {
         .reached
         .iter()
         .any(|(_, offers)| offers.delete_forever);
+    let rule_context = scene.space == Space::Mail
+        && !matches!(scene.mailbox, Mailbox::Outbox | Mailbox::Scheduled)
+        && scene.mailbox.standard() != Some(mailrs_sync::mailbox::Standard::Drafts);
+    gates.push((
+        "create-rule",
+        rule_context
+            && if scene.detached {
+                scene.open.is_some_and(|offers| offers.rules)
+            } else {
+                scene.reached.len() == 1 && scene.reached[0].1.rules
+            },
+    ));
+    gates.push((
+        "message-create-rule",
+        scene.open.is_some_and(|offers| offers.rules),
+    ));
     gates.push(("trash", deletes(&scene.mailbox, erases)));
     gates.extend(OUTBOX.map(|name| (name, outbox(&scene.mailbox))));
     if !scene.detached {

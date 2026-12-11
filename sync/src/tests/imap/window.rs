@@ -238,3 +238,34 @@ async fn measure_a_poll_and_a_backfill_page_of_a_large_inbox() {
         eprintln!("{kind}: the next backfill page held {peak} bytes and took {took:?}");
     }
 }
+
+/// A server with timestamp-like UIDs (NetEase's UIDNEXT is near 1.7
+/// billion) and few messages: listing the mailbox in 50,000-UID windows
+/// cost about 34,000 searches, so one search over the span must do.
+#[tokio::test]
+async fn a_sparse_uid_mailbox_costs_one_search_not_one_per_window() {
+    let h = imap_harness().await;
+    h.imap
+        .with(|s| s.mailbox_mut("INBOX").uidnext = 1_698_649_700);
+    for n in 0..3 {
+        h.imap.deliver_flagged(
+            "INBOX",
+            &message(&format!("s{n}"), "Sparse", ""),
+            &["\\Seen"],
+            days_ago(1),
+        );
+    }
+
+    h.bootstrap().await;
+
+    assert_eq!(
+        h.ids().await,
+        [
+            "INBOX/1001/1698649700",
+            "INBOX/1001/1698649701",
+            "INBOX/1001/1698649702"
+        ]
+    );
+    let searches = h.imap.calls_to("search");
+    assert!(searches <= 10, "{searches} searches for 3 messages");
+}

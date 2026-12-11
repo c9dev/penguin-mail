@@ -105,6 +105,19 @@ fn rule_statement(
     };
     let c = &filter.criteria;
     let mut tests = Vec::new();
+    if let Some(domain) = &c.sender_domain {
+        let domain = mailrs_domain::SenderDomain::parse(&domain.domain, domain.include_subdomains)
+            .ok_or(WriteError::Unsayable(Unsayable::NothingToMatch))?;
+        tests.push(if domain.include_subdomains {
+            format!(
+                "address :domain :matches \"from\" [{}, {}]",
+                quote(&domain.domain),
+                quote(&format!("*.{}", domain.domain))
+            )
+        } else {
+            format!("address :domain :is \"from\" {}", quote(&domain.domain))
+        });
+    }
     if let Some(from) = &c.from {
         tests.push(format!("address :all :contains \"from\" {}", quote(from)));
     }

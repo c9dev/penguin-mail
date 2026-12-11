@@ -1195,8 +1195,17 @@ pub(super) mod checks {
             .on_reveal(move || seen.set(true));
         to.send_to(2, an_address(None, "bea@example.com"));
         assert!(shown.get(), "a chip sent to Bcc never asked for the row");
-        for _ in 0..10 {
-            glib::MainContext::default().iteration(false);
+        // The move lands on an idle, which starves behind GTK's work on a
+        // busy display: ten plain iterations may never dispatch it. Drain
+        // the context the way maps() does, and give up only when a hundred
+        // rounds leave the chip where it started.
+        for _ in 0..100 {
+            while glib::MainContext::default().pending() {
+                glib::MainContext::default().iteration(false);
+            }
+            if to.addresses().is_empty() {
+                break;
+            }
         }
         assert!(to.addresses().is_empty() && cc.addresses().is_empty());
         assert_eq!(bcc.addresses(), vec![an_address(None, "bea@example.com")]);

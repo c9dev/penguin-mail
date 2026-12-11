@@ -909,6 +909,11 @@ impl<G: GmailApi> RulesService for Google<G> {
     }
 
     async fn create_filter(&self, filter: &Filter) -> Result<Filter, BackendError> {
+        if filter.criteria.sender_domain.is_some() {
+            return Err(BackendError::Refused(mailrs_domain::translate::gettext(
+                "Gmail rules do not support this sender domain condition.",
+            )));
+        }
         Ok(paced(self.gmail.create_filter(filter)).await?)
     }
 

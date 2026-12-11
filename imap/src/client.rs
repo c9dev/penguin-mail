@@ -102,6 +102,8 @@ struct Inner<D: Dial> {
     idle: tokio::sync::Mutex<Option<Conn<D::Stream>>>,
     /// What the server offered at the last login.
     capabilities: Mutex<Option<Capabilities>>,
+    /// Counts resets: a call that started before one ends at once.
+    reset: tokio::sync::watch::Sender<u64>,
 }
 
 /// Counts one worker connection, open or opening, for as long as it
@@ -138,9 +140,10 @@ struct Lease<S: crate::connection::Stream> {
 /// drops it when the failure leaves it unusable.
 macro_rules! on_worker {
     ($self:ident, $conn:ident => $call:expr) => {{
+        let mut reset = $self.inner.reset.subscribe();
         let mut lease = $self.checkout().await?;
         let $conn = &mut lease.worker.conn;
-        let result = within(COMMAND_LIMIT, $call).await;
+        let result = within(COMMAND_LIMIT, or_reset(&mut reset, $call)).await;
         $self.checkin(lease, &result);
         result
     }};
@@ -177,7 +180,25 @@ impl<D: Dial> ImapClient<D> {
                 free: Mutex::new(Vec::new()),
                 idle: tokio::sync::Mutex::new(None),
                 capabilities: Mutex::new(None),
+                reset: tokio::sync::watch::channel(0).0,
             }),
+        }
+    }
+
+    /// Drops every connection and ends the calls waiting on one, so the
+    /// next call signs in again. After a suspend the sockets are dead but
+    /// a command sent on one waits out `COMMAND_LIMIT` for its answer.
+    pub fn reset(&self) {
+        self.inner.reset.send_modify(|n| *n += 1);
+        self.inner
+            .free
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+        // A kept IDLE connection is lent out while its IDLE runs; that
+        // call ends through the signal above.
+        if let Ok(mut slot) = self.inner.idle.try_lock() {
+            *slot = None;
         }
     }
 
@@ -388,6 +409,7 @@ impl<D: Dial> ImapClient<D> {
         if known.is_some_and(|caps| !caps.idle) {
             return Err(ImapError::Unsupported("IDLE"));
         }
+        let mut reset = self.inner.reset.subscribe();
         let mut slot = self.inner.idle.lock().await;
         let kept = match slot.take() {
             Some(conn) => self.checked(conn).await,
@@ -410,7 +432,12 @@ impl<D: Dial> ImapClient<D> {
                 return Err(err);
             }
         }
-        match within(limit + IDLE_SLACK, conn.idle(mailbox, limit)).await {
+        match within(
+            limit + IDLE_SLACK,
+            or_reset(&mut reset, conn.idle(mailbox, limit)),
+        )
+        .await
+        {
             Ok((conn, woke)) => {
                 *slot = Some(conn);
                 Ok(woke)
@@ -523,6 +550,17 @@ impl<D: Dial> ImapClient<D> {
             .lock()
             .unwrap_or_else(PoisonError::into_inner) = Some(conn.capabilities);
         Ok(conn)
+    }
+}
+
+/// `work`, or an error as soon as the client is reset.
+async fn or_reset<T>(
+    reset: &mut tokio::sync::watch::Receiver<u64>,
+    work: impl Future<Output = Result<T, ImapError>>,
+) -> Result<T, ImapError> {
+    tokio::select! {
+        result = work => result,
+        _ = reset.changed() => Err(ImapError::Network("the connection was reset".into())),
     }
 }
 
@@ -653,6 +691,27 @@ mod tests {
         client.list().await.unwrap();
         client.list().await.unwrap();
         assert_eq!(scripts.dials.load(Ordering::SeqCst), 1);
+    }
+
+    /// After a suspend the socket is dead and a command waits ten minutes
+    /// for its answer; a reset ends the wait and the next call signs in.
+    #[tokio::test]
+    async fn a_reset_ends_a_call_waiting_on_a_dead_socket() {
+        let dead: Answer = Box::new(server(ALL, log(), |_| Vec::new()));
+        let (client, scripts) = client(vec![(GREETING, dead), (GREETING, lister(log(), false))]);
+        let waiting = tokio::spawn({
+            let client = client.clone();
+            async move { client.list().await }
+        });
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        client.reset();
+        let ended = tokio::time::timeout(Duration::from_secs(5), waiting)
+            .await
+            .expect("the reset ended the call")
+            .unwrap();
+        assert!(matches!(ended, Err(ImapError::Network(_))));
+        assert_eq!(client.list().await.unwrap().len(), 1);
+        assert_eq!(dials(&scripts), 2);
     }
 
     #[tokio::test]

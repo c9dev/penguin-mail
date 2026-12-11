@@ -1169,6 +1169,7 @@ pub(super) static VIEW_ACTIONS: &[(&str, ViewRun)] = &[
     ("print", |_, view| view.print()),
     ("view-source", |win, view| win.view_source(view)),
     ("export", |win, view| win.export(view)),
+    ("create-rule", |win, view| win.rule_from_selection(view)),
     ("unsubscribe", |win, view| win.unsubscribe(Rc::clone(view))),
     ("block-sender", |win, view| {
         win.block_sender(Rc::clone(view))
@@ -1185,6 +1186,9 @@ pub(super) type MessageRun = fn(&Rc<MainWindow>, &Rc<ConversationView>, &str);
 /// The menu a right click inside a message opens. These have no keys of
 /// their own: the menu names the message, and a key would not.
 pub(super) static MESSAGE_ACTIONS: &[(&str, MessageRun)] = &[
+    ("message-create-rule", |win, view, id| {
+        win.rule_from_message(view, id)
+    }),
     ("message-reply", |win, view, id| {
         win.reply_to(view, ReplyKind::Reply, Some(id))
     }),

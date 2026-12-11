@@ -1282,6 +1282,10 @@ pub trait MailBackend: Send + Sync + 'static {
     /// Makes the next check include every mailbox the backend keeps in step.
     fn check_now(&self) {}
 
+    /// Drops the connections the backend keeps, so the next call opens
+    /// new ones. A computer that slept leaves dead sockets behind.
+    fn reset_connections(&self) {}
+
     /// How long the engine waits between looks at the change feed. `None`
     /// keeps the engine's own interval.
     fn poll_interval(&self) -> Option<Duration>;

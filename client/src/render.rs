@@ -412,7 +412,7 @@ fn render_body(html: &mut String, view: &MessageView) {
         BodyState::Loading => {
             let _ = write!(
                 html,
-                "<div class=\"body status\">{}</div>",
+                "<div class=\"body status loading\">{}</div>",
                 escape(&gettext("Loading…"))
             );
         }
@@ -1068,6 +1068,14 @@ pub fn page_palette(dark: bool) -> PagePalette {
     }
 }
 
+/// The page's style. A thread opened before its bodies are stored would
+/// show "Loading…" in each open message and then jump as the bodies took
+/// its place. The settle animation keeps a fresh page hidden for its first
+/// 600 ms while an open message is still loading, and the page shows the
+/// moment the bodies are patched in. A slow server still gets its loading
+/// state after that. The animation runs once per load, so a body that goes
+/// back to loading later, such as one the engine opened, never hides the
+/// page again.
 fn page_css(theme: &Theme) -> String {
     let PagePalette {
         bg,
@@ -1179,6 +1187,9 @@ border:1px solid var(--line);overflow:hidden;margin-left:0}}\
 @media print{{#mailrs-link-preview{{display:none}}}}\
 .html.plain{{background:none;border:none;padding:0;border-radius:0}}\
 .status{{color:var(--dim);font-style:italic}}\
+@keyframes settle{{from,to{{visibility:hidden}}}}\
+body{{animation:settle 600ms}}\
+body:not(:has(.expanded .loading))>*{{visibility:visible}}\
 .unreadable{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}}\
 .unreadable .pill{{font-style:normal}}\
 blockquote.quote{{margin:6px 0;padding:0 0 0 12px;border-left:3px solid color-mix(in srgb,var(--accent) 45%,transparent);color:var(--dim)}}\
@@ -2252,6 +2263,8 @@ mod tests {
             }],
         );
         assert!(loading.contains("Loading…"));
+        assert!(loading.contains("<div class=\"body status loading\">"));
+        assert!(loading.contains("body:not(:has(.expanded .loading))>*{visibility:visible}"));
         let failed = page(
             "x",
             vec![MessageView {

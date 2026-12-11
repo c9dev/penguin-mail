@@ -993,7 +993,15 @@ impl Core {
     pub fn poke_all(&self) {
         self.forget_remote();
         if let Some(engine) = self.engine.current() {
-            engine.poke_all();
+            engine.refresh_all();
+        }
+    }
+
+    /// Drops every account's connections and checks now, after the
+    /// computer woke or its network changed.
+    pub fn reconnect_all(&self) {
+        if let Some(engine) = self.engine.current() {
+            engine.reconnect_all();
         }
     }
 

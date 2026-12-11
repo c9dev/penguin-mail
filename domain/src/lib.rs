@@ -883,6 +883,9 @@ pub struct Filter {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FilterCriteria {
+    /// A sender's domain, matched on its label boundary rather than as text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sender_domain: Option<SenderDomain>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -908,6 +911,46 @@ pub struct FilterCriteria {
     /// as Gmail sends it, since the app only carries it over on an edit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size_comparison: Option<String>,
+}
+
+/// A sender domain and whether its child domains also match.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SenderDomain {
+    pub domain: String,
+    pub include_subdomains: bool,
+}
+
+impl SenderDomain {
+    pub fn parse(domain: &str, include_subdomains: bool) -> Option<Self> {
+        let domain = domain.trim().to_ascii_lowercase();
+        let valid = !domain.is_empty()
+            && domain.len() <= 253
+            && domain.split('.').all(|label| {
+                !label.is_empty()
+                    && label.len() <= 63
+                    && !label.starts_with('-')
+                    && !label.ends_with('-')
+                    && label
+                        .bytes()
+                        .all(|c| c.is_ascii_alphanumeric() || c == b'-')
+            });
+        valid.then_some(Self {
+            domain,
+            include_subdomains,
+        })
+    }
+
+    pub fn matches(&self, email: &str) -> bool {
+        let Some(wanted) = Self::parse(&self.domain, self.include_subdomains) else {
+            return false;
+        };
+        let Some((_, domain)) = email.rsplit_once('@') else {
+            return false;
+        };
+        let domain = domain.to_ascii_lowercase();
+        domain == wanted.domain
+            || (wanted.include_subdomains && domain.ends_with(&format!(".{}", wanted.domain)))
+    }
 }
 
 /// What a rule does to the mail it matches, in mail sets: the sets it

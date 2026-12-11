@@ -2859,7 +2859,15 @@ impl CalendarView {
     /// The editor on `draft`.
     pub(super) fn edit(self: &Rc<Self>, draft: Draft) {
         let contacts = (self.hooks.contacts)();
+        let teams_off = self.settings_with(|s| s.teams_disabled_by_default.clone());
         let choices = editor::Choices {
+            teams_defaults: self
+                .accounts
+                .borrow()
+                .iter()
+                .filter(|(account, _, _)| !teams_off.contains(&account.email))
+                .map(|(account, _, _)| account.id)
+                .collect(),
             writable: self.writable(),
             hidden: self.hidden.borrow().clone(),
             calendars: self.calendars.borrow().clone(),

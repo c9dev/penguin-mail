@@ -346,6 +346,7 @@ impl<A: Accounts> CalendarCopy<A> {
                         reason: Some(reason),
                         left_out: None,
                         kept_theirs: Vec::new(),
+                        without_teams: false,
                     });
                 }
             }

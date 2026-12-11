@@ -75,6 +75,8 @@ pub struct AccountSync {
     body_cache_bytes: i64,
     /// The engine's network monitor, shared with foreground folder loads.
     network: Arc<std::sync::atomic::AtomicBool>,
+    /// Whether the last state the loop reported was Offline.
+    offline: std::sync::atomic::AtomicBool,
     retry_max: Duration,
     wait_ceiling: Duration,
     /// Cached bodies read since the last write of their access times.
@@ -131,6 +133,7 @@ impl AccountSync {
             window_days: DEFAULT_WINDOW_DAYS,
             body_cache_bytes: DEFAULT_BODY_CACHE_BYTES,
             network: Arc::new(std::sync::atomic::AtomicBool::new(true)),
+            offline: std::sync::atomic::AtomicBool::new(false),
             retry_max: Duration::from_secs(8),
             wait_ceiling: crate::WAIT_CEILING,
             touched: Arc::default(),
@@ -269,7 +272,15 @@ impl AccountSync {
         self.mail.person_waiting()
     }
 
+    pub(crate) fn is_offline(&self) -> bool {
+        self.offline.load(std::sync::atomic::Ordering::SeqCst)
+    }
+
     pub async fn set_state(&self, state: AccountState) -> Result<(), SyncError> {
+        self.offline.store(
+            state == AccountState::Offline,
+            std::sync::atomic::Ordering::SeqCst,
+        );
         let account_id = self.account_id;
         self.db
             .write(move |c| accounts::set_state(c, account_id, state))

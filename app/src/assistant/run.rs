@@ -1519,6 +1519,7 @@ impl<A: Accounts> Tools<A> {
                 .map(|l| l.id.clone())
         });
         let form = RuleForm {
+            sender_domain: None,
             from: text(input, "from").unwrap_or_default(),
             to: text(input, "to").unwrap_or_default(),
             subject: text(input, "subject").unwrap_or_default(),

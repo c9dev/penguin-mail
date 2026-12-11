@@ -180,7 +180,8 @@ impl<G: GraphApi> Microsoft<G> {
 
     fn rule_of(&self, filter: &Filter, sequence: u32) -> Result<MessageRule, BackendError> {
         let c = &filter.criteria;
-        if c.negated_query.is_some()
+        if c.sender_domain.is_some()
+            || c.negated_query.is_some()
             || c.exclude_chats
             || c.size.is_some()
             || c.size_comparison.is_some()

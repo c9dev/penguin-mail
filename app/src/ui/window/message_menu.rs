@@ -118,6 +118,7 @@ pub(super) enum Item {
     Tags,
     Export,
     CopyAddress,
+    CreateRule,
 }
 
 impl Item {
@@ -142,6 +143,7 @@ impl Item {
             Item::Tags => gettext("Tags…"),
             Item::Export => gettext("Export…"),
             Item::CopyAddress => gettext("Copy Address"),
+            Item::CreateRule => gettext("Create Rule from This Message…"),
         }
     }
 
@@ -163,6 +165,7 @@ impl Item {
             Item::Tags => "win.message-tag",
             Item::Export => "win.message-export",
             Item::CopyAddress => "win.message-copy-address",
+            Item::CreateRule => "win.message-create-rule",
         })
     }
 }
@@ -182,6 +185,9 @@ pub(super) fn groups(message: &Message, mailbox: &Mailbox, offers: Offers) -> Ve
     if message.loose {
         groups.push(out);
         return groups;
+    }
+    if message.answerable && offers.rules {
+        out.push(Item::CreateRule);
     }
     let mut filing = vec![Item::Archive];
     filing.extend(delete_item(mailbox, offers.delete_forever));
@@ -585,6 +591,7 @@ mod tests {
                 Item::Label,
                 Item::Export,
                 Item::CopyAddress,
+                Item::CreateRule,
             ]
         );
     }

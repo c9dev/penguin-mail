@@ -277,6 +277,11 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         return Err(GraphError::NotFound);
     }
     s.event_bodies.push(body.clone());
+    if body.get("isOnlineMeeting").is_some()
+        && let Some(err) = &s.teams_refused
+    {
+        return Err(err.clone());
+    }
     let transaction = body["transactionId"].as_str();
     if let Some(made) = transaction
         .and_then(|t| s.transactions.get(t))
@@ -296,6 +301,11 @@ pub(super) fn create_event(s: &mut GraphState, calendar: &str, body: &Value) -> 
         ..GraphEvent::default()
     };
     read_body(&mut event, body);
+    if body["isOnlineMeeting"] == true && body["onlineMeetingProvider"] == "teamsForBusiness" {
+        event.online_meeting = Some(mailrs_graph::OnlineMeeting {
+            join_url: Some(format!("https://teams.microsoft.com/meet/{id}")),
+        });
+    }
     if let Some(uid) = body["singleValueExtendedProperties"][0]["value"].as_str() {
         s.file_uids.insert(id.clone(), uid.to_string());
     }

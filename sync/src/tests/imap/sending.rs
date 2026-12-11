@@ -182,6 +182,25 @@ async fn a_draft_is_saved_replaced_and_sent_from_the_drafts_mailbox() {
     );
 }
 
+#[tokio::test]
+async fn a_replaced_draft_leaves_the_store_with_the_save() {
+    let h = imap_harness().await;
+    h.bootstrap().await;
+    let first = h.sync.save_draft(draft("one"), None, None).await.unwrap();
+    h.sync.incremental().await.unwrap();
+    assert!(
+        h.ids().await.contains(&first.draft_id),
+        "the look stores it"
+    );
+
+    h.sync
+        .save_draft(draft("two"), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+
+    assert!(!h.ids().await.contains(&first.draft_id));
+}
+
 /// The server took the draft but the answer never arrived, so the client
 /// saw a failure. A server that files what it sends has a copy in Sent by
 /// then, and the retry finds it there instead of sending again.

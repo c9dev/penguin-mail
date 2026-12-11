@@ -885,7 +885,7 @@ impl Composer {
         composer.wire_markdown();
         composer.refresh_history();
         composer.fill_format_bar(&format_bar);
-        composer.accept_images();
+        composer.accept_files();
         composer.check_send();
         composer.check_keys();
         composer.check_own();
@@ -1318,16 +1318,20 @@ impl Composer {
     }
 
     /// The body as HTML, with the folded quote or the message it forwards
-    /// under it, as it goes out.
+    /// under it, as it goes out: an untouched HTML signature of the address
+    /// it goes out from stands as its HTML, as it does in the sent message.
     fn html(&self) -> String {
         let quoted = self.base.borrow().quoted.clone();
-        let mut html = match quoted {
-            Some(quoted) => {
-                let written = self.editor.written();
-                html_to_send(&written.markdown, written.rich.as_ref(), Some(&quoted))
-            }
-            None => self.editor.html(),
-        };
+        let written = self.editor.written();
+        let signature = self.identity().and_then(|identity| {
+            crate::compose::expand_html_signature(&identity.signature, &identity.address.email)
+        });
+        let mut html = html_to_send(
+            &written.markdown,
+            written.rich.as_ref(),
+            quoted.as_deref(),
+            signature.as_ref(),
+        );
         if let Some(forwarded) = &self.base.borrow().forwarded {
             html.push_str(&forwarded.to_html());
         }
@@ -3070,31 +3074,23 @@ impl Composer {
     }
 
     /// `html` with inline images pointed at their data, for the preview.
-    fn with_inline_images(&self, mut html: String) -> String {
-        for attachment in self.attachments.borrow().iter() {
-            if let Some(cid) = &attachment.content_id {
-                let data = base64::Engine::encode(
-                    &base64::engine::general_purpose::STANDARD,
-                    &attachment.data[..],
-                );
-                html = html.replace(
-                    &format!("cid:{cid}"),
-                    &format!("data:{};base64,{data}", attachment.mime_type),
-                );
-            }
-        }
-        html
+    fn with_inline_images(&self, html: String) -> String {
+        crate::compose::with_parts_as_data(html, &self.attachments.borrow())
     }
 
-    /// Pasted images go into the text; dropped files go in or attach.
-    fn accept_images(self: &Rc<Self>) {
+    /// Dropped pictures go into the text, as pasted ones do; other files attach.
+    fn accept_files(self: &Rc<Self>) {
+        let context = glib::MainContext::ref_thread_default();
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+        // Take files before text fields can insert their addresses.
+        drop.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
         drop.connect_drop(move |_, value, _, _| {
             let (Some(c), Ok(list)) = (weak.upgrade(), value.get::<gdk::FileList>()) else {
                 return false;
             };
-            glib::spawn_future_local(async move {
+            // macOS ends its temporary drop context before file reads finish.
+            context.spawn_local(async move {
                 for file in list.files() {
                     c.add_file(&file, true).await;
                 }

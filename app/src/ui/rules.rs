@@ -24,11 +24,13 @@ use mailrs_domain::translate::{fill, gettext, with_reason};
 /// The save to repeat once the person has agreed to replace a script.
 type Retry = dyn Fn(&Rc<Rules>);
 
-struct Rules {
+pub struct Rules {
+    source: RefCell<Option<mailrs_domain::MessageMeta>>,
     core: Rc<Core>,
     account: Account,
     labels: Vec<Label>,
     filing: Filing,
+    domain_supported: bool,
     nav: adw::NavigationView,
     stack: gtk::Stack,
     page: adw::PreferencesPage,
@@ -57,7 +59,7 @@ pub fn present(
     filing: Filing,
     parent: &impl IsA<gtk::Widget>,
     grant: impl Fn() + 'static,
-) {
+) -> Rc<Rules> {
     let stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
         .build();
@@ -132,10 +134,13 @@ pub fn present(
         .collect();
     labels.sort_by_key(|l| l.name.to_lowercase());
     let rules = Rc::new(Rules {
+        source: RefCell::new(None),
         core: Rc::clone(core),
         account: account.clone(),
         labels,
         filing,
+        domain_supported: account.provider != Provider::Microsoft
+            && (account.provider != Provider::Gmail || route == Some(MailRoute::Imap)),
         nav,
         stack,
         page,
@@ -152,7 +157,7 @@ pub fn present(
         let weak = Rc::downgrade(&rules);
         button.connect_clicked(move |_| {
             if let Some(rules) = weak.upgrade() {
-                rules.show_form(None);
+                rules.show_form(None, None);
             }
         });
     }
@@ -163,6 +168,7 @@ pub fn present(
     });
     dialog.present(Some(parent));
     rules.reload();
+    rules
 }
 
 /// A banner that says `text` and opens `link` from a button named `label`.
@@ -180,6 +186,10 @@ pub fn link_banner(text: &str, label: &str, link: &'static str) -> adw::Banner {
 }
 
 impl Rules {
+    pub fn create_from(&self, message: mailrs_domain::MessageMeta) {
+        *self.source.borrow_mut() = Some(message);
+    }
+
     fn toast(&self, text: &str) {
         self.toasts.add_toast(crate::ui::toast(text));
     }
@@ -210,7 +220,13 @@ impl Rules {
                 .call(async move { settings.rule_list(account_id).await })
                 .await;
             match loaded {
-                Ok(Permitted::Done(list)) => this.show_list(list),
+                Ok(Permitted::Done(list)) => {
+                    this.show_list(list);
+                    let source = this.source.borrow_mut().take();
+                    if let Some(source) = source {
+                        this.show_form(None, Some(source));
+                    }
+                }
                 Ok(Permitted::NeedsPermission) => this.ask_for_access(),
                 Err(err) => this.problem(&err.to_string()),
             }
@@ -259,7 +275,7 @@ impl Rules {
             let weak = Rc::downgrade(self);
             row.connect_activated(move |_| {
                 if let Some(rules) = weak.upgrade() {
-                    rules.show_form(None);
+                    rules.show_form(None, None);
                 }
             });
             self.list.add(&row);
@@ -329,7 +345,7 @@ impl Rules {
             let editing = filter.clone();
             row.connect_activated(move |_| {
                 if let Some(rules) = weak.upgrade() {
-                    rules.show_form(Some(editing.clone()));
+                    rules.show_form(Some(editing.clone()), None);
                 }
             });
             let delete = gtk::Button::builder()
@@ -436,24 +452,119 @@ impl Rules {
 
     /// The rule form: New Rule when `editing` is `None`, else Edit Rule
     /// with every field filled in from that rule.
-    fn show_form(self: &Rc<Self>, editing: Option<Filter>) {
+    fn show_form(
+        self: &Rc<Self>,
+        editing: Option<Filter>,
+        source: Option<mailrs_domain::MessageMeta>,
+    ) {
         let entry = |title: &str| adw::EntryRow::builder().title(title).build();
         let switch = |title: &str| adw::SwitchRow::builder().title(title).build();
         let (from, to, subject, has, not) = (
             entry(&gettext("From")),
             entry(&gettext("To")),
-            entry(&gettext("Subject")),
+            entry(&gettext("Subject Contains")),
             entry(&gettext("Has the Words")),
             entry(&gettext("Doesn't Have")),
         );
+        let mut sender_modes = vec![gettext("Any Sender"), gettext("Sender Contains")];
+        if self.domain_supported {
+            sender_modes.push(gettext("Sender Domain"));
+        }
+        let sender_mode = adw::ComboRow::builder()
+            .title(gettext("Match Sender"))
+            .model(&gtk::StringList::new(
+                &sender_modes.iter().map(String::as_str).collect::<Vec<_>>(),
+            ))
+            .selected(1)
+            .build();
+        let subdomains = switch(&gettext("Include Subdomains"));
+        subdomains.set_subtitle(&gettext(
+            "For example, example.com also matches lists.example.com.",
+        ));
+        subdomains.set_visible(false);
+        {
+            let (from, subdomains) = (from.clone(), subdomains.clone());
+            sender_mode.connect_selected_notify(move |mode| {
+                from.set_sensitive(mode.selected() != 0);
+                from.set_title(&if mode.selected() == 2 {
+                    gettext("Sender Domain")
+                } else {
+                    gettext("From")
+                });
+                subdomains.set_visible(mode.selected() == 2);
+            });
+        }
         let attachment = switch(&gettext("Has an Attachment"));
         let when = adw::PreferencesGroup::builder()
             .title(gettext("When Mail Matches"))
+            .description(gettext("All selected conditions must match."))
             .build();
-        for row in [&from, &to, &subject, &has, &not] {
-            when.add(row);
+        when.add(&sender_mode);
+        when.add(&from);
+        when.add(&subdomains);
+        let use_subject = switch(&gettext("Use This Subject"));
+        if let Some(message) = &source {
+            from.set_text(
+                message
+                    .from
+                    .as_ref()
+                    .map(|a| a.email.as_str())
+                    .unwrap_or_default(),
+            );
+            if from.text().is_empty() {
+                sender_mode.set_selected(0);
+            }
+            let domain = message
+                .from
+                .as_ref()
+                .and_then(|a| a.email.rsplit_once('@'))
+                .map(|(_, d)| d.to_string())
+                .unwrap_or_default();
+            let sender = from.text().to_string();
+            let entry = from.clone();
+            sender_mode.connect_selected_notify(move |mode| {
+                entry.set_text(if mode.selected() == 2 {
+                    &domain
+                } else {
+                    &sender
+                });
+            });
+            subdomains.set_active(true);
+            let recipients = crate::rules::recipient_choices(message);
+            let mut names = vec![gettext("Any Recipient")];
+            names.extend(recipients.iter().cloned());
+            let recipient = adw::ComboRow::builder()
+                .title(gettext("Use Recipient from Message"))
+                .model(&gtk::StringList::new(
+                    &names.iter().map(String::as_str).collect::<Vec<_>>(),
+                ))
+                .build();
+            let entry = to.clone();
+            recipient.connect_selected_notify(move |row| {
+                entry.set_text(
+                    row.selected()
+                        .checked_sub(1)
+                        .and_then(|i| recipients.get(i as usize))
+                        .map(String::as_str)
+                        .unwrap_or_default(),
+                );
+            });
+            when.add(&recipient);
+            when.add(&to);
+            subject.set_text(&message.subject);
+            subject.set_sensitive(false);
+            use_subject.set_sensitive(!message.subject.trim().is_empty());
+            let entry = subject.clone();
+            use_subject.connect_active_notify(move |row| entry.set_sensitive(row.is_active()));
+            when.add(&use_subject);
+            attachment.set_sensitive(message.has_attachments);
+        } else {
+            when.add(&to);
         }
+        when.add(&subject);
         when.add(&attachment);
+        when.add(&has);
+        when.add(&not);
 
         let (skip, read, star, never_spam, trash) = (
             switch(&gettext("Skip the Inbox")),
@@ -487,6 +598,25 @@ impl Rules {
         then.add(&trash);
 
         let page = adw::PreferencesPage::new();
+        if let Some(message) = &source {
+            page.add(
+                &adw::PreferencesGroup::builder()
+                    .title(gettext("Based on This Message"))
+                    .description(
+                        glib::markup_escape_text(&format!(
+                            "{}\n{}",
+                            message
+                                .from
+                                .as_ref()
+                                .map(|a| a.email.as_str())
+                                .unwrap_or_default(),
+                            message.subject
+                        ))
+                        .as_str(),
+                    )
+                    .build(),
+            );
+        }
         page.add(&when);
         page.add(&then);
 
@@ -497,6 +627,11 @@ impl Rules {
                 let (form, unshown) =
                     RuleForm::read(rule, |id| self.labels.iter().any(|l| l.id == id));
                 from.set_text(&form.from);
+                if let Some(domain) = &form.sender_domain {
+                    sender_mode.set_selected(2);
+                    from.set_text(&domain.domain);
+                    subdomains.set_active(domain.include_subdomains);
+                }
                 to.set_text(&form.to);
                 subject.set_text(&form.subject);
                 has.set_text(&form.has_words);
@@ -562,9 +697,21 @@ impl Rules {
         save.connect_clicked(move |button| {
             let Some(rules) = weak.upgrade() else { return };
             let form = RuleForm {
-                from: from.text().into(),
+                from: if sender_mode.selected() == 1 {
+                    from.text().into()
+                } else {
+                    String::new()
+                },
+                sender_domain: (sender_mode.selected() == 2).then(|| mailrs_domain::SenderDomain {
+                    domain: from.text().trim().to_ascii_lowercase(),
+                    include_subdomains: subdomains.is_active(),
+                }),
                 to: to.text().into(),
-                subject: subject.text().into(),
+                subject: if source.is_none() || use_subject.is_active() {
+                    subject.text().into()
+                } else {
+                    String::new()
+                },
                 has_words: has.text().into(),
                 not_words: not.text().into(),
                 has_attachment: attachment.is_active(),
@@ -578,6 +725,13 @@ impl Rules {
                 never_spam: never_spam.is_active(),
                 trash: trash.is_active(),
             };
+            if form.sender_domain.as_ref().is_some_and(|d| {
+                mailrs_domain::SenderDomain::parse(&d.domain, d.include_subdomains).is_none()
+            }) {
+                return rules.toast(&gettext(
+                    "Enter a domain such as example.com, without @ or wildcards",
+                ));
+            }
             let filter = match form.filter_keeping(&unshown) {
                 Ok(filter) => filter,
                 // The form answers in English, which the assistant hands to
