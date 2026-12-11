@@ -863,6 +863,13 @@ def walk_calendar(keys):
         print("The New Event dialog never reached the accessibility bus.", file=sys.stderr)
         sys.exit(2)
     settle()
+    video = find_first(lambda role, name: role == "grouping" and name == "Video Call")
+    if video is None or not any(n.get_name() == "Add Google Meet" for n in nodes(video)):
+        print("The Google calendar did not offer Meet below the guests.", file=sys.stderr)
+        sys.exit(2)
+    if find_first(lambda role, name: name == "Add Microsoft Teams Meeting") is not None:
+        print("The Google calendar offered a Teams meeting.", file=sys.stderr)
+        sys.exit(2)
     more = find_first(lambda role, name: role in ACTS and name == "More")
     if more is None or not activate(more):
         print("No 'More' row in the editor.", file=sys.stderr)

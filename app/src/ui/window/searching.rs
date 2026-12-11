@@ -239,6 +239,19 @@ impl Lists for CoreLists {
         )
     }
 
+    fn cached_page(
+        &self,
+        mailbox: Mailbox,
+        scope: Scope,
+        view: View,
+    ) -> Answer<'_, anyhow::Result<Listing>> {
+        let lists = self.0.lists();
+        Box::pin(
+            self.0
+                .call(async move { lists.cached_page(&mailbox, &scope, &view).await }),
+        )
+    }
+
     fn stored_search(
         &self,
         query: String,

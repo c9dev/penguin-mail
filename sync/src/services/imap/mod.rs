@@ -99,6 +99,10 @@ struct Known {
     /// is selected. Bounded by how many mailboxes the account has, not by
     /// their size.
     keywords: HashMap<String, &'static [&'static str]>,
+    /// How many messages each mailbox held when it was last selected, so
+    /// a search over a long UID span can tell a sparse mailbox from a big
+    /// one. Bounded like `keywords`.
+    exists: HashMap<String, u32>,
     /// Messages whose text the client's guard refused this session, the
     /// latest [`UNREADABLE_KEPT`], so opening one again does not ask for
     /// the part and lose the connection each time.
@@ -290,6 +294,9 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// server store there. Every mailbox can differ, so a look or a write
     /// in one never decides for another.
     fn note_keywords(&self, mailbox: &str, selected: &Selected) {
+        self.known()
+            .exists
+            .insert(mailbox.to_string(), selected.exists);
         self.known().keywords.insert(
             mailbox.to_string(),
             keywords::stored_keywords(&selected.permanent_flags),

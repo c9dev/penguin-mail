@@ -473,9 +473,20 @@ impl<S: Stream> Conn<S> {
             .map(|(bytes, after)| (bytes.as_slice(), after.clone()))
             .collect();
         let mut reader = SearchReader::default();
-        self.exec_with_literals(&head, &literals, Doing::Mailbox(mailbox), &mut reader)
-            .await?;
-        Ok(reader.finish())
+        match self
+            .exec_with_literals(&head, &literals, Doing::Mailbox(mailbox), &mut reader)
+            .await
+        {
+            // Proton Bridge answers a search of an empty mailbox this way.
+            // Only this text counts: any other NO is a refusal, and a wrong
+            // empty answer makes the store drop mail the server still has.
+            Err(ImapError::Refused(text))
+                if text.to_ascii_lowercase().contains("no such message") =>
+            {
+                Ok(Vec::new())
+            }
+            other => other.map(|()| reader.finish()),
+        }
     }
 
     pub(crate) async fn headers(
@@ -2145,6 +2156,25 @@ mod tests {
             .collect();
         assert_eq!(fetches.len(), 2, "{fetches:?}");
         assert!(fetches.iter().all(|c| !c.contains("MODSEQ")), "{fetches:?}");
+    }
+
+    /// Proton Bridge answers a search of an empty mailbox with a NO.
+    #[tokio::test]
+    async fn a_search_answered_no_such_message_is_an_empty_answer() {
+        let stream = pipe(
+            GREETING,
+            server(ALL, log(), |command| match command {
+                c if c.starts_with("SELECT") => selected(),
+                c if c.contains("UNDELETED") => vec!["{tag} NO no such message".into()],
+                _ => vec!["{tag} NO try again later".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        let found = conn.search("Drafts", "UID 1:41 UNDELETED").await.unwrap();
+        assert!(found.is_empty());
+        // Any other NO stays an error, so a refusal never reads as "empty".
+        let err = conn.search("Drafts", "UID 1:41").await.unwrap_err();
+        assert!(matches!(err, ImapError::Refused(_)), "{err:?}");
     }
 
     #[tokio::test]

@@ -1111,8 +1111,9 @@ impl EventCard {
             .set_css_classes(&["invitation-news", news_tone(showing)]);
 
         // A cancellation and a reply from somebody else are news, not a
-        // question, so neither gets answer buttons.
-        let answerable = event.card() == Card::Answer;
+        // question, so neither gets answer buttons. Nor does an invitation
+        // the user sent: nobody answers their own meeting.
+        let answerable = event.card() == Card::Answer && !sent_by_me(showing);
         self.answers.set_visible(answerable);
         // The note opens from Add a Note and stays open for this
         // invitation, through a redraw, as it does while it holds words.
@@ -1331,6 +1332,16 @@ fn clash(busy: &[String]) -> Option<String> {
             rest.len(),
             &[("event", one), ("count", &rest.len().to_string())],
         ),
+    })
+}
+
+/// Whether the organizer is one of the account's own addresses.
+fn sent_by_me(showing: &Showing) -> bool {
+    showing.invitation.organizer.as_ref().is_some_and(|who| {
+        showing
+            .me
+            .iter()
+            .any(|mine| mine.eq_ignore_ascii_case(&who.email))
     })
 }
 
@@ -1645,6 +1656,14 @@ mod tests {
             start: 1_718_010_000_000,
         });
         assert_eq!(calendar_button(&showing), CalendarButton::Show);
+    }
+
+    #[test]
+    fn an_invitation_from_one_of_my_own_addresses_is_not_answerable() {
+        let mut mine = showing("REQUEST", &[]);
+        assert!(!sent_by_me(&mine));
+        mine.me.push("PRIYA@example.com".to_string());
+        assert!(sent_by_me(&mine));
     }
 
     #[test]
