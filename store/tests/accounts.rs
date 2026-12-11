@@ -453,7 +453,8 @@ fn expanded_contacts_invalidate_old_cursors_without_dropping_cached_cards() {
     c.execute_batch(
         "DROP TABLE ews_accounts; DROP TABLE account_certificates; ALTER TABLE messages DROP COLUMN protection; ALTER TABLE messages DROP COLUMN security; \
          ALTER TABLE booking_events DROP COLUMN synced_at; \
-         ALTER TABLE booking_events DROP COLUMN event_id; ALTER TABLE booking_events DROP COLUMN event_start",
+         ALTER TABLE booking_events DROP COLUMN event_id; ALTER TABLE booking_events DROP COLUMN event_start; \
+         ALTER TABLE calendars DROP COLUMN supports_teams; ALTER TABLE calendars DROP COLUMN supports_meet",
     )
     .unwrap();
     c.pragma_update(None, "user_version", 70).unwrap();
