@@ -14,13 +14,15 @@ use crate::providers::ClaudeCodeChat;
 #[cfg(unix)]
 use crate::{AgentEvent, AiError};
 
-/// A stand-in `claude` that records its argv (NUL-separated) and stdin for
+/// A stand-in `claude` that records its argv (NUL-separated), its thinking
+/// variables and stdin for
 /// run N, then prints the canned stream-json in `out-N`.
 #[cfg(unix)]
 const FAKE_CLAUDE: &str = r#"#!/bin/sh
 dir="$(dirname "$0")"
 n=$(ls "$dir" | grep -c '^argv-')
 printf '%s\0' "$@" > "$dir/argv-$n"
+printf '%s/%s' "${MAX_THINKING_TOKENS-unset}" "${CLAUDE_CODE_EFFORT_LEVEL-unset}" > "$dir/env-$n"
 cat > "$dir/stdin-$n"
 cat "$dir/out-$n"
 "#;
@@ -190,6 +192,65 @@ async fn web_search_turns_on_claude_codes_own_search_and_never_its_fetch() {
     let args = argv(&bin, 1);
     assert_eq!(flag(&args, "--tools"), Some(""));
     assert_eq!(flag(&args, "--allowedTools"), Some("mcp__penguin-mail"));
+}
+
+#[tokio::test]
+#[cfg(unix)]
+async fn passes_the_answer_schema_to_claude_code() {
+    let dir = tempfile::tempdir().unwrap();
+    let bin = dir.path().join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let script = write_script(&bin);
+    let result = lines(&[json!({"type": "result", "subtype": "success",
+        "is_error": false, "result": "{\"bookings\":[]}", "session_id": "sess-f"})]);
+    std::fs::write(bin.join("out-0"), &result).unwrap();
+    let mut chat = ClaudeCodeChat::new(script, None, String::new())
+        .with_paths(dir.path().join("work"), dir.path().join("bridge"));
+    let schema = json!({"type": "object", "required": ["bookings"]});
+    chat.format = Some(schema.clone());
+    let (tx, _rx) = async_channel::unbounded();
+    let reply = chat
+        .send("read".into(), Arc::new(FakeHost::default()), &tx)
+        .await
+        .unwrap();
+    assert_eq!(reply, "{\"bookings\":[]}");
+    let passed: Value =
+        serde_json::from_str(flag(&argv(&bin, 0), "--json-schema").unwrap()).unwrap();
+    assert_eq!(passed, schema);
+}
+
+#[tokio::test]
+#[cfg(unix)]
+async fn turns_thinking_off_unless_the_conversation_allows_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let bin = dir.path().join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    let script = write_script(&bin);
+    let result = lines(&[json!({"type": "result", "subtype": "success",
+        "is_error": false, "result": "ok", "session_id": "sess-t"})]);
+    std::fs::write(bin.join("out-0"), &result).unwrap();
+    std::fs::write(bin.join("out-1"), &result).unwrap();
+    let mut chat = ClaudeCodeChat::new(script, None, String::new())
+        .with_paths(dir.path().join("work"), dir.path().join("bridge"));
+    let (tx, _rx) = async_channel::unbounded();
+    chat.send("one".into(), Arc::new(FakeHost::default()), &tx)
+        .await
+        .unwrap();
+    let env = |n| std::fs::read_to_string(bin.join(format!("env-{n}"))).unwrap();
+    assert_eq!(env(0), "0/low");
+    chat.think = true;
+    chat.send("two".into(), Arc::new(FakeHost::default()), &tx)
+        .await
+        .unwrap();
+    let inherited = |name| std::env::var(name).unwrap_or_else(|_| "unset".into());
+    assert_eq!(
+        env(1),
+        format!(
+            "{}/{}",
+            inherited("MAX_THINKING_TOKENS"),
+            inherited("CLAUDE_CODE_EFFORT_LEVEL")
+        )
+    );
 }
 
 #[tokio::test]

@@ -23,6 +23,9 @@ pub(super) fn model_label(provider: AiProvider, model: &str) -> String {
     if provider == AiProvider::ClaudeCode && model.is_empty() {
         return "Claude".to_string();
     }
+    if model.is_empty() && provider != AiProvider::Off {
+        return provider.label();
+    }
     let slug = model
         .strip_prefix("claude-")
         .or_else(|| (provider == AiProvider::ClaudeCode).then_some(model));
@@ -290,6 +293,17 @@ fn models(
                         catalog.models.insert(
                             0,
                             mailrs_ai::Model::named("", gettext("Claude Code's own default")),
+                        );
+                    } else if matches!(provider, AiProvider::Grok | AiProvider::Copilot) {
+                        catalog.models.insert(
+                            0,
+                            mailrs_ai::Model::named(
+                                "",
+                                mailrs_domain::translate::fill(
+                                    &gettext("{tool}'s own default"),
+                                    &[("tool", &provider.label())],
+                                ),
+                            ),
                         );
                     }
                     for model in catalog.models {

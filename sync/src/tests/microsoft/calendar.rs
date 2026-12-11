@@ -1122,6 +1122,24 @@ async fn importing_a_known_uid_updates_it_and_a_new_one_invites_nobody() {
 }
 
 #[tokio::test]
+async fn a_file_opened_twice_finds_the_event_the_first_time_made() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let file = Event {
+        calendar: "cal-1".into(),
+        id: "pm1".into(),
+        uid: "file@x".into(),
+        title: "Offsite".into(),
+        ..Event::default()
+    };
+    let first = calendar.import_event(&file).await.unwrap();
+    assert_eq!(first.uid, "file@x", "Graph's own UID is not the file's");
+    let again = calendar.import_event(&file).await.unwrap();
+    assert_eq!(again.id, first.id);
+    assert_eq!(h.fake.with(|s| s.events.len()), 1);
+}
+
+#[tokio::test]
 async fn importing_a_file_for_a_meeting_on_the_calendar_keeps_its_guests_and_its_repeat() {
     let h = outlook().await;
     let guest = Attendee {
@@ -1852,4 +1870,43 @@ async fn hiding_an_outlook_calendar_stays_on_this_computer() {
             .find(|c| c.id == "cal-1")
             .map(|c| c.shown);
     assert_eq!(listed, Some(false), "the calendar is off the list here");
+}
+
+/// A one-off call made in Berlin, as Graph answers it under
+/// `Prefer: outlook.timezone="UTC"`: 17:30 UTC in October, with the zone it
+/// was made in kept in `originalStartTimeZone`.
+fn berlin_call(zone: &str) -> GraphEvent {
+    GraphEvent {
+        id: "s1".into(),
+        ical_uid: Some("call@contoso".into()),
+        subject: Some("Call".into()),
+        start: Some(at("2026-10-05T17:30:00.0000000")),
+        end: Some(at("2026-10-05T18:30:00.0000000")),
+        kind: Some("singleInstance".into()),
+        original_start_time_zone: Some(zone.into()),
+        ..GraphEvent::default()
+    }
+}
+
+#[tokio::test]
+async fn a_one_off_event_keeps_the_zone_it_was_made_in_and_its_instants() {
+    let h = outlook().await;
+    h.fake
+        .put_event("cal-1", berlin_call("W. Europe Standard Time"));
+    let page = read_all(&h).await;
+    let call = page.events.iter().find(|e| e.id == "s1").unwrap();
+    assert_eq!(call.zone, "Europe/Berlin");
+    assert_eq!(call.start, millis("2026-10-05T17:30:00Z"));
+    assert_eq!(call.end, millis("2026-10-05T18:30:00Z"));
+}
+
+#[tokio::test]
+async fn a_one_off_event_in_a_zone_the_table_lacks_stays_utc() {
+    let h = outlook().await;
+    h.fake
+        .put_event("cal-1", berlin_call("tzone://Microsoft/Custom"));
+    let page = read_all(&h).await;
+    let call = page.events.iter().find(|e| e.id == "s1").unwrap();
+    assert_eq!(call.zone, "UTC");
+    assert_eq!(call.start, millis("2026-10-05T17:30:00Z"));
 }

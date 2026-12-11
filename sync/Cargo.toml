@@ -21,6 +21,7 @@ base64 = { workspace = true }
 mailrs-dav.workspace = true
 mailrs-discover.workspace = true
 mailrs-domain.workspace = true
+mailrs-ews.workspace = true
 mailrs-gmail.workspace = true
 mailrs-graph.workspace = true
 mailrs-imap.workspace = true
@@ -29,6 +30,7 @@ mailrs-mime.workspace = true
 mailrs-pop3.workspace = true
 mailrs-sieve.workspace = true
 mailrs-store.workspace = true
+mailrs-tls.workspace = true
 async-channel.workspace = true
 chrono.workspace = true
 chrono-tz.workspace = true
@@ -55,6 +57,8 @@ zbus = { version = "6", default-features = false, features = ["tokio"] }
 base64.workspace = true
 mail-parser.workspace = true
 mailrs-testmail.workspace = true
+# The fake Exchange server the EWS adapter tests sign in to.
+mailrs-ews = { workspace = true, features = ["fake"] }
 # The in-memory ManageSieve server the Sieve adapter tests run against.
 mailrs-sieve = { workspace = true, features = ["fake"] }
 # The in-memory CalDAV and CardDAV server the DAV adapter tests run against.

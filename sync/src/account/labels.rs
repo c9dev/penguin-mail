@@ -8,7 +8,7 @@ use mailrs_gmail::{LabelColor, is_reserved_label_name};
 use mailrs_store::{labels, mailboxes, remote_refs};
 
 use super::AccountSync;
-use crate::SyncError;
+use crate::{BackendError, SyncError};
 
 impl AccountSync {
     /// Lists the server's mailboxes and brings the stored ones in line: a
@@ -70,10 +70,15 @@ impl AccountSync {
         // deleted one is out of date by the time it is stored, so only a
         // role mailbox not yet stored comes from it.
         let local = self.mail.capabilities().local_mailboxes;
+        let colors_here = self.mail.keeps_colors_here();
         let (changed, threads, moved) = self
             .db
             .write(move |c| {
                 let stored = mailboxes::listed(c, account_id)?;
+                let mut remote = remote;
+                if colors_here {
+                    mailboxes::keep_colors(c, account_id, &mut remote)?;
+                }
                 if local {
                     let mut changed = false;
                     for mailbox in remote
@@ -211,6 +216,7 @@ impl AccountSync {
         // so a folder server's listing already names them anew; Gmail
         // renames each label on its own.
         let renames = self.renames();
+        let colors_here = self.mail.keeps_colors_here();
         let listed = match renames && !children.is_empty() {
             true => Some(self.mail.mailboxes().await?),
             false => None,
@@ -245,7 +251,11 @@ impl AccountSync {
         let placed_order = order.clone();
         self.db
             .write(move |c| {
-                for ((from, to), mailbox) in pairs.iter().zip(&renamed) {
+                let stored = mailboxes::listed(c, account_id)?;
+                for ((from, to), mailbox) in pairs.iter().zip(&mut renamed) {
+                    if colors_here && let Some(held) = stored.iter().find(|s| s.id == *from) {
+                        mailbox.color.clone_from(&held.color);
+                    }
                     match renames {
                         true => {
                             mailboxes::rename(c, account_id, from, mailbox)?;
@@ -293,8 +303,24 @@ impl AccountSync {
 
     /// Gives a label one of Gmail's colours.
     pub async fn set_label_color(&self, id: &str, color: LabelColor) -> Result<(), SyncError> {
-        let remote = self.mail.set_mailbox_color(id, &color).await?;
         let account_id = self.account_id;
+        let remote = match self.mail.set_mailbox_color(id, &color).await {
+            Err(BackendError::Unsupported) if self.mail.keeps_colors_here() => {
+                let key = id.to_string();
+                let mut held = self
+                    .db
+                    .read(move |c| {
+                        Ok(mailboxes::listed(c, account_id)?
+                            .into_iter()
+                            .find(|m| m.id == key))
+                    })
+                    .await?
+                    .ok_or(BackendError::NotFound)?;
+                held.color = Some(color.background_color);
+                held
+            }
+            other => other?,
+        };
         self.db
             .write(move |c| mailboxes::upsert(c, account_id, &remote))
             .await?;

@@ -284,10 +284,7 @@ impl<A: Accounts> MailActions<A> {
     pub(super) async fn reverse_carried(&self, reversal: &CrossReversal, outcome: &mut Outcome) {
         let failure = |reason: String| Failure {
             target: reversal.target.clone(),
-            error: fill(
-                &gettext("Could not undo: {reason}"),
-                &[("reason", &reason)],
-            ),
+            error: fill(&gettext("Could not undo: {reason}"), &[("reason", &reason)]),
         };
         let (Some(home), Some(dest)) = (
             self.accounts.account(reversal.target.account_id),
@@ -301,8 +298,7 @@ impl<A: Accounts> MailActions<A> {
         let mut stuck: Option<String> = None;
         for (landed, copy) in &reversal.carried {
             if let Err(reason) =
-                bring_home(&home, &dest, landed, copy, &reversal.at, &reversal.place)
-                    .await
+                bring_home(&home, &dest, landed, copy, &reversal.at, &reversal.place).await
             {
                 // One message's way back can fail while its siblings
                 // make theirs, so each is tried and the first

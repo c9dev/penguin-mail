@@ -43,7 +43,9 @@ impl Slots for Native<'_> {
     }
 
     fn set(&self, user: &str, value: &str) -> Result<(), String> {
-        self.entry(user)?.set_password(value).map_err(|e| e.to_string())
+        self.entry(user)?
+            .set_password(value)
+            .map_err(|e| e.to_string())
     }
 
     fn remove(&self, user: &str) -> Result<(), String> {
@@ -192,7 +194,9 @@ mod tests {
     fn a_long_secret_survives_the_real_credential_manager() {
         let slots = Native("penguin-mail-test-chunked");
         let user = format!("long-{}", std::process::id());
-        let value: String = (0..3000).map(|i| char::from(b'a' + (i % 26) as u8)).collect();
+        let value: String = (0..3000)
+            .map(|i| char::from(b'a' + (i % 26) as u8))
+            .collect();
         // A session without a logon (a key-based SSH login) has no
         // Credential Manager at all; the desktop and CI runs have one.
         if let Err(err) = save(&slots, &user, &value) {

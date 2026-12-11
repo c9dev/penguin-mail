@@ -68,17 +68,18 @@ impl App {
                 .await;
             let next = match read {
                 Ok((occurrences, calendars, log)) => {
-                    let enabled = this.settings_with(|s| s.event_reminders);
-                    let plan = plan::plan(&occurrences, &calendars, &log, now, enabled);
+                    let (enabled, muted) =
+                        this.settings_with(|s| (s.event_reminders, s.muted_calendars.clone()));
+                    let plan = plan::plan(&occurrences, &calendars, &log, now, enabled, |a, c| {
+                        muted.contains(&crate::settings::muted_key(a, c))
+                    });
+                    let mut accepted = Vec::with_capacity(plan.post.len());
                     for due in &plan.post {
-                        this.post_reminder(due, now);
+                        accepted.push(this.post_reminder(due, now).await);
                     }
-                    let done: Vec<(Key, EpochMillis)> = plan
-                        .post
-                        .iter()
-                        .chain(&plan.quiet)
-                        .map(|due| (due.key.clone(), due.ends))
-                        .collect();
+                    // A reminder the desktop refused stays unrecorded, so
+                    // the next check or a restart posts it again.
+                    let done: Vec<(Key, EpochMillis)> = plan::recorded(&plan, &accepted);
                     // Pruning runs on every check, whether or not
                     // anything is newly due, so a row past its keep time
                     // never lingers through a quiet stretch.
@@ -115,10 +116,13 @@ impl App {
         self.reminder_wake.replace(Some(source));
     }
 
-    fn post_reminder(&self, due: &Due, now: EpochMillis) {
+    async fn post_reminder(&self, due: &Due, now: EpochMillis) -> bool {
         let shown = notice::notice(due, now, &chrono::Local);
-        self.notifications.reminder(&shown);
-        tracing::info!(event = %due.key.event, minutes = due.key.minutes, "posted an event reminder");
+        let accepted = self.notifications.reminder(&shown).await;
+        if accepted {
+            tracing::info!(event = %due.key.event, minutes = due.key.minutes, "posted an event reminder");
+        }
+        accepted
     }
 
     fn install_reminder_actions(self: &Rc<Self>) {
@@ -156,8 +160,7 @@ impl App {
             let Some(link) = found
                 .ok()
                 .flatten()
-                .and_then(|event| event.conference)
-                .filter(|link| notice::joinable(link))
+                .and_then(|event| notice::join_link(&event))
             else {
                 return;
             };

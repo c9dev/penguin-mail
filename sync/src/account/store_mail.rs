@@ -473,6 +473,10 @@ impl StoreMail {
         self.mail.capabilities()
     }
 
+    pub(crate) fn keeps_colors_here(&self) -> bool {
+        self.mail.keeps_colors_here()
+    }
+
     pub(crate) fn provider_name(&self) -> &str {
         self.mail.provider_name()
     }

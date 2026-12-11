@@ -156,12 +156,21 @@ impl Effects for Ports {
             return Box::pin(async { closed() });
         };
         let birthdays = view.birthday_accounts();
+        // Cancelled events show beside declined ones, under the same switch.
+        let cancelled = view.settings_with(|s| s.show_declined_events);
         let (core, copy) = (Rc::clone(&view.core), view.core.calendar_copy());
         Box::pin(async move {
             core.call(async move {
-                let mut found = copy
-                    .occurrences(&accounts, from, to, CalendarScope::Shown)
-                    .await?;
+                let mut found = match cancelled {
+                    true => {
+                        copy.occurrences_with_cancelled(&accounts, from, to, CalendarScope::Shown)
+                            .await?
+                    }
+                    false => {
+                        copy.occurrences(&accounts, from, to, CalendarScope::Shown)
+                            .await?
+                    }
+                };
                 found.extend(copy.birthdays(&birthdays, from, to).await?);
                 found.sort_by_key(|o| o.start);
                 Ok::<_, mailrs_sync::SyncError>(found)
@@ -566,7 +575,7 @@ impl Effects for Ports {
 
     fn offer_undo(&self, said: String, held: u64) {
         if let Some(view) = self.view() {
-            view.offer_undo(said, held);
+            view.offer_undo(said, vec![held]);
         }
     }
 

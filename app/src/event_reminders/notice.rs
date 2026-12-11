@@ -67,7 +67,7 @@ where
         body.push_str(event.place.trim());
     }
     let mut buttons = Vec::new();
-    if event.conference.as_deref().is_some_and(joinable) {
+    if join_link(event).is_some() {
         buttons.push(Button::Join);
     }
     buttons.push(Button::Snooze);
@@ -148,10 +148,14 @@ pub fn key_of(target: &str) -> Option<Key> {
     serde_json::from_str(target).ok()
 }
 
-/// Whether a conference link is one Join may open. Google hands back
-/// `https` links; anything else stays off the notification.
-pub fn joinable(link: &str) -> bool {
-    link.starts_with("https://")
+/// The link Join opens for an event: `https` only, found in the
+/// conference field or the event's place and notes.
+pub fn join_link(event: &mailrs_domain::calendar::Event) -> Option<String> {
+    mailrs_client::calendar_words::meeting_link(
+        event.conference.as_deref(),
+        &event.place,
+        &event.description,
+    )
 }
 
 fn date_in<Z: TimeZone>(at: EpochMillis, zone: &Z) -> NaiveDate {
@@ -167,7 +171,7 @@ where
 {
     zone.timestamp_millis_opt(at)
         .single()
-        .map(|t| crate::clock_format::time_text(t.time()))
+        .map(|t| mailrs_client::clock_format::time_text(t.time()))
         .unwrap_or_default()
 }
 
@@ -206,7 +210,7 @@ mod tests {
 
     fn due(title: &str, start: EpochMillis, end: EpochMillis) -> Due {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             calendar: "work".into(),
             id: "review".into(),
@@ -326,6 +330,15 @@ mod tests {
             ..(*odd.occurrence.event).clone()
         });
         assert_eq!(notice(&odd, TWO_PM, &Lisbon).buttons, vec![Button::Snooze]);
+        odd.occurrence.event = Arc::new(Event {
+            description: "Dial in: https://us02web.zoom.us/j/123".into(),
+            ..(*odd.occurrence.event).clone()
+        });
+        assert_eq!(
+            notice(&odd, TWO_PM, &Lisbon).buttons,
+            vec![Button::Join, Button::Snooze],
+            "a known link in the notes counts, whatever the conference field holds"
+        );
     }
 
     #[test]

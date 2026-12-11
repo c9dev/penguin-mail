@@ -24,9 +24,9 @@ use futures::future::LocalBoxFuture;
 use mailrs_domain::{AccountId, MessageBody};
 
 use crate::core::{Core, Sync};
-use crate::open_thread::InlineImage;
 use crate::open_thread::run::InlinePictures as Found;
 use crate::recent::Weighed;
+use mailrs_client::inline::InlineImage;
 
 /// Largest inline image a page shows.
 const INLINE_LIMIT: i64 = 5 * 1024 * 1024;
@@ -76,7 +76,11 @@ pub(super) struct Picture {
 pub(super) fn inline_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Picture> {
     let mut wanted = Vec::new();
     for (message_id, body) in bodies {
-        if !body.html.as_deref().is_some_and(|h| h.contains("cid:")) {
+        if !body
+            .html
+            .as_deref()
+            .is_some_and(mailrs_mime::html::names_a_cid)
+        {
             continue;
         }
         for attachment in &body.attachments {
@@ -109,7 +113,7 @@ pub(super) fn thumbnails_wanted(bodies: &[(String, Arc<MessageBody>)]) -> Vec<Pi
             };
             if !attachment.mime_type.starts_with("image/")
                 || attachment.size > THUMBNAIL_LIMIT
-                || crate::render::shown_in_body(attachment, body)
+                || mailrs_client::render::shown_in_body(attachment, body)
                 || wanted.iter().any(|w| &w.attachment_id == attachment_id)
             {
                 continue;
@@ -363,6 +367,21 @@ mod tests {
         assert_eq!(wanted.len(), 1);
         assert_eq!(wanted[0].attachment_id, "a1");
         assert_eq!(wanted[0].cid.as_deref(), Some("logo"));
+    }
+
+    #[test]
+    fn an_image_named_in_upper_case_is_fetched_inline_and_leaves_no_row() {
+        let shouted = body(
+            Some(r#"<img src="CID:logo">"#),
+            vec![image("a1", Some("logo"), 1_000)],
+        );
+        let bodies = [("m1".to_string(), shouted)];
+        let inline: Vec<String> = inline_wanted(&bodies)
+            .into_iter()
+            .map(|w| w.attachment_id)
+            .collect();
+        assert_eq!(inline, ["a1"]);
+        assert!(thumbnails_wanted(&bodies).is_empty());
     }
 
     #[test]

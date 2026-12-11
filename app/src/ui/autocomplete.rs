@@ -14,8 +14,8 @@ use mailrs_store::contacts::Suggestion;
 
 use crate::compose::{format_recipients, parse_recipients};
 use crate::contacts::{cue, current_token, suggest};
-use crate::format::{account_color_index, account_label};
 use crate::ui::safe_popover::safe_popup_at;
+use mailrs_client::format::{account_color_index, account_label};
 
 /// Shared, replaceable list of people to suggest.
 pub type Contacts = Rc<RefCell<Rc<Vec<Suggestion>>>>;

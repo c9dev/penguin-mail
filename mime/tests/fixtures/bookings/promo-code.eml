@@ -1,0 +1,19 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@pinecone.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of offers@pinecone.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=offers@pinecone.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=pinecone.example
+From: Offers <offers@pinecone.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Use code SAVE20 at checkout
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <promo-code@pinecone.example>
+MIME-Version: 1.0
+List-Unsubscribe: <https://pinecone.example/u/1>
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Use code SAVE20 at checkout today and save.
+--=_b1--

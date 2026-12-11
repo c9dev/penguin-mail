@@ -10,7 +10,9 @@ use mailrs_sieve::script::Extensions;
 use mailrs_store::services::{self, Miss, ServiceKind};
 
 use crate::BackendError;
-use crate::services::finding::{ServiceProbe, confirm_found, find_services, keep_found, use_typed};
+use crate::services::finding::{
+    ServiceProbe, confirm_found, find_services, keep_found, pick_login, use_typed,
+};
 
 /// Takes the logins in `open` and refuses the rest; records every try.
 #[derive(Default)]
@@ -360,4 +362,194 @@ async fn the_store_keeps_why_until_a_server_is_found() {
     };
     keep_found(&db.0, account_id, &found).await.unwrap();
     assert!(db.0.read(services::all_misses).await.unwrap().is_empty());
+}
+
+/// Records the login each try carried and takes only `takes`.
+struct Logins {
+    takes: (String, String),
+    tried: Mutex<Vec<(String, String)>>,
+}
+
+impl ServiceProbe for Logins {
+    async fn dav(
+        &self,
+        _url: &str,
+        user: &str,
+        password: &str,
+        _kind: Kind,
+    ) -> Result<(), BackendError> {
+        self.tried
+            .lock()
+            .unwrap()
+            .push((user.to_string(), password.to_string()));
+        match (user, password) == (self.takes.0.as_str(), self.takes.1.as_str()) {
+            true => Ok(()),
+            false => Err(BackendError::NeedsReauth),
+        }
+    }
+
+    async fn sieve(
+        &self,
+        _host: &str,
+        _port: u16,
+        _user: &str,
+        _password: &str,
+    ) -> Result<Extensions, BackendError> {
+        Err(BackendError::Offline("closed".into()))
+    }
+}
+
+fn logins(user: &str, password: &str) -> Logins {
+    Logins {
+        takes: (user.into(), password.into()),
+        tried: Mutex::default(),
+    }
+}
+
+#[test]
+fn a_typed_login_is_picked_from_what_was_typed_and_kept() {
+    let account = ("me", "mail-pw");
+    let account_login = pick_login(account, ("", ""), None).unwrap();
+    assert_eq!(
+        (
+            account_login.user.as_str(),
+            account_login.password.as_str(),
+            account_login.separate
+        ),
+        ("me", "mail-pw", false),
+        "empty fields keep the account's login"
+    );
+    let both = pick_login(account, (" dav-user ", "dav-pw"), None).unwrap();
+    assert_eq!(
+        (both.user.as_str(), both.password.as_str(), both.separate),
+        ("dav-user", "dav-pw", true)
+    );
+    let password_only = pick_login(account, ("", "dav-pw"), None).unwrap();
+    assert_eq!(
+        (password_only.user.as_str(), password_only.separate),
+        ("me", true)
+    );
+    let kept = pick_login(account, ("dav-user", ""), Some(("dav-user", "kept-pw"))).unwrap();
+    assert_eq!((kept.password.as_str(), kept.separate), ("kept-pw", true));
+    let own_user = pick_login(account, ("me", ""), None).unwrap();
+    assert!(
+        !own_user.separate,
+        "the account's own user needs no new password"
+    );
+    assert!(
+        pick_login(account, ("someone", ""), Some(("dav-user", "kept-pw"))).is_err(),
+        "a new user name needs its password"
+    );
+}
+
+#[tokio::test]
+async fn a_typed_server_with_its_own_login_keeps_the_password_in_the_keyring_only() {
+    use crate::passwords::{MemoryPasswords, PasswordStore};
+    use crate::services::finding::use_typed_login;
+    use std::sync::Arc;
+    let db = crate::tests::store_with_imap_account().await;
+    let passwords = Arc::new(MemoryPasswords::default());
+    let probe = logins("dav-user", "dav-pw");
+    let kept = use_typed_login(
+        &probe,
+        &db.0,
+        Arc::clone(&passwords),
+        db.1,
+        ServiceKind::CardDav,
+        "dav.example.org/addressbooks/me/",
+        ("me", "mail-pw"),
+        ("dav-user", "dav-pw"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(kept.user_name, "dav-user");
+    assert_eq!(
+        passwords
+            .load_dav(db.1, ServiceKind::CardDav)
+            .unwrap()
+            .as_deref(),
+        Some("dav-pw")
+    );
+    assert_eq!(passwords.load_dav(db.1, ServiceKind::CalDav).unwrap(), None);
+    assert_eq!(
+        passwords.load(db.1).unwrap(),
+        None,
+        "the account's password is untouched"
+    );
+    let account_id = db.1;
+    let rows =
+        db.0.read(move |c| services::load(c, account_id))
+            .await
+            .unwrap();
+    assert!(
+        !format!("{rows:?}").contains("dav-pw"),
+        "the store never holds the password"
+    );
+
+    // The same user name again, with no password, keeps the kept one.
+    use_typed_login(
+        &probe,
+        &db.0,
+        Arc::clone(&passwords),
+        db.1,
+        ServiceKind::CardDav,
+        "dav.example.org/addressbooks/me/",
+        ("me", "mail-pw"),
+        ("dav-user", ""),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        probe.tried.lock().unwrap().last().unwrap(),
+        &("dav-user".to_string(), "dav-pw".to_string())
+    );
+
+    // Back to the account's login: the server takes it, and the kept one goes.
+    let account_probe = logins("me", "mail-pw");
+    let back = use_typed_login(
+        &account_probe,
+        &db.0,
+        Arc::clone(&passwords),
+        db.1,
+        ServiceKind::CardDav,
+        "dav.example.org/addressbooks/me/",
+        ("me", "mail-pw"),
+        ("", ""),
+    )
+    .await
+    .unwrap();
+    assert_eq!(back.user_name, "me");
+    assert_eq!(
+        passwords.load_dav(db.1, ServiceKind::CardDav).unwrap(),
+        None
+    );
+}
+
+#[tokio::test]
+async fn a_login_the_server_refuses_keeps_nothing() {
+    use crate::passwords::{MemoryPasswords, PasswordStore};
+    use crate::services::finding::use_typed_login;
+    use std::sync::Arc;
+    let db = crate::tests::store_with_imap_account().await;
+    let passwords = Arc::new(MemoryPasswords::default());
+    let probe = logins("dav-user", "right");
+    let refused = use_typed_login(
+        &probe,
+        &db.0,
+        Arc::clone(&passwords),
+        db.1,
+        ServiceKind::CalDav,
+        "dav.example.org",
+        ("me", "mail-pw"),
+        ("dav-user", "wrong"),
+    )
+    .await;
+    assert!(refused.is_err());
+    assert_eq!(passwords.load_dav(db.1, ServiceKind::CalDav).unwrap(), None);
+    let account_id = db.1;
+    let rows =
+        db.0.read(move |c| services::load(c, account_id))
+            .await
+            .unwrap();
+    assert!(rows.is_empty());
 }

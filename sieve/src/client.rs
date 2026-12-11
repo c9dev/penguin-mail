@@ -21,6 +21,10 @@ pub enum SieveError {
     Network(String),
     #[error("TLS failed: {0}")]
     Tls(String),
+    /// The server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     #[error("the server refused the login: {0}")]
     Auth(String),
     /// A NO, with the server's own words.
@@ -289,7 +293,7 @@ impl ManageSieveClient {
             }
             plain.simple("STARTTLS\r\n".into()).await?;
             let tcp = plain.reader.into_inner();
-            let tls = crate::tls::handshake(&self.host, tcp).await?;
+            let tls = crate::tls::handshake(&self.host, self.port, tcp).await?;
             let mut session = Session::new(tls);
             session.caps = session.read_capabilities().await?;
             session.authenticate(&self.login).await?;

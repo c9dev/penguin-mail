@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::glib;
-use mailrs_ai::{Model, ModelList, ProviderConfig};
+use mailrs_ai::{ApiProvider, CliTool, Model, ModelList, ProviderConfig};
 
 use crate::app::App;
 use crate::assistant::{self, ANTHROPIC_KEY, LOCAL_KEY};
@@ -66,10 +66,17 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
 
     let connections = adw::PreferencesGroup::builder()
         .title(gettext("Connections"))
-        .description(gettext(
-            "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local \
-             models keep your mail on this computer. With Anthropic or a Claude \
-             subscription, what a feature reads goes to Anthropic.",
+        .description(format!(
+            "{} {}",
+            gettext(
+                "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local \
+                 models keep your mail on this computer. With Anthropic or a Claude \
+                 subscription, what a feature reads goes to Anthropic.",
+            ),
+            gettext(
+                "With Grok, Copilot, OpenCode, or an API key, what a feature reads \
+                 goes to the provider you choose.",
+            ),
         ))
         .build();
 
@@ -88,12 +95,29 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         .title(gettext("Anthropic API Key"))
         .show_apply_button(true)
         .build();
+    // A hosted API: which one, and its key.
+    let provider_names: Vec<&str> = ApiProvider::ALL.iter().map(|p| p.name()).collect();
+    let api_provider = adw::ComboRow::builder()
+        .title(gettext("Provider"))
+        .model(&gtk::StringList::new(&provider_names))
+        .selected(
+            ApiProvider::ALL
+                .iter()
+                .position(|p| *p == ai.api_provider)
+                .unwrap_or(0) as u32,
+        )
+        .build();
+    let api_key = adw::PasswordEntryRow::builder()
+        .show_apply_button(true)
+        .build();
     // Every picker and Test button reads the fields through this, so they
     // ask what the dialog shows rather than what was last saved.
     let typed = Typed {
         base_url: base_url.clone(),
         local_key: local_key.clone(),
         anthropic_key: anthropic_key.clone(),
+        api_provider: api_provider.clone(),
+        api_key: api_key.clone(),
     };
 
     let local = connection_row(AiProvider::Local, &ai.base_url);
@@ -115,9 +139,20 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         },
     );
     claude.add_row(&test_row(app, dialog, AiProvider::ClaudeCode, &typed));
+    let api = connection_row(AiProvider::Api, "");
+    api.add_row(&api_provider);
+    api.add_row(&api_key);
+    api.add_row(&test_row(app, dialog, AiProvider::Api, &typed));
     for row in [&local, &anthropic, &claude] {
         connections.add(row);
     }
+    for tool in CliTool::ALL {
+        let connection = AiProvider::of_cli(tool);
+        let row = connection_row(connection, &cli_subtitle(tool));
+        row.add_row(&test_row(app, dialog, connection, &typed));
+        connections.add(&row);
+    }
+    connections.add(&api);
     page.add(&connections);
 
     let base_url_shown = local.clone();
@@ -181,11 +216,64 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         used_for.add(&row.expander);
     }
 
+    let used_for_rows = rows.clone();
     let assistant_row = rows
         .into_iter()
         .find(|row| row.feature == Feature::Assistant)
         .expect("Feature::ALL holds the assistant");
-    page.add(&detected_group(app, assistant_row, &base_url, &local));
+    let refresh_api: Rc<dyn Fn()> = {
+        let (api, api_provider, api_key) = (api.clone(), api_provider.clone(), api_key.clone());
+        Rc::new(move || show_api_key(&api, &api_provider, &api_key))
+    };
+    refresh_api();
+    let rows = used_for_rows.clone();
+    let (weak, refresh) = (Rc::downgrade(app), Rc::clone(&refresh_api));
+    api_provider.connect_selected_notify(move |row| {
+        let Some(app) = weak.upgrade() else { return };
+        let Some(provider) = ApiProvider::ALL.get(row.selected() as usize) else {
+            return;
+        };
+        app.change_settings(Change::Ai(AiChange::ApiProvider(*provider)));
+        refresh();
+        // A feature on this connection shows the new provider's model.
+        for feature_row in &rows {
+            if matches!(
+                app.settings().ai.use_for(feature_row.feature),
+                Use::Model {
+                    connection: AiProvider::Api,
+                    ..
+                }
+            ) {
+                feature_row.choose(&app, AiProvider::Api);
+            }
+        }
+    });
+    let (toasts, refresh) = (dialog.downgrade(), Rc::clone(&refresh_api));
+    let provider_row = api_provider.clone();
+    api_key.connect_apply(move |row| {
+        let Some(toasts) = toasts.upgrade() else {
+            return;
+        };
+        let key = row.text();
+        if let Some(provider) = ApiProvider::ALL.get(provider_row.selected() as usize) {
+            assistant::save_key(&provider.key_name(), &key);
+        }
+        toasts.add_toast(crate::ui::toast(&if key.trim().is_empty() {
+            gettext("Removed the key")
+        } else {
+            gettext("Saved in the keyring")
+        }));
+        row.set_text("");
+        refresh();
+    });
+    page.add(&detected_group(
+        app,
+        assistant_row,
+        &base_url,
+        &local,
+        &api_provider,
+        Rc::clone(&refresh_api),
+    ));
     page.add(&used_for);
     page.add(&language_group(app, dialog, &ai));
 
@@ -193,7 +281,8 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         .title(gettext("Reasoning"))
         .description(gettext(
             "Ask supported models to think before answering. Turning this off can make \
-             replies faster. Claude Code uses its own settings.",
+             replies faster. With it on, Claude Code thinks as its own settings say. The \
+             other coding tools always use their own settings.",
         ))
         .build();
     for (title, on, change) in [
@@ -206,6 +295,11 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
             gettext("Email Translations"),
             ai.translation_reasoning,
             AiChange::TranslationReasoning,
+        ),
+        (
+            gettext("Reading Bookings"),
+            ai.bookings_reasoning,
+            AiChange::BookingsReasoning,
         ),
     ] {
         let row = adw::SwitchRow::builder().title(title).active(on).build();
@@ -259,6 +353,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
     // settings that choose and restrain the model itself.
     page.add(&crate::ui::assistant_web_prefs::group(app));
     page.add(&crate::ui::assistant_mcp_prefs::group(app, dialog));
+    page.add(&crate::ui::assistant_outside_prefs::group(app));
     page.add(&crate::ui::assistant_skills_prefs::group(app));
 
     page
@@ -383,6 +478,59 @@ fn always_allowed(app: &Rc<App>) -> adw::PreferencesGroup {
     group
 }
 
+/// What a coding-agent CLI's row says: where it was found, or how to get it.
+fn cli_subtitle(tool: CliTool) -> String {
+    let Some(path) = mailrs_ai::find_program(tool.program()) else {
+        return fill(
+            &gettext("Not found. Install {tool} and sign in by running {command}."),
+            &[("tool", tool.name()), ("command", tool.sign_in_hint())],
+        );
+    };
+    fill(
+        &gettext("Uses your {tool} login through {path}"),
+        &[("tool", tool.name()), ("path", &path.display().to_string())],
+    )
+}
+
+/// The API connection's row for the provider picked now: what its key
+/// field is called, and whether a key is saved or waits in the environment.
+fn show_api_key(
+    api: &adw::ExpanderRow,
+    provider_row: &adw::ComboRow,
+    key_row: &adw::PasswordEntryRow,
+) {
+    let Some(provider) = ApiProvider::ALL.get(provider_row.selected() as usize) else {
+        return;
+    };
+    let saved = assistant::load_key(&provider.key_name()).is_some();
+    let state = if saved {
+        gettext("Key saved in the keyring")
+    } else if provider.env_key().is_some() {
+        fill(
+            &gettext("Using the key in {variable}"),
+            &[("variable", provider.env_var())],
+        )
+    } else {
+        gettext("No key saved")
+    };
+    api.set_subtitle(&glib::markup_escape_text(&format!(
+        "{}: {state}",
+        provider.name()
+    )));
+    let title = fill(
+        &gettext("{provider} API Key"),
+        &[("provider", provider.name())],
+    );
+    key_row.set_title(&if saved {
+        fill(
+            &gettext("{provider} API Key (Saved)"),
+            &[("provider", provider.name())],
+        )
+    } else {
+        title
+    });
+}
+
 /// One connection under Connections, holding the rows that set it up.
 fn connection_row(connection: AiProvider, subtitle: &str) -> adw::ExpanderRow {
     crate::ui::disclosure::row(
@@ -418,7 +566,7 @@ fn test_row(
         // person looks at a different one is how a working server gets
         // reported as broken.
         let ai = app.settings().ai;
-        let config = match typed.config(ai.clone(), connection, &model_to_test(&ai, connection)) {
+        let config = match typed.config(ai.clone(), connection, &test_model(&ai, connection)) {
             Ok(config) => config,
             Err(problem) => return toasts.add_toast(crate::ui::toast(&problem)),
         };
@@ -451,6 +599,14 @@ fn model_to_test(ai: &AiSettings, connection: AiProvider) -> String {
         .find(|(on, model)| *on == connection && !model.trim().is_empty())
         .map(|(_, model)| model)
         .unwrap_or_else(|| ai.model_on(connection).to_string())
+}
+
+/// The model name a Test asks with. A connection with none chosen yet is
+/// still worth testing, and listing models needs no name.
+fn test_model(ai: &AiSettings, connection: AiProvider) -> String {
+    Some(model_to_test(ai, connection))
+        .filter(|model| !model.trim().is_empty())
+        .unwrap_or_else(|| "list".to_string())
 }
 
 /// One feature under Used For: where it runs and on which model.
@@ -573,6 +729,8 @@ struct Typed {
     base_url: adw::EntryRow,
     local_key: adw::PasswordEntryRow,
     anthropic_key: adw::PasswordEntryRow,
+    api_provider: adw::ComboRow,
+    api_key: adw::PasswordEntryRow,
 }
 
 impl Typed {
@@ -587,6 +745,12 @@ impl Typed {
         connection: AiProvider,
         model: &str,
     ) -> Result<ProviderConfig, String> {
+        // The provider shown, which the model below belongs to.
+        let provider = ApiProvider::ALL
+            .get(self.api_provider.selected() as usize)
+            .copied()
+            .unwrap_or(ai.api_provider);
+        ai.api_provider = provider;
         ai.set_use(
             Feature::Assistant,
             Use::Model {
@@ -603,8 +767,16 @@ impl Typed {
         let typed_key = match connection {
             AiProvider::Local => self.local_key.text().trim().to_string(),
             AiProvider::Anthropic => self.anthropic_key.text().trim().to_string(),
+            AiProvider::Api => self.api_key.text().trim().to_string(),
             _ => String::new(),
         };
+        if connection == AiProvider::Api && !typed_key.is_empty() {
+            return Ok(ProviderConfig::Api {
+                provider,
+                api_key: typed_key,
+                model: model.trim().to_string(),
+            });
+        }
         if connection == AiProvider::Anthropic && !typed_key.is_empty() {
             // `model_for` refuses for want of a saved key before it could
             // be told about this one, so this answers in its place.
@@ -641,8 +813,16 @@ impl Picker {
     /// The first entry, which empties the field. Claude Code picks its own
     /// model then; the other connections need a name.
     fn default_label(&self) -> Option<String> {
-        (self.connection.get() == AiProvider::ClaudeCode)
-            .then(|| gettext("Claude Code's own default"))
+        let connection = self.connection.get();
+        match connection {
+            AiProvider::ClaudeCode => Some(gettext("Claude Code's own default")),
+            // OpenCode's own default is a free tier that runs out.
+            AiProvider::Grok | AiProvider::Copilot => Some(fill(
+                &gettext("{tool}'s own default"),
+                &[("tool", &connection.label())],
+            )),
+            _ => None,
+        }
     }
 }
 
@@ -893,25 +1073,28 @@ fn sentence(err: &anyhow::Error) -> String {
     format!("{start}{}.", chars.as_str().trim_end_matches('.'))
 }
 
-/// Servers and Claude Code found on this computer, each with a Use button
+/// Servers, coding-agent CLIs and API keys found on this computer, each with a Use button
 /// that sets up the connection and puts the assistant on it.
 fn detected_group(
     app: &Rc<App>,
     assistant_row: FeatureRow,
     base_url: &adw::EntryRow,
     local: &adw::ExpanderRow,
+    api_provider: &adw::ComboRow,
+    refresh_api: Rc<dyn Fn()>,
 ) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(gettext("Found on This Computer"))
         .build();
     let looking = adw::ActionRow::builder()
         .title(gettext(
-            "Looking for LM Studio, Ollama, Unsloth, and Claude Code…",
+            "Looking for local servers, coding-agent tools, and API keys…",
         ))
         .build();
     group.add(&looking);
     let (app, group_ref) = (Rc::clone(app), group.clone());
     let (base_url, local) = (base_url.clone(), local.clone());
+    let api_provider = api_provider.clone();
     glib::spawn_future_local(async move {
         let found = app
             .core
@@ -924,8 +1107,9 @@ fn detected_group(
                 &adw::ActionRow::builder()
                     .title(gettext("Nothing found"))
                     .subtitle(gettext(
-                        "Start LM Studio's server or Ollama, or install Claude Code, \
-                         then open Preferences again.",
+                        "Start LM Studio's server or Ollama, install Claude Code, \
+                         Grok, Copilot, or OpenCode, or set an API key variable such as \
+                         OPENAI_API_KEY, then open Preferences again.",
                     ))
                     .build(),
             );
@@ -933,6 +1117,12 @@ fn detected_group(
         }
         for item in found {
             let subtitle = match item.models.len() {
+                _ if item.sign_in.is_some() => fill(
+                    &gettext(
+                        "Not signed in. Run {command} in a terminal, then open Preferences again.",
+                    ),
+                    &[("command", item.sign_in.unwrap_or_default())],
+                ),
                 0 => String::new(),
                 1 => item.models[0].clone(),
                 n => fill_plural(
@@ -961,6 +1151,7 @@ fn detected_group(
                 base_url.clone(),
                 local.clone(),
             );
+            let (api_provider, refresh_api) = (api_provider.clone(), Rc::clone(&refresh_api));
             use_it.connect_clicked(move |_| {
                 let config = item.config.clone();
                 let first = item.models.first().cloned().unwrap_or_default();
@@ -986,10 +1177,24 @@ fn detected_group(
                         )));
                         AiProvider::ClaudeCode
                     }
+                    ProviderConfig::Cli { tool, .. } => AiProvider::of_cli(tool),
+                    ProviderConfig::Api {
+                        provider, api_key, ..
+                    } => {
+                        assistant::save_key(&provider.key_name(), &api_key);
+                        app.change_settings(Change::Ai(AiChange::ApiProvider(provider)));
+                        if let Some(at) = ApiProvider::ALL.iter().position(|p| *p == provider) {
+                            api_provider.set_selected(at as u32);
+                        }
+                        refresh_api();
+                        AiProvider::Api
+                    }
                 };
                 assistant_row.choose(&app, connection);
             });
-            row.add_suffix(&use_it);
+            if item.sign_in.is_none() {
+                row.add_suffix(&use_it);
+            }
             group_ref.add(&row);
         }
     });

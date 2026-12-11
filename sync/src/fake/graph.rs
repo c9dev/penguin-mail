@@ -119,6 +119,12 @@ pub struct GraphState {
     pub mail_log: Vec<Logged>,
     /// The ids of each metadata fetch, one entry a call.
     pub meta_fetches: Vec<Vec<String>>,
+    /// Messages Microsoft answers 403 for, as one it quarantined.
+    /// When set, listing the folders answers this.
+    pub folders_error: Option<GraphError>,
+    /// The folder of each delta page read.
+    pub delta_reads: Vec<String>,
+    pub forbidden: std::collections::HashSet<String>,
     /// The most messages one listing page holds, below what was asked, as
     /// Graph may answer a short page with a next link.
     pub listing_page: Option<usize>,
@@ -135,6 +141,9 @@ pub struct GraphState {
     pub event_log: Vec<Logged>,
     /// `transactionId` to the event it made, so a retried create finds it.
     pub transactions: HashMap<String, String>,
+    /// The file UID kept on an event (by event id). Graph answers it only
+    /// to a call that expands the property, never in a create or a delta.
+    pub file_uids: HashMap<String, String>,
     pub responses: Vec<Answered>,
     /// The body of every event create and change, as sent.
     pub event_bodies: Vec<serde_json::Value>,
@@ -310,6 +319,11 @@ impl FakeGraph {
 
     /// Every call in `area` answers `err` from now on, as a tenant that
     /// blocks the feature does.
+    /// Makes listing the folders answer `err`, or work again with `None`.
+    pub fn fail_folder_listing(&self, err: Option<GraphError>) {
+        self.with(|s| s.folders_error = err);
+    }
+
     pub fn refuse(&self, area: Area, err: GraphError) {
         self.with(|s| s.refused.insert(area, err));
     }

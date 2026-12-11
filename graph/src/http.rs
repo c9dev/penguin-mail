@@ -550,7 +550,10 @@ impl Graph {
                     BatchResponse {
                         id,
                         status: u16::try_from(entry["status"].as_u64()?).ok()?,
-                        body: entry.get_mut("body").map(Value::take).unwrap_or(Value::Null),
+                        body: entry
+                            .get_mut("body")
+                            .map(Value::take)
+                            .unwrap_or(Value::Null),
                         retry_after,
                     },
                 ))

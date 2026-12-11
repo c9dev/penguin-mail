@@ -10,7 +10,7 @@ use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
-use mailrs_domain::calendar::{Event, Occurrence};
+use mailrs_domain::calendar::{Event, Occurrence, Status};
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
@@ -80,6 +80,8 @@ impl EventBlock {
                 block.imp().dashed.set(Some(outline_colour(colour)));
             }
             AnswerState::Declined => button.add_css_class("declined"),
+            AnswerState::Cancelled => button.add_css_class("cancelled"),
+            AnswerState::Tentative => button.add_css_class("tentative"),
             AnswerState::Answered => {}
         }
         let look = kinds::look(&event.kind);
@@ -102,7 +104,8 @@ impl EventBlock {
         let text = gtk::Box::new(gtk::Orientation::Vertical, 0);
         // A whole-day out of office comes as midnight to midnight and
         // sits with the all-day entries, where "00:00" says nothing.
-        let whole_days = event.all_day || super::layout::whole_days(o.start, o.end, zone).is_some();
+        let whole_days = event.all_day
+            || mailrs_client::calendar_layout::whole_days(o.start, o.end, zone).is_some();
         let row = if whole_days {
             let row = TitleRow::new(&title, None);
             text.append(&row);
@@ -128,7 +131,7 @@ impl EventBlock {
         // The bar sits 1 px in and the text 11 px in, as the mockup has
         // them. Focus time and a birthday put their icon between the two,
         // level with the title's first line.
-        let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let content = RowBox::new(6);
         content.append(&bar);
         if let Some(icon) = look.icon() {
             let image = gtk::Image::builder()
@@ -205,6 +208,9 @@ impl EventBlock {
     /// enough to hold them above its time.
     pub fn set_title_lines(&self, lines: i32) {
         self.title.imp().lines.set(lines.max(1));
+        if let Some((_, all)) = &*self.title.imp().probes.borrow() {
+            all.set_lines(lines.max(1));
+        }
         self.title.queue_resize();
     }
 }
@@ -303,6 +309,137 @@ glib::wrapper! {
         @implements gtk::Accessible, gtk::Actionable, gtk::Buildable, gtk::ConstraintTarget;
 }
 
+mod row_box {
+    use std::cell::{Cell, RefCell};
+
+    use super::*;
+
+    /// A row of children side by side that gives the last one the width
+    /// the rest leave, and measures a height for any width from that one
+    /// division. A `gtk::Box` measures its children's height at one width
+    /// for its minimum and another for its natural size, and a title that
+    /// wraps taller when narrower then makes a minimum above the natural
+    /// height, which GTK warns about on every measure.
+    #[derive(Default)]
+    pub struct RowBox {
+        pub children: RefCell<Vec<gtk::Widget>>,
+        pub spacing: Cell<i32>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for RowBox {
+        const NAME: &'static str = "MailrsRowBox";
+        type Type = super::RowBox;
+        type ParentType = gtk::Widget;
+    }
+
+    impl ObjectImpl for RowBox {
+        fn dispose(&self) {
+            self.children.take();
+            while let Some(child) = self.obj().first_child() {
+                child.unparent();
+            }
+        }
+    }
+
+    impl RowBox {
+        fn shown(&self) -> Vec<gtk::Widget> {
+            self.children
+                .borrow()
+                .iter()
+                .filter(|child| child.is_visible())
+                .cloned()
+                .collect()
+        }
+
+        /// The width each shown child gets in `width`: every child but
+        /// the last its natural width, the last what is left, between its
+        /// own minimum and natural width.
+        fn widths(&self, children: &[gtk::Widget], width: i32) -> Vec<i32> {
+            let Some((last, rest)) = children.split_last() else {
+                return Vec::new();
+            };
+            let mut widths: Vec<i32> = rest
+                .iter()
+                .map(|child| child.measure(gtk::Orientation::Horizontal, -1).1)
+                .collect();
+            let used: i32 = widths.iter().sum::<i32>() + self.spacing.get() * rest.len() as i32;
+            let (least, wanted, _, _) = last.measure(gtk::Orientation::Horizontal, -1);
+            widths.push((width - used).clamp(least, wanted.max(least)));
+            widths
+        }
+    }
+
+    impl WidgetImpl for RowBox {
+        fn request_mode(&self) -> gtk::SizeRequestMode {
+            gtk::SizeRequestMode::HeightForWidth
+        }
+
+        fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
+            let children = self.shown();
+            let gaps = self.spacing.get() * children.len().saturating_sub(1) as i32;
+            if orientation == gtk::Orientation::Horizontal {
+                let (mut least, mut wanted) = (gaps, gaps);
+                for child in &children {
+                    let (min, nat, _, _) = child.measure(orientation, -1);
+                    least += min;
+                    wanted += nat;
+                }
+                return (least, wanted, -1, -1);
+            }
+            let widths = if for_size < 0 {
+                vec![-1; children.len()]
+            } else {
+                self.widths(&children, for_size)
+            };
+            let (mut least, mut wanted) = (0, 0);
+            for (child, width) in children.iter().zip(widths) {
+                let (min, nat, _, _) = child.measure(orientation, width);
+                least = least.max(min);
+                wanted = wanted.max(nat);
+            }
+            (least, wanted, -1, -1)
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, baseline: i32) {
+            let children = self.shown();
+            let widths = self.widths(&children, width);
+            let mut x = 0;
+            for (child, w) in children.iter().zip(widths) {
+                child.size_allocate(&gdk::Rectangle::new(x, 0, w, height), baseline);
+                x += w + self.spacing.get();
+            }
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct RowBox(ObjectSubclass<row_box::RowBox>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl RowBox {
+    fn new(spacing: i32) -> RowBox {
+        let row: RowBox = glib::Object::new();
+        row.imp().spacing.set(spacing);
+        row
+    }
+
+    fn append(&self, child: &impl IsA<gtk::Widget>) {
+        child.set_parent(self);
+        self.imp()
+            .children
+            .borrow_mut()
+            .push(child.clone().upcast());
+    }
+
+    fn set_spacing(&self, spacing: i32) {
+        self.imp().spacing.set(spacing);
+        self.queue_resize();
+    }
+}
+
 mod title_row {
     use std::cell::{Cell, RefCell};
 
@@ -317,6 +454,11 @@ mod title_row {
     pub struct TitleRow {
         pub title: RefCell<Option<gtk::Label>>,
         pub clock: RefCell<Option<gtk::Widget>>,
+        /// Copies of the title that are never drawn, at one line and at
+        /// all the lines the block has: measuring one asks what the title
+        /// would need without changing the title, so a measure gives the
+        /// same answer each time and asks GTK for no new layout.
+        pub probes: RefCell<Option<(gtk::Label, gtk::Label)>>,
         /// The lines the block is tall enough for.
         pub lines: Cell<i32>,
     }
@@ -326,6 +468,7 @@ mod title_row {
             TitleRow {
                 title: RefCell::default(),
                 clock: RefCell::default(),
+                probes: RefCell::default(),
                 lines: Cell::new(1),
             }
         }
@@ -342,6 +485,7 @@ mod title_row {
         fn dispose(&self) {
             self.title.take();
             self.clock.take();
+            self.probes.take();
             while let Some(child) = self.obj().first_child() {
                 child.unparent();
             }
@@ -375,19 +519,27 @@ mod title_row {
                 }
                 _ => {
                     // The height depends on how many lines the title
-                    // keeps at this width, so that is chosen here, before
-                    // the label measures; a change made while allocating
-                    // would come after the height was already settled.
+                    // keeps at this width, so that is chosen here, from
+                    // a copy of the title rather than the title itself.
                     let title_nat = title.measure(gtk::Orientation::Horizontal, -1).1;
                     let room = if for_size >= 0 {
                         self.room(for_size, clock_nat, title_nat)
                     } else {
                         -1
                     };
-                    if room >= 0 {
-                        self.fit_lines(&title, room);
+                    let probes = self.probes.borrow().clone();
+                    let (one, all) = probes.unzip();
+                    let probe = if room >= 0
+                        && super::title_lines(self.lines.get(), widest_word(&title), room) == 1
+                    {
+                        one
+                    } else {
+                        all
                     }
-                    let (title_min, title_nat, _, _) = title.measure(orientation, room);
+                    .unwrap_or_else(|| title.clone());
+                    // A label cannot be measured narrower than its ellipsis.
+                    let room = room.max(probe.measure(gtk::Orientation::Horizontal, -1).0);
+                    let (title_min, title_nat, _, _) = probe.measure(orientation, room);
                     let clock_height = clock.map_or(0, |c| c.measure(orientation, -1).1);
                     (
                         title_min.max(clock_height),
@@ -411,7 +563,9 @@ mod title_row {
                 && super::beside_title(width, clock_width, title_width) == TimeShown::Start;
             let room = self.room(width, clock_width, title_width);
             self.fit_lines(&title, room);
-            title.allocate(room, height, baseline, None);
+            // A lane narrower than the ellipsis lets the label overhang.
+            let least = title.measure(gtk::Orientation::Horizontal, -1).0;
+            title.allocate(room.max(least), height, baseline, None);
             if let Some(clock) = clock {
                 clock.set_child_visible(beside);
                 if beside {
@@ -470,6 +624,22 @@ impl TitleRow {
         }
         row.imp().title.replace(Some(title.clone()));
         row.imp().clock.replace(clock.cloned());
+        let probe = |lines| {
+            let probe = gtk::Label::builder()
+                .label(title.label())
+                .css_classes(["title"])
+                .xalign(0.0)
+                .ellipsize(pango::EllipsizeMode::End)
+                .wrap(true)
+                .wrap_mode(pango::WrapMode::Word)
+                .lines(lines)
+                .accessible_role(gtk::AccessibleRole::Presentation)
+                .build();
+            probe.set_child_visible(false);
+            probe.set_parent(&row);
+            probe
+        };
+        row.imp().probes.replace(Some((probe(1), probe(1))));
         row
     }
 }
@@ -533,18 +703,26 @@ pub fn is_compact(start: EpochMillis, end: EpochMillis) -> bool {
     end - start < COMPACT_MS
 }
 
-/// Whether nobody has answered `event` yet, or the reader declined it,
-/// for the dashed outline and the strike-through.
+/// How `event` stands with the reader: cancelled, declined, not answered
+/// yet or answered Maybe, each drawn its own way (the dashed outline, the
+/// strike-through, the dashed bar).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum AnswerState {
     Unanswered,
     Declined,
+    Cancelled,
+    Tentative,
     Answered,
 }
 
+/// Cancelled: the event's status says so, whatever the reader answered.
 /// Unanswered: the account is a guest, not the organizer, and has not
-/// answered. Declined: the account's own answer was No.
+/// answered. Declined: the account's own answer was No. Tentative: it was
+/// Maybe, or the event is marked tentative.
 pub(super) fn answer_state(event: &Event) -> AnswerState {
+    if event.status == Status::Cancelled {
+        return AnswerState::Cancelled;
+    }
     if event.my_answer == Some(Answer::No) {
         return AnswerState::Declined;
     }
@@ -554,6 +732,8 @@ pub(super) fn answer_state(event: &Event) -> AnswerState {
         .any(|guest| guest.me && !guest.organizer && guest.answer.is_none());
     if unanswered {
         AnswerState::Unanswered
+    } else if event.my_answer == Some(Answer::Maybe) || event.status == Status::Tentative {
+        AnswerState::Tentative
     } else {
         AnswerState::Answered
     }
@@ -570,18 +750,20 @@ pub(super) fn description(event: &Event) -> String {
     match answer_state(event) {
         AnswerState::Unanswered => gettext("Not answered yet"),
         AnswerState::Declined => gettext("Declined"),
+        AnswerState::Cancelled => gettext("Canceled"),
+        AnswerState::Tentative => gettext("Tentative"),
         AnswerState::Answered => String::new(),
     }
 }
 
 /// "10:00" or "10:00 AM" in `zone`'s local time, in the clock
-/// [`crate::clock_format::current`] names.
+/// [`mailrs_client::clock_format::current`] names.
 fn clock<Z: TimeZone>(at: EpochMillis, zone: &Z) -> String
 where
     Z::Offset: std::fmt::Display,
 {
     DateTime::<Utc>::from_timestamp_millis(at)
-        .map(|utc| crate::clock_format::time_text(utc.with_timezone(zone).time()))
+        .map(|utc| mailrs_client::clock_format::time_text(utc.with_timezone(zone).time()))
         .unwrap_or_default()
 }
 
@@ -657,11 +839,15 @@ where
     let title = match day {
         Some(day) => fill(
             &gettext("{title}, {day}"),
-            &[("title", &named), ("day", &super::words::day_words(day))],
+            &[
+                ("title", &named),
+                ("day", &mailrs_client::calendar_words::day_words(day)),
+            ],
         ),
         None => named,
     };
-    if o.event.all_day || super::layout::whole_days(o.start, o.end, zone).is_some() {
+    if o.event.all_day || mailrs_client::calendar_layout::whole_days(o.start, o.end, zone).is_some()
+    {
         fill(
             &gettext("{title}, all day, {calendar}"),
             &[("title", &title), ("calendar", calendar_name)],
@@ -758,6 +944,21 @@ mod tests {
     }
 
     #[test]
+    fn answering_maybe_is_tentative() {
+        let event = event(false, Some(Answer::Maybe));
+        assert_eq!(answer_state(&event), AnswerState::Tentative);
+        assert_eq!(description(&event), "Tentative");
+    }
+
+    #[test]
+    fn a_cancelled_event_is_named_over_the_answer() {
+        let mut event = event(false, Some(Answer::No));
+        event.status = Status::Cancelled;
+        assert_eq!(answer_state(&event), AnswerState::Cancelled);
+        assert_eq!(description(&event), "Canceled");
+    }
+
+    #[test]
     fn an_event_the_account_organizes_needs_no_answer() {
         let mut event = event(false, None);
         event.guests.push(mailrs_domain::calendar::Guest {
@@ -786,7 +987,7 @@ mod tests {
     #[test]
     fn the_accessible_name_reads_the_time_and_the_calendar() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(false, None));
         let o = Occurrence {
             account_id: 1,
@@ -803,7 +1004,7 @@ mod tests {
     #[test]
     fn a_block_in_a_week_names_its_day() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(false, None));
         let o = Occurrence {
             account_id: 1,
@@ -821,7 +1022,7 @@ mod tests {
     #[test]
     fn an_all_day_block_in_a_week_names_its_day() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(true, None));
         let o = Occurrence {
             account_id: 1,
@@ -840,7 +1041,7 @@ mod tests {
     fn an_out_of_office_block_says_what_it_is() {
         use mailrs_domain::calendar::{Decline, Kind};
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             kind: Kind::OutOfOffice(Decline::default()),
             ..event(false, None)
@@ -861,7 +1062,7 @@ mod tests {
     fn a_block_titled_with_its_type_says_it_once() {
         use mailrs_domain::calendar::{Decline, Kind};
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             kind: Kind::Focus(Decline::default()),
             title: "Focus time".into(),
@@ -883,7 +1084,7 @@ mod tests {
     fn a_birthday_chip_says_it_is_a_birthday() {
         use mailrs_domain::calendar::Kind;
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = Event {
             kind: Kind::Birthday,
             title: "Ana".into(),
@@ -924,7 +1125,7 @@ mod tests {
     #[test]
     fn an_all_day_event_reads_all_day() {
         mailrs_domain::translate::set_date_locale("en_US");
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let event = std::sync::Arc::new(event(true, None));
         let o = Occurrence {
             account_id: 1,

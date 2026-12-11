@@ -1,0 +1,18 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@casadomiradouro.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of reservas@casadomiradouro.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=reservas@casadomiradouro.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=casadomiradouro.example
+From: Reservas <reservas@casadomiradouro.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Booking confirmation K7QX2M
+Date: Mon, 05 Oct 2026 10:00:00 +0100
+Message-ID: <plain-confirmation@casadomiradouro.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Dear Dana, your stay from 16 to 19 October is confirmed. Reference K7QX2M.
+--=_b1--

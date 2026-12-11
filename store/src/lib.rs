@@ -4,8 +4,10 @@
 pub mod accounts;
 pub mod address_book;
 pub mod bodies;
+pub mod bookings;
 pub mod calendar;
 pub mod calendar_list;
+pub mod certificates;
 pub mod contact_offers;
 pub mod contacts;
 mod db;
@@ -13,6 +15,7 @@ mod deletion;
 pub mod drafts;
 mod error;
 pub mod event_reminders;
+pub mod ews;
 pub mod flags;
 pub mod follow_ups;
 pub mod image_senders;

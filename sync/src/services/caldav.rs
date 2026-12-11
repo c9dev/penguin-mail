@@ -635,6 +635,15 @@ impl<D: DavApi> CalendarService for CalDav<D> {
             .map_err(|e| self.err(e))
     }
 
+    async fn holds_uid(&self, calendar: &str, uid: &str) -> Result<bool, BackendError> {
+        Ok(self
+            .api
+            .find_uid(calendar, uid)
+            .await
+            .map_err(|e| self.err(e))?
+            .is_some())
+    }
+
     async fn import_event(&self, event: &model::Event) -> Result<model::Event, BackendError> {
         if event.uid.trim().is_empty() {
             return Err(BackendError::Refused(gettext(

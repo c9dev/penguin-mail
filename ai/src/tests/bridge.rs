@@ -138,3 +138,92 @@ async fn tool_calls_fail_cleanly_when_the_app_is_gone() {
     drop(lines);
     server.await.unwrap().unwrap();
 }
+
+#[cfg(unix)]
+mod standing {
+    use std::os::unix::fs::PermissionsExt;
+    use std::sync::Arc;
+
+    use serde_json::json;
+    use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+    use tokio::net::UnixStream;
+
+    use super::{FakeHost, mode};
+    use crate::bridge::{MAX_LINE, serve_standing};
+
+    #[tokio::test]
+    async fn the_folder_and_socket_are_private_and_a_stale_socket_is_replaced() {
+        let root = tempfile::tempdir().unwrap();
+        let socket = root.path().join("penguin-mail").join("mcp.sock");
+        std::fs::create_dir(socket.parent().unwrap()).unwrap();
+        // A looser folder is tightened, and a dead socket file is cleared.
+        std::fs::set_permissions(
+            socket.parent().unwrap(),
+            std::fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+        drop(std::os::unix::net::UnixListener::bind(&socket).unwrap());
+        assert!(socket.exists());
+
+        let bridge = serve_standing(&socket, Arc::new(FakeHost::default()))
+            .await
+            .unwrap();
+
+        assert_eq!(mode(socket.parent().unwrap()), 0o700);
+        assert_eq!(mode(&socket), 0o600);
+        let again = serve_standing(&socket, Arc::new(FakeHost::default())).await;
+        assert_eq!(
+            again.err().map(|e| e.kind()),
+            Some(std::io::ErrorKind::AddrInUse)
+        );
+        drop(bridge);
+        assert!(!socket.exists());
+    }
+
+    #[tokio::test]
+    async fn a_link_where_the_folder_belongs_is_refused() {
+        let root = tempfile::tempdir().unwrap();
+        let elsewhere = root.path().join("elsewhere");
+        std::fs::create_dir(&elsewhere).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, root.path().join("penguin-mail")).unwrap();
+        let socket = root.path().join("penguin-mail").join("mcp.sock");
+
+        let served = serve_standing(&socket, Arc::new(FakeHost::default())).await;
+
+        assert!(served.is_err());
+        assert!(!elsewhere.join("mcp.sock").exists());
+    }
+
+    #[tokio::test]
+    async fn a_request_line_without_an_end_closes_the_connection() {
+        let root = tempfile::tempdir().unwrap();
+        let socket = root.path().join("penguin-mail").join("mcp.sock");
+        let _bridge = serve_standing(&socket, Arc::new(FakeHost::default()))
+            .await
+            .unwrap();
+        let stream = UnixStream::connect(&socket).await.unwrap();
+        let (read, mut write) = tokio::io::split(stream);
+
+        // One more byte than a line may hold, and no newline.
+        let junk = vec![b'a'; MAX_LINE + 1];
+        let _ = write.write_all(&junk).await;
+        let mut lines = BufReader::new(read).lines();
+
+        assert_eq!(lines.next_line().await.unwrap(), None, "the server hung up");
+
+        // The next connection still works.
+        let stream = UnixStream::connect(&socket).await.unwrap();
+        let (read, mut write) = tokio::io::split(stream);
+        write
+            .write_all(format!("{}\n", json!({"id": 1, "method": "specs"})).as_bytes())
+            .await
+            .unwrap();
+        let line = BufReader::new(read)
+            .lines()
+            .next_line()
+            .await
+            .unwrap()
+            .unwrap();
+        assert!(line.contains("search_mail"));
+    }
+}

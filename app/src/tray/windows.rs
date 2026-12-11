@@ -127,9 +127,9 @@ pub fn spawn(tray: MailTray) -> Option<Handle> {
     let (heard, events) = async_channel::unbounded::<Heard>();
     MenuEvent::set_event_handler(Some({
         let heard = heard.clone();
-        move |event: MenuEvent| {
+        std::sync::Arc::new(move |event: MenuEvent| {
             let _ = heard.try_send(Heard::Menu(event.id));
-        }
+        })
     }));
     TrayIconEvent::set_event_handler(Some(move |event: TrayIconEvent| {
         if let TrayIconEvent::Click {

@@ -252,6 +252,10 @@ fn classify(err: &SyncError, password: bool) -> Failure {
             retry_after: None,
         },
         SyncError::Backend(BackendError::NeedsReauth) => Failure::Reauth,
+        SyncError::Backend(BackendError::Certificate(_)) => Failure::Retry {
+            state: AccountState::NeedsCertificate,
+            retry_after: None,
+        },
         SyncError::Backend(BackendError::Offline(_)) => Failure::Retry {
             state: AccountState::Offline,
             retry_after: None,
@@ -377,7 +381,13 @@ async fn run_account(
                     // user action that is already waiting.
                     let pause = match sync.foreground_waiting() {
                         true => config.backfill_busy_pause,
-                        false => config.backfill_pause,
+                        // Only the window pages go faster; reading mail
+                        // for bookings and prefetching bodies keep the
+                        // engine's pace.
+                        false => match mail.backfill_pause() {
+                            Some(pause) if sync.backfilling().await => pause,
+                            _ => config.backfill_pause,
+                        },
                     };
                     tokio::select! {
                         _ = tokio::time::sleep(pause) => {}
@@ -409,6 +419,9 @@ async fn run_account(
                 }
                 Failure::Retry { state, retry_after } => {
                     tracing::warn!(account = sync.account_id(), error = %err, "sync failed; backing off");
+                    if let SyncError::Backend(BackendError::Certificate(issue)) = &err {
+                        crate::certificate::note(sync.account_id(), Arc::clone(issue));
+                    }
                     if reported != Some(state) {
                         reported = Some(state);
                         report(&sync, state).await;
@@ -467,12 +480,15 @@ pub(crate) async fn tick(
     // After the look at new mail, so a longer window never holds it up.
     sync.follow_window().await?;
     if local {
-        return Ok(false);
+        // Mail that lives only in the store is read for bookings too, from
+        // the store; there is nothing to prefetch or prune.
+        return reading_for_bookings(sync).await;
     }
     // Also after the look at new mail, for the same reason.
     sync.list_mailboxes_once().await?;
     if Instant::now() >= *next_prune {
         sync.prune(now_millis()).await?;
+        sync.prune_bookings(now_millis()).await?;
         sync.reconcile_inbox().await?;
         sync.refresh_labels().await?;
         *next_prune = Instant::now() + PRUNE_INTERVAL;
@@ -481,7 +497,30 @@ pub(crate) async fn tick(
     if sync.backfill_step().await? {
         return Ok(true);
     }
-    sync.prefetch_bodies_step(config.body_prefetch_count).await
+    let more = reading_for_bookings(sync).await?;
+    Ok(sync
+        .prefetch_bodies_step(config.body_prefetch_count)
+        .await?
+        || more)
+}
+
+/// One step of reading mail for bookings. A failure is logged and the tick
+/// goes on, so a body that will not come never holds up the prefetch; a
+/// sign-in that needs care is the exception, since the prefetch would meet
+/// it too.
+async fn reading_for_bookings(sync: &AccountSync) -> Result<bool, SyncError> {
+    match sync.bookings_step().await {
+        Err(
+            err @ SyncError::Backend(
+                crate::BackendError::NeedsReauth | crate::BackendError::NeedsPermission,
+            ),
+        ) => Err(err),
+        Err(err) => {
+            tracing::debug!(account = sync.account_id(), %err, "reading for bookings failed");
+            Ok(false)
+        }
+        Ok(more) => Ok(more),
+    }
 }
 
 /// How long to wait before the first prune and inbox check, given when
@@ -536,6 +575,26 @@ mod tests {
         };
         assert_eq!(state, AccountState::DownloadLimit);
         assert_eq!(retry_after, Some(crate::error::DOWNLOAD_LIMIT_WAIT));
+    }
+
+    #[test]
+    fn an_untrusted_certificate_waits_for_the_person_and_keeps_its_state() {
+        let issue = std::sync::Arc::new(mailrs_tls::CertIssue {
+            host: "mail.mynet.test".into(),
+            port: 993,
+            der: vec![1],
+            reason: mailrs_tls::Reason::UnknownIssuer,
+            pinned: None,
+        });
+        let err = SyncError::Backend(BackendError::Certificate(issue.clone()));
+        let Failure::Retry { state, .. } = classify(&err, true) else {
+            panic!("a certificate waits");
+        };
+        assert_eq!(state, AccountState::NeedsCertificate);
+        crate::certificate::note(77_001, issue.clone());
+        assert_eq!(crate::certificate::pending(77_001), Some(issue));
+        crate::certificate::clear(77_001);
+        assert_eq!(crate::certificate::pending(77_001), None);
     }
 
     #[test]

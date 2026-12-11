@@ -94,6 +94,7 @@ pub(super) fn backend(err: DavError, refused: &Mutex<Option<String>>) -> Backend
         DavError::Changed => BackendError::Changed,
         DavError::InvalidSyncToken | DavError::NoSyncCollection => BackendError::StateLost,
         DavError::Busy(wait) => BackendError::RateLimited(wait),
+        DavError::Certificate(issue) => BackendError::Certificate(issue),
         DavError::Network(detail) => BackendError::Offline(detail),
         DavError::Http { status, detail } if status >= 500 => {
             BackendError::Offline(format!("HTTP {status}: {detail}"))

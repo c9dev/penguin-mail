@@ -225,6 +225,23 @@ pub fn insert_jmap_account(
     Ok(Some(conn.last_insert_rowid()))
 }
 
+/// Adds an Exchange account, or finds the one already here for the address.
+/// `None` when an account of another provider holds the address.
+pub fn insert_ews_account(
+    conn: &Connection,
+    email: &str,
+    now: EpochMillis,
+) -> Result<Option<AccountId>> {
+    if let Some(existing) = account_by_email(conn, email)? {
+        return Ok((existing.provider == Provider::Ews).then_some(existing.id));
+    }
+    conn.execute(
+        "INSERT INTO accounts (email, added_at, provider, provider_name) VALUES (?1, ?2, ?3, ?4)",
+        params![email, now, Provider::Ews.as_str(), "Exchange"],
+    )?;
+    Ok(Some(conn.last_insert_rowid()))
+}
+
 /// What a POP3 account does with mail on the server. Any other account
 /// answers `Never`, the column's default.
 pub fn pop3_remove(conn: &Connection, id: AccountId) -> Result<RemoveSetting> {

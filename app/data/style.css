@@ -116,6 +116,9 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
   padding: 9px 0 10px 0; margin-left: 11px;
   border-bottom: 1px solid alpha(currentColor, 0.05);
 }
+/* Compact: one line of sender, subject, marks and date, about 34 px tall. */
+.thread-row.compact .thread-text { padding: 7px 0 7px 0; margin-left: 8px; }
+.thread-row.compact .unread-dot { margin: 13px 0 0 2px; }
 .thread-list > row:selected .thread-text,
 .thread-list > row:hover .thread-text { border-bottom-color: transparent; }
 .thread-row .from { font-weight: 600; }
@@ -145,6 +148,20 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
 .thread-row .marker { opacity: 0.55; }
 .thread-row .starred.marker { opacity: 1; }
 .thread-row .invite.marker { color: var(--accent-color); opacity: 1; }
+/* A booking's mark takes the invitation's place, in the accent and, on
+   the selected row, in the text colour. Its facts head the preview in the
+   text colour, so a person can plan the week from the list. */
+.thread-row .booking.marker { color: var(--accent-color); opacity: 1; }
+.thread-list > row:selected .booking.marker { color: inherit; }
+/* The shield that sums the sender checks: quiet while only some passed,
+   in the success colour when the sender's own signature and DMARC did, in
+   the warning colour when a check failed. The shapes differ too, so the
+   colour is never the only sign. On the selected row it takes the text
+   colour, like the booking mark. */
+.thread-row .auth-full.marker { color: var(--success-color); opacity: 1; }
+.thread-row .auth-warning.marker { color: var(--warning-color); opacity: 1; }
+.thread-list > row:selected .auth.marker { color: inherit; }
+.thread-row .facts { font-size: 0.93em; font-weight: 600; font-feature-settings: "tnum"; }
 /* Send Later's "On the server" chip (phase6_mock.py's `chip`): 24 px
    tall, 12 px in at each end, 12 px bold text in the accent on 7 % of it.
    The negative margins keep the sender's line as tall as on any other
@@ -171,6 +188,8 @@ row.account-heading { transition: background-color 120ms ease, color 120ms ease;
   font-weight: 700;
   font-feature-settings: "tnum";
 }
+/* The mark on an Inbox whose notifications are muted: present, not loud. */
+.mailbox-row .muted-mark { opacity: 0.55; }
 /* Before the unread count's rule, which has the same weight and has to
    win. */
 .app-dark .mailbox-row .count { opacity: 0.64; }
@@ -1104,8 +1123,23 @@ button.event-block.unanswered:hover,
 .event-block.unanswered .bar { background: transparent; }
 .event-block.declined { opacity: 0.5; }
 .event-block.declined .title { text-decoration: line-through; }
+/* Cancelled: faded like a declined event, but the bar goes and the whole
+   card is struck through, its time too, with the title in italics. */
+.event-block.cancelled { opacity: 0.5; }
+.event-block.cancelled .bar { background: transparent; }
+.event-block.cancelled .title { text-decoration: line-through; font-style: italic; }
+.event-block.cancelled .time { text-decoration: line-through; }
+/* Maybe: the bar breaks into dashes, as the unanswered outline does. */
+.event-block.tentative .bar {
+  background: repeating-linear-gradient(to bottom, var(--cal-colour) 0 4px, transparent 4px 7px);
+}
 .event-block:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
 .all-day-strip button.event-block { border-radius: 6px; }
+/* The 24 px card's content needs 19 px, which 3 px of padding each side
+   leaves 1 px short; 2 px of padding and 1 px more bar margin keep the
+   same look. */
+.all-day-strip button.event-block { padding-top: 2px; padding-bottom: 2px; }
+.all-day-strip button.event-block .bar { margin: 1px 0; }
 /* Out of office: the calendar's tint with stripes of its colour at 22 %
    across the hours, so the block reads as time taken rather than a
    meeting. The tint provider in tint.rs sets only the background colour,
@@ -1366,6 +1400,7 @@ list.waiting-list > row.waiting-card:last-child { margin-bottom: 0; }
   min-width: 4px;
   min-height: 4px;
 }
+.agenda-dot.faded { opacity: 0.4; }
 /* Out of office: a rounded square striped in the calendar's colour, the
    week view's stripes at the dot's size. */
 .agenda-dot.away {
@@ -2409,3 +2444,9 @@ button.cts-btn:focus-visible { outline: 2px solid #1c1c21; outline-offset: 2px; 
 .app-dark .cts-rows > row:selected .cts-chip-more { background: #4c4c54; }
 button.cts-nav:active { background: alpha(black, 0.12); }
 .app-dark button.cts-nav:active { background: alpha(white, 0.14); }
+
+/* A shortcut's current key on the Keyboard page of Preferences. */
+.keycap {
+  padding: 2px 8px; border-radius: 6px; font-feature-settings: "tnum";
+  background-color: alpha(currentColor, 0.08);
+}

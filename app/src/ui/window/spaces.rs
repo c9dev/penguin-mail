@@ -124,7 +124,9 @@ impl MainWindow {
                 }
             }
         }
-        self.set_calendar_only_actions_enabled(space == Space::Calendar);
+        let mut scene = self.scene();
+        scene.space = space;
+        self.gate(&scene);
         if let Some(app) = self.app.upgrade() {
             app.contacts_visible.set(space == Space::Contacts);
         }
@@ -170,25 +172,9 @@ impl MainWindow {
             if let Some(app) = win.app.upgrade() {
                 app.change_settings(Change::ShowDeclinedEvents(on));
             }
-            win.calendar.reload();
         });
         self.actions.add_action(&declined);
-        self.set_calendar_only_actions_enabled(false);
-    }
-
-    /// Enables or disables the actions that make sense only while the
-    /// calendar shows: "Refresh" in its menu, and "Show Declined
-    /// Events".
-    fn set_calendar_only_actions_enabled(&self, enabled: bool) {
-        for name in ["show-declined-events", "refresh-calendar"] {
-            if let Some(action) = self
-                .actions
-                .lookup_action(name)
-                .and_downcast::<gio::SimpleAction>()
-            {
-                action.set_enabled(enabled);
-            }
-        }
+        self.gate(&self.scene());
     }
 
     /// A key on the calendar page. Letters give way while a field has the

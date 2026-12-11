@@ -1,6 +1,7 @@
 //! The StatusNotifierItem shown by Ubuntu's AppIndicator extension.
 
 use crate::APP_ID;
+use gtk::{gdk, glib, prelude::*};
 use mailrs_domain::AccountId;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
@@ -102,11 +103,24 @@ pub struct MailTray {
 
 /// The icon folder of the install this program runs from, for a host
 /// that does not search it, or nothing. A snap's icons are not on the
-/// host's search path, and without them the host draws a blank.
+/// host's search path, and without them the host draws a blank. A
+/// Flatpak's are exported to the host's theme, and its /app path means
+/// nothing to the host, so it names none.
 pub fn installed_icons() -> String {
     crate::exe::path()
-        .ok()
-        .and_then(|exe| icons_beside(&exe))
+        .map(|exe| icon_theme_path(crate::packaging::BUILT_FOR, &exe))
+        .unwrap_or_default()
+}
+
+/// A Flatpak names no folder: `/app/share/icons` does not exist on the
+/// host, and the AppIndicator extension then draws "..." without trying
+/// its own theme. The Flatpak exports every icon named after its app ID,
+/// so the host finds them by name.
+fn icon_theme_path(packaging: crate::packaging::Packaging, exe: &std::path::Path) -> String {
+    if packaging == crate::packaging::Packaging::Flatpak {
+        return String::new();
+    }
+    icons_beside(exe)
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_default()
 }
@@ -117,6 +131,50 @@ fn icons_beside(exe: &std::path::Path) -> Option<std::path::PathBuf> {
     let icons = exe.parent()?.parent()?.join("share/icons");
     let glyph = format!("hicolor/symbolic/apps/{APP_ID}-unread-symbolic.svg");
     icons.join(glyph).is_file().then_some(icons)
+}
+
+/// The tray's unread colour icon at each size, set once by
+/// `load_pixmaps` on the GTK thread. A host that finds no icon by name
+/// draws these; the name stays first for hosts that do.
+static PIXMAPS: std::sync::OnceLock<Vec<ksni::Icon>> = std::sync::OnceLock::new();
+
+const UNREAD: [&[u8]; 5] = [
+    include_bytes!("../data/tray/unread-16.png"),
+    include_bytes!("../data/tray/unread-22.png"),
+    include_bytes!("../data/tray/unread-24.png"),
+    include_bytes!("../data/tray/unread-32.png"),
+    include_bytes!("../data/tray/unread-48.png"),
+];
+
+/// Decodes the bundled PNGs; call on the GTK thread before the tray starts.
+pub fn load_pixmaps() {
+    PIXMAPS.get_or_init(|| pixmaps(&UNREAD));
+}
+
+fn pixmaps(pngs: &[&'static [u8]]) -> Vec<ksni::Icon> {
+    pngs.iter()
+        .filter_map(|png| gdk::Texture::from_bytes(&glib::Bytes::from_static(png)).ok())
+        .map(|texture| {
+            let mut downloader = gdk::TextureDownloader::new(&texture);
+            downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+            let (rgba, stride) = downloader.download_bytes();
+            let (width, height) = (texture.width(), texture.height());
+            ksni::Icon {
+                width,
+                height,
+                data: argb(&rgba, width as usize, height as usize, stride),
+            }
+        })
+        .collect()
+}
+
+/// Straight RGBA rows (`stride` bytes apart) as the `[a, r, g, b]`
+/// bytes a StatusNotifierItem pixmap carries.
+fn argb(rgba: &[u8], width: usize, height: usize, stride: usize) -> Vec<u8> {
+    (0..height)
+        .flat_map(|y| rgba[y * stride..y * stride + width * 4].as_chunks::<4>().0)
+        .flat_map(|p| [p[3], p[0], p[1], p[2]])
+        .collect()
 }
 
 /// The text beside the icon for `unread`: the count, held to four
@@ -234,6 +292,15 @@ impl ksni::Tray for MailTray {
         self.icon_theme_path.clone()
     }
 
+    /// Only the unread state sends a pixmap: Plasma reads it before the
+    /// name, and the read state's themed glyph must follow the panel colour.
+    fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        match (self.unread > 0, PIXMAPS.get()) {
+            (true, Some(icons)) => icons.clone(),
+            _ => Vec::new(),
+        }
+    }
+
     /// A complete color icon keeps the unread dot orange on hosts that
     /// recolor symbolic icons or omit overlays. The read icon follows the
     /// panel's foreground color.
@@ -323,6 +390,36 @@ mod tests {
             can_update: false,
             update: None,
             icon_theme_path: String::new(),
+        }
+    }
+
+    /// The padding at the end of each row is left out, and each pixel
+    /// goes from RGBA to the `[a, r, g, b]` a pixmap carries.
+    #[test]
+    fn a_padded_rgba_row_becomes_argb() {
+        let rgba = [
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9, 10, 11, 12, 13, 14, 15, 16, 17, 9, 9, 9, 9,
+        ];
+        assert_eq!(
+            super::argb(&rgba, 2, 2, 12),
+            [4, 1, 2, 3, 8, 5, 6, 7, 13, 10, 11, 12, 17, 14, 15, 16]
+        );
+    }
+
+    /// Every bundled size decodes, in the size its file name says, and
+    /// draws something.
+    #[test]
+    fn the_bundled_pngs_decode_at_every_size() {
+        for set in [super::UNREAD] {
+            let icons = super::pixmaps(&set);
+            assert_eq!(
+                icons.iter().map(|i| i.width).collect::<Vec<_>>(),
+                [16, 22, 24, 32, 48]
+            );
+            for icon in icons {
+                assert_eq!(icon.data.len(), (icon.width * icon.height * 4) as usize);
+                assert!(icon.data.as_chunks::<4>().0.iter().any(|p| p[0] > 0));
+            }
         }
     }
 
@@ -422,7 +519,9 @@ mod tests {
         ] {
             let svg = std::fs::read_to_string(apps.join(format!("{name}.svg"))).unwrap();
             assert!(
-                svg.contains(r#"<style id="current-color-scheme" type="text/css">.ColorScheme-Text{"#),
+                svg.contains(
+                    r#"<style id="current-color-scheme" type="text/css">.ColorScheme-Text{"#
+                ),
                 "{name} names KDE's color scheme"
             );
             let shapes = ["<path", "<rect", "<circle"]
@@ -456,6 +555,26 @@ mod tests {
         assert_eq!(
             super::icons_beside(&exe),
             Some(root.path().join("share/icons"))
+        );
+    }
+
+    /// The Flatpak's /app/share/icons is invisible to the host's shell, so
+    /// the tray names no folder there, though the glyph sits in it.
+    #[test]
+    fn a_flatpak_names_no_icon_folder_but_a_snap_does() {
+        use crate::packaging::Packaging;
+        let root = tempfile::tempdir().unwrap();
+        let exe = root.path().join("bin/penguin-mail");
+        let glyph = root
+            .path()
+            .join("share/icons/hicolor/symbolic/apps")
+            .join(format!("{}-unread-symbolic.svg", crate::APP_ID));
+        std::fs::create_dir_all(glyph.parent().unwrap()).unwrap();
+        std::fs::write(&glyph, "<svg/>").unwrap();
+        assert_eq!(super::icon_theme_path(Packaging::Flatpak, &exe), "");
+        assert_eq!(
+            super::icon_theme_path(Packaging::Snap, &exe),
+            root.path().join("share/icons").to_string_lossy()
         );
     }
 

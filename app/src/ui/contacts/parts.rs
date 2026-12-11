@@ -7,7 +7,7 @@ use gtk::glib;
 use mailrs_domain::AccountId;
 
 use super::people::{hue, initials};
-use crate::format::{account_color_index, account_label};
+use mailrs_client::format::{account_color_index, account_label};
 
 pub fn icon(name: &str) -> gtk::Image {
     gtk::Image::builder()
@@ -19,17 +19,18 @@ pub fn icon(name: &str) -> gtk::Image {
 
 pub fn label(text: &str, classes: &[&str]) -> gtk::Label {
     // Headings and counts stay on one line; the rest may wrap.
-    let one_line = classes.iter().any(|c| {
-        matches!(
-            *c,
-            "cts-h2" | "cts-count" | "cts-kicker" | "cts-keep-name" | "cts-who-name"
-        )
-    });
+    let one_line = classes
+        .iter()
+        .any(|c| matches!(*c, "cts-h2" | "cts-count" | "cts-kicker" | "cts-keep-name"));
+    // An address broken across lines shows no hyphen that is not in it.
+    let attrs = gtk::pango::AttrList::new();
+    attrs.insert(gtk::pango::AttrInt::new_insert_hyphens(false));
     gtk::Label::builder()
         .label(text)
         .xalign(0.0)
         .wrap(!one_line)
         .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .attributes(&attrs)
         .css_classes(classes.iter().map(|c| c.to_string()).collect::<Vec<_>>())
         .build()
 }
@@ -276,6 +277,19 @@ pub fn button(text: &str, classes: &[&str]) -> gtk::Button {
                 .map(String::from)
                 .collect::<Vec<_>>(),
         )
+        .build()
+}
+
+/// The window's own buttons (close, and whatever else the desktop adds),
+/// for the end of a head that reaches the window's right edge. Contacts
+/// has no header bar to carry them.
+// shortcut: only the end side; a desktop that puts buttons at the start
+// shows none in Contacts. Add start-side controls if someone reports it.
+pub fn window_controls() -> gtk::WindowControls {
+    gtk::WindowControls::builder()
+        .side(gtk::PackType::End)
+        .valign(gtk::Align::Center)
+        .css_classes(["cts-controls"])
         .build()
 }
 

@@ -1,0 +1,18 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@work.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of boss@work.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=boss@work.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=work.example
+From: Boss <boss@work.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Notes from the review
+Date: Mon, 05 Oct 2026 10:00:00 +0100
+Message-ID: <ordinary-work@work.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Notes attached. Syntax of the new template and a taxonomy of tags are in section 2.
+--=_b1--

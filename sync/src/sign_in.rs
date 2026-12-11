@@ -28,7 +28,7 @@ use mailrs_domain::{
 use mailrs_gmail::OAuthClient;
 use mailrs_imap::{CheckError, ImapError};
 use mailrs_pop3::{Pop3Api, Pop3Client, Pop3Error};
-use mailrs_store::jmap::{JmapSaved, SessionOwner};
+use mailrs_store::jmap::{JmapAuth, JmapSaved, SessionOwner};
 use mailrs_store::servers::{self, Pop3Servers, Servers};
 use mailrs_store::services::{self, ServiceKind};
 use mailrs_store::{Db, StoreError, accounts};
@@ -965,6 +965,99 @@ pub async fn pop3_signed_in<P: PasswordStore + 'static>(
         )))
 }
 
+pub use mailrs_ews::{Endpoint as EwsEndpoint, EwsError};
+
+/// An Exchange account a person just signed in to. No `Debug`: the password
+/// must not reach a log line.
+pub struct NewEws {
+    pub address: String,
+    pub saved: mailrs_store::ews::EwsSaved,
+    pub password: String,
+}
+
+/// Signs in to the server once, as the account will: the address as the
+/// person typed it becomes the EWS URL, and the inbox's id comes back if the
+/// server takes the user name and password. On success it gives the URL the
+/// account keeps.
+pub async fn check_ews(
+    url: &str,
+    user_name: &str,
+    password: &str,
+) -> Result<String, mailrs_ews::EwsError> {
+    let endpoint = mailrs_ews::Endpoint::from_input(url)?;
+    let client = mailrs_ews::EwsClient::new(
+        endpoint.clone(),
+        mailrs_ews::Credentials {
+            user_name: user_name.to_string(),
+            password: password.to_string(),
+        },
+    );
+    client.distinguished("inbox").await?;
+    Ok(endpoint.url)
+}
+
+/// Keeps an Exchange account whose login worked, as [`imap_signed_in`] keeps
+/// an IMAP one: adds it, or finds the one already here for the address, with
+/// its address, its user name and its password. Signing in again keeps the
+/// mail and ends Needs Sign-In.
+pub async fn ews_signed_in<P: PasswordStore + 'static>(
+    db: &Db,
+    passwords: Arc<P>,
+    new: NewEws,
+    now: EpochMillis,
+) -> Result<Account, ImapSignInError> {
+    let NewEws {
+        address,
+        saved,
+        password,
+    } = new;
+    let email = address.clone();
+    let before = db
+        .read(move |c| accounts::account_by_email(c, &email))
+        .await?;
+    if let Some(held) = &before {
+        if held.provider != Provider::Ews {
+            return Err(ImapSignInError::Taken {
+                address,
+                provider: held.provider_name().to_string(),
+            });
+        }
+        save_passwords(Arc::clone(&passwords), held.id, password.clone(), None).await?;
+    }
+    let email = address.clone();
+    let again = before.as_ref().map(|held| held.state);
+    let added = db
+        .write(move |c| {
+            let Some(id) = accounts::insert_ews_account(c, &email, now)? else {
+                // Another provider's account took the address between the
+                // read and this write.
+                let held = accounts::account_by_email(c, &email)?;
+                return Ok(Err(held.map(|a| a.provider_name().to_string())));
+            };
+            mailrs_store::ews::save(c, id, &saved)?;
+            if again == Some(AccountState::NeedsReauth) {
+                accounts::set_state(c, id, AccountState::Ok)?;
+            }
+            Ok(Ok(id))
+        })
+        .await?;
+    let id = added.map_err(|provider| ImapSignInError::Taken {
+        address: address.clone(),
+        provider: provider.unwrap_or_default(),
+    })?;
+    if before.is_none()
+        && let Err(err) = save_passwords(passwords, id, password, None).await
+    {
+        db.write(move |c| accounts::delete_account(c, id)).await?;
+        return Err(err.into());
+    }
+    db.read(move |c| accounts::account_by_email(c, &address))
+        .await?
+        .ok_or(ImapSignInError::Store(StoreError::Sqlite(
+            rusqlite::Error::QueryReturnedNoRows,
+        )))
+}
+
 /// A JMAP account a person just signed in to. No `Debug`: the secret must
 /// not reach a log line.
 pub struct NewJmap {
@@ -1089,12 +1182,14 @@ pub enum JmapSignInError {
 /// and a new row goes again when it refuses. A new row may take the id of
 /// an account removed before it, so any password still kept under that id
 /// goes first: part 3 would send it to this account's CalDAV server.
+/// Answers the grant of a browser sign-in this one replaced, when its
+/// token is not the new one: the caller revokes it.
 pub async fn jmap_signed_in(
     db: &Db,
     secrets: &Secrets,
     new: NewJmap,
     now: EpochMillis,
-) -> Result<Account, JmapSignInError> {
+) -> Result<(Account, Option<crate::JmapGrant>), JmapSignInError> {
     let NewJmap {
         address,
         provider_name,
@@ -1129,15 +1224,29 @@ pub async fn jmap_signed_in(
         return Err(JmapSignInError::DifferentAccount { address });
     }
     saved.owner = Some(signed_as.owner);
+    let secret_kept = secret.clone();
+    let old_client = held_row
+        .filter(|row| row.auth == JmapAuth::OAuth)
+        .and_then(|row| Some((row.session_url, row.oauth?.client_id)));
+    let mut old_token = None;
     if let Some(held) = &before {
         // The old session keeps running, and saving, until the new token
         // is in the keyring. Retiring it then waits for any save it had
         // under way and stops later ones. A save that finished between the
         // write and the retire is undone by writing the token once more.
+        let jmap = Arc::clone(&secrets.jmap);
+        let id = held.id;
+        let kept = match tokio::task::spawn_blocking(move || jmap.load(id)).await {
+            Ok(Ok(token)) => token,
+            _ => None,
+        };
         keep_secret(Arc::clone(&secrets.jmap), held.id, secret.clone()).await?;
-        if secrets.jmap_sessions.forget(held.id).await.is_some() {
+        let running = secrets.jmap_sessions.forget(held.id).await;
+        if running.is_some() {
             keep_secret(Arc::clone(&secrets.jmap), held.id, secret.clone()).await?;
         }
+        // The session's token is the newest one the server gave the old grant.
+        old_token = running.filter(|token| !token.is_empty()).or(kept);
         if let Some(password) = dav_password.clone() {
             keep_secret(Arc::clone(&secrets.passwords), held.id, password).await?;
         }
@@ -1168,11 +1277,25 @@ pub async fn jmap_signed_in(
         db.write(move |c| accounts::delete_account(c, id)).await?;
         return Err(err);
     }
-    db.read(move |c| accounts::account_by_email(c, &address))
+    // The grant the new sign-in replaced would stay valid on the server
+    // with nothing here to use it.
+    let old_grant = old_token
+        .zip(old_client)
+        .filter(|(token, _)| *token != secret_kept)
+        .map(
+            |(refresh_token, (session_url, client_id))| crate::JmapGrant {
+                session_url,
+                client_id,
+                refresh_token,
+            },
+        );
+    let account = db
+        .read(move |c| accounts::account_by_email(c, &address))
         .await?
         .ok_or(JmapSignInError::Store(StoreError::Sqlite(
             rusqlite::Error::QueryReturnedNoRows,
-        )))
+        )))?;
+    Ok((account, old_grant))
 }
 
 /// Deletes the passwords a removed account may have left under `id`, then
@@ -1244,6 +1367,7 @@ pub fn in_imap_words(err: Pop3Error) -> ImapError {
     match err {
         Pop3Error::Network(detail) => ImapError::Network(detail),
         Pop3Error::Tls { host, detail } => ImapError::Tls { host, detail },
+        Pop3Error::Certificate(issue) => ImapError::Certificate(issue),
         Pop3Error::Auth { text } => ImapError::Auth { text },
         Pop3Error::InUse(text) => ImapError::TooManyConnections { text },
         Pop3Error::Refused(text) => ImapError::Refused(text),

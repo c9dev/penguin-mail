@@ -1,9 +1,9 @@
 //! Gmail REST client: OAuth, quota limiting, and conversion to Penguin Mail domain types.
 
-#[cfg(any(windows, test))]
-pub mod chunked;
 pub mod calendar;
 mod calendar_list;
+#[cfg(any(windows, test))]
+pub mod chunked;
 mod client;
 pub mod convert;
 pub mod drive;

@@ -1296,7 +1296,7 @@ async fn empty_trash_continues_with_the_next_account_after_permission_is_refused
         async_channel::unbounded().0,
     ));
     let result = actions_over(&h, [other])
-        .empty_trashes(&[h.account_id, other_id])
+        .empty_all(&[h.account_id, other_id], crate::Emptiable::Trash)
         .await;
     assert!(matches!(&result[0], Ok(Permitted::NeedsPermission)));
     assert!(matches!(&result[1], Ok(Permitted::Done(done)) if done.deleted == 1));

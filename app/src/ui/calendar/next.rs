@@ -13,7 +13,7 @@ use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, EpochMillis};
 
-use super::words::clock_words;
+use mailrs_client::calendar_words::clock_words;
 
 /// How far ahead the card looks.
 pub const AHEAD: EpochMillis = 3 * 60 * 60 * 1_000;
@@ -181,7 +181,7 @@ mod tests {
 
     #[test]
     fn an_event_within_three_hours_shows_as_next() {
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let found = next_up(&[at("Sprint planning", NOW + 20 * M, 90)], NOW, DAY_ENDS);
         assert_eq!(title(&found), Some("Sprint planning"));
         let said = words(&found.expect("an event"), NOW, &utc());
@@ -214,7 +214,7 @@ mod tests {
 
     #[test]
     fn an_event_under_way_shows_until_it_ends() {
-        crate::locale_time::set_prefers_12_hour_for_test(false);
+        mailrs_client::locale_time::set_prefers_12_hour_for_test(false);
         let found = next_up(&[at("Stand-up", NOW - 10 * M, 30)], NOW, DAY_ENDS).expect("an event");
         assert!(matches!(found, NextUp::Now(_)));
         let said = words(&found, NOW, &utc());

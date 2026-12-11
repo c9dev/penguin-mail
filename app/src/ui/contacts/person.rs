@@ -10,8 +10,8 @@ use mailrs_store::address_book::{self, Contact, Link};
 
 use super::people::Person;
 use super::{Contacts, List, Pane, RowKind, UndoRun, ops, parts};
-use crate::format::account_label;
 use crate::settings::Change;
+use mailrs_client::format::account_label;
 
 fn short(account: AccountId) -> String {
     account_label(account).short
@@ -19,8 +19,8 @@ fn short(account: AccountId) -> String {
 
 fn date_of(ts: i64) -> String {
     let today = chrono::Local::now().date_naive();
-    crate::format::local(ts)
-        .map(|d| crate::format::short_date(d.date_naive(), today))
+    mailrs_client::format::local(ts)
+        .map(|d| mailrs_client::format::short_date(d.date_naive(), today))
         .unwrap_or_default()
 }
 
@@ -127,8 +127,10 @@ impl Contacts {
                 state.list.clone().unwrap_or(List::All),
             )
         };
+        // A search that matches nobody keeps both columns, so the field
+        // being typed in does not jump to the window's full width.
         let list_only = match &pane {
-            Pane::View => kind.is_none(),
+            Pane::View => kind.is_none() && self.state.borrow().query.is_empty(),
             _ => false,
         };
         self.nav
@@ -141,6 +143,14 @@ impl Contacts {
             Pane::Edit(contact) => self.edit_pane(*contact),
             Pane::New => self.new_pane(),
             Pane::View => match kind {
+                // A search that matches nobody leaves the pane empty but
+                // keeps the window's buttons.
+                None if !list_only => {
+                    let head = gtk::Box::builder().css_classes(["cts-phead"]).build();
+                    head.append(&gtk::Box::builder().hexpand(true).build());
+                    head.append(&parts::window_controls());
+                    self.pane.append(&head);
+                }
                 None => {}
                 Some((RowKind::Person(i), id)) => self.person_pane(i, &id, &list),
                 Some((RowKind::Merge(i), id)) => self.merge_pane(i, &id),
@@ -158,25 +168,31 @@ impl Contacts {
         name: &str,
         sub: &str,
         chips: Option<gtk::Box>,
-        actions: &gtk::Box,
+        actions: &adw::WrapBox,
     ) -> gtk::Box {
         let header = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
             .css_classes(["cts-ident"])
-            .spacing(4)
             .build();
+        // Folded, Back and the window's buttons get a row of their own, so
+        // the name and address keep the pane's whole width.
+        let bar = gtk::Box::builder().margin_bottom(8).build();
         let back = parts::icon_button("back", &gettext("Back"), &["back"]);
-        back.set_valign(gtk::Align::Start);
-        self.nav
-            .bind_property("collapsed", &back, "visible")
-            .sync_create()
-            .build();
         let weak = Rc::downgrade(self);
         back.connect_clicked(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.nav.set_show_content(false);
             }
         });
-        header.append(&back);
+        bar.append(&back);
+        bar.append(&gtk::Box::builder().hexpand(true).build());
+        bar.append(&parts::window_controls());
+        self.nav
+            .bind_property("collapsed", &bar, "visible")
+            .sync_create()
+            .build();
+        header.append(&bar);
+        let row = gtk::Box::builder().spacing(4).build();
         let copy = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .hexpand(true)
@@ -204,13 +220,25 @@ impl Contacts {
         who_row.append(&text);
         copy.append(&who_row);
         copy.append(actions);
-        header.append(&copy);
+        row.append(&copy);
+        let controls = parts::window_controls();
+        controls.set_valign(gtk::Align::Start);
+        self.nav
+            .bind_property("collapsed", &controls, "visible")
+            .invert_boolean()
+            .sync_create()
+            .build();
+        row.append(&controls);
+        header.append(&row);
         header
     }
 
-    fn actions_box() -> gtk::Box {
-        gtk::Box::builder()
-            .spacing(8)
+    /// The person's actions, wrapping onto a second line when the pane is
+    /// narrow.
+    fn actions_box() -> adw::WrapBox {
+        adw::WrapBox::builder()
+            .child_spacing(8)
+            .line_spacing(8)
             .css_classes(["cts-actions"])
             .build()
     }
@@ -787,6 +815,7 @@ impl Contacts {
         }
         phead.append(&cancel);
         phead.append(&delete);
+        phead.append(&parts::window_controls());
         self.pane.append(&phead);
         let body = body_box();
         let decide = gtk::Box::builder()
@@ -938,6 +967,7 @@ impl Contacts {
         }
         phead.append(&cancel);
         phead.append(&link);
+        phead.append(&parts::window_controls());
         self.pane.append(&phead);
         let body = body_box();
         let decide = gtk::Box::builder()

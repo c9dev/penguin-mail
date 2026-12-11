@@ -4,9 +4,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use mailrs_domain::Category;
+use mailrs_ai::{ApiProvider, CliTool};
 use mailrs_domain::calendar::week::WeekStart;
 use mailrs_domain::translate::{fill_plural, gettext, pgettext};
+use mailrs_domain::{AccountId, Category};
 use serde::{Deserialize, Serialize};
 
 mod accounts;
@@ -29,14 +30,39 @@ pub struct Settings {
     /// Group replies into conversations instead of listing each message.
     pub threading: bool,
     pub pull_to_refresh: bool,
+    /// Whether booking and account cards show in messages and marks in the
+    /// list, and arriving mail is read for them.
+    pub show_booking_cards: bool,
+    /// Whether the assistant reads mail that looks like a booking and has
+    /// no markup, once it has a model.
+    pub read_bookings_with_assistant: bool,
+    /// Whether a sign-in alert and a code that has stopped working are
+    /// archived as they are read.
+    pub file_away_alerts: bool,
     pub mark_read: MarkRead,
     pub follow_selection_direction: bool,
     pub remote_images: RemoteImages,
     pub text_size: TextSize,
     pub preview_lines: PreviewLines,
+    /// Which set of single-letter keys the main window answers.
+    pub shortcut_preset: ShortcutPreset,
+    /// The keys the person changed, and only those.
+    pub shortcuts: Vec<ShortcutOverride>,
+    /// One line per message, as Gmail draws it, or the two-line rows.
+    pub list_density: ListDensity,
+    /// Whether the list sits beside the open conversation or takes the
+    /// whole window until a conversation opens.
+    pub list_layout: ListLayout,
     pub bold_unread: bool,
     pub bold_senders: bool,
     pub show_avatars: bool,
+    /// Look up a sender's logo, once per sender domain, for mail that
+    /// passed the sender checks.
+    pub show_logos: bool,
+    /// Mark a message that arrived encrypted or signed in the message list.
+    pub show_protection: bool,
+    /// Open a clicked web link without the tracking parameters senders add.
+    pub remove_trackers: bool,
     /// None keeps the default toolbar; an empty list hides all optional buttons.
     pub toolbar: Option<Vec<crate::ui::toolbar::Slot>>,
     /// Visible sidebar rows and favorites.
@@ -94,6 +120,10 @@ pub struct Settings {
     /// MCP servers whose tools the assistant may use, in the order the AI
     /// page lists them.
     pub mcp_servers: Vec<mcp::McpServer>,
+    /// Lets outside AI tools (Claude Desktop, Claude Code) read and change
+    /// mail, calendar and contacts through a socket only this user can
+    /// reach, with no question asked per action. Off until switched on.
+    pub mcp_server: bool,
     pub ai: AiSettings,
     /// Open the assistant's thinking and tool rows as they appear, rather
     /// than folded to one line each.
@@ -129,6 +159,9 @@ pub struct Settings {
     /// whether the account was full then. One stays down until the
     /// account's level changes.
     pub storage_dismissed: BTreeMap<String, bool>,
+    /// Senders whose "This message is from a mailing list" band the person
+    /// hid, as lower-case addresses. Unsubscribe stays in the sender menu.
+    pub hidden_list_notices: BTreeSet<String>,
     /// Send-as addresses keyed by the account's own address. Gmail refreshes
     /// its list in the background; SMTP accounts keep the owner's choices.
     pub send_as: BTreeMap<String, Vec<crate::compose::SendAsAddress>>,
@@ -164,6 +197,13 @@ pub struct Settings {
     /// Preferred pane widths in pixels; absent keeps the responsive defaults.
     pub mailbox_width: Option<i32>,
     pub message_list_width: Option<i32>,
+    /// The order of the message list, for every mailbox the store lists.
+    /// One choice for all of them: a per-mailbox key would have to survive
+    /// an account signing in again under a new id.
+    pub list_sort: mailrs_domain::ListSort,
+    /// The main window's size and whether it was maximized when it closed;
+    /// absent opens at the default size.
+    pub window_size: Option<WindowSize>,
     /// The view the calendar shows: a day, a week, a month or the agenda.
     pub calendar_view: CalendarView,
     /// Show events the person said No to, faded and struck through,
@@ -188,6 +228,13 @@ pub struct Settings {
     /// The accounts, by lower-case address, whose calendars the calendar
     /// sidebar keeps folded under their heading.
     pub folded_calendar_accounts: Vec<String>,
+    /// The calendars whose event reminders stay down, each as
+    /// [`muted_key`]. A calendar shared with the person is the usual case:
+    /// its events are worth seeing and not worth a notification.
+    pub muted_calendars: Vec<String>,
+    /// The accounts whose Inbox sends no notification for new mail. The
+    /// mail still arrives and counts as unread.
+    pub muted_inboxes: Vec<AccountId>,
     /// Before contacts were chosen per account, one switch for all of them.
     /// True folds into `contact_accounts` as every account the first time
     /// the accounts load, and goes back to false.
@@ -212,9 +259,11 @@ pub struct SkillSettings {
 
 /// A connection: where a model runs. `Off` is no connection, which turns a
 /// feature off.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum AiProvider {
+    // Codex was never released; a file that names it reads as off, not as an error.
+    #[serde(alias = "codex")]
     Off,
     /// A local or self-hosted server with OpenAI's API: LM Studio, Ollama,
     /// Unsloth, llama.cpp, vLLM, or OpenAI itself.
@@ -222,6 +271,13 @@ pub enum AiProvider {
     Anthropic,
     /// The user's Claude subscription, through Claude Code.
     ClaudeCode,
+    /// The user's own login on another coding-agent CLI.
+    Grok,
+    Copilot,
+    #[serde(rename = "opencode")]
+    OpenCode,
+    /// A hosted API with the user's key. Which one is `AiSettings::api_provider`.
+    Api,
 }
 
 impl Choice for AiProvider {
@@ -230,6 +286,10 @@ impl Choice for AiProvider {
         AiProvider::Local,
         AiProvider::Anthropic,
         AiProvider::ClaudeCode,
+        AiProvider::Grok,
+        AiProvider::Copilot,
+        AiProvider::OpenCode,
+        AiProvider::Api,
     ];
     fn label(self) -> String {
         match self {
@@ -237,6 +297,31 @@ impl Choice for AiProvider {
             AiProvider::Local => gettext("Local Server"),
             AiProvider::Anthropic => gettext("Anthropic API"),
             AiProvider::ClaudeCode => gettext("Claude Subscription"),
+            AiProvider::Grok => "Grok".to_string(),
+            AiProvider::Copilot => "GitHub Copilot".to_string(),
+            AiProvider::OpenCode => "OpenCode".to_string(),
+            AiProvider::Api => gettext("API Key"),
+        }
+    }
+}
+
+impl AiProvider {
+    /// The connection that runs on a coding-agent CLI.
+    pub fn of_cli(tool: CliTool) -> AiProvider {
+        match tool {
+            CliTool::Grok => AiProvider::Grok,
+            CliTool::Copilot => AiProvider::Copilot,
+            CliTool::OpenCode => AiProvider::OpenCode,
+        }
+    }
+
+    /// The coding-agent CLI behind this connection, if it is one.
+    pub fn cli(self) -> Option<CliTool> {
+        match self {
+            AiProvider::Grok => Some(CliTool::Grok),
+            AiProvider::Copilot => Some(CliTool::Copilot),
+            AiProvider::OpenCode => Some(CliTool::OpenCode),
+            _ => None,
         }
     }
 }
@@ -249,14 +334,16 @@ pub enum Feature {
     Assistant,
     Translation,
     Unsubscribe,
+    Bookings,
 }
 
 impl Feature {
     /// In the order the AI page lists them.
-    pub const ALL: [Feature; 3] = [
+    pub const ALL: [Feature; 4] = [
         Feature::Assistant,
         Feature::Translation,
         Feature::Unsubscribe,
+        Feature::Bookings,
     ];
 
     pub fn label(self) -> String {
@@ -267,6 +354,7 @@ impl Feature {
             // means the act rather than the feature, which Portuguese
             // words differently.
             Feature::Unsubscribe => pgettext("ai feature", "Unsubscribing"),
+            Feature::Bookings => gettext("Reading Bookings"),
         }
     }
 
@@ -276,6 +364,9 @@ impl Feature {
             Feature::Translation => gettext("Translates a message when you ask"),
             Feature::Unsubscribe => {
                 gettext("Reads a newsletter's unsubscribe page when the rules cannot")
+            }
+            Feature::Bookings => {
+                gettext("Fills in a card for booking mail that has no details built in")
             }
         }
     }
@@ -344,6 +435,8 @@ pub struct AiSettings {
     pub assistant_reasoning: bool,
     /// Allow reasoning in email translation requests independently of chats.
     pub translation_reasoning: bool,
+    /// Allow reasoning when a model reads booking mail for its cards.
+    pub bookings_reasoning: bool,
     /// Language of answers, summaries and translations. Empty follows the interface.
     pub language: String,
     /// Invalidates in-flight translations without persisting a request lifetime.
@@ -363,6 +456,12 @@ pub struct AiSettings {
     pub claude_model: String,
     /// The `claude` command; empty finds it automatically.
     pub claude_command: String,
+    /// The model on each coding-agent CLI. Empty uses the CLI's default.
+    pub cli_models: BTreeMap<AiProvider, String>,
+    /// The hosted API the "API Key" connection talks to.
+    pub api_provider: ApiProvider,
+    /// The model on each hosted API, since a model name belongs to one.
+    pub api_models: BTreeMap<ApiProvider, String>,
     /// Ask before the assistant sends mail or changes Gmail settings.
     pub confirm_actions: bool,
     /// Model requests one assistant turn may make before it gives up. Each
@@ -394,6 +493,7 @@ impl Default for AiSettings {
         AiSettings {
             assistant_reasoning: true,
             translation_reasoning: false,
+            bookings_reasoning: false,
             language: String::new(),
             language_revision: 0,
             provider: AiProvider::Off,
@@ -402,6 +502,9 @@ impl Default for AiSettings {
             anthropic_model: "claude-opus-5".into(),
             claude_model: String::new(),
             claude_command: String::new(),
+            cli_models: BTreeMap::new(),
+            api_provider: ApiProvider::OpenAi,
+            api_models: BTreeMap::new(),
             confirm_actions: true,
             max_rounds: mailrs_ai::DEFAULT_ROUNDS,
             analysis_tools: false,
@@ -459,7 +562,14 @@ impl AiSettings {
             AiProvider::Local => &self.local_model,
             AiProvider::Anthropic => &self.anthropic_model,
             AiProvider::ClaudeCode => &self.claude_model,
+            AiProvider::Api => self.api_model(self.api_provider),
+            cli => self.cli_models.get(&cli).map_or("", String::as_str),
         }
+    }
+
+    /// The model on one hosted API.
+    pub fn api_model(&self, provider: ApiProvider) -> &str {
+        self.api_models.get(&provider).map_or("", String::as_str)
     }
 
     /// What a feature's row shows: the assistant's connection and model,
@@ -499,6 +609,12 @@ impl AiSettings {
                     AiProvider::Local => self.local_model = model,
                     AiProvider::Anthropic => self.anthropic_model = model,
                     AiProvider::ClaudeCode => self.claude_model = model,
+                    AiProvider::Api => {
+                        self.api_models.insert(self.api_provider, model);
+                    }
+                    cli => {
+                        self.cli_models.insert(cli, model);
+                    }
                 }
             }
             // Following the assistant is what a missing entry means, so the
@@ -518,14 +634,24 @@ impl Default for Settings {
         Settings {
             threading: true,
             pull_to_refresh: false,
+            show_booking_cards: true,
+            read_bookings_with_assistant: true,
+            file_away_alerts: false,
             mark_read: MarkRead::Immediately,
             follow_selection_direction: true,
             remote_images: RemoteImages::Ask,
             text_size: TextSize::Normal,
             preview_lines: PreviewLines::Two,
+            shortcut_preset: ShortcutPreset::PenguinMail,
+            shortcuts: Vec::new(),
+            list_density: ListDensity::Comfortable,
+            list_layout: ListLayout::Columns,
             bold_unread: true,
             bold_senders: false,
             show_avatars: true,
+            show_logos: true,
+            show_protection: false,
+            remove_trackers: true,
             toolbar: None,
             sidebar: SidebarLayout::default(),
             software_rendering: false,
@@ -553,6 +679,7 @@ impl Default for Settings {
             account_colors: BTreeMap::new(),
             account_names: BTreeMap::new(),
             mcp_servers: Vec::new(),
+            mcp_server: false,
             ai: AiSettings::default(),
             assistant_details_expanded: false,
             assistant_allowed_tools: Vec::new(),
@@ -565,6 +692,7 @@ impl Default for Settings {
             spell_words: Vec::new(),
             last_sender: BTreeMap::new(),
             storage_dismissed: BTreeMap::new(),
+            hidden_list_notices: BTreeSet::new(),
             send_as: BTreeMap::new(),
             send_as_checked: BTreeMap::new(),
             compose_format: ComposeFormat::Rich,
@@ -581,6 +709,8 @@ impl Default for Settings {
             space: Space::Mail,
             mailbox_width: None,
             message_list_width: None,
+            list_sort: mailrs_domain::ListSort::default(),
+            window_size: None,
             calendar_view: CalendarView::Week,
             show_declined_events: false,
             show_contact_birthdays: false,
@@ -589,7 +719,34 @@ impl Default for Settings {
             calendar_clock: CalendarClock::default(),
             last_calendar_account: None,
             folded_calendar_accounts: Vec::new(),
+            muted_calendars: Vec::new(),
+            muted_inboxes: Vec::new(),
         }
+    }
+}
+
+/// What the main window remembers between starts. The position is left out:
+/// Wayland gives an app no way to place its window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WindowSize {
+    pub width: i32,
+    pub height: i32,
+    pub maximized: bool,
+}
+
+impl WindowSize {
+    /// The window opens at least this big: its own width and height request.
+    pub const LEAST: (i32, i32) = (360, 480);
+
+    /// The size to open at: this one, cut down to fit the monitor so a
+    /// window saved on a large screen is not larger than a small one, and
+    /// never below [`WindowSize::LEAST`].
+    pub fn fit(self, monitor: (i32, i32)) -> (i32, i32) {
+        let (least_width, least_height) = Self::LEAST;
+        (
+            self.width.min(monitor.0).max(least_width),
+            self.height.min(monitor.1).max(least_height),
+        )
     }
 }
 
@@ -777,6 +934,66 @@ impl Choice for PreviewLines {
             Self::None => gettext("No Preview"),
             Self::One => gettext("1 Line"),
             Self::Two => gettext("2 Lines"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ShortcutPreset {
+    PenguinMail,
+    Gmail,
+}
+
+impl Choice for ShortcutPreset {
+    const ALL: &'static [Self] = &[Self::PenguinMail, Self::Gmail];
+    fn label(self) -> String {
+        match self {
+            Self::PenguinMail => gettext("Penguin Mail"),
+            Self::Gmail => gettext("Gmail"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ListDensity {
+    Comfortable,
+    Compact,
+}
+
+impl Choice for ListDensity {
+    const ALL: &'static [Self] = &[Self::Comfortable, Self::Compact];
+    fn label(self) -> String {
+        match self {
+            Self::Comfortable => gettext("Comfortable"),
+            Self::Compact => gettext("Compact"),
+        }
+    }
+}
+
+/// One key the person moved: the action it runs, the key the table gives
+/// it, and the key it answers to now.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ShortcutOverride {
+    pub action: String,
+    pub default: String,
+    pub trigger: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ListLayout {
+    Columns,
+    FullWidth,
+}
+
+impl Choice for ListLayout {
+    const ALL: &'static [Self] = &[Self::Columns, Self::FullWidth];
+    fn label(self) -> String {
+        match self {
+            Self::Columns => gettext("Beside the Message"),
+            Self::FullWidth => gettext("Full Window Width"),
         }
     }
 }
@@ -1025,6 +1242,11 @@ fn allowed_tools<'de, D: serde::Deserializer<'de>>(read: D) -> Result<Vec<String
     let mut keys = Vec::<String>::deserialize(read)?;
     keys.retain(|key| key != "shell/run_command");
     Ok(keys)
+}
+
+/// How `muted_calendars` names a calendar: its account's id and its own id.
+pub fn muted_key(account: AccountId, calendar: &str) -> String {
+    format!("{account}/{calendar}")
 }
 
 impl Settings {
@@ -1387,6 +1609,23 @@ mod tests {
     }
 
     #[test]
+    fn the_list_order_survives_the_settings_file() {
+        use mailrs_domain::{ListSort, SortBy};
+        let sort = ListSort {
+            by: SortBy::Subject,
+            reversed: true,
+        };
+        let mut settings = Settings::default();
+        assert!(settings.list_sort.is_default());
+        Change::ListSort(sort).apply(&mut settings);
+        let written = toml::to_string(&settings).expect("settings serialise");
+        let read: Settings = toml::from_str(&written).expect("and come back");
+        assert_eq!(read.list_sort, sort);
+        let old: Settings = toml::from_str("threading = false\n").expect("an old file reads");
+        assert!(old.list_sort.is_default());
+    }
+
+    #[test]
     fn the_calendar_choices_survive_the_settings_file() {
         let mut settings = Settings::default();
         Change::Space(Space::Calendar).apply(&mut settings);
@@ -1511,7 +1750,7 @@ mod tests {
     #[test]
     fn reasoning_preferences_survive_saving_independently() {
         let settings: Settings = serde_json::from_value(serde_json::json!({
-            "ai": {"assistant_reasoning": false, "translation_reasoning": true}
+            "ai": {"assistant_reasoning": false, "translation_reasoning": true, "bookings_reasoning": true}
         }))
         .unwrap();
         let saved = toml::to_string(&settings).unwrap();
@@ -1519,6 +1758,7 @@ mod tests {
         let restored = serde_json::to_value(restored).unwrap();
         assert_eq!(restored["ai"]["assistant_reasoning"], false);
         assert_eq!(restored["ai"]["translation_reasoning"], true);
+        assert_eq!(restored["ai"]["bookings_reasoning"], true);
     }
 
     #[test]
@@ -1551,6 +1791,68 @@ mod tests {
     }
 
     #[test]
+    fn the_new_connections_survive_the_settings_file_and_old_ones_still_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("settings.toml");
+        let mut settings = Settings::default();
+        settings.ai.set_use(
+            Feature::Assistant,
+            Use::Model {
+                connection: AiProvider::Grok,
+                model: "grok-4.7".into(),
+            },
+        );
+        settings.ai.api_provider = ApiProvider::Groq;
+        settings.ai.set_use(
+            Feature::Bookings,
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "llama".into(),
+            },
+        );
+        settings.ai.set_use(
+            Feature::Translation,
+            Use::Model {
+                connection: AiProvider::OpenCode,
+                model: "openai/gpt-5.6-luna".into(),
+            },
+        );
+        settings.save(&path).unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.contains("provider = \"grok\""), "{text}");
+        assert!(text.contains("api_provider = \"groq\""), "{text}");
+        assert!(text.contains("connection = \"opencode\""), "{text}");
+        assert_eq!(Settings::load(&path), settings);
+        assert_eq!(settings.ai.model_on(AiProvider::Grok), "grok-4.7");
+        assert_eq!(
+            settings.ai.use_for(Feature::Bookings),
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "llama".into()
+            }
+        );
+        // A name from an older file keeps its meaning.
+        std::fs::write(
+            &path,
+            "[ai]\nprovider = \"claude-code\"\nclaude_model = \"sonnet\"\n",
+        )
+        .unwrap();
+        let ai = Settings::load(&path).ai;
+        assert_eq!(ai.provider, AiProvider::ClaudeCode);
+        assert_eq!(ai.api_provider, ApiProvider::OpenAi);
+        assert!(ai.cli_models.is_empty());
+        // Codex was never released; its name reads as off and the rest loads.
+        std::fs::write(
+            &path,
+            "[ai]\nprovider = \"codex\"\nclaude_model = \"sonnet\"\n",
+        )
+        .unwrap();
+        let ai = Settings::load(&path).ai;
+        assert_eq!(ai.provider, AiProvider::Off);
+        assert_eq!(ai.claude_model, "sonnet");
+    }
+
+    #[test]
     fn a_feature_with_its_own_model_survives_the_settings_file() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("settings.toml");
@@ -1579,10 +1881,14 @@ mod tests {
         // stops compiling when a feature is added, until it is listed.
         for feature in Feature::ALL {
             match feature {
-                Feature::Assistant | Feature::Translation | Feature::Unsubscribe => {}
+                Feature::Assistant
+                | Feature::Translation
+                | Feature::Unsubscribe
+                | Feature::Bookings => {}
             }
         }
-        assert_eq!(Feature::ALL.len(), 3);
+        assert_eq!(Feature::ALL.len(), 4);
+        assert_eq!(AiProvider::ALL.len(), 8);
         for feature in Feature::ALL {
             assert!(!feature.label().is_empty());
             assert!(!feature.description().is_empty());

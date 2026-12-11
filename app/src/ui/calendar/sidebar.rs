@@ -19,7 +19,7 @@ use mailrs_sync::{Missing, Offers, Waiting, Withheld};
 
 use super::range::{Range, ViewKind};
 use super::tint;
-use super::words;
+use mailrs_client::calendar_words as words;
 
 /// How far an account's calendars reach into the sidebar, worked out
 /// from what its provider offers and what its own consent withheld.
@@ -314,12 +314,12 @@ pub fn waiting_accounts(accounts: &[(Account, Offers, Withheld)]) -> Vec<Account
 }
 
 /// The first day, on or before `day`, of the week
-/// [`crate::locale_time::week_start_weekday`] starts: the mini month's
+/// [`mailrs_client::locale_time::week_start_weekday`] starts: the mini month's
 /// own copy of `range::week_start_of` (private there).
 fn week_start_of(day: NaiveDate) -> NaiveDate {
     mailrs_domain::calendar::week::week_start_on_or_before(
         day,
-        crate::locale_time::week_start_weekday(),
+        mailrs_client::locale_time::week_start_weekday(),
     )
 }
 
@@ -346,11 +346,11 @@ fn weeks_shown(first: NaiveDate) -> usize {
 }
 
 /// "M", "T", "W", … for the mini month's weekday row, starting on
-/// [`crate::locale_time::week_start_weekday`], from a known Monday so
+/// [`mailrs_client::locale_time::week_start_weekday`], from a known Monday so
 /// the locale's own weekday names decide the letter.
 fn weekday_initials() -> Vec<String> {
     let monday = NaiveDate::from_ymd_opt(2024, 1, 1).expect("2024-01-01 is a Monday");
-    mailrs_domain::calendar::week::week_columns(crate::locale_time::week_start_weekday())
+    mailrs_domain::calendar::week::week_columns(mailrs_client::locale_time::week_start_weekday())
         .into_iter()
         .map(|day| {
             (monday + Days::new(u64::from(day.num_days_from_monday())))
@@ -401,6 +401,12 @@ pub enum ListChange {
         account: AccountId,
         calendar: String,
         color: Option<String>,
+    },
+    /// Muted a calendar's event reminders, or turned them back on.
+    Muted {
+        account: AccountId,
+        calendar: String,
+        muted: bool,
     },
     /// Folded an account's calendars under its heading, or opened them.
     Folded {
@@ -490,6 +496,8 @@ pub struct CalendarSidebar {
     /// The accounts, by lower-case address, whose calendars sit folded
     /// under their heading.
     folded: Rc<RefCell<HashSet<String>>>,
+    /// The calendars whose reminders are muted, as `settings::muted_key`.
+    muted: RefCell<HashSet<String>>,
     on_date: Rc<OnDate>,
     on_change: Rc<OnChange>,
     on_grant: Rc<OnGrant>,
@@ -767,6 +775,7 @@ impl CalendarSidebar {
             waiting_list,
             waiting_shown,
             folded: Rc::new(RefCell::new(HashSet::new())),
+            muted: RefCell::new(HashSet::new()),
             on_date,
             on_change,
             on_grant,
@@ -946,7 +955,7 @@ impl CalendarSidebar {
     }
 
     /// Shows or hides the "Offline, last updated 14:32" line under the
-    /// calendar list; `None` hides it. [`super::words::offline_line`]
+    /// calendar list; `None` hides it. [`mailrs_client::calendar_words::offline_line`]
     /// decides the words.
     pub fn set_offline_line(&self, text: Option<&str>) {
         match text {
@@ -962,6 +971,14 @@ impl CalendarSidebar {
     /// address, before the first [`Self::show`] builds the list.
     pub fn set_folded(&self, folded: HashSet<String>) {
         self.folded.replace(folded);
+    }
+
+    /// Sets the muted calendars and redraws the list, so each row's menu
+    /// offers the other choice.
+    pub fn set_muted(&self, muted: HashSet<String>) {
+        if self.muted.replace(muted.clone()) != muted {
+            self.rebuild_calendar_list(&self.listed.borrow());
+        }
     }
 
     /// Redraws the mini month around `selected` alone.
@@ -1209,6 +1226,9 @@ impl CalendarSidebar {
                 calendar,
                 account.changeable,
                 account.subscribes,
+                self.muted
+                    .borrow()
+                    .contains(&crate::settings::muted_key(account_id, &calendar.id)),
             ))
             .css_classes(["flat", "circular", "calendar-options"])
             .valign(gtk::Align::Center)
@@ -1302,6 +1322,8 @@ impl CalendarSidebar {
 
 /// The window's action that signs an account in again, taking its id.
 const SIGN_IN_AGAIN: &str = "win.account-reconnect";
+/// The window's action that types the address book beside the account.
+const CONTACTS_SERVER: &str = "win.account-contacts-server";
 /// The window's action that asks before removing an account.
 const REMOVE_ACCOUNT: &str = "win.account-remove";
 
@@ -1332,6 +1354,7 @@ fn account_menu(account: &SidebarAccount) -> gtk::MenuButton {
     let menu = gio::Menu::new();
     for (label, action) in [
         (gettext("Sign In Again…"), SIGN_IN_AGAIN),
+        (gettext("Contacts Server…"), CONTACTS_SERVER),
         (gettext("Remove Account…"), REMOVE_ACCOUNT),
     ] {
         let item = gio::MenuItem::new(Some(&label), None);
@@ -1387,6 +1410,23 @@ fn list_actions(on_change: &Rc<OnChange>) -> gio::SimpleActionGroup {
         });
         actions.add_action(&action);
     }
+    let mute = gio::SimpleAction::new(
+        "mute",
+        Some(glib::VariantTy::new("(xsb)").expect("a valid type")),
+    );
+    let on_mute = Rc::clone(on_change);
+    mute.connect_activate(move |_, target| {
+        if let Some((account, calendar, muted)) =
+            target.and_then(|t| t.get::<(AccountId, String, bool)>())
+        {
+            on_mute(ListChange::Muted {
+                account,
+                calendar,
+                muted,
+            });
+        }
+    });
+    actions.add_action(&mute);
     let color = gio::SimpleAction::new(
         "color",
         Some(glib::VariantTy::new("(xss)").expect("a valid type")),
@@ -1515,6 +1555,7 @@ fn calendar_menu(
     calendar: &Calendar,
     changeable: bool,
     subscribes: bool,
+    muted: bool,
 ) -> gio::Menu {
     let items = row_menu(calendar, changeable, subscribes);
     let target = (account_id, calendar.id.as_str()).to_variant();
@@ -1523,6 +1564,18 @@ fn calendar_menu(
     let hide = gio::MenuItem::new(Some(&gettext("Hide from the List")), None);
     hide.set_action_and_target_value(Some("calendars.hide"), Some(&target));
     menu.append_item(&hide);
+    let mute = gio::MenuItem::new(
+        Some(&match muted {
+            true => gettext("Unmute Reminders"),
+            false => gettext("Mute Reminders"),
+        }),
+        None,
+    );
+    mute.set_action_and_target_value(
+        Some("calendars.mute"),
+        Some(&(account_id, calendar, !muted).to_variant()),
+    );
+    menu.append_item(&mute);
     let colors = gio::Menu::new();
     for (index, (hex, _)) in crate::ui::LABEL_COLORS.iter().enumerate() {
         let entry = gio::MenuItem::new(Some(&crate::ui::label_color_name(index)), None);
@@ -1672,7 +1725,7 @@ mod tests {
 
     #[test]
     fn the_mini_month_shows_only_the_weeks_that_hold_the_month() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         let d = |y, m, day| NaiveDate::from_ymd_opt(y, m, day).unwrap();
         // September 2026 starts on a Tuesday and ends on a Wednesday.
         assert_eq!(weeks_shown(d(2026, 9, 1)), 5);
@@ -1684,9 +1737,9 @@ mod tests {
 
     #[test]
     fn the_weekday_row_starts_on_the_locales_own_first_weekday() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Sun);
         assert_eq!(weekday_initials(), vec!["S", "M", "T", "W", "T", "F", "S"]);
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         assert_eq!(weekday_initials(), vec!["M", "T", "W", "T", "F", "S", "S"]);
     }
 
@@ -2235,7 +2288,7 @@ mod tests {
 
     #[test]
     fn the_week_in_view_runs_from_the_week_start_for_seven_days() {
-        crate::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
+        mailrs_client::locale_time::set_first_weekday_for_test(chrono::Weekday::Mon);
         assert_eq!(
             in_view(ViewKind::Week, d(2026, 9, 30)),
             Some((d(2026, 9, 28), d(2026, 10, 4)))

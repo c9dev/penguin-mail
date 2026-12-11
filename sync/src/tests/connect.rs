@@ -1800,3 +1800,91 @@ async fn an_account_with_an_outgoing_password_starts() {
         .unwrap();
     assert!(connect_imap(&db, passwords, &dana, 30).await.is_ok());
 }
+
+#[tokio::test]
+async fn a_typed_server_signs_in_with_its_own_password_and_the_others_with_the_accounts() {
+    let (db, id, _dir) = crate::tests::store_with_imap_account().await;
+    let row = |kind, user: &str, source: &str| FoundService {
+        kind,
+        url: "https://dav.example.org/".into(),
+        user_name: user.into(),
+        confirmed: true,
+        source: source.into(),
+    };
+    db.write(move |c| {
+        services::save(c, id, &row(ServiceKind::CalDav, "me", "probe"))?;
+        services::save(c, id, &row(ServiceKind::CardDav, "dav-user", "typed"))
+    })
+    .await
+    .unwrap();
+    let passwords = Arc::new(MemoryPasswords::default());
+    passwords
+        .save_dav(id, ServiceKind::CardDav, "dav-pw")
+        .unwrap();
+    // A password kept for a row that is not typed is never read.
+    passwords
+        .save_dav(id, ServiceKind::CalDav, "stale")
+        .unwrap();
+    let found = crate::connect::confirmed(&db, id, "mail-pw", passwords, crate::connect::STEP_WAIT)
+        .await
+        .unwrap();
+    let secret = |kind| {
+        found
+            .iter()
+            .find(|f| f.service.kind == kind)
+            .unwrap()
+            .secret
+            .as_str()
+    };
+    assert_eq!(secret(ServiceKind::CalDav), "mail-pw");
+    assert_eq!(secret(ServiceKind::CardDav), "dav-pw");
+}
+
+#[tokio::test]
+async fn a_calendar_account_also_reads_the_address_book_typed_for_it() {
+    let (db, _dir) = store().await;
+    let passwords = Arc::new(MemoryPasswords::default());
+    let account = caldav_signed_in(
+        &Cloud::default(),
+        &db,
+        Arc::clone(&passwords),
+        at(CLOUD, "robin"),
+        7,
+    )
+    .await
+    .unwrap();
+    let services = crate::connect::connect_caldav(&db, Arc::clone(&passwords), &account)
+        .await
+        .unwrap();
+    assert!(services.contacts.is_none(), "no book until one is typed");
+
+    let id = account.id;
+    db.write(move |c| {
+        services::save(
+            c,
+            id,
+            &FoundService {
+                kind: ServiceKind::CardDav,
+                url: "https://sync.example.org/addressbooks/42/".into(),
+                user_name: "book-user".into(),
+                confirmed: true,
+                source: "typed".into(),
+            },
+        )
+    })
+    .await
+    .unwrap();
+    passwords
+        .save_dav(id, ServiceKind::CardDav, "book-pw")
+        .unwrap();
+    let services = crate::connect::connect_caldav(&db, Arc::clone(&passwords), &account)
+        .await
+        .unwrap();
+    assert!(
+        matches!(services.contacts, Some(crate::AnyContacts::Dav(_))),
+        "the typed book is served over CardDAV"
+    );
+    assert!(services.calendar.is_some(), "the calendar stays");
+    // The book's own password never replaces the account's.
+    assert_eq!(passwords.load(id).unwrap().as_deref(), Some("app-password"));
+}

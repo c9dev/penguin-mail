@@ -8,6 +8,7 @@
     <file>icons/scalable/actions/penguin-mail-move-down-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-inbox-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-filter-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-sort-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-archive-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-all-mail-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-outbox-symbolic.svg</file>
@@ -27,6 +28,16 @@
     <file>icons/scalable/actions/penguin-mail-waiting-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-mark-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-cloud-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-shield-alert-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-shield-half-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-shield-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-receipt-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-ticket-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-car-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-train-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-parcel-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-plane-symbolic.svg</file>
+    <file>icons/scalable/actions/penguin-mail-bed-symbolic.svg</file>
     <file>icons/scalable/actions/penguin-mail-mask-symbolic.svg</file>
     <file>icons/scalable/apps/io.github.c9dev.PenguinMail.svg</file>
     <file>icons/scalable/apps/io.github.c9dev.PenguinMail-symbolic.svg</file>

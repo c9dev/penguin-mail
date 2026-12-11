@@ -248,6 +248,7 @@ impl<M: ManageSieveApi> SieveRules<M> {
     fn err(&self, err: SieveError) -> BackendError {
         match err {
             SieveError::Network(detail) => BackendError::Offline(detail),
+            SieveError::Certificate(issue) => BackendError::Certificate(issue),
             SieveError::Auth(_) => BackendError::NeedsReauth,
             SieveError::NotFound => BackendError::NotFound,
             SieveError::Refused(words) => BackendError::Refused(words),

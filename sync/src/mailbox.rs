@@ -217,6 +217,33 @@ impl Mailbox {
         }
     }
 
+    /// The server folder Mark All as Read can empty of unread mail from this
+    /// row, and its account (`None` for every account): a role mailbox or
+    /// one of the person's own labels and folders. Marks, searches, smart
+    /// mailboxes and All Mail name no one folder to list.
+    pub fn read_all_scope(&self) -> Option<(Option<AccountId>, MailSet)> {
+        let role = |set: MailSet| matches!(set, MailSet::Role(_)).then_some(set);
+        match self {
+            Mailbox::Unified(which) => role(which.set()).map(|set| (None, set)),
+            Mailbox::Standard { account_id, which } => {
+                role(which.set()).map(|set| (Some(*account_id), set))
+            }
+            Mailbox::Label {
+                account_id,
+                label_id,
+                ..
+            } => Some((Some(*account_id), MailSet::Mailbox(label_id.clone()))),
+            Mailbox::Folder { account_id, folder } => match folder {
+                Folder::Archive => Some(Role::Archive),
+                Folder::Junk => Some(Role::Junk),
+                Folder::Trash => Some(Role::Trash),
+                Folder::AllMail => None,
+            }
+            .map(|role| (*account_id, MailSet::Role(role))),
+            _ => None,
+        }
+    }
+
     /// The place this mailbox's mail sits in, which a move on a folder
     /// account takes it out of: a folder, or a role mailbox such as the
     /// Inbox or the Trash, in its account or in every account; the Remind
@@ -502,6 +529,9 @@ pub struct View {
     /// or as much as a Gmail search brings back. For an explicit paged
     /// server mailbox this bounds new metadata per page, not the prefix.
     pub limit: Option<usize>,
+    /// The order of a stored mailbox. Lists that a server pages in its own
+    /// order ignore it; their `Listing` says `sorted` is false.
+    pub sort: mailrs_domain::ListSort,
 }
 
 impl Default for View {
@@ -513,6 +543,7 @@ impl Default for View {
             follow_ups: true,
             now: 0,
             limit: None,
+            sort: mailrs_domain::ListSort::default(),
         }
     }
 }
@@ -557,6 +588,9 @@ pub struct Listing {
     /// Lines to tell the user: an account whose search failed, or a smart
     /// mailbox nobody has given conditions yet.
     pub notices: Vec<String>,
+    /// The rows come from the store in the view's sort order, so a change
+    /// of order re-reads them. A list that a server orders is false.
+    pub sorted: bool,
 }
 
 /// The rows of a mailbox a caller already holds, so that a listing answers
@@ -723,6 +757,14 @@ impl Drop for UnreadCounts {
     fn drop(&mut self) {
         self.task.abort();
     }
+}
+
+/// Whether Archive is what no other mailbox holds, as on Gmail, which has
+/// no Archive label. Every other server has an Archive folder to list.
+pub(crate) fn archive_is_computed<A: Accounts>(accounts: &A, account_id: AccountId) -> bool {
+    accounts
+        .services(account_id)
+        .is_some_and(|services| services.capabilities().native_search)
 }
 
 /// Reads mailboxes. One instance serves the window and the assistant.
@@ -1037,16 +1079,17 @@ impl<A: Accounts> Mailboxes<A> {
                     .await
             }
             Mailbox::Folder { account_id, folder } => {
-                let query = SearchQuery::Tree(folder.query());
-                self.remote(
-                    &query,
-                    *account_id,
-                    scope,
-                    view,
-                    base,
-                    Reading { from, stop },
-                )
-                .await
+                let targets = scope.searched(*account_id);
+                let queries = targets
+                    .iter()
+                    .map(|a| {
+                        SearchQuery::Tree(
+                            folder.query_on(archive_is_computed(&*self.accounts, a.id)),
+                        )
+                    })
+                    .collect();
+                self.remote_queries(queries, targets, view, base, Reading { from, stop })
+                    .await
             }
             Mailbox::Search { query, account_id } => {
                 let limit = view.limit.unwrap_or(SEARCH_LIMIT);
@@ -1245,6 +1288,7 @@ impl<A: Accounts> Mailboxes<A> {
             CountMode::InboxesOnly => (false, true),
         };
         let sidebar = sidebar.to_vec();
+        let accounts = Arc::clone(&self.accounts);
         let remote_counts = self.server_counts(&sidebar, refresh);
         let (smart_counts, smart) = self
             .smart_counts(&sidebar, refresh && !light, view.local_now())
@@ -1361,7 +1405,11 @@ impl<A: Accounts> Mailboxes<A> {
                                     .get(&id)
                                     .and_then(|counts| counts.get(&MailSet::Role(role)))
                                     .copied()
-                                    .unwrap_or_else(|| local.get(&id).copied().unwrap_or(0))
+                                    .unwrap_or_else(|| match archive_is_computed(&*accounts, id) {
+                                        true => local.get(&id).copied().unwrap_or(0),
+                                        // The folder's own unread threads.
+                                        false => unread(id, &MailSet::Role(role)),
+                                    })
                             };
                             match account_id {
                                 Some(id) => one(*id),
@@ -1453,6 +1501,7 @@ impl<A: Accounts> Mailboxes<A> {
                             threads::list_messages(c, &narrowed, 0, limit * 100)?
                         });
                     }
+                    name_recipients(&mut rows);
                     let unread = if threading {
                         threads::unread_threads(c, &filter)?
                     } else {
@@ -1471,7 +1520,10 @@ impl<A: Accounts> Mailboxes<A> {
     /// The store query for `mailbox`, narrowed to the chosen category when
     /// the mailbox is an inbox and categories are on.
     fn filter_of(&self, mailbox: &Mailbox, view: &View) -> Option<ThreadFilter> {
-        let filter = mailbox.filter()?.with_list_filter(view.filter);
+        let filter = mailbox
+            .filter()?
+            .with_list_filter(view.filter)
+            .with_sort(view.sort);
         match view.category.filter(|_| mailbox.takes_categories()) {
             Some(category) => {
                 let (any, none) = category.categories();
@@ -1514,6 +1566,7 @@ impl<A: Accounts> Mailboxes<A> {
                 Ok((rows, unread))
             })
             .await?;
+        name_recipients(&mut rows);
         let more = rows.len() > limit;
         rows.truncate(limit);
         Ok(Listing {
@@ -1525,6 +1578,7 @@ impl<A: Accounts> Mailboxes<A> {
                 String::new()
             },
             more,
+            sorted: true,
             ..base
         })
     }
@@ -2158,6 +2212,17 @@ fn date_words(ts: EpochMillis, now: DateTime<Local>, weekdays: bool) -> String {
     when.format_localized(&pattern, date_locale()).to_string()
 }
 
+/// Names a row whose newest message the account sent after the person it
+/// went to ("To Ana"), the way Outbox and Follow Up rows read. The store
+/// fills `recipient` for those rows; the row's face follows it.
+pub fn name_recipients(rows: &mut [ThreadSummary]) {
+    for row in rows {
+        if let Some(to) = &row.recipient {
+            row.from = fill(&gettext("To {recipients}"), &[("recipients", to.display())]);
+        }
+    }
+}
+
 /// Turns search hits into list rows, newest first: one per thread when
 /// `grouped`, one per message otherwise.
 pub fn summarize_search(mut hits: Vec<MessageMeta>, grouped: bool) -> Vec<ThreadSummary> {
@@ -2194,7 +2259,12 @@ pub fn summarize_search(mut hits: Vec<MessageMeta>, grouped: bool) -> Vec<Thread
 /// One search hit as a list row. With `alone` the row stands for the one
 /// message rather than for its whole thread.
 fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
-    ThreadSummary {
+    // A message in Sent went from the account: the row names who it went to.
+    let recipient = hit
+        .in_role(Role::Sent)
+        .then(|| hit.to.first().cloned().map(Box::new))
+        .flatten();
+    let mut row = ThreadSummary {
         account_id: hit.account_id,
         id: hit.thread_id.clone(),
         message_id: alone.then(|| hit.id.clone()),
@@ -2219,19 +2289,85 @@ fn row_of(hit: &MessageMeta, alone: bool) -> ThreadSummary {
             .map(|a| a.email.clone())
             .unwrap_or_default(),
         invitation: false,
+        booking: None,
+        protection: None,
+        security: None,
         scheduled: false,
         held: false,
-        recipient: None,
-    }
+        recipient,
+    };
+    name_recipients(std::slice::from_mut(&mut row));
+    row
 }
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::{Address, MessageMeta};
+    use mailrs_domain::{Address, Folder, MailSet, MessageMeta, Role, ThreadSummary};
 
     use mailrs_domain::Category;
 
-    use super::{summarize_search, unread_subtitle, waited};
+    use super::{Mailbox, Standard, summarize_search, unread_subtitle, waited};
+
+    #[test]
+    fn read_all_scope_names_the_folder_a_row_lists() {
+        let scope = |mailbox: Mailbox| mailbox.read_all_scope();
+        let inbox = MailSet::Role(Role::Inbox);
+        assert_eq!(
+            scope(Mailbox::Unified(Standard::Inbox)),
+            Some((None, inbox.clone()))
+        );
+        assert_eq!(
+            scope(Mailbox::Standard {
+                account_id: 3,
+                which: Standard::Inbox
+            }),
+            Some((Some(3), inbox))
+        );
+        assert_eq!(
+            scope(Mailbox::Folder {
+                account_id: Some(3),
+                folder: Folder::Junk
+            }),
+            Some((Some(3), MailSet::Role(Role::Junk)))
+        );
+        let own = Mailbox::Label {
+            account_id: 3,
+            label_id: "L1".into(),
+            name: "Bills".into(),
+        };
+        assert_eq!(scope(own), Some((Some(3), MailSet::Mailbox("L1".into()))));
+        // Flagged and Muted are marks, not folders; All Mail lists no one folder.
+        assert_eq!(scope(Mailbox::Unified(Standard::Flagged)), None);
+        assert_eq!(
+            scope(Mailbox::Folder {
+                account_id: None,
+                folder: Folder::AllMail
+            }),
+            None
+        );
+        assert_eq!(scope(Mailbox::Outbox), None);
+    }
+
+    #[test]
+    fn a_row_sent_by_the_account_reads_to_its_recipient() {
+        let mut rows = vec![
+            ThreadSummary {
+                from: "Me".into(),
+                recipient: Some(Box::new(Address {
+                    name: Some("Ana Lima".into()),
+                    email: "ana@example.com".into(),
+                })),
+                ..ThreadSummary::default()
+            },
+            ThreadSummary {
+                from: "Ines Duarte".into(),
+                ..ThreadSummary::default()
+            },
+        ];
+        super::name_recipients(&mut rows);
+        assert_eq!(rows[0].from, "To Ana Lima");
+        assert_eq!(rows[1].from, "Ines Duarte");
+    }
 
     #[test]
     fn a_waiting_message_is_drawn_for_its_first_recipient() {
@@ -2358,6 +2494,19 @@ mod tests {
         assert_eq!(plans.last_message_at, 200);
         assert_eq!(plans.preview_message_id.as_deref(), Some("a2"));
         assert!(plans.message_id.is_none());
+    }
+
+    #[test]
+    fn a_hit_in_sent_reads_to_its_first_recipient() {
+        let mut sent = hit("s1", "ts", 100, "Hello", &[]);
+        sent.roles = vec![Role::Sent];
+        sent.to = vec![Address {
+            name: None,
+            email: "ana@example.com".into(),
+        }];
+        let rows = summarize_search(vec![sent, hit("r1", "tr", 50, "Hi", &[])], true);
+        assert_eq!(rows[0].from, "To ana@example.com");
+        assert_eq!(rows[1].from, "Sender r1");
     }
 
     #[test]

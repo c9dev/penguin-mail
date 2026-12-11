@@ -291,6 +291,18 @@ pub fn save_events(
 ) -> Result<()> {
     for event in events {
         let attachments = kept_attachments(conn, account_id, event)?;
+        // Outlook names an event made from a file by a UID of its own in
+        // every answer but a lookup by UID; the row keeps the file's.
+        let kept_uid: Option<String> = conn
+            .prepare_cached(
+                "SELECT uid FROM events WHERE account_id = ?1 AND calendar = ?2 AND id = ?3",
+            )?
+            .query_row(params![account_id, event.calendar, event.id], |row| {
+                row.get(0)
+            })
+            .optional()?
+            .filter(|uid: &String| !uid.is_empty());
+        let uid = kept_uid.as_deref().unwrap_or(&event.uid);
         conn.prepare_cached(
             "INSERT OR REPLACE INTO events (account_id, calendar, id, uid, etag, starts_at, ends_at, zone, \
              all_day, title, place, description, color, busy, status, private, organizer, my_answer, \
@@ -303,7 +315,7 @@ pub fn save_events(
             account_id,
             event.calendar,
             event.id,
-            event.uid,
+            uid,
             event.etag,
             event.start,
             event.end,
@@ -717,6 +729,29 @@ pub fn occurrences(
     to: EpochMillis,
     reach: CalendarScope,
 ) -> Result<Vec<Occurrence>> {
+    read_occurrences(conn, accounts, from, to, reach, false)
+}
+
+/// [`occurrences`], with the cancelled ones in place, for the view that
+/// shows them struck out beside the rest.
+pub fn occurrences_with_cancelled(
+    conn: &Connection,
+    accounts: &[AccountId],
+    from: EpochMillis,
+    to: EpochMillis,
+    reach: CalendarScope,
+) -> Result<Vec<Occurrence>> {
+    read_occurrences(conn, accounts, from, to, reach, true)
+}
+
+fn read_occurrences(
+    conn: &Connection,
+    accounts: &[AccountId],
+    from: EpochMillis,
+    to: EpochMillis,
+    reach: CalendarScope,
+    cancelled: bool,
+) -> Result<Vec<Occurrence>> {
     let to = if to - from > MAX_RANGE {
         from + MAX_RANGE
     } else {
@@ -751,7 +786,7 @@ pub fn occurrences(
         let events: Vec<Event> = stmt
             .query_map(params![account_id, from, to, longest], read_event)?
             .collect::<rusqlite::Result<_>>()?;
-        found.extend(expand_rows(conn, account_id, events, from, to)?);
+        found.extend(expand_rows(conn, account_id, events, from, to, cancelled)?);
     }
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
     found.truncate(MOST_EVENTS);
@@ -760,13 +795,15 @@ pub fn occurrences(
 
 /// Turns one account's rows into their occurrences between `from` and
 /// `to`: a series gives one per repeat, a changed or cancelled occurrence
-/// takes the place of the one it names, and a cancelled row gives nothing.
+/// takes the place of the one it names, and a cancelled row gives nothing
+/// unless `cancelled` keeps it.
 fn expand_rows(
     conn: &Connection,
     account_id: AccountId,
     events: Vec<Event>,
     from: EpochMillis,
     to: EpochMillis,
+    cancelled: bool,
 ) -> Result<Vec<Occurrence>> {
     // What each changed occurrence replaces: (calendar, series, original start).
     let replaced: HashSet<(String, String, EpochMillis)> = events
@@ -775,7 +812,7 @@ fn expand_rows(
         .collect();
     let mut events: Vec<Event> = events
         .into_iter()
-        .filter(|e| e.status != Status::Cancelled)
+        .filter(|e| cancelled || e.status != Status::Cancelled)
         .collect();
     read_guests(conn, account_id, &mut events)?;
     let mut found = Vec::new();
@@ -815,7 +852,7 @@ pub fn with_uid(
     let events: Vec<Event> = stmt
         .query_map(params![account_id, uid], read_event)?
         .collect::<rusqlite::Result<_>>()?;
-    let mut found = expand_rows(conn, account_id, events, from, to)?;
+    let mut found = expand_rows(conn, account_id, events, from, to, false)?;
     found.sort_by(|a, b| (a.start, &a.event.title).cmp(&(b.start, &b.event.title)));
     Ok(found)
 }
@@ -2163,6 +2200,22 @@ mod tests {
         (conn, id)
     }
 
+    #[test]
+    fn a_later_save_of_an_event_keeps_the_uid_it_was_made_with() {
+        let (conn, id) = store();
+        let mut made = event("primary", "e1", MONDAY, 1);
+        made.uid = "file@x".into();
+        save_events(&conn, id, &[made.clone()], 1).unwrap();
+        made.uid = "outlooks-own".into();
+        made.title = "Renamed".into();
+        save_events(&conn, id, &[made], 2).unwrap();
+        let held = super::event(&conn, id, "primary", "e1").unwrap().unwrap();
+        assert_eq!(
+            (held.uid.as_str(), held.title.as_str()),
+            ("file@x", "Renamed")
+        );
+    }
+
     fn calendar(id: &str, primary: bool) -> Calendar {
         Calendar {
             id: id.into(),
@@ -2863,6 +2916,34 @@ mod tests {
         let found =
             occurrences(&conn, &[id], MONDAY, MONDAY + 3 * DAY, CalendarScope::Shown).unwrap();
         assert_eq!(found.len(), 2);
+    }
+
+    #[test]
+    fn a_cancelled_occurrence_shows_when_the_read_asks_for_it() {
+        let (conn, id) = store();
+        let mut standup = event("primary", "standup", MONDAY + 9 * HOUR, 1);
+        standup.rules = vec!["RRULE:FREQ=DAILY;COUNT=3".into()];
+        let mut cancelled = event("primary", "standup_tue", MONDAY + DAY + 9 * HOUR, 1);
+        cancelled.series = Some("standup".into());
+        cancelled.original_start = Some(MONDAY + DAY + 9 * HOUR);
+        cancelled.status = Status::Cancelled;
+        save_events(&conn, id, &[standup, cancelled], 0).unwrap();
+        let found = occurrences_with_cancelled(
+            &conn,
+            &[id],
+            MONDAY,
+            MONDAY + 3 * DAY,
+            CalendarScope::Shown,
+        )
+        .unwrap();
+        assert_eq!(found.len(), 3);
+        assert_eq!(
+            found
+                .iter()
+                .filter(|o| o.event.status == Status::Cancelled)
+                .count(),
+            1
+        );
     }
 
     #[test]

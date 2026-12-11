@@ -239,7 +239,8 @@ impl Dialog {
     }
 
     pub fn add(&self, page: &adw::PreferencesPage) {
-        for widget in descendants(page.upcast_ref()) {
+        // Rows hidden for now (an expander's, a collapsed group's) need it too.
+        for widget in walk(page.upcast_ref(), false) {
             if let Some(row) = widget.downcast_ref::<adw::ComboRow>()
                 && row
                     .model()
@@ -457,12 +458,16 @@ pub(in crate::ui) fn explain(widget: &impl IsA<gtk::Widget>, explanation: &str) 
 }
 
 fn descendants(root: &gtk::Widget) -> Vec<gtk::Widget> {
+    walk(root, true)
+}
+
+fn walk(root: &gtk::Widget, only_visible: bool) -> Vec<gtk::Widget> {
     let mut widgets = Vec::new();
     let mut child = root.first_child();
     while let Some(widget) = child {
-        if widget.get_visible() {
+        if !only_visible || widget.get_visible() {
             widgets.push(widget.clone());
-            widgets.extend(descendants(&widget));
+            widgets.extend(walk(&widget, only_visible));
         }
         child = widget.next_sibling();
     }

@@ -26,6 +26,8 @@ fn body(text: &str) -> MessageBody {
             mailed_by: Some("bounce.example.net".into()),
             signed_by: Some("example.net".into()),
             encrypted: Some(true),
+            authentication: None,
+            hops: Vec::new(),
         },
         receipt_to: Some("ines@allotment.example".into()),
         read_report: Some(mailrs_domain::ReadReport {

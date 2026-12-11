@@ -14,8 +14,8 @@ use mailrs_store::contacts::Correspondent;
 use mailrs_store::image_senders::ImageSender;
 
 use crate::app::App;
-use crate::format::account_label;
 use crate::settings::Change;
+use mailrs_client::format::account_label;
 
 mod editor;
 mod ops;
@@ -166,6 +166,12 @@ pub struct Contacts {
     pub(super) new_message: RefCell<Option<gtk::Button>>,
     /// Whether the open form holds a change nobody saved.
     pub(super) form_dirty: Cell<bool>,
+    /// Shows the window's sidebar when it is folded away. The window
+    /// binds it, as it does Mail's and Calendar's.
+    pub sidebar_button: gtk::ToggleButton,
+    /// The window's own buttons, in the list head while the list reaches
+    /// the window's end.
+    list_controls: gtk::WindowControls,
 }
 
 fn item_row(item: &glib::Object) -> Option<Row> {
@@ -185,7 +191,6 @@ impl Contacts {
         let view = gtk::ListView::builder()
             .model(&selection)
             .factory(&factory)
-            .single_click_activate(true)
             .css_classes(["cts-rows"])
             .build();
         super::name(&view, &gettext("Contacts"));
@@ -316,6 +321,19 @@ impl Contacts {
             .vexpand(true)
             .child(&side_box)
             .build();
+        let sidebar_button = gtk::ToggleButton::builder()
+            .child(&gtk::Image::from_icon_name("sidebar-show-symbolic"))
+            .tooltip_text(gettext("Show Lists"))
+            .valign(gtk::Align::Center)
+            .css_classes(["cts-iconbtn"])
+            .visible(false)
+            .build();
+        super::name(&sidebar_button, &gettext("Show Lists"));
+        let list_controls = gtk::WindowControls::builder()
+            .side(gtk::PackType::End)
+            .hexpand(true)
+            .halign(gtk::Align::End)
+            .build();
         let this = Rc::new(Self {
             app: Rc::downgrade(app),
             hooks,
@@ -342,6 +360,8 @@ impl Contacts {
             footer,
             new_message: RefCell::new(None),
             form_dirty: Cell::new(false),
+            sidebar_button,
+            list_controls,
         });
         this.wire(&factory);
         this.reload();
@@ -353,21 +373,45 @@ impl Contacts {
         factory.connect_setup(move |_, item| {
             let item = item.downcast_ref::<gtk::ListItem>().expect("list items");
             let holder = gtk::Box::builder().css_classes(["cts-row-box"]).build();
-            // Control-click or Meta-click opens Select with this row.
+            // A click shows the contact through the list's own selection,
+            // and at narrow widths turns to its page. In Select a click
+            // picks the row. Control-click or Meta-click opens Select with
+            // this row; claiming that press keeps the list from selecting
+            // it. Both act on release, so a touch that scrolls opens nothing.
             let click = gtk::GestureClick::new();
             click.set_propagation_phase(gtk::PropagationPhase::Capture);
-            let (weak, item_weak) = (weak.clone(), item.downgrade());
+            let began = Rc::new(Cell::new(false));
+            let (weak_press, item_press, began_press) =
+                (weak.clone(), item.downgrade(), Rc::clone(&began));
             click.connect_pressed(move |gesture, _, _, _| {
                 let held = gesture.current_event_state();
                 if held.intersects(
                     gtk::gdk::ModifierType::CONTROL_MASK | gtk::gdk::ModifierType::META_MASK,
-                ) && let (Some(this), Some(item)) = (weak.upgrade(), item_weak.upgrade())
+                ) && let (Some(this), Some(item)) = (weak_press.upgrade(), item_press.upgrade())
                     && let Some(row) = item.item().as_ref().and_then(item_row)
                     && this.state.borrow().select.is_none()
                     && this.picks_here()
                 {
                     gesture.set_state(gtk::EventSequenceState::Claimed);
+                    began_press.set(true);
                     this.start_select(Some(row.id));
+                }
+            });
+            let (weak, item_weak) = (weak.clone(), item.downgrade());
+            click.connect_released(move |_, presses, _, _| {
+                if began.replace(false) || presses != 1 {
+                    return;
+                }
+                let (Some(this), Some(item)) = (weak.upgrade(), item_weak.upgrade()) else {
+                    return;
+                };
+                let Some(row) = item.item().as_ref().and_then(item_row) else {
+                    return;
+                };
+                if this.state.borrow().select.is_some() {
+                    this.toggle_pick(&row.id);
+                } else {
+                    this.nav.set_show_content(true);
                 }
             });
             holder.add_controller(click);
@@ -390,6 +434,9 @@ impl Contacts {
                 let state = this.state.borrow();
                 (state.select.is_some(), state.query.clone())
             };
+            // In Select a click picks the row and leaves the list's
+            // selection, the contact the pane shows, where it is.
+            item.set_selectable(!picking);
             if picking {
                 let tick = gtk::Image::builder()
                     .icon_name("penguin-mail-ct-ok-symbolic")
@@ -498,6 +545,19 @@ impl Contacts {
                 this.nav.set_show_content(false);
             }
         });
+        let weak = Rc::downgrade(self);
+        self.nav.connect_collapsed_notify(move |_| {
+            if let Some(this) = weak.upgrade() {
+                this.place_controls();
+            }
+        });
+        let weak = Rc::downgrade(self);
+        self.pane.connect_visible_notify(move |_| {
+            if let Some(this) = weak.upgrade() {
+                this.place_controls();
+            }
+        });
+        self.place_controls();
         let weak = Rc::downgrade(self);
         self.search.connect_search_changed(move |entry| {
             if let Some(this) = weak.upgrade() {
@@ -766,6 +826,10 @@ impl Contacts {
         self.search.set_text("");
         self.state.borrow_mut().query.clear();
         self.nav.set_show_content(false);
+        // A folded sidebar closes once a list is picked, as Mail's does.
+        if self.sidebar_button.is_visible() {
+            self.sidebar_button.set_active(false);
+        }
         self.rebuild();
     }
 
@@ -1054,7 +1118,7 @@ impl Contacts {
             return;
         } else if !query.is_empty() {
             (
-                gettext("No Matching Contacts"),
+                gettext("No matching contacts"),
                 gettext("Nothing matches that search."),
                 None,
             )
@@ -1223,7 +1287,19 @@ impl Contacts {
         let holder = self.head.upcast_ref::<gtk::Widget>();
         let at = parts::focus_path(holder);
         self.draw_head_now(list, count, picking, query);
+        // Select's Cancel and Delete need the room at phone width.
+        if picking.is_none() {
+            self.head.prepend(&self.sidebar_button);
+        }
+        self.head.append(&self.list_controls);
         parts::refocus(holder, at);
+    }
+
+    /// Shows the window's buttons in the list head while no pane sits to
+    /// the list's right.
+    fn place_controls(&self) {
+        self.list_controls
+            .set_visible(self.nav.is_collapsed() || !self.pane.is_visible());
     }
 
     fn draw_head_now(

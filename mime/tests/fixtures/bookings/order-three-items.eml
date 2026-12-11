@@ -1,0 +1,88 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@pinecone.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of orders@pinecone.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=orders@pinecone.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=pinecone.example
+From: Orders <orders@pinecone.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your order is on its way
+Date: Tue, 13 Oct 2026 08:00:00 +0100
+Message-ID: <order-three-items@pinecone.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "Order",
+ "orderNumber": "4821",
+ "orderStatus": "http://schema.org/OrderInTransit",
+ "orderDate": "2026-10-09T14:20:00+01:00",
+ "seller": {
+  "@type": "Organization",
+  "name": "Pinecone Workshop"
+ },
+ "price": "86.40",
+ "priceCurrency": "EUR",
+ "url": "https://pinecone.example/orders/4821",
+ "acceptedOffer": [
+  {
+   "@type": "Offer",
+   "itemOffered": {
+    "@type": "Product",
+    "name": "Cedar candle",
+    "image": "https://pinecone.example/i/0.jpg"
+   },
+   "price": "20.00",
+   "priceCurrency": "EUR",
+   "eligibleQuantity": {
+    "@type": "QuantitativeValue",
+    "value": 1
+   }
+  },
+  {
+   "@type": "Offer",
+   "itemOffered": {
+    "@type": "Product",
+    "name": "Linen napkins",
+    "image": "https://pinecone.example/i/1.jpg"
+   },
+   "price": "20.00",
+   "priceCurrency": "EUR",
+   "eligibleQuantity": {
+    "@type": "QuantitativeValue",
+    "value": 2
+   }
+  },
+  {
+   "@type": "Offer",
+   "itemOffered": {
+    "@type": "Product",
+    "name": "Ceramic cup",
+    "image": "https://pinecone.example/i/2.jpg"
+   },
+   "price": "20.00",
+   "priceCurrency": "EUR",
+   "eligibleQuantity": {
+    "@type": "QuantitativeValue",
+    "value": 3
+   }
+  }
+ ],
+ "orderDelivery": [
+  {
+   "@type": "ParcelDelivery",
+   "trackingNumber": "CT12345670",
+   "trackingUrl": "https://ctt.example/t/CT12345670",
+   "provider": {
+    "@type": "Organization",
+    "name": "CTT Expresso"
+   },
+   "expectedArrivalUntil": "2026-10-14T18:00:00+01:00",
+   "deliveryStatus": "OutForDelivery"
+  }
+ ]
+}</script></body></html>
+--=_b1--

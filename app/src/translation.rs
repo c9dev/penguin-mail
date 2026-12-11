@@ -11,7 +11,7 @@
 //!
 //! The model never writes markup. Every piece it sends back goes into the
 //! page as text, escaped, and the rebuilt body is cleaned again by
-//! [`crate::sanitize`] before the WebView sees it.
+//! [`mailrs_client::sanitize`] before the WebView sees it.
 
 use std::sync::Arc;
 
@@ -19,8 +19,8 @@ use mailrs_ai::{AgentEvent, Conversation, NoTools, ProviderConfig};
 use mailrs_domain::MessageBody;
 
 use crate::assistant;
-use crate::render::escape;
 use crate::settings::{AiSettings, Feature};
+use mailrs_client::render::escape;
 use mailrs_domain::translate::{fill, gettext};
 
 /// How much of a message is read to tell its language. A paragraph settles
@@ -624,7 +624,7 @@ fn script_of(c: char) -> Script {
 
 /// A message body, as the page draws it.
 pub enum Body<'a> {
-    /// HTML that has already been through [`crate::sanitize`].
+    /// HTML that has already been through [`mailrs_client::sanitize`].
     Html(&'a str),
     Text(&'a str),
 }
@@ -977,12 +977,25 @@ pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> 
         ProviderConfig::ClaudeCode { .. } => {
             gettext("The message goes to Anthropic, for Claude to read through your subscription.")
         }
+        ProviderConfig::Cli { tool, model, .. } => fill(
+            &gettext("The message goes to {host}, for {model} to read."),
+            &[
+                ("host", &tool.destination(model.as_deref())),
+                ("model", model.as_deref().unwrap_or(tool.name())),
+            ],
+        ),
+        ProviderConfig::Api {
+            provider, model, ..
+        } => fill(
+            &gettext("The message goes to {host}, for {model} to read."),
+            &[("host", provider.name()), ("model", model)],
+        ),
     };
     Ok((config, said))
 }
 
 /// The host part of a server address, without the port.
-fn host_of(base_url: &str) -> Option<String> {
+pub(crate) fn host_of(base_url: &str) -> Option<String> {
     let rest = base_url
         .split_once("://")
         .map_or(base_url, |(_, after)| after);
@@ -994,7 +1007,7 @@ fn host_of(base_url: &str) -> Option<String> {
 
 /// Whether a server address names this computer. Anything else is named
 /// in full, because a box on the network is not this one.
-fn is_this_computer(host: &str) -> bool {
+pub(crate) fn is_this_computer(host: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "::1" | "0.0.0.0")
 }
 
@@ -1456,7 +1469,7 @@ mod tests {
             "[[1]] Good morning\n[[2]] See you <b>soon</b>",
             pieces.len(),
         );
-        let clean = crate::sanitize::sanitize_html(&prose.rebuild(&said), None);
+        let clean = mailrs_client::sanitize::sanitize_html(&prose.rebuild(&said), None);
         assert_eq!(
             clean,
             "<p>Good morning</p><p>See you &lt;b&gt;soon&lt;/b&gt;</p>"

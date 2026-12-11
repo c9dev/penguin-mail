@@ -24,13 +24,14 @@ use mail_builder::headers::raw::Raw;
 use mail_builder::mime::MimePart;
 use mailrs_domain::{AccountId, Address, EpochMillis, MessageBody, MessageMeta};
 use mailrs_mime::address::parse_address_list_keeping_invalid;
+use mailrs_mime::html::refers_to_cid;
 use pulldown_cmark::{Event, Options, Parser, html};
 use serde::{Deserialize, Serialize};
 
-use crate::attachcheck::{self, Promise};
-use crate::format::full_date;
 use crate::protection::Standard;
-use crate::richtext::{self, Block, RichBody};
+use mailrs_client::attachcheck::{self, Promise};
+use mailrs_client::format::full_date;
+use mailrs_client::richtext::{self, Block, RichBody};
 use mailrs_domain::translate::{fill, gettext};
 
 /// An address reported by Gmail or configured for an SMTP account.
@@ -391,7 +392,7 @@ pub fn preview_page(title: &str, body: &str, dark: bool) -> String {
         } else {
             "background:#fff"
         },
-        crate::sanitize::sanitize_html(body, None)
+        mailrs_client::sanitize::sanitize_html(body, None)
     )
 }
 
@@ -518,30 +519,6 @@ fn header_of(text: &str, name: &str) -> String {
         .unwrap_or("")
         .trim()
         .to_string()
-}
-
-/// Whether `html` points at the inline image `cid` from one of its tags,
-/// such as an image's `src` or a cell's `background`. The whole id has to
-/// match, because `cid:logo` and `cid:logo2` name two different images.
-/// Text that mentions the id, and a comment, point at nothing.
-pub fn refers_to_cid(html: &str, cid: &str) -> bool {
-    let needle = format!("cid:{cid}");
-    let names = |value: &str| {
-        value.match_indices(&needle).any(|(at, _)| {
-            value[at + needle.len()..].chars().next().is_none_or(|c| {
-                !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_' | '.' | '@' | '+')
-            })
-        })
-    };
-    let mut found = false;
-    mailrs_mime::html::walk(html, |piece| {
-        if let mailrs_mime::html::Piece::Tag(tag) = piece
-            && !found
-        {
-            found = tag.values().any(names);
-        }
-    });
-    found
 }
 
 /// A file of the message a forward carries, with the bytes fetched for it.
@@ -1484,6 +1461,64 @@ pub fn parse_recipients(text: &str) -> Vec<Address> {
     parse_address_list_keeping_invalid(&text.replace(';', ","))
 }
 
+/// What a `mailto:` link fills in: the recipients and, when it has them,
+/// the subject and the body, percent-decoded (RFC 6068).
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Mailto {
+    pub to: String,
+    pub cc: String,
+    pub bcc: String,
+    pub subject: String,
+    pub body: String,
+}
+
+/// Reads what follows `mailto:`. A `to` field joins the address before the
+/// `?`; a repeated subject or body keeps its last value.
+pub fn parse_mailto(rest: &str) -> Mailto {
+    fn decode(text: &str) -> String {
+        let bytes = text.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut i = 0;
+        while i < bytes.len() {
+            if bytes[i] == b'%'
+                && let Some(hex) = text.get(i + 1..i + 3)
+                && let Ok(byte) = u8::from_str_radix(hex, 16)
+            {
+                out.push(byte);
+                i += 3;
+                continue;
+            }
+            out.push(bytes[i]);
+            i += 1;
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    }
+    let (address, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let mut mailto = Mailto {
+        to: decode(address),
+        ..Mailto::default()
+    };
+    for field in query.split('&') {
+        let (name, value) = field.split_once('=').unwrap_or((field, ""));
+        let value = decode(value);
+        let join = |into: &mut String| {
+            if !into.is_empty() && !value.is_empty() {
+                into.push_str(", ");
+            }
+            into.push_str(&value);
+        };
+        match name.to_ascii_lowercase().as_str() {
+            "to" => join(&mut mailto.to),
+            "cc" => join(&mut mailto.cc),
+            "bcc" => join(&mut mailto.bcc),
+            "subject" => mailto.subject = value,
+            "body" => mailto.body = value.replace("\r\n", "\n"),
+            _ => {}
+        }
+    }
+    mailto
+}
+
 /// A fresh `Message-ID`, without angle brackets, in the sender's domain.
 pub fn new_message_id(from_email: &str) -> String {
     let domain = from_email
@@ -1881,6 +1916,29 @@ mod tests {
 
     use super::*;
 
+    #[test]
+    fn a_mailto_link_keeps_every_field_it_names() {
+        assert_eq!(parse_mailto("ann@example.com").to, "ann@example.com");
+        assert_eq!(
+            parse_mailto("Ann%20Lee%20%3Cann@example.com%3E").to,
+            "Ann Lee <ann@example.com>"
+        );
+        let all = parse_mailto(
+            "ann@example.com?cc=bo@example.com&BCC=cy%40example.com&subject=Lunch%20%26%20plans&body=Hi%2C%0D%0ASee%20you&to=di@example.com",
+        );
+        assert_eq!(
+            all,
+            Mailto {
+                to: "ann@example.com, di@example.com".into(),
+                cc: "bo@example.com".into(),
+                bcc: "cy@example.com".into(),
+                subject: "Lunch & plans".into(),
+                body: "Hi,\nSee you".into(),
+            }
+        );
+        assert_eq!(parse_mailto("?subject=Hi").to, "");
+    }
+
     fn addr(name: Option<&str>, email: &str) -> Address {
         Address {
             name: name.map(str::to_string),
@@ -1900,6 +1958,21 @@ mod tests {
         assert!(answer.is_err());
         let fine = futures::executor::block_on(off_thread(|| 7));
         assert_eq!(fine, Ok(7));
+    }
+
+    /// An outside client writes the subject and the names, so a line break
+    /// in one must not start a header of its own.
+    #[test]
+    fn a_line_break_in_the_subject_or_a_name_starts_no_header() {
+        let mut draft = Draft::new(1, addr(Some("Dana"), "dana@fastmail.example"));
+        draft.to = vec![addr(
+            Some("Ann\r\nBcc: spy@evil.example"),
+            "ann@example.com",
+        )];
+        draft.subject = "Rota\r\nBcc: spy@evil.example".into();
+        let raw = String::from_utf8(build_mime(&draft, 0, "a@fastmail.example").unwrap()).unwrap();
+        let head = raw.split("\r\n\r\n").next().unwrap();
+        assert!(!head.lines().any(|line| line.starts_with("Bcc:")), "{head}");
     }
 
     #[test]
@@ -2856,7 +2929,7 @@ mod tests {
         // swapping, so the block has to come out of that round trip intact,
         // trailing space and all.
         let signed = with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana");
-        let round_tripped = crate::richtext::RichBody::from_markdown(&signed).to_markdown();
+        let round_tripped = mailrs_client::richtext::RichBody::from_markdown(&signed).to_markdown();
         let swapped = restyle_signature(&round_tripped, "Dana", "Dana, Sales");
         assert!(
             swapped.contains("\n\n-- \nDana, Sales"),
@@ -3152,7 +3225,7 @@ mod tests {
 
     #[test]
     fn a_rich_body_decides_both_parts_of_the_message() {
-        use crate::richtext::{Block, BlockKind, Span, Style};
+        use mailrs_client::richtext::{Block, BlockKind, Span, Style};
 
         let bold = |text: &str| Span {
             style: Style {
@@ -3202,7 +3275,7 @@ mod tests {
 
     #[test]
     fn a_rich_body_keeps_the_images_it_still_shows() {
-        use crate::richtext::{Block, BlockKind, Span};
+        use mailrs_client::richtext::{Block, BlockKind, Span};
 
         let mut draft = Draft::new(1, me());
         draft.to = vec![addr(None, "ann@example.com")];
@@ -3277,15 +3350,6 @@ mod tests {
                 "{html}"
             );
         }
-    }
-
-    #[test]
-    fn only_a_tag_refers_to_an_inline_image() {
-        assert!(refers_to_cid(r#"<img alt="a > b" src="cid:logo">"#, "logo"));
-        assert!(!refers_to_cid(r#"<img src="cid:logo2">"#, "logo"));
-        // Words about the image, and markup nobody will render, are not it.
-        assert!(!refers_to_cid("<p>see cid:logo above</p>", "logo"));
-        assert!(!refers_to_cid(r#"<!-- <img src="cid:logo"> -->"#, "logo"));
     }
 
     #[test]
@@ -3440,7 +3504,7 @@ mod tests {
 
     #[test]
     fn a_rich_draft_comes_back_from_the_message_it_was_saved_as() {
-        use crate::richtext::{Block, BlockKind, Span, Style};
+        use mailrs_client::richtext::{Block, BlockKind, Span, Style};
 
         let bold = |text: &str| Span {
             style: Style {
@@ -3765,7 +3829,7 @@ mod tests {
         let mut open = folded.clone();
         open.quoted = None;
         let mut blocks = RichBody::from_markdown("Thanks.").blocks;
-        blocks.push(crate::richtext::Block::default());
+        blocks.push(mailrs_client::richtext::Block::default());
         blocks.extend(RichBody::from_markdown(&quoted).blocks);
         open.rich = Some(RichBody { blocks });
         let (text, html) = parts(&build_mime(&folded, 0, "id@example.com").unwrap());

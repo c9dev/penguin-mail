@@ -1155,6 +1155,109 @@ CREATE TABLE IF NOT EXISTS contact_local_groups (
     PRIMARY KEY (account_id, resource, name)
 );
 "#,
+    // What mail says about a stay, a trip, an order, a bill or an account,
+    // read on this computer. One row per booking, keyed by its kind, the
+    // sender's domain and the sender's reference, so a later mail changes
+    // the one row. The body is the whole booking as JSON and nothing queries
+    // inside it; `brief` is the small part a list row reads. `booking_events`
+    // and `leg_status` wait for the calendar link and the flight status.
+    r#"
+CREATE TABLE IF NOT EXISTS bookings (
+    id           INTEGER PRIMARY KEY,
+    account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    kind         TEXT NOT NULL,
+    sender       TEXT NOT NULL,
+    reference    TEXT NOT NULL,
+    state        TEXT NOT NULL,
+    source       TEXT NOT NULL,
+    verified     INTEGER NOT NULL,
+    body         TEXT NOT NULL,
+    before       TEXT,
+    brief        TEXT NOT NULL,
+    starts_at    INTEGER,
+    ends_at      INTEGER,
+    version_at   INTEGER NOT NULL,
+    cancelled_at INTEGER,
+    hidden       INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (account_id, kind, sender, reference)
+);
+CREATE TABLE IF NOT EXISTS booking_messages (
+    account_id INTEGER NOT NULL,
+    message_id TEXT NOT NULL,
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    position   INTEGER NOT NULL,
+    PRIMARY KEY (account_id, message_id, booking_id)
+);
+CREATE INDEX IF NOT EXISTS booking_messages_by_booking ON booking_messages(booking_id);
+CREATE TABLE IF NOT EXISTS booking_events (
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    part       TEXT NOT NULL,
+    account_id INTEGER NOT NULL,
+    calendar   TEXT NOT NULL,
+    uid        TEXT NOT NULL,
+    PRIMARY KEY (booking_id, part)
+);
+CREATE TABLE IF NOT EXISTS booking_reads (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    message_id TEXT NOT NULL,
+    outcome    TEXT NOT NULL,
+    tries      INTEGER NOT NULL DEFAULT 0,
+    read_at    INTEGER NOT NULL,
+    PRIMARY KEY (account_id, message_id)
+);
+CREATE TABLE IF NOT EXISTS leg_status (
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    leg        TEXT NOT NULL,
+    source     TEXT NOT NULL,
+    status     TEXT NOT NULL,
+    checked_at INTEGER NOT NULL,
+    calls      INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (booking_id, leg, source)
+);
+"#,
+    // The wrapper a message arrived in, and what its receiving server's
+    // headers said about its transport and sender (`domain::security`, two
+    // bits a check), kept on the message so the list can mark it, and so
+    // they outlive the cached body they were read from. Only a body read
+    // gives the second, so older messages have none until opened.
+    r#"
+ALTER TABLE messages ADD COLUMN protection TEXT;
+ALTER TABLE messages ADD COLUMN security INTEGER;
+UPDATE messages SET protection = b.protection FROM bodies b
+    WHERE b.account_id = messages.account_id AND b.message_id = messages.id
+      AND b.protection IS NOT NULL;
+"#,
+    // The version of a booking its calendar events were last filed from,
+    // so a card knows when a later mail makes Update Calendar the answer,
+    // and where each event sits in the calendar's copy. Outlook reads an
+    // event back under its own UID, so the card finds it by id, and keeps
+    // the UID only to file the event again.
+    r#"
+ALTER TABLE booking_events ADD COLUMN synced_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE booking_events ADD COLUMN event_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE booking_events ADD COLUMN event_start INTEGER NOT NULL DEFAULT 0;
+"#,
+    // Server certificates the person accepted, one row per account, host
+    // and port: the SHA-256 of the exact certificate, as 64 hex digits.
+    // Not secrets, so they live beside the account and go with it.
+    r#"
+CREATE TABLE account_certificates (
+    account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    host       TEXT NOT NULL,
+    port       INTEGER NOT NULL,
+    sha256     TEXT NOT NULL,
+    PRIMARY KEY (account_id, host, port)
+);
+"#,
+    // An Exchange account's EWS address and the user name the server took at
+    // the last sign-in. The password lives in the keyring and never here.
+    r#"
+CREATE TABLE ews_accounts (
+    account_id INTEGER PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    url        TEXT NOT NULL,
+    user_name  TEXT NOT NULL
+);
+"#,
     "ALTER TABLE calendars ADD COLUMN supports_teams INTEGER NOT NULL DEFAULT 0;",
     "ALTER TABLE calendars ADD COLUMN supports_meet INTEGER NOT NULL DEFAULT 0;",
 ];

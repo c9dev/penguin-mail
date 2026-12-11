@@ -23,8 +23,8 @@ mod writes;
 pub use api::{ImapApi, Submit};
 pub use gmail::GmailImap;
 pub use mailboxes::FolderSubscription;
-pub(crate) use outgoing::{envelope_of, submit_over, without_bcc};
 use outgoing::landing_flags;
+pub(crate) use outgoing::{envelope_of, submit_over, without_bcc};
 
 use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::ops::RangeInclusive;
@@ -334,6 +334,7 @@ impl From<ImapError> for BackendError {
             ImapError::Auth { .. } | ImapError::ImapDisabled { .. } => BackendError::NeedsReauth,
             ImapError::TooManyConnections { .. } => BackendError::RateLimited(None),
             ImapError::BandwidthLimit { .. } => BackendError::DownloadLimit,
+            ImapError::Certificate(issue) => BackendError::Certificate(issue),
             ImapError::NoMailbox(_) => BackendError::NotFound,
             ImapError::Unsupported(_) => BackendError::Unsupported,
             other @ (ImapError::Tls { .. }
@@ -378,6 +379,13 @@ impl<I: ImapApi, S: Submit> MailBackend for Imap<I, S> {
     /// waits on it.
     fn person_waiting(&self) -> bool {
         false
+    }
+
+    /// No quota to spare: a page costs one search, one fetch and one
+    /// write, so the pause only keeps the loop from starving the store's
+    /// other readers.
+    fn backfill_pause(&self) -> Option<Duration> {
+        Some(Duration::from_millis(10))
     }
 
     async fn stand_by(&self, wait: Duration) {
@@ -459,7 +467,7 @@ impl<I: ImapApi, S: Submit> MailBackend for Imap<I, S> {
         self.remove_mailbox(id).await
     }
 
-    /// IMAP keeps no colour for a mailbox.
+    /// IMAP keeps no colour for a mailbox; this computer does.
     async fn set_mailbox_color(
         &self,
         _id: &str,

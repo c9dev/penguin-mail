@@ -26,17 +26,19 @@ app/src/assistant/sources/skills/shell.rs
 app/src/assistant/sources/web.rs
 app/src/assistant/turn.rs
 app/src/autostart.rs
+app/src/certificate.rs
 app/src/compose.rs
 app/src/compose/html_signature.rs
 app/src/contacts.rs
 app/src/core.rs
 app/src/core/goa.rs
 app/src/event_reminders/notice.rs
-app/src/format.rs
+app/src/ui/certificate.rs
+client/src/format.rs
 app/src/gmail_password.rs
 app/src/goa_notice.rs
 app/src/keyring_plug.rs
-app/src/language_names.rs
+client/src/language_names.rs
 app/src/main.rs
 app/src/notify.rs
 app/src/offered.rs
@@ -48,14 +50,15 @@ app/src/permission.rs
 app/src/pgp.rs
 app/src/protection/draft.rs
 app/src/protection.rs
-app/src/render.rs
-app/src/render/receipt.rs
+client/src/render.rs
+client/src/render/cards.rs
+client/src/render/receipt.rs
 app/src/route_choice.rs
 app/src/rules.rs
 app/src/search.rs
 app/src/settings/mod.rs
 app/src/smime.rs
-app/src/templates.rs
+client/src/templates.rs
 app/src/translation.rs
 app/src/tray.rs
 app/src/tray/windows.rs
@@ -63,6 +66,7 @@ app/src/ui/about.rs
 app/src/ui/add_account.rs
 app/src/ui/add_account/routes.rs
 app/src/ui/assistant_mcp_prefs.rs
+app/src/ui/assistant_outside_prefs.rs
 app/src/ui/assistant_prefs.rs
 app/src/ui/assistant.rs
 app/src/ui/assistant_skills_prefs.rs
@@ -87,7 +91,8 @@ app/src/ui/calendar/scope.rs
 app/src/ui/calendar/shown.rs
 app/src/ui/calendar/sidebar.rs
 app/src/ui/calendar/time_grid.rs
-app/src/ui/calendar/words.rs
+client/src/booking_words.rs
+client/src/calendar_words.rs
 app/src/ui/composer/editor.rs
 app/src/ui/composer/mod.rs
 app/src/ui/composer/clipboard.rs
@@ -121,6 +126,7 @@ app/src/ui/preferences/shared_mailbox.rs
 app/src/ui/preferences/dialog.rs
 app/src/ui/preferences/accounts.rs
 app/src/ui/preferences/google_route.rs
+app/src/ui/preferences/keyboard.rs
 app/src/ui/sender_prefs.rs
 app/src/ui/sender_prefs/signature.rs
 app/src/ui/queued.rs
@@ -134,6 +140,7 @@ app/src/ui/switch_jmap.rs
 app/src/ui/templates.rs
 app/src/ui/thread_list.rs
 app/src/ui/thread_list/pull.rs
+app/src/ui/security_marks.rs
 app/src/ui/thread_row.rs
 app/src/ui/translation.rs
 app/src/ui/unsubscribe.rs
@@ -144,6 +151,7 @@ app/src/ui/window/across.rs
 app/src/ui/window/arrange.rs
 app/src/ui/window/assistant.rs
 app/src/ui/window/attachments.rs
+app/src/ui/window/cards.rs
 app/src/ui/window/categories/chip.rs
 app/src/ui/window/categories.rs
 app/src/ui/window/column_width.rs
@@ -155,6 +163,7 @@ app/src/ui/window/images.rs
 app/src/ui/window/in_flight.rs
 app/src/ui/window/invitation.rs
 app/src/ui/window/loose.rs
+app/src/ui/window/link_menu.rs
 app/src/ui/window/message_menu.rs
 app/src/ui/window/notice.rs
 app/src/ui/window/on_screen.rs
@@ -169,6 +178,7 @@ app/src/ui/window.rs
 app/src/ui/window/scheduled.rs
 app/src/ui/window/senders.rs
 app/src/ui/window/shortcuts.rs
+app/src/ui/window/shortcuts/edit.rs
 app/src/ui/window/spaces.rs
 app/src/ui/window/storage.rs
 app/src/ui/window/thread.rs
@@ -178,6 +188,7 @@ app/src/unsubscribe_page/hidden.rs
 app/src/unsubscribe_page/webkit.rs
 app/src/update/mod.rs
 app/src/update/signature.rs
+domain/src/booking/calendar.rs
 domain/src/calendar/clock.rs
 domain/src/category.rs
 domain/src/invitation/recurrence.rs
@@ -212,6 +223,8 @@ sync/src/rules/forward.rs
 sync/src/services/local.rs
 sync/src/services/sieve.rs
 sync/src/services/microsoft/errors.rs
+sync/src/services/microsoft/fetch.rs
+sync/src/services/ews/outgoing.rs
 sync/src/services/jmap/calendar.rs
 sync/src/services/jmap/errors.rs
 sync/src/services/jmap/held.rs
@@ -237,7 +250,9 @@ app/src/ui/assistant/controls.rs
 app/src/ui/assistant/files.rs
 sync/src/account/space.rs
 app/src/ui/window/trash.rs
+app/src/ui/window/read_folder.rs
 app/src/ui/thread_list/filters.rs
+app/src/ui/thread_list/sort.rs
 app/src/ui/toolbar/customize.rs
 app/src/ui/contacts/mod.rs
 app/src/ui/contacts/editor.rs

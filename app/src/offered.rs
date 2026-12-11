@@ -293,6 +293,22 @@ impl Filing {
         }
     }
 
+    /// The placeholder and screen reader name of the picker's entry.
+    pub fn find(self) -> String {
+        match self {
+            Filing::Labels => gettext("Find a label"),
+            Filing::Folders => gettext("Find a folder"),
+        }
+    }
+
+    /// What the picker says when the typed text matches nothing.
+    pub fn no_match(self) -> String {
+        match self {
+            Filing::Labels => gettext("No label matches that."),
+            Filing::Folders => gettext("No folder matches that."),
+        }
+    }
+
     pub fn menu_item(self) -> String {
         match self {
             Filing::Labels => gettext("Labels…"),

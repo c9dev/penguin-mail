@@ -193,6 +193,20 @@ async fn imap_account() -> ImapHarness {
     imap_harness_on(imap, fake_settings()).await
 }
 
+/// Gmail's quota is why the engine waits half a second between backfill
+/// pages; a plain IMAP server has none, so its pages wait far less.
+#[tokio::test]
+async fn imap_backfill_waits_less_than_a_quota_account() {
+    use crate::MailBackend;
+    let h = imap_account().await;
+    let imap = imap_sync(&h, 30);
+    let engines = crate::EngineConfig::default().backfill_pause;
+    let pause = imap.services().mail.backfill_pause();
+    assert!(pause.is_some_and(|pause| pause < engines / 10), "{pause:?}");
+    let gmail = AccountServices::google(Arc::new(crate::fake::FakeGmail::new()));
+    assert_eq!(gmail.mail.backfill_pause(), None);
+}
+
 #[tokio::test]
 async fn imap_all_mail_lists_every_mailbox_whole() {
     let h = imap_account().await;

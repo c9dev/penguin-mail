@@ -327,10 +327,14 @@ pub mod body {
         )
     }
 
+    /// Each href goes as a path, the form other clients send, since a
+    /// server behind a redirect to another host (iCloud) may not match a
+    /// full URL to its own resources.
     fn multiget(element: &str, namespace: &str, data: &str, hrefs: &[String]) -> String {
+        use crate::ids::{path_of, wire_href};
         let listed: String = hrefs
             .iter()
-            .map(|h| format!("<D:href>{}</D:href>", escape(&crate::ids::wire_href(h))))
+            .map(|h| format!("<D:href>{}</D:href>", escape(&wire_href(&path_of(h)))))
             .collect();
         format!(
             r#"<?xml version="1.0" encoding="utf-8"?>

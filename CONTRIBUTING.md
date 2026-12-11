@@ -157,6 +157,9 @@ sync/     one sync loop per account: bootstrap, history replay, backfill,
 pgp/      OpenPGP mail through the person's own gpg
 smime/    S/MIME mail through their gpgsm
 ai/       model providers, tool calls, the Claude Code bridge
+client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
+          history, inline picture addresses, rich text, late answers,
+          dates and clocks, the calendar's words, and the conversation page
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/
@@ -202,13 +205,13 @@ same for an installed copy while you look into a problem.
 `scripts/screenshots.sh` retakes every picture in `docs/screenshots` from
 the demo, on a hidden display, in about four minutes.
 
-`scripts/demo-video.sh` records the tour the README links to. It starts
+`scripts/demo-video.sh` records a tour of the demo. It starts
 GNOME Shell headless in a throwaway session, with its own home, D-Bus and
 PipeWire, and records the shell's virtual monitor. A shell extension
 loaded only in that session moves a pointer and presses keys, so the
 video shows a cursor reaching each control, which the tour finds through
 the accessibility tree. The result lands in `target/demo-video`: an MP4, a
-WebM, and `poster.png`, which goes to `docs/screenshots/tour.png`.
+WebM, and `poster.png`.
 `scripts/demo-video.sh probe` writes the accessibility tree at each stop
 instead, for when a change to the UI breaks the tour.
 
