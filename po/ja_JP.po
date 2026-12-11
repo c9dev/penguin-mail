@@ -1217,40 +1217,40 @@ msgstr "このメッセージのヘッダーは大きすぎるため解析でき
 msgid "Open a conversation first."
 msgstr "先に会話を開いてください。"
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "{count} 件のスレッドをゴミ箱に移動しますか？"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "「許可しない」を選ぶと、ラベルがすでに存在するアカウントのメールだけにラベル"
 "を付けます。"
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "{address} をブロックしますか？今後届くメールは直接ゴミ箱に移動します。"
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%-m月%-d日（%a）"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr "、{first} から {last} まで"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr "、{last} まで"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr "、{first} から"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1262,35 +1262,35 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account} の自動返信を無効にしますか？"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account} にルールを作成しますか: {when} → {then}？"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "{account} のルールを削除しますか？"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "すべての送信者の外部画像を読み込みますか？"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "外部画像を読み込むと、メールを開いた時点が送信者に伝わります。"
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "設定「{name}」を「{value}」に変更しますか？"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "{account} の署名を削除しますか？"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1300,7 +1300,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1308,17 +1308,17 @@ msgstr ""
 "「メールアドレスを非公開」にはマスクアドレスまたはラベルが必要ですが、"
 "{provider} のこのアカウントはどちらにも対応していません。"
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "{address} を無効にしますか？このアドレス宛てのメールはゴミ箱に移動します。"
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "{address} を再び有効にしますか？このアドレス宛てのメールを再び受信します。"
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1326,7 +1326,7 @@ msgstr ""
 "{account} で {sender} からのメールを {category} に移動し、今後のメールもそこ"
 "に振り分けますか？"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1701,11 +1701,11 @@ msgstr "処理中"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "「{subject}」を {recipients} に {when} 送信しますか？"
 
-#: app/src/assistant/run/mail.rs:401
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "各アカウントのサーバー"
 
-#: app/src/assistant/run/mail.rs:404
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -4104,7 +4104,7 @@ msgstr ""
 "書きに保存しますが、このコンピューターには {address} の鍵も証明書もありませ"
 "ん。"
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:290
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:308
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "そのアカウントは接続されていません。"
@@ -5472,7 +5472,8 @@ msgstr ""
 "この会話と追加の質問ではツールが無効です。再び使うには「新しいチャット」を選"
 "択してください。"
 
-#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "停止"
 
@@ -7582,57 +7583,63 @@ msgstr "返信を提案…"
 #: app/src/ui/composer/ai.rs:37
 msgid ""
 "Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr "このやり取りへの返信を提案してください。事実や約束を作り出さないでください。"
+msgstr ""
+"このやり取りへの返信を提案してください。事実や約束を作り出さないでください。"
 
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
-#: app/src/ui/composer/ai.rs:81
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
 msgid "Write with AI"
 msgstr "AIで作成"
 
-#: app/src/ui/composer/ai.rs:96
+#: app/src/ui/composer/ai.rs:98
 msgid ""
 "Review the suggestion before applying it. It replaces the selected text, or "
 "the body above the signature. Formatting in that part is replaced. Only "
 "Suggest a Reply can read the conversation and its attachments."
-msgstr "適用する前に提案を確認してください。選択したテキスト、または署名より上の本文が置き換えられます。その部分の書式も置き換えられます。「返信を提案」のみ、会話と添付ファイルを読み取ることができます。"
+msgstr ""
+"適用する前に提案を確認してください。選択したテキスト、または署名より上の本文"
+"が置き換えられます。その部分の書式も置き換えられます。「返信を提案」のみ、会"
+"話と添付ファイルを読み取ることができます。"
 
-#: app/src/ui/composer/ai.rs:103
+#: app/src/ui/composer/ai.rs:113
 msgid "Writing Instructions"
 msgstr "文章作成の指示"
 
-#: app/src/ui/composer/ai.rs:111
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
 msgid "Generate Suggestion"
 msgstr "提案を生成"
 
-#: app/src/ui/composer/ai.rs:114
+#: app/src/ui/composer/ai.rs:124
 msgid "Apply to Draft"
 msgstr "下書きに適用"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:142
 msgid "Suggested Text"
 msgstr "提案されたテキスト"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:342
 msgid "The draft changed. Close this dialog and try again."
-msgstr "下書きが変更されました。このダイアログを閉じて、もう一度お試しください。"
+msgstr ""
+"下書きが変更されました。このダイアログを閉じて、もう一度お試しください。"
 
-#: app/src/ui/composer/ai.rs:206
+#: app/src/ui/composer/ai.rs:223
 msgid "Generating suggestion…"
 msgstr "提案を生成中…"
 
-#: app/src/ui/composer/ai.rs:264
+#: app/src/ui/composer/ai.rs:282
 msgid "Review and edit the suggestion, then apply it to the draft."
 msgstr "提案を確認して編集し、下書きに適用してください。"
 
-#: app/src/ui/composer/ai.rs:268
+#: app/src/ui/composer/ai.rs:286
 msgid "Could not generate a suggestion: {reason}"
 msgstr "提案を生成できませんでした: {reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:319
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:339
 msgid "No suggestion was applied."
 msgstr "提案は適用されませんでした。"
 
-#: app/src/ui/composer/ai.rs:301
+#: app/src/ui/composer/ai.rs:319
 msgid "The original conversation is no longer available."
 msgstr "元の会話は利用できなくなりました。"
 

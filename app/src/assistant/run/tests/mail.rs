@@ -851,6 +851,7 @@ async fn conversation_pages_and_message_selection_stay_inside_the_thread() {
     assert_eq!(first["messages"].as_array().unwrap().len(), 20);
     assert_eq!(first["next_message_offset"], 20);
     assert_eq!(first["messages"][0]["text"], "");
+    assert!(first["messages"][0].get("body_available").is_none());
     let rest = h
         .ok(
             "read_conversation",
@@ -875,4 +876,49 @@ async fn conversation_pages_and_message_selection_stay_inside_the_thread() {
         .await
         .is_err()
     );
+}
+
+#[test]
+fn a_pdf_tool_runs_without_a_runtime_on_the_calling_thread() {
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let h = runtime.block_on(with_files(&[(
+        "invoice.pdf",
+        "application/pdf",
+        PDF.as_bytes(),
+    )]));
+    let result = futures::executor::block_on(h.ok(
+        "read_attachment",
+        json!({
+            "account": ME, "message_id": "m1", "attachment": "invoice.pdf"
+        }),
+    ));
+    if let Some(text) = result["text"].as_str() {
+        assert!(text.contains("Kite invoice"));
+    } else {
+        assert!(result["note"].as_str().unwrap().contains("pdftotext"));
+    }
+}
+
+#[tokio::test]
+async fn oversized_attachment_metadata_is_refused_before_download() {
+    let h = with_files(&[("notes.txt", "text/plain", b"small fixture")]).await;
+    let body = h.gmail.with(|i| {
+        let mut body = i.bodies["m1"].clone();
+        body.attachments[0].size = 26 * 1024 * 1024;
+        i.attachments.clear();
+        body
+    });
+    h.db.write(move |c| mailrs_store::bodies::put_body(c, 1, "m1", &body, NOW))
+        .await
+        .unwrap();
+    let error = h
+        .run(
+            "read_attachment",
+            json!({
+                "account": ME, "message_id": "m1", "attachment": "notes.txt"
+            }),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(error, "This attachment is larger than 25 MB.");
 }

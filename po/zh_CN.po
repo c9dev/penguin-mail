@@ -1158,38 +1158,38 @@ msgstr "此邮件的标头过大，无法分析。"
 msgid "Open a conversation first."
 msgstr "请先打开一个会话。"
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "是否将 {count} 个对话移至 [回收站]？"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "选择 [不允许] 时，只会在已有该标签的账号中为邮件加上标签。"
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "是否阻止 {address}？日后收到的邮件会直接移至 [回收站]。"
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%b %-d 日（周%a）"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " 从 {first} 到 {last}"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " 至 {last}"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " 从 {first} 起"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1201,35 +1201,35 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "是否为 {account} 停用自动回复？"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "是否为 {account} 创建规则：{when} → {then}？"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "是否从 {account} 删除规则？"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "是否加载所有发件人的远程图片？"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "加载远程图片会让发件人知道何时打开邮件。"
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "是否将设置 {name} 改为 {value}？"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "是否移除 {account} 的签名？"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1239,22 +1239,22 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
 msgstr ""
 "隐藏电子邮件地址需要隐藏地址或标签，而 {provider} 在这个账号上两者皆未提供。"
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "是否停用 {address}？寄至该地址的邮件会移至 [回收站]。"
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "是否重新启用 {address}？寄至该地址的邮件会再次送达。"
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1262,7 +1262,7 @@ msgstr ""
 "是否将 {sender} 的邮件移至 {category}（账号：{account}），并将该发件人日后寄"
 "来的邮件也移至此处？"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1636,11 +1636,11 @@ msgstr "处理中"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "是否发送「{subject}」给 {recipients}，时间为 {when}？"
 
-#: app/src/assistant/run/mail.rs:401
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "各账号的服务器"
 
-#: app/src/assistant/run/mail.rs:404
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -3956,7 +3956,7 @@ msgstr ""
 "未保存草稿。加密邮件会以自己的密钥加密后存放在 [草稿] 中，但此电脑没有 "
 "{address} 的密钥或证书。"
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:290
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:308
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "此账号尚未连接。"
@@ -5289,7 +5289,8 @@ msgid ""
 "Chat to use tools again."
 msgstr "此会话及其后续问题已禁用工具。选择“新建聊天”以重新使用工具。"
 
-#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "停止"
 
@@ -7367,55 +7368,58 @@ msgid ""
 "Suggest a reply to the correspondence. Do not invent facts or commitments."
 msgstr "根据往来邮件建议回复。不要编造事实或承诺。"
 
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
-#: app/src/ui/composer/ai.rs:81
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
 msgid "Write with AI"
 msgstr "使用 AI 撰写"
 
-#: app/src/ui/composer/ai.rs:96
+#: app/src/ui/composer/ai.rs:98
 msgid ""
 "Review the suggestion before applying it. It replaces the selected text, or "
 "the body above the signature. Formatting in that part is replaced. Only "
 "Suggest a Reply can read the conversation and its attachments."
-msgstr "应用前请检查建议。它会替换所选文字或签名上方的正文，该部分的格式也会被替换。只有“建议回复”才能读取会话及其附件。"
+msgstr ""
+"应用前请检查建议。它会替换所选文字或签名上方的正文，该部分的格式也会被替换。"
+"只有“建议回复”才能读取会话及其附件。"
 
-#: app/src/ui/composer/ai.rs:103
+#: app/src/ui/composer/ai.rs:113
 msgid "Writing Instructions"
 msgstr "写作指令"
 
-#: app/src/ui/composer/ai.rs:111
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
 msgid "Generate Suggestion"
 msgstr "生成建议"
 
-#: app/src/ui/composer/ai.rs:114
+#: app/src/ui/composer/ai.rs:124
 msgid "Apply to Draft"
 msgstr "应用到草稿"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:142
 msgid "Suggested Text"
 msgstr "建议的文字"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:342
 msgid "The draft changed. Close this dialog and try again."
 msgstr "草稿已更改。请关闭此对话框后重试。"
 
-#: app/src/ui/composer/ai.rs:206
+#: app/src/ui/composer/ai.rs:223
 msgid "Generating suggestion…"
 msgstr "正在生成建议…"
 
-#: app/src/ui/composer/ai.rs:264
+#: app/src/ui/composer/ai.rs:282
 msgid "Review and edit the suggestion, then apply it to the draft."
 msgstr "检查并编辑建议，然后应用到草稿。"
 
-#: app/src/ui/composer/ai.rs:268
+#: app/src/ui/composer/ai.rs:286
 msgid "Could not generate a suggestion: {reason}"
 msgstr "无法生成建议：{reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:319
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:339
 msgid "No suggestion was applied."
 msgstr "未应用任何建议。"
 
-#: app/src/ui/composer/ai.rs:301
+#: app/src/ui/composer/ai.rs:319
 msgid "The original conversation is no longer available."
 msgstr "原始会话已不可用。"
 

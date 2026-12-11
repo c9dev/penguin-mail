@@ -119,8 +119,8 @@ and contact external services, subject to their usual approval rules.
 The **Write with AI** button in a composer offers Write a Message, Improve
 Writing, Correct Spelling and Grammar, Translate, and, for replies, Suggest a
 Reply. Edit the instructions to specify a language, tone or the points to cover.
-It uses the assistant's selected model and shows where the words will go before
-you press Generate Suggestion.
+Translate uses the Translation model; other writing actions use the Assistant model.
+The dialog shows where the words will go before you press Generate Suggestion.
 
 The suggestion appears in an editable preview. Apply to Draft replaces the
 selection, or the body above the recognized signature and unfolded history.

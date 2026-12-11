@@ -1259,42 +1259,42 @@ msgstr "Las cabeceras de este mensaje son demasiado grandes para analizarlas."
 msgid "Open a conversation first."
 msgstr "Abre una conversación primero."
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "¿Mover {count} conversación a la papelera?"
 msgstr[1] "¿Mover {count} conversaciones a la papelera?"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "«No permitir» solo etiqueta el correo de las cuentas que ya tienen la "
 "etiqueta."
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "¿Bloquear a {address}? Su correo futuro irá directamente a la papelera."
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " del {first} al {last}"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " hasta el {last}"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " desde el {first}"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1306,36 +1306,36 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "¿Desactivar la respuesta automática de {account}?"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "¿Crear una regla para {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "¿Eliminar una regla de {account}?"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "¿Cargar imágenes remotas de todos los remitentes?"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Cargar una imagen remota le dice al remitente cuándo has abierto su correo."
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "¿Cambiar el ajuste {name} a {value}?"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "¿Quitar tu firma de {account}?"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1345,7 +1345,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1353,16 +1353,16 @@ msgstr ""
 "Ocultar mi correo necesita direcciones enmascaradas o etiquetas, y "
 "{provider} no ofrece ninguna de las dos en esta cuenta."
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "¿Desactivar {address}? El correo enviado a ella irá a la papelera."
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "¿Volver a activar {address}? El correo enviado a ella volverá a llegar."
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1370,7 +1370,7 @@ msgstr ""
 "¿Mover el correo de {sender} a {category} en {account} y enviar allí también "
 "su correo futuro?"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1744,11 +1744,11 @@ msgstr "Trabajando"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "¿Enviar «{subject}» a {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:401
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "El servidor de cada cuenta"
 
-#: app/src/assistant/run/mail.rs:404
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -4237,7 +4237,7 @@ msgstr ""
 "propia clave, y este equipo no tiene ninguna clave ni certificado para "
 "{address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:290
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:308
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "Esa cuenta no está conectada."
@@ -5621,7 +5621,8 @@ msgstr ""
 "Las herramientas están desactivadas para esta conversación y sus preguntas "
 "de seguimiento. Elige Nuevo chat para volver a usarlas."
 
-#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "Detener"
 
@@ -7765,57 +7766,63 @@ msgstr "Sugerir una respuesta…"
 #: app/src/ui/composer/ai.rs:37
 msgid ""
 "Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr "Sugiere una respuesta a la correspondencia. No inventes hechos ni compromisos."
+msgstr ""
+"Sugiere una respuesta a la correspondencia. No inventes hechos ni "
+"compromisos."
 
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
-#: app/src/ui/composer/ai.rs:81
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
 msgid "Write with AI"
 msgstr "Escribir con IA"
 
-#: app/src/ui/composer/ai.rs:96
+#: app/src/ui/composer/ai.rs:98
 msgid ""
 "Review the suggestion before applying it. It replaces the selected text, or "
 "the body above the signature. Formatting in that part is replaced. Only "
 "Suggest a Reply can read the conversation and its attachments."
-msgstr "Revisa la sugerencia antes de aplicarla. Sustituye el texto seleccionado o el cuerpo situado encima de la firma. Se sustituye el formato de esa parte. Solo Sugerir una respuesta puede leer la conversación y sus adjuntos."
+msgstr ""
+"Revisa la sugerencia antes de aplicarla. Sustituye el texto seleccionado o "
+"el cuerpo situado encima de la firma. Se sustituye el formato de esa parte. "
+"Solo Sugerir una respuesta puede leer la conversación y sus adjuntos."
 
-#: app/src/ui/composer/ai.rs:103
+#: app/src/ui/composer/ai.rs:113
 msgid "Writing Instructions"
 msgstr "Instrucciones de redacción"
 
-#: app/src/ui/composer/ai.rs:111
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
 msgid "Generate Suggestion"
 msgstr "Generar sugerencia"
 
-#: app/src/ui/composer/ai.rs:114
+#: app/src/ui/composer/ai.rs:124
 msgid "Apply to Draft"
 msgstr "Aplicar al borrador"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:142
 msgid "Suggested Text"
 msgstr "Texto sugerido"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:342
 msgid "The draft changed. Close this dialog and try again."
 msgstr "El borrador ha cambiado. Cierra este diálogo e inténtalo de nuevo."
 
-#: app/src/ui/composer/ai.rs:206
+#: app/src/ui/composer/ai.rs:223
 msgid "Generating suggestion…"
 msgstr "Generando sugerencia…"
 
-#: app/src/ui/composer/ai.rs:264
+#: app/src/ui/composer/ai.rs:282
 msgid "Review and edit the suggestion, then apply it to the draft."
 msgstr "Revisa y edita la sugerencia y luego aplícala al borrador."
 
-#: app/src/ui/composer/ai.rs:268
+#: app/src/ui/composer/ai.rs:286
 msgid "Could not generate a suggestion: {reason}"
 msgstr "No se pudo generar una sugerencia: {reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:319
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:339
 msgid "No suggestion was applied."
 msgstr "No se aplicó ninguna sugerencia."
 
-#: app/src/ui/composer/ai.rs:301
+#: app/src/ui/composer/ai.rs:319
 msgid "The original conversation is no longer available."
 msgstr "La conversación original ya no está disponible."
 

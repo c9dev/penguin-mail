@@ -57,6 +57,7 @@ impl Composer {
             .tooltip_text(gettext("Write with AI"))
             .menu_model(&menu)
             .build();
+        button.set_visible(assistant::offers_summary(&(self.ai)()));
         name(&button, &gettext("Write with AI"));
         super::super::name_menu_items_of(&button);
         header.pack_start(&button);
@@ -67,7 +68,7 @@ impl Composer {
             return;
         }
         let ai = (self.ai)();
-        let config = match assistant::model_for(&ai, Feature::Assistant) {
+        let config = match assistant::model_for(&ai, writing_feature(action)) {
             Ok(config) => config,
             Err(error) => return self.toast(&error),
         };
@@ -83,7 +84,8 @@ impl Composer {
             .content_height(620)
             .build();
         let layout = adw::ToolbarView::new();
-        layout.add_top_bar(&adw::HeaderBar::new());
+        let header = adw::HeaderBar::new();
+        layout.add_top_bar(&header);
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
             .spacing(12)
@@ -99,25 +101,38 @@ impl Composer {
             .wrap_mode(gtk::WrapMode::WordChar)
             .height_request(90)
             .build();
-        instruction.buffer().set_text(request);
+        let request = if action == "write" {
+            format!("{request}\n")
+        } else {
+            request.to_owned()
+        };
+        instruction.buffer().set_text(&request);
+        instruction
+            .buffer()
+            .place_cursor(&instruction.buffer().end_iter());
         name(&instruction, &gettext("Writing Instructions"));
         content.append(
             &gtk::ScrolledWindow::builder()
                 .child(&instruction)
                 .min_content_height(90)
+                .has_frame(true)
                 .build(),
         );
-        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         let generate = gtk::Button::with_label(&gettext("Generate Suggestion"));
         let stop = gtk::Button::with_label(&gettext("Stop"));
         stop.set_sensitive(false);
         let apply = gtk::Button::with_label(&gettext("Apply to Draft"));
         apply.add_css_class("suggested-action");
         apply.set_sensitive(false);
-        buttons.append(&generate);
-        buttons.append(&stop);
-        buttons.append(&apply);
-        content.append(&buttons);
+        generate.set_icon_name("penguin-mail-sparkle-symbolic");
+        generate.set_tooltip_text(Some(&gettext("Generate Suggestion")));
+        name(&generate, &gettext("Generate Suggestion"));
+        stop.set_icon_name("media-playback-stop-symbolic");
+        stop.set_tooltip_text(Some(&gettext("Stop")));
+        name(&stop, &gettext("Stop"));
+        header.pack_start(&generate);
+        header.pack_start(&stop);
+        header.pack_end(&apply);
         let status = gtk::Label::builder().wrap(true).xalign(0.0).build();
         content.append(&status);
         let preview = gtk::TextView::builder()
@@ -128,11 +143,13 @@ impl Composer {
         content.append(
             &gtk::ScrolledWindow::builder()
                 .child(&preview)
+                .has_frame(true)
                 .vexpand(true)
                 .build(),
         );
         layout.set_content(Some(&content));
         dialog.set_child(Some(&layout));
+        dialog.set_focus(Some(&instruction));
         let cancel: Rc<RefCell<Option<async_channel::Sender<()>>>> = Rc::default();
         let active = Rc::new(Cell::new(true));
         let cancel_stop = Rc::clone(&cancel);
@@ -231,6 +248,7 @@ impl Composer {
                     futures::future::Either::Left((Ok(reader), _)) if active.get() => {
                         match assistant::writing::question(
                             &ai,
+                            writing_feature(action),
                             &request,
                             &text,
                             &draft.subject,
@@ -247,7 +265,7 @@ impl Composer {
                         }
                     }
                     futures::future::Either::Left((Err(error), _)) => Err(error),
-                    _ => Err(anyhow::anyhow!("Stopped.")),
+                    _ => Ok(String::new()),
                 };
                 if !active.get() {
                     return;
@@ -300,13 +318,15 @@ impl Composer {
         if messages.is_empty() {
             anyhow::bail!(gettext("The original conversation is no longer available."));
         }
-        let mut loaded = Vec::new();
-        for meta in messages {
-            let (s, id) = (Arc::clone(&sync), meta.id.clone());
-            let body = self.core.call(async move { s.body(&id).await }).await?;
-            loaded.push((meta, Arc::new(body)));
-        }
-        Ok(Some(Reader::new(loaded, Some(sync))))
+        Ok(Some(Reader::lazy(messages, sync)))
+    }
+}
+
+fn writing_feature(action: &str) -> Feature {
+    if action == "translate" {
+        Feature::Translation
+    } else {
+        Feature::Assistant
     }
 }
 
@@ -336,6 +356,10 @@ mod tests {
             assert!(!needs_correspondence(action));
         }
         assert!(needs_correspondence("reply"));
+        assert_eq!(writing_feature("translate"), Feature::Translation);
+        for action in ["write", "improve", "correct", "reply"] {
+            assert_eq!(writing_feature(action), Feature::Assistant);
+        }
     }
 
     #[test]
