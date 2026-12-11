@@ -9,6 +9,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
 
+### Fixed
+
+- An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
+
 ## 1.1.1 (2026-12-04)
 
 ### New
