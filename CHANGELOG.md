@@ -24,7 +24,17 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Asking the assistant to read a PDF no longer crashes the app.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
+- Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
+### New
+
+- The event editor shows Google Meet below the guests on calendars that can create a Meet link.
+- New invitations on Microsoft 365 calendars that support Teams include a Teams meeting by default. You can turn it off for one invitation or in account preferences. If your organization turns Teams meetings off, the invitation still goes out, without one.
+
+### Fixed
+
+- Editing a new event before it syncs keeps the Google Meet link it asked for.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
+- Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
 
 ## 1.1.1 (2026-12-04)
 
