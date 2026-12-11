@@ -14506,7 +14506,7 @@ msgstr ""
 msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

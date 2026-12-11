@@ -15633,7 +15633,7 @@ msgstr ""
 "Το μήνυμα στάλθηκε, αλλά το Penguin Mail δεν μπόρεσε να κρατήσει αντίγραφο "
 "στα Απεσταλμένα."
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

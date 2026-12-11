@@ -15279,7 +15279,7 @@ msgstr ""
 "İleti gönderildi ancak Penguin Mail Gönderilenler'de bir kopyasını "
 "saklayamadı."
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

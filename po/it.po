@@ -15406,7 +15406,7 @@ msgstr ""
 "Il messaggio è stato inviato, ma Penguin Mail non ha potuto conservarne una "
 "copia in Posta inviata."
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

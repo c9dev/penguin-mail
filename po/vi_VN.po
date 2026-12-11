@@ -14989,7 +14989,7 @@ msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
 "Thư đã được gửi nhưng Penguin Mail không thể lưu bản sao vào thư mục Đã gửi."
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."

@@ -14965,7 +14965,7 @@ msgid "The message was sent, but Penguin Mail could not keep a copy in Sent."
 msgstr ""
 "메시지를 보냈지만 Penguin Mail이 보낸편지함에 사본을 보관할 수 없습니다."
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."
