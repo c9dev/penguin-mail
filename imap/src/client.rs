@@ -436,7 +436,8 @@ impl<D: Dial> ImapClient<D> {
             limit + IDLE_SLACK,
             or_reset(&mut reset, conn.idle(mailbox, limit)),
         )
-        .await {
+        .await
+        {
             Ok((conn, woke)) => {
                 *slot = Some(conn);
                 Ok(woke)
@@ -552,7 +553,6 @@ impl<D: Dial> ImapClient<D> {
     }
 }
 
-/// `work`, or a network error once `limit` passes without an answer.
 /// `work`, or an error as soon as the client is reset.
 async fn or_reset<T>(
     reset: &mut tokio::sync::watch::Receiver<u64>,
@@ -564,6 +564,7 @@ async fn or_reset<T>(
     }
 }
 
+/// `work`, or a network error once `limit` passes without an answer.
 async fn within<T>(
     limit: Duration,
     work: impl Future<Output = Result<T, ImapError>>,
