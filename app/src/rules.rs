@@ -45,16 +45,28 @@ pub fn offers_never_spam(filing: Filing) -> bool {
     filing == Filing::Labels
 }
 
-/// A message row keeps its own identity; a conversation uses its newest message.
+/// A message row keeps its own identity; a conversation uses its newest
+/// message, preferring the newest one not sent from `mine` so that a reply
+/// of your own does not fill the rule with your address.
 pub fn source_message<'a>(
     messages: &'a [mailrs_domain::MessageMeta],
     id: Option<&str>,
+    mine: &[String],
 ) -> Option<&'a mailrs_domain::MessageMeta> {
+    let newest = |a: &&mailrs_domain::MessageMeta, b: &&mailrs_domain::MessageMeta| {
+        (a.date, &a.id).cmp(&(b.date, &b.id))
+    };
     match id {
         Some(id) => messages.iter().find(|m| m.id == id),
         None => messages
             .iter()
-            .max_by(|a, b| (a.date, &a.id).cmp(&(b.date, &b.id))),
+            .filter(|m| {
+                !m.from
+                    .as_ref()
+                    .is_some_and(|f| mine.iter().any(|a| a.eq_ignore_ascii_case(&f.email)))
+            })
+            .max_by(newest)
+            .or_else(|| messages.iter().max_by(newest)),
     }
 }
 
@@ -431,9 +443,24 @@ mod tests {
             ..first.clone()
         };
         let messages = [last.clone(), first.clone()];
-        assert_eq!(source_message(&messages, Some("first")), Some(&first));
-        assert_eq!(source_message(&messages, None), Some(&last));
-        assert!(source_message(&messages, Some("gone")).is_none());
+        assert_eq!(source_message(&messages, Some("first"), &[]), Some(&first));
+        assert_eq!(source_message(&messages, None, &[]), Some(&last));
+        assert!(source_message(&messages, Some("gone"), &[]).is_none());
+        let reply = MessageMeta {
+            id: "reply".into(),
+            date: 3,
+            from: Some(Address {
+                name: None,
+                email: "Me@example.com".into(),
+            }),
+            ..first.clone()
+        };
+        let thread = [first.clone(), reply.clone()];
+        let mine = ["me@example.com".to_string()];
+        assert_eq!(source_message(&thread, None, &mine), Some(&first));
+        assert_eq!(source_message(&thread, None, &[]), Some(&reply));
+        let only = [reply.clone()];
+        assert_eq!(source_message(&only, None, &mine), Some(&reply));
         assert_eq!(
             recipient_choices(&last),
             ["alias@example.com", "other@example.com"]

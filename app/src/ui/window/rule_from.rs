@@ -35,7 +35,8 @@ impl MainWindow {
         }
         let Some(row) = rows.first() else {
             if let Some(id) = view.find(|open| {
-                crate::rules::source_message(&open.messages, None).map(|m| m.id.clone())
+                let mine = self.own_addresses(open.messages.first()?.account_id);
+                crate::rules::source_message(&open.messages, None, &mine).map(|m| m.id.clone())
             }) {
                 self.rule_from_message(view, &id);
             }
@@ -47,6 +48,7 @@ impl MainWindow {
             message_id: row.message_id.clone(),
         };
         let wanted = target.clone();
+        let mine = self.own_addresses(target.account_id);
         let db = self.core.db.clone();
         let weak = Rc::downgrade(self);
         let core = Rc::clone(&self.core);
@@ -59,10 +61,12 @@ impl MainWindow {
                             target.account_id,
                             &target.thread_id,
                         )?;
-                        Ok(
-                            crate::rules::source_message(&messages, target.message_id.as_deref())
-                                .cloned(),
+                        Ok(crate::rules::source_message(
+                            &messages,
+                            target.message_id.as_deref(),
+                            &mine,
                         )
+                        .cloned())
                     })
                     .await
                 })
@@ -84,6 +88,13 @@ impl MainWindow {
                 Err(err) => win.failed(&gettext("Could not load the message: {reason}"), &err),
             }
         });
+    }
+
+    fn own_addresses(&self, account_id: mailrs_domain::AccountId) -> Vec<String> {
+        self.app
+            .upgrade()
+            .map(|app| app.own_addresses(account_id))
+            .unwrap_or_default()
     }
 
     fn open_rule_from(self: &Rc<Self>, message: MessageMeta, parent: &gtk::Window) {
