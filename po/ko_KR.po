@@ -15696,35 +15696,35 @@ msgstr ""
 msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr "이 규칙은 읽기 전용이므로 Penguin Mail이 그대로 둡니다."
 
-#: sync/src/services/microsoft/calendar.rs:446
+#: sync/src/services/microsoft/calendar.rs:457
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook은 해당 방식으로 일정을 반복할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:871
+#: sync/src/services/microsoft/calendar.rs:882
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook은 일정에 파일을 첨부할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:876
+#: sync/src/services/microsoft/calendar.rs:887
 msgid "Outlook has no files to share."
 msgstr "Outlook에 공유할 파일이 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:886
+#: sync/src/services/microsoft/calendar.rs:897
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook은 일정을 다른 캘린더로 이동할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:944
+#: sync/src/services/microsoft/calendar.rs:955
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook은 목록에서 캘린더를 제거할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:949
+#: sync/src/services/microsoft/calendar.rs:960
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook은 모든 기기에서 캘린더를 숨길 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:954
+#: sync/src/services/microsoft/calendar.rs:965
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook은 주소로 캘린더를 구독할 수 없습니다."
 
-#: sync/src/services/microsoft/calendar.rs:958
+#: sync/src/services/microsoft/calendar.rs:969
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook에 추가할 다른 캘린더가 없습니다."
 

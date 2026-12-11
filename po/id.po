@@ -16091,35 +16091,35 @@ msgstr ""
 "Aturan ini hanya dapat dibaca, sehingga Penguin Mail membiarkannya tetap "
 "sama."
 
-#: sync/src/services/microsoft/calendar.rs:446
+#: sync/src/services/microsoft/calendar.rs:457
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook tidak dapat mengulangi acara dengan cara tersebut."
 
-#: sync/src/services/microsoft/calendar.rs:871
+#: sync/src/services/microsoft/calendar.rs:882
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook tidak dapat melampirkan berkas ke acara."
 
-#: sync/src/services/microsoft/calendar.rs:876
+#: sync/src/services/microsoft/calendar.rs:887
 msgid "Outlook has no files to share."
 msgstr "Outlook tidak memiliki berkas untuk dibagikan."
 
-#: sync/src/services/microsoft/calendar.rs:886
+#: sync/src/services/microsoft/calendar.rs:897
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook tidak dapat memindahkan acara ke kalender lain."
 
-#: sync/src/services/microsoft/calendar.rs:944
+#: sync/src/services/microsoft/calendar.rs:955
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook tidak dapat menghapus kalender dari daftar."
 
-#: sync/src/services/microsoft/calendar.rs:949
+#: sync/src/services/microsoft/calendar.rs:960
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook tidak dapat menyembunyikan kalender di semua perangkat Anda."
 
-#: sync/src/services/microsoft/calendar.rs:954
+#: sync/src/services/microsoft/calendar.rs:965
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook tidak dapat berlangganan kalender melalui alamatnya."
 
-#: sync/src/services/microsoft/calendar.rs:958
+#: sync/src/services/microsoft/calendar.rs:969
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook tidak memiliki kalender lain untuk ditambahkan."
 

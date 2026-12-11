@@ -311,6 +311,17 @@ impl<G: GraphApi> Microsoft<G> {
             .organizer
             .as_ref()
             .and_then(|o| o.email_address.address.clone());
+        // `isOrganizer` on an event someone else organizes means this is
+        // the organizer's own copy, read through a calendar they share
+        // with the account. Graph refuses any answer to it ("you're the
+        // meeting organizer"), so the account's entry among its guests is
+        // not one it can answer here: the answer has to go to the
+        // organizer by mail. Marking no guest as the account keeps the
+        // calendar from offering an answer it cannot send.
+        let answerable = !e.is_organizer
+            || organizer
+                .as_deref()
+                .is_none_or(|o| o.eq_ignore_ascii_case(&me));
         let mut rules: Vec<String> = e
             .recurrence
             .as_ref()
@@ -348,7 +359,7 @@ impl<G: GraphApi> Microsoft<G> {
                 .filter_map(|a| {
                     let email = a.email_address.address.clone()?;
                     Some(Guest {
-                        me: email.eq_ignore_ascii_case(&me),
+                        me: answerable && email.eq_ignore_ascii_case(&me),
                         organizer: organizer
                             .as_deref()
                             .is_some_and(|o| o.eq_ignore_ascii_case(&email)),

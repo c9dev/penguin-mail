@@ -524,6 +524,61 @@ async fn an_event_on_no_calendar_is_answered_by_mail_to_the_organizer() {
     assert_eq!(reopened.answer, Some(Answer::Yes), "the answer stands");
 }
 
+/// The organizer's own copy of a meeting, read through a calendar they
+/// share with the account, lists the account among its guests without
+/// marking it as the account: the provider refuses an answer to that
+/// copy. The card does not queue one there but mails the organizer, as
+/// for a meeting the calendar lacks.
+#[tokio::test]
+async fn an_invitation_on_the_organizers_shared_copy_is_answered_by_mail() {
+    let h = harness().await;
+    let organizer = Guest {
+        email: "priya@example.com".into(),
+        organizer: true,
+        ..Guest::default()
+    };
+    let me_on_their_copy = Guest {
+        me: false,
+        ..me_guest()
+    };
+    let event = Ev {
+        guests: vec![me_on_their_copy, organizer],
+        organizer: Some("priya@example.com".into()),
+        ..on_copy("design-review", OCCURRENCE)
+    };
+    read_copy_at(&h, vec![event], MARCH_2026).await;
+    let invitations = invitations(&h);
+    let invitation = read(&invite(0, "20260310T090000Z"));
+    invitations
+        .open(h.account_id, "m1", &invite(0, "20260310T090000Z"), 1_000)
+        .await
+        .unwrap();
+
+    let sent = invitations
+        .answer(
+            h.account_id,
+            &invitation,
+            &me(),
+            Answer::Yes,
+            Scope::Series,
+            None,
+            MARCH_2026,
+        )
+        .await
+        .unwrap();
+    assert_eq!(sent.told, Told::Organizer);
+    send_queue(&h).await;
+    assert!(
+        h.fake.with(|s| s.answered_events.is_empty()),
+        "nothing is answered on the organizer's copy"
+    );
+    let message = sent_message(&h);
+    assert!(
+        message.contains("Subject: Accepted: Design review"),
+        "{message}"
+    );
+}
+
 #[tokio::test]
 async fn an_invitation_with_no_organizer_has_nobody_to_answer() {
     let h = harness().await;
