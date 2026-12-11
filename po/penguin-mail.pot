@@ -14793,85 +14793,85 @@ msgstr ""
 msgid "Change the filters or load more messages if available."
 msgstr ""
 
-#: sync/src/mailbox.rs:1117
+#: sync/src/mailbox.rs:1211
 msgid "This smart mailbox has no conditions"
 msgstr ""
 
-#: sync/src/mailbox.rs:1729
+#: sync/src/mailbox.rs:1819
 msgid "Results for {account} come from the mail on this computer alone"
 msgstr ""
 
-#: sync/src/mailbox.rs:1937
+#: sync/src/mailbox.rs:2027
 msgid "Returns {when}"
 msgstr ""
 
-#: sync/src/mailbox.rs:1980 sync/src/mailbox.rs:2083
+#: sync/src/mailbox.rs:2070 sync/src/mailbox.rs:2173
 msgid "No recipients"
 msgstr ""
 
-#: sync/src/mailbox.rs:1983 sync/src/mailbox.rs:2086 sync/src/mailbox.rs:2221
+#: sync/src/mailbox.rs:2073 sync/src/mailbox.rs:2176 sync/src/mailbox.rs:2311
 msgid "To {recipients}"
 msgstr ""
 
-#: sync/src/mailbox.rs:2026
+#: sync/src/mailbox.rs:2116
 msgid "{count} unread · {category}"
 msgid_plural "{count} unread · {category}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: sync/src/mailbox.rs:2031
+#: sync/src/mailbox.rs:2121
 msgid "{count} unread"
 msgid_plural "{count} unread"
 msgstr[0] ""
 msgstr[1] ""
 
-#: sync/src/mailbox.rs:2038
+#: sync/src/mailbox.rs:2128
 msgid "Sent yesterday, no reply yet"
 msgstr ""
 
-#: sync/src/mailbox.rs:2040
+#: sync/src/mailbox.rs:2130
 msgid "Sent {days} day ago, no reply yet"
 msgid_plural "Sent {days} days ago, no reply yet"
 msgstr[0] ""
 msgstr[1] ""
 
-#: sync/src/mailbox.rs:2124
+#: sync/src/mailbox.rs:2214
 msgid "The server has not sent this message yet."
 msgstr ""
 
-#: sync/src/mailbox.rs:2125
+#: sync/src/mailbox.rs:2215
 msgid "Penguin Mail has not confirmed that the server took this message."
 msgstr ""
 
-#: sync/src/mailbox.rs:2135
+#: sync/src/mailbox.rs:2225
 msgid "Sends {when}."
 msgstr ""
 
-#: sync/src/mailbox.rs:2136
+#: sync/src/mailbox.rs:2226
 msgid "The server sends it even if Penguin Mail is closed."
 msgstr ""
 
-#: sync/src/mailbox.rs:2138
+#: sync/src/mailbox.rs:2228
 msgid "Sends {when}"
 msgstr ""
 
-#: sync/src/mailbox.rs:2145
+#: sync/src/mailbox.rs:2235
 msgid "Check Sent. Penguin Mail could not confirm it went out."
 msgstr ""
 
-#: sync/src/mailbox.rs:2148
+#: sync/src/mailbox.rs:2238
 msgid "Canceled in another app."
 msgstr ""
 
-#: sync/src/mailbox.rs:2150
+#: sync/src/mailbox.rs:2240
 msgid "Not sent"
 msgstr ""
 
-#: sync/src/mailbox.rs:2157
+#: sync/src/mailbox.rs:2247
 msgid "{problem}. Trying again {when}"
 msgstr ""
 
-#: sync/src/mailbox.rs:2164
+#: sync/src/mailbox.rs:2254
 msgid "{problem}. Penguin Mail stopped trying"
 msgstr ""
 
