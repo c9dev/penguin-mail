@@ -10,11 +10,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app/data/io.github.c9dev.PenguinMail.desktop:5
+#: app/data/io.github.c9dev.PenguinMail.desktop:6
 msgid "Mail and calendar for Linux"
 msgstr ""
 
-#: app/data/io.github.c9dev.PenguinMail.desktop:10
+#: app/data/io.github.c9dev.PenguinMail.desktop:11
 msgid "mail;email;gmail;imap;inbox;calendar;contacts;"
 msgstr ""
 
@@ -1091,27 +1091,32 @@ msgstr ""
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 
-#: app/src/assistant/mod.rs:202
+#: app/src/assistant/mod.rs:256
+msgid ""
+"Copy Claude Code into the snap's home folder and sign in inside the snap."
+msgstr ""
+
+#: app/src/assistant/mod.rs:258
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 
-#: app/src/assistant/mod.rs:278
+#: app/src/assistant/mod.rs:288
 msgid "Summarize this conversation"
 msgstr ""
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:289
 msgid "Explain this conversation"
 msgstr ""
 
-#: app/src/assistant/mod.rs:312
+#: app/src/assistant/mod.rs:322
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr ""
 
-#: app/src/assistant/mod.rs:337
+#: app/src/assistant/mod.rs:347
 msgid "This message's headers are too large to analyze."
 msgstr ""
 
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/mod.rs:357
 msgid "Open a conversation first."
 msgstr ""
 
@@ -4093,7 +4098,7 @@ msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr ""
 
-#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:300
+#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:312
 msgid "Reading Bookings"
 msgstr ""
 
@@ -4954,9 +4959,9 @@ msgstr ""
 
 #: app/src/ui/add_account.rs:1916
 msgid ""
-"Your company's Exchange server. The server address looks like https://"
-"mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if "
-"your company signs in that way; leave it empty to use your email address."
+"Your company's Exchange server. The server address looks like https://mail."
+"example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if your "
+"company signs in that way; leave it empty to use your email address."
 msgstr ""
 
 #: app/src/ui/add_account.rs:2676 app/src/ui/add_account.rs:4966
@@ -5238,19 +5243,19 @@ msgid "Manage in Preferences"
 msgstr ""
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:889
 msgid "Search models"
 msgstr ""
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:906
 msgid "Asking for the model list…"
 msgstr ""
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:830
 msgid "Claude Code's own default"
 msgstr ""
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:833
 msgid "{tool}'s own default"
 msgstr ""
 
@@ -5371,7 +5376,7 @@ msgstr ""
 msgid "Test the Server"
 msgstr ""
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:565
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr ""
@@ -5515,210 +5520,218 @@ msgstr ""
 msgid "Uses your Claude subscription through {path}"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr ""
+
+#: app/src/ui/assistant_prefs.rs:189 app/src/ui/assistant_prefs.rs:274
 msgid "Removed the key"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
+#: app/src/ui/assistant_prefs.rs:191 app/src/ui/assistant_prefs.rs:276
 msgid "Saved in the keyring"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:507
+#: app/src/ui/assistant_prefs.rs:198 app/src/ui/assistant_prefs.rs:519
 msgid "Key saved in the keyring"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:514
+#: app/src/ui/assistant_prefs.rs:200 app/src/ui/assistant_prefs.rs:526
 msgid "No key saved"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:202
+#: app/src/ui/assistant_prefs.rs:214
 msgid "Anthropic API Key (Saved)"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:218
 msgid "Used For"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:208
+#: app/src/ui/assistant_prefs.rs:220
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:293
 msgid "Reasoning"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:295
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
 "other coding tools always use their own settings."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:290
+#: app/src/ui/assistant_prefs.rs:302
 msgid "Assistant Chats"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:307
 msgid "Email Translations"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:317 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:329 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:320
+#: app/src/ui/assistant_prefs.rs:332
 msgid "Show Details Expanded"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:334
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:337 app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:349 app/src/ui/assistant_prefs.rs:355
 msgid "Model Requests per Answer"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:339
+#: app/src/ui/assistant_prefs.rs:351
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:368 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:380 app/src/ui/assistant_prefs.rs:401
 msgid "AI Language"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:370
+#: app/src/ui/assistant_prefs.rs:382
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
 "otherwise."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:387
 msgid "Same as Interface"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:377
+#: app/src/ui/assistant_prefs.rs:389
 msgid "Other…"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:394
+#: app/src/ui/assistant_prefs.rs:406
 msgid "Language Name"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:435
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:441
+#: app/src/ui/assistant_prefs.rs:453
 msgid "Always Allowed"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:443
+#: app/src/ui/assistant_prefs.rs:455
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:459
+#: app/src/ui/assistant_prefs.rs:471
 msgid "Ask Again"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:463
+#: app/src/ui/assistant_prefs.rs:475
 msgid "Ask again before {tool}"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:485
+#: app/src/ui/assistant_prefs.rs:497
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:502
 msgid "Uses your {tool} login through {path}"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:522
 msgid "Using the key in {variable}"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:521
+#: app/src/ui/assistant_prefs.rs:533
 msgid "{provider} API Key"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:526
+#: app/src/ui/assistant_prefs.rs:538
 msgid "{provider} API Key (Saved)"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:569
 msgid "Test the Connection"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:584 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:596 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:667
 msgid "Connection"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:845
 msgid "Model"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:864 app/src/ui/assistant_prefs.rs:868
 msgid "Models You Can Use"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1010
+#: app/src/ui/assistant_prefs.rs:1022
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1045
+#: app/src/ui/assistant_prefs.rs:1057
 msgid "alias"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1087
+#: app/src/ui/assistant_prefs.rs:1099
 msgid "Found on This Computer"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1103
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1108
+#: app/src/ui/assistant_prefs.rs:1120
 msgid "Nothing found"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+
+#: app/src/ui/assistant_prefs.rs:1127
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
 "Preferences again."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1122
+#: app/src/ui/assistant_prefs.rs:1140
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1147
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1159
 msgid "Use"
 msgstr ""
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1164
 msgid "Use {provider}"
 msgstr ""
 
@@ -9102,8 +9115,8 @@ msgstr ""
 
 #: app/src/ui/hide_my_email.rs:692
 msgid ""
-"You get a new address that ends in your own, such as "
-"name+kite.fern482@gmail.com. Give it to one site only."
+"You get a new address that ends in your own, such as name+kite.fern482@gmail."
+"com. Give it to one site only."
 msgstr ""
 
 #: app/src/ui/hide_my_email.rs:754
@@ -10830,9 +10843,9 @@ msgstr ""
 
 #: app/src/ui/sandbox_setup.rs:62
 msgid ""
-"Or install Penguin Mail from <a href=\"https://flathub.org/apps/"
-"io.github.c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://"
-"snapcraft.io/penguin-mail\">Snap Store</a>, which need no setup."
+"Or install Penguin Mail from <a href=\"https://flathub.org/apps/io.github."
+"c9dev.penguin-mail\">Flathub</a> or the <a href=\"https://snapcraft.io/"
+"penguin-mail\">Snap Store</a>, which need no setup."
 msgstr ""
 
 #: app/src/ui/sandbox_setup.rs:94

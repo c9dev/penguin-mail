@@ -350,6 +350,26 @@ the aliases with the version each points at today, and the dated ids for
 pinning one. Penguin Mail reads that list from the catalog the CLI keeps,
 so it matches whatever version you have.
 
+#### Claude Code in the snap
+
+The snap has its own home folder. Copy your native Linux Claude Code
+executable into that folder and sign in there. The copy uses the same
+Claude subscription and has its own sign-in. These commands assume
+Penguin Mail has been opened once and Claude Code's native installer put
+`claude` in `~/.local/bin`.
+
+```sh
+mkdir -p ~/snap/penguin-mail/current/.local/bin
+cp -L --update=none ~/.local/bin/claude ~/snap/penguin-mail/current/.local/bin/claude
+snap run --shell penguin-mail -c '"$HOME/.local/bin/claude" auth login'
+```
+
+Open **Preferences → AI** again and press **Use** next to Claude Code
+under **Found on This Computer**. Snap refreshes carry the copy and its
+sign-in into the new revision. To update the copy after updating your
+regular Claude Code installation, run the copy command without
+`--update=none`.
+
 ### Grok, GitHub Copilot and OpenCode
 
 Each of these is a program you install and sign in to once (`grok login`,

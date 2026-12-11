@@ -12,7 +12,7 @@ pub mod sources;
 pub mod turn;
 
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use mailrs_ai::{ApiProvider, ProviderConfig};
@@ -196,15 +196,17 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
             })
         }
         AiProvider::ClaudeCode => {
-            let command = if ai.claude_command.trim().is_empty() {
-                find_claude().ok_or_else(|| {
-                    gettext(
-                        "Claude Code is not installed. Install it and sign in, then try \
-                         again.",
-                    )
-                })?
+            let saved = ai.claude_command.trim();
+            let command = if saved.is_empty() {
+                mailrs_ai::find_program("claude").ok_or_else(missing_claude)?
             } else {
-                PathBuf::from(ai.claude_command.trim())
+                let command = PathBuf::from(saved);
+                match std::env::var_os("SNAP_USER_DATA") {
+                    Some(data) if cfg!(feature = "packaging-snap") => {
+                        current_snap_claude(&command, Path::new(&data)).unwrap_or(command)
+                    }
+                    _ => command,
+                }
             };
             Ok(ProviderConfig::ClaudeCode {
                 command,
@@ -249,20 +251,28 @@ pub fn assistant_toggle(ai: &AiSettings, panel_open: bool) -> AssistantToggle {
     }
 }
 
-/// The `claude` command, from `PATH` or its usual install places.
-pub fn find_claude() -> Option<PathBuf> {
-    let on_path = std::env::var_os("PATH").and_then(|paths| {
-        std::env::split_paths(&paths)
-            .map(|dir| dir.join("claude"))
-            .find(|p| p.is_file())
-    });
-    on_path.or_else(|| {
-        let home = PathBuf::from(std::env::var_os("HOME")?);
-        [".local/bin/claude", ".claude/local/claude"]
-            .iter()
-            .map(|p| home.join(p))
-            .find(|p| p.is_file())
-    })
+pub fn missing_claude() -> String {
+    if cfg!(feature = "packaging-snap") {
+        gettext("Copy Claude Code into the snap's home folder and sign in inside the snap.")
+    } else {
+        gettext("Claude Code is not installed. Install it and sign in, then try again.")
+    }
+}
+
+/// A snap refresh copies its home into the new revision. Follow that copy
+/// when Use saved the path to the executable in a previous revision.
+fn current_snap_claude(command: &Path, snap_data: &Path) -> Option<PathBuf> {
+    let relative = command.strip_prefix(snap_data.parent()?).ok()?;
+    let revision = relative.iter().next()?.to_str()?;
+    let number = revision.strip_prefix('x').unwrap_or(revision);
+    let executable = Path::new(".local/bin/claude");
+    if number.is_empty()
+        || !number.bytes().all(|byte| byte.is_ascii_digit())
+        || relative.strip_prefix(revision).ok()? != executable
+    {
+        return None;
+    }
+    Some(snap_data.join(executable))
 }
 
 /// An explicit request about the conversation on screen.
@@ -356,6 +366,22 @@ pub fn analysis_context(
 mod tests {
     use super::*;
     use crate::settings::Use;
+
+    #[test]
+    fn uses_claude_from_the_active_snap_revision() {
+        let data = Path::new("/home/ana/snap/penguin-mail/19");
+        for old_revision in ["17", "x1"] {
+            let old = data.with_file_name(old_revision).join(".local/bin/claude");
+            assert_eq!(
+                current_snap_claude(&old, data),
+                Some(data.join(".local/bin/claude"))
+            );
+        }
+        let custom = data.with_file_name("common").join(".local/bin/claude");
+        assert_eq!(current_snap_claude(&custom, data), None);
+        let other_snap = Path::new("/home/ana/snap/other/17/.local/bin/claude");
+        assert_eq!(current_snap_claude(other_snap, data), None);
+    }
 
     #[test]
     fn analysis_reads_only_displayed_messages_and_requires_their_bodies() {
