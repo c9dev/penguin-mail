@@ -196,15 +196,11 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
             })
         }
         AiProvider::ClaudeCode => {
-            let command = if ai.claude_command.trim().is_empty() {
-                find_claude().ok_or_else(|| {
-                    gettext(
-                        "Claude Code is not installed. Install it and sign in, then try \
-                         again.",
-                    )
-                })?
+            let saved = ai.claude_command.trim();
+            let command = if saved.is_empty() {
+                mailrs_ai::find_program("claude").ok_or_else(missing_claude)?
             } else {
-                PathBuf::from(ai.claude_command.trim())
+                PathBuf::from(saved)
             };
             Ok(ProviderConfig::ClaudeCode {
                 command,
@@ -249,20 +245,12 @@ pub fn assistant_toggle(ai: &AiSettings, panel_open: bool) -> AssistantToggle {
     }
 }
 
-/// The `claude` command, from `PATH` or its usual install places.
-pub fn find_claude() -> Option<PathBuf> {
-    let on_path = std::env::var_os("PATH").and_then(|paths| {
-        std::env::split_paths(&paths)
-            .map(|dir| dir.join("claude"))
-            .find(|p| p.is_file())
-    });
-    on_path.or_else(|| {
-        let home = PathBuf::from(std::env::var_os("HOME")?);
-        [".local/bin/claude", ".claude/local/claude"]
-            .iter()
-            .map(|p| home.join(p))
-            .find(|p| p.is_file())
-    })
+pub fn missing_claude() -> String {
+    if cfg!(feature = "packaging-snap") {
+        gettext("Copy Claude Code into the snap's common folder and sign in inside the snap.")
+    } else {
+        gettext("Claude Code is not installed. Install it and sign in, then try again.")
+    }
 }
 
 /// An explicit request about the conversation on screen.

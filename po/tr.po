@@ -1213,6 +1213,13 @@ msgstr "Tercihler'den bir {provider} API anahtarı ekleyin."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} kurulu değil. Kurun, oturum açın ve yeniden deneyin."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Claude Code’u snap’in ortak klasörüne kopyalayın ve snap içinden "
+"oturum açın."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Claude Code kurulu değil. Kurup oturum açın, ardından tekrar deneyin."
@@ -5929,10 +5936,13 @@ msgstr "Sağlayıcı"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Claude aboneliğinizi {path} üzerinden kullanır"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Bulunamadı. Claude Code'u kurup bir kez claude çalıştırarak oturum açın."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "Claude Code’u snap içinde kur"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "Kılavuzu Aç"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -6123,6 +6133,12 @@ msgstr "Yerel sunucular, kodlama aracısı araçları ve API anahtarları aranı
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "Hiçbir şey bulunamadı"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Yerel bir model sunucusu başlatın veya snap kurulumu için Claude "
+"Aboneliği’ni açın."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

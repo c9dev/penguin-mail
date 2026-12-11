@@ -1135,6 +1135,11 @@ msgstr "請在偏好設定中新增 {provider} API 金鑰。"
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "未安裝 {tool}。請安裝並登入，然後再試一次。"
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr "將 Claude Code 複製到 snap 的共用資料夾，然後在 snap 內登入。"
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "尚未安裝 Claude Code。請安裝並登入後重試。"
@@ -5670,9 +5675,13 @@ msgstr "供應商"
 msgid "Uses your Claude subscription through {path}"
 msgstr "透過 {path} 使用 Claude 訂閱"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr "找不到。請安裝 Claude Code，並執行一次 claude 以登入。"
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "在 snap 中設定 Claude Code"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "開啟指南"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -5854,6 +5863,10 @@ msgstr "正在尋找本機伺服器、程式設計代理工具和 API 金鑰…"
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "未找到"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr "啟動本機模型伺服器，或開啟「Claude 訂閱」以在 snap 中設定。"
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

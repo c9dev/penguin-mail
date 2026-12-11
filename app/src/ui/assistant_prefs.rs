@@ -127,7 +127,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
     let anthropic = connection_row(AiProvider::Anthropic, "");
     anthropic.add_row(&anthropic_key);
     anthropic.add_row(&test_row(app, dialog, AiProvider::Anthropic, &typed));
-    let found = assistant::find_claude();
+    let found = mailrs_ai::find_program("claude");
     let claude = connection_row(
         AiProvider::ClaudeCode,
         &match &found {
@@ -135,9 +135,21 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
                 &gettext("Uses your Claude subscription through {path}"),
                 &[("path", &path.display().to_string())],
             ),
-            None => gettext("Not found. Install Claude Code and sign in by running claude once."),
+            None => assistant::missing_claude(),
         },
     );
+    if cfg!(feature = "packaging-snap") && found.is_none() {
+        let guide = adw::ActionRow::builder()
+            .title(gettext("Set Up Claude Code in the Snap"))
+            .build();
+        let link = gtk::LinkButton::builder()
+            .uri("https://github.com/c9dev/penguin-mail/blob/main/docs/assistant.md#claude-code-in-the-snap")
+            .label(gettext("Open Guide"))
+            .valign(gtk::Align::Center)
+            .build();
+        guide.add_suffix(&link);
+        claude.add_row(&guide);
+    }
     claude.add_row(&test_row(app, dialog, AiProvider::ClaudeCode, &typed));
     let api = connection_row(AiProvider::Api, "");
     api.add_row(&api_provider);
@@ -1106,11 +1118,17 @@ fn detected_group(
             group_ref.add(
                 &adw::ActionRow::builder()
                     .title(gettext("Nothing found"))
-                    .subtitle(gettext(
-                        "Start LM Studio's server or Ollama, install Claude Code, \
-                         Grok, Copilot, or OpenCode, or set an API key variable such as \
-                         OPENAI_API_KEY, then open Preferences again.",
-                    ))
+                    .subtitle(if cfg!(feature = "packaging-snap") {
+                        gettext(
+                            "Start a local model server or open Claude Subscription for snap setup.",
+                        )
+                    } else {
+                        gettext(
+                            "Start LM Studio's server or Ollama, install Claude Code, \
+                             Grok, Copilot, or OpenCode, or set an API key variable such as \
+                             OPENAI_API_KEY, then open Preferences again.",
+                        )
+                    })
                     .build(),
             );
             return;

@@ -1255,6 +1255,13 @@ msgstr ""
 "Το {tool} δεν είναι εγκατεστημένο. Εγκαταστήστε το, συνδεθείτε και δοκιμάστε "
 "ξανά."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Αντιγράψτε το Claude Code στον κοινόχρηστο φάκελο του snap και "
+"συνδεθείτε μέσα στο snap."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
@@ -6134,11 +6141,13 @@ msgstr "Πάροχος"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Χρησιμοποιεί τη συνδρομή σας στο Claude μέσω του {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Δεν βρέθηκε. Εγκαταστήστε το Claude Code και συνδεθείτε εκτελώντας μία φορά "
-"την εντολή claude."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "Ρύθμιση του Claude Code στο snap"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "Άνοιγμα οδηγού"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -6336,6 +6345,12 @@ msgstr ""
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "Δεν βρέθηκε τίποτα"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Εκκινήστε έναν τοπικό διακομιστή μοντέλων ή ανοίξτε τη «Συνδρομή "
+"Claude» για τη ρύθμιση στο snap."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

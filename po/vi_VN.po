@@ -1181,6 +1181,13 @@ msgstr "Thêm khóa API {provider} trong Tùy chọn."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} chưa được cài đặt. Hãy cài đặt, đăng nhập rồi thử lại."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Sao chép Claude Code vào thư mục dùng chung của gói snap rồi đăng nhập"
+" từ bên trong gói."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Chưa cài Claude Code. Hãy cài đặt và đăng nhập, rồi thử lại."
@@ -5810,10 +5817,13 @@ msgstr "Nhà cung cấp"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Dùng gói đăng ký Claude qua {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Không tìm thấy. Cài Claude Code và đăng nhập bằng cách chạy claude một lần."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "Thiết lập Claude Code trong gói snap"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "Mở hướng dẫn"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -6003,6 +6013,12 @@ msgstr "Đang tìm máy chủ cục bộ, công cụ lập trình và khóa API�
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "Không tìm thấy"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Khởi động máy chủ mô hình cục bộ hoặc mở «Gói đăng ký Claude» để thiết"
+" lập trong gói snap."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""
