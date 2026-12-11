@@ -85,6 +85,8 @@ pub struct ImapState {
     /// One STATUS call waits until the test releases it.
     pub hold_unread: Option<Arc<Hold>>,
     pub hold_search: Option<Arc<Hold>>,
+    /// The next Gmail header fetch waits here after reading the flags.
+    pub hold_headers: Option<Arc<Hold>>,
     /// The next STORE waits here before it changes any flag, as a server
     /// that has not taken the write yet.
     pub hold_store: Option<Arc<Hold>>,
@@ -299,6 +301,7 @@ impl FakeImap {
                 hold_move: None,
                 hold_unread: None,
                 hold_search: None,
+                hold_headers: None,
                 hold_store: None,
                 quota: Vec::new(),
                 omit_uidnext: false,
@@ -613,6 +616,14 @@ impl FakeImap {
     pub fn hold_next_unread(&self) -> Arc<Hold> {
         let hold = Arc::new(Hold::default());
         self.with(|s| s.hold_unread = Some(Arc::clone(&hold)));
+        hold
+    }
+
+    /// Holds the next Gmail header fetch after it read the flags, so a
+    /// test can change them before the caller sees the stale ones.
+    pub fn hold_next_headers(&self) -> Arc<Hold> {
+        let hold = Arc::new(Hold::default());
+        self.with(|s| s.hold_headers = Some(Arc::clone(&hold)));
         hold
     }
 
@@ -1108,7 +1119,7 @@ impl ImapApi for FakeImap {
             return Ok(Vec::new());
         }
         check_name(mailbox)?;
-        self.call(format!("gmail_headers {mailbox} {uids}"), |s| {
+        let fetched = self.call(format!("gmail_headers {mailbox} {uids}"), |s| {
             let condstore = s.capabilities.condstore;
             let m = s.selectable(mailbox)?;
             Ok(m.messages
@@ -1123,7 +1134,12 @@ impl ImapApi for FakeImap {
                     ..Fetched::from_header(*uid, &message.raw)
                 })
                 .collect())
-        })
+        })?;
+        let hold = self.with(|s| s.hold_headers.take());
+        if let Some(hold) = hold {
+            hold.wait().await;
+        }
+        Ok(fetched)
     }
 
     async fn gmail_flags(

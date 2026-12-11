@@ -8,7 +8,7 @@ use std::time::Duration;
 use mailrs_domain::Target;
 
 use super::{days_ago, message};
-use crate::fake::{FakeImap, FakeSmtp};
+use crate::fake::{FakeImap, FakeSmtp, ImapHold};
 use crate::services::{GmailImap, Imap, ImapSettings};
 use crate::tests::{ImapHarness, gmail_imap_harness_on};
 use crate::{MailBackend, MailOp, SearchQuery, TriageAction};
@@ -376,7 +376,8 @@ async fn star_and_read_set_flags_in_all_mail() {
 #[tokio::test]
 async fn marking_read_reaches_gmail_while_its_change_feed_is_waiting() {
     let (h, id, thread) = one_inbox_message().await;
-    read_during_search(&h, id, &thread, h.sync.incremental()).await;
+    let hold = h.imap.hold_next_search();
+    read_during_hold(&h, id, &thread, hold, h.sync.incremental()).await;
 }
 
 #[tokio::test]
@@ -392,17 +393,18 @@ async fn marking_read_reaches_gmail_while_the_open_conversation_refreshes() {
     })
     .await
     .unwrap();
-    read_during_search(&h, id, &thread, h.sync.ensure_thread(&thread)).await;
+    let hold = h.imap.hold_next_headers();
+    read_during_hold(&h, id, &thread, hold, h.sync.ensure_thread(&thread)).await;
 }
 
-async fn read_during_search(
+async fn read_during_hold(
     h: &ImapHarness,
     id: u64,
     thread: &str,
+    hold: Arc<ImapHold>,
     refresh: impl Future<Output = Result<(), crate::SyncError>>,
 ) {
     assert!(h.stored(&hex(id)).await.unwrap().is_unread());
-    let hold = h.imap.hold_next_search();
     let read = async {
         tokio::time::timeout(Duration::from_secs(2), hold.reached())
             .await
