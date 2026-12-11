@@ -1142,101 +1142,101 @@ msgstr "Penguin Mail {version} là phiên bản mới nhất"
 msgid "Could not reach GitHub to check for updates"
 msgstr "Không thể kết nối GitHub để kiểm tra bản cập nhật"
 
-#: app/src/assistant/mod.rs:126
+#: app/src/assistant/mod.rs:128
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Trợ lý đang tắt. Chọn mô hình trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:130
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "Chưa có mô hình để dịch. Chọn mô hình trên trang AI trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:133
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Chưa có mô hình để hủy đăng ký. Chọn mô hình trên trang AI trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:134
+#: app/src/assistant/mod.rs:136
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Chưa có mô hình để đọc đặt chỗ. Chọn mô hình trên trang AI trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:140
+#: app/src/assistant/mod.rs:142
 msgid "Choose a model for the local server in Preferences."
 msgstr "Chọn mô hình cho máy chủ cục bộ trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:152
+#: app/src/assistant/mod.rs:154
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Thêm khóa API Anthropic trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+#: app/src/assistant/mod.rs:161 app/src/assistant/mod.rs:184
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Chọn một mô hình cho {provider} trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:167
+#: app/src/assistant/mod.rs:169
 msgid "Add a {provider} API key in Preferences."
 msgstr "Thêm khóa API {provider} trong Tùy chọn."
 
-#: app/src/assistant/mod.rs:188
+#: app/src/assistant/mod.rs:190
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} chưa được cài đặt. Hãy cài đặt, đăng nhập rồi thử lại."
 
-#: app/src/assistant/mod.rs:202
+#: app/src/assistant/mod.rs:204
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Chưa cài Claude Code. Hãy cài đặt và đăng nhập, rồi thử lại."
 
-#: app/src/assistant/mod.rs:278
+#: app/src/assistant/mod.rs:280
 msgid "Summarize this conversation"
 msgstr "Tóm tắt cuộc hội thoại này"
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:281
 msgid "Explain this conversation"
 msgstr "Giải thích cuộc hội thoại này"
 
-#: app/src/assistant/mod.rs:312
+#: app/src/assistant/mod.rs:314
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Chờ cuộc hội thoại tải xong rồi thử lại."
 
-#: app/src/assistant/mod.rs:337
+#: app/src/assistant/mod.rs:339
 msgid "This message's headers are too large to analyze."
 msgstr "Tiêu đề của thư này quá lớn để phân tích."
 
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/mod.rs:349
 msgid "Open a conversation first."
 msgstr "Hãy mở một cuộc hội thoại trước."
 
-#: app/src/assistant/run.rs:1125
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Chuyển {count} cuộc hội thoại vào Thùng rác?"
 
-#: app/src/assistant/run.rs:1295
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr "Không cho phép chỉ gắn nhãn cho thư trong các tài khoản đã có nhãn đó."
 
-#: app/src/assistant/run.rs:1332
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "Chặn {address}? Thư sau này từ địa chỉ này sẽ vào thẳng Thùng rác."
 
-#: app/src/assistant/run.rs:1414 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a, %-d/%-m"
 
-#: app/src/assistant/run.rs:1420
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " từ {first} đến {last}"
 
-#: app/src/assistant/run.rs:1423
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " đến {last}"
 
-#: app/src/assistant/run.rs:1424
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " từ {first}"
 
-#: app/src/assistant/run.rs:1430
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1248,35 +1248,35 @@ msgstr ""
 "“{subject}”\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1441
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Tắt trả lời tự động cho {account}?"
 
-#: app/src/assistant/run.rs:1544
+#: app/src/assistant/run.rs:1573
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Tạo quy tắc cho {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1587
+#: app/src/assistant/run.rs:1616
 msgid "Delete a rule from {account}?"
 msgstr "Xóa quy tắc khỏi {account}?"
 
-#: app/src/assistant/run.rs:1638
+#: app/src/assistant/run.rs:1667
 msgid "Load remote images from every sender?"
 msgstr "Tải hình ảnh từ xa từ mọi người gửi?"
 
-#: app/src/assistant/run.rs:1639 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1668 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "Tải hình ảnh từ xa cho người gửi biết khi bạn mở thư."
 
-#: app/src/assistant/run.rs:1646
+#: app/src/assistant/run.rs:1675
 msgid "Change the setting {name} to {value}?"
 msgstr "Đổi cài đặt {name} thành {value}?"
 
-#: app/src/assistant/run.rs:1675
+#: app/src/assistant/run.rs:1704
 msgid "Remove your signature for {account}?"
 msgstr "Xóa chữ ký cho {account}?"
 
-#: app/src/assistant/run.rs:1679
+#: app/src/assistant/run.rs:1708
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1286,7 +1286,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1826
+#: app/src/assistant/run.rs:1855
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1294,15 +1294,15 @@ msgstr ""
 "Ẩn email của tôi cần địa chỉ ẩn hoặc nhãn, nhưng {provider} không cung cấp "
 "cả hai cho tài khoản này."
 
-#: app/src/assistant/run.rs:1894
+#: app/src/assistant/run.rs:1923
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "Tắt {address}? Thư gửi đến địa chỉ này sẽ vào Thùng rác."
 
-#: app/src/assistant/run.rs:1898
+#: app/src/assistant/run.rs:1927
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "Bật lại {address}? Thư gửi đến địa chỉ này sẽ lại được nhận."
 
-#: app/src/assistant/run.rs:2007
+#: app/src/assistant/run.rs:2036
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1310,7 +1310,7 @@ msgstr ""
 "Chuyển thư từ {sender} vào {category} trong {account} và chuyển cả thư sau "
 "này của họ vào đó?"
 
-#: app/src/assistant/run.rs:2019
+#: app/src/assistant/run.rs:2048
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1411,283 +1411,283 @@ msgstr "Đang tìm thư"
 msgid "Reading a conversation"
 msgstr "Đang đọc cuộc hội thoại"
 
-#: app/src/assistant/run/catalog.rs:319
+#: app/src/assistant/run/catalog.rs:323
 msgid "Organizing mail"
 msgstr "Đang sắp xếp thư"
 
-#: app/src/assistant/run/catalog.rs:334
+#: app/src/assistant/run/catalog.rs:338
 msgid "Changing labels"
 msgstr "Đang đổi nhãn"
 
-#: app/src/assistant/run/catalog.rs:349
+#: app/src/assistant/run/catalog.rs:353
 msgid "Setting reminders"
 msgstr "Đang đặt lời nhắc"
 
-#: app/src/assistant/run/catalog.rs:363
+#: app/src/assistant/run/catalog.rs:367
 msgid "Writing a draft"
 msgstr "Đang viết thư nháp"
 
-#: app/src/assistant/run/catalog.rs:371
+#: app/src/assistant/run/catalog.rs:375
 msgid "Sending mail"
 msgstr "Đang gửi thư"
 
-#: app/src/assistant/run/catalog.rs:379
+#: app/src/assistant/run/catalog.rs:383
 msgid "Reading drafts"
 msgstr "Đang đọc thư nháp"
 
-#: app/src/assistant/run/catalog.rs:387
+#: app/src/assistant/run/catalog.rs:391
 msgid "Changing a draft"
 msgstr "Đang sửa thư nháp"
 
-#: app/src/assistant/run/catalog.rs:409
+#: app/src/assistant/run/catalog.rs:413
 msgid "Deleting a draft"
 msgstr "Đang xóa thư nháp"
 
-#: app/src/assistant/run/catalog.rs:422
+#: app/src/assistant/run/catalog.rs:426
 msgid "Blocking a sender"
 msgstr "Đang chặn người gửi"
 
-#: app/src/assistant/run/catalog.rs:435
+#: app/src/assistant/run/catalog.rs:439
 msgid "Checking the automatic reply"
 msgstr "Đang kiểm tra trả lời tự động"
 
-#: app/src/assistant/run/catalog.rs:443
+#: app/src/assistant/run/catalog.rs:447
 msgid "Setting the automatic reply"
 msgstr "Đang thiết lập trả lời tự động"
 
-#: app/src/assistant/run/catalog.rs:461
+#: app/src/assistant/run/catalog.rs:465
 msgid "Reading rules"
 msgstr "Đang đọc quy tắc"
 
-#: app/src/assistant/run/catalog.rs:469
+#: app/src/assistant/run/catalog.rs:473
 msgid "Creating a rule"
 msgstr "Đang tạo quy tắc"
 
-#: app/src/assistant/run/catalog.rs:493
+#: app/src/assistant/run/catalog.rs:497
 msgid "Deleting a rule"
 msgstr "Đang xóa quy tắc"
 
-#: app/src/assistant/run/catalog.rs:501
+#: app/src/assistant/run/catalog.rs:505
 msgid "Creating a label"
 msgstr "Đang tạo nhãn"
 
-#: app/src/assistant/run/catalog.rs:509
+#: app/src/assistant/run/catalog.rs:513
 msgid "Renaming a label"
 msgstr "Đang đổi tên nhãn"
 
-#: app/src/assistant/run/catalog.rs:523
+#: app/src/assistant/run/catalog.rs:527
 msgid "Coloring a label"
 msgstr "Đang đổi màu nhãn"
 
-#: app/src/assistant/run/catalog.rs:537
+#: app/src/assistant/run/catalog.rs:541
 msgid "Deleting a label"
 msgstr "Đang xóa nhãn"
 
-#: app/src/assistant/run/catalog.rs:545
+#: app/src/assistant/run/catalog.rs:549
 msgid "Reading smart mailboxes"
 msgstr "Đang đọc hộp thư thông minh"
 
-#: app/src/assistant/run/catalog.rs:553
+#: app/src/assistant/run/catalog.rs:557
 msgid "Changing a smart mailbox"
 msgstr "Đang sửa hộp thư thông minh"
 
-#: app/src/assistant/run/catalog.rs:581
+#: app/src/assistant/run/catalog.rs:585
 msgid "Deleting a smart mailbox"
 msgstr "Đang xóa hộp thư thông minh"
 
-#: app/src/assistant/run/catalog.rs:589
+#: app/src/assistant/run/catalog.rs:593
 msgid "Saving a template"
 msgstr "Đang lưu mẫu thư"
 
-#: app/src/assistant/run/catalog.rs:603
+#: app/src/assistant/run/catalog.rs:607
 msgid "Deleting a template"
 msgstr "Đang xóa mẫu thư"
 
-#: app/src/assistant/run/catalog.rs:611
+#: app/src/assistant/run/catalog.rs:615
 msgid "Adding a contact"
 msgstr "Đang thêm liên hệ"
 
-#: app/src/assistant/run/catalog.rs:627
+#: app/src/assistant/run/catalog.rs:631
 msgid "Changing a contact"
 msgstr "Đang sửa liên hệ"
 
-#: app/src/assistant/run/catalog.rs:644
+#: app/src/assistant/run/catalog.rs:648
 msgid "Deleting a contact"
 msgstr "Đang xóa liên hệ"
 
-#: app/src/assistant/run/catalog.rs:657
+#: app/src/assistant/run/catalog.rs:661
 msgid "Reading who may load images"
 msgstr "Đang đọc danh sách được phép tải hình ảnh"
 
-#: app/src/assistant/run/catalog.rs:665
+#: app/src/assistant/run/catalog.rs:669
 msgid "Allowing remote images"
 msgstr "Đang cho phép hình ảnh từ xa"
 
-#: app/src/assistant/run/catalog.rs:678
+#: app/src/assistant/run/catalog.rs:682
 msgid "Blocking remote images"
 msgstr "Đang chặn hình ảnh từ xa"
 
-#: app/src/assistant/run/catalog.rs:686
+#: app/src/assistant/run/catalog.rs:690
 msgid "Exporting mail"
 msgstr "Đang xuất thư"
 
-#: app/src/assistant/run/catalog.rs:700
+#: app/src/assistant/run/catalog.rs:704
 msgid "Reading settings"
 msgstr "Đang đọc cài đặt"
 
-#: app/src/assistant/run/catalog.rs:708
+#: app/src/assistant/run/catalog.rs:712
 msgid "Changing a setting"
 msgstr "Đang đổi cài đặt"
 
-#: app/src/assistant/run/catalog.rs:721
+#: app/src/assistant/run/catalog.rs:725
 msgid "Setting a signature"
 msgstr "Đang đặt chữ ký"
 
-#: app/src/assistant/run/catalog.rs:729
+#: app/src/assistant/run/catalog.rs:733
 msgid "Updating VIPs"
 msgstr "Đang cập nhật người quan trọng"
 
-#: app/src/assistant/run/catalog.rs:743
+#: app/src/assistant/run/catalog.rs:747
 msgid "Creating a smart mailbox"
 msgstr "Đang tạo hộp thư thông minh"
 
-#: app/src/assistant/run/catalog.rs:769
+#: app/src/assistant/run/catalog.rs:773
 msgid "Sorting a sender"
 msgstr "Đang phân loại người gửi"
 
-#: app/src/assistant/run/catalog.rs:784
+#: app/src/assistant/run/catalog.rs:788
 msgid "Dismissing a follow-up"
 msgstr "Đang bỏ theo dõi"
 
-#: app/src/assistant/run/catalog.rs:792
+#: app/src/assistant/run/catalog.rs:796
 msgid "Reading hidden addresses"
 msgstr "Đang đọc địa chỉ ẩn"
 
-#: app/src/assistant/run/catalog.rs:800
+#: app/src/assistant/run/catalog.rs:804
 msgid "Making a hidden address"
 msgstr "Đang tạo địa chỉ ẩn"
 
-#: app/src/assistant/run/catalog.rs:814
+#: app/src/assistant/run/catalog.rs:818
 msgid "Changing a hidden address"
 msgstr "Đang đổi địa chỉ ẩn"
 
-#: app/src/assistant/run/catalog.rs:822
+#: app/src/assistant/run/catalog.rs:826
 msgid "Opening a conversation"
 msgstr "Đang mở cuộc hội thoại"
 
-#: app/src/assistant/run/catalog.rs:830
+#: app/src/assistant/run/catalog.rs:834
 msgid "Muting conversations"
 msgstr "Đang tắt thông báo cuộc hội thoại"
 
-#: app/src/assistant/run/catalog.rs:844
+#: app/src/assistant/run/catalog.rs:848
 msgid "Deleting mail forever"
 msgstr "Đang xóa thư vĩnh viễn"
 
-#: app/src/assistant/run/catalog.rs:852
+#: app/src/assistant/run/catalog.rs:856
 msgid "Scheduling a message"
 msgstr "Đang lên lịch gửi thư"
 
-#: app/src/assistant/run/catalog.rs:874
+#: app/src/assistant/run/catalog.rs:878
 msgid "Sending a waiting message"
 msgstr "Đang gửi thư chờ"
 
-#: app/src/assistant/run/catalog.rs:882
+#: app/src/assistant/run/catalog.rs:886
 msgid "Canceling a scheduled message"
 msgstr "Đang hủy thư đã lên lịch"
 
-#: app/src/assistant/run/catalog.rs:890
+#: app/src/assistant/run/catalog.rs:894
 msgid "Deleting from the Outbox"
 msgstr "Đang xóa khỏi Hộp thư đi"
 
-#: app/src/assistant/run/catalog.rs:898
+#: app/src/assistant/run/catalog.rs:902
 msgid "Changing when a message goes"
 msgstr "Đang đổi thời gian gửi thư"
 
-#: app/src/assistant/run/catalog.rs:911
+#: app/src/assistant/run/catalog.rs:915
 msgid "Reading reminders"
 msgstr "Đang đọc lời nhắc"
 
-#: app/src/assistant/run/catalog.rs:919
+#: app/src/assistant/run/catalog.rs:923
 msgid "Canceling a reminder"
 msgstr "Đang hủy lời nhắc"
 
-#: app/src/assistant/run/catalog.rs:927
+#: app/src/assistant/run/catalog.rs:931
 msgid "Changing a reminder"
 msgstr "Đang đổi lời nhắc"
 
-#: app/src/assistant/run/catalog.rs:940
+#: app/src/assistant/run/catalog.rs:944
 msgid "Unmuting conversations"
 msgstr "Đang bật lại thông báo cuộc hội thoại"
 
-#: app/src/assistant/run/catalog.rs:948
+#: app/src/assistant/run/catalog.rs:952
 msgid "Undoing the last change"
 msgstr "Đang hoàn tác thay đổi cuối"
 
-#: app/src/assistant/run/catalog.rs:956
+#: app/src/assistant/run/catalog.rs:960
 msgid "Reading templates"
 msgstr "Đang đọc mẫu thư"
 
-#: app/src/assistant/run/catalog.rs:964
+#: app/src/assistant/run/catalog.rs:968
 msgid "Writing from a template"
 msgstr "Đang viết từ mẫu thư"
 
-#: app/src/assistant/run/catalog.rs:979
+#: app/src/assistant/run/catalog.rs:983
 msgid "Finding your newsletters"
 msgstr "Đang tìm bản tin của bạn"
 
-#: app/src/assistant/run/catalog.rs:992
+#: app/src/assistant/run/catalog.rs:996
 msgid "Unsubscribing"
 msgstr "Đang hủy đăng ký"
 
-#: app/src/assistant/run/catalog.rs:1023
+#: app/src/assistant/run/catalog.rs:1027 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Đang đọc tệp đính kèm"
 
-#: app/src/assistant/run/catalog.rs:1037
+#: app/src/assistant/run/catalog.rs:1042
 msgid "Looking up a contact"
 msgstr "Đang tra cứu liên hệ"
 
-#: app/src/assistant/run/catalog.rs:1045
+#: app/src/assistant/run/catalog.rs:1050
 msgid "Reading the calendar"
 msgstr "Đang đọc lịch"
 
-#: app/src/assistant/run/catalog.rs:1059
+#: app/src/assistant/run/catalog.rs:1064
 msgid "Finding free time"
 msgstr "Đang tìm thời gian rảnh"
 
-#: app/src/assistant/run/catalog.rs:1077
+#: app/src/assistant/run/catalog.rs:1082
 msgid "Listing the calendars"
 msgstr "Đang liệt kê lịch"
 
-#: app/src/assistant/run/catalog.rs:1085
+#: app/src/assistant/run/catalog.rs:1090
 msgid "Adding an event"
 msgstr "Đang thêm sự kiện"
 
-#: app/src/assistant/run/catalog.rs:1104
+#: app/src/assistant/run/catalog.rs:1109
 msgid "Changing an event"
 msgstr "Đang sửa sự kiện"
 
-#: app/src/assistant/run/catalog.rs:1124
+#: app/src/assistant/run/catalog.rs:1129
 msgid "Deleting an event"
 msgstr "Đang xóa sự kiện"
 
-#: app/src/assistant/run/catalog.rs:1138
+#: app/src/assistant/run/catalog.rs:1143
 msgid "Answering an invitation"
 msgstr "Đang trả lời lời mời"
 
-#: app/src/assistant/run/catalog.rs:1184 app/src/assistant/turn.rs:287
+#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Đang làm việc"
 
-#: app/src/assistant/run/mail.rs:271
+#: app/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Gửi “{subject}” đến {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:432
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "Máy chủ của từng tài khoản"
 
-#: app/src/assistant/run/mail.rs:435
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -2109,72 +2109,80 @@ msgid "Thought for {count} second"
 msgid_plural "Thought for {count} seconds"
 msgstr[0] "Đã suy nghĩ trong {count} giây"
 
-#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:281
+msgid "Listing conversation messages"
+msgstr "Đang liệt kê thư trong cuộc hội thoại"
+
 #: app/src/assistant/turn.rs:282
+msgid "Reading a message"
+msgstr "Đang đọc thư"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:285
 msgid "Searching the web"
 msgstr "Đang tìm trên web"
 
-#: app/src/assistant/turn.rs:283
+#: app/src/assistant/turn.rs:286
 msgid "Reading a web page"
 msgstr "Đang đọc trang web"
 
-#: app/src/assistant/turn.rs:284
+#: app/src/assistant/turn.rs:287
 msgid "Reading a skill"
 msgstr "Đang đọc kỹ năng"
 
-#: app/src/assistant/turn.rs:285
+#: app/src/assistant/turn.rs:288
 msgid "Reading a skill's file"
 msgstr "Đang đọc tệp của kỹ năng"
 
-#: app/src/assistant/turn.rs:286
+#: app/src/assistant/turn.rs:289
 msgid "Running a command in the sandbox"
 msgstr "Đang chạy lệnh trong môi trường cách ly"
 
-#: app/src/assistant/turn.rs:302
+#: app/src/assistant/turn.rs:305
 msgid "Follow Up"
 msgstr "Theo dõi"
 
-#: app/src/assistant/turn.rs:303
+#: app/src/assistant/turn.rs:306
 msgid "Promotions"
 msgstr "Quảng cáo"
 
-#: app/src/assistant/turn.rs:304
+#: app/src/assistant/turn.rs:307
 msgid "Inbox"
 msgstr "Hộp thư đến"
 
-#: app/src/assistant/turn.rs:305
+#: app/src/assistant/turn.rs:308
 msgid "Sent"
 msgstr "Đã gửi"
 
-#: app/src/assistant/turn.rs:306
+#: app/src/assistant/turn.rs:309
 msgid "Drafts"
 msgstr "Thư nháp"
 
-#: app/src/assistant/turn.rs:307
+#: app/src/assistant/turn.rs:310
 msgid "Trash"
 msgstr "Thùng rác"
 
-#: app/src/assistant/turn.rs:308
+#: app/src/assistant/turn.rs:311
 msgid "Junk"
 msgstr "Thư rác"
 
-#: app/src/assistant/turn.rs:309
+#: app/src/assistant/turn.rs:312
 msgid "Flagged"
 msgstr "Có cờ"
 
-#: app/src/assistant/turn.rs:310
+#: app/src/assistant/turn.rs:313
 msgid "Updates"
 msgstr "Bản cập nhật"
 
-#: app/src/assistant/turn.rs:311
+#: app/src/assistant/turn.rs:314
 msgid "Social"
 msgstr "Mạng xã hội"
 
-#: app/src/assistant/turn.rs:312
+#: app/src/assistant/turn.rs:315
 msgid "Primary"
 msgstr "Chính"
 
-#: app/src/assistant/turn.rs:313
+#: app/src/assistant/turn.rs:316
 msgid "Focused"
 msgstr "Ưu tiên"
 
@@ -4066,8 +4074,8 @@ msgstr ""
 "Chưa lưu thư nháp. Thư mã hóa được lưu trong Thư nháp với mã hóa bằng khóa "
 "của bạn nhưng máy tính này không có khóa hay chứng chỉ cho {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2380
-#: app/src/ui/composer/mod.rs:2383
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:308
+#: app/src/ui/composer/mod.rs:2386 app/src/ui/composer/mod.rs:2389
 msgid "That account is not connected."
 msgstr "Tài khoản đó chưa kết nối."
 
@@ -4707,20 +4715,20 @@ msgstr "Tiếng Trung"
 msgid "English"
 msgstr "Tiếng Anh"
 
-#: app/src/translation.rs:965 app/src/translation.rs:981
-#: app/src/translation.rs:990
+#: app/src/translation.rs:970 app/src/translation.rs:986
+#: app/src/translation.rs:995
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Thư được gửi tới {host} để {model} đọc."
 
-#: app/src/translation.rs:969
+#: app/src/translation.rs:974
 msgid "The message goes to {model} on this computer and no further."
 msgstr "Thư chỉ được gửi tới {model} trên máy tính này."
 
-#: app/src/translation.rs:974
+#: app/src/translation.rs:979
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "Thư được gửi tới Anthropic để {model} đọc."
 
-#: app/src/translation.rs:978
+#: app/src/translation.rs:983
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr "Thư được gửi tới Anthropic để Claude đọc qua gói đăng ký của bạn."
@@ -4742,8 +4750,8 @@ msgstr "Đánh dấu tất cả đã đọc"
 msgid "Open Penguin Mail"
 msgstr "Mở Penguin Mail"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1679
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1685
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -4958,8 +4966,8 @@ msgstr "Sao chép liên kết"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
-#: app/src/ui/composer/mod.rs:2174 app/src/ui/composer/mod.rs:2397
-#: app/src/ui/composer/mod.rs:2772 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:2180 app/src/ui/composer/mod.rs:2403
+#: app/src/ui/composer/mod.rs:2778 app/src/ui/composer/mod.rs:3192
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5384,7 +5392,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2093
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2099
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "Gửi"
@@ -5430,7 +5438,8 @@ msgstr ""
 "Công cụ bị tắt cho cuộc hội thoại này và các câu hỏi tiếp theo. Chọn Trò "
 "chuyện mới để dùng lại công cụ."
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "Dừng"
 
@@ -5550,7 +5559,7 @@ msgid "No models found."
 msgstr "Không tìm thấy mô hình."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2541
+#: app/src/ui/composer/mod.rs:2547
 msgid "Remove {file}"
 msgstr "Xóa {file}"
 
@@ -5590,7 +5599,7 @@ msgid "Edit {server}"
 msgstr "Sửa {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2537 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2543 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3767
 msgid "Remove"
@@ -5632,7 +5641,7 @@ msgstr ""
 "thiết lập môi trường. URL kết nối tới máy chủ qua HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3187 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Tên"
@@ -5668,7 +5677,7 @@ msgstr "Thử"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3192
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:664
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -6336,7 +6345,7 @@ msgstr "Chỉ mới"
 msgid "New and existing"
 msgstr "Mới và hiện có"
 
-#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:658
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -6523,7 +6532,7 @@ msgstr "Không thể đính kèm {file}: {reason}"
 msgid "Time zone"
 msgstr "Múi giờ"
 
-#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:472
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
@@ -7059,7 +7068,7 @@ msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Đã xóa {count} sự kiện khỏi lịch của bạn"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1516
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1522
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7505,6 +7514,104 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Chấp nhận chứng chỉ này"
 
+#: app/src/ui/composer/ai.rs:15
+msgid "Write a Message…"
+msgstr "Viết thư…"
+
+#: app/src/ui/composer/ai.rs:16
+msgid "Write a message based on these notes:"
+msgstr "Viết thư dựa trên những ghi chú sau:"
+
+#: app/src/ui/composer/ai.rs:20
+msgid "Improve Writing…"
+msgstr "Cải thiện văn phong…"
+
+#: app/src/ui/composer/ai.rs:21
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr "Cải thiện độ rõ ràng và giọng điệu nhưng giữ nguyên ý nghĩa."
+
+#: app/src/ui/composer/ai.rs:25
+msgid "Correct Spelling and Grammar…"
+msgstr "Sửa chính tả và ngữ pháp…"
+
+#: app/src/ui/composer/ai.rs:26
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr "Sửa chính tả và ngữ pháp mà không thay đổi ý nghĩa."
+
+#: app/src/ui/composer/ai.rs:30
+msgid "Translate…"
+msgstr "Dịch…"
+
+#: app/src/ui/composer/ai.rs:31
+msgid "Translate into the language chosen in AI preferences."
+msgstr "Dịch sang ngôn ngữ đã chọn trong tùy chọn AI."
+
+#: app/src/ui/composer/ai.rs:35
+msgid "Suggest a Reply…"
+msgstr "Gợi ý trả lời…"
+
+#: app/src/ui/composer/ai.rs:37
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr ""
+"Đề xuất câu trả lời cho thư từ này. Không bịa đặt sự thật hoặc cam kết."
+
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
+msgid "Write with AI"
+msgstr "Viết bằng AI"
+
+#: app/src/ui/composer/ai.rs:98
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr ""
+"Xem lại gợi ý trước khi áp dụng. Gợi ý sẽ thay thế văn bản đã chọn hoặc nội "
+"dung phía trên chữ ký. Định dạng của phần đó sẽ bị thay thế. Chỉ Gợi ý trả "
+"lời mới có thể đọc cuộc hội thoại và các tệp đính kèm."
+
+#: app/src/ui/composer/ai.rs:113
+msgid "Writing Instructions"
+msgstr "Hướng dẫn viết"
+
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
+msgid "Generate Suggestion"
+msgstr "Tạo gợi ý"
+
+#: app/src/ui/composer/ai.rs:124
+msgid "Apply to Draft"
+msgstr "Áp dụng vào bản nháp"
+
+#: app/src/ui/composer/ai.rs:142
+msgid "Suggested Text"
+msgstr "Văn bản được đề xuất"
+
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:342
+msgid "The draft changed. Close this dialog and try again."
+msgstr "Bản nháp đã thay đổi. Đóng hộp thoại này và thử lại."
+
+#: app/src/ui/composer/ai.rs:223
+msgid "Generating suggestion…"
+msgstr "Đang tạo gợi ý…"
+
+#: app/src/ui/composer/ai.rs:282
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr "Xem lại và chỉnh sửa gợi ý, rồi áp dụng vào bản nháp."
+
+#: app/src/ui/composer/ai.rs:286
+msgid "Could not generate a suggestion: {reason}"
+msgstr "Không thể tạo gợi ý: {reason}"
+
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:339
+msgid "No suggestion was applied."
+msgstr "Chưa áp dụng gợi ý nào."
+
+#: app/src/ui/composer/ai.rs:319
+msgid "The original conversation is no longer available."
+msgstr "Cuộc hội thoại gốc không còn khả dụng."
+
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "Không thể dán hình ảnh"
@@ -7529,6 +7636,14 @@ msgstr ""
 msgid "Description"
 msgstr "Mô tả"
 
+#: app/src/ui/composer/editor.rs:756
+msgid "The signature has changed. Select the text you want AI to edit."
+msgstr "Chữ ký đã thay đổi. Chọn văn bản bạn muốn AI chỉnh sửa."
+
+#: app/src/ui/composer/editor.rs:767
+msgid "Select text without inline images to edit with AI."
+msgstr "Chọn văn bản không có ảnh nội tuyến để chỉnh sửa bằng AI."
+
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
 msgstr "{file}, xem trước"
@@ -7545,411 +7660,411 @@ msgstr "Không thể mở {file}: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:154
+#: app/src/ui/composer/mod.rs:156
 msgid "Attach Files…"
 msgstr "Đính kèm tệp…"
 
-#: app/src/ui/composer/mod.rs:157 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "Mẫu thư"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1140
 msgid "Preview"
 msgstr "Xem trước"
 
-#: app/src/ui/composer/mod.rs:162
+#: app/src/ui/composer/mod.rs:164
 msgid "Sign"
 msgstr "Ký"
 
-#: app/src/ui/composer/mod.rs:163
+#: app/src/ui/composer/mod.rs:165
 msgid "Encrypt"
 msgstr "Mã hóa"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:173
 msgid "Request Read Receipt"
 msgstr "Yêu cầu xác nhận đã đọc"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2063
+#: app/src/ui/composer/mod.rs:437 app/src/ui/conversation.rs:2063
 msgid "Choose a Time…"
 msgstr "Chọn thời gian…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2190
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2196
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "Gửi sau"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1723
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1729
 msgid "Send (Ctrl+Enter)"
 msgstr "Gửi (Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:454
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Đính kèm tệp (Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:461
 msgid "Save as Template…"
 msgstr "Lưu làm mẫu thư…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:478
 msgid "Add a recipient this computer can encrypt to."
 msgstr "Thêm người nhận mà máy tính này có thể mã hóa thư cho họ."
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:523
 msgid "Recipients"
 msgstr "Người nhận"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:524
 msgid "Carbon copy"
 msgstr "Bản sao"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:525
 msgid "Blind carbon copy"
 msgstr "Bản sao ẩn"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:544
 msgid "Cc/Bcc"
 msgstr "Cc/Bcc"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:545 app/src/ui/composer/mod.rs:1319
 msgid "Show Cc and Bcc"
 msgstr "Hiện Cc và Bcc"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:559
 msgid "+suffix or .suffix"
 msgstr "+hậu_tố hoặc .hậu_tố"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:562
 msgid "Address Suffix"
 msgstr "Hậu tố địa chỉ"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:574 app/src/ui/composer/mod.rs:579
 msgid "New Masked Address"
 msgstr "Địa chỉ ẩn mới"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:596
 msgid "Masked"
 msgstr "Đã ẩn"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:624 app/src/ui/composer/mod.rs:625
 #: app/src/ui/rules.rs:463 app/src/ui/rules.rs:492
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "Từ"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:464
+#: app/src/ui/composer/mod.rs:630 app/src/ui/rules.rs:464
 msgid "To"
 msgstr "Đến"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:634
 msgid "Cc"
 msgstr "Cc"
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:636
 msgid "Bcc"
 msgstr "Bcc"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/templates.rs:193
+#: app/src/ui/composer/mod.rs:646 app/src/ui/templates.rs:193
 #: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "Tiêu đề"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:685 app/src/ui/composer/mod.rs:689
 msgid "Show trimmed content"
 msgstr "Hiện nội dung đã thu gọn"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:710
 msgid "Formatting"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1482
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1488
 msgid "Forwarded Message"
 msgstr "Thư được chuyển tiếp"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1317
 msgid "Hide Cc and Bcc"
 msgstr "Ẩn Cc và Bcc"
 
-#: app/src/ui/composer/mod.rs:1400
+#: app/src/ui/composer/mod.rs:1406
 msgid "Remove Quoted Text"
 msgstr "Xóa văn bản trích dẫn"
 
-#: app/src/ui/composer/mod.rs:1401
+#: app/src/ui/composer/mod.rs:1407
 msgid "Do Not Forward the Original"
 msgstr "Không chuyển tiếp thư gốc"
 
-#: app/src/ui/composer/mod.rs:1511
+#: app/src/ui/composer/mod.rs:1517
 msgid "Quoted text removed"
 msgstr "Đã xóa văn bản trích dẫn"
 
-#: app/src/ui/composer/mod.rs:1512
+#: app/src/ui/composer/mod.rs:1518
 msgid "Forwarded message removed"
 msgstr "Đã xóa thư được chuyển tiếp"
 
-#: app/src/ui/composer/mod.rs:1617
+#: app/src/ui/composer/mod.rs:1623
 msgid "Sending from {address}"
 msgstr "Đang gửi từ {address}"
 
-#: app/src/ui/composer/mod.rs:1623
+#: app/src/ui/composer/mod.rs:1629
 msgid "Could not make a masked address: {reason}"
 msgstr "Không thể tạo địa chỉ ẩn: {reason}"
 
-#: app/src/ui/composer/mod.rs:1687
+#: app/src/ui/composer/mod.rs:1693
 msgid "Scheduled to send {when}"
 msgstr "Đã lên lịch gửi {when}"
 
-#: app/src/ui/composer/mod.rs:1711 app/src/ui/composer/mod.rs:2212
+#: app/src/ui/composer/mod.rs:1717 app/src/ui/composer/mod.rs:2218
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Chọn người gửi và nhập hậu tố địa chỉ được phép."
 
-#: app/src/ui/composer/mod.rs:1886 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1892 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Hủy gửi"
 
-#: app/src/ui/composer/mod.rs:2085 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2091 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Đang gửi…"
 
-#: app/src/ui/composer/mod.rs:2137
+#: app/src/ui/composer/mod.rs:2143
 msgid "Attachment Missing?"
 msgstr "Thiếu tệp đính kèm?"
 
-#: app/src/ui/composer/mod.rs:2139
+#: app/src/ui/composer/mod.rs:2145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Thư ghi “{sentence}” nhưng không kèm tệp."
 
-#: app/src/ui/composer/mod.rs:2144
+#: app/src/ui/composer/mod.rs:2150
 msgid "Add Attachment"
 msgstr "Thêm tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2145
+#: app/src/ui/composer/mod.rs:2151
 msgid "Send Anyway"
 msgstr "Vẫn gửi"
 
-#: app/src/ui/composer/mod.rs:2167
+#: app/src/ui/composer/mod.rs:2173
 msgid "Send Without Encryption?"
 msgstr "Gửi không mã hóa?"
 
-#: app/src/ui/composer/mod.rs:2169
+#: app/src/ui/composer/mod.rs:2175
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Thư này được dự định gửi có mã hóa nhưng không thể mã hóa. {reason}"
 
-#: app/src/ui/composer/mod.rs:2175
+#: app/src/ui/composer/mod.rs:2181
 msgid "Send Readable"
 msgstr "Gửi dạng đọc được"
 
-#: app/src/ui/composer/mod.rs:2191
+#: app/src/ui/composer/mod.rs:2197
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail gửi vào thời gian này khi ứng dụng chạy, kể cả trong khay hệ "
 "thống."
 
-#: app/src/ui/composer/mod.rs:2192
+#: app/src/ui/composer/mod.rs:2198
 msgid "Schedule"
 msgstr "Lên lịch"
 
-#: app/src/ui/composer/mod.rs:2296
+#: app/src/ui/composer/mod.rs:2302
 msgid "Draft saved, encrypted to your own key"
 msgstr "Đã lưu thư nháp, mã hóa bằng khóa của bạn"
 
-#: app/src/ui/composer/mod.rs:2298
+#: app/src/ui/composer/mod.rs:2304
 msgid "Draft saved"
 msgstr "Đã lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2392
+#: app/src/ui/composer/mod.rs:2398
 msgid "Save as Draft?"
 msgstr "Lưu làm thư nháp?"
 
-#: app/src/ui/composer/mod.rs:2396 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2402 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Bỏ"
 
-#: app/src/ui/composer/mod.rs:2398
+#: app/src/ui/composer/mod.rs:2404
 msgid "Save Draft"
 msgstr "Lưu thư nháp"
 
-#: app/src/ui/composer/mod.rs:2440
+#: app/src/ui/composer/mod.rs:2446
 msgid "Attach Files"
 msgstr "Đính kèm tệp"
 
-#: app/src/ui/composer/mod.rs:2479
+#: app/src/ui/composer/mod.rs:2485
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2484
+#: app/src/ui/composer/mod.rs:2490
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} tệp đính kèm"
 
-#: app/src/ui/composer/mod.rs:2525
+#: app/src/ui/composer/mod.rs:2531
 msgid "Open {file}"
 msgstr "Mở {file}"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2584
 msgid "Bold (Ctrl+B)"
 msgstr "Đậm (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2579
+#: app/src/ui/composer/mod.rs:2585
 msgid "Italic (Ctrl+I)"
 msgstr "Nghiêng (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2582
+#: app/src/ui/composer/mod.rs:2588
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Gạch ngang (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2585
+#: app/src/ui/composer/mod.rs:2591
 msgid "Code (Ctrl+E)"
 msgstr "Mã (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2622
+#: app/src/ui/composer/mod.rs:2628
 msgid "Link (Ctrl+K)"
 msgstr "Liên kết (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2632
+#: app/src/ui/composer/mod.rs:2638
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Danh sách dấu đầu dòng (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2637
+#: app/src/ui/composer/mod.rs:2643
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Danh sách đánh số (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2642
+#: app/src/ui/composer/mod.rs:2648
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Trích dẫn (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2668
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Chèn hình ảnh (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2678
 msgid "Paragraph"
 msgstr "Đoạn văn"
 
-#: app/src/ui/composer/mod.rs:2673
+#: app/src/ui/composer/mod.rs:2679
 msgid "Heading 1"
 msgstr "Tiêu đề 1"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2680
 msgid "Heading 2"
 msgstr "Tiêu đề 2"
 
-#: app/src/ui/composer/mod.rs:2675
+#: app/src/ui/composer/mod.rs:2681
 msgid "Heading 3"
 msgstr "Tiêu đề 3"
 
-#: app/src/ui/composer/mod.rs:2676
+#: app/src/ui/composer/mod.rs:2682
 msgid "Code Block"
 msgstr "Khối mã"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Turn Markdown into Formatting"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:2694
+#: app/src/ui/composer/mod.rs:2700
 msgid "Clear Formatting"
 msgstr "Xóa định dạng"
 
-#: app/src/ui/composer/mod.rs:2700
+#: app/src/ui/composer/mod.rs:2706
 msgid "Write in Markdown"
 msgstr "Viết bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:2707 app/src/ui/composer/mod.rs:2711
+#: app/src/ui/composer/mod.rs:2713 app/src/ui/composer/mod.rs:2717
 msgid "More Formatting"
 msgstr "Thêm định dạng"
 
-#: app/src/ui/composer/mod.rs:2755
+#: app/src/ui/composer/mod.rs:2761
 msgid "Add a Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2767
 msgid "Text"
 msgstr "Văn bản"
 
-#: app/src/ui/composer/mod.rs:2773
+#: app/src/ui/composer/mod.rs:2779
 msgid "Add Link"
 msgstr "Thêm liên kết"
 
-#: app/src/ui/composer/mod.rs:2809
+#: app/src/ui/composer/mod.rs:2815
 msgid "Markdown formatted"
 msgstr "Đã định dạng Markdown"
 
-#: app/src/ui/composer/mod.rs:2928
+#: app/src/ui/composer/mod.rs:2934
 msgid "Pasted as rich text"
 msgstr "Đã dán dưới dạng văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:2929
+#: app/src/ui/composer/mod.rs:2935
 msgid "Paste as Plain Text"
 msgstr "Dán dưới dạng văn bản thuần"
 
-#: app/src/ui/composer/mod.rs:2963
+#: app/src/ui/composer/mod.rs:2969
 msgid "Editing as Markdown"
 msgstr "Đang sửa bằng Markdown"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3005
 msgid "Images"
 msgstr "Hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3004
+#: app/src/ui/composer/mod.rs:3010
 msgid "Insert Image"
 msgstr "Chèn hình ảnh"
 
-#: app/src/ui/composer/mod.rs:3051
+#: app/src/ui/composer/mod.rs:3057
 msgid "Could not read the file: {reason}"
 msgstr "Không thể đọc tệp: {reason}"
 
-#: app/src/ui/composer/mod.rs:3125
+#: app/src/ui/composer/mod.rs:3131
 msgid "No Templates Yet"
 msgstr "Chưa có mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3181
 msgid "Save as Template"
 msgstr "Lưu làm mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3177
+#: app/src/ui/composer/mod.rs:3183
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Các chỗ giữ chỗ như {{first_name}} được điền mỗi khi bạn dùng mẫu."
 
-#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3211 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Đặt tên cho mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3213
+#: app/src/ui/composer/mod.rs:3219
 msgid "Template saved"
 msgstr "Đã lưu mẫu thư"
 
-#: app/src/ui/composer/mod.rs:3216
+#: app/src/ui/composer/mod.rs:3222
 msgid "Template not saved: {reason}"
 msgstr "Chưa lưu mẫu thư: {reason}"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3345
 msgid "This looks like Markdown"
 msgstr "Nội dung này có vẻ là Markdown"
 
-#: app/src/ui/composer/mod.rs:3345
+#: app/src/ui/composer/mod.rs:3351
 msgid "Format"
 msgstr "Định dạng"
 
-#: app/src/ui/composer/mod.rs:3346
+#: app/src/ui/composer/mod.rs:3352
 msgid "Turn the Markdown into rich text"
 msgstr "Chuyển Markdown thành văn bản có định dạng"
 
-#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3358 app/src/ui/composer/mod.rs:3362
 msgid "Dismiss"
 msgstr "Bỏ qua"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3445
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Thư nháp được giữ trên máy tính này để bạn có thể hoàn tất sau tại đây."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3449
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Thư nháp được giữ trong {provider} để bạn có thể hoàn tất sau trên mọi thiết "
 "bị."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3453
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""

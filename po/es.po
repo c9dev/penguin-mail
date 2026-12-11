@@ -1190,111 +1190,111 @@ msgstr "Penguin Mail {version} está actualizado"
 msgid "Could not reach GitHub to check for updates"
 msgstr "No se ha podido conectar con GitHub para buscar actualizaciones"
 
-#: app/src/assistant/mod.rs:126
+#: app/src/assistant/mod.rs:128
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "El asistente está desactivado. Elige un modelo en Preferencias."
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:130
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "La traducción no tiene modelo. Elige uno en Preferencias, en la página IA."
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:133
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Cancelar suscripciones no tiene modelo. Elige uno en Preferencias, en la "
 "página IA."
 
-#: app/src/assistant/mod.rs:134
+#: app/src/assistant/mod.rs:136
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Leer reservas no tiene modelo. Elige uno en Preferencias, en la página IA."
 
-#: app/src/assistant/mod.rs:140
+#: app/src/assistant/mod.rs:142
 msgid "Choose a model for the local server in Preferences."
 msgstr "Elige un modelo para el servidor local en Preferencias."
 
-#: app/src/assistant/mod.rs:152
+#: app/src/assistant/mod.rs:154
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Añade una clave de API de Anthropic en Preferencias."
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+#: app/src/assistant/mod.rs:161 app/src/assistant/mod.rs:184
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Elige un modelo para {provider} en las Preferencias."
 
-#: app/src/assistant/mod.rs:167
+#: app/src/assistant/mod.rs:169
 msgid "Add a {provider} API key in Preferences."
 msgstr "Añade una clave de API de {provider} en las Preferencias."
 
-#: app/src/assistant/mod.rs:188
+#: app/src/assistant/mod.rs:190
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} no está instalado. Instálalo, inicia sesión e inténtalo de nuevo."
 
-#: app/src/assistant/mod.rs:202
+#: app/src/assistant/mod.rs:204
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code no está instalado. Instálalo, inicia sesión y vuelve a "
 "intentarlo."
 
-#: app/src/assistant/mod.rs:278
+#: app/src/assistant/mod.rs:280
 msgid "Summarize this conversation"
 msgstr "Resume esta conversación"
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:281
 msgid "Explain this conversation"
 msgstr "Explicar esta conversación"
 
-#: app/src/assistant/mod.rs:312
+#: app/src/assistant/mod.rs:314
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr ""
 "Espera a que termine de cargarse la conversación y vuelve a intentarlo."
 
-#: app/src/assistant/mod.rs:337
+#: app/src/assistant/mod.rs:339
 msgid "This message's headers are too large to analyze."
 msgstr "Las cabeceras de este mensaje son demasiado grandes para analizarlas."
 
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/mod.rs:349
 msgid "Open a conversation first."
 msgstr "Abre una conversación primero."
 
-#: app/src/assistant/run.rs:1125
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "¿Mover {count} conversación a la papelera?"
 msgstr[1] "¿Mover {count} conversaciones a la papelera?"
 
-#: app/src/assistant/run.rs:1295
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "«No permitir» solo etiqueta el correo de las cuentas que ya tienen la "
 "etiqueta."
 
-#: app/src/assistant/run.rs:1332
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "¿Bloquear a {address}? Su correo futuro irá directamente a la papelera."
 
-#: app/src/assistant/run.rs:1414 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: app/src/assistant/run.rs:1420
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " del {first} al {last}"
 
-#: app/src/assistant/run.rs:1423
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " hasta el {last}"
 
-#: app/src/assistant/run.rs:1424
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " desde el {first}"
 
-#: app/src/assistant/run.rs:1430
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1306,36 +1306,36 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1441
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "¿Desactivar la respuesta automática de {account}?"
 
-#: app/src/assistant/run.rs:1544
+#: app/src/assistant/run.rs:1573
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "¿Crear una regla para {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1587
+#: app/src/assistant/run.rs:1616
 msgid "Delete a rule from {account}?"
 msgstr "¿Eliminar una regla de {account}?"
 
-#: app/src/assistant/run.rs:1638
+#: app/src/assistant/run.rs:1667
 msgid "Load remote images from every sender?"
 msgstr "¿Cargar imágenes remotas de todos los remitentes?"
 
-#: app/src/assistant/run.rs:1639 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1668 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Cargar una imagen remota le dice al remitente cuándo has abierto su correo."
 
-#: app/src/assistant/run.rs:1646
+#: app/src/assistant/run.rs:1675
 msgid "Change the setting {name} to {value}?"
 msgstr "¿Cambiar el ajuste {name} a {value}?"
 
-#: app/src/assistant/run.rs:1675
+#: app/src/assistant/run.rs:1704
 msgid "Remove your signature for {account}?"
 msgstr "¿Quitar tu firma de {account}?"
 
-#: app/src/assistant/run.rs:1679
+#: app/src/assistant/run.rs:1708
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1345,7 +1345,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1826
+#: app/src/assistant/run.rs:1855
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1353,16 +1353,16 @@ msgstr ""
 "Ocultar mi correo necesita direcciones enmascaradas o etiquetas, y "
 "{provider} no ofrece ninguna de las dos en esta cuenta."
 
-#: app/src/assistant/run.rs:1894
+#: app/src/assistant/run.rs:1923
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "¿Desactivar {address}? El correo enviado a ella irá a la papelera."
 
-#: app/src/assistant/run.rs:1898
+#: app/src/assistant/run.rs:1927
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "¿Volver a activar {address}? El correo enviado a ella volverá a llegar."
 
-#: app/src/assistant/run.rs:2007
+#: app/src/assistant/run.rs:2036
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1370,7 +1370,7 @@ msgstr ""
 "¿Mover el correo de {sender} a {category} en {account} y enviar allí también "
 "su correo futuro?"
 
-#: app/src/assistant/run.rs:2019
+#: app/src/assistant/run.rs:2048
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1472,283 +1472,283 @@ msgstr "Buscando correo"
 msgid "Reading a conversation"
 msgstr "Leyendo una conversación"
 
-#: app/src/assistant/run/catalog.rs:319
+#: app/src/assistant/run/catalog.rs:323
 msgid "Organizing mail"
 msgstr "Organizando el correo"
 
-#: app/src/assistant/run/catalog.rs:334
+#: app/src/assistant/run/catalog.rs:338
 msgid "Changing labels"
 msgstr "Cambiando etiquetas"
 
-#: app/src/assistant/run/catalog.rs:349
+#: app/src/assistant/run/catalog.rs:353
 msgid "Setting reminders"
 msgstr "Configurando recordatorios"
 
-#: app/src/assistant/run/catalog.rs:363
+#: app/src/assistant/run/catalog.rs:367
 msgid "Writing a draft"
 msgstr "Escribiendo un borrador"
 
-#: app/src/assistant/run/catalog.rs:371
+#: app/src/assistant/run/catalog.rs:375
 msgid "Sending mail"
 msgstr "Enviando correo"
 
-#: app/src/assistant/run/catalog.rs:379
+#: app/src/assistant/run/catalog.rs:383
 msgid "Reading drafts"
 msgstr "Leyendo borradores"
 
-#: app/src/assistant/run/catalog.rs:387
+#: app/src/assistant/run/catalog.rs:391
 msgid "Changing a draft"
 msgstr "Cambiando un borrador"
 
-#: app/src/assistant/run/catalog.rs:409
+#: app/src/assistant/run/catalog.rs:413
 msgid "Deleting a draft"
 msgstr "Eliminando un borrador"
 
-#: app/src/assistant/run/catalog.rs:422
+#: app/src/assistant/run/catalog.rs:426
 msgid "Blocking a sender"
 msgstr "Bloqueando a un remitente"
 
-#: app/src/assistant/run/catalog.rs:435
+#: app/src/assistant/run/catalog.rs:439
 msgid "Checking the automatic reply"
 msgstr "Comprobando la respuesta automática"
 
-#: app/src/assistant/run/catalog.rs:443
+#: app/src/assistant/run/catalog.rs:447
 msgid "Setting the automatic reply"
 msgstr "Configurando la respuesta automática"
 
-#: app/src/assistant/run/catalog.rs:461
+#: app/src/assistant/run/catalog.rs:465
 msgid "Reading rules"
 msgstr "Leyendo reglas"
 
-#: app/src/assistant/run/catalog.rs:469
+#: app/src/assistant/run/catalog.rs:473
 msgid "Creating a rule"
 msgstr "Creando una regla"
 
-#: app/src/assistant/run/catalog.rs:493
+#: app/src/assistant/run/catalog.rs:497
 msgid "Deleting a rule"
 msgstr "Eliminando una regla"
 
-#: app/src/assistant/run/catalog.rs:501
+#: app/src/assistant/run/catalog.rs:505
 msgid "Creating a label"
 msgstr "Creando una etiqueta"
 
-#: app/src/assistant/run/catalog.rs:509
+#: app/src/assistant/run/catalog.rs:513
 msgid "Renaming a label"
 msgstr "Renombrando una etiqueta"
 
-#: app/src/assistant/run/catalog.rs:523
+#: app/src/assistant/run/catalog.rs:527
 msgid "Coloring a label"
 msgstr "Coloreando una etiqueta"
 
-#: app/src/assistant/run/catalog.rs:537
+#: app/src/assistant/run/catalog.rs:541
 msgid "Deleting a label"
 msgstr "Eliminando una etiqueta"
 
-#: app/src/assistant/run/catalog.rs:545
+#: app/src/assistant/run/catalog.rs:549
 msgid "Reading smart mailboxes"
 msgstr "Leyendo buzones inteligentes"
 
-#: app/src/assistant/run/catalog.rs:553
+#: app/src/assistant/run/catalog.rs:557
 msgid "Changing a smart mailbox"
 msgstr "Cambiando un buzón inteligente"
 
-#: app/src/assistant/run/catalog.rs:581
+#: app/src/assistant/run/catalog.rs:585
 msgid "Deleting a smart mailbox"
 msgstr "Eliminando un buzón inteligente"
 
-#: app/src/assistant/run/catalog.rs:589
+#: app/src/assistant/run/catalog.rs:593
 msgid "Saving a template"
 msgstr "Guardando una plantilla"
 
-#: app/src/assistant/run/catalog.rs:603
+#: app/src/assistant/run/catalog.rs:607
 msgid "Deleting a template"
 msgstr "Eliminando una plantilla"
 
-#: app/src/assistant/run/catalog.rs:611
+#: app/src/assistant/run/catalog.rs:615
 msgid "Adding a contact"
 msgstr "Añadiendo un contacto"
 
-#: app/src/assistant/run/catalog.rs:627
+#: app/src/assistant/run/catalog.rs:631
 msgid "Changing a contact"
 msgstr "Cambiando un contacto"
 
-#: app/src/assistant/run/catalog.rs:644
+#: app/src/assistant/run/catalog.rs:648
 msgid "Deleting a contact"
 msgstr "Eliminando un contacto"
 
-#: app/src/assistant/run/catalog.rs:657
+#: app/src/assistant/run/catalog.rs:661
 msgid "Reading who may load images"
 msgstr "Leyendo quién puede cargar imágenes"
 
-#: app/src/assistant/run/catalog.rs:665
+#: app/src/assistant/run/catalog.rs:669
 msgid "Allowing remote images"
 msgstr "Permitiendo imágenes remotas"
 
-#: app/src/assistant/run/catalog.rs:678
+#: app/src/assistant/run/catalog.rs:682
 msgid "Blocking remote images"
 msgstr "Bloqueando imágenes remotas"
 
-#: app/src/assistant/run/catalog.rs:686
+#: app/src/assistant/run/catalog.rs:690
 msgid "Exporting mail"
 msgstr "Exportando correo"
 
-#: app/src/assistant/run/catalog.rs:700
+#: app/src/assistant/run/catalog.rs:704
 msgid "Reading settings"
 msgstr "Leyendo la configuración"
 
-#: app/src/assistant/run/catalog.rs:708
+#: app/src/assistant/run/catalog.rs:712
 msgid "Changing a setting"
 msgstr "Cambiando un ajuste"
 
-#: app/src/assistant/run/catalog.rs:721
+#: app/src/assistant/run/catalog.rs:725
 msgid "Setting a signature"
 msgstr "Configurando una firma"
 
-#: app/src/assistant/run/catalog.rs:729
+#: app/src/assistant/run/catalog.rs:733
 msgid "Updating VIPs"
 msgstr "Actualizando los VIP"
 
-#: app/src/assistant/run/catalog.rs:743
+#: app/src/assistant/run/catalog.rs:747
 msgid "Creating a smart mailbox"
 msgstr "Creando un buzón inteligente"
 
-#: app/src/assistant/run/catalog.rs:769
+#: app/src/assistant/run/catalog.rs:773
 msgid "Sorting a sender"
 msgstr "Clasificando a un remitente"
 
-#: app/src/assistant/run/catalog.rs:784
+#: app/src/assistant/run/catalog.rs:788
 msgid "Dismissing a follow-up"
 msgstr "Descartando un seguimiento"
 
-#: app/src/assistant/run/catalog.rs:792
+#: app/src/assistant/run/catalog.rs:796
 msgid "Reading hidden addresses"
 msgstr "Leyendo direcciones ocultas"
 
-#: app/src/assistant/run/catalog.rs:800
+#: app/src/assistant/run/catalog.rs:804
 msgid "Making a hidden address"
 msgstr "Creando una dirección oculta"
 
-#: app/src/assistant/run/catalog.rs:814
+#: app/src/assistant/run/catalog.rs:818
 msgid "Changing a hidden address"
 msgstr "Cambiando una dirección oculta"
 
-#: app/src/assistant/run/catalog.rs:822
+#: app/src/assistant/run/catalog.rs:826
 msgid "Opening a conversation"
 msgstr "Abriendo una conversación"
 
-#: app/src/assistant/run/catalog.rs:830
+#: app/src/assistant/run/catalog.rs:834
 msgid "Muting conversations"
 msgstr "Silenciando conversaciones"
 
-#: app/src/assistant/run/catalog.rs:844
+#: app/src/assistant/run/catalog.rs:848
 msgid "Deleting mail forever"
 msgstr "Eliminando correo para siempre"
 
-#: app/src/assistant/run/catalog.rs:852
+#: app/src/assistant/run/catalog.rs:856
 msgid "Scheduling a message"
 msgstr "Programando un mensaje"
 
-#: app/src/assistant/run/catalog.rs:874
+#: app/src/assistant/run/catalog.rs:878
 msgid "Sending a waiting message"
 msgstr "Enviando un mensaje en espera"
 
-#: app/src/assistant/run/catalog.rs:882
+#: app/src/assistant/run/catalog.rs:886
 msgid "Canceling a scheduled message"
 msgstr "Cancelando un mensaje programado"
 
-#: app/src/assistant/run/catalog.rs:890
+#: app/src/assistant/run/catalog.rs:894
 msgid "Deleting from the Outbox"
 msgstr "Eliminando de la bandeja de salida"
 
-#: app/src/assistant/run/catalog.rs:898
+#: app/src/assistant/run/catalog.rs:902
 msgid "Changing when a message goes"
 msgstr "Cambiando cuándo sale un mensaje"
 
-#: app/src/assistant/run/catalog.rs:911
+#: app/src/assistant/run/catalog.rs:915
 msgid "Reading reminders"
 msgstr "Leyendo recordatorios"
 
-#: app/src/assistant/run/catalog.rs:919
+#: app/src/assistant/run/catalog.rs:923
 msgid "Canceling a reminder"
 msgstr "Cancelando un recordatorio"
 
-#: app/src/assistant/run/catalog.rs:927
+#: app/src/assistant/run/catalog.rs:931
 msgid "Changing a reminder"
 msgstr "Cambiando un recordatorio"
 
-#: app/src/assistant/run/catalog.rs:940
+#: app/src/assistant/run/catalog.rs:944
 msgid "Unmuting conversations"
 msgstr "Dejando de silenciar conversaciones"
 
-#: app/src/assistant/run/catalog.rs:948
+#: app/src/assistant/run/catalog.rs:952
 msgid "Undoing the last change"
 msgstr "Deshaciendo el último cambio"
 
-#: app/src/assistant/run/catalog.rs:956
+#: app/src/assistant/run/catalog.rs:960
 msgid "Reading templates"
 msgstr "Leyendo plantillas"
 
-#: app/src/assistant/run/catalog.rs:964
+#: app/src/assistant/run/catalog.rs:968
 msgid "Writing from a template"
 msgstr "Escribiendo a partir de una plantilla"
 
-#: app/src/assistant/run/catalog.rs:979
+#: app/src/assistant/run/catalog.rs:983
 msgid "Finding your newsletters"
 msgstr "Buscando tus boletines"
 
-#: app/src/assistant/run/catalog.rs:992
+#: app/src/assistant/run/catalog.rs:996
 msgid "Unsubscribing"
 msgstr "Cancelando la suscripción"
 
-#: app/src/assistant/run/catalog.rs:1023
+#: app/src/assistant/run/catalog.rs:1027 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Leyendo un adjunto"
 
-#: app/src/assistant/run/catalog.rs:1037
+#: app/src/assistant/run/catalog.rs:1042
 msgid "Looking up a contact"
 msgstr "Buscando un contacto"
 
-#: app/src/assistant/run/catalog.rs:1045
+#: app/src/assistant/run/catalog.rs:1050
 msgid "Reading the calendar"
 msgstr "Leyendo el calendario"
 
-#: app/src/assistant/run/catalog.rs:1059
+#: app/src/assistant/run/catalog.rs:1064
 msgid "Finding free time"
 msgstr "Buscando tiempo libre"
 
-#: app/src/assistant/run/catalog.rs:1077
+#: app/src/assistant/run/catalog.rs:1082
 msgid "Listing the calendars"
 msgstr "Listando los calendarios"
 
-#: app/src/assistant/run/catalog.rs:1085
+#: app/src/assistant/run/catalog.rs:1090
 msgid "Adding an event"
 msgstr "Añadiendo un evento"
 
-#: app/src/assistant/run/catalog.rs:1104
+#: app/src/assistant/run/catalog.rs:1109
 msgid "Changing an event"
 msgstr "Cambiando un evento"
 
-#: app/src/assistant/run/catalog.rs:1124
+#: app/src/assistant/run/catalog.rs:1129
 msgid "Deleting an event"
 msgstr "Eliminando un evento"
 
-#: app/src/assistant/run/catalog.rs:1138
+#: app/src/assistant/run/catalog.rs:1143
 msgid "Answering an invitation"
 msgstr "Respondiendo a una invitación"
 
-#: app/src/assistant/run/catalog.rs:1184 app/src/assistant/turn.rs:287
+#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Trabajando"
 
-#: app/src/assistant/run/mail.rs:271
+#: app/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "¿Enviar «{subject}» a {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:432
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "El servidor de cada cuenta"
 
-#: app/src/assistant/run/mail.rs:435
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -2199,72 +2199,80 @@ msgid_plural "Thought for {count} seconds"
 msgstr[0] "Ha pensado durante {count} segundo"
 msgstr[1] "Ha pensado durante {count} segundos"
 
-#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:281
+msgid "Listing conversation messages"
+msgstr "Listando mensajes de la conversación"
+
 #: app/src/assistant/turn.rs:282
+msgid "Reading a message"
+msgstr "Leyendo un mensaje"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:285
 msgid "Searching the web"
 msgstr "Buscando en la web"
 
-#: app/src/assistant/turn.rs:283
+#: app/src/assistant/turn.rs:286
 msgid "Reading a web page"
 msgstr "Leyendo una página web"
 
-#: app/src/assistant/turn.rs:284
+#: app/src/assistant/turn.rs:287
 msgid "Reading a skill"
 msgstr "Leyendo una habilidad"
 
-#: app/src/assistant/turn.rs:285
+#: app/src/assistant/turn.rs:288
 msgid "Reading a skill's file"
 msgstr "Leyendo un archivo de una habilidad"
 
-#: app/src/assistant/turn.rs:286
+#: app/src/assistant/turn.rs:289
 msgid "Running a command in the sandbox"
 msgstr "Ejecutando una orden en el entorno aislado"
 
-#: app/src/assistant/turn.rs:302
+#: app/src/assistant/turn.rs:305
 msgid "Follow Up"
 msgstr "Seguimiento"
 
-#: app/src/assistant/turn.rs:303
+#: app/src/assistant/turn.rs:306
 msgid "Promotions"
 msgstr "Promociones"
 
-#: app/src/assistant/turn.rs:304
+#: app/src/assistant/turn.rs:307
 msgid "Inbox"
 msgstr "Bandeja de entrada"
 
-#: app/src/assistant/turn.rs:305
+#: app/src/assistant/turn.rs:308
 msgid "Sent"
 msgstr "Enviados"
 
-#: app/src/assistant/turn.rs:306
+#: app/src/assistant/turn.rs:309
 msgid "Drafts"
 msgstr "Borradores"
 
-#: app/src/assistant/turn.rs:307
+#: app/src/assistant/turn.rs:310
 msgid "Trash"
 msgstr "Papelera"
 
-#: app/src/assistant/turn.rs:308
+#: app/src/assistant/turn.rs:311
 msgid "Junk"
 msgstr "Correo no deseado"
 
-#: app/src/assistant/turn.rs:309
+#: app/src/assistant/turn.rs:312
 msgid "Flagged"
 msgstr "Con bandera"
 
-#: app/src/assistant/turn.rs:310
+#: app/src/assistant/turn.rs:313
 msgid "Updates"
 msgstr "Actualizaciones"
 
-#: app/src/assistant/turn.rs:311
+#: app/src/assistant/turn.rs:314
 msgid "Social"
 msgstr "Social"
 
-#: app/src/assistant/turn.rs:312
+#: app/src/assistant/turn.rs:315
 msgid "Primary"
 msgstr "Principal"
 
-#: app/src/assistant/turn.rs:313
+#: app/src/assistant/turn.rs:316
 msgid "Focused"
 msgstr "Prioritarios"
 
@@ -4229,8 +4237,8 @@ msgstr ""
 "propia clave, y este equipo no tiene ninguna clave ni certificado para "
 "{address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2380
-#: app/src/ui/composer/mod.rs:2383
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:308
+#: app/src/ui/composer/mod.rs:2386 app/src/ui/composer/mod.rs:2389
 msgid "That account is not connected."
 msgstr "Esa cuenta no está conectada."
 
@@ -4888,20 +4896,20 @@ msgstr "chino"
 msgid "English"
 msgstr "inglés"
 
-#: app/src/translation.rs:965 app/src/translation.rs:981
-#: app/src/translation.rs:990
+#: app/src/translation.rs:970 app/src/translation.rs:986
+#: app/src/translation.rs:995
 msgid "The message goes to {host}, for {model} to read."
 msgstr "El mensaje va a {host} para que lo lea {model}."
 
-#: app/src/translation.rs:969
+#: app/src/translation.rs:974
 msgid "The message goes to {model} on this computer and no further."
 msgstr "El mensaje va a {model} en este equipo y a ningún otro sitio."
 
-#: app/src/translation.rs:974
+#: app/src/translation.rs:979
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "El mensaje va a Anthropic para que lo lea {model}."
 
-#: app/src/translation.rs:978
+#: app/src/translation.rs:983
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""
@@ -4925,8 +4933,8 @@ msgstr "Marcar todo como leído"
 msgid "Open Penguin Mail"
 msgstr "Abrir Penguin Mail"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1679
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1685
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -5143,8 +5151,8 @@ msgstr "Copiar el enlace"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
-#: app/src/ui/composer/mod.rs:2174 app/src/ui/composer/mod.rs:2397
-#: app/src/ui/composer/mod.rs:2772 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:2180 app/src/ui/composer/mod.rs:2403
+#: app/src/ui/composer/mod.rs:2778 app/src/ui/composer/mod.rs:3192
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5574,7 +5582,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2093
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2099
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "Enviar"
@@ -5621,7 +5629,8 @@ msgstr ""
 "Las herramientas están desactivadas para esta conversación y sus preguntas "
 "de seguimiento. Elige Nuevo chat para volver a usarlas."
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "Detener"
 
@@ -5744,7 +5753,7 @@ msgid "No models found."
 msgstr "No se encontraron modelos."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2541
+#: app/src/ui/composer/mod.rs:2547
 msgid "Remove {file}"
 msgstr "Quitar {file}"
 
@@ -5786,7 +5795,7 @@ msgid "Edit {server}"
 msgstr "Editar {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2537 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2543 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3767
 msgid "Remove"
@@ -5830,7 +5839,7 @@ msgstr ""
 "HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3187 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Nombre"
@@ -5866,7 +5875,7 @@ msgstr "Probar"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3192
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:664
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -6546,7 +6555,7 @@ msgstr "Solo nuevas"
 msgid "New and existing"
 msgstr "Nuevas y existentes"
 
-#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:658
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -6734,7 +6743,7 @@ msgstr "No se ha podido adjuntar {file}: {reason}"
 msgid "Time zone"
 msgstr "Zona horaria"
 
-#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:472
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
@@ -7285,7 +7294,7 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Se ha quitado {count} evento de tu calendario"
 msgstr[1] "Se han quitado {count} eventos de tu calendario"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1516
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1522
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7734,6 +7743,105 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Aceptar este certificado"
 
+#: app/src/ui/composer/ai.rs:15
+msgid "Write a Message…"
+msgstr "Escribir un mensaje…"
+
+#: app/src/ui/composer/ai.rs:16
+msgid "Write a message based on these notes:"
+msgstr "Escribe un mensaje basado en estas notas:"
+
+#: app/src/ui/composer/ai.rs:20
+msgid "Improve Writing…"
+msgstr "Mejorar redacción…"
+
+#: app/src/ui/composer/ai.rs:21
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr "Mejora la claridad y el tono manteniendo el significado."
+
+#: app/src/ui/composer/ai.rs:25
+msgid "Correct Spelling and Grammar…"
+msgstr "Corregir ortografía y gramática…"
+
+#: app/src/ui/composer/ai.rs:26
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr "Corrige la ortografía y la gramática sin cambiar el significado."
+
+#: app/src/ui/composer/ai.rs:30
+msgid "Translate…"
+msgstr "Traducir…"
+
+#: app/src/ui/composer/ai.rs:31
+msgid "Translate into the language chosen in AI preferences."
+msgstr "Traduce al idioma elegido en las preferencias de IA."
+
+#: app/src/ui/composer/ai.rs:35
+msgid "Suggest a Reply…"
+msgstr "Sugerir una respuesta…"
+
+#: app/src/ui/composer/ai.rs:37
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr ""
+"Sugiere una respuesta a la correspondencia. No inventes hechos ni "
+"compromisos."
+
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
+msgid "Write with AI"
+msgstr "Escribir con IA"
+
+#: app/src/ui/composer/ai.rs:98
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr ""
+"Revisa la sugerencia antes de aplicarla. Sustituye el texto seleccionado o "
+"el cuerpo situado encima de la firma. Se sustituye el formato de esa parte. "
+"Solo Sugerir una respuesta puede leer la conversación y sus adjuntos."
+
+#: app/src/ui/composer/ai.rs:113
+msgid "Writing Instructions"
+msgstr "Instrucciones de redacción"
+
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
+msgid "Generate Suggestion"
+msgstr "Generar sugerencia"
+
+#: app/src/ui/composer/ai.rs:124
+msgid "Apply to Draft"
+msgstr "Aplicar al borrador"
+
+#: app/src/ui/composer/ai.rs:142
+msgid "Suggested Text"
+msgstr "Texto sugerido"
+
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:342
+msgid "The draft changed. Close this dialog and try again."
+msgstr "El borrador ha cambiado. Cierra este diálogo e inténtalo de nuevo."
+
+#: app/src/ui/composer/ai.rs:223
+msgid "Generating suggestion…"
+msgstr "Generando sugerencia…"
+
+#: app/src/ui/composer/ai.rs:282
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr "Revisa y edita la sugerencia y luego aplícala al borrador."
+
+#: app/src/ui/composer/ai.rs:286
+msgid "Could not generate a suggestion: {reason}"
+msgstr "No se pudo generar una sugerencia: {reason}"
+
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:339
+msgid "No suggestion was applied."
+msgstr "No se aplicó ninguna sugerencia."
+
+#: app/src/ui/composer/ai.rs:319
+msgid "The original conversation is no longer available."
+msgstr "La conversación original ya no está disponible."
+
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "No se ha podido pegar la imagen"
@@ -7758,6 +7866,14 @@ msgstr ""
 msgid "Description"
 msgstr "Descripción"
 
+#: app/src/ui/composer/editor.rs:756
+msgid "The signature has changed. Select the text you want AI to edit."
+msgstr "La firma ha cambiado. Selecciona el texto que quieres que edite la IA."
+
+#: app/src/ui/composer/editor.rs:767
+msgid "Select text without inline images to edit with AI."
+msgstr "Selecciona texto sin imágenes insertadas para editarlo con IA."
+
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
 msgstr "{file}, vista previa"
@@ -7774,413 +7890,413 @@ msgstr "No se ha podido abrir {file}: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:154
+#: app/src/ui/composer/mod.rs:156
 msgid "Attach Files…"
 msgstr "Adjuntar archivos…"
 
-#: app/src/ui/composer/mod.rs:157 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "Plantillas"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1140
 msgid "Preview"
 msgstr "Vista previa"
 
-#: app/src/ui/composer/mod.rs:162
+#: app/src/ui/composer/mod.rs:164
 msgid "Sign"
 msgstr "Firmar"
 
-#: app/src/ui/composer/mod.rs:163
+#: app/src/ui/composer/mod.rs:165
 msgid "Encrypt"
 msgstr "Cifrar"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:173
 msgid "Request Read Receipt"
 msgstr "Solicitar confirmación de lectura"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2063
+#: app/src/ui/composer/mod.rs:437 app/src/ui/conversation.rs:2063
 msgid "Choose a Time…"
 msgstr "Elegir una hora…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2190
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2196
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "Enviar más tarde"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1723
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1729
 msgid "Send (Ctrl+Enter)"
 msgstr "Enviar (Ctrl+Intro)"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:454
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Adjuntar archivos (Ctrl+Mayús+A)"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:461
 msgid "Save as Template…"
 msgstr "Guardar como plantilla…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:478
 msgid "Add a recipient this computer can encrypt to."
 msgstr "Añade un destinatario para el que este equipo pueda cifrar."
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:523
 msgid "Recipients"
 msgstr "Destinatarios"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:524
 msgid "Carbon copy"
 msgstr "Copia"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:525
 msgid "Blind carbon copy"
 msgstr "Copia oculta"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:544
 msgid "Cc/Bcc"
 msgstr "Cc/Cco"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:545 app/src/ui/composer/mod.rs:1319
 msgid "Show Cc and Bcc"
 msgstr "Mostrar Cc y Cco"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:559
 msgid "+suffix or .suffix"
 msgstr "+sufijo o .sufijo"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:562
 msgid "Address Suffix"
 msgstr "Sufijo de la dirección"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:574 app/src/ui/composer/mod.rs:579
 msgid "New Masked Address"
 msgstr "Nueva dirección enmascarada"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:596
 msgid "Masked"
 msgstr "Enmascarada"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:624 app/src/ui/composer/mod.rs:625
 #: app/src/ui/rules.rs:463 app/src/ui/rules.rs:492
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "De"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:464
+#: app/src/ui/composer/mod.rs:630 app/src/ui/rules.rs:464
 msgid "To"
 msgstr "Para"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:634
 msgid "Cc"
 msgstr "Cc"
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:636
 msgid "Bcc"
 msgstr "Cco"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/templates.rs:193
+#: app/src/ui/composer/mod.rs:646 app/src/ui/templates.rs:193
 #: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "Asunto"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:685 app/src/ui/composer/mod.rs:689
 msgid "Show trimmed content"
 msgstr "Mostrar el contenido recortado"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:710
 msgid "Formatting"
 msgstr "Formato"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1482
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1488
 msgid "Forwarded Message"
 msgstr "Mensaje reenviado"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1317
 msgid "Hide Cc and Bcc"
 msgstr "Ocultar Cc y Cco"
 
-#: app/src/ui/composer/mod.rs:1400
+#: app/src/ui/composer/mod.rs:1406
 msgid "Remove Quoted Text"
 msgstr "Quitar el texto citado"
 
-#: app/src/ui/composer/mod.rs:1401
+#: app/src/ui/composer/mod.rs:1407
 msgid "Do Not Forward the Original"
 msgstr "No reenviar el original"
 
-#: app/src/ui/composer/mod.rs:1511
+#: app/src/ui/composer/mod.rs:1517
 msgid "Quoted text removed"
 msgstr "Texto citado quitado"
 
-#: app/src/ui/composer/mod.rs:1512
+#: app/src/ui/composer/mod.rs:1518
 msgid "Forwarded message removed"
 msgstr "Mensaje reenviado quitado"
 
-#: app/src/ui/composer/mod.rs:1617
+#: app/src/ui/composer/mod.rs:1623
 msgid "Sending from {address}"
 msgstr "Se enviará desde {address}"
 
-#: app/src/ui/composer/mod.rs:1623
+#: app/src/ui/composer/mod.rs:1629
 msgid "Could not make a masked address: {reason}"
 msgstr "No se pudo crear una dirección enmascarada: {reason}"
 
-#: app/src/ui/composer/mod.rs:1687
+#: app/src/ui/composer/mod.rs:1693
 msgid "Scheduled to send {when}"
 msgstr "Programado para enviarse {when}"
 
-#: app/src/ui/composer/mod.rs:1711 app/src/ui/composer/mod.rs:2212
+#: app/src/ui/composer/mod.rs:1717 app/src/ui/composer/mod.rs:2218
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Elige un remitente e introduce un sufijo de dirección permitido."
 
-#: app/src/ui/composer/mod.rs:1886 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1892 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Cancelar envío"
 
-#: app/src/ui/composer/mod.rs:2085 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2091 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Enviando…"
 
-#: app/src/ui/composer/mod.rs:2137
+#: app/src/ui/composer/mod.rs:2143
 msgid "Attachment Missing?"
 msgstr "¿Falta un adjunto?"
 
-#: app/src/ui/composer/mod.rs:2139
+#: app/src/ui/composer/mod.rs:2145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "El mensaje dice «{sentence}» y no lleva ningún archivo."
 
-#: app/src/ui/composer/mod.rs:2144
+#: app/src/ui/composer/mod.rs:2150
 msgid "Add Attachment"
 msgstr "Añadir adjunto"
 
-#: app/src/ui/composer/mod.rs:2145
+#: app/src/ui/composer/mod.rs:2151
 msgid "Send Anyway"
 msgstr "Enviar de todos modos"
 
-#: app/src/ui/composer/mod.rs:2167
+#: app/src/ui/composer/mod.rs:2173
 msgid "Send Without Encryption?"
 msgstr "¿Enviar sin cifrar?"
 
-#: app/src/ui/composer/mod.rs:2169
+#: app/src/ui/composer/mod.rs:2175
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Este mensaje iba a salir cifrado y no puede. {reason}"
 
-#: app/src/ui/composer/mod.rs:2175
+#: app/src/ui/composer/mod.rs:2181
 msgid "Send Readable"
 msgstr "Enviar legible"
 
-#: app/src/ui/composer/mod.rs:2191
+#: app/src/ui/composer/mod.rs:2197
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail lo envía a esta hora mientras se esté ejecutando, incluso en la "
 "bandeja del sistema."
 
-#: app/src/ui/composer/mod.rs:2192
+#: app/src/ui/composer/mod.rs:2198
 msgid "Schedule"
 msgstr "Programar"
 
-#: app/src/ui/composer/mod.rs:2296
+#: app/src/ui/composer/mod.rs:2302
 msgid "Draft saved, encrypted to your own key"
 msgstr "Borrador guardado, cifrado con tu propia clave"
 
-#: app/src/ui/composer/mod.rs:2298
+#: app/src/ui/composer/mod.rs:2304
 msgid "Draft saved"
 msgstr "Borrador guardado"
 
-#: app/src/ui/composer/mod.rs:2392
+#: app/src/ui/composer/mod.rs:2398
 msgid "Save as Draft?"
 msgstr "¿Guardar como borrador?"
 
-#: app/src/ui/composer/mod.rs:2396 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2402 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Descartar"
 
-#: app/src/ui/composer/mod.rs:2398
+#: app/src/ui/composer/mod.rs:2404
 msgid "Save Draft"
 msgstr "Guardar borrador"
 
-#: app/src/ui/composer/mod.rs:2440
+#: app/src/ui/composer/mod.rs:2446
 msgid "Attach Files"
 msgstr "Adjuntar archivos"
 
-#: app/src/ui/composer/mod.rs:2479
+#: app/src/ui/composer/mod.rs:2485
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2484
+#: app/src/ui/composer/mod.rs:2490
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} adjunto"
 msgstr[1] "{count} adjuntos"
 
-#: app/src/ui/composer/mod.rs:2525
+#: app/src/ui/composer/mod.rs:2531
 msgid "Open {file}"
 msgstr "Abrir {file}"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2584
 msgid "Bold (Ctrl+B)"
 msgstr "Negrita (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2579
+#: app/src/ui/composer/mod.rs:2585
 msgid "Italic (Ctrl+I)"
 msgstr "Cursiva (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2582
+#: app/src/ui/composer/mod.rs:2588
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Tachado (Ctrl+Mayús+X)"
 
-#: app/src/ui/composer/mod.rs:2585
+#: app/src/ui/composer/mod.rs:2591
 msgid "Code (Ctrl+E)"
 msgstr "Código (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2622
+#: app/src/ui/composer/mod.rs:2628
 msgid "Link (Ctrl+K)"
 msgstr "Enlace (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2632
+#: app/src/ui/composer/mod.rs:2638
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Lista con viñetas (Ctrl+Mayús+8)"
 
-#: app/src/ui/composer/mod.rs:2637
+#: app/src/ui/composer/mod.rs:2643
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Lista numerada (Ctrl+Mayús+7)"
 
-#: app/src/ui/composer/mod.rs:2642
+#: app/src/ui/composer/mod.rs:2648
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Cita (Ctrl+Mayús+9)"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2668
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Insertar imagen (Ctrl+Mayús+P)"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2678
 msgid "Paragraph"
 msgstr "Párrafo"
 
-#: app/src/ui/composer/mod.rs:2673
+#: app/src/ui/composer/mod.rs:2679
 msgid "Heading 1"
 msgstr "Título 1"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2680
 msgid "Heading 2"
 msgstr "Título 2"
 
-#: app/src/ui/composer/mod.rs:2675
+#: app/src/ui/composer/mod.rs:2681
 msgid "Heading 3"
 msgstr "Título 3"
 
-#: app/src/ui/composer/mod.rs:2676
+#: app/src/ui/composer/mod.rs:2682
 msgid "Code Block"
 msgstr "Bloque de código"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Turn Markdown into Formatting"
 msgstr "Convertir Markdown en formato"
 
-#: app/src/ui/composer/mod.rs:2694
+#: app/src/ui/composer/mod.rs:2700
 msgid "Clear Formatting"
 msgstr "Quitar formato"
 
-#: app/src/ui/composer/mod.rs:2700
+#: app/src/ui/composer/mod.rs:2706
 msgid "Write in Markdown"
 msgstr "Escribir en Markdown"
 
-#: app/src/ui/composer/mod.rs:2707 app/src/ui/composer/mod.rs:2711
+#: app/src/ui/composer/mod.rs:2713 app/src/ui/composer/mod.rs:2717
 msgid "More Formatting"
 msgstr "Más formato"
 
-#: app/src/ui/composer/mod.rs:2755
+#: app/src/ui/composer/mod.rs:2761
 msgid "Add a Link"
 msgstr "Añadir un enlace"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2767
 msgid "Text"
 msgstr "Texto"
 
-#: app/src/ui/composer/mod.rs:2773
+#: app/src/ui/composer/mod.rs:2779
 msgid "Add Link"
 msgstr "Añadir enlace"
 
-#: app/src/ui/composer/mod.rs:2809
+#: app/src/ui/composer/mod.rs:2815
 msgid "Markdown formatted"
 msgstr "Markdown con formato aplicado"
 
-#: app/src/ui/composer/mod.rs:2928
+#: app/src/ui/composer/mod.rs:2934
 msgid "Pasted as rich text"
 msgstr "Pegado como texto enriquecido"
 
-#: app/src/ui/composer/mod.rs:2929
+#: app/src/ui/composer/mod.rs:2935
 msgid "Paste as Plain Text"
 msgstr "Pegar como texto sin formato"
 
-#: app/src/ui/composer/mod.rs:2963
+#: app/src/ui/composer/mod.rs:2969
 msgid "Editing as Markdown"
 msgstr "Editando como Markdown"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3005
 msgid "Images"
 msgstr "Imágenes"
 
-#: app/src/ui/composer/mod.rs:3004
+#: app/src/ui/composer/mod.rs:3010
 msgid "Insert Image"
 msgstr "Insertar imagen"
 
-#: app/src/ui/composer/mod.rs:3051
+#: app/src/ui/composer/mod.rs:3057
 msgid "Could not read the file: {reason}"
 msgstr "No se ha podido leer el archivo: {reason}"
 
-#: app/src/ui/composer/mod.rs:3125
+#: app/src/ui/composer/mod.rs:3131
 msgid "No Templates Yet"
 msgstr "Todavía no hay plantillas"
 
-#: app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3181
 msgid "Save as Template"
 msgstr "Guardar como plantilla"
 
-#: app/src/ui/composer/mod.rs:3177
+#: app/src/ui/composer/mod.rs:3183
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Los marcadores como {{first_name}} se rellenan cada vez que la usas."
 
-#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3211 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Ponle un nombre a la plantilla"
 
-#: app/src/ui/composer/mod.rs:3213
+#: app/src/ui/composer/mod.rs:3219
 msgid "Template saved"
 msgstr "Plantilla guardada"
 
-#: app/src/ui/composer/mod.rs:3216
+#: app/src/ui/composer/mod.rs:3222
 msgid "Template not saved: {reason}"
 msgstr "Plantilla no guardada: {reason}"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3345
 msgid "This looks like Markdown"
 msgstr "Esto parece Markdown"
 
-#: app/src/ui/composer/mod.rs:3345
+#: app/src/ui/composer/mod.rs:3351
 msgid "Format"
 msgstr "Dar formato"
 
-#: app/src/ui/composer/mod.rs:3346
+#: app/src/ui/composer/mod.rs:3352
 msgid "Turn the Markdown into rich text"
 msgstr "Convertir el Markdown en texto enriquecido"
 
-#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3358 app/src/ui/composer/mod.rs:3362
 msgid "Dismiss"
 msgstr "Descartar"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3445
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "El borrador se guarda en este equipo, así que puedes terminarlo más tarde "
 "aquí."
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3449
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "El borrador se guarda en {provider}, así que puedes terminarlo más tarde en "
 "cualquier dispositivo."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3453
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""

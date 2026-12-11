@@ -81,6 +81,20 @@ seconds, so twenty of them can take minutes. Each list comes back as
 done, sent but unconfirmed, failed, opened in your browser for you to
 finish, or declined.
 
+## Reading long conversations
+
+The assistant can page through `read_conversation` with `message_offset`, request
+headers alone, select a `message_id`, and continue message or attachment text
+with `offset`. Each page holds up to 20 messages, with 8,000 Unicode characters
+per body. Text, HTML and PDF attachments can be read in parts, up to 25 MB per
+file. Each result names the next offset or null when it ends. PDF extraction
+requires `pdftotext`; it does not perform OCR.
+
+The API chat history retains about 240,000 serialized bytes before removing
+older whole turns. This is a history budget, not the model's token limit. The
+current turn can exceed that budget. Provider limits and Model Requests per
+Answer still apply, so a long task may need follow-up questions.
+
 ## Summarize and Explain
 
 The Summarize and Explain buttons above a conversation start a fresh chat
@@ -99,6 +113,31 @@ Under Preferences > AI > Safety, Allow Tools in Summaries and Explanations
 lets new analysis chats use the ordinary assistant tools. This is off by
 default. Turning it on allows those chats to read other mail, take actions,
 and contact external services, subject to their usual approval rules.
+
+## Writing in the composer
+
+The **Write with AI** button in a composer offers Write a Message, Improve
+Writing, Correct Spelling and Grammar, Translate, and, for replies, Suggest a
+Reply. Edit the instructions to specify a language, tone or the points to cover.
+Translate uses the Translation model; other writing actions use the Assistant model.
+The dialog shows where the words will go before you press Generate Suggestion.
+
+The suggestion appears in an editable preview. Apply to Draft replaces the
+selection, or the body above the recognized signature and unfolded history.
+The replacement is plain text; formatting in that part is replaced. Select text
+without inline images to edit a body that contains them. Undo restores the prior
+text and formatting. If the signature was changed or removed, select the words
+to edit explicitly. Recipients, subject, attached files and folded quoted history stay as they
+were. A changed or closed draft cannot receive a late suggestion. Stop or closing
+the dialog cancels the request, and nothing sends mail.
+
+Only Suggest a Reply lets the model read the original account's conversation and its
+text, HTML and PDF attachments through read-only tools. If that conversation is unavailable,
+the dialog reports the error. A reply with only a saved quote uses that quote.
+The other writing actions use only the held draft text and subject, even in a
+reply; they do not fetch or send the conversation, quote or attachments.
+Editing keeps the draft language unless the request asks to translate it.
+No mailbox actions, skills, MCP servers or web tools are available in the composer.
 
 ## Writing and drafts
 

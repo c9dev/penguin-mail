@@ -7,15 +7,20 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
 
 ### Improved
 
+- The assistant can read long conversations and text or PDF attachments in parts.
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
 - Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
 
 ### Fixed
 
+- Translating a draft uses the Translation model, and reply suggestions load messages only when needed.
+
+- Asking the assistant to read a PDF no longer crashes the app.
 - Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
 - On a Mac, files dragged from Finder onto a message attach to it.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
