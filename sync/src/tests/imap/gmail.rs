@@ -3,6 +3,7 @@
 //! that moves between All Mail and Trash keeps its id.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use mailrs_domain::Target;
 
@@ -370,6 +371,62 @@ async fn star_and_read_set_flags_in_all_mail() {
         flags.contains("\\Flagged") && flags.contains("\\Seen"),
         "{flags:?}"
     );
+}
+
+#[tokio::test]
+async fn marking_read_reaches_gmail_while_its_change_feed_is_waiting() {
+    let (h, id, thread) = one_inbox_message().await;
+    read_during_search(&h, id, &thread, h.sync.incremental()).await;
+}
+
+#[tokio::test]
+async fn marking_read_reaches_gmail_while_the_open_conversation_refreshes() {
+    let (h, id, thread) = one_inbox_message().await;
+    let (account, named) = (h.account_id, thread.clone());
+    h.db.write(move |c| {
+        c.execute(
+            "UPDATE threads SET whole = 0 WHERE account_id = ?1 AND id = ?2",
+            rusqlite::params![account, named],
+        )?;
+        Ok(())
+    })
+    .await
+    .unwrap();
+    read_during_search(&h, id, &thread, h.sync.ensure_thread(&thread)).await;
+}
+
+async fn read_during_search(
+    h: &ImapHarness,
+    id: u64,
+    thread: &str,
+    refresh: impl Future<Output = Result<(), crate::SyncError>>,
+) {
+    assert!(h.stored(&hex(id)).await.unwrap().is_unread());
+    let hold = h.imap.hold_next_search();
+    let read = async {
+        tokio::time::timeout(Duration::from_secs(2), hold.reached())
+            .await
+            .expect("the refresh did not reach the server");
+        let result = tokio::time::timeout(
+            Duration::from_secs(1),
+            h.sync.triage_thread(thread, &TriageAction::MarkRead),
+        )
+        .await;
+        hold.release();
+        result
+            .expect("read waited for the background scan")
+            .unwrap();
+        assert!(!h.stored(&hex(id)).await.unwrap().is_unread());
+        assert!(h.imap.with(|s| {
+            let (mailbox, uid, _) = s.find_msgid(id).unwrap();
+            s.mailbox_mut(&mailbox).messages[&uid]
+                .flags
+                .contains("\\Seen")
+        }));
+    };
+    let (refreshed, ()) = tokio::join!(refresh, read);
+    refreshed.unwrap();
+    assert!(!h.stored(&hex(id)).await.unwrap().is_unread());
 }
 
 #[tokio::test]

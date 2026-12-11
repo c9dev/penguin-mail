@@ -2514,6 +2514,16 @@ impl MainWindow {
         // The rows leave and the toast shows now; the server may take a
         // while, behind a sync pass or a slow connection.
         let asked = targets.len();
+        let reading =
+            if history == History::Skip && action == MailAction::Triage(TriageAction::MarkRead) {
+                targets
+                    .iter()
+                    .cloned()
+                    .map(|target| self.list.begin_read(target))
+                    .collect()
+            } else {
+                Vec::new()
+            };
         let leaving = aftermath::leaves(&action, &self.shown()).then(|| {
             self.list
                 .retain(|row| !targets.iter().any(|target| aftermath::covers(target, row)));
@@ -2527,6 +2537,10 @@ impl MainWindow {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             let outcome = this.core.act(targets, action.clone(), history, from).await;
+            for mark in reading {
+                this.list
+                    .end_read(&mark, outcome.done.contains(&mark.target));
+            }
             if let Some(leaving) = leaving {
                 this.in_flight.arrived(leaving);
             }

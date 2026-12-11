@@ -9,12 +9,24 @@
 use mailrs_domain::Location;
 use mailrs_imap::UidSet;
 
-use super::{Imap, ImapApi, Submit};
+use super::{GmailImap, Imap, ImapApi, Submit};
 use crate::BackendError;
 use crate::services::imap::keywords::is_deleted;
 use crate::services::imap::state::{ImapState, Kept};
 use crate::services::imap::window::{window_keys, windows};
 use crate::services::{Changes, RemoteChange, SyncState};
+
+impl<I: ImapApi, S: Submit> GmailImap<I, S> {
+    /// Updates the adapter's location cache once sync accepts a scan.
+    pub(crate) fn remember_locations(&self, changes: &[RemoteChange]) {
+        let mut known = self.0.known();
+        for change in changes {
+            if let RemoteChange::Located { id, at } = change {
+                known.places.put(id.clone(), at.clone());
+            }
+        }
+    }
+}
 
 impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// With no state, where the three mailboxes stand now. With one, what
@@ -79,7 +91,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         let mut uids = Vec::new();
         self.search_windows(mailbox, (1, top), &keys, |found| uids.extend(found))
             .await?;
-        for flags in self.gm_pair(mailbox, selected.uidvalidity, &uids).await? {
+        for flags in self.gm_observe_pairs(mailbox, &uids).await? {
             if let Some(meta) = flags.gmail {
                 changes.push(RemoteChange::Located {
                     id: meta.id(),
@@ -102,7 +114,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         uids: &[u32],
         changes: &mut Vec<RemoteChange>,
     ) -> Result<(), BackendError> {
-        for flags in self.gm_pair(mailbox, uidvalidity, uids).await? {
+        for flags in self.gm_observe_pairs(mailbox, uids).await? {
             if let Some(meta) = flags.gmail {
                 changes.push(RemoteChange::Located {
                     id: meta.id(),

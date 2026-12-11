@@ -111,13 +111,19 @@ impl AccountSync {
     async fn fetch_thread(&self, thread_id: &str, last: bool) -> Result<Written, SyncError> {
         // An answer read while a write is on its way would put the mail
         // back where the write took it from.
-        let _moves = self.mail.hold_moves().await;
         let account_id = self.account_id;
         let local = self.local_threads();
-        let mut answer = match local {
-            true => self.fetch_stored_thread(thread_id).await?,
-            false => self.fetch_whole(vec![thread_id.to_string()]).await?,
-        };
+        let (_moves, answer) = self
+            .mail
+            .read_before_moves(|| async {
+                if local {
+                    self.fetch_stored_thread(thread_id).await
+                } else {
+                    self.fetch_whole(vec![thread_id.to_string()]).await
+                }
+            })
+            .await;
+        let mut answer = answer?;
         let found = answer.whole.pop();
         let thread = thread_id.to_string();
         self.db

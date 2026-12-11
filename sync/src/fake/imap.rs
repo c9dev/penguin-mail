@@ -84,6 +84,7 @@ pub struct ImapState {
     pub hold_move: Option<Arc<Hold>>,
     /// One STATUS call waits until the test releases it.
     pub hold_unread: Option<Arc<Hold>>,
+    pub hold_search: Option<Arc<Hold>>,
     /// The next STORE waits here before it changes any flag, as a server
     /// that has not taken the write yet.
     pub hold_store: Option<Arc<Hold>>,
@@ -297,6 +298,7 @@ impl FakeImap {
                 overflow_idle: false,
                 hold_move: None,
                 hold_unread: None,
+                hold_search: None,
                 hold_store: None,
                 quota: Vec::new(),
                 omit_uidnext: false,
@@ -611,6 +613,13 @@ impl FakeImap {
     pub fn hold_next_unread(&self) -> Arc<Hold> {
         let hold = Arc::new(Hold::default());
         self.with(|s| s.hold_unread = Some(Arc::clone(&hold)));
+        hold
+    }
+
+    /// Holds the next SEARCH after taking its snapshot.
+    pub fn hold_next_search(&self) -> Arc<Hold> {
+        let hold = Arc::new(Hold::default());
+        self.with(|s| s.hold_search = Some(Arc::clone(&hold)));
         hold
     }
 
@@ -1051,7 +1060,7 @@ impl ImapApi for FakeImap {
     async fn search(&self, mailbox: &str, keys: &str) -> Result<Vec<u32>, ImapError> {
         check_name(mailbox)?;
         check_search(keys)?;
-        self.call(format!("search {mailbox} {keys}"), |s| {
+        let found = self.call(format!("search {mailbox} {keys}"), |s| {
             let m = s.selectable(mailbox)?;
             let query = search::parse(keys)?;
             // `*` in a UID set is the highest UID the mailbox holds.
@@ -1064,7 +1073,12 @@ impl ImapApi for FakeImap {
                 .collect();
             s.answered += found.len() as u64;
             within_answers(found)
-        })
+        });
+        let hold = self.with(|s| s.hold_search.take());
+        if let Some(hold) = hold {
+            hold.wait().await;
+        }
+        found
     }
 
     async fn headers(&self, mailbox: &str, uids: &UidSet) -> Result<Vec<Fetched>, ImapError> {

@@ -14,6 +14,7 @@
 //! here.
 
 use std::collections::HashMap;
+use std::future::Future;
 use std::ops::RangeInclusive;
 use std::sync::Arc;
 use std::time::Duration;
@@ -48,13 +49,13 @@ pub(crate) struct StoreMail {
     /// would put the mail back where the write took it from, and on a
     /// folder server read a moved message's old place as expunged and
     /// delete it.
-    moving: Arc<Mutex<()>>,
+    moving: Arc<Mutex<u64>>,
 }
 
 /// The move lock, held: what a write and a sync pass do while holding it.
 pub(crate) struct Moves<'a> {
     mail: &'a StoreMail,
-    _held: MutexGuard<'a, ()>,
+    _held: MutexGuard<'a, u64>,
 }
 
 /// A tentative first load. Its lock and rollback live through a queued
@@ -62,7 +63,7 @@ pub(crate) struct Moves<'a> {
 pub(crate) struct Following {
     mail: AnyMail,
     mailbox: Option<String>,
-    _moving: OwnedMutexGuard<()>,
+    _moving: OwnedMutexGuard<u64>,
 }
 
 impl Following {
@@ -117,7 +118,7 @@ impl StoreMail {
             db,
             account_id,
             renames,
-            moving: Arc::new(Mutex::new(())),
+            moving: Arc::new(Mutex::new(0)),
         }
     }
 
@@ -140,10 +141,52 @@ impl StoreMail {
     /// mail back where it was, on any server. On IMAP a move also renames
     /// the message, which a pass must not read halfway.
     pub(crate) async fn hold_moves(&self) -> Moves<'_> {
+        let mut held = self.moving.lock().await;
+        *held = held.wrapping_add(1);
         Moves {
             mail: self,
-            _held: self.moving.lock().await,
+            _held: held,
         }
+    }
+
+    /// Gmail's read-only IMAP scans may visit thousands of messages.
+    /// Let foreground writes through while a scan is on the wire. If
+    /// another holder got in, discard the answer so it cannot overwrite
+    /// a newer read flag or mailbox location. Fall back to a locked read
+    /// if the account stays busy, so the change feed still makes progress.
+    pub(crate) async fn read_before_moves<T, F>(&self, read: impl Fn() -> F) -> (Moves<'_>, T)
+    where
+        F: Future<Output = T>,
+    {
+        if !matches!(self.untranslated(), AnyMail::GmailImap(_)) {
+            let held = self.hold_moves().await;
+            return (held, read().await);
+        }
+        let mut held = self.moving.lock().await;
+        for _ in 0..2 {
+            let generation = *held;
+            drop(held);
+            let answer = read().await;
+            held = self.moving.lock().await;
+            if *held == generation {
+                *held = held.wrapping_add(1);
+                return (
+                    Moves {
+                        mail: self,
+                        _held: held,
+                    },
+                    answer,
+                );
+            }
+        }
+        *held = held.wrapping_add(1);
+        (
+            Moves {
+                mail: self,
+                _held: held,
+            },
+            read().await,
+        )
     }
 
     /// The server's name for each of `ids`, in the same order: what a
@@ -502,7 +545,8 @@ impl StoreMail {
     }
 
     pub(crate) async fn follow(&self, mailbox: &str) -> Option<Following> {
-        let moving = Arc::clone(&self.moving).lock_owned().await;
+        let mut moving = Arc::clone(&self.moving).lock_owned().await;
+        *moving = moving.wrapping_add(1);
         self.mail.follow(mailbox).then(|| Following {
             mail: self.mail.clone(),
             mailbox: Some(mailbox.to_string()),
@@ -660,13 +704,17 @@ impl Moves<'_> {
         }
     }
 
-    /// Every change since `since` under store ids, as
-    /// [`MailBackend::changes`] answers them. A change that names a stale
+    /// Translates a change feed answer to store ids. A change that names a stale
     /// name drops out: it tells of the place a message left, and the feed
     /// reports its new place on its own. So does a keyword change the
     /// store already reflects.
-    pub(crate) async fn changes(&self, since: &SyncState) -> Result<crate::Changes, SyncError> {
-        let mut found = self.mail.mail.changes(Some(since)).await?;
+    pub(crate) async fn translate_changes(
+        &self,
+        mut found: crate::Changes,
+    ) -> Result<crate::Changes, SyncError> {
+        if let AnyMail::GmailImap(mail) = &self.mail.mail {
+            mail.remember_locations(&found.changes);
+        }
         if self.mail.renames {
             let names = found
                 .changes
@@ -888,6 +936,34 @@ fn renamed(found: Found, resolved: &HashMap<String, Resolved>) -> Found {
 
 #[cfg(test)]
 mod tests {
+    #[tokio::test]
+    async fn an_accepted_gmail_scan_updates_a_cached_location() {
+        use crate::services::MailBackend;
+        use crate::tests::gmail_imap_harness_on;
+
+        let imap = crate::fake::FakeImap::gmail();
+        let id = imap.deliver_gmail(
+            &["\\Inbox"],
+            b"Message-ID: <cached@example.com>\r\nSubject: Cached\r\n\r\nBody".to_vec(),
+            crate::now_millis(),
+        );
+        let h = gmail_imap_harness_on(imap).await;
+        h.bootstrap().await;
+        h.sync.incremental().await.unwrap();
+        let mail = h.sync.mail.untranslated();
+        let names = [format!("{id:x}")];
+        let before = mail.fetch_raw(&names).await.unwrap();
+        assert_eq!(before.len(), 1);
+
+        h.imap.remote_trash(id);
+        h.sync.incremental().await.unwrap();
+
+        assert_eq!(
+            mail.fetch_raw(&names).await.unwrap()[0].bytes,
+            before[0].bytes
+        );
+    }
+
     #[tokio::test]
     async fn a_queued_first_load_keeps_polling_out_after_cancellation() {
         use crate::tests::imap_harness;
