@@ -85,6 +85,7 @@ mod read_folder;
 mod reminders;
 mod reveal;
 mod room;
+mod rule_from;
 mod save_contacts;
 mod scheduled;
 mod searching;

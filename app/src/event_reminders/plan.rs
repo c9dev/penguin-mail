@@ -255,6 +255,7 @@ mod tests {
             hidden: false,
             reminders,
             all_day_reminders: None,
+            ..Default::default()
         }
     }
 

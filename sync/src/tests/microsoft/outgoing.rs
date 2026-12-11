@@ -39,6 +39,36 @@ async fn saving_a_draft_twice_leaves_one() {
 }
 
 #[tokio::test]
+async fn a_replaced_draft_leaves_the_store_with_the_save() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let first = h.sync.save_draft(RAW.to_vec(), None, None).await.unwrap();
+    // Put the first copy in the store, as a look at Drafts would.
+    let mut copy = crate::fake::meta(&first.message_id, "t1", now_millis(), &[]);
+    copy.account_id = h.account_id;
+    let (account_id, upsert) = (
+        h.account_id,
+        mailrs_store::messages::Change::Upsert {
+            meta: Box::new(copy),
+            generation: 1,
+        },
+    );
+    h.db.write(move |c| mailrs_store::messages::apply(c, account_id, &[upsert]).map(drop))
+        .await
+        .unwrap();
+    assert!(h.stored(&first.draft_id).await);
+
+    let second = h
+        .sync
+        .save_draft(RAW.to_vec(), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+
+    assert_ne!(first.draft_id, second.draft_id);
+    assert!(!h.stored(&first.draft_id).await);
+}
+
+#[tokio::test]
 async fn sending_a_draft_moves_it_to_sent() {
     let h = outlook().await;
     h.bootstrap_all().await;

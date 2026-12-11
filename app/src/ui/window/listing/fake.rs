@@ -24,6 +24,7 @@ use crate::ui::window::on_screen::{Redraw, Revealed};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Call {
     List,
+    CachedPage,
     StoredSearch,
     ServerSearch,
     Changed,
@@ -49,6 +50,7 @@ type During = Box<dyn FnOnce(&Rc<ListingRun>)>;
 pub struct Shown {
     /// What the store lists for a stored mailbox, newest first.
     pub store: Vec<ThreadSummary>,
+    pub cached: Vec<ThreadSummary>,
     pub answers: VecDeque<anyhow::Result<Listing>>,
     pub remote_labels: bool,
     /// The rows of the threads that left the folder on screen.
@@ -343,6 +345,22 @@ impl Lists for Fake {
             _ => self.with(|s| page_after(&s.store, &held)),
         };
         self.answer(Call::List, Ok(listing))
+    }
+
+    fn cached_page(
+        &self,
+        _mailbox: Mailbox,
+        _scope: Scope,
+        _view: View,
+    ) -> Answer<'_, anyhow::Result<Listing>> {
+        let rows = self.with(|s| s.cached.clone());
+        self.answer(
+            Call::CachedPage,
+            Ok(Listing {
+                rows,
+                ..Listing::default()
+            }),
+        )
     }
 
     fn stored_search(

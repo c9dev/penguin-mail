@@ -4,6 +4,8 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 ## Glossary
 
+**Teams meeting**: a Microsoft calendar event with an online meeting created by Microsoft Graph. On a calendar that supports Teams, the editor shows the switch below the guests. Invitations include a Teams meeting by default, and the organizer can turn it off for each account or new event. The request goes in the queued creation and Graph returns the join link with the event; if Graph refuses it, the event is made without one and the window says so. `Event::teams_request`, `Calendar::supports_teams`. _Avoid_: online meeting, Teams link.
+
 **Smart unread count**: a smart mailbox's optional count of unread messages, not conversations. Local mode counts downloaded messages once across overlapping folders, so mail outside the sync window can be missing. Server mode asks each matching account in the background and shows a count only when all have answered. Gmail, IMAP, Gmail over IMAP and JMAP support it for conditions their servers can express; unsupported searches and offline accounts show an unavailable count. Answers expire after a minute or a local mail change. Hidden is the default. `smart::UnreadCount`, `mailbox::smart_counts`.
 
 **Delivery address**: an address from Delivered-To, X-Original-To or a Received for clause, kept with body provenance. It can explain delivery through a mailing list or blind copy when To/Cc omit the reader. Reply selection uses only a configured sender, an enabled suffix or a known masked address; headers never authorize a new sending identity. `mailrs_mime::delivery`.
@@ -565,3 +567,5 @@ Mailbox placements report their committed old-to-new IDs and sibling order throu
 **Sender logo**: the picture a sender's domain publishes in its BIMI DNS record, shown on the avatar when the person has no contact photo. A message earns it only when DMARC passed on the account's own server (`messages.security`). One lookup per registrable domain, never per message, kept as a small PNG for a week (a miss for a day) in the cache folder. `logos::Logos`, `logos::fetch`. _Avoid_: BIMI image, brand icon.
 
 **Reading page**: a portion of a conversation or attachment returned to the assistant, with a next offset or null at the end. Message offsets count messages; text offsets count Unicode characters. `assistant::reading::page`, `assistant::run::Tools::read_thread`.
+
+**Sender domain rule**: a rule matching the domain part of the sender's email address, with an option to include subdomains. `allegro.cz` with subdomains includes `lists.allegro.cz`, but not `notallegro.cz` or `allegro.cz.example.org`. Sieve and local rules support it; Gmail and Outlook do not expose this condition. `mailrs_domain::SenderDomain`, `FilterCriteria::sender_domain`.

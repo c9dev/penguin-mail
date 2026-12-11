@@ -51,6 +51,9 @@ pub(crate) struct Conn<S: Stream> {
     /// `selected` names that mailbox: a server may not change it while the
     /// mailbox stays selected (RFC 3501 section 2.3.1.1).
     uidvalidity: u32,
+    /// Whether the selected mailbox keeps mod-sequences. Dovecot refuses
+    /// `FETCH MODSEQ` on a mailbox SELECT reported as `NOMODSEQ`.
+    modseqs: bool,
     /// When a command last went out, to tell a connection a router may
     /// have dropped in silence.
     last_used: Instant,
@@ -200,6 +203,7 @@ impl<S: Stream> Conn<S> {
             capabilities: Capabilities::default(),
             selected: None,
             uidvalidity: 0,
+            modseqs: false,
             last_used: Instant::now(),
             handed_back: false,
         };
@@ -366,6 +370,7 @@ impl<S: Stream> Conn<S> {
         };
         self.selected = Some(mailbox.to_string());
         self.uidvalidity = selected.uidvalidity;
+        self.modseqs = selected.highestmodseq.is_some();
         self.handed_back = false;
         Ok(selected)
     }
@@ -435,7 +440,7 @@ impl<S: Stream> Conn<S> {
             return Ok(Vec::new());
         }
         self.ensure_selected(mailbox).await?;
-        let modseq = match self.capabilities.condstore {
+        let modseq = match self.capabilities.condstore && self.modseqs {
             true => " MODSEQ",
             false => "",
         };
@@ -468,9 +473,20 @@ impl<S: Stream> Conn<S> {
             .map(|(bytes, after)| (bytes.as_slice(), after.clone()))
             .collect();
         let mut reader = SearchReader::default();
-        self.exec_with_literals(&head, &literals, Doing::Mailbox(mailbox), &mut reader)
-            .await?;
-        Ok(reader.finish())
+        match self
+            .exec_with_literals(&head, &literals, Doing::Mailbox(mailbox), &mut reader)
+            .await
+        {
+            // Proton Bridge answers a search of an empty mailbox this way.
+            // Only this text counts: any other NO is a refusal, and a wrong
+            // empty answer makes the store drop mail the server still has.
+            Err(ImapError::Refused(text))
+                if text.to_ascii_lowercase().contains("no such message") =>
+            {
+                Ok(Vec::new())
+            }
+            other => other.map(|()| reader.finish()),
+        }
     }
 
     pub(crate) async fn headers(
@@ -500,7 +516,7 @@ impl<S: Stream> Conn<S> {
             return Ok(Vec::new());
         }
         self.ensure_selected(mailbox).await?;
-        let modseq = match self.capabilities.condstore {
+        let modseq = match self.capabilities.condstore && self.modseqs {
             true => " MODSEQ",
             false => "",
         };
@@ -776,6 +792,7 @@ impl<S: Stream> Conn<S> {
             capabilities,
             selected,
             uidvalidity,
+            modseqs,
             ..
         } = self;
         let mut handle = session.idle();
@@ -828,6 +845,7 @@ impl<S: Stream> Conn<S> {
                 capabilities,
                 selected,
                 uidvalidity,
+                modseqs,
                 last_used: Instant::now(),
                 // The IDLE connection never goes through the pool, and
                 // its view is as fresh as the DONE that ended the IDLE.
@@ -2109,6 +2127,54 @@ mod tests {
         assert!(
             seen(&log).contains(&"UID FETCH 1:* (UID FLAGS MODSEQ) (CHANGEDSINCE 90)".to_string())
         );
+    }
+
+    /// Dovecot 2.4 answers `FETCH MODSEQ` on a `NOMODSEQ` mailbox with a NO.
+    #[tokio::test]
+    async fn fetches_leave_out_modseq_on_a_mailbox_without_mod_sequences() {
+        let log = log();
+        let stream = pipe(
+            GREETING,
+            server(ALL, log.clone(), |command| match command {
+                c if c.starts_with("SELECT") => vec![
+                    "* 3 EXISTS".into(),
+                    "* OK [UIDVALIDITY 7] ok".into(),
+                    "* OK [UIDNEXT 10] ok".into(),
+                    "* OK [NOMODSEQ] No permanent modsequences".into(),
+                    "{tag} OK [READ-WRITE] selected".into(),
+                ],
+                c if c.starts_with("UID FETCH") => vec!["{tag} OK".into()],
+                _ => vec!["{tag} OK".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        conn.flags("INBOX", &one(), None).await.unwrap();
+        conn.headers("INBOX", &one()).await.unwrap();
+        let fetches: Vec<String> = seen(&log)
+            .into_iter()
+            .filter(|c| c.starts_with("UID FETCH"))
+            .collect();
+        assert_eq!(fetches.len(), 2, "{fetches:?}");
+        assert!(fetches.iter().all(|c| !c.contains("MODSEQ")), "{fetches:?}");
+    }
+
+    /// Proton Bridge answers a search of an empty mailbox with a NO.
+    #[tokio::test]
+    async fn a_search_answered_no_such_message_is_an_empty_answer() {
+        let stream = pipe(
+            GREETING,
+            server(ALL, log(), |command| match command {
+                c if c.starts_with("SELECT") => selected(),
+                c if c.contains("UNDELETED") => vec!["{tag} NO no such message".into()],
+                _ => vec!["{tag} NO try again later".into()],
+            }),
+        );
+        let mut conn = Conn::login(stream, false, &ann()).await.unwrap();
+        let found = conn.search("Drafts", "UID 1:41 UNDELETED").await.unwrap();
+        assert!(found.is_empty());
+        // Any other NO stays an error, so a refusal never reads as "empty".
+        let err = conn.search("Drafts", "UID 1:41").await.unwrap_err();
+        assert!(matches!(err, ImapError::Refused(_)), "{err:?}");
     }
 
     #[tokio::test]
