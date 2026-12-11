@@ -219,7 +219,7 @@ impl Composer {
                 let loaded = futures::future::select(
                     Box::pin(async {
                         if needs_correspondence(action) {
-                            c.reply_reader(&draft).await
+                            c.reply_reader(&draft, &ai).await
                         } else {
                             Ok(None)
                         }
@@ -276,7 +276,11 @@ impl Composer {
         dialog.present(Some(&self.window));
     }
 
-    async fn reply_reader(&self, draft: &Draft) -> anyhow::Result<Option<Reader>> {
+    async fn reply_reader(
+        &self,
+        draft: &Draft,
+        ai: &crate::settings::AiSettings,
+    ) -> anyhow::Result<Option<Reader>> {
         let Some(thread) = draft
             .thread_id
             .clone()
@@ -306,7 +310,9 @@ impl Composer {
             let body = self.core.call(async move { s.body(&id).await }).await?;
             loaded.push((meta, Arc::new(body)));
         }
-        Ok(Some(Reader::new(loaded, Some(sync))))
+        Ok(Some(
+            Reader::new(loaded, Some(sync)).with_files(ai.image_attachments, ai.file_attachments),
+        ))
     }
 }
 

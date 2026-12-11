@@ -385,7 +385,7 @@ pub(crate) async fn finish_tool(
     name: &str,
     outcome: &ToolOutcome,
 ) {
-    let ok = matches!(outcome, ToolOutcome::Ok(_));
+    let ok = !matches!(outcome, ToolOutcome::Err(_));
     let output = outcome_text(outcome);
     emit(
         events,
@@ -403,6 +403,7 @@ pub(crate) async fn finish_tool(
 /// What the model reads as the tool's result.
 pub(crate) fn outcome_text(outcome: &ToolOutcome) -> String {
     match outcome {
+        ToolOutcome::File(file) => file.summary(),
         ToolOutcome::Ok(Value::String(text)) => text.clone(),
         ToolOutcome::Ok(value) => value.to_string(),
         ToolOutcome::Err(message) => message.clone(),

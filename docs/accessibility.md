@@ -362,3 +362,6 @@ and Suggested Text fields, Generate Suggestion, Stop and Apply to Draft buttons.
 Suggestions remain editable before applying. Closing the dialog cancels work;
 applying returns focus to the body, where Undo restores the previous text and formatting. Empty previews and changed
 drafts report why Apply could not run.
+
+AI Safety preferences include named switches for Allow Image Attachments and
+Allow Any Attachment, with descriptions of where files go and supported formats.

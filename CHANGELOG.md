@@ -7,6 +7,8 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Let AI read image and original file attachments when allowed in AI preferences, including images with local vision models.
+
 - Write, improve, correct and translate drafts with AI, or review a suggested reply before applying it. Undo restores the original text and formatting.
 
 ### Improved

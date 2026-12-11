@@ -292,6 +292,17 @@ async fn run_tools(
             "tool_use_id": id,
             "content": outcome_text(&outcome),
         });
+        if let ToolOutcome::File(file) = &outcome {
+            match file.anthropic() {
+                Ok(block) => {
+                    result["content"] = json!([{ "type":"text", "text":file.summary() }, block])
+                }
+                Err(error) => {
+                    result["content"] = json!(error);
+                    result["is_error"] = json!(true);
+                }
+            }
+        }
         if matches!(outcome, ToolOutcome::Err(_)) {
             result["is_error"] = json!(true);
         }

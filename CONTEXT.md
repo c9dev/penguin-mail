@@ -567,3 +567,5 @@ Mailbox placements report their committed old-to-new IDs and sibling order throu
 **Reading page**: a portion of a conversation or attachment returned to the assistant, with a next offset or null at the end. Message offsets count messages; text offsets count Unicode characters. `assistant::reading::page`, `assistant::run::Tools::read_thread`.
 
 **Writing suggestion**: text proposed by the assistant in a composer, reviewed before replacing selected text or the writer's body above the signature. Applying it is one Undo step, restoring formatting as well as text. It cannot send mail or change recipients, attachments or folded history. Only Suggest a Reply reads the correspondence, through scoped read-only tools. `assistant::writing`, `ui::composer::ai`.
+
+**Original attachment**: a message attachment sent as an image or file block for the selected AI model to read, instead of extracting its text locally. Requires permission in AI preferences; images also work with local OpenAI-compatible vision models. Files are not executed. `mailrs_ai::ToolFile`.

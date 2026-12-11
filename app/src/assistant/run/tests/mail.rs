@@ -732,14 +732,17 @@ async fn an_attachment_reads_as_text_where_it_can() {
     assert!(text.contains("Total: 12 EUR"), "{text}");
     assert!(!text.contains('<'), "{text}");
 
-    let photo = h.ok("read_attachment", read("photo.jpg")).await;
-    assert!(photo.get("text").is_none());
     assert!(
-        photo["note"]
-            .as_str()
-            .is_some_and(|n| n.contains("cannot read image/jpeg")),
-        "{photo}"
+        h.run("read_attachment", read("photo.jpg"))
+            .await
+            .unwrap_err()
+            .contains("disabled")
     );
+    h.desk.0.borrow_mut().settings.ai.image_attachments = true;
+    assert!(matches!(
+        h.tools.run("read_attachment", read("photo.jpg")).await,
+        mailrs_ai::ToolOutcome::File(_)
+    ));
 
     assert_eq!(
         h.run("read_attachment", read("map.pdf")).await,

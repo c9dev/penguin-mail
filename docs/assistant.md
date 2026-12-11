@@ -66,7 +66,7 @@ is replaced only after the question says so.
 
 It reads an attachment as text when the file is plain text, a web page or
 a PDF. PDFs need `pdftotext`, which the `poppler-utils` package installs;
-other files, such as pictures, it can name but not read.
+other files, such as pictures, require the optional original-file access below.
 
 It lists the newsletters you have had in the last three months, with how
 many messages each sender wrote and how their list lets go, so "the Figma
@@ -114,6 +114,32 @@ lets new analysis chats use the ordinary assistant tools. This is off by
 default. Turning it on allows those chats to read other mail, take actions,
 and contact external services, subject to their usual approval rules.
 
+## Images and original files
+
+Preferences > AI > Safety has two switches, both off by default:
+
+- **Allow Image Attachments** lets the model request PNG, JPEG, GIF and WebP
+  attachments as images. It also works with a local OpenAI-compatible server
+  running a vision model with tool calling, such as Qwen-VL. A text-only model cannot read them.
+- **Allow Any Attachment** also allows other original files, including images.
+  Ask to read the original when a PDF has a scan or diagrams. The model can use
+  `original: true` on the attachment-reading tool.
+
+Original files are limited to 5 MB each and 20 MB per answer and go to the selected provider only
+when requested. They are never executed. OpenAI Responses accepts supported
+Office documents and spreadsheets as file inputs. Anthropic and Chat Completions
+accept native images and PDF files; other documents return an error. CLI
+connections receive MCP image or embedded-resource blocks, and the CLI decides
+which formats it can interpret. A server or model can still reject a file.
+
+The switches control new attachment reads in summaries, follow-up questions,
+ordinary assistant chats and reply suggestions. Changing provider replaces old
+binary content with descriptions; the new model can request the attachment again.
+Text extraction still works without either switch, up to 25 MB per file.
+
+See the [OpenAI file-input formats](https://developers.openai.com/api/docs/guides/file-inputs)
+and [Anthropic tool-result formats](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+
 ## Writing in the composer
 
 The **Write with AI** button in a composer offers Write a Message, Improve
@@ -132,7 +158,7 @@ were. A changed or closed draft cannot receive a late suggestion. Stop or closin
 the dialog cancels the request, and nothing sends mail.
 
 Only Suggest a Reply lets the model read the original account's conversation and its
-text, HTML and PDF attachments through read-only tools. If that conversation is unavailable,
+allowed attachments through read-only tools. If that conversation is unavailable,
 the dialog reports the error. A reply with only a saved quote uses that quote.
 The other writing actions use only the held draft text and subject, even in a
 reply; they do not fetch or send the conversation, quote or attachments.
@@ -698,3 +724,5 @@ Attach adds removable file chips to the question. The assistant receives their p
 Each question has You above it. What it did folds the turn's thoughts and tool calls into one row; open a tool to read its input, result and identifier. Show Details Expanded in Preferences opens the outer row. The six starting suggestions sit under This conversation and Your mail.
 
 Detach sits before the window controls and moves the same chat into its own window. The main window controls appear above the assistant while it is docked and open, and above the message or calendar when the assistant is closed or detached. Dock returns it to the mail window, preserving your question, file chips and pending approval. Closing the detached window docks the chat and hides it. Ctrl+J in the mail window presents a detached chat. Stop declines a pending approval and stops the turn.
+
+Original file bytes stay only while an answer is running. History keeps their descriptions; later questions can request the attachment again.

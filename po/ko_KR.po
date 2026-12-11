@@ -1385,291 +1385,291 @@ msgstr "참석자에게 알립니다."
 msgid "Answer {answer} to “{title}”?"
 msgstr "\"{title}\"에 {answer}(으)로 응답할까요?"
 
-#: app/src/assistant/run/catalog.rs:258
+#: app/src/assistant/run/catalog.rs:263
 msgid "Looking at the screen"
 msgstr "화면 확인 중"
 
-#: app/src/assistant/run/catalog.rs:266
+#: app/src/assistant/run/catalog.rs:271
 msgid "Listing the accounts"
 msgstr "계정 목록 보는 중"
 
-#: app/src/assistant/run/catalog.rs:274
+#: app/src/assistant/run/catalog.rs:279
 msgid "Reading a mailbox"
 msgstr "편지함 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:292
+#: app/src/assistant/run/catalog.rs:297
 msgid "Searching mail"
 msgstr "메일 검색 중"
 
-#: app/src/assistant/run/catalog.rs:306
+#: app/src/assistant/run/catalog.rs:311
 msgid "Reading a conversation"
 msgstr "대화 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:323
+#: app/src/assistant/run/catalog.rs:328
 msgid "Organizing mail"
 msgstr "메일 정리 중"
 
-#: app/src/assistant/run/catalog.rs:338
+#: app/src/assistant/run/catalog.rs:343
 msgid "Changing labels"
 msgstr "라벨 변경 중"
 
-#: app/src/assistant/run/catalog.rs:353
+#: app/src/assistant/run/catalog.rs:358
 msgid "Setting reminders"
 msgstr "알림 설정 중"
 
-#: app/src/assistant/run/catalog.rs:367
+#: app/src/assistant/run/catalog.rs:372
 msgid "Writing a draft"
 msgstr "임시보관 메일 작성 중"
 
-#: app/src/assistant/run/catalog.rs:375
+#: app/src/assistant/run/catalog.rs:380
 msgid "Sending mail"
 msgstr "메일 보내는 중"
 
-#: app/src/assistant/run/catalog.rs:383
+#: app/src/assistant/run/catalog.rs:388
 msgid "Reading drafts"
 msgstr "임시보관 메일 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:391
+#: app/src/assistant/run/catalog.rs:396
 msgid "Changing a draft"
 msgstr "임시보관 메일 변경 중"
 
-#: app/src/assistant/run/catalog.rs:413
+#: app/src/assistant/run/catalog.rs:418
 msgid "Deleting a draft"
 msgstr "임시보관 메일 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:426
+#: app/src/assistant/run/catalog.rs:431
 msgid "Blocking a sender"
 msgstr "발신자 차단 중"
 
-#: app/src/assistant/run/catalog.rs:439
+#: app/src/assistant/run/catalog.rs:444
 msgid "Checking the automatic reply"
 msgstr "자동 회신 확인 중"
 
-#: app/src/assistant/run/catalog.rs:447
+#: app/src/assistant/run/catalog.rs:452
 msgid "Setting the automatic reply"
 msgstr "자동 회신 설정 중"
 
-#: app/src/assistant/run/catalog.rs:465
+#: app/src/assistant/run/catalog.rs:470
 msgid "Reading rules"
 msgstr "규칙 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:473
+#: app/src/assistant/run/catalog.rs:478
 msgid "Creating a rule"
 msgstr "규칙 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:497
+#: app/src/assistant/run/catalog.rs:502
 msgid "Deleting a rule"
 msgstr "규칙 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:505
+#: app/src/assistant/run/catalog.rs:510
 msgid "Creating a label"
 msgstr "라벨 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:513
+#: app/src/assistant/run/catalog.rs:518
 msgid "Renaming a label"
 msgstr "라벨 이름 변경 중"
 
-#: app/src/assistant/run/catalog.rs:527
+#: app/src/assistant/run/catalog.rs:532
 msgid "Coloring a label"
 msgstr "라벨 색 변경 중"
 
-#: app/src/assistant/run/catalog.rs:541
+#: app/src/assistant/run/catalog.rs:546
 msgid "Deleting a label"
 msgstr "라벨 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:549
+#: app/src/assistant/run/catalog.rs:554
 msgid "Reading smart mailboxes"
 msgstr "스마트 메일함 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:557
+#: app/src/assistant/run/catalog.rs:562
 msgid "Changing a smart mailbox"
 msgstr "스마트 메일함 변경 중"
 
-#: app/src/assistant/run/catalog.rs:585
+#: app/src/assistant/run/catalog.rs:590
 msgid "Deleting a smart mailbox"
 msgstr "스마트 메일함 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:593
+#: app/src/assistant/run/catalog.rs:598
 msgid "Saving a template"
 msgstr "템플릿 저장 중"
 
-#: app/src/assistant/run/catalog.rs:607
+#: app/src/assistant/run/catalog.rs:612
 msgid "Deleting a template"
 msgstr "템플릿 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:615
+#: app/src/assistant/run/catalog.rs:620
 msgid "Adding a contact"
 msgstr "연락처 추가 중"
 
-#: app/src/assistant/run/catalog.rs:631
+#: app/src/assistant/run/catalog.rs:636
 msgid "Changing a contact"
 msgstr "연락처 변경 중"
 
-#: app/src/assistant/run/catalog.rs:648
+#: app/src/assistant/run/catalog.rs:653
 msgid "Deleting a contact"
 msgstr "연락처 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:661
+#: app/src/assistant/run/catalog.rs:666
 msgid "Reading who may load images"
 msgstr "이미지 허용 발신자 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:669
+#: app/src/assistant/run/catalog.rs:674
 msgid "Allowing remote images"
 msgstr "외부 이미지 허용 중"
 
-#: app/src/assistant/run/catalog.rs:682
+#: app/src/assistant/run/catalog.rs:687
 msgid "Blocking remote images"
 msgstr "외부 이미지 차단 중"
 
-#: app/src/assistant/run/catalog.rs:690
+#: app/src/assistant/run/catalog.rs:695
 msgid "Exporting mail"
 msgstr "메일 내보내는 중"
 
-#: app/src/assistant/run/catalog.rs:704
+#: app/src/assistant/run/catalog.rs:709
 msgid "Reading settings"
 msgstr "설정 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:712
+#: app/src/assistant/run/catalog.rs:717
 msgid "Changing a setting"
 msgstr "설정 변경 중"
 
-#: app/src/assistant/run/catalog.rs:725
+#: app/src/assistant/run/catalog.rs:730
 msgid "Setting a signature"
 msgstr "서명 설정 중"
 
-#: app/src/assistant/run/catalog.rs:733
+#: app/src/assistant/run/catalog.rs:738
 msgid "Updating VIPs"
 msgstr "VIP 업데이트 중"
 
-#: app/src/assistant/run/catalog.rs:747
+#: app/src/assistant/run/catalog.rs:752
 msgid "Creating a smart mailbox"
 msgstr "스마트 메일함 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:773
+#: app/src/assistant/run/catalog.rs:778
 msgid "Sorting a sender"
 msgstr "발신자 분류 중"
 
-#: app/src/assistant/run/catalog.rs:788
+#: app/src/assistant/run/catalog.rs:793
 msgid "Dismissing a follow-up"
 msgstr "후속 조치 알림 해제 중"
 
-#: app/src/assistant/run/catalog.rs:796
+#: app/src/assistant/run/catalog.rs:801
 msgid "Reading hidden addresses"
 msgstr "가려진 주소 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:804
+#: app/src/assistant/run/catalog.rs:809
 msgid "Making a hidden address"
 msgstr "가려진 주소 만드는 중"
 
-#: app/src/assistant/run/catalog.rs:818
+#: app/src/assistant/run/catalog.rs:823
 msgid "Changing a hidden address"
 msgstr "가려진 주소 변경 중"
 
-#: app/src/assistant/run/catalog.rs:826
+#: app/src/assistant/run/catalog.rs:831
 msgid "Opening a conversation"
 msgstr "대화 여는 중"
 
-#: app/src/assistant/run/catalog.rs:834
+#: app/src/assistant/run/catalog.rs:839
 msgid "Muting conversations"
 msgstr "대화 알림 끄는 중"
 
-#: app/src/assistant/run/catalog.rs:848
+#: app/src/assistant/run/catalog.rs:853
 msgid "Deleting mail forever"
 msgstr "메일 영구 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:856
+#: app/src/assistant/run/catalog.rs:861
 msgid "Scheduling a message"
 msgstr "메시지 발송 예약 중"
 
-#: app/src/assistant/run/catalog.rs:878
+#: app/src/assistant/run/catalog.rs:883
 msgid "Sending a waiting message"
 msgstr "대기 중인 메시지 보내는 중"
 
-#: app/src/assistant/run/catalog.rs:886
+#: app/src/assistant/run/catalog.rs:891
 msgid "Canceling a scheduled message"
 msgstr "예약 발송 취소 중"
 
-#: app/src/assistant/run/catalog.rs:894
+#: app/src/assistant/run/catalog.rs:899
 msgid "Deleting from the Outbox"
 msgstr "보낼편지함에서 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:902
+#: app/src/assistant/run/catalog.rs:907
 msgid "Changing when a message goes"
 msgstr "발송 시간 변경 중"
 
-#: app/src/assistant/run/catalog.rs:915
+#: app/src/assistant/run/catalog.rs:920
 msgid "Reading reminders"
 msgstr "알림 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:923
+#: app/src/assistant/run/catalog.rs:928
 msgid "Canceling a reminder"
 msgstr "알림 취소 중"
 
-#: app/src/assistant/run/catalog.rs:931
+#: app/src/assistant/run/catalog.rs:936
 msgid "Changing a reminder"
 msgstr "알림 변경 중"
 
-#: app/src/assistant/run/catalog.rs:944
+#: app/src/assistant/run/catalog.rs:949
 msgid "Unmuting conversations"
 msgstr "대화 알림 켜는 중"
 
-#: app/src/assistant/run/catalog.rs:952
+#: app/src/assistant/run/catalog.rs:957
 msgid "Undoing the last change"
 msgstr "마지막 변경 취소 중"
 
-#: app/src/assistant/run/catalog.rs:960
+#: app/src/assistant/run/catalog.rs:965
 msgid "Reading templates"
 msgstr "템플릿 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:968
+#: app/src/assistant/run/catalog.rs:973
 msgid "Writing from a template"
 msgstr "템플릿으로 작성 중"
 
-#: app/src/assistant/run/catalog.rs:983
+#: app/src/assistant/run/catalog.rs:988
 msgid "Finding your newsletters"
 msgstr "뉴스레터 찾는 중"
 
-#: app/src/assistant/run/catalog.rs:996
+#: app/src/assistant/run/catalog.rs:1001
 msgid "Unsubscribing"
 msgstr "구독 해지 중"
 
-#: app/src/assistant/run/catalog.rs:1027 app/src/assistant/turn.rs:283
+#: app/src/assistant/run/catalog.rs:1032 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "첨부 파일 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:1042
+#: app/src/assistant/run/catalog.rs:1048
 msgid "Looking up a contact"
 msgstr "연락처 찾는 중"
 
-#: app/src/assistant/run/catalog.rs:1050
+#: app/src/assistant/run/catalog.rs:1056
 msgid "Reading the calendar"
 msgstr "캘린더 읽는 중"
 
-#: app/src/assistant/run/catalog.rs:1064
+#: app/src/assistant/run/catalog.rs:1070
 msgid "Finding free time"
 msgstr "빈 시간 찾는 중"
 
-#: app/src/assistant/run/catalog.rs:1082
+#: app/src/assistant/run/catalog.rs:1088
 msgid "Listing the calendars"
 msgstr "캘린더 목록 불러오는 중"
 
-#: app/src/assistant/run/catalog.rs:1090
+#: app/src/assistant/run/catalog.rs:1096
 msgid "Adding an event"
 msgstr "일정 추가 중"
 
-#: app/src/assistant/run/catalog.rs:1109
+#: app/src/assistant/run/catalog.rs:1115
 msgid "Changing an event"
 msgstr "일정 변경 중"
 
-#: app/src/assistant/run/catalog.rs:1129
+#: app/src/assistant/run/catalog.rs:1135
 msgid "Deleting an event"
 msgstr "일정 삭제 중"
 
-#: app/src/assistant/run/catalog.rs:1143
+#: app/src/assistant/run/catalog.rs:1149
 msgid "Answering an invitation"
 msgstr "초대 응답 중"
 
-#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:290
+#: app/src/assistant/run/catalog.rs:1195 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "작업 중"
 
@@ -1677,11 +1677,11 @@ msgstr "작업 중"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "\"{subject}\"을(를) {recipients}에게 {when}에 보낼까요?"
 
-#: app/src/assistant/run/mail.rs:401
+#: app/src/assistant/run/mail.rs:414
 msgid "Each account's server"
 msgstr "각 계정의 서버"
 
-#: app/src/assistant/run/mail.rs:404
+#: app/src/assistant/run/mail.rs:417
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -4057,7 +4057,7 @@ msgstr ""
 "임시보관 메일을 저장하지 못했습니다. 암호화된 메시지는 내 키로 암호화하여 임"
 "시보관함에 보관하지만 이 컴퓨터에는 {address}의 키나 인증서가 없습니다."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:290
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:294
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "해당 계정이 연결되어 있지 않습니다."
@@ -4191,7 +4191,7 @@ msgstr "{size} 미만"
 msgid "Larger than {size}"
 msgstr "{size} 초과"
 
-#: app/src/rules.rs:251 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:251 app/src/settings/mod.rs:1190
 msgid "All mail"
 msgstr "모든 메일"
 
@@ -4293,8 +4293,8 @@ msgstr "Penguin Mail이 열려 있는 동안 이 컴퓨터에서"
 msgid "On the server"
 msgstr "서버에서"
 
-#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:546
-#: app/src/settings/mod.rs:1096 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:294 app/src/settings/mod.rs:550
+#: app/src/settings/mod.rs:1100 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1289
 msgid "Off"
 msgstr "끄기"
@@ -4332,7 +4332,7 @@ msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "구독 해지"
 
-#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:300
+#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:332
 msgid "Reading Bookings"
 msgstr "예약 읽기"
 
@@ -4356,200 +4356,200 @@ msgstr "예약 정보가 내장되지 않은 예약 메일의 카드를 채웁�
 msgid "Same as the Assistant"
 msgstr "도우미와 동일"
 
-#: app/src/settings/mod.rs:547
+#: app/src/settings/mod.rs:551
 msgid "Claude's own only"
 msgstr "Claude 자체 검색만"
 
-#: app/src/settings/mod.rs:548
+#: app/src/settings/mod.rs:552
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:549
+#: app/src/settings/mod.rs:553
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:550
+#: app/src/settings/mod.rs:554
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:785
+#: app/src/settings/mod.rs:789
 msgid "Rich text"
 msgstr "서식 있는 텍스트"
 
-#: app/src/settings/mod.rs:786
+#: app/src/settings/mod.rs:790
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:805 app/src/settings/mod.rs:827
+#: app/src/settings/mod.rs:809 app/src/settings/mod.rs:831
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "자동"
 
-#: app/src/settings/mod.rs:806 app/src/ui/calendar/editor.rs:2191
+#: app/src/settings/mod.rs:810 app/src/ui/calendar/editor.rs:2191
 msgid "Monday"
 msgstr "월요일"
 
-#: app/src/settings/mod.rs:807 app/src/ui/calendar/editor.rs:2197
+#: app/src/settings/mod.rs:811 app/src/ui/calendar/editor.rs:2197
 msgid "Sunday"
 msgstr "일요일"
 
-#: app/src/settings/mod.rs:828
+#: app/src/settings/mod.rs:832
 msgid "12-hour (AM/PM)"
 msgstr "12시간제 (AM/PM)"
 
-#: app/src/settings/mod.rs:829
+#: app/src/settings/mod.rs:833
 msgid "24-hour"
 msgstr "24시간제"
 
-#: app/src/settings/mod.rs:867
+#: app/src/settings/mod.rs:871
 msgid "When opened"
 msgstr "열었을 때"
 
-#: app/src/settings/mod.rs:868
+#: app/src/settings/mod.rs:872
 msgid "After 2 seconds"
 msgstr "2초 후"
 
-#: app/src/settings/mod.rs:869
+#: app/src/settings/mod.rs:873
 msgid "Only when I choose"
 msgstr "직접 선택할 때만"
 
-#: app/src/settings/mod.rs:885 app/src/settings/mod.rs:903
+#: app/src/settings/mod.rs:889 app/src/settings/mod.rs:907
 msgid "Ask each time"
 msgstr "매번 묻기"
 
-#: app/src/settings/mod.rs:886
+#: app/src/settings/mod.rs:890
 msgid "Always load"
 msgstr "항상 불러오기"
 
-#: app/src/settings/mod.rs:904
+#: app/src/settings/mod.rs:908
 msgid "Never ask"
 msgstr "묻지 않기"
 
-#: app/src/settings/mod.rs:931
+#: app/src/settings/mod.rs:935
 msgid "No Preview"
 msgstr "미리 보기 없음"
 
-#: app/src/settings/mod.rs:932
+#: app/src/settings/mod.rs:936
 msgid "1 Line"
 msgstr "1줄"
 
-#: app/src/settings/mod.rs:933
+#: app/src/settings/mod.rs:937
 msgid "2 Lines"
 msgstr "2줄"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:950 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:954 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:966
+#: app/src/settings/mod.rs:970
 msgid "Comfortable"
 msgstr "기본"
 
-#: app/src/settings/mod.rs:967
+#: app/src/settings/mod.rs:971
 msgid "Compact"
 msgstr "간결"
 
-#: app/src/settings/mod.rs:992
+#: app/src/settings/mod.rs:996
 msgid "Beside the Message"
 msgstr "메시지 옆"
 
-#: app/src/settings/mod.rs:993
+#: app/src/settings/mod.rs:997
 msgid "Full Window Width"
 msgstr "창 전체 너비"
 
-#: app/src/settings/mod.rs:1020
+#: app/src/settings/mod.rs:1024
 msgid "Short (80 Characters)"
 msgstr "짧게(80자)"
 
-#: app/src/settings/mod.rs:1021
+#: app/src/settings/mod.rs:1025
 msgid "Medium (140 Characters)"
 msgstr "보통(140자)"
 
-#: app/src/settings/mod.rs:1022
+#: app/src/settings/mod.rs:1026
 msgid "Long (280 Characters)"
 msgstr "길게(280자)"
 
-#: app/src/settings/mod.rs:1056
+#: app/src/settings/mod.rs:1060
 msgid "Small"
 msgstr "작게"
 
-#: app/src/settings/mod.rs:1057
+#: app/src/settings/mod.rs:1061
 msgid "Default"
 msgstr "기본값"
 
-#: app/src/settings/mod.rs:1058
+#: app/src/settings/mod.rs:1062
 msgid "Large"
 msgstr "크게"
 
-#: app/src/settings/mod.rs:1059
+#: app/src/settings/mod.rs:1063
 msgid "Larger"
 msgstr "더 크게"
 
-#: app/src/settings/mod.rs:1097
+#: app/src/settings/mod.rs:1101
 msgid "5 seconds"
 msgstr "5초"
 
-#: app/src/settings/mod.rs:1098
+#: app/src/settings/mod.rs:1102
 msgid "10 seconds"
 msgstr "10초"
 
-#: app/src/settings/mod.rs:1099
+#: app/src/settings/mod.rs:1103
 msgid "20 seconds"
 msgstr "20초"
 
-#: app/src/settings/mod.rs:1100
+#: app/src/settings/mod.rs:1104
 msgid "30 seconds"
 msgstr "30초"
 
-#: app/src/settings/mod.rs:1117
+#: app/src/settings/mod.rs:1121
 msgid "Follow system"
 msgstr "시스템 설정 따르기"
 
-#: app/src/settings/mod.rs:1118
+#: app/src/settings/mod.rs:1122
 msgid "Light"
 msgstr "밝게"
 
-#: app/src/settings/mod.rs:1119
+#: app/src/settings/mod.rs:1123
 msgid "Dark"
 msgstr "어둡게"
 
-#: app/src/settings/mod.rs:1155
+#: app/src/settings/mod.rs:1159
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "{count}초마다"
 
-#: app/src/settings/mod.rs:1163
+#: app/src/settings/mod.rs:1167
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "{count}분마다"
 
-#: app/src/settings/mod.rs:1180
+#: app/src/settings/mod.rs:1184
 msgid "2 weeks"
 msgstr "2주"
 
-#: app/src/settings/mod.rs:1181
+#: app/src/settings/mod.rs:1185
 msgid "30 days"
 msgstr "30일"
 
-#: app/src/settings/mod.rs:1182
+#: app/src/settings/mod.rs:1186
 msgid "90 days"
 msgstr "90일"
 
-#: app/src/settings/mod.rs:1183
+#: app/src/settings/mod.rs:1187
 msgid "1 year"
 msgstr "1년"
 
-#: app/src/settings/mod.rs:1184
+#: app/src/settings/mod.rs:1188
 msgid "2 years"
 msgstr "2년"
 
-#: app/src/settings/mod.rs:1185
+#: app/src/settings/mod.rs:1189
 msgid "5 years"
 msgstr "5년"
 
-#: app/src/settings/mod.rs:1207
+#: app/src/settings/mod.rs:1211
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4557,19 +4557,19 @@ msgstr ""
 "모든 메시지를 이 컴퓨터에 보관합니다. 큰 계정은 많은 디스크 공간과 메모리를 "
 "사용하며 이전 메일은 백그라운드에서 다운로드합니다."
 
-#: app/src/settings/mod.rs:1209
+#: app/src/settings/mod.rs:1213
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "받은편지함의 메일은 모두 유지하며 이전 메일도 검색할 수 있습니다"
 
-#: app/src/settings/mod.rs:1216
+#: app/src/settings/mod.rs:1220
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1217
+#: app/src/settings/mod.rs:1221
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1218
+#: app/src/settings/mod.rs:1222
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -5177,7 +5177,7 @@ msgid "Use These Settings"
 msgstr "이 설정 사용"
 
 #: app/src/ui/add_account.rs:1831 app/src/ui/add_account.rs:1899
-#: app/src/ui/assistant_prefs.rs:85
+#: app/src/ui/assistant_prefs.rs:117
 msgid "Server Address"
 msgstr "서버 주소"
 
@@ -5507,19 +5507,19 @@ msgid "Manage in Preferences"
 msgstr "환경설정에서 관리"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:909
 msgid "Search models"
 msgstr "모델 검색"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:926
 msgid "Asking for the model list…"
 msgstr "모델 목록 요청 중…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:850
 msgid "Claude Code's own default"
 msgstr "Claude Code 자체 기본값"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:853
 msgid "{tool}'s own default"
 msgstr "{tool} 자체 기본값"
 
@@ -5643,7 +5643,7 @@ msgstr "Bearer 토큰(선택 사항)"
 msgid "Test the Server"
 msgstr "서버 테스트"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:585
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "테스트"
@@ -5761,11 +5761,32 @@ msgstr ""
 "이 채팅에서 다른 메일을 읽고, 작업을 수행하고, 외부 서비스에 연결하도록 허용"
 "합니다. 기본적으로 꺼져 있습니다."
 
+#: app/src/ui/assistant_prefs.rs:66
+msgid "Allow Image Attachments"
+msgstr "이미지 첨부 파일 허용"
+
 #: app/src/ui/assistant_prefs.rs:68
+msgid ""
+"Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
+"selected provider when requested. Off by default."
+msgstr "AI가 첨부된 PNG, JPEG, GIF 및 WebP 이미지를 읽도록 허용합니다. 요청 시 선택한 제공업체에 파일을 보냅니다. 기본적으로 꺼져 있습니다."
+
+#: app/src/ui/assistant_prefs.rs:74
+msgid "Allow Any Attachment"
+msgstr "모든 첨부 파일 허용"
+
+#: app/src/ui/assistant_prefs.rs:76
+msgid ""
+"Also allow original documents and other files, including images. Up to 5 MB "
+"per file; supported formats depend on the provider. Files are never "
+"executed. Off by default."
+msgstr "이미지를 포함한 원본 문서와 다른 파일도 허용합니다. 파일당 최대 5 MB이며 지원 형식은 제공업체에 따라 다릅니다. 파일은 절대 실행되지 않습니다. 기본적으로 꺼져 있습니다."
+
+#: app/src/ui/assistant_prefs.rs:100
 msgid "Connections"
 msgstr "연결"
 
-#: app/src/ui/assistant_prefs.rs:72
+#: app/src/ui/assistant_prefs.rs:104
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -5775,7 +5796,7 @@ msgstr ""
 "델은 메일을 이 컴퓨터에서 처리합니다. Anthropic이나 Claude 구독을 사용하면 "
 "각 기능이 읽는 내용을 Anthropic에 전송합니다."
 
-#: app/src/ui/assistant_prefs.rs:77
+#: app/src/ui/assistant_prefs.rs:109
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -5783,60 +5804,60 @@ msgstr ""
 "Grok, Copilot, OpenCode 또는 API 키를 사용하면 기능이 읽은 내용이 선택한 제공"
 "업체로 전송됩니다."
 
-#: app/src/ui/assistant_prefs.rs:90
+#: app/src/ui/assistant_prefs.rs:122
 msgid "API Key (Optional)"
 msgstr "API 키(선택 사항)"
 
-#: app/src/ui/assistant_prefs.rs:95
+#: app/src/ui/assistant_prefs.rs:127
 msgid "Anthropic API Key"
 msgstr "Anthropic API 키"
 
-#: app/src/ui/assistant_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:133
 msgid "Provider"
 msgstr "제공업체"
 
-#: app/src/ui/assistant_prefs.rs:135
+#: app/src/ui/assistant_prefs.rs:167
 msgid "Uses your Claude subscription through {path}"
 msgstr "{path}을(를) 통해 Claude 구독 사용"
 
-#: app/src/ui/assistant_prefs.rs:138
+#: app/src/ui/assistant_prefs.rs:170
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "찾지 못했습니다. Claude Code를 설치하고 claude를 한 번 실행하여 로그인하세요."
 
-#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:209 app/src/ui/assistant_prefs.rs:294
 msgid "Removed the key"
 msgstr "키를 제거했습니다"
 
-#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
+#: app/src/ui/assistant_prefs.rs:211 app/src/ui/assistant_prefs.rs:296
 msgid "Saved in the keyring"
 msgstr "키 모음에 저장됨"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:507
+#: app/src/ui/assistant_prefs.rs:218 app/src/ui/assistant_prefs.rs:539
 msgid "Key saved in the keyring"
 msgstr "키를 키 모음에 저장했습니다"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:514
+#: app/src/ui/assistant_prefs.rs:220 app/src/ui/assistant_prefs.rs:546
 msgid "No key saved"
 msgstr "저장된 키 없음"
 
-#: app/src/ui/assistant_prefs.rs:202
+#: app/src/ui/assistant_prefs.rs:234
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API 키(저장됨)"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:238
 msgid "Used For"
 msgstr "용도"
 
-#: app/src/ui/assistant_prefs.rs:208
+#: app/src/ui/assistant_prefs.rs:240
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "각 기능은 읽는 내용을 해당 기능에 선택한 모델로 전송합니다."
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:313
 msgid "Reasoning"
 msgstr "추론"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:315
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -5846,32 +5867,32 @@ msgstr ""
 "습니다. 켜 두면 Claude Code는 자체 설정에 따라 생각합니다. 다른 코딩 도구는 "
 "항상 자체 설정을 사용합니다."
 
-#: app/src/ui/assistant_prefs.rs:290
+#: app/src/ui/assistant_prefs.rs:322
 msgid "Assistant Chats"
 msgstr "도우미 채팅"
 
-#: app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Email Translations"
 msgstr "이메일 번역"
 
-#: app/src/ui/assistant_prefs.rs:317 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:349 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "대화"
 
-#: app/src/ui/assistant_prefs.rs:320
+#: app/src/ui/assistant_prefs.rs:352
 msgid "Show Details Expanded"
 msgstr "세부 정보 펼쳐 표시"
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:354
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "모델의 생각과 도구 실행 내용을 표시될 때 펼칩니다"
 
-#: app/src/ui/assistant_prefs.rs:337 app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:369 app/src/ui/assistant_prefs.rs:375
 msgid "Model Requests per Answer"
 msgstr "답변당 모델 요청 수"
 
-#: app/src/ui/assistant_prefs.rs:339
+#: app/src/ui/assistant_prefs.rs:371
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -5879,11 +5900,11 @@ msgstr ""
 "도우미가 중단하기 전 한 턴에서 모델에 요청할 수 있는 횟수입니다. 도구를 실행"
 "할 때마다 한 번으로 계산됩니다."
 
-#: app/src/ui/assistant_prefs.rs:368 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:400 app/src/ui/assistant_prefs.rs:421
 msgid "AI Language"
 msgstr "AI 언어"
 
-#: app/src/ui/assistant_prefs.rs:370
+#: app/src/ui/assistant_prefs.rs:402
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -5892,19 +5913,19 @@ msgstr ""
 "도우미 응답, 요약, 번역에 사용할 언어입니다. 이메일 답장과 초안은 별도로 요청"
 "하지 않으면 주고받은 메일의 언어를 따릅니다."
 
-#: app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:407
 msgid "Same as Interface"
 msgstr "인터페이스와 동일"
 
-#: app/src/ui/assistant_prefs.rs:377
+#: app/src/ui/assistant_prefs.rs:409
 msgid "Other…"
 msgstr "기타…"
 
-#: app/src/ui/assistant_prefs.rs:394
+#: app/src/ui/assistant_prefs.rs:426
 msgid "Language Name"
 msgstr "언어 이름"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:455
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -5912,87 +5933,87 @@ msgstr ""
 "문자, 공백, 하이픈, 아포스트로피 또는 괄호로 80자 이내의 언어 이름을 입력하세"
 "요."
 
-#: app/src/ui/assistant_prefs.rs:441
+#: app/src/ui/assistant_prefs.rs:473
 msgid "Always Allowed"
 msgstr "항상 허용됨"
 
-#: app/src/ui/assistant_prefs.rs:443
+#: app/src/ui/assistant_prefs.rs:475
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "묻지 않고 실행하는 외부 도구입니다. 제거하면 다음에 다시 묻습니다."
 
-#: app/src/ui/assistant_prefs.rs:459
+#: app/src/ui/assistant_prefs.rs:491
 msgid "Ask Again"
 msgstr "다시 묻기"
 
-#: app/src/ui/assistant_prefs.rs:463
+#: app/src/ui/assistant_prefs.rs:495
 msgid "Ask again before {tool}"
 msgstr "{tool} 실행 전에 다시 묻기"
 
-#: app/src/ui/assistant_prefs.rs:485
+#: app/src/ui/assistant_prefs.rs:517
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "찾을 수 없습니다. {tool}을(를) 설치하고 {command}을(를) 실행해 로그인하세요."
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:522
 msgid "Uses your {tool} login through {path}"
 msgstr "{path}을(를) 통해 {tool} 로그인을 사용합니다"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:542
 msgid "Using the key in {variable}"
 msgstr "{variable}의 키를 사용 중"
 
-#: app/src/ui/assistant_prefs.rs:521
+#: app/src/ui/assistant_prefs.rs:553
 msgid "{provider} API Key"
 msgstr "{provider} API 키"
 
-#: app/src/ui/assistant_prefs.rs:526
+#: app/src/ui/assistant_prefs.rs:558
 msgid "{provider} API Key (Saved)"
 msgstr "{provider} API 키(저장됨)"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:589
 msgid "Test the Connection"
 msgstr "연결 테스트"
 
-#: app/src/ui/assistant_prefs.rs:584 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:616 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "응답 없음: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:687
 msgid "Connection"
 msgstr "연결"
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:865
 msgid "Model"
 msgstr "모델"
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:884 app/src/ui/assistant_prefs.rs:888
 msgid "Models You Can Use"
 msgstr "사용 가능한 모델"
 
-#: app/src/ui/assistant_prefs.rs:1010
+#: app/src/ui/assistant_prefs.rs:1042
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "이 제공업체는 모델 목록을 제공하지 않습니다. 입력란에 이름을 입력하세요."
 
-#: app/src/ui/assistant_prefs.rs:1045
+#: app/src/ui/assistant_prefs.rs:1077
 msgid "alias"
 msgstr "별칭"
 
-#: app/src/ui/assistant_prefs.rs:1087
+#: app/src/ui/assistant_prefs.rs:1119
 msgid "Found on This Computer"
 msgstr "이 컴퓨터에서 찾음"
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1123
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "로컬 서버, 코딩 에이전트 도구, API 키를 찾는 중…"
 
-#: app/src/ui/assistant_prefs.rs:1108
+#: app/src/ui/assistant_prefs.rs:1140
 msgid "Nothing found"
 msgstr "찾지 못함"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1142
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -6002,23 +6023,23 @@ msgstr ""
 "설치하거나, OPENAI_API_KEY 같은 API 키 변수를 설정한 다음 환경설정을 다시 여"
 "세요."
 
-#: app/src/ui/assistant_prefs.rs:1122
+#: app/src/ui/assistant_prefs.rs:1154
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "로그인하지 않았습니다. 터미널에서 {command}을(를) 실행한 다음 환경설정을 다"
 "시 여세요."
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1161
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} 외 {count}개"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1173
 msgid "Use"
 msgstr "사용"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1178
 msgid "Use {provider}"
 msgstr "{provider} 사용"
 
@@ -7547,7 +7568,7 @@ msgstr "초안에 적용"
 msgid "Suggested Text"
 msgstr "제안된 텍스트"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:322
+#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:328
 msgid "The draft changed. Close this dialog and try again."
 msgstr "초안이 변경되었습니다. 이 대화상자를 닫고 다시 시도하세요."
 
@@ -7563,11 +7584,11 @@ msgstr "제안을 검토하고 편집한 후 초안에 적용하세요."
 msgid "Could not generate a suggestion: {reason}"
 msgstr "제안을 생성할 수 없습니다: {reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:319
+#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:325
 msgid "No suggestion was applied."
 msgstr "적용된 제안이 없습니다."
 
-#: app/src/ui/composer/ai.rs:301
+#: app/src/ui/composer/ai.rs:305
 msgid "The original conversation is no longer available."
 msgstr "원래 대화를 더 이상 사용할 수 없습니다."
 
