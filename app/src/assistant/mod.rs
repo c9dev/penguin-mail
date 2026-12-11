@@ -7,6 +7,7 @@ mod host;
 pub mod language;
 mod markup;
 mod prompt;
+pub mod reading;
 pub mod run;
 pub mod sources;
 pub mod turn;
