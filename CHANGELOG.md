@@ -9,6 +9,10 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
 
+### Improved
+
+- Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
+
 ### Fixed
 
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
