@@ -10,7 +10,7 @@ use mailrs_store::{accounts, labels, messages, remote_refs};
 
 use super::AccountSync;
 use super::fetch::{Placing, store_fetched};
-use crate::{BackendError, Look, Looked, RemoteChange, SyncError, SyncState, Want};
+use crate::{BackendError, Look, Looked, MailBackend, RemoteChange, SyncError, SyncState, Want};
 
 impl AccountSync {
     /// One look for new mail, at the engine's poll. The mail service looks
@@ -68,19 +68,30 @@ impl AccountSync {
     /// anything hears of it: the threads it touched and the new Inbox
     /// mail.
     async fn replay(&self) -> Result<Replayed, SyncError> {
-        let moves = self.mail.hold_moves().await;
         let account_id = self.account_id;
-        let cursor = self
-            .db
-            .read(move |c| accounts::sync_cursor(c, account_id))
-            .await?;
-        let Some(since) = cursor.state.map(SyncState::new) else {
+        let (moves, answer) = self
+            .mail
+            .read_before_moves(|| async {
+                let cursor = self
+                    .db
+                    .read(move |c| accounts::sync_cursor(c, account_id))
+                    .await?;
+                let since = cursor.state.map(SyncState::new);
+                let answer = match &since {
+                    Some(since) => Some(self.mail.untranslated().changes(Some(since)).await),
+                    None => None,
+                };
+                Ok::<_, SyncError>((cursor.sync_gen, since.zip(answer)))
+            })
+            .await;
+        let (generation, answer) = answer?;
+        let Some((since, answer)) = answer else {
             self.bootstrap().await?;
             return Ok(Replayed::default());
         };
-        let found = match moves.changes(&since).await {
-            Ok(found) => found,
-            Err(SyncError::Backend(BackendError::StateLost)) => {
+        let found = match answer {
+            Ok(found) => moves.translate_changes(found).await?,
+            Err(BackendError::StateLost) => {
                 tracing::info!(
                     account = account_id,
                     "the server lost its place; listing the mail again"
@@ -88,7 +99,7 @@ impl AccountSync {
                 self.rebootstrap().await?;
                 return Ok(Replayed::default());
             }
-            Err(err) => return Err(err),
+            Err(err) => return Err(err.into()),
         };
         if found.changes.is_empty() && found.state == since {
             self.mark_caught_up();
@@ -165,7 +176,6 @@ impl AccountSync {
             .chain(fetched.values().flat_map(|m| m.held.mailboxes.clone()))
             .filter(|id| mail.made_by_person(id))
             .collect();
-        let generation = cursor.sync_gen;
         let restates = mail.capabilities().restates;
         let state = found.state;
         let (touched, new_mail, unknown_mailbox) = self

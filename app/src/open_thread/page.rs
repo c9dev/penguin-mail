@@ -544,6 +544,11 @@ impl OpenThread {
         }
     }
 
+    /// The message is expanded and the reading pane can draw its body.
+    pub(super) fn body_is_visible(&self, id: &str) -> bool {
+        self.expanded.contains(id) && matches!(self.showing(id), Showing::Body(..))
+    }
+
     /// The body the page draws for a message. A message showing its
     /// translation draws the translated body and the translated HTML; what
     /// arrived stays where it was, for the way back. An HTML body with no

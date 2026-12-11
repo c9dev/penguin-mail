@@ -278,6 +278,77 @@ async fn an_unread_thread_is_marked_read_after_the_delay() {
 }
 
 #[tokio::test]
+async fn an_unread_thread_opens_without_waiting_to_mark_it_read() {
+    let window = FakeWindow::new();
+    window.with(|screen| {
+        screen.delay = Some(0);
+        screen.moves_on = Some(Step::Sleep);
+    });
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.0.borrow().marked, [target(None)]);
+    assert!(!window.took(Step::Sleep));
+}
+
+#[tokio::test]
+async fn an_immediate_read_mark_does_not_wait_for_the_whole_conversation() {
+    for cached in [false, true] {
+        let window = FakeWindow::new();
+        let (release, held) = futures::channel::oneshot::channel();
+        window.with(|screen| {
+            screen.delay = Some(0);
+            screen.ensure_hold = Some(held);
+            if cached {
+                screen
+                    .stored
+                    .get_mut(THREAD)
+                    .unwrap()
+                    .bodies
+                    .insert("m1".into(), body("Already cached"));
+            }
+        });
+        let run = window.run();
+        futures::join!(run.open(row(THREAD)), async {
+            until(
+                &window,
+                if cached {
+                    Step::Show
+                } else {
+                    Step::BodiesArrived
+                },
+            )
+            .await;
+            assert!(!window.took(Step::Messages));
+            assert_eq!(window.0.borrow().marked, [target(None)]);
+            let _ = release.send(());
+        });
+        assert_eq!(window.0.borrow().marked, [target(None)]);
+    }
+}
+
+#[tokio::test]
+async fn an_immediate_mark_leaves_a_message_unread_when_its_body_fails() {
+    let window = FakeWindow::new();
+    window.with(|screen| {
+        screen.delay = Some(0);
+        screen.gmail.clear();
+    });
+    window.run().open(row(THREAD)).await;
+    assert!(window.0.borrow().marked.is_empty());
+}
+
+#[tokio::test]
+async fn an_immediate_mark_reaches_unread_mail_the_server_adds_to_the_page() {
+    let window = FakeWindow::new();
+    window.with(|screen| {
+        screen.delay = Some(0);
+        screen.messages.push(meta("m2", true));
+        screen.gmail.insert("m2".into(), body("Later"));
+    });
+    window.run().open(row(THREAD)).await;
+    assert_eq!(window.0.borrow().marked, [target(None), target(Some("m2"))]);
+}
+
+#[tokio::test]
 async fn a_thread_left_during_the_delay_stays_unread() {
     let window = FakeWindow::new();
     window.with(|screen| screen.moves_on = Some(Step::Sleep));

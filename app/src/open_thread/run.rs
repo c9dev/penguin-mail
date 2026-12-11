@@ -414,8 +414,7 @@ impl Stale {
                 bookings: true,
             },
             // The stored copy brought the bodies, and what they carry was
-            // brought up to date when it went on screen. The pictures and
-            // the read mark wait on the whole thread.
+            // brought up to date when it went on screen.
             Event::NothingMissing => Stale {
                 thumbnails: true,
                 unread: true,
@@ -543,6 +542,9 @@ impl ThreadRun {
             .effects
             .checked_senders(target.account_id, target.thread_id.clone())
             .await;
+        if !self.desk.still_loading(ticket) {
+            return;
+        }
         thread.photos = self.desk.photos(&named, &thread.checked_senders);
         thread.flag_color = summary.flag_color;
         let vip = thread
@@ -553,7 +555,12 @@ impl ThreadRun {
         self.effects.show(thread);
         self.effects.sender_vip(vip);
         let wanted = self.wanted(target);
-        futures::join!(self.follow(&wanted, Event::Shown), self.complete(&wanted));
+        let mut marked = HashSet::new();
+        self.mark_read_on_display(&wanted, &mut marked);
+        futures::join!(
+            self.follow(&wanted, Event::Shown),
+            self.complete(&wanted, marked)
+        );
     }
 
     /// Picks up label changes and new messages in the thread on screen.
@@ -594,7 +601,7 @@ impl ThreadRun {
             return;
         }
         match wanted.on_screen(|effects| effects.replace_messages(fresh)) {
-            Some(true) => self.complete(&wanted).await,
+            Some(true) => self.complete(&wanted, HashSet::new()).await,
             Some(false) => {
                 wanted.on_screen(|effects| effects.render_buttons());
             }
@@ -749,19 +756,23 @@ impl ThreadRun {
     /// answers: fetching them needs nothing from that answer, and over
     /// IMAP the answer alone took a round trip or more. They go on the
     /// page as soon as they come. A message the answer adds has its body
-    /// asked for afterwards. What follows the bodies, from the cards to
-    /// the read mark, waits for the whole thread as before.
-    async fn complete(&self, wanted: &Want<'_>) {
+    /// asked for afterwards. An immediate read mark can go out while the
+    /// server is still answering if an unread body is already on screen.
+    async fn complete(&self, wanted: &Want<'_>, mut marked: HashSet<String>) {
         let target = wanted.target().clone();
         let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
         let known = wanted
             .on_screen(|_| self.thread(OpenThread::missing_bodies))
             .flatten()
             .unwrap_or_default();
-        let (fresh, early) = futures::join!(
-            self.whole_thread(wanted, account_id, thread_id),
-            self.fetch_bodies(wanted, account_id, known),
-        );
+        let (fresh, early) =
+            futures::join!(self.whole_thread(wanted, account_id, thread_id), async {
+                let fetched = self.fetch_bodies(wanted, account_id, known).await?;
+                if fetched {
+                    self.mark_read_on_display(wanted, &mut marked);
+                }
+                Some(fetched)
+            },);
         let (Some(fresh), Some(early)) = (fresh, early) else {
             return;
         };
@@ -774,6 +785,7 @@ impl ThreadRun {
         // A thread read before has every body in the store. Asking Gmail
         // for none of them and drawing the page again would cost a whole
         // reload and put the reader back at the top.
+        self.mark_read_on_display(wanted, &mut marked);
         let event = match early || late {
             true => Event::BodiesArrived,
             false => Event::NothingMissing,
@@ -899,10 +911,57 @@ impl ThreadRun {
         }
     }
 
+    /// Queues the immediate read mark once an unread message has a body.
+    fn mark_read_on_display(&self, wanted: &Want<'_>, marked: &mut HashSet<String>) {
+        if self.desk.preferences().mark_read_delay != Some(0) {
+            return;
+        }
+        wanted.on_screen(|effects| {
+            let Some((visible, unread)) = self.thread(|thread| {
+                let unread: Vec<_> = thread.messages.iter().filter(|m| m.is_unread()).collect();
+                let visible: Vec<_> = unread
+                    .iter()
+                    .filter(|m| thread.body_is_visible(&m.id))
+                    .map(|m| m.id.clone())
+                    .collect();
+                (
+                    visible,
+                    unread.into_iter().map(|m| m.id.clone()).collect::<Vec<_>>(),
+                )
+            }) else {
+                return;
+            };
+            if visible.is_empty() {
+                return;
+            }
+            let target = wanted.target();
+            if marked.is_empty() {
+                effects.mark_read(target.clone());
+                marked.extend(unread);
+                return;
+            }
+            // The provider can add unread messages after the first mark.
+            // Mark those separately without re-marking the earlier ones.
+            for id in visible {
+                if marked.insert(id.clone()) {
+                    effects.mark_read(Target {
+                        message_id: Some(id),
+                        ..target.clone()
+                    });
+                }
+            }
+        });
+    }
+
     /// Marks the conversation read after the delay the setting asks for,
     /// if it is still the one on screen by then.
     async fn mark_read_later(&self, wanted: &Want<'_>) {
-        let Some(delay) = self.desk.preferences().mark_read_delay else {
+        let Some(delay) = self
+            .desk
+            .preferences()
+            .mark_read_delay
+            .filter(|delay| *delay > 0)
+        else {
             return;
         };
         if wanted.wait(|effects| effects.sleep(delay)).await.is_none() {

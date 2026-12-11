@@ -2,9 +2,10 @@
 //! server after.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use futures::StreamExt;
+use mailrs_domain::mailbox::keyword::SEEN;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Applied, ChangeEvent, Location, MailSet, Memberships, Role, Target};
 use mailrs_store::messages::Change;
@@ -329,6 +330,8 @@ impl AccountSync {
             return Ok(Vec::new());
         }
         let account_id = self.account_id;
+        let reading = matches!(ops, [MailOp::SetKeyword { keyword, on: true }] if keyword == SEEN);
+        let started = Instant::now();
         let wanted = messages_wanted(targets);
         let explicit: HashSet<(String, String)> = targets
             .iter()
@@ -347,9 +350,11 @@ impl AccountSync {
         let stored = self.keywords_stored(&wanted, ops).await;
         let (to_server, kept_here) = split_keywords(ops, &stored);
         let tags = self.tags().await?;
+        let prepared = started.elapsed();
         // Held from the store's change until the server has it, so no sync
         // pass reads the server in between and writes the mail back.
         let moves = self.mail.hold_moves().await;
+        let locked = started.elapsed();
         let (ids, applied) = {
             let (wanted, ops, roles) = (wanted.clone(), ops.to_vec(), self.roles());
             let from = from.and_then(|set| source_mailbox(set, &roles, &tags));
@@ -398,6 +403,15 @@ impl AccountSync {
                 .await?
         };
         self.emit_threads(threads.clone());
+        if reading {
+            tracing::debug!(
+                account = account_id,
+                preparation_ms = prepared.as_millis(),
+                lock_wait_ms = (locked - prepared).as_millis(),
+                local_ms = started.elapsed().as_millis(),
+                "read flag stored locally"
+            );
+        }
         // Mailboxes kept only here have nothing to tell: the store write
         // above is the whole change.
         if self.mail.capabilities().local_mailboxes {
@@ -425,6 +439,14 @@ impl AccountSync {
                 &mut progress,
             )
             .await;
+        if reading {
+            tracing::debug!(
+                account = account_id,
+                elapsed_ms = started.elapsed().as_millis(),
+                accepted = written.is_ok(),
+                "read flag write finished"
+            );
+        }
         // What the server moved before any refusal has moved, so its refs
         // follow whatever else happened. A failure here still lets the
         // rollback below run for the messages the server never took.
@@ -472,7 +494,13 @@ impl AccountSync {
         ops: &[MailOp],
     ) -> Vec<&'static str> {
         let fallback = self.mail.capabilities().keywords.to_vec();
-        if !self.renames() || !ops.iter().any(|op| matches!(op, MailOp::SetKeyword { .. })) {
+        // All IMAP mailboxes support the system read flag. Its write
+        // needs no separate SELECT to discover optional keywords.
+        if !self.renames()
+            || !ops
+                .iter()
+                .any(|op| matches!(op, MailOp::SetKeyword { keyword, .. } if keyword != SEEN))
+        {
             return fallback;
         }
         match self.keywords_in_mailboxes(wanted, ops).await {

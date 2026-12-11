@@ -881,6 +881,10 @@ impl Effects for Ports {
 
     fn mark_read(&self, target: Target) {
         if let Some(window) = self.window() {
+            tracing::debug!(
+                account = target.account_id,
+                "visible mail queued to mark read"
+            );
             window.perform(
                 vec![target],
                 MailAction::Triage(TriageAction::MarkRead),

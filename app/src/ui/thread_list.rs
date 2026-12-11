@@ -7,6 +7,7 @@ mod filters;
 mod pull;
 mod sort;
 
+use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -14,7 +15,7 @@ use std::rc::Rc;
 use crate::ui::safe_popover::safe_popup_at;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
-use mailrs_domain::{AccountId, ThreadSummary};
+use mailrs_domain::{AccountId, Target, ThreadSummary};
 
 use super::sidebar::DRAG_MAIL;
 use super::thread_row::{Avatar, OpenMenu, ThreadRow};
@@ -41,8 +42,21 @@ type Key = (AccountId, String, Option<String>);
 /// A row shared between the list model and the rows this pane keeps.
 pub type Row = Rc<ThreadSummary>;
 
+/// An automatic read mark and the row revisions it started from.
+pub struct Reading {
+    pub target: Target,
+    original: Vec<Row>,
+}
+
 fn key(row: &ThreadSummary) -> Key {
     (row.account_id, row.id.clone(), row.message_id.clone())
+}
+
+fn reads_row(target: &Target, row: &ThreadSummary) -> bool {
+    row.unread
+        && target.account_id == row.account_id
+        && target.thread_id == row.id
+        && (target.message_id.is_none() || target.message_id == row.message_id)
 }
 
 /// How the rows draw: preview lines, density, bold unread, bold senders,
@@ -92,6 +106,7 @@ pub struct ThreadList {
     pull: Rc<pull::Pull>,
     more: gtk::Button,
     rows: Rc<RefCell<Vec<Row>>>,
+    reading: Rc<RefCell<Vec<Rc<Reading>>>>,
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
@@ -206,6 +221,8 @@ impl ThreadList {
         let faces = Rc::clone(&photos);
         let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
         let row_logos = Rc::clone(&logos);
+        let reading: Rc<RefCell<Vec<Rc<Reading>>>> = Rc::default();
+        let pending_reads = Rc::clone(&reading);
         let bind: Rc<dyn Fn(&gtk::ListItem)> = Rc::new(move |item| {
             let (Some(row), Some(object)) = (
                 item.child().and_downcast::<ThreadRow>(),
@@ -213,7 +230,15 @@ impl ThreadList {
             ) else {
                 return;
             };
-            let thread = object.borrow::<Row>();
+            let stored = object.borrow::<Row>();
+            let mut thread = Cow::Borrowed(stored.as_ref());
+            if pending_reads
+                .borrow()
+                .iter()
+                .any(|read| reads_row(&read.target, &thread))
+            {
+                thread.to_mut().unread = false;
+            }
             // The face the row shows: on a Follow Up or Outbox row, the
             // recipient's, not the sender's own.
             let sender = super::thread_row::person(&thread).1.to_lowercase();
@@ -462,6 +487,7 @@ impl ThreadList {
             pull,
             more,
             rows,
+            reading,
             dragged,
             show_accounts,
             appearance,
@@ -607,6 +633,40 @@ impl ThreadList {
     /// same settings when they scroll into view.
     pub fn rebind(&self) {
         self.redraw_made(|_| true);
+    }
+
+    /// Clears the dot as soon as the body is shown, even if the account
+    /// is still waiting to write the flag. Fresh rows use the same mark.
+    pub fn begin_read(&self, target: Target) -> Rc<Reading> {
+        let original = self
+            .rows
+            .borrow()
+            .iter()
+            .filter(|row| reads_row(&target, row))
+            .cloned()
+            .collect();
+        let reading = Rc::new(Reading { target, original });
+        self.reading.borrow_mut().push(Rc::clone(&reading));
+        self.redraw_made(|row| reads_row(&reading.target, row));
+        reading
+    }
+
+    /// Keeps a successful read visible while the list refresh is queued.
+    /// A replacement row already has its own status, which may be newer.
+    pub fn end_read(&self, reading: &Rc<Reading>, succeeded: bool) {
+        self.reading
+            .borrow_mut()
+            .retain(|held| !Rc::ptr_eq(held, reading));
+        if succeeded {
+            self.update_rows(|row| {
+                if !reading.original.iter().any(|old| Rc::ptr_eq(old, row)) {
+                    return false;
+                }
+                Rc::make_mut(row).unread = false;
+                true
+            });
+        }
+        self.redraw_made(|row| reads_row(&reading.target, row));
     }
 
     /// Draws the rows' dates again when `today` differs from the day they
@@ -762,19 +822,28 @@ impl ThreadList {
         if text.is_empty() {
             return;
         }
+        self.update_rows(|row| {
+            if Target::for_preview(row) != *target || !row.snippet.is_empty() {
+                return false;
+            }
+            Rc::make_mut(row).snippet = text.to_string();
+            true
+        });
+        self.redraw_made(|row| Target::for_preview(row) == *target);
+    }
+
+    /// Changes row data while preserving the current pane and selection.
+    fn update_rows(&self, update: impl Fn(&mut Row) -> bool) {
         for (index, row) in self.rows.borrow_mut().iter_mut().enumerate() {
-            if mailrs_domain::Target::for_preview(row) == *target && row.snippet.is_empty() {
-                Rc::make_mut(row).snippet = text.to_string();
-                if let Some(object) = self
+            if update(row)
+                && let Some(object) = self
                     .store
                     .item(index as u32)
                     .and_downcast::<glib::BoxedAnyObject>()
-                {
-                    *object.borrow_mut::<Row>() = Rc::clone(row);
-                }
+            {
+                *object.borrow_mut::<Row>() = Rc::clone(row);
             }
         }
-        self.redraw_made(|row| mailrs_domain::Target::for_preview(row) == *target);
     }
 
     /// Marks rows from these addresses as VIP mail.
@@ -1484,6 +1553,27 @@ mod tests {
             id: id.into(),
             ..ThreadSummary::default()
         })
+    }
+
+    #[test]
+    fn a_pending_read_only_clears_the_dot_for_mail_it_covers() {
+        let grouped = ThreadSummary {
+            account_id: 1,
+            id: "t".into(),
+            unread: true,
+            ..ThreadSummary::default()
+        };
+        let flat = ThreadSummary {
+            message_id: Some("m".into()),
+            ..grouped.clone()
+        };
+        let whole = Target::thread(1, "t");
+        let one = Target::from_row(&flat);
+        assert!(reads_row(&whole, &grouped));
+        assert!(reads_row(&whole, &flat));
+        assert!(reads_row(&one, &flat));
+        assert!(!reads_row(&one, &grouped));
+        assert!(!reads_row(&Target::thread(2, "t"), &grouped));
     }
 
     #[test]
