@@ -1589,7 +1589,7 @@ impl Editor {
         drop(draft);
 
         let quiet = self.quiet.replace(true);
-        video.teams.set_active(active);
+        video.teams.set_active(active && guests);
         video.teams.set_sensitive(guests);
         video.meet.set_active(add_meet);
         video.teams.set_visible(teams);
