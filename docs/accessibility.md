@@ -354,3 +354,11 @@ says.
 Phone and SMS actions open the system's `tel:` and `sms:` handlers. On Linux,
 KDE Connect can provide these handlers and let the person choose a paired phone.
 Penguin Mail does not place a call or send an SMS by itself.
+
+## Writing with AI
+
+The composer's Write with AI menu opens a dialog with named Writing Instructions
+and Suggested Text fields, Generate Suggestion, Stop and Apply to Draft buttons.
+Suggestions remain editable before applying. Closing the dialog cancels work;
+applying returns focus to the body, where Undo restores the previous text and formatting. Empty previews and changed
+drafts report why Apply could not run.

@@ -1210,74 +1210,74 @@ msgstr "Το Penguin Mail {version} είναι ενημερωμένο"
 msgid "Could not reach GitHub to check for updates"
 msgstr "Αδύνατη η σύνδεση με το GitHub για έλεγχο ενημερώσεων"
 
-#: app/src/assistant/mod.rs:127
+#: app/src/assistant/mod.rs:128
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "Ο βοηθός είναι ανενεργός. Επιλέξτε μοντέλο στις «Προτιμήσεις»."
 
-#: app/src/assistant/mod.rs:129
+#: app/src/assistant/mod.rs:130
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Η μετάφραση δεν έχει μοντέλο. Επιλέξτε ένα στις «Προτιμήσεις», στη σελίδα "
 "«Τεχνητή νοημοσύνη»."
 
-#: app/src/assistant/mod.rs:132
+#: app/src/assistant/mod.rs:133
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Η κατάργηση εγγραφής δεν έχει μοντέλο. Επιλέξτε ένα στις «Προτιμήσεις», στη "
 "σελίδα «Τεχνητή νοημοσύνη»."
 
-#: app/src/assistant/mod.rs:135
+#: app/src/assistant/mod.rs:136
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "Η ανάγνωση κρατήσεων δεν έχει μοντέλο. Επιλέξτε ένα στις «Προτιμήσεις», στη "
 "σελίδα «Τεχνητή νοημοσύνη»."
 
-#: app/src/assistant/mod.rs:141
+#: app/src/assistant/mod.rs:142
 msgid "Choose a model for the local server in Preferences."
 msgstr "Επιλέξτε μοντέλο για τον τοπικό διακομιστή στις «Προτιμήσεις»."
 
-#: app/src/assistant/mod.rs:153
+#: app/src/assistant/mod.rs:154
 msgid "Add an Anthropic API key in Preferences."
 msgstr "Προσθέστε ένα κλειδί API της Anthropic στις «Προτιμήσεις»."
 
-#: app/src/assistant/mod.rs:160 app/src/assistant/mod.rs:183
+#: app/src/assistant/mod.rs:161 app/src/assistant/mod.rs:184
 msgid "Choose a model for {provider} in Preferences."
 msgstr "Επιλέξτε ένα μοντέλο για το {provider} στις Προτιμήσεις."
 
-#: app/src/assistant/mod.rs:168
+#: app/src/assistant/mod.rs:169
 msgid "Add a {provider} API key in Preferences."
 msgstr "Προσθέστε ένα κλειδί API για το {provider} στις Προτιμήσεις."
 
-#: app/src/assistant/mod.rs:189
+#: app/src/assistant/mod.rs:190
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "Το {tool} δεν είναι εγκατεστημένο. Εγκαταστήστε το, συνδεθείτε και δοκιμάστε "
 "ξανά."
 
-#: app/src/assistant/mod.rs:203
+#: app/src/assistant/mod.rs:204
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Το Claude Code δεν είναι εγκατεστημένο. Εγκαταστήστε το, συνδεθείτε και "
 "δοκιμάστε ξανά."
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:280
 msgid "Summarize this conversation"
 msgstr "Σύνοψη αυτής της συζήτησης"
 
-#: app/src/assistant/mod.rs:280
+#: app/src/assistant/mod.rs:281
 msgid "Explain this conversation"
 msgstr "Εξήγηση αυτής της συνομιλίας"
 
-#: app/src/assistant/mod.rs:313
+#: app/src/assistant/mod.rs:314
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Περιμένετε να ολοκληρωθεί η φόρτωση της συνομιλίας και δοκιμάστε ξανά."
 
-#: app/src/assistant/mod.rs:338
+#: app/src/assistant/mod.rs:339
 msgid "This message's headers are too large to analyze."
 msgstr "Οι κεφαλίδες αυτού του μηνύματος είναι πολύ μεγάλες για ανάλυση."
 
-#: app/src/assistant/mod.rs:348
+#: app/src/assistant/mod.rs:349
 msgid "Open a conversation first."
 msgstr "Ανοίξτε πρώτα μια συνομιλία."
 
@@ -1728,7 +1728,7 @@ msgstr "Εύρεση των ενημερωτικών σας δελτίων"
 msgid "Unsubscribing"
 msgstr "Κατάργηση εγγραφής"
 
-#: app/src/assistant/run/catalog.rs:1027
+#: app/src/assistant/run/catalog.rs:1027 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "Ανάγνωση συνημμένου"
 
@@ -1764,7 +1764,7 @@ msgstr "Διαγραφή συμβάντος"
 msgid "Answering an invitation"
 msgstr "Απάντηση σε πρόσκληση"
 
-#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:287
+#: app/src/assistant/run/catalog.rs:1189 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "Σε εξέλιξη"
 
@@ -2240,72 +2240,80 @@ msgid_plural "Thought for {count} seconds"
 msgstr[0] "Σκέφτηκε για {count} δευτερόλεπτο"
 msgstr[1] "Σκέφτηκε για {count} δευτερόλεπτα"
 
-#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:281
+msgid "Listing conversation messages"
+msgstr "Παράθεση μηνυμάτων συνομιλίας"
+
 #: app/src/assistant/turn.rs:282
+msgid "Reading a message"
+msgstr "Ανάγνωση μηνύματος"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:285
 msgid "Searching the web"
 msgstr "Αναζήτηση στο διαδίκτυο"
 
-#: app/src/assistant/turn.rs:283
+#: app/src/assistant/turn.rs:286
 msgid "Reading a web page"
 msgstr "Ανάγνωση ιστοσελίδας"
 
-#: app/src/assistant/turn.rs:284
+#: app/src/assistant/turn.rs:287
 msgid "Reading a skill"
 msgstr "Ανάγνωση δεξιότητας"
 
-#: app/src/assistant/turn.rs:285
+#: app/src/assistant/turn.rs:288
 msgid "Reading a skill's file"
 msgstr "Ανάγνωση αρχείου δεξιότητας"
 
-#: app/src/assistant/turn.rs:286
+#: app/src/assistant/turn.rs:289
 msgid "Running a command in the sandbox"
 msgstr "Εκτέλεση εντολής στο περιβάλλον απομόνωσης"
 
-#: app/src/assistant/turn.rs:302
+#: app/src/assistant/turn.rs:305
 msgid "Follow Up"
 msgstr "Για παρακολούθηση"
 
-#: app/src/assistant/turn.rs:303
+#: app/src/assistant/turn.rs:306
 msgid "Promotions"
 msgstr "Προωθήσεις"
 
-#: app/src/assistant/turn.rs:304
+#: app/src/assistant/turn.rs:307
 msgid "Inbox"
 msgstr "Εισερχόμενα"
 
-#: app/src/assistant/turn.rs:305
+#: app/src/assistant/turn.rs:308
 msgid "Sent"
 msgstr "Απεσταλμένα"
 
-#: app/src/assistant/turn.rs:306
+#: app/src/assistant/turn.rs:309
 msgid "Drafts"
 msgstr "Πρόχειρα"
 
-#: app/src/assistant/turn.rs:307
+#: app/src/assistant/turn.rs:310
 msgid "Trash"
 msgstr "Κάδος απορριμμάτων"
 
-#: app/src/assistant/turn.rs:308
+#: app/src/assistant/turn.rs:311
 msgid "Junk"
 msgstr "Ανεπιθύμητα"
 
-#: app/src/assistant/turn.rs:309
+#: app/src/assistant/turn.rs:312
 msgid "Flagged"
 msgstr "Με σημαία"
 
-#: app/src/assistant/turn.rs:310
+#: app/src/assistant/turn.rs:313
 msgid "Updates"
 msgstr "Ενημερώσεις"
 
-#: app/src/assistant/turn.rs:311
+#: app/src/assistant/turn.rs:314
 msgid "Social"
 msgstr "Κοινωνικά δίκτυα"
 
-#: app/src/assistant/turn.rs:312
+#: app/src/assistant/turn.rs:315
 msgid "Primary"
 msgstr "Κύρια"
 
-#: app/src/assistant/turn.rs:313
+#: app/src/assistant/turn.rs:316
 msgid "Focused"
 msgstr "Εστιασμένα"
 
@@ -4342,8 +4350,8 @@ msgstr ""
 "Πρόχειρα κρυπτογραφημένο με το δικό σας κλειδί, και αυτός ο υπολογιστής δεν "
 "έχει κλειδί ή πιστοποιητικό για {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2376
-#: app/src/ui/composer/mod.rs:2379
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:290
+#: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "Αυτός ο λογαριασμός δεν είναι συνδεδεμένος."
 
@@ -4998,21 +5006,21 @@ msgstr "Κινεζικά"
 msgid "English"
 msgstr "Αγγλικά"
 
-#: app/src/translation.rs:965 app/src/translation.rs:981
-#: app/src/translation.rs:990
+#: app/src/translation.rs:970 app/src/translation.rs:986
+#: app/src/translation.rs:995
 msgid "The message goes to {host}, for {model} to read."
 msgstr "Το μήνυμα αποστέλλεται στο {host}, για να το διαβάσει το {model}."
 
-#: app/src/translation.rs:969
+#: app/src/translation.rs:974
 msgid "The message goes to {model} on this computer and no further."
 msgstr ""
 "Το μήνυμα πηγαίνει στο {model} σε αυτόν τον υπολογιστή και πουθενά αλλού."
 
-#: app/src/translation.rs:974
+#: app/src/translation.rs:979
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "Το μήνυμα αποστέλλεται στην Anthropic, για να το διαβάσει το {model}."
 
-#: app/src/translation.rs:978
+#: app/src/translation.rs:983
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""
@@ -5037,8 +5045,8 @@ msgstr "Σήμανση όλων ως αναγνωσμένα"
 msgid "Open Penguin Mail"
 msgstr "Άνοιγμα του Penguin Mail"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1675
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1681
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -5258,8 +5266,8 @@ msgstr "Αντιγραφή συνδέσμου"
 #: app/src/ui/calendar/editor.rs:192 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:345
-#: app/src/ui/composer/mod.rs:2170 app/src/ui/composer/mod.rs:2393
-#: app/src/ui/composer/mod.rs:2768 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/mod.rs:2176 app/src/ui/composer/mod.rs:2399
+#: app/src/ui/composer/mod.rs:2774 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5690,7 +5698,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2089
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2095
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "Αποστολή"
@@ -5737,7 +5745,7 @@ msgstr ""
 "Τα εργαλεία είναι απενεργοποιημένα για αυτήν τη συνομιλία και τις επόμενες "
 "ερωτήσεις. Επιλέξτε Νέα συνομιλία για να τα χρησιμοποιήσετε ξανά."
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
 msgid "Stop"
 msgstr "Διακοπή"
 
@@ -5858,7 +5866,7 @@ msgid "No models found."
 msgstr "Δεν βρέθηκαν μοντέλα."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1767
-#: app/src/ui/composer/mod.rs:2537
+#: app/src/ui/composer/mod.rs:2543
 msgid "Remove {file}"
 msgstr "Αφαίρεση του {file}"
 
@@ -5900,7 +5908,7 @@ msgid "Edit {server}"
 msgstr "Επεξεργασία του {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1762
-#: app/src/ui/composer/mod.rs:2533 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2539 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3766
 msgid "Remove"
@@ -5944,7 +5952,7 @@ msgstr ""
 "συνδέεται σε διακομιστή μέσω HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3185 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3191 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Όνομα"
@@ -5980,7 +5988,7 @@ msgstr "Δοκιμή"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:188
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3190
+#: app/src/ui/composer/editor.rs:345 app/src/ui/composer/mod.rs:3196
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:529
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -6670,7 +6678,7 @@ msgstr "Μόνο νέες"
 msgid "New and existing"
 msgstr "Νέες και υπάρχουσες"
 
-#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:639 app/src/ui/composer/mod.rs:658
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -6848,7 +6856,7 @@ msgstr "Αδυναμία επισύναψης του {file}: {reason}"
 msgid "Time zone"
 msgstr "Ζώνη ώρας"
 
-#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2021 app/src/ui/composer/mod.rs:472
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
@@ -7406,7 +7414,7 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Αφαιρέθηκε {count} συμβάν από το ημερολόγιό σας"
 msgstr[1] "Αφαιρέθηκαν {count} συμβάντα από το ημερολόγιό σας"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1512
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1518
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7856,6 +7864,99 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "Αποδοχή αυτού του πιστοποιητικού"
 
+#: app/src/ui/composer/ai.rs:15
+msgid "Write a Message…"
+msgstr "Σύνταξη μηνύματος…"
+
+#: app/src/ui/composer/ai.rs:16
+msgid "Write a message based on these notes:"
+msgstr "Γράψε ένα μήνυμα βάσει αυτών των σημειώσεων:"
+
+#: app/src/ui/composer/ai.rs:20
+msgid "Improve Writing…"
+msgstr "Βελτίωση κειμένου…"
+
+#: app/src/ui/composer/ai.rs:21
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr "Βελτίωσε τη σαφήνεια και το ύφος διατηρώντας το νόημα."
+
+#: app/src/ui/composer/ai.rs:25
+msgid "Correct Spelling and Grammar…"
+msgstr "Διόρθωση ορθογραφίας και γραμματικής…"
+
+#: app/src/ui/composer/ai.rs:26
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr "Διόρθωσε την ορθογραφία και τη γραμματική χωρίς να αλλάξεις το νόημα."
+
+#: app/src/ui/composer/ai.rs:30
+msgid "Translate…"
+msgstr "Μετάφραση…"
+
+#: app/src/ui/composer/ai.rs:31
+msgid "Translate into the language chosen in AI preferences."
+msgstr "Μετάφρασε στη γλώσσα που επιλέχθηκε στις προτιμήσεις ΤΝ."
+
+#: app/src/ui/composer/ai.rs:35
+msgid "Suggest a Reply…"
+msgstr "Πρόταση απάντησης…"
+
+#: app/src/ui/composer/ai.rs:37
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr "Πρότεινε μια απάντηση στην αλληλογραφία. Μην επινοείς γεγονότα ή δεσμεύσεις."
+
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
+#: app/src/ui/composer/ai.rs:81
+msgid "Write with AI"
+msgstr "Σύνταξη με ΤΝ"
+
+#: app/src/ui/composer/ai.rs:96
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr "Ελέγξτε την πρόταση πριν την εφαρμόσετε. Αντικαθιστά το επιλεγμένο κείμενο ή το σώμα πάνω από την υπογραφή. Η μορφοποίηση αυτού του τμήματος αντικαθίσταται. Μόνο η «Πρόταση απάντησης» μπορεί να διαβάσει τη συνομιλία και τα συνημμένα της."
+
+#: app/src/ui/composer/ai.rs:103
+msgid "Writing Instructions"
+msgstr "Οδηγίες σύνταξης"
+
+#: app/src/ui/composer/ai.rs:111
+msgid "Generate Suggestion"
+msgstr "Δημιουργία πρότασης"
+
+#: app/src/ui/composer/ai.rs:114
+msgid "Apply to Draft"
+msgstr "Εφαρμογή στο πρόχειρο"
+
+#: app/src/ui/composer/ai.rs:127
+msgid "Suggested Text"
+msgstr "Προτεινόμενο κείμενο"
+
+#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:322
+msgid "The draft changed. Close this dialog and try again."
+msgstr "Το πρόχειρο άλλαξε. Κλείστε αυτό το παράθυρο και δοκιμάστε ξανά."
+
+#: app/src/ui/composer/ai.rs:206
+msgid "Generating suggestion…"
+msgstr "Δημιουργία πρότασης…"
+
+#: app/src/ui/composer/ai.rs:264
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr "Ελέγξτε και επεξεργαστείτε την πρόταση και μετά εφαρμόστε την στο πρόχειρο."
+
+#: app/src/ui/composer/ai.rs:268
+msgid "Could not generate a suggestion: {reason}"
+msgstr "Δεν ήταν δυνατή η δημιουργία πρότασης: {reason}"
+
+#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:319
+msgid "No suggestion was applied."
+msgstr "Δεν εφαρμόστηκε καμία πρόταση."
+
+#: app/src/ui/composer/ai.rs:301
+msgid "The original conversation is no longer available."
+msgstr "Η αρχική συνομιλία δεν είναι πλέον διαθέσιμη."
+
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "Δεν ήταν δυνατή η επικόλληση της εικόνας"
@@ -7880,6 +7981,14 @@ msgstr ""
 msgid "Description"
 msgstr "Περιγραφή"
 
+#: app/src/ui/composer/editor.rs:757
+msgid "The signature has changed. Select the text you want AI to edit."
+msgstr "Η υπογραφή άλλαξε. Επιλέξτε το κείμενο που θέλετε να επεξεργαστεί η ΤΝ."
+
+#: app/src/ui/composer/editor.rs:768
+msgid "Select text without inline images to edit with AI."
+msgstr "Επιλέξτε κείμενο χωρίς ενσωματωμένες εικόνες για επεξεργασία με ΤΝ."
+
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
 msgstr "{file}, προεπισκόπηση"
@@ -7896,420 +8005,420 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του {file}: {reason}
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:154
+#: app/src/ui/composer/mod.rs:156
 msgid "Attach Files…"
 msgstr "Επισύναψη αρχείων…"
 
-#: app/src/ui/composer/mod.rs:157 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "Πρότυπα"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1140
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
-#: app/src/ui/composer/mod.rs:162
+#: app/src/ui/composer/mod.rs:164
 msgid "Sign"
 msgstr "Υπογραφή"
 
-#: app/src/ui/composer/mod.rs:163
+#: app/src/ui/composer/mod.rs:165
 msgid "Encrypt"
 msgstr "Κρυπτογράφηση"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:173
 msgid "Request Read Receipt"
 msgstr "Αίτηση απόδειξης ανάγνωσης"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2059
+#: app/src/ui/composer/mod.rs:437 app/src/ui/conversation.rs:2059
 msgid "Choose a Time…"
 msgstr "Επιλογή ώρας…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2186
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2192
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "Αποστολή αργότερα"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1719
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1725
 msgid "Send (Ctrl+Enter)"
 msgstr "Αποστολή (Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:454
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Επισύναψη αρχείων (Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:461
 msgid "Save as Template…"
 msgstr "Αποθήκευση ως πρότυπο…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:478
 msgid "Add a recipient this computer can encrypt to."
 msgstr ""
 "Προσθέστε έναν παραλήπτη για τον οποίο αυτός ο υπολογιστής μπορεί να "
 "κρυπτογραφήσει."
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:523
 msgid "Recipients"
 msgstr "Παραλήπτες"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:524
 msgid "Carbon copy"
 msgstr "Κοινοποίηση"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:525
 msgid "Blind carbon copy"
 msgstr "Κρυφή κοινοποίηση"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:544
 msgid "Cc/Bcc"
 msgstr "Κοιν./Κρυφή κοιν."
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:545 app/src/ui/composer/mod.rs:1319
 msgid "Show Cc and Bcc"
 msgstr "Εμφάνιση κοινοποίησης και κρυφής κοινοποίησης"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:559
 msgid "+suffix or .suffix"
 msgstr "+κατάληξη ή .κατάληξη"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:562
 msgid "Address Suffix"
 msgstr "Κατάληξη διεύθυνσης"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:574 app/src/ui/composer/mod.rs:579
 msgid "New Masked Address"
 msgstr "Νέα καλυμμένη διεύθυνση"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:596
 msgid "Masked"
 msgstr "Καλυμμένη"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:624 app/src/ui/composer/mod.rs:625
 #: app/src/ui/rules.rs:443 app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "Από"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:444
+#: app/src/ui/composer/mod.rs:630 app/src/ui/rules.rs:444
 msgid "To"
 msgstr "Προς"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:634
 msgid "Cc"
 msgstr "Κοιν."
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:636
 msgid "Bcc"
 msgstr "Κρυφή κοιν."
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/rules.rs:445
+#: app/src/ui/composer/mod.rs:646 app/src/ui/rules.rs:445
 #: app/src/ui/templates.rs:193 app/src/ui/thread_list/sort.rs:56
 #: app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "Θέμα"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:685 app/src/ui/composer/mod.rs:689
 msgid "Show trimmed content"
 msgstr "Εμφάνιση περικομμένου περιεχομένου"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:710
 msgid "Formatting"
 msgstr "Μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1478
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1484
 msgid "Forwarded Message"
 msgstr "Προωθημένο μήνυμα"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1317
 msgid "Hide Cc and Bcc"
 msgstr "Απόκρυψη κοινοποίησης και κρυφής κοινοποίησης"
 
-#: app/src/ui/composer/mod.rs:1396
+#: app/src/ui/composer/mod.rs:1402
 msgid "Remove Quoted Text"
 msgstr "Αφαίρεση κειμένου παράθεσης"
 
-#: app/src/ui/composer/mod.rs:1397
+#: app/src/ui/composer/mod.rs:1403
 msgid "Do Not Forward the Original"
 msgstr "Χωρίς προώθηση του αρχικού"
 
-#: app/src/ui/composer/mod.rs:1507
+#: app/src/ui/composer/mod.rs:1513
 msgid "Quoted text removed"
 msgstr "Το κείμενο παράθεσης αφαιρέθηκε"
 
-#: app/src/ui/composer/mod.rs:1508
+#: app/src/ui/composer/mod.rs:1514
 msgid "Forwarded message removed"
 msgstr "Το προωθημένο μήνυμα αφαιρέθηκε"
 
-#: app/src/ui/composer/mod.rs:1613
+#: app/src/ui/composer/mod.rs:1619
 msgid "Sending from {address}"
 msgstr "Αποστολή από {address}"
 
-#: app/src/ui/composer/mod.rs:1619
+#: app/src/ui/composer/mod.rs:1625
 msgid "Could not make a masked address: {reason}"
 msgstr "Δεν ήταν δυνατή η δημιουργία καλυμμένης διεύθυνσης: {reason}"
 
-#: app/src/ui/composer/mod.rs:1683
+#: app/src/ui/composer/mod.rs:1689
 msgid "Scheduled to send {when}"
 msgstr "Προγραμματισμένη αποστολή {when}"
 
-#: app/src/ui/composer/mod.rs:1707 app/src/ui/composer/mod.rs:2208
+#: app/src/ui/composer/mod.rs:1713 app/src/ui/composer/mod.rs:2214
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr ""
 "Επιλέξτε αποστολέα και εισαγάγετε μια επιτρεπόμενη κατάληξη διεύθυνσης."
 
-#: app/src/ui/composer/mod.rs:1882 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1888 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Ακύρωση αποστολής"
 
-#: app/src/ui/composer/mod.rs:2081 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2087 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Αποστολή…"
 
-#: app/src/ui/composer/mod.rs:2133
+#: app/src/ui/composer/mod.rs:2139
 msgid "Attachment Missing?"
 msgstr "Λείπει συνημμένο;"
 
-#: app/src/ui/composer/mod.rs:2135
+#: app/src/ui/composer/mod.rs:2141
 msgid "The message says “{sentence}” and carries no file."
 msgstr "Το μήνυμα λέει «{sentence}» αλλά δεν έχει κανένα αρχείο."
 
-#: app/src/ui/composer/mod.rs:2140
+#: app/src/ui/composer/mod.rs:2146
 msgid "Add Attachment"
 msgstr "Προσθήκη συνημμένου"
 
-#: app/src/ui/composer/mod.rs:2141
+#: app/src/ui/composer/mod.rs:2147
 msgid "Send Anyway"
 msgstr "Αποστολή παρ’ όλα αυτά"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2169
 msgid "Send Without Encryption?"
 msgstr "Αποστολή χωρίς κρυπτογράφηση;"
 
-#: app/src/ui/composer/mod.rs:2165
+#: app/src/ui/composer/mod.rs:2171
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Αυτό το μήνυμα επρόκειτο να σταλεί κρυπτογραφημένο, αλλά αυτό δεν είναι "
 "δυνατό. {reason}"
 
-#: app/src/ui/composer/mod.rs:2171
+#: app/src/ui/composer/mod.rs:2177
 msgid "Send Readable"
 msgstr "Αποστολή χωρίς κρυπτογράφηση"
 
-#: app/src/ui/composer/mod.rs:2187
+#: app/src/ui/composer/mod.rs:2193
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Το Penguin Mail το στέλνει αυτήν την ώρα όσο εκτελείται, ακόμη και στην "
 "περιοχή ειδοποιήσεων."
 
-#: app/src/ui/composer/mod.rs:2188
+#: app/src/ui/composer/mod.rs:2194
 msgid "Schedule"
 msgstr "Προγραμματισμός"
 
-#: app/src/ui/composer/mod.rs:2292
+#: app/src/ui/composer/mod.rs:2298
 msgid "Draft saved, encrypted to your own key"
 msgstr "Το πρόχειρο αποθηκεύτηκε, κρυπτογραφημένο με το δικό σας κλειδί"
 
-#: app/src/ui/composer/mod.rs:2294
+#: app/src/ui/composer/mod.rs:2300
 msgid "Draft saved"
 msgstr "Το πρόχειρο αποθηκεύτηκε"
 
-#: app/src/ui/composer/mod.rs:2388
+#: app/src/ui/composer/mod.rs:2394
 msgid "Save as Draft?"
 msgstr "Αποθήκευση ως πρόχειρο;"
 
-#: app/src/ui/composer/mod.rs:2392 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2398 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Απόρριψη"
 
-#: app/src/ui/composer/mod.rs:2394
+#: app/src/ui/composer/mod.rs:2400
 msgid "Save Draft"
 msgstr "Αποθήκευση πρόχειρου"
 
-#: app/src/ui/composer/mod.rs:2436
+#: app/src/ui/composer/mod.rs:2442
 msgid "Attach Files"
 msgstr "Επισύναψη αρχείων"
 
-#: app/src/ui/composer/mod.rs:2475
+#: app/src/ui/composer/mod.rs:2481
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2480
+#: app/src/ui/composer/mod.rs:2486
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} συνημμένο"
 msgstr[1] "{count} συνημμένα"
 
-#: app/src/ui/composer/mod.rs:2521
+#: app/src/ui/composer/mod.rs:2527
 msgid "Open {file}"
 msgstr "Άνοιγμα του {file}"
 
-#: app/src/ui/composer/mod.rs:2574
+#: app/src/ui/composer/mod.rs:2580
 msgid "Bold (Ctrl+B)"
 msgstr "Έντονα (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2575
+#: app/src/ui/composer/mod.rs:2581
 msgid "Italic (Ctrl+I)"
 msgstr "Πλάγια (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2584
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Διακριτή διαγραφή (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2581
+#: app/src/ui/composer/mod.rs:2587
 msgid "Code (Ctrl+E)"
 msgstr "Κώδικας (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2618
+#: app/src/ui/composer/mod.rs:2624
 msgid "Link (Ctrl+K)"
 msgstr "Σύνδεσμος (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2628
+#: app/src/ui/composer/mod.rs:2634
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Λίστα με κουκκίδες (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2633
+#: app/src/ui/composer/mod.rs:2639
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Αριθμημένη λίστα (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2638
+#: app/src/ui/composer/mod.rs:2644
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Παράθεση (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2658
+#: app/src/ui/composer/mod.rs:2664
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Εισαγωγή εικόνας (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2668
+#: app/src/ui/composer/mod.rs:2674
 msgid "Paragraph"
 msgstr "Παράγραφος"
 
-#: app/src/ui/composer/mod.rs:2669
+#: app/src/ui/composer/mod.rs:2675
 msgid "Heading 1"
 msgstr "Επικεφαλίδα 1"
 
-#: app/src/ui/composer/mod.rs:2670
+#: app/src/ui/composer/mod.rs:2676
 msgid "Heading 2"
 msgstr "Επικεφαλίδα 2"
 
-#: app/src/ui/composer/mod.rs:2671
+#: app/src/ui/composer/mod.rs:2677
 msgid "Heading 3"
 msgstr "Επικεφαλίδα 3"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2678
 msgid "Code Block"
 msgstr "Μπλοκ κώδικα"
 
-#: app/src/ui/composer/mod.rs:2686
+#: app/src/ui/composer/mod.rs:2692
 msgid "Turn Markdown into Formatting"
 msgstr "Μετατροπή Markdown σε μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Clear Formatting"
 msgstr "Εκκαθάριση μορφοποίησης"
 
-#: app/src/ui/composer/mod.rs:2696
+#: app/src/ui/composer/mod.rs:2702
 msgid "Write in Markdown"
 msgstr "Γραφή σε Markdown"
 
-#: app/src/ui/composer/mod.rs:2703 app/src/ui/composer/mod.rs:2707
+#: app/src/ui/composer/mod.rs:2709 app/src/ui/composer/mod.rs:2713
 msgid "More Formatting"
 msgstr "Περισσότερη μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:2751
+#: app/src/ui/composer/mod.rs:2757
 msgid "Add a Link"
 msgstr "Προσθήκη συνδέσμου"
 
-#: app/src/ui/composer/mod.rs:2757
+#: app/src/ui/composer/mod.rs:2763
 msgid "Text"
 msgstr "Κείμενο"
 
-#: app/src/ui/composer/mod.rs:2769
+#: app/src/ui/composer/mod.rs:2775
 msgid "Add Link"
 msgstr "Προσθήκη συνδέσμου"
 
-#: app/src/ui/composer/mod.rs:2805
+#: app/src/ui/composer/mod.rs:2811
 msgid "Markdown formatted"
 msgstr "Το Markdown μορφοποιήθηκε"
 
-#: app/src/ui/composer/mod.rs:2924
+#: app/src/ui/composer/mod.rs:2930
 msgid "Pasted as rich text"
 msgstr "Επικολλήθηκε ως εμπλουτισμένο κείμενο"
 
-#: app/src/ui/composer/mod.rs:2925
+#: app/src/ui/composer/mod.rs:2931
 msgid "Paste as Plain Text"
 msgstr "Επικόλληση ως απλό κείμενο"
 
-#: app/src/ui/composer/mod.rs:2959
+#: app/src/ui/composer/mod.rs:2965
 msgid "Editing as Markdown"
 msgstr "Επεξεργασία ως Markdown"
 
-#: app/src/ui/composer/mod.rs:2995
+#: app/src/ui/composer/mod.rs:3001
 msgid "Images"
 msgstr "Εικόνες"
 
-#: app/src/ui/composer/mod.rs:3000
+#: app/src/ui/composer/mod.rs:3006
 msgid "Insert Image"
 msgstr "Εισαγωγή εικόνας"
 
-#: app/src/ui/composer/mod.rs:3047
+#: app/src/ui/composer/mod.rs:3053
 msgid "Could not read the file: {reason}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου: {reason}"
 
-#: app/src/ui/composer/mod.rs:3129
+#: app/src/ui/composer/mod.rs:3135
 msgid "No Templates Yet"
 msgstr "Κανένα πρότυπο ακόμη"
 
-#: app/src/ui/composer/mod.rs:3179
+#: app/src/ui/composer/mod.rs:3185
 msgid "Save as Template"
 msgstr "Αποθήκευση ως πρότυπο"
 
-#: app/src/ui/composer/mod.rs:3181
+#: app/src/ui/composer/mod.rs:3187
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Σύμβολα κράτησης θέσης όπως το {{first_name}} συμπληρώνονται κάθε φορά που "
 "το χρησιμοποιείτε."
 
-#: app/src/ui/composer/mod.rs:3209 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3215 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Δώστε ένα όνομα στο πρότυπο"
 
-#: app/src/ui/composer/mod.rs:3217
+#: app/src/ui/composer/mod.rs:3223
 msgid "Template saved"
 msgstr "Το πρότυπο αποθηκεύτηκε"
 
-#: app/src/ui/composer/mod.rs:3220
+#: app/src/ui/composer/mod.rs:3226
 msgid "Template not saved: {reason}"
 msgstr "Το πρότυπο δεν αποθηκεύτηκε: {reason}"
 
-#: app/src/ui/composer/mod.rs:3343
+#: app/src/ui/composer/mod.rs:3349
 msgid "This looks like Markdown"
 msgstr "Αυτό μοιάζει με Markdown"
 
-#: app/src/ui/composer/mod.rs:3349
+#: app/src/ui/composer/mod.rs:3355
 msgid "Format"
 msgstr "Μορφοποίηση"
 
-#: app/src/ui/composer/mod.rs:3350
+#: app/src/ui/composer/mod.rs:3356
 msgid "Turn the Markdown into rich text"
 msgstr "Μετατροπή του Markdown σε εμπλουτισμένο κείμενο"
 
-#: app/src/ui/composer/mod.rs:3356 app/src/ui/composer/mod.rs:3360
+#: app/src/ui/composer/mod.rs:3362 app/src/ui/composer/mod.rs:3366
 msgid "Dismiss"
 msgstr "Απόρριψη"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3449
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Το πρόχειρο φυλάσσεται σε αυτόν τον υπολογιστή, ώστε να το ολοκληρώσετε "
 "αργότερα εδώ."
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3453
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Το πρόχειρο φυλάσσεται στο {provider}, ώστε να το ολοκληρώσετε αργότερα σε "
 "οποιαδήποτε συσκευή."
 
-#: app/src/ui/composer/mod.rs:3451
+#: app/src/ui/composer/mod.rs:3457
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""

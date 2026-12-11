@@ -267,3 +267,4 @@ sync/src/services/carddav.rs
 gmail/src/people.rs
 sync/src/services/google/mod.rs
 domain/src/contact.rs
+app/src/ui/composer/ai.rs

@@ -81,6 +81,7 @@ pub(super) mod checks {
         let c = Composer::open(
             core,
             Writing {
+                ai: Rc::new(Default::default),
                 identities: vec![Identity {
                     suffixes: Default::default(),
                     account_id: 1,
