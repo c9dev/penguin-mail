@@ -7,11 +7,11 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
-- Drop files from another app anywhere in a message you are writing to attach them, including pictures, without inserting their file addresses into the text.
+- Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
 
 ### Fixed
 
-- Files dropped from Finder finish attaching after the drop ends on macOS.
+- On a Mac, files dragged from Finder onto a message attach to it.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
 
 ## 1.1.1 (2026-12-04)

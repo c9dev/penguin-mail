@@ -3086,7 +3086,7 @@ impl Composer {
         html
     }
 
-    /// Dropped files, including images, become attachments.
+    /// Dropped pictures go into the text, as pasted ones do; other files attach.
     fn accept_files(self: &Rc<Self>) {
         let context = glib::MainContext::ref_thread_default();
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
@@ -3100,7 +3100,7 @@ impl Composer {
             // macOS ends its temporary drop context before file reads finish.
             context.spawn_local(async move {
                 for file in list.files() {
-                    c.add_file(&file, false).await;
+                    c.add_file(&file, true).await;
                 }
             });
             true
