@@ -41,6 +41,13 @@ pub fn matches(criteria: &FilterCriteria, meta: &MessageMeta, body: Option<&str>
     // Each given criterion answers whether it holds; a rule with none
     // given matches nothing, so a blank rule cannot sweep the Inbox.
     let mut given = Vec::new();
+    if let Some(domain) = &criteria.sender_domain {
+        given.push(
+            meta.from
+                .as_ref()
+                .is_some_and(|from| domain.matches(&from.email)),
+        );
+    }
     if let Some(f) = criteria.from.as_deref().filter(|f| !f.trim().is_empty()) {
         given.push(has(&sender, f));
     }
@@ -75,6 +82,55 @@ mod tests {
     use mailrs_domain::{Address, FilterCriteria, MessageMeta};
 
     use super::*;
+
+    #[test]
+    fn sender_domains_match_labels_not_names_or_similar_domains() {
+        let mut meta = from_ann();
+        let mut criteria = FilterCriteria {
+            sender_domain: mailrs_domain::SenderDomain::parse("Allegro.cz", true),
+            subject: Some("order".into()),
+            has_attachment: true,
+            ..Default::default()
+        };
+        meta.subject = "Your ORDER number 123".into();
+        meta.has_attachments = true;
+        for (email, expected) in [
+            ("news@allegro.cz", true),
+            ("news@lists.allegro.cz", true),
+            ("news@a.LISTS.ALLEGRO.CZ", true),
+            ("news@notallegro.cz", false),
+            ("news@allegro.cz.evil.example", false),
+            ("allegro.cz@evil.example", false),
+        ] {
+            meta.from = Some(Address {
+                name: Some("allegro.cz".into()),
+                email: email.into(),
+            });
+            assert_eq!(matches(&criteria, &meta, None), expected, "{email}");
+        }
+        meta.from = Some(Address {
+            name: None,
+            email: "news@lists.allegro.cz".into(),
+        });
+        criteria.sender_domain.as_mut().unwrap().include_subdomains = false;
+        assert!(!matches(&criteria, &meta, None));
+        criteria.sender_domain.as_mut().unwrap().include_subdomains = true;
+        meta.has_attachments = false;
+        assert!(!matches(&criteria, &meta, None));
+        meta.has_attachments = true;
+        meta.subject = "Receipt".into();
+        assert!(!matches(&criteria, &meta, None));
+        for invalid in [
+            "",
+            "*.allegro.cz",
+            "@allegro.cz",
+            "allegro..cz",
+            "allegro.cz/",
+            "-allegro.cz",
+        ] {
+            assert!(mailrs_domain::SenderDomain::parse(invalid, true).is_none());
+        }
+    }
 
     fn from_ann() -> MessageMeta {
         MessageMeta {

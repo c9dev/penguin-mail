@@ -289,7 +289,12 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         top: u32,
         changes: &mut Vec<RemoteChange>,
     ) -> Result<(Vec<u32>, Vec<u32>), BackendError> {
-        let held = self.held(mailbox, top).await?;
+        // An empty mailbox holds nothing, and Proton Bridge answers a search
+        // of one with a NO.
+        let held = match selected.exists {
+            0 => UidSet::new(),
+            _ => self.held(mailbox, top).await?,
+        };
         let mut deleted = Vec::new();
         // Every message the SELECT counted is still undeleted: none is
         // marked `\Deleted`, and the second search would find nothing.
