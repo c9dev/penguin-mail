@@ -20,8 +20,7 @@ use super::pictures;
 use super::removals::{Removal, Removals};
 use super::richbuffer::{self, Anchors};
 use crate::compose::{
-    LineChange, LinePrefix, OutgoingAttachment, Unfolding, markdown_to_html, signature_change,
-    toggle_prefix,
+    LineChange, LinePrefix, OutgoingAttachment, Unfolding, signature_change, toggle_prefix,
 };
 use crate::settings::ComposeFormat;
 use mailrs_client::richtext::{Block, BlockKind, RichBody, Style};
@@ -1443,11 +1442,13 @@ impl Editor {
         }
     }
 
-    /// The body as the HTML part of the message.
+    /// The body as HTML on its own. The preview takes the sending path, which
+    /// puts an HTML signature in, so only the checks read the body this way.
+    #[cfg(test)]
     pub fn html(&self) -> String {
         match self.format.get() {
             ComposeFormat::Rich => self.rich().to_html(),
-            ComposeFormat::Markdown => markdown_to_html(&self.source()),
+            ComposeFormat::Markdown => crate::compose::markdown_to_html(&self.source()),
         }
     }
 
