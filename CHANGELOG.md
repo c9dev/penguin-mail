@@ -11,11 +11,13 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Improved
 
+- Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
 - Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
 
 ### Fixed
 
 - Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
+- On a Mac, files dragged from Finder onto a message attach to it.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
 - Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
 ### New

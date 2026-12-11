@@ -885,7 +885,7 @@ impl Composer {
         composer.wire_markdown();
         composer.refresh_history();
         composer.fill_format_bar(&format_bar);
-        composer.accept_images();
+        composer.accept_files();
         composer.check_send();
         composer.check_keys();
         composer.check_own();
@@ -3078,15 +3078,19 @@ impl Composer {
         crate::compose::with_parts_as_data(html, &self.attachments.borrow())
     }
 
-    /// Pasted images go into the text; dropped files go in or attach.
-    fn accept_images(self: &Rc<Self>) {
+    /// Dropped pictures go into the text, as pasted ones do; other files attach.
+    fn accept_files(self: &Rc<Self>) {
+        let context = glib::MainContext::ref_thread_default();
         let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
+        // Take files before text fields can insert their addresses.
+        drop.set_propagation_phase(gtk::PropagationPhase::Capture);
         let weak = Rc::downgrade(self);
         drop.connect_drop(move |_, value, _, _| {
             let (Some(c), Ok(list)) = (weak.upgrade(), value.get::<gdk::FileList>()) else {
                 return false;
             };
-            glib::spawn_future_local(async move {
+            // macOS ends its temporary drop context before file reads finish.
+            context.spawn_local(async move {
                 for file in list.files() {
                     c.add_file(&file, true).await;
                 }
