@@ -39,6 +39,24 @@ async fn saving_a_draft_twice_leaves_one() {
 }
 
 #[tokio::test]
+async fn a_replaced_draft_leaves_the_store_with_the_save() {
+    let h = outlook().await;
+    h.bootstrap_all().await;
+    let first = h.sync.save_draft(RAW.to_vec(), None, None).await.unwrap();
+    h.look().await;
+    assert!(h.stored(&first.draft_id).await, "the look stores it");
+
+    let second = h
+        .sync
+        .save_draft(RAW.to_vec(), None, Some(first.draft_id.clone()))
+        .await
+        .unwrap();
+
+    assert_ne!(first.draft_id, second.draft_id);
+    assert!(!h.stored(&first.draft_id).await);
+}
+
+#[tokio::test]
 async fn sending_a_draft_moves_it_to_sent() {
     let h = outlook().await;
     h.bootstrap_all().await;

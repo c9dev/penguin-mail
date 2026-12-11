@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
 
 ## 1.1.1 (2026-12-04)
