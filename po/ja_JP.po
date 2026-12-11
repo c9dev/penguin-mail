@@ -15186,11 +15186,11 @@ msgstr "このメッセージは開封通知を求めていません。"
 msgid "The server refused this request."
 msgstr "サーバーがこのリクエストを拒否しました。"
 
-#: sync/src/account/writes.rs:829
+#: sync/src/account/writes.rs:808
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider}が混み合っています。{conversations}の処理を続けています。"
 
-#: sync/src/account/writes.rs:852
+#: sync/src/account/writes.rs:831
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -15198,7 +15198,7 @@ msgstr ""
 "{provider}が混み合っているため、{conversations}に「{action}」を実行できません"
 "でした。少し待って再試行してください。"
 
-#: sync/src/account/writes.rs:861
+#: sync/src/account/writes.rs:840
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -15206,20 +15206,20 @@ msgstr ""
 "{provider}が{waited}の間混み合っていたため、{conversations}に「{action}」を実"
 "行できませんでした。"
 
-#: sync/src/account/writes.rs:868
+#: sync/src/account/writes.rs:847
 msgid "{action} failed: {reason}"
 msgstr "{action}に失敗しました: {reason}"
 
-#: sync/src/account/writes.rs:886
+#: sync/src/account/writes.rs:865
 msgid "a moment"
 msgstr "少しの間"
 
-#: sync/src/account/writes.rs:888
+#: sync/src/account/writes.rs:867
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count}秒"
 
-#: sync/src/account/writes.rs:893
+#: sync/src/account/writes.rs:872
 msgid "a minute"
 msgstr "1分"
 

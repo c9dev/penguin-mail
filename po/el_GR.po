@@ -15757,12 +15757,12 @@ msgstr "Αυτό το μήνυμα δεν ζητά απόδειξη ανάγνω
 msgid "The server refused this request."
 msgstr "Ο διακομιστής απέρριψε αυτό το αίτημα."
 
-#: sync/src/account/writes.rs:829
+#: sync/src/account/writes.rs:808
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr ""
 "Το {provider} είναι απασχολημένο. Η εργασία στα {conversations} συνεχίζεται."
 
-#: sync/src/account/writes.rs:852
+#: sync/src/account/writes.rs:831
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -15770,7 +15770,7 @@ msgstr ""
 "Το {provider} είναι απασχολημένο, οπότε η ενέργεια «{action}» δεν "
 "ολοκληρώθηκε για {conversations}. Δοκιμάστε ξανά σε λίγο."
 
-#: sync/src/account/writes.rs:861
+#: sync/src/account/writes.rs:840
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -15778,21 +15778,21 @@ msgstr ""
 "Το {provider} έμεινε απασχολημένο για {waited}, οπότε η ενέργεια «{action}» "
 "δεν ολοκληρώθηκε για {conversations}."
 
-#: sync/src/account/writes.rs:868
+#: sync/src/account/writes.rs:847
 msgid "{action} failed: {reason}"
 msgstr "Η ενέργεια «{action}» απέτυχε: {reason}"
 
-#: sync/src/account/writes.rs:886
+#: sync/src/account/writes.rs:865
 msgid "a moment"
 msgstr "λίγο"
 
-#: sync/src/account/writes.rs:888
+#: sync/src/account/writes.rs:867
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} δευτερόλεπτο"
 msgstr[1] "{count} δευτερόλεπτα"
 
-#: sync/src/account/writes.rs:893
+#: sync/src/account/writes.rs:872
 msgid "a minute"
 msgstr "ένα λεπτό"
 

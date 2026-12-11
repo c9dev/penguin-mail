@@ -15629,11 +15629,11 @@ msgstr "Ce message ne demande aucun accusé de lecture."
 msgid "The server refused this request."
 msgstr "Le serveur a refusé cette demande."
 
-#: sync/src/account/writes.rs:829
+#: sync/src/account/writes.rs:808
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} est occupé. Traitement de {conversations} en cours."
 
-#: sync/src/account/writes.rs:852
+#: sync/src/account/writes.rs:831
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -15641,7 +15641,7 @@ msgstr ""
 "{provider} est occupé, « {action} » n’a donc pas abouti pour "
 "{conversations}. Réessayez dans un instant."
 
-#: sync/src/account/writes.rs:861
+#: sync/src/account/writes.rs:840
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -15649,21 +15649,21 @@ msgstr ""
 "{provider} est resté occupé pendant {waited}, « {action} » n’a donc pas "
 "abouti pour {conversations}."
 
-#: sync/src/account/writes.rs:868
+#: sync/src/account/writes.rs:847
 msgid "{action} failed: {reason}"
 msgstr "Échec de {action} : {reason}"
 
-#: sync/src/account/writes.rs:886
+#: sync/src/account/writes.rs:865
 msgid "a moment"
 msgstr "un instant"
 
-#: sync/src/account/writes.rs:888
+#: sync/src/account/writes.rs:867
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} seconde"
 msgstr[1] "{count} secondes"
 
-#: sync/src/account/writes.rs:893
+#: sync/src/account/writes.rs:872
 msgid "a minute"
 msgstr "une minute"
 

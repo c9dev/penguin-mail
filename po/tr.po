@@ -15403,11 +15403,11 @@ msgstr "Bu ileti okundu bildirimi istemiyor."
 msgid "The server refused this request."
 msgstr "Sunucu bu isteği reddetti."
 
-#: sync/src/account/writes.rs:829
+#: sync/src/account/writes.rs:808
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} meşgul. {conversations} üzerinde çalışılıyor."
 
-#: sync/src/account/writes.rs:852
+#: sync/src/account/writes.rs:831
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -15415,7 +15415,7 @@ msgstr ""
 "{provider} meşgul olduğu için {conversations} üzerinde “{action}” "
 "yapılamadı. Biraz sonra tekrar deneyin."
 
-#: sync/src/account/writes.rs:861
+#: sync/src/account/writes.rs:840
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -15423,21 +15423,21 @@ msgstr ""
 "{provider}, {waited} boyunca meşgul kaldığı için {conversations} üzerinde "
 "“{action}” yapılamadı."
 
-#: sync/src/account/writes.rs:868
+#: sync/src/account/writes.rs:847
 msgid "{action} failed: {reason}"
 msgstr "{action} başarısız oldu: {reason}"
 
-#: sync/src/account/writes.rs:886
+#: sync/src/account/writes.rs:865
 msgid "a moment"
 msgstr "biraz"
 
-#: sync/src/account/writes.rs:888
+#: sync/src/account/writes.rs:867
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} saniye"
 msgstr[1] "{count} saniye"
 
-#: sync/src/account/writes.rs:893
+#: sync/src/account/writes.rs:872
 msgid "a minute"
 msgstr "bir dakika"
 

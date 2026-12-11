@@ -15470,11 +15470,11 @@ msgstr "Pesan ini tidak meminta konfirmasi baca."
 msgid "The server refused this request."
 msgstr "Server menolak permintaan ini."
 
-#: sync/src/account/writes.rs:829
+#: sync/src/account/writes.rs:808
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} sedang sibuk. Masih memproses {conversations}."
 
-#: sync/src/account/writes.rs:852
+#: sync/src/account/writes.rs:831
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -15482,7 +15482,7 @@ msgstr ""
 "{provider} sedang sibuk, sehingga “{action}” tidak berhasil untuk "
 "{conversations}. Coba lagi sebentar lagi."
 
-#: sync/src/account/writes.rs:861
+#: sync/src/account/writes.rs:840
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -15490,21 +15490,21 @@ msgstr ""
 "{provider} tetap sibuk selama {waited}, sehingga “{action}” tidak berhasil "
 "untuk {conversations}."
 
-#: sync/src/account/writes.rs:868
+#: sync/src/account/writes.rs:847
 msgid "{action} failed: {reason}"
 msgstr "{action} gagal: {reason}"
 
-#: sync/src/account/writes.rs:886
+#: sync/src/account/writes.rs:865
 msgid "a moment"
 msgstr "sebentar"
 
-#: sync/src/account/writes.rs:888
+#: sync/src/account/writes.rs:867
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} detik"
 msgstr[1] "{count} detik"
 
-#: sync/src/account/writes.rs:893
+#: sync/src/account/writes.rs:872
 msgid "a minute"
 msgstr "satu menit"
 

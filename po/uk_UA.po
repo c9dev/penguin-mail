@@ -15631,11 +15631,11 @@ msgstr "Це повідомлення просить не надсилати с�
 msgid "The server refused this request."
 msgstr "Сервер відхилив цей запит."
 
-#: sync/src/account/writes.rs:829
+#: sync/src/account/writes.rs:808
 msgid "{provider} is busy. Still working on {conversations}."
 msgstr "{provider} зайнятий. Ще триває обробка: {conversations}."
 
-#: sync/src/account/writes.rs:852
+#: sync/src/account/writes.rs:831
 msgid ""
 "{provider} is busy, so “{action}” did not go through for {conversations}. "
 "Try again in a moment."
@@ -15643,7 +15643,7 @@ msgstr ""
 "{provider} зайнятий, тому дію «{action}» не виконано для: {conversations}. "
 "Спробуйте ще раз за мить."
 
-#: sync/src/account/writes.rs:861
+#: sync/src/account/writes.rs:840
 msgid ""
 "{provider} stayed busy for {waited}, so “{action}” did not go through for "
 "{conversations}."
@@ -15651,22 +15651,22 @@ msgstr ""
 "{provider} був зайнятий упродовж {waited}, тому дію «{action}» не виконано "
 "для: {conversations}."
 
-#: sync/src/account/writes.rs:868
+#: sync/src/account/writes.rs:847
 msgid "{action} failed: {reason}"
 msgstr "Не вдалося виконати дію «{action}»: {reason}"
 
-#: sync/src/account/writes.rs:886
+#: sync/src/account/writes.rs:865
 msgid "a moment"
 msgstr "мить"
 
-#: sync/src/account/writes.rs:888
+#: sync/src/account/writes.rs:867
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} секунду"
 msgstr[1] "{count} секунди"
 msgstr[2] "{count} секунд"
 
-#: sync/src/account/writes.rs:893
+#: sync/src/account/writes.rs:872
 msgid "a minute"
 msgstr "хвилину"
 
