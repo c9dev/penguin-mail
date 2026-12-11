@@ -23,6 +23,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Editing a new event before it syncs keeps the Google Meet link it asked for.
 - A folder that lists its mail from the server, such as Sent or a folder on an IMAP account, shows the mail already on this computer at once, instead of an empty list while the server answers.
 - Opening a conversation whose messages are not downloaded yet no longer jumps as each message replaces its Loading… line. The conversation appears once the messages are in, or after a short wait on a slow server.
+- Mail on servers that number messages by timestamp, such as NetEase 163, no longer makes the sync crawl through tens of thousands of requests per folder.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
 - Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
 
