@@ -465,7 +465,7 @@ fn erase_question(count: usize, threaded: bool, erasers: &[&str], kept: &[&str])
     let body = match kept {
         [] => body,
         _ => {
-            let accounts = crate::protection::joined(kept);
+            let accounts = mailrs_client::protection::joined(kept);
             let stays = fill_plural(
                 "Mail in {accounts} stays in the Trash, since its server cannot delete mail for good.",
                 "Mail in {accounts} stays in the Trash, since their servers cannot delete mail for good.",

@@ -14,8 +14,8 @@ use mailrs_store::contacts::Correspondent;
 use mailrs_store::image_senders::ImageSender;
 
 use crate::app::App;
-use crate::settings::Change;
 use mailrs_client::format::account_label;
+use mailrs_client::settings::Change;
 
 mod editor;
 mod ops;
@@ -1777,7 +1777,9 @@ pub(super) fn deleted_words(contacts: &[Contact]) -> String {
         &gettext("Deleted {list}."),
         &[(
             "list",
-            &crate::protection::joined(&parts.iter().map(String::as_str).collect::<Vec<_>>()),
+            &mailrs_client::protection::joined(
+                &parts.iter().map(String::as_str).collect::<Vec<_>>(),
+            ),
         )],
     )
 }

@@ -372,7 +372,8 @@ impl<'a> Tree<'a> {
             return Some(Kind::Header);
         }
         let from = ["From:", "De:", "De :", "Von:", "Da:", "Van:"]
-            .iter().any(|w| words.starts_with(w));
+            .iter()
+            .any(|w| words.starts_with(w));
         // 1200 bytes can end inside a character, such as a receipt's
         // figure space, so the cut moves back to where that one starts.
         let head = &self.html[node.start
@@ -391,8 +392,8 @@ impl<'a> Tree<'a> {
             "Inviato:",
             "Verzonden:",
         ]
-            .iter()
-            .any(|w| head.contains(w));
+        .iter()
+        .any(|w| head.contains(w));
         (from && sent).then_some(Kind::Header)
     }
 

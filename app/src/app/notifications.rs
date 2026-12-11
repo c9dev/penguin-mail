@@ -4,8 +4,8 @@
 use gtk::gio;
 use serde::{Deserialize, Serialize};
 
-use crate::event_reminders::notice as reminder;
-use crate::notify;
+use mailrs_client::event_reminders::notice as reminder;
+use mailrs_client::notify;
 
 #[cfg(target_os = "macos")]
 mod macos;

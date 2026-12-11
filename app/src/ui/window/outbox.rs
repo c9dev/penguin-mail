@@ -15,8 +15,8 @@ use gtk::{gio, glib};
 use mailrs_sync::{Posted, outbox_id};
 
 use super::MainWindow;
-use crate::compose::Draft;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::compose::Draft;
 use mailrs_domain::translate::gettext;
 
 /// What one of the Outbox's actions runs.
@@ -93,7 +93,7 @@ impl MainWindow {
                         Ok(Some(message)) => this.sent(
                             gettext("Message sent"),
                             message.account_id,
-                            crate::contacts::queued_recipients(&message),
+                            mailrs_client::contacts::queued_recipients(&message),
                         ),
                         _ => this.toast(&gettext("Message sent")),
                     },

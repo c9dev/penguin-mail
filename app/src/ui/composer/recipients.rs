@@ -14,10 +14,10 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::{AccountId, Address};
 
-use crate::compose::{is_address, parse_recipients};
 use crate::ui::autocomplete::{self, Contacts, Sending};
 use crate::ui::roving::{self, Move};
 use crate::ui::{describe, name};
+use mailrs_client::compose::{is_address, parse_recipients};
 use mailrs_domain::translate::{fill, gettext};
 
 pub struct Recipients {

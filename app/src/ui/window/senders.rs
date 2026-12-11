@@ -7,13 +7,15 @@ use mailrs_store::unsubscribes::How;
 use mailrs_sync::{History, Leave, MailAction, Permitted, TriageAction};
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::conversation::ConversationView;
-use crate::ui::unsubscribe::{self, ListLine, Way, summary};
-use crate::unsubscribe::{RequestSent, Unsubscribe, choose_with_body};
-use crate::unsubscribe_page::{Adviser, Outcome, PageBrowser, finish, model_adviser, prepare};
+use crate::ui::unsubscribe;
+use crate::unsubscribe_page::PageBrowser;
+use mailrs_client::permission::{Occasion, Permission};
+use mailrs_client::unsubscribe::{ListLine, RequestSent, Way, summary};
+use mailrs_client::unsubscribe_page::{Adviser, Outcome, finish, model_adviser, prepare};
 use mailrs_domain::translate::{fill, gettext};
+use mailrs_sync::unsubscribe::{Unsubscribe, choose_with_body};
 
 /// How leaving a list without a page ended in the window.
 enum Left {
@@ -71,7 +73,7 @@ impl MainWindow {
         // request mail goes from.
         let senders = self.settings_with(|s| s.senders(&account));
         let mine: Vec<String> = senders.into_iter().map(|a| a.email).collect();
-        let address = unsubscribe::sent_to(&sent_to, &mine, &account);
+        let address = mailrs_client::unsubscribe::sent_to(&sent_to, &mine, &account);
         let (way, page) = match &method {
             Unsubscribe::OneClick(_) => (Way::OneClick, None),
             Unsubscribe::Email { to, subject, body } => (

@@ -11,33 +11,17 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::AccountId;
-use mailrs_domain::invitation::{self, Invitation, Method};
+use mailrs_domain::invitation::Invitation;
 use mailrs_domain::translate::gettext;
 use mailrs_sync::Permitted;
 
 use crate::app::App;
-use crate::ui::invitation::{Action, AddTo, EventCard, Showing};
+use crate::ui::invitation::{Action, EventCard};
+use mailrs_client::invitation::{AddTo, Showing, events_of};
 
 /// The largest file read. A calendar file is text, and a few hundred
 /// kilobytes already holds years of events.
 const MOST_BYTES: u64 = 4 * 1024 * 1024;
-
-/// The events of a file, as the card offers them. A request asks somebody
-/// to answer it, and a file has nobody to answer to, so it reads as an
-/// event to keep like the rest. `Err` holds the parser's reason for a file
-/// it refused, which is not the same as a file with no events.
-pub fn events_of(text: &str) -> Result<Vec<Invitation>, String> {
-    Ok(invitation::try_read_all(text)?
-        .into_iter()
-        .map(|event| match event.method {
-            Method::Request => Invitation {
-                method: Method::Publish,
-                ..event
-            },
-            _ => event,
-        })
-        .collect())
-}
 
 /// The parser's refusal in one line: it spells out a trace of every nested
 /// block, which no window should show. The first line number in it is the
@@ -308,15 +292,6 @@ use mailrs_domain::translate::fill;
 mod tests {
     use super::*;
 
-    const REQUEST: &str = "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:a@x\r\n\
-        DTSTART:20261105T083000Z\r\nSUMMARY:Review\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-
-    /// A booking tool's itinerary: no METHOD, and no UID on its events,
-    /// which is what stops the import from adding them twice.
-    const BOOKING: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n\
-        SUMMARY:PLANE to London\r\nDTSTART:20261130T161000Z\r\n\
-        DTEND:20261130T174500Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-
     /// The file from issue 265: a line that continues the description
     /// without a leading space.
     const BAD_CONTINUATION: &str = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n\
@@ -324,32 +299,6 @@ mod tests {
         DTSTAMP:20270101T120000Z\r\nDTSTART:20270102T120000Z\r\nDTEND:20270102T130000Z\r\n\
         SUMMARY:Example event\r\nDESCRIPTION:First paragraph\r\n\
         \\nWir wünschen Ihnen eine gute Fahrt.\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-
-    #[test]
-    fn a_saved_invitation_reads_as_an_event_to_keep() {
-        let events = events_of(REQUEST).unwrap();
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].card(), invitation::Card::Add);
-    }
-
-    #[test]
-    fn a_booking_with_no_ids_still_reads_as_events_to_add() {
-        let events = events_of(BOOKING).unwrap();
-        assert_eq!(events.len(), 1);
-        assert_eq!(events[0].uid, "");
-        assert_eq!(events[0].card(), invitation::Card::Add);
-    }
-
-    #[test]
-    fn a_cancellation_stays_news() {
-        let events = events_of(&REQUEST.replace("REQUEST", "CANCEL")).unwrap();
-        assert_eq!(events[0].card(), invitation::Card::News);
-    }
-
-    #[test]
-    fn text_that_is_no_calendar_is_unreadable_not_empty() {
-        assert!(events_of("just some words").is_err());
-    }
 
     #[test]
     fn the_parsers_trace_shrinks_to_the_line_it_stopped_at() {
@@ -362,16 +311,5 @@ mod tests {
             short_reason("no position"),
             "The text is not written the way calendar files are."
         );
-    }
-
-    #[test]
-    fn a_calendar_with_no_events_is_readable_and_empty() {
-        let empty = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
-        assert_eq!(events_of(empty).unwrap().len(), 0);
-    }
-
-    #[test]
-    fn a_bad_continuation_line_is_unreadable() {
-        assert!(events_of(BAD_CONTINUATION).is_err());
     }
 }

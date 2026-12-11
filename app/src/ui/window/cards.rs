@@ -16,9 +16,10 @@ use mailrs_sync::Permitted;
 use qrcode::QrCode;
 
 use super::MainWindow;
-use crate::permission::{Occasion, Permission};
 use crate::ui::conversation::ConversationView;
-use crate::ui::invitation::{AddTo, targets_of};
+use crate::ui::invitation::targets_of;
+use mailrs_client::invitation::AddTo;
+use mailrs_client::permission::{Occasion, Permission};
 
 impl MainWindow {
     /// What a card's button does. Booking buttons look the booking up in
@@ -179,7 +180,7 @@ impl MainWindow {
         let Some(text) = calendar::ics(&booking, now) else {
             return;
         };
-        let events = crate::ui::ics_file::events_of(&text).unwrap_or_default();
+        let events = mailrs_client::invitation::events_of(&text).unwrap_or_default();
         let (this, view, calendars) = (Rc::clone(self), Rc::clone(view), self.core.calendar());
         glib::spawn_future_local(async move {
             let filed = this.filed_events(account_id, id).await;

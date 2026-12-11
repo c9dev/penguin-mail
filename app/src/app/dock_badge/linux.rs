@@ -1,6 +1,6 @@
 //! The badge a Linux dock draws on the app icon, through the Unity
 //! LauncherEntry signal that Dash to Dock, Ubuntu Dock, Dash to Panel,
-//! KDE Plasma and elementary's dock listen for. `crate::unread` counts;
+//! KDE Plasma and elementary's dock listen for. `mailrs_client::unread` counts;
 //! this only sends the number.
 
 use std::cell::{Cell, OnceCell};

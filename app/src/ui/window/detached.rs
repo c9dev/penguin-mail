@@ -11,8 +11,8 @@ use mailrs_sync::Mailbox;
 
 use super::MainWindow;
 use super::gates::{self, Scene};
-use crate::settings::Space;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::settings::Space;
 use mailrs_domain::translate::gettext;
 
 /// A conversation in a window of its own, and what gating its actions

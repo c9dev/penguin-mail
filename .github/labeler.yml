@@ -29,11 +29,11 @@ domain:
 
 assistant:
   - changed-files:
-      - any-glob-to-any-file: ["ai/**", "app/src/assistant/**"]
+      - any-glob-to-any-file: ["ai/**", "client/src/assistant/**"]
 
 crypto:
   - changed-files:
-      - any-glob-to-any-file: ["pgp/**", "smime/**", "app/src/pgp.rs", "app/src/smime.rs"]
+      - any-glob-to-any-file: ["pgp/**", "smime/**", "client/src/pgp.rs", "client/src/smime.rs"]
 
 cli:
   - changed-files:
