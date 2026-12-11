@@ -5412,7 +5412,7 @@ msgstr "중지"
 msgid "What it did"
 msgstr "수행한 작업"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1424
+#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1435
 msgid "You"
 msgstr "나"
 
@@ -9644,94 +9644,94 @@ msgid "{count} events"
 msgid_plural "{count} events"
 msgstr[0] "일정 {count}개"
 
-#: app/src/ui/invitation.rs:1176
+#: app/src/ui/invitation.rs:1177
 msgid "Pick a Time…"
 msgstr "시간 선택…"
 
-#: app/src/ui/invitation.rs:1219
+#: app/src/ui/invitation.rs:1220
 msgid "No reply yet"
 msgstr "아직 회신 없음"
 
-#: app/src/ui/invitation.rs:1299
+#: app/src/ui/invitation.rs:1300
 msgid "Half an Hour Later"
 msgstr "30분 후"
 
-#: app/src/ui/invitation.rs:1302
+#: app/src/ui/invitation.rs:1303
 msgid "An Hour Later"
 msgstr "1시간 후"
 
-#: app/src/ui/invitation.rs:1304
+#: app/src/ui/invitation.rs:1305
 msgid "Same Time Tomorrow"
 msgstr "내일 같은 시간"
 
-#: app/src/ui/invitation.rs:1308
+#: app/src/ui/invitation.rs:1309
 msgid "Same Time Next Week"
 msgstr "다음 주 같은 시간"
 
-#: app/src/ui/invitation.rs:1323
+#: app/src/ui/invitation.rs:1324
 msgid "You have {event} then"
 msgstr "해당 시간에 {event} 일정이 있습니다"
 
-#: app/src/ui/invitation.rs:1325
+#: app/src/ui/invitation.rs:1326
 msgid "You have {event} and {other} then"
 msgstr "해당 시간에 {event} 및 {other} 일정이 있습니다"
 
-#: app/src/ui/invitation.rs:1329
+#: app/src/ui/invitation.rs:1330
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "해당 시간에 {event} 외 {count}개 일정이 있습니다"
 
-#: app/src/ui/invitation.rs:1342
+#: app/src/ui/invitation.rs:1353
 msgid "Reply to the invitation from {organizer}"
 msgstr "{organizer}의 초대에 응답"
 
 #. The calendar's popover words its people line the same way.
-#: app/src/ui/invitation.rs:1346
+#: app/src/ui/invitation.rs:1357
 msgid "{name}, organizer"
 msgstr "{name}, 주최자"
 
-#: app/src/ui/invitation.rs:1450
+#: app/src/ui/invitation.rs:1461
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count}명 수락"
 
-#: app/src/ui/invitation.rs:1458
+#: app/src/ui/invitation.rs:1469
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count}명 거절"
 
-#: app/src/ui/invitation.rs:1466
+#: app/src/ui/invitation.rs:1477
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count}명 미정"
 
-#: app/src/ui/invitation.rs:1474
+#: app/src/ui/invitation.rs:1485
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count}명 응답 대기"
 
-#: app/src/ui/invitation.rs:1482
+#: app/src/ui/invitation.rs:1493
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "참석자 {count}명"
 
-#: app/src/ui/invitation.rs:1488
+#: app/src/ui/invitation.rs:1499
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1498
+#: app/src/ui/invitation.rs:1509
 msgid "This meeting moved from {when}"
 msgstr "회의 시간이 {when}에서 변경되었습니다"
 
-#: app/src/ui/invitation.rs:1501
+#: app/src/ui/invitation.rs:1512
 msgid "The organizer changed this meeting"
 msgstr "주최자가 이 회의를 변경했습니다"
 
-#: app/src/ui/invitation.rs:1502
+#: app/src/ui/invitation.rs:1513
 msgid "The organizer canceled this meeting"
 msgstr "주최자가 이 회의를 취소했습니다"
 
-#: app/src/ui/invitation.rs:1503
+#: app/src/ui/invitation.rs:1514
 msgid "This meeting is canceled"
 msgstr "취소된 회의입니다"
 
