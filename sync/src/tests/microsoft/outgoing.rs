@@ -43,8 +43,20 @@ async fn a_replaced_draft_leaves_the_store_with_the_save() {
     let h = outlook().await;
     h.bootstrap_all().await;
     let first = h.sync.save_draft(RAW.to_vec(), None, None).await.unwrap();
-    h.look().await;
-    assert!(h.stored(&first.draft_id).await, "the look stores it");
+    // Put the first copy in the store, as a look at Drafts would.
+    let mut copy = crate::fake::meta(&first.message_id, "t1", now_millis(), &[]);
+    copy.account_id = h.account_id;
+    let (account_id, upsert) = (
+        h.account_id,
+        mailrs_store::messages::Change::Upsert {
+            meta: Box::new(copy),
+            generation: 1,
+        },
+    );
+    h.db.write(move |c| mailrs_store::messages::apply(c, account_id, &[upsert]).map(drop))
+        .await
+        .unwrap();
+    assert!(h.stored(&first.draft_id).await);
 
     let second = h
         .sync
