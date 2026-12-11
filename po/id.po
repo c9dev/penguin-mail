@@ -15346,7 +15346,7 @@ msgstr ""
 "Pesan telah dikirim, tetapi Penguin Mail tidak dapat menyimpan salinannya di "
 "Terkirim."
 
-#: sync/src/account/outbox.rs:175
+#: sync/src/account/outbox.rs:218
 msgid ""
 "The server holds this message to send at its hour. Cancel Send before you "
 "change it."
