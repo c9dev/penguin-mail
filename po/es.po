@@ -1259,42 +1259,42 @@ msgstr "Las cabeceras de este mensaje son demasiado grandes para analizarlas."
 msgid "Open a conversation first."
 msgstr "Abre una conversación primero."
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "¿Mover {count} conversación a la papelera?"
 msgstr[1] "¿Mover {count} conversaciones a la papelera?"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "«No permitir» solo etiqueta el correo de las cuentas que ya tienen la "
 "etiqueta."
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "¿Bloquear a {address}? Su correo futuro irá directamente a la papelera."
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " del {first} al {last}"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " hasta el {last}"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " desde el {first}"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1306,36 +1306,36 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "¿Desactivar la respuesta automática de {account}?"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "¿Crear una regla para {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "¿Eliminar una regla de {account}?"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "¿Cargar imágenes remotas de todos los remitentes?"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Cargar una imagen remota le dice al remitente cuándo has abierto su correo."
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "¿Cambiar el ajuste {name} a {value}?"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "¿Quitar tu firma de {account}?"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1345,7 +1345,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1353,16 +1353,16 @@ msgstr ""
 "Ocultar mi correo necesita direcciones enmascaradas o etiquetas, y "
 "{provider} no ofrece ninguna de las dos en esta cuenta."
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "¿Desactivar {address}? El correo enviado a ella irá a la papelera."
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "¿Volver a activar {address}? El correo enviado a ella volverá a llegar."
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1370,7 +1370,7 @@ msgstr ""
 "¿Mover el correo de {sender} a {category} en {account} y enviar allí también "
 "su correo futuro?"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1744,11 +1744,11 @@ msgstr "Trabajando"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "¿Enviar «{subject}» a {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:401
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "El servidor de cada cuenta"
 
-#: app/src/assistant/run/mail.rs:404
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."

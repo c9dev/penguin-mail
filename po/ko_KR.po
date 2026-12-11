@@ -1195,41 +1195,41 @@ msgstr "이 메시지의 헤더가 너무 커서 분석할 수 없습니다."
 msgid "Open a conversation first."
 msgstr "먼저 대화를 여세요."
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "대화 {count}개를 휴지통으로 이동할까요?"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "허용 안 함을 선택하면 해당 라벨이 이미 있는 계정의 메일에만 라벨을 적용합니"
 "다."
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "{address}를 차단할까요? 앞으로 이 주소의 메일은 바로 휴지통으로 이동합니다."
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%-m월 %-d일 %a"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr ", {first}부터 {last}까지"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr ", {last}까지"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr ", {first}부터"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1241,35 +1241,35 @@ msgstr ""
 "\"{subject}\"\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account}의 자동 회신을 끌까요?"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account}에 규칙을 만들까요: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "{account}에서 규칙을 삭제할까요?"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "모든 발신자의 외부 이미지를 불러올까요?"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "외부 이미지를 불러오면 발신자가 메일을 연 시간을 알 수 있습니다."
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "{name} 설정을 {value}(으)로 변경할까요?"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "{account}의 서명을 삭제할까요?"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1279,7 +1279,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1287,15 +1287,15 @@ msgstr ""
 "이메일 가리기에는 가려진 주소나 라벨이 필요하지만 {provider}에서는 이 계정에 "
 "둘 다 제공하지 않습니다."
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr "{address}를 끌까요? 이 주소로 보낸 메일은 휴지통으로 이동합니다."
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr "{address}를 다시 켤까요? 이 주소로 보낸 메일을 다시 받게 됩니다."
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1303,7 +1303,7 @@ msgstr ""
 "{account}에서 {sender}의 메일을 {category}(으)로 이동하고 앞으로 받을 메일도 "
 "그곳으로 보낼까요?"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1677,11 +1677,11 @@ msgstr "작업 중"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "\"{subject}\"을(를) {recipients}에게 {when}에 보낼까요?"
 
-#: app/src/assistant/run/mail.rs:401
+#: app/src/assistant/run/mail.rs:406
 msgid "Each account's server"
 msgstr "각 계정의 서버"
 
-#: app/src/assistant/run/mail.rs:404
+#: app/src/assistant/run/mail.rs:409
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."

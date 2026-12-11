@@ -369,6 +369,9 @@ impl<A: Accounts> Tools<A> {
             .call_for(account.id, async move { s.body(&id).await })
             .await?;
         let file = named_attachment(&body.attachments, &wanted)?;
+        if file.size > super::super::reading::FILE_BYTES as i64 {
+            return Err("This attachment is larger than 25 MB.".into());
+        }
         let handle = file
             .attachment_id
             .clone()
@@ -378,8 +381,10 @@ impl<A: Accounts> Tools<A> {
                 sync.attachment(&message_id, &handle).await
             })
             .await?;
-        let text =
-            super::super::reading::attachment_text(&file.mime_type, &file.filename, bytes).await;
+        let (mime, name) = (file.mime_type.clone(), file.filename.clone());
+        let text = self
+            .away(async move { super::super::reading::attachment_text(&mime, &name, bytes).await })
+            .await?;
         let mut result = match text {
             Ok(text) => super::super::reading::page(&text, super::super::reading::offset(input)?),
             Err(note) => json!({"note": note}),

@@ -1,6 +1,7 @@
 //! Paged text shared by the assistant's mail readers.
 use super::run::mail::{Kind, kind_of, pdf_text};
 use serde_json::{Value, json};
+pub const FILE_BYTES: usize = 25 * 1024 * 1024;
 const PAGE_CHARS: usize = 8_000;
 
 pub fn offset(input: &Value) -> Result<usize, String> {
@@ -22,6 +23,9 @@ pub fn page(text: &str, offset: usize) -> Value {
 }
 
 pub async fn attachment_text(mime: &str, name: &str, bytes: Vec<u8>) -> Result<String, String> {
+    if bytes.len() > FILE_BYTES {
+        return Err("This attachment is larger than 25 MB.".into());
+    }
     match kind_of(mime, name) {
         Kind::Text => Ok(String::from_utf8_lossy(&bytes).into_owned()),
         Kind::Html => Ok(mailrs_mime::html::html_to_text(&String::from_utf8_lossy(
@@ -29,7 +33,11 @@ pub async fn attachment_text(mime: &str, name: &str, bytes: Vec<u8>) -> Result<S
         ))),
         Kind::Pdf => pdf_text(bytes)
             .await?
-            .ok_or("PDF reading needs pdftotext installed on this computer.".into()),
+            .ok_or_else(|| if cfg!(windows) {
+                "This copy of Penguin Mail has no pdftotext, so the PDF cannot be read.".into()
+            } else {
+                "This computer has no pdftotext, so the PDF cannot be read. Installing poppler-utils adds it.".into()
+            }),
         Kind::Other => Err(format!(
             "Penguin Mail cannot read {mime} as text. No content from this file was read."
         )),
