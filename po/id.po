@@ -5580,7 +5580,7 @@ msgstr "Hentikan"
 msgid "What it did"
 msgstr "Tindakan yang dilakukan"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1424
+#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1435
 msgid "You"
 msgstr "Anda"
 
@@ -9893,100 +9893,100 @@ msgid_plural "{count} events"
 msgstr[0] "{count} acara"
 msgstr[1] "{count} acara"
 
-#: app/src/ui/invitation.rs:1176
+#: app/src/ui/invitation.rs:1177
 msgid "Pick a Time…"
 msgstr "Pilih Waktu…"
 
-#: app/src/ui/invitation.rs:1219
+#: app/src/ui/invitation.rs:1220
 msgid "No reply yet"
 msgstr "Belum ada balasan"
 
-#: app/src/ui/invitation.rs:1299
+#: app/src/ui/invitation.rs:1300
 msgid "Half an Hour Later"
 msgstr "Setengah Jam Kemudian"
 
-#: app/src/ui/invitation.rs:1302
+#: app/src/ui/invitation.rs:1303
 msgid "An Hour Later"
 msgstr "Satu Jam Kemudian"
 
-#: app/src/ui/invitation.rs:1304
+#: app/src/ui/invitation.rs:1305
 msgid "Same Time Tomorrow"
 msgstr "Waktu yang Sama Besok"
 
-#: app/src/ui/invitation.rs:1308
+#: app/src/ui/invitation.rs:1309
 msgid "Same Time Next Week"
 msgstr "Waktu yang Sama Minggu Depan"
 
-#: app/src/ui/invitation.rs:1323
+#: app/src/ui/invitation.rs:1324
 msgid "You have {event} then"
 msgstr "Anda memiliki {event} pada waktu itu"
 
-#: app/src/ui/invitation.rs:1325
+#: app/src/ui/invitation.rs:1326
 msgid "You have {event} and {other} then"
 msgstr "Anda memiliki {event} dan {other} pada waktu itu"
 
-#: app/src/ui/invitation.rs:1329
+#: app/src/ui/invitation.rs:1330
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "Anda memiliki {event} dan {count} lainnya pada waktu itu"
 msgstr[1] "Anda memiliki {event} dan {count} lainnya pada waktu itu"
 
-#: app/src/ui/invitation.rs:1342
+#: app/src/ui/invitation.rs:1353
 msgid "Reply to the invitation from {organizer}"
 msgstr "Balas undangan dari {organizer}"
 
 #. The calendar's popover words its people line the same way.
-#: app/src/ui/invitation.rs:1346
+#: app/src/ui/invitation.rs:1357
 msgid "{name}, organizer"
 msgstr "{name}, penyelenggara"
 
-#: app/src/ui/invitation.rs:1450
+#: app/src/ui/invitation.rs:1461
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} ya"
 msgstr[1] "{count} ya"
 
-#: app/src/ui/invitation.rs:1458
+#: app/src/ui/invitation.rs:1469
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} tidak"
 msgstr[1] "{count} tidak"
 
-#: app/src/ui/invitation.rs:1466
+#: app/src/ui/invitation.rs:1477
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} mungkin"
 msgstr[1] "{count} mungkin"
 
-#: app/src/ui/invitation.rs:1474
+#: app/src/ui/invitation.rs:1485
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} menunggu"
 msgstr[1] "{count} menunggu"
 
-#: app/src/ui/invitation.rs:1482
+#: app/src/ui/invitation.rs:1493
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} tamu"
 msgstr[1] "{count} tamu"
 
-#: app/src/ui/invitation.rs:1488
+#: app/src/ui/invitation.rs:1499
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1498
+#: app/src/ui/invitation.rs:1509
 msgid "This meeting moved from {when}"
 msgstr "Rapat ini dipindahkan dari {when}"
 
-#: app/src/ui/invitation.rs:1501
+#: app/src/ui/invitation.rs:1512
 msgid "The organizer changed this meeting"
 msgstr "Penyelenggara mengubah rapat ini"
 
-#: app/src/ui/invitation.rs:1502
+#: app/src/ui/invitation.rs:1513
 msgid "The organizer canceled this meeting"
 msgstr "Penyelenggara membatalkan rapat ini"
 
-#: app/src/ui/invitation.rs:1503
+#: app/src/ui/invitation.rs:1514
 msgid "This meeting is canceled"
 msgstr "Rapat ini dibatalkan"
 

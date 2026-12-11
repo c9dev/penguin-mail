@@ -5630,7 +5630,7 @@ msgstr "Остановить"
 msgid "What it did"
 msgstr "Что было сделано"
 
-#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1424
+#: app/src/ui/assistant.rs:682 app/src/ui/invitation.rs:1435
 msgid "You"
 msgstr "Вы"
 
@@ -9984,106 +9984,106 @@ msgstr[0] "{count} событие"
 msgstr[1] "{count} события"
 msgstr[2] "{count} событий"
 
-#: app/src/ui/invitation.rs:1176
+#: app/src/ui/invitation.rs:1177
 msgid "Pick a Time…"
 msgstr "Выбрать время…"
 
-#: app/src/ui/invitation.rs:1219
+#: app/src/ui/invitation.rs:1220
 msgid "No reply yet"
 msgstr "Ответа пока нет"
 
-#: app/src/ui/invitation.rs:1299
+#: app/src/ui/invitation.rs:1300
 msgid "Half an Hour Later"
 msgstr "На полчаса позже"
 
-#: app/src/ui/invitation.rs:1302
+#: app/src/ui/invitation.rs:1303
 msgid "An Hour Later"
 msgstr "На час позже"
 
-#: app/src/ui/invitation.rs:1304
+#: app/src/ui/invitation.rs:1305
 msgid "Same Time Tomorrow"
 msgstr "Завтра в это же время"
 
-#: app/src/ui/invitation.rs:1308
+#: app/src/ui/invitation.rs:1309
 msgid "Same Time Next Week"
 msgstr "Через неделю в это же время"
 
-#: app/src/ui/invitation.rs:1323
+#: app/src/ui/invitation.rs:1324
 msgid "You have {event} then"
 msgstr "В это время у вас «{event}»"
 
-#: app/src/ui/invitation.rs:1325
+#: app/src/ui/invitation.rs:1326
 msgid "You have {event} and {other} then"
 msgstr "В это время у вас «{event}» и «{other}»"
 
-#: app/src/ui/invitation.rs:1329
+#: app/src/ui/invitation.rs:1330
 msgid "You have {event} and {count} more then"
 msgid_plural "You have {event} and {count} more then"
 msgstr[0] "В это время у вас «{event}» и ещё {count} событие"
 msgstr[1] "В это время у вас «{event}» и ещё {count} события"
 msgstr[2] "В это время у вас «{event}» и ещё {count} событий"
 
-#: app/src/ui/invitation.rs:1342
+#: app/src/ui/invitation.rs:1353
 msgid "Reply to the invitation from {organizer}"
 msgstr "Ответить на приглашение от {organizer}"
 
 #. The calendar's popover words its people line the same way.
-#: app/src/ui/invitation.rs:1346
+#: app/src/ui/invitation.rs:1357
 msgid "{name}, organizer"
 msgstr "{name}, организатор"
 
-#: app/src/ui/invitation.rs:1450
+#: app/src/ui/invitation.rs:1461
 msgid "{count} yes"
 msgid_plural "{count} yes"
 msgstr[0] "{count} да"
 msgstr[1] "{count} да"
 msgstr[2] "{count} да"
 
-#: app/src/ui/invitation.rs:1458
+#: app/src/ui/invitation.rs:1469
 msgid "{count} no"
 msgid_plural "{count} no"
 msgstr[0] "{count} нет"
 msgstr[1] "{count} нет"
 msgstr[2] "{count} нет"
 
-#: app/src/ui/invitation.rs:1466
+#: app/src/ui/invitation.rs:1477
 msgid "{count} maybe"
 msgid_plural "{count} maybe"
 msgstr[0] "{count} возможно"
 msgstr[1] "{count} возможно"
 msgstr[2] "{count} возможно"
 
-#: app/src/ui/invitation.rs:1474
+#: app/src/ui/invitation.rs:1485
 msgid "{count} awaiting"
 msgid_plural "{count} awaiting"
 msgstr[0] "{count} ожидает ответа"
 msgstr[1] "{count} ожидают ответа"
 msgstr[2] "{count} ожидают ответа"
 
-#: app/src/ui/invitation.rs:1482
+#: app/src/ui/invitation.rs:1493
 msgid "{count} guest"
 msgid_plural "{count} guests"
 msgstr[0] "{count} гость"
 msgstr[1] "{count} гостя"
 msgstr[2] "{count} гостей"
 
-#: app/src/ui/invitation.rs:1488
+#: app/src/ui/invitation.rs:1499
 msgid "{guests} · {answers}"
 msgstr "{guests} · {answers}"
 
-#: app/src/ui/invitation.rs:1498
+#: app/src/ui/invitation.rs:1509
 msgid "This meeting moved from {when}"
 msgstr "Встреча перенесена с {when}"
 
-#: app/src/ui/invitation.rs:1501
+#: app/src/ui/invitation.rs:1512
 msgid "The organizer changed this meeting"
 msgstr "Организатор изменил эту встречу"
 
-#: app/src/ui/invitation.rs:1502
+#: app/src/ui/invitation.rs:1513
 msgid "The organizer canceled this meeting"
 msgstr "Организатор отменил эту встречу"
 
-#: app/src/ui/invitation.rs:1503
+#: app/src/ui/invitation.rs:1514
 msgid "This meeting is canceled"
 msgstr "Эта встреча отменена"
 

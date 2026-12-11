@@ -26,6 +26,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Mail on servers that number messages by timestamp, such as NetEase 163, no longer makes the sync crawl through tens of thousands of requests per folder.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
 - Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
+- A meeting invitation you sent yourself no longer asks you to answer it in the conversation.
 
 ## 1.1.1 (2026-12-04)
 
