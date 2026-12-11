@@ -186,6 +186,10 @@ impl<I: ImapApi, S: Submit> MailBackend for GmailImap<I, S> {
         self.0.check_now();
     }
 
+    fn reset_connections(&self) {
+        self.0.reset_connections();
+    }
+
     fn poll_interval(&self) -> Option<Duration> {
         self.0.poll_interval()
     }

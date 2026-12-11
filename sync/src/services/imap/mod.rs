@@ -512,6 +512,10 @@ impl<I: ImapApi, S: Submit> MailBackend for Imap<I, S> {
         known.full_check_requested = known.full_check_requested.wrapping_add(1);
     }
 
+    fn reset_connections(&self) {
+        self.api.reset();
+    }
+
     fn poll_interval(&self) -> Option<Duration> {
         let known = self.known();
         // An IDLE that keeps failing waits longer between tries, so the
