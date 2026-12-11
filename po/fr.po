@@ -1905,7 +1905,7 @@ msgstr "Un fichier portant ce nom existe déjà, et l’exportation le remplacer
 msgid "the message “{subject}”"
 msgstr "le message « {subject} »"
 
-#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:283
+#: app/src/assistant/run/queue.rs:61 app/src/assistant/run/writing.rs:282
 msgid "(no subject)"
 msgstr "(sans objet)"
 
@@ -1988,93 +1988,93 @@ msgstr "Annuler « {action} » ?"
 msgid "this list"
 msgstr "cette liste"
 
-#: app/src/assistant/run/writing.rs:296
+#: app/src/assistant/run/writing.rs:295
 msgid "Signed with {standard}"
 msgstr "Signé avec {standard}"
 
-#: app/src/assistant/run/writing.rs:297
+#: app/src/assistant/run/writing.rs:296
 msgid "Encrypted with {standard}"
 msgstr "Chiffré avec {standard}"
 
-#: app/src/assistant/run/writing.rs:298
+#: app/src/assistant/run/writing.rs:297
 msgid "Signed and encrypted with {standard}"
 msgstr "Signé et chiffré avec {standard}"
 
-#: app/src/assistant/run/writing.rs:310
+#: app/src/assistant/run/writing.rs:309
 msgid "Blind copy to {recipients}"
 msgstr "Copie cachée à {recipients}"
 
-#: app/src/assistant/run/writing.rs:316
+#: app/src/assistant/run/writing.rs:315
 msgid "Forwards “{subject}” from {sender}"
 msgstr "Transfère « {subject} » de {sender}"
 
-#: app/src/assistant/run/writing.rs:326 app/src/assistant/run/writing.rs:1066
+#: app/src/assistant/run/writing.rs:325 app/src/assistant/run/writing.rs:1065
 msgid "Attached: {files}"
 msgstr "En pièce jointe : {files}"
 
-#: app/src/assistant/run/writing.rs:342
+#: app/src/assistant/run/writing.rs:341
 msgid "From this computer: {files}"
 msgstr "Depuis cet ordinateur : {files}"
 
-#: app/src/assistant/run/writing.rs:374
+#: app/src/assistant/run/writing.rs:373
 msgid "Put a file from this computer in a draft?"
 msgid_plural "Put {count} files from this computer in a draft?"
 msgstr[0] "Joindre un fichier de cet ordinateur à un brouillon ?"
 msgstr[1] "Joindre {count} fichiers de cet ordinateur à un brouillon ?"
 
-#: app/src/assistant/run/writing.rs:406
+#: app/src/assistant/run/writing.rs:405
 msgid "Send “{subject}” to {recipients}?"
 msgstr "Envoyer « {subject} » à {recipients} ?"
 
-#: app/src/assistant/run/writing.rs:879
+#: app/src/assistant/run/writing.rs:878
 msgid "Change the draft “{subject}”?"
 msgstr "Modifier le brouillon « {subject} » ?"
 
-#: app/src/assistant/run/writing.rs:1034
+#: app/src/assistant/run/writing.rs:1033
 msgid "nobody"
 msgstr "personne"
 
-#: app/src/assistant/run/writing.rs:1040
+#: app/src/assistant/run/writing.rs:1039
 msgid "To: {recipients}"
 msgstr "À : {recipients}"
 
-#: app/src/assistant/run/writing.rs:1043
+#: app/src/assistant/run/writing.rs:1042
 msgid "Cc: {recipients}"
 msgstr "Cc : {recipients}"
 
-#: app/src/assistant/run/writing.rs:1046
+#: app/src/assistant/run/writing.rs:1045
 msgid "Bcc: {recipients}"
 msgstr "Cci : {recipients}"
 
-#: app/src/assistant/run/writing.rs:1050
+#: app/src/assistant/run/writing.rs:1049
 msgid "Subject: {subject}"
 msgstr "Objet : {subject}"
 
-#: app/src/assistant/run/writing.rs:1055
+#: app/src/assistant/run/writing.rs:1054
 msgid "New text in place of the old"
 msgstr "Nouveau texte à la place de l’ancien"
 
-#: app/src/assistant/run/writing.rs:1059
+#: app/src/assistant/run/writing.rs:1058
 msgid "Takes out: {files}"
 msgstr "Retire : {files}"
 
-#: app/src/assistant/run/writing.rs:1074
+#: app/src/assistant/run/writing.rs:1073
 msgid "Goes out encrypted"
 msgstr "Part chiffré"
 
-#: app/src/assistant/run/writing.rs:1075
+#: app/src/assistant/run/writing.rs:1074
 msgid "Goes out unencrypted"
 msgstr "Part non chiffré"
 
-#: app/src/assistant/run/writing.rs:1079
+#: app/src/assistant/run/writing.rs:1078
 msgid "Goes out signed"
 msgstr "Part signé"
 
-#: app/src/assistant/run/writing.rs:1080
+#: app/src/assistant/run/writing.rs:1079
 msgid "Goes out unsigned"
 msgstr "Part non signé"
 
-#: app/src/assistant/run/writing.rs:1090
+#: app/src/assistant/run/writing.rs:1089
 msgid "Delete the draft “{subject}”? {provider} cannot bring it back."
 msgstr ""
 "Supprimer le brouillon « {subject} » ? {provider} ne pourra pas le récupérer."
