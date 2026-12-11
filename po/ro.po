@@ -1265,44 +1265,44 @@ msgstr "Antetele acestui mesaj sunt prea mari pentru a fi analizate."
 msgid "Open a conversation first."
 msgstr "Deschide mai întâi o conversație."
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Mutați {count} conversație în Coșul de gunoi?"
 msgstr[1] "Mutați {count} conversații în Coșul de gunoi?"
 msgstr[2] "Mutați {count} de conversații în Coșul de gunoi?"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "„Nu permite” etichetează doar corespondența din conturile care au deja "
 "eticheta."
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Blocați {address}? Mesajele viitoare de la această adresă vor ajunge direct "
 "în Coșul de gunoi."
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a, %-d %b"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " de la {first} până la {last}"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " până la {last}"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " de la {first}"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1314,37 +1314,37 @@ msgstr ""
 "„{subject}”\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Dezactivați răspunsul automat pentru {account}?"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Creați o regulă pentru {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "Ștergeți o regulă din {account}?"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "Încărcați imaginile la distanță de la toți expeditorii?"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Încărcarea unei imagini la distanță îi spune expeditorului când i-ați "
 "deschis mesajul."
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "Schimbați setarea {name} la {value}?"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "Eliminați semnătura pentru {account}?"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1354,7 +1354,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1362,18 +1362,18 @@ msgstr ""
 "Hide My Email necesită adrese mascate sau etichete, iar {provider} nu oferă "
 "niciuna dintre ele pentru acest cont."
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Dezactivați {address}? Mesajele trimise la această adresă vor ajunge în "
 "Coșul de gunoi."
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Reactivați {address}? Mesajele trimise la această adresă vor sosi din nou."
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1381,7 +1381,7 @@ msgstr ""
 "Mutați mesajele de la {sender} în {category} din {account} și trimiteți și "
 "mesajele viitoare tot acolo?"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1755,11 +1755,11 @@ msgstr "Se lucrează"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Trimiteți „{subject}” către {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:414
+#: app/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "Serverul fiecărui cont"
 
-#: app/src/assistant/run/mail.rs:417
+#: app/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -4292,7 +4292,7 @@ msgstr ""
 "propria cheie, iar acest calculator nu are nicio cheie sau certificat pentru "
 "{address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:294
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:312
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "Acel cont nu este conectat."
@@ -4570,7 +4570,7 @@ msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Dezabonare"
 
-#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:332
+#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "Citirea rezervărilor"
 
@@ -5443,7 +5443,7 @@ msgid "Use These Settings"
 msgstr "Folosește aceste setări"
 
 #: app/src/ui/add_account.rs:1831 app/src/ui/add_account.rs:1899
-#: app/src/ui/assistant_prefs.rs:117
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "Adresa serverului"
 
@@ -5682,7 +5682,8 @@ msgstr ""
 "Instrumentele sunt dezactivate pentru această conversație și întrebările "
 "următoare. Alege Conversație nouă pentru a folosi din nou instrumentele."
 
-#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "Oprește"
 
@@ -5779,19 +5780,19 @@ msgid "Manage in Preferences"
 msgstr "Gestionează în Preferințe"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:909
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "Caută modele"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "Se cere lista de modele…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:850
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Modelul implicit din Claude Code"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:853
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "Valoarea implicită din {tool}"
 
@@ -5920,7 +5921,7 @@ msgstr "Token Bearer (opțional)"
 msgid "Test the Server"
 msgstr "Testează serverul"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:585
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Testează"
@@ -6040,32 +6041,37 @@ msgstr ""
 "Permite acestor conversații să citească alte mesaje, să execute acțiuni și "
 "să contacteze servicii externe. Dezactivat implicit."
 
-#: app/src/ui/assistant_prefs.rs:66
+#: app/src/ui/assistant_prefs.rs:67
 msgid "Allow Image Attachments"
 msgstr "Permite imagini atașate"
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:69
 msgid ""
 "Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
 "selected provider when requested. Off by default."
-msgstr "Permite IA să citească imagini PNG, JPEG, GIF și WebP atașate. Fișierele sunt trimise furnizorului selectat la cerere. Dezactivat implicit."
+msgstr ""
+"Permite IA să citească imagini PNG, JPEG, GIF și WebP atașate. Fișierele "
+"sunt trimise furnizorului selectat la cerere. Dezactivat implicit."
 
-#: app/src/ui/assistant_prefs.rs:74
+#: app/src/ui/assistant_prefs.rs:75
 msgid "Allow Any Attachment"
 msgstr "Permite orice atașament"
 
-#: app/src/ui/assistant_prefs.rs:76
+#: app/src/ui/assistant_prefs.rs:77
 msgid ""
 "Also allow original documents and other files, including images. Up to 5 MB "
 "per file; supported formats depend on the provider. Files are never "
 "executed. Off by default."
-msgstr "Permite și documente originale și alte fișiere, inclusiv imagini. Până la 5 MB pe fișier; formatele acceptate depind de furnizor. Fișierele nu sunt executate niciodată. Dezactivat implicit."
+msgstr ""
+"Permite și documente originale și alte fișiere, inclusiv imagini. Până la 5 "
+"MB pe fișier; formatele acceptate depind de furnizor. Fișierele nu sunt "
+"executate niciodată. Dezactivat implicit."
 
-#: app/src/ui/assistant_prefs.rs:100
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "Conexiuni"
 
-#: app/src/ui/assistant_prefs.rs:104
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -6075,7 +6081,7 @@ msgstr ""
 "Modelele locale păstrează corespondența pe acest calculator. Cu Anthropic "
 "sau un abonament Claude, ce citește o funcție ajunge la Anthropic."
 
-#: app/src/ui/assistant_prefs.rs:109
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -6083,60 +6089,60 @@ msgstr ""
 "Cu Grok, Copilot, OpenCode sau o cheie API, ceea ce citește o funcție ajunge "
 "la furnizorul ales de dumneavoastră."
 
-#: app/src/ui/assistant_prefs.rs:122
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "Cheie API (opțional)"
 
-#: app/src/ui/assistant_prefs.rs:127
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Cheie API Anthropic"
 
-#: app/src/ui/assistant_prefs.rs:133
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "Furnizor"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "Folosește abonamentul Claude prin {path}"
 
-#: app/src/ui/assistant_prefs.rs:170
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "Nu a fost găsit. Instalați Claude Code și conectați-vă rulând o dată claude."
 
-#: app/src/ui/assistant_prefs.rs:209 app/src/ui/assistant_prefs.rs:294
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "Cheia a fost eliminată"
 
-#: app/src/ui/assistant_prefs.rs:211 app/src/ui/assistant_prefs.rs:296
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "Salvat în inelul de chei"
 
-#: app/src/ui/assistant_prefs.rs:218 app/src/ui/assistant_prefs.rs:539
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "Cheie salvată în inelul de chei"
 
-#: app/src/ui/assistant_prefs.rs:220 app/src/ui/assistant_prefs.rs:546
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "Nicio cheie salvată"
 
-#: app/src/ui/assistant_prefs.rs:234
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Cheie API Anthropic (salvată)"
 
-#: app/src/ui/assistant_prefs.rs:238
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "Folosit pentru"
 
-#: app/src/ui/assistant_prefs.rs:240
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Fiecare funcție trimite ce citește la modelul ales pentru ea."
 
-#: app/src/ui/assistant_prefs.rs:313
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "Raționament"
 
-#: app/src/ui/assistant_prefs.rs:315
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -6147,34 +6153,34 @@ msgstr ""
 "Code gândește după propriile setări. Celelalte instrumente de programare "
 "folosesc mereu propriile setări."
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "Chaturi cu asistentul"
 
-#: app/src/ui/assistant_prefs.rs:327
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "Traduceri de e-mailuri"
 
-#: app/src/ui/assistant_prefs.rs:349 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Conversație"
 
-#: app/src/ui/assistant_prefs.rs:352
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "Arată detaliile extinse"
 
-#: app/src/ui/assistant_prefs.rs:354
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Deschide raționamentul modelului și fiecare unealtă pe care o rulează, pe "
 "măsură ce apar"
 
-#: app/src/ui/assistant_prefs.rs:369 app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "Cereri către model per răspuns"
 
-#: app/src/ui/assistant_prefs.rs:371
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -6182,11 +6188,11 @@ msgstr ""
 "De câte ori poate o tură să întrebe modelul înainte ca asistentul să "
 "renunțe. Fiecare instrument executat contează ca o cerere."
 
-#: app/src/ui/assistant_prefs.rs:400 app/src/ui/assistant_prefs.rs:421
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "Limba IA"
 
-#: app/src/ui/assistant_prefs.rs:402
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -6195,19 +6201,19 @@ msgstr ""
 "Limba pentru răspunsurile asistentului, rezumate și traduceri. Răspunsurile "
 "la e-mailuri și ciornele urmează limba corespondenței, dacă nu cereți altfel."
 
-#: app/src/ui/assistant_prefs.rs:407
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "Ca interfața"
 
-#: app/src/ui/assistant_prefs.rs:409
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "Alta…"
 
-#: app/src/ui/assistant_prefs.rs:426
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "Numele limbii"
 
-#: app/src/ui/assistant_prefs.rs:455
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -6215,11 +6221,11 @@ msgstr ""
 "Introduceți un nume de limbă de cel mult 80 de caractere, folosind litere, "
 "spații, cratime, apostrofuri sau paranteze."
 
-#: app/src/ui/assistant_prefs.rs:473
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "Permise întotdeauna"
 
-#: app/src/ui/assistant_prefs.rs:475
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -6227,76 +6233,76 @@ msgstr ""
 "Unelte din surse externe care rulează fără să întrebe. Eliminați una pentru "
 "a fi întrebat din nou data viitoare."
 
-#: app/src/ui/assistant_prefs.rs:491
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "Întreabă din nou"
 
-#: app/src/ui/assistant_prefs.rs:495
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "Întreabă din nou înainte de {tool}"
 
-#: app/src/ui/assistant_prefs.rs:517
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Nu a fost găsit. Instalați {tool} și autentificați-vă rulând {command}."
 
-#: app/src/ui/assistant_prefs.rs:522
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "Folosește autentificarea dumneavoastră din {tool} prin {path}"
 
-#: app/src/ui/assistant_prefs.rs:542
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "Se folosește cheia din {variable}"
 
-#: app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "Cheie API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:558
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "Cheie API {provider} (salvată)"
 
-#: app/src/ui/assistant_prefs.rs:589
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "Testează conexiunea"
 
-#: app/src/ui/assistant_prefs.rs:616 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Niciun răspuns: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:687
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "Conexiune"
 
-#: app/src/ui/assistant_prefs.rs:865
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "Model"
 
-#: app/src/ui/assistant_prefs.rs:884 app/src/ui/assistant_prefs.rs:888
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "Modele pe care le puteți folosi"
 
-#: app/src/ui/assistant_prefs.rs:1042
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Acest furnizor nu listează niciun model. Scrieți un nume în câmp."
 
-#: app/src/ui/assistant_prefs.rs:1077
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "alias"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "Găsite pe acest calculator"
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Se caută servere locale, instrumente de programare și chei API…"
 
-#: app/src/ui/assistant_prefs.rs:1140
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "Nu s-a găsit nimic"
 
-#: app/src/ui/assistant_prefs.rs:1142
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -6306,25 +6312,25 @@ msgstr ""
 "sau OpenCode ori setați o variabilă de cheie API precum OPENAI_API_KEY, apoi "
 "deschideți din nou Preferințele."
 
-#: app/src/ui/assistant_prefs.rs:1154
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Nu sunteți autentificat. Rulați {command} într-un terminal, apoi deschideți "
 "din nou Preferințele."
 
-#: app/src/ui/assistant_prefs.rs:1161
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} și încă {count}"
 msgstr[1] "{model} și încă {count}"
 msgstr[2] "{model} și încă {count}"
 
-#: app/src/ui/assistant_prefs.rs:1173
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "Folosește"
 
-#: app/src/ui/assistant_prefs.rs:1178
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "Folosește {provider}"
 
@@ -7859,57 +7865,62 @@ msgstr "Sugerează un răspuns…"
 #: app/src/ui/composer/ai.rs:37
 msgid ""
 "Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr "Sugerează un răspuns la corespondență. Nu inventa fapte sau angajamente."
+msgstr ""
+"Sugerează un răspuns la corespondență. Nu inventa fapte sau angajamente."
 
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
-#: app/src/ui/composer/ai.rs:81
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
 msgid "Write with AI"
 msgstr "Scrie cu IA"
 
-#: app/src/ui/composer/ai.rs:96
+#: app/src/ui/composer/ai.rs:98
 msgid ""
 "Review the suggestion before applying it. It replaces the selected text, or "
 "the body above the signature. Formatting in that part is replaced. Only "
 "Suggest a Reply can read the conversation and its attachments."
-msgstr "Verifică sugestia înainte de a o aplica. Înlocuiește textul selectat sau corpul de deasupra semnăturii. Formatarea acelei părți este înlocuită. Doar Sugerează un răspuns poate citi conversația și atașamentele ei."
+msgstr ""
+"Verifică sugestia înainte de a o aplica. Înlocuiește textul selectat sau "
+"corpul de deasupra semnăturii. Formatarea acelei părți este înlocuită. Doar "
+"Sugerează un răspuns poate citi conversația și atașamentele ei."
 
-#: app/src/ui/composer/ai.rs:103
+#: app/src/ui/composer/ai.rs:113
 msgid "Writing Instructions"
 msgstr "Instrucțiuni de redactare"
 
-#: app/src/ui/composer/ai.rs:111
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
 msgid "Generate Suggestion"
 msgstr "Generează sugestie"
 
-#: app/src/ui/composer/ai.rs:114
+#: app/src/ui/composer/ai.rs:124
 msgid "Apply to Draft"
 msgstr "Aplică în ciornă"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:142
 msgid "Suggested Text"
 msgstr "Text sugerat"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:328
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:348
 msgid "The draft changed. Close this dialog and try again."
 msgstr "Ciorna s-a schimbat. Închide acest dialog și încearcă din nou."
 
-#: app/src/ui/composer/ai.rs:206
+#: app/src/ui/composer/ai.rs:223
 msgid "Generating suggestion…"
 msgstr "Se generează sugestia…"
 
-#: app/src/ui/composer/ai.rs:264
+#: app/src/ui/composer/ai.rs:282
 msgid "Review and edit the suggestion, then apply it to the draft."
 msgstr "Verifică și editează sugestia, apoi aplic-o în ciornă."
 
-#: app/src/ui/composer/ai.rs:268
+#: app/src/ui/composer/ai.rs:286
 msgid "Could not generate a suggestion: {reason}"
 msgstr "Nu s-a putut genera o sugestie: {reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:325
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:345
 msgid "No suggestion was applied."
 msgstr "Nu s-a aplicat nicio sugestie."
 
-#: app/src/ui/composer/ai.rs:305
+#: app/src/ui/composer/ai.rs:323
 msgid "The original conversation is no longer available."
 msgstr "Conversația originală nu mai este disponibilă."
 
@@ -7939,7 +7950,8 @@ msgstr "Descriere"
 
 #: app/src/ui/composer/editor.rs:757
 msgid "The signature has changed. Select the text you want AI to edit."
-msgstr "Semnătura s-a schimbat. Selectează textul pe care vrei să îl editeze IA."
+msgstr ""
+"Semnătura s-a schimbat. Selectează textul pe care vrei să îl editeze IA."
 
 #: app/src/ui/composer/editor.rs:768
 msgid "Select text without inline images to edit with AI."

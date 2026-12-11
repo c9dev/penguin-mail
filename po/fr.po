@@ -1274,42 +1274,42 @@ msgstr "Les en-têtes de ce message sont trop volumineux pour être analysés."
 msgid "Open a conversation first."
 msgstr "Ouvrez d'abord une conversation."
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Mettre {count} conversation à la corbeille ?"
 msgstr[1] "Mettre {count} conversations à la corbeille ?"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "Ne pas autoriser n’étiquette que le courrier des comptes qui ont déjà "
 "l’étiquette."
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Bloquer {address} ? Ses prochains messages iront directement à la corbeille."
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a %-d %b"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " du {first} au {last}"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " jusqu’au {last}"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " à partir du {first}"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1321,37 +1321,37 @@ msgstr ""
 "« {subject} »\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Désactiver la réponse automatique pour {account} ?"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Créer une règle pour {account} : {when} → {then} ?"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "Supprimer une règle de {account} ?"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "Charger les images distantes de tous les expéditeurs ?"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Charger une image distante indique à l’expéditeur quand vous avez ouvert son "
 "message."
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "Changer le paramètre {name} en {value} ?"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "Supprimer votre signature pour {account} ?"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1361,7 +1361,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1369,17 +1369,17 @@ msgstr ""
 "Masquer mon adresse a besoin d’adresses masquées ou d’étiquettes, et "
 "{provider} ne propose ni l’un ni l’autre sur ce compte."
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Désactiver {address} ? Le courrier envoyé à cette adresse ira à la corbeille."
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Réactiver {address} ? Le courrier envoyé à cette adresse arrivera de nouveau."
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1387,7 +1387,7 @@ msgstr ""
 "Déplacer le courrier de {sender} vers {category} dans {account}, et y "
 "envoyer aussi ses prochains messages ?"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1762,11 +1762,11 @@ msgstr "Travail en cours"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Envoyer « {subject} » à {recipients} {when} ?"
 
-#: app/src/assistant/run/mail.rs:414
+#: app/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "Le serveur de chaque compte"
 
-#: app/src/assistant/run/mail.rs:417
+#: app/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -4278,7 +4278,7 @@ msgstr ""
 "chiffré avec votre propre clé, et cet ordinateur ne possède aucune clé ni "
 "aucun certificat pour {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:294
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:312
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "Ce compte n’est pas connecté."
@@ -4558,7 +4558,7 @@ msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Désabonnement"
 
-#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:332
+#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "Lecture des réservations"
 
@@ -5426,7 +5426,7 @@ msgid "Use These Settings"
 msgstr "Utiliser ces paramètres"
 
 #: app/src/ui/add_account.rs:1831 app/src/ui/add_account.rs:1899
-#: app/src/ui/assistant_prefs.rs:117
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "Adresse du serveur"
 
@@ -5668,7 +5668,8 @@ msgstr ""
 "Les outils sont désactivés pour cette conversation et ses questions de "
 "suivi. Choisissez Nouvelle discussion pour les réutiliser."
 
-#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "Arrêter"
 
@@ -5767,19 +5768,19 @@ msgid "Manage in Preferences"
 msgstr "Gérer dans les Préférences"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:909
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "Rechercher des modèles"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "Demande de la liste des modèles…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:850
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Valeur par défaut de Claude Code"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:853
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "Valeur par défaut de {tool}"
 
@@ -5907,7 +5908,7 @@ msgstr "Jeton porteur (facultatif)"
 msgid "Test the Server"
 msgstr "Tester le serveur"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:585
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Tester"
@@ -6028,32 +6029,38 @@ msgstr ""
 "Autoriser ces discussions à lire d'autres courriels, effectuer des actions "
 "et contacter des services externes. Désactivé par défaut."
 
-#: app/src/ui/assistant_prefs.rs:66
+#: app/src/ui/assistant_prefs.rs:67
 msgid "Allow Image Attachments"
 msgstr "Autoriser les images jointes"
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:69
 msgid ""
 "Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
 "selected provider when requested. Off by default."
-msgstr "Autoriser l’IA à lire les images PNG, JPEG, GIF et WebP jointes. Les fichiers sont envoyés au fournisseur sélectionné sur demande. Désactivé par défaut."
+msgstr ""
+"Autoriser l’IA à lire les images PNG, JPEG, GIF et WebP jointes. Les "
+"fichiers sont envoyés au fournisseur sélectionné sur demande. Désactivé par "
+"défaut."
 
-#: app/src/ui/assistant_prefs.rs:74
+#: app/src/ui/assistant_prefs.rs:75
 msgid "Allow Any Attachment"
 msgstr "Autoriser toute pièce jointe"
 
-#: app/src/ui/assistant_prefs.rs:76
+#: app/src/ui/assistant_prefs.rs:77
 msgid ""
 "Also allow original documents and other files, including images. Up to 5 MB "
 "per file; supported formats depend on the provider. Files are never "
 "executed. Off by default."
-msgstr "Autoriser aussi les documents originaux et autres fichiers, y compris les images. Jusqu’à 5 Mo par fichier ; les formats pris en charge dépendent du fournisseur. Les fichiers ne sont jamais exécutés. Désactivé par défaut."
+msgstr ""
+"Autoriser aussi les documents originaux et autres fichiers, y compris les "
+"images. Jusqu’à 5 Mo par fichier ; les formats pris en charge dépendent du "
+"fournisseur. Les fichiers ne sont jamais exécutés. Désactivé par défaut."
 
-#: app/src/ui/assistant_prefs.rs:100
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "Connexions"
 
-#: app/src/ui/assistant_prefs.rs:104
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -6064,7 +6071,7 @@ msgstr ""
 "Anthropic ou un abonnement Claude, ce que lit une fonctionnalité est envoyé "
 "à Anthropic."
 
-#: app/src/ui/assistant_prefs.rs:109
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -6072,62 +6079,62 @@ msgstr ""
 "Avec Grok, Copilot, OpenCode ou une clé d’API, ce qu’une fonction lit est "
 "envoyé au fournisseur que vous choisissez."
 
-#: app/src/ui/assistant_prefs.rs:122
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "Clé d’API (facultative)"
 
-#: app/src/ui/assistant_prefs.rs:127
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Clé d’API Anthropic"
 
-#: app/src/ui/assistant_prefs.rs:133
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "Fournisseur"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "Utilise votre abonnement Claude via {path}"
 
-#: app/src/ui/assistant_prefs.rs:170
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "Introuvable. Installez Claude Code et connectez-vous en exécutant claude une "
 "fois."
 
-#: app/src/ui/assistant_prefs.rs:209 app/src/ui/assistant_prefs.rs:294
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "Clé supprimée"
 
-#: app/src/ui/assistant_prefs.rs:211 app/src/ui/assistant_prefs.rs:296
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "Enregistrée dans le trousseau"
 
-#: app/src/ui/assistant_prefs.rs:218 app/src/ui/assistant_prefs.rs:539
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "Clé enregistrée dans le trousseau"
 
-#: app/src/ui/assistant_prefs.rs:220 app/src/ui/assistant_prefs.rs:546
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "Aucune clé enregistrée"
 
-#: app/src/ui/assistant_prefs.rs:234
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Clé d’API Anthropic (enregistrée)"
 
-#: app/src/ui/assistant_prefs.rs:238
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "Utilisé pour"
 
-#: app/src/ui/assistant_prefs.rs:240
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr ""
 "Chaque fonctionnalité envoie ce qu’elle lit au modèle choisi pour elle."
 
-#: app/src/ui/assistant_prefs.rs:313
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "Raisonnement"
 
-#: app/src/ui/assistant_prefs.rs:315
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -6138,34 +6145,34 @@ msgstr ""
 "selon ses propres réglages. Les autres outils de programmation suivent "
 "toujours leurs propres réglages."
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "Conversations avec l’assistant"
 
-#: app/src/ui/assistant_prefs.rs:327
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "Traductions des messages"
 
-#: app/src/ui/assistant_prefs.rs:349 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Conversation"
 
-#: app/src/ui/assistant_prefs.rs:352
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "Afficher les détails dépliés"
 
-#: app/src/ui/assistant_prefs.rs:354
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Déplier la réflexion du modèle et chaque outil qu’il exécute dès leur "
 "apparition"
 
-#: app/src/ui/assistant_prefs.rs:369 app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "Requêtes au modèle par réponse"
 
-#: app/src/ui/assistant_prefs.rs:371
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -6173,11 +6180,11 @@ msgstr ""
 "Nombre de fois qu'un tour peut interroger le modèle avant que l'assistant "
 "abandonne. Chaque outil exécuté compte pour une requête."
 
-#: app/src/ui/assistant_prefs.rs:400 app/src/ui/assistant_prefs.rs:421
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "Langue de l’IA"
 
-#: app/src/ui/assistant_prefs.rs:402
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -6187,19 +6194,19 @@ msgstr ""
 "réponses et brouillons de courriels suivent la langue de la correspondance, "
 "sauf demande contraire."
 
-#: app/src/ui/assistant_prefs.rs:407
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "Comme l’interface"
 
-#: app/src/ui/assistant_prefs.rs:409
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "Autre…"
 
-#: app/src/ui/assistant_prefs.rs:426
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "Nom de la langue"
 
-#: app/src/ui/assistant_prefs.rs:455
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -6207,11 +6214,11 @@ msgstr ""
 "Saisissez un nom de langue de 80 caractères au plus, avec des lettres, des "
 "espaces, des traits d’union, des apostrophes ou des parenthèses."
 
-#: app/src/ui/assistant_prefs.rs:473
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "Toujours autorisés"
 
-#: app/src/ui/assistant_prefs.rs:475
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -6219,77 +6226,77 @@ msgstr ""
 "Outils de sources externes qui s’exécutent sans demander. Supprimez-en un "
 "pour que la question soit reposée la prochaine fois."
 
-#: app/src/ui/assistant_prefs.rs:491
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "Redemander"
 
-#: app/src/ui/assistant_prefs.rs:495
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "Redemander avant {tool}"
 
-#: app/src/ui/assistant_prefs.rs:517
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "Introuvable. Installez {tool} et connectez-vous en exécutant {command}."
 
-#: app/src/ui/assistant_prefs.rs:522
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "Utilise votre connexion à {tool} via {path}"
 
-#: app/src/ui/assistant_prefs.rs:542
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "Utilisation de la clé de {variable}"
 
-#: app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "Clé d’API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:558
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "Clé d’API {provider} (enregistrée)"
 
-#: app/src/ui/assistant_prefs.rs:589
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "Tester la connexion"
 
-#: app/src/ui/assistant_prefs.rs:616 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Aucune réponse : {reason}"
 
-#: app/src/ui/assistant_prefs.rs:687
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "Connexion"
 
-#: app/src/ui/assistant_prefs.rs:865
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "Modèle"
 
-#: app/src/ui/assistant_prefs.rs:884 app/src/ui/assistant_prefs.rs:888
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "Modèles disponibles"
 
-#: app/src/ui/assistant_prefs.rs:1042
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "Ce fournisseur ne liste aucun modèle. Saisissez plutôt un nom dans le champ."
 
-#: app/src/ui/assistant_prefs.rs:1077
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "alias"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "Trouvés sur cet ordinateur"
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr "Recherche de serveurs locaux, d’outils de codage et de clés d’API…"
 
-#: app/src/ui/assistant_prefs.rs:1140
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "Rien trouvé"
 
-#: app/src/ui/assistant_prefs.rs:1142
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -6299,24 +6306,24 @@ msgstr ""
 "Copilot ou OpenCode, ou définissez une variable de clé d’API comme "
 "OPENAI_API_KEY, puis rouvrez les Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1154
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Non connecté. Exécutez {command} dans un terminal, puis rouvrez les "
 "Préférences."
 
-#: app/src/ui/assistant_prefs.rs:1161
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} et {count} autre"
 msgstr[1] "{model} et {count} autres"
 
-#: app/src/ui/assistant_prefs.rs:1173
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "Utiliser"
 
-#: app/src/ui/assistant_prefs.rs:1178
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "Utiliser {provider}"
 
@@ -7840,57 +7847,64 @@ msgstr "Suggérer une réponse…"
 #: app/src/ui/composer/ai.rs:37
 msgid ""
 "Suggest a reply to the correspondence. Do not invent facts or commitments."
-msgstr "Suggère une réponse à la correspondance. N’invente pas de faits ni d’engagements."
+msgstr ""
+"Suggère une réponse à la correspondance. N’invente pas de faits ni "
+"d’engagements."
 
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
-#: app/src/ui/composer/ai.rs:81
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
 msgid "Write with AI"
 msgstr "Écrire avec l’IA"
 
-#: app/src/ui/composer/ai.rs:96
+#: app/src/ui/composer/ai.rs:98
 msgid ""
 "Review the suggestion before applying it. It replaces the selected text, or "
 "the body above the signature. Formatting in that part is replaced. Only "
 "Suggest a Reply can read the conversation and its attachments."
-msgstr "Vérifiez la suggestion avant de l’appliquer. Elle remplace le texte sélectionné ou le corps au-dessus de la signature. La mise en forme de cette partie est remplacée. Seule l’action Suggérer une réponse peut lire la conversation et ses pièces jointes."
+msgstr ""
+"Vérifiez la suggestion avant de l’appliquer. Elle remplace le texte "
+"sélectionné ou le corps au-dessus de la signature. La mise en forme de cette "
+"partie est remplacée. Seule l’action Suggérer une réponse peut lire la "
+"conversation et ses pièces jointes."
 
-#: app/src/ui/composer/ai.rs:103
+#: app/src/ui/composer/ai.rs:113
 msgid "Writing Instructions"
 msgstr "Consignes de rédaction"
 
-#: app/src/ui/composer/ai.rs:111
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
 msgid "Generate Suggestion"
 msgstr "Générer une suggestion"
 
-#: app/src/ui/composer/ai.rs:114
+#: app/src/ui/composer/ai.rs:124
 msgid "Apply to Draft"
 msgstr "Appliquer au brouillon"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:142
 msgid "Suggested Text"
 msgstr "Texte suggéré"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:328
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:348
 msgid "The draft changed. Close this dialog and try again."
 msgstr "Le brouillon a changé. Fermez cette boîte de dialogue et réessayez."
 
-#: app/src/ui/composer/ai.rs:206
+#: app/src/ui/composer/ai.rs:223
 msgid "Generating suggestion…"
 msgstr "Génération d’une suggestion…"
 
-#: app/src/ui/composer/ai.rs:264
+#: app/src/ui/composer/ai.rs:282
 msgid "Review and edit the suggestion, then apply it to the draft."
 msgstr "Vérifiez et modifiez la suggestion, puis appliquez-la au brouillon."
 
-#: app/src/ui/composer/ai.rs:268
+#: app/src/ui/composer/ai.rs:286
 msgid "Could not generate a suggestion: {reason}"
 msgstr "Impossible de générer une suggestion : {reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:325
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:345
 msgid "No suggestion was applied."
 msgstr "Aucune suggestion n’a été appliquée."
 
-#: app/src/ui/composer/ai.rs:305
+#: app/src/ui/composer/ai.rs:323
 msgid "The original conversation is no longer available."
 msgstr "La conversation d’origine n’est plus disponible."
 
@@ -7924,7 +7938,8 @@ msgstr "La signature a changé. Sélectionnez le texte que l’IA doit modifier.
 
 #: app/src/ui/composer/editor.rs:768
 msgid "Select text without inline images to edit with AI."
-msgstr "Sélectionnez du texte sans images intégrées pour le modifier avec l’IA."
+msgstr ""
+"Sélectionnez du texte sans images intégrées pour le modifier avec l’IA."
 
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"

@@ -8,13 +8,14 @@ use std::sync::Arc;
 
 pub fn question(
     ai: &AiSettings,
+    feature: Feature,
     instruction: &str,
     text: &str,
     subject: &str,
     quoted: Option<&str>,
     reader: Option<Reader>,
 ) -> Result<Question, String> {
-    let config = super::model_for(ai, Feature::Assistant)?;
+    let config = super::model_for(ai, feature)?;
     let language = super::language::selected(&ai.language);
     let language_rule = format!(
         "The preferred language for a requested translation or a new message without an existing draft is {}. It does not override the language of an existing draft or correspondence. An explicit language requested by the user takes precedence.",
@@ -34,7 +35,11 @@ pub fn question(
     let quoted = if index.is_some() { None } else { quoted };
     let prompt = prompt(instruction, text, subject, quoted, index);
     let mut chat = Conversation::new(config, system);
-    chat.set_thinking(ai.assistant_reasoning);
+    chat.set_thinking(if feature == Feature::Translation {
+        ai.translation_reasoning
+    } else {
+        ai.assistant_reasoning
+    });
     chat.set_rounds(ai.max_rounds);
     chat.set_web(false);
     let (events, received) = async_channel::unbounded();
@@ -42,7 +47,7 @@ pub fn question(
     let answer = Box::pin(async move {
         tokio::select! {
             result = chat.send(prompt, host, events) => result.map_err(anyhow::Error::from),
-            _ = stopped.recv() => Err(anyhow::anyhow!("Stopped.")),
+            _ = stopped.recv() => Ok(String::new()),
         }
     });
     Ok(Question {
@@ -87,12 +92,43 @@ mod tests {
             language: "Russian".into(),
             ..Default::default()
         };
-        question(&ai, "Improve clarity", "Hello", "Subject", None, None)
-            .unwrap()
-            .answer
-            .await
-            .unwrap();
+        question(
+            &ai,
+            Feature::Assistant,
+            "Improve clarity",
+            "Hello",
+            "Subject",
+            None,
+            None,
+        )
+        .unwrap()
+        .answer
+        .await
+        .unwrap();
+        let mut translation = ai.clone();
+        translation.uses.insert(
+            Feature::Translation,
+            crate::settings::Use::Model {
+                connection: AiProvider::Local,
+                model: "translation-only".into(),
+            },
+        );
+        question(
+            &translation,
+            Feature::Translation,
+            "Translate",
+            "Hello",
+            "Subject",
+            None,
+            None,
+        )
+        .unwrap()
+        .answer
+        .await
+        .unwrap();
         let requests = server.received_requests().await.unwrap();
+        let translated: serde_json::Value = requests[1].body_json().unwrap();
+        assert_eq!(translated["model"], "translation-only");
         let data: serde_json::Value = requests[0].body_json().unwrap();
         assert!(
             data.get("tools")

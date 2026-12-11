@@ -72,6 +72,8 @@ impl std::fmt::Debug for ToolFile {
 }
 
 impl ToolFile {
+    pub const MAX_BYTES: usize = FILE_BYTES;
+
     pub fn new(name: &str, mime: &str, bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() > FILE_BYTES {
             return Err("Original files sent to AI must be no larger than 5 MB.".into());

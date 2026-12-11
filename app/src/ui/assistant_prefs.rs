@@ -61,6 +61,7 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
         }
     });
     safety.add(&analysis_tools);
+    let mut attachment_rows = Vec::new();
     for (title, subtitle, active, change) in [
         (
             gettext("Allow Image Attachments"),
@@ -92,7 +93,20 @@ pub fn page(app: &Rc<App>, dialog: &adw::ToastOverlay) -> adw::PreferencesPage {
             }
         });
         safety.add(&row);
+        attachment_rows.push(row);
     }
+    let images = attachment_rows[0].clone();
+    let files = &attachment_rows[1];
+    if files.is_active() {
+        images.set_active(true);
+        images.set_sensitive(false);
+    }
+    files.connect_active_notify(move |files| {
+        if files.is_active() {
+            images.set_active(true);
+        }
+        images.set_sensitive(!files.is_active());
+    });
     page.add(&safety);
     page.add(&always_allowed(app));
 

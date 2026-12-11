@@ -1094,7 +1094,8 @@ impl<A: Accounts> Tools<A> {
                 .filter(|l| l.kind == LabelKind::User && meta.in_mailbox(&l.id))
                 .map(|l| l.name.as_str())
                 .collect();
-            out.push(json!({
+            let body_available = body.is_some();
+            let mut entry = json!({
                 "message_id": meta.id,
                 "from": meta.from.as_ref().map(|a| format!("{} <{}>", a.display(), a.email)),
                 "to": people(&meta.to),
@@ -1109,7 +1110,6 @@ impl<A: Accounts> Tools<A> {
                 "category": meta.category().map(category_name),
                 "text": page["text"],
                 "next_offset": page["next_offset"],
-                "body_available": body.is_some(),
                 "invitation": body.as_ref().is_some_and(|b| b.calendar.is_some()),
                 "unsubscribe": body.as_ref().is_some_and(|b| {
                     crate::unsubscribe::choose_with_body(
@@ -1122,7 +1122,11 @@ impl<A: Accounts> Tools<A> {
                 "attachments": body
                     .map(|b| b.attachments.iter().map(|a| a.filename.clone()).collect::<Vec<_>>())
                     .unwrap_or_default(),
-            }));
+            });
+            if !headers_only {
+                entry["body_available"] = json!(body_available);
+            }
+            out.push(entry);
         }
         let next = message_offset.saturating_add(out.len());
         Ok(

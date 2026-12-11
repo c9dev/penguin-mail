@@ -1257,44 +1257,44 @@ msgstr "Заголовки цього повідомлення завеликі 
 msgid "Open a conversation first."
 msgstr "Спочатку відкрийте листування."
 
-#: app/src/assistant/run.rs:1150
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "Перемістити {count} розмову до «Смітника»?"
 msgstr[1] "Перемістити {count} розмови до «Смітника»?"
 msgstr[2] "Перемістити {count} розмов до «Смітника»?"
 
-#: app/src/assistant/run.rs:1320
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "«Не дозволяти» додає мітку лише до пошти в облікових записах, які вже мають "
 "цю мітку."
 
-#: app/src/assistant/run.rs:1357
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr ""
 "Заблокувати {address}? Майбутня пошта від цього відправника потраплятиме "
 "просто до «Смітника»."
 
-#: app/src/assistant/run.rs:1439 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%a, %-d %b"
 
-#: app/src/assistant/run.rs:1445
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr " з {first} по {last}"
 
-#: app/src/assistant/run.rs:1448
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr " до {last}"
 
-#: app/src/assistant/run.rs:1449
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr " з {first}"
 
-#: app/src/assistant/run.rs:1455
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1306,37 +1306,37 @@ msgstr ""
 "«{subject}»\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1466
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "Вимкнути автовідповідь для {account}?"
 
-#: app/src/assistant/run.rs:1568
+#: app/src/assistant/run.rs:1572
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "Створити правило для {account}: {when} → {then}?"
 
-#: app/src/assistant/run.rs:1611
+#: app/src/assistant/run.rs:1615
 msgid "Delete a rule from {account}?"
 msgstr "Вилучити правило з {account}?"
 
-#: app/src/assistant/run.rs:1662
+#: app/src/assistant/run.rs:1666
 msgid "Load remote images from every sender?"
 msgstr "Завантажувати віддалені зображення від усіх відправників?"
 
-#: app/src/assistant/run.rs:1663 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1667 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr ""
 "Завантаження віддаленого зображення повідомляє відправника, коли ви відкрили "
 "його лист."
 
-#: app/src/assistant/run.rs:1670
+#: app/src/assistant/run.rs:1674
 msgid "Change the setting {name} to {value}?"
 msgstr "Змінити параметр {name} на {value}?"
 
-#: app/src/assistant/run.rs:1699
+#: app/src/assistant/run.rs:1703
 msgid "Remove your signature for {account}?"
 msgstr "Прибрати ваш підпис для {account}?"
 
-#: app/src/assistant/run.rs:1703
+#: app/src/assistant/run.rs:1707
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1346,7 +1346,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1850
+#: app/src/assistant/run.rs:1854
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1354,18 +1354,18 @@ msgstr ""
 "«Сховати e-mail» потребує замаскованих адрес або міток, а {provider} не "
 "пропонує жодного з них для цього облікового запису."
 
-#: app/src/assistant/run.rs:1918
+#: app/src/assistant/run.rs:1922
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "Вимкнути {address}? Пошта, надіслана на цю адресу, потраплятиме до "
 "«Смітника»."
 
-#: app/src/assistant/run.rs:1922
+#: app/src/assistant/run.rs:1926
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "Знову ввімкнути {address}? Пошта, надіслана на цю адресу, знову надходитиме."
 
-#: app/src/assistant/run.rs:2031
+#: app/src/assistant/run.rs:2035
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1373,7 +1373,7 @@ msgstr ""
 "Перемістити пошту від {sender} до {category} в {account} і надсилати туди "
 "їхню майбутню пошту також?"
 
-#: app/src/assistant/run.rs:2043
+#: app/src/assistant/run.rs:2047
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1746,11 +1746,11 @@ msgstr "Виконується"
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "Надіслати «{subject}» до {recipients} {when}?"
 
-#: app/src/assistant/run/mail.rs:414
+#: app/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "Сервер кожного облікового запису"
 
-#: app/src/assistant/run/mail.rs:417
+#: app/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -4259,7 +4259,7 @@ msgstr ""
 "зашифрованим вашим власним ключем, а на цьому комп'ютері немає ключа чи "
 "сертифіката для {address}."
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:294
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:312
 #: app/src/ui/composer/mod.rs:2382 app/src/ui/composer/mod.rs:2385
 msgid "That account is not connected."
 msgstr "Цей обліковий запис не під'єднано."
@@ -4536,7 +4536,7 @@ msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "Відписка"
 
-#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:332
+#: app/src/settings/mod.rs:355 app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "Читання бронювань"
 
@@ -5400,7 +5400,7 @@ msgid "Use These Settings"
 msgstr "Використати ці налаштування"
 
 #: app/src/ui/add_account.rs:1831 app/src/ui/add_account.rs:1899
-#: app/src/ui/assistant_prefs.rs:117
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "Адреса сервера"
 
@@ -5639,7 +5639,8 @@ msgstr ""
 "Інструменти вимкнено для цього листування та подальших запитань. Виберіть "
 "Новий чат, щоб знову використовувати інструменти."
 
-#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:112
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "Зупинити"
 
@@ -5734,19 +5735,19 @@ msgid "Manage in Preferences"
 msgstr "Керувати в «Параметрах»"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:909
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "Шукати моделі"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:926
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "Отримання списку моделей…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:850
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Типова модель Claude Code"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:853
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "Типова модель {tool}"
 
@@ -5876,7 +5877,7 @@ msgstr "Токен Bearer (необов'язково)"
 msgid "Test the Server"
 msgstr "Перевірити сервер"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:585
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "Перевірити"
@@ -5995,32 +5996,37 @@ msgstr ""
 "Дозволити цим чатам читати іншу пошту, виконувати дії та звертатися до "
 "зовнішніх сервісів. Типово вимкнено."
 
-#: app/src/ui/assistant_prefs.rs:66
+#: app/src/ui/assistant_prefs.rs:67
 msgid "Allow Image Attachments"
 msgstr "Дозволити зображення у вкладеннях"
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:69
 msgid ""
 "Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
 "selected provider when requested. Off by default."
-msgstr "Дозволити ШІ читати вкладені зображення PNG, JPEG, GIF і WebP. Файли надсилаються вибраному постачальнику на запит. Типово вимкнено."
+msgstr ""
+"Дозволити ШІ читати вкладені зображення PNG, JPEG, GIF і WebP. Файли "
+"надсилаються вибраному постачальнику на запит. Типово вимкнено."
 
-#: app/src/ui/assistant_prefs.rs:74
+#: app/src/ui/assistant_prefs.rs:75
 msgid "Allow Any Attachment"
 msgstr "Дозволити будь-які вкладення"
 
-#: app/src/ui/assistant_prefs.rs:76
+#: app/src/ui/assistant_prefs.rs:77
 msgid ""
 "Also allow original documents and other files, including images. Up to 5 MB "
 "per file; supported formats depend on the provider. Files are never "
 "executed. Off by default."
-msgstr "Дозволити також оригінали документів та інші файли, зокрема зображення. До 5 МБ на файл; підтримувані формати залежать від постачальника. Файли ніколи не запускаються. Типово вимкнено."
+msgstr ""
+"Дозволити також оригінали документів та інші файли, зокрема зображення. До 5 "
+"МБ на файл; підтримувані формати залежать від постачальника. Файли ніколи не "
+"запускаються. Типово вимкнено."
 
-#: app/src/ui/assistant_prefs.rs:100
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "З'єднання"
 
-#: app/src/ui/assistant_prefs.rs:104
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -6031,7 +6037,7 @@ msgstr ""
 "Anthropic або передплатою Claude те, що читає функція, надсилається до "
 "Anthropic."
 
-#: app/src/ui/assistant_prefs.rs:109
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -6039,60 +6045,60 @@ msgstr ""
 "З Grok, Copilot, OpenCode або ключем API те, що читає функція, надходить "
 "обраному вами постачальнику."
 
-#: app/src/ui/assistant_prefs.rs:122
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "Ключ API (необов'язково)"
 
-#: app/src/ui/assistant_prefs.rs:127
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Ключ API Anthropic"
 
-#: app/src/ui/assistant_prefs.rs:133
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "Постачальник"
 
-#: app/src/ui/assistant_prefs.rs:167
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "Використовує вашу передплату Claude через {path}"
 
-#: app/src/ui/assistant_prefs.rs:170
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "Не знайдено. Встановіть Claude Code і увійдіть, один раз запустивши claude."
 
-#: app/src/ui/assistant_prefs.rs:209 app/src/ui/assistant_prefs.rs:294
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "Ключ вилучено"
 
-#: app/src/ui/assistant_prefs.rs:211 app/src/ui/assistant_prefs.rs:296
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "Збережено у в'язці ключів"
 
-#: app/src/ui/assistant_prefs.rs:218 app/src/ui/assistant_prefs.rs:539
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "Ключ збережено у в'язці ключів"
 
-#: app/src/ui/assistant_prefs.rs:220 app/src/ui/assistant_prefs.rs:546
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "Ключ не збережено"
 
-#: app/src/ui/assistant_prefs.rs:234
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Ключ API Anthropic (збережено)"
 
-#: app/src/ui/assistant_prefs.rs:238
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "Використання"
 
-#: app/src/ui/assistant_prefs.rs:240
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "Кожна функція надсилає те, що читає, до вибраної для неї моделі."
 
-#: app/src/ui/assistant_prefs.rs:313
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "Міркування"
 
-#: app/src/ui/assistant_prefs.rs:315
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -6103,34 +6109,34 @@ msgstr ""
 "власними налаштуваннями. Інші інструменти для програмування завжди "
 "використовують власні налаштування."
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "Чати з асистентом"
 
-#: app/src/ui/assistant_prefs.rs:327
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "Переклад листів"
 
-#: app/src/ui/assistant_prefs.rs:349 app/src/ui/conversation.rs:892
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:892
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "Розмова"
 
-#: app/src/ui/assistant_prefs.rs:352
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "Показувати подробиці розгорнутими"
 
-#: app/src/ui/assistant_prefs.rs:354
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr ""
 "Розгортати міркування моделі й кожен запущений інструмент, щойно вони "
 "з'являються"
 
-#: app/src/ui/assistant_prefs.rs:369 app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "Запитів до моделі на відповідь"
 
-#: app/src/ui/assistant_prefs.rs:371
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -6138,11 +6144,11 @@ msgstr ""
 "Скільки разів за хід можна звернутися до моделі, перш ніж помічник "
 "зупиниться. Кожен запуск інструмента рахується як один запит."
 
-#: app/src/ui/assistant_prefs.rs:400 app/src/ui/assistant_prefs.rs:421
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "Мова ШІ"
 
-#: app/src/ui/assistant_prefs.rs:402
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -6151,19 +6157,19 @@ msgstr ""
 "Мова відповідей асистента, підсумків і перекладів. Відповіді на листи й "
 "чернетки пишуться мовою листування, якщо ви не попросите інакше."
 
-#: app/src/ui/assistant_prefs.rs:407
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "Як в інтерфейсі"
 
-#: app/src/ui/assistant_prefs.rs:409
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "Інша…"
 
-#: app/src/ui/assistant_prefs.rs:426
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "Назва мови"
 
-#: app/src/ui/assistant_prefs.rs:455
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -6171,11 +6177,11 @@ msgstr ""
 "Введіть назву мови до 80 символів, використовуючи літери, пробіли, дефіси, "
 "апострофи або дужки."
 
-#: app/src/ui/assistant_prefs.rs:473
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "Завжди дозволені"
 
-#: app/src/ui/assistant_prefs.rs:475
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
@@ -6183,76 +6189,76 @@ msgstr ""
 "Інструменти із зовнішніх джерел, які запускаються без запиту. Приберіть "
 "інструмент, щоб наступного разу знову отримати запит."
 
-#: app/src/ui/assistant_prefs.rs:491
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "Питати знову"
 
-#: app/src/ui/assistant_prefs.rs:495
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "Знову питати перед {tool}"
 
-#: app/src/ui/assistant_prefs.rs:517
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr "Не знайдено. Встановіть {tool} і увійдіть, виконавши {command}."
 
-#: app/src/ui/assistant_prefs.rs:522
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "Використовує ваш вхід у {tool} через {path}"
 
-#: app/src/ui/assistant_prefs.rs:542
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "Використовується ключ із {variable}"
 
-#: app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "Ключ API {provider}"
 
-#: app/src/ui/assistant_prefs.rs:558
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "Ключ API {provider} (збережено)"
 
-#: app/src/ui/assistant_prefs.rs:589
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "Перевірити з'єднання"
 
-#: app/src/ui/assistant_prefs.rs:616 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "Немає відповіді: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:687
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "З'єднання"
 
-#: app/src/ui/assistant_prefs.rs:865
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "Модель"
 
-#: app/src/ui/assistant_prefs.rs:884 app/src/ui/assistant_prefs.rs:888
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "Доступні моделі"
 
-#: app/src/ui/assistant_prefs.rs:1042
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr "Цей постачальник не надає списку моделей. Введіть назву в поле."
 
-#: app/src/ui/assistant_prefs.rs:1077
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "псевдонім"
 
-#: app/src/ui/assistant_prefs.rs:1119
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "Знайдено на цьому комп'ютері"
 
-#: app/src/ui/assistant_prefs.rs:1123
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr ""
 "Пошук локальних серверів, інструментів для програмування та ключів API…"
 
-#: app/src/ui/assistant_prefs.rs:1140
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "Нічого не знайдено"
 
-#: app/src/ui/assistant_prefs.rs:1142
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -6262,25 +6268,25 @@ msgstr ""
 "чи OpenCode або задайте змінну з ключем API, наприклад OPENAI_API_KEY, і "
 "знову відкрийте налаштування."
 
-#: app/src/ui/assistant_prefs.rs:1154
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "Вхід не виконано. Виконайте {command} у терміналі й знову відкрийте "
 "налаштування."
 
-#: app/src/ui/assistant_prefs.rs:1161
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} і ще {count}"
 msgstr[1] "{model} і ще {count}"
 msgstr[2] "{model} і ще {count}"
 
-#: app/src/ui/assistant_prefs.rs:1173
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "Використати"
 
-#: app/src/ui/assistant_prefs.rs:1178
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "Використати {provider}"
 
@@ -7813,55 +7819,61 @@ msgid ""
 "Suggest a reply to the correspondence. Do not invent facts or commitments."
 msgstr "Запропонуй відповідь на листування. Не вигадуй фактів чи зобов’язань."
 
-#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:60
-#: app/src/ui/composer/ai.rs:81
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
 msgid "Write with AI"
 msgstr "Написати з ШІ"
 
-#: app/src/ui/composer/ai.rs:96
+#: app/src/ui/composer/ai.rs:98
 msgid ""
 "Review the suggestion before applying it. It replaces the selected text, or "
 "the body above the signature. Formatting in that part is replaced. Only "
 "Suggest a Reply can read the conversation and its attachments."
-msgstr "Перевірте запропонований текст перед застосуванням. Він замінить виділений текст або тіло листа над підписом. Форматування цієї частини буде замінено. Лише дія «Запропонувати відповідь» може читати листування та його вкладення."
+msgstr ""
+"Перевірте запропонований текст перед застосуванням. Він замінить виділений "
+"текст або тіло листа над підписом. Форматування цієї частини буде замінено. "
+"Лише дія «Запропонувати відповідь» може читати листування та його вкладення."
 
-#: app/src/ui/composer/ai.rs:103
+#: app/src/ui/composer/ai.rs:113
 msgid "Writing Instructions"
 msgstr "Інструкції для написання"
 
-#: app/src/ui/composer/ai.rs:111
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
 msgid "Generate Suggestion"
 msgstr "Запропонувати текст"
 
-#: app/src/ui/composer/ai.rs:114
+#: app/src/ui/composer/ai.rs:124
 msgid "Apply to Draft"
 msgstr "Застосувати до чернетки"
 
-#: app/src/ui/composer/ai.rs:127
+#: app/src/ui/composer/ai.rs:142
 msgid "Suggested Text"
 msgstr "Запропонований текст"
 
-#: app/src/ui/composer/ai.rs:170 app/src/ui/composer/ai.rs:328
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:348
 msgid "The draft changed. Close this dialog and try again."
 msgstr "Чернетка змінилася. Закрийте це вікно й спробуйте ще раз."
 
-#: app/src/ui/composer/ai.rs:206
+#: app/src/ui/composer/ai.rs:223
 msgid "Generating suggestion…"
 msgstr "Створення пропозиції…"
 
-#: app/src/ui/composer/ai.rs:264
+#: app/src/ui/composer/ai.rs:282
 msgid "Review and edit the suggestion, then apply it to the draft."
-msgstr "Перевірте й відредагуйте запропонований текст, а потім застосуйте його до чернетки."
+msgstr ""
+"Перевірте й відредагуйте запропонований текст, а потім застосуйте його до "
+"чернетки."
 
-#: app/src/ui/composer/ai.rs:268
+#: app/src/ui/composer/ai.rs:286
 msgid "Could not generate a suggestion: {reason}"
 msgstr "Не вдалося створити пропозицію: {reason}"
 
-#: app/src/ui/composer/ai.rs:272 app/src/ui/composer/ai.rs:325
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:345
 msgid "No suggestion was applied."
 msgstr "Пропозицію не застосовано."
 
-#: app/src/ui/composer/ai.rs:305
+#: app/src/ui/composer/ai.rs:323
 msgid "The original conversation is no longer available."
 msgstr "Початкове листування більше недоступне."
 
@@ -7895,7 +7907,8 @@ msgstr "Підпис змінився. Виділіть текст, який м�
 
 #: app/src/ui/composer/editor.rs:768
 msgid "Select text without inline images to edit with AI."
-msgstr "Виділіть текст без вбудованих зображень для редагування за допомогою ШІ."
+msgstr ""
+"Виділіть текст без вбудованих зображень для редагування за допомогою ШІ."
 
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"

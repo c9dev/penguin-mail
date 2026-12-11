@@ -122,6 +122,7 @@ Preferences > AI > Safety has two switches, both off by default:
   attachments as images. It also works with a local OpenAI-compatible server
   running a vision model with tool calling, such as Qwen-VL. A text-only model cannot read them.
 - **Allow Any Attachment** also allows other original files, including images.
+  While it is on, Allow Image Attachments stays on and cannot be switched off.
   Ask to read the original when a PDF has a scan or diagrams. The model can use
   `original: true` on the attachment-reading tool.
 
@@ -131,6 +132,9 @@ Office documents and spreadsheets as file inputs. Anthropic and Chat Completions
 accept native images and PDF files; other documents return an error. CLI
 connections receive MCP image or embedded-resource blocks, and the CLI decides
 which formats it can interpret. A server or model can still reject a file.
+Local servers can accept images but reject original PDF inputs. Claude Code
+2.1.336 saves PDF resources as files that this assistant cannot open because
+its file-system tools are disabled. Use text extraction for PDFs on those connections.
 
 The switches control new attachment reads in summaries, follow-up questions,
 ordinary assistant chats and reply suggestions. Changing provider replaces old
@@ -145,8 +149,8 @@ and [Anthropic tool-result formats](https://platform.claude.com/docs/en/agents-a
 The **Write with AI** button in a composer offers Write a Message, Improve
 Writing, Correct Spelling and Grammar, Translate, and, for replies, Suggest a
 Reply. Edit the instructions to specify a language, tone or the points to cover.
-It uses the assistant's selected model and shows where the words will go before
-you press Generate Suggestion.
+Translate uses the Translation model; other writing actions use the Assistant model.
+The dialog shows where the words will go before you press Generate Suggestion.
 
 The suggestion appears in an editable preview. Apply to Draft replaces the
 selection, or the body above the recognized signature and unfolded history.

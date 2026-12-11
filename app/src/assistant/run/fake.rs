@@ -469,11 +469,11 @@ impl Effects for FakeEffects {
 }
 
 /// Runs the modules' futures on the test's own tokio runtime.
-struct Runtime;
+struct Runtime(tokio::runtime::Handle);
 
 impl Background for Runtime {
     fn start(&self, task: Pin<Box<dyn Future<Output = ()> + Send>>) {
-        tokio::spawn(task);
+        self.0.spawn(task);
     }
 }
 
@@ -759,7 +759,7 @@ impl Harness {
         });
         let tools = Tools::new(
             modules,
-            Rc::new(Runtime),
+            Rc::new(Runtime(tokio::runtime::Handle::current())),
             Rc::clone(&desk) as Rc<dyn Desk>,
             Rc::clone(&effects) as Rc<dyn Effects>,
         );

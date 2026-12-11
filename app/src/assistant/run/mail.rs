@@ -380,9 +380,7 @@ impl<A: Accounts> Tools<A> {
             ai.image_attachments,
             ai.file_attachments,
         )?;
-        if file.size > 25 * 1024 * 1024 {
-            return Err("This attachment is larger than 25 MB.".into());
-        }
+        super::super::reading::check_size(&file.mime_type, &file.filename, input, file.size)?;
         let handle = file
             .attachment_id
             .clone()
@@ -392,15 +390,19 @@ impl<A: Accounts> Tools<A> {
                 sync.attachment(&message_id, &handle).await
             })
             .await?;
-        super::super::reading::attachment(
-            &file.mime_type,
-            &file.filename,
-            bytes,
-            input,
-            ai.image_attachments,
-            ai.file_attachments,
-        )
-        .await
+        let (mime, name, input) = (file.mime_type.clone(), file.filename.clone(), input.clone());
+        self.away(async move {
+            super::super::reading::attachment(
+                &mime,
+                &name,
+                bytes,
+                &input,
+                ai.image_attachments,
+                ai.file_attachments,
+            )
+            .await
+        })
+        .await?
     }
 }
 
