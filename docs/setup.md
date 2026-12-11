@@ -494,7 +494,7 @@ instead of Linux's WebKitGTK and tray.
   Flatpak and snap turn skills off. On macOS, the sandbox check refuses to
   run a script.
 - **Programs on your system.** Flatpak and snap have their own view of
-  the system. The snap can run [Claude Code from its own home
+  the system. The snap can run [Claude Code from its common data
   folder](assistant.md#claude-code-in-the-snap). A local model, the
   Anthropic API, and MCP servers you reach by address work in every
   package. On macOS, install command-line programs separately and make

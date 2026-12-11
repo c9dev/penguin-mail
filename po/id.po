@@ -1207,6 +1207,11 @@ msgstr "Tambahkan kunci API {provider} di Preferensi."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} belum terpasang. Pasang, masuk, lalu coba lagi."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr "Salin Claude Code ke folder bersama snap dan masuk dari dalam snap."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Claude Code belum terpasang. Pasang dan masuk, lalu coba lagi."
@@ -5968,11 +5973,13 @@ msgstr "Penyedia"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Menggunakan langganan Claude Anda melalui {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Tidak ditemukan. Pasang Claude Code dan masuk dengan menjalankan claude "
-"sekali."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "Siapkan Claude Code di Snap"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "Buka Panduan"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -6163,6 +6170,12 @@ msgstr "Mencari server lokal, alat agen pemrograman, dan kunci API…"
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "Tidak ditemukan"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Jalankan server model lokal atau buka Langganan Claude untuk "
+"menyiapkannya di snap."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

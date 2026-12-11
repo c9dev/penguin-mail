@@ -1226,12 +1226,12 @@ msgstr "Adicione uma chave de API de {provider} nas Preferências."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "O {tool} não está instalado. Instale-o, inicie sessão e tente de novo."
 
-#: app/src/assistant/mod.rs:256
+#: app/src/assistant/mod.rs:250
 msgid ""
-"Copy Claude Code into the snap's home folder and sign in inside the snap."
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr ""
-"Copie o Claude Code para a pasta pessoal do snap e inicie sessão "
-"dentro do snap."
+"Copie o Claude Code para a pasta comum do snap e inicie sessão dentro "
+"do snap."
 
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
@@ -6205,8 +6205,8 @@ msgstr "Nada encontrado"
 #: app/src/ui/assistant_prefs.rs:1123
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr ""
-"Inicie um servidor de modelos local ou abra a opção Subscrição do Claude "
-"para a configurar no snap."
+"Inicie um servidor de modelos local ou abra a opção Subscrição do "
+"Claude para a configurar no snap."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

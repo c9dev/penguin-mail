@@ -1248,12 +1248,12 @@ msgstr ""
 "{tool} ist nicht installiert. Installieren Sie es, melden Sie sich an und "
 "versuchen Sie es erneut."
 
-#: app/src/assistant/mod.rs:256
+#: app/src/assistant/mod.rs:250
 msgid ""
-"Copy Claude Code into the snap's home folder and sign in inside the snap."
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
 msgstr ""
-"Kopieren Sie Claude Code in das Home-Verzeichnis des Snaps und "
-"melden Sie sich dort an."
+"Kopieren Sie Claude Code in das gemeinsame Datenverzeichnis des Snaps "
+"und melden Sie sich im Snap an."
 
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
@@ -6307,8 +6307,8 @@ msgstr "Nichts gefunden"
 #: app/src/ui/assistant_prefs.rs:1123
 msgid "Start a local model server or open Claude Subscription for snap setup."
 msgstr ""
-"Starten Sie einen lokalen Modellserver oder öffnen Sie „Claude-Abonnement“, "
-"um Claude Code im Snap einzurichten."
+"Starten Sie einen lokalen Modellserver oder öffnen Sie "
+"„Claude-Abonnement“, um Claude Code im Snap einzurichten."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

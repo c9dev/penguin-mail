@@ -324,7 +324,7 @@ StatusNotifier host, which Ubuntu's AppIndicator extension provides.
 
 Skills are off in the Flatpak and snap because a skill's scripts run in a
 sandbox of their own, which cannot start inside either package's sandbox.
-The snap can run a copy of Claude Code from its own home folder.
+The snap can run a copy of Claude Code from its common data folder.
 [docs/setup.md](docs/setup.md#which-package) has the package details.
 
 ### On macOS

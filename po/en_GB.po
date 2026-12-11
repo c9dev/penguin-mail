@@ -1004,31 +1004,31 @@ msgstr "Add a {provider} API key in Preferences."
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr "{tool} is not installed. Install it and sign in, then try again."
 
-#: app/src/assistant/mod.rs:256
-msgid "Copy Claude Code into the snap's home folder and sign in inside the snap."
-msgstr "Copy Claude Code into the snap's home folder and sign in inside the snap."
+#: app/src/assistant/mod.rs:250
+msgid "Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr "Copy Claude Code into the snap's common folder and sign in inside the snap."
 
-#: app/src/assistant/mod.rs:258
+#: app/src/assistant/mod.rs:252
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr "Claude Code is not installed. Install it and sign in, then try again."
 
-#: app/src/assistant/mod.rs:288
+#: app/src/assistant/mod.rs:266
 msgid "Summarize this conversation"
 msgstr "Summarise this conversation"
 
-#: app/src/assistant/mod.rs:289
+#: app/src/assistant/mod.rs:267
 msgid "Explain this conversation"
 msgstr "Explain this conversation"
 
-#: app/src/assistant/mod.rs:322
+#: app/src/assistant/mod.rs:300
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "Wait for the conversation to finish loading, then try again."
 
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/mod.rs:325
 msgid "This message's headers are too large to analyze."
 msgstr "This message's headers are too large to analyse."
 
-#: app/src/assistant/mod.rs:357
+#: app/src/assistant/mod.rs:335
 msgid "Open a conversation first."
 msgstr "Open a conversation first."
 

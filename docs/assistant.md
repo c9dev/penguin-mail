@@ -352,23 +352,23 @@ so it matches whatever version you have.
 
 #### Claude Code in the snap
 
-The snap has its own home folder. Copy your native Linux Claude Code
-executable into that folder and sign in there. The copy uses the same
-Claude subscription and has its own sign-in. These commands assume
-Penguin Mail has been opened once and Claude Code's native installer put
-`claude` in `~/.local/bin`.
+Copy your native Linux Claude Code executable into the snap's common data
+folder and sign in from the snap shell. All snap revisions share the
+executable, and Claude Code stores its sign-in in the snap's home folder.
+These commands assume Penguin Mail has been opened once and Claude Code's
+native installer put `claude` in `~/.local/bin`.
 
 ```sh
-mkdir -p ~/snap/penguin-mail/current/.local/bin
-cp -L --update=none ~/.local/bin/claude ~/snap/penguin-mail/current/.local/bin/claude
-snap run --shell penguin-mail -c '"$HOME/.local/bin/claude" auth login'
+mkdir -p ~/snap/penguin-mail/common/.local/bin
+cp -nL ~/.local/bin/claude ~/snap/penguin-mail/common/.local/bin/claude
+snap run --shell penguin-mail -c '"$SNAP_USER_COMMON/.local/bin/claude" auth login'
 ```
 
 Open **Preferences → AI** again and press **Use** next to Claude Code
-under **Found on This Computer**. Snap refreshes carry the copy and its
-sign-in into the new revision. To update the copy after updating your
-regular Claude Code installation, run the copy command without
-`--update=none`.
+under **Found on This Computer**. If you previously used a copy in the
+snap's home folder, press **Use** again to save the common path. To update
+the copy after updating your regular Claude Code installation, run the
+copy command without `-n`.
 
 ### Grok, GitHub Copilot and OpenCode
 

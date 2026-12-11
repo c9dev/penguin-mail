@@ -1170,6 +1170,11 @@ msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool}이(가) 설치되어 있지 않습니다. 설치하고 로그인한 다음 다시 시도하세요."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr "Claude Code를 snap 공용 폴더에 복사하고 snap 안에서 로그인하세요."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
@@ -5791,10 +5796,13 @@ msgstr "제공업체"
 msgid "Uses your Claude subscription through {path}"
 msgstr "{path}을(를) 통해 Claude 구독 사용"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"찾지 못했습니다. Claude Code를 설치하고 claude를 한 번 실행하여 로그인하세요."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "snap에서 Claude Code 설정"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "안내서 열기"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -5983,6 +5991,10 @@ msgstr "로컬 서버, 코딩 에이전트 도구, API 키를 찾는 중…"
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "찾지 못함"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr "로컬 모델 서버를 시작하거나 ‘Claude 구독’을 열어 snap에서 설정하세요."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

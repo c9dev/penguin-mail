@@ -1248,6 +1248,13 @@ msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} n’est pas installé. Installez-le, connectez-vous, puis réessayez."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Copiez Claude Code dans le dossier commun du snap et connectez-vous "
+"depuis le snap."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
@@ -6059,11 +6066,13 @@ msgstr "Fournisseur"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Utilise votre abonnement Claude via {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Introuvable. Installez Claude Code et connectez-vous en exécutant claude une "
-"fois."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "Configurer Claude Code dans le snap"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "Ouvrir le guide"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -6259,6 +6268,12 @@ msgstr "Recherche de serveurs locaux, d’outils de codage et de clés d’API�
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "Rien trouvé"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Démarrez un serveur de modèles local ou ouvrez « Abonnement Claude » "
+"pour le configurer dans le snap."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""

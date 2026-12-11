@@ -1239,6 +1239,13 @@ msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} nu este instalat. Instalați-l, autentificați-vă și încercați din nou."
 
+#: app/src/assistant/mod.rs:250
+msgid ""
+"Copy Claude Code into the snap's common folder and sign in inside the snap."
+msgstr ""
+"Copiază Claude Code în dosarul comun al pachetului snap și "
+"autentifică-te din interiorul pachetului."
+
 #: app/src/assistant/mod.rs:202
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
@@ -6070,10 +6077,13 @@ msgstr "Furnizor"
 msgid "Uses your Claude subscription through {path}"
 msgstr "Folosește abonamentul Claude prin {path}"
 
-#: app/src/ui/assistant_prefs.rs:138
-msgid "Not found. Install Claude Code and sign in by running claude once."
-msgstr ""
-"Nu a fost găsit. Instalați Claude Code și conectați-vă rulând o dată claude."
+#: app/src/ui/assistant_prefs.rs:143
+msgid "Set Up Claude Code in the Snap"
+msgstr "Configurează Claude Code în pachetul snap"
+
+#: app/src/ui/assistant_prefs.rs:147
+msgid "Open Guide"
+msgstr "Deschide ghidul"
 
 #: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
 msgid "Removed the key"
@@ -6266,6 +6276,12 @@ msgstr "Se caută servere locale, instrumente de programare și chei API…"
 #: app/src/ui/assistant_prefs.rs:1108
 msgid "Nothing found"
 msgstr "Nu s-a găsit nimic"
+
+#: app/src/ui/assistant_prefs.rs:1123
+msgid "Start a local model server or open Claude Subscription for snap setup."
+msgstr ""
+"Pornește un server local de modele sau deschide „Abonament Claude” "
+"pentru configurarea în pachetul snap."
 
 #: app/src/ui/assistant_prefs.rs:1110
 msgid ""
