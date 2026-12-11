@@ -54,6 +54,7 @@ pub use composing::Signature;
 #[cfg(windows)]
 pub(crate) use notifications::post_action_notice;
 mod updates;
+mod wake;
 
 type AppAction = Box<dyn Fn(&Rc<App>)>;
 
@@ -342,6 +343,7 @@ impl App {
                 app.refresh_calendars();
             }
         });
+        app.watch_for_wake(&monitor);
         app.load_accounts();
         app.start_scheduler();
         app.start_storage_checks();

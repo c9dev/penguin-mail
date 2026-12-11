@@ -544,6 +544,10 @@ impl MailBackend for AnyMail {
         forward_all_now!(AnyMail, self, check_now())
     }
 
+    fn reset_connections(&self) {
+        forward_all_now!(AnyMail, self, reset_connections())
+    }
+
     fn poll_interval(&self) -> Option<Duration> {
         forward_all_now!(AnyMail, self, poll_interval())
     }

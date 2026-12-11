@@ -165,6 +165,28 @@ impl SyncEngine {
         }
     }
 
+    /// Check for Mail from the person: pokes every account, and signs in
+    /// again first on those that are offline, since their connection may
+    /// be a dead socket that a poke alone would wait on.
+    pub fn refresh_all(&self) {
+        for running in self.lock().values() {
+            if running.sync.is_offline() {
+                running.sync.services().mail.reset_connections();
+            }
+        }
+        self.poke_all();
+    }
+
+    /// Drops every account's connections and checks at once. The computer
+    /// woke from sleep or changed network, so the sockets are not to be
+    /// trusted.
+    pub fn reconnect_all(&self) {
+        for running in self.lock().values() {
+            running.sync.services().mail.reset_connections();
+        }
+        self.poke_all();
+    }
+
     /// Tells the loops whether the computer has a network. Without one a
     /// loop waits instead of asking Gmail and backing off again and again;
     /// a poke still sends it to Gmail once, since the app's view of the
