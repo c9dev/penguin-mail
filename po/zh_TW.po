@@ -4049,87 +4049,87 @@ msgstr "規則會移動、加上標籤或標示來自某位寄件者或含有某
 msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr "{provider} 未回應。變更會保留在此處，待伺服器回應後送出。"
 
-#: app/src/rules.rs:259
+#: app/src/rules.rs:271
 msgid "From {domain} and its subdomains"
 msgstr "來自 {domain} 及其子網域"
 
-#: app/src/rules.rs:261
+#: app/src/rules.rs:273
 msgid "From domain {domain}"
 msgstr "來自網域 {domain}"
 
-#: app/src/rules.rs:267
+#: app/src/rules.rs:279
 msgid "From {address}"
 msgstr "寄件者為 {address}"
 
-#: app/src/rules.rs:270
+#: app/src/rules.rs:282
 msgid "To {address}"
 msgstr "收件者為 {address}"
 
-#: app/src/rules.rs:274
+#: app/src/rules.rs:286
 msgid "Subject has “{words}”"
 msgstr "主旨包含「{words}」"
 
-#: app/src/rules.rs:279
+#: app/src/rules.rs:291
 msgid "Has “{words}”"
 msgstr "包含「{words}」"
 
-#: app/src/rules.rs:283
+#: app/src/rules.rs:295
 msgid "Doesn't have “{words}”"
 msgstr "不包含「{words}」"
 
-#: app/src/rules.rs:288
+#: app/src/rules.rs:300
 msgid "Has an attachment"
 msgstr "有附件"
 
-#: app/src/rules.rs:293
+#: app/src/rules.rs:305
 msgid "Smaller than {size}"
 msgstr "小於 {size}"
 
-#: app/src/rules.rs:294
+#: app/src/rules.rs:306
 msgid "Larger than {size}"
 msgstr "大於 {size}"
 
-#: app/src/rules.rs:299 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:311 app/src/settings/mod.rs:1186
 msgid "All mail"
 msgstr "所有郵件"
 
-#: app/src/rules.rs:319
+#: app/src/rules.rs:331
 msgid "Delete it"
 msgstr "刪除郵件"
 
-#: app/src/rules.rs:321 app/src/ui/rules.rs:570
+#: app/src/rules.rs:333 app/src/ui/rules.rs:570
 msgid "Skip the Inbox"
 msgstr "略過收件匣"
 
-#: app/src/rules.rs:326
+#: app/src/rules.rs:338
 msgid "Apply {label}"
 msgstr "套用 {label}"
 
-#: app/src/rules.rs:332
+#: app/src/rules.rs:344
 msgid "Star it"
 msgstr "加上星號"
 
-#: app/src/rules.rs:335 app/src/ui/window/shortcuts.rs:376
+#: app/src/rules.rs:347 app/src/ui/window/shortcuts.rs:376
 msgid "Mark as read"
 msgstr "標示為已讀"
 
-#: app/src/rules.rs:338
+#: app/src/rules.rs:350
 msgid "Mark as important"
 msgstr "標示為重要"
 
-#: app/src/rules.rs:341
+#: app/src/rules.rs:353
 msgid "Never mark as important"
 msgstr "一律不標示為重要"
 
-#: app/src/rules.rs:344
+#: app/src/rules.rs:356
 msgid "Never send to Spam"
 msgstr "一律不移至垃圾郵件"
 
-#: app/src/rules.rs:347
+#: app/src/rules.rs:359
 msgid "Forward to {address}"
 msgstr "轉寄至 {address}"
 
-#: app/src/rules.rs:350
+#: app/src/rules.rs:362
 msgid "Nothing"
 msgstr "無"
 
@@ -12794,15 +12794,15 @@ msgstr "無法開啟對話以回覆"
 msgid "Select one message to create a rule"
 msgstr "請選擇一封郵件來建立規則"
 
-#: app/src/ui/window/rule_from.rs:83
+#: app/src/ui/window/rule_from.rs:87
 msgid "This message is no longer available"
 msgstr "此郵件已無法使用"
 
-#: app/src/ui/window/rule_from.rs:84
+#: app/src/ui/window/rule_from.rs:88
 msgid "Could not load the message: {reason}"
 msgstr "無法載入郵件：{reason}"
 
-#: app/src/ui/window/rule_from.rs:92
+#: app/src/ui/window/rule_from.rs:103
 msgid "Choose a received or sent message to create a rule"
 msgstr "請選擇一封已收到或已寄出的郵件來建立規則"
 

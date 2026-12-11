@@ -4151,87 +4151,87 @@ msgstr ""
 "{provider}에서 응답하지 않습니다. 변경 사항은 여기에 대기하다가 응답하면 전송"
 "합니다."
 
-#: app/src/rules.rs:259
+#: app/src/rules.rs:271
 msgid "From {domain} and its subdomains"
 msgstr "{domain} 및 하위 도메인에서"
 
-#: app/src/rules.rs:261
+#: app/src/rules.rs:273
 msgid "From domain {domain}"
 msgstr "{domain} 도메인에서"
 
-#: app/src/rules.rs:267
+#: app/src/rules.rs:279
 msgid "From {address}"
 msgstr "발신자 {address}"
 
-#: app/src/rules.rs:270
+#: app/src/rules.rs:282
 msgid "To {address}"
 msgstr "수신자 {address}"
 
-#: app/src/rules.rs:274
+#: app/src/rules.rs:286
 msgid "Subject has “{words}”"
 msgstr "제목에 \"{words}\" 포함"
 
-#: app/src/rules.rs:279
+#: app/src/rules.rs:291
 msgid "Has “{words}”"
 msgstr "\"{words}\" 포함"
 
-#: app/src/rules.rs:283
+#: app/src/rules.rs:295
 msgid "Doesn't have “{words}”"
 msgstr "\"{words}\" 포함하지 않음"
 
-#: app/src/rules.rs:288
+#: app/src/rules.rs:300
 msgid "Has an attachment"
 msgstr "첨부 파일 있음"
 
-#: app/src/rules.rs:293
+#: app/src/rules.rs:305
 msgid "Smaller than {size}"
 msgstr "{size} 미만"
 
-#: app/src/rules.rs:294
+#: app/src/rules.rs:306
 msgid "Larger than {size}"
 msgstr "{size} 초과"
 
-#: app/src/rules.rs:299 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:311 app/src/settings/mod.rs:1186
 msgid "All mail"
 msgstr "모든 메일"
 
-#: app/src/rules.rs:319
+#: app/src/rules.rs:331
 msgid "Delete it"
 msgstr "삭제"
 
-#: app/src/rules.rs:321 app/src/ui/rules.rs:570
+#: app/src/rules.rs:333 app/src/ui/rules.rs:570
 msgid "Skip the Inbox"
 msgstr "받은편지함 건너뛰기"
 
-#: app/src/rules.rs:326
+#: app/src/rules.rs:338
 msgid "Apply {label}"
 msgstr "{label} 적용"
 
-#: app/src/rules.rs:332
+#: app/src/rules.rs:344
 msgid "Star it"
 msgstr "별표 표시"
 
-#: app/src/rules.rs:335 app/src/ui/window/shortcuts.rs:376
+#: app/src/rules.rs:347 app/src/ui/window/shortcuts.rs:376
 msgid "Mark as read"
 msgstr "읽음으로 표시"
 
-#: app/src/rules.rs:338
+#: app/src/rules.rs:350
 msgid "Mark as important"
 msgstr "중요로 표시"
 
-#: app/src/rules.rs:341
+#: app/src/rules.rs:353
 msgid "Never mark as important"
 msgstr "중요로 표시하지 않기"
 
-#: app/src/rules.rs:344
+#: app/src/rules.rs:356
 msgid "Never send to Spam"
 msgstr "스팸으로 보내지 않기"
 
-#: app/src/rules.rs:347
+#: app/src/rules.rs:359
 msgid "Forward to {address}"
 msgstr "{address}(으)로 전달"
 
-#: app/src/rules.rs:350
+#: app/src/rules.rs:362
 msgid "Nothing"
 msgstr "없음"
 
@@ -13043,15 +13043,15 @@ msgstr "답장할 대화를 열 수 없습니다"
 msgid "Select one message to create a rule"
 msgstr "규칙을 만들 메시지를 하나 선택하세요"
 
-#: app/src/ui/window/rule_from.rs:83
+#: app/src/ui/window/rule_from.rs:87
 msgid "This message is no longer available"
 msgstr "이 메시지는 더 이상 사용할 수 없습니다"
 
-#: app/src/ui/window/rule_from.rs:84
+#: app/src/ui/window/rule_from.rs:88
 msgid "Could not load the message: {reason}"
 msgstr "메시지를 불러올 수 없습니다: {reason}"
 
-#: app/src/ui/window/rule_from.rs:92
+#: app/src/ui/window/rule_from.rs:103
 msgid "Choose a received or sent message to create a rule"
 msgstr "규칙을 만들 받은 메시지 또는 보낸 메시지를 선택하세요"
 

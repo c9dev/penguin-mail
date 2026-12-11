@@ -4355,87 +4355,87 @@ msgstr ""
 "{provider} не відповідає. Зміни чекатимуть тут і будуть надіслані, щойно він "
 "відповість."
 
-#: app/src/rules.rs:259
+#: app/src/rules.rs:271
 msgid "From {domain} and its subdomains"
 msgstr "Від {domain} та його піддоменів"
 
-#: app/src/rules.rs:261
+#: app/src/rules.rs:273
 msgid "From domain {domain}"
 msgstr "З домену {domain}"
 
-#: app/src/rules.rs:267
+#: app/src/rules.rs:279
 msgid "From {address}"
 msgstr "Від {address}"
 
-#: app/src/rules.rs:270
+#: app/src/rules.rs:282
 msgid "To {address}"
 msgstr "Кому {address}"
 
-#: app/src/rules.rs:274
+#: app/src/rules.rs:286
 msgid "Subject has “{words}”"
 msgstr "Тема містить «{words}»"
 
-#: app/src/rules.rs:279
+#: app/src/rules.rs:291
 msgid "Has “{words}”"
 msgstr "Містить «{words}»"
 
-#: app/src/rules.rs:283
+#: app/src/rules.rs:295
 msgid "Doesn't have “{words}”"
 msgstr "Не містить «{words}»"
 
-#: app/src/rules.rs:288
+#: app/src/rules.rs:300
 msgid "Has an attachment"
 msgstr "Має вкладення"
 
-#: app/src/rules.rs:293
+#: app/src/rules.rs:305
 msgid "Smaller than {size}"
 msgstr "Менше за {size}"
 
-#: app/src/rules.rs:294
+#: app/src/rules.rs:306
 msgid "Larger than {size}"
 msgstr "Більше за {size}"
 
-#: app/src/rules.rs:299 app/src/settings/mod.rs:1186
+#: app/src/rules.rs:311 app/src/settings/mod.rs:1186
 msgid "All mail"
 msgstr "Уся пошта"
 
-#: app/src/rules.rs:319
+#: app/src/rules.rs:331
 msgid "Delete it"
 msgstr "Вилучити"
 
-#: app/src/rules.rs:321 app/src/ui/rules.rs:570
+#: app/src/rules.rs:333 app/src/ui/rules.rs:570
 msgid "Skip the Inbox"
 msgstr "Оминути «Вхідні»"
 
-#: app/src/rules.rs:326
+#: app/src/rules.rs:338
 msgid "Apply {label}"
 msgstr "Додати мітку {label}"
 
-#: app/src/rules.rs:332
+#: app/src/rules.rs:344
 msgid "Star it"
 msgstr "Позначити зірочкою"
 
-#: app/src/rules.rs:335 app/src/ui/window/shortcuts.rs:376
+#: app/src/rules.rs:347 app/src/ui/window/shortcuts.rs:376
 msgid "Mark as read"
 msgstr "Позначити як прочитане"
 
-#: app/src/rules.rs:338
+#: app/src/rules.rs:350
 msgid "Mark as important"
 msgstr "Позначити як важливе"
 
-#: app/src/rules.rs:341
+#: app/src/rules.rs:353
 msgid "Never mark as important"
 msgstr "Ніколи не позначати як важливе"
 
-#: app/src/rules.rs:344
+#: app/src/rules.rs:356
 msgid "Never send to Spam"
 msgstr "Ніколи не надсилати до «Спаму»"
 
-#: app/src/rules.rs:347
+#: app/src/rules.rs:359
 msgid "Forward to {address}"
 msgstr "Переслати на {address}"
 
-#: app/src/rules.rs:350
+#: app/src/rules.rs:362
 msgid "Nothing"
 msgstr "Нічого"
 
@@ -13514,15 +13514,15 @@ msgstr "Не вдалося відкрити розмову, щоб відпов
 msgid "Select one message to create a rule"
 msgstr "Виберіть одне повідомлення, щоб створити правило"
 
-#: app/src/ui/window/rule_from.rs:83
+#: app/src/ui/window/rule_from.rs:87
 msgid "This message is no longer available"
 msgstr "Це повідомлення більше недоступне"
 
-#: app/src/ui/window/rule_from.rs:84
+#: app/src/ui/window/rule_from.rs:88
 msgid "Could not load the message: {reason}"
 msgstr "Не вдалося завантажити повідомлення: {reason}"
 
-#: app/src/ui/window/rule_from.rs:92
+#: app/src/ui/window/rule_from.rs:103
 msgid "Choose a received or sent message to create a rule"
 msgstr "Виберіть отримане або надіслане повідомлення, щоб створити правило"
 
