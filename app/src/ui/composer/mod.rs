@@ -1318,16 +1318,20 @@ impl Composer {
     }
 
     /// The body as HTML, with the folded quote or the message it forwards
-    /// under it, as it goes out.
+    /// under it, as it goes out: an untouched HTML signature of the address
+    /// it goes out from stands as its HTML, as it does in the sent message.
     fn html(&self) -> String {
         let quoted = self.base.borrow().quoted.clone();
-        let mut html = match quoted {
-            Some(quoted) => {
-                let written = self.editor.written();
-                html_to_send(&written.markdown, written.rich.as_ref(), Some(&quoted))
-            }
-            None => self.editor.html(),
-        };
+        let written = self.editor.written();
+        let signature = self.identity().and_then(|identity| {
+            crate::compose::expand_html_signature(&identity.signature, &identity.address.email)
+        });
+        let mut html = html_to_send(
+            &written.markdown,
+            written.rich.as_ref(),
+            quoted.as_deref(),
+            signature.as_ref(),
+        );
         if let Some(forwarded) = &self.base.borrow().forwarded {
             html.push_str(&forwarded.to_html());
         }
@@ -3070,20 +3074,8 @@ impl Composer {
     }
 
     /// `html` with inline images pointed at their data, for the preview.
-    fn with_inline_images(&self, mut html: String) -> String {
-        for attachment in self.attachments.borrow().iter() {
-            if let Some(cid) = &attachment.content_id {
-                let data = base64::Engine::encode(
-                    &base64::engine::general_purpose::STANDARD,
-                    &attachment.data[..],
-                );
-                html = html.replace(
-                    &format!("cid:{cid}"),
-                    &format!("data:{};base64,{data}", attachment.mime_type),
-                );
-            }
-        }
-        html
+    fn with_inline_images(&self, html: String) -> String {
+        crate::compose::with_parts_as_data(html, &self.attachments.borrow())
     }
 
     /// Dropped pictures go into the text, as pasted ones do; other files attach.

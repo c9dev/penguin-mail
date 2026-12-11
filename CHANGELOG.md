@@ -8,11 +8,15 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Improved
 
 - Files dropped onto a message you are writing attach to it, and pictures go into the text, wherever you drop them. Before, a file dropped onto the text added its file address instead.
+- Preview shows an HTML signature the way it goes out, with its layout, colors and pictures, instead of its plain text.
 
 ### Fixed
 
 - On a Mac, files dragged from Finder onto a message attach to it.
+- Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
+- Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
 - An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
+- Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
 
 ## 1.1.1 (2026-12-04)
 
