@@ -816,3 +816,63 @@ async fn find_contact_looks_in_the_address_book_then_in_mail() {
         "someone who only wrote in is found in mail"
     );
 }
+
+#[tokio::test]
+async fn a_large_attachment_can_be_read_to_its_end() {
+    let text = format!("{}THE END", "ž".repeat(9000));
+    let h = with_files(&[("notes.txt", "text/plain", text.as_bytes())]).await;
+    let mut input = json!({"account": ME, "message_id": "m1", "attachment": "notes.txt"});
+    let first = h.ok("read_attachment", input.clone()).await;
+    input["offset"] = first["next_offset"].clone();
+    let rest = h.ok("read_attachment", input).await;
+    assert_eq!(
+        format!(
+            "{}{}",
+            first["text"].as_str().unwrap(),
+            rest["text"].as_str().unwrap()
+        ),
+        text
+    );
+    assert!(rest["next_offset"].is_null());
+}
+
+#[tokio::test]
+async fn conversation_pages_and_message_selection_stay_inside_the_thread() {
+    let messages = (0..25)
+        .map(|i| meta(&format!("m{i}"), "long", ME, "Pages", NOW + i))
+        .collect();
+    let h = Harness::with(messages).await;
+    let first = h
+        .ok(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "headers_only": true}),
+        )
+        .await;
+    assert_eq!(first["messages"].as_array().unwrap().len(), 20);
+    assert_eq!(first["next_message_offset"], 20);
+    assert_eq!(first["messages"][0]["text"], "");
+    let rest = h
+        .ok(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "message_offset": 20}),
+        )
+        .await;
+    assert_eq!(rest["messages"].as_array().unwrap().len(), 5);
+    assert!(rest["next_message_offset"].is_null());
+    let one = h
+        .ok(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "message_id": "m24"}),
+        )
+        .await;
+    assert_eq!(one["messages"].as_array().unwrap().len(), 1);
+    assert_eq!(one["messages"][0]["message_id"], "m24");
+    assert!(
+        h.run(
+            "read_conversation",
+            json!({"account": ME, "thread_id": "long", "message_id": "other"})
+        )
+        .await
+        .is_err()
+    );
+}

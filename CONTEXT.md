@@ -563,3 +563,5 @@ Mailbox placements report their committed old-to-new IDs and sibling order throu
 **Birthday calendar**: a local, read-only calendar derived from enabled accounts’ contact birthdays. Its switch is saved on this computer. A known birth year supplies the age reached in the displayed year; yearless dates stay yearless (Apple writes those with year 1604), and February 29 appears only in leap years. No events are written to a provider.
 
 **Sender logo**: the picture a sender's domain publishes in its BIMI DNS record, shown on the avatar when the person has no contact photo. A message earns it only when DMARC passed on the account's own server (`messages.security`). One lookup per registrable domain, never per message, kept as a small PNG for a week (a miss for a day) in the cache folder. `logos::Logos`, `logos::fetch`. _Avoid_: BIMI image, brand icon.
+
+**Reading page**: a portion of a conversation or attachment returned to the assistant, with a next offset or null at the end. Message offsets count messages; text offsets count Unicode characters. `assistant::reading::page`, `assistant::run::Tools::read_thread`.

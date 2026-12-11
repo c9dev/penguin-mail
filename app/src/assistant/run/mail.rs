@@ -12,9 +12,6 @@ use tokio::io::AsyncWriteExt;
 use super::*;
 use mailrs_client::templates::{Filling, expand, today};
 
-/// The most text an attachment gives the model, in characters.
-const MOST_ATTACHMENT_CHARS: usize = 20_000;
-
 /// The most people each half of a contact search gives back.
 const MOST_PEOPLE: usize = 10;
 
@@ -23,7 +20,7 @@ const PDF_SECONDS: u64 = 30;
 
 /// How an attachment turns into text the model can read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Kind {
+pub(crate) enum Kind {
     Text,
     Html,
     Pdf,
@@ -33,7 +30,7 @@ pub(super) enum Kind {
 
 /// What kind of file an attachment is, by its type and, since senders
 /// often label everything `application/octet-stream`, by its name.
-pub(super) fn kind_of(mime: &str, name: &str) -> Kind {
+pub(crate) fn kind_of(mime: &str, name: &str) -> Kind {
     let mime = mime.to_ascii_lowercase();
     let extension = name
         .rsplit_once('.')
@@ -62,7 +59,7 @@ pub(super) fn kind_of(mime: &str, name: &str) -> Kind {
 
 /// The text of a PDF, from poppler's `pdftotext`. `None` when this computer
 /// has no `pdftotext` to ask.
-pub(super) async fn pdf_text(bytes: Vec<u8>) -> Result<Option<String>, String> {
+pub(crate) async fn pdf_text(bytes: Vec<u8>) -> Result<Option<String>, String> {
     // The Windows installer ships its own copy beside the app.
     #[cfg(windows)]
     let program = crate::exe::beside("libexec/poppler/pdftotext.exe")
@@ -105,7 +102,7 @@ pub(super) async fn pdf_text(bytes: Vec<u8>) -> Result<Option<String>, String> {
 /// The attachment `wanted` names among `files`: by its file name, or by
 /// its number in the list, counting from 1. Reading a file and attaching
 /// one to a message find it the same way.
-pub(super) fn named_attachment<'a>(
+pub(crate) fn named_attachment<'a>(
     files: &'a [mailrs_domain::Attachment],
     wanted: &str,
 ) -> Result<&'a mailrs_domain::Attachment, String> {
@@ -381,43 +378,15 @@ impl<A: Accounts> Tools<A> {
                 sync.attachment(&message_id, &handle).await
             })
             .await?;
-        let mut result = json!({
-            "name": file.filename,
-            "type": file.mime_type,
-            "size": file.size,
-        });
-        let text = match kind_of(&file.mime_type, &file.filename) {
-            Kind::Text => Some(String::from_utf8_lossy(&bytes).into_owned()),
-            Kind::Html => Some(mailrs_mime::html::html_to_text(&String::from_utf8_lossy(
-                &bytes,
-            ))),
-            Kind::Pdf => match self.away(pdf_text(bytes)).await?? {
-                Some(text) => Some(text),
-                None => {
-                    result["note"] = json!(if cfg!(windows) {
-                        "This copy of Penguin Mail has no pdftotext, so the PDF cannot be read."
-                    } else {
-                        "This computer has no pdftotext, so the PDF cannot be read. Installing poppler-utils adds it."
-                    });
-                    None
-                }
-            },
-            Kind::Other => {
-                result["note"] = json!(format!(
-                    "Penguin Mail cannot read {} files as text. The user can open it from the conversation.",
-                    file.mime_type
-                ));
-                None
-            }
+        let text =
+            super::super::reading::attachment_text(&file.mime_type, &file.filename, bytes).await;
+        let mut result = match text {
+            Ok(text) => super::super::reading::page(&text, super::super::reading::offset(input)?),
+            Err(note) => json!({"note": note}),
         };
-        if let Some(text) = text {
-            let mut text = text.trim().to_string();
-            if text.chars().count() > MOST_ATTACHMENT_CHARS {
-                text =
-                    text.chars().take(MOST_ATTACHMENT_CHARS).collect::<String>() + "\n[cut short]";
-            }
-            result["text"] = json!(text);
-        }
+        result["name"] = json!(file.filename);
+        result["type"] = json!(file.mime_type);
+        result["size"] = json!(file.size);
         Ok(result)
     }
 }

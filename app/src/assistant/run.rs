@@ -47,7 +47,7 @@ mod calendar;
 mod catalog;
 #[cfg(test)]
 pub(crate) mod fake;
-mod mail;
+pub(crate) mod mail;
 mod manage;
 mod queue;
 #[cfg(test)]
@@ -1039,7 +1039,16 @@ impl<A: Accounts> Tools<A> {
     }
 
     async fn read_thread(&self, input: &Value) -> ToolResult {
-        const MAX_CHARS: usize = 8000;
+        let offset = super::reading::offset(input)?;
+        let message_offset = input
+            .get("message_offset")
+            .and_then(Value::as_u64)
+            .unwrap_or(0) as usize;
+        let wanted = text(input, "message_id");
+        let headers_only = input
+            .get("headers_only")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
         let (account, sync) = self.sync_for(&required(input, "account")?)?;
         let thread_id = required(input, "thread_id")?;
         let (s, t) = (Arc::clone(&sync), thread_id.clone());
@@ -1053,17 +1062,27 @@ impl<A: Accounts> Tools<A> {
         if found.is_empty() {
             return Err("That conversation was not found.".into());
         }
+        let found: Vec<_> = found
+            .into_iter()
+            .filter(|m| wanted.as_ref().is_none_or(|id| id == &m.id))
+            .collect();
+        if found.is_empty() {
+            return Err("That message is not in this conversation.".into());
+        }
+        let total = found.len();
         let mut out = Vec::new();
-        for meta in found {
+        for meta in found.into_iter().skip(message_offset).take(20) {
             let (s, id) = (Arc::clone(&sync), meta.id.clone());
-            let body = self.call(async move { s.body(&id).await }).await.ok();
-            let mut body_text = body
+            let body = if headers_only {
+                None
+            } else {
+                self.call(async move { s.body(&id).await }).await.ok()
+            };
+            let body_text = body
                 .as_ref()
                 .map(compose::body_text)
                 .unwrap_or_else(|| meta.snippet.clone());
-            if body_text.chars().count() > MAX_CHARS {
-                body_text = body_text.chars().take(MAX_CHARS).collect::<String>() + "\n[cut short]";
-            }
+            let page = super::reading::page(if headers_only { "" } else { &body_text }, offset);
             let people = |list: &[mailrs_domain::Address]| {
                 list.iter()
                     .map(|a| a.display().to_string() + " <" + &a.email + ">")
@@ -1088,7 +1107,9 @@ impl<A: Accounts> Tools<A> {
                 "muted": meta.is_muted(),
                 "in": roles_of(&meta),
                 "category": meta.category().map(category_name),
-                "text": body_text,
+                "text": page["text"],
+                "next_offset": page["next_offset"],
+                "body_available": body.is_some(),
                 "invitation": body.as_ref().is_some_and(|b| b.calendar.is_some()),
                 "unsubscribe": body.as_ref().is_some_and(|b| {
                     crate::unsubscribe::choose_with_body(
@@ -1103,7 +1124,11 @@ impl<A: Accounts> Tools<A> {
                     .unwrap_or_default(),
             }));
         }
-        Ok(json!({"account": account.email, "thread_id": thread_id, "messages": out}))
+        let next = message_offset.saturating_add(out.len());
+        Ok(
+            json!({"account": account.email, "thread_id": thread_id, "messages": out,
+            "total_messages": total, "next_message_offset": (next < total).then_some(next)}),
+        )
     }
 
     // ---- Organizing ------------------------------------------------------
