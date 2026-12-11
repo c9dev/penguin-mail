@@ -4301,16 +4301,12 @@ msgstr ""
 "server menjawab."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "Dari Siapa Pun di {domain}"
+msgstr "Dari {domain} dan Subdomainnya"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "Dari Siapa Pun di {domain}"
+msgstr "Dari Domain {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9231,7 +9227,7 @@ msgstr "Buka di Jendela Baru"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Buat Aturan dari Pesan Ini…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11426,10 +11422,8 @@ msgid "Allow Rules"
 msgstr "Izinkan Aturan"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
-msgstr "Subjek mengandung"
+msgstr "Subjek Mengandung"
 
 #: app/src/ui/rules.rs:466
 msgid "Has the Words"
@@ -11440,38 +11434,28 @@ msgid "Doesn't Have"
 msgstr "Tidak Mengandung"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Server apa pun"
+msgstr "Pengirim Mana Pun"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "Subjek mengandung"
+msgstr "Pengirim Mengandung"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Nama Pengirim"
+msgstr "Domain Pengirim"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "pengingat"
+msgstr "Cocokkan Pengirim"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Sertakan Subdomain"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "Contohnya, user.shop@example.com"
+msgstr "Misalnya, example.com juga cocok dengan lists.example.com."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11482,28 +11466,20 @@ msgid "When Mail Matches"
 msgstr "Saat Email Cocok"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Semua kondisi"
+msgstr "Semua kondisi yang dipilih harus cocok."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Pakai Akun Ini"
+msgstr "Pakai Subjek Ini"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Penerima"
+msgstr "Penerima Mana Pun"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Unduh Pesan Kotak Masuk Terbaru"
+msgstr "Pakai Penerima dari Pesan"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11538,10 +11514,8 @@ msgid "Do This"
 msgstr "Lakukan Ini"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Pesan Ini"
+msgstr "Berdasarkan Pesan Ini"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11555,7 +11529,7 @@ msgstr "Edit Aturan"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "Masukkan domain seperti example.com, tanpa @ atau karakter pengganti"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13405,27 +13379,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Tidak dapat membuka percakapan untuk membalasnya"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "{count} pesan dihapus permanen"
+msgstr "Pilih satu pesan untuk membuat aturan"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Pesan tersebut tidak lagi menunggu."
+msgstr "Pesan ini tidak tersedia lagi"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "Tidak dapat menyusun pesan: {reason}"
+msgstr "Tidak dapat memuat pesan: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Pilih pesan yang diterima atau terkirim untuk membuat aturan"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -15926,7 +15893,7 @@ msgstr "Penguin Mail hanya mengakses server kalender dan kontak melalui HTTPS."
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Aturan Gmail tidak mendukung kondisi domain pengirim ini."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

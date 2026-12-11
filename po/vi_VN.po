@@ -4168,16 +4168,12 @@ msgstr ""
 "phản hồi."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "Từ mọi người ở {domain}"
+msgstr "Từ {domain} và các miền con của nó"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "Từ mọi người ở {domain}"
+msgstr "Từ tên miền {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9025,7 +9021,7 @@ msgstr "Mở trong cửa sổ mới"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Tạo quy tắc từ thư này…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11173,8 +11169,6 @@ msgid "Allow Rules"
 msgstr "Cho phép quy tắc"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "Tiêu đề chứa"
 
@@ -11187,38 +11181,28 @@ msgid "Doesn't Have"
 msgstr "Không có"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Mọi máy chủ"
+msgstr "Bất kỳ người gửi nào"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "Tiêu đề chứa"
+msgstr "Người gửi chứa"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Tên người gửi"
+msgstr "Tên miền người gửi"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "lời nhắc"
+msgstr "Khớp người gửi"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Bao gồm miền con"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "Ví dụ: user.shop@example.com"
+msgstr "Ví dụ, example.com cũng khớp với lists.example.com."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11229,28 +11213,20 @@ msgid "When Mail Matches"
 msgstr "Khi thư khớp"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Tất cả điều kiện"
+msgstr "Tất cả điều kiện đã chọn phải khớp."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Dùng tài khoản này"
+msgstr "Dùng tiêu đề này"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Người nhận"
+msgstr "Bất kỳ người nhận nào"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Tải về thư gần đây trong Hộp thư đến"
+msgstr "Dùng người nhận từ thư"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11285,10 +11261,8 @@ msgid "Do This"
 msgstr "Thực hiện"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Thư này"
+msgstr "Dựa trên thư này"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11302,7 +11276,7 @@ msgstr "Sửa quy tắc"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "Nhập một tên miền như example.com, không có @ hay ký tự đại diện"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13094,27 +13068,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Không thể mở cuộc hội thoại để trả lời"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "Đã xóa vĩnh viễn {count} thư"
+msgstr "Chọn một thư để tạo quy tắc"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Thư đó không còn chờ."
+msgstr "Thư này không còn khả dụng"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "Không thể tạo thư: {reason}"
+msgstr "Không thể tải thư: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Chọn một thư đã nhận hoặc đã gửi để tạo quy tắc"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -15553,7 +15520,7 @@ msgstr "Penguin Mail chỉ truy cập máy chủ lịch và danh bạ qua HTTPS.
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Quy tắc Gmail không hỗ trợ điều kiện tên miền người gửi này."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

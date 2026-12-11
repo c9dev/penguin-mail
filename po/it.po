@@ -4337,16 +4337,12 @@ msgstr ""
 "quando risponderà."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "Da chiunque su {domain}"
+msgstr "Da {domain} e dai suoi sottodomini"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "Da chiunque su {domain}"
+msgstr "Dal dominio {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9275,7 +9271,7 @@ msgstr "Apri in una nuova finestra"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Crea regola da questo messaggio…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11480,8 +11476,6 @@ msgid "Allow Rules"
 msgstr "Consenti regole"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "L'oggetto contiene"
 
@@ -11494,38 +11488,28 @@ msgid "Doesn't Have"
 msgstr "Non contiene"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Qualsiasi server"
+msgstr "Qualsiasi mittente"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "L'oggetto contiene"
+msgstr "Il mittente contiene"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Nome del mittente"
+msgstr "Dominio del mittente"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "i promemoria"
+msgstr "Condizione sul mittente"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Includi i sottodomini"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "Ad esempio, user.shop@example.com"
+msgstr "Ad esempio, example.com corrisponde anche a lists.example.com."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11536,28 +11520,20 @@ msgid "When Mail Matches"
 msgstr "Quando la posta corrisponde"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Tutte le condizioni"
+msgstr "Tutte le condizioni selezionate devono essere soddisfatte."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Usa questo account"
+msgstr "Usa questo oggetto"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Destinatari"
+msgstr "Qualsiasi destinatario"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Scarica i messaggi recenti della posta in arrivo"
+msgstr "Usa il destinatario del messaggio"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11592,10 +11568,8 @@ msgid "Do This"
 msgstr "Esegui queste azioni"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Questo messaggio"
+msgstr "In base a questo messaggio"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11609,7 +11583,7 @@ msgstr "Modifica regola"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "Inserisci un dominio come example.com, senza @ né caratteri jolly"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13461,27 +13435,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Impossibile aprire la conversazione per rispondere"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "{count} messaggio eliminato definitivamente"
+msgstr "Seleziona un messaggio per creare una regola"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Quel messaggio non è più in attesa."
+msgstr "Questo messaggio non è più disponibile"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "Impossibile creare il messaggio: {reason}"
+msgstr "Impossibile caricare il messaggio: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Scegli un messaggio ricevuto o inviato per creare una regola"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -15997,6 +15964,7 @@ msgstr ""
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
 msgstr ""
+"Le regole di Gmail non supportano questa condizione sul dominio del mittente."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

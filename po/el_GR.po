@@ -4450,16 +4450,12 @@ msgstr ""
 "απαντήσει."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "Από οποιονδήποτε στο {domain}"
+msgstr "Από το {domain} και τους υποτομείς του"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "Από οποιονδήποτε στο {domain}"
+msgstr "Από τον τομέα {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9437,7 +9433,7 @@ msgstr "Άνοιγμα σε νέο παράθυρο"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Δημιουργία κανόνα από αυτό το μήνυμα…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11685,8 +11681,6 @@ msgid "Allow Rules"
 msgstr "Να επιτρέπονται κανόνες"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "Το θέμα περιέχει"
 
@@ -11699,38 +11693,28 @@ msgid "Doesn't Have"
 msgstr "Δεν περιέχει"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Οποιοσδήποτε διακομιστής"
+msgstr "Οποιοσδήποτε αποστολέας"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "Το θέμα περιέχει"
+msgstr "Ο αποστολέας περιέχει"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Όνομα αποστολέα"
+msgstr "Τομέας αποστολέα"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "τις υπενθυμίσεις"
+msgstr "Αντιστοίχιση αποστολέα"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Συμπερίληψη υποτομέων"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "Για παράδειγμα, user.shop@example.com"
+msgstr "Για παράδειγμα, το example.com ταιριάζει και με το lists.example.com."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11741,28 +11725,20 @@ msgid "When Mail Matches"
 msgstr "Όταν ένα μήνυμα ταιριάζει"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Όλες οι συνθήκες"
+msgstr "Πρέπει να ισχύουν όλες οι επιλεγμένες συνθήκες."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Χρήση αυτού του λογαριασμού"
+msgstr "Χρήση αυτού του θέματος"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Παραλήπτες"
+msgstr "Οποιοσδήποτε παραλήπτης"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Λήψη πρόσφατων μηνυμάτων εισερχομένων"
+msgstr "Χρήση του παραλήπτη από το μήνυμα"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11797,10 +11773,8 @@ msgid "Do This"
 msgstr "Ενέργεια"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Αυτό το μήνυμα"
+msgstr "Με βάση αυτό το μήνυμα"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11814,7 +11788,7 @@ msgstr "Επεξεργασία κανόνα"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "Εισαγάγετε έναν τομέα όπως το example.com, χωρίς @ ή μπαλαντέρ"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13685,27 +13659,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της συζήτησης για απάντηση"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "Διαγράφηκε οριστικά {count} μήνυμα"
+msgstr "Επιλέξτε ένα μήνυμα για να δημιουργήσετε κανόνα"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Αυτό το μήνυμα δεν βρίσκεται πια σε αναμονή."
+msgstr "Αυτό το μήνυμα δεν είναι πλέον διαθέσιμο"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "Αδύνατη η δημιουργία του μηνύματος: {reason}"
+msgstr "Αδύνατη η φόρτωση του μηνύματος: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Επιλέξτε ένα ληφθέν ή απεσταλμένο μήνυμα για να δημιουργήσετε κανόνα"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -16235,7 +16202,7 @@ msgstr ""
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Οι κανόνες του Gmail δεν υποστηρίζουν αυτή τη συνθήκη τομέα αποστολέα."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

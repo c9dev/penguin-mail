@@ -4356,16 +4356,12 @@ msgstr ""
 "відповість."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "Від будь-кого з {domain}"
+msgstr "Від {domain} та його піддоменів"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "Від будь-кого з {domain}"
+msgstr "З домену {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9314,7 +9310,7 @@ msgstr "Відкрити в новому вікні"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Створити правило з цього повідомлення…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11533,8 +11529,6 @@ msgid "Allow Rules"
 msgstr "Дозволити правила"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "Тема містить"
 
@@ -11547,38 +11541,28 @@ msgid "Doesn't Have"
 msgstr "Не містить"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Будь-який сервер"
+msgstr "Будь-який відправник"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "Тема містить"
+msgstr "Відправник містить"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Ім'я відправника"
+msgstr "Домен відправника"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "нагадування"
+msgstr "Умова щодо відправника"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Включати піддомени"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "Наприклад, user.shop@example.com"
+msgstr "Наприклад, example.com також збігається з lists.example.com."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11589,28 +11573,20 @@ msgid "When Mail Matches"
 msgstr "Коли лист відповідає"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Усі умови"
+msgstr "Мають виконуватися всі вибрані умови."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Використати цей обліковий запис"
+msgstr "Використати цю тему"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Отримувачі"
+msgstr "Будь-який отримувач"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Завантажувати останні листи з «Вхідних»"
+msgstr "Використати отримувача з повідомлення"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11645,10 +11621,8 @@ msgid "Do This"
 msgstr "Виконати"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Це повідомлення"
+msgstr "На основі цього повідомлення"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11662,7 +11636,7 @@ msgstr "Змінити правило"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "Введіть домен, як-от example.com, без @ і шаблонних символів"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13537,27 +13511,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Не вдалося відкрити розмову, щоб відповісти на неї"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "Назавжди вилучено {count} повідомлення"
+msgstr "Виберіть одне повідомлення, щоб створити правило"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Це повідомлення більше не очікує."
+msgstr "Це повідомлення більше недоступне"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "Не вдалося створити повідомлення: {reason}"
+msgstr "Не вдалося завантажити повідомлення: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Виберіть отримане або надіслане повідомлення, щоб створити правило"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -16100,7 +16067,7 @@ msgstr ""
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Правила Gmail не підтримують цю умову щодо домену відправника."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

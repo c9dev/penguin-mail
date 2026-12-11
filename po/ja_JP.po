@@ -4200,16 +4200,12 @@ msgstr ""
 "{provider} から応答がありません。変更をここに保持し、応答が戻ると送信します。"
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "{domain}の全員から"
+msgstr "{domain} とそのサブドメインから"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "{domain}の全員から"
+msgstr "ドメイン {domain} から"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9071,7 +9067,7 @@ msgstr "新しいウィンドウで開く"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "このメッセージからルールを作成…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11226,8 +11222,6 @@ msgid "Allow Rules"
 msgstr "ルールを許可"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "件名に含む"
 
@@ -11240,38 +11234,28 @@ msgid "Doesn't Have"
 msgstr "含まない語句"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "任意のサーバー"
+msgstr "すべての差出人"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "件名に含む"
+msgstr "差出人に含む"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "差出人名"
+msgstr "差出人のドメイン"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "リマインダー"
+msgstr "差出人の条件"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "サブドメインを含める"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "例: user.shop@example.com"
+msgstr "たとえば、example.com は lists.example.com にも一致します。"
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11282,28 +11266,20 @@ msgid "When Mail Matches"
 msgstr "メールが条件に一致したとき"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "すべての条件"
+msgstr "選択した条件をすべて満たす必要があります。"
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "このアカウントを使う"
+msgstr "この件名を使う"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "宛先"
+msgstr "すべての宛先"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "受信トレイの最近のメッセージをダウンロード"
+msgstr "メッセージの宛先を使う"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11338,10 +11314,8 @@ msgid "Do This"
 msgstr "実行する操作"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "このメッセージ"
+msgstr "このメッセージをもとに"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11356,6 +11330,8 @@ msgstr "ルールを編集"
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
 msgstr ""
+"example.com のようなドメインを入力してください。@ やワイルドカードは付けませ"
+"ん"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13159,27 +13135,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "返信するスレッドを開けませんでした"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "{count}件のメッセージを完全に削除しました"
+msgstr "ルールを作成するメッセージを1通選択してください"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "そのメッセージはもう待機していません。"
+msgstr "このメッセージは利用できなくなりました"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "メッセージを作成できませんでした: {reason}"
+msgstr "メッセージを読み込めませんでした: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "ルールを作成する受信または送信済みのメッセージを選んでください"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -15633,7 +15602,7 @@ msgstr ""
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Gmail のルールは、この差出人ドメインの条件に対応していません。"
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

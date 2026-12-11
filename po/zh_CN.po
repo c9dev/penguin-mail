@@ -4044,16 +4044,12 @@ msgid "{provider} is not answering. Changes wait here and go out when it does."
 msgstr "{provider} 未响应。更改会保留在此处，待服务器响应后送出。"
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "来自 {domain} 域名的任何人"
+msgstr "来自 {domain} 及其子域名"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "来自 {domain} 域名的任何人"
+msgstr "来自域名 {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -8820,7 +8816,7 @@ msgstr "在新窗口中打开"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "根据此邮件创建规则…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -10921,8 +10917,6 @@ msgid "Allow Rules"
 msgstr "允许规则"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "主题包含"
 
@@ -10935,38 +10929,28 @@ msgid "Doesn't Have"
 msgstr "不包含"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "任何服务器"
+msgstr "任何发件人"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "主题包含"
+msgstr "发件人包含"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "发件人名称"
+msgstr "发件人域名"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "提醒"
+msgstr "匹配发件人"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "包含子域名"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "例如 user.shop@example.com"
+msgstr "例如，example.com 也匹配 lists.example.com。"
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -10977,28 +10961,20 @@ msgid "When Mail Matches"
 msgstr "邮件符合条件时"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "所有条件"
+msgstr "所选条件必须全部满足。"
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "使用此账号"
+msgstr "使用此主题"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "收件人"
+msgstr "任何收件人"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "下载收件箱中的近期邮件"
+msgstr "使用邮件中的收件人"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11033,10 +11009,8 @@ msgid "Do This"
 msgstr "运行此操作"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "此邮件"
+msgstr "基于此邮件"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11048,7 +11022,7 @@ msgstr "编辑规则"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "输入域名，如 example.com，不要带 @ 或通配符"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -12812,27 +12786,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "无法打开对话以回复"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "已永久删除 {count} 封邮件"
+msgstr "请选择一封邮件来创建规则"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "此邮件已不在等待中。"
+msgstr "此邮件已不可用"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "无法组成邮件：{reason}"
+msgstr "无法加载邮件：{reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "请选择一封已收到或已发送的邮件来创建规则"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -15231,7 +15198,7 @@ msgstr "Penguin Mail 仅通过 HTTPS 连接至日历及联系人服务器。"
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Gmail 规则不支持此发件人域名条件。"
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

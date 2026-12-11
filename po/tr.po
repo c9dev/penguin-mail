@@ -4273,16 +4273,12 @@ msgstr ""
 "gönderilir."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "{domain} Alanındaki Herkesten"
+msgstr "{domain} ve Alt Alan Adlarından"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "{domain} Alanındaki Herkesten"
+msgstr "{domain} Alan Adından"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9179,7 +9175,7 @@ msgstr "Yeni Pencerede Aç"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Bu İletiden Kural Oluştur…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11371,10 +11367,8 @@ msgid "Allow Rules"
 msgstr "Kurallara İzin Ver"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
-msgstr "Konu içeriyor"
+msgstr "Konu İçeriyor"
 
 #: app/src/ui/rules.rs:466
 msgid "Has the Words"
@@ -11385,38 +11379,28 @@ msgid "Doesn't Have"
 msgstr "Şunları İçermiyor"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Herhangi bir sunucu"
+msgstr "Herhangi Bir Gönderen"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "Konu içeriyor"
+msgstr "Gönderen İçeriyor"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Gönderen Adı"
+msgstr "Gönderen Alan Adı"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "hatırlatıcılar"
+msgstr "Göndereni Eşleştir"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Alt Alan Adlarını Dahil Et"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "Örneğin, user.shop@example.com"
+msgstr "Örneğin example.com, lists.example.com ile de eşleşir."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11427,28 +11411,20 @@ msgid "When Mail Matches"
 msgstr "Posta Eşleştiğinde"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Tüm koşullar"
+msgstr "Seçilen tüm koşullar eşleşmelidir."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Bu Hesabı Kullan"
+msgstr "Bu Konuyu Kullan"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Alıcılar"
+msgstr "Herhangi Bir Alıcı"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Gelen Kutusundaki Son İletileri İndir"
+msgstr "İletideki Alıcıyı Kullan"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11483,10 +11459,8 @@ msgid "Do This"
 msgstr "Yapılacak İşlem"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Bu İleti"
+msgstr "Bu İletiye Göre"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11500,7 +11474,7 @@ msgstr "Kuralı Düzenle"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "example.com gibi bir alan adı girin, @ veya joker karakter olmadan"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13340,27 +13314,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Yanıtlamak için yazışma açılamadı"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "{count} ileti kalıcı olarak silindi"
+msgstr "Kural oluşturmak için bir ileti seçin"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Bu ileti artık beklemiyor."
+msgstr "Bu ileti artık kullanılamıyor"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "İleti oluşturulamadı: {reason}"
+msgstr "İleti yüklenemedi: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Kural oluşturmak için alınmış ya da gönderilmiş bir ileti seçin"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -15859,7 +15826,7 @@ msgstr ""
 
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
-msgstr ""
+msgstr "Gmail kuralları bu gönderen alan adı koşulunu desteklemez."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."

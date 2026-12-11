@@ -4390,16 +4390,12 @@ msgstr ""
 "răspunde."
 
 #: app/src/rules.rs:259
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From {domain} and its subdomains"
-msgstr "De la oricine din {domain}"
+msgstr "De la {domain} și subdomeniile sale"
 
 #: app/src/rules.rs:261
-#, fuzzy
-#| msgid "From Anyone at {domain}"
 msgid "From domain {domain}"
-msgstr "De la oricine din {domain}"
+msgstr "Din domeniul {domain}"
 
 #: app/src/rules.rs:267
 msgid "From {address}"
@@ -9368,7 +9364,7 @@ msgstr "Deschide în fereastră nouă"
 
 #: app/src/ui/conversation.rs:822 app/src/ui/window/message_menu.rs:146
 msgid "Create Rule from This Message…"
-msgstr ""
+msgstr "Creează o regulă din acest mesaj…"
 
 #: app/src/ui/conversation.rs:831 app/src/ui/conversation.rs:1109
 msgid "Add Sender to VIPs"
@@ -11607,8 +11603,6 @@ msgid "Allow Rules"
 msgstr "Permite regulile"
 
 #: app/src/ui/rules.rs:465
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Subject Contains"
 msgstr "Subiectul conține"
 
@@ -11621,38 +11615,28 @@ msgid "Doesn't Have"
 msgstr "Nu conține"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Any server"
 msgid "Any Sender"
-msgstr "Orice server"
+msgstr "Orice expeditor"
 
 #: app/src/ui/rules.rs:469
-#, fuzzy
-#| msgid "Subject contains"
 msgid "Sender Contains"
-msgstr "Subiectul conține"
+msgstr "Expeditorul conține"
 
 #: app/src/ui/rules.rs:471 app/src/ui/rules.rs:490
-#, fuzzy
-#| msgid "Sender Name"
 msgid "Sender Domain"
-msgstr "Numele expeditorului"
+msgstr "Domeniul expeditorului"
 
 #: app/src/ui/rules.rs:474
-#, fuzzy
-#| msgid "the reminders"
 msgid "Match Sender"
-msgstr "mementourile"
+msgstr "Potrivire expeditor"
 
 #: app/src/ui/rules.rs:480
 msgid "Include Subdomains"
-msgstr ""
+msgstr "Include subdomeniile"
 
 #: app/src/ui/rules.rs:482
-#, fuzzy
-#| msgid "For example, user.shop@example.com"
 msgid "For example, example.com also matches lists.example.com."
-msgstr "De exemplu, user.shop@example.com"
+msgstr "De exemplu, example.com se potrivește și cu lists.example.com."
 
 #: app/src/ui/rules.rs:497
 msgid "Has an Attachment"
@@ -11663,28 +11647,20 @@ msgid "When Mail Matches"
 msgstr "Când mesajul corespunde"
 
 #: app/src/ui/rules.rs:500
-#, fuzzy
-#| msgid "All of the conditions"
 msgid "All selected conditions must match."
-msgstr "Toate condițiile"
+msgstr "Toate condițiile selectate trebuie să se potrivească."
 
 #: app/src/ui/rules.rs:505
-#, fuzzy
-#| msgid "Use This Account"
 msgid "Use This Subject"
-msgstr "Folosește acest cont"
+msgstr "Folosește acest subiect"
 
 #: app/src/ui/rules.rs:534
-#, fuzzy
-#| msgid "Recipients"
 msgid "Any Recipient"
-msgstr "Destinatari"
+msgstr "Orice destinatar"
 
 #: app/src/ui/rules.rs:537
-#, fuzzy
-#| msgid "Download Recent Inbox Messages"
 msgid "Use Recipient from Message"
-msgstr "Descarcă mesajele recente din Inbox"
+msgstr "Folosește destinatarul din mesaj"
 
 #: app/src/ui/rules.rs:572
 msgid "Star It"
@@ -11719,10 +11695,8 @@ msgid "Do This"
 msgstr "Fă următoarele"
 
 #: app/src/ui/rules.rs:604
-#, fuzzy
-#| msgid "This Message"
 msgid "Based on This Message"
-msgstr "Acest mesaj"
+msgstr "Pe baza acestui mesaj"
 
 #: app/src/ui/rules.rs:653
 msgid "This rule also does things this form can't show. Saving keeps them."
@@ -11736,7 +11710,7 @@ msgstr "Editează regula"
 
 #: app/src/ui/rules.rs:732
 msgid "Enter a domain such as example.com, without @ or wildcards"
-msgstr ""
+msgstr "Introduceți un domeniu precum example.com, fără @ sau metacaractere"
 
 #: app/src/ui/rules.rs:760
 msgid "Rule added"
@@ -13620,27 +13594,20 @@ msgid "Could not open the conversation to reply to it"
 msgstr "Conversația nu a putut fi deschisă pentru a-i răspunde"
 
 #: app/src/ui/window/rule_from.rs:34
-#, fuzzy
-#| msgid "Deleted {count} message forever"
-#| msgid_plural "Deleted {count} messages forever"
 msgid "Select one message to create a rule"
-msgstr "{count} mesaj șters definitiv"
+msgstr "Selectați un mesaj pentru a crea o regulă"
 
 #: app/src/ui/window/rule_from.rs:83
-#, fuzzy
-#| msgid "That message is no longer waiting."
 msgid "This message is no longer available"
-msgstr "Mesajul respectiv nu mai este în așteptare."
+msgstr "Acest mesaj nu mai este disponibil"
 
 #: app/src/ui/window/rule_from.rs:84
-#, fuzzy
-#| msgid "Could not build the message: {reason}"
 msgid "Could not load the message: {reason}"
-msgstr "Mesajul nu a putut fi construit: {reason}"
+msgstr "Mesajul nu a putut fi încărcat: {reason}"
 
 #: app/src/ui/window/rule_from.rs:92
 msgid "Choose a received or sent message to create a rule"
-msgstr ""
+msgstr "Alegeți un mesaj primit sau trimis pentru a crea o regulă"
 
 #: app/src/ui/window/scheduled.rs:199
 msgid "Could not cancel: {reason}"
@@ -16195,6 +16162,7 @@ msgstr ""
 #: sync/src/services/google/mod.rs:914
 msgid "Gmail rules do not support this sender domain condition."
 msgstr ""
+"Regulile Gmail nu acceptă această condiție de domeniu al expeditorului."
 
 #: sync/src/services/imap/outgoing.rs:52
 msgid "The message names nobody to send it to."
