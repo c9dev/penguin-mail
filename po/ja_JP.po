@@ -1151,106 +1151,106 @@ msgstr "Penguin Mail {version} は最新です"
 msgid "Could not reach GitHub to check for updates"
 msgstr "更新の確認のために GitHub に接続できませんでした"
 
-#: app/src/assistant/mod.rs:126
+#: app/src/assistant/mod.rs:128
 msgid "The assistant is off. Choose a model in Preferences."
 msgstr "アシスタントは無効です。設定でモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:128
+#: app/src/assistant/mod.rs:130
 msgid "Translation has no model. Choose one in Preferences, on the AI page."
 msgstr "翻訳用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:131
+#: app/src/assistant/mod.rs:133
 msgid "Unsubscribing has no model. Choose one in Preferences, on the AI page."
 msgstr "配信停止用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:134
+#: app/src/assistant/mod.rs:136
 msgid ""
 "Reading bookings has no model. Choose one in Preferences, on the AI page."
 msgstr ""
 "予約の読み取り用のモデルがありません。設定の「AI」ページで選んでください。"
 
-#: app/src/assistant/mod.rs:140
+#: app/src/assistant/mod.rs:142
 msgid "Choose a model for the local server in Preferences."
 msgstr "設定でローカルサーバー用のモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:152
+#: app/src/assistant/mod.rs:154
 msgid "Add an Anthropic API key in Preferences."
 msgstr "設定で Anthropic API キーを追加してください。"
 
-#: app/src/assistant/mod.rs:159 app/src/assistant/mod.rs:182
+#: app/src/assistant/mod.rs:161 app/src/assistant/mod.rs:184
 msgid "Choose a model for {provider} in Preferences."
 msgstr "設定で {provider} のモデルを選んでください。"
 
-#: app/src/assistant/mod.rs:167
+#: app/src/assistant/mod.rs:169
 msgid "Add a {provider} API key in Preferences."
 msgstr "設定で {provider} の API キーを追加してください。"
 
-#: app/src/assistant/mod.rs:188
+#: app/src/assistant/mod.rs:190
 msgid "{tool} is not installed. Install it and sign in, then try again."
 msgstr ""
 "{tool} がインストールされていません。インストールしてサインインしてから、もう"
 "一度お試しください。"
 
-#: app/src/assistant/mod.rs:202
+#: app/src/assistant/mod.rs:204
 msgid "Claude Code is not installed. Install it and sign in, then try again."
 msgstr ""
 "Claude Code がインストールされていません。インストールしてログインした後、再"
 "試行してください。"
 
-#: app/src/assistant/mod.rs:278
+#: app/src/assistant/mod.rs:280
 msgid "Summarize this conversation"
 msgstr "このスレッドを要約して"
 
-#: app/src/assistant/mod.rs:279
+#: app/src/assistant/mod.rs:281
 msgid "Explain this conversation"
 msgstr "この会話を説明"
 
-#: app/src/assistant/mod.rs:312
+#: app/src/assistant/mod.rs:314
 msgid "Wait for the conversation to finish loading, then try again."
 msgstr "会話の読み込みが完了してから、もう一度お試しください。"
 
-#: app/src/assistant/mod.rs:337
+#: app/src/assistant/mod.rs:339
 msgid "This message's headers are too large to analyze."
 msgstr "このメッセージのヘッダーは大きすぎるため解析できません。"
 
-#: app/src/assistant/mod.rs:347
+#: app/src/assistant/mod.rs:349
 msgid "Open a conversation first."
 msgstr "先に会話を開いてください。"
 
-#: app/src/assistant/run.rs:1125
+#: app/src/assistant/run.rs:1154
 msgid "Move {count} conversation to the Trash?"
 msgid_plural "Move {count} conversations to the Trash?"
 msgstr[0] "{count} 件のスレッドをゴミ箱に移動しますか？"
 
-#: app/src/assistant/run.rs:1295
+#: app/src/assistant/run.rs:1324
 msgid ""
 "Don't Allow labels only the mail in accounts that have the label already."
 msgstr ""
 "「許可しない」を選ぶと、ラベルがすでに存在するアカウントのメールだけにラベル"
 "を付けます。"
 
-#: app/src/assistant/run.rs:1332
+#: app/src/assistant/run.rs:1361
 msgid "Block {address}? Their future mail goes straight to the Trash."
 msgstr "{address} をブロックしますか？今後届くメールは直接ゴミ箱に移動します。"
 
-#: app/src/assistant/run.rs:1414 app/src/assistant/run/calendar.rs:233
+#: app/src/assistant/run.rs:1443 app/src/assistant/run/calendar.rs:233
 #: app/src/assistant/run/calendar.rs:852
 msgid "%a %-d %b"
 msgstr "%-m月%-d日（%a）"
 
-#: app/src/assistant/run.rs:1420
+#: app/src/assistant/run.rs:1449
 msgid " from {first} to {last}"
 msgstr "、{first} から {last} まで"
 
-#: app/src/assistant/run.rs:1423
+#: app/src/assistant/run.rs:1452
 msgid " until {last}"
 msgstr "、{last} まで"
 
-#: app/src/assistant/run.rs:1424
+#: app/src/assistant/run.rs:1453
 msgid " from {first}"
 msgstr "、{first} から"
 
-#: app/src/assistant/run.rs:1430
+#: app/src/assistant/run.rs:1459
 msgid ""
 "Turn on the automatic reply for {account}{dates}?\n"
 "\n"
@@ -1262,35 +1262,35 @@ msgstr ""
 "「{subject}」\n"
 "{body}"
 
-#: app/src/assistant/run.rs:1441
+#: app/src/assistant/run.rs:1470
 msgid "Turn off the automatic reply for {account}?"
 msgstr "{account} の自動返信を無効にしますか？"
 
-#: app/src/assistant/run.rs:1544
+#: app/src/assistant/run.rs:1573
 msgid "Create a rule for {account}: {when} → {then}?"
 msgstr "{account} にルールを作成しますか: {when} → {then}？"
 
-#: app/src/assistant/run.rs:1587
+#: app/src/assistant/run.rs:1616
 msgid "Delete a rule from {account}?"
 msgstr "{account} のルールを削除しますか？"
 
-#: app/src/assistant/run.rs:1638
+#: app/src/assistant/run.rs:1667
 msgid "Load remote images from every sender?"
 msgstr "すべての送信者の外部画像を読み込みますか？"
 
-#: app/src/assistant/run.rs:1639 app/src/assistant/run/manage.rs:699
+#: app/src/assistant/run.rs:1668 app/src/assistant/run/manage.rs:699
 msgid "Loading a remote image tells the sender when you opened their mail."
 msgstr "外部画像を読み込むと、メールを開いた時点が送信者に伝わります。"
 
-#: app/src/assistant/run.rs:1646
+#: app/src/assistant/run.rs:1675
 msgid "Change the setting {name} to {value}?"
 msgstr "設定「{name}」を「{value}」に変更しますか？"
 
-#: app/src/assistant/run.rs:1675
+#: app/src/assistant/run.rs:1704
 msgid "Remove your signature for {account}?"
 msgstr "{account} の署名を削除しますか？"
 
-#: app/src/assistant/run.rs:1679
+#: app/src/assistant/run.rs:1708
 msgid ""
 "Change your signature for {account} to:\n"
 "\n"
@@ -1300,7 +1300,7 @@ msgstr ""
 "\n"
 "{text}"
 
-#: app/src/assistant/run.rs:1826
+#: app/src/assistant/run.rs:1855
 msgid ""
 "Hide My Email needs masked addresses or labels, and {provider} offers "
 "neither on this account."
@@ -1308,17 +1308,17 @@ msgstr ""
 "「メールアドレスを非公開」にはマスクアドレスまたはラベルが必要ですが、"
 "{provider} のこのアカウントはどちらにも対応していません。"
 
-#: app/src/assistant/run.rs:1894
+#: app/src/assistant/run.rs:1923
 msgid "Turn off {address}? Mail sent to it will go to the Trash."
 msgstr ""
 "{address} を無効にしますか？このアドレス宛てのメールはゴミ箱に移動します。"
 
-#: app/src/assistant/run.rs:1898
+#: app/src/assistant/run.rs:1927
 msgid "Turn {address} back on? Mail sent to it will arrive again."
 msgstr ""
 "{address} を再び有効にしますか？このアドレス宛てのメールを再び受信します。"
 
-#: app/src/assistant/run.rs:2007
+#: app/src/assistant/run.rs:2036
 msgid ""
 "Move mail from {sender} to {category} in {account}, and send their future "
 "mail there too?"
@@ -1326,7 +1326,7 @@ msgstr ""
 "{account} で {sender} からのメールを {category} に移動し、今後のメールもそこ"
 "に振り分けますか？"
 
-#: app/src/assistant/run.rs:2019
+#: app/src/assistant/run.rs:2048
 msgid ""
 "Move mail from {sender} to {category} in {account}, and add a {provider} "
 "rule for their future mail?"
@@ -1409,303 +1409,303 @@ msgstr "ゲストに通知します。"
 msgid "Answer {answer} to “{title}”?"
 msgstr "「{title}」に「{answer}」と返信しますか？"
 
-#: app/src/assistant/run/catalog.rs:258
+#: app/src/assistant/run/catalog.rs:263
 msgid "Looking at the screen"
 msgstr "画面を確認中"
 
-#: app/src/assistant/run/catalog.rs:266
+#: app/src/assistant/run/catalog.rs:271
 msgid "Listing the accounts"
 msgstr "アカウントを一覧表示しています"
 
-#: app/src/assistant/run/catalog.rs:274
+#: app/src/assistant/run/catalog.rs:279
 msgid "Reading a mailbox"
 msgstr "メールボックスを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:292
+#: app/src/assistant/run/catalog.rs:297
 msgid "Searching mail"
 msgstr "メールを検索中"
 
-#: app/src/assistant/run/catalog.rs:306
+#: app/src/assistant/run/catalog.rs:311
 msgid "Reading a conversation"
 msgstr "スレッドを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:319
+#: app/src/assistant/run/catalog.rs:328
 msgid "Organizing mail"
 msgstr "メールを整理中"
 
-#: app/src/assistant/run/catalog.rs:334
+#: app/src/assistant/run/catalog.rs:343
 msgid "Changing labels"
 msgstr "ラベルを変更中"
 
-#: app/src/assistant/run/catalog.rs:349
+#: app/src/assistant/run/catalog.rs:358
 msgid "Setting reminders"
 msgstr "リマインダーを設定中"
 
-#: app/src/assistant/run/catalog.rs:363
+#: app/src/assistant/run/catalog.rs:372
 msgid "Writing a draft"
 msgstr "下書きを作成中"
 
-#: app/src/assistant/run/catalog.rs:371
+#: app/src/assistant/run/catalog.rs:380
 msgid "Sending mail"
 msgstr "メールを送信中"
 
-#: app/src/assistant/run/catalog.rs:379
+#: app/src/assistant/run/catalog.rs:388
 msgid "Reading drafts"
 msgstr "下書きを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:387
+#: app/src/assistant/run/catalog.rs:396
 msgid "Changing a draft"
 msgstr "下書きを変更中"
 
-#: app/src/assistant/run/catalog.rs:409
+#: app/src/assistant/run/catalog.rs:418
 msgid "Deleting a draft"
 msgstr "下書きを削除中"
 
-#: app/src/assistant/run/catalog.rs:422
+#: app/src/assistant/run/catalog.rs:431
 msgid "Blocking a sender"
 msgstr "送信者をブロック中"
 
-#: app/src/assistant/run/catalog.rs:435
+#: app/src/assistant/run/catalog.rs:444
 msgid "Checking the automatic reply"
 msgstr "自動返信を確認中"
 
-#: app/src/assistant/run/catalog.rs:443
+#: app/src/assistant/run/catalog.rs:452
 msgid "Setting the automatic reply"
 msgstr "自動返信を設定中"
 
-#: app/src/assistant/run/catalog.rs:461
+#: app/src/assistant/run/catalog.rs:470
 msgid "Reading rules"
 msgstr "ルールを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:469
+#: app/src/assistant/run/catalog.rs:478
 msgid "Creating a rule"
 msgstr "ルールを作成中"
 
-#: app/src/assistant/run/catalog.rs:493
+#: app/src/assistant/run/catalog.rs:502
 msgid "Deleting a rule"
 msgstr "ルールを削除中"
 
-#: app/src/assistant/run/catalog.rs:501
+#: app/src/assistant/run/catalog.rs:510
 msgid "Creating a label"
 msgstr "ラベルを作成中"
 
-#: app/src/assistant/run/catalog.rs:509
+#: app/src/assistant/run/catalog.rs:518
 msgid "Renaming a label"
 msgstr "ラベル名を変更中"
 
-#: app/src/assistant/run/catalog.rs:523
+#: app/src/assistant/run/catalog.rs:532
 msgid "Coloring a label"
 msgstr "ラベルの色を変更中"
 
-#: app/src/assistant/run/catalog.rs:537
+#: app/src/assistant/run/catalog.rs:546
 msgid "Deleting a label"
 msgstr "ラベルを削除中"
 
-#: app/src/assistant/run/catalog.rs:545
+#: app/src/assistant/run/catalog.rs:554
 msgid "Reading smart mailboxes"
 msgstr "スマートメールボックスを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:553
+#: app/src/assistant/run/catalog.rs:562
 msgid "Changing a smart mailbox"
 msgstr "スマートメールボックスを変更中"
 
-#: app/src/assistant/run/catalog.rs:581
+#: app/src/assistant/run/catalog.rs:590
 msgid "Deleting a smart mailbox"
 msgstr "スマートメールボックスを削除中"
 
-#: app/src/assistant/run/catalog.rs:589
+#: app/src/assistant/run/catalog.rs:598
 msgid "Saving a template"
 msgstr "テンプレートを保存中"
 
-#: app/src/assistant/run/catalog.rs:603
+#: app/src/assistant/run/catalog.rs:612
 msgid "Deleting a template"
 msgstr "テンプレートを削除中"
 
-#: app/src/assistant/run/catalog.rs:611
+#: app/src/assistant/run/catalog.rs:620
 msgid "Adding a contact"
 msgstr "連絡先を追加中"
 
-#: app/src/assistant/run/catalog.rs:627
+#: app/src/assistant/run/catalog.rs:636
 msgid "Changing a contact"
 msgstr "連絡先を変更中"
 
-#: app/src/assistant/run/catalog.rs:644
+#: app/src/assistant/run/catalog.rs:653
 msgid "Deleting a contact"
 msgstr "連絡先を削除しています"
 
-#: app/src/assistant/run/catalog.rs:657
+#: app/src/assistant/run/catalog.rs:666
 msgid "Reading who may load images"
 msgstr "画像の読み込みを許可する送信者を確認中"
 
-#: app/src/assistant/run/catalog.rs:665
+#: app/src/assistant/run/catalog.rs:674
 msgid "Allowing remote images"
 msgstr "外部画像を許可中"
 
-#: app/src/assistant/run/catalog.rs:678
+#: app/src/assistant/run/catalog.rs:687
 msgid "Blocking remote images"
 msgstr "外部画像をブロック中"
 
-#: app/src/assistant/run/catalog.rs:686
+#: app/src/assistant/run/catalog.rs:695
 msgid "Exporting mail"
 msgstr "メールをエクスポート中"
 
-#: app/src/assistant/run/catalog.rs:700
+#: app/src/assistant/run/catalog.rs:709
 msgid "Reading settings"
 msgstr "設定を読み込み中"
 
-#: app/src/assistant/run/catalog.rs:708
+#: app/src/assistant/run/catalog.rs:717
 msgid "Changing a setting"
 msgstr "設定を変更中"
 
-#: app/src/assistant/run/catalog.rs:721
+#: app/src/assistant/run/catalog.rs:730
 msgid "Setting a signature"
 msgstr "署名を設定中"
 
-#: app/src/assistant/run/catalog.rs:729
+#: app/src/assistant/run/catalog.rs:738
 msgid "Updating VIPs"
 msgstr "VIP を更新中"
 
-#: app/src/assistant/run/catalog.rs:743
+#: app/src/assistant/run/catalog.rs:752
 msgid "Creating a smart mailbox"
 msgstr "スマートメールボックスを作成中"
 
-#: app/src/assistant/run/catalog.rs:769
+#: app/src/assistant/run/catalog.rs:778
 msgid "Sorting a sender"
 msgstr "送信者のメールを振り分け中"
 
-#: app/src/assistant/run/catalog.rs:784
+#: app/src/assistant/run/catalog.rs:793
 msgid "Dismissing a follow-up"
 msgstr "フォローアップを解除中"
 
-#: app/src/assistant/run/catalog.rs:792
+#: app/src/assistant/run/catalog.rs:801
 msgid "Reading hidden addresses"
 msgstr "非公開アドレスを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:800
+#: app/src/assistant/run/catalog.rs:809
 msgid "Making a hidden address"
 msgstr "非公開アドレスを作成中"
 
-#: app/src/assistant/run/catalog.rs:814
+#: app/src/assistant/run/catalog.rs:823
 msgid "Changing a hidden address"
 msgstr "非公開アドレスを変更中"
 
-#: app/src/assistant/run/catalog.rs:822
+#: app/src/assistant/run/catalog.rs:831
 msgid "Opening a conversation"
 msgstr "スレッドを開いています"
 
-#: app/src/assistant/run/catalog.rs:830
+#: app/src/assistant/run/catalog.rs:839
 msgid "Muting conversations"
 msgstr "スレッドをミュート中"
 
-#: app/src/assistant/run/catalog.rs:844
+#: app/src/assistant/run/catalog.rs:853
 msgid "Deleting mail forever"
 msgstr "メールを完全に削除中"
 
-#: app/src/assistant/run/catalog.rs:852
+#: app/src/assistant/run/catalog.rs:861
 msgid "Scheduling a message"
 msgstr "メッセージの送信を予約中"
 
-#: app/src/assistant/run/catalog.rs:874
+#: app/src/assistant/run/catalog.rs:883
 msgid "Sending a waiting message"
 msgstr "待機中のメッセージを送信中"
 
-#: app/src/assistant/run/catalog.rs:882
+#: app/src/assistant/run/catalog.rs:891
 msgid "Canceling a scheduled message"
 msgstr "予約したメッセージをキャンセル中"
 
-#: app/src/assistant/run/catalog.rs:890
+#: app/src/assistant/run/catalog.rs:899
 msgid "Deleting from the Outbox"
 msgstr "送信トレイから削除中"
 
-#: app/src/assistant/run/catalog.rs:898
+#: app/src/assistant/run/catalog.rs:907
 msgid "Changing when a message goes"
 msgstr "送信日時を変更中"
 
-#: app/src/assistant/run/catalog.rs:911
+#: app/src/assistant/run/catalog.rs:920
 msgid "Reading reminders"
 msgstr "リマインダーを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:919
+#: app/src/assistant/run/catalog.rs:928
 msgid "Canceling a reminder"
 msgstr "リマインダーをキャンセル中"
 
-#: app/src/assistant/run/catalog.rs:927
+#: app/src/assistant/run/catalog.rs:936
 msgid "Changing a reminder"
 msgstr "リマインダーを変更中"
 
-#: app/src/assistant/run/catalog.rs:940
+#: app/src/assistant/run/catalog.rs:949
 msgid "Unmuting conversations"
 msgstr "スレッドのミュートを解除中"
 
-#: app/src/assistant/run/catalog.rs:948
+#: app/src/assistant/run/catalog.rs:957
 msgid "Undoing the last change"
 msgstr "最後の変更を元に戻しています"
 
-#: app/src/assistant/run/catalog.rs:956
+#: app/src/assistant/run/catalog.rs:965
 msgid "Reading templates"
 msgstr "テンプレートを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:964
+#: app/src/assistant/run/catalog.rs:973
 msgid "Writing from a template"
 msgstr "テンプレートから作成中"
 
-#: app/src/assistant/run/catalog.rs:979
+#: app/src/assistant/run/catalog.rs:988
 msgid "Finding your newsletters"
 msgstr "ニュースレターを検索中"
 
-#: app/src/assistant/run/catalog.rs:992
+#: app/src/assistant/run/catalog.rs:1001
 msgid "Unsubscribing"
 msgstr "配信を停止中"
 
-#: app/src/assistant/run/catalog.rs:1023
+#: app/src/assistant/run/catalog.rs:1032 app/src/assistant/turn.rs:283
 msgid "Reading an attachment"
 msgstr "添付ファイルを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:1037
+#: app/src/assistant/run/catalog.rs:1048
 msgid "Looking up a contact"
 msgstr "連絡先を検索中"
 
-#: app/src/assistant/run/catalog.rs:1045
+#: app/src/assistant/run/catalog.rs:1056
 msgid "Reading the calendar"
 msgstr "カレンダーを読み込み中"
 
-#: app/src/assistant/run/catalog.rs:1059
+#: app/src/assistant/run/catalog.rs:1070
 msgid "Finding free time"
 msgstr "空き時間を検索中"
 
-#: app/src/assistant/run/catalog.rs:1077
+#: app/src/assistant/run/catalog.rs:1088
 msgid "Listing the calendars"
 msgstr "カレンダーを一覧表示中"
 
-#: app/src/assistant/run/catalog.rs:1085
+#: app/src/assistant/run/catalog.rs:1096
 msgid "Adding an event"
 msgstr "予定を追加中"
 
-#: app/src/assistant/run/catalog.rs:1104
+#: app/src/assistant/run/catalog.rs:1115
 msgid "Changing an event"
 msgstr "予定を変更中"
 
-#: app/src/assistant/run/catalog.rs:1124
+#: app/src/assistant/run/catalog.rs:1135
 msgid "Deleting an event"
 msgstr "予定を削除中"
 
-#: app/src/assistant/run/catalog.rs:1138
+#: app/src/assistant/run/catalog.rs:1149
 msgid "Answering an invitation"
 msgstr "招待に返信中"
 
-#: app/src/assistant/run/catalog.rs:1184 app/src/assistant/turn.rs:287
+#: app/src/assistant/run/catalog.rs:1195 app/src/assistant/turn.rs:290
 msgid "Working"
 msgstr "処理中"
 
-#: app/src/assistant/run/mail.rs:271
+#: app/src/assistant/run/mail.rs:268
 msgid "Send “{subject}” to {recipients} {when}?"
 msgstr "「{subject}」を {recipients} に {when} 送信しますか？"
 
-#: app/src/assistant/run/mail.rs:432
+#: app/src/assistant/run/mail.rs:416
 msgid "Each account's server"
 msgstr "各アカウントのサーバー"
 
-#: app/src/assistant/run/mail.rs:435
+#: app/src/assistant/run/mail.rs:419
 msgid "Delete {count} conversation forever? {provider} cannot bring it back."
 msgid_plural ""
 "Delete {count} conversations forever? {provider} cannot bring them back."
@@ -2132,72 +2132,80 @@ msgid "Thought for {count} second"
 msgid_plural "Thought for {count} seconds"
 msgstr[0] "{count} 秒間思考しました"
 
-#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:281
+msgid "Listing conversation messages"
+msgstr "会話のメッセージを一覧表示中"
+
 #: app/src/assistant/turn.rs:282
+msgid "Reading a message"
+msgstr "メッセージを読み取り中"
+
+#. The app's own web tools, Anthropic's, and Claude Code's.
+#: app/src/assistant/turn.rs:285
 msgid "Searching the web"
 msgstr "ウェブを検索中"
 
-#: app/src/assistant/turn.rs:283
+#: app/src/assistant/turn.rs:286
 msgid "Reading a web page"
 msgstr "ウェブページを読み込み中"
 
-#: app/src/assistant/turn.rs:284
+#: app/src/assistant/turn.rs:287
 msgid "Reading a skill"
 msgstr "スキルを読み込み中"
 
-#: app/src/assistant/turn.rs:285
+#: app/src/assistant/turn.rs:288
 msgid "Reading a skill's file"
 msgstr "スキルのファイルを読み込み中"
 
-#: app/src/assistant/turn.rs:286
+#: app/src/assistant/turn.rs:289
 msgid "Running a command in the sandbox"
 msgstr "サンドボックスでコマンドを実行中"
 
-#: app/src/assistant/turn.rs:302
+#: app/src/assistant/turn.rs:305
 msgid "Follow Up"
 msgstr "フォローアップ"
 
-#: app/src/assistant/turn.rs:303
+#: app/src/assistant/turn.rs:306
 msgid "Promotions"
 msgstr "プロモーション"
 
-#: app/src/assistant/turn.rs:304
+#: app/src/assistant/turn.rs:307
 msgid "Inbox"
 msgstr "受信トレイ"
 
-#: app/src/assistant/turn.rs:305
+#: app/src/assistant/turn.rs:308
 msgid "Sent"
 msgstr "送信済み"
 
-#: app/src/assistant/turn.rs:306
+#: app/src/assistant/turn.rs:309
 msgid "Drafts"
 msgstr "下書き"
 
-#: app/src/assistant/turn.rs:307
+#: app/src/assistant/turn.rs:310
 msgid "Trash"
 msgstr "ゴミ箱"
 
-#: app/src/assistant/turn.rs:308
+#: app/src/assistant/turn.rs:311
 msgid "Junk"
 msgstr "迷惑メール"
 
-#: app/src/assistant/turn.rs:309
+#: app/src/assistant/turn.rs:312
 msgid "Flagged"
 msgstr "フラグ付き"
 
-#: app/src/assistant/turn.rs:310
+#: app/src/assistant/turn.rs:313
 msgid "Updates"
 msgstr "新着情報"
 
-#: app/src/assistant/turn.rs:311
+#: app/src/assistant/turn.rs:314
 msgid "Social"
 msgstr "ソーシャル"
 
-#: app/src/assistant/turn.rs:312
+#: app/src/assistant/turn.rs:315
 msgid "Primary"
 msgstr "メイン"
 
-#: app/src/assistant/turn.rs:313
+#: app/src/assistant/turn.rs:316
 msgid "Focused"
 msgstr "優先"
 
@@ -4096,8 +4104,8 @@ msgstr ""
 "書きに保存しますが、このコンピューターには {address} の鍵も証明書もありませ"
 "ん。"
 
-#: app/src/protection/draft.rs:147 app/src/ui/composer/mod.rs:2380
-#: app/src/ui/composer/mod.rs:2383
+#: app/src/protection/draft.rs:147 app/src/ui/composer/ai.rs:312
+#: app/src/ui/composer/mod.rs:2386 app/src/ui/composer/mod.rs:2389
 msgid "That account is not connected."
 msgstr "そのアカウントは接続されていません。"
 
@@ -4239,7 +4247,7 @@ msgstr "{size} 未満"
 msgid "Larger than {size}"
 msgstr "{size} 超"
 
-#: app/src/rules.rs:311 app/src/settings/mod.rs:1189
+#: app/src/rules.rs:311 app/src/settings/mod.rs:1193
 msgid "All mail"
 msgstr "すべてのメール"
 
@@ -4341,8 +4349,8 @@ msgstr "このコンピューター上で、Penguin Mail の起動中に実行"
 msgid "On the server"
 msgstr "サーバー上"
 
-#: app/src/settings/mod.rs:296 app/src/settings/mod.rs:548
-#: app/src/settings/mod.rs:1099 app/src/ui/assistant_mcp_prefs.rs:202
+#: app/src/settings/mod.rs:296 app/src/settings/mod.rs:552
+#: app/src/settings/mod.rs:1103 app/src/ui/assistant_mcp_prefs.rs:202
 #: app/src/ui/contacts/side.rs:169 app/src/ui/preferences.rs:1304
 msgid "Off"
 msgstr "無効"
@@ -4380,7 +4388,7 @@ msgctxt "ai feature"
 msgid "Unsubscribing"
 msgstr "配信停止"
 
-#: app/src/settings/mod.rs:357 app/src/ui/assistant_prefs.rs:300
+#: app/src/settings/mod.rs:357 app/src/ui/assistant_prefs.rs:346
 msgid "Reading Bookings"
 msgstr "予約の読み取り"
 
@@ -4404,200 +4412,200 @@ msgstr "予約情報が埋め込まれていない予約メールのカードを
 msgid "Same as the Assistant"
 msgstr "アシスタントと同じ"
 
-#: app/src/settings/mod.rs:549
+#: app/src/settings/mod.rs:553
 msgid "Claude's own only"
 msgstr "Claude 内蔵のみ"
 
-#: app/src/settings/mod.rs:550
+#: app/src/settings/mod.rs:554
 msgid "Brave Search"
 msgstr "Brave Search"
 
-#: app/src/settings/mod.rs:551
+#: app/src/settings/mod.rs:555
 msgid "SearXNG"
 msgstr "SearXNG"
 
-#: app/src/settings/mod.rs:552
+#: app/src/settings/mod.rs:556
 msgid "Keenable"
 msgstr "Keenable"
 
-#: app/src/settings/mod.rs:788
+#: app/src/settings/mod.rs:792
 msgid "Rich text"
 msgstr "リッチテキスト"
 
-#: app/src/settings/mod.rs:789
+#: app/src/settings/mod.rs:793
 msgid "Markdown"
 msgstr "Markdown"
 
-#: app/src/settings/mod.rs:808 app/src/settings/mod.rs:830
+#: app/src/settings/mod.rs:812 app/src/settings/mod.rs:834
 #: app/src/ui/preferences/accounts.rs:150
 msgid "Automatic"
 msgstr "自動"
 
-#: app/src/settings/mod.rs:809 app/src/ui/calendar/editor.rs:2258
+#: app/src/settings/mod.rs:813 app/src/ui/calendar/editor.rs:2258
 msgid "Monday"
 msgstr "月曜日"
 
-#: app/src/settings/mod.rs:810 app/src/ui/calendar/editor.rs:2264
+#: app/src/settings/mod.rs:814 app/src/ui/calendar/editor.rs:2264
 msgid "Sunday"
 msgstr "日曜日"
 
-#: app/src/settings/mod.rs:831
+#: app/src/settings/mod.rs:835
 msgid "12-hour (AM/PM)"
 msgstr "12時間制（AM/PM）"
 
-#: app/src/settings/mod.rs:832
+#: app/src/settings/mod.rs:836
 msgid "24-hour"
 msgstr "24時間制"
 
-#: app/src/settings/mod.rs:870
+#: app/src/settings/mod.rs:874
 msgid "When opened"
 msgstr "開いたとき"
 
-#: app/src/settings/mod.rs:871
+#: app/src/settings/mod.rs:875
 msgid "After 2 seconds"
 msgstr "2 秒後"
 
-#: app/src/settings/mod.rs:872
+#: app/src/settings/mod.rs:876
 msgid "Only when I choose"
 msgstr "自分で選んだときのみ"
 
-#: app/src/settings/mod.rs:888 app/src/settings/mod.rs:906
+#: app/src/settings/mod.rs:892 app/src/settings/mod.rs:910
 msgid "Ask each time"
 msgstr "毎回確認"
 
-#: app/src/settings/mod.rs:889
+#: app/src/settings/mod.rs:893
 msgid "Always load"
 msgstr "常に読み込む"
 
-#: app/src/settings/mod.rs:907
+#: app/src/settings/mod.rs:911
 msgid "Never ask"
 msgstr "確認しない"
 
-#: app/src/settings/mod.rs:934
+#: app/src/settings/mod.rs:938
 msgid "No Preview"
 msgstr "プレビューなし"
 
-#: app/src/settings/mod.rs:935
+#: app/src/settings/mod.rs:939
 msgid "1 Line"
 msgstr "1 行"
 
-#: app/src/settings/mod.rs:936
+#: app/src/settings/mod.rs:940
 msgid "2 Lines"
 msgstr "2 行"
 
 #. Translators: a small heading over the Gmail account's rows; Gmail
 #. is a name, keep it as it is.
-#: app/src/settings/mod.rs:953 app/src/ui/preferences/google_route.rs:236
+#: app/src/settings/mod.rs:957 app/src/ui/preferences/google_route.rs:236
 msgid "Gmail"
 msgstr "Gmail"
 
-#: app/src/settings/mod.rs:969
+#: app/src/settings/mod.rs:973
 msgid "Comfortable"
 msgstr "標準"
 
-#: app/src/settings/mod.rs:970
+#: app/src/settings/mod.rs:974
 msgid "Compact"
 msgstr "コンパクト"
 
-#: app/src/settings/mod.rs:995
+#: app/src/settings/mod.rs:999
 msgid "Beside the Message"
 msgstr "メッセージの横"
 
-#: app/src/settings/mod.rs:996
+#: app/src/settings/mod.rs:1000
 msgid "Full Window Width"
 msgstr "ウィンドウ全体"
 
-#: app/src/settings/mod.rs:1023
+#: app/src/settings/mod.rs:1027
 msgid "Short (80 Characters)"
 msgstr "短い（80文字）"
 
-#: app/src/settings/mod.rs:1024
+#: app/src/settings/mod.rs:1028
 msgid "Medium (140 Characters)"
 msgstr "中くらい（140文字）"
 
-#: app/src/settings/mod.rs:1025
+#: app/src/settings/mod.rs:1029
 msgid "Long (280 Characters)"
 msgstr "長い（280文字）"
 
-#: app/src/settings/mod.rs:1059
+#: app/src/settings/mod.rs:1063
 msgid "Small"
 msgstr "小"
 
-#: app/src/settings/mod.rs:1060
+#: app/src/settings/mod.rs:1064
 msgid "Default"
 msgstr "標準"
 
-#: app/src/settings/mod.rs:1061
+#: app/src/settings/mod.rs:1065
 msgid "Large"
 msgstr "大"
 
-#: app/src/settings/mod.rs:1062
+#: app/src/settings/mod.rs:1066
 msgid "Larger"
 msgstr "特大"
 
-#: app/src/settings/mod.rs:1100
+#: app/src/settings/mod.rs:1104
 msgid "5 seconds"
 msgstr "5 秒"
 
-#: app/src/settings/mod.rs:1101
+#: app/src/settings/mod.rs:1105
 msgid "10 seconds"
 msgstr "10 秒"
 
-#: app/src/settings/mod.rs:1102
+#: app/src/settings/mod.rs:1106
 msgid "20 seconds"
 msgstr "20 秒"
 
-#: app/src/settings/mod.rs:1103
+#: app/src/settings/mod.rs:1107
 msgid "30 seconds"
 msgstr "30 秒"
 
-#: app/src/settings/mod.rs:1120
+#: app/src/settings/mod.rs:1124
 msgid "Follow system"
 msgstr "システムに従う"
 
-#: app/src/settings/mod.rs:1121
+#: app/src/settings/mod.rs:1125
 msgid "Light"
 msgstr "ライト"
 
-#: app/src/settings/mod.rs:1122
+#: app/src/settings/mod.rs:1126
 msgid "Dark"
 msgstr "ダーク"
 
-#: app/src/settings/mod.rs:1158
+#: app/src/settings/mod.rs:1162
 msgid "Every second"
 msgid_plural "Every {count} seconds"
 msgstr[0] "{count} 秒ごと"
 
-#: app/src/settings/mod.rs:1166
+#: app/src/settings/mod.rs:1170
 msgid "Every minute"
 msgid_plural "Every {count} minutes"
 msgstr[0] "{count} 分ごと"
 
-#: app/src/settings/mod.rs:1183
+#: app/src/settings/mod.rs:1187
 msgid "2 weeks"
 msgstr "2 週間"
 
-#: app/src/settings/mod.rs:1184
+#: app/src/settings/mod.rs:1188
 msgid "30 days"
 msgstr "30 日"
 
-#: app/src/settings/mod.rs:1185
+#: app/src/settings/mod.rs:1189
 msgid "90 days"
 msgstr "90 日"
 
-#: app/src/settings/mod.rs:1186
+#: app/src/settings/mod.rs:1190
 msgid "1 year"
 msgstr "1 年"
 
-#: app/src/settings/mod.rs:1187
+#: app/src/settings/mod.rs:1191
 msgid "2 years"
 msgstr "2 年"
 
-#: app/src/settings/mod.rs:1188
+#: app/src/settings/mod.rs:1192
 msgid "5 years"
 msgstr "5 年"
 
-#: app/src/settings/mod.rs:1210
+#: app/src/settings/mod.rs:1214
 msgid ""
 "Every message stays on this computer. A large account takes a lot of disk "
 "space and memory, and its older mail downloads in the background."
@@ -4606,19 +4614,19 @@ msgstr ""
 "のディスク容量とメモリーを使い、古いメールはバックグラウンドでダウンロードし"
 "ます。"
 
-#: app/src/settings/mod.rs:1212
+#: app/src/settings/mod.rs:1216
 msgid "Everything in your inbox stays too, and older mail remains searchable"
 msgstr "受信トレイのメールもすべて保存し、古いメールも検索できます"
 
-#: app/src/settings/mod.rs:1219
+#: app/src/settings/mod.rs:1223
 msgid "256 MB"
 msgstr "256 MB"
 
-#: app/src/settings/mod.rs:1220
+#: app/src/settings/mod.rs:1224
 msgid "1 GB"
 msgstr "1 GB"
 
-#: app/src/settings/mod.rs:1221
+#: app/src/settings/mod.rs:1225
 msgid "4 GB"
 msgstr "4 GB"
 
@@ -4746,21 +4754,21 @@ msgstr "中国語"
 msgid "English"
 msgstr "英語"
 
-#: app/src/translation.rs:965 app/src/translation.rs:981
-#: app/src/translation.rs:990
+#: app/src/translation.rs:970 app/src/translation.rs:986
+#: app/src/translation.rs:995
 msgid "The message goes to {host}, for {model} to read."
 msgstr "メッセージを {host} に送り、{model} が読み取ります。"
 
-#: app/src/translation.rs:969
+#: app/src/translation.rs:974
 msgid "The message goes to {model} on this computer and no further."
 msgstr ""
 "このコンピューターの {model} がメッセージを読み取り、外部には送りません。"
 
-#: app/src/translation.rs:974
+#: app/src/translation.rs:979
 msgid "The message goes to Anthropic, for {model} to read."
 msgstr "メッセージを Anthropic に送り、{model} が読み取ります。"
 
-#: app/src/translation.rs:978
+#: app/src/translation.rs:983
 msgid ""
 "The message goes to Anthropic, for Claude to read through your subscription."
 msgstr ""
@@ -4784,8 +4792,8 @@ msgstr "すべて既読にする"
 msgid "Open Penguin Mail"
 msgstr "Penguin Mail を開く"
 
-#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1679
+#: app/src/tray.rs:252 app/src/ui/composer/mod.rs:428
+#: app/src/ui/composer/mod.rs:758 app/src/ui/composer/mod.rs:1685
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:571
@@ -5001,8 +5009,8 @@ msgstr "リンクをコピー"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:444 app/src/ui/calendar/manage.rs:495
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
-#: app/src/ui/composer/mod.rs:2174 app/src/ui/composer/mod.rs:2397
-#: app/src/ui/composer/mod.rs:2772 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/mod.rs:2180 app/src/ui/composer/mod.rs:2403
+#: app/src/ui/composer/mod.rs:2778 app/src/ui/composer/mod.rs:3192
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -5235,7 +5243,7 @@ msgid "Use These Settings"
 msgstr "この設定を使う"
 
 #: app/src/ui/add_account.rs:1831 app/src/ui/add_account.rs:1899
-#: app/src/ui/assistant_prefs.rs:85
+#: app/src/ui/assistant_prefs.rs:131
 msgid "Server Address"
 msgstr "サーバーアドレス"
 
@@ -5426,7 +5434,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:183 app/src/ui/assistant.rs:188
 #: app/src/ui/assistant.rs:589 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2093
+#: app/src/ui/composer/mod.rs:443 app/src/ui/composer/mod.rs:2099
 #: app/src/ui/window/shortcuts.rs:596
 msgid "Send"
 msgstr "送信"
@@ -5472,7 +5480,8 @@ msgstr ""
 "この会話と追加の質問ではツールが無効です。再び使うには「新しいチャット」を選"
 "択してください。"
 
-#: app/src/ui/assistant.rs:588
+#: app/src/ui/assistant.rs:588 app/src/ui/composer/ai.rs:122
+#: app/src/ui/composer/ai.rs:131 app/src/ui/composer/ai.rs:132
 msgid "Stop"
 msgstr "停止"
 
@@ -5567,19 +5576,19 @@ msgid "Manage in Preferences"
 msgstr "設定で管理"
 
 #: app/src/ui/assistant/controls.rs:182 app/src/ui/assistant/controls.rs:184
-#: app/src/ui/assistant_prefs.rs:877
+#: app/src/ui/assistant_prefs.rs:923
 msgid "Search models"
 msgstr "モデルを検索"
 
-#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:894
+#: app/src/ui/assistant/controls.rs:233 app/src/ui/assistant_prefs.rs:940
 msgid "Asking for the model list…"
 msgstr "モデル一覧を取得中…"
 
-#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:818
+#: app/src/ui/assistant/controls.rs:295 app/src/ui/assistant_prefs.rs:864
 msgid "Claude Code's own default"
 msgstr "Claude Code 自身の既定値"
 
-#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:821
+#: app/src/ui/assistant/controls.rs:303 app/src/ui/assistant_prefs.rs:867
 msgid "{tool}'s own default"
 msgstr "{tool} 自身の既定値"
 
@@ -5592,7 +5601,7 @@ msgid "No models found."
 msgstr "モデルが見つかりません。"
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2541
+#: app/src/ui/composer/mod.rs:2547
 msgid "Remove {file}"
 msgstr "{file} を削除"
 
@@ -5632,7 +5641,7 @@ msgid "Edit {server}"
 msgstr "{server} を編集"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2537 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2543 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3767
 msgid "Remove"
@@ -5674,7 +5683,7 @@ msgstr ""
 "NAME=value を付けて設定します。URL は HTTP でサーバーに接続します。"
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:411
-#: app/src/ui/composer/mod.rs:3181 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3187 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "名前"
@@ -5703,14 +5712,14 @@ msgstr "Bearer トークン（任意）"
 msgid "Test the Server"
 msgstr "サーバーをテスト"
 
-#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:553
+#: app/src/ui/assistant_mcp_prefs.rs:291 app/src/ui/assistant_prefs.rs:599
 #: app/src/ui/assistant_web_prefs.rs:70
 msgid "Test"
 msgstr "テスト"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3186
+#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3192
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:664
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -5822,11 +5831,37 @@ msgstr ""
 "これらのチャットに、他のメールの読み取り、操作の実行、外部サービスへの接続を"
 "許可します。初期設定では無効です。"
 
-#: app/src/ui/assistant_prefs.rs:68
+#: app/src/ui/assistant_prefs.rs:67
+msgid "Allow Image Attachments"
+msgstr "画像の添付ファイルを許可"
+
+#: app/src/ui/assistant_prefs.rs:69
+msgid ""
+"Let AI read attached PNG, JPEG, GIF and WebP images. Files go to the "
+"selected provider when requested. Off by default."
+msgstr ""
+"添付されたPNG、JPEG、GIF、WebP画像をAIが読み取ることを許可します。要求時に、"
+"選択したプロバイダーへファイルが送信されます。既定では無効です。"
+
+#: app/src/ui/assistant_prefs.rs:75
+msgid "Allow Any Attachment"
+msgstr "すべての添付ファイルを許可"
+
+#: app/src/ui/assistant_prefs.rs:77
+msgid ""
+"Also allow original documents and other files, including images. Up to 5 MB "
+"per file; supported formats depend on the provider. Files are never "
+"executed. Off by default."
+msgstr ""
+"画像を含む元の文書やその他のファイルも許可します。1ファイルあたり最大5 MBで"
+"す。対応形式はプロバイダーによって異なります。ファイルは実行されません。既定"
+"では無効です。"
+
+#: app/src/ui/assistant_prefs.rs:114
 msgid "Connections"
 msgstr "接続先"
 
-#: app/src/ui/assistant_prefs.rs:72
+#: app/src/ui/assistant_prefs.rs:118
 msgid ""
 "A local server is LM Studio, Ollama, or any server with OpenAI's API. Local "
 "models keep your mail on this computer. With Anthropic or a Claude "
@@ -5837,7 +5872,7 @@ msgstr ""
 "や Claude サブスクリプションでは、各機能が読み取る内容を Anthropic に送信しま"
 "す。"
 
-#: app/src/ui/assistant_prefs.rs:77
+#: app/src/ui/assistant_prefs.rs:123
 msgid ""
 "With Grok, Copilot, OpenCode, or an API key, what a feature reads goes to "
 "the provider you choose."
@@ -5845,61 +5880,61 @@ msgstr ""
 "Grok、Copilot、OpenCode、または API キーを使うと、機能が読み取った内容は選択"
 "したプロバイダーに送られます。"
 
-#: app/src/ui/assistant_prefs.rs:90
+#: app/src/ui/assistant_prefs.rs:136
 msgid "API Key (Optional)"
 msgstr "API キー（任意）"
 
-#: app/src/ui/assistant_prefs.rs:95
+#: app/src/ui/assistant_prefs.rs:141
 msgid "Anthropic API Key"
 msgstr "Anthropic API キー"
 
-#: app/src/ui/assistant_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:147
 msgid "Provider"
 msgstr "プロバイダー"
 
-#: app/src/ui/assistant_prefs.rs:135
+#: app/src/ui/assistant_prefs.rs:181
 msgid "Uses your Claude subscription through {path}"
 msgstr "{path} を通じて Claude サブスクリプションを使います"
 
-#: app/src/ui/assistant_prefs.rs:138
+#: app/src/ui/assistant_prefs.rs:184
 msgid "Not found. Install Claude Code and sign in by running claude once."
 msgstr ""
 "見つかりません。Claude Code をインストールし、一度 claude を実行してログイン"
 "してください。"
 
-#: app/src/ui/assistant_prefs.rs:177 app/src/ui/assistant_prefs.rs:262
+#: app/src/ui/assistant_prefs.rs:223 app/src/ui/assistant_prefs.rs:308
 msgid "Removed the key"
 msgstr "キーを削除しました"
 
-#: app/src/ui/assistant_prefs.rs:179 app/src/ui/assistant_prefs.rs:264
+#: app/src/ui/assistant_prefs.rs:225 app/src/ui/assistant_prefs.rs:310
 msgid "Saved in the keyring"
 msgstr "キーリングに保存しました"
 
-#: app/src/ui/assistant_prefs.rs:186 app/src/ui/assistant_prefs.rs:507
+#: app/src/ui/assistant_prefs.rs:232 app/src/ui/assistant_prefs.rs:553
 msgid "Key saved in the keyring"
 msgstr "キーをキーリングに保存しました"
 
-#: app/src/ui/assistant_prefs.rs:188 app/src/ui/assistant_prefs.rs:514
+#: app/src/ui/assistant_prefs.rs:234 app/src/ui/assistant_prefs.rs:560
 msgid "No key saved"
 msgstr "保存済みのキーなし"
 
-#: app/src/ui/assistant_prefs.rs:202
+#: app/src/ui/assistant_prefs.rs:248
 msgid "Anthropic API Key (Saved)"
 msgstr "Anthropic API キー（保存済み）"
 
-#: app/src/ui/assistant_prefs.rs:206
+#: app/src/ui/assistant_prefs.rs:252
 msgid "Used For"
 msgstr "用途"
 
-#: app/src/ui/assistant_prefs.rs:208
+#: app/src/ui/assistant_prefs.rs:254
 msgid "Each feature sends what it reads to the model chosen for it."
 msgstr "各機能は、読み取った内容をその機能用に選んだモデルに送信します。"
 
-#: app/src/ui/assistant_prefs.rs:281
+#: app/src/ui/assistant_prefs.rs:327
 msgid "Reasoning"
 msgstr "推論"
 
-#: app/src/ui/assistant_prefs.rs:283
+#: app/src/ui/assistant_prefs.rs:329
 msgid ""
 "Ask supported models to think before answering. Turning this off can make "
 "replies faster. With it on, Claude Code thinks as its own settings say. The "
@@ -5909,32 +5944,32 @@ msgstr ""
 "とがあります。オンのとき、Claude Code は自身の設定どおりに考えます。ほかの"
 "コーディングツールは常に独自の設定を使います。"
 
-#: app/src/ui/assistant_prefs.rs:290
+#: app/src/ui/assistant_prefs.rs:336
 msgid "Assistant Chats"
 msgstr "アシスタントとのチャット"
 
-#: app/src/ui/assistant_prefs.rs:295
+#: app/src/ui/assistant_prefs.rs:341
 msgid "Email Translations"
 msgstr "メールの翻訳"
 
-#: app/src/ui/assistant_prefs.rs:317 app/src/ui/conversation.rs:896
+#: app/src/ui/assistant_prefs.rs:363 app/src/ui/conversation.rs:896
 #: app/src/ui/window/detached.rs:72
 msgid "Conversation"
 msgstr "会話"
 
-#: app/src/ui/assistant_prefs.rs:320
+#: app/src/ui/assistant_prefs.rs:366
 msgid "Show Details Expanded"
 msgstr "詳細を展開して表示"
 
-#: app/src/ui/assistant_prefs.rs:322
+#: app/src/ui/assistant_prefs.rs:368
 msgid "Open the model's thinking and each tool it runs as they appear"
 msgstr "モデルの思考とツールの実行を、表示されるたびに展開します"
 
-#: app/src/ui/assistant_prefs.rs:337 app/src/ui/assistant_prefs.rs:343
+#: app/src/ui/assistant_prefs.rs:383 app/src/ui/assistant_prefs.rs:389
 msgid "Model Requests per Answer"
 msgstr "回答ごとのモデルリクエスト数"
 
-#: app/src/ui/assistant_prefs.rs:339
+#: app/src/ui/assistant_prefs.rs:385
 msgid ""
 "How many times a turn may ask the model before the assistant gives up. Each "
 "tool it runs costs one."
@@ -5942,11 +5977,11 @@ msgstr ""
 "アシスタントが中止するまでに、1ターンでモデルに問い合わせることができる回数で"
 "す。ツールの実行ごとに1回と数えます。"
 
-#: app/src/ui/assistant_prefs.rs:368 app/src/ui/assistant_prefs.rs:389
+#: app/src/ui/assistant_prefs.rs:414 app/src/ui/assistant_prefs.rs:435
 msgid "AI Language"
 msgstr "AI の言語"
 
-#: app/src/ui/assistant_prefs.rs:370
+#: app/src/ui/assistant_prefs.rs:416
 msgid ""
 "Language for assistant responses, summaries, and translations. Email replies "
 "and drafts follow the language of the correspondence unless you ask "
@@ -5955,19 +5990,19 @@ msgstr ""
 "アシスタントの回答、要約、翻訳の言語です。メールの返信と下書きは、別の指定が"
 "なければやり取りの言語に合わせます。"
 
-#: app/src/ui/assistant_prefs.rs:375
+#: app/src/ui/assistant_prefs.rs:421
 msgid "Same as Interface"
 msgstr "画面表示と同じ"
 
-#: app/src/ui/assistant_prefs.rs:377
+#: app/src/ui/assistant_prefs.rs:423
 msgid "Other…"
 msgstr "その他…"
 
-#: app/src/ui/assistant_prefs.rs:394
+#: app/src/ui/assistant_prefs.rs:440
 msgid "Language Name"
 msgstr "言語名"
 
-#: app/src/ui/assistant_prefs.rs:423
+#: app/src/ui/assistant_prefs.rs:469
 msgid ""
 "Enter a language name of up to 80 characters, using letters, spaces, "
 "hyphens, apostrophes, or parentheses."
@@ -5975,89 +6010,89 @@ msgstr ""
 "文字、スペース、ハイフン、アポストロフィ、括弧を使って、80 文字以内で言語名を"
 "入力してください。"
 
-#: app/src/ui/assistant_prefs.rs:441
+#: app/src/ui/assistant_prefs.rs:487
 msgid "Always Allowed"
 msgstr "常に許可"
 
-#: app/src/ui/assistant_prefs.rs:443
+#: app/src/ui/assistant_prefs.rs:489
 msgid ""
 "Tools from outside sources that run without asking. Remove one to be asked "
 "again next time."
 msgstr "確認せずに実行する外部のツールです。削除すると次回から再び確認します。"
 
-#: app/src/ui/assistant_prefs.rs:459
+#: app/src/ui/assistant_prefs.rs:505
 msgid "Ask Again"
 msgstr "再び確認"
 
-#: app/src/ui/assistant_prefs.rs:463
+#: app/src/ui/assistant_prefs.rs:509
 msgid "Ask again before {tool}"
 msgstr "{tool} の前に再び確認"
 
-#: app/src/ui/assistant_prefs.rs:485
+#: app/src/ui/assistant_prefs.rs:531
 msgid "Not found. Install {tool} and sign in by running {command}."
 msgstr ""
 "見つかりません。{tool} をインストールし、{command} を実行してサインインしてく"
 "ださい。"
 
-#: app/src/ui/assistant_prefs.rs:490
+#: app/src/ui/assistant_prefs.rs:536
 msgid "Uses your {tool} login through {path}"
 msgstr "{path} を通じて {tool} のログインを使用します"
 
-#: app/src/ui/assistant_prefs.rs:510
+#: app/src/ui/assistant_prefs.rs:556
 msgid "Using the key in {variable}"
 msgstr "{variable} のキーを使用しています"
 
-#: app/src/ui/assistant_prefs.rs:521
+#: app/src/ui/assistant_prefs.rs:567
 msgid "{provider} API Key"
 msgstr "{provider} API キー"
 
-#: app/src/ui/assistant_prefs.rs:526
+#: app/src/ui/assistant_prefs.rs:572
 msgid "{provider} API Key (Saved)"
 msgstr "{provider} API キー（保存済み）"
 
-#: app/src/ui/assistant_prefs.rs:557
+#: app/src/ui/assistant_prefs.rs:603
 msgid "Test the Connection"
 msgstr "接続をテスト"
 
-#: app/src/ui/assistant_prefs.rs:584 app/src/ui/assistant_web_prefs.rs:101
+#: app/src/ui/assistant_prefs.rs:630 app/src/ui/assistant_web_prefs.rs:101
 msgid "No answer: {reason}"
 msgstr "応答なし: {reason}"
 
-#: app/src/ui/assistant_prefs.rs:655
+#: app/src/ui/assistant_prefs.rs:701
 msgid "Connection"
 msgstr "接続"
 
-#: app/src/ui/assistant_prefs.rs:833
+#: app/src/ui/assistant_prefs.rs:879
 msgid "Model"
 msgstr "モデル"
 
-#: app/src/ui/assistant_prefs.rs:852 app/src/ui/assistant_prefs.rs:856
+#: app/src/ui/assistant_prefs.rs:898 app/src/ui/assistant_prefs.rs:902
 msgid "Models You Can Use"
 msgstr "使用できるモデル"
 
-#: app/src/ui/assistant_prefs.rs:1010
+#: app/src/ui/assistant_prefs.rs:1056
 msgid "This provider lists no models. Type a name in the field instead."
 msgstr ""
 "このプロバイダーはモデルを一覧表示しません。代わりに名前を入力してください。"
 
-#: app/src/ui/assistant_prefs.rs:1045
+#: app/src/ui/assistant_prefs.rs:1091
 msgid "alias"
 msgstr "エイリアス"
 
-#: app/src/ui/assistant_prefs.rs:1087
+#: app/src/ui/assistant_prefs.rs:1133
 msgid "Found on This Computer"
 msgstr "このコンピューターで検出"
 
-#: app/src/ui/assistant_prefs.rs:1091
+#: app/src/ui/assistant_prefs.rs:1137
 msgid "Looking for local servers, coding-agent tools, and API keys…"
 msgstr ""
 "ローカルサーバー、コーディングエージェントのツール、API キーを探しています…"
 
-#: app/src/ui/assistant_prefs.rs:1108
+#: app/src/ui/assistant_prefs.rs:1154
 msgid "Nothing found"
 msgstr "見つかりません"
 
-#: app/src/ui/assistant_prefs.rs:1110
+#: app/src/ui/assistant_prefs.rs:1156
 msgid ""
 "Start LM Studio's server or Ollama, install Claude Code, Grok, Copilot, or "
 "OpenCode, or set an API key variable such as OPENAI_API_KEY, then open "
@@ -6067,23 +6102,23 @@ msgstr ""
 "OpenCode をインストールする、または OPENAI_API_KEY などの API キー変数を設定"
 "してから、設定をもう一度開いてください。"
 
-#: app/src/ui/assistant_prefs.rs:1122
+#: app/src/ui/assistant_prefs.rs:1168
 msgid ""
 "Not signed in. Run {command} in a terminal, then open Preferences again."
 msgstr ""
 "サインインしていません。ターミナルで {command} を実行してから、設定をもう一度"
 "開いてください。"
 
-#: app/src/ui/assistant_prefs.rs:1129
+#: app/src/ui/assistant_prefs.rs:1175
 msgid "{model} and {count} more"
 msgid_plural "{model} and {count} more"
 msgstr[0] "{model} と他 {count} 件"
 
-#: app/src/ui/assistant_prefs.rs:1141
+#: app/src/ui/assistant_prefs.rs:1187
 msgid "Use"
 msgstr "使う"
 
-#: app/src/ui/assistant_prefs.rs:1146
+#: app/src/ui/assistant_prefs.rs:1192
 msgid "Use {provider}"
 msgstr "{provider} を使う"
 
@@ -6382,7 +6417,7 @@ msgstr "新規のみ"
 msgid "New and existing"
 msgstr "新規と既存"
 
-#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:658
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -6569,7 +6604,7 @@ msgstr "{file} を添付できませんでした: {reason}"
 msgid "Time zone"
 msgstr "タイムゾーン"
 
-#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:472
 #: app/src/ui/thread_list.rs:412 app/src/ui/thread_list.rs:418
 #: app/src/ui/thread_list.rs:1321
 msgid "More"
@@ -7107,7 +7142,7 @@ msgid "Removed {count} events from your calendar"
 msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "カレンダーから{count}件の予定を削除しました"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1516
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1522
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:141 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:562
@@ -7551,6 +7586,105 @@ msgstr "{base} {hint}"
 msgid "Accept This Certificate"
 msgstr "この証明書を承認"
 
+#: app/src/ui/composer/ai.rs:15
+msgid "Write a Message…"
+msgstr "メッセージを作成…"
+
+#: app/src/ui/composer/ai.rs:16
+msgid "Write a message based on these notes:"
+msgstr "次のメモに基づいてメッセージを作成してください:"
+
+#: app/src/ui/composer/ai.rs:20
+msgid "Improve Writing…"
+msgstr "文章を改善…"
+
+#: app/src/ui/composer/ai.rs:21
+msgid "Improve clarity and tone while keeping the meaning."
+msgstr "意味を保ちながら、明瞭さと語調を改善してください。"
+
+#: app/src/ui/composer/ai.rs:25
+msgid "Correct Spelling and Grammar…"
+msgstr "スペルと文法を修正…"
+
+#: app/src/ui/composer/ai.rs:26
+msgid "Correct spelling and grammar without changing the meaning."
+msgstr "意味を変えずにスペルと文法を修正してください。"
+
+#: app/src/ui/composer/ai.rs:30
+msgid "Translate…"
+msgstr "翻訳…"
+
+#: app/src/ui/composer/ai.rs:31
+msgid "Translate into the language chosen in AI preferences."
+msgstr "AI設定で選択した言語に翻訳してください。"
+
+#: app/src/ui/composer/ai.rs:35
+msgid "Suggest a Reply…"
+msgstr "返信を提案…"
+
+#: app/src/ui/composer/ai.rs:37
+msgid ""
+"Suggest a reply to the correspondence. Do not invent facts or commitments."
+msgstr ""
+"このやり取りへの返信を提案してください。事実や約束を作り出さないでください。"
+
+#: app/src/ui/composer/ai.rs:57 app/src/ui/composer/ai.rs:61
+#: app/src/ui/composer/ai.rs:82
+msgid "Write with AI"
+msgstr "AIで作成"
+
+#: app/src/ui/composer/ai.rs:98
+msgid ""
+"Review the suggestion before applying it. It replaces the selected text, or "
+"the body above the signature. Formatting in that part is replaced. Only "
+"Suggest a Reply can read the conversation and its attachments."
+msgstr ""
+"適用する前に提案を確認してください。選択したテキスト、または署名より上の本文"
+"が置き換えられます。その部分の書式も置き換えられます。「返信を提案」のみ、会"
+"話と添付ファイルを読み取ることができます。"
+
+#: app/src/ui/composer/ai.rs:113
+msgid "Writing Instructions"
+msgstr "文章作成の指示"
+
+#: app/src/ui/composer/ai.rs:121 app/src/ui/composer/ai.rs:128
+#: app/src/ui/composer/ai.rs:129
+msgid "Generate Suggestion"
+msgstr "提案を生成"
+
+#: app/src/ui/composer/ai.rs:124
+msgid "Apply to Draft"
+msgstr "下書きに適用"
+
+#: app/src/ui/composer/ai.rs:142
+msgid "Suggested Text"
+msgstr "提案されたテキスト"
+
+#: app/src/ui/composer/ai.rs:187 app/src/ui/composer/ai.rs:348
+msgid "The draft changed. Close this dialog and try again."
+msgstr ""
+"下書きが変更されました。このダイアログを閉じて、もう一度お試しください。"
+
+#: app/src/ui/composer/ai.rs:223
+msgid "Generating suggestion…"
+msgstr "提案を生成中…"
+
+#: app/src/ui/composer/ai.rs:282
+msgid "Review and edit the suggestion, then apply it to the draft."
+msgstr "提案を確認して編集し、下書きに適用してください。"
+
+#: app/src/ui/composer/ai.rs:286
+msgid "Could not generate a suggestion: {reason}"
+msgstr "提案を生成できませんでした: {reason}"
+
+#: app/src/ui/composer/ai.rs:290 app/src/ui/composer/ai.rs:345
+msgid "No suggestion was applied."
+msgstr "提案は適用されませんでした。"
+
+#: app/src/ui/composer/ai.rs:323
+msgid "The original conversation is no longer available."
+msgstr "元の会話は利用できなくなりました。"
+
 #: app/src/ui/composer/clipboard.rs:50
 msgid "Could not paste the image"
 msgstr "画像を貼り付けられませんでした"
@@ -7575,6 +7709,14 @@ msgstr ""
 msgid "Description"
 msgstr "説明"
 
+#: app/src/ui/composer/editor.rs:756
+msgid "The signature has changed. Select the text you want AI to edit."
+msgstr "署名が変更されました。AIで編集するテキストを選択してください。"
+
+#: app/src/ui/composer/editor.rs:767
+msgid "Select text without inline images to edit with AI."
+msgstr "AIで編集するには、インライン画像を含まないテキストを選択してください。"
+
 #: app/src/ui/composer/files.rs:24 app/src/ui/window/attachments.rs:472
 msgid "{file}, preview"
 msgstr "{file}、プレビュー"
@@ -7591,408 +7733,408 @@ msgstr "{file}を開けませんでした: {reason}"
 #. Attach Files moves here on a narrow window, where its button goes
 #. so Send keeps its word; the action is off, and the item hidden,
 #. while the button shows.
-#: app/src/ui/composer/mod.rs:154
+#: app/src/ui/composer/mod.rs:156
 msgid "Attach Files…"
 msgstr "ファイルを添付…"
 
-#: app/src/ui/composer/mod.rs:157 app/src/ui/templates.rs:23
+#: app/src/ui/composer/mod.rs:159 app/src/ui/templates.rs:23
 msgid "Templates"
 msgstr "テンプレート"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:160 app/src/ui/composer/mod.rs:1140
 msgid "Preview"
 msgstr "プレビュー"
 
-#: app/src/ui/composer/mod.rs:162
+#: app/src/ui/composer/mod.rs:164
 msgid "Sign"
 msgstr "署名"
 
-#: app/src/ui/composer/mod.rs:163
+#: app/src/ui/composer/mod.rs:165
 msgid "Encrypt"
 msgstr "暗号化"
 
-#: app/src/ui/composer/mod.rs:171
+#: app/src/ui/composer/mod.rs:173
 msgid "Request Read Receipt"
 msgstr "開封通知を要求"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2063
+#: app/src/ui/composer/mod.rs:437 app/src/ui/conversation.rs:2063
 msgid "Choose a Time…"
 msgstr "日時を選択…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2190
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:2196
 #: app/src/ui/sidebar.rs:1640 app/src/ui/sidebar.rs:2194
 msgid "Send Later"
 msgstr "予約送信"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1723
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:1729
 msgid "Send (Ctrl+Enter)"
 msgstr "送信（Ctrl+Enter）"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:454
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "ファイルを添付（Ctrl+Shift+A）"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:461
 msgid "Save as Template…"
 msgstr "テンプレートとして保存…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:478
 msgid "Add a recipient this computer can encrypt to."
 msgstr "このコンピューターで暗号化できる宛先を追加してください。"
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:523
 msgid "Recipients"
 msgstr "宛先"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:524
 msgid "Carbon copy"
 msgstr "カーボンコピー"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:525
 msgid "Blind carbon copy"
 msgstr "ブラインドカーボンコピー"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:544
 msgid "Cc/Bcc"
 msgstr "Cc/Bcc"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:545 app/src/ui/composer/mod.rs:1319
 msgid "Show Cc and Bcc"
 msgstr "Cc と Bcc を表示"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:559
 msgid "+suffix or .suffix"
 msgstr "+suffix または .suffix"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:562
 msgid "Address Suffix"
 msgstr "アドレスの接尾辞"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:574 app/src/ui/composer/mod.rs:579
 msgid "New Masked Address"
 msgstr "新しいマスクアドレス"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:596
 msgid "Masked"
 msgstr "マスク済み"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:624 app/src/ui/composer/mod.rs:625
 #: app/src/ui/rules.rs:463 app/src/ui/rules.rs:492
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "差出人"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:464
+#: app/src/ui/composer/mod.rs:630 app/src/ui/rules.rs:464
 msgid "To"
 msgstr "宛先"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:634
 msgid "Cc"
 msgstr "Cc"
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:636
 msgid "Bcc"
 msgstr "Bcc"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/templates.rs:193
+#: app/src/ui/composer/mod.rs:646 app/src/ui/templates.rs:193
 #: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "件名"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:685 app/src/ui/composer/mod.rs:689
 msgid "Show trimmed content"
 msgstr "省略した内容を表示"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:710
 msgid "Formatting"
 msgstr "書式"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1482
+#: app/src/ui/composer/mod.rs:729 app/src/ui/composer/mod.rs:1488
 msgid "Forwarded Message"
 msgstr "転送メッセージ"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1317
 msgid "Hide Cc and Bcc"
 msgstr "Cc と Bcc を隠す"
 
-#: app/src/ui/composer/mod.rs:1400
+#: app/src/ui/composer/mod.rs:1406
 msgid "Remove Quoted Text"
 msgstr "引用文を削除"
 
-#: app/src/ui/composer/mod.rs:1401
+#: app/src/ui/composer/mod.rs:1407
 msgid "Do Not Forward the Original"
 msgstr "元のメッセージを転送しない"
 
-#: app/src/ui/composer/mod.rs:1511
+#: app/src/ui/composer/mod.rs:1517
 msgid "Quoted text removed"
 msgstr "引用文を削除しました"
 
-#: app/src/ui/composer/mod.rs:1512
+#: app/src/ui/composer/mod.rs:1518
 msgid "Forwarded message removed"
 msgstr "転送メッセージを削除しました"
 
-#: app/src/ui/composer/mod.rs:1617
+#: app/src/ui/composer/mod.rs:1623
 msgid "Sending from {address}"
 msgstr "{address} から送信"
 
-#: app/src/ui/composer/mod.rs:1623
+#: app/src/ui/composer/mod.rs:1629
 msgid "Could not make a masked address: {reason}"
 msgstr "マスクアドレスを作成できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:1687
+#: app/src/ui/composer/mod.rs:1693
 msgid "Scheduled to send {when}"
 msgstr "{when} に送信予定"
 
-#: app/src/ui/composer/mod.rs:1711 app/src/ui/composer/mod.rs:2212
+#: app/src/ui/composer/mod.rs:1717 app/src/ui/composer/mod.rs:2218
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "差出人を選び、使用可能なアドレスの接尾辞を入力してください。"
 
-#: app/src/ui/composer/mod.rs:1886 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1892 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "送信をキャンセル"
 
-#: app/src/ui/composer/mod.rs:2085 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2091 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "送信中…"
 
-#: app/src/ui/composer/mod.rs:2137
+#: app/src/ui/composer/mod.rs:2143
 msgid "Attachment Missing?"
 msgstr "添付ファイルを忘れていませんか？"
 
-#: app/src/ui/composer/mod.rs:2139
+#: app/src/ui/composer/mod.rs:2145
 msgid "The message says “{sentence}” and carries no file."
 msgstr "本文に「{sentence}」とありますが、ファイルを添付していません。"
 
-#: app/src/ui/composer/mod.rs:2144
+#: app/src/ui/composer/mod.rs:2150
 msgid "Add Attachment"
 msgstr "添付ファイルを追加"
 
-#: app/src/ui/composer/mod.rs:2145
+#: app/src/ui/composer/mod.rs:2151
 msgid "Send Anyway"
 msgstr "そのまま送信"
 
-#: app/src/ui/composer/mod.rs:2167
+#: app/src/ui/composer/mod.rs:2173
 msgid "Send Without Encryption?"
 msgstr "暗号化せずに送信しますか？"
 
-#: app/src/ui/composer/mod.rs:2169
+#: app/src/ui/composer/mod.rs:2175
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "このメッセージは暗号化して送信する予定でしたが、暗号化できません。{reason}"
 
-#: app/src/ui/composer/mod.rs:2175
+#: app/src/ui/composer/mod.rs:2181
 msgid "Send Readable"
 msgstr "暗号化せず送信"
 
-#: app/src/ui/composer/mod.rs:2191
+#: app/src/ui/composer/mod.rs:2197
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail の起動中にこの時刻に送信します。トレイでの動作中も送信します。"
 
-#: app/src/ui/composer/mod.rs:2192
+#: app/src/ui/composer/mod.rs:2198
 msgid "Schedule"
 msgstr "予約"
 
-#: app/src/ui/composer/mod.rs:2296
+#: app/src/ui/composer/mod.rs:2302
 msgid "Draft saved, encrypted to your own key"
 msgstr "自分の鍵で暗号化して下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2298
+#: app/src/ui/composer/mod.rs:2304
 msgid "Draft saved"
 msgstr "下書きを保存しました"
 
-#: app/src/ui/composer/mod.rs:2392
+#: app/src/ui/composer/mod.rs:2398
 msgid "Save as Draft?"
 msgstr "下書きとして保存しますか？"
 
-#: app/src/ui/composer/mod.rs:2396 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2402 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "破棄"
 
-#: app/src/ui/composer/mod.rs:2398
+#: app/src/ui/composer/mod.rs:2404
 msgid "Save Draft"
 msgstr "下書きを保存"
 
-#: app/src/ui/composer/mod.rs:2440
+#: app/src/ui/composer/mod.rs:2446
 msgid "Attach Files"
 msgstr "ファイルを添付"
 
-#: app/src/ui/composer/mod.rs:2479
+#: app/src/ui/composer/mod.rs:2485
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2484
+#: app/src/ui/composer/mod.rs:2490
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} 個の添付ファイル"
 
-#: app/src/ui/composer/mod.rs:2525
+#: app/src/ui/composer/mod.rs:2531
 msgid "Open {file}"
 msgstr "{file}を開く"
 
-#: app/src/ui/composer/mod.rs:2578
+#: app/src/ui/composer/mod.rs:2584
 msgid "Bold (Ctrl+B)"
 msgstr "太字（Ctrl+B）"
 
-#: app/src/ui/composer/mod.rs:2579
+#: app/src/ui/composer/mod.rs:2585
 msgid "Italic (Ctrl+I)"
 msgstr "斜体（Ctrl+I）"
 
-#: app/src/ui/composer/mod.rs:2582
+#: app/src/ui/composer/mod.rs:2588
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "取り消し線（Ctrl+Shift+X）"
 
-#: app/src/ui/composer/mod.rs:2585
+#: app/src/ui/composer/mod.rs:2591
 msgid "Code (Ctrl+E)"
 msgstr "コード（Ctrl+E）"
 
-#: app/src/ui/composer/mod.rs:2622
+#: app/src/ui/composer/mod.rs:2628
 msgid "Link (Ctrl+K)"
 msgstr "リンク（Ctrl+K）"
 
-#: app/src/ui/composer/mod.rs:2632
+#: app/src/ui/composer/mod.rs:2638
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "箇条書き（Ctrl+Shift+8）"
 
-#: app/src/ui/composer/mod.rs:2637
+#: app/src/ui/composer/mod.rs:2643
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "番号付きリスト（Ctrl+Shift+7）"
 
-#: app/src/ui/composer/mod.rs:2642
+#: app/src/ui/composer/mod.rs:2648
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "引用（Ctrl+Shift+9）"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2668
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "画像を挿入（Ctrl+Shift+P）"
 
-#: app/src/ui/composer/mod.rs:2672
+#: app/src/ui/composer/mod.rs:2678
 msgid "Paragraph"
 msgstr "段落"
 
-#: app/src/ui/composer/mod.rs:2673
+#: app/src/ui/composer/mod.rs:2679
 msgid "Heading 1"
 msgstr "見出し 1"
 
-#: app/src/ui/composer/mod.rs:2674
+#: app/src/ui/composer/mod.rs:2680
 msgid "Heading 2"
 msgstr "見出し 2"
 
-#: app/src/ui/composer/mod.rs:2675
+#: app/src/ui/composer/mod.rs:2681
 msgid "Heading 3"
 msgstr "見出し 3"
 
-#: app/src/ui/composer/mod.rs:2676
+#: app/src/ui/composer/mod.rs:2682
 msgid "Code Block"
 msgstr "コードブロック"
 
-#: app/src/ui/composer/mod.rs:2690
+#: app/src/ui/composer/mod.rs:2696
 msgid "Turn Markdown into Formatting"
 msgstr "Markdown を書式に変換"
 
-#: app/src/ui/composer/mod.rs:2694
+#: app/src/ui/composer/mod.rs:2700
 msgid "Clear Formatting"
 msgstr "書式をクリア"
 
-#: app/src/ui/composer/mod.rs:2700
+#: app/src/ui/composer/mod.rs:2706
 msgid "Write in Markdown"
 msgstr "Markdown で作成"
 
-#: app/src/ui/composer/mod.rs:2707 app/src/ui/composer/mod.rs:2711
+#: app/src/ui/composer/mod.rs:2713 app/src/ui/composer/mod.rs:2717
 msgid "More Formatting"
 msgstr "その他の書式"
 
-#: app/src/ui/composer/mod.rs:2755
+#: app/src/ui/composer/mod.rs:2761
 msgid "Add a Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2761
+#: app/src/ui/composer/mod.rs:2767
 msgid "Text"
 msgstr "テキスト"
 
-#: app/src/ui/composer/mod.rs:2773
+#: app/src/ui/composer/mod.rs:2779
 msgid "Add Link"
 msgstr "リンクを追加"
 
-#: app/src/ui/composer/mod.rs:2809
+#: app/src/ui/composer/mod.rs:2815
 msgid "Markdown formatted"
 msgstr "Markdown の書式を適用しました"
 
-#: app/src/ui/composer/mod.rs:2928
+#: app/src/ui/composer/mod.rs:2934
 msgid "Pasted as rich text"
 msgstr "リッチテキストとして貼り付けました"
 
-#: app/src/ui/composer/mod.rs:2929
+#: app/src/ui/composer/mod.rs:2935
 msgid "Paste as Plain Text"
 msgstr "プレーンテキストとして貼り付け"
 
-#: app/src/ui/composer/mod.rs:2963
+#: app/src/ui/composer/mod.rs:2969
 msgid "Editing as Markdown"
 msgstr "Markdown として編集中"
 
-#: app/src/ui/composer/mod.rs:2999
+#: app/src/ui/composer/mod.rs:3005
 msgid "Images"
 msgstr "画像"
 
-#: app/src/ui/composer/mod.rs:3004
+#: app/src/ui/composer/mod.rs:3010
 msgid "Insert Image"
 msgstr "画像を挿入"
 
-#: app/src/ui/composer/mod.rs:3051
+#: app/src/ui/composer/mod.rs:3057
 msgid "Could not read the file: {reason}"
 msgstr "ファイルを読み取れませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3125
+#: app/src/ui/composer/mod.rs:3131
 msgid "No Templates Yet"
 msgstr "テンプレートはまだありません"
 
-#: app/src/ui/composer/mod.rs:3175
+#: app/src/ui/composer/mod.rs:3181
 msgid "Save as Template"
 msgstr "テンプレートとして保存"
 
-#: app/src/ui/composer/mod.rs:3177
+#: app/src/ui/composer/mod.rs:3183
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "{{first_name}} などのプレースホルダーは、使用するたびに置き換えます。"
 
-#: app/src/ui/composer/mod.rs:3205 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3211 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "テンプレート名を入力"
 
-#: app/src/ui/composer/mod.rs:3213
+#: app/src/ui/composer/mod.rs:3219
 msgid "Template saved"
 msgstr "テンプレートを保存しました"
 
-#: app/src/ui/composer/mod.rs:3216
+#: app/src/ui/composer/mod.rs:3222
 msgid "Template not saved: {reason}"
 msgstr "テンプレートを保存できませんでした: {reason}"
 
-#: app/src/ui/composer/mod.rs:3339
+#: app/src/ui/composer/mod.rs:3345
 msgid "This looks like Markdown"
 msgstr "Markdown 形式のようです"
 
-#: app/src/ui/composer/mod.rs:3345
+#: app/src/ui/composer/mod.rs:3351
 msgid "Format"
 msgstr "書式を適用"
 
-#: app/src/ui/composer/mod.rs:3346
+#: app/src/ui/composer/mod.rs:3352
 msgid "Turn the Markdown into rich text"
 msgstr "Markdown をリッチテキストに変換"
 
-#: app/src/ui/composer/mod.rs:3352 app/src/ui/composer/mod.rs:3356
+#: app/src/ui/composer/mod.rs:3358 app/src/ui/composer/mod.rs:3362
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: app/src/ui/composer/mod.rs:3439
+#: app/src/ui/composer/mod.rs:3445
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr "下書きはこのコンピューターに保存するため、後でここで続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:3443
+#: app/src/ui/composer/mod.rs:3449
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr "下書きは {provider} に保存するため、後でどの端末でも続きを書けます。"
 
-#: app/src/ui/composer/mod.rs:3447
+#: app/src/ui/composer/mod.rs:3453
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr "下書きはアカウントに保存するため、後でどの端末でも続きを書けます。"

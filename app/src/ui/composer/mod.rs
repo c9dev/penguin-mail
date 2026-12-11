@@ -7,6 +7,7 @@
 //! source, as it always did, and Format Markdown moves a body from one to
 //! the other.
 
+mod ai;
 mod body_view;
 mod clipboard;
 mod editor;
@@ -57,6 +58,7 @@ pub use crate::compose::Identity;
 /// address the accounts send as, the one each account last used, the
 /// dictionaries, and somewhere to report what the writer taught it.
 pub struct Writing {
+    pub ai: Rc<dyn Fn() -> crate::settings::AiSettings>,
     pub identities: Vec<Identity>,
     /// The expanded signature expected in the draft, for preserving manual edits.
     pub signature: String,
@@ -227,6 +229,7 @@ struct Asked {
 }
 
 pub struct Composer {
+    ai: Rc<dyn Fn() -> crate::settings::AiSettings>,
     core: Rc<Core>,
     window: adw::Window,
     toasts: adw::ToastOverlay,
@@ -408,6 +411,7 @@ impl Composer {
         on_send: impl Fn(Draft, Built, SendWhen) + 'static,
     ) -> Rc<Composer> {
         let Writing {
+            ai,
             identities,
             signature,
             last_used,
@@ -786,6 +790,7 @@ impl Composer {
         let mut draft = draft;
         let attachments = std::mem::take(&mut draft.attachments);
         let composer = Rc::new(Composer {
+            ai,
             core,
             window,
             toasts,
@@ -880,6 +885,7 @@ impl Composer {
         composer.update_title();
         composer.show_more(composer.more_button.is_active());
         composer.wire(&attach);
+        composer.wire_ai(&header);
         release_content_on_close(&composer.window);
         composer.wire_history();
         composer.wire_markdown();

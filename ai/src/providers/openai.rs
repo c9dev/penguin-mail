@@ -138,6 +138,7 @@ impl OpenAiChat {
             if reply.calls.is_empty() {
                 return Ok(reply.content);
             }
+            let mut files = Vec::new();
             for call in reply.calls {
                 let outcome = match parse_tool_input(&call.arguments) {
                     Ok(input) => run_tool(host, events, &call.id, &call.name, input).await,
@@ -148,6 +149,14 @@ impl OpenAiChat {
                     }
                 };
                 let content = match &outcome {
+                    ToolOutcome::File(file) => match file.openai() {
+                        Ok(block) => {
+                            files.push(json!({"type":"text", "text":file.summary()}));
+                            files.push(block);
+                            file.summary()
+                        }
+                        Err(error) => format!("Error: {error}"),
+                    },
                     ToolOutcome::Ok(_) => outcome_text(&outcome),
                     ToolOutcome::Err(message) => format!("Error: {message}"),
                 };
@@ -156,6 +165,9 @@ impl OpenAiChat {
                     "tool_call_id": call.id,
                     "content": content,
                 }));
+            }
+            if !files.is_empty() {
+                self.history.push(json!({"role":"user", "content":files}));
             }
         }
         Err(too_many_rounds(rounds))

@@ -66,7 +66,7 @@ is replaced only after the question says so.
 
 It reads an attachment as text when the file is plain text, a web page or
 a PDF. PDFs need `pdftotext`, which the `poppler-utils` package installs;
-other files, such as pictures, it can name but not read.
+other files, such as pictures, require the optional original-file access below.
 
 It lists the newsletters you have had in the last three months, with how
 many messages each sender wrote and how their list lets go, so "the Figma
@@ -80,6 +80,20 @@ type. A list you untick there is left alone. One page takes up to 45
 seconds, so twenty of them can take minutes. Each list comes back as
 done, sent but unconfirmed, failed, opened in your browser for you to
 finish, or declined.
+
+## Reading long conversations
+
+The assistant can page through `read_conversation` with `message_offset`, request
+headers alone, select a `message_id`, and continue message or attachment text
+with `offset`. Each page holds up to 20 messages, with 8,000 Unicode characters
+per body. Text, HTML and PDF attachments can be read in parts, up to 25 MB per
+file. Each result names the next offset or null when it ends. PDF extraction
+requires `pdftotext`; it does not perform OCR.
+
+The API chat history retains about 240,000 serialized bytes before removing
+older whole turns. This is a history budget, not the model's token limit. The
+current turn can exceed that budget. Provider limits and Model Requests per
+Answer still apply, so a long task may need follow-up questions.
 
 ## Summarize and Explain
 
@@ -99,6 +113,61 @@ Under Preferences > AI > Safety, Allow Tools in Summaries and Explanations
 lets new analysis chats use the ordinary assistant tools. This is off by
 default. Turning it on allows those chats to read other mail, take actions,
 and contact external services, subject to their usual approval rules.
+
+## Images and original files
+
+Preferences > AI > Safety has two switches, both off by default:
+
+- **Allow Image Attachments** lets the model request PNG, JPEG, GIF and WebP
+  attachments as images. It also works with a local OpenAI-compatible server
+  running a vision model with tool calling, such as Qwen-VL. A text-only model cannot read them.
+- **Allow Any Attachment** also allows other original files, including images.
+  While it is on, Allow Image Attachments stays on and cannot be switched off.
+  Ask to read the original when a PDF has a scan or diagrams. The model can use
+  `original: true` on the attachment-reading tool.
+
+Original files are limited to 5 MB each and 20 MB per answer and go to the selected provider only
+when requested. They are never executed. OpenAI Responses accepts supported
+Office documents and spreadsheets as file inputs. Anthropic and Chat Completions
+accept native images and PDF files; other documents return an error. CLI
+connections receive MCP image or embedded-resource blocks, and the CLI decides
+which formats it can interpret. A server or model can still reject a file.
+Local servers can accept images but reject original PDF inputs. Claude Code
+2.1.336 saves PDF resources as files that this assistant cannot open because
+its file-system tools are disabled. Use text extraction for PDFs on those connections.
+
+The switches control new attachment reads in summaries, follow-up questions,
+ordinary assistant chats and reply suggestions. Changing provider replaces old
+binary content with descriptions; the new model can request the attachment again.
+Text extraction still works without either switch, up to 25 MB per file.
+
+See the [OpenAI file-input formats](https://developers.openai.com/api/docs/guides/file-inputs)
+and [Anthropic tool-result formats](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls).
+
+## Writing in the composer
+
+The **Write with AI** button in a composer offers Write a Message, Improve
+Writing, Correct Spelling and Grammar, Translate, and, for replies, Suggest a
+Reply. Edit the instructions to specify a language, tone or the points to cover.
+Translate uses the Translation model; other writing actions use the Assistant model.
+The dialog shows where the words will go before you press Generate Suggestion.
+
+The suggestion appears in an editable preview. Apply to Draft replaces the
+selection, or the body above the recognized signature and unfolded history.
+The replacement is plain text; formatting in that part is replaced. Select text
+without inline images to edit a body that contains them. Undo restores the prior
+text and formatting. If the signature was changed or removed, select the words
+to edit explicitly. Recipients, subject, attached files and folded quoted history stay as they
+were. A changed or closed draft cannot receive a late suggestion. Stop or closing
+the dialog cancels the request, and nothing sends mail.
+
+Only Suggest a Reply lets the model read the original account's conversation and its
+allowed attachments through read-only tools. If that conversation is unavailable,
+the dialog reports the error. A reply with only a saved quote uses that quote.
+The other writing actions use only the held draft text and subject, even in a
+reply; they do not fetch or send the conversation, quote or attachments.
+Editing keeps the draft language unless the request asks to translate it.
+No mailbox actions, skills, MCP servers or web tools are available in the composer.
 
 ## Writing and drafts
 
@@ -659,3 +728,5 @@ Attach adds removable file chips to the question. The assistant receives their p
 Each question has You above it. What it did folds the turn's thoughts and tool calls into one row; open a tool to read its input, result and identifier. Show Details Expanded in Preferences opens the outer row. The six starting suggestions sit under This conversation and Your mail.
 
 Detach sits before the window controls and moves the same chat into its own window. The main window controls appear above the assistant while it is docked and open, and above the message or calendar when the assistant is closed or detached. Dock returns it to the mail window, preserving your question, file chips and pending approval. Closing the detached window docks the chat and hides it. Ctrl+J in the mail window presents a detached chat. Stop declines a pending approval and stops the turn.
+
+Original file bytes stay only while an answer is running. History keeps their descriptions; later questions can request the attachment again.

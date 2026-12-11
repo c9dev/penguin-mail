@@ -9,7 +9,7 @@
 
 use std::future::ready;
 
-use mailrs_ai::ToolSpec;
+use mailrs_ai::{ToolOutcome, ToolSpec};
 use mailrs_domain::smart::Field;
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{Category, FlagColor};
@@ -23,6 +23,9 @@ use mailrs_sync::Accounts;
 /// A handler that answers the call itself.
 type Handler<A> = for<'a> fn(&'a Tools<A>, &'a Value) -> Answer<'a, ToolResult>;
 
+type FileHandler<A> =
+    for<'a> fn(&'a Tools<A>, &'a Value) -> Answer<'a, Result<ToolOutcome, String>>;
+
 /// A handler that plans a change and leaves the asking to the table.
 type Planner<A> = for<'a> fn(&'a Tools<A>, &'a Value) -> Answer<'a, Result<Plan<'a>, String>>;
 
@@ -31,6 +34,7 @@ pub(super) enum Run<A: Accounts> {
     /// Straight away: a read, or a change Ctrl+Z undoes, or one the person
     /// sees and finishes, such as a draft in a composer.
     Now(Handler<A>),
+    File(FileHandler<A>),
     /// Plans the change first, asks the plan's question while Ask Before
     /// Acting is on, and makes the change only on Allow.
     AsksFirst(Planner<A>),
@@ -90,9 +94,10 @@ impl<A: Accounts> MailTool<A> {
     }
 
     /// Runs the call, asking first when the tool plans a change.
-    pub(super) async fn run(&self, tools: &Tools<A>, input: &Value) -> ToolResult {
+    pub(super) async fn run(&self, tools: &Tools<A>, input: &Value) -> Result<ToolOutcome, String> {
         match self.run {
-            Run::Now(handler) => handler(tools, input).await,
+            Run::Now(handler) => handler(tools, input).await.map(ToolOutcome::Ok),
+            Run::File(handler) => handler(tools, input).await,
             Run::AsksFirst(planner) => {
                 let plan = planner(tools, input).await?;
                 if let Some(question) = plan.question
@@ -101,7 +106,7 @@ impl<A: Accounts> MailTool<A> {
                 {
                     return Err("The user declined.".into());
                 }
-                plan.change.await
+                plan.change.await.map(ToolOutcome::Ok)
             }
         }
     }
@@ -304,11 +309,15 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "read_conversation",
             label: || gettext("Reading a conversation"),
-            description: "Reads every message in a conversation: senders, recipients, dates, text, attachment names, the person's own labels, whether it is unread, flagged or muted, which of Inbox, Sent, Drafts, Trash, Spam and Important it sits in, and its category, if it has one.",
+            description: "Reads up to 20 messages per page. Follow next_message_offset using message_offset. Use headers_only to list before reading, message_id to read one message, and offset to continue its text using next_offset (Unicode characters). Includes: senders, recipients, dates, text, attachment names, the person's own labels, whether it is unread, flagged or muted, which of Inbox, Sent, Drafts, Trash, Spam and Important it sits in, and its category, if it has one.",
             input: || {
                 json!({
                     "account": account("The conversation's account."),
-                    "thread_id": {"type": "string"}
+                    "thread_id": {"type": "string"},
+                    "message_id": {"type": "string"},
+                    "headers_only": {"type": "boolean"},
+                    "message_offset": {"type": "integer", "minimum": 0},
+                    "offset": {"type": "integer", "minimum": 0}
                 })
             },
             required: &["account", "thread_id"],
@@ -1021,16 +1030,18 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "read_attachment",
             label: || gettext("Reading an attachment"),
-            description: "Reads an attachment as text: plain text, HTML, and PDF files. Other files come back with a note saying they cannot be read.",
+            description: "Reads attachment text in pages. Images and original documents require permission in AI preferences and provider support, up to 5 MB per original file. Unsupported files return an error.",
             input: || {
                 json!({
                     "account": account("The account."),
                     "message_id": {"type": "string", "description": "The message_id read_conversation gave."},
-                    "attachment": {"type": "string", "description": "The file name, or its number in the message's list, starting at 1."}
+                    "attachment": {"type": "string", "description": "The file name, or its number in the message's list, starting at 1."},
+                    "original": {"type":"boolean", "description":"Send the original file instead of extracting text, for scans or diagrams. Requires Allow Any Attachment."},
+                    "offset": {"type": "integer", "minimum": 0, "description": "Continue reading at next_offset from the previous result, in Unicode characters."}
                 })
             },
             required: &["account", "message_id", "attachment"],
-            run: Run::Now(|t, input| Box::pin(t.read_attachment(input))),
+            run: Run::File(|t, input| Box::pin(t.read_attachment(input))),
         },
         MailTool {
             name: "find_contact",

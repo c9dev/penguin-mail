@@ -361,3 +361,14 @@ chooses no sender, sender text or a domain on accounts that support it;
 Include Subdomains controls child domains. Use Recipient from Message offers
 To and Cc addresses, and Use This Subject enables the editable Subject Contains
 field. Has an Attachment starts off. All selected conditions must match.
+
+## Writing with AI
+
+The composer's Write with AI menu opens a dialog with named Writing Instructions
+and Suggested Text fields, Generate Suggestion, Stop and Apply to Draft buttons.
+Suggestions remain editable before applying. Closing the dialog cancels work;
+applying returns focus to the body, where Undo restores the previous text and formatting. Empty previews and changed
+drafts report why Apply could not run.
+
+AI Safety preferences include named switches for Allow Image Attachments and
+Allow Any Attachment, with descriptions of where files go and supported formats.

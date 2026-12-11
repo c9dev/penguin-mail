@@ -727,6 +727,88 @@ impl Editor {
         }
     }
 
+    /// Holds the selection, or the writer's words above the signature and history.
+    pub fn hold_writing(&self, signature: &str) -> Result<Held, String> {
+        let buffer = &self.buffer;
+        let (start, end) = if let Some(bounds) = buffer.selection_bounds() {
+            bounds
+        } else {
+            let mut end = self
+                .history_start
+                .borrow()
+                .as_ref()
+                .map(|(mark, _)| buffer.iter_at_mark(mark))
+                .unwrap_or_else(|| buffer.end_iter());
+            if !signature.is_empty() {
+                let line = if self.format.get() == ComposeFormat::Rich {
+                    let anchors = self.anchors.borrow();
+                    let blocks = (0..buffer.line_count())
+                        .filter_map(|line| richbuffer::read_line(buffer, &anchors, line));
+                    crate::compose::rich_signature_change(blocks, signature, "")
+                        .map(|(first, _, _)| first)
+                } else {
+                    signature_change(&self.lines_to_quote(signature), signature, "")
+                        .map(|change| change.first)
+                };
+                let at = line
+                    .and_then(|line| buffer.iter_at_line(line as i32))
+                    .ok_or_else(|| {
+                        gettext("The signature has changed. Select the text you want AI to edit.")
+                    })?;
+                if at.offset() < end.offset() {
+                    end = at;
+                }
+            }
+            (buffer.start_iter(), end)
+        };
+        let text = buffer.slice(&start, &end, true).to_string();
+        if text.contains('\u{fffc}') {
+            return Err(gettext(
+                "Select text without inline images to edit with AI.",
+            ));
+        }
+        Ok(Held {
+            text,
+            start: buffer.create_mark(None, &start, true),
+            end: buffer.create_mark(None, &end, false),
+        })
+    }
+
+    pub fn writing_unchanged(&self, held: &Held) -> bool {
+        self.buffer
+            .slice(
+                &self.buffer.iter_at_mark(&held.start),
+                &self.buffer.iter_at_mark(&held.end),
+                true,
+            )
+            .as_str()
+            == held.text
+    }
+
+    /// Applies reviewed plain text in one undo step, only while the held text agrees.
+    pub fn apply_writing(&self, held: &Held, text: &str) -> bool {
+        let buffer = &self.buffer;
+        let mut start = buffer.iter_at_mark(&held.start);
+        let mut end = buffer.iter_at_mark(&held.end);
+        if !self.writing_unchanged(held) {
+            return false;
+        }
+        self.busy.set(true);
+        buffer.begin_user_action();
+        let empty_before_signature = start.offset() == 0 && end.offset() == 0 && !end.is_end();
+        let mut suffix: String = held.text.chars().rev().take_while(|c| *c == '\n').collect();
+        if empty_before_signature {
+            suffix = "\n\n".into();
+        }
+        buffer.delete(&mut start, &mut end);
+        let from = start.offset();
+        buffer.insert(&mut start, &format!("{}{suffix}", text.trim_end()));
+        buffer.remove_all_tags(&buffer.iter_at_offset(from), &start);
+        buffer.end_user_action();
+        self.busy.set(false);
+        true
+    }
+
     /// Starts a link on the selected words. In Markdown the marks go in
     /// around them at once and there is nothing to ask; in rich text the
     /// words are held for [`Editor::link`] while the writer gives the
@@ -750,6 +832,10 @@ impl Editor {
 
     /// Lets go of held words without linking them.
     pub fn drop_link(&self, held: Held) {
+        self.drop_link_owned(&held);
+    }
+
+    pub fn drop_link_owned(&self, held: &Held) {
         self.buffer.delete_mark(&held.start);
         self.buffer.delete_mark(&held.end);
     }
@@ -1669,7 +1755,68 @@ pub(super) mod checks {
     use crate::compose::restyle_signature;
     use mailrs_client::richtext::Span;
 
+    fn a_reviewed_suggestion_preserves_the_signature_and_can_be_undone() {
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            let view = gtk::TextView::new();
+            let editor = Editor::new(&view, format);
+            editor.fill(
+                &crate::compose::with_signature(
+                    "**Hello** [there](https://example.com)\n\n- First\n- Second",
+                    "Dana",
+                ),
+                None,
+                &[],
+            );
+            let original = editor.source();
+            let original_rich = editor.rich();
+            let held = editor.hold_writing("Dana").unwrap();
+            assert!(!held.text.contains("Dana"));
+            assert!(editor.apply_writing(&held, "Good morning"));
+            assert!(editor.source().contains("Dana"));
+            editor.buffer.undo();
+            assert_eq!(editor.source(), original);
+            if format == ComposeFormat::Rich {
+                assert_eq!(editor.rich(), original_rich);
+            }
+            editor.buffer.redo();
+            assert!(editor.source().contains("Good morning"));
+            editor.buffer.undo();
+            assert_eq!(editor.source(), original);
+            editor.drop_link(held);
+            let held = editor.hold_writing("Dana").unwrap();
+            editor.buffer.insert_at_cursor("Changed");
+            assert!(!editor.apply_writing(&held, "Too late"));
+            editor.drop_link(held);
+        }
+    }
+
+    fn a_changed_signature_requires_an_explicit_selection() {
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            let view = gtk::TextView::new();
+            let editor = Editor::new(&view, format);
+            for text in [
+                crate::compose::with_signature("Hello", "Dana, Support"),
+                "Hello".into(),
+            ] {
+                editor.fill(&text, None, &[]);
+                assert!(editor.hold_writing("Dana").is_err());
+                let buffer = view.buffer();
+                let original = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
+                buffer.select_range(&buffer.start_iter(), &buffer.iter_at_offset(5));
+                let held = editor.hold_writing("Dana").unwrap();
+                assert!(editor.apply_writing(&held, "Hi"));
+                assert_eq!(
+                    buffer.text(&buffer.start_iter(), &buffer.end_iter(), false),
+                    original.replacen("Hello", "Hi", 1)
+                );
+                editor.drop_link(held);
+            }
+        }
+    }
+
     pub fn run() {
+        a_changed_signature_requires_an_explicit_selection();
+        a_reviewed_suggestion_preserves_the_signature_and_can_be_undone();
         a_style_goes_on_the_selection_and_comes_off_again();
         a_style_chosen_at_the_cursor_goes_on_what_is_typed();
         lines_become_lists_and_headings();

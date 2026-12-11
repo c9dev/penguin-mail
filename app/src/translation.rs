@@ -957,7 +957,12 @@ pub struct Translation {
 /// Preferences uses.
 pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> {
     let config = assistant::model_for(ai, Feature::Translation)?;
-    let said = match &config {
+    let said = destination_of(&config);
+    Ok((config, said))
+}
+
+pub(crate) fn destination_of(config: &ProviderConfig) -> String {
+    match config {
         ProviderConfig::OpenAiCompatible {
             base_url, model, ..
         } => match host_of(base_url).filter(|host| !is_this_computer(host)) {
@@ -990,8 +995,7 @@ pub fn destination(ai: &AiSettings) -> Result<(ProviderConfig, String), String> 
             &gettext("The message goes to {host}, for {model} to read."),
             &[("host", provider.name()), ("model", model)],
         ),
-    };
-    Ok((config, said))
+    }
 }
 
 /// The host part of a server address, without the port.

@@ -470,6 +470,8 @@ pub struct AiSettings {
     pub max_rounds: usize,
     /// Allow tools in chats started by Summarize or Explain.
     pub analysis_tools: bool,
+    pub image_attachments: bool,
+    pub file_attachments: bool,
     /// Features other than the assistant that do not follow it. A feature
     /// missing here uses the assistant's model.
     pub uses: BTreeMap<Feature, Use>,
@@ -508,6 +510,8 @@ impl Default for AiSettings {
             confirm_actions: true,
             max_rounds: mailrs_ai::DEFAULT_ROUNDS,
             analysis_tools: false,
+            image_attachments: false,
+            file_attachments: false,
             uses: BTreeMap::new(),
             web_search: WebSearch::Claude,
             searxng_url: String::new(),
