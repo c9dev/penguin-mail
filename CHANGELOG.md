@@ -11,6 +11,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
 - Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
 ### New
