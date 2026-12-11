@@ -845,6 +845,13 @@ impl App {
         identities
     }
 
+    /// Every address one account sends as, to tell its own messages apart.
+    pub fn own_addresses(&self, account_id: AccountId) -> Vec<String> {
+        let account = self.account_email(account_id);
+        let senders = self.settings.borrow().senders(&account);
+        senders.into_iter().map(|s| s.email).collect()
+    }
+
     /// The addresses one account sends as, for picking a reply's sender.
     pub fn my_addresses(
         &self,
