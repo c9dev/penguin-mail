@@ -371,14 +371,26 @@ impl<'a> Tree<'a> {
         if forward_marker(words) {
             return Some(Kind::Header);
         }
-        let from = ["From:", "De:"].iter().any(|w| words.starts_with(w));
+        let from = ["From:", "De:", "De :", "Von:", "Da:", "Van:"]
+            .iter().any(|w| words.starts_with(w));
         // 1200 bytes can end inside a character, such as a receipt's
         // figure space, so the cut moves back to where that one starts.
         let head = &self.html[node.start
             ..self
                 .html
                 .floor_char_boundary(node.end.min(node.start + 1200))];
-        let sent = ["Sent:", "Enviado:", "Enviada:", "Date:", "Data:"]
+        let sent = [
+            "Sent:",
+            "Enviado:",
+            "Enviada:",
+            "Date:",
+            "Data:",
+            "Gesendet:",
+            "Envoyé:",
+            "Envoyé :",
+            "Inviato:",
+            "Verzonden:",
+        ]
             .iter()
             .any(|w| head.contains(w));
         (from && sent).then_some(Kind::Header)
@@ -631,6 +643,26 @@ mod tests {
         assert!(shown.contains("Approved."), "{shown}");
         assert!(hidden.starts_with("<div style=\"border:none"), "{hidden}");
         assert!(hidden.contains("Can you approve?"), "{hidden}");
+    }
+
+    #[test]
+    fn outlook_folds_its_header_lines_in_german_french_italian_and_dutch() {
+        for (from, sent) in [
+            ("Von:", "Gesendet:"),
+            ("De :", "Envoyé :"),
+            ("Da:", "Inviato:"),
+            ("Van:", "Verzonden:"),
+        ] {
+            let (shown, hidden) = fold(&format!(
+                "<div class=\"WordSection1\"><p class=\"MsoNormal\">Approved.</p>\
+                 <div style=\"border:none;border-top:solid #E1E1E1 1.0pt\">\
+                 <p class=\"MsoNormal\"><b>{from}</b> Ann Lee<br><b>{sent}</b> 25 September 2026 17:55<br>\
+                 <b>To:</b> Dana</p></div><p class=\"MsoNormal\">Can you approve?</p></div>"
+            ))
+            .unwrap_or_else(|| panic!("no fold for {from}"));
+            assert!(shown.contains("Approved."), "{from}: {shown}");
+            assert!(hidden.contains("Can you approve?"), "{from}: {hidden}");
+        }
     }
 
     #[test]

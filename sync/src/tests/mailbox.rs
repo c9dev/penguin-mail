@@ -108,6 +108,92 @@ async fn a_label_lists_only_its_own_mail() {
 }
 
 #[tokio::test]
+async fn a_cached_first_page_uses_the_folders_own_mail_without_searching() {
+    let h = seeded().await;
+    let searched = h.fake.with(|s| s.searched.len());
+    let lists = lists(&h);
+    let scope = scope(&h);
+    let view = view();
+
+    for mailbox in [
+        Mailbox::Label {
+            account_id: h.account_id,
+            label_id: "Label_1".into(),
+            name: "Label_1".into(),
+        },
+        Mailbox::Folder {
+            account_id: Some(h.account_id),
+            folder: Folder::Archive,
+        },
+    ] {
+        let page = lists.cached_page(&mailbox, &scope, &view).await.unwrap();
+        assert_eq!(ids(&page), ["t4"]);
+        assert!(!page.more);
+    }
+    assert_eq!(h.fake.with(|s| s.searched.len()), searched);
+}
+
+#[tokio::test]
+async fn a_cached_sent_page_shows_stored_sent_mail_in_one_account_and_unified() {
+    let h = harness().await;
+    let now = now_millis();
+    h.fake.seed(meta("s", "sent-1", now - 1000, &["SENT"]));
+    h.fake.seed(meta("i", "inbox-1", now - 2000, &["INBOX"]));
+    h.bootstrap_all().await;
+    let lists = lists(&h);
+
+    for mailbox in [
+        Mailbox::Standard {
+            account_id: h.account_id,
+            which: Standard::Sent,
+        },
+        Mailbox::Unified(Standard::Sent),
+    ] {
+        let page = lists.cached_page(&mailbox, &scope(&h), &view()).await.unwrap();
+        assert_eq!(ids(&page), ["sent-1"]);
+        assert!(!page.more);
+    }
+}
+
+#[tokio::test]
+async fn a_cached_archive_page_finds_unread_mail_behind_newer_read_messages() {
+    let h = harness().await;
+    let now = now_millis();
+    for n in 0..25 {
+        h.fake.seed(meta(
+            &format!("read-{n}"),
+            &format!("thread-{n}"),
+            now - n * 1000,
+            &["Label_1"],
+        ));
+    }
+    h.fake.seed(meta(
+        "unread",
+        "older-unread",
+        now - 30_000,
+        &["Label_1", "UNREAD"],
+    ));
+    h.bootstrap_all().await;
+    let archive = Mailbox::Folder {
+        account_id: Some(h.account_id),
+        folder: Folder::Archive,
+    };
+    let view = View {
+        filter: mailrs_domain::ListFilter {
+            unread: true,
+            ..Default::default()
+        },
+        ..view()
+    };
+
+    let page = lists(&h)
+        .cached_page(&archive, &scope(&h), &view)
+        .await
+        .unwrap();
+    assert_eq!(ids(&page), ["older-unread"]);
+}
+
+#[tokio::test]
 async fn gmail_sent_drafts_and_labels_page_through_mail_outside_the_sync_window() {
     for label in ["SENT", "DRAFT", "Label_1"] {
         let h = harness().await;

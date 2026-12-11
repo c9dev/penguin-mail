@@ -164,16 +164,15 @@ fn resolved_forms(root: &Path) -> Vec<PathBuf> {
 fn hidden(inside: &Path) -> bool {
     inside.components().any(|part| {
         let name = part.as_os_str().to_string_lossy();
-        if name.starts_with('.') {
-            return true;
-        }
+        let dotted = name.starts_with('.');
         #[cfg(windows)]
-        {
+        let windows_hidden = {
             let name = name.to_lowercase();
             name == "appdata" || name.starts_with("ntuser")
-        }
+        };
         #[cfg(not(windows))]
-        false
+        let windows_hidden = false;
+        dotted || windows_hidden
     })
 }
 
