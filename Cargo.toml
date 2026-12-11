@@ -78,7 +78,7 @@ icalendar = "0.17.17"
 keyring = "4.2.0"
 # SMTP submission. Only the protocol: this crate dials and runs TLS itself,
 # so lettre brings no TLS stack, and without `hostname` no host name.
-lettre = { version = "0.11.25", default-features = false, features = ["smtp-transport", "tokio1"] }
+lettre = { version = "0.11.26", default-features = false, features = ["smtp-transport", "tokio1"] }
 libc = "0.2.191"
 ksni = "0.3.6"
 mail-builder = "2.0.1"
