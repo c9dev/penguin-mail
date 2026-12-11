@@ -268,3 +268,4 @@ gmail/src/people.rs
 sync/src/services/google/mod.rs
 domain/src/contact.rs
 app/src/ui/composer/ai.rs
+app/src/ui/window/rule_from.rs

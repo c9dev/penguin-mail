@@ -54,6 +54,7 @@ pub use composing::Signature;
 #[cfg(windows)]
 pub(crate) use notifications::post_action_notice;
 mod updates;
+mod wake;
 
 type AppAction = Box<dyn Fn(&Rc<App>)>;
 
@@ -342,6 +343,7 @@ impl App {
                 app.refresh_calendars();
             }
         });
+        app.watch_for_wake(&monitor);
         app.load_accounts();
         app.start_scheduler();
         app.start_storage_checks();
@@ -841,6 +843,13 @@ impl App {
             }
         }
         identities
+    }
+
+    /// Every address one account sends as, to tell its own messages apart.
+    pub fn own_addresses(&self, account_id: AccountId) -> Vec<String> {
+        let account = self.account_email(account_id);
+        let senders = self.settings.borrow().senders(&account);
+        senders.into_iter().map(|s| s.email).collect()
     }
 
     /// The addresses one account sends as, for picking a reply's sender.

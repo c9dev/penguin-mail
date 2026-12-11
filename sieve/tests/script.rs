@@ -400,3 +400,42 @@ fn a_rule_that_is_off_is_kept_and_files_nothing() {
     );
     assert!(back.foreign.is_empty(), "{text}");
 }
+
+#[test]
+fn sender_domain_rules_use_domain_matching_and_survive_an_edit() {
+    for subdomains in [false, true] {
+        let filter = rule(
+            "domain",
+            FilterCriteria {
+                sender_domain: mailrs_domain::SenderDomain::parse("allegro.cz", subdomains),
+                subject: Some("order".into()),
+                ..Default::default()
+            },
+            FilterAction {
+                remove: vec![MailSet::Unseen],
+                ..Default::default()
+            },
+        );
+        let script = Script {
+            rules: vec![filter.clone()],
+            ..Default::default()
+        };
+        let text = write(&script, "me@example.com", &folder, &ext()).unwrap();
+        let expected = if subdomains {
+            r#"address :domain :matches "from" ["allegro.cz", "*.allegro.cz"]"#
+        } else {
+            r#"address :domain :is "from" "allegro.cz""#
+        };
+        assert!(text.contains(expected), "{text}");
+        assert!(text.contains(r#"header :contains "subject" "order""#));
+        assert_eq!(read(&text).rules, [filter]);
+        let mut invalid = script;
+        invalid.rules[0]
+            .criteria
+            .sender_domain
+            .as_mut()
+            .unwrap()
+            .domain = "*".into();
+        assert!(write(&invalid, "me@example.com", &folder, &ext()).is_err());
+    }
+}
