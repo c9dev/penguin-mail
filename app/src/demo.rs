@@ -240,6 +240,450 @@ const CLIENT_WORKSHOP_NOTES: &str = "Agenda:\n1. Where the pilot stands\n2. What
 
 fn samples() -> Vec<Sample> {
     vec![
+        // One mail for each kind of card the page can draw.
+        Sample {
+            account: 0,
+            thread: "t-train",
+            id: "train-1",
+            from: ("Rota Rail", "tickets@rotarail.example"),
+            subject: "Your train to Porto",
+            minutes_ago: 20,
+            labels: &["INBOX"],
+            text: "Your ticket R8K2XD is confirmed. Coach 5, seat 42.",
+            html: Some(
+                r#"<html><body><p>Your ticket is confirmed. Show it with a photo ID.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"R8K2XD","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/R8K2XD","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T08:30:00+00:00","arrivalTime":"{in:8}T11:35:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-train-change",
+            id: "train-2",
+            from: ("Rota Rail", "tickets@rotarail.example"),
+            subject: "Your train to Porto, with a change",
+            minutes_ago: 22,
+            labels: &["INBOX"],
+            text: "Your ticket K4M2TQ covers both trains.",
+            html: Some(
+                r#"<html><body><p>Your ticket covers both trains. Stay on the platform at Coimbra-B.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"IC 521","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Lisboa Oriente"},"arrivalStation":{"@type":"TrainStation","name":"Coimbra-B"},"departureTime":"{in:8}T09:05:00+00:00","arrivalTime":"{in:8}T10:50:00+00:00","departurePlatform":"4"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"5","seatNumber":"42"}}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"TrainReservation","reservationNumber":"K4M2TQ","underName":{"@type":"Person","name":"Dana Reyes"},"url":"https://rotarail.example/tickets/K4M2TQ","reservationFor":{"@type":"TrainTrip","trainNumber":"R 4310","provider":{"@type":"Organization","name":"Rota Rail"},"departureStation":{"@type":"TrainStation","name":"Coimbra-B"},"arrivalStation":{"@type":"TrainStation","name":"Porto Campanhã"},"departureTime":"{in:8}T11:04:00+00:00","arrivalTime":"{in:8}T12:15:00+00:00","departurePlatform":"5"},"reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"2","seatNumber":"17"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-car",
+            id: "car-1",
+            from: ("Vento Car Rental", "bookings@ventocar.example"),
+            subject: "Your rental car in Faro",
+            minutes_ago: 24,
+            labels: &["INBOX"],
+            text: "Your reservation VR-77310 is confirmed.",
+            html: Some(
+                r#"<html><body><p>Bring your licence and the card you paid with.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"RentalCarReservation","reservationNumber":"VR-77310","underName":{"@type":"Person","name":"Dana Reyes"},"modifyReservationUrl":"https://ventocar.example/r/VR-77310","provider":{"@type":"Organization","name":"Vento Car Rental"},"reservationFor":{"@type":"Car","name":"Compact, automatic"},"pickupLocation":{"@type":"Place","name":"Faro Airport, desk 3","address":"Faro Airport, desk 3"},"pickupTime":"{in:11}T10:00:00+00:00","dropoffLocation":{"@type":"Place","name":"Faro Airport, car park P2","address":"Faro Airport, car park P2"},"dropoffTime":"{in:14}T10:00:00+00:00"}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-ride",
+            id: "ride-1",
+            from: ("Kombi Ride", "rides@kombiride.example"),
+            subject: "Your ride tomorrow at 06:15",
+            minutes_ago: 26,
+            labels: &["INBOX"],
+            text: "Your ride KR-5530 is booked.",
+            html: Some(
+                r#"<html><body><p>Your driver will message you when he is outside.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"TaxiReservation","reservationNumber":"KR-5530","provider":{"@type":"Organization","name":"Kombi Ride"},"pickupLocation":{"@type":"Place","name":"Rua Augusta 118, Lisbon"},"dropoffLocation":{"@type":"Place","name":"Lisbon Airport, Terminal 1"},"pickupTime":"{in:1}T06:15:00+00:00"}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-table",
+            id: "table-1",
+            from: ("Taberna do Largo", "hello@tabernadolargo.example"),
+            subject: "Table for 4 on Saturday",
+            minutes_ago: 28,
+            labels: &["INBOX"],
+            text: "Your table TL-90417 is confirmed.",
+            html: Some(
+                r#"<html><body><p>We hold the table for 15 minutes after the time.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FoodEstablishmentReservation","reservationNumber":"TL-90417","partySize":4,"startTime":"{in:12}T20:30:00+00:00","modifyReservationUrl":"https://tabernadolargo.example/r/TL-90417","reservationFor":{"@type":"FoodEstablishment","name":"Taberna do Largo","address":{"@type":"PostalAddress","streetAddress":"Largo do Carmo 7","postalCode":"1200-092","addressLocality":"Lisboa"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-event",
+            id: "event-1",
+            from: ("Teatro das Marés", "tickets@teatrodasmares.example"),
+            subject: "Your tickets for Orquestra do Tejo",
+            minutes_ago: 30,
+            labels: &["INBOX"],
+            text: "Your order TM-30871 is confirmed.",
+            html: Some(
+                r#"<html><body><p>Your tickets are attached. Doors open at 19:30.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"EventReservation","reservationNumber":"TM-30871","numSeats":2,"ticketDownloadUrl":"https://teatrodasmares.example/t/TM-30871","reservedTicket":{"@type":"Ticket","ticketedSeat":{"@type":"Seat","seatSection":"Stalls","seatRow":"H","seatNumber":"12 and 13"}},"reservationFor":{"@type":"Event","name":"Orquestra do Tejo","startDate":"{in:19}T20:30:00+00:00","location":{"@type":"Place","name":"Teatro das Marés","address":"Rua do Teatro 3, Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-appointment",
+            id: "appointment-1",
+            from: ("Clínica Aurora", "desk@clinicaaurora.example"),
+            subject: "Your appointment on 2 December",
+            minutes_ago: 32,
+            labels: &["INBOX"],
+            text: "Your appointment CA-2208 is confirmed.",
+            html: Some(
+                r#"<html><body><p>Please arrive ten minutes early to fill in the form.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Reservation","reservationNumber":"CA-2208","startTime":"{in:2}T15:40:00+00:00","provider":{"@type":"Organization","name":"Clínica Aurora"},"modifyReservationUrl":"https://clinicaaurora.example/a/CA-2208","reservationFor":{"@type":"Service","name":"Dental check-up","location":{"@type":"Place","name":"Clínica Aurora","address":"Avenida da Boavista 48, 4100-114 Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-bill",
+            id: "bill-1",
+            from: ("Lume Energia", "billing@lumeenergia.example"),
+            subject: "Your November invoice",
+            minutes_ago: 34,
+            labels: &["INBOX"],
+            text: "Your invoice for November is ready.",
+            html: Some(
+                r#"<html><body><p>Your invoice for November is ready. Pay by bank transfer or card.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-11-0418","name":"Invoice November","totalPaymentDue":{"@type":"PriceSpecification","price":"64.20","priceCurrency":"EUR"},"paymentDueDate":"{in:4}","paymentStatus":"http://schema.org/PaymentDue","url":"https://lumeenergia.example/pay/2026-11-0418","paymentUrl":"https://lumeenergia.example/pay/2026-11-0418"}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-bill-paid",
+            id: "bill-2",
+            from: ("Lume Energia", "billing@lumeenergia.example"),
+            subject: "Your October invoice",
+            minutes_ago: 36,
+            labels: &["INBOX"],
+            text: "Thank you. We received your payment.",
+            html: Some(
+                r#"<html><body><p>Thank you. We received your payment.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Lume Energia"},"referenceNumber":"2026-10-0391","name":"Invoice October","totalPaymentDue":{"@type":"PriceSpecification","price":"58.10","priceCurrency":"EUR"},"paymentDueDate":"{in:-6}","paymentStatus":"http://schema.org/PaymentComplete","url":"https://lumeenergia.example/i/2026-10-0391","paymentUrl":"https://lumeenergia.example/i/2026-10-0391"}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-sub",
+            id: "sub-1",
+            from: ("Dobra Music", "billing@dobramusic.example"),
+            subject: "Your plan renews on 9 December",
+            minutes_ago: 38,
+            labels: &["INBOX"],
+            text: "Your Family plan renews soon.",
+            html: Some(
+                r#"<html><body><p>Your Family plan renews on the date below.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Dobra Music"},"referenceNumber":"DM-5521","name":"Subscription renewal Family plan","totalPaymentDue":{"@type":"PriceSpecification","price":"17.99","priceCurrency":"EUR"},"paymentDueDate":"{in:9}","paymentStatus":"http://schema.org/PaymentDue","url":"https://dobramusic.example/account","paymentUrl":"https://dobramusic.example/account"}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-trial",
+            id: "sub-2",
+            from: ("Fitoro Studio", "hello@fitorostudio.example"),
+            subject: "Your free trial ends soon",
+            minutes_ago: 40,
+            labels: &["INBOX"],
+            text: "After the trial, Fitoro Studio costs 9.99 a month.",
+            html: Some(
+                r#"<html><body><p>After the trial, Fitoro Studio costs 9.99 a month.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Invoice","provider":{"@type":"Organization","name":"Fitoro Studio"},"referenceNumber":"FS-9021","name":"Free trial subscription","totalPaymentDue":{"@type":"PriceSpecification","price":"9.99","priceCurrency":"EUR"},"paymentDueDate":"{in:2}","paymentStatus":"http://schema.org/PaymentDue","url":"https://fitorostudio.example/account","paymentUrl":"https://fitorostudio.example/account"}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-code",
+            id: "code-1",
+            from: ("Alder Bank", "security@alder-bank.example"),
+            subject: "Your sign-in code",
+            minutes_ago: 2,
+            labels: &["INBOX"],
+            text: "Your verification code is 482913.\n\nIt expires in 10 minutes. Never share it. Alder Bank will not ask for it.",
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-code-old",
+            id: "code-2",
+            from: ("Alder Bank", "security@alder-bank.example"),
+            subject: "Your sign-in code",
+            minutes_ago: 45,
+            labels: &["INBOX"],
+            text: "Your verification code is 731508.\n\nIt expires in 10 minutes. Never share it.",
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-alert",
+            id: "alert-1",
+            from: ("Vireo Cloud", "security@vireo-cloud.example"),
+            subject: "New sign-in to your Vireo account",
+            minutes_ago: 44,
+            labels: &["INBOX"],
+            text: "We saw a sign-in from a device we do not know.\nDevice: Firefox on Windows 11\nLocation: Madrid, Spain\nTime: Today, 13:52",
+            html: Some(
+                r#"<html><body><p>We saw a sign-in from a device we do not know.</p><p>Device: Firefox on Windows 11<br>Location: Madrid, Spain<br>Time: Today, 13:52</p><p><a href="https://vireo-cloud.example/security">Secure your account</a></p></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-confirm",
+            id: "link-1",
+            from: ("Vireo Cloud", "hello@vireo-cloud.example"),
+            subject: "Confirm your email address",
+            minutes_ago: 46,
+            labels: &["INBOX"],
+            text: "Confirm your address to finish creating your account. This link expires in 24 hours.",
+            html: Some(
+                r#"<html><body><p>Confirm your address to finish creating your account. This link expires in 24 hours.</p><p><a href="https://vireo-cloud.example/confirm?t=Zx81">Confirm address</a></p></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-reset",
+            id: "link-2",
+            from: ("Linden Notes", "help@linden-notes.example"),
+            subject: "Reset your password",
+            minutes_ago: 48,
+            labels: &["INBOX"],
+            text: "Someone asked to reset the password for your account. This link expires in 1 hour.",
+            html: Some(
+                r#"<html><body><p>Someone asked to reset the password for your account. This link expires in 1 hour.</p><p><a href="https://linden-notes.example/reset?t=Qp12">Reset password</a></p></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-deadline",
+            id: "deadline-1",
+            from: ("Harbour District Court", "registry@harbour-court.example"),
+            subject: "Final notice: written reply needed",
+            minutes_ago: 50,
+            labels: &["INBOX"],
+            text: "Dear Ms. Reyes, send your written reply to the court office by {in:11}. Case 2026/04418. Late replies are not accepted.",
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-cancelled",
+            id: "stay-2",
+            from: ("Hotel Aurora Porto", "reservas@hotelaurora.example"),
+            subject: "Your booking was cancelled",
+            minutes_ago: 52,
+            labels: &["INBOX"],
+            text: "Your booking was cancelled.",
+            html: Some(
+                r#"<html><body><p>Your booking was cancelled. The nights are free again.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"HA-3317","reservationStatus":"http://schema.org/ReservationCancelled","checkinTime":"{in:20}T15:00:00","checkoutTime":"{in:23}T11:00:00","reservationFor":{"@type":"LodgingBusiness","name":"Hotel Aurora Porto","address":{"@type":"PostalAddress","streetAddress":"Rua de Santa Catarina 40","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        // Mail with schema.org markup: the list marks each with its kind and
+        // heads its preview with the facts.
+        Sample {
+            account: 0,
+            thread: "t-stay",
+            id: "stay-1",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking is confirmed",
+            minutes_ago: 18,
+            labels: &["INBOX", "UNREAD"],
+            text: "Olá Dana, we look forward to welcoming you. Your reference is K7QX2M.",
+            html: Some(
+                r#"<html><body><p>Olá Dana, we look forward to welcoming you.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"K7QX2M","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"modifyReservationUrl":"https://casadomiradouro.example/booking/K7QX2M","reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight",
+            id: "flight-1",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your trip to London",
+            minutes_ago: 16,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your booking K7QX2M is confirmed. Check in opens 24 hours before departure.",
+            html: Some(
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservedTicket":{"@type":"Ticket","ticketToken":"qrCode:M1REYES/DANA KQ7M2X LISLHRLU 1352 345Y023A0001 100"},"modifyReservationUrl":"https://lusaair.example/manage/KQ7M2X","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"12"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        // A booking with no markup: the demo's reader, which answers
+        // without a model, fills in its card.
+        Sample {
+            account: 0,
+            thread: "t-assistant",
+            id: "assistant-1",
+            from: ("easyJet", "bookings@easyjet.example"),
+            subject: "Booking confirmation U2 7613",
+            minutes_ago: 14,
+            labels: &["INBOX"],
+            text: "Hi Dana,\n\nThanks for booking with easyJet. Your flight details are below.\n\nBooking reference: K4M9TQX\nFlight U2 7613 from Lisbon (LIS) at 06:10 to Amsterdam (AMS) at 10:05, on {in:12}.\nPassenger: Dana Reyes\nBags: 1 cabin bag\n\nRemember: bag drop closes 40 minutes before departure.\n\nManage your booking: https://easyjet.example/manage/K4M9TQX",
+            html: Some(
+                r#"<html><body><p>Hi Dana,</p><p>Thanks for booking with easyJet. Your flight details are below.</p><p>Booking reference: K4M9TQX<br>Flight U2 7613 from Lisbon (LIS) at 06:10 to Amsterdam (AMS) at 10:05, on {in:12}.<br>Passenger: Dana Reyes<br>Bags: 1 cabin bag</p><p>Remember: bag drop closes 40 minutes before departure.</p><p><a href="https://easyjet.example/manage/K4M9TQX">Manage your booking</a></p></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-order",
+            id: "order-0",
+            from: ("Pinecone", "orders@pinecone.example"),
+            subject: "Your order is confirmed",
+            minutes_ago: 3 * DAY,
+            labels: &["INBOX"],
+            text: "Thank you for your order #4821.",
+            html: Some(
+                r#"<html><body><p>Thank you for your order. We are wrapping it now.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderDate":"{in:-3}T10:15:00+00:00","orderStatus":"http://schema.org/OrderProcessing","url":"https://pinecone.example/orders/4821","seller":{"@type":"Organization","name":"Pinecone"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Stoneware mug, sage"},"price":"36.00","priceCurrency":"EUR","eligibleQuantity":{"@type":"QuantitativeValue","value":2}},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Linen tea towel"},"price":"14.50","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Beeswax candle, tall"},"price":"12.90","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Wool coaster set"},"price":"13.00","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Seed packet, wildflower"},"price":"10.00","priceCurrency":"EUR"}]}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-order",
+            id: "order-2",
+            from: ("Pinecone", "orders@pinecone.example"),
+            subject: "Your order has shipped",
+            minutes_ago: 2 * DAY,
+            labels: &["INBOX"],
+            text: "Your order #4821 has shipped with CTT Expresso.",
+            html: Some(
+                r#"<html><body><p>Your order has shipped.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderDate":"{in:-3}T10:15:00+00:00","orderStatus":"http://schema.org/OrderInTransit","url":"https://pinecone.example/orders/4821","seller":{"@type":"Organization","name":"Pinecone"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Stoneware mug, sage"},"price":"36.00","priceCurrency":"EUR","eligibleQuantity":{"@type":"QuantitativeValue","value":2}},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Linen tea towel"},"price":"14.50","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Beeswax candle, tall"},"price":"12.90","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Wool coaster set"},"price":"13.00","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Seed packet, wildflower"},"price":"10.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"EA 318 204 776 PT","trackingUrl":"https://ctt.example/track/EA318204776PT","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"{in:0}T18:00:00+00:00","deliveryStatus":"http://schema.org/InTransit"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-order",
+            id: "order-1",
+            from: ("Pinecone", "orders@pinecone.example"),
+            subject: "Your order is on its way",
+            minutes_ago: 14,
+            labels: &["INBOX"],
+            text: "Good news: your order #4821 left our workshop this morning.",
+            html: Some(
+                r#"<html><body><p>Good news: your order left our workshop.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"Order","orderNumber":"4821","orderDate":"{in:-3}T10:15:00+00:00","orderStatus":"http://schema.org/OrderInTransit","url":"https://pinecone.example/orders/4821","seller":{"@type":"Organization","name":"Pinecone"},"price":"86.40","priceCurrency":"EUR","acceptedOffer":[{"@type":"Offer","itemOffered":{"@type":"Product","name":"Stoneware mug, sage"},"price":"36.00","priceCurrency":"EUR","eligibleQuantity":{"@type":"QuantitativeValue","value":2}},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Linen tea towel"},"price":"14.50","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Beeswax candle, tall"},"price":"12.90","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Wool coaster set"},"price":"13.00","priceCurrency":"EUR"},{"@type":"Offer","itemOffered":{"@type":"Product","name":"Seed packet, wildflower"},"price":"10.00","priceCurrency":"EUR"}],"orderDelivery":{"@type":"ParcelDelivery","trackingNumber":"EA 318 204 776 PT","trackingUrl":"https://ctt.example/track/EA318204776PT","provider":{"@type":"Organization","name":"CTT Expresso"},"expectedArrivalUntil":"{in:0}T18:00:00+00:00","deliveryStatus":"http://schema.org/OutForDelivery"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight",
+            id: "flight-2",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Gate change for LU1352",
+            minutes_ago: 6,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your gate for LU1352 is now 14.",
+            html: Some(
+                r#"<html><body><p>Your gate is now 14.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"KQ7M2X","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/KQ7M2X","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-change",
+            id: "stay-3",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking is confirmed",
+            minutes_ago: 17,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your reference is R4D8LT.",
+            html: Some(
+                r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-11T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-stay-change",
+            id: "stay-4",
+            from: ("Casa do Miradouro", "reservas@casadomiradouro.example"),
+            subject: "Your booking has changed",
+            minutes_ago: 7,
+            labels: &["INBOX", "UNREAD"],
+            text: "Your reference is R4D8LT.",
+            html: Some(
+                r#"<html><body><p>Your reference is R4D8LT.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"LodgingReservation","reservationNumber":"R4D8LT","reservationStatus":"http://schema.org/ReservationConfirmed","underName":{"@type":"Person","name":"Dana Reyes"},"checkinTime":"2026-12-12T15:00:00","checkoutTime":"2026-12-14T11:00:00","numAdults":2,"reservationFor":{"@type":"LodgingBusiness","name":"Casa do Miradouro","address":{"@type":"PostalAddress","streetAddress":"Rua das Flores 12","addressLocality":"Porto"}}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-cancelled",
+            id: "flight-5",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your flight was cancelled",
+            minutes_ago: 25,
+            labels: &["INBOX"],
+            text: "Your booking MN4P7R.",
+            html: Some(
+                r#"<html><body><p>Your booking MN4P7R.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"MN4P7R","reservationStatus":"http://schema.org/ReservationCancelled","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/MN4P7R","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:12}T07:05:00+00:00","arrivalTime":"{in:12}T09:45:00+00:00","departureTerminal":"1"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-return",
+            id: "flight-3",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your trip to London and back",
+            minutes_ago: 5 * HOUR,
+            labels: &["INBOX"],
+            text: "Your booking RT4Q9N is confirmed: out on Thursday, back on Sunday.",
+            html: Some(
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"12"}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"19C","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1363","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LHR"},"arrivalAirport":{"@type":"Airport","iataCode":"LIS"},"departureTime":"{in:13}T20:35:00+00:00","arrivalTime":"{in:13}T23:20:00+00:00","departureTerminal":"2","departureGate":"5"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-return",
+            id: "flight-6",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Changes to your trip RT4Q9N",
+            minutes_ago: 4 * HOUR,
+            labels: &["INBOX"],
+            text: "Your trip RT4Q9N has changed: the outbound gate is now 14 and the return flight leaves later.",
+            html: Some(
+                r#"<html><body><p>Your trip has changed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"23A","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1352","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"LHR"},"departureTime":"{in:10}T07:05:00+00:00","arrivalTime":"{in:10}T09:45:00+00:00","departureTerminal":"1","departureGate":"14"}}</script><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"RT4Q9N","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/RT4Q9N","airplaneSeat":"19C","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1363","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LHR"},"arrivalAirport":{"@type":"Airport","iataCode":"LIS"},"departureTime":"{in:13}T21:00:00+00:00","arrivalTime":"{in:13}T23:45:00+00:00","departureTerminal":"2","departureGate":"5"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-ontime",
+            id: "flight-7",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your flight to Amsterdam",
+            minutes_ago: 3 * HOUR,
+            labels: &["INBOX"],
+            text: "Your booking OT5R8K is confirmed.",
+            html: Some(
+                r#"<html><body><p>Your booking is confirmed.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"OT5R8K","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/OT5R8K","airplaneSeat":"12F","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1346","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"AMS"},"departureTime":"{in:11}T09:30:00+00:00","arrivalTime":"{in:11}T13:20:00+00:00","departureTerminal":"1","departureGate":"8"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
+        Sample {
+            account: 0,
+            thread: "t-flight-ontime",
+            id: "flight-8",
+            from: ("Lusa Air", "trips@lusaair.example"),
+            subject: "Your trip to Amsterdam: LU1346 is on time",
+            minutes_ago: 2 * HOUR,
+            labels: &["INBOX"],
+            text: "LU1346 is on time. Check-in is open.",
+            html: Some(
+                r#"<html><body><p>Your flight is on time.</p><script type="application/ld+json">{"@context":"http://schema.org","@type":"FlightReservation","reservationNumber":"OT5R8K","underName":{"@type":"Person","name":"Dana Reyes"},"checkinUrl":"https://lusaair.example/checkin/OT5R8K","airplaneSeat":"12F","airplaneSeatClass":"Economy","reservationFor":{"@type":"Flight","flightNumber":"1346","airline":{"@type":"Airline","name":"Lusa Air","iataCode":"LU"},"departureAirport":{"@type":"Airport","iataCode":"LIS"},"arrivalAirport":{"@type":"Airport","iataCode":"AMS"},"departureTime":"{in:11}T09:30:00+00:00","arrivalTime":"{in:11}T13:20:00+00:00","departureTerminal":"1","departureGate":"8"}}</script></body></html>"#,
+            ),
+            ..PLAIN
+        },
         Sample {
             account: 1,
             thread: "t-roadmap",
@@ -313,7 +757,7 @@ fn samples() -> Vec<Sample> {
             from: ("Mara Okafor", "mara.okafor@example.org"),
             to: &[ME],
             subject: "Re: Saturday hike?",
-            minutes_ago: 12,
+            minutes_ago: 1,
             labels: &["INBOX", "UNREAD"],
             text: "Theo's in. Meet at mine at 7:45 and we'll drive up together. Bring layers, it'll be cold at the top.",
             ..PLAIN
@@ -618,7 +1062,7 @@ fn samples() -> Vec<Sample> {
             // A notification in GitHub's shape: its font and line height
             // sit on <body>, and the annotation count beside its icon is
             // a table cell inside a link.
-            html: Some(include_str!("demo/github-ci.html")),
+            html: Some(include_str!("../../client/tests/fixtures/github-ci.html")),
             ..PLAIN
         },
         Sample {
@@ -950,7 +1394,48 @@ pub async fn seed(db: &Db, now: EpochMillis) -> std::result::Result<DemoMail, Sy
             .await?;
     }
 
+    mark_some_messages(db).await?;
     Ok(DemoMail(mail))
+}
+
+/// Gives some sample messages a wrapper and some header checks, so the list
+/// shows each security mark when Show Security Marks is on. The sample
+/// bodies carry no `Received` lines or real wrapper of their own.
+async fn mark_some_messages(db: &Db) -> std::result::Result<(), SyncError> {
+    use mailrs_domain::security::{Dkim, Security};
+    let pass = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Aligned),
+        spf: Some(true),
+        dmarc: Some(true),
+    };
+    let some = Security {
+        tls: Some(true),
+        dkim: Some(Dkim::Other),
+        spf: Some(true),
+        dmarc: None,
+    };
+    let failed = Security {
+        spf: Some(false),
+        dmarc: Some(false),
+        ..some
+    };
+    let (pass, some, failed) = (pass.to_bits(), some.to_bits(), failed.to_bits());
+    db.write(move |c| {
+        c.execute(
+            "WITH ranked AS (SELECT account_id, id, ROW_NUMBER() OVER (ORDER BY date DESC) AS n \
+                             FROM messages) \
+             UPDATE messages SET \
+                 security = CASE ranked.n % 4 WHEN 1 THEN ?1 WHEN 2 THEN ?2 WHEN 3 THEN ?3 END, \
+                 protection = CASE ranked.n % 4 WHEN 1 THEN 'smime-signed' WHEN 3 THEN 'encrypted' \
+                              ELSE messages.protection END \
+             FROM ranked WHERE ranked.account_id = messages.account_id AND ranked.id = messages.id",
+            rusqlite::params![pass, some, failed],
+        )?;
+        Ok(())
+    })
+    .await?;
+    Ok(())
 }
 
 /// The accounts `seed` builds, so a `CalendarCopy` can read their
@@ -1195,7 +1680,7 @@ fn week_monday(now: EpochMillis) -> chrono::DateTime<chrono::Local> {
         .with_timezone(&chrono::Local);
     let start = mailrs_domain::calendar::week::week_start(
         mailrs_domain::calendar::week::WeekStart::Automatic,
-        crate::locale_time::first_weekday(),
+        mailrs_client::locale_time::first_weekday(),
     );
     demo_monday(from.date_naive(), start)
         .and_hms_opt(0, 0, 0)
@@ -1742,6 +2227,74 @@ fn account1_events(now: EpochMillis) -> Vec<CalendarEvent> {
         ],
         ..CalendarEvent::default()
     });
+
+    // One event in each state a guest can see, on the coming Saturday:
+    // accepted, Maybe, declined, not answered and canceled.
+    for (hour, id, title, answer, status) in [
+        (
+            12,
+            "state-accepted",
+            "Roadmap sync",
+            Some(Answer::Yes),
+            CalendarStatus::Confirmed,
+        ),
+        (
+            13,
+            "state-maybe",
+            "Customer call",
+            Some(Answer::Maybe),
+            CalendarStatus::Confirmed,
+        ),
+        (
+            14,
+            "state-declined",
+            "Vendor demo",
+            Some(Answer::No),
+            CalendarStatus::Confirmed,
+        ),
+        (
+            15,
+            "state-unanswered",
+            "Planning lunch",
+            None,
+            CalendarStatus::Confirmed,
+        ),
+        (
+            16,
+            "state-canceled",
+            "Budget review",
+            Some(Answer::Yes),
+            CalendarStatus::Cancelled,
+        ),
+    ] {
+        events.push(CalendarEvent {
+            my_answer: answer,
+            status,
+            organizer: Some("priya@fernwood.example".into()),
+            guests: vec![
+                CalendarGuest {
+                    email: ACCOUNTS[1].email.into(),
+                    me: true,
+                    answer,
+                    ..CalendarGuest::default()
+                },
+                CalendarGuest {
+                    email: "priya@fernwood.example".into(),
+                    name: Some("Priya Raman".into()),
+                    answer: Some(Answer::Yes),
+                    organizer: true,
+                    me: false,
+                },
+            ],
+            ..timed_event(
+                "primary",
+                id,
+                title,
+                weekday_at(now, chrono::Weekday::Sat, hour).timestamp_millis(),
+                weekday_at(now, chrono::Weekday::Sat, hour + 1).timestamp_millis(),
+            )
+        });
+    }
 
     events
 }
@@ -2359,12 +2912,17 @@ struct SampleContact {
     email: &'static str,
     organization: &'static str,
     phone: Option<&'static str>,
+    /// A second address.
+    other_email: Option<&'static str>,
+    /// Whether the card also holds a group, birthday, notes, a website,
+    /// a date and a custom field, so every part of the person pane shows.
+    rich: bool,
     /// The colour their drawn portrait uses. `None` leaves them with
     /// initials, as a contact with no photo has.
     photo: Option<(u8, u8, u8)>,
 }
 
-const CONTACTS: [SampleContact; 4] = [
+const CONTACTS: [SampleContact; 9] = [
     SampleContact {
         account: 0,
         resource: "people/c1",
@@ -2372,6 +2930,8 @@ const CONTACTS: [SampleContact; 4] = [
         email: "mara.okafor@example.org",
         organization: "Ridgeline Trails",
         phone: Some("+1 555 0100"),
+        other_email: None,
+        rich: true,
         photo: Some((0x2d, 0x6a, 0x4f)),
     },
     SampleContact {
@@ -2381,6 +2941,8 @@ const CONTACTS: [SampleContact; 4] = [
         email: "priya@fernwood.example",
         organization: "Fernwood",
         phone: Some("+1 555 0142"),
+        other_email: None,
+        rich: true,
         photo: Some((0x7b, 0x2c, 0x6b)),
     },
     SampleContact {
@@ -2389,7 +2951,9 @@ const CONTACTS: [SampleContact; 4] = [
         name: "Jonas Weber",
         email: "jonas@fernwood.example",
         organization: "Fernwood",
-        phone: None,
+        phone: Some("+1 415 555 0148"),
+        other_email: None,
+        rich: false,
         photo: None,
     },
     SampleContact {
@@ -2399,9 +2963,115 @@ const CONTACTS: [SampleContact; 4] = [
         email: "s.iyer@uni.example",
         organization: "Department of Geology",
         phone: None,
+        other_email: None,
+        rich: false,
         photo: Some((0x1b, 0x4d, 0x7a)),
     },
+    // Priya again in the first account: one person, two accounts.
+    SampleContact {
+        account: 0,
+        resource: "people/c5",
+        name: "Priya Raman",
+        email: "priya@fernwood.example",
+        organization: "Fernwood",
+        phone: Some("+351 910 000 000"),
+        other_email: Some("priya.shah@gmail.example"),
+        rich: false,
+        photo: None,
+    },
+    // A second card for Jonas in the same account: Same address.
+    SampleContact {
+        account: 1,
+        resource: "people/c6",
+        name: "J. Weber",
+        email: "jonas@fernwood.example",
+        organization: "",
+        phone: None,
+        other_email: None,
+        rich: false,
+        photo: None,
+    },
+    // A close name in two accounts: Same person.
+    SampleContact {
+        account: 0,
+        resource: "people/c7",
+        name: "Owen Mercer",
+        email: "accounts@mapleandfinch.example",
+        organization: "Maple & Finch",
+        phone: None,
+        other_email: None,
+        rich: false,
+        photo: None,
+    },
+    SampleContact {
+        account: 1,
+        resource: "people/c8",
+        name: "Owen M.",
+        email: "owen@mercer.example",
+        organization: "",
+        phone: None,
+        other_email: None,
+        rich: false,
+        photo: None,
+    },
+    SampleContact {
+        account: 0,
+        resource: "people/c9",
+        name: "Harbor Lane Lettings",
+        email: "office@harborlane.example",
+        organization: "",
+        phone: None,
+        other_email: None,
+        rich: false,
+        photo: None,
+    },
 ];
+
+impl SampleContact {
+    fn details(&self) -> mailrs_domain::contact::Details {
+        let phones = self.phone.map(str::to_string).into_iter().collect();
+        if !self.rich {
+            return mailrs_domain::contact::Details {
+                phones,
+                ..Default::default()
+            };
+        }
+        mailrs_domain::contact::Details {
+            phones,
+            groups: vec!["Friends".into()],
+            birthday: "1990-04-12".into(),
+            notes: "A sample contact for the address book demo.".into(),
+            urls: vec!["https://example.org".into()],
+            dates: vec![mailrs_domain::contact::Field {
+                label: "Anniversary".into(),
+                value: "2015-06-20".into(),
+            }],
+            custom: vec![mailrs_domain::contact::Field {
+                label: "X-CUSTOMER-ID".into(),
+                value: "DEMO-42".into(),
+            }],
+            ..Default::default()
+        }
+    }
+
+    /// As the fake People API serves them.
+    fn person(&self) -> mailrs_gmail::Person {
+        mailrs_gmail::Person {
+            resource: self.resource.into(),
+            details: self.details(),
+            name: Some(self.name.into()),
+            emails: std::iter::once(self.email)
+                .chain(self.other_email)
+                .map(str::to_string)
+                .collect(),
+            photo_url: self
+                .photo
+                .map(|_| format!("https://photos.example/{}", self.resource)),
+            organization: (!self.organization.is_empty()).then(|| self.organization.to_string()),
+            phone: self.phone.map(str::to_string),
+        }
+    }
+}
 
 /// Writes the demo address books, with a photo on disk for the contacts
 /// that have one. A photo that cannot be written leaves that contact with
@@ -2426,11 +3096,16 @@ pub fn seed_contacts(conn: &Connection, photo_dir: &std::path::Path) -> Result<(
         address_book::save(
             conn,
             &[address_book::Contact {
+                details: contact.details(),
                 account_id,
                 resource: contact.resource.into(),
                 name: Some(contact.name.into()),
-                emails: vec![contact.email.into()],
-                organization: Some(contact.organization.into()),
+                emails: std::iter::once(contact.email)
+                    .chain(contact.other_email)
+                    .map(str::to_string)
+                    .collect(),
+                organization: (!contact.organization.is_empty())
+                    .then(|| contact.organization.to_string()),
                 phone: contact.phone.map(str::to_string),
                 photo_url: contact
                     .photo
@@ -2440,6 +3115,41 @@ pub fn seed_contacts(conn: &Connection, photo_dir: &std::path::Path) -> Result<(
         )?;
     }
     Ok(())
+}
+
+/// Writes sender logos for some of the demo's sender domains, as the
+/// lookup would have kept them, so the demo shows them without a network.
+/// Each is a mark on white in one colour.
+pub fn seed_logos(dir: &std::path::Path) {
+    const LOGOS: [(&str, (u8, u8, u8)); 6] = [
+        ("fernwood.example", (30, 120, 70)),
+        ("uni.example", (150, 40, 60)),
+        ("allotment.example", (200, 120, 20)),
+        ("trailnotes.example", (40, 100, 170)),
+        ("pinecone.example", (20, 90, 80)),
+        ("juniper.example", (110, 60, 160)),
+    ];
+    let _ = std::fs::create_dir_all(dir);
+    for (domain, (r, g, b)) in LOGOS {
+        const SIZE: usize = 128;
+        let mut pixels = vec![255u8; SIZE * SIZE * 3];
+        for y in 0..SIZE {
+            for x in 0..SIZE {
+                let (dx, dy) = (x as f32 - 64.0, y as f32 - 64.0);
+                let radius = (dx * dx + dy * dy).sqrt();
+                // A ring with a leaf-shaped gap, in the sender's colour.
+                let ink =
+                    (30.0..46.0).contains(&radius) && !(dx > 8.0 && dy < -8.0) || radius < 14.0;
+                if ink {
+                    pixels[(y * SIZE + x) * 3..][..3].copy_from_slice(&[r, g, b]);
+                }
+            }
+        }
+        if let Err(err) = std::fs::write(dir.join(format!("{domain}.png")), png(pixels, SIZE, SIZE))
+        {
+            tracing::warn!(error = %err, "could not write a demo sender logo");
+        }
+    }
 }
 
 /// A stand-in portrait: a head and shoulders in one colour on a lighter
@@ -2511,6 +3221,14 @@ impl SampleAccount {
             // The demo lists a mailbox in one page, as a Gmail search does.
             state.page_size = 1000;
             state.labels = system.chain(user).collect();
+            // The address book a refresh reads back, so it keeps the
+            // contacts `seed_contacts` wrote.
+            let index = ACCOUNTS.iter().position(|a| a.email == self.email);
+            state.contacts = CONTACTS
+                .iter()
+                .filter(|c| Some(c.account) == index)
+                .map(SampleContact::person)
+                .collect();
         });
         fake
     }
@@ -2695,8 +3413,7 @@ impl Sample {
             cc: vec![],
             subject: self.subject.into(),
             date: now - self.minutes_ago * 60_000,
-            snippet: self
-                .text
+            snippet: at_days(self.text)
                 .split_whitespace()
                 .collect::<Vec<_>>()
                 .join(" ")
@@ -2722,10 +3439,10 @@ impl Sample {
 
     fn body(&self, now: EpochMillis) -> MessageBody {
         MessageBody {
-            text: Some(self.text.into()),
+            text: Some(at_days(self.text)),
             // A newsletter's own footer link points at the demo's pages
             // the same way a header does.
-            html: self.html.map(at_pages),
+            html: self.html.map(|html| at_days(&at_pages(html))),
             attachments: self
                 .attachments
                 .iter()
@@ -2747,6 +3464,17 @@ impl Sample {
                 mailed_by: Some(sender_domain(self.from.1)),
                 signed_by: Some(sender_domain(self.from.1)),
                 encrypted: Some(!self.in_the_clear),
+                // Gmail's own header, as it writes it for signed mail, so
+                // the demo's booking mail reads as verified.
+                authentication: Some(mailrs_domain::Authentication {
+                    server: Some("mx.google.com".into()),
+                    dkim: Some(sender_domain(self.from.1))
+                        .filter(|domain| !domain.is_empty())
+                        .into_iter()
+                        .collect(),
+                    ..Default::default()
+                }),
+                ..Default::default()
             },
             ..MessageBody::default()
         }
@@ -2761,6 +3489,37 @@ fn at_pages(text: &str) -> String {
         true => text.replace("{pages}", pages::base()),
         false => text.to_string(),
     }
+}
+
+/// `text` with `{in:N}` replaced by the date N days from today, as
+/// `2026-12-04`, so a sample's dates stay ahead of the day the demo opens.
+fn at_days(text: &str) -> String {
+    let today = chrono::Local::now().date_naive();
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find("{in:") {
+        out.push_str(&rest[..at]);
+        let tail = &rest[at + 4..];
+        match tail
+            .split_once('}')
+            .and_then(|(n, after)| Some((n.parse::<i64>().ok()?, after)))
+        {
+            Some((days, after)) => {
+                out.push_str(
+                    &(today + chrono::Days::new(0) + chrono::Duration::days(days))
+                        .format("%Y-%m-%d")
+                        .to_string(),
+                );
+                rest = after;
+            }
+            None => {
+                out.push_str("{in:");
+                rest = tail;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// The domain a demo sender writes from.
@@ -3386,15 +4145,16 @@ mod tests {
             .take_while(|s| s.known())
             .map(|s| s.email.as_str())
             .collect();
-        // Four Gmail contacts, the four in the Fastmail address book (one of
-        // them Priya again) and the two at Outlook.
-        assert_eq!(known.len(), 9, "every demo contact comes before the rest");
+        // Eight addresses in the Gmail address books (Priya twice over, with
+        // a second address of her own), the four in the Fastmail address book
+        // (one of them Priya again) and the two at Outlook.
+        assert_eq!(known.len(), 13, "every demo contact comes before the rest");
         assert!(known.contains(&"jonas@fernwood.example"));
         let priya = suggestions
             .iter()
             .find(|s| s.email == "priya@fernwood.example")
             .expect("Priya is a demo contact");
-        assert_eq!(priya.accounts.len(), 2, "two address books hold Priya");
+        assert_eq!(priya.accounts.len(), 3, "three address books hold Priya");
     }
 
     #[tokio::test]

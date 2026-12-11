@@ -55,6 +55,33 @@ impl<T> Holding<T> {
     }
 }
 
+/// Held changes that share one Undo toast, each group with what Undo does
+/// besides taking them back.
+pub struct Groups<A>(Vec<(Vec<u64>, A)>);
+
+impl<A> Groups<A> {
+    pub fn new() -> Self {
+        Groups(Vec::new())
+    }
+
+    pub fn add(&mut self, ids: Vec<u64>, after: A) {
+        self.0.push((ids, after));
+    }
+
+    /// The group `id` belongs to, taken out, so Undo and the toast
+    /// closing each find it once.
+    pub fn take(&mut self, id: u64) -> Option<(Vec<u64>, A)> {
+        let at = self.0.iter().position(|(ids, _)| ids.contains(&id))?;
+        Some(self.0.remove(at))
+    }
+}
+
+impl<A> Default for Groups<A> {
+    fn default() -> Self {
+        Groups::new()
+    }
+}
+
 impl<T> Default for Holding<T> {
     fn default() -> Self {
         Holding::new()
@@ -64,6 +91,19 @@ impl<T> Default for Holding<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn undo_on_any_change_of_a_group_finds_the_whole_group_once() {
+        let mut groups = Groups::new();
+        groups.add(vec![4, 5], "relink");
+        assert_eq!(groups.take(5), Some((vec![4, 5], "relink")));
+        assert_eq!(
+            groups.take(4),
+            None,
+            "the toast closing after Undo finds nothing"
+        );
+        assert_eq!(groups.take(9), None);
+    }
 
     #[test]
     fn a_held_change_goes_one_way_only() {

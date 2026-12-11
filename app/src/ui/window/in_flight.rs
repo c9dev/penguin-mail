@@ -221,6 +221,14 @@ impl MainWindow {
         run
     }
 
+    /// Shows `message` with an Undo for an action that has already run, as
+    /// Mark All as Read on a folder does: `recorded` is the one entry the
+    /// whole run went into.
+    pub(super) fn announce_done(self: &Rc<Self>, message: String, recorded: Option<Recorded>) {
+        let action = MailAction::Triage(mailrs_sync::TriageAction::MarkRead);
+        let _ = self.announce(&action, 1, Some(message)).finish(recorded);
+    }
+
     /// Puts up the toast for `runs` in place of the one on screen.
     fn show_toast(
         self: &Rc<Self>,

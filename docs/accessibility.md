@@ -57,7 +57,7 @@ windows and persist across starts. Narrow windows keep secondary actions in More
 The mailbox sidebar and message list have named, focusable dividers.
 Drag either divider, or Tab to it and use Left and Right to resize in
 12-pixel steps. Home and End select its minimum and maximum width.
-The Mail and Calendar buttons switch to icons when the sidebar is narrow.
+The Mail, Calendar and Contacts buttons switch to icons when the sidebar is narrow.
 Their tooltips and accessible names keep the space name and unread or
 invitation count. Expanding the sidebar restores the labels.
 The widths are remembered between starts. In a narrow window, the
@@ -76,19 +76,22 @@ message text; sender names remain visible and announced.
 
 ## The message
 
+Selected message text copies with Ctrl+C on Linux and Windows and Command+C on macOS.
+The macOS message menu shows Command+C beside Copy.
+
 Message Details includes a selectable delivered-to row for delivery addresses
 absent from To/Cc. These are transport header values, not verified identities.
 
 Hovering over a web or email link, or focusing it with Tab, shows its destination at the bottom-right of the reading pane. The preview is a status region for screen readers. It names the destination site before the full address and explains any signs of deception. A message with such links also has a warning above its body, outside the sender's styles. These local checks compare displayed addresses with destinations and look for disguised hosts and hidden characters. They make no network requests and do not certify that a site is safe.
 
-`app/src/render.rs` writes the page the WebView shows, so the message
+`client/src/render.rs` writes the page the WebView shows, so the message
 gets HTML accessibility: the subject is the page's only `h1` and each
 sender is a heading under it, the details panel is a real `<details>`,
 the attachment rows are a list whose links say which file they act on,
 and the page carries the language it is written in. A picture the sender
 described keeps their words; one nobody described is given an empty
-description in `sanitize.rs`, so a reader passes over it rather than
-spelling a kilobyte of base64 out.
+description in `client/src/sanitize.rs`, so a reader passes over it rather
+than spelling a kilobyte of base64 out.
 
 ## Labels, tags and the inbox tabs
 
@@ -101,6 +104,11 @@ row like a label row, with the tag's name, and "{tag}, on this mail"
 when the tag is ticked, since the tick itself is drawn without a name.
 An account with no tags, or mail from several accounts, gets a line of
 words instead of rows.
+
+The label and folder picker opens with focus in a search entry named
+"Find a label" or "Find a folder". Typing narrows the rows, Up and Down
+move the highlighted row, Enter applies it, and Escape closes the
+picker. When nothing matches, a line of words says so.
 
 Focused and Other are the category bar's toggles, the same control as
 Gmail's categories, and each is named with its unread count, as in
@@ -155,9 +163,12 @@ last chip, Left and Right move between chips, and Right from the last one
 goes back to the entry; Home and End go to the first chip and to the
 entry. Delete or Backspace removes the chip with the focus. Backspace
 moves the focus to the chip before it and Delete to the one after, and
-the focus goes back to the entry once no chip is left. Each chip reads as
-its name and address with "Press Delete to remove" after it, and carries
-a `recipient.remove` action a screen reader can run; its close button
+the focus goes back to the entry once no chip is left. Menu or Shift+F10
+on a chip lists Move to To, Cc and Bcc, minus the row it is in, which is
+the keyboard way to do what dragging does. A hidden Cc or Bcc row is
+shown first, and the focus lands on the moved chip. Each chip reads as
+its name and address with "Press Delete to remove, or the Menu key to
+move" after it, and carries a `recipient.remove` action a screen reader can run; its close button
 runs the same action.
 
 ## The thread list from the keyboard
@@ -295,7 +306,7 @@ Preferences uses a single page-list Tab stop, with arrow keys to choose a page a
 
 The model menu in the assistant's question box and the Tools menu in its header work from the keyboard. File chips have a named Remove button. What it did is one disclosure per turn, with nested thought and tool disclosures whose input and result remain selectable. Detach and Dock move the same widgets and return focus to the question field. Closing a detached assistant preserves the chat in the mail window.
 
-Trash rows offer Empty Trash in their Options menu, through right-click, Menu or Shift+F10. A confirmation names the accounts whose Trash will be emptied and warns that deletion cannot be undone.
+Every folder row with a server folder behind it offers Mark All as Read in its Options menu, Trash offers Empty Trash and Junk offers Empty Junk, through right-click, Menu or Shift+F10. A confirmation names the accounts whose Trash will be emptied and warns that deletion cannot be undone.
 
 ## Message list filters
 
@@ -323,3 +334,23 @@ when Show Message Preview is on. The desktop controls the displayed line count.
 On macOS, Bold Subject puts the subject on a separate native subtitle line. It
 requires Notify About New Mail and Show Sender and Subject. Disabling either
 keeps both choices for later. Linux notifications keep the subject in plain text.
+
+## Contacts
+
+Open Contacts with the Contacts button at the top of the sidebar or Alt+3. Tab
+reaches the sidebar's lists, groups and accounts, then search, the contact list,
+and the selected person's actions. Arrow keys select a contact. In Select, arrow
+keys move without picking, Enter picks or unpicks the row, and each picked row
+says "Selected". On a narrow window, Show Lists opens the sidebar. Email and phone rows have named compose, mail search,
+copy, call and SMS buttons, and the photo and website lines are buttons too. A
+button that redraws its pane, such as Add to VIPs, keeps the keyboard on its
+place. Edit opens a keyboard-accessible form. Add and Remove Field buttons manage
+repeatable fields. Crop Photo uses named zoom and position sliders; dragging is
+not required. Leaving an edited form by Cancel, another row, another list, New
+contact or another account asks whether to discard its changes. A sync while the
+form is open leaves it as typed. The Undo lane under the list announces what it
+says.
+
+Phone and SMS actions open the system's `tel:` and `sms:` handlers. On Linux,
+KDE Connect can provide these handlers and let the person choose a paired phone.
+Penguin Mail does not place a call or send an SMS by itself.

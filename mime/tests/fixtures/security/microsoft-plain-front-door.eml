@@ -1,0 +1,28 @@
+Received: from AS8P193MB1238.EURP193.PROD.OUTLOOK.COM (2603:10a6:20b:2::1)
+ by DB5P193MB3212.EURP193.PROD.OUTLOOK.COM with HTTPS; Mon, 30 Nov 2026 12:00:04 +0000
+Received: from PA7P264CA0255.FRAP264.PROD.OUTLOOK.COM (2603:10a6:102:2::7)
+ by AS8P193MB1238.EURP193.PROD.OUTLOOK.COM (2603:10a6:20b:2::1) with Microsoft SMTP
+ Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
+ 15.20.9000.10; Mon, 30 Nov 2026 12:00:03 +0000
+Received: from MI3PEPF00008556.eurprd05.prod.outlook.com (2603:10a6:102:2::8)
+ by PA7P264CA0255.outlook.office365.com (2603:10a6:102:2::7) with Microsoft SMTP
+ Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.9000.10 via
+ Frontend Transport; Mon, 30 Nov 2026 12:00:03 +0000
+Received: from mail-wm1-f47.google.com (209.85.128.47) by
+ MI3PEPF00008556.mail.protection.outlook.com (2603:10a6:102:2::8) with Microsoft
+ SMTP Server  id 15.20.9000.10 via Frontend Transport; Mon, 30 Nov 2026
+ 12:00:02 +0000
+Received: from [127.0.0.1] (host.example.net [203.0.113.7])
+ by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bb853a9846sm1109479195e9.11
+ for <dana.reyes@outlook.example> (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+ Mon, 30 Nov 2026 04:00:01 -0800 (PST)
+Authentication-Results: mx.microsoft.com 1; spf=pass (sender IP is 203.0.113.7) smtp.mailfrom=bank.example; dkim=pass (signature was verified) header.d=bank.example;dmarc=pass action=none header.from=bank.example;compauth=pass reason=100
+From: Quarterly Bank <alerts@bank.example>
+To: Dana Reyes <dana.reyes@outlook.example>
+Subject: Your statement
+Date: Mon, 30 Nov 2026 12:00:00 +0000
+Message-ID: <statement@bank.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Your statement is ready.

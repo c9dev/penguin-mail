@@ -4,6 +4,7 @@
 mod accounts;
 pub(crate) mod dialog;
 pub(crate) mod google_route;
+mod keyboard;
 mod shared_mailbox;
 pub(crate) mod space;
 
@@ -103,6 +104,7 @@ pub fn present(
         &calendar_rows(app, &settings),
     ));
     dialog.add(&appearance_page(app, &settings));
+    dialog.add(&keyboard::page(app, &settings));
     let pending = Rc::new(RefCell::new(app.core.sync_config()));
     dialog.add(&sync_page(app, &pending, &narrow));
     dialog.add(&super::assistant_prefs::page(app, &dialog.toasts));
@@ -206,6 +208,55 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::FollowSelectionDirection,
     ));
     page.add(&reading);
+    let bookings = adw::PreferencesGroup::builder()
+        .title(gettext("Bookings and Orders"))
+        .build();
+    bookings.add(&switch(
+        app,
+        &gettext("Show Booking Cards"),
+        Some(&gettext(
+            "Show a card for a stay, a flight, an order, a bill or a code, and mark its mail in the list",
+        )),
+        settings.show_booking_cards,
+        Change::ShowBookingCards,
+    ));
+    // Without a model for Reading Bookings the switch has nothing to turn
+    // on, so it says where to choose one.
+    let model = crate::booking_reader::offers(&settings.ai);
+    let reads = switch(
+        app,
+        &gettext("Read Bookings With the Assistant"),
+        Some(&match model {
+            true => fill(
+                &gettext(
+                    "Sends mail that looks like a booking and has no booking details built in to {connection}, to fill in a card.",
+                ),
+                &[(
+                    "connection",
+                    &settings
+                        .ai
+                        .resolved(crate::settings::Feature::Bookings)
+                        .0
+                        .label(),
+                )],
+            ),
+            false => gettext("Choose a model on the AI page first"),
+        }),
+        settings.read_bookings_with_assistant,
+        Change::ReadBookingsWithAssistant,
+    );
+    reads.set_sensitive(model);
+    bookings.add(&reads);
+    bookings.add(&switch(
+        app,
+        &gettext("File Away Sign-in Alerts and Old Codes"),
+        Some(&gettext(
+            "Archive a new sign-in alert and a code that has stopped working as they are read",
+        )),
+        settings.file_away_alerts,
+        Change::FileAwayAlerts,
+    ));
+    page.add(&bookings);
     let images = adw::PreferencesGroup::builder()
         .title(gettext("Images and Receipts"))
         .build();
@@ -219,6 +270,24 @@ fn reading_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::RemoteImages,
     ));
     images.add(&allowed_image_senders(app));
+    images.add(&switch(
+        app,
+        &gettext("Show Sender Logos"),
+        Some(&gettext(
+            "Show a sender's logo, looked up once for each sender domain, for mail that passed the sender checks",
+        )),
+        settings.show_logos,
+        Change::ShowLogos,
+    ));
+    images.add(&switch(
+        app,
+        &gettext("Remove Trackers From Links"),
+        Some(&gettext(
+            "Open links without the tracking codes senders add to them",
+        )),
+        settings.remove_trackers,
+        Change::RemoveTrackers,
+    ));
     images.add(&combo(
         app,
         &gettext("Read Receipts"),
@@ -265,6 +334,22 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         settings.preview_lines,
         Change::PreviewLines,
     ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Density"),
+        Some(&gettext("Compact shows a message on one line")),
+        settings.list_density,
+        Change::ListDensity,
+    ));
+    appearance.add(&combo(
+        app,
+        &gettext("List Layout"),
+        Some(&gettext(
+            "Full window width shows the list alone until you open a message",
+        )),
+        settings.list_layout,
+        Change::ListLayout,
+    ));
     appearance.add(&switch(
         app,
         &gettext("Bold Unread Messages"),
@@ -291,6 +376,15 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         )),
         settings.show_avatars,
         Change::ShowAvatars,
+    ));
+    appearance.add(&switch(
+        app,
+        &gettext("Show Security Marks"),
+        Some(&gettext(
+            "Mark messages that arrived encrypted or signed, and show whether the sender passed the checks the mail server ran. A message shows its marks once it has been opened or downloaded",
+        )),
+        settings.show_protection,
+        Change::ShowProtection,
     ));
     // WebKitGTK takes the GPU by way of DMA-BUF buffers, which some
     // drivers, hybrid laptops and virtual machines leave blank. macOS's
@@ -454,6 +548,16 @@ fn calendar_rows(app: &Rc<App>, settings: &Settings) -> Vec<gtk::Widget> {
             )),
             settings.event_reminders,
             Change::EventReminders,
+        )
+        .upcast(),
+        switch(
+            app,
+            &gettext("Show Declined Events"),
+            Some(&gettext(
+                "Events you declined or that were canceled stay on the calendar, faded and struck through",
+            )),
+            settings.show_declined_events,
+            Change::ShowDeclinedEvents,
         )
         .upcast(),
         week_start_row(app, settings.week_start).upcast(),
@@ -796,6 +900,15 @@ fn writing_page(
         settings.check_attachments,
         Change::CheckAttachments,
     ));
+    sending.add(&switch(
+        app,
+        &gettext("Save Drafts While Writing"),
+        Some(&gettext(
+            "Keep an open message in Drafts as you write, so closing early loses nothing",
+        )),
+        settings.autosave_drafts,
+        Change::AutosaveDrafts,
+    ));
     page.add(&sending);
 
     if let Some(protection) = protection_group(app, settings, accounts, dialog) {
@@ -1035,7 +1148,7 @@ fn spelling_group(
     }
     // Each row is an account and its value the language, so the group
     // says what the rows choose.
-    let names = crate::language_names::IsoNames::load();
+    let names = mailrs_client::language_names::IsoNames::load();
     let named: Vec<String> = installed.iter().map(|code| names.name(code)).collect();
     let group = adw::PreferencesGroup::builder()
         .title(gettext("Spelling"))
@@ -1402,8 +1515,14 @@ fn working_hours_words(hours: &WorkingHours) -> String {
     let time = fill(
         &gettext("{start}–{end}"),
         &[
-            ("start", &crate::clock_format::time_text(hours.start_time())),
-            ("end", &crate::clock_format::time_text(hours.end_time())),
+            (
+                "start",
+                &mailrs_client::clock_format::time_text(hours.start_time()),
+            ),
+            (
+                "end",
+                &mailrs_client::clock_format::time_text(hours.end_time()),
+            ),
         ],
     );
     let days = match hours.days {
@@ -1425,14 +1544,14 @@ fn working_hours_words(hours: &WorkingHours) -> String {
 }
 
 /// A drop-down of the day's 24 whole hours, in the clock
-/// [`crate::clock_format::current`] names, `current`'s own hour selected.
+/// [`mailrs_client::clock_format::current`] names, `current`'s own hour selected.
 /// A drop-down of whole hours, `hours` in order, on `current`. Hour 24 is
 /// midnight at the day's end and reads as midnight does.
 fn hour_dropdown(hours: &[u32], current: u32) -> gtk::DropDown {
     let labels: Vec<String> = hours
         .iter()
         .map(|hour| {
-            crate::clock_format::time_text(
+            mailrs_client::clock_format::time_text(
                 chrono::NaiveTime::from_hms_opt(hour % 24, 0, 0).unwrap_or_default(),
             )
         })

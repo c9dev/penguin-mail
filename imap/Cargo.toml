@@ -11,6 +11,7 @@ publish.workspace = true
 mailrs-discover.workspace = true
 mailrs-domain.workspace = true
 mailrs-mime.workspace = true
+mailrs-tls.workspace = true
 dirs.workspace = true
 async-imap.workspace = true
 base64.workspace = true

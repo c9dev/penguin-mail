@@ -106,6 +106,13 @@ impl ContactPhotos {
         self.textures.any()
     }
 
+    /// One more photo file on disk, which a read may now find. Nothing
+    /// already read is let go.
+    pub(crate) fn add_file(&self, address: &str, path: PathBuf) {
+        self.textures.add_file(address, path.clone());
+        self.uris.add_file(address, path);
+    }
+
     /// The photo files on disk now, after the address books load or are
     /// forgotten. Every photo read before is let go.
     pub(crate) fn set_files(&self, files: Files) {
@@ -192,15 +199,21 @@ fn face_at(path: &Path) -> Face {
 
 /// `texture`, or a copy of it no longer than [`EDGE`] on either side.
 fn shrunk(texture: &gdk::Texture) -> gdk::Texture {
+    shrunk_to(texture, EDGE)
+}
+
+/// `texture`, or a premultiplied copy of it no longer than `edge` on
+/// either side.
+pub(crate) fn shrunk_to(texture: &gdk::Texture, edge: usize) -> gdk::Texture {
     let (width, height) = (texture.width() as usize, texture.height() as usize);
-    if width.max(height) <= EDGE {
+    if width.max(height) <= edge {
         return texture.clone();
     }
     let format = gdk::MemoryFormat::R8g8b8a8Premultiplied;
     let mut downloader = gdk::TextureDownloader::new(texture);
     downloader.set_format(format);
     let (pixels, stride) = downloader.download_bytes();
-    let (small, width, height) = shrink(&pixels, width, height, stride, EDGE);
+    let (small, width, height) = shrink(&pixels, width, height, stride, edge);
     gdk::MemoryTexture::new(
         width as i32,
         height as i32,
@@ -418,6 +431,15 @@ impl<V: Weighed + 'static> Shelf<V> {
         state.queued.clear();
         state.reading.clear();
         state.generation += 1;
+    }
+
+    /// One more photo file on disk. What was read before stays.
+    pub(crate) fn add_file(&self, address: &str, path: PathBuf) {
+        let key = address.trim().to_lowercase();
+        let mut state = self.state.borrow_mut();
+        Rc::make_mut(&mut state.files).insert(key.clone(), path);
+        state.missing.remove(&key);
+        state.failed.remove(&key);
     }
 
     /// Calls `listener` with the addresses whose photos arrived, after

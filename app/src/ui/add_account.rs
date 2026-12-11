@@ -69,6 +69,9 @@ pub enum Opening {
     /// The calendar page, from the first-run window's "Add a calendar
     /// without mail".
     Calendar,
+    /// The Exchange Server page, from the first-run window's "Exchange
+    /// Server".
+    Exchange,
     /// The password page for an IMAP account that needs to sign in again,
     /// or the calendar page for a calendar account that does.
     Again(Account),
@@ -161,6 +164,8 @@ pub fn present(
         Opening::Tile(_) | Opening::ByHand => "address",
         Opening::Browser(_) => "browser",
         Opening::Calendar => "calendar",
+        Opening::Exchange => "exchange",
+        Opening::Again(account) if account.provider == Provider::Ews => "exchange",
         Opening::Again(account) if account.provider == Provider::CalDav => "calendar",
         Opening::Again(account) if account.provider == Provider::Gmail => gmail_password::TAG,
         Opening::Again(_) => "password",
@@ -213,6 +218,8 @@ pub fn present(
             this.set_band(route_page::CONSENT_TAG, Step::Address, None, None);
         }
         Opening::Calendar => this.open_calendar(),
+        Opening::Exchange => this.open_exchange(),
+        Opening::Again(account) if account.provider == Provider::Ews => this.load_exchange(account),
         Opening::Again(account) if account.provider == Provider::CalDav => {
             this.load_calendar(account)
         }
@@ -581,6 +588,7 @@ struct PickPage {
     banded: Banded,
     tiles: Vec<(Tile, gtk::Button, gtk::Label)>,
     by_hand: adw::ActionRow,
+    exchange: adw::ActionRow,
     calendar: adw::ActionRow,
 }
 
@@ -660,7 +668,7 @@ pub fn browser_legend() -> gtk::Box {
 /// opens the address page to type a server's settings, and one that adds
 /// a calendar with no mail behind it. Shared by the dialog's first page
 /// and the first-run window.
-pub fn by_hand_list() -> (gtk::ListBox, adw::ActionRow, adw::ActionRow) {
+pub fn by_hand_list() -> (gtk::ListBox, adw::ActionRow, adw::ActionRow, adw::ActionRow) {
     let by_hand = icon_row(
         "emblem-system-symbolic",
         &gettext("Enter server settings by hand"),
@@ -668,6 +676,13 @@ pub fn by_hand_list() -> (gtk::ListBox, adw::ActionRow, adw::ActionRow) {
         true,
     );
     by_hand.add_css_class("post-by-hand");
+    let exchange = icon_row(
+        "network-server-symbolic",
+        &gettext("Exchange Server"),
+        &gettext("Company Exchange with a server address"),
+        true,
+    );
+    exchange.add_css_class("post-by-hand");
     let calendar = icon_row(
         "x-office-calendar-symbolic",
         &gettext("Add a calendar without mail"),
@@ -680,8 +695,9 @@ pub fn by_hand_list() -> (gtk::ListBox, adw::ActionRow, adw::ActionRow) {
         .css_classes(["post-plain-list"])
         .build();
     list.append(&by_hand);
+    list.append(&exchange);
     list.append(&calendar);
-    (list, by_hand, calendar)
+    (list, by_hand, exchange, calendar)
 }
 
 fn pick_page(microsoft: bool) -> PickPage {
@@ -693,7 +709,7 @@ fn pick_page(microsoft: bool) -> PickPage {
     let lede = label(&gettext("Choose where your mail lives."), &["post-lede"]);
     lede.set_xalign(0.5);
     let Tiles { grid, buttons } = tiles(136, microsoft);
-    let (list, by_hand, calendar) = by_hand_list();
+    let (list, by_hand, exchange, calendar) = by_hand_list();
     body.append(&title);
     body.append(&lede);
     body.append(&grid);
@@ -704,6 +720,7 @@ fn pick_page(microsoft: bool) -> PickPage {
         banded,
         tiles: buttons,
         by_hand,
+        exchange,
         calendar,
     }
 }
@@ -1864,6 +1881,76 @@ fn calendar_step() -> CalendarStep {
     }
 }
 
+/// The page that adds an Exchange Server account: the address, the server's
+/// EWS address, a user name that may be left empty, and a password.
+struct ExchangeStep {
+    page: adw::NavigationPage,
+    email: adw::EntryRow,
+    server: adw::EntryRow,
+    user: adw::EntryRow,
+    password: adw::PasswordEntryRow,
+    problem: gtk::Label,
+    add: gtk::Button,
+}
+
+fn exchange_step() -> ExchangeStep {
+    let email = entry(&gettext("Email Address"));
+    email.set_input_purpose(gtk::InputPurpose::Email);
+    let server = entry(&gettext("Server Address"));
+    server.set_input_purpose(gtk::InputPurpose::Url);
+    let user = entry(&gettext("User Name"));
+    let password = adw::PasswordEntryRow::builder()
+        .title(gettext("Password"))
+        .build();
+    crate::ui::name(&password, &gettext("Password"));
+    let problem = gtk::Label::builder()
+        .wrap(true)
+        .xalign(0.0)
+        .visible(false)
+        .margin_top(12)
+        .css_classes(["error"])
+        .build();
+    let group = adw::PreferencesGroup::builder()
+        .title(gettext("Exchange Server"))
+        .description(gettext(
+            "Your company's Exchange server. The server address looks like https://mail.example.com/EWS/Exchange.asmx. Type the user name as DOMAIN\\user if your company signs in that way; leave it empty to use your email address.",
+        ))
+        .build();
+    group.add(&email);
+    group.add(&server);
+    group.add(&user);
+    group.add(&password);
+    group.add(&problem);
+    let content = adw::PreferencesPage::new();
+    content.add(&group);
+    let add = gtk::Button::builder()
+        .label(gettext("Sign In"))
+        .sensitive(false)
+        .css_classes(["suggested-action"])
+        .build();
+    let header = adw::HeaderBar::new();
+    header.pack_end(&add);
+    let toolbar = adw::ToolbarView::builder()
+        .content(&content)
+        .css_classes(["post-opaque"])
+        .build();
+    toolbar.add_top_bar(&header);
+    let page = adw::NavigationPage::builder()
+        .title(gettext("Exchange Server"))
+        .tag("exchange")
+        .child(&toolbar)
+        .build();
+    ExchangeStep {
+        page,
+        email,
+        server,
+        user,
+        password,
+        problem,
+        add,
+    }
+}
+
 // ---- The dialog ---------------------------------------------------------------
 
 /// What the band shows for one page.
@@ -1995,6 +2082,10 @@ struct Dialog {
     finished: AddedPage,
     manual: ManualStep,
     calendar: CalendarStep,
+    exchange: ExchangeStep,
+    /// The server address the email suggested last, which the field holds
+    /// until the person types their own.
+    exchange_hint: RefCell<String>,
 }
 
 /// The own Google project setup's pages, whose sign-in and links go
@@ -2130,6 +2221,8 @@ impl Dialog {
             finished: added_page(),
             manual: manual_step(),
             calendar: calendar_step(),
+            exchange: exchange_step(),
+            exchange_hint: RefCell::default(),
         })
     }
 
@@ -2148,6 +2241,7 @@ impl Dialog {
             ("added", self.finished.banded.page.clone()),
             ("servers", self.manual.page.clone()),
             ("calendar", self.calendar.page.clone()),
+            ("exchange", self.exchange.page.clone()),
         ];
         pages.extend(self.own.pages());
         pages
@@ -2190,6 +2284,22 @@ impl Dialog {
         self.calendar.user.connect_changed(move |_| ready());
         let ready = on(|this| this.update_add_calendar());
         self.calendar.password.connect_changed(move |_| ready());
+        let open = on(Dialog::open_exchange);
+        self.pick.exchange.connect_activated(move |_| open());
+        let add = on(Dialog::add_exchange);
+        self.exchange.add.connect_clicked(move |_| add());
+        let add = on(Dialog::add_exchange);
+        self.exchange
+            .password
+            .connect_entry_activated(move |_| add());
+        let hint = on(|this| this.suggest_exchange_server());
+        self.exchange.email.connect_changed(move |_| hint());
+        let ready = on(|this| this.update_add_exchange());
+        self.exchange.email.connect_changed(move |_| ready());
+        let ready = on(|this| this.update_add_exchange());
+        self.exchange.server.connect_changed(move |_| ready());
+        let ready = on(|this| this.update_add_exchange());
+        self.exchange.password.connect_changed(move |_| ready());
         let look = on(Dialog::look);
         self.address.look.connect_clicked(move |_| look());
         let look = on(Dialog::look);
@@ -3105,6 +3215,7 @@ impl Dialog {
     fn update_buttons(self: &Rc<Self>) {
         self.update_sign_in();
         self.update_add_calendar();
+        self.update_add_exchange();
     }
 
     fn update_sign_in(self: &Rc<Self>) {
@@ -3176,6 +3287,9 @@ impl Dialog {
         name: Option<String>,
         ticket: add_account::Ticket,
     ) {
+        // The certificates the person accepted during this run. They are
+        // kept with the account once it exists.
+        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
         loop {
             let attempt = add_account::attempt(&address, &proposal, &password, &smtp_password);
             let signed = match attempt.protocol {
@@ -3186,6 +3300,11 @@ impl Dialog {
                 // The account is kept whether or not the dialog is
                 // still open, so the window hears about it either way.
                 Ok(account) => {
+                    if !accepted.is_empty()
+                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
+                    {
+                        tracing::warn!(error = %err, "could not keep the accepted certificates");
+                    }
                     if self.again.is_some() {
                         return self.finish(Done::SignedInAgain(account));
                     }
@@ -3205,6 +3324,16 @@ impl Dialog {
                 let kind = add_account::failure_kind(&err);
                 tracing::info!(kind, "a sign-in failed after its dialog moved on");
                 return;
+            }
+            // A certificate the system refused: the person may accept it,
+            // and the sign-in runs again with it. Cancel goes on as any
+            // other TLS failure does.
+            if let Some(issue) = add_account::refused_certificate(&err)
+                && super::certificate::ask(&self.window, &issue).await
+            {
+                mailrs_tls::add_pin(issue.pin());
+                accepted.push(issue.pin());
+                continue;
             }
             match add_account::after_failure(&err, &proposal, &address) {
                 Outcome::TryNext(next) if !next.confirm => {
@@ -3804,6 +3933,151 @@ impl Dialog {
                 false => (this.done)(done),
             }
         });
+    }
+
+    // ---- An Exchange server ---------------------------------------------------------
+
+    fn open_exchange(self: &Rc<Self>) {
+        self.exchange.problem.set_visible(false);
+        self.update_add_exchange();
+        self.push("exchange");
+        self.exchange.email.grab_focus();
+    }
+
+    /// The Exchange page for an account signing in again, with the address,
+    /// server and user name it kept. The password is typed again.
+    fn load_exchange(self: &Rc<Self>, account: Account) {
+        self.exchange.page.set_title(&gettext("Sign In Again"));
+        self.exchange.email.set_text(&account.email);
+        self.exchange.email.set_sensitive(false);
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let id = account.id;
+            if let Ok(Some(saved)) = this
+                .core
+                .read(move |c| mailrs_store::ews::load(c, id))
+                .await
+            {
+                this.exchange.server.set_text(&saved.url);
+                this.exchange.user.set_text(&saved.user_name);
+                // Another server or user would be another account.
+                this.exchange.server.set_sensitive(false);
+                this.exchange.user.set_sensitive(false);
+            }
+            this.exchange.password.grab_focus();
+        });
+    }
+
+    /// Fills the server from the email's domain until the person types
+    /// their own.
+    fn suggest_exchange_server(&self) {
+        let suggested = add_account::ews_server_for(&self.exchange.email.text());
+        let mut hint = self.exchange_hint.borrow_mut();
+        let current = self.exchange.server.text();
+        if current.is_empty() || *current == *hint {
+            *hint = suggested.unwrap_or_default();
+            self.exchange.server.set_text(&hint);
+        }
+    }
+
+    fn update_add_exchange(&self) {
+        let ready = add_account::ews_ready(
+            &self.exchange.email.text(),
+            &self.exchange.server.text(),
+            &self.exchange.password.text(),
+        );
+        self.exchange
+            .add
+            .set_sensitive(ready && !self.running.is_on());
+    }
+
+    /// Signs in to the Exchange server and adds the account, or says on the
+    /// page why not.
+    fn add_exchange(self: &Rc<Self>) {
+        let (email, server, user, password) = (
+            self.exchange.email.text().trim().to_string(),
+            self.exchange.server.text().to_string(),
+            self.exchange.user.text().trim().to_string(),
+            self.exchange.password.text().to_string(),
+        );
+        if !add_account::ews_ready(&email, &server, &password) || !self.running.begin() {
+            return;
+        }
+        let ticket = self.asking.ask();
+        self.exchange.problem.set_visible(false);
+        self.exchange.add.set_sensitive(false);
+        self.exchange.add.set_label(&gettext("Signing In…"));
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            this.try_exchange(email, server, user, password, ticket)
+                .await;
+            this.running.end();
+            this.exchange.add.set_label(&gettext("Sign In"));
+            this.update_buttons();
+        });
+    }
+
+    async fn try_exchange(
+        self: &Rc<Self>,
+        email: String,
+        server: String,
+        user: String,
+        password: String,
+        ticket: add_account::Ticket,
+    ) {
+        // The certificates the person accepted during this run. They are
+        // kept with the account once it exists.
+        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
+        loop {
+            let signed = self
+                .core
+                .sign_in_exchange(
+                    email.clone(),
+                    server.clone(),
+                    user.clone(),
+                    password.clone(),
+                )
+                .await;
+            let err = match signed {
+                Ok(account) => {
+                    if !accepted.is_empty()
+                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
+                    {
+                        tracing::warn!(error = %err, "could not keep the accepted certificates");
+                    }
+                    if self.again.is_some() {
+                        return self.finish(Done::SignedInAgain(account));
+                    }
+                    (self.done)(Done::Added {
+                        account: account.clone(),
+                        name: None,
+                    });
+                    if self.asking.wants(ticket) {
+                        self.show_added(&account, Some(post::stamp_for("Exchange")), None);
+                    }
+                    return;
+                }
+                Err(err) => err,
+            };
+            if !self.asking.wants(ticket) {
+                tracing::info!("an Exchange sign-in failed after its dialog moved on");
+                return;
+            }
+            // A certificate the system refused: the person may accept it,
+            // and the sign-in runs again with it.
+            if let Some(issue) = add_account::refused_ews_certificate(&err)
+                && super::certificate::ask(&self.window, &issue).await
+            {
+                mailrs_tls::add_pin(issue.pin());
+                accepted.push(issue.pin());
+                continue;
+            }
+            self.exchange
+                .problem
+                .set_text(&add_account::ews_problem(&err));
+            self.exchange.problem.set_visible(true);
+            return;
+        }
     }
 
     // ---- The browser -------------------------------------------------------------
@@ -4649,6 +4923,11 @@ fn preview(this: &Rc<Dialog>, stage: &str) {
             this.open_calendar();
             this.calendar.server.set_text("cloud.reyes.studio");
             this.calendar.user.set_text("dana");
+        }
+        "exchange" => {
+            this.open_exchange();
+            this.exchange.email.set_text("dana@reyes.studio");
+            this.exchange.user.set_text("REYES\\dana");
         }
         "browser" | "browser-microsoft" => {
             let browser = if stage == "browser" {

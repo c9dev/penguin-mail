@@ -427,7 +427,7 @@ impl DateButton {
 /// Portuguese months in an English window.
 fn day_label(day: &glib::DateTime) -> String {
     chrono::NaiveDate::from_ymd_opt(day.year(), day.month() as u32, day.day_of_month() as u32)
-        .map(|day| crate::format::short_date(day, chrono::Local::now().date_naive()))
+        .map(|day| mailrs_client::format::short_date(day, chrono::Local::now().date_naive()))
         .unwrap_or_default()
 }
 

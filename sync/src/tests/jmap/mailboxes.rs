@@ -115,7 +115,7 @@ async fn a_mailbox_is_made_under_its_parent_renamed_and_deleted() {
 }
 
 #[tokio::test]
-async fn a_colour_is_refused_in_words() {
+async fn a_colour_is_left_to_this_computer() {
     let h = fastmail().await;
     let trips = h.fake.add_mailbox("Trips", None);
     let color = mailrs_gmail::LabelColor {
@@ -123,5 +123,5 @@ async fn a_colour_is_refused_in_words() {
         text_color: "#ffffff".into(),
     };
     let refused = h.mail().set_mailbox_color(&trips, &color).await;
-    assert!(matches!(refused, Err(crate::BackendError::Refused(_))));
+    assert!(matches!(refused, Err(crate::BackendError::Unsupported)));
 }

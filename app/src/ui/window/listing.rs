@@ -32,7 +32,7 @@ use super::on_screen::{OnScreen, Redraw, Revealed};
 use crate::search::typing::{self, Reach, Run, Typed, Typing};
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh, Splice, Ticket};
-pub(super) use crate::wanted::Answer;
+pub(super) use mailrs_client::wanted::Answer;
 
 #[cfg(test)]
 mod fake;
@@ -759,6 +759,7 @@ impl ListingRun {
         let mailbox = self.mailbox();
         let (_, view) = self.asks(&mailbox);
         let filtered = view.filter.active();
+        let sort = view.sort;
         let fresh = self.lists.changed(mailbox, named.clone(), view).await;
         let mailbox = self.mailbox();
         let prunes = mailbox.folder().is_some() && !filtered;
@@ -778,7 +779,7 @@ impl ListingRun {
                     .borrow_mut()
                     .screen
                     .feed()
-                    .place(fresh.rows, &held);
+                    .place(fresh.rows, &held, sort);
                 self.pane
                     .replace(&named, rows, &mailbox.title(), &fresh.subtitle);
             }

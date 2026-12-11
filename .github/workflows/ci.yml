@@ -81,7 +81,7 @@ jobs:
           jmap=$(any '^(jmap|sync|testmail|discover)/|^(Cargo\.lock|Cargo\.toml|scripts/test-images\.sh|\.github/workflows/ci\.yml)$')
           packaging=$(any '^(packaging|snap|app/data)/|^(Cargo\.lock|Cargo\.toml)$|^scripts/flatpak|^scripts/[^/]*macos|^\.github/workflows/|(^|/)build\.rs$')
           # The AppImage bundles the app itself, so any change to it counts.
-          appimage=$(any '^(app|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
+          appimage=$(any '^(app|client|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
           # macOS-only sources: files under macos paths, and Rust files that
           # name target_os = "macos" (find them with a grep over *.rs).
           macos=true
@@ -268,7 +268,7 @@ jobs:
       - name: The adapter against Dovecot
         run: cargo test -p mailrs-sync --test dovecot -- --nocapture
       - name: CalDAV and CardDAV against Radicale
-        run: cargo test -p mailrs-dav --test radicale && cargo test -p mailrs-sync --test radicale
+        run: cargo test -p mailrs-dav --test radicale && cargo test -p mailrs-sync --test radicale --test radicale_contacts
       - name: ManageSieve against Dovecot
         run: cargo test -p mailrs-sieve --test dovecot && cargo test -p mailrs-sync --test managesieve
       - name: POP3 against Dovecot
@@ -340,3 +340,12 @@ jobs:
           command -v Xvfb dbus-run-session || dnf install -y xorg-x11-server-Xvfb dbus-tools
           flatpak install --noninteractive -y --bundle penguin-mail.flatpak
           scripts/smoke-start.sh flatpak run io.github.c9dev.penguin-mail
+      # Without `separate-locales: false` the catalogues leave the app for a
+      # Locale extension nobody publishes, and every language but English
+      # disappears from the Preferences list.
+      - name: Every language has a catalogue
+        run: |
+          app=$(flatpak info --show-location io.github.c9dev.penguin-mail)/files
+          for lang in $(grep -vE '^[[:space:]]*(#|$)' po/LINGUAS); do
+            test -f "$app/share/locale/$lang/LC_MESSAGES/penguin-mail.mo" || { echo "no catalogue for $lang"; exit 1; }
+          done

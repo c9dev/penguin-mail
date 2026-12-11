@@ -37,6 +37,7 @@ use crate::settings::Permitted;
 use crate::{AccountServices, Accounts, AnyCalendar, BackendError, CalendarService, SyncError};
 
 mod attach;
+pub mod birthdays;
 pub mod event_change;
 mod list;
 mod read;
@@ -426,6 +427,16 @@ impl<A: Accounts> CalendarCopy<A> {
                 // accounts after it from being read.
                 Err(err) => {
                     tracing::warn!(account = account_id, %err, "could not refresh the calendar copy");
+                    // A revoked sign-in fails the same way until the person
+                    // signs in again, so it waits for the cadence instead of
+                    // failing, and logging, at every 15-second tick. Other
+                    // failures, such as the network, try again next tick.
+                    if matches!(err, SyncError::Backend(BackendError::NeedsReauth)) {
+                        self.last_read
+                            .lock()
+                            .expect("copy poisoned")
+                            .insert(account_id, now);
+                    }
                 }
             }
         }
@@ -459,6 +470,13 @@ impl<A: Accounts> CalendarCopy<A> {
                 self.report(account_id, AccountState::NeedsReauth).await
             }
             Some(_) if read.is_ok() => self.report(account_id, AccountState::Ok).await,
+            Some(_) => {
+                if let Err(SyncError::Backend(BackendError::Certificate(issue))) = &read {
+                    crate::certificate::note(account_id, Arc::clone(issue));
+                    self.report(account_id, AccountState::NeedsCertificate)
+                        .await;
+                }
+            }
             _ => {}
         }
         read

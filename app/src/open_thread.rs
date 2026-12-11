@@ -13,15 +13,16 @@ use crate::protection::run::{Claimed, Installed};
 use crate::protection::{self, Engine, Mark};
 use crate::translation::{Body, Language, Prose, Translation};
 
-pub mod inline;
+mod bookings;
+mod inline;
 pub mod loose;
 mod page;
 pub mod queued;
 mod receipt;
 pub mod run;
 
-pub use inline::{InlineImage, Served};
 pub use loose::{Loose, Origin, Parsed, loose_id};
+use mailrs_client::inline::InlineImage;
 #[cfg(test)]
 pub use page::Document;
 pub use page::{Article, Cleaned, Page, ToClean};
@@ -79,7 +80,10 @@ pub struct OpenThread {
     pub sealed: HashSet<String>,
     /// Contact photos by lower-case sender address, as `data:` URIs shared
     /// with the photo cache. A sender with none keeps the initials avatar.
-    pub photos: crate::render::Photos,
+    pub photos: mailrs_client::render::Photos,
+    /// Lower-case sender addresses whose every message in this thread
+    /// passed DMARC on the account's server, which may show a sender logo.
+    pub checked_senders: HashSet<String>,
     /// Set once the user unsubscribed from this thread's list.
     pub unsubscribed: bool,
     /// What the engine made of each protected message in this thread, by
@@ -109,6 +113,9 @@ pub struct OpenThread {
     /// The message the receipt card asks about, and whether its answer is
     /// on its way. `None` while the card is down.
     receipt_card: Option<(String, bool)>,
+    /// The booking and account cards, and the message they sit in. `None`
+    /// while there are none.
+    cards: Option<(String, Vec<mailrs_client::render::cards::Card>)>,
     /// The messages whose receipt card was answered while this thread
     /// was open. A store read that started before the answer was kept
     /// still says "not answered", and must not bring the card back.
@@ -162,6 +169,7 @@ impl OpenThread {
             opened_files: HashMap::new(),
             sealed: HashSet::new(),
             photos: HashMap::new(),
+            checked_senders: HashSet::new(),
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
@@ -171,6 +179,7 @@ impl OpenThread {
             loose: None,
             invitation_at: None,
             receipt_card: None,
+            cards: None,
             receipts_answered: HashSet::new(),
             reports: HashMap::new(),
             cleaned: HashMap::new(),
@@ -409,6 +418,14 @@ impl OpenThread {
         .map(|_| (target, &**body))
     }
 
+    /// The lower-case address of the sender the list band speaks for,
+    /// when the message has one.
+    pub fn list_sender(&self) -> Option<String> {
+        let (meta, _) = self.list_unsubscribe()?;
+        let email = meta.from.as_ref()?.email.trim().to_lowercase();
+        Some(email).filter(|e| !e.is_empty())
+    }
+
     /// Takes in the thread's messages as the store now has them, and
     /// answers with the ids whose bodies are still missing. A message that
     /// was not here before and arrived unread opens, since the reader has
@@ -604,7 +621,7 @@ impl OpenThread {
                         .as_deref()
                         .is_some_and(|id| !self.thumbnails.contains_key(id))
                         && a.mime_type.starts_with("image/")
-                        && !crate::render::shown_in_body(a, body)
+                        && !mailrs_client::render::shown_in_body(a, body)
                 })
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
@@ -662,6 +679,7 @@ mod tests {
             opened_files: HashMap::new(),
             sealed: HashSet::new(),
             photos: HashMap::new(),
+            checked_senders: HashSet::new(),
             unsubscribed: false,
             marks: HashMap::new(),
             asked: HashSet::new(),
@@ -671,6 +689,7 @@ mod tests {
             loose: None,
             invitation_at: None,
             receipt_card: None,
+            cards: None,
             receipts_answered: HashSet::new(),
             reports: HashMap::new(),
             cleaned: HashMap::new(),
@@ -688,7 +707,7 @@ mod tests {
             .insert("m1".to_string(), Ok(MessageBody::default().into()));
         // What Gmail fetched for the message as it arrived, including a
         // picture from a part nobody signed.
-        let stranger = crate::open_thread::InlineImage {
+        let stranger = mailrs_client::inline::InlineImage {
             mime: "image/png".to_string(),
             bytes: vec![0].into(),
         };
@@ -698,7 +717,7 @@ mod tests {
         )]));
         assert!(matches!(
             open.picture("m1", 0, "stranger"),
-            crate::open_thread::Served::Ready(_)
+            mailrs_client::inline::Served::Ready(_)
         ));
         let signed = MessageBody {
             html: Some("<img src=\"cid:logo\">".to_string()),
@@ -732,7 +751,7 @@ mod tests {
         assert_eq!(pictures["logo"].mime, "image/png");
         // The page's old address for the stranger reaches nothing now, and
         // the logo comes under a new one.
-        use crate::open_thread::Served;
+        use mailrs_client::inline::Served;
         assert_eq!(open.picture("m1", 0, "stranger"), Served::Gone);
         assert_eq!(open.picture("m1", 0, "logo"), Served::Gone);
         assert!(matches!(open.picture("m1", 1, "logo"), Served::Ready(_)));
@@ -880,6 +899,41 @@ mod tests {
             email: sender.to_string(),
         });
         meta
+    }
+
+    #[test]
+    fn a_reported_card_goes_back_only_to_a_message_of_its_own_thread() {
+        use mailrs_client::render::cards::Card;
+        use mailrs_domain::booking::{Booking, Key, Kind, Links, Source, State, Stay, Tag};
+        let card = Card {
+            id: 7,
+            booking: Booking {
+                key: Key::new(Tag::Stay, "a.example", Some("1"), ""),
+                kind: Kind::Stay(Stay::default()),
+                state: State::Confirmed,
+                source: Source::Assistant,
+                verified: true,
+                version_at: 0,
+                links: Links::default(),
+                before: vec![],
+            },
+            file: None,
+            synced: None,
+            reader: None,
+            status: vec![],
+        };
+        let mut open = thread(vec![message("m1", false)]);
+        open.take_cards("m1".into(), vec![card]);
+        let (at, taken) = open.take_card(7).expect("the page held it");
+        assert_eq!(at, "m1");
+        assert!(open.cards_of("m1").is_empty());
+        open.restore_card("elsewhere".into(), taken.clone());
+        assert!(
+            open.cards_of("elsewhere").is_empty(),
+            "not a message of this thread"
+        );
+        open.restore_card(at, taken);
+        assert_eq!(open.cards_of("m1").len(), 1);
     }
 
     #[test]

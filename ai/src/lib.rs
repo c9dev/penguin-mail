@@ -9,8 +9,10 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+mod api;
 pub mod bridge;
 mod detect;
+pub mod guard;
 mod history;
 pub mod mcp;
 mod providers;
@@ -18,7 +20,9 @@ mod sse;
 #[cfg(test)]
 mod tests;
 
-pub use detect::{Detected, detect};
+pub use api::ApiProvider;
+pub use detect::{Detected, detect, find_program};
+pub use providers::CliTool;
 
 /// A boxed future, so [`ToolHost`] stays object-safe.
 pub type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send + 'static>>;
@@ -91,6 +95,18 @@ pub enum ProviderConfig {
     ClaudeCode {
         command: PathBuf,
         model: Option<String>,
+    },
+    /// The user's login on another coding-agent CLI.
+    Cli {
+        tool: CliTool,
+        command: PathBuf,
+        model: Option<String>,
+    },
+    /// A hosted API with the user's key, under "API Key".
+    Api {
+        provider: ApiProvider,
+        api_key: String,
+        model: String,
     },
 }
 
@@ -174,7 +190,7 @@ impl Conversation {
     }
 
     /// Changes the next turn's reasoning preference without clearing history.
-    /// Claude Code follows its own settings; other providers may only reduce it.
+    /// Claude Code follows its own settings when on; other providers may only reduce it.
     pub fn set_thinking(&mut self, on: bool) {
         self.thinking = on;
         self.inner.set_thinking(on);

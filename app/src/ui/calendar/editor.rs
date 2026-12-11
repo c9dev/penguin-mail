@@ -1,5 +1,6 @@
-//! The event editor: one column of fields in the spec's order, a More row
-//! for the rarer ones, and a page for a custom repeat. It shows a `Draft`
+//! The event editor: one column of fields in the spec's order, its
+//! Time zone beside the times it reads, a More row for the rarer
+//! ones, and a page for a custom repeat. It shows a `Draft`
 //! and changes it through the draft's setters; the rules live there.
 //!
 //! Every handler below closes over `Rc::downgrade(&editor)`, never
@@ -18,7 +19,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use adw::prelude::*;
-use chrono::{Datelike, NaiveDate, NaiveTime, Timelike, Weekday};
+use chrono::{Datelike, NaiveDate, NaiveTime, Offset, Timelike, Weekday};
 use chrono_tz::{TZ_VARIANTS, Tz};
 use gtk::glib;
 use mailrs_domain::calendar::repeat::{Custom, Ends, Frequency, Repeat};
@@ -31,11 +32,11 @@ use mailrs_sync::Offers;
 
 use super::attachments::{self, Uploaded};
 use super::draft::{self, Draft, Part, TypeChoice};
-use super::layout;
 use super::tint;
-use super::words::{self, REMINDER_CHOICES};
 use crate::ui;
 use crate::ui::autocomplete::{self, Contacts};
+use mailrs_client::calendar_layout as layout;
+use mailrs_client::calendar_words::{self as words, REMINDER_CHOICES};
 
 /// The calendars a new event may go on, and every calendar by key.
 pub struct Choices {
@@ -101,6 +102,9 @@ struct Editor {
     start_time: RefCell<Option<gtk::DropDown>>,
     /// The Time zone row, shown only for a timed event.
     zone_row: RefCell<Option<adw::ComboRow>>,
+    /// The zone names beside the start and end times, shown while the
+    /// event's zone differs from the system's.
+    zone_tags: RefCell<Option<(gtk::Label, gtk::Label)>>,
     /// Set while a handler is writing a widget from the draft rather than
     /// the other way round, so that write does not read back as a change.
     quiet: Cell<bool>,
@@ -206,6 +210,7 @@ pub fn open(
         start_date: RefCell::new(None),
         start_time: RefCell::new(None),
         zone_row: RefCell::new(None),
+        zone_tags: RefCell::new(None),
         quiet: Cell::new(false),
         zone_touched: Cell::new(false),
         title_row: RefCell::new(None),
@@ -753,9 +758,14 @@ impl Editor {
         let starts = adw::ActionRow::builder().title(gettext("Starts")).build();
         starts.add_suffix(&start_date);
         starts.add_suffix(&start_time_drop);
+        let (start_tag, end_tag) = (zone_tag_label(), zone_tag_label());
+        starts.add_suffix(&start_tag);
         let ends = adw::ActionRow::builder().title(gettext("Ends")).build();
         ends.add_suffix(&end_date_button);
         ends.add_suffix(&end_time_drop);
+        ends.add_suffix(&end_tag);
+        *self.zone_tags.borrow_mut() = Some((start_tag, end_tag));
+        self.show_zone_tags();
 
         let weak = Rc::downgrade(self);
         let (t1, t2) = (start_time_drop.clone(), end_time_drop.clone());
@@ -784,6 +794,9 @@ impl Editor {
         group.add(&all_day);
         group.add(&starts);
         group.add(&ends);
+        // The zone sits with the times, not under More, so a calendar set
+        // to another zone shows which one the times are read in.
+        group.add(&self.zone_row());
         group
     }
 
@@ -848,21 +861,21 @@ impl Editor {
             select_time(drop, local_time(start, zone));
         }
         self.quiet.set(false);
+        self.show_zone_tags();
     }
 
-    /// Shows the Time zone row for a timed event only, on the draft's
-    /// zone once the row has its list.
+    /// Shows the Time zone row for a timed event only, on the zone the
+    /// draft's times are read in.
     fn show_zone(&self) {
         let Some(row) = self.zone_row.borrow().clone() else {
             return;
         };
         let (all_day, zone) = {
             let draft = self.draft.borrow();
-            (draft.all_day, draft.zone.clone())
+            (draft.all_day, draft.shown_zone())
         };
         row.set_visible(!all_day);
-        if row.model().is_some()
-            && let Some(i) = TZ_VARIANTS.iter().position(|tz| tz.name() == zone)
+        if let Some(i) = TZ_VARIANTS.iter().position(|tz| *tz == zone)
             && row.selected() != i as u32
         {
             // The row's handler would mark the zone as the person's own
@@ -889,6 +902,25 @@ impl Editor {
             select_time(drop, time);
         }
         self.quiet.set(false);
+        self.show_zone_tags();
+    }
+
+    /// Names the zone beside each time when it is not the system's, so a
+    /// clock read in another zone is never mistaken for local time.
+    fn show_zone_tags(&self) {
+        let Some((start_tag, end_tag)) = self.zone_tags.borrow().clone() else {
+            return;
+        };
+        let (zone, start, end, all_day) = {
+            let d = self.draft.borrow();
+            (d.shown_zone(), d.start, d.end, d.all_day)
+        };
+        for (tag, at) in [(start_tag, start), (end_tag, end)] {
+            let text = zone_tag(zone, self.view_zone, at).filter(|_| !all_day);
+            tag.set_visible(text.is_some());
+            tag.set_label(text.as_deref().unwrap_or_default());
+            tag.set_tooltip_text(Some(zone.name()));
+        }
     }
 
     // ---- Repeats ----
@@ -1279,6 +1311,7 @@ impl Editor {
                         draft.zone = calendar.zone.clone();
                     }
                 }
+                this.show_zone();
                 *this.reminders_calendar.borrow_mut() = calendar.clone();
                 if this.draft.borrow().reminders.is_none() {
                     this.rebuild_reminders();
@@ -1942,58 +1975,50 @@ impl Editor {
         }
     }
 
+    /// The Time zone the event's times are read in: the calendar's own
+    /// until the person picks another, which then sticks through
+    /// calendar changes. Its list is built when the editor opens.
+    fn zone_row(self: &Rc<Self>) -> adw::ComboRow {
+        let row = adw::ComboRow::builder()
+            .title(gettext("Time zone"))
+            .enable_search(true)
+            .build();
+        crate::ui::name_combo_row_items(&row);
+        row.set_visible(!self.draft.borrow().all_day);
+        row.set_sensitive(self.may(Part::Zone));
+        let names: Vec<&str> = TZ_VARIANTS.iter().map(|tz| tz.name()).collect();
+        row.set_model(Some(&gtk::StringList::new(&names)));
+        row.set_expression(Some(&gtk::PropertyExpression::new(
+            gtk::StringObject::static_type(),
+            None::<gtk::Expression>,
+            "string",
+        )));
+        let current = self.draft.borrow().shown_zone();
+        if let Some(i) = TZ_VARIANTS.iter().position(|tz| *tz == current) {
+            row.set_selected(i as u32);
+        }
+        let weak = Rc::downgrade(self);
+        row.connect_selected_notify(move |row| {
+            let Some(this) = weak.upgrade() else { return };
+            if this.quiet.get() {
+                return;
+            }
+            if let Some(tz) = TZ_VARIANTS.get(row.selected() as usize) {
+                this.draft.borrow_mut().zone = tz.name().to_string();
+                this.zone_touched.set(true);
+                this.show_zone_tags();
+            }
+        });
+        *self.zone_row.borrow_mut() = Some(row.clone());
+        row
+    }
+
     // ---- More ----
 
     fn more_group(self: &Rc<Self>) -> adw::PreferencesGroup {
         let group = adw::PreferencesGroup::new();
         let more =
             crate::ui::disclosure::row(adw::ExpanderRow::builder().title(gettext("More")).build());
-        let all_day = self.draft.borrow().all_day;
-
-        let zone_row = adw::ComboRow::builder()
-            .title(gettext("Time zone"))
-            .enable_search(true)
-            .build();
-        crate::ui::name_combo_row_items(&zone_row);
-        zone_row.set_visible(!all_day);
-        zone_row.set_sensitive(self.may(Part::Zone));
-        let weak = Rc::downgrade(self);
-        let built = Cell::new(false);
-        let zone_row_for_expand = zone_row.clone();
-        more.connect_expanded_notify(move |row| {
-            if !row.is_expanded() || built.get() {
-                return;
-            }
-            built.set(true);
-            let Some(this) = weak.upgrade() else { return };
-            let names: Vec<&str> = TZ_VARIANTS.iter().map(|tz| tz.name()).collect();
-            let model = gtk::StringList::new(&names);
-            let expression = gtk::PropertyExpression::new(
-                gtk::StringObject::static_type(),
-                None::<gtk::Expression>,
-                "string",
-            );
-            zone_row_for_expand.set_expression(Some(&expression));
-            zone_row_for_expand.set_model(Some(&model));
-            let current = this.draft.borrow().zone.clone();
-            if let Some(i) = TZ_VARIANTS.iter().position(|tz| tz.name() == current) {
-                zone_row_for_expand.set_selected(i as u32);
-            }
-            let weak = Rc::downgrade(&this);
-            zone_row_for_expand.connect_selected_notify(move |row| {
-                let Some(this) = weak.upgrade() else { return };
-                if this.quiet.get() {
-                    return;
-                }
-                if let Some(tz) = TZ_VARIANTS.get(row.selected() as usize) {
-                    this.draft.borrow_mut().zone = tz.name().to_string();
-                    this.zone_touched.set(true);
-                }
-            });
-        });
-        more.add_row(&zone_row);
-        *self.zone_row.borrow_mut() = Some(zone_row.clone());
-
         let busy = adw::SwitchRow::builder()
             .title(gettext("Show as busy"))
             .active(self.draft.borrow().busy)
@@ -2257,14 +2282,14 @@ pub(super) fn day_to_glib(day: NaiveDate) -> glib::DateTime {
 }
 
 fn format_date(day: NaiveDate) -> String {
-    crate::format::short_date(day, chrono::Local::now().date_naive())
+    mailrs_client::format::short_date(day, chrono::Local::now().date_naive())
 }
 
 fn time_dropdown(current: NaiveTime) -> gtk::DropDown {
     let times = draft::time_choices(current);
     let names: Vec<String> = times
         .iter()
-        .map(|&t| crate::clock_format::time_text(t))
+        .map(|&t| mailrs_client::clock_format::time_text(t))
         .collect();
     let refs: Vec<&str> = names.iter().map(String::as_str).collect();
     // Centred like the date button beside it: a drop-down left to fill
@@ -2274,10 +2299,39 @@ fn time_dropdown(current: NaiveTime) -> gtk::DropDown {
         .enable_search(true)
         .valign(gtk::Align::Center)
         .build();
+    drop.set_expression(Some(&time_expression()));
     if let Some(i) = times.iter().position(|t| *t == current) {
         drop.set_selected(i as u32);
     }
     drop
+}
+
+/// What a time drop-down's search reads: the string each row shows. Without
+/// an expression, typing in the search matches nothing.
+fn time_expression() -> gtk::Expression {
+    gtk::PropertyExpression::new(
+        gtk::StringObject::static_type(),
+        None::<gtk::Expression>,
+        "string",
+    )
+    .upcast()
+}
+
+fn zone_tag_label() -> gtk::Label {
+    gtk::Label::builder()
+        .valign(gtk::Align::Center)
+        .css_classes(["dim-label"])
+        .visible(false)
+        .build()
+}
+
+/// The short name of `zone` at `at` ("UTC", "CET"), or `None` when its clock
+/// reads the same as the system zone's `local` at that instant.
+fn zone_tag(zone: Tz, local: Tz, at: EpochMillis) -> Option<String> {
+    let instant = chrono::DateTime::from_timestamp_millis(at)?;
+    let there = instant.with_timezone(&zone);
+    (there.offset().fix() != instant.with_timezone(&local).offset().fix())
+        .then(|| there.format("%Z").to_string())
 }
 
 /// The time an open `gtk::DropDown` built by [`time_dropdown`] holds now,
@@ -2287,14 +2341,14 @@ fn selected_time(drop: &gtk::DropDown) -> Option<NaiveTime> {
         .selected_item()
         .and_downcast::<gtk::StringObject>()?
         .string();
-    crate::clock_format::parse_time_text(&text)
+    mailrs_client::clock_format::parse_time_text(&text)
 }
 
 fn select_time(drop: &gtk::DropDown, time: NaiveTime) {
     let times = draft::time_choices(time);
     let names: Vec<String> = times
         .iter()
-        .map(|&t| crate::clock_format::time_text(t))
+        .map(|&t| mailrs_client::clock_format::time_text(t))
         .collect();
     let refs: Vec<&str> = names.iter().map(String::as_str).collect();
     drop.set_model(Some(&gtk::StringList::new(&refs)));
@@ -2418,6 +2472,15 @@ fn fill_calendar_item(item: &gtk::Widget, calendar: &Calendar, address: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_zone_other_than_the_systems_is_named_beside_the_time() {
+        let at = 1_791_214_200_000; // 2026-10-05 15:30 UTC
+        let (utc, berlin) = (chrono_tz::UTC, chrono_tz::Europe::Berlin);
+        assert_eq!(zone_tag(utc, berlin, at).as_deref(), Some("UTC"));
+        assert_eq!(zone_tag(berlin, utc, at).as_deref(), Some("CEST"));
+        assert_eq!(zone_tag(berlin, berlin, at), None);
+    }
 
     fn calendar(id: &str, name: &str) -> Calendar {
         Calendar {

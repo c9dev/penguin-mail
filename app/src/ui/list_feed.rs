@@ -14,7 +14,7 @@
 //! Nothing here touches GTK or a clock. The run owns the timer; the feed
 //! only says when to start it and what to do when it fires.
 
-use mailrs_domain::{AccountId, ThreadSummary};
+use mailrs_domain::{AccountId, ListSort, ThreadSummary};
 use mailrs_sync::{Listing, Loaded, PAGE};
 
 /// A thread a change event named.
@@ -233,7 +233,12 @@ impl<R> ListFeed<R> {
     /// listed while an account's first sync was still filling the store
     /// said it held everything and never asked for the mail that came
     /// after.
-    pub fn place(&mut self, fresh: Vec<ThreadSummary>, held: &Loaded) -> Vec<ThreadSummary> {
+    pub fn place(
+        &mut self,
+        fresh: Vec<ThreadSummary>,
+        held: &Loaded,
+        sort: ListSort,
+    ) -> Vec<ThreadSummary> {
         let mut room = match self.more {
             true => 0,
             false => PAGE.saturating_sub(held.count),
@@ -243,7 +248,7 @@ impl<R> ListFeed<R> {
             let below = held
                 .last
                 .as_ref()
-                .is_none_or(|last| order(&row) < order(last));
+                .is_none_or(|last| sort.cmp(&row, last).is_gt());
             if !below {
                 kept.push(row);
             } else if room > 0 {
@@ -272,12 +277,6 @@ impl<R> ListFeed<R> {
     pub fn current(&self, ticket: Ticket) -> bool {
         ticket.0 == self.generation
     }
-}
-
-/// Where a row sorts in the list: newest first, ties broken as the store
-/// breaks them.
-pub fn order(row: &ThreadSummary) -> (i64, i64, &str) {
-    (row.last_message_at, -row.account_id, row.id.as_str())
 }
 
 #[cfg(test)]

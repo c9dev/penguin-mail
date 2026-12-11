@@ -361,3 +361,113 @@ async fn an_account_with_nothing_unread_leaves_no_undo_behind() {
 
     assert!(actions.undo().await.is_none());
 }
+
+/// A folder other than the inbox goes read the same way: on Gmail a
+/// person's label and the Spam role, while the inbox and other labels keep
+/// their unread mail.
+#[tokio::test]
+async fn a_gmail_label_and_the_spam_role_go_read_on_their_own() {
+    let h = harness().await;
+    let now = now_millis();
+    h.fake.seed(meta("i", "t1", now, &["INBOX", "UNREAD"]));
+    h.fake.seed(meta("s", "t2", now - 1, &["SPAM", "UNREAD"]));
+    h.fake
+        .seed(meta("w", "t3", now - 2, &["Label_1", "UNREAD"]));
+    h.fake
+        .seed(meta("o", "t4", now - 3, &["Label_2", "UNREAD"]));
+    h.bootstrap_all().await;
+    let actions = actions(&[(h.account_id, &h.sync)], &h.db);
+
+    let read = actions
+        .read_folders(
+            &[
+                (h.account_id, MailSet::Role(Role::Junk)),
+                (h.account_id, MailSet::Mailbox("Label_1".into())),
+            ],
+            History::Record,
+        )
+        .await;
+
+    assert!(read.failed.is_empty(), "{:?}", read.failed);
+    assert_eq!(read.read, 2);
+    let unread = |id: &str| h.fake.with(|s| has_label(&s.messages[id], "UNREAD"));
+    assert!(!unread("s") && !unread("w"));
+    assert!(unread("i") && unread("o"), "other folders stay unread");
+
+    let undone = actions.undo().await.expect("one undo for both folders");
+    assert!(unread("w") && unread("s"), "{:?}", undone.outcome.failed);
+}
+
+/// On IMAP the folder's own mailbox is searched for unseen mail, and mail
+/// in the inbox is left alone.
+#[tokio::test]
+async fn an_imap_folder_goes_read_and_the_inbox_stays_unread() {
+    use crate::fake::{FakeImap, raw_message};
+    use crate::services::ImapApi;
+    use crate::tests::{fake_settings, imap_harness_on};
+
+    let imap = FakeImap::new();
+    imap.add_mailbox("Work", None);
+    for (mailbox, id) in [("Work", "w1"), ("Work", "w2"), ("INBOX", "i1")] {
+        imap.deliver_flagged(
+            mailbox,
+            &raw_message(id, "Kites", now_millis(), None),
+            &[],
+            now_millis(),
+        );
+    }
+    let h = imap_harness_on(imap, fake_settings()).await;
+    h.bootstrap().await;
+    h.sync.follow_mailbox("Work").await.unwrap();
+
+    let read = actions(&[(h.account_id, &h.sync)], &h.db)
+        .read_folders_in_pages(
+            &[(h.account_id, MailSet::Mailbox("Work".into()))],
+            History::Record,
+            1,
+        )
+        .await;
+
+    assert!(read.failed.is_empty(), "{:?}", read.failed);
+    assert_eq!(read.read, 2);
+    assert!(h.imap.search("Work", "UNSEEN").await.unwrap().is_empty());
+    assert_eq!(h.imap.search("INBOX", "UNSEEN").await.unwrap().len(), 1);
+}
+
+/// Emptying Junk erases the Junk mailbox and leaves the Trash alone.
+#[tokio::test]
+async fn emptying_junk_leaves_the_trash_alone() {
+    let h = harness().await;
+    let now = now_millis();
+    h.fake.seed(meta("s", "t1", now, &["SPAM"]));
+    h.fake.seed(meta("z", "t2", now - 1, &["TRASH"]));
+    h.bootstrap_all().await;
+
+    let Permitted::Done(emptied) = actions(&[(h.account_id, &h.sync)], &h.db)
+        .empty(h.account_id, crate::Emptiable::Junk)
+        .await
+        .unwrap()
+    else {
+        panic!("permission is granted");
+    };
+
+    assert_eq!(emptied.deleted, 1);
+    assert!(h.fake.with(|s| !s.messages.contains_key("s")));
+    assert!(h.fake.with(|s| s.messages.contains_key("z")));
+}
+
+/// An account whose server has no Junk mailbox says so, so the window
+/// leaves it out of Empty Junk.
+#[tokio::test]
+async fn an_account_without_a_junk_folder_says_so() {
+    use crate::fake::FakeImap;
+    use crate::tests::{fake_settings, imap_harness_on};
+
+    let imap = FakeImap::new();
+    imap.with(|s| s.mailboxes.remove("Junk"));
+    let h = imap_harness_on(imap, fake_settings()).await;
+    h.bootstrap().await;
+    let actions = actions(&[(h.account_id, &h.sync)], &h.db);
+    assert!(actions.has_mailbox(h.account_id, crate::Emptiable::Trash));
+    assert!(!actions.has_mailbox(h.account_id, crate::Emptiable::Junk));
+}

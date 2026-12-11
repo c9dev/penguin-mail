@@ -95,6 +95,8 @@ pub(super) fn decide(
         } else {
             TriageAction::MarkUnread
         })),
+        Action::MarkRead => Some(Decision::Triage(TriageAction::MarkRead)),
+        Action::MarkUnread => Some(Decision::Triage(TriageAction::MarkUnread)),
         _ => None,
     }
 }

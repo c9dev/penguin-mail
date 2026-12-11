@@ -1,0 +1,20 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@easyjet.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of bookings@easyjet.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=bookings@easyjet.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=easyjet.example
+From: easyJet <bookings@easyjet.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Booking reference K4M9TQX: flight update
+Date: Thu, 05 Nov 2026 18:00:00 +0000
+Message-ID: <assistant-flight-delay@easyjet.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Dana,
+
+Your flight U2 7613 from Lisbon (LIS) to Amsterdam (AMS) on 2026-11-06 is delayed.
+It now leaves at 06:50 and arrives at 10:45.
+
+Booking reference: K4M9TQX
+
+easyJet

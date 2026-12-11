@@ -20,7 +20,7 @@ use super::triage::{Cancel, Decision, decide};
 use crate::ui::Mailbox;
 use crate::ui::conversation::Action;
 use crate::ui::moving::move_action;
-use crate::wanted::Answer;
+use mailrs_client::wanted::Answer;
 
 /// A mail button, and the keys and menu items that stand for one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,6 +31,8 @@ pub(super) enum Button {
     Junk,
     ToggleStar,
     ToggleRead,
+    MarkRead,
+    MarkUnread,
 }
 
 impl Button {
@@ -42,6 +44,8 @@ impl Button {
             Action::Junk => Button::Junk,
             Action::ToggleStar => Button::ToggleStar,
             Action::ToggleRead => Button::ToggleRead,
+            Action::MarkRead => Button::MarkRead,
+            Action::MarkUnread => Button::MarkUnread,
             _ => return None,
         })
     }
@@ -53,6 +57,8 @@ impl Button {
             Button::Junk => Action::Junk,
             Button::ToggleStar => Action::ToggleStar,
             Button::ToggleRead => Action::ToggleRead,
+            Button::MarkRead => Action::MarkRead,
+            Button::MarkUnread => Action::MarkUnread,
         }
     }
 }
@@ -1038,7 +1044,12 @@ mod tests {
             else {
                 panic!("the drop on {to:?} is taken");
             };
-            assert_eq!(action, MailAction::MoveTo { at: Box::new(to.clone()) });
+            assert_eq!(
+                action,
+                MailAction::MoveTo {
+                    at: Box::new(to.clone())
+                }
+            );
             assert_eq!(history, History::Record, "a carry can be undone");
             assert!(words.is_some(), "the carry names the mailbox");
         }

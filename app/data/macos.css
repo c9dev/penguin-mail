@@ -6,3 +6,8 @@
 .mailbox-row > label { font-size: 1em; }
 .thread-row .from { font-size: 1.08em; }
 .thread-row .date { font-size: 0.95em; }
+
+/* The composer reads at the lists' size too: its fields and its body
+   stayed at the desktop size beside the enlarged lists. */
+.composer-field { font-size: 1.2em; }
+.composer-body { font-size: 1.25em; }

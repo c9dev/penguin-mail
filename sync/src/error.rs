@@ -32,6 +32,10 @@ pub enum BackendError {
     /// an hour before it asks again.
     #[error("{}", download_limit())]
     DownloadLimit,
+    /// A server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     #[error("not found")]
     NotFound,
     /// The server no longer knows the sync state it was handed, and the
@@ -54,6 +58,10 @@ pub enum BackendError {
     /// The provider has no such service or cannot do this.
     #[error("the server cannot do that")]
     Unsupported,
+    /// A change refused before it reached the server, in the reader's
+    /// language, such as a malformed date.
+    #[error("{0}")]
+    Invalid(String),
     /// The provider has the service switched off for the app, as a Google
     /// Cloud project can for an API. Only turning it on at `enable_url`
     /// helps, so no permission prompt is worth showing.
@@ -95,6 +103,7 @@ impl From<GmailError> for BackendError {
             GmailError::Network(detail) => BackendError::Offline(detail),
             GmailError::RateLimited { retry_after } => BackendError::RateLimited(retry_after),
             GmailError::NotFound => BackendError::NotFound,
+            GmailError::Invalid(why) => BackendError::Invalid(why),
             GmailError::MissingScope => BackendError::NeedsPermission,
             GmailError::FileMissing(path) => BackendError::FileMissing(path),
             GmailError::ApiDisabled {

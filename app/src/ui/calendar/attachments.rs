@@ -122,11 +122,16 @@ pub fn share_note(file: &Attachment, has_guests: bool) -> Option<String> {
 }
 
 /// Opens `file` in the browser when its link is `https`. Anything else,
-/// such as a file still waiting to upload, opens nothing.
-pub fn open(file: &Attachment, from: &impl IsA<gtk::Widget>) {
+/// such as a file still waiting to upload, opens nothing. `opened` runs
+/// once the desktop has taken the link.
+pub fn open(file: &Attachment, from: &impl IsA<gtk::Widget>, opened: impl FnOnce() + 'static) {
     let Some(link) = file.link() else { return };
     let window = from.as_ref().root().and_downcast::<gtk::Window>();
-    gtk::UriLauncher::new(link).launch(window.as_ref(), gio::Cancellable::NONE, |_| {});
+    gtk::UriLauncher::new(link).launch(window.as_ref(), gio::Cancellable::NONE, move |done| {
+        if done.is_ok() {
+            opened();
+        }
+    });
 }
 
 /// The words a screen reader hears for a row that opens `file`.
@@ -153,7 +158,7 @@ pub fn row(file: &Attachment) -> adw::ActionRow {
         row.set_tooltip_text(Some(&gettext("Open in Browser")));
         ui::describe(&row, &title(file), &open_words(file));
         let opened = file.clone();
-        row.connect_activated(move |row| open(&opened, row));
+        row.connect_activated(move |row| open(&opened, row, || {}));
     }
     row
 }

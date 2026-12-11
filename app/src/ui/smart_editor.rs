@@ -54,6 +54,7 @@ pub fn present(
                 .map_or(0, |i| i as u32 + 1),
         )
         .build();
+    crate::ui::combo_value::widen_value(&scope);
     let matching = adw::ComboRow::builder()
         .title(gettext("Match"))
         .model(&gtk::StringList::new(&[
@@ -62,6 +63,7 @@ pub fn present(
         ]))
         .selected(if mailbox.match_all { 0 } else { 1 })
         .build();
+    crate::ui::combo_value::widen_value(&matching);
     let unread = adw::ComboRow::builder()
         .title(gettext("Unread count"))
         .model(&gtk::StringList::new(&[
@@ -75,6 +77,7 @@ pub fn present(
             UnreadCount::Server => 2,
         })
         .build();
+    crate::ui::combo_value::widen_value(&unread);
     let explain = |row: &adw::ComboRow| {
         row.set_subtitle(&match row.selected() {
             1 => gettext("Counts downloaded unread messages. Older mail may be missing."),

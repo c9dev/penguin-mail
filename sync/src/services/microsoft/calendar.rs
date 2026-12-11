@@ -101,12 +101,9 @@ fn answer(response: &str) -> Option<Answer> {
     }
 }
 
-/// Where a series keeps its clock: the zone Outlook made it in. UTC for a
-/// name the table lacks, and for anything that does not repeat.
+/// Where an event keeps its clock: the zone Outlook made it in. UTC for a
+/// name the table lacks. The instants stay the ones Graph answers in UTC.
 fn series_zone(e: &GraphEvent) -> Tz {
-    if e.recurrence.is_none() {
-        return chrono_tz::UTC;
-    }
     let named = e
         .recurrence
         .as_ref()
@@ -320,7 +317,7 @@ impl<G: GraphApi> Microsoft<G> {
         model::Event {
             calendar: calendar.to_string(),
             id: e.id.clone(),
-            uid: e.ical_uid.clone().unwrap_or_default(),
+            uid: e.uid().unwrap_or_default().to_string(),
             etag: e.etag.clone().unwrap_or_default(),
             start,
             end,
@@ -455,6 +452,9 @@ impl<G: GraphApi> Microsoft<G> {
         }
         if create {
             body["transactionId"] = json!(event.id);
+            if !event.uid.is_empty() {
+                body["singleValueExtendedProperties"] = mailrs_graph::uid_property(&event.uid);
+            }
         }
         Ok(body)
     }
@@ -766,7 +766,12 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
             trim_edit(&mut body, event, &current, &self.settings().address);
             self.graph().update_event(&event.id, &body, etag).await
         };
-        Ok(self.event_of(&written.map_err(|e| self.service(e))?, calendar))
+        let mut made = self.event_of(&written.map_err(|e| self.service(e))?, calendar);
+        // Graph's answer to a create names its own UID, not the one kept.
+        if create && !event.uid.is_empty() {
+            made.uid.clone_from(&event.uid);
+        }
+        Ok(made)
     }
 
     async fn remove_event(
@@ -810,7 +815,11 @@ impl<G: GraphApi> CalendarService for Microsoft<G> {
                 .create_event(&event.calendar, &body)
                 .await
                 .map_err(|e| self.service(e))?;
-            return Ok(self.event_of(&made, &event.calendar));
+            let mut made = self.event_of(&made, &event.calendar);
+            if !event.uid.is_empty() {
+                made.uid.clone_from(&event.uid);
+            }
+            return Ok(made);
         };
         if known.recurrence.is_some() && event.rules.is_empty() {
             return Ok(self.event_of(&known, &calendar));

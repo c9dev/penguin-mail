@@ -9,7 +9,7 @@
 //! widget or talks to Gmail.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -26,15 +26,14 @@ use super::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
-use crate::open_thread::{
-    Cleaned, Document, InlineImage, Loose, OpenThread, Origin, Page, ToClean, Unsent,
-};
+use crate::open_thread::{Cleaned, Document, Loose, OpenThread, Origin, Page, ToClean, Unsent};
 use crate::protection::Read;
-use crate::render::Theme;
 use crate::translation::Translation;
 use crate::ui::invitation::strip::{Strip, Verdict};
 use crate::ui::invitation::{AddTo, Showing};
-use crate::wanted::Screen as OnScreen;
+use mailrs_client::inline::InlineImage;
+use mailrs_client::render::Theme;
+use mailrs_client::wanted::Screen as OnScreen;
 
 /// The account and thread every fixture belongs to.
 pub const ACCOUNT: AccountId = 1;
@@ -653,7 +652,11 @@ impl Desk for FakeWindow {
         self.with(|screen| screen.images_always_allowed)
     }
 
-    fn photos(&self, _senders: &[String]) -> crate::render::Photos {
+    fn photos(
+        &self,
+        _senders: &[String],
+        _checked: &HashSet<String>,
+    ) -> mailrs_client::render::Photos {
         HashMap::new()
     }
 
@@ -676,6 +679,7 @@ impl Desk for FakeWindow {
             translation_revision: Some(screen.language_revision),
             never_translate: screen.never.clone(),
             offers_receipts: screen.offers_receipts,
+            show_cards: false,
         })
     }
 }
@@ -714,6 +718,14 @@ impl Effects for FakeWindow {
             }
             Ok(())
         })
+    }
+
+    fn checked_senders(
+        &self,
+        _account_id: AccountId,
+        _thread_id: String,
+    ) -> Answer<'_, HashSet<String>> {
+        Box::pin(async { HashSet::new() })
     }
 
     fn thread_messages(
@@ -924,6 +936,15 @@ impl Effects for FakeWindow {
         })
     }
 
+    fn bookings(
+        &self,
+        _account_id: AccountId,
+        _thread_id: String,
+        _bodies: Vec<(String, Arc<MessageBody>)>,
+    ) -> Answer<'_, Result<super::BookingCards, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
     fn answer_receipt(
         &self,
         _account_id: AccountId,
@@ -1061,6 +1082,9 @@ impl Effects for FakeWindow {
     fn translation_card(&self, card: Card) {
         self.reached(Step::Card);
         self.with(|screen| screen.cards.push(card));
+    }
+
+    fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {
     }
 
     fn receipt_card(&self, card: ReceiptCard) {

@@ -14,7 +14,8 @@ use super::{
 use crate::history::History;
 use crate::sse::SseReader;
 use crate::{
-    AgentEvent, AiError, DEFAULT_ROUNDS, Model, ModelList, ToolHost, ToolOutcome, ToolSpec,
+    AgentEvent, AiError, ApiProvider, DEFAULT_ROUNDS, Model, ModelList, ToolHost, ToolOutcome,
+    ToolSpec,
 };
 
 /// Added to the system prompt when the server refuses tool definitions.
@@ -35,6 +36,9 @@ pub(crate) struct OpenAiChat {
     pub(super) reasoning_off: bool,
     /// Model requests this turn may make, from Preferences.
     pub(super) rounds: usize,
+    /// The hosted API this chat talks to, when it is not a local server.
+    /// A named API never drops the tools: its error reaches the person.
+    pub(super) profile: Option<ApiProvider>,
     client: reqwest::Client,
 }
 
@@ -72,8 +76,27 @@ impl OpenAiChat {
             think: false,
             reasoning_off: false,
             rounds: DEFAULT_ROUNDS,
+            profile: None,
             client: http_client(),
         }
+    }
+
+    /// A chat with one of the hosted APIs under "API Key".
+    #[cfg(test)]
+    pub(crate) fn at(mut self, base_url: &str) -> OpenAiChat {
+        self.base_url = trim_base(base_url);
+        self
+    }
+
+    pub(crate) fn named(
+        provider: ApiProvider,
+        api_key: String,
+        model: String,
+        system_prompt: String,
+    ) -> OpenAiChat {
+        let mut chat = OpenAiChat::new(provider.base_url(), Some(api_key), model, system_prompt);
+        chat.profile = Some(provider);
+        chat
     }
 
     /// One request at the very least, so a hand-edited setting of zero still
@@ -163,7 +186,11 @@ impl OpenAiChat {
                 self.reasoning_off = true;
                 continue;
             }
-            if with_tools && (400..500).contains(&status) && mentions_tools(&message) {
+            if with_tools
+                && self.profile.is_none()
+                && (400..500).contains(&status)
+                && mentions_tools(&message)
+            {
                 tracing::warn!(status, "server rejected tools; continuing without them");
                 self.tools_off = true;
                 continue;
@@ -193,7 +220,10 @@ impl OpenAiChat {
             "stream": true,
             "messages": messages,
         });
-        if !self.think && !self.reasoning_off {
+        let takes_none = self
+            .profile
+            .is_none_or(|provider| provider.takes_no_reasoning(&self.model));
+        if !self.think && !self.reasoning_off && takes_none {
             body["reasoning_effort"] = json!("none");
         }
         if with_tools {

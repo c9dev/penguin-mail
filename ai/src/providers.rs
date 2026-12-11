@@ -2,8 +2,10 @@
 
 mod anthropic;
 mod claude_code;
+mod cli;
 mod handoff;
 mod openai;
+mod responses;
 mod think;
 
 use std::sync::Arc;
@@ -11,7 +13,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use crate::{AgentEvent, AiError, ModelList, ProviderConfig, ToolHost, ToolOutcome};
+use crate::{AgentEvent, AiError, ApiProvider, ModelList, ProviderConfig, ToolHost, ToolOutcome};
 
 pub(crate) use anthropic::AnthropicChat;
 #[cfg(test)]
@@ -21,7 +23,12 @@ pub(crate) use anthropic::{takes_format, thinking_request, thinks_unasked};
 #[cfg(test)]
 pub(crate) use claude_code::catalog_models;
 pub(crate) use claude_code::{ClaudeCodeChat, claude_aliases};
+pub use cli::CliTool;
+pub(crate) use cli::{CliChat, signed_in};
+#[cfg(test)]
+pub(crate) use cli::{Ctx, copilot_servers, plan as cli_plan};
 pub(crate) use openai::{OpenAiChat, model_ids};
+pub(crate) use responses::ResponsesChat;
 #[cfg(test)]
 pub(crate) use think::{Piece, ThinkTags};
 
@@ -32,6 +39,8 @@ pub(crate) enum State {
     OpenAi(OpenAiChat),
     Anthropic(AnthropicChat),
     ClaudeCode(ClaudeCodeChat),
+    Cli(CliChat),
+    Responses(ResponsesChat),
 }
 
 impl State {
@@ -51,6 +60,21 @@ impl State {
             ProviderConfig::ClaudeCode { command, model } => {
                 State::ClaudeCode(ClaudeCodeChat::new(command, model, system_prompt))
             }
+            ProviderConfig::Cli {
+                tool,
+                command,
+                model,
+            } => State::Cli(CliChat::new(tool, command, model, system_prompt)),
+            ProviderConfig::Api {
+                provider: ApiProvider::OpenAi,
+                api_key,
+                model,
+            } => State::Responses(ResponsesChat::new(api_key, model, system_prompt)),
+            ProviderConfig::Api {
+                provider,
+                api_key,
+                model,
+            } => State::OpenAi(OpenAiChat::named(provider, api_key, model, system_prompt)),
         }
     }
 
@@ -63,7 +87,7 @@ impl State {
                     api_key,
                     model,
                 },
-            ) => {
+            ) if chat.profile.is_none() => {
                 let base_url = openai::trim_base(base_url);
                 if chat.base_url != base_url || chat.api_key != *api_key || chat.model != *model {
                     chat.base_url = base_url;
@@ -87,12 +111,53 @@ impl State {
                 chat.model = model.clone().filter(|m| !m.is_empty());
                 return;
             }
+            (
+                State::Cli(chat),
+                ProviderConfig::Cli {
+                    tool,
+                    command,
+                    model,
+                },
+            ) if chat.tool == *tool => {
+                chat.command = command.clone();
+                chat.model = model.clone().filter(|m| !m.is_empty());
+                return;
+            }
+            (
+                State::OpenAi(chat),
+                ProviderConfig::Api {
+                    provider,
+                    api_key,
+                    model,
+                },
+            ) if chat.profile == Some(*provider) => {
+                chat.api_key = Some(api_key.clone());
+                if chat.model != *model {
+                    chat.model = model.clone();
+                    chat.reasoning_off = false;
+                }
+                return;
+            }
+            (
+                State::Responses(chat),
+                ProviderConfig::Api {
+                    provider: ApiProvider::OpenAi,
+                    api_key,
+                    model,
+                },
+            ) => {
+                chat.api_key = api_key.clone();
+                chat.model = model.clone();
+                return;
+            }
             _ => {}
         }
         let (prompt, history) = match self {
             State::OpenAi(chat) => (&chat.system_prompt, &mut chat.history),
             State::Anthropic(chat) => (&chat.system_prompt, &mut chat.history),
             State::ClaudeCode(chat) => (&chat.system_prompt, &mut chat.history),
+            State::Cli(chat) => (&chat.system_prompt, &mut chat.history),
+            State::Responses(chat) => (&chat.system_prompt, &mut chat.history),
         };
         // A new protocol cannot replay another provider's signed thinking
         // or tool calls. Carry their results as text, preserving whole turns.
@@ -104,6 +169,8 @@ impl State {
             State::OpenAi(chat) => chat.history = history,
             State::Anthropic(chat) => chat.history = history,
             State::ClaudeCode(chat) => chat.history = history,
+            State::Cli(chat) => chat.history = history,
+            State::Responses(chat) => chat.history = history,
         }
         *self = next;
     }
@@ -113,24 +180,33 @@ impl State {
             State::OpenAi(chat) => chat.system_prompt = prompt,
             State::Anthropic(chat) => chat.system_prompt = prompt,
             State::ClaudeCode(chat) => chat.system_prompt = prompt,
+            State::Cli(chat) => chat.system_prompt = prompt,
+            State::Responses(chat) => chat.system_prompt = prompt,
         }
     }
 
     /// Reasoning on an OpenAI-compatible server follows its default when
-    /// allowed, and asks to skip it otherwise. Claude Code has its own settings.
+    /// allowed, and asks to skip it otherwise. Claude Code follows its own
+    /// settings when allowed and skips thinking otherwise. The other coding
+    /// tools have their own settings.
     pub(crate) fn set_thinking(&mut self, on: bool) {
         match self {
             State::Anthropic(chat) => chat.think = on,
             State::OpenAi(chat) => chat.think = on,
-            State::ClaudeCode(_) => {}
+            State::ClaudeCode(chat) => chat.think = on,
+            State::Cli(_) | State::Responses(_) => {}
         }
     }
 
     /// Only Anthropic's API takes a schema for the reply. The other
     /// providers answer from the prompt, which says the shape in words.
     pub(crate) fn set_format(&mut self, schema: Value) {
-        if let State::Anthropic(chat) = self {
-            chat.format = Some(schema);
+        match self {
+            State::Anthropic(chat) => chat.format = Some(schema),
+            State::ClaudeCode(chat) => chat.format = Some(schema),
+            State::Cli(chat) => chat.format = Some(schema),
+            State::Responses(chat) => chat.format = Some(schema),
+            State::OpenAi(_) => {}
         }
     }
 
@@ -140,7 +216,7 @@ impl State {
         match self {
             State::Anthropic(chat) => chat.web = on,
             State::ClaudeCode(chat) => chat.web = on,
-            State::OpenAi(_) => {}
+            State::OpenAi(_) | State::Cli(_) | State::Responses(_) => {}
         }
     }
 
@@ -150,7 +226,8 @@ impl State {
         match self {
             State::OpenAi(chat) => chat.set_rounds(rounds),
             State::Anthropic(chat) => chat.set_rounds(rounds),
-            State::ClaudeCode(_) => {}
+            State::Responses(chat) => chat.set_rounds(rounds),
+            State::ClaudeCode(_) | State::Cli(_) => {}
         }
     }
 
@@ -164,6 +241,8 @@ impl State {
             State::OpenAi(chat) => chat.send(text, host, &events).await,
             State::Anthropic(chat) => chat.send(text, host, &events).await,
             State::ClaudeCode(chat) => chat.send(text, host, &events).await,
+            State::Cli(chat) => chat.send(text, host, &events).await,
+            State::Responses(chat) => chat.send(text, host, &events).await,
         }
     }
 }
@@ -177,12 +256,29 @@ pub(crate) async fn list_models(config: &ProviderConfig) -> Result<ModelList, Ai
             anthropic::list_models(&anthropic::default_base(), api_key).await
         }
         ProviderConfig::ClaudeCode { command, .. } => claude_code::list_models(command).await,
+        ProviderConfig::Cli { tool, command, .. } => cli::list_models(*tool, command).await,
+        ProviderConfig::Api {
+            provider, api_key, ..
+        } => {
+            let mut found =
+                openai::list_models(&openai::trim_base(provider.base_url()), Some(api_key)).await?;
+            // Gemini names its models `models/<id>`, and takes the bare id.
+            for model in &mut found.models {
+                if let Some(id) = model.id.strip_prefix("models/") {
+                    model.id = id.to_string();
+                }
+            }
+            found.models.retain(|model| provider.lists(&model.id));
+            Ok(found)
+        }
     }
 }
 
 pub(crate) async fn test(config: &ProviderConfig) -> Result<String, AiError> {
     match config {
-        ProviderConfig::OpenAiCompatible { .. } | ProviderConfig::Anthropic { .. } => {
+        ProviderConfig::OpenAiCompatible { .. }
+        | ProviderConfig::Anthropic { .. }
+        | ProviderConfig::Api { .. } => {
             let models = list_models(config).await?.models;
             Ok(match models.len() {
                 1 => "Connected, 1 model available".to_string(),
@@ -190,6 +286,7 @@ pub(crate) async fn test(config: &ProviderConfig) -> Result<String, AiError> {
             })
         }
         ProviderConfig::ClaudeCode { command, .. } => claude_code::test(command).await,
+        ProviderConfig::Cli { tool, command, .. } => cli::test(*tool, command).await,
     }
 }
 

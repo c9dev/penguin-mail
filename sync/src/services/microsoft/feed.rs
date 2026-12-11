@@ -40,6 +40,10 @@ pub(super) struct MicrosoftState {
     /// removals and arrivals still reach the store while it pages.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub inbox_repair: Option<Left>,
+    /// Each folder's total and unread count at the last listing, kept so a
+    /// restart can tell which folders changed while the app was closed.
+    #[serde(default)]
+    pub counts: BTreeMap<String, (u64, u64)>,
 }
 
 impl MicrosoftState {
@@ -77,11 +81,31 @@ impl<G: GraphApi> Microsoft<G> {
     }
 
     pub(super) async fn feed(&self, since: Option<&SyncState>) -> Result<Changes, BackendError> {
+        let state = since.map(MicrosoftState::read).transpose()?;
+        if let Some(state) = &state {
+            let listed = self.known().listed;
+            if !listed {
+                // After a restart the saved counts are what the first
+                // listing compares with, so mail a rule filed while the
+                // app was closed still arrives.
+                let mut known = self.known();
+                for (id, (total, unread)) in &state.counts {
+                    known.totals.insert(id.clone(), *total);
+                    known.unreads.insert(id.clone(), *unread);
+                }
+            } else if self.relist_due() {
+                // The folder counts say which other folders got mail. A
+                // failed listing leaves the last known folders and counts,
+                // so the Inbox and the role folders are still read.
+                if let Err(err) = self.list_mailboxes().await {
+                    tracing::warn!(%err, "listing the folders failed; using the last listing");
+                }
+            }
+        }
         let synced = self.synced().await?;
-        let Some(since) = since else {
+        let Some(mut state) = state else {
             return self.feed_start(synced).await;
         };
-        let mut state = MicrosoftState::read(since)?;
         let inbox = self.known().roles.get(&Role::Inbox).cloned();
         let repairing = inbox.as_deref().filter(|_| !state.whole_inbox);
         let mut repair_changes = Vec::new();
@@ -136,6 +160,7 @@ impl<G: GraphApi> Microsoft<G> {
         };
         let (mut removed, mut present) = (Vec::new(), Vec::new());
         let mut inbox_caught_up = false;
+        let mut read_to_the_end = Vec::new();
         for folder in due {
             let mut start = state.folders.get(&folder).cloned();
             if repairing.is_some() && Some(&folder) == inbox.as_ref() && start.is_none() {
@@ -154,6 +179,9 @@ impl<G: GraphApi> Microsoft<G> {
                         if Some(&folder) == inbox.as_ref() {
                             inbox_caught_up = matches!(left, Left::Delta(_));
                         }
+                        if matches!(left, Left::Delta(_)) {
+                            read_to_the_end.push(folder.clone());
+                        }
                         state.folders.insert(folder, left.link());
                         break;
                     }
@@ -162,7 +190,11 @@ impl<G: GraphApi> Microsoft<G> {
                     Err(BackendError::NotFound) if Some(&folder) != inbox.as_ref() => {
                         tracing::warn!("a synced folder is gone; no longer following it");
                         state.folders.remove(&folder);
-                        self.known().followed.remove(&folder);
+                        {
+                            let mut known = self.known();
+                            known.followed.remove(&folder);
+                            known.moved.remove(&folder);
+                        }
                         self.list_mailboxes().await?;
                         break;
                     }
@@ -188,6 +220,9 @@ impl<G: GraphApi> Microsoft<G> {
         // takes precedence over the snapshot on the same look.
         let mut changes = repair_changes;
         changes.extend(self.changes_from(removed, present).await?);
+        // A folder marked by its counts is read once; a later change to
+        // them marks it again.
+        self.known().moved.retain(|f| !read_to_the_end.contains(f));
         let state = match restarted {
             Some(restarted) => {
                 let mut restarted = MicrosoftState::read(&restarted)?;
@@ -200,14 +235,30 @@ impl<G: GraphApi> Microsoft<G> {
                 }
                 restarted.whole_inbox = state.whole_inbox;
                 restarted.inbox_repair = state.inbox_repair;
+                restarted.counts = self.counts();
                 restarted.written()
             }
             None => {
                 state.days = Some(days);
+                state.counts = self.counts();
                 state.written()
             }
         };
         Ok(Changes { changes, state })
+    }
+
+    fn counts(&self) -> BTreeMap<String, (u64, u64)> {
+        let known = self.known();
+        known
+            .totals
+            .iter()
+            .map(|(id, total)| {
+                (
+                    id.clone(),
+                    (*total, known.unreads.get(id).copied().unwrap_or(0)),
+                )
+            })
+            .collect()
     }
 
     /// Where every synced folder stands now, with no changes: each first
@@ -216,6 +267,7 @@ impl<G: GraphApi> Microsoft<G> {
         let mut state = MicrosoftState {
             days: Some(self.settings().window_days),
             whole_inbox: true,
+            counts: self.counts(),
             ..MicrosoftState::default()
         };
         for folder in synced {
@@ -320,6 +372,12 @@ impl<G: GraphApi> Microsoft<G> {
                     changes.extend(self.restated(&message, &now_in));
                 }
                 Err(GraphError::NotFound) => changes.push(RemoteChange::Deleted { id }),
+                // Quarantined after it was stored: it left the folder that
+                // reported it and cannot be read, so the store drops it.
+                Err(GraphError::AccessDenied { code }) => {
+                    super::fetch::skipped(&code);
+                    changes.push(RemoteChange::Deleted { id });
+                }
                 Err(err) => return Err(backend(err)),
             }
         }

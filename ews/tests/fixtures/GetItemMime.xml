@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written for these tests in the shape of the GetItem response on
+     https://learn.microsoft.com/en-us/exchange/client-developer/web-service-reference/getitem-operation-email-message
+     asking for the MIME content. The text decodes to a short message. -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Header><t:ServerVersionInfo MajorVersion="15" MinorVersion="0" MajorBuildNumber="1497" MinorBuildNumber="2" xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types" /></soap:Header>
+  <soap:Body>
+    <GetItemResponse xmlns:m="http://schemas.microsoft.com/exchange/services/2006/messages"
+                     xmlns:t="http://schemas.microsoft.com/exchange/services/2006/types"
+                     xmlns="http://schemas.microsoft.com/exchange/services/2006/messages">
+      <m:ResponseMessages>
+        <m:GetItemResponseMessage ResponseClass="Success">
+          <m:ResponseCode>NoError</m:ResponseCode>
+          <m:Items>
+            <t:Message>
+              <t:MimeContent CharacterSet="UTF-8">RnJvbTogYW5uQGV4YW1wbGUuY29tDQpTdWJqZWN0OiBIaQ0KDQpIZWxsbw0K</t:MimeContent>
+              <t:ItemId Id="ID-A" ChangeKey="CK1" />
+            </t:Message>
+          </m:Items>
+        </m:GetItemResponseMessage>
+        <m:GetItemResponseMessage ResponseClass="Error">
+          <m:MessageText>The specified object was not found in the store.</m:MessageText>
+          <m:ResponseCode>ErrorItemNotFound</m:ResponseCode>
+          <m:DescriptiveLinkKey>0</m:DescriptiveLinkKey>
+          <m:Items />
+        </m:GetItemResponseMessage>
+      </m:ResponseMessages>
+    </GetItemResponse>
+  </soap:Body>
+</soap:Envelope>

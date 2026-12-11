@@ -132,7 +132,7 @@ impl<A: Accounts> Tools<A> {
                 .map(|gone| {
                     json!({
                         "how": gone.how.as_str(),
-                        "when": crate::format::local(gone.at)
+                        "when": mailrs_client::format::local(gone.at)
                             .map(|at| at.format("%Y-%m-%d %H:%M").to_string())
                             .unwrap_or_default(),
                     })
@@ -141,7 +141,7 @@ impl<A: Accounts> Tools<A> {
                 "name": sender.name,
                 "email": sender.email,
                 "messages": sender.messages,
-                "last": crate::format::local(sender.last)
+                "last": mailrs_client::format::local(sender.last)
                     .map(|at| at.format("%Y-%m-%d %H:%M").to_string())
                     .unwrap_or_default(),
                 "way_out": way_out_key(way.as_ref()),

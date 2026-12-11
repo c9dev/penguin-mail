@@ -15,6 +15,10 @@ sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: penguin-mail
+# Keep the .mo files in /app/share/locale. By default flatpak-builder moves
+# them into a .Locale extension that the repository never publishes, and
+# the app then lists no language but English.
+separate-locales: false
 # Past the window and the network, the sandbox lets the app reach two
 # D-Bus services (the tray's watcher and notifications) and three places
 # on disk (Downloads, ~/.gnupg, and gpg-agent's socket folder). Each is

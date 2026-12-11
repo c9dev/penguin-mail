@@ -1,5 +1,5 @@
 use std::borrow::Cow;
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -7,10 +7,28 @@ use chrono::Local;
 use gtk::gdk;
 use gtk::subclass::prelude::*;
 use gtk::{glib, pango};
-use mailrs_domain::{FlagColor, ThreadSummary};
+use mailrs_domain::{FlagColor, Protection, ThreadSummary};
 
-use crate::format::{PALETTE, account_color_index, relative_date};
+use super::security_marks::{self, protection_word};
+
+use mailrs_client::booking_words;
+use mailrs_client::format::{PALETTE, account_color_index, relative_date};
 use mailrs_domain::translate::{fill, gettext};
+
+/// Whether rows draw the mark and the facts of a booking, which the
+/// "Show Booking Cards" preference turns off.
+static SHOW_BOOKINGS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+pub fn show_booking_marks(on: bool) {
+    SHOW_BOOKINGS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn booking_of(thread: &ThreadSummary) -> Option<&mailrs_domain::booking::Brief> {
+    thread
+        .booking
+        .as_deref()
+        .filter(|_| SHOW_BOOKINGS.load(std::sync::atomic::Ordering::Relaxed))
+}
 
 mod imp {
     use super::*;
@@ -23,6 +41,18 @@ mod imp {
         /// The sender's name, and after it the address (ruling R4), so a
         /// look-alike display name does not hide the real address.
         pub from: OnceCell<gtk::Label>,
+        /// The sender's room: the name alone in a compact row.
+        pub sender: OnceCell<gtk::Overlay>,
+        /// The row's text column, and its sender line, which a compact
+        /// row stretches into the whole row.
+        pub content: OnceCell<gtk::Box>,
+        pub top: OnceCell<gtk::Box>,
+        pub middle: OnceCell<gtk::Box>,
+        /// One line per message: the subject and the preview share a
+        /// line with the sender and the date.
+        pub compact: Cell<bool>,
+        /// The list's width, which a compact row takes its sender's room from.
+        pub list_width: Cell<i32>,
         /// The name alone, shown in place of `from` while the row is too
         /// narrow for `floor`.
         pub from_name: OnceCell<gtk::Label>,
@@ -44,6 +74,20 @@ mod imp {
         /// The calendar mark beside the subject, on while an open message
         /// of the thread carried a live invitation.
         pub invite: OnceCell<gtk::Image>,
+        /// The lock or seal beside the calendar mark, for a thread whose
+        /// message arrived encrypted or signed. Shown only while the
+        /// Show Security Marks setting is on.
+        pub secure: OnceCell<gtk::Image>,
+        /// The shield after it: what the sender checks add up to.
+        pub auth: OnceCell<gtk::Image>,
+        /// Whether the setting was on at the last bind, so the words a
+        /// screen reader says change with the mark.
+        pub secure_on: std::cell::Cell<bool>,
+        /// The mark of a booking beside the subject: a bed, a plane, a
+        /// parcel. It takes the invitation mark's place.
+        pub booking: OnceCell<gtk::Image>,
+        /// The booking's key facts, the first line of the preview.
+        pub facts: OnceCell<gtk::Label>,
         /// Opens the row's menu: at a point for a click, over the whole
         /// row for a key.
         pub menu: RefCell<Option<super::OpenMenu>>,
@@ -113,11 +157,14 @@ mod imp {
                 let row = weak.upgrade()?;
                 let imp = row.imp();
                 let (full, short) = (imp.from.get()?, imp.from_name.get()?);
-                let fits = imp.floor.borrow().as_deref().is_none_or(|floor| {
-                    let layout = full.create_pango_layout(None);
-                    layout.set_markup(floor);
-                    layout.pixel_size().0 <= overlay.width()
-                });
+                // A compact row has no room for the address, which its
+                // tooltip carries.
+                let fits = !imp.compact.get()
+                    && imp.floor.borrow().as_deref().is_none_or(|floor| {
+                        let layout = full.create_pango_layout(None);
+                        layout.set_markup(floor);
+                        layout.pixel_size().0 <= overlay.width()
+                    });
                 full.set_child_visible(fits);
                 short.set_child_visible(!fits);
                 Some(gdk::Rectangle::new(0, 0, overlay.width(), overlay.height()))
@@ -163,12 +210,24 @@ mod imp {
             let invite = marker("x-office-calendar-symbolic");
             invite.add_css_class("invite");
             invite.set_tooltip_text(Some(&gettext("Invitation")));
+            let secure = marker("penguin-mail-lock-symbolic");
+            secure.add_css_class("secure");
+            secure.set_visible(false);
+            let auth = marker("penguin-mail-shield-symbolic");
+            auth.add_css_class("auth");
+            auth.set_visible(false);
+            let booking = marker("penguin-mail-plane-symbolic");
+            booking.add_css_class("booking");
+            booking.set_visible(false);
             let count = gtk::Label::builder()
                 .css_classes(["count"])
                 .valign(gtk::Align::Center)
                 .build();
             middle.append(&subject);
             middle.append(&invite);
+            middle.append(&secure);
+            middle.append(&auth);
+            middle.append(&booking);
             middle.append(&count);
 
             let snippet = text_label("snippet");
@@ -176,6 +235,8 @@ mod imp {
             snippet.set_wrap_mode(pango::WrapMode::WordChar);
             snippet.set_lines(2);
             snippet.set_yalign(0.0);
+            let facts = text_label("facts");
+            facts.set_visible(false);
             let note = text_label("snippet");
             note.add_css_class("held-note");
             note.set_wrap(true);
@@ -185,12 +246,17 @@ mod imp {
 
             content.append(&top);
             content.append(&middle);
+            content.append(&facts);
             content.append(&snippet);
             content.append(&note);
             row.append(&dot);
             row.append(&avatar);
             row.append(&content);
 
+            let _ = self.sender.set(sender);
+            let _ = self.content.set(content);
+            let _ = self.top.set(top);
+            let _ = self.middle.set(middle);
             let _ = self.avatar.set(avatar);
             let _ = self.account.set(account);
             let _ = self.vip.set(vip);
@@ -202,6 +268,10 @@ mod imp {
             let _ = self.date.set(date);
             let _ = self.subject.set(subject);
             let _ = self.invite.set(invite);
+            let _ = self.secure.set(secure);
+            let _ = self.auth.set(auth);
+            let _ = self.booking.set(booking);
+            let _ = self.facts.set(facts);
             let _ = self.count.set(count);
             let _ = self.snippet.set(snippet);
             let _ = self.held.set(held);
@@ -286,9 +356,9 @@ const HUE_CLASSES: [&str; 9] = [
 const _: () = assert!(HUE_CLASSES.len() == PALETTE.len());
 
 /// Paints `avatar` in the hue the conversation gives the same person
-/// ([`crate::format::avatar_hue`]).
+/// ([`mailrs_client::format::avatar_hue`]).
 pub fn set_avatar_hue(avatar: &adw::Avatar, name: &str, address: &str) {
-    let hue = crate::format::avatar_hue(name, address);
+    let hue = mailrs_client::format::avatar_hue(name, address);
     for (index, class) in HUE_CLASSES.iter().enumerate() {
         match index == hue {
             true => avatar.add_css_class(class),
@@ -336,6 +406,29 @@ fn spoken(unread: bool, invitation: bool, sender: &str, subject: &str, snippet: 
     )
 }
 
+/// `described` with the wrapper's word and the shield's summary after it
+/// while the marks are on.
+fn with_protection(described: String, thread: &ThreadSummary, on: bool) -> String {
+    if !on {
+        return described;
+    }
+    let words = protection_word(thread.protection)
+        .into_iter()
+        .chain(security_marks::level(thread).map(security_marks::summary));
+    words.fold(described, |text, word| format!("{text}, {word}"))
+}
+
+/// `described` with the booking's kind and facts ahead of it.
+fn with_booking(thread: &ThreadSummary, described: String) -> String {
+    match booking_of(thread) {
+        Some(brief) => format!(
+            "{}, {described}",
+            booking_words::spoken_lead(brief, Local::now().date_naive())
+        ),
+        None => described,
+    }
+}
+
 /// What opens a row's menu, at the point a click landed on, or over the
 /// whole row for `None`.
 pub type OpenMenu = Rc<dyn Fn(Option<(f64, f64)>)>;
@@ -381,9 +474,12 @@ impl ThreadRow {
         &self,
         thread: &ThreadSummary,
         lines: crate::settings::PreviewLines,
+        density: crate::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
     ) {
+        let compact = density == crate::settings::ListDensity::Compact;
+        self.set_compact(compact);
         if bold_senders {
             self.add_css_class("bold-senders");
         } else {
@@ -401,21 +497,121 @@ impl ThreadRow {
         } else {
             lines.count()
         };
+        // The booking's facts take one of the preview's lines, as the
+        // mockup draws, and show even when the preview is off.
+        let count = count.saturating_sub(i32::from(booking_of(thread).is_some()));
         snippet.set_lines(count.max(1));
-        snippet.set_visible(count > 0 && !thread.snippet.trim().is_empty());
+        snippet.set_visible(!compact && count > 0 && !thread.snippet.trim().is_empty());
+        let imp = self.imp();
+        let sender = imp.sender.get().expect("sender exists");
+        if compact {
+            self.fit_sender();
+        }
+        sender.set_tooltip_text(
+            (compact && !thread.from_email.is_empty()).then_some(&*thread.from_email),
+        );
+        if compact {
+            let preview = match thread.held {
+                true => held_lines(&thread.snippet).0.to_owned(),
+                false => one_line(&thread.snippet),
+            };
+            let subject = imp.subject.get().expect("subject exists");
+            let shown = match thread.subject.trim().is_empty() {
+                true => gettext("(no subject)"),
+                false => thread.subject.clone(),
+            };
+            subject.set_markup(&compact_markup(
+                &shown,
+                if count > 0 { &preview } else { "" },
+            ));
+            imp.note.get().expect("note exists").set_visible(false);
+            imp.avatar.get().expect("avatar exists").set_visible(false);
+        }
         if count == 0 {
-            self.set_spoken(&spoken(
-                thread.unread,
-                thread.invitation,
-                &thread.from,
-                &thread.subject,
-                "",
+            self.set_spoken(&with_booking(
+                thread,
+                with_protection(
+                    spoken(
+                        thread.unread,
+                        thread.invitation,
+                        &thread.from,
+                        &thread.subject,
+                        "",
+                    ),
+                    thread,
+                    self.imp().secure_on.get(),
+                ),
             ));
         }
     }
 
-    pub fn bind(&self, thread: &ThreadSummary, show_account: bool, vip: bool, avatar: Avatar) {
+    /// Tells a compact row how wide its list is, so every row of the list
+    /// gives its sender the same room.
+    pub fn set_list_width(&self, width: i32) {
+        if self.imp().list_width.replace(width) != width && self.imp().compact.get() {
+            self.fit_sender();
+        }
+    }
+
+    /// A third of what is left of the row once its fixed parts are gone,
+    /// no more than [`COMPACT_SENDER`] characters and no fewer than
+    /// [`COMPACT_SENDER_LEAST`], so the subject gets the rest.
+    fn fit_sender(&self) {
         let imp = self.imp();
+        let sender = imp.sender.get().expect("sender exists");
+        let metrics = sender.pango_context().metrics(None, None);
+        let digit = (metrics.approximate_digit_width() / pango::SCALE).max(6);
+        sender.set_width_request(sender_room(imp.list_width.get(), digit));
+    }
+
+    /// Moves the subject line up beside the sender, or back under it. The
+    /// widgets are the same ones either way, so a row keeps its marks,
+    /// its states and its spoken name.
+    fn set_compact(&self, compact: bool) {
+        let imp = self.imp();
+        if imp.compact.replace(compact) == compact {
+            return;
+        }
+        let from = imp.from.get().expect("sender exists");
+        let (content, top, middle, sender) = (
+            imp.content.get().expect("content exists"),
+            imp.top.get().expect("top exists"),
+            imp.middle.get().expect("middle exists"),
+            imp.sender.get().expect("sender exists"),
+        );
+        match compact {
+            true => {
+                content.remove(middle);
+                top.insert_child_after(middle, Some(sender));
+                sender.set_hexpand(false);
+                // The label with the address would ask for its whole width,
+                // so it steps aside; `set_appearance` sizes what is left.
+                from.set_visible(false);
+                self.add_css_class("compact");
+            }
+            false => {
+                top.remove(middle);
+                content.insert_child_after(middle, Some(top));
+                sender.set_hexpand(true);
+                from.set_visible(true);
+                sender.set_width_request(-1);
+                self.remove_css_class("compact");
+            }
+        }
+        // The sender line chooses between name and address on the next layout.
+        sender.queue_allocate();
+    }
+
+    pub fn bind(
+        &self,
+        thread: &ThreadSummary,
+        show_account: bool,
+        vip: bool,
+        avatar: Avatar,
+        show_protection: bool,
+    ) {
+        let imp = self.imp();
+        imp.secure_on.set(show_protection);
         let face = imp.avatar.get().expect("avatar exists");
         match avatar {
             Avatar::Hidden => face.set_visible(false),
@@ -448,10 +644,11 @@ impl ThreadRow {
         } else {
             thread.from.as_str().into()
         };
-        get(&imp.from).set_markup(&sender_markup(&name, &thread.from_email));
+        // The address beside the name is the shown person's, not the sender's.
+        let email = person(thread).1;
+        get(&imp.from).set_markup(&sender_markup(&name, email));
         get(&imp.from_name).set_text(&name);
-        imp.floor
-            .replace(address_floor_markup(&name, &thread.from_email));
+        imp.floor.replace(address_floor_markup(&name, email));
         let date = get(&imp.date);
         // A Send Later row's preview says when it goes.
         date.set_visible(!thread.scheduled);
@@ -465,6 +662,7 @@ impl ThreadRow {
         } else {
             date.remove_css_class("unread");
         }
+        get(&imp.subject).set_use_markup(false);
         match thread.subject.trim().is_empty() {
             true => get(&imp.subject).set_label(&gettext("(no subject)")),
             false => get(&imp.subject).set_label(&thread.subject),
@@ -506,10 +704,46 @@ impl ThreadRow {
             .get()
             .expect("mute mark exists")
             .set_visible(thread.muted);
+        let brief = booking_of(thread);
         imp.invite
             .get()
             .expect("invitation mark exists")
-            .set_visible(thread.invitation);
+            .set_visible(thread.invitation && brief.is_none());
+        let secure = imp.secure.get().expect("security mark exists");
+        let word = protection_word(thread.protection).filter(|_| show_protection);
+        secure.set_visible(word.is_some());
+        secure.set_tooltip_text(word.as_deref());
+        secure.set_icon_name(Some(match thread.protection {
+            Some(Protection::Signed | Protection::SmimeSigned | Protection::SmimeOpaque) => {
+                "application-certificate-symbolic"
+            }
+            _ => "penguin-mail-lock-symbolic",
+        }));
+        let shield = imp.auth.get().expect("shield exists");
+        let level = security_marks::level(thread).filter(|_| show_protection);
+        shield.set_visible(level.is_some());
+        for class in ["auth-full", "auth-partial", "auth-warning"] {
+            shield.remove_css_class(class);
+        }
+        if let Some(level) = level {
+            let (icon, class) = security_marks::shield(level);
+            let details = security_marks::details(thread);
+            shield.set_icon_name(Some(icon));
+            shield.add_css_class(class);
+            shield.set_tooltip_text(details.as_deref());
+            shield.update_property(&[gtk::accessible::Property::Label(
+                &details.unwrap_or_default().replace('\n', ", "),
+            )]);
+        }
+        let mark = imp.booking.get().expect("booking mark exists");
+        mark.set_visible(brief.is_some());
+        let facts = get(&imp.facts);
+        facts.set_visible(brief.is_some() && !thread.held);
+        if let Some(brief) = brief {
+            mark.set_icon_name(Some(booking_words::icon(brief.tag)));
+            mark.set_tooltip_text(Some(&booking_words::kind_name(brief.tag)));
+            facts.set_label(&booking_words::fact_line(brief, Local::now().date_naive()));
+        }
         let account = imp.account.get().expect("account dot exists");
         account.set_visible(show_account);
         let wanted =
@@ -527,12 +761,19 @@ impl ThreadRow {
             ),
             false => thread.snippet.clone(),
         };
-        let described = spoken(
-            thread.unread,
-            thread.invitation,
-            &thread.from,
-            &thread.subject,
-            &snippet,
+        let described = with_booking(
+            thread,
+            with_protection(
+                spoken(
+                    thread.unread,
+                    thread.invitation,
+                    &thread.from,
+                    &thread.subject,
+                    &snippet,
+                ),
+                thread,
+                show_protection,
+            ),
         );
         self.set_spoken(&described);
     }
@@ -559,6 +800,35 @@ fn sender_markup(name: &str, address: &str) -> String {
     format!(
         "{name_part}\u{2002}<span weight=\"normal\" alpha=\"64%\" size=\"89%\">{}</span>",
         glib::markup_escape_text(address)
+    )
+}
+
+/// The most room a compact row gives its sender, in characters.
+const COMPACT_SENDER: i32 = 16;
+/// The least, in characters.
+const COMPACT_SENDER_LEAST: i32 = 7;
+/// What a compact row spends on its dot, marks and date, in pixels.
+const COMPACT_FIXED: i32 = 110;
+
+/// The width in pixels of a compact row's sender in a list `list_width`
+/// wide, given a digit's width. An unknown width (0) gets the most.
+fn sender_room(list_width: i32, digit: i32) -> i32 {
+    let (least, most) = (digit * COMPACT_SENDER_LEAST, digit * COMPACT_SENDER);
+    match list_width {
+        0 => most,
+        width => ((width - COMPACT_FIXED) / 3).clamp(least, most),
+    }
+}
+
+/// A compact row's subject and, dimmed after it, the start of the message.
+fn compact_markup(subject: &str, preview: &str) -> String {
+    let subject = glib::markup_escape_text(subject);
+    if preview.is_empty() {
+        return subject.to_string();
+    }
+    format!(
+        "{subject}\u{2002}<span weight=\"normal\" alpha=\"70%\">{}</span>",
+        glib::markup_escape_text(preview)
     )
 }
 
@@ -592,7 +862,7 @@ fn one_line(text: &str) -> String {
 
 #[cfg(test)]
 pub(crate) fn check_appearance() {
-    use crate::settings::PreviewLines;
+    use crate::settings::{ListDensity, PreviewLines};
     let row = ThreadRow::default();
     let item = glib::Object::new::<gtk::ListItem>();
     item.set_child(Some(&row));
@@ -608,8 +878,8 @@ pub(crate) fn check_appearance() {
         PreviewLines::One,
         PreviewLines::None,
     ] {
-        row.bind(&thread, false, false, Avatar::Hidden);
-        row.set_appearance(&thread, lines, false, false);
+        row.bind(&thread, false, false, Avatar::Hidden, false);
+        row.set_appearance(&thread, lines, ListDensity::Comfortable, false, false);
         assert!(row.has_css_class("unread"));
         assert!(row.has_css_class("normal-unread"));
         let snippet = row.imp().snippet.get().unwrap();
@@ -630,44 +900,221 @@ pub(crate) fn check_appearance() {
             )
         );
     }
+    // A booking row: its mark replaces the invitation's, its facts head the
+    // preview and take one of the preview's lines.
+    let booked = ThreadSummary {
+        invitation: true,
+        booking: Some(Box::new(mailrs_domain::booking::Brief {
+            tag: mailrs_domain::booking::Tag::Stay,
+            cancelled: false,
+            gist: mailrs_domain::booking::Gist::Stay {
+                from: mailrs_domain::booking::Day(20_000),
+                to: Some(mailrs_domain::booking::Day(20_003)),
+            },
+        })),
+        snippet: "Your reference is K7QX2M.".into(),
+        ..Default::default()
+    };
+    row.bind(&booked, false, false, Avatar::Hidden, false);
+    row.set_appearance(
+        &booked,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        false,
+        false,
+    );
+    let imp = row.imp();
+    assert!(imp.booking.get().unwrap().is_visible());
+    assert!(!imp.invite.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().label().contains("3 nights"));
+    assert_eq!(imp.snippet.get().unwrap().lines(), 1);
+    row.set_appearance(
+        &booked,
+        PreviewLines::One,
+        ListDensity::Comfortable,
+        false,
+        false,
+    );
+    assert!(!imp.snippet.get().unwrap().is_visible());
+    assert!(imp.facts.get().unwrap().is_visible());
+    assert!(
+        item.accessible_label().starts_with("Stay, "),
+        "the row says its kind first"
+    );
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    assert!(!imp.booking.get().unwrap().is_visible());
+    assert!(!imp.facts.get().unwrap().is_visible());
+    // The shield sums the sender checks: off with the setting, off while
+    // nothing is known, and a new class and icon when the level changes.
+    use mailrs_domain::security::{Dkim, Security};
+    thread.security = Some(Security {
+        dkim: Some(Dkim::Other),
+        spf: Some(true),
+        ..Security::default()
+    });
+    let shield = imp.auth.get().unwrap();
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    assert!(!shield.is_visible());
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(shield.is_visible() && shield.has_css_class("auth-partial"));
+    assert!(
+        shield
+            .tooltip_text()
+            .is_some_and(|t| t.contains("DKIM: Passed, signed by another domain\nSPF: Passed"))
+    );
+    thread.security = Some(Security {
+        dmarc: Some(false),
+        ..Security::default()
+    });
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(shield.has_css_class("auth-warning") && !shield.has_css_class("auth-partial"));
+    thread.security = None;
+    row.bind(&thread, false, false, Avatar::Hidden, true);
+    assert!(!shield.is_visible());
     for unread in [false, true] {
         thread.unread = unread;
         for bold_unread in [false, true] {
             for bold_senders in [true, false] {
-                row.bind(&thread, false, false, Avatar::Initials);
-                row.set_appearance(&thread, PreviewLines::Two, bold_unread, bold_senders);
+                row.bind(&thread, false, false, Avatar::Initials, false);
+                row.set_appearance(
+                    &thread,
+                    PreviewLines::Two,
+                    ListDensity::Comfortable,
+                    bold_unread,
+                    bold_senders,
+                );
                 assert_eq!(row.has_css_class("bold-senders"), bold_senders);
                 assert_eq!(row.has_css_class("normal-unread"), !bold_unread);
                 assert_eq!(row.has_css_class("unread"), unread);
                 assert!(row.imp().avatar.get().unwrap().is_visible());
-                row.bind(&thread, false, false, Avatar::Hidden);
+                row.bind(&thread, false, false, Avatar::Hidden, false);
                 assert!(!row.imp().avatar.get().unwrap().is_visible());
             }
         }
     }
     thread.snippet.clear();
-    row.bind(&thread, false, false, Avatar::Hidden);
-    row.set_appearance(&thread, PreviewLines::Two, true, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
     assert!(!row.imp().snippet.get().unwrap().is_visible());
     assert!(!row.has_css_class("normal-unread"));
     thread.scheduled = true;
     thread.snippet = "Sends tomorrow".into();
-    row.bind(&thread, false, false, Avatar::Hidden);
-    row.set_appearance(&thread, PreviewLines::None, false, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Comfortable,
+        false,
+        false,
+    );
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
     thread.scheduled = false;
     thread.id = mailrs_sync::mailbox::outbox_row(1);
     thread.snippet = "Sending failed, retrying later".into();
-    row.bind(&thread, false, false, Avatar::Hidden);
-    row.set_appearance(&thread, PreviewLines::None, false, false);
+    row.bind(&thread, false, false, Avatar::Hidden, false);
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Comfortable,
+        false,
+        false,
+    );
     assert!(row.imp().snippet.get().unwrap().is_visible());
     assert!(item.accessible_label().contains(&thread.snippet));
+
+    // Compact: the subject line joins the sender's line, the preview follows
+    // the subject, the address moves to a tooltip, and the spoken name stays.
+    let thread = ThreadSummary {
+        unread: true,
+        from: "Ada".into(),
+        from_email: "ada@example.com".into(),
+        subject: "Plans & dates".into(),
+        snippet: "See you\nthen".into(),
+        invitation: true,
+        starred: true,
+        ..Default::default()
+    };
+    row.bind(&thread, false, false, Avatar::Initials, false);
+    let said = spoken(true, true, "Ada", "Plans & dates", "See you\nthen");
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
+    let comfortable_said = item.accessible_label();
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Compact,
+        true,
+        false,
+    );
+    let imp = row.imp();
+    assert!(row.has_css_class("compact"));
+    assert_eq!(
+        imp.middle.get().unwrap().parent(),
+        imp.top.get().map(|t| t.clone().upcast())
+    );
+    assert!(!imp.snippet.get().unwrap().is_visible());
+    assert!(!imp.avatar.get().unwrap().is_visible());
+    assert!(imp.invite.get().unwrap().is_visible());
+    assert!(imp.star.get().unwrap().is_visible());
+    assert_eq!(
+        imp.sender.get().unwrap().tooltip_text().as_deref(),
+        Some("ada@example.com")
+    );
+    assert_eq!(
+        imp.subject.get().unwrap().text(),
+        "Plans & dates\u{2002}See you then"
+    );
+    assert_eq!(item.accessible_label(), comfortable_said);
+    assert_eq!(comfortable_said.as_str(), said);
+    row.set_appearance(
+        &thread,
+        PreviewLines::None,
+        ListDensity::Compact,
+        true,
+        false,
+    );
+    assert_eq!(imp.subject.get().unwrap().text(), "Plans & dates");
+    row.set_appearance(
+        &thread,
+        PreviewLines::Two,
+        ListDensity::Comfortable,
+        true,
+        false,
+    );
+    assert!(!row.has_css_class("compact"));
+    assert_eq!(
+        imp.middle.get().unwrap().parent(),
+        imp.content.get().map(|c| c.clone().upcast())
+    );
+    assert!(imp.snippet.get().unwrap().is_visible());
+    assert!(imp.sender.get().unwrap().tooltip_text().is_none());
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{address_floor_markup, held_lines, one_line, sender_markup, spoken};
+    use super::{address_floor_markup, held_lines, one_line, sender_markup, sender_room, spoken};
+
+    #[test]
+    fn a_compact_sender_takes_a_third_of_the_row_within_its_limits() {
+        // 8 px digits: 7 characters is 56 px and 16 is 128 px.
+        assert_eq!(sender_room(0, 8), 128);
+        assert_eq!(sender_room(392, 8), 94);
+        assert_eq!(sender_room(1100, 8), 128);
+        assert_eq!(sender_room(200, 8), 56);
+    }
 
     #[test]
     fn a_held_row_puts_the_servers_line_under_the_hour() {

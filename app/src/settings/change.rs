@@ -6,7 +6,7 @@
 //! parts of the window that now show something stale. Nothing here touches
 //! GTK, so the rules live under unit tests.
 
-use mailrs_domain::{Category, FlagColor, SmartMailbox};
+use mailrs_domain::{AccountId, Category, FlagColor, SmartMailbox};
 use mailrs_sync::HiddenAddress;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -14,8 +14,9 @@ use serde_json::{Value, json};
 use super::mcp::McpServer;
 
 use super::{
-    Choice, ColorScheme, ComposeFormat, Feature, MAX_ROUNDS, MIN_ROUNDS, MarkRead, PreviewLines,
-    ReadReceipts, RemoteImages, Settings, TextSize, UndoSend, Use, WebSearch,
+    Choice, ColorScheme, ComposeFormat, Feature, ListDensity, ListLayout, MAX_ROUNDS, MIN_ROUNDS,
+    MarkRead, PreviewLines, ReadReceipts, RemoteImages, Settings, ShortcutOverride, ShortcutPreset,
+    TextSize, UndoSend, Use, WebSearch,
 };
 
 /// One named change to the preferences.
@@ -23,17 +24,30 @@ use super::{
 pub enum Change {
     Threading(bool),
     PullToRefresh(bool),
+    ShowBookingCards(bool),
+    ReadBookingsWithAssistant(bool),
+    FileAwayAlerts(bool),
     MarkRead(MarkRead),
     FollowSelectionDirection(bool),
     RemoteImages(RemoteImages),
     TextSize(TextSize),
     PreviewLines(PreviewLines),
+    ShortcutPreset(ShortcutPreset),
+    /// Every key the person moved, replacing the last list.
+    Shortcuts(Vec<ShortcutOverride>),
+    ListDensity(ListDensity),
+    ListLayout(ListLayout),
     BoldUnread(bool),
     BoldSenders(bool),
     ShowAvatars(bool),
+    ShowLogos(bool),
+    ShowProtection(bool),
+    RemoveTrackers(bool),
     Toolbar(Option<Vec<crate::ui::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
+    /// Whether the app serves its tools to outside MCP clients.
+    McpServer(bool),
     /// Moves one step up or down the text sizes; `0` goes back to the default.
     StepTextSize(i32),
     ColorScheme(ColorScheme),
@@ -74,6 +88,8 @@ pub enum Change {
     ComposeFormat(ComposeFormat),
     /// Ask before a message that promises a file goes without one.
     CheckAttachments(bool),
+    /// Keep an open message in Drafts as it is written, or only when saved.
+    AutosaveDrafts(bool),
     /// Offer the read receipts senders ask for, or never ask.
     ReadReceipts(ReadReceipts),
     /// Open the composer with Sign on.
@@ -91,9 +107,14 @@ pub enum Change {
         column: super::MailColumn,
         width: i32,
     },
+    /// How the message list is ordered.
+    ListSort(mailrs_domain::ListSort),
+    /// The main window's size, saved as it closes.
+    WindowSize(super::WindowSize),
     /// The grid the calendar shows.
     CalendarView(super::CalendarView),
     ShowDeclinedEvents(bool),
+    ShowContactBirthdays(bool),
     /// The hours and days meetings usually run in.
     WorkingHours(mailrs_domain::calendar::hours::WorkingHours),
     /// Which day the calendar's grids start the week on.
@@ -106,6 +127,18 @@ pub enum Change {
     CalendarAccountFolded {
         email: String,
         folded: bool,
+    },
+    /// Mutes the event reminders of one calendar, or turns them back on.
+    CalendarMuted {
+        account: AccountId,
+        calendar: String,
+        muted: bool,
+    },
+    /// Stops the notifications for new mail in one account's Inbox, or
+    /// turns them back on.
+    InboxMuted {
+        account: AccountId,
+        muted: bool,
     },
     /// Folds the old one switch for every account into the per-account
     /// list: all of `emails` when it was on.
@@ -204,6 +237,10 @@ pub enum Change {
         account: String,
         full: Option<bool>,
     },
+    /// Hides the mailing list band for mail from this sender.
+    HideListNotice {
+        email: String,
+    },
     /// The dictionaries to check an account's mail against. Empty follows
     /// the desktop's locale.
     SpellLanguages {
@@ -251,6 +288,7 @@ pub enum Change {
 pub enum AiChange {
     AssistantReasoning(bool),
     TranslationReasoning(bool),
+    BookingsReasoning(bool),
     Language(String),
     /// Which model one feature uses.
     Use {
@@ -259,6 +297,8 @@ pub enum AiChange {
     },
     BaseUrl(String),
     ClaudeCommand(String),
+    /// The hosted API the "API Key" connection uses.
+    ApiProvider(mailrs_ai::ApiProvider),
     ConfirmActions(bool),
     /// How many model requests one assistant turn may make.
     MaxRounds(usize),
@@ -292,21 +332,33 @@ impl Change {
                     super::MailColumn::Messages => settings.message_list_width = width,
                 }
             }
+            Change::WindowSize(size) => settings.window_size = Some(size),
             Change::Threading(on) => settings.threading = on,
             Change::PullToRefresh(on) => settings.pull_to_refresh = on,
+            Change::ShowBookingCards(on) => settings.show_booking_cards = on,
+            Change::ReadBookingsWithAssistant(on) => settings.read_bookings_with_assistant = on,
+            Change::FileAwayAlerts(on) => settings.file_away_alerts = on,
             Change::MarkRead(when) => settings.mark_read = when,
             Change::FollowSelectionDirection(on) => settings.follow_selection_direction = on,
             Change::RemoteImages(when) => settings.remote_images = when,
             Change::TextSize(size) => settings.text_size = size,
             Change::PreviewLines(lines) => settings.preview_lines = lines,
+            Change::ShortcutPreset(preset) => settings.shortcut_preset = preset,
+            Change::Shortcuts(keys) => settings.shortcuts = keys,
+            Change::ListDensity(density) => settings.list_density = density,
+            Change::ListLayout(layout) => settings.list_layout = layout,
             Change::BoldUnread(on) => settings.bold_unread = on,
             Change::BoldSenders(on) => settings.bold_senders = on,
             Change::ShowAvatars(on) => settings.show_avatars = on,
+            Change::ShowLogos(on) => settings.show_logos = on,
+            Change::ShowProtection(on) => settings.show_protection = on,
+            Change::RemoveTrackers(on) => settings.remove_trackers = on,
             Change::Toolbar(slots) => {
                 settings.toolbar = slots.map(|s| crate::ui::toolbar::layout(Some(&s)))
             }
             Change::Sidebar(layout) => settings.sidebar = layout,
             Change::SoftwareRendering(on) => settings.software_rendering = on,
+            Change::McpServer(on) => settings.mcp_server = on,
             Change::StepTextSize(step) => {
                 settings.text_size = if step == 0 {
                     TextSize::Normal
@@ -344,6 +396,7 @@ impl Change {
             Change::UpdateAnnounced(version) => settings.announced_update = Some(version),
             Change::ComposeFormat(format) => settings.compose_format = format,
             Change::CheckAttachments(on) => settings.check_attachments = on,
+            Change::AutosaveDrafts(on) => settings.autosave_drafts = on,
             Change::ReadReceipts(when) => settings.read_receipts = when,
             Change::SignByDefault(on) => settings.sign_by_default = on,
             Change::EncryptWhenPossible(on) => settings.encrypt_when_possible = on,
@@ -366,8 +419,10 @@ impl Change {
             }
             Change::FlagColor(color) => settings.flag_color = color,
             Change::Space(space) => settings.space = space,
+            Change::ListSort(sort) => settings.list_sort = sort,
             Change::CalendarView(view) => settings.calendar_view = view,
             Change::ShowDeclinedEvents(on) => settings.show_declined_events = on,
+            Change::ShowContactBirthdays(on) => settings.show_contact_birthdays = on,
             Change::WorkingHours(hours) => settings.working_hours = hours,
             Change::WeekStart(week_start) => settings.week_start = week_start,
             Change::CalendarClock(clock) => settings.calendar_clock = clock,
@@ -377,6 +432,23 @@ impl Change {
                 settings.folded_calendar_accounts.retain(|e| *e != email);
                 if folded {
                     settings.folded_calendar_accounts.push(email);
+                }
+            }
+            Change::CalendarMuted {
+                account,
+                calendar,
+                muted,
+            } => {
+                let key = super::muted_key(account, &calendar);
+                settings.muted_calendars.retain(|k| *k != key);
+                if muted {
+                    settings.muted_calendars.push(key);
+                }
+            }
+            Change::InboxMuted { account, muted } => {
+                settings.muted_inboxes.retain(|a| *a != account);
+                if muted {
+                    settings.muted_inboxes.push(account);
                 }
             }
             Change::Signature { email, text } => settings.set_signature(&email, &text),
@@ -487,6 +559,12 @@ impl Change {
                     settings.storage_dismissed.remove(&account.to_lowercase());
                 }
             },
+            Change::HideListNotice { email } => {
+                let email = email.trim().to_lowercase();
+                if !email.is_empty() {
+                    settings.hidden_list_notices.insert(email);
+                }
+            }
             Change::SpellLanguages { account, languages } => {
                 let key = account.to_lowercase();
                 if languages.is_empty() {
@@ -556,6 +634,7 @@ impl AiChange {
         match self {
             AiChange::AssistantReasoning(on) => ai.assistant_reasoning = on,
             AiChange::TranslationReasoning(on) => ai.translation_reasoning = on,
+            AiChange::BookingsReasoning(on) => ai.bookings_reasoning = on,
             AiChange::Use { feature, choice } => ai.set_use(feature, choice),
             AiChange::Language(name) => {
                 if let Some(name) = crate::assistant::language::normalize(&name)
@@ -567,6 +646,21 @@ impl AiChange {
             }
             AiChange::BaseUrl(url) => ai.base_url = url,
             AiChange::ClaudeCommand(command) => ai.claude_command = command,
+            AiChange::ApiProvider(provider) => {
+                ai.api_provider = provider;
+                // A model name belongs to one provider, so a feature on
+                // this connection takes the new provider's model.
+                let model = ai.api_model(provider).to_string();
+                for choice in ai.uses.values_mut() {
+                    if let super::Use::Model {
+                        connection: super::AiProvider::Api,
+                        model: was,
+                    } = choice
+                    {
+                        *was = model.clone();
+                    }
+                }
+            }
             AiChange::ConfirmActions(on) => ai.confirm_actions = on,
             AiChange::MaxRounds(rounds) => ai.max_rounds = rounds.clamp(MIN_ROUNDS, MAX_ROUNDS),
             AiChange::AnalysisTools(on) => ai.analysis_tools = on,
@@ -659,9 +753,14 @@ settable! {
         RemoteImages => remote_images,
         TextSize => text_size,
         PreviewLines => preview_lines,
+        ListDensity => list_density,
+        ListLayout => list_layout,
         BoldUnread => bold_unread,
         BoldSenders => bold_senders,
         ShowAvatars => show_avatars,
+        ShowLogos => show_logos,
+        ShowProtection => show_protection,
+        RemoveTrackers => remove_trackers,
         SoftwareRendering => software_rendering,
         ColorScheme => color_scheme,
         Notifications => notifications,
@@ -673,6 +772,12 @@ settable! {
         ComposeFormat => compose_format,
     }
     held_back {
+        show_booking_cards,
+        read_bookings_with_assistant,
+        file_away_alerts,
+        // The person's own keys, a list of changes and a set to start from.
+        shortcut_preset,
+        shortcuts,
         account_colors,
         account_names,
         account_order,
@@ -684,9 +789,13 @@ settable! {
         // window's memory of the person's own clicks.
         mailbox_width,
         message_list_width,
+        list_sort,
+        window_size,
         calendar_view,
         last_calendar_account,
         folded_calendar_accounts,
+        muted_calendars,
+        muted_inboxes,
         toolbar,
         sidebar,
         // How the assistant's pane lays out its own turns belongs with the
@@ -699,6 +808,9 @@ settable! {
         // The composer reads this as a message goes out, so the assistant
         // has no business turning the warning off.
         check_attachments,
+        // Whether a draft is kept while it is written is the person's
+        // habit to set, not the assistant's.
+        autosave_drafts,
         // Telling a sender their mail was read is the person's call, so
         // the assistant does not turn the question on or off.
         read_receipts,
@@ -726,10 +838,16 @@ settable! {
         last_sender,
         // Which storage banners the person took down is their own click.
         storage_dismissed,
+        // Hiding the band is a click on the band; the assistant has no
+        // way to see which senders it would hide for.
+        hidden_list_notices,
         last_update_check,
         // Each server runs commands or reaches a service of the person's
         // choosing, so only Preferences adds one.
         mcp_servers,
+        // The switch that opens the app to outside AI tools: the assistant
+        // must never turn it on for itself, or for whoever wrote a message.
+        mcp_server,
         // Which buttons a notification carries is a list, and a setting the
         // assistant changes by name holds one value.
         notification_buttons,
@@ -745,6 +863,7 @@ settable! {
         // Hiding declined events is the person's own view of the calendar,
         // and so is which space the window opened on.
         show_declined_events,
+        show_contact_birthdays,
         sign_by_default,
         signatures,
         signature_modes,
@@ -779,6 +898,9 @@ pub enum Effect {
     ListShape,
     /// Whether a touchpad pull checks for mail.
     PullToRefresh,
+    /// Booking cards on or off, and alerts filed away or not: the sync
+    /// reads both, and the rows show or hide their marks.
+    Bookings,
     /// The sidebar's accounts: their order, names, colours, smart
     /// mailboxes, and VIPs.
     Accounts,
@@ -786,6 +908,10 @@ pub enum Effect {
     RowColors,
     /// Preview length and unread weight, without fetching the list again.
     RowAppearance,
+    /// The keys the windows answer to.
+    Shortcuts,
+    /// Whether the list and the conversation sit side by side or one at a time.
+    MailLayout,
     /// A smart mailbox's conditions, which the one on screen holds a copy of.
     SmartMailboxes,
     /// Who counts as a VIP, which the open conversation marks.
@@ -814,17 +940,23 @@ pub enum Effect {
     /// conversation's card reads.
     Translation,
     Toolbar,
+    /// Which senders' mailing list band is hidden, which the open
+    /// conversation's band reads.
+    ListNotices,
 }
 
 impl Effect {
     /// In the order the window applies them: accounts first, because the
     /// rows and the smart mailbox on screen read what it sets.
-    pub const ALL: [Effect; 17] = [
+    pub const ALL: [Effect; 21] = [
         Effect::ListShape,
         Effect::PullToRefresh,
+        Effect::Bookings,
         Effect::Accounts,
         Effect::RowColors,
         Effect::RowAppearance,
+        Effect::Shortcuts,
+        Effect::MailLayout,
         Effect::SmartMailboxes,
         Effect::Vips,
         Effect::FollowUps,
@@ -837,6 +969,7 @@ impl Effect {
         Effect::Calendar,
         Effect::Translation,
         Effect::Toolbar,
+        Effect::ListNotices,
     ];
 }
 
@@ -910,14 +1043,24 @@ impl Effects {
         let Settings {
             threading,
             pull_to_refresh,
+            show_booking_cards,
+            read_bookings_with_assistant,
+            file_away_alerts,
             mark_read,
             follow_selection_direction,
             remote_images,
             text_size,
             preview_lines,
+            shortcut_preset,
+            shortcuts,
+            list_density,
+            list_layout,
             bold_unread,
             bold_senders,
             show_avatars,
+            show_logos,
+            show_protection,
+            remove_trackers,
             toolbar,
             sidebar,
             software_rendering,
@@ -944,6 +1087,7 @@ impl Effects {
             account_colors,
             account_names,
             mcp_servers,
+            mcp_server,
             ai,
             assistant_details_expanded,
             assistant_allowed_tools,
@@ -956,10 +1100,12 @@ impl Effects {
             spell_words,
             last_sender,
             storage_dismissed,
+            hidden_list_notices,
             send_as,
             send_as_checked,
             compose_format,
             check_attachments,
+            autosave_drafts,
             read_receipts,
             sign_by_default,
             encrypt_when_possible,
@@ -971,13 +1117,18 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            list_sort,
+            window_size,
             calendar_view,
             show_declined_events,
+            show_contact_birthdays,
             working_hours,
             week_start,
             calendar_clock,
             last_calendar_account,
             folded_calendar_accounts,
+            muted_calendars,
+            muted_inboxes,
         } = after;
         // These leave the window as it is. The flag colour, the delay before
         // Send commits, and the rest are read when they are needed, so
@@ -1017,10 +1168,15 @@ impl Effects {
             send_as_checked,
             compose_format,
             check_attachments,
+            // Each open composer asks for this at its next autosave tick,
+            // so there is nothing for the window to do.
+            autosave_drafts,
             // The run reads this as each message opens.
             read_receipts,
             sign_by_default,
             encrypt_when_possible,
+            // Read when a link is clicked, so nothing on screen changes.
+            remove_trackers,
             // The pane reads this as it adds a row, and rows already in the
             // chat stay as the reader left them.
             assistant_details_expanded,
@@ -1028,6 +1184,8 @@ impl Effects {
             assistant_allowed_tools,
             // So do these, and the AI page stops a server it turns off.
             mcp_servers,
+            // The app starts or stops the socket itself, in `commit_settings`.
+            mcp_server,
             // A chat reads the skills as it starts, so a switch changes the
             // next chat rather than the one on screen.
             assistant_skills,
@@ -1040,8 +1198,10 @@ impl Effects {
             space,
             mailbox_width,
             message_list_width,
+            // The list reloads itself when the person picks an order.
+            list_sort,
+            window_size,
             calendar_view,
-            show_declined_events,
             // The grid and the free-time tool read this as they need it,
             // so changing it saves the file and stops there too.
             working_hours,
@@ -1051,6 +1211,9 @@ impl Effects {
             // The calendar sidebar folds the account itself as the
             // person clicks its heading.
             folded_calendar_accounts,
+            // The reminder scheduler reads this on each check, and the
+            // calendar sidebar redraws its own rows.
+            muted_calendars,
         );
         let smart_changed = *smart_mailboxes != before.smart_mailboxes;
         let colors_changed = *account_colors != before.account_colors;
@@ -1061,6 +1224,15 @@ impl Effects {
             .filter(|effect| match effect {
                 Effect::ListShape => *threading != before.threading,
                 Effect::PullToRefresh => *pull_to_refresh != before.pull_to_refresh,
+                Effect::Bookings => {
+                    *show_booking_cards != before.show_booking_cards
+                        || *read_bookings_with_assistant != before.read_bookings_with_assistant
+                        || ai.resolved(Feature::Bookings) != before.ai.resolved(Feature::Bookings)
+                        || ai.base_url != before.ai.base_url
+                        || ai.claude_command != before.ai.claude_command
+                        || ai.bookings_reasoning != before.ai.bookings_reasoning
+                        || *file_away_alerts != before.file_away_alerts
+                }
                 Effect::Accounts => {
                     smart_changed
                         || colors_changed
@@ -1068,14 +1240,22 @@ impl Effects {
                         || *sidebar != before.sidebar
                         || *account_order != before.account_order
                         || *account_names != before.account_names
+                        || *muted_inboxes != before.muted_inboxes
                 }
                 Effect::RowColors => colors_changed,
                 Effect::RowAppearance => {
                     *preview_lines != before.preview_lines
+                        || *list_density != before.list_density
                         || *bold_unread != before.bold_unread
                         || *bold_senders != before.bold_senders
                         || *show_avatars != before.show_avatars
+                        || *show_logos != before.show_logos
+                        || *show_protection != before.show_protection
                 }
+                Effect::Shortcuts => {
+                    *shortcut_preset != before.shortcut_preset || *shortcuts != before.shortcuts
+                }
+                Effect::MailLayout => *list_layout != before.list_layout,
                 Effect::SmartMailboxes => smart_changed,
                 Effect::Vips => vips_changed,
                 Effect::FollowUps => *suggest_follow_ups != before.suggest_follow_ups,
@@ -1092,6 +1272,7 @@ impl Effects {
                         != (before.ai.provider, before.ai.model_on(before.ai.provider))
                 }
                 Effect::Toolbar => *toolbar != before.toolbar,
+                Effect::ListNotices => *hidden_list_notices != before.hidden_list_notices,
                 Effect::TextSize => *text_size != before.text_size,
                 Effect::Contacts => {
                     *contacts != before.contacts || *contact_accounts != before.contact_accounts
@@ -1099,7 +1280,10 @@ impl Effects {
                 Effect::Theme => *color_scheme != before.color_scheme,
                 Effect::Language => *language != before.language,
                 Effect::Calendar => {
-                    *week_start != before.week_start || *calendar_clock != before.calendar_clock
+                    *week_start != before.week_start
+                        || *calendar_clock != before.calendar_clock
+                        || *show_contact_birthdays != before.show_contact_birthdays
+                        || *show_declined_events != before.show_declined_events
                 }
                 Effect::Translation => {
                     *never_translate != before.never_translate || ai.language != before.ai.language
@@ -1139,11 +1323,77 @@ mod tests {
     }
 
     #[test]
+    fn shortcut_choices_persist_and_only_move_the_keys() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{Settings, ShortcutOverride, ShortcutPreset};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.shortcut_preset, ShortcutPreset::PenguinMail);
+        assert!(before.shortcuts.is_empty());
+        let moved = ShortcutOverride {
+            action: "win.archive".into(),
+            default: "e".into(),
+            trigger: "y".into(),
+        };
+        for change in [
+            Change::ShortcutPreset(ShortcutPreset::Gmail),
+            Change::Shortcuts(vec![moved.clone()]),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![Effect::Shortcuts]
+            );
+        }
+        let text = toml::to_string(&Settings {
+            shortcuts: vec![moved],
+            ..Settings::default()
+        })
+        .unwrap();
+        assert!(text.contains("[[shortcuts]]") && text.contains("default = \"e\""));
+    }
+
+    #[test]
+    fn list_density_and_layout_persist_and_default_to_todays_list() {
+        use super::{Change, Effect, Effects};
+        use crate::settings::{ListDensity, ListLayout, Settings};
+        let before: Settings = toml::from_str("").unwrap();
+        assert_eq!(before.list_density, ListDensity::Comfortable);
+        assert_eq!(before.list_layout, ListLayout::Columns);
+        for (change, effect) in [
+            (
+                Change::ListDensity(ListDensity::Compact),
+                Effect::RowAppearance,
+            ),
+            (
+                Change::ListLayout(ListLayout::FullWidth),
+                Effect::MailLayout,
+            ),
+        ] {
+            let mut after = before.clone();
+            change.apply_to(&mut after);
+            let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+            assert_eq!(saved, after);
+            assert_eq!(
+                Effects::between(&before, &saved).iter().collect::<Vec<_>>(),
+                vec![effect]
+            );
+        }
+    }
+
+    #[test]
     fn sender_appearance_changes_persist_and_only_redraw_rows() {
         use super::{Change, Effect, Effects};
         use crate::settings::Settings;
         let before = Settings::default();
-        for change in [Change::BoldSenders(true), Change::ShowAvatars(false)] {
+        for change in [
+            Change::BoldSenders(true),
+            Change::ShowAvatars(false),
+            Change::ShowLogos(false),
+            Change::ShowProtection(true),
+        ] {
             let mut after = before.clone();
             change.apply_to(&mut after);
             let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
@@ -1153,6 +1403,49 @@ mod tests {
                 vec![Effect::RowAppearance]
             );
         }
+    }
+
+    #[test]
+    fn removing_trackers_is_on_by_default_and_persists_without_redrawing() {
+        use super::{Change, Effects};
+        use crate::settings::Settings;
+        let before: Settings = toml::from_str("").unwrap();
+        assert!(before.remove_trackers);
+        let mut after = before.clone();
+        Change::RemoveTrackers(false).apply_to(&mut after);
+        let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
+        assert!(!saved.remove_trackers);
+        assert!(Effects::between(&before, &saved).iter().next().is_none());
+    }
+
+    #[test]
+    fn the_window_size_round_trips_without_refreshing_mail() {
+        use crate::settings::{Settings, WindowSize};
+        let size = WindowSize {
+            width: 1100,
+            height: 700,
+            maximized: true,
+        };
+        let mut settings = Settings::default();
+        assert_eq!(settings.window_size, None);
+        let effects = super::Change::WindowSize(size).apply(&mut settings);
+        assert!(effects.is_empty());
+        let saved: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(saved.window_size, Some(size));
+    }
+
+    #[test]
+    fn a_remembered_window_is_cut_to_the_monitor_and_not_below_its_least() {
+        use crate::settings::WindowSize;
+        let size = |width, height| WindowSize {
+            width,
+            height,
+            maximized: false,
+        };
+        assert_eq!(size(1320, 840).fit((1920, 1080)), (1320, 840));
+        assert_eq!(size(2400, 1300).fit((1366, 768)), (1366, 768));
+        assert_eq!(size(10, 10).fit((1366, 768)), WindowSize::LEAST);
+        assert_eq!(size(2400, 1300).fit((i32::MAX, i32::MAX)), (2400, 1300));
     }
 
     #[test]
@@ -1182,7 +1475,8 @@ mod tests {
     }
 
     use super::*;
-    use crate::settings::AiProvider;
+    use crate::settings::{AiProvider, Use};
+    use mailrs_ai::ApiProvider;
     use mailrs_domain::smart::{Condition, Field};
 
     fn effects(change: Change) -> Effects {
@@ -1321,6 +1615,25 @@ mod tests {
     }
 
     #[test]
+    fn a_hidden_list_notice_is_kept_by_lower_case_sender() {
+        let mut settings: Settings = toml::from_str("threading = true\n").unwrap();
+        assert!(
+            settings.hidden_list_notices.is_empty(),
+            "an older file has none"
+        );
+        Change::HideListNotice {
+            email: " News@List.example ".into(),
+        }
+        .apply(&mut settings);
+        Change::HideListNotice { email: " ".into() }.apply(&mut settings);
+        let read: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(
+            read.hidden_list_notices.iter().collect::<Vec<_>>(),
+            ["news@list.example"]
+        );
+    }
+
+    #[test]
     fn a_storage_banner_taken_down_stays_down_across_runs() {
         let mut settings: Settings = toml::from_str("threading = true\n").unwrap();
         assert!(
@@ -1374,6 +1687,38 @@ mod tests {
     }
 
     #[test]
+    fn contact_birthdays_persist_and_redraw_only_when_changed() {
+        let mut settings = Settings::default();
+        assert!(!settings.show_contact_birthdays);
+        assert!(
+            !toml::from_str::<Settings>("")
+                .unwrap()
+                .show_contact_birthdays
+        );
+        for on in [true, false] {
+            assert_eq!(
+                Change::ShowContactBirthdays(on)
+                    .apply(&mut settings)
+                    .iter()
+                    .collect::<Vec<_>>(),
+                vec![Effect::Calendar]
+            );
+            assert!(
+                Change::ShowContactBirthdays(on)
+                    .apply(&mut settings)
+                    .is_empty()
+            );
+            let saved = toml::to_string(&settings).unwrap();
+            assert_eq!(
+                toml::from_str::<Settings>(&saved)
+                    .unwrap()
+                    .show_contact_birthdays,
+                on
+            );
+        }
+    }
+
+    #[test]
     fn a_change_that_alters_nothing_has_no_effects() {
         let settings = Settings::default();
         assert!(effects_from(&settings, Change::Threading(settings.threading)).is_empty());
@@ -1401,6 +1746,51 @@ mod tests {
             },
         });
         assert!(effects(anthropic).has(Effect::Assistant));
+    }
+
+    #[test]
+    fn another_api_provider_brings_its_own_model_to_every_feature_on_the_connection() {
+        let mut settings = Settings::default();
+        settings.ai.provider = AiProvider::Api;
+        settings
+            .ai
+            .api_models
+            .insert(ApiProvider::OpenAi, "gpt-6.2-sol".into());
+        settings
+            .ai
+            .api_models
+            .insert(ApiProvider::Xai, "grok-4.7".into());
+        settings.ai.uses.insert(
+            Feature::Bookings,
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "gpt-6.2-sol".into(),
+            },
+        );
+        settings.ai.uses.insert(
+            Feature::Translation,
+            Use::Model {
+                connection: AiProvider::Local,
+                model: "qwen".into(),
+            },
+        );
+        let effects = Change::Ai(AiChange::ApiProvider(ApiProvider::Xai)).apply(&mut settings);
+        assert!(effects.has(Effect::Assistant), "the pane shows the model");
+        assert_eq!(settings.ai.model_on(AiProvider::Api), "grok-4.7");
+        assert_eq!(
+            settings.ai.use_for(Feature::Bookings),
+            Use::Model {
+                connection: AiProvider::Api,
+                model: "grok-4.7".into()
+            }
+        );
+        assert_eq!(
+            settings.ai.use_for(Feature::Translation),
+            Use::Model {
+                connection: AiProvider::Local,
+                model: "qwen".into()
+            }
+        );
     }
 
     #[test]
@@ -1475,6 +1865,64 @@ mod tests {
     }
 
     #[test]
+    fn muting_a_calendar_is_remembered_once_and_turned_back_on() {
+        let mut settings = Settings::default();
+        for muted in [true, true] {
+            Change::CalendarMuted {
+                account: 3,
+                calendar: "Shared".into(),
+                muted,
+            }
+            .apply_to(&mut settings);
+        }
+        assert_eq!(settings.muted_calendars, vec!["3/Shared".to_string()]);
+        Change::CalendarMuted {
+            account: 3,
+            calendar: "Shared".into(),
+            muted: false,
+        }
+        .apply_to(&mut settings);
+        assert!(settings.muted_calendars.is_empty());
+    }
+
+    #[test]
+    fn muting_an_inbox_is_remembered_once_saved_and_turned_back_on() {
+        let mut settings = Settings::default();
+        let effects = Change::InboxMuted {
+            account: 3,
+            muted: true,
+        }
+        .apply(&mut settings);
+        assert_eq!(effects.iter().collect::<Vec<_>>(), vec![Effect::Accounts]);
+        Change::InboxMuted {
+            account: 3,
+            muted: true,
+        }
+        .apply_to(&mut settings);
+        assert_eq!(settings.muted_inboxes, vec![3]);
+        let saved: Settings = toml::from_str(&toml::to_string(&settings).unwrap()).unwrap();
+        assert_eq!(saved.muted_inboxes, vec![3]);
+        Change::InboxMuted {
+            account: 3,
+            muted: false,
+        }
+        .apply_to(&mut settings);
+        assert!(settings.muted_inboxes.is_empty());
+    }
+
+    #[test]
+    fn showing_declined_events_redraws_the_calendar() {
+        let mut settings = Settings::default();
+        assert_eq!(
+            Change::ShowDeclinedEvents(true)
+                .apply(&mut settings)
+                .iter()
+                .collect::<Vec<_>>(),
+            vec![Effect::Calendar]
+        );
+    }
+
+    #[test]
     fn a_folded_calendar_account_is_remembered_by_address() {
         let mut settings = Settings::default();
         Change::CalendarAccountFolded {
@@ -1546,7 +1994,11 @@ mod tests {
             Change::UpdateAnnounced("0.2.0".into()),
             Change::Space(crate::settings::Space::Calendar),
             Change::CalendarView(crate::settings::CalendarView::Day),
-            Change::ShowDeclinedEvents(true),
+            Change::CalendarMuted {
+                account: 1,
+                calendar: "work".into(),
+                muted: true,
+            },
             Change::SkillEnabled {
                 id: "claude-code/pdf".into(),
                 on: true,
@@ -1730,6 +2182,7 @@ mod tests {
         let mut after = before.clone();
         after.threading = !before.threading;
         after.pull_to_refresh = !before.pull_to_refresh;
+        after.show_booking_cards = !before.show_booking_cards;
         after.smart_mailboxes[0].name = "Renamed".into();
         after.account_colors.insert("ann@example.com".into(), 2);
         after.vips.insert("bo@example.com".into(), "Bo".into());
@@ -1738,12 +2191,15 @@ mod tests {
         after.ai.provider = AiProvider::Local;
         after.text_size = TextSize::Small;
         after.bold_unread = false;
+        after.shortcut_preset = crate::settings::ShortcutPreset::Gmail;
+        after.list_layout = crate::settings::ListLayout::FullWidth;
         after.contact_accounts = vec!["ann@example.com".into()];
         after.color_scheme = ColorScheme::Dark;
         after.language = "pt_PT".into();
         after.week_start = mailrs_domain::calendar::week::WeekStart::Monday;
         after.never_translate = vec!["pt".into()];
         after.toolbar = Some(vec![]);
+        after.hidden_list_notices.insert("news@list.example".into());
         let effects = Effects::between(&before, &after);
         assert_eq!(effects.iter().collect::<Vec<_>>(), Effect::ALL);
     }
@@ -1880,13 +2336,39 @@ mod tests {
     }
 
     #[test]
+    fn reading_bookings_with_the_assistant_starts_on_and_touches_the_reader() {
+        let mut settings = Settings::default();
+        assert!(settings.read_bookings_with_assistant);
+        let effects = Change::ReadBookingsWithAssistant(false).apply(&mut settings);
+        assert!(!settings.read_bookings_with_assistant);
+        assert!(effects.has(Effect::Bookings));
+        // Choosing another model for Reading Bookings does too.
+        let effects = Change::Ai(AiChange::Use {
+            feature: Feature::Bookings,
+            choice: Use::Model {
+                connection: AiProvider::ClaudeCode,
+                model: String::new(),
+            },
+        })
+        .apply(&mut settings);
+        assert!(effects.has(Effect::Bookings));
+        // So does letting it reason.
+        let effects = Change::Ai(AiChange::BookingsReasoning(true)).apply(&mut settings);
+        assert!(settings.ai.bookings_reasoning);
+        assert!(effects.has(Effect::Bookings));
+    }
+
+    #[test]
     fn every_effect_has_a_change_that_causes_it() {
         // A window arm nothing can reach is dead code; this catches it.
         let changes = [
             Change::Toolbar(Some(vec![])),
             Change::Threading(false),
             Change::PullToRefresh(true),
+            Change::ShowBookingCards(false),
             Change::BoldUnread(false),
+            Change::ShortcutPreset(crate::settings::ShortcutPreset::Gmail),
+            Change::ListLayout(crate::settings::ListLayout::FullWidth),
             Change::AccountName {
                 email: "ann@example.com".into(),
                 name: "Ann".into(),
@@ -1920,6 +2402,9 @@ mod tests {
             Change::NeverTranslate {
                 language: "pt".into(),
                 never: true,
+            },
+            Change::HideListNotice {
+                email: "news@list.example".into(),
             },
         ];
         let mut seen: Vec<Effect> = Vec::new();

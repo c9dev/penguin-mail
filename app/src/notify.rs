@@ -30,6 +30,9 @@ pub enum Button {
     MarkRead,
     Delete,
     Reply,
+    /// On the notification of a mail with a sign-in code, which the app
+    /// adds itself; no preference lists it.
+    CopyCode,
 }
 
 impl Button {
@@ -53,6 +56,7 @@ impl Button {
             Button::MarkRead => "mark-read",
             Button::Delete => "delete",
             Button::Reply => "reply",
+            Button::CopyCode => "copy-code",
         }
     }
 
@@ -62,6 +66,7 @@ impl Button {
             Button::MarkRead => gettext("Mark as Read"),
             Button::Delete => gettext("Delete"),
             Button::Reply => gettext("Reply"),
+            Button::CopyCode => gettext("Copy Code"),
         }
     }
 
@@ -73,7 +78,7 @@ impl Button {
             Button::Archive => TriageAction::Archive,
             Button::MarkRead => TriageAction::MarkRead,
             Button::Delete => TriageAction::Trash,
-            Button::Reply => return None,
+            Button::Reply | Button::CopyCode => return None,
         };
         Some(MailAction::Triage(triage))
     }
@@ -104,7 +109,7 @@ pub fn still_applies(button: Button, message: &MessageMeta) -> bool {
         Button::Archive => message.in_role(Role::Inbox),
         Button::MarkRead => message.is_unread(),
         Button::Delete => !message.in_role(Role::Trash),
-        Button::Reply => true,
+        Button::Reply | Button::CopyCode => true,
     }
 }
 
@@ -134,6 +139,17 @@ pub struct Notice {
     /// all the ones a summary counted. Each names its message id, which
     /// is how the app later asks the store whether it is still unread.
     pub counted: Vec<Target>,
+}
+
+impl Notice {
+    /// Puts Copy Code first on the notice of one message. GNOME Shell
+    /// draws three buttons at most, so two of the others stay.
+    pub fn offer_code(&mut self) {
+        if self.target.is_some() && !self.buttons.contains(&Button::CopyCode) {
+            self.buttons.truncate(2);
+            self.buttons.insert(0, Button::CopyCode);
+        }
+    }
 }
 
 /// The notifications for `messages`: one each for up to three, one summary
@@ -423,7 +439,10 @@ mod tests {
     #[test]
     fn a_shown_thread_reads_back_its_account_and_thread() {
         let target = Target::thread(7, "a:b");
-        assert_eq!(thread_shown(&thread_shown_for(&target)), Some((7, "a:b".to_string())));
+        assert_eq!(
+            thread_shown(&thread_shown_for(&target)),
+            Some((7, "a:b".to_string()))
+        );
         assert_eq!(thread_shown("x:y"), None);
         assert_eq!(thread_shown("7:"), None);
         assert_eq!(thread_shown("7"), None);
@@ -474,6 +493,27 @@ mod tests {
         let subject_only = notices(vec![message], true, false, true, Long, vec![]).remove(0);
         assert_eq!(subject_only.subtitle, "Kites");
         assert!(subject_only.body.is_empty());
+    }
+
+    #[test]
+    fn copy_code_goes_first_and_leaves_room_for_two_buttons() {
+        let message = mailrs_sync::fake::meta("m", "t", 0, &["INBOX"]);
+        let mut notice = notices(
+            vec![message],
+            true,
+            true,
+            false,
+            crate::settings::NotificationPreviewLength::Medium,
+            Button::DEFAULT.to_vec(),
+        )
+        .remove(0);
+        assert!(!notice.buttons.contains(&Button::CopyCode));
+        notice.offer_code();
+        notice.offer_code();
+        assert_eq!(
+            notice.buttons,
+            [Button::CopyCode, Button::MarkRead, Button::Delete]
+        );
     }
 
     #[test]

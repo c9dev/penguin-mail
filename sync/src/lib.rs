@@ -7,6 +7,7 @@ mod backoff;
 pub mod calendar;
 pub mod calendar_copy;
 pub mod calendar_reach;
+pub mod certificate;
 pub mod config;
 mod connect;
 pub mod contacts;
@@ -56,20 +57,22 @@ pub const WAIT_CEILING: std::time::Duration = std::time::Duration::from_secs(60)
 /// only the pages a thread touches take memory.
 pub const WORKER_STACK: usize = 8 << 20;
 
+pub use account::bookings::{set_file_away, set_reading};
+pub use account::reader::{Ask, Asking, BookingReader, set_reader};
 pub use account::{
     ALL_MAIL, AccountSync, DEFAULT_BODY_CACHE_BYTES, DEFAULT_WINDOW_DAYS, Emptied,
     FETCH_CONCURRENCY, Searched, window_longer, window_reach,
 };
 pub use actions::{
-    Accounts, Categorized, Failure, History, MailAction, MailActions, NewLabels, Outcome, Recorded,
-    Returned, Undone,
+    Accounts, Categorized, Emptiable, Failure, History, MailAction, MailActions, NewLabels,
+    Outcome, Recorded, Returned, Undone,
 };
 pub use api::{AccountClient, DraftRef, GmailApi, SavedDraft};
 pub use backoff::{MOST_TRIES, backoff_delay, poll_offset, retry_delay, with_jitter};
 pub use calendar::{Added, Calendar};
 pub use connect::{
     Clients, Connected, Connector, JmapGrant, JmapGrantRow, JmapSessions, KEYRING, Lacks, auth_of,
-    connect_account, connect_caldav, connect_imap, connect_jmap, connect_microsoft,
+    connect_account, connect_caldav, connect_ews, connect_imap, connect_jmap, connect_microsoft,
     connect_microsoft_at, connect_pop3, jmap_grant, pop3_servers_for, server_of, servers_for,
     smtp_login,
 };
@@ -92,7 +95,7 @@ pub use services::{
     AutoReplyService, Backfill, CalDav, CalendarService, CardDav, Changes, Claimed,
     ContactsService, Found, GmailImap, GmailImapParts, Google, GraphApi, Held, ID_PAGE_SIZE,
     IdentityService, Imap, ImapApi, ImapSettings, Jmap, JmapApi, JmapSettings, JmapSieve,
-    KeywordsOf, KeywordsPage, LIST_PAGE_SIZE, LocalRules, Look, Looked, MailBackend,
+    KeywordsOf, KeywordsPage, LIST_PAGE_SIZE, LocalContacts, LocalRules, Look, Looked, MailBackend,
     MailCapabilities, Microsoft, MicrosoftSettings, Missing, NoMail, Offers, Pop3, Pop3Settings,
     Priority, RAW_LIMIT, RawMessage, ReceiptOut, Refused, Relocated, RemoteChange, RemoteRef,
     RulesBeside, RulesPlace, RulesService, SERVER_REPLY_SCRIPT, SearchQuery, SendAsAddress,

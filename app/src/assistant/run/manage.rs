@@ -188,6 +188,7 @@ fn contact_fields(input: &Value) -> ContactFields {
         emails: strings(input, "emails"),
         phones: strings(input, "phones"),
         organization: given("organization"),
+        ..Default::default()
     }
 }
 
@@ -607,6 +608,51 @@ impl<A: Accounts> Tools<A> {
                 })
                 .await?;
             Ok(json!({"updated": contact_json(&changed, &account.email)}))
+        }))
+    }
+
+    /// Deletes a contact kept on this computer, by the id `find_contact`
+    /// gave or one of its addresses, from its account.
+    pub(super) async fn delete_contact<'a>(&'a self, input: &'a Value) -> Result<Plan<'a>, String> {
+        let account = self.account_or_default(input)?;
+        if let Some(answer) = self.unavailable(&account, Missing::Contacts) {
+            return Ok(Plan::without_asking(async move { Ok(answer) }));
+        }
+        let wanted = required(input, "contact")?;
+        let account_id = account.id;
+        let stored = self
+            .read(move |c| {
+                Ok(address_book::list(c)?.into_iter().find(|contact| {
+                    contact.account_id == account_id
+                        && (contact.resource == wanted
+                            || contact
+                                .emails
+                                .iter()
+                                .any(|e| e.eq_ignore_ascii_case(&wanted)))
+                }))
+            })
+            .await?
+            .ok_or_else(|| format!("{} has no such contact on this computer.", account.email))?;
+        let question = fill(
+            &gettext("Delete {contact} from the contacts of {account}?"),
+            &[("contact", stored.display()), ("account", &account.email)],
+        );
+        Ok(Plan::ask(question, async move {
+            let contacts = Arc::clone(&self.modules.contacts);
+            let who = stored.display().to_string();
+            let revision = stored.details.revision.clone();
+            let resource = stored.resource.clone();
+            self.call_for(account_id, async move {
+                contacts
+                    .delete(
+                        account_id,
+                        resource,
+                        (!revision.is_empty()).then_some(revision),
+                    )
+                    .await
+            })
+            .await?;
+            Ok(json!({"deleted": who}))
         }))
     }
 

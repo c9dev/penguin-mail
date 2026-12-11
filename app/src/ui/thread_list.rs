@@ -5,6 +5,7 @@
 mod entry;
 mod filters;
 mod pull;
+mod sort;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -15,11 +16,11 @@ use adw::prelude::*;
 use gtk::{gdk, gio, glib, graphene};
 use mailrs_domain::{AccountId, ThreadSummary};
 
-use super::list_feed::order;
 use super::sidebar::DRAG_MAIL;
 use super::thread_row::{Avatar, OpenMenu, ThreadRow};
-use crate::diff::splice;
+use crate::logos::Logos;
 use crate::photos::ContactPhotos;
+use mailrs_client::diff::splice;
 use mailrs_domain::translate::gettext;
 
 /// The keys that open the menu of the row with the focus, in GTK's
@@ -44,11 +45,23 @@ fn key(row: &ThreadSummary) -> Key {
     (row.account_id, row.id.clone(), row.message_id.clone())
 }
 
+/// How the rows draw: preview lines, density, bold unread, bold senders,
+/// faces and security marks.
+type Appearance = (
+    crate::settings::PreviewLines,
+    crate::settings::ListDensity,
+    bool,
+    bool,
+    bool,
+    bool,
+);
+
 pub struct ThreadList {
     pub page: adw::NavigationPage,
     pub sidebar_button: gtk::ToggleButton,
     pub search_button: gtk::ToggleButton,
     pub filters: filters::Filters,
+    pub sorting: Rc<sort::Sorting>,
     /// Where `CategoryBar::install_categories` puts the chips, right under
     /// the header and above the banners, so a sign-in or Grant Access
     /// banner never lands between the header and the chips.
@@ -82,12 +95,18 @@ pub struct ThreadList {
     /// The rows of the drag in progress.
     dragged: Rc<RefCell<Vec<Row>>>,
     show_accounts: Rc<Cell<bool>>,
-    appearance: Rc<Cell<(crate::settings::PreviewLines, bool, bool, bool)>>,
+    appearance: Rc<Cell<Appearance>>,
+    /// The local day the on-screen dates were drawn against. A slow tick
+    /// compares against this and notices midnight passing while the list
+    /// stays open.
+    day: Cell<chrono::NaiveDate>,
     /// Lower-case VIP addresses; their rows get a star.
     vips: Rc<RefCell<HashSet<String>>>,
     /// Contact photos, read as rows ask for them. None, or none on disk
     /// while contacts are off, and rows show no face at all.
     photos: Rc<RefCell<Option<Rc<ContactPhotos>>>>,
+    /// Sender logos, drawn where a contact has no photo.
+    logos: Rc<RefCell<Option<Rc<Logos>>>>,
     /// The row widgets the list made, which it recycles as it scrolls.
     made: Rc<RefCell<Vec<glib::WeakRef<ThreadRow>>>>,
     /// Draws one row for the item it holds.
@@ -171,16 +190,22 @@ impl ThreadList {
         });
         let appearance = Rc::new(Cell::new((
             crate::settings::PreviewLines::Two,
+            crate::settings::ListDensity::Comfortable,
             true,
             false,
             true,
+            false,
         )));
         let row_appearance = Rc::clone(&appearance);
+        let list_width: Rc<Cell<i32>> = Rc::default();
+        let row_width = Rc::clone(&list_width);
         let shown = Rc::clone(&show_accounts);
         let vips: Rc<RefCell<HashSet<String>>> = Rc::new(RefCell::new(HashSet::new()));
         let starred_people = Rc::clone(&vips);
         let photos: Rc<RefCell<Option<Rc<ContactPhotos>>>> = Rc::default();
         let faces = Rc::clone(&photos);
+        let logos: Rc<RefCell<Option<Rc<Logos>>>> = Rc::default();
+        let row_logos = Rc::clone(&logos);
         let bind: Rc<dyn Fn(&gtk::ListItem)> = Rc::new(move |item| {
             let (Some(row), Some(object)) = (
                 item.child().and_downcast::<ThreadRow>(),
@@ -193,19 +218,36 @@ impl ThreadList {
             // recipient's, not the sender's own.
             let sender = super::thread_row::person(&thread).1.to_lowercase();
             let vip = starred_people.borrow().contains(&sender);
-            let (lines, bold, bold_senders, show_avatars) = row_appearance.get();
-            let faces = faces
+            let (lines, density, bold, bold_senders, show_avatars, show_protection) =
+                row_appearance.get();
+            let contacts = faces.borrow().clone();
+            // Asked even while the column is hidden: a logo in the cache
+            // is what brings the column. Show Avatars off asks nothing.
+            let logos = row_logos
                 .borrow()
                 .clone()
-                .filter(|faces| show_avatars && faces.any());
-            let photo = faces.as_ref().and_then(|faces| faces.texture(&sender));
-            let avatar = match (&faces, &photo) {
-                (None, _) => Avatar::Hidden,
-                (Some(_), Some(photo)) => Avatar::Photo(photo),
-                (Some(_), None) => Avatar::Initials,
+                .filter(|logos| show_avatars && logos.enabled());
+            let logo = logos
+                .as_ref()
+                .and_then(|l| l.texture(&sender, crate::logos::passed(thread.security)));
+            let column = crate::logos::column(
+                show_avatars,
+                contacts.as_ref().is_some_and(|c| c.any()),
+                logos.as_ref().is_some_and(|l| l.any()),
+            );
+            let photo = contacts
+                .as_ref()
+                .filter(|_| column)
+                .and_then(|faces| faces.texture(&sender))
+                .or(logo);
+            let avatar = match (column, &photo) {
+                (false, _) => Avatar::Hidden,
+                (true, Some(photo)) => Avatar::Photo(photo),
+                (true, None) => Avatar::Initials,
             };
-            row.bind(&thread, shown.get(), vip, avatar);
-            row.set_appearance(&thread, lines, bold, bold_senders);
+            row.bind(&thread, shown.get(), vip, avatar, show_protection);
+            row.set_list_width(row_width.get());
+            row.set_appearance(&thread, lines, density, bold, bold_senders);
         });
         let binds = Rc::clone(&bind);
         factory.connect_bind(move |_, item| {
@@ -225,6 +267,22 @@ impl ThreadList {
             .tab_behavior(gtk::ListTabBehavior::Item)
             .build();
         view.add_controller(menu_keys());
+        // A compact row sizes its sender from the list's width, one width
+        // for every row, so the rows tell the list's width to the rows made.
+        let (watched, shared, rows_made) =
+            (view.downgrade(), Rc::clone(&list_width), Rc::clone(&made));
+        view.add_tick_callback(move |view, _| {
+            let width = view.width();
+            if width != shared.replace(width) {
+                for row in rows_made.borrow().iter().filter_map(|row| row.upgrade()) {
+                    row.set_list_width(width);
+                }
+            }
+            match watched.upgrade() {
+                Some(_) => glib::ControlFlow::Continue,
+                None => glib::ControlFlow::Break,
+            }
+        });
         land_on_selection(&view, &selection);
         let scroller = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -328,6 +386,8 @@ impl ThreadList {
         header.pack_end(&search_button);
         let filters = filters::Filters::new();
         header.pack_end(&filters.button);
+        let sorting = Rc::new(sort::Sorting::new());
+        header.pack_end(&sorting.button);
 
         // Named, so a GTK theme can reach the slot without counting the
         // top bars.
@@ -380,6 +440,7 @@ impl ThreadList {
             sidebar_button,
             search_button,
             filters,
+            sorting,
             categories_slot,
             banner,
             grant_bars,
@@ -404,13 +465,28 @@ impl ThreadList {
             dragged,
             show_accounts,
             appearance,
+            day: Cell::new(chrono::Local::now().date_naive()),
             vips,
             photos,
+            logos,
             made,
             bind,
             muted: Cell::new(false),
             navigation: RefCell::new(Navigation::default()),
             row_popover,
+        });
+        // A row's date says "Yesterday", a weekday or a date only for
+        // the day it was drawn. A list left open past midnight redraws its
+        // rows when the local day changes; a minute's poll also catches a
+        // clock moved by hand. Seconds, not millis, so GLib can batch this
+        // with the other slow timers.
+        let weak = Rc::downgrade(&list);
+        glib::timeout_add_seconds_local(60, move || match weak.upgrade() {
+            Some(list) => {
+                list.roll_day(chrono::Local::now().date_naive());
+                glib::ControlFlow::Continue
+            }
+            None => glib::ControlFlow::Break,
         });
         // A search's subtitle is its query, which the open entry already
         // shows; it comes back when the entry closes.
@@ -510,9 +586,11 @@ impl ThreadList {
             // comes off and goes back after New.
             self.header.remove(&self.search_button);
             self.header.remove(&self.filters.button);
+            self.header.remove(&self.sorting.button);
             self.header.pack_end(&self.compose_button);
             self.header.pack_end(&self.search_button);
             self.header.pack_end(&self.filters.button);
+            self.header.pack_end(&self.sorting.button);
         }
         self.toolbar.set_reveal_bottom_bars(layout.new_below);
     }
@@ -531,6 +609,17 @@ impl ThreadList {
         self.redraw_made(|_| true);
     }
 
+    /// Draws the rows' dates again when `today` differs from the day they
+    /// were drawn for. Returns whether the dates were redrawn.
+    fn roll_day(&self, today: chrono::NaiveDate) -> bool {
+        if self.day.get() == today {
+            return false;
+        }
+        self.day.set(today);
+        self.rebind();
+        true
+    }
+
     /// Hands the list the contact photos its rows show. A photo not read
     /// yet arrives later, and only the rows showing that person are drawn
     /// again.
@@ -544,6 +633,24 @@ impl ThreadList {
             None => false,
         });
         *self.photos.borrow_mut() = Some(photos);
+        self.rebind();
+    }
+
+    /// Hands the list the sender logos its rows show where a contact has
+    /// no photo. A logo not read yet arrives later and the rows are drawn
+    /// again.
+    pub fn set_logos(self: &Rc<Self>, logos: Rc<Logos>) {
+        let list = Rc::downgrade(self);
+        // A logo arriving can bring the avatar column, so every row is
+        // drawn again, not only the ones from that domain.
+        logos.on_texture(move |_| match list.upgrade() {
+            Some(list) => {
+                list.rebind();
+                true
+            }
+            None => false,
+        });
+        *self.logos.borrow_mut() = Some(logos);
         self.rebind();
     }
 
@@ -583,11 +690,20 @@ impl ThreadList {
     pub fn set_appearance(
         &self,
         lines: crate::settings::PreviewLines,
+        density: crate::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
+        show_protection: bool,
     ) {
-        let appearance = (lines, bold, bold_senders, show_avatars);
+        let appearance = (
+            lines,
+            density,
+            bold,
+            bold_senders,
+            show_avatars,
+            show_protection,
+        );
         if self.appearance.replace(appearance) != appearance {
             self.rebind();
         }
@@ -716,14 +832,21 @@ impl ThreadList {
         let keys = self.selected_keys();
         self.muted.set(true);
         let old = self.rows.replace(rows);
+        let at_top = self.scroller.vadjustment().value() <= 0.5;
         {
             let new = self.rows.borrow();
             if let Some(change) = splice(&old, &new) {
+                let keep_top = change.keeps_top(at_top);
                 let added: Vec<glib::BoxedAnyObject> = new[change.added]
                     .iter()
                     .map(|row| glib::BoxedAnyObject::new(Rc::clone(row)))
                     .collect();
                 self.store.splice(change.position, change.removed, &added);
+                // The list keeps its first visible row in view, which pushes
+                // new mail above the top; scroll back so it shows.
+                if keep_top {
+                    self.view.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+                }
             }
         }
         self.reselect(&keys);
@@ -757,7 +880,7 @@ impl ThreadList {
     }
 
     /// Puts fresh rows in place of the ones belonging to `changed` threads.
-    /// Rows that came back keep the list in date order; the rest drop out.
+    /// Rows that came back keep the list in its sort order; the rest drop out.
     /// Which fresh rows belong below the last one loaded is the list
     /// feed's call (`ListFeed::place`), made before they get here.
     pub fn replace_threads(&self, changed: &[(AccountId, String)], fresh: Vec<ThreadSummary>) {
@@ -773,9 +896,10 @@ impl ThreadList {
             .filter(|row| !touched(row))
             .map(Rc::clone)
             .collect();
+        let sort = self.sorting.get();
         for row in fresh {
             let row = Rc::new(row);
-            let at = rows.partition_point(|held| order(held) > order(&row));
+            let at = rows.partition_point(|held| sort.cmp(held, &row).is_lt());
             rows.insert(at, row);
         }
         let title = self.empty.title().to_string();
@@ -862,6 +986,50 @@ impl ThreadList {
             self.view
                 .scroll_to(position as u32, gtk::ListScrollFlags::FOCUS, None);
         }
+    }
+
+    /// The position of the row with the keyboard focus, if it has one.
+    fn focused_position(&self) -> Option<u32> {
+        self.view
+            .focus_child()?
+            .first_child()
+            .and_downcast::<ThreadRow>()?
+            .position()
+    }
+
+    /// Selects the row in focus, which opens it, or keeps the selected
+    /// one. Says whether a row is selected.
+    pub fn open_focused(&self) -> bool {
+        if let Some(position) = self.focused_position() {
+            self.selection.select_item(position, true);
+        }
+        !self.selection.selection().is_empty()
+    }
+
+    /// Adds the row in focus to the selection, or takes it out.
+    pub fn toggle_focused(&self) {
+        let Some(position) = self.focused_position() else {
+            return;
+        };
+        if self.selection.is_selected(position) {
+            self.selection.unselect_item(position);
+        } else {
+            self.selection.select_item(position, false);
+        }
+    }
+
+    /// Puts the keyboard focus back on the selected row, once the list is
+    /// on screen again after a conversation stacked over it.
+    pub fn focus_selected(&self) {
+        let (view, chosen) = (self.view.downgrade(), self.selection.selection());
+        if chosen.is_empty() {
+            return;
+        }
+        glib::idle_add_local_once(move || {
+            if let Some(view) = view.upgrade() {
+                view.scroll_to(chosen.minimum(), gtk::ListScrollFlags::FOCUS, None);
+            }
+        });
     }
 
     pub fn unselect(&self) {
@@ -1246,6 +1414,21 @@ pub(crate) mod checks {
         );
         list.show_loading();
         assert!(!list.more.is_visible());
+        // Dates are drawn against a day; the list must notice the day move.
+        // The days are fixed, so the result does not depend on when this runs.
+        let today = chrono::NaiveDate::from_ymd_opt(2026, 3, 10).unwrap();
+        list.day.set(today);
+        assert!(
+            !list.roll_day(today),
+            "a list does not redraw for its own day"
+        );
+        let tomorrow = today + chrono::Duration::days(1);
+        assert!(
+            list.roll_day(tomorrow),
+            "a day that passed must redraw the dates"
+        );
+        assert!(list.roll_day(today), "and so must a clock moved backwards");
+        assert!(!list.roll_day(today), "but only once per day");
     }
 
     fn save_shots(list: &ThreadList, directory: &std::path::Path) {

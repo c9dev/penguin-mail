@@ -26,6 +26,10 @@ pub enum DavError {
     TooLarge(usize),
     #[error("network error: {0}")]
     Network(String),
+    /// The server showed a certificate the system does not trust, or a
+    /// pinned server showed another one. The person may accept it.
+    #[error("{0}")]
+    Certificate(std::sync::Arc<mailrs_tls::CertIssue>),
     /// 429 or 503, with the server's Retry-After.
     #[error("the server is busy")]
     Busy(Option<Duration>),
@@ -33,6 +37,9 @@ pub enum DavError {
     Http { status: u16, detail: String },
     #[error("could not read the server's answer: {0}")]
     Parse(String),
+    /// A change the app refused before sending, in the reader's language.
+    #[error("{0}")]
+    Invalid(String),
 }
 
 impl DavError {

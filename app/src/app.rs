@@ -57,6 +57,12 @@ mod updates;
 
 type AppAction = Box<dyn Fn(&Rc<App>)>;
 
+type CalendarFile = (
+    PathBuf,
+    Option<(Option<std::time::SystemTime>, u64)>,
+    glib::WeakRef<adw::Window>,
+);
+
 pub struct App {
     pub gio: gio::Application,
     pub core: Rc<Core>,
@@ -117,6 +123,9 @@ pub struct App {
     /// A calendar file requested on the command line, opened on first
     /// activation.
     pending_file: RefCell<Option<crate::NamedFile>>,
+    /// The Calendar File windows: each file's canonical path, its modified
+    /// time and size when loaded, and its window.
+    calendar_files: RefCell<Vec<CalendarFile>>,
     /// Set once the Linux tray host appeared and the icon registered;
     /// Windows starts the icon unconditionally instead.
     #[cfg(not(windows))]
@@ -138,6 +147,12 @@ pub struct App {
     /// list reloads only after new mail arrives.
     contacts: Contacts,
     pub(crate) contacts_stale: Cell<bool>,
+    /// The People API is off in the person's Google project: the service
+    /// and the address that turns it on, until a read works again.
+    pub contacts_api_off: RefCell<Option<(String, String)>>,
+    /// Whether the Contacts space shows, which answers that with its own
+    /// banner in place of a dialog.
+    pub contacts_visible: Cell<bool>,
     /// The person heard this run that the Calendar API is off in their
     /// own project. A read that works clears it, so a later switch-off
     /// is told again.
@@ -145,6 +160,8 @@ pub struct App {
     /// Contact photos, read from disk as rows and conversations ask. The
     /// files on disk are known whenever the suggestions load.
     photos: Rc<crate::photos::ContactPhotos>,
+    /// Sender logos, by domain, shown where a contact has no photo.
+    logos: Rc<crate::logos::Logos>,
     /// Messages waiting out the Undo Send delay.
     pending_sends: Cell<usize>,
     /// Hunspell dictionaries already read, by the languages they cover.
@@ -164,6 +181,11 @@ pub struct App {
     /// Finds and installs newer releases. None in the demo and in a cargo
     /// build, which never update.
     updater: Option<Rc<crate::update::Updater>>,
+    /// The socket outside MCP clients call the tools through, while the
+    /// setting is on.
+    mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
+    /// Where those calls arrive, to run on the main window.
+    mcp_requests: async_channel::Sender<crate::assistant::ToolRequest>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -176,6 +198,7 @@ impl App {
         file: Option<crate::NamedFile>,
     ) -> Rc<App> {
         let (chosen, picked) = async_channel::unbounded();
+        let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
         // Demo mode must not change the real preferences.
         let demo_settings = core
@@ -188,6 +211,11 @@ impl App {
         };
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
+        let logos = Rc::new(crate::logos::Logos::new(
+            crate::core::logo_dir(core.demo_folder()),
+            Rc::clone(&core),
+            opened.settings.show_logos,
+        ));
         let storage = storage::ServerSpace::new(storage::CoreStorage(Rc::clone(&core)));
         let app_id = gio_app
             .application_id()
@@ -221,6 +249,7 @@ impl App {
             shed_generation: Cell::new(0),
             pending_compose: RefCell::new(compose),
             pending_file: RefCell::new(file),
+            calendar_files: RefCell::new(Vec::new()),
             #[cfg(not(windows))]
             tray_started: Cell::new(false),
             unread: Unread::new(CoreCounts(counted_by)),
@@ -236,8 +265,11 @@ impl App {
             settings_broken: RefCell::new(opened.broken),
             contacts: Rc::new(RefCell::new(Rc::new(Vec::new()))),
             contacts_stale: Cell::new(true),
+            contacts_api_off: RefCell::new(None),
+            contacts_visible: Cell::new(false),
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
+            logos,
             pending_sends: Cell::new(0),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
@@ -246,9 +278,11 @@ impl App {
             reminder_wake: RefCell::new(None),
             reminders_running: Cell::new(false),
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
+            mcp_socket: RefCell::new(None),
+            mcp_requests,
             _hold: gio_app.hold(),
         });
-        crate::locale_time::set_week_start_setting(app.settings.borrow().week_start);
+        mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
         crate::clock_format::set_preference(app.settings.borrow().calendar_clock);
         app.install_actions();
         app.listen();
@@ -316,11 +350,73 @@ impl App {
         app.watch_calendars();
         app.watch_rules();
         app.start_update_checks();
+        app.listen_for_outside_tools(mcp_calls);
+        app.sync_mcp_socket();
         if !app.core.demo {
             crate::assistant::preload_keys();
             crate::assistant::sources::skills::shell::clear_leftovers();
         }
         app
+    }
+
+    /// Opens or closes the socket outside MCP clients use, to match the
+    /// setting.
+    pub(crate) fn sync_mcp_socket(self: &Rc<Self>) {
+        if !self.settings().mcp_server {
+            self.mcp_socket.take();
+            return;
+        }
+        let Some(socket) = mailrs_ai::bridge::mcp_socket() else {
+            tracing::warn!("no runtime folder of this user, so the MCP server stays off");
+            return;
+        };
+        let host = crate::assistant::external::host(self.mcp_requests.clone());
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let served = this
+                .core
+                .call(async move { mailrs_ai::bridge::serve_standing(&socket, host).await })
+                .await;
+            match served {
+                // The setting may have gone off while the socket opened.
+                Ok(bridge) if this.settings().mcp_server => {
+                    *this.mcp_socket.borrow_mut() = Some(bridge)
+                }
+                Ok(_) => {}
+                Err(err) => tracing::warn!("the MCP server did not start: {err}"),
+            }
+        });
+    }
+
+    /// Runs the calls outside clients make, one at a time, on the main
+    /// window, which the tools read and act through.
+    fn listen_for_outside_tools(
+        self: &Rc<Self>,
+        calls: async_channel::Receiver<crate::assistant::ToolRequest>,
+    ) {
+        let weak = Rc::downgrade(self);
+        let on = weak.clone();
+        glib::spawn_future_local(crate::assistant::external::run_queued(
+            calls,
+            move || on.upgrade().is_some_and(|app| app.settings().mcp_server),
+            move |name, input| {
+                let weak = weak.clone();
+                async move {
+                    let window = weak.upgrade().and_then(|app| app.window());
+                    match window {
+                        Some(window) => {
+                            window
+                                .run_tool(&name, input, std::sync::Arc::default(), true)
+                                .await
+                        }
+                        None => mailrs_ai::ToolOutcome::Err(
+                            "Penguin Mail has no window open. Open its window and try again."
+                                .into(),
+                        ),
+                    }
+                }
+            },
+        ));
     }
 
     /// GApplication's activate: the first one is skipped with `--background`.
@@ -384,7 +480,11 @@ impl App {
             return Effects::default();
         }
         self.settings_saver.save(&after);
+        let mcp_changed = after.mcp_server != before.mcp_server;
         *self.settings.borrow_mut() = after;
+        if mcp_changed {
+            self.sync_mcp_socket();
+        }
         self.apply_effects(&effects);
         effects
     }
@@ -396,7 +496,7 @@ impl App {
             self.apply_style();
         }
         if effects.has(Effect::Calendar) {
-            crate::locale_time::set_week_start_setting(self.settings.borrow().week_start);
+            mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
             crate::clock_format::set_preference(self.settings.borrow().calendar_clock);
         }
         if !effects.is_empty() {
@@ -1122,7 +1222,14 @@ impl App {
                 // The fold reads every address book as an effect of the
                 // change, asking for the permission where it is missing.
                 if this.settings.borrow().contacts {
-                    let emails = loaded.iter().map(|(a, _)| a.email.clone()).collect();
+                    // The demo leaves one account's contacts off, so Contacts
+                    // shows an account that waits for Turn On.
+                    let demo = this.core.demo;
+                    let emails = loaded
+                        .iter()
+                        .map(|(a, _)| a.email.clone())
+                        .filter(|e| !(demo && e == "dana@reyes-home.example"))
+                        .collect();
                     this.change_settings(Change::AllContacts(emails));
                 } else {
                     this.refresh_contacts(false);
@@ -1174,6 +1281,11 @@ impl App {
         Rc::clone(&self.photos)
     }
 
+    /// The sender logos rows and conversations show.
+    pub fn logos(&self) -> Rc<crate::logos::Logos> {
+        Rc::clone(&self.logos)
+    }
+
     /// The photo of `email`, when a contact has one on this computer.
     pub fn photo(&self, email: &str) -> Option<PathBuf> {
         self.photos.path(email)
@@ -1184,14 +1296,22 @@ impl App {
     /// from disk or the network, so a photo travels inline or not at all.
     /// The rest are read off the main thread, and the window hears when
     /// they arrive.
+    ///
+    /// A sender with no contact photo shows their domain's logo when every
+    /// message from them in the thread passed DMARC (`checked`).
     pub fn sender_photos(
         &self,
         addresses: impl Iterator<Item = String>,
+        checked: &HashSet<String>,
     ) -> HashMap<String, Rc<str>> {
         addresses
             .filter_map(|address| {
-                let uri = self.photos.uri(&address)?;
-                Some((address.trim().to_lowercase(), uri))
+                let key = address.trim().to_lowercase();
+                let uri = self
+                    .photos
+                    .uri(&address)
+                    .or_else(|| self.logos.uri(&key, checked.contains(&key)))?;
+                Some((key, uri))
             })
             .collect()
     }
@@ -1264,6 +1384,10 @@ impl App {
                             );
                         }
                     }
+                    if this.contacts_api_off.borrow_mut().take().is_some() {
+                        this.tell_window(Notice::ContactsLoaded);
+                    }
+                    this.contacts_added();
                     if refreshed.contacts == 0 && refreshed.photos == 0 {
                         return;
                     }
@@ -1272,18 +1396,21 @@ impl App {
                         photos = refreshed.photos,
                         "read the address book"
                     );
-                    this.contacts_stale.set(true);
-                    this.reload_contacts();
                 }
                 Err(err) => {
                     // A People API switched off in the Google Cloud project
                     // refuses before Google can ask for the permission, so
                     // the person has to hear what to turn on.
-                    if let (true, Some((service, url))) = (ask, api_off(&err)) {
-                        this.tell_window(Notice::ApiOff {
-                            service: &service,
-                            enable_url: &url,
-                        });
+                    if let Some((service, url)) = api_off(&err) {
+                        // Contacts says so in a banner of its own.
+                        if ask && !this.contacts_visible.get() {
+                            this.tell_window(Notice::ApiOff {
+                                service: &service,
+                                enable_url: &url,
+                            });
+                        }
+                        *this.contacts_api_off.borrow_mut() = Some((service, url));
+                        this.tell_window(Notice::ContactsLoaded);
                     }
                     tracing::warn!(error = %err, "could not read the address book");
                 }
@@ -1574,9 +1701,9 @@ impl App {
                 } = &event
                 {
                     let id = *account_id;
+                    // `Core::read`, not the store's own: this loop has no tokio context.
                     match this
                         .core
-                        .db
                         .read(move |c| mailrs_store::accounts::account(c, id))
                         .await
                     {
@@ -1646,9 +1773,10 @@ impl App {
         &self,
         messages: Vec<mailrs_domain::MessageMeta>,
         settings: &Settings,
+        with_code: &HashSet<String>,
     ) {
         use rand::distr::{Alphanumeric, SampleString};
-        for notice in notify::notices(
+        for mut notice in notify::notices(
             messages,
             settings.notification_previews,
             settings.notification_message_preview,
@@ -1656,6 +1784,14 @@ impl App {
             settings.notification_preview_length,
             settings.notification_buttons.clone(),
         ) {
+            if notice
+                .target
+                .as_ref()
+                .and_then(|t| t.message_id.as_ref())
+                .is_some_and(|id| with_code.contains(id))
+            {
+                notice.offer_code();
+            }
             let token = Alphanumeric.sample_string(&mut rand::rng(), 24);
             let evicted = if let Some(target) = &notice.target {
                 self.issued.borrow_mut().issue(
@@ -1741,6 +1877,14 @@ impl App {
         if !notify::still_applies(button, &message) {
             return;
         }
+        if button == notify::Button::CopyCode {
+            if let Some(code) = self.notice_code(account_id, message.id.clone()).await
+                && let Some(display) = gtk::gdk::Display::default()
+            {
+                display.clipboard().set_text(&code);
+            }
+            return;
+        }
         let Some(action) = button.action() else {
             self.show_window()
                 .reveal(account_id, thread_id, Reveal::Reply);
@@ -1824,7 +1968,12 @@ impl App {
             .accounts
             .borrow()
             .iter()
-            .filter(|a| matches!(a.provider, Provider::Imap | Provider::Pop3 | Provider::Jmap))
+            .filter(|a| {
+                matches!(
+                    a.provider,
+                    Provider::Imap | Provider::Pop3 | Provider::Jmap | Provider::Ews
+                )
+            })
             .map(|a| a.id)
             .collect();
         let this = Rc::clone(self);
@@ -2003,8 +2152,35 @@ impl App {
             .collect::<HashSet<_>>()
             .into_iter()
             .collect();
-        self.announce_mail(found, &settings);
-        self.settle_notifications(account_id, &threads);
+        // A code is offered only when the booking scan accepted it, which
+        // needs the body, so those messages are looked at first.
+        let coded: Vec<String> = found
+            .iter()
+            .filter(|m| mailrs_domain::booking::account::find_code(&m.snippet).is_some())
+            .map(|m| m.id.clone())
+            .collect();
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let mut accepted = HashSet::new();
+            for id in coded {
+                if this.notice_code(account_id, id.clone()).await.is_some() {
+                    accepted.insert(id);
+                }
+            }
+            this.announce_mail(found, &settings, &accepted);
+            this.settle_notifications(account_id, &threads);
+        });
+    }
+
+    /// The code of `message_id` the booking scan accepted, for a
+    /// notification to offer or copy.
+    async fn notice_code(&self, account_id: AccountId, message_id: String) -> Option<String> {
+        let sync = self.core.account(account_id)?;
+        self.core
+            .call(async move { Ok::<_, anyhow::Error>(sync.notice_code(&message_id).await) })
+            .await
+            .ok()
+            .flatten()
     }
 
     /// Registers the tray icon whenever a tray host appears on the session
@@ -2036,6 +2212,7 @@ impl App {
         // window yet, so its tray would ignore every click.
         #[cfg(windows)]
         crate::ensure_gtk();
+        crate::tray::load_pixmaps();
         let (commands, received) = async_channel::unbounded();
         let tray = MailTray {
             unread: 0,

@@ -85,7 +85,11 @@ fn list_edit_of(change: &ListChange) -> Option<AccountId> {
         | ListChange::Delete { account, .. }
         | ListChange::Unsubscribe { account, .. }
         | ListChange::Add { account, .. } => Some(*account),
-        ListChange::Listed { .. } | ListChange::Shown { .. } | ListChange::Folded { .. } => None,
+        ListChange::Birthdays(_)
+        | ListChange::Listed { .. }
+        | ListChange::Shown { .. }
+        | ListChange::Muted { .. }
+        | ListChange::Folded { .. } => None,
     }
 }
 
@@ -173,7 +177,10 @@ impl CalendarView {
                 AddKind::Subscribe => self.ask_subscribe(account),
                 AddKind::Holidays => self.show_holidays(account),
             },
-            ListChange::Shown { .. } | ListChange::Folded { .. } => {}
+            ListChange::Birthdays(_)
+            | ListChange::Shown { .. }
+            | ListChange::Muted { .. }
+            | ListChange::Folded { .. } => {}
         }
     }
 
@@ -556,7 +563,12 @@ impl CalendarView {
                 .css_classes(["dim-label"])
                 .build()
         };
-        if self.calendar_of(account, &region.calendar_id()).is_some() {
+        if self
+            .calendars
+            .borrow()
+            .keys()
+            .any(|(owner, id)| *owner == account && region.owns(id))
+        {
             row.add_suffix(&added());
             return row;
         }

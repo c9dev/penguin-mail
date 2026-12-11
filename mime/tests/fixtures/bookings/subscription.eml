@@ -1,0 +1,35 @@
+Authentication-Results: mx.google.com;
+ dkim=pass header.i=@cloudbox.example header.s=s1 header.b=AbCd;
+ spf=pass (google.com: domain of billing@cloudbox.example designates 1.2.3.4 as permitted sender) smtp.mailfrom=billing@cloudbox.example;
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=cloudbox.example
+From: Billing <billing@cloudbox.example>
+To: Dana Reyes <dana.reyes@gmail.example>
+Subject: Your subscription renews soon
+Date: Mon, 19 Oct 2026 08:00:00 +0100
+Message-ID: <subscription@cloudbox.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_b1"
+
+--=_b1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><p>Your details are below.</p><script type="application/ld+json">{
+ "@context": "http://schema.org",
+ "@type": "Invoice",
+ "provider": {
+  "@type": "Organization",
+  "name": "Cloudbox"
+ },
+ "referenceNumber": "SUB-77",
+ "totalPaymentDue": {
+  "@type": "PriceSpecification",
+  "price": "9.99",
+  "priceCurrency": "EUR"
+ },
+ "paymentDueDate": "2026-11-01",
+ "paymentStatus": "http://schema.org/PaymentDue",
+ "paymentUrl": "https://cloudbox.example/pay/INV-2026-11",
+ "name": "Annual subscription renewal"
+}</script></body></html>
+--=_b1--

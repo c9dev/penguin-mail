@@ -19,9 +19,11 @@ pub mod finding;
 mod google;
 
 pub use google::withheld as withheld_by_grant;
+pub mod ews;
 pub mod imap;
 pub mod jmap;
 pub(crate) mod local;
+pub(crate) mod local_contacts;
 pub mod microsoft;
 mod no_mail;
 mod pacing;
@@ -34,10 +36,12 @@ pub use beside::RulesBeside;
 pub use caldav::CalDav;
 pub use carddav::CardDav;
 pub use clients::{AnyDav, AnyGmail, AnyGraph, AnyImap, AnyJmap, AnyPop3, AnySieve, AnySmtp};
+pub use ews::{Ews, EwsSettings};
 pub use google::{Google, ID_PAGE_SIZE, LIST_PAGE_SIZE, is_workspace};
 pub use imap::{GmailImap, Imap, ImapApi, ImapSettings, Submit};
 pub use jmap::{Jmap, JmapApi, JmapSettings, JmapSieve, SERVER_REPLY_SCRIPT};
 pub use local::LocalRules;
+pub use local_contacts::LocalContacts;
 pub use microsoft::{GraphApi, Microsoft, MicrosoftSettings};
 pub use no_mail::NoMail;
 pub use pacing::{Priority, background, priority};
@@ -694,10 +698,35 @@ impl AccountServices {
         AccountServices {
             mail: AnyMail::Pop3(adapter.clone()),
             calendar: None,
-            contacts: None,
+            contacts: Some(AnyContacts::Local(LocalContacts::new(
+                db.clone(),
+                account_id,
+            ))),
             rules: Some(AnyRules::Local(LocalRules::new(db, account_id))),
             auto_reply: None,
             identities: AnyIdentities::Pop3(adapter),
+        }
+    }
+
+    /// An on-premises Exchange account over EWS. Contacts and rules live on
+    /// this computer, as for POP3.
+    pub fn ews(
+        db: Db,
+        account_id: AccountId,
+        client: Arc<mailrs_ews::EwsClient>,
+        settings: EwsSettings,
+    ) -> Self {
+        let adapter = Ews::new(client, settings);
+        AccountServices {
+            mail: AnyMail::Ews(adapter.clone()),
+            calendar: None,
+            contacts: Some(AnyContacts::Local(LocalContacts::new(
+                db.clone(),
+                account_id,
+            ))),
+            rules: Some(AnyRules::Local(LocalRules::new(db, account_id))),
+            auto_reply: None,
+            identities: AnyIdentities::Ews(adapter),
         }
     }
 
@@ -760,7 +789,8 @@ impl AccountServices {
             focus_time: features.focus_time,
             declines: features.declines,
             masked_email: self.mail.masked_email(),
-            label_colors: caps.labels && self.mail.label_colors(),
+            label_colors: self.mail.label_colors()
+                && (caps.labels || self.mail.keeps_colors_here()),
         }
     }
 }
@@ -1000,7 +1030,8 @@ pub struct Offers {
     pub declines: bool,
     /// The account makes masked addresses on its server, as Fastmail does.
     pub masked_email: bool,
-    /// A label can take a colour. Gmail over IMAP keeps none.
+    /// A label can take a colour. Gmail over IMAP keeps none; an IMAP or JMAP
+    /// folder takes one that stays on this computer.
     pub label_colors: bool,
 }
 
@@ -1171,6 +1202,12 @@ pub trait MailBackend: Send + Sync + 'static {
     /// Whether the person is waiting on this account's server now.
     /// Backfill reads it between pages and gives way.
     fn person_waiting(&self) -> bool;
+
+    /// The gap between window pages, for a server whose quota does not
+    /// call for the engine's. `None` keeps the engine's.
+    fn backfill_pause(&self) -> Option<Duration> {
+        None
+    }
 
     /// Sits out `wait` on the person's behalf, as a mail action waiting
     /// out a rate limit does. The account's background work stands aside
@@ -1493,7 +1530,8 @@ pub trait MailBackend: Send + Sync + 'static {
     /// alone where they put it, and its original stays gone rather
     /// than meeting it as a duplicate. Adapters without a cheap read
     /// answer true here and leave the word to their checked destroy.
-    fn still_in(        &self,
+    fn still_in(
+        &self,
         _message: &str,
         _mailbox: &str,
     ) -> impl Future<Output = Result<bool, BackendError>> + Send {
@@ -1674,6 +1712,16 @@ pub trait CalendarService: Send + Sync + 'static {
         event: &model::Event,
     ) -> impl Future<Output = Result<model::Event, BackendError>> + Send;
 
+    /// Whether the server holds an event under `uid` on `calendar`. A
+    /// service that cannot tell says yes, so nothing is added over it.
+    fn holds_uid(
+        &self,
+        _calendar: &str,
+        _uid: &str,
+    ) -> impl Future<Output = Result<bool, BackendError>> + Send {
+        async { Ok(true) }
+    }
+
     /// Uploads a file waiting on this computer (`file.waiting` names its
     /// path) to the provider's file store, and answers it as an
     /// attachment an event can link to. `sent` counts the bytes as they go
@@ -1730,6 +1778,32 @@ pub trait CalendarService: Send + Sync + 'static {
 
 /// The account's address book.
 pub trait ContactsService: Send + Sync + 'static {
+    /// Address book ids and display names for choosing where to create a contact.
+    fn address_books(
+        &self,
+    ) -> impl Future<Output = Result<Vec<(String, String)>, BackendError>> + Send {
+        async { Ok(Vec::new()) }
+    }
+
+    fn edits_details(&self) -> bool {
+        false
+    }
+
+    /// Whether the server drops the groups of a card, so a contact's groups
+    /// are held on this computer beside it instead.
+    fn keeps_groups_here(&self) -> bool {
+        false
+    }
+
+    fn delete_contact(
+        &self,
+        resource: &str,
+        revision: Option<&str>,
+    ) -> impl Future<Output = Result<(), BackendError>> + Send {
+        let _ = (resource, revision);
+        async { Err(BackendError::Unsupported) }
+    }
+
     /// One page of the contacts. `sync_token` from the last read asks for
     /// changes alone. Answers `BackendError::NeedsPermission` until the
     /// account grants the contacts permission.

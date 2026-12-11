@@ -116,10 +116,22 @@ desktop's keyring, as described below.
   domain's DNS records and web server, and the mail server's own name. It
   signs in to one inside your address's domain with the account's login,
   and to one outside it only after you agree.
-- Penguin Mail has three AI features: the assistant, translation, and help
-  with unsubscribe pages. Each is off until you choose a model for it, and
+- Penguin Mail reads booking and order details that a sender builds into a
+  message in the schema.org format, such as a flight's times or an order's
+  tracking number, to show them in a card. It does this on your computer,
+  without any AI model.
+- When the assistant is on, it also reads messages that look like a booking
+  or an order and carry no such details, as they arrive, to fill in the same
+  card. For each one it sends the sender, the subject, the date, the
+  message's text and its link addresses to the model chosen for reading
+  bookings. It reads at most 30 such messages a day and never reads older
+  mail on its own. You can turn this off under Bookings and Orders in
+  Preferences.
+- Penguin Mail has four AI features: the assistant, translation, help
+  with unsubscribe pages, and reading bookings. Each is off until you
+  choose a model for it, and
   each sends what it reads to the model chosen for it, which may run on
-  your own computer or at Anthropic. The assistant sends the messages it
+  your own computer or at the provider you chose. The assistant sends the messages it
   reads to answer your request, and only when you ask it something.
   Translation sends the message you asked to translate, and only when you
   press Translate. Unsubscribe help sends a newsletter's unsubscribe page,
@@ -128,14 +140,35 @@ desktop's keyring, as described below.
   and Penguin Mail's own rules cannot read that page. It never sends the
   message itself. With a model running on
   your own computer, your mail stays on your computer. With the Anthropic
-  API or Claude Code, it goes to Anthropic, under Anthropic's terms.
+  API or Claude Code, it goes to Anthropic, under Anthropic's terms. The
+  other connections on the AI page send it to the provider behind each one,
+  under that provider's own terms:
+  - Grok, through your Grok login, sends it to xAI.
+  - GitHub Copilot, through your GitHub login, sends it to GitHub and the
+    company whose model you use there.
+  - OpenCode sends it to the provider of the model you pick in it.
+  - API Key sends it to the provider you pick on the AI page: OpenAI, xAI,
+    Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together, Fireworks
+    or Cerebras. OpenRouter passes it on to the company whose model you
+    choose. Penguin Mail keeps each provider's key in your system's
+    credential store and sends it only to that provider. It can also read the
+    key from the provider's usual environment variable, such as
+    `OPENAI_API_KEY`.
+
+  Grok, Copilot and OpenCode run on your computer as the programs
+  you installed, signed in as you. Penguin Mail starts each one for a single
+  answer with only its own mail tools turned on: no shell, no file access,
+  no web fetch, and none of your other servers, plugins or hooks.
+  Penguin Mail never changes the settings of these programs. Copilot and
+  OpenCode keep their own record of each conversation in their own folders
+  on your computer, which Penguin Mail does not read, change or delete.
   Penguin Mail does not use your data to train or improve any AI model.
 - The assistant can search the web and read web pages. This is on for
   Claude and can be turned off under Web Search on the AI page. Each search
   sends its words to the search engine in use: Anthropic, when the
-  assistant runs on Claude; Brave, when you chose Brave Search for a local
-  model; the SearXNG server you named; or Keenable, when you chose
-  Keenable for a local model. The words of a search come from
+  assistant runs on Claude; Brave, when you chose Brave Search for a model
+  other than Claude; the SearXNG server you named; or Keenable, when you
+  chose Keenable for a model other than Claude. The words of a search come from
   your request and can include what the assistant read in your mail. The
   assistant asks you before it reads a page and shows the whole address.
   When you allow it, the site that serves the page sees a request from

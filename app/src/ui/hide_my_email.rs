@@ -187,13 +187,16 @@ pub fn present(
 }
 
 fn created_on(ts: mailrs_domain::EpochMillis) -> String {
-    crate::format::local(ts)
+    mailrs_client::format::local(ts)
         .map(|when| {
             fill(
                 &gettext("Created {date}"),
                 &[(
                     "date",
-                    &crate::format::day_month(when.date_naive(), chrono::Local::now().date_naive()),
+                    &mailrs_client::format::day_month(
+                        when.date_naive(),
+                        chrono::Local::now().date_naive(),
+                    ),
                 )],
             )
             // One line holds the whole date, however the subtitle wraps.

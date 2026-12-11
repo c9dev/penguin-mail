@@ -8,50 +8,124 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
-- Closing Customize Mailboxes releases its folder lists.
-- Smart mailboxes combining Gmail folders over IMAP include selected Trash and Junk messages and keep the newest matches when results are limited.
-- Renaming or moving IMAP folders preserves their Favorites, visibility and custom order, including nested folders.
+- An order card the assistant read lists what you bought, so the orders of one checkout no longer look like the same card three times. It names the shop that sent the mail, not a product's brand, and no longer says "0 items".
 
-- The smart mailbox folder picker groups folders by account and searches only the accounts chosen for each folder.
-
-- The smart mailbox folder picker shows readable folder names in a wider list.
-- Favorites stay visible when their account is collapsed, and folder moves respect the customized order.
+## 1.1.1 (2026-12-04)
 
 ### New
 
+- Add a company Exchange Server account, for mail on an Exchange server your company runs itself that is reachable only through its web address. Choose Exchange Server when you add an account, then give your email address, your company's Exchange web address (the form suggests one from your email domain), your user name with its Windows domain and your password. Penguin Mail signs in with NTLM, the way Outlook does, including on servers that require Extended Protection; a server that offers only Negotiate or Basic over an encrypted connection works too, and a server without one never gets your password. You get your folders, new mail, reading, read and unread, flags, moving, deleting, searching, drafts and sending, and a server certificate your computer does not trust goes through the same review as other accounts. Microsoft 365 stays on Microsoft Graph. Exchange accounts have so far run only against a test server, not a real Exchange server, so please report what you find. They have no calendar, contacts or rules on the server, and they check for mail instead of being told of it.
+- The label and folder picker has a search box that has focus when it opens. Type to narrow the list, press Up or Down to move through the matches, and press Enter to apply the first one or the one you moved to. With Gmail's shortcuts, `v` opens the picker.
+- Accept the certificate of a server your computer does not trust, as other mail apps let you. When adding an account, and later on an account whose server shows a new or changed certificate, a review shows the server, why it was refused, the names it covers, who issued it, its dates and its SHA-256 fingerprint. Accept This Certificate trusts that one certificate for that server and account, and Penguin Mail asks again if the server shows another. It covers mail, sending, POP3, rules, calendars and contacts.
+
+### Fixed
+
+- A company's registration number or a phone number near the word "code" no longer shows as a one-time code card, as it did for the "company code" in Revolut's statement mail.
+- Penguin Mail gives back the memory its mail viewer collects while you read. After a few minutes with the window minimized or hidden, or with no conversation open, the viewer restarts, and the next conversation you open appears as usual. It never restarts while a message is on screen.
+- In Sent, and in a conversation you have replied to, the message list shows who the last message went to (To Ana Lima), with their photo, color and VIP star, in place of your own name.
+- Penguin Mail asks calendar and contact servers for each event and contact by its path, as other mail apps do, for iCloud calendars that listed no events and an iCloud address book that failed to load.
+- On an IMAP, JMAP or Microsoft account, Archive lists the Archive folder and no longer every message in a folder you made. Its unread count follows.
+- The Flatpak syncs again on Ubuntu 24.04, Linux Mint 22 and other systems with an older Flatpak D-Bus proxy. Since 1.1.0 it could not reach the keyring there, so no account synced.
+- In Contacts, moving the pointer over a person no longer opens them; a click does. Contacts now has the window's close, minimize and maximize buttons, and on a narrow window a button that opens the sidebar, and the person page fits a phone-width window.
+
+## 1.1.0 (2026-12-02)
+
+### New
+
+- Use the assistant, translation and the other AI features with more providers. Grok, GitHub Copilot and OpenCode work through the login you already have on your computer, and each runs with only Penguin Mail's own mail tools, never a shell, your files or your other servers. The new API Key connection takes a key from OpenAI, xAI, Google Gemini, Mistral, OpenRouter, Groq, DeepSeek, Together, Fireworks or Cerebras and keeps it in your credential store. Found on This Computer now lists the tools you have signed in to and the keys in your environment.
+- Let Claude Desktop, Claude Code and other MCP apps on your computer read, search, send, move, flag and delete mail, and read and change calendar events and contacts, by turning on Let Other AI Apps Use Penguin Mail on the AI page in Preferences and pasting the settings it shows. It is off until you turn it on, nothing asks first, and only programs you run can reach it.
+- See a sender's logo in place of their initials, in the message list and on each message in a conversation, for mail that passed the sender checks. Penguin Mail looks a logo up once for each sender domain, never for each message, and tells the sender nothing about your mail. Turn it off with Show Sender Logos in Preferences.
+- Choose your own keyboard shortcuts in Preferences, on the new Keyboard page: press a row, press the key you want, and swap it with the shortcut that already has it. Start from Gmail's single-letter keys or Penguin Mail's, and reset everything with one button.
+- Show each message on one line, with the sender, subject, a dimmed preview and the date, by choosing Compact list density in Preferences. Hover the sender to see the address.
+- Let the message list fill the window and open a conversation at full width, with the back button or Escape returning to the list, by choosing Full Window Width for the list layout in Preferences.
+- Mail about a stay, a flight, an order, a train or bus ticket, a rental car, a ride, a table, a ticket, an appointment, a bill or a subscription shows its dates and times in the message list, with a mark beside the subject. Penguin Mail reads the details on your computer, with no network and no assistant.
+- Those messages also show a card in the reading pane: dates, times, codes and the next step, with buttons to add the trip to a calendar you pick, open a map, check in, show a boarding pass code, track a parcel, pay a bill or set a reminder. A one-time code shows large with a Copy Code button, also on its notification. Sign-in alerts, codes and account links appear only when the sender signed the mail, and Show Booking Cards in Preferences turns every card off.
+- Add a hotel stay or a flight to your calendar from its card. Once it is there the card says Show in Calendar, a later mail that changes the booking offers Update Calendar, and a cancelled booking offers Remove from Calendar.
+- With the assistant on, bookings without built-in details get a card too.
+- Flight cards show delays and gate changes.
+- Right-click a link in a message, or press the Menu key on it, to copy the link or its address, and to copy it without the tracking codes senders add when it has any. Penguin Mail also strips those codes from a link you click, which you can turn off with Remove Trackers From Links in Preferences.
+- Mute the notifications of one account's Inbox from its menu in the sidebar. The mail still arrives and counts as unread.
+- Each message in an open conversation has a More Actions button on its header, opening the same menu as a right click: reply, forward, archive, move, delete, mark read or unread, and flag.
+- Sort the message list by date, sender or subject, either way round, from the button beside Filter in the list header. The choice stays for every mailbox, and server-listed views such as search and smart mailboxes keep their own order.
+- Contacts is a third mode beside Mail and Calendar: one row per person across your accounts, VIPs and groups, people found only in mail, and duplicates you can merge within an account or link across accounts, with Undo for each change. You can add, edit and delete contacts with their groups, birthdays, addresses, websites, notes, custom fields and photos.
+- Accounts with no contacts server, such as plain IMAP and POP3, keep their contacts on this computer, and a Google account linked through GNOME Online Accounts reads its contacts over Google's CardDAV.
+- Turn Off Contacts for one account from its row or from the foot of its list. The app asks first, names the account, and offers Undo. Google accounts read through CardDAV keep their groups on this computer, because Google drops them, and keep a birthday without a year.
+- See your contacts' birthdays in the calendar, with the age they turn when the year is known.
 - Penguin Mail runs on Windows 10 and later: mail pages draw with WebView2, a tray icon keeps it working in the background, toast notifications carry their action buttons, the taskbar button shows the unread count, Preferences can start it at sign-in, and PGP and S/MIME work with Gpg4win installed.
 - On Windows, a per-user installer sets up the app, its Start Menu entry and its mail and calendar file associations, and removes all of it on uninstall.
 - On Windows, Penguin Mail updates itself from About, like on Linux, and brings its own spell checking dictionaries.
 - On Windows, assistant skills run their scripts inside a sandbox that opens only the skill's folder and a scratch folder to them, not your files.
-
 - Notifications can show a message preview with a choice of length, and macOS can show the subject in bold, when enabled in Preferences.
-
+- An open message saves itself to Drafts while you write, so closing the lid loses nothing. Writing preferences can turn this off.
 - Smart mailboxes can hide unread counts, count downloaded messages, or count matching messages on supported servers in the background.
-
 - Choose which mailboxes and accounts appear in the sidebar, reorder them, and name mailboxes in Favorites.
 - Smart mailboxes can combine any chosen folders, such as Inbox and Sent from one account.
 - Paste an HTML signature, such as one with a table, a logo and colored lines, into Preferences: messages go out with it as designed, and its pictures travel inside the message.
 - Drag mail onto another account's folder, label or Inbox to carry it there. It arrives with its read and flagged marks and its original arrival date, and Undo brings it back. Outlook folders and POP3 accounts refuse the drop, since their servers cannot take the copy.
 - Optionally check for mail by slowly pulling past the top of the message list with a touchpad. Enable Pull to Check for Mail in Reading preferences; quick flicks do not start a check.
+- Right-click any folder in the sidebar, or press Menu on it, to Mark All as Read, with Undo. Junk offers Empty Junk beside Trash's Empty Trash, and your own folders offer Mark All as Read beside Rename and Delete.
 - IMAP accounts show only the folders you subscribe to, as Thunderbird does. Turn off Show Only Subscribed Folders in Preferences → Accounts to see every folder.
 - Subscribe to IMAP folders and unsubscribe from them in Manage Folders, in the account's menu in the sidebar.
 - Moving mail on an IMAP account offers the folders the sidebar shows, and its search finds every other folder on the server.
+- Drag a recipient from To, Cc or Bcc onto one of the other rows to move them there, or press the Menu key on a chip and choose Move to To, Cc or Bcc.
 - Drag a message onto a collapsed account and hold it there: the account opens so the message can be dropped on a folder that was out of sight.
+- Give a CalDAV or CardDAV server you typed for an IMAP, POP3 or JMAP account its own user name and password, for servers such as Infomaniak's whose login differs from the mail login. Empty fields keep the account's login, and the password stays in the keyring. A calendar-only account can hold a CardDAV address book the same way: Edit beside Contacts (CardDAV) URL in its Preferences row.
+- A Join button appears for a video call link in an event's place or notes, and on an invitation card, for Google Meet, Microsoft Teams, Zoom, Jitsi, Webex and Whereby, and names the service. Only `https` links to those services count.
+- Show Security Marks in Preferences puts a lock or seal beside a conversation in the message list when its message arrived encrypted or signed with S/MIME or OpenPGP, and a shield that sums what your mail server checked: TLS, DKIM, SPF and DMARC. Hover the shield, or let a screen reader read it, for each check and its result; one the server did not report shows as unknown. It is off by default, and a message shows its marks once it has been opened or downloaded.
 
 ### Improved
 
+- Mute the event reminders of one calendar from its menu in the calendar list, for a shared calendar you only want to see.
+- Show Declined Events is in Preferences too, and now also shows canceled events, struck through. Events you answered Maybe have a dashed bar.
+- The mailing list notice has a close button that hides it for that sender. Unsubscribe stays in the message's sender menu.
+- The main window reopens at the size you left it, and maximized if it was, cut down to fit the screen.
+- The event editor shows the Time zone under Starts and Ends instead of under More, so you see which zone the times are read in, and it follows a change of calendar.
 - Paste clipboard images into a draft with Paste or Cmd/Ctrl+V, and open attached files from their rows before sending.
-
 - Deleting a conversation from a smart mailbox asks before also moving matching sent messages to Trash, with a separate remember choice for each smart mailbox.
-
+- The smart mailbox folder picker groups folders by account and searches only the accounts chosen for each folder.
+- The smart mailbox folder picker shows readable folder names in a wider list.
 - Customize Mailboxes separates sections into tabs and places available mailboxes beside editable, draggable Favorites.
-
+- The first download of an IMAP account is about eight times faster: 100,000 messages from a local server now take under two minutes instead of fourteen.
+- On Linux, Penguin Mail gives memory back after heavy work: about 40 MB less after downloading a large mailbox.
 - On IMAP accounts, the messages of a conversation opened for the first time load faster.
 - An IMAP account counts unread mail only in the folders it shows, which takes far fewer trips to a server with hundreds of folders.
 - An account with hundreds of folders uses far less memory: on one with 800 folders, about 230 MB less.
 
 ### Fixed
 
+- On macOS, right-clicking a link or text inside a message opens Penguin Mail's link or message menu instead of selecting the word under the pointer and opening WebKit's menu.
+- Right-clicking a message or pressing its menu button now opens the message menu on IMAP, POP3, and Microsoft 365 accounts whose message ids contain slashes, non-ASCII characters, or `=`.
+- Link previews for IP-address links show the full host (such as `192.168.0.1`) instead of the last two octets.
+- Show event reminders and mail notifications from the Snap on GNOME, where the desktop portal refused them as an unknown app, and keep a reminder the desktop refused due until its event ends, so a later check or a restart posts it instead of skipping it as shown.
+- Typing a time such as 17:00 in the Start or End time list of the event editor now narrows the list to that time.
+- A calendar file Penguin Mail cannot read says "Could Not Read This Calendar File" and where the problem is, instead of "No Events in This File".
+- A one-off Outlook or Microsoft 365 event keeps the time zone it was made in, and the event editor names that zone beside the start and end times when it differs from your computer's. Events already synced keep their stored zone until they change on the server.
+- A picture inside a message shows when the message refers to it as `CID:` in capital letters; it stayed blank before.
+- On a desktop other than GNOME, such as KDE Plasma, the calendar's Automatic clock follows your region's 12-hour or 24-hour format instead of always showing 24-hour.
+- When the message list is scrolled to the top and new mail arrives, the list stays at the top so the new mail shows. A list you scrolled down stays where it is.
+- A mail server that offers special folders but not extended LIST, such as some Dovecot setups, no longer fails every sync with "the server answered something unexpected".
+- When the system lacks the locale the desktop asks for, the app uses another UTF-8 one and still shows its translation, instead of falling back to English with ASCII-only text, which could stop the Flatpak from opening messages.
+- A Microsoft 365 account no longer says it needs more access when Microsoft refuses to show one quarantined message; the rest of the mail keeps syncing.
+- Mail that a Microsoft 365 rule files into a folder you have not opened now arrives, and the folder's unread count follows.
+- An account whose sign-in expired or was revoked no longer retries its calendar every 15 seconds; it waits for the usual interval.
+- In the Flatpak, accounts that renew their sign-in at the same time no longer lose a new sign-in token, so they stay signed in.
+- The Flatpak offers every language again, not only English.
+- In the Flatpak, the tray icon shows the Penguin Mail icon on GNOME instead of "...".
+- On macOS, the composer's fields and text are as large as the mail lists, instead of smaller.
+- Add to Calendar in a calendar file's window no longer opens the window again, and files from booking sites whose events carry no id can be added.
+- A reply to a reply keeps every level of quoting after "•••" opens the earlier messages, and a list in a quoted message stays quoted.
+- Deleting or moving many Microsoft 365 messages at once no longer fails when some of them are large.
+- Clicking a link on a calendar event now closes the event's window once the browser or the meeting app opens, instead of leaving it open over the calendar.
+- Microsoft 365 messages open when Outlook asks the app to slow down, instead of staying blank.
+- Moving or renaming a folder keeps its Favorites and order, and the app no longer stops showing new mail and other changes afterwards until it restarts.
+- On macOS, Command+C copies selected message text, and the Copy menu item shows its shortcut.
+- A recipient chip no longer runs its background past its Remove button when a longer chip sits beside it.
+- Large unread counts are centered and easier to read on the inbox categories and the Mail and Calendar switch.
+- Closing Customize Mailboxes releases its folder lists.
+- An open mail list updates its dates ("Yesterday", the weekday) when the day changes.
+- Smart mailboxes combining Gmail folders over IMAP include selected Trash and Junk messages and keep the newest matches when results are limited.
+- Renaming or moving IMAP folders preserves their Favorites, visibility and custom order, including nested folders.
+- Favorites stay visible when their account is collapsed, and folder moves respect the customized order.
 - On IMAP accounts, a check for new mail no longer skips a message for good when the app was also reading or changing mail on that account at the time, which left the Inbox badge counting unread mail the list did not show.
 - A picture a signature or Markdown body names by an address, such as a logo, now shows while you write and goes out with the message instead of vanishing.
 - Encrypting to someone whose key you do not have fails at once instead of waiting up to half a minute while gpg looks for a key online.

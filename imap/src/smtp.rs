@@ -92,7 +92,7 @@ impl Dial for SmtpTls {
             Security::Tls => (tcp, false),
             Security::StartTls => (starttls(tcp, host).await?, true),
         };
-        Ok((tls::handshake(host, tcp).await?, greeted))
+        Ok((tls::handshake(host, self.server.port, tcp).await?, greeted))
     }
 }
 

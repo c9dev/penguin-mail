@@ -3,14 +3,64 @@ use gtk::prelude::*;
 
 use super::{Action, Actions};
 
-pub(super) struct Desktop(gio::Application);
+mod direct;
+
+pub(super) struct Desktop {
+    app: gio::Application,
+    /// Set in the Snap, where GIO's portal route cannot name the app.
+    direct: Option<direct::Direct>,
+}
 
 impl Desktop {
     pub fn new(app: &gio::Application, _demo: bool) -> Self {
-        Self(app.clone())
+        Self {
+            app: app.clone(),
+            direct: cfg!(feature = "packaging-snap").then(|| direct::Direct::new(app)),
+        }
     }
 
     pub fn post(&self, id: &str, title: &str, subtitle: &str, body: &str, actions: Actions) {
+        match &self.direct {
+            Some(direct) => {
+                let request = direct::Request::new(id, title, subtitle, body, &actions);
+                let direct = direct.clone();
+                gtk::glib::spawn_future_local(async move {
+                    if let Err(err) = direct.send(request).await {
+                        tracing::warn!(error = %err, "the desktop refused a notification");
+                    }
+                });
+            }
+            None => self.through_gio(id, title, subtitle, body, actions),
+        }
+    }
+
+    /// Posts and says whether the desktop accepted it. GIO's own route
+    /// reports nothing back, so there it counts as accepted.
+    pub async fn post_checked(
+        &self,
+        id: &str,
+        title: &str,
+        subtitle: &str,
+        body: &str,
+        actions: Actions,
+    ) -> bool {
+        let Some(direct) = &self.direct else {
+            self.through_gio(id, title, subtitle, body, actions);
+            return true;
+        };
+        match direct
+            .send(direct::Request::new(id, title, subtitle, body, &actions))
+            .await
+        {
+            Ok(()) => true,
+            Err(err) => {
+                tracing::warn!(error = %err, "the desktop refused a notification");
+                false
+            }
+        }
+    }
+
+    fn through_gio(&self, id: &str, title: &str, subtitle: &str, body: &str, actions: Actions) {
         let notification = gio::Notification::new(title);
         // GIO has no subtitle field; keep the subject as plain text.
         let text = [subtitle, body]
@@ -42,10 +92,13 @@ impl Desktop {
                 Some(&target.to_variant()),
             );
         }
-        self.0.send_notification(Some(id), &notification);
+        self.app.send_notification(Some(id), &notification);
     }
 
     pub fn withdraw(&self, id: &str) {
-        self.0.withdraw_notification(id);
+        match &self.direct {
+            Some(direct) => direct.withdraw(id),
+            None => self.app.withdraw_notification(id),
+        }
     }
 }

@@ -106,7 +106,7 @@ impl MainWindow {
                 .iter()
                 .enumerate()
                 .filter(|(index, a)| a.attachment_id.is_some() || held.len() > *index)
-                .filter(|(_, a)| !crate::render::shown_in_body(a, body))
+                .filter(|(_, a)| !mailrs_client::render::shown_in_body(a, body))
                 .map(|(index, a)| (index, a.clone()))
                 .collect();
             Some((open.account_id, files, held))
@@ -315,7 +315,7 @@ impl MainWindow {
                 Ok::<(), glib::Error>(())
             })
             .await
-                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
             match saved {
                 Ok(()) => {
                     let shown = file
@@ -477,7 +477,7 @@ impl MainWindow {
         header.pack_end(&save);
         header.set_title_widget(Some(&adw::WindowTitle::new(
             &attachment.filename,
-            &crate::format::human_size(attachment.size),
+            &mailrs_client::format::human_size(attachment.size),
         )));
 
         let toolbar = adw::ToolbarView::new();

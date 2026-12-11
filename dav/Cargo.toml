@@ -14,6 +14,7 @@ fake = []
 
 [dependencies]
 mailrs-domain.workspace = true
+mailrs-tls.workspace = true
 base64.workspace = true
 calcard.workspace = true
 chrono.workspace = true
@@ -37,3 +38,6 @@ wiremock.workspace = true
 # The integration tests build `DavClient::over` and `FakeDav`, which the
 # `fake` feature ships.
 mailrs-dav = { path = ".", features = ["fake"] }
+rcgen.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true

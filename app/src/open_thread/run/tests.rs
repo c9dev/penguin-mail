@@ -9,8 +9,8 @@ use super::fake::{
     portuguese, queued, row, spot, strip, with_inline_picture, with_picture,
 };
 use super::{Card, Event, ReceiptCard, Stale};
-use crate::open_thread::Served;
 use crate::protection::{Mark, Read, Tone};
+use mailrs_client::inline::Served;
 
 fn target(message_id: Option<&str>) -> Target {
     Target {
@@ -1085,6 +1085,28 @@ async fn inline_pictures_arrive_after_the_text_and_change_no_article() {
     );
     let served = window.open(|open| open.picture("m1", 0, "logo@kites"));
     assert!(matches!(served, Some(Served::Ready(picture)) if *picture.bytes == [1, 2, 3]));
+}
+
+/// A scheme reads the same in any case, and some mail writes `CID:`. The
+/// page asks for that picture as it does for any other, so it has to be
+/// fetched like any other.
+#[tokio::test]
+async fn a_picture_named_in_upper_case_arrives_too() {
+    let window = FakeWindow::with_body(mailrs_domain::MessageBody {
+        html: Some("<p>Our logo</p><img src=\"CID:logo@kites\">".to_string()),
+        ..with_inline_picture()
+    });
+    window.run().open(row(THREAD)).await;
+    assert!(
+        page(&window).contains("src=\"mailrs-cid:1/m1/0/logo@kites\""),
+        "{}",
+        page(&window)
+    );
+    let served = window.open(|open| open.picture("m1", 0, "logo@kites"));
+    assert!(
+        matches!(served, Some(Served::Ready(picture)) if *picture.bytes == [1, 2, 3]),
+        "the picture the page asks for never came"
+    );
 }
 
 /// A thread read before comes out of the store whole, and its pictures

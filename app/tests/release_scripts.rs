@@ -307,11 +307,7 @@ fn windows_build_options_accept_separate_values_and_reject_missing_ones() {
             ],
             "--exe needs the built",
         ),
-        (
-            "build-windows.sh",
-            vec!["--msys2"],
-            "--msys2 needs a value",
-        ),
+        ("build-windows.sh", vec!["--msys2"], "--msys2 needs a value"),
         (
             "package-windows.sh",
             vec!["--busybox", "--stage-only"],

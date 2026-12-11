@@ -12,21 +12,20 @@ mod app;
 #[cfg(any(feature = "packaging-appimage", test))]
 mod appimage;
 mod assistant;
-mod attachcheck;
 mod autostart;
+mod booking_reader;
 #[cfg(target_os = "macos")]
 mod bundle;
+mod certificate;
 mod clock_format;
 mod compose;
 mod contacts;
 mod core;
 mod demo;
-mod diff;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;
 mod event_reminders;
 mod exe;
-mod format;
 mod gmail_password;
 mod goa;
 mod goa_notice;
@@ -34,10 +33,8 @@ mod icon_theme;
 mod images;
 mod keyring_plug;
 mod language;
-mod language_names;
-mod link_safety;
-mod locale_time;
 mod logging;
+mod logos;
 mod notify;
 mod offered;
 mod old_id;
@@ -48,20 +45,14 @@ mod permission;
 mod pgp;
 mod photos;
 mod protection;
-mod quoted;
 mod recent;
-mod render;
-mod richtext;
 mod route_choice;
 mod rules;
-mod sanitize;
 mod search;
 mod servers;
 mod settings;
 mod smime;
 mod starting;
-mod stray_markdown;
-mod templates;
 #[cfg(test)]
 mod text_contrast;
 mod translation;
@@ -71,7 +62,6 @@ mod unread;
 mod unsubscribe;
 mod unsubscribe_page;
 mod update;
-mod wanted;
 mod web;
 
 use std::cell::RefCell;
@@ -177,6 +167,20 @@ fn attach_parent_console() {
 }
 
 fn main() -> glib::ExitCode {
+    // glibc gives each thread that allocates its own arena and keeps what a
+    // burst of work freed in it. Two arenas hold about 35 MB less after a
+    // large first sync, at the same sync speed. It must run before any
+    // thread starts.
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    // SAFETY: mallopt only sets an allocator tunable, and no other thread
+    // exists yet.
+    unsafe {
+        libc::mallopt(libc::M_ARENA_MAX, 2);
+    }
+    // Automatic mode prints times in GNOME's own clock. Naming the
+    // reader comes first, so no time is printed without it; GIO is
+    // asked only when the first one is.
+    clock_format::follow_gnome();
     #[cfg(target_os = "windows")]
     attach_parent_console();
     // GLib's cache folder on Windows is Internet Explorer's INetCache, which
@@ -240,7 +244,7 @@ fn main() -> glib::ExitCode {
                     // request that answers quickly; the call itself
                     // still succeeds.
                     tracing_subscriber::EnvFilter::new(
-                        "warn,penguin_mail=info,mailrs_sync=info,zbus::proxy=error",
+                        "warn,penguin_mail=info,mailrs_client=info,mailrs_sync=info,zbus::proxy=error",
                     )
                 }),
             )
@@ -273,18 +277,24 @@ fn main() -> glib::ExitCode {
         .collect();
     // Claude Code starts this binary as the assistant's MCP server. It only
     // relays tool calls to the running window, so it needs no GTK.
-    if args.get(1).map(String::as_str) == Some("--mcp-bridge") {
-        let Some(socket) = args.get(2) else {
-            eprintln!("--mcp-bridge needs a socket path");
+    // `--mcp` is the same relay for outside AI tools, which find the app's
+    // standing socket themselves.
+    let flag = args.get(1).map(String::as_str);
+    if matches!(flag, Some("--mcp-bridge" | "--mcp")) {
+        let socket = match (flag, args.get(2)) {
+            (Some("--mcp"), _) => mailrs_ai::bridge::mcp_socket(),
+            (_, Some(socket)) => Some(std::path::PathBuf::from(socket)),
+            _ => None,
+        };
+        let Some(socket) = socket else {
+            eprintln!("--mcp-bridge needs a socket path, and --mcp a runtime folder of your own");
             return glib::ExitCode::FAILURE;
         };
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()
             .expect("a tokio runtime starts");
-        return match runtime.block_on(mailrs_ai::bridge::run_mcp_stdio(std::path::Path::new(
-            socket,
-        ))) {
+        return match runtime.block_on(mailrs_ai::bridge::run_mcp_stdio(&socket)) {
             Ok(()) => glib::ExitCode::SUCCESS,
             Err(err) => {
                 eprintln!("mcp bridge: {err}");
@@ -330,10 +340,10 @@ fn main() -> glib::ExitCode {
         eprintln!("{line}\n\n{}", usage());
         return glib::ExitCode::FAILURE;
     }
-    // `Some("")` opens a blank message; `Some(address)` addresses it.
+    // `Some("")` opens a blank message; `Some(rest)` is what follows `mailto:`.
     let compose = args
         .iter()
-        .find_map(|a| a.strip_prefix("mailto:").map(mailto_recipient))
+        .find_map(|a| a.strip_prefix("mailto:").map(str::to_string))
         .or_else(|| args.iter().any(|a| a == "--compose").then(String::new));
     let file = std::env::current_dir()
         .ok()
@@ -343,6 +353,8 @@ fn main() -> glib::ExitCode {
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {
         old_id::carry_over_on_start();
+        // A demo keeps its own preferences; its window applies them.
+        booking_reader::apply(&early, false);
     }
 
     // Wayland and X11 name the window after the program; matching the
@@ -383,6 +395,12 @@ fn main() -> glib::ExitCode {
     gio_app.connect_startup(move |gio_app| {
         gio::resources_register_include!("penguin-mail.gresource")
             .expect("the resources are built into the binary");
+        #[cfg(all(target_os = "linux", target_env = "gnu"))]
+        glib::timeout_add_seconds_local(30, || {
+            // SAFETY: malloc_trim only hands free pages back to the system.
+            unsafe { libc::malloc_trim(0) };
+            glib::ControlFlow::Continue
+        });
         #[cfg(feature = "packaging-appimage")]
         if let sandbox @ (appimage::Sandbox::Missing | appimage::Sandbox::Blocked { .. }) =
             appimage::sandbox()
@@ -509,27 +527,6 @@ fn path_from_variant(parameter: &glib::Variant) -> Option<std::path::PathBuf> {
     parameter.get::<std::path::PathBuf>()
 }
 
-/// The address part of a `mailto:` URI, percent-decoded.
-fn mailto_recipient(rest: &str) -> String {
-    let address = rest.split('?').next().unwrap_or(rest);
-    let bytes = address.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%'
-            && let Some(hex) = address.get(i + 1..i + 3)
-            && let Ok(byte) = u8::from_str_radix(hex, 16)
-        {
-            out.push(byte);
-            i += 3;
-            continue;
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 /// Starts GTK and libadwaita and loads the app's icons and stylesheet.
 /// Safe to call more than once.
 // windows-gnu's clippy misses that the initializer is already const.
@@ -636,7 +633,7 @@ mod tests {
 
     #[cfg(unix)]
     use super::path_from_variant;
-    use super::{FileKind, NamedFile, file_kind, mailto_recipient, named_file};
+    use super::{FileKind, NamedFile, file_kind, named_file};
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")
@@ -734,18 +731,5 @@ mod tests {
         assert_eq!(file(&["--background", "--demo"]), None);
         assert_eq!(file(&["mailto:ann@example.com"]), None);
         assert_eq!(file(&["--compose", "mailto:ann@example.com"]), None);
-    }
-
-    #[test]
-    fn mailto_uris_yield_their_address() {
-        assert_eq!(mailto_recipient("ann@example.com"), "ann@example.com");
-        assert_eq!(
-            mailto_recipient("ann%40example.com?subject=Hi"),
-            "ann@example.com"
-        );
-        assert_eq!(
-            mailto_recipient("Ann%20Lee%20%3Cann@example.com%3E"),
-            "Ann Lee <ann@example.com>"
-        );
     }
 }

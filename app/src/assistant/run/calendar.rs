@@ -63,7 +63,7 @@ fn midnight(day: NaiveDate) -> Result<EpochMillis, String> {
 
 /// The local day an instant falls on.
 fn day_of(at: EpochMillis) -> Result<NaiveDate, String> {
-    crate::format::local(at)
+    mailrs_client::format::local(at)
         .map(|at| at.date_naive())
         .ok_or_else(|| "That time is out of range.".to_string())
 }
@@ -133,7 +133,7 @@ fn event_json(occurrence: &model::Occurrence, calendar_name: &HashMap<String, St
         (
             Some(local_text(occurrence.start)),
             Some(local_text(occurrence.end)),
-            crate::format::local(occurrence.start).map(|at| at.format("%A").to_string()),
+            mailrs_client::format::local(occurrence.start).map(|at| at.format("%A").to_string()),
         )
     };
     // Google may hold the description as HTML once someone has edited it
@@ -234,7 +234,7 @@ fn when_text(start: Moment, end: Moment) -> String {
             .to_string()
     };
     let at = |t: EpochMillis| {
-        crate::format::local(t)
+        mailrs_client::format::local(t)
             .map(|t| {
                 t.format_localized(&gettext("%a %-d %b %H:%M"), date_locale())
                     .to_string()
@@ -242,7 +242,7 @@ fn when_text(start: Moment, end: Moment) -> String {
             .unwrap_or_default()
     };
     let hour = |t: EpochMillis| {
-        crate::format::local(t)
+        mailrs_client::format::local(t)
             .map(|t| t.format("%H:%M").to_string())
             .unwrap_or_default()
     };
@@ -352,7 +352,7 @@ impl<A: Accounts> Tools<A> {
             "free": slots.iter().take(MOST_SLOTS).map(|(start, end)| json!({
                 "start": local_text(*start),
                 "end": local_text(*end),
-                "weekday": crate::format::local(*start).map(|t| t.format("%A").to_string()),
+                "weekday": mailrs_client::format::local(*start).map(|t| t.format("%A").to_string()),
                 "minutes": (end - start) / 60_000,
             })).collect::<Vec<_>>(),
         }))
@@ -851,7 +851,7 @@ fn moment_text(moment: Moment) -> String {
         Moment::Day(day) => day
             .format_localized(&gettext("%a %-d %b"), date_locale())
             .to_string(),
-        Moment::At(at) => crate::format::local(at)
+        Moment::At(at) => mailrs_client::format::local(at)
             .map(|t| {
                 t.format_localized(&gettext("%a %-d %b %H:%M"), date_locale())
                     .to_string()

@@ -13,14 +13,15 @@ use crate::StoreError;
 
 const TO_MAILBOXES: &str = include_str!("26-mailboxes.sql");
 
-/// `put_body` writes the receipt columns migration 57 adds, which a store
-/// held back to an older version lacks. This gives it the columns for the
-/// write, then takes them away so the migration finds the store as it was.
+/// `put_body` writes the receipt columns migration 57 adds and the wrapper
+/// column the last migration adds, which a store held back to an older
+/// version lacks. This gives it the columns for the write, then takes them
+/// away so the migration finds the store as it was.
 fn put_body_before_57(conn: &Connection, message_id: &str, body: &mailrs_domain::MessageBody) {
-    conn.execute_batch("ALTER TABLE bodies ADD COLUMN receipt_to TEXT; ALTER TABLE bodies ADD COLUMN read_report TEXT;").unwrap();
+    conn.execute_batch("ALTER TABLE bodies ADD COLUMN receipt_to TEXT; ALTER TABLE bodies ADD COLUMN read_report TEXT; ALTER TABLE messages ADD COLUMN protection TEXT;").unwrap();
     crate::bodies::put_body(conn, 1, message_id, body, 1).unwrap();
     conn.execute_batch(
-        "ALTER TABLE bodies DROP COLUMN receipt_to; ALTER TABLE bodies DROP COLUMN read_report;",
+        "ALTER TABLE bodies DROP COLUMN receipt_to; ALTER TABLE bodies DROP COLUMN read_report; ALTER TABLE messages DROP COLUMN protection;",
     )
     .unwrap();
 }
@@ -1466,4 +1467,60 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
         .unwrap();
     let sign_in = crate::accounts::gmail_sign_in(&conn, id).unwrap();
     assert_eq!(sign_in.goa_id(), None);
+}
+
+/// The fourth to last migration copies the wrapper of each cached body onto
+/// its message, so the list can mark mail whose body is no longer cached.
+#[test]
+fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
+             VALUES (1, 'm1', 't1', 'a@example.org', '[]', '[]', 'Hi', 1, '', 1, 0, 1),
+                    (1, 'm2', 't2', 'a@example.org', '[]', '[]', 'Hi', 2, '', 1, 0, 1);
+         INSERT INTO bodies (account_id, message_id, size, fetched_at, accessed_at, protection)
+             VALUES (1, 'm1', 1, 1, 1, 'smime-signed'), (1, 'm2', 1, 1, 1, NULL);",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let kept: Vec<Option<String>> = conn
+        .prepare("SELECT protection FROM messages ORDER BY id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(kept, [Some("smime-signed".to_string()), None]);
+    // Only a body read judges the headers, against the account's server.
+    let security: i64 = conn
+        .query_row("SELECT COUNT(security) FROM messages", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(security, 0);
+}
+
+/// The second to last migration marks the events a booking already filed as filed
+/// from no version, so a changed booking offers Update Calendar.
+#[test]
+fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 2]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
+         INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
+             VALUES (1, 1, 'stay', 'a.example', 'R', 'confirmed', 'markup', 1, '{}', '{}', 5);
+         INSERT INTO booking_events (booking_id, part, account_id, calendar, uid)
+             VALUES (1, '', 1, 'primary', 'booking-ab@penguin-mail');",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let synced: i64 = conn
+        .query_row("SELECT synced_at FROM booking_events", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(synced, 0);
 }

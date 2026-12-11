@@ -2,6 +2,7 @@
 //! calls reach the window. The GTK pane lives in `ui::assistant`.
 
 pub mod chat;
+pub mod external;
 mod host;
 pub mod language;
 mod markup;
@@ -14,7 +15,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use mailrs_ai::ProviderConfig;
+use mailrs_ai::{ApiProvider, ProviderConfig};
 use mailrs_gmail::{KeyringTokenStore, TokenStore};
 
 pub use host::{Host, ToolRequest};
@@ -22,7 +23,7 @@ pub use markup::to_pango;
 pub use prompt::SYSTEM_PROMPT;
 
 use crate::settings::{AiProvider, AiSettings, Feature};
-use mailrs_domain::translate::gettext;
+use mailrs_domain::translate::{fill, gettext};
 
 /// The keyring service that holds the assistant's API keys.
 const KEY_SERVICE: &str = "mailrs-ai";
@@ -45,11 +46,14 @@ static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 pub fn preload_keys() {
     std::thread::spawn(|| {
         let store = keys();
-        let found: HashMap<String, String> = [LOCAL_KEY, ANTHROPIC_KEY, BRAVE_KEY, KEENABLE_KEY]
+        let names = [LOCAL_KEY, ANTHROPIC_KEY, BRAVE_KEY, KEENABLE_KEY]
+            .map(str::to_string)
             .into_iter()
+            .chain(ApiProvider::ALL.map(ApiProvider::key_name));
+        let found: HashMap<String, String> = names
             .filter_map(|name| {
-                let key = store.load(name).ok().flatten()?;
-                (!key.is_empty()).then(|| (name.to_string(), key))
+                let key = store.load(&name).ok().flatten()?;
+                (!key.is_empty()).then_some((name, key))
             })
             .collect();
         let mut cache = CACHE.lock().expect("the key cache lock is never poisoned");
@@ -126,6 +130,9 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
             Feature::Unsubscribe => {
                 gettext("Unsubscribing has no model. Choose one in Preferences, on the AI page.")
             }
+            Feature::Bookings => {
+                gettext("Reading bookings has no model. Choose one in Preferences, on the AI page.")
+            }
         }),
         AiProvider::Local => {
             if model.is_empty() {
@@ -144,6 +151,49 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
                 .or_else(|| std::env::var("ANTHROPIC_API_KEY").ok())
                 .ok_or_else(|| gettext("Add an Anthropic API key in Preferences."))?;
             Ok(ProviderConfig::Anthropic { api_key, model })
+        }
+        AiProvider::Api => {
+            let provider = ai.api_provider;
+            if model.is_empty() {
+                return Err(fill(
+                    &gettext("Choose a model for {provider} in Preferences."),
+                    &[("provider", provider.name())],
+                ));
+            }
+            let api_key = load_key(&provider.key_name())
+                .or_else(|| provider.env_key())
+                .ok_or_else(|| {
+                    fill(
+                        &gettext("Add a {provider} API key in Preferences."),
+                        &[("provider", provider.name())],
+                    )
+                })?;
+            Ok(ProviderConfig::Api {
+                provider,
+                api_key,
+                model,
+            })
+        }
+        cli @ (AiProvider::Grok | AiProvider::Copilot | AiProvider::OpenCode) => {
+            let tool = cli.cli().expect("these connections are CLIs");
+            // OpenCode's default model is a free tier that runs out.
+            if tool == mailrs_ai::CliTool::OpenCode && model.is_empty() {
+                return Err(fill(
+                    &gettext("Choose a model for {provider} in Preferences."),
+                    &[("provider", tool.name())],
+                ));
+            }
+            let command = mailrs_ai::find_program(tool.program()).ok_or_else(|| {
+                fill(
+                    &gettext("{tool} is not installed. Install it and sign in, then try again."),
+                    &[("tool", tool.name())],
+                )
+            })?;
+            Ok(ProviderConfig::Cli {
+                tool,
+                command,
+                model: Some(model).filter(|m| !m.is_empty()),
+            })
         }
         AiProvider::ClaudeCode => {
             let command = if ai.claude_command.trim().is_empty() {
@@ -171,7 +221,9 @@ pub fn model_for(ai: &AiSettings, feature: Feature) -> Result<ProviderConfig, St
 pub fn offers_summary(ai: &AiSettings) -> bool {
     match ai.resolved(Feature::Assistant) {
         (AiProvider::Off, _) => false,
-        (AiProvider::Local, model) => !model.trim().is_empty(),
+        (AiProvider::Local | AiProvider::Api | AiProvider::OpenCode, model) => {
+            !model.trim().is_empty()
+        }
         _ => true,
     }
 }
@@ -504,6 +556,63 @@ mod tests {
     fn a_local_server_needs_a_model_name() {
         let problem = model_for(&local("  "), Feature::Assistant).expect_err("no model");
         assert!(problem.contains("local server"), "{problem}");
+    }
+
+    fn on_api(provider: ApiProvider, model: &str) -> AiSettings {
+        let mut ai = AiSettings {
+            provider: AiProvider::Api,
+            api_provider: provider,
+            ..AiSettings::default()
+        };
+        ai.api_models.insert(provider, model.into());
+        ai
+    }
+
+    #[test]
+    fn an_api_connection_uses_the_key_saved_for_its_provider() {
+        CACHE
+            .lock()
+            .unwrap()
+            .get_or_insert_with(HashMap::new)
+            .insert(ApiProvider::Mistral.key_name(), "saved-key".into());
+        assert_eq!(
+            model_for(
+                &on_api(ApiProvider::Mistral, " mistral-large "),
+                Feature::Assistant
+            ),
+            Ok(ProviderConfig::Api {
+                provider: ApiProvider::Mistral,
+                api_key: "saved-key".into(),
+                model: "mistral-large".into(),
+            })
+        );
+        // The same key is not another provider's.
+        let other = model_for(&on_api(ApiProvider::Fireworks, "m"), Feature::Assistant);
+        if ApiProvider::Fireworks.env_key().is_none() {
+            let problem = other.expect_err("no Fireworks key");
+            assert!(problem.contains("Fireworks"), "{problem}");
+        }
+    }
+
+    #[test]
+    fn an_api_connection_and_opencode_need_a_model_name() {
+        let problem =
+            model_for(&on_api(ApiProvider::OpenAi, " "), Feature::Assistant).expect_err("no model");
+        assert!(problem.contains("OpenAI"), "{problem}");
+        let ai = AiSettings {
+            provider: AiProvider::OpenCode,
+            ..AiSettings::default()
+        };
+        let problem = model_for(&ai, Feature::Assistant).expect_err("no model");
+        assert!(problem.contains("OpenCode"), "{problem}");
+        assert!(!offers_summary(&ai));
+        assert!(!offers_summary(&on_api(ApiProvider::OpenAi, "")));
+        assert!(offers_summary(&on_api(ApiProvider::OpenAi, "gpt-6.2-sol")));
+        let grok = AiSettings {
+            provider: AiProvider::Grok,
+            ..AiSettings::default()
+        };
+        assert!(offers_summary(&grok), "Grok has a default model");
     }
 
     #[test]
