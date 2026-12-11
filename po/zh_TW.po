@@ -2524,11 +2524,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail：未知選項 {option}"
 
-#: app/src/main.rs:605
+#: app/src/main.rs:600
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail 無法啟動"
 
-#: app/src/main.rs:610 app/src/ui/about.rs:192
+#: app/src/main.rs:605 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "回報問題"
 
