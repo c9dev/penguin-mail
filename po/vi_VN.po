@@ -2596,11 +2596,11 @@ msgstr ""
 msgid "penguin-mail: unknown option {option}"
 msgstr "penguin-mail: tùy chọn không xác định {option}"
 
-#: app/src/main.rs:605
+#: app/src/main.rs:600
 msgid "Penguin Mail Could Not Start"
 msgstr "Penguin Mail không thể khởi động"
 
-#: app/src/main.rs:610 app/src/ui/about.rs:192
+#: app/src/main.rs:605 app/src/ui/about.rs:192
 msgid "Report a Problem"
 msgstr "Báo cáo sự cố"
 
