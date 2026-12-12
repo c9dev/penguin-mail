@@ -34,9 +34,10 @@ impl MainWindow {
         href: &str,
         x: f64,
         y: f64,
+        inner_width: f64,
     ) {
         let Some((heading, items)) = entries(href) else {
-            self.open_message_menu(view, message_id, x, y);
+            self.open_message_menu(view, message_id, x, y, inner_width);
             return;
         };
         let section = gio::Menu::new();
@@ -50,7 +51,7 @@ impl MainWindow {
         }
         let menu = gio::Menu::new();
         menu.append_section(Some(&heading), &section);
-        view.popup_message_menu(&menu, x, y);
+        view.popup_message_menu(&menu, x, y, inner_width);
     }
 
     /// Copies `text` and says so.

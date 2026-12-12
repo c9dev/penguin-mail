@@ -21,12 +21,16 @@ use gtk::{gdk, glib};
 use crate::web::WebView;
 
 /// Where the page's place for the card is, in CSS pixels from the top
-/// left of the web view's visible area.
+/// left of the web view's visible area. `inner_width` is the page's own
+/// viewport width at the moment it measured, in CSS pixels: the card's
+/// place and the viewport together say how many widget pixels one CSS
+/// pixel takes, which the engine's zoom level alone does not always tell.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Place {
     pub x: f64,
     pub y: f64,
     pub width: f64,
+    pub inner_width: f64,
 }
 
 /// What the page's script says.
@@ -52,19 +56,25 @@ impl Said {
             .split(' ')
             .map(|part| part.parse::<f64>().ok().filter(|n| n.is_finite()))
             .collect::<Option<_>>()?;
-        let [x, y, width] = numbers[..] else {
+        let [x, y, width, inner_width] = numbers[..] else {
             return None;
         };
-        Some(Said::At(Place { x, y, width }))
+        Some(Said::At(Place {
+            x,
+            y,
+            width,
+            inner_width,
+        }))
     }
 }
 
 /// The card's frame in the web view's own pixels: `x`, `y` and `width`.
-/// The page measures in CSS pixels and the widget in its own, so the zoom
-/// level stands between the two. The card never gets less than the
-/// narrowest it can draw in, `least`; the web view clips what is left.
-pub fn frame(place: Place, zoom: f64, least: i32) -> (i32, i32, i32) {
-    let pixels = |css: f64| (css * zoom).round() as i32;
+/// The page measures in CSS pixels and the widget in its own, so
+/// `factor`, the widget pixels one CSS pixel takes, stands between the
+/// two. The card never gets less than the narrowest it can draw in,
+/// `least`; the web view clips what is left.
+pub fn frame(place: Place, factor: f64, least: i32) -> (i32, i32, i32) {
+    let pixels = |css: f64| (css * factor).round() as i32;
     (
         pixels(place.x),
         pixels(place.y),
@@ -74,12 +84,14 @@ pub fn frame(place: Place, zoom: f64, least: i32) -> (i32, i32, i32) {
 
 /// The script in the page. It says where the place is after anything
 /// that can move it: a scroll, a resize, a patch, a message opening or
-/// closing, a picture arriving. A message still opening or closing says
-/// `none`, since the card cannot fold with the body; the card comes up
-/// once the fold has finished moving. It also says `enter` when the place
-/// takes the focus, and holds two calls for the view: one sets the place's
-/// height, the other moves the focus on from the place when the card lets
-/// go of it.
+/// closing, a picture arriving. The place goes with the page's viewport
+/// width, so the view can tell how many widget pixels one CSS pixel
+/// takes even where the engine's zoom level is not the whole story. A
+/// message still opening or closing says `none`, since the card cannot
+/// fold with the body; the card comes up once the fold has finished
+/// moving. It also says `enter` when the place takes the focus, and
+/// holds two calls for the view: one sets the place's height, the other
+/// moves the focus on from the place when the card lets go of it.
 pub const SCRIPT: &str = r#"(function () {
   var post = function (said) {
     window.webkit.messageHandlers.mailrsCard.postMessage(said);
@@ -93,7 +105,9 @@ pub const SCRIPT: &str = r#"(function () {
       if (message && message.classList.contains('expanded') &&
           fold.clientHeight + 1 >= fold.scrollHeight) {
         var box = place.getBoundingClientRect();
-        if (box.width > 0) now = box.left + ' ' + box.top + ' ' + box.width;
+        if (box.width > 0) {
+          now = box.left + ' ' + box.top + ' ' + box.width + ' ' + window.innerWidth;
+        }
       }
     }
     if (now !== said) { said = now; post(now); }
@@ -276,7 +290,12 @@ impl Host {
             };
             let step = match scroll.unit() {
                 gdk::ScrollUnit::Wheel => WHEEL_STEP,
-                _ => 1.0 / host.webview.zoom(),
+                _ => {
+                    1.0 / host
+                        .place
+                        .get()
+                        .map_or_else(|| host.webview.zoom(), |place| host.factor(place))
+                }
             };
             host.webview
                 .run(&format!("window.scrollBy({},{})", dx * step, dy * step));
@@ -299,12 +318,21 @@ impl Host {
     /// GTK would put it while the page has no place showing.
     fn position(&self) -> Option<gdk::Rectangle> {
         let place = self.place.get()?;
-        let zoom = self.webview.zoom();
+        let factor = self.factor(place);
         let (least, _, _, _) = self.holder.measure(gtk::Orientation::Horizontal, -1);
-        let (x, y, width) = frame(place, zoom, least);
+        let (x, y, width) = frame(place, factor, least);
         let (_, height, _, _) = self.holder.measure(gtk::Orientation::Vertical, width);
-        self.tell_height((f64::from(height) / zoom).round() as i32);
+        self.tell_height((f64::from(height) / factor).round() as i32);
         Some(gdk::Rectangle::new(x, y, width, height))
+    }
+
+    /// How many widget pixels one CSS pixel takes: the page's viewport
+    /// width against the web view's own. The engine's zoom level stands
+    /// in while the page has said nothing, which is the whole of the
+    /// story wherever the page draws at the screen's own scale.
+    fn factor(&self, place: Place) -> f64 {
+        let widget_width = f64::from(self.webview.widget().width());
+        crate::web::css_to_widget(widget_width, place.inner_width, self.webview.zoom())
     }
 
     /// Gives the page the card's height, when it changed. It goes after
@@ -405,11 +433,12 @@ mod tests {
     #[test]
     fn the_page_says_where_the_place_is_in_css_pixels() {
         assert_eq!(
-            Said::parse("12.5 -40 690"),
+            Said::parse("12.5 -40 690 706"),
             Some(Said::At(Place {
                 x: 12.5,
                 y: -40.0,
-                width: 690.0
+                width: 690.0,
+                inner_width: 706.0
             }))
         );
     }
@@ -422,18 +451,20 @@ mod tests {
 
     #[test]
     fn anything_else_the_page_says_is_ignored() {
-        assert_eq!(Said::parse("12 x 690"), None);
+        assert_eq!(Said::parse("12 x 690 706"), None);
         assert_eq!(Said::parse("12 40"), None);
-        assert_eq!(Said::parse("NaN 40 690"), None);
+        assert_eq!(Said::parse("NaN 40 690 706"), None);
         assert_eq!(Said::parse(""), None);
+        assert_eq!(Said::parse("12 40 690"), None);
     }
 
     #[test]
-    fn the_frame_follows_the_zoom() {
+    fn the_frame_follows_the_factor() {
         let place = Place {
             x: 36.0,
             y: 200.0,
             width: 700.0,
+            inner_width: 560.0,
         };
         assert_eq!(frame(place, 1.25, 300), (45, 250, 875));
     }
@@ -446,6 +477,7 @@ mod tests {
             x: 14.0,
             y: 10.0,
             width: 200.0,
+            inner_width: 200.0,
         };
         assert_eq!(frame(place, 1.0, 320), (14, 10, 320));
     }

@@ -36,7 +36,7 @@ pub const MENU: &str = r#"(function () {
     var id = encodeURIComponent(article.id.substring(2));
     var link = document.createElement('a');
     link.href = 'mailrs:menu/' + id + '/' + Math.round(x) + '/' + Math.round(y) +
-      '/' + (++asked);
+      '/' + window.innerWidth + '/' + (++asked);
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -140,7 +140,7 @@ pub const MENU: &str = r#"(function () {
     var id = encodeURIComponent(article.id.substring(2));
     var anchor = document.createElement('a');
     anchor.href = 'mailrs:link/' + id + '/' + Math.round(x) + '/' + Math.round(y) + '/' +
-      (++asked) + '/' + encodeURIComponent(link.href);
+      window.innerWidth + '/' + (++asked) + '/' + encodeURIComponent(link.href);
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -211,13 +211,19 @@ pub const LINK_PREVIEW: &str = include_str!("link_preview.js");
 #[derive(Debug, Clone, PartialEq)]
 pub enum Request {
     /// The menu of a message, at a point of the page.
-    Menu { message_id: String, x: f64, y: f64 },
+    Menu {
+        message_id: String,
+        x: f64,
+        y: f64,
+        inner_width: f64,
+    },
     /// The menu of a link in a message's body, at a point.
     Link {
         message_id: String,
         href: String,
         x: f64,
         y: f64,
+        inner_width: f64,
     },
 }
 
@@ -225,15 +231,22 @@ pub enum Request {
 /// for any other address.
 pub fn request(uri: &str) -> Option<Request> {
     if let Some(rest) = uri.strip_prefix("mailrs:menu/") {
-        let (message_id, x, y) = parse_menu_uri(rest)?;
-        return Some(Request::Menu { message_id, x, y });
+        let (message_id, x, y, inner_width) = parse_menu_uri(rest)?;
+        return Some(Request::Menu {
+            message_id,
+            x,
+            y,
+            inner_width,
+        });
     }
-    let (message_id, href, x, y) = parse_link_uri(uri.strip_prefix("mailrs:link/")?)?;
+    let (message_id, href, x, y, inner_width) =
+        parse_link_uri(uri.strip_prefix("mailrs:link/")?)?;
     Some(Request::Link {
         message_id,
         href,
         x,
         y,
+        inner_width,
     })
 }
 
@@ -241,17 +254,21 @@ fn unescape_utf8(raw: &str) -> Option<String> {
     unescape(raw)
 }
 
-fn parse_menu_uri(rest: &str) -> Option<(String, f64, f64)> {
+fn parse_menu_uri(rest: &str) -> Option<(String, f64, f64, f64)> {
     let mut parts = rest.split('/');
-    let (id, x, y) = (parts.next()?, parts.next()?, parts.next()?);
+    let (id, x, y, inner) = (parts.next()?, parts.next()?, parts.next()?, parts.next()?);
     let message_id = unescape_utf8(id).filter(|id| !id.is_empty())?;
     let (x, y) = (x.parse().ok()?, y.parse().ok()?);
-    Some((message_id, x, y))
+    // The page's viewport width travels with the point. A menu that
+    // cannot read it falls back to the engine's zoom level.
+    let inner_width = inner.parse().ok().unwrap_or(0.0);
+    Some((message_id, x, y, inner_width))
 }
 
-fn parse_link_uri(rest: &str) -> Option<(String, String, f64, f64)> {
-    let mut parts = rest.splitn(5, '/');
-    let (id, x, y, _, href) = (
+fn parse_link_uri(rest: &str) -> Option<(String, String, f64, f64, f64)> {
+    let mut parts = rest.splitn(6, '/');
+    let (id, x, y, inner, _, href) = (
+        parts.next()?,
         parts.next()?,
         parts.next()?,
         parts.next()?,
@@ -261,7 +278,8 @@ fn parse_link_uri(rest: &str) -> Option<(String, String, f64, f64)> {
     let message_id = unescape_utf8(id).filter(|id| !id.is_empty())?;
     let (x, y) = (x.parse().ok()?, y.parse().ok()?);
     let href = unescape_utf8(href)?;
-    Some((message_id, href, x, y))
+    let inner_width = inner.parse().ok().unwrap_or(0.0);
+    Some((message_id, href, x, y, inner_width))
 }
 
 #[cfg(test)]
@@ -278,31 +296,33 @@ mod tests {
             ("AAMkAGI2==", "AAMkAGI2%3D%3D"),
         ] {
             assert_eq!(
-                parse_menu_uri(&format!("{encoded}/10/20/1")),
-                Some((id.to_string(), 10.0, 20.0))
+                parse_menu_uri(&format!("{encoded}/10/20/706/1")),
+                Some((id.to_string(), 10.0, 20.0, 706.0))
             );
             assert_eq!(
-                parse_link_uri(&format!("{encoded}/10/20/2/https%3A%2F%2Fexample.com")),
+                parse_link_uri(&format!("{encoded}/10/20/706/2/https%3A%2F%2Fexample.com")),
                 Some((
                     id.to_string(),
                     "https://example.com".to_string(),
                     10.0,
-                    20.0
+                    20.0,
+                    706.0
                 ))
             );
         }
-        assert!(parse_menu_uri("%FF/10/20/1").is_none());
-        assert!(parse_link_uri("new/10/20/1/%FF").is_none());
+        assert!(parse_menu_uri("%FF/10/20/706/1").is_none());
+        assert!(parse_link_uri("new/10/20/706/1/%FF").is_none());
     }
 
     #[test]
     fn a_page_request_is_read_from_its_address() {
         assert_eq!(
-            request("mailrs:menu/m1/5/6/1"),
+            request("mailrs:menu/m1/5/6/706/1"),
             Some(Request::Menu {
                 message_id: "m1".into(),
                 x: 5.0,
-                y: 6.0
+                y: 6.0,
+                inner_width: 706.0
             })
         );
         assert!(request("mailrs:toggle/m1").is_none());

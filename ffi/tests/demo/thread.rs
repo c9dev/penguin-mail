@@ -2367,7 +2367,7 @@ fn the_page_scripts_and_requests_come_from_rust() {
     assert!(scripts.menu.contains("mailrs:menu/") && scripts.menu.contains("mailrs:link/"));
     assert!(scripts.link_preview.contains("mailrsLink"));
     assert_eq!(
-        running.mail.page_request("mailrs:menu/m1/5/6/1".into()),
+        running.mail.page_request("mailrs:menu/m1/5/6/706/1".into()),
         Some(mailrs_ffi::PageRequestData::Menu {
             message_id: "m1".into(),
             x: 5.0,

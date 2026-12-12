@@ -2042,15 +2042,19 @@ impl MainWindow {
                 }
             }
             Action::ShowContact(address) => self.show_contact_from(view, address),
-            Action::MessageMenu { message_id, x, y } => {
-                self.open_message_menu(view, &message_id, x, y)
-            }
+            Action::MessageMenu {
+                message_id,
+                x,
+                y,
+                inner_width,
+            } => self.open_message_menu(view, &message_id, x, y, inner_width),
             Action::LinkMenu {
                 message_id,
                 href,
                 x,
                 y,
-            } => self.open_link_menu(view, &message_id, &href, x, y),
+                inner_width,
+            } => self.open_link_menu(view, &message_id, &href, x, y, inner_width),
             Action::OpenLink(href) => self.open_link(view, &href),
             Action::Translate => self.translate_message(view),
             Action::NeverTranslate(language) => self.never_translate(language),

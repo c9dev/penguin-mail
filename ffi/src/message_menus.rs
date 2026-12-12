@@ -193,12 +193,18 @@ impl PenguinMail {
     pub fn page_request(&self, uri: String) -> Option<PageRequestData> {
         use mailrs_client::open_thread::scripts::{Request, request};
         Some(match request(&uri)? {
-            Request::Menu { message_id, x, y } => PageRequestData::Menu { message_id, x, y },
+            Request::Menu {
+                message_id,
+                x,
+                y,
+                ..
+            } => PageRequestData::Menu { message_id, x, y },
             Request::Link {
                 message_id,
                 href,
                 x,
                 y,
+                ..
             } => PageRequestData::Link {
                 message_id,
                 href,

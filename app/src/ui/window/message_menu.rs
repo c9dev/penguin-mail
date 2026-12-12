@@ -104,6 +104,7 @@ impl MainWindow {
         message_id: &str,
         x: f64,
         y: f64,
+        inner_width: f64,
     ) {
         let Some(message) = view.find(|open| message_of(open, message_id)) else {
             return;
@@ -120,7 +121,7 @@ impl MainWindow {
                 &crate::ui::message_actions::for_message(&actions, &message.id),
             );
         }
-        view.popup_message_menu(&model, x, y);
+        view.popup_message_menu(&model, x, y, inner_width);
     }
 
     /// Runs an archive, trash or mark on one message. It reads the same

@@ -57,25 +57,28 @@ pub enum Action {
     /// The card for one sender, asked for by clicking their name.
     ShowContact(String),
     /// The menu for one message of the thread, asked for by a right click
-    /// or the Menu key. The point is where the pointer was, in the web
-    /// view's own coordinates.
+    /// or the Menu key. The point is where the pointer was, in the page's
+    /// CSS pixels, and `inner_width` the page's viewport width at that
+    /// moment, so the window can place the menu at the widget's own scale.
     MessageMenu {
         message_id: String,
         x: f64,
         y: f64,
+        inner_width: f64,
     },
     /// A web link the reader clicked in a message body.
     OpenLink(String),
     /// The menu for a web or mail link in a message body, asked for by a
     /// right click or the Menu key at the focused link. Carries the enclosing
     /// `message_id` so the window can fall back to the message menu when
-    /// `href` has no usable address. The point is in the web view's own
-    /// coordinates.
+    /// `href` has no usable address. The point is in the page's CSS pixels,
+    /// and `inner_width` the page's viewport width at that moment.
     LinkMenu {
         message_id: String,
         href: String,
         x: f64,
         y: f64,
+        inner_width: f64,
     },
     /// The translation card's button: translate the open message, or turn
     /// the translation it already has over.
