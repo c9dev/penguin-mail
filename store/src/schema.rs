@@ -1260,6 +1260,15 @@ CREATE TABLE ews_accounts (
 "#,
     "ALTER TABLE calendars ADD COLUMN supports_teams INTEGER NOT NULL DEFAULT 0;",
     "ALTER TABLE calendars ADD COLUMN supports_meet INTEGER NOT NULL DEFAULT 0;",
+    // Outlook events read from the organizer's own copy, on a calendar
+    // the organizer shares with the account, no longer count the account
+    // among their guests, since Graph refuses an answer to that copy.
+    // Emptying the tokens of Outlook calendars makes the next read take
+    // each whole, so the rows already stored drop the answer they offered.
+    r#"
+UPDATE calendars SET sync_token = NULL
+    WHERE account_id IN (SELECT id FROM accounts WHERE provider = 'microsoft');
+"#,
 ];
 
 /// How long the copy taken before a migration stays once the store has

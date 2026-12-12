@@ -15391,35 +15391,35 @@ msgstr "郵件必須至少留在一個信箱中，而此伺服器沒有 [封存]
 msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr "此為唯讀規則，Penguin Mail 會保留原樣。"
 
-#: sync/src/services/microsoft/calendar.rs:446
+#: sync/src/services/microsoft/calendar.rs:457
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook 無法以此方式重複活動。"
 
-#: sync/src/services/microsoft/calendar.rs:871
+#: sync/src/services/microsoft/calendar.rs:882
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook 無法將檔案附加至活動。"
 
-#: sync/src/services/microsoft/calendar.rs:876
+#: sync/src/services/microsoft/calendar.rs:887
 msgid "Outlook has no files to share."
 msgstr "Outlook 沒有可共用的檔案。"
 
-#: sync/src/services/microsoft/calendar.rs:886
+#: sync/src/services/microsoft/calendar.rs:897
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook 無法將活動移至其他行事曆。"
 
-#: sync/src/services/microsoft/calendar.rs:944
+#: sync/src/services/microsoft/calendar.rs:955
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook 無法從清單移除行事曆。"
 
-#: sync/src/services/microsoft/calendar.rs:949
+#: sync/src/services/microsoft/calendar.rs:960
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook 無法在所有裝置上隱藏行事曆。"
 
-#: sync/src/services/microsoft/calendar.rs:954
+#: sync/src/services/microsoft/calendar.rs:965
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook 無法使用網址訂閱行事曆。"
 
-#: sync/src/services/microsoft/calendar.rs:958
+#: sync/src/services/microsoft/calendar.rs:969
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook 沒有可新增的其他行事曆。"
 

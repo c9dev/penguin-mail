@@ -16255,35 +16255,35 @@ msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr ""
 "Ta reguła jest tylko do odczytu, więc Penguin Mail pozostawia ją bez zmian."
 
-#: sync/src/services/microsoft/calendar.rs:446
+#: sync/src/services/microsoft/calendar.rs:457
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook nie może powtarzać wydarzenia w ten sposób."
 
-#: sync/src/services/microsoft/calendar.rs:871
+#: sync/src/services/microsoft/calendar.rs:882
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook nie może dołączyć pliku do wydarzenia."
 
-#: sync/src/services/microsoft/calendar.rs:876
+#: sync/src/services/microsoft/calendar.rs:887
 msgid "Outlook has no files to share."
 msgstr "Outlook nie ma plików do udostępnienia."
 
-#: sync/src/services/microsoft/calendar.rs:886
+#: sync/src/services/microsoft/calendar.rs:897
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook nie może przenieść wydarzenia do innego kalendarza."
 
-#: sync/src/services/microsoft/calendar.rs:944
+#: sync/src/services/microsoft/calendar.rs:955
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook nie może usunąć kalendarza z listy."
 
-#: sync/src/services/microsoft/calendar.rs:949
+#: sync/src/services/microsoft/calendar.rs:960
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook nie może ukryć kalendarza na wszystkich twoich urządzeniach."
 
-#: sync/src/services/microsoft/calendar.rs:954
+#: sync/src/services/microsoft/calendar.rs:965
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook nie może zasubskrybować kalendarza za pomocą jego adresu."
 
-#: sync/src/services/microsoft/calendar.rs:958
+#: sync/src/services/microsoft/calendar.rs:969
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook nie ma innych kalendarzy do dodania."
 

@@ -347,6 +347,15 @@ impl<A: Accounts> Invitations<A> {
                 )
             })
             .await?;
+        // A copy whose guests leave the account out is not the account's
+        // to answer, such as the organizer's own copy on a calendar they
+        // share with the account. Answering it through the queue would be
+        // refused, so the invitation goes on as if the copy lacked it and
+        // the answer reaches the organizer by mail.
+        let found = found
+            .into_iter()
+            .filter(|o| o.event.guests.is_empty() || o.event.guests.iter().any(|g| g.me))
+            .collect();
         Ok(pick(found, occurrence, from, near))
     }
 

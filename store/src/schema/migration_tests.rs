@@ -1469,13 +1469,13 @@ fn an_old_store_reads_every_account_as_holding_no_online_accounts_id() {
     assert_eq!(sign_in.goa_id(), None);
 }
 
-/// The sixth to last migration copies the wrapper of each cached body onto
+/// The seventh to last migration copies the wrapper of each cached body onto
 /// its message, so the list can mark mail whose body is no longer cached.
 #[test]
 fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 6]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 7]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO messages (account_id, id, thread_id, from_addr, to_addrs, cc_addrs, subject, date, snippet, size, has_attachments, sync_gen)
@@ -1502,13 +1502,13 @@ fn the_wrapper_of_a_cached_body_moves_onto_its_message() {
     assert_eq!(security, 0);
 }
 
-/// The fourth to last migration marks the events a booking already filed as filed
+/// The fifth to last migration marks the events a booking already filed as filed
 /// from no version, so a changed booking offers Update Calendar.
 #[test]
 fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mail.db");
-    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 4]).unwrap();
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 5]).unwrap();
     conn.execute_batch(
         "INSERT INTO accounts (id, email, added_at, provider) VALUES (1, 'me@example.com', 0, 'gmail');
          INSERT INTO bookings (id, account_id, kind, sender, reference, state, source, verified, body, brief, version_at)
@@ -1523,4 +1523,32 @@ fn events_filed_before_the_sync_mark_count_as_filed_from_version_zero() {
         .query_row("SELECT synced_at FROM booking_events", [], |r| r.get(0))
         .unwrap();
     assert_eq!(synced, 0);
+}
+
+/// The last migration makes Outlook calendars read whole again, so events
+/// stored from an organizer's shared copy stop offering an answer, and
+/// leaves every other account's calendars where they were.
+#[test]
+fn outlook_calendars_read_whole_again() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mail.db");
+    let conn = open_with(&path, &MIGRATIONS[..MIGRATIONS.len() - 1]).unwrap();
+    conn.execute_batch(
+        "INSERT INTO accounts (id, email, added_at, provider) VALUES
+             (1, 'me@outlook.com', 0, 'microsoft'), (2, 'me@example.com', 0, 'gmail');
+         INSERT INTO calendars (account_id, id, name, color, access, zone, is_primary, sync_token) VALUES
+             (1, 'shared', 'Shared', '#000000', 'writer', 'UTC', 0, 'outlook-token'),
+             (2, 'primary', 'Mine', '#000000', 'owner', 'UTC', 1, 'google-token');",
+    )
+    .unwrap();
+    drop(conn);
+    let conn = open_with(&path, MIGRATIONS).unwrap();
+    let tokens: Vec<Option<String>> = conn
+        .prepare("SELECT sync_token FROM calendars ORDER BY account_id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(tokens, [None, Some("google-token".to_string())]);
 }
