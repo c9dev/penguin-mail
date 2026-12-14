@@ -146,7 +146,7 @@ async fn run(app: &App, kind: Kind, file: &Rc<Vec<u8>>) -> Result<Vec<Import>, F
             .core
             .gpg(move |pgp| Ok(pgp.import(&bytes)))
             .await
-            .map(|found| found.map_err(|err| Failure::Other(crate::pgp::explain(&err)))),
+            .map(|found| found.map_err(|err| Failure::Other(mailrs_client::pgp::explain(&err)))),
         Kind::Smime => app
             .core
             .gpgsm(move |smime| Ok(smime.import(&bytes)))
@@ -154,9 +154,9 @@ async fn run(app: &App, kind: Kind, file: &Rc<Vec<u8>>) -> Result<Vec<Import>, F
             .map(|found| {
                 found.map_err(|err| match err {
                     SmimeError::WrongPassphrase | SmimeError::NoPassphrase => {
-                        Failure::Passphrase(crate::smime::explain(&err))
+                        Failure::Passphrase(mailrs_client::smime::explain(&err))
                     }
-                    other => Failure::Other(crate::smime::explain(&other)),
+                    other => Failure::Other(mailrs_client::smime::explain(&other)),
                 })
             }),
     };

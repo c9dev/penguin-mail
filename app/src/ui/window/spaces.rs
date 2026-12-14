@@ -13,8 +13,8 @@ use mailrs_sync::calendar_copy::{Refreshed, TurnedDown};
 
 use super::shortcuts::{CalendarKey, Route, calendar_key, route};
 use super::{MainWindow, toast_title};
-use crate::settings::{Change, Space};
 use crate::ui::calendar::range::ViewKind;
+use mailrs_client::settings::{Change, Space};
 
 /// What a toast says about a change the provider turned down.
 fn turned_down_words(turned_down: &TurnedDown) -> String {
@@ -41,7 +41,7 @@ fn turned_down_words(turned_down: &TurnedDown) -> String {
                 "Someone else changed {field} on “{title}” at the same time; their version was kept",
             ),
             &[
-                ("field", &crate::protection::joined(&parts)),
+                ("field", &mailrs_client::protection::joined(&parts)),
                 ("title", &turned_down.title),
             ],
         );
@@ -78,7 +78,11 @@ impl MainWindow {
     /// remembers it, unless the accounts leave it nothing to show
     /// (`offered::may_show`).
     pub(super) fn show_space(self: &Rc<Self>, space: Space) {
-        if !crate::offered::may_show(space, self.sidebar.calendar_offered(), &self.accounts()) {
+        if !mailrs_client::offered::may_show(
+            space,
+            self.sidebar.calendar_offered(),
+            &self.accounts(),
+        ) {
             return;
         }
         let name = match space {
@@ -225,11 +229,12 @@ impl MainWindow {
         let remembered = self.settings().space;
         // With calendar accounts alone there is no mail to switch to: the
         // calendar shows, and the switch stays away.
-        let only_calendars = crate::offered::only_calendars(accounts);
+        let only_calendars = mailrs_client::offered::only_calendars(accounts);
         // Contacts is always one of the spaces, so the switch shows with
         // any account that has mail; the Calendar toggle waits for an
         // account that offers one.
-        let calendar = crate::offered::offers_calendar_toggle(&started, waiting, remembered);
+        let calendar =
+            mailrs_client::offered::offers_calendar_toggle(&started, waiting, remembered);
         self.sidebar.set_calendar_offered(calendar);
         let visible = !only_calendars && !accounts.is_empty();
         self.sidebar.set_switch_visible(visible);

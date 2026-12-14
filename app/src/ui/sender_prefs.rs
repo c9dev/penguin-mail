@@ -11,8 +11,8 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, MailRoute, Provider};
 
 use crate::app::App;
-use crate::compose::{SendAsAddress, Suffixes};
-use crate::settings::Change;
+use mailrs_client::compose::{SendAsAddress, Suffixes};
+use mailrs_client::settings::Change;
 
 /// Whether the account's addresses can be edited here. A Gmail account
 /// that reads its mail over IMAP can: Gmail sends only from the ones the
@@ -59,14 +59,14 @@ pub fn account_row(app: &Rc<App>, account: &Account, route: Option<MailRoute>) -
             .build();
         let content = adw::ButtonContent::builder()
             .icon_name("adw-external-link-symbolic")
-            .label(crate::offered::settings_link_label())
+            .label(mailrs_client::offered::settings_link_label())
             .build();
         let link = gtk::LinkButton::builder()
-            .uri(crate::gmail_password::SEND_AS_URL)
+            .uri(mailrs_client::gmail_password::SEND_AS_URL)
             .valign(gtk::Align::Center)
             .build();
         link.set_child(Some(&content));
-        crate::ui::name(&link, &crate::offered::settings_link_label());
+        crate::ui::name(&link, &mailrs_client::offered::settings_link_label());
         line.add_suffix(&link);
         row.add_row(&line);
     }

@@ -12,7 +12,7 @@ use gtk::{gdk, glib, pango};
 use mailrs_domain::translate::gettext;
 
 use super::web_picture;
-use crate::compose::OutgoingAttachment;
+use mailrs_client::compose::OutgoingAttachment;
 use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
 
 /// A picture shown in the text: the anchor it sits in, where the picture
@@ -1124,8 +1124,9 @@ mod tests {
     /// to the script that stops matching them shows up here rather than
     /// on somebody's newsletter.
     fn an_unsubscribe_page_reads_back_as_its_fixture() {
-        use crate::unsubscribe_page::{
-            Browser, Outcome, PageBrowser, PageForm, Pick, Waits, finish, pick, prepare, says_done,
+        use crate::unsubscribe_page::{PageBrowser, Waits};
+        use mailrs_client::unsubscribe_page::{
+            Browser, Outcome, PageForm, Pick, finish, pick, prepare, says_done,
         };
         use std::time::Duration;
 
@@ -1133,7 +1134,7 @@ mod tests {
         fn page_url(name: &str) -> String {
             let dir = concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/src/unsubscribe_page/fixtures/"
+                "/../client/src/unsubscribe_page/fixtures/"
             )
             .replace('\\', "/");
             let slashes = if dir.starts_with('/') {
@@ -1146,27 +1147,27 @@ mod tests {
         let pages = [
             (
                 "one_button",
-                include_str!("../../unsubscribe_page/fixtures/one_button.json"),
+                include_str!("../../../../client/src/unsubscribe_page/fixtures/one_button.json"),
             ),
             (
                 "email_confirm",
-                include_str!("../../unsubscribe_page/fixtures/email_confirm.json"),
+                include_str!("../../../../client/src/unsubscribe_page/fixtures/email_confirm.json"),
             ),
             (
                 "preferences",
-                include_str!("../../unsubscribe_page/fixtures/preferences.json"),
+                include_str!("../../../../client/src/unsubscribe_page/fixtures/preferences.json"),
             ),
             (
                 "reasons",
-                include_str!("../../unsubscribe_page/fixtures/reasons.json"),
+                include_str!("../../../../client/src/unsubscribe_page/fixtures/reasons.json"),
             ),
             (
                 "icon_button",
-                include_str!("../../unsubscribe_page/fixtures/icon_button.json"),
+                include_str!("../../../../client/src/unsubscribe_page/fixtures/icon_button.json"),
             ),
             (
                 "link_only",
-                include_str!("../../unsubscribe_page/fixtures/link_only.json"),
+                include_str!("../../../../client/src/unsubscribe_page/fixtures/link_only.json"),
             ),
         ];
         // The pages come off the disk, so the run's real pauses (half a
@@ -1353,7 +1354,7 @@ mod tests {
         let attachment = OutgoingAttachment {
             filename: "dot.png".into(),
             mime_type: "image/png".into(),
-            data: pixel.save_to_png_bytes().into(),
+            data: mailrs_client::compose::FileBytes::holding(pixel.save_to_png_bytes()),
             content_id: Some("dot@mailrs".into()),
         };
         let mut body = RichBody::from_markdown("Look **here** and there");

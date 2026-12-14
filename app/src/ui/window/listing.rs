@@ -29,9 +29,9 @@ use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 
 use super::on_screen::{OnScreen, Redraw, Revealed};
-use crate::search::typing::{self, Reach, Run, Typed, Typing};
 use crate::ui::Mailbox;
 use crate::ui::list_feed::{Named, Refresh, Splice, Ticket};
+use mailrs_client::search::typing::{self, Reach, Run, Typed, Typing};
 pub(super) use mailrs_client::wanted::Answer;
 
 #[cfg(test)]

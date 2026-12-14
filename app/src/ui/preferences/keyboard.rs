@@ -9,8 +9,8 @@ use gtk::{gdk, glib};
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::app::App;
-use crate::settings::{Change, Settings};
 use crate::ui::window::shortcuts::edit::{self, Chord, Keymap, Plan, Row, Slot};
+use mailrs_client::settings::{Change, Settings};
 
 pub(super) fn page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::builder()
@@ -175,7 +175,7 @@ fn record(app: &Rc<App>, pages: &Rc<Pages>, over: &adw::ActionRow, title: &str, 
         dialog.downgrade(),
         Rc::clone(&asking),
     );
-    let apply = move |list: Vec<crate::settings::ShortcutOverride>| {
+    let apply = move |list: Vec<mailrs_client::settings::ShortcutOverride>| {
         if let (Some(app), Some(pages)) = (weak_app.upgrade(), weak_pages.upgrade()) {
             app.change_settings(Change::Shortcuts(list));
             pages.refresh();
@@ -183,7 +183,8 @@ fn record(app: &Rc<App>, pages: &Rc<Pages>, over: &adw::ActionRow, title: &str, 
     };
     let apply = Rc::new(apply);
     let settings_app = Rc::downgrade(app);
-    let swap_with: Rc<RefCell<Option<Vec<crate::settings::ShortcutOverride>>>> = Rc::default();
+    let swap_with: Rc<RefCell<Option<Vec<mailrs_client::settings::ShortcutOverride>>>> =
+        Rc::default();
     let (swap_now, apply_now) = (Rc::clone(&swap_with), Rc::clone(&apply));
     keys.connect_key_pressed(move |_, key, _, state| {
         let (Some(dialog), Some(app)) = (dialog_weak.upgrade(), settings_app.upgrade()) else {

@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 
-use crate::goa_notice::{Action, NoticeContent};
+use mailrs_client::goa_notice::{Action, NoticeContent};
 
 /// What the banner runs when one of its buttons is pressed.
 type OnPress = Rc<RefCell<Option<Rc<dyn Fn(Action)>>>>;
@@ -115,7 +115,7 @@ impl Bar {
 #[cfg(test)]
 pub(crate) mod checks {
     use super::*;
-    use crate::goa_notice::{Notice, shown};
+    use mailrs_client::goa_notice::{Notice, shown};
 
     pub fn run() {
         a_removed_account_shows_its_button_and_keeps_one_widget();

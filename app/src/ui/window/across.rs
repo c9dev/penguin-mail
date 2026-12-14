@@ -12,9 +12,9 @@ use mailrs_store::calendar::CalendarScope;
 use mailrs_sync::now_millis;
 
 use super::MainWindow;
-use crate::settings::Space;
 use crate::ui::calendar::next::{self, NextUp};
 use crate::ui::calendar::run::{Answer, Card, CardRead, NextCard, Work};
+use mailrs_client::settings::Space;
 
 /// The window behind the next-event card's port. It holds the window
 /// weakly, since the window owns the card's reads.

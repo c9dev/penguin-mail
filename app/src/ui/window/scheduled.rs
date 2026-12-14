@@ -18,7 +18,7 @@ use crate::ui::Mailbox;
 use crate::ui::conversation::ConversationView;
 
 use crate::app::Signature;
-use crate::compose::Draft;
+use mailrs_client::compose::Draft;
 
 /// Undo Send as the window holds it: the sends waiting out their delay,
 /// what calls each one back, and the toast that stands in for the pill
