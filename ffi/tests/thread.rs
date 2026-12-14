@@ -139,7 +139,11 @@ fn demo_thread(running: &mut Running, subject: &'static str) -> Demo {
                                 .map(|m| m.id)
                                 .collect();
                         Ok(Demo {
-                            key: ThreadKey { account, thread_id },
+                            key: ThreadKey {
+                                account,
+                                thread_id,
+                                message_id: None,
+                            },
                             messages,
                         })
                     })
@@ -471,5 +475,92 @@ fn an_attachment_is_saved_where_swift_chose() {
                 .await
         });
         assert!(missing.is_err(), "{mode:?}");
+    }
+}
+
+/// The unread messages of the thread, as the store holds them.
+fn unread_messages(
+    key: ThreadKey,
+) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, Vec<String>> + Send {
+    move |core| {
+        Box::pin(async move {
+            core.read(move |c| {
+                mailrs_store::messages::thread_messages(c, key.account, &key.thread_id)
+            })
+            .await
+            .unwrap()
+            .into_iter()
+            .filter(|m| m.is_unread())
+            .map(|m| m.id)
+            .collect()
+        })
+    }
+}
+
+/// Marks one message of `key`'s thread unread, as its own menu would.
+fn mark_unread(
+    key: ThreadKey,
+    message: &str,
+) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, ()> + Send {
+    let message = message.to_string();
+    move |core| {
+        Box::pin(async move {
+            let target = mailrs_domain::Target {
+                account_id: key.account,
+                thread_id: key.thread_id,
+                message_id: Some(message),
+            };
+            let outcome = core
+                .act(
+                    vec![target],
+                    mailrs_sync::MailAction::Triage(mailrs_sync::TriageAction::MarkUnread),
+                    mailrs_sync::History::Skip,
+                    mailrs_sync::MovedFrom::nowhere(),
+                )
+                .await;
+            assert!(outcome.failed.is_empty(), "{:?}", outcome.failed);
+        })
+    }
+}
+
+#[test]
+fn a_row_for_one_message_opens_and_marks_read_that_message_alone() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let hike = demo_thread(&mut running, "Saturday hike?");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.on_owner(mark_unread(hike.key.clone(), "hike-1")))
+            .unwrap();
+        let unread = running
+            .wait(30, mail.on_owner(unread_messages(hike.key.clone())))
+            .unwrap();
+        assert_eq!(unread, ["hike-1", "hike-3"], "{mode:?}");
+        let mut open = Shown::open(&running);
+        // A list that does not group conversations names the message.
+        let row = ThreadKey {
+            message_id: Some("hike-3".into()),
+            ..hike.key.clone()
+        };
+        open.thread.show(row);
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        let page = open.wholes()[0].to_string();
+        assert!(page.contains("id=\"m-hike-3\""), "{mode:?}");
+        assert!(
+            !page.contains("id=\"m-hike-1\""),
+            "{mode:?}: only the one message"
+        );
+        let mut left = Vec::new();
+        for _ in 0..100 {
+            left = running
+                .wait(30, mail.on_owner(unread_messages(hike.key.clone())))
+                .unwrap();
+            if !left.contains(&"hike-3".to_string()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert_eq!(left, ["hike-1"], "{mode:?}: the other message stays unread");
     }
 }

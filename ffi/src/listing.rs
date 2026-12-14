@@ -41,6 +41,9 @@ mod held;
 pub struct ThreadKey {
     pub account: i64,
     pub thread_id: String,
+    /// The one message a row stands for when the list does not group
+    /// conversations; None for the whole thread.
+    pub message_id: Option<String>,
 }
 
 /// One row of the thread list.
@@ -48,6 +51,9 @@ pub struct ThreadKey {
 pub struct ThreadRow {
     pub account: i64,
     pub thread_id: String,
+    /// Set when the row stands for one message, as it does when the list
+    /// does not group conversations.
+    pub message_id: Option<String>,
     pub subject: String,
     /// Who sent the newest message, or, in Sent, whom it went to.
     pub from: String,
@@ -66,6 +72,7 @@ impl From<ThreadSummary> for ThreadRow {
         ThreadRow {
             account: row.account_id,
             thread_id: row.id,
+            message_id: row.message_id,
             subject: row.subject,
             from: row.from,
             snippet: row.snippet,
@@ -511,6 +518,7 @@ impl Pane for ListPane {
             .map(|target| ThreadKey {
                 account: target.account_id,
                 thread_id: target.thread_id.clone(),
+                message_id: target.message_id.clone(),
             })
             .collect();
         self.0.sink.drop_rows(gone);

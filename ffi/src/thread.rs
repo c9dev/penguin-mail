@@ -269,12 +269,14 @@ impl OpenConversation {
     }
 
     fn show(&self, key: ThreadKey) {
-        // The row's own fields only stand in for what the store lacks: the
-        // subject of a thread with no messages stored, and the flag
-        // colour, which the page does not draw.
+        // The row's other fields only stand in for what the store lacks:
+        // the subject of a thread with no messages stored, and the flag
+        // colour, which the page does not draw. A row for one message
+        // opens, and marks read, that message alone.
         let summary = ThreadSummary {
             account_id: key.account,
             id: key.thread_id,
+            message_id: key.message_id,
             ..ThreadSummary::default()
         };
         let run = self.run();

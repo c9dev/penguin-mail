@@ -129,6 +129,7 @@ fn key(row: &ThreadRow) -> ThreadKey {
     ThreadKey {
         account: row.account,
         thread_id: row.thread_id.clone(),
+        message_id: row.message_id.clone(),
     }
 }
 
