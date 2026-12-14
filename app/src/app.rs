@@ -121,6 +121,9 @@ pub struct App {
     /// engine behind its Preview live on, hidden, as long as the app.
     composers: RefCell<Vec<Rc<crate::ui::composer::Composer>>>,
     shed_generation: Cell<u64>,
+    /// Quit or a restart is sending what waits out its Undo delay, and
+    /// leaves once that ends. A second Quit meanwhile would cut it short.
+    leaving: Rc<Cell<bool>>,
     /// A message requested on the command line, opened on first activation.
     pending_compose: RefCell<Option<String>>,
     /// A calendar file requested on the command line, opened on first
@@ -246,6 +249,7 @@ impl App {
             open_windows: Cell::new(0),
             composers: RefCell::new(Vec::new()),
             shed_generation: Cell::new(0),
+            leaving: Rc::default(),
             pending_compose: RefCell::new(compose),
             pending_file: RefCell::new(file),
             calendar_files: RefCell::new(Vec::new()),
@@ -295,6 +299,12 @@ impl App {
         let weak = Rc::downgrade(&app);
         gio_app.connect_shutdown(move |_| {
             let Some(app) = weak.upgrade() else { return };
+            // `App::quit` sends what waits out its Undo delay before it
+            // gets here. A way out that went around it still does, or the
+            // timer that would send it ends with the process.
+            if app.sending_held() {
+                glib::MainContext::default().block_on(app.sending.flush_for_quit());
+            }
             if let Some(window) = app.window() {
                 window.calendar.commit_all_now();
             }
@@ -1611,15 +1621,52 @@ impl App {
         add("quit", Box::new(|app| app.quit()));
     }
 
-    /// Quits the whole process, tray included.
+    /// Quits the whole process, tray included. A message still inside its
+    /// Undo Send delay goes first, or waits in the outbox for the next
+    /// run, rather than end with the timer that would have sent it.
     pub fn quit(&self) {
-        self.gio.quit();
+        let gio = self.gio.clone();
+        self.after_held_sends(move || gio.quit());
+    }
+
+    /// Runs `leave` once no message waits out its Undo Send delay: at
+    /// once when none does, otherwise after each has gone or reached the
+    /// outbox, as `Sending::flush_for_quit` bounds the wait. A call while
+    /// that runs does nothing, since the first one is already leaving.
+    fn after_held_sends(&self, leave: impl FnOnce() + 'static) {
+        if self.leaving.get() {
+            return;
+        }
+        if !self.sending_held() {
+            return leave();
+        }
+        self.leaving.set(true);
+        let (flush, leaving) = (self.sending.flush_for_quit(), Rc::clone(&self.leaving));
+        glib::spawn_future_local(async move {
+            flush.await;
+            // A restart that fails to start the new copy stays, and its
+            // Quit has to work then.
+            leaving.set(false);
+            leave();
+        });
     }
 
     /// Starts Penguin Mail again the way it was started, and quits this
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
-    pub fn restart(&self) {
+    pub fn restart(self: &Rc<Self>) {
+        // A message inside its Undo delay goes before the new copy starts:
+        // waiting for it after would leave this copy running, and the new
+        // one would hand its launch over to it and end.
+        let weak = Rc::downgrade(self);
+        self.after_held_sends(move || {
+            if let Some(app) = weak.upgrade() {
+                app.restart_now();
+            }
+        });
+    }
+
+    fn restart_now(&self) {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };

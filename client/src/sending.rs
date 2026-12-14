@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::time::Duration;
 
-use futures::future::{FutureExt, LocalBoxFuture};
+use futures::future::{Either, FutureExt, LocalBoxFuture};
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{AccountId, Address, MessageMeta};
 use mailrs_store::outbox::Queued;
@@ -33,6 +33,11 @@ use crate::unsubscribe::RequestSent;
 
 /// How often the scheduler looks for messages that are due.
 pub const SCHEDULER_INTERVAL: Duration = Duration::from_secs(30);
+
+/// How long quitting waits for the messages still inside their Undo
+/// delay to reach Gmail. Twenty seconds is far past a send that answers,
+/// and a person who chose Quit should not watch the window much longer.
+pub const QUIT_PATIENCE: Duration = Duration::from_secs(20);
 
 /// Waiting and running work, wherever the frontend keeps its loop.
 pub trait Clock {
@@ -261,22 +266,88 @@ impl Sending {
     /// Hands every message still inside its Undo delay to the outbox now,
     /// for a quit or a restart that would otherwise drop them. Ends once
     /// each has gone or waits in the outbox, which sends it on the next
-    /// run. An account that is not connected yet leaves its message
-    /// waiting there too, rather than in a composer about to close.
+    /// run, or after [`QUIT_PATIENCE`], whichever comes first. An account
+    /// that is not connected yet leaves its message waiting there too,
+    /// rather than in a composer about to close.
     pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, ()> {
         let held = std::mem::take(&mut *self.held.borrow_mut());
-        let this = Rc::clone(self);
-        async move {
-            for Held {
+        if held.is_empty() {
+            return async {}.boxed_local();
+        }
+        let leaving = futures::future::join_all(held.into_values().map(|held| {
+            let Held {
                 draft,
                 built,
                 notices,
-            } in held.into_values()
+            } = held;
+            Rc::clone(self).leave(draft, built, notices)
+        }));
+        let patience = self.clock.sleep(QUIT_PATIENCE);
+        async move {
+            if let Either::Right(_) = futures::future::select(leaving.boxed_local(), patience).await
             {
-                Rc::clone(&this).deliver(draft, built, notices).await;
+                tracing::warn!("quitting before every held message reached Gmail");
             }
         }
         .boxed_local()
+    }
+
+    /// [`Sending::deliver`] for an app that is closing. The message is
+    /// written to the outbox before Gmail hears of it, so a quit that
+    /// stops waiting leaves it there for the next run rather than nowhere,
+    /// and a message Gmail refuses stays there saying why. No composer
+    /// opens: the window it would open in is going away.
+    async fn leave(
+        self: Rc<Self>,
+        draft: Draft,
+        built: Option<Built>,
+        notices: Rc<dyn SendNotices>,
+    ) {
+        let raw = match self.raw_for(&draft, built).await {
+            Ok(raw) => raw,
+            Err(problem) => return self.keep_as_draft(draft, &problem).await,
+        };
+        let (kept, at) = (draft.clone(), now_millis());
+        let item = match off_thread(move || queued(&kept, raw, at)).await {
+            Ok(item) => item,
+            Err(problem) => return self.keep_as_draft(draft, &problem).await,
+        };
+        let (outbox, copy) = (self.core.outbox(), item.clone());
+        let written = self
+            .core
+            .write(move |c| mailrs_store::outbox::put(c, &copy))
+            .await;
+        let posted = match written {
+            Ok(id) => {
+                self.core
+                    .call(async move { outbox.send_one(id).await })
+                    .await
+            }
+            // The store will not write over a Send Later message the
+            // server holds, and only `post` calls that hold back before
+            // sending this one in its place.
+            Err(_) => self.core.call(async move { outbox.post(item).await }).await,
+        };
+        let Some(problem) = self.heard(posted, &draft, notices.as_ref()) else {
+            return;
+        };
+        if written.is_err() {
+            return self.keep_as_draft(draft, &problem).await;
+        }
+        // The outbox keeps a refused message and lists it with the
+        // problem, for the person to open next time.
+        self.notices.outbox_changed();
+        tracing::warn!(%problem, "a message sent as the app quit waits in the outbox");
+    }
+
+    /// Saves a message that could not be built as the app quit to Drafts,
+    /// as its composer would, since no composer can open to take it back.
+    async fn keep_as_draft(&self, draft: Draft, problem: &str) {
+        tracing::warn!(%problem, "a message could not be sent as the app quit; saving it to Drafts");
+        let saved = protection::saving::save(&self.core, &draft, draft.encrypt, draft.standard);
+        if let Err(err) = saved.await {
+            tracing::warn!(error = %err, "could not save the unsent message to Drafts either");
+        }
     }
 
     /// Sends a request the person never wrote, the mail that leaves a
@@ -459,28 +530,42 @@ impl Sending {
             }
         };
         let posted = self.core.call(async move { outbox.post(item).await }).await;
-        let problem = match posted {
+        if let Some(problem) = self.heard(posted, &draft, notices.as_ref()) {
+            let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
+            notices.reopen(draft, Some(&said));
+        }
+    }
+
+    /// Tells the window what the outbox did with `draft`, when it went or
+    /// waits. A refusal comes back, for the caller to deal with.
+    fn heard(
+        &self,
+        posted: anyhow::Result<Posted>,
+        draft: &Draft,
+        notices: &dyn SendNotices,
+    ) -> Option<String> {
+        match posted {
             Ok(Posted::Sent(_)) => {
                 self.core.poke(draft.account_id);
                 self.notices.outbox_changed();
-                return notices.sent(Sent {
+                notices.sent(Sent {
                     went: Went::Now,
                     said: gettext("Message sent"),
                     account_id: draft.account_id,
-                    recipients: crate::contacts::recipients_of(&draft),
+                    recipients: crate::contacts::recipients_of(draft),
                 });
+                None
             }
             Ok(Posted::Waiting(_)) => {
                 self.notices.outbox_changed();
-                return notices.toast(&gettext(
+                notices.toast(&gettext(
                     "Waiting in the Outbox. It goes out as soon as it can.",
                 ));
+                None
             }
-            Ok(Posted::Refused(problem)) => problem,
-            Err(err) => err.to_string(),
-        };
-        let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-        notices.reopen(draft, Some(&said));
+            Ok(Posted::Refused(problem)) => Some(problem),
+            Err(err) => Some(err.to_string()),
+        }
     }
 
     /// Saves `draft` to Gmail and records when to send it.

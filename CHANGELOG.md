@@ -97,7 +97,14 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a Mac, files dragged from Finder onto a message attach to it.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
 - Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
-- Mail deleted on another device now leaves the list on servers such as Purelymail that don't always report a deletion. Before, the message stayed until you opened it or restarted the app.
+- Quitting while a message waits out Undo Send now sends it instead of losing it.
+### New
+
+- The event editor shows Google Meet below the guests on calendars that can create a Meet link.
+- New invitations on Microsoft 365 calendars that support Teams include a Teams meeting by default. You can turn it off for one invitation or in account preferences. If your organization turns Teams meetings off, the invitation still goes out, without one.
+
+### Fixed
+
 - Editing a new event before it syncs keeps the Google Meet link it asked for.
 - A folder that lists its mail from the server, such as Sent or a folder on an IMAP account, shows the mail already on this computer at once, instead of an empty list while the server answers.
 - Opening a conversation whose messages are not downloaded yet no longer jumps as each message replaces its Loading… line. The conversation appears once the messages are in, or after a short wait on a slow server.

@@ -373,6 +373,87 @@ fn quit_inside_the_delay_sends_at_once() {
     assert_eq!(rig.gone_out(), 1);
 }
 
+impl Rig {
+    /// Starts the quit's flush, and gives back whether it has ended.
+    fn quit(&self) -> Rc<Cell<bool>> {
+        let flushed = Rc::new(Cell::new(false));
+        let (done, flush) = (Rc::clone(&flushed), self.sending.flush_for_quit());
+        self.pool
+            .borrow()
+            .spawner()
+            .spawn_local(async move {
+                flush.await;
+                done.set(true);
+            })
+            .unwrap();
+        flushed
+    }
+}
+
+#[test]
+fn a_send_refused_while_quitting_waits_in_the_outbox_instead_of_a_composer() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending
+        .send(rig.draft("Refused"), SendWhen::Now, Signature::AsWritten);
+    rig.idle();
+    rig.gmail.fail_call(
+        "users.messages.send",
+        0,
+        mailrs_gmail::GmailError::Http {
+            status: 400,
+            body: "no".into(),
+        },
+    );
+    let flushed = rig.quit();
+    rig.until("the flush ends", |_| flushed.get());
+    assert!(
+        !rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Reopened(..))),
+        "no composer opens on an app that is closing: {:?}",
+        rig.window.told()
+    );
+    let kept = rig.outbox("Refused");
+    assert_eq!(kept.len(), 1, "the message waits in the outbox");
+    assert!(kept[0].problem.is_some(), "saying why it did not go");
+    assert_eq!(rig.gone_out(), 0);
+}
+
+#[test]
+fn quitting_stops_waiting_on_a_send_that_hangs_and_keeps_the_message() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending
+        .send(rig.draft("Slow"), SendWhen::Now, Signature::AsWritten);
+    rig.idle();
+    let mut hanging = rig.gmail.hold("users.messages.send");
+    let flushed = rig.quit();
+    let mut reached = false;
+    for _ in 0..1_000 {
+        rig.pool.borrow_mut().run_until_stalled();
+        if hanging.entered().now_or_never().is_some() {
+            reached = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(
+        reached,
+        "the send never reached Gmail: {:?}",
+        rig.window.told()
+    );
+    rig.idle();
+    assert!(!flushed.get(), "the quit waits for the send a while");
+    rig.clock.advance(super::QUIT_PATIENCE);
+    rig.until("the quit stops waiting", |_| flushed.get());
+    assert_eq!(
+        rig.outbox("Slow").len(),
+        1,
+        "the next run finds the message in the outbox"
+    );
+    hanging.release();
+}
+
 #[test]
 fn send_later_schedules_and_the_scheduler_sends_when_due() {
     let rig = Rig::new(Duration::from_secs(5));
