@@ -327,7 +327,9 @@ impl OpenList {
         }
     }
 
-    /// An account was added or removed.
+    /// The accounts, or how the sidebar shows them, changed. The order
+    /// they are listed in and the settings a listing reads may be new, so
+    /// the mailbox on screen lists again.
     pub(crate) fn accounts_changed(self: &Rc<Self>) {
         self.read_accounts(true);
     }

@@ -12,8 +12,8 @@ use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_domain::Target;
 use mailrs_ffi::{
-    EngineEvent, Hold, ListHandle, ListSink, MailboxKey, PenguinMail, StandardBox, ThreadKey,
-    ThreadRow,
+    EngineEvent, FolderKind, Hold, ListHandle, ListSink, MailboxKey, PenguinMail, StandardBox,
+    ThreadKey, ThreadRow,
 };
 use mailrs_sync::mailbox::Standard;
 use mailrs_sync::{History, Loaded, MailAction, Mailbox, MovedFrom, Scope, TriageAction, View};
@@ -200,13 +200,13 @@ fn the_unified_inbox_lists_the_demo_threads_newest_first() {
     }
 }
 
-/// The first account's Gmail inbox, which the demo pages through its
-/// server: the one mailbox a `MailboxKey` names that holds more than a
-/// page.
+/// The first account's All Mail, which its server lists a page at a time
+/// and which threads nothing across pages, so its next page comes as rows
+/// to add.
 fn paged() -> MailboxKey {
-    MailboxKey::Label {
-        account: 1,
-        id: "INBOX".into(),
+    MailboxKey::Folder {
+        account: Some(1),
+        folder: FolderKind::AllMail,
     }
 }
 
@@ -221,30 +221,29 @@ fn more_appends_the_next_page() {
             matches!(s.log.last(), Some(Heard::SetRows { more: true, .. }))
         });
         let first: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
-        let grown = |s: &Shown| {
-            let held: Vec<ThreadKey> = s.rows.iter().map(key).collect();
-            held.len() > first.len() && first.iter().all(|row| held.contains(row))
-        };
         // The demo's accounts start syncing as the list opens, and a
         // change they make lists the mailbox again; `more` waits for no
         // first page, so it is asked again after each.
         shown.list.more();
-        while !grown(&shown) {
+        let appended = loop {
             let next = shown.next(&mut running, "the next page");
-            let relisted = matches!(next, Heard::SetRows { more: true, .. });
-            shown.take(next);
-            if relisted && !grown(&shown) {
-                shown.list.more();
+            shown.take(next.clone());
+            match next {
+                Heard::Append { rows } => break rows,
+                Heard::SetRows { more: true, .. } => shown.list.more(),
+                _ => {}
             }
-        }
-        // A server page threads locally, so it may come as the whole list
-        // so far rather than as rows to add; either way it follows the
-        // first page and repeats none of it.
-        let mut keys: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
-        let held = keys.len();
-        keys.sort_by(|a, b| (a.account, &a.thread_id).cmp(&(b.account, &b.thread_id)));
-        keys.dedup();
-        assert_eq!(keys.len(), held, "{mode:?}: no row twice");
+        };
+        assert!(!appended.is_empty(), "{mode:?}");
+        assert!(
+            appended.iter().all(|row| !first.contains(&key(row))),
+            "{mode:?}: the next page repeats none of the first"
+        );
+        assert_eq!(
+            shown.rows.len(),
+            first.len() + appended.len(),
+            "{mode:?}: it follows the first page"
+        );
     }
 }
 
@@ -322,16 +321,6 @@ fn removing_an_account_drops_its_rows_and_its_mailboxes() {
             !s.rows.iter().any(|row| row.account == gone)
         });
         assert!(!shown.rows.is_empty(), "{mode:?}: the other accounts stay");
-        let events = running.events.clone();
-        let heard = running.wait(30, async move {
-            while let Ok(event) = events.recv().await {
-                if event == EngineEvent::AccountsChanged {
-                    return true;
-                }
-            }
-            false
-        });
-        assert!(heard, "{mode:?}: Swift hears the accounts changed");
         let boxes = running.wait(30, mail.mailboxes()).unwrap();
         assert!(
             !boxes.iter().any(|row| account_of(&row.key) == Some(gone)),
@@ -346,6 +335,7 @@ fn account_of(key: &MailboxKey) -> Option<i64> {
     match key {
         MailboxKey::Unified { .. } => None,
         MailboxKey::Standard { account, .. } | MailboxKey::Label { account, .. } => Some(*account),
+        MailboxKey::Folder { account, .. } => *account,
     }
 }
 
@@ -434,7 +424,7 @@ fn the_sidebar_lists_unified_mailboxes_then_each_account_in_order() {
         assert!(
             boxes[..first_account]
                 .iter()
-                .all(|row| matches!(row.key, MailboxKey::Unified { .. })),
+                .all(|row| account_of(&row.key).is_none()),
             "{mode:?}"
         );
         assert_eq!(
@@ -495,4 +485,107 @@ fn accounts_follow_the_order_chosen_in_settings() {
         .collect();
     order.dedup();
     assert_eq!(order, [6, 3, 1, 2, 4, 5]);
+}
+
+/// Renames the account with `email` as Preferences does: in the settings
+/// the app hands the hosted owner, or in the file the own thread reads.
+fn rename(running: &mut Running, email: &str, name: &str) {
+    let named = |settings: &mut mailrs_client::settings::Settings| {
+        settings.account_names.insert(email.into(), name.into());
+    };
+    if let Some(settings) = &running.settings {
+        named(&mut settings.borrow_mut());
+        return;
+    }
+    let mail = Arc::clone(&running.mail);
+    let path = running
+        .wait(
+            30,
+            mail.on_owner(|core| -> LocalBoxFuture<'static, std::path::PathBuf> {
+                let path = mailrs_client::settings::Settings::path_for(core.demo_folder());
+                Box::pin(async move { path })
+            }),
+        )
+        .unwrap();
+    let mut settings = mailrs_client::settings::Settings::load(&path);
+    named(&mut settings);
+    settings.save(&path).unwrap();
+}
+
+#[test]
+fn a_renamed_account_reaches_the_sidebar_and_the_open_list() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let before = shown.set_rows();
+        rename(&mut running, "dana@fernwood.example", "Fernwood");
+        let mail = Arc::clone(&running.mail);
+        mail.forward_accounts_changed();
+        // Swift reads the accounts once it hears they changed, and reads
+        // the new name then.
+        let events = running.events.clone();
+        running.wait_for(30, "AccountsChanged", async move {
+            while let Ok(event) = events.recv().await {
+                if event == EngineEvent::AccountsChanged {
+                    return;
+                }
+            }
+        });
+        let accounts = running.wait(30, mail.accounts()).unwrap();
+        let fernwood = accounts
+            .iter()
+            .find(|a| a.email == "dana@fernwood.example")
+            .unwrap();
+        assert_eq!(fernwood.name, "Fernwood", "{mode:?}");
+        assert!(
+            !running.wait(30, mail.mailboxes()).unwrap().is_empty(),
+            "{mode:?}"
+        );
+        // The open list lists again, with what the settings say now.
+        shown.until(&mut running, "the list again", |s| s.set_rows() > before);
+    }
+}
+
+#[test]
+fn the_native_sidebar_lists_folders_and_leaves_muted_out() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let boxes = running.wait(30, mail.mailboxes()).unwrap();
+        let unified: Vec<String> = boxes
+            .iter()
+            .filter(|row| account_of(&row.key).is_none())
+            .map(|row| row.title.clone())
+            .collect();
+        let expected: Vec<String> = [
+            Mailbox::Unified(Standard::Inbox),
+            Mailbox::Unified(Standard::Flagged),
+            Mailbox::Unified(Standard::Sent),
+            Mailbox::Unified(Standard::Drafts),
+        ]
+        .into_iter()
+        .chain(
+            mailrs_domain::Folder::ALL
+                .into_iter()
+                .map(|folder| Mailbox::Folder {
+                    account_id: None,
+                    folder,
+                }),
+        )
+        .map(|mailbox| mailbox.title())
+        .collect();
+        assert_eq!(unified, expected, "{mode:?}");
+        assert!(
+            boxes.iter().any(|row| row.key
+                == MailboxKey::Folder {
+                    account: Some(1),
+                    folder: FolderKind::Trash
+                }),
+            "{mode:?}"
+        );
+    }
 }

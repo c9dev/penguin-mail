@@ -19,7 +19,7 @@ mod events;
 mod listing;
 mod owner;
 
-pub use accounts::{AccountRow, MailboxKey, MailboxKind, MailboxRow, StandardBox};
+pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
 #[cfg(feature = "fake")]
@@ -111,15 +111,19 @@ impl PenguinMail {
         }
     }
 
-    /// Tells the open lists and Swift's listener that an account was added
-    /// or removed. The engine has no event for it: the GTK app calls this
-    /// once it read its accounts again, as after Preferences removed one.
+    /// Says the accounts, or how the sidebar shows them, changed: an
+    /// account added or removed, renamed, recoloured or moved, or the
+    /// sidebar's rows hidden or reordered. The engine has no event for
+    /// these; the GTK app calls this after each such change in
+    /// Preferences. The settings and every open list are read again on the
+    /// owner, and Swift's listener hears `AccountsChanged` after that, so
+    /// what Swift reads then is current.
     pub fn forward_accounts_changed(&self) {
-        if !self.open() {
-            return;
-        }
-        self.post(|owned| owned.accounts_changed());
-        self.listener.changed(EngineEvent::AccountsChanged);
+        let listener = Arc::clone(&self.listener);
+        self.post(move |owned| {
+            owned.accounts_changed();
+            listener.changed(EngineEvent::AccountsChanged);
+        });
     }
 
     /// Tells Swift's listener an account started, from the hosting app's

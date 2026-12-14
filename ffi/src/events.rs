@@ -43,8 +43,8 @@ pub enum EngineEvent {
     CountsStale,
     /// An account's sync started.
     AccountStarted { account: i64 },
-    /// An account was added or removed: read the accounts and the
-    /// mailboxes again.
+    /// The accounts, or how the sidebar shows them, changed: read the
+    /// accounts and the mailboxes again.
     AccountsChanged,
 }
 

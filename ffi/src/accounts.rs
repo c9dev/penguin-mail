@@ -4,7 +4,10 @@
 //! first, then each account's own, the accounts in the order the person
 //! chose (`Settings::account_rank`). Rows the person hid in the GTK
 //! sidebar stay hidden here. What a `MailboxKey` cannot name yet, such as
-//! the folders, the smart mailboxes and the Outbox, is left out.
+//! the smart mailboxes and the Outbox, is left out, and so is Muted, whose
+//! actions the native window does not offer yet. A server folder that only
+//! holds other folders has no row: the GTK sidebar shows it as a heading
+//! that lists nothing.
 
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
@@ -12,7 +15,7 @@ use std::rc::Rc;
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_client::settings::Settings;
-use mailrs_domain::{Account, AccountId, Category, Label, LabelKind};
+use mailrs_domain::{Account, AccountId, Category, Folder, Label, LabelKind};
 use mailrs_sync::mailbox::Standard;
 use mailrs_sync::{Mailbox, View};
 
@@ -38,17 +41,38 @@ pub enum StandardBox {
     Flagged,
     Sent,
     Drafts,
-    Muted,
+}
+
+/// Mail a server keeps out of the stored mailboxes, which it lists itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum FolderKind {
+    Archive,
+    Junk,
+    Trash,
+    AllMail,
 }
 
 /// A mailbox Swift can show: one standard mailbox of every account at
-/// once, one of a single account, or one of an account's own labels or
-/// folders.
+/// once, one of a single account, one of an account's own labels or
+/// folders, or a server folder of one account or, with no account, of
+/// every account at once.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, uniffi::Enum)]
 pub enum MailboxKey {
-    Unified { standard: StandardBox },
-    Standard { account: i64, standard: StandardBox },
-    Label { account: i64, id: String },
+    Unified {
+        standard: StandardBox,
+    },
+    Standard {
+        account: i64,
+        standard: StandardBox,
+    },
+    Label {
+        account: i64,
+        id: String,
+    },
+    Folder {
+        account: Option<i64>,
+        folder: FolderKind,
+    },
 }
 
 /// What a sidebar row stands for, for its icon. A standard mailbox's own
@@ -56,6 +80,8 @@ pub enum MailboxKey {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum MailboxKind {
     Standard,
+    /// Archive, Junk, Trash or All Mail, as its key says.
+    Folder,
     /// A label, or a folder the person made.
     Label,
     /// An Outlook category, which a message carries beside its folder.
@@ -72,16 +98,14 @@ pub struct MailboxRow {
     pub kind: MailboxKind,
 }
 
-impl From<Standard> for StandardBox {
-    fn from(standard: Standard) -> StandardBox {
-        match standard {
-            Standard::Inbox => StandardBox::Inbox,
-            Standard::Flagged => StandardBox::Flagged,
-            Standard::Sent => StandardBox::Sent,
-            Standard::Drafts => StandardBox::Drafts,
-            Standard::Muted => StandardBox::Muted,
-        }
-    }
+impl StandardBox {
+    /// The sidebar's standard mailboxes, in its order.
+    const ALL: [StandardBox; 4] = [
+        StandardBox::Inbox,
+        StandardBox::Flagged,
+        StandardBox::Sent,
+        StandardBox::Drafts,
+    ];
 }
 
 impl From<StandardBox> for Standard {
@@ -91,7 +115,28 @@ impl From<StandardBox> for Standard {
             StandardBox::Flagged => Standard::Flagged,
             StandardBox::Sent => Standard::Sent,
             StandardBox::Drafts => Standard::Drafts,
-            StandardBox::Muted => Standard::Muted,
+        }
+    }
+}
+
+impl From<Folder> for FolderKind {
+    fn from(folder: Folder) -> FolderKind {
+        match folder {
+            Folder::Archive => FolderKind::Archive,
+            Folder::Junk => FolderKind::Junk,
+            Folder::Trash => FolderKind::Trash,
+            Folder::AllMail => FolderKind::AllMail,
+        }
+    }
+}
+
+impl From<FolderKind> for Folder {
+    fn from(folder: FolderKind) -> Folder {
+        match folder {
+            FolderKind::Archive => Folder::Archive,
+            FolderKind::Junk => Folder::Junk,
+            FolderKind::Trash => Folder::Trash,
+            FolderKind::AllMail => Folder::AllMail,
         }
     }
 }
@@ -119,6 +164,10 @@ impl MailboxKey {
                     name,
                 }
             }
+            MailboxKey::Folder { account, folder } => Mailbox::Folder {
+                account_id: *account,
+                folder: (*folder).into(),
+            },
         }
     }
 }
@@ -238,14 +287,27 @@ pub(crate) fn view(settings: &Settings, category: Option<Category>) -> View {
 
 /// The sidebar's rows, without their counts.
 fn rows(read: &Read, settings: &Settings) -> Vec<(MailboxKey, Mailbox, MailboxKind)> {
-    let mut rows: Vec<(MailboxKey, Mailbox, MailboxKind)> = Standard::ALL
+    let mut rows: Vec<(MailboxKey, Mailbox, MailboxKind)> = StandardBox::ALL
         .into_iter()
-        .map(|which| {
-            let key = MailboxKey::Unified {
-                standard: which.into(),
-            };
-            (key, Mailbox::Unified(which), MailboxKind::Standard)
+        .map(|standard| {
+            let mailbox = Mailbox::Unified(standard.into());
+            (
+                MailboxKey::Unified { standard },
+                mailbox,
+                MailboxKind::Standard,
+            )
         })
+        .chain(Folder::ALL.into_iter().map(|folder| {
+            let key = MailboxKey::Folder {
+                account: None,
+                folder: folder.into(),
+            };
+            let mailbox = Mailbox::Folder {
+                account_id: None,
+                folder,
+            };
+            (key, mailbox, MailboxKind::Folder)
+        }))
         .collect();
     for (account, _) in &read.mail {
         let labels = read.shown.get(&account.id).map_or(&[][..], Vec::as_slice);
@@ -253,22 +315,47 @@ fn rows(read: &Read, settings: &Settings) -> Vec<(MailboxKey, Mailbox, MailboxKi
         if !settings.sidebar.visible(&root, true) {
             continue;
         }
-        for which in Standard::ALL {
-            if !settings
-                .sidebar
-                .visible(&format!("{root}:{}", which.key()), true)
-            {
-                continue;
+        // Each standard mailbox and folder under its sidebar key, in the
+        // order the person dragged them into, as the GTK sidebar puts them.
+        let mut roots: Vec<(String, MailboxKey, Mailbox, MailboxKind)> = StandardBox::ALL
+            .into_iter()
+            .map(|standard| {
+                let which: Standard = standard.into();
+                let key = MailboxKey::Standard {
+                    account: account.id,
+                    standard,
+                };
+                let mailbox = Mailbox::Standard {
+                    account_id: account.id,
+                    which,
+                };
+                let name = format!("{root}:{}", which.key());
+                (name, key, mailbox, MailboxKind::Standard)
+            })
+            .chain(Folder::ALL.into_iter().map(|folder| {
+                let key = MailboxKey::Folder {
+                    account: Some(account.id),
+                    folder: folder.into(),
+                };
+                let mailbox = Mailbox::Folder {
+                    account_id: Some(account.id),
+                    folder,
+                };
+                (
+                    format!("{root}:{folder:?}"),
+                    key,
+                    mailbox,
+                    MailboxKind::Folder,
+                )
+            }))
+            .collect();
+        if let Some(order) = settings.sidebar.account_roots.get(&root) {
+            roots.sort_by_key(|(name, ..)| order.iter().position(|item| item == name));
+        }
+        for (name, key, mailbox, kind) in roots {
+            if settings.sidebar.visible(&name, true) {
+                rows.push((key, mailbox, kind));
             }
-            let key = MailboxKey::Standard {
-                account: account.id,
-                standard: which.into(),
-            };
-            let mailbox = Mailbox::Standard {
-                account_id: account.id,
-                which,
-            };
-            rows.push((key, mailbox, MailboxKind::Standard));
         }
         for label in labels {
             if !settings

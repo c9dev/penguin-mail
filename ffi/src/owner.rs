@@ -41,14 +41,34 @@ pub trait Spawner: Send + Sync {
 /// reads the file the app would. Called on the owner's thread.
 pub trait Preferences {
     fn settings(&self) -> Settings;
+    /// The host said the accounts, or how the sidebar shows them, changed:
+    /// a copy of the settings is read again. The app's own need nothing.
+    fn changed(&self) {}
 }
 
-/// The settings as the file held them when the own thread opened.
-struct Opened(Settings);
+/// The settings file, as the own thread last read it: when it opened and
+/// whenever the host says the accounts or the sidebar changed.
+struct SettingsFile {
+    path: std::path::PathBuf,
+    read: RefCell<Settings>,
+}
 
-impl Preferences for Opened {
+impl SettingsFile {
+    fn open(path: std::path::PathBuf) -> SettingsFile {
+        let read = RefCell::new(Settings::open(&path).settings);
+        SettingsFile { path, read }
+    }
+}
+
+impl Preferences for SettingsFile {
     fn settings(&self) -> Settings {
-        self.0.clone()
+        self.read.borrow().clone()
+    }
+
+    fn changed(&self) {
+        // `load`, not `open`: a file that no longer parses was set aside
+        // when the thread opened, and only that once.
+        *self.read.borrow_mut() = Settings::load(&self.path);
     }
 }
 
@@ -78,8 +98,10 @@ impl Owned {
         }
     }
 
-    /// The accounts changed: every open list reads them again.
+    /// The accounts, or how the sidebar shows them, changed: the settings
+    /// and every open list read them again.
     pub(crate) fn accounts_changed(&self) {
+        self.settings.changed();
         for list in self.open_lists() {
             list.accounts_changed();
         }
@@ -208,8 +230,8 @@ impl Owner {
                     }
                 };
                 let _ = opened.send(Ok(()));
-                let settings = Settings::open(&Settings::path_for(core.demo_folder())).settings;
-                let owned = Rc::new(Owned::new(core, Rc::new(Opened(settings))));
+                let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
+                let owned = Rc::new(Owned::new(core, Rc::new(settings)));
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));

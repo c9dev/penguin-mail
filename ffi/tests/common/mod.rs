@@ -11,6 +11,7 @@
 // Each test file uses its own share of this module.
 #![allow(dead_code)]
 
+use std::cell::RefCell;
 use std::future::Future;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -58,19 +59,21 @@ impl Spawner for PoolSpawner {
     }
 }
 
-/// The settings the app keeps, read from where the app reads them for
-/// this core: the demo's own file, which the demo starts without.
-pub struct AppSettings(pub Settings);
+/// The settings the app keeps, which its Preferences change in place.
+pub struct AppSettings(pub Rc<RefCell<Settings>>);
 
 impl Preferences for AppSettings {
     fn settings(&self) -> Settings {
-        self.0.clone()
+        self.0.borrow().clone()
     }
 }
 
+/// The settings from where the app reads them for this core: the demo's
+/// own file, which the demo starts without.
 pub fn app_settings(core: &Core) -> Rc<dyn Preferences> {
     let path = Settings::path_for(core.demo_folder());
-    Rc::new(AppSettings(Settings::open(&path).settings))
+    let settings = Rc::new(RefCell::new(Settings::open(&path).settings));
+    Rc::new(AppSettings(settings))
 }
 
 /// One owner of the demo core, with the events its listener heard.
@@ -79,6 +82,10 @@ pub struct Running {
     /// The hosted owner's main loop. None on the own-thread owner.
     pub pool: Option<LocalPool>,
     pub events: async_channel::Receiver<EngineEvent>,
+    /// The settings the hosted owner was handed, which a test changes as
+    /// the app's Preferences would. None on the own-thread owner, which
+    /// reads the file.
+    pub settings: Option<Rc<RefCell<Settings>>>,
 }
 
 impl Running {
@@ -96,6 +103,7 @@ impl Running {
                 mail: PenguinMail::open_on_own_thread(true, listener).expect("own thread opens"),
                 pool: None,
                 events,
+                settings: None,
             },
             Mode::Hosted => {
                 let core = Core::open(true).expect("the demo opens");
@@ -110,12 +118,12 @@ impl Running {
                         }
                     })
                     .unwrap();
+                let settings = Rc::new(RefCell::new(settings.unwrap_or_else(|| {
+                    Settings::open(&Settings::path_for(core.demo_folder())).settings
+                })));
                 let mail = PenguinMail::hosted(
                     Rc::clone(&core),
-                    match settings {
-                        Some(settings) => Rc::new(AppSettings(settings)),
-                        None => app_settings(&core),
-                    },
+                    Rc::new(AppSettings(Rc::clone(&settings))),
                     Arc::new(PoolSpawner(handed)),
                     listener,
                 );
@@ -124,6 +132,7 @@ impl Running {
                     mail,
                     pool: Some(pool),
                     events,
+                    settings: Some(settings),
                 }
             }
         }
