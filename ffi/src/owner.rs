@@ -24,7 +24,7 @@ use mailrs_client::listing::Work;
 use mailrs_client::open_thread::pictures::Inline;
 use mailrs_client::sending::Sending;
 use mailrs_client::settings::Settings;
-use mailrs_domain::ChangeEvent;
+use mailrs_domain::{AccountId, ChangeEvent};
 
 use crate::actions::Undos;
 use crate::compose::{Composing, OwnSendSettings};
@@ -46,6 +46,12 @@ pub trait Spawner: Send + Sync {
 /// reads the file the app would. Called on the owner's thread.
 pub trait Preferences {
     fn settings(&self) -> Settings;
+    /// The name `account` sends under, when the host knows one the
+    /// settings' send-as addresses do not hold: the GTK app asks Gmail.
+    /// None leaves the name to those addresses.
+    fn sender_name(&self, _account: AccountId) -> Option<String> {
+        None
+    }
     /// The host said the accounts, or how the sidebar shows them, changed:
     /// a copy of the settings is read again. The app's own need nothing.
     fn changed(&self) {}

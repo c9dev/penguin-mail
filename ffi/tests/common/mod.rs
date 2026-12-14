@@ -14,6 +14,7 @@
 pub mod list;
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::future::Future;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -26,7 +27,7 @@ use mailrs_client::compose::Draft;
 use mailrs_client::core::Core;
 use mailrs_client::sending::{Clock, HeldId, SendNotices, SendSettings, Sending, Sent};
 use mailrs_client::settings::Settings;
-use mailrs_domain::MessageMeta;
+use mailrs_domain::{AccountId, MessageMeta};
 use mailrs_ffi::{EngineEvent, EngineListener, PenguinMail, Preferences, Spawner};
 
 static DEMO: Mutex<()> = Mutex::new(());
@@ -64,12 +65,20 @@ impl Spawner for PoolSpawner {
     }
 }
 
-/// The settings the app keeps, which its Preferences change in place.
-pub struct AppSettings(pub Rc<RefCell<Settings>>);
+/// The settings the app keeps, which its Preferences change in place,
+/// and the names it learned of Gmail.
+pub struct AppSettings(pub Rc<RefCell<Settings>>, pub Names);
+
+/// The names the app learned of Gmail, by account.
+pub type Names = Rc<RefCell<HashMap<AccountId, String>>>;
 
 impl Preferences for AppSettings {
     fn settings(&self) -> Settings {
         self.0.borrow().clone()
+    }
+
+    fn sender_name(&self, account: AccountId) -> Option<String> {
+        self.1.borrow().get(&account).cloned()
     }
 }
 
@@ -78,7 +87,7 @@ impl Preferences for AppSettings {
 pub fn app_settings(core: &Core) -> Rc<dyn Preferences> {
     let path = Settings::path_for(core.demo_folder());
     let settings = Rc::new(RefCell::new(Settings::open(&path).settings));
-    Rc::new(AppSettings(settings))
+    Rc::new(AppSettings(settings, Names::default()))
 }
 
 /// The app's main loop as sending's clock: waits on the core's runtime,
@@ -180,6 +189,9 @@ pub struct Running {
     /// What the GTK window heard of the app's sending, which the hosted
     /// owner shares. None on the own-thread owner.
     pub app_window: Option<Rc<AppWindow>>,
+    /// The names the app learned of Gmail, which only the hosted owner
+    /// hears of.
+    pub names: Names,
 }
 
 impl Running {
@@ -199,6 +211,7 @@ impl Running {
                 events,
                 settings: None,
                 app_window: None,
+                names: Names::default(),
             },
             Mode::Hosted => {
                 let core = Core::open(true).expect("the demo opens");
@@ -218,9 +231,10 @@ impl Running {
                 })));
                 let app_window = Rc::new(AppWindow::default());
                 let sending = app_sending(&core, &spawner, &settings, &app_window);
+                let names = Names::default();
                 let mail = PenguinMail::hosted(
                     Rc::clone(&core),
-                    Rc::new(AppSettings(Rc::clone(&settings))),
+                    Rc::new(AppSettings(Rc::clone(&settings), Rc::clone(&names))),
                     sending,
                     Arc::new(PoolSpawner(handed)),
                     listener,
@@ -232,6 +246,7 @@ impl Running {
                     events,
                     settings: Some(settings),
                     app_window: Some(app_window),
+                    names,
                 }
             }
         }

@@ -77,6 +77,7 @@ enum Told {
     UndoOffered(HeldId, Duration),
     Reopened(String, Option<String>),
     Sent(Went, AccountId),
+    SentElsewhere(Went, AccountId),
     Toast(String),
     OutboxChanged,
     Reminders(usize),
@@ -129,6 +130,12 @@ impl SendNotices for Window {
         self.told
             .borrow_mut()
             .push(Told::Sent(sent.went, sent.account_id));
+    }
+
+    fn sent_elsewhere(&self, sent: &Sent) {
+        self.told
+            .borrow_mut()
+            .push(Told::SentElsewhere(sent.went, sent.account_id));
     }
 
     fn toast(&self, text: &str) {
@@ -271,6 +278,13 @@ fn a_send_waits_out_the_undo_delay_then_reaches_the_outbox() {
     rig.until("the window hears", |rig| rig.window.sent() == [Went::Now]);
     assert_eq!(rig.sending.holding(), 0);
     assert!(rig.window.told().contains(&Told::OutboxChanged));
+    assert!(
+        !rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::SentElsewhere(..))),
+        "the window's own send is not another window's"
+    );
 }
 
 #[test]
@@ -311,8 +325,12 @@ fn a_send_for_another_window_is_told_there_and_the_outbox_here() {
     );
     assert_eq!(
         rig.window.told(),
-        [Told::OutboxChanged],
-        "the app's window hears only that its outbox lists changed"
+        [
+            Told::OutboxChanged,
+            Told::SentElsewhere(Went::Now, rig.account)
+        ],
+        "the app's window hears that its outbox lists changed and that \
+         another window's message went"
     );
 }
 

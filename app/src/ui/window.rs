@@ -1377,6 +1377,16 @@ impl MainWindow {
         });
     }
 
+    /// The accounts changed under the window: one came, went, signed in
+    /// again or found more of its servers. Reads them again, and tells
+    /// the native windows, which hear no engine event for it.
+    fn accounts_changed(self: &Rc<Self>, reload: Reload) {
+        self.refresh_accounts(reload);
+        if let Some(app) = self.app.upgrade() {
+            app.accounts_changed();
+        }
+    }
+
     /// Re-reads the accounts and their labels, and with [`Reload::Yes`]
     /// lists the mailbox again. A remote mailbox lists through Gmail, so
     /// only a change that can alter its rows is worth that.
@@ -3133,7 +3143,7 @@ impl MainWindow {
                     if let Some(app) = win.app.upgrade() {
                         app.signed_in(&account);
                     }
-                    win.refresh_accounts(Reload::Yes);
+                    win.accounts_changed(Reload::Yes);
                 }
                 Done::OpenInbox(account_id) => {
                     let inbox = Mailbox::Standard {
@@ -3148,7 +3158,7 @@ impl MainWindow {
                 }
                 Done::Grant(email) => win.grant(email),
                 Done::CalendarConnected(account) => {
-                    win.refresh_accounts(Reload::Yes);
+                    win.accounts_changed(Reload::Yes);
                     if let Some(app) = win.app.upgrade() {
                         app.refresh_calendars();
                     }
@@ -3162,7 +3172,7 @@ impl MainWindow {
                     ));
                     // A calendar account has no mail for the list to read
                     // again.
-                    win.refresh_accounts(if account.serves_mail() {
+                    win.accounts_changed(if account.provider.serves_mail() {
                         Reload::Yes
                     } else {
                         Reload::No
@@ -3182,7 +3192,7 @@ impl MainWindow {
     /// once they are the calendar shows and reads the new account's
     /// calendars, rather than leaving them to the next tick.
     fn calendar_added(self: &Rc<Self>) {
-        self.refresh_accounts(Reload::No);
+        self.accounts_changed(Reload::No);
         let read = self.accounts_read.borrow().clone();
         let win = Rc::clone(self);
         glib::spawn_future_local(async move {
@@ -3267,7 +3277,7 @@ impl MainWindow {
         self.keep_send_as_name(account, name);
         // The dialog stays open on the account's first sync, which says
         // what a toast would.
-        self.refresh_accounts(Reload::Yes);
+        self.accounts_changed(Reload::Yes);
         // An Exchange account has no CalDAV or CardDAV server to look for.
         if account.provider != Provider::Ews {
             self.look_for_servers(account);
@@ -3309,9 +3319,9 @@ impl MainWindow {
                             on: true,
                         });
                     }
-                    win.refresh_accounts(Reload::Yes);
+                    win.accounts_changed(Reload::Yes);
                 }
-                Ok(found) if found.calendar => win.refresh_accounts(Reload::Yes),
+                Ok(found) if found.calendar => win.accounts_changed(Reload::Yes),
                 Ok(_) => {}
                 Err(err) => {
                     tracing::info!(account = account.id, %err, "found no calendar or contacts server");
@@ -3398,7 +3408,7 @@ impl MainWindow {
                     if let Some(app) = this.app.upgrade() {
                         app.signed_in(&account);
                     }
-                    this.refresh_accounts(Reload::Yes);
+                    this.accounts_changed(Reload::Yes);
                 }
                 // The account's own project is gone from this computer:
                 // the setup takes the key again, or the project kept from
@@ -3625,7 +3635,7 @@ impl MainWindow {
                     &[("account", &email)],
                 )),
             }
-            this.refresh_accounts(Reload::Yes);
+            this.accounts_changed(Reload::Yes);
         });
     }
 
@@ -4806,7 +4816,7 @@ impl MainWindow {
             toast.set_action_target_value(Some(&switched.account.id.to_variant()));
         }
         self.toasts.add_toast(toast);
-        self.refresh_accounts(Reload::Yes);
+        self.accounts_changed(Reload::Yes);
     }
 
     /// The messages a POP3 account's server would not hand over after

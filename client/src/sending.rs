@@ -67,6 +67,10 @@ pub trait SendNotices {
     fn reopen(&self, draft: Draft, problem: Option<&str>);
     /// A message went out.
     fn sent(&self, sent: Sent);
+    /// A message another window sent went out, heard by the app's own
+    /// notices beside that window's [`SendNotices::sent`], so what the
+    /// app keeps about a send, such as the suggestions, follows it.
+    fn sent_elsewhere(&self, _sent: &Sent) {}
     /// A line about the outbox: the message waits there, it goes at its
     /// hour, or the outbox stopped trying it.
     fn toast(&self, text: &str);
@@ -548,12 +552,16 @@ impl Sending {
             Ok(Posted::Sent(_)) => {
                 self.core.poke(draft.account_id);
                 self.notices.outbox_changed();
-                notices.sent(Sent {
+                let sent = Sent {
                     went: Went::Now,
                     said: gettext("Message sent"),
                     account_id: draft.account_id,
                     recipients: crate::contacts::recipients_of(draft),
-                });
+                };
+                if !std::ptr::addr_eq(notices, Rc::as_ptr(&self.notices)) {
+                    self.notices.sent_elsewhere(&sent);
+                }
+                notices.sent(sent);
                 None
             }
             Ok(Posted::Waiting(_)) => {

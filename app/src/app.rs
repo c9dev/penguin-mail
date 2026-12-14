@@ -194,6 +194,10 @@ pub struct App {
     mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
     /// Where those calls arrive, to run on the main window.
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
+    /// The core as the SwiftUI windows reach it, once the bridge started.
+    /// Every engine event and every change to the accounts goes on to it.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    native: std::cell::OnceCell<Arc<mailrs_ffi::PenguinMail>>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -283,6 +287,8 @@ impl App {
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
             mcp_requests,
+            #[cfg(all(target_os = "macos", feature = "native-mac"))]
+            native: std::cell::OnceCell::new(),
             _hold: gio_app.hold(),
         });
         mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
@@ -465,6 +471,35 @@ impl App {
         self.settings.borrow().clone()
     }
 
+    /// Says the accounts, or how the sidebar shows them, changed, to the
+    /// native windows, which have no engine event for it: an account
+    /// added, removed or signed in again, or a setting that renames,
+    /// recolors, reorders or hides one. Without them it does nothing.
+    pub(crate) fn accounts_changed(&self) {
+        #[cfg(all(target_os = "macos", feature = "native-mac"))]
+        if let Some(native) = self.native.get() {
+            native.forward_accounts_changed();
+        }
+    }
+
+    /// Keeps the bridge the native windows reach the core through.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    pub(crate) fn keep_native(&self, mail: Arc<mailrs_ffi::PenguinMail>) {
+        let _ = self.native.set(mail);
+    }
+
+    /// Sending, which the native composers share with GTK's.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    pub(crate) fn sending(&self) -> Rc<mailrs_client::sending::Sending> {
+        Rc::clone(&self.sending)
+    }
+
+    /// The name `account` sends under, as composers here take it.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    pub(crate) fn sender_name(&self, account: AccountId) -> Option<String> {
+        self.names.borrow().get(&account).cloned()
+    }
+
     /// What `read` makes of the preferences, without copying them all.
     /// `read` must not change the settings.
     pub fn settings_with<R>(&self, read: impl FnOnce(&Settings) -> R) -> R {
@@ -522,6 +557,9 @@ impl App {
         }
         if !effects.is_empty() {
             self.tell_window(Notice::SettingsChanged(effects));
+        }
+        if effects.has(Effect::Accounts) {
+            self.accounts_changed();
         }
         let books = effects.address_books();
         // Reading is when Google asks for the permission, so the account
@@ -1707,6 +1745,12 @@ impl App {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             while let Ok(event) = this.core.events.recv().await {
+                // This loop stays the only reader of the events; the
+                // native windows hear each one from it, in order.
+                #[cfg(all(target_os = "macos", feature = "native-mac"))]
+                if let Some(native) = this.native.get() {
+                    native.forward(&event);
+                }
                 if let ChangeEvent::LabelsPlaced {
                     account_id,
                     moved,
@@ -2428,10 +2472,17 @@ impl App {
             }
         });
         let (started, weak) = (self.core.started.clone(), Rc::downgrade(&self.unread));
+        #[cfg(all(target_os = "macos", feature = "native-mac"))]
+        let app = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             while let Ok(account_id) = started.recv().await {
                 let Some(unread) = weak.upgrade() else { break };
                 unread.started(account_id);
+                // As with the events, the native windows hear it from here.
+                #[cfg(all(target_os = "macos", feature = "native-mac"))]
+                if let Some(native) = app.upgrade().and_then(|app| app.native.get().cloned()) {
+                    native.forward_started(account_id);
+                }
             }
         });
         let weak = Rc::downgrade(self);

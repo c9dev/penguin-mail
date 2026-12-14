@@ -20,7 +20,8 @@ mod key_file;
 mod keyring_plug;
 mod logging;
 mod logos;
-#[cfg(all(target_os = "macos", feature = "native-mac"))]
+// The tests check its spawner on Linux too, where GTK's tests run.
+#[cfg(any(test, all(target_os = "macos", feature = "native-mac")))]
 mod native;
 mod old_id;
 mod photos;
@@ -398,13 +399,12 @@ fn main() -> glib::ExitCode {
         }
         match mailrs_client::core::Core::open(demo) {
             Ok(core) => {
-                *started.borrow_mut() = Some(app::App::new(
-                    gio_app,
-                    core,
-                    background,
-                    compose.clone(),
-                    file.clone(),
-                ))
+                let app = app::App::new(gio_app, core, background, compose.clone(), file.clone());
+                // The main loop has not run yet, so the bridge hears every
+                // event the app does.
+                #[cfg(all(target_os = "macos", feature = "native-mac"))]
+                native::start(&app);
+                *started.borrow_mut() = Some(app);
             }
             Err(err) => {
                 let report = err

@@ -299,9 +299,13 @@ impl SendSettings for OwnSendSettings {
     fn signed(&self, draft: Draft) -> Draft {
         let settings = self.settings.settings();
         let accounts = self.composing.accounts.borrow().clone();
-        with_outgoing(&self.core, &settings, &accounts, |outgoing| {
-            outgoing.signed(draft)
-        })
+        with_outgoing(
+            &self.core,
+            &*self.settings,
+            &settings,
+            &accounts,
+            |outgoing| outgoing.signed(draft),
+        )
     }
 }
 
@@ -319,17 +323,20 @@ async fn accounts(owned: &Owned, settings: &Settings) -> Result<Vec<Account>, Ff
 }
 
 /// [`Outgoing`] over what the owner reads. An account's name is the one
-/// its send-as addresses give, as the GTK app finds it before it asks
-/// Gmail.
+/// the host knows, which in the GTK app may come from Gmail, else the one
+/// its send-as addresses give, as the GTK app finds it before it asks.
 fn with_outgoing<T>(
     core: &Core,
+    host: &dyn Preferences,
     settings: &Settings,
     accounts: &[Account],
     read: impl FnOnce(&Outgoing) -> T,
 ) -> T {
     let names = |id: AccountId| {
-        let account = accounts.iter().find(|a| a.id == id)?;
-        settings.display_name(&account.email)
+        host.sender_name(id).or_else(|| {
+            let account = accounts.iter().find(|a| a.id == id)?;
+            settings.display_name(&account.email)
+        })
     };
     read(&Outgoing {
         core,
@@ -496,10 +503,16 @@ impl PenguinMail {
             Box::pin(async move {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    let account = outgoing.account_for(AccountUse::NewMessages, account)?;
-                    Some(outgoing.signed(outgoing.blank(account)))
-                })
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| {
+                        let account = outgoing.account_for(AccountUse::NewMessages, account)?;
+                        Some(outgoing.signed(outgoing.blank(account)))
+                    },
+                )
                 .ok_or_else(|| FfiError::failed("no account sends mail"))?;
                 Ok(owned.composing.open(draft, None))
             })
@@ -523,13 +536,21 @@ impl PenguinMail {
                 let accounts = accounts(&owned, &settings).await?;
                 let answering =
                     answering(&owned.core, &to, &message_id, kind == ReplyKind::Forward).await?;
-                let mut draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    outgoing.answer(kind, &answering)
-                });
+                let mut draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| outgoing.answer(kind, &answering),
+                );
                 forwarded_files(&owned.core, &answering, &mut draft).await;
-                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    outgoing.signed(draft)
-                });
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| outgoing.signed(draft),
+                );
                 let reply_to = ThreadKey {
                     account: to.account,
                     thread_id: to.thread_id,
@@ -548,9 +569,13 @@ impl PenguinMail {
             Box::pin(async move {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let identities = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    outgoing.identities()
-                });
+                let identities = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| outgoing.identities(),
+                );
                 Ok(identities
                     .into_iter()
                     .map(|i| Identity {
@@ -573,9 +598,13 @@ impl PenguinMail {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
                 let composer = owned.composing.composer(&draft)?;
-                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    collect(&composer, draft, outgoing)
-                });
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| collect(&composer, draft, outgoing),
+                );
                 Ok(problems(&draft))
             })
         })
@@ -596,9 +625,13 @@ impl PenguinMail {
                 // The accounts read awaits, and another save may have
                 // started meanwhile.
                 settled(&composer).await;
-                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    collect(&composer, draft, outgoing)
-                });
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| collect(&composer, draft, outgoing),
+                );
                 composer.saving.began(draft.account_id);
                 let saved = mailrs_client::protection::saving::save(
                     &owned.core,
@@ -663,12 +696,18 @@ impl PenguinMail {
                 owned.composing.composer(&draft)?;
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let (old, new) = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    (
-                        outgoing.signature(draft.account, &draft.from),
-                        outgoing.signature(account, &from),
-                    )
-                });
+                let (old, new) = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| {
+                        (
+                            outgoing.signature(draft.account, &draft.from),
+                            outgoing.signature(account, &from),
+                        )
+                    },
+                );
                 let body = RichBody::from_html(&draft.html);
                 let html = compose::swap_rich_signature(&body, &old, &new)
                     .map_or(draft.html, |swapped| swapped.to_html());
@@ -694,9 +733,13 @@ impl PenguinMail {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
                 settled(&composer).await;
-                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
-                    collect(&composer, draft, outgoing)
-                });
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| collect(&composer, draft, outgoing),
+                );
                 let problems = problems(&draft);
                 if !problems.is_empty() {
                     return Ok(SendOutcome::Refused { problems });

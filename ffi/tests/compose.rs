@@ -426,6 +426,30 @@ fn a_blank_message_carries_the_account_signature() {
 }
 
 #[test]
+fn a_hosted_identity_carries_the_name_the_app_learned_of_gmail() {
+    let _demo = demo_lock();
+    let mut running = Running::open(Mode::Hosted);
+    let (account, email) = account(&mut running);
+    // Nothing in the settings names the account, as before Gmail answers.
+    change_settings(&mut running, |settings| {
+        settings.send_as.remove(&email.to_lowercase());
+    });
+    running
+        .names
+        .borrow_mut()
+        .insert(account, "Ann From Gmail".into());
+    let mail = Arc::clone(&running.mail);
+    let identities = running
+        .wait(30, mail.identities())
+        .expect("the identities answer");
+    let own = identities
+        .iter()
+        .find(|i| i.account == account && i.email.eq_ignore_ascii_case(&email))
+        .expect("the account's own address");
+    assert_eq!(own.name.as_deref(), Some("Ann From Gmail"));
+}
+
+#[test]
 fn a_draft_without_recipients_is_refused_with_the_gate_reason() {
     for mode in BOTH {
         let _demo = demo_lock();

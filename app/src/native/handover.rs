@@ -14,8 +14,6 @@ use mailrs_ffi::HandoverRequest;
 use crate::app::App;
 
 /// Opens the GTK window `request` asks for, in front of the main window.
-// The native host calls this once it starts; until then nothing does.
-#[expect(dead_code, reason = "the native host's start wires it in")]
 pub(crate) fn handle(app: &Rc<App>, request: HandoverRequest) {
     let window = app.show_window();
     let action = match request {
@@ -28,7 +26,10 @@ pub(crate) fn handle(app: &Rc<App>, request: HandoverRequest) {
         }
         HandoverRequest::OpenPreferences { page } => {
             if !window.show_preferences_page(&page) {
-                tracing::warn!(page, "Preferences has no page of this name; showing its first");
+                tracing::warn!(
+                    page,
+                    "Preferences has no page of this name; showing its first"
+                );
             }
             return;
         }
