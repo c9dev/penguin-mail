@@ -170,7 +170,11 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           demo, and the core each frontend starts the engine through
 ffi/      the core as Swift reaches it, through UniFFI: async calls,
           plain records and one listener for engine events, with the
-          core on GTK's main thread or on a thread of its own
+          core on GTK's main thread or on a thread of its own;
+          ffi/bindgen/ is UniFFI's Swift generator at the same version
+macos/    the Swift package of the native Mac windows, built by
+          scripts/build-native-mac.sh and linked into app/ with the
+          native-mac feature
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["domain", "tls", "mime", "gmail", "graph", "jmap", "ews", "discover", "imap", "dav", "sieve", "pop3", "store", "sync", "pgp", "smime", "ai", "cli", "client", "ffi", "app", "testmail"]
+members = ["domain", "tls", "mime", "gmail", "graph", "jmap", "ews", "discover", "imap", "dav", "sieve", "pop3", "store", "sync", "pgp", "smime", "ai", "cli", "client", "ffi", "ffi/bindgen", "app", "testmail"]
 exclude = ["vendor/ksni", "vendor/zbus"]
 
 [workspace.package]

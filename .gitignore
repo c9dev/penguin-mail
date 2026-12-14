@@ -29,3 +29,7 @@ CLAUDE.local.md
 packaging/flatpak/local-signin-test.yml
 # scripts/package-debian.sh
 dist-debian/
+# The Swift package's build and the UniFFI bindings scripts/build-native-mac.sh writes.
+macos/.build/
+macos/.swiftpm/
+macos/Generated/

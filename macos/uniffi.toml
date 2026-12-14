@@ -1,0 +1,7 @@
+# What UniFFI's Swift generator calls the modules it writes for
+# mailrs-ffi. Package.swift's targets carry these names, and
+# scripts/build-native-mac.sh passes this file to the generator.
+[crates.mailrs_ffi.bindings.swift]
+module_name = "PenguinMailFFI"
+ffi_module_name = "PenguinMailFFIC"
+ffi_module_filename = "PenguinMailFFIC"

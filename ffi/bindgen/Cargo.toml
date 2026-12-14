@@ -1,0 +1,19 @@
+[package]
+name = "mailrs-uniffi-bindgen"
+version.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Writes the Swift bindings for mailrs-ffi"
+
+# UniFFI's generator, at the version `ffi` is built with. It is a crate of
+# its own so the generator and its command line stay out of the app's
+# dependency graph; scripts/build-native-mac.sh runs it.
+[[bin]]
+name = "uniffi-bindgen-swift"
+path = "src/main.rs"
+
+[dependencies]
+uniffi = { workspace = true, features = ["cli"] }

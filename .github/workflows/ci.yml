@@ -34,6 +34,7 @@ jobs:
       packaging: ${{ steps.paths.outputs.packaging }}
       appimage: ${{ steps.paths.outputs.appimage }}
       macos: ${{ steps.paths.outputs.macos }}
+      native_mac: ${{ steps.paths.outputs.native_mac }}
       full: ${{ steps.paths.outputs.full }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,6 +83,8 @@ jobs:
           packaging=$(any '^(packaging|snap|app/data)/|^(Cargo\.lock|Cargo\.toml)$|^scripts/flatpak|^scripts/[^/]*macos|^\.github/workflows/|(^|/)build\.rs$')
           # The AppImage bundles the app itself, so any change to it counts.
           appimage=$(any '^(app|client|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
+          # What the Swift windows build from, and the three rules' checks.
+          native_mac=$(any '^(ffi|macos|client)/|^app/src/native/|^app/build\.rs$|^scripts/(build-native-mac|check-native-rules)\.sh$|^\.github/workflows/(native-mac|ci)\.yml$')
           # macOS-only sources: files under macos paths, and Rust files that
           # name target_os = "macos" (find them with a grep over *.rs). The
           # modules main.rs gates on macOS never name it, so they're listed.
@@ -105,6 +108,7 @@ jobs:
             echo "packaging=$packaging"
             echo "appimage=$appimage"
             echo "macos=$macos"
+            echo "native_mac=$native_mac"
             echo "full=$full"
           } >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -116,6 +120,12 @@ jobs:
     # Kept as ./ rather than zizmor's $/ form, as in release.yml.
     uses: ./.github/workflows/macos.yml # zizmor: ignore[self-repository]
     # Pull requests exercise packaging without the release credentials.
+
+  native-mac:
+    name: Native Mac windows
+    needs: changes
+    if: needs.changes.outputs.native_mac == 'true' || needs.changes.outputs.full == 'true'
+    uses: ./.github/workflows/native-mac.yml # zizmor: ignore[self-repository]
 
   nix:
     name: Nix package and development shell

@@ -1,0 +1,74 @@
+#!/bin/sh
+# Builds the Swift package in macos/ for the native Mac windows: it writes
+# UniFFI's Swift bindings to mailrs-ffi into macos/Generated, then builds
+# the PenguinMailGTKHost static library for each architecture asked for.
+# app/build.rs runs it when the `native-mac` feature is on; run it by hand
+# before `swift test --package-path macos`.
+#
+#   scripts/build-native-mac.sh [--release] [arm64] [x86_64]
+#
+# With no architecture it builds both. The library lands in
+# target/native-mac/<arch>/<debug|release>.
+set -eu
+
+cd "$(dirname "$0")/.."
+repo=$(pwd)
+config=debug
+archs=
+for arg in "$@"; do
+    case $arg in
+        --release) config=release ;;
+        arm64 | x86_64) archs="$archs $arg" ;;
+        *)
+            echo "usage: scripts/build-native-mac.sh [--release] [arm64] [x86_64]" >&2
+            exit 2
+            ;;
+    esac
+done
+archs=${archs:-arm64 x86_64}
+
+work=$repo/target/native-mac
+gen=$repo/macos/Generated
+
+# app/build.rs runs this inside a cargo that holds target/'s lock, so this
+# cargo builds in a folder of its own. It drops what the outer one set for
+# its own crates: clippy standing in for rustc, and that build's flags.
+unset RUSTC_WORKSPACE_WRAPPER CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET
+export CARGO_TARGET_DIR="$work/cargo"
+# The Swift tests link this library, and Package.swift asks for macOS 26.
+export MACOSX_DEPLOYMENT_TARGET=26.0
+"${CARGO:-cargo}" build --quiet -p mailrs-ffi -p mailrs-uniffi-bindgen
+rust=$CARGO_TARGET_DIR/debug
+
+# The bindings read the interface out of the compiled library, so they
+# match the Rust they will call. They are the same on both architectures.
+fresh=$work/bindings
+rm -rf "$fresh"
+mkdir -p "$fresh"
+"$rust/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
+    --module-name PenguinMailFFIC --modulemap-filename module.modulemap \
+    --config macos/uniffi.toml "$rust/libmailrs_ffi.rlib" "$fresh"
+
+# Unchanged files keep their dates, so Swift does not rebuild them.
+place() {
+    mkdir -p "$2"
+    if ! cmp -s "$fresh/$1" "$2/$1"; then
+        cp "$fresh/$1" "$2/$1"
+    fi
+}
+place PenguinMailFFI.swift "$gen/PenguinMailFFI"
+place PenguinMailFFIC.h "$gen/PenguinMailFFIC"
+place module.modulemap "$gen/PenguinMailFFIC"
+# The tests link the Rust side as this Mac's static library.
+ln -sfn "$rust" "$gen/lib"
+
+# Swift writes each architecture's library to the same path inside its
+# scratch folder, so each gets a folder of its own, and the library is
+# copied where app/build.rs looks for it.
+for arch in $archs; do
+    set -- --package-path macos --scratch-path "$work/swift-$arch" \
+        --configuration "$config" --arch "$arch"
+    xcrun swift build "$@" --product PenguinMailGTKHost
+    mkdir -p "$work/$arch/$config"
+    cp "$(xcrun swift build "$@" --show-bin-path)/libPenguinMailGTKHost.a" "$work/$arch/$config/"
+done
