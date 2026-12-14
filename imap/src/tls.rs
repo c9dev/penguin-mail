@@ -373,7 +373,7 @@ mod tests {
             provider,
         )
         .build()
-            .unwrap();
+        .unwrap();
         let verifier = super::PinnedLocalCert::with_fallback(pin, fallback);
         let name = ServerName::try_from("localhost").unwrap();
         assert!(
