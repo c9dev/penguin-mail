@@ -11,6 +11,7 @@ import PenguinMailUI
 public func start(_ mail: UnsafeRawPointer) {
     let handed = PenguinMail(unsafeFromHandle: UInt64(UInt(bitPattern: mail)))
     handed.registerNativeWindows(windows: HostWindows(mail: handed))
+    handed.registerListener(listener: WindowListener())
     MainActor.assumeIsolated {
         core = handed
     }
@@ -35,5 +36,13 @@ final class HostWindows: NativeWindows {
 
     func bringForward() -> Bool {
         MainActor.assumeIsolated { MainWindowShell.bringForward() }
+    }
+}
+
+/// Tells the open main window what the engine says. The core calls it on
+/// GTK's main thread; the model hears it on the main actor.
+final class WindowListener: EngineListener {
+    func changed(event: EngineEvent) {
+        Task { @MainActor in MainWindowShell.engineChanged(event) }
     }
 }

@@ -24,6 +24,7 @@ pub enum Heard {
     },
     DropRows {
         gone: Vec<ThreadKey>,
+        next: Option<ThreadKey>,
     },
     Loading,
     Failed {
@@ -43,8 +44,8 @@ impl ListSink for Recorder {
     fn replace(&self, rows: Vec<ThreadRow>) {
         let _ = self.0.try_send(Heard::Replace { rows });
     }
-    fn drop_rows(&self, gone: Vec<ThreadKey>) {
-        let _ = self.0.try_send(Heard::DropRows { gone });
+    fn drop_rows(&self, gone: Vec<ThreadKey>, next: Option<ThreadKey>) {
+        let _ = self.0.try_send(Heard::DropRows { gone, next });
     }
     fn loading(&self) {
         let _ = self.0.try_send(Heard::Loading);
@@ -100,7 +101,7 @@ impl Shown {
         match &heard {
             Heard::SetRows { rows, .. } | Heard::Replace { rows } => self.rows = rows.clone(),
             Heard::Append { rows } => self.rows.extend(rows.iter().cloned()),
-            Heard::DropRows { gone } => self.rows.retain(|row| !gone.contains(&key(row))),
+            Heard::DropRows { gone, .. } => self.rows.retain(|row| !gone.contains(&key(row))),
             Heard::Loading => self.rows.clear(),
             Heard::Failed { reason } => panic!("listing failed: {reason}"),
         }

@@ -112,4 +112,65 @@ struct MainModelTests {
         let subject = try #require(model.rows.first { $0.key == first }?.subject)
         #expect(model.page?.html.contains(subject) != true || subject.isEmpty)
     }
+
+    @Test func theReplyIsReadyAsSoonAsTheThreadIsSelected() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        var drafts: [DraftData] = []
+        model.compose = { drafts.append($0) }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        model.select(thread: model.rows[0].key)
+        // No wait for the page: the core picks the message to answer.
+        await model.respond(.reply)
+        #expect(drafts.count == 1)
+        #expect(drafts.first?.replyTo?.threadId == model.rows[0].threadId)
+        #expect(drafts.first?.replyTo?.messageId != nil)
+    }
+
+    @Test func aMailtoLinkOpensAFilledInDraft() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        var drafts: [DraftData] = []
+        model.compose = { drafts.append($0) }
+        await model.mailto("mailto:ann@example.org?subject=Hi%20there")
+        #expect(drafts.first?.to.contains { $0.contains("ann@example.org") } == true)
+        #expect(drafts.first?.subject == "Hi there")
+    }
+
+    @Test func theNextRowFollowsTheDirectionTheReaderWent() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count > 4 }
+        let keys = model.rows.map(\.key)
+        model.select(thread: keys[3])
+        model.select(thread: keys[2])
+        try await until("the conversation") { model.page != nil }
+        await model.perform(.archive)
+        // Going up, the settings default says to carry on up.
+        #expect(model.selection == keys[1])
+    }
+
+    @Test func aMessageOpensAndClosesFromItsHeader() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        model.select(thread: model.rows[0].key)
+        try await until("the conversation") { model.page != nil }
+        let page = try #require(model.page)
+        let first = page.id
+        let id = try #require(Self.firstMessage(in: page.html))
+        model.toggle(message: id)
+        try await until("the patch") { (model.patch?.id ?? 0) > first && model.patch?.articles.first?.messageId == id }
+    }
+
+    /// The id of the first message article of a page.
+    static func firstMessage(in html: String) -> String? {
+        guard let start = html.range(of: "id=\"m-") else { return nil }
+        let rest = html[start.upperBound...]
+        guard let end = rest.firstIndex(of: "\"") else { return nil }
+        return String(rest[..<end])
+    }
 }

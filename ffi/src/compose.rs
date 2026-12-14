@@ -35,7 +35,7 @@ use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::richtext::RichBody;
 use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature};
 use mailrs_client::settings::{AccountUse, Settings};
-use mailrs_domain::{Account, AccountId, Address, MessageMeta};
+use mailrs_domain::{Account, AccountId, Address, MessageMeta, Role};
 
 use crate::listing::ThreadKey;
 use crate::owner::{Owned, Preferences};
@@ -415,7 +415,7 @@ async fn settled(composer: &Composer) {
 async fn answering(
     core: &Rc<Core>,
     to: &ThreadKey,
-    id: &str,
+    id: Option<&str>,
     forward: bool,
 ) -> Result<Answering, FfiError> {
     let thread = CoreThread::new(Rc::clone(core));
@@ -423,12 +423,19 @@ async fn answering(
         .stored(to.account, to.thread_id.clone())
         .await
         .map_err(FfiError::failed)?;
-    let target = stored
-        .messages
-        .iter()
-        .find(|m| m.id == id)
-        .cloned()
-        .ok_or_else(|| FfiError::failed("the message is not in the conversation"))?;
+    // With no message named, the newest one that is not a draft, which is
+    // what the GTK window answers.
+    let target = match id {
+        Some(id) => stored.messages.iter().find(|m| m.id == id),
+        None => stored
+            .messages
+            .iter()
+            .rev()
+            .find(|m| !m.in_role(Role::Drafts)),
+    }
+    .cloned()
+    .ok_or_else(|| FfiError::failed("the message is not in the conversation"))?;
+    let id = target.id.as_str();
     let body = match stored.bodies.get(id) {
         Some(body) => Some(body.clone()),
         None => thread
@@ -520,22 +527,62 @@ impl PenguinMail {
         .await?
     }
 
+    /// A new message, signed, filled in from a `mailto:` link: its
+    /// recipients, subject and body, as the GTK window reads one. `uri`
+    /// is the link, with or without its `mailto:`. The account is chosen
+    /// as for [`PenguinMail::blank`].
+    pub async fn mailto(&self, account: Option<i64>, uri: String) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let rest = uri.strip_prefix("mailto:").unwrap_or(&uri);
+                let mailto = compose::parse_mailto(rest);
+                let draft = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| {
+                        let account = outgoing.account_for(AccountUse::NewMessages, account)?;
+                        let mut draft = outgoing.blank(account);
+                        draft.to = compose::parse_recipients(&mailto.to);
+                        draft.cc = compose::parse_recipients(&mailto.cc);
+                        draft.bcc = compose::parse_recipients(&mailto.bcc);
+                        draft.subject = mailto.subject;
+                        draft.markdown = mailto.body;
+                        Some(outgoing.signed(draft))
+                    },
+                )
+                .ok_or_else(|| FfiError::failed("no account sends mail"))?;
+                Ok(owned.composing.open(draft, None))
+            })
+        })
+        .await?
+    }
+
     /// A reply to, or a forward of, the message `message_id` of the
-    /// conversation `to`, signed: quoted and addressed as the GTK window
+    /// conversation `to`, or its newest message that is not a draft when
+    /// none is named, signed: quoted and addressed as the GTK window
     /// does, from the address it was written to.
     pub async fn respond(
         &self,
         kind: ReplyKindData,
         to: ThreadKey,
-        message_id: String,
+        message_id: Option<String>,
     ) -> Result<DraftData, FfiError> {
         self.run(move |owned| -> Answer<DraftData> {
             Box::pin(async move {
                 let kind = ReplyKind::from(kind);
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let answering =
-                    answering(&owned.core, &to, &message_id, kind == ReplyKind::Forward).await?;
+                let answering = answering(
+                    &owned.core,
+                    &to,
+                    message_id.as_deref(),
+                    kind == ReplyKind::Forward,
+                )
+                .await?;
                 let mut draft = with_outgoing(
                     &owned.core,
                     &*owned.settings,
@@ -554,7 +601,7 @@ impl PenguinMail {
                 let reply_to = ThreadKey {
                     account: to.account,
                     thread_id: to.thread_id,
-                    message_id: Some(message_id),
+                    message_id: Some(answering.target.id.clone()),
                 };
                 Ok(owned.composing.open(draft, Some(reply_to)))
             })

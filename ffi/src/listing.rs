@@ -22,6 +22,7 @@ use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_client::listing::core_lists::CoreLists;
 use mailrs_client::listing::feed::{Named, Refresh};
+use mailrs_client::listing::navigation::{Navigation, neighbour};
 use mailrs_client::listing::on_screen::{Redraw, Revealed};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
 use mailrs_client::press::aftermath::{Aftermath, Cause};
@@ -103,8 +104,11 @@ pub trait ListSink: Send + Sync {
     fn append(&self, rows: Vec<ThreadRow>, more: bool);
     /// Every row, as the list holds them now that some threads changed.
     fn replace(&self, rows: Vec<ThreadRow>);
-    /// These rows left the mailbox.
-    fn drop_rows(&self, gone: Vec<ThreadKey>);
+    /// These rows left the mailbox. `next` is the row to open when the one
+    /// the list was told is selected is among them, chosen as the GTK
+    /// window does: the one after, or the one before when the reader was
+    /// moving up and the setting follows their direction.
+    fn drop_rows(&self, gone: Vec<ThreadKey>, next: Option<ThreadKey>);
     /// A mailbox is on its way: the spinner in place of the rows.
     fn loading(&self);
     /// Listing failed, in words for the person.
@@ -190,6 +194,15 @@ impl ListHandle {
     pub fn reload(&self) {
         self.on_list(|list| list.ask(Asked::Reload));
     }
+
+    /// Says which row the reader has open, or none. `by_reader` is true
+    /// when the reader moved to it, which tells the list which way they
+    /// are going, and false when the window moved the selection itself.
+    /// The list uses the direction to choose the row to open when this
+    /// one leaves.
+    pub fn selected(&self, key: Option<ThreadKey>, by_reader: bool) {
+        self.on_list(move |list| list.shared.select(key, by_reader));
+    }
 }
 
 impl ListHandle {
@@ -250,6 +263,67 @@ struct Shared {
     accounts: RefCell<Vec<(Account, Vec<Label>)>>,
     /// The rows Swift holds, in the list's order.
     rows: RefCell<Vec<ThreadSummary>>,
+    /// The row the reader has open, as Swift last said.
+    selection: RefCell<Option<ThreadKey>>,
+    /// Which way the reader has been moving between rows.
+    navigation: RefCell<Navigation>,
+}
+
+fn key_of(row: &ThreadSummary) -> ThreadKey {
+    ThreadKey {
+        account: row.account_id,
+        thread_id: row.id.clone(),
+        message_id: row.message_id.clone(),
+    }
+}
+
+impl Shared {
+    fn select(&self, key: Option<ThreadKey>, by_reader: bool) {
+        let position = key.as_ref().and_then(|key| {
+            self.rows
+                .borrow()
+                .iter()
+                .position(|row| key_of(row) == *key)
+        });
+        // Advancing the selection is not a navigation gesture.
+        match by_reader {
+            true => self.navigation.borrow_mut().selected(position),
+            false => self.navigation.borrow_mut().position = position,
+        }
+        *self.selection.borrow_mut() = key;
+    }
+
+    /// The row to open once `gone` leave, when the open one is among them:
+    /// the one below, or the one above when the reader was moving up and
+    /// the setting says to follow their direction, and the other side at
+    /// the end of the list. The rule is the GTK list's.
+    fn next_after(&self, gone: &[ThreadKey]) -> Option<ThreadKey> {
+        let selected = self.selection.borrow().clone()?;
+        if !gone.contains(&selected) {
+            return None;
+        }
+        let keys: Vec<ThreadKey> = self.rows.borrow().iter().map(key_of).collect();
+        let hole = keys.iter().position(|key| *key == selected)?;
+        let remaining: Vec<&ThreadKey> = keys.iter().filter(|key| !gone.contains(key)).collect();
+        let at = keys[..hole]
+            .iter()
+            .filter(|key| !gone.contains(key))
+            .count();
+        let follow = self.settings.settings().follow_selection_direction;
+        let backwards = follow && self.navigation.borrow().backwards;
+        // The leaving rows count as one row in the list the rule reads.
+        let chosen = neighbour(remaining.len() + 1, at, at, backwards)?;
+        remaining
+            .get(if chosen < at { chosen } else { chosen - 1 })
+            .map(|key| (*key).clone())
+    }
+}
+
+impl OpenList {
+    /// Where to land when `gone` leave; see [`Shared::next_after`].
+    pub(crate) fn next_after(&self, gone: &[ThreadKey]) -> Option<ThreadKey> {
+        self.shared.next_after(gone)
+    }
 }
 
 impl OpenList {
@@ -261,6 +335,8 @@ impl OpenList {
             tasks: owned.tasks.spawner(),
             accounts: RefCell::default(),
             rows: RefCell::default(),
+            selection: RefCell::default(),
+            navigation: RefCell::default(),
         });
         let clock = OwnerClock {
             core: Rc::clone(&owned.core),
@@ -516,6 +592,8 @@ impl Pane for ListPane {
         // shows its More button on a narrower rule, but asks for the next
         // page on scrolling whenever there is one.
         let more = listing.more;
+        // A new mailbox starts without a direction, as the GTK list does.
+        *self.0.navigation.borrow_mut() = Navigation::default();
         *self.0.rows.borrow_mut() = listing.rows.clone();
         self.0
             .sink
@@ -552,11 +630,8 @@ impl Pane for ListPane {
     }
 
     fn drop_rows(&self, gone: &[Target]) {
-        self.0
-            .rows
-            .borrow_mut()
-            .retain(|row| !gone.contains(&Target::from_row(row)));
-        let gone = gone
+        // Chosen before the rows go, while the open one still has its place.
+        let leaving: Vec<ThreadKey> = gone
             .iter()
             .map(|target| ThreadKey {
                 account: target.account_id,
@@ -564,7 +639,12 @@ impl Pane for ListPane {
                 message_id: target.message_id.clone(),
             })
             .collect();
-        self.0.sink.drop_rows(gone);
+        let next = self.0.next_after(&leaving);
+        self.0
+            .rows
+            .borrow_mut()
+            .retain(|row| !gone.contains(&Target::from_row(row)));
+        self.0.sink.drop_rows(leaving, next);
     }
 
     fn preview_arrived(&self, _target: &Target, _text: &str) {

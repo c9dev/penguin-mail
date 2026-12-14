@@ -35,6 +35,7 @@ use on_screen::{OnScreen, Redraw, Revealed};
 
 pub mod core_lists;
 pub mod feed;
+pub mod navigation;
 pub mod on_screen;
 
 #[cfg(test)]

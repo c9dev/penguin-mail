@@ -449,7 +449,7 @@ fn trash_from_a_server_folder_drops_the_row_and_undo_brings_it_back() {
 struct Unseen;
 
 impl ThreadSink for Unseen {
-    fn whole(&self, _html: String, _base_url: String) {}
+    fn whole(&self, _html: String, _base_url: String, _images_allowed: bool) {}
     fn patch(&self, _articles: Vec<ArticlePatch>) {}
     fn attachments(&self, _items: Vec<AttachmentRow>) {}
     fn offer_images(&self, _offer: Option<ImageOffer>) {}
@@ -512,5 +512,40 @@ fn the_open_conversation_shows_its_flag_after_a_flag_and_its_undo() {
         flag_becomes(&mut running, &thread, Some(color), "the flag shows");
         undo(&mut running, outcome.undo.unwrap()).expect("the flag is undone");
         flag_becomes(&mut running, &thread, None, "the flag goes");
+    }
+}
+
+#[test]
+fn the_next_row_follows_the_readers_direction_when_the_setting_says_so() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        for follow in [true, false] {
+            let mut running = Running::open(mode);
+            change_settings(&mut running, |s| s.follow_selection_direction = follow);
+            running.mail.forward_accounts_changed();
+            let shown = opened(&mut running, unified(StandardBox::Inbox));
+            assert!(shown.rows.len() > 4, "{mode:?}: the inbox has rows");
+            let keys: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
+            // The reader went up from the fourth row to the third.
+            shown.list.selected(Some(keys[3].clone()), true);
+            shown.list.selected(Some(keys[2].clone()), true);
+            let outcome = act(
+                &mut running,
+                MailCommand::Archive,
+                vec![keys[2].clone()],
+                unified(StandardBox::Inbox),
+            );
+            assert!(outcome.move_on, "{mode:?}");
+            let want = if follow { &keys[1] } else { &keys[3] };
+            assert_eq!(
+                outcome.next.as_ref(),
+                Some(want),
+                "{mode:?} follow={follow}"
+            );
+            let dropped = shown.next(&mut running, "the archived row to go");
+            if let common::list::Heard::DropRows { next, .. } = dropped {
+                assert_eq!(next.as_ref(), Some(want), "{mode:?}: the list says so too");
+            }
+        }
     }
 }

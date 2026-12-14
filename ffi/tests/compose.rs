@@ -188,7 +188,7 @@ fn reply_quotes_the_original_and_addresses_its_sender() {
                 mail.respond(
                     ReplyKindData::Reply,
                     key(&original, account),
-                    original.id.clone(),
+                    Some(original.id.clone()),
                 ),
             )
             .expect("the reply opens");
@@ -239,7 +239,7 @@ fn reply_all_leaves_me_out() {
                 mail.respond(
                     ReplyKindData::ReplyAll,
                     key(&original, account),
-                    original.id.clone(),
+                    Some(original.id.clone()),
                 ),
             )
             .expect("the reply opens");
@@ -666,6 +666,73 @@ fn a_closed_composer_is_refused() {
         assert!(
             matches!(sent, Err(FfiError::Failed { .. })),
             "{mode:?}: {sent:?}"
+        );
+    }
+}
+
+#[test]
+fn a_reply_that_names_no_message_answers_the_newest_of_the_thread() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        let mine = mine(&mut running, &email);
+        let original = written_to_me_and_others(&mut running, account, mine);
+        let thread = original.thread_id.clone();
+        let newest = on_owner(&mut running, move |core| {
+            Box::pin(async move {
+                core.read(move |c| {
+                    Ok(
+                        mailrs_store::messages::thread_messages(c, account, &thread)?
+                            .into_iter()
+                            .rev()
+                            .find(|m| !m.in_role(mailrs_domain::Role::Drafts))
+                            .map(|m| m.id),
+                    )
+                })
+                .await
+                .unwrap()
+                .expect("the thread has a message")
+            })
+        });
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.respond(ReplyKindData::Reply, key(&original, account), None),
+            )
+            .expect("the reply opens");
+        assert_eq!(
+            draft.reply_to.and_then(|key| key.message_id),
+            Some(newest),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn a_mailto_link_fills_in_a_new_message() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.mailto(
+                    None,
+                    "mailto:ann@example.org?cc=bo@example.org&subject=Hi%20there&body=Line%20one"
+                        .into(),
+                ),
+            )
+            .expect("the message opens");
+        assert_eq!(emails(&draft.to), ["ann@example.org"], "{mode:?}");
+        assert_eq!(emails(&draft.cc), ["bo@example.org"], "{mode:?}");
+        assert_eq!(draft.subject, "Hi there", "{mode:?}");
+        assert!(
+            plain(&draft.html).contains("Line one"),
+            "{mode:?}: {}",
+            draft.html
         );
     }
 }

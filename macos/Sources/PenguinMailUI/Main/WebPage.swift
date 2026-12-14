@@ -11,8 +11,12 @@ struct WebPage: NSViewRepresentable {
     let patch: PatchState?
     /// The picture the page asks for at a `mailrs-cid:` address.
     let picture: @MainActor (String) async throws -> InlinePicture
-    /// A link to the web or a mail address, for the system to open.
+    /// A link to the web, for the system to open.
     let openLink: @MainActor (URL) -> Void
+    /// A `mailto:` link, for a new message.
+    let mailto: @MainActor (URL) -> Void
+    /// A message header the person clicked, by message id.
+    let toggle: @MainActor (String) -> Void
     /// The id of an attachment the person clicked.
     let saveAttachment: @MainActor (String) -> Void
     /// The page could not take a patch: send it whole.
@@ -48,6 +52,8 @@ struct WebPage: NSViewRepresentable {
         let coordinator = context.coordinator
         coordinator.pictures.fetch = picture
         coordinator.openLink = openLink
+        coordinator.mailto = mailto
+        coordinator.toggle = toggle
         coordinator.saveAttachment = saveAttachment
         coordinator.needsWhole = needsWhole
         coordinator.show(page)
@@ -61,6 +67,8 @@ struct WebPage: NSViewRepresentable {
         let pictures = PictureHandler()
         weak var view: WKWebView?
         var openLink: @MainActor (URL) -> Void = { _ in }
+        var mailto: @MainActor (URL) -> Void = { _ in }
+        var toggle: @MainActor (String) -> Void = { _ in }
         var saveAttachment: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
 
@@ -135,19 +143,29 @@ struct WebPage: NSViewRepresentable {
             let url = action.request.url
             let inFrame = action.targetFrame != nil
             if inFrame, url?.absoluteString == "about:blank" { return .allow }
-            if let url { follow(url) }
+            // Only a click by the reader on a link of the page itself acts.
+            // Anything else the page or a message does to navigate is
+            // refused without a word.
+            guard action.navigationType == .linkActivated,
+                action.targetFrame?.isMainFrame ?? true,
+                let url
+            else { return .cancel }
+            follow(url)
             return .cancel
         }
 
         private func follow(_ url: URL) {
             switch url.scheme {
-            case "http", "https", "mailto":
+            case "http", "https":
                 openLink(url)
+            case "mailto":
+                mailto(url)
             case "mailrs":
-                // `mailrs:attachment/{message id}/{index}`; the core's own
-                // id for the file is the part after the scheme.
                 let text = url.absoluteString
-                if let id = text.stripping("mailrs:attachment/") {
+                if let id = text.stripping("mailrs:toggle/") {
+                    toggle(id.removingPercentEncoding ?? id)
+                } else if let id = text.stripping("mailrs:attachment/") {
+                    // `{message id}/{index}`, the core's own id for the file.
                     saveAttachment(id.removingPercentEncoding ?? id)
                 }
             default:

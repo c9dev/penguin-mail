@@ -148,8 +148,10 @@ pub trait ThreadSink: Send + Sync {
     /// (`mailrs:save/{id}`, `mailrs:preview/{id}`, the toggles) are
     /// handled by the app, and the `mailrs-cid:` scheme is answered
     /// through [`ThreadHandle::inline_picture`]. The page's policy blocks
-    /// everything else it does not allow itself.
-    fn whole(&self, html: String, base_url: String);
+    /// everything else it does not allow itself. `images_allowed` says
+    /// the person or the settings let remote pictures in for this page;
+    /// the web view blocks remote loads unless it is set.
+    fn whole(&self, html: String, base_url: String, images_allowed: bool);
     /// Put each article in place of the one with its message id, on the
     /// latest whole page once it is parsed. A page that cannot take them
     /// asks for the whole page again with [`ThreadHandle::redraw`].
@@ -273,6 +275,13 @@ impl ThreadHandle {
     /// Shows nothing, and drops a thread on its way to the screen.
     pub fn clear(&self) {
         self.on_thread(|open| open.view.leave());
+    }
+
+    /// Opens the message `message_id` names when it is closed and closes
+    /// it when open, as a click on its header does, and sends the page's
+    /// article for it as a patch.
+    pub fn toggle(&self, message_id: String) {
+        self.on_thread(move |open| open.view.toggle(&message_id));
     }
 
     /// Sends the whole page again, for a page that could not take a
@@ -680,6 +689,21 @@ impl View {
         self.render();
     }
 
+    /// Opens or closes a message. The GTK page flips the message in
+    /// place with a script; Swift gets its article again instead.
+    fn toggle(&self, message_id: &str) {
+        if self.change(|open| open.toggle(message_id)).is_none() {
+            return;
+        }
+        match self.find(|open| open.current_article(message_id)) {
+            Some(article) => self.sink.patch(vec![ArticlePatch {
+                message_id: article.message_id,
+                html: article.html.to_string(),
+            }]),
+            None => self.render(),
+        }
+    }
+
     fn redraw(&self) {
         self.change(OpenThread::page_lost);
         self.render();
@@ -696,11 +720,11 @@ impl View {
             let page = open.page(&self.theme);
             let offer = (!open.images_allowed && open.has_remote_images())
                 .then(|| ImageOffer::from(open.images_asked()));
-            (page, offer, attachments(open))
+            (page, offer, attachments(open), open.images_allowed)
         };
-        let (page, offer, listed) = drawn;
+        let (page, offer, listed, allowed) = drawn;
         match page {
-            Page::Whole(document) => self.sink.whole(document.html(""), BASE_URL.into()),
+            Page::Whole(document) => self.sink.whole(document.html(""), BASE_URL.into(), allowed),
             Page::Patch(patch) if patch.is_empty() => {}
             Page::Patch(patch) => self.sink.patch(
                 patch

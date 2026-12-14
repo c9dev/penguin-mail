@@ -77,6 +77,15 @@ private struct ThreadRowView: View {
             }
         }
         .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(spoken)
+    }
+
+    /// What VoiceOver reads: the unread dot is only a picture.
+    private var spoken: String {
+        fill(
+            row.unread ? tr("Unread, {sender}, {subject}, {snippet}") : tr("{sender}, {subject}, {snippet}"),
+            ["sender": row.from, "subject": row.subject, "snippet": row.snippet])
     }
 
     private var date: Date {

@@ -19,7 +19,11 @@ use mailrs_ffi::{
 /// One call the sink heard.
 #[derive(Debug, Clone)]
 enum Seen {
-    Whole { html: String, base_url: String },
+    Whole {
+        html: String,
+        base_url: String,
+        images_allowed: bool,
+    },
     Patch(Vec<ArticlePatch>),
     Attachments(Vec<AttachmentRow>),
     OfferImages(Option<ImageOffer>),
@@ -30,8 +34,12 @@ enum Seen {
 struct Recorder(async_channel::Sender<Seen>);
 
 impl ThreadSink for Recorder {
-    fn whole(&self, html: String, base_url: String) {
-        let _ = self.0.try_send(Seen::Whole { html, base_url });
+    fn whole(&self, html: String, base_url: String, images_allowed: bool) {
+        let _ = self.0.try_send(Seen::Whole {
+            html,
+            base_url,
+            images_allowed,
+        });
     }
     fn patch(&self, articles: Vec<ArticlePatch>) {
         let _ = self.0.try_send(Seen::Patch(articles));
@@ -327,12 +335,22 @@ fn remote_images_stay_blocked_until_asked() {
             open.wholes().iter().all(|html| !loads_remote(html)),
             "{mode:?}: blocked before anyone asked"
         );
+        assert!(
+            open.log.iter().all(|s| !matches!(
+                s,
+                Seen::Whole {
+                    images_allowed: true,
+                    ..
+                }
+            )),
+            "{mode:?}: the page says pictures are blocked"
+        );
         let before = open.log.len();
         open.thread.load_images(offer);
         open.until(&mut running, "the page with pictures", |o| {
-            o.log[before..]
-                .iter()
-                .any(|s| matches!(s, Seen::Whole { html, .. } if loads_remote(html)))
+            o.log[before..].iter().any(|s| {
+                matches!(s, Seen::Whole { html, images_allowed: true, .. } if loads_remote(html))
+            })
         });
         open.until(&mut running, "the offer to go", |o| {
             o.log[before..]
@@ -349,6 +367,16 @@ fn remote_images_stay_blocked_until_asked() {
         assert!(
             loads_remote(again.wholes()[0]),
             "{mode:?}: the setting says always"
+        );
+        assert!(
+            again.log.iter().any(|s| matches!(
+                s,
+                Seen::Whole {
+                    images_allowed: true,
+                    ..
+                }
+            )),
+            "{mode:?}: and tells the web view so"
         );
         assert!(
             !again
@@ -678,5 +706,64 @@ fn a_picture_the_body_names_is_served_only_while_its_thread_is_shown() {
                 .is_err(),
             "{mode:?}: the lake has left"
         );
+    }
+}
+
+/// Whether the latest article the sink was handed for `id` is open: the
+/// whole page's, or a patch's after it.
+fn article_open(open: &Shown, id: &str) -> Option<bool> {
+    let mark = format!("id=\"m-{id}\"");
+    let class_of = |html: &str| {
+        let at = html.find(&mark)?;
+        let start = html[..at].rfind("class=\"")?;
+        let class = &html[start..at];
+        Some(
+            class
+                .split_whitespace()
+                .any(|c| c.trim_matches('"') == "expanded"),
+        )
+    };
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Whole { html, .. } => class_of(html),
+        Seen::Patch(articles) => articles
+            .iter()
+            .find(|a| a.message_id == id)
+            .and_then(|a| class_of(&a.html)),
+        _ => None,
+    })
+}
+
+#[test]
+fn toggling_a_message_opens_or_closes_it_with_a_patch() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let roadmap = demo_thread(&mut running, "Q4 roadmap review");
+        let mut open = Shown::open(&running);
+        open.thread.show(roadmap.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        open.settle(&mut running, 2);
+        let first = roadmap.messages[0].clone();
+        let was = article_open(&open, &first).expect("the first message is on the page");
+        let before = open.log.len();
+        open.thread.toggle(first.clone());
+        open.until(&mut running, "the toggled article", |o| {
+            o.log[before..]
+                .iter()
+                .any(|s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first)))
+        });
+        assert_eq!(
+            article_open(&open, &first),
+            Some(!was),
+            "{mode:?}: the message flipped"
+        );
+        let before = open.log.len();
+        open.thread.toggle(first.clone());
+        open.until(&mut running, "the article again", |o| {
+            o.log[before..]
+                .iter()
+                .any(|s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first)))
+        });
+        assert_eq!(article_open(&open, &first), Some(was), "{mode:?}: and back");
     }
 }

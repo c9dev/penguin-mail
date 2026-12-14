@@ -27,9 +27,11 @@ struct ConversationView: View {
                         patch: model.patch,
                         picture: { try await model.inlinePicture(at: $0) },
                         openLink: { openURL($0) },
+                        mailto: { link in Task { await model.mailto(link.absoluteString) } },
+                        toggle: { model.toggle(message: $0) },
                         saveAttachment: { id in
                             if let item = model.attachments.first(where: { $0.id == id }) {
-                                Task { await model.saveAttachment(item) }
+                                Task { await model.save(item) }
                             }
                         },
                         needsWhole: { model.redraw() })
@@ -67,7 +69,7 @@ private struct Files: View {
             HStack {
                 ForEach(model.attachments, id: \.id) { item in
                     Button {
-                        Task { await model.saveAttachment(item) }
+                        Task { await model.save(item) }
                     } label: {
                         Label(item.filename, systemImage: "paperclip")
                     }

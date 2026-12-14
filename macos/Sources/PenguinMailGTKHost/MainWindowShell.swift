@@ -39,6 +39,7 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         let model = MainModel(mail: mail)
         model.compose = compose
         let shell = MainWindowShell(model: model)
+        model.chooseFile = { [weak shell] name in await shell?.chooseFile(named: name) }
         open = shell
         shell.window.makeKeyAndOrderFront(nil)
     }
@@ -49,6 +50,21 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         NSApp.activate()
         open.window.makeKeyAndOrderFront(nil)
         return true
+    }
+
+    /// The save panel, as a sheet on the window, opening where downloads go.
+    private func chooseFile(named name: String) async -> URL? {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        panel.title = tr("Save As…")
+        let answer = await panel.beginSheetModal(for: window)
+        return answer == .OK ? panel.url : nil
+    }
+
+    /// Hands an engine event to the open window, if there is one.
+    static func engineChanged(_ event: EngineEvent) {
+        open?.model.engineChanged(event)
     }
 
     func windowWillClose(_ notification: Notification) {

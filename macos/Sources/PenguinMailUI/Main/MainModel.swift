@@ -16,8 +16,8 @@ public struct PageState: Equatable, Sendable {
     public var id: Int
     public var html: String
     public var baseURL: String
-    /// Whether remote loads stay blocked: the page says in its own policy
-    /// when the person has let pictures in.
+    /// Whether remote loads stay blocked: until the core says the person,
+    /// or the settings, let pictures in.
     public var blockRemote: Bool
 }
 
@@ -54,8 +54,6 @@ public final class MainModel {
     public private(set) var toast: String?
     /// The token that takes back the last action, while it can be.
     public private(set) var undoToken: UInt64?
-    /// The message a reply answers: the newest of the conversation shown.
-    public private(set) var newestMessage: String?
 
     /// Where a draft goes once Rust has made one. The host sets it to open
     /// the composer window.
@@ -78,9 +76,6 @@ public final class MainModel {
     private var session: ThreadSession?
     private var listTask: Task<Void, Never>?
     private var serial = 0
-    /// The thread an action is moving on from, so the row leaving the list
-    /// does not also decide where the selection goes.
-    private var moving: ThreadKey?
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -185,14 +180,13 @@ public final class MainModel {
             hasMore = more
         case .replace(let new):
             rows = new
-        case .dropRows(let gone):
+        case .dropRows(let gone, let next):
             let keys = Set(gone)
-            let next = selection.flatMap { chosen in
-                keys.contains(chosen) && moving != chosen ? neighbor(of: chosen, leaving: keys) : nil
-            }
             rows.removeAll { keys.contains($0.key) }
-            if let chosen = selection, keys.contains(chosen), moving != chosen {
-                if let next { select(thread: next) } else { deselect() }
+            // The core chose where to land, from the reader's direction and
+            // the settings.
+            if let chosen = selection, keys.contains(chosen) {
+                if let next { select(thread: next, byReader: false) } else { deselect() }
             }
         case .loading:
             listState = .loading
@@ -201,20 +195,14 @@ public final class MainModel {
         }
     }
 
-    /// The row to land on when `key` leaves: the one below it, else the
-    /// one above, skipping others that are leaving too.
-    private func neighbor(of key: ThreadKey, leaving: Set<ThreadKey> = []) -> ThreadKey? {
-        guard let at = rows.firstIndex(where: { $0.key == key }) else { return nil }
-        let after = rows[(at + 1)...].first { !leaving.contains($0.key) }
-        let before = rows[..<at].last { !leaving.contains($0.key) }
-        return (after ?? before)?.key
-    }
-
     // MARK: The open conversation
 
-    public func select(thread key: ThreadKey?) {
+    /// Opens a conversation. `byReader` is false when the window moves the
+    /// selection itself, which says nothing of the way the reader is going.
+    public func select(thread key: ThreadKey?, byReader: Bool = true) {
         guard let key else { return deselect() }
         guard key != selection else { return }
+        list?.selected(key: key, byReader: byReader)
         show(key)
     }
 
@@ -225,7 +213,6 @@ public final class MainModel {
         patch = nil
         attachments = []
         imageOffer = nil
-        newestMessage = key.messageId
         session?.end()
         let (events, sink) = ThreadBridge.make()
         serial += 1
@@ -251,20 +238,17 @@ public final class MainModel {
         patch = nil
         attachments = []
         imageOffer = nil
-        newestMessage = nil
+        list?.selected(key: nil, byReader: false)
         session?.end()
         session = nil
     }
 
     private func apply(_ event: ThreadEvent) {
         switch event {
-        case .whole(let html, let base):
+        case .whole(let html, let base, let imagesAllowed):
             serial += 1
-            page = PageState(
-                id: serial, html: html, baseURL: base,
-                blockRemote: !html.contains(Reading.remoteAllowed))
+            page = PageState(id: serial, html: html, baseURL: base, blockRemote: !imagesAllowed)
             patch = nil
-            newestMessage = Reading.newestMessage(in: html) ?? newestMessage
         case .patch(let articles):
             serial += 1
             patch = PatchState(id: serial, articles: articles)
@@ -325,33 +309,42 @@ public final class MainModel {
         imageAnswer = nil
     }
 
-    /// Writes an attachment to the Downloads folder, under a name no file
-    /// there has.
-    public func saveAttachment(_ item: AttachmentRow) async {
-        let manager = FileManager.default
-        guard let folder = manager.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
-        let name = URL(fileURLWithPath: item.filename).lastPathComponent
-        let base = URL(fileURLWithPath: name.isEmpty ? "attachment" : name)
-        var target = folder.appendingPathComponent(base.lastPathComponent)
-        var copy = 1
-        while manager.fileExists(atPath: target.path) {
-            copy += 1
-            let stem = base.deletingPathExtension().lastPathComponent
-            let tail = base.pathExtension.isEmpty ? "" : "." + base.pathExtension
-            target = folder.appendingPathComponent("\(stem) \(copy)\(tail)")
-        }
-        await saveAttachment(item.id, to: target)
+    /// Asks the person where to put a file, given its name, and answers
+    /// the place they chose, or nil if they backed out. The host shows the
+    /// panel; a view cannot name it.
+    public var chooseFile: (String) async -> URL? = { _ in nil }
+
+    /// Asks where to save an attachment, then saves it there.
+    public func save(_ item: AttachmentRow) async {
+        guard let url = await chooseFile(item.filename) else { return }
+        await saveAttachment(item, to: url)
     }
 
-    /// Writes an attachment to `url`.
-    public func saveAttachment(_ id: String, to url: URL) async {
+    /// Writes an attachment to `url`, which the person chose, and marks
+    /// the file as one that came by mail, so the system checks it before
+    /// the first time it opens.
+    public func saveAttachment(_ item: AttachmentRow, to url: URL) async {
         guard let handle = session?.handle else { return }
+        let name = item.filename
         do {
-            try await handle.saveAttachment(id: id, to: url.path)
-            toast = fill(tr("Saved to {folder}"), ["folder": url.deletingLastPathComponent().lastPathComponent])
+            try await handle.saveAttachment(id: item.id, to: url.path)
+            Self.quarantine(url)
+            toast = fill(tr("Saved {file}"), ["file": name])
         } catch {
-            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+            let reason = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+            toast = fill(tr("Could not save {file}: {reason}"), ["file": name, "reason": reason])
         }
+    }
+
+    /// Marks `url` as an attachment from email, as Mail does.
+    nonisolated static func quarantine(_ url: URL) {
+        var values = URLResourceValues()
+        values.quarantineProperties = [
+            "LSQuarantineType": "LSQuarantineTypeEmailAttachment",
+            "LSQuarantineAgentName": "Penguin Mail",
+        ]
+        var file = url
+        try? file.setResourceValues(values)
     }
 
     // MARK: Actions
@@ -360,19 +353,14 @@ public final class MainModel {
     /// says the mail left the mailbox.
     public func perform(_ command: MailCommand) async {
         guard let key = selection, let from = mailbox else { return }
-        let next = neighbor(of: key)
-        moving = key
-        defer { if moving == key { moving = nil } }
         do {
             let outcome = try await mail.act(command: command, threads: [key], from: from)
             if let text = outcome.toast { toast = text }
             undoToken = outcome.undo
+            // Rust says where to land. The reader may have moved on while it
+            // worked, and then there is nothing to step past.
             if outcome.moveOn, selection == key {
-                if let next, rows.contains(where: { $0.key == next }) {
-                    select(thread: next)
-                } else {
-                    deselect()
-                }
+                if let next = outcome.next { select(thread: next, byReader: false) } else { deselect() }
             }
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
@@ -395,12 +383,27 @@ public final class MainModel {
     }
 
     public func respond(_ kind: ReplyKindData) async {
-        guard let key = selection, let message = newestMessage else { return }
+        guard let key = selection else { return }
         do {
-            compose(try await mail.respond(kind: kind, to: key, messageId: message))
+            // The core answers the newest message unless the row names one.
+            compose(try await mail.respond(kind: kind, to: key, messageId: key.messageId))
         } catch {
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }
+    }
+
+    /// A `mailto:` link in a message: a new message filled in from it.
+    public func mailto(_ uri: String) async {
+        do {
+            compose(try await mail.mailto(account: selection?.account, uri: uri))
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    /// Opens or closes a message of the conversation, as its header does.
+    public func toggle(message id: String) {
+        session?.handle.toggle(messageId: id)
     }
 
     public func newMessage() async {
@@ -462,29 +465,6 @@ final class ThreadSession {
     }
 }
 
-/// Reads what the page itself says.
-enum Reading {
-    /// The policy the page carries once pictures are let in.
-    static let remoteAllowed = "img-src data: mailrs-cid: https: http:"
-
-    /// The id of the last message on the page: each one is an
-    /// `<article class="message ..." id="m-{id}">` of the app's own making.
-    static func newestMessage(in html: String) -> String? {
-        let pattern = #"<article class="message[^"]*" id="m-([^"]*)">"#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-            let last = regex.matches(in: html, range: NSRange(html.startIndex..., in: html)).last,
-            let range = Range(last.range(at: 1), in: html)
-        else { return nil }
-        return String(html[range])
-            .replacingOccurrences(of: "&quot;", with: "\"")
-            .replacingOccurrences(of: "&#x27;", with: "'")
-            .replacingOccurrences(of: "&#39;", with: "'")
-            .replacingOccurrences(of: "&lt;", with: "<")
-            .replacingOccurrences(of: "&gt;", with: ">")
-            .replacingOccurrences(of: "&amp;", with: "&")
-    }
-}
-
 /// Fills `{name}` placeholders in a translated sentence.
 func fill(_ text: String, _ values: [String: String]) -> String {
     PenguinMailFFI.fill(text: text, pairs: values.map { Pair(name: $0.key, value: $0.value) })
@@ -497,7 +477,7 @@ enum ListEvent: Sendable {
     case setRows([ThreadRow], title: String, more: Bool)
     case append([ThreadRow], more: Bool)
     case replace([ThreadRow])
-    case dropRows([ThreadKey])
+    case dropRows([ThreadKey], next: ThreadKey?)
     case loading
     case failed(String)
 }
@@ -521,14 +501,14 @@ final class ListBridge: ListSink {
     }
     func append(rows: [ThreadRow], more: Bool) { events.yield(.append(rows, more: more)) }
     func replace(rows: [ThreadRow]) { events.yield(.replace(rows)) }
-    func dropRows(gone: [ThreadKey]) { events.yield(.dropRows(gone)) }
+    func dropRows(gone: [ThreadKey], next: ThreadKey?) { events.yield(.dropRows(gone, next: next)) }
     func loading() { events.yield(.loading) }
     func failed(reason: String) { events.yield(.failed(reason)) }
 }
 
 /// What the conversation sink heard.
 enum ThreadEvent: Sendable {
-    case whole(html: String, base: String)
+    case whole(html: String, base: String, imagesAllowed: Bool)
     case patch([ArticlePatch])
     case attachments([AttachmentRow])
     case offerImages(ImageOffer?)
@@ -550,7 +530,9 @@ final class ThreadBridge: ThreadSink {
         return (stream, ThreadBridge(continuation))
     }
 
-    func whole(html: String, baseUrl: String) { events.yield(.whole(html: html, base: baseUrl)) }
+    func whole(html: String, baseUrl: String, imagesAllowed: Bool) {
+        events.yield(.whole(html: html, base: baseUrl, imagesAllowed: imagesAllowed))
+    }
     func patch(articles: [ArticlePatch]) { events.yield(.patch(articles)) }
     func attachments(items: [AttachmentRow]) { events.yield(.attachments(items)) }
     func offerImages(offer: ImageOffer?) { events.yield(.offerImages(offer)) }

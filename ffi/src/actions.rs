@@ -77,6 +77,10 @@ pub struct ActOutcome {
     /// The mail has left the mailbox it was picked from: step past the
     /// conversation shown, before its row leaves the list.
     pub move_on: bool,
+    /// With `move_on`, the row to open in its place, which the list
+    /// chooses as the GTK window's does from the reader's direction and
+    /// the setting. None when no row is left.
+    pub next: Option<ThreadKey>,
 }
 
 #[uniffi::export]
@@ -128,6 +132,7 @@ async fn act(
     let read = accounts::read(&owned.core, &settings)
         .await
         .map_err(FfiError::failed)?;
+    let named = threads.clone();
     let rows = stored(&owned.core, threads).await?;
     let mailbox = from.mailbox(&read.mail);
     let reach = Reach::new(&rows, None, mailbox.clone());
@@ -164,6 +169,7 @@ async fn act(
         owned,
         listener,
         mailbox,
+        threads: named,
         threaded: settings.threading,
         outcome: RefCell::default(),
     };
@@ -224,6 +230,8 @@ struct Acting {
     listener: Arc<dyn EngineListener>,
     /// The mailbox the mail was picked from.
     mailbox: Mailbox,
+    /// The conversations the press acts on, as Swift named them.
+    threads: Vec<ThreadKey>,
     threaded: bool,
     outcome: RefCell<ActOutcome>,
 }
@@ -240,7 +248,14 @@ impl PressEffects for Acting {
     }
 
     fn move_on(&self) {
-        self.outcome.borrow_mut().move_on = true;
+        let next = self
+            .owned
+            .open_lists()
+            .iter()
+            .find_map(|list| list.next_after(&self.threads));
+        let mut outcome = self.outcome.borrow_mut();
+        outcome.move_on = true;
+        outcome.next = next;
     }
 
     fn confirm(&self, _question: Question) -> Answer<'_, bool> {
