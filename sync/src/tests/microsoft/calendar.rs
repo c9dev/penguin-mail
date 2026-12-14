@@ -962,7 +962,7 @@ async fn the_window_moves_on_once_a_month_has_passed() {
     let h = outlook().await;
     let calendar = h.sync.services().calendar.clone().unwrap();
     let old_end = crate::now_millis() + 700 * 86_400_000 - 40 * 86_400_000;
-    let token = serde_json::json!({ "end": old_end, "link": "fake:delta:cal-1:0", "series": [], "shape": 1 }).to_string();
+    let token = serde_json::json!({ "end": old_end, "link": "fake:delta:cal-1:0", "series": [], "shape": 2 }).to_string();
     let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
     assert!(matches!(answer, Err(BackendError::StateLost)));
 }
@@ -1561,6 +1561,19 @@ async fn a_token_of_the_old_shape_reads_the_calendar_whole() {
     let end = crate::now_millis() + 730 * 86_400_000;
     let token =
         serde_json::json!({ "end": end, "link": "fake:delta:cal-1:0", "series": [] }).to_string();
+    let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
+    assert!(matches!(answer, Err(BackendError::StateLost)), "{answer:?}");
+}
+
+/// A token of shape 1 predates the organizer's shared copy rule, so the
+/// calendar is read whole once to drop the answers it offered.
+#[tokio::test]
+async fn a_token_of_shape_one_reads_the_calendar_whole() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let end = crate::now_millis() + 730 * 86_400_000;
+    let token = serde_json::json!({ "end": end, "link": "fake:delta:cal-1:0", "series": [], "shape": 1 })
+        .to_string();
     let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
     assert!(matches!(answer, Err(BackendError::StateLost)), "{answer:?}");
 }

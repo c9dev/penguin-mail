@@ -47,11 +47,12 @@ const MONTH: i64 = 30 * DAY;
 /// Most series a token remembers, so a calendar of thousands of them
 /// cannot grow it without bound.
 const MOST_SERIES: usize = 500;
-/// The shape of the sync token this build writes. Builds before 1 stored
-/// exceptions without the start they replace; a token of an older shape
-/// answers `StateLost`, so the copy reads the calendar whole once and
-/// rewrites each exception.
-const TOKEN_SHAPE: u32 = 1;
+/// The shape of the sync token this build writes. A token of an older
+/// shape answers `StateLost`, so the copy reads the calendar whole once
+/// and rewrites each stored event. Shape 1 stored exceptions with the
+/// start they replace; shape 2 stopped marking the account as a guest on
+/// an organizer's own shared copy.
+const TOKEN_SHAPE: u32 = 2;
 
 /// Where a read of the calendar stands, kept in the sync token and the
 /// page token. Nothing outside this file reads either.
