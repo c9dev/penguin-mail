@@ -865,6 +865,56 @@ async fn answering_an_event_on_the_calendar_answers_the_event() {
     );
 }
 
+/// One meeting as three copies: the account's own invitation, a meeting
+/// the account organizes, and the organizer's copy of someone else's
+/// meeting read through a calendar they share with the account. Graph
+/// refuses an answer to the last ("you're the meeting organizer"), so
+/// only it leaves the account out of its guests and offers no answer.
+#[tokio::test]
+async fn the_organizers_shared_copy_of_a_meeting_offers_the_account_no_answer() {
+    let h = outlook().await;
+    let person = |address: &str| EmailAddress {
+        name: None,
+        address: Some(address.into()),
+    };
+    let meeting = |id: &str, organizer: &str, is_organizer: bool| GraphEvent {
+        id: id.into(),
+        ical_uid: Some(format!("{id}@outlook")),
+        subject: Some("Sea day".into()),
+        start: Some(at("2026-10-05T09:00:00.0000000")),
+        end: Some(at("2026-10-05T10:00:00.0000000")),
+        is_organizer,
+        organizer: Some(mailrs_graph::Recipient {
+            email_address: person(organizer),
+        }),
+        attendees: vec![Attendee {
+            email_address: person("me@outlook.com"),
+            status: None,
+            kind: Some("required".into()),
+        }],
+        ..GraphEvent::default()
+    };
+    h.fake.put_event("cal-1", meeting("invited", "anja@outlook.com", false));
+    h.fake.put_event("cal-1", meeting("mine", "me@outlook.com", true));
+    h.fake.put_event("cal-1", meeting("shared", "anja@outlook.com", true));
+    let page = read_all(&h).await;
+    let me_of = |id: &str| {
+        page.events
+            .iter()
+            .find(|e| e.id == id)
+            .unwrap()
+            .guests
+            .iter()
+            .any(|g| g.me)
+    };
+    assert!(me_of("invited"), "the account answers its own invitation");
+    assert!(me_of("mine"), "the account is still a guest of its own meeting");
+    assert!(
+        !me_of("shared"),
+        "the organizer's shared copy takes no answer from the account"
+    );
+}
+
 #[tokio::test]
 async fn an_organization_that_blocks_the_calendar_turns_it_off() {
     let h = outlook().await;
@@ -912,7 +962,7 @@ async fn the_window_moves_on_once_a_month_has_passed() {
     let h = outlook().await;
     let calendar = h.sync.services().calendar.clone().unwrap();
     let old_end = crate::now_millis() + 700 * 86_400_000 - 40 * 86_400_000;
-    let token = serde_json::json!({ "end": old_end, "link": "fake:delta:cal-1:0", "series": [], "shape": 1 }).to_string();
+    let token = serde_json::json!({ "end": old_end, "link": "fake:delta:cal-1:0", "series": [], "shape": 2 }).to_string();
     let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
     assert!(matches!(answer, Err(BackendError::StateLost)));
 }
@@ -1511,6 +1561,19 @@ async fn a_token_of_the_old_shape_reads_the_calendar_whole() {
     let end = crate::now_millis() + 730 * 86_400_000;
     let token =
         serde_json::json!({ "end": end, "link": "fake:delta:cal-1:0", "series": [] }).to_string();
+    let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
+    assert!(matches!(answer, Err(BackendError::StateLost)), "{answer:?}");
+}
+
+/// A token of shape 1 predates the organizer's shared copy rule, so the
+/// calendar is read whole once to drop the answers it offered.
+#[tokio::test]
+async fn a_token_of_shape_one_reads_the_calendar_whole() {
+    let h = outlook().await;
+    let calendar = h.sync.services().calendar.clone().unwrap();
+    let end = crate::now_millis() + 730 * 86_400_000;
+    let token = serde_json::json!({ "end": end, "link": "fake:delta:cal-1:0", "series": [], "shape": 1 })
+        .to_string();
     let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
     assert!(matches!(answer, Err(BackendError::StateLost)), "{answer:?}");
 }
