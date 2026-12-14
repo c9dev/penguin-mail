@@ -2548,7 +2548,7 @@ dependencies = [
  "webview2-com",
  "webview2-com-sys",
  "windows 0.101.0",
- "windows-core 0.62.2",
+ "windows-core 0.101.0",
  "wiremock",
  "zbus 6.6.0",
 ]
