@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::time::Duration;
 
 use futures::StreamExt;
+use mailrs_domain::mailbox::keyword::SEEN;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Applied, ChangeEvent, Location, MailSet, Memberships, Role, Target};
 use mailrs_store::messages::Change;
@@ -472,7 +473,13 @@ impl AccountSync {
         ops: &[MailOp],
     ) -> Vec<&'static str> {
         let fallback = self.mail.capabilities().keywords.to_vec();
-        if !self.renames() || !ops.iter().any(|op| matches!(op, MailOp::SetKeyword { .. })) {
+        // All IMAP mailboxes support the system read flag. Its write
+        // needs no separate SELECT to discover optional keywords.
+        if !self.renames()
+            || !ops
+                .iter()
+                .any(|op| matches!(op, MailOp::SetKeyword { keyword, .. } if keyword != SEEN))
+        {
             return fallback;
         }
         match self.keywords_in_mailboxes(wanted, ops).await {
