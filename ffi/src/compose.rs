@@ -1,0 +1,697 @@
+//! Composing and sending, as Swift asks for them: a blank message or a
+//! reply to start from, the addresses it may go out as, the send gate,
+//! saving and discarding the draft, and sending with Undo Send.
+//!
+//! Every rule is `client`'s. [`Outgoing`] says where a message comes from
+//! and signs it with the account's plain signature, `respond` quotes and
+//! addresses a reply, `gate` says what stops a send, `Saving` keeps one
+//! composer's drafts in order, and `Sending` waits out the Undo delay and
+//! empties the outbox. Under the GTK app that is the app's own `Sending`,
+//! so the two share one outbox loop and one Undo Send; a send that starts
+//! here names this crate's [`Composing`] as the window that hears what
+//! became of it, so Swift hears of its own sends and GTK of its own.
+//!
+//! Each draft Swift edits has a composer here, named by
+//! [`DraftData::composer`]. It keeps what Swift does not edit, such as the
+//! headers that thread a reply and the message a forward carries whole,
+//! as the GTK composer keeps its base draft.
+
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::Duration;
+
+use futures::future::LocalBoxFuture;
+use mailrs_client::compose::outgoing::Outgoing;
+use mailrs_client::compose::saving::{self, Saving};
+use mailrs_client::compose::{
+    self, Asking, Draft, Gate, OutgoingAttachment, ReplyKind, SendWhen, format_recipients,
+    parse_recipients, unfolded_markdown, unfolded_rich,
+};
+use mailrs_client::core::Core;
+use mailrs_client::open_thread::Answering;
+use mailrs_client::open_thread::core_thread::CoreThread;
+use mailrs_client::richtext::RichBody;
+use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature};
+use mailrs_client::settings::{AccountUse, Settings};
+use mailrs_domain::{Account, AccountId, Address, MessageMeta};
+
+use crate::listing::ThreadKey;
+use crate::owner::{Owned, Preferences};
+use crate::{FfiError, PenguinMail};
+
+/// Composers and Undo tokens kept at most, the oldest let go first. A
+/// composer Swift closed without sending or discarding stays until then.
+const KEPT: usize = 100;
+
+/// A file the message carries.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AttachmentFile {
+    pub filename: String,
+    pub mime_type: String,
+    pub data: Vec<u8>,
+    /// The id a picture in the body names with `cid:`; None for a file
+    /// that travels as an attachment.
+    pub content_id: Option<String>,
+}
+
+/// A message as a composer shows it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DraftData {
+    pub account: i64,
+    /// The address it goes out from, one of [`PenguinMail::identities`].
+    pub from: String,
+    /// One recipient each, as `Name <address>` or the address alone.
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+    pub bcc: Vec<String>,
+    pub subject: String,
+    /// The body, with the signature and any quote in it.
+    pub html: String,
+    pub attachments: Vec<AttachmentFile>,
+    /// The conversation it answers or forwards, and the message.
+    pub reply_to: Option<ThreadKey>,
+    /// The saved draft it writes over, once there is one.
+    pub draft_id: Option<String>,
+    /// The composer it belongs to. Pass it back unchanged with every
+    /// call about this message.
+    pub composer: u64,
+}
+
+/// An address a message may go out from.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct Identity {
+    pub account: i64,
+    pub email: String,
+    pub name: Option<String>,
+    /// The account's default, which a new message starts from.
+    pub default: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ReplyKindData {
+    Reply,
+    ReplyAll,
+    Forward,
+}
+
+impl From<ReplyKindData> for ReplyKind {
+    fn from(kind: ReplyKindData) -> ReplyKind {
+        match kind {
+            ReplyKindData::Reply => ReplyKind::Reply,
+            ReplyKindData::ReplyAll => ReplyKind::ReplyAll,
+            ReplyKindData::Forward => ReplyKind::Forward,
+        }
+    }
+}
+
+/// What became of a press of Send.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum SendOutcome {
+    /// It cannot go, and these say why, as [`PenguinMail::check`] does.
+    Refused { problems: Vec<String> },
+    /// Handed to sending. The [`SendListener`] hears what becomes of it.
+    Handed,
+}
+
+/// What Swift hears of the messages it sent. Called on the owner's
+/// thread, so an implementation hops to its own actor.
+#[uniffi::export(with_foreign)]
+pub trait SendListener: Send + Sync {
+    /// A message waits out the Undo Send delay of `undo_seconds`;
+    /// [`PenguinMail::undo_send`] with `token` calls it back.
+    fn queued(&self, undo_seconds: u32, token: u64);
+    /// A message went out; `said` is the toast.
+    fn sent(&self, said: String);
+    /// A message could not go, for `reason`. `draft` is it, for a composer
+    /// to open again with its changes unsaved.
+    fn failed(&self, reason: String, draft: DraftData);
+    /// Undo Send called a message back. `draft` is it, for a composer to
+    /// open again with its changes unsaved.
+    fn undone(&self, draft: DraftData);
+    /// A line about the outbox, such as a message waiting there.
+    fn toast(&self, text: String);
+}
+
+/// One message Swift edits: what it does not edit, and its saves.
+struct Composer {
+    base: Draft,
+    saving: Saving,
+}
+
+/// The composers Swift has open, the messages inside their Undo delay, and
+/// the listener that hears of them. It is the window that hears of every
+/// send that starts here.
+#[derive(Default)]
+pub(crate) struct Composing {
+    listener: RefCell<Option<Arc<dyn SendListener>>>,
+    composers: RefCell<BTreeMap<u64, Rc<Composer>>>,
+    next_composer: Cell<u64>,
+    held: RefCell<BTreeMap<u64, HeldId>>,
+    next_token: Cell<u64>,
+    /// The accounts as the last call read them, for signing a message
+    /// sending is handed unsigned.
+    accounts: RefCell<Vec<Account>>,
+}
+
+impl Composing {
+    fn listener(&self) -> Option<Arc<dyn SendListener>> {
+        self.listener.borrow().clone()
+    }
+
+    /// Gives `draft` a composer and the form Swift edits. A folded quote
+    /// goes into the body under the writer's words, where Swift shows it.
+    /// The signature stays the plain one the body carries.
+    fn open(&self, mut draft: Draft, reply_to: Option<ThreadKey>) -> DraftData {
+        if let Some(history) = draft.take_history() {
+            draft.markdown = unfolded_markdown(&draft.markdown, &history.markdown);
+            draft.rich = draft
+                .rich
+                .as_ref()
+                .map(|rich| unfolded_rich(rich, &history.rich));
+        }
+        let html = match &draft.rich {
+            Some(rich) => rich.to_html(),
+            None => RichBody::from_markdown(&draft.markdown).to_html(),
+        };
+        let files = std::mem::take(&mut draft.attachments);
+        let one = |address: &Address| format_recipients(std::slice::from_ref(address));
+        let data = DraftData {
+            account: draft.account_id,
+            from: draft.from.email.clone(),
+            to: draft.to.iter().map(one).collect(),
+            cc: draft.cc.iter().map(one).collect(),
+            bcc: draft.bcc.iter().map(one).collect(),
+            subject: draft.subject.clone(),
+            html,
+            attachments: files
+                .into_iter()
+                .map(|file| AttachmentFile {
+                    filename: file.filename,
+                    mime_type: file.mime_type,
+                    data: file.data.to_vec(),
+                    content_id: file.content_id,
+                })
+                .collect(),
+            reply_to,
+            draft_id: draft.draft_id.clone(),
+            composer: self.next_composer.get(),
+        };
+        self.next_composer.set(data.composer + 1);
+        draft.html_signature = None;
+        let composer = Rc::new(Composer {
+            base: draft,
+            saving: Saving::default(),
+        });
+        let mut composers = self.composers.borrow_mut();
+        composers.insert(data.composer, composer);
+        while composers.len() > KEPT {
+            composers.pop_first();
+        }
+        data
+    }
+
+    /// The composer `data` names, or a new one for a message whose
+    /// composer was let go.
+    fn composer(&self, data: &DraftData) -> Rc<Composer> {
+        let mut composers = self.composers.borrow_mut();
+        let composer = composers.entry(data.composer).or_insert_with(|| {
+            Rc::new(Composer {
+                base: Draft::new(
+                    data.account,
+                    Address {
+                        name: None,
+                        email: data.from.clone(),
+                    },
+                ),
+                saving: Saving::default(),
+            })
+        });
+        Rc::clone(composer)
+    }
+
+    fn close(&self, composer: u64) -> Option<Rc<Composer>> {
+        self.composers.borrow_mut().remove(&composer)
+    }
+}
+
+impl SendNotices for Composing {
+    fn undo_offered(&self, held: HeldId, delay: Duration) -> bool {
+        // With nobody listening, nothing can offer Undo, and the message
+        // goes at once, as it does when the GTK app has no window.
+        let Some(listener) = self.listener() else {
+            return false;
+        };
+        let token = self.next_token.get();
+        self.next_token.set(token + 1);
+        let mut tokens = self.held.borrow_mut();
+        tokens.insert(token, held);
+        while tokens.len() > KEPT {
+            tokens.pop_first();
+        }
+        drop(tokens);
+        listener.queued(u32::try_from(delay.as_secs()).unwrap_or(u32::MAX), token);
+        true
+    }
+
+    fn reopen(&self, draft: Draft, problem: Option<&str>) {
+        let Some(listener) = self.listener() else {
+            tracing::warn!("a message came back to a composer nobody listens for");
+            return;
+        };
+        let reply_to = draft.thread_id.clone().map(|thread_id| ThreadKey {
+            account: draft.account_id,
+            thread_id,
+            message_id: None,
+        });
+        let data = self.open(draft, reply_to);
+        match problem {
+            Some(problem) => listener.failed(problem.to_string(), data),
+            None => listener.undone(data),
+        }
+    }
+
+    fn sent(&self, sent: Sent) {
+        if let Some(listener) = self.listener() {
+            listener.sent(sent.said);
+        }
+    }
+
+    fn toast(&self, text: &str) {
+        if let Some(listener) = self.listener() {
+            listener.toast(text.to_string());
+        }
+    }
+
+    // Swift shows no outbox list and posts no notifications yet.
+    fn outbox_changed(&self) {}
+
+    fn reminders_returned(&self, _: Vec<MessageMeta>) {}
+}
+
+/// What the own thread's sending reads of the person's settings.
+pub(crate) struct OwnSendSettings {
+    pub(crate) core: Rc<Core>,
+    pub(crate) settings: Rc<dyn Preferences>,
+    pub(crate) composing: Rc<Composing>,
+}
+
+impl SendSettings for OwnSendSettings {
+    fn undo_delay(&self) -> Duration {
+        Duration::from_secs(self.settings.settings().undo_send.seconds().into())
+    }
+
+    fn signed(&self, draft: Draft) -> Draft {
+        let settings = self.settings.settings();
+        let accounts = self.composing.accounts.borrow().clone();
+        with_outgoing(&self.core, &settings, &accounts, |outgoing| {
+            outgoing.signed(draft)
+        })
+    }
+}
+
+/// The accounts, a calendar account too, in the sidebar's order.
+async fn accounts(owned: &Owned, settings: &Settings) -> Result<Vec<Account>, FfiError> {
+    let mut accounts = owned
+        .core
+        .read(mailrs_store::accounts::list_accounts)
+        .await
+        .map_err(FfiError::failed)?;
+    // Stable, so accounts the person never placed keep the store's order.
+    accounts.sort_by_key(|account| settings.account_rank(&account.email));
+    owned.composing.accounts.replace(accounts.clone());
+    Ok(accounts)
+}
+
+/// [`Outgoing`] over what the owner reads. An account's name is the one
+/// its send-as addresses give, as the GTK app finds it before it asks
+/// Gmail.
+fn with_outgoing<T>(
+    core: &Core,
+    settings: &Settings,
+    accounts: &[Account],
+    read: impl FnOnce(&Outgoing) -> T,
+) -> T {
+    let names = |id: AccountId| {
+        let account = accounts.iter().find(|a| a.id == id)?;
+        settings.display_name(&account.email)
+    };
+    read(&Outgoing {
+        core,
+        settings,
+        accounts,
+        names: &names,
+    })
+}
+
+/// The message `data` describes, over what its composer keeps, as the GTK
+/// composer collects its fields over its base draft.
+fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
+    let mut draft = composer.base.clone();
+    draft.draft_id = data.draft_id;
+    let from = outgoing
+        .identities()
+        .into_iter()
+        .find(|i| i.account_id == data.account && i.address.email.eq_ignore_ascii_case(&data.from))
+        .map(|i| i.address)
+        .unwrap_or_else(|| Address {
+            name: None,
+            email: data.from.clone(),
+        });
+    draft.use_account(data.account, from);
+    // The draft this composer saved in that account, if it did, is the one
+    // to replace; else the one it opened on.
+    draft.draft_id = composer.saving.latest(draft.account_id).or(draft.draft_id);
+    let people = |list: &[String]| {
+        list.iter()
+            .flat_map(|one| parse_recipients(one))
+            .collect::<Vec<_>>()
+    };
+    draft.to = people(&data.to);
+    draft.cc = people(&data.cc);
+    draft.bcc = people(&data.bcc);
+    draft.subject = data.subject.trim().to_string();
+    let rich = RichBody::from_html(&data.html);
+    draft.markdown = rich.to_markdown();
+    draft.rich = (!rich.is_empty()).then_some(rich);
+    draft.attachments = data
+        .attachments
+        .into_iter()
+        .map(|file| OutgoingAttachment {
+            filename: file.filename,
+            mime_type: file.mime_type,
+            data: file.data.into(),
+            content_id: file.content_id,
+        })
+        .collect();
+    draft
+}
+
+/// What stops `draft` going out now, in the words the GTK composer shows.
+/// A promised file is not asked about: Swift has no question to put yet.
+fn problems(draft: &Draft) -> Vec<String> {
+    let asking = Asking {
+        secret: draft.encrypt,
+        attachments: false,
+    };
+    match compose::gate(draft, SendWhen::Now, mailrs_sync::now_millis(), asking) {
+        Gate::Refuse(problem) => vec![problem],
+        Gate::ConfirmReadable | Gate::ConfirmNoFile(_) | Gate::Send => Vec::new(),
+    }
+}
+
+/// Waits for a save the composer is running, so what follows builds on
+/// the draft it made.
+async fn settled(composer: &Composer) {
+    while let Some(running) = composer.saving.wait() {
+        let _ = running.await;
+    }
+}
+
+/// The message `id` of the conversation `to`, and what a reply or a
+/// forward of it starts from.
+async fn answering(
+    core: &Rc<Core>,
+    to: &ThreadKey,
+    id: &str,
+    forward: bool,
+) -> Result<Answering, FfiError> {
+    let thread = CoreThread::new(Rc::clone(core));
+    let stored = thread
+        .stored(to.account, to.thread_id.clone())
+        .await
+        .map_err(FfiError::failed)?;
+    let target = stored
+        .messages
+        .iter()
+        .find(|m| m.id == id)
+        .cloned()
+        .ok_or_else(|| FfiError::failed("the message is not in the conversation"))?;
+    let body = match stored.bodies.get(id) {
+        Some(body) => Some(body.clone()),
+        None => thread
+            .bodies(to.account, vec![id.to_string()])
+            .await
+            .into_iter()
+            .find_map(|(_, body)| body.ok()),
+    };
+    Ok(Answering {
+        account_id: to.account,
+        delivered_to: body
+            .as_ref()
+            .map(|b| b.provenance.delivery_addresses().to_vec())
+            .unwrap_or_default(),
+        text: match &body {
+            Some(body) => compose::body_text(body),
+            None => target.snippet.clone(),
+        },
+        // A forward keeps the original's HTML and its files, so what goes
+        // out is the message that arrived.
+        html: body
+            .as_ref()
+            .filter(|_| forward)
+            .and_then(|body| body.html.clone()),
+        attachments: body
+            .filter(|_| forward)
+            .map(|body| body.attachments)
+            .unwrap_or_default(),
+        // Swift opens no signed or encrypted message yet, so none is
+        // answered encrypted.
+        secret: false,
+        thread: stored.messages,
+        target,
+    })
+}
+
+/// The files a forward carries, fetched from the account. A file that
+/// will not come is left out, and the log says why.
+async fn forwarded_files(core: &Core, answering: &Answering, draft: &mut Draft) {
+    let Some(sync) = core.account(answering.account_id) else {
+        return;
+    };
+    for attachment in &answering.attachments {
+        let Some(attachment_id) = attachment.attachment_id.clone() else {
+            continue;
+        };
+        let (s, m) = (Arc::clone(&sync), answering.target.id.clone());
+        match core
+            .call(async move { s.attachment(&m, &attachment_id).await })
+            .await
+        {
+            Ok(data) => draft.attachments.push(compose::forwarded_file(
+                attachment.clone(),
+                data,
+                answering.html.as_deref(),
+            )),
+            Err(err) => {
+                tracing::warn!(error = %err, file = %attachment.filename, "could not include a forwarded file");
+            }
+        }
+    }
+}
+
+type Answer<T> = LocalBoxFuture<'static, Result<T, FfiError>>;
+
+#[uniffi::export]
+impl PenguinMail {
+    /// A new message, signed, from the account Preferences sets for new
+    /// messages, else `account`, the one on screen, else the first.
+    pub async fn blank(&self, account: Option<i64>) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    let account = outgoing.account_for(AccountUse::NewMessages, account)?;
+                    Some(outgoing.signed(outgoing.blank(account)))
+                })
+                .ok_or_else(|| FfiError::failed("no account sends mail"))?;
+                Ok(owned.composing.open(draft, None))
+            })
+        })
+        .await?
+    }
+
+    /// A reply to, or a forward of, the message `message_id` of the
+    /// conversation `to`, signed: quoted and addressed as the GTK window
+    /// does, from the address it was written to.
+    pub async fn respond(
+        &self,
+        kind: ReplyKindData,
+        to: ThreadKey,
+        message_id: String,
+    ) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                let kind = ReplyKind::from(kind);
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let answering =
+                    answering(&owned.core, &to, &message_id, kind == ReplyKind::Forward).await?;
+                let mut draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    outgoing.answer(kind, &answering)
+                });
+                forwarded_files(&owned.core, &answering, &mut draft).await;
+                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    outgoing.signed(draft)
+                });
+                let reply_to = ThreadKey {
+                    account: to.account,
+                    thread_id: to.thread_id,
+                    message_id: Some(message_id),
+                };
+                Ok(owned.composing.open(draft, Some(reply_to)))
+            })
+        })
+        .await?
+    }
+
+    /// Every address every account may send from, accounts in the
+    /// sidebar's order and each account's own address first.
+    pub async fn identities(&self) -> Result<Vec<Identity>, FfiError> {
+        self.run(|owned| -> Answer<Vec<Identity>> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let identities = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    outgoing.identities()
+                });
+                Ok(identities
+                    .into_iter()
+                    .map(|i| Identity {
+                        account: i.account_id,
+                        email: i.address.email,
+                        name: i.address.name,
+                        default: i.default,
+                    })
+                    .collect())
+            })
+        })
+        .await?
+    }
+
+    /// Why `draft` cannot be sent as it is, in sentences to show; empty
+    /// when nothing stops it.
+    pub async fn check(&self, draft: DraftData) -> Result<Vec<String>, FfiError> {
+        self.run(move |owned| -> Answer<Vec<String>> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let composer = owned.composing.composer(&draft);
+                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    collect(&composer, draft, outgoing)
+                });
+                Ok(problems(&draft))
+            })
+        })
+        .await?
+    }
+
+    /// Saves `draft` into the account's Drafts, over the draft its
+    /// composer saved last, and gives back the saved draft's id. A save
+    /// while another of the same composer runs waits for it, so the two
+    /// make one draft. The error's reason is the sentence to show.
+    pub async fn save(&self, draft: DraftData) -> Result<String, FfiError> {
+        self.run(move |owned| -> Answer<String> {
+            Box::pin(async move {
+                let composer = owned.composing.composer(&draft);
+                settled(&composer).await;
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                // The accounts read awaits, and another save may have
+                // started meanwhile.
+                settled(&composer).await;
+                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    collect(&composer, draft, outgoing)
+                });
+                composer.saving.began(draft.account_id);
+                let saved = mailrs_client::protection::saving::save(
+                    &owned.core,
+                    &draft,
+                    draft.encrypt,
+                    draft.standard,
+                )
+                .await;
+                let made = saved.as_ref().ok().map(|saved| saved.draft_id.as_str());
+                let gone =
+                    composer
+                        .saving
+                        .landed(draft.account_id, draft.draft_id.as_deref(), made);
+                saving::delete(&owned.core, gone);
+                saved
+                    .map(|saved| saved.draft_id)
+                    .map_err(|reason| FfiError::Failed { reason })
+            })
+        })
+        .await?
+    }
+
+    /// The writer threw `draft` away: every draft its composer saved goes,
+    /// one a save still running makes included. A draft the composer
+    /// opened on stays, since it was not this composer's to delete.
+    pub async fn discard(&self, draft: DraftData) -> Result<(), FfiError> {
+        self.run(move |owned| -> Answer<()> {
+            Box::pin(async move {
+                if let Some(composer) = owned.composing.close(draft.composer) {
+                    saving::delete(&owned.core, composer.saving.discard());
+                }
+                Ok(())
+            })
+        })
+        .await?
+    }
+
+    /// Sends `draft` as it was written, after the Undo Send delay the
+    /// settings give. The [`SendListener`] hears what becomes of it.
+    pub async fn send(&self, draft: DraftData) -> Result<SendOutcome, FfiError> {
+        self.run(move |owned| -> Answer<SendOutcome> {
+            Box::pin(async move {
+                let composer = owned.composing.composer(&draft);
+                let key = draft.composer;
+                settled(&composer).await;
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                settled(&composer).await;
+                let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    collect(&composer, draft, outgoing)
+                });
+                let problems = problems(&draft);
+                if !problems.is_empty() {
+                    return Ok(SendOutcome::Refused { problems });
+                }
+                // The sent message's own draft goes with the send; the ones
+                // its saves left in other accounts are this composer's to
+                // delete.
+                saving::delete(&owned.core, composer.saving.left(draft.account_id));
+                owned.composing.close(key);
+                let window: Rc<dyn SendNotices> = owned.composing.clone();
+                owned
+                    .sending
+                    .send_for(draft, SendWhen::Now, Signature::AsWritten, window);
+                Ok(SendOutcome::Handed)
+            })
+        })
+        .await?
+    }
+
+    /// Calls back the message [`SendListener::queued`] named by `token`,
+    /// while it is still inside its delay; the listener then hears it
+    /// `undone`. False once it went or was called back already.
+    pub async fn undo_send(&self, token: u64) -> Result<bool, FfiError> {
+        self.run(move |owned| -> Answer<bool> {
+            Box::pin(async move {
+                let held = owned.composing.held.borrow_mut().remove(&token);
+                Ok(held.is_some_and(|held| owned.sending.undo(held)))
+            })
+        })
+        .await?
+    }
+
+    /// Sets who hears of the messages Swift sends, in place of any before.
+    pub fn on_sending(&self, listener: Arc<dyn SendListener>) {
+        self.post(move |owned| {
+            owned.composing.listener.replace(Some(listener));
+        });
+    }
+}

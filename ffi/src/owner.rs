@@ -22,13 +22,15 @@ use futures::task::LocalSpawnExt;
 use mailrs_client::core::Core;
 use mailrs_client::listing::Work;
 use mailrs_client::open_thread::pictures::Inline;
+use mailrs_client::sending::Sending;
 use mailrs_client::settings::Settings;
 use mailrs_domain::ChangeEvent;
 
 use crate::actions::Undos;
+use crate::compose::{Composing, OwnSendSettings};
 use crate::error::FfiError;
 use crate::events::{self, EngineListener};
-use crate::listing::OpenList;
+use crate::listing::{OpenList, OwnerClock};
 use crate::thread::OpenConversation;
 
 /// Runs work on the hosting app's main thread. The work arrives from any
@@ -89,17 +91,49 @@ pub(crate) struct Owned {
     pub(crate) pictures: Rc<Inline>,
     /// The actions Swift started and may undo, by token.
     pub(crate) undos: Undos,
+    /// The messages Swift writes, and the window that hears of its sends.
+    pub(crate) composing: Rc<Composing>,
+    /// The host's sending, which GTK's composers share, or the own
+    /// thread's.
+    pub(crate) sending: Rc<Sending>,
 }
 
 impl Owned {
-    pub(crate) fn new(core: Rc<Core>, settings: Rc<dyn Preferences>) -> Owned {
+    /// What the owner keeps, with the host's `sending`, or one of its own
+    /// on its own clock when the host has none.
+    pub(crate) fn new(
+        core: Rc<Core>,
+        settings: Rc<dyn Preferences>,
+        sending: Option<Rc<Sending>>,
+    ) -> Owned {
+        let tasks = Tasks::new();
+        let composing = Rc::new(Composing::default());
+        let sending = sending.unwrap_or_else(|| {
+            let clock = OwnerClock {
+                core: Rc::clone(&core),
+                tasks: tasks.spawner(),
+            };
+            let settings = OwnSendSettings {
+                core: Rc::clone(&core),
+                settings: Rc::clone(&settings),
+                composing: Rc::clone(&composing),
+            };
+            Sending::new(
+                Rc::clone(&core),
+                Rc::new(clock),
+                Rc::new(settings),
+                Rc::clone(&composing) as Rc<dyn mailrs_client::sending::SendNotices>,
+            )
+        });
         Owned {
             settings,
-            tasks: Tasks::new(),
+            tasks,
             lists: RefCell::default(),
             threads: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),
+            composing,
+            sending,
             core,
         }
     }
@@ -254,16 +288,21 @@ impl Owner {
                 };
                 let _ = opened.send(Ok(()));
                 let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
-                let owned = Rc::new(Owned::new(core, Rc::new(settings)));
+                let owned = Rc::new(Owned::new(core, Rc::new(settings), None));
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));
                 let _ = spawner.spawn_local(owned.tasks.run());
+                owned.sending.start_scheduler();
                 pool.run_until(async {
                     while let Ok(command) = inbox.recv().await {
                         let _ = spawner.spawn_local(command(Rc::clone(&owned)));
                     }
                 });
+                // A message still inside its Undo delay goes now, or waits
+                // in the outbox for the next start, as the GTK app's Quit
+                // sends it rather than drop it.
+                pool.run_until(owned.sending.flush_for_quit());
                 // The jobs still running go first, so their callers hear
                 // Closed, and the core, its folder and its sync lock go
                 // after them, before `close` returns.

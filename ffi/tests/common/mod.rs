@@ -19,11 +19,14 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use futures::executor::LocalPool;
-use futures::future::{Either, LocalBoxFuture, select};
+use futures::executor::{LocalPool, LocalSpawner};
+use futures::future::{Either, FutureExt, LocalBoxFuture, select};
 use futures::task::LocalSpawnExt;
+use mailrs_client::compose::Draft;
 use mailrs_client::core::Core;
+use mailrs_client::sending::{Clock, HeldId, SendNotices, SendSettings, Sending, Sent};
 use mailrs_client::settings::Settings;
+use mailrs_domain::MessageMeta;
 use mailrs_ffi::{EngineEvent, EngineListener, PenguinMail, Preferences, Spawner};
 
 static DEMO: Mutex<()> = Mutex::new(());
@@ -78,6 +81,92 @@ pub fn app_settings(core: &Core) -> Rc<dyn Preferences> {
     Rc::new(AppSettings(settings))
 }
 
+/// The app's main loop as sending's clock: waits on the core's runtime,
+/// work on the test's pool, as GLib runs the app's.
+struct PoolClock {
+    core: Rc<Core>,
+    spawner: LocalSpawner,
+}
+
+impl Clock for PoolClock {
+    fn sleep(&self, d: Duration) -> LocalBoxFuture<'static, ()> {
+        let timer = self
+            .core
+            .runtime()
+            .spawn(async move { tokio::time::sleep(d).await });
+        async move {
+            let _ = timer.await;
+        }
+        .boxed_local()
+    }
+
+    fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
+        let _ = self.spawner.spawn_local(work);
+    }
+}
+
+/// The app's Undo Send delay, from the settings it keeps.
+struct AppSendSettings(Rc<RefCell<Settings>>);
+
+impl SendSettings for AppSendSettings {
+    fn undo_delay(&self) -> Duration {
+        Duration::from_secs(self.0.borrow().undo_send.seconds().into())
+    }
+
+    fn signed(&self, draft: Draft) -> Draft {
+        draft
+    }
+}
+
+/// What the GTK window heard of sending, one line for each notice.
+#[derive(Default)]
+pub struct AppWindow(pub RefCell<Vec<String>>);
+
+impl SendNotices for AppWindow {
+    fn undo_offered(&self, _: HeldId, _: Duration) -> bool {
+        self.0.borrow_mut().push("undo offered".into());
+        true
+    }
+
+    fn reopen(&self, draft: Draft, _: Option<&str>) {
+        self.0
+            .borrow_mut()
+            .push(format!("reopened {}", draft.subject));
+    }
+
+    fn sent(&self, sent: Sent) {
+        self.0.borrow_mut().push(format!("sent: {}", sent.said));
+    }
+
+    fn toast(&self, text: &str) {
+        self.0.borrow_mut().push(format!("toast: {text}"));
+    }
+
+    fn outbox_changed(&self) {
+        self.0.borrow_mut().push("outbox changed".into());
+    }
+
+    fn reminders_returned(&self, _: Vec<MessageMeta>) {}
+}
+
+/// The app's sending, on its main loop, with its window as the notices.
+pub fn app_sending(
+    core: &Rc<Core>,
+    spawner: &LocalSpawner,
+    settings: &Rc<RefCell<Settings>>,
+    window: &Rc<AppWindow>,
+) -> Rc<Sending> {
+    Sending::new(
+        Rc::clone(core),
+        Rc::new(PoolClock {
+            core: Rc::clone(core),
+            spawner: spawner.clone(),
+        }),
+        Rc::new(AppSendSettings(Rc::clone(settings))),
+        Rc::clone(window) as Rc<dyn SendNotices>,
+    )
+}
+
 /// One owner of the demo core, with the events its listener heard.
 pub struct Running {
     pub mail: Arc<PenguinMail>,
@@ -88,6 +177,9 @@ pub struct Running {
     /// the app's Preferences would. None on the own-thread owner, which
     /// reads the file.
     pub settings: Option<Rc<RefCell<Settings>>>,
+    /// What the GTK window heard of the app's sending, which the hosted
+    /// owner shares. None on the own-thread owner.
+    pub app_window: Option<Rc<AppWindow>>,
 }
 
 impl Running {
@@ -106,6 +198,7 @@ impl Running {
                 pool: None,
                 events,
                 settings: None,
+                app_window: None,
             },
             Mode::Hosted => {
                 let core = Core::open(true).expect("the demo opens");
@@ -123,9 +216,12 @@ impl Running {
                 let settings = Rc::new(RefCell::new(settings.unwrap_or_else(|| {
                     Settings::open(&Settings::path_for(core.demo_folder())).settings
                 })));
+                let app_window = Rc::new(AppWindow::default());
+                let sending = app_sending(&core, &spawner, &settings, &app_window);
                 let mail = PenguinMail::hosted(
                     Rc::clone(&core),
                     Rc::new(AppSettings(Rc::clone(&settings))),
+                    sending,
                     Arc::new(PoolSpawner(handed)),
                     listener,
                 );
@@ -135,6 +231,7 @@ impl Running {
                     pool: Some(pool),
                     events,
                     settings: Some(settings),
+                    app_window: Some(app_window),
                 }
             }
         }

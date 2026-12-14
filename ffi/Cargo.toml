@@ -38,3 +38,5 @@ tracing.workspace = true
 [dev-dependencies]
 # The tests reach the owner through the `fake` feature.
 mailrs-ffi = { path = ".", features = ["fake"] }
+# The tests read the drafts the demo's Gmail holds.
+mailrs-client = { workspace = true, features = ["fake"] }

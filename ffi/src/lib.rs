@@ -11,10 +11,12 @@ use std::sync::{Arc, Mutex};
 
 use futures::future::{Either, LocalBoxFuture, select};
 use mailrs_client::core::Core;
+use mailrs_client::sending::Sending;
 use mailrs_domain::{AccountId, ChangeEvent};
 
 mod accounts;
 mod actions;
+mod compose;
 mod error;
 mod events;
 mod listing;
@@ -23,6 +25,7 @@ mod thread;
 
 pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
 pub use actions::{ActOutcome, MailCommand};
+pub use compose::{AttachmentFile, DraftData, Identity, ReplyKindData, SendListener, SendOutcome};
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
 #[cfg(feature = "fake")]
@@ -80,14 +83,17 @@ impl PenguinMail {
     /// keeps reading `core.events` and `core.started` itself and hands
     /// each to [`PenguinMail::forward`] and
     /// [`PenguinMail::forward_started`], so the two never race for one
-    /// receiver.
+    /// receiver. `sending` is the app's, so its composers and Swift's
+    /// share one outbox loop and one Undo Send; the app runs its scheduler
+    /// and flushes it on Quit.
     pub fn hosted(
         core: Rc<Core>,
         settings: Rc<dyn Preferences>,
+        sending: Rc<Sending>,
         spawner: Arc<dyn Spawner>,
         listener: Arc<dyn EngineListener>,
     ) -> Arc<PenguinMail> {
-        let owned = Rc::new(Owned::new(core, settings));
+        let owned = Rc::new(Owned::new(core, settings, Some(sending)));
         let mail = PenguinMail::new(Owner::hosted(owned, spawner), listener);
         // The unread counts' signal is a subscription of its own, so this
         // one does not take answers from the app's. The futures the open

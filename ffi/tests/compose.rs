@@ -1,0 +1,552 @@
+//! Composing and sending, as Swift asks for them, under both owners.
+//! The quote, the recipients and the signature come from `client`'s own
+//! rules; these tests check that a draft carries them across, that a
+//! saved draft comes back as it was written, and that Undo Send reaches
+//! the window that sent.
+
+mod common;
+
+use std::rc::Rc;
+use std::sync::Arc;
+
+use common::{BOTH, Mode, Running, change_settings, demo_lock};
+use futures::future::LocalBoxFuture;
+use mailrs_client::compose::Draft;
+use mailrs_client::core::Core;
+use mailrs_client::richtext::RichBody;
+use mailrs_client::settings::{Settings, UndoSend};
+use mailrs_domain::translate::gettext;
+use mailrs_domain::{AccountId, Address, MessageMeta};
+use mailrs_ffi::{DraftData, ReplyKindData, SendListener, SendOutcome, ThreadKey};
+
+/// One thing the send listener heard. A test that fails prints the
+/// fields it does not check.
+#[derive(Debug, Clone)]
+#[allow(dead_code)]
+enum Heard {
+    Queued { seconds: u32, token: u64 },
+    Sent(String),
+    Failed(String, DraftData),
+    Undone(DraftData),
+    Toast(String),
+}
+
+struct Recorder(async_channel::Sender<Heard>);
+
+impl SendListener for Recorder {
+    fn queued(&self, undo_seconds: u32, token: u64) {
+        let _ = self.0.try_send(Heard::Queued {
+            seconds: undo_seconds,
+            token,
+        });
+    }
+    fn sent(&self, said: String) {
+        let _ = self.0.try_send(Heard::Sent(said));
+    }
+    fn failed(&self, reason: String, draft: DraftData) {
+        let _ = self.0.try_send(Heard::Failed(reason, draft));
+    }
+    fn undone(&self, draft: DraftData) {
+        let _ = self.0.try_send(Heard::Undone(draft));
+    }
+    fn toast(&self, text: String) {
+        let _ = self.0.try_send(Heard::Toast(text));
+    }
+}
+
+fn listen(running: &Running) -> async_channel::Receiver<Heard> {
+    let (heard, hearing) = async_channel::unbounded();
+    running.mail.on_sending(Arc::new(Recorder(heard)));
+    hearing
+}
+
+/// The next thing the listener hears.
+fn next(running: &mut Running, hearing: &async_channel::Receiver<Heard>) -> Heard {
+    let hearing = hearing.clone();
+    running
+        .wait_for(30, "the send listener", async move { hearing.recv().await })
+        .expect("the listener stays open")
+}
+
+/// Runs `job` on the owner with its core.
+fn on_owner<T: Send + 'static>(
+    running: &mut Running,
+    job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
+) -> T {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.on_owner(job))
+        .expect("the owner answers")
+}
+
+/// A Gmail account of the demo and its address.
+fn account(running: &mut Running) -> (AccountId, String) {
+    on_owner(running, |core| {
+        Box::pin(async move {
+            let accounts = core
+                .read(mailrs_store::accounts::list_accounts)
+                .await
+                .unwrap();
+            accounts
+                .into_iter()
+                .find(|a| a.provider == mailrs_domain::Provider::Gmail)
+                .map(|a| (a.id, a.email))
+                .expect("the demo has a Gmail account")
+        })
+    })
+}
+
+/// Every address the account sends as.
+fn mine(running: &mut Running, email: &str) -> Vec<String> {
+    let email = email.to_string();
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            let settings = Settings::load(&Settings::path_for(core.demo_folder()));
+            let mut mine: Vec<String> = settings
+                .senders(&email)
+                .into_iter()
+                .map(|s| s.email.to_lowercase())
+                .collect();
+            mine.push(email.to_lowercase());
+            mine
+        })
+    })
+}
+
+/// A message of the demo's that someone else wrote to the account and to
+/// at least one other person, with the thread it is in.
+fn written_to_me_and_others(
+    running: &mut Running,
+    account: AccountId,
+    mine: Vec<String>,
+) -> MessageMeta {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            core.read(move |c| {
+                let mut stmt = c.prepare(
+                    "SELECT DISTINCT thread_id FROM messages WHERE account_id = ?1 ORDER BY thread_id",
+                )?;
+                let threads = stmt
+                    .query_map([account], |row| row.get::<_, String>(0))?
+                    .collect::<Result<Vec<_>, _>>()?;
+                let is_mine = |a: &Address| mine.contains(&a.email.to_lowercase());
+                for thread in threads {
+                    for message in mailrs_store::messages::thread_messages(c, account, &thread)? {
+                        let Some(from) = &message.from else { continue };
+                        let others = message
+                            .to
+                            .iter()
+                            .chain(&message.cc)
+                            .filter(|a| !is_mine(a) && !a.email.eq_ignore_ascii_case(&from.email))
+                            .count();
+                        let to_me = message.to.iter().chain(&message.cc).any(is_mine);
+                        if !is_mine(from) && to_me && others > 0 && !message.snippet.is_empty() {
+                            return Ok(Some(message));
+                        }
+                    }
+                }
+                Ok(None)
+            })
+            .await
+            .unwrap()
+            .expect("the demo has a message to the account and others")
+        })
+    })
+}
+
+fn key(message: &MessageMeta, account: AccountId) -> ThreadKey {
+    ThreadKey {
+        account,
+        thread_id: message.thread_id.clone(),
+        message_id: None,
+    }
+}
+
+fn emails(list: &[String]) -> Vec<String> {
+    list.iter()
+        .flat_map(|text| mailrs_client::compose::parse_recipients(text))
+        .map(|a| a.email.to_lowercase())
+        .collect()
+}
+
+fn plain(html: &str) -> String {
+    RichBody::from_html(html).to_plain()
+}
+
+#[test]
+fn reply_quotes_the_original_and_addresses_its_sender() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        let mine = mine(&mut running, &email);
+        let original = written_to_me_and_others(&mut running, account, mine);
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.respond(
+                    ReplyKindData::Reply,
+                    key(&original, account),
+                    original.id.clone(),
+                ),
+            )
+            .expect("the reply opens");
+        let sender = original.from.clone().unwrap().email.to_lowercase();
+        assert_eq!(emails(&draft.to), [sender], "{mode:?}: to its sender");
+        assert!(draft.cc.is_empty(), "{mode:?}: a reply copies nobody");
+        assert_eq!(
+            draft.subject,
+            format!("Re: {}", original.subject.trim()),
+            "{mode:?}"
+        );
+        assert_eq!(draft.account, account, "{mode:?}");
+        assert_eq!(
+            draft.reply_to.as_ref().map(|k| k.thread_id.as_str()),
+            Some(original.thread_id.as_str()),
+            "{mode:?}: it answers the thread"
+        );
+        let text = plain(&draft.html);
+        let opening: String = original
+            .snippet
+            .split_whitespace()
+            .take(3)
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(
+            text.contains(&opening),
+            "{mode:?}: the original is quoted: {text:?} lacks {opening:?}"
+        );
+        assert!(
+            text.contains(original.from.as_ref().unwrap().display()),
+            "{mode:?}: the quote names who wrote it: {text:?}"
+        );
+    }
+}
+
+#[test]
+fn reply_all_leaves_me_out() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        let mine = mine(&mut running, &email);
+        let original = written_to_me_and_others(&mut running, account, mine.clone());
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(
+                30,
+                mail.respond(
+                    ReplyKindData::ReplyAll,
+                    key(&original, account),
+                    original.id.clone(),
+                ),
+            )
+            .expect("the reply opens");
+        let to = emails(&draft.to);
+        let cc = emails(&draft.cc);
+        let everyone: Vec<&String> = to.iter().chain(&cc).collect();
+        assert!(
+            everyone.iter().all(|address| !mine.contains(address)),
+            "{mode:?}: none of my addresses: {everyone:?}"
+        );
+        let others: Vec<String> = original
+            .to
+            .iter()
+            .chain(&original.cc)
+            .map(|a| a.email.to_lowercase())
+            .filter(|address| !mine.contains(address))
+            .collect();
+        for other in &others {
+            assert!(
+                everyone.contains(&other),
+                "{mode:?}: {other} is still on it: {everyone:?}"
+            );
+        }
+    }
+}
+
+/// Reads the draft `draft_id` back as the demo's Gmail holds it, as the
+/// GTK window opens one from Drafts.
+fn reopen(running: &mut Running, account: AccountId, draft_id: String) -> Draft {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            let raw = core
+                .demo_gmail(account)
+                .expect("a demo Gmail account")
+                .with(|gmail| gmail.drafts.get(&draft_id).cloned())
+                .expect("the draft is there");
+            let mut draft = Draft::new(
+                account,
+                Address {
+                    name: None,
+                    email: String::new(),
+                },
+            );
+            mailrs_client::protection::saving::reopened(&core, raw, &mut draft)
+                .await
+                .expect("the draft opens");
+            draft
+        })
+    })
+}
+
+/// Whether the demo's Gmail still holds the draft `draft_id`.
+fn holds(running: &mut Running, account: AccountId, draft_id: String) -> bool {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            core.demo_gmail(account)
+                .expect("a demo Gmail account")
+                .with(|gmail| gmail.drafts.contains_key(&draft_id))
+        })
+    })
+}
+
+fn blank(running: &mut Running, account: AccountId) -> DraftData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.blank(Some(account)))
+        .expect("a blank message opens")
+}
+
+#[test]
+fn a_saved_draft_reopens_with_its_text() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["Ann Lee <ann@example.com>".into()];
+        draft.subject = "Milk".into();
+        draft.html = "<p>Remember the milk.</p>".into();
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save(draft.clone()))
+            .expect("the draft saves");
+        let back = reopen(&mut running, account, saved.clone());
+        assert_eq!(back.subject, "Milk", "{mode:?}");
+        assert_eq!(back.to.len(), 1, "{mode:?}");
+        assert_eq!(back.to[0].email, "ann@example.com", "{mode:?}");
+        assert!(
+            back.markdown.contains("Remember the milk."),
+            "{mode:?}: {:?}",
+            back.markdown
+        );
+
+        // Saving again from the same composer writes over that draft.
+        draft.html = "<p>Remember the bread.</p>".into();
+        let mail = Arc::clone(&running.mail);
+        let again = running
+            .wait(30, mail.save(draft.clone()))
+            .expect("the draft saves again");
+        let back = reopen(&mut running, account, again.clone());
+        assert!(
+            back.markdown.contains("Remember the bread."),
+            "{mode:?}: {:?}",
+            back.markdown
+        );
+        assert_eq!(
+            again, saved,
+            "{mode:?}: the second save writes over the first"
+        );
+
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.discard(draft))
+            .expect("the draft is discarded");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        while holds(&mut running, account, again.clone()) {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "{mode:?}: discarding deletes the draft the composer saved"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    }
+}
+
+#[test]
+fn the_html_body_survives_rich_text_and_back() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Styled".into();
+        draft.html = "<p><b>Bold</b>, <i>italic</i>, <u>underlined</u> and \
+                      <a href=\"https://example.com/\">a link</a>.</p>\
+                      <ul><li>one</li><li>two</li></ul>"
+            .into();
+        let written = RichBody::from_html(&draft.html);
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save(draft.clone()))
+            .expect("the draft saves");
+        let back = reopen(&mut running, account, saved);
+        assert_eq!(
+            back.rich.as_ref().map(RichBody::to_html),
+            Some(written.to_html()),
+            "{mode:?}: the styled body comes back as written"
+        );
+    }
+}
+
+#[test]
+fn a_blank_message_carries_the_account_signature() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings
+                .signatures
+                .insert(email.to_lowercase(), "Ann Lee\nPenguin Office".into());
+        });
+        // The own thread reads the file again when the host says so.
+        running.mail.forward_accounts_changed();
+        let draft = blank(&mut running, account);
+        assert!(
+            plain(&draft.html).contains("Penguin Office"),
+            "{mode:?}: {:?}",
+            draft.html
+        );
+    }
+}
+
+#[test]
+fn a_draft_without_recipients_is_refused_with_the_gate_reason() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.subject = "To nobody".into();
+        let reason = gettext("Add at least one recipient.");
+        let mail = Arc::clone(&running.mail);
+        let problems = running
+            .wait(30, mail.check(draft.clone()))
+            .expect("the check answers");
+        assert_eq!(problems, std::slice::from_ref(&reason), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let outcome = running
+            .wait(30, mail.send(draft))
+            .expect("the send answers");
+        assert_eq!(
+            outcome,
+            SendOutcome::Refused {
+                problems: vec![reason]
+            },
+            "{mode:?}"
+        );
+        assert!(hearing.is_empty(), "{mode:?}: nothing was sent");
+    }
+}
+
+#[test]
+fn send_with_undo_queues_and_undo_cancels() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Second thoughts".into();
+        draft.html = "<p>On reflection, no.</p>".into();
+        let mail = Arc::clone(&running.mail);
+        let outcome = running
+            .wait(30, mail.send(draft))
+            .expect("the send answers");
+        assert_eq!(outcome, SendOutcome::Handed, "{mode:?}");
+        let Heard::Queued { seconds, token } = next(&mut running, &hearing) else {
+            panic!("{mode:?}: Undo is offered first");
+        };
+        assert_eq!(
+            seconds,
+            Settings::default().undo_send.seconds(),
+            "{mode:?}: the delay the settings give"
+        );
+        let mail = Arc::clone(&running.mail);
+        assert!(
+            running.wait(30, mail.undo_send(token)).unwrap(),
+            "{mode:?}: still inside the delay"
+        );
+        let Heard::Undone(back) = next(&mut running, &hearing) else {
+            panic!("{mode:?}: the draft comes back");
+        };
+        assert_eq!(back.subject, "Second thoughts", "{mode:?}");
+        assert_eq!(emails(&back.to), ["ann@example.com"], "{mode:?}");
+        assert!(plain(&back.html).contains("On reflection, no."), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        assert!(
+            !running.wait(30, mail.undo_send(token)).unwrap(),
+            "{mode:?}: a second Undo has nothing to take"
+        );
+        if let Some(window) = &running.app_window {
+            assert!(
+                window.0.borrow().is_empty(),
+                "the GTK window heard nothing of a native send: {:?}",
+                window.0.borrow()
+            );
+        }
+    }
+}
+
+#[test]
+fn a_send_with_undo_off_goes_out_and_says_so() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
+        running.mail.forward_accounts_changed();
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Right away".into();
+        let mail = Arc::clone(&running.mail);
+        let outcome = running
+            .wait(30, mail.send(draft))
+            .expect("the send answers");
+        assert_eq!(outcome, SendOutcome::Handed, "{mode:?}");
+        let heard = next(&mut running, &hearing);
+        assert!(
+            matches!(&heard, Heard::Sent(said) if *said == gettext("Message sent")),
+            "{mode:?}: {heard:?}"
+        );
+        if let Some(window) = &running.app_window {
+            assert_eq!(
+                *window.0.borrow(),
+                ["outbox changed"],
+                "the GTK window hears only that its outbox lists changed"
+            );
+        }
+    }
+}
+
+#[test]
+fn closing_inside_the_undo_delay_sends_the_message() {
+    // The hosted owner's sending is the app's, whose Quit flushes it.
+    let _demo = demo_lock();
+    let mut running = Running::open(Mode::Thread);
+    let hearing = listen(&running);
+    let (account, _) = account(&mut running);
+    let mut draft = blank(&mut running, account);
+    draft.to = vec!["ann@example.com".into()];
+    draft.subject = "Before I go".into();
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.send(draft))
+        .expect("the send answers");
+    let Heard::Queued { .. } = next(&mut running, &hearing) else {
+        panic!("Undo is offered first");
+    };
+    running.mail.close();
+    let heard = hearing.try_recv();
+    assert!(
+        matches!(&heard, Ok(Heard::Sent(_))),
+        "the message went before the core closed: {heard:?}"
+    );
+}

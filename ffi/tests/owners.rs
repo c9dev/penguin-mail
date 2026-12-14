@@ -10,6 +10,7 @@ use std::time::Duration;
 use common::{BOTH, Listener, Mode, Running, Work, demo_folders, demo_lock, within};
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
+use mailrs_client::settings::Settings;
 use mailrs_domain::{AccountId, MailSet, Role, Target};
 use mailrs_ffi::{EngineEvent, FfiError, PenguinMail, Spawner};
 use mailrs_store::threads::{ThreadFilter, list_threads};
@@ -170,9 +171,17 @@ fn closing_ends_a_call_whose_work_the_main_loop_never_ran() {
     let core = Core::open(true).expect("the demo opens");
     let spawner = Arc::new(HoldingSpawner::default());
     let (heard, _events) = async_channel::unbounded();
+    let pool = futures::executor::LocalPool::new();
+    let sending = common::app_sending(
+        &core,
+        &pool.spawner(),
+        &Rc::new(std::cell::RefCell::new(Settings::default())),
+        &Rc::new(common::AppWindow::default()),
+    );
     let mail = PenguinMail::hosted(
         Rc::clone(&core),
         common::app_settings(&core),
+        sending,
         Arc::clone(&spawner) as Arc<dyn Spawner>,
         Arc::new(Listener(heard)),
     );

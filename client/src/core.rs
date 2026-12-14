@@ -208,12 +208,9 @@ impl Core {
     }
 
     /// The in-memory Gmail behind a demo Gmail account, for tests that
-    /// check what went out.
-    #[cfg(test)]
-    pub(crate) fn demo_gmail(
-        &self,
-        account_id: AccountId,
-    ) -> Option<Arc<mailrs_sync::fake::FakeGmail>> {
+    /// check what went out, this crate's and other crates'.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn demo_gmail(&self, account_id: AccountId) -> Option<Arc<mailrs_sync::fake::FakeGmail>> {
         self.demo_mail.as_ref()?.gmail(account_id)
     }
 
