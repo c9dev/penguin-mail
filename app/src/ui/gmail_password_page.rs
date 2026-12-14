@@ -5,10 +5,10 @@
 use adw::prelude::*;
 
 use super::add_account::{banded, boxed_list, heading, label};
-use crate::gmail_password::{self, Action, GmailFailure};
+use mailrs_client::gmail_password::{self, Action, GmailFailure};
 use mailrs_domain::translate::gettext;
 
-pub use crate::gmail_password::TAG;
+pub use mailrs_client::gmail_password::TAG;
 
 /// The page and the widgets the dialog reads and listens to.
 pub struct GmailPasswordPage {

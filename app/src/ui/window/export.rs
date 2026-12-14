@@ -10,8 +10,8 @@ use mailrs_domain::Target;
 use mailrs_sync::export;
 
 use super::MainWindow;
-use crate::open_thread::OpenThread;
 use crate::ui::conversation::ConversationView;
+use mailrs_client::open_thread::OpenThread;
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 impl MainWindow {

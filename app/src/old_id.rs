@@ -15,7 +15,7 @@ const OLD_ID: &str = "dev.penguinmail.PenguinMail";
 /// installs no desktop file, so pointing the mail handler at one would
 /// leave `mailto:` links with no handler at all.
 pub fn carry_over_on_start() {
-    if crate::packaging::BUILT_FOR != crate::packaging::Packaging::Native {
+    if mailrs_client::packaging::BUILT_FOR != mailrs_client::packaging::Packaging::Native {
         return;
     }
     let mut data_dirs = vec![gtk::glib::user_data_dir()];

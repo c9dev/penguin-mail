@@ -16,7 +16,7 @@ use mailrs_domain::Account;
 use mailrs_domain::translate::{fill, gettext};
 use mailrs_sync::services::imap::FolderSubscription;
 
-use crate::core::Core;
+use mailrs_client::core::Core;
 
 /// What a row's check box can do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

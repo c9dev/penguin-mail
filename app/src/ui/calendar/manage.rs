@@ -23,8 +23,8 @@ use super::CalendarView;
 use super::holidays::{self, Region};
 use super::sidebar::{AddKind, ListChange};
 use super::tint;
-use crate::permission::Permission;
 use crate::ui::confirm::{Tone, confirm};
+use mailrs_client::permission::Permission;
 
 /// The colour a new calendar starts in: Blue, the fifth label colour.
 const FIRST_COLOR: usize = 5;
@@ -402,7 +402,11 @@ impl CalendarView {
         if withheld.calendars || withheld.change_calendar_list {
             return self.needs(Permission::ManageCalendars, account);
         }
-        super::ensure_tints(crate::ui::LABEL_COLORS.iter().map(|(hex, _)| *hex));
+        super::ensure_tints(
+            mailrs_client::format::LABEL_COLORS
+                .iter()
+                .map(|(hex, _)| *hex),
+        );
         let dialog = adw::AlertDialog::new(
             Some(&gettext("New Calendar")),
             Some(&new_calendar_body(&self.address_of(account))),
@@ -419,13 +423,13 @@ impl CalendarView {
         crate::ui::name(&swatches, &gettext("Color"));
         let mut first: Option<gtk::ToggleButton> = None;
         let mut buttons = Vec::new();
-        for (index, (hex, _)) in crate::ui::LABEL_COLORS.iter().enumerate() {
+        for (index, (hex, _)) in mailrs_client::format::LABEL_COLORS.iter().enumerate() {
             let swatch = gtk::ToggleButton::builder()
                 .css_classes(["calendar-swatch", &tint::css_class(hex)])
-                .tooltip_text(crate::ui::label_color_name(index))
+                .tooltip_text(mailrs_client::format::label_color_name(index))
                 .active(index == FIRST_COLOR)
                 .build();
-            crate::ui::name(&swatch, &crate::ui::label_color_name(index));
+            crate::ui::name(&swatch, &mailrs_client::format::label_color_name(index));
             match &first {
                 Some(first) => swatch.set_group(Some(first)),
                 None => first = Some(swatch.clone()),
@@ -460,7 +464,10 @@ impl CalendarView {
             let color = buttons
                 .iter()
                 .find(|(swatch, _)| swatch.is_active())
-                .map_or(crate::ui::LABEL_COLORS[FIRST_COLOR].0, |(_, hex)| *hex)
+                .map_or(
+                    mailrs_client::format::LABEL_COLORS[FIRST_COLOR].0,
+                    |(_, hex)| *hex,
+                )
                 .to_string();
             let (copy, typed) = (this.core.calendar_copy(), name.text().trim().to_string());
             this.run_list_edit(
