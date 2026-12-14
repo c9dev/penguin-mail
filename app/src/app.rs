@@ -14,7 +14,7 @@ use gtk::{gio, glib};
 #[cfg(not(windows))]
 use ksni::TrayMethods;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, Address, ChangeEvent, Label, Provider};
+use mailrs_domain::{Account, AccountId, ChangeEvent, Label, Provider};
 use mailrs_store::{accounts, labels, messages};
 use mailrs_sync::{History, MovedFrom};
 
@@ -801,58 +801,27 @@ impl App {
             .unwrap_or_default()
     }
 
-    /// The address and display name mail from this account is sent as.
-    fn identity(&self, account_id: AccountId) -> Address {
-        self.identities()
-            .into_iter()
-            .find(|identity| identity.account_id == account_id)
-            .map(|identity| identity.address)
-            .unwrap_or_else(|| Address {
-                name: None,
-                email: self.account_email(account_id),
-            })
+    /// What starting a message reads of this app: the core, the settings,
+    /// the accounts in sidebar order and their display names.
+    pub(crate) fn outgoing<T>(
+        &self,
+        read: impl FnOnce(&mailrs_client::compose::outgoing::Outgoing) -> T,
+    ) -> T {
+        let accounts = self.accounts();
+        let settings = self.settings.borrow();
+        let names = |id: AccountId| self.names.borrow().get(&id).cloned();
+        read(&mailrs_client::compose::outgoing::Outgoing {
+            core: &self.core,
+            settings: &settings,
+            accounts: &accounts,
+            names: &names,
+        })
     }
 
     /// Every address every account may send from, accounts in sidebar order
     /// and each account's own address first.
     pub fn identities(&self) -> Vec<Identity> {
-        let settings = self.settings.borrow();
-        // A calendar account sends nothing, so it has no place in From.
-        let accounts = self.mail_accounts();
-        let emails: Vec<&str> = accounts.iter().map(|a| a.email.as_str()).collect();
-        let mut identities = Vec::new();
-        for email in settings.ordered(&emails) {
-            let Some(account) = accounts.iter().find(|a| a.email == email) else {
-                continue;
-            };
-            for sender in settings.senders(email) {
-                let name = sender.name.clone().or_else(|| {
-                    // Gmail gives no name for an alias it has none for; the
-                    // account's own name is the right stand-in.
-                    sender
-                        .email
-                        .eq_ignore_ascii_case(email)
-                        .then(|| self.names.borrow().get(&account.id).cloned())
-                        .flatten()
-                });
-                identities.push(Identity {
-                    suffixes: sender.suffixes,
-                    account_id: account.id,
-                    account_email: email.to_string(),
-                    signature: settings.signature_for(email, &sender.email).to_string(),
-                    address: Address {
-                        name,
-                        email: sender.email.clone(),
-                    },
-                    default: sender.default,
-                    masks: self
-                        .core
-                        .account(account.id)
-                        .is_some_and(|sync| sync.services().offers().masked_email),
-                });
-            }
-        }
-        identities
+        self.outgoing(|outgoing| outgoing.identities())
     }
 
     /// Every address one account sends as, to tell its own messages apart.
@@ -860,31 +829,6 @@ impl App {
         let account = self.account_email(account_id);
         let senders = self.settings.borrow().senders(&account);
         senders.into_iter().map(|s| s.email).collect()
-    }
-
-    /// The addresses one account sends as, for picking a reply's sender.
-    pub fn my_addresses(
-        &self,
-        account_id: AccountId,
-        original: &mailrs_domain::MessageMeta,
-        delivered_to: &[String],
-    ) -> Vec<Address> {
-        let account = self.account_email(account_id);
-        let mut senders = self.settings.borrow().senders(&account);
-        for sender in &mut senders {
-            if sender.name.is_none() && sender.email.eq_ignore_ascii_case(&account) {
-                sender.name = self.names.borrow().get(&account_id).cloned();
-            }
-        }
-        let mail = self
-            .core
-            .account(account_id)
-            .map(|sync| sync.services().mail.clone());
-        let masked = |email: &str| {
-            mail.as_ref()
-                .is_some_and(|mail| mail.is_masked(email) == Some(true))
-        };
-        mailrs_client::compose::reply_addresses(&senders, original, delivered_to, masked)
     }
 
     /// The dictionaries a composer for `account_id` should check against.

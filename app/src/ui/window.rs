@@ -11,8 +11,8 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{
-    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label,
-    Provider, RemoveSetting, Role, SignInClient, Target, ThreadSummary,
+    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, Provider,
+    RemoveSetting, Role, SignInClient, Target, ThreadSummary,
 };
 use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
@@ -2880,54 +2880,15 @@ impl MainWindow {
         else {
             return;
         };
+        let mut draft = app.outgoing(|outgoing| outgoing.answer(kind, &answering));
         let mailrs_client::open_thread::Answering {
             account_id,
             target,
-            delivered_to,
-            text,
             html,
-            thread,
             attachments,
-            secret,
+            ..
         } = answering;
-        let forwarded_html = html.clone();
-        // Every address the account sends as, so the reply comes from the
-        // one the message was written to.
-        let mine = app.my_addresses(account_id, &target, &delivered_to);
-        let mut draft = compose::respond(
-            kind,
-            account_id,
-            &mine,
-            &target,
-            &text,
-            html.as_deref(),
-            &thread,
-        );
-        let task = if kind == ReplyKind::Forward {
-            mailrs_client::settings::AccountUse::Forwards
-        } else {
-            mailrs_client::settings::AccountUse::Replies
-        };
-        if let Some(outgoing) = app.account_for(task, Some(account_id))
-            && outgoing != account_id
-        {
-            draft.use_account(outgoing, app.blank_draft(outgoing).from);
-            if kind != ReplyKind::Forward {
-                let mine = app.my_addresses(outgoing, &target, &delivered_to);
-                draft.to.retain(|to| {
-                    !mine
-                        .iter()
-                        .any(|own| own.email.eq_ignore_ascii_case(&to.email))
-                });
-                draft.cc.retain(|cc| {
-                    !mine
-                        .iter()
-                        .any(|own| own.email.eq_ignore_ascii_case(&cc.email))
-                });
-            }
-        }
-        // A message that arrived encrypted is answered encrypted.
-        draft.encrypt |= secret;
+        let forwarded_html = html;
         if attachments.is_empty() {
             app.open_composer(draft, Signature::Add);
             return;
