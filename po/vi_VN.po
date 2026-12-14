@@ -15713,35 +15713,35 @@ msgstr ""
 msgid "This rule is read-only, so Penguin Mail leaves it as it is."
 msgstr "Quy tắc này chỉ đọc nên Penguin Mail giữ nguyên."
 
-#: sync/src/services/microsoft/calendar.rs:457
+#: sync/src/services/microsoft/calendar.rs:458
 msgid "Outlook cannot repeat an event that way."
 msgstr "Outlook không thể lặp lại sự kiện theo cách đó."
 
-#: sync/src/services/microsoft/calendar.rs:882
+#: sync/src/services/microsoft/calendar.rs:883
 msgid "Outlook cannot attach a file to an event."
 msgstr "Outlook không thể đính kèm tệp vào sự kiện."
 
-#: sync/src/services/microsoft/calendar.rs:887
+#: sync/src/services/microsoft/calendar.rs:888
 msgid "Outlook has no files to share."
 msgstr "Outlook không có tệp để chia sẻ."
 
-#: sync/src/services/microsoft/calendar.rs:897
+#: sync/src/services/microsoft/calendar.rs:898
 msgid "Outlook cannot move an event to another calendar."
 msgstr "Outlook không thể chuyển sự kiện sang lịch khác."
 
-#: sync/src/services/microsoft/calendar.rs:955
+#: sync/src/services/microsoft/calendar.rs:956
 msgid "Outlook cannot take a calendar off the list."
 msgstr "Outlook không thể xóa lịch khỏi danh sách."
 
-#: sync/src/services/microsoft/calendar.rs:960
+#: sync/src/services/microsoft/calendar.rs:961
 msgid "Outlook cannot hide a calendar on all your devices."
 msgstr "Outlook không thể ẩn lịch trên mọi thiết bị."
 
-#: sync/src/services/microsoft/calendar.rs:965
+#: sync/src/services/microsoft/calendar.rs:966
 msgid "Outlook cannot subscribe to a calendar by its address."
 msgstr "Outlook không thể đăng ký lịch bằng địa chỉ."
 
-#: sync/src/services/microsoft/calendar.rs:969
+#: sync/src/services/microsoft/calendar.rs:970
 msgid "Outlook has no other calendars to add."
 msgstr "Outlook không có lịch khác để thêm."
 
