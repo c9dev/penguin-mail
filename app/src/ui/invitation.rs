@@ -9,7 +9,6 @@
 #![cfg_attr(windows, allow(clippy::missing_const_for_thread_local))]
 
 mod outline;
-pub mod strip;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -17,15 +16,16 @@ use std::rc::Rc;
 use adw::prelude::*;
 use chrono::{DateTime, Days, Local, TimeDelta};
 use mailrs_domain::invitation::{Answer, Card, Invitation, Method, Scope, When};
-use mailrs_domain::{AccountId, Address, EpochMillis};
+use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::{Change, Spot};
 
 use crate::ui::calendar::tint;
 use crate::ui::name;
 use mailrs_client::calendar_words as words;
 use mailrs_client::format::{event_moved_from, event_when};
+use mailrs_client::invitation::strip::{self, Strip};
+use mailrs_client::invitation::{AddTo, Showing};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
-use strip::Strip;
 
 /// What the card asks the window to do.
 pub enum Action {
@@ -47,19 +47,6 @@ pub enum Action {
     /// Ask for the calendar permission the account withheld, so the event
     /// can show in Calendar.
     GrantAccess,
-}
-
-/// A calendar the card offers to add a file's events to.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AddTo {
-    pub account_id: AccountId,
-    /// The provider's id for the calendar.
-    pub calendar: String,
-    /// What the picker says: the calendar's name, with the account's
-    /// address after it when the person has more than one.
-    pub label: String,
-    /// The account's own calendar, which the picker starts on.
-    pub primary: bool,
 }
 
 /// The calendars of one account a file's events can go on: the ones it
@@ -98,44 +85,6 @@ pub enum Proposal {
     At(EpochMillis),
     /// Whatever the user picks from a calendar.
     Pick,
-}
-
-/// One invitation as the card shows it.
-#[derive(Clone)]
-pub struct Showing {
-    /// The message that carries the invitation, which the card sits in.
-    pub message_id: String,
-    pub invitation: Invitation,
-    /// The other events of the same file, for a card that adds them.
-    pub also: Vec<Invitation>,
-    pub change: Option<Change>,
-    /// The answer the user already sent, if any. It wins over the guest
-    /// list the organizer sent, which was written before the user answered.
-    pub answer: Option<Answer>,
-    /// The addresses of the account the message arrived in, so the card can
-    /// find the user among the guests and call them "You".
-    pub me: Vec<String>,
-    /// Where the event sits in the calendar's copy on this computer, once
-    /// the thread run has looked. `None` until then, and for an event the
-    /// copy lacks.
-    pub on_calendar: Option<Spot>,
-}
-
-impl Showing {
-    /// The address an answer goes out as: the one the invitation reached,
-    /// under the name the organizer put on the guest list, so a reply
-    /// matches the guest it answers for. An invitation that lists none of
-    /// the account's addresses answers as the account itself.
-    pub fn answering_as(&self) -> Option<Address> {
-        let guest = self.invitation.me(&self.me);
-        Some(Address {
-            name: guest.and_then(|guest| guest.who.name.clone()),
-            email: match guest {
-                Some(guest) => guest.who.email.clone(),
-                None => self.me.first()?.clone(),
-            },
-        })
-    }
 }
 
 /// One line of the guest list.

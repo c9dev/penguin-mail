@@ -121,7 +121,7 @@ impl Dictionaries {
 /// Where a Windows user puts a dictionary the installer does not ship.
 #[cfg(windows)]
 pub fn own_folder() -> Option<PathBuf> {
-    crate::exe::local_data().map(|dir| dir.join("dictionaries"))
+    mailrs_client::exe::local_data().map(|dir| dir.join("dictionaries"))
 }
 
 /// Where dictionaries live: `$DICPATH` first, then the user's own, then the
@@ -138,7 +138,7 @@ fn dictionary_paths() -> Vec<PathBuf> {
     #[cfg(windows)]
     paths.extend(own_folder());
     #[cfg(windows)]
-    paths.extend(crate::exe::beside("share/hunspell"));
+    paths.extend(mailrs_client::exe::beside("share/hunspell"));
     paths.push(PathBuf::from("/usr/share/hunspell"));
     paths.push(PathBuf::from("/usr/share/myspell/dicts"));
     paths

@@ -1,8 +1,8 @@
 //! Ask for a suggestion, review it, then replace the held words.
 
 use super::*;
-use crate::assistant::{self, reading::Reader};
-use crate::settings::Feature;
+use mailrs_client::assistant::{self, reading::Reader};
+use mailrs_client::settings::Feature;
 use std::sync::Arc;
 
 impl Composer {
@@ -95,7 +95,7 @@ impl Composer {
             .margin_bottom(18)
             .build();
         let disclosure = gtk::Label::builder().wrap(true).xalign(0.0)
-            .label(format!("{}\n{}", crate::translation::destination_of(&config), gettext("Review the suggestion before applying it. It replaces the selected text, or the body above the signature. Formatting in that part is replaced. Only Suggest a Reply can read the conversation and its attachments."))).build();
+            .label(format!("{}\n{}", mailrs_client::translation::goes_to(&config), gettext("Review the suggestion before applying it. It replaces the selected text, or the body above the signature. Formatting in that part is replaced. Only Suggest a Reply can read the conversation and its attachments."))).build();
         content.append(&disclosure);
         let instruction = gtk::TextView::builder()
             .wrap_mode(gtk::WrapMode::WordChar)

@@ -1,4 +1,4 @@
-//! The window behind the engine run. `crate::protection::run` decides what
+//! The window behind the engine run. `mailrs_client::protection::run` decides what
 //! happens to a protected message; this file is the adapter that gives it
 //! the thread on screen and makes the calls it asks for, on the GTK thread.
 //! The [`Ports`] are the thread run's, from `thread.rs`.
@@ -11,10 +11,10 @@ use mailrs_domain::{AccountId, MessageBody, Target};
 
 use super::MainWindow;
 use super::thread::Ports;
-use crate::protection::run::{Answer, Claimed, Desk, Effects, Engines, Installed};
-use crate::protection::{Engine, Read};
 use crate::ui::conversation::ConversationView;
-use crate::{pgp, smime};
+use mailrs_client::protection::run::{Answer, Claimed, Desk, Effects, Engines, Installed};
+use mailrs_client::protection::{Engine, Read};
+use mailrs_client::{pgp, smime};
 
 impl MainWindow {
     /// Starts the engine on the message `view` shows, without holding up

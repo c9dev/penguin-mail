@@ -654,7 +654,7 @@ fn context() -> webkit::WebContext {
             context.set_cache_model(webkit::CacheModel::DocumentViewer);
             #[cfg(feature = "packaging-appimage")]
             context.add_path_to_sandbox(
-                crate::appimage::root().expect("AppImage root is configured"),
+                mailrs_client::appimage::root().expect("AppImage root is configured"),
                 true,
             );
             context

@@ -10,6 +10,22 @@ export GIO_MODULE_DIR="$SNAP/usr/lib/$arch/gio/modules"
 # libproxy's backend has an absolute runpath into /usr, outside the snap.
 export LD_LIBRARY_PATH="$SNAP/usr/lib/$arch:$SNAP/usr/lib/$arch/libproxy:$SNAP/usr/lib/$arch/webkitgtk-6.0/injected-bundle${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
+# The compositor's socket can be outside the snap's private runtime directory.
+case ${WAYLAND_DISPLAY:-} in
+    ""|/*) ;;
+    *)
+        if [ -n "$XDG_RUNTIME_DIR" ] && [ ! -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]; then
+            session_socket="${XDG_RUNTIME_DIR%/*}/$WAYLAND_DISPLAY"
+            if [ -S "$session_socket" ]; then
+                export WAYLAND_DISPLAY="$session_socket"
+            fi
+        fi
+        ;;
+esac
+
+# The Wayland backend needs keyboard layout data to read the compositor's keymap.
+export XKB_CONFIG_ROOT="${XKB_CONFIG_ROOT:-$SNAP/usr/share/xkeyboard-config-2}"
+
 # Fontconfig reads the snap's own rules, as snapcraft's gnome extension
 # does. The host's /etc/fonts links its rules into a /usr the snap cannot
 # see, and without them "sans-serif" falls on any font. snap/local/fonts.conf
