@@ -4,7 +4,7 @@
 #
 #   1. Views do not know their host: PenguinMailUI imports only SwiftUI,
 #      Foundation, Observation, WebKit and the ffi module, and names no
-#      GTK, GLib or AppKit window or application.
+#      GTK, GLib or AppKit window, panel, alert or application.
 #   2. The ffi interface is the native app's: no gtk, glib, gio, gdk or
 #      libadwaita in the dependency tree of mailrs-ffi or mailrs-client.
 #   3. One handover point to GTK: only app/src/native/handover.rs opens a
@@ -37,7 +37,7 @@ forbid() {
 ui=$(find macos/Sources/PenguinMailUI -name '*.swift' | sort)
 if [ -n "$ui" ]; then
     # shellcheck disable=SC2086
-    forbid 1 'GTK|GLib|\bNSWindow|\bNSHostingView\b|\bNSHostingController\b|\bNSApplication|\bNSApp\b' $ui
+    forbid 1 'GTK|GLib|\bNSWindow|\bNSHostingView\b|\bNSHostingController\b|\bNSApplication|\bNSApp\b|\bNSPanel\b|\bNSAlert\b|\bNSOpenPanel\b|\bNSSavePanel\b' $ui
     # Imports outside the allowed ones, @testable and `import struct` included.
     # shellcheck disable=SC2086
     imports=$(grep -nE '^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*import[[:space:]]' $ui |
@@ -49,10 +49,14 @@ if [ -n "$ui" ]; then
     fi
 fi
 
-# Rule 2.
+# Rule 2. A tree cargo cannot list fails the check rather than pass it.
 for crate in mailrs-ffi mailrs-client; do
-    gtk=$(cargo tree --quiet -p "$crate" -e normal --target all --prefix none --color never |
-        sed "s/ (\*)//" |
+    if ! tree=$(cargo tree --quiet -p "$crate" -e normal --target all --prefix none --color never); then
+        echo "rule 2 unchecked: cargo tree failed for $crate" >&2
+        broken=1
+        continue
+    fi
+    gtk=$(echo "$tree" | sed "s/ (\*)//" |
         grep -E '^(gtk|gdk|glib|gio|libadwaita|adw)[0-9a-z_-]* v' | sort -u || true)
     if [ -n "$gtk" ]; then
         echo "rule 2 broken: $crate depends on" >&2

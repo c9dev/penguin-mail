@@ -37,6 +37,10 @@ unset RUSTC_WORKSPACE_WRAPPER CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUI
 export CARGO_TARGET_DIR="$work/cargo"
 # The Swift tests link this library, and Package.swift asks for macOS 26.
 export MACOSX_DEPLOYMENT_TARGET=26.0
+# The generator needs only the interface, and the tests only a library to
+# link, so this build keeps no incremental state and no debug info. With
+# them it took 13 GB.
+export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
 "${CARGO:-cargo}" build --quiet -p mailrs-ffi -p mailrs-uniffi-bindgen
 rust=$CARGO_TARGET_DIR/debug
 

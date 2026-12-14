@@ -26,8 +26,9 @@ let package = Package(
             dependencies: ["PenguinMailFFIC"],
             path: "Generated/PenguinMailFFI"
         ),
-        // Rule 1 of the hybrid: SwiftUI, Foundation, Observation and the
-        // ffi module, nothing else. scripts/check-native-rules.sh checks it.
+        // Rule 1 of the hybrid: SwiftUI, Foundation, Observation, WebKit
+        // and the ffi module, nothing else. scripts/check-native-rules.sh
+        // checks it.
         .target(
             name: "PenguinMailUI",
             dependencies: ["PenguinMailFFI"]

@@ -68,6 +68,9 @@ fn link_native_mac() {
         println!("cargo:rustc-link-lib=framework={framework}");
     }
     for input in [
+        "Cargo.toml",
+        "Cargo.lock",
+        "ffi/Cargo.toml",
         "ffi/src",
         "ffi/bindgen",
         "macos/Package.swift",
