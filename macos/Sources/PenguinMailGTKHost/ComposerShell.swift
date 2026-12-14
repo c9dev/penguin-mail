@@ -27,6 +27,20 @@ final class ComposerShell: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
+        followTitle()
+    }
+
+    /// Keeps the window's title on the subject as it is typed.
+    private func followTitle() {
+        withObservationTracking {
+            _ = model.title
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.window.title = self.model.title
+                self.followTitle()
+            }
+        }
     }
 
     /// Opens a composer on `draft`. `unsaved` is for a message that came
@@ -41,12 +55,14 @@ final class ComposerShell: NSObject, NSWindowDelegate {
         shell.window.makeKeyAndOrderFront(nil)
     }
 
-    /// Saves what every open composer holds that no save has, for the app
-    /// quitting while windows are open.
-    static func saveAll() async {
+    /// Keeps what every open composer holds, for the app quitting while
+    /// windows are open. False when some composer could not be saved.
+    static func saveAll() async -> Bool {
+        var kept = true
         for shell in open {
-            await shell.model.flush()
+            if await !shell.model.flush() { kept = false }
         }
+        return kept
     }
 
     /// The open panel, as a sheet on the window.

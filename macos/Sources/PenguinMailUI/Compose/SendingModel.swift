@@ -73,7 +73,8 @@ public final class SendingModel {
                 self.waiting = nil
             }
         case .sent(let said):
-            waiting = nil
+            // An older message going says nothing of a newer one's Undo,
+            // which its own expiry ends.
             say(said)
         case .failed(let reason, let draft):
             say(reason)

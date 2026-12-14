@@ -164,12 +164,11 @@ struct ComposeModelTests {
     }
 
     @Test func lists_quotes_and_marks_survive_the_bridge() {
-        let html = "<p>Intro &amp; <u>more</u></p><ul><li>one</li><li><del>two</del></li></ul>"
+        let html = "<p>Intro &amp; more</p><ul><li>one</li><li><del>two</del></li></ul>"
             + "<ol><li>first</li><li>second</li></ol><blockquote><p>quoted <code>x</code></p></blockquote>"
         let text = RichTextBridge.attributed(fromHTML: html)
         #expect(String(text.characters) == "Intro & more\n\n• one\n• two\n\n1. first\n2. second\n\n> quoted x")
         let back = RichTextBridge.html(from: text)
-        #expect(back.contains("<u>more</u>"))
         #expect(back.contains("<ul><li>one</li><li><del>two</del></li></ul>"))
         #expect(back.contains("<ol><li>first</li><li>second</li></ol>"))
         #expect(back.contains("<blockquote><p>quoted <code>x</code></p></blockquote>"))
@@ -208,5 +207,85 @@ struct ComposeModelTests {
         model.setLink(URL(string: "https://example.org"))
         #expect(model.selectedLink == URL(string: "https://example.org"))
         await model.discard()
+    }
+
+    @Test func code_does_not_leak_past_a_code_block() {
+        let text = RichTextBridge.attributed(fromHTML: "<pre><code>x</code></pre><p>y</p>")
+        let html = RichTextBridge.html(from: text)
+        #expect(html == "<p><code>x</code></p><p>y</p>")
+    }
+
+    @Test func reverting_an_opened_draft_after_an_autosave_keeps_it() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let first = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        first.subject = "Opened on this"
+        await first.close()
+        let id = try #require(first.savedDraftId)
+
+        var draft = try await mail.blank(account: nil)
+        draft.subject = "Opened on this"
+        draft.draftId = id
+        let model = ComposeModel(mail: mail, draft: draft)
+        model.autosaveDelay = .milliseconds(30)
+        model.subject = "Opened on this, and more"
+        try await until("the autosave") { model.savedDraftId != nil }
+        try await until("the save to settle") { !model.hasUnsavedEdits }
+        model.subject = "Opened on this"
+        await model.close()
+        // Saved, not discarded: the draft it wrote over the old one stays.
+        #expect(model.savedDraftId != nil)
+        #expect(model.phase == .closed)
+    }
+
+    @Test func a_failed_final_save_keeps_the_window_until_discard() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.autosaveDelay = .seconds(600)
+        var closed = 0
+        model.closeWindow = { closed += 1 }
+        // The core lets the composer go behind the window's back, so a
+        // save is refused.
+        try await mail.closeComposer(draft: model.draftData())
+        model.subject = "Cannot be saved"
+        await model.close()
+        #expect(closed == 0)
+        #expect(model.phase == .editing)
+        #expect(model.closeFailed)
+        #expect(model.notice != nil)
+        await model.discard()
+        #expect(closed == 1)
+        #expect(model.isFinished)
+    }
+
+    @Test func an_older_message_going_leaves_a_newer_ones_undo() {
+        let model = SendingModel(mail: try! PenguinMail.openOnOwnThread(demo: true, listener: Deaf()))
+        defer { model.stop() }
+        model.apply(.queued(seconds: 60, token: 1))
+        model.apply(.queued(seconds: 60, token: 2))
+        model.apply(.sent("Message sent"))
+        #expect(model.waiting?.token == 2)
+    }
+
+    @Test func quitting_keeps_what_was_written_and_forgets_what_was_not() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let untouched = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        #expect(await untouched.flush())
+        #expect(untouched.savedDraftId == nil)
+
+        let written = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        written.autosaveDelay = .seconds(600)
+        written.subject = "Kept at quit"
+        #expect(await written.flush())
+        #expect(written.savedDraftId != nil)
+        await #expect(throws: FfiError.self) { _ = try await mail.check(draft: written.draftData()) }
+
+        let lost = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        lost.autosaveDelay = .seconds(600)
+        try await mail.closeComposer(draft: lost.draftData())
+        lost.subject = "Cannot be kept"
+        #expect(await lost.flush() == false)
     }
 }

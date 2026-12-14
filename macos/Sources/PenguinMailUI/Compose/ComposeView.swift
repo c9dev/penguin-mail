@@ -121,7 +121,6 @@ public struct ComposeView: View {
         HStack(spacing: 4) {
             styleButton(.bold, title: tr("Bold"), symbol: "bold")
             styleButton(.italic, title: tr("Italic"), symbol: "italic")
-            styleButton(.underline, title: tr("Underline"), symbol: "underline")
             Divider().frame(height: 16)
             Button {
                 address = model.selectedLink?.absoluteString ?? ""
@@ -252,6 +251,9 @@ public struct ComposeView: View {
 
     private var sendBar: some View {
         HStack {
+            if model.closeFailed {
+                Button(tr("Discard"), role: .destructive) { Task { await model.discard() } }
+            }
             Spacer()
             Button(tr("Send")) { Task { await model.send() } }
                 .keyboardShortcut(.return, modifiers: .command)

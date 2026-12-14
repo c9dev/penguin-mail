@@ -380,13 +380,53 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
         .attachments
         .into_iter()
         .map(|file| OutgoingAttachment {
+            mime_type: if file.mime_type.trim().is_empty() {
+                guessed_mime(&file.filename).to_string()
+            } else {
+                file.mime_type
+            },
             filename: file.filename,
-            mime_type: file.mime_type,
             data: file.data.into(),
             content_id: file.content_id,
         })
         .collect();
     draft
+}
+
+/// The media type a file name's extension names, for a file Swift sent
+/// without one. The GTK composer asks GIO; this has no GIO, so it knows
+/// the common types and falls back to the same `application/octet-stream`.
+fn guessed_mime(filename: &str) -> &'static str {
+    let extension = filename
+        .rsplit_once('.')
+        .map(|(_, extension)| extension.to_ascii_lowercase())
+        .unwrap_or_default();
+    match extension.as_str() {
+        "pdf" => "application/pdf",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "heic" => "image/heic",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        "txt" => "text/plain",
+        "csv" => "text/csv",
+        "html" | "htm" => "text/html",
+        "md" => "text/markdown",
+        "ics" => "text/calendar",
+        "json" => "application/json",
+        "zip" => "application/zip",
+        "doc" => "application/msword",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "mp3" => "audio/mpeg",
+        "m4a" => "audio/mp4",
+        "wav" => "audio/wav",
+        "mp4" => "video/mp4",
+        "mov" => "video/quicktime",
+        _ => "application/octet-stream",
+    }
 }
 
 /// What stops `draft` going out now, in the words the GTK composer shows.
@@ -829,5 +869,18 @@ impl PenguinMail {
         self.post(move |owned| {
             owned.composing.listener.replace(Some(listener));
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::guessed_mime;
+
+    #[test]
+    fn a_file_without_a_type_gets_one_from_its_extension() {
+        assert_eq!(guessed_mime("Report.PDF"), "application/pdf");
+        assert_eq!(guessed_mime("photo.jpeg"), "image/jpeg");
+        assert_eq!(guessed_mime("archive.unknown"), "application/octet-stream");
+        assert_eq!(guessed_mime("no-extension"), "application/octet-stream");
     }
 }

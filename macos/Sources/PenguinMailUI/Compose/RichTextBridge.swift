@@ -11,8 +11,7 @@ struct PictureAttribute: AttributedStringKey {
 
 /// The editor's `AttributedString` and the HTML the core reads and writes.
 ///
-/// Swift writes and reads one small subset: bold, italic, underline,
-/// strikethrough, code, links, pictures, bulleted and numbered lists and
+/// Swift writes and reads one small subset: bold, italic, strikethrough, code, links, pictures, bulleted and numbered lists and
 /// quotes. Rust's `RichBody::from_html` and `to_html` are the judge of
 /// what a body is, on save and send; this only carries it across.
 ///
@@ -24,7 +23,6 @@ public enum RichTextBridge {
     struct Style: Equatable {
         var bold = false
         var italic = false
-        var underline = false
         var strike = false
         var code = false
         var link: URL?
@@ -54,7 +52,7 @@ public enum RichTextBridge {
         let flags = flags(font: run.font, intent: run.inlinePresentationIntent, in: context)
         return Style(
             bold: flags.bold, italic: flags.italic,
-            underline: run.underlineStyle != nil, strike: run.strikethroughStyle != nil,
+            strike: run.strikethroughStyle != nil,
             code: flags.code, link: run.link, picture: run[PictureAttribute.self])
     }
 
@@ -106,7 +104,6 @@ public enum RichTextBridge {
         if let font = font(bold: style.bold, italic: style.italic, code: style.code) {
             container.font = font
         }
-        if style.underline { container.underlineStyle = .single }
         if style.strike { container.strikethroughStyle = .single }
         if let link = style.link { container.link = link }
         if let picture = style.picture { container[PictureAttribute.self] = picture }
@@ -218,7 +215,7 @@ enum HTMLWriter {
     }
 
     /// Runs of one style, each wrapped in its tags, innermost first: code,
-    /// bold, italic, underline, strikethrough, link.
+    /// bold, italic, strikethrough, link.
     static func inline(_ pieces: [(Character, RichTextBridge.Style)]) -> String {
         var out = ""
         var index = 0
@@ -242,7 +239,6 @@ enum HTMLWriter {
             if style.code { html = "<code>\(html)</code>" }
             if style.bold { html = "<strong>\(html)</strong>" }
             if style.italic { html = "<em>\(html)</em>" }
-            if style.underline { html = "<u>\(html)</u>" }
             if style.strike { html = "<del>\(html)</del>" }
             if let link = style.link { html = "<a href=\"\(escape(link.absoluteString))\">\(html)</a>" }
             out += html
@@ -378,9 +374,8 @@ struct HTMLReader {
             picture(source: attributes["src"] ?? "", alt: attributes["alt"] ?? "")
         case "strong", "b": style.bold = !closing
         case "em", "i": style.italic = !closing
-        case "u": style.underline = !closing
         case "del", "s", "strike": style.strike = !closing
-        case "code": style.code = !closing || inPre
+        case "code": style.code = !closing
         case "a":
             if closing {
                 style.link = links.popLast() ?? nil

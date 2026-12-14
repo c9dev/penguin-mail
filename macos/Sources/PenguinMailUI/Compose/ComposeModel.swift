@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The character styles the toolbar and the keyboard change.
 public enum TextStyle: CaseIterable, Sendable {
-    case bold, italic, underline
+    case bold, italic
 }
 
 /// The two kinds of list a line can start.
@@ -52,6 +52,9 @@ public final class ComposeModel {
     public private(set) var notice: String?
     /// The saved draft this composer wrote last.
     public private(set) var savedDraftId: String?
+    /// The last close could not save, so the window stayed: the writer may
+    /// try again or discard.
+    public private(set) var closeFailed = false
 
     /// Called once the window can go: after a send, a save, or a discard.
     public var closeWindow: () -> Void = {}
@@ -235,7 +238,6 @@ public final class ComposeModel {
                 switch style {
                 case .bold: flags.bold
                 case .italic: flags.italic
-                case .underline: attributes.underlineStyle != nil
                 }
             if !on { return false }
         }
@@ -251,7 +253,6 @@ public final class ComposeModel {
             switch style {
             case .bold: flags.bold = on
             case .italic: flags.italic = on
-            case .underline: attributes.underlineStyle = on ? .single : nil
             }
             attributes.inlinePresentationIntent = nil
             attributes.font = RichTextBridge.font(bold: flags.bold, italic: flags.italic, code: flags.code)
@@ -345,8 +346,9 @@ public final class ComposeModel {
             do {
                 let data = try await Task.detached { try Data(contentsOf: url) }.value
                 attachments.append(
+                    // No type: the core guesses it from the name.
                     AttachmentFile(
-                        filename: url.lastPathComponent, mimeType: Self.mimeType(of: url),
+                        filename: url.lastPathComponent, mimeType: "",
                         data: data, contentId: nil))
                 edited()
             } catch {
@@ -359,23 +361,6 @@ public final class ComposeModel {
         guard attachments.indices.contains(index) else { return }
         attachments.remove(at: index)
         edited()
-    }
-
-    /// The media type a file's extension names; the core takes any.
-    static func mimeType(of url: URL) -> String {
-        let types = [
-            "pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
-            "gif": "image/gif", "heic": "image/heic", "webp": "image/webp", "svg": "image/svg+xml",
-            "txt": "text/plain", "csv": "text/csv", "html": "text/html", "md": "text/markdown",
-            "json": "application/json", "zip": "application/zip", "ics": "text/calendar",
-            "doc": "application/msword",
-            "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            "mp3": "audio/mpeg", "m4a": "audio/mp4", "wav": "audio/wav", "mp4": "video/mp4",
-            "mov": "video/quicktime",
-        ]
-        return types[url.pathExtension.lowercased()] ?? "application/octet-stream"
     }
 
     // MARK: Send and close
@@ -416,6 +401,9 @@ public final class ComposeModel {
         let empty =
             to.isBlank && cc.isBlank && bcc.isBlank && subject.isBlank && attachments.isEmpty
             && String(body.characters).isBlank
+        // A draft the composer opened on was written over by its saves, so
+        // leaving it as it opened still has to keep what they hold.
+        if base.draftId != nil, savedDraftId != nil { return empty }
         if empty { return true }
         if cameBack { return false }
         if edits == 0 { return true }
@@ -439,6 +427,7 @@ public final class ComposeModel {
             await save()
             if edits > savedEdits {
                 phase = .editing
+                closeFailed = true
                 return
             }
             try? await mail.closeComposer(draft: draftData())
@@ -458,10 +447,26 @@ public final class ComposeModel {
         closeWindow()
     }
 
-    /// Saves what is unsaved now, for the app quitting with the window open.
-    public func flush() async {
+    /// Keeps what the composer holds, for the app quitting with the window
+    /// open, and lets the composer go. Says whether nothing was lost: a
+    /// message still being handed over is waited for, an untouched one
+    /// saves nothing, and a save that fails answers false.
+    public func flush() async -> Bool {
         autosave?.cancel()
-        await save()
+        while phase == .sending || phase == .closing {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        guard phase == .editing else { return true }
+        if holdsNothing {
+            try? await mail.discard(draft: draftData())
+            savedDraftId = nil
+        } else {
+            await save()
+            if edits > savedEdits { return false }
+            try? await mail.closeComposer(draft: draftData())
+        }
+        phase = .closed
+        return true
     }
 
     static func words(_ error: Error) -> String {
