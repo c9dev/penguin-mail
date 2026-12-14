@@ -1,0 +1,553 @@
+//! `ffi`'s adapter of the thread run's two ports, beside the GTK
+//! window's in `app/src/ui/window/thread.rs`.
+//!
+//! The store and server calls are `client`'s [`CoreThread`], which the
+//! window shares. The settings are the person's, through [`Preferences`].
+//! What the first native window leaves out answers "none": invitation
+//! cards, translation, read receipts, booking cards, the engine for
+//! signed and encrypted mail, sender photos and logos, and the pictures
+//! a body names by `cid:` or an attachment row shows, which no Swift
+//! page asks for yet.
+
+use std::cell::RefCell;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
+use std::sync::Arc;
+use std::time::Duration;
+
+use futures::future::LocalBoxFuture;
+use mailrs_client::core::Core;
+use mailrs_client::invitation::strip::Strip;
+use mailrs_client::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::core_thread::CoreThread;
+use mailrs_client::open_thread::run::{
+    self, Answer, BookingCards, Card, Desk, Effects, Fetched, InlinePictures, ReceiptCard, Stored,
+};
+use mailrs_client::open_thread::{Cleaned, OpenThread, Parsed, ToClean, Translation, Unsent};
+use mailrs_client::press::triage::Cancel;
+use mailrs_client::press::{self, PressEffects, Question};
+use mailrs_client::protection::Read;
+use mailrs_client::sending::Clock;
+use mailrs_client::settings::RemoteImages;
+use mailrs_client::wanted::Screen;
+use mailrs_domain::invitation::Invitation;
+use mailrs_domain::{
+    Account, AccountId, Attachment, EpochMillis, FlagColor, MessageBody, MessageMeta, Target,
+};
+use mailrs_store::image_senders::ImageSender;
+use mailrs_store::outbox::Queued;
+use mailrs_sync::{History, MailAction, MovedFrom, Opened, Spot};
+
+use super::{Holding, ThreadSink, View};
+use crate::listing::OwnerClock;
+use crate::owner::{Owned, Preferences};
+
+/// What the desk answers from without waiting: the accounts' addresses
+/// and the senders whose pictures may load, read with each thread's
+/// stored copy.
+#[derive(Default)]
+struct Known {
+    accounts: Vec<Account>,
+    image_senders: Vec<ImageSender>,
+}
+
+/// One conversation's ports, as its runs see them.
+pub(super) struct Ports {
+    core: Rc<Core>,
+    reads: CoreThread,
+    settings: Rc<dyn Preferences>,
+    view: Rc<View>,
+    clock: OwnerClock,
+    known: RefCell<Known>,
+    #[cfg_attr(not(feature = "fake"), allow(dead_code))]
+    hold: Option<Holding>,
+}
+
+impl Ports {
+    pub(super) fn new(owned: &Rc<Owned>, view: Rc<View>, hold: Option<Holding>) -> Ports {
+        Ports {
+            core: Rc::clone(&owned.core),
+            reads: CoreThread::new(Rc::clone(&owned.core)),
+            settings: Rc::clone(&owned.settings),
+            view,
+            clock: OwnerClock {
+                core: Rc::clone(&owned.core),
+                tasks: owned.tasks.spawner(),
+            },
+            known: RefCell::default(),
+            hold,
+        }
+    }
+
+    /// Starts `work` among the owner's tasks.
+    pub(super) fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
+        self.clock.spawn(work);
+    }
+
+    fn sink(&self) -> &Arc<dyn ThreadSink> {
+        &self.view.sink
+    }
+
+    /// Fetches `attachment` of `message_id` and writes it to `to`.
+    pub(super) async fn save_attachment(
+        &self,
+        account_id: AccountId,
+        message_id: String,
+        attachment: Attachment,
+        to: String,
+    ) -> anyhow::Result<()> {
+        let sync = self
+            .core
+            .account(account_id)
+            .ok_or_else(|| anyhow::anyhow!("the account has stopped syncing"))?;
+        let part = attachment
+            .attachment_id
+            .ok_or_else(|| anyhow::anyhow!("the server names no way to fetch the file"))?;
+        let data = self
+            .core
+            .call_for(account_id, async move {
+                sync.attachment(&message_id, &part).await
+            })
+            .await?;
+        self.core
+            .call(
+                async move { tokio::task::spawn_blocking(move || std::fs::write(to, data)).await? },
+            )
+            .await
+    }
+}
+
+impl Screen for Ports {
+    fn is_showing(&self, target: &Target) -> bool {
+        self.view.is_showing(target)
+    }
+}
+
+impl Desk for Ports {
+    fn open_thread(&self, read: &mut dyn FnMut(&OpenThread)) {
+        self.view.read(read);
+    }
+
+    fn start_loading(&self) -> u64 {
+        self.view.start_loading()
+    }
+
+    fn still_loading(&self, ticket: u64) -> bool {
+        self.view.still_loading(ticket)
+    }
+
+    fn me(&self, account_id: AccountId) -> Vec<String> {
+        self.known
+            .borrow()
+            .accounts
+            .iter()
+            .find(|account| account.id == account_id)
+            .map(|account| vec![account.email.clone()])
+            .unwrap_or_default()
+    }
+
+    fn images_allowed(&self, senders: &[String]) -> bool {
+        let remote = self.settings.settings().remote_images;
+        mailrs_client::images::allowed_for(remote, &self.known.borrow().image_senders, senders)
+    }
+
+    fn images_always_allowed(&self) -> bool {
+        self.settings.settings().remote_images == RemoteImages::Always
+    }
+
+    fn photos(
+        &self,
+        _senders: &[String],
+        _checked: &HashSet<String>,
+    ) -> mailrs_client::render::Photos {
+        mailrs_client::render::Photos::default()
+    }
+
+    fn is_vip(&self, email: &str) -> bool {
+        self.settings.settings().is_vip(email)
+    }
+
+    fn invitation_off_calendar(&self) -> Option<Invitation> {
+        None
+    }
+
+    fn translation_destination(&self) -> Result<String, String> {
+        // No card asks: the preferences below name no language.
+        Err(String::new())
+    }
+
+    fn preferences(&self) -> run::Preferences {
+        // Only the read mark follows the settings here; the cards that
+        // read the rest are not in the native window yet.
+        run::Preferences {
+            mark_read_delay: run::Preferences::of(&self.settings.settings()).mark_read_delay,
+            ..run::Preferences::default()
+        }
+    }
+}
+
+impl Effects for Ports {
+    fn stored(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+    ) -> Answer<'_, Result<Stored, String>> {
+        Box::pin(async move {
+            // The desk answers `me` and `images_allowed` from these as soon
+            // as the stored copy is in, as the GTK window does from what
+            // the app holds.
+            let known = self
+                .core
+                .read(|c| {
+                    Ok(Known {
+                        accounts: mailrs_store::accounts::list_accounts(c)?,
+                        image_senders: mailrs_store::image_senders::list(c)?,
+                    })
+                })
+                .await;
+            match known {
+                Ok(known) => *self.known.borrow_mut() = known,
+                Err(err) => {
+                    tracing::warn!(error = %err, "could not read the accounts for a thread")
+                }
+            }
+            self.reads.stored(account_id, thread_id).await
+        })
+    }
+
+    fn ensure_thread(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+    ) -> Answer<'_, Result<(), String>> {
+        self.reads.ensure_thread(account_id, thread_id)
+    }
+
+    fn thread_messages(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+    ) -> Answer<'_, Result<Vec<MessageMeta>, String>> {
+        self.reads.thread_messages(account_id, thread_id)
+    }
+
+    fn bodies(
+        &self,
+        account_id: AccountId,
+        message_ids: Vec<String>,
+    ) -> Answer<'_, Vec<(String, Result<MessageBody, String>)>> {
+        #[cfg(feature = "fake")]
+        if let Some(hold) = self
+            .hold
+            .as_ref()
+            .and_then(|h| h.bodies(message_ids.clone()))
+        {
+            let answer = self.reads.bodies(account_id, message_ids);
+            return Box::pin(async move {
+                let answer = answer.await;
+                hold.await;
+                answer
+            });
+        }
+        self.reads.bodies(account_id, message_ids)
+    }
+
+    fn checked_senders(
+        &self,
+        _account_id: AccountId,
+        _thread_id: String,
+    ) -> Answer<'_, HashSet<String>> {
+        // Only the senders' logos read it, and no photo is drawn here.
+        Box::pin(async { HashSet::new() })
+    }
+
+    fn clean(&self, html: ToClean) -> Answer<'_, HashMap<String, Cleaned>> {
+        self.reads.clean(html)
+    }
+
+    fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, Parsed> {
+        self.reads.parse_loose(raw)
+    }
+
+    fn inline_images(
+        &self,
+        _account_id: AccountId,
+        bodies: Vec<(String, Arc<MessageBody>)>,
+    ) -> Answer<'_, InlinePictures> {
+        // Nothing will come, so the page may stop waiting.
+        Box::pin(async move {
+            bodies
+                .into_iter()
+                .map(|(id, _)| (id, HashMap::new()))
+                .collect()
+        })
+    }
+
+    fn thumbnails(
+        &self,
+        _account_id: AccountId,
+        _bodies: Vec<(String, Arc<MessageBody>)>,
+    ) -> Answer<'_, HashMap<String, String>> {
+        Box::pin(async { HashMap::new() })
+    }
+
+    fn open_invitation(
+        &self,
+        _account_id: AccountId,
+        _message_id: String,
+        _ics: String,
+    ) -> Answer<'_, Result<Option<Opened>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn busy(
+        &self,
+        _account_id: AccountId,
+        _invitation: Invitation,
+    ) -> Answer<'_, Result<Vec<String>, String>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn series(
+        &self,
+        _account_id: AccountId,
+        _invitation: Invitation,
+    ) -> Answer<'_, Result<Option<String>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn add_targets(&self, _account_id: AccountId) -> Answer<'_, Result<Vec<AddTo>, String>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn on_calendar(
+        &self,
+        _account_id: AccountId,
+        _invitation: Invitation,
+    ) -> Answer<'_, Result<Option<Spot>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn strip(
+        &self,
+        _account_id: AccountId,
+        _invitation: Invitation,
+        _at: Option<EpochMillis>,
+    ) -> Answer<'_, Result<Option<Strip>, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn flag_color(
+        &self,
+        account_id: AccountId,
+        thread_id: String,
+    ) -> Answer<'_, Result<Option<FlagColor>, String>> {
+        self.reads.flag_color(account_id, thread_id)
+    }
+
+    fn translate(
+        &self,
+        _into: String,
+        _pieces: Vec<String>,
+    ) -> Answer<'_, Result<Vec<Option<String>>, String>> {
+        Box::pin(async { Err(String::new()) })
+    }
+
+    fn sleep(&self, seconds: u32) -> Answer<'_, ()> {
+        #[cfg(feature = "fake")]
+        if let Some(hold) = self.hold.as_ref().and_then(|h| h.sleep(seconds)) {
+            return hold;
+        }
+        self.clock.sleep(Duration::from_secs(u64::from(seconds)))
+    }
+
+    fn queued(&self, id: i64) -> Answer<'_, Result<Option<Queued>, String>> {
+        self.reads.queued(id)
+    }
+
+    fn receipt_answered(
+        &self,
+        _account_id: AccountId,
+        _message_id: String,
+    ) -> Answer<'_, Result<bool, String>> {
+        // Settled: no card asks.
+        Box::pin(async { Ok(true) })
+    }
+
+    fn bookings(
+        &self,
+        _account_id: AccountId,
+        _thread_id: String,
+        _bodies: Vec<(String, Arc<MessageBody>)>,
+    ) -> Answer<'_, Result<BookingCards, String>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    fn answer_receipt(
+        &self,
+        _account_id: AccountId,
+        _message_id: String,
+        _send: bool,
+    ) -> Answer<'_, Result<(), String>> {
+        Box::pin(async { Ok(()) })
+    }
+
+    fn sent_recipients(
+        &self,
+        _account_id: AccountId,
+        _rfc822_msgid: String,
+    ) -> Answer<'_, Result<Vec<String>, String>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn show(&self, thread: OpenThread) {
+        self.view.show(thread);
+    }
+
+    fn sender_vip(&self, _vip: bool) {}
+
+    fn messages_arrived(&self, fresh: Vec<MessageMeta>) -> Vec<String> {
+        self.view.messages_arrived(&fresh)
+    }
+
+    fn replace_messages(&self, fresh: Vec<MessageMeta>) -> bool {
+        self.view.replace_messages(fresh)
+    }
+
+    fn bodies_arrived(&self, fetched: Fetched) {
+        self.view.bodies_arrived(fetched);
+    }
+
+    fn cleaned(&self, cleaned: HashMap<String, Cleaned>) {
+        self.view.cleaned(cleaned);
+    }
+
+    fn images_arrived(&self, found: InlinePictures) {
+        self.view.images_arrived(found);
+    }
+
+    fn thumbnails_arrived(&self, found: HashMap<String, String>) {
+        self.view.thumbnails_arrived(found);
+    }
+
+    fn render_buttons(&self) {
+        // The header buttons are Swift's own, from the list's row.
+    }
+
+    fn clear(&self) {
+        self.view.clear();
+    }
+
+    fn show_invitation(&self, showing: Option<Showing>) {
+        self.view
+            .take_invitation_place(showing.map(|showing| showing.message_id));
+    }
+
+    fn offer_calendar_access(&self, _account_id: AccountId) {}
+
+    fn clashes(&self, _uid: String, _busy: Vec<String>) {}
+
+    fn series_known(&self, _uid: String, _line: String) {}
+
+    fn add_targets_known(&self, _uid: String, _targets: Vec<AddTo>) {}
+
+    fn on_calendar_known(&self, _uid: String, _spot: Spot) {}
+
+    fn strip_known(&self, _uid: String, _strip: Strip) {}
+
+    fn start_engines(&self) {}
+
+    fn translation_card(&self, _card: Card) {}
+
+    fn receipt_card(&self, _card: ReceiptCard) {}
+
+    fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {
+    }
+
+    fn report_checked(&self, _message_id: String, _sent: bool) {}
+
+    fn translated(&self, _message_id: String, _translation: Translation) {}
+
+    fn keep_translations(&self, _into: &str) {}
+
+    fn turn_translation(&self, _message_id: &str) -> bool {
+        false
+    }
+
+    fn engine_answered(&self, _message_id: String, _read: Read) -> bool {
+        false
+    }
+
+    fn set_flag_color(&self, color: Option<FlagColor>) {
+        self.view.set_flag_color(color);
+    }
+
+    fn unsent_changed(&self, unsent: Unsent) {
+        self.view.unsent_changed(unsent);
+    }
+
+    fn mark_read(&self, target: Target) {
+        let marking = Marking {
+            core: Rc::clone(&self.core),
+            sink: Arc::clone(self.sink()),
+            clock: self.clock.clone(),
+        };
+        self.spawn(Box::pin(async move {
+            press::carry_out(press::read_on_opening(target), &marking).await;
+        }));
+    }
+
+    fn toast(&self, text: String) {
+        self.sink().toast(text);
+    }
+}
+
+/// The conversation as the read mark's plan changes it. That plan only
+/// acts, so the steps a press of a button can take besides answer as
+/// nothing.
+struct Marking {
+    core: Rc<Core>,
+    sink: Arc<dyn ThreadSink>,
+    clock: OwnerClock,
+}
+
+impl PressEffects for Marking {
+    fn prepare_trash(
+        &self,
+        _targets: Vec<Target>,
+        from: MovedFrom,
+    ) -> Answer<'_, Option<MovedFrom>> {
+        Box::pin(async move { Some(from) })
+    }
+
+    fn move_on(&self) {}
+
+    fn confirm(&self, _question: Question) -> Answer<'_, bool> {
+        Box::pin(async { false })
+    }
+
+    fn act(
+        &self,
+        targets: Vec<Target>,
+        action: MailAction,
+        history: History,
+        _words: Option<String>,
+        from: MovedFrom,
+    ) {
+        let (core, sink) = (Rc::clone(&self.core), Arc::clone(&self.sink));
+        self.clock.spawn(Box::pin(async move {
+            let outcome = core.act(targets, action, history, from).await;
+            if let Some(error) = outcome.first_error() {
+                sink.toast(error.to_string());
+            }
+        }));
+    }
+
+    fn erase(&self, _targets: Vec<Target>) {}
+
+    fn cancel(&self, _cancel: Cancel, _targets: Vec<Target>) {}
+
+    fn toast(&self, text: String) {
+        self.sink.toast(text);
+    }
+}

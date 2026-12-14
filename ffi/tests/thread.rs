@@ -1,0 +1,475 @@
+//! The open conversation, as Swift shows it, under both owners. A
+//! recording `ThreadSink` keeps every page and patch in the order Swift
+//! would get them.
+
+mod common;
+
+use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+
+use common::{BOTH, Running, demo_lock};
+use futures::future::{BoxFuture, LocalBoxFuture};
+use mailrs_client::core::Core;
+use mailrs_client::settings::{MarkRead, RemoteImages};
+use mailrs_ffi::{
+    ArticlePatch, AttachmentRow, PenguinMail, ThemeKind, ThreadHandle, ThreadHold, ThreadKey,
+    ThreadSink,
+};
+
+/// One call the sink heard.
+#[derive(Debug, Clone)]
+enum Seen {
+    Whole { html: String, base_url: String },
+    Patch(Vec<ArticlePatch>),
+    Attachments(Vec<AttachmentRow>),
+    OfferImages(bool),
+    Toast(String),
+    Cleared,
+}
+
+struct Recorder(async_channel::Sender<Seen>);
+
+impl ThreadSink for Recorder {
+    fn whole(&self, html: String, base_url: String) {
+        let _ = self.0.try_send(Seen::Whole { html, base_url });
+    }
+    fn patch(&self, articles: Vec<ArticlePatch>) {
+        let _ = self.0.try_send(Seen::Patch(articles));
+    }
+    fn attachments(&self, items: Vec<AttachmentRow>) {
+        let _ = self.0.try_send(Seen::Attachments(items));
+    }
+    fn offer_images(&self, offered: bool) {
+        let _ = self.0.try_send(Seen::OfferImages(offered));
+    }
+    fn toast(&self, text: String) {
+        let _ = self.0.try_send(Seen::Toast(text));
+    }
+    fn cleared(&self) {
+        let _ = self.0.try_send(Seen::Cleared);
+    }
+}
+
+/// A conversation on screen and what its sink heard, in order.
+struct Shown {
+    thread: Arc<ThreadHandle>,
+    seen: async_channel::Receiver<Seen>,
+    log: Vec<Seen>,
+}
+
+impl Shown {
+    fn new(thread: Arc<ThreadHandle>, seen: async_channel::Receiver<Seen>) -> Shown {
+        Shown {
+            thread,
+            seen,
+            log: Vec::new(),
+        }
+    }
+
+    fn open(running: &Running) -> Shown {
+        let (sink, seen) = async_channel::unbounded();
+        let thread =
+            Arc::clone(&running.mail).open_thread(Arc::new(Recorder(sink)), ThemeKind::Light);
+        Shown::new(thread, seen)
+    }
+
+    /// Takes what the sink hears until `done` says the page is where the
+    /// test wants it.
+    fn until(&mut self, running: &mut Running, what: &str, done: impl Fn(&Shown) -> bool) {
+        while !done(self) {
+            let seen = self.seen.clone();
+            let next = running
+                .wait_for(30, what, async move { seen.recv().await })
+                .expect("the sink is open");
+            self.log.push(next);
+        }
+    }
+
+    /// Takes what the sink hears for `secs`, for a test that wants to know
+    /// nothing more came.
+    fn settle(&mut self, running: &mut Running, secs: u64) {
+        let seen = self.seen.clone();
+        let heard = running.wait(secs + 30, async move {
+            let mut heard = Vec::new();
+            loop {
+                let next = common::within(secs, seen.recv()).await;
+                match next {
+                    Some(Ok(next)) => heard.push(next),
+                    _ => return heard,
+                }
+            }
+        });
+        self.log.extend(heard);
+    }
+
+    fn wholes(&self) -> Vec<&str> {
+        self.log
+            .iter()
+            .filter_map(|seen| match seen {
+                Seen::Whole { html, .. } => Some(html.as_str()),
+                _ => None,
+            })
+            .collect()
+    }
+}
+
+/// A demo thread, found by its subject, with its messages' ids.
+#[derive(Debug, Clone)]
+struct Demo {
+    key: ThreadKey,
+    messages: Vec<String>,
+}
+
+fn demo_thread(running: &mut Running, subject: &'static str) -> Demo {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(
+            30,
+            mail.on_owner(move |core| -> LocalBoxFuture<'static, Demo> {
+                Box::pin(async move {
+                    core.read(move |c| {
+                        let (account, thread_id): (i64, String) = c.query_row(
+                            "SELECT account_id, id FROM threads WHERE subject = ?1",
+                            [subject],
+                            |row| Ok((row.get(0)?, row.get(1)?)),
+                        )?;
+                        let messages =
+                            mailrs_store::messages::thread_messages(c, account, &thread_id)?
+                                .into_iter()
+                                .map(|m| m.id)
+                                .collect();
+                        Ok(Demo {
+                            key: ThreadKey { account, thread_id },
+                            messages,
+                        })
+                    })
+                    .await
+                    .expect("the demo thread")
+                })
+            }),
+        )
+        .unwrap()
+}
+
+/// Whether the store holds the thread as unread.
+fn unread(key: ThreadKey) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, bool> + Send {
+    move |core| {
+        Box::pin(async move {
+            core.read(move |c| mailrs_store::threads::get_thread(c, key.account, &key.thread_id))
+                .await
+                .unwrap()
+                .expect("the thread")
+                .unread
+        })
+    }
+}
+
+/// The subject as the page writes it.
+fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+const BANK: &str = "Your September statement is ready";
+
+#[test]
+fn opening_a_demo_thread_sends_one_whole_page_with_its_subject() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        // The rest of the opening, the whole thread from the server among
+        // it, comes as patches at most.
+        open.settle(&mut running, 2);
+        let wholes = open.wholes();
+        assert_eq!(wholes.len(), 1, "{mode:?}: {:?}", open.log);
+        assert!(wholes[0].contains(&escaped(BANK)), "{mode:?}");
+        assert!(
+            wholes[0].contains(&format!("id=\"m-{}\"", bank.messages[0])),
+            "{mode:?}: the message's article"
+        );
+        let Some(Seen::Whole { base_url, .. }) =
+            open.log.iter().find(|s| matches!(s, Seen::Whole { .. }))
+        else {
+            unreachable!()
+        };
+        assert_eq!(base_url, "about:blank", "{mode:?}: no local files");
+    }
+}
+
+/// Holds back the bodies of one message until the test lets them go, and
+/// says when it holds them.
+struct HoldBodies {
+    message: String,
+    held: async_channel::Sender<()>,
+    release: Mutex<Option<futures::channel::oneshot::Receiver<()>>>,
+}
+
+impl ThreadHold for HoldBodies {
+    fn bodies(&self, message_ids: Vec<String>) -> Option<BoxFuture<'static, ()>> {
+        if !message_ids.contains(&self.message) {
+            return None;
+        }
+        let release = self.release.lock().unwrap().take()?;
+        let _ = self.held.try_send(());
+        Some(Box::pin(async move {
+            let _ = release.await;
+        }))
+    }
+
+    fn sleep(&self, _seconds: u32) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
+}
+
+#[test]
+fn a_late_body_for_a_thread_left_behind_never_reaches_the_sink() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        // The IMAP account's thread, whose body the store does not hold,
+        // so opening it fetches the body.
+        let seeds = demo_thread(&mut running, "Seed order");
+        let bank = demo_thread(&mut running, BANK);
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldBodies {
+            message: seeds.messages[0].clone(),
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(seeds.key.clone());
+        // The body is asked for, and its answer waits to be handed over.
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the bank's page", |o| {
+            o.wholes().iter().any(|html| html.contains(&escaped(BANK)))
+        });
+        let since = open.log.len() - 1;
+        // Now the first thread's body arrives, late.
+        release.send(()).unwrap();
+        open.settle(&mut running, 2);
+        for seen in &open.log[since..] {
+            match seen {
+                Seen::Whole { html, .. } => {
+                    assert!(html.contains(&escaped(BANK)), "{mode:?}");
+                    for id in &seeds.messages {
+                        assert!(
+                            !html.contains(&format!("m-{id}")),
+                            "{mode:?}: {id} on the page"
+                        );
+                    }
+                }
+                Seen::Patch(articles) => {
+                    for article in articles {
+                        assert!(
+                            bank.messages.contains(&article.message_id),
+                            "{mode:?}: {article:?}"
+                        );
+                    }
+                }
+                Seen::Cleared => panic!("{mode:?}: the bank's page went"),
+                _ => {}
+            }
+        }
+    }
+}
+
+/// Whether `html`'s policy lets remote pictures load.
+fn loads_remote(html: &str) -> bool {
+    html.contains("img-src data: mailrs-cid: https: http:")
+}
+
+#[test]
+fn remote_images_stay_blocked_until_asked() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the offer to load pictures", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::OfferImages(true)))
+        });
+        open.settle(&mut running, 1);
+        assert!(!open.wholes().is_empty(), "{mode:?}");
+        assert!(
+            open.wholes().iter().all(|html| !loads_remote(html)),
+            "{mode:?}: blocked before anyone asked"
+        );
+        let before = open.log.len();
+        open.thread.load_images();
+        open.until(&mut running, "the page with pictures", |o| {
+            o.log[before..]
+                .iter()
+                .any(|s| matches!(s, Seen::Whole { html, .. } if loads_remote(html)))
+        });
+        open.until(&mut running, "the offer to go", |o| {
+            o.log[before..]
+                .iter()
+                .any(|s| matches!(s, Seen::OfferImages(false)))
+        });
+
+        // Someone who always loads them is never asked.
+        common::change_settings(&mut running, |s| s.remote_images = RemoteImages::Always);
+        running.mail.forward_accounts_changed();
+        let mut again = Shown::open(&running);
+        again.thread.show(bank.key.clone());
+        again.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        assert!(
+            loads_remote(again.wholes()[0]),
+            "{mode:?}: the setting says always"
+        );
+        assert!(
+            !again
+                .log
+                .iter()
+                .any(|s| matches!(s, Seen::OfferImages(true))),
+            "{mode:?}"
+        );
+    }
+}
+
+/// Stands in for the wait before marking read: says how long was asked
+/// and lets it end when the test says.
+struct HoldDelay {
+    asked: async_channel::Sender<u32>,
+    release: Mutex<Option<futures::channel::oneshot::Receiver<()>>>,
+}
+
+impl ThreadHold for HoldDelay {
+    fn bodies(&self, _message_ids: Vec<String>) -> Option<BoxFuture<'static, ()>> {
+        None
+    }
+
+    fn sleep(&self, seconds: u32) -> Option<BoxFuture<'static, ()>> {
+        let _ = self.asked.try_send(seconds);
+        let release = self.release.lock().unwrap().take();
+        Some(Box::pin(async move {
+            if let Some(release) = release {
+                let _ = release.await;
+            }
+        }))
+    }
+}
+
+#[test]
+fn the_thread_is_marked_read_after_the_settings_delay() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        common::change_settings(&mut running, |s| s.mark_read = MarkRead::AfterDelay);
+        running.mail.forward_accounts_changed();
+        let thesis = demo_thread(&mut running, "Thesis chapter 3 feedback");
+        let mail = Arc::clone(&running.mail);
+        assert!(
+            running
+                .wait(30, mail.on_owner(unread(thesis.key.clone())))
+                .unwrap()
+        );
+        let (asked, asking) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldDelay {
+            asked,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &mail,
+            Arc::new(Recorder(sink)),
+            ThemeKind::Dark,
+            hold,
+        );
+        let open = Shown::new(thread, seen);
+        open.thread.show(thesis.key.clone());
+        let seconds = running.wait(30, asking.recv()).unwrap();
+        assert_eq!(seconds, 2, "{mode:?}: the delay the settings ask for");
+        assert!(
+            running
+                .wait(30, mail.on_owner(unread(thesis.key.clone())))
+                .unwrap(),
+            "{mode:?}: still unread while the delay runs"
+        );
+        release.send(()).unwrap();
+        let mut read = false;
+        for _ in 0..100 {
+            if !running
+                .wait(30, mail.on_owner(unread(thesis.key.clone())))
+                .unwrap()
+            {
+                read = true;
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            // The hosted owner's loop runs only while the test waits.
+            running.wait(30, async {});
+        }
+        assert!(read, "{mode:?}: marked read once the delay passed");
+    }
+}
+
+#[test]
+fn an_attachment_is_saved_where_swift_chose() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let mut open = Shown::open(&running);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the files", |o| {
+            o.log
+                .iter()
+                .any(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+        });
+        let Some(Seen::Attachments(items)) = open
+            .log
+            .iter()
+            .rfind(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+            .cloned()
+        else {
+            unreachable!()
+        };
+        let names: Vec<&str> = items.iter().map(|i| i.filename.as_str()).collect();
+        assert_eq!(names, ["dock-sunrise.jpg", "ridge.jpg"], "{mode:?}");
+        assert_eq!(items[0].id, format!("{}/0", lake.messages[0]), "{mode:?}");
+        let to = std::env::temp_dir().join(format!(
+            "penguin-mail-ffi-{}-{mode:?}-dock.jpg",
+            std::process::id()
+        ));
+        let thread = Arc::clone(&open.thread);
+        let (id, path) = (items[0].id.clone(), to.to_string_lossy().into_owned());
+        running
+            .wait(30, async move { thread.save_attachment(id, path).await })
+            .expect("saved");
+        let written = std::fs::read(&to).expect("the file");
+        let _ = std::fs::remove_file(&to);
+        assert!(!written.is_empty(), "{mode:?}");
+        let saved = format!("Saved {}", to.file_name().unwrap().to_string_lossy());
+        open.until(&mut running, "the toast", |o| {
+            o.log
+                .iter()
+                .any(|s| matches!(s, Seen::Toast(text) if *text == saved))
+        });
+        let thread = Arc::clone(&open.thread);
+        let missing = running.wait(30, async move {
+            thread
+                .save_attachment("nothing/9".into(), "/nowhere".into())
+                .await
+        });
+        assert!(missing.is_err(), "{mode:?}");
+    }
+}

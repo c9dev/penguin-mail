@@ -1,0 +1,564 @@
+//! The open conversation, as Swift shows it: `client`'s thread run, with
+//! this crate's adapters of its two ports in [`ports`].
+//!
+//! Each conversation Swift opens is a [`ThreadHandle`]. Its run, its
+//! ports and the thread it shows live on the owner's thread, and the
+//! handle reaches them through the same path as every other call, as a
+//! thread list's does. The [`ThreadSink`] is called on the owner's thread.
+//!
+//! The page is `OpenThread::page`'s: the whole document, or the articles
+//! that changed. An answer for a thread that left the screen never
+//! reaches the sink: the run asks for everything after the first read
+//! through its `Wanted`, which drops an answer once the thread it was
+//! asked for is no longer the one shown, and the first read through the
+//! loading ticket, which a later `show` makes stale.
+
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Weak};
+
+use mailrs_client::open_thread::run::{Fetched, InlinePictures, ThreadRun};
+use mailrs_client::open_thread::{Cleaned, OpenThread, Page, Unsent};
+use mailrs_client::render::{self, Theme};
+use mailrs_domain::translate::{fill, gettext, with_reason};
+use mailrs_domain::{ChangeEvent, FlagColor, MessageMeta, Target, ThreadSummary};
+
+use crate::listing::ThreadKey;
+use crate::owner::Owned;
+use crate::{FfiError, PenguinMail};
+
+mod ports;
+
+use ports::Ports;
+
+/// Where a page with no address of its own loads from: nowhere, so it
+/// reaches no file on this computer. The GTK app's views load theirs
+/// the same way.
+const BASE_URL: &str = "about:blank";
+
+/// Whether the page is drawn light or dark.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ThemeKind {
+    Light,
+    Dark,
+}
+
+impl ThemeKind {
+    /// The page's palette, with libadwaita's default accent, which the
+    /// page's own colours are drawn around.
+    fn theme(self) -> Theme {
+        let dark = self == ThemeKind::Dark;
+        Theme {
+            dark,
+            colors: None,
+            accent: "#3584e4".into(),
+            accent_text: if dark { "#81d0ff" } else { "#0461be" }.into(),
+            // The assistant is not beside a native conversation yet.
+            summarize: false,
+            font: String::new(),
+        }
+    }
+}
+
+/// One message's article, whole, to put in place of the one with the
+/// same message id.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ArticlePatch {
+    pub message_id: String,
+    pub html: String,
+}
+
+/// A file a message carries and the page lists under it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AttachmentRow {
+    /// `{message_id}/{index}`, as the page's own links name it, for
+    /// [`ThreadHandle::save_attachment`].
+    pub id: String,
+    pub message_id: String,
+    pub filename: String,
+    pub mime_type: String,
+    /// In bytes.
+    pub size: i64,
+}
+
+/// Where a conversation goes. Swift implements it; every call comes on
+/// the owner's thread, so an implementation hops to its own actor.
+#[uniffi::export(with_foreign)]
+pub trait ThreadSink: Send + Sync {
+    /// Load this document in place of whatever is there, from `base_url`.
+    fn whole(&self, html: String, base_url: String);
+    /// Put each article in place of the one with its message id, on the
+    /// latest whole page once it is parsed. A page that cannot take them
+    /// asks for the whole page again with [`ThreadHandle::redraw`].
+    fn patch(&self, articles: Vec<ArticlePatch>);
+    /// The files the messages on screen list, oldest message first.
+    fn attachments(&self, items: Vec<AttachmentRow>);
+    /// Whether to offer to load the remote pictures the page blocks.
+    fn offer_images(&self, offered: bool);
+    /// Something to say at the bottom of the window.
+    fn toast(&self, text: String);
+    /// The conversation left: show nothing.
+    fn cleared(&self);
+}
+
+/// Lets this crate's tests make the thread run's answers arrive when
+/// they say.
+#[cfg(feature = "fake")]
+pub trait ThreadHold: Send + Sync {
+    /// Awaited after the core answered the bodies of `message_ids` and
+    /// before the run hears them.
+    fn bodies(&self, message_ids: Vec<String>) -> Option<futures::future::BoxFuture<'static, ()>>;
+    /// Awaited in place of waiting `seconds`, when it answers.
+    fn sleep(&self, seconds: u32) -> Option<futures::future::BoxFuture<'static, ()>>;
+}
+
+#[cfg(feature = "fake")]
+type Holding = Arc<dyn ThreadHold>;
+#[cfg(not(feature = "fake"))]
+type Holding = std::convert::Infallible;
+
+static NEXT_THREAD: AtomicU64 = AtomicU64::new(0);
+
+/// A conversation Swift has open. Dropping it closes the conversation.
+#[derive(uniffi::Object)]
+pub struct ThreadHandle {
+    /// Weak, so an open conversation does not keep the core alive.
+    mail: Weak<PenguinMail>,
+    key: u64,
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// Opens a conversation that draws into `sink` in `theme`. It shows
+    /// nothing until a thread is shown.
+    pub fn open_thread(
+        self: Arc<Self>,
+        sink: Arc<dyn ThreadSink>,
+        theme: ThemeKind,
+    ) -> Arc<ThreadHandle> {
+        self.open_thread_with(sink, theme, None)
+    }
+}
+
+impl PenguinMail {
+    /// [`PenguinMail::open_thread`], with `hold` deciding when some of the
+    /// run's answers arrive, for this crate's tests.
+    #[cfg(feature = "fake")]
+    pub fn open_thread_holding(
+        mail: &Arc<PenguinMail>,
+        sink: Arc<dyn ThreadSink>,
+        theme: ThemeKind,
+        hold: Arc<dyn ThreadHold>,
+    ) -> Arc<ThreadHandle> {
+        Arc::clone(mail).open_thread_with(sink, theme, Some(hold))
+    }
+
+    fn open_thread_with(
+        self: Arc<Self>,
+        sink: Arc<dyn ThreadSink>,
+        theme: ThemeKind,
+        hold: Option<Holding>,
+    ) -> Arc<ThreadHandle> {
+        let key = NEXT_THREAD.fetch_add(1, Ordering::Relaxed);
+        self.post(move |owned| {
+            let open = OpenConversation::new(owned, sink, theme, hold);
+            owned.threads.borrow_mut().insert(key, Rc::new(open));
+        });
+        Arc::new(ThreadHandle {
+            mail: Arc::downgrade(&self),
+            key,
+        })
+    }
+}
+
+#[uniffi::export]
+impl ThreadHandle {
+    /// Shows the thread `key` names, in place of whatever was there.
+    pub fn show(&self, key: ThreadKey) {
+        self.on_thread(move |open| open.show(key));
+    }
+
+    /// Lets the conversation on screen load its remote pictures, which
+    /// the page blocks until asked unless the settings say always.
+    pub fn load_images(&self) {
+        self.on_thread(|open| open.view.allow_images());
+    }
+
+    /// Shows nothing, and drops a thread on its way to the screen.
+    pub fn clear(&self) {
+        self.on_thread(|open| open.view.leave());
+    }
+
+    /// Sends the whole page again, for a page that could not take a
+    /// patch.
+    pub fn redraw(&self) {
+        self.on_thread(|open| open.view.redraw());
+    }
+
+    /// Writes the attachment `id` names, as [`AttachmentRow::id`] gives
+    /// it, to the file at `to`, which the person chose.
+    pub async fn save_attachment(&self, id: String, to: String) -> Result<(), FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move {
+                match open {
+                    Some(open) => open.save(&id, to).await,
+                    None => Err(FfiError::Closed),
+                }
+            })
+        })
+        .await?
+    }
+}
+
+impl ThreadHandle {
+    fn on_thread(&self, job: impl FnOnce(&Rc<OpenConversation>) + Send + 'static) {
+        let Some(mail) = self.mail.upgrade() else {
+            return;
+        };
+        let key = self.key;
+        mail.post(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            if let Some(open) = open {
+                job(&open);
+            }
+        });
+    }
+}
+
+impl Drop for ThreadHandle {
+    fn drop(&mut self) {
+        let Some(mail) = self.mail.upgrade() else {
+            return;
+        };
+        let key = self.key;
+        mail.post(move |owned| {
+            owned.threads.borrow_mut().remove(&key);
+        });
+    }
+}
+
+/// One open conversation on the owner: what it shows, and the ports its
+/// runs go through.
+pub(crate) struct OpenConversation {
+    view: Rc<View>,
+    ports: Rc<Ports>,
+}
+
+impl OpenConversation {
+    fn new(
+        owned: &Rc<Owned>,
+        sink: Arc<dyn ThreadSink>,
+        theme: ThemeKind,
+        hold: Option<Holding>,
+    ) -> OpenConversation {
+        let view = Rc::new(View::new(sink, theme.theme()));
+        let ports = Rc::new(Ports::new(owned, Rc::clone(&view), hold));
+        OpenConversation { view, ports }
+    }
+
+    /// A run over this conversation's ports. Each call gets its own, as
+    /// each does in the GTK window; they share the view.
+    fn run(&self) -> ThreadRun {
+        let desk = Rc::clone(&self.ports);
+        ThreadRun::new(desk, Rc::clone(&self.ports) as _)
+    }
+
+    fn show(&self, key: ThreadKey) {
+        // The row's own fields only stand in for what the store lacks: the
+        // subject of a thread with no messages stored, and the flag
+        // colour, which the page does not draw.
+        let summary = ThreadSummary {
+            account_id: key.account,
+            id: key.thread_id,
+            ..ThreadSummary::default()
+        };
+        let run = self.run();
+        self.ports
+            .spawn(Box::pin(async move { run.open(summary).await }));
+    }
+
+    /// Picks up what the engine changed under the conversation, as the
+    /// GTK window does for the threads an event names.
+    pub(crate) fn heard(&self, event: &ChangeEvent) {
+        let ChangeEvent::ThreadsChanged {
+            account_id,
+            thread_ids,
+        } = event
+        else {
+            return;
+        };
+        let named = self
+            .view
+            .read(|open| open.account_id == *account_id && thread_ids.contains(&open.thread_id));
+        if named == Some(true) {
+            self.refresh();
+        }
+    }
+
+    /// The accounts changed. One that went took its threads from the
+    /// store, and reading the thread again clears it.
+    pub(crate) fn accounts_changed(&self) {
+        if self.view.read(|_| ()).is_some() {
+            self.refresh();
+        }
+    }
+
+    fn refresh(&self) {
+        let run = self.run();
+        self.ports
+            .spawn(Box::pin(async move { run.refresh().await }));
+    }
+
+    /// Fetches attachment `id` and writes it to `to`, saying how it went
+    /// as the GTK window does.
+    async fn save(&self, id: &str, to: String) -> Result<(), FfiError> {
+        let found = id.rsplit_once('/').and_then(|(message_id, index)| {
+            let index: usize = index.parse().ok()?;
+            self.view.find(|open| {
+                let body = open.bodies.get(message_id)?.as_ref().ok()?;
+                let attachment = body.attachments.get(index)?.clone();
+                Some((open.target(), message_id.to_string(), attachment))
+            })
+        });
+        let Some((target, message_id, attachment)) = found else {
+            return Err(FfiError::failed("the attachment is not on screen"));
+        };
+        let name = attachment.filename.clone();
+        self.view
+            .sink
+            .toast(fill(&gettext("Downloading {file}…"), &[("file", &name)]));
+        let saved = self
+            .ports
+            .save_attachment(target.account_id, message_id, attachment, to.clone())
+            .await;
+        match saved {
+            Ok(()) => {
+                let shown = std::path::Path::new(&to)
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or(name);
+                self.view
+                    .sink
+                    .toast(fill(&gettext("Saved {file}"), &[("file", &shown)]));
+                Ok(())
+            }
+            Err(err) => {
+                let said = with_reason(
+                    &gettext("Could not save {file}: {reason}"),
+                    &err,
+                    &[("file", &name)],
+                );
+                self.view.sink.toast(said.clone());
+                Err(FfiError::Failed { reason: said })
+            }
+        }
+    }
+}
+
+/// The conversation as Swift shows it: the thread on screen, and what
+/// the sink was last told about it. The thread changes through named
+/// changes, as `ConversationView`'s does in the GTK window, and each
+/// sends Swift whatever its change touched.
+pub(crate) struct View {
+    sink: Arc<dyn ThreadSink>,
+    theme: Theme,
+    open: RefCell<Option<OpenThread>>,
+    /// The latest thread asked for; see `Desk::start_loading`.
+    loading: Cell<u64>,
+    /// What Swift was last told, so it hears each change once.
+    offered: Cell<Option<bool>>,
+    listed: RefCell<Option<Vec<AttachmentRow>>>,
+}
+
+impl View {
+    fn new(sink: Arc<dyn ThreadSink>, theme: Theme) -> View {
+        View {
+            sink,
+            theme,
+            open: RefCell::default(),
+            loading: Cell::new(0),
+            offered: Cell::new(None),
+            listed: RefCell::default(),
+        }
+    }
+
+    pub(crate) fn start_loading(&self) -> u64 {
+        let ticket = self.loading.get() + 1;
+        self.loading.set(ticket);
+        ticket
+    }
+
+    pub(crate) fn still_loading(&self, ticket: u64) -> bool {
+        self.loading.get() == ticket
+    }
+
+    pub(crate) fn is_showing(&self, target: &Target) -> bool {
+        self.read(|open| open.target() == *target) == Some(true)
+    }
+
+    pub(crate) fn read<R>(&self, f: impl FnOnce(&OpenThread) -> R) -> Option<R> {
+        self.open.borrow().as_ref().map(f)
+    }
+
+    fn find<R>(&self, f: impl FnOnce(&OpenThread) -> Option<R>) -> Option<R> {
+        self.open.borrow().as_ref().and_then(f)
+    }
+
+    /// The one way the thread changes; each named change below draws what
+    /// it touched after.
+    pub(crate) fn change<R>(&self, f: impl FnOnce(&mut OpenThread) -> R) -> Option<R> {
+        self.open.borrow_mut().as_mut().map(f)
+    }
+
+    /// Puts a thread on screen. Swift hears the offer and the files
+    /// afresh with it, whatever the thread before said.
+    pub(crate) fn show(&self, thread: OpenThread) {
+        *self.open.borrow_mut() = Some(thread);
+        self.offered.set(None);
+        self.listed.replace(None);
+        self.render();
+    }
+
+    pub(crate) fn clear(&self) {
+        *self.open.borrow_mut() = None;
+        self.offered.set(None);
+        self.listed.replace(None);
+        self.sink.cleared();
+    }
+
+    /// Clears the view and drops the thread on its way into it.
+    fn leave(&self) {
+        self.loading.set(self.loading.get() + 1);
+        self.clear();
+    }
+
+    pub(crate) fn messages_arrived(&self, fresh: &[MessageMeta]) -> Vec<String> {
+        let Some(missing) = self.change(|open| open.take_messages(fresh)) else {
+            return Vec::new();
+        };
+        // The bodies still missing bring their own redraw.
+        if missing.is_empty() {
+            self.render();
+        }
+        missing
+    }
+
+    pub(crate) fn replace_messages(&self, fresh: Vec<MessageMeta>) -> bool {
+        let changed = self.change(|open| open.replace_messages(fresh));
+        if changed == Some(false) {
+            self.render();
+        }
+        changed.unwrap_or(false)
+    }
+
+    pub(crate) fn bodies_arrived(&self, fetched: Fetched) {
+        self.change(|open| open.take_bodies(fetched.bodies, fetched.cleaned));
+        self.render();
+    }
+
+    pub(crate) fn cleaned(&self, cleaned: HashMap<String, Cleaned>) {
+        self.change(|open| open.take_cleaned(cleaned));
+        self.render();
+    }
+
+    /// The pictures change no article: the page asks for them by address.
+    pub(crate) fn images_arrived(&self, found: InlinePictures) {
+        self.change(|open| open.take_images(found));
+    }
+
+    pub(crate) fn thumbnails_arrived(&self, found: HashMap<String, String>) {
+        self.change(|open| open.thumbnails.extend(found));
+        self.render();
+    }
+
+    /// Neither the flag nor the outbox's card is on the page.
+    pub(crate) fn set_flag_color(&self, color: Option<FlagColor>) {
+        self.change(|open| open.flag_color = color);
+    }
+
+    pub(crate) fn unsent_changed(&self, unsent: Unsent) {
+        self.change(|open| open.take_unsent(unsent));
+    }
+
+    pub(crate) fn take_invitation_place(&self, message_id: Option<String>) {
+        if self
+            .change(|open| open.take_invitation_place(message_id))
+            .is_some()
+        {
+            self.render();
+        }
+    }
+
+    fn allow_images(&self) {
+        self.change(|open| open.images_allowed = true);
+        self.render();
+    }
+
+    fn redraw(&self) {
+        self.change(OpenThread::page_lost);
+        self.render();
+    }
+
+    /// Brings Swift up to date with the thread: the whole page or the
+    /// articles that changed, then the offer to load pictures and the
+    /// files, each only when it changed. The thread is read in one short
+    /// borrow, since Swift may call back in.
+    fn render(&self) {
+        let drawn = {
+            let mut open = self.open.borrow_mut();
+            let Some(open) = open.as_mut() else { return };
+            let page = open.page(&self.theme);
+            let offer = !open.images_allowed && open.has_remote_images();
+            (page, offer, attachments(open))
+        };
+        let (page, offer, listed) = drawn;
+        match page {
+            Page::Whole(document) => self.sink.whole(document.html(""), BASE_URL.into()),
+            Page::Patch(patch) if patch.is_empty() => {}
+            Page::Patch(patch) => self.sink.patch(
+                patch
+                    .into_iter()
+                    .map(|article| ArticlePatch {
+                        message_id: article.message_id,
+                        html: article.html.to_string(),
+                    })
+                    .collect(),
+            ),
+        }
+        if self.offered.replace(Some(offer)) != Some(offer) {
+            self.sink.offer_images(offer);
+        }
+        if self.listed.borrow().as_ref() != Some(&listed) {
+            self.listed.replace(Some(listed.clone()));
+            self.sink.attachments(listed);
+        }
+    }
+}
+
+/// The files the page lists under each message, oldest message first:
+/// every attachment but a picture the body shows where it stands.
+fn attachments(open: &OpenThread) -> Vec<AttachmentRow> {
+    open.messages
+        .iter()
+        .filter_map(|meta| Some((meta, open.bodies.get(&meta.id)?.as_ref().ok()?)))
+        .flat_map(|(meta, body)| {
+            body.attachments
+                .iter()
+                .enumerate()
+                .filter(|(_, a)| !render::shown_in_body(a, body))
+                .map(|(index, a)| AttachmentRow {
+                    id: format!("{}/{index}", meta.id),
+                    message_id: meta.id.clone(),
+                    filename: a.filename.clone(),
+                    mime_type: a.mime_type.clone(),
+                    size: a.size,
+                })
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}

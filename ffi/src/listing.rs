@@ -538,11 +538,13 @@ impl Pane for ListPane {
     }
 }
 
-/// The owner's main loop, as the listing run's clock: waits run on the
-/// core's runtime, and work starts among the owner's tasks.
-struct OwnerClock {
-    core: Rc<Core>,
-    tasks: TaskSpawner,
+/// The owner's main loop, as the listing run's and the thread run's
+/// clock: waits run on the core's runtime, and work starts among the
+/// owner's tasks.
+#[derive(Clone)]
+pub(crate) struct OwnerClock {
+    pub(crate) core: Rc<Core>,
+    pub(crate) tasks: TaskSpawner,
 }
 
 impl Clock for OwnerClock {

@@ -27,6 +27,7 @@ use mailrs_domain::ChangeEvent;
 use crate::error::FfiError;
 use crate::events::{self, EngineListener};
 use crate::listing::OpenList;
+use crate::thread::OpenConversation;
 
 /// Runs work on the hosting app's main thread. The work arrives from any
 /// thread; the future it makes runs as a local future on the main loop.
@@ -79,6 +80,8 @@ pub(crate) struct Owned {
     pub(crate) tasks: Tasks,
     /// The thread lists Swift has open, by their handle's key.
     pub(crate) lists: RefCell<HashMap<u64, Rc<OpenList>>>,
+    /// The conversations Swift has open, by their handle's key.
+    pub(crate) threads: RefCell<HashMap<u64, Rc<OpenConversation>>>,
 }
 
 impl Owned {
@@ -88,13 +91,17 @@ impl Owned {
             settings,
             tasks: Tasks::new(),
             lists: RefCell::default(),
+            threads: RefCell::default(),
         }
     }
 
-    /// Hands an engine event to every open list.
+    /// Hands an engine event to every open list and conversation.
     pub(crate) fn heard(&self, event: &ChangeEvent) {
         for list in self.open_lists() {
             list.heard(event);
+        }
+        for thread in self.open_threads() {
+            thread.heard(event);
         }
     }
 
@@ -105,11 +112,18 @@ impl Owned {
         for list in self.open_lists() {
             list.accounts_changed();
         }
+        for thread in self.open_threads() {
+            thread.accounts_changed();
+        }
     }
 
     /// A copy, so a list may open or close another while it is told.
     fn open_lists(&self) -> Vec<Rc<OpenList>> {
         self.lists.borrow().values().cloned().collect()
+    }
+
+    fn open_threads(&self) -> Vec<Rc<OpenConversation>> {
+        self.threads.borrow().values().cloned().collect()
     }
 }
 

@@ -194,6 +194,29 @@ fn forward_like_the_app(
         .unwrap();
 }
 
+/// Changes the settings as Preferences does: the ones the app hands the
+/// hosted owner, or the file the own thread reads, which it reads again
+/// when the host says the accounts or the sidebar changed.
+pub fn change_settings(running: &mut Running, change: impl FnOnce(&mut Settings)) {
+    if let Some(settings) = &running.settings {
+        change(&mut settings.borrow_mut());
+        return;
+    }
+    let mail = Arc::clone(&running.mail);
+    let path = running
+        .wait(
+            30,
+            mail.on_owner(|core| -> LocalBoxFuture<'static, std::path::PathBuf> {
+                let path = Settings::path_for(core.demo_folder());
+                Box::pin(async move { path })
+            }),
+        )
+        .unwrap();
+    let mut settings = Settings::load(&path);
+    change(&mut settings);
+    settings.save(&path).unwrap();
+}
+
 /// `future`'s answer, or None when `secs` pass first.
 pub async fn within<F: Future>(secs: u64, future: F) -> Option<F::Output> {
     let (ring, rung) = async_channel::bounded::<()>(1);

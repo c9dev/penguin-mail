@@ -222,6 +222,23 @@ impl Plan {
     }
 }
 
+/// What the conversation on screen comes to once it has been open as
+/// long as the person's settings ask: marked read, with no Undo and no
+/// toast, since opening it rather than a press marked it.
+pub fn read_on_opening(target: Target) -> Plan {
+    Plan {
+        targets: vec![target],
+        step: Step::Act {
+            action: MailAction::Triage(TriageAction::MarkRead),
+            history: History::Skip,
+            move_on: false,
+            words: None,
+            said: None,
+        },
+        from: MovedFrom::nowhere(),
+    }
+}
+
 /// What `pressed` comes to.
 pub fn plan(pressed: Pressed) -> Plan {
     let Pressed {
@@ -677,6 +694,23 @@ mod tests {
         );
         assert!(move_on, "the inbox no longer lists the mail");
         assert_eq!(words.as_deref(), Some("Moved to Receipts"));
+    }
+
+    #[test]
+    fn opening_a_thread_marks_it_read_with_nothing_to_undo() {
+        let plan = read_on_opening(Target::thread(1, "t1"));
+        assert_eq!(plan.targets, [Target::thread(1, "t1")]);
+        assert_eq!(
+            plan.step,
+            Step::Act {
+                action: MailAction::Triage(TriageAction::MarkRead),
+                history: History::Skip,
+                move_on: false,
+                words: None,
+                said: None,
+            }
+        );
+        assert_eq!(plan.from, MovedFrom::nowhere());
     }
 
     #[test]

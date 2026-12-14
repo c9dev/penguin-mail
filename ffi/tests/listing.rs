@@ -490,26 +490,9 @@ fn accounts_follow_the_order_chosen_in_settings() {
 /// Renames the account with `email` as Preferences does: in the settings
 /// the app hands the hosted owner, or in the file the own thread reads.
 fn rename(running: &mut Running, email: &str, name: &str) {
-    let named = |settings: &mut mailrs_client::settings::Settings| {
+    common::change_settings(running, |settings| {
         settings.account_names.insert(email.into(), name.into());
-    };
-    if let Some(settings) = &running.settings {
-        named(&mut settings.borrow_mut());
-        return;
-    }
-    let mail = Arc::clone(&running.mail);
-    let path = running
-        .wait(
-            30,
-            mail.on_owner(|core| -> LocalBoxFuture<'static, std::path::PathBuf> {
-                let path = mailrs_client::settings::Settings::path_for(core.demo_folder());
-                Box::pin(async move { path })
-            }),
-        )
-        .unwrap();
-    let mut settings = mailrs_client::settings::Settings::load(&path);
-    named(&mut settings);
-    settings.save(&path).unwrap();
+    });
 }
 
 #[test]

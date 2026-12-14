@@ -18,6 +18,7 @@ mod error;
 mod events;
 mod listing;
 mod owner;
+mod thread;
 
 pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
 pub use error::FfiError;
@@ -26,6 +27,9 @@ pub use events::{AccountStateKind, EngineEvent, EngineListener};
 pub use listing::Hold;
 pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
 pub use owner::{Preferences, Spawner};
+#[cfg(feature = "fake")]
+pub use thread::ThreadHold;
+pub use thread::{ArticlePatch, AttachmentRow, ThemeKind, ThreadHandle, ThreadSink};
 
 use owner::{Command, Owned, Owner};
 
