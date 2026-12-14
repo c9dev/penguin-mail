@@ -1,0 +1,212 @@
+import Foundation
+import PenguinMailFFI
+import SwiftUI
+import Testing
+
+@testable import PenguinMailUI
+
+/// The composer against a demo core on its own thread. Several demo cores
+/// in one process share the demo's folders, so these tests take turns.
+@Suite(.serialized) @MainActor
+struct ComposeModelTests {
+    /// Waits for `done`, which the main actor's turns make true, up to a
+    /// generous limit so a failure is a message and not a hang.
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    @Test func bold_and_a_link_round_trip_through_html() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        var reopened: [DraftData] = []
+        sending.reopen = { reopened.append($0) }
+
+        var written = AttributedString("Hello ")
+        var bold = AttributedString("bold")
+        bold.inlinePresentationIntent = .stronglyEmphasized
+        var link = AttributedString(" site")
+        link.link = URL(string: "https://example.org/page")
+        written += bold
+        written += link
+
+        var draft = try await mail.blank(account: nil)
+        draft.to = ["ann@example.org"]
+        draft.subject = "Round trip"
+        draft.html = RichTextBridge.html(from: written)
+        #expect(try await mail.send(draft: draft) == .handed)
+        try await until("the queued message") { sending.waiting != nil }
+        await sending.undo()
+        try await until("the reopened draft") { !reopened.isEmpty }
+
+        // Rust has read the HTML into its own blocks and written it again.
+        let back = RichTextBridge.attributed(fromHTML: reopened[0].html)
+        let text = String(back.characters)
+        #expect(text.contains("Hello bold site"))
+        let strong = back.runs.filter { RichTextBridge.isBold($0) }
+        #expect(strong.map { String(back[$0.range].characters) } == ["bold"])
+        let linked = back.runs.filter { $0.link != nil }
+        #expect(linked.map { String(back[$0.range].characters) } == [" site"])
+        #expect(linked.first?.link == URL(string: "https://example.org/page"))
+    }
+
+    @Test func closing_with_text_saves_a_draft() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let draft = try await mail.blank(account: nil)
+        let model = ComposeModel(mail: mail, draft: draft)
+        let subject = "Closing keeps this \(UUID().uuidString.prefix(8))"
+        model.subject = subject
+        model.body.append(AttributedString("Some words the writer typed."))
+        var closed = 0
+        model.closeWindow = { closed += 1 }
+        await model.close()
+        #expect(model.savedDraftId != nil)
+
+        // The saved draft is in the Drafts mailbox, which Rust lists.
+        let listing = MainModel(mail: mail)
+        await listing.start()
+        defer { listing.stop() }
+        listing.select(mailbox: .unified(standard: .drafts))
+        try await until("the saved draft in Drafts") { listing.rows.contains { $0.subject == subject } }
+
+        // The composer is gone: a call with its id is refused.
+        await #expect(throws: FfiError.self) { _ = try await mail.check(draft: model.draftData()) }
+    }
+
+    @Test func anUntouchedComposerLeavesNoDraft() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        await model.close()
+        #expect(model.savedDraftId == nil)
+        await #expect(throws: FfiError.self) { _ = try await mail.check(draft: model.draftData()) }
+    }
+
+    @Test func send_without_recipients_shows_the_gate_reason() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.subject = "No one to send this to"
+        var closed = 0
+        model.closeWindow = { closed += 1 }
+        await model.send()
+        #expect(!model.problems.isEmpty)
+        let asked = try await mail.check(draft: model.draftData())
+        #expect(model.problems == asked)
+        #expect(closed == 0)
+        // Still open: it takes recipients and goes.
+        model.to = "ann@example.org"
+        await model.send()
+        #expect(model.problems.isEmpty)
+        #expect(closed == 1)
+    }
+
+    @Test func undo_within_the_delay_reopens_the_draft() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sending = SendingModel(mail: mail)
+        var reopened: [DraftData] = []
+        sending.reopen = { reopened.append($0) }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.to = "ann@example.org"
+        model.subject = "Take this back"
+        model.body.append(AttributedString("Wrong attachment, sorry."))
+        await model.send()
+        try await until("the Undo offer") { sending.waiting != nil }
+        // The delay is the person's setting, not a number here.
+        #expect((sending.waiting?.seconds ?? 0) > 0)
+        await sending.undo()
+        try await until("the reopened draft") { !reopened.isEmpty }
+        #expect(reopened[0].subject == "Take this back")
+        #expect(reopened[0].to.contains { $0.contains("ann@example.org") })
+        #expect(RichTextBridge.plain(fromHTML: reopened[0].html).contains("Wrong attachment, sorry."))
+        #expect(sending.waiting == nil)
+    }
+
+    @Test func an_edit_saves_itself_after_the_pause() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.autosaveDelay = .milliseconds(50)
+        #expect(model.savedDraftId == nil)
+        model.subject = "Saves itself"
+        try await until("the autosave") { model.savedDraftId != nil }
+        try await until("the save to settle") { !model.hasUnsavedEdits }
+        model.subject = "Saves itself again"
+        #expect(model.hasUnsavedEdits)
+        try await until("the second save") { !model.hasUnsavedEdits }
+        await model.close()
+    }
+
+    @Test func two_saves_asked_together_make_one_draft() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.autosaveDelay = .seconds(600)
+        model.subject = "Once"
+        async let one: Void = model.save()
+        async let two: Void = model.save()
+        _ = await (one, two)
+        let id = try #require(model.savedDraftId)
+        model.subject = "Twice"
+        await model.save()
+        // The second save wrote over the first, as one draft.
+        #expect(model.savedDraftId == id)
+        await model.discard()
+    }
+
+    @Test func lists_quotes_and_marks_survive_the_bridge() {
+        let html = "<p>Intro &amp; <u>more</u></p><ul><li>one</li><li><del>two</del></li></ul>"
+            + "<ol><li>first</li><li>second</li></ol><blockquote><p>quoted <code>x</code></p></blockquote>"
+        let text = RichTextBridge.attributed(fromHTML: html)
+        #expect(String(text.characters) == "Intro & more\n\n• one\n• two\n\n1. first\n2. second\n\n> quoted x")
+        let back = RichTextBridge.html(from: text)
+        #expect(back.contains("<u>more</u>"))
+        #expect(back.contains("<ul><li>one</li><li><del>two</del></li></ul>"))
+        #expect(back.contains("<ol><li>first</li><li>second</li></ol>"))
+        #expect(back.contains("<blockquote><p>quoted <code>x</code></p></blockquote>"))
+        #expect(back.contains("Intro &amp; "))
+    }
+
+    @Test func a_picture_keeps_its_address() {
+        let html = "<p>See <img src=\"cid:abc\" alt=\"logo\" /></p>"
+        let text = RichTextBridge.attributed(fromHTML: html)
+        #expect(String(text.characters) == "See [logo]")
+        #expect(RichTextBridge.html(from: text).contains("<img src=\"cid:abc\" alt=\"logo\" />"))
+    }
+
+    @Test func the_toolbar_changes_the_selected_lines_and_words() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        model.autosaveDelay = .seconds(600)
+        model.body = AttributedString("alpha\nbeta")
+        model.selection = AttributedTextSelection(range: model.body.startIndex..<model.body.endIndex)
+        model.toggle(list: .numbers)
+        #expect(String(model.body.characters) == "1. alpha\n2. beta")
+        #expect(RichTextBridge.html(from: model.body) == "<ol><li>alpha</li><li>beta</li></ol>")
+        model.toggle(list: .numbers)
+        #expect(String(model.body.characters) == "alpha\nbeta")
+
+        let word = model.body.startIndex..<model.body.characters.index(model.body.startIndex, offsetBy: 5)
+        model.selection = AttributedTextSelection(range: word)
+        #expect(!model.isActive(.bold))
+        model.toggle(.bold)
+        #expect(model.isActive(.bold))
+        #expect(RichTextBridge.html(from: model.body) == "<p><strong>alpha</strong><br />beta</p>")
+        model.toggle(.bold)
+        #expect(!model.isActive(.bold))
+        model.selection = AttributedTextSelection(range: word)
+        model.setLink(URL(string: "https://example.org"))
+        #expect(model.selectedLink == URL(string: "https://example.org"))
+        await model.discard()
+    }
+}

@@ -3,6 +3,8 @@ import PenguinMailUI
 
 /// The core the app handed over at start, kept for the life of the process.
 @MainActor private var core: PenguinMail?
+/// What the core says of sent messages, and the panel that shows it.
+@MainActor private var sending: (model: SendingModel, panel: SendingPanel)?
 
 /// The app's way in. The Rust app calls this once, on GTK's main thread,
 /// after `PenguinMail::hosted`, and hands over one strong reference to that
@@ -14,11 +16,14 @@ public func start(_ mail: UnsafeRawPointer) {
     handed.registerListener(listener: WindowListener())
     MainActor.assumeIsolated {
         core = handed
+        let model = SendingModel(mail: handed)
+        // A message Undo or a failure gave back is written again, unsaved.
+        model.reopen = { draft in ComposerShell.show(mail: handed, draft: draft, unsaved: true) }
+        sending = (model, SendingPanel(model: model))
     }
 }
 
-/// The windows the app opens through `ffi`. The composer's window arrives
-/// with the composer.
+/// The windows the app opens through `ffi`.
 final class HostWindows: NativeWindows {
     private let mail: PenguinMail
 
@@ -32,7 +37,9 @@ final class HostWindows: NativeWindows {
         }
     }
 
-    func openComposer(draft: DraftData) {}
+    func openComposer(draft: DraftData) {
+        MainActor.assumeIsolated { ComposerShell.show(mail: mail, draft: draft) }
+    }
 
     func bringForward() -> Bool {
         MainActor.assumeIsolated { MainWindowShell.bringForward() }
