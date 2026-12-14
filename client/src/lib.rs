@@ -26,6 +26,7 @@ pub mod images;
 pub mod inline;
 pub mod invitation;
 pub mod keyring_plug;
+pub mod language;
 pub mod language_names;
 pub mod link_safety;
 pub mod locale_time;

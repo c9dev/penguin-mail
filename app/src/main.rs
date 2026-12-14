@@ -18,7 +18,6 @@ mod goa;
 mod icon_theme;
 mod key_file;
 mod keyring_plug;
-mod language;
 mod logging;
 mod logos;
 mod old_id;
@@ -287,7 +286,7 @@ fn main() -> glib::ExitCode {
     // runs on every one of Claude Code's turns and says nothing a person
     // reads, so it starts without reading the preferences at all.
     let early = Settings::load(&Settings::default_path());
-    language::bind(&early.language);
+    mailrs_client::language::bind(&early.language);
     // So is the renderer: the web engine reads its environment when its
     // first process starts, and GTK its own before any window.
     #[cfg(target_os = "linux")]

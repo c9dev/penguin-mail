@@ -43,7 +43,7 @@ pub fn locale_dir() -> Option<PathBuf> {
     // `<prefix>/bin/penguin-mail` once installed, `target/<profile>/
     // penguin-mail` in the build tree: both sit two directories below the
     // one that holds the catalogues.
-    let above = mailrs_client::exe::path()
+    let above = crate::exe::path()
         .ok()
         .and_then(|exe| exe.parent().and_then(Path::parent).map(Path::to_path_buf));
     let ours = above.into_iter().flat_map(catalogues);

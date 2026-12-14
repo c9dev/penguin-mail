@@ -23,8 +23,8 @@ use mailrs_sync::{Offers, Withheld};
 
 use crate::app::App;
 use crate::autostart;
-use crate::language;
 use crate::ui::window::Notice;
+use mailrs_client::language;
 use mailrs_client::offered::missing_lines;
 use mailrs_client::settings::{
     Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices, window_choices,
