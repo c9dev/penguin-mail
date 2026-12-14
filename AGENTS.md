@@ -116,8 +116,8 @@ a good icon look broken.
   and reaches its effect port only through it: `wait` and `ask` drop an
   answer once that target has left the screen, and `on_screen` makes a
   change only while it is there. The thread run
-  (`app/src/open_thread/run.rs`) and the engine run
-  (`app/src/protection/run.rs`) work this way, each with a fake window
+  (`client/src/open_thread/run.rs`) and the engine run
+  (`client/src/protection/run.rs`) work this way, each with a fake window
   and tests. New work on the open thread belongs in the thread run as a
   step; decide what it leaves stale in `Stale::after`. Window code that
   awaits outside a run, such as a dialog, keeps the target it started
@@ -134,7 +134,7 @@ a good icon look broken.
   `OpenThread` (`take_bodies`, `take_engine_answer`), so the thread
   run's fake changes the thread the way the view does. Inline picture
   types and their address codec live in `client/src/inline.rs`; the
-  thread's picture methods stay in `app/src/open_thread/inline.rs`.
+  thread's picture methods are in `client/src/open_thread/inline.rs`.
 - **Architecture vocabulary** is the `codebase-design` skill's: module,
   interface, depth, seam, adapter, leverage, locality. A seam gets
   introduced when a second adapter exists, not before.

@@ -8,16 +8,16 @@ use adw::prelude::*;
 use gtk::glib;
 
 use crate::app::App;
-use crate::settings::Change;
+use mailrs_client::settings::Change;
 use mailrs_domain::translate::gettext;
 
 /// What an MCP client's configuration file holds to start this app, or
 /// `None` when no command a client on the host could run is known.
 fn client_settings() -> Option<String> {
     let (command, args) = client_command(
-        crate::packaging::BUILT_FOR,
+        mailrs_client::packaging::BUILT_FOR,
         std::env::var("FLATPAK_ID").ok().as_deref(),
-        crate::exe::login().ok(),
+        mailrs_client::exe::login().ok(),
     )?;
     serde_json::to_string_pretty(&serde_json::json!({
         "mcpServers": {
@@ -32,11 +32,11 @@ fn client_settings() -> Option<String> {
 /// never the folder it unpacks or mounts into `/tmp`; Flatpak's own
 /// launcher; the snap's command, which keeps the snap's runtime folder.
 fn client_command(
-    packaging: crate::packaging::Packaging,
+    packaging: mailrs_client::packaging::Packaging,
     flatpak_id: Option<&str>,
     login: Option<(std::path::PathBuf, &'static [&'static str])>,
 ) -> Option<(String, Vec<String>)> {
-    use crate::packaging::Packaging;
+    use mailrs_client::packaging::Packaging;
     let mut args: Vec<String> = Vec::new();
     let command = match packaging {
         Packaging::Flatpak => {
@@ -126,7 +126,7 @@ mod tests {
     use std::path::PathBuf;
 
     use super::client_command;
-    use crate::packaging::Packaging;
+    use mailrs_client::packaging::Packaging;
 
     fn run(
         packaging: Packaging,

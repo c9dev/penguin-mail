@@ -7,9 +7,9 @@ use adw::prelude::*;
 use gtk::{gdk, glib};
 use mailrs_domain::translate::{fill, gettext};
 
-use super::Slot;
 use crate::app::App;
-use crate::settings::Change;
+use mailrs_client::settings::Change;
+use mailrs_client::toolbar::Slot;
 
 fn label(slot: Slot) -> String {
     match slot {
@@ -127,7 +127,9 @@ pub fn present(app: &Rc<App>, parent: &impl IsA<gtk::Widget>) {
         app: Rc::downgrade(app),
         list: list.clone(),
         rows,
-        slots: RefCell::new(super::layout(app.settings().toolbar.as_deref())),
+        slots: RefCell::new(mailrs_client::toolbar::layout(
+            app.settings().toolbar.as_deref(),
+        )),
         updating: Cell::new(false),
         dragging: Cell::new(None),
     });
@@ -242,7 +244,7 @@ pub fn present(app: &Rc<App>, parent: &impl IsA<gtk::Widget>) {
             if let Some(app) = e.app.upgrade() {
                 app.change_settings(Change::Toolbar(None));
             }
-            *e.slots.borrow_mut() = super::layout(None);
+            *e.slots.borrow_mut() = mailrs_client::toolbar::layout(None);
             e.refresh();
         }
     });

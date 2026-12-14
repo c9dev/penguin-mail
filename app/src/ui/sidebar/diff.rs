@@ -10,8 +10,8 @@ use mailrs_domain::{Account, AccountId, Label, SmartMailbox};
 use mailrs_sync::Offers;
 
 use super::{Extras, mailbox_choices};
-use crate::settings::SidebarLayout;
 use crate::ui::Mailbox;
+use mailrs_client::settings::SidebarLayout;
 
 /// Everything outside the accounts' own blocks. Any change here builds
 /// every row again.
@@ -261,7 +261,7 @@ mod tests {
     #[test]
     fn a_favorite_that_names_a_changed_label_builds_every_row() {
         let mut extras = Extras::default();
-        extras.sidebar.favorites = Some(vec![crate::settings::FavoriteMailbox {
+        extras.sidebar.favorites = Some(vec![mailrs_client::settings::FavoriteMailbox {
             key: "account:person1@example.com:label:Work".into(),
             name: String::new(),
         }]);

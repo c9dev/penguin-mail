@@ -251,7 +251,7 @@ mod tests {
         assert_eq!(request.wire[2], "button-0");
         assert_eq!(
             request.table[0].1,
-            crate::event_reminders::notice::SHOW_EVENT
+            mailrs_client::event_reminders::notice::SHOW_EVENT
         );
         assert_eq!(request.table[1].0, "button-0");
         assert_eq!(request.table[1].2, "event");
@@ -275,7 +275,7 @@ mod live {
         );
         let clicked = Rc::new(Cell::new(false));
         let action = gio::SimpleAction::new(
-            crate::event_reminders::notice::SNOOZE_REMINDER,
+            mailrs_client::event_reminders::notice::SNOOZE_REMINDER,
             Some(glib::VariantTy::STRING),
         );
         let seen = clicked.clone();

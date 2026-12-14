@@ -92,10 +92,10 @@ pub fn sidebar_accounts(
     accounts
         .iter()
         .map(|(account, offers, withheld, calendars)| {
-            let reach = if crate::offered::calendar_link(account, *offers).shows_connect() {
+            let reach = if mailrs_client::offered::calendar_link(account, *offers).shows_connect() {
                 CalendarReach::NotConnected
             } else if !offers.calendar {
-                CalendarReach::NotOffered(crate::offered::reason(
+                CalendarReach::NotOffered(mailrs_client::offered::reason(
                     account,
                     Missing::Calendar,
                     missed(account.id),
@@ -1228,7 +1228,10 @@ impl CalendarSidebar {
                 account.subscribes,
                 self.muted
                     .borrow()
-                    .contains(&crate::settings::muted_key(account_id, &calendar.id)),
+                    .contains(&mailrs_client::settings::muted_key(
+                        account_id,
+                        &calendar.id,
+                    )),
             ))
             .css_classes(["flat", "circular", "calendar-options"])
             .valign(gtk::Align::Center)
@@ -1577,8 +1580,8 @@ fn calendar_menu(
     );
     menu.append_item(&mute);
     let colors = gio::Menu::new();
-    for (index, (hex, _)) in crate::ui::LABEL_COLORS.iter().enumerate() {
-        let entry = gio::MenuItem::new(Some(&crate::ui::label_color_name(index)), None);
+    for (index, (hex, _)) in mailrs_client::format::LABEL_COLORS.iter().enumerate() {
+        let entry = gio::MenuItem::new(Some(&mailrs_client::format::label_color_name(index)), None);
         entry.set_action_and_target_value(
             Some("calendars.color"),
             Some(&(account_id, calendar, *hex).to_variant()),
@@ -1889,7 +1892,7 @@ mod tests {
         );
         assert_eq!(
             rows[0].reach,
-            CalendarReach::NotOffered(crate::offered::reason(
+            CalendarReach::NotOffered(mailrs_client::offered::reason(
                 &imap(1, "dana@fastmail.example"),
                 Missing::Calendar,
                 None
@@ -1920,8 +1923,8 @@ mod tests {
         let rows = sidebar_accounts(
             &[(
                 account(1, "dana@example.com"),
-                crate::offered::offers_for(None),
-                crate::offered::withheld_for(None),
+                mailrs_client::offered::offers_for(None),
+                mailrs_client::offered::withheld_for(None),
                 Vec::new(),
             )],
             |_| None,

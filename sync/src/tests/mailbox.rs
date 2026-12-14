@@ -149,7 +149,10 @@ async fn a_cached_sent_page_shows_stored_sent_mail_in_one_account_and_unified() 
         },
         Mailbox::Unified(Standard::Sent),
     ] {
-        let page = lists.cached_page(&mailbox, &scope(&h), &view()).await.unwrap();
+        let page = lists
+            .cached_page(&mailbox, &scope(&h), &view())
+            .await
+            .unwrap();
         assert_eq!(ids(&page), ["sent-1"]);
         assert!(!page.more);
     }

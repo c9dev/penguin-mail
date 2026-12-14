@@ -62,8 +62,8 @@ fn reads_row(target: &Target, row: &ThreadSummary) -> bool {
 /// How the rows draw: preview lines, density, bold unread, bold senders,
 /// faces and security marks.
 type Appearance = (
-    crate::settings::PreviewLines,
-    crate::settings::ListDensity,
+    mailrs_client::settings::PreviewLines,
+    mailrs_client::settings::ListDensity,
     bool,
     bool,
     bool,
@@ -204,8 +204,8 @@ impl ThreadList {
             item.set_child(Some(&row));
         });
         let appearance = Rc::new(Cell::new((
-            crate::settings::PreviewLines::Two,
-            crate::settings::ListDensity::Comfortable,
+            mailrs_client::settings::PreviewLines::Two,
+            mailrs_client::settings::ListDensity::Comfortable,
             true,
             false,
             true,
@@ -749,8 +749,8 @@ impl ThreadList {
 
     pub fn set_appearance(
         &self,
-        lines: crate::settings::PreviewLines,
-        density: crate::settings::ListDensity,
+        lines: mailrs_client::settings::PreviewLines,
+        density: mailrs_client::settings::ListDensity,
         bold: bool,
         bold_senders: bool,
         show_avatars: bool,
@@ -786,7 +786,8 @@ impl ThreadList {
     }
 
     fn visible_previews(&self) -> Vec<mailrs_domain::Target> {
-        if self.appearance.get().0 == crate::settings::PreviewLines::None || !self.view.is_mapped()
+        if self.appearance.get().0 == mailrs_client::settings::PreviewLines::None
+            || !self.view.is_mapped()
         {
             return Vec::new();
         }

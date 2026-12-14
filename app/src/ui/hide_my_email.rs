@@ -13,9 +13,9 @@ use mailrs_sync::masked::{MaskedAddress, MaskedState};
 use mailrs_sync::{Offers, Permitted};
 
 use crate::app::App;
-use crate::permission::Permission;
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::permission;
+use mailrs_client::permission::Permission;
 use mailrs_domain::translate::{fill, gettext, with_reason};
 
 /// What the list says a hidden address is for.
@@ -39,11 +39,11 @@ fn about_masked() -> String {
 /// The accounts that can take a hidden address: a server that makes
 /// masked addresses, or rules on the server, one that labels a plus
 /// address's mail and one that sends it to the Trash once it is turned
-/// off ([`crate::offered::hides_addresses`]).
+/// off ([`mailrs_client::offered::hides_addresses`]).
 fn with_rules(accounts: Vec<Account>, offers: impl Fn(AccountId) -> Offers) -> Vec<Account> {
     accounts
         .into_iter()
-        .filter(|a| crate::offered::hides_addresses(offers(a.id)))
+        .filter(|a| mailrs_client::offered::hides_addresses(offers(a.id)))
         .collect()
 }
 

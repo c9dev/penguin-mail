@@ -6,8 +6,8 @@ use gtk::glib;
 use mailrs_domain::translate::{fill, gettext};
 
 use super::MainWindow;
-use crate::settings::Change;
-use crate::translation;
+use mailrs_client::settings::Change;
+use mailrs_client::translation;
 
 impl MainWindow {
     /// Stops offering to translate messages in `language`, and says so on

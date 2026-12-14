@@ -125,6 +125,7 @@ parts:
       - librsvg2-common
       - glycin-loaders
       - shared-mime-info
+      - xkb-data
       - gnupg
       - gpgsm
       - pinentry-gnome3

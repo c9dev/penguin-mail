@@ -103,7 +103,9 @@ pub fn prepare() {
             .and_then(|name| name.strip_prefix("penguin-mail-webview2-"))
             .and_then(|rest| rest.trim_start_matches("unsub-").split('-').next())
             .and_then(|digits| digits.parse::<u32>().ok());
-        if pid.is_some_and(|pid| pid != std::process::id() && !crate::demo::folder::alive(pid)) {
+        if pid.is_some_and(|pid| {
+            pid != std::process::id() && !mailrs_client::demo::folder::alive(pid)
+        }) {
             // A folder a live browser still holds stays; the next start retries.
             let _ = std::fs::remove_dir_all(entry.path());
         }

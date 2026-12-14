@@ -7,8 +7,8 @@ use adw::prelude::*;
 use gtk::{gdk, glib, pango};
 
 use super::autocomplete::Contacts;
-use crate::search::{Suggestion, suggestions};
 use crate::ui::safe_popover::safe_popup_at;
+use mailrs_client::search::{Suggestion, suggestions};
 
 struct Suggest {
     entry: gtk::SearchEntry,

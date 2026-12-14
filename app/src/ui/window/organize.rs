@@ -12,11 +12,11 @@ use mailrs_sync::{History, MailAction, NewLabels};
 use super::press::{Press, Scope};
 use super::reach::Reach;
 use super::{MainWindow, Target};
-use crate::offered::Filing;
 use crate::ui::Mailbox;
 use crate::ui::confirm::{Tone, confirm};
 use crate::ui::sidebar::LabelDrop;
 use crate::ui::sidebar::tree::{self, Placement, Refusal, label_rows};
+use mailrs_client::offered::Filing;
 use mailrs_domain::translate::{fill, gettext};
 
 /// What to do with a label once it exists, given it.
@@ -249,7 +249,7 @@ impl MainWindow {
         label_id: String,
         index: usize,
     ) {
-        let Some((background, text)) = crate::ui::LABEL_COLORS.get(index) else {
+        let Some((background, text)) = mailrs_client::format::LABEL_COLORS.get(index) else {
             return;
         };
         let Some(sync) = self.core.account(account_id) else {
