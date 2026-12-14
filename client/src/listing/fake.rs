@@ -13,12 +13,11 @@ use std::time::Duration;
 use futures::StreamExt;
 use futures::stream::FuturesUnordered;
 use mailrs_domain::{AccountId, Category, Folder, ListSort, Target, ThreadSummary};
-use mailrs_sync::{Changed, Listing, Loaded, PAGE, Scope, Stop, View};
+use mailrs_sync::{Changed, Listing, Loaded, Mailbox, PAGE, Scope, Stop, View};
 
+use super::feed::{Named, Refresh};
+use super::on_screen::{Redraw, Revealed};
 use super::{Answer, FollowAccount, ListingRun, Lists, Pane, Work};
-use crate::ui::Mailbox;
-use crate::ui::list_feed::{Named, Refresh};
-use crate::ui::window::on_screen::{Redraw, Revealed};
 
 /// One thing the run asked for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

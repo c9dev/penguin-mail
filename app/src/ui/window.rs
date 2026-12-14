@@ -35,16 +35,16 @@ use crate::app::{App, Signature};
 use aftermath::Cause;
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
-use listing::ListingRun;
 use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
+use mailrs_client::listing::ListingRun;
+use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::OpenThread;
 use mailrs_client::permission::{Occasion, Permission};
 use mailrs_client::settings::{Change, Effect, Settings};
 use mailrs_client::unread::Counted;
-use on_screen::{OnScreen, Redraw};
 use press::{Press, PressEffects, Pressed, Question};
 use reach::Reach;
 
@@ -70,11 +70,9 @@ mod images;
 mod in_flight;
 mod invitation;
 mod link_menu;
-mod listing;
 mod loose;
 mod message_menu;
 mod notice;
-mod on_screen;
 mod organize;
 mod outbox;
 mod pgp;
@@ -114,15 +112,6 @@ pub(super) const BODY_FETCHES: usize = 10;
 enum Reload {
     Yes,
     No,
-}
-
-/// What to do with a thread opened from outside the window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Reveal {
-    /// Show it.
-    Read,
-    /// Show it and answer its newest message.
-    Reply,
 }
 
 type AccountAction = Box<dyn Fn(&Rc<MainWindow>, Account)>;

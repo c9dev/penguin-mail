@@ -16,13 +16,14 @@ use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
 use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
 
-use super::listing::{Answer, FollowAccount, Lists, Pane, Work};
-use super::on_screen::{Redraw, Revealed};
 use super::{MainWindow, follows, load_failed};
 use crate::ui::Mailbox;
-use crate::ui::list_feed::{Named, Refresh};
 use mailrs_client::core::Core;
+use mailrs_client::listing::feed::{Named, Refresh};
+use mailrs_client::listing::on_screen::{Redraw, Revealed};
+use mailrs_client::listing::{FollowAccount, Lists, Pane, Work};
 use mailrs_client::settings::Change;
+use mailrs_client::wanted::Answer;
 
 impl MainWindow {
     /// Hands the search field's keys and the search bar closing to the
