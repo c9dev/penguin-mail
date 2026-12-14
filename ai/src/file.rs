@@ -40,7 +40,7 @@ impl crate::ToolHost for Limited {
                     );
                 }
                 if used
-                    .fetch_update(
+                    .try_update(
                         std::sync::atomic::Ordering::Relaxed,
                         std::sync::atomic::Ordering::Relaxed,
                         |n| n.checked_add(size).filter(|n| *n <= ANSWER_BYTES),
