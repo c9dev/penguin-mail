@@ -665,6 +665,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/camino/camino-1.2.6.crate",
+        "sha256": "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591",
+        "dest": "cargo/vendor/camino-1.2.6"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591\", \"files\": {}}",
+        "dest": "cargo/vendor/camino-1.2.6",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/cbc/cbc-0.2.1.crate",
         "sha256": "ce2dc9ee5f88d11e0beb842c88b33c8a5cf0d1329c4b19494af42b07dbfe8896",
         "dest": "cargo/vendor/cbc-0.2.1"
@@ -1596,6 +1609,19 @@
         "type": "inline",
         "contents": "{\"package\": \"afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e\", \"files\": {}}",
         "dest": "cargo/vendor/form_urlencoded-1.2.3",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/fs-err/fs-err-3.3.2.crate",
+        "sha256": "b5c95b673b8f6f7235229ae11c5642d81b04c2e64c1e2fb417bc0cf73ca45f29",
+        "dest": "cargo/vendor/fs-err-3.3.2"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"b5c95b673b8f6f7235229ae11c5642d81b04c2e64c1e2fb417bc0cf73ca45f29\", \"files\": {}}",
+        "dest": "cargo/vendor/fs-err-3.3.2",
         "dest-filename": ".cargo-checksum.json"
     },
     {
@@ -5215,6 +5241,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/static_assertions/static_assertions-1.1.0.crate",
+        "sha256": "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f",
+        "dest": "cargo/vendor/static_assertions-1.1.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f\", \"files\": {}}",
+        "dest": "cargo/vendor/static_assertions-1.1.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/stop-token/stop-token-0.7.0.crate",
         "sha256": "af91f480ee899ab2d9f8435bfdfc14d08a5754bd9d3fef1f1a1c23336aad6c8b",
         "dest": "cargo/vendor/stop-token-0.7.0"
@@ -5925,6 +5964,84 @@
         "type": "inline",
         "contents": "{\"package\": \"ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557\", \"files\": {}}",
         "dest": "cargo/vendor/unicode-width-0.2.3",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/uniffi/uniffi-0.33.0.crate",
+        "sha256": "555ca4a960ec148b0448352af0e06b41c11c553c544cf729d6309ce5fc31841b",
+        "dest": "cargo/vendor/uniffi-0.33.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"555ca4a960ec148b0448352af0e06b41c11c553c544cf729d6309ce5fc31841b\", \"files\": {}}",
+        "dest": "cargo/vendor/uniffi-0.33.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/uniffi_core/uniffi_core-0.33.0.crate",
+        "sha256": "dcc9bbafb4b538edcfd917ad8d3cc3ad2475fe05d6da7992df17558421d9a9a3",
+        "dest": "cargo/vendor/uniffi_core-0.33.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"dcc9bbafb4b538edcfd917ad8d3cc3ad2475fe05d6da7992df17558421d9a9a3\", \"files\": {}}",
+        "dest": "cargo/vendor/uniffi_core-0.33.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/uniffi_internal_macros/uniffi_internal_macros-0.33.0.crate",
+        "sha256": "7a13da6d52fb64a98183c1b6ce8b37ad01acda03c352236ee57955f2284009bc",
+        "dest": "cargo/vendor/uniffi_internal_macros-0.33.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"7a13da6d52fb64a98183c1b6ce8b37ad01acda03c352236ee57955f2284009bc\", \"files\": {}}",
+        "dest": "cargo/vendor/uniffi_internal_macros-0.33.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/uniffi_macros/uniffi_macros-0.33.0.crate",
+        "sha256": "892e82e7b88e0867998216064a004a1588b5faa93423f3bbfcaf51a32762614e",
+        "dest": "cargo/vendor/uniffi_macros-0.33.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"892e82e7b88e0867998216064a004a1588b5faa93423f3bbfcaf51a32762614e\", \"files\": {}}",
+        "dest": "cargo/vendor/uniffi_macros-0.33.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/uniffi_meta/uniffi_meta-0.33.0.crate",
+        "sha256": "2e8f2f688292e9fe840229d24141e0413df248a86dd6866063c8216721b37d86",
+        "dest": "cargo/vendor/uniffi_meta-0.33.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"2e8f2f688292e9fe840229d24141e0413df248a86dd6866063c8216721b37d86\", \"files\": {}}",
+        "dest": "cargo/vendor/uniffi_meta-0.33.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/uniffi_pipeline/uniffi_pipeline-0.33.0.crate",
+        "sha256": "368c2ee526938c4bf06dedd486713506c5453ef9fde3b66c56d9426faa6e6886",
+        "dest": "cargo/vendor/uniffi_pipeline-0.33.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"368c2ee526938c4bf06dedd486713506c5453ef9fde3b66c56d9426faa6e6886\", \"files\": {}}",
+        "dest": "cargo/vendor/uniffi_pipeline-0.33.0",
         "dest-filename": ".cargo-checksum.json"
     },
     {

@@ -1,0 +1,187 @@
+//! What the engine tells Swift, through one listener.
+//!
+//! The events are `ffi`'s own, converted from `mailrs_domain::ChangeEvent`,
+//! the accounts that start and the unread counts going stale, so a change
+//! in `domain` does not change the Swift interface without a change here.
+
+use std::rc::Rc;
+use std::sync::Arc;
+
+use mailrs_client::core::Core;
+use mailrs_domain::{AccountId, AccountState, ChangeEvent};
+
+/// Hears every engine event. Swift implements it; it is called on the
+/// owner's thread, so an implementation hops to its own actor.
+#[uniffi::export(with_foreign)]
+pub trait EngineListener: Send + Sync {
+    fn changed(&self, event: EngineEvent);
+}
+
+/// One thing the engine says.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum EngineEvent {
+    AccountState {
+        account: i64,
+        state: AccountStateKind,
+    },
+    /// The account's mailboxes changed: read them again.
+    LabelsChanged { account: i64 },
+    /// These threads changed or went. Read them again to see which.
+    ThreadsChanged {
+        account: i64,
+        thread_ids: Vec<String>,
+    },
+    /// Unread mail arrived in an inbox.
+    NewMail { count: u32 },
+    /// A change could not be written, in words for the person.
+    WriteFailed { message: String },
+    /// A server answered, so the unread counts may be out of date.
+    CountsStale,
+    /// An account's sync started.
+    AccountStarted { account: i64 },
+}
+
+/// Where an account's sync stands, as `mailrs_domain::AccountState` says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum AccountStateKind {
+    Ok,
+    Bootstrapping,
+    NeedsReauth,
+    BackingOff,
+    Offline,
+    Stopped,
+    WaitingForKeyring,
+    DownloadLimit,
+    NeedsCertificate,
+}
+
+impl From<AccountState> for AccountStateKind {
+    fn from(state: AccountState) -> AccountStateKind {
+        match state {
+            AccountState::Ok => AccountStateKind::Ok,
+            AccountState::Bootstrapping => AccountStateKind::Bootstrapping,
+            AccountState::NeedsReauth => AccountStateKind::NeedsReauth,
+            AccountState::BackingOff => AccountStateKind::BackingOff,
+            AccountState::Offline => AccountStateKind::Offline,
+            AccountState::Stopped => AccountStateKind::Stopped,
+            AccountState::WaitingForKeyring => AccountStateKind::WaitingForKeyring,
+            AccountState::DownloadLimit => AccountStateKind::DownloadLimit,
+            AccountState::NeedsCertificate => AccountStateKind::NeedsCertificate,
+        }
+    }
+}
+
+impl EngineEvent {
+    /// The event Swift hears for `event`, if any. A placed label counts as
+    /// changed labels. Gmail asking an action to wait and a new Archive
+    /// mailbox have no counterpart yet: each is a toast in the GTK window,
+    /// and the Archive mailbox comes with its own `LabelsChanged`.
+    pub(crate) fn of(event: &ChangeEvent) -> Option<EngineEvent> {
+        Some(match event {
+            ChangeEvent::AccountStateChanged { account_id, state } => EngineEvent::AccountState {
+                account: *account_id,
+                state: (*state).into(),
+            },
+            ChangeEvent::LabelsChanged { account_id }
+            | ChangeEvent::LabelsPlaced { account_id, .. } => EngineEvent::LabelsChanged {
+                account: *account_id,
+            },
+            ChangeEvent::ThreadsChanged {
+                account_id,
+                thread_ids,
+            } => EngineEvent::ThreadsChanged {
+                account: *account_id,
+                thread_ids: thread_ids.clone(),
+            },
+            ChangeEvent::NewMail { message_ids, .. } => EngineEvent::NewMail {
+                count: u32::try_from(message_ids.len()).unwrap_or(u32::MAX),
+            },
+            ChangeEvent::WriteFailed { message, .. } => EngineEvent::WriteFailed {
+                message: message.clone(),
+            },
+            ChangeEvent::WaitingOnGmail { .. } | ChangeEvent::ArchiveMade { .. } => return None,
+        })
+    }
+
+    pub(crate) fn started(account: AccountId) -> EngineEvent {
+        EngineEvent::AccountStarted { account }
+    }
+}
+
+/// Hands every engine event, account start and stale count to `listener`,
+/// for an owner that reads `core`'s receivers itself. Ends when the core's
+/// channels close.
+pub(crate) async fn everything(core: Rc<Core>, listener: Arc<dyn EngineListener>) {
+    let changes = async {
+        while let Ok(event) = core.events.recv().await {
+            if let Some(event) = EngineEvent::of(&event) {
+                listener.changed(event);
+            }
+        }
+    };
+    let starts = async {
+        while let Ok(account) = core.started.recv().await {
+            listener.changed(EngineEvent::started(account));
+        }
+    };
+    futures::join!(changes, starts, counts(&core, &listener));
+}
+
+/// Says the unread counts are stale after each server answer. The GTK
+/// app's own reader of the same signal is a separate subscription, so
+/// the hosted owner runs this one too.
+pub(crate) async fn counts(core: &Core, listener: &Arc<dyn EngineListener>) {
+    let mut answered = core.lists().counts_changed();
+    while answered.changed().await.is_ok() {
+        listener.changed(EngineEvent::CountsStale);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_account_state_has_its_own_kind() {
+        let kinds: std::collections::HashSet<AccountStateKind> = AccountState::ALL
+            .into_iter()
+            .map(AccountStateKind::from)
+            .collect();
+        assert_eq!(kinds.len(), AccountState::ALL.len());
+    }
+
+    #[test]
+    fn placed_labels_count_as_changed_and_toasts_stay_behind() {
+        let placed = ChangeEvent::LabelsPlaced {
+            account_id: 4,
+            moved: vec![],
+            order: vec![],
+        };
+        assert_eq!(
+            EngineEvent::of(&placed),
+            Some(EngineEvent::LabelsChanged { account: 4 })
+        );
+        let waiting = ChangeEvent::WaitingOnGmail {
+            account_id: 4,
+            message: "wait".into(),
+        };
+        assert_eq!(EngineEvent::of(&waiting), None);
+        let made = ChangeEvent::ArchiveMade {
+            account_id: 4,
+            name: "Archive".into(),
+        };
+        assert_eq!(EngineEvent::of(&made), None);
+    }
+
+    #[test]
+    fn new_mail_counts_its_messages() {
+        let new = ChangeEvent::NewMail {
+            account_id: 1,
+            message_ids: vec!["a".into(), "b".into()],
+        };
+        assert_eq!(
+            EngineEvent::of(&new),
+            Some(EngineEvent::NewMail { count: 2 })
+        );
+    }
+}

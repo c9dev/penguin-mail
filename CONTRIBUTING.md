@@ -168,6 +168,9 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           search words, notifications and event reminders, the
           assistant and its tools, reading an unsubscribe page, the
           demo, and the core each frontend starts the engine through
+ffi/      the core as Swift reaches it, through UniFFI: async calls,
+          plain records and one listener for engine events, with the
+          core on GTK's main thread or on a thread of its own
 cli/      penguin-mail-cli
 app/      the GTK 4 and libadwaita app, with the calendar view in
           app/src/ui/calendar/

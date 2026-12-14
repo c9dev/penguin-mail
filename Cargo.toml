@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["domain", "tls", "mime", "gmail", "graph", "jmap", "ews", "discover", "imap", "dav", "sieve", "pop3", "store", "sync", "pgp", "smime", "ai", "cli", "client", "app", "testmail"]
+members = ["domain", "tls", "mime", "gmail", "graph", "jmap", "ews", "discover", "imap", "dav", "sieve", "pop3", "store", "sync", "pgp", "smime", "ai", "cli", "client", "ffi", "app", "testmail"]
 exclude = ["vendor/ksni", "vendor/zbus"]
 
 [workspace.package]
@@ -99,6 +99,10 @@ rand = "0.10.4"
 # "stream" lets the composer stop reading a picture at its size limit
 # rather than at the end of whatever its host sends.
 reqwest = { version = "0.13.5", features = ["json", "form", "query", "stream"] }
+# The Swift-facing interface of ffi/, in proc-macro mode: no UDL file and
+# no build script. Only the scaffolding; generating the Swift side wants
+# the "bindgen" feature, in whatever builds the bindings.
+uniffi = { version = "0.33.0", default-features = false, features = ["macro-scaffolding"] }
 # Reads autoconfig files. It refuses a document type declaration, so a file
 # cannot expand entities.
 roxmltree = "0.21.2"
