@@ -10,15 +10,23 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::task::Poll;
 use std::thread::JoinHandle;
 
+use futures::StreamExt;
+use futures::channel::mpsc;
 use futures::executor::LocalPool;
 use futures::future::LocalBoxFuture;
+use futures::stream::FuturesUnordered;
 use futures::task::LocalSpawnExt;
 use mailrs_client::core::Core;
+use mailrs_client::listing::Work;
+use mailrs_client::settings::Settings;
+use mailrs_domain::ChangeEvent;
 
 use crate::error::FfiError;
 use crate::events::{self, EngineListener};
+use crate::listing::OpenList;
 
 /// Runs work on the hosting app's main thread. The work arrives from any
 /// thread; the future it makes runs as a local future on the main loop.
@@ -28,9 +36,111 @@ pub trait Spawner: Send + Sync {
     fn spawn(&self, work: Box<dyn FnOnce() -> LocalBoxFuture<'static, ()> + Send>);
 }
 
+/// The person's settings, as the host keeps them: the GTK app hands over
+/// its own, which change as Preferences changes them; the own thread
+/// reads the file the app would. Called on the owner's thread.
+pub trait Preferences {
+    fn settings(&self) -> Settings;
+}
+
+/// The settings as the file held them when the own thread opened.
+struct Opened(Settings);
+
+impl Preferences for Opened {
+    fn settings(&self) -> Settings {
+        self.0.clone()
+    }
+}
+
 /// What the owner keeps on its own thread for the jobs it runs.
 pub(crate) struct Owned {
     pub(crate) core: Rc<Core>,
+    pub(crate) settings: Rc<dyn Preferences>,
+    pub(crate) tasks: Tasks,
+    /// The thread lists Swift has open, by their handle's key.
+    pub(crate) lists: RefCell<HashMap<u64, Rc<OpenList>>>,
+}
+
+impl Owned {
+    pub(crate) fn new(core: Rc<Core>, settings: Rc<dyn Preferences>) -> Owned {
+        Owned {
+            core,
+            settings,
+            tasks: Tasks::new(),
+            lists: RefCell::default(),
+        }
+    }
+
+    /// Hands an engine event to every open list.
+    pub(crate) fn heard(&self, event: &ChangeEvent) {
+        for list in self.open_lists() {
+            list.heard(event);
+        }
+    }
+
+    /// The accounts changed: every open list reads them again.
+    pub(crate) fn accounts_changed(&self) {
+        for list in self.open_lists() {
+            list.accounts_changed();
+        }
+    }
+
+    /// A copy, so a list may open or close another while it is told.
+    fn open_lists(&self) -> Vec<Rc<OpenList>> {
+        self.lists.borrow().values().cloned().collect()
+    }
+}
+
+/// Starts a future among the owner's [`Tasks`].
+#[derive(Clone)]
+pub(crate) struct TaskSpawner(mpsc::UnboundedSender<Work>);
+
+impl TaskSpawner {
+    pub(crate) fn spawn(&self, work: Work) {
+        // Refused only once the runner went with the owner.
+        let _ = self.0.unbounded_send(work);
+    }
+}
+
+/// Futures started on the owner that nobody waits for, such as a list's
+/// next page. The owner has no executor `ffi` can reach when the GTK app
+/// hosts it, so one long job, started with the owner, runs them all.
+pub(crate) struct Tasks {
+    queue: mpsc::UnboundedSender<Work>,
+    runner: RefCell<Option<mpsc::UnboundedReceiver<Work>>>,
+}
+
+impl Tasks {
+    fn new() -> Tasks {
+        let (queue, runner) = mpsc::unbounded();
+        Tasks {
+            queue,
+            runner: RefCell::new(Some(runner)),
+        }
+    }
+
+    /// Starts futures here from anything that keeps the returned handle.
+    pub(crate) fn spawner(&self) -> TaskSpawner {
+        TaskSpawner(self.queue.clone())
+    }
+
+    /// Runs every future spawned here, for as long as the owner runs it.
+    /// Only the first call gets the queue; a second runs nothing.
+    pub(crate) fn run(&self) -> LocalBoxFuture<'static, ()> {
+        let Some(mut queue) = self.runner.borrow_mut().take() else {
+            return Box::pin(async {});
+        };
+        let mut running = FuturesUnordered::<Work>::new();
+        Box::pin(futures::future::poll_fn(move |cx| {
+            while let Poll::Ready(Some(work)) = queue.poll_next_unpin(cx) {
+                running.push(work);
+            }
+            // Ready(None) once every future ended; the queue's waker
+            // brings the next one.
+            while let Poll::Ready(Some(())) = running.poll_next_unpin(cx) {}
+            Poll::Pending
+        }))
+    }
 }
 
 /// One call's work, made on the owner from what it keeps there.
@@ -61,9 +171,9 @@ pub(crate) enum Owner {
 impl Owner {
     /// Keeps `owned` on this thread, the host's, for jobs that arrive
     /// through `spawner`.
-    pub(crate) fn hosted(owned: Owned, spawner: Arc<dyn Spawner>) -> Owner {
+    pub(crate) fn hosted(owned: Rc<Owned>, spawner: Arc<dyn Spawner>) -> Owner {
         let key = NEXT_KEY.fetch_add(1, Ordering::Relaxed);
-        HOSTED.with(|hosted| hosted.borrow_mut().insert(key, Rc::new(owned)));
+        HOSTED.with(|hosted| hosted.borrow_mut().insert(key, owned));
         Owner::Hosted { spawner, key }
     }
 
@@ -98,10 +208,12 @@ impl Owner {
                     }
                 };
                 let _ = opened.send(Ok(()));
-                let owned = Rc::new(Owned { core });
+                let settings = Settings::open(&Settings::path_for(core.demo_folder())).settings;
+                let owned = Rc::new(Owned::new(core, Rc::new(Opened(settings))));
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
-                let _ = spawner.spawn_local(events::everything(Rc::clone(&owned.core), listener));
+                let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));
+                let _ = spawner.spawn_local(owned.tasks.run());
                 pool.run_until(async {
                     while let Ok(command) = inbox.recv().await {
                         let _ = spawner.spawn_local(command(Rc::clone(&owned)));

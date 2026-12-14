@@ -1352,6 +1352,16 @@ impl Settings {
         file::write_atomic(path, &text)
     }
 
+    /// Where a core whose demo folder is `demo_folder` keeps its settings.
+    /// The demo keeps its own, in that folder, so it never changes the
+    /// person's preferences, unless `$MAILRS_SETTINGS` names a file.
+    pub fn path_for(demo_folder: Option<&Path>) -> PathBuf {
+        match demo_folder.filter(|_| std::env::var_os("MAILRS_SETTINGS").is_none()) {
+            Some(folder) => folder.join("settings.toml"),
+            None => Settings::default_path(),
+        }
+    }
+
     /// `$MAILRS_SETTINGS`, else next to `config.toml`.
     pub fn default_path() -> PathBuf {
         if let Some(path) = std::env::var_os("MAILRS_SETTINGS") {

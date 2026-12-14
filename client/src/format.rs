@@ -426,8 +426,16 @@ pub fn account_label(account_id: AccountId) -> AccountName {
 /// one assigned in the order accounts were added. The stylesheet defines
 /// `account-0` to `account-8`.
 pub fn account_color_index(account_id: AccountId) -> usize {
-    ACCOUNT_COLORS
-        .with(|c| c.borrow().get(&account_id).copied())
+    color_index(
+        account_id,
+        ACCOUNT_COLORS.with(|c| c.borrow().get(&account_id).copied()),
+    )
+}
+
+/// The colour of `account_id` as an index into [`PALETTE`], given the
+/// one `chosen` for it, if any.
+pub fn color_index(account_id: AccountId, chosen: Option<usize>) -> usize {
+    chosen
         .filter(|i| *i < PALETTE.len())
         .unwrap_or((account_id.max(1) - 1) as usize % PALETTE.len())
 }

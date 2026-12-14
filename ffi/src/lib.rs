@@ -13,13 +13,19 @@ use futures::future::{Either, LocalBoxFuture, select};
 use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, ChangeEvent};
 
+mod accounts;
 mod error;
 mod events;
+mod listing;
 mod owner;
 
+pub use accounts::{AccountRow, MailboxKey, MailboxKind, MailboxRow, StandardBox};
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
-pub use owner::Spawner;
+#[cfg(feature = "fake")]
+pub use listing::Hold;
+pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
+pub use owner::{Preferences, Spawner};
 
 use owner::{Command, Owned, Owner};
 
@@ -36,15 +42,6 @@ pub struct PenguinMail {
     listener: Arc<dyn EngineListener>,
 }
 
-/// An account, as the sidebar names it.
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
-pub struct Account {
-    pub id: i64,
-    pub address: String,
-    /// Who serves its mail, such as "Gmail" or "Fastmail".
-    pub provider: String,
-}
-
 #[uniffi::export]
 impl PenguinMail {
     /// Opens the store, the demo's when `demo` says so, on a thread of its
@@ -56,24 +53,6 @@ impl PenguinMail {
     ) -> Result<Arc<PenguinMail>, FfiError> {
         let owner = Owner::own_thread(demo, Arc::clone(&listener))?;
         Ok(Arc::new(PenguinMail::new(owner, listener)))
-    }
-
-    /// Every account, in the store's order.
-    pub async fn accounts(&self) -> Result<Vec<Account>, FfiError> {
-        let listed = self
-            .run(|core| {
-                Box::pin(async move { core.read(mailrs_store::accounts::list_accounts).await })
-            })
-            .await?;
-        let accounts = listed.map_err(FfiError::failed)?;
-        Ok(accounts
-            .into_iter()
-            .map(|account| Account {
-                id: account.id,
-                provider: account.provider_name().to_string(),
-                address: account.email,
-            })
-            .collect())
     }
 
     /// Lets the core go. Every call still waiting, and every call after,
@@ -96,32 +75,51 @@ impl PenguinMail {
     /// receiver.
     pub fn hosted(
         core: Rc<Core>,
+        settings: Rc<dyn Preferences>,
         spawner: Arc<dyn Spawner>,
         listener: Arc<dyn EngineListener>,
     ) -> Arc<PenguinMail> {
-        let mail = PenguinMail::new(Owner::hosted(Owned { core }, spawner), listener);
+        let owned = Rc::new(Owned::new(core, settings));
+        let mail = PenguinMail::new(Owner::hosted(owned, spawner), listener);
         // The unread counts' signal is a subscription of its own, so this
-        // one does not take answers from the app's.
+        // one does not take answers from the app's. The futures the open
+        // lists start run beside it.
         let (listener, gone) = (Arc::clone(&mail.listener), mail.gone.clone());
-        let counts: Command = Box::new(move |owned| {
+        let background: Command = Box::new(move |owned| {
             Box::pin(async move {
-                let counts = std::pin::pin!(events::counts(&owned.core, &listener));
-                select(counts, std::pin::pin!(gone.recv())).await;
+                let tasks = owned.tasks.run();
+                let counts = events::counts(&owned.core, &listener);
+                let both = std::pin::pin!(futures::future::join(counts, tasks));
+                select(both, std::pin::pin!(gone.recv())).await;
             })
         });
         // Only a closed owner refuses, and this one is new.
-        let _ = mail.owner.send(counts);
+        let _ = mail.owner.send(background);
         Arc::new(mail)
     }
 
-    /// Hands one of the engine's events to Swift's listener, from the
-    /// hosting app's own reader of `core.events`.
+    /// Hands one of the engine's events to Swift's listener and to the
+    /// open lists, from the hosting app's own reader of `core.events`.
     pub fn forward(&self, event: &ChangeEvent) {
-        if let Some(event) = EngineEvent::of(event)
-            && self.open()
-        {
+        if !self.open() {
+            return;
+        }
+        let heard = event.clone();
+        self.post(move |owned| owned.heard(&heard));
+        if let Some(event) = EngineEvent::of(event) {
             self.listener.changed(event);
         }
+    }
+
+    /// Tells the open lists and Swift's listener that an account was added
+    /// or removed. The engine has no event for it: the GTK app calls this
+    /// once it read its accounts again, as after Preferences removed one.
+    pub fn forward_accounts_changed(&self) {
+        if !self.open() {
+            return;
+        }
+        self.post(|owned| owned.accounts_changed());
+        self.listener.changed(EngineEvent::AccountsChanged);
     }
 
     /// Tells Swift's listener an account started, from the hosting app's
@@ -164,20 +162,17 @@ impl PenguinMail {
         &self,
         job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
     ) -> Result<T, FfiError> {
-        if !self.open() {
-            return Err(FfiError::Closed);
-        }
-        let (answer, answered) = futures::channel::oneshot::channel();
-        let gone = self.gone.clone();
-        let command: Command = Box::new(move |owned| {
-            Box::pin(async move {
-                let work = job(Rc::clone(&owned.core));
-                if let Either::Left((value, _)) = select(work, std::pin::pin!(gone.recv())).await {
-                    let _ = answer.send(value);
-                }
-            })
-        });
-        self.owner.send(command)?;
+        self.run_owned(move |owned| job(Rc::clone(&owned.core)))
+            .await
+    }
+
+    /// [`PenguinMail::run`] for a job that needs more of what the owner
+    /// keeps than the core.
+    async fn run_owned<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(Rc<Owned>) -> LocalBoxFuture<'static, T> + Send + 'static,
+    ) -> Result<T, FfiError> {
+        let answered = self.dispatch(job)?;
         // The caller races `gone` too, not only the job: a host may keep a
         // command it never runs nor drops, as GLib keeps what `invoke`
         // queued after its loop quit, and `close` must end this call then.
@@ -186,6 +181,39 @@ impl PenguinMail {
             Either::Left((Ok(value), _)) => Ok(value),
             Either::Left((Err(_), _)) | Either::Right(_) => Err(FfiError::Closed),
         }
+    }
+
+    /// Runs `job` on the owner without waiting for it, for a call Swift
+    /// makes and forgets, such as showing a mailbox. Nothing runs once the
+    /// handle closed.
+    fn post(&self, job: impl FnOnce(&Rc<Owned>) + Send + 'static) {
+        let _ = self.dispatch(move |owned| {
+            job(&owned);
+            Box::pin(async {})
+        });
+    }
+
+    /// Sends `job` to the owner, racing `gone` there, and gives back where
+    /// its answer arrives.
+    fn dispatch<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(Rc<Owned>) -> LocalBoxFuture<'static, T> + Send + 'static,
+    ) -> Result<futures::channel::oneshot::Receiver<T>, FfiError> {
+        if !self.open() {
+            return Err(FfiError::Closed);
+        }
+        let (answer, answered) = futures::channel::oneshot::channel();
+        let gone = self.gone.clone();
+        let command: Command = Box::new(move |owned| {
+            Box::pin(async move {
+                let work = job(owned);
+                if let Either::Left((value, _)) = select(work, std::pin::pin!(gone.recv())).await {
+                    let _ = answer.send(value);
+                }
+            })
+        });
+        self.owner.send(command)?;
+        Ok(answered)
     }
 }
 

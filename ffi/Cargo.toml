@@ -29,6 +29,11 @@ uniffi.workspace = true
 futures.workspace = true
 # Commands to the owner thread, and the signal that it closed.
 async-channel.workspace = true
+# The listing run's ports answer with `anyhow` errors.
+anyhow.workspace = true
+# A list's waits run on the core's own runtime.
+tokio.workspace = true
+tracing.workspace = true
 
 [dev-dependencies]
 # The tests reach the owner through the `fake` feature.

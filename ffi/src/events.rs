@@ -10,6 +10,8 @@ use std::sync::Arc;
 use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 
+use crate::owner::Owned;
+
 /// Hears every engine event. Swift implements it; it is called on the
 /// owner's thread, so an implementation hops to its own actor. `changed`
 /// must not block on a thread that is closing the handle, and a listener
@@ -41,6 +43,9 @@ pub enum EngineEvent {
     CountsStale,
     /// An account's sync started.
     AccountStarted { account: i64 },
+    /// An account was added or removed: read the accounts and the
+    /// mailboxes again.
+    AccountsChanged,
 }
 
 /// Where an account's sync stands, as `mailrs_domain::AccountState` says.
@@ -111,11 +116,13 @@ impl EngineEvent {
 }
 
 /// Hands every engine event, account start and stale count to `listener`,
-/// for an owner that reads `core`'s receivers itself. Ends when the core's
-/// channels close.
-pub(crate) async fn everything(core: Rc<Core>, listener: Arc<dyn EngineListener>) {
+/// and the engine events to the open lists too, for an owner that reads
+/// the core's receivers itself. Ends when the core's channels close.
+pub(crate) async fn everything(owned: Rc<Owned>, listener: Arc<dyn EngineListener>) {
+    let core = &owned.core;
     let changes = async {
         while let Ok(event) = core.events.recv().await {
+            owned.heard(&event);
             if let Some(event) = EngineEvent::of(&event) {
                 listener.changed(event);
             }
@@ -126,7 +133,7 @@ pub(crate) async fn everything(core: Rc<Core>, listener: Arc<dyn EngineListener>
             listener.changed(EngineEvent::started(account));
         }
     };
-    futures::join!(changes, starts, counts(&core, &listener));
+    futures::join!(changes, starts, counts(core, &listener));
 }
 
 /// Says the unread counts are stale after each server answer. The GTK

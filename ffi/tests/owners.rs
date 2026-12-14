@@ -1,179 +1,19 @@
-//! `PenguinMail` against the demo core, under each of its two owners: the
-//! GTK app's main thread (here the test thread, running a `LocalPool` the
-//! way GLib's main loop runs the app's futures) and a thread of its own.
-//!
-//! Every demo core sweeps the temporary folder for demo folders whose
-//! process is gone, and on macOS, which has no `/proc`, it takes every
-//! folder for gone, its neighbours' included. So the tests here hold
-//! `DEMO` for as long as a core lives, as `client`'s own tests do.
+//! `PenguinMail` against the demo core, under each of its two owners. See
+//! `common` for how the tests run them.
 
-use std::future::Future;
+mod common;
+
 use std::rc::Rc;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use futures::executor::LocalPool;
-use futures::future::{Either, LocalBoxFuture, select};
-use futures::task::LocalSpawnExt;
+use common::{BOTH, Listener, Mode, Running, Work, demo_folders, demo_lock, within};
+use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, MailSet, Role, Target};
-use mailrs_ffi::{EngineEvent, EngineListener, FfiError, PenguinMail, Spawner};
+use mailrs_ffi::{EngineEvent, FfiError, PenguinMail, Spawner};
 use mailrs_store::threads::{ThreadFilter, list_threads};
 use mailrs_sync::{History, MailAction, MovedFrom, TriageAction};
-
-static DEMO: Mutex<()> = Mutex::new(());
-
-fn demo_lock() -> MutexGuard<'static, ()> {
-    DEMO.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
-#[derive(Clone, Copy, Debug)]
-enum Mode {
-    Hosted,
-    Thread,
-}
-
-const BOTH: [Mode; 2] = [Mode::Hosted, Mode::Thread];
-
-/// Hands each event to the test.
-struct Listener(async_channel::Sender<EngineEvent>);
-
-impl EngineListener for Listener {
-    fn changed(&self, event: EngineEvent) {
-        let _ = self.0.try_send(event);
-    }
-}
-
-type Work = Box<dyn FnOnce() -> LocalBoxFuture<'static, ()> + Send>;
-
-/// The app's spawner as GLib gives it: work handed over from any thread
-/// runs as a local future on the main loop, here the test's `LocalPool`.
-struct PoolSpawner(async_channel::Sender<Work>);
-
-impl Spawner for PoolSpawner {
-    fn spawn(&self, work: Work) {
-        let _ = self.0.try_send(work);
-    }
-}
-
-/// One owner of the demo core, with the events its listener heard.
-struct Running {
-    mail: Arc<PenguinMail>,
-    /// The hosted owner's main loop. None on the own-thread owner.
-    pool: Option<LocalPool>,
-    events: async_channel::Receiver<EngineEvent>,
-}
-
-impl Running {
-    fn open(mode: Mode) -> Running {
-        let (heard, events) = async_channel::unbounded();
-        let listener = Arc::new(Listener(heard));
-        match mode {
-            Mode::Thread => Running {
-                mail: PenguinMail::open_on_own_thread(true, listener).expect("own thread opens"),
-                pool: None,
-                events,
-            },
-            Mode::Hosted => {
-                let core = Core::open(true).expect("the demo opens");
-                let pool = LocalPool::new();
-                let spawner = pool.spawner();
-                let (handed, work) = async_channel::unbounded::<Work>();
-                let local = spawner.clone();
-                spawner
-                    .spawn_local(async move {
-                        while let Ok(work) = work.recv().await {
-                            let _ = local.spawn_local(work());
-                        }
-                    })
-                    .unwrap();
-                let mail =
-                    PenguinMail::hosted(Rc::clone(&core), Arc::new(PoolSpawner(handed)), listener);
-                forward_like_the_app(&spawner, &core, &mail);
-                Running {
-                    mail,
-                    pool: Some(pool),
-                    events,
-                }
-            }
-        }
-    }
-
-    /// Waits for `future`, running the main loop meanwhile when there is
-    /// one. Fails the test after `secs` rather than hang it.
-    fn wait<F: Future>(&mut self, secs: u64, future: F) -> F::Output {
-        let bounded = within(secs, future);
-        let answer = match &mut self.pool {
-            Some(pool) => pool.run_until(bounded),
-            None => futures::executor::block_on(bounded),
-        };
-        answer.unwrap_or_else(|| panic!("nothing answered within {secs} s"))
-    }
-
-    /// Starts `call` on a thread of its own, as Swift's executor would
-    /// run it, and gives back where its answer arrives.
-    fn call<T, F>(&self, call: F) -> async_channel::Receiver<T>
-    where
-        T: Send + 'static,
-        F: Future<Output = T> + Send + 'static,
-    {
-        let (answer, answered) = async_channel::bounded(1);
-        std::thread::spawn(move || {
-            let _ = answer.send_blocking(futures::executor::block_on(call));
-        });
-        answered
-    }
-}
-
-/// The GTK app's own `core.events` and `core.started` readers, which hand
-/// each event on to `ffi` too, so the two never share a receiver.
-fn forward_like_the_app(
-    spawner: &futures::executor::LocalSpawner,
-    core: &Rc<Core>,
-    mail: &Arc<PenguinMail>,
-) {
-    let (events, forward) = (core.events.clone(), Arc::clone(mail));
-    spawner
-        .spawn_local(async move {
-            while let Ok(event) = events.recv().await {
-                forward.forward(&event);
-            }
-        })
-        .unwrap();
-    let (started, forward) = (core.started.clone(), Arc::clone(mail));
-    spawner
-        .spawn_local(async move {
-            while let Ok(account) = started.recv().await {
-                forward.forward_started(account);
-            }
-        })
-        .unwrap();
-}
-
-/// `future`'s answer, or None when `secs` pass first.
-async fn within<F: Future>(secs: u64, future: F) -> Option<F::Output> {
-    let (ring, rung) = async_channel::bounded::<()>(1);
-    std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_secs(secs));
-        let _ = ring.send_blocking(());
-    });
-    let late = std::pin::pin!(rung.recv());
-    match select(std::pin::pin!(future), late).await {
-        Either::Left((answer, _)) => Some(answer),
-        Either::Right(_) => None,
-    }
-}
-
-/// The demo folders this process holds in the temporary folder.
-fn demo_folders() -> Vec<std::path::PathBuf> {
-    let mine = format!("penguin-mail-demo-{}-", std::process::id());
-    std::fs::read_dir(std::env::temp_dir())
-        .unwrap()
-        .flatten()
-        .filter(|entry| entry.file_name().to_string_lossy().starts_with(&mine))
-        .map(|entry| entry.path())
-        .collect()
-}
 
 #[test]
 fn the_demo_opens_and_names_its_six_accounts() {
@@ -183,20 +23,21 @@ fn the_demo_opens_and_names_its_six_accounts() {
         let mail = Arc::clone(&running.mail);
         let accounts = running.wait(30, mail.accounts()).expect("the accounts");
         // Three sample Gmail accounts, then Fastmail, Outlook and a mail
-        // server of the person's own.
-        let named: Vec<(&str, &str)> = accounts
+        // server of the person's own, in the order they were added, which
+        // the demo's settings leave alone.
+        let named: Vec<&str> = accounts
             .iter()
-            .map(|account| (account.address.as_str(), account.provider.as_str()))
+            .map(|account| account.email.as_str())
             .collect();
         assert_eq!(
             named,
             [
-                ("dana.reyes@example.com", "Gmail"),
-                ("dana@fernwood.example", "Gmail"),
-                ("d.reyes@uni.example", "Gmail"),
-                ("dana@fastmail.example", "Fastmail"),
-                ("dana.reyes@outlook.com", "Outlook"),
-                ("dana@reyes-home.example", "reyes-home.example"),
+                "dana.reyes@example.com",
+                "dana@fernwood.example",
+                "d.reyes@uni.example",
+                "dana@fastmail.example",
+                "dana.reyes@outlook.com",
+                "dana@reyes-home.example",
             ],
             "{mode:?}"
         );
@@ -331,6 +172,7 @@ fn closing_ends_a_call_whose_work_the_main_loop_never_ran() {
     let (heard, _events) = async_channel::unbounded();
     let mail = PenguinMail::hosted(
         Rc::clone(&core),
+        common::app_settings(&core),
         Arc::clone(&spawner) as Arc<dyn Spawner>,
         Arc::new(Listener(heard)),
     );

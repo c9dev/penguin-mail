@@ -2717,6 +2717,7 @@ dependencies = [
 name = "mailrs-ffi"
 version = "1.1.2"
 dependencies = [
+ "anyhow",
  "async-channel 2.5.0",
  "futures",
  "mailrs-client",
@@ -2724,6 +2725,8 @@ dependencies = [
  "mailrs-ffi",
  "mailrs-store",
  "mailrs-sync",
+ "tokio",
+ "tracing",
  "uniffi",
 ]
 

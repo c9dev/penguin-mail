@@ -1,0 +1,387 @@
+//! The accounts and the mailboxes the sidebar lists, as Swift reads them.
+//!
+//! The order is the GTK sidebar's: the mailboxes of every account at once
+//! first, then each account's own, the accounts in the order the person
+//! chose (`Settings::account_rank`). Rows the person hid in the GTK
+//! sidebar stay hidden here. What a `MailboxKey` cannot name yet, such as
+//! the folders, the smart mailboxes and the Outbox, is left out.
+
+use std::collections::{BTreeSet, HashMap};
+use std::rc::Rc;
+
+use futures::future::LocalBoxFuture;
+use mailrs_client::core::Core;
+use mailrs_client::settings::Settings;
+use mailrs_domain::{Account, AccountId, Category, Label, LabelKind};
+use mailrs_sync::mailbox::Standard;
+use mailrs_sync::{Mailbox, View};
+
+use crate::events::AccountStateKind;
+use crate::{FfiError, PenguinMail};
+
+/// An account, as the sidebar heads its mailboxes.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AccountRow {
+    pub id: i64,
+    pub email: String,
+    /// The name the person gave the account, or its address.
+    pub name: String,
+    /// The account's colour, as `#rrggbb`.
+    pub color: String,
+    pub state: AccountStateKind,
+}
+
+/// One of the mailboxes every account has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum StandardBox {
+    Inbox,
+    Flagged,
+    Sent,
+    Drafts,
+    Muted,
+}
+
+/// A mailbox Swift can show: one standard mailbox of every account at
+/// once, one of a single account, or one of an account's own labels or
+/// folders.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum MailboxKey {
+    Unified { standard: StandardBox },
+    Standard { account: i64, standard: StandardBox },
+    Label { account: i64, id: String },
+}
+
+/// What a sidebar row stands for, for its icon. A standard mailbox's own
+/// kind is in its key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum MailboxKind {
+    Standard,
+    /// A label, or a folder the person made.
+    Label,
+    /// An Outlook category, which a message carries beside its folder.
+    Tag,
+}
+
+/// One row of the sidebar.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MailboxRow {
+    pub key: MailboxKey,
+    /// The mailbox's name, in the reader's language.
+    pub title: String,
+    pub unread: u32,
+    pub kind: MailboxKind,
+}
+
+impl From<Standard> for StandardBox {
+    fn from(standard: Standard) -> StandardBox {
+        match standard {
+            Standard::Inbox => StandardBox::Inbox,
+            Standard::Flagged => StandardBox::Flagged,
+            Standard::Sent => StandardBox::Sent,
+            Standard::Drafts => StandardBox::Drafts,
+            Standard::Muted => StandardBox::Muted,
+        }
+    }
+}
+
+impl From<StandardBox> for Standard {
+    fn from(standard: StandardBox) -> Standard {
+        match standard {
+            StandardBox::Inbox => Standard::Inbox,
+            StandardBox::Flagged => Standard::Flagged,
+            StandardBox::Sent => Standard::Sent,
+            StandardBox::Drafts => Standard::Drafts,
+            StandardBox::Muted => Standard::Muted,
+        }
+    }
+}
+
+impl MailboxKey {
+    /// The mailbox this key names. A label takes its name from `labels`,
+    /// the accounts' labels as last read, as the sidebar names it.
+    pub(crate) fn mailbox(&self, labels: &[(Account, Vec<Label>)]) -> Mailbox {
+        match self {
+            MailboxKey::Unified { standard } => Mailbox::Unified((*standard).into()),
+            MailboxKey::Standard { account, standard } => Mailbox::Standard {
+                account_id: *account,
+                which: (*standard).into(),
+            },
+            MailboxKey::Label { account, id } => {
+                let name = labels
+                    .iter()
+                    .filter(|(a, _)| a.id == *account)
+                    .flat_map(|(_, labels)| labels)
+                    .find(|label| label.id == *id)
+                    .map_or_else(|| id.clone(), |label| label_name(&label.name));
+                Mailbox::Label {
+                    account_id: *account,
+                    label_id: id.clone(),
+                    name,
+                }
+            }
+        }
+    }
+}
+
+/// A label's name as the sidebar puts it on the list: its path, with
+/// each level after an arrow.
+fn label_name(name: &str) -> String {
+    name.replace('/', " › ")
+}
+
+/// The accounts as the sidebar reads them.
+pub(crate) struct Read {
+    /// The accounts with mail and all their labels, in the order the
+    /// person chose.
+    pub(crate) mail: Vec<(Account, Vec<Label>)>,
+    /// The labels the sidebar shows of each of `mail`, in its order.
+    shown: HashMap<AccountId, Vec<Label>>,
+    /// Every account, a calendar account too.
+    pub(crate) every: Vec<AccountId>,
+}
+
+/// Reads the accounts and their labels and puts them in the order
+/// `settings` gives.
+pub(crate) async fn read(core: &Core, settings: &Settings) -> anyhow::Result<Read> {
+    let mut read = core
+        .read(|c| {
+            let mut out = Vec::new();
+            for account in mailrs_store::accounts::list_accounts(c)? {
+                let labels = mailrs_store::labels::list_labels(c, account.id)?;
+                let hidden = mailrs_store::labels::hidden_ids(c, account.id)?;
+                let positions = mailrs_store::labels::positions(c, account.id)?;
+                out.push((account, labels, hidden, positions));
+            }
+            Ok(out)
+        })
+        .await?;
+    // Stable, so accounts the person never placed keep the store's order.
+    read.sort_by_key(|(account, ..)| settings.account_rank(&account.email));
+    let every = read.iter().map(|(account, ..)| account.id).collect();
+    let mut shown = HashMap::new();
+    let mail = read
+        .into_iter()
+        .filter(|(account, ..)| account.provider.serves_mail())
+        .map(|(account, labels, hidden, positions)| {
+            let sidebar = shown_labels(&account, &labels, &hidden, &positions, settings);
+            shown.insert(account.id, sidebar);
+            (account, labels)
+        })
+        .collect();
+    Ok(Read { mail, shown, every })
+}
+
+/// The account's labels the sidebar shows, in the sidebar's order: the
+/// order the person dragged them into in the sidebar, else the place the
+/// store keeps for each, else by name, which puts a label's children
+/// after it.
+fn shown_labels(
+    account: &Account,
+    labels: &[Label],
+    hidden: &BTreeSet<String>,
+    positions: &HashMap<String, i64>,
+    settings: &Settings,
+) -> Vec<Label> {
+    let root = root(account);
+    let dragged: Option<HashMap<&str, usize>> =
+        settings.sidebar.label_order.get(&root).map(|ids| {
+            ids.iter()
+                .enumerate()
+                .map(|(at, id)| (id.as_str(), at))
+                .collect()
+        });
+    let place = |label: &Label| -> i64 {
+        let placed = match &dragged {
+            Some(dragged) => dragged.get(label.id.as_str()).map(|at| *at as i64),
+            None => positions.get(&label.id).copied(),
+        };
+        placed.unwrap_or(i64::MAX)
+    };
+    let mut shown: Vec<Label> = labels
+        .iter()
+        .filter(|label| matches!(label.kind, LabelKind::User | LabelKind::Tag))
+        .filter(|label| !hidden.contains(&label.id))
+        .cloned()
+        .collect();
+    // Tags follow the folders, as in the sidebar.
+    shown.sort_by(|a, b| {
+        (a.kind == LabelKind::Tag, place(a), &a.name).cmp(&(
+            b.kind == LabelKind::Tag,
+            place(b),
+            &b.name,
+        ))
+    });
+    shown
+}
+
+/// The key the sidebar's settings name an account's rows under.
+fn root(account: &Account) -> String {
+    format!("account:{}", account.email.to_ascii_lowercase())
+}
+
+/// The settings that change what a mailbox lists, with `category` chosen
+/// in an inbox that splits into categories.
+pub(crate) fn view(settings: &Settings, category: Option<Category>) -> View {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_millis() as i64);
+    View {
+        filter: Default::default(),
+        threading: settings.threading,
+        category,
+        follow_ups: settings.suggest_follow_ups,
+        now,
+        limit: None,
+        sort: settings.list_sort,
+    }
+}
+
+/// The sidebar's rows, without their counts.
+fn rows(read: &Read, settings: &Settings) -> Vec<(MailboxKey, Mailbox, MailboxKind)> {
+    let mut rows: Vec<(MailboxKey, Mailbox, MailboxKind)> = Standard::ALL
+        .into_iter()
+        .map(|which| {
+            let key = MailboxKey::Unified {
+                standard: which.into(),
+            };
+            (key, Mailbox::Unified(which), MailboxKind::Standard)
+        })
+        .collect();
+    for (account, _) in &read.mail {
+        let labels = read.shown.get(&account.id).map_or(&[][..], Vec::as_slice);
+        let root = root(account);
+        if !settings.sidebar.visible(&root, true) {
+            continue;
+        }
+        for which in Standard::ALL {
+            if !settings
+                .sidebar
+                .visible(&format!("{root}:{}", which.key()), true)
+            {
+                continue;
+            }
+            let key = MailboxKey::Standard {
+                account: account.id,
+                standard: which.into(),
+            };
+            let mailbox = Mailbox::Standard {
+                account_id: account.id,
+                which,
+            };
+            rows.push((key, mailbox, MailboxKind::Standard));
+        }
+        for label in labels {
+            if !settings
+                .sidebar
+                .visible(&format!("{root}:label:{}", label.id), true)
+            {
+                continue;
+            }
+            let key = MailboxKey::Label {
+                account: account.id,
+                id: label.id.clone(),
+            };
+            let kind = match label.kind {
+                LabelKind::Tag => MailboxKind::Tag,
+                _ => MailboxKind::Label,
+            };
+            rows.push((key, label_mailbox(account, label), kind));
+        }
+    }
+    rows
+}
+
+fn label_mailbox(account: &Account, label: &Label) -> Mailbox {
+    Mailbox::Label {
+        account_id: account.id,
+        label_id: label.id.clone(),
+        name: label_name(&label.name),
+    }
+}
+
+/// The colour the sidebar gives `account`: the one chosen for it, or one
+/// by the order accounts were added.
+fn color(account: &Account, settings: &Settings) -> String {
+    let chosen = settings
+        .account_colors
+        .iter()
+        .find(|(email, _)| email.eq_ignore_ascii_case(&account.email))
+        .map(|(_, index)| *index);
+    let index = mailrs_client::format::color_index(account.id, chosen);
+    mailrs_client::format::PALETTE[index].to_string()
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// The accounts with mail, in the sidebar's order.
+    pub async fn accounts(&self) -> Result<Vec<AccountRow>, FfiError> {
+        self.run_owned(
+            |owned| -> LocalBoxFuture<'static, Result<Vec<AccountRow>, FfiError>> {
+                Box::pin(async move {
+                    let settings = owned.settings.settings();
+                    let read = read(&owned.core, &settings)
+                        .await
+                        .map_err(FfiError::failed)?;
+                    Ok(read
+                        .mail
+                        .iter()
+                        .map(|(account, _)| AccountRow {
+                            id: account.id,
+                            email: account.email.clone(),
+                            name: settings
+                                .account_names
+                                .get(&account.email)
+                                .filter(|name| !name.trim().is_empty())
+                                .cloned()
+                                .unwrap_or_else(|| account.email.clone()),
+                            color: color(account, &settings),
+                            state: account.state.into(),
+                        })
+                        .collect())
+                })
+            },
+        )
+        .await?
+    }
+
+    /// The sidebar's mailboxes with their unread counts, as the store and
+    /// the server answers already kept have them: the mailboxes of every
+    /// account at once, then each account's own, in the sidebar's order.
+    /// `EngineEvent::CountsStale` says when to read them again.
+    pub async fn mailboxes(&self) -> Result<Vec<MailboxRow>, FfiError> {
+        self.run_owned(
+            |owned| -> LocalBoxFuture<'static, Result<Vec<MailboxRow>, FfiError>> {
+                Box::pin(async move { mailboxes(&owned.core, &owned.settings.settings()).await })
+            },
+        )
+        .await?
+    }
+}
+
+async fn mailboxes(core: &Rc<Core>, settings: &Settings) -> Result<Vec<MailboxRow>, FfiError> {
+    let read = read(core, settings).await.map_err(FfiError::failed)?;
+    let rows = rows(&read, settings);
+    let sidebar: Vec<Mailbox> = rows.iter().map(|(_, mailbox, _)| mailbox.clone()).collect();
+    let lists = core.lists();
+    let view = view(settings, None);
+    let counts = core
+        .call(async move {
+            lists
+                .cached_counts(&sidebar, &Mailbox::Unified(Standard::Inbox), &view)
+                .await
+        })
+        .await
+        .map_err(FfiError::failed)?;
+    Ok(rows
+        .into_iter()
+        .map(|(key, mailbox, kind)| MailboxRow {
+            title: mailbox.title(),
+            unread: counts
+                .mailboxes
+                .get(&mailbox)
+                .map_or(0, |n| u32::try_from(*n).unwrap_or(u32::MAX)),
+            key,
+            kind,
+        })
+        .collect())
+}

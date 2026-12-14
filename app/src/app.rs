@@ -205,14 +205,7 @@ impl App {
         let (mcp_requests, mcp_calls) = async_channel::unbounded();
         let core_demo = core.demo;
         // Demo mode must not change the real preferences.
-        let demo_settings = core
-            .demo_folder()
-            .filter(|_| std::env::var_os("MAILRS_SETTINGS").is_none());
-        let settings_path = if let Some(folder) = demo_settings {
-            folder.join("settings.toml")
-        } else {
-            Settings::default_path()
-        };
+        let settings_path = Settings::path_for(core.demo_folder());
         let opened = Settings::open(&settings_path);
         let counted_by = Rc::clone(&core);
         let logos = Rc::new(crate::logos::Logos::new(
