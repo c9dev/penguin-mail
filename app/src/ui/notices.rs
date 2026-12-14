@@ -150,7 +150,7 @@ impl Item {
         Item::new(
             Kind::Certificate(id),
             gettext("Certificate Needs Review"),
-            escaped(&crate::certificate::banner_title(email)),
+            escaped(&mailrs_client::certificate::banner_title(email)),
             vec![(gettext("Review Certificate"), Act::Certificate(id))],
         )
     }

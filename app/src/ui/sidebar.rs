@@ -3029,7 +3029,7 @@ fn status_of(account: &Account) -> Option<(&'static str, String)> {
         )),
         AccountState::NeedsCertificate => Some((
             "dialog-warning-symbolic",
-            crate::certificate::waiting_line(),
+            mailrs_client::certificate::waiting_line(),
         )),
         AccountState::Offline => Some(("network-offline-symbolic", gettext("Offline"))),
         AccountState::BackingOff => Some((

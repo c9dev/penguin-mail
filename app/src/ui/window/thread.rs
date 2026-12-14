@@ -690,7 +690,7 @@ impl Effects for Ports {
                 .collect();
             let reader = self
                 .window()
-                .and_then(|w| w.settings_with(|s| crate::booking_reader::off_computer(&s.ai)));
+                .and_then(|w| w.settings_with(|s| mailrs_client::booking_reader::off_computer(&s.ai)));
             let found = self
                 .core
                 .call_for(account_id, async move {

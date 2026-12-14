@@ -9,10 +9,8 @@
 mod accent_contrast;
 mod app;
 mod autostart;
-mod booking_reader;
 #[cfg(target_os = "macos")]
 mod bundle;
-mod certificate;
 mod clock_format;
 #[cfg(all(target_os = "macos", debug_assertions))]
 mod drive;
@@ -335,7 +333,7 @@ fn main() -> glib::ExitCode {
     if !demo {
         old_id::carry_over_on_start();
         // A demo keeps its own preferences; its window applies them.
-        booking_reader::apply(&early, false);
+        mailrs_client::booking_reader::apply(&early, false);
     }
 
     // Wayland and X11 name the window after the program; matching the

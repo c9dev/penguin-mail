@@ -163,7 +163,8 @@ client/   GTK-free client logic shared by frontends: HTML cleaning, quoted
           drafts and the messages built from them, what gpg and gpgsm
           said about a message, translating one, the thread on
           screen with the two runs that change it, the settings,
-          account setup, what an account offers, rules, contacts,
+          account setup and the certificate review, what an account
+          offers, rules, contacts, the model that reads bookings,
           search words, notifications and event reminders, the
           assistant and its tools, reading an unsubscribe page, the
           demo, and the core each frontend starts the engine through
