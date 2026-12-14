@@ -120,6 +120,13 @@ impl Outgoing<'_> {
         draft
     }
 
+    /// The plain signature mail from `email` of the account carries, as
+    /// [`Outgoing::signed`] puts it in the body.
+    pub fn signature(&self, account_id: AccountId, email: &str) -> String {
+        let account = self.account_email(account_id);
+        expand_signature(self.settings.signature_for(&account, email), email)
+    }
+
     /// Every address the account sends as, so a reply to `original` comes
     /// from the one it was written to.
     pub fn my_addresses(

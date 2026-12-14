@@ -17,7 +17,7 @@ use mailrs_client::richtext::RichBody;
 use mailrs_client::settings::{Settings, UndoSend};
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Address, MessageMeta};
-use mailrs_ffi::{DraftData, ReplyKindData, SendListener, SendOutcome, ThreadKey};
+use mailrs_ffi::{DraftData, FfiError, ReplyKindData, SendListener, SendOutcome, ThreadKey};
 
 /// One thing the send listener heard. A test that fails prints the
 /// fields it does not check.
@@ -302,6 +302,17 @@ fn holds(running: &mut Running, account: AccountId, draft_id: String) -> bool {
     })
 }
 
+/// Messages the demo's Gmail has taken to send.
+fn gone_out(running: &mut Running, account: AccountId) -> usize {
+    on_owner(running, move |core| {
+        Box::pin(async move {
+            core.demo_gmail(account)
+                .expect("a demo Gmail account")
+                .with(|gmail| gmail.sent.len())
+        })
+    })
+}
+
 fn blank(running: &mut Running, account: AccountId) -> DraftData {
     let mail = Arc::clone(&running.mail);
     running
@@ -450,7 +461,11 @@ fn send_with_undo_queues_and_undo_cancels() {
         let _demo = demo_lock();
         let mut running = Running::open(mode);
         let hearing = listen(&running);
+        // Not the default, so the delay is seen to come from the settings.
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Five);
+        running.mail.forward_accounts_changed();
         let (account, _) = account(&mut running);
+        let before = gone_out(&mut running, account);
         let mut draft = blank(&mut running, account);
         draft.to = vec!["ann@example.com".into()];
         draft.subject = "Second thoughts".into();
@@ -463,11 +478,7 @@ fn send_with_undo_queues_and_undo_cancels() {
         let Heard::Queued { seconds, token } = next(&mut running, &hearing) else {
             panic!("{mode:?}: Undo is offered first");
         };
-        assert_eq!(
-            seconds,
-            Settings::default().undo_send.seconds(),
-            "{mode:?}: the delay the settings give"
-        );
+        assert_eq!(seconds, 5, "{mode:?}: the delay the settings give");
         let mail = Arc::clone(&running.mail);
         assert!(
             running.wait(30, mail.undo_send(token)).unwrap(),
@@ -476,6 +487,14 @@ fn send_with_undo_queues_and_undo_cancels() {
         let Heard::Undone(back) = next(&mut running, &hearing) else {
             panic!("{mode:?}: the draft comes back");
         };
+        // Past the delay, so a timer that kept the message would have sent
+        // it by now.
+        running.wait(10, common::within(6, futures::future::pending::<()>()));
+        assert_eq!(
+            gone_out(&mut running, account),
+            before,
+            "{mode:?}: Gmail sent nothing"
+        );
         assert_eq!(back.subject, "Second thoughts", "{mode:?}");
         assert_eq!(emails(&back.to), ["ann@example.com"], "{mode:?}");
         assert!(plain(&back.html).contains("On reflection, no."), "{mode:?}");
@@ -549,4 +568,80 @@ fn closing_inside_the_undo_delay_sends_the_message() {
         matches!(&heard, Ok(Heard::Sent(_))),
         "the message went before the core closed: {heard:?}"
     );
+}
+
+/// The demo's accounts that send mail and their addresses.
+fn writers(running: &mut Running) -> Vec<(AccountId, String)> {
+    on_owner(running, |core| {
+        Box::pin(async move {
+            core.read(mailrs_store::accounts::list_accounts)
+                .await
+                .unwrap()
+                .into_iter()
+                .filter(|a| a.provider.serves_mail())
+                .map(|a| (a.id, a.email))
+                .collect()
+        })
+    })
+}
+
+#[test]
+fn changing_the_sender_swaps_the_signature_and_keeps_the_words() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let [(a, a_email), (b, b_email), ..] = &writers(&mut running)[..] else {
+            panic!("the demo has two accounts that send mail");
+        };
+        let (a, b, a_email, b_email) = (*a, *b, a_email.clone(), b_email.clone());
+        change_settings(&mut running, |settings| {
+            settings
+                .signatures
+                .insert(a_email.to_lowercase(), "Ann at Alpha".into());
+            settings
+                .signatures
+                .insert(b_email.to_lowercase(), "Ann at Beta".into());
+        });
+        running.mail.forward_accounts_changed();
+        let mut draft = blank(&mut running, a);
+        assert_eq!(draft.account, a, "{mode:?}");
+        draft.html = format!("<p>My own words.</p>{}", draft.html);
+        assert!(plain(&draft.html).contains("Ann at Alpha"), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let changed = running
+            .wait(30, mail.change_from(draft, b, b_email.clone()))
+            .expect("the sender changes");
+        let text = plain(&changed.html);
+        assert!(text.contains("Ann at Beta"), "{mode:?}: {text:?}");
+        assert!(!text.contains("Ann at Alpha"), "{mode:?}: {text:?}");
+        assert!(text.contains("My own words."), "{mode:?}: {text:?}");
+        assert_eq!((changed.account, changed.from), (b, b_email), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_closed_composer_is_refused() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.close_composer(draft.clone()))
+            .expect("the composer closes");
+        let mail = Arc::clone(&running.mail);
+        let saved = running.wait(30, mail.save(draft.clone()));
+        assert!(
+            matches!(saved, Err(FfiError::Failed { .. })),
+            "{mode:?}: {saved:?}"
+        );
+        let mail = Arc::clone(&running.mail);
+        let sent = running.wait(30, mail.send(draft));
+        assert!(
+            matches!(sent, Err(FfiError::Failed { .. })),
+            "{mode:?}: {sent:?}"
+        );
+    }
 }

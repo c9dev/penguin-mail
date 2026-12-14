@@ -1244,6 +1244,17 @@ pub fn rich_signature_change(
     Some((first, end - first, replacement))
 }
 
+/// `body` with its signature swapped from `old` to `new`, by the rule
+/// [`rich_signature_change`] gives, for a frontend that holds the body as
+/// blocks rather than in an editor. `None` when nothing changes.
+pub fn swap_rich_signature(body: &RichBody, old: &str, new: &str) -> Option<RichBody> {
+    let (first, removed, replacement) =
+        rich_signature_change(body.blocks.iter().cloned(), old, new)?;
+    let mut blocks = body.blocks.clone();
+    blocks.splice(first..first + removed, replacement.blocks);
+    Some(RichBody { blocks })
+}
+
 /// Puts `signature` below what is written and above the quote: at the top
 /// of an empty new message, under the words in a message that already has
 /// them, and before the quoted original in a reply. `separator` puts the
@@ -2837,6 +2848,22 @@ mod tests {
                 "{template}"
             );
         }
+    }
+
+    #[test]
+    fn a_swapped_rich_signature_keeps_the_words_and_the_quote() {
+        let typed = "Hello\n\nOn Monday, Ann wrote:\n> Original message";
+        let body = RichBody::from_markdown(&with_signature(typed, "Ann Lee"));
+        let swapped = swap_rich_signature(&body, "Ann Lee", "Bo Peep").expect("it changes");
+        assert_eq!(
+            swapped,
+            RichBody::from_markdown(&with_signature(typed, "Bo Peep"))
+        );
+        assert_eq!(
+            swap_rich_signature(&body, "Cy", "Bo Peep"),
+            None,
+            "an edited one stays"
+        );
     }
 
     #[test]

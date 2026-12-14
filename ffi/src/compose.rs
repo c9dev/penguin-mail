@@ -75,7 +75,11 @@ pub struct DraftData {
     /// The saved draft it writes over, once there is one.
     pub draft_id: Option<String>,
     /// The composer it belongs to. Pass it back unchanged with every
-    /// call about this message.
+    /// call about this message. Once the message is sent, discarded or
+    /// closed, or 100 newer composers pushed it out, `check`, `save`,
+    /// `send` and `change_from` refuse it: rebuilt from nothing, a reply
+    /// would go out without the headers that thread it. A message that
+    /// comes back from Undo or a failed send has a composer of its own.
     pub composer: u64,
 }
 
@@ -212,23 +216,13 @@ impl Composing {
         data
     }
 
-    /// The composer `data` names, or a new one for a message whose
-    /// composer was let go.
-    fn composer(&self, data: &DraftData) -> Rc<Composer> {
-        let mut composers = self.composers.borrow_mut();
-        let composer = composers.entry(data.composer).or_insert_with(|| {
-            Rc::new(Composer {
-                base: Draft::new(
-                    data.account,
-                    Address {
-                        name: None,
-                        email: data.from.clone(),
-                    },
-                ),
-                saving: Saving::default(),
-            })
-        });
-        Rc::clone(composer)
+    /// The composer `data` names, while it is open.
+    fn composer(&self, data: &DraftData) -> Result<Rc<Composer>, FfiError> {
+        self.composers
+            .borrow()
+            .get(&data.composer)
+            .cloned()
+            .ok_or_else(|| FfiError::failed("that composer is closed"))
     }
 
     fn close(&self, composer: u64) -> Option<Rc<Composer>> {
@@ -578,7 +572,7 @@ impl PenguinMail {
             Box::pin(async move {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let composer = owned.composing.composer(&draft);
+                let composer = owned.composing.composer(&draft)?;
                 let draft = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
                     collect(&composer, draft, outgoing)
                 });
@@ -595,7 +589,7 @@ impl PenguinMail {
     pub async fn save(&self, draft: DraftData) -> Result<String, FfiError> {
         self.run(move |owned| -> Answer<String> {
             Box::pin(async move {
-                let composer = owned.composing.composer(&draft);
+                let composer = owned.composing.composer(&draft)?;
                 settled(&composer).await;
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
@@ -642,12 +636,59 @@ impl PenguinMail {
         .await?
     }
 
+    /// Lets the composer of `draft` go, keeping every draft it saved, as
+    /// closing a composer window after its last save does.
+    pub async fn close_composer(&self, draft: DraftData) -> Result<(), FfiError> {
+        self.run(move |owned| -> Answer<()> {
+            Box::pin(async move {
+                owned.composing.close(draft.composer);
+                Ok(())
+            })
+        })
+        .await?
+    }
+
+    /// `draft` going out from `from` of `account` instead: the signature
+    /// of the address it came from gives way to the new one's, as the GTK
+    /// composer swaps it. A signature the writer edited stays as they
+    /// left it, and so does everything else they wrote.
+    pub async fn change_from(
+        &self,
+        draft: DraftData,
+        account: i64,
+        from: String,
+    ) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                owned.composing.composer(&draft)?;
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let (old, new) = with_outgoing(&owned.core, &settings, &accounts, |outgoing| {
+                    (
+                        outgoing.signature(draft.account, &draft.from),
+                        outgoing.signature(account, &from),
+                    )
+                });
+                let body = RichBody::from_html(&draft.html);
+                let html = compose::swap_rich_signature(&body, &old, &new)
+                    .map_or(draft.html, |swapped| swapped.to_html());
+                Ok(DraftData {
+                    account,
+                    from,
+                    html,
+                    ..draft
+                })
+            })
+        })
+        .await?
+    }
+
     /// Sends `draft` as it was written, after the Undo Send delay the
     /// settings give. The [`SendListener`] hears what becomes of it.
     pub async fn send(&self, draft: DraftData) -> Result<SendOutcome, FfiError> {
         self.run(move |owned| -> Answer<SendOutcome> {
             Box::pin(async move {
-                let composer = owned.composing.composer(&draft);
+                let composer = owned.composing.composer(&draft)?;
                 let key = draft.composer;
                 settled(&composer).await;
                 let settings = owned.settings.settings();
@@ -663,8 +704,13 @@ impl PenguinMail {
                 // The sent message's own draft goes with the send; the ones
                 // its saves left in other accounts are this composer's to
                 // delete.
+                // A second Send pressed while this one waited holds the
+                // composer too, and only one of them may send.
+                match owned.composing.close(key) {
+                    Some(open) if Rc::ptr_eq(&open, &composer) => {}
+                    _ => return Err(FfiError::failed("that composer is closed")),
+                }
                 saving::delete(&owned.core, composer.saving.left(draft.account_id));
-                owned.composing.close(key);
                 let window: Rc<dyn SendNotices> = owned.composing.clone();
                 owned
                     .sending
