@@ -4011,17 +4011,24 @@ impl MainWindow {
     /// Shows the assistant beside the mail and puts the cursor in it, or
     /// hides it again.
     fn toggle_assistant(&self) {
+        let detached = self.assistant_window.borrow().is_some();
+        if !detached && self.assistant_split.shows_sidebar() {
+            self.assistant_split.set_show_sidebar(false);
+            return;
+        }
+        self.show_assistant();
+    }
+
+    /// Shows the assistant, in its own window when it has one, and puts
+    /// the cursor in it. One already showing stays.
+    pub(crate) fn show_assistant(&self) {
         let detached = self.assistant_window.borrow().clone();
         if let Some(window) = detached {
             window.present();
-            self.assistant.focus();
-            return;
+        } else {
+            self.assistant_split.set_show_sidebar(true);
         }
-        let show = !self.assistant_split.shows_sidebar();
-        self.assistant_split.set_show_sidebar(show);
-        if show {
-            self.assistant.focus();
-        }
+        self.assistant.focus();
     }
 
     /// Opens the assistant beside the mail if it is closed, and asks it to
@@ -4482,18 +4489,19 @@ impl MainWindow {
         );
     }
 
-    /// Opens Preferences on one page, such as "assistant".
-    fn show_preferences_page(self: &Rc<Self>, page: &str) {
+    /// Opens Preferences on one page, such as "assistant", and says
+    /// whether it has a page of that name. With none, a Preferences it
+    /// opens shows its first page and an open one stays where it is.
+    pub(crate) fn show_preferences_page(self: &Rc<Self>, page: &str) -> bool {
         let Some(app) = self.app.upgrade() else {
-            return;
+            return false;
         };
         if let Some(open) = self.open_preferences() {
-            open.set_visible_page_name(page);
-            return;
+            return open.set_visible_page_name(page);
         }
         let accounts = app.accounts();
         let weak = Rc::downgrade(self);
-        let dialog = super::preferences::present_page(
+        let (dialog, found) = super::preferences::present_page(
             &app,
             &accounts,
             |id| self.offers(id),
@@ -4507,6 +4515,7 @@ impl MainWindow {
             page,
         );
         self.keep_preferences(dialog);
+        found
     }
 
     fn show_vacation(self: &Rc<Self>, account: Account) {

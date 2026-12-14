@@ -32,6 +32,7 @@ mailrs-sync = { path = "sync" }
 mailrs-pgp = { path = "pgp" }
 mailrs-smime = { path = "smime" }
 mailrs-ai = { path = "ai" }
+mailrs-ffi = { path = "ffi" }
 mailrs-testmail = { path = "testmail" }
 
 adw = { package = "libadwaita", version = "0.9.2" }

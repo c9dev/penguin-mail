@@ -20,6 +20,8 @@ mod key_file;
 mod keyring_plug;
 mod logging;
 mod logos;
+#[cfg(all(target_os = "macos", feature = "native-mac"))]
+mod native;
 mod old_id;
 mod photos;
 #[cfg(test)]

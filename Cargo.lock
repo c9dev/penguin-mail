@@ -2494,6 +2494,7 @@ dependencies = [
  "mailrs-client",
  "mailrs-discover",
  "mailrs-domain",
+ "mailrs-ffi",
  "mailrs-gmail",
  "mailrs-graph",
  "mailrs-imap",

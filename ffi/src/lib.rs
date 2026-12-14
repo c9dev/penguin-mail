@@ -19,15 +19,18 @@ mod actions;
 mod compose;
 mod error;
 mod events;
+mod host;
 mod listing;
 mod owner;
 mod thread;
+mod words;
 
 pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
 pub use actions::{ActOutcome, MailCommand};
 pub use compose::{AttachmentFile, DraftData, Identity, ReplyKindData, SendListener, SendOutcome};
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
+pub use host::{Handover, HandoverCallback, HandoverRequest, NativeWindows};
 #[cfg(feature = "fake")]
 pub use listing::Hold;
 pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
@@ -37,6 +40,7 @@ pub use thread::ThreadHold;
 pub use thread::{
     ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
 };
+pub use words::{Pair, fill, tr, tr_plural};
 
 use owner::{Command, Owned, Owner};
 
@@ -45,12 +49,14 @@ uniffi::setup_scaffolding!();
 /// The mail core, as Swift reaches it.
 #[derive(uniffi::Object)]
 pub struct PenguinMail {
-    owner: Owner,
+    owner: Arc<Owner>,
     /// Dropped by `close`. Every job races `gone` beside its own work, so
     /// a call still waiting then ends with Closed rather than hang.
     closing: Mutex<Option<async_channel::Sender<()>>>,
     gone: async_channel::Receiver<()>,
     listener: Arc<dyn EngineListener>,
+    handover: Arc<Handover>,
+    native_windows: Mutex<Option<Arc<dyn NativeWindows>>>,
 }
 
 #[uniffi::export]
@@ -62,8 +68,21 @@ impl PenguinMail {
         demo: bool,
         listener: Arc<dyn EngineListener>,
     ) -> Result<Arc<PenguinMail>, FfiError> {
+        bind_language();
         let owner = Owner::own_thread(demo, Arc::clone(&listener))?;
         Ok(Arc::new(PenguinMail::new(owner, listener)))
+    }
+
+    /// Swift's way to a window the host still draws. On the own thread
+    /// no host window exists, and what it asks for goes nowhere.
+    pub fn handover(&self) -> Arc<Handover> {
+        Arc::clone(&self.handover)
+    }
+
+    /// Keeps the windows Swift draws, for the app to open. Swift registers
+    /// them once, at start; a second registration takes the first's place.
+    pub fn register_native_windows(&self, windows: Arc<dyn NativeWindows>) {
+        *owner::lock(&self.native_windows) = Some(windows);
     }
 
     /// Lets the core go. Every call still waiting, and every call after,
@@ -148,6 +167,18 @@ impl PenguinMail {
         }
     }
 
+    /// Takes what the hosting app does with a [`HandoverRequest`], called
+    /// on the owner, its main thread. Until this is called, and on the own
+    /// thread, a request goes nowhere.
+    pub fn set_handover(&self, callback: HandoverCallback) {
+        self.handover.set(callback);
+    }
+
+    /// The windows Swift registered, once it has.
+    pub fn native_windows(&self) -> Option<Arc<dyn NativeWindows>> {
+        owner::lock(&self.native_windows).clone()
+    }
+
     /// Runs `job` on the owner, for this crate's tests.
     #[cfg(feature = "fake")]
     pub async fn on_owner<T: Send + 'static>(
@@ -159,7 +190,10 @@ impl PenguinMail {
 
     fn new(owner: Owner, listener: Arc<dyn EngineListener>) -> PenguinMail {
         let (closing, gone) = async_channel::bounded(1);
+        let owner = Arc::new(owner);
         PenguinMail {
+            handover: Arc::new(Handover::new(Arc::clone(&owner), gone.clone())),
+            native_windows: Mutex::new(None),
             owner,
             closing: Mutex::new(Some(closing)),
             gone,
@@ -230,4 +264,21 @@ impl Drop for PenguinMail {
     fn drop(&mut self) {
         self.close();
     }
+}
+
+/// Binds gettext to the person's chosen language, as the GTK app does at
+/// the top of `main`, before Swift looks up its first word. A hosted core
+/// skips this: the app bound it already. Only the first opening binds, so
+/// a host that opens the core again does not change the environment
+/// under threads already running.
+fn bind_language() {
+    static BOUND: std::sync::Once = std::sync::Once::new();
+    BOUND.call_once(|| {
+        // The person's own preference even for the demo, as the app does:
+        // it is their copy of the app they are looking at.
+        let early = mailrs_client::settings::Settings::load(
+            &mailrs_client::settings::Settings::default_path(),
+        );
+        mailrs_client::language::bind(&early.language);
+    });
 }
