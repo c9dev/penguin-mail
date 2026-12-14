@@ -43,6 +43,7 @@ pub mod pgp;
 pub mod press;
 pub mod protection;
 pub mod quoted;
+pub mod recent;
 pub mod render;
 pub mod richtext;
 pub mod route_choice;

@@ -20,8 +20,8 @@ use futures::future::LocalBoxFuture;
 use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 
-use crate::recent::{Recent, Weighed};
 use crate::ui::texture;
+use mailrs_client::recent::{Recent, Weighed};
 
 /// Contact photo files on disk, by lower-case address.
 pub(crate) type Files = HashMap<String, PathBuf>;
@@ -51,15 +51,19 @@ pub(crate) fn fits(bytes: &[u8]) -> bool {
         .is_some_and(|(width, height)| u64::from(width) * u64::from(height) <= MOST_PIXELS)
 }
 
-impl Weighed for gdk::Texture {
+/// A row's photo, as the shelf weighs it: by its decoded pixels.
+#[derive(Clone)]
+pub(crate) struct RowPhoto(gdk::Texture);
+
+impl Weighed for RowPhoto {
     fn weight(&self) -> usize {
-        self.width() as usize * self.height() as usize * 4
+        self.0.width() as usize * self.0.height() as usize * 4
     }
 }
 
 /// Every contact photo the app draws, by address.
 pub(crate) struct ContactPhotos {
-    textures: Shelf<gdk::Texture>,
+    textures: Shelf<RowPhoto>,
     uris: Shelf<Rc<str>>,
 }
 
@@ -74,7 +78,7 @@ impl ContactPhotos {
     /// The photo of `address` for a row, when it is in memory; otherwise
     /// it is read, and [`Self::on_texture`] says when it arrives.
     pub(crate) fn texture(&self, address: &str) -> Option<gdk::Texture> {
-        self.textures.get(address)
+        self.textures.get(address).map(|photo| photo.0)
     }
 
     /// The photo of `address` as a `data:` URI for the conversation page,
@@ -144,7 +148,7 @@ enum Face {
 /// Reads photo files as row textures. PNG, JPEG and TIFF decode on one
 /// worker thread for the batch; any other format goes to glycin on a
 /// thread of its own, as [`texture`] explains.
-fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answers<gdk::Texture>> {
+fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answers<RowPhoto>> {
     Box::pin(async move {
         let asked: Vec<String> = files.iter().map(|(address, _)| address.clone()).collect();
         let Some(read) = texture::off_thread(texture::WAIT, move || {
@@ -164,14 +168,14 @@ fn read_textures(files: Vec<(String, PathBuf)>) -> LocalBoxFuture<'static, Answe
         let mut answers = Vec::with_capacity(read.len());
         for (address, face) in read {
             let reply = match face {
-                Face::Decoded(texture) => Reply::of(texture),
+                Face::Decoded(texture) => Reply::of(texture.map(RowPhoto)),
                 Face::Elsewhere(bytes) => {
                     match texture::off_thread(texture::WAIT, move || {
                         gdk::Texture::from_bytes(&bytes).ok().map(|t| shrunk(&t))
                     })
                     .await
                     {
-                        Some(texture) => Reply::of(texture),
+                        Some(texture) => Reply::of(texture.map(RowPhoto)),
                         None => Reply::Failed,
                     }
                 }

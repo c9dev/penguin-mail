@@ -43,22 +43,14 @@ impl MainWindow {
     /// images is the moment the question makes sense; the same choice
     /// stays in the More menu for anyone who lets the toast go.
     pub(super) fn load_images_once(self: &Rc<Self>, view: &Rc<ConversationView>) {
-        let Some((asked_on, senders, messages)) = view.read(|open| {
-            (
-                open.target(),
-                open.image_senders(),
-                open.messages
-                    .iter()
-                    .map(|m| m.id.clone())
-                    .collect::<Vec<_>>(),
-            )
-        }) else {
+        let Some(asked) = view.read(OpenThread::images_asked) else {
             return;
         };
         let (this, view) = (Rc::clone(self), Rc::clone(view));
         glib::spawn_future_local(async move {
-            if senders.len() > 1 {
-                let names: Vec<String> = senders
+            if asked.senders.len() > 1 {
+                let names: Vec<String> = asked
+                    .senders
                     .iter()
                     .map(|sender| {
                         if sender.is_empty() {
@@ -84,14 +76,7 @@ impl MainWindow {
                 }
             }
             // A new participant must not inherit the answer to an older question.
-            if !view.is_showing(&asked_on)
-                || !view
-                    .read(|open| {
-                        open.image_senders() == senders
-                            && open.messages.iter().map(|m| &m.id).eq(messages.iter())
-                    })
-                    .unwrap_or(false)
-            {
+            if view.read(|open| open.answers(&asked)) != Some(true) {
                 return;
             }
             view.allow_images();

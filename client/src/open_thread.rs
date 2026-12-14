@@ -18,6 +18,7 @@ pub mod core_thread;
 mod inline;
 pub mod loose;
 mod page;
+pub mod pictures;
 pub mod queued;
 mod receipt;
 pub mod run;
@@ -49,6 +50,17 @@ pub struct Translation {
     /// Whether the page shows this rather than what arrived. The window
     /// turns it over when the reader asks for the original back.
     pub shown: bool,
+}
+
+/// What a question about loading a thread's remote pictures was asked
+/// about: the thread, its senders and its messages. The answer holds only
+/// while all three are the same, so a new participant, or another thread,
+/// never inherits the answer to an older question.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImagesAsked {
+    pub target: Target,
+    pub senders: Vec<String>,
+    pub messages: Vec<String>,
 }
 
 /// What a reply or a forward starts from, read off the open thread.
@@ -393,6 +405,21 @@ impl OpenThread {
             .iter()
             .map(|m| m.from.as_ref().map(|a| a.email.clone()).unwrap_or_default())
             .collect()
+    }
+
+    /// What a question about loading this thread's remote pictures asks
+    /// about now.
+    pub fn images_asked(&self) -> ImagesAsked {
+        ImagesAsked {
+            target: self.target(),
+            senders: self.image_senders(),
+            messages: self.messages.iter().map(|m| m.id.clone()).collect(),
+        }
+    }
+
+    /// Whether the answer to `asked` still applies to this thread.
+    pub fn answers(&self, asked: &ImagesAsked) -> bool {
+        self.images_asked() == *asked
     }
 
     /// Distinct sender addresses covered by a thread-wide image permission.
@@ -977,6 +1004,24 @@ mod tests {
         open.images_allowed = true;
         assert!(open.replace_messages(vec![first, stranger]));
         assert!(!open.images_allowed);
+    }
+
+    #[test]
+    fn an_answer_about_pictures_holds_only_for_what_it_was_asked_about() {
+        let ann = sent_by("m1", "Ann@Example.com");
+        let open = thread(vec![ann.clone()]);
+        let asked = open.images_asked();
+        assert_eq!(asked.senders, ["ann@example.com"]);
+        assert!(open.answers(&asked));
+        // A new participant.
+        let joined = thread(vec![ann.clone(), sent_by("m2", "bob@example.com")]);
+        assert!(!joined.answers(&asked));
+        // One more message from the same sender is a new question too.
+        assert!(!thread(vec![ann, sent_by("m3", "ann@example.com")]).answers(&asked));
+        // Another thread.
+        let mut other = thread(vec![sent_by("m1", "ann@example.com")]);
+        other.thread_id = "elsewhere".into();
+        assert!(!other.answers(&asked));
     }
 
     #[test]

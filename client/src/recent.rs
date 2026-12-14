@@ -8,7 +8,7 @@ use std::hash::Hash;
 use std::rc::Rc;
 
 /// Something [`Recent`] keeps, and how many bytes it holds.
-pub(crate) trait Weighed: Clone {
+pub trait Weighed: Clone {
     fn weight(&self) -> usize;
 }
 
@@ -24,9 +24,15 @@ impl Weighed for Rc<str> {
     }
 }
 
+impl Weighed for crate::inline::InlineImage {
+    fn weight(&self) -> usize {
+        self.bytes.len()
+    }
+}
+
 /// Values kept by how recently they were used, up to `limit` bytes.
 #[derive(Debug)]
-pub(crate) struct Recent<K, V = String> {
+pub struct Recent<K, V = String> {
     limit: usize,
     used: usize,
     clock: u64,
@@ -36,7 +42,7 @@ pub(crate) struct Recent<K, V = String> {
 }
 
 impl<K: Hash + Eq + Clone, V: Weighed> Recent<K, V> {
-    pub(crate) fn new(limit: usize) -> Recent<K, V> {
+    pub fn new(limit: usize) -> Recent<K, V> {
         Recent {
             limit,
             used: 0,
@@ -47,7 +53,7 @@ impl<K: Hash + Eq + Clone, V: Weighed> Recent<K, V> {
     }
 
     /// The value under `key`, which now counts as the most recent.
-    pub(crate) fn get(&mut self, key: &K) -> Option<V> {
+    pub fn get(&mut self, key: &K) -> Option<V> {
         self.clock += 1;
         let (value, used_at) = self.held.get_mut(key)?;
         self.order.remove(used_at);
@@ -57,13 +63,13 @@ impl<K: Hash + Eq + Clone, V: Weighed> Recent<K, V> {
     }
 
     /// Whether a value is kept under `key`, without counting as a use.
-    pub(crate) fn holds(&self, key: &K) -> bool {
+    pub fn holds(&self, key: &K) -> bool {
         self.held.contains_key(key)
     }
 
     /// Keeps `value` under `key`, letting the least recent values go
     /// until it fits. A value larger than the whole limit is not kept.
-    pub(crate) fn put(&mut self, key: K, value: V) {
+    pub fn put(&mut self, key: K, value: V) {
         if let Some((old, used_at)) = self.held.remove(&key) {
             self.used -= old.weight();
             self.order.remove(&used_at);
@@ -86,12 +92,12 @@ impl<K: Hash + Eq + Clone, V: Weighed> Recent<K, V> {
     }
 
     /// Whether `value` could be kept at all, being no larger than the limit.
-    pub(crate) fn fits(&self, value: &V) -> bool {
+    pub fn fits(&self, value: &V) -> bool {
         value.weight() <= self.limit
     }
 
     /// Lets every value go.
-    pub(crate) fn clear(&mut self) {
+    pub fn clear(&mut self) {
         self.held.clear();
         self.order.clear();
         self.used = 0;
@@ -99,7 +105,7 @@ impl<K: Hash + Eq + Clone, V: Weighed> Recent<K, V> {
 
     /// Bytes kept now.
     #[cfg(test)]
-    pub(crate) fn used(&self) -> usize {
+    pub fn used(&self) -> usize {
         self.used
     }
 }
