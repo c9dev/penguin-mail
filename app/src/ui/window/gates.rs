@@ -10,7 +10,7 @@ use mailrs_domain::AccountId;
 use mailrs_sync::{Mailbox, Offers};
 
 use super::triage::deletes;
-use crate::settings::Space;
+use mailrs_client::settings::Space;
 
 /// The Outbox's own actions.
 pub(super) const OUTBOX: [&str; 3] = ["outbox-send", "outbox-edit", "outbox-delete"];
@@ -41,7 +41,7 @@ pub(super) fn outbox(mailbox: &Mailbox) -> bool {
 pub(super) fn table(scene: &Scene) -> Vec<(&'static str, bool)> {
     let mut gates = Vec::new();
     if let Some(open) = scene.open {
-        gates.extend(crate::offered::sender_actions(open));
+        gates.extend(mailrs_client::offered::sender_actions(open));
     }
     let erases = scene
         .reached
@@ -67,7 +67,7 @@ pub(super) fn table(scene: &Scene) -> Vec<(&'static str, bool)> {
     gates.extend(OUTBOX.map(|name| (name, outbox(&scene.mailbox))));
     if !scene.detached {
         let ids: Vec<AccountId> = scene.reached.iter().map(|(id, _)| *id).collect();
-        let tags = crate::offered::tags_on(&ids, |id| {
+        let tags = mailrs_client::offered::tags_on(&ids, |id| {
             scene
                 .reached
                 .iter()
@@ -79,7 +79,7 @@ pub(super) fn table(scene: &Scene) -> Vec<(&'static str, bool)> {
         for name in ["show-declined-events", "refresh-calendar"] {
             gates.push((name, scene.space == Space::Calendar));
         }
-        gates.extend(crate::offered::account_actions(&scene.all));
+        gates.extend(mailrs_client::offered::account_actions(&scene.all));
     }
     gates
 }

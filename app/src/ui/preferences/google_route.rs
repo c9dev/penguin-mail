@@ -13,7 +13,7 @@ use mailrs_domain::{Account, AccountId, GmailSignIn, MailRoute, Provider, SignIn
 use mailrs_sync::Offers;
 
 use crate::app::App;
-use crate::offered::{self, calendar_link};
+use mailrs_client::offered::{self, calendar_link};
 
 /// One line of a Gmail account's page.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -259,7 +259,7 @@ fn fill_rows(
                 let label = gettext("Open Google Cloud");
                 let inside = crate::ui::external_link_content(&label, 6);
                 let link = gtk::LinkButton::builder()
-                    .uri(crate::own_project::PROJECT_PAGE)
+                    .uri(mailrs_client::own_project::PROJECT_PAGE)
                     .child(&inside)
                     .valign(gtk::Align::Center)
                     .build();
@@ -630,7 +630,7 @@ pub(crate) mod checks {
             .into_iter()
             .find_map(|b| b.downcast::<gtk::LinkButton>().ok())
             .expect("the project row links to Google Cloud");
-        assert_eq!(link.uri(), crate::own_project::PROJECT_PAGE);
+        assert_eq!(link.uri(), mailrs_client::own_project::PROJECT_PAGE);
     }
 
     /// What the window does after the calendar consent: the rows are built

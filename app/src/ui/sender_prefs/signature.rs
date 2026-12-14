@@ -6,7 +6,7 @@ use adw::prelude::*;
 use mailrs_domain::translate::{fill, gettext};
 
 use crate::app::App;
-use crate::settings::{Change, SignatureMode};
+use mailrs_client::settings::{Change, SignatureMode};
 
 pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str, email: &str) {
     let settings = app.settings();

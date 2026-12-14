@@ -7,7 +7,7 @@ use adw::prelude::*;
 use gtk::{gdk, glib};
 use mailrs_domain::translate::gettext;
 
-use crate::settings::MailColumn;
+use mailrs_client::settings::MailColumn;
 
 /// The separator owns keyboard focus; its split view measures drags,
 /// because a right-to-left pane moves its origin while being resized.

@@ -12,9 +12,9 @@ use mailrs_store::services::{Miss, ServiceKind};
 use mailrs_sync::{Missing, Offers, Withheld};
 
 use crate::app::App;
-use crate::offered::reason;
-use crate::settings::{Change, Settings};
 use crate::ui::preferences::google_route::Contacts;
+use mailrs_client::offered::reason;
+use mailrs_client::settings::{Change, Settings};
 
 /// The calendar settings and the accounts GNOME can show beside them.
 pub fn calendar_page(
@@ -75,7 +75,7 @@ pub fn account_rows(
             grant(id)
         })
     });
-    let added = !crate::offered::calendar_link(account, offers).shows_connect();
+    let added = !mailrs_client::offered::calendar_link(account, offers).shows_connect();
     if added {
         parent.add_row(&build(offers));
     }
@@ -134,7 +134,7 @@ fn fill_servers(app: &Rc<App>, row: &adw::ExpanderRow, account: &Account, shown:
                 row.remove(&old);
             }
         }
-        let lines = crate::servers::lines(
+        let lines = mailrs_client::servers::lines(
             &found,
             refused_calendar.as_deref(),
             refused_contacts.as_deref(),
@@ -398,7 +398,7 @@ fn calendar(
     }
     let mut online_accounts = true;
     for (account, offers) in accounts {
-        if crate::offered::calendar_link(account, *offers).shows_connect() {
+        if mailrs_client::offered::calendar_link(account, *offers).shows_connect() {
             let row = adw::ActionRow::builder()
                 .use_markup(false)
                 .title(&account.email)
@@ -537,7 +537,7 @@ mod tests {
     use mailrs_sync::{Missing, Offers, Withheld};
 
     use super::{CalendarRow, ContactsRow, calendar_lack, contacts_row};
-    use crate::offered::reason;
+    use mailrs_client::offered::reason;
 
     fn account() -> Account {
         Account {

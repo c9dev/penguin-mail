@@ -17,8 +17,8 @@ use mailrs_domain::translate::{fill, gettext};
 use mailrs_sync::Storage;
 
 use super::MainWindow;
-use crate::settings::Change;
 use crate::ui::{Mailbox, Standard};
+use mailrs_client::settings::Change;
 
 /// What the banner says about `address`, or `None` while it has room.
 pub(super) fn banner_line(address: &str, storage: Storage) -> Option<String> {

@@ -19,7 +19,7 @@ use objc2_foundation::{
 use objc2_user_notifications::*;
 
 use super::{Action, Actions};
-use crate::notify;
+use mailrs_client::notify;
 
 pub(super) struct Desktop {
     native: Option<Native>,

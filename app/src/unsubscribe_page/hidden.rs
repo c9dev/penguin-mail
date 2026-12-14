@@ -25,7 +25,7 @@ use futures::future::{Either, LocalBoxFuture, select};
 use gtk::glib;
 use mailrs_domain::translate::gettext;
 
-use super::{Answer, Browser, PageError, PageForm, Plan};
+use mailrs_client::unsubscribe_page::{Answer, Browser, PageError, PageForm, Plan};
 
 /// How long a page has to load before the run gives up on it.
 const LIMIT: Duration = Duration::from_secs(20);

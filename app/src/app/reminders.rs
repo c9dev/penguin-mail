@@ -1,7 +1,7 @@
 //! Event reminders on the desktop: the check that reads the calendar
 //! copy and posts what is due, the timer that brings the next check, and
 //! the three things a reminder offers. What is due and when to look
-//! again come from [`crate::event_reminders::plan`]; this file reads the
+//! again come from [`mailrs_client::event_reminders::plan`]; this file reads the
 //! store, posts, and records.
 //!
 //! `super::notifications` delivers through the platform. On Linux, GNOME
@@ -22,8 +22,8 @@ use mailrs_store::event_reminders::{self as shown_log, Key};
 use mailrs_sync::now_millis;
 
 use super::App;
-use crate::event_reminders::notice;
-use crate::event_reminders::plan::{self, Due, LOOK_AHEAD, LOOK_BACK, SNOOZE};
+use mailrs_client::event_reminders::notice;
+use mailrs_client::event_reminders::plan::{self, Due, LOOK_AHEAD, LOOK_BACK, SNOOZE};
 
 impl App {
     /// Registers the reminder actions and runs the first check. Each
@@ -71,7 +71,7 @@ impl App {
                     let (enabled, muted) =
                         this.settings_with(|s| (s.event_reminders, s.muted_calendars.clone()));
                     let plan = plan::plan(&occurrences, &calendars, &log, now, enabled, |a, c| {
-                        muted.contains(&crate::settings::muted_key(a, c))
+                        muted.contains(&mailrs_client::settings::muted_key(a, c))
                     });
                     let mut accepted = Vec::with_capacity(plan.post.len());
                     for due in &plan.post {
