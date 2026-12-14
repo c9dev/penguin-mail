@@ -48,6 +48,7 @@ mod mail_file;
 mod notifications;
 mod reminders;
 mod sending;
+pub(crate) use sending::GlibClock;
 mod storage;
 mod tray_feed;
 

@@ -10,7 +10,7 @@
 //! what went stale, the way `Aftermath` does for a mail action, and the
 //! listing run carries it out. Nothing here touches GTK.
 
-use mailrs_domain::{AccountId, Category, SmartMailbox};
+use mailrs_domain::{Account, AccountId, Category, Label, SmartMailbox};
 use mailrs_sync::Mailbox;
 use mailrs_sync::mailbox::Standard;
 
@@ -226,6 +226,24 @@ impl OnScreen {
     }
 }
 
+/// Whether `mailbox` is still there once the accounts read as `data`. A
+/// mailbox of one account goes with that account, and a label goes when
+/// its account no longer lists it.
+pub fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
+    match mailbox {
+        Mailbox::Label {
+            account_id,
+            label_id,
+            ..
+        } => data
+            .iter()
+            .any(|(a, labels)| a.id == *account_id && labels.iter().any(|l| &l.id == label_id)),
+        _ => mailbox
+            .account()
+            .is_none_or(|id| data.iter().any(|(a, _)| a.id == id)),
+    }
+}
+
 /// The title a search gives the list.
 fn mailbox_search_title() -> String {
     mailrs_domain::translate::gettext("Search")
@@ -233,7 +251,7 @@ fn mailbox_search_title() -> String {
 
 #[cfg(test)]
 mod tests {
-    use mailrs_domain::Folder;
+    use mailrs_domain::{AccountState, Folder};
 
     use super::*;
 
@@ -396,5 +414,49 @@ mod tests {
         let (redraw, now) = screen.reveal((1, "t1".into(), Reveal::Read));
         assert_eq!(redraw, None);
         assert_eq!(now, Some((1, "t1".into(), Reveal::Read)));
+    }
+
+    #[test]
+    fn a_mailbox_of_a_removed_account_is_gone() {
+        let account = |id| Account {
+            id,
+            email: format!("{id}@example.com"),
+            state: AccountState::Ok,
+            provider: mailrs_domain::Provider::Gmail,
+            provider_name: None,
+        };
+        let label = |account_id| Label {
+            role: None,
+            account_id,
+            id: "Label_1".into(),
+            name: "Work".into(),
+            kind: mailrs_domain::LabelKind::User,
+            color: None,
+        };
+        let both = vec![(account(1), vec![label(1)]), (account(2), vec![])];
+        let only_two = vec![(account(2), vec![])];
+        let inbox = Mailbox::Standard {
+            account_id: 1,
+            which: Standard::Inbox,
+        };
+        let unread = Mailbox::Set {
+            account_id: 1,
+            set: mailrs_domain::MailSet::Unseen,
+            name: "UNREAD".into(),
+        };
+        let work = Mailbox::Label {
+            account_id: 1,
+            label_id: "Label_1".into(),
+            name: "Work".into(),
+        };
+        for mailbox in [&inbox, &unread, &work] {
+            assert!(still_there(mailbox, &both), "{mailbox:?}");
+            assert!(!still_there(mailbox, &only_two), "{mailbox:?}");
+        }
+        let unlisted = vec![(account(1), vec![]), (account(2), vec![])];
+        assert!(
+            !still_there(&work, &unlisted),
+            "a label the account dropped"
+        );
     }
 }

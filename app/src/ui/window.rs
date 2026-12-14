@@ -1130,7 +1130,10 @@ impl MainWindow {
                 listing: Rc::new(ListingRun::new(
                     app.settings_with(|s| s.default_category),
                     Rc::new(searching::ListPane(weak.clone())),
-                    Rc::new(searching::CoreLists::new(Rc::clone(&app.core))),
+                    Rc::new(mailrs_client::listing::core_lists::CoreLists::new(
+                        Rc::clone(&app.core),
+                        Rc::new(crate::app::GlibClock),
+                    )),
                 )),
                 accounts_read: RefCell::new(None),
                 authorizing: Cell::new(false),
@@ -1574,7 +1577,7 @@ impl MainWindow {
         // A label deleted elsewhere, by the assistant or in the browser,
         // leaves the window on a mailbox that is no longer there, so the
         // inbox takes over as it does for a signed-out account.
-        let still_there = still_there(&self.shown(), &data);
+        let still_there = mailrs_client::listing::on_screen::still_there(&self.shown(), &data);
         let vanished = self
             .listing
             .transition(|screen| screen.accounts_read(still_there));
@@ -5269,24 +5272,6 @@ fn follows(mailbox: &Mailbox, offers: Offers) -> Option<(AccountId, String)> {
     }
 }
 
-/// Whether `mailbox` is still there once the accounts read as `data`. A
-/// mailbox of one account goes with that account, and a label goes when
-/// its account no longer lists it.
-fn still_there(mailbox: &Mailbox, data: &[(Account, Vec<Label>)]) -> bool {
-    match mailbox {
-        Mailbox::Label {
-            account_id,
-            label_id,
-            ..
-        } => data
-            .iter()
-            .any(|(a, labels)| a.id == *account_id && labels.iter().any(|l| &l.id == label_id)),
-        _ => mailbox
-            .account()
-            .is_none_or(|id| data.iter().any(|(a, _)| a.id == id)),
-    }
-}
-
 /// Whether the panel is still sliding out, or open: the content has not
 /// yet got the split's whole width. A pane the content leaves less than
 /// its minimum has nothing left to ease out of, so it counts as gone.
@@ -5458,51 +5443,6 @@ mod tests {
         for mailbox in [&standard, &unified, &smart] {
             assert_eq!(follows(mailbox, offers), None, "{mailbox:?}");
         }
-    }
-
-    #[test]
-    fn a_mailbox_of_a_removed_account_is_gone() {
-        let account = |id| Account {
-            mail_off: false,
-            id,
-            email: format!("{id}@example.com"),
-            state: AccountState::Ok,
-            provider: mailrs_domain::Provider::Gmail,
-            provider_name: None,
-        };
-        let label = |account_id| Label {
-            role: None,
-            account_id,
-            id: "Label_1".into(),
-            name: "Work".into(),
-            kind: mailrs_domain::LabelKind::User,
-            color: None,
-        };
-        let both = vec![(account(1), vec![label(1)]), (account(2), vec![])];
-        let only_two = vec![(account(2), vec![])];
-        let inbox = Mailbox::Standard {
-            account_id: 1,
-            which: super::super::Standard::Inbox,
-        };
-        let unread = Mailbox::Set {
-            account_id: 1,
-            set: mailrs_domain::MailSet::Unseen,
-            name: "UNREAD".into(),
-        };
-        let work = Mailbox::Label {
-            account_id: 1,
-            label_id: "Label_1".into(),
-            name: "Work".into(),
-        };
-        for mailbox in [&inbox, &unread, &work] {
-            assert!(still_there(mailbox, &both), "{mailbox:?}");
-            assert!(!still_there(mailbox, &only_two), "{mailbox:?}");
-        }
-        let unlisted = vec![(account(1), vec![]), (account(2), vec![])];
-        assert!(
-            !still_there(&work, &unlisted),
-            "a label the account dropped"
-        );
     }
 
     #[test]

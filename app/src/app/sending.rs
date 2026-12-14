@@ -17,7 +17,7 @@ use mailrs_client::sending::{Clock, HeldId, SendNotices, SendSettings, Sending, 
 use mailrs_client::unsubscribe::RequestSent;
 
 /// The GLib main loop as sending's clock.
-pub(super) struct GlibClock;
+pub(crate) struct GlibClock;
 
 impl Clock for GlibClock {
     fn sleep(&self, d: Duration) -> LocalBoxFuture<'static, ()> {

@@ -18,20 +18,23 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
+use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
+use mailrs_client::listing::core_lists::CoreLists;
 use mailrs_client::listing::feed::{Named, Refresh};
 use mailrs_client::listing::on_screen::{Redraw, Revealed};
-use mailrs_client::listing::{FollowAccount, ListingRun, Lists, Pane, Work};
-use mailrs_client::wanted::Answer;
+use mailrs_client::listing::{ListingRun, Lists, Pane};
+use mailrs_client::sending::Clock;
 use mailrs_domain::translate::{gettext, with_reason};
-use mailrs_domain::{
-    Account, AccountId, Category, ChangeEvent, Folder, Label, Target, ThreadSummary,
-};
-use mailrs_sync::{Changed, Listing, Loaded, Mailbox, Scope, Stop, View};
+use mailrs_domain::{Account, AccountId, Category, ChangeEvent, Label, Target, ThreadSummary};
+use mailrs_sync::{Listing, Loaded, Mailbox, Scope, View};
 
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
 use crate::owner::{Owned, Preferences, TaskSpawner};
+
+#[cfg(feature = "fake")]
+mod held;
 
 /// A thread, as Swift names it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, uniffi::Record)]
@@ -251,17 +254,21 @@ impl OpenList {
             accounts: RefCell::default(),
             rows: RefCell::default(),
         });
-        let lists = CoreLists {
+        let clock = OwnerClock {
             core: Rc::clone(&owned.core),
             tasks: owned.tasks.spawner(),
-            reader: RefCell::new(None),
-            hold,
+        };
+        let lists = CoreLists::new(Rc::clone(&owned.core), Rc::new(clock));
+        let lists: Rc<dyn Lists> = match hold {
+            #[cfg(feature = "fake")]
+            Some(hold) => Rc::new(held::HeldLists { lists, hold }),
+            _ => Rc::new(lists),
         };
         let category = owned.settings.settings().default_category;
         let run = Rc::new(ListingRun::new(
             category,
             Rc::new(ListPane(Rc::clone(&shared))),
-            Rc::new(lists),
+            lists,
         ));
         Rc::new(OpenList {
             run,
@@ -360,7 +367,7 @@ impl OpenList {
             .flat_map(|(account, labels)| labels.iter().map(|l| (account.id, l.id.clone())))
             .collect();
         self.run.mailboxes_live(&labels);
-        let still = still_there(&self.run.mailbox(), &read.mail);
+        let still = mailrs_client::listing::on_screen::still_there(&self.run.mailbox(), &read.mail);
         *self.shared.accounts.borrow_mut() = read.mail;
         if self.waiting.borrow().is_some() {
             return self.ready();
@@ -382,25 +389,6 @@ impl OpenList {
         for asked in waiting {
             self.ask(asked);
         }
-    }
-}
-
-/// Whether `mailbox` is still there once the accounts read as `mail`: a
-/// mailbox of one account goes with it, and a label goes when its account
-/// no longer lists it. The GTK window's rule, which its own `still_there`
-/// keeps.
-fn still_there(mailbox: &Mailbox, mail: &[(Account, Vec<Label>)]) -> bool {
-    match mailbox {
-        Mailbox::Label {
-            account_id,
-            label_id,
-            ..
-        } => mail
-            .iter()
-            .any(|(a, labels)| a.id == *account_id && labels.iter().any(|l| &l.id == label_id)),
-        _ => mailbox
-            .account()
-            .is_none_or(|id| mail.iter().any(|(a, _)| a.id == id)),
     }
 }
 
@@ -548,169 +536,15 @@ impl Pane for ListPane {
     }
 }
 
-/// The store, the servers and the owner's tasks, as the listing run asks
-/// them. The GTK window's adapter, `CoreLists`, makes the same calls; this
-/// one waits and starts work on the owner instead of on GLib.
-struct CoreLists {
+/// The owner's main loop, as the listing run's clock: waits run on the
+/// core's runtime, and work starts among the owner's tasks.
+struct OwnerClock {
     core: Rc<Core>,
     tasks: TaskSpawner,
-    /// The mailbox whose first page set the cursors the next pages of a
-    /// server mailbox read on.
-    reader: RefCell<Option<(Mailbox, Arc<mailrs_client::core::Lists>)>>,
-    hold: Option<Holding>,
 }
 
-impl CoreLists {
-    /// Gives each first page its own cursors before work reaches the
-    /// runtime, so an older task that starts later cannot reset them.
-    fn reader(&self, mailbox: &Mailbox, held: &Loaded) -> Arc<mailrs_client::core::Lists> {
-        let mut current = self.reader.borrow_mut();
-        if held.count > 0 {
-            if let Some((shown, reader)) = current.as_ref()
-                && shown == mailbox
-            {
-                return Arc::clone(reader);
-            }
-            return Arc::new(self.core.lists().reader());
-        }
-        let reader = Arc::new(self.core.lists().reader());
-        *current = Some((mailbox.clone(), Arc::clone(&reader)));
-        reader
-    }
-
-    /// `answer`, once the test's hold lets it through.
-    #[cfg(feature = "fake")]
-    async fn held<T>(&self, mailbox: &Mailbox, answer: T) -> T {
-        let held = self.hold.as_ref().and_then(|hold| hold.listed(mailbox));
-        if let Some(held) = held {
-            held.await;
-        }
-        answer
-    }
-
-    #[cfg(not(feature = "fake"))]
-    async fn held<T>(&self, _mailbox: &Mailbox, answer: T) -> T {
-        let _ = &self.hold;
-        answer
-    }
-}
-
-impl Lists for CoreLists {
-    fn is_remote(&self, mailbox: &Mailbox, scope: &Scope) -> bool {
-        self.core.lists().is_remote_in(mailbox, scope)
-    }
-
-    fn list(
-        &self,
-        mailbox: Mailbox,
-        scope: Scope,
-        view: View,
-        held: Loaded,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = if matches!(
-            &mailbox,
-            Mailbox::Label { .. } | Mailbox::Standard { .. } | Mailbox::Unified(_)
-        ) && self.core.lists().is_remote_in(&mailbox, &scope)
-        {
-            self.reader(&mailbox, &held)
-        } else {
-            self.core.lists()
-        };
-        let asked = mailbox.clone();
-        let call = self
-            .core
-            .call(async move { lists.list(&mailbox, &scope, &view, held).await });
-        Box::pin(async move { self.held(&asked, call.await).await })
-    }
-
-    fn cached_page(
-        &self,
-        mailbox: Mailbox,
-        scope: Scope,
-        view: View,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = self.core.lists();
-        Box::pin(
-            self.core
-                .call(async move { lists.cached_page(&mailbox, &scope, &view).await }),
-        )
-    }
-
-    fn stored_search(
-        &self,
-        query: String,
-        only: Option<AccountId>,
-        scope: Scope,
-        view: View,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = self.core.lists();
-        Box::pin(
-            self.core
-                .call(async move { lists.stored_search(&query, only, &scope, &view).await }),
-        )
-    }
-
-    fn server_search(
-        &self,
-        mailbox: Mailbox,
-        scope: Scope,
-        view: View,
-        stop: Stop,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = self.core.lists();
-        Box::pin(self.core.call(async move {
-            lists
-                .list_until(&mailbox, &scope, &view, Loaded::nothing(), &stop)
-                .await
-        }))
-    }
-
-    fn changed(
-        &self,
-        mailbox: Mailbox,
-        named: Vec<Named>,
-        view: View,
-    ) -> Answer<'_, Option<Changed>> {
-        let lists = self.core.lists();
-        let call = self
-            .core
-            .call(async move { lists.changed(&mailbox, &named, &view).await });
-        Box::pin(async move { call.await.unwrap_or(None) })
-    }
-
-    fn gone_from(&self, folder: Folder, targets: Vec<Target>) -> Answer<'_, Vec<Target>> {
-        let actions = self.core.actions();
-        let call = self
-            .core
-            .call(async move { actions.gone_from(folder, &targets).await });
-        Box::pin(async move { call.await.unwrap_or_default() })
-    }
-
-    fn account(&self, account_id: AccountId) -> Option<FollowAccount> {
-        self.core.account(account_id).map(FollowAccount::of)
-    }
-
-    fn follow(
-        &self,
-        account_id: AccountId,
-        server_mailbox: String,
-    ) -> Answer<'_, anyhow::Result<()>> {
-        let account = self.core.account(account_id);
-        Box::pin(async move {
-            let account = account.ok_or(mailrs_sync::SyncError::UnknownAccount(account_id))?;
-            self.core
-                .call(async move { account.follow_mailbox(&server_mailbox).await })
-                .await
-        })
-    }
-
-    fn preview(&self, target: Target) -> Answer<'_, anyhow::Result<Option<String>>> {
-        let lists = self.core.lists();
-        Box::pin(self.core.call(async move { lists.preview(target).await }))
-    }
-
-    fn sleep(&self, time: Duration) -> Answer<'_, ()> {
-        // The core's runtime keeps the time; its task answers here.
+impl Clock for OwnerClock {
+    fn sleep(&self, time: Duration) -> LocalBoxFuture<'static, ()> {
         let timer = self
             .core
             .runtime()
@@ -720,7 +554,7 @@ impl Lists for CoreLists {
         })
     }
 
-    fn spawn(&self, work: Work) {
+    fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
         self.tasks.spawn(work);
     }
 }

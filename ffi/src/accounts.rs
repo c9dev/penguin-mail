@@ -315,7 +315,7 @@ fn color(account: &Account, settings: &Settings) -> String {
 impl PenguinMail {
     /// The accounts with mail, in the sidebar's order.
     pub async fn accounts(&self) -> Result<Vec<AccountRow>, FfiError> {
-        self.run_owned(
+        self.run(
             |owned| -> LocalBoxFuture<'static, Result<Vec<AccountRow>, FfiError>> {
                 Box::pin(async move {
                     let settings = owned.settings.settings();
@@ -349,7 +349,7 @@ impl PenguinMail {
     /// account at once, then each account's own, in the sidebar's order.
     /// `EngineEvent::CountsStale` says when to read them again.
     pub async fn mailboxes(&self) -> Result<Vec<MailboxRow>, FfiError> {
-        self.run_owned(
+        self.run(
             |owned| -> LocalBoxFuture<'static, Result<Vec<MailboxRow>, FfiError>> {
                 Box::pin(async move { mailboxes(&owned.core, &owned.settings.settings()).await })
             },

@@ -136,7 +136,7 @@ impl PenguinMail {
         &self,
         job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
     ) -> Result<T, FfiError> {
-        self.run(job).await
+        self.run(move |owned| job(Rc::clone(&owned.core))).await
     }
 
     fn new(owner: Owner, listener: Arc<dyn EngineListener>) -> PenguinMail {
@@ -153,22 +153,13 @@ impl PenguinMail {
         !self.gone.is_closed()
     }
 
-    /// Runs `job` on the owner and brings its answer back to whichever
-    /// thread awaits. Every exported call goes through here. The answer
-    /// is Closed when the handle closes before `job` answers, whether the
-    /// job runs, waits in the owner's queue or never runs, and when the
-    /// owner drops the job unanswered.
+    /// Runs `job` on the owner with what the owner keeps there, the core
+    /// among it, and brings its answer back to whichever thread awaits.
+    /// Every exported call goes through here. The answer is Closed when
+    /// the handle closes before `job` answers, whether the job runs, waits
+    /// in the owner's queue or never runs, and when the owner drops the
+    /// job unanswered.
     async fn run<T: Send + 'static>(
-        &self,
-        job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
-    ) -> Result<T, FfiError> {
-        self.run_owned(move |owned| job(Rc::clone(&owned.core)))
-            .await
-    }
-
-    /// [`PenguinMail::run`] for a job that needs more of what the owner
-    /// keeps than the core.
-    async fn run_owned<T: Send + 'static>(
         &self,
         job: impl FnOnce(Rc<Owned>) -> LocalBoxFuture<'static, T> + Send + 'static,
     ) -> Result<T, FfiError> {

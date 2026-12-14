@@ -1,29 +1,22 @@
 //! The window behind the listing run. `listing` decides what the thread
 //! list lists and when; this file is the adapter that answers its reads
-//! from the window, makes its store and server calls through the core,
-//! and hands its rows to the thread list. It also wires the search field
+//! from the window and hands its rows to the thread list. Its store and
+//! server calls go through `listing::core_lists`, on GLib's clock. It also wires the search field
 //! to the run: a pause in typing runs the search over the mail on this
 //! computer, and from three letters on over the servers too.
 
-use std::cell::RefCell;
 use std::rc::{Rc, Weak};
-use std::sync::Arc;
-use std::time::Duration;
 
 use adw::prelude::*;
-use gtk::glib;
-use mailrs_domain::translate::gettext;
-use mailrs_domain::{AccountId, Category, Folder, Target, ThreadSummary};
-use mailrs_sync::{Changed, Listing, Loaded, Scope, Stop, View};
+use mailrs_domain::{AccountId, Category, Target, ThreadSummary};
+use mailrs_sync::{Listing, Loaded, Scope, View};
 
 use super::{MainWindow, follows, load_failed};
 use crate::ui::Mailbox;
-use mailrs_client::core::Core;
+use mailrs_client::listing::Pane;
 use mailrs_client::listing::feed::{Named, Refresh};
 use mailrs_client::listing::on_screen::{Redraw, Revealed};
-use mailrs_client::listing::{FollowAccount, Lists, Pane, Work};
 use mailrs_client::settings::Change;
-use mailrs_client::wanted::Answer;
 
 impl MainWindow {
     /// Hands the search field's keys and the search bar closing to the
@@ -219,156 +212,5 @@ impl Pane for ListPane {
         if let Some(win) = self.window() {
             win.toast(&load_failed(err));
         }
-    }
-}
-
-/// The store, the servers and the main loop, as the listing run asks them.
-pub(super) struct CoreLists(
-    Rc<Core>,
-    RefCell<Option<(Mailbox, Arc<mailrs_client::core::Lists>)>>,
-);
-
-impl CoreLists {
-    pub(super) fn new(core: Rc<Core>) -> Self {
-        Self(core, RefCell::new(None))
-    }
-
-    /// Give each first page its own cursors before work reaches the
-    /// runtime. An older task can start later without resetting this view.
-    fn reader(&self, mailbox: &Mailbox, held: &Loaded) -> Arc<mailrs_client::core::Lists> {
-        let mut current = self.1.borrow_mut();
-        if held.count > 0 {
-            if let Some((shown, reader)) = current.as_ref()
-                && shown == mailbox
-            {
-                return Arc::clone(reader);
-            }
-            return Arc::new(self.0.lists().reader());
-        }
-        let reader = Arc::new(self.0.lists().reader());
-        *current = Some((mailbox.clone(), Arc::clone(&reader)));
-        reader
-    }
-}
-
-impl Lists for CoreLists {
-    fn is_remote(&self, mailbox: &Mailbox, scope: &Scope) -> bool {
-        self.0.lists().is_remote_in(mailbox, scope)
-    }
-
-    fn list(
-        &self,
-        mailbox: Mailbox,
-        scope: Scope,
-        view: View,
-        held: Loaded,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = if matches!(
-            &mailbox,
-            Mailbox::Label { .. } | Mailbox::Standard { .. } | Mailbox::Unified(_)
-        ) && self.0.lists().is_remote_in(&mailbox, &scope)
-        {
-            self.reader(&mailbox, &held)
-        } else {
-            self.0.lists()
-        };
-        Box::pin(
-            self.0
-                .call(async move { lists.list(&mailbox, &scope, &view, held).await }),
-        )
-    }
-
-    fn cached_page(
-        &self,
-        mailbox: Mailbox,
-        scope: Scope,
-        view: View,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = self.0.lists();
-        Box::pin(
-            self.0
-                .call(async move { lists.cached_page(&mailbox, &scope, &view).await }),
-        )
-    }
-
-    fn stored_search(
-        &self,
-        query: String,
-        only: Option<AccountId>,
-        scope: Scope,
-        view: View,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = self.0.lists();
-        Box::pin(
-            self.0
-                .call(async move { lists.stored_search(&query, only, &scope, &view).await }),
-        )
-    }
-
-    fn server_search(
-        &self,
-        mailbox: Mailbox,
-        scope: Scope,
-        view: View,
-        stop: Stop,
-    ) -> Answer<'_, anyhow::Result<Listing>> {
-        let lists = self.0.lists();
-        Box::pin(self.0.call(async move {
-            lists
-                .list_until(&mailbox, &scope, &view, Loaded::nothing(), &stop)
-                .await
-        }))
-    }
-
-    fn changed(
-        &self,
-        mailbox: Mailbox,
-        named: Vec<Named>,
-        view: View,
-    ) -> Answer<'_, Option<Changed>> {
-        let lists = self.0.lists();
-        let call = self
-            .0
-            .call(async move { lists.changed(&mailbox, &named, &view).await });
-        Box::pin(async move { call.await.unwrap_or(None) })
-    }
-
-    fn gone_from(&self, folder: Folder, targets: Vec<Target>) -> Answer<'_, Vec<Target>> {
-        let actions = self.0.actions();
-        let call = self
-            .0
-            .call(async move { actions.gone_from(folder, &targets).await });
-        Box::pin(async move { call.await.unwrap_or_default() })
-    }
-
-    fn account(&self, account_id: AccountId) -> Option<FollowAccount> {
-        self.0.account(account_id).map(FollowAccount::of)
-    }
-
-    fn follow(
-        &self,
-        account_id: AccountId,
-        server_mailbox: String,
-    ) -> Answer<'_, anyhow::Result<()>> {
-        let account = self.0.account(account_id);
-        Box::pin(async move {
-            let account = account.ok_or(mailrs_sync::SyncError::UnknownAccount(account_id))?;
-            self.0
-                .call(async move { account.follow_mailbox(&server_mailbox).await })
-                .await
-        })
-    }
-
-    fn preview(&self, target: Target) -> Answer<'_, anyhow::Result<Option<String>>> {
-        let lists = self.0.lists();
-        Box::pin(self.0.call(async move { lists.preview(target).await }))
-    }
-
-    fn sleep(&self, time: Duration) -> Answer<'_, ()> {
-        Box::pin(glib::timeout_future(time))
-    }
-
-    fn spawn(&self, work: Work) {
-        glib::spawn_future_local(work);
     }
 }
