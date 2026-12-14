@@ -5,7 +5,7 @@ use std::time::Duration;
 use gtk::glib;
 
 use super::*;
-use crate::unsubscribe_page::Browser;
+use mailrs_client::unsubscribe_page::Browser;
 
 pub async fn check_macos(url: &str) {
     crate::web::frame::check().await;

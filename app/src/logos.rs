@@ -26,10 +26,10 @@ use mailrs_discover::{Net, RealNet};
 use mailrs_domain::security::Security;
 use url::Url;
 
-use crate::assistant::sources::web::{Guard, page_client};
-use crate::core::Core;
 use crate::photos::{ContactPhotos, shrunk_to};
 use crate::ui::texture;
+use mailrs_client::assistant::sources::web::{Guard, page_client};
+use mailrs_client::core::Core;
 
 /// How long a found logo is kept before it is looked up again.
 const FOUND_FOR: Duration = Duration::from_secs(7 * 24 * 3600);

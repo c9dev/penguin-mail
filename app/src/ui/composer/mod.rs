@@ -33,25 +33,25 @@ use self::saving::Saving;
 use self::work::Work;
 use super::autocomplete::Contacts;
 use super::{labelled_by, name, name_with_shortcut, roving};
-use crate::compose::{
-    Asking, Built, Draft, Forwarded, Gate, OutgoingAttachment, SendWhen, build, format_recipients,
-    gate, html_to_send, is_address, kept_mask, masked_site, new_message_id, off_thread,
-    opening_identity,
-};
-use crate::core::Core;
-use crate::protection::{self, Held, Standard};
-use crate::settings::ComposeFormat;
 use crate::web::WebView;
 use mailrs_client::attachcheck::Promise;
+use mailrs_client::compose::{
+    Asking, Built, Draft, FileBytes, Forwarded, Gate, OutgoingAttachment, SendWhen, build,
+    format_recipients, gate, html_to_send, is_address, kept_mask, masked_site, new_message_id,
+    off_thread, opening_identity,
+};
+use mailrs_client::core::Core;
 use mailrs_client::format::{future_date, human_size, send_later_presets};
+use mailrs_client::protection::{self, Held, Standard};
 use mailrs_client::richtext::{BlockKind, RichBody};
+use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
 use mailrs_domain::Address;
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_sync::MailBackend;
 
-pub use crate::compose::Identity;
+pub use mailrs_client::compose::Identity;
 
 /// What the composer needs from the app beyond the draft itself: every
 /// address the accounts send as, the one each account last used, the
@@ -1324,7 +1324,10 @@ impl Composer {
         let quoted = self.base.borrow().quoted.clone();
         let written = self.editor.written();
         let signature = self.identity().and_then(|identity| {
-            crate::compose::expand_html_signature(&identity.signature, &identity.address.email)
+            mailrs_client::compose::expand_html_signature(
+                &identity.signature,
+                &identity.address.email,
+            )
         });
         let mut html = html_to_send(
             &written.markdown,
@@ -1490,7 +1493,7 @@ impl Composer {
     /// dark when the app is. `title` is the name a screen reader gives the
     /// page.
     fn page(&self, title: &str, body: &str) -> String {
-        crate::compose::preview_page(title, body, adw::StyleManager::default().is_dark())
+        mailrs_client::compose::preview_page(title, body, adw::StyleManager::default().is_dark())
     }
 
     /// Drops the folded history, so the message goes without it, and
@@ -1567,7 +1570,10 @@ impl Composer {
     fn identity(&self) -> Option<Identity> {
         let chosen = self.identities.get(self.from.selected() as usize)?;
         if let Some(masked) = self.masked.borrow().as_ref() {
-            return Some(crate::compose::sender_with_mask(chosen, Some(masked)));
+            return Some(mailrs_client::compose::sender_with_mask(
+                chosen,
+                Some(masked),
+            ));
         }
         let mut identity = chosen.clone();
         identity.address = identity
@@ -1654,7 +1660,8 @@ impl Composer {
         let Some(identity) = self.identity() else {
             return;
         };
-        let new = crate::compose::expand_signature(&identity.signature, &identity.address.email);
+        let new =
+            mailrs_client::compose::expand_signature(&identity.signature, &identity.address.email);
         let old = self.signature.borrow().clone();
         if old != new && self.editor.swap_signature(&old, &new) {
             self.signature.replace(new);
@@ -1751,7 +1758,7 @@ impl Composer {
         *self.asked_keys.borrow_mut() = asked.clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let held = protection::held(&this.core, &asked.addresses).await;
+            let held = mailrs_client::protection::held(&this.core, &asked.addresses).await;
             // The recipients moved on while the engines were answering.
             if *this.asked_keys.borrow() != asked {
                 return;
@@ -1813,7 +1820,7 @@ impl Composer {
         let from = identity.address.email.clone();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let standard = protection::signing_for(&this.core, &from).await;
+            let standard = mailrs_client::protection::signing_for(&this.core, &from).await;
             if this.identity().is_some_and(|i| i.address.email == from) {
                 this.signing_with.set(standard);
             }
@@ -1855,7 +1862,7 @@ impl Composer {
         draft.encrypt = self.encrypt.is_active() && self.encrypt.is_sensitive();
         draft.receipt = self.receipt.is_active();
         draft.html_signature =
-            crate::compose::expand_html_signature(&identity.signature, &draft.from.email);
+            mailrs_client::compose::expand_html_signature(&identity.signature, &draft.from.email);
         // A signature on an encrypted message goes inside the encryption,
         // so the recipients' standard carries both.
         draft.standard = match draft.encrypt {
@@ -2251,7 +2258,8 @@ impl Composer {
         self.last_try.set(std::time::Instant::now());
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let saved = protection::draft::save(&this.core, &draft, secret, standard).await;
+            let saved =
+                mailrs_client::protection::saving::save(&this.core, &draft, secret, standard).await;
             let made = saved.as_ref().ok().map(|saved| saved.draft_id.as_str());
             // Whoever waits on this save hears of it here, and runs only
             // once this has set the draft id below, since nothing in
@@ -3040,7 +3048,7 @@ impl Composer {
                     self.attachments.borrow_mut().push(OutgoingAttachment {
                         filename,
                         mime_type,
-                        data: glib::Bytes::from_owned(bytes).into(),
+                        data: FileBytes::holding(glib::Bytes::from_owned(bytes)),
                         content_id: None,
                     });
                     self.touch();
@@ -3075,7 +3083,7 @@ impl Composer {
 
     /// `html` with inline images pointed at their data, for the preview.
     fn with_inline_images(&self, html: String) -> String {
-        crate::compose::with_parts_as_data(html, &self.attachments.borrow())
+        mailrs_client::compose::with_parts_as_data(html, &self.attachments.borrow())
     }
 
     /// Dropped pictures go into the text, as pasted ones do; other files attach.

@@ -45,9 +45,9 @@ dependencies = [
 
 [[package]]
 name = "ammonia"
-version = "4.2.5"
+version = "4.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b34ca49e407c06daac53f0c4debe8ff5df9cc2a4e9369d164a5d86ef8c219319"
+checksum = "89ff51a816ac1c26ca15222a619c97b5a88a6b5ffc6884d3c4fdd72bb210b7be"
 dependencies = [
  "cssparser",
  "html5ever",
@@ -2471,9 +2471,9 @@ dependencies = [
 
 [[package]]
 name = "mail-parser"
-version = "1.0.3"
+version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "94566d105248e1623dd2310333c897389d3c3fdef8f1339f3f6fcf7b3cc14774"
+checksum = "7cf90f9a98c022f60db5c29f57aad3c844136cfd850dff03ddf4ddc692fea06d"
 dependencies = [
  "encodify",
  "encoding_rs",
@@ -2501,7 +2501,7 @@ dependencies = [
  "libadwaita",
  "libc",
  "mail-builder 2.0.1",
- "mail-parser 1.0.3",
+ "mail-parser 1.0.5",
  "mailrs-ai",
  "mailrs-client",
  "mailrs-discover",
@@ -2593,20 +2593,46 @@ name = "mailrs-client"
 version = "1.1.1"
 dependencies = [
  "ammonia",
+ "anyhow",
+ "async-channel 2.5.0",
+ "base64 0.23.1",
  "chrono",
  "chrono-tz",
+ "dirs",
+ "futures",
  "gettext-rs",
+ "mail-builder 2.0.1",
+ "mail-parser 1.0.5",
+ "mailrs-ai",
+ "mailrs-discover",
  "mailrs-domain",
  "mailrs-gmail",
+ "mailrs-graph",
+ "mailrs-imap",
+ "mailrs-jmap",
  "mailrs-mime",
+ "mailrs-pgp",
+ "mailrs-smime",
+ "mailrs-store",
+ "mailrs-sync",
+ "mailrs-tls",
+ "png",
  "psl",
  "pulldown-cmark",
+ "rand 0.10.4",
+ "reqwest",
+ "rusqlite",
  "serde",
  "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
  "tokio",
+ "toml",
  "tracing",
  "url",
  "windows 0.101.0",
+ "wiremock",
 ]
 
 [[package]]
@@ -2750,7 +2776,7 @@ dependencies = [
  "chrono",
  "dirs",
  "lettre",
- "mail-parser 1.0.3",
+ "mail-parser 1.0.5",
  "mailrs-discover",
  "mailrs-domain",
  "mailrs-mime",
@@ -2796,7 +2822,7 @@ dependencies = [
  "encoding_rs",
  "flate2",
  "html5ever",
- "mail-parser 1.0.3",
+ "mail-parser 1.0.5",
  "mailrs-domain",
  "serde_json",
 ]
@@ -2810,7 +2836,7 @@ dependencies = [
  "rand 0.10.4",
  "tempfile",
  "thiserror 2.0.21",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -2886,7 +2912,7 @@ dependencies = [
  "futures",
  "keyring",
  "mail-builder 2.0.1",
- "mail-parser 1.0.3",
+ "mail-parser 1.0.5",
  "mailrs-dav",
  "mailrs-discover",
  "mailrs-domain",
@@ -3871,9 +3897,9 @@ dependencies = [
 
 [[package]]
 name = "psl"
-version = "2.1.269"
+version = "2.1.278"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "26479a87ea843315db315c144b32ce4a45e0ee4d07309e226d4e97cc11c62285"
+checksum = "a389ccc4db30e33615745df51ee7462554c95526b733c449030cb429db8e44df"
 dependencies = [
  "psl-types",
 ]
@@ -4060,9 +4086,9 @@ dependencies = [
 
 [[package]]
 name = "rcgen"
-version = "0.14.10"
+version = "0.14.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
+checksum = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"
 dependencies = [
  "pem",
  "ring",
@@ -4269,9 +4295,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.47"
+version = "0.23.49"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ac0e747c10d93d873fd4c50b26ef47ad92d1bfb48f6922003bb514070f6e88c"
+checksum = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"
 dependencies = [
  "aws-lc-rs",
  "log",
@@ -5183,9 +5209,9 @@ dependencies = [
 
 [[package]]
 name = "tray-icon"
-version = "0.27.0"
+version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19886363e700addca09f3787a1394eda88a80c89b9305f96effb9ea5ce09146d"
+checksum = "0c4ea5f492c12baa44222dfec8412992f5f5ddec759282c5d270e52ab0211ebd"
 dependencies = [
  "crossbeam-channel",
  "muda",

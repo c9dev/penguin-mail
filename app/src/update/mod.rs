@@ -165,8 +165,8 @@ impl Updater {
         if demo && std::env::var_os("PENGUIN_MAIL_RELEASES_URL").is_none() {
             return None;
         }
-        let exe = crate::exe::path().ok()?;
-        install::method_for(crate::packaging::BUILT_FOR, &exe).map(Updater::new)
+        let exe = mailrs_client::exe::path().ok()?;
+        install::method_for(mailrs_client::packaging::BUILT_FOR, &exe).map(Updater::new)
     }
 
     pub fn new(method: Method) -> Updater {

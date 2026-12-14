@@ -6,7 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 
 use super::add_account::{banded, boxed_list, heading, label};
-use crate::route_choice::{self, Route, RouteRow};
+use mailrs_client::route_choice::{self, Route, RouteRow};
 use mailrs_domain::translate::gettext;
 
 /// The page's tag in the dialog's navigation view.
@@ -220,7 +220,7 @@ fn title_box(row: &gtk::Widget) -> Option<gtk::Box> {
 #[cfg(test)]
 pub(crate) mod checks {
     use super::*;
-    use crate::route_choice::{Goa, Platform, Ready, Route, footer, rows};
+    use mailrs_client::route_choice::{Goa, Platform, Ready, Route, footer, rows};
     use std::cell::RefCell;
     use std::rc::Rc;
 

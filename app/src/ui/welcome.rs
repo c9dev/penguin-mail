@@ -6,9 +6,9 @@
 use adw::prelude::*;
 use mailrs_domain::translate::gettext;
 
-use crate::add_account::post::{Band, Tile};
 use crate::ui::add_account::{browser_legend, by_hand_list, tiles};
 use crate::ui::post_band::PostBand;
+use mailrs_client::add_account::post::{Band, Tile};
 
 /// The band's height across the window, with the art at 1.25 times its
 /// size in the dialog.
