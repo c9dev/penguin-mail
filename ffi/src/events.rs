@@ -115,6 +115,32 @@ impl EngineEvent {
     }
 }
 
+/// The listener every path of the core reports to, whose real listener
+/// Swift can register after the core is up. A hosted core starts with
+/// none, and what it hears before one registers is dropped, as an event
+/// with no window to show it is.
+pub(crate) struct Relay(std::sync::Mutex<Option<Arc<dyn EngineListener>>>);
+
+impl Relay {
+    pub(crate) fn new(first: Option<Arc<dyn EngineListener>>) -> Arc<Relay> {
+        Arc::new(Relay(std::sync::Mutex::new(first)))
+    }
+
+    pub(crate) fn register(&self, listener: Arc<dyn EngineListener>) {
+        *crate::owner::lock(&self.0) = Some(listener);
+    }
+}
+
+impl EngineListener for Relay {
+    fn changed(&self, event: EngineEvent) {
+        // Called outside the lock: a listener may register another.
+        let inner = crate::owner::lock(&self.0).clone();
+        if let Some(inner) = inner {
+            inner.changed(event);
+        }
+    }
+}
+
 /// Hands every engine event, account start and stale count to `listener`,
 /// and the engine events to the open lists too, for an owner that reads
 /// the core's receivers itself. Ends when the core's channels close.

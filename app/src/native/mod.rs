@@ -18,7 +18,7 @@ mod bridge {
     use gtk::glib::thread_guard::ThreadGuard;
     use mailrs_client::settings::Settings;
     use mailrs_domain::AccountId;
-    use mailrs_ffi::{EngineEvent, EngineListener, PenguinMail, Preferences};
+    use mailrs_ffi::{PenguinMail, Preferences};
 
     use super::spawner::GlibSpawner;
     use crate::app::App;
@@ -39,7 +39,6 @@ mod bridge {
             Rc::new(AppPreferences(Rc::downgrade(app))),
             app.sending(),
             Arc::new(GlibSpawner),
-            Arc::new(Unheard),
         );
         // The callback runs on the owner, GTK's main thread, the only
         // thread the guard lets reach the app. A weak reference, since the
@@ -78,13 +77,5 @@ mod bridge {
         fn sender_name(&self, account: AccountId) -> Option<String> {
             self.0.upgrade()?.sender_name(account)
         }
-    }
-
-    /// The bridge's listener before Swift has windows to tell: the GTK
-    /// windows hear the engine from the app itself.
-    struct Unheard;
-
-    impl EngineListener for Unheard {
-        fn changed(&self, _event: EngineEvent) {}
     }
 }

@@ -54,7 +54,7 @@ pub struct PenguinMail {
     /// a call still waiting then ends with Closed rather than hang.
     closing: Mutex<Option<async_channel::Sender<()>>>,
     gone: async_channel::Receiver<()>,
-    listener: Arc<dyn EngineListener>,
+    listener: Arc<events::Relay>,
     handover: Arc<Handover>,
     native_windows: Mutex<Option<Arc<dyn NativeWindows>>>,
 }
@@ -69,8 +69,16 @@ impl PenguinMail {
         listener: Arc<dyn EngineListener>,
     ) -> Result<Arc<PenguinMail>, FfiError> {
         bind_language();
-        let owner = Owner::own_thread(demo, Arc::clone(&listener))?;
-        Ok(Arc::new(PenguinMail::new(owner, listener)))
+        let relay = events::Relay::new(Some(listener));
+        let owner = Owner::own_thread(demo, Arc::clone(&relay) as Arc<dyn EngineListener>)?;
+        Ok(Arc::new(PenguinMail::new(owner, relay)))
+    }
+
+    /// Sets who hears the engine's events, in place of any before. A
+    /// hosted core hears no one until Swift registers, and an event before
+    /// that is dropped.
+    pub fn register_listener(&self, listener: Arc<dyn EngineListener>) {
+        self.listener.register(listener);
     }
 
     /// Swift's way to a window the host still draws. On the own thread
@@ -110,14 +118,16 @@ impl PenguinMail {
         settings: Rc<dyn Preferences>,
         sending: Rc<Sending>,
         spawner: Arc<dyn Spawner>,
-        listener: Arc<dyn EngineListener>,
     ) -> Arc<PenguinMail> {
         let owned = Rc::new(Owned::new(core, settings, Some(sending)));
-        let mail = PenguinMail::new(Owner::hosted(owned, spawner), listener);
+        let mail = PenguinMail::new(Owner::hosted(owned, spawner), events::Relay::new(None));
         // The unread counts' signal is a subscription of its own, so this
         // one does not take answers from the app's. The futures the open
         // lists start run beside it.
-        let (listener, gone) = (Arc::clone(&mail.listener), mail.gone.clone());
+        let (listener, gone) = (
+            Arc::clone(&mail.listener) as Arc<dyn EngineListener>,
+            mail.gone.clone(),
+        );
         let background: Command = Box::new(move |owned| {
             Box::pin(async move {
                 let tasks = owned.tasks.run();
@@ -188,7 +198,7 @@ impl PenguinMail {
         self.run(move |owned| job(Rc::clone(&owned.core))).await
     }
 
-    fn new(owner: Owner, listener: Arc<dyn EngineListener>) -> PenguinMail {
+    fn new(owner: Owner, listener: Arc<events::Relay>) -> PenguinMail {
         let (closing, gone) = async_channel::bounded(1);
         let owner = Arc::new(owner);
         PenguinMail {

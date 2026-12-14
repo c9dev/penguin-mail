@@ -183,8 +183,8 @@ fn closing_ends_a_call_whose_work_the_main_loop_never_ran() {
         common::app_settings(&core),
         sending,
         Arc::clone(&spawner) as Arc<dyn Spawner>,
-        Arc::new(Listener(heard)),
     );
+    mail.register_listener(Arc::new(Listener(heard)));
     let queued = || spawner.0.lock().unwrap().len();
     let before = queued();
     let (answer, answered) = async_channel::bounded(1);
@@ -225,4 +225,33 @@ fn dropping_the_handle_tears_the_core_down_before_it_returns() {
     let mut again = Running::open(Mode::Thread);
     let mail = Arc::clone(&again.mail);
     assert_eq!(again.wait(30, mail.accounts()).unwrap().len(), 6);
+}
+
+#[test]
+fn a_hosted_core_drops_events_until_a_listener_registers() {
+    let _demo = demo_lock();
+    let core = Core::open(true).expect("the demo opens");
+    let spawner = Arc::new(HoldingSpawner::default());
+    let pool = futures::executor::LocalPool::new();
+    let sending = common::app_sending(
+        &core,
+        &pool.spawner(),
+        &Rc::new(std::cell::RefCell::new(Settings::default())),
+        &Rc::new(common::AppWindow::default()),
+    );
+    let mail = PenguinMail::hosted(
+        Rc::clone(&core),
+        common::app_settings(&core),
+        sending,
+        Arc::clone(&spawner) as Arc<dyn Spawner>,
+    );
+    let (heard, events) = async_channel::unbounded();
+    mail.forward_started(1);
+    assert!(events.try_recv().is_err(), "nobody was listening yet");
+    mail.register_listener(Arc::new(Listener(heard)));
+    mail.forward_started(2);
+    assert_eq!(
+        events.try_recv().expect("the registered listener hears it"),
+        EngineEvent::AccountStarted { account: 2 }
+    );
 }

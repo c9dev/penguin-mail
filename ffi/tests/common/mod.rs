@@ -237,8 +237,8 @@ impl Running {
                     Rc::new(AppSettings(Rc::clone(&settings), Rc::clone(&names))),
                     sending,
                     Arc::new(PoolSpawner(handed)),
-                    listener,
                 );
+                mail.register_listener(listener);
                 forward_like_the_app(&spawner, &core, &mail);
                 Running {
                     mail,
