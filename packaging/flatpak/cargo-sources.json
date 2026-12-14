@@ -5891,14 +5891,14 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/tray-icon/tray-icon-0.27.0.crate",
-        "sha256": "19886363e700addca09f3787a1394eda88a80c89b9305f96effb9ea5ce09146d",
-        "dest": "cargo/vendor/tray-icon-0.27.0"
+        "url": "https://static.crates.io/crates/tray-icon/tray-icon-0.28.0.crate",
+        "sha256": "0c4ea5f492c12baa44222dfec8412992f5f5ddec759282c5d270e52ab0211ebd",
+        "dest": "cargo/vendor/tray-icon-0.28.0"
     },
     {
         "type": "inline",
-        "contents": "{\"package\": \"19886363e700addca09f3787a1394eda88a80c89b9305f96effb9ea5ce09146d\", \"files\": {}}",
-        "dest": "cargo/vendor/tray-icon-0.27.0",
+        "contents": "{\"package\": \"0c4ea5f492c12baa44222dfec8412992f5f5ddec759282c5d270e52ab0211ebd\", \"files\": {}}",
+        "dest": "cargo/vendor/tray-icon-0.28.0",
         "dest-filename": ".cargo-checksum.json"
     },
     {
