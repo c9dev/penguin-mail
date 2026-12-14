@@ -762,6 +762,20 @@ fn samples() -> Vec<Sample> {
             text: "Theo's in. Meet at mine at 7:45 and we'll drive up together. Bring layers, it'll be cold at the top.",
             ..PLAIN
         },
+        // Text the list and the page must draw as written: Japanese in
+        // the subject and body, right-to-left script in the sender's name.
+        Sample {
+            account: 0,
+            thread: "t-kaigi",
+            id: "kaigi-1",
+            from: ("أحمد المنصوري", "ahmed.mansouri@example.org"),
+            to: &[ME],
+            subject: "会議の資料について",
+            minutes_ago: 2 * DAY,
+            labels: &["INBOX"],
+            text: "明日の会議の資料を添付します。ご確認ください。\n\nمرحبا، أرسلت لك الملفات قبل الاجتماع.",
+            ..PLAIN
+        },
         Sample {
             account: 2,
             thread: "t-thesis",
