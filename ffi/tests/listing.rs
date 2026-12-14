@@ -1,137 +1,20 @@
 //! The thread list and the sidebar's accounts and mailboxes, as Swift
-//! reads them, under both owners. A recording `ListSink` keeps the rows
-//! the way a Swift list would: each call changes them as its name says.
+//! reads them, under both owners, through `common::list`'s recording
+//! sink.
 
 mod common;
 
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
+use common::list::{Heard, Recorder, Shown, key};
 use common::{BOTH, Mode, Running, demo_lock};
 use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_domain::Target;
-use mailrs_ffi::{
-    EngineEvent, FolderKind, Hold, ListHandle, ListSink, MailboxKey, PenguinMail, StandardBox,
-    ThreadKey, ThreadRow,
-};
+use mailrs_ffi::{EngineEvent, FolderKind, Hold, MailboxKey, PenguinMail, StandardBox, ThreadKey};
 use mailrs_sync::mailbox::Standard;
 use mailrs_sync::{History, Loaded, MailAction, Mailbox, MovedFrom, Scope, TriageAction, View};
-
-/// One call the sink heard.
-#[derive(Debug, Clone)]
-enum Heard {
-    SetRows {
-        rows: Vec<ThreadRow>,
-        title: String,
-        more: bool,
-    },
-    Append {
-        rows: Vec<ThreadRow>,
-    },
-    Replace {
-        rows: Vec<ThreadRow>,
-    },
-    DropRows {
-        gone: Vec<ThreadKey>,
-    },
-    Loading,
-    Failed {
-        reason: String,
-    },
-}
-
-struct Recorder(async_channel::Sender<Heard>);
-
-impl ListSink for Recorder {
-    fn set_rows(&self, rows: Vec<ThreadRow>, title: String, more: bool) {
-        let _ = self.0.try_send(Heard::SetRows { rows, title, more });
-    }
-    fn append(&self, rows: Vec<ThreadRow>, _more: bool) {
-        let _ = self.0.try_send(Heard::Append { rows });
-    }
-    fn replace(&self, rows: Vec<ThreadRow>) {
-        let _ = self.0.try_send(Heard::Replace { rows });
-    }
-    fn drop_rows(&self, gone: Vec<ThreadKey>) {
-        let _ = self.0.try_send(Heard::DropRows { gone });
-    }
-    fn loading(&self) {
-        let _ = self.0.try_send(Heard::Loading);
-    }
-    fn failed(&self, reason: String) {
-        let _ = self.0.try_send(Heard::Failed { reason });
-    }
-}
-
-/// A list on screen: what the sink heard, in order, and the rows those
-/// calls leave.
-struct Shown {
-    list: Arc<ListHandle>,
-    heard: async_channel::Receiver<Heard>,
-    log: Vec<Heard>,
-    rows: Vec<ThreadRow>,
-}
-
-impl Shown {
-    fn open(running: &Running) -> Shown {
-        let (sink, heard) = async_channel::unbounded();
-        let list = Arc::clone(&running.mail).open_list(Arc::new(Recorder(sink)));
-        Shown::new(list, heard)
-    }
-
-    fn new(list: Arc<ListHandle>, heard: async_channel::Receiver<Heard>) -> Shown {
-        Shown {
-            list,
-            heard,
-            log: Vec::new(),
-            rows: Vec::new(),
-        }
-    }
-
-    /// Takes what the sink hears until `done` says the list is where the
-    /// test wants it.
-    fn until(&mut self, running: &mut Running, what: &str, done: impl Fn(&Shown) -> bool) {
-        while !done(self) {
-            let next = self.next(running, what);
-            self.take(next);
-        }
-    }
-
-    /// The next call the sink hears, waiting for `what`.
-    fn next(&self, running: &mut Running, what: &str) -> Heard {
-        let heard = self.heard.clone();
-        running
-            .wait_for(30, what, async move { heard.recv().await })
-            .expect("the sink is open")
-    }
-
-    fn take(&mut self, heard: Heard) {
-        match &heard {
-            Heard::SetRows { rows, .. } | Heard::Replace { rows } => self.rows = rows.clone(),
-            Heard::Append { rows } => self.rows.extend(rows.iter().cloned()),
-            Heard::DropRows { gone } => self.rows.retain(|row| !gone.contains(&key(row))),
-            Heard::Loading => self.rows.clear(),
-            Heard::Failed { reason } => panic!("listing failed: {reason}"),
-        }
-        self.log.push(heard);
-    }
-
-    fn set_rows(&self) -> usize {
-        self.log
-            .iter()
-            .filter(|heard| matches!(heard, Heard::SetRows { .. }))
-            .count()
-    }
-}
-
-fn key(row: &ThreadRow) -> ThreadKey {
-    ThreadKey {
-        account: row.account,
-        thread_id: row.thread_id.clone(),
-        message_id: row.message_id.clone(),
-    }
-}
 
 fn unified(standard: StandardBox) -> MailboxKey {
     MailboxKey::Unified { standard }

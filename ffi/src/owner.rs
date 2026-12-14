@@ -25,6 +25,7 @@ use mailrs_client::open_thread::pictures::Inline;
 use mailrs_client::settings::Settings;
 use mailrs_domain::ChangeEvent;
 
+use crate::actions::Undos;
 use crate::error::FfiError;
 use crate::events::{self, EngineListener};
 use crate::listing::OpenList;
@@ -86,6 +87,8 @@ pub(crate) struct Owned {
     /// The inline pictures the conversations fetched, kept for the next
     /// opening, as one GTK window keeps them for its views.
     pub(crate) pictures: Rc<Inline>,
+    /// The actions Swift started and may undo, by token.
+    pub(crate) undos: Undos,
 }
 
 impl Owned {
@@ -96,6 +99,7 @@ impl Owned {
             lists: RefCell::default(),
             threads: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
+            undos: Undos::default(),
             core,
         }
     }

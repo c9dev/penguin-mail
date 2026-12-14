@@ -14,6 +14,7 @@ use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, ChangeEvent};
 
 mod accounts;
+mod actions;
 mod error;
 mod events;
 mod listing;
@@ -21,6 +22,7 @@ mod owner;
 mod thread;
 
 pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
+pub use actions::{ActOutcome, MailCommand};
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
 #[cfg(feature = "fake")]

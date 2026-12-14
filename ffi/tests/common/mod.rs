@@ -11,6 +11,8 @@
 // Each test file uses its own share of this module.
 #![allow(dead_code)]
 
+pub mod list;
+
 use std::cell::RefCell;
 use std::future::Future;
 use std::rc::Rc;
