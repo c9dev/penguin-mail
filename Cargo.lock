@@ -2603,7 +2603,7 @@ dependencies = [
  "futures",
  "gettext-rs",
  "mail-builder 2.0.1",
- "mail-parser 1.0.3",
+ "mail-parser 1.0.5",
  "mailrs-ai",
  "mailrs-discover",
  "mailrs-domain",
