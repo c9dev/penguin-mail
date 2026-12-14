@@ -10,9 +10,10 @@
 use mailrs_domain::{Folder, ThreadSummary};
 use mailrs_sync::TriageAction;
 
-use crate::ui::Mailbox;
-use crate::ui::conversation::Action;
-use mailrs_client::open_thread::OpenThread;
+use mailrs_sync::Mailbox;
+
+use super::action::Action;
+use crate::open_thread::OpenThread;
 
 /// What a mail button does, once the mailbox and the targets' own marks
 /// are known.
@@ -31,7 +32,7 @@ pub(super) enum Decision {
 
 /// What Delete calls off in a mailbox that lists no mail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Cancel {
+pub enum Cancel {
     Scheduled,
     Queued,
     Reminder,
@@ -40,7 +41,7 @@ pub(super) enum Cancel {
 
 /// What the targets carry, as far as these buttons care.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub(super) struct Marks {
+pub struct Marks {
     /// Any of them is unread.
     pub unread: bool,
     /// All of them are flagged.
@@ -104,14 +105,14 @@ pub(super) fn decide(
 /// Whether Delete does anything in `mailbox`, for mail on a server that
 /// `erases` or does not. The Trash of one that cannot erase is the one
 /// place where it does nothing.
-pub(super) fn deletes(mailbox: &Mailbox, erases: bool) -> bool {
+pub fn deletes(mailbox: &Mailbox, erases: bool) -> bool {
     decide(&Action::Trash, mailbox, Marks::default(), erases).is_some()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::Standard;
+    use mailrs_sync::mailbox::Standard;
 
     fn folder(folder: Folder) -> Mailbox {
         Mailbox::Folder {

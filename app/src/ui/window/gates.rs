@@ -9,7 +9,7 @@ use gtk::gio;
 use mailrs_domain::AccountId;
 use mailrs_sync::{Mailbox, Offers};
 
-use super::triage::deletes;
+use mailrs_client::press::triage::deletes;
 use mailrs_client::settings::Space;
 
 /// The Outbox's own actions.

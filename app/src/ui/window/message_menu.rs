@@ -22,13 +22,13 @@ use mailrs_domain::{FlagColor, Folder, Role, Target};
 use mailrs_sync::Offers;
 
 use super::MainWindow;
-use super::press::{Button, Press, Scope};
-use super::reach::Reach;
-use super::triage::Marks;
 use crate::ui::Mailbox;
 use crate::ui::conversation::{Action, ConversationView};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::OpenThread;
+use mailrs_client::press::reach::Reach;
+use mailrs_client::press::triage::Marks;
+use mailrs_client::press::{Button, Press, Scope};
 
 /// One message of the open thread, as far as its menu cares.
 #[derive(Debug, Clone, PartialEq, Eq)]

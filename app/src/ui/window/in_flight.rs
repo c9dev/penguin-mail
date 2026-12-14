@@ -19,7 +19,7 @@ use mailrs_domain::{Target, ThreadSummary};
 use mailrs_sync::{MailAction, Outcome, Recorded, Undone};
 
 use super::MainWindow;
-use super::aftermath::covers;
+use mailrs_client::press::aftermath::{Cause, covers};
 
 /// How long an action's toast stays, in seconds.
 const TOAST_SECONDS: u32 = 5;
@@ -346,7 +346,7 @@ impl MainWindow {
                 let Some(undone) = this.core.undo_this(recorded).await else {
                     continue;
                 };
-                this.after_mail(super::aftermath::Cause::Undid, &undone.outcome, None);
+                this.after_mail(Cause::Undid, &undone.outcome, None);
                 let failed_before = said
                     .as_ref()
                     .is_some_and(|s| s.outcome.first_error().is_some());

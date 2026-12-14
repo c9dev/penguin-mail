@@ -8,8 +8,8 @@ use adw::prelude::*;
 use gtk::gio;
 
 use super::MainWindow;
-use super::press::Press;
 use crate::ui::{Mailbox, Standard};
+use mailrs_client::press::Press;
 use mailrs_domain::translate::{fill_plural, gettext};
 
 /// "2 sent messages have had no reply" with Review and close buttons.

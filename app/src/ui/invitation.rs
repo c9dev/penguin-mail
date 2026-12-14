@@ -27,27 +27,7 @@ use mailrs_client::invitation::strip::{self, Strip};
 use mailrs_client::invitation::{AddTo, Showing};
 use mailrs_domain::translate::{fill, fill_plural, gettext};
 
-/// What the card asks the window to do.
-pub enum Action {
-    /// Send this answer to the organizer, for the one occurrence the
-    /// invitation names or for the whole series, with the note the user
-    /// wrote under the buttons.
-    Answer(Answer, Scope, Option<String>),
-    /// Ask the organizer for another time.
-    Propose(Proposal),
-    /// Hand the `.ics` to the desktop, which files it in GNOME Calendar.
-    /// The card asks this only where it knows no calendar of the
-    /// account's to add to.
-    AddToCalendar,
-    /// Add these events of the file to a calendar of the account.
-    Import(Vec<Invitation>, AddTo),
-    /// Switch the main window to the calendar, on the event's day, with
-    /// its popover open.
-    ShowInCalendar,
-    /// Ask for the calendar permission the account withheld, so the event
-    /// can show in Calendar.
-    GrantAccess,
-}
+pub use mailrs_client::invitation::{Action, Proposal};
 
 /// The calendars of one account a file's events can go on: the ones it
 /// can write to, its own first. `account` is added to each label when
@@ -75,16 +55,6 @@ pub fn targets_of(
         .collect();
     found.sort_by_key(|target| !target.primary);
     found
-}
-
-/// Which time to propose to the organizer.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Proposal {
-    /// One of the times the card offered, worked out from the one the
-    /// organizer asked for.
-    At(EpochMillis),
-    /// Whatever the user picks from a calendar.
-    Pick,
 }
 
 /// One line of the guest list.

@@ -5,7 +5,7 @@ use std::rc::Rc;
 use mailrs_domain::FlagColor;
 
 use super::MainWindow;
-use super::press::Press;
+use mailrs_client::press::Press;
 
 impl MainWindow {
     /// Flags what the conversation reaches with `color`, or takes the flag

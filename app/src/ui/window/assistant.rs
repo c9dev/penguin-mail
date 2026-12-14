@@ -13,7 +13,6 @@ use mailrs_sync::{MailAction, Outcome, View};
 use serde_json::Value;
 
 use super::MainWindow;
-use super::aftermath::Cause;
 use crate::app::Signature;
 use crate::ui::unsubscribe;
 use crate::unsubscribe_page::PageBrowser;
@@ -23,6 +22,7 @@ use mailrs_client::assistant::run::{
 use mailrs_client::compose::{Draft, SendWhen};
 use mailrs_client::core::RunningEngine;
 use mailrs_client::permission::Occasion;
+use mailrs_client::press::aftermath::Cause;
 use mailrs_client::protection::{Held, Standard};
 use mailrs_client::settings::{Change, Settings};
 use mailrs_client::unsubscribe::{ListLine, RequestSent, Way};

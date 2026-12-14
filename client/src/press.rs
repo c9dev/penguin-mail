@@ -5,7 +5,7 @@
 //! keeps it, whether the window steps past the mail first, the question to
 //! ask before erasing, and the toast's words. It joins what used to be
 //! joined by hand in nine callers: [`decide`] for the mail buttons, the
-//! drop rule in `crate::ui::moving`, and [`aftermath::leaves`] for moving
+//! drop rule in `crate::moving`, and [`aftermath::leaves`] for moving
 //! on. [`carry_out`] then makes the plan happen through [`PressEffects`],
 //! which the main window stands behind and the tests fake. [`trash_words`]
 //! reads the same table to word the Delete button in each mailbox.
@@ -14,17 +14,22 @@ use mailrs_domain::translate::{fill, fill_plural, gettext};
 use mailrs_domain::{Account, AccountId, FlagColor, Target};
 use mailrs_sync::{History, MailAction, MovedFrom, Offers, TriageAction};
 
-use super::aftermath;
-use super::reach::Reach;
-use super::triage::{Cancel, Decision, decide};
-use crate::ui::Mailbox;
-use crate::ui::conversation::Action;
-use crate::ui::moving::move_action;
-use mailrs_client::wanted::Answer;
+pub mod action;
+pub mod aftermath;
+pub mod reach;
+pub mod triage;
+
+use mailrs_sync::Mailbox;
+
+use crate::moving::move_action;
+use crate::wanted::Answer;
+use action::Action;
+use reach::Reach;
+use triage::{Cancel, Decision, decide};
 
 /// A mail button, and the keys and menu items that stand for one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Button {
+pub enum Button {
     Archive,
     /// Delete, which moves mail to the Trash in most mailboxes.
     Trash,
@@ -37,7 +42,7 @@ pub(super) enum Button {
 
 impl Button {
     /// The button a conversation's action stands for, if it is one.
-    pub(super) fn of(action: &Action) -> Option<Button> {
+    pub fn of(action: &Action) -> Option<Button> {
         Some(match action {
             Action::Archive => Button::Archive,
             Action::Trash => Button::Trash,
@@ -65,7 +70,7 @@ impl Button {
 
 /// What the person pressed.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Press {
+pub enum Press {
     /// Archive, Delete, Junk, the flag button or the read button.
     Button(Button),
     /// Mute, or unmute when every target is muted already.
@@ -87,7 +92,7 @@ pub(super) enum Press {
 
 /// How much of the thread a press covers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Scope {
+pub enum Scope {
     /// What the view shows: the open conversation or the selected rows.
     Shown,
     /// Rows that need not be the ones on screen, as a drag carries.
@@ -105,7 +110,7 @@ pub(super) enum Scope {
 
 /// One account a press reaches, and what its server does with mail.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Reached {
+pub struct Reached {
     pub account_id: AccountId,
     /// The account's address, which the question before Delete Forever
     /// names when this account keeps its mail.
@@ -122,7 +127,7 @@ pub(super) struct Reached {
 /// The accounts `targets` belong to, each once, in the order they first
 /// appear, with what `offers` says each one's server does. `account`
 /// names each; an account the window no longer knows keeps empty names.
-pub(super) fn reached(
+pub fn reached(
     targets: &[Target],
     account: impl Fn(AccountId) -> Option<Account>,
     offers: impl Fn(AccountId) -> Offers,
@@ -151,7 +156,7 @@ pub(super) fn reached(
 
 /// A press and what it was made on.
 #[derive(Debug, Clone)]
-pub(super) struct Pressed {
+pub struct Pressed {
     pub press: Press,
     pub reach: Reach,
     pub scope: Scope,
@@ -169,7 +174,7 @@ pub(super) struct Pressed {
 
 /// The question before a step nothing brings back.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Question {
+pub struct Question {
     pub heading: String,
     pub body: String,
     pub verb: String,
@@ -177,7 +182,7 @@ pub(super) struct Question {
 
 /// What a press comes to.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) enum Step {
+pub enum Step {
     /// Nothing: no mail is reached, or the press changes none.
     Nothing,
     /// The press cannot be done, and the toast says why.
@@ -202,7 +207,7 @@ pub(super) enum Step {
 
 /// A press's targets and what it comes to.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Plan {
+pub struct Plan {
     pub targets: Vec<Target>,
     pub step: Step,
     /// The place the targets were picked from, which a move on a folder
@@ -212,13 +217,13 @@ pub(super) struct Plan {
 
 impl Plan {
     /// Whether the press does anything, which is what a drop answers.
-    pub(super) fn taken(&self) -> bool {
+    pub fn taken(&self) -> bool {
         !matches!(self.step, Step::Nothing | Step::Refuse(_))
     }
 }
 
 /// What `pressed` comes to.
-pub(super) fn plan(pressed: Pressed) -> Plan {
+pub fn plan(pressed: Pressed) -> Plan {
     let Pressed {
         press,
         reach,
@@ -355,7 +360,7 @@ fn dropped(
             to,
             Mailbox::Label { .. }
                 | Mailbox::Standard {
-                    which: crate::ui::Standard::Inbox,
+                    which: mailrs_sync::mailbox::Standard::Inbox,
                     ..
                 }
         );
@@ -372,11 +377,12 @@ fn dropped(
     }
     if matches!(
         to,
-        Mailbox::Unified(crate::ui::Standard::Sent | crate::ui::Standard::Drafts)
-            | Mailbox::Standard {
-                which: crate::ui::Standard::Sent | crate::ui::Standard::Drafts,
-                ..
-            }
+        Mailbox::Unified(
+            mailrs_sync::mailbox::Standard::Sent | mailrs_sync::mailbox::Standard::Drafts
+        ) | Mailbox::Standard {
+            which: mailrs_sync::mailbox::Standard::Sent | mailrs_sync::mailbox::Standard::Drafts,
+            ..
+        }
     ) && accounts.iter().any(|a| !a.moves)
     {
         return Step::Refuse(gettext("Mail cannot go there"));
@@ -465,7 +471,7 @@ fn erase_question(count: usize, threaded: bool, erasers: &[&str], kept: &[&str])
     let body = match kept {
         [] => body,
         _ => {
-            let accounts = mailrs_client::protection::joined(kept);
+            let accounts = crate::protection::joined(kept);
             let stays = fill_plural(
                 "Mail in {accounts} stays in the Trash, since its server cannot delete mail for good.",
                 "Mail in {accounts} stays in the Trash, since their servers cannot delete mail for good.",
@@ -486,7 +492,7 @@ fn erase_question(count: usize, threaded: bool, erasers: &[&str], kept: &[&str])
 /// do not move mail to the Trash, with the tooltip and its key. `None`
 /// where the folder's own words hold: Move to Trash, or Delete Forever in
 /// the Trash.
-pub(super) fn trash_words(mailbox: &Mailbox) -> Option<(String, String)> {
+pub fn trash_words(mailbox: &Mailbox) -> Option<(String, String)> {
     let cancel = match decide(&Action::Trash, mailbox, Default::default(), true)? {
         Decision::Cancel(cancel) => cancel,
         _ => return None,
@@ -510,7 +516,7 @@ pub(super) fn trash_words(mailbox: &Mailbox) -> Option<(String, String)> {
 
 /// How a plan changes the window. The main window is one adapter and the
 /// tests are another.
-pub(super) trait PressEffects {
+pub trait PressEffects {
     /// Checks whether matching Sent messages need consent before any mail moves.
     fn prepare_trash(&self, targets: Vec<Target>, from: MovedFrom)
     -> Answer<'_, Option<MovedFrom>>;
@@ -538,7 +544,7 @@ pub(super) trait PressEffects {
 
 /// Makes `plan` happen: the move on first, so the next row opens without
 /// waiting on Gmail, then the action.
-pub(super) async fn carry_out(plan: Plan, effects: &dyn PressEffects) {
+pub async fn carry_out(plan: Plan, effects: &dyn PressEffects) {
     let Plan {
         targets,
         step,
@@ -585,9 +591,9 @@ mod tests {
 
     use mailrs_domain::{Folder, MailSet};
 
-    use super::super::triage::Marks;
+    use super::triage::Marks;
     use super::*;
-    use crate::ui::Standard;
+    use mailrs_sync::mailbox::Standard;
 
     fn inbox() -> Mailbox {
         Mailbox::Unified(Standard::Inbox)
