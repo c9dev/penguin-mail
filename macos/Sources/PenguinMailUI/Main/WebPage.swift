@@ -1,0 +1,280 @@
+import PenguinMailFFI
+import SwiftUI
+import WebKit
+
+/// The conversation's page. It keeps the rules the core states for it:
+/// the page's own JavaScript is off, every navigation is cancelled and
+/// handed to the app, `mailrs-cid:` pictures come from the core, and remote
+/// loads stay blocked until the page says they are allowed.
+struct WebPage: NSViewRepresentable {
+    let page: PageState?
+    let patch: PatchState?
+    /// The picture the page asks for at a `mailrs-cid:` address.
+    let picture: @MainActor (String) async throws -> InlinePicture
+    /// A link to the web or a mail address, for the system to open.
+    let openLink: @MainActor (URL) -> Void
+    /// The id of an attachment the person clicked.
+    let saveAttachment: @MainActor (String) -> Void
+    /// The page could not take a patch: send it whole.
+    let needsWhole: @MainActor () -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
+    func makeNSView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        // Nothing a page touches lands on disk.
+        configuration.websiteDataStore = .nonPersistent()
+        // The app's own scripts still run: evaluateJavaScript is not the
+        // page's.
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
+        configuration.preferences.isElementFullscreenEnabled = false
+        configuration.mediaTypesRequiringUserActionForPlayback = .all
+        configuration.setURLSchemeHandler(context.coordinator.pictures, forURLScheme: Coordinator.pictureScheme)
+        let view = PageView(frame: .zero, configuration: configuration)
+        view.navigationDelegate = context.coordinator
+        // A force click would fetch a link's page to preview it, and mail
+        // never reaches the network on its own.
+        view.allowsLinkPreview = false
+        // Until the page draws, the color behind it is the window's.
+        view.setValue(false, forKey: "drawsBackground")
+        context.coordinator.view = view
+        return view
+    }
+
+    func updateNSView(_ view: WKWebView, context: Context) {
+        let coordinator = context.coordinator
+        coordinator.pictures.fetch = picture
+        coordinator.openLink = openLink
+        coordinator.saveAttachment = saveAttachment
+        coordinator.needsWhole = needsWhole
+        coordinator.show(page)
+        coordinator.apply(patch)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        static let pictureScheme = "mailrs-cid"
+
+        let pictures = PictureHandler()
+        weak var view: WKWebView?
+        var openLink: @MainActor (URL) -> Void = { _ in }
+        var saveAttachment: @MainActor (String) -> Void = { _ in }
+        var needsWhole: @MainActor () -> Void = {}
+
+        private var shown: Int?
+        private var parsed = false
+        private var waiting: PatchState?
+        private var patched = 0
+
+        /// Loads `page` once, after the rule that blocks remote loads is
+        /// compiled and in place.
+        func show(_ page: PageState?) {
+            guard page?.id != shown else { return }
+            shown = page?.id
+            parsed = false
+            waiting = nil
+            guard let page else {
+                view?.loadHTMLString("", baseURL: nil)
+                return
+            }
+            let id = page.id
+            Task { @MainActor in
+                let rules = page.blockRemote ? await RemoteBlock.rules() : nil
+                // A later page took this one's place while the rules compiled.
+                guard shown == id, let view else { return }
+                let content = view.configuration.userContentController
+                content.removeAllContentRuleLists()
+                if let rules { content.add(rules) }
+                view.loadHTMLString(page.html, baseURL: URL(string: page.baseURL))
+            }
+        }
+
+        func apply(_ patch: PatchState?) {
+            guard let patch, patch.id != patched else { return }
+            patched = patch.id
+            if parsed { run(patch) } else { waiting = patch }
+        }
+
+        /// Replaces each article by the `id` of its message, keeping the
+        /// reader's place and which disclosures they opened. A page that
+        /// cannot do it answers `whole`.
+        private func run(_ patch: PatchState) {
+            let pairs = patch.articles.map { [$0.messageId, $0.html] }
+            guard let data = try? JSONSerialization.data(withJSONObject: pairs),
+                let json = String(data: data, encoding: .utf8)
+            else { return }
+            let id = shown
+            view?.evaluateJavaScript(Self.patchScript + "(" + json + ")") { [weak self] answer, error in
+                MainActor.assumeIsolated {
+                    guard let self, self.shown == id else { return }
+                    if error != nil || (answer as? String) == "whole" { self.needsWhole() }
+                }
+            }
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            parsed = true
+            if let waiting {
+                self.waiting = nil
+                run(waiting)
+            }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            needsWhole()
+        }
+
+        /// Lets the page's own `about:blank` load and refuses everything
+        /// else, handing the address to the app.
+        func webView(
+            _ webView: WKWebView, decidePolicyFor action: WKNavigationAction
+        ) async -> WKNavigationActionPolicy {
+            let url = action.request.url
+            let inFrame = action.targetFrame != nil
+            if inFrame, url?.absoluteString == "about:blank" { return .allow }
+            if let url { follow(url) }
+            return .cancel
+        }
+
+        private func follow(_ url: URL) {
+            switch url.scheme {
+            case "http", "https", "mailto":
+                openLink(url)
+            case "mailrs":
+                // `mailrs:attachment/{message id}/{index}`; the core's own
+                // id for the file is the part after the scheme.
+                let text = url.absoluteString
+                if let id = text.stripping("mailrs:attachment/") {
+                    saveAttachment(id.removingPercentEncoding ?? id)
+                }
+            default:
+                break
+            }
+        }
+
+        static let patchScript = #"""
+        (function (patches) {
+          var holder = document.createElement('template');
+          if (typeof holder.setHTMLUnsafe !== 'function') return 'whole';
+          function keepDisclosures(before, after) {
+            var oldDetails = before.querySelectorAll('details');
+            var newDetails = after.querySelectorAll('details');
+            for (var i = 0; i < Math.min(oldDetails.length, newDetails.length); i++) {
+              newDetails[i].open = oldDetails[i].open;
+            }
+            var oldBodies = before.querySelectorAll('.body.html');
+            var newBodies = after.querySelectorAll('.body.html');
+            for (var i = 0; i < Math.min(oldBodies.length, newBodies.length); i++) {
+              if (oldBodies[i].shadowRoot && newBodies[i].shadowRoot) {
+                keepDisclosures(oldBodies[i].shadowRoot, newBodies[i].shadowRoot);
+              }
+            }
+          }
+          var anchor = null;
+          var messages = document.querySelectorAll('article.message');
+          for (var i = 0; i < messages.length; i++) {
+            if (messages[i].getBoundingClientRect().bottom > 0) { anchor = messages[i].id; break; }
+          }
+          var before = anchor ? document.getElementById(anchor).getBoundingClientRect().top : 0;
+          var missed = 0;
+          patches.forEach(function (patch) {
+            var old = document.getElementById('m-' + patch[0]);
+            holder.setHTMLUnsafe(patch[1]);
+            var fresh = holder.content.firstElementChild;
+            if (old && fresh) {
+              keepDisclosures(old, fresh);
+              old.replaceWith(fresh);
+            } else missed++;
+          });
+          if (anchor) {
+            var now = document.getElementById(anchor);
+            if (now) window.scrollBy(0, now.getBoundingClientRect().top - before);
+          }
+          return missed ? 'whole' : 'done';
+        })
+        """#
+    }
+}
+
+private extension String {
+    func stripping(_ prefix: String) -> String? {
+        hasPrefix(prefix) ? String(dropFirst(prefix.count)) : nil
+    }
+}
+
+/// The rules that block every remote load, compiled once for all pages.
+@MainActor
+private enum RemoteBlock {
+    static let source = """
+        [
+          {"trigger": {"url-filter": "^https?:"}, "action": {"type": "block"}},
+          {"trigger": {"url-filter": "^wss?:"}, "action": {"type": "block"}},
+          {"trigger": {"url-filter": "^ftp:"}, "action": {"type": "block"}}
+        ]
+        """
+    private static var compiled: WKContentRuleList?
+
+    static func rules() async -> WKContentRuleList? {
+        if let compiled { return compiled }
+        let list = try? await WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: "block-remote", encodedContentRuleList: source)
+        compiled = list
+        return list
+    }
+}
+
+/// Answers the page's requests at `mailrs-cid:` addresses from the core,
+/// and ends the ones WebKit gave up on without answering them: WebKit
+/// throws at an answer to a task it stopped.
+@MainActor
+final class PictureHandler: NSObject, WKURLSchemeHandler {
+    var fetch: @MainActor (String) async throws -> InlinePicture = { _ in throw CancellationError() }
+    private var live: Set<ObjectIdentifier> = []
+
+    func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
+        let id = ObjectIdentifier(task as AnyObject)
+        live.insert(id)
+        guard let url = task.request.url else {
+            live.remove(id)
+            return task.didFailWithError(URLError(.badURL))
+        }
+        Task { @MainActor in
+            do {
+                let picture = try await fetch(url.absoluteString)
+                guard live.remove(id) != nil else { return }
+                let response = URLResponse(
+                    url: url, mimeType: picture.mime,
+                    expectedContentLength: picture.bytes.count, textEncodingName: nil)
+                task.didReceive(response)
+                task.didReceive(picture.bytes)
+                task.didFinish()
+            } catch {
+                guard live.remove(id) != nil else { return }
+                task.didFailWithError(URLError(.fileDoesNotExist))
+            }
+        }
+    }
+
+    func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {
+        live.remove(ObjectIdentifier(task as AnyObject))
+    }
+}
+
+/// The page, trimmed of the items in WebKit's context menu that leave the
+/// app or navigate: it keeps copying what is selected, a link or a picture.
+final class PageView: WKWebView {
+    private static let kept: Set<String> = [
+        "WKMenuItemIdentifierCopy", "WKMenuItemIdentifierCopyLink", "WKMenuItemIdentifierCopyImage",
+    ]
+
+    override func willOpenMenu(_ menu: NSMenu, with event: NSEvent) {
+        for item in menu.items.reversed()
+        where !Self.kept.contains(item.identifier?.rawValue ?? "") {
+            menu.removeItem(item)
+        }
+        super.willOpenMenu(menu, with: event)
+    }
+}

@@ -10,20 +10,30 @@ import PenguinMailUI
 @_cdecl("penguin_mail_native_start")
 public func start(_ mail: UnsafeRawPointer) {
     let handed = PenguinMail(unsafeFromHandle: UInt64(UInt(bitPattern: mail)))
-    handed.registerNativeWindows(windows: HostWindows())
+    handed.registerNativeWindows(windows: HostWindows(mail: handed))
     MainActor.assumeIsolated {
         core = handed
     }
 }
 
-/// The windows the app opens through `ffi`. They open nothing yet: the
-/// window shells arrive with the main window and the composer.
+/// The windows the app opens through `ffi`. The composer's window arrives
+/// with the composer.
 final class HostWindows: NativeWindows {
-    func openMain() {}
+    private let mail: PenguinMail
+
+    init(mail: PenguinMail) {
+        self.mail = mail
+    }
+
+    func openMain() {
+        MainActor.assumeIsolated {
+            MainWindowShell.show(mail: mail) { [weak self] draft in self?.openComposer(draft: draft) }
+        }
+    }
 
     func openComposer(draft: DraftData) {}
 
     func bringForward() -> Bool {
-        false
+        MainActor.assumeIsolated { MainWindowShell.bringForward() }
     }
 }
