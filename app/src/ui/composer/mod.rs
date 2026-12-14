@@ -2463,16 +2463,7 @@ impl Composer {
     /// Deletes drafts this composer made that the writer discarded, or
     /// that the message left behind by moving to another sender.
     fn delete_drafts(&self, gone: saving::Gone) {
-        for (account_id, draft_id) in gone {
-            let Some(sync) = self.core.account(account_id) else {
-                continue;
-            };
-            self.core.spawn(async move {
-                if let Err(err) = sync.delete_draft(&draft_id).await {
-                    tracing::warn!(error = %err, "could not delete a draft this window no longer needs");
-                }
-            });
-        }
+        saving::delete(&self.core, gone);
     }
 
     /// Where this draft lives if the writer saves it. POP3 mail stays on
