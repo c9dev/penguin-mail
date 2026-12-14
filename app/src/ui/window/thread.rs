@@ -17,24 +17,25 @@ use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
 };
 use mailrs_store::calendar::CalendarScope;
+use mailrs_store::messages;
 use mailrs_store::outbox::Queued;
-use mailrs_store::{messages, threads, unsubscribes};
 use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
 
+use super::MainWindow;
 use super::pictures::Pictures;
-use super::{BODY_FETCHES, MainWindow, read_cached_body};
 use crate::ui::conversation::ConversationView;
 use mailrs_client::assistant;
 use mailrs_client::core::Core;
 use mailrs_client::invitation::strip::{self, Strip};
 use mailrs_client::invitation::{AddTo, Showing};
+use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::open_thread::run::{
     Answer, Card, Desk, Effects, Fetched, InlinePictures, Preferences, ReceiptCard, Stored,
     ThreadRun,
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
 use mailrs_client::protection::Read;
-use mailrs_client::settings::{Feature, MarkRead, ReadReceipts};
+use mailrs_client::settings::Feature;
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -49,6 +50,7 @@ impl MainWindow {
         Rc::new(Ports {
             window: Rc::downgrade(self),
             core: Rc::clone(&self.core),
+            reads: CoreThread::new(Rc::clone(&self.core)),
             view: Rc::clone(view),
             pictures: Rc::clone(&self.pictures),
         })
@@ -137,6 +139,8 @@ impl MainWindow {
 pub(super) struct Ports {
     pub(super) window: Weak<MainWindow>,
     pub(super) core: Rc<Core>,
+    /// The store and server calls the window shares with `ffi`.
+    pub(super) reads: CoreThread,
     pub(super) view: Rc<ConversationView>,
     pub(super) pictures: Rc<Pictures>,
 }
@@ -239,20 +243,7 @@ impl Desk for Ports {
         let Some(window) = self.window() else {
             return Preferences::default();
         };
-        window.settings_with(|s| Preferences {
-            mark_read_delay: match s.mark_read {
-                MarkRead::Immediately => Some(0),
-                MarkRead::AfterDelay => Some(2),
-                MarkRead::Manually => None,
-            },
-            translation_language: Some(mailrs_client::assistant::language::selected(
-                &s.ai.language,
-            )),
-            translation_revision: Some(s.ai.language_revision),
-            never_translate: s.never_translate.clone(),
-            offers_receipts: s.read_receipts == ReadReceipts::Ask,
-            show_cards: s.show_booking_cards,
-        })
+        window.settings_with(Preferences::of)
     }
 }
 
@@ -262,32 +253,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<Stored, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| {
-                    let messages = messages::thread_messages(c, account_id, &thread_id)?;
-                    let mut bodies = HashMap::new();
-                    for meta in &messages {
-                        if let Some(body) = read_cached_body(c, account_id, &meta.id)? {
-                            bodies.insert(meta.id.clone(), body);
-                        }
-                    }
-                    // The banner offers to leave the newest message's
-                    // list, so that sender is the one to look up.
-                    let sender = messages.iter().rev().find_map(|m| m.from.as_ref());
-                    let left = match sender {
-                        Some(from) => unsubscribes::left(c, account_id, &from.email)?.is_some(),
-                        None => false,
-                    };
-                    Ok(Stored {
-                        messages,
-                        bodies,
-                        left,
-                    })
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.stored(account_id, thread_id)
     }
 
     fn ensure_thread(
@@ -295,17 +261,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<(), String>> {
-        Box::pin(async move {
-            let sync = self.sync(account_id)?;
-            self.core
-                .call_for(
-                    account_id,
-                    async move { sync.open_thread(&thread_id).await },
-                )
-                .await
-                .map(|_| ())
-                .map_err(|err| err.to_string())
-        })
+        self.reads.ensure_thread(account_id, thread_id)
     }
 
     fn checked_senders(
@@ -327,12 +283,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<Vec<MessageMeta>, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| messages::thread_messages(c, account_id, &thread_id))
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.thread_messages(account_id, thread_id)
     }
 
     fn bodies(
@@ -340,74 +291,15 @@ impl Effects for Ports {
         account_id: AccountId,
         message_ids: Vec<String>,
     ) -> Answer<'_, Vec<(String, Result<MessageBody, String>)>> {
-        Box::pin(async move {
-            let Ok(sync) = self.sync(account_id) else {
-                return Vec::new();
-            };
-            // A long thread would otherwise fire one Gmail call per message
-            // at once, and 30 of them at 5 units each is most of a second's
-            // budget. An IMAP account fetches the small bodies together.
-            let asked = message_ids.clone();
-            let fetched = self
-                .core
-                .call_for(account_id, async move {
-                    Ok::<_, mailrs_sync::SyncError>(
-                        sync.bodies_with_delivery(&asked, BODY_FETCHES).await,
-                    )
-                })
-                .await;
-            match fetched {
-                Ok(bodies) => bodies
-                    .into_iter()
-                    .map(|(id, body)| (id, body.map_err(|err| err.to_string())))
-                    .collect(),
-                Err(err) => {
-                    let reason = err.to_string();
-                    message_ids
-                        .into_iter()
-                        .map(|id| (id, Err(reason.clone())))
-                        .collect()
-                }
-            }
-        })
+        self.reads.bodies(account_id, message_ids)
     }
 
-    /// Cleans on a worker thread. Forty newsletters take the GTK thread
-    /// tens of milliseconds, during which the window would not draw. A
-    /// body this fails to clean comes back as a failed copy, which the
-    /// page draws as its text, so it does not stay loading.
     fn clean(&self, html: ToClean) -> Answer<'_, HashMap<String, Cleaned>> {
-        Box::pin(async move {
-            if html.is_empty() {
-                return HashMap::new();
-            }
-            let failed = html.stand_ins();
-            self.core
-                .call(async move { tokio::task::spawn_blocking(move || html.clean()).await })
-                .await
-                .unwrap_or_else(|err| {
-                    tracing::warn!(error = %err, "could not clean the bodies away from the window");
-                    failed.failures()
-                })
-        })
+        self.reads.clean(html)
     }
 
     fn parse_loose(&self, raw: Arc<Vec<u8>>) -> Answer<'_, mailrs_client::open_thread::Parsed> {
-        Box::pin(async move {
-            let shared = Arc::clone(&raw);
-            self.core
-                .call(async move {
-                    tokio::task::spawn_blocking(move || {
-                        mailrs_client::open_thread::loose::parse(&shared)
-                    })
-                    .await
-                })
-                .await
-                .unwrap_or_else(|err| {
-                    tracing::warn!(error = %err, "could not read the message away from the window");
-                    mailrs_client::open_thread::loose::parse(&raw)
-                })
-        })
+        self.reads.parse_loose(raw)
     }
 
     fn inline_images(
@@ -605,13 +497,7 @@ impl Effects for Ports {
         account_id: AccountId,
         thread_id: String,
     ) -> Answer<'_, Result<Option<FlagColor>, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| threads::get_thread(c, account_id, &thread_id))
-                .await
-                .map(|summary| summary.and_then(|s| s.flag_color))
-                .map_err(|err| err.to_string())
-        })
+        self.reads.flag_color(account_id, thread_id)
     }
 
     fn translate(
@@ -757,13 +643,7 @@ impl Effects for Ports {
     }
 
     fn queued(&self, id: i64) -> Answer<'_, Result<Option<Queued>, String>> {
-        let outbox = self.core.outbox();
-        Box::pin(async move {
-            self.core
-                .call(async move { outbox.find(id).await })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.queued(id)
     }
 
     fn show(&self, thread: OpenThread) {

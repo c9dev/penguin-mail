@@ -13,6 +13,23 @@
 
 use mailrs_store::image_senders::ImageSender;
 
+use crate::settings::RemoteImages;
+
+/// Whether a conversation from these senders may load remote images:
+/// always, when the person said so, or else when every sender is on the
+/// list. Every sender has to be allowed, because the page carries one
+/// policy for the whole conversation: one unknown sender in a thread
+/// would otherwise load on the strength of the others.
+pub fn allowed_for(remote: RemoteImages, list: &[ImageSender], senders: &[String]) -> bool {
+    if remote == RemoteImages::Always {
+        return true;
+    }
+    !senders.is_empty()
+        && senders
+            .iter()
+            .all(|from| allowed(list, Some(from.as_str())))
+}
+
 /// Whether `from` may load remote images, given the whole list.
 pub fn allowed(list: &[ImageSender], from: Option<&str>) -> bool {
     let Some(address) = from.map(str::trim).filter(|a| !a.is_empty()) else {
@@ -121,5 +138,16 @@ mod tests {
         assert_eq!(domain_of("news@example.com."), Some("example.com"));
         assert_eq!(domain_of("nobody"), None);
         assert_eq!(domain_of("nobody@"), None);
+    }
+
+    #[test]
+    fn a_conversation_loads_only_when_every_sender_may_or_the_person_said_always() {
+        let list = [address("news@example.com")];
+        let both = ["news@example.com".to_string(), "bob@other.example".into()];
+        assert!(allowed_for(RemoteImages::Ask, &list, &both[..1]));
+        assert!(!allowed_for(RemoteImages::Ask, &list, &both));
+        assert!(!allowed_for(RemoteImages::Ask, &list, &[]));
+        assert!(allowed_for(RemoteImages::Always, &[], &both));
+        assert!(allowed_for(RemoteImages::Always, &[], &[]));
     }
 }

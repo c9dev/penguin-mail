@@ -11,7 +11,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{
-    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, MessageBody,
+    Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label,
     Provider, RemoveSetting, Role, SignInClient, Target, ThreadSummary,
 };
 use mailrs_store::services::ServiceKind;
@@ -99,10 +99,6 @@ mod trash;
 mod undo_send;
 
 pub use notice::Notice;
-
-/// Bodies fetched at once when a thread opens. Each one is a 5-unit Gmail
-/// call and an account may spend 250 units a second.
-pub(super) const BODY_FETCHES: usize = 10;
 
 /// Whether a refresh should list the mailbox again. Listing a folder or a
 /// search means a Gmail search for every account on screen, so the window
@@ -5173,17 +5169,6 @@ impl mailrs_client::unread::Shows for ShownCounts {
             window.show_counts(counted);
         }
     }
-}
-
-pub(super) fn read_cached_body(
-    c: &rusqlite::Connection,
-    account_id: AccountId,
-    message_id: &str,
-) -> mailrs_store::Result<Option<MessageBody>> {
-    // Readers cannot write, so this leaves the access time alone; the body
-    // fetch that follows records the access.
-    // Keep old cached text visible while the thread run fills delivery headers.
-    mailrs_store::bodies::peek_body(c, account_id, message_id)
 }
 
 /// Whether the newest sender in `view` who is not the user is a VIP.

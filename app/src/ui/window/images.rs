@@ -17,23 +17,14 @@ use super::MainWindow;
 use crate::ui::conversation::ConversationView;
 use mailrs_client::images;
 use mailrs_client::open_thread::OpenThread;
-use mailrs_client::settings::RemoteImages;
 use mailrs_domain::translate::{fill, gettext};
 
 impl MainWindow {
-    /// Whether a message from these senders may load remote images. Every
-    /// sender has to be allowed, because the page carries one policy for
-    /// the whole conversation: one unknown sender in a thread would
-    /// otherwise load on the strength of the others.
+    /// Whether a message from these senders may load remote images, by
+    /// the rule in `mailrs_client::images`.
     pub(super) fn images_allowed_for(&self, senders: &[String]) -> bool {
-        if self.settings_with(|s| s.remote_images == RemoteImages::Always) {
-            return true;
-        }
-        let list = self.image_senders.borrow();
-        !senders.is_empty()
-            && senders
-                .iter()
-                .all(|from| images::allowed(&list, Some(from.as_str())))
+        let remote = self.settings_with(|s| s.remote_images);
+        images::allowed_for(remote, &self.image_senders.borrow(), senders)
     }
 
     /// Reads the list in from the store. Called at startup and after every

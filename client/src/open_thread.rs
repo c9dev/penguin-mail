@@ -14,6 +14,7 @@ use crate::protection::{self, Engine, Mark};
 use crate::translation::{Body, Language, Prose};
 
 mod bookings;
+pub mod core_thread;
 mod inline;
 pub mod loose;
 mod page;
