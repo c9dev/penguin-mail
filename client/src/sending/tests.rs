@@ -274,6 +274,49 @@ fn a_send_waits_out_the_undo_delay_then_reaches_the_outbox() {
 }
 
 #[test]
+fn a_send_for_another_window_is_told_there_and_the_outbox_here() {
+    let rig = Rig::new(Duration::from_secs(5));
+    let native = Rc::new(Window::default());
+    rig.sending.send_for(
+        rig.draft("Native"),
+        SendWhen::Now,
+        Signature::AsWritten,
+        Rc::clone(&native) as Rc<dyn SendNotices>,
+    );
+    rig.idle();
+    let [held] = native.offered()[..] else {
+        panic!("Undo offered in the sending window: {:?}", native.told());
+    };
+    assert!(rig.sending.undo(held));
+    assert!(
+        native
+            .told()
+            .contains(&Told::Reopened("Native".into(), None)),
+        "the sending window reopens it"
+    );
+    rig.sending.send_for(
+        rig.draft("Native"),
+        SendWhen::Now,
+        Signature::AsWritten,
+        Rc::clone(&native) as Rc<dyn SendNotices>,
+    );
+    rig.idle();
+    rig.clock.advance(Duration::from_secs(5));
+    rig.until("the sending window hears it went", |_| {
+        native.sent() == [Went::Now]
+    });
+    assert!(
+        !native.told().contains(&Told::OutboxChanged),
+        "the outbox lists are the app's"
+    );
+    assert_eq!(
+        rig.window.told(),
+        [Told::OutboxChanged],
+        "the app's window hears only that its outbox lists changed"
+    );
+}
+
+#[test]
 fn undo_inside_the_delay_sends_nothing() {
     let rig = Rig::new(Duration::from_secs(5));
     rig.sending

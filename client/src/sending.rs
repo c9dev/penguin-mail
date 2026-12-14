@@ -10,7 +10,9 @@
 //! A frontend plugs in three things. A [`Clock`] runs the delay and the
 //! work, on the GTK main loop or the frontend's own. [`SendSettings`]
 //! reads what the person chose. [`SendNotices`] is the window: Undo, the
-//! toasts, and the composer a message that could not go comes back in.
+//! toasts, and the composer a message that could not go comes back in. A
+//! send may name a window of its own ([`Sending::send_for`]), so two
+//! frontends share one outbox loop and one Undo Send.
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
@@ -113,12 +115,21 @@ pub struct Sending {
     clock: Rc<dyn Clock>,
     settings: Rc<dyn SendSettings>,
     notices: Rc<dyn SendNotices>,
-    /// Messages inside their Undo delay. Undo and the timer share each
-    /// one, and whichever runs first takes it. Cloning it for Undo cost a
-    /// copy of every attachment on every send.
-    held: RefCell<BTreeMap<HeldId, (Draft, Option<Built>)>>,
+    /// Messages inside their Undo delay, each with the window that hears
+    /// what becomes of it. Undo and the timer share each one, and
+    /// whichever runs first takes it. Cloning it for Undo cost a copy of
+    /// every attachment on every send.
+    held: RefCell<BTreeMap<HeldId, Held>>,
     next_held: Cell<u64>,
     scheduler_running: Cell<bool>,
+}
+
+/// A message inside its Undo delay: what it is, what the composer built
+/// of it, and who hears what becomes of it.
+struct Held {
+    draft: Draft,
+    built: Option<Built>,
+    notices: Rc<dyn SendNotices>,
 }
 
 /// What a send says when the account it names is not syncing.
@@ -152,33 +163,66 @@ impl Sending {
 
     /// Sends `draft`: now, after the Undo delay, or at a scheduled time.
     pub fn send(self: &Rc<Self>, draft: Draft, when: SendWhen, signature: Signature) {
+        self.send_for(draft, when, signature, Rc::clone(&self.notices));
+    }
+
+    /// [`Sending::send`] for a window other than the one these notices
+    /// speak through, such as a native composer beside the GTK app's:
+    /// `window` offers its Undo, says it went or why it did not, and
+    /// reopens it. The outbox lists stay the app's to tell.
+    pub fn send_for(
+        self: &Rc<Self>,
+        draft: Draft,
+        when: SendWhen,
+        signature: Signature,
+        window: Rc<dyn SendNotices>,
+    ) {
         let draft = match signature {
             Signature::Add => self.settings.signed(draft),
             Signature::AsWritten => draft,
         };
-        self.dispatch(draft, None, when);
+        self.dispatch(draft, None, when, window);
     }
 
     /// Sends a message a composer finished and built, as it was written.
     pub fn send_built(self: &Rc<Self>, draft: Draft, built: Built, when: SendWhen) {
-        self.dispatch(draft, Some(built), when);
+        self.dispatch(draft, Some(built), when, Rc::clone(&self.notices));
     }
 
-    fn dispatch(self: &Rc<Self>, draft: Draft, built: Option<Built>, when: SendWhen) {
+    fn dispatch(
+        self: &Rc<Self>,
+        draft: Draft,
+        built: Option<Built>,
+        when: SendWhen,
+        notices: Rc<dyn SendNotices>,
+    ) {
         let delay = match when {
-            SendWhen::At(at) => return self.schedule(draft, built, at),
+            SendWhen::At(at) => return self.schedule(draft, built, at, notices),
             SendWhen::Now => self.settings.undo_delay(),
         };
         if delay.is_zero() {
-            return self.send_now(draft, built);
+            return self.send_now(draft, built, notices);
         }
         let held = HeldId(self.next_held.get());
         self.next_held.set(held.0 + 1);
-        self.held.borrow_mut().insert(held, (draft, built));
-        if !self.notices.undo_offered(held, delay) {
+        let offering = Rc::clone(&notices);
+        self.held.borrow_mut().insert(
+            held,
+            Held {
+                draft,
+                built,
+                notices,
+            },
+        );
+        if !offering.undo_offered(held, delay) {
             let taken = self.held.borrow_mut().remove(&held);
-            if let Some((draft, built)) = taken {
-                self.send_now(draft, built);
+            if let Some(Held {
+                draft,
+                built,
+                notices,
+            }) = taken
+            {
+                self.send_now(draft, built, notices);
             }
             return;
         }
@@ -189,22 +233,28 @@ impl Sending {
             async move {
                 wait.await;
                 let taken = this.held.borrow_mut().remove(&held);
-                if let Some((draft, built)) = taken {
-                    this.send_now(draft, built);
+                if let Some(Held {
+                    draft,
+                    built,
+                    notices,
+                }) = taken
+                {
+                    this.send_now(draft, built, notices);
                 }
             }
             .boxed_local(),
         );
     }
 
-    /// Calls back a message inside its Undo delay and opens it again.
-    /// False when it is no longer held: it went, or Undo ran already.
+    /// Calls back a message inside its Undo delay and opens it again, in
+    /// the window that sent it. False when it is no longer held: it went,
+    /// or Undo ran already.
     pub fn undo(&self, held: HeldId) -> bool {
         let taken = self.held.borrow_mut().remove(&held);
-        let Some((draft, _)) = taken else {
+        let Some(Held { draft, notices, .. }) = taken else {
             return false;
         };
-        self.notices.reopen(draft, None);
+        notices.reopen(draft, None);
         true
     }
 
@@ -217,8 +267,13 @@ impl Sending {
         let held = std::mem::take(&mut *self.held.borrow_mut());
         let this = Rc::clone(self);
         async move {
-            for (draft, built) in held.into_values() {
-                Rc::clone(&this).deliver(draft, built).await;
+            for Held {
+                draft,
+                built,
+                notices,
+            } in held.into_values()
+            {
+                Rc::clone(&this).deliver(draft, built, notices).await;
             }
         }
         .boxed_local()
@@ -372,20 +427,26 @@ impl Sending {
 
     /// Sends at once, or puts the message in the outbox when it cannot go,
     /// and says so in the window.
-    fn send_now(self: &Rc<Self>, draft: Draft, built: Option<Built>) {
+    fn send_now(self: &Rc<Self>, draft: Draft, built: Option<Built>, notices: Rc<dyn SendNotices>) {
         if self.core.account(draft.account_id).is_none() {
-            return self.notices.reopen(draft, Some(&not_connected()));
+            return notices.reopen(draft, Some(&not_connected()));
         }
         let this = Rc::clone(self);
-        self.clock.spawn(this.deliver(draft, built).boxed_local());
+        self.clock
+            .spawn(this.deliver(draft, built, notices).boxed_local());
     }
 
     /// Builds the message and hands it to the outbox, which sends it or
     /// keeps it for another try.
-    async fn deliver(self: Rc<Self>, draft: Draft, built: Option<Built>) {
+    async fn deliver(
+        self: Rc<Self>,
+        draft: Draft,
+        built: Option<Built>,
+        notices: Rc<dyn SendNotices>,
+    ) {
         let raw = match self.raw_for(&draft, built).await {
             Ok(raw) => raw,
-            Err(problem) => return self.notices.reopen(draft, Some(&problem)),
+            Err(problem) => return notices.reopen(draft, Some(&problem)),
         };
         let (outbox, kept, at) = (self.core.outbox(), draft.clone(), now_millis());
         // Writing the draft down encodes its files, so it happens on a
@@ -394,7 +455,7 @@ impl Sending {
             Ok(item) => item,
             Err(problem) => {
                 let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-                return self.notices.reopen(draft, Some(&said));
+                return notices.reopen(draft, Some(&said));
             }
         };
         let posted = self.core.call(async move { outbox.post(item).await }).await;
@@ -402,7 +463,7 @@ impl Sending {
             Ok(Posted::Sent(_)) => {
                 self.core.poke(draft.account_id);
                 self.notices.outbox_changed();
-                return self.notices.sent(Sent {
+                return notices.sent(Sent {
                     went: Went::Now,
                     said: gettext("Message sent"),
                     account_id: draft.account_id,
@@ -411,7 +472,7 @@ impl Sending {
             }
             Ok(Posted::Waiting(_)) => {
                 self.notices.outbox_changed();
-                return self.notices.toast(&gettext(
+                return notices.toast(&gettext(
                     "Waiting in the Outbox. It goes out as soon as it can.",
                 ));
             }
@@ -419,13 +480,19 @@ impl Sending {
             Err(err) => err.to_string(),
         };
         let said = fill(&gettext("Not sent: {reason}"), &[("reason", &problem)]);
-        self.notices.reopen(draft, Some(&said));
+        notices.reopen(draft, Some(&said));
     }
 
     /// Saves `draft` to Gmail and records when to send it.
-    fn schedule(self: &Rc<Self>, draft: Draft, built: Option<Built>, at: i64) {
+    fn schedule(
+        self: &Rc<Self>,
+        draft: Draft,
+        built: Option<Built>,
+        at: i64,
+        notices: Rc<dyn SendNotices>,
+    ) {
         if self.core.account(draft.account_id).is_none() {
-            return self.notices.reopen(draft, Some(&not_connected()));
+            return notices.reopen(draft, Some(&not_connected()));
         }
         let this = Rc::clone(self);
         let work = async move {
@@ -433,7 +500,7 @@ impl Sending {
             // since the person is here to answer the pinentry now.
             let raw = match this.raw_for(&draft, built).await {
                 Ok(raw) => raw,
-                Err(problem) => return this.notices.reopen(draft, Some(&problem)),
+                Err(problem) => return notices.reopen(draft, Some(&problem)),
             };
             let (outbox, kept) = (this.core.outbox(), draft.clone());
             let posted = match off_thread(move || queued(&kept, raw, at)).await {
@@ -449,7 +516,7 @@ impl Sending {
                 Ok(_) => {
                     this.core.poke(draft.account_id);
                     this.notices.outbox_changed();
-                    return this.notices.toast(&fill(
+                    return notices.toast(&fill(
                         &gettext("Will send {when}"),
                         &[("when", &future_date(at, chrono::Local::now()))],
                     ));
@@ -457,7 +524,7 @@ impl Sending {
                 Err(err) => err.to_string(),
             };
             let said = fill(&gettext("Not scheduled: {reason}"), &[("reason", &problem)]);
-            this.notices.reopen(draft, Some(&said));
+            notices.reopen(draft, Some(&said));
         };
         self.clock.spawn(work.boxed_local());
     }
