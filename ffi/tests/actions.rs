@@ -16,13 +16,14 @@ use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage::Marks;
 use mailrs_client::press::{self, Button, Press, Pressed, Scope, Step, words};
 use mailrs_client::settings::Settings;
-use mailrs_domain::Target;
 use mailrs_domain::mailbox::keyword;
+use mailrs_domain::{FlagColor, Folder, Target};
 use mailrs_ffi::{
-    ActOutcome, FfiError, MailCommand, MailboxKey, StandardBox, ThreadKey, ThreadRow,
+    ActOutcome, ArticlePatch, AttachmentRow, FfiError, FolderKind, ImageOffer, MailCommand,
+    MailboxKey, StandardBox, ThemeKind, ThreadHandle, ThreadKey, ThreadRow, ThreadSink,
 };
 use mailrs_sync::mailbox::Standard;
-use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, TriageAction};
+use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome, TriageAction, Undone};
 
 fn unified(standard: StandardBox) -> MailboxKey {
     MailboxKey::Unified { standard }
@@ -44,11 +45,21 @@ fn expected(
     rows: Vec<ThreadRow>,
     mailbox: Mailbox,
 ) -> Expected {
+    planned(running, button, rows, mailbox).0
+}
+
+/// [`expected`], with the action and targets the plan names.
+fn planned(
+    running: &mut Running,
+    button: Button,
+    rows: Vec<ThreadRow>,
+    mailbox: Mailbox,
+) -> (Expected, MailAction, Vec<Target>) {
     let mail = Arc::clone(&running.mail);
     running
         .wait(
             30,
-            mail.on_owner(move |core: Rc<Core>| -> LocalBoxFuture<'static, Expected> {
+            mail.on_owner(move |core: Rc<Core>| -> LocalBoxFuture<'static, (Expected, MailAction, Vec<Target>)> {
                 Box::pin(async move {
                     let settings = Settings::load(&Settings::path_for(core.demo_folder()));
                     let accounts = core
@@ -90,6 +101,7 @@ fn expected(
                         lands: false,
                     });
                     let count = plan.targets.len();
+                    let targets = plan.targets.clone();
                     let Step::Act {
                         action,
                         history,
@@ -106,11 +118,12 @@ fn expected(
                         }
                         History::Skip => said,
                     };
-                    Expected {
+                    let want = Expected {
                         toast,
                         move_on,
                         undo: history == History::Record,
-                    }
+                    };
+                    (want, action, targets)
                 })
             }),
         )
@@ -159,7 +172,7 @@ fn archive_from_the_inbox_says_archived_and_undo_brings_it_back() {
         let mut shown = opened(&mut running, unified(StandardBox::Inbox));
         let row = shown.rows[0].clone();
         let archived = key(&row);
-        let want = expected(
+        let (want, action, targets) = planned(
             &mut running,
             Button::Archive,
             vec![row],
@@ -178,7 +191,16 @@ fn archive_from_the_inbox_says_archived_and_undo_brings_it_back() {
         });
         let token = outcome.undo.unwrap();
         let said = undo(&mut running, token).expect("the archive is undone");
-        assert!(!said.is_empty(), "{mode:?}");
+        // The engine words the action as it describes it to Undo.
+        let undone = Undone {
+            words: action.describe(),
+            action,
+            outcome: Outcome {
+                done: targets,
+                ..Outcome::default()
+            },
+        };
+        assert_eq!(said, words::undone(Some(&undone)), "{mode:?}");
         shown.until(&mut running, "the row to come back", |s| {
             s.rows.iter().any(|row| key(row) == archived)
         });
@@ -374,5 +396,121 @@ fn a_key_naming_one_message_acts_on_that_message_alone() {
             [one],
             "{mode:?}: the thread's other messages stay read"
         );
+    }
+}
+
+/// The first account's All Mail, which its server lists, so rows leave
+/// and come back through the action's aftermath rather than the store's
+/// change events.
+fn all_mail() -> MailboxKey {
+    MailboxKey::Folder {
+        account: Some(1),
+        folder: FolderKind::AllMail,
+    }
+}
+
+#[test]
+fn trash_from_a_server_folder_drops_the_row_and_undo_brings_it_back() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = opened(&mut running, all_mail());
+        let row = shown.rows[0].clone();
+        let trashed = key(&row);
+        let want = expected(
+            &mut running,
+            Button::Trash,
+            vec![row],
+            Mailbox::Folder {
+                account_id: Some(1),
+                folder: Folder::AllMail,
+            },
+        );
+        assert!(want.move_on && want.undo, "{mode:?}: {want:?}");
+        let outcome = act(
+            &mut running,
+            MailCommand::Trash,
+            vec![trashed.clone()],
+            all_mail(),
+        );
+        assert_eq!(got(&outcome), want, "{mode:?}");
+        shown.until(&mut running, "the trashed row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == trashed)
+        });
+        undo(&mut running, outcome.undo.unwrap()).expect("the trash is undone");
+        shown.until(&mut running, "the row to come back", |s| {
+            s.rows.iter().any(|row| key(row) == trashed)
+        });
+    }
+}
+
+/// A conversation sink that shows nothing; the tests read the thread
+/// through the handle.
+struct Unseen;
+
+impl ThreadSink for Unseen {
+    fn whole(&self, _html: String, _base_url: String) {}
+    fn patch(&self, _articles: Vec<ArticlePatch>) {}
+    fn attachments(&self, _items: Vec<AttachmentRow>) {}
+    fn offer_images(&self, _offer: Option<ImageOffer>) {}
+    fn toast(&self, _text: String) {}
+    fn cleared(&self) {}
+}
+
+/// Waits until the open conversation's flag colour is `want`.
+fn flag_becomes(
+    running: &mut Running,
+    thread: &Arc<ThreadHandle>,
+    want: Option<FlagColor>,
+    what: &str,
+) {
+    let since = std::time::Instant::now();
+    loop {
+        let handle = Arc::clone(thread);
+        let answer = running.call(async move { handle.shown_flag().await });
+        let shown = running
+            .wait(30, async move { answer.recv().await.unwrap() })
+            .unwrap();
+        if shown == Some(want) {
+            return;
+        }
+        assert!(since.elapsed().as_secs() < 30, "{what}: {shown:?}");
+    }
+}
+
+#[test]
+fn the_open_conversation_shows_its_flag_after_a_flag_and_its_undo() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let shown = opened(&mut running, unified(StandardBox::Inbox));
+        let row = shown
+            .rows
+            .iter()
+            .find(|row| !row.flagged)
+            .cloned()
+            .expect("an unflagged row");
+        let thread = Arc::clone(&running.mail).open_thread(Arc::new(Unseen), ThemeKind::Light);
+        thread.show(key(&row));
+        flag_becomes(&mut running, &thread, None, "the thread opens");
+        let mail = Arc::clone(&running.mail);
+        let color = running
+            .wait(
+                30,
+                mail.on_owner(|core: Rc<Core>| -> LocalBoxFuture<'static, FlagColor> {
+                    let path = Settings::path_for(core.demo_folder());
+                    Box::pin(async move { Settings::load(&path).flag_color })
+                }),
+            )
+            .unwrap();
+        let outcome = act(
+            &mut running,
+            MailCommand::ToggleFlag,
+            vec![key(&row)],
+            unified(StandardBox::Inbox),
+        );
+        flag_becomes(&mut running, &thread, Some(color), "the flag shows");
+        undo(&mut running, outcome.undo.unwrap()).expect("the flag is undone");
+        flag_becomes(&mut running, &thread, None, "the flag goes");
     }
 }

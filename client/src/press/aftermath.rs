@@ -127,6 +127,13 @@ impl Aftermath {
     }
 }
 
+/// Whether the list an action's rows left at once lists again once it
+/// ends: `left` says they left, and the action changed fewer than the
+/// `asked` targets, so the rest belong back where they were.
+pub fn some_stayed(left: bool, asked: usize, outcome: &Outcome) -> bool {
+    left && outcome.done.len() < asked
+}
+
 /// Whether `mailbox`, which lists through a server search, has to search
 /// again after `action`. Pruning takes rows out of a folder but cannot add
 /// the mail an action moved into it, and a smart mailbox or a search has

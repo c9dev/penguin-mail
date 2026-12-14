@@ -6,7 +6,9 @@
 //! mail, and [`press::carry_out`] runs it through [`Acting`], `ffi`'s
 //! stand-in for the window. Swift shows what the answer says and chooses
 //! none of it. The rows an action takes out of an open list leave through
-//! the engine's own change events, as every other change does.
+//! the engine's own change events where the store lists the mailbox;
+//! a mailbox the servers list, such as All Mail, follows the action's
+//! [`Aftermath`] as the GTK window's list does.
 //!
 //! The answer comes before the server's, as the GTK window's toast does,
 //! with a token for its Undo. Undo of an action still running waits for
@@ -19,6 +21,7 @@ use std::sync::Arc;
 
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
+use mailrs_client::press::aftermath::{Aftermath, Cause, leaves, some_stayed};
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage::Cancel;
 use mailrs_client::press::undo::{Run, Undo};
@@ -28,7 +31,8 @@ use mailrs_client::press::{
 use mailrs_client::wanted::Answer;
 use mailrs_domain::mailbox::keyword;
 use mailrs_domain::{Target, ThreadSummary};
-use mailrs_sync::{History, MailAction, MovedFrom};
+use mailrs_sync::mailbox::Standard;
+use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome};
 
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
@@ -99,11 +103,14 @@ impl PenguinMail {
 
     /// Reverses the action `token` names, once it has ended, and answers
     /// what to tell the person: what it took back, or why it could not.
-    /// Fails for a token that names no action, or one undone already.
+    /// Fails for a token that names no action, or one undone already. An
+    /// action the engine no longer keeps for Undo answers words that say
+    /// so.
     pub async fn undo(&self, token: u64) -> Result<String, FfiError> {
+        let listener = Arc::clone(&self.listener);
         self.run(
             move |owned| -> LocalBoxFuture<'static, Result<String, FfiError>> {
-                Box::pin(undo(owned, token))
+                Box::pin(undo(owned, listener, token))
             },
         )
         .await?
@@ -122,7 +129,8 @@ async fn act(
         .await
         .map_err(FfiError::failed)?;
     let rows = stored(&owned.core, threads).await?;
-    let reach = Reach::new(&rows, None, from.mailbox(&read.mail));
+    let mailbox = from.mailbox(&read.mail);
+    let reach = Reach::new(&rows, None, mailbox.clone());
     let reached = press::reached(
         &reach.targets,
         |id| {
@@ -155,6 +163,7 @@ async fn act(
     let acting = Acting {
         owned,
         listener,
+        mailbox,
         threaded: settings.threading,
         outcome: RefCell::default(),
     };
@@ -213,6 +222,8 @@ async fn stored(core: &Core, threads: Vec<ThreadKey>) -> Result<Vec<ThreadSummar
 struct Acting {
     owned: Rc<Owned>,
     listener: Arc<dyn EngineListener>,
+    /// The mailbox the mail was picked from.
+    mailbox: Mailbox,
     threaded: bool,
     outcome: RefCell<ActOutcome>,
 }
@@ -260,8 +271,19 @@ impl PressEffects for Acting {
             History::Skip => None,
         };
         let (owned, listener) = (Rc::clone(&self.owned), Arc::clone(&self.listener));
+        let mailbox = self.mailbox.clone();
+        let left = leaves(&action, &mailbox);
         self.owned.tasks.spawner().spawn(Box::pin(async move {
-            let outcome = owned.core.act(targets, action, history, from).await;
+            let outcome = owned.core.act(targets, action.clone(), history, from).await;
+            after_mail(&owned, &listener, Cause::Did(&action, history), &outcome);
+            // Swift may have stepped past rows the action did not change.
+            if some_stayed(left, count, &outcome) {
+                for list in owned.open_lists() {
+                    if list.mailbox() == mailbox {
+                        list.everything();
+                    }
+                }
+            }
             if let Some((token, ending)) = kept {
                 owned.undos.ended(token, &outcome);
                 // Wakes an Undo waiting for the action to end.
@@ -286,7 +308,11 @@ impl PressEffects for Acting {
     }
 }
 
-async fn undo(owned: Rc<Owned>, token: u64) -> Result<String, FfiError> {
+async fn undo(
+    owned: Rc<Owned>,
+    listener: Arc<dyn EngineListener>,
+    token: u64,
+) -> Result<String, FfiError> {
     let Some(Kept { run, ended }) = owned.undos.find(token) else {
         return Err(FfiError::Failed {
             reason: format!("no action to undo under token {token}"),
@@ -305,11 +331,33 @@ async fn undo(owned: Rc<Owned>, token: u64) -> Result<String, FfiError> {
         }
     };
     owned.undos.forget(token);
-    match owned.core.undo_this(recorded).await {
-        Some(undone) => Ok(words::undone(Some(&undone))),
-        None => Err(FfiError::Failed {
-            reason: format!("the action under token {token} has left the undo stack"),
-        }),
+    // An action the engine's undo stack no longer holds says so in the
+    // window's words.
+    let undone = owned.core.undo_this(recorded).await;
+    if let Some(undone) = &undone {
+        after_mail(&owned, &listener, Cause::Undid, &undone.outcome);
+    }
+    Ok(words::undone(undone.as_ref()))
+}
+
+/// Brings every open list and conversation in line after `cause`, as the
+/// GTK window's `after_mail` does: what the store's change events leave
+/// stale, by [`Aftermath`].
+fn after_mail(owned: &Owned, listener: &Arc<dyn EngineListener>, cause: Cause, outcome: &Outcome) {
+    let mut counts = false;
+    for list in owned.open_lists() {
+        counts |= list
+            .after_mail(cause, outcome)
+            .is_some_and(|after| after.counts);
+    }
+    if counts {
+        listener.changed(EngineEvent::CountsStale);
+    }
+    // The flag a conversation shows depends on the action, not on the
+    // mailbox it was listed in.
+    let flag = Aftermath::of(cause, &Mailbox::Unified(Standard::Inbox), outcome).flag;
+    for thread in owned.open_threads() {
+        thread.flag_after(flag, &outcome.done);
     }
 }
 

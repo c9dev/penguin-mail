@@ -24,10 +24,11 @@ use mailrs_client::listing::core_lists::CoreLists;
 use mailrs_client::listing::feed::{Named, Refresh};
 use mailrs_client::listing::on_screen::{Redraw, Revealed};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
+use mailrs_client::press::aftermath::{Aftermath, Cause};
 use mailrs_client::sending::Clock;
 use mailrs_domain::translate::{gettext, with_reason};
 use mailrs_domain::{Account, AccountId, Category, ChangeEvent, Label, Target, ThreadSummary};
-use mailrs_sync::{Listing, Loaded, Mailbox, Scope, View};
+use mailrs_sync::{Listing, Loaded, Mailbox, Outcome, Scope, View};
 
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
@@ -331,6 +332,48 @@ impl OpenList {
             | ChangeEvent::WriteFailed { .. }
             | ChangeEvent::WaitingOnGmail { .. }
             | ChangeEvent::ArchiveMade { .. } => {}
+        }
+    }
+
+    /// Brings the list in line after `cause`, as the GTK window's
+    /// `after_mail` does for its own: what [`Aftermath`] says the store's
+    /// change events leave stale. Answers it, for what the owner does
+    /// once for every list; None while nothing is listed yet.
+    pub(crate) fn after_mail(
+        self: &Rc<Self>,
+        cause: Cause,
+        outcome: &Outcome,
+    ) -> Option<Aftermath> {
+        if self.waiting.borrow().is_some() {
+            return None;
+        }
+        let after = Aftermath::of(cause, &self.run.mailbox(), outcome);
+        let done = &outcome.done;
+        if after.drop_rows {
+            ListPane(Rc::clone(&self.shared)).drop_rows(done);
+        }
+        if after.prune {
+            self.run.prune(done.to_vec());
+        }
+        if after.relist_remote {
+            self.shared.core.forget_remote();
+            self.run.reload_remote();
+        }
+        if after.refresh {
+            self.run.everything();
+        }
+        Some(after)
+    }
+
+    /// The mailbox on screen.
+    pub(crate) fn mailbox(&self) -> Mailbox {
+        self.run.mailbox()
+    }
+
+    /// Lists the mailbox on screen again.
+    pub(crate) fn everything(self: &Rc<Self>) {
+        if self.waiting.borrow().is_none() {
+            self.run.everything();
         }
     }
 

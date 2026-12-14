@@ -42,7 +42,7 @@ use mailrs_client::listing::on_screen::{self, OnScreen, Redraw, Reveal};
 use mailrs_client::offered::Filing;
 use mailrs_client::open_thread::OpenThread;
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_client::press::aftermath::{Cause, covers, leaves};
+use mailrs_client::press::aftermath::{Cause, covers, leaves, some_stayed};
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage;
 use mailrs_client::press::{self, Press, PressEffects, Pressed, Question};
@@ -2387,7 +2387,7 @@ impl MainWindow {
                 this.ran(run, &outcome);
             }
             // What the action did not change lists again where it was.
-            if leaving.is_some() && outcome.done.len() < asked {
+            if some_stayed(leaving.is_some(), asked, &outcome) {
                 this.listing.everything();
             }
             if let Some(error) = outcome.first_error() {

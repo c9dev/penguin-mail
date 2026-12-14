@@ -23,6 +23,7 @@ use futures::channel::oneshot;
 use mailrs_client::inline::{Address, Served};
 use mailrs_client::open_thread::run::{Fetched, InlinePictures, ThreadRun};
 use mailrs_client::open_thread::{Cleaned, ImagesAsked, OpenThread, Page, Unsent};
+use mailrs_client::press::aftermath::Flag;
 use mailrs_client::render::{self, Theme};
 use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_domain::{ChangeEvent, FlagColor, MessageMeta, Target, ThreadSummary};
@@ -298,6 +299,21 @@ impl ThreadHandle {
     }
 }
 
+#[cfg(feature = "fake")]
+impl ThreadHandle {
+    /// The flag colour of the thread on screen, or None with nothing on
+    /// screen, for this crate's tests. The page draws no flag.
+    pub async fn shown_flag(&self) -> Result<Option<Option<FlagColor>>, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move { open.and_then(|open| open.view.read(|o| o.flag_color)) })
+        })
+        .await
+    }
+}
+
 impl ThreadHandle {
     fn on_thread(&self, job: impl FnOnce(&Rc<OpenConversation>) + Send + 'static) {
         let Some(mail) = self.mail.upgrade() else {
@@ -382,6 +398,25 @@ impl OpenConversation {
             .read(|open| open.account_id == *account_id && thread_ids.contains(&open.thread_id));
         if named == Some(true) {
             self.refresh();
+        }
+    }
+
+    /// Shows the flag a mail action left on the thread, as the GTK
+    /// window does for each conversation after one. The store's change
+    /// events do not carry the colour.
+    pub(crate) fn flag_after(&self, flag: Flag, done: &[Target]) {
+        match flag {
+            Flag::Keep => {}
+            Flag::Paint(color) => {
+                if self.view.read(|open| open.among(done)) == Some(true) {
+                    self.view.set_flag_color(color);
+                }
+            }
+            Flag::Reread => {
+                let run = self.run();
+                self.ports
+                    .spawn(Box::pin(async move { run.refresh_flag_color().await }));
+            }
         }
     }
 

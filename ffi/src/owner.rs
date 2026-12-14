@@ -127,11 +127,11 @@ impl Owned {
     }
 
     /// A copy, so a list may open or close another while it is told.
-    fn open_lists(&self) -> Vec<Rc<OpenList>> {
+    pub(crate) fn open_lists(&self) -> Vec<Rc<OpenList>> {
         self.lists.borrow().values().cloned().collect()
     }
 
-    fn open_threads(&self) -> Vec<Rc<OpenConversation>> {
+    pub(crate) fn open_threads(&self) -> Vec<Rc<OpenConversation>> {
         self.threads.borrow().values().cloned().collect()
     }
 }
