@@ -157,8 +157,9 @@ impl PenguinMail {
 
     /// Runs `job` on the owner and brings its answer back to whichever
     /// thread awaits. Every exported call goes through here. The answer
-    /// is Closed when the owner had closed, or went before `job` answered:
-    /// the job is dropped then, and with it the sender of its answer.
+    /// is Closed when the handle closes before `job` answers, whether the
+    /// job runs, waits in the owner's queue or never runs, and when the
+    /// owner drops the job unanswered.
     async fn run<T: Send + 'static>(
         &self,
         job: impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, T> + Send + 'static,
@@ -177,7 +178,14 @@ impl PenguinMail {
             })
         });
         self.owner.send(command)?;
-        answered.await.map_err(|_| FfiError::Closed)
+        // The caller races `gone` too, not only the job: a host may keep a
+        // command it never runs nor drops, as GLib keeps what `invoke`
+        // queued after its loop quit, and `close` must end this call then.
+        let gone = self.gone.clone();
+        match select(answered, std::pin::pin!(gone.recv())).await {
+            Either::Left((Ok(value), _)) => Ok(value),
+            Either::Left((Err(_), _)) | Either::Right(_) => Err(FfiError::Closed),
+        }
     }
 }
 

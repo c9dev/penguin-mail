@@ -11,7 +11,9 @@ use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 
 /// Hears every engine event. Swift implements it; it is called on the
-/// owner's thread, so an implementation hops to its own actor.
+/// owner's thread, so an implementation hops to its own actor. `changed`
+/// must not block on a thread that is closing the handle, and a listener
+/// that holds a strong `PenguinMail` makes a cycle only `close` breaks.
 #[uniffi::export(with_foreign)]
 pub trait EngineListener: Send + Sync {
     fn changed(&self, event: EngineEvent);

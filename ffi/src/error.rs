@@ -5,8 +5,12 @@ use std::fmt;
 /// Why a call gave no answer.
 #[derive(Debug, PartialEq, Eq, uniffi::Error)]
 pub enum FfiError {
-    /// The owner of the core has gone, or went while the call waited:
-    /// `close` ran, the handle was dropped, or the main loop ended.
+    /// The handle was closed, before the call or while it waited: `close`
+    /// ran or the last handle was dropped. That ends every call, whether
+    /// or not the owner ever ran its work. A call also ends this way when
+    /// the owner drops its work unrun, as an executor that goes does; a
+    /// main loop that stops without dropping it ends the call only at
+    /// `close`.
     Closed,
     /// The core answered with an error, in words for a log.
     Failed { reason: String },
