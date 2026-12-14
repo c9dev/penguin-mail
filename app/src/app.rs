@@ -198,6 +198,10 @@ pub struct App {
     /// Every engine event and every change to the accounts goes on to it.
     #[cfg(all(target_os = "macos", feature = "native-mac"))]
     native: std::cell::OnceCell<Arc<mailrs_ffi::PenguinMail>>,
+    /// The native windows take the place of GTK's main window and
+    /// composer: the setting was on at start and Swift registered them.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    native_in_use: Cell<bool>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -289,6 +293,8 @@ impl App {
             mcp_requests,
             #[cfg(all(target_os = "macos", feature = "native-mac"))]
             native: std::cell::OnceCell::new(),
+            #[cfg(all(target_os = "macos", feature = "native-mac"))]
+            native_in_use: Cell::new(false),
             _hold: gio_app.hold(),
         });
         mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
@@ -464,6 +470,16 @@ impl App {
         if self.skip_first_window.replace(false) {
             return;
         }
+        self.show_main();
+    }
+
+    /// Shows the main window the person works in: the native one while it
+    /// stands in for GTK's, else [`App::show_window`]'s.
+    pub fn show_main(self: &Rc<Self>) {
+        #[cfg(all(target_os = "macos", feature = "native-mac"))]
+        if crate::native::route::open_main(self) {
+            return;
+        }
         self.show_window();
     }
 
@@ -482,10 +498,25 @@ impl App {
         }
     }
 
-    /// Keeps the bridge the native windows reach the core through.
+    /// Keeps the bridge the native windows reach the core through, and
+    /// whether its windows stand in for GTK's from now on.
     #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    pub(crate) fn keep_native(&self, mail: Arc<mailrs_ffi::PenguinMail>) {
+    pub(crate) fn keep_native(&self, mail: Arc<mailrs_ffi::PenguinMail>, in_use: bool) {
         let _ = self.native.set(mail);
+        self.native_in_use.set(in_use);
+    }
+
+    /// The bridge and Swift's windows, while they stand in for GTK's main
+    /// window and composer.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    pub(crate) fn native_windows(
+        &self,
+    ) -> Option<(Arc<mailrs_ffi::PenguinMail>, Arc<dyn mailrs_ffi::NativeWindows>)> {
+        if !self.native_in_use.get() {
+            return None;
+        }
+        let mail = self.native.get()?;
+        Some((Arc::clone(mail), mail.native_windows()?))
     }
 
     /// Sending, which the native composers share with GTK's.
@@ -1575,12 +1606,7 @@ impl App {
             });
             self.gio.add_action(&action);
         };
-        add(
-            "show-window",
-            Box::new(|app| {
-                app.show_window();
-            }),
-        );
+        add("show-window", Box::new(|app| app.show_main()));
         add(
             "hide-window",
             Box::new(|app| {
@@ -1637,10 +1663,7 @@ impl App {
                 .as_deref()
                 .and_then(mailrs_client::notify::thread_shown)
             {
-                Some((account_id, thread_id)) => {
-                    app.show_window()
-                        .reveal(account_id, thread_id, Reveal::Read);
-                }
+                Some((account_id, thread_id)) => app.reveal(account_id, thread_id, Reveal::Read),
                 None => app.gio.activate(),
             }
         });
@@ -1663,8 +1686,32 @@ impl App {
     /// Undo Send delay goes first, or waits in the outbox for the next
     /// run, rather than end with the timer that would have sent it.
     pub fn quit(&self) {
+        self.leave_with(|| true);
+    }
+
+    /// Quit's way out, which Restart Now takes too: the held sends go,
+    /// the native composers keep what they hold, and then `last` runs and
+    /// the app ends, unless `last` says to stay. The bridge to the native
+    /// windows closes only once the app is ending.
+    pub(crate) fn leave_with(&self, last: impl FnOnce() -> bool + 'static) {
         let gio = self.gio.clone();
-        self.after_held_sends(move || gio.quit());
+        let leave = move || {
+            let leaving = last();
+            if leaving {
+                gio.quit();
+            }
+            leaving
+        };
+        #[cfg(all(target_os = "macos", feature = "native-mac"))]
+        if let Some(mail) = self.native.get().cloned() {
+            let leaving = Rc::clone(&self.leaving);
+            return self.after_held_sends(move || {
+                crate::native::leaving::then_leave(mail, leaving, leave);
+            });
+        }
+        self.after_held_sends(move || {
+            leave();
+        });
     }
 
     /// Runs `leave` once no message waits out its Undo Send delay: at
@@ -1907,6 +1954,16 @@ impl App {
         });
     }
 
+    /// Shows the conversation a notification names in whichever main
+    /// window is in use, and answers it when `then` says so.
+    fn reveal(self: &Rc<Self>, account_id: AccountId, thread_id: String, then: Reveal) {
+        #[cfg(all(target_os = "macos", feature = "native-mac"))]
+        if crate::native::route::reveal(self, account_id, thread_id.clone(), then) {
+            return;
+        }
+        self.show_window().reveal(account_id, thread_id, then);
+    }
+
     /// Does what somebody picked on a notification. The mail may have been
     /// read, archived or trashed since it arrived, so the store decides
     /// whether the button still has work to do; one that does not is
@@ -1915,11 +1972,7 @@ impl App {
         let notify::Request { target, choice } = request;
         let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
         let button = match choice {
-            notify::Choice::Open => {
-                self.show_window()
-                    .reveal(account_id, thread_id, Reveal::Read);
-                return;
-            }
+            notify::Choice::Open => return self.reveal(account_id, thread_id, Reveal::Read),
             notify::Choice::Button(button) => button,
         };
         let Some(message_id) = target.message_id.clone() else {
@@ -1943,9 +1996,7 @@ impl App {
             return;
         }
         let Some(action) = button.action() else {
-            self.show_window()
-                .reveal(account_id, thread_id, Reveal::Reply);
-            return;
+            return self.reveal(account_id, thread_id, Reveal::Reply);
         };
         let outcome = self
             .core

@@ -2890,6 +2890,21 @@ impl MainWindow {
         else {
             return;
         };
+        // While the native windows stand in for GTK's, an answer opens in
+        // a native composer, which reads a stored conversation; a loose
+        // message stays with GTK's.
+        #[cfg(all(target_os = "macos", feature = "native-mac"))]
+        if view.read(|open| open.loose.is_none()) == Some(true)
+            && crate::native::route::respond(
+                &app,
+                kind,
+                answering.account_id,
+                answering.target.thread_id.clone(),
+                answering.target.id.clone(),
+            )
+        {
+            return;
+        }
         let mut draft = app.outgoing(|outgoing| outgoing.answer(kind, &answering));
         let mailrs_client::open_thread::Answering {
             account_id,

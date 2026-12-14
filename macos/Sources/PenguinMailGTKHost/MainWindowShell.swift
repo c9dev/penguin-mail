@@ -44,6 +44,14 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         shell.window.makeKeyAndOrderFront(nil)
     }
 
+    /// Shows the conversation `key` in the open window, as a notification
+    /// asks.
+    static func reveal(_ key: ThreadKey) {
+        guard let open else { return }
+        NSApp.activate()
+        open.model.reveal(thread: key)
+    }
+
     /// Focuses the window and says whether there was one to focus.
     static func bringForward() -> Bool {
         guard let open else { return false }

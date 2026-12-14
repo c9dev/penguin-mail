@@ -1580,6 +1580,43 @@ pub fn parse_mailto(rest: &str) -> Mailto {
     mailto
 }
 
+/// `mailto` as a `mailto:` link that [`parse_mailto`] reads back the same.
+/// Every byte outside RFC 3986's unreserved set is percent-encoded, so a
+/// comma, `?` or `&` in a field stays inside it.
+pub fn mailto_link(mailto: &Mailto) -> String {
+    fn encode(text: &str) -> String {
+        let mut out = String::with_capacity(text.len());
+        for byte in text.bytes() {
+            match byte {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' | b'@' => {
+                    out.push(byte as char);
+                }
+                _ => out.push_str(&format!("%{byte:02X}")),
+            }
+        }
+        out
+    }
+    let mut link = format!("mailto:{}", encode(&mailto.to));
+    let fields = [
+        ("cc", &mailto.cc),
+        ("bcc", &mailto.bcc),
+        ("subject", &mailto.subject),
+        ("body", &mailto.body),
+    ];
+    let mut joiner = '?';
+    for (name, value) in fields {
+        if value.is_empty() {
+            continue;
+        }
+        link.push(joiner);
+        link.push_str(name);
+        link.push('=');
+        link.push_str(&encode(value));
+        joiner = '&';
+    }
+    link
+}
+
 /// A fresh `Message-ID`, without angle brackets, in the sender's domain.
 pub fn new_message_id(from_email: &str) -> String {
     let domain = from_email
@@ -2062,6 +2099,21 @@ mod tests {
             }
         );
         assert_eq!(parse_mailto("?subject=Hi").to, "");
+    }
+
+    #[test]
+    fn a_mailto_link_written_out_reads_back_the_same() {
+        let written = Mailto {
+            to: "Ann Lee <ann@example.com>, bo@example.com".into(),
+            cc: "cy@example.com".into(),
+            bcc: String::new(),
+            subject: "Lunch & plans? 100% #yes".into(),
+            body: "Hi,\nSee you = then\n\u{65e5}\u{672c}".into(),
+        };
+        let link = mailto_link(&written);
+        let rest = link.strip_prefix("mailto:").expect("a mailto: link");
+        assert_eq!(parse_mailto(rest), written);
+        assert_eq!(mailto_link(&Mailto::default()), "mailto:");
     }
 
     fn addr(name: Option<&str>, email: &str) -> Address {

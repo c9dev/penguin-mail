@@ -92,6 +92,10 @@ pub struct Settings {
     /// computer whose graphics driver leaves them blank. Read once at
     /// startup, before the web engine starts.
     pub software_rendering: bool,
+    /// On macOS, in a build with the native windows, open the SwiftUI main
+    /// window and composer instead of GTK's. Read once at startup, so a
+    /// change waits for a restart. Other builds keep it and never read it.
+    pub native_mac_window: bool,
     pub color_scheme: ColorScheme,
     /// The colour themes for light and dark, and whether they set the accent.
     pub themes: Themes,
@@ -694,6 +698,7 @@ impl Default for Settings {
             toolbar: None,
             sidebar: SidebarLayout::default(),
             software_rendering: false,
+            native_mac_window: false,
             color_scheme: ColorScheme::System,
             themes: Themes::default(),
             icon_style: "adwaita".to_owned(),

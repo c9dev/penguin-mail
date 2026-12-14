@@ -37,12 +37,25 @@ final class HostWindows: NativeWindows {
         }
     }
 
+    func openThread(key: ThreadKey) {
+        MainActor.assumeIsolated {
+            MainWindowShell.show(mail: mail) { [weak self] draft in self?.openComposer(draft: draft) }
+            MainWindowShell.reveal(key)
+        }
+    }
+
     func openComposer(draft: DraftData) {
         MainActor.assumeIsolated { ComposerShell.show(mail: mail, draft: draft) }
     }
 
     func bringForward() -> Bool {
         MainActor.assumeIsolated { MainWindowShell.bringForward() }
+    }
+
+    /// UniFFI runs this in a task of its own and hands the answer back to
+    /// the app, which waits for it on GTK's loop.
+    func saveAll() async -> Bool {
+        await ComposerShell.saveAll()
     }
 }
 

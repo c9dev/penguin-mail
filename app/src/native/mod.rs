@@ -4,6 +4,13 @@
 
 #[cfg(all(target_os = "macos", feature = "native-mac"))]
 pub(crate) mod handover;
+// Their pure halves are tested everywhere; the rest needs the bridge.
+#[cfg(any(test, all(target_os = "macos", feature = "native-mac")))]
+pub(crate) mod leaving;
+#[cfg(any(test, all(target_os = "macos", feature = "native-mac")))]
+pub(crate) mod restart;
+#[cfg(all(target_os = "macos", feature = "native-mac"))]
+pub(crate) mod route;
 pub(crate) mod spawner;
 
 #[cfg(all(target_os = "macos", feature = "native-mac"))]
@@ -49,17 +56,19 @@ mod bridge {
                 super::handover::handle(&app, request);
             }
         }));
-        app.keep_native(Arc::clone(&mail));
+        let wanted = app.settings_with(|settings| settings.native_mac_window);
         let handed = Arc::into_raw(Arc::clone(&mail));
         // SAFETY: UniFFI's handle for an object is `Arc::into_raw` of it,
         // and Swift takes over this one strong count.
         unsafe { penguin_mail_native_start(handed.cast()) };
         // Swift registers its windows as it starts, so none means it did
-        // not, and nothing it would open can open.
-        match mail.native_windows() {
-            Some(_) => tracing::info!("the native windows are ready"),
-            None => tracing::warn!("the native windows did not register"),
+        // not, and nothing it would open can open: GTK's windows stay.
+        let registered = mail.native_windows().is_some();
+        match registered {
+            true => tracing::info!("the native windows are ready"),
+            false => tracing::warn!("the native windows did not register"),
         }
+        app.keep_native(mail, wanted && registered);
     }
 
     /// The app's own settings, which Preferences changes in place, and

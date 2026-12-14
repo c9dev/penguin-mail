@@ -93,11 +93,27 @@ public final class MainModel {
                     self.apply(event)
                 }
             }
+            // A thread revealed before the start chose the mailbox and the
+            // conversation; the new list hears both.
+            if let mailbox {
+                list?.show(mailbox: mailbox)
+                if let selection { list?.selected(key: selection, byReader: false) }
+            }
         }
         await refreshSidebar()
         if mailbox == nil {
             select(mailbox: .unified(standard: .inbox))
         }
+    }
+
+    /// Shows the conversation `key`, as a notification asks, in the
+    /// unified Inbox when no mailbox is chosen yet. A window that has not
+    /// started yet shows it once it does.
+    public func reveal(thread key: ThreadKey) {
+        if mailbox == nil {
+            select(mailbox: .unified(standard: .inbox))
+        }
+        select(thread: key, byReader: false)
     }
 
     /// Lets go of the core's handles. A window closing calls it.

@@ -6,7 +6,7 @@ mod common;
 use std::sync::{Arc, Mutex};
 
 use common::{BOTH, Mode, Running, demo_lock};
-use mailrs_ffi::{DraftData, HandoverRequest, NativeWindows};
+use mailrs_ffi::{DraftData, HandoverRequest, NativeWindows, ThreadKey};
 
 #[test]
 fn a_handover_request_reaches_the_app_callback() {
@@ -79,21 +79,62 @@ fn the_app_reaches_the_native_windows_swift_registered() {
         .register_native_windows(Arc::clone(&windows) as Arc<dyn NativeWindows>);
     let native = running.mail.native_windows().expect("registered");
     native.open_main();
+    native.open_thread(ThreadKey {
+        account: 1,
+        thread_id: "t1".into(),
+        message_id: None,
+    });
     native.open_composer(draft());
     assert!(native.bring_forward());
+    assert!(futures::executor::block_on(native.save_all()));
     assert_eq!(
         *windows.0.lock().unwrap(),
-        ["main", "composer: Lunch", "forward"]
+        ["main", "thread: t1", "composer: Lunch", "forward", "save all"]
     );
+}
+
+#[test]
+fn closing_lets_the_app_callback_go_on_the_closing_thread() {
+    let _demo = demo_lock();
+    let running = Running::open(Mode::Hosted);
+    let (dropped, drops) = async_channel::unbounded();
+    let held = Dropped(dropped);
+    running.mail.set_handover(Box::new(move |_| {
+        let _ = &held;
+    }));
+    running.mail.close();
+    // Dropped by `close` itself, not by whoever lets the last handle go,
+    // which may be another thread.
+    assert_eq!(drops.try_recv(), Ok(std::thread::current().id()));
+}
+
+/// Says which thread dropped it.
+struct Dropped(async_channel::Sender<std::thread::ThreadId>);
+
+impl Drop for Dropped {
+    fn drop(&mut self) {
+        let _ = self.0.try_send(std::thread::current().id());
+    }
 }
 
 /// Swift's windows, as one line for each thing the app asked of them.
 #[derive(Default)]
 struct Windows(Mutex<Vec<String>>);
 
+#[async_trait::async_trait]
 impl NativeWindows for Windows {
     fn open_main(&self) {
         self.0.lock().unwrap().push("main".into());
+    }
+
+    fn open_thread(&self, key: ThreadKey) {
+        let line = format!("thread: {}", key.thread_id);
+        self.0.lock().unwrap().push(line);
+    }
+
+    async fn save_all(&self) -> bool {
+        self.0.lock().unwrap().push("save all".into());
+        true
     }
 
     fn open_composer(&self, draft: DraftData) {

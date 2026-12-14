@@ -94,12 +94,15 @@ impl PenguinMail {
     }
 
     /// Lets the core go. Every call still waiting, and every call after,
-    /// ends with Closed. Dropping the last handle does the same.
+    /// ends with Closed. Dropping the last handle does the same. The app's
+    /// handover callback goes with it, on the calling thread: a hosting
+    /// app closes the core on its main thread, where its callback lives.
     pub fn close(&self) {
         let Some(closing) = owner::lock(&self.closing).take() else {
             return;
         };
         drop(closing);
+        self.handover.forget();
         self.owner.stop();
     }
 }

@@ -8,6 +8,7 @@
 use std::sync::{Arc, Mutex};
 
 use crate::compose::DraftData;
+use crate::listing::ThreadKey;
 use crate::owner::{Command, Owner, lock};
 
 /// A window Swift asks the host for.
@@ -76,6 +77,14 @@ impl Handover {
         *lock(&self.app) = Some(Arc::from(callback));
     }
 
+    /// Lets the app's callback go, on the calling thread. The hosting app
+    /// closes the core on its main thread, where its callback may only be
+    /// dropped.
+    pub(crate) fn forget(&self) {
+        let callback = lock(&self.app).take();
+        drop(callback);
+    }
+
     /// Hands `request` to the app's callback on the owner. With no app to
     /// take it, or once the core closed, it goes nowhere.
     fn send(&self, request: HandoverRequest) {
@@ -100,12 +109,20 @@ impl Handover {
 /// it at start; it is called on the owner's thread, so an implementation
 /// hops to its own actor.
 #[uniffi::export(with_foreign)]
+#[async_trait::async_trait]
 pub trait NativeWindows: Send + Sync {
     /// Shows the main window, opening it when none is open.
     fn open_main(&self);
+    /// Shows the main window on the conversation `key`, as a notification
+    /// asks.
+    fn open_thread(&self, key: ThreadKey);
     /// Opens a composer on `draft`.
     fn open_composer(&self, draft: DraftData);
     /// Brings a native window to the front, and says whether one was open
     /// to bring.
     fn bring_forward(&self) -> bool;
+    /// Keeps what every open composer holds, for the app quitting: each
+    /// saves its message or, when it holds nothing, throws it away. False
+    /// when one could not be saved; that composer stays open and says why.
+    async fn save_all(&self) -> bool;
 }

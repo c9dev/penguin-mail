@@ -25,6 +25,9 @@ mailrs-store.workspace = true
 # The owner thread's stack size.
 mailrs-sync.workspace = true
 uniffi.workspace = true
+# UniFFI's foreign traits with an async method, such as saving every
+# native composer before a quit, take their futures through it.
+async-trait.workspace = true
 # The own-thread executor, and the answer each call awaits.
 futures.workspace = true
 # Commands to the owner thread, and the signal that it closed.

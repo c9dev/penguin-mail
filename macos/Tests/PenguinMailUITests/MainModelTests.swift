@@ -166,6 +166,26 @@ struct MainModelTests {
         try await until("the patch") { (model.patch?.id ?? 0) > first && model.patch?.articles.first?.messageId == id }
     }
 
+    @Test func aNotificationOpensItsThreadInAWindowThatHasNotStarted() async throws {
+        let (first, mail) = try await opened()
+        first.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { first.rows.count > 1 }
+        let key = first.rows[1].key
+        first.stop()
+        defer { mail.close() }
+        // The host opens a new window and names the thread before the
+        // window's view starts the model.
+        let fresh = MainModel(mail: mail)
+        fresh.reveal(thread: key)
+        await fresh.start()
+        defer { fresh.stop() }
+        #expect(fresh.selection == key)
+        #expect(fresh.mailbox == .unified(standard: .inbox))
+        try await until("the conversation") { fresh.page != nil }
+        try await until("the inbox rows") { !fresh.rows.isEmpty }
+        #expect(fresh.selection == key)
+    }
+
     /// The id of the first message article of a page.
     static func firstMessage(in html: String) -> String? {
         guard let start = html.range(of: "id=\"m-") else { return nil }

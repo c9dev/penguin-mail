@@ -56,13 +56,22 @@ final class ComposerShell: NSObject, NSWindowDelegate {
     }
 
     /// Keeps what every open composer holds, for the app quitting while
-    /// windows are open. False when some composer could not be saved.
+    /// windows are open. False when some composer could not be saved: the
+    /// app stays open, and that composer comes forward saying why. The
+    /// ones that kept their message close, since their composer is gone.
     static func saveAll() async -> Bool {
-        var kept = true
+        var unkept: [ComposerShell] = []
         for shell in open {
-            if await !shell.model.flush() { kept = false }
+            if await shell.model.flush() {
+                shell.finish()
+            } else {
+                unkept.append(shell)
+            }
         }
-        return kept
+        guard let first = unkept.first else { return true }
+        NSApp.activate()
+        first.window.makeKeyAndOrderFront(nil)
+        return false
     }
 
     /// The open panel, as a sheet on the window.

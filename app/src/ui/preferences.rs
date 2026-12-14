@@ -394,6 +394,8 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         Change::SoftwareRendering,
     ));
     appearance.add(&language_row(app, settings));
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    appearance.add(&native_window_row(app, settings));
     page.add(&appearance);
     page.add(&crate::ui::themes::group(app, settings));
     page.add(&crate::ui::icon_style_prefs::group(app));
@@ -401,6 +403,49 @@ fn appearance_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
         page.add(&group);
     }
     page
+}
+
+/// The switch to the native Mac main window and composer. The windows are
+/// chosen at start, so a change asks at once whether to restart; Later
+/// keeps the setting and the windows on screen until the next start.
+#[cfg(all(target_os = "macos", feature = "native-mac"))]
+fn native_window_row(app: &Rc<App>, settings: &Settings) -> adw::SwitchRow {
+    let subtitle = gettext(
+        "A native main window and composer. Search, categories, the assistant and some other features are not in it yet. Takes effect after a restart.",
+    );
+    let row = adw::SwitchRow::builder()
+        .title(gettext("Use the new Mac window"))
+        .subtitle(&subtitle)
+        .tooltip_text(&subtitle)
+        .active(settings.native_mac_window)
+        .build();
+    row.add_css_class("preference-explanation");
+    let weak = Rc::downgrade(app);
+    row.connect_active_notify(move |row| {
+        let Some(app) = weak.upgrade() else { return };
+        app.change_settings(Change::NativeMacWindow(row.is_active()));
+        let dialog = adw::AlertDialog::builder()
+            .heading(gettext("Restart Penguin Mail?"))
+            .body(gettext(
+                "The new setting takes effect when Penguin Mail starts again.",
+            ))
+            .build();
+        dialog.add_responses(&[
+            ("later", &gettext("Later")),
+            ("restart", &gettext("Restart Now")),
+        ]);
+        dialog.set_response_appearance("restart", adw::ResponseAppearance::Suggested);
+        dialog.set_default_response(Some("restart"));
+        dialog.set_close_response("later");
+        let weak = Rc::downgrade(&app);
+        dialog.connect_response(Some("restart"), move |_, _| {
+            if let Some(app) = weak.upgrade() {
+                crate::native::restart::now(&app);
+            }
+        });
+        dialog.present(Some(row));
+    });
+    row
 }
 
 fn notifications_page(app: &Rc<App>, settings: &Settings) -> adw::PreferencesPage {
