@@ -18,6 +18,8 @@ pub mod action;
 pub mod aftermath;
 pub mod reach;
 pub mod triage;
+pub mod undo;
+pub mod words;
 
 use mailrs_sync::Mailbox;
 

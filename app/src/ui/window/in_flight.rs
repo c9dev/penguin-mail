@@ -14,84 +14,17 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gtk::glib;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{Target, ThreadSummary};
 use mailrs_sync::{MailAction, Outcome, Recorded, Undone};
 
 use super::MainWindow;
 use mailrs_client::press::aftermath::{Cause, covers};
+use mailrs_client::press::undo::{Run, Undo};
+use mailrs_client::press::words;
 
 /// How long an action's toast stays, in seconds.
 const TOAST_SECONDS: u32 = 5;
-
-/// One recorded action, from the moment it starts.
-pub(super) struct Run {
-    state: Cell<State>,
-    /// Undo was pressed before the action ended.
-    undo_wanted: Cell<bool>,
-    /// The conversations or messages it was asked to change, then the
-    /// ones it changed once it ends.
-    count: Cell<usize>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum State {
-    Running,
-    /// On the undo stack, under this record.
-    Recorded(Recorded),
-    /// Failed, recorded nothing, or undone already.
-    Gone,
-}
-
-/// What a press of Undo does to one action.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Pressed {
-    /// Reverse this record now.
-    Now(Recorded),
-    /// The action still runs; it is reversed when it ends.
-    Later,
-    Nothing,
-}
-
-impl Run {
-    fn new(count: usize) -> Run {
-        Run {
-            state: Cell::new(State::Running),
-            undo_wanted: Cell::new(false),
-            count: Cell::new(count),
-        }
-    }
-
-    fn running(&self) -> bool {
-        self.state.get() == State::Running
-    }
-
-    /// The action ended. Answers the record to undo now when Undo was
-    /// pressed while it ran.
-    fn finish(&self, recorded: Option<Recorded>) -> Option<Recorded> {
-        if self.undo_wanted.get() {
-            self.state.set(State::Gone);
-            return recorded;
-        }
-        self.state
-            .set(recorded.map_or(State::Gone, State::Recorded));
-        None
-    }
-
-    fn undo(&self) -> Pressed {
-        match self.state.get() {
-            State::Running => {
-                self.undo_wanted.set(true);
-                Pressed::Later
-            }
-            State::Recorded(recorded) => {
-                self.state.set(State::Gone);
-                Pressed::Now(recorded)
-            }
-            State::Gone => Pressed::Nothing,
-        }
-    }
-}
 
 /// The toast on screen for one or more actions of one kind.
 struct Shown {
@@ -105,7 +38,7 @@ struct Shown {
 
 impl Shown {
     fn count(&self) -> usize {
-        self.runs.borrow().iter().map(|run| run.count.get()).sum()
+        self.runs.borrow().iter().map(|run| run.count()).sum()
     }
 
     fn holds(&self, run: &Rc<Run>) -> bool {
@@ -237,11 +170,11 @@ impl MainWindow {
         runs: Rc<RefCell<Vec<Rc<Run>>>>,
     ) {
         self.in_flight.take_down();
-        let count = runs.borrow().iter().map(|run| run.count.get()).sum();
+        let count = runs.borrow().iter().map(|run| run.count()).sum();
         let threading = self.settings_with(|s| s.threading);
         let Some(title) = message
             .clone()
-            .or_else(|| super::done_message(&action, count, threading))
+            .or_else(|| words::done(&action, count, threading))
         else {
             return;
         };
@@ -281,7 +214,7 @@ impl MainWindow {
     /// action is undone now if Undo was pressed while it ran.
     pub(super) fn ran(self: &Rc<Self>, run: &Rc<Run>, outcome: &Outcome) {
         let undo_now = run.finish(outcome.recorded);
-        let was = run.count.replace(outcome.done.len());
+        let was = run.changed(outcome.done.len());
         let retitle = {
             let shown = self.in_flight.shown.borrow();
             shown
@@ -294,7 +227,7 @@ impl MainWindow {
             Some((count, action, true)) if count != was => {
                 let threading = self.settings_with(|s| s.threading);
                 if let (Some(title), Some(shown)) = (
-                    super::done_message(&action, count, threading),
+                    words::done(&action, count, threading),
                     self.in_flight.shown.borrow().as_ref(),
                 ) {
                     shown.toast.set_title(&super::toast_title(&title));
@@ -321,17 +254,17 @@ impl MainWindow {
     /// The toast's Undo: each action it speaks for, newest first. One
     /// still running is undone when it ends.
     fn undo_runs(self: &Rc<Self>, runs: &[Rc<Run>]) {
-        let pressed: Vec<Pressed> = runs.iter().rev().map(|run| run.undo()).collect();
+        let pressed: Vec<Undo> = runs.iter().rev().map(|run| run.undo()).collect();
         let now: Vec<Recorded> = pressed
             .iter()
             .filter_map(|p| match p {
-                Pressed::Now(recorded) => Some(*recorded),
+                Undo::Now(recorded) => Some(*recorded),
                 _ => None,
             })
             .collect();
         if !now.is_empty() {
             self.undo_recorded(now);
-        } else if pressed.contains(&Pressed::Later) {
+        } else if pressed.contains(&Undo::Later) {
             self.say_now(&gettext("Undo will run when this finishes"));
         }
     }
@@ -360,16 +293,7 @@ impl MainWindow {
 
     /// The toast after an undo: what it took back, or why it could not.
     pub(super) fn say_undone(self: &Rc<Self>, undone: Option<Undone>) {
-        let Some(undone) = undone else {
-            return self.say_now(&gettext("Nothing to undo"));
-        };
-        match undone.outcome.first_error() {
-            Some(error) => self.say_now(error),
-            None => self.say_now(&fill(
-                &gettext("{action} undone"),
-                &[("action", &undone.words)],
-            )),
-        }
+        self.say_now(&words::undone(undone.as_ref()));
     }
 
     /// A toast that shows at once, beside the action toasts that do.
@@ -389,35 +313,6 @@ mod tests {
     use mailrs_domain::Target;
 
     use super::*;
-
-    #[test]
-    fn undo_pressed_while_the_action_runs_waits_for_it() {
-        let run = Run::new(1);
-        assert_eq!(run.undo(), Pressed::Later, "nothing to undo yet");
-        let recorded = record();
-        assert_eq!(
-            run.finish(Some(recorded)),
-            Some(recorded),
-            "undone once it ends"
-        );
-        assert_eq!(run.undo(), Pressed::Nothing, "and only once");
-    }
-
-    #[test]
-    fn undo_after_the_action_ended_takes_its_own_record() {
-        let run = Run::new(1);
-        let recorded = record();
-        assert_eq!(run.finish(Some(recorded)), None);
-        assert_eq!(run.undo(), Pressed::Now(recorded));
-        assert_eq!(run.undo(), Pressed::Nothing);
-    }
-
-    #[test]
-    fn a_failed_action_leaves_nothing_to_undo() {
-        let run = Run::new(1);
-        assert_eq!(run.finish(None), None);
-        assert_eq!(run.undo(), Pressed::Nothing);
-    }
 
     #[test]
     fn the_keyboard_reaches_the_newest_action_only_while_it_runs() {
