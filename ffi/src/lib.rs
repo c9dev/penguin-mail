@@ -29,7 +29,9 @@ pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
 pub use owner::{Preferences, Spawner};
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
-pub use thread::{ArticlePatch, AttachmentRow, ThemeKind, ThreadHandle, ThreadSink};
+pub use thread::{
+    ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
+};
 
 use owner::{Command, Owned, Owner};
 

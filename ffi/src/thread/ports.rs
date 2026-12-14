@@ -6,8 +6,8 @@
 //! What the first native window leaves out answers "none": invitation
 //! cards, translation, read receipts, booking cards, the engine for
 //! signed and encrypted mail, sender photos and logos, and the pictures
-//! a body names by `cid:` or an attachment row shows, which no Swift
-//! page asks for yet.
+//! on the attachment rows. The pictures a body names by `cid:` come
+//! through `client`'s inline cache, which the GTK window shares.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -20,6 +20,7 @@ use mailrs_client::core::Core;
 use mailrs_client::invitation::strip::Strip;
 use mailrs_client::invitation::{AddTo, Showing};
 use mailrs_client::open_thread::core_thread::CoreThread;
+use mailrs_client::open_thread::pictures::Inline;
 use mailrs_client::open_thread::run::{
     self, Answer, BookingCards, Card, Desk, Effects, Fetched, InlinePictures, ReceiptCard, Stored,
 };
@@ -58,6 +59,7 @@ pub(super) struct Ports {
     settings: Rc<dyn Preferences>,
     view: Rc<View>,
     clock: OwnerClock,
+    pictures: Rc<Inline>,
     known: RefCell<Known>,
     #[cfg_attr(not(feature = "fake"), allow(dead_code))]
     hold: Option<Holding>,
@@ -74,6 +76,7 @@ impl Ports {
                 core: Rc::clone(&owned.core),
                 tasks: owned.tasks.spawner(),
             },
+            pictures: Rc::clone(&owned.pictures),
             known: RefCell::default(),
             hold,
         }
@@ -271,15 +274,18 @@ impl Effects for Ports {
 
     fn inline_images(
         &self,
-        _account_id: AccountId,
+        account_id: AccountId,
         bodies: Vec<(String, Arc<MessageBody>)>,
     ) -> Answer<'_, InlinePictures> {
-        // Nothing will come, so the page may stop waiting.
         Box::pin(async move {
-            bodies
-                .into_iter()
-                .map(|(id, _)| (id, HashMap::new()))
-                .collect()
+            match self.core.account(account_id) {
+                Some(sync) => self.pictures.fetch(account_id, &sync, &bodies).await,
+                // Nothing will come, so the page may stop waiting.
+                None => bodies
+                    .into_iter()
+                    .map(|(id, _)| (id, HashMap::new()))
+                    .collect(),
+            }
         })
     }
 

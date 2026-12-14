@@ -12,8 +12,8 @@ use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_client::settings::{MarkRead, RemoteImages};
 use mailrs_ffi::{
-    ArticlePatch, AttachmentRow, PenguinMail, ThemeKind, ThreadHandle, ThreadHold, ThreadKey,
-    ThreadSink,
+    ArticlePatch, AttachmentRow, ImageOffer, PenguinMail, ThemeKind, ThreadHandle, ThreadHold,
+    ThreadKey, ThreadSink,
 };
 
 /// One call the sink heard.
@@ -22,7 +22,7 @@ enum Seen {
     Whole { html: String, base_url: String },
     Patch(Vec<ArticlePatch>),
     Attachments(Vec<AttachmentRow>),
-    OfferImages(bool),
+    OfferImages(Option<ImageOffer>),
     Toast(String),
     Cleared,
 }
@@ -39,8 +39,8 @@ impl ThreadSink for Recorder {
     fn attachments(&self, items: Vec<AttachmentRow>) {
         let _ = self.0.try_send(Seen::Attachments(items));
     }
-    fn offer_images(&self, offered: bool) {
-        let _ = self.0.try_send(Seen::OfferImages(offered));
+    fn offer_images(&self, offer: Option<ImageOffer>) {
+        let _ = self.0.try_send(Seen::OfferImages(offer));
     }
     fn toast(&self, text: String) {
         let _ = self.0.try_send(Seen::Toast(text));
@@ -100,6 +100,14 @@ impl Shown {
             }
         });
         self.log.extend(heard);
+    }
+
+    /// The latest offer to load pictures.
+    fn offer(&self) -> Option<ImageOffer> {
+        self.log.iter().rev().find_map(|seen| match seen {
+            Seen::OfferImages(offer) => Some(offer.clone()),
+            _ => None,
+        })?
     }
 
     fn wholes(&self) -> Vec<&str> {
@@ -307,16 +315,20 @@ fn remote_images_stay_blocked_until_asked() {
         let mut open = Shown::open(&running);
         open.thread.show(bank.key.clone());
         open.until(&mut running, "the offer to load pictures", |o| {
-            o.log.iter().any(|s| matches!(s, Seen::OfferImages(true)))
+            o.offer().is_some()
         });
         open.settle(&mut running, 1);
+        let offer = open.offer().expect("the offer");
+        assert_eq!(offer.thread, bank.key, "{mode:?}");
+        assert_eq!(offer.senders, ["statements@juniper.example"], "{mode:?}");
+        assert_eq!(offer.messages, bank.messages, "{mode:?}");
         assert!(!open.wholes().is_empty(), "{mode:?}");
         assert!(
             open.wholes().iter().all(|html| !loads_remote(html)),
             "{mode:?}: blocked before anyone asked"
         );
         let before = open.log.len();
-        open.thread.load_images();
+        open.thread.load_images(offer);
         open.until(&mut running, "the page with pictures", |o| {
             o.log[before..]
                 .iter()
@@ -325,7 +337,7 @@ fn remote_images_stay_blocked_until_asked() {
         open.until(&mut running, "the offer to go", |o| {
             o.log[before..]
                 .iter()
-                .any(|s| matches!(s, Seen::OfferImages(false)))
+                .any(|s| matches!(s, Seen::OfferImages(None)))
         });
 
         // Someone who always loads them is never asked.
@@ -342,7 +354,7 @@ fn remote_images_stay_blocked_until_asked() {
             !again
                 .log
                 .iter()
-                .any(|s| matches!(s, Seen::OfferImages(true))),
+                .any(|s| matches!(s, Seen::OfferImages(Some(_)))),
             "{mode:?}"
         );
     }
@@ -562,5 +574,109 @@ fn a_row_for_one_message_opens_and_marks_read_that_message_alone() {
             std::thread::sleep(std::time::Duration::from_millis(100));
         }
         assert_eq!(left, ["hike-1"], "{mode:?}: the other message stays unread");
+    }
+}
+
+#[test]
+fn loading_pictures_for_a_thread_left_behind_loads_nothing_on_the_next() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let thesis = demo_thread(&mut running, "Thesis chapter 3 feedback");
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the offer", |o| o.offer().is_some());
+        let offer = open.offer().unwrap();
+        // Another thread goes on screen, and the person presses Load on
+        // the bank's offer before Swift has drawn it.
+        open.thread.show(thesis.key.clone());
+        open.until(&mut running, "the thesis", |o| {
+            o.wholes()
+                .iter()
+                .any(|html| html.contains("Thesis chapter 3 feedback"))
+        });
+        open.thread.load_images(offer);
+        open.settle(&mut running, 2);
+        let at = open
+            .log
+            .iter()
+            .position(|s| matches!(s, Seen::Whole { html, .. } if html.contains("Thesis chapter 3 feedback")))
+            .unwrap();
+        for seen in &open.log[at..] {
+            if let Seen::Whole { html, .. } = seen {
+                assert!(!loads_remote(html), "{mode:?}: the thesis loads nothing");
+            }
+        }
+    }
+}
+
+/// Makes the lake photo's first picture one its body names by `cid:`,
+/// as a newsletter's logo is, in the stored copy.
+fn name_the_photo_inline(
+    key: ThreadKey,
+) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, ()> + Send {
+    move |core| {
+        Box::pin(async move {
+            core.write(move |c| {
+                let mut body = mailrs_store::bodies::peek_body(c, key.account, "lake-1")?
+                    .expect("the stored body");
+                body.html = Some("<p>The dock</p><img src=\"cid:dock\">".into());
+                body.attachments[0].content_id = Some("dock".into());
+                mailrs_store::bodies::put_body(c, key.account, "lake-1", &body, 0)
+            })
+            .await
+            .unwrap();
+        })
+    }
+}
+
+#[test]
+fn a_picture_the_body_names_is_served_only_while_its_thread_is_shown() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let bank = demo_thread(&mut running, BANK);
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.on_owner(name_the_photo_inline(lake.key.clone())))
+            .unwrap();
+        let mut open = Shown::open(&running);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        let address = format!("mailrs-cid:{}/lake-1/0/dock", lake.key.account);
+        assert!(
+            open.wholes()[0].contains(&address),
+            "{mode:?}: {}",
+            open.wholes()[0]
+        );
+        let thread = Arc::clone(&open.thread);
+        let asked = address.clone();
+        let picture = running
+            .wait(30, async move { thread.inline_picture(asked).await })
+            .expect("the picture");
+        assert_eq!(picture.mime, "image/jpeg", "{mode:?}");
+        assert!(!picture.bytes.is_empty(), "{mode:?}");
+        // Another account's address, or one once the thread left, reaches
+        // nothing.
+        let thread = Arc::clone(&open.thread);
+        let elsewhere = format!("mailrs-cid:{}/lake-1/0/dock", lake.key.account + 1);
+        assert!(
+            running
+                .wait(30, async move { thread.inline_picture(elsewhere).await })
+                .is_err()
+        );
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the bank", |o| {
+            o.wholes().iter().any(|html| html.contains(&escaped(BANK)))
+        });
+        let thread = Arc::clone(&open.thread);
+        assert!(
+            running
+                .wait(30, async move { thread.inline_picture(address).await })
+                .is_err(),
+            "{mode:?}: the lake has left"
+        );
     }
 }

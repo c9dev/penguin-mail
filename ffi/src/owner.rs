@@ -21,6 +21,7 @@ use futures::stream::FuturesUnordered;
 use futures::task::LocalSpawnExt;
 use mailrs_client::core::Core;
 use mailrs_client::listing::Work;
+use mailrs_client::open_thread::pictures::Inline;
 use mailrs_client::settings::Settings;
 use mailrs_domain::ChangeEvent;
 
@@ -82,16 +83,20 @@ pub(crate) struct Owned {
     pub(crate) lists: RefCell<HashMap<u64, Rc<OpenList>>>,
     /// The conversations Swift has open, by their handle's key.
     pub(crate) threads: RefCell<HashMap<u64, Rc<OpenConversation>>>,
+    /// The inline pictures the conversations fetched, kept for the next
+    /// opening, as one GTK window keeps them for its views.
+    pub(crate) pictures: Rc<Inline>,
 }
 
 impl Owned {
     pub(crate) fn new(core: Rc<Core>, settings: Rc<dyn Preferences>) -> Owned {
         Owned {
-            core,
             settings,
             tasks: Tasks::new(),
             lists: RefCell::default(),
             threads: RefCell::default(),
+            pictures: Rc::new(Inline::new(Rc::clone(&core))),
+            core,
         }
     }
 

@@ -19,8 +19,10 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
+use futures::channel::oneshot;
+use mailrs_client::inline::{Address, Served};
 use mailrs_client::open_thread::run::{Fetched, InlinePictures, ThreadRun};
-use mailrs_client::open_thread::{Cleaned, OpenThread, Page, Unsent};
+use mailrs_client::open_thread::{Cleaned, ImagesAsked, OpenThread, Page, Unsent};
 use mailrs_client::render::{self, Theme};
 use mailrs_domain::translate::{fill, gettext, with_reason};
 use mailrs_domain::{ChangeEvent, FlagColor, MessageMeta, Target, ThreadSummary};
@@ -70,6 +72,56 @@ pub struct ArticlePatch {
     pub html: String,
 }
 
+/// The offer to load the remote pictures the page blocks, and what it
+/// asks about. Swift hands it back to [`ThreadHandle::load_images`], which
+/// loads nothing unless the thread shown is still the one, with the same
+/// senders and messages, that the person was asked about.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ImageOffer {
+    pub thread: ThreadKey,
+    /// Every sender of the thread, in lower case. With more than one,
+    /// Swift asks before loading, as the GTK window does: "Load Images
+    /// from Multiple Senders?", naming them, since each may learn when the
+    /// mail was opened.
+    pub senders: Vec<String>,
+    pub messages: Vec<String>,
+}
+
+impl From<ImagesAsked> for ImageOffer {
+    fn from(asked: ImagesAsked) -> ImageOffer {
+        ImageOffer {
+            thread: ThreadKey {
+                account: asked.target.account_id,
+                thread_id: asked.target.thread_id,
+                message_id: asked.target.message_id,
+            },
+            senders: asked.senders,
+            messages: asked.messages,
+        }
+    }
+}
+
+impl From<ImageOffer> for ImagesAsked {
+    fn from(offer: ImageOffer) -> ImagesAsked {
+        ImagesAsked {
+            target: Target {
+                account_id: offer.thread.account,
+                thread_id: offer.thread.thread_id,
+                message_id: offer.thread.message_id,
+            },
+            senders: offer.senders,
+            messages: offer.messages,
+        }
+    }
+}
+
+/// A picture a body names by `cid:`, for the page's request.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct InlinePicture {
+    pub mime: String,
+    pub bytes: Vec<u8>,
+}
+
 /// A file a message carries and the page lists under it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct AttachmentRow {
@@ -88,6 +140,14 @@ pub struct AttachmentRow {
 #[uniffi::export(with_foreign)]
 pub trait ThreadSink: Send + Sync {
     /// Load this document in place of whatever is there, from `base_url`.
+    ///
+    /// The web view that shows it keeps the rules of the GTK app's macOS
+    /// view (`app/src/web/macos`): the page's own JavaScript is off, every
+    /// navigation is intercepted and none is followed, `mailrs:` links
+    /// (`mailrs:save/{id}`, `mailrs:preview/{id}`, the toggles) are
+    /// handled by the app, and the `mailrs-cid:` scheme is answered
+    /// through [`ThreadHandle::inline_picture`]. The page's policy blocks
+    /// everything else it does not allow itself.
     fn whole(&self, html: String, base_url: String);
     /// Put each article in place of the one with its message id, on the
     /// latest whole page once it is parsed. A page that cannot take them
@@ -95,8 +155,10 @@ pub trait ThreadSink: Send + Sync {
     fn patch(&self, articles: Vec<ArticlePatch>);
     /// The files the messages on screen list, oldest message first.
     fn attachments(&self, items: Vec<AttachmentRow>);
-    /// Whether to offer to load the remote pictures the page blocks.
-    fn offer_images(&self, offered: bool);
+    /// The offer to load the remote pictures the page blocks, or None
+    /// when there is nothing to offer. With more than one sender in
+    /// [`ImageOffer::senders`], Swift asks before it loads.
+    fn offer_images(&self, offer: Option<ImageOffer>);
     /// Something to say at the bottom of the window.
     fn toast(&self, text: String);
     /// The conversation left: show nothing.
@@ -181,9 +243,30 @@ impl ThreadHandle {
     }
 
     /// Lets the conversation on screen load its remote pictures, which
-    /// the page blocks until asked unless the settings say always.
-    pub fn load_images(&self) {
-        self.on_thread(|open| open.view.allow_images());
+    /// the page blocks until asked unless the settings say always. `offer`
+    /// is the one the person answered; nothing loads unless it still
+    /// describes the thread shown.
+    pub fn load_images(&self, offer: ImageOffer) {
+        self.on_thread(move |open| open.view.allow_images(&offer.into()));
+    }
+
+    /// The picture the page asks for at `address`, a `mailrs-cid:`
+    /// address, once the thread's pictures arrived. Fails for a picture
+    /// the thread shown does not have, and when the thread leaves the
+    /// screen before its pictures arrive.
+    pub async fn inline_picture(&self, address: String) -> Result<InlinePicture, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move {
+                match open {
+                    Some(open) => open.view.serve(&address).await,
+                    None => Err(FfiError::Closed),
+                }
+            })
+        })
+        .await?
     }
 
     /// Shows nothing, and drops a thread on its way to the screen.
@@ -373,7 +456,10 @@ pub(crate) struct View {
     /// The latest thread asked for; see `Desk::start_loading`.
     loading: Cell<u64>,
     /// What Swift was last told, so it hears each change once.
-    offered: Cell<Option<bool>>,
+    offered: RefCell<Option<Option<ImageOffer>>>,
+    /// The page's requests for pictures that have not arrived, which a
+    /// new thread on screen turns away.
+    held: RefCell<Vec<(Address, oneshot::Sender<Served>)>>,
     listed: RefCell<Option<Vec<AttachmentRow>>>,
 }
 
@@ -384,7 +470,8 @@ impl View {
             theme,
             open: RefCell::default(),
             loading: Cell::new(0),
-            offered: Cell::new(None),
+            offered: RefCell::default(),
+            held: RefCell::default(),
             listed: RefCell::default(),
         }
     }
@@ -421,14 +508,16 @@ impl View {
     /// afresh with it, whatever the thread before said.
     pub(crate) fn show(&self, thread: OpenThread) {
         *self.open.borrow_mut() = Some(thread);
-        self.offered.set(None);
+        self.offered.replace(None);
+        self.held.take();
         self.listed.replace(None);
         self.render();
     }
 
     pub(crate) fn clear(&self) {
         *self.open.borrow_mut() = None;
-        self.offered.set(None);
+        self.offered.replace(None);
+        self.held.take();
         self.listed.replace(None);
         self.sink.cleared();
     }
@@ -471,6 +560,55 @@ impl View {
     /// The pictures change no article: the page asks for them by address.
     pub(crate) fn images_arrived(&self, found: InlinePictures) {
         self.change(|open| open.take_images(found));
+        self.release_held();
+    }
+
+    /// What the page gets for the picture at `address`, from the thread
+    /// shown. A request for another account reaches nothing.
+    fn served(&self, address: &Address) -> Served {
+        self.find(|open| {
+            (open.account_id == address.account_id)
+                .then(|| open.picture(&address.message_id, address.version, &address.cid))
+        })
+        .unwrap_or(Served::Gone)
+    }
+
+    /// Answers the page's request for an inline picture, waiting for the
+    /// thread's pictures when they have not arrived.
+    async fn serve(&self, address: &str) -> Result<InlinePicture, FfiError> {
+        let parsed =
+            Address::parse(address).ok_or_else(|| FfiError::failed("not a picture's address"))?;
+        let served = match self.served(&parsed) {
+            Served::Waiting => {
+                let (answer, answered) = oneshot::channel();
+                self.held.borrow_mut().push((parsed, answer));
+                answered.await.unwrap_or(Served::Gone)
+            }
+            served => served,
+        };
+        match served {
+            Served::Ready(image) => Ok(InlinePicture {
+                mime: image.mime,
+                bytes: image.bytes.to_vec(),
+            }),
+            Served::Waiting | Served::Gone => Err(FfiError::failed("no such picture on screen")),
+        }
+    }
+
+    /// Answers the requests that were waiting, now that the thread holds
+    /// more, and keeps the ones still waiting.
+    fn release_held(&self) {
+        let held = self.held.take();
+        let mut waiting = Vec::new();
+        for (address, answer) in held {
+            match self.served(&address) {
+                Served::Waiting => waiting.push((address, answer)),
+                served => {
+                    let _ = answer.send(served);
+                }
+            }
+        }
+        self.held.borrow_mut().extend(waiting);
     }
 
     pub(crate) fn thumbnails_arrived(&self, found: HashMap<String, String>) {
@@ -496,7 +634,13 @@ impl View {
         }
     }
 
-    fn allow_images(&self) {
+    /// Loads the remote pictures of the thread shown, when `asked` still
+    /// describes it: a new participant, or another thread, must not
+    /// inherit the answer to an older question.
+    fn allow_images(&self, asked: &ImagesAsked) {
+        if self.read(|open| open.answers(asked)) != Some(true) {
+            return;
+        }
         self.change(|open| open.images_allowed = true);
         self.render();
     }
@@ -515,7 +659,8 @@ impl View {
             let mut open = self.open.borrow_mut();
             let Some(open) = open.as_mut() else { return };
             let page = open.page(&self.theme);
-            let offer = !open.images_allowed && open.has_remote_images();
+            let offer = (!open.images_allowed && open.has_remote_images())
+                .then(|| ImageOffer::from(open.images_asked()));
             (page, offer, attachments(open))
         };
         let (page, offer, listed) = drawn;
@@ -532,7 +677,8 @@ impl View {
                     .collect(),
             ),
         }
-        if self.offered.replace(Some(offer)) != Some(offer) {
+        if self.offered.borrow().as_ref() != Some(&offer) {
+            self.offered.replace(Some(offer.clone()));
             self.sink.offer_images(offer);
         }
         if self.listed.borrow().as_ref() != Some(&listed) {
