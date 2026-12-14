@@ -37,6 +37,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Mail accounts reconnect at once after the computer wakes from sleep or the network changes, instead of staying offline for about ten minutes. Check for Mail and pull to refresh also reconnect an account that shows as offline.
 - Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
 - A meeting invitation you sent yourself no longer asks you to answer it in the conversation.
+- Accepting an Outlook invitation that sits on a calendar the organizer shares with you no longer fails with "HTTP 400 ErrorInvalidRequest". The invitation card answers the organizer by mail, and the calendar no longer offers Accept on the organizer's own copy of their meeting.
 
 ## 1.1.1 (2026-12-04)
 
