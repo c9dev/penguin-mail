@@ -446,12 +446,50 @@ fn quitting_stops_waiting_on_a_send_that_hangs_and_keeps_the_message() {
     assert!(!flushed.get(), "the quit waits for the send a while");
     rig.clock.advance(super::QUIT_PATIENCE);
     rig.until("the quit stops waiting", |_| flushed.get());
+    let kept = rig.outbox("Slow");
     assert_eq!(
-        rig.outbox("Slow").len(),
+        kept.len(),
         1,
         "the next run finds the message in the outbox"
     );
+    assert_eq!(
+        kept[0].attempts, 1,
+        "the try counts, so the next run looks in Sent before sending it again"
+    );
     hanging.release();
+}
+
+#[test]
+fn a_message_that_cannot_be_built_while_quitting_is_kept_as_a_draft() {
+    // No gpg, so signing fails the same way on every computer and nothing
+    // runs the person's own keyring.
+    crate::core::WITHOUT_ENGINES.set(true);
+    let rig = Rig::new(Duration::from_secs(5));
+    crate::core::WITHOUT_ENGINES.set(false);
+    let mut draft = rig.draft("Unsigned");
+    draft.sign = true;
+    rig.sending.send(draft, SendWhen::Now, Signature::AsWritten);
+    rig.idle();
+    let flushed = rig.quit();
+    rig.until("the flush ends", |_| flushed.get());
+    assert!(
+        !rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Reopened(..))),
+        "no composer opens on an app that is closing: {:?}",
+        rig.window.told()
+    );
+    assert_eq!(rig.gone_out(), 0);
+    assert!(rig.outbox("Unsigned").is_empty());
+    let saved = rig.gmail.with(|state| {
+        state
+            .drafts
+            .values()
+            .filter(|raw| String::from_utf8_lossy(raw).contains("Subject: Unsigned"))
+            .count()
+    });
+    assert_eq!(saved, 1, "the message waits in Drafts");
 }
 
 #[test]

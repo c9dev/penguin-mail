@@ -345,8 +345,8 @@ impl Core {
             outbox,
             rules,
             config: RefCell::new(config),
-            pgp: Pgp::find().ok(),
-            smime: Smime::find().ok(),
+            pgp: found(|| Pgp::find().ok()),
+            smime: found(|| Smime::find().ok()),
             verdicts: RefCell::default(),
             misses: RefCell::new(misses),
             switch_offers: RefCell::default(),
@@ -2684,6 +2684,22 @@ impl<N: Net> Net for Watched<N> {
         )
         .await
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Opens the next cores on this thread without gpg or gpgsm, so a test
+    /// that has an engine fail never runs the person's own.
+    pub(crate) static WITHOUT_ENGINES: Cell<bool> = const { Cell::new(false) };
+}
+
+/// The engine `find` finds, or none for a test that asked for none.
+fn found<T>(find: impl FnOnce() -> Option<T>) -> Option<T> {
+    #[cfg(test)]
+    if WITHOUT_ENGINES.get() {
+        return None;
+    }
+    find()
 }
 
 #[cfg(test)]
