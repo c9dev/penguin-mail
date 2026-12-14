@@ -55,9 +55,15 @@ fn credentials_hide_the_password_in_debug() {
 
 #[test]
 fn channel_binding_hashes_the_certificate_with_its_signature_hash() {
-    let made = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
-    let der = made.cert.der().to_vec();
-    // rcgen signs with ECDSA over SHA-256, so the certificate hash is SHA-256.
+    // rcgen 0.14.12 signs by default with P-384 and SHA-384, so ask for P-256.
+    let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+    let der = rcgen::CertificateParams::new(vec!["localhost".into()])
+        .unwrap()
+        .self_signed(&key)
+        .unwrap()
+        .der()
+        .to_vec();
+    // ECDSA over SHA-256, so the certificate hash is SHA-256.
     let mut app = b"tls-server-end-point:".to_vec();
     app.extend_from_slice(&Sha256::digest(&der));
     let mut gss = vec![0; 16];

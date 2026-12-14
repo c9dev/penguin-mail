@@ -338,13 +338,28 @@ impl<A: Accounts> Invitations<A> {
                 if !mailrs_store::calendar::synced(c, account_id)? {
                     return Ok(Vec::new());
                 }
-                mailrs_store::calendar::with_uid(
+                let mut found = mailrs_store::calendar::with_uid(
                     c,
                     account_id,
                     &uid,
                     around - LOOK_AROUND,
                     around + LOOK_AROUND,
-                )
+                )?;
+                // A copy that lists the account's own address without
+                // marking it as the account is not the account's to
+                // answer, such as the organizer's own copy on a calendar
+                // they share. Answering it would be refused, so the
+                // answer goes to the organizer by mail instead. A guest
+                // list without the address, as for a mailing list, stays.
+                if let Some(account) = mailrs_store::accounts::account(c, account_id)? {
+                    found.retain(|o| {
+                        !o.event
+                            .guests
+                            .iter()
+                            .any(|g| !g.me && g.email.eq_ignore_ascii_case(&account.email))
+                    });
+                }
+                Ok(found)
             })
             .await?;
         Ok(pick(found, occurrence, from, near))

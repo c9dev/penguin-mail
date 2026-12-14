@@ -20,7 +20,8 @@ mod sent;
 
 pub use graph::{Area, FakeGraph, FakeMail, GraphState, ReplyWrites};
 pub use imap::{
-    FakeImap, FakeMailbox, FakeMessage, FakeSmtp, ImapState, SmtpState, Submitted, raw_message,
+    FakeImap, FakeMailbox, FakeMessage, FakeSmtp, Hold as ImapHold, ImapState, SmtpState,
+    Submitted, raw_message,
 };
 pub use jmap::{FakeEmail, FakeHold, FakeJmap, FakeMailbox as FakeJmapMailbox, JmapState, Sent};
 pub use mailrs_dav::client::Kind as DavKind;

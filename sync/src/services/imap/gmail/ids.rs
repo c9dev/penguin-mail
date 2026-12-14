@@ -67,6 +67,31 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         uidvalidity: u32,
         uids: &[u32],
     ) -> Result<Vec<FlagsOf>, BackendError> {
+        let paired = self.gm_observe_pairs(mailbox, uids).await?;
+        let mut known = self.known();
+        for flags in &paired {
+            if let Some(meta) = &flags.gmail {
+                known.places.put(
+                    meta.id(),
+                    Location {
+                        mailbox: mailbox.to_string(),
+                        uidvalidity,
+                        uid: flags.uid,
+                    },
+                );
+            }
+        }
+        Ok(paired)
+    }
+
+    /// Reads flags and Gmail ids without changing the adapter's cached
+    /// locations. An overlapping write may have moved a message since
+    /// the scan read it, so only its accepted result can update the store.
+    pub(super) async fn gm_observe_pairs(
+        &self,
+        mailbox: &str,
+        uids: &[u32],
+    ) -> Result<Vec<FlagsOf>, BackendError> {
         let mut paired = Vec::with_capacity(uids.len());
         for chunk in uids.chunks(UIDS_PER_FETCH) {
             let set = UidSet::from_uids(chunk.iter().copied());
@@ -75,15 +100,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                     .flags
                     .iter()
                     .any(|f| f.eq_ignore_ascii_case("\\Deleted"));
-                if let Some(meta) = flags.gmail.as_ref().filter(|_| !deleted) {
-                    self.known().places.put(
-                        meta.id(),
-                        Location {
-                            mailbox: mailbox.to_string(),
-                            uidvalidity,
-                            uid: flags.uid,
-                        },
-                    );
+                if flags.gmail.is_some() && !deleted {
                     paired.push(flags);
                 }
             }
@@ -94,6 +111,18 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
     /// Where each of the hex `ids` is now, found by one search a batch in
     /// All Mail, then Trash, then Spam. An id nobody holds is left out.
     pub(in crate::services::imap) async fn gm_find(
+        &self,
+        ids: &[String],
+    ) -> Result<HashMap<String, Location>, BackendError> {
+        let found = self.gm_find_without_caching(ids).await?;
+        let mut known = self.known();
+        for (id, at) in &found {
+            known.places.put(id.clone(), at.clone());
+        }
+        Ok(found)
+    }
+
+    pub(super) async fn gm_find_without_caching(
         &self,
         ids: &[String],
     ) -> Result<HashMap<String, Location>, BackendError> {
@@ -112,12 +141,16 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 }
                 let keys = format!("{} UNDELETED", gm_msgid(&numbers));
                 let uids = self.api.search(mailbox, &keys).await?;
-                for flags in self.gm_pair(mailbox, selected.uidvalidity, &uids).await? {
-                    if let Some(meta) = &flags.gmail {
-                        let id = meta.id();
-                        if let Some(at) = self.known().places.get(&id) {
-                            found.insert(id, at);
-                        }
+                for flags in self.gm_observe_pairs(mailbox, &uids).await? {
+                    if let Some(meta) = flags.gmail {
+                        found.insert(
+                            meta.id(),
+                            Location {
+                                mailbox: mailbox.clone(),
+                                uidvalidity: selected.uidvalidity,
+                                uid: flags.uid,
+                            },
+                        );
                     }
                 }
             }
