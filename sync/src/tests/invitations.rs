@@ -579,6 +579,49 @@ async fn an_invitation_on_the_organizers_shared_copy_is_answered_by_mail() {
     );
 }
 
+/// An invitation sent to a mailing list lists no guest as the account,
+/// yet the copy is on the account's own calendar: the answer goes
+/// through the calendar, not by mail.
+#[tokio::test]
+async fn an_invitation_to_a_mailing_list_is_answered_through_the_calendar() {
+    let h = harness().await;
+    let list = Guest {
+        email: "team@example.com".into(),
+        ..Guest::default()
+    };
+    let organizer = Guest {
+        email: "priya@example.com".into(),
+        organizer: true,
+        ..Guest::default()
+    };
+    let event = Ev {
+        guests: vec![list, organizer],
+        organizer: Some("priya@example.com".into()),
+        ..on_copy("design-review", OCCURRENCE)
+    };
+    read_copy_at(&h, vec![event], MARCH_2026).await;
+    let invitations = invitations(&h);
+    let invitation = read(&invite(0, "20260310T090000Z"));
+    invitations
+        .open(h.account_id, "m1", &invite(0, "20260310T090000Z"), 1_000)
+        .await
+        .unwrap();
+
+    let sent = invitations
+        .answer(
+            h.account_id,
+            &invitation,
+            &me(),
+            Answer::Yes,
+            Scope::Series,
+            None,
+            MARCH_2026,
+        )
+        .await
+        .unwrap();
+    assert_eq!(sent.told, Told::Calendar);
+}
+
 #[tokio::test]
 async fn an_invitation_with_no_organizer_has_nobody_to_answer() {
     let h = harness().await;
