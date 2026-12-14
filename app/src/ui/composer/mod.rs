@@ -16,7 +16,6 @@ mod pictures;
 mod recipients;
 mod removals;
 mod richbuffer;
-mod saving;
 pub mod spell;
 mod web_picture;
 mod work;
@@ -30,12 +29,12 @@ use mailrs_store::templates::Template;
 
 use self::editor::Editor;
 use self::recipients::Recipients;
-use self::saving::Saving;
 use self::work::Work;
 use super::autocomplete::Contacts;
 use super::{labelled_by, name, name_with_shortcut, roving};
 use crate::web::WebView;
 use mailrs_client::attachcheck::Promise;
+use mailrs_client::compose::saving::{self, Saving};
 use mailrs_client::compose::{
     Asking, Built, Draft, FileBytes, Forwarded, Gate, OutgoingAttachment, SendWhen, build,
     format_recipients, gate, html_to_send, is_address, kept_mask, masked_site, new_message_id,

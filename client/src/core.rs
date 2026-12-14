@@ -207,6 +207,16 @@ impl Core {
         self.demo_folder.as_ref().map(|folder| folder.path())
     }
 
+    /// The in-memory Gmail behind a demo Gmail account, for tests that
+    /// check what went out.
+    #[cfg(test)]
+    pub(crate) fn demo_gmail(
+        &self,
+        account_id: AccountId,
+    ) -> Option<Arc<mailrs_sync::fake::FakeGmail>> {
+        self.demo_mail.as_ref()?.gmail(account_id)
+    }
+
     /// Opens the store and starts syncing every account.
     pub fn open(demo: bool) -> Result<Rc<Core>> {
         let runtime = tokio::runtime::Builder::new_multi_thread()
@@ -2680,7 +2690,7 @@ impl<N: Net> Net for Watched<N> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::sync::{Arc, Mutex, PoisonError};
 
     use super::Core;
@@ -2693,8 +2703,9 @@ mod tests {
     /// (`DemoFolder::make` numbers them), so the tests here share no file.
     /// Each core also starts a runtime and seeds a whole demo store, so the
     /// tests hold this for as long as a core lives and the run keeps one
-    /// in memory at a time.
-    static DEMO: Mutex<()> = Mutex::new(());
+    /// in memory at a time. Other modules' tests that open a demo core
+    /// take it too.
+    pub(crate) static DEMO: Mutex<()> = Mutex::new(());
 
     #[test]
     fn attaching_a_shared_mailbox_while_removal_waits_keeps_its_owner_running() {

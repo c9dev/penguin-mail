@@ -1,0 +1,412 @@
+//! Sending against the demo core, with a clock the test moves by hand
+//! and a window that writes down what it was told.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::{Arc, MutexGuard, PoisonError};
+use std::time::Duration;
+
+use futures::channel::oneshot;
+use futures::executor::LocalPool;
+use futures::future::{FutureExt, LocalBoxFuture};
+use futures::task::LocalSpawnExt;
+use mailrs_domain::{AccountId, Address, MessageMeta};
+use mailrs_store::outbox::Queued;
+use mailrs_sync::fake::FakeGmail;
+use mailrs_sync::now_millis;
+
+use super::{Clock, HeldId, SendNotices, SendSettings, Sending, Sent, Signature, Went, prepared};
+use crate::compose::{Built, Draft, SendWhen};
+use crate::core::Core;
+// Each test opens a demo core of its own, and takes turns with the
+// core's own tests that do.
+use crate::core::tests::DEMO;
+
+/// Time that moves only when the test says so. Work spawned on it runs
+/// on the test's own pool.
+struct HandClock {
+    now: Cell<Duration>,
+    sleepers: RefCell<Vec<(Duration, oneshot::Sender<()>)>>,
+    spawner: futures::executor::LocalSpawner,
+}
+
+impl HandClock {
+    fn advance(&self, by: Duration) {
+        let now = self.now.get() + by;
+        self.now.set(now);
+        let sleepers = std::mem::take(&mut *self.sleepers.borrow_mut());
+        let (due, later): (Vec<_>, Vec<_>) = sleepers.into_iter().partition(|(at, _)| *at <= now);
+        *self.sleepers.borrow_mut() = later;
+        for (_, wake) in due {
+            let _ = wake.send(());
+        }
+    }
+}
+
+impl Clock for HandClock {
+    fn sleep(&self, d: Duration) -> LocalBoxFuture<'static, ()> {
+        let (wake, woken) = oneshot::channel();
+        self.sleepers.borrow_mut().push((self.now.get() + d, wake));
+        async move {
+            let _ = woken.await;
+        }
+        .boxed_local()
+    }
+
+    fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
+        self.spawner.spawn_local(work).expect("the pool is running");
+    }
+}
+
+/// The person's Undo Send delay, and no signature to add.
+struct Delay(Duration);
+
+impl SendSettings for Delay {
+    fn undo_delay(&self) -> Duration {
+        self.0
+    }
+
+    fn signed(&self, draft: Draft) -> Draft {
+        draft
+    }
+}
+
+/// What the window was told, in order.
+#[derive(Debug, Clone, PartialEq)]
+enum Told {
+    UndoOffered(HeldId, Duration),
+    Reopened(String, Option<String>),
+    Sent(Went, AccountId),
+    Toast(String),
+    OutboxChanged,
+    Reminders(usize),
+}
+
+#[derive(Default)]
+struct Window {
+    told: RefCell<Vec<Told>>,
+}
+
+impl Window {
+    fn told(&self) -> Vec<Told> {
+        self.told.borrow().clone()
+    }
+
+    fn sent(&self) -> Vec<Went> {
+        self.told()
+            .into_iter()
+            .filter_map(|told| match told {
+                Told::Sent(went, _) => Some(went),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn offered(&self) -> Vec<HeldId> {
+        self.told()
+            .into_iter()
+            .filter_map(|told| match told {
+                Told::UndoOffered(held, _) => Some(held),
+                _ => None,
+            })
+            .collect()
+    }
+}
+
+impl SendNotices for Window {
+    fn undo_offered(&self, held: HeldId, delay: Duration) -> bool {
+        self.told.borrow_mut().push(Told::UndoOffered(held, delay));
+        true
+    }
+
+    fn reopen(&self, draft: Draft, problem: Option<&str>) {
+        self.told
+            .borrow_mut()
+            .push(Told::Reopened(draft.subject, problem.map(str::to_string)));
+    }
+
+    fn sent(&self, sent: Sent) {
+        self.told
+            .borrow_mut()
+            .push(Told::Sent(sent.went, sent.account_id));
+    }
+
+    fn toast(&self, text: &str) {
+        self.told.borrow_mut().push(Told::Toast(text.to_string()));
+    }
+
+    fn outbox_changed(&self) {
+        self.told.borrow_mut().push(Told::OutboxChanged);
+    }
+
+    fn reminders_returned(&self, newest: Vec<MessageMeta>) {
+        self.told.borrow_mut().push(Told::Reminders(newest.len()));
+    }
+}
+
+struct Rig {
+    sending: Rc<Sending>,
+    clock: Rc<HandClock>,
+    window: Rc<Window>,
+    pool: RefCell<LocalPool>,
+    gmail: Arc<FakeGmail>,
+    account: AccountId,
+    email: String,
+    core: Rc<Core>,
+    _demo: MutexGuard<'static, ()>,
+}
+
+impl Rig {
+    fn new(delay: Duration) -> Rig {
+        let demo = DEMO.lock().unwrap_or_else(PoisonError::into_inner);
+        let core = Core::open(true).expect("the demo core opens");
+        let accounts =
+            futures::executor::block_on(core.read(mailrs_store::accounts::list_accounts))
+                .expect("the demo lists its accounts");
+        let (account, email, gmail) = accounts
+            .iter()
+            .find_map(|a| Some((a.id, a.email.clone(), core.demo_gmail(a.id)?)))
+            .expect("the demo has a Gmail account");
+        for _ in 0..400 {
+            if core.account(account).is_some() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        assert!(core.account(account).is_some(), "the account never started");
+        let pool = LocalPool::new();
+        let clock = Rc::new(HandClock {
+            now: Cell::new(Duration::ZERO),
+            sleepers: RefCell::default(),
+            spawner: pool.spawner(),
+        });
+        let window = Rc::new(Window::default());
+        let sending = Sending::new(
+            Rc::clone(&core),
+            Rc::clone(&clock) as Rc<dyn Clock>,
+            Rc::new(Delay(delay)),
+            Rc::clone(&window) as Rc<dyn SendNotices>,
+        );
+        Rig {
+            sending,
+            clock,
+            window,
+            pool: RefCell::new(pool),
+            gmail,
+            account,
+            email,
+            core,
+            _demo: demo,
+        }
+    }
+
+    fn draft(&self, subject: &str) -> Draft {
+        let mut draft = Draft::new(
+            self.account,
+            Address {
+                name: None,
+                email: self.email.clone(),
+            },
+        );
+        draft.to = vec![Address {
+            name: None,
+            email: "ann@example.com".into(),
+        }];
+        draft.subject = subject.into();
+        draft.markdown = "Hello".into();
+        draft
+    }
+
+    /// Messages Gmail has taken to send.
+    fn gone_out(&self) -> usize {
+        self.gmail.with(|state| state.sent.len())
+    }
+
+    /// The outbox's rows for the message with `subject`. The demo keeps
+    /// samples of its own there.
+    fn outbox(&self, subject: &str) -> Vec<Queued> {
+        let rows = futures::executor::block_on(self.core.read(mailrs_store::outbox::list))
+            .expect("the outbox reads");
+        rows.into_iter()
+            .filter(|row| row.subject == subject)
+            .collect()
+    }
+
+    /// Runs what is ready, waiting on the engine's thread in between,
+    /// until `done` holds.
+    fn until(&self, what: &str, done: impl Fn(&Rig) -> bool) {
+        for _ in 0..1_000 {
+            self.pool.borrow_mut().run_until_stalled();
+            if done(self) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        panic!("never: {what}; told {:?}", self.window.told());
+    }
+
+    /// Runs what is ready for a while, for a check that nothing happens.
+    fn idle(&self) {
+        for _ in 0..20 {
+            self.pool.borrow_mut().run_until_stalled();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+}
+
+#[test]
+fn a_send_waits_out_the_undo_delay_then_reaches_the_outbox() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending
+        .send(rig.draft("Lunch"), SendWhen::Now, Signature::AsWritten);
+    rig.idle();
+    assert_eq!(rig.window.offered().len(), 1, "Undo is offered");
+    assert_eq!(rig.sending.holding(), 1);
+    rig.clock.advance(Duration::from_secs(4));
+    rig.idle();
+    assert_eq!(rig.gone_out(), 0, "still inside the delay");
+    assert!(rig.window.sent().is_empty());
+    rig.clock.advance(Duration::from_secs(1));
+    rig.until("the message goes out", |rig| rig.gone_out() == 1);
+    rig.until("the window hears", |rig| rig.window.sent() == [Went::Now]);
+    assert_eq!(rig.sending.holding(), 0);
+    assert!(rig.window.told().contains(&Told::OutboxChanged));
+}
+
+#[test]
+fn undo_inside_the_delay_sends_nothing() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending
+        .send(rig.draft("Oops"), SendWhen::Now, Signature::AsWritten);
+    rig.idle();
+    let [held] = rig.window.offered()[..] else {
+        panic!("one Undo offered: {:?}", rig.window.told());
+    };
+    rig.clock.advance(Duration::from_secs(2));
+    assert!(rig.sending.undo(held), "the message was still in hand");
+    assert!(!rig.sending.undo(held), "a second Undo has nothing to take");
+    assert!(
+        rig.window
+            .told()
+            .contains(&Told::Reopened("Oops".into(), None)),
+        "the composer comes back without a complaint"
+    );
+    rig.clock.advance(Duration::from_secs(10));
+    rig.idle();
+    assert_eq!(rig.gone_out(), 0);
+    assert!(rig.window.sent().is_empty());
+    assert!(rig.outbox("Oops").is_empty());
+    assert_eq!(rig.sending.holding(), 0);
+}
+
+#[test]
+fn quit_inside_the_delay_sends_at_once() {
+    let rig = Rig::new(Duration::from_secs(5));
+    rig.sending.send(
+        rig.draft("Before I go"),
+        SendWhen::Now,
+        Signature::AsWritten,
+    );
+    rig.idle();
+    rig.clock.advance(Duration::from_secs(1));
+    let flushed = Rc::new(Cell::new(false));
+    let done = Rc::clone(&flushed);
+    let flush = rig.sending.flush_for_quit();
+    rig.pool
+        .borrow()
+        .spawner()
+        .spawn_local(async move {
+            flush.await;
+            done.set(true);
+        })
+        .unwrap();
+    rig.until("the flush ends", |_| flushed.get());
+    assert_eq!(rig.gone_out(), 1, "the held message went before quitting");
+    assert_eq!(rig.window.sent(), [Went::Now]);
+    assert_eq!(rig.sending.holding(), 0);
+    // The delay running out later finds nothing left to send.
+    rig.clock.advance(Duration::from_secs(10));
+    rig.idle();
+    assert_eq!(rig.gone_out(), 1);
+}
+
+#[test]
+fn send_later_schedules_and_the_scheduler_sends_when_due() {
+    let rig = Rig::new(Duration::from_secs(5));
+    let at = now_millis() + 300;
+    rig.sending.send(
+        rig.draft("Tomorrow"),
+        SendWhen::At(at),
+        Signature::AsWritten,
+    );
+    rig.until("it is scheduled", |rig| rig.outbox("Tomorrow").len() == 1);
+    rig.until("the window says when", |rig| {
+        rig.window
+            .told()
+            .iter()
+            .any(|told| matches!(told, Told::Toast(_)))
+    });
+    assert!(
+        rig.window.offered().is_empty(),
+        "Send Later has no Undo delay"
+    );
+    assert_eq!(rig.gone_out(), 0);
+    rig.sending.start_scheduler();
+    rig.idle();
+    std::thread::sleep(Duration::from_millis(400));
+    assert_eq!(rig.gone_out(), 0, "the scheduler waits for its turn");
+    rig.clock.advance(super::SCHEDULER_INTERVAL);
+    rig.until("the due message goes out", |rig| {
+        rig.window.sent() == [Went::Later]
+    });
+    rig.until("the outbox empties", |rig| {
+        rig.outbox("Tomorrow").is_empty()
+    });
+}
+
+#[test]
+fn a_zero_delay_sends_at_once() {
+    let rig = Rig::new(Duration::ZERO);
+    rig.sending
+        .send(rig.draft("Right away"), SendWhen::Now, Signature::AsWritten);
+    rig.until("the message goes out", |rig| rig.gone_out() == 1);
+    rig.until("the window hears", |rig| rig.window.sent() == [Went::Now]);
+    assert!(rig.window.offered().is_empty());
+    assert_eq!(rig.sending.holding(), 0);
+}
+
+fn plain_draft() -> Draft {
+    let mut draft = Draft::new(
+        1,
+        Address {
+            name: None,
+            email: "dana@example.com".into(),
+        },
+    );
+    draft.to = vec![Address {
+        name: None,
+        email: "ann@example.com".into(),
+    }];
+    draft
+}
+
+#[test]
+fn bytes_the_composer_built_go_out_as_they_are() {
+    let handed = Built::Message(b"the composer's own bytes".to_vec());
+    assert_eq!(
+        prepared(&plain_draft(), Some(handed.clone()), 0, "id@example.com"),
+        Ok(handed)
+    );
+}
+
+#[test]
+fn a_message_nobody_built_is_built_here() {
+    let Ok(Built::Message(raw)) = prepared(&plain_draft(), None, 0, "id@example.com") else {
+        panic!("a plain draft builds whole");
+    };
+    assert!(
+        String::from_utf8(raw)
+            .unwrap()
+            .contains("To: <ann@example.com>")
+    );
+}

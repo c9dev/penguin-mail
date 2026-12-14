@@ -9,6 +9,7 @@
 //! text stripped from the same blocks.
 
 mod html_signature;
+pub mod saving;
 mod senders;
 
 pub use html_signature::{

@@ -167,15 +167,14 @@ pub struct App {
     photos: Rc<crate::photos::ContactPhotos>,
     /// Sender logos, by domain, shown where a contact has no photo.
     logos: Rc<crate::logos::Logos>,
-    /// Messages waiting out the Undo Send delay.
-    pending_sends: Cell<usize>,
+    /// Sending: the Undo Send delay, Send Later and the outbox loop.
+    sending: Rc<mailrs_client::sending::Sending>,
     /// Hunspell dictionaries already read, by the languages they cover.
     /// Every open composer shares them, because reading one is slow; they
     /// go when the last composer using them closes.
     dictionaries: dictionaries::Shared<spell::Dictionaries>,
     /// Which languages a dictionary is installed for, read once.
     installed_dictionaries: RefCell<Option<Vec<String>>>,
-    scheduler_running: Cell<bool>,
     /// How full each account's server said it was, read hourly.
     storage: Rc<storage::ServerSpace<storage::CoreStorage>>,
     /// The timer for the next event reminder check. Each check replaces
@@ -225,7 +224,8 @@ impl App {
         let app_id = gio_app
             .application_id()
             .map_or_else(|| crate::APP_ID.to_string(), |id| id.to_string());
-        let app = Rc::new(App {
+        let app = Rc::new_cyclic(|weak| App {
+            sending: App::new_sending(&core, weak),
             gio: gio_app.clone(),
             core,
             window: RefCell::new(None),
@@ -277,10 +277,8 @@ impl App {
             calendar_api_off_told: Cell::new(false),
             photos: Rc::new(crate::photos::ContactPhotos::new()),
             logos,
-            pending_sends: Cell::new(0),
             dictionaries: dictionaries::Shared::default(),
             installed_dictionaries: RefCell::new(None),
-            scheduler_running: Cell::new(false),
             storage,
             reminder_wake: RefCell::new(None),
             reminders_running: Cell::new(false),
@@ -769,7 +767,7 @@ impl App {
             if app.shed_generation.get() != generation || app.open_windows.get() > 0 {
                 return;
             }
-            if app.core.busy() || app.pending_sends.get() > 0 {
+            if app.core.busy() || app.sending_held() {
                 app.shed_after(generation, 10);
                 return;
             }
