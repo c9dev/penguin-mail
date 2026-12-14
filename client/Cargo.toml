@@ -29,7 +29,7 @@ url.workspace = true
 
 # The locale's week start and clock, as Windows names them.
 [target."cfg(windows)".dependencies]
-windows = { version = "0.62", features = ["Win32_Globalization"] }
+windows = { version = "0.101", features = ["Win32_Globalization"] }
 
 [dev-dependencies]
 # Test messages carry Gmail labels the way sync stores them.
