@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- On macOS, a native main window and composer can be turned on in Preferences.
 - Run Rule Now, in each rule's menu in the Rules window, and Run All Rules Now at the top of it, apply your rules to mail you already have. Pick a folder, see how many messages each rule would change, then run. Undo takes the whole run back. Rules Penguin Mail cannot check exactly, such as ones that forward mail or use Gmail search operators, say why they are left out.
 - Install Penguin Mail on macOS from its Homebrew tap, and get later releases with `brew upgrade`.
 - Install Penguin Mail on Windows from its Scoop bucket, and get later releases with `scoop update`.

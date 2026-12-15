@@ -1,0 +1,171 @@
+# The native Mac windows
+
+Penguin Mail on macOS can show a main window and a composer written in
+SwiftUI instead of GTK. They are opt-in and unfinished: with the switch off,
+the app is the GTK app it always was. This page says what the native windows
+do, how to build and try them, the three rules that keep the Swift code
+portable, which windows still come from GTK, and what is not there yet.
+
+## What they do
+
+The native main window has a sidebar of accounts and mailboxes, a message
+list and a conversation. The list shows threads with unread, flag and attachment marks, and
+shows non-Latin text, including Japanese and right-to-left names. The conversation shows each message's HTML, loads remote
+images by the settings in `settings.toml` (with a prompt when a thread mixes
+senders), saves attachments, and takes Reply, Reply All, Forward, Archive,
+Move to Trash, Flag and Mark as Read or Unread, each with an Undo toast.
+
+The native composer has From, To, Cc, Bcc and Subject, bold, italic, links,
+bulleted and numbered lists, and attachments. Send goes through Undo Send
+with the delay from settings. Drafts are saved as in the GTK composer.
+
+Both follow `settings.toml`: the Undo Send delay, threading, mark-read
+policy, remote images, signatures and categories. New Message, Reply and
+`mailto:` links open the native composer while the switch is on.
+Notifications and the Dock badge stay with the GTK code, which opens a
+thread in whichever main window is in use.
+
+## Build and try
+
+The native windows need macOS 26 and the Swift toolchain that comes with
+Xcode.
+
+```sh
+cargo build -p mailrs --features native-mac
+```
+
+builds the app with them. `app/build.rs` runs `scripts/build-native-mac.sh`,
+which writes UniFFI's Swift bindings into `macos/Generated` and builds the
+Swift package as a static library under `target/native-mac`. Run
+`scripts/build-native-mac.sh` by hand before `swift test --package-path macos`.
+`scripts/install-macos.sh` takes cargo flags, so
+`scripts/install-macos.sh --features native-mac` puts a native-capable
+`Penguin Mail.app` in `/Applications`.
+
+In a build with `native-mac`, open Preferences and turn on "Use
+the new Mac window". The app asks to restart. "Restart Now" quits the way
+Quit does (drafts saved, pending sends handled) and opens the app again;
+"Later" keeps the setting and the current window until the next start. Turn
+the switch off to get the GTK window back. The setting is
+`native_mac_window` in `settings.toml`, off by default.
+
+## The three rules
+
+The native code is worth having only if a later move to a fully native app
+costs window shells and app-level jobs, not views. Three rules keep that
+true, and `scripts/check-native-rules.sh` checks them in CI.
+
+1. **Views do not know their host.** `PenguinMailUI` imports SwiftUI,
+   Foundation, Observation, WebKit and the generated `ffi` module, and names
+   no GTK, GLib, window, panel, alert or application type. Window shells, the
+   menu bar and app start live in `PenguinMailGTKHost`. The package's target
+   graph forbids the dependency the other way, and the script fails on a
+   forbidden name.
+2. **The `ffi` interface is the native app's interface.** No GTK or GLib type
+   or main-loop idea appears in it. Calls are async functions and plain
+   records, and engine events arrive through one listener. `ffi` runs its
+   owner either on GTK's main thread (hosted, as the app does now) or on a
+   thread of its own, and its tests run in both modes. The script fails on
+   `gtk`, `glib`, `gio`, `gdk` or libadwaita in the dependency tree of `ffi`
+   or `client`.
+3. **One handover point to GTK.** A SwiftUI view that needs a window still in
+   GTK asks by intent through the `Handover` protocol, never by naming GTK.
+   `app/src/native/handover.rs` is the only place that opens a GTK window on
+   Swift's behalf. GTK windows never embed SwiftUI and SwiftUI never embeds
+   GTK. The script fails on a GTK window opened from Swift anywhere else.
+
+## The handover list
+
+Every request the native windows make of GTK. The list shrinks as windows
+move to SwiftUI, and it is empty before the switch is the only window.
+
+- Add an account.
+- Open Preferences, by page name. An unknown page opens Preferences and
+  writes a line to the log.
+- Open the calendar.
+- Open contacts.
+- Open the assistant.
+
+A handover brings the GTK main window forward. The calendar, contacts and
+the assistant are panes in it, and Preferences and Add Account are dialogs
+on it.
+
+## Not in the first PR
+
+Everything the GTK build does on macOS that the native windows leave out.
+While the switch is off, nobody loses any of it.
+
+Main window:
+
+- Gmail search and its suggestions.
+- Selecting several threads, and actions across accounts.
+- Flags in seven colors (the native window has one), and labels: applying,
+  creating, renaming, coloring, moving to folders.
+- Categories and Categorize Sender.
+- Cards for bookings, orders, bills and codes.
+- Sender logos and contact photos in the list.
+- Security marks, and reading OpenPGP and S/MIME.
+- Links without trackers, and link safety checks.
+- Translating messages, and find in a conversation.
+- Invitations in mail, and opening `.eml` and `.ics` files.
+- Junk, Trash and All Mail beyond listing them, and Empty Trash.
+- VIPs, Smart Mailboxes, Remind Me, follow-ups and Mute.
+- The Outbox view and scheduled messages.
+- Customizing the list, arranging the sidebar and Export.
+- Unsubscribe and Block Sender.
+- The assistant pane.
+
+Composer:
+
+- Markdown mode, templates and Send Later.
+- Recipient suggestions from contacts.
+- HTML signatures and send-as aliases.
+- OpenPGP and S/MIME signing and encryption, and read receipts.
+- The attachment reminder.
+
+Windows that stay in GTK until their own change:
+
+- Account setup of every kind, the certificate review and signing in again.
+- Preferences, rules, automatic replies and Hide My Email.
+- Calendar and contacts.
+- The assistant's own windows and settings.
+
+Not tested yet, and to check with the first real port: input methods, drag
+and drop between a GTK and a native window, full screen and VoiceOver.
+
+Shipping: the fully native host that removes GTK from the macOS build, a
+Homebrew cask, and a thread-safe `Core` if another frontend needs one.
+
+## Known effects and gaps
+
+- Composers opened from ready-made drafts open the GTK composer even with the
+  switch on. That covers the assistant's drafts, editing a saved or scheduled
+  draft, and GTK's Undo Send reopening a message GTK sent.
+- Notices that only the GTK main window shows are not shown while the native
+  window is in use.
+- Quitting by a signal skips the native composers' save. Quit, Dock Quit and
+  logout go through the app's Quit and save them.
+- The native composer has no underline, because the rich text model has none.
+  The GTK composer has none either.
+- Quick actions are not merged into one toast with one Undo, and a toast
+  counts the mail asked for, not the mail done.
+- These parts of a conversation do nothing yet: preview, save all
+  attachments, the message menu, the link menu, the contact, view source,
+  summarize and explain, cards and the read receipt buttons. Quoted text and
+  expanding older messages work.
+- Attachment types are guessed from about 25 file extensions. Other files go
+  out as `application/octet-stream`.
+- The sidebar ignores GTK's hidden and reordered unified mailboxes.
+- The second page of unified All Mail repeats rows of the first. This is an
+  older bug in `sync` and shows in GTK too.
+- The native build targets macOS 26. A release with the feature on needs
+  that as its minimum, which is a product decision to make before shipping.
+
+## Words
+
+Swift views get their words from the same gettext catalogue as the Rust code.
+They call `tr("...")` and fill named values with `fill(...)`, both from
+`PenguinMailUI`. `scripts/update-po.sh` reads every Swift file under
+`macos/Sources` through `scripts/extract-swift-po.py`, which takes only the
+plain string given to `tr`. A new string needs European Portuguese in
+`po/pt_PT.po` in the same change.

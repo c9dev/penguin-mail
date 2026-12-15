@@ -4,7 +4,11 @@ Terms the code and its docs use for Gmail mail. The `domain` crate holds the cod
 
 ## Glossary
 
-**Seasonal touches**: the holiday dress of the window: the dressed-up penguin in the sidebar's corner (not in a narrow window), the season's scene in the empty reading pane and the empty inbox, the greeting toast on a holiday's first day, the hat on the tray and About icons, and the season's accent. Six holidays, each with a window of local dates (`mailrs_client::seasonal`; Easter is Western, Lunar New Year comes from a table through 2045). It never reaches a message, the composer, a list row or anything sent. The art is cut from the approved mockup by `scripts/seasonal-art.mjs` into trees of moving groups and static pictures, drawn in `snapshot` by `ui::seasonal::canvas` with no web view. _Avoid_: theme, easter egg.
+**Handover**: a native Mac window's request that GTK open a window it still draws, such as Preferences or Add Account. Swift asks by intent through the `Handover` protocol, never by naming GTK, and `app/src/native/handover.rs` is the only place that opens the window. `docs/macos-native.md` lists them. `mailrs_ffi::HandoverRequest`. _Avoid_: callback, bridge.
+
+**Owner**: what runs the core for `ffi`. Hosted runs it on GTK's main thread, as the app does; own thread runs it on a thread of its own, as a fully native app would. Both modes run the same tests. `mailrs_ffi::owner::Owner`. _Avoid_: runtime, host.
+
+**Native window switch**: the `native_mac_window` setting, off by default, that opens the SwiftUI main window and composer instead of GTK's at the next start. Preferences shows it only in a build with the `native-mac` feature. _Avoid_: new UI toggle.
 
 **Teams meeting**: a Microsoft calendar event with an online meeting created by Microsoft Graph. On a calendar that supports Teams, the editor shows the switch below the guests. Invitations include a Teams meeting by default, and the organizer can turn it off for each account or new event. The request goes in the queued creation and Graph returns the join link with the event; if Graph refuses it, the event is made without one and the window says so. `Event::teams_request`, `Calendar::supports_teams`. _Avoid_: online meeting, Teams link.
 
