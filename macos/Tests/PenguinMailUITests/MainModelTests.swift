@@ -81,6 +81,21 @@ struct MainModelTests {
         try await until("the sidebar read") { model.sidebarReads > before }
     }
 
+    @Test func aSidebarRefreshFollowsLabelsChanged() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let before = model.sidebarReads
+        model.engineChanged(.labelsChanged(account: 1))
+        try await until("the sidebar read") { model.sidebarReads > before }
+    }
+
+    @Test func aFailedWriteIsSaidAsTheToast() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.engineChanged(.writeFailed(message: "Could not archive"))
+        #expect(model.toast == "Could not archive")
+    }
+
     @Test func anAccountThatLeavesTakesItsRowsAndOpenThreadWithIt() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

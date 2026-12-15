@@ -125,12 +125,17 @@ public final class MainModel {
         list = nil
     }
 
-    /// What the engine says. Accounts changing, or counts going stale,
-    /// send the sidebar back to the core.
+    /// What the engine says. Accounts, labels or counts changing send the
+    /// sidebar back to the core; a write that failed, whether an action
+    /// from this window or the engine's own, is said in Rust's words.
     public func engineChanged(_ event: EngineEvent) {
         switch event {
-        case .accountsChanged, .countsStale:
+        case .accountsChanged, .countsStale, .labelsChanged:
             Task { await refreshSidebar() }
+        case .writeFailed(let message):
+            // The action did not happen, so there is nothing to take back.
+            undoToken = nil
+            toast = message
         default:
             break
         }
