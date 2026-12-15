@@ -64,14 +64,25 @@ const DEMO_ID: &str = if cfg!(feature = "packaging-flatpak") {
     "io.github.c9dev.PenguinMail.Demo"
 };
 
-/// Turns on Preferences' switch for the native Mac windows in this
-/// run's preferences. Only builds with the native windows know it.
+/// Turns on Preferences' switch for the native Mac windows in a demo's
+/// own preferences. Only builds with the native windows know it, and
+/// only beside `--demo`: anywhere else it would write the person's.
 const NATIVE_WINDOW: &str = "--native-window";
 
-/// Whether this build takes `arg` as a start option.
-fn known_option(arg: &str) -> bool {
+/// Whether this build takes `arg` as a start option, in a launch that
+/// is a `demo` or not.
+fn known_option(arg: &str, demo: bool) -> bool {
     matches!(arg, "--background" | "--demo" | "--compose")
-        || (cfg!(all(target_os = "macos", feature = "native-mac")) && arg == NATIVE_WINDOW)
+        || (cfg!(all(target_os = "macos", feature = "native-mac")) && demo && arg == NATIVE_WINDOW)
+}
+
+/// The first option in `args`, after the program's name, that this
+/// build does not take. `-Embedding` counts only for a toast's launch.
+fn unknown_option(args: &[String], embedded: bool) -> Option<&String> {
+    let demo = args.iter().any(|a| a == "--demo");
+    args.iter()
+        .skip(1)
+        .find(|a| a.starts_with('-') && !(embedded && *a == "-Embedding") && !known_option(a, demo))
 }
 
 fn usage() -> String {
@@ -88,7 +99,7 @@ fn usage() -> String {
     #[cfg(all(target_os = "macos", feature = "native-mac"))]
     let usage = format!(
         "{usage}\n{}",
-        gettext("  --native-window  turn on the new Mac window, as Preferences does")
+        gettext("  --native-window  with --demo, open the demo in the new Mac window")
     );
     usage
 }
@@ -323,11 +334,7 @@ fn main() -> glib::ExitCode {
     // toast, after the app has quit. The click itself arrives through the
     // COM class `notifications` registers.
     let embedded = cfg!(windows) && args.iter().any(|a| a == "-Embedding");
-    if let Some(unknown) = args
-        .iter()
-        .skip(1)
-        .find(|a| a.starts_with('-') && !(embedded && *a == "-Embedding") && !known_option(a))
-    {
+    if let Some(unknown) = unknown_option(&args, embedded) {
         let line = fill(
             &gettext("penguin-mail: unknown option {option}"),
             &[("option", unknown)],
@@ -348,7 +355,7 @@ fn main() -> glib::ExitCode {
     // a demo starts in the native windows, and how Restart Now brings
     // one back in them.
     #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    let native_window = args.iter().any(|a| a == NATIVE_WINDOW);
+    let native_window = demo && args.iter().any(|a| a == NATIVE_WINDOW);
     // A toast click opens its own window, so the start has none of its own.
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {
@@ -669,7 +676,10 @@ mod tests {
 
     #[cfg(unix)]
     use super::path_from_variant;
-    use super::{FileKind, NATIVE_WINDOW, NamedFile, file_kind, known_option, named_file, usage};
+    use super::{
+        FileKind, NATIVE_WINDOW, NamedFile, file_kind, known_option, named_file, unknown_option,
+        usage,
+    };
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")
@@ -772,11 +782,36 @@ mod tests {
     #[test]
     fn the_native_window_option_exists_only_where_the_native_windows_do() {
         let native = cfg!(all(target_os = "macos", feature = "native-mac"));
-        assert_eq!(known_option(NATIVE_WINDOW), native);
+        assert_eq!(known_option(NATIVE_WINDOW, true), native);
+        assert!(!known_option(NATIVE_WINDOW, false));
         assert_eq!(usage().contains(NATIVE_WINDOW), native);
         for known in ["--background", "--demo", "--compose"] {
-            assert!(known_option(known), "{known}");
+            assert!(known_option(known, false), "{known}");
         }
-        assert!(!known_option("--native"));
+        assert!(!known_option("--native", true));
+    }
+
+    #[test]
+    fn the_native_window_option_goes_only_with_the_demo() {
+        // Outside the demo it would turn the switch on in the person's own
+        // preferences, so it is refused there as any unknown option is.
+        let native = cfg!(all(target_os = "macos", feature = "native-mac"));
+        let words = |list: &[&str]| -> Vec<String> {
+            std::iter::once("penguin-mail")
+                .chain(list.iter().copied())
+                .map(String::from)
+                .collect()
+        };
+        let alone = words(&[NATIVE_WINDOW]);
+        assert_eq!(
+            unknown_option(&alone, false).map(String::as_str),
+            Some(NATIVE_WINDOW)
+        );
+        let with_demo = words(&["--demo", NATIVE_WINDOW]);
+        let refused = unknown_option(&with_demo, false).map(String::as_str);
+        assert_eq!(refused, (!native).then_some(NATIVE_WINDOW));
+        let before_demo = words(&[NATIVE_WINDOW, "--demo"]);
+        let refused = unknown_option(&before_demo, false).map(String::as_str);
+        assert_eq!(refused, (!native).then_some(NATIVE_WINDOW));
     }
 }

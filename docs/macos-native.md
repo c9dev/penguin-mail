@@ -68,14 +68,13 @@ open -n "/Applications/Penguin Mail.app" --args --demo --native-window
 cargo run -p mailrs --features native-mac -- --demo --native-window
 ```
 
-`--native-window` turns the switch on in the preferences of the run, before
-the windows open, so Preferences shows it on. In the demo those preferences
-are the demo's own, and Restart Now starts the demo again with
-`--native-window` when the switch is on and without it when it is off.
-Outside the demo the option turns the switch on in `settings.toml`, as
-Preferences would, and it stays on until turned off there; Restart Now then
-leaves the option out and follows the setting. Builds without `native-mac`
-do not know the option and refuse it as they refuse any unknown one.
+`--native-window` turns the switch on in the demo's own preferences before
+the windows open, so Preferences shows it on, and Restart Now starts the
+demo again with `--native-window` when the switch is on and without it when
+it is off. The option goes only with `--demo`, so it never touches your own
+`settings.toml`: without `--demo`, and in builds without `native-mac`, it is
+refused as any unknown option is. A second `--demo` launch while a demo copy
+runs only brings that copy forward, and its `--native-window` is ignored.
 
 ## The three rules
 
