@@ -16,10 +16,11 @@ struct ThreadList: View {
             }
         }
         // A double-click or Return opens the conversation in a window of
-        // its own, and so does the row's menu.
+        // its own, and so does the row's menu. The menu acts on the row
+        // clicked, which a right-click does not select, as in Mail.
         .contextMenu(forSelectionType: ThreadKey.self) { keys in
             if let key = keys.first {
-                Button(tr("Open in New Window")) { model.openInWindow(key) }
+                RowMenuItems(model: model, key: key)
             }
         } primaryAction: { keys in
             if let key = keys.first { model.openInWindow(key) }
@@ -40,6 +41,23 @@ struct ThreadList: View {
             }
         }
         .navigationTitle(model.listTitle)
+    }
+}
+
+/// The entries of one row's menu.
+private struct RowMenuItems: View {
+    let model: MainModel
+    let key: ThreadKey
+
+    var body: some View {
+        let row = model.row(key)
+        ForEach(Array(RowMenu.entries.enumerated()), id: \.offset) { _, entry in
+            if let title = entry.title(flagged: row?.flagged == true, unread: row?.unread == true) {
+                Button(title) { Task { await RowMenu.run(entry, on: key, in: model) } }
+            } else {
+                Divider()
+            }
+        }
     }
 }
 

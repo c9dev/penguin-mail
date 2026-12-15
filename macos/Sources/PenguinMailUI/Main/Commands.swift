@@ -62,16 +62,51 @@ enum MainAction: CaseIterable, Identifiable {
         self == .newMessage || model.selection != nil
     }
 
-    @MainActor func run(_ model: MainModel) async {
+    /// Runs the action on the conversation `key` names, or the one shown.
+    @MainActor func run(_ model: MainModel, on key: ThreadKey? = nil) async {
         switch self {
         case .newMessage: await model.newMessage()
-        case .reply: await model.respond(.reply)
-        case .replyAll: await model.respond(.replyAll)
-        case .forward: await model.respond(.forward)
-        case .archive: await model.perform(.archive)
-        case .trash: await model.perform(.trash)
-        case .flag: await model.perform(.toggleFlag)
-        case .readState: await model.perform(model.selectedRow?.unread == true ? .markRead : .markUnread)
+        case .reply: await model.respond(.reply, to: key)
+        case .replyAll: await model.respond(.replyAll, to: key)
+        case .forward: await model.respond(.forward, to: key)
+        case .archive: await model.perform(.archive, on: key)
+        case .trash: await model.perform(.trash, on: key)
+        case .flag: await model.perform(.toggleFlag, on: key)
+        case .readState:
+            let row = key.flatMap(model.row) ?? model.selectedRow
+            await model.perform(row?.unread == true ? .markRead : .markUnread, on: key)
+        }
+    }
+}
+
+/// A row's menu in the list, in Mail's order, holding only what the
+/// window can do. It acts on the row clicked, which need not be the one
+/// shown.
+enum RowMenu: Hashable {
+    case openInWindow
+    case action(MainAction)
+    case divider
+
+    static let entries: [RowMenu] = [
+        .openInWindow, .action(.reply), .action(.replyAll), .action(.forward), .divider,
+        .action(.readState), .action(.flag), .divider, .action(.archive), .action(.trash),
+    ]
+
+    /// The entry's words for a row flagged or not, read or not; none for
+    /// a divider.
+    func title(flagged: Bool, unread: Bool) -> String? {
+        switch self {
+        case .openInWindow: tr("Open in New Window")
+        case .action(let action): action.title(flagged: flagged, unread: unread)
+        case .divider: nil
+        }
+    }
+
+    @MainActor static func run(_ entry: RowMenu, on key: ThreadKey, in model: MainModel) async {
+        switch entry {
+        case .openInWindow: model.openInWindow(key)
+        case .action(let action): await action.run(model, on: key)
+        case .divider: break
         }
     }
 }

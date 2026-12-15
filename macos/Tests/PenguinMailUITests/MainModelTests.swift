@@ -184,6 +184,42 @@ struct MainModelTests {
         try await until("the sidebar's count") { (model.mailboxes.first { $0.key == inbox }?.unread ?? before) < before }
     }
 
+    @Test func aRowsMenuFollowsMailsOrderAndTheRowsState() {
+        let unreadUnflagged = RowMenu.entries.map { $0.title(flagged: false, unread: true) }
+        #expect(
+            unreadUnflagged == [
+                tr("Open in New Window"), tr("Reply"), tr("Reply All"), tr("Forward"), nil,
+                tr("Mark as Read"), tr("Flag"), nil, tr("Archive"), tr("Move to Trash"),
+            ])
+        let readFlagged = RowMenu.entries.map { $0.title(flagged: true, unread: false) }
+        #expect(readFlagged[5] == tr("Mark as Unread"))
+        #expect(readFlagged[6] == tr("Unflag"))
+    }
+
+    @Test func aRowsMenuActsOnThatRowAndLeavesTheConversationShown() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        var drafts: [DraftData] = []
+        model.compose = { drafts.append($0) }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count > 2 }
+        let shown = model.rows[0].key
+        let other = model.rows[2].key
+        let flagged = model.rows[2].flagged
+        model.select(thread: shown)
+        try await until("the conversation") { model.page != nil }
+        let page = try #require(model.page)
+        await RowMenu.run(.action(.flag), on: other, in: model)
+        try await until("the other row's flag") { model.rows.first { $0.key == other }?.flagged == !flagged }
+        await RowMenu.run(.action(.reply), on: other, in: model)
+        #expect(drafts.first?.replyTo?.threadId == other.threadId)
+        await RowMenu.run(.action(.archive), on: other, in: model)
+        try await until("the archived row to leave") { !model.rows.contains { $0.key == other } }
+        // The reader stays where they were.
+        #expect(model.selection == shown)
+        #expect(model.page == page)
+    }
+
     @Test func aMessageOpensAndClosesFromItsHeader() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

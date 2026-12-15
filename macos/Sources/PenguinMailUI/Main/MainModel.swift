@@ -282,10 +282,12 @@ public final class MainModel {
 
     // MARK: Actions
 
-    /// Runs a mail command on the conversation shown and steps on when Rust
-    /// says the mail left the mailbox.
-    public func perform(_ command: MailCommand) async {
-        guard let key = selection, let from = mailbox else { return }
+    /// Runs a mail command on the conversation `key` names, or the one
+    /// shown, and steps on when Rust says the mail left the mailbox. A row
+    /// other than the one shown, from its menu, leaves the reading pane as
+    /// it is.
+    public func perform(_ command: MailCommand, on key: ThreadKey? = nil) async {
+        guard let key = key ?? selection, let from = mailbox else { return }
         do {
             let outcome = try await mail.act(command: command, threads: [key], from: from)
             if let text = outcome.toast { toast = text }
@@ -312,11 +314,17 @@ public final class MainModel {
 
     /// The row of the conversation shown.
     public var selectedRow: ThreadRow? {
-        selection.flatMap { chosen in rows.first { $0.key == chosen } }
+        selection.flatMap(row)
     }
 
-    public func respond(_ kind: ReplyKindData) async {
-        guard let key = selection else { return }
+    /// The row `key` names, while the list holds it.
+    public func row(_ key: ThreadKey) -> ThreadRow? {
+        rows.first { $0.key == key }
+    }
+
+    /// Answers the conversation `key` names, or the one shown.
+    public func respond(_ kind: ReplyKindData, to key: ThreadKey? = nil) async {
+        guard let key = key ?? selection else { return }
         do {
             // The core answers the newest message unless the row names one.
             compose(try await mail.respond(kind: kind, to: key, messageId: key.messageId))

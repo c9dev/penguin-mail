@@ -22,6 +22,10 @@ shows non-Latin text, including Japanese and right-to-left names. The conversati
 images by the settings in `settings.toml` (with a prompt when a thread mixes
 senders), saves attachments, and takes Reply, Reply All, Forward, Archive,
 Move to Trash, Flag and Mark as Read or Unread, each with an Undo toast.
+A right-click on a row opens Mail's menu for it: Open in New Window,
+Reply, Reply All, Forward, Mark as Read or Unread, Flag or Unflag,
+Archive and Move to Trash. It acts on the row clicked and leaves the
+conversation shown as it is.
 
 A double-click on a row, Return, the row's Open in New Window, or
 Command-O opens the conversation in a window of its own, as in the GTK
