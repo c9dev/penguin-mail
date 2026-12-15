@@ -41,7 +41,12 @@ export MACOSX_DEPLOYMENT_TARGET=26.0
 # link, so this build keeps no incremental state and no debug info. With
 # them it took 13 GB.
 export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
-"${CARGO:-cargo}" build --quiet -p mailrs-ffi -p mailrs-uniffi-bindgen
+"${CARGO:-cargo}" build --quiet -p mailrs-uniffi-bindgen
+# ffi/Cargo.toml names only `lib`, so the static library the Swift tests
+# link is asked for here, beside the rlib the generator reads. It is this
+# Mac's architecture alone: the host library built below holds no Rust,
+# and the app links ffi's rlib through cargo.
+"${CARGO:-cargo}" rustc --quiet -p mailrs-ffi --lib --crate-type lib,staticlib
 rust=$CARGO_TARGET_DIR/debug
 
 # The bindings read the interface out of the compiled library, so they

@@ -8,9 +8,11 @@ rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-# `lib` for the GTK app, which links the scaffolding into its own binary;
-# `staticlib` for a native host that links this crate alone.
-crate-type = ["lib", "staticlib"]
+# Only `lib`: the GTK app links the scaffolding into its own binary. The
+# static library the Swift tests link is about 1.4 GB in a debug build, so
+# scripts/build-native-mac.sh asks for it with `cargo rustc` rather than
+# every build of the workspace writing one.
+crate-type = ["lib"]
 
 [features]
 # Lets this crate's own tests run any job on the owner, such as one that
