@@ -33,10 +33,12 @@ pub struct Language {
 /// The directory holding the compiled translations. An installed copy
 /// keeps them under the prefix it was installed into; a copy run from the
 /// build tree reads `target/locale`, which `scripts/update-po.sh` fills,
-/// so `--demo` speaks the same language as an installed app.
-pub fn locale_dir() -> PathBuf {
+/// so `--demo` speaks the same language as an installed app. `None` when
+/// this computer has no catalogue of ours at all, and gettext then keeps
+/// the place it names for the platform itself.
+pub fn locale_dir() -> Option<PathBuf> {
     if let Some(named) = std::env::var_os(LOCALE_DIR) {
-        return PathBuf::from(named);
+        return Some(PathBuf::from(named));
     }
     // `<prefix>/bin/penguin-mail` once installed, `target/<profile>/
     // penguin-mail` in the build tree: both sit two directories below the
@@ -44,14 +46,47 @@ pub fn locale_dir() -> PathBuf {
     let above = mailrs_client::exe::path()
         .ok()
         .and_then(|exe| exe.parent().and_then(Path::parent).map(Path::to_path_buf));
-    let Some(above) = above else {
-        return PathBuf::from("/usr/share/locale");
+    let ours = above.into_iter().flat_map(catalogues);
+    // The system's own, when the app's place holds none. GLib names them
+    // for this desktop and this prefix, `/usr/share` being only the first
+    // entry it starts from, so a copy installed under `/usr/local` or kept
+    // in a Flatpak is found where its own desktop finds it.
+    ours.chain(system_catalogues().filter(|directory| has_ours(directory)))
+        .next()
+}
+
+/// The catalogue directories of this desktop: each folder GLib lists for
+/// data, under `locale`, which is where a GNU package's words go.
+fn system_catalogues() -> impl Iterator<Item = PathBuf> {
+    gtk::glib::system_data_dirs()
+        .into_iter()
+        .map(|share| share.join("locale"))
+}
+
+/// The catalogue directories under the prefix `above`, in the order they
+/// are worth trying. An installed copy keeps them under `share/locale` and
+/// a copy run from the build tree under `locale`.
+fn catalogues(above: PathBuf) -> impl Iterator<Item = PathBuf> {
+    [above.join("share/locale"), above.join("locale")]
+        .into_iter()
+        .filter(|directory| has_ours(directory))
+}
+
+/// Whether `directory` holds a compiled catalogue of ours in any language.
+/// A language directory is what the app looks in, so one is enough to say
+/// this is where they all are.
+fn has_ours(directory: &Path) -> bool {
+    let Ok(entries) = std::fs::read_dir(directory) else {
+        return false;
     };
-    let installed = above.join("share/locale");
-    match installed.is_dir() {
-        true => installed,
-        false => above.join("locale"),
-    }
+    entries.filter_map(Result::ok).any(|entry| {
+        entry
+            .path()
+            .join("LC_MESSAGES")
+            .join(DOMAIN)
+            .with_extension("mo")
+            .is_file()
+    })
 }
 
 /// What the environment holds once a start has settled the language: the
@@ -144,7 +179,12 @@ pub fn bind(chosen: &str) {
             }
         }
     }
-    if gettextrs::bindtextdomain(DOMAIN, locale_dir()).is_err() {
+    // With no catalogue of ours anywhere, gettext keeps the place it names
+    // for the platform, which is the right one for a copy this code does not
+    // know how to find.
+    if let Some(directory) = locale_dir()
+        && gettextrs::bindtextdomain(DOMAIN, directory).is_err()
+    {
         return;
     }
     let _ = gettextrs::bind_textdomain_codeset(DOMAIN, "UTF-8");
@@ -186,11 +226,13 @@ fn messages_locale_is_bare() -> bool {
 /// catalogue is installed, British English among them. A language is left out until
 /// its `.mo` is there, so the list never offers one that would do nothing.
 pub fn choices() -> Vec<Language> {
-    let dir = locale_dir();
     let mut languages = vec![Language {
         code: "en".into(),
         name: "English (United States)".into(),
     }];
+    let Some(dir) = locale_dir() else {
+        return languages;
+    };
     for (code, name) in TRANSLATED {
         let catalogue = dir
             .join(code)
@@ -324,5 +366,75 @@ mod tests {
             (first.code.as_str(), first.name.as_str()),
             ("en", "English (United States)")
         );
+    }
+
+    /// A prefix with a `share/locale` holding other programs' words, which
+    /// is what a loader in a library prefix makes the app's own place look
+    /// like, offers the app nothing, so its search falls through to the
+    /// system's catalogues rather than stopping on words it cannot read.
+    #[test]
+    fn a_prefix_without_our_words_offers_nothing() {
+        let prefix = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(prefix.path().join("share/locale/de/LC_MESSAGES")).unwrap();
+        std::fs::write(
+            prefix.path().join("share/locale/de/LC_MESSAGES/libc.mo"),
+            b"",
+        )
+        .unwrap();
+
+        assert_eq!(catalogues(prefix.path().to_path_buf()).next(), None);
+    }
+
+    /// The installed tree keeps its catalogues under `share/locale`.
+    #[test]
+    fn an_installed_prefix_is_found_by_its_catalogues() {
+        let prefix = tempfile::tempdir().unwrap();
+        let catalogues_here = prefix.path().join("share/locale");
+        std::fs::create_dir_all(catalogues_here.join("ru/LC_MESSAGES")).unwrap();
+        std::fs::write(
+            catalogues_here
+                .join("ru/LC_MESSAGES")
+                .join(DOMAIN)
+                .with_extension("mo"),
+            b"",
+        )
+        .unwrap();
+
+        assert_eq!(
+            catalogues(prefix.path().to_path_buf()).collect::<Vec<_>>(),
+            vec![catalogues_here]
+        );
+    }
+
+    /// A copy run from the build tree reads `target/locale`, which
+    /// `scripts/update-po.sh` fills, and finds it even though `target` has
+    /// no `share/locale` at all.
+    #[test]
+    fn a_build_tree_is_found_under_locale() {
+        let target = tempfile::tempdir().unwrap();
+        let catalogues_here = target.path().join("locale");
+        std::fs::create_dir_all(catalogues_here.join("ru/LC_MESSAGES")).unwrap();
+        std::fs::write(
+            catalogues_here
+                .join("ru/LC_MESSAGES")
+                .join(DOMAIN)
+                .with_extension("mo"),
+            b"",
+        )
+        .unwrap();
+
+        assert_eq!(
+            catalogues(target.path().to_path_buf()).collect::<Vec<_>>(),
+            vec![catalogues_here]
+        );
+    }
+
+    /// Nothing beside the program at all, as a bare `cargo run` has, is not
+    /// a reason to find no catalogue.
+    #[test]
+    fn an_empty_prefix_offers_nothing() {
+        let prefix = tempfile::tempdir().unwrap();
+
+        assert_eq!(catalogues(prefix.path().to_path_buf()).next(), None);
     }
 }
