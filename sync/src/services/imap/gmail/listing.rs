@@ -400,6 +400,17 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         &self,
         wants: Vec<Want>,
     ) -> Result<Found, BackendError> {
+        self.gm_fetch_at(wants, None).await
+    }
+
+    /// A thread refresh supplies its own observed locations. It can be
+    /// overtaken by a write, so it must leave the shared cache alone.
+    async fn gm_fetch_at(
+        &self,
+        wants: Vec<Want>,
+        mut observed: Option<HashMap<String, Location>>,
+    ) -> Result<Found, BackendError> {
+        let isolated = observed.is_some();
         let boxes = self.gm_synced().await?;
         let mut found = Found::default();
         let mut left: Vec<String> = Vec::new();
@@ -420,6 +431,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 break;
             }
             let located: HashMap<String, Location> = match pass {
+                0 if isolated => observed.take().unwrap_or_default(),
                 0 => {
                     let known = self.known();
                     left.iter()
@@ -436,7 +448,11 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                         .filter(|id| Location::parse(id).is_none())
                         .cloned()
                         .collect();
-                    self.gm_find(&hex).await?
+                    if isolated {
+                        self.gm_find_without_caching(&hex).await?
+                    } else {
+                        self.gm_find(&hex).await?
+                    }
                 }
             };
             let mut by_mailbox: BTreeMap<String, Vec<(String, Location)>> = BTreeMap::new();
@@ -456,7 +472,9 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                     .into_iter()
                     .partition(|(_, at)| at.uidvalidity == selected.uidvalidity);
                 for (id, _) in stale {
-                    self.known().places.forget(&id);
+                    if !isolated {
+                        self.known().places.forget(&id);
+                    }
                     if Location::parse(&id).is_some() {
                         renumbered.push(id);
                     }
@@ -470,7 +488,9 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                         fetched.into_iter().map(|f| (f.uid, f)).collect();
                     for (id, at) in chunk {
                         let Some(fetched) = by_uid.remove(&at.uid) else {
-                            self.known().places.forget(id);
+                            if !isolated {
+                                self.known().places.forget(id);
+                            }
                             continue;
                         };
                         let right = fetched
@@ -478,7 +498,9 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                             .as_ref()
                             .is_some_and(|g| Location::parse(id).is_some() || g.id() == *id);
                         if !right || keywords::is_deleted(&fetched.flags) {
-                            self.known().places.forget(id);
+                            if !isolated {
+                                self.known().places.forget(id);
+                            }
                             continue;
                         }
                         metas.push((id.clone(), at.clone(), fetched));
@@ -528,7 +550,7 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         threads: Vec<String>,
     ) -> Result<Found, BackendError> {
         let boxes = self.gm_synced().await?;
-        let mut wants = Vec::new();
+        let mut observed = HashMap::new();
         for thread in &threads {
             let Some(number) = super::ids::msgid_of(thread) else {
                 continue;
@@ -537,14 +559,22 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 let (uidvalidity, uids) = self
                     .gm_matching(&mailbox, &format!("{} UNDELETED", gm_thrid(number)))
                     .await?;
-                for flags in self.gm_pair(&mailbox, uidvalidity, &uids).await? {
+                for flags in self.gm_observe_pairs(&mailbox, &uids).await? {
                     if let Some(meta) = flags.gmail {
-                        wants.push(Want::message(meta.id()));
+                        observed.insert(
+                            meta.id(),
+                            Location {
+                                mailbox: mailbox.clone(),
+                                uidvalidity,
+                                uid: flags.uid,
+                            },
+                        );
                     }
                 }
             }
         }
-        let found = self.gm_fetch(wants).await?;
+        let wants = observed.keys().cloned().map(Want::message).collect();
+        let found = self.gm_fetch_at(wants, Some(observed)).await?;
         let mut whole: BTreeMap<String, Vec<MessageMeta>> = BTreeMap::new();
         for meta in &found.metas {
             whole

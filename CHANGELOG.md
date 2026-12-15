@@ -18,6 +18,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 ### Fixed
 
 - Asking the assistant to read a PDF no longer crashes the app.
+- The interface keeps its language when the app starts through a launcher outside its own folder, such as a wrapper that runs it through another loader. Before, every word came out English and Preferences offered no other language.
 - Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
 - On a Mac, files dragged from Finder onto a message attach to it.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
@@ -39,6 +40,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Mail accounts reconnect at once after the computer wakes from sleep or the network changes, instead of staying offline for about ten minutes. Check for Mail and pull to refresh also reconnect an account that shows as offline.
 - Quoted history in German, French, Italian and Dutch replies written in Outlook folds away like it does in English.
 - A meeting invitation you sent yourself no longer asks you to answer it in the conversation.
+- Accepting an Outlook invitation that sits on a calendar the organizer shares with you no longer fails with "HTTP 400 ErrorInvalidRequest". The invitation card answers the organizer by mail, and the calendar no longer offers Accept on the organizer's own copy of their meeting.
 
 ## 1.1.1 (2026-12-04)
 

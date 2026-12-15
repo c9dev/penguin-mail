@@ -45,8 +45,32 @@ pub fn prepare() -> std::io::Result<()> {
         std::env::set_var("GIO_MODULE_DIR", resources.join("gio/modules"));
         std::env::set_var("FONTCONFIG_PATH", resources.join("etc/fonts"));
         std::env::set_var("FONTCONFIG_FILE", resources.join("etc/fonts/fonts.conf"));
+        // Finder starts apps with no locale variables, and Pango then picks
+        // fallback fonts that lack kana; Terminal sets LANG, so do the same.
+        if ["LC_ALL", "LC_CTYPE", "LANG"]
+            .iter()
+            .all(|name| std::env::var_os(name).is_none_or(|value| value.is_empty()))
+            && let Some(lang) = posix_locale(
+                &objc2_foundation::NSLocale::currentLocale()
+                    .localeIdentifier()
+                    .to_string(),
+            )
+        {
+            std::env::set_var("LANG", lang);
+        }
     }
     Ok(())
+}
+
+/// The LANG value for a macOS locale identifier such as `zh-Hans_CN` or
+/// `en_US@rg=gbzzzz`.
+fn posix_locale(identifier: &str) -> Option<String> {
+    let identifier = identifier.split('@').next()?;
+    let (language, region) = identifier.split_once('_')?;
+    let language = language.split('-').next()?;
+    let region = region.rsplit('_').next()?;
+    let letters = |part: &str| !part.is_empty() && part.chars().all(|c| c.is_ascii_alphabetic());
+    (letters(language) && letters(region)).then(|| format!("{language}_{region}.UTF-8"))
 }
 
 fn loader_paths(template: &str, contents: &Path) -> String {
@@ -61,6 +85,21 @@ fn loader_paths(template: &str, contents: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn posix_locale_drops_the_script_and_the_options() {
+        assert_eq!(
+            super::posix_locale("zh-Hans_CN").as_deref(),
+            Some("zh_CN.UTF-8")
+        );
+        assert_eq!(
+            super::posix_locale("en_US@rg=gbzzzz").as_deref(),
+            Some("en_US.UTF-8")
+        );
+        assert_eq!(super::posix_locale("pt_PT").as_deref(), Some("pt_PT.UTF-8"));
+        assert_eq!(super::posix_locale("en"), None);
+        assert_eq!(super::posix_locale(""), None);
+    }
+
     #[test]
     fn loader_paths_keep_spaces_and_escape_quotes_and_backslashes() {
         let path = std::path::Path::new("/Applications/A \"mail\"\\copy.app/Contents");
