@@ -85,6 +85,15 @@ jobs:
           appimage=$(any '^(app|client|packaging/appimage)/|^scripts/(appimage|test-appimage|stage)\.sh$|^(Cargo\.lock|Cargo\.toml)$|^\.github/workflows/(appimage|ci)\.yml$')
           # What the Swift windows build from, and the three rules' checks.
           native_mac=$(any '^(ffi|macos|client)/|^app/src/native/|^app/(build\.rs|Cargo\.toml|src/main\.rs)$|^(Cargo\.lock|Cargo\.toml)$|^scripts/(build-native-mac|check-native-rules)\.sh$|^\.github/workflows/(native-mac|ci)\.yml$')
+          # The native-mac feature also gates code elsewhere in app/: Rust
+          # files that name it, or reach crate::native, count too.
+          if [ "$native_mac" = false ]; then
+            while IFS= read -r f; do
+              case "$f" in
+                *.rs) if [ -f "$f" ] && grep -Eq 'native-mac|crate::native' "$f"; then native_mac=true; fi ;;
+              esac
+            done <<<"$files"
+          fi
           # macOS-only sources: files under macos paths, and Rust files that
           # name target_os = "macos" (find them with a grep over *.rs). The
           # modules main.rs gates on macOS never name it, so they're listed.
