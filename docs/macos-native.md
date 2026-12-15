@@ -150,6 +150,10 @@ Homebrew cask, and a thread-safe `Core` if another frontend needs one.
   itself, and the person logs out again. The GTK build has always done this.
 - The native composer has no underline, because the rich text model has none.
   The GTK composer has none either.
+- A numbered list in the native composer starts at 1 and counts up by one,
+  because the rich text model keeps no start number. A line typed "3. Foo"
+  on its own, or one that skips a number, goes out as plain text with the
+  number as typed.
 - Quick actions are not merged into one toast with one Undo, and a toast
   counts the mail asked for, not the mail done.
 - These parts of a conversation do nothing yet: preview, save all

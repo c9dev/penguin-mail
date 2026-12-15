@@ -175,6 +175,15 @@ struct ComposeModelTests {
         #expect(back.contains("Intro &amp; "))
     }
 
+    @Test func a_numbered_line_goes_out_with_the_number_that_was_typed() {
+        // Rust's lists always count from 1, so a list starts there and
+        // goes on one by one; any other numbered line stays text.
+        let html = RichTextBridge.html(from: AttributedString("3. Foo\n4. Bar\n\n1. One\n2. Two\n5. Five"))
+        #expect(html == "<p>3. Foo<br />4. Bar</p><ol><li>One</li><li>Two</li></ol><p>5. Five</p>")
+        let quoted = RichTextBridge.html(from: AttributedString("1. One\n> 2. Two"))
+        #expect(quoted == "<ol><li>One</li></ol><blockquote><p>2. Two</p></blockquote>")
+    }
+
     @Test func a_picture_keeps_its_address() {
         let html = "<p>See <img src=\"cid:abc\" alt=\"logo\" /></p>"
         let text = RichTextBridge.attributed(fromHTML: html)

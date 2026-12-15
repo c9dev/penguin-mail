@@ -122,6 +122,9 @@ struct Classified {
     var depth: Int
     var kind: LineKind
     var pieces: [(Character, RichTextBridge.Style)]
+    /// What a numbered line's marker says, and the marker itself.
+    var number: Int?
+    var marker: [(Character, RichTextBridge.Style)] = []
     var isBlank: Bool {
         kind == .text && pieces.allSatisfy { $0.0.isWhitespace }
     }
@@ -139,6 +142,8 @@ enum HTMLWriter {
         }
         let text = rest.prefix(8).map(\.0)
         var kind = LineKind.text
+        var number: Int?
+        var marker: [(Character, RichTextBridge.Style)] = []
         if text.count >= 2, ["•", "-", "*"].contains(text[0]), text[1] == " " {
             kind = .bullet
             rest = rest.dropFirst(2)
@@ -149,10 +154,37 @@ enum HTMLWriter {
                 text[digits.count + 1] == " "
             {
                 kind = .numbered
+                number = Int(String(digits))
+                marker = Array(rest.prefix(digits.count + 2))
                 rest = rest.dropFirst(digits.count + 2)
             }
         }
-        return Classified(depth: depth, kind: kind, pieces: Array(rest))
+        return Classified(depth: depth, kind: kind, pieces: Array(rest), number: number, marker: marker)
+    }
+
+    /// Rust's lists carry no start number, so `<ol>` always counts from 1.
+    /// A numbered line is an item only when it starts a list at 1 or
+    /// follows the item before it at the same depth with the next number;
+    /// any other ("3. Foo" on its own) stays text, marker and all, so the
+    /// recipient reads the number that was typed.
+    static func numbering(_ lines: [Classified]) -> [Classified] {
+        var out: [Classified] = []
+        for var line in lines {
+            if line.kind == .numbered, let number = line.number {
+                let previous = out.last
+                let follows =
+                    previous?.kind == .numbered && previous?.depth == line.depth
+                    && previous?.number.map { $0 + 1 } == number
+                if number != 1 && !follows {
+                    line.kind = .text
+                    line.pieces = line.marker + line.pieces
+                    line.marker = []
+                    line.number = nil
+                }
+            }
+            out.append(line)
+        }
+        return out
     }
 
     private enum Open { case paragraph, bullets, numbers }
@@ -170,7 +202,7 @@ enum HTMLWriter {
             }
             open = nil
         }
-        for line in lines {
+        for line in numbering(lines) {
             if line.isBlank {
                 close()
                 continue
