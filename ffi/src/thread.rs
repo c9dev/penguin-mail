@@ -145,8 +145,9 @@ pub trait ThreadSink: Send + Sync {
     /// The web view that shows it keeps the rules of the GTK app's macOS
     /// view (`app/src/web/macos`): the page's own JavaScript is off, every
     /// navigation is intercepted and none is followed, `mailrs:` links
-    /// (`mailrs:save/{id}`, `mailrs:preview/{id}`, the toggles) are
-    /// handled by the app, and the `mailrs-cid:` scheme is answered
+    /// go to the app, which acts on `mailrs:toggle/{id}` and
+    /// `mailrs:attachment/{id}/{index}` and ignores the others for now,
+    /// and the `mailrs-cid:` scheme is answered
     /// through [`ThreadHandle::inline_picture`]. The page's policy blocks
     /// everything else it does not allow itself. `images_allowed` says
     /// the person or the settings let remote pictures in for this page;

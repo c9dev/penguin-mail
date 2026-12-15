@@ -511,7 +511,10 @@ impl App {
     #[cfg(all(target_os = "macos", feature = "native-mac"))]
     pub(crate) fn native_windows(
         &self,
-    ) -> Option<(Arc<mailrs_ffi::PenguinMail>, Arc<dyn mailrs_ffi::NativeWindows>)> {
+    ) -> Option<(
+        Arc<mailrs_ffi::PenguinMail>,
+        Arc<dyn mailrs_ffi::NativeWindows>,
+    )> {
         if !self.native_in_use.get() {
             return None;
         }

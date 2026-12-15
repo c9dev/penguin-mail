@@ -36,7 +36,11 @@ fn link_native_mac() {
         "x86_64" => "x86_64",
         other => panic!("no Swift build for the {other} architecture"),
     };
-    let config = if var("PROFILE") == "release" { "release" } else { "debug" };
+    let config = if var("PROFILE") == "release" {
+        "release"
+    } else {
+        "debug"
+    };
     let mut script = Command::new(repo.join("scripts/build-native-mac.sh"));
     script.arg(arch);
     if config == "release" {

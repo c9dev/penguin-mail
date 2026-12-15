@@ -20,7 +20,8 @@ bulleted and numbered lists, and attachments. Send goes through Undo Send
 with the delay from settings. Drafts are saved as in the GTK composer.
 
 Both follow `settings.toml`: the Undo Send delay, threading, mark-read
-policy, remote images, signatures and categories. New Message, Reply and
+policy, remote images, signatures, and the inbox's default category,
+though the native list has no category tabs to switch it. New Message, Reply and
 `mailto:` links open the native composer while the switch is on.
 Notifications and the Dock badge stay with the GTK code, which opens a
 thread in whichever main window is in use.
@@ -101,7 +102,7 @@ Main window:
 - Selecting several threads, and actions across accounts.
 - Flags in seven colors (the native window has one), and labels: applying,
   creating, renaming, coloring, moving to folders.
-- Categories and Categorize Sender.
+- Category tabs and Categorize Sender.
 - Cards for bookings, orders, bills and codes.
 - Sender logos and contact photos in the list.
 - Security marks, and reading OpenPGP and S/MIME.
@@ -143,8 +144,10 @@ Homebrew cask, and a thread-safe `Core` if another frontend needs one.
   draft, and GTK's Undo Send reopening a message GTK sent.
 - Notices that only the GTK main window shows are not shown while the native
   window is in use.
-- Quitting by a signal skips the native composers' save. Quit, Dock Quit and
-  logout go through the app's Quit and save them.
+- Quitting by a signal skips the native composers' save. Quit and Dock Quit
+  go through the app's Quit and save them. A logout runs the same Quit, but
+  GTK answers macOS with a cancel, so the logout stops while the app quits
+  itself, and the person logs out again. The GTK build has always done this.
 - The native composer has no underline, because the rich text model has none.
   The GTK composer has none either.
 - Quick actions are not merged into one toast with one Undo, and a toast

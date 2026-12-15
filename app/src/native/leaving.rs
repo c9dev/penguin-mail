@@ -72,7 +72,8 @@ mod glue {
         };
         leaving.set(true);
         glib::spawn_future_local(async move {
-            let saved = wait_for_saves(windows.save_all(), glib::timeout_future(QUIT_PATIENCE)).await;
+            let saved =
+                wait_for_saves(windows.save_all(), glib::timeout_future(QUIT_PATIENCE)).await;
             leaving.set(false);
             if !saved.leaves() {
                 tracing::warn!("a native composer could not save; staying open");

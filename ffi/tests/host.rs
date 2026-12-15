@@ -89,7 +89,13 @@ fn the_app_reaches_the_native_windows_swift_registered() {
     assert!(futures::executor::block_on(native.save_all()));
     assert_eq!(
         *windows.0.lock().unwrap(),
-        ["main", "thread: t1", "composer: Lunch", "forward", "save all"]
+        [
+            "main",
+            "thread: t1",
+            "composer: Lunch",
+            "forward",
+            "save all"
+        ]
     );
 }
 

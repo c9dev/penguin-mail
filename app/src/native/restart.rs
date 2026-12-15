@@ -152,7 +152,12 @@ mod tests {
         let argv = relaunch(7, exe, &["--demo".into()]);
         assert_eq!(
             words(&argv)[3..],
-            ["sh", "7", "/Users/me/my code/target/debug/penguin-mail", "--demo"]
+            [
+                "sh",
+                "7",
+                "/Users/me/my code/target/debug/penguin-mail",
+                "--demo"
+            ]
         );
         // A folder that only looks like a bundle from its name is not one.
         let loose = Path::new("/tmp/Fake.app/penguin-mail");

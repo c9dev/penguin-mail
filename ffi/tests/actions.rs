@@ -523,7 +523,7 @@ fn the_next_row_follows_the_readers_direction_when_the_setting_says_so() {
             let mut running = Running::open(mode);
             change_settings(&mut running, |s| s.follow_selection_direction = follow);
             running.mail.forward_accounts_changed();
-            let shown = opened(&mut running, unified(StandardBox::Inbox));
+            let mut shown = opened(&mut running, unified(StandardBox::Inbox));
             assert!(shown.rows.len() > 4, "{mode:?}: the inbox has rows");
             let keys: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
             // The reader went up from the fourth row to the third.
@@ -542,9 +542,17 @@ fn the_next_row_follows_the_readers_direction_when_the_setting_says_so() {
                 Some(want),
                 "{mode:?} follow={follow}"
             );
-            let dropped = shown.next(&mut running, "the archived row to go");
-            if let common::list::Heard::DropRows { next, .. } = dropped {
-                assert_eq!(next.as_ref(), Some(want), "{mode:?}: the list says so too");
+            // The row must leave the list. An archive prunes it, which names
+            // no next row, so the outcome is the answer to where the reader
+            // goes; a drop the list did send must agree with it.
+            let archived = keys[2].clone();
+            shown.until(&mut running, "the archived row to go", |shown| {
+                !shown.rows.iter().any(|row| key(row) == archived)
+            });
+            for heard in &shown.log {
+                if let common::list::Heard::DropRows { next, .. } = heard {
+                    assert_eq!(next.as_ref(), Some(want), "{mode:?}: the list says so too");
+                }
             }
         }
     }
