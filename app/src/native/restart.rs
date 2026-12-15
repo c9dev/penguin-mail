@@ -40,6 +40,22 @@ pub(crate) fn relaunch(pid: u32, exe: &Path, args: &[OsString]) -> Vec<OsString>
     argv
 }
 
+/// The flags the next copy starts with: this copy's own, less any
+/// `--native-window`, which a demo gets back when `native` is on.
+/// Outside the demo `settings.toml` keeps the switch, and a flag carried
+/// over would turn it back on.
+pub(crate) fn relaunch_args(args: &[OsString], demo: bool, native: bool) -> Vec<OsString> {
+    let mut kept: Vec<OsString> = args
+        .iter()
+        .filter(|arg| *arg != crate::NATIVE_WINDOW)
+        .cloned()
+        .collect();
+    if demo && native {
+        kept.push(crate::NATIVE_WINDOW.into());
+    }
+    kept
+}
+
 /// The `.app` folder `exe` runs from, when it sits where a bundle keeps
 /// its executable: `Name.app/Contents/MacOS/`.
 fn bundle_of(exe: &Path) -> Option<&Path> {
@@ -70,7 +86,8 @@ mod glue {
     /// and the app stays as it is.
     pub(crate) fn now(app: &Rc<App>) {
         let weak = Rc::downgrade(app);
-        app.leave_with(move || match spawn() {
+        let demo = app.core.demo;
+        app.leave_with(move || match spawn(demo, &weak) {
             Ok(()) => true,
             Err(err) => {
                 tracing::warn!(error = %err, "could not start the relaunch");
@@ -84,9 +101,15 @@ mod glue {
         });
     }
 
-    fn spawn() -> std::io::Result<()> {
+    fn spawn(demo: bool, app: &std::rc::Weak<App>) -> std::io::Result<()> {
         let exe = mailrs_client::exe::launcher()?;
+        // Read as the app leaves, so a switch flipped after Restart Now
+        // was asked still counts.
+        let native = app
+            .upgrade()
+            .is_some_and(|app| app.settings_with(|settings| settings.native_mac_window));
         let args: Vec<_> = std::env::args_os().skip(1).collect();
+        let args = super::relaunch_args(&args, demo, native);
         let argv = super::relaunch(std::process::id(), &exe, &args);
         // A group of its own, so a terminal's Control-C for this copy
         // does not reach the one waiting to start the next.
@@ -106,7 +129,7 @@ mod tests {
     use std::ffi::OsString;
     use std::path::Path;
 
-    use super::relaunch;
+    use super::{relaunch, relaunch_args};
 
     fn words(argv: &[OsString]) -> Vec<&str> {
         argv.iter().map(|a| a.to_str().unwrap()).collect()
@@ -164,6 +187,51 @@ mod tests {
         assert_eq!(
             words(&relaunch(7, loose, &[]))[3..],
             ["sh", "7", "/tmp/Fake.app/penguin-mail"]
+        );
+    }
+
+    fn flags(list: &[&str]) -> Vec<OsString> {
+        list.iter().map(OsString::from).collect()
+    }
+
+    #[test]
+    fn a_demo_comes_back_in_the_windows_its_switch_chose() {
+        // The demo's preferences go with its folder at quit, so the flag
+        // carries the switch across the restart.
+        let on = relaunch_args(&flags(&["--demo"]), true, true);
+        assert_eq!(words(&on), ["--demo", "--native-window"]);
+        let off = relaunch_args(&flags(&["--demo", "--native-window"]), true, false);
+        assert_eq!(words(&off), ["--demo"]);
+        // Started with the flag and still on, it comes back once.
+        let again = relaunch_args(&flags(&["--native-window", "--demo"]), true, true);
+        assert_eq!(words(&again), ["--demo", "--native-window"]);
+        let twice = relaunch_args(
+            &flags(&["--native-window", "--demo", "--native-window"]),
+            true,
+            true,
+        );
+        assert_eq!(words(&twice), ["--demo", "--native-window"]);
+    }
+
+    #[test]
+    fn outside_the_demo_the_saved_setting_decides_the_windows() {
+        // `settings.toml` keeps the switch, so the flag is dropped either
+        // way: carried over, it would turn the switch back on.
+        assert_eq!(
+            words(&relaunch_args(&flags(&["--native-window"]), false, false)),
+            Vec::<&str>::new()
+        );
+        assert_eq!(
+            words(&relaunch_args(
+                &flags(&["--background", "--native-window"]),
+                false,
+                true
+            )),
+            ["--background"]
+        );
+        assert_eq!(
+            words(&relaunch_args(&flags(&["--background"]), false, true)),
+            ["--background"]
         );
     }
 }

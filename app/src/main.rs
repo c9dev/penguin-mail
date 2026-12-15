@@ -64,8 +64,18 @@ const DEMO_ID: &str = if cfg!(feature = "packaging-flatpak") {
     "io.github.c9dev.PenguinMail.Demo"
 };
 
+/// Turns on Preferences' switch for the native Mac windows in this
+/// run's preferences. Only builds with the native windows know it.
+const NATIVE_WINDOW: &str = "--native-window";
+
+/// Whether this build takes `arg` as a start option.
+fn known_option(arg: &str) -> bool {
+    matches!(arg, "--background" | "--demo" | "--compose")
+        || (cfg!(all(target_os = "macos", feature = "native-mac")) && arg == NATIVE_WINDOW)
+}
+
 fn usage() -> String {
-    gettext(
+    let usage = gettext(
         "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] [FILE.ics]
 
   --version      print the version and quit
@@ -74,7 +84,13 @@ fn usage() -> String {
   --compose      open a new message, addressed to ADDRESS when given
   mailto:...     the same as --compose mailto:...
   FILE.ics       open a calendar file, to add its events to a calendar",
-    )
+    );
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    let usage = format!(
+        "{usage}\n{}",
+        gettext("  --native-window  turn on the new Mac window, as Preferences does")
+    );
+    usage
 }
 
 /// A setenv the C runtime itself sees: Rust's env API writes only the
@@ -307,11 +323,11 @@ fn main() -> glib::ExitCode {
     // toast, after the app has quit. The click itself arrives through the
     // COM class `notifications` registers.
     let embedded = cfg!(windows) && args.iter().any(|a| a == "-Embedding");
-    if let Some(unknown) = args.iter().skip(1).find(|a| {
-        a.starts_with('-')
-            && !(embedded && *a == "-Embedding")
-            && !matches!(a.as_str(), "--background" | "--demo" | "--compose")
-    }) {
+    if let Some(unknown) = args
+        .iter()
+        .skip(1)
+        .find(|a| a.starts_with('-') && !(embedded && *a == "-Embedding") && !known_option(a))
+    {
         let line = fill(
             &gettext("penguin-mail: unknown option {option}"),
             &[("option", unknown)],
@@ -328,7 +344,11 @@ fn main() -> glib::ExitCode {
         .ok()
         .and_then(|here| named_file(&raw_args, &here));
     let demo = args.iter().any(|a| a == "--demo");
-    ui::seasonal::init(demo);
+    // The demo's preferences go with its folder at quit, so this is how
+    // a demo starts in the native windows, and how Restart Now brings
+    // one back in them.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    let native_window = args.iter().any(|a| a == NATIVE_WINDOW);
     // A toast click opens its own window, so the start has none of its own.
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {
@@ -403,7 +423,15 @@ fn main() -> glib::ExitCode {
                 // The main loop has not run yet, so the bridge hears every
                 // event the app does.
                 #[cfg(all(target_os = "macos", feature = "native-mac"))]
-                native::start(&app);
+                {
+                    // Saved where this run keeps its preferences, so
+                    // Preferences shows the switch on, and a demo writes
+                    // only its own folder.
+                    if native_window {
+                        app.change_settings(mailrs_client::settings::Change::NativeMacWindow(true));
+                    }
+                    native::start(&app);
+                }
                 *started.borrow_mut() = Some(app);
             }
             Err(err) => {
@@ -641,7 +669,7 @@ mod tests {
 
     #[cfg(unix)]
     use super::path_from_variant;
-    use super::{FileKind, NamedFile, file_kind, named_file};
+    use super::{FileKind, NATIVE_WINDOW, NamedFile, file_kind, known_option, named_file, usage};
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")
@@ -739,5 +767,16 @@ mod tests {
         assert_eq!(file(&["--background", "--demo"]), None);
         assert_eq!(file(&["mailto:ann@example.com"]), None);
         assert_eq!(file(&["--compose", "mailto:ann@example.com"]), None);
+    }
+
+    #[test]
+    fn the_native_window_option_exists_only_where_the_native_windows_do() {
+        let native = cfg!(all(target_os = "macos", feature = "native-mac"));
+        assert_eq!(known_option(NATIVE_WINDOW), native);
+        assert_eq!(usage().contains(NATIVE_WINDOW), native);
+        for known in ["--background", "--demo", "--compose"] {
+            assert!(known_option(known), "{known}");
+        }
+        assert!(!known_option("--native"));
     }
 }

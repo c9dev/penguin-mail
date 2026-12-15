@@ -60,6 +60,23 @@ Quit does (drafts saved, pending sends handled) and opens the app again;
 the switch off to get the GTK window back. The setting is
 `native_mac_window` in `settings.toml`, off by default.
 
+The demo keeps its preferences in a folder it removes at quit, so it takes
+the switch from a start option instead:
+
+```sh
+open -n "/Applications/Penguin Mail.app" --args --demo --native-window
+cargo run -p mailrs --features native-mac -- --demo --native-window
+```
+
+`--native-window` turns the switch on in the preferences of the run, before
+the windows open, so Preferences shows it on. In the demo those preferences
+are the demo's own, and Restart Now starts the demo again with
+`--native-window` when the switch is on and without it when it is off.
+Outside the demo the option turns the switch on in `settings.toml`, as
+Preferences would, and it stays on until turned off there; Restart Now then
+leaves the option out and follows the setting. Builds without `native-mac`
+do not know the option and refuse it as they refuse any unknown one.
+
 ## The three rules
 
 The native code is worth having only if a later move to a fully native app

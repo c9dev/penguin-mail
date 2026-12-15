@@ -2298,4 +2298,23 @@ mod tests {
         settings.set_signature("a@example.com", "   ");
         assert!(settings.signatures.is_empty());
     }
+
+    #[test]
+    fn a_demo_keeps_its_preferences_in_its_own_folder() {
+        // `--demo --native-window` turns the switch on in the demo's
+        // preferences, which must never be the person's own file.
+        if std::env::var_os("MAILRS_SETTINGS").is_some() {
+            return;
+        }
+        let folder = tempfile::tempdir().unwrap();
+        let path = Settings::path_for(Some(folder.path()));
+        assert_eq!(path, folder.path().join("settings.toml"));
+        assert_ne!(path, Settings::default_path());
+        let settings = Settings {
+            native_mac_window: true,
+            ..Settings::default()
+        };
+        settings.save(&path).unwrap();
+        assert!(Settings::open(&path).settings.native_mac_window);
+    }
 }
