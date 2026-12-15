@@ -219,7 +219,7 @@ fn account_of(key: &MailboxKey) -> Option<i64> {
     match key {
         MailboxKey::Unified { .. } => None,
         MailboxKey::Standard { account, .. } | MailboxKey::Label { account, .. } => Some(*account),
-        MailboxKey::Folder { account, .. } => *account,
+        MailboxKey::Folder { account, .. } | MailboxKey::Search { account, .. } => *account,
     }
 }
 
@@ -454,5 +454,140 @@ fn the_native_sidebar_lists_folders_and_leaves_muted_out() {
                 }),
             "{mode:?}"
         );
+    }
+}
+
+fn search(query: &str, account: Option<i64>) -> MailboxKey {
+    MailboxKey::Search {
+        query: query.into(),
+        account,
+    }
+}
+
+fn subjects(shown: &Shown) -> Vec<String> {
+    shown.rows.iter().map(|row| row.subject.clone()).collect()
+}
+
+#[test]
+fn a_search_lists_what_it_finds_and_ending_it_goes_back_to_the_mailbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the inbox", |s| s.set_rows() > 0);
+        let inbox = subjects(&shown);
+        shown.list.search("hike".into());
+        // A search of every account, since the mailbox spans them.
+        shown.until(&mut running, "the search to show", |s| {
+            s.showing() == Some(&search("hike", None))
+        });
+        shown.until(&mut running, "what the search found", |s| {
+            subjects(s) != inbox && subjects(s).iter().any(|subject| subject.contains("hike"))
+        });
+        assert!(
+            subjects(&shown)
+                .iter()
+                .all(|subject| !subject.contains("statement")),
+            "{mode:?}: {:?}",
+            subjects(&shown)
+        );
+        shown.list.end_search();
+        shown.until(&mut running, "the inbox to come back", |s| {
+            s.showing() == Some(&unified(StandardBox::Inbox)) && subjects(s) == inbox
+        });
+    }
+}
+
+#[test]
+fn a_search_from_one_account_searches_that_account() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        let mine = MailboxKey::Standard {
+            account: 1,
+            standard: StandardBox::Inbox,
+        };
+        shown.list.show(mine.clone());
+        shown.until(&mut running, "the account's inbox", |s| s.set_rows() > 0);
+        shown.list.search("hike".into());
+        shown.until(&mut running, "the search to show", |s| {
+            s.showing() == Some(&search("hike", Some(1)))
+        });
+        shown.list.typed(String::new());
+        shown.until(&mut running, "the account's inbox again", |s| {
+            s.showing() == Some(&mine)
+        });
+    }
+}
+
+/// Holds back the answers to one search until the test lets them go.
+struct HoldSearch {
+    query: &'static str,
+    held: async_channel::Sender<()>,
+    release: Mutex<Option<futures::channel::oneshot::Receiver<()>>>,
+}
+
+impl Hold for HoldSearch {
+    fn listed(&self, mailbox: &Mailbox) -> Option<BoxFuture<'static, ()>> {
+        if !matches!(mailbox, Mailbox::Search { query, .. } if query == self.query) {
+            return None;
+        }
+        let release = self.release.lock().unwrap().take()?;
+        let _ = self.held.try_send(());
+        Some(Box::pin(async move {
+            let _ = release.await;
+        }))
+    }
+}
+
+#[test]
+fn an_answer_for_a_search_already_changed_is_never_shown() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldSearch {
+            query: "statement",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, heard) = async_channel::unbounded();
+        let list = PenguinMail::open_list_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            hold,
+        );
+        let mut shown = Shown::new(list, heard);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the inbox", |s| s.set_rows() > 0);
+        shown.list.search("statement".into());
+        // The first search's rows are found and wait to be handed over.
+        running.wait(30, holding.recv()).unwrap();
+        shown.list.search("hike".into());
+        shown.until(&mut running, "the second search's rows", |s| {
+            s.showing() == Some(&search("hike", None))
+                && subjects(s).iter().any(|subject| subject.contains("hike"))
+        });
+        let since = shown.log.len();
+        // Now the first search's answer arrives, late.
+        release.send(()).unwrap();
+        shown.list.reload();
+        let before = shown.set_rows();
+        shown.until(&mut running, "the second search again", |s| {
+            s.set_rows() > before
+        });
+        for heard in &shown.log[since..] {
+            if let Heard::SetRows { rows, .. } | Heard::Append { rows } | Heard::Replace { rows } =
+                heard
+            {
+                assert!(
+                    rows.iter().all(|row| !row.subject.contains("statement")),
+                    "{mode:?}: {heard:?}"
+                );
+            }
+        }
     }
 }

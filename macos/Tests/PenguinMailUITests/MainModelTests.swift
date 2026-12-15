@@ -220,6 +220,45 @@ struct MainModelTests {
         #expect(model.page == page)
     }
 
+    @Test func aSearchShowsWhatItFoundAndClearingItGoesBack() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let inbox = MailboxKey.unified(standard: .inbox)
+        model.select(mailbox: inbox)
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        let listed = model.rows.map(\.key)
+        model.select(thread: model.rows[0].key)
+        model.searchText = "hike"
+        model.submitSearch()
+        let searched = MailboxKey.search(query: "hike", account: nil)
+        try await until("the search's rows") {
+            model.mailbox == searched && model.rows.contains { $0.subject.contains("hike") }
+        }
+        // A search leaves the conversation, as the GTK window's does.
+        #expect(model.selection == nil)
+        let found = try #require(model.rows.first { $0.subject.contains("hike") })
+        model.select(thread: found.key)
+        try await until("the conversation found") { model.page != nil }
+        model.searchText = ""
+        try await until("the inbox again") { model.mailbox == inbox && model.rows.map(\.key) == listed }
+    }
+
+    @Test func choosingAMailboxEndsTheSearch() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        model.searchText = "hike"
+        model.submitSearch()
+        try await until("the search") { model.mailbox == .search(query: "hike", account: nil) }
+        let sent = MailboxKey.unified(standard: .sent)
+        model.select(mailbox: sent)
+        #expect(model.searchText.isEmpty)
+        try await until("Sent") { model.listState == .loaded && model.mailbox == sent }
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(model.mailbox == sent)
+    }
+
     @Test func aMessageOpensAndClosesFromItsHeader() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

@@ -59,7 +59,18 @@ impl Lists for HeldLists {
         scope: Scope,
         view: View,
     ) -> Answer<'_, anyhow::Result<Listing>> {
-        self.lists.stored_search(query, only, scope, view)
+        let hold = self.hold.listed(&Mailbox::Search {
+            query: query.clone(),
+            account_id: only,
+        });
+        let answer = self.lists.stored_search(query, only, scope, view);
+        Box::pin(async move {
+            let answer = answer.await;
+            if let Some(hold) = hold {
+                hold.await;
+            }
+            answer
+        })
     }
 
     fn server_search(

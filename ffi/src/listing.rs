@@ -114,11 +114,16 @@ pub trait ListSink: Send + Sync {
     fn loading(&self);
     /// Listing failed, in words for the person.
     fn failed(&self, reason: String);
+    /// The list now shows `mailbox`: a search it started, or the mailbox
+    /// it went back to when the search ended. Mail actions name it as the
+    /// mailbox they were picked from.
+    fn showing(&self, mailbox: MailboxKey);
 }
 
 /// Lets this crate's tests make a listing's answer arrive late: what
 /// `listed` gives back is awaited after the core answered for `mailbox`
-/// and before the run hears the answer.
+/// and before the run hears the answer. A search's stored rows are held
+/// under its `Mailbox::Search`.
 #[cfg(feature = "fake")]
 pub trait Hold: Send + Sync {
     fn listed(&self, mailbox: &Mailbox) -> Option<futures::future::BoxFuture<'static, ()>>;
@@ -204,6 +209,28 @@ impl ListHandle {
     pub fn selected(&self, key: Option<ThreadKey>, by_reader: bool) {
         self.on_list(move |list| list.shared.select(key, by_reader));
     }
+
+    /// The search field's text changed to `text`, as the GTK window's
+    /// search entry says: a pause in typing searches the mail on this
+    /// computer, and from three letters on the servers too, in the
+    /// account on screen or in every account when the mailbox spans
+    /// them. Empty text puts the mailbox back. An answer for text since
+    /// changed never reaches the sink.
+    pub fn typed(&self, text: String) {
+        self.on_list(move |list| list.ask(Asked::Typed(text)));
+    }
+
+    /// Enter in the search field: searches for `text` at once, as far as
+    /// the servers.
+    pub fn search(&self, text: String) {
+        self.on_list(move |list| list.ask(Asked::Search(text)));
+    }
+
+    /// The search field closed: a search still out stops, and the mailbox
+    /// the search started from comes back.
+    pub fn end_search(&self) {
+        self.on_list(|list| list.ask(Asked::EndSearch));
+    }
 }
 
 impl ListHandle {
@@ -236,6 +263,9 @@ impl Drop for ListHandle {
 /// What Swift asked a list for.
 enum Asked {
     Show(MailboxKey),
+    Typed(String),
+    Search(String),
+    EndSearch,
     More,
     Reload,
 }
@@ -270,6 +300,9 @@ struct Shared {
     selection: RefCell<Option<ThreadKey>>,
     /// Which way the reader has been moving between rows.
     navigation: RefCell<Navigation>,
+    /// The run, which says what the list shows once a search starts or
+    /// ends. Weak, since the run holds this.
+    run: RefCell<std::rc::Weak<ListingRun>>,
 }
 
 fn key_of(row: &ThreadSummary) -> ThreadKey {
@@ -341,6 +374,7 @@ impl OpenList {
             rows: RefCell::default(),
             selection: RefCell::default(),
             navigation: RefCell::default(),
+            run: RefCell::default(),
         });
         let clock = OwnerClock {
             core: Rc::clone(&owned.core),
@@ -358,6 +392,7 @@ impl OpenList {
             Rc::new(ListPane(Rc::clone(&shared))),
             lists,
         ));
+        *shared.run.borrow_mut() = Rc::downgrade(&run);
         Rc::new(OpenList {
             run,
             shared,
@@ -382,6 +417,9 @@ impl OpenList {
                 let mailbox = key.mailbox(&self.shared.accounts.borrow());
                 self.run.change(|screen| Some(screen.show(mailbox, false)));
             }
+            Asked::Typed(text) => self.run.typed(&text),
+            Asked::Search(text) => self.run.entered(&text),
+            Asked::EndSearch => self.run.search_bar_closed(),
             Asked::More => self.run.scrolled_to_end(),
             Asked::Reload => self.run.reload(),
         }
@@ -583,6 +621,14 @@ impl Pane for ListPane {
         // moment a stored mailbox takes; Swift is told outright.
         if redraw.leave && redraw.list.is_some() {
             self.loading();
+        }
+        // The GTK window moves its sidebar's row, or clears it for a
+        // search; Swift hears the mailbox the run now shows.
+        if redraw.sidebar.is_some() {
+            let run = self.0.run.borrow().upgrade();
+            if let Some(key) = run.and_then(|run| MailboxKey::of(&run.mailbox())) {
+                self.0.sink.showing(key);
+            }
         }
     }
 

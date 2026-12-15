@@ -86,6 +86,8 @@ private struct MailboxLabel: View {
             }
         // Mail shows a Gmail label as a folder.
         case .label: "folder"
+        // The sidebar lists no search; the key names what the list shows.
+        case .search: "magnifyingglass"
         }
     }
 }

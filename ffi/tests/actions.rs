@@ -638,3 +638,42 @@ fn opening_an_unread_conversation_tells_the_sidebar_its_counts_changed() {
         assert!(inbox_unread(&mut running) < before, "{mode:?}");
     }
 }
+
+#[test]
+fn archive_from_a_search_acts_as_the_gtk_window_does_from_one() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = opened(&mut running, unified(StandardBox::Inbox));
+        shown.list.search("hike".into());
+        let searched = MailboxKey::Search {
+            query: "hike".into(),
+            account: None,
+        };
+        shown.until(&mut running, "the search's rows", |s| {
+            s.showing() == Some(&searched) && s.rows.iter().any(|row| row.subject.contains("hike"))
+        });
+        let row = shown
+            .rows
+            .iter()
+            .find(|row| row.subject.contains("hike"))
+            .cloned()
+            .unwrap();
+        let want = expected(
+            &mut running,
+            Button::Archive,
+            vec![row.clone()],
+            Mailbox::Search {
+                query: "hike".into(),
+                account_id: None,
+            },
+        );
+        let outcome = act(
+            &mut running,
+            MailCommand::Archive,
+            vec![key(&row)],
+            searched,
+        );
+        assert_eq!(got(&outcome), want, "{mode:?}");
+    }
+}

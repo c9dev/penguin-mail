@@ -54,8 +54,8 @@ pub enum FolderKind {
 
 /// A mailbox Swift can show: one standard mailbox of every account at
 /// once, one of a single account, one of an account's own labels or
-/// folders, or a server folder of one account or, with no account, of
-/// every account at once.
+/// folders, a server folder of one account or, with no account, of
+/// every account at once, or a search of one account or of all.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, uniffi::Enum)]
 pub enum MailboxKey {
     Unified {
@@ -72,6 +72,12 @@ pub enum MailboxKey {
     Folder {
         account: Option<i64>,
         folder: FolderKind,
+    },
+    /// What a search found, on this computer and on the servers. The list
+    /// names one when a search starts; Swift does not make them.
+    Search {
+        query: String,
+        account: Option<i64>,
     },
 }
 
@@ -106,6 +112,15 @@ impl StandardBox {
         StandardBox::Sent,
         StandardBox::Drafts,
     ];
+}
+
+impl StandardBox {
+    /// The standard mailbox `standard` is, when Swift can show it.
+    fn of(standard: Standard) -> Option<StandardBox> {
+        StandardBox::ALL
+            .into_iter()
+            .find(|shown| Standard::from(*shown) == standard)
+    }
 }
 
 impl From<StandardBox> for Standard {
@@ -168,7 +183,41 @@ impl MailboxKey {
                 account_id: *account,
                 folder: (*folder).into(),
             },
+            MailboxKey::Search { query, account } => Mailbox::Search {
+                query: query.clone(),
+                account_id: *account,
+            },
         }
+    }
+
+    /// The key that names `mailbox`, when Swift can show it.
+    pub(crate) fn of(mailbox: &Mailbox) -> Option<MailboxKey> {
+        Some(match mailbox {
+            Mailbox::Unified(standard) => MailboxKey::Unified {
+                standard: StandardBox::of(*standard)?,
+            },
+            Mailbox::Standard { account_id, which } => MailboxKey::Standard {
+                account: *account_id,
+                standard: StandardBox::of(*which)?,
+            },
+            Mailbox::Label {
+                account_id,
+                label_id,
+                ..
+            } => MailboxKey::Label {
+                account: *account_id,
+                id: label_id.clone(),
+            },
+            Mailbox::Folder { account_id, folder } => MailboxKey::Folder {
+                account: *account_id,
+                folder: (*folder).into(),
+            },
+            Mailbox::Search { query, account_id } => MailboxKey::Search {
+                query: query.clone(),
+                account: *account_id,
+            },
+            _ => return None,
+        })
     }
 }
 

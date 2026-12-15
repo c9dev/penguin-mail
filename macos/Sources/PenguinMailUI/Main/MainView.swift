@@ -28,6 +28,14 @@ public struct MainView: View {
             }
         }
         .toolbar { MainToolbar(model: model) }
+        // Mail's search field, at the trailing end of the toolbar. It
+        // searches the mailbox's account, or every account when the
+        // mailbox spans them.
+        .searchable(
+            text: Binding(get: { model.searchText }, set: { model.searchText = $0 }),
+            placement: .toolbar, prompt: Text(tr("Search mail"))
+        )
+        .onSubmit(of: .search) { model.submitSearch() }
         .background {
             // Command-O opens the conversation shown in a window of its
             // own. Mail keeps Open in New Window in menus rather than the

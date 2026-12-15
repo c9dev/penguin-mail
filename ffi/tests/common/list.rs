@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use mailrs_ffi::{ListHandle, ListSink, ThreadKey, ThreadRow};
+use mailrs_ffi::{ListHandle, ListSink, MailboxKey, ThreadKey, ThreadRow};
 
 use super::Running;
 
@@ -30,6 +30,9 @@ pub enum Heard {
     Failed {
         reason: String,
     },
+    Showing {
+        mailbox: MailboxKey,
+    },
 }
 
 pub struct Recorder(pub async_channel::Sender<Heard>);
@@ -52,6 +55,9 @@ impl ListSink for Recorder {
     }
     fn failed(&self, reason: String) {
         let _ = self.0.try_send(Heard::Failed { reason });
+    }
+    fn showing(&self, mailbox: MailboxKey) {
+        let _ = self.0.try_send(Heard::Showing { mailbox });
     }
 }
 
@@ -104,8 +110,17 @@ impl Shown {
             Heard::DropRows { gone, .. } => self.rows.retain(|row| !gone.contains(&key(row))),
             Heard::Loading => self.rows.clear(),
             Heard::Failed { reason } => panic!("listing failed: {reason}"),
+            Heard::Showing { .. } => {}
         }
         self.log.push(heard);
+    }
+
+    /// The mailbox the list last said it shows.
+    pub fn showing(&self) -> Option<&MailboxKey> {
+        self.log.iter().rev().find_map(|heard| match heard {
+            Heard::Showing { mailbox } => Some(mailbox),
+            _ => None,
+        })
     }
 
     pub fn set_rows(&self) -> usize {

@@ -27,6 +27,13 @@ Reply, Reply All, Forward, Mark as Read or Unread, Flag or Unflag,
 Archive and Move to Trash. It acts on the row clicked and leaves the
 conversation shown as it is.
 
+The search field at the end of the toolbar searches as the GTK window's
+does: after a pause in typing it searches the mail on this computer, and
+from three letters on the servers too, with Gmail's search words for a
+Gmail account. Return searches at once. It searches the account of the
+mailbox shown, or every account when the mailbox spans them. Clearing
+the field, or choosing a mailbox in the sidebar, brings the mailbox back.
+
 A double-click on a row, Return, the row's Open in New Window, or
 Command-O opens the conversation in a window of its own, as in the GTK
 window. It shows the same page as the reading pane under the subject, with
@@ -140,7 +147,7 @@ While the switch is off, nobody loses any of it.
 
 Main window:
 
-- Gmail search and its suggestions.
+- Search suggestions.
 - Selecting several threads, and actions across accounts.
 - Flags in seven colors (the native window has one), and labels: applying,
   creating, renaming, coloring, moving to folders.

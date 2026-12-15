@@ -45,6 +45,16 @@ public final class MainModel {
     public private(set) var hasMore = false
     public private(set) var listState = ListState.idle
 
+    /// The words in the toolbar's search field. Each change goes to the
+    /// list, which searches as the app's other window does: after a pause
+    /// in typing, as far as the servers from three letters on. Empty
+    /// text puts the mailbox back.
+    public var searchText = "" {
+        didSet {
+            if searchText != oldValue { list?.typed(text: searchText) }
+        }
+    }
+
     public private(set) var selection: ThreadKey?
     /// The conversation in the reading pane.
     public let conversation: Conversation
@@ -182,6 +192,13 @@ public final class MainModel {
         hasMore = false
         deselect()
         list?.show(mailbox: key)
+        // A mailbox chosen in the sidebar replaces the search.
+        searchText = ""
+    }
+
+    /// Return in the search field: searches for its words at once.
+    public func submitSearch() {
+        list?.search(text: searchText)
     }
 
     public func loadMore() {
@@ -217,6 +234,16 @@ public final class MainModel {
             listState = .loading
         case .failed(let reason):
             listState = .failed(reason)
+        case .showing(let key):
+            // A search started or ended. It leaves the conversation, as
+            // the app's other window does, and actions name it as their
+            // mailbox.
+            // A mailbox the sidebar chose is already in place, and word of
+            // one chosen before it comes too late to count.
+            if key != mailbox, key.isSearch || mailbox?.isSearch == true {
+                mailbox = key
+                deselect()
+            }
         }
     }
 
@@ -366,7 +393,13 @@ extension MailboxKey {
         case .standard(let account, _): account
         case .label(let account, _): account
         case .folder(let account, _): account
+        case .search(_, let account): account
         }
+    }
+
+    /// Whether the key names a search rather than a mailbox.
+    var isSearch: Bool {
+        if case .search = self { true } else { false }
     }
 }
 
@@ -395,6 +428,7 @@ enum ListEvent: Sendable {
     case dropRows([ThreadKey], next: ThreadKey?)
     case loading
     case failed(String)
+    case showing(MailboxKey)
 }
 
 /// Hands the core's calls to the main actor through a stream, which keeps
@@ -419,4 +453,5 @@ final class ListBridge: ListSink {
     func dropRows(gone: [ThreadKey], next: ThreadKey?) { events.yield(.dropRows(gone, next: next)) }
     func loading() { events.yield(.loading) }
     func failed(reason: String) { events.yield(.failed(reason)) }
+    func showing(mailbox: MailboxKey) { events.yield(.showing(mailbox)) }
 }
