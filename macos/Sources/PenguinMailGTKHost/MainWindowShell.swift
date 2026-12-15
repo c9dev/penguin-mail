@@ -33,6 +33,9 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         // size for the views would otherwise pull it down to a strip.
         hosting.sizingOptions = []
         window.contentViewController = hosting
+        // Taking the controller sizes the window to its view, which has no
+        // size of its own here.
+        window.setContentSize(Self.standard)
         window.isReleasedWhenClosed = false
         window.delegate = self
         // A frame saved by an earlier run wins over this one, unless it is

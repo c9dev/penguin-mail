@@ -27,6 +27,9 @@ final class ComposerShell: NSObject, NSWindowDelegate {
         // As the main window: the person sets the size, never the views.
         hosting.sizingOptions = []
         window.contentViewController = hosting
+        // Taking the controller sizes the window to its view, which has no
+        // size of its own here, so the window would open a pixel wide.
+        window.setContentSize(NSSize(width: 640, height: 560))
         window.contentMinSize = NSSize(width: 480, height: 360)
         window.isReleasedWhenClosed = false
         window.delegate = self
