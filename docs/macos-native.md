@@ -42,7 +42,7 @@ Swift package as a static library under `target/native-mac`. Run
 `scripts/install-macos.sh --features native-mac` puts a native-capable
 `Penguin Mail.app` in `/Applications`.
 
-In a build with `native-mac`, open Preferences and turn on "Use
+In a build with `native-mac`, open Preferences, then Appearance, and turn on "Use
 the new Mac window". The app asks to restart. "Restart Now" quits the way
 Quit does (drafts saved, pending sends handled) and opens the app again;
 "Later" keeps the setting and the current window until the next start. Turn
