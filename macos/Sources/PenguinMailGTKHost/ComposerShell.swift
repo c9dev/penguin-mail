@@ -19,11 +19,16 @@ final class ComposerShell: NSObject, NSWindowDelegate {
         self.model = model
         window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 640, height: 560),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
         super.init()
         window.title = model.title
+        // Mail's composer: Send, the files and the formatting in a unified
+        // bar with the title, which follows the subject.
+        window.toolbarStyle = .unified
         let hosting = NSHostingController(rootView: ComposeView(model: model))
+        // The view's `.toolbar` and `.navigationTitle` become the window's.
+        hosting.sceneBridgingOptions = [.toolbars, .title]
         // As the main window: the person sets the size, never the views.
         hosting.sizingOptions = []
         window.contentViewController = hosting
@@ -34,20 +39,6 @@ final class ComposerShell: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
-        followTitle()
-    }
-
-    /// Keeps the window's title on the subject as it is typed.
-    private func followTitle() {
-        withObservationTracking {
-            _ = model.title
-        } onChange: { [weak self] in
-            Task { @MainActor in
-                guard let self else { return }
-                self.window.title = self.model.title
-                self.followTitle()
-            }
-        }
     }
 
     /// Opens a composer on `draft`. `unsaved` is for a message that came

@@ -15,6 +15,8 @@ struct ThreadList: View {
                     }
             }
         }
+        .listStyle(.inset)
+        .alternatingRowBackgrounds(.disabled)
         .overlay {
             switch model.listState {
             case .loading where model.rows.isEmpty:
@@ -32,53 +34,85 @@ struct ThreadList: View {
     }
 }
 
-/// One row. Text is shown as the core sent it, in whatever script, with
-/// the writing direction left to the text itself.
+/// One row, as Mail draws it: the unread dot in a leading column, the
+/// sender with the date trailing, the subject, and two lines of preview.
+/// Text is shown as the core sent it, in whatever script, with the
+/// writing direction left to the text itself.
 private struct ThreadRowView: View {
     let row: ThreadRow
 
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
             Circle()
                 .fill(row.unread ? Color.accentColor : .clear)
-                .frame(width: 8, height: 8)
-                .padding(.top, 5)
+                .frame(width: 9, height: 9)
+                .frame(width: 14)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(row.from)
-                        .fontWeight(row.unread ? .semibold : .regular)
+                        .font(.headline)
+                        .fontWeight(row.unread ? .bold : .regular)
                         .lineLimit(1)
                     if row.count > 1 {
                         Text(row.count, format: .number)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .monospacedDigit()
                     }
-                    Spacer()
-                    Text(date, format: .dateTime.month(.abbreviated).day())
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                HStack {
-                    Text(row.subject).lineLimit(1)
-                    if row.flagged {
-                        Image(systemName: "flag.fill").foregroundStyle(.orange)
-                            .accessibilityLabel(tr("Flag"))
-                    }
+                    Spacer(minLength: 6)
                     if row.attachments {
-                        Image(systemName: "paperclip").foregroundStyle(.secondary)
+                        Image(systemName: "paperclip")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                             .accessibilityLabel(tr("Attachments"))
+                    }
+                    Text(dateText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(row.subject)
+                        .font(.subheadline)
+                        .lineLimit(1)
+                    Spacer(minLength: 6)
+                    if row.flagged {
+                        Image(systemName: "flag.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                            .accessibilityLabel(tr("Flag"))
                     }
                 }
                 Text(row.snippet)
-                    .font(.callout)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
             }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 5)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken)
+    }
+
+    /// The date as Mail's list gives it: the time today, "Yesterday", the
+    /// weekday within the week, and the short date before that.
+    private var dateText: String {
+        let calendar = Calendar.current
+        let now = Date()
+        if calendar.isDateInToday(date) {
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        if calendar.isDateInYesterday(date) {
+            return tr("Yesterday")
+        }
+        if let week = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)), date >= week,
+            date <= now
+        {
+            return date.formatted(.dateTime.weekday(.wide))
+        }
+        return date.formatted(date: .numeric, time: .omitted)
     }
 
     /// What VoiceOver reads: the unread dot is only a picture.

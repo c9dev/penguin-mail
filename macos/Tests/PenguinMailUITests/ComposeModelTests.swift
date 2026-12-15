@@ -297,4 +297,16 @@ struct ComposeModelTests {
         lost.subject = "Cannot be kept"
         #expect(await lost.flush() == false)
     }
+
+    /// Cc always shows, as in Mail; Bcc only for a draft that has one,
+    /// until the writer asks for it.
+    @Test func the_bcc_row_shows_for_a_draft_with_bcc() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var draft = try await mail.blank(account: nil)
+        draft.cc = ["ann@example.org"]
+        #expect(ComposeModel(mail: mail, draft: draft).showsBcc == false)
+        draft.bcc = ["bob@example.org"]
+        #expect(ComposeModel(mail: mail, draft: draft).showsBcc == true)
+    }
 }

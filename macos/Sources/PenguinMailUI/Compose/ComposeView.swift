@@ -1,8 +1,10 @@
 import PenguinMailFFI
 import SwiftUI
 
-/// The composer window's content: the address rows, a formatting bar, the
-/// body, the files, and Send.
+/// The composer window's content, laid out as Mail's: the header rows
+/// with their labels on the left and hairlines between them, then the
+/// body filling the rest. Send, the files and the formatting live in the
+/// window's toolbar, which the host bridges from `.toolbar`.
 public struct ComposeView: View {
     @Bindable var model: ComposeModel
     @State private var linking = false
@@ -17,24 +19,35 @@ public struct ComposeView: View {
         VStack(spacing: 0) {
             fields
             Divider()
-            formatBar
             TextEditor(text: $model.body, selection: $model.selection)
                 .font(.body)
                 .scrollContentBackground(.hidden)
                 .padding(.horizontal, 8)
+                .padding(.top, 6)
                 .accessibilityLabel(tr("Message"))
             if !model.attachments.isEmpty {
                 Divider()
                 files
             }
-            if !model.problems.isEmpty || model.notice != nil {
+            if !model.problems.isEmpty || model.notice != nil || model.closeFailed {
                 Divider()
                 notices
             }
-            Divider()
-            sendBar
         }
+        .background(.background)
         .navigationTitle(model.title)
+        .toolbar { toolbar }
+        .background {
+            // Mail sends on Command-Shift-D, which the toolbar's Send
+            // carries; Command-Return, which this composer always took,
+            // stays as a second way in.
+            Button(tr("Send"), action: send)
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(model.phase != .editing)
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .overlay {
             if dropping {
                 RoundedRectangle(cornerRadius: 8).strokeBorder(.tint, lineWidth: 3).padding(4)
@@ -53,58 +66,128 @@ public struct ComposeView: View {
         .frame(minWidth: 480, minHeight: 380)
     }
 
+    private func send() {
+        Task { await model.send() }
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            Button(action: send) {
+                Label(tr("Send"), systemImage: "paperplane")
+            }
+            .keyboardShortcut("d", modifiers: [.command, .shift])
+            .disabled(model.phase != .editing)
+            .help(tr("Send"))
+            .accessibilityLabel(tr("Send"))
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button {
+                Task { await model.attachFromPanel() }
+            } label: {
+                Label(tr("Attach Files…"), systemImage: "paperclip")
+            }
+            .help(tr("Attach Files…"))
+            .accessibilityLabel(tr("Attach Files…"))
+            Menu {
+                Toggle(tr("Bcc Address Field"), isOn: $model.showsBcc)
+            } label: {
+                Label(tr("Header Fields"), systemImage: "line.3.horizontal")
+            }
+            .help(tr("Header Fields"))
+            .accessibilityLabel(tr("Header Fields"))
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            styleButton(.bold, title: tr("Bold"), symbol: "bold")
+            styleButton(.italic, title: tr("Italic"), symbol: "italic")
+            Button {
+                address = model.selectedLink?.absoluteString ?? ""
+                linking = true
+            } label: {
+                Label(tr("Add Link"), systemImage: "link")
+            }
+            .help(tr("Add Link"))
+            .accessibilityLabel(tr("Add Link"))
+            .keyboardShortcut("k", modifiers: .command)
+            .popover(isPresented: $linking) { linkForm }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            Button {
+                model.toggle(list: .bullets)
+            } label: {
+                Label(tr("Bulleted List"), systemImage: "list.bullet")
+            }
+            .help(tr("Bulleted List"))
+            .accessibilityLabel(tr("Bulleted List"))
+            Button {
+                model.toggle(list: .numbers)
+            } label: {
+                Label(tr("Numbered List"), systemImage: "list.number")
+            }
+            .help(tr("Numbered List"))
+            .accessibilityLabel(tr("Numbered List"))
+        }
+    }
+
+    /// The header rows in Mail's order: To, Cc, Bcc when asked for,
+    /// Subject, and From last, only when there is a choice to make.
     private var fields: some View {
         VStack(spacing: 0) {
+            row(tr("To:")) { field(tr("To"), text: $model.to) }
+            hairline
+            row(tr("Cc:")) { field(tr("Cc"), text: $model.cc) }
+            if model.showsBcc {
+                hairline
+                row(tr("Bcc:")) { field(tr("Bcc"), text: $model.bcc) }
+            }
+            hairline
+            row(tr("Subject:")) { field(tr("Subject"), text: $model.subject) }
             if model.identities.count > 1 {
-                row(tr("From")) {
-                    Picker(tr("From"), selection: fromChoice) {
-                        ForEach(model.identities, id: \.self) { identity in
-                            Text(identity.label).tag(identity)
+                hairline
+                row(tr("From:")) {
+                    Menu {
+                        Picker(tr("From"), selection: fromChoice) {
+                            ForEach(model.identities, id: \.self) { identity in
+                                Text(identity.label).tag(identity)
+                            }
                         }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    } label: {
+                        Text(fromChoice.wrappedValue.label)
                     }
-                    .labelsHidden()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .accessibilityLabel(tr("From"))
+                    Spacer(minLength: 0)
                 }
-                Divider()
-            }
-            row(tr("To")) {
-                TextField(tr("To"), text: $model.to)
-                    .textFieldStyle(.plain)
-                Button {
-                    model.showsCopies.toggle()
-                } label: {
-                    Label(
-                        model.showsCopies ? tr("Hide Cc and Bcc") : tr("Show Cc and Bcc"),
-                        systemImage: model.showsCopies ? "chevron.up" : "chevron.down")
-                }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .help(model.showsCopies ? tr("Hide Cc and Bcc") : tr("Show Cc and Bcc"))
-                .accessibilityLabel(model.showsCopies ? tr("Hide Cc and Bcc") : tr("Show Cc and Bcc"))
-            }
-            if model.showsCopies {
-                Divider()
-                row(tr("Cc")) { TextField(tr("Cc"), text: $model.cc).textFieldStyle(.plain) }
-                Divider()
-                row(tr("Bcc")) { TextField(tr("Bcc"), text: $model.bcc).textFieldStyle(.plain) }
-            }
-            Divider()
-            row(tr("Subject")) {
-                TextField(tr("Subject"), text: $model.subject).textFieldStyle(.plain)
             }
         }
     }
 
+    /// A field with no box and no placeholder: the label beside it says
+    /// what goes in, and VoiceOver reads `title`.
+    private func field(_ title: String, text: Binding<String>) -> some View {
+        TextField(title, text: text, prompt: Text(verbatim: ""))
+            .textFieldStyle(.plain)
+            .labelsHidden()
+    }
+
+    private var hairline: some View {
+        Divider().padding(.leading, 14)
+    }
+
     private func row<Content: View>(_ label: String, @ViewBuilder _ content: () -> Content) -> some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(label)
                 .foregroundStyle(.secondary)
-                .frame(width: 64, alignment: .trailing)
+                .frame(minWidth: 58, alignment: .trailing)
                 .accessibilityHidden(true)
             content()
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.leading, 8)
+        .padding(.trailing, 14)
+        .frame(minHeight: 30)
     }
 
     /// The identity the model sends from, found among those it may.
@@ -117,60 +200,12 @@ public struct ComposeView: View {
             set: { identity in Task { await model.changeFrom(identity) } })
     }
 
-    private var formatBar: some View {
-        HStack(spacing: 4) {
-            styleButton(.bold, title: tr("Bold"), symbol: "bold")
-            styleButton(.italic, title: tr("Italic"), symbol: "italic")
-            Divider().frame(height: 16)
-            Button {
-                address = model.selectedLink?.absoluteString ?? ""
-                linking = true
-            } label: {
-                Label(tr("Add Link"), systemImage: "link")
-            }
-            .labelStyle(.iconOnly)
-            .help(tr("Add Link"))
-            .accessibilityLabel(tr("Add Link"))
-            .keyboardShortcut("k", modifiers: .command)
-            .popover(isPresented: $linking) { linkForm }
-            Button {
-                model.toggle(list: .bullets)
-            } label: {
-                Label(tr("Bulleted List"), systemImage: "list.bullet")
-            }
-            .labelStyle(.iconOnly)
-            .help(tr("Bulleted List"))
-            .accessibilityLabel(tr("Bulleted List"))
-            Button {
-                model.toggle(list: .numbers)
-            } label: {
-                Label(tr("Numbered List"), systemImage: "list.number")
-            }
-            .labelStyle(.iconOnly)
-            .help(tr("Numbered List"))
-            .accessibilityLabel(tr("Numbered List"))
-            Spacer()
-            Button {
-                Task { await model.attachFromPanel() }
-            } label: {
-                Label(tr("Attach Files…"), systemImage: "paperclip")
-            }
-            .labelStyle(.iconOnly)
-            .help(tr("Attach Files…"))
-            .accessibilityLabel(tr("Attach Files…"))
-        }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
-    }
-
     private func styleButton(_ style: TextStyle, title: String, symbol: String) -> some View {
         Button {
             model.toggle(style)
         } label: {
             Label(title, systemImage: symbol)
         }
-        .labelStyle(.iconOnly)
         .help(title)
         .accessibilityLabel(title)
         .accessibilityAddTraits(model.isActive(style) ? .isSelected : [])
@@ -235,32 +270,23 @@ public struct ComposeView: View {
     }
 
     private var notices: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ForEach(model.problems, id: \.self) { problem in
-                Text(problem).foregroundStyle(.red)
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(model.problems, id: \.self) { problem in
+                    Text(problem).foregroundStyle(.red)
+                }
+                if let notice = model.notice {
+                    Text(notice).foregroundStyle(.secondary)
+                }
             }
-            if let notice = model.notice {
-                Text(notice).foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var sendBar: some View {
-        HStack {
+            .accessibilityElement(children: .combine)
+            Spacer()
             if model.closeFailed {
                 Button(tr("Discard"), role: .destructive) { Task { await model.discard() } }
             }
-            Spacer()
-            Button(tr("Send")) { Task { await model.send() } }
-                .keyboardShortcut(.return, modifiers: .command)
-                .buttonStyle(.borderedProminent)
-                .disabled(model.phase != .editing)
         }
-        .padding(10)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
     }
 }
 

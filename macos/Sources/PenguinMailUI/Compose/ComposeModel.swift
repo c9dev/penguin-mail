@@ -39,8 +39,9 @@ public final class ComposeModel {
     public var subject: String { didSet { if subject != oldValue { edited() } } }
     public var body: AttributedString { didSet { bodyChanged() } }
     public var selection = AttributedTextSelection()
-    /// Whether the Cc and Bcc rows show.
-    public var showsCopies: Bool
+    /// Whether the Bcc row shows. Cc always does, as in Mail; Bcc waits
+    /// until the writer asks for it or the draft already has one.
+    public var showsBcc: Bool
 
     public private(set) var account: Int64
     public private(set) var from: String
@@ -100,7 +101,7 @@ public final class ComposeModel {
         let text = RichTextBridge.attributed(fromHTML: draft.html)
         body = text
         attachments = draft.attachments
-        showsCopies = !draft.cc.isEmpty || !draft.bcc.isEmpty
+        showsBcc = !draft.bcc.isEmpty
         savedDraftId = nil
         let html = RichTextBridge.html(from: text)
         lastBodyHTML = html

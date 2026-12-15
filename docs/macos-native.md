@@ -8,15 +8,25 @@ portable, which windows still come from GTK, and what is not there yet.
 
 ## What they do
 
-The native main window has a sidebar of accounts and mailboxes, a message
-list and a conversation. The list shows threads with unread, flag and attachment marks, and
+Both windows follow Mail's layout on macOS 26: their buttons sit in the
+window's unified toolbar, which `PenguinMailGTKHost` bridges from the
+views' SwiftUI `.toolbar`, and the controls are the system's.
+
+The native main window has three columns, as Mail does: a sidebar of
+mailboxes with a section per account and unread counts, a message list,
+and a conversation. Its toolbar holds New Message, Archive, Move to Trash,
+Reply, Reply All, Forward, Flag, and Mark as Read or Unread. The list
+shows threads with an unread dot, the sender, the date, the subject and
+two lines of preview, with flag and attachment marks, and
 shows non-Latin text, including Japanese and right-to-left names. The conversation shows each message's HTML, loads remote
 images by the settings in `settings.toml` (with a prompt when a thread mixes
 senders), saves attachments, and takes Reply, Reply All, Forward, Archive,
 Move to Trash, Flag and Mark as Read or Unread, each with an Undo toast.
 
-The native composer has From, To, Cc, Bcc and Subject, bold, italic, links,
-bulleted and numbered lists, and attachments. Send goes through Undo Send
+The native composer has To, Cc and Subject rows, Bcc behind the Header
+Fields button, and From when the person has more than one address. Its
+toolbar holds Send (Command-Shift-D, or Command-Return), attachments, and
+bold, italic, links, bulleted and numbered lists. Send goes through Undo Send
 with the delay from settings. Drafts are saved as in the GTK composer.
 
 Both follow `settings.toml`: the Undo Send delay, threading, mark-read

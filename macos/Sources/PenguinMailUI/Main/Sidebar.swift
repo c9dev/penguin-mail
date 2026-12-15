@@ -1,7 +1,9 @@
 import PenguinMailFFI
 import SwiftUI
 
-/// The mailboxes of every account at once, then of each account.
+/// The mailboxes of every account at once, then of each account, as
+/// Mail's source list: a header per account, a symbol per mailbox, and
+/// the unread count trailing.
 struct Sidebar: View {
     let model: MainModel
 
@@ -9,7 +11,7 @@ struct Sidebar: View {
         List(selection: Binding(get: { model.mailbox }, set: { if let key = $0 { model.select(mailbox: key) } })) {
             let shared = model.mailboxes.filter { $0.key.account == nil }
             if !shared.isEmpty {
-                Section {
+                Section(tr("Favorites")) {
                     ForEach(shared, id: \.key) { MailboxLabel(row: $0) }
                 }
             }
@@ -22,7 +24,10 @@ struct Sidebar: View {
                 }
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .listStyle(.sidebar)
+        // A bar, so the list scrolls under it behind the edge effect rather
+        // than through the buttons.
+        .safeAreaBar(edge: .bottom) {
             HStack {
                 Button(tr("Add Account…")) { model.handover.addAccount() }
                     .buttonStyle(.borderless)
@@ -46,17 +51,21 @@ private struct MailboxLabel: View {
     let row: MailboxRow
 
     var body: some View {
-        HStack {
-            Label(row.title, systemImage: symbol)
-            Spacer()
-            if row.unread > 0 {
-                Text(row.unread, format: .number)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
+        Label {
+            Text(row.title)
+        } icon: {
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
         }
+        .badge(Int(row.unread))
         .tag(row.key)
+    }
+
+    /// Mail paints Flagged's flag orange; the rest take the accent.
+    private var tint: Color {
+        if case .unified(.flagged) = row.key { return .orange }
+        if case .standard(_, .flagged) = row.key { return .orange }
+        return .accentColor
     }
 
     private var symbol: String {
@@ -75,7 +84,8 @@ private struct MailboxLabel: View {
             case .trash: "trash"
             case .allMail: "tray.full"
             }
-        case .label: "tag"
+        // Mail shows a Gmail label as a folder.
+        case .label: "folder"
         }
     }
 }

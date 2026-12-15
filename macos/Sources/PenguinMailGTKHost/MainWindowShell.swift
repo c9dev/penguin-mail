@@ -24,11 +24,16 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         self.mail = mail
         window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.standard),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
         super.init()
         window.title = tr("Penguin Mail")
+        // Mail's window: one unified bar over the three columns, the
+        // sidebar running up beside the window buttons.
+        window.toolbarStyle = .unified
         let hosting = NSHostingController(rootView: MainView(model: model))
+        // The view's `.toolbar` and `.navigationTitle` become the window's.
+        hosting.sceneBridgingOptions = [.toolbars, .title]
         // The window keeps the size the person gives it; SwiftUI's ideal
         // size for the views would otherwise pull it down to a strip.
         hosting.sizingOptions = []

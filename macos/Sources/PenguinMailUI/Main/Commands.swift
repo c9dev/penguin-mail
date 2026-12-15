@@ -67,17 +67,24 @@ enum MainAction: CaseIterable, Identifiable {
     }
 }
 
-/// The main window's toolbar. Every button is an icon, so each carries the
-/// words VoiceOver reads and the tooltip.
+/// The main window's toolbar, in Mail's order: New Message, then what
+/// files the conversation away, then the answers, then the flag. Mark as
+/// Read or Unread, which Mail keeps out of its standard set, comes last
+/// so its button and shortcut stay. Every button is an icon, so each
+/// carries the words VoiceOver reads and the tooltip.
 struct MainToolbar: ToolbarContent {
     let model: MainModel
 
     var body: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) { button(.newMessage) }
         ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.archive, .trash, .flag, .readState]) { button($0) }
+            ForEach([MainAction.archive, .trash]) { button($0) }
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.reply, .replyAll, .forward, .newMessage]) { button($0) }
+            ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            ForEach([MainAction.flag, .readState]) { button($0) }
         }
     }
 
@@ -86,7 +93,7 @@ struct MainToolbar: ToolbarContent {
         return Button {
             Task { await action.run(model) }
         } label: {
-            Image(systemName: action.symbol(model))
+            Label(title, systemImage: action.symbol(model))
         }
         .keyboardShortcut(action.shortcut)
         .disabled(!action.isEnabled(model))
