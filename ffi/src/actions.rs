@@ -358,7 +358,12 @@ async fn undo(
 /// Brings every open list and conversation in line after `cause`, as the
 /// GTK window's `after_mail` does: what the store's change events leave
 /// stale, by [`Aftermath`].
-fn after_mail(owned: &Owned, listener: &Arc<dyn EngineListener>, cause: Cause, outcome: &Outcome) {
+pub(crate) fn after_mail(
+    owned: &Owned,
+    listener: &Arc<dyn EngineListener>,
+    cause: Cause,
+    outcome: &Outcome,
+) {
     let mut counts = false;
     for list in owned.open_lists() {
         counts |= list

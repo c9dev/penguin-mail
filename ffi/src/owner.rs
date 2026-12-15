@@ -102,6 +102,9 @@ pub(crate) struct Owned {
     /// The host's sending, which GTK's composers share, or the own
     /// thread's.
     pub(crate) sending: Rc<Sending>,
+    /// Swift's listener, which a list or a conversation tells what the
+    /// engine's events alone do not say.
+    pub(crate) listener: Arc<dyn EngineListener>,
 }
 
 impl Owned {
@@ -111,6 +114,7 @@ impl Owned {
         core: Rc<Core>,
         settings: Rc<dyn Preferences>,
         sending: Option<Rc<Sending>>,
+        listener: Arc<dyn EngineListener>,
     ) -> Owned {
         let tasks = Tasks::new();
         let composing = Rc::new(Composing::default());
@@ -140,6 +144,7 @@ impl Owned {
             undos: Undos::default(),
             composing,
             sending,
+            listener,
             core,
         }
     }
@@ -294,7 +299,12 @@ impl Owner {
                 };
                 let _ = opened.send(Ok(()));
                 let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
-                let owned = Rc::new(Owned::new(core, Rc::new(settings), None));
+                let owned = Rc::new(Owned::new(
+                    core,
+                    Rc::new(settings),
+                    None,
+                    Arc::clone(&listener),
+                ));
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));

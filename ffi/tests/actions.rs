@@ -19,8 +19,9 @@ use mailrs_client::settings::Settings;
 use mailrs_domain::mailbox::keyword;
 use mailrs_domain::{FlagColor, Folder, Target};
 use mailrs_ffi::{
-    ActOutcome, ArticlePatch, AttachmentRow, FfiError, FolderKind, ImageOffer, MailCommand,
-    MailboxKey, StandardBox, ThemeKind, ThreadHandle, ThreadKey, ThreadRow, ThreadSink,
+    ActOutcome, ArticlePatch, AttachmentRow, EngineEvent, FfiError, FolderKind, ImageOffer,
+    MailCommand, MailboxKey, StandardBox, ThemeKind, ThreadHandle, ThreadKey, ThreadRow,
+    ThreadSink,
 };
 use mailrs_sync::mailbox::Standard;
 use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome, TriageAction, Undone};
@@ -555,5 +556,85 @@ fn the_next_row_follows_the_readers_direction_when_the_setting_says_so() {
                 }
             }
         }
+    }
+}
+
+/// The unified Inbox's unread count, as the sidebar reads it.
+fn inbox_unread(running: &mut Running) -> u32 {
+    let mail = Arc::clone(&running.mail);
+    let answer = running.call(async move { mail.mailboxes().await });
+    let boxes = running
+        .wait(30, async move { answer.recv().await.unwrap() })
+        .unwrap();
+    boxes
+        .into_iter()
+        .find(|row| row.key == unified(StandardBox::Inbox))
+        .expect("the unified Inbox")
+        .unread
+}
+
+/// Opens the first unread row of `mailbox` as Swift does, with the
+/// settings marking it read when opened, and answers the list, the row
+/// and the conversation, which stays open while the test holds it.
+fn open_unread(
+    running: &mut Running,
+    mailbox: MailboxKey,
+) -> (Shown, ThreadKey, Arc<ThreadHandle>) {
+    change_settings(running, |s| {
+        s.mark_read = mailrs_client::settings::MarkRead::Immediately;
+    });
+    running.mail.forward_accounts_changed();
+    let shown = opened(running, mailbox);
+    let row = shown
+        .rows
+        .iter()
+        .find(|row| row.unread)
+        .map(key)
+        .expect("an unread row");
+    let thread = Arc::clone(&running.mail).open_thread(Arc::new(Unseen), ThemeKind::Light);
+    // Swift tells the list which row the reader chose as it opens it.
+    shown.list.selected(Some(row.clone()), true);
+    thread.show(row.clone());
+    (shown, row, thread)
+}
+
+#[test]
+fn a_conversation_opened_from_a_server_folder_reads_its_row() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (mut shown, row, _thread) = open_unread(&mut running, all_mail());
+        shown.until(&mut running, "the row to turn read", |s| {
+            s.rows
+                .iter()
+                .any(|shown| key(shown) == row && !shown.unread)
+        });
+    }
+}
+
+#[test]
+fn opening_an_unread_conversation_tells_the_sidebar_its_counts_changed() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let before = inbox_unread(&mut running);
+        while running.events.try_recv().is_ok() {}
+        let (mut shown, row, _thread) = open_unread(&mut running, unified(StandardBox::Inbox));
+        shown.until(&mut running, "the row to turn read", |s| {
+            s.rows
+                .iter()
+                .any(|shown| key(shown) == row && !shown.unread)
+        });
+        // The sidebar reads its counts again when the listener says they
+        // are stale, as the GTK window reads its own after the list does.
+        let events = running.events.clone();
+        running.wait_for(30, "the counts to go stale", async move {
+            while let Ok(event) = events.recv().await {
+                if event == EngineEvent::CountsStale {
+                    return;
+                }
+            }
+        });
+        assert!(inbox_unread(&mut running) < before, "{mode:?}");
     }
 }

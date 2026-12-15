@@ -167,6 +167,23 @@ struct MainModelTests {
         #expect(model.selection == keys[1])
     }
 
+    @Test func openingAnUnreadThreadReadsItsRowAndTheSidebar() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        // The host hands the engine's events to the model.
+        mail.registerListener(listener: ToModel(model))
+        let inbox = MailboxKey.unified(standard: .inbox)
+        let before = try #require(model.mailboxes.first { $0.key == inbox }).unread
+        // All Mail lists through its server, so the store's events alone
+        // never redraw its rows.
+        model.select(mailbox: .folder(account: 1, folder: .allMail))
+        try await until("the rows") { model.rows.contains { $0.unread } }
+        let key = try #require(model.rows.first { $0.unread }).key
+        model.select(thread: key)
+        try await until("the row to turn read") { model.rows.first { $0.key == key }?.unread == false }
+        try await until("the sidebar's count") { (model.mailboxes.first { $0.key == inbox }?.unread ?? before) < before }
+    }
+
     @Test func aMessageOpensAndClosesFromItsHeader() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
@@ -199,6 +216,16 @@ struct MainModelTests {
         try await until("the conversation") { fresh.page != nil }
         try await until("the inbox rows") { !fresh.rows.isEmpty }
         #expect(fresh.selection == key)
+    }
+
+    /// Hands the engine's events to a model on the main actor, as the
+    /// host does.
+    final class ToModel: EngineListener, @unchecked Sendable {
+        weak var model: MainModel?
+        init(_ model: MainModel) { self.model = model }
+        func changed(event: EngineEvent) {
+            Task { @MainActor [weak model] in model?.engineChanged(event) }
+        }
     }
 
     /// The id of the first message article of a page.

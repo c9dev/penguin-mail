@@ -33,6 +33,7 @@ use mailrs_sync::{Listing, Loaded, Mailbox, Outcome, Scope, View};
 
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
+use crate::events::{EngineEvent, EngineListener};
 use crate::owner::{Owned, Preferences, TaskSpawner};
 
 #[cfg(feature = "fake")]
@@ -258,6 +259,8 @@ struct Shared {
     core: Rc<Core>,
     settings: Rc<dyn Preferences>,
     sink: Arc<dyn ListSink>,
+    /// Swift's listener, told when the sidebar's counts are stale.
+    listener: Arc<dyn EngineListener>,
     tasks: TaskSpawner,
     /// The accounts with mail and their labels, in the sidebar's order.
     accounts: RefCell<Vec<(Account, Vec<Label>)>>,
@@ -332,6 +335,7 @@ impl OpenList {
             core: Rc::clone(&owned.core),
             settings: Rc::clone(&owned.settings),
             sink,
+            listener: Arc::clone(&owned.listener),
             tasks: owned.tasks.spawner(),
             accounts: RefCell::default(),
             rows: RefCell::default(),
@@ -583,8 +587,10 @@ impl Pane for ListPane {
     }
 
     fn refreshing(&self, _refresh: &Refresh) {
-        // Swift hears the same changes through its listener and reads the
-        // counts again itself.
+        // The GTK window reads its counts again whenever the store's
+        // changes list it again; Swift reads them when told they are
+        // stale. The changes reach the open conversations themselves.
+        self.0.listener.changed(EngineEvent::CountsStale);
     }
 
     fn set_rows(&self, listing: Listing) {

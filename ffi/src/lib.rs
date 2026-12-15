@@ -145,8 +145,14 @@ impl PenguinMail {
         sending: Rc<Sending>,
         spawner: Arc<dyn Spawner>,
     ) -> Arc<PenguinMail> {
-        let owned = Rc::new(Owned::new(core, settings, Some(sending)));
-        let mail = PenguinMail::new(Owner::hosted(owned, spawner), events::Relay::new(None));
+        let relay = events::Relay::new(None);
+        let owned = Rc::new(Owned::new(
+            core,
+            settings,
+            Some(sending),
+            Arc::clone(&relay) as Arc<dyn EngineListener>,
+        ));
+        let mail = PenguinMail::new(Owner::hosted(owned, spawner), relay);
         // The unread counts' signal is a subscription of its own, so this
         // one does not take answers from the app's. The futures the open
         // lists start run beside it.

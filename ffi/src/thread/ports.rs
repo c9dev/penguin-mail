@@ -11,7 +11,7 @@
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -25,6 +25,7 @@ use mailrs_client::open_thread::run::{
     self, Answer, BookingCards, Card, Desk, Effects, Fetched, InlinePictures, ReceiptCard, Stored,
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, Parsed, ToClean, Translation, Unsent};
+use mailrs_client::press::aftermath::Cause;
 use mailrs_client::press::triage::Cancel;
 use mailrs_client::press::{self, PressEffects, Question};
 use mailrs_client::protection::Read;
@@ -40,6 +41,7 @@ use mailrs_store::outbox::Queued;
 use mailrs_sync::{History, MailAction, MovedFrom, Opened, Spot};
 
 use super::{Holding, ThreadSink, View};
+use crate::actions::after_mail;
 use crate::listing::OwnerClock;
 use crate::owner::{Owned, Preferences};
 
@@ -55,6 +57,9 @@ struct Known {
 /// One conversation's ports, as its runs see them.
 pub(super) struct Ports {
     core: Rc<Core>,
+    /// What the owner keeps, which a read mark brings in line as an
+    /// action does. Weak, since the owner keeps the conversation.
+    owned: Weak<Owned>,
     reads: CoreThread,
     settings: Rc<dyn Preferences>,
     view: Rc<View>,
@@ -69,6 +74,7 @@ impl Ports {
     pub(super) fn new(owned: &Rc<Owned>, view: Rc<View>, hold: Option<Holding>) -> Ports {
         Ports {
             core: Rc::clone(&owned.core),
+            owned: Rc::downgrade(owned),
             reads: CoreThread::new(Rc::clone(&owned.core)),
             settings: Rc::clone(&owned.settings),
             view,
@@ -494,7 +500,7 @@ impl Effects for Ports {
 
     fn mark_read(&self, target: Target) {
         let marking = Marking {
-            core: Rc::clone(&self.core),
+            owned: self.owned.clone(),
             sink: Arc::clone(self.sink()),
             clock: self.clock.clone(),
         };
@@ -512,7 +518,7 @@ impl Effects for Ports {
 /// acts, so the steps a press of a button can take besides answer as
 /// nothing.
 struct Marking {
-    core: Rc<Core>,
+    owned: Weak<Owned>,
     sink: Arc<dyn ThreadSink>,
     clock: OwnerClock,
 }
@@ -540,9 +546,20 @@ impl PressEffects for Marking {
         _words: Option<String>,
         from: MovedFrom,
     ) {
-        let (core, sink) = (Rc::clone(&self.core), Arc::clone(&self.sink));
+        let Some(owned) = self.owned.upgrade() else {
+            return;
+        };
+        let sink = Arc::clone(&self.sink);
         self.clock.spawn(Box::pin(async move {
-            let outcome = core.act(targets, action, history, from).await;
+            let outcome = owned.core.act(targets, action.clone(), history, from).await;
+            // What the store's events leave stale, as after the GTK
+            // window's own read mark: a list its server lists reads again.
+            after_mail(
+                &owned,
+                &owned.listener,
+                Cause::Did(&action, history),
+                &outcome,
+            );
             if let Some(error) = outcome.first_error() {
                 sink.toast(error.to_string());
             }
