@@ -8,7 +8,7 @@ portable, which windows still come from GTK, and what is not there yet.
 
 ## What they do
 
-Both windows follow Mail's layout on macOS 26: their buttons sit in the
+The windows follow Mail's layout on macOS 26: their buttons sit in the
 window's unified toolbar, which `PenguinMailGTKHost` bridges from the
 views' SwiftUI `.toolbar`, and the controls are the system's.
 
@@ -22,6 +22,18 @@ shows non-Latin text, including Japanese and right-to-left names. The conversati
 images by the settings in `settings.toml` (with a prompt when a thread mixes
 senders), saves attachments, and takes Reply, Reply All, Forward, Archive,
 Move to Trash, Flag and Mark as Read or Unread, each with an Undo toast.
+
+A double-click on a row, Return, the row's Open in New Window, or
+Command-O opens the conversation in a window of its own, as in the GTK
+window. It shows the same page as the reading pane under the subject, with
+Archive, Move to Trash, Reply, Reply All, Forward and Flag in its toolbar,
+and keeps the mailbox it was opened from. Each conversation has one such
+window: opening it again brings that window forward. When Archive or
+Move to Trash takes the mail out of that mailbox, the window closes, as
+GTK's does, and the main window shows the toast with its Undo. A window whose conversation goes elsewhere, archived from the
+main window for one, stays open, as GTK's does, and one whose messages
+leave the store goes blank. Notifications still open their thread in the
+main window.
 
 The native composer has To, Cc and Subject rows, Bcc behind the Header
 Fields button, and From when the person has more than one address. Its
@@ -180,6 +192,11 @@ Homebrew cask, and a thread-safe `Core` if another frontend needs one.
   because the rich text model keeps no start number. A line typed "3. Foo"
   on its own, or one that skips a number, goes out as plain text with the
   number as typed.
+- A message window's Flag button follows the main window's row for the
+  conversation. Once the main list no longer holds that row, it follows
+  only the window's own presses. A message window has no Mark as Read or
+  Unread, labels, or the conversation's other menus, and its title stays
+  the subject the list showed when it opened.
 - Quick actions are not merged into one toast with one Undo, and a toast
   counts the mail asked for, not the mail done.
 - These parts of a conversation do nothing yet: preview, save all

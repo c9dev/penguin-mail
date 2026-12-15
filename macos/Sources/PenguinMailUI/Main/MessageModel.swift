@@ -1,0 +1,157 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+
+/// A conversation in a window of its own, opened from the main window's
+/// list. It keeps the mailbox it was opened from, so what its buttons
+/// do stays put when the main window moves on.
+/// Rust decides what an action does; after one that takes the mail out of
+/// that mailbox the window closes, since a conversation of its own has
+/// nowhere to step to.
+@MainActor @Observable
+public final class MessageModel {
+    public let key: ThreadKey
+    /// The mailbox the conversation was opened from.
+    public let mailbox: MailboxKey
+    public let conversation: Conversation
+    /// The window's title: the subject, as the list gave it.
+    public let title: String
+    /// What to say at the bottom of the window, once.
+    public private(set) var toast: String?
+    /// The token that takes back the last action, while it can be.
+    public private(set) var undoToken: UInt64?
+
+    /// Where a draft goes once Rust has made one.
+    public var compose: (DraftData) -> Void = { _ in }
+    /// Closes the window. The host sets it.
+    public var closeWindow: () -> Void = {}
+    /// The main window's row for the conversation now, while its list
+    /// holds one.
+    @ObservationIgnored var current: () -> ThreadRow? = { nil }
+    /// Takes what an action said, and its Undo, once this window has
+    /// closed after it, for the main window to show.
+    @ObservationIgnored var handOff: (String?, UInt64?) -> Void = { _, _ in }
+
+    /// Whether the conversation carries a flag, as last known here, for
+    /// when the main window's list no longer holds its row.
+    private var flaggedHere: Bool
+    private let mail: PenguinMail
+
+    init(mail: PenguinMail, key: ThreadKey, mailbox: MailboxKey, row: ThreadRow?) {
+        self.mail = mail
+        self.key = key
+        self.mailbox = mailbox
+        conversation = Conversation(mail: mail)
+        let subject = row?.subject ?? ""
+        title = subject.isEmpty ? tr("Conversation") : subject
+        flaggedHere = row?.flagged == true
+        conversation.say = { [weak self] text in self?.toast = text }
+    }
+
+    public var theme: ThemeKind {
+        get { conversation.theme }
+        set { conversation.theme = newValue }
+    }
+
+    /// Asks the person where to put a file; see `Conversation.chooseFile`.
+    public var chooseFile: (String) async -> URL? {
+        get { conversation.chooseFile }
+        set { conversation.chooseFile = newValue }
+    }
+
+    /// Whether the conversation carries a flag: the main window's row
+    /// while there is one, else what this window last knew.
+    public var flagged: Bool {
+        current()?.flagged ?? flaggedHere
+    }
+
+    /// Shows the conversation. The host calls it as the window opens.
+    public func start() {
+        if conversation.key != key { conversation.show(key) }
+    }
+
+    /// Lets go of the core's handle. The window closing calls it.
+    public func stop() {
+        conversation.leave()
+    }
+
+    /// Runs a mail command on the conversation. When Rust says the mail
+    /// left the mailbox, the window closes and the main window says what
+    /// happened, with its Undo.
+    public func perform(_ command: MailCommand) async {
+        let wasFlagged = flagged
+        do {
+            let outcome = try await mail.act(command: command, threads: [key], from: mailbox)
+            if outcome.moveOn {
+                handOff(outcome.toast, outcome.undo)
+                closeWindow()
+                return
+            }
+            if let text = outcome.toast { toast = text }
+            undoToken = outcome.undo
+            // One conversation's flag only turns over.
+            if command == .toggleFlag { flaggedHere = !wasFlagged }
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    public func undo() async {
+        guard let token = undoToken else { return }
+        undoToken = nil
+        do {
+            toast = try await mail.undo(token: token)
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    public func dismissToast() {
+        toast = nil
+    }
+
+    public func respond(_ kind: ReplyKindData) async {
+        do {
+            // The core answers the newest message unless the key names one.
+            compose(try await mail.respond(kind: kind, to: key, messageId: key.messageId))
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    /// A `mailto:` link in a message: a new message filled in from it.
+    public func mailto(_ uri: String) async {
+        do {
+            compose(try await mail.mailto(account: key.account, uri: uri))
+        } catch {
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+}
+
+/// The message windows that are open, one per conversation. Opening a
+/// conversation that already has one hands that one back, for the host to
+/// bring forward.
+@MainActor
+public final class MessageWindows {
+    private var models: [ThreadKey: MessageModel] = [:]
+
+    public init() {}
+
+    /// How many are open.
+    public var count: Int { models.count }
+
+    /// The window model for `key`: the open one, or one `make` builds,
+    /// with whether it is new.
+    public func open(_ key: ThreadKey, make: (ThreadKey) -> MessageModel) -> (model: MessageModel, isNew: Bool) {
+        if let open = models[key] { return (open, false) }
+        let model = make(key)
+        models[key] = model
+        return (model, true)
+    }
+
+    /// Forgets the window of `model`, which closed.
+    public func closed(_ model: MessageModel) {
+        if models[model.key] === model { models[model.key] = nil }
+    }
+}

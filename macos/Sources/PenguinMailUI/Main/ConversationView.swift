@@ -2,55 +2,57 @@ import PenguinMailFFI
 import SwiftUI
 
 /// The conversation shown, with what sits around it: the question about
-/// remote pictures, the files, and the toast.
+/// remote pictures and the files. The main window's reading pane and a
+/// message window both show one.
 struct ConversationView: View {
-    let model: MainModel
+    let conversation: Conversation
+    /// A `mailto:` link in a message, for the window to answer.
+    let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         Group {
-            if model.selection == nil {
+            if conversation.key == nil {
                 ContentUnavailableView(tr("No Conversation Selected"), systemImage: "envelope")
             } else {
                 VStack(spacing: 0) {
-                    if model.imageOffer != nil {
+                    if conversation.imageOffer != nil {
                         HStack {
                             Text(tr("Remote images are hidden to protect your privacy"))
                             Spacer()
-                            Button(tr("Load Images")) { Task { await model.loadImages() } }
+                            Button(tr("Load Images")) { Task { await conversation.loadImages() } }
                         }
                         .padding(8)
                         .background(.bar)
                     }
                     WebPage(
-                        page: model.page,
-                        patch: model.patch,
-                        picture: { try await model.inlinePicture(at: $0) },
+                        page: conversation.page,
+                        patch: conversation.patch,
+                        picture: { try await conversation.inlinePicture(at: $0) },
                         openLink: { openURL($0) },
-                        mailto: { link in Task { await model.mailto(link.absoluteString) } },
-                        toggle: { model.toggle(message: $0) },
+                        mailto: { mailto($0.absoluteString) },
+                        toggle: { conversation.toggle(message: $0) },
                         saveAttachment: { id in
-                            if let item = model.attachments.first(where: { $0.id == id }) {
-                                Task { await model.save(item) }
+                            if let item = conversation.attachments.first(where: { $0.id == id }) {
+                                Task { await conversation.save(item) }
                             }
                         },
-                        needsWhole: { model.redraw() })
-                    if !model.attachments.isEmpty {
-                        Files(model: model)
+                        needsWhole: { conversation.redraw() })
+                    if !conversation.attachments.isEmpty {
+                        Files(conversation: conversation)
                     }
                 }
             }
         }
-        .overlay(alignment: .bottom) { Toast(model: model) }
         .alert(
             tr("Load Images from Multiple Senders?"),
             isPresented: Binding(
-                get: { model.imageQuestion != nil },
-                set: { if !$0 { model.answerImages(false) } }),
-            presenting: model.imageQuestion
+                get: { conversation.imageQuestion != nil },
+                set: { if !$0 { conversation.answerImages(false) } }),
+            presenting: conversation.imageQuestion
         ) { _ in
-            Button(tr("Cancel"), role: .cancel) { model.answerImages(false) }
-            Button(tr("Load Images")) { model.answerImages(true) }
+            Button(tr("Cancel"), role: .cancel) { conversation.answerImages(false) }
+            Button(tr("Load Images")) { conversation.answerImages(true) }
         } message: { senders in
             Text(
                 fill(
@@ -62,14 +64,14 @@ struct ConversationView: View {
 
 /// The files the messages on screen list.
 private struct Files: View {
-    let model: MainModel
+    let conversation: Conversation
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack {
-                ForEach(model.attachments, id: \.id) { item in
+                ForEach(conversation.attachments, id: \.id) { item in
                     Button {
-                        Task { await model.save(item) }
+                        Task { await conversation.save(item) }
                     } label: {
                         Label(item.filename, systemImage: "paperclip")
                     }
@@ -82,16 +84,20 @@ private struct Files: View {
     }
 }
 
-/// A line at the bottom of the window that goes after a few seconds.
-private struct Toast: View {
-    let model: MainModel
+/// A line at the bottom of the window that goes after a few seconds,
+/// with Undo while the action it speaks of can be taken back.
+struct ToastBar: View {
+    let text: String?
+    let canUndo: Bool
+    let undo: @MainActor () async -> Void
+    let dismiss: @MainActor () -> Void
 
     var body: some View {
-        if let text = model.toast {
+        if let text {
             HStack {
                 Text(text)
-                if model.undoToken != nil {
-                    Button(tr("Undo")) { Task { await model.undo() } }
+                if canUndo {
+                    Button(tr("Undo")) { Task { await undo() } }
                 }
             }
             .padding(.horizontal, 12)
@@ -100,7 +106,7 @@ private struct Toast: View {
             .padding()
             .task(id: text) {
                 try? await Task.sleep(for: .seconds(6))
-                model.dismissToast()
+                dismiss()
             }
         }
     }

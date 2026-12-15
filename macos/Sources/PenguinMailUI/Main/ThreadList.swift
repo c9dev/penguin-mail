@@ -15,6 +15,15 @@ struct ThreadList: View {
                     }
             }
         }
+        // A double-click or Return opens the conversation in a window of
+        // its own, and so does the row's menu.
+        .contextMenu(forSelectionType: ThreadKey.self) { keys in
+            if let key = keys.first {
+                Button(tr("Open in New Window")) { model.openInWindow(key) }
+            }
+        } primaryAction: { keys in
+            if let key = keys.first { model.openInWindow(key) }
+        }
         .listStyle(.inset)
         .alternatingRowBackgrounds(.disabled)
         .overlay {

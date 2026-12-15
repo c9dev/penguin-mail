@@ -18,9 +18,27 @@ public struct MainView: View {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)
         } detail: {
-            ConversationView(model: model)
+            ConversationView(conversation: model.conversation) { link in
+                Task { await model.mailto(link) }
+            }
+            .overlay(alignment: .bottom) {
+                ToastBar(
+                    text: model.toast, canUndo: model.undoToken != nil,
+                    undo: { await model.undo() }, dismiss: { model.dismissToast() })
+            }
         }
         .toolbar { MainToolbar(model: model) }
+        .background {
+            // Command-O opens the conversation shown in a window of its
+            // own. Mail keeps Open in New Window in menus rather than the
+            // toolbar, so the key has a button that nobody sees.
+            Button(tr("Open in New Window")) { model.openInWindow() }
+                .keyboardShortcut("o", modifiers: .command)
+                .disabled(model.selection == nil)
+                .opacity(0)
+                .frame(width: 0, height: 0)
+                .accessibilityHidden(true)
+        }
         .onChange(of: colorScheme, initial: true) {
             model.theme = colorScheme == .dark ? .dark : .light
         }

@@ -1,0 +1,238 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+
+/// One conversation on screen: the main window's reading pane, or a
+/// message window. It holds the core's handle for the thread shown, the
+/// page the thread run sent and what sits around it. Each thread shown
+/// gets a handle and a sink of its own, so a late answer for a thread that
+/// left reaches a stream nobody reads.
+@MainActor @Observable
+public final class Conversation {
+    /// The thread shown, or nil with nothing on screen.
+    public private(set) var key: ThreadKey?
+    public private(set) var page: PageState?
+    public private(set) var patch: PatchState?
+    public private(set) var attachments: [AttachmentRow] = []
+    public private(set) var imageOffer: ImageOffer?
+
+    /// The senders of a conversation whose remote pictures the person is
+    /// being asked about, while the question is up.
+    public private(set) var imageQuestion: [String]?
+    private var imageAnswer: CheckedContinuation<Bool, Never>?
+
+    public var theme: ThemeKind = .light {
+        didSet {
+            if theme != oldValue, let key { show(key) }
+        }
+    }
+
+    /// Where the conversation's words go: the toast of the window it is in.
+    var say: (String) -> Void = { _ in }
+
+    /// Asks the person where to put a file, given its name, and answers
+    /// the place they chose, or nil if they backed out. The host shows the
+    /// panel; a view cannot name it.
+    public var chooseFile: (String) async -> URL? = { _ in nil }
+
+    private let mail: PenguinMail
+    private var session: ThreadSession?
+    private var serial = 0
+
+    init(mail: PenguinMail) {
+        self.mail = mail
+    }
+
+    /// Shows the thread `key` names, in place of whatever was there.
+    func show(_ key: ThreadKey) {
+        answerImages(false)
+        self.key = key
+        page = nil
+        patch = nil
+        attachments = []
+        imageOffer = nil
+        session?.end()
+        let (events, sink) = ThreadBridge.make()
+        serial += 1
+        let id = serial
+        let handle = mail.openThread(sink: sink, theme: theme)
+        let opened = ThreadSession(id: id, key: key, handle: handle)
+        opened.task = Task { [weak self] in
+            for await event in events {
+                // A conversation that was left behind has nothing more to
+                // say to the window.
+                guard let self, self.session?.id == id else { return }
+                self.apply(event)
+            }
+        }
+        session = opened
+        handle.show(key: key)
+    }
+
+    /// Shows nothing, and lets go of the thread's handle.
+    func leave() {
+        answerImages(false)
+        key = nil
+        page = nil
+        patch = nil
+        attachments = []
+        imageOffer = nil
+        session?.end()
+        session = nil
+    }
+
+    private func apply(_ event: ThreadEvent) {
+        switch event {
+        case .whole(let html, let base, let imagesAllowed):
+            serial += 1
+            page = PageState(id: serial, html: html, baseURL: base, blockRemote: !imagesAllowed)
+            patch = nil
+        case .patch(let articles):
+            serial += 1
+            patch = PatchState(id: serial, articles: articles)
+        case .attachments(let items):
+            attachments = items
+        case .offerImages(let offer):
+            imageOffer = offer
+        case .toast(let text):
+            say(text)
+        case .cleared:
+            page = nil
+            patch = nil
+            attachments = []
+            imageOffer = nil
+        }
+    }
+
+    /// The page could not take a patch: ask for the whole page.
+    public func redraw() {
+        session?.handle.redraw()
+    }
+
+    /// Answers the page's request for a picture at a `mailrs-cid:` address.
+    /// Fails when the conversation left before its pictures came.
+    public func inlinePicture(at address: String) async throws -> InlinePicture {
+        guard let handle = session?.handle else { throw CancellationError() }
+        return try await handle.inlinePicture(address: address)
+    }
+
+    /// Lets the page load its remote pictures, after asking when the
+    /// conversation has more than one sender.
+    public func loadImages() async {
+        guard let offer = imageOffer, let session else { return }
+        if offer.senders.count > 1, await !ask(aboutImagesFrom: offer.senders) { return }
+        // The answer is for the conversation that asked.
+        guard self.session?.id == session.id else { return }
+        session.handle.loadImages(offer: offer)
+    }
+
+    /// Puts the question up and waits for `answerImages`.
+    private func ask(aboutImagesFrom senders: [String]) async -> Bool {
+        answerImages(false)
+        return await withCheckedContinuation { waiting in
+            imageAnswer = waiting
+            imageQuestion = senders
+        }
+    }
+
+    /// The person's answer to the question about pictures from several
+    /// senders.
+    public func answerImages(_ yes: Bool) {
+        imageQuestion = nil
+        imageAnswer?.resume(returning: yes)
+        imageAnswer = nil
+    }
+
+    /// Asks where to save an attachment, then saves it there.
+    public func save(_ item: AttachmentRow) async {
+        guard let url = await chooseFile(item.filename) else { return }
+        await saveAttachment(item, to: url)
+    }
+
+    /// Writes an attachment to `url`, which the person chose, and marks
+    /// the file as one that came by mail, so the system checks it before
+    /// the first time it opens.
+    public func saveAttachment(_ item: AttachmentRow, to url: URL) async {
+        guard let handle = session?.handle else { return }
+        let name = item.filename
+        do {
+            try await handle.saveAttachment(id: item.id, to: url.path)
+            Self.quarantine(url)
+            say(fill(tr("Saved {file}"), ["file": name]))
+        } catch {
+            let reason = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+            say(fill(tr("Could not save {file}: {reason}"), ["file": name, "reason": reason]))
+        }
+    }
+
+    /// Marks `url` as an attachment from email, as Mail does.
+    nonisolated static func quarantine(_ url: URL) {
+        var values = URLResourceValues()
+        values.quarantineProperties = [
+            "LSQuarantineType": "LSQuarantineTypeEmailAttachment",
+            "LSQuarantineAgentName": "Penguin Mail",
+        ]
+        var file = url
+        try? file.setResourceValues(values)
+    }
+
+    /// Opens or closes a message of the conversation, as its header does.
+    public func toggle(message id: String) {
+        session?.handle.toggle(messageId: id)
+    }
+}
+
+/// The open conversation: its handle, and the task that reads what it says.
+@MainActor
+final class ThreadSession {
+    let id: Int
+    let key: ThreadKey
+    let handle: ThreadHandle
+    var task: Task<Void, Never>?
+
+    init(id: Int, key: ThreadKey, handle: ThreadHandle) {
+        self.id = id
+        self.key = key
+        self.handle = handle
+    }
+
+    func end() {
+        task?.cancel()
+        task = nil
+        handle.clear()
+    }
+}
+
+/// What the conversation sink heard.
+enum ThreadEvent: Sendable {
+    case whole(html: String, base: String, imagesAllowed: Bool)
+    case patch([ArticlePatch])
+    case attachments([AttachmentRow])
+    case offerImages(ImageOffer?)
+    case toast(String)
+    case cleared
+}
+
+/// One conversation's sink. The model opens a new one for each thread it
+/// shows, so a page that comes late reaches a stream nobody reads.
+final class ThreadBridge: ThreadSink {
+    private let events: AsyncStream<ThreadEvent>.Continuation
+
+    private init(_ events: AsyncStream<ThreadEvent>.Continuation) {
+        self.events = events
+    }
+
+    static func make() -> (AsyncStream<ThreadEvent>, ThreadBridge) {
+        let (stream, continuation) = AsyncStream.makeStream(of: ThreadEvent.self)
+        return (stream, ThreadBridge(continuation))
+    }
+
+    func whole(html: String, baseUrl: String, imagesAllowed: Bool) {
+        events.yield(.whole(html: html, base: baseUrl, imagesAllowed: imagesAllowed))
+    }
+    func patch(articles: [ArticlePatch]) { events.yield(.patch(articles)) }
+    func attachments(items: [AttachmentRow]) { events.yield(.attachments(items)) }
+    func offerImages(offer: ImageOffer?) { events.yield(.offerImages(offer)) }
+    func toast(text: String) { events.yield(.toast(text)) }
+    func cleared() { events.yield(.cleared) }
+}

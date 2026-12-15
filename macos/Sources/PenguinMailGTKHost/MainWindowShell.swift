@@ -68,6 +68,9 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         model.compose = compose
         let shell = MainWindowShell(model: model, mail: mail)
         model.chooseFile = { [weak shell] name in await shell?.chooseFile(named: name) }
+        model.openWindow = { [weak model] key in
+            if let model { MessageWindowShell.show(key, from: model) }
+        }
         open = shell
         shell.window.makeKeyAndOrderFront(nil)
         // Sync looks at more than the inbox while a window is open.

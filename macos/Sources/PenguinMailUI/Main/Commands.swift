@@ -10,6 +10,15 @@ enum MainAction: CaseIterable, Identifiable {
     var id: Self { self }
 
     @MainActor func title(_ model: MainModel) -> String {
+        title(flagged: model.selectedRow?.flagged == true, unread: model.selectedRow?.unread == true)
+    }
+
+    @MainActor func symbol(_ model: MainModel) -> String {
+        symbol(flagged: model.selectedRow?.flagged == true, unread: model.selectedRow?.unread == true)
+    }
+
+    /// The words for a conversation flagged or not, read or not.
+    func title(flagged: Bool, unread: Bool) -> String {
         switch self {
         case .newMessage: tr("New Message")
         case .reply: tr("Reply")
@@ -17,12 +26,12 @@ enum MainAction: CaseIterable, Identifiable {
         case .forward: tr("Forward")
         case .archive: tr("Archive")
         case .trash: tr("Move to Trash")
-        case .flag: model.selectedRow?.flagged == true ? tr("Unflag") : tr("Flag")
-        case .readState: model.selectedRow?.unread == true ? tr("Mark as Read") : tr("Mark as Unread")
+        case .flag: flagged ? tr("Unflag") : tr("Flag")
+        case .readState: unread ? tr("Mark as Read") : tr("Mark as Unread")
         }
     }
 
-    @MainActor func symbol(_ model: MainModel) -> String {
+    func symbol(flagged: Bool, unread: Bool) -> String {
         switch self {
         case .newMessage: "square.and.pencil"
         case .reply: "arrowshape.turn.up.left"
@@ -30,8 +39,8 @@ enum MainAction: CaseIterable, Identifiable {
         case .forward: "arrowshape.turn.up.right"
         case .archive: "archivebox"
         case .trash: "trash"
-        case .flag: model.selectedRow?.flagged == true ? "flag.slash" : "flag"
-        case .readState: model.selectedRow?.unread == true ? "envelope.open" : "envelope.badge"
+        case .flag: flagged ? "flag.slash" : "flag"
+        case .readState: unread ? "envelope.open" : "envelope.badge"
         }
     }
 
@@ -89,14 +98,63 @@ struct MainToolbar: ToolbarContent {
     }
 
     private func button(_ action: MainAction) -> some View {
-        let title = action.title(model)
-        return Button {
-            Task { await action.run(model) }
+        ActionButton(
+            action: action, title: action.title(model), symbol: action.symbol(model),
+            enabled: action.isEnabled(model)
+        ) { await action.run(model) }
+    }
+}
+
+/// A message window's toolbar: the main window's, less New Message and
+/// Mark as Read or Unread, acting on the conversation the window holds.
+struct MessageToolbar: ToolbarContent {
+    let model: MessageModel
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            ForEach([MainAction.archive, .trash]) { button($0) }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
+        }
+        ToolbarItem(placement: .primaryAction) { button(.flag) }
+    }
+
+    private func button(_ action: MainAction) -> some View {
+        ActionButton(
+            action: action, title: action.title(flagged: model.flagged, unread: false),
+            symbol: action.symbol(flagged: model.flagged, unread: false), enabled: true
+        ) {
+            switch action {
+            case .reply: await model.respond(.reply)
+            case .replyAll: await model.respond(.replyAll)
+            case .forward: await model.respond(.forward)
+            case .archive: await model.perform(.archive)
+            case .trash: await model.perform(.trash)
+            case .flag: await model.perform(.toggleFlag)
+            case .newMessage, .readState: break
+            }
+        }
+    }
+}
+
+/// One toolbar button. Every one is an icon, so each carries the words
+/// VoiceOver reads and the tooltip.
+private struct ActionButton: View {
+    let action: MainAction
+    let title: String
+    let symbol: String
+    let enabled: Bool
+    let run: @MainActor () async -> Void
+
+    var body: some View {
+        Button {
+            Task { await run() }
         } label: {
-            Label(title, systemImage: action.symbol(model))
+            Label(title, systemImage: symbol)
         }
         .keyboardShortcut(action.shortcut)
-        .disabled(!action.isEnabled(model))
+        .disabled(!enabled)
         .help(title)
         .accessibilityLabel(title)
     }

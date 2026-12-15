@@ -767,3 +767,55 @@ fn toggling_a_message_opens_or_closes_it_with_a_patch() {
         assert_eq!(article_open(&open, &first), Some(was), "{mode:?}: and back");
     }
 }
+
+/// A message window holds a conversation of its own beside the main
+/// window's: two handles, two threads, and each page reaches only its own
+/// sink, whichever is shown first or left first.
+#[test]
+fn two_conversations_open_at_once_each_draw_their_own() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let roadmap = demo_thread(&mut running, "Q4 roadmap review");
+        let mut main = Shown::open(&running);
+        let mut window = Shown::open(&running);
+        main.thread.show(bank.key.clone());
+        window.thread.show(roadmap.key.clone());
+        main.until(&mut running, "the main page", |o| !o.wholes().is_empty());
+        window.until(&mut running, "the window's page", |o| {
+            !o.wholes().is_empty()
+        });
+        assert!(main.wholes()[0].contains(&escaped(BANK)), "{mode:?}");
+        assert!(
+            window.wholes()[0].contains(&escaped("Q4 roadmap review")),
+            "{mode:?}"
+        );
+        // Leaving the main window's thread leaves the window's alone.
+        main.thread.clear();
+        main.until(&mut running, "the main pane cleared", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        let first = roadmap.messages[0].clone();
+        let before = window.log.len();
+        window.thread.toggle(first.clone());
+        window.until(&mut running, "the window's patch", |o| {
+            o.log[before..]
+                .iter()
+                .any(|s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first)))
+        });
+        main.settle(&mut running, 1);
+        assert!(
+            !main.log.iter().any(|s| matches!(s, Seen::Patch(_))),
+            "{mode:?}: the window's patch reached the main pane: {:?}",
+            main.log
+        );
+        // Dropping the window's handle closes its conversation and no
+        // other.
+        drop(window);
+        main.thread.show(roadmap.key.clone());
+        main.until(&mut running, "the main page again", |o| {
+            o.wholes().len() > 1
+        });
+    }
+}

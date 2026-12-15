@@ -46,10 +46,8 @@ public final class MainModel {
     public private(set) var listState = ListState.idle
 
     public private(set) var selection: ThreadKey?
-    public private(set) var page: PageState?
-    public private(set) var patch: PatchState?
-    public private(set) var attachments: [AttachmentRow] = []
-    public private(set) var imageOffer: ImageOffer?
+    /// The conversation in the reading pane.
+    public let conversation: Conversation
     /// What to say at the bottom of the window, once.
     public private(set) var toast: String?
     /// The token that takes back the last action, while it can be.
@@ -59,27 +57,34 @@ public final class MainModel {
     /// the composer window.
     public var compose: (DraftData) -> Void = { _ in }
 
-    /// The senders of a conversation whose remote pictures the person is
-    /// being asked about, while the question is up.
-    public private(set) var imageQuestion: [String]?
-    private var imageAnswer: CheckedContinuation<Bool, Never>?
+    /// Opens the conversation a key names in a window of its own, or
+    /// brings forward the one it is already in. The host sets it.
+    public var openWindow: (ThreadKey) -> Void = { _ in }
 
-    public var theme: ThemeKind = .light {
-        didSet {
-            if theme != oldValue, let selection { show(selection) }
-        }
+    public var page: PageState? { conversation.page }
+    public var patch: PatchState? { conversation.patch }
+
+    public var theme: ThemeKind {
+        get { conversation.theme }
+        set { conversation.theme = newValue }
+    }
+
+    /// Asks the person where to put a file; see `Conversation.chooseFile`.
+    public var chooseFile: (String) async -> URL? {
+        get { conversation.chooseFile }
+        set { conversation.chooseFile = newValue }
     }
 
     public let handover: Handover
     let mail: PenguinMail
     private var list: ListHandle?
-    private var session: ThreadSession?
     private var listTask: Task<Void, Never>?
-    private var serial = 0
 
     public init(mail: PenguinMail) {
         self.mail = mail
         self.handover = mail.handover()
+        conversation = Conversation(mail: mail)
+        conversation.say = { [weak self] text in self?.toast = text }
     }
 
     /// Opens the list, reads the sidebar and shows the unified Inbox.
@@ -120,8 +125,7 @@ public final class MainModel {
     public func stop() {
         listTask?.cancel()
         listTask = nil
-        session?.end()
-        session = nil
+        conversation.leave()
         list = nil
     }
 
@@ -228,144 +232,49 @@ public final class MainModel {
     }
 
     private func show(_ key: ThreadKey) {
-        answerImages(false)
         selection = key
-        page = nil
-        patch = nil
-        attachments = []
-        imageOffer = nil
-        session?.end()
-        let (events, sink) = ThreadBridge.make()
-        serial += 1
-        let id = serial
-        let handle = mail.openThread(sink: sink, theme: theme)
-        let opened = ThreadSession(id: id, key: key, handle: handle)
-        opened.task = Task { [weak self] in
-            for await event in events {
-                // A conversation that was left behind has nothing more to
-                // say to the window.
-                guard let self, self.session?.id == id else { return }
-                self.apply(event)
-            }
-        }
-        session = opened
-        handle.show(key: key)
+        conversation.show(key)
     }
 
     private func deselect() {
-        answerImages(false)
         selection = nil
-        page = nil
-        patch = nil
-        attachments = []
-        imageOffer = nil
         list?.selected(key: nil, byReader: false)
-        session?.end()
-        session = nil
+        conversation.leave()
     }
 
-    private func apply(_ event: ThreadEvent) {
-        switch event {
-        case .whole(let html, let base, let imagesAllowed):
-            serial += 1
-            page = PageState(id: serial, html: html, baseURL: base, blockRemote: !imagesAllowed)
-            patch = nil
-        case .patch(let articles):
-            serial += 1
-            patch = PatchState(id: serial, articles: articles)
-        case .attachments(let items):
-            attachments = items
-        case .offerImages(let offer):
-            imageOffer = offer
-        case .toast(let text):
-            toast = text
-        case .cleared:
-            page = nil
-            patch = nil
-            attachments = []
-            imageOffer = nil
+    /// Opens a conversation in a window of its own: `key`, or the one
+    /// shown when there is no key. With neither, nothing opens.
+    public func openInWindow(_ key: ThreadKey? = nil) {
+        guard let key = key ?? selection else { return }
+        openWindow(key)
+    }
+
+    /// The model of a window of its own for the conversation `key` names,
+    /// opened from the mailbox shown. Its flag follows this window's row
+    /// while the list holds one, its drafts go where this window's do, and
+    /// what it has to say once it closed comes here.
+    public func messageModel(for key: ThreadKey) -> MessageModel {
+        let row = rows.first { $0.key == key }
+        let window = MessageModel(
+            mail: mail, key: key, mailbox: mailbox ?? .unified(standard: .inbox), row: row)
+        window.theme = theme
+        window.compose = { [weak self] draft in self?.compose(draft) }
+        window.current = { [weak self] in self?.rows.first { $0.key == key } }
+        window.handOff = { [weak self] toast, undo in
+            guard let self, let toast else { return }
+            self.toast = toast
+            self.undoToken = undo
         }
+        return window
     }
 
     public func dismissToast() {
         toast = nil
     }
 
-    /// The page could not take a patch: ask for the whole page.
-    public func redraw() {
-        session?.handle.redraw()
-    }
-
-    /// Answers the page's request for a picture at a `mailrs-cid:` address.
-    /// Fails when the conversation left before its pictures came.
-    public func inlinePicture(at address: String) async throws -> InlinePicture {
-        guard let handle = session?.handle else { throw CancellationError() }
-        return try await handle.inlinePicture(address: address)
-    }
-
-    /// Lets the page load its remote pictures, after asking when the
-    /// conversation has more than one sender.
-    public func loadImages() async {
-        guard let offer = imageOffer, let session else { return }
-        if offer.senders.count > 1, await !ask(aboutImagesFrom: offer.senders) { return }
-        // The answer is for the conversation that asked.
-        guard self.session?.id == session.id else { return }
-        session.handle.loadImages(offer: offer)
-    }
-
-    /// Puts the question up and waits for `answerImages`.
-    private func ask(aboutImagesFrom senders: [String]) async -> Bool {
-        answerImages(false)
-        return await withCheckedContinuation { waiting in
-            imageAnswer = waiting
-            imageQuestion = senders
-        }
-    }
-
-    /// The person's answer to the question about pictures from several
-    /// senders.
-    public func answerImages(_ yes: Bool) {
-        imageQuestion = nil
-        imageAnswer?.resume(returning: yes)
-        imageAnswer = nil
-    }
-
-    /// Asks the person where to put a file, given its name, and answers
-    /// the place they chose, or nil if they backed out. The host shows the
-    /// panel; a view cannot name it.
-    public var chooseFile: (String) async -> URL? = { _ in nil }
-
-    /// Asks where to save an attachment, then saves it there.
-    public func save(_ item: AttachmentRow) async {
-        guard let url = await chooseFile(item.filename) else { return }
-        await saveAttachment(item, to: url)
-    }
-
-    /// Writes an attachment to `url`, which the person chose, and marks
-    /// the file as one that came by mail, so the system checks it before
-    /// the first time it opens.
-    public func saveAttachment(_ item: AttachmentRow, to url: URL) async {
-        guard let handle = session?.handle else { return }
-        let name = item.filename
-        do {
-            try await handle.saveAttachment(id: item.id, to: url.path)
-            Self.quarantine(url)
-            toast = fill(tr("Saved {file}"), ["file": name])
-        } catch {
-            let reason = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
-            toast = fill(tr("Could not save {file}: {reason}"), ["file": name, "reason": reason])
-        }
-    }
-
-    /// Marks `url` as an attachment from email, as Mail does.
-    nonisolated static func quarantine(_ url: URL) {
-        var values = URLResourceValues()
-        values.quarantineProperties = [
-            "LSQuarantineType": "LSQuarantineTypeEmailAttachment",
-            "LSQuarantineAgentName": "Penguin Mail",
-        ]
-        var file = url
-        try? file.setResourceValues(values)
+    /// Opens or closes a message of the conversation, as its header does.
+    public func toggle(message id: String) {
+        conversation.toggle(message: id)
     }
 
     // MARK: Actions
@@ -422,11 +331,6 @@ public final class MainModel {
         }
     }
 
-    /// Opens or closes a message of the conversation, as its header does.
-    public func toggle(message id: String) {
-        session?.handle.toggle(messageId: id)
-    }
-
     public func newMessage() async {
         do {
             compose(try await mail.blank(account: selection?.account))
@@ -462,27 +366,6 @@ extension FfiError {
         case .Failed(let reason): reason
         default: nil
         }
-    }
-}
-
-/// The open conversation: its handle, and the task that reads what it says.
-@MainActor
-final class ThreadSession {
-    let id: Int
-    let key: ThreadKey
-    let handle: ThreadHandle
-    var task: Task<Void, Never>?
-
-    init(id: Int, key: ThreadKey, handle: ThreadHandle) {
-        self.id = id
-        self.key = key
-        self.handle = handle
-    }
-
-    func end() {
-        task?.cancel()
-        task = nil
-        handle.clear()
     }
 }
 
@@ -525,38 +408,4 @@ final class ListBridge: ListSink {
     func dropRows(gone: [ThreadKey], next: ThreadKey?) { events.yield(.dropRows(gone, next: next)) }
     func loading() { events.yield(.loading) }
     func failed(reason: String) { events.yield(.failed(reason)) }
-}
-
-/// What the conversation sink heard.
-enum ThreadEvent: Sendable {
-    case whole(html: String, base: String, imagesAllowed: Bool)
-    case patch([ArticlePatch])
-    case attachments([AttachmentRow])
-    case offerImages(ImageOffer?)
-    case toast(String)
-    case cleared
-}
-
-/// One conversation's sink. The model opens a new one for each thread it
-/// shows, so a page that comes late reaches a stream nobody reads.
-final class ThreadBridge: ThreadSink {
-    private let events: AsyncStream<ThreadEvent>.Continuation
-
-    private init(_ events: AsyncStream<ThreadEvent>.Continuation) {
-        self.events = events
-    }
-
-    static func make() -> (AsyncStream<ThreadEvent>, ThreadBridge) {
-        let (stream, continuation) = AsyncStream.makeStream(of: ThreadEvent.self)
-        return (stream, ThreadBridge(continuation))
-    }
-
-    func whole(html: String, baseUrl: String, imagesAllowed: Bool) {
-        events.yield(.whole(html: html, base: baseUrl, imagesAllowed: imagesAllowed))
-    }
-    func patch(articles: [ArticlePatch]) { events.yield(.patch(articles)) }
-    func attachments(items: [AttachmentRow]) { events.yield(.attachments(items)) }
-    func offerImages(offer: ImageOffer?) { events.yield(.offerImages(offer)) }
-    func toast(text: String) { events.yield(.toast(text)) }
-    func cleared() { events.yield(.cleared) }
 }
