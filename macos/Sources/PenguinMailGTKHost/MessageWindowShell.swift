@@ -51,7 +51,8 @@ final class MessageWindowShell: NSObject, NSWindowDelegate {
         // from the newest open one, as document windows do.
         window.center()
         if !window.setFrameAutosaveName("PenguinMailMessage"), let last = Self.open.last {
-            window.cascadeTopLeft(from: last.window.cascadeTopLeft(from: .zero))
+            let frame = last.window.frame
+            window.setFrameTopLeftPoint(NSPoint(x: frame.minX + 22, y: frame.maxY - 22))
         }
         let content = window.contentRect(forFrameRect: window.frame).size
         if content.width < Self.least.width || content.height < Self.least.height {
@@ -63,9 +64,11 @@ final class MessageWindowShell: NSObject, NSWindowDelegate {
     }
 
     /// Opens the conversation `key` names in a window of its own, built
-    /// by `main`, or brings forward the window it is already in.
-    static func show(_ key: ThreadKey, from main: MainModel) {
+    /// by `main`, or brings forward the window it is already in. Drafts go
+    /// to `compose`, the host's own, which lasts as long as the app.
+    static func show(_ key: ThreadKey, from main: MainModel, compose: @escaping (DraftData) -> Void) {
         let (model, isNew) = windows.open(key) { main.messageModel(for: $0) }
+        model.compose = compose
         if !isNew, let shell = open.first(where: { $0.model === model }) {
             NSApp.activate()
             shell.window.makeKeyAndOrderFront(nil)

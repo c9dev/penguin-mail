@@ -148,6 +148,25 @@ struct MessageWindowTests {
         #expect(drafts.first?.replyTo?.threadId == row.threadId)
     }
 
+    @Test func aMessageWindowStillRepliesAfterTheMainWindowCloses() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var drafts: [DraftData] = []
+        var main: MainModel? = MainModel(mail: mail)
+        main?.compose = { drafts.append($0) }
+        await main?.start()
+        main?.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { (main?.rows.count ?? 0) > 1 }
+        let row = try #require(main?.rows[1])
+        let window = try #require(main?.messageModel(for: row.key))
+        // The main window closes; its model goes with it.
+        main?.stop()
+        main = nil
+        await window.respond(.reply)
+        #expect(drafts.count == 1)
+        #expect(drafts.first?.replyTo?.threadId == row.threadId)
+    }
+
     @Test func aConversationWithNoSubjectIsTitledConversation() async throws {
         let (main, mail) = try await opened()
         defer { main.stop(); mail.close() }

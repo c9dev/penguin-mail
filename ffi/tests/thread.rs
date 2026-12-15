@@ -817,5 +817,43 @@ fn two_conversations_open_at_once_each_draw_their_own() {
         main.until(&mut running, "the main page again", |o| {
             o.wholes().len() > 1
         });
+        // The same conversation in two handles at once, as the reading
+        // pane and a message window of it: each gets its own page, and a
+        // message opened in one stays as it was in the other.
+        let mut twin = Shown::open(&running);
+        twin.thread.show(roadmap.key.clone());
+        twin.until(&mut running, "the twin's page", |o| !o.wholes().is_empty());
+        assert!(
+            twin.wholes()[0].contains(&escaped("Q4 roadmap review")),
+            "{mode:?}"
+        );
+        main.settle(&mut running, 1);
+        twin.settle(&mut running, 1);
+        let was = article_open(&main, &first).expect("the message is on the main page");
+        let (main_before, twin_before) = (main.log.len(), twin.log.len());
+        twin.thread.toggle(first.clone());
+        twin.until(&mut running, "the twin's patch", |o| {
+            o.log[twin_before..]
+                .iter()
+                .any(|s| matches!(s, Seen::Patch(a) if a.iter().any(|a| a.message_id == first)))
+        });
+        assert_eq!(
+            article_open(&twin, &first),
+            Some(!was),
+            "{mode:?}: the twin flipped"
+        );
+        main.settle(&mut running, 1);
+        assert!(
+            !main.log[main_before..]
+                .iter()
+                .any(|s| matches!(s, Seen::Patch(_) | Seen::Whole { .. })),
+            "{mode:?}: the twin's toggle reached the main pane: {:?}",
+            &main.log[main_before..]
+        );
+        assert_eq!(
+            article_open(&main, &first),
+            Some(was),
+            "{mode:?}: the main page kept it"
+        );
     }
 }

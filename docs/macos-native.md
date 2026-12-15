@@ -30,10 +30,10 @@ Archive, Move to Trash, Reply, Reply All, Forward and Flag in its toolbar,
 and keeps the mailbox it was opened from. Each conversation has one such
 window: opening it again brings that window forward. When Archive or
 Move to Trash takes the mail out of that mailbox, the window closes, as
-GTK's does, and the main window shows the toast with its Undo. A window whose conversation goes elsewhere, archived from the
-main window for one, stays open, as GTK's does, and one whose messages
-leave the store goes blank. Notifications still open their thread in the
-main window.
+GTK's does, and the main window shows the toast with its Undo. A window
+whose conversation goes elsewhere, archived from the main window for one,
+stays open, as GTK's does, and one whose messages leave the store goes
+blank. Notifications still open their thread in the main window.
 
 The native composer has To, Cc and Subject rows, Bcc behind the Header
 Fields button, and From when the person has more than one address. Its
@@ -197,6 +197,9 @@ Homebrew cask, and a thread-safe `Core` if another frontend needs one.
   only the window's own presses. A message window has no Mark as Read or
   Unread, labels, or the conversation's other menus, and its title stays
   the subject the list showed when it opened.
+- Closing the native main window makes sync look at mailboxes other than
+  the inbox less often, as with no window open, even while message
+  windows stay open.
 - Quick actions are not merged into one toast with one Undo, and a toast
   counts the mail asked for, not the mail done.
 - These parts of a conversation do nothing yet: preview, save all

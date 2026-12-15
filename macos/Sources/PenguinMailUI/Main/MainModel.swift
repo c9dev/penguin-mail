@@ -251,14 +251,17 @@ public final class MainModel {
 
     /// The model of a window of its own for the conversation `key` names,
     /// opened from the mailbox shown. Its flag follows this window's row
-    /// while the list holds one, its drafts go where this window's do, and
+    /// while the list holds one, its drafts go where this window's do even
+    /// after it closes, and
     /// what it has to say once it closed comes here.
     public func messageModel(for key: ThreadKey) -> MessageModel {
         let row = rows.first { $0.key == key }
         let window = MessageModel(
             mail: mail, key: key, mailbox: mailbox ?? .unified(standard: .inbox), row: row)
         window.theme = theme
-        window.compose = { [weak self] draft in self?.compose(draft) }
+        // The closure itself, not this model: a message window outlives
+        // the main window, and its replies still need somewhere to go.
+        window.compose = compose
         window.current = { [weak self] in self?.rows.first { $0.key == key } }
         window.handOff = { [weak self] toast, undo in
             guard let self, let toast else { return }
