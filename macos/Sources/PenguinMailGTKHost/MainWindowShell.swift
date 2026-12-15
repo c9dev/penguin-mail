@@ -11,23 +11,43 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
     /// The one main window, while it is open.
     private static var open: MainWindowShell?
 
+    /// The size the window opens at, and the least it may shrink to.
+    private static let standard = NSSize(width: 1180, height: 760)
+    private static let least = NSSize(width: 720, height: 480)
+
     private let window: NSWindow
     private let model: MainModel
+    private let mail: PenguinMail
 
-    private init(model: MainModel) {
+    private init(model: MainModel, mail: PenguinMail) {
         self.model = model
+        self.mail = mail
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1180, height: 760),
+            contentRect: NSRect(origin: .zero, size: Self.standard),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: false)
         super.init()
         window.title = tr("Penguin Mail")
-        window.contentViewController = NSHostingController(rootView: MainView(model: model))
+        let hosting = NSHostingController(rootView: MainView(model: model))
+        // The window keeps the size the person gives it; SwiftUI's ideal
+        // size for the views would otherwise pull it down to a strip.
+        hosting.sizingOptions = []
+        window.contentViewController = hosting
         window.isReleasedWhenClosed = false
         window.delegate = self
-        // A frame saved by an earlier run wins over this one.
+        // A frame saved by an earlier run wins over this one, unless it is
+        // smaller than the window may be, as a frame saved while the views
+        // set the size could be.
         window.center()
         window.setFrameAutosaveName("PenguinMailMain")
+        let content = window.contentRect(forFrameRect: window.frame).size
+        if content.width < Self.least.width || content.height < Self.least.height {
+            window.setContentSize(Self.standard)
+            window.center()
+        }
+        // Set after the saved frame is read, which it would otherwise
+        // stretch to the least size rather than give way to the standard.
+        window.contentMinSize = Self.least
     }
 
     /// Opens the window, or brings the one there is forward.
@@ -38,10 +58,12 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
         }
         let model = MainModel(mail: mail)
         model.compose = compose
-        let shell = MainWindowShell(model: model)
+        let shell = MainWindowShell(model: model, mail: mail)
         model.chooseFile = { [weak shell] name in await shell?.chooseFile(named: name) }
         open = shell
         shell.window.makeKeyAndOrderFront(nil)
+        // Sync looks at more than the inbox while a window is open.
+        mail.mainWindowShown(shown: true)
     }
 
     /// Shows the conversation `key` in the open window, as a notification
@@ -78,5 +100,6 @@ final class MainWindowShell: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         model.stop()
         Self.open = nil
+        mail.mainWindowShown(shown: false)
     }
 }

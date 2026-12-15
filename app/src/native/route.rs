@@ -16,12 +16,12 @@ use mailrs_ffi::{DraftData, FfiError, NativeWindows, ReplyKindData, ThreadKey};
 
 use crate::app::App;
 
-/// Shows the native main window.
+/// Shows the native main window. Swift says when it opened and closed,
+/// through `main_window_shown`, so it counts with the app's windows.
 pub(crate) fn open_main(app: &Rc<App>) -> bool {
     let Some((_, windows)) = app.native_windows() else {
         return false;
     };
-    app.core.set_window_open(true);
     windows.open_main();
     true
 }
@@ -50,7 +50,6 @@ pub(crate) fn reveal(app: &Rc<App>, account: AccountId, thread_id: String, then:
     let Some((mail, windows)) = app.native_windows() else {
         return false;
     };
-    app.core.set_window_open(true);
     let key = ThreadKey {
         account,
         thread_id,

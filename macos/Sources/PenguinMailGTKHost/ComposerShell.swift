@@ -23,7 +23,11 @@ final class ComposerShell: NSObject, NSWindowDelegate {
             backing: .buffered, defer: false)
         super.init()
         window.title = model.title
-        window.contentViewController = NSHostingController(rootView: ComposeView(model: model))
+        let hosting = NSHostingController(rootView: ComposeView(model: model))
+        // As the main window: the person sets the size, never the views.
+        hosting.sizingOptions = []
+        window.contentViewController = hosting
+        window.contentMinSize = NSSize(width: 480, height: 360)
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()

@@ -94,18 +94,52 @@ fn the_app_reaches_the_native_windows_swift_registered() {
 }
 
 #[test]
-fn closing_lets_the_app_callback_go_on_the_closing_thread() {
+fn closing_lets_the_app_callbacks_go_on_the_closing_thread() {
     let _demo = demo_lock();
     let running = Running::open(Mode::Hosted);
     let (dropped, drops) = async_channel::unbounded();
+    let (dropped_too, drops_too) = async_channel::unbounded();
     let held = Dropped(dropped);
     running.mail.set_handover(Box::new(move |_| {
+        let _ = &held;
+    }));
+    let held = Dropped(dropped_too);
+    running.mail.set_main_window_shown(Box::new(move |_| {
         let _ = &held;
     }));
     running.mail.close();
     // Dropped by `close` itself, not by whoever lets the last handle go,
     // which may be another thread.
     assert_eq!(drops.try_recv(), Ok(std::thread::current().id()));
+    assert_eq!(drops_too.try_recv(), Ok(std::thread::current().id()));
+}
+
+#[test]
+fn the_main_window_opening_and_closing_reaches_the_app_or_the_core() {
+    let _demo = demo_lock();
+    let test_thread = std::thread::current().id();
+    // Hosted, the app hears it on its main thread and decides, as it does
+    // for its own windows.
+    let mut hosted = Running::open(Mode::Hosted);
+    let (heard, hears) = async_channel::unbounded();
+    hosted.mail.set_main_window_shown(Box::new(move |shown| {
+        let _ = heard.try_send((shown, std::thread::current().id()));
+    }));
+    hosted.mail.main_window_shown(true);
+    hosted.mail.main_window_shown(false);
+    assert_eq!(hosted.wait(30, hears.recv()), Ok((true, test_thread)));
+    assert_eq!(hosted.wait(30, hears.recv()), Ok((false, test_thread)));
+    // On its own thread no app is there, and the core hears it directly.
+    let mut own = Running::open(Mode::Thread);
+    for shown in [true, false] {
+        own.mail.main_window_shown(shown);
+        let mail = Arc::clone(&own.mail);
+        let open = own.wait(
+            30,
+            mail.on_owner(|core| Box::pin(async move { core.window_open() })),
+        );
+        assert_eq!(open, Ok(shown));
+    }
 }
 
 /// Says which thread dropped it.

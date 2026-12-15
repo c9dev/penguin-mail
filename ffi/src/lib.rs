@@ -57,7 +57,16 @@ pub struct PenguinMail {
     listener: Arc<events::Relay>,
     handover: Arc<Handover>,
     native_windows: Mutex<Option<Arc<dyn NativeWindows>>>,
+    /// What the hosting app does when Swift's main window opens or
+    /// closes. None on the own thread, where the core hears it directly.
+    window_shown: Mutex<Option<WindowShown>>,
 }
+
+/// What the hosting app does with [`PenguinMail::main_window_shown`]. It
+/// runs on the owner, the app's main thread.
+pub type WindowShownCallback = Box<dyn Fn(bool) + Send + Sync>;
+
+type WindowShown = Arc<dyn Fn(bool) + Send + Sync>;
 
 #[uniffi::export]
 impl PenguinMail {
@@ -93,16 +102,30 @@ impl PenguinMail {
         *owner::lock(&self.native_windows) = Some(windows);
     }
 
+    /// Says Swift's main window opened (`true`) or closed. Sync looks at
+    /// mailboxes other than the inbox less often while no window is open.
+    /// A hosting app counts it with its own windows; on the own thread the
+    /// core hears it directly.
+    pub fn main_window_shown(&self, shown: bool) {
+        let app = owner::lock(&self.window_shown).clone();
+        self.post(move |owned| match app {
+            Some(app) => app(shown),
+            None => owned.core.set_window_open(shown),
+        });
+    }
+
     /// Lets the core go. Every call still waiting, and every call after,
     /// ends with Closed. Dropping the last handle does the same. The app's
-    /// handover callback goes with it, on the calling thread: a hosting
-    /// app closes the core on its main thread, where its callback lives.
+    /// callbacks go with it, on the calling thread: a hosting app closes
+    /// the core on its main thread, where its callbacks live.
     pub fn close(&self) {
         let Some(closing) = owner::lock(&self.closing).take() else {
             return;
         };
         drop(closing);
         self.handover.forget();
+        let shown = owner::lock(&self.window_shown).take();
+        drop(shown);
         self.owner.stop();
     }
 }
@@ -187,6 +210,12 @@ impl PenguinMail {
         self.handover.set(callback);
     }
 
+    /// Takes what the hosting app does when Swift's main window opens or
+    /// closes, called on the owner, its main thread.
+    pub fn set_main_window_shown(&self, callback: WindowShownCallback) {
+        *owner::lock(&self.window_shown) = Some(Arc::from(callback));
+    }
+
     /// The windows Swift registered, once it has.
     pub fn native_windows(&self) -> Option<Arc<dyn NativeWindows>> {
         owner::lock(&self.native_windows).clone()
@@ -207,6 +236,7 @@ impl PenguinMail {
         PenguinMail {
             handover: Arc::new(Handover::new(Arc::clone(&owner), gone.clone())),
             native_windows: Mutex::new(None),
+            window_shown: Mutex::new(None),
             owner,
             closing: Mutex::new(Some(closing)),
             gone,

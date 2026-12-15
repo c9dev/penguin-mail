@@ -519,6 +519,19 @@ impl App {
         Some((Arc::clone(mail), mail.native_windows()?))
     }
 
+    /// Counts Swift's main window with the app's own windows, as
+    /// `show_window` and `forget_window` count GTK's, so sync hears when
+    /// none is open.
+    #[cfg(all(target_os = "macos", feature = "native-mac"))]
+    pub(crate) fn native_main_window_shown(self: &Rc<Self>, shown: bool) {
+        if shown {
+            self.core.set_window_open(true);
+            self.window_opened();
+        } else {
+            self.window_closed();
+        }
+    }
+
     /// Sending, which the native composers share with GTK's.
     #[cfg(all(target_os = "macos", feature = "native-mac"))]
     pub(crate) fn sending(&self) -> Rc<mailrs_client::sending::Sending> {
@@ -1740,33 +1753,29 @@ impl App {
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
     pub fn restart(self: &Rc<Self>) {
-        // A message inside its Undo delay goes before the new copy starts:
-        // waiting for it after would leave this copy running, and the new
-        // one would hand its launch over to it and end.
-        let weak = Rc::downgrade(self);
-        self.after_held_sends(move || {
-            if let Some(app) = weak.upgrade() {
-                app.restart_now();
-            }
-        });
-    }
-
-    fn restart_now(&self) {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         let mut command = std::process::Command::new(exe);
         command.args(args);
+        // A message inside its Undo delay goes before the new copy starts:
+        // waiting for it after would leave this copy running, and the new
+        // one would hand its launch over to it and end.
         if mailrs_client::exe::restarts_in_place() {
-            let err = self.exec_into(command);
-            tracing::warn!(error = %err, "could not restart in place");
+            let weak = Rc::downgrade(self);
+            self.after_held_sends(move || {
+                if let Some(app) = weak.upgrade() {
+                    let err = app.exec_into(command);
+                    tracing::warn!(error = %err, "could not restart in place");
+                }
+            });
             return;
         }
-        match command.spawn() {
-            Ok(_) => self.quit(),
-            Err(err) => tracing::warn!(error = %err, "could not start the new copy"),
-        }
+        // The new copy starts only once this one is sure to leave: a native
+        // composer that could not keep its message keeps the app open, and
+        // two copies would run.
+        self.leave_with(move || started(command.spawn()));
     }
 
     fn compile_filter(self: &Rc<Self>) {
@@ -2583,6 +2592,18 @@ impl Counter for CoreCounts {
 
 /// The API and its enable page, when `err` is Google saying the Cloud
 /// project has that API switched off.
+/// Whether the new copy a restart spawned started, which lets this one
+/// leave. One that did not is logged, and this copy stays.
+fn started<T>(spawned: std::io::Result<T>) -> bool {
+    match spawned {
+        Ok(_) => true,
+        Err(err) => {
+            tracing::warn!(error = %err, "could not start the new copy");
+            false
+        }
+    }
+}
+
 fn api_off(err: &anyhow::Error) -> Option<(String, String)> {
     use mailrs_gmail::GmailError;
     use mailrs_sync::{BackendError, SyncError};
@@ -2627,7 +2648,13 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
 
 #[cfg(test)]
 mod tests {
-    use super::{AfterLastWindow, after_last_window};
+    use super::{AfterLastWindow, after_last_window, started};
+
+    #[test]
+    fn a_restart_leaves_only_once_the_new_copy_started() {
+        assert!(started(Ok(())));
+        assert!(!started::<()>(Err(std::io::Error::other("no such file"))));
+    }
 
     #[test]
     fn closing_the_window_with_no_accounts_quits() {

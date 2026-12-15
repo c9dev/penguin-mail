@@ -56,6 +56,14 @@ mod bridge {
                 super::handover::handle(&app, request);
             }
         }));
+        // Swift's main window counts with GTK's, so sync hears when none
+        // is open. The same guard as above: the callback runs on the owner.
+        let weak = ThreadGuard::new(Rc::downgrade(app));
+        mail.set_main_window_shown(Box::new(move |shown| {
+            if let Some(app) = weak.get_ref().upgrade() {
+                app.native_main_window_shown(shown);
+            }
+        }));
         let wanted = app.settings_with(|settings| settings.native_mac_window);
         let handed = Arc::into_raw(Arc::clone(&mail));
         // SAFETY: UniFFI's handle for an object is `Arc::into_raw` of it,
