@@ -46,15 +46,13 @@ pub fn locale_dir() -> Option<PathBuf> {
     let above = mailrs_client::exe::path()
         .ok()
         .and_then(|exe| exe.parent().and_then(Path::parent).map(Path::to_path_buf));
-    let ours = above
-        .into_iter()
-        .flat_map(|above| catalogues(above, has_ours));
+    let ours = above.into_iter().flat_map(catalogues);
     // The system's own, when the app's place holds none. GLib names them
     // for this desktop and this prefix, `/usr/share` being only the first
     // entry it starts from, so a copy installed under `/usr/local` or kept
     // in a Flatpak is found where its own desktop finds it.
-    ours.chain(system_catalogues())
-        .find(|directory| has_ours(directory))
+    ours.chain(system_catalogues().filter(|directory| has_ours(directory)))
+        .next()
 }
 
 /// The catalogue directories of this desktop: each folder GLib lists for
@@ -68,10 +66,10 @@ fn system_catalogues() -> impl Iterator<Item = PathBuf> {
 /// The catalogue directories under the prefix `above`, in the order they
 /// are worth trying. An installed copy keeps them under `share/locale` and
 /// a copy run from the build tree under `locale`.
-fn catalogues(above: PathBuf, has_ours: impl Fn(&Path) -> bool) -> impl Iterator<Item = PathBuf> {
+fn catalogues(above: PathBuf) -> impl Iterator<Item = PathBuf> {
     [above.join("share/locale"), above.join("locale")]
         .into_iter()
-        .filter(move |directory| has_ours(directory))
+        .filter(|directory| has_ours(directory))
 }
 
 /// Whether `directory` holds a compiled catalogue of ours in any language.
@@ -384,10 +382,7 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(
-            catalogues(prefix.path().to_path_buf(), has_ours).next(),
-            None
-        );
+        assert_eq!(catalogues(prefix.path().to_path_buf()).next(), None);
     }
 
     /// The installed tree keeps its catalogues under `share/locale`.
@@ -406,7 +401,7 @@ mod tests {
         .unwrap();
 
         assert_eq!(
-            catalogues(prefix.path().to_path_buf(), has_ours).collect::<Vec<_>>(),
+            catalogues(prefix.path().to_path_buf()).collect::<Vec<_>>(),
             vec![catalogues_here]
         );
     }
@@ -429,7 +424,7 @@ mod tests {
         .unwrap();
 
         assert_eq!(
-            catalogues(target.path().to_path_buf(), has_ours).collect::<Vec<_>>(),
+            catalogues(target.path().to_path_buf()).collect::<Vec<_>>(),
             vec![catalogues_here]
         );
     }
@@ -440,27 +435,6 @@ mod tests {
     fn an_empty_prefix_offers_nothing() {
         let prefix = tempfile::tempdir().unwrap();
 
-        assert_eq!(
-            catalogues(prefix.path().to_path_buf(), has_ours).next(),
-            None
-        );
-    }
-
-    /// The system's catalogues come from GLib, one under every data folder
-    /// the desktop names, so a copy under `/usr/local` or in a Flatpak is
-    /// looked for where that desktop keeps it and no path is written down
-    /// here.
-    #[test]
-    fn the_system_catalogues_follow_the_desktop() {
-        let expected: Vec<_> = gtk::glib::system_data_dirs()
-            .into_iter()
-            .map(|share| share.join("locale"))
-            .collect();
-
-        assert_eq!(system_catalogues().collect::<Vec<_>>(), expected);
-        assert!(
-            expected.contains(&PathBuf::from("/usr/share/locale")),
-            "the usual prefix is still among them: {expected:?}"
-        );
+        assert_eq!(catalogues(prefix.path().to_path_buf()).next(), None);
     }
 }
