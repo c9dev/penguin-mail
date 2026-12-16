@@ -924,6 +924,15 @@ fn writing_page(
         settings.autosave_drafts,
         Change::AutosaveDrafts,
     ));
+    sending.add(&switch(
+        app,
+        &gettext("Signature Separator"),
+        Some(&gettext(
+            "Put a \"-- \" line above your signature, as mail programs have long done",
+        )),
+        settings.signature_separator,
+        Change::SignatureSeparator,
+    ));
     page.add(&sending);
 
     if let Some(protection) = protection_group(app, settings, accounts, dialog) {

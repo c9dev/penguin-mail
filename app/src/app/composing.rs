@@ -206,9 +206,11 @@ impl App {
         let account = self.account_email(draft.account_id);
         let settings = self.settings.borrow();
         let template = settings.signature_for(&account, &draft.from.email);
+        draft.signature_separator = settings.signature_separator;
         draft.markdown = mailrs_client::compose::with_signature(
             &draft.markdown,
             &mailrs_client::compose::expand_signature(template, &draft.from.email),
+            draft.signature_separator,
         );
         draft.html_signature =
             mailrs_client::compose::expand_html_signature(template, &draft.from.email);
