@@ -19,6 +19,8 @@ pub struct SidebarLayout {
     pub label_order: HashMap<String, Vec<String>>,
     /// Order of each account's standard mailboxes and folders.
     pub account_roots: HashMap<String, Vec<String>>,
+    /// Folders whose subfolders the person folded away, by row key.
+    pub collapsed: Vec<String>,
 }
 
 impl SidebarLayout {
@@ -54,7 +56,12 @@ impl SidebarLayout {
                 remap_key(&mut favorite.key);
             }
         }
-        for key in self.hidden.iter_mut().chain(&mut self.shown) {
+        for key in self
+            .hidden
+            .iter_mut()
+            .chain(&mut self.shown)
+            .chain(&mut self.collapsed)
+        {
             remap_key(key);
         }
         if let Some(keys) = self.account_roots.get_mut(&root) {
@@ -127,6 +134,7 @@ mod tests {
             ]),
             hidden: vec![key("Work"), key("WorkExtra")],
             shown: vec![key("Work/Child")],
+            collapsed: vec![key("Work")],
             label_order: HashMap::from([(
                 root.into(),
                 vec!["Work".into(), "Work/Child".into(), "Home".into()],
@@ -159,6 +167,7 @@ mod tests {
         );
         assert_eq!(layout.hidden, [key("Home/Work"), key("WorkExtra")]);
         assert_eq!(layout.shown, [key("Home/Work/Child")]);
+        assert_eq!(layout.collapsed, [key("Home/Work")]);
         assert_eq!(
             layout.label_order[root],
             ["Home", "Home/Work/Child", "Home/Work"]

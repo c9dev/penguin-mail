@@ -2938,10 +2938,35 @@ impl Composer {
             if c.paste_image(view) {
                 return;
             }
+            let clipboard = view.clipboard();
+            if clipboard
+                .formats()
+                .contains_type(gdk::FileList::static_type())
+            {
+                // Copied files attach, as dropped ones do; the view would
+                // paste their paths.
+                view.stop_signal_emission_by_name("paste-clipboard");
+                if c.locked.get() || !view.is_editable() {
+                    return;
+                }
+                glib::spawn_future_local(async move {
+                    let read = clipboard
+                        .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
+                        .await;
+                    match read.map(|value| value.get::<gdk::FileList>()) {
+                        Ok(Ok(list)) => {
+                            for file in list.files() {
+                                c.add_file(&file, true).await;
+                            }
+                        }
+                        _ => tracing::warn!("could not read the copied files"),
+                    }
+                });
+                return;
+            }
             if c.editor.format() != ComposeFormat::Rich {
                 return;
             }
-            let clipboard = view.clipboard();
             let formats = clipboard.formats();
             let offered = formats.mime_types();
             let mut mime_types: Vec<&str> = offered.iter().map(|m| m.as_str()).collect();
@@ -2960,7 +2985,6 @@ impl Composer {
                 });
             if styled
                 || formats.contains_type(gdk::Texture::static_type())
-                || formats.contains_type(gdk::FileList::static_type())
                 || !stray_markdown::plain_text_only(&mime_types)
             {
                 return;

@@ -9,7 +9,7 @@ use std::time::Duration;
 use http_body_util::{BodyExt, Full, Limited};
 use hyper::body::Bytes;
 use hyper::client::conn::http1::SendRequest;
-use hyper::header::{AUTHORIZATION, CONTENT_TYPE, HOST, WWW_AUTHENTICATE};
+use hyper::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, HOST, WWW_AUTHENTICATE};
 use hyper::{HeaderMap, Request, StatusCode};
 use hyper_util::rt::TokioIo;
 use rustls::pki_types::ServerName;
@@ -176,8 +176,10 @@ async fn exchange(
         Some(q) => format!("{}?{q}", url.path()),
         None => url.path().to_owned(),
     };
+    // Exchange answers 411 to a POST without a length, even an empty one.
     let mut request = Request::post(target)
         .header(HOST, host)
+        .header(CONTENT_LENGTH, body.len())
         .header(CONTENT_TYPE, "text/xml; charset=utf-8");
     if let Some(value) = authorization {
         request = request.header(AUTHORIZATION, value);
