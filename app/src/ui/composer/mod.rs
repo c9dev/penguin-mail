@@ -2640,12 +2640,8 @@ impl Composer {
             self.toggles.borrow_mut().push((button, tag));
         }
         for (markup, tip, background) in [
-            ("<b>A</b>", gettext("Text Color"), false),
-            (
-                "<span background=\"#f6d32d\"><b>A</b></span>",
-                gettext("Highlight Color"),
-                true,
-            ),
+            (Some("<b>A</b>"), gettext("Text Color"), false),
+            (None, gettext("Highlight Color"), true),
         ] {
             let picker = color_picker(self, &tip, markup, background);
             styles.append(&picker);
@@ -3571,7 +3567,7 @@ fn swatch_styles() {
 fn color_picker(
     composer: &Rc<Composer>,
     tip: &str,
-    markup: &str,
+    markup: Option<&str>,
     background: bool,
 ) -> gtk::MenuButton {
     swatch_styles();
@@ -3579,11 +3575,15 @@ fn color_picker(
         .tooltip_text(tip)
         .css_classes(["flat"])
         .build();
-    button.set_child(Some(&{
-        let label = gtk::Label::new(None);
-        label.set_markup(markup);
-        label
-    }));
+    match markup {
+        Some(markup) => button.set_child(Some(&{
+            let label = gtk::Label::new(None);
+            label.set_markup(markup);
+            label
+        })),
+        // The highlighter reads better as its pen than as a letter.
+        None => button.set_icon_name("penguin-mail-highlighter-symbolic"),
+    }
     name(&button, tip);
     let popover = gtk::Popover::new();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
