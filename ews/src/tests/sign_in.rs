@@ -261,3 +261,10 @@ async fn sign_in_to_an_external_server() {
     println!("RESULT {:?}", conn.as_ref().map(|c| c.scheme()));
     conn.unwrap();
 }
+
+#[tokio::test]
+async fn every_post_states_its_length() {
+    // The fake answers 411 to a POST without Content-Length, as IIS does.
+    let (_, endpoint, creds) = serve(Options::default()).await;
+    assert!(connect(&endpoint, creds).await.is_ok());
+}
