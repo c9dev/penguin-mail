@@ -404,6 +404,10 @@ async fn handle(
         .get(AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .map(str::to_string);
+    // Like IIS, refuse a POST that states no length.
+    if !request.headers().contains_key(hyper::header::CONTENT_LENGTH) {
+        return text(StatusCode::LENGTH_REQUIRED, String::new());
+    }
     let body = match request.into_body().collect().await {
         Ok(collected) => String::from_utf8_lossy(&collected.to_bytes()).into_owned(),
         Err(_) => String::new(),

@@ -16,6 +16,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### Fixed
 
+- Signing in to an Exchange server that answers "411 Length Required" to the first request now works.
 - The interface keeps its language when the app starts through a launcher outside its own folder, such as a wrapper that runs it through another loader. Before, every word came out English and Preferences offered no other language.
 - Mail from a Dovecot server whose mailbox keeps no change counters (the server log said it can't use MODSEQ) now loads, where the account used to stop syncing.
 - On a Mac, files dragged from Finder onto a message attach to it.
