@@ -3538,7 +3538,7 @@ fn swatch_styles() {
     );
     for (color, _) in palette() {
         css.push_str(&format!(
-            ".swatch-{:02x}{:02x}{:02x} {{ background: #{:02x}{:02x}{:02x}; }}",
+            ".swatch-{:02x}{:02x}{:02x} {{ background-color: #{:02x}{:02x}{:02x}; }}",
             color[0], color[1], color[2], color[0], color[1], color[2]
         ));
     }
