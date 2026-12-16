@@ -156,6 +156,7 @@ fn more_menu(template_menu: &gio::Menu, has_engine: bool) -> gio::Menu {
     writing.append_item(&attach);
     writing.append_submenu(Some(&gettext("Templates")), template_menu);
     writing.append(Some(&gettext("Preview")), Some("composer.preview"));
+    writing.append(Some(&gettext("Send as Plain Text")), Some("composer.plain"));
     menu.append_section(None, &writing);
     if has_engine {
         let guarding = gio::Menu::new();
@@ -293,6 +294,7 @@ pub struct Composer {
     encrypt_note: gtk::Label,
     /// Request Read Receipt, a check item in the More menu.
     receipt: Check,
+    plain: Check,
     /// The More menu beside Send: Templates, Preview, Sign, Encrypt and
     /// Request Read Receipt.
     more_menu: gtk::MenuButton,
@@ -468,6 +470,7 @@ impl Composer {
         let encrypt = Check::new("encrypt", false);
         encrypt.set_sensitive(false);
         let receipt = Check::new("receipt", draft.receipt);
+        let plain = Check::new("plain", draft.plain_only);
         let menu = more_menu(&template_menu, has_engine);
         let more = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
@@ -846,6 +849,7 @@ impl Composer {
             encrypt,
             encrypt_note,
             receipt,
+            plain,
             more_menu: more.clone(),
             protection,
             asked_keys: RefCell::new(Asked::default()),
@@ -1069,6 +1073,12 @@ impl Composer {
             }
         });
         let weak = Rc::downgrade(self);
+        self.plain.connect_toggled(move |_| {
+            if let Some(c) = weak.upgrade() {
+                c.mark_unsaved();
+            }
+        });
+        let weak = Rc::downgrade(self);
         self.encrypt.connect_toggled(move |on| {
             let Some(c) = weak.upgrade() else { return };
             // Only the writer's own click changes what they want. "Encrypt
@@ -1175,7 +1185,13 @@ impl Composer {
                 c.stack.set_visible_child_name("edit");
             }
         });
-        for check in [&self.sign, &self.encrypt, &self.receipt, &preview] {
+        for check in [
+            &self.sign,
+            &self.encrypt,
+            &self.receipt,
+            &self.plain,
+            &preview,
+        ] {
             actions.add_action(&check.0);
         }
         self.window.insert_action_group("composer", Some(&actions));
@@ -1363,7 +1379,10 @@ impl Composer {
     /// under it, as it goes out: an untouched HTML signature of the address
     /// it goes out from stands as its HTML, as it does in the sent message.
     fn html(&self) -> String {
-        let quoted = self.base.borrow().quoted.clone();
+        let (quoted, separator) = {
+            let base = self.base.borrow();
+            (base.quoted.clone(), base.signature_separator)
+        };
         let written = self.editor.written();
         let signature = self.identity().and_then(|identity| {
             mailrs_client::compose::expand_html_signature(
@@ -1376,6 +1395,7 @@ impl Composer {
             written.rich.as_ref(),
             quoted.as_deref(),
             signature.as_ref(),
+            separator,
         );
         if let Some(forwarded) = &self.base.borrow().forwarded {
             html.push_str(&forwarded.to_html());
@@ -1705,7 +1725,11 @@ impl Composer {
         let new =
             mailrs_client::compose::expand_signature(&identity.signature, &identity.address.email);
         let old = self.signature.borrow().clone();
-        if old != new && self.editor.swap_signature(&old, &new) {
+        if old != new
+            && self
+                .editor
+                .swap_signature(&old, &new, self.base.borrow().signature_separator)
+        {
             self.signature.replace(new);
             self.check_send();
         }
@@ -1903,6 +1927,7 @@ impl Composer {
         draft.sign = self.sign.is_active();
         draft.encrypt = self.encrypt.is_active() && self.encrypt.is_sensitive();
         draft.receipt = self.receipt.is_active();
+        draft.plain_only = self.plain.is_active();
         draft.html_signature =
             mailrs_client::compose::expand_html_signature(&identity.signature, &draft.from.email);
         // A signature on an encrypted message goes inside the encryption,
