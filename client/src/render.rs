@@ -340,9 +340,16 @@ fn render_message(html: &mut String, view: &MessageView, me: &[String], face: Op
     }
     let _ = write!(
         html,
-        "</span><span class=\"date\">{}</span><span class=\"chev\" aria-hidden=\"true\"></span>\
+        "</span><span class=\"date\">{clip}{}</span><span class=\"chev\" aria-hidden=\"true\"></span>\
          <button type=\"button\" class=\"menu\" aria-haspopup=\"menu\" aria-label=\"{actions}\" title=\"{actions}\"></button>",
         escape(&header_date(meta.date, chrono::Local::now())),
+        clip = match meta.has_attachments {
+            true => format!(
+                "<span class=\"clip mark\" role=\"img\" aria-label=\"{0}\" title=\"{0}\"></span>",
+                escape(&gettext("Has an attachment"))
+            ),
+            false => String::new(),
+        },
         actions = escape(&gettext("More Actions")),
     );
     render_details(html, meta, me, view);
@@ -436,6 +443,7 @@ fn render_body(html: &mut String, view: &MessageView) {
             );
         }
         BodyState::Loaded(body) => {
+            render_attachments(html, &view.meta.id, body, view.thumbnails);
             let suspicious = match &view.sanitized {
                 Some(clean) => crate::link_safety::suspicious_html(clean.html),
                 None => body
@@ -486,7 +494,6 @@ fn render_body(html: &mut String, view: &MessageView) {
                 }
                 html.push_str("</div>");
             }
-            render_attachments(html, &view.meta.id, body, view.thumbnails);
         }
     }
 }
@@ -1154,7 +1161,8 @@ table.details th{{text-align:right;font-weight:normal;color:var(--dim);padding:1
 vertical-align:top;white-space:nowrap}}\
 table.details td{{text-align:left;color:var(--fg);padding:1px 0;word-break:break-word}}\
 table.details .warn{{color:#c0392b}}\
-.collapsed .to,.collapsed .address,.expanded .snippet{{display:none}}\
+.collapsed .to,.collapsed .address,.expanded .snippet,.expanded .clip.mark{{display:none}}\
+.clip.mark{{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}}\
 .collapsed .toggle{{cursor:pointer}}\
 .fold{{display:grid;grid-template-rows:minmax(0,1fr);\
 transition:grid-template-rows {fold}ms cubic-bezier(0.23,1,0.32,1),\
@@ -1196,7 +1204,7 @@ blockquote.quote{{margin:6px 0;padding:0 0 0 12px;border-left:3px solid color-mi
 .signature{{color:var(--dim)}}{trimmed}{receipts}\
 a{{color:var(--accent-text)}}\
 .attachments{{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0 52px}}\
-.body.text+.attachments{{margin-left:0}}\
+.attachments:has(+.body.text){{margin-left:0}}\
 .attachment{{display:inline-flex;align-items:center;border-radius:10px;background:var(--card);\
 color:inherit;text-decoration:none;font-size:13px;max-width:340px;overflow:hidden}}\
 .attachment:hover{{background:color-mix(in srgb,var(--card) 100%,var(--fg) 6%)}}\
@@ -1378,7 +1386,7 @@ mod tests {
 
     #[test]
     fn attachments_under_a_text_body_start_where_its_words_do() {
-        assert!(page_css(&theme()).contains(".body.text+.attachments{margin-left:0}"));
+        assert!(page_css(&theme()).contains(".attachments:has(+.body.text){margin-left:0}"));
     }
 
     #[test]
@@ -2020,6 +2028,47 @@ mod tests {
             }],
         );
         assert!(!html.contains("Save All"));
+    }
+
+    #[test]
+    fn files_sit_above_the_text_and_a_collapsed_message_shows_a_paperclip() {
+        let mut m = meta("m1", "Ann", &[]);
+        m.has_attachments = true;
+        let body = MessageBody {
+            text: Some("one file".into()),
+            attachments: vec![Attachment {
+                part_id: "2".into(),
+                filename: "report.pdf".into(),
+                mime_type: "application/pdf".into(),
+                size: 2048,
+                attachment_id: Some("att-1".into()),
+                content_id: None,
+            }],
+            ..Default::default()
+        };
+        let no_thumbs = HashMap::new();
+        let view = |expanded| MessageView {
+            meta: &m,
+            body: BodyState::Loaded(&body),
+            expanded,
+            thumbnails: &no_thumbs,
+            event_slot: false,
+            cards: &[],
+            images: false,
+            receipt: None,
+            read_by: None,
+            sanitized: None,
+        };
+        let html = page("x", vec![view(true)]);
+        let (files, text) = (html.find("class=\"attachments\""), html.find("one file"));
+        assert!(files.is_some() && files < text, "{html}");
+        let shut = page("x", vec![view(false)]);
+        assert!(shut.contains("class=\"clip mark\" role=\"img\" aria-label=\"Has an attachment\""));
+        let mut bare = meta("m2", "Ann", &[]);
+        bare.has_attachments = false;
+        let mut view = view(false);
+        view.meta = &bare;
+        assert!(!page("x", vec![view]).contains("clip mark"));
     }
 
     #[test]
