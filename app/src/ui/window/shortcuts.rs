@@ -608,11 +608,22 @@ pub(super) static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::Writing,
-        description: || gettext("Bold, italic, link"),
+        description: || gettext("Bold, italic, underline, link"),
         keys: &[
             composer("<Primary>b"),
             composer("<Primary>i"),
+            composer("<Primary>u"),
             composer("<Primary>k"),
+        ],
+    },
+    Shortcut {
+        section: Section::Writing,
+        description: || gettext("Align left, center, right or justify"),
+        keys: &[
+            composer("<Primary><Shift>l"),
+            composer("<Primary><Shift>e"),
+            composer("<Primary><Shift>r"),
+            composer("<Primary><Shift>j"),
         ],
     },
     Shortcut {

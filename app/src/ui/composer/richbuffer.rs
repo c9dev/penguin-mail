@@ -13,7 +13,7 @@ use mailrs_domain::translate::gettext;
 
 use super::web_picture;
 use mailrs_client::compose::OutgoingAttachment;
-use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
+use mailrs_client::richtext::{Align, Block, BlockKind, RichBody, Span, Style};
 
 /// A picture shown in the text: the anchor it sits in, where the picture
 /// comes from, and the words that describe it, which go out as its alt
@@ -53,7 +53,7 @@ pub const MARKER: &str = "marker";
 /// Link tags carry their target in the name, one tag per address.
 const LINK: &str = "link:";
 /// The style tags, in the order the formatting bar shows them.
-pub const STYLES: [&str; 4] = ["bold", "italic", "strike", "code"];
+pub const STYLES: [&str; 5] = ["bold", "italic", "strike", "underline", "code"];
 /// The line kinds, as tag names.
 const BLOCKS: [&str; 7] = [
     "paragraph",
@@ -97,6 +97,31 @@ fn block_kind(tag: &str) -> Option<BlockKind> {
     })
 }
 
+/// The tag a line's alignment carries. Left is the absence of a tag: it
+/// is what the text does with nothing on it.
+fn align_tag(align: Align) -> Option<&'static str> {
+    match align {
+        Align::Left => None,
+        Align::Center => Some("align-center"),
+        Align::Right => Some("align-right"),
+        Align::Justify => Some("align-justify"),
+    }
+}
+
+/// The alignment a tag name stands for, beside [`align_tag`]: the tag
+/// table holds the three of them even when left has none.
+fn align_of(name: &str) -> Option<Align> {
+    Some(match name {
+        "align-center" => Align::Center,
+        "align-right" => Align::Right,
+        "align-justify" => Align::Justify,
+        _ => return None,
+    })
+}
+
+/// The tag names alignment uses, to clear them all before one goes on.
+const ALIGNS: [&str; 3] = ["align-center", "align-right", "align-justify"];
+
 /// Adds every tag the rich body needs to `buffer`.
 pub fn install(buffer: &gtk::TextBuffer) {
     let table = buffer.tag_table();
@@ -109,6 +134,10 @@ pub fn install(buffer: &gtk::TextBuffer) {
     add(gtk::TextTag::builder()
         .name("strike")
         .strikethrough(true)
+        .build());
+    add(gtk::TextTag::builder()
+        .name("underline")
+        .underline(pango::Underline::Single)
         .build());
     add(gtk::TextTag::builder()
         .name("code")
@@ -143,6 +172,18 @@ pub fn install(buffer: &gtk::TextBuffer) {
         .scale(0.94)
         .left_margin(26)
         .build());
+    // Justification is the line's whatever the span coverage is: the tag
+    // touching any character of the line turns the whole line.
+    for (name, justification) in [
+        ("align-center", gtk::Justification::Center),
+        ("align-right", gtk::Justification::Right),
+        ("align-justify", gtk::Justification::Fill),
+    ] {
+        add(gtk::TextTag::builder()
+            .name(name)
+            .justification(justification)
+            .build());
+    }
     // After the kinds, so a quoted bullet keeps the quote's margin.
     for depth in 1..=MAX_INDENT {
         quote_tag(buffer, depth);
@@ -171,6 +212,7 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
     tag.name().is_some_and(|name| {
         STYLES.contains(&name.as_str())
             || BLOCKS.contains(&name.as_str())
+            || ALIGNS.contains(&name.as_str())
             || quote_depth(&name).is_some()
             || name == MARKER
             || name.starts_with(LINK)
@@ -219,6 +261,7 @@ pub fn style_at(iter: &gtk::TextIter) -> (Style, Option<String>) {
             "bold" => style.bold = true,
             "italic" => style.italic = true,
             "strike" => style.strike = true,
+            "underline" => style.underline = true,
             "code" => style.code = true,
             other => {
                 if let Some(url) = other.strip_prefix(LINK) {
@@ -331,6 +374,36 @@ pub fn set_quote(buffer: &gtk::TextBuffer, line: i32, depth: u8) {
     if let Some(tag) = new {
         buffer.apply_tag(&tag, &start, &end);
     }
+}
+
+/// Makes `line` sit across the width as `align` says. The newline carries
+/// the tag too: an empty line then keeps its alignment, and Enter at the
+/// end of one passes it to the next, since the inserted break inherits
+/// the tags on both sides of it.
+pub fn set_align(buffer: &gtk::TextBuffer, line: i32, align: Align) {
+    let Some((start, mut end)) = line_bounds(buffer, line) else {
+        return;
+    };
+    if !end.is_end() {
+        end.forward_char();
+    }
+    for name in ALIGNS {
+        buffer.remove_tag_by_name(name, &start, &end);
+    }
+    if let Some(tag) = align_tag(align) {
+        buffer.apply_tag_by_name(tag, &start, &end);
+    }
+}
+
+/// The alignment of `line`, left when nothing says otherwise.
+pub fn align_at(buffer: &gtk::TextBuffer, line: i32) -> Align {
+    buffer.iter_at_line(line).map_or(Align::Left, |start| {
+        start
+            .tags()
+            .iter()
+            .find_map(|tag| tag.name().as_deref().and_then(align_of))
+            .unwrap_or_default()
+    })
 }
 
 /// The start and end of `line`, whole.
@@ -525,6 +598,7 @@ pub fn read_line(buffer: &gtk::TextBuffer, anchors: &Anchors, line: i32) -> Opti
     Some(Block {
         kind,
         quote: quote_at(buffer, line),
+        align: align_at(buffer, line),
         spans,
     })
 }
@@ -636,6 +710,12 @@ pub fn write(
         }
         set_quote(buffer, buffer.line_count() - 1, block.quote);
     }
+    // The break ending each line is the separator of the block that
+    // follows, written only on the next pass of the loop: the alignment
+    // goes on once the whole text is there, or it never reaches it.
+    for (index, block) in body.blocks.iter().enumerate() {
+        set_align(buffer, index as i32, block.align);
+    }
     buffer.place_cursor(&buffer.start_iter());
 }
 
@@ -743,6 +823,7 @@ pub fn rewrite(
     let last = first + body.blocks.len().max(1) as i32 - 1;
     for (index, block) in body.blocks.iter().enumerate() {
         set_kind(buffer, first + index as i32, block.kind);
+        set_align(buffer, first + index as i32, block.align);
         set_quote(buffer, first + index as i32, block.quote);
     }
     renumber(buffer, first, last);
@@ -1011,6 +1092,7 @@ pub fn has(style: Style, name: &str) -> bool {
         "bold" => style.bold,
         "italic" => style.italic,
         "strike" => style.strike,
+        "underline" => style.underline,
         "code" => style.code,
         _ => false,
     }
@@ -1083,6 +1165,7 @@ mod tests {
                 .expect("another GTK task finishes during the frame check");
         });
         a_body_reads_back_the_same();
+        alignment_reads_back_and_follows_the_newline();
         list_markers_stay_out_of_the_text();
         a_line_changes_kind_and_the_numbers_follow();
         typing_after_styled_words_carries_the_style_on();
@@ -1263,7 +1346,7 @@ mod tests {
 
     fn body() -> RichBody {
         RichBody::from_markdown(
-            "Hi **Ann**, see [the menu](https://e.com).\nFriday works.\n\n- soup\n- salad\n\n1. first\n2. second\n\n> quoted\n\n# Title",
+            "Hi **Ann**, see [the menu](https://e.com).\nFriday <u>works</u>.\n\n- soup\n- salad\n\n1. first\n2. second\n\n> quoted\n\n# Title",
         )
     }
 
@@ -1287,6 +1370,46 @@ mod tests {
             "{}",
             read_back.to_html()
         );
+    }
+
+    fn alignment_reads_back_and_follows_the_newline() {
+        let (view, buffer, mut anchors) = buffer();
+        let mut doc = RichBody::default();
+        for (text, align) in [
+            ("centered", Align::Center),
+            ("plain", Align::Left),
+            ("right", Align::Right),
+        ] {
+            doc.blocks.push(
+                Block::new(
+                    BlockKind::Paragraph,
+                    vec![mailrs_client::richtext::Span::plain(text)],
+                )
+                .aligned(align),
+            );
+        }
+        write(&view, &doc, &[], &mut anchors);
+        assert_eq!(align_at(&buffer, 0), Align::Center);
+        assert_eq!(align_at(&buffer, 1), Align::Left);
+        assert_eq!(align_at(&buffer, 2), Align::Right);
+        // A newline at the end of a centered line centers the empty line
+        // it opens: the break inherits the tag the old newline carries.
+        let mut at = buffer.iter_at_line(1).unwrap();
+        at.backward_char();
+        buffer.insert(&mut at, "
+");
+        assert_eq!(align_at(&buffer, 1), Align::Center);
+        // Typing on the new line keeps the alignment, and another line
+        // kind reads beside it.
+        let mut start = buffer.iter_at_line(1).unwrap();
+        buffer.insert(&mut start, "more");
+        assert_eq!(align_at(&buffer, 1), Align::Center);
+        // Left is the absence of a tag, so it clears again.
+        set_align(&buffer, 1, Align::Left);
+        assert_eq!(align_at(&buffer, 1), Align::Left);
+        let read_back = read(&buffer, &anchors);
+        assert_eq!(read_back.blocks[0].align, Align::Center);
+        assert_eq!(read_back.blocks[1].align, Align::Left);
     }
 
     fn list_markers_stay_out_of_the_text() {

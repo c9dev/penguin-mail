@@ -43,7 +43,7 @@ use mailrs_client::compose::{
 use mailrs_client::core::Core;
 use mailrs_client::format::{future_date, human_size, send_later_presets};
 use mailrs_client::protection::{self, Held, Standard};
-use mailrs_client::richtext::{BlockKind, RichBody};
+use mailrs_client::richtext::{Align, BlockKind, RichBody};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
@@ -328,6 +328,10 @@ pub struct Composer {
     /// The paragraph style action, whose state marks the cursor's line in
     /// the formatting menu.
     block: RefCell<Option<gio::SimpleAction>>,
+    /// The alignment action and the button whose icon follows it, so the
+    /// bar shows how the line under the cursor sits.
+    align: RefCell<Option<gio::SimpleAction>>,
+    align_button: RefCell<Option<gtk::MenuButton>>,
     identities: Vec<Identity>,
     /// Which identity the From row is on, so a change knows what to undo.
     showing: Cell<usize>,
@@ -844,6 +848,8 @@ impl Composer {
             secret: Cell::new(has_engine && draft.encrypt),
             toggles: RefCell::new(Vec::new()),
             block: RefCell::new(None),
+            align: RefCell::new(None),
+            align_button: RefCell::new(None),
             identities,
             showing: Cell::new(selected),
             signature: RefCell::new(signature),
@@ -1099,6 +1105,23 @@ impl Composer {
         });
         actions.add_action(&block);
         self.block.replace(Some(block));
+        let align = gio::SimpleAction::new_stateful(
+            "align",
+            Some(glib::VariantTy::STRING),
+            &align_name(Align::Left).to_variant(),
+        );
+        let weak = Rc::downgrade(self);
+        align.connect_activate(move |_, wanted| {
+            let (Some(c), Some(wanted)) =
+                (weak.upgrade(), wanted.and_then(|a| a.str().map(String::from)))
+            else {
+                return;
+            };
+            c.align(align_of(&wanted));
+            c.refresh_toggles();
+        });
+        actions.add_action(&align);
+        self.align.replace(Some(align));
         let template = gio::SimpleAction::new("template", Some(glib::VariantTy::INT64));
         let weak = Rc::downgrade(self);
         template.connect_activate(move |_, id| {
@@ -1208,6 +1231,7 @@ impl Composer {
             ),
             ("<Primary>i", Box::new(|c| c.style("italic"))),
             ("<Primary><Shift>x", Box::new(|c| c.style("strike"))),
+            ("<Primary>u", Box::new(|c| c.style("underline"))),
             ("<Primary>e", Box::new(|c| c.style("code"))),
             ("<Primary>k", Box::new(|c| c.link())),
             ("<Primary><Shift>8", Box::new(|c| c.list(BlockKind::Bullet))),
@@ -1216,6 +1240,10 @@ impl Composer {
                 Box::new(|c| c.list(BlockKind::Numbered)),
             ),
             ("<Primary><Shift>9", Box::new(|c| c.quote())),
+            ("<Primary><Shift>l", Box::new(|c| c.align(Align::Left))),
+            ("<Primary><Shift>e", Box::new(|c| c.align(Align::Center))),
+            ("<Primary><Shift>r", Box::new(|c| c.align(Align::Right))),
+            ("<Primary><Shift>j", Box::new(|c| c.align(Align::Justify))),
         ] {
             let weak = Rc::downgrade(self);
             formatting.add_shortcut(gtk::Shortcut::new(
@@ -2585,6 +2613,7 @@ impl Composer {
         for (markup, tip, tag) in [
             ("<b>B</b>", gettext("Bold (Ctrl+B)"), "bold"),
             ("<i>I</i>", gettext("Italic (Ctrl+I)"), "italic"),
+            ("<u>U</u>", gettext("Underline (Ctrl+U)"), "underline"),
             (
                 "<s>S</s>",
                 gettext("Strikethrough (Ctrl+Shift+X)"),
@@ -2661,6 +2690,31 @@ impl Composer {
                 }
             });
         }
+        let alignment = gio::Menu::new();
+        for (label, align) in [
+            (gettext("Align Left"), Align::Left),
+            (gettext("Align Center"), Align::Center),
+            (gettext("Align Right"), Align::Right),
+            (gettext("Justify"), Align::Justify),
+        ] {
+            let item = gio::MenuItem::new(Some(&label), None);
+            item.set_action_and_target_value(
+                Some("composer.align"),
+                Some(&align_name(align).to_variant()),
+            );
+            alignment.append_item(&item);
+        }
+        let align_button = gtk::MenuButton::builder()
+            .icon_name("format-justify-left-symbolic")
+            .tooltip_text(gettext("Alignment"))
+            .menu_model(&alignment)
+            .css_classes(["flat"])
+            .build();
+        name(&align_button, &gettext("Alignment"));
+        super::name_menu_items_of(&align_button);
+        blocks.append(&align_button);
+        members.borrow_mut().push(align_button.clone().upcast());
+        self.align_button.replace(Some(align_button));
 
         let extras = group();
         let weak = Rc::downgrade(self);
@@ -2748,6 +2802,14 @@ impl Composer {
     /// The menu's paragraph kinds, which do not toggle back off.
     fn set_block(self: &Rc<Self>, kind: BlockKind) {
         self.editor.set_block(kind);
+        self.touch();
+        self.body.grab_focus();
+    }
+
+    /// Makes the lines the cursor touches sit across the width as `align`
+    /// says.
+    fn align(self: &Rc<Self>, align: Align) {
+        self.editor.align(align);
         self.touch();
         self.body.grab_focus();
     }
@@ -2989,6 +3051,17 @@ impl Composer {
             if block.state().as_ref() != Some(&here) {
                 block.set_state(&here);
             }
+        }
+        if let (Some(align), Some(button)) = (
+            self.align.borrow().as_ref(),
+            self.align_button.borrow().as_ref(),
+        ) {
+            let here = self.editor.align_here();
+            let state = align_name(here).to_variant();
+            if align.state().as_ref() != Some(&state) {
+                align.set_state(&state);
+            }
+            button.set_icon_name(align_icon(here));
         }
         let style = self.editor.style_here();
         for (button, tag) in self.toggles.borrow().iter() {
@@ -3427,6 +3500,36 @@ fn block_name(kind: BlockKind) -> &'static str {
         BlockKind::Heading(_) => "heading3",
         BlockKind::Code => "code",
         BlockKind::Bullet | BlockKind::Numbered => "",
+    }
+}
+
+/// The name a menu item passes for an alignment, beside [`align_of`].
+fn align_name(align: Align) -> &'static str {
+    match align {
+        Align::Left => "left",
+        Align::Center => "center",
+        Align::Right => "right",
+        Align::Justify => "justify",
+    }
+}
+
+/// The alignment a menu item names ([`align_name`]).
+fn align_of(name: &str) -> Align {
+    match name {
+        "center" => Align::Center,
+        "right" => Align::Right,
+        "justify" => Align::Justify,
+        _ => Align::Left,
+    }
+}
+
+/// The icon the alignment button shows for the line under the cursor.
+fn align_icon(align: Align) -> &'static str {
+    match align {
+        Align::Left => "format-justify-left-symbolic",
+        Align::Center => "format-justify-center-symbolic",
+        Align::Right => "format-justify-right-symbolic",
+        Align::Justify => "format-justify-fill-symbolic",
     }
 }
 

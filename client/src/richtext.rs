@@ -25,6 +25,30 @@ pub enum BlockKind {
     Code,
 }
 
+/// How a line's text sits across the width. Left is the default, so a
+/// body that never aligned anything reads and writes as it always did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Align {
+    #[default]
+    Left,
+    Center,
+    Right,
+    Justify,
+}
+
+impl Align {
+    /// The CSS `text-align` value, for the HTML the body becomes.
+    pub fn css(self) -> &'static str {
+        match self {
+            Align::Left => "left",
+            Align::Center => "center",
+            Align::Right => "right",
+            Align::Justify => "justify",
+        }
+    }
+}
+
 /// The character styles a run of text can carry at once.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -32,6 +56,7 @@ pub struct Style {
     pub bold: bool,
     pub italic: bool,
     pub strike: bool,
+    pub underline: bool,
     pub code: bool,
 }
 
@@ -75,6 +100,9 @@ pub struct Block {
     /// A quoted line is still a paragraph, a bullet or a heading, so the
     /// depth lives beside the kind and not in it.
     pub quote: u8,
+    /// How the line's text sits across the width. Beside the kind for the
+    /// same reason as the quote depth: a centered bullet is still a bullet.
+    pub align: Align,
     pub spans: Vec<Span>,
 }
 
@@ -87,6 +115,7 @@ struct StoredBlock {
     kind: StoredKind,
     quote: u8,
     quoted: bool,
+    align: Align,
     spans: Vec<Span>,
 }
 
@@ -115,6 +144,7 @@ impl From<StoredBlock> for Block {
         Block {
             kind,
             quote,
+            align: old.align,
             spans: old.spans,
         }
     }
@@ -125,8 +155,15 @@ impl Block {
         Block {
             kind,
             quote: 0,
+            align: Align::Left,
             spans,
         }
+    }
+
+    /// The same line, aligned `align` across the width.
+    pub fn aligned(mut self, align: Align) -> Block {
+        self.align = align;
+        self
     }
 
     /// The same line, `depth` quotes deep.
@@ -274,6 +311,12 @@ impl RichBody {
                 out.push(marked(quote, block.text()));
                 continue;
             }
+            if block.align != Align::Left {
+                // Markdown has no alignment mark, so the line goes as the
+                // block HTML the HTML form writes, read back as such.
+                out.push(marked(quote, aligned_to_markdown(block)));
+                continue;
+            }
             let body: String = block.spans.iter().map(span_to_markdown).collect();
             let line = match block.kind {
                 BlockKind::Heading(level) => {
@@ -351,6 +394,11 @@ pub(crate) fn span_to_markdown(span: &Span) -> String {
     if span.style.strike {
         text = format!("~~{text}~~");
     }
+    // Markdown has no underline mark; inline HTML is the convention and
+    // passes through to the HTML mail untouched.
+    if span.style.underline {
+        text = format!("<u>{text}</u>");
+    }
     if let Some(url) = &span.link {
         text = format!("[{text}]({url})");
     }
@@ -380,6 +428,9 @@ fn spans_to_html(spans: &[Span]) -> String {
         }
         if span.style.strike {
             text = format!("<del>{text}</del>");
+        }
+        if span.style.underline {
+            text = format!("<u>{text}</u>");
         }
         if let Some(url) = &span.link {
             text = format!("<a href=\"{}\">{text}</a>", escape(url));
@@ -463,7 +514,8 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                 for block in group {
                     let level = level.clamp(1, 3);
                     out.push_str(&format!(
-                        "<h{level} style=\"margin:0 0 0.5em\">{}</h{level}>",
+                        "<h{level} style=\"margin:0 0 0.5em{}\">{}</h{level}>",
+                        align_style(block.align),
                         spans_to_html(&block.spans)
                     ));
                 }
@@ -478,7 +530,16 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
                     "<{list} style=\"margin:0 0 1em;padding-left:1.4em\">"
                 ));
                 for block in group {
-                    out.push_str(&format!("<li>{}</li>", spans_to_html(&block.spans)));
+                    match block.align {
+                        Align::Left => {
+                            out.push_str(&format!("<li>{}</li>", spans_to_html(&block.spans)))
+                        }
+                        align => out.push_str(&format!(
+                            "<li style=\"text-align:{}\">{}</li>",
+                            align.css(),
+                            spans_to_html(&block.spans)
+                        )),
+                    }
                 }
                 out.push_str(&format!("</{list}>"));
             }
@@ -491,10 +552,13 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
             }
             BlockKind::Paragraph => {
                 // Blank lines end a paragraph; the rest join with breaks,
-                // the way a single newline reads in any mail client.
+                // the way a single newline reads in any mail client. A line
+                // aligned differently breaks the run too: one element can
+                // only sit one way across the width.
                 for run in split_on_blanks(group) {
                     out.push_str(&format!(
-                        "<p style=\"{PARAGRAPH}\">{}</p>",
+                        "<p style=\"{PARAGRAPH}{}\">{}</p>",
+                        align_style(run[0].align),
                         lines_to_html(run)
                     ));
                 }
@@ -504,12 +568,51 @@ fn blocks_to_html(blocks: &[Block], depth: u8) -> String {
     out
 }
 
-/// Groups of lines with the blank ones between them dropped.
+/// Groups of lines with the blank ones between them dropped, and with a
+/// change of alignment ending a group beside a blank line.
 fn split_on_blanks(blocks: &[Block]) -> Vec<&[Block]> {
-    blocks
-        .split(|b| b.is_blank())
-        .filter(|run| !run.is_empty())
-        .collect()
+    let mut runs: Vec<&[Block]> = Vec::new();
+    for run in blocks.split(|b| b.is_blank()) {
+        let mut rest = run;
+        while let Some(first) = rest.first() {
+            let same = rest.iter().take_while(|b| b.align == first.align).count();
+            let (run, tail) = rest.split_at(same);
+            runs.push(run);
+            rest = tail;
+        }
+    }
+    runs
+}
+
+/// An aligned line as one piece of block HTML, since Markdown has no
+/// alignment mark of its own, the way it has no underline: read back as
+/// HTML rather than printed literally.
+fn aligned_to_markdown(block: &Block) -> String {
+    let inner = spans_to_html(&block.spans);
+    let css = block.align.css();
+    match block.kind {
+        BlockKind::Heading(level) => {
+            let level = level.clamp(1, 3);
+            format!("<h{level} style=\"text-align:{css}\">{inner}</h{level}>")
+        }
+        BlockKind::Bullet => {
+            format!("<ul><li style=\"text-align:{css}\">{inner}</li></ul>")
+        }
+        BlockKind::Numbered => {
+            format!("<ol><li style=\"text-align:{css}\">{inner}</li></ol>")
+        }
+        _ => format!("<p style=\"text-align:{css}\">{inner}</p>"),
+    }
+}
+
+/// The CSS a line's alignment adds to its block's style: nothing for the
+/// default left, so a body that never aligned anything writes exactly the
+/// HTML it always did.
+fn align_style(align: Align) -> String {
+    match align {
+        Align::Left => String::new(),
+        align => format!(";text-align:{}", align.css()),
+    }
 }
 
 /// Builds blocks from Markdown events.
@@ -574,6 +677,7 @@ impl Builder {
         self.body.blocks.push(Block {
             kind,
             quote: self.depth(),
+            align: Align::Left,
             spans,
         });
     }
@@ -703,7 +807,26 @@ impl Builder {
                     .blocks
                     .push(Block::new(BlockKind::Paragraph, vec![Span::plain("———")]));
             }
-            Event::Html(text) | Event::InlineHtml(text) => self.push(&text),
+            Event::Html(text) | Event::InlineHtml(text) => {
+                // Markdown has no underline mark, so the writer uses inline
+                // HTML for it; read the tag back instead of printing it.
+                let tag = text.trim();
+                if tag.eq_ignore_ascii_case("<u>") {
+                    self.style.underline = true;
+                } else if tag.eq_ignore_ascii_case("</u>") {
+                    self.style.underline = false;
+                } else if let Some(blocks) = aligned_html(tag) {
+                    self.line();
+                    self.open = false;
+                    for mut block in blocks {
+                        block.quote = self.depth();
+                        self.body.blocks.push(block);
+                    }
+                    self.gap();
+                } else {
+                    self.push(&text);
+                }
+            }
             // A table keeps one line a row, its cells set apart by a bar,
             // and the header row in bold.
             Event::Start(Tag::TableHead) => {
@@ -754,6 +877,54 @@ fn container(name: &str) -> Option<BlockKind> {
     })
 }
 
+/// The alignment a block tag asks for, from `text-align` in its inline
+/// style or from the legacy `align` attribute mail still carries.
+fn text_align(tag: &HtmlTag<'_>) -> Option<Align> {
+    if let Some(style) = attribute(tag, "style") {
+        for rule in style.split(';') {
+            let mut parts = rule.splitn(2, ':');
+            if let (Some(prop), Some(value)) = (parts.next(), parts.next())
+                && prop.trim().eq_ignore_ascii_case("text-align")
+                && let Some(align) = parse_align(value.trim())
+            {
+                return Some(align);
+            }
+        }
+    }
+    attribute(tag, "align").and_then(|align| parse_align(align.trim()))
+}
+
+/// The blocks a piece of aligned block HTML holds: the shape
+/// [`RichBody::to_markdown`] writes for an aligned line, read back rather
+/// than printed as the literal tag.
+fn aligned_html(text: &str) -> Option<Vec<Block>> {
+    let starts = ["<p ", "<h1 ", "<h2 ", "<h3 ", "<ul", "<ol"];
+    if !starts.iter().any(|start| text.starts_with(start)) || !text.contains("text-align") {
+        return None;
+    }
+    let mut builder = HtmlBuilder::default();
+    html::walk(text, |piece| match piece {
+        Piece::Text(text) => builder.text(text),
+        Piece::Tag(tag) => builder.tag(&tag),
+    });
+    let body = builder.finish();
+    if body.blocks.iter().any(|block| block.align != Align::Left) {
+        Some(body.blocks)
+    } else {
+        None
+    }
+}
+
+fn parse_align(value: &str) -> Option<Align> {
+    Some(match value.to_ascii_lowercase().as_str() {
+        "left" => Align::Left,
+        "center" => Align::Center,
+        "right" => Align::Right,
+        "justify" => Align::Justify,
+        _ => return None,
+    })
+}
+
 /// Tags that end the line they sit on.
 fn breaks_line(name: &str) -> bool {
     matches!(
@@ -798,6 +969,7 @@ struct HtmlBuilder {
     bold: usize,
     italic: usize,
     strike: usize,
+    underline: usize,
     code: usize,
     links: Vec<String>,
     /// The lists and code blocks we are inside, innermost last.
@@ -809,6 +981,9 @@ struct HtmlBuilder {
     heading: Option<u8>,
     /// Inside `<pre>`, where the spaces and the line breaks are the text.
     pre: usize,
+    /// The alignment each open block element sets, innermost last. One
+    /// entry per open block, since the CSS inherits down the nesting.
+    aligns: Vec<Align>,
     /// A tag whose content the reader never sees, such as `<style>`.
     hidden: Option<String>,
 }
@@ -830,6 +1005,7 @@ impl HtmlBuilder {
             bold: self.bold > 0,
             italic: self.italic > 0,
             strike: self.strike > 0,
+            underline: self.underline > 0,
             code: self.code > 0 && self.pre == 0,
         }
     }
@@ -867,6 +1043,7 @@ impl HtmlBuilder {
         self.body.blocks.push(Block {
             kind,
             quote: self.depth(),
+            align: self.aligns.last().copied().unwrap_or_default(),
             spans,
         });
     }
@@ -963,6 +1140,7 @@ impl HtmlBuilder {
             "b" | "strong" => self.bold = step(self.bold, closing),
             "i" | "em" => self.italic = step(self.italic, closing),
             "s" | "del" | "strike" => self.strike = step(self.strike, closing),
+            "u" | "ins" => self.underline = step(self.underline, closing),
             "code" | "tt" | "kbd" | "samp" => self.code = step(self.code, closing),
             "a" => match closing {
                 true => {
@@ -980,6 +1158,16 @@ impl HtmlBuilder {
             return;
         }
         self.line();
+        match closing {
+            true => {
+                self.aligns.pop();
+            }
+            false => {
+                let align = text_align(tag)
+                    .unwrap_or_else(|| self.aligns.last().copied().unwrap_or_default());
+                self.aligns.push(align);
+            }
+        }
         if let Some(level) = heading_level(name) {
             match closing {
                 true => {
@@ -1103,6 +1291,81 @@ mod tests {
             doc.to_plain(),
             "Hi Ann, see the menu <https://example.com/menu>"
         );
+    }
+
+    #[test]
+    fn underline_round_trips_through_html_and_markdown() {
+        let underlined = |text: &str| Span {
+            style: Style {
+                underline: true,
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("see "), underlined("this")],
+        )]);
+        let html = doc.to_html();
+        assert!(html.contains("<u>this</u>"), "{html}");
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        // Mail from other composers spells it either way.
+        assert_eq!(
+            RichBody::from_html("<p>see <ins>this</ins></p>"),
+            doc,
+            "ins is underline too"
+        );
+        // Markdown has no mark for it, so the writer uses inline HTML and
+        // the parse reads it back rather than printing the tag.
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("<u>this</u>"), "{markdown}");
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+    }
+
+    #[test]
+    fn alignment_round_trips_through_html_and_markdown() {
+        // Blank lines between the blocks, the way the editor writes them.
+        let doc = body(vec![
+            Block::new(BlockKind::Paragraph, vec![Span::plain("plain")]),
+            Block::default(),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("centered")]).aligned(Align::Center),
+            Block::default(),
+            Block::new(BlockKind::Paragraph, vec![Span::plain("right")]).aligned(Align::Right),
+            Block::default(),
+            Block::new(BlockKind::Heading(2), vec![Span::plain("title")]).aligned(Align::Center),
+            Block::default(),
+            Block::new(BlockKind::Bullet, vec![Span::plain("item")]).aligned(Align::Justify),
+        ]);
+        let html = doc.to_html();
+        assert!(html.contains("text-align:center"), "{html}");
+        assert!(html.contains("text-align:right"), "{html}");
+        assert!(html.contains("text-align:justify"), "{html}");
+        // The heading and the item carry it too, each on its own element.
+        assert!(html.contains("<h2 style=\"margin:0 0 0.5em;text-align:center\">"), "{html}");
+        assert!(html.contains("<li style=\"text-align:justify\">item</li>"), "{html}");
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        // The legacy align attribute mail carries reads the same way.
+        assert_eq!(
+            RichBody::from_html("<p align=\"center\">centered</p>"),
+            body(vec![
+                Block::new(BlockKind::Paragraph, vec![Span::plain("centered")])
+                    .aligned(Align::Center),
+            ]),
+        );
+        // A line that never aligned writes exactly the HTML it always did.
+        let plain = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("plain")],
+        )]);
+        assert!(!plain.to_html().contains("text-align"), "{}", plain.to_html());
+        // Markdown has no alignment mark, so the line goes as block HTML
+        // and the parse reads it back rather than printing the tag.
+        let markdown = doc.to_markdown();
+        assert!(
+            markdown.contains("<p style=\"text-align:center\">centered</p>"),
+            "{markdown}"
+        );
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
     }
 
     #[test]
