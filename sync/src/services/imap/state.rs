@@ -38,6 +38,10 @@ pub(super) struct Kept {
     /// comes back undeleted is fetched again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub deleted: Vec<u32>,
+    /// How many messages the SELECT counted at the last look, so a look
+    /// can tell an expunge the server left out of its report.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exists: Option<u32>,
 }
 
 impl Kept {
@@ -77,6 +81,7 @@ impl Kept {
             uidnext: selected.uidnext.unwrap_or(top.saturating_add(1)),
             modseq: selected.highestmodseq,
             deleted: Vec::new(),
+            exists: Some(selected.exists),
         }
     }
 }
@@ -98,6 +103,7 @@ mod tests {
                     uidnext: 43,
                     modseq: Some(1200),
                     deleted: Vec::new(),
+                    exists: None,
                 },
             )]),
         };
@@ -118,6 +124,7 @@ mod tests {
                     uidnext: 9,
                     modseq: None,
                     deleted: Vec::new(),
+                    exists: None,
                 },
             )]),
         };
@@ -131,6 +138,7 @@ mod tests {
             uidnext: 5000,
             modseq: None,
             deleted: Vec::new(),
+            exists: None,
         };
         kept.remember_deleted((1..=1500).rev().chain([1500]).collect());
         assert_eq!(kept.deleted.len(), super::MOST_REMEMBERED_DELETED);

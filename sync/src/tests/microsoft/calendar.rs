@@ -894,9 +894,12 @@ async fn the_organizers_shared_copy_of_a_meeting_offers_the_account_no_answer() 
         }],
         ..GraphEvent::default()
     };
-    h.fake.put_event("cal-1", meeting("invited", "anja@outlook.com", false));
-    h.fake.put_event("cal-1", meeting("mine", "me@outlook.com", true));
-    h.fake.put_event("cal-1", meeting("shared", "anja@outlook.com", true));
+    h.fake
+        .put_event("cal-1", meeting("invited", "anja@outlook.com", false));
+    h.fake
+        .put_event("cal-1", meeting("mine", "me@outlook.com", true));
+    h.fake
+        .put_event("cal-1", meeting("shared", "anja@outlook.com", true));
     let page = read_all(&h).await;
     let me_of = |id: &str| {
         page.events
@@ -908,7 +911,10 @@ async fn the_organizers_shared_copy_of_a_meeting_offers_the_account_no_answer() 
             .any(|g| g.me)
     };
     assert!(me_of("invited"), "the account answers its own invitation");
-    assert!(me_of("mine"), "the account is still a guest of its own meeting");
+    assert!(
+        me_of("mine"),
+        "the account is still a guest of its own meeting"
+    );
     assert!(
         !me_of("shared"),
         "the organizer's shared copy takes no answer from the account"
@@ -1572,8 +1578,9 @@ async fn a_token_of_shape_one_reads_the_calendar_whole() {
     let h = outlook().await;
     let calendar = h.sync.services().calendar.clone().unwrap();
     let end = crate::now_millis() + 730 * 86_400_000;
-    let token = serde_json::json!({ "end": end, "link": "fake:delta:cal-1:0", "series": [], "shape": 1 })
-        .to_string();
+    let token =
+        serde_json::json!({ "end": end, "link": "fake:delta:cal-1:0", "series": [], "shape": 1 })
+            .to_string();
     let answer = calendar.event_changes("cal-1", Some(&token), None, 0).await;
     assert!(matches!(answer, Err(BackendError::StateLost)), "{answer:?}");
 }

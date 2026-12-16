@@ -21,6 +21,8 @@ pub enum ListKey {
     /// Open the focused row's menu: its options button's, or the one a
     /// right click opens.
     Menu,
+    /// Open (true) or close the folder or account under the focus.
+    Fold(bool),
 }
 
 /// Where the keyboard focus sits when a key reaches the list.
@@ -60,6 +62,8 @@ pub fn list_key(key: gdk::Key, state: gdk::ModifierType) -> Option<ListKey> {
         gdk::Key::ISO_Left_Tab => Some(ListKey::Leave { forward: false }),
         gdk::Key::Down | gdk::Key::KP_Down => Some(ListKey::Step(1)),
         gdk::Key::Up | gdk::Key::KP_Up => Some(ListKey::Step(-1)),
+        gdk::Key::Right | gdk::Key::KP_Right => Some(ListKey::Fold(true)),
+        gdk::Key::Left | gdk::Key::KP_Left => Some(ListKey::Fold(false)),
         gdk::Key::Return
         | gdk::Key::KP_Enter
         | gdk::Key::ISO_Enter
@@ -123,6 +127,14 @@ pub fn step_to(reachable: &[bool], from: usize, step: i32) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn right_opens_and_left_closes_a_fold() {
+        let none = gdk::ModifierType::empty();
+        assert_eq!(list_key(gdk::Key::Right, none), Some(ListKey::Fold(true)));
+        assert_eq!(list_key(gdk::Key::Left, none), Some(ListKey::Fold(false)));
+        assert_eq!(list_key(gdk::Key::Left, gdk::ModifierType::ALT_MASK), None);
+    }
 
     #[test]
     fn tab_and_shift_tab_leave_the_list() {

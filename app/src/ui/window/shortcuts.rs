@@ -283,12 +283,8 @@ impl Shortcut {
     /// What the dialog's line says. The label key opens the label picker,
     /// so its line reads the way the picker words itself for `filing`.
     pub(super) fn line(&self, filing: Filing) -> String {
-        // Gmail's own `v` line keeps Gmail's name for it.
-        match self
-            .keys
-            .iter()
-            .any(|k| k.action == "win.label" && k.trigger != "v")
-        {
+        // Gmail's own `v` line is its own action and keeps Gmail's name for it.
+        match self.keys.iter().any(|k| k.action == "win.label") {
             true => filing.shortcut_line(),
             false => (self.description)(),
         }
@@ -369,7 +365,7 @@ pub(super) static GMAIL_SHORTCUTS: &[Shortcut] = &[
     Shortcut {
         section: Section::Organizing,
         description: || gettext("Move to"),
-        keys: &[letter("v", "win.label")],
+        keys: &[letter("v", "win.move-to")],
     },
     Shortcut {
         section: Section::Organizing,
@@ -608,11 +604,22 @@ pub(super) static SHORTCUTS: &[Shortcut] = &[
     },
     Shortcut {
         section: Section::Writing,
-        description: || gettext("Bold, italic, link"),
+        description: || gettext("Bold, italic, underline, link"),
         keys: &[
             composer("<Primary>b"),
             composer("<Primary>i"),
+            composer("<Primary>u"),
             composer("<Primary>k"),
+        ],
+    },
+    Shortcut {
+        section: Section::Writing,
+        description: || gettext("Align left, center, right or justify"),
+        keys: &[
+            composer("<Primary><Shift>l"),
+            composer("<Primary><Shift>e"),
+            composer("<Primary><Shift>r"),
+            composer("<Primary><Shift>j"),
         ],
     },
     Shortcut {
@@ -907,6 +914,7 @@ pub(super) enum Route {
 const MAIL_ONLY: &[&str] = &[
     "mute",
     "label",
+    "move-to",
     "tag",
     "undo",
     "remind-custom",
@@ -1101,6 +1109,14 @@ pub(super) static MAIN_ACTIONS: &[(&str, WindowRun)] = &[
     ("mute", |win| win.toggle_mute()),
     ("label", |win| {
         if crate::ui::safe_popover::may_present(&win.conversation.label_button) {
+            win.conversation.label_button.popup();
+        }
+    }),
+    // Gmail's V: the picker puts the label on and takes the mail out of
+    // where it is.
+    ("move-to", |win| {
+        if crate::ui::safe_popover::may_present(&win.conversation.label_button) {
+            win.moving_pick.set(true);
             win.conversation.label_button.popup();
         }
     }),
@@ -1738,7 +1754,7 @@ mod tests {
         assert_eq!(action(gdk::Key::u, none), Some("win.back-to-list"));
         assert_eq!(action(gdk::Key::o, none), Some("win.open-focused"));
         assert_eq!(action(gdk::Key::x, none), Some("win.select-focused"));
-        assert_eq!(action(gdk::Key::v, none), Some("win.label"));
+        assert_eq!(action(gdk::Key::v, none), Some("win.move-to"));
         // The default set has none of them.
         let default = edit::Keymap::of(ShortcutPreset::PenguinMail, &[]);
         assert_eq!(letter_in(&default, gdk::Key::x, none), None);
