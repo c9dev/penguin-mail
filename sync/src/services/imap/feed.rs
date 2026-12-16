@@ -187,18 +187,46 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
         // CONDSTORE or in full. Either way the look covers every change up
         // to the HIGHESTMODSEQ this SELECT reports, so the state after
         // takes that MODSEQ.
+        let mut fresh = Vec::new();
+        self.search_windows(mailbox, (kept.uidnext, top), "UNDELETED", |found| {
+            fresh.extend(found)
+        })
+        .await?;
+        // The server's set goes to the engine whole, cut to the UIDs met
+        // before; the engine tests each stored UID against it.
+        let vanished = match (selected.qresync, met.1 >= met.0) {
+            (true, true) => selected.vanished.intersection(&UidSet::range(met.0, met.1)),
+            _ => UidSet::new(),
+        };
+        // Purelymail can expunge without naming the UID in VANISHED or
+        // raising HIGHESTMODSEQ (issue #356). The messages met before,
+        // less those reported gone, must be what the SELECT counts below
+        // the new mail; when they are not, the look lists the mailbox.
+        let trusted = selected.qresync
+            && kept.exists.is_some_and(|before| {
+                u64::from(before).saturating_sub(vanished.len())
+                    == u64::from(selected.exists).saturating_sub(fresh.len() as u64)
+            });
+        let path = match (trusted, capabilities.condstore, kept.modseq) {
+            (true, _, _) => "qresync",
+            (false, true, Some(_)) => "condstore",
+            _ => "full",
+        };
+        tracing::debug!(
+            %mailbox,
+            path,
+            qresync = selected.qresync,
+            exists = selected.exists,
+            exists_before = ?kept.exists,
+            vanished = vanished.len(),
+            new = fresh.len(),
+            "IMAP look"
+        );
         // The UIDs another client marked `\Deleted`, which the store let go
         // at an earlier look, and those of them undeleted since, which
         // come back as new mail does.
-        let (deleted, undeleted) = match (selected.qresync, capabilities.condstore, kept.modseq) {
+        let (deleted, undeleted) = match (trusted, capabilities.condstore, kept.modseq) {
             (true, _, _) => {
-                // The server's set goes to the engine whole, cut to the
-                // UIDs met before; the engine tests each stored UID
-                // against it.
-                let vanished = match met.1 >= met.0 {
-                    true => selected.vanished.intersection(&UidSet::range(met.0, met.1)),
-                    false => UidSet::new(),
-                };
                 // QRESYNC names every flag change, so the report says
                 // which messages gained or lost `\Deleted`.
                 let mut deleted: Vec<u32> = kept
@@ -217,13 +245,6 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                         (false, Ok(at)) => undeleted.push(deleted.remove(at)),
                         _ => {}
                     }
-                }
-                if !vanished.is_empty() {
-                    changes.push(RemoteChange::Vanished {
-                        mailbox: mailbox.to_string(),
-                        uidvalidity: selected.uidvalidity,
-                        uids: vanished,
-                    });
                 }
                 look.flags(&selected.changed, changes);
                 (deleted, undeleted)
@@ -247,6 +268,15 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 found
             }
         };
+        // What the server named gone goes even when the look listed the
+        // mailbox too.
+        if !vanished.is_empty() {
+            changes.push(RemoteChange::Vanished {
+                mailbox: mailbox.to_string(),
+                uidvalidity: selected.uidvalidity,
+                uids: vanished,
+            });
+        }
         changes.extend(undeleted.into_iter().map(|uid| {
             let id = look.name(uid);
             RemoteChange::Added {
@@ -254,11 +284,6 @@ impl<I: ImapApi, S: Submit> Imap<I, S> {
                 id,
             }
         }));
-        let mut fresh = Vec::new();
-        self.search_windows(mailbox, (kept.uidnext, top), "UNDELETED", |found| {
-            fresh.extend(found)
-        })
-        .await?;
         changes.extend(fresh.into_iter().map(|uid| {
             let id = look.name(uid);
             RemoteChange::Added {

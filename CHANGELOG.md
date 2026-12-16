@@ -24,6 +24,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a Mac, files dragged from Finder onto a message attach to it.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
 - Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
+- Mail deleted on another device now leaves the list on servers such as Purelymail that don't always report a deletion. Before, the message stayed until you opened it or restarted the app.
 ### New
 
 - The event editor shows Google Meet below the guests on calendars that can create a Meet link.
