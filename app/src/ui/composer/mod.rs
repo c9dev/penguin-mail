@@ -3507,9 +3507,22 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
         .and_then(|built| built)
 }
 
-/// The colors the palette offers, with the names a person reads them
-/// by. Text and highlight share it.
-fn palette() -> [([u8; 3], String); 8] {
+/// The colors a palette offers, with the names a person reads them by.
+/// Text colors are strong enough to read on white; highlights are
+/// pastels, so the words on them stay readable.
+fn palette(background: bool) -> [([u8; 3], String); 8] {
+    if background {
+        return [
+            ([0xff, 0xf5, 0x9d], gettext("Yellow")),
+            ([0xa5, 0xd6, 0xa7], gettext("Green")),
+            ([0x80, 0xcb, 0xc4], gettext("Teal")),
+            ([0x90, 0xca, 0xf9], gettext("Blue")),
+            ([0xf4, 0x8f, 0xb1], gettext("Pink")),
+            ([0xce, 0x93, 0xd8], gettext("Purple")),
+            ([0xff, 0xcc, 0x80], gettext("Orange")),
+            ([0xe0, 0xe0, 0xe0], gettext("Gray")),
+        ];
+    }
     [
         ([0x00, 0x00, 0x00], gettext("Black")),
         ([0x80, 0x80, 0x80], gettext("Gray")),
@@ -3536,7 +3549,7 @@ fn swatch_styles() {
     let mut css = String::from(
         ".penguin-swatch { min-width: 24px; min-height: 24px; padding: 0; }",
     );
-    for (color, _) in palette() {
+    for (color, _) in palette(false).into_iter().chain(palette(true)) {
         css.push_str(&format!(
             ".swatch-{:02x}{:02x}{:02x} {{ background-color: #{:02x}{:02x}{:02x}; }}",
             color[0], color[1], color[2], color[0], color[1], color[2]
@@ -3582,7 +3595,7 @@ fn color_picker(
         .row_spacing(4)
         .column_spacing(4)
         .build();
-    for (index, (color, color_name)) in palette().into_iter().enumerate() {
+    for (index, (color, color_name)) in palette(background).into_iter().enumerate() {
         let swatch = gtk::Button::builder()
             .tooltip_text(&color_name)
             .css_classes([
