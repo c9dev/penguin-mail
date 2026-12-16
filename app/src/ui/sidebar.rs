@@ -1225,6 +1225,15 @@ impl Sidebar {
                     true => "penguin-mail-chevron-right-symbolic",
                     false => "penguin-mail-chevron-down-symbolic",
                 }));
+                let tip = match shut {
+                    true => gettext("Show the folders in {folder}"),
+                    false => gettext("Hide the folders in {folder}"),
+                };
+                arrow.set_tooltip_text(
+                    fold.parent
+                        .then(|| fill(&tip, &[("folder", &row.name)]))
+                        .as_deref(),
+                );
                 row.row.update_state(&[gtk::accessible::State::Expanded(
                     fold.parent.then_some(!shut),
                 )]);
