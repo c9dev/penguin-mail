@@ -14036,27 +14036,31 @@ msgstr "Afișează sau ascunde acest mesaj"
 msgid "Contact card for {person}"
 msgstr "Fișă de contact pentru {person}"
 
-#: client/src/render.rs:395
+#: client/src/render.rs:349
+msgid "Has an attachment"
+msgstr "Are un atașament"
+
+#: client/src/render.rs:402
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: client/src/render.rs:416
+#: client/src/render.rs:423
 msgid "Loading…"
 msgstr "Se încarcă…"
 
-#: client/src/render.rs:421
+#: client/src/render.rs:428
 msgid "This message could not be loaded: {reason}"
 msgstr "Acest mesaj nu a putut fi încărcat: {reason}"
 
-#: client/src/render.rs:433
+#: client/src/render.rs:440
 msgid "This message could not be displayed"
 msgstr "Acest mesaj nu a putut fi afișat"
 
-#: client/src/render.rs:450
+#: client/src/render.rs:458
 msgid "Possible phishing links"
 msgstr "Posibile legături de phishing"
 
-#: client/src/render.rs:452
+#: client/src/render.rs:460
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
@@ -14064,85 +14068,85 @@ msgstr ""
 "Acest mesaj conține legături posibil înșelătoare. Verificați destinația "
 "înainte de a le deschide."
 
-#: client/src/render.rs:526
+#: client/src/render.rs:533
 msgid "from"
 msgstr "de la"
 
-#: client/src/render.rs:537
+#: client/src/render.rs:544
 msgid "to"
 msgstr "către"
 
-#: client/src/render.rs:551
+#: client/src/render.rs:558
 msgid "delivered-to"
 msgstr "adresă de livrare"
 
-#: client/src/render.rs:554
+#: client/src/render.rs:561
 msgid "cc"
 msgstr "cc"
 
-#: client/src/render.rs:558
+#: client/src/render.rs:565
 msgid "date"
 msgstr "dată"
 
-#: client/src/render.rs:560
+#: client/src/render.rs:567
 msgid "subject"
 msgstr "subiect"
 
-#: client/src/render.rs:562
+#: client/src/render.rs:569
 msgid "mailed-by"
 msgstr "trimis prin"
 
-#: client/src/render.rs:565
+#: client/src/render.rs:572
 msgid "signed-by"
 msgstr "semnat de"
 
-#: client/src/render.rs:569
+#: client/src/render.rs:576
 msgid "security"
 msgstr "securitate"
 
-#: client/src/render.rs:571
+#: client/src/render.rs:578
 msgid "Standard encryption (TLS)"
 msgstr "Criptare standard (TLS)"
 
-#: client/src/render.rs:576
+#: client/src/render.rs:583
 msgid "Not encrypted in transit"
 msgstr "Necriptat în tranzit"
 
-#: client/src/render.rs:645
+#: client/src/render.rs:652
 msgid "Quick Look"
 msgstr "Previzualizare rapidă"
 
-#: client/src/render.rs:648
+#: client/src/render.rs:655
 msgid "Open {file}, {size}"
 msgstr "Deschide {file}, {size}"
 
-#: client/src/render.rs:655
+#: client/src/render.rs:662
 msgid "Save {file}…"
 msgstr "Salvează {file}…"
 
-#: client/src/render.rs:662
+#: client/src/render.rs:669
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "Salvează tot ({count})"
 msgstr[1] "Salvează tot ({count})"
 msgstr[2] "Salvează tot ({count})"
 
-#: client/src/render.rs:673
+#: client/src/render.rs:680
 msgid "Save every attachment to a folder"
 msgstr "Salvează toate atașamentele într-un dosar"
 
-#: client/src/render.rs:737
+#: client/src/render.rs:744
 msgid "undisclosed recipients"
 msgstr "destinatari nedezvăluiți"
 
-#: client/src/render.rs:740
+#: client/src/render.rs:747
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} și încă {count}"
 msgstr[1] "{named} și încă {count}"
 msgstr[2] "{named} și încă {count}"
 
-#: client/src/render.rs:753
+#: client/src/render.rs:760
 msgid "me"
 msgstr "eu"
 
@@ -14827,10 +14831,6 @@ msgstr "Conține „{words}”"
 #: client/src/rules.rs:295
 msgid "Doesn't have “{words}”"
 msgstr "Nu conține „{words}”"
-
-#: client/src/rules.rs:300
-msgid "Has an attachment"
-msgstr "Are un atașament"
 
 #: client/src/rules.rs:305
 msgid "Smaller than {size}"

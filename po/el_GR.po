@@ -14076,27 +14076,31 @@ msgstr "Εμφάνιση ή απόκρυψη αυτού του μηνύματο�
 msgid "Contact card for {person}"
 msgstr "Κάρτα επαφής για {person}"
 
-#: client/src/render.rs:395
+#: client/src/render.rs:349
+msgid "Has an attachment"
+msgstr "Έχει συνημμένο"
+
+#: client/src/render.rs:402
 msgid "{date}, {time}"
 msgstr "{date}, {time}"
 
-#: client/src/render.rs:416
+#: client/src/render.rs:423
 msgid "Loading…"
 msgstr "Φόρτωση…"
 
-#: client/src/render.rs:421
+#: client/src/render.rs:428
 msgid "This message could not be loaded: {reason}"
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του μηνύματος: {reason}"
 
-#: client/src/render.rs:433
+#: client/src/render.rs:440
 msgid "This message could not be displayed"
 msgstr "Δεν ήταν δυνατή η εμφάνιση αυτού του μηνύματος"
 
-#: client/src/render.rs:450
+#: client/src/render.rs:458
 msgid "Possible phishing links"
 msgstr "Πιθανοί σύνδεσμοι ηλεκτρονικού ψαρέματος"
 
-#: client/src/render.rs:452
+#: client/src/render.rs:460
 msgid ""
 "This message contains potentially deceptive links. Check the destination "
 "before opening them."
@@ -14104,83 +14108,83 @@ msgstr ""
 "Αυτό το μήνυμα περιέχει πιθανώς παραπλανητικούς συνδέσμους. Ελέγξτε τον "
 "προορισμό πριν τους ανοίξετε."
 
-#: client/src/render.rs:526
+#: client/src/render.rs:533
 msgid "from"
 msgstr "από"
 
-#: client/src/render.rs:537
+#: client/src/render.rs:544
 msgid "to"
 msgstr "προς"
 
-#: client/src/render.rs:551
+#: client/src/render.rs:558
 msgid "delivered-to"
 msgstr "διεύθυνση παράδοσης"
 
-#: client/src/render.rs:554
+#: client/src/render.rs:561
 msgid "cc"
 msgstr "κοιν."
 
-#: client/src/render.rs:558
+#: client/src/render.rs:565
 msgid "date"
 msgstr "ημερομηνία"
 
-#: client/src/render.rs:560
+#: client/src/render.rs:567
 msgid "subject"
 msgstr "θέμα"
 
-#: client/src/render.rs:562
+#: client/src/render.rs:569
 msgid "mailed-by"
 msgstr "αποστολή από"
 
-#: client/src/render.rs:565
+#: client/src/render.rs:572
 msgid "signed-by"
 msgstr "υπογραφή από"
 
-#: client/src/render.rs:569
+#: client/src/render.rs:576
 msgid "security"
 msgstr "ασφάλεια"
 
-#: client/src/render.rs:571
+#: client/src/render.rs:578
 msgid "Standard encryption (TLS)"
 msgstr "Τυπική κρυπτογράφηση (TLS)"
 
-#: client/src/render.rs:576
+#: client/src/render.rs:583
 msgid "Not encrypted in transit"
 msgstr "Χωρίς κρυπτογράφηση κατά τη μεταφορά"
 
-#: client/src/render.rs:645
+#: client/src/render.rs:652
 msgid "Quick Look"
 msgstr "Γρήγορη προβολή"
 
-#: client/src/render.rs:648
+#: client/src/render.rs:655
 msgid "Open {file}, {size}"
 msgstr "Άνοιγμα {file}, {size}"
 
-#: client/src/render.rs:655
+#: client/src/render.rs:662
 msgid "Save {file}…"
 msgstr "Αποθήκευση του {file}…"
 
-#: client/src/render.rs:662
+#: client/src/render.rs:669
 msgid "Save All ({count})"
 msgid_plural "Save All ({count})"
 msgstr[0] "Αποθήκευση όλων ({count})"
 msgstr[1] "Αποθήκευση όλων ({count})"
 
-#: client/src/render.rs:673
+#: client/src/render.rs:680
 msgid "Save every attachment to a folder"
 msgstr "Αποθήκευση όλων των συνημμένων σε φάκελο"
 
-#: client/src/render.rs:737
+#: client/src/render.rs:744
 msgid "undisclosed recipients"
 msgstr "μη γνωστοποιημένοι παραλήπτες"
 
-#: client/src/render.rs:740
+#: client/src/render.rs:747
 msgid "{named}, and {count} other"
 msgid_plural "{named}, and {count} others"
 msgstr[0] "{named} και {count} ακόμη"
 msgstr[1] "{named} και {count} ακόμη"
 
-#: client/src/render.rs:753
+#: client/src/render.rs:760
 msgid "me"
 msgstr "εγώ"
 
@@ -14867,10 +14871,6 @@ msgstr "Έχει «{words}»"
 #: client/src/rules.rs:295
 msgid "Doesn't have “{words}”"
 msgstr "Δεν έχει «{words}»"
-
-#: client/src/rules.rs:300
-msgid "Has an attachment"
-msgstr "Έχει συνημμένο"
 
 #: client/src/rules.rs:305
 msgid "Smaller than {size}"

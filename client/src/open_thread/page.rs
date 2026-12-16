@@ -131,15 +131,42 @@ fn loads_remote(lower: &str) -> bool {
 /// note.
 fn paints_itself(lower: &str) -> bool {
     let lower = without_quote_tags(lower);
+    // A text colour alone is left to the theme only when it is a mid-tone
+    // that reads on a light and on a dark page. Black, white and greys are
+    // chosen for one ground. A table with no colour of its own is layout.
     let text_colour = ["color:", "color="].iter().any(|mark| {
         lower
             .match_indices(mark)
-            .any(|(at, _)| !lower[..at].ends_with('-'))
+            .filter(|(at, _)| !lower[..*at].ends_with('-'))
+            .any(|(at, _)| !mid_tone(&lower[at + mark.len()..]))
     });
     text_colour
-        || ["bgcolor=", "background", "<table"]
+        || ["bgcolor=", "background"]
             .iter()
             .any(|mark| lower.contains(mark))
+}
+
+/// Whether the colour value at the start of `value` is a hex colour that is
+/// neither near black nor near white.
+/// shortcut: names and `rgb()` count as painting, add them if senders use them alone.
+fn mid_tone(value: &str) -> bool {
+    let value = value.trim_start_matches(|c: char| c.is_whitespace() || c == '"' || c == '\'');
+    let Some(hex) = value.strip_prefix('#') else {
+        return false;
+    };
+    let hex: String = hex.chars().take_while(char::is_ascii_hexdigit).collect();
+    let channels: Vec<f32> = match hex.len() {
+        3 => hex
+            .chars()
+            .map(|c| c.to_digit(16).unwrap_or(0) as f32 * 17.0)
+            .collect(),
+        6 => (0..3)
+            .map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap_or(0) as f32)
+            .collect(),
+        _ => return false,
+    };
+    let luma = (0.299 * channels[0] + 0.587 * channels[1] + 0.114 * channels[2]) / 255.0;
+    (0.3..=0.7).contains(&luma)
 }
 
 /// `lower` with each `<blockquote ...>` opening tag cut down to its name,
@@ -814,7 +841,7 @@ fn html_of(body: &MessageBody) -> Option<&str> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Article, Cleaned, Page};
+    use super::{Article, Cleaned, Page, paints_itself};
     use crate::open_thread::OpenThread;
     use crate::render::Theme;
     use mailrs_domain::{Address, MessageBody, MessageMeta, Target};
@@ -1285,6 +1312,30 @@ mod tests {
             page[fold..].find("Lunch?") < page[fold..].find("</details>"),
             "{page}"
         );
+    }
+
+    #[test]
+    fn simple_html_follows_the_theme_and_designed_html_keeps_its_sheet() {
+        let themed = [
+            "<p>Hi</p>",
+            "<table><tr><td>Name</td><td>Ann</td></tr></table>",
+            "<p>See <font color=\"#1155cc\">this link</font></p>",
+            "<p style=\"color:#0b57d0;font-size:14px\">Hi</p>",
+        ];
+        let painted = [
+            "<p style=\"color:#000000\">Hi</p>",
+            "<font color=\"#222\">Hi</font>",
+            "<p style=\"color:white\">Hi</p>",
+            "<td bgcolor=\"#f4f4f4\">Hi</td>",
+            "<div style=\"background-color:#fff\">Hi</div>",
+            "<body background=\"x.png\">Hi</body>",
+        ];
+        for html in themed {
+            assert!(!paints_itself(html), "{html}");
+        }
+        for html in painted {
+            assert!(paints_itself(html), "{html}");
+        }
     }
 
     #[test]
