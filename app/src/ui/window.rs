@@ -228,6 +228,8 @@ pub struct MainWindow {
     /// The event the next-event card shows, so a click on it knows where
     /// to open the calendar. `None` while the card is hidden.
     next_up: RefCell<Option<crate::ui::calendar::next::NextUp>>,
+    /// The label picker about to open is Gmail's Move to: a pick moves.
+    moving_pick: Cell<bool>,
     /// The next-event card's reads; only the newest writes the card.
     next_card: Rc<crate::ui::calendar::run::NextCard>,
 }
@@ -352,6 +354,26 @@ fn filing_choice(filing: Filing, id: &str, name: &str, applied: bool) -> Press {
         },
         Filing::Labels if applied => Press::Label(TriageAction::RemoveLabel(id.to_string())),
         Filing::Labels => Press::Label(TriageAction::AddLabel(id.to_string())),
+    }
+}
+
+/// What choosing a row does when the picker was opened as Move to: on a
+/// label account a row not yet on the mail puts it there and takes the
+/// mail out of the mailbox it is shown in, as a drop onto that label does.
+fn move_choice(
+    filing: Filing,
+    account_id: AccountId,
+    id: &str,
+    name: &str,
+    applied: bool,
+) -> Press {
+    match filing {
+        Filing::Labels if !applied => Press::Drop(Mailbox::Label {
+            account_id,
+            label_id: id.to_string(),
+            name: name.to_string(),
+        }),
+        _ => filing_choice(filing, id, name, applied),
     }
 }
 
@@ -1173,6 +1195,7 @@ impl MainWindow {
                 previews: previews::Previews::default(),
                 undo_sends: RefCell::new(scheduled::UndoSends::default()),
                 next_up: RefCell::new(None),
+                moving_pick: Cell::new(false),
                 next_card: across::next_card(weak.clone()),
             }
         });
@@ -2633,6 +2656,7 @@ impl MainWindow {
         from: Mailbox,
     ) -> gtk::Popover {
         let popover = gtk::Popover::new();
+        let moving = self.moving_pick.take();
         let accounts: HashSet<AccountId> = targets.iter().map(|t| t.account_id).collect();
         let message = |text: &str| {
             gtk::Label::builder()
@@ -2725,6 +2749,10 @@ impl MainWindow {
             .css_classes(["flat"])
             .margin_top(4)
             .build();
+        let pick = move |id: &str, name: &str, applied: bool| match moving {
+            true => move_choice(filing, account_id, id, name, applied),
+            false => filing_choice(filing, id, name, applied),
+        };
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
         {
             let (targets, follow) = (targets.clone(), follow.clone());
@@ -2737,7 +2765,7 @@ impl MainWindow {
                         Some(Box::new(move |win, label| {
                             win.press_label(
                                 targets.clone(),
-                                filing_choice(filing, &label.id, &shown_name(&label.name), false),
+                                pick(&label.id, &shown_name(&label.name), false),
                                 follow.as_ref(),
                             )
                         })),
@@ -2842,8 +2870,7 @@ impl MainWindow {
             pop.popdown();
             win.press_label(
                 targets.clone(),
-                filing_choice(
-                    filing,
+                pick(
                     &label.id,
                     &shown_name(&label.name),
                     applied.contains(&label.id),
@@ -5520,6 +5547,35 @@ mod tests {
         assert_eq!(label_row_name("Receipts", false), "Receipts");
         assert_eq!(label_row_name("Receipts", true), "Receipts, on this mail");
         assert_eq!(label_row_name("Work/Tax", false), "Work › Tax");
+    }
+
+    #[test]
+    fn move_to_on_a_label_account_puts_the_label_on_and_leaves_the_mailbox() {
+        let label = Mailbox::Label {
+            account_id: 3,
+            label_id: "Label_5".into(),
+            name: "Receipts".into(),
+        };
+        assert_eq!(
+            move_choice(Filing::Labels, 3, "Label_5", "Receipts", false),
+            Press::Drop(label.clone())
+        );
+        let inbox = Mailbox::Standard {
+            account_id: 3,
+            which: crate::ui::Standard::Inbox,
+        };
+        assert_eq!(
+            crate::ui::moving::move_action(&inbox, &label),
+            Ok(TriageAction::Relabel {
+                add: vec![mailrs_domain::MailSet::Mailbox("Label_5".into())],
+                remove: vec![mailrs_domain::MailSet::Role(mailrs_domain::Role::Inbox)],
+            })
+        );
+        // A label the mail carries already still comes off, as in the picker.
+        assert_eq!(
+            move_choice(Filing::Labels, 3, "Label_5", "Receipts", true),
+            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
+        );
     }
 
     #[test]
