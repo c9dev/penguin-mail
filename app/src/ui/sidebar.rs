@@ -36,6 +36,12 @@ struct Row {
     /// whenever the count beside it changes.
     name: String,
     count: gtk::Label,
+    /// How deep the row sits, which folding reads as nesting.
+    depth: u32,
+    /// The row's key when it can hold subfolders (`Sidebar::foldable`).
+    key: Option<String>,
+    /// The arrow that folds the subfolders; shown while there are some.
+    arrow: Option<gtk::Image>,
 }
 
 struct Heading {
@@ -347,6 +353,10 @@ pub struct Sidebar {
     insert_at: Cell<Option<i32>>,
     /// Accounts whose sections the user expanded or collapsed.
     expanded: RefCell<HashMap<AccountId, bool>>,
+    /// Folders folded shut, by key, as the settings keep them.
+    collapsed: RefCell<Vec<String>>,
+    /// Saves the folded folders after a change.
+    on_fold: Rc<dyn Fn(Vec<String>)>,
     /// Whether sections start open. Unset means open only with one account.
     pub start_expanded: Cell<Option<bool>>,
     muted: Cell<bool>,
@@ -478,6 +488,7 @@ impl Sidebar {
         on_select: impl Fn(Mailbox) + 'static,
         on_drop: impl Fn(Mailbox) -> bool + 'static,
         on_label_drop: impl Fn(LabelDrop) + 'static,
+        on_fold: impl Fn(Vec<String>) + 'static,
     ) -> Rc<Sidebar> {
         let list = gtk::ListBox::builder()
             .css_classes(["navigation-sidebar", "mailboxes"])
@@ -690,6 +701,8 @@ impl Sidebar {
             rows: RefCell::new(Vec::new()),
             headings: RefCell::new(Vec::new()),
             expanded: RefCell::new(HashMap::new()),
+            collapsed: RefCell::new(Vec::new()),
+            on_fold: Rc::new(on_fold),
             start_expanded: Cell::new(None),
             muted: Cell::new(false),
             on_drop: Rc::new(on_drop),
@@ -748,6 +761,7 @@ impl Sidebar {
                 Some(ListKey::Step(step)) => sidebar.step_focus(step),
                 Some(ListKey::Open) => sidebar.open_focused(),
                 Some(ListKey::Menu) => sidebar.open_options(),
+                Some(ListKey::Fold(open)) => sidebar.fold_focused(open),
                 None => false,
             };
             if handled {
@@ -1083,6 +1097,81 @@ impl Sidebar {
             .unwrap_or(default)
     }
 
+    /// Opens or closes the account or the folder under the focus, for
+    /// Right and Left (the other way round in a right-to-left language).
+    fn fold_focused(&self, open: bool) -> bool {
+        let open = open != (self.list.direction() == gtk::TextDirection::Rtl);
+        let Some(row) = self.focused_row() else {
+            return false;
+        };
+        let heading = self
+            .headings
+            .borrow()
+            .iter()
+            .find(|h| h.row == row)
+            .map(|h| h.account_id);
+        if let Some(account_id) = heading {
+            self.expanded.borrow_mut().insert(account_id, open);
+            self.apply_expansion();
+            return true;
+        }
+        let key = self
+            .rows
+            .borrow()
+            .iter()
+            .find(|r| r.row == row && r.arrow.as_ref().is_some_and(|a| a.can_target()))
+            .and_then(|r| r.key.clone());
+        let Some(key) = key else { return false };
+        self.fold(&key, open);
+        true
+    }
+
+    /// Opens (true) or folds the subfolders of the folder with `key`, and saves it.
+    fn fold(&self, key: &str, open: bool) {
+        let mut collapsed = self.collapsed.borrow().clone();
+        collapsed.retain(|k| k != key);
+        if !open {
+            collapsed.push(key.to_string());
+        }
+        *self.collapsed.borrow_mut() = collapsed.clone();
+        (self.on_fold)(collapsed);
+        self.apply_expansion();
+    }
+
+    /// Lets the folder row `row` fold its subfolders: gives it a disclosure
+    /// arrow in the gutter left of its icon. Call it last, since the arrow
+    /// becomes the row's first child.
+    fn foldable(self: &Rc<Self>, row: &gtk::ListBoxRow, key: String) {
+        let Some(content) = row.child().and_downcast::<gtk::Box>() else {
+            return;
+        };
+        // The 20 px arrow and the 10 px spacing take the 30 px the indent gave the icon.
+        content.set_margin_start(content.margin_start() - 30);
+        let arrow = gtk::Image::builder()
+            .icon_name("penguin-mail-chevron-down-symbolic")
+            .width_request(20)
+            .height_request(28)
+            .css_classes(["fold-arrow"])
+            .can_target(false)
+            .opacity(0.0)
+            .build();
+        content.prepend(&arrow);
+        let click = gtk::GestureClick::new();
+        let (weak, at) = (Rc::downgrade(self), key.clone());
+        click.connect_pressed(move |click, _, _, _| {
+            click.set_state(gtk::EventSequenceState::Claimed);
+            if let Some(sidebar) = weak.upgrade() {
+                let open = sidebar.collapsed.borrow().contains(&at);
+                sidebar.fold(&at, open);
+            }
+        });
+        arrow.add_controller(click);
+        if let Some(entry) = self.rows.borrow_mut().iter_mut().find(|r| &r.row == row) {
+            entry.key = Some(key);
+            entry.arrow = Some(arrow);
+        }
+    }
+
     /// Opens one account because a drag rested on its heading for a beat.
     /// An account that is open already keeps its peace.
     fn open_under_hold(&self, account_id: AccountId) {
@@ -1114,13 +1203,31 @@ impl Sidebar {
             heading
                 .count
                 .set_visible(!open && heading.count.label() != "0");
-            for row in self.rows.borrow().iter() {
-                if row.mailbox.account() == Some(heading.account_id)
-                    && row.row.index() > heading.row.index()
-                {
-                    row.row
-                        .set_visible(open || selected.as_ref() == Some(&row.row));
-                }
+            let rows = self.rows.borrow();
+            let mine: Vec<&Row> = rows
+                .iter()
+                .filter(|r| {
+                    r.mailbox.account() == Some(heading.account_id)
+                        && r.row.index() > heading.row.index()
+                })
+                .collect();
+            let shape: Vec<_> = mine.iter().map(|r| (r.depth, r.key.as_deref())).collect();
+            let collapsed = self.collapsed.borrow();
+            for (row, fold) in mine.iter().zip(tree::fold(&shape, &collapsed)) {
+                row.row
+                    .set_visible((open && !fold.hidden) || selected.as_ref() == Some(&row.row));
+                let Some(arrow) = &row.arrow else { continue };
+                let shut = row.key.as_ref().is_some_and(|k| collapsed.contains(k));
+                // Hidden, not removed, so every icon in the column keeps its place.
+                arrow.set_can_target(fold.parent);
+                arrow.set_opacity(if fold.parent { 0.6 } else { 0.0 });
+                arrow.set_icon_name(Some(match shut {
+                    true => "penguin-mail-chevron-right-symbolic",
+                    false => "penguin-mail-chevron-down-symbolic",
+                }));
+                row.row.update_state(&[gtk::accessible::State::Expanded(
+                    fold.parent.then_some(!shut),
+                )]);
             }
         }
     }
@@ -1171,6 +1278,7 @@ impl Sidebar {
             .map(|(account, _)| account.id)
             .collect();
         *self.muted_inboxes.borrow_mut() = extras.muted_inboxes.clone();
+        *self.collapsed.borrow_mut() = extras.sidebar.collapsed.clone();
         // Keep the scroll position.
         let scrolled = self.scroller.vadjustment().value();
         self.muted.set(true);
@@ -1487,6 +1595,7 @@ impl Sidebar {
                     entry.opens,
                 );
                 self.label_drag(&row, account.id, &label.id, entry.opens.then_some(dest));
+                self.foldable(&row, format!("{root}:label:{}", label.id));
             }
         };
         let mut roots: Vec<(String, Mailbox, String, &'static str, Option<Role>)> = Standard::ALL
@@ -1531,7 +1640,10 @@ impl Sidebar {
         }
         for (key, mailbox, name, icon, role) in roots {
             if extras.sidebar.visible(&key, true) {
-                self.add_mailbox(mailbox, &name, icon, 1);
+                let row = self.add_mailbox(mailbox, &name, icon, 1);
+                if role.is_some() {
+                    self.foldable(&row, key.clone());
+                }
             }
             if let Some(role) = role {
                 add_labels(Some(role));
@@ -1879,6 +1991,9 @@ impl Sidebar {
             mailbox,
             name: name.to_string(),
             count,
+            depth,
+            key: None,
+            arrow: None,
         });
         row
     }
@@ -3546,7 +3661,7 @@ pub(crate) mod checks {
     /// A label added on one account builds that account's rows again, in
     /// place, and leaves the other account's rows the same widgets.
     fn a_label_change_patches_its_account_only() {
-        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {});
+        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
         let extras = Extras::default();
         let inbox = Mailbox::Unified(Standard::Inbox);
         let mut accounts = vec![
@@ -3569,7 +3684,7 @@ pub(crate) mod checks {
             "the changed account kept stale rows"
         );
         // The patched list is the list a full build makes.
-        let fresh = Sidebar::new(|_| {}, |_| false, |_| {});
+        let fresh = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
         fresh.rebuild(&accounts, &extras, &inbox, |_| Offers::EVERYTHING);
         assert_eq!(sidebar.mailboxes(), fresh.mailboxes());
         let heads = |s: &Sidebar| -> Vec<AccountId> {
@@ -3584,7 +3699,7 @@ pub(crate) mod checks {
 
     pub fn run() {
         a_label_change_patches_its_account_only();
-        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {});
+        let sidebar = Sidebar::new(|_| {}, |_| false, |_| {}, |_| {});
         // A held drag opens a closed account: every heading row carries
         // the drop target that starts the beat, and the beat's opener
         // reaches the rows the opening reveals.

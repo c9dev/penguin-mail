@@ -574,6 +574,7 @@ impl MainWindow {
             let w = weak.clone();
             let d = weak.clone();
             let l = weak.clone();
+            let f = weak.clone();
             let sidebar = Sidebar::new(
                 move |mailbox| {
                     if let Some(win) = w.upgrade() {
@@ -584,6 +585,15 @@ impl MainWindow {
                 move |drop| {
                     if let Some(win) = l.upgrade() {
                         win.drop_label(drop);
+                    }
+                },
+                move |collapsed| {
+                    if let Some(win) = f.upgrade()
+                        && let Some(app) = win.app.upgrade()
+                    {
+                        let mut layout = win.settings().sidebar;
+                        layout.collapsed = collapsed;
+                        app.change_settings(mailrs_client::settings::Change::Sidebar(layout));
                     }
                 },
             );

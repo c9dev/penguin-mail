@@ -2450,3 +2450,5 @@ button.cts-nav:active { background: alpha(black, 0.12); }
   padding: 2px 8px; border-radius: 6px; font-feature-settings: "tnum";
   background-color: alpha(currentColor, 0.08);
 }
+/* The arrow that folds a folder's subfolders, in the gutter left of its icon. */
+.mailbox-row .fold-arrow { -gtk-icon-size: 12px; }
