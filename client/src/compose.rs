@@ -640,6 +640,17 @@ pub struct Draft {
     /// writer leaves that text as the composer put it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub html_signature: Option<HtmlSignature>,
+    /// Send the body as plain text only, with no HTML part.
+    #[serde(default)]
+    pub plain_only: bool,
+    /// Keep the `-- ` line above the signature. Off, the line is left out
+    /// of what goes out, though the composer still shows it.
+    #[serde(default = "yes")]
+    pub signature_separator: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// When the composer hands a message over for sending.
@@ -675,6 +686,8 @@ impl Draft {
             standard: Standard::default(),
             receipt: false,
             html_signature: None,
+            plain_only: false,
+            signature_separator: true,
         }
     }
 
@@ -1744,14 +1757,17 @@ enum Purpose {
 /// The text part keeps the text. A draft kept in Gmail keeps the text too,
 /// so it reopens the way the composer showed it.
 fn written(draft: &Draft, purpose: Purpose) -> (String, String, Vec<OutgoingAttachment>) {
-    let (mut text, mut html) = written_body(
-        &draft.markdown,
-        draft.rich.as_ref(),
-        draft.quoted.as_deref(),
-        purpose,
-    );
+    let (markdown, rich) = match purpose == Purpose::Send && !draft.signature_separator {
+        true => without_separator(&draft.markdown, draft.rich.as_ref()),
+        false => (draft.markdown.clone(), draft.rich.clone()),
+    };
+    let (mut text, mut html) =
+        written_body(&markdown, rich.as_ref(), draft.quoted.as_deref(), purpose);
     let mut pictures = Vec::new();
+    // An HTML signature finds itself by the separator, so it reads the
+    // words as written.
     if purpose == Purpose::Send
+        && !draft.plain_only
         && let Some((signed, found)) = signed_html(
             &draft.markdown,
             draft.rich.as_ref(),
@@ -1767,6 +1783,35 @@ fn written(draft: &Draft, purpose: Purpose) -> (String, String, Vec<OutgoingAtta
         html.push_str(&forwarded.to_html());
     }
     (text, html, pictures)
+}
+
+/// The words without the `-- ` line above the signature: the last one
+/// above the quote.
+/// shortcut: a `--` line the writer typed below that is dropped too, when
+/// the switch is off and no signature carries it.
+fn without_separator(markdown: &str, rich: Option<&RichBody>) -> (String, Option<RichBody>) {
+    let at = quote_starts_at(markdown).unwrap_or(markdown.len());
+    let mut lines: Vec<&str> = markdown[..at].split_inclusive('\n').collect();
+    if let Some(line) = lines.iter().rposition(|l| l.trim_end() == "--") {
+        lines.remove(line);
+    }
+    let markdown = format!("{}{}", lines.concat(), &markdown[at..]);
+    let rich = rich.map(|rich| {
+        let mut rich = rich.clone();
+        let end = rich
+            .blocks
+            .iter()
+            .position(Block::is_quote)
+            .unwrap_or(rich.blocks.len());
+        if let Some(i) = rich.blocks[..end]
+            .iter()
+            .rposition(|b| b.text().trim_end() == "--")
+        {
+            rich.blocks.remove(i);
+        }
+        rich
+    });
+    (markdown, rich)
 }
 
 /// The HTML these words and this folded quote go out with when the HTML
@@ -1903,20 +1948,26 @@ fn body_tree<'a>(
     html: String,
     pictures: &'a [OutgoingAttachment],
 ) -> MimePart<'a> {
-    let mut body = MimePart::new(
-        "multipart/alternative",
-        vec![
-            MimePart::new("text/plain", text),
-            MimePart::new("text/html", html),
-        ],
-    );
+    let mut body = match draft.plain_only {
+        true => MimePart::new("text/plain", text),
+        false => MimePart::new(
+            "multipart/alternative",
+            vec![
+                MimePart::new("text/plain", text),
+                MimePart::new("text/html", html),
+            ],
+        ),
+    };
+    // With no HTML there is nothing for an inline image to sit in, so every
+    // picture goes as a file.
     let shown: Vec<&OutgoingAttachment> = draft
         .attachments
         .iter()
         .filter(|a| {
-            a.content_id
-                .as_deref()
-                .is_some_and(|cid| draft.shows_image(cid))
+            !draft.plain_only
+                && a.content_id
+                    .as_deref()
+                    .is_some_and(|cid| draft.shows_image(cid))
         })
         .chain(pictures)
         .collect();
@@ -1932,7 +1983,7 @@ fn body_tree<'a>(
     let files: Vec<&OutgoingAttachment> = draft
         .attachments
         .iter()
-        .filter(|a| a.content_id.is_none())
+        .filter(|a| draft.plain_only || a.content_id.is_none())
         .collect();
     if !files.is_empty() {
         let mut parts = Vec::with_capacity(files.len() + 1);
@@ -3540,6 +3591,57 @@ mod tests {
         );
         let parsed = MessageParser::default().parse(&raw).unwrap();
         assert_eq!(parsed.attachments().len(), 2);
+    }
+
+    #[test]
+    fn plain_only_sends_one_text_part_with_quotes_and_files() {
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = "Agreed.\n\nOn Monday, Ann wrote:\n> Lunch?\n> Noon".into();
+        draft.attachments = vec![OutgoingAttachment {
+            filename: "notes.pdf".into(),
+            mime_type: "application/pdf".into(),
+            data: b"%PDF-1.4".to_vec().into(),
+            content_id: None,
+        }];
+        let both = String::from_utf8(build_mime(&draft, 0, "id@example.com").unwrap()).unwrap();
+        assert!(both.contains("text/html"));
+        draft.plain_only = true;
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let mime = String::from_utf8(raw.clone()).unwrap();
+        assert!(!mime.contains("text/html") && !mime.contains("multipart/alternative"));
+        assert!(mime.contains("multipart/mixed"));
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        assert!(
+            parsed
+                .body_text(0)
+                .unwrap()
+                .replace("\r\n", "\n")
+                .contains("\n> Lunch?\n> Noon")
+        );
+        assert_eq!(parsed.attachments().len(), 1);
+    }
+
+    #[test]
+    fn the_separator_stays_unless_the_switch_is_off() {
+        let mut draft = folded_reply();
+        draft.html_signature = html_signature::expand("<p>Dana</p>", "dana@example.com");
+        assert!(draft.html_signature.is_some());
+        let (text, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(text.contains("\n-- \nDana"), "{text}");
+        draft.signature_separator = false;
+        let (text, html_off) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(text.contains("Thanks.\n\nDana"), "{text}");
+        assert!(!text.contains("--"), "{text}");
+        assert_eq!(html_off, html);
+        // The same words in a rich body, with no HTML signature.
+        draft.html_signature = None;
+        draft.rich = Some(RichBody::from_markdown(&draft.markdown));
+        let (text, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(!text.contains("--") && !html.contains("--"), "{text}{html}");
+        draft.signature_separator = true;
+        let (text, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(text.contains("--") && html.contains("--"), "{text}{html}");
     }
 
     #[test]

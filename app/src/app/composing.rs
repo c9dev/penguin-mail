@@ -193,10 +193,12 @@ impl App {
 
     /// `draft`, with the signature when `signature` asks for it.
     pub(super) fn signed_when(&self, draft: Draft, signature: Signature) -> Draft {
-        match signature {
+        let mut draft = match signature {
             Signature::Add => self.signed(draft),
             Signature::AsWritten => draft,
-        }
+        };
+        draft.signature_separator = self.settings.borrow().signature_separator;
+        draft
     }
 
     /// `draft` with the signature of the address it comes from. Gmail keeps

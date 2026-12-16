@@ -156,6 +156,7 @@ fn more_menu(template_menu: &gio::Menu, has_engine: bool) -> gio::Menu {
     writing.append_item(&attach);
     writing.append_submenu(Some(&gettext("Templates")), template_menu);
     writing.append(Some(&gettext("Preview")), Some("composer.preview"));
+    writing.append(Some(&gettext("Send as Plain Text")), Some("composer.plain"));
     menu.append_section(None, &writing);
     if has_engine {
         let guarding = gio::Menu::new();
@@ -293,6 +294,7 @@ pub struct Composer {
     encrypt_note: gtk::Label,
     /// Request Read Receipt, a check item in the More menu.
     receipt: Check,
+    plain: Check,
     /// The More menu beside Send: Templates, Preview, Sign, Encrypt and
     /// Request Read Receipt.
     more_menu: gtk::MenuButton,
@@ -462,6 +464,7 @@ impl Composer {
         let encrypt = Check::new("encrypt", false);
         encrypt.set_sensitive(false);
         let receipt = Check::new("receipt", draft.receipt);
+        let plain = Check::new("plain", draft.plain_only);
         let menu = more_menu(&template_menu, has_engine);
         let more = gtk::MenuButton::builder()
             .icon_name("view-more-symbolic")
@@ -830,6 +833,7 @@ impl Composer {
             encrypt,
             encrypt_note,
             receipt,
+            plain,
             more_menu: more.clone(),
             protection,
             asked_keys: RefCell::new(Asked::default()),
@@ -1050,6 +1054,12 @@ impl Composer {
             }
         });
         let weak = Rc::downgrade(self);
+        self.plain.connect_toggled(move |_| {
+            if let Some(c) = weak.upgrade() {
+                c.mark_unsaved();
+            }
+        });
+        let weak = Rc::downgrade(self);
         self.encrypt.connect_toggled(move |on| {
             let Some(c) = weak.upgrade() else { return };
             // Only the writer's own click changes what they want. "Encrypt
@@ -1138,7 +1148,13 @@ impl Composer {
                 c.stack.set_visible_child_name("edit");
             }
         });
-        for check in [&self.sign, &self.encrypt, &self.receipt, &preview] {
+        for check in [
+            &self.sign,
+            &self.encrypt,
+            &self.receipt,
+            &self.plain,
+            &preview,
+        ] {
             actions.add_action(&check.0);
         }
         self.window.insert_action_group("composer", Some(&actions));
@@ -1861,6 +1877,7 @@ impl Composer {
         draft.sign = self.sign.is_active();
         draft.encrypt = self.encrypt.is_active() && self.encrypt.is_sensitive();
         draft.receipt = self.receipt.is_active();
+        draft.plain_only = self.plain.is_active();
         draft.html_signature =
             mailrs_client::compose::expand_html_signature(&identity.signature, &draft.from.email);
         // A signature on an encrypted message goes inside the encryption,
