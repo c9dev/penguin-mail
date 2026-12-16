@@ -387,6 +387,13 @@ fn main() -> glib::ExitCode {
             ui::sandbox_setup::present(gio_app, &sandbox);
             return;
         }
+        // Composers and other separate windows have no Cmd+W of their own. The
+        // action closes the focused one through its close request, so a draft
+        // still saves. The main window's own chord takes the key first.
+        #[cfg(target_os = "macos")]
+        if let Some(app) = gio_app.downcast_ref::<gtk::Application>() {
+            app.set_accels_for_action("window.close", &["<Primary>w"]);
+        }
         match mailrs_client::core::Core::open(demo) {
             Ok(core) => {
                 *started.borrow_mut() = Some(app::App::new(
