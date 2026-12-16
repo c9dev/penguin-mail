@@ -715,7 +715,17 @@ impl Composer {
         let (markdown_bar, markdown_format, markdown_close) = markdown_bar();
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.append(&fields);
-        content.append(&format_bar);
+        // The bar holds fourteen buttons, more than 360 px fit, so on a
+        // phone it scrolls sideways without a scrollbar; the focus moving
+        // along it scrolls the button into view.
+        content.append(
+            &gtk::ScrolledWindow::builder()
+                .hscrollbar_policy(gtk::PolicyType::External)
+                .vscrollbar_policy(gtk::PolicyType::Never)
+                .propagate_natural_height(true)
+                .child(&format_bar)
+                .build(),
+        );
         content.append(&line());
         content.append(&markdown_bar);
         content.append(&stack);

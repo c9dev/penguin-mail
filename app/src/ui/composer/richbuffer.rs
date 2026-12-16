@@ -237,9 +237,9 @@ pub fn color_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
 /// the dark theme is lightened until it reads. The mail keeps the color
 /// as chosen, so only what the writer sees changes.
 fn shown(color: [u8; 3], dark: bool) -> String {
-    // The dark theme's text background is about #242424; 0.25 is the
-    // luminance that gives 4.5:1 against it.
-    const READABLE: f64 = 0.25;
+    // The dark theme's text background is about #242424. 0.45 gives 6.6:1
+    // against it and still 3.5:1 on a highlight's dark tint.
+    const READABLE: f64 = 0.45;
     let luminance = |c: [f64; 3]| {
         let [r, g, b] = c.map(|v| {
             let v = v / 255.0;
@@ -261,15 +261,25 @@ fn shown(color: [u8; 3], dark: bool) -> String {
     hex_color(shown.map(|v| v.round() as u8))
 }
 
-/// Gives every color tag the foreground that reads on the theme now in
-/// force, for when the writer switches between light and dark.
+/// The background a highlight is drawn on: the pastel as chosen, or on the
+/// dark theme a quarter of it over the composer's dark background, so the
+/// theme's light text and the lightened text colors stay readable on it.
+fn tinted(color: [u8; 3], dark: bool) -> String {
+    if !dark {
+        return hex_color(color);
+    }
+    hex_color(color.map(|v| (f64::from(v) * 0.25 + 36.0 * 0.75).round() as u8))
+}
+
+/// Gives every color and highlight tag the look that reads on the theme
+/// now in force, for when the writer switches between light and dark.
 fn reshade(buffer: &gtk::TextBuffer, dark: bool) {
     buffer.tag_table().foreach(|tag| {
-        if let Some(color) = tag
-            .name()
-            .and_then(|name| name.strip_prefix(COLOR).and_then(parse_color))
-        {
+        let Some(name) = tag.name() else { return };
+        if let Some(color) = name.strip_prefix(COLOR).and_then(parse_color) {
             tag.set_foreground(Some(&shown(color, dark)));
+        } else if let Some(color) = name.strip_prefix(HIGHLIGHT).and_then(parse_color) {
+            tag.set_background(Some(&tinted(color, dark)));
         }
     });
 }
@@ -281,15 +291,11 @@ pub fn highlight_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
     if let Some(tag) = buffer.tag_table().lookup(&name) {
         return tag;
     }
-    // Dark words keep the pastel readable on either theme. The tag sits at
-    // the lowest priority, so a text color the writer chose still wins.
     let tag = gtk::TextTag::builder()
         .name(&name)
-        .background(&hex)
-        .foreground("#1a1a1a")
+        .background(tinted(color, adw::StyleManager::default().is_dark()))
         .build();
     buffer.tag_table().add(&tag);
-    tag.set_priority(0);
     tag
 }
 
