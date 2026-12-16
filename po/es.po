@@ -428,7 +428,7 @@ msgid "Open Penguin Mail"
 msgstr "Abrir Penguin Mail"
 
 #: app/src/tray.rs:255 app/src/ui/composer/mod.rs:426
-#: app/src/ui/composer/mod.rs:757 app/src/ui/composer/mod.rs:1702
+#: app/src/ui/composer/mod.rs:757 app/src/ui/composer/mod.rs:1710
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:597
@@ -656,8 +656,8 @@ msgstr "Intentar de nuevo"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
-#: app/src/ui/composer/mod.rs:2198 app/src/ui/composer/mod.rs:2422
-#: app/src/ui/composer/mod.rs:2797 app/src/ui/composer/mod.rs:3235
+#: app/src/ui/composer/mod.rs:2206 app/src/ui/composer/mod.rs:2430
+#: app/src/ui/composer/mod.rs:2805 app/src/ui/composer/mod.rs:3243
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -1127,7 +1127,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:441 app/src/ui/composer/mod.rs:2117
+#: app/src/ui/composer/mod.rs:441 app/src/ui/composer/mod.rs:2125
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Enviar"
@@ -1297,7 +1297,7 @@ msgid "No models found."
 msgstr "No se encontraron modelos."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2566
+#: app/src/ui/composer/mod.rs:2574
 msgid "Remove {file}"
 msgstr "Quitar {file}"
 
@@ -1343,7 +1343,7 @@ msgid "Edit {server}"
 msgstr "Editar {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2562 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2570 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3832
 msgid "Remove"
@@ -1392,7 +1392,7 @@ msgstr ""
 "HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
-#: app/src/ui/composer/mod.rs:3230 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3238 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Nombre"
@@ -1428,7 +1428,7 @@ msgstr "Probar"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3235
+#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3243
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -2880,7 +2880,7 @@ msgid_plural "Removed {count} events from your calendar"
 msgstr[0] "Se ha quitado {count} evento de tu calendario"
 msgstr[1] "Se han quitado {count} eventos de tu calendario"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1535
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1539
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
@@ -3410,12 +3410,12 @@ msgstr "Solicitar confirmación de lectura"
 msgid "Choose a Time…"
 msgstr "Elegir una hora…"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:2214
+#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:2222
 #: app/src/ui/sidebar.rs:1763 app/src/ui/sidebar.rs:2320
 msgid "Send Later"
 msgstr "Enviar más tarde"
 
-#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:1746
+#: app/src/ui/composer/mod.rs:448 app/src/ui/composer/mod.rs:1754
 msgid "Send (Ctrl+Enter)"
 msgstr "Enviar (Ctrl+Intro)"
 
@@ -3498,7 +3498,7 @@ msgstr "Mostrar el contenido recortado"
 msgid "Formatting"
 msgstr "Formato"
 
-#: app/src/ui/composer/mod.rs:728 app/src/ui/composer/mod.rs:1501
+#: app/src/ui/composer/mod.rs:728 app/src/ui/composer/mod.rs:1505
 msgid "Forwarded Message"
 msgstr "Mensaje reenviado"
 
@@ -3506,293 +3506,293 @@ msgstr "Mensaje reenviado"
 msgid "Hide Cc and Bcc"
 msgstr "Ocultar Cc y Cco"
 
-#: app/src/ui/composer/mod.rs:1419
+#: app/src/ui/composer/mod.rs:1423
 msgid "Remove Quoted Text"
 msgstr "Quitar el texto citado"
 
-#: app/src/ui/composer/mod.rs:1420
+#: app/src/ui/composer/mod.rs:1424
 msgid "Do Not Forward the Original"
 msgstr "No reenviar el original"
 
-#: app/src/ui/composer/mod.rs:1530
+#: app/src/ui/composer/mod.rs:1534
 msgid "Quoted text removed"
 msgstr "Texto citado quitado"
 
-#: app/src/ui/composer/mod.rs:1531
+#: app/src/ui/composer/mod.rs:1535
 msgid "Forwarded message removed"
 msgstr "Mensaje reenviado quitado"
 
-#: app/src/ui/composer/mod.rs:1639
+#: app/src/ui/composer/mod.rs:1643
 msgid "Sending from {address}"
 msgstr "Se enviará desde {address}"
 
-#: app/src/ui/composer/mod.rs:1645
+#: app/src/ui/composer/mod.rs:1649
 msgid "Could not make a masked address: {reason}"
 msgstr "No se pudo crear una dirección enmascarada: {reason}"
 
-#: app/src/ui/composer/mod.rs:1710
+#: app/src/ui/composer/mod.rs:1718
 msgid "Scheduled to send {when}"
 msgstr "Programado para enviarse {when}"
 
-#: app/src/ui/composer/mod.rs:1734 app/src/ui/composer/mod.rs:2236
+#: app/src/ui/composer/mod.rs:1742 app/src/ui/composer/mod.rs:2244
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Elige un remitente e introduce un sufijo de dirección permitido."
 
-#: app/src/ui/composer/mod.rs:1910 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1918 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Cancelar envío"
 
-#: app/src/ui/composer/mod.rs:2109 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2117 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Enviando…"
 
-#: app/src/ui/composer/mod.rs:2161
+#: app/src/ui/composer/mod.rs:2169
 msgid "Attachment Missing?"
 msgstr "¿Falta un adjunto?"
 
-#: app/src/ui/composer/mod.rs:2163
+#: app/src/ui/composer/mod.rs:2171
 msgid "The message says “{sentence}” and carries no file."
 msgstr "El mensaje dice «{sentence}» y no lleva ningún archivo."
 
-#: app/src/ui/composer/mod.rs:2168
+#: app/src/ui/composer/mod.rs:2176
 msgid "Add Attachment"
 msgstr "Añadir adjunto"
 
-#: app/src/ui/composer/mod.rs:2169
+#: app/src/ui/composer/mod.rs:2177
 msgid "Send Anyway"
 msgstr "Enviar de todos modos"
 
-#: app/src/ui/composer/mod.rs:2191
+#: app/src/ui/composer/mod.rs:2199
 msgid "Send Without Encryption?"
 msgstr "¿Enviar sin cifrar?"
 
-#: app/src/ui/composer/mod.rs:2193
+#: app/src/ui/composer/mod.rs:2201
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr "Este mensaje iba a salir cifrado y no puede. {reason}"
 
-#: app/src/ui/composer/mod.rs:2199
+#: app/src/ui/composer/mod.rs:2207
 msgid "Send Readable"
 msgstr "Enviar legible"
 
-#: app/src/ui/composer/mod.rs:2215
+#: app/src/ui/composer/mod.rs:2223
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail lo envía a esta hora mientras se esté ejecutando, incluso en la "
 "bandeja del sistema."
 
-#: app/src/ui/composer/mod.rs:2216
+#: app/src/ui/composer/mod.rs:2224
 msgid "Schedule"
 msgstr "Programar"
 
-#: app/src/ui/composer/mod.rs:2321
+#: app/src/ui/composer/mod.rs:2329
 msgid "Draft saved, encrypted to your own key"
 msgstr "Borrador guardado, cifrado con tu propia clave"
 
-#: app/src/ui/composer/mod.rs:2323
+#: app/src/ui/composer/mod.rs:2331
 msgid "Draft saved"
 msgstr "Borrador guardado"
 
-#: app/src/ui/composer/mod.rs:2405 app/src/ui/composer/mod.rs:2408
+#: app/src/ui/composer/mod.rs:2413 app/src/ui/composer/mod.rs:2416
 msgid "That account is not connected."
 msgstr "Esa cuenta no está conectada."
 
-#: app/src/ui/composer/mod.rs:2417
+#: app/src/ui/composer/mod.rs:2425
 msgid "Save as Draft?"
 msgstr "¿Guardar como borrador?"
 
-#: app/src/ui/composer/mod.rs:2421 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2429 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Descartar"
 
-#: app/src/ui/composer/mod.rs:2423
+#: app/src/ui/composer/mod.rs:2431
 msgid "Save Draft"
 msgstr "Guardar borrador"
 
-#: app/src/ui/composer/mod.rs:2465
+#: app/src/ui/composer/mod.rs:2473
 msgid "Attach Files"
 msgstr "Adjuntar archivos"
 
-#: app/src/ui/composer/mod.rs:2504
+#: app/src/ui/composer/mod.rs:2512
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2509
+#: app/src/ui/composer/mod.rs:2517
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} adjunto"
 msgstr[1] "{count} adjuntos"
 
-#: app/src/ui/composer/mod.rs:2550
+#: app/src/ui/composer/mod.rs:2558
 msgid "Open {file}"
 msgstr "Abrir {file}"
 
-#: app/src/ui/composer/mod.rs:2603
+#: app/src/ui/composer/mod.rs:2611
 msgid "Bold (Ctrl+B)"
 msgstr "Negrita (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2604
+#: app/src/ui/composer/mod.rs:2612
 msgid "Italic (Ctrl+I)"
 msgstr "Cursiva (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2607
+#: app/src/ui/composer/mod.rs:2615
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Tachado (Ctrl+Mayús+X)"
 
-#: app/src/ui/composer/mod.rs:2610
+#: app/src/ui/composer/mod.rs:2618
 msgid "Code (Ctrl+E)"
 msgstr "Código (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2647
+#: app/src/ui/composer/mod.rs:2655
 msgid "Link (Ctrl+K)"
 msgstr "Enlace (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2657
+#: app/src/ui/composer/mod.rs:2665
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Lista con viñetas (Ctrl+Mayús+8)"
 
-#: app/src/ui/composer/mod.rs:2662
+#: app/src/ui/composer/mod.rs:2670
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Lista numerada (Ctrl+Mayús+7)"
 
-#: app/src/ui/composer/mod.rs:2667
+#: app/src/ui/composer/mod.rs:2675
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Cita (Ctrl+Mayús+9)"
 
-#: app/src/ui/composer/mod.rs:2687
+#: app/src/ui/composer/mod.rs:2695
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Insertar imagen (Ctrl+Mayús+P)"
 
-#: app/src/ui/composer/mod.rs:2697
+#: app/src/ui/composer/mod.rs:2705
 msgid "Paragraph"
 msgstr "Párrafo"
 
-#: app/src/ui/composer/mod.rs:2698
+#: app/src/ui/composer/mod.rs:2706
 msgid "Heading 1"
 msgstr "Título 1"
 
-#: app/src/ui/composer/mod.rs:2699
+#: app/src/ui/composer/mod.rs:2707
 msgid "Heading 2"
 msgstr "Título 2"
 
-#: app/src/ui/composer/mod.rs:2700
+#: app/src/ui/composer/mod.rs:2708
 msgid "Heading 3"
 msgstr "Título 3"
 
-#: app/src/ui/composer/mod.rs:2701
+#: app/src/ui/composer/mod.rs:2709
 msgid "Code Block"
 msgstr "Bloque de código"
 
-#: app/src/ui/composer/mod.rs:2715
+#: app/src/ui/composer/mod.rs:2723
 msgid "Turn Markdown into Formatting"
 msgstr "Convertir Markdown en formato"
 
-#: app/src/ui/composer/mod.rs:2719
+#: app/src/ui/composer/mod.rs:2727
 msgid "Clear Formatting"
 msgstr "Quitar formato"
 
-#: app/src/ui/composer/mod.rs:2725
+#: app/src/ui/composer/mod.rs:2733
 msgid "Write in Markdown"
 msgstr "Escribir en Markdown"
 
-#: app/src/ui/composer/mod.rs:2732 app/src/ui/composer/mod.rs:2736
+#: app/src/ui/composer/mod.rs:2740 app/src/ui/composer/mod.rs:2744
 msgid "More Formatting"
 msgstr "Más formato"
 
-#: app/src/ui/composer/mod.rs:2780
+#: app/src/ui/composer/mod.rs:2788
 msgid "Add a Link"
 msgstr "Añadir un enlace"
 
-#: app/src/ui/composer/mod.rs:2786
+#: app/src/ui/composer/mod.rs:2794
 msgid "Text"
 msgstr "Texto"
 
-#: app/src/ui/composer/mod.rs:2798
+#: app/src/ui/composer/mod.rs:2806
 msgid "Add Link"
 msgstr "Añadir enlace"
 
-#: app/src/ui/composer/mod.rs:2834
+#: app/src/ui/composer/mod.rs:2842
 msgid "Markdown formatted"
 msgstr "Markdown con formato aplicado"
 
-#: app/src/ui/composer/mod.rs:2977
+#: app/src/ui/composer/mod.rs:2985
 msgid "Pasted as rich text"
 msgstr "Pegado como texto enriquecido"
 
-#: app/src/ui/composer/mod.rs:2978
+#: app/src/ui/composer/mod.rs:2986
 msgid "Paste as Plain Text"
 msgstr "Pegar como texto sin formato"
 
-#: app/src/ui/composer/mod.rs:3012
+#: app/src/ui/composer/mod.rs:3020
 msgid "Editing as Markdown"
 msgstr "Editando como Markdown"
 
-#: app/src/ui/composer/mod.rs:3048
+#: app/src/ui/composer/mod.rs:3056
 msgid "Images"
 msgstr "Imágenes"
 
-#: app/src/ui/composer/mod.rs:3053
+#: app/src/ui/composer/mod.rs:3061
 msgid "Insert Image"
 msgstr "Insertar imagen"
 
-#: app/src/ui/composer/mod.rs:3100
+#: app/src/ui/composer/mod.rs:3108
 msgid "Could not read the file: {reason}"
 msgstr "No se ha podido leer el archivo: {reason}"
 
-#: app/src/ui/composer/mod.rs:3174
+#: app/src/ui/composer/mod.rs:3182
 msgid "No Templates Yet"
 msgstr "Todavía no hay plantillas"
 
-#: app/src/ui/composer/mod.rs:3224
+#: app/src/ui/composer/mod.rs:3232
 msgid "Save as Template"
 msgstr "Guardar como plantilla"
 
-#: app/src/ui/composer/mod.rs:3226
+#: app/src/ui/composer/mod.rs:3234
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr "Los marcadores como {{first_name}} se rellenan cada vez que la usas."
 
-#: app/src/ui/composer/mod.rs:3254 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3262 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Ponle un nombre a la plantilla"
 
-#: app/src/ui/composer/mod.rs:3262
+#: app/src/ui/composer/mod.rs:3270
 msgid "Template saved"
 msgstr "Plantilla guardada"
 
-#: app/src/ui/composer/mod.rs:3265
+#: app/src/ui/composer/mod.rs:3273
 msgid "Template not saved: {reason}"
 msgstr "Plantilla no guardada: {reason}"
 
-#: app/src/ui/composer/mod.rs:3388
+#: app/src/ui/composer/mod.rs:3396
 msgid "This looks like Markdown"
 msgstr "Esto parece Markdown"
 
-#: app/src/ui/composer/mod.rs:3394
+#: app/src/ui/composer/mod.rs:3402
 msgid "Format"
 msgstr "Dar formato"
 
-#: app/src/ui/composer/mod.rs:3395
+#: app/src/ui/composer/mod.rs:3403
 msgid "Turn the Markdown into rich text"
 msgstr "Convertir el Markdown en texto enriquecido"
 
-#: app/src/ui/composer/mod.rs:3401 app/src/ui/composer/mod.rs:3405
+#: app/src/ui/composer/mod.rs:3409 app/src/ui/composer/mod.rs:3413
 msgid "Dismiss"
 msgstr "Descartar"
 
-#: app/src/ui/composer/mod.rs:3488
+#: app/src/ui/composer/mod.rs:3496
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "El borrador se guarda en este equipo, así que puedes terminarlo más tarde "
 "aquí."
 
-#: app/src/ui/composer/mod.rs:3492
+#: app/src/ui/composer/mod.rs:3500
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "El borrador se guarda en {provider}, así que puedes terminarlo más tarde en "
 "cualquier dispositivo."
 
-#: app/src/ui/composer/mod.rs:3496
+#: app/src/ui/composer/mod.rs:3504
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -11953,7 +11953,7 @@ msgstr "Sin respuesta todavía"
 msgid "{time} {city}"
 msgstr "{time} {city}"
 
-#: client/src/compose.rs:707 client/src/compose.rs:3827
+#: client/src/compose.rs:707 client/src/compose.rs:3871
 msgid "Add at least one recipient."
 msgstr "Añade al menos un destinatario."
 
@@ -11961,23 +11961,23 @@ msgstr "Añade al menos un destinatario."
 msgid "“{address}” is not an email address."
 msgstr "«{address}» no es una dirección de correo electrónico."
 
-#: client/src/compose.rs:942 client/src/compose.rs:3833
+#: client/src/compose.rs:942 client/src/compose.rs:3877
 msgid "Choose a time in the future"
 msgstr "Elige una hora futura"
 
-#: client/src/compose.rs:1271
+#: client/src/compose.rs:1274
 msgid "On {date}, {sender} wrote:"
 msgstr "El {date}, {sender} escribió:"
 
-#: client/src/compose.rs:1277
+#: client/src/compose.rs:1280
 msgid "{sender} wrote:"
 msgstr "{sender} escribió:"
 
-#: client/src/compose.rs:1614
+#: client/src/compose.rs:1634
 msgid "Penguin Mail could not put the message together."
 msgstr "Penguin Mail no pudo componer el mensaje."
 
-#: client/src/compose.rs:1638
+#: client/src/compose.rs:1658
 msgid "The list did not give one address to write to."
 msgstr "La lista no ha dado ninguna dirección a la que escribir."
 
