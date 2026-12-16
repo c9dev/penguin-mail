@@ -593,24 +593,14 @@ impl Editor {
         self.busy.set(false);
     }
 
-    /// The kind of the line the cursor is on, for the paragraph styles the
-    /// formatting menu marks.
     /// Paints the selection `color`, or takes the color off when `None`;
     /// with no selection it is what typing takes next. `background` picks
     /// the highlight rather than the text's own color. Markdown has no
-    /// color mark, but the writer carries it as inline HTML, so a
-    /// selection is wrapped in the same shape.
+    /// color mark, and inline HTML would go out in the plain-text part, so
+    /// there the bar hides the pickers and this says nothing.
     pub fn paint(&self, color: Option<[u8; 3]>, background: bool) {
         let buffer = &self.buffer;
-        let hex = color.map(|c| format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2]));
         if self.format.get() == ComposeFormat::Markdown {
-            if let Some(hex) = &hex {
-                let rule = match background {
-                    true => format!("background-color:{hex}"),
-                    false => format!("color:{hex}"),
-                };
-                wrap_selection(buffer, &format!("<span style=\"{rule}\">"), "</span>");
-            }
             return;
         }
         self.busy.set(true);
@@ -631,6 +621,8 @@ impl Editor {
         self.busy.set(false);
     }
 
+    /// The kind of the line the cursor is on, for the paragraph styles the
+    /// formatting menu marks.
     pub fn block_here(&self) -> BlockKind {
         let cursor = self.buffer.iter_at_mark(&self.buffer.get_insert());
         richbuffer::kind_at(&self.buffer, cursor.line())
@@ -1806,16 +1798,13 @@ pub(super) mod checks {
             editor.markdown(),
             "plain <span style=\"color:#ff0000\">red</span>"
         );
-        // In a Markdown body the pick wraps the selection in the same
-        // inline HTML the writer emits.
+        // A Markdown body has no color mark, and inline HTML would go out
+        // in its plain-text part, so a pick leaves the source alone.
         let (_view, editor) = opened("plain words");
         editor.switch_format(ComposeFormat::Markdown, &[]);
         select(&editor, 6, 11);
         editor.paint(Some([0xff, 0x00, 0x00]), false);
-        assert_eq!(
-            editor.source(),
-            "plain <span style=\"color:#ff0000\">words</span>"
-        );
+        assert_eq!(editor.source(), "plain words");
     }
 
     /// Each line's alignment in the rich body.
@@ -1824,16 +1813,15 @@ pub(super) mod checks {
     }
 
     fn alignment_follows_the_lines_the_cursor_touches() {
-        let (_view, editor) = opened("one
+        let (_view, editor) = opened(
+            "one
 two
-three");
+three",
+        );
         // The cursor's own line centers with nothing selected.
         cursor_at(&editor, 0);
         editor.align(Align::Center);
-        assert_eq!(
-            aligns(&editor),
-            [Align::Center, Align::Left, Align::Left]
-        );
+        assert_eq!(aligns(&editor), [Align::Center, Align::Left, Align::Left]);
         assert_eq!(editor.align_here(), Align::Center);
         // A selection across the lines aligns them all.
         select(&editor, 0, editor.buffer.end_iter().offset());

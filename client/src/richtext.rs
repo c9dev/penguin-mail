@@ -1229,7 +1229,11 @@ impl HtmlBuilder {
         self.body.blocks.push(Block {
             kind,
             quote: self.depth(),
-            align: self.aligns.last().map(|(_, align, _)| *align).unwrap_or_default(),
+            align: self
+                .aligns
+                .last()
+                .map(|(_, align, _)| *align)
+                .unwrap_or_default(),
             spans,
         });
     }
@@ -1351,7 +1355,8 @@ impl HtmlBuilder {
                 }
                 false => {
                     let (mut color, mut highlight) = style_colors(tag);
-                    if color.is_none() && name == "font"
+                    if color.is_none()
+                        && name == "font"
                         && let Some(value) = attribute(tag, "color")
                     {
                         color = parse_color(&value);
@@ -1377,7 +1382,10 @@ impl HtmlBuilder {
                 }
                 false => {
                     let align = text_align(tag).unwrap_or_else(|| {
-                        self.aligns.last().map(|(_, align, _)| *align).unwrap_or_default()
+                        self.aligns
+                            .last()
+                            .map(|(_, align, _)| *align)
+                            .unwrap_or_default()
                     });
                     let spaced = name == "div"
                         && attribute(tag, "style").is_some_and(|style| style.contains(PARAGRAPH));
@@ -1597,8 +1605,14 @@ mod tests {
         assert!(html.contains("text-align:right"), "{html}");
         assert!(html.contains("text-align:justify"), "{html}");
         // The heading and the item carry it too, each on its own element.
-        assert!(html.contains("<h2 style=\"margin:0 0 0.5em;text-align:center\">"), "{html}");
-        assert!(html.contains("<li style=\"text-align:justify\">item</li>"), "{html}");
+        assert!(
+            html.contains("<h2 style=\"margin:0 0 0.5em;text-align:center\">"),
+            "{html}"
+        );
+        assert!(
+            html.contains("<li style=\"text-align:justify\">item</li>"),
+            "{html}"
+        );
         assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
         // The legacy align attribute mail carries reads the same way.
         assert_eq!(
@@ -1613,7 +1627,11 @@ mod tests {
             BlockKind::Paragraph,
             vec![Span::plain("plain")],
         )]);
-        assert!(!plain.to_html().contains("text-align"), "{}", plain.to_html());
+        assert!(
+            !plain.to_html().contains("text-align"),
+            "{}",
+            plain.to_html()
+        );
         // Markdown has no alignment mark, so the line goes as block HTML
         // and the parse reads it back rather than printing the tag.
         let markdown = doc.to_markdown();
@@ -1678,9 +1696,8 @@ mod tests {
 
     #[test]
     fn alignment_does_not_leak_past_a_tag_that_never_closes() {
-        let read = RichBody::from_html(
-            "<div style=\"text-align:center\">Thanks<hr></div><p>PS</p>",
-        );
+        let read =
+            RichBody::from_html("<div style=\"text-align:center\">Thanks<hr></div><p>PS</p>");
         let ps = read.blocks.last().expect("a last line");
         assert_eq!((ps.text().as_str(), ps.align), ("PS", Align::Left));
         let read = RichBody::from_html("<hr><p>PS</p>");

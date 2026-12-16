@@ -13,7 +13,9 @@ use mailrs_domain::translate::gettext;
 
 use super::web_picture;
 use mailrs_client::compose::OutgoingAttachment;
-use mailrs_client::richtext::{Align, Block, BlockKind, RichBody, Span, Style, parse_color};
+use mailrs_client::richtext::{
+    Align, Block, BlockKind, RichBody, Span, Style, hex_color, parse_color,
+};
 
 /// A picture shown in the text: the anchor it sits in, where the picture
 /// comes from, and the words that describe it, which go out as its alt
@@ -126,6 +128,15 @@ const ALIGNS: [&str; 3] = ["align-center", "align-right", "align-justify"];
 
 /// Adds every tag the rich body needs to `buffer`.
 pub fn install(buffer: &gtk::TextBuffer) {
+    let weak = buffer.downgrade();
+    // shortcut: the handler outlives its composer as a dead weak ref, a few
+    // bytes a window; disconnect on close if composers ever number in the
+    // thousands.
+    adw::StyleManager::default().connect_dark_notify(move |style| {
+        if let Some(buffer) = weak.upgrade() {
+            reshade(&buffer, style.is_dark());
+        }
+    });
     let table = buffer.tag_table();
     let add = |tag: gtk::TextTag| table.add(&tag);
     add(gtk::TextTag::builder().name("bold").weight(700).build());
@@ -210,25 +221,75 @@ pub fn link_tag(buffer: &gtk::TextBuffer, url: &str) -> gtk::TextTag {
 
 /// The tag painting text `color`, made the first time that color is used.
 pub fn color_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
-    let hex = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
-    let name = format!("{COLOR}{hex}");
+    let name = format!("{COLOR}{}", hex_color(color));
     if let Some(tag) = buffer.tag_table().lookup(&name) {
         return tag;
     }
-    let tag = gtk::TextTag::builder().name(&name).foreground(&hex).build();
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .foreground(shown(color, adw::StyleManager::default().is_dark()))
+        .build();
     buffer.tag_table().add(&tag);
     tag
 }
 
+/// How the composer draws `color`: as chosen, except that a dark color on
+/// the dark theme is lightened until it reads. The mail keeps the color
+/// as chosen, so only what the writer sees changes.
+fn shown(color: [u8; 3], dark: bool) -> String {
+    // The dark theme's text background is about #242424; 0.25 is the
+    // luminance that gives 4.5:1 against it.
+    const READABLE: f64 = 0.25;
+    let luminance = |c: [f64; 3]| {
+        let [r, g, b] = c.map(|v| {
+            let v = v / 255.0;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        });
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    let base = color.map(f64::from);
+    let mut shown = base;
+    let mut towards_white = 0.0;
+    while dark && luminance(shown) < READABLE && towards_white < 1.0 {
+        towards_white += 0.05;
+        shown = base.map(|v| v + (255.0 - v) * towards_white);
+    }
+    hex_color(shown.map(|v| v.round() as u8))
+}
+
+/// Gives every color tag the foreground that reads on the theme now in
+/// force, for when the writer switches between light and dark.
+fn reshade(buffer: &gtk::TextBuffer, dark: bool) {
+    buffer.tag_table().foreach(|tag| {
+        if let Some(color) = tag
+            .name()
+            .and_then(|name| name.strip_prefix(COLOR).and_then(parse_color))
+        {
+            tag.set_foreground(Some(&shown(color, dark)));
+        }
+    });
+}
+
 /// The tag highlighting text on `color`, made the first time it is used.
 pub fn highlight_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
-    let hex = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
+    let hex = hex_color(color);
     let name = format!("{HIGHLIGHT}{hex}");
     if let Some(tag) = buffer.tag_table().lookup(&name) {
         return tag;
     }
-    let tag = gtk::TextTag::builder().name(&name).background(&hex).build();
+    // Dark words keep the pastel readable on either theme. The tag sits at
+    // the lowest priority, so a text color the writer chose still wins.
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .background(&hex)
+        .foreground("#1a1a1a")
+        .build();
     buffer.tag_table().add(&tag);
+    tag.set_priority(0);
     tag
 }
 
@@ -1504,8 +1565,10 @@ mod tests {
         // it opens: the break inherits the tag the old newline carries.
         let mut at = buffer.iter_at_line(1).unwrap();
         at.backward_char();
-        buffer.insert(&mut at, "
-");
+        buffer.insert(
+            &mut at, "
+",
+        );
         assert_eq!(align_at(&buffer, 1), Align::Center);
         // Typing on the new line keeps the alignment, and another line
         // kind reads beside it.

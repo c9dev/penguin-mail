@@ -43,7 +43,7 @@ use mailrs_client::compose::{
 use mailrs_client::core::Core;
 use mailrs_client::format::{future_date, human_size, send_later_presets};
 use mailrs_client::protection::{self, Held, Standard};
-use mailrs_client::richtext::{Align, BlockKind, RichBody};
+use mailrs_client::richtext::{Align, BlockKind, RichBody, hex_color};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 use mailrs_client::templates::{self, Filling};
@@ -332,6 +332,8 @@ pub struct Composer {
     /// bar shows how the line under the cursor sits.
     align: RefCell<Option<gio::SimpleAction>>,
     align_button: RefCell<Option<gtk::MenuButton>>,
+    /// The color and highlight pickers, which Markdown has no marks for.
+    color_pickers: RefCell<Vec<gtk::MenuButton>>,
     identities: Vec<Identity>,
     /// Which identity the From row is on, so a change knows what to undo.
     showing: Cell<usize>,
@@ -850,6 +852,7 @@ impl Composer {
             block: RefCell::new(None),
             align: RefCell::new(None),
             align_button: RefCell::new(None),
+            color_pickers: RefCell::new(Vec::new()),
             identities,
             showing: Cell::new(selected),
             signature: RefCell::new(signature),
@@ -1112,9 +1115,10 @@ impl Composer {
         );
         let weak = Rc::downgrade(self);
         align.connect_activate(move |_, wanted| {
-            let (Some(c), Some(wanted)) =
-                (weak.upgrade(), wanted.and_then(|a| a.str().map(String::from)))
-            else {
+            let (Some(c), Some(wanted)) = (
+                weak.upgrade(),
+                wanted.and_then(|a| a.str().map(String::from)),
+            ) else {
                 return;
             };
             c.align(align_of(&wanted));
@@ -2645,7 +2649,8 @@ impl Composer {
         ] {
             let picker = color_picker(self, &tip, markup, background);
             styles.append(&picker);
-            members.borrow_mut().push(picker.upcast());
+            members.borrow_mut().push(picker.clone().upcast());
+            self.color_pickers.borrow_mut().push(picker);
         }
 
         let blocks = group();
@@ -3060,6 +3065,15 @@ impl Composer {
     /// Keeps the formatting bar, and the paragraph styles in its menu,
     /// showing what the cursor sits in.
     fn refresh_toggles(&self) {
+        // Markdown has no marks for color or alignment, so there the bar
+        // leaves those buttons out.
+        let rich = self.editor.format() != ComposeFormat::Markdown;
+        for picker in self.color_pickers.borrow().iter() {
+            picker.set_visible(rich);
+        }
+        if let Some(button) = self.align_button.borrow().as_ref() {
+            button.set_visible(rich);
+        }
         if let Some(block) = self.block.borrow().as_ref() {
             let here = block_name(self.editor.block_here()).to_variant();
             if block.state().as_ref() != Some(&here) {
@@ -3504,8 +3518,9 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
 }
 
 /// The colors a palette offers, with the names a person reads them by.
-/// Text colors are strong enough to read on white; highlights are
-/// pastels, so the words on them stay readable.
+/// Text colors are dark enough to read on white, yellow and orange as a
+/// gold and a burnt orange; highlights are pastels, so the words on them
+/// stay readable.
 fn palette(background: bool) -> [([u8; 3], String); 8] {
     if background {
         return [
@@ -3523,8 +3538,8 @@ fn palette(background: bool) -> [([u8; 3], String); 8] {
         ([0x00, 0x00, 0x00], gettext("Black")),
         ([0x80, 0x80, 0x80], gettext("Gray")),
         ([0xff, 0x00, 0x00], gettext("Red")),
-        ([0xff, 0xa5, 0x00], gettext("Orange")),
-        ([0xff, 0xff, 0x00], gettext("Yellow")),
+        ([0xb8, 0x50, 0x00], gettext("Orange")),
+        ([0x8a, 0x6d, 0x00], gettext("Yellow")),
         ([0x00, 0x80, 0x00], gettext("Green")),
         ([0x00, 0x00, 0xff], gettext("Blue")),
         ([0x80, 0x00, 0x80], gettext("Purple")),
@@ -3542,13 +3557,12 @@ fn swatch_styles() {
     if !first {
         return;
     }
-    let mut css = String::from(
-        ".penguin-swatch { min-width: 24px; min-height: 24px; padding: 0; }",
-    );
+    let mut css =
+        String::from(".penguin-swatch { min-width: 24px; min-height: 24px; padding: 0; }");
     for (color, _) in palette(false).into_iter().chain(palette(true)) {
         css.push_str(&format!(
-            ".swatch-{:02x}{:02x}{:02x} {{ background-color: #{:02x}{:02x}{:02x}; }}",
-            color[0], color[1], color[2], color[0], color[1], color[2]
+            ".swatch-{0} {{ background-color: #{0}; }}",
+            &hex_color(color)[1..]
         ));
     }
     let provider = gtk::CssProvider::new();
@@ -3601,7 +3615,7 @@ fn color_picker(
             .css_classes([
                 "flat",
                 "penguin-swatch",
-                &format!("swatch-{:02x}{:02x}{:02x}", color[0], color[1], color[2]),
+                &format!("swatch-{}", &hex_color(color)[1..]),
             ])
             .build();
         name(&swatch, &color_name);
@@ -3613,13 +3627,7 @@ fn color_picker(
                 c.paint(Some(color), background);
             }
         });
-        grid.attach(
-            &swatch,
-            (index % 4) as i32,
-            (index / 4) as i32,
-            1,
-            1,
-        );
+        grid.attach(&swatch, (index % 4) as i32, (index / 4) as i32, 1, 1);
     }
     content.append(&grid);
     content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
