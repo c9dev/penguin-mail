@@ -595,6 +595,42 @@ impl Editor {
 
     /// The kind of the line the cursor is on, for the paragraph styles the
     /// formatting menu marks.
+    /// Paints the selection `color`, or takes the color off when `None`;
+    /// with no selection it is what typing takes next. `background` picks
+    /// the highlight rather than the text's own color. Markdown has no
+    /// color mark, but the writer carries it as inline HTML, so a
+    /// selection is wrapped in the same shape.
+    pub fn paint(&self, color: Option<[u8; 3]>, background: bool) {
+        let buffer = &self.buffer;
+        let hex = color.map(|c| format!("#{:02x}{:02x}{:02x}", c[0], c[1], c[2]));
+        if self.format.get() == ComposeFormat::Markdown {
+            if let Some(hex) = &hex {
+                let rule = match background {
+                    true => format!("background-color:{hex}"),
+                    false => format!("color:{hex}"),
+                };
+                wrap_selection(buffer, &format!("<span style=\"{rule}\">"), "</span>");
+            }
+            return;
+        }
+        self.busy.set(true);
+        if let Some((start, end)) = buffer.selection_bounds() {
+            match background {
+                true => richbuffer::paint_highlight(buffer, &start, &end, color),
+                false => richbuffer::paint_color(buffer, &start, &end, color),
+            }
+        } else {
+            let cursor = buffer.iter_at_mark(&buffer.get_insert());
+            let (mut style, link) = self.next_style(&cursor);
+            match background {
+                true => style.highlight = color,
+                false => style.color = color,
+            }
+            *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
+        }
+        self.busy.set(false);
+    }
+
     pub fn block_here(&self) -> BlockKind {
         let cursor = self.buffer.iter_at_mark(&self.buffer.get_insert());
         richbuffer::kind_at(&self.buffer, cursor.line())
@@ -1526,6 +1562,8 @@ impl Editor {
             if let Some(url) = &link {
                 buffer.apply_tag(&richbuffer::link_tag(buffer, url), &from, &to);
             }
+            richbuffer::paint_color(buffer, &from, &to, style.color);
+            richbuffer::paint_highlight(buffer, &from, &to, style.highlight);
             // The line keeps its kind, so typing at its end stays in it.
             // Text at the start of a line has no tags yet, so the line's own
             // first character, now behind it, says what the line is.
@@ -1727,6 +1765,57 @@ pub(super) mod checks {
         redo_gives_an_unfolded_quote_its_depths_back();
         the_quote_button_goes_one_level_at_a_time();
         alignment_follows_the_lines_the_cursor_touches();
+        paint_colors_the_selection_and_what_is_typed();
+    }
+
+    fn paint_colors_the_selection_and_what_is_typed() {
+        let (_view, editor) = opened("plain words");
+        select(&editor, 6, 11);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000\">words</span>"
+        );
+        editor.paint(Some([0x00, 0xff, 0x00]), true);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000;background-color:#00ff00\">words</span>"
+        );
+        // One color replaces another rather than mixing with it, and
+        // painting nothing takes it off.
+        editor.paint(Some([0x00, 0x00, 0xff]), false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#0000ff;background-color:#00ff00\">words</span>"
+        );
+        editor.paint(None, false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"background-color:#00ff00\">words</span>"
+        );
+        editor.paint(None, true);
+        assert_eq!(editor.markdown(), "plain words");
+        // With no selection the color is what typing takes.
+        let (_view, editor) = opened("plain");
+        cursor_at(&editor, 5);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        editor.buffer.insert_at_cursor(" red");
+        // The writer keeps the boundary space outside the span, the way
+        // it does for every inline mark, since one inside would not parse.
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000\">red</span>"
+        );
+        // In a Markdown body the pick wraps the selection in the same
+        // inline HTML the writer emits.
+        let (_view, editor) = opened("plain words");
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        select(&editor, 6, 11);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        assert_eq!(
+            editor.source(),
+            "plain <span style=\"color:#ff0000\">words</span>"
+        );
     }
 
     /// Each line's alignment in the rich body.

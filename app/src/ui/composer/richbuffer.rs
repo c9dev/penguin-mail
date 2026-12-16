@@ -13,7 +13,7 @@ use mailrs_domain::translate::gettext;
 
 use super::web_picture;
 use mailrs_client::compose::OutgoingAttachment;
-use mailrs_client::richtext::{Align, Block, BlockKind, RichBody, Span, Style};
+use mailrs_client::richtext::{Align, Block, BlockKind, RichBody, Span, Style, parse_color};
 
 /// A picture shown in the text: the anchor it sits in, where the picture
 /// comes from, and the words that describe it, which go out as its alt
@@ -52,6 +52,8 @@ pub fn describe(picture: &gtk::Picture, alt: &str) {
 pub const MARKER: &str = "marker";
 /// Link tags carry their target in the name, one tag per address.
 const LINK: &str = "link:";
+const COLOR: &str = "color:";
+const HIGHLIGHT: &str = "highlight:";
 /// The style tags, in the order the formatting bar shows them.
 pub const STYLES: [&str; 5] = ["bold", "italic", "strike", "underline", "code"];
 /// The line kinds, as tag names.
@@ -206,6 +208,78 @@ pub fn link_tag(buffer: &gtk::TextBuffer, url: &str) -> gtk::TextTag {
     tag
 }
 
+/// The tag painting text `color`, made the first time that color is used.
+pub fn color_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
+    let hex = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
+    let name = format!("{COLOR}{hex}");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder().name(&name).foreground(&hex).build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// The tag highlighting text on `color`, made the first time it is used.
+pub fn highlight_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
+    let hex = format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2]);
+    let name = format!("{HIGHLIGHT}{hex}");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder().name(&name).background(&hex).build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// Sets the color tags named by `prefix` on the range to exactly `color`:
+/// the others come off, since one color replaces another rather than
+/// mixing with it.
+fn paint(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    prefix: &str,
+    color: Option<[u8; 3]>,
+) {
+    let mut stale = Vec::new();
+    buffer.tag_table().foreach(|tag| {
+        if tag.name().is_some_and(|name| name.starts_with(prefix)) {
+            stale.push(tag.clone());
+        }
+    });
+    for tag in stale {
+        buffer.remove_tag(&tag, from, to);
+    }
+    if let Some(color) = color {
+        let tag = match prefix {
+            COLOR => color_tag(buffer, color),
+            _ => highlight_tag(buffer, color),
+        };
+        buffer.apply_tag(&tag, from, to);
+    }
+}
+
+/// Paints the range `color`, or takes its text color off when `None`.
+pub fn paint_color(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    color: Option<[u8; 3]>,
+) {
+    paint(buffer, from, to, COLOR, color);
+}
+
+/// Highlights the range on `color`, or takes its highlight off when `None`.
+pub fn paint_highlight(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    color: Option<[u8; 3]>,
+) {
+    paint(buffer, from, to, HIGHLIGHT, color);
+}
+
 /// Whether `tag` belongs to the rich body: a style, a link, a line kind or
 /// a list marker. The spelling checker's tags do not.
 fn is_body_tag(tag: &gtk::TextTag) -> bool {
@@ -216,6 +290,8 @@ fn is_body_tag(tag: &gtk::TextTag) -> bool {
             || quote_depth(&name).is_some()
             || name == MARKER
             || name.starts_with(LINK)
+            || name.starts_with(COLOR)
+            || name.starts_with(HIGHLIGHT)
     })
 }
 
@@ -266,6 +342,10 @@ pub fn style_at(iter: &gtk::TextIter) -> (Style, Option<String>) {
             other => {
                 if let Some(url) = other.strip_prefix(LINK) {
                     link = Some(url.to_string());
+                } else if let Some(hex) = other.strip_prefix(COLOR) {
+                    style.color = parse_color(hex);
+                } else if let Some(hex) = other.strip_prefix(HIGHLIGHT) {
+                    style.highlight = parse_color(hex);
                 }
             }
         }
@@ -691,12 +771,25 @@ pub fn write(
                     names.push(name);
                 }
             }
-            let link = span
+            let mut owned: Vec<String> = Vec::new();
+            if let Some(name) = span
                 .link
                 .as_ref()
                 .and_then(|url| link_tag(buffer, url).name())
-                .map(|name| name.to_string());
-            if let Some(name) = &link {
+            {
+                owned.push(name.to_string());
+            }
+            if let Some(color) = span.style.color
+                && let Some(name) = color_tag(buffer, color).name()
+            {
+                owned.push(name.to_string());
+            }
+            if let Some(highlight) = span.style.highlight
+                && let Some(name) = highlight_tag(buffer, highlight).name()
+            {
+                owned.push(name.to_string());
+            }
+            for name in &owned {
                 names.push(name);
             }
             buffer.insert_with_tags_by_name(&mut at, &span.text, &names);
@@ -875,12 +968,27 @@ pub fn insert_spans(
                 names.push(name);
             }
         }
-        let link = span
+        // Dynamic tags (the link, the colors) own their names here so the
+        // references in `names` stay valid through the insertion.
+        let mut owned: Vec<String> = Vec::new();
+        if let Some(name) = span
             .link
             .as_ref()
             .and_then(|url| link_tag(buffer, url).name())
-            .map(|name| name.to_string());
-        if let Some(name) = &link {
+        {
+            owned.push(name.to_string());
+        }
+        if let Some(color) = span.style.color
+            && let Some(name) = color_tag(buffer, color).name()
+        {
+            owned.push(name.to_string());
+        }
+        if let Some(highlight) = span.style.highlight
+            && let Some(name) = highlight_tag(buffer, highlight).name()
+        {
+            owned.push(name.to_string());
+        }
+        for name in &owned {
             names.push(name);
         }
         buffer.insert_with_tags_by_name(at, &span.text, &names);
@@ -1346,7 +1454,7 @@ mod tests {
 
     fn body() -> RichBody {
         RichBody::from_markdown(
-            "Hi **Ann**, see [the menu](https://e.com).\nFriday <u>works</u>.\n\n- soup\n- salad\n\n1. first\n2. second\n\n> quoted\n\n# Title",
+            "Hi **Ann**, see [the menu](https://e.com).\nFriday <u>works</u>, <span style=\"color:#ff0000;background-color:#ffff00\">hot</span> it is.\n\n- soup\n- salad\n\n1. first\n2. second\n\n> quoted\n\n# Title",
         )
     }
 
@@ -1602,5 +1710,17 @@ mod tests {
             (Style::default(), None)
         );
         assert_eq!(style_before(&buffer.start_iter()), (Style::default(), None));
+        // A colored word passes its colors on the same way.
+        write(
+            &view,
+            &RichBody::from_markdown(
+                "<span style=\"color:#ff0000;background-color:#00ff00\">hot</span>",
+            ),
+            &[],
+            &mut anchors,
+        );
+        let (style, _) = style_before(&buffer.end_iter());
+        assert_eq!(style.color, Some([0xff, 0x00, 0x00]));
+        assert_eq!(style.highlight, Some([0x00, 0xff, 0x00]));
     }
 }

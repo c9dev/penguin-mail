@@ -58,6 +58,10 @@ pub struct Style {
     pub strike: bool,
     pub underline: bool,
     pub code: bool,
+    /// The text's color as red, green and blue, when one is set.
+    pub color: Option<[u8; 3]>,
+    /// The color the text sits highlighted on, when one is set.
+    pub highlight: Option<[u8; 3]>,
 }
 
 /// A run of text that shares one style, one link, or one image.
@@ -399,6 +403,19 @@ pub(crate) fn span_to_markdown(span: &Span) -> String {
     if span.style.underline {
         text = format!("<u>{text}</u>");
     }
+    if span.style.color.is_some() || span.style.highlight.is_some() {
+        let mut css = String::new();
+        if let Some(color) = span.style.color {
+            css.push_str(&format!("color:{}", hex_color(color)));
+        }
+        if let Some(highlight) = span.style.highlight {
+            if !css.is_empty() {
+                css.push(';');
+            }
+            css.push_str(&format!("background-color:{}", hex_color(highlight)));
+        }
+        text = format!("<span style=\"{css}\">{text}</span>");
+    }
     if let Some(url) = &span.link {
         text = format!("[{text}]({url})");
     }
@@ -431,6 +448,19 @@ fn spans_to_html(spans: &[Span]) -> String {
         }
         if span.style.underline {
             text = format!("<u>{text}</u>");
+        }
+        if span.style.color.is_some() || span.style.highlight.is_some() {
+            let mut css = String::new();
+            if let Some(color) = span.style.color {
+                css.push_str(&format!("color:{}", hex_color(color)));
+            }
+            if let Some(highlight) = span.style.highlight {
+                if !css.is_empty() {
+                    css.push(';');
+                }
+                css.push_str(&format!("background-color:{}", hex_color(highlight)));
+            }
+            text = format!("<span style=\"{css}\">{text}</span>");
         }
         if let Some(url) = &span.link {
             text = format!("<a href=\"{}\">{text}</a>", escape(url));
@@ -622,6 +652,9 @@ struct Builder {
     spans: Vec<Span>,
     style: Style,
     link: Option<String>,
+    /// The color and highlight each open inline `<span>` set aside,
+    /// outermost first, so a close gives the outer one back.
+    colors: Vec<Colors>,
     /// The list kinds we are inside, innermost last.
     lists: Vec<BlockKind>,
     /// How many blockquotes we are inside. Wide because a sender controls
@@ -815,6 +848,21 @@ impl Builder {
                     self.style.underline = true;
                 } else if tag.eq_ignore_ascii_case("</u>") {
                     self.style.underline = false;
+                } else if tag.eq_ignore_ascii_case("</span>") {
+                    if let Some((color, highlight)) = self.colors.pop() {
+                        self.style.color = color;
+                        self.style.highlight = highlight;
+                    }
+                } else if let Some(inner) = tag
+                    .strip_prefix("<span style=\"")
+                    .and_then(|rest| rest.strip_suffix("\">"))
+                {
+                    // Markdown has no color mark either; the writer uses
+                    // inline HTML for it, read back rather than printed.
+                    self.colors.push((self.style.color, self.style.highlight));
+                    let (color, highlight) = css_colors(inner);
+                    self.style.color = color.or(self.style.color);
+                    self.style.highlight = highlight.or(self.style.highlight);
                 } else if let Some(blocks) = aligned_html(tag) {
                     self.line();
                     self.open = false;
@@ -879,6 +927,96 @@ fn container(name: &str) -> Option<BlockKind> {
 
 /// The alignment a block tag asks for, from `text-align` in its inline
 /// style or from the legacy `align` attribute mail still carries.
+/// A text color and a highlight, either of which may be unset.
+type Colors = (Option<[u8; 3]>, Option<[u8; 3]>);
+
+/// The colors an open inline element sets, keyed by its tag's name so a
+/// close pops its own open even when the markup nests badly.
+type ColorFrame = (String, Colors);
+
+/// A CSS color as red, green and blue: a hex `#rgb` or `#rrggbb`, an
+/// `rgb()` or `rgba()`, or one of the sixteen names HTML has always
+/// known. Anything else reads as no color, since a sender's sheet can
+/// hold any nonsense.
+pub fn parse_color(value: &str) -> Option<[u8; 3]> {
+    let value = value.trim().to_ascii_lowercase();
+    if let Some(hex) = value.strip_prefix('#') {
+        let byte = |pair: &str| u8::from_str_radix(pair, 16).ok();
+        return match hex.len() {
+            3 => Some([
+                byte(&hex[0..1].repeat(2))?,
+                byte(&hex[1..2].repeat(2))?,
+                byte(&hex[2..3].repeat(2))?,
+            ]),
+            6 => Some([byte(&hex[0..2])?, byte(&hex[2..4])?, byte(&hex[4..6])?]),
+            _ => None,
+        };
+    }
+    if let Some(inner) = value
+        .strip_prefix("rgb(")
+        .or_else(|| value.strip_prefix("rgba("))
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
+        let mut parts = inner.split(',').map(|part| part.trim().parse::<u8>().ok());
+        return Some([parts.next()??, parts.next()??, parts.next()??]);
+    }
+    Some(match value.as_str() {
+        "black" => [0x00, 0x00, 0x00],
+        "silver" => [0xc0, 0xc0, 0xc0],
+        "gray" | "grey" => [0x80, 0x80, 0x80],
+        "white" => [0xff, 0xff, 0xff],
+        "maroon" => [0x80, 0x00, 0x00],
+        "red" => [0xff, 0x00, 0x00],
+        "purple" => [0x80, 0x00, 0x80],
+        "fuchsia" | "magenta" => [0xff, 0x00, 0xff],
+        "green" => [0x00, 0x80, 0x00],
+        "lime" => [0x00, 0xff, 0x00],
+        "olive" => [0x80, 0x80, 0x00],
+        "yellow" => [0xff, 0xff, 0x00],
+        "navy" => [0x00, 0x00, 0x80],
+        "blue" => [0x00, 0x00, 0xff],
+        "teal" => [0x00, 0x80, 0x80],
+        "aqua" | "cyan" => [0x00, 0xff, 0xff],
+        "orange" => [0xff, 0xa5, 0x00],
+        _ => return None,
+    })
+}
+
+/// `color` the way the HTML and the tags spell it, `#rrggbb`.
+fn hex_color(color: [u8; 3]) -> String {
+    format!("#{:02x}{:02x}{:02x}", color[0], color[1], color[2])
+}
+
+/// The colors CSS rules give the text and its highlight, when they
+/// name them: `color`, `background-color`, or a color in `background`.
+fn css_colors(style: &str) -> (Option<[u8; 3]>, Option<[u8; 3]>) {
+    let mut colors = (None, None);
+    for rule in style.split(';') {
+        let mut parts = rule.splitn(2, ':');
+        let (Some(prop), Some(value)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        let prop = prop.trim().to_ascii_lowercase();
+        if prop == "color" && colors.0.is_none() {
+            colors.0 = parse_color(value);
+        } else if prop == "background-color" && colors.1.is_none() {
+            colors.1 = parse_color(value);
+        } else if prop == "background" && colors.1.is_none() {
+            colors.1 = value.split_whitespace().find_map(parse_color);
+        }
+    }
+    colors
+}
+
+/// The colors a `style` attribute gives the text and its highlight, when
+/// it names them.
+fn style_colors(tag: &HtmlTag<'_>) -> (Option<[u8; 3]>, Option<[u8; 3]>) {
+    match attribute(tag, "style") {
+        Some(style) => css_colors(&style),
+        None => (None, None),
+    }
+}
+
 fn text_align(tag: &HtmlTag<'_>) -> Option<Align> {
     if let Some(style) = attribute(tag, "style") {
         for rule in style.split(';') {
@@ -984,6 +1122,10 @@ struct HtmlBuilder {
     /// The alignment each open block element sets, innermost last. One
     /// entry per open block, since the CSS inherits down the nesting.
     aligns: Vec<Align>,
+    /// The color and highlight each open inline element sets, innermost
+    /// last, keyed by its tag's name so a close pops its own open even
+    /// when the markup nests badly.
+    colors: Vec<ColorFrame>,
     /// A tag whose content the reader never sees, such as `<style>`.
     hidden: Option<String>,
 }
@@ -1007,6 +1149,12 @@ impl HtmlBuilder {
             strike: self.strike > 0,
             underline: self.underline > 0,
             code: self.code > 0 && self.pre == 0,
+            color: self.colors.iter().rev().find_map(|(_, (color, _))| *color),
+            highlight: self
+                .colors
+                .iter()
+                .rev()
+                .find_map(|(_, (_, highlight))| *highlight),
         }
     }
 
@@ -1154,10 +1302,30 @@ impl HtmlBuilder {
             },
             _ => {}
         }
-        if !breaks_line(name) {
+        if breaks_line(name) {
+            self.line();
+        } else {
+            match closing {
+                true => {
+                    if let Some(at) = self.colors.iter().rposition(|(open, _)| open == name) {
+                        self.colors.remove(at);
+                    }
+                }
+                false => {
+                    let (mut color, mut highlight) = style_colors(tag);
+                    if color.is_none() && name == "font"
+                        && let Some(value) = attribute(tag, "color")
+                    {
+                        color = parse_color(&value);
+                    }
+                    if highlight.is_none() && name == "mark" {
+                        highlight = Some([0xff, 0xff, 0x00]);
+                    }
+                    self.colors.push((name.to_string(), (color, highlight)));
+                }
+            }
             return;
         }
-        self.line();
         match closing {
             true => {
                 self.aligns.pop();
@@ -1320,6 +1488,42 @@ mod tests {
         let markdown = doc.to_markdown();
         assert!(markdown.contains("<u>this</u>"), "{markdown}");
         assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+    }
+
+    #[test]
+    fn colors_round_trip_through_html_and_markdown() {
+        let red = [0xff, 0x00, 0x00];
+        let yellow = [0xff, 0xff, 0x00];
+        let colored = |text: &str| Span {
+            style: Style {
+                color: Some(red),
+                highlight: Some(yellow),
+                ..Style::default()
+            },
+            ..Span::plain(text)
+        };
+        let doc = body(vec![Block::new(
+            BlockKind::Paragraph,
+            vec![Span::plain("see "), colored("this")],
+        )]);
+        let html = doc.to_html();
+        assert!(
+            html.contains("color:#ff0000") && html.contains("background-color:#ffff00"),
+            "{html}"
+        );
+        assert_eq!(RichBody::from_html(&html), doc, "our own HTML reads back");
+        // Markdown carries it as inline HTML, which the parse reads back.
+        let markdown = doc.to_markdown();
+        assert!(markdown.contains("<span style="), "{markdown}");
+        assert_eq!(RichBody::from_markdown(&markdown), doc, "{markdown}");
+        // Mail from other composers spells colors their own ways.
+        for incoming in [
+            "<p>see <span style=\"color: rgb(255, 0, 0); background-color: yellow\">this</span></p>",
+            "<p>see <font color=\"#ff0000\"><span style=\"background-color:#ffff00\">this</span></font></p>",
+            "<p>see <span style=\"color:red\"><mark>this</mark></span></p>",
+        ] {
+            assert_eq!(RichBody::from_html(incoming), doc, "{incoming}");
+        }
     }
 
     #[test]

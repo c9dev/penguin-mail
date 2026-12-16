@@ -2639,6 +2639,18 @@ impl Composer {
             members.borrow_mut().push(button.clone().upcast());
             self.toggles.borrow_mut().push((button, tag));
         }
+        for (markup, tip, background) in [
+            ("<b>A</b>", gettext("Text Color"), false),
+            (
+                "<span background=\"#f6d32d\"><b>A</b></span>",
+                gettext("Highlight Color"),
+                true,
+            ),
+        ] {
+            let picker = color_picker(self, &tip, markup, background);
+            styles.append(&picker);
+            members.borrow_mut().push(picker.upcast());
+        }
 
         let blocks = group();
         let button = |bar: &gtk::Box, icon: &str, tip: String| {
@@ -2783,6 +2795,12 @@ impl Composer {
         self.editor.toggle(tag);
         self.body.grab_focus();
         self.refresh_toggles();
+    }
+
+    /// Paints the selection or the next typing `color`, or clears it.
+    fn paint(self: &Rc<Self>, color: Option<[u8; 3]>, background: bool) {
+        self.editor.paint(color, background);
+        self.body.grab_focus();
     }
 
     /// Makes the lines the cursor touches a list, or plain again.
@@ -3487,6 +3505,128 @@ async fn built_off_thread(draft: &Draft) -> Result<Built, String> {
     off_thread(move || build(&draft, now_secs(), &new_message_id(&draft.from.email)))
         .await
         .and_then(|built| built)
+}
+
+/// The colors the palette offers, with the names a person reads them
+/// by. Text and highlight share it.
+fn palette() -> [([u8; 3], String); 8] {
+    [
+        ([0x00, 0x00, 0x00], gettext("Black")),
+        ([0x80, 0x80, 0x80], gettext("Gray")),
+        ([0xff, 0x00, 0x00], gettext("Red")),
+        ([0xff, 0xa5, 0x00], gettext("Orange")),
+        ([0xff, 0xff, 0x00], gettext("Yellow")),
+        ([0x00, 0x80, 0x00], gettext("Green")),
+        ([0x00, 0x00, 0xff], gettext("Blue")),
+        ([0x80, 0x00, 0x80], gettext("Purple")),
+    ]
+}
+
+/// The stylesheet the swatches draw with, loaded once. A provider per
+/// swatch would stay on the display for the rest of the run.
+fn swatch_styles() {
+    use std::cell::Cell;
+    thread_local! {
+        static LOADED: Cell<bool> = const { Cell::new(false) };
+    }
+    let first = LOADED.with(|loaded| !loaded.replace(true));
+    if !first {
+        return;
+    }
+    let mut css = String::from(
+        ".penguin-swatch { min-width: 24px; min-height: 24px; padding: 0; }",
+    );
+    for (color, _) in palette() {
+        css.push_str(&format!(
+            ".swatch-{:02x}{:02x}{:02x} {{ background: #{:02x}{:02x}{:02x}; }}",
+            color[0], color[1], color[2], color[0], color[1], color[2]
+        ));
+    }
+    let provider = gtk::CssProvider::new();
+    provider.load_from_string(&css);
+    if let Some(display) = gtk::gdk::Display::default() {
+        gtk::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+}
+
+/// A menu button opening a small palette: picking a color paints the
+/// selection or the next typing, and the first row takes the color off.
+fn color_picker(
+    composer: &Rc<Composer>,
+    tip: &str,
+    markup: &str,
+    background: bool,
+) -> gtk::MenuButton {
+    swatch_styles();
+    let button = gtk::MenuButton::builder()
+        .tooltip_text(tip)
+        .css_classes(["flat"])
+        .build();
+    button.set_child(Some(&{
+        let label = gtk::Label::new(None);
+        label.set_markup(markup);
+        label
+    }));
+    name(&button, tip);
+    let popover = gtk::Popover::new();
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    content.set_margin_top(6);
+    content.set_margin_bottom(6);
+    content.set_margin_start(6);
+    content.set_margin_end(6);
+    let grid = gtk::Grid::builder()
+        .row_spacing(4)
+        .column_spacing(4)
+        .build();
+    for (index, (color, color_name)) in palette().into_iter().enumerate() {
+        let swatch = gtk::Button::builder()
+            .tooltip_text(&color_name)
+            .css_classes([
+                "flat",
+                "penguin-swatch",
+                &format!("swatch-{:02x}{:02x}{:02x}", color[0], color[1], color[2]),
+            ])
+            .build();
+        name(&swatch, &color_name);
+        let weak = Rc::downgrade(composer);
+        let pop = popover.clone();
+        swatch.connect_clicked(move |_| {
+            pop.popdown();
+            if let Some(c) = weak.upgrade() {
+                c.paint(Some(color), background);
+            }
+        });
+        grid.attach(
+            &swatch,
+            (index % 4) as i32,
+            (index / 4) as i32,
+            1,
+            1,
+        );
+    }
+    content.append(&grid);
+    content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+    let clear = gtk::Button::builder()
+        .label(gettext("No Color"))
+        .css_classes(["flat"])
+        .build();
+    name(&clear, &gettext("No Color"));
+    let weak = Rc::downgrade(composer);
+    let pop = popover.clone();
+    clear.connect_clicked(move |_| {
+        pop.popdown();
+        if let Some(c) = weak.upgrade() {
+            c.paint(None, background);
+        }
+    });
+    content.append(&clear);
+    popover.set_child(Some(&content));
+    button.set_popover(Some(&popover));
+    button
 }
 
 /// The formatting menu's name for a paragraph style, the target of
