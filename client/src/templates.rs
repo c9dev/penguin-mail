@@ -59,6 +59,7 @@ pub fn fill(body: &RichBody, filling: &Filling) -> RichBody {
         .map(|block| Block {
             kind: block.kind,
             quote: block.quote,
+            align: block.align,
             spans: block
                 .spans
                 .iter()

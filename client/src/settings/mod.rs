@@ -181,6 +181,9 @@ pub struct Settings {
     pub read_receipts: ReadReceipts,
     /// Open the composer with Sign on. It does nothing without a gpg.
     pub sign_by_default: bool,
+    /// Put a `-- ` line above the signature. Off, the signature follows
+    /// the words with a blank line between.
+    pub signature_separator: bool,
     /// Turn Encrypt on as soon as gpg holds a key for every recipient.
     pub encrypt_when_possible: bool,
     /// Ask GitHub once a day whether a newer release is out.
@@ -704,6 +707,7 @@ impl Default for Settings {
             autosave_drafts: true,
             read_receipts: ReadReceipts::Ask,
             sign_by_default: false,
+            signature_separator: true,
             encrypt_when_possible: false,
             contacts: false,
             contact_accounts: Vec::new(),

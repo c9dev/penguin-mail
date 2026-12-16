@@ -72,7 +72,10 @@ impl Composer {
             Ok(config) => config,
             Err(error) => return self.toast(&error),
         };
-        let held = match self.editor.hold_writing(&self.signature.borrow()) {
+        let held = match self.editor.hold_writing(
+            &self.signature.borrow(),
+            self.base.borrow().signature_separator,
+        ) {
             Ok(held) => Rc::new(held),
             Err(error) => return self.toast(&error),
         };

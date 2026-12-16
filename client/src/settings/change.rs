@@ -98,6 +98,8 @@ pub enum Change {
     ReadReceipts(ReadReceipts),
     /// Open the composer with Sign on.
     SignByDefault(bool),
+    /// Put a `-- ` line above the signature, or leave it out.
+    SignatureSeparator(bool),
     /// Turn Encrypt on whenever gpg holds a key for every recipient.
     EncryptWhenPossible(bool),
     /// Read one account's Google contacts, or stop and forget them.
@@ -412,6 +414,7 @@ impl Change {
             Change::AutosaveDrafts(on) => settings.autosave_drafts = on,
             Change::ReadReceipts(when) => settings.read_receipts = when,
             Change::SignByDefault(on) => settings.sign_by_default = on,
+            Change::SignatureSeparator(on) => settings.signature_separator = on,
             Change::EncryptWhenPossible(on) => settings.encrypt_when_possible = on,
             Change::AccountContacts { email, on } => {
                 let email = email.to_lowercase();
@@ -881,6 +884,7 @@ settable! {
         show_declined_events,
         show_contact_birthdays,
         sign_by_default,
+        signature_separator,
         signatures,
         signature_modes,
         smart_mailboxes,
@@ -1125,6 +1129,7 @@ impl Effects {
             autosave_drafts,
             read_receipts,
             sign_by_default,
+            signature_separator,
             encrypt_when_possible,
             contacts,
             contact_accounts,
@@ -1192,6 +1197,7 @@ impl Effects {
             // The run reads this as each message opens.
             read_receipts,
             sign_by_default,
+            signature_separator,
             encrypt_when_possible,
             // Read when a link is clicked, so nothing on screen changes.
             remove_trackers,

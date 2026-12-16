@@ -640,6 +640,17 @@ pub struct Draft {
     /// writer leaves that text as the composer put it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub html_signature: Option<HtmlSignature>,
+    /// Send the body as plain text only, with no HTML part.
+    #[serde(default)]
+    pub plain_only: bool,
+    /// Keep the `-- ` line above the signature. It tells the composer how
+    /// to find the signature again, and is set when the draft is made.
+    #[serde(default = "yes")]
+    pub signature_separator: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 /// When the composer hands a message over for sending.
@@ -675,6 +686,8 @@ impl Draft {
             standard: Standard::default(),
             receipt: false,
             html_signature: None,
+            plain_only: false,
+            signature_separator: true,
         }
     }
 
@@ -1166,11 +1179,12 @@ pub fn rich_signature_change(
     blocks: impl IntoIterator<Item = Block>,
     old: &str,
     new: &str,
+    separator: bool,
 ) -> Option<(usize, usize, RichBody)> {
     let expected = if old.trim().is_empty() {
         RichBody::default()
     } else {
-        RichBody::from_markdown(&signature_block(old))
+        RichBody::from_markdown(&signature_block(old, separator))
     };
     let tail = attribution_tail();
     let mut candidate = None;
@@ -1214,7 +1228,7 @@ pub fn rich_signature_change(
     let mut replacement = if new.trim().is_empty() {
         RichBody::default()
     } else {
-        RichBody::from_markdown(&signature_block(new))
+        RichBody::from_markdown(&signature_block(new, separator))
     };
     if old.trim().is_empty() && !replacement.blocks.is_empty() && first > 0 {
         replacement.blocks.insert(0, Block::default());
@@ -1230,8 +1244,9 @@ pub fn rich_signature_change(
 
 /// Puts `signature` below what is written and above the quote: at the top
 /// of an empty new message, under the words in a message that already has
-/// them, and before the quoted original in a reply.
-pub fn with_signature(markdown: &str, signature: &str) -> String {
+/// them, and before the quoted original in a reply. `separator` puts the
+/// `-- ` line above it.
+pub fn with_signature(markdown: &str, signature: &str, separator: bool) -> String {
     let signature = signature.trim_end();
     if signature.trim().is_empty() {
         return markdown.to_string();
@@ -1239,7 +1254,7 @@ pub fn with_signature(markdown: &str, signature: &str) -> String {
     let at = quote_starts_at(markdown).unwrap_or(markdown.len());
     let (written, quoted) = markdown.split_at(at);
     let written = written.trim_end();
-    let block = signature_block(signature);
+    let block = signature_block(signature, separator);
     match quoted.is_empty() {
         true => format!("{written}{block}"),
         false => format!("{written}{block}\n\n{quoted}"),
@@ -1247,8 +1262,9 @@ pub fn with_signature(markdown: &str, signature: &str) -> String {
 }
 
 /// The block [`with_signature`] adds, so it can be found again.
-fn signature_block(signature: &str) -> String {
-    format!("\n\n-- \n{}", signature.trim_end())
+fn signature_block(signature: &str, separator: bool) -> String {
+    let line = if separator { "-- \n" } else { "" };
+    format!("\n\n{line}{}", signature.trim_end())
 }
 
 /// The line that introduces a quoted original, in the writer's language.
@@ -1283,10 +1299,10 @@ fn attribution_tail() -> String {
 /// Where the quoted original starts, counting the "On Monday, Ann wrote:"
 /// line that introduces it. `None` when nothing is quoted.
 fn quote_starts_at(markdown: &str) -> Option<usize> {
-    quote_after_signature(markdown, "")
+    quote_after_signature(markdown, "", true)
 }
 
-fn quote_after_signature(markdown: &str, signature: &str) -> Option<usize> {
+fn quote_after_signature(markdown: &str, signature: &str, separator: bool) -> Option<usize> {
     let expected: Vec<_> = signature.trim_end().lines().map(str::trim_end).collect();
     let mut candidate = None;
     let tail = attribution_tail();
@@ -1294,13 +1310,17 @@ fn quote_after_signature(markdown: &str, signature: &str) -> Option<usize> {
     let mut attribution = None;
     for line in markdown.split_inclusive('\n') {
         let text = line.trim_end();
-        let in_signature = candidate.is_some_and(|next| expected.get(next) == Some(&text));
-        candidate = if in_signature {
-            candidate.map(|next| next + 1)
-        } else if text == "--" && !expected.is_empty() {
-            Some(0)
-        } else {
-            None
+        let continues = candidate.filter(|&next| expected.get(next) == Some(&text));
+        // With no separator the signature's first line starts it.
+        let begins = match separator {
+            true => text == "--" && !expected.is_empty(),
+            false => expected.first() == Some(&text),
+        };
+        let in_signature = continues.is_some() || (!separator && begins);
+        candidate = match (continues, begins) {
+            (Some(next), _) => Some(next + 1),
+            (None, true) => Some(usize::from(!separator)),
+            _ => None,
         };
         if line.trim_start().starts_with('>') && !in_signature {
             return Some(attribution.unwrap_or(at));
@@ -1316,13 +1336,13 @@ fn quote_after_signature(markdown: &str, signature: &str) -> Option<usize> {
 }
 
 /// Where the signature block starts in `head`, when the text below the
-/// separator is still `signature`.
+/// separator, or with no separator the last lines, is still `signature`.
 ///
 /// The separator goes out as `-- `, the way every mail client writes it,
 /// but a trip through the rich body and back trims the trailing space, so
 /// both spellings count, and the lines below are compared without their
 /// trailing whitespace.
-fn signature_starts_at(head: &str, signature: &str) -> Option<usize> {
+fn signature_starts_at(head: &str, signature: &str, separator: bool) -> Option<usize> {
     let bare = |text: &str| {
         text.lines()
             .map(str::trim_end)
@@ -1331,15 +1351,23 @@ fn signature_starts_at(head: &str, signature: &str) -> Option<usize> {
             .trim()
             .to_string()
     };
+    if !separator {
+        let head = head.trim_end();
+        let lines: Vec<&str> = head.split_inclusive('\n').collect();
+        let first = lines.len().checked_sub(bare(signature).lines().count())?;
+        let start = head.len() - lines[first..].iter().map(|l| l.len()).sum::<usize>();
+        let spaced = first == 0 || lines[first - 1].trim().is_empty();
+        return (spaced && bare(&head[start..]) == bare(signature)).then_some(start);
+    }
     let mut at = 0;
-    let mut separator = None;
+    let mut found = None;
     for line in head.split_inclusive('\n') {
         if line.trim_end() == "--" {
-            separator = Some(at);
+            found = Some(at);
         }
         at += line.len();
     }
-    let start = separator?;
+    let start = found?;
     let below = start + head[start..].find('\n')? + 1;
     (bare(&head[below..]) == bare(signature)).then_some(start)
 }
@@ -1351,13 +1379,13 @@ fn signature_starts_at(head: &str, signature: &str) -> Option<usize> {
 /// has edited their sign-off, the text stays as they typed it, because
 /// losing a rewritten one to a dropdown would be worse than showing the
 /// wrong one.
-pub fn restyle_signature(markdown: &str, old: &str, new: &str) -> String {
-    let quote = quote_after_signature(markdown, old).unwrap_or(markdown.len());
+pub fn restyle_signature(markdown: &str, old: &str, new: &str, separator: bool) -> String {
+    let quote = quote_after_signature(markdown, old, separator).unwrap_or(markdown.len());
     // Where the writer's own words end: above the old signature while it is
     // still where it was left, else right above the quote.
     let ends = match old.trim().is_empty() {
         true => Some(quote),
-        false => signature_starts_at(&markdown[..quote], old),
+        false => signature_starts_at(&markdown[..quote], old, separator),
     };
     let Some(ends) = ends else {
         return markdown.to_string();
@@ -1367,7 +1395,7 @@ pub fn restyle_signature(markdown: &str, old: &str, new: &str) -> String {
     let gap = if tail.is_empty() { "" } else { "\n\n" };
     let block = match new.trim().is_empty() {
         true => String::new(),
-        false => signature_block(new),
+        false => signature_block(new, separator),
     };
     format!("{typed}{block}{gap}{tail}")
 }
@@ -1388,9 +1416,14 @@ pub struct LineChange {
 /// whole of it again to swap a signature would move the cursor and cost
 /// the writer their Undo. `lines` only needs to reach the first quoted
 /// line, since the signature sits above the quote.
-pub fn signature_change(lines: &[String], old: &str, new: &str) -> Option<LineChange> {
+pub fn signature_change(
+    lines: &[String],
+    old: &str,
+    new: &str,
+    separator: bool,
+) -> Option<LineChange> {
     let text = lines.join("\n");
-    let swapped = restyle_signature(&text, old, new);
+    let swapped = restyle_signature(&text, old, new, separator);
     if swapped == text {
         return None;
     }
@@ -1752,11 +1785,13 @@ fn written(draft: &Draft, purpose: Purpose) -> (String, String, Vec<OutgoingAtta
     );
     let mut pictures = Vec::new();
     if purpose == Purpose::Send
+        && !draft.plain_only
         && let Some((signed, found)) = signed_html(
             &draft.markdown,
             draft.rich.as_ref(),
             draft.quoted.as_deref(),
             draft.html_signature.as_ref(),
+            draft.signature_separator,
         )
     {
         html = signed;
@@ -1778,9 +1813,10 @@ fn signed_html(
     rich: Option<&RichBody>,
     quoted: Option<&str>,
     signature: Option<&HtmlSignature>,
+    separator: bool,
 ) -> Option<(String, Vec<OutgoingAttachment>)> {
     let signature = signature?;
-    let (markdown, rich) = html_signature::marked(markdown, rich, &signature.shown)?;
+    let (markdown, rich) = html_signature::marked(markdown, rich, &signature.shown, separator)?;
     let (_, marked) = written_body(&markdown, rich.as_ref(), quoted, Purpose::Send);
     let (html, pictures) = html_signature::with_inline_pictures(&signature.html);
     Some((html_signature::put(&marked, &html), pictures))
@@ -1796,8 +1832,9 @@ pub fn html_to_send(
     rich: Option<&RichBody>,
     quoted: Option<&str>,
     signature: Option<&HtmlSignature>,
+    separator: bool,
 ) -> String {
-    match signed_html(markdown, rich, quoted, signature) {
+    match signed_html(markdown, rich, quoted, signature, separator) {
         Some((html, pictures)) => with_parts_as_data(html, &pictures),
         None => written_body(markdown, rich, quoted, Purpose::Send).1,
     }
@@ -1903,20 +1940,26 @@ fn body_tree<'a>(
     html: String,
     pictures: &'a [OutgoingAttachment],
 ) -> MimePart<'a> {
-    let mut body = MimePart::new(
-        "multipart/alternative",
-        vec![
-            MimePart::new("text/plain", text),
-            MimePart::new("text/html", html),
-        ],
-    );
+    let mut body = match draft.plain_only {
+        true => MimePart::new("text/plain", text),
+        false => MimePart::new(
+            "multipart/alternative",
+            vec![
+                MimePart::new("text/plain", text),
+                MimePart::new("text/html", html),
+            ],
+        ),
+    };
+    // With no HTML there is nothing for an inline image to sit in, so every
+    // picture goes as a file.
     let shown: Vec<&OutgoingAttachment> = draft
         .attachments
         .iter()
         .filter(|a| {
-            a.content_id
-                .as_deref()
-                .is_some_and(|cid| draft.shows_image(cid))
+            !draft.plain_only
+                && a.content_id
+                    .as_deref()
+                    .is_some_and(|cid| draft.shows_image(cid))
         })
         .chain(pictures)
         .collect();
@@ -1932,7 +1975,7 @@ fn body_tree<'a>(
     let files: Vec<&OutgoingAttachment> = draft
         .attachments
         .iter()
-        .filter(|a| a.content_id.is_none())
+        .filter(|a| draft.plain_only || a.content_id.is_none())
         .collect();
     if !files.is_empty() {
         let mut parts = Vec::with_capacity(files.len() + 1);
@@ -2741,7 +2784,7 @@ mod tests {
             let text = format!("My *own* words.\n\n-- \n{old}{quote}");
             let body = RichBody::from_markdown(&text);
             let (first, removed, replacement) =
-                rich_signature_change(body.blocks.iter().cloned(), &old, &new).unwrap();
+                rich_signature_change(body.blocks.iter().cloned(), &old, &new, true).unwrap();
             let mut changed = body.clone();
             changed
                 .blocks
@@ -2752,12 +2795,18 @@ mod tests {
                 changed.blocks.last().unwrap().kind,
                 body.blocks.last().unwrap().kind
             );
-            assert!(rich_signature_change(changed.blocks.iter().cloned(), &old, &new).is_none());
+            assert!(
+                rich_signature_change(changed.blocks.iter().cloned(), &old, &new, true).is_none()
+            );
             let mut edited = body.clone();
             edited.blocks[first + 1].spans[0].style.italic = true;
-            assert!(rich_signature_change(edited.blocks.iter().cloned(), &old, &new).is_none());
+            assert!(
+                rich_signature_change(edited.blocks.iter().cloned(), &old, &new, true).is_none()
+            );
             edited.blocks[first + 1].spans[0].text.push_str(" edited");
-            assert!(rich_signature_change(edited.blocks.iter().cloned(), &old, &new).is_none());
+            assert!(
+                rich_signature_change(edited.blocks.iter().cloned(), &old, &new, true).is_none()
+            );
         }
     }
 
@@ -2771,9 +2820,9 @@ mod tests {
         ] {
             let old = expand_signature(template, "me@example.com");
             let new = expand_signature(template, "me+shop@example.com");
-            let body = RichBody::from_markdown(&with_signature("Hello", &old));
+            let body = RichBody::from_markdown(&with_signature("Hello", &old, true));
             assert!(
-                rich_signature_change(body.blocks.iter().cloned(), &old, &new).is_some(),
+                rich_signature_change(body.blocks.iter().cloned(), &old, &new, true).is_some(),
                 "{template}"
             );
         }
@@ -2786,12 +2835,13 @@ mod tests {
         for history in ["", "\n\nOn Monday, Ann wrote:\n> Original message"] {
             let body = RichBody::from_markdown(&format!(
                 "{}{}",
-                with_signature("My words", &old),
+                with_signature("My words", &old, true),
                 history
             ));
             for replacement in [&new[..], ""] {
                 let (first, removed, added) =
-                    rich_signature_change(body.blocks.iter().cloned(), &old, replacement).unwrap();
+                    rich_signature_change(body.blocks.iter().cloned(), &old, replacement, true)
+                        .unwrap();
                 let mut changed = body.clone();
                 changed.blocks.splice(first..first + removed, added.blocks);
                 assert_eq!(changed.blocks[0], body.blocks[0]);
@@ -2807,7 +2857,7 @@ mod tests {
                 edited.blocks[first + removed - 1].spans[0]
                     .text
                     .push_str(" edited");
-                assert!(rich_signature_change(edited.blocks, &old, replacement).is_none());
+                assert!(rich_signature_change(edited.blocks, &old, replacement, true).is_none());
             }
         }
     }
@@ -2817,9 +2867,9 @@ mod tests {
         let old = "> me@example.com\n> **Sales**";
         let new = "> me+shop@example.com\n> **Sales**";
         for history in ["", "\n\nOn Monday, Ann wrote:\n> Original message"] {
-            let body = format!("{}{}", with_signature("My words", old), history);
+            let body = format!("{}{}", with_signature("My words", old, true), history);
             for replacement in [new, ""] {
-                let changed = restyle_signature(&body, old, replacement);
+                let changed = restyle_signature(&body, old, replacement, true);
                 assert!(changed.starts_with("My words"));
                 assert!(!changed.contains("me@example.com"));
                 assert!(changed.ends_with(history));
@@ -2828,7 +2878,7 @@ mod tests {
                 }
             }
             let edited = body.replace("**Sales**", "**Personal**");
-            assert_eq!(restyle_signature(&edited, old, new), edited);
+            assert_eq!(restyle_signature(&edited, old, new, true), edited);
         }
     }
 
@@ -2837,7 +2887,7 @@ mod tests {
         for old in ["", "Dana", "> Dana\n> Sales", "# Dana\n\n> Sales"] {
             let prefix = RichBody::from_markdown(&format!(
                 "{}\n\nOn Monday, Ann wrote:\n> First history line",
-                with_signature("My words", old)
+                with_signature("My words", old, true)
             ));
             let unread_history = std::iter::from_fn(|| -> Option<Block> {
                 panic!("signature replacement read past the first history block");
@@ -2846,7 +2896,8 @@ mod tests {
                 rich_signature_change(
                     prefix.blocks.into_iter().chain(unread_history),
                     old,
-                    "New signature"
+                    "New signature",
+                    true
                 )
                 .is_some()
             );
@@ -2856,16 +2907,16 @@ mod tests {
     #[test]
     fn rich_signatures_can_be_disabled_and_added_again() {
         let old = "**Dana**";
-        let body = RichBody::from_markdown(&with_signature("Hello", old));
+        let body = RichBody::from_markdown(&with_signature("Hello", old, true));
         let (first, removed, replacement) =
-            rich_signature_change(body.blocks.iter().cloned(), old, "").unwrap();
+            rich_signature_change(body.blocks.iter().cloned(), old, "", true).unwrap();
         let mut changed = body.clone();
         changed
             .blocks
             .splice(first..first + removed, replacement.blocks);
         assert!(!changed.to_html().contains("Dana"));
         let (first, removed, replacement) =
-            rich_signature_change(changed.blocks.iter().cloned(), "", old).unwrap();
+            rich_signature_change(changed.blocks.iter().cloned(), "", old, true).unwrap();
         changed
             .blocks
             .splice(first..first + removed, replacement.blocks);
@@ -2876,7 +2927,7 @@ mod tests {
     #[test]
     fn a_signature_swap_touches_only_the_signature_lines() {
         let body = "Hi Ann,\n\nMonday works.\n\n-- \nDana\n\nOn Monday, Ann wrote:\n> hi";
-        let change = signature_change(&lines(body), "Dana", "Dana Reyes\nSales").unwrap();
+        let change = signature_change(&lines(body), "Dana", "Dana Reyes\nSales", true).unwrap();
         assert_eq!(
             change,
             LineChange {
@@ -2887,7 +2938,7 @@ mod tests {
         );
         assert_eq!(
             changed(lines(body), change),
-            restyle_signature(body, "Dana", "Dana Reyes\nSales")
+            restyle_signature(body, "Dana", "Dana Reyes\nSales", true)
         );
     }
 
@@ -2901,10 +2952,10 @@ mod tests {
             // The rich buffer loses the space after the dashes.
             ("Hi\n\n--\nDana", "Dana", "Sales"),
         ] {
-            let change = signature_change(&lines(body), old, new).unwrap();
+            let change = signature_change(&lines(body), old, new, true).unwrap();
             assert_eq!(
                 changed(lines(body), change),
-                restyle_signature(body, old, new),
+                restyle_signature(body, old, new, true),
                 "{body:?}"
             );
         }
@@ -2913,7 +2964,7 @@ mod tests {
     #[test]
     fn an_edited_signature_is_left_alone() {
         let body = "Hi\n\n-- \nDana, who rewrote this";
-        assert_eq!(signature_change(&lines(body), "Dana", "Sales"), None);
+        assert_eq!(signature_change(&lines(body), "Dana", "Sales", true), None);
     }
 
     #[test]
@@ -2959,26 +3010,29 @@ mod tests {
         // start answering.
         let typed = "Thanks Ann.\n\n-- \nDana\n\nOn Monday, Ann wrote:\n> hi";
         assert_eq!(
-            restyle_signature(typed, "Dana", "Dana, Sales"),
+            restyle_signature(typed, "Dana", "Dana, Sales", true),
             "Thanks Ann.\n\n-- \nDana, Sales\n\nOn Monday, Ann wrote:\n> hi"
         );
-        let signed = with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana");
-        let swapped = restyle_signature(&signed, "Dana", "Dana, Sales");
+        let signed = with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana", true);
+        let swapped = restyle_signature(&signed, "Dana", "Dana, Sales", true);
         assert_eq!(
             swapped,
             "\n\n-- \nDana, Sales\n\nOn Monday, Ann wrote:\n> hi"
         );
         // And back again, so switching twice leaves no trail.
-        assert_eq!(restyle_signature(&swapped, "Dana, Sales", "Dana"), signed);
+        assert_eq!(
+            restyle_signature(&swapped, "Dana, Sales", "Dana", true),
+            signed
+        );
     }
 
     #[test]
     fn an_address_with_no_signature_gains_and_loses_one() {
         // The signature goes below what was typed and above any quote.
-        assert_eq!(restyle_signature("", "", "Dana"), "\n\n-- \nDana");
-        assert_eq!(restyle_signature("\n\n-- \nDana", "Dana", ""), "");
+        assert_eq!(restyle_signature("", "", "Dana", true), "\n\n-- \nDana");
+        assert_eq!(restyle_signature("\n\n-- \nDana", "Dana", "", true), "");
         assert_eq!(
-            restyle_signature("Hi Ann\n\nOn Monday, Ann wrote:\n> hi", "", "Dana"),
+            restyle_signature("Hi Ann\n\nOn Monday, Ann wrote:\n> hi", "", "Dana", true),
             "Hi Ann\n\n-- \nDana\n\nOn Monday, Ann wrote:\n> hi"
         );
     }
@@ -2988,9 +3042,9 @@ mod tests {
         // In rich text the composer reads the body back as Markdown before
         // swapping, so the block has to come out of that round trip intact,
         // trailing space and all.
-        let signed = with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana");
+        let signed = with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana", true);
         let round_tripped = crate::richtext::RichBody::from_markdown(&signed).to_markdown();
-        let swapped = restyle_signature(&round_tripped, "Dana", "Dana, Sales");
+        let swapped = restyle_signature(&round_tripped, "Dana", "Dana, Sales", true);
         assert!(
             swapped.contains("\n\n-- \nDana, Sales"),
             "{swapped:?} came from {round_tripped:?}"
@@ -3003,7 +3057,7 @@ mod tests {
         // Losing a rewritten sign-off to a dropdown would be worse than
         // showing the wrong one, so an edited block stays put.
         let edited = "\n\n-- \nDana (on leave)\n\nOn Monday, Ann wrote:\n> hi";
-        assert_eq!(restyle_signature(edited, "Dana", "Sales"), edited);
+        assert_eq!(restyle_signature(edited, "Dana", "Sales", true), edited);
     }
 
     #[test]
@@ -3543,23 +3597,115 @@ mod tests {
     }
 
     #[test]
-    fn signatures_sit_under_the_words_and_above_the_quote() {
-        assert_eq!(with_signature("", "Dana\n"), "\n\n-- \nDana");
+    fn plain_only_sends_one_text_part_with_quotes_and_files() {
+        let mut draft = Draft::new(1, me());
+        draft.to = vec![addr(None, "ann@example.com")];
+        draft.markdown = "Agreed.\n\nOn Monday, Ann wrote:\n> Lunch?\n> Noon".into();
+        draft.attachments = vec![OutgoingAttachment {
+            filename: "notes.pdf".into(),
+            mime_type: "application/pdf".into(),
+            data: b"%PDF-1.4".to_vec().into(),
+            content_id: None,
+        }];
+        let both = String::from_utf8(build_mime(&draft, 0, "id@example.com").unwrap()).unwrap();
+        assert!(both.contains("text/html"));
+        draft.plain_only = true;
+        let raw = build_mime(&draft, 0, "id@example.com").unwrap();
+        let mime = String::from_utf8(raw.clone()).unwrap();
+        assert!(!mime.contains("text/html") && !mime.contains("multipart/alternative"));
+        assert!(mime.contains("multipart/mixed"));
+        let parsed = MessageParser::default().parse(&raw).unwrap();
+        assert!(
+            parsed
+                .body_text(0)
+                .unwrap()
+                .replace("\r\n", "\n")
+                .contains("\n> Lunch?\n> Noon")
+        );
+        assert_eq!(parsed.attachments().len(), 1);
+    }
+
+    #[test]
+    fn with_the_switch_off_the_body_and_what_goes_out_have_no_separator() {
+        assert_eq!(with_signature("", "Dana\n", false), "\n\nDana");
+        assert_eq!(with_signature("Hi", "Dana", false), "Hi\n\nDana");
+        let mut draft = folded_reply();
+        draft.signature_separator = false;
+        draft.markdown = with_signature("Thanks.", "Dana", false);
+        assert!(!draft.markdown.contains("--"), "{}", draft.markdown);
+        let (text, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(text.contains("Thanks.\n\nDana"), "{text}");
+        assert!(!text.contains("--") && !html.contains("--"), "{text}{html}");
+        // The same words in a rich body, and then with an HTML signature.
+        draft.rich = Some(RichBody::from_markdown(&draft.markdown));
+        let (text, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(!text.contains("--") && !html.contains("--"), "{text}{html}");
+        draft.html_signature = html_signature::expand("<p>Dana</p>", "dana@example.com");
+        draft.html_signature.as_mut().unwrap().shown = "Dana".into();
+        let (_, html) = parts(&build_mime(&draft, 0, "id@example.com").unwrap());
+        assert!(html.contains("Dana") && !html.contains("--"), "{html}");
+        // On, the line is there as before.
+        let mut on = folded_reply();
+        on.rich = Some(RichBody::from_markdown(&on.markdown));
+        let (text, html) = parts(&build_mime(&on, 0, "id@example.com").unwrap());
+        assert!(
+            text.contains("--\nDana") && html.contains("--"),
+            "{text}{html}"
+        );
+    }
+
+    #[test]
+    fn the_sender_swap_finds_a_signature_with_no_separator() {
+        let reply = "Hi\n\nDana\n\nOn Monday, Ann wrote:\n> hi";
         assert_eq!(
-            with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana"),
+            restyle_signature(reply, "Dana", "Dana, Sales", false),
+            "Hi\n\nDana, Sales\n\nOn Monday, Ann wrote:\n> hi"
+        );
+        assert_eq!(
+            restyle_signature(reply, "Dana", "", false),
+            "Hi\n\nOn Monday, Ann wrote:\n> hi"
+        );
+        assert_eq!(
+            restyle_signature("Hi\n\nDana", "Dana", "Sales", false),
+            "Hi\n\nSales"
+        );
+        // A rewritten sign-off, or the name inside a sentence, stays.
+        let edited = "Hi\n\nDana (on leave)";
+        assert_eq!(restyle_signature(edited, "Dana", "Sales", false), edited);
+        let inline = "Hi\nDana";
+        assert_eq!(restyle_signature(inline, "Dana", "Sales", false), inline);
+        // A signature that begins with a quote mark is not the quote.
+        assert_eq!(
+            restyle_signature("Hi\n\n> Dana", "> Dana", "Sales", false),
+            "Hi\n\nSales"
+        );
+        // The rich body finds it too.
+        let body = RichBody::from_markdown(reply);
+        let (first, len, replacement) =
+            rich_signature_change(body.blocks.iter().cloned(), "Dana", "Sales", false).unwrap();
+        assert_eq!(len, 1);
+        assert_eq!(body.blocks[first].text(), "Dana");
+        assert_eq!(replacement.blocks[0].text(), "Sales");
+    }
+
+    #[test]
+    fn signatures_sit_under_the_words_and_above_the_quote() {
+        assert_eq!(with_signature("", "Dana\n", true), "\n\n-- \nDana");
+        assert_eq!(
+            with_signature("\n\nOn Monday, Ann wrote:\n> hi", "Dana", true),
             "\n\n-- \nDana\n\nOn Monday, Ann wrote:\n> hi"
         );
         // A message someone or something already wrote keeps its words
         // first, which is where the assistant's drafts arrive.
         assert_eq!(
-            with_signature("Hello,\n\nMonday works.", "Dana"),
+            with_signature("Hello,\n\nMonday works.", "Dana", true),
             "Hello,\n\nMonday works.\n\n-- \nDana"
         );
         assert_eq!(
-            with_signature("Monday works.\n\nOn Monday, Ann wrote:\n> hi", "Dana"),
+            with_signature("Monday works.\n\nOn Monday, Ann wrote:\n> hi", "Dana", true),
             "Monday works.\n\n-- \nDana\n\nOn Monday, Ann wrote:\n> hi"
         );
-        assert_eq!(with_signature("body", "  "), "body");
+        assert_eq!(with_signature("body", "  ", true), "body");
     }
 
     #[test]
@@ -3839,7 +3985,7 @@ mod tests {
             None,
             &[],
         );
-        draft.markdown = with_signature("Thanks.", "Dana");
+        draft.markdown = with_signature("Thanks.", "Dana", true);
         draft
     }
 
