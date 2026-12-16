@@ -22,7 +22,7 @@ use super::richbuffer::{self, Anchors};
 use mailrs_client::compose::{
     LineChange, LinePrefix, OutgoingAttachment, Unfolding, signature_change, toggle_prefix,
 };
-use mailrs_client::richtext::{Block, BlockKind, RichBody, Style};
+use mailrs_client::richtext::{Align, Block, BlockKind, RichBody, Style};
 use mailrs_client::settings::ComposeFormat;
 use mailrs_client::stray_markdown;
 
@@ -563,6 +563,7 @@ impl Editor {
                 "bold" => ("**", "**"),
                 "italic" => ("*", "*"),
                 "strike" => ("~~", "~~"),
+                "underline" => ("<u>", "</u>"),
                 _ => ("`", "`"),
             };
             wrap_selection(buffer, before, after);
@@ -584,7 +585,36 @@ impl Editor {
                 "bold" => style.bold = on,
                 "italic" => style.italic = on,
                 "strike" => style.strike = on,
+                "underline" => style.underline = on,
                 _ => style.code = on,
+            }
+            *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
+        }
+        self.busy.set(false);
+    }
+
+    /// Paints the selection `color`, or takes the color off when `None`;
+    /// with no selection it is what typing takes next. `background` picks
+    /// the highlight rather than the text's own color. Markdown has no
+    /// color mark, and inline HTML would go out in the plain-text part, so
+    /// there the bar hides the pickers and this says nothing.
+    pub fn paint(&self, color: Option<[u8; 3]>, background: bool) {
+        let buffer = &self.buffer;
+        if self.format.get() == ComposeFormat::Markdown {
+            return;
+        }
+        self.busy.set(true);
+        if let Some((start, end)) = buffer.selection_bounds() {
+            match background {
+                true => richbuffer::paint_highlight(buffer, &start, &end, color),
+                false => richbuffer::paint_color(buffer, &start, &end, color),
+            }
+        } else {
+            let cursor = buffer.iter_at_mark(&buffer.get_insert());
+            let (mut style, link) = self.next_style(&cursor);
+            match background {
+                true => style.highlight = color,
+                false => style.color = color,
             }
             *self.typing.borrow_mut() = Some((cursor.offset(), style, link));
         }
@@ -677,6 +707,29 @@ impl Editor {
         change();
         self.buffer.end_user_action();
         self.busy.set(false);
+    }
+
+    /// The alignment of the line the cursor is on, for the alignment menu.
+    pub fn align_here(&self) -> Align {
+        let cursor = self.buffer.iter_at_mark(&self.buffer.get_insert());
+        richbuffer::align_at(&self.buffer, cursor.line())
+    }
+
+    /// Makes the lines the cursor touches sit across the width as `align`
+    /// says. Markdown has no alignment mark of its own, so there the
+    /// command says nothing, the way the format bar's styles write their
+    /// own marks but alignment cannot.
+    pub fn align(&self, align: Align) {
+        if self.format.get() == ComposeFormat::Markdown {
+            return;
+        }
+        let buffer = &self.buffer;
+        let (first, last) = self.lines_touched();
+        self.in_one_step(|| {
+            for line in first..=last {
+                richbuffer::set_align(buffer, line, align);
+            }
+        });
     }
 
     /// Makes the lines the cursor touches a paragraph, a heading or a code
@@ -1130,6 +1183,7 @@ impl Editor {
                 for (index, block) in rich.blocks.iter().enumerate() {
                     let at = line + 2 + index as i32;
                     richbuffer::set_kind(buffer, at, block.kind);
+                    richbuffer::set_align(buffer, at, block.align);
                     richbuffer::set_quote(buffer, at, block.quote);
                 }
             }
@@ -1500,6 +1554,8 @@ impl Editor {
             if let Some(url) = &link {
                 buffer.apply_tag(&richbuffer::link_tag(buffer, url), &from, &to);
             }
+            richbuffer::paint_color(buffer, &from, &to, style.color);
+            richbuffer::paint_highlight(buffer, &from, &to, style.highlight);
             // The line keeps its kind, so typing at its end stays in it.
             // Text at the start of a line has no tags yet, so the line's own
             // first character, now behind it, says what the line is.
@@ -1700,6 +1756,94 @@ pub(super) mod checks {
         quotes_keep_their_depth_through_every_edit();
         redo_gives_an_unfolded_quote_its_depths_back();
         the_quote_button_goes_one_level_at_a_time();
+        alignment_follows_the_lines_the_cursor_touches();
+        paint_colors_the_selection_and_what_is_typed();
+    }
+
+    fn paint_colors_the_selection_and_what_is_typed() {
+        let (_view, editor) = opened("plain words");
+        select(&editor, 6, 11);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000\">words</span>"
+        );
+        editor.paint(Some([0x00, 0xff, 0x00]), true);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000;background-color:#00ff00\">words</span>"
+        );
+        // One color replaces another rather than mixing with it, and
+        // painting nothing takes it off.
+        editor.paint(Some([0x00, 0x00, 0xff]), false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#0000ff;background-color:#00ff00\">words</span>"
+        );
+        editor.paint(None, false);
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"background-color:#00ff00\">words</span>"
+        );
+        editor.paint(None, true);
+        assert_eq!(editor.markdown(), "plain words");
+        // With no selection the color is what typing takes.
+        let (_view, editor) = opened("plain");
+        cursor_at(&editor, 5);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        editor.buffer.insert_at_cursor(" red");
+        // The writer keeps the boundary space outside the span, the way
+        // it does for every inline mark, since one inside would not parse.
+        assert_eq!(
+            editor.markdown(),
+            "plain <span style=\"color:#ff0000\">red</span>"
+        );
+        // A Markdown body has no color mark, and inline HTML would go out
+        // in its plain-text part, so a pick leaves the source alone.
+        let (_view, editor) = opened("plain words");
+        editor.switch_format(ComposeFormat::Markdown, &[]);
+        select(&editor, 6, 11);
+        editor.paint(Some([0xff, 0x00, 0x00]), false);
+        assert_eq!(editor.source(), "plain words");
+    }
+
+    /// Each line's alignment in the rich body.
+    fn aligns(editor: &Editor) -> Vec<Align> {
+        editor.rich().blocks.iter().map(|b| b.align).collect()
+    }
+
+    fn alignment_follows_the_lines_the_cursor_touches() {
+        let (_view, editor) = opened(
+            "one
+two
+three",
+        );
+        // The cursor's own line centers with nothing selected.
+        cursor_at(&editor, 0);
+        editor.align(Align::Center);
+        assert_eq!(aligns(&editor), [Align::Center, Align::Left, Align::Left]);
+        assert_eq!(editor.align_here(), Align::Center);
+        // A selection across the lines aligns them all.
+        select(&editor, 0, editor.buffer.end_iter().offset());
+        editor.align(Align::Right);
+        assert_eq!(aligns(&editor), [Align::Right; 3]);
+        // Left is the absence of a tag, so it clears again.
+        cursor_at(&editor, 0);
+        editor.align(Align::Left);
+        assert_eq!(aligns(&editor), [Align::Left, Align::Right, Align::Right]);
+        // The HTML the reader gets carries it.
+        assert!(
+            editor.rich().to_html().contains("text-align:right"),
+            "{}",
+            editor.rich().to_html()
+        );
+        // Markdown has no alignment mark of its own, so there the
+        // command says nothing.
+        let view = gtk::TextView::new();
+        let editor = Editor::new(&view, ComposeFormat::Markdown);
+        editor.fill("one", None, &[]);
+        editor.align(Align::Center);
+        assert_eq!(editor.markdown(), "one");
     }
 
     /// The quote depth of each line of the rich body.
@@ -2424,6 +2568,11 @@ pub(super) mod checks {
         assert_eq!(editor.markdown(), "plain **words**");
         assert!(editor.style_here().bold);
         editor.toggle("bold");
+        assert_eq!(editor.markdown(), "plain words");
+        editor.toggle("underline");
+        assert_eq!(editor.markdown(), "plain <u>words</u>");
+        assert!(editor.style_here().underline);
+        editor.toggle("underline");
         assert_eq!(editor.markdown(), "plain words");
     }
 

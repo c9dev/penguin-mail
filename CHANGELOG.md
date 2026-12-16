@@ -7,7 +7,9 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
+- Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
 
 ### Improved
 
@@ -28,6 +30,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - On a Mac, files dragged from Finder onto a message attach to it.
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
 - Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
+- Mail deleted on another device now leaves the list on servers such as Purelymail that don't always report a deletion. Before, the message stayed until you opened it or restarted the app.
 ### New
 
 - The event editor shows Google Meet below the guests on calendars that can create a Meet link.

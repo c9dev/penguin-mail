@@ -82,7 +82,11 @@ impl Seen {
         };
         Seen {
             shell: Shell {
-                sidebar: extras.sidebar.clone(),
+                // Folding a folder changes no row, so it must not build them again.
+                sidebar: SidebarLayout {
+                    collapsed: Vec::new(),
+                    ..extras.sidebar.clone()
+                },
                 vips: extras.vips.clone(),
                 smart: extras.smart.clone(),
                 muted_inboxes: extras.muted_inboxes.clone(),
