@@ -13,7 +13,9 @@ use mailrs_domain::translate::gettext;
 
 use super::web_picture;
 use mailrs_client::compose::OutgoingAttachment;
-use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
+use mailrs_client::richtext::{
+    Align, Block, BlockKind, RichBody, Span, Style, hex_color, parse_color,
+};
 
 /// A picture shown in the text: the anchor it sits in, where the picture
 /// comes from, and the words that describe it, which go out as its alt
@@ -52,8 +54,10 @@ pub fn describe(picture: &gtk::Picture, alt: &str) {
 pub const MARKER: &str = "marker";
 /// Link tags carry their target in the name, one tag per address.
 const LINK: &str = "link:";
+const COLOR: &str = "color:";
+const HIGHLIGHT: &str = "highlight:";
 /// The style tags, in the order the formatting bar shows them.
-pub const STYLES: [&str; 4] = ["bold", "italic", "strike", "code"];
+pub const STYLES: [&str; 5] = ["bold", "italic", "strike", "underline", "code"];
 /// The line kinds, as tag names.
 const BLOCKS: [&str; 7] = [
     "paragraph",
@@ -97,8 +101,42 @@ fn block_kind(tag: &str) -> Option<BlockKind> {
     })
 }
 
+/// The tag a line's alignment carries. Left is the absence of a tag: it
+/// is what the text does with nothing on it.
+fn align_tag(align: Align) -> Option<&'static str> {
+    match align {
+        Align::Left => None,
+        Align::Center => Some("align-center"),
+        Align::Right => Some("align-right"),
+        Align::Justify => Some("align-justify"),
+    }
+}
+
+/// The alignment a tag name stands for, beside [`align_tag`]: the tag
+/// table holds the three of them even when left has none.
+fn align_of(name: &str) -> Option<Align> {
+    Some(match name {
+        "align-center" => Align::Center,
+        "align-right" => Align::Right,
+        "align-justify" => Align::Justify,
+        _ => return None,
+    })
+}
+
+/// The tag names alignment uses, to clear them all before one goes on.
+const ALIGNS: [&str; 3] = ["align-center", "align-right", "align-justify"];
+
 /// Adds every tag the rich body needs to `buffer`.
 pub fn install(buffer: &gtk::TextBuffer) {
+    let weak = buffer.downgrade();
+    // shortcut: the handler outlives its composer as a dead weak ref, a few
+    // bytes a window; disconnect on close if composers ever number in the
+    // thousands.
+    adw::StyleManager::default().connect_dark_notify(move |style| {
+        if let Some(buffer) = weak.upgrade() {
+            reshade(&buffer, style.is_dark());
+        }
+    });
     let table = buffer.tag_table();
     let add = |tag: gtk::TextTag| table.add(&tag);
     add(gtk::TextTag::builder().name("bold").weight(700).build());
@@ -109,6 +147,10 @@ pub fn install(buffer: &gtk::TextBuffer) {
     add(gtk::TextTag::builder()
         .name("strike")
         .strikethrough(true)
+        .build());
+    add(gtk::TextTag::builder()
+        .name("underline")
+        .underline(pango::Underline::Single)
         .build());
     add(gtk::TextTag::builder()
         .name("code")
@@ -143,6 +185,18 @@ pub fn install(buffer: &gtk::TextBuffer) {
         .scale(0.94)
         .left_margin(26)
         .build());
+    // Justification is the line's whatever the span coverage is: the tag
+    // touching any character of the line turns the whole line.
+    for (name, justification) in [
+        ("align-center", gtk::Justification::Center),
+        ("align-right", gtk::Justification::Right),
+        ("align-justify", gtk::Justification::Fill),
+    ] {
+        add(gtk::TextTag::builder()
+            .name(name)
+            .justification(justification)
+            .build());
+    }
     // After the kinds, so a quoted bullet keeps the quote's margin.
     for depth in 1..=MAX_INDENT {
         quote_tag(buffer, depth);
@@ -165,15 +219,146 @@ pub fn link_tag(buffer: &gtk::TextBuffer, url: &str) -> gtk::TextTag {
     tag
 }
 
+/// The tag painting text `color`, made the first time that color is used.
+pub fn color_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
+    let name = format!("{COLOR}{}", hex_color(color));
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .foreground(shown(color, adw::StyleManager::default().is_dark()))
+        .build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// How the composer draws `color`: as chosen, except that a dark color on
+/// the dark theme is lightened until it reads. The mail keeps the color
+/// as chosen, so only what the writer sees changes.
+fn shown(color: [u8; 3], dark: bool) -> String {
+    // The dark theme's text background is about #242424. 0.45 gives 6.6:1
+    // against it and still 3.5:1 on a highlight's dark tint.
+    const READABLE: f64 = 0.45;
+    let luminance = |c: [f64; 3]| {
+        let [r, g, b] = c.map(|v| {
+            let v = v / 255.0;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        });
+        0.2126 * r + 0.7152 * g + 0.0722 * b
+    };
+    let base = color.map(f64::from);
+    let mut shown = base;
+    let mut towards_white = 0.0;
+    while dark && luminance(shown) < READABLE && towards_white < 1.0 {
+        towards_white += 0.05;
+        shown = base.map(|v| v + (255.0 - v) * towards_white);
+    }
+    hex_color(shown.map(|v| v.round() as u8))
+}
+
+/// The background a highlight is drawn on: the pastel as chosen, or on the
+/// dark theme a quarter of it over the composer's dark background, so the
+/// theme's light text and the lightened text colors stay readable on it.
+fn tinted(color: [u8; 3], dark: bool) -> String {
+    if !dark {
+        return hex_color(color);
+    }
+    hex_color(color.map(|v| (f64::from(v) * 0.25 + 36.0 * 0.75).round() as u8))
+}
+
+/// Gives every color and highlight tag the look that reads on the theme
+/// now in force, for when the writer switches between light and dark.
+fn reshade(buffer: &gtk::TextBuffer, dark: bool) {
+    buffer.tag_table().foreach(|tag| {
+        let Some(name) = tag.name() else { return };
+        if let Some(color) = name.strip_prefix(COLOR).and_then(parse_color) {
+            tag.set_foreground(Some(&shown(color, dark)));
+        } else if let Some(color) = name.strip_prefix(HIGHLIGHT).and_then(parse_color) {
+            tag.set_background(Some(&tinted(color, dark)));
+        }
+    });
+}
+
+/// The tag highlighting text on `color`, made the first time it is used.
+pub fn highlight_tag(buffer: &gtk::TextBuffer, color: [u8; 3]) -> gtk::TextTag {
+    let hex = hex_color(color);
+    let name = format!("{HIGHLIGHT}{hex}");
+    if let Some(tag) = buffer.tag_table().lookup(&name) {
+        return tag;
+    }
+    let tag = gtk::TextTag::builder()
+        .name(&name)
+        .background(tinted(color, adw::StyleManager::default().is_dark()))
+        .build();
+    buffer.tag_table().add(&tag);
+    tag
+}
+
+/// Sets the color tags named by `prefix` on the range to exactly `color`:
+/// the others come off, since one color replaces another rather than
+/// mixing with it.
+fn paint(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    prefix: &str,
+    color: Option<[u8; 3]>,
+) {
+    let mut stale = Vec::new();
+    buffer.tag_table().foreach(|tag| {
+        if tag.name().is_some_and(|name| name.starts_with(prefix)) {
+            stale.push(tag.clone());
+        }
+    });
+    for tag in stale {
+        buffer.remove_tag(&tag, from, to);
+    }
+    if let Some(color) = color {
+        let tag = match prefix {
+            COLOR => color_tag(buffer, color),
+            _ => highlight_tag(buffer, color),
+        };
+        buffer.apply_tag(&tag, from, to);
+    }
+}
+
+/// Paints the range `color`, or takes its text color off when `None`.
+pub fn paint_color(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    color: Option<[u8; 3]>,
+) {
+    paint(buffer, from, to, COLOR, color);
+}
+
+/// Highlights the range on `color`, or takes its highlight off when `None`.
+pub fn paint_highlight(
+    buffer: &gtk::TextBuffer,
+    from: &gtk::TextIter,
+    to: &gtk::TextIter,
+    color: Option<[u8; 3]>,
+) {
+    paint(buffer, from, to, HIGHLIGHT, color);
+}
+
 /// Whether `tag` belongs to the rich body: a style, a link, a line kind or
 /// a list marker. The spelling checker's tags do not.
 fn is_body_tag(tag: &gtk::TextTag) -> bool {
     tag.name().is_some_and(|name| {
         STYLES.contains(&name.as_str())
             || BLOCKS.contains(&name.as_str())
+            || ALIGNS.contains(&name.as_str())
             || quote_depth(&name).is_some()
             || name == MARKER
             || name.starts_with(LINK)
+            || name.starts_with(COLOR)
+            || name.starts_with(HIGHLIGHT)
     })
 }
 
@@ -219,10 +404,15 @@ pub fn style_at(iter: &gtk::TextIter) -> (Style, Option<String>) {
             "bold" => style.bold = true,
             "italic" => style.italic = true,
             "strike" => style.strike = true,
+            "underline" => style.underline = true,
             "code" => style.code = true,
             other => {
                 if let Some(url) = other.strip_prefix(LINK) {
                     link = Some(url.to_string());
+                } else if let Some(hex) = other.strip_prefix(COLOR) {
+                    style.color = parse_color(hex);
+                } else if let Some(hex) = other.strip_prefix(HIGHLIGHT) {
+                    style.highlight = parse_color(hex);
                 }
             }
         }
@@ -331,6 +521,36 @@ pub fn set_quote(buffer: &gtk::TextBuffer, line: i32, depth: u8) {
     if let Some(tag) = new {
         buffer.apply_tag(&tag, &start, &end);
     }
+}
+
+/// Makes `line` sit across the width as `align` says. The newline carries
+/// the tag too: an empty line then keeps its alignment, and Enter at the
+/// end of one passes it to the next, since the inserted break inherits
+/// the tags on both sides of it.
+pub fn set_align(buffer: &gtk::TextBuffer, line: i32, align: Align) {
+    let Some((start, mut end)) = line_bounds(buffer, line) else {
+        return;
+    };
+    if !end.is_end() {
+        end.forward_char();
+    }
+    for name in ALIGNS {
+        buffer.remove_tag_by_name(name, &start, &end);
+    }
+    if let Some(tag) = align_tag(align) {
+        buffer.apply_tag_by_name(tag, &start, &end);
+    }
+}
+
+/// The alignment of `line`, left when nothing says otherwise.
+pub fn align_at(buffer: &gtk::TextBuffer, line: i32) -> Align {
+    buffer.iter_at_line(line).map_or(Align::Left, |start| {
+        start
+            .tags()
+            .iter()
+            .find_map(|tag| tag.name().as_deref().and_then(align_of))
+            .unwrap_or_default()
+    })
 }
 
 /// The start and end of `line`, whole.
@@ -525,6 +745,7 @@ pub fn read_line(buffer: &gtk::TextBuffer, anchors: &Anchors, line: i32) -> Opti
     Some(Block {
         kind,
         quote: quote_at(buffer, line),
+        align: align_at(buffer, line),
         spans,
     })
 }
@@ -617,12 +838,25 @@ pub fn write(
                     names.push(name);
                 }
             }
-            let link = span
+            let mut owned: Vec<String> = Vec::new();
+            if let Some(name) = span
                 .link
                 .as_ref()
                 .and_then(|url| link_tag(buffer, url).name())
-                .map(|name| name.to_string());
-            if let Some(name) = &link {
+            {
+                owned.push(name.to_string());
+            }
+            if let Some(color) = span.style.color
+                && let Some(name) = color_tag(buffer, color).name()
+            {
+                owned.push(name.to_string());
+            }
+            if let Some(highlight) = span.style.highlight
+                && let Some(name) = highlight_tag(buffer, highlight).name()
+            {
+                owned.push(name.to_string());
+            }
+            for name in &owned {
                 names.push(name);
             }
             buffer.insert_with_tags_by_name(&mut at, &span.text, &names);
@@ -635,6 +869,12 @@ pub fn write(
             buffer.apply_tag_by_name(tag, &start, &end);
         }
         set_quote(buffer, buffer.line_count() - 1, block.quote);
+    }
+    // The break ending each line is the separator of the block that
+    // follows, written only on the next pass of the loop: the alignment
+    // goes on once the whole text is there, or it never reaches it.
+    for (index, block) in body.blocks.iter().enumerate() {
+        set_align(buffer, index as i32, block.align);
     }
     buffer.place_cursor(&buffer.start_iter());
 }
@@ -743,6 +983,7 @@ pub fn rewrite(
     let last = first + body.blocks.len().max(1) as i32 - 1;
     for (index, block) in body.blocks.iter().enumerate() {
         set_kind(buffer, first + index as i32, block.kind);
+        set_align(buffer, first + index as i32, block.align);
         set_quote(buffer, first + index as i32, block.quote);
     }
     renumber(buffer, first, last);
@@ -794,12 +1035,27 @@ pub fn insert_spans(
                 names.push(name);
             }
         }
-        let link = span
+        // Dynamic tags (the link, the colors) own their names here so the
+        // references in `names` stay valid through the insertion.
+        let mut owned: Vec<String> = Vec::new();
+        if let Some(name) = span
             .link
             .as_ref()
             .and_then(|url| link_tag(buffer, url).name())
-            .map(|name| name.to_string());
-        if let Some(name) = &link {
+        {
+            owned.push(name.to_string());
+        }
+        if let Some(color) = span.style.color
+            && let Some(name) = color_tag(buffer, color).name()
+        {
+            owned.push(name.to_string());
+        }
+        if let Some(highlight) = span.style.highlight
+            && let Some(name) = highlight_tag(buffer, highlight).name()
+        {
+            owned.push(name.to_string());
+        }
+        for name in &owned {
             names.push(name);
         }
         buffer.insert_with_tags_by_name(at, &span.text, &names);
@@ -1011,6 +1267,7 @@ pub fn has(style: Style, name: &str) -> bool {
         "bold" => style.bold,
         "italic" => style.italic,
         "strike" => style.strike,
+        "underline" => style.underline,
         "code" => style.code,
         _ => false,
     }
@@ -1083,6 +1340,7 @@ mod tests {
                 .expect("another GTK task finishes during the frame check");
         });
         a_body_reads_back_the_same();
+        alignment_reads_back_and_follows_the_newline();
         list_markers_stay_out_of_the_text();
         a_line_changes_kind_and_the_numbers_follow();
         typing_after_styled_words_carries_the_style_on();
@@ -1263,7 +1521,7 @@ mod tests {
 
     fn body() -> RichBody {
         RichBody::from_markdown(
-            "Hi **Ann**, see [the menu](https://e.com).\nFriday works.\n\n- soup\n- salad\n\n1. first\n2. second\n\n> quoted\n\n# Title",
+            "Hi **Ann**, see [the menu](https://e.com).\nFriday <u>works</u>, <span style=\"color:#ff0000;background-color:#ffff00\">hot</span> it is.\n\n- soup\n- salad\n\n1. first\n2. second\n\n> quoted\n\n# Title",
         )
     }
 
@@ -1287,6 +1545,48 @@ mod tests {
             "{}",
             read_back.to_html()
         );
+    }
+
+    fn alignment_reads_back_and_follows_the_newline() {
+        let (view, buffer, mut anchors) = buffer();
+        let mut doc = RichBody::default();
+        for (text, align) in [
+            ("centered", Align::Center),
+            ("plain", Align::Left),
+            ("right", Align::Right),
+        ] {
+            doc.blocks.push(
+                Block::new(
+                    BlockKind::Paragraph,
+                    vec![mailrs_client::richtext::Span::plain(text)],
+                )
+                .aligned(align),
+            );
+        }
+        write(&view, &doc, &[], &mut anchors);
+        assert_eq!(align_at(&buffer, 0), Align::Center);
+        assert_eq!(align_at(&buffer, 1), Align::Left);
+        assert_eq!(align_at(&buffer, 2), Align::Right);
+        // A newline at the end of a centered line centers the empty line
+        // it opens: the break inherits the tag the old newline carries.
+        let mut at = buffer.iter_at_line(1).unwrap();
+        at.backward_char();
+        buffer.insert(
+            &mut at, "
+",
+        );
+        assert_eq!(align_at(&buffer, 1), Align::Center);
+        // Typing on the new line keeps the alignment, and another line
+        // kind reads beside it.
+        let mut start = buffer.iter_at_line(1).unwrap();
+        buffer.insert(&mut start, "more");
+        assert_eq!(align_at(&buffer, 1), Align::Center);
+        // Left is the absence of a tag, so it clears again.
+        set_align(&buffer, 1, Align::Left);
+        assert_eq!(align_at(&buffer, 1), Align::Left);
+        let read_back = read(&buffer, &anchors);
+        assert_eq!(read_back.blocks[0].align, Align::Center);
+        assert_eq!(read_back.blocks[1].align, Align::Left);
     }
 
     fn list_markers_stay_out_of_the_text() {
@@ -1479,5 +1779,17 @@ mod tests {
             (Style::default(), None)
         );
         assert_eq!(style_before(&buffer.start_iter()), (Style::default(), None));
+        // A colored word passes its colors on the same way.
+        write(
+            &view,
+            &RichBody::from_markdown(
+                "<span style=\"color:#ff0000;background-color:#00ff00\">hot</span>",
+            ),
+            &[],
+            &mut anchors,
+        );
+        let (style, _) = style_before(&buffer.end_iter());
+        assert_eq!(style.color, Some([0xff, 0x00, 0x00]));
+        assert_eq!(style.highlight, Some([0x00, 0xff, 0x00]));
     }
 }

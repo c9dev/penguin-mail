@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
 - Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
 

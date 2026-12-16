@@ -432,8 +432,8 @@ msgstr "Позначити все як прочитане"
 msgid "Open Penguin Mail"
 msgstr "Відкрити Penguin Mail"
 
-#: app/src/tray.rs:255 app/src/ui/composer/mod.rs:424
-#: app/src/ui/composer/mod.rs:754 app/src/ui/composer/mod.rs:1686
+#: app/src/tray.rs:255 app/src/ui/composer/mod.rs:430
+#: app/src/ui/composer/mod.rs:770 app/src/ui/composer/mod.rs:1728
 #: app/src/ui/contact_card.rs:168 app/src/ui/contacts/person.rs:338
 #: app/src/ui/contacts/person.rs:343 app/src/ui/contacts/person.rs:346
 #: app/src/ui/thread_list.rs:597
@@ -459,7 +459,7 @@ msgid "Check for Updates"
 msgstr "Перевірити оновлення"
 
 #: app/src/tray.rs:277 app/src/ui/window.rs:4124
-#: app/src/ui/window/shortcuts.rs:745
+#: app/src/ui/window/shortcuts.rs:756
 msgid "Quit"
 msgstr "Вийти"
 
@@ -662,8 +662,8 @@ msgstr "Повторити спробу"
 #: app/src/ui/calendar/editor.rs:202 app/src/ui/calendar/manage.rs:294
 #: app/src/ui/calendar/manage.rs:448 app/src/ui/calendar/manage.rs:502
 #: app/src/ui/calendar/scope.rs:113 app/src/ui/composer/editor.rs:344
-#: app/src/ui/composer/mod.rs:2181 app/src/ui/composer/mod.rs:2405
-#: app/src/ui/composer/mod.rs:2780 app/src/ui/composer/mod.rs:3218
+#: app/src/ui/composer/mod.rs:2223 app/src/ui/composer/mod.rs:2447
+#: app/src/ui/composer/mod.rs:2871 app/src/ui/composer/mod.rs:3329
 #: app/src/ui/confirm.rs:29 app/src/ui/contacts/editor.rs:588
 #: app/src/ui/contacts/mod.rs:1246 app/src/ui/contacts/mod.rs:1372
 #: app/src/ui/contacts/person.rs:792 app/src/ui/contacts/person.rs:950
@@ -1038,7 +1038,7 @@ msgstr ""
 "Вхід через ваш власний клієнт Google. Сторінку входу Google відкрито у "
 "браузері. Коли ви завершите там, це вікно перейде до наступного кроку."
 
-#: app/src/ui/add_account.rs:4492 app/src/ui/window/shortcuts.rs:1228
+#: app/src/ui/add_account.rs:4492 app/src/ui/window/shortcuts.rs:1239
 msgid "Link copied"
 msgstr "Посилання скопійовано"
 
@@ -1129,7 +1129,7 @@ msgstr ""
 
 #: app/src/ui/assistant.rs:186 app/src/ui/assistant.rs:191
 #: app/src/ui/assistant.rs:596 app/src/ui/calendar/scope.rs:152
-#: app/src/ui/composer/mod.rs:439 app/src/ui/composer/mod.rs:2100
+#: app/src/ui/composer/mod.rs:445 app/src/ui/composer/mod.rs:2142
 #: app/src/ui/window/shortcuts.rs:592
 msgid "Send"
 msgstr "Надіслати"
@@ -1296,7 +1296,7 @@ msgid "No models found."
 msgstr "Моделей не знайдено."
 
 #: app/src/ui/assistant/files.rs:69 app/src/ui/calendar/editor.rs:1875
-#: app/src/ui/composer/mod.rs:2549
+#: app/src/ui/composer/mod.rs:2591
 msgid "Remove {file}"
 msgstr "Прибрати {file}"
 
@@ -1343,7 +1343,7 @@ msgid "Edit {server}"
 msgstr "Змінити {server}"
 
 #: app/src/ui/assistant_mcp_prefs.rs:137 app/src/ui/calendar/editor.rs:1870
-#: app/src/ui/composer/mod.rs:2545 app/src/ui/composer/recipients.rs:603
+#: app/src/ui/composer/mod.rs:2587 app/src/ui/composer/recipients.rs:603
 #: app/src/ui/contacts/editor.rs:771 app/src/ui/sender_prefs.rs:215
 #: app/src/ui/window.rs:3832
 msgid "Remove"
@@ -1393,7 +1393,7 @@ msgstr ""
 "з'єднується із сервером через HTTP."
 
 #: app/src/ui/assistant_mcp_prefs.rs:272 app/src/ui/calendar/manage.rs:415
-#: app/src/ui/composer/mod.rs:3213 app/src/ui/contacts/editor.rs:299
+#: app/src/ui/composer/mod.rs:3324 app/src/ui/contacts/editor.rs:299
 #: app/src/ui/smart_editor.rs:41 app/src/ui/templates.rs:191
 msgid "Name"
 msgstr "Назва"
@@ -1429,7 +1429,7 @@ msgstr "Перевірити"
 
 #: app/src/ui/assistant_mcp_prefs.rs:360 app/src/ui/calendar/editor.rs:198
 #: app/src/ui/calendar/quick.rs:226 app/src/ui/calendar/scope.rs:150
-#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3218
+#: app/src/ui/composer/editor.rs:344 app/src/ui/composer/mod.rs:3329
 #: app/src/ui/contacts/editor.rs:533 app/src/ui/contacts/editor.rs:610
 #: app/src/ui/dav_edit.rs:88 app/src/ui/rules.rs:665
 #: app/src/ui/sender_prefs.rs:210 app/src/ui/sender_prefs/signature.rs:79
@@ -2112,7 +2112,7 @@ msgstr "Лише нові"
 msgid "New and existing"
 msgstr "Нові й наявні"
 
-#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:654
+#: app/src/ui/calendar/editor.rs:654 app/src/ui/composer/mod.rs:660
 #: app/src/ui/eml_file.rs:67 app/src/ui/vacation.rs:289
 #: app/src/ui/vacation.rs:317 app/src/ui/window/loose.rs:80
 #: app/src/ui/window/loose.rs:162
@@ -2309,7 +2309,7 @@ msgstr "Не вдалося вкласти {file}: {reason}"
 msgid "Time zone"
 msgstr "Часовий пояс"
 
-#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:468
+#: app/src/ui/calendar/editor.rs:2129 app/src/ui/composer/mod.rs:474
 #: app/src/ui/thread_list.rs:437 app/src/ui/thread_list.rs:443
 #: app/src/ui/thread_list.rs:1391
 msgid "More"
@@ -2842,7 +2842,7 @@ msgstr "Пошук у календарі"
 msgid "Loading older events"
 msgstr "Завантаження давніших подій"
 
-#: app/src/ui/calendar/mod.rs:974 app/src/ui/window/shortcuts.rs:676
+#: app/src/ui/calendar/mod.rs:974 app/src/ui/window/shortcuts.rs:687
 msgid "Go to date"
 msgstr "Перейти до дати"
 
@@ -2887,7 +2887,7 @@ msgstr[0] "Прибрано {count} подію з вашого календар�
 msgstr[1] "Прибрано {count} події з вашого календаря"
 msgstr[2] "Прибрано {count} подій з вашого календаря"
 
-#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1519
+#: app/src/ui/calendar/mod.rs:2322 app/src/ui/composer/mod.rs:1561
 #: app/src/ui/contacts/mod.rs:287 app/src/ui/contacts/mod.rs:1525
 #: app/src/ui/window/cards.rs:142 app/src/ui/window/in_flight.rs:252
 #: app/src/ui/window/scheduled.rs:98 app/src/ui/window/shortcuts.rs:558
@@ -3394,7 +3394,7 @@ msgstr "Вкласти файли…"
 msgid "Templates"
 msgstr "Шаблони"
 
-#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1134
+#: app/src/ui/composer/mod.rs:158 app/src/ui/composer/mod.rs:1171
 msgid "Preview"
 msgstr "Попередній перегляд"
 
@@ -3410,397 +3410,473 @@ msgstr "Зашифрувати"
 msgid "Request Read Receipt"
 msgstr "Запитати підтвердження прочитання"
 
-#: app/src/ui/composer/mod.rs:433 app/src/ui/conversation.rs:2064
+#: app/src/ui/composer/mod.rs:439 app/src/ui/conversation.rs:2064
 msgid "Choose a Time…"
 msgstr "Вибрати час…"
 
-#: app/src/ui/composer/mod.rs:444 app/src/ui/composer/mod.rs:2197
+#: app/src/ui/composer/mod.rs:450 app/src/ui/composer/mod.rs:2239
 #: app/src/ui/sidebar.rs:1763 app/src/ui/sidebar.rs:2320
 msgid "Send Later"
 msgstr "Надіслати пізніше"
 
-#: app/src/ui/composer/mod.rs:446 app/src/ui/composer/mod.rs:1730
+#: app/src/ui/composer/mod.rs:452 app/src/ui/composer/mod.rs:1772
 msgid "Send (Ctrl+Enter)"
 msgstr "Надіслати (Ctrl+Enter)"
 
-#: app/src/ui/composer/mod.rs:450
+#: app/src/ui/composer/mod.rs:456
 msgid "Attach Files (Ctrl+Shift+A)"
 msgstr "Вкласти файли (Ctrl+Shift+A)"
 
-#: app/src/ui/composer/mod.rs:457
+#: app/src/ui/composer/mod.rs:463
 msgid "Save as Template…"
 msgstr "Зберегти як шаблон…"
 
-#: app/src/ui/composer/mod.rs:474
+#: app/src/ui/composer/mod.rs:480
 msgid "Add a recipient this computer can encrypt to."
 msgstr "Додайте отримувача, для якого цей комп'ютер може шифрувати."
 
-#: app/src/ui/composer/mod.rs:519
+#: app/src/ui/composer/mod.rs:525
 msgid "Recipients"
 msgstr "Отримувачі"
 
-#: app/src/ui/composer/mod.rs:520
+#: app/src/ui/composer/mod.rs:526
 msgid "Carbon copy"
 msgstr "Копія"
 
-#: app/src/ui/composer/mod.rs:521
+#: app/src/ui/composer/mod.rs:527
 msgid "Blind carbon copy"
 msgstr "Прихована копія"
 
-#: app/src/ui/composer/mod.rs:540
+#: app/src/ui/composer/mod.rs:546
 msgid "Cc/Bcc"
 msgstr "Копія/прихована копія"
 
-#: app/src/ui/composer/mod.rs:541 app/src/ui/composer/mod.rs:1313
+#: app/src/ui/composer/mod.rs:547 app/src/ui/composer/mod.rs:1355
 msgid "Show Cc and Bcc"
 msgstr "Показати копію та приховану копію"
 
-#: app/src/ui/composer/mod.rs:555
+#: app/src/ui/composer/mod.rs:561
 msgid "+suffix or .suffix"
 msgstr "+суфікс або .суфікс"
 
-#: app/src/ui/composer/mod.rs:558
+#: app/src/ui/composer/mod.rs:564
 msgid "Address Suffix"
 msgstr "Суфікс адреси"
 
-#: app/src/ui/composer/mod.rs:570 app/src/ui/composer/mod.rs:575
+#: app/src/ui/composer/mod.rs:576 app/src/ui/composer/mod.rs:581
 msgid "New Masked Address"
 msgstr "Нова замаскована адреса"
 
-#: app/src/ui/composer/mod.rs:592
+#: app/src/ui/composer/mod.rs:598
 msgid "Masked"
 msgstr "Замаскована"
 
-#: app/src/ui/composer/mod.rs:620 app/src/ui/composer/mod.rs:621
+#: app/src/ui/composer/mod.rs:626 app/src/ui/composer/mod.rs:627
 #: app/src/ui/rules.rs:464 app/src/ui/rules.rs:493
 #: app/src/ui/thread_list/sort.rs:55
 msgid "From"
 msgstr "Від"
 
-#: app/src/ui/composer/mod.rs:626 app/src/ui/rules.rs:465
+#: app/src/ui/composer/mod.rs:632 app/src/ui/rules.rs:465
 msgid "To"
 msgstr "Кому"
 
-#: app/src/ui/composer/mod.rs:630
+#: app/src/ui/composer/mod.rs:636
 msgid "Cc"
 msgstr "Копія"
 
-#: app/src/ui/composer/mod.rs:632
+#: app/src/ui/composer/mod.rs:638
 msgid "Bcc"
 msgstr "Прихована копія"
 
-#: app/src/ui/composer/mod.rs:642 app/src/ui/templates.rs:193
+#: app/src/ui/composer/mod.rs:648 app/src/ui/templates.rs:193
 #: app/src/ui/thread_list/sort.rs:56 app/src/ui/vacation.rs:278
 msgid "Subject"
 msgstr "Тема"
 
-#: app/src/ui/composer/mod.rs:681 app/src/ui/composer/mod.rs:685
+#: app/src/ui/composer/mod.rs:687 app/src/ui/composer/mod.rs:691
 msgid "Show trimmed content"
 msgstr "Показати обрізаний вміст"
 
-#: app/src/ui/composer/mod.rs:706
+#: app/src/ui/composer/mod.rs:712
 msgid "Formatting"
 msgstr "Форматування"
 
-#: app/src/ui/composer/mod.rs:725 app/src/ui/composer/mod.rs:1485
+#: app/src/ui/composer/mod.rs:741 app/src/ui/composer/mod.rs:1527
 msgid "Forwarded Message"
 msgstr "Переслане повідомлення"
 
-#: app/src/ui/composer/mod.rs:1311
+#: app/src/ui/composer/mod.rs:1353
 msgid "Hide Cc and Bcc"
 msgstr "Сховати копію та приховану копію"
 
-#: app/src/ui/composer/mod.rs:1403
+#: app/src/ui/composer/mod.rs:1445
 msgid "Remove Quoted Text"
 msgstr "Прибрати цитований текст"
 
-#: app/src/ui/composer/mod.rs:1404
+#: app/src/ui/composer/mod.rs:1446
 msgid "Do Not Forward the Original"
 msgstr "Не пересилати оригінал"
 
-#: app/src/ui/composer/mod.rs:1514
+#: app/src/ui/composer/mod.rs:1556
 msgid "Quoted text removed"
 msgstr "Цитований текст прибрано"
 
-#: app/src/ui/composer/mod.rs:1515
+#: app/src/ui/composer/mod.rs:1557
 msgid "Forwarded message removed"
 msgstr "Переслане повідомлення прибрано"
 
-#: app/src/ui/composer/mod.rs:1623
+#: app/src/ui/composer/mod.rs:1665
 msgid "Sending from {address}"
 msgstr "Надсилання з {address}"
 
-#: app/src/ui/composer/mod.rs:1629
+#: app/src/ui/composer/mod.rs:1671
 msgid "Could not make a masked address: {reason}"
 msgstr "Не вдалося створити замасковану адресу: {reason}"
 
-#: app/src/ui/composer/mod.rs:1694
+#: app/src/ui/composer/mod.rs:1736
 msgid "Scheduled to send {when}"
 msgstr "Заплановано надсилання {when}"
 
-#: app/src/ui/composer/mod.rs:1718 app/src/ui/composer/mod.rs:2219
+#: app/src/ui/composer/mod.rs:1760 app/src/ui/composer/mod.rs:2261
 msgid "Choose a sender and enter a permitted address suffix."
 msgstr "Виберіть відправника і введіть дозволений суфікс адреси."
 
-#: app/src/ui/composer/mod.rs:1893 app/src/ui/queued.rs:65
+#: app/src/ui/composer/mod.rs:1935 app/src/ui/queued.rs:65
 #: app/src/ui/window/press.rs:495
 msgid "Cancel Send"
 msgstr "Скасувати надсилання"
 
-#: app/src/ui/composer/mod.rs:2092 app/src/ui/window/scheduled.rs:97
+#: app/src/ui/composer/mod.rs:2134 app/src/ui/window/scheduled.rs:97
 msgid "Sending…"
 msgstr "Надсилання…"
 
-#: app/src/ui/composer/mod.rs:2144
+#: app/src/ui/composer/mod.rs:2186
 msgid "Attachment Missing?"
 msgstr "Забули вкладення?"
 
-#: app/src/ui/composer/mod.rs:2146
+#: app/src/ui/composer/mod.rs:2188
 msgid "The message says “{sentence}” and carries no file."
 msgstr "У повідомленні сказано «{sentence}», але файлу немає."
 
-#: app/src/ui/composer/mod.rs:2151
+#: app/src/ui/composer/mod.rs:2193
 msgid "Add Attachment"
 msgstr "Додати вкладення"
 
-#: app/src/ui/composer/mod.rs:2152
+#: app/src/ui/composer/mod.rs:2194
 msgid "Send Anyway"
 msgstr "Усе одно надіслати"
 
-#: app/src/ui/composer/mod.rs:2174
+#: app/src/ui/composer/mod.rs:2216
 msgid "Send Without Encryption?"
 msgstr "Надіслати без шифрування?"
 
-#: app/src/ui/composer/mod.rs:2176
+#: app/src/ui/composer/mod.rs:2218
 msgid "This message was to go out encrypted, and it cannot be. {reason}"
 msgstr ""
 "Це повідомлення мало бути надіслане зашифрованим, але це неможливо. {reason}"
 
-#: app/src/ui/composer/mod.rs:2182
+#: app/src/ui/composer/mod.rs:2224
 msgid "Send Readable"
 msgstr "Надіслати незашифрованим"
 
-#: app/src/ui/composer/mod.rs:2198
+#: app/src/ui/composer/mod.rs:2240
 msgid "Penguin Mail sends it at this time while it runs, even in the tray."
 msgstr ""
 "Penguin Mail надішле його в цей час, якщо працюватиме, навіть у системному "
 "лотку."
 
-#: app/src/ui/composer/mod.rs:2199
+#: app/src/ui/composer/mod.rs:2241
 msgid "Schedule"
 msgstr "Запланувати"
 
-#: app/src/ui/composer/mod.rs:2304
+#: app/src/ui/composer/mod.rs:2346
 msgid "Draft saved, encrypted to your own key"
 msgstr "Чернетку збережено, зашифровано вашим власним ключем"
 
-#: app/src/ui/composer/mod.rs:2306
+#: app/src/ui/composer/mod.rs:2348
 msgid "Draft saved"
 msgstr "Чернетку збережено"
 
-#: app/src/ui/composer/mod.rs:2388 app/src/ui/composer/mod.rs:2391
+#: app/src/ui/composer/mod.rs:2430 app/src/ui/composer/mod.rs:2433
 msgid "That account is not connected."
 msgstr "Цей обліковий запис не під'єднано."
 
-#: app/src/ui/composer/mod.rs:2400
+#: app/src/ui/composer/mod.rs:2442
 msgid "Save as Draft?"
 msgstr "Зберегти як чернетку?"
 
-#: app/src/ui/composer/mod.rs:2404 app/src/ui/contacts/mod.rs:1705
+#: app/src/ui/composer/mod.rs:2446 app/src/ui/contacts/mod.rs:1705
 msgid "Discard"
 msgstr "Відкинути"
 
-#: app/src/ui/composer/mod.rs:2406
+#: app/src/ui/composer/mod.rs:2448
 msgid "Save Draft"
 msgstr "Зберегти чернетку"
 
-#: app/src/ui/composer/mod.rs:2448
+#: app/src/ui/composer/mod.rs:2490
 msgid "Attach Files"
 msgstr "Вкласти файли"
 
-#: app/src/ui/composer/mod.rs:2487
+#: app/src/ui/composer/mod.rs:2529
 msgid "{files}  ·  {size}"
 msgstr "{files}  ·  {size}"
 
-#: app/src/ui/composer/mod.rs:2492
+#: app/src/ui/composer/mod.rs:2534
 msgid "{count} attachment"
 msgid_plural "{count} attachments"
 msgstr[0] "{count} вкладення"
 msgstr[1] "{count} вкладення"
 msgstr[2] "{count} вкладень"
 
-#: app/src/ui/composer/mod.rs:2533
+#: app/src/ui/composer/mod.rs:2575
 msgid "Open {file}"
 msgstr "Відкрити {file}"
 
-#: app/src/ui/composer/mod.rs:2586
+#: app/src/ui/composer/mod.rs:2628
 msgid "Bold (Ctrl+B)"
 msgstr "Жирний (Ctrl+B)"
 
-#: app/src/ui/composer/mod.rs:2587
+#: app/src/ui/composer/mod.rs:2629
 msgid "Italic (Ctrl+I)"
 msgstr "Курсив (Ctrl+I)"
 
-#: app/src/ui/composer/mod.rs:2590
+#: app/src/ui/composer/mod.rs:2630
+msgid "Underline (Ctrl+U)"
+msgstr "Підкреслений (Ctrl+U)"
+
+#: app/src/ui/composer/mod.rs:2633
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr "Закреслений (Ctrl+Shift+X)"
 
-#: app/src/ui/composer/mod.rs:2593
+#: app/src/ui/composer/mod.rs:2636
 msgid "Code (Ctrl+E)"
 msgstr "Код (Ctrl+E)"
 
-#: app/src/ui/composer/mod.rs:2630
+#: app/src/ui/composer/mod.rs:2657
+msgid "Text Color"
+msgstr "Колір тексту"
+
+#: app/src/ui/composer/mod.rs:2658
+msgid "Highlight Color"
+msgstr "Колір виділення"
+
+#: app/src/ui/composer/mod.rs:2682
 msgid "Link (Ctrl+K)"
 msgstr "Посилання (Ctrl+K)"
 
-#: app/src/ui/composer/mod.rs:2640
+#: app/src/ui/composer/mod.rs:2692
 msgid "Bulleted List (Ctrl+Shift+8)"
 msgstr "Маркований список (Ctrl+Shift+8)"
 
-#: app/src/ui/composer/mod.rs:2645
+#: app/src/ui/composer/mod.rs:2697
 msgid "Numbered List (Ctrl+Shift+7)"
 msgstr "Нумерований список (Ctrl+Shift+7)"
 
-#: app/src/ui/composer/mod.rs:2650
+#: app/src/ui/composer/mod.rs:2702
 msgid "Quote (Ctrl+Shift+9)"
 msgstr "Цитата (Ctrl+Shift+9)"
 
-#: app/src/ui/composer/mod.rs:2670
+#: app/src/ui/composer/mod.rs:2718
+msgid "Align Left"
+msgstr "За лівим краєм"
+
+#: app/src/ui/composer/mod.rs:2719
+msgid "Align Center"
+msgstr "По центру"
+
+#: app/src/ui/composer/mod.rs:2720
+msgid "Align Right"
+msgstr "За правим краєм"
+
+#: app/src/ui/composer/mod.rs:2721
+msgid "Justify"
+msgstr "За шириною"
+
+#: app/src/ui/composer/mod.rs:2732 app/src/ui/composer/mod.rs:2736
+msgid "Alignment"
+msgstr "Вирівнювання"
+
+#: app/src/ui/composer/mod.rs:2747
 msgid "Insert Image (Ctrl+Shift+P)"
 msgstr "Вставити зображення (Ctrl+Shift+P)"
 
-#: app/src/ui/composer/mod.rs:2680
+#: app/src/ui/composer/mod.rs:2757
 msgid "Paragraph"
 msgstr "Абзац"
 
-#: app/src/ui/composer/mod.rs:2681
+#: app/src/ui/composer/mod.rs:2758
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
-#: app/src/ui/composer/mod.rs:2682
+#: app/src/ui/composer/mod.rs:2759
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
-#: app/src/ui/composer/mod.rs:2683
+#: app/src/ui/composer/mod.rs:2760
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
-#: app/src/ui/composer/mod.rs:2684
+#: app/src/ui/composer/mod.rs:2761
 msgid "Code Block"
 msgstr "Блок коду"
 
-#: app/src/ui/composer/mod.rs:2698
+#: app/src/ui/composer/mod.rs:2775
 msgid "Turn Markdown into Formatting"
 msgstr "Перетворити Markdown на форматування"
 
-#: app/src/ui/composer/mod.rs:2702
+#: app/src/ui/composer/mod.rs:2779
 msgid "Clear Formatting"
 msgstr "Очистити форматування"
 
-#: app/src/ui/composer/mod.rs:2708
+#: app/src/ui/composer/mod.rs:2785
 msgid "Write in Markdown"
 msgstr "Писати в Markdown"
 
-#: app/src/ui/composer/mod.rs:2715 app/src/ui/composer/mod.rs:2719
+#: app/src/ui/composer/mod.rs:2792 app/src/ui/composer/mod.rs:2796
 msgid "More Formatting"
 msgstr "Інше форматування"
 
-#: app/src/ui/composer/mod.rs:2763
+#: app/src/ui/composer/mod.rs:2854
 msgid "Add a Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:2769
+#: app/src/ui/composer/mod.rs:2860
 msgid "Text"
 msgstr "Текст"
 
-#: app/src/ui/composer/mod.rs:2781
+#: app/src/ui/composer/mod.rs:2872
 msgid "Add Link"
 msgstr "Додати посилання"
 
-#: app/src/ui/composer/mod.rs:2817
+#: app/src/ui/composer/mod.rs:2908
 msgid "Markdown formatted"
 msgstr "Markdown відформатовано"
 
-#: app/src/ui/composer/mod.rs:2960
+#: app/src/ui/composer/mod.rs:3051
 msgid "Pasted as rich text"
 msgstr "Вставлено як форматований текст"
 
-#: app/src/ui/composer/mod.rs:2961
+#: app/src/ui/composer/mod.rs:3052
 msgid "Paste as Plain Text"
 msgstr "Вставити як звичайний текст"
 
-#: app/src/ui/composer/mod.rs:2995
+#: app/src/ui/composer/mod.rs:3086
 msgid "Editing as Markdown"
 msgstr "Редагування в Markdown"
 
-#: app/src/ui/composer/mod.rs:3031
+#: app/src/ui/composer/mod.rs:3142
 msgid "Images"
 msgstr "Зображення"
 
-#: app/src/ui/composer/mod.rs:3036
+#: app/src/ui/composer/mod.rs:3147
 msgid "Insert Image"
 msgstr "Вставити зображення"
 
-#: app/src/ui/composer/mod.rs:3083
+#: app/src/ui/composer/mod.rs:3194
 msgid "Could not read the file: {reason}"
 msgstr "Не вдалося прочитати файл: {reason}"
 
-#: app/src/ui/composer/mod.rs:3157
+#: app/src/ui/composer/mod.rs:3268
 msgid "No Templates Yet"
 msgstr "Шаблонів ще немає"
 
-#: app/src/ui/composer/mod.rs:3207
+#: app/src/ui/composer/mod.rs:3318
 msgid "Save as Template"
 msgstr "Зберегти як шаблон"
 
-#: app/src/ui/composer/mod.rs:3209
+#: app/src/ui/composer/mod.rs:3320
 msgid "Placeholders such as {{first_name}} fill in each time you use it."
 msgstr ""
 "Заповнювачі на зразок {{first_name}} заповнюються щоразу, коли ви його "
 "використовуєте."
 
-#: app/src/ui/composer/mod.rs:3237 app/src/ui/templates.rs:281
+#: app/src/ui/composer/mod.rs:3348 app/src/ui/templates.rs:281
 msgid "Give the template a name"
 msgstr "Дайте шаблону назву"
 
-#: app/src/ui/composer/mod.rs:3245
+#: app/src/ui/composer/mod.rs:3356
 msgid "Template saved"
 msgstr "Шаблон збережено"
 
-#: app/src/ui/composer/mod.rs:3248
+#: app/src/ui/composer/mod.rs:3359
 msgid "Template not saved: {reason}"
 msgstr "Шаблон не збережено: {reason}"
 
-#: app/src/ui/composer/mod.rs:3371
+#: app/src/ui/composer/mod.rs:3482
 msgid "This looks like Markdown"
 msgstr "Схоже на Markdown"
 
-#: app/src/ui/composer/mod.rs:3377
+#: app/src/ui/composer/mod.rs:3488
 msgid "Format"
 msgstr "Форматувати"
 
-#: app/src/ui/composer/mod.rs:3378
+#: app/src/ui/composer/mod.rs:3489
 msgid "Turn the Markdown into rich text"
 msgstr "Перетворити Markdown на форматований текст"
 
-#: app/src/ui/composer/mod.rs:3384 app/src/ui/composer/mod.rs:3388
+#: app/src/ui/composer/mod.rs:3495 app/src/ui/composer/mod.rs:3499
 msgid "Dismiss"
 msgstr "Закрити"
 
-#: app/src/ui/composer/mod.rs:3471
+#: app/src/ui/composer/mod.rs:3561 app/src/ui/composer/mod.rs:3576
+msgid "Yellow"
+msgstr "Жовтий"
+
+#: app/src/ui/composer/mod.rs:3562 app/src/ui/composer/mod.rs:3577
+msgid "Green"
+msgstr "Зелений"
+
+#: app/src/ui/composer/mod.rs:3563
+msgid "Teal"
+msgstr "Бірюзовий"
+
+#: app/src/ui/composer/mod.rs:3564 app/src/ui/composer/mod.rs:3578
+msgid "Blue"
+msgstr "Синій"
+
+#: app/src/ui/composer/mod.rs:3565
+msgid "Pink"
+msgstr "Рожевий"
+
+#: app/src/ui/composer/mod.rs:3566 app/src/ui/composer/mod.rs:3579
+msgid "Purple"
+msgstr "Фіолетовий"
+
+#: app/src/ui/composer/mod.rs:3567 app/src/ui/composer/mod.rs:3575
+msgid "Orange"
+msgstr "Помаранчевий"
+
+#: app/src/ui/composer/mod.rs:3568 app/src/ui/composer/mod.rs:3573
+msgid "Gray"
+msgstr "Сірий"
+
+#: app/src/ui/composer/mod.rs:3572
+msgid "Black"
+msgstr "Чорний"
+
+#: app/src/ui/composer/mod.rs:3574
+msgid "Red"
+msgstr "Червоний"
+
+#: app/src/ui/composer/mod.rs:3669 app/src/ui/composer/mod.rs:3672
+msgid "No Color"
+msgstr "Без кольору"
+
+#: app/src/ui/composer/mod.rs:3745
 msgid "The draft is kept on this computer, so you can finish it later here."
 msgstr ""
 "Чернетка зберігається на цьому комп'ютері, тож ви зможете завершити її тут "
 "пізніше."
 
-#: app/src/ui/composer/mod.rs:3475
+#: app/src/ui/composer/mod.rs:3749
 msgid ""
 "The draft is kept in {provider}, so you can finish it later on any device."
 msgstr ""
 "Чернетка зберігається в {provider}, тож ви зможете завершити її пізніше на "
 "будь-якому пристрої."
 
-#: app/src/ui/composer/mod.rs:3479
+#: app/src/ui/composer/mod.rs:3753
 msgid ""
 "The draft is kept in your account, so you can finish it later on any device."
 msgstr ""
@@ -3831,7 +3907,7 @@ msgstr "Прибрати {recipient}"
 msgid "Press Delete to remove, or the Menu key to move"
 msgstr "Натисніть Delete, щоб прибрати, або клавішу Меню, щоб перемістити"
 
-#: app/src/ui/composer/richbuffer.rs:45
+#: app/src/ui/composer/richbuffer.rs:47
 msgid "Picture"
 msgstr "Зображення"
 
@@ -6875,7 +6951,7 @@ msgstr "Перемістити {account} вниз"
 #: app/src/ui/preferences/dialog.rs:27 app/src/ui/preferences/dialog.rs:33
 #: app/src/ui/preferences/dialog.rs:82 app/src/ui/preferences/dialog.rs:83
 #: app/src/ui/preferences/dialog.rs:354 app/src/ui/preferences/dialog.rs:356
-#: app/src/ui/window.rs:4120 app/src/ui/window/shortcuts.rs:717
+#: app/src/ui/window.rs:4120 app/src/ui/window/shortcuts.rs:728
 msgid "Preferences"
 msgstr "Параметри"
 
@@ -7920,7 +7996,7 @@ msgstr "Фільтр повідомлень (увімкнено)"
 msgid "Pull to check for mail"
 msgstr "Потягніть, щоб перевірити пошту"
 
-#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:1091
+#: app/src/ui/thread_list/pull.rs:126 app/src/ui/window/shortcuts.rs:1102
 msgid "Checking for mail"
 msgstr "Перевірка пошти"
 
@@ -8497,7 +8573,7 @@ msgstr "Нова розумна скринька…"
 msgid "Customize Mailboxes…"
 msgstr "Налаштувати скриньки…"
 
-#: app/src/ui/window.rs:4121 app/src/ui/window/shortcuts.rs:1051
+#: app/src/ui/window.rs:4121 app/src/ui/window/shortcuts.rs:1062
 msgid "Keyboard Shortcuts"
 msgstr "Комбінації клавіш"
 
@@ -8961,7 +9037,7 @@ msgstr "Повідомлення від {sender}"
 msgid "This Message"
 msgstr "Це повідомлення"
 
-#: app/src/ui/window/message_menu.rs:404 app/src/ui/window/shortcuts.rs:1237
+#: app/src/ui/window/message_menu.rs:404 app/src/ui/window/shortcuts.rs:1248
 msgid "Copied {address}"
 msgstr "Скопійовано {address}"
 
@@ -9468,98 +9544,102 @@ msgid "Insert image"
 msgstr "Вставити зображення"
 
 #: app/src/ui/window/shortcuts.rs:607
-msgid "Bold, italic, link"
-msgstr "Жирний, курсив, посилання"
+msgid "Bold, italic, underline, link"
+msgstr "Жирний, курсив, підкреслення, посилання"
 
-#: app/src/ui/window/shortcuts.rs:616
+#: app/src/ui/window/shortcuts.rs:617
+msgid "Align left, center, right or justify"
+msgstr "Вирівнювання за лівим краєм, по центру, за правим краєм або за шириною"
+
+#: app/src/ui/window/shortcuts.rs:627
 msgid "Save draft"
 msgstr "Зберегти чернетку"
 
-#: app/src/ui/window/shortcuts.rs:621
+#: app/src/ui/window/shortcuts.rs:632
 msgid "Show mail"
 msgstr "Показати пошту"
 
-#: app/src/ui/window/shortcuts.rs:626
+#: app/src/ui/window/shortcuts.rs:637
 msgid "Show the calendar"
 msgstr "Показати календар"
 
-#: app/src/ui/window/shortcuts.rs:631
+#: app/src/ui/window/shortcuts.rs:642
 msgid "Show contacts"
 msgstr "Показати контакти"
 
-#: app/src/ui/window/shortcuts.rs:636
+#: app/src/ui/window/shortcuts.rs:647
 msgid "Go to today"
 msgstr "Перейти до сьогодні"
 
-#: app/src/ui/window/shortcuts.rs:641
+#: app/src/ui/window/shortcuts.rs:652
 msgid "Day, week, month or agenda"
 msgstr "День, тиждень, місяць або розклад"
 
-#: app/src/ui/window/shortcuts.rs:646
+#: app/src/ui/window/shortcuts.rs:657
 msgid "Previous or next"
 msgstr "Попередній або наступний"
 
-#: app/src/ui/window/shortcuts.rs:651
+#: app/src/ui/window/shortcuts.rs:662
 msgid "Edit the event"
 msgstr "Змінити подію"
 
-#: app/src/ui/window/shortcuts.rs:656
+#: app/src/ui/window/shortcuts.rs:667
 msgid "Show the event"
 msgstr "Показати подію"
 
-#: app/src/ui/window/shortcuts.rs:661
+#: app/src/ui/window/shortcuts.rs:672
 msgid "Delete the event, with Undo"
 msgstr "Вилучити подію з можливістю скасування"
 
-#: app/src/ui/window/shortcuts.rs:666
+#: app/src/ui/window/shortcuts.rs:677
 msgid "New event"
 msgstr "Нова подія"
 
-#: app/src/ui/window/shortcuts.rs:671
+#: app/src/ui/window/shortcuts.rs:682
 msgid "Search the calendar"
 msgstr "Пошук у календарі"
 
-#: app/src/ui/window/shortcuts.rs:681
+#: app/src/ui/window/shortcuts.rs:692
 msgid "Undo, while its toast is still up"
 msgstr "Скасувати, поки сповіщення ще видно"
 
-#: app/src/ui/window/shortcuts.rs:686
+#: app/src/ui/window/shortcuts.rs:697
 msgid "Move the focused event a day earlier or later"
 msgstr "Перемістити подію у фокусі на день раніше чи пізніше"
 
-#: app/src/ui/window/shortcuts.rs:691
+#: app/src/ui/window/shortcuts.rs:702
 msgid "Move the focused event by 15 minutes"
 msgstr "Перемістити подію у фокусі на 15 хвилин"
 
-#: app/src/ui/window/shortcuts.rs:696
+#: app/src/ui/window/shortcuts.rs:707
 msgid "Change when the focused event ends"
 msgstr "Змінити час завершення події у фокусі"
 
-#: app/src/ui/window/shortcuts.rs:704
+#: app/src/ui/window/shortcuts.rs:715
 msgid "Change when the focused event starts"
 msgstr "Змінити час початку події у фокусі"
 
-#: app/src/ui/window/shortcuts.rs:712
+#: app/src/ui/window/shortcuts.rs:723
 msgid "Refresh the calendar"
 msgstr "Оновити календар"
 
-#: app/src/ui/window/shortcuts.rs:722
+#: app/src/ui/window/shortcuts.rs:733
 msgid "Keyboard shortcuts"
 msgstr "Комбінації клавіш"
 
-#: app/src/ui/window/shortcuts.rs:727
+#: app/src/ui/window/shortcuts.rs:738
 msgid "Show or hide mailboxes"
 msgstr "Показати або сховати поштові скриньки"
 
-#: app/src/ui/window/shortcuts.rs:732
+#: app/src/ui/window/shortcuts.rs:743
 msgid "Show or hide the assistant"
 msgstr "Показати або сховати асистента"
 
-#: app/src/ui/window/shortcuts.rs:737
+#: app/src/ui/window/shortcuts.rs:748
 msgid "Close window"
 msgstr "Закрити вікно"
 
-#: app/src/ui/window/shortcuts.rs:1231
+#: app/src/ui/window/shortcuts.rs:1242
 msgid "Link copied without trackers"
 msgstr "Посилання скопійовано без трекерів"
 
@@ -12297,45 +12377,9 @@ msgstr "%A, %-d %B"
 msgid "{day} {time}"
 msgstr "{day} {time}"
 
-#: client/src/format.rs:322 client/src/format.rs:457
-msgid "Blue"
-msgstr "Синій"
-
-#: client/src/format.rs:323 client/src/format.rs:456
-msgid "Teal"
-msgstr "Бірюзовий"
-
-#: client/src/format.rs:324 client/src/format.rs:455
-msgid "Green"
-msgstr "Зелений"
-
-#: client/src/format.rs:325 client/src/format.rs:454
-msgid "Yellow"
-msgstr "Жовтий"
-
-#: client/src/format.rs:326 client/src/format.rs:453
-msgid "Orange"
-msgstr "Помаранчевий"
-
-#: client/src/format.rs:327 client/src/format.rs:452
-msgid "Red"
-msgstr "Червоний"
-
-#: client/src/format.rs:328 client/src/format.rs:459
-msgid "Pink"
-msgstr "Рожевий"
-
-#: client/src/format.rs:329 client/src/format.rs:458
-msgid "Purple"
-msgstr "Фіолетовий"
-
 #: client/src/format.rs:330
 msgid "Slate"
 msgstr "Сланцевий"
-
-#: client/src/format.rs:460
-msgid "Gray"
-msgstr "Сірий"
 
 #: client/src/gmail_password.rs:54
 msgid "Sign In Another Way"
@@ -16615,6 +16659,9 @@ msgstr "Позначити як не спам"
 #: sync/src/triage.rs:70
 msgid "Move to {folder}"
 msgstr "Перемістити до {folder}"
+
+#~ msgid "Bold, italic, link"
+#~ msgstr "Жирний, курсив, посилання"
 
 #~ msgid ""
 #~ "Ask supported models to think before answering. Turning this off can make "
