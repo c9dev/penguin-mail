@@ -1243,13 +1243,13 @@ impl Editor {
     /// the writer's words is still `old` as it was left. Only those lines
     /// change, so the cursor stays where it was and Undo still reaches
     /// everything typed before. False when nothing changed.
-    pub fn swap_signature(&self, old: &str, new: &str) -> bool {
+    pub fn swap_signature(&self, old: &str, new: &str, separator: bool) -> bool {
         if self.format.get() == ComposeFormat::Rich {
             let anchors = self.anchors.borrow();
             let blocks = (0..self.buffer.line_count())
                 .filter_map(|line| richbuffer::read_line(&self.buffer, &anchors, line));
             let Some((first, removed, mut replacement)) =
-                mailrs_client::compose::rich_signature_change(blocks, old, new)
+                mailrs_client::compose::rich_signature_change(blocks, old, new, separator)
             else {
                 return false;
             };
@@ -1295,7 +1295,9 @@ impl Editor {
             self.busy.set(false);
             return true;
         }
-        let Some(change) = signature_change(&self.lines_to_quote(old), old, new) else {
+        let Some(change) =
+            signature_change(&self.lines_to_quote(old, separator), old, new, separator)
+        else {
             return false;
         };
         self.replace_lines(&change);
@@ -1306,7 +1308,7 @@ impl Editor {
     /// quoted line in rich text has no `>` of its own, so it gets one here
     /// for [`signature_change`] to recognise it by. Read the expected signature's
     /// lines after its separator before stopping at a quote within it.
-    fn lines_to_quote(&self, signature: &str) -> Vec<String> {
+    fn lines_to_quote(&self, signature: &str, separator: bool) -> Vec<String> {
         let buffer = &self.buffer;
         let rich = self.format.get() == ComposeFormat::Rich;
         let mut lines = Vec::new();
@@ -1322,8 +1324,13 @@ impl Editor {
             let text = buffer
                 .text(&start, &line_end(buffer, line), false)
                 .to_string();
-            if line >= signature_end && text.trim_end() == "--" {
-                signature_end = line + 1 + signature_lines;
+            // With no separator the signature starts at its own first line.
+            let starts = match separator {
+                true => text.trim_end() == "--",
+                false => Some(text.trim_end()) == signature.trim_end().lines().next(),
+            };
+            if line >= signature_end && starts {
+                signature_end = line + i32::from(separator) + signature_lines;
             }
             let depth = match rich {
                 true => richbuffer::quote_at(buffer, line),
@@ -1680,6 +1687,7 @@ pub(super) mod checks {
         a_new_signature_leaves_the_cursor_and_undo_alone();
         a_new_signature_keeps_the_quote_below_it();
         markdown_signature_quotes_follow_the_sender();
+        a_signature_with_no_separator_follows_the_sender();
         a_keystroke_looks_at_its_own_lines_only();
         the_body_is_read_once_for_a_draft();
         an_unfolded_quote_lands_where_the_folded_one_would_go();
@@ -2534,17 +2542,39 @@ pub(super) mod checks {
         editor.fill(
             &format!(
                 "{}{}",
-                mailrs_client::compose::with_signature("Hello", old),
+                mailrs_client::compose::with_signature("Hello", old, true),
                 history
             ),
             None,
             &[],
         );
-        assert!(editor.swap_signature(old, new));
+        assert!(editor.swap_signature(old, new, true));
         assert!(editor.markdown().contains(new));
-        assert!(editor.swap_signature(new, ""));
+        assert!(editor.swap_signature(new, "", true));
         assert!(!editor.markdown().contains("example.com"));
         assert!(editor.markdown().ends_with(history));
+    }
+
+    fn a_signature_with_no_separator_follows_the_sender() {
+        const BODY: &str = "Hi Ann,\n\nDana\n\nOn Monday, Ann wrote:\n> hi";
+        for format in [ComposeFormat::Rich, ComposeFormat::Markdown] {
+            let view = gtk::TextView::new();
+            let editor = Editor::new(&view, format);
+            editor.fill(BODY, None, &[]);
+            assert!(
+                editor.swap_signature("Dana", "Dana Reyes", false),
+                "{format:?}"
+            );
+            let text = match format {
+                ComposeFormat::Markdown => editor.markdown(),
+                ComposeFormat::Rich => editor.rich().to_plain(),
+            };
+            assert!(text.contains("Dana Reyes"), "{format:?} {text}");
+            assert!(
+                !text.contains("--") && text.contains("> hi"),
+                "{format:?} {text}"
+            );
+        }
     }
 
     fn a_new_signature_keeps_the_quote_below_it() {
@@ -2552,12 +2582,12 @@ pub(super) mod checks {
             let view = gtk::TextView::new();
             let editor = Editor::new(&view, ComposeFormat::Rich);
             let mut body =
-                RichBody::from_markdown(&mailrs_client::compose::with_signature("", old));
+                RichBody::from_markdown(&mailrs_client::compose::with_signature("", old, true));
             let quote =
                 Block::new(BlockKind::Paragraph, vec![Span::plain("Original message")]).quoted(1);
             body.blocks.push(quote.clone());
             editor.fill("", Some(&body), &[]);
-            assert!(editor.swap_signature(old, "Dana Reyes"));
+            assert!(editor.swap_signature(old, "Dana Reyes", true));
             assert_eq!(editor.rich().blocks.last(), Some(&quote));
         }
     }
@@ -2573,9 +2603,9 @@ pub(super) mod checks {
             editor.buffer.insert_at_cursor("!");
             editor.buffer.end_user_action();
             let before = editor.markdown();
-            let wanted = restyle_signature(&before, "Dana", "Dana Reyes\nSales");
+            let wanted = restyle_signature(&before, "Dana", "Dana Reyes\nSales", true);
 
-            assert!(editor.swap_signature("Dana", "Dana Reyes\nSales"));
+            assert!(editor.swap_signature("Dana", "Dana Reyes\nSales", true));
             match format {
                 ComposeFormat::Markdown => assert_eq!(editor.markdown(), wanted),
                 ComposeFormat::Rich => assert_eq!(
@@ -2587,7 +2617,7 @@ pub(super) mod checks {
             assert_eq!(cursor.offset(), 7, "{format:?}");
             assert!(editor.buffer.can_undo(), "{format:?}");
             // A signature the writer rewrote stays as they wrote it.
-            assert!(!editor.swap_signature("Dana", "Sales"), "{format:?}");
+            assert!(!editor.swap_signature("Dana", "Sales", true), "{format:?}");
         }
     }
 }

@@ -226,13 +226,15 @@ pub(super) fn marked(
     markdown: &str,
     rich: Option<&RichBody>,
     shown: &str,
+    separator: bool,
 ) -> Option<(String, Option<RichBody>)> {
     if shown.trim().is_empty() {
         return None;
     }
     match rich {
         Some(rich) => {
-            let (first, len, _) = rich_signature_change(rich.blocks.iter().cloned(), shown, shown)?;
+            let (first, len, _) =
+                rich_signature_change(rich.blocks.iter().cloned(), shown, shown, separator)?;
             let mut marked = rich.clone();
             marked.blocks.splice(
                 first..first + len,
@@ -245,9 +247,9 @@ pub(super) fn marked(
             Some((markdown.to_string(), Some(marked)))
         }
         None => {
-            let end = quote_after_signature(markdown, shown).unwrap_or(markdown.len());
+            let end = quote_after_signature(markdown, shown, separator).unwrap_or(markdown.len());
             let head = markdown[..end].trim_end();
-            let start = signature_starts_at(head, shown)?;
+            let start = signature_starts_at(head, shown, separator)?;
             let rest = &markdown[end..];
             let marked = match rest.is_empty() {
                 true => format!("{}\n\n{MARK}\n", &markdown[..start]),
@@ -648,7 +650,7 @@ mod tests {
         };
         let mut draft = super::super::Draft::new(1, from);
         let signature = expand(template, "dana@example.com").unwrap();
-        draft.markdown = super::super::with_signature(body, &signature.shown);
+        draft.markdown = super::super::with_signature(body, &signature.shown, true);
         if rich {
             draft.rich = Some(RichBody::from_markdown(&draft.markdown));
         }
@@ -697,6 +699,7 @@ mod tests {
             draft.rich.as_ref(),
             draft.quoted.as_deref(),
             draft.html_signature.as_ref(),
+            draft.signature_separator,
         )
     }
 

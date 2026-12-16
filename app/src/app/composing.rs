@@ -193,12 +193,10 @@ impl App {
 
     /// `draft`, with the signature when `signature` asks for it.
     pub(super) fn signed_when(&self, draft: Draft, signature: Signature) -> Draft {
-        let mut draft = match signature {
+        match signature {
             Signature::Add => self.signed(draft),
             Signature::AsWritten => draft,
-        };
-        draft.signature_separator = self.settings.borrow().signature_separator;
-        draft
+        }
     }
 
     /// `draft` with the signature of the address it comes from. Gmail keeps
@@ -208,9 +206,11 @@ impl App {
         let account = self.account_email(draft.account_id);
         let settings = self.settings.borrow();
         let template = settings.signature_for(&account, &draft.from.email);
+        draft.signature_separator = settings.signature_separator;
         draft.markdown = mailrs_client::compose::with_signature(
             &draft.markdown,
             &mailrs_client::compose::expand_signature(template, &draft.from.email),
+            draft.signature_separator,
         );
         draft.html_signature =
             mailrs_client::compose::expand_html_signature(template, &draft.from.email);

@@ -9,7 +9,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 - Create a rule from a message in the list or its menu, choosing its sender, recipient, subject or attachments. Sieve and local rules can also match a sender domain and its subdomains.
 - Send as Plain Text, in the composer's More menu, sends a message as plain text only, with no HTML version. Line breaks, quote marks and attachments stay.
-- A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out of the messages you send. It stays on by default.
+- A Signature Separator switch in Preferences, under Writing, leaves the "-- " line out above your signature, in the composer and in what you send. It stays on by default.
 - Folders with subfolders in the sidebar have an arrow that hides or shows them, or Left and Right on the keyboard. Penguin Mail remembers which ones you closed.
 
 ### Improved

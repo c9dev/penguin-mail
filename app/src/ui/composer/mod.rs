@@ -1337,7 +1337,10 @@ impl Composer {
     /// under it, as it goes out: an untouched HTML signature of the address
     /// it goes out from stands as its HTML, as it does in the sent message.
     fn html(&self) -> String {
-        let quoted = self.base.borrow().quoted.clone();
+        let (quoted, separator) = {
+            let base = self.base.borrow();
+            (base.quoted.clone(), base.signature_separator)
+        };
         let written = self.editor.written();
         let signature = self.identity().and_then(|identity| {
             mailrs_client::compose::expand_html_signature(
@@ -1350,6 +1353,7 @@ impl Composer {
             written.rich.as_ref(),
             quoted.as_deref(),
             signature.as_ref(),
+            separator,
         );
         if let Some(forwarded) = &self.base.borrow().forwarded {
             html.push_str(&forwarded.to_html());
@@ -1679,7 +1683,11 @@ impl Composer {
         let new =
             mailrs_client::compose::expand_signature(&identity.signature, &identity.address.email);
         let old = self.signature.borrow().clone();
-        if old != new && self.editor.swap_signature(&old, &new) {
+        if old != new
+            && self
+                .editor
+                .swap_signature(&old, &new, self.base.borrow().signature_separator)
+        {
             self.signature.replace(new);
             self.check_send();
         }
