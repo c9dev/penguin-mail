@@ -53,6 +53,12 @@ struct PenguinMailApp: App {
                 }
                 .disabled({ if case .running = start { false } else { true } }())
             }
+            CommandGroup(after: .newItem) {
+                Button(tr("Hide My Email…")) {
+                    if case .running(let core) = start { core.hideMyEmail() }
+                }
+                .disabled({ if case .running = start { false } else { true } }())
+            }
         }
 
         WindowGroup(id: "composer", for: UInt64.self) { $id in

@@ -135,4 +135,19 @@ struct AccountPagesRenderTests {
         await sheet.switchNow()
         try render(SwitchToJmapSheet(sheet: sheet) {}, named: "switch", size: CGSize(width: 480, height: 640))
     }
+
+    @Test func theHideMyEmailSheetDraws() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let sheet = HideMyEmail(mail: mail)
+        defer { sheet.close() }
+        await sheet.load()
+        try render(HideMyEmailSheet(sheet: sheet) {}, named: "hide-form", size: CGSize(width: 520, height: 560))
+        sheet.note = "Rail pass"
+        await sheet.create()
+        try render(HideMyEmailSheet(sheet: sheet) {}, named: "hide-created", size: CGSize(width: 520, height: 560))
+        sheet.showList()
+        sheet.toast = "Address copied"
+        try render(HideMyEmailSheet(sheet: sheet) {}, named: "hide-list", size: CGSize(width: 520, height: 560))
+    }
 }

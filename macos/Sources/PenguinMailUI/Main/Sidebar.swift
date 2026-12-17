@@ -27,6 +27,9 @@ struct Sidebar: View {
                                 if account.state == .needsReauth {
                                     Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
                                 }
+                                if account.hidesAddresses {
+                                    Button(tr("Hide My Email…")) { model.hideMyEmail(account.id) }
+                                }
                                 if account.canSwitchToJmap {
                                     Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
                                 }

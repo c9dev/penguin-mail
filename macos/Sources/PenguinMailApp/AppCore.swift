@@ -28,6 +28,8 @@ final class AppCore {
     private(set) var setup: AccountSetup?
     /// The Switch to JMAP sheet, while one is open.
     private(set) var switching: SwitchToJmap?
+    /// The Hide My Email sheet, while one is open.
+    private(set) var hiding: HideMyEmail?
     private var quitting = false
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
@@ -57,6 +59,7 @@ final class AppCore {
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
         main.addAccount = { [unowned self] in addAccount() }
+        main.hideMyEmail = { [unowned self] account in hideMyEmail(preselect: account) }
         main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
         // A message Undo or a failure gave back is written again, unsaved.
@@ -159,6 +162,31 @@ final class AppCore {
         }
         switching = sheet
         await sheet.load()
+    }
+
+    /// Opens Hide My Email, with `preselect` chosen for new addresses.
+    func hideMyEmail(preselect: Int64? = nil) {
+        guard hiding == nil else { return }
+        let sheet = HideMyEmail(mail: mail, preselect: preselect)
+        sheet.copy = { text in
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+        }
+        sheet.grant = { [unowned self] account, browser in
+            // Each consent asks for every scope the app uses, so granting
+            // is signing in again through the provider's own page.
+            let email = main.accounts.first { $0.id == account }?.email
+            hidingClosed()
+            addAccount(.browser(browser, address: email))
+        }
+        hiding = sheet
+        Task { await sheet.load() }
+    }
+
+    /// The Hide My Email sheet went away.
+    func hidingClosed() {
+        hiding?.close()
+        hiding = nil
     }
 
     /// The Switch to JMAP sheet went away.

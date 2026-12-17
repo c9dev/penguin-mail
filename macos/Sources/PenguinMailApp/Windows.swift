@@ -52,6 +52,15 @@ struct MainWindow: View {
                 SwitchToJmapSheet(sheet: sheet) { core.switchingClosed() }
             }
         }
+        // Hide My Email, from the menu bar or an account's menu.
+        .sheet(
+            isPresented: Binding(
+                get: { core.hiding != nil }, set: { if !$0 { core.hidingClosed() } })
+        ) {
+            if let sheet = core.hiding {
+                HideMyEmailSheet(sheet: sheet) { core.hidingClosed() }
+            }
+        }
         // An account's certificate review shows over the window.
         .sheet(
             item: Binding(

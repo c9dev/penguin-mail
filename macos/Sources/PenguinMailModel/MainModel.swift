@@ -175,6 +175,10 @@ public final class MainModel {
         }
     }
 
+    /// Opens Hide My Email, with an account chosen for new addresses when
+    /// given. The host sets it.
+    public var hideMyEmail: (Int64?) -> Void = { _ in }
+
     /// Opens Switch to JMAP for an account. The host sets it.
     public var switchToJmap: (Int64) -> Void = { _ in }
 
