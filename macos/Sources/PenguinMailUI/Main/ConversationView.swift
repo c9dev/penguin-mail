@@ -1,4 +1,5 @@
 import PenguinMailFFI
+import PenguinMailModel
 import SwiftUI
 
 /// The conversation shown, with what sits around it: the question about

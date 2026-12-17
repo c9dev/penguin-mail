@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import PenguinMailFFI
+import PenguinMailModel
 import SwiftUI
 
 /// The character styles the toolbar and the keyboard change.

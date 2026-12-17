@@ -1,0 +1,68 @@
+import Foundation
+import PenguinMailFFI
+import PenguinMailModel
+import PenguinMailUI
+import SwiftUI
+
+/// What opening the core came to: the running core, or the words to show
+/// when it would not open, as when another copy holds the folder.
+enum Start {
+    case running(AppCore)
+    case failed(String)
+
+    @MainActor static func open() -> Start {
+        // `--demo` opens three sample accounts in a throwaway store, as
+        // the GTK app does.
+        let demo = CommandLine.arguments.contains("--demo")
+        do {
+            let core = try AppCore.open(demo: demo)
+            // The first line of log, for scripts/build-macos-app.sh
+            // --demo-check and the CI job that waits for it.
+            FileHandle.standardError.write(Data("penguin-mail: core open\n".utf8))
+            return .running(core)
+        } catch {
+            return .failed((error as? FfiError)?.reason ?? error.localizedDescription)
+        }
+    }
+}
+
+@main
+struct PenguinMailApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @State private var start = Start.open()
+
+    var body: some Scene {
+        Window(tr("Penguin Mail"), id: "main") {
+            Group {
+                switch start {
+                case .running(let core):
+                    MainWindow(core: core)
+                case .failed(let reason):
+                    StartFailure(reason: reason)
+                }
+            }
+            .onAppear { delegate.start = start }
+        }
+        .defaultSize(width: 1180, height: 760)
+        .windowToolbarStyle(.unified)
+
+        WindowGroup(id: "composer", for: UInt64.self) { $id in
+            if case .running(let core) = start, let id {
+                ComposerWindow(core: core, id: id)
+            }
+        }
+        .defaultSize(width: 640, height: 560)
+        .restorationBehavior(.disabled)
+
+        WindowGroup(id: "conversation", for: ThreadKey.self) { $key in
+            if case .running(let core) = start, let key {
+                ConversationWindow(core: core, key: key)
+            }
+        }
+        .defaultSize(width: 820, height: 760)
+        .restorationBehavior(.disabled)
+
+        // Settings arrive in Phase C.
+        Settings { EmptyView() }
+    }
+}

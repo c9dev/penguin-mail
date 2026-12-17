@@ -1,4 +1,5 @@
 import PenguinMailFFI
+import PenguinMailModel
 import SwiftUI
 
 /// The main window: mailboxes, the conversations in one, and the one open.

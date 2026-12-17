@@ -1,4 +1,5 @@
 import PenguinMailFFI
+import PenguinMailModel
 import SwiftUI
 
 /// The conversations of the mailbox on screen.

@@ -1,7 +1,9 @@
 import Foundation
 import PenguinMailFFI
+import PenguinMailTestSupport
 import Testing
 
+@testable import PenguinMailModel
 @testable import PenguinMailUI
 
 /// Several demo cores in one process share the demo's folders, so these

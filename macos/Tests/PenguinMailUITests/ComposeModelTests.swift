@@ -1,8 +1,10 @@
 import Foundation
 import PenguinMailFFI
+import PenguinMailTestSupport
 import SwiftUI
 import Testing
 
+@testable import PenguinMailModel
 @testable import PenguinMailUI
 
 /// The composer against a demo core on its own thread. Several demo cores

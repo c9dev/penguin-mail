@@ -1,4 +1,5 @@
 import PenguinMailFFI
+import PenguinMailModel
 import SwiftUI
 
 /// A conversation in a window of its own: the page as the reading pane

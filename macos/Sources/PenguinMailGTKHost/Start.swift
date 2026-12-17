@@ -1,4 +1,5 @@
 import PenguinMailFFI
+import PenguinMailModel
 import PenguinMailUI
 
 /// The core the app handed over at start, kept for the life of the process.

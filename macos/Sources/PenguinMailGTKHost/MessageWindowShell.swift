@@ -1,5 +1,6 @@
 import AppKit
 import PenguinMailFFI
+import PenguinMailModel
 import PenguinMailUI
 import SwiftUI
 

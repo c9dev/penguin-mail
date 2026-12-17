@@ -1,8 +1,9 @@
 import Foundation
 import PenguinMailFFI
+import PenguinMailTestSupport
 import Testing
 
-@testable import PenguinMailUI
+@testable import PenguinMailModel
 
 /// A conversation in a window of its own, beside the main window's, on a
 /// demo core. Several demo cores in one process share the demo's folders,

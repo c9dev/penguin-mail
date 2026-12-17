@@ -5,22 +5,26 @@
 # app/build.rs runs it when the `native-mac` feature is on; run it by hand
 # before `swift test --package-path macos`.
 #
-#   scripts/build-native-mac.sh [--release] [arm64] [x86_64]
+#   scripts/build-native-mac.sh [--release] [--rust-only] [arm64] [x86_64]
 #
 # With no architecture it builds both. The library lands in
-# target/native-mac/<arch>/<debug|release>.
+# target/native-mac/<arch>/<debug|release>. With --rust-only it stops after
+# the bindings and the Rust static library, which is all the SwiftUI app and
+# the Swift tests need (scripts/build-macos-app.sh does this).
 set -eu
 
 cd "$(dirname "$0")/.."
 repo=$(pwd)
 config=debug
 archs=
+rust_only=
 for arg in "$@"; do
     case $arg in
         --release) config=release ;;
+        --rust-only) rust_only=1 ;;
         arm64 | x86_64) archs="$archs $arg" ;;
         *)
-            echo "usage: scripts/build-native-mac.sh [--release] [arm64] [x86_64]" >&2
+            echo "usage: scripts/build-native-mac.sh [--release] [--rust-only] [arm64] [x86_64]" >&2
             exit 2
             ;;
     esac
@@ -46,8 +50,14 @@ export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
 # link is asked for here, beside the rlib the generator reads. It is this
 # Mac's architecture alone: the host library built below holds no Rust,
 # and the app links ffi's rlib through cargo.
-"${CARGO:-cargo}" rustc --quiet -p mailrs-ffi --lib --crate-type lib,staticlib
+if [ "$config" = release ]; then
+    "${CARGO:-cargo}" rustc --quiet --release -p mailrs-ffi --lib --crate-type lib,staticlib
+else
+    "${CARGO:-cargo}" rustc --quiet -p mailrs-ffi --lib --crate-type lib,staticlib
+fi
 rust=$CARGO_TARGET_DIR/debug
+# The library the Swift side links is the one of the profile asked for.
+lib=$CARGO_TARGET_DIR/$config
 
 # The bindings read the interface out of the compiled library, so they
 # match the Rust they will call. They are the same on both architectures.
@@ -56,7 +66,7 @@ rm -rf "$fresh"
 mkdir -p "$fresh"
 "$rust/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
     --module-name PenguinMailFFIC --modulemap-filename module.modulemap \
-    --config macos/uniffi.toml "$rust/libmailrs_ffi.rlib" "$fresh"
+    --config macos/uniffi.toml "$lib/libmailrs_ffi.rlib" "$fresh"
 
 # Unchanged files keep their dates, so Swift does not rebuild them.
 place() {
@@ -69,7 +79,11 @@ place PenguinMailFFI.swift "$gen/PenguinMailFFI"
 place PenguinMailFFIC.h "$gen/PenguinMailFFIC"
 place module.modulemap "$gen/PenguinMailFFIC"
 # The tests link the Rust side as this Mac's static library.
-ln -sfn "$rust" "$gen/lib"
+ln -sfn "$lib" "$gen/lib"
+
+if [ -n "$rust_only" ]; then
+    exit 0
+fi
 
 # Swift writes each architecture's library to the same path inside its
 # scratch folder, so each gets a folder of its own, and the library is

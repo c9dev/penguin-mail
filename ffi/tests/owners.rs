@@ -255,3 +255,55 @@ fn a_hosted_core_drops_events_until_a_listener_registers() {
         EngineEvent::AccountStarted { account: 2 }
     );
 }
+
+/// Points the app's data and config folders at a folder of this test's own
+/// for as long as it lives. The demo lock must be held, since the
+/// environment is the whole process's.
+struct RealFolder {
+    root: std::path::PathBuf,
+}
+
+impl RealFolder {
+    fn new(name: &str) -> RealFolder {
+        let root = std::env::temp_dir().join(format!("penguin-mail-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("data")).unwrap();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        // Safe: the demo lock keeps every other test that reads the
+        // environment out while this one holds the folder.
+        unsafe {
+            std::env::set_var("MAILRS_DATA_DIR", root.join("data"));
+            std::env::set_var("MAILRS_CONFIG", root.join("config/config.toml"));
+        }
+        RealFolder { root }
+    }
+}
+
+impl Drop for RealFolder {
+    fn drop(&mut self) {
+        unsafe {
+            std::env::remove_var("MAILRS_DATA_DIR");
+            std::env::remove_var("MAILRS_CONFIG");
+        }
+        let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+#[test]
+fn own_thread_refuses_a_second_copy_on_the_same_folder() {
+    let _demo = demo_lock();
+    let _folder = RealFolder::new("second-copy");
+    let (heard, _events) = async_channel::unbounded();
+    let first = PenguinMail::open_on_own_thread(false, Arc::new(Listener(heard.clone())))
+        .expect("the first copy opens");
+    let second = PenguinMail::open_on_own_thread(false, Arc::new(Listener(heard)));
+    match second {
+        Err(FfiError::Failed { reason }) => assert!(
+            reason.contains("Another copy of Penguin Mail"),
+            "the refusal says why: {reason}"
+        ),
+        Err(other) => panic!("expected a refusal, got {other}"),
+        Ok(_) => panic!("a second copy opened on the same folder"),
+    }
+    first.close();
+}

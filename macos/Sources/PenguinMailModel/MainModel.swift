@@ -36,6 +36,10 @@ public struct PatchState: Equatable, Sendable {
 public final class MainModel {
     public private(set) var accounts: [AccountRow] = []
     public private(set) var mailboxes: [MailboxRow] = []
+    /// Whether the person has no account yet, so the window shows the
+    /// welcome. False until the sidebar was read once, so a start in
+    /// progress never flashes it.
+    public var needsWelcome: Bool { sidebarReads > 0 && accounts.isEmpty }
     /// How many times the sidebar was read from the core.
     public private(set) var sidebarReads = 0
     public private(set) var mailbox: MailboxKey?
@@ -302,6 +306,11 @@ public final class MainModel {
         toast = nil
     }
 
+    /// Says `text` at the bottom of the window, as an action's answer does.
+    public func say(_ text: String) {
+        toast = text
+    }
+
     /// Opens or closes a message of the conversation, as its header does.
     public func toggle(message id: String) {
         conversation.toggle(message: id)
@@ -405,7 +414,7 @@ extension MailboxKey {
 
 extension FfiError {
     /// The sentence to show, for a failure that has one.
-    var reason: String? {
+    public var reason: String? {
         switch self {
         case .Failed(let reason): reason
         default: nil
@@ -414,7 +423,7 @@ extension FfiError {
 }
 
 /// Fills `{name}` placeholders in a translated sentence.
-func fill(_ text: String, _ values: [String: String]) -> String {
+public func fill(_ text: String, _ values: [String: String]) -> String {
     PenguinMailFFI.fill(text: text, pairs: values.map { Pair(name: $0.key, value: $0.value) })
 }
 

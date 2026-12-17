@@ -1,0 +1,97 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+import PenguinMailModel
+import PenguinMailUI
+
+/// The mail core and what every window of the app shares: the main
+/// window's model, the line about sent messages, and the drafts waiting for
+/// a composer window. Swift owns the process; the core runs on a thread of
+/// `ffi`'s own, opened before any window.
+@MainActor @Observable
+final class AppCore {
+    let mail: PenguinMail
+    /// The main window's model. One main window exists at a time, and the
+    /// message windows lean on its list for their rows.
+    let main: MainModel
+    let sending: SendingModel
+    /// The line and the Undo offer after a send, in a panel of their own,
+    /// since a send can outlive every window.
+    @ObservationIgnored let sendingPanel: SendingPanel
+    /// The conversations that have a window of their own.
+    let conversations = MessageWindows()
+
+    /// A draft that has a composer window coming, with whether it came
+    /// back from Undo Send or a failed send, unsaved.
+    struct Pending {
+        var draft: DraftData
+        var unsaved: Bool
+    }
+
+    /// Drafts waiting for their composer window, by `DraftData.composer`.
+    @ObservationIgnored private(set) var pending: [UInt64: Pending] = [:]
+    /// Opens a window by scene id. The windows' views hand it over as they
+    /// appear, since only a view can reach SwiftUI's open action.
+    @ObservationIgnored var showWindow: (_ id: String) -> Void = { _ in }
+    @ObservationIgnored var showComposer: (UInt64) -> Void = { _ in }
+    @ObservationIgnored var showConversation: (ThreadKey) -> Void = { _ in }
+
+    private init(mail: PenguinMail) {
+        self.mail = mail
+        main = MainModel(mail: mail)
+        sending = SendingModel(mail: mail)
+        sendingPanel = SendingPanel(model: sending)
+        main.compose = { [unowned self] draft in openComposer(draft) }
+        main.openWindow = { [unowned self] key in showConversation(key) }
+        main.chooseFile = { name in await FilePanels.save(named: name) }
+        // A message Undo or a failure gave back is written again, unsaved.
+        sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
+    }
+
+    /// Opens the store, the demo's when `demo` says so, and starts syncing.
+    /// Throws when another copy of the app holds the folder.
+    static func open(demo: Bool) throws -> AppCore {
+        let relay = Relay()
+        let mail = try PenguinMail.openOnOwnThread(demo: demo, listener: relay)
+        let core = AppCore(mail: mail)
+        relay.model = core.main
+        return core
+    }
+
+    /// Lets the core go. A message inside its Undo delay is sent first, or
+    /// kept in the Outbox, as `ffi`'s owner does when it stops.
+    func close() {
+        main.stop()
+        sending.stop()
+        mail.close()
+    }
+
+    /// Opens a composer window on `draft`.
+    func openComposer(_ draft: DraftData, unsaved: Bool = false) {
+        pending[draft.composer] = Pending(draft: draft, unsaved: unsaved)
+        showComposer(draft.composer)
+    }
+
+    /// Hands a composer window its draft, once.
+    func take(composer id: UInt64) -> Pending? {
+        pending.removeValue(forKey: id)
+    }
+
+    /// The model of the window for `key`'s conversation. It keeps the
+    /// mailbox and the replies of the main model it came from.
+    func conversation(_ key: ThreadKey) -> MessageModel {
+        let model = conversations.open(key) { main.messageModel(for: $0) }.model
+        model.compose = main.compose
+        return model
+    }
+
+    /// Hears the engine on its owner's thread and tells the main window's
+    /// model on the main actor, in order.
+    private final class Relay: EngineListener, @unchecked Sendable {
+        @MainActor weak var model: MainModel?
+
+        func changed(event: EngineEvent) {
+            Task { @MainActor [weak self] in self?.model?.engineChanged(event) }
+        }
+    }
+}

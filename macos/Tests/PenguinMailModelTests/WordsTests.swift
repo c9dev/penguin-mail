@@ -1,11 +1,7 @@
 import PenguinMailFFI
-import PenguinMailUI
+import PenguinMailModel
+import PenguinMailTestSupport
 import Testing
-
-/// Hears the demo core's events and does nothing with them.
-final class Deaf: EngineListener {
-    func changed(event: EngineEvent) {}
-}
 
 @Test func aWordComesBackFromTheCatalogue() {
     #expect(!tr("Inbox").isEmpty)

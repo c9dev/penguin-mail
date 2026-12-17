@@ -1,0 +1,131 @@
+import AppKit
+import PenguinMailFFI
+import PenguinMailModel
+import PenguinMailUI
+import SwiftUI
+
+/// Gives the core the one way to open windows, which only a view can
+/// reach. Every scene's root passes it on as it appears.
+private struct WindowOpener: ViewModifier {
+    let core: AppCore
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            core.showComposer = { openWindow(id: "composer", value: $0) }
+            core.showConversation = { openWindow(id: "conversation", value: $0) }
+            core.showWindow = { openWindow(id: $0) }
+        }
+    }
+}
+
+/// The main window: Mail's three columns, or the welcome with no account.
+struct MainWindow: View {
+    let core: AppCore
+
+    var body: some View {
+        Group {
+            if core.main.needsWelcome {
+                Welcome()
+            } else {
+                MainView(model: core.main)
+            }
+        }
+        .frame(minWidth: 720, minHeight: 480)
+        .modifier(WindowOpener(core: core))
+        .task { await core.main.start() }
+        // Sync looks at more than the inbox while a window is open.
+        .onAppear { core.mail.mainWindowShown(shown: true) }
+        .onDisappear {
+            core.mail.mainWindowShown(shown: false)
+            core.main.stop()
+        }
+    }
+}
+
+/// What the first run shows until Phase B brings the account sheets.
+private struct Welcome: View {
+    var body: some View {
+        ContentUnavailableView(tr("Add an account"), systemImage: "envelope")
+    }
+}
+
+/// Shown in place of the mail when the core would not open.
+struct StartFailure: View {
+    let reason: String
+
+    var body: some View {
+        ContentUnavailableView {
+            Label(tr("Penguin Mail"), systemImage: "exclamationmark.triangle")
+        } description: {
+            Text(reason)
+        } actions: {
+            Button(tr("Quit")) { NSApp.terminate(nil) }
+        }
+        .frame(minWidth: 420, minHeight: 240)
+    }
+}
+
+/// One composer window.
+struct ComposerWindow: View {
+    let core: AppCore
+    let id: UInt64
+    @State private var model: ComposeModel?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let model {
+                ComposeView(model: model)
+                    .background(CloseGuard(allowed: { model.isFinished }, ask: { Task { await model.close() } }))
+            }
+        }
+        .frame(minWidth: 480, minHeight: 360)
+        .modifier(WindowOpener(core: core))
+        .onAppear {
+            guard model == nil else { return }
+            // A window restored without its draft has nothing to show.
+            guard let pending = core.take(composer: id) else {
+                dismiss()
+                return
+            }
+            let made = ComposeModel(mail: core.mail, draft: pending.draft, unsaved: pending.unsaved)
+            made.closeWindow = { dismiss() }
+            made.chooseFiles = { await FilePanels.attach() }
+            model = made
+        }
+        .onDisappear { model?.stop() }
+    }
+}
+
+/// A conversation in a window of its own.
+struct ConversationWindow: View {
+    let core: AppCore
+    let key: ThreadKey
+    @State private var model: MessageModel?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Group {
+            if let model {
+                MessageView(model: model)
+            }
+        }
+        .frame(minWidth: 480, minHeight: 360)
+        .modifier(WindowOpener(core: core))
+        .onAppear {
+            guard model == nil else { return }
+            let made = core.conversation(key)
+            made.closeWindow = { dismiss() }
+            made.chooseFile = { await FilePanels.save(named: $0) }
+            made.start()
+            model = made
+        }
+        .onDisappear {
+            if let model {
+                model.stop()
+                core.conversations.closed(model)
+            }
+        }
+    }
+}

@@ -34,14 +34,17 @@ forbid() {
 }
 
 # Rule 1. A word boundary keeps NSAppearance and the like out of NSApp.
-ui=$(find macos/Sources/PenguinMailUI -name '*.swift' | sort)
+# SendingPanel.swift is the one bridge to AppKit the views keep: the panel
+# for the Undo Send offer, which both Mac apps show. The SwiftUI app relaxes
+# this rule for its own bridges, and this script goes with the hybrid.
+ui=$(find macos/Sources/PenguinMailUI -name '*.swift' ! -name SendingPanel.swift | sort)
 if [ -n "$ui" ]; then
     # shellcheck disable=SC2086
     forbid 1 'GTK|GLib|\bNSWindow|\bNSHostingView\b|\bNSHostingController\b|\bNSApplication|\bNSApp\b|\bNSPanel\b|\bNSAlert\b|\bNSOpenPanel\b|\bNSSavePanel\b' $ui
     # Imports outside the allowed ones, @testable and `import struct` included.
     # shellcheck disable=SC2086
     imports=$(grep -nE '^[[:space:]]*(@[A-Za-z_]+[[:space:]]+)*import[[:space:]]' $ui |
-        grep -vE 'import[[:space:]]+((class|struct|enum|protocol|func|var|let|typealias)[[:space:]]+)?(SwiftUI|Foundation|Observation|WebKit|PenguinMailFFI)\b' || true)
+        grep -vE 'import[[:space:]]+((class|struct|enum|protocol|func|var|let|typealias)[[:space:]]+)?(SwiftUI|Foundation|Observation|WebKit|PenguinMailFFI|PenguinMailModel)\b' || true)
     if [ -n "$imports" ]; then
         echo "rule 1 broken: PenguinMailUI imports what it may not:" >&2
         echo "$imports" | sed 's/^/  /' >&2
