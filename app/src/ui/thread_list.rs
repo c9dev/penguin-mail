@@ -27,7 +27,7 @@ use mailrs_domain::translate::gettext;
 
 /// The keys that open the menu of the row with the focus, in GTK's
 /// accelerator syntax. The Keyboard Shortcuts dialog lists these.
-pub const MENU_KEYS: [&str; 2] = ["Menu", "<Shift>F10"];
+pub use mailrs_client::shortcuts::MENU_KEYS;
 
 /// What is selected in the list.
 /// The rows are the ones the list holds, shared rather than copied: a
