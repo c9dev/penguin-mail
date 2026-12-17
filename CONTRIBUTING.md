@@ -214,6 +214,27 @@ Release builds mask email addresses in the log, as `d…@example.com`.
 Debug builds keep them whole, and `PENGUIN_MAIL_LOG_DETAILS=1` does the
 same for an installed copy while you look into a problem.
 
+### Keeping target/ in bounds
+
+Cargo never deletes a build it has replaced. A change to any Cargo.toml
+or to Cargo.lock gives every workspace crate downstream of it a new
+hash, and the copies built before stay in `target/`: about 10 GiB for a
+change to `domain/Cargo.toml` once the gate's builds have run. After a commit, a pull or a checkout that
+changes a manifest or the lock file, run
+
+```sh
+scripts/prune-target.sh --dry-run    # what it would delete
+scripts/prune-target.sh
+```
+
+It refuses to start while cargo runs. It asks cargo which units the
+gate's `cargo test` and `cargo clippy` use, building any that are
+missing, keeps those and the newest copy of every other unit, and
+deletes the older copies and their incremental caches. A unit only
+another command builds, such as `cargo test -p mailrs-ffi --features fake`
+beside `cargo test --workspace`, may be rebuilt the next time you run
+that command.
+
 ## Screenshots and the demo video
 
 `scripts/screenshots.sh` retakes every picture in `docs/screenshots` from
