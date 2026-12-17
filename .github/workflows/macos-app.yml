@@ -1,0 +1,129 @@
+name: macOS SwiftUI app
+
+# The SwiftUI Penguin Mail, for macOS 26 and later: no GTK in the bundle, so
+# no Homebrew library either. The GTK app that stays for macOS 14 and 15 is
+# built by macos.yml.
+
+on:
+  workflow_call:
+    inputs:
+      source_ref:
+        type: string
+        default: ""
+      use_cache:
+        type: boolean
+        default: true
+      # A JSON list of the architectures to build. Omitted, both build, which
+      # is what the release workflow wants.
+      arches:
+        type: string
+        default: '["arm64","x86_64"]'
+    # A run without them still builds: without the clients the app cannot
+    # sign in to Google or Microsoft, and without the Apple credentials the
+    # zips are marked -unsigned. Pull requests run without any of them.
+    secrets:
+      PENGUIN_MAIL_GOOGLE_CLIENT_ID:
+        required: false
+      PENGUIN_MAIL_GOOGLE_CLIENT_SECRET:
+        required: false
+      MICROSOFT_CLIENT_ID:
+        required: false
+      MACOS_CERTIFICATE_P12:
+        required: false
+      MACOS_CERTIFICATE_PASSWORD:
+        required: false
+      APPLE_ID:
+        required: false
+      APPLE_TEAM_ID:
+        required: false
+      APPLE_APP_SPECIFIC_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: SwiftUI app ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arches) }}
+    # Both build on Apple silicon: GitHub has no Intel runner with macOS 26,
+    # so the Intel app is cross-compiled and its zip is not started here.
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.source_ref || github.sha }}
+      - name: Select Xcode 27
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27* 2>/dev/null | sort -V | tail -1)
+          if [ -n "$xcode" ]; then sudo xcode-select -s "$xcode"; fi
+          xcodebuild -version
+          swift --version
+      - name: Install build dependencies
+        run: |
+          brew install librsvg
+          rust=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$rust" --profile minimal --component clippy \
+            --target aarch64-apple-darwin --target x86_64-apple-darwin
+          echo "RUSTUP_TOOLCHAIN=$rust" >> "$GITHUB_ENV"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      # A tagged release builds without the cache, as the Linux packages do:
+      # another run wrote whatever it holds, and the zips go out signed.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: inputs.use_cache && github.ref_type != 'tag'
+        with:
+          shared-key: macos-app-${{ matrix.arch }}
+      - name: Check packaging
+        run: python3 scripts/test-macos-package.py
+      - name: Test the Swift package
+        # The Intel leg runs the same tests on the same host, so only one
+        # leg runs them.
+        if: matrix.arch == 'arm64'
+        run: |
+          scripts/build-native-mac.sh
+          swift test --package-path macos
+      - name: Build the app
+        env:
+          PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
+          PENGUIN_MAIL_GOOGLE_CLIENT_SECRET: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_SECRET }}
+          PENGUIN_MAIL_MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+        run: scripts/build-macos-app.sh --release --arch ${{ matrix.arch }}
+      - name: Check the bundle loads no Homebrew or GTK library
+        run: scripts/check-macos-app.sh "target/macos-app/Penguin Mail.app"
+      - name: Sign and pack the app
+        env:
+          PENGUIN_MAIL_ARCH: ${{ matrix.arch }}
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          mkdir -p dist
+          scripts/sign-macos.sh "target/macos-app/Penguin Mail.app" dist
+      - name: Start the archived app on the demo
+        # The Intel app cannot run on this Apple silicon runner.
+        if: matrix.arch == 'arm64'
+        run: |
+          mkdir unpacked
+          ditto -x -k dist/*.zip unpacked
+          scripts/check-macos-app.sh --start "unpacked/Penguin Mail.app"
+      - name: Read the version
+        id: version
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: penguin-mail-${{ steps.version.outputs.version }}-macos-${{ matrix.arch }}
+          path: dist/*.zip
+          if-no-files-found: error

@@ -497,8 +497,25 @@ jobs:
           path: ${{ steps.snapcraft.outputs.snap }}
           if-no-files-found: error
 
+  macos-app:
+    name: Build the macOS SwiftUI app
+    needs: version
+    uses: ./.github/workflows/macos-app.yml # zizmor: ignore[self-repository]
+    with:
+      source_ref: ${{ needs.version.outputs.source_sha }}
+      use_cache: false
+    secrets:
+      PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
+      PENGUIN_MAIL_GOOGLE_CLIENT_SECRET: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_SECRET }}
+      MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+
   macos:
-    name: Build the macOS apps
+    name: Build the legacy macOS app
     needs: version
     # zizmor suggests the $/ form for a workflow in this repository. It
     # needs a runner from 2.336.0 on and has not been tried here, and a
@@ -533,7 +550,7 @@ jobs:
 
   publish:
     name: Publish the release
-    needs: [version, ci, build, appimage, rpm, debian, arch, flatpak, macos, windows]
+    needs: [version, ci, build, appimage, rpm, debian, arch, flatpak, macos, macos-app, windows]
     if: needs.version.outputs.publish == 'true'
     permissions:
       contents: write

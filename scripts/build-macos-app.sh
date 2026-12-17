@@ -5,34 +5,47 @@
 # Homebrew goes in. It signs ad hoc; scripts/sign-macos.sh does the release
 # signing.
 #
-#   scripts/build-macos-app.sh [--release] [--demo-check]
+#   scripts/build-macos-app.sh [--release] [--arch arm64|x86_64] [--demo-check]
 #
-# --demo-check starts the finished app on the demo's sample accounts and
-# waits for its first line of log, so a bundle that cannot start fails here.
+# --arch builds for the other architecture than this Mac's, as the Intel app
+# is built on an Apple silicon runner. --demo-check starts the finished app
+# on the demo's sample accounts and waits for its first line of log, so a
+# bundle that cannot start fails here. It needs this Mac's architecture.
 set -eu
 
 cd "$(dirname "$0")/.."
 repo=$(pwd)
 config=debug
+arch=$(uname -m)
 demo_check=
-for arg in "$@"; do
-    case $arg in
+while [ $# -gt 0 ]; do
+    case $1 in
         --release) config=release ;;
         --demo-check) demo_check=1 ;;
+        --arch)
+            [ $# -ge 2 ] || { echo "--arch needs arm64 or x86_64" >&2; exit 2; }
+            arch=$2
+            shift
+            ;;
         *)
-            echo "usage: scripts/build-macos-app.sh [--release] [--demo-check]" >&2
+            echo "usage: scripts/build-macos-app.sh [--release] [--arch arm64|x86_64] [--demo-check]" >&2
             exit 2
             ;;
     esac
+    shift
 done
+if [ -n "$demo_check" ] && [ "$arch" != "$(uname -m)" ]; then
+    echo "--demo-check starts the app, so it needs this Mac's architecture, $(uname -m)" >&2
+    exit 2
+fi
 
 if [ "$config" = release ]; then
-    scripts/build-native-mac.sh --release
+    scripts/build-native-mac.sh --release --arch "$arch"
 else
-    scripts/build-native-mac.sh
+    scripts/build-native-mac.sh --arch "$arch"
 fi
-xcrun swift build --package-path macos --configuration "$config" --product PenguinMailApp
-binary=$(xcrun swift build --package-path macos --configuration "$config" --show-bin-path)/PenguinMailApp
+xcrun swift build --package-path macos --configuration "$config" --arch "$arch" --product PenguinMailApp
+binary=$(xcrun swift build --package-path macos --configuration "$config" --arch "$arch" --show-bin-path)/PenguinMailApp
 
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 bundle=$repo/target/macos-app/Penguin\ Mail.app
@@ -74,24 +87,5 @@ codesign --force --sign - "$bundle"
 echo "Built $bundle"
 
 if [ -n "$demo_check" ]; then
-    log=$work/demo.log
-    "$bundle/Contents/MacOS/PenguinMailApp" --demo >"$log" 2>&1 &
-    pid=$!
-    started=
-    for _ in $(seq 1 60); do
-        if grep -q "penguin-mail: core open" "$log" 2>/dev/null; then
-            started=1
-            break
-        fi
-        kill -0 "$pid" 2>/dev/null || break
-        sleep 0.5
-    done
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
-    if [ -z "$started" ]; then
-        echo "The demo did not start:" >&2
-        cat "$log" >&2
-        exit 1
-    fi
-    echo "The demo started."
+    scripts/check-macos-app.sh --start "$bundle"
 fi

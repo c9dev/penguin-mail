@@ -1,13 +1,21 @@
 #!/bin/sh
 # Checks a built SwiftUI Penguin Mail.app against what it promises: no
 # Homebrew, GTK or GLib library behind its binary, the bundle identifier
-# io.github.c9dev.PenguinMail and a minimum system of 26.0.
+# io.github.c9dev.PenguinMail and a minimum system of 26.0. With --start it
+# also runs the app on the demo's sample accounts and waits for its first
+# line of log, so a bundle that cannot start fails here. That needs this
+# Mac's architecture, and a window server.
 #
-#   scripts/check-macos-app.sh "target/macos-app/Penguin Mail.app"
+#   scripts/check-macos-app.sh [--start] "target/macos-app/Penguin Mail.app"
 set -eu
 
+start=
+if [ "${1:-}" = --start ]; then
+    start=1
+    shift
+fi
 if [ $# -ne 1 ]; then
-    echo "usage: scripts/check-macos-app.sh PATH-TO-APP" >&2
+    echo "usage: scripts/check-macos-app.sh [--start] PATH-TO-APP" >&2
     exit 2
 fi
 app=$1
@@ -35,5 +43,29 @@ if [ "$minimum" != 26.0 ]; then
     bad=1
 fi
 
-[ "$bad" -eq 0 ] && echo "$app is clean."
-exit "$bad"
+[ "$bad" -eq 0 ] || exit "$bad"
+echo "$app is clean."
+
+if [ -n "$start" ]; then
+    log=$(mktemp)
+    trap 'rm -f "$log"' EXIT
+    "$binary" --demo >"$log" 2>&1 &
+    pid=$!
+    started=
+    for _ in $(seq 1 60); do
+        if grep -q "penguin-mail: core open" "$log" 2>/dev/null; then
+            started=1
+            break
+        fi
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.5
+    done
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+    if [ -z "$started" ]; then
+        echo "The demo did not start:" >&2
+        cat "$log" >&2
+        exit 1
+    fi
+    echo "The demo started."
+fi

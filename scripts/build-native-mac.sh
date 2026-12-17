@@ -4,24 +4,42 @@
 # for this Mac. Run it before `swift build` or `swift test --package-path
 # macos`; scripts/build-macos-app.sh runs it for the app.
 #
-#   scripts/build-native-mac.sh [--release]
+#   scripts/build-native-mac.sh [--release] [--arch arm64|x86_64]
 #
-# The library lands in target/native-mac/cargo/<debug|release>, which
-# macos/Generated/lib points at.
+# The library lands in target/native-mac/cargo/<debug|release>, or under
+# <triple>/<debug|release> for an architecture other than this Mac's, which
+# macos/Generated/lib points at. The bindings come from this Mac's own build,
+# since the generator reads the interface out of a library it can load.
 set -eu
 
 cd "$(dirname "$0")/.."
 repo=$(pwd)
 config=debug
-for arg in "$@"; do
-    case $arg in
+arch=$(uname -m)
+host=$arch
+while [ $# -gt 0 ]; do
+    case $1 in
         --release) config=release ;;
+        --arch)
+            [ $# -ge 2 ] || { echo "--arch needs arm64 or x86_64" >&2; exit 2; }
+            arch=$2
+            shift
+            ;;
         *)
-            echo "usage: scripts/build-native-mac.sh [--release]" >&2
+            echo "usage: scripts/build-native-mac.sh [--release] [--arch arm64|x86_64]" >&2
             exit 2
             ;;
     esac
+    shift
 done
+case $arch in
+    arm64) triple=aarch64-apple-darwin ;;
+    x86_64) triple=x86_64-apple-darwin ;;
+    *)
+        echo "unknown architecture $arch: arm64 or x86_64" >&2
+        exit 2
+        ;;
+esac
 
 work=$repo/target/native-mac
 gen=$repo/macos/Generated
@@ -41,14 +59,22 @@ export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
 # ffi/Cargo.toml names only `lib`, so the static library the app and the
 # Swift tests link is asked for here, beside the rlib the generator reads.
 # It is this Mac's architecture alone.
-if [ "$config" = release ]; then
-    "${CARGO:-cargo}" rustc --quiet --release -p mailrs-ffi --lib --crate-type lib,staticlib
-else
-    "${CARGO:-cargo}" rustc --quiet -p mailrs-ffi --lib --crate-type lib,staticlib
-fi
+profile=
+[ "$config" = release ] && profile=--release
 rust=$CARGO_TARGET_DIR/debug
 # The library the Swift side links is the one of the profile asked for.
 lib=$CARGO_TARGET_DIR/$config
+if [ "$arch" = "$host" ]; then
+    "${CARGO:-cargo}" rustc --quiet $profile -p mailrs-ffi --lib --crate-type lib,staticlib
+    interface=$lib
+else
+    # The generator below runs here, so it reads this Mac's own build of
+    # the interface, and the static library is the other architecture's.
+    "${CARGO:-cargo}" rustc --quiet $profile -p mailrs-ffi --lib --crate-type lib
+    interface=$lib
+    "${CARGO:-cargo}" rustc --quiet $profile --target "$triple" -p mailrs-ffi --lib --crate-type staticlib
+    lib=$CARGO_TARGET_DIR/$triple/$config
+fi
 
 # The bindings read the interface out of the compiled library, so they
 # match the Rust they will call.
@@ -57,7 +83,7 @@ rm -rf "$fresh"
 mkdir -p "$fresh"
 "$rust/uniffi-bindgen-swift" --swift-sources --headers --modulemap \
     --module-name PenguinMailFFIC --modulemap-filename module.modulemap \
-    --config macos/uniffi.toml "$lib/libmailrs_ffi.rlib" "$fresh"
+    --config macos/uniffi.toml "$interface/libmailrs_ffi.rlib" "$fresh"
 
 # Unchanged files keep their dates, so Swift does not rebuild them.
 place() {

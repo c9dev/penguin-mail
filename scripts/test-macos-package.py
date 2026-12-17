@@ -110,6 +110,55 @@ int main(void) {
                                     env=env, capture_output=True, text=True)
             self.assertEqual(result.returncode, 42)
 
+    def sign_unsigned(self, root, identifier, frameworks, arch=None):
+        """Runs sign-macos.sh on a fake app with no Apple settings, and gives
+        back the names of the archives it wrote."""
+        commands = root / "bin"
+        commands.mkdir()
+        app = root / "Penguin Mail.app"
+        (app / "Contents").mkdir(parents=True)
+        if frameworks:
+            (app / "Contents/Frameworks").mkdir()
+            (app / "Contents/Frameworks/example.dylib").touch()
+        (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
+            {"CFBundleShortVersionString": "1.2.3", "CFBundleIdentifier": identifier}))
+        for name, body in {
+            "codesign": "#!/bin/sh\nexit 0\n",
+            "ditto": '#!/bin/bash\ntouch "${@: -1}"\n',
+        }.items():
+            script = commands / name
+            script.write_text(body)
+            script.chmod(0o755)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("APPLE_", "MACOS_CERTIFICATE"))}
+        env["PATH"] = str(commands) + ":" + env["PATH"]
+        if arch:
+            env["PENGUIN_MAIL_ARCH"] = arch
+        result = subprocess.run([str(scripts / "sign-macos.sh"), str(app), str(root)],
+                                env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return sorted(archive.name for archive in root.glob("*.zip"))
+
+    @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
+    def test_the_legacy_app_is_named_legacy_in_its_zip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            arch = os.uname().machine
+            names = self.sign_unsigned(Path(folder).resolve(), "io.github.c9dev.PenguinMail.Legacy", True)
+            self.assertEqual(names, [f"penguin-mail-legacy-1.2.3-macos-{arch}-unsigned.zip"])
+
+    @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
+    def test_a_cross_built_app_is_named_for_the_arch_it_was_built_for(self):
+        # The Intel SwiftUI app is built on an Apple silicon runner.
+        with tempfile.TemporaryDirectory() as folder:
+            names = self.sign_unsigned(Path(folder).resolve(), "io.github.c9dev.PenguinMail", False, "x86_64")
+            self.assertEqual(names, ["penguin-mail-1.2.3-macos-x86_64-unsigned.zip"])
+
+    @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
+    def test_the_swiftui_app_keeps_the_plain_name_and_needs_no_frameworks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            arch = os.uname().machine
+            names = self.sign_unsigned(Path(folder).resolve(), "io.github.c9dev.PenguinMail", False)
+            self.assertEqual(names, [f"penguin-mail-1.2.3-macos-{arch}-unsigned.zip"])
+
     @unittest.skipUnless(os.uname().sysname == "Darwin", "PlistBuddy is a macOS tool")
     def test_a_notary_rejection_never_produces_a_release_archive(self):
         with tempfile.TemporaryDirectory() as folder:

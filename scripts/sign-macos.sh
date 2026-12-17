@@ -1,4 +1,7 @@
 #!/bin/bash
+# Signs, notarizes and zips either Mac app: the SwiftUI Penguin Mail, or the
+# GTK app that is Penguin Mail (Legacy), told apart by their bundle
+# identifier. The legacy zip is named penguin-mail-legacy-<version>-...
 # Missing Apple settings produce an ad hoc signed archive, never a failed release.
 # Once configured, signing or notarization failures stop publication.
 set -euo pipefail
@@ -37,13 +40,17 @@ if [ "$configured" = 1 ]; then
 else
     echo '::warning::Apple signing is not fully configured; creating an unsigned test archive.'
 fi
-while IFS= read -r -d '' binary; do
-    codesign --force --sign "$identity" "${options[@]}" "$binary"
-done < <(find "$app/Contents/Frameworks" -type f -print0)
+# The GTK app carries its libraries; the SwiftUI app has none.
+if [ -d "$app/Contents/Frameworks" ]; then
+    while IFS= read -r -d '' binary; do
+        codesign --force --sign "$identity" "${options[@]}" "$binary"
+    done < <(find "$app/Contents/Frameworks" -type f -print0)
+fi
 codesign --force --sign "$identity" "${options[@]}" "$app"
 codesign --verify --deep --strict "$app"
 version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")
-arch=$(uname -m)
+# The Intel SwiftUI app is built on an Apple silicon runner, which names its arch.
+arch=${PENGUIN_MAIL_ARCH:-$(uname -m)}
 suffix=-unsigned
 if [ "$configured" = 1 ]; then
     ditto -c -k --keepParent "$app" "$work/notarize.zip"
@@ -61,7 +68,12 @@ PY
     spctl --assess --type execute --verbose "$app"
     suffix=
 fi
-archive="$out/penguin-mail-$version-macos-$arch$suffix.zip"
+bundle_id=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null || true)
+name=penguin-mail
+case $bundle_id in
+    *.Legacy) name=penguin-mail-legacy ;;
+esac
+archive="$out/$name-$version-macos-$arch$suffix.zip"
 ditto -c -k --keepParent "$app" "$archive"
 echo "Created $archive"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
