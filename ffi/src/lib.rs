@@ -23,6 +23,7 @@ mod filing;
 mod hidden;
 mod listing;
 mod menus;
+mod organize;
 mod owner;
 mod rules;
 mod settings;
@@ -42,6 +43,9 @@ pub use accounts::{
 pub use filing::{CreateAsk, LabelPickOutcome, LabelPickRow, LabelPickerData, LabelPickerHandle, PickMarkKind};
 #[cfg(feature = "fake")]
 pub use filing::LabelPickerHold;
+pub use organize::{DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData, OrganizeAnswer, OrganizeHandle, SubscriptionAnswer};
+#[cfg(feature = "fake")]
+pub use organize::{ManageFoldersHold, OrganizeHold};
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use actions::{
     ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,

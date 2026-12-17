@@ -212,12 +212,8 @@ impl MainWindow {
             .account(account_id)
             .map(|account| mailrs_discover::resolved_provider_name(account.provider_name()))
             .unwrap_or_default();
-        let question = confirm(
-            &fill(&gettext("Delete “{name}”?"), &[("name", &name)]),
-            &filing.delete_body(&provider),
-            &gettext("Delete"),
-            Tone::Destructive,
-        );
+        let asked = mailrs_client::filing::organize::delete_question(filing, &name, &provider);
+        let question = confirm(&asked.heading, &asked.body, &asked.verb, Tone::Destructive);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             if !question.ask(&this.window).await {
@@ -235,7 +231,7 @@ impl MainWindow {
                 Ok(()) => {
                     this.listing
                         .change(|screen| screen.label_deleted(account_id, &label_id));
-                    this.toast(&fill(&gettext("Deleted “{name}”"), &[("name", &name)]));
+                    this.toast(&mailrs_client::filing::organize::deleted_line(&name));
                 }
                 Err(err) => this.failed(&filing.delete_failed(), &err),
             }
