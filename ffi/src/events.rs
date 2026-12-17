@@ -8,6 +8,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use mailrs_client::core::Core;
+use mailrs_client::settings::Effect;
 use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 
 use crate::owner::Owned;
@@ -46,6 +47,69 @@ pub enum EngineEvent {
     /// The accounts, or how the sidebar shows them, changed: read the
     /// accounts and the mailboxes again.
     AccountsChanged,
+    /// A setting changed. These are the parts of it that only the windows
+    /// can do, in the order they are applied.
+    SettingsChanged { effects: Vec<EffectKind> },
+    /// Reading an account's contacts needs the person to grant a
+    /// permission Google withheld.
+    ContactsNeedPermission { account: i64 },
+    /// An account's reported space on the server changed.
+    StorageChanged,
+}
+
+/// What a settings change leaves for the windows to redo, as
+/// `mailrs_client::settings::Effect` says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum EffectKind {
+    ListShape,
+    PullToRefresh,
+    Bookings,
+    Accounts,
+    RowColors,
+    RowAppearance,
+    Shortcuts,
+    MailLayout,
+    SmartMailboxes,
+    Vips,
+    FollowUps,
+    Categories,
+    Assistant,
+    TextSize,
+    Contacts,
+    Theme,
+    Language,
+    Calendar,
+    Translation,
+    Toolbar,
+    ListNotices,
+}
+
+impl From<Effect> for EffectKind {
+    fn from(effect: Effect) -> EffectKind {
+        match effect {
+            Effect::ListShape => EffectKind::ListShape,
+            Effect::PullToRefresh => EffectKind::PullToRefresh,
+            Effect::Bookings => EffectKind::Bookings,
+            Effect::Accounts => EffectKind::Accounts,
+            Effect::RowColors => EffectKind::RowColors,
+            Effect::RowAppearance => EffectKind::RowAppearance,
+            Effect::Shortcuts => EffectKind::Shortcuts,
+            Effect::MailLayout => EffectKind::MailLayout,
+            Effect::SmartMailboxes => EffectKind::SmartMailboxes,
+            Effect::Vips => EffectKind::Vips,
+            Effect::FollowUps => EffectKind::FollowUps,
+            Effect::Categories => EffectKind::Categories,
+            Effect::Assistant => EffectKind::Assistant,
+            Effect::TextSize => EffectKind::TextSize,
+            Effect::Contacts => EffectKind::Contacts,
+            Effect::Theme => EffectKind::Theme,
+            Effect::Language => EffectKind::Language,
+            Effect::Calendar => EffectKind::Calendar,
+            Effect::Translation => EffectKind::Translation,
+            Effect::Toolbar => EffectKind::Toolbar,
+            Effect::ListNotices => EffectKind::ListNotices,
+        }
+    }
 }
 
 /// Where an account's sync stands, as `mailrs_domain::AccountState` says.
@@ -178,6 +242,13 @@ mod tests {
             name: "Archive".into(),
         };
         assert_eq!(EngineEvent::of(&made), None);
+    }
+
+    #[test]
+    fn every_effect_has_its_own_kind() {
+        let kinds: std::collections::HashSet<EffectKind> =
+            Effect::ALL.into_iter().map(EffectKind::from).collect();
+        assert_eq!(kinds.len(), Effect::ALL.len());
     }
 
     #[test]

@@ -21,13 +21,13 @@ use mailrs_client::core::Core;
 use mailrs_client::listing::Work;
 use mailrs_client::open_thread::pictures::Inline;
 use mailrs_client::sending::Sending;
-use mailrs_client::settings::Settings;
+use mailrs_client::settings::{Effect, Effects, Settings};
 use mailrs_domain::{AccountId, ChangeEvent};
 
 use crate::actions::Undos;
 use crate::compose::{Composing, OwnSendSettings};
 use crate::error::FfiError;
-use crate::events::{self, EngineListener};
+use crate::events::{self, EffectKind, EngineEvent, EngineListener};
 use crate::listing::{OpenList, OwnerClock};
 use crate::thread::OpenConversation;
 
@@ -45,9 +45,14 @@ pub(crate) trait Preferences {
     /// the settings is read again.
     fn changed(&self) {}
     /// Applies `change` to the settings and saves them, the way the GTK
-    /// app's settings do. The default changes nothing, for a host with no
-    /// file.
-    fn change(&self, _change: mailrs_client::settings::Change) {}
+    /// app's settings do, and says what it brings. The default changes
+    /// nothing, for a host with no file.
+    fn change(
+        &self,
+        _change: mailrs_client::settings::Change,
+    ) -> mailrs_client::settings::Effects {
+        mailrs_client::settings::Effects::default()
+    }
     /// Waits for every change to reach the disk, on the way out.
     fn flush(&self) {}
 }
@@ -84,14 +89,16 @@ impl Preferences for SettingsFile {
         *self.read.borrow_mut() = Settings::load(&self.path);
     }
 
-    fn change(&self, change: mailrs_client::settings::Change) {
+    fn change(&self, change: mailrs_client::settings::Change) -> mailrs_client::settings::Effects {
         let mut settings = self.read.borrow_mut();
         let mut after = settings.clone();
-        change.apply_to(&mut after);
-        if after != *settings {
-            self.saver.save(&after);
-            *settings = after;
+        let effects = change.apply(&mut after);
+        if after == *settings {
+            return mailrs_client::settings::Effects::default();
         }
+        self.saver.save(&after);
+        *settings = after;
+        effects
     }
 
     fn flush(&self) {
@@ -110,7 +117,7 @@ impl<O: std::ops::Deref<Target = Owned>> mailrs_client::add_account::added::Acco
     }
 
     fn change(&self, change: mailrs_client::settings::Change) {
-        self.0.settings.change(change);
+        self.0.change_settings(change);
     }
 }
 
@@ -206,6 +213,52 @@ impl Owned {
         for thread in self.open_threads() {
             thread.accounts_changed();
         }
+    }
+
+    /// Makes a named change, saves it, and carries out what it brings, as
+    /// the GTK app's `change_settings` does: the calendar's words, the
+    /// address books, the accounts' order. Swift hears `SettingsChanged`
+    /// with the effects for the parts only it can do (the style, its
+    /// windows), and `ContactsNeedPermission` for each account Google
+    /// refused.
+    pub(crate) fn change_settings(&self, change: mailrs_client::settings::Change) -> Effects {
+        let effects = self.settings.change(change);
+        let books = effects.address_books().clone();
+        if effects.is_empty() && !books.read && books.forget.is_empty() {
+            return effects;
+        }
+        let settings = self.settings.settings();
+        if effects.has(Effect::Calendar) {
+            mailrs_client::settings::carry::calendar_words(&settings);
+        }
+        if effects.has(Effect::Accounts) {
+            self.accounts_changed();
+            self.listener.changed(EngineEvent::AccountsChanged);
+        }
+        if !effects.is_empty() {
+            self.listener.changed(EngineEvent::SettingsChanged {
+                effects: effects.iter().map(EffectKind::from).collect(),
+            });
+        }
+        if books.read || !books.forget.is_empty() {
+            let (core, listener) = (Rc::clone(&self.core), Arc::clone(&self.listener));
+            self.tasks.spawner().spawn(Box::pin(async move {
+                let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await else {
+                    return;
+                };
+                let read = mailrs_client::settings::carry::contacts(
+                    &mailrs_client::settings::carry::CoreBooks(&core),
+                    &settings,
+                    &accounts,
+                    &books,
+                )
+                .await;
+                for account in read.needs_permission() {
+                    listener.changed(EngineEvent::ContactsNeedPermission { account });
+                }
+            }));
+        }
+        effects
     }
 
     /// A copy, so a list may open or close another while it is told.

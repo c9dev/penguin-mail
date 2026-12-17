@@ -19,6 +19,7 @@ mod events;
 mod hidden;
 mod listing;
 mod owner;
+mod settings;
 mod setup;
 mod shared;
 mod switch;
@@ -35,7 +36,7 @@ pub use compose::{
     quit_patience_seconds,
 };
 pub use error::FfiError;
-pub use events::{AccountStateKind, EngineEvent, EngineListener};
+pub use events::{AccountStateKind, EffectKind, EngineEvent, EngineListener};
 pub use hidden::{
     AccountChoice, HiddenOutcome, HiddenRow, HideMyEmailList, MaskedRow, MaskedStateKind, UnreadRow,
 };
@@ -65,6 +66,9 @@ pub use thread::ThreadHold;
 pub use thread::{
     ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
 };
+#[cfg(feature = "fake")]
+pub use settings::TestChange;
+pub use settings::{AppearanceData, SchemeKind};
 pub use words::{Pair, fill, tr, tr_plural};
 
 use owner::{Command, Owned, Owner};

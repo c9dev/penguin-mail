@@ -11,6 +11,7 @@ use mailrs_domain::{AccountId, Category};
 use serde::{Deserialize, Serialize};
 
 mod accounts;
+pub mod carry;
 mod change;
 mod file;
 pub mod mcp;
@@ -18,7 +19,7 @@ mod sidebar;
 mod signatures;
 
 pub use accounts::{AccountChoice, AccountDefaults, AccountUse, accounts_for, preferred_calendar};
-pub use change::{AiChange, Change, Effect, Effects, Setting};
+pub use change::{AddressBooks, AiChange, Change, Effect, Effects, Setting};
 pub use file::{Opened, Saver};
 pub use sidebar::reorder_siblings;
 pub use sidebar::{FavoriteMailbox, SidebarLayout};

@@ -9,7 +9,6 @@ use gtk::gio::prelude::SettingsExt;
 use mailrs_client::clock_format;
 use mailrs_domain::calendar::clock::ClockFormat;
 
-use mailrs_client::settings::CalendarClock;
 
 const SCHEMA_ID: &str = "org.gnome.desktop.interface";
 const KEY: &str = "clock-format";
@@ -18,15 +17,6 @@ const KEY: &str = "clock-format";
 /// window prints a time.
 pub fn follow_gnome() {
     clock_format::read_desktop_with(gnome_clock_format);
-}
-
-/// Applies the saved preference at startup and after a change in Preferences.
-pub fn set_preference(preference: CalendarClock) {
-    clock_format::set_preference(match preference {
-        CalendarClock::Automatic => None,
-        CalendarClock::Hour12 => Some(ClockFormat::Hour12),
-        CalendarClock::Hour24 => Some(ClockFormat::Hour24),
-    });
 }
 
 /// GNOME's own setting, when its schema is installed and the key means

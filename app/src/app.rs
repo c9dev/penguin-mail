@@ -285,8 +285,7 @@ impl App {
             mcp_requests,
             _hold: gio_app.hold(),
         });
-        mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
-        crate::clock_format::set_preference(app.settings.borrow().calendar_clock);
+        mailrs_client::settings::carry::calendar_words(&app.settings.borrow());
         app.install_actions();
         app.listen();
         app.count_unread();
@@ -517,8 +516,7 @@ impl App {
             self.dress_tray();
         }
         if effects.has(Effect::Calendar) {
-            mailrs_client::locale_time::set_week_start_setting(self.settings.borrow().week_start);
-            crate::clock_format::set_preference(self.settings.borrow().calendar_clock);
+            mailrs_client::settings::carry::calendar_words(&self.settings.borrow());
         }
         if !effects.is_empty() {
             self.tell_window(Notice::SettingsChanged(effects));
@@ -1255,12 +1253,8 @@ impl App {
     /// Deletes one account's contacts and photos from this computer and
     /// leaves the other accounts' alone. Turning its contacts off does this.
     fn forget_contacts(self: &Rc<Self>, email: &str) {
-        let Some(account_id) = self
-            .accounts
-            .borrow()
-            .iter()
-            .find(|a| a.email.eq_ignore_ascii_case(email))
-            .map(|a| a.id)
+        let Some(account_id) =
+            mailrs_client::settings::carry::account_of(&self.accounts.borrow(), email)
         else {
             return;
         };
@@ -1285,15 +1279,10 @@ impl App {
     /// this is safe to call on a timer. With `ask`, a missing permission
     /// puts the Grant Access dialog on screen instead of a log line.
     pub fn refresh_contacts(self: &Rc<Self>, ask: bool) {
-        let accounts: Vec<AccountId> = {
-            let settings = self.settings.borrow();
-            self.accounts
-                .borrow()
-                .iter()
-                .filter(|a| settings.reads_contacts(&a.email))
-                .map(|a| a.id)
-                .collect()
-        };
+        let accounts: Vec<AccountId> = mailrs_client::settings::carry::reading(
+            &self.settings.borrow(),
+            &self.accounts.borrow(),
+        );
         if accounts.is_empty() {
             return;
         }
