@@ -37,16 +37,16 @@ if command -v apt-get >/dev/null; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
     apt-get install -y -qq --no-install-recommends ca-certificates curl xvfb xauth dbus-daemon dbus-bin >/dev/null
-    [ "$AS_USER" = sudo ] && apt-get install -y -qq sudo >/dev/null
+    if [ "$AS_USER" = sudo ]; then apt-get install -y -qq sudo >/dev/null; fi
     rm -rf /var/lib/apt/lists/*
 elif command -v dnf >/dev/null; then
     pkgs="xorg-x11-server-Xvfb dbus-daemon"
-    [ "$AS_USER" = sudo ] && pkgs="$pkgs sudo"
-    [ "$EXPECT" = flatpak ] && pkgs="$pkgs flatpak"
+    if [ "$AS_USER" = sudo ]; then pkgs="$pkgs sudo"; fi
+    if [ "$EXPECT" = flatpak ]; then pkgs="$pkgs flatpak"; fi
     dnf install -y -q $pkgs >/dev/null
 elif command -v pacman >/dev/null; then
     pkgs="curl xorg-server-xvfb dbus"
-    [ "$AS_USER" = sudo ] && pkgs="$pkgs sudo"
+    if [ "$AS_USER" = sudo ]; then pkgs="$pkgs sudo"; fi
     pacman -Sy --noconfirm --needed $pkgs >/dev/null
 fi
 if [ -n "$MINT" ]; then
@@ -56,7 +56,7 @@ runas=""
 if [ -n "$AS_USER" ]; then
     useradd -m tester
     runas=tester
-    [ "$AS_USER" = sudo ] && echo "tester ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/tester
+    if [ "$AS_USER" = sudo ]; then echo "tester ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/tester; fi
 fi
 # Runs a command line as the test user, or as root when there is none.
 run() { if [ -n "$runas" ]; then su -s /bin/sh "$runas" -c "$1"; else sh -c "$1"; fi; }
