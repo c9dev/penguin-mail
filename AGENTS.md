@@ -50,6 +50,15 @@ lints the Linux build from macOS. Neither runs Linux's tests.
   a thread that never ends: WebKit takes that thread as its main thread,
   and when it ended WebKit sometimes deadlocked tearing down its run
   loop, which hung the whole suite.
+- **New test files go into the crate's one binary.** Each file directly
+  in `tests/` is a binary of its own that links the whole dependency
+  tree again, up to 200 MB in a debug build, and cargo keeps a copy of
+  each after every manifest change. ffi, store, jmap, gmail, dav, graph
+  and mime gather theirs under `tests/<name>/main.rs`: put a new file
+  there and add its `mod` line. A file gets a binary of its own only
+  when it needs a process of its own: it starts Docker, or it changes
+  something the whole process shares without a lock every other test
+  takes, as `ffi/tests/words.rs` binds a language.
 - **Picture decoding.** GDK decodes PNG, JPEG and TIFF in this process;
   every other format, and every gdk-pixbuf load or save, goes to
   glycin's sandboxed loader. Go through `app/src/ui/texture.rs` rather
