@@ -1891,13 +1891,11 @@ impl MainWindow {
             // it from what the outbox kept.
             Picked::One(row) => self.open_thread(Rc::unwrap_or_clone(row)),
             Picked::Many(rows) => {
-                self.conversation.show_many(
-                    rows.len(),
-                    self.settings_with(|s| s.threading),
-                    rows.iter().any(|r| r.unread),
-                    rows.iter().all(|r| r.starred),
-                    rows.iter().all(|r| r.muted),
-                );
+                let threading = self.settings_with(|s| s.threading);
+                let summaries: Vec<mailrs_domain::ThreadSummary> =
+                    rows.iter().map(|row| (**row).clone()).collect();
+                self.conversation
+                    .show_many(&mailrs_client::listing::selected::many(&summaries, threading));
             }
             Picked::None => self.conversation.leave(),
         }

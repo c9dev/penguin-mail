@@ -48,8 +48,9 @@ pub use hidden::{
 #[cfg(feature = "fake")]
 pub use listing::Hold;
 pub use listing::{
-    AvatarData, BookingLineData, DensityKind, FlagColorKind, ListHandle, ListLookData, ListSink,
-    ShieldData, ShieldKind, ThreadKey, ThreadRow,
+    AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
+    ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind, SortByKind,
+    SortData, SortField, ThreadKey, ThreadRow,
 };
 #[cfg(feature = "fake")]
 pub use setup::SetupHold;

@@ -57,6 +57,9 @@ public final class MainModel {
     public private(set) var listTitle = ""
     public private(set) var hasMore = false
     public private(set) var listState = ListState.idle
+    /// What stands over the rows on screen: the subtitle, what an empty
+    /// list says, whether the sort applies. Rust words it.
+    public private(set) var header: ListHeader?
 
     /// The words in the toolbar's search field. Each change goes to the
     /// list, which searches as the app's other window does: after a pause
@@ -347,6 +350,8 @@ public final class MainModel {
             if let chosen = selection, keys.contains(chosen) {
                 if let next { select(thread: next, byReader: false) } else { deselect() }
             }
+        case .header(let next):
+            header = next
         case .loading:
             listState = .loading
         case .failed(let reason):
@@ -575,6 +580,7 @@ enum ListEvent: Sendable {
     case append([ThreadRow], more: Bool)
     case replace([ThreadRow])
     case dropRows([ThreadKey], next: ThreadKey?)
+    case header(ListHeader)
     case loading
     case failed(String)
     case showing(MailboxKey)
@@ -600,6 +606,7 @@ final class ListBridge: ListSink {
     func append(rows: [ThreadRow], more: Bool) { events.yield(.append(rows, more: more)) }
     func replace(rows: [ThreadRow]) { events.yield(.replace(rows)) }
     func dropRows(gone: [ThreadKey], next: ThreadKey?) { events.yield(.dropRows(gone, next: next)) }
+    func header(header: ListHeader) { events.yield(.header(header)) }
     func loading() { events.yield(.loading) }
     func failed(reason: String) { events.yield(.failed(reason)) }
     func showing(mailbox: MailboxKey) { events.yield(.showing(mailbox)) }

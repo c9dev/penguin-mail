@@ -31,7 +31,7 @@ use std::rc::{Rc, Weak};
 use crate::ui::safe_popover::{may_present, safe_popup_at};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Category, FlagColor, Folder, MessageMeta, Target};
 
 use super::card_place::Host as CardHost;
@@ -1285,48 +1285,14 @@ impl ConversationView {
 
     /// The page for a multiple selection. `any_unread`, `all_starred`, and
     /// `all_muted` decide what the read, star, and mute buttons do.
-    pub fn show_many(
-        &self,
-        count: usize,
-        threaded: bool,
-        any_unread: bool,
-        all_starred: bool,
-        all_muted: bool,
-    ) {
-        self.many_read.set_label(&if any_unread {
-            gettext("Mark as Read")
-        } else {
-            gettext("Mark as Unread")
-        });
-        self.many_star.set_label(&if all_starred {
-            gettext("Unflag")
-        } else {
-            gettext("Flag")
-        });
-        self.many_mute.set_label(&if all_muted {
-            gettext("Unmute")
-        } else {
-            gettext("Mute")
-        });
+    pub fn show_many(&self, many: &mailrs_client::listing::selected::Many) {
+        self.many_read.set_label(&many.read_title);
+        self.many_star.set_label(&many.flag_title);
+        self.many_mute.set_label(&many.mute_title);
         self.find.close();
         *self.open.borrow_mut() = None;
         self.refuse_held();
-        let values = [("count", count.to_string())];
-        let values: Vec<(&str, &str)> = values.iter().map(|(k, v)| (*k, v.as_str())).collect();
-        self.many.set_title(&match threaded {
-            true => fill_plural(
-                "{count} Conversation Selected",
-                "{count} Conversations Selected",
-                count,
-                &values,
-            ),
-            false => fill_plural(
-                "{count} Message Selected",
-                "{count} Messages Selected",
-                count,
-                &values,
-            ),
-        });
+        self.many.set_title(&many.title);
         self.stack.set_visible_child_name("many");
         self.banner.set_revealed(false);
         self.list_banner.set_reveal_child(false);

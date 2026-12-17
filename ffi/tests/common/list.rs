@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use mailrs_ffi::{ListHandle, ListSink, MailboxKey, ThreadKey, ThreadRow};
+use mailrs_ffi::{ListHandle, ListHeader, ListSink, MailboxKey, ThreadKey, ThreadRow};
 
 use super::Running;
 
@@ -25,6 +25,9 @@ pub enum Heard {
     DropRows {
         gone: Vec<ThreadKey>,
         next: Option<ThreadKey>,
+    },
+    Header {
+        header: ListHeader,
     },
     Loading,
     Failed {
@@ -49,6 +52,9 @@ impl ListSink for Recorder {
     }
     fn drop_rows(&self, gone: Vec<ThreadKey>, next: Option<ThreadKey>) {
         let _ = self.0.try_send(Heard::DropRows { gone, next });
+    }
+    fn header(&self, header: ListHeader) {
+        let _ = self.0.try_send(Heard::Header { header });
     }
     fn loading(&self) {
         let _ = self.0.try_send(Heard::Loading);
@@ -108,6 +114,7 @@ impl Shown {
             Heard::SetRows { rows, .. } | Heard::Replace { rows } => self.rows = rows.clone(),
             Heard::Append { rows } => self.rows.extend(rows.iter().cloned()),
             Heard::DropRows { gone, .. } => self.rows.retain(|row| !gone.contains(&key(row))),
+            Heard::Header { .. } => {}
             Heard::Loading => self.rows.clear(),
             Heard::Failed { reason } => panic!("listing failed: {reason}"),
             Heard::Showing { .. } => {}

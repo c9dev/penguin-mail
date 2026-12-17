@@ -26,12 +26,14 @@ use mailrs_client::listing::navigation::{Navigation, neighbour};
 use mailrs_client::listing::on_screen::{Redraw, Revealed};
 use mailrs_client::listing::row::{self, RowContext};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
+use mailrs_client::listing::{header, selected};
 use mailrs_client::press::aftermath::{Aftermath, Cause};
 use mailrs_client::sending::Clock;
 use mailrs_domain::security::Level;
 use mailrs_domain::translate::{gettext, with_reason};
 use mailrs_domain::{
-    Account, AccountId, Category, ChangeEvent, FlagColor, Label, Target, ThreadSummary,
+    Account, AccountId, Category, ChangeEvent, FlagColor, Label, ListFilter, ListSort, SortBy,
+    Target, ThreadSummary,
 };
 use mailrs_sync::{Listing, Loaded, Mailbox, Outcome, Scope, View};
 
@@ -228,6 +230,155 @@ fn thread_row(row: ThreadSummary, context: &RowContext) -> ThreadRow {
     }
 }
 
+/// What a mailbox list sorts on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SortByKind {
+    Date,
+    From,
+    Subject,
+}
+
+impl From<SortBy> for SortByKind {
+    fn from(by: SortBy) -> SortByKind {
+        match by {
+            SortBy::Date => SortByKind::Date,
+            SortBy::From => SortByKind::From,
+            SortBy::Subject => SortByKind::Subject,
+        }
+    }
+}
+
+impl From<SortByKind> for SortBy {
+    fn from(by: SortByKind) -> SortBy {
+        match by {
+            SortByKind::Date => SortBy::Date,
+            SortByKind::From => SortBy::From,
+            SortByKind::Subject => SortBy::Subject,
+        }
+    }
+}
+
+/// How a list is ordered: the field, and whether the order is the second
+/// of its two.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct SortData {
+    pub by: SortByKind,
+    pub reversed: bool,
+}
+
+/// The quick conditions on a list, which hold together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct ListFilterData {
+    pub unread: bool,
+    pub flagged: bool,
+    pub attachments: bool,
+}
+
+/// What an empty list shows: its title, the name of the icon GTK draws
+/// (Swift maps it to a symbol) and the line under the title.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct EmptyData {
+    pub title: String,
+    pub icon: String,
+    pub description: String,
+}
+
+/// What stands over a list of rows.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ListHeader {
+    pub title: String,
+    /// The line under the title, such as how many are unread.
+    pub subtitle: Option<String>,
+    /// The rows come in the sort's order, so the sort button works.
+    pub sorted: bool,
+    pub empty: EmptyData,
+    /// Lines to tell the person, such as an account whose search failed.
+    pub notices: Vec<String>,
+}
+
+/// One field of the sort menu with its two orders.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SortField {
+    pub by: SortByKind,
+    pub name: String,
+    pub first: String,
+    pub second: String,
+}
+
+/// The words of the list's sort menu and filter popover.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ListWords {
+    pub sort_title: String,
+    pub sort_by: String,
+    pub order: String,
+    pub cannot_sort: String,
+    pub fields: Vec<SortField>,
+    pub filter_title: String,
+    pub filter_active_title: String,
+    pub unread_only: String,
+    pub flagged_only: String,
+    pub with_attachments: String,
+    pub match_all: String,
+    pub clear_filters: String,
+}
+
+/// The words over the list, in the language the app is bound to.
+#[uniffi::export]
+pub fn list_words() -> ListWords {
+    let filter = header::filter_words();
+    ListWords {
+        sort_title: gettext("Sort Messages"),
+        sort_by: gettext("Sort By"),
+        order: gettext("Order"),
+        cannot_sort: header::cannot_sort(),
+        fields: [SortBy::Date, SortBy::From, SortBy::Subject]
+            .into_iter()
+            .map(|by| {
+                let [first, second] = header::order_names(by);
+                SortField {
+                    by: by.into(),
+                    name: header::field_name(by),
+                    first,
+                    second,
+                }
+            })
+            .collect(),
+        filter_title: filter.title,
+        filter_active_title: filter.active_title,
+        unread_only: filter.unread,
+        flagged_only: filter.flagged,
+        with_attachments: filter.attachments,
+        match_all: filter.match_all,
+        clear_filters: filter.clear,
+    }
+}
+
+/// What the reading pane says while several rows are selected.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SelectionData {
+    pub title: String,
+    pub any_unread: bool,
+    pub all_flagged: bool,
+    pub all_muted: bool,
+    pub read_title: String,
+    pub flag_title: String,
+    pub mute_title: String,
+}
+
+impl From<selected::Many> for SelectionData {
+    fn from(many: selected::Many) -> SelectionData {
+        SelectionData {
+            title: many.title,
+            any_unread: many.any_unread,
+            all_flagged: many.all_flagged,
+            all_muted: many.all_muted,
+            read_title: many.read_title,
+            flag_title: many.flag_title,
+            mute_title: many.mute_title,
+        }
+    }
+}
+
 /// Where a list's rows go. Swift implements it; every call comes on the
 /// owner's thread, so an implementation hops to its own actor. Each call
 /// says what the rows are now, so the list on screen never has to work
@@ -246,6 +397,9 @@ pub trait ListSink: Send + Sync {
     /// window does: the one after, or the one before when the reader was
     /// moving up and the setting follows their direction.
     fn drop_rows(&self, gone: Vec<ThreadKey>, next: Option<ThreadKey>);
+    /// What stands over the page `set_rows` just gave: its subtitle, what
+    /// an empty list says, and whether the sort applies.
+    fn header(&self, header: ListHeader);
     /// A mailbox is on its way: the spinner in place of the rows.
     fn loading(&self);
     /// Listing failed, in words for the person.
@@ -297,6 +451,8 @@ pub struct ListLookData {
     /// The colors, as `#rrggbb`, that an avatar's hue and an account's dot
     /// index.
     pub palette: Vec<String>,
+    /// The order the person chose.
+    pub sort: SortData,
 }
 
 #[uniffi::export]
@@ -316,6 +472,10 @@ impl PenguinMail {
                     bold_unread: settings.bold_unread,
                     bold_senders: settings.bold_senders,
                     one_at_a_time: settings.list_layout == ListLayout::FullWidth,
+                    sort: SortData {
+                        by: settings.list_sort.by.into(),
+                        reversed: settings.list_sort.reversed,
+                    },
                     palette: mailrs_client::format::PALETTE
                         .iter()
                         .map(|hex| (*hex).to_owned())
@@ -411,6 +571,65 @@ impl ListHandle {
         self.on_list(move |list| list.ask(Asked::Search(text)));
     }
 
+    /// The quick conditions changed: the mailbox on screen lists again with
+    /// them, and keeps them while the reader moves between mailboxes.
+    pub fn set_filter(&self, filter: ListFilterData) {
+        self.on_list(move |list| {
+            list.ask(Asked::Filter(ListFilter {
+                unread: filter.unread,
+                flagged: filter.flagged,
+                attachments: filter.attachments,
+            }))
+        });
+    }
+
+    /// The order changed: it is saved, as Preferences would, and the
+    /// mailbox on screen lists again in it.
+    pub fn set_sort(&self, sort: SortData) {
+        let Some(mail) = self.mail.upgrade() else {
+            return;
+        };
+        let key = self.key;
+        mail.post(move |owned| {
+            owned.change_settings(mailrs_client::settings::Change::ListSort(ListSort {
+                by: sort.by.into(),
+                reversed: sort.reversed,
+            }));
+            let list = owned.lists.borrow().get(&key).cloned();
+            if let Some(list) = list {
+                list.ask(Asked::Reload);
+            }
+        });
+    }
+
+    /// What the reading pane says while `keys` are selected: its title and
+    /// what each button does.
+    pub async fn selection(&self, keys: Vec<ThreadKey>) -> Result<SelectionData, FfiError> {
+        let Some(mail) = self.mail.upgrade() else {
+            return Err(FfiError::Closed);
+        };
+        let key = self.key;
+        mail.run(move |owned| {
+            let list = owned.lists.borrow().get(&key).cloned();
+            Box::pin(async move {
+                let rows: Vec<ThreadSummary> = match &list {
+                    Some(list) => list
+                        .shared
+                        .rows
+                        .borrow()
+                        .iter()
+                        .filter(|row| keys.contains(&key_of(row)))
+                        .cloned()
+                        .collect(),
+                    None => Vec::new(),
+                };
+                let threading = owned.settings.settings().threading;
+                selected::many(&rows, threading).into()
+            })
+        })
+        .await
+    }
+
     /// The day turned over: every row's date is worded again, so
     /// "Yesterday" does not go stale at midnight.
     pub fn day_changed(&self) {
@@ -459,6 +678,7 @@ impl Drop for ListHandle {
 /// What Swift asked a list for.
 enum Asked {
     Show(MailboxKey),
+    Filter(ListFilter),
     Typed(String),
     Search(String),
     EndSearch,
@@ -492,6 +712,8 @@ struct Shared {
     accounts: RefCell<Vec<(Account, Vec<Label>)>>,
     /// The rows Swift holds, in the list's order.
     rows: RefCell<Vec<ThreadSummary>>,
+    /// The quick conditions the reader chose, kept across mailboxes.
+    filter: Cell<ListFilter>,
     /// The row the reader has open, as Swift last said.
     selection: RefCell<Option<ThreadKey>>,
     /// Which way the reader has been moving between rows.
@@ -499,6 +721,12 @@ struct Shared {
     /// The run, which says what the list shows once a search starts or
     /// ends. Weak, since the run holds this.
     run: RefCell<std::rc::Weak<ListingRun>>,
+}
+
+/// Where `key` stands among `rows`.
+fn position_of(rows: &[ThreadSummary], key: Option<&ThreadKey>) -> Option<usize> {
+    let key = key?;
+    rows.iter().position(|row| key_of(row) == *key)
 }
 
 fn key_of(row: &ThreadSummary) -> ThreadKey {
@@ -521,6 +749,13 @@ impl Shared {
         rows.into_iter()
             .map(|row| thread_row(row, &context))
             .collect()
+    }
+
+    /// Where the open row is now: rows that arrived above it, or left, move
+    /// it, and the direction the reader is going is read against that.
+    fn reposition(&self) {
+        let at = position_of(&self.rows.borrow(), self.selection.borrow().as_ref());
+        self.navigation.borrow_mut().position = at;
     }
 
     fn select(&self, key: Option<ThreadKey>, by_reader: bool) {
@@ -581,6 +816,7 @@ impl OpenList {
             tasks: owned.tasks.spawner(),
             accounts: RefCell::default(),
             rows: RefCell::default(),
+            filter: Cell::default(),
             selection: RefCell::default(),
             navigation: RefCell::default(),
             run: RefCell::default(),
@@ -629,6 +865,11 @@ impl OpenList {
             Asked::Typed(text) => self.run.typed(&text),
             Asked::Search(text) => self.run.entered(&text),
             Asked::EndSearch => self.run.search_bar_closed(),
+            Asked::Filter(filter) => {
+                if self.shared.filter.replace(filter) != filter {
+                    self.run.reload();
+                }
+            }
             Asked::More => self.run.scrolled_to_end(),
             Asked::Reload => self.run.reload(),
         }
@@ -804,7 +1045,9 @@ impl Pane for ListPane {
                 self.offers(id)
             })
             .is_some();
-        accounts::view(&settings, splits.then_some(category))
+        let mut view = accounts::view(&settings, splits.then_some(category));
+        view.filter = self.0.filter.get();
+        view
     }
 
     fn follows(&self, mailbox: &Mailbox) -> Option<(AccountId, String)> {
@@ -856,9 +1099,21 @@ impl Pane for ListPane {
         // A new mailbox starts without a direction, as the GTK list does.
         *self.0.navigation.borrow_mut() = Navigation::default();
         *self.0.rows.borrow_mut() = listing.rows.clone();
+        let header = ListHeader {
+            title: listing.title.clone(),
+            subtitle: (!listing.subtitle.is_empty()).then(|| listing.subtitle.clone()),
+            sorted: listing.sorted,
+            empty: EmptyData {
+                title: listing.empty.title.clone(),
+                icon: listing.empty.icon.to_owned(),
+                description: listing.empty.description.clone(),
+            },
+            notices: listing.notices.clone(),
+        };
         self.0
             .sink
             .set_rows(self.0.shown(listing.rows), listing.title, more);
+        self.0.sink.header(header);
     }
 
     fn append(&self, listing: Listing) {
@@ -887,6 +1142,7 @@ impl Pane for ListPane {
             }
             held.clone()
         };
+        self.0.reposition();
         self.0.sink.replace(self.0.shown(held));
     }
 
@@ -905,6 +1161,7 @@ impl Pane for ListPane {
             .rows
             .borrow_mut()
             .retain(|row| !gone.contains(&Target::from_row(row)));
+        self.0.reposition();
         self.0.sink.drop_rows(leaving, next);
     }
 
@@ -952,5 +1209,38 @@ impl Clock for OwnerClock {
 
     fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
         self.tasks.spawn(work);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(id: &str) -> ThreadSummary {
+        ThreadSummary {
+            account_id: 1,
+            id: id.into(),
+            ..Default::default()
+        }
+    }
+
+    fn key(id: &str) -> ThreadKey {
+        ThreadKey {
+            account: 1,
+            thread_id: id.into(),
+            message_id: None,
+        }
+    }
+
+    #[test]
+    fn navigation_follows_a_row_that_arrived_above() {
+        let key = key("b");
+        let before = [row("a"), row("b")];
+        assert_eq!(position_of(&before, Some(&key)), Some(1));
+        let after = [row("new"), row("a"), row("b")];
+        assert_eq!(position_of(&after, Some(&key)), Some(2));
+        let gone = [row("a")];
+        assert_eq!(position_of(&gone, Some(&key)), None);
+        assert_eq!(position_of(&after, None), None);
     }
 }

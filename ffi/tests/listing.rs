@@ -678,7 +678,10 @@ fn the_list_look_follows_the_settings() {
             mailrs_client::format::PALETTE.len(),
             "{mode:?}: the colors a hue or an account dot indexes"
         );
-        assert!(look.palette.iter().all(|hex| hex.starts_with('#')), "{mode:?}");
+        assert!(
+            look.palette.iter().all(|hex| hex.starts_with('#')),
+            "{mode:?}"
+        );
         assert!(
             look.show_avatars && look.bold_unread && !look.bold_senders,
             "{mode:?}"
@@ -696,6 +699,172 @@ fn the_list_look_follows_the_settings() {
         assert!(
             look.one_at_a_time,
             "{mode:?}: full width shows the list or the thread"
+        );
+    }
+}
+
+fn last_header(shown: &Shown) -> Option<mailrs_ffi::ListHeader> {
+    shown.log.iter().rev().find_map(|heard| match heard {
+        Heard::Header { header } => Some(header.clone()),
+        _ => None,
+    })
+}
+
+#[test]
+fn unread_only_lists_only_unread_rows() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let all = shown.rows.len();
+        assert!(
+            shown.rows.iter().any(|row| !row.unread),
+            "{mode:?}: the demo has read mail"
+        );
+        let before = shown.set_rows();
+        shown.list.set_filter(mailrs_ffi::ListFilterData {
+            unread: true,
+            flagged: false,
+            attachments: false,
+        });
+        shown.until(&mut running, "the filtered page", |s| s.set_rows() > before);
+        assert!(!shown.rows.is_empty() && shown.rows.len() < all, "{mode:?}");
+        assert!(shown.rows.iter().all(|row| row.unread), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_sort_change_is_saved_and_relists() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let before = shown.set_rows();
+        shown.list.set_sort(mailrs_ffi::SortData {
+            by: mailrs_ffi::SortByKind::From,
+            reversed: false,
+        });
+        shown.until(&mut running, "the sorted page", |s| s.set_rows() > before);
+        let names: Vec<String> = shown
+            .rows
+            .iter()
+            .map(|row| row.from.to_lowercase())
+            .collect();
+        let mut sorted = names.clone();
+        sorted.sort();
+        assert_eq!(names, sorted, "{mode:?}: A to Z by sender");
+        let mail = Arc::clone(&running.mail);
+        let look = running.wait(30, mail.list_look()).unwrap();
+        assert_eq!(
+            look.sort.by,
+            mailrs_ffi::SortByKind::From,
+            "{mode:?}: saved"
+        );
+    }
+}
+
+#[test]
+fn the_header_says_what_the_list_is() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page and its header", |s| {
+            s.set_rows() > 0 && last_header(s).is_some()
+        });
+        let header = last_header(&shown).unwrap();
+        assert_eq!(
+            header.title,
+            Mailbox::Unified(Standard::Inbox).title(),
+            "{mode:?}"
+        );
+        assert!(header.sorted, "{mode:?}: a stored list takes the sort");
+    }
+}
+
+#[test]
+fn an_empty_search_says_why() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        shown.list.search("zzzzqqqqxxxx".into());
+        shown.until(&mut running, "an empty page with its header", |s| {
+            s.rows.is_empty()
+                && last_header(s).is_some_and(|h| !h.empty.title.is_empty())
+                && s.log
+                    .iter()
+                    .filter(|h| matches!(h, Heard::SetRows { .. }))
+                    .count()
+                    >= 2
+        });
+    }
+}
+
+#[test]
+fn the_selection_page_follows_the_rows() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let keys: Vec<ThreadKey> = shown.rows.iter().take(3).map(key).collect();
+        let list = Arc::clone(&shown.list);
+        let selection = running
+            .wait(30, async move { list.selection(keys).await })
+            .unwrap();
+        assert_eq!(selection.title, "3 Conversations Selected", "{mode:?}");
+        assert_eq!(
+            selection.any_unread,
+            shown.rows.iter().take(3).any(|row| row.unread),
+            "{mode:?}"
+        );
+    }
+}
+
+/// Holds back the first answer for the inbox until the test lets it go.
+#[test]
+fn closing_the_list_drops_a_filtered_answer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldInbox {
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, heard) = async_channel::unbounded();
+        let list = PenguinMail::open_list_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            hold,
+        );
+        list.show(unified(StandardBox::Inbox));
+        running.wait(30, holding.recv()).unwrap();
+        list.set_filter(mailrs_ffi::ListFilterData {
+            unread: true,
+            flagged: false,
+            attachments: false,
+        });
+        // What the list said before the reader left is not in question.
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        while heard.try_recv().is_ok() {}
+        // The reader leaves while the answer is still out.
+        drop(list);
+        release.send(()).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        assert!(
+            heard.try_recv().is_err(),
+            "{mode:?}: a closed list hears nothing"
         );
     }
 }
