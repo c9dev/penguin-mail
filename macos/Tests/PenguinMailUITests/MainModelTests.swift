@@ -204,14 +204,20 @@ struct MainModelTests {
         try await until("the sidebar's count") { (model.mailboxes.first { $0.key == inbox }?.unread ?? before) < before }
     }
 
-    @Test func aRowsMenuFollowsMailsOrderAndTheRowsState() {
-        let unreadUnflagged = RowMenu.entries.map { $0.title(flagged: false, unread: true) }
+    @Test func aRowsMenuFollowsMailsOrderAndTheRowsState() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        // No answer from Rust yet: the entries carry the fallback words,
+        // and the ones Rust gates by mailbox are left out.
+        let model = MainModel(mail: mail)
+        let unreadUnflagged = RowMenu.entries.map { $0.title(flagged: false, unread: true, in: model) }
         #expect(
             unreadUnflagged == [
                 tr("Open in New Window"), tr("Reply"), tr("Reply All"), tr("Forward"), nil,
-                tr("Mark as Read"), tr("Flag"), nil, tr("Archive"), tr("Move to Trash"),
+                tr("Mark as Read"), tr("Flag"), tr("Flag Color"), tr("Mute"), tr("Remind Me"), nil,
+                tr("Archive"), tr("Junk"), tr("Move to Trash"), nil, nil,
             ])
-        let readFlagged = RowMenu.entries.map { $0.title(flagged: true, unread: false) }
+        let readFlagged = RowMenu.entries.map { $0.title(flagged: true, unread: false, in: model) }
         #expect(readFlagged[5] == tr("Mark as Unread"))
         #expect(readFlagged[6] == tr("Unflag"))
     }
@@ -529,5 +535,126 @@ struct ManySelectionTests {
         model.stop()
         try await Task.sleep(for: .milliseconds(400))
         #expect(model.rows == before, "a window that closed takes no answer")
+    }
+}
+
+/// Junk, Mute, flag colors, Remind Me, Delete Forever's question and the
+/// words Rust gives each command.
+@Suite(.serialized, .takesTurns) @MainActor
+struct CommandTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func opened() async throws -> (MainModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        await model.start()
+        try await until("the inbox rows") { model.rows.count >= 3 }
+        return (model, mail)
+    }
+
+    @Test func junkFromTheRowMenuMovesTheRowAndUndoes() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let key = model.rows[0].key
+        try await until("Rust's words") { !model.commands.states.isEmpty }
+        #expect(RowMenu.action(.junk).title(flagged: false, unread: false, in: model) == "Junk")
+        await model.perform(.junk, on: key)
+        try await until("the row to go") { model.row(key) == nil }
+        await model.undo()
+        try await until("the row to come back") { model.row(key) != nil }
+    }
+
+    @Test func aFlagColorIsSentAsChosen() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let key = model.rows[0].key
+        await model.perform(.flagColor(color: .purple), on: key)
+        try await until("a purple flag") { model.row(key)?.flag == .purple }
+        await model.perform(.clearFlag, on: key)
+        try await until("no flag") { model.row(key)?.flag == nil }
+    }
+
+    @Test func deleteForeverAsksInRustsWords() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let row = model.rows[0]
+        await model.perform(.trash, on: row.key)
+        try await until("the row to go") { model.row(row.key) == nil }
+        model.select(mailbox: .folder(account: row.account, folder: .trash))
+        try await until("the row in the Trash") { model.row(row.key) != nil }
+        await model.perform(.deleteForever, on: row.key)
+        let asked = try #require(model.question)
+        #expect(!asked.heading.isEmpty && !asked.verb.isEmpty && asked.destructive)
+        await model.answer(false)
+        #expect(model.question == nil && model.row(row.key) != nil, "a no keeps the mail")
+        await model.perform(.deleteForever, on: row.key)
+        await model.answer(true)
+        #expect(model.toast == "Deleted forever")
+        try await until("the row to go for good") { model.row(row.key) == nil }
+    }
+
+    @Test func aStaleCommandsAnswerIsDropped() async throws {
+        final class Calls { var count = 0 }
+        let calls = Calls()
+        let gate = AsyncStream<Void>.makeStream()
+        let states = CommandStates { _, _ in
+            calls.count += 1
+            if calls.count == 1 {
+                for await _ in gate.stream { break }
+                return [CommandState(id: .archive, on: true, title: "old")]
+            }
+            return [CommandState(id: .archive, on: false, title: "new")]
+        }
+        states.refresh(keys: [], from: .unified(standard: .inbox))
+        try await until("the first question") { calls.count == 1 }
+        states.refresh(keys: [], from: .unified(standard: .inbox))
+        try await until("the newer answer") { states.title(.archive, or: "") == "new" }
+        gate.continuation.yield()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(states.title(.archive, or: "") == "new", "the older answer came late and is dropped")
+    }
+
+    @Test func aClosedCommandsAnswerIsDropped() async throws {
+        let gate = AsyncStream<Void>.makeStream()
+        let states = CommandStates { _, _ in
+            for await _ in gate.stream { break }
+            return [CommandState(id: .archive, on: true, title: "late")]
+        }
+        states.refresh(keys: [], from: .unified(standard: .inbox))
+        states.close()
+        gate.continuation.yield()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(states.states.isEmpty, "a window that closed hears no answer")
+    }
+
+    @Test func undoAfterAnActionTakesItBack() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let key = model.rows[0].key
+        await model.perform(.archive, on: key)
+        #expect(model.undoToken != nil, "Edit > Undo is on while an action can be taken back")
+        try await until("the row to go") { model.row(key) == nil }
+        await model.undo()
+        #expect(model.undoToken == nil)
+        try await until("the row to come back") { model.row(key) != nil }
+    }
+
+    @Test func aClosedWindowHearsNoLateActionAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let key = model.rows[0].key
+        let acting = Task { await model.perform(.archive, on: key) }
+        model.stop()
+        await acting.value
+        #expect(model.toast == nil && model.undoToken == nil, "the action stands, and nobody is told")
     }
 }

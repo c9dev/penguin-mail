@@ -53,6 +53,25 @@ struct PenguinMailApp: App {
                 }
                 .disabled({ if case .running = start { false } else { true } }())
             }
+            // Undo goes to a text field that has something to take back, as
+            // in any Mac app, and otherwise takes back the last mail action,
+            // as its toast's Undo does.
+            CommandGroup(replacing: .undoRedo) {
+                Button(tr("Undo")) {
+                    if let manager = NSApp.keyWindow?.firstResponder?.undoManager, manager.canUndo {
+                        manager.undo()
+                    } else if case .running(let core) = start {
+                        Task { await core.main.undo() }
+                    }
+                }
+                .keyboardShortcut("z", modifiers: .command)
+                Button(tr("Redo")) {
+                    if let manager = NSApp.keyWindow?.firstResponder?.undoManager, manager.canRedo {
+                        manager.redo()
+                    }
+                }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+            }
             CommandGroup(after: .newItem) {
                 Button(tr("Hide My Email…")) {
                     if case .running(let core) = start { core.hideMyEmail() }

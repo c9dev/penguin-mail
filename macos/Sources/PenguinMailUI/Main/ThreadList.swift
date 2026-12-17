@@ -80,10 +80,12 @@ private struct RowMenuItems: View {
     var body: some View {
         let flags = model.flags(for: key)
         ForEach(Array(RowMenu.entries.enumerated()), id: \.offset) { _, entry in
-            if let title = entry.title(flagged: flags.flagged, unread: flags.unread) {
-                Button(title) { Task { await RowMenu.run(entry, on: key, in: model) } }
-            } else {
+            if entry.isDivider {
                 Divider()
+            } else if entry == .flagColors {
+                Menu(tr("Flag Color")) { FlagColorItems(model: model, key: key) }
+            } else if let title = entry.title(flagged: flags.flagged, unread: flags.unread, in: model) {
+                Button(title) { Task { await RowMenu.run(entry, on: key, in: model) } }
             }
         }
     }

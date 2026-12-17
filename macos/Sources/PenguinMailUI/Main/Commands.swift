@@ -6,13 +6,35 @@ import SwiftUI
 /// mailbox, as a toolbar button and a keyboard shortcut. Rust decides what
 /// each does; this names it, labels it and says when it applies.
 enum MainAction: CaseIterable, Identifiable {
-    case newMessage, reply, replyAll, forward, archive, trash, flag, readState
+    case newMessage, reply, replyAll, forward, archive, trash, junk, flag, readState
 
     var id: Self { self }
 
+    /// The command Rust words and gates for this action; none for a new
+    /// message, which needs no conversation.
+    var command: CommandId? {
+        switch self {
+        case .newMessage: nil
+        case .reply: .reply
+        case .replyAll: .replyAll
+        case .forward: .forward
+        case .archive: .archive
+        case .trash: .trash
+        case .junk: .junk
+        case .flag: .toggleFlag
+        case .readState: .toggleRead
+        }
+    }
+
+    /// Rust's words for the rows selected: Delete Forever in a Trash, Not
+    /// Junk in Junk, Unflag when every row is flagged.
     @MainActor func title(_ model: MainModel) -> String {
         let flags = model.flags(for: nil)
-        return title(flagged: flags.flagged, unread: flags.unread)
+        let fallback = title(flagged: flags.flagged, unread: flags.unread)
+        if self == .trash, model.commands.isOn(.deleteForever) {
+            return model.commands.title(.deleteForever, or: fallback)
+        }
+        return command.map { model.commands.title($0, or: fallback) } ?? fallback
     }
 
     @MainActor func symbol(_ model: MainModel) -> String {
@@ -29,6 +51,7 @@ enum MainAction: CaseIterable, Identifiable {
         case .forward: tr("Forward")
         case .archive: tr("Archive")
         case .trash: tr("Move to Trash")
+        case .junk: tr("Junk")
         case .flag: flagged ? tr("Unflag") : tr("Flag")
         case .readState: unread ? tr("Mark as Read") : tr("Mark as Unread")
         }
@@ -42,6 +65,7 @@ enum MainAction: CaseIterable, Identifiable {
         case .forward: "arrowshape.turn.up.right"
         case .archive: "archivebox"
         case .trash: "trash"
+        case .junk: "xmark.bin"
         case .flag: flagged ? "flag.slash" : "flag"
         case .readState: unread ? "envelope.open" : "envelope.badge"
         }
@@ -55,6 +79,7 @@ enum MainAction: CaseIterable, Identifiable {
         case .forward: KeyboardShortcut("f", modifiers: [.command, .shift])
         case .archive: KeyboardShortcut("a", modifiers: [.command, .control])
         case .trash: KeyboardShortcut(.delete, modifiers: .command)
+        case .junk: KeyboardShortcut("j", modifiers: [.command, .shift])
         case .flag: KeyboardShortcut("l", modifiers: [.command, .shift])
         case .readState: KeyboardShortcut("u", modifiers: [.command, .shift])
         }
@@ -62,7 +87,12 @@ enum MainAction: CaseIterable, Identifiable {
 
     /// A new message needs no conversation; the rest act on the one shown.
     @MainActor func isEnabled(_ model: MainModel) -> Bool {
-        self == .newMessage || model.hasTarget
+        guard let command else { return true }
+        // Before Rust's first answer the buttons follow the selection.
+        if model.commands.states.isEmpty { return model.hasTarget }
+        // In a Trash the Delete button erases for good.
+        if self == .trash { return model.commands.isOn(.trash) || model.commands.isOn(.deleteForever) }
+        return model.commands.isOn(command)
     }
 
     /// Runs the action on the conversation `key` names, or the one shown.
@@ -73,7 +103,9 @@ enum MainAction: CaseIterable, Identifiable {
         case .replyAll: await model.respond(.replyAll, to: key)
         case .forward: await model.respond(.forward, to: key)
         case .archive: await model.perform(.archive, on: key)
-        case .trash: await model.perform(.trash, on: key)
+        case .trash:
+            await model.perform(model.commands.isOn(.deleteForever) ? .deleteForever : .trash, on: key)
+        case .junk: await model.perform(.junk, on: key)
         case .flag: await model.perform(.toggleFlag, on: key)
         case .readState:
             await model.perform(model.flags(for: key).unread ? .markRead : .markUnread, on: key)
@@ -83,32 +115,105 @@ enum MainAction: CaseIterable, Identifiable {
 
 /// A row's menu in the list, in Mail's order, holding only what the
 /// window can do. It acts on the row clicked, which need not be the one
-/// shown.
+/// shown, or on the whole selection when the row is in it.
 enum RowMenu: Hashable {
     case openInWindow
     case action(MainAction)
+    case flagColors
+    case mute
+    case remind
+    case deleteForever
+    case dismissFollowUp
     case divider
 
     static let entries: [RowMenu] = [
         .openInWindow, .action(.reply), .action(.replyAll), .action(.forward), .divider,
-        .action(.readState), .action(.flag), .divider, .action(.archive), .action(.trash),
+        .action(.readState), .action(.flag), .flagColors, .mute, .remind, .divider,
+        .action(.archive), .action(.junk), .action(.trash), .deleteForever, .dismissFollowUp,
     ]
 
-    /// The entry's words for a row flagged or not, read or not; none for
-    /// a divider.
-    func title(flagged: Bool, unread: Bool) -> String? {
+    /// The entry's words for a row flagged or not, read or not, in the
+    /// mailbox Rust words; none for a divider, a submenu or an entry that
+    /// does not apply here.
+    @MainActor func title(flagged: Bool, unread: Bool, in model: MainModel) -> String? {
         switch self {
-        case .openInWindow: tr("Open in New Window")
-        case .action(let action): action.title(flagged: flagged, unread: unread)
-        case .divider: nil
+        case .openInWindow: return tr("Open in New Window")
+        case .action(let action):
+            let fallback = action.title(flagged: flagged, unread: unread)
+            // Mailbox words come from Rust; the marks of the row clicked
+            // come from the row.
+            switch action {
+            case .trash:
+                // In a Trash Delete is Delete Forever, which has its own entry.
+                if !model.commands.states.isEmpty && !model.commands.isOn(.trash) { return nil }
+                return model.commands.title(.trash, or: fallback)
+            case .junk:
+                return model.commands.title(.junk, or: fallback)
+            default: return fallback
+            }
+        case .mute: return model.commands.title(.mute, or: tr("Mute"))
+        case .remind: return model.commands.title(.remind, or: tr("Remind Me"))
+        case .flagColors: return tr("Flag Color")
+        case .deleteForever:
+            return model.commands.isOn(.deleteForever) ? model.commands.title(.deleteForever, or: tr("Delete Forever")) : nil
+        case .dismissFollowUp:
+            return model.commands.isOn(.dismissFollowUp) ? model.commands.title(.dismissFollowUp, or: tr("Dismiss Follow-Up")) : nil
+        case .divider: return nil
         }
     }
+
+    /// Whether the entry is a divider, which has no title.
+    var isDivider: Bool { self == .divider }
 
     @MainActor static func run(_ entry: RowMenu, on key: ThreadKey, in model: MainModel) async {
         switch entry {
         case .openInWindow: model.openInWindow(key)
         case .action(let action): await action.run(model, on: key)
-        case .divider: break
+        case .mute: await model.perform(.mute, on: key)
+        case .remind: model.beginRemind(on: key)
+        case .deleteForever: await model.perform(.deleteForever, on: key)
+        case .dismissFollowUp: await model.perform(.dismissFollowUp, on: key)
+        case .flagColors, .divider: break
+        }
+    }
+}
+
+/// One of the seven colors a flag takes, named for the person and for
+/// VoiceOver.
+struct FlagChoice: Identifiable {
+    let kind: FlagColorKind
+    let name: String
+    var id: String { name }
+
+    static var all: [FlagChoice] {
+        [
+            FlagChoice(kind: .red, name: tr("Red")), FlagChoice(kind: .orange, name: tr("Orange")),
+            FlagChoice(kind: .yellow, name: tr("Yellow")), FlagChoice(kind: .green, name: tr("Green")),
+            FlagChoice(kind: .blue, name: tr("Blue")), FlagChoice(kind: .purple, name: tr("Purple")),
+            FlagChoice(kind: .gray, name: tr("Gray")),
+        ]
+    }
+}
+
+/// The seven colors and Clear Flag, for the toolbar's flag menu and a
+/// row's menu alike.
+struct FlagColorItems: View {
+    let model: MainModel
+    var key: ThreadKey?
+
+    var body: some View {
+        ForEach(FlagChoice.all) { choice in
+            Button {
+                Task { await model.perform(.flagColor(color: choice.kind), on: key) }
+            } label: {
+                Label(choice.name, systemImage: "flag.fill")
+                    .foregroundStyle(FlagTint.color(choice.kind))
+            }
+            .accessibilityLabel(choice.name)
+        }
+        Divider()
+        Button(model.commands.title(.clearFlag, or: tr("Clear Flag"))) {
+            Task { await model.perform(.clearFlag, on: key) }
         }
     }
 }
@@ -124,13 +229,22 @@ struct MainToolbar: ToolbarContent {
     var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) { button(.newMessage) }
         ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.archive, .trash]) { button($0) }
+            ForEach([MainAction.archive, .trash, .junk]) { button($0) }
         }
         ToolbarItemGroup(placement: .primaryAction) {
             ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
         }
         ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.flag, .readState]) { button($0) }
+            button(.flag)
+            Menu {
+                FlagColorItems(model: model)
+            } label: {
+                Label(tr("Flag Color"), systemImage: "flag.badge.ellipsis")
+            }
+            .disabled(!model.commands.isOn(.flagColor))
+            .help(tr("Flag Color"))
+            .accessibilityLabel(tr("Flag Color"))
+            button(.readState)
         }
     }
 
@@ -149,7 +263,7 @@ struct MessageToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            ForEach([MainAction.archive, .trash]) { button($0) }
+            ForEach([MainAction.archive, .trash, .junk]) { button($0) }
         }
         ToolbarItemGroup(placement: .primaryAction) {
             ForEach([MainAction.reply, .replyAll, .forward]) { button($0) }
@@ -168,6 +282,7 @@ struct MessageToolbar: ToolbarContent {
             case .forward: await model.respond(.forward)
             case .archive: await model.perform(.archive)
             case .trash: await model.perform(.trash)
+            case .junk: await model.perform(.junk)
             case .flag: await model.perform(.toggleFlag)
             case .newMessage, .readState: break
             }

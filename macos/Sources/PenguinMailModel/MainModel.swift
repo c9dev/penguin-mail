@@ -113,6 +113,32 @@ public final class MainModel {
     public var listLook: ListLookData?
     /// The pictures beside the rows.
     public var faces: Faces
+    /// What each command says and whether it is on for the selection.
+    public let commands: CommandStates
+    /// The question Rust put before a step nothing brings back, which the
+    /// window shows until the person answers.
+    public private(set) var question: QuestionData?
+    /// Remind Me's sheet, while it is open, and the conversation it is for.
+    public var reminding: RemindAsk?
+
+    public struct RemindAsk: Identifiable {
+        public let id = UUID()
+        /// The row the menu was opened on; none for the selection.
+        public let key: ThreadKey?
+
+        public init(key: ThreadKey? = nil) {
+            self.key = key
+        }
+    }
+
+    /// Opens Remind Me's sheet for `key`, or the selection.
+    public func beginRemind(on key: ThreadKey? = nil) {
+        reminding = RemindAsk(key: key)
+    }
+
+    /// Set once the window closes: an answer Rust gives after that changes
+    /// nothing on screen.
+    @ObservationIgnored private var closed = false
     @ObservationIgnored private var dayTask: Task<Void, Never>?
     /// The sidebar's naming and removal sheets.
     public let accountSheets: AccountSheets
@@ -123,6 +149,7 @@ public final class MainModel {
         self.mail = mail
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
+        commands = CommandStates(mail: mail)
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
         accountSheets.say = { [weak self] text in self?.say(text) }
@@ -130,6 +157,8 @@ public final class MainModel {
 
     /// Opens the list, reads the sidebar and shows the unified Inbox.
     public func start() async {
+        // A window opened again after it closed hears Rust again.
+        closed = false
         if list == nil {
             let (events, sink) = ListBridge.make()
             list = mail.openList(sink: sink)
@@ -173,11 +202,13 @@ public final class MainModel {
 
     /// Lets go of the core's handles. A window closing calls it.
     public func stop() {
+        closed = true
         listTask?.cancel()
         listTask = nil
         dayTask?.cancel()
         dayTask = nil
         conversation.leave()
+        commands.close()
         list = nil
     }
 
@@ -368,6 +399,9 @@ public final class MainModel {
             }
         case .header(let next):
             header = next
+            // The rows of a new list, or changed ones, may mark the selection
+            // otherwise.
+            refreshCommands()
         case .loading:
             listState = .loading
         case .failed(let reason):
@@ -401,6 +435,7 @@ public final class MainModel {
         selected = [key]
         selectionFacts = nil
         conversation.show(key)
+        refreshCommands()
     }
 
     private func deselect() {
@@ -409,6 +444,7 @@ public final class MainModel {
         selectionFacts = nil
         list?.selected(key: nil, byReader: false)
         conversation.leave()
+        refreshCommands()
     }
 
     /// The rows the list has selected. One opens its conversation; several
@@ -422,6 +458,7 @@ public final class MainModel {
             selected = keys
             list?.selected(key: nil, byReader: false)
             conversation.leave()
+            refreshCommands()
             let asked = keys
             Task { [weak self] in
                 guard let handle = self?.list,
@@ -431,6 +468,11 @@ public final class MainModel {
                 self.selectionFacts = facts
             }
         }
+    }
+
+    /// Asks Rust again what each command says for what is selected.
+    func refreshCommands() {
+        commands.refresh(keys: targets(for: nil), from: mailbox)
     }
 
     /// The rows an action on `key` reaches: the whole selection when `key`
@@ -549,24 +591,59 @@ public final class MainModel {
         guard let key = key ?? selection ?? targets.first, !targets.isEmpty, let from = mailbox else { return }
         do {
             let outcome = try await mail.act(command: command, threads: targets, from: from)
+            // The window closed while Rust worked: the action stands, and
+            // there is no screen left to tell.
+            guard !closed else { return }
             if let text = outcome.toast { toast = text }
             undoToken = outcome.undo
+            question = outcome.question
+            refreshCommands()
             // Rust says where to land. The reader may have moved on while it
             // worked, and then there is nothing to step past.
             if outcome.moveOn, selection == key {
                 if let next = outcome.next { select(thread: next, byReader: false) } else { deselect() }
             }
         } catch {
+            guard !closed else { return }
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }
+    }
+
+    /// The person's answer to Rust's question. A yes goes on with the
+    /// command, and the answer says how it came out.
+    public func answer(_ yes: Bool) async {
+        guard let asked = question else { return }
+        question = nil
+        do {
+            let outcome = try await mail.answer(token: asked.token, yes: yes)
+            guard !closed else { return }
+            if let text = outcome.toast { toast = text }
+        } catch {
+            guard !closed else { return }
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    /// The times Remind Me offers, in Rust's words.
+    public func remindPresets() -> [PresetData] {
+        mail.remindPresets()
+    }
+
+    /// Sets the conversations aside until `date`.
+    public func remind(at date: Date, on key: ThreadKey? = nil) async {
+        let millis = Int64(date.timeIntervalSince1970 * 1000)
+        await perform(.remind(at: millis), on: key)
     }
 
     public func undo() async {
         guard let token = undoToken else { return }
         undoToken = nil
         do {
-            toast = try await mail.undo(token: token)
+            let said = try await mail.undo(token: token)
+            guard !closed else { return }
+            toast = said
         } catch {
+            guard !closed else { return }
             toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
         }
     }

@@ -35,6 +35,21 @@ public struct MainView: View {
             }
         }
         .toolbar { MainToolbar(model: model) }
+        .sheet(item: Bindable(model).reminding) { ask in RemindSheet(model: model, ask: ask) }
+        // Rust's question before Delete Forever: the verb destroys, so the
+        // button says so, and Cancel is the default.
+        .alert(
+            model.question?.heading ?? "",
+            isPresented: Binding(get: { model.question != nil }, set: { _ in }),
+            presenting: model.question
+        ) { question in
+            Button(tr("Cancel"), role: .cancel) { Task { await model.answer(false) } }
+            Button(question.verb, role: question.destructive ? .destructive : nil) {
+                Task { await model.answer(true) }
+            }
+        } message: { question in
+            Text(question.body)
+        }
         .sheet(item: Bindable(model.accountSheets).naming) { sheet in AccountNamingSheet(sheets: model.accountSheets, sheet: sheet) }
         .sheet(item: Bindable(model.accountSheets).removing) { sheet in AccountRemovalSheet(sheets: model.accountSheets, sheet: sheet) }
         // Mail's search field, at the trailing end of the toolbar. It

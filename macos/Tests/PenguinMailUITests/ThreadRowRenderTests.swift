@@ -89,4 +89,15 @@ struct ThreadRowRenderTests {
             ThreadList(model: model), named: "list-empty", dark: false, size: CGSize(width: 420, height: 420))
         #expect(empty > 100, "the empty list draws its state: \(empty) inked pixels")
     }
+
+    @Test func theRemindSheetDrawsRustsTimes() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        defer { mail.close() }
+        let ask = MainModel.RemindAsk(key: nil)
+        let drawn = try render(
+            RemindSheet(model: model, ask: ask), named: "remind-sheet", dark: false,
+            size: CGSize(width: 320, height: 300))
+        #expect(drawn > 300, "the sheet draws its choices: \(drawn) inked pixels")
+    }
 }
