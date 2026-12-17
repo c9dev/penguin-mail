@@ -58,4 +58,18 @@ struct SettingsRenderTests {
         try render(CalendarPane(model: model), named: "settings-calendar")
         try render(SyncPane(model: model), named: "settings-sync")
     }
+
+    @Test func theWritingPaneAndTheTemplateSheetDraw() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.editTemplate(nil)
+        await model.load(.writing)
+        let draft = try #require(model.editing)
+        draft.name = "Thanks"
+        draft.markdown = "Thank you for your help"
+        await model.saveTemplate()
+        try render(WritingPane(model: model), named: "settings-writing")
+        await model.editTemplate(nil)
+        try render(TemplateSheet(model: model, draft: try #require(model.editing)), named: "settings-template", size: CGSize(width: 460, height: 420))
+    }
 }

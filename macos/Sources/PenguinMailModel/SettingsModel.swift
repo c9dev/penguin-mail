@@ -27,19 +27,31 @@ public final class SettingsModel {
     public private(set) var calendar: [PaneGroup] = []
     public private(set) var workingHours: WorkingHoursData?
     public private(set) var sync: [PaneGroup] = []
+    public private(set) var writing: [PaneGroup] = []
+    public private(set) var templates: [TemplateRow] = []
+    public private(set) var templatesWords: TemplatesWords?
+    /// Whether any account exists: the Writing pane says so when none does.
+    public private(set) var hasAccounts = true
+    /// The template editor's sheet, while one is open.
+    public var editing: TemplateDraft?
+    /// The template waiting on Delete's question.
+    public var deleting: TemplateRow?
 
     @ObservationIgnored private var handle: SettingsHandle?
     @ObservationIgnored private(set) var closed = false
 
-    private init(handle: SettingsHandle) {
+    @ObservationIgnored private let mail: PenguinMail
+
+    private init(handle: SettingsHandle, mail: PenguinMail) {
         self.handle = handle
+        self.mail = mail
     }
 
     /// Opens the window's side of the core, or nothing when the core is
     /// closed.
     public static func open(mail: PenguinMail) async -> SettingsModel? {
         guard let handle = try? await mail.openSettings() else { return nil }
-        return SettingsModel(handle: handle)
+        return SettingsModel(handle: handle, mail: mail)
     }
 
     /// Reads `pane` again from the core.
@@ -68,6 +80,15 @@ public final class SettingsModel {
             guard !closed else { return }
             if let rows { calendar = rows }
             if let hours { workingHours = hours }
+        case .writing:
+            let rows = try? await handle.writing()
+            let list = try? await handle.templates()
+            let accounts = try? await mail.accounts()
+            guard !closed else { return }
+            if let rows { writing = rows }
+            if let list { templates = list }
+            templatesWords = handle.templatesWords()
+            if let accounts { hasAccounts = !accounts.isEmpty }
         case .sync:
             let rows = try? await handle.sync()
             guard !closed, let rows else { return }
@@ -141,10 +162,79 @@ public final class SettingsModel {
         await load(.sync)
     }
 
+    /// Opens the editor on template `id`, or on a new one with none.
+    public func editTemplate(_ id: Int64?) async {
+        guard let handle else { return }
+        if let id {
+            guard let template = try? await handle.template(id: id), !closed else { return }
+            editing = TemplateDraft(
+                id: template.id, name: template.name, subject: template.subject,
+                markdown: template.markdown)
+        } else {
+            editing = TemplateDraft(id: 0, name: "", subject: "", markdown: "")
+        }
+    }
+
+    /// Saves the editor's template: the sheet closes, or says in Rust's
+    /// words what it needs.
+    public func saveTemplate() async {
+        guard let handle, let draft = editing else { return }
+        draft.problem = nil
+        let answer = try? await handle.saveTemplate(
+            template: TemplateData(
+                id: draft.id, name: draft.name, subject: draft.subject, markdown: draft.markdown))
+        guard !closed, let answer else { return }
+        switch answer {
+        case .saved:
+            editing = nil
+            await load(.writing)
+        case .problem(let line):
+            draft.problem = line
+        }
+    }
+
+    /// Asks before deleting `template`.
+    public func askToDelete(_ template: TemplateRow) {
+        deleting = template
+    }
+
+    /// Deletes the template Delete asked about.
+    public func confirmDelete() async {
+        guard let handle, let template = deleting else { return }
+        deleting = nil
+        try? await handle.deleteTemplate(id: template.id)
+        guard !closed else { return }
+        await load(.writing)
+    }
+
+    /// The question before a template goes.
+    public func deleteQuestion(_ template: TemplateRow) -> String {
+        handle?.deleteTemplateQuestion(name: template.name) ?? ""
+    }
+
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
         handle?.close()
         handle = nil
+    }
+}
+
+/// A template as the editor holds it, with what Rust said of the last save.
+@MainActor @Observable
+public final class TemplateDraft: Identifiable {
+    public let id: Int64
+    public var name: String
+    public var subject: String
+    public var markdown: String
+    public var problem: String?
+
+    public var isNew: Bool { id == 0 }
+
+    init(id: Int64, name: String, subject: String, markdown: String) {
+        self.id = id
+        self.name = name
+        self.subject = subject
+        self.markdown = markdown
     }
 }

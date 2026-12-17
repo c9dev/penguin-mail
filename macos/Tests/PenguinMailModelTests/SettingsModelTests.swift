@@ -156,4 +156,62 @@ struct SettingsModelTests {
         try await Task.sleep(for: .milliseconds(300))
         #expect(model.sync.isEmpty, "the answer reached a window that is gone")
     }
+
+    @Test func aTemplateWithoutANameSaysRustsWords() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.writing)
+        await model.editTemplate(nil)
+        let draft = try #require(model.editing)
+        draft.name = "   "
+        draft.markdown = "Thanks"
+        await model.saveTemplate()
+        #expect(draft.problem == "Give the template a name")
+        #expect(model.editing != nil, "the sheet stays for another try")
+    }
+
+    @Test func aSavedTemplateListsWithItsSummary() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.writing)
+        await model.editTemplate(nil)
+        let draft = try #require(model.editing)
+        draft.name = "Thanks"
+        draft.markdown = "Thank you for your help"
+        await model.saveTemplate()
+        #expect(model.editing == nil)
+        let saved = try #require(model.templates.first)
+        #expect(saved.name == "Thanks")
+        #expect(saved.summary == "Thank you for your help")
+        #expect(saved.deleteName == "Delete Thanks")
+        model.askToDelete(saved)
+        #expect(model.deleteQuestion(saved) == "Delete Thanks?")
+        await model.confirmDelete()
+        #expect(model.templates.isEmpty)
+        #expect(model.deleting == nil)
+    }
+
+    /// Review Focus 3: the window closes before the core answers.
+    @Test func aClosedTemplateEditorDropsItsAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        await model.load(.writing)
+        await model.editTemplate(nil)
+        let draft = try #require(model.editing)
+        draft.name = ""
+        let saving = Task { await model.saveTemplate() }
+        model.close()
+        await saving.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(draft.problem == nil, "Rust's words reached a window that is gone")
+    }
+
+    @Test func theWritingPaneKnowsWhetherAnAccountExists() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.writing)
+        #expect(model.hasAccounts)
+        #expect(row(model.writing, "undo-send") != nil)
+        #expect(model.templatesWords?.add == "Add Template")
+    }
 }

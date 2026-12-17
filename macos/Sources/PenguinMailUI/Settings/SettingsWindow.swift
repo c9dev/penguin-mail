@@ -29,6 +29,9 @@ public struct SettingsWindow: View {
                 Tab(tr("Reading"), systemImage: "envelope.open", value: SettingsModel.Pane.reading) {
                     ReadingPane(model: model)
                 }
+                Tab(tr("Writing"), systemImage: "square.and.pencil", value: SettingsModel.Pane.writing) {
+                    WritingPane(model: model)
+                }
                 Tab(tr("Notifications"), systemImage: "bell", value: SettingsModel.Pane.notifications) {
                     NotificationsPane(model: model)
                 }
