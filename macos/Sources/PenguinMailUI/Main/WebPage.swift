@@ -20,6 +20,8 @@ struct WebPage: NSViewRepresentable {
     let toggle: @MainActor (String) -> Void
     /// The id of an attachment the person clicked.
     let saveAttachment: @MainActor (String) -> Void
+    /// The address of a sender whose face or name the person clicked.
+    let openContact: @MainActor (String) -> Void
     /// The page could not take a patch: send it whole.
     let needsWhole: @MainActor () -> Void
 
@@ -56,6 +58,7 @@ struct WebPage: NSViewRepresentable {
         coordinator.mailto = mailto
         coordinator.toggle = toggle
         coordinator.saveAttachment = saveAttachment
+        coordinator.openContact = openContact
         coordinator.needsWhole = needsWhole
         coordinator.show(page)
         coordinator.apply(patch)
@@ -71,6 +74,7 @@ struct WebPage: NSViewRepresentable {
         var mailto: @MainActor (URL) -> Void = { _ in }
         var toggle: @MainActor (String) -> Void = { _ in }
         var saveAttachment: @MainActor (String) -> Void = { _ in }
+        var openContact: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
 
         private var shown: Int?
@@ -168,6 +172,8 @@ struct WebPage: NSViewRepresentable {
                 } else if let id = text.stripping("mailrs:attachment/") {
                     // `{message id}/{index}`, the core's own id for the file.
                     saveAttachment(id.removingPercentEncoding ?? id)
+                } else if let address = text.stripping("mailrs:contact/") {
+                    openContact(address.removingPercentEncoding ?? address)
                 }
             default:
                 break

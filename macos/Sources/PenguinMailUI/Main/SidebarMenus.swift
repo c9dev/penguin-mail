@@ -71,6 +71,16 @@ struct SidebarMenuAlerts: ViewModifier {
                 Text(asked.question.body)
             }
             .alert(
+                model.menus.deletingSmart?.question.heading ?? "",
+                isPresented: Binding(get: { model.menus.deletingSmart != nil }, set: { _ in }),
+                presenting: model.menus.deletingSmart
+            ) { asked in
+                Button(tr("Cancel"), role: .cancel) { model.menus.answer(deletingSmart: false) }
+                Button(asked.question.verb, role: .destructive) { model.menus.answer(deletingSmart: true) }
+            } message: { asked in
+                Text(asked.question.body)
+            }
+            .alert(
                 model.menus.failing?.heading ?? "",
                 isPresented: Binding(get: { model.menus.failing != nil }, set: { _ in }),
                 presenting: model.menus.failing

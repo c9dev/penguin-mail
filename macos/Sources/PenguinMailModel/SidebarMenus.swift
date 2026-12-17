@@ -32,6 +32,16 @@ public final class SidebarMenus {
     @ObservationIgnored public var report: (ActOutcome) -> Void = { _ in }
     /// Making, renaming and deleting labels and folders; the host sets it.
     @ObservationIgnored public var organize: Organize?
+    /// Opens the smart mailbox editor for an id; the host sets it.
+    @ObservationIgnored public var editSmart: (String) -> Void = { _ in }
+    /// The question before a smart mailbox goes, while one is asked.
+    public private(set) var deletingSmart: SmartDeletion?
+
+    public struct SmartDeletion: Identifiable {
+        public let id: String
+        public let question: QuestionData
+    }
+
     /// Opens Manage Folders for an account; the host sets it.
     @ObservationIgnored public var manageFolders: (Int64) -> Void = { _ in }
     /// Reads the sidebar again, after a change it does not hear of itself.
@@ -90,6 +100,15 @@ public final class SidebarMenus {
             emptying = Emptying(key: key, question: question)
         case .removeVip:
             if case .vip(let email) = key { mail.removeVip(email: email) }
+        case .editSmart:
+            if case .smart(let id) = key { editSmart(id) }
+        case .deleteSmart:
+            guard case .smart(let id) = key, let question = try? await mail.smartDeleteQuestion(id: id), !closed else { return }
+            deletingSmart = SmartDeletion(id: id, question: question)
+        case .moveUp where key.isSmart, .moveDown where key.isSmart:
+            guard case .smart(let id) = key else { return }
+            mail.moveSmart(id: id, up: item.id == .moveUp)
+            refresh()
         case .rename, .newInside, .deleteLabel, .moveUp, .moveDown:
             guard case .label(let account, let id) = key, let organize else { return }
             let name = sidebarTitle?(key) ?? id
@@ -131,6 +150,15 @@ public final class SidebarMenus {
         failing = found
     }
 
+    /// The person's answer to the question before a smart mailbox goes.
+    public func answer(deletingSmart yes: Bool) {
+        guard let asked = deletingSmart else { return }
+        deletingSmart = nil
+        guard yes, !closed else { return }
+        mail.deleteSmart(id: asked.id)
+        refresh()
+    }
+
     public func dismissFailing() {
         failing = nil
     }
@@ -154,5 +182,12 @@ public final class SidebarMenus {
         default:
             break
         }
+    }
+}
+
+extension MailboxKey {
+    /// Whether the key names a smart mailbox.
+    var isSmart: Bool {
+        if case .smart = self { true } else { false }
     }
 }

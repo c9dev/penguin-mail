@@ -19,6 +19,22 @@ public final class Conversation {
     /// The senders of a conversation whose remote pictures the person is
     /// being asked about, while the question is up.
     public private(set) var imageQuestion: [String]?
+    /// The sender's popover, while one is open.
+    public private(set) var card: SenderCard?
+
+    /// Opens the popover for the sender at `address`.
+    public func openCard(_ address: String) async {
+        card?.stop()
+        card = nil
+        guard !address.isEmpty, let opened = await SenderCard.open(mail: mail, address: address) else { return }
+        opened.say = { [weak self] text in self?.say(text) }
+        card = opened
+    }
+
+    public func closeCard() {
+        card?.stop()
+        card = nil
+    }
     private var imageAnswer: CheckedContinuation<Bool, Never>?
 
     public var theme: ThemeKind = .light {

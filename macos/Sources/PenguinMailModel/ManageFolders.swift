@@ -20,6 +20,9 @@ public final class ManageFolders: Identifiable {
     @ObservationIgnored private var closed = false
     @ObservationIgnored private var ticket = 0
 
+    /// How a search goes to Rust; tests put their own here to hold an answer.
+    @ObservationIgnored var searcher: (@MainActor (String) async -> FoldersPageData?)?
+
     public init(account: Int64, email: String, handle: ManageFoldersHandle) {
         self.account = account
         self.email = email
@@ -43,7 +46,9 @@ public final class ManageFolders: Identifiable {
         text = typed
         ticket += 1
         let mine = ticket
-        guard let answer = try? await handle.search(text: typed) else { return }
+        let found: FoldersPageData?
+        if let searcher { found = await searcher(typed) } else { found = try? await handle.search(text: typed) }
+        guard let answer = found else { return }
         guard !closed, ticket == mine else { return }
         page = answer
     }

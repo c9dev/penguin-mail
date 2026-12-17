@@ -234,3 +234,36 @@ fn closing_the_editor_drops_its_answer_and_keeps_the_save() {
         running.mail.close();
     }
 }
+
+#[test]
+fn a_sender_card_follows_the_vip_list() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let ask = |running: &mut Running| {
+            let mail = Arc::clone(&running.mail);
+            running
+                .wait(30, async move {
+                    mail.sender_card("Dana@Example.org".into()).await
+                })
+                .unwrap()
+        };
+        let before = ask(&mut running);
+        assert!(!before.is_vip, "{mode:?}");
+        assert_eq!(before.vip_title, "Add to VIPs");
+        assert_eq!(before.copy_title, "Copy Address");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, async move {
+                mail.toggle_vip("dana@example.org".into(), "Dana".into(), "Dana".into())
+                    .await
+            })
+            .unwrap();
+        let after = ask(&mut running);
+        assert!(after.is_vip && after.name == "Dana", "{mode:?}: {after:?}");
+        assert_eq!(
+            after.vip_title, "Remove from VIPs",
+            "{mode:?}: the address matches in any case"
+        );
+    }
+}

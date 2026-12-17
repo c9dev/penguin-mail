@@ -107,6 +107,8 @@ pub struct SmartChoicesData {
     pub add_condition: String,
     pub remove_condition: String,
     pub choose_mailboxes: String,
+    /// The row an added condition starts as.
+    pub new_condition: SmartConditionData,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -127,6 +129,20 @@ pub enum SmartSaved {
     },
     /// The editor was closed.
     Nothing,
+}
+
+/// What a sender's popover shows: who, whether they are a VIP and the
+/// words of its buttons.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SenderCardData {
+    pub address: String,
+    /// The name the VIP list holds for the address, or empty.
+    pub name: String,
+    pub is_vip: bool,
+    /// "Add to VIPs" or "Remove from VIPs".
+    pub vip_title: String,
+    pub copy_title: String,
+    pub new_message_title: String,
 }
 
 /// A smart mailbox editor Swift has open. Dropping it closes it.
@@ -259,6 +275,33 @@ impl PenguinMail {
                 step: if up { -1 } else { 1 },
             });
         });
+    }
+
+    /// The sender's popover for `email`.
+    pub async fn sender_card(&self, email: String) -> Result<SenderCardData, FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, SenderCardData> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let is_vip = settings.is_vip(&email);
+                let name = settings
+                    .vips
+                    .get(&email.to_lowercase())
+                    .cloned()
+                    .unwrap_or_default();
+                SenderCardData {
+                    vip_title: match is_vip {
+                        true => gettext("Remove from VIPs"),
+                        false => gettext("Add to VIPs"),
+                    },
+                    copy_title: gettext("Copy Address"),
+                    new_message_title: gettext("New Message"),
+                    address: email,
+                    name,
+                    is_vip,
+                }
+            })
+        })
+        .await
     }
 
     /// Adds `email` to the VIPs, or takes them off, and answers the line to
@@ -440,6 +483,11 @@ impl SmartEditorHandle {
                             add_condition: gettext("Add Condition"),
                             remove_condition: gettext("Remove Condition"),
                             choose_mailboxes: gettext("Choose Mailboxes"),
+                            new_condition: SmartConditionData {
+                                field: index_of(rules::new_condition().field),
+                                text: String::new(),
+                                picked: Vec::new(),
+                            },
                         },
                     })
                 })

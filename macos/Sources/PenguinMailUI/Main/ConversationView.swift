@@ -38,11 +38,21 @@ struct ConversationView: View {
                                 Task { await conversation.save(item) }
                             }
                         },
+                        openContact: { address in Task { await conversation.openCard(address) } },
                         needsWhole: { conversation.redraw() })
                     if !conversation.attachments.isEmpty {
                         Files(conversation: conversation)
                     }
                 }
+            }
+        }
+        .popover(
+            item: Binding(get: { conversation.card }, set: { if $0 == nil { conversation.closeCard() } }),
+            arrowEdge: .top
+        ) { card in
+            SenderPopover(card: card) { address in
+                conversation.closeCard()
+                mailto("mailto:\(address)")
             }
         }
         .alert(

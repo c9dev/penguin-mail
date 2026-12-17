@@ -129,12 +129,18 @@ struct OrganizeTests {
         let folders = try #require(opening)
         await folders.load()
         let shown = try #require(folders.page)
-        // The search is on its way to Rust when the sheet closes. Rust drops
-        // the answer of a closed sheet itself (the ffi test holds one to
-        // prove it), so this pins what the person sees.
+        // Rust's answer to a search is held until the sheet has closed.
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        folders.searcher = { _ in
+            for await _ in gate { break }
+            var empty = shown
+            empty.rows = []
+            return empty
+        }
         let searching = Task { await folders.search("zzzz-nothing-matches") }
         await Task.yield()
         folders.stop()
+        release.yield()
         await searching.value
         #expect(folders.page == shown, "a closed sheet keeps no late list")
         model.stop()

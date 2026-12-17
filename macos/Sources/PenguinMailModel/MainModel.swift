@@ -125,6 +125,8 @@ public final class MainModel {
     public let menus: SidebarMenus
     /// Making, renaming and deleting labels and folders.
     public let organize: Organize
+    /// The smart mailbox editor, while its sheet is open.
+    public private(set) var smartEditor: SmartEditor?
     /// Manage Folders, while its sheet is open.
     public private(set) var folders: ManageFolders?
     /// The question Rust put before a step nothing brings back, which the
@@ -174,6 +176,32 @@ public final class MainModel {
         opened.finished = { [weak self] in self?.endFiling() }
         filing = opened
         await opened.load()
+    }
+
+    /// Opens the smart mailbox editor for `id`, or a new one.
+    public func beginSmartEditor(id: String? = nil) async {
+        smartEditor?.stop()
+        smartEditor = nil
+        guard let opened = await SmartEditor.open(mail: mail, id: id) else { return }
+        guard !closed else {
+            opened.stop()
+            return
+        }
+        opened.saved = { [weak self] id in
+            guard let self else { return }
+            self.endSmartEditor()
+            Task {
+                await self.refreshSidebar()
+                self.select(mailbox: .smart(id: id))
+            }
+        }
+        smartEditor = opened
+        await opened.load()
+    }
+
+    public func endSmartEditor() {
+        smartEditor?.stop()
+        smartEditor = nil
     }
 
     /// Opens Manage Folders for an IMAP account.
@@ -257,6 +285,7 @@ public final class MainModel {
         organize.changed = { [weak self] in Task { await self?.refreshSidebar() } }
         menus.organize = organize
         menus.sidebarTitle = { [weak self] key in self?.sidebarRow(key)?.title }
+        menus.editSmart = { [weak self] id in Task { await self?.beginSmartEditor(id: id) } }
         menus.manageFolders = { [weak self] account in Task { await self?.beginManageFolders(account: account) } }
         menus.refresh = { [weak self] in Task { await self?.refreshSidebar() } }
         menus.report = { [weak self] outcome in
@@ -318,6 +347,8 @@ public final class MainModel {
         closed = true
         endFiling()
         organize.close()
+        smartEditor?.stop()
+        smartEditor = nil
         folders?.stop()
         folders = nil
         menus.close()

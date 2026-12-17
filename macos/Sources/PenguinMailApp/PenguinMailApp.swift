@@ -52,6 +52,10 @@ struct PenguinMailApp: App {
                     if case .running(let core) = start { core.addAccount() }
                 }
                 .disabled({ if case .running = start { false } else { true } }())
+                Button(tr("New Smart Mailbox…")) {
+                    if case .running(let core) = start { Task { await core.main.beginSmartEditor() } }
+                }
+                .disabled({ if case .running = start { false } else { true } }())
             }
             // Undo goes to a text field that has something to take back, as
             // in any Mac app, and otherwise takes back the last mail action,

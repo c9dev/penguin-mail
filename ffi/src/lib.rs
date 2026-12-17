@@ -47,7 +47,7 @@ pub use filing::LabelPickerHold;
 pub use organize::{DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData, OrganizeAnswer, OrganizeHandle, SubscriptionAnswer};
 #[cfg(feature = "fake")]
 pub use organize::{ManageFoldersHold, OrganizeHold};
-pub use smart::{SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle, SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData};
+pub use smart::{SenderCardData, SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle, SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData};
 #[cfg(feature = "fake")]
 pub use smart::SmartEditorHold;
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
