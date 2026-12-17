@@ -23,6 +23,7 @@ pub mod folders;
 pub mod format;
 pub mod gmail_password;
 pub mod goa_notice;
+pub mod hidden;
 pub mod images;
 pub mod inline;
 pub mod invitation;

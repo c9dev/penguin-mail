@@ -16,6 +16,7 @@ mod actions;
 mod compose;
 mod error;
 mod events;
+mod hidden;
 mod listing;
 mod owner;
 mod setup;
@@ -34,6 +35,9 @@ pub use compose::{
 };
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
+pub use hidden::{
+    AccountChoice, HiddenOutcome, HiddenRow, HideMyEmailList, MaskedRow, MaskedStateKind, UnreadRow,
+};
 #[cfg(feature = "fake")]
 pub use listing::Hold;
 pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};

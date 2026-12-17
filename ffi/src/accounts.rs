@@ -39,6 +39,9 @@ pub struct AccountRow {
     pub status: Option<AccountStatus>,
     /// A look found a JMAP session this IMAP account could switch to.
     pub can_switch_to_jmap: bool,
+    /// Hide My Email works for it: a server that makes masked addresses,
+    /// or rules and labels on the server.
+    pub hides_addresses: bool,
 }
 
 /// What sort of symbol suits an account's status line.
@@ -533,6 +536,7 @@ impl PenguinMail {
                             state: account.state.into(),
                             status: account_status::status(account).map(Into::into),
                             can_switch_to_jmap: switchable.contains(&account.id),
+                            hides_addresses: crate::hidden::hides_addresses(&owned, account.id),
                         })
                         .collect())
                 })
