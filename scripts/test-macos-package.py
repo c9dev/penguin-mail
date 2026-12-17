@@ -32,7 +32,7 @@ class Packaging(unittest.TestCase):
 int main(void) {
     @autoreleasepool {
         NSBundle *bundle = NSBundle.mainBundle;
-        if (![bundle.bundleIdentifier isEqualToString:@"io.github.c9dev.PenguinMail"])
+        if (![bundle.bundleIdentifier isEqualToString:@"io.github.c9dev.PenguinMail.Legacy"])
             return 1;
         NSString *actual = [NSProcessInfo.processInfo.arguments[0] stringByResolvingSymlinksInPath];
         if (![bundle.executablePath.stringByResolvingSymlinksInPath isEqualToString:actual])
@@ -58,6 +58,10 @@ int main(void) {
             app = root / "Penguin Mail.app"
             info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
             self.assertEqual(info["LSEnvironment"]["XDG_DATA_DIRS"], "/test/Homebrew prefix/share:/usr/local/share:/usr/share")
+            # The GTK build is the legacy Mac app, apart from the SwiftUI one.
+            self.assertEqual(info["CFBundleIdentifier"], "io.github.c9dev.PenguinMail.Legacy")
+            self.assertEqual(info["CFBundleDisplayName"], "Penguin Mail (Legacy)")
+            self.assertEqual(info["LSMinimumSystemVersion"], "14.0")
             subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
             subprocess.run([str(app / "Contents/MacOS" / info["CFBundleExecutable"])], check=True)
 

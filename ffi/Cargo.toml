@@ -8,8 +8,8 @@ rust-version.workspace = true
 publish.workspace = true
 
 [lib]
-# Only `lib`: the GTK app links the scaffolding into its own binary. The
-# static library the Swift tests link is about 1.4 GB in a debug build, so
+# Only `lib`: the static library the Swift app and tests link is about
+# 1.4 GB in a debug build, so
 # scripts/build-native-mac.sh asks for it with `cargo rustc` rather than
 # every build of the workspace writing one.
 crate-type = ["lib"]
@@ -27,9 +27,6 @@ mailrs-store.workspace = true
 # The owner thread's stack size.
 mailrs-sync.workspace = true
 uniffi.workspace = true
-# UniFFI's foreign traits with an async method, such as saving every
-# native composer before a quit, take their futures through it.
-async-trait.workspace = true
 # The own-thread executor, and the answer each call awaits.
 futures.workspace = true
 # Commands to the owner thread, and the signal that it closed.

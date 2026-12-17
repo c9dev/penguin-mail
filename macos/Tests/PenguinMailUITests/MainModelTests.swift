@@ -8,7 +8,7 @@ import Testing
 
 /// Several demo cores in one process share the demo's folders, so these
 /// tests take turns.
-@Suite(.serialized) @MainActor
+@Suite(.serialized, .takesTurns) @MainActor
 struct MainModelTests {
     /// Waits for `done`, which the main actor's turns make true, up to a
     /// generous limit so a failure is a message and not a hang.
@@ -170,10 +170,13 @@ struct MainModelTests {
     }
 
     @Test func openingAnUnreadThreadReadsItsRowAndTheSidebar() async throws {
-        let (model, mail) = try await opened()
-        defer { model.stop(); mail.close() }
         // The host hands the engine's events to the model.
-        mail.registerListener(listener: ToModel(model))
+        let relay = ToModel()
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: relay)
+        let model = MainModel(mail: mail)
+        relay.model = model
+        await model.start()
+        defer { model.stop(); mail.close() }
         let inbox = MailboxKey.unified(standard: .inbox)
         let before = try #require(model.mailboxes.first { $0.key == inbox }).unread
         // All Mail lists through its server, so the store's events alone
@@ -299,7 +302,7 @@ struct MainModelTests {
     /// host does.
     final class ToModel: EngineListener, @unchecked Sendable {
         weak var model: MainModel?
-        init(_ model: MainModel) { self.model = model }
+        init(_ model: MainModel? = nil) { self.model = model }
         func changed(event: EngineEvent) {
             Task { @MainActor [weak model] in model?.engineChanged(event) }
         }

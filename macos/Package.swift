@@ -2,9 +2,7 @@
 
 // Penguin Mail on macOS. `PenguinMailModel` holds what the windows show and
 // ask, `PenguinMailUI` the views, and `PenguinMailApp` the SwiftUI app that
-// scripts/build-macos-app.sh makes into Penguin Mail.app. `PenguinMailGTKHost`
-// puts the views in windows beside GTK's and is linked into the `mailrs`
-// binary by app/build.rs when the `native-mac` feature is on.
+// scripts/build-macos-app.sh makes into Penguin Mail.app.
 //
 // The two `PenguinMailFFI` targets are UniFFI's bindings to `mailrs-ffi`,
 // written into Generated/ by scripts/build-native-mac.sh. Run it before
@@ -27,7 +25,6 @@ let package = Package(
     name: "PenguinMail",
     platforms: [.macOS(.v26)],
     products: [
-        .library(name: "PenguinMailGTKHost", type: .static, targets: ["PenguinMailGTKHost"]),
         .executable(name: "PenguinMailApp", targets: ["PenguinMailApp"]),
     ],
     targets: [
@@ -50,10 +47,6 @@ let package = Package(
         .target(
             name: "PenguinMailUI",
             dependencies: ["PenguinMailModel", "PenguinMailFFI"]
-        ),
-        .target(
-            name: "PenguinMailGTKHost",
-            dependencies: ["PenguinMailUI", "PenguinMailModel", "PenguinMailFFI"]
         ),
         // The SwiftUI app: the process, its scenes and the delegate.
         .executableTarget(

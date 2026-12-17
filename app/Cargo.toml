@@ -83,8 +83,6 @@ objc2-foundation.workspace = true
 objc2-quartz-core.workspace = true
 objc2-user-notifications.workspace = true
 objc2-web-kit.workspace = true
-# The Swift-facing interface, linked in when the native windows are on.
-mailrs-ffi = { workspace = true, optional = true }
 
 [target."cfg(windows)".dependencies]
 gdk4-win32 = "0.11.5"
@@ -108,9 +106,6 @@ tempfile.workspace = true
 # Paused time for the tests of timed coalescing, as sync's tests use.
 tokio = { workspace = true, features = ["test-util"] }
 wiremock.workspace = true
-# The native host's spawner is checked in the GTK test, which runs where
-# GTK does, without the `native-mac` feature.
-mailrs-ffi.workspace = true
 # The tray regression uses a private bus and a host that reads its signals.
 zbus = { version = "6", default-features = false, features = ["tokio", "proxy", "service"] }
 
@@ -138,5 +133,3 @@ packaging-flatpak = [
     "mailrs-sync/packaging-flatpak",
 ]
 packaging-snap = ["mailrs-client/packaging-snap"]
-# On macOS, SwiftUI windows beside GTK's, served by ffi/. Off by default.
-native-mac = ["dep:mailrs-ffi"]

@@ -52,10 +52,6 @@ impl App {
         let Some(account_id) = self.default_account(hint) else {
             return false;
         };
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        if crate::native::route::new_message(self, account_id, &mailto) {
-            return true;
-        }
         let mut draft = self.blank_draft(account_id);
         draft.to = mailrs_client::compose::parse_recipients(&mailto.to);
         draft.cc = mailrs_client::compose::parse_recipients(&mailto.cc);
@@ -197,7 +193,7 @@ impl App {
     /// write from yet.
     pub(super) fn compose_to(self: &Rc<Self>, rest: &str) {
         if !self.new_mailto(None, mailrs_client::compose::parse_mailto(rest)) {
-            self.show_main();
+            self.show_window();
         }
     }
 }

@@ -417,7 +417,7 @@ fn a_blank_message_carries_the_account_signature() {
                 .insert(email.to_lowercase(), "Ann Lee\nPenguin Office".into());
         });
         // The own thread reads the file again when the host says so.
-        running.mail.forward_accounts_changed();
+        running.mail.accounts_changed();
         let draft = blank(&mut running, account);
         assert!(
             plain(&draft.html).contains("Penguin Office"),
@@ -425,30 +425,6 @@ fn a_blank_message_carries_the_account_signature() {
             draft.html
         );
     }
-}
-
-#[test]
-fn a_hosted_identity_carries_the_name_the_app_learned_of_gmail() {
-    let _demo = demo_lock();
-    let mut running = Running::open(Mode::Hosted);
-    let (account, email) = account(&mut running);
-    // Nothing in the settings names the account, as before Gmail answers.
-    change_settings(&mut running, |settings| {
-        settings.send_as.remove(&email.to_lowercase());
-    });
-    running
-        .names
-        .borrow_mut()
-        .insert(account, "Ann From Gmail".into());
-    let mail = Arc::clone(&running.mail);
-    let identities = running
-        .wait(30, mail.identities())
-        .expect("the identities answer");
-    let own = identities
-        .iter()
-        .find(|i| i.account == account && i.email.eq_ignore_ascii_case(&email))
-        .expect("the account's own address");
-    assert_eq!(own.name.as_deref(), Some("Ann From Gmail"));
 }
 
 #[test]
@@ -489,7 +465,7 @@ fn send_with_undo_queues_and_undo_cancels() {
         let hearing = listen(&running);
         // Not the default, so the delay is seen to come from the settings.
         change_settings(&mut running, |settings| settings.undo_send = UndoSend::Five);
-        running.mail.forward_accounts_changed();
+        running.mail.accounts_changed();
         let (account, _) = account(&mut running);
         let before = gone_out(&mut running, account);
         let mut draft = blank(&mut running, account);
@@ -529,13 +505,6 @@ fn send_with_undo_queues_and_undo_cancels() {
             !running.wait(30, mail.undo_send(token)).unwrap(),
             "{mode:?}: a second Undo has nothing to take"
         );
-        if let Some(window) = &running.app_window {
-            assert!(
-                window.0.borrow().is_empty(),
-                "the GTK window heard nothing of a native send: {:?}",
-                window.0.borrow()
-            );
-        }
     }
 }
 
@@ -546,7 +515,7 @@ fn a_send_with_undo_off_goes_out_and_says_so() {
         let mut running = Running::open(mode);
         let hearing = listen(&running);
         change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
-        running.mail.forward_accounts_changed();
+        running.mail.accounts_changed();
         let (account, _) = account(&mut running);
         let mut draft = blank(&mut running, account);
         draft.to = vec!["ann@example.com".into()];
@@ -561,13 +530,6 @@ fn a_send_with_undo_off_goes_out_and_says_so() {
             matches!(&heard, Heard::Sent(said) if *said == gettext("Message sent")),
             "{mode:?}: {heard:?}"
         );
-        if let Some(window) = &running.app_window {
-            assert_eq!(
-                *window.0.borrow(),
-                ["outbox changed"],
-                "the GTK window hears only that its outbox lists changed"
-            );
-        }
     }
 }
 
@@ -690,7 +652,7 @@ fn changing_the_sender_swaps_the_signature_and_keeps_the_words() {
                 .signatures
                 .insert(b_email.to_lowercase(), "Ann at Beta".into());
         });
-        running.mail.forward_accounts_changed();
+        running.mail.accounts_changed();
         let mut draft = blank(&mut running, a);
         assert_eq!(draft.account, a, "{mode:?}");
         draft.html = format!("<p>My own words.</p>{}", draft.html);

@@ -294,20 +294,15 @@ impl Dialog {
         }
     }
 
-    /// Turns to the page named `name`, and says whether there is one.
-    pub fn set_visible_page_name(&self, name: &str) -> bool {
+    pub fn set_visible_page_name(&self, name: &str) {
         let page = self
             .pages
             .borrow()
             .iter()
             .find(|p| p.name().as_deref() == Some(name))
             .cloned();
-        match page {
-            Some(page) => {
-                self.set_visible_page(&page);
-                true
-            }
-            None => false,
+        if let Some(page) = page {
+            self.set_visible_page(&page);
         }
     }
 

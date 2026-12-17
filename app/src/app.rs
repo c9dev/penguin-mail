@@ -194,14 +194,6 @@ pub struct App {
     mcp_socket: RefCell<Option<mailrs_ai::bridge::Bridge>>,
     /// Where those calls arrive, to run on the main window.
     mcp_requests: async_channel::Sender<mailrs_client::assistant::ToolRequest>,
-    /// The core as the SwiftUI windows reach it, once the bridge started.
-    /// Every engine event and every change to the accounts goes on to it.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    native: std::cell::OnceCell<Arc<mailrs_ffi::PenguinMail>>,
-    /// The native windows take the place of GTK's main window and
-    /// composer: the setting was on at start and Swift registered them.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    native_in_use: Cell<bool>,
     _hold: gio::ApplicationHoldGuard,
 }
 
@@ -291,10 +283,6 @@ impl App {
             updater: crate::update::Updater::for_this_copy(core_demo).map(Rc::new),
             mcp_socket: RefCell::new(None),
             mcp_requests,
-            #[cfg(all(target_os = "macos", feature = "native-mac"))]
-            native: std::cell::OnceCell::new(),
-            #[cfg(all(target_os = "macos", feature = "native-mac"))]
-            native_in_use: Cell::new(false),
             _hold: gio_app.hold(),
         });
         mailrs_client::locale_time::set_week_start_setting(app.settings.borrow().week_start);
@@ -470,81 +458,11 @@ impl App {
         if self.skip_first_window.replace(false) {
             return;
         }
-        self.show_main();
-    }
-
-    /// Shows the main window the person works in: the native one while it
-    /// stands in for GTK's, else [`App::show_window`]'s.
-    pub fn show_main(self: &Rc<Self>) {
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        if crate::native::route::open_main(self) {
-            return;
-        }
         self.show_window();
     }
 
     pub fn settings(&self) -> Settings {
         self.settings.borrow().clone()
-    }
-
-    /// Says the accounts, or how the sidebar shows them, changed, to the
-    /// native windows, which have no engine event for it: an account
-    /// added, removed or signed in again, or a setting that renames,
-    /// recolors, reorders or hides one. Without them it does nothing.
-    pub(crate) fn accounts_changed(&self) {
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        if let Some(native) = self.native.get() {
-            native.forward_accounts_changed();
-        }
-    }
-
-    /// Keeps the bridge the native windows reach the core through, and
-    /// whether its windows stand in for GTK's from now on.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    pub(crate) fn keep_native(&self, mail: Arc<mailrs_ffi::PenguinMail>, in_use: bool) {
-        let _ = self.native.set(mail);
-        self.native_in_use.set(in_use);
-    }
-
-    /// The bridge and Swift's windows, while they stand in for GTK's main
-    /// window and composer.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    pub(crate) fn native_windows(
-        &self,
-    ) -> Option<(
-        Arc<mailrs_ffi::PenguinMail>,
-        Arc<dyn mailrs_ffi::NativeWindows>,
-    )> {
-        if !self.native_in_use.get() {
-            return None;
-        }
-        let mail = self.native.get()?;
-        Some((Arc::clone(mail), mail.native_windows()?))
-    }
-
-    /// Counts Swift's main window with the app's own windows, as
-    /// `show_window` and `forget_window` count GTK's, so sync hears when
-    /// none is open.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    pub(crate) fn native_main_window_shown(self: &Rc<Self>, shown: bool) {
-        if shown {
-            self.core.set_window_open(true);
-            self.window_opened();
-        } else {
-            self.window_closed();
-        }
-    }
-
-    /// Sending, which the native composers share with GTK's.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    pub(crate) fn sending(&self) -> Rc<mailrs_client::sending::Sending> {
-        Rc::clone(&self.sending)
-    }
-
-    /// The name `account` sends under, as composers here take it.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    pub(crate) fn sender_name(&self, account: AccountId) -> Option<String> {
-        self.names.borrow().get(&account).cloned()
     }
 
     /// What `read` makes of the preferences, without copying them all.
@@ -604,9 +522,6 @@ impl App {
         }
         if !effects.is_empty() {
             self.tell_window(Notice::SettingsChanged(effects));
-        }
-        if effects.has(Effect::Accounts) {
-            self.accounts_changed();
         }
         let books = effects.address_books();
         // Reading is when Google asks for the permission, so the account
@@ -1622,7 +1537,12 @@ impl App {
             });
             self.gio.add_action(&action);
         };
-        add("show-window", Box::new(|app| app.show_main()));
+        add(
+            "show-window",
+            Box::new(|app| {
+                app.show_window();
+            }),
+        );
         add(
             "hide-window",
             Box::new(|app| {
@@ -1679,7 +1599,10 @@ impl App {
                 .as_deref()
                 .and_then(mailrs_client::notify::thread_shown)
             {
-                Some((account_id, thread_id)) => app.reveal(account_id, thread_id, Reveal::Read),
+                Some((account_id, thread_id)) => {
+                    app.show_window()
+                        .reveal(account_id, thread_id, Reveal::Read);
+                }
                 None => app.gio.activate(),
             }
         });
@@ -1702,32 +1625,8 @@ impl App {
     /// Undo Send delay goes first, or waits in the outbox for the next
     /// run, rather than end with the timer that would have sent it.
     pub fn quit(&self) {
-        self.leave_with(|| true);
-    }
-
-    /// Quit's way out, which Restart Now takes too: the held sends go,
-    /// the native composers keep what they hold, and then `last` runs and
-    /// the app ends, unless `last` says to stay. The bridge to the native
-    /// windows closes only once the app is ending.
-    pub(crate) fn leave_with(&self, last: impl FnOnce() -> bool + 'static) {
         let gio = self.gio.clone();
-        let leave = move || {
-            let leaving = last();
-            if leaving {
-                gio.quit();
-            }
-            leaving
-        };
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        if let Some(mail) = self.native.get().cloned() {
-            let leaving = Rc::clone(&self.leaving);
-            return self.after_held_sends(move || {
-                crate::native::leaving::then_leave(mail, leaving, leave);
-            });
-        }
-        self.after_held_sends(move || {
-            leave();
-        });
+        self.after_held_sends(move || gio.quit());
     }
 
     /// Runs `leave` once no message waits out its Undo Send delay: at
@@ -1756,29 +1655,33 @@ impl App {
     /// copy. The Language preference needs it: GTK and gettext both read
     /// the locale as the process starts.
     pub fn restart(self: &Rc<Self>) {
+        // A message inside its Undo delay goes before the new copy starts:
+        // waiting for it after would leave this copy running, and the new
+        // one would hand its launch over to it and end.
+        let weak = Rc::downgrade(self);
+        self.after_held_sends(move || {
+            if let Some(app) = weak.upgrade() {
+                app.restart_now();
+            }
+        });
+    }
+
+    fn restart_now(&self) {
         let Ok(exe) = mailrs_client::exe::launcher() else {
             return;
         };
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         let mut command = std::process::Command::new(exe);
         command.args(args);
-        // A message inside its Undo delay goes before the new copy starts:
-        // waiting for it after would leave this copy running, and the new
-        // one would hand its launch over to it and end.
         if mailrs_client::exe::restarts_in_place() {
-            let weak = Rc::downgrade(self);
-            self.after_held_sends(move || {
-                if let Some(app) = weak.upgrade() {
-                    let err = app.exec_into(command);
-                    tracing::warn!(error = %err, "could not restart in place");
-                }
-            });
+            let err = self.exec_into(command);
+            tracing::warn!(error = %err, "could not restart in place");
             return;
         }
-        // The new copy starts only once this one is sure to leave: a native
-        // composer that could not keep its message keeps the app open, and
-        // two copies would run.
-        self.leave_with(move || started(command.spawn()));
+        match command.spawn() {
+            Ok(_) => self.quit(),
+            Err(err) => tracing::warn!(error = %err, "could not start the new copy"),
+        }
     }
 
     fn compile_filter(self: &Rc<Self>) {
@@ -1804,12 +1707,6 @@ impl App {
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             while let Ok(event) = this.core.events.recv().await {
-                // This loop stays the only reader of the events; the
-                // native windows hear each one from it, in order.
-                #[cfg(all(target_os = "macos", feature = "native-mac"))]
-                if let Some(native) = this.native.get() {
-                    native.forward(&event);
-                }
                 if let ChangeEvent::LabelsPlaced {
                     account_id,
                     moved,
@@ -1966,16 +1863,6 @@ impl App {
         });
     }
 
-    /// Shows the conversation a notification names in whichever main
-    /// window is in use, and answers it when `then` says so.
-    fn reveal(self: &Rc<Self>, account_id: AccountId, thread_id: String, then: Reveal) {
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        if crate::native::route::reveal(self, account_id, thread_id.clone(), then) {
-            return;
-        }
-        self.show_window().reveal(account_id, thread_id, then);
-    }
-
     /// Does what somebody picked on a notification. The mail may have been
     /// read, archived or trashed since it arrived, so the store decides
     /// whether the button still has work to do; one that does not is
@@ -1984,7 +1871,11 @@ impl App {
         let notify::Request { target, choice } = request;
         let (account_id, thread_id) = (target.account_id, target.thread_id.clone());
         let button = match choice {
-            notify::Choice::Open => return self.reveal(account_id, thread_id, Reveal::Read),
+            notify::Choice::Open => {
+                self.show_window()
+                    .reveal(account_id, thread_id, Reveal::Read);
+                return;
+            }
             notify::Choice::Button(button) => button,
         };
         let Some(message_id) = target.message_id.clone() else {
@@ -2008,7 +1899,9 @@ impl App {
             return;
         }
         let Some(action) = button.action() else {
-            return self.reveal(account_id, thread_id, Reveal::Reply);
+            self.show_window()
+                .reveal(account_id, thread_id, Reveal::Reply);
+            return;
         };
         let outcome = self
             .core
@@ -2535,17 +2428,10 @@ impl App {
             }
         });
         let (started, weak) = (self.core.started.clone(), Rc::downgrade(&self.unread));
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        let app = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             while let Ok(account_id) = started.recv().await {
                 let Some(unread) = weak.upgrade() else { break };
                 unread.started(account_id);
-                // As with the events, the native windows hear it from here.
-                #[cfg(all(target_os = "macos", feature = "native-mac"))]
-                if let Some(native) = app.upgrade().and_then(|app| app.native.get().cloned()) {
-                    native.forward_started(account_id);
-                }
             }
         });
         let weak = Rc::downgrade(self);
@@ -2590,18 +2476,6 @@ impl Counter for CoreCounts {
             .call(async move { mailrs_client::unread::read(&lists, ask).await })
             .await
             .map_err(|err| err.to_string())
-    }
-}
-
-/// Whether the new copy a restart spawned started, which lets this one
-/// leave. One that did not is logged, and this copy stays.
-fn started<T>(spawned: std::io::Result<T>) -> bool {
-    match spawned {
-        Ok(_) => true,
-        Err(err) => {
-            tracing::warn!(error = %err, "could not start the new copy");
-            false
-        }
     }
 }
 
@@ -2651,13 +2525,7 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
 
 #[cfg(test)]
 mod tests {
-    use super::{AfterLastWindow, after_last_window, started};
-
-    #[test]
-    fn a_restart_leaves_only_once_the_new_copy_started() {
-        assert!(started(Ok(())));
-        assert!(!started::<()>(Err(std::io::Error::other("no such file"))));
-    }
+    use super::{AfterLastWindow, after_last_window};
 
     #[test]
     fn closing_the_window_with_no_accounts_quits() {

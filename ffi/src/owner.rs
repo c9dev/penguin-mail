@@ -1,14 +1,12 @@
 //! The thread `Core` lives on, and how a call from any thread reaches it.
 //!
 //! `Core` is single-threaded: it hands out `Rc`s and its futures borrow
-//! it. So one thread owns it and every call is a job sent there. Under
-//! the GTK app that thread is GTK's main thread, reached through the
-//! app's `Spawner`; a native host has `ffi` start a thread of its own.
+//! it. So one thread owns it, which `ffi` starts, and every call is a job
+//! sent there.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::task::Poll;
 use std::thread::JoinHandle;
@@ -33,27 +31,18 @@ use crate::events::{self, EngineListener};
 use crate::listing::{OpenList, OwnerClock};
 use crate::thread::OpenConversation;
 
-/// Runs work on the hosting app's main thread. The work arrives from any
-/// thread; the future it makes runs as a local future on the main loop.
-/// The GTK app implements it with `glib::MainContext::default().invoke`
-/// and `spawn_local`, so `ffi` names no GLib.
-pub trait Spawner: Send + Sync {
-    fn spawn(&self, work: Box<dyn FnOnce() -> LocalBoxFuture<'static, ()> + Send>);
-}
-
-/// The person's settings, as the host keeps them: the GTK app hands over
-/// its own, which change as Preferences changes them; the own thread
-/// reads the file the app would. Called on the owner's thread.
-pub trait Preferences {
+/// The person's settings, as the owner reads them: the file the app
+/// would. Called on the owner's thread.
+pub(crate) trait Preferences {
     fn settings(&self) -> Settings;
-    /// The name `account` sends under, when the host knows one the
-    /// settings' send-as addresses do not hold: the GTK app asks Gmail.
-    /// None leaves the name to those addresses.
+    /// The name `account` sends under, when the owner knows one the
+    /// settings' send-as addresses do not hold. None leaves the name to
+    /// those addresses.
     fn sender_name(&self, _account: AccountId) -> Option<String> {
         None
     }
-    /// The host said the accounts, or how the sidebar shows them, changed:
-    /// a copy of the settings is read again. The app's own need nothing.
+    /// The accounts, or how the sidebar shows them, changed: a copy of
+    /// the settings is read again.
     fn changed(&self) {}
 }
 
@@ -99,8 +88,7 @@ pub(crate) struct Owned {
     pub(crate) undos: Undos,
     /// The messages Swift writes, and the window that hears of its sends.
     pub(crate) composing: Rc<Composing>,
-    /// The host's sending, which GTK's composers share, or the own
-    /// thread's.
+    /// Sending, with its Undo delay and its outbox loop.
     pub(crate) sending: Rc<Sending>,
     /// Swift's listener, which a list or a conversation tells what the
     /// engine's events alone do not say.
@@ -108,17 +96,15 @@ pub(crate) struct Owned {
 }
 
 impl Owned {
-    /// What the owner keeps, with the host's `sending`, or one of its own
-    /// on its own clock when the host has none.
+    /// What the owner keeps, with a sending of its own on its own clock.
     pub(crate) fn new(
         core: Rc<Core>,
         settings: Rc<dyn Preferences>,
-        sending: Option<Rc<Sending>>,
         listener: Arc<dyn EngineListener>,
     ) -> Owned {
         let tasks = Tasks::new();
         let composing = Rc::new(Composing::default());
-        let sending = sending.unwrap_or_else(|| {
+        let sending = {
             let clock = OwnerClock {
                 core: Rc::clone(&core),
                 tasks: tasks.spawner(),
@@ -134,7 +120,7 @@ impl Owned {
                 Rc::new(settings),
                 Rc::clone(&composing) as Rc<dyn mailrs_client::sending::SendNotices>,
             )
-        });
+        };
         Owned {
             settings,
             tasks,
@@ -193,8 +179,7 @@ impl TaskSpawner {
 }
 
 /// Futures started on the owner that nobody waits for, such as a list's
-/// next page. The owner has no executor `ffi` can reach when the GTK app
-/// hosts it, so one long job, started with the owner, runs them all.
+/// next page. One long job, started with the owner, runs them all.
 pub(crate) struct Tasks {
     queue: mpsc::UnboundedSender<Work>,
     runner: RefCell<Option<mpsc::UnboundedReceiver<Work>>>,
@@ -236,37 +221,15 @@ impl Tasks {
 /// One call's work, made on the owner from what it keeps there.
 pub(crate) type Command = Box<dyn FnOnce(Rc<Owned>) -> LocalBoxFuture<'static, ()> + Send>;
 
-thread_local! {
-    /// The hosted owners' cores, on the thread that hosts them, by key.
-    /// `PenguinMail` must be `Send`, so it keeps a key rather than the `Rc`.
-    static HOSTED: RefCell<HashMap<u64, Rc<Owned>>> = RefCell::default();
-}
-
-static NEXT_KEY: AtomicU64 = AtomicU64::new(0);
-
-pub(crate) enum Owner {
-    Hosted {
-        spawner: Arc<dyn Spawner>,
-        key: u64,
-    },
-    Thread {
-        /// An async channel rather than `std::sync::mpsc`: the owner
-        /// thread waits for the next command on the same executor that
-        /// runs the jobs before it, which a blocking receive would stop.
-        commands: Mutex<Option<async_channel::Sender<Command>>>,
-        thread: Mutex<Option<JoinHandle<()>>>,
-    },
+pub(crate) struct Owner {
+    /// An async channel rather than `std::sync::mpsc`: the owner thread
+    /// waits for the next command on the same executor that runs the jobs
+    /// before it, which a blocking receive would stop.
+    commands: Mutex<Option<async_channel::Sender<Command>>>,
+    thread: Mutex<Option<JoinHandle<()>>>,
 }
 
 impl Owner {
-    /// Keeps `owned` on this thread, the host's, for jobs that arrive
-    /// through `spawner`.
-    pub(crate) fn hosted(owned: Rc<Owned>, spawner: Arc<dyn Spawner>) -> Owner {
-        let key = NEXT_KEY.fetch_add(1, Ordering::Relaxed);
-        HOSTED.with(|hosted| hosted.borrow_mut().insert(key, owned));
-        Owner::Hosted { spawner, key }
-    }
-
     /// Starts a thread, opens the core there and serves commands until
     /// they stop. `serve` runs beside the commands, on the same executor,
     /// for as long as the owner does.
@@ -299,12 +262,7 @@ impl Owner {
                 };
                 let _ = opened.send(Ok(()));
                 let settings = SettingsFile::open(Settings::path_for(core.demo_folder()));
-                let owned = Rc::new(Owned::new(
-                    core,
-                    Rc::new(settings),
-                    None,
-                    Arc::clone(&listener),
-                ));
+                let owned = Rc::new(Owned::new(core, Rc::new(settings), Arc::clone(&listener)));
                 let mut pool = LocalPool::new();
                 let spawner = pool.spawner();
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));
@@ -327,7 +285,7 @@ impl Owner {
             })
             .map_err(FfiError::failed)?;
         match open.recv() {
-            Ok(Ok(())) => Ok(Owner::Thread {
+            Ok(Ok(())) => Ok(Owner {
                 commands: Mutex::new(Some(commands)),
                 thread: Mutex::new(Some(thread)),
             }),
@@ -347,52 +305,23 @@ impl Owner {
     /// Hands `command` to the owner. Closed once the owner stopped taking
     /// commands.
     pub(crate) fn send(&self, command: Command) -> Result<(), FfiError> {
-        match self {
-            Owner::Hosted { spawner, key } => {
-                let key = *key;
-                spawner.spawn(Box::new(move || {
-                    Box::pin(async move {
-                        // Gone when the owner closed before this ran; the
-                        // command drops, and its caller hears Closed.
-                        if let Some(owned) =
-                            HOSTED.with(|hosted| hosted.borrow().get(&key).cloned())
-                        {
-                            command(owned).await;
-                        }
-                    })
-                }));
-                Ok(())
-            }
-            Owner::Thread { commands, .. } => lock(commands)
-                .as_ref()
-                .ok_or(FfiError::Closed)?
-                .try_send(command)
-                .map_err(|_| FfiError::Closed),
-        }
+        lock(&self.commands)
+            .as_ref()
+            .ok_or(FfiError::Closed)?
+            .try_send(command)
+            .map_err(|_| FfiError::Closed)
     }
 
-    /// Lets the core go. The hosted owner drops its hold on the app's
-    /// core on the main loop, where the `Rc` lives. The own thread stops
-    /// taking commands, drops what still runs and the core, and ends; this
-    /// waits for it unless it runs on that thread, as from a listener.
+    /// Lets the core go: the thread stops taking commands, drops what
+    /// still runs and the core, and ends. This waits for it unless it runs
+    /// on that thread, as from a listener.
     pub(crate) fn stop(&self) {
-        match self {
-            Owner::Hosted { spawner, key } => {
-                let key = *key;
-                spawner.spawn(Box::new(move || {
-                    HOSTED.with(|hosted| hosted.borrow_mut().remove(&key));
-                    Box::pin(async {})
-                }));
-            }
-            Owner::Thread { commands, thread } => {
-                drop(lock(commands).take());
-                let Some(thread) = lock(thread).take() else {
-                    return;
-                };
-                if thread.thread().id() != std::thread::current().id() {
-                    let _ = thread.join();
-                }
-            }
+        drop(lock(&self.commands).take());
+        let Some(thread) = lock(&self.thread).take() else {
+            return;
+        };
+        if thread.thread().id() != std::thread::current().id() {
+            let _ = thread.join();
         }
     }
 }

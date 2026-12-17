@@ -9,7 +9,7 @@ import Testing
 
 /// Quitting with work in flight: composers with words in them, and a
 /// message waiting out its Undo delay.
-@Suite(.serialized) @MainActor
+@Suite(.serialized, .takesTurns) @MainActor
 struct QuitTests {
     func until(_ what: String, _ done: () -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(60)

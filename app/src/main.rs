@@ -20,9 +20,6 @@ mod key_file;
 mod keyring_plug;
 mod logging;
 mod logos;
-// The tests check its spawner on Linux too, where GTK's tests run.
-#[cfg(any(test, all(target_os = "macos", feature = "native-mac")))]
-mod native;
 mod old_id;
 mod photos;
 #[cfg(test)]
@@ -64,29 +61,8 @@ const DEMO_ID: &str = if cfg!(feature = "packaging-flatpak") {
     "io.github.c9dev.PenguinMail.Demo"
 };
 
-/// Turns on Preferences' switch for the native Mac windows in a demo's
-/// own preferences. Only builds with the native windows know it, and
-/// only beside `--demo`: anywhere else it would write the person's.
-const NATIVE_WINDOW: &str = "--native-window";
-
-/// Whether this build takes `arg` as a start option, in a launch that
-/// is a `demo` or not.
-fn known_option(arg: &str, demo: bool) -> bool {
-    matches!(arg, "--background" | "--demo" | "--compose")
-        || (cfg!(all(target_os = "macos", feature = "native-mac")) && demo && arg == NATIVE_WINDOW)
-}
-
-/// The first option in `args`, after the program's name, that this
-/// build does not take. `-Embedding` counts only for a toast's launch.
-fn unknown_option(args: &[String], embedded: bool) -> Option<&String> {
-    let demo = args.iter().any(|a| a == "--demo");
-    args.iter()
-        .skip(1)
-        .find(|a| a.starts_with('-') && !(embedded && *a == "-Embedding") && !known_option(a, demo))
-}
-
 fn usage() -> String {
-    let usage = gettext(
+    gettext(
         "Usage: penguin-mail [--background] [--demo] [--compose [mailto:ADDRESS]] [FILE.ics]
 
   --version      print the version and quit
@@ -95,13 +71,7 @@ fn usage() -> String {
   --compose      open a new message, addressed to ADDRESS when given
   mailto:...     the same as --compose mailto:...
   FILE.ics       open a calendar file, to add its events to a calendar",
-    );
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    let usage = format!(
-        "{usage}\n{}",
-        gettext("  --native-window  with --demo, open the demo in the new Mac window")
-    );
-    usage
+    )
 }
 
 /// A setenv the C runtime itself sees: Rust's env API writes only the
@@ -334,7 +304,11 @@ fn main() -> glib::ExitCode {
     // toast, after the app has quit. The click itself arrives through the
     // COM class `notifications` registers.
     let embedded = cfg!(windows) && args.iter().any(|a| a == "-Embedding");
-    if let Some(unknown) = unknown_option(&args, embedded) {
+    if let Some(unknown) = args.iter().skip(1).find(|a| {
+        a.starts_with('-')
+            && !(embedded && *a == "-Embedding")
+            && !matches!(a.as_str(), "--background" | "--demo" | "--compose")
+    }) {
         let line = fill(
             &gettext("penguin-mail: unknown option {option}"),
             &[("option", unknown)],
@@ -351,11 +325,6 @@ fn main() -> glib::ExitCode {
         .ok()
         .and_then(|here| named_file(&raw_args, &here));
     let demo = args.iter().any(|a| a == "--demo");
-    // The demo's preferences go with its folder at quit, so this is how
-    // a demo starts in the native windows, and how Restart Now brings
-    // one back in them.
-    #[cfg(all(target_os = "macos", feature = "native-mac"))]
-    let native_window = demo && args.iter().any(|a| a == NATIVE_WINDOW);
     // A toast click opens its own window, so the start has none of its own.
     let background = embedded || args.iter().any(|a| a == "--background");
     if !demo {
@@ -426,20 +395,13 @@ fn main() -> glib::ExitCode {
         }
         match mailrs_client::core::Core::open(demo) {
             Ok(core) => {
-                let app = app::App::new(gio_app, core, background, compose.clone(), file.clone());
-                // The main loop has not run yet, so the bridge hears every
-                // event the app does.
-                #[cfg(all(target_os = "macos", feature = "native-mac"))]
-                {
-                    // Saved where this run keeps its preferences, so
-                    // Preferences shows the switch on, and a demo writes
-                    // only its own folder.
-                    if native_window {
-                        app.change_settings(mailrs_client::settings::Change::NativeMacWindow(true));
-                    }
-                    native::start(&app);
-                }
-                *started.borrow_mut() = Some(app);
+                *started.borrow_mut() = Some(app::App::new(
+                    gio_app,
+                    core,
+                    background,
+                    compose.clone(),
+                    file.clone(),
+                ))
             }
             Err(err) => {
                 let report = err
@@ -676,10 +638,7 @@ mod tests {
 
     #[cfg(unix)]
     use super::path_from_variant;
-    use super::{
-        FileKind, NATIVE_WINDOW, NamedFile, file_kind, known_option, named_file, unknown_option,
-        usage,
-    };
+    use super::{FileKind, NamedFile, file_kind, named_file};
 
     fn args(list: &[&str]) -> Vec<OsString> {
         std::iter::once("penguin-mail")
@@ -777,41 +736,5 @@ mod tests {
         assert_eq!(file(&["--background", "--demo"]), None);
         assert_eq!(file(&["mailto:ann@example.com"]), None);
         assert_eq!(file(&["--compose", "mailto:ann@example.com"]), None);
-    }
-
-    #[test]
-    fn the_native_window_option_exists_only_where_the_native_windows_do() {
-        let native = cfg!(all(target_os = "macos", feature = "native-mac"));
-        assert_eq!(known_option(NATIVE_WINDOW, true), native);
-        assert!(!known_option(NATIVE_WINDOW, false));
-        assert_eq!(usage().contains(NATIVE_WINDOW), native);
-        for known in ["--background", "--demo", "--compose"] {
-            assert!(known_option(known, false), "{known}");
-        }
-        assert!(!known_option("--native", true));
-    }
-
-    #[test]
-    fn the_native_window_option_goes_only_with_the_demo() {
-        // Outside the demo it would turn the switch on in the person's own
-        // preferences, so it is refused there as any unknown option is.
-        let native = cfg!(all(target_os = "macos", feature = "native-mac"));
-        let words = |list: &[&str]| -> Vec<String> {
-            std::iter::once("penguin-mail")
-                .chain(list.iter().copied())
-                .map(String::from)
-                .collect()
-        };
-        let alone = words(&[NATIVE_WINDOW]);
-        assert_eq!(
-            unknown_option(&alone, false).map(String::as_str),
-            Some(NATIVE_WINDOW)
-        );
-        let with_demo = words(&["--demo", NATIVE_WINDOW]);
-        let refused = unknown_option(&with_demo, false).map(String::as_str);
-        assert_eq!(refused, (!native).then_some(NATIVE_WINDOW));
-        let before_demo = words(&[NATIVE_WINDOW, "--demo"]);
-        let refused = unknown_option(&before_demo, false).map(String::as_str);
-        assert_eq!(refused, (!native).then_some(NATIVE_WINDOW));
     }
 }

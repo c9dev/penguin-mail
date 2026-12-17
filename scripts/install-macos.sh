@@ -1,5 +1,8 @@
 #!/bin/sh
-# Builds Penguin Mail and installs it as an app on this Mac. The app links
+# Builds the GTK Penguin Mail and installs it as the legacy Mac app on this
+# Mac, for macOS 14 and 15 (the SwiftUI app, scripts/build-macos-app.sh, is
+# for macOS 26 and later). Its bundle identifier is
+# io.github.c9dev.PenguinMail.Legacy. The app links
 # Homebrew's GTK, libadwaita and gettext where they are installed, so it is
 # for the Mac that built it, not a bundle to hand to anyone else.
 #
@@ -50,9 +53,9 @@ cat > "$bundle/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Penguin Mail</string>
-  <key>CFBundleDisplayName</key><string>Penguin Mail</string>
-  <key>CFBundleIdentifier</key><string>io.github.c9dev.PenguinMail</string>
+  <key>CFBundleName</key><string>Penguin Mail (Legacy)</string>
+  <key>CFBundleDisplayName</key><string>Penguin Mail (Legacy)</string>
+  <key>CFBundleIdentifier</key><string>io.github.c9dev.PenguinMail.Legacy</string>
   <key>CFBundleExecutable</key><string>penguin-mail</string>
   <key>CFBundleIconFile</key><string>PenguinMail</string>
   <key>CFBundlePackageType</key><string>APPL</string>

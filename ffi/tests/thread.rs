@@ -360,7 +360,7 @@ fn remote_images_stay_blocked_until_asked() {
 
         // Someone who always loads them is never asked.
         common::change_settings(&mut running, |s| s.remote_images = RemoteImages::Always);
-        running.mail.forward_accounts_changed();
+        running.mail.accounts_changed();
         let mut again = Shown::open(&running);
         again.thread.show(bank.key.clone());
         again.until(&mut running, "the page", |o| !o.wholes().is_empty());
@@ -417,7 +417,7 @@ fn the_thread_is_marked_read_after_the_settings_delay() {
     for mode in BOTH {
         let mut running = Running::open(mode);
         common::change_settings(&mut running, |s| s.mark_read = MarkRead::AfterDelay);
-        running.mail.forward_accounts_changed();
+        running.mail.accounts_changed();
         let thesis = demo_thread(&mut running, "Thesis chapter 3 feedback");
         let mail = Arc::clone(&running.mail);
         assert!(

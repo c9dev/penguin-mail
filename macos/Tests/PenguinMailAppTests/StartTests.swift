@@ -9,7 +9,7 @@ import Testing
 /// Starting the app: the core it opens, a second copy, no accounts, and a
 /// window closing before Rust answers. Demo cores share the demo's
 /// folders and the environment is the process's, so these take turns.
-@Suite(.serialized) @MainActor
+@Suite(.serialized, .takesTurns) @MainActor
 struct StartTests {
     func until(_ what: String, _ done: () -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(60)

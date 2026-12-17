@@ -9,7 +9,7 @@ import Testing
 
 /// The composer against a demo core on its own thread. Several demo cores
 /// in one process share the demo's folders, so these tests take turns.
-@Suite(.serialized) @MainActor
+@Suite(.serialized, .takesTurns) @MainActor
 struct ComposeModelTests {
     /// Waits for `done`, which the main actor's turns make true, up to a
     /// generous limit so a failure is a message and not a hang.

@@ -89,14 +89,12 @@ public final class MainModel {
         set { conversation.chooseFile = newValue }
     }
 
-    public let handover: Handover
     let mail: PenguinMail
     private var list: ListHandle?
     private var listTask: Task<Void, Never>?
 
     public init(mail: PenguinMail) {
         self.mail = mail
-        self.handover = mail.handover()
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
     }

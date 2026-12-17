@@ -8,7 +8,7 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
 use common::list::{Heard, Recorder, Shown, key};
-use common::{BOTH, Mode, Running, demo_lock};
+use common::{BOTH, Mode, Running, change_settings, demo_lock};
 use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_domain::Target;
@@ -200,7 +200,7 @@ fn removing_an_account_drops_its_rows_and_its_mailboxes() {
         running.wait(30, mail.on_owner(remove(gone))).unwrap();
         // GTK's Preferences reads the accounts again after removing one;
         // the host passes that on.
-        mail.forward_accounts_changed();
+        mail.accounts_changed();
         shown.until(&mut running, "its rows to go", |s| {
             !s.rows.iter().any(|row| row.account == gone)
         });
@@ -341,7 +341,11 @@ fn accounts_follow_the_order_chosen_in_settings() {
         ],
         ..Default::default()
     };
-    let mut running = Running::open_with(Mode::Hosted, Some(settings));
+    let mut running = Running::open(Mode::Thread);
+    change_settings(&mut running, |changed| {
+        changed.account_order = settings.account_order.clone();
+    });
+    running.mail.accounts_changed();
     let mail = Arc::clone(&running.mail);
     let accounts: Vec<String> = running
         .wait(30, mail.accounts())
@@ -390,7 +394,7 @@ fn a_renamed_account_reaches_the_sidebar_and_the_open_list() {
         let before = shown.set_rows();
         rename(&mut running, "dana@fernwood.example", "Fernwood");
         let mail = Arc::clone(&running.mail);
-        mail.forward_accounts_changed();
+        mail.accounts_changed();
         // Swift reads the accounts once it hears they changed, and reads
         // the new name then.
         let events = running.events.clone();

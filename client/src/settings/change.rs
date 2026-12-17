@@ -46,8 +46,6 @@ pub enum Change {
     Toolbar(Option<Vec<crate::toolbar::Slot>>),
     Sidebar(super::SidebarLayout),
     SoftwareRendering(bool),
-    /// Whether the macOS build opens its native windows at the next start.
-    NativeMacWindow(bool),
     /// Whether the app serves its tools to outside MCP clients.
     McpServer(bool),
     /// Moves one step up or down the text sizes; `0` goes back to the default.
@@ -379,7 +377,6 @@ impl Change {
             }
             Change::Sidebar(layout) => settings.sidebar = layout,
             Change::SoftwareRendering(on) => settings.software_rendering = on,
-            Change::NativeMacWindow(on) => settings.native_mac_window = on,
             Change::McpServer(on) => settings.mcp_server = on,
             Change::StepTextSize(step) => {
                 settings.text_size = if step == 0 {
@@ -839,8 +836,6 @@ settable! {
         muted_inboxes,
         toolbar,
         sidebar,
-        // Which windows open is the person's call, and takes a restart.
-        native_mac_window,
         // How the assistant's pane lays out its own turns belongs with the
         // rest of its settings, on the AI page.
         assistant_allowed_tools,
@@ -1122,7 +1117,6 @@ impl Effects {
             toolbar,
             sidebar,
             software_rendering,
-            native_mac_window,
             color_scheme,
             themes,
             icon_style,
@@ -1206,8 +1200,6 @@ impl Effects {
             // Read once, before the web engine starts: a change here
             // takes effect at the next start.
             software_rendering,
-            // Read once at start, to choose the windows that open.
-            native_mac_window,
             notifications,
             notification_previews,
             default_account,
@@ -1376,19 +1368,17 @@ impl Effects {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn the_setting_defaults_off_and_survives_a_round_trip() {
-        use super::{Change, Effects};
+    fn an_old_settings_file_with_the_native_window_key_still_reads() {
         use crate::settings::Settings;
-        let before: Settings = toml::from_str("").unwrap();
-        assert!(!before.native_mac_window);
-        let mut after = before.clone();
-        Change::NativeMacWindow(true).apply_to(&mut after);
-        let saved: Settings = toml::from_str(&toml::to_string(&after).unwrap()).unwrap();
-        assert!(saved.native_mac_window);
-        // Read once, at start: nothing on screen changes with it.
-        assert_eq!(Effects::between(&before, &saved).iter().count(), 0);
-        let old: Settings = toml::from_str("native_mac_window = true").unwrap();
-        assert!(old.native_mac_window);
+        // A copy that had the hybrid's switch wrote the key. It reads, the
+        // rest of the file with it, and the next save leaves the key out.
+        let old: Settings =
+            toml::from_str("native_mac_window = true\nsoftware_rendering = true").unwrap();
+        assert!(old.software_rendering);
+        let saved = toml::to_string(&old).unwrap();
+        assert!(!saved.contains("native_mac_window"), "{saved}");
+        let again: Settings = toml::from_str(&saved).unwrap();
+        assert!(again.software_rendering);
     }
 
     #[test]

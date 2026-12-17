@@ -27,9 +27,9 @@ for arg in "$@"; do
 done
 
 if [ "$config" = release ]; then
-    scripts/build-native-mac.sh --rust-only --release
+    scripts/build-native-mac.sh --release
 else
-    scripts/build-native-mac.sh --rust-only
+    scripts/build-native-mac.sh
 fi
 xcrun swift build --package-path macos --configuration "$config" --product PenguinMailApp
 binary=$(xcrun swift build --package-path macos --configuration "$config" --show-bin-path)/PenguinMailApp

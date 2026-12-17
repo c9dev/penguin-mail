@@ -523,7 +523,7 @@ fn the_next_row_follows_the_readers_direction_when_the_setting_says_so() {
         for follow in [true, false] {
             let mut running = Running::open(mode);
             change_settings(&mut running, |s| s.follow_selection_direction = follow);
-            running.mail.forward_accounts_changed();
+            running.mail.accounts_changed();
             let mut shown = opened(&mut running, unified(StandardBox::Inbox));
             assert!(shown.rows.len() > 4, "{mode:?}: the inbox has rows");
             let keys: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
@@ -583,7 +583,7 @@ fn open_unread(
     change_settings(running, |s| {
         s.mark_read = mailrs_client::settings::MarkRead::Immediately;
     });
-    running.mail.forward_accounts_changed();
+    running.mail.accounts_changed();
     let shown = opened(running, mailbox);
     let row = shown
         .rows

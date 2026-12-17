@@ -30,12 +30,9 @@ struct Sidebar: View {
         // than through the buttons.
         .safeAreaBar(edge: .bottom) {
             HStack {
-                Button(tr("Add Account…")) { model.handover.addAccount() }
-                    .buttonStyle(.borderless)
+                // Add Account joins this bar with the account sheets.
                 Spacer()
-                Button {
-                    model.handover.openPreferences(page: "")
-                } label: {
+                SettingsLink {
                     Image(systemName: "gearshape")
                 }
                 .buttonStyle(.borderless)

@@ -1377,16 +1377,6 @@ impl MainWindow {
         });
     }
 
-    /// The accounts changed under the window: one came, went, signed in
-    /// again or found more of its servers. Reads them again, and tells
-    /// the native windows, which hear no engine event for it.
-    fn accounts_changed(self: &Rc<Self>, reload: Reload) {
-        self.refresh_accounts(reload);
-        if let Some(app) = self.app.upgrade() {
-            app.accounts_changed();
-        }
-    }
-
     /// Re-reads the accounts and their labels, and with [`Reload::Yes`]
     /// lists the mailbox again. A remote mailbox lists through Gmail, so
     /// only a change that can alter its rows is worth that.
@@ -2890,21 +2880,6 @@ impl MainWindow {
         else {
             return;
         };
-        // While the native windows stand in for GTK's, an answer opens in
-        // a native composer, which reads a stored conversation; a loose
-        // message stays with GTK's.
-        #[cfg(all(target_os = "macos", feature = "native-mac"))]
-        if view.read(|open| open.loose.is_none()) == Some(true)
-            && crate::native::route::respond(
-                &app,
-                kind,
-                answering.account_id,
-                answering.target.thread_id.clone(),
-                answering.target.id.clone(),
-            )
-        {
-            return;
-        }
         let mut draft = app.outgoing(|outgoing| outgoing.answer(kind, &answering));
         let mailrs_client::open_thread::Answering {
             account_id,
@@ -3158,7 +3133,7 @@ impl MainWindow {
                     if let Some(app) = win.app.upgrade() {
                         app.signed_in(&account);
                     }
-                    win.accounts_changed(Reload::Yes);
+                    win.refresh_accounts(Reload::Yes);
                 }
                 Done::OpenInbox(account_id) => {
                     let inbox = Mailbox::Standard {
@@ -3173,7 +3148,7 @@ impl MainWindow {
                 }
                 Done::Grant(email) => win.grant(email),
                 Done::CalendarConnected(account) => {
-                    win.accounts_changed(Reload::Yes);
+                    win.refresh_accounts(Reload::Yes);
                     if let Some(app) = win.app.upgrade() {
                         app.refresh_calendars();
                     }
@@ -3187,7 +3162,7 @@ impl MainWindow {
                     ));
                     // A calendar account has no mail for the list to read
                     // again.
-                    win.accounts_changed(if account.provider.serves_mail() {
+                    win.refresh_accounts(if account.provider.serves_mail() {
                         Reload::Yes
                     } else {
                         Reload::No
@@ -3207,7 +3182,7 @@ impl MainWindow {
     /// once they are the calendar shows and reads the new account's
     /// calendars, rather than leaving them to the next tick.
     fn calendar_added(self: &Rc<Self>) {
-        self.accounts_changed(Reload::No);
+        self.refresh_accounts(Reload::No);
         let read = self.accounts_read.borrow().clone();
         let win = Rc::clone(self);
         glib::spawn_future_local(async move {
@@ -3292,7 +3267,7 @@ impl MainWindow {
         self.keep_send_as_name(account, name);
         // The dialog stays open on the account's first sync, which says
         // what a toast would.
-        self.accounts_changed(Reload::Yes);
+        self.refresh_accounts(Reload::Yes);
         // An Exchange account has no CalDAV or CardDAV server to look for.
         if account.provider != Provider::Ews {
             self.look_for_servers(account);
@@ -3334,9 +3309,9 @@ impl MainWindow {
                             on: true,
                         });
                     }
-                    win.accounts_changed(Reload::Yes);
+                    win.refresh_accounts(Reload::Yes);
                 }
-                Ok(found) if found.calendar => win.accounts_changed(Reload::Yes),
+                Ok(found) if found.calendar => win.refresh_accounts(Reload::Yes),
                 Ok(_) => {}
                 Err(err) => {
                     tracing::info!(account = account.id, %err, "found no calendar or contacts server");
@@ -3423,7 +3398,7 @@ impl MainWindow {
                     if let Some(app) = this.app.upgrade() {
                         app.signed_in(&account);
                     }
-                    this.accounts_changed(Reload::Yes);
+                    this.refresh_accounts(Reload::Yes);
                 }
                 // The account's own project is gone from this computer:
                 // the setup takes the key again, or the project kept from
@@ -3650,7 +3625,7 @@ impl MainWindow {
                     &[("account", &email)],
                 )),
             }
-            this.accounts_changed(Reload::Yes);
+            this.refresh_accounts(Reload::Yes);
         });
     }
 
@@ -4036,24 +4011,17 @@ impl MainWindow {
     /// Shows the assistant beside the mail and puts the cursor in it, or
     /// hides it again.
     fn toggle_assistant(&self) {
-        let detached = self.assistant_window.borrow().is_some();
-        if !detached && self.assistant_split.shows_sidebar() {
-            self.assistant_split.set_show_sidebar(false);
-            return;
-        }
-        self.show_assistant();
-    }
-
-    /// Shows the assistant, in its own window when it has one, and puts
-    /// the cursor in it. One already showing stays.
-    pub(crate) fn show_assistant(&self) {
         let detached = self.assistant_window.borrow().clone();
         if let Some(window) = detached {
             window.present();
-        } else {
-            self.assistant_split.set_show_sidebar(true);
+            self.assistant.focus();
+            return;
         }
-        self.assistant.focus();
+        let show = !self.assistant_split.shows_sidebar();
+        self.assistant_split.set_show_sidebar(show);
+        if show {
+            self.assistant.focus();
+        }
     }
 
     /// Opens the assistant beside the mail if it is closed, and asks it to
@@ -4514,19 +4482,18 @@ impl MainWindow {
         );
     }
 
-    /// Opens Preferences on one page, such as "assistant", and says
-    /// whether it has a page of that name. With none, a Preferences it
-    /// opens shows its first page and an open one stays where it is.
-    pub(crate) fn show_preferences_page(self: &Rc<Self>, page: &str) -> bool {
+    /// Opens Preferences on one page, such as "assistant".
+    fn show_preferences_page(self: &Rc<Self>, page: &str) {
         let Some(app) = self.app.upgrade() else {
-            return false;
+            return;
         };
         if let Some(open) = self.open_preferences() {
-            return open.set_visible_page_name(page);
+            open.set_visible_page_name(page);
+            return;
         }
         let accounts = app.accounts();
         let weak = Rc::downgrade(self);
-        let (dialog, found) = super::preferences::present_page(
+        let dialog = super::preferences::present_page(
             &app,
             &accounts,
             |id| self.offers(id),
@@ -4540,7 +4507,6 @@ impl MainWindow {
             page,
         );
         self.keep_preferences(dialog);
-        found
     }
 
     fn show_vacation(self: &Rc<Self>, account: Account) {
@@ -4831,7 +4797,7 @@ impl MainWindow {
             toast.set_action_target_value(Some(&switched.account.id.to_variant()));
         }
         self.toasts.add_toast(toast);
-        self.accounts_changed(Reload::Yes);
+        self.refresh_accounts(Reload::Yes);
     }
 
     /// The messages a POP3 account's server would not hand over after

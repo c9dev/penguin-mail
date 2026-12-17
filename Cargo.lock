@@ -2586,7 +2586,6 @@ dependencies = [
  "mailrs-client",
  "mailrs-discover",
  "mailrs-domain",
- "mailrs-ffi",
  "mailrs-gmail",
  "mailrs-graph",
  "mailrs-imap",
@@ -2812,7 +2811,6 @@ version = "1.1.2"
 dependencies = [
  "anyhow",
  "async-channel 2.5.0",
- "async-trait",
  "futures",
  "mailrs-client",
  "mailrs-domain",

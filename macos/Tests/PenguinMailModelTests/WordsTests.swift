@@ -7,7 +7,7 @@ import Testing
     #expect(!tr("Inbox").isEmpty)
 }
 
-@Test func theDemoCoreOpensAndCloses() throws {
+@Test(.takesTurns) func theDemoCoreOpensAndCloses() throws {
     let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
     mail.close()
 }

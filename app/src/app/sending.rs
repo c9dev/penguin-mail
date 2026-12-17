@@ -95,16 +95,6 @@ impl SendNotices for AppSide {
         });
     }
 
-    /// A native composer's message went: its recipients belong in the
-    /// suggestions as much as those of a message sent from GTK.
-    fn sent_elsewhere(&self, sent: &Sent) {
-        if sent.went == Went::Now
-            && let Some(app) = self.0.upgrade()
-        {
-            app.contacts_stale.set(true);
-        }
-    }
-
     fn toast(&self, text: &str) {
         if let Some(app) = self.0.upgrade() {
             app.tell_window(Notice::Toast(text.to_string()));

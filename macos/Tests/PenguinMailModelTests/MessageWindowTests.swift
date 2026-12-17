@@ -8,7 +8,7 @@ import Testing
 /// A conversation in a window of its own, beside the main window's, on a
 /// demo core. Several demo cores in one process share the demo's folders,
 /// so these tests take turns.
-@Suite(.serialized) @MainActor
+@Suite(.serialized, .takesTurns) @MainActor
 struct MessageWindowTests {
     func until(_ what: String, _ done: () -> Bool) async throws {
         let limit = ContinuousClock.now + .seconds(60)
