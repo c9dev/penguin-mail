@@ -128,14 +128,16 @@ private struct AccountSection: View {
                 .help(row.moveDownName)
                 if let look = model.looks[row.id] {
                     Menu {
-                        Button(tr("Rename…")) { model.renameAccount(row.id) }
+                        Button(tr("Rename…")) { Task { await model.sheets.beginRename(account: row.id) } }
                         Menu(tr("Color")) {
                             ForEach(look.colors, id: \.index) { color in
-                                Button(color.name) { model.colorAccount(row.id, color.index) }
+                                Button(color.name) { Task { await model.sheets.setColor(account: row.id, index: color.index) } }
                             }
                         }
                         Divider()
-                        Button(tr("Remove Account…"), role: .destructive) { model.removeAccount(row.id) }
+                        Button(tr("Remove Account…"), role: .destructive) {
+                            Task { await model.sheets.beginRemove(account: row.id) }
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }

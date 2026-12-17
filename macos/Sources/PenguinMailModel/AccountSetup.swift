@@ -682,7 +682,10 @@ public final class AccountSetup {
 
     /// An account signed in again: the window says so and the sheet goes.
     func signedInAgain(account: Int64) async {
+        guard !closed else { return }
         let email = (try? await mail.accounts())?.first { $0.id == account }?.email ?? ""
+        // The sheet went while the accounts were read: a newer sheet is not ours to close.
+        guard !closed else { return }
         signedInAgain(fill(tr("{account} is signed in again."), ["account": email]))
         finished()
     }
@@ -873,6 +876,7 @@ public final class AccountSetup {
 
     /// The core asks the host to open a sign-in page.
     func pageToOpen(_ url: String) {
+        guard !closed else { return }
         pageURL = url
         if let url = URL(string: url) { openURL(url) }
     }
@@ -1126,6 +1130,8 @@ public final class AccountSetup {
     /// A certificate the system refused, and the question whether to
     /// accept it: the review sheet shows over this one.
     func certificateAsked(_ ask: UInt64, _ review: CertificateReview) {
+        // A sheet that went cannot be asked; the core's own wait ends with its handle.
+        guard !closed else { return }
         certificate = CertificateQuestion(review: review) { [weak self] accept in
             self?.handle?.answerCertificate(ask: ask, accept: accept)
             self?.certificate = nil

@@ -544,4 +544,54 @@ struct SettingsModelTests {
             #expect(model.selectedAccount == nil)
         }
     }
+    /// The sheets are the Settings window's own: no main window is needed.
+    @Test func aRemovalFromSettingsWorksWithNoMainWindow() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let rows = try #require(model.accountsList?.rows)
+        let last = try #require(rows.last)
+        var said: [String] = []
+        model.say = { said.append($0) }
+        await model.sheets.beginRemove(account: last.id)
+        let sheet = try #require(model.sheets.removing)
+        #expect(!sheet.question.confirm.isEmpty)
+        await model.sheets.confirmRemove()
+        #expect(model.sheets.removing == nil || model.sheets.removing?.failure != nil)
+        if model.sheets.removing == nil {
+            #expect(said.count == 1, "the answer is said on the window that shows toasts")
+            let left = try await mail.accounts()
+            #expect(!left.contains { $0.id == last.id })
+        }
+    }
+
+    @Test func aRenameFromSettingsSavesThroughItsOwnSheet() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.sheets.beginRename(account: id)
+        let naming = try #require(model.sheets.naming)
+        naming.name = "Work"
+        await model.sheets.saveRename()
+        #expect(model.sheets.naming == nil)
+        let look = try await mail.accountLook(account: id)
+        #expect(look?.name == "Work")
+        try await mail.renameAccount(account: id, name: "")
+    }
+
+    @Test func cancelIsOffWhileTheRemovalRuns() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.sheets.beginRemove(account: id)
+        let sheet = try #require(model.sheets.removing)
+        sheet.work(true)
+        model.sheets.cancelRemoval()
+        #expect(model.sheets.removing === sheet, "Cancel does nothing while the removal runs")
+        sheet.work(false)
+        model.sheets.cancelRemoval()
+        #expect(model.sheets.removing == nil)
+    }
 }

@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Name This Account: the sidebar shows the name instead of the address.
 struct AccountNamingSheet: View {
-    let model: MainModel
+    let sheets: AccountSheets
     @Bindable var sheet: AccountNaming
 
     var body: some View {
@@ -12,11 +12,11 @@ struct AccountNamingSheet: View {
             Text(sheet.look.renameTitle).font(.headline)
             Text(sheet.look.renameBody).foregroundStyle(.secondary)
             TextField(sheet.look.placeholder, text: $sheet.name)
-                .onSubmit { Task { await model.saveRename() } }
+                .onSubmit { Task { await sheets.saveRename() } }
             HStack {
-                Button(tr("Cancel")) { model.naming = nil }.keyboardShortcut(.cancelAction)
+                Button(tr("Cancel")) { sheets.naming = nil }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(tr("Save")) { Task { await model.saveRename() } }
+                Button(tr("Save")) { Task { await sheets.saveRename() } }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             }
@@ -28,7 +28,7 @@ struct AccountNamingSheet: View {
 
 /// Remove Account: what it loses, in Rust's words, then the answer.
 struct AccountRemovalSheet: View {
-    let model: MainModel
+    let sheets: AccountSheets
     let sheet: AccountRemoval
 
     var body: some View {
@@ -37,11 +37,13 @@ struct AccountRemovalSheet: View {
             Text(sheet.question.body).fixedSize(horizontal: false, vertical: true)
             if let failure = sheet.failure { Text(failure).foregroundStyle(.red) }
             HStack {
-                Button(tr("Cancel")) { model.removing = nil }.keyboardShortcut(.cancelAction)
+                Button(tr("Cancel")) { sheets.cancelRemoval() }
+                    .keyboardShortcut(.cancelAction)
+                    .disabled(sheet.working)
                 Spacer()
                 if sheet.working { ProgressView().controlSize(.small) }
                 Button(sheet.question.confirm, role: .destructive) {
-                    Task { await model.confirmRemove() }
+                    Task { await sheets.confirmRemove() }
                 }
                 .disabled(sheet.working)
             }

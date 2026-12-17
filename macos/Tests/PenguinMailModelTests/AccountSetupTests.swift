@@ -383,6 +383,42 @@ struct AccountSetupTests {
         #expect(closed == 1, "the sheet closes")
     }
 
+    @Test func aClosedSetupIgnoresALateCertificateQuestion() async throws {
+        let (setup, mail) = try opened()
+        defer { mail.close() }
+        await setup.start(.tile(.other))
+        setup.close()
+        setup.certificateAsked(
+            9,
+            CertificateReview(
+                pin: "ab12", heading: "Trust this server?", body: "It signed its own certificate.",
+                rows: []))
+        #expect(setup.certificate == nil, "a sheet that went shows no question")
+    }
+
+    @Test func aClosedSetupOpensNoLatePage() async throws {
+        let (setup, mail) = try opened()
+        defer { mail.close() }
+        var opened: [URL] = []
+        setup.openURL = { opened.append($0) }
+        setup.close()
+        setup.pageToOpen("https://example.com/sign-in")
+        #expect(opened.isEmpty, "a sheet that went opens no browser page")
+    }
+
+    @Test func signedInAgainAfterCloseDoesNotCloseANewerSheet() async throws {
+        let (setup, mail) = try opened()
+        defer { mail.close() }
+        let account = try await mail.accounts()[0]
+        var said: [String] = []
+        var closed = 0
+        setup.signedInAgain = { said.append($0) }
+        setup.finished = { closed += 1 }
+        setup.close()
+        await setup.signedInAgain(account: account.id)
+        #expect(said.isEmpty && closed == 0, "a sheet that went says nothing and closes nothing")
+    }
+
     @Test func anAddressThatNamesMicrosoftSignsInThroughItsBrowserPage() async throws {
         let (setup, mail) = try opened()
         defer { setup.close(); mail.close() }

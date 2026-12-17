@@ -32,10 +32,15 @@ public final class SettingsModel {
     public var recording: KeyRecording?
     /// What each account's Name and Color items offer, by account.
     public private(set) var looks: [Int64: AccountLook] = [:]
-    /// The account's own menu: the host does these, as the sidebar's do.
-    public var renameAccount: (Int64) -> Void = { _ in }
-    public var removeAccount: (Int64) -> Void = { _ in }
-    public var colorAccount: (Int64, UInt32) -> Void = { _, _ in }
+    /// The account's own menu: Rename and Remove open sheets on this
+    /// window, so they show in front of it and work with no main window.
+    public let sheets: AccountSheets
+    /// Says a line at the bottom of the window that shows toasts. The host
+    /// sets it.
+    public var say: (String) -> Void {
+        get { sheets.say }
+        set { sheets.say = newValue }
+    }
     /// What the person typed in the search field, and what Rust found.
     public var query = ""
     public private(set) var hits: [SettingsHit] = []
@@ -73,6 +78,7 @@ public final class SettingsModel {
     private init(handle: SettingsHandle, mail: PenguinMail) {
         self.handle = handle
         self.mail = mail
+        sheets = AccountSheets(mail: mail)
     }
 
     /// Opens the window's side of the core, or nothing when the core is

@@ -99,13 +99,17 @@ public final class MainModel {
     }
 
     let mail: PenguinMail
+    /// The sidebar's naming and removal sheets.
+    public let accountSheets: AccountSheets
     private var list: ListHandle?
     private var listTask: Task<Void, Never>?
 
     public init(mail: PenguinMail) {
         self.mail = mail
+        accountSheets = AccountSheets(mail: mail)
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
+        accountSheets.say = { [weak self] text in self?.say(text) }
     }
 
     /// Opens the list, reads the sidebar and shows the unified Inbox.
@@ -399,12 +403,6 @@ public final class MainModel {
         toast = text
         toastButton = button
     }
-
-    /// The sheet that names an account, while one is open.
-    public var naming: AccountNaming?
-
-    /// The question before an account goes, while one is open.
-    public var removing: AccountRemoval?
 
     /// Opens the Rules of an account. The host sets it.
     public var showRules: (Int64) -> Void = { _ in }

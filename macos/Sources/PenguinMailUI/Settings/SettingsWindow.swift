@@ -60,6 +60,12 @@ public struct SettingsWindow: View {
                 SearchResults(model: model)
             }
             }
+            .sheet(item: Bindable(model.sheets).naming) { sheet in
+                AccountNamingSheet(sheets: model.sheets, sheet: sheet)
+            }
+            .sheet(item: Bindable(model.sheets).removing) { sheet in
+                AccountRemovalSheet(sheets: model.sheets, sheet: sheet)
+            }
             .searchable(text: $model.query, prompt: Text(tr("Search")))
             .onChange(of: model.query) { Task { await model.search() } }
             .frame(width: 600, height: 560)
