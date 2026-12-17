@@ -1,0 +1,522 @@
+//! Rules for Swift: an account's rules in plain words, the form that adds
+//! or edits one, and the saves. The work and the words are
+//! `mailrs_client::rules::run`.
+
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Weak};
+
+use futures::future::LocalBoxFuture;
+use mailrs_client::offered::Filing;
+use mailrs_client::rules::run::{self, Loaded, Saved};
+use mailrs_client::rules::{RuleForm, Unshown};
+use mailrs_domain::{Account, Filter, Label, MailRoute, SenderDomain};
+
+use crate::owner::Owned;
+use crate::{FfiError, PenguinMail};
+
+/// Lets this crate's tests hold an answer back until the window closed.
+#[cfg(feature = "fake")]
+pub trait RulesHold: Send + Sync {
+    /// Awaited once the work is done and before the answer is formed.
+    fn answering(&self) -> Option<futures::future::BoxFuture<'static, ()>>;
+}
+
+#[cfg(feature = "fake")]
+type Holding = Arc<dyn RulesHold>;
+#[cfg(not(feature = "fake"))]
+type Holding = std::convert::Infallible;
+
+static NEXT_RULES: AtomicU64 = AtomicU64::new(0);
+
+/// A write the person has been asked about, to repeat once they agree.
+struct Pending {
+    editing: Option<Filter>,
+    filter: Filter,
+}
+
+pub(crate) struct OpenRules {
+    account: i64,
+    closed: Cell<bool>,
+    /// The rule the form edits, and what its form cannot show.
+    editing: RefCell<Option<(Filter, Unshown)>>,
+    pending: RefCell<Option<Pending>>,
+    #[cfg(feature = "fake")]
+    hold: Option<Holding>,
+}
+
+/// A rule in the list.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RuleRowData {
+    pub id: Option<String>,
+    pub criteria: String,
+    pub action: String,
+    pub note: Option<String>,
+    pub read_only: bool,
+    pub off: bool,
+    pub edit_name: String,
+    pub delete_name: String,
+}
+
+/// A line with a link to read more.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BannerData {
+    pub line: String,
+    pub url: String,
+    pub label: String,
+}
+
+/// The rules list.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RulesPageData {
+    pub title: String,
+    pub banner: Option<BannerData>,
+    pub description: Option<String>,
+    pub waiting: Option<String>,
+    pub rows: Vec<RuleRowData>,
+    pub elsewhere_title: String,
+    pub elsewhere_help: String,
+    pub elsewhere: Vec<String>,
+    pub empty: Option<String>,
+    pub new_rule: String,
+}
+
+/// What asking for the list came to. UniFFI cannot box a variant's
+/// record, and one answer is made per open of the window.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+#[allow(clippy::large_enum_variant)]
+pub enum RulesLoad {
+    List { page: RulesPageData },
+    NeedsPermission { heading: String, body: String },
+    Problem { heading: String, line: String },
+    /// The window is gone.
+    Nothing,
+}
+
+/// A label or folder a rule can apply.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RuleLabelData {
+    pub id: String,
+    pub name: String,
+}
+
+/// The form's fields as they open. The sender is one of three modes: 0 any,
+/// 1 contains `from`, 2 the domain in `from`.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RuleFormInput {
+    pub sender_mode: u32,
+    pub from: String,
+    pub include_subdomains: bool,
+    pub to: String,
+    pub subject: String,
+    pub has_words: String,
+    pub not_words: String,
+    pub has_attachment: bool,
+    pub skip_inbox: bool,
+    pub mark_read: bool,
+    pub star: bool,
+    /// The id of the label or folder, or none.
+    pub label: Option<String>,
+    pub never_spam: bool,
+    pub trash: bool,
+}
+
+/// The form and what it offers.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RuleFormData {
+    pub title: String,
+    pub verb: String,
+    pub sender_modes: Vec<String>,
+    pub label_title: String,
+    pub no_label: String,
+    pub labels: Vec<RuleLabelData>,
+    pub never_spam_offered: bool,
+    pub unshown_note: Option<String>,
+    pub fields: RuleFormInput,
+}
+
+/// How a save or a delete ended.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RuleSaved {
+    Added { line: String },
+    Saved { line: String },
+    BothRun { line: String },
+    NeedsPermission { heading: String, body: String },
+    /// Ask first: Penguin Mail's rules would take a script's place.
+    WouldReplace { heading: String, body: String },
+    /// The form is missing something, in words.
+    Refused { line: String },
+    Failed { line: String },
+    /// The window is gone, or the form has nothing to save.
+    Nothing,
+}
+
+/// A Rules window Swift has open. Dropping it closes the window.
+#[derive(uniffi::Object)]
+pub struct RulesHandle {
+    mail: Weak<PenguinMail>,
+    key: u64,
+}
+
+fn input_of(form: &RuleForm) -> RuleFormInput {
+    let (mode, from, subdomains) = match &form.sender_domain {
+        Some(d) => (2, d.domain.clone(), d.include_subdomains),
+        None if form.from.is_empty() => (0, String::new(), false),
+        None => (1, form.from.clone(), false),
+    };
+    RuleFormInput {
+        sender_mode: mode,
+        from,
+        include_subdomains: subdomains,
+        to: form.to.clone(),
+        subject: form.subject.clone(),
+        has_words: form.has_words.clone(),
+        not_words: form.not_words.clone(),
+        has_attachment: form.has_attachment,
+        skip_inbox: form.skip_inbox,
+        mark_read: form.mark_read,
+        star: form.star,
+        label: form.label.clone(),
+        never_spam: form.never_spam,
+        trash: form.trash,
+    }
+}
+
+fn form_of(input: RuleFormInput) -> RuleForm {
+    RuleForm {
+        from: if input.sender_mode == 1 { input.from.clone() } else { String::new() },
+        sender_domain: (input.sender_mode == 2).then(|| SenderDomain {
+            domain: input.from.trim().to_ascii_lowercase(),
+            include_subdomains: input.include_subdomains,
+        }),
+        to: input.to,
+        subject: input.subject,
+        has_words: input.has_words,
+        not_words: input.not_words,
+        has_attachment: input.has_attachment,
+        skip_inbox: input.skip_inbox,
+        mark_read: input.mark_read,
+        star: input.star,
+        label: input.label,
+        never_spam: input.never_spam,
+        trash: input.trash,
+    }
+}
+
+/// What the account, its route, its labels and how it files say.
+struct Facts {
+    account: Account,
+    route: Option<MailRoute>,
+    labels: Vec<Label>,
+    filing: Filing,
+}
+
+async fn facts(owned: &Owned, id: i64) -> Option<Facts> {
+    let (account, labels, route) = owned
+        .core
+        .read(move |c| {
+            let Some(account) = mailrs_store::accounts::account(c, id)? else {
+                return Ok(None);
+            };
+            let labels = mailrs_store::labels::list_labels(c, id)?;
+            let facts = mailrs_client::account_status::read_facts(c)?;
+            Ok(Some((account, labels, facts.google.get(&id).map(|s| s.route()))))
+        })
+        .await
+        .ok()
+        .flatten()?;
+    let running = owned.core.account(id);
+    let offers = mailrs_client::offered::offers_for(running.as_ref().map(|s| s.services()));
+    Some(Facts {
+        account,
+        route,
+        labels: run::user_labels(labels),
+        filing: Filing::of([offers]),
+    })
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// Opens Rules for `account`, or nothing when it is gone or has no mail.
+    pub async fn open_rules(
+        self: Arc<Self>,
+        account: i64,
+    ) -> Result<Option<Arc<RulesHandle>>, FfiError> {
+        self.open_rules_with(account, None).await
+    }
+}
+
+impl PenguinMail {
+    /// [`PenguinMail::open_rules`], with `hold` deciding when each answer
+    /// leaves the owner, for this crate's tests.
+    #[cfg(feature = "fake")]
+    pub async fn open_rules_holding(
+        self: Arc<Self>,
+        account: i64,
+        hold: Arc<dyn RulesHold>,
+    ) -> Result<Option<Arc<RulesHandle>>, FfiError> {
+        self.open_rules_with(account, Some(hold)).await
+    }
+
+    async fn open_rules_with(
+        self: Arc<Self>,
+        account: i64,
+        hold: Option<Holding>,
+    ) -> Result<Option<Arc<RulesHandle>>, FfiError> {
+        let key = NEXT_RULES.fetch_add(1, Ordering::Relaxed);
+        let opened = self
+            .run(move |owned| -> LocalBoxFuture<'static, bool> {
+                Box::pin(async move {
+                    let found = owned
+                        .core
+                        .read(move |c| mailrs_store::accounts::account(c, account))
+                        .await
+                        .ok()
+                        .flatten();
+                    if !found.is_some_and(|a| a.provider.serves_mail()) {
+                        return false;
+                    }
+                    #[cfg(not(feature = "fake"))]
+                    let _ = hold;
+                    owned.rules_open.borrow_mut().insert(
+                        key,
+                        Rc::new(OpenRules {
+                            account,
+                            closed: Cell::new(false),
+                            editing: RefCell::default(),
+                            pending: RefCell::default(),
+                            #[cfg(feature = "fake")]
+                            hold,
+                        }),
+                    );
+                    true
+                })
+            })
+            .await?;
+        Ok(opened.then(|| {
+            Arc::new(RulesHandle {
+                mail: Arc::downgrade(&self),
+                key,
+            })
+        }))
+    }
+}
+
+impl RulesHandle {
+    async fn ask<T: Clone + Send + 'static>(
+        &self,
+        gone: T,
+        job: impl FnOnce(Rc<Owned>, Rc<OpenRules>) -> LocalBoxFuture<'static, T> + Send + 'static,
+    ) -> Result<T, FfiError> {
+        let key = self.key;
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        mail.run(move |owned| -> LocalBoxFuture<'static, T> {
+            Box::pin(async move {
+                let Some(open) = owned.rules_open.borrow().get(&key).cloned() else {
+                    return gone.clone();
+                };
+                let answer = job(Rc::clone(&owned), Rc::clone(&open)).await;
+                #[cfg(feature = "fake")]
+                if let Some(hold) = &open.hold
+                    && let Some(wait) = hold.answering()
+                {
+                    wait.await;
+                }
+                if open.closed.get() { gone } else { answer }
+            })
+        })
+        .await
+    }
+}
+
+fn saved(answer: Saved) -> RuleSaved {
+    match answer {
+        Saved::Added(line) => RuleSaved::Added { line },
+        Saved::Saved(line) => RuleSaved::Saved { line },
+        Saved::BothRun(line) => RuleSaved::BothRun { line },
+        Saved::NeedsPermission { heading, body } => RuleSaved::NeedsPermission { heading, body },
+        Saved::WouldReplace { heading, body, .. } => RuleSaved::WouldReplace { heading, body },
+        Saved::Failed(line) => RuleSaved::Failed { line },
+    }
+}
+
+#[uniffi::export]
+impl RulesHandle {
+    /// The rules, or why there are none to show.
+    pub async fn load(&self) -> Result<RulesLoad, FfiError> {
+        self.ask(RulesLoad::Nothing, |owned, open| {
+            Box::pin(async move {
+                let Some(f) = facts(&owned, open.account).await else {
+                    return RulesLoad::Nothing;
+                };
+                let answer = match run::load(&owned.core, &f.account).await {
+                    Loaded::List(list) => {
+                        let shown_here = owned.core.demo
+                            && std::env::var("MAILRS_DEMO_SWITCH")
+                                .is_ok_and(|stage| stage == "rules-here");
+                        let page = run::page(&f.account, f.route, &list, &f.labels, shown_here);
+                        RulesLoad::List {
+                            page: RulesPageData {
+                                title: page.title,
+                                banner: page.banner.map(|b| BannerData {
+                                    line: b.line,
+                                    url: b.link.to_string(),
+                                    label: b.label,
+                                }),
+                                description: page.description,
+                                waiting: page.waiting,
+                                rows: page
+                                    .rows
+                                    .into_iter()
+                                    .map(|r| RuleRowData {
+                                        id: r.id,
+                                        criteria: r.criteria,
+                                        action: r.action,
+                                        note: r.note,
+                                        read_only: r.read_only,
+                                        off: r.off,
+                                        edit_name: r.edit_name,
+                                        delete_name: r.delete_name,
+                                    })
+                                    .collect(),
+                                elsewhere_title: page.elsewhere_title,
+                                elsewhere_help: page.elsewhere_help,
+                                elsewhere: page.elsewhere,
+                                empty: page.empty,
+                                new_rule: mailrs_domain::translate::gettext("New Rule"),
+                            },
+                        }
+                    }
+                    Loaded::NeedsPermission { heading, body } => {
+                        RulesLoad::NeedsPermission { heading, body }
+                    }
+                    Loaded::Problem { heading, line } => RulesLoad::Problem { heading, line },
+                    Loaded::NotSyncing(line) => RulesLoad::Problem {
+                        heading: mailrs_domain::translate::gettext("Could Not Load the Rules"),
+                        line,
+                    },
+                };
+                if open.closed.get() { RulesLoad::Nothing } else { answer }
+            })
+        })
+        .await
+    }
+
+    /// The form for a new rule, or for the rule `editing` names.
+    pub async fn form(&self, editing: Option<String>) -> Result<Option<RuleFormData>, FfiError> {
+        self.ask(None, move |owned, open| {
+            Box::pin(async move {
+                let f = facts(&owned, open.account).await?;
+                let rule = match &editing {
+                    Some(id) => match run::load(&owned.core, &f.account).await {
+                        Loaded::List(list) => {
+                            Some(list.rules.into_iter().find(|r| r.id.as_ref() == Some(id))?)
+                        }
+                        _ => return None,
+                    },
+                    None => None,
+                };
+                let (setup, form, unshown) =
+                    run::form(&f.account, f.route, f.filing, &f.labels, rule.as_ref());
+                // A new rule keeps nothing unshown.
+                open.editing.replace(rule.map(|rule| (rule, unshown)));
+                open.pending.replace(None);
+                Some(RuleFormData {
+                    title: setup.title,
+                    verb: setup.verb,
+                    sender_modes: setup.sender_modes,
+                    label_title: setup.label_title,
+                    no_label: setup.no_label,
+                    labels: setup
+                        .labels
+                        .into_iter()
+                        .map(|(id, name)| RuleLabelData { id, name })
+                        .collect(),
+                    never_spam_offered: setup.never_spam,
+                    unshown_note: setup.unshown_note,
+                    fields: input_of(&form),
+                })
+            })
+        })
+        .await
+    }
+
+    /// Checks the form and saves it: a new rule, or the one the form was
+    /// opened on.
+    pub async fn save(&self, form: RuleFormInput) -> Result<RuleSaved, FfiError> {
+        self.ask(RuleSaved::Nothing, move |owned, open| {
+            Box::pin(async move {
+                let Some(f) = facts(&owned, open.account).await else {
+                    return RuleSaved::Nothing;
+                };
+                let (editing, unshown) = match open.editing.borrow().clone() {
+                    Some((rule, unshown)) => (Some(rule), unshown),
+                    None => (None, Unshown::default()),
+                };
+                let filter = match run::check(&form_of(form), &unshown) {
+                    Ok(filter) => filter,
+                    Err(line) => return RuleSaved::Refused { line },
+                };
+                let answer = run::save(&owned.core, &f.account, editing.clone(), filter.clone()).await;
+                if matches!(answer, Saved::WouldReplace { .. }) {
+                    open.pending.replace(Some(Pending { editing, filter }));
+                }
+                saved(answer)
+            })
+        })
+        .await
+    }
+
+    /// Replaces the script the person runs with Penguin Mail's rules, then
+    /// repeats the save that was refused.
+    pub async fn replace_and_retry(&self) -> Result<RuleSaved, FfiError> {
+        self.ask(RuleSaved::Nothing, |owned, open| {
+            Box::pin(async move {
+                let Some(pending) = open.pending.take() else {
+                    return RuleSaved::Nothing;
+                };
+                let Some(f) = facts(&owned, open.account).await else {
+                    return RuleSaved::Nothing;
+                };
+                if let Err(line) = run::take_over(&owned.core, &f.account).await {
+                    return RuleSaved::Failed { line };
+                }
+                saved(run::save(&owned.core, &f.account, pending.editing, pending.filter).await)
+            })
+        })
+        .await
+    }
+
+    /// Deletes the rule `id`.
+    pub async fn delete(&self, id: String) -> Result<RuleSaved, FfiError> {
+        self.ask(RuleSaved::Nothing, move |owned, open| {
+            Box::pin(async move {
+                let Some(f) = facts(&owned, open.account).await else {
+                    return RuleSaved::Nothing;
+                };
+                saved(run::delete(&owned.core, &f.account, id).await)
+            })
+        })
+        .await
+    }
+
+    /// Closes the window: answers still on their way are dropped.
+    pub fn close(&self) {
+        let Some(mail) = self.mail.upgrade() else {
+            return;
+        };
+        let key = self.key;
+        mail.post(move |owned| {
+            if let Some(open) = owned.rules_open.borrow_mut().remove(&key) {
+                open.closed.set(true);
+            }
+        });
+    }
+}
+
+impl Drop for RulesHandle {
+    fn drop(&mut self) {
+        self.close();
+    }
+}

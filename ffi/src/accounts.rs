@@ -44,6 +44,10 @@ pub struct AccountRow {
     pub hides_addresses: bool,
     /// A Microsoft 365 sign-in, which can attach shared mailboxes.
     pub takes_shared_mailboxes: bool,
+    /// The server keeps rules: Rules is in the account's menu.
+    pub has_rules: bool,
+    /// The server keeps an automatic reply: Automatic Reply is in the menu.
+    pub has_auto_reply: bool,
 }
 
 /// What sort of symbol suits an account's status line.
@@ -541,6 +545,8 @@ impl PenguinMail {
                             hides_addresses: crate::hidden::hides_addresses(&owned, account.id),
                             takes_shared_mailboxes:
                                 mailrs_client::add_account::shared::takes_shared_mailboxes(account),
+                            has_rules: menu(&owned, account.id, "rules"),
+                            has_auto_reply: menu(&owned, account.id, "vacation"),
                         })
                         .collect())
                 })
@@ -637,4 +643,14 @@ pub(crate) fn look_for_switches(owned: &Rc<crate::owner::Owned>, accounts: Vec<A
             listener.changed(crate::events::EngineEvent::AccountsChanged);
         }
     }));
+}
+
+/// Whether the account's menu offers `action`, as its running account's
+/// offers say.
+fn menu(owned: &crate::owner::Owned, id: mailrs_domain::AccountId, action: &str) -> bool {
+    let running = owned.core.account(id);
+    let offers = mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()));
+    mailrs_client::offered::account_menu_actions(offers)
+        .into_iter()
+        .any(|(name, on)| name == action && on)
 }

@@ -6,6 +6,7 @@ pub mod add_account;
 pub mod appimage;
 pub mod assistant;
 pub mod attachcheck;
+pub mod auto_reply;
 pub mod booking_reader;
 pub mod booking_words;
 pub mod calendar_layout;

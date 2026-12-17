@@ -13,12 +13,14 @@ use mailrs_client::core::Core;
 
 mod accounts;
 mod actions;
+mod auto_reply;
 mod compose;
 mod error;
 mod events;
 mod hidden;
 mod listing;
 mod owner;
+mod rules;
 mod settings;
 mod setup;
 mod shared;
@@ -55,6 +57,17 @@ pub use setup::{
     ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
     TileData, TileKind, browser_wait_seconds, time_left,
 };
+#[cfg(feature = "fake")]
+pub use auto_reply::AutoReplyHold;
+pub use auto_reply::{
+    AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
+};
+pub use rules::{
+    BannerData, RuleFormData, RuleFormInput, RuleLabelData, RuleRowData, RuleSaved, RulesHandle,
+    RulesLoad, RulesPageData,
+};
+#[cfg(feature = "fake")]
+pub use rules::RulesHold;
 #[cfg(feature = "fake")]
 pub use shared::SharedHold;
 pub use shared::{SharedHandle, SharedResult, SharedSink};
