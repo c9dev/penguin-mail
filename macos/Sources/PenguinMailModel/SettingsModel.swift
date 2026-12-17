@@ -23,6 +23,10 @@ public final class SettingsModel {
     public private(set) var appearance: [PaneGroup] = []
     public private(set) var neverTranslate: [NeverRowData] = []
     public private(set) var imageSenders: ImageSenders?
+    public private(set) var notifications: [PaneGroup] = []
+    public private(set) var calendar: [PaneGroup] = []
+    public private(set) var workingHours: WorkingHoursData?
+    public private(set) var sync: [PaneGroup] = []
 
     @ObservationIgnored private var handle: SettingsHandle?
     @ObservationIgnored private(set) var closed = false
@@ -54,6 +58,20 @@ public final class SettingsModel {
             guard !closed else { return }
             if let rows { appearance = rows }
             if let never { neverTranslate = never }
+        case .notifications:
+            let rows = try? await handle.notifications()
+            guard !closed, let rows else { return }
+            notifications = rows
+        case .calendar:
+            let rows = try? await handle.calendar()
+            let hours = try? await handle.workingHours()
+            guard !closed else { return }
+            if let rows { calendar = rows }
+            if let hours { workingHours = hours }
+        case .sync:
+            let rows = try? await handle.sync()
+            guard !closed, let rows else { return }
+            sync = rows
         default:
             break
         }
@@ -87,6 +105,40 @@ public final class SettingsModel {
         let list = try? await handle.forgetImageSender(sender: sender)
         guard !closed, let list else { return }
         imageSenders = list
+    }
+
+    /// Starts the working day at `hour`. Rust moves the end when it would
+    /// come first, and answers the day as it stands.
+    public func setWorkingStart(_ hour: UInt32) async {
+        guard let handle else { return }
+        let hours = try? await handle.setWorkingStart(hour: hour)
+        guard !closed, let hours else { return }
+        workingHours = hours
+    }
+
+    /// Ends the working day at `hour`; Rust moves the start when it would
+    /// come after.
+    public func setWorkingEnd(_ hour: UInt32) async {
+        guard let handle else { return }
+        let hours = try? await handle.setWorkingEnd(hour: hour)
+        guard !closed, let hours else { return }
+        workingHours = hours
+    }
+
+    /// Works or rests on the weekday at `index`, Monday first.
+    public func setWorkingDay(_ index: UInt32, _ on: Bool) async {
+        guard let handle else { return }
+        let hours = try? await handle.setWorkingDay(index: index, on: on)
+        guard !closed, let hours else { return }
+        workingHours = hours
+    }
+
+    /// Changes a sync choice. It applies at once: the accounts' loops
+    /// restart with it.
+    public func setSync(_ key: String, _ index: UInt32) async {
+        guard let handle else { return }
+        _ = try? await handle.setSync(key: key, index: index)
+        await load(.sync)
     }
 
     /// Closes the window's side: the answers still on their way are dropped.

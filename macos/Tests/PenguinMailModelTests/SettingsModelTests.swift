@@ -102,4 +102,58 @@ struct SettingsModelTests {
         await model.setNeverTranslate(first.code, !first.never)
         #expect(model.neverTranslate.first { $0.code == first.code }?.never == !first.never)
     }
+
+    @Test func notificationRowsFollowTheMainSwitch() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.set("notifications", on: false, in: .notifications)
+        guard case .switch(_, _, _, _, let off)? = row(model.notifications, "notification-previews")
+        else {
+            Issue.record("no Show Message Preview row")
+            return
+        }
+        #expect(!off, "Rust turned the row off with the main switch")
+        await model.set("notifications", on: true, in: .notifications)
+        guard case .switch(_, _, _, _, let on)? = row(model.notifications, "notification-previews")
+        else { return }
+        #expect(on)
+    }
+
+    @Test func anEndBeforeTheStartMovesTheStart() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.calendar)
+        #expect(model.workingHours?.days.count == 7)
+        await model.setWorkingEnd(8)
+        #expect(model.workingHours?.start == 7, "Rust moved the start, not Swift")
+        #expect(model.workingHours?.end == 8)
+        await model.setWorkingStart(20)
+        #expect(model.workingHours?.end == 21)
+        await model.setWorkingDay(6, true)
+        #expect(model.workingHours?.days[6].on == true)
+    }
+
+    @Test func aSyncChoiceAppliesAtOnce() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.sync)
+        guard case .choice(_, _, _, _, _, _)? = row(model.sync, "window") else {
+            Issue.record("no sync window choice")
+            return
+        }
+        await model.setSync("window", 1)
+        guard case .choice(_, _, _, _, let selected, _)? = row(model.sync, "window") else { return }
+        #expect(selected == 1)
+    }
+
+    /// Review Focus 3: the window closes before the core answers.
+    @Test func aClosedSettingsWindowDropsTheSyncAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let loading = Task { await model.setSync("window", 1) }
+        model.close()
+        await loading.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.sync.isEmpty, "the answer reached a window that is gone")
+    }
 }

@@ -29,8 +29,17 @@ public struct SettingsWindow: View {
                 Tab(tr("Reading"), systemImage: "envelope.open", value: SettingsModel.Pane.reading) {
                     ReadingPane(model: model)
                 }
+                Tab(tr("Notifications"), systemImage: "bell", value: SettingsModel.Pane.notifications) {
+                    NotificationsPane(model: model)
+                }
+                Tab(tr("Calendar"), systemImage: "calendar", value: SettingsModel.Pane.calendar) {
+                    CalendarPane(model: model)
+                }
                 Tab(tr("Appearance"), systemImage: "paintbrush", value: SettingsModel.Pane.appearance) {
                     AppearancePane(model: model)
+                }
+                Tab(tr("Sync"), systemImage: "arrow.triangle.2.circlepath", value: SettingsModel.Pane.sync) {
+                    SyncPane(model: model)
                 }
             }
             .frame(width: 600, height: 560)

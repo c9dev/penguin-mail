@@ -47,4 +47,15 @@ struct SettingsRenderTests {
         try render(ReadingPane(model: model), named: "settings-reading")
         try render(AppearancePane(model: model), named: "settings-appearance")
     }
+
+    @Test func theNotificationsCalendarAndSyncPanesDraw() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.notifications)
+        await model.load(.calendar)
+        await model.load(.sync)
+        try render(NotificationsPane(model: model), named: "settings-notifications")
+        try render(CalendarPane(model: model), named: "settings-calendar")
+        try render(SyncPane(model: model), named: "settings-sync")
+    }
 }
