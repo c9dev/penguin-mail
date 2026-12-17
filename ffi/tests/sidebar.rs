@@ -300,3 +300,101 @@ fn a_mailbox_row_menu_offers_what_its_folder_can_do() {
         assert!(none.is_empty(), "{mode:?}: the Outbox has no menu");
     }
 }
+
+use mailrs_ffi::CustomizeChange;
+
+fn customize(running: &mut Running, change: Option<CustomizeChange>) -> mailrs_ffi::CustomizeData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, async move {
+            match change {
+                Some(change) => mail.customize(change).await,
+                None => mail.customize_sidebar().await,
+            }
+        })
+        .expect("the sheet answers")
+}
+
+#[test]
+fn a_hidden_row_leaves_the_sidebar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let before = customize(&mut running, None);
+        assert!(
+            before.favorites.iter().any(|f| f.key == "all:inbox"),
+            "{mode:?}"
+        );
+        assert!(
+            before.groups.iter().any(|g| g.key == "section:accounts"),
+            "{mode:?}"
+        );
+        let sent = |side: &SidebarData| {
+            side.sections
+                .iter()
+                .flat_map(|s| s.rows.iter())
+                .any(|r| r.title == "Sent")
+        };
+        assert!(
+            sent(&sidebar(&mut running, None)),
+            "{mode:?}: Sent shows to begin with"
+        );
+        let sheet = customize(
+            &mut running,
+            Some(CustomizeChange::Show {
+                key: "all:sent".into(),
+                shown: false,
+            }),
+        );
+        let row = sheet.groups[0]
+            .rows
+            .iter()
+            .find(|r| r.key == "all:sent")
+            .unwrap();
+        assert!(!row.shown, "{mode:?}");
+        assert!(
+            !sent(&sidebar(&mut running, None)),
+            "{mode:?}: and then it does not"
+        );
+        customize(&mut running, Some(CustomizeChange::Restore));
+        assert!(
+            sent(&sidebar(&mut running, None)),
+            "{mode:?}: Restore Defaults brings it back"
+        );
+    }
+}
+
+#[test]
+fn a_favorite_added_in_the_sheet_shows_in_the_sidebar_in_its_order() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        customize(
+            &mut running,
+            Some(CustomizeChange::Favorite {
+                key: "all:sent".into(),
+            }),
+        );
+        let sheet = customize(
+            &mut running,
+            Some(CustomizeChange::RenameFavorite {
+                key: "all:sent".into(),
+                name: "Out".into(),
+            }),
+        );
+        let favorite = sheet
+            .favorites
+            .iter()
+            .find(|f| f.key == "all:sent")
+            .unwrap();
+        assert_eq!(favorite.name, "Out", "{mode:?}");
+        let side = sidebar(&mut running, None);
+        let titles: Vec<&str> = side.sections[0]
+            .rows
+            .iter()
+            .map(|r| r.title.as_str())
+            .collect();
+        assert!(titles.contains(&"Out"), "{mode:?}: {titles:?}");
+        customize(&mut running, Some(CustomizeChange::Restore));
+    }
+}

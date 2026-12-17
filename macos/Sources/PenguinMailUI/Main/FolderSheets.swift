@@ -56,6 +56,9 @@ struct FolderAlerts: ViewModifier {
             } message: { asked in
                 Text(asked.question.body)
             }
+            .sheet(item: Binding(get: { model.customizing }, set: { if $0 == nil { model.endCustomize() } })) { sheet in
+                CustomizeMailboxesSheet(model: model, customize: sheet)
+            }
             .sheet(item: Binding(get: { model.smartEditor }, set: { if $0 == nil { model.endSmartEditor() } })) { editor in
                 SmartMailboxSheet(model: model, editor: editor)
             }

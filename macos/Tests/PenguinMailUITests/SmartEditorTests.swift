@@ -76,6 +76,22 @@ struct SmartEditorTests {
         }
     }
 
+    /// The From header is anyone's to write: an address that carries mailto
+    /// parameters must not add a Bcc or a body to the new message.
+    @Test func aHostileAddressAddsNoHeaderToTheNewMessage() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let hostile = "ann@example.org?bcc=evil@example.net&body=hi"
+        let uri = mailtoURI(for: hostile)
+        #expect(!uri.contains("?") && !uri.contains("&") && !uri.contains("="), "\(uri)")
+        let draft = try await mail.mailto(account: nil, uri: uri)
+        #expect(draft.bcc.isEmpty && draft.cc.isEmpty, "no header came from the address")
+        #expect(draft.to.count == 1, "\(draft.to)")
+        #expect(!draft.html.contains("hi"), "no body came from the address")
+        let plain = try await mail.mailto(account: nil, uri: mailtoURI(for: "dana@example.org"))
+        #expect(plain.to == ["dana@example.org"])
+    }
+
     @Test func aClosedEditorDropsItsAnswer() async throws {
         let (model, mail) = try await opened()
         defer { mail.close() }

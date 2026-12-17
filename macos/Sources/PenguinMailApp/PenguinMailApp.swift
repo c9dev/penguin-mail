@@ -76,6 +76,12 @@ struct PenguinMailApp: App {
                 }
                 .keyboardShortcut("z", modifiers: [.command, .shift])
             }
+            CommandGroup(after: .sidebar) {
+                Button(tr("Customize Mailboxes…")) {
+                    if case .running(let core) = start { Task { await core.main.beginCustomize() } }
+                }
+                .disabled({ if case .running = start { false } else { true } }())
+            }
             CommandGroup(after: .newItem) {
                 Button(tr("Hide My Email…")) {
                     if case .running(let core) = start { core.hideMyEmail() }

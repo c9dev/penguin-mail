@@ -52,7 +52,7 @@ struct ConversationView: View {
         ) { card in
             SenderPopover(card: card) { address in
                 conversation.closeCard()
-                mailto("mailto:\(address)")
+                mailto(mailtoURI(for: address))
             }
         }
         .alert(

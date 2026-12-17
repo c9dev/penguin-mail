@@ -125,6 +125,8 @@ public final class MainModel {
     public let menus: SidebarMenus
     /// Making, renaming and deleting labels and folders.
     public let organize: Organize
+    /// Customize Mailboxes, while its sheet is open.
+    public private(set) var customizing: Customize?
     /// The smart mailbox editor, while its sheet is open.
     public private(set) var smartEditor: SmartEditor?
     /// Manage Folders, while its sheet is open.
@@ -176,6 +178,20 @@ public final class MainModel {
         opened.finished = { [weak self] in self?.endFiling() }
         filing = opened
         await opened.load()
+    }
+
+    /// Opens the Customize Mailboxes sheet.
+    public func beginCustomize() async {
+        customizing?.stop()
+        let sheet = Customize(mail: mail)
+        sheet.changed = { [weak self] in Task { await self?.refreshSidebar() } }
+        customizing = sheet
+        await sheet.load()
+    }
+
+    public func endCustomize() {
+        customizing?.stop()
+        customizing = nil
     }
 
     /// Opens the smart mailbox editor for `id`, or a new one.
@@ -347,6 +363,8 @@ public final class MainModel {
         closed = true
         endFiling()
         organize.close()
+        customizing?.stop()
+        customizing = nil
         smartEditor?.stop()
         smartEditor = nil
         folders?.stop()
