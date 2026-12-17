@@ -478,11 +478,11 @@ impl Effects for FakeEffects {
 }
 
 /// Runs the modules' futures on the test's own tokio runtime.
-struct Runtime;
+struct Runtime(tokio::runtime::Handle);
 
 impl Background for Runtime {
     fn start(&self, task: Pin<Box<dyn Future<Output = ()> + Send>>) {
-        tokio::spawn(task);
+        self.0.spawn(task);
     }
 }
 
@@ -768,7 +768,7 @@ impl Harness {
         });
         let tools = Tools::new(
             modules,
-            Rc::new(Runtime),
+            Rc::new(Runtime(tokio::runtime::Handle::current())),
             Rc::clone(&desk) as Rc<dyn Desk>,
             Rc::clone(&effects) as Rc<dyn Effects>,
         );
@@ -802,6 +802,9 @@ impl Harness {
     /// Runs one tool call and gives back its JSON, or its error message.
     pub async fn run(&self, name: &str, input: Value) -> Result<Value, String> {
         match self.tools.run(name, input).await {
+            mailrs_ai::ToolOutcome::File(_) => {
+                Err("Expected a JSON tool result, received an original file.".into())
+            }
             mailrs_ai::ToolOutcome::Ok(value) => Ok(value),
             mailrs_ai::ToolOutcome::Err(message) => Err(message),
         }

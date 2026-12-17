@@ -112,8 +112,11 @@ impl ResponsesChat {
                     }
                 };
                 let output = match &outcome {
-                    ToolOutcome::Ok(_) => outcome_text(&outcome),
-                    ToolOutcome::Err(message) => format!("Error: {message}"),
+                    ToolOutcome::File(file) => {
+                        json!([{ "type":"input_text", "text":file.summary() }, file.responses()])
+                    }
+                    ToolOutcome::Ok(_) => json!(outcome_text(&outcome)),
+                    ToolOutcome::Err(message) => json!(format!("Error: {message}")),
                 };
                 self.history.push(json!({
                     "type": "function_call_output",

@@ -902,3 +902,38 @@ async fn a_turn_gives_up_after_the_rounds_it_was_given() {
     );
     assert_eq!(server.received_requests().await.unwrap().len(), 2);
 }
+
+#[tokio::test]
+async fn images_stay_inside_anthropic_tool_results() {
+    let server = MockServer::start().await;
+    let mut first = vec![
+        message_start(),
+        start(
+            0,
+            json!({"type":"tool_use","id":"a","name":"search_mail","input":{}}),
+        ),
+        stop(0),
+    ];
+    first.extend(message_end("tool_use"));
+    Mock::given(method("POST"))
+        .and(path("/v1/messages"))
+        .respond_with(Sequence::new(vec![sse(&first), text_reply("A picture.")]))
+        .expect(2)
+        .mount(&server)
+        .await;
+    let (tx, _) = async_channel::unbounded();
+    chat(&server)
+        .send("Read the photo".into(), Arc::new(super::FileHost), &tx)
+        .await
+        .unwrap();
+    let sent: Value = server.received_requests().await.unwrap()[1]
+        .body_json()
+        .unwrap();
+    let last = sent["messages"].as_array().unwrap().last().unwrap();
+    assert_eq!(last["content"][0]["type"], "tool_result");
+    assert_eq!(last["content"][0]["content"][1]["type"], "image");
+    assert_eq!(
+        last["content"][0]["content"][1]["source"]["media_type"],
+        "image/png"
+    );
+}

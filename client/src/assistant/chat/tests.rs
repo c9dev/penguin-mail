@@ -453,3 +453,66 @@ async fn analysis_rejects_a_tool_call_even_if_the_model_invents_one() {
             .contains("there is no tool called send_email")
     );
 }
+
+#[tokio::test]
+async fn thirty_message_summaries_and_explanations_need_no_tool_rounds() {
+    use mailrs_domain::{MessageBody, MessageMeta, Target};
+    use serde_json::json;
+    let server = MockServer::start().await;
+    reply(&server).await;
+    let mut thread = crate::open_thread::OpenThread::new(
+        &Target::thread(1, "thread"),
+        String::new(),
+        vec![],
+        Default::default(),
+        vec![],
+    );
+    for i in 0..30 {
+        let meta: MessageMeta = serde_json::from_value(json!({
+            "account_id":1,"id":i.to_string(),"thread_id":"thread","from":null,
+            "to":[],"cc":[],"subject":"Topic","date":0,"snippet":"", "size":0,"has_attachments":false
+        })).unwrap();
+        let body: MessageBody =
+            serde_json::from_value(json!({"text":format!("Full message {i}."),"attachments":[]}))
+                .unwrap();
+        thread.bodies.insert(meta.id.clone(), Ok(Arc::new(body)));
+        thread.messages.push(meta);
+    }
+    let mut settings = settings(&server);
+    settings.ai.max_rounds = 1;
+    settings.ai.analysis_tools = false;
+    for action in [
+        crate::assistant::Analysis::Summarize,
+        crate::assistant::Analysis::Explain,
+    ] {
+        let context = crate::assistant::analysis_context(&thread).unwrap();
+        assert!(!context.truncated);
+        chat()
+            .analyze(
+                settings.clone(),
+                Tools {
+                    mcp: false,
+                    skills: false,
+                },
+                action,
+                context.text,
+            )
+            .unwrap()
+            .answer
+            .await
+            .unwrap();
+    }
+    let requests = server.received_requests().await.unwrap();
+    assert_eq!(requests.len(), 2);
+    for request in requests {
+        let body: Value = request.body_json().unwrap();
+        assert!(
+            body.get("tools")
+                .is_none_or(|t| t.as_array().is_some_and(Vec::is_empty))
+        );
+        let prompt = body["messages"].to_string();
+        for i in 0..30 {
+            assert!(prompt.contains(&format!("Full message {i}.")));
+        }
+    }
+}
