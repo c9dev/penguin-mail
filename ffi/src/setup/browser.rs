@@ -69,8 +69,11 @@ pub enum BrowserRoute {
     Go { page: BrowserPageData },
     /// The address signs in through a Google project of the person's own.
     OwnProject { address: String },
-    /// Nothing would come of opening the browser.
-    Refused { card: FailureCard },
+    /// Nothing would come of opening the browser: the page that says why.
+    Refused {
+        page: BrowserPageData,
+        card: FailureCard,
+    },
 }
 
 /// A feature Google's page left off.
@@ -413,6 +416,19 @@ fn own_back(back: browser::OwnBack) -> OwnBackData {
 }
 
 impl OpenSetup {
+    /// The page for `browser` for a sheet that is gone.
+    fn blank_page(browser: Browser) -> BrowserPageData {
+        let page = add_account::pages::browser(browser, None);
+        BrowserPageData {
+            title: page.title,
+            lede: String::new(),
+            steps: Vec::new(),
+            note: String::new(),
+            provider: browser.name().to_string(),
+            stamp: post::stamp_for(browser.name()).into(),
+        }
+    }
+
     /// The page for `browser`, from what the environment names.
     fn browser_page(&self, browser: Browser, lede: Option<String>) -> BrowserPageData {
         let mut page = add_account::pages::browser(browser, None);
@@ -442,12 +458,13 @@ impl SetupHandle {
         self.mail()?
             .run(move |owned| -> LocalBoxFuture<'static, BrowserRoute> {
                 Box::pin(async move {
+                    let browser = Browser::from(browser);
                     let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
                         return BrowserRoute::Refused {
+                            page: OpenSetup::blank_page(browser),
                             card: browser::plain_failure("").into(),
                         };
                     };
-                    let browser = Browser::from(browser);
                     let chosen = setup.chosen.borrow().clone();
                     // A key the person already chose takes the place of the
                     // setup; without one, the address signs in through a
@@ -463,6 +480,7 @@ impl SetupHandle {
                             page: setup.browser_page(browser, lede),
                         },
                         Preflight::Refuse(failure) => BrowserRoute::Refused {
+                            page: setup.browser_page(browser, None),
                             card: failure.into(),
                         },
                     }
@@ -513,10 +531,10 @@ impl SetupHandle {
             .await
     }
 
-    /// Whether Grant Access for `account` would meet Google through the
-    /// built-in client, which carries no calendar scope: the own project
-    /// has to be set up first.
-    pub async fn consent_needs_own_project(&self, account: i64) -> Result<bool, FfiError> {
+    /// Whether Grant Access for `account` meets Google through the
+    /// built-in client, whose unverified-app warning the page then
+    /// explains.
+    pub async fn consent_through_built_in(&self, account: i64) -> Result<bool, FfiError> {
         self.mail()?
             .run(move |owned| -> LocalBoxFuture<'static, bool> {
                 Box::pin(async move {
@@ -1077,9 +1095,57 @@ async fn run_browser(
     }
 }
 
+/// The pages of Google's own settings the app password page points to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AppPasswordLinks {
+    pub two_step: String,
+    pub app_passwords: String,
+    pub labels: String,
+}
+
+/// Where the app password page's links lead.
+#[uniffi::export]
+pub fn app_password_links() -> AppPasswordLinks {
+    AppPasswordLinks {
+        two_step: gmail_password::TWO_STEP_URL.to_string(),
+        app_passwords: gmail_password::APP_PASSWORDS_URL.to_string(),
+        labels: gmail_password::LABELS_URL.to_string(),
+    }
+}
+
+/// How long a browser sign-in waits for the person, in seconds.
+#[uniffi::export]
+pub fn browser_wait_seconds() -> u32 {
+    mailrs_client::core::BROWSER_WAIT.as_secs() as u32
+}
+
+/// How long the browser has left, as the waiting page says it: "4:59 left".
+#[uniffi::export]
+pub fn time_left(seconds: u32) -> String {
+    add_account::time_left(std::time::Duration::from_secs(u64::from(seconds)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_app_password_page_points_at_googles_own_pages() {
+        let links = app_password_links();
+        assert!(
+            links
+                .app_passwords
+                .starts_with("https://myaccount.google.com/")
+        );
+        assert!(links.labels.contains("mail.google.com"));
+    }
+
+    #[test]
+    fn the_wait_is_five_minutes_and_reads_as_a_clock() {
+        assert_eq!(browser_wait_seconds(), 300);
+        assert_eq!(time_left(300), "5:00 left");
+        assert_eq!(time_left(59), "0:59 left");
+    }
 
     #[test]
     fn markup_becomes_styled_runs() {

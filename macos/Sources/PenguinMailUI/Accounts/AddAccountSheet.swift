@@ -5,9 +5,12 @@ import SwiftUI
 /// The Add Account sheet: one page at a time, Back and Cancel above it.
 public struct AddAccountSheet: View {
     let setup: AccountSetup
+    /// Asks the person for the Google key file.
+    let chooseKeyFile: () async -> URL?
 
-    public init(setup: AccountSetup) {
+    public init(setup: AccountSetup, chooseKeyFile: @escaping () async -> URL? = { nil }) {
         self.setup = setup
+        self.chooseKeyFile = chooseKeyFile
     }
 
     public var body: some View {
@@ -31,7 +34,9 @@ public struct AddAccountSheet: View {
     private var showsBack: Bool {
         switch setup.page {
         case .pick, .added: false
-        case .address, .password, .closed, .servers, .exchange, .calendar: true
+        case .address, .password, .closed, .servers, .exchange, .calendar, .routes, .appPassword,
+            .own, .browser, .consent:
+            true
         }
     }
 
@@ -42,7 +47,7 @@ public struct AddAccountSheet: View {
             switch setup.page {
             case .pick(let pick):
                 PickView(
-                    page: pick, tile: { setup.chooseTile($0) },
+                    page: pick, tile: { kind in Task { await setup.chooseProvider(kind) } },
                     byHand: { setup.chooseByHand($0) })
             case .address:
                 AddressPage(setup: setup)
@@ -60,6 +65,16 @@ public struct AddAccountSheet: View {
                 ExchangePage(setup: setup)
             case .calendar:
                 CalendarPage(setup: setup)
+            case .routes(let routes):
+                RoutesPage(setup: setup, page: routes)
+            case .appPassword:
+                AppPasswordPage(setup: setup)
+            case .own(let page):
+                OwnProjectPage(setup: setup, page: page, chooseFile: chooseKeyFile)
+            case .browser(let page):
+                BrowserPage(setup: setup, page: page) { Task { await setup.tryBrowserAgain() } }
+            case .consent(let account, let warns):
+                ConsentPage(setup: setup, account: account, warns: warns)
             }
         }
     }

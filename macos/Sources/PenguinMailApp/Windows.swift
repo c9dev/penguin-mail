@@ -39,7 +39,9 @@ struct MainWindow: View {
             isPresented: Binding(
                 get: { core.setup != nil }, set: { if !$0 { core.sheetClosed() } })
         ) {
-            if let setup = core.setup { AddAccountSheet(setup: setup) }
+            if let setup = core.setup {
+                AddAccountSheet(setup: setup, chooseKeyFile: { await FilePanels.keyFile() })
+            }
         }
         .task { await core.main.start() }
         // Sync looks at more than the inbox while a window is open.

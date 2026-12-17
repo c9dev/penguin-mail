@@ -46,7 +46,7 @@ pub use setup::{
     OwnStepKind, OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind, RouteKind,
     RouteNextKind, RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange, ServerFields,
     ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
-    TileData, TileKind,
+    TileData, TileKind, browser_wait_seconds, time_left,
 };
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;

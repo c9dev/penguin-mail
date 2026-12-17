@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import PenguinMailFFI
@@ -112,6 +113,8 @@ final class AppCore {
         let model = AccountSetup(mail: mail)
         model.finished = { [unowned self] in sheetClosed() }
         model.openInbox = { [unowned self] _ in main.select(mailbox: .unified(standard: .inbox)) }
+        // A sign-in page opens in the person's browser.
+        model.openURL = { NSWorkspace.shared.open($0) }
         setup = model
         model.prepare(opening)
         Task { await model.load(opening) }

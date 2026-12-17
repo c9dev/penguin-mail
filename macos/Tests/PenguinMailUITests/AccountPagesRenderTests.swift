@@ -71,4 +71,34 @@ struct AccountPagesRenderTests {
         await exchange.exchangeChanged()
         try render(ExchangePage(setup: exchange), named: "exchange")
     }
+
+    @Test func theBrowserRoutesAppPasswordAndOwnProjectPagesDraw() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let setup = AccountSetup(mail: mail)
+        defer { setup.close() }
+        await setup.start(.pick)
+        await setup.chooseProvider(.google)
+        if case .routes(let page) = setup.page {
+            try render(RoutesPage(setup: setup, page: page), named: "routes")
+        }
+        await setup.choose(route: .appPassword)
+        try render(AppPasswordPage(setup: setup), named: "app-password")
+        let other = AccountSetup(mail: mail)
+        defer { other.close() }
+        await other.start(.browser(.microsoft, address: nil))
+        if case .browser(let page) = other.page {
+            try render(BrowserPage(setup: other, page: page) {}, named: "browser")
+        }
+        let own = AccountSetup(mail: mail)
+        defer { own.close() }
+        await own.start(.ownProject(address: "dana@gmail.com"))
+        for step in [OwnStepKind.intro, .apis, .file, .warning] {
+            await own.ownGo(step)
+            if case .own(let page) = own.page {
+                try render(
+                    OwnProjectPage(setup: own, page: page, chooseFile: { nil }), named: "own-\(page.step)")
+            }
+        }
+    }
 }

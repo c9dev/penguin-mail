@@ -20,6 +20,13 @@ public final class AccountSetup {
         case byHand(ByHandKind)
         /// The account whose password the person types again.
         case again(account: Int64)
+        /// A sign-in through the provider's own page, for the address
+        /// given when there is one.
+        case browser(BrowserKind, address: String?)
+        /// The own Google project setup, for the address given.
+        case ownProject(address: String?)
+        /// Connects the calendar of an account already signed in.
+        case consent(account: Int64)
     }
 
     /// The page the sheet shows.
@@ -34,6 +41,30 @@ public final class AccountSetup {
         case exchange
         /// A calendar with no mail behind it.
         case calendar
+        /// The ways to sign in to Gmail.
+        case routes(RoutesPage)
+        /// Waiting for the person to finish in the browser.
+        case browser(BrowserPageData)
+        case appPassword
+        /// One page of the own Google project setup.
+        case own(OwnStepPage)
+        /// Offers an account its calendar and contacts. `warns` says Google
+        /// will show its unverified-app screen.
+        case consent(account: Int64, warns: Bool)
+    }
+
+    /// Why a browser sign-in through the person's own project failed, and
+    /// the way back into the setup.
+    public struct ProjectProblem: Equatable {
+        public var words: String
+        public var links: [LinkData]
+        public var back: OwnBackData?
+    }
+
+    /// Why an app password did not work, and what to press.
+    public struct AppPasswordProblem: Equatable {
+        public var words: String
+        public var actions: [AppPasswordButton]
     }
 
     /// What the Exchange page holds.
@@ -107,6 +138,33 @@ public final class AccountSetup {
     public private(set) var removalTitles: [String] = []
     /// The line over Server Settings when discovery found nothing.
     public private(set) var serverNote: String?
+    /// Opens a page in the browser. The host sets it; the core asks for it
+    /// when a sign-in sends the person to the provider.
+    public var openURL: (URL) -> Void = { _ in }
+    /// The page the browser was last sent to, for Open Page Again.
+    public private(set) var pageURL: String?
+    /// Seconds the browser wait has left, while it runs.
+    public private(set) var secondsLeft: Int?
+    /// What Google's page left unticked for the account just added.
+    public private(set) var withheld: [GrantFeature] = []
+    /// The own project's failure on the waiting page.
+    public private(set) var projectProblem: ProjectProblem?
+    public var appPasswordAddress = "" { didSet { appPasswordChanged() } }
+    public var appPassword = "" { didSet { appPasswordChanged() } }
+    public private(set) var appPasswordNote: String?
+    public private(set) var canSignInWithAppPassword = false
+    public private(set) var appPasswordFailure: AppPasswordProblem?
+    /// Client ID and secret pasted in the own project's file page.
+    public var ownId = ""
+    public var ownSecret = ""
+    /// What is wrong with the key file or the pasted pair.
+    public private(set) var ownProblem: String?
+    /// A key is held for the sign-in.
+    public private(set) var ownReady = false
+    public private(set) var ownFileName: String?
+    /// The setup was left at a step and comes back to it, so it offers
+    /// Start Over.
+    public private(set) var ownResumed = false
     /// What is wrong with the servers typed, in Rust's words.
     public private(set) var serverProblem: String?
     public var exchange = ExchangeForm()
@@ -134,6 +192,14 @@ public final class AccountSetup {
     /// The Exchange server was typed over, so the address no longer
     /// suggests it.
     private var exchangeServerTyped = false
+    private var countdown: Task<Void, Never>?
+    /// The key came from the pasted pair, so editing the pair can take it
+    /// back.
+    private var ownFromPaste = false
+    /// The address the own project signs in for.
+    private var ownAddress: String?
+    /// The provider the last browser sign-in used, for Grant Access.
+    private var lastBrowser = BrowserKind.google
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -153,9 +219,10 @@ public final class AccountSetup {
         bridge.model = self
         handle = mail.openSetup(sink: bridge)
         switch opening {
-        case .tile(let kind): chooseTile(kind)
+        case .tile(let kind) where kind != .google && kind != .microsoft: chooseTile(kind)
+        case .tile: break
         case .byHand(let kind): chooseByHand(kind)
-        case .pick, .again: break
+        case .pick, .again, .browser, .ownProject, .consent: break
         }
     }
 
@@ -167,8 +234,17 @@ public final class AccountSetup {
             if let pick = try? await mail.pickProvider(), !closed {
                 page = .pick(pick)
             }
-        case .tile, .byHand:
+        case .tile(let kind):
+            if kind == .google || kind == .microsoft { await chooseProvider(kind) }
+        case .byHand:
             break
+        case .browser(let kind, let address):
+            await startBrowser(kind, expected: address)
+        case .ownProject(let address):
+            ownAddress = address
+            await openOwnProject()
+        case .consent(let account):
+            await startConsent(account: account)
         case .again(let account):
             if let found = try? await handle?.again(account: account), !closed {
                 apply(found)
@@ -183,6 +259,24 @@ public final class AccountSetup {
         said = nil
         suggestion = nil
         page = .address
+    }
+
+    /// A provider's tile. Google offers its routes, Microsoft signs in at
+    /// once in the browser, and the rest ask for an address.
+    public func chooseProvider(_ kind: TileKind) async {
+        switch kind {
+        case .google:
+            tile = kind
+            guard let handle, let found = try? await handle.routes(address: nil), !closed else {
+                return
+            }
+            go(.routes(found))
+        case .microsoft:
+            tile = kind
+            await startBrowser(.microsoft, expected: nil)
+        default:
+            chooseTile(kind)
+        }
     }
 
     // MARK: The address
@@ -287,7 +381,9 @@ public final class AccountSetup {
         switch page {
         case .password, .closed, .servers:
             page = .address
-        case .address, .exchange, .calendar:
+        case .address, .exchange, .calendar, .routes, .appPassword:
+            backToProviders()
+        case .browser, .own, .consent:
             backToProviders()
         case .pick, .added:
             break
@@ -564,6 +660,356 @@ public final class AccountSetup {
         if let pick = try? await mail.pickProvider(), !closed { page = .pick(pick) }
     }
 
+    // MARK: Google's routes and the browser
+
+    /// A row of the routes page: where it leads is Rust's to say.
+    public func choose(route: RouteKind) async {
+        guard let handle, !closed, let next = try? await handle.chooseRoute(route: route), !closed
+        else { return }
+        switch next {
+        case .setup:
+            await openOwnProject()
+        case .savedProject:
+            if (try? await handle.ownUseSaved()) == true, !closed {
+                ownReady = true
+                await ownGo(.file)
+            } else {
+                await openOwnProject()
+            }
+        case .browser:
+            await startBrowser(.google, expected: ownAddress)
+        case .appPassword:
+            appPasswordFailure = nil
+            go(.appPassword)
+        case .onlineAccounts:
+            break
+        }
+    }
+
+    /// Signs in in the browser. The page that waits shows first, and the
+    /// provider's page opens through the host.
+    public func startBrowser(_ browser: BrowserKind, expected: String?) async {
+        guard let handle, !closed, !isWorking else { return }
+        lastBrowser = browser
+        failure = nil
+        projectProblem = nil
+        isWorking = true
+        defer {
+            isWorking = false
+            stopCountdown()
+        }
+        guard let route = try? await handle.browserRoute(browser: browser, address: expected),
+            !closed
+        else { return }
+        switch route {
+        case .ownProject(let address):
+            ownAddress = address
+            isWorking = false
+            await openOwnProject()
+            return
+        case .refused(let page, let card):
+            go(.browser(page))
+            failure = card
+            return
+        case .go(let page):
+            go(.browser(page))
+        }
+        startCountdown()
+        guard let ended = try? await handle.signInBrowser(browser: browser, expected: expected),
+            !closed
+        else { return }
+        endBrowser(ended)
+    }
+
+    /// Offers an account its calendar and contacts, with a word about
+    /// Google's warning screen when the app's own client asks for them.
+    public func startConsent(account: Int64) async {
+        guard let handle, !closed, !isWorking else { return }
+        failure = nil
+        projectProblem = nil
+        let warns = (try? await handle.consentThroughBuiltIn(account: account)) ?? false
+        guard !closed else { return }
+        go(.consent(account: account, warns: warns))
+    }
+
+    /// Continue to Google on the consent page.
+    public func continueConsent(account: Int64) async {
+        guard let handle, !closed, !isWorking else { return }
+        failure = nil
+        isWorking = true
+        defer {
+            isWorking = false
+            stopCountdown()
+        }
+        guard let route = try? await handle.browserRoute(browser: lastBrowser, address: nil),
+            !closed
+        else { return }
+        switch route {
+        case .go(let page):
+            go(.browser(page))
+        case .refused(let page, let card):
+            go(.browser(page))
+            failure = card
+            return
+        case .ownProject:
+            return
+        }
+        startCountdown()
+        guard let ended = try? await handle.consentBrowser(account: account), !closed else {
+            return
+        }
+        endBrowser(ended)
+    }
+
+    private func endBrowser(_ ended: BrowserResult) {
+        switch ended {
+        case .added(let account, let again, let features):
+            withheld = features
+            if again { finished() } else { showAdded(account) }
+        case .connected:
+            finished()
+        case .ownProblem(let words, let links, let back):
+            projectProblem = ProjectProblem(words: words, links: links, back: back)
+        case .failed(let card):
+            failure = card
+        case .nothing:
+            break
+        }
+    }
+
+    /// Cancel on the waiting page: the wait ends without a failure and the
+    /// sheet goes back.
+    public func cancelBrowser() {
+        handle?.cancelBrowser()
+        stopCountdown()
+        failure = nil
+        projectProblem = nil
+        back()
+    }
+
+    /// Whether Copy Link just copied the link, for its line.
+    public private(set) var linkWasCopied = false
+
+    /// Copy Link put the page's address on the clipboard.
+    public func copiedLink() {
+        linkWasCopied = true
+    }
+
+    /// Try Again on the waiting page after a failure.
+    public func tryBrowserAgain() async {
+        linkWasCopied = false
+        await startBrowser(lastBrowser, expected: ownAddress ?? nil)
+    }
+
+    /// Open Page Again on the waiting page.
+    public func openPageAgain() {
+        if let pageURL, let url = URL(string: pageURL) { openURL(url) }
+    }
+
+    /// The core asks the host to open a sign-in page.
+    func pageToOpen(_ url: String) {
+        pageURL = url
+        if let url = URL(string: url) { openURL(url) }
+    }
+
+    private func startCountdown() {
+        countdown?.cancel()
+        let total = Int(browserWaitSeconds())
+        let end = ContinuousClock.now + .seconds(total)
+        secondsLeft = total
+        countdown = Task { [weak self] in
+            while !Task.isCancelled {
+                let left = max(0, Int((end - .now) / .seconds(1)))
+                self?.secondsLeft = left
+                if left == 0 { return }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func stopCountdown() {
+        countdown?.cancel()
+        countdown = nil
+        secondsLeft = nil
+    }
+
+    /// "4:59 left", in Rust's words.
+    public var timeLeft: String? {
+        secondsLeft.map { PenguinMailFFI.timeLeft(seconds: UInt32($0)) }
+    }
+
+    /// The links the app password page and its failures open.
+    public var appPasswordLinks: AppPasswordLinks { PenguinMailFFI.appPasswordLinks() }
+
+    private func appPasswordChanged() {
+        Task { [weak self] in await self?.checkAppPassword() }
+    }
+
+    /// Asks Rust whether Sign In can go and what to say under the entry.
+    public func checkAppPassword() async {
+        guard let handle, !closed else { return }
+        let address = appPasswordAddress
+        let pasted = appPassword
+        let ready = (try? await handle.appPasswordReady(address: address, pasted: pasted)) ?? false
+        let note = (try? await handle.appPasswordNote(pasted: pasted)) ?? nil
+        guard address == appPasswordAddress, pasted == appPassword, !closed else { return }
+        canSignInWithAppPassword = ready && !isWorking
+        appPasswordNote = note
+    }
+
+    /// Signs in to Gmail with an app password, handing it over.
+    public func signInWithAppPassword() async {
+        guard let handle, canSignInWithAppPassword, !isWorking, !closed else { return }
+        let address = appPasswordAddress
+        let pasted = appPassword
+        appPassword = ""
+        appPasswordFailure = nil
+        isWorking = true
+        canSignInWithAppPassword = false
+        defer { isWorking = false }
+        guard
+            let ended = try? await handle.signInAppPassword(address: address, pasted: pasted),
+            !closed
+        else { return }
+        switch ended {
+        case .added(let account, let again):
+            if again { finished() } else { showAdded(account) }
+        case .failed(let words, let actions):
+            appPasswordFailure = AppPasswordProblem(words: words, actions: actions)
+        case .nothing:
+            break
+        }
+    }
+
+    /// A button under an app password failure.
+    public func press(_ action: AppPasswordAction) async {
+        let links = appPasswordLinks
+        switch action {
+        case .openAppPasswords:
+            if let url = URL(string: links.appPasswords) { openURL(url) }
+        case .openGmailLabels:
+            if let url = URL(string: links.labels) { openURL(url) }
+        case .signInAnotherWay, .back:
+            appPasswordFailure = nil
+            back()
+        case .tryAgain:
+            appPasswordFailure = nil
+        }
+    }
+
+    // MARK: The own Google project
+
+    /// Opens the setup where the person left it.
+    public func openOwnProject() async {
+        guard let handle, !closed, let step = try? await handle.ownResume(), !closed else {
+            return
+        }
+        ownResumed = step != .intro
+        await ownGo(step)
+    }
+
+    /// Shows one step of the setup, remembering the person reached it.
+    public func ownGo(_ step: OwnStepKind) async {
+        guard let handle, !closed, let shown = try? await handle.ownPage(step: step), !closed
+        else { return }
+        if step != .intro, step != .file, step != .warning {
+            try? await handle.ownReached(step: step)
+        }
+        go(.own(shown))
+    }
+
+    /// Forgets the step reached and goes back to the intro.
+    public func ownStartOver() async {
+        try? await handle?.ownReached(step: nil)
+        ownResumed = false
+        trail = []
+        await ownGo(.intro)
+    }
+
+    /// The next step of the setup, or the one after the last.
+    public func ownNext(from step: OwnStepKind) async {
+        let order: [OwnStepKind] = [.intro, .project, .apis, .screen, .publish, .key, .file, .warning]
+        guard let at = order.firstIndex(of: step), at + 1 < order.count else { return }
+        await ownGo(order[at + 1])
+    }
+
+    /// The pasted Client ID and secret changed. A pair edited away from a
+    /// valid one takes back the key it gave; half a pair says nothing.
+    public func ownPasted() async {
+        guard let handle, !closed else { return }
+        let id = ownId.trimmingCharacters(in: .whitespacesAndNewlines)
+        let secret = ownSecret.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !id.isEmpty, !secret.isEmpty else {
+            if ownFromPaste {
+                handle.ownForgetKey()
+                ownReady = false
+                ownFromPaste = false
+            }
+            ownProblem = nil
+            return
+        }
+        guard let read = try? await handle.ownKey(id: id, secret: secret), !closed else { return }
+        applyOwnKey(read, fromPaste: true)
+    }
+
+    /// The key file the person chose or dropped.
+    public func ownChoose(file: URL) async {
+        guard let handle, !closed,
+            let read = try? await handle.ownFile(path: file.path(percentEncoded: false)), !closed
+        else { return }
+        applyOwnKey(read, fromPaste: false)
+        ownFileName = ownReady ? file.lastPathComponent : nil
+    }
+
+    private func applyOwnKey(_ read: OwnKeyResult, fromPaste: Bool) {
+        switch read {
+        case .ready:
+            ownReady = true
+            ownProblem = nil
+            ownFromPaste = fromPaste
+        case .problem(let line):
+            ownReady = false
+            ownProblem = line
+            ownFromPaste = false
+        }
+    }
+
+    /// Sign in on the file page: a key held goes on to the warning page.
+    public func ownSignInPressed() async {
+        if ownReady {
+            await ownGo(.warning)
+        } else if ownId.isEmpty && ownSecret.isEmpty {
+            return
+        } else {
+            await ownPasted()
+            if ownReady { await ownGo(.warning) }
+        }
+    }
+
+    /// Sign in with Google on the warning page: the browser, through the key.
+    public func ownSignIn() async {
+        await startBrowser(.google, expected: ownAddress)
+    }
+
+    /// Leaves the setup for the app password.
+    public func ownUseAppPassword() async {
+        appPasswordFailure = nil
+        appPasswordAddress = ownAddress ?? appPasswordAddress
+        go(.appPassword)
+    }
+
+    /// Back into the setup from a failure of the own project.
+    public func ownBack(_ back: OwnBackData) async {
+        projectProblem = nil
+        failure = nil
+        if let step = back.step {
+            await ownGo(step)
+        } else {
+            if (try? await handle?.ownUseSaved()) == true { ownReady = true }
+            await ownGo(.file)
+        }
+    }
+
     // MARK: Closing
 
     /// The sheet is gone: the core's handle drops, no answer is wanted and
@@ -590,6 +1036,18 @@ public final class AccountSetup {
         server.smtpSecret = ""
         exchange = ExchangeForm()
         calendar = CalendarForm()
+        appPasswordAddress = ""
+        appPassword = ""
+        appPasswordFailure = nil
+        ownId = ""
+        ownSecret = ""
+        ownProblem = nil
+        ownReady = false
+        ownFileName = nil
+        projectProblem = nil
+        withheld = []
+        pageURL = nil
+        stopCountdown()
         trail = []
         page = .address
     }
@@ -612,5 +1070,7 @@ final class SetupBridge: SetupSink, @unchecked Sendable {
         Task { @MainActor [weak self] in self?.model?.certificateAsked(ask, review) }
     }
 
-    func openUrl(url: String) {}
+    func openUrl(url: String) {
+        Task { @MainActor [weak self] in self?.model?.pageToOpen(url) }
+    }
 }

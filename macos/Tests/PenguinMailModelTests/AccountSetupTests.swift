@@ -203,4 +203,170 @@ struct AccountSetupTests {
         try await Task.sleep(for: .milliseconds(300))
         #expect(setup.page == .address, "no page opens on a sheet that is gone")
     }
+
+    // MARK: The browser, Google's routes and the app password
+
+    @Test func theGoogleTileOffersTheOwnProjectAndAnAppPassword() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.pick)
+        await setup.chooseProvider(.google)
+        guard case .routes(let routes) = setup.page else {
+            Issue.record("Google's tile offers its routes: \(setup.page)")
+            return
+        }
+        #expect(routes.rows.map(\.route) == [.ownProject, .appPassword])
+        #expect(!routes.title.isEmpty && !routes.footer.isEmpty)
+    }
+
+    @Test func theAppPasswordRouteSignsInInTheDemoWithGmailsWords() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.pick)
+        await setup.chooseProvider(.google)
+        await setup.choose(route: .appPassword)
+        #expect(setup.page == .appPassword)
+        setup.appPasswordAddress = "dana@gmail.com"
+        setup.appPassword = "abcdefghijklmnop"
+        try await until("Sign In to be ready") { setup.canSignInWithAppPassword }
+        await setup.signInWithAppPassword()
+        #expect(setup.appPasswordFailure?.words.isEmpty == false)
+        #expect(setup.appPassword.isEmpty, "the app password goes with the attempt")
+    }
+
+    @Test func aBrowserSignInOpensItsPageThroughTheHost() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        var opened: [URL] = []
+        setup.openURL = { opened.append($0) }
+        setup.pageToOpen("https://accounts.example.com/signin?x=1")
+        #expect(opened == [URL(string: "https://accounts.example.com/signin?x=1")!])
+        #expect(setup.pageURL == "https://accounts.example.com/signin?x=1")
+    }
+
+    @Test func theDemoRefusesABrowserSignInOnTheWaitingPage() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.pick)
+        await setup.chooseProvider(.microsoft)
+        guard case .browser(let page) = setup.page else {
+            Issue.record("Microsoft's tile waits for the browser: \(setup.page)")
+            return
+        }
+        #expect(page.title == "Sign in with Microsoft in your browser")
+        #expect(setup.failure != nil, "the demo adds no real account")
+        #expect(!setup.isWorking)
+    }
+
+    @Test func cancelingTheBrowserWaitGoesBack() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.pick)
+        await setup.chooseProvider(.microsoft)
+        setup.cancelBrowser()
+        guard case .pick = setup.page else {
+            Issue.record("canceling goes back to the list: \(setup.page)")
+            return
+        }
+        #expect(setup.failure == nil)
+    }
+
+    @Test func aClosedSheetEndsTheBrowserWait() async throws {
+        let (setup, mail) = try opened()
+        defer { mail.close() }
+        await setup.start(.pick)
+        let waiting = Task { await setup.chooseProvider(.microsoft) }
+        while !setup.isWorking { await Task.yield() }
+        setup.close()
+        await waiting.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(setup.page == .address)
+        #expect(setup.failure == nil, "a failure goes unsaid on a sheet that is gone")
+    }
+
+    // MARK: The own Google project
+
+    @Test func theSetupResumesWhereItStopped() async throws {
+        let (first, mail) = try opened()
+        defer { mail.close() }
+        await first.start(.ownProject(address: "dana@gmail.com"))
+        guard case .own(let intro) = first.page else {
+            Issue.record("the setup opens on its intro: \(first.page)")
+            return
+        }
+        #expect(intro.step == .intro && !first.ownResumed)
+        await first.ownGo(.apis)
+        first.close()
+        let second = AccountSetup(mail: mail)
+        defer { second.close() }
+        await second.start(.ownProject(address: "dana@gmail.com"))
+        guard case .own(let page) = second.page else {
+            Issue.record("the setup resumes: \(second.page)")
+            return
+        }
+        #expect(page.step == .apis && page.number == 2)
+        #expect(second.ownResumed, "a resumed setup offers Start Over")
+        await second.ownStartOver()
+        guard case .own(let again) = second.page else { return }
+        #expect(again.step == .intro && !second.ownResumed)
+    }
+
+    @Test func aPastedSecretThatIsNotAKeyIsRefusedInRustsWords() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.ownProject(address: "dana@gmail.com"))
+        await setup.ownGo(.file)
+        setup.ownId = "123"
+        setup.ownSecret = "GOCSPX-x"
+        await setup.ownPasted()
+        #expect(setup.ownProblem?.contains("googleusercontent") == true)
+        #expect(!setup.ownReady)
+        setup.ownId = "123-abc.apps.googleusercontent.com"
+        await setup.ownPasted()
+        #expect(setup.ownReady)
+        #expect(setup.ownProblem == nil)
+        // A pair edited away from a valid one takes back the key it gave.
+        setup.ownSecret = ""
+        await setup.ownPasted()
+        #expect(!setup.ownReady)
+    }
+
+    @Test func aKeyFileIsReadByRust() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.ownProject(address: "dana@gmail.com"))
+        await setup.ownGo(.file)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("client_secret.json")
+        try Data("{}".utf8).write(to: file)
+        await setup.ownChoose(file: file)
+        #expect(setup.ownProblem != nil && !setup.ownReady)
+        try Data(
+            #"{"installed":{"client_id":"123-abc.apps.googleusercontent.com","client_secret":"GOCSPX-x"}}"#
+                .utf8
+        ).write(to: file)
+        await setup.ownChoose(file: file)
+        #expect(setup.ownReady && setup.ownFileName == "client_secret.json")
+    }
+
+    @Test func aConsentOpeningOffersTheCalendarAndGoesToGoogleOnContinue() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let account = try await mail.accounts()[0].id
+        await setup.start(.consent(account: account))
+        guard case .consent(let id, let warns) = setup.page else {
+            Issue.record("the consent page opens: \(setup.page)")
+            return
+        }
+        #expect(id == account)
+        #expect(!warns, "the demo uses no built-in client")
+        await setup.continueConsent(account: account)
+        guard case .browser = setup.page else {
+            Issue.record("Continue waits for the browser: \(setup.page)")
+            return
+        }
+        #expect(setup.failure != nil, "the demo connects no calendar")
+    }
 }

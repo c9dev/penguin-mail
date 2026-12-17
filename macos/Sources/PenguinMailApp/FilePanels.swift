@@ -1,5 +1,6 @@
 import AppKit
 import PenguinMailModel
+import UniformTypeIdentifiers
 
 /// The system file panels, as a sheet on the front window when there is one.
 @MainActor
@@ -23,6 +24,18 @@ enum FilePanels {
         panel.title = tr("Attach Files…")
         let answer = await run(panel)
         return answer == .OK ? panel.urls : []
+    }
+
+    /// The key file Google gave for the person's own project, from where
+    /// downloads go. Nil when they cancel.
+    static func keyFile() async -> URL? {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.canChooseDirectories = false
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        panel.title = tr("Key File")
+        let answer = await run(panel)
+        return answer == .OK ? panel.url : nil
     }
 
     private static func run(_ panel: NSSavePanel) async -> NSApplication.ModalResponse {
