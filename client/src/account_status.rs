@@ -33,9 +33,7 @@ pub fn status(account: &Account) -> Option<Status> {
             StatusKind::Warning,
             gettext("Sign in again to keep syncing"),
         ),
-        AccountState::NeedsCertificate => {
-            (StatusKind::Warning, crate::certificate::waiting_line())
-        }
+        AccountState::NeedsCertificate => (StatusKind::Warning, crate::certificate::waiting_line()),
         AccountState::Offline => (StatusKind::Offline, gettext("Offline")),
         AccountState::BackingOff => (
             StatusKind::Offline,
@@ -204,7 +202,11 @@ mod tests {
 
     #[test]
     fn an_account_waiting_for_the_keyring_names_the_keyring() {
-        let waiting = account(1, "dana@reyes-home.example", AccountState::WaitingForKeyring);
+        let waiting = account(
+            1,
+            "dana@reyes-home.example",
+            AccountState::WaitingForKeyring,
+        );
         assert_eq!(
             status(&waiting),
             Some(Status {
@@ -223,12 +225,18 @@ mod tests {
     fn each_state_has_the_kind_its_icon_needs() {
         let kind = |state| status(&account(1, "a@b.example", state)).map(|s| s.kind);
         assert_eq!(kind(AccountState::NeedsReauth), Some(StatusKind::Warning));
-        assert_eq!(kind(AccountState::NeedsCertificate), Some(StatusKind::Warning));
+        assert_eq!(
+            kind(AccountState::NeedsCertificate),
+            Some(StatusKind::Warning)
+        );
         assert_eq!(kind(AccountState::Stopped), Some(StatusKind::Warning));
         assert_eq!(kind(AccountState::Offline), Some(StatusKind::Offline));
         assert_eq!(kind(AccountState::BackingOff), Some(StatusKind::Offline));
         assert_eq!(kind(AccountState::DownloadLimit), Some(StatusKind::Offline));
-        assert_eq!(kind(AccountState::Bootstrapping), Some(StatusKind::Downloading));
+        assert_eq!(
+            kind(AccountState::Bootstrapping),
+            Some(StatusKind::Downloading)
+        );
     }
 
     #[test]

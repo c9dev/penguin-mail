@@ -364,7 +364,11 @@ impl Core {
             started_tx,
             started,
             in_flight: Arc::new(AtomicUsize::new(0)),
-            network: Cell::new(true),
+            network: Cell::new(
+                !demo
+                    || demo_network_start(std::env::var("MAILRS_DEMO_NETWORK").ok().as_deref())
+                        .unwrap_or(true),
+            ),
             window_open: Cell::new(false),
             _sync_lock: sync_lock,
             demo_folder,
@@ -1056,9 +1060,12 @@ impl Core {
 
     /// Tells sync whether the computer has a network, so the accounts wait
     /// while it is gone and check for mail as soon as it returns. The
-    /// demo's accounts read a sample mailbox and ignore the network.
+    /// demo's accounts read a sample mailbox and ignore the network, unless
+    /// `MAILRS_DEMO_NETWORK` says to follow it.
     pub fn set_network(&self, available: bool) {
-        if self.demo {
+        if self.demo
+            && demo_network_start(std::env::var("MAILRS_DEMO_NETWORK").ok().as_deref()).is_none()
+        {
             return;
         }
         self.network.set(available);
@@ -2514,6 +2521,14 @@ pub fn logo_dir(demo_folder: Option<&std::path::Path>) -> PathBuf {
     }
 }
 
+/// Whether a demo follows the network, and whether it starts with one.
+/// `MAILRS_DEMO_NETWORK=off` starts the demo offline, `on` online, and
+/// either makes it follow `Core::set_network` as a real core does, to see
+/// an offline start. Without it the demo ignores the network.
+fn demo_network_start(variable: Option<&str>) -> Option<bool> {
+    variable.map(|value| value != "off")
+}
+
 /// What connecting an account at startup needs: the store, the settings,
 /// the build's clients and the secrets, or the demo's sample servers.
 struct Reach {
@@ -2714,10 +2729,17 @@ fn found<T>(find: impl FnOnce() -> Option<T>) -> Option<T> {
 pub(crate) mod tests {
     use std::sync::{Arc, Mutex, PoisonError};
 
-    use super::Core;
+    use super::{Core, demo_network_start};
     use mailrs_domain::{GmailSignIn, Provider};
     use mailrs_store::accounts;
     use mailrs_sync::sign_in::ClientSource;
+
+    #[test]
+    fn a_demo_told_to_start_offline_follows_the_network() {
+        assert_eq!(demo_network_start(None), None, "the demo ignores it");
+        assert_eq!(demo_network_start(Some("off")), Some(false));
+        assert_eq!(demo_network_start(Some("on")), Some(true));
+    }
     use mailrs_sync::sign_in::own_client::OwnClient;
 
     /// Each `Core::open(true)` makes a demo folder of its own

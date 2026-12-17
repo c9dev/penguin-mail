@@ -23,6 +23,9 @@ final class AppCore {
     /// The composer windows that are open.
     let composers = Composers()
     private var quitting = false
+    /// Follows the Mac's network for a real core. The demo ignores the
+    /// network, so it has none.
+    @ObservationIgnored private(set) var networkWatch: NetworkWatch?
 
     /// A draft that has a composer window coming, with whether it came
     /// back from Undo Send or a failed send, unsaved.
@@ -58,12 +61,15 @@ final class AppCore {
         let mail = try PenguinMail.openOnOwnThread(demo: demo, listener: relay)
         let core = AppCore(mail: mail)
         relay.model = core.main
+        if !demo { core.networkWatch = NetworkWatch(mail: mail) }
         return core
     }
 
     /// Lets the core go. A message inside its Undo delay is sent first, or
     /// kept in the Outbox, as `ffi`'s owner does when it stops.
     func close() {
+        networkWatch?.stop()
+        networkWatch = nil
         main.stop()
         sending.stop()
         mail.close()

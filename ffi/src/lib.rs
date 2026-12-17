@@ -79,6 +79,14 @@ impl PenguinMail {
         self.post(move |owned| owned.core.set_window_open(shown));
     }
 
+    /// Says whether the computer has a network, as the system's network
+    /// watch last said. With none, every account waits and says it is
+    /// offline; when it returns, each account checks for mail at once
+    /// rather than at the end of its backoff.
+    pub fn network_changed(&self, available: bool) {
+        self.post(move |owned| owned.core.set_network(available));
+    }
+
     /// Says the accounts, or how the sidebar shows them, changed: an
     /// account added or removed, renamed, recolored or moved, or the
     /// sidebar's rows hidden or reordered. The engine has no event for

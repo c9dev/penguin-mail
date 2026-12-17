@@ -51,7 +51,9 @@ fn a_keychain_that_never_answers_or_says_no_is_said_so() {
         let accounts = running.wait(30, mail.accounts()).expect("the accounts");
         let line = |id| {
             let row = accounts.iter().find(|row| row.id == id).unwrap();
-            row.status.clone().expect("a line for an account in trouble")
+            row.status
+                .clone()
+                .expect("a line for an account in trouble")
         };
         assert_eq!(line(stuck).kind, StatusKindData::Keyring);
         assert_eq!(line(stuck).line, "The keyring is not responding; retrying");
