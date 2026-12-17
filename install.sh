@@ -40,7 +40,8 @@ From a downloaded copy, use a flag:
   sh install.sh --flatpak
 
 Methods (PENGUIN_MAIL_METHOD value, or flag):
-  package    --package    the apt or dnf package, where one fits this system
+  package    --package    the apt or dnf package, where this system's GTK and
+                          libadwaita are new enough
   flatpak    --flatpak    the Flatpak from Penguin Mail's repository
   appimage   --appimage   the AppImage, in ~/.local/bin
   --help                  show this text
@@ -68,7 +69,7 @@ as_root() {
     fi
 }
 
-# Sets os, cpu, deb_arch, distro, version_id and pretty.
+# Sets os, cpu, deb_arch, version_id and pretty.
 detect() {
     os=$(uname -s)
     case "$(uname -m)" in
@@ -76,41 +77,81 @@ detect() {
     aarch64 | arm64) cpu=aarch64 deb_arch=arm64 ;;
     *) die "Unsupported CPU $(uname -m). Downloads: $RELEASES/latest" ;;
     esac
-    distro='' version_id='' pretty=Linux
+    version_id='' pretty=Linux
     # shellcheck disable=SC1091
     if [ -r /etc/os-release ]; then
-        distro=$(. /etc/os-release && printf '%s' "${ID:-}")
         version_id=$(. /etc/os-release && printf '%s' "${VERSION_ID:-}")
         pretty=$(. /etc/os-release && printf '%s' "${NAME:-Linux}")
     fi
 }
 
-# Prints apt, deb13 or dnf when a package fits this system, else nothing.
-# shortcut: Ubuntu and Fedora derivatives (Mint, Pop!_OS, Rocky) get no
-# package, because their VERSION_ID is not the base release's. They use the
-# Flatpak or AppImage. Upgrade when the base version can be read.
+apt_candidate() { apt-cache policy "$1" 2>/dev/null | sed -n 's/^ *Candidate: //p'; }
+
+# True when every apt package named in the arguments has a candidate version
+# at least as new as the floor after it: apt_fits <package> <floor>...
+apt_fits() {
+    while [ $# -gt 0 ]; do
+        _cand=$(apt_candidate "$1")
+        case "$_cand" in '' | '(none)') return 1 ;; esac
+        dpkg --compare-versions "$_cand" ge "$2" || return 1
+        shift 2
+    done
+}
+
+# The same for dnf, with the newest version the repositories hold. A floor of
+# 0 only asks that the package exists.
+dnf_fits() {
+    while [ $# -gt 0 ]; do
+        _cand=$(dnf -q repoquery --latest-limit=1 --queryformat '%{version}\n' "$1" 2>/dev/null | head -n 1)
+        [ -n "$_cand" ] && version_ge "$_cand" "$2" || return 1
+        shift 2
+    done
+}
+
+# Sets kind to apt, deb13 or dnf when this system's own packages meet the
+# library floors of a Penguin Mail package, else to nothing. It asks the
+# package manager, not the distribution's name, so Mint, Pop!_OS and Rocky
+# get what their base release gets. The floors are the Depends and Requires
+# that scripts/package.sh, package-debian.sh and package-rpm.sh write; the
+# weekly install-script workflow fails if they drift from a real release.
 package_kind() {
-    case "$distro" in
-    ubuntu) version_ge "$version_id" 26.04 && echo apt ;;
-    debian)
-        if [ "$version_id" = 13 ]; then
-            echo deb13
-        elif [ -n "$version_id" ] && version_ge "$version_id" 14; then
-            echo apt
-        fi ;;
-    fedora) version_ge "$version_id" 43 && echo dnf ;;
-    esac
+    kind=''
+    if command -v apt-get >/dev/null 2>&1 && command -v dpkg >/dev/null 2>&1; then
+        # A fresh system has no package lists. Refresh them when root is
+        # within reach; otherwise leave the choice to the Flatpak or AppImage.
+        case $(apt_candidate libgtk-4-1) in
+        '' | '(none)')
+            if [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null 2>&1 || [ "$method" = package ]; then
+                as_root apt-get -qq update >/dev/null 2>&1 || true
+            fi ;;
+        esac
+        if apt_fits libgtk-4-1 4.19.3 libadwaita-1-0 '1.8~alpha' libwebkitgtk-6.0-4 2.39.90 libc6 2.39; then
+            kind=apt
+        elif apt_fits libgtk-4-1 4.13.8 libadwaita-1-0 '1.7~alpha' libwebkitgtk-6.0-4 2.39.90 libc6 2.39; then
+            kind=deb13
+        fi
+    elif command -v dnf >/dev/null 2>&1; then
+        if dnf_fits gtk4 4.20 libadwaita 1.8 webkitgtk6.0 0; then kind=dnf; fi
+    fi
     return 0
+}
+
+# Stops with the one message for a release that has no build for this CPU.
+no_build() { die "The latest release has no file for this system ($cpu) yet. See $RELEASES/latest"; }
+
+fetch_sums() {
+    curl -fsSL --retry 3 -o "$1/SHA256SUMS" "$RELEASES/latest/download/SHA256SUMS" ||
+        die "Could not download SHA256SUMS from $RELEASES/latest"
 }
 
 # Downloads the release file whose name matches the awk regex $1 into the
 # directory $2, checks it against the release's SHA256SUMS, and prints its name.
 fetch_release_file() {
-    curl -fsSL --retry 3 -o "$2/SHA256SUMS" "$RELEASES/latest/download/SHA256SUMS" ||
-        die "Could not download SHA256SUMS from $RELEASES/latest"
+    [ -s "$2/SHA256SUMS" ] || fetch_sums "$2"
     _name=$(awk -v p="$1" '$2 ~ p { print $2 }' "$2/SHA256SUMS")
-    [ -n "$_name" ] && [ "$(printf '%s\n' "$_name" | wc -l)" -eq 1 ] ||
-        die "The latest release has no single file for this system. See $RELEASES/latest"
+    [ -n "$_name" ] || no_build
+    [ "$(printf '%s\n' "$_name" | wc -l)" -eq 1 ] ||
+        die "The latest release has more than one file for $cpu. See $RELEASES/latest"
     curl -fsSL --retry 3 -o "$2/$_name" "$RELEASES/latest/download/$_name" ||
         die "Could not download $_name"
     # The signature check needs gpgv, which not every system has.
@@ -126,6 +167,11 @@ fetch_release_file() {
 }
 
 install_apt() {
+    # Check what apt will read before changing anything: the repository must
+    # list this CPU.
+    _release=$(curl -fsSL --retry 3 "$SITE/dists/stable/Release") ||
+        die "Could not read the repository from $SITE"
+    printf '%s\n' "$_release" | grep -Eq "^Architectures:.*[[:space:]]$deb_arch([[:space:]]|\$)" || no_build
     curl -fsSL --retry 3 -o "$1/key.gpg" "$SITE/penguin-mail-archive-keyring.gpg" ||
         die "Could not download the repository key from $SITE"
     curl -fsSL --retry 3 -o "$1/penguin-mail.sources" "$SITE/penguin-mail.sources" ||
@@ -148,6 +194,8 @@ install_deb13() {
 }
 
 install_dnf() {
+    fetch_sums "$1"
+    grep -Eq "\\.$cpu\\.rpm\$" "$1/SHA256SUMS" || no_build
     curl -fsSL --retry 3 -o "$1/penguin-mail.repo" "$SITE/rpm/penguin-mail.repo" ||
         die "Could not download the repository file from $SITE"
     as_root install -Dm644 "$1/penguin-mail.repo" /etc/yum.repos.d/penguin-mail.repo
@@ -157,6 +205,7 @@ install_dnf() {
 }
 
 install_flatpak() {
+    [ "$cpu" = x86_64 ] || die "The Flatpak is built for x86_64 only. Use the appimage method."
     command -v flatpak >/dev/null 2>&1 || die "flatpak is not installed. Install it, or use the appimage method."
     step Flatpak "installing (the first install downloads the GNOME runtime)"
     flatpak install --user -y --or-update "$SITE/flatpak/penguin-mail.flatpakref" >/dev/null
@@ -222,14 +271,15 @@ Darwin)
 esac
 command -v curl >/dev/null 2>&1 || die "curl is not installed. Install it and run this again."
 
-kind=$(package_kind)
+kind=''
+if [ -z "$method" ] || [ "$method" = package ]; then package_kind; fi
 if [ -z "$method" ]; then
     if [ -n "$kind" ]; then method=package
-    elif command -v flatpak >/dev/null 2>&1; then method=flatpak
+    elif [ "$cpu" = x86_64 ] && command -v flatpak >/dev/null 2>&1; then method=flatpak
     else method=appimage; fi
 fi
 if [ "$method" = package ] && [ -z "$kind" ]; then
-    die "No Penguin Mail package fits $pretty $version_id. Use the flatpak or appimage method."
+    die "No Penguin Mail package fits $pretty $version_id: its GTK or libadwaita is too old, or it has no apt or dnf. Use the flatpak or appimage method."
 fi
 step System "$pretty $version_id, $cpu"
 step Method "$method"

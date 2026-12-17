@@ -306,8 +306,10 @@ On Linux, one line picks the right package for your system and installs it:
 curl -fsSL https://raw.githubusercontent.com/c9dev/penguin-mail/main/install.sh | sh
 ```
 
-It uses the apt or dnf repository on Ubuntu 26.04, Debian and Fedora 43, and
-the Flatpak or the AppImage on other systems. It asks for your password only
+It checks the libraries your system has. Where GTK and libadwaita are new
+enough, as on Ubuntu 26.04 and its derivatives, Debian and Fedora 43 or
+later, it uses the apt or dnf repository. Elsewhere it uses the Flatpak,
+or the AppImage if there is no Flatpak. It asks for your password only
 for system steps, and running it again updates Penguin Mail. To choose the
 method yourself, set `PENGUIN_MAIL_METHOD` to `package`, `flatpak` or
 `appimage` after the pipe: `... | PENGUIN_MAIL_METHOD=flatpak sh`. With a
