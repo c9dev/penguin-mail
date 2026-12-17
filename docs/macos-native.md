@@ -89,10 +89,34 @@ actions in its toolbar, search, a message window for each conversation, a
 composer with Undo Send, drafts, and `mailto:` links. `.eml` and `.ics`
 files are accepted by the app and get their windows later.
 
+Accounts and signing in are all here. A first start opens a welcome, and the
+sidebar's plus button and Penguin Mail > Add Account open the same sheet. It
+signs in with a password or an app password, with Server Settings typed by
+hand, with Exchange or a calendar alone, through the browser for Google,
+Microsoft and JMAP servers, and through a Google project of the person's
+own. A server certificate the system does not trust is shown for review
+before anything is kept. An account's menu in the sidebar holds Sign In
+Again, Review Certificate, Switch to JMAP, Add Shared Mailbox (Microsoft
+365) and Hide My Email. A secret the keychain refuses or lacks shows "Sign in
+again", never a hang, and a start with no network shows the stored mail and
+tries again when the network returns.
+
+## Signing in
+
+The browser opens for the Google project, Microsoft and JMAP sign-ins, and
+the sheet waits for it for five minutes. The keychain holds every secret
+under the same names as the legacy app, so either app finds what the other
+stored, though each asks once for an item it did not make.
+
+## Linux only
+
+GNOME Online Accounts and the snap keyring plug notice appear only in the
+Linux app. A Mac has neither.
+
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: accounts and signing in, Settings, the rest of
+in `docs/superpowers/plans`: Settings, the rest of
 the main window, the composer, calendar, contacts, encryption, the assistant,
 and files with the remaining app shell.
 
