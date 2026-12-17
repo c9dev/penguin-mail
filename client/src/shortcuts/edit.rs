@@ -192,23 +192,24 @@ impl Chord {
         )
     }
 
-    /// What a row shows: "Ctrl+Shift+N", "E", "#".
+    /// What a row shows: "Ctrl+Shift+N", "E", "#"; on a Mac the symbols in
+    /// the order its menus use, as in "\u{21e7}\u{2318}N".
     pub fn label(&self) -> String {
         let key = match super::names::char_of(&self.name) {
             Some(c) if !c.is_control() => c.to_uppercase().collect(),
             _ => self.name.clone(),
         };
+        if cfg!(target_os = "macos") {
+            return format!(
+                "{}{}{}{key}",
+                if self.alt { "\u{2325}" } else { "" },
+                if self.shift { "\u{21e7}" } else { "" },
+                if self.primary { "\u{2318}" } else { "" },
+            );
+        }
         format!(
             "{}{}{}{key}",
-            if self.primary {
-                if cfg!(target_os = "macos") {
-                    "\u{2318}"
-                } else {
-                    "Ctrl+"
-                }
-            } else {
-                ""
-            },
+            if self.primary { "Ctrl+" } else { "" },
             if self.shift { "Shift+" } else { "" },
             if self.alt { "Alt+" } else { "" },
         )
@@ -501,8 +502,31 @@ mod tests {
     }
 
     /// How the primary key reads on this platform.
-    fn primary() -> &'static str {
-        if cfg!(target_os = "macos") { "\u{2318}" } else { "Ctrl+" }
+    /// The label a chord with these modifiers reads as on this platform.
+    fn labelled(primary: bool, shift: bool, alt: bool, key: &str) -> String {
+        if cfg!(target_os = "macos") {
+            format!(
+                "{}{}{}{key}",
+                if alt { "\u{2325}" } else { "" },
+                if shift { "\u{21e7}" } else { "" },
+                if primary { "\u{2318}" } else { "" },
+            )
+        } else {
+            format!(
+                "{}{}{}{key}",
+                if primary { "Ctrl+" } else { "" },
+                if shift { "Shift+" } else { "" },
+                if alt { "Alt+" } else { "" },
+            )
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_mac_label_uses_the_menu_symbols_in_the_menus_order() {
+        assert_eq!(chord("<Primary><Shift>n").label(), "\u{21e7}\u{2318}N");
+        assert_eq!(chord("<Primary><Alt>f").label(), "\u{2325}\u{2318}F");
+        assert_eq!(chord("e").label(), "E");
     }
 
     fn chord(trigger: &str) -> Chord {
@@ -696,10 +720,10 @@ mod tests {
 
     #[test]
     fn a_key_reads_the_way_a_person_says_it() {
-        assert_eq!(chord("<Primary><Shift>n").label(), format!("{}Shift+N", primary()));
+        assert_eq!(chord("<Primary><Shift>n").label(), labelled(true, true, false, "N"));
         assert_eq!(chord("e").label(), "E");
         assert_eq!(chord("numbersign").label(), "#");
-        assert_eq!(chord("<Primary><Alt>f").label(), format!("{}Alt+F", primary()));
+        assert_eq!(chord("<Primary><Alt>f").label(), labelled(true, false, true, "F"));
         assert_eq!(chord("Delete").label(), "Delete");
     }
 
@@ -819,14 +843,14 @@ mod tests {
         let rows = rows(&map);
         let archive: Vec<&Row> = rows.iter().filter(|r| r.title == "Archive").collect();
         assert_eq!(archive.len(), 1);
-        assert_eq!(archive[0].labels, [format!("{}Alt+A", primary()), "Y".to_string()]);
+        assert_eq!(archive[0].labels, [labelled(true, false, true, "A"), "Y".to_string()]);
         assert!(archive[0].changed);
         let check: Vec<&Row> = rows
             .iter()
             .filter(|r| r.title == "Check for mail")
             .collect();
         assert_eq!(check.len(), 1);
-        assert_eq!(check[0].labels, [format!("{}Shift+N", primary()), "F5".to_string()]);
+        assert_eq!(check[0].labels, [labelled(true, true, false, "N"), "F5".to_string()]);
         assert!(!check[0].changed);
         // A plain key replaces the single key; a chord replaces the chord.
         let slots = &archive[0].slots;
@@ -860,7 +884,7 @@ mod tests {
         assert!(!rows.iter().any(|r| r.title == "Go to Inbox"));
         let gmail = super::rows(&Keymap::of(ShortcutPreset::Gmail, &[]));
         let unread = gmail.iter().find(|r| r.title == "Mark as unread").unwrap();
-        assert_eq!(unread.labels, ["Shift+U"]);
+        assert_eq!(unread.labels, [labelled(false, true, false, "U")]);
         assert!(
             !gmail.iter().any(|r| r.title == "Go to Inbox"),
             "sequences cannot move"
@@ -869,6 +893,6 @@ mod tests {
             .iter()
             .find(|r| r.title == "Mark read or unread")
             .unwrap();
-        assert_eq!(toggle.labels, [format!("{}Shift+U", primary()), "Not Set".to_string()]);
+        assert_eq!(toggle.labels, [labelled(true, true, false, "U"), "Not Set".to_string()]);
     }
 }

@@ -41,6 +41,9 @@ public struct SettingsWindow: View {
                 Tab(tr("Appearance"), systemImage: "paintbrush", value: SettingsModel.Pane.appearance) {
                     AppearancePane(model: model)
                 }
+                Tab(tr("Keyboard"), systemImage: "keyboard", value: SettingsModel.Pane.keyboard) {
+                    KeyboardSettings(model: model)
+                }
                 Tab(tr("Sync"), systemImage: "arrow.triangle.2.circlepath", value: SettingsModel.Pane.sync) {
                     SyncPane(model: model)
                 }

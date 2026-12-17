@@ -214,4 +214,85 @@ struct SettingsModelTests {
         #expect(row(model.writing, "undo-send") != nil)
         #expect(model.templatesWords?.add == "Add Template")
     }
+
+    /// The number Rust knows the first row titled like `word` by.
+    func number(of word: String, in model: SettingsModel) throws -> UInt32 {
+        let rows = try #require(model.keyboard).sections.flatMap(\.rows)
+        return UInt32(try #require(rows.firstIndex { $0.title.localizedCaseInsensitiveContains(word) }))
+    }
+
+    func press(_ code: UInt16, _ characters: String) -> KeyPressData {
+        KeyPressData(
+            keyCode: code, characters: characters, command: false, shift: false, option: false,
+            control: false)
+    }
+
+    @Test func recordingATakenKeyOffersASwap() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.keyboard)
+        let archive = try number(of: "Archive", in: model)
+        model.beginRecording(row: archive, title: "Archive", heading: "Press a Key for Archive")
+        let sheet = try #require(model.recording)
+        // `r` is Reply's key.
+        await model.press(press(15, "r"))
+        #expect(sheet.asking && sheet.canSwap)
+        #expect(sheet.body.contains("already runs"))
+        await model.swapKeys()
+        #expect(model.recording == nil)
+        #expect(model.keyboard?.canReset == true, "the swap is an override now")
+        await model.resetKeys()
+        #expect(model.keyboard?.canReset == false)
+    }
+
+    @Test func escapeEndsTheRecordingWithNoChange() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.keyboard)
+        model.beginRecording(row: try number(of: "Archive", in: model), title: "Archive", heading: "h")
+        await model.press(press(53, "\u{1b}"))
+        #expect(model.recording == nil)
+        #expect(model.keyboard?.canReset == false)
+    }
+
+    @Test func aFreeKeyIsSetAndTheRowCanBeRestored() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.keyboard)
+        let archive = try number(of: "Archive", in: model)
+        model.beginRecording(row: archive, title: "Archive", heading: "h")
+        await model.press(press(16, "y"))
+        #expect(model.recording == nil)
+        let rows = try #require(model.keyboard).sections.flatMap(\.rows)
+        #expect(rows[Int(archive)].changed)
+        #expect(rows[Int(archive)].labels.contains { $0.localizedCaseInsensitiveContains("y") })
+        await model.restoreKey(row: archive)
+        #expect(model.keyboard?.canReset == false)
+    }
+
+    @Test func theGmailPresetRedrawsTheRows() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.keyboard)
+        let before = try #require(model.keyboard).sections.flatMap(\.rows).map(\.labels)
+        await model.choose("shortcut-preset", 1, in: .keyboard)
+        let pane = try #require(model.keyboard)
+        #expect(pane.presetSelected == 1)
+        #expect(pane.sections.flatMap(\.rows).map(\.labels) != before)
+    }
+
+    /// Review Focus 3: the window closes before the core answers.
+    @Test func aClosedRecordingSheetDropsItsPlan() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        await model.load(.keyboard)
+        model.beginRecording(row: try number(of: "Archive", in: model), title: "Archive", heading: "h")
+        let sheet = try #require(model.recording)
+        let pressing = Task { await model.press(press(15, "r")) }
+        model.close()
+        await pressing.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(!sheet.asking, "Rust's question reached a window that is gone")
+        #expect(sheet.body == model.keyboard?.recordBody)
+    }
 }

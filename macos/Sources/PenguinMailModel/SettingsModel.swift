@@ -27,6 +27,9 @@ public final class SettingsModel {
     public private(set) var calendar: [PaneGroup] = []
     public private(set) var workingHours: WorkingHoursData?
     public private(set) var sync: [PaneGroup] = []
+    public private(set) var keyboard: KeyboardPane?
+    /// The key recording sheet, while one is open.
+    public var recording: KeyRecording?
     public private(set) var writing: [PaneGroup] = []
     public private(set) var templates: [TemplateRow] = []
     public private(set) var templatesWords: TemplatesWords?
@@ -89,6 +92,10 @@ public final class SettingsModel {
             if let list { templates = list }
             templatesWords = handle.templatesWords()
             if let accounts { hasAccounts = !accounts.isEmpty }
+        case .keyboard:
+            let pane = try? await handle.keyboard()
+            guard !closed, let pane else { return }
+            keyboard = pane
         case .sync:
             let rows = try? await handle.sync()
             guard !closed, let rows else { return }
@@ -212,6 +219,61 @@ public final class SettingsModel {
         handle?.deleteTemplateQuestion(name: template.name) ?? ""
     }
 
+    /// Opens the recording sheet for the action at `row` of the pane.
+    public func beginRecording(row: UInt32, title: String, heading: String) {
+        guard let keyboard else { return }
+        recording = KeyRecording(row: row, title: title, heading: heading, body: keyboard.recordBody)
+    }
+
+    /// A key pressed while the recording sheet shows. Rust decides what it
+    /// comes to: a key set or put back closes the sheet, Escape closes it
+    /// with no change, and a refusal or a taken key says why in the sheet.
+    public func press(_ press: KeyPressData) async {
+        guard let handle, let sheet = recording, !sheet.asking, !sheet.busy else { return }
+        sheet.busy = true
+        let plan = try? await handle.recordKey(row: sheet.row, press: press)
+        sheet.busy = false
+        guard !closed, let plan, recording === sheet else { return }
+        switch plan {
+        case .ignored:
+            break
+        case .cancel:
+            recording = nil
+        case .set:
+            recording = nil
+            await load(.keyboard)
+        case .refused(let body):
+            sheet.body = body
+        case .taken(let body, let canSwap):
+            sheet.body = body
+            sheet.asking = true
+            sheet.canSwap = canSwap
+        }
+    }
+
+    /// Swap, in the sheet that asked: the two actions trade keys.
+    public func swapKeys() async {
+        guard let handle, recording != nil else { return }
+        try? await handle.swapKeys()
+        guard !closed else { return }
+        recording = nil
+        await load(.keyboard)
+    }
+
+    /// Puts the action at `row` back on its default keys.
+    public func restoreKey(row: UInt32) async {
+        guard let handle else { return }
+        try? await handle.restoreKey(row: row)
+        await load(.keyboard)
+    }
+
+    /// Puts every key back.
+    public func resetKeys() async {
+        guard let handle else { return }
+        try? await handle.resetKeys()
+        await load(.keyboard)
+    }
+
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
@@ -236,5 +298,26 @@ public final class TemplateDraft: Identifiable {
         self.name = name
         self.subject = subject
         self.markdown = markdown
+    }
+}
+
+/// The recording sheet: the action, what the sheet says now, and whether it
+/// asks about a taken key.
+@MainActor @Observable
+public final class KeyRecording: Identifiable {
+    public let row: UInt32
+    public let title: String
+    public let heading: String
+    public var body: String
+    /// A taken key is being asked about: further presses wait for the answer.
+    public var asking = false
+    public var canSwap = false
+    var busy = false
+
+    init(row: UInt32, title: String, heading: String, body: String) {
+        self.row = row
+        self.title = title
+        self.heading = heading
+        self.body = body
     }
 }

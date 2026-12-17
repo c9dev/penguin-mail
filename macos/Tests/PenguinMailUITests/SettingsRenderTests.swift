@@ -72,4 +72,23 @@ struct SettingsRenderTests {
         await model.editTemplate(nil)
         try render(TemplateSheet(model: model, draft: try #require(model.editing)), named: "settings-template", size: CGSize(width: 460, height: 420))
     }
+
+    @Test func theKeyboardPaneAndItsSheetDraw() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.keyboard)
+        try render(KeyboardSettings(model: model), named: "settings-keyboard", size: CGSize(width: 600, height: 900))
+    }
+
+    @Test func aKeyPressReachesRustAsAppKitReportsIt() throws {
+        let event = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [.command, .shift], timestamp: 0,
+                windowNumber: 0, context: nil, characters: "N", charactersIgnoringModifiers: "n",
+                isARepeat: false, keyCode: 45))
+        let press = KeyPressData(event: event)
+        #expect(press.keyCode == 45)
+        #expect(press.characters == "n")
+        #expect(press.command && press.shift && !press.option && !press.control)
+    }
 }
