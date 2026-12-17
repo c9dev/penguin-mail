@@ -32,7 +32,13 @@ final class AppCore {
     private(set) var hiding: HideMyEmail?
     /// The Add Shared Mailbox sheet, while one is open.
     private(set) var sharing: SharedMailbox?
+    /// The Settings window's side of the core, while the window is open.
+    private(set) var settings: SettingsModel?
     private var quitting = false
+    /// A sheet whose open is waiting on the core holds its place here, so a
+    /// second click while it waits opens nothing.
+    @ObservationIgnored private var opening: Set<String> = []
+    @ObservationIgnored private var settingsWanted = false
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
     @ObservationIgnored private(set) var networkWatch: NetworkWatch?
@@ -65,6 +71,9 @@ final class AppCore {
         main.hideMyEmail = { [unowned self] account in hideMyEmail(preselect: account) }
         main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
+        main.settingsChanged = { [unowned self] effects in
+            if effects.contains(.theme) { Task { await applyAppearance() } }
+        }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
     }
@@ -77,6 +86,7 @@ final class AppCore {
         let core = AppCore(mail: mail)
         relay.model = core.main
         if !demo { core.networkWatch = NetworkWatch(mail: mail) }
+        Task { await core.applyAppearance() }
         return core
     }
 
@@ -84,6 +94,10 @@ final class AppCore {
     /// kept in the Outbox, as `ffi`'s owner does when it stops.
     func close() {
         sheetClosed()
+        switchingClosed()
+        hidingClosed()
+        sharingClosed()
+        settingsClosed()
         networkWatch?.stop()
         networkWatch = nil
         main.stop()
@@ -153,9 +167,9 @@ final class AppCore {
 
     /// Opens Switch to JMAP for `account`, when a look found its session.
     func switchToJmap(account: Int64) async {
-        guard switching == nil,
-            let sheet = await SwitchToJmap.open(mail: mail, account: account)
-        else { return }
+        guard switching == nil, opening.insert("switch").inserted else { return }
+        defer { opening.remove("switch") }
+        guard let sheet = await SwitchToJmap.open(mail: mail, account: account) else { return }
         sheet.openURL = { NSWorkspace.shared.open($0) }
         sheet.finished = { [unowned self] line, _ in
             // Show Rules arrives with the rules page; the line says how many
@@ -188,12 +202,43 @@ final class AppCore {
 
     /// Opens Add Shared Mailbox for the Microsoft account `owner`.
     func addSharedMailbox(owner: Int64) async {
-        guard sharing == nil, let sheet = await SharedMailbox.open(mail: mail, owner: owner)
-        else { return }
+        guard sharing == nil, opening.insert("shared").inserted else { return }
+        defer { opening.remove("shared") }
+        guard let sheet = await SharedMailbox.open(mail: mail, owner: owner) else { return }
         sheet.openURL = { NSWorkspace.shared.open($0) }
         sheet.added = { [unowned self] in sharingClosed() }
         sharing = sheet
         await sheet.load()
+    }
+
+    /// The Settings window appeared: opens its side of the core. A window
+    /// that closes before the core answers leaves nothing open.
+    func settingsAppeared() async {
+        guard settings == nil, opening.insert("settings").inserted else { return }
+        defer { opening.remove("settings") }
+        settingsWanted = true
+        let model = await SettingsModel.open(mail: mail)
+        // The window went while the core was answering: nothing keeps it.
+        guard settingsWanted else { return model?.close() ?? () }
+        settings = model
+    }
+
+    /// The Settings window went away.
+    func settingsClosed() {
+        settingsWanted = false
+        settings?.close()
+        settings = nil
+    }
+
+    /// Dresses the app in the style Settings chose: the system's, light or
+    /// dark. Rust decides which; this only hands it to AppKit.
+    func applyAppearance() async {
+        guard let data = try? await mail.appearance() else { return }
+        switch data.scheme {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
     }
 
     /// The Add Shared Mailbox sheet went away.

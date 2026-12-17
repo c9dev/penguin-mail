@@ -77,7 +77,12 @@ struct PenguinMailApp: App {
         .defaultSize(width: 820, height: 760)
         .restorationBehavior(.disabled)
 
-        // Settings arrive in Phase C.
-        Settings { EmptyView() }
+        Settings {
+            if case .running(let core) = start {
+                SettingsWindow(model: core.settings)
+                    .task { await core.settingsAppeared() }
+                    .onDisappear { core.settingsClosed() }
+            }
+        }
     }
 }

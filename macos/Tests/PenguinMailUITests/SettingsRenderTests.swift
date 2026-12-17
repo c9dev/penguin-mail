@@ -1,0 +1,50 @@
+import AppKit
+import PenguinMailFFI
+import PenguinMailModel
+import PenguinMailTestSupport
+import SwiftUI
+import Testing
+
+@testable import PenguinMailUI
+
+/// Draws the Settings panes off screen, to look at. With
+/// `PENGUIN_RENDER_DIR` set the pictures land there; without it the panes
+/// are still drawn, which shows they build their views.
+@Suite(.serialized, .takesTurns) @MainActor
+struct SettingsRenderTests {
+    func render<V: View>(_ view: V, named name: String, size: CGSize = CGSize(width: 600, height: 700))
+        throws
+    {
+        let host = NSHostingView(
+            rootView: view.frame(width: size.width, height: size.height)
+                .background(Color(nsColor: .windowBackgroundColor)))
+        let window = NSWindow(
+            contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered,
+            defer: false)
+        window.appearance = NSAppearance(named: .aqua)
+        window.contentView = host
+        host.frame = CGRect(origin: .zero, size: size)
+        host.layoutSubtreeIfNeeded()
+        host.displayIfNeeded()
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        guard let folder = ProcessInfo.processInfo.environment["PENGUIN_RENDER_DIR"] else { return }
+        let png = try #require(bitmap.representation(using: .png, properties: [:]))
+        try png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
+    }
+
+    func opened() async throws -> (SettingsModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = try #require(await SettingsModel.open(mail: mail))
+        return (model, mail)
+    }
+
+    @Test func theReadingAndAppearancePanesDraw() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.reading)
+        await model.load(.appearance)
+        try render(ReadingPane(model: model), named: "settings-reading")
+        try render(AppearancePane(model: model), named: "settings-appearance")
+    }
+}

@@ -157,6 +157,10 @@ public final class MainModel {
         switch event {
         case .accountsChanged, .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
+        case .settingsChanged(let effects):
+            settingsChanged(effects)
+        case .storageChanged:
+            storageChanged()
         case .writeFailed(let message):
             // The action did not happen, so there is nothing to take back.
             undoToken = nil
@@ -165,6 +169,13 @@ public final class MainModel {
             break
         }
     }
+
+    /// A settings change brought in these effects, as the core carried
+    /// them out. The host sets it, to restyle the app on a new theme.
+    public var settingsChanged: ([EffectKind]) -> Void = { _ in }
+
+    /// The server space of an account changed. The host sets it.
+    public var storageChanged: () -> Void = {}
 
     /// The button on an account's banner: the way to sign in again, or the
     /// certificate to review.
@@ -189,13 +200,16 @@ public final class MainModel {
     /// Opens the way an account signs in again. The host sets it.
     public var signInAgain: (Int64) -> Void = { _ in }
 
+    @ObservationIgnored private var reviewingCertificate = false
+
     /// Review Certificate on an account that waits on one. With none noted
     /// the account connects again, and its banner comes back if the server
     /// still shows a certificate.
     public func reviewCertificate(account: Int64) async {
-        guard certificate == nil,
-            let review = try? await mail.certificateReview(account: account)
-        else { return }
+        guard certificate == nil, !reviewingCertificate else { return }
+        reviewingCertificate = true
+        defer { reviewingCertificate = false }
+        guard let review = try? await mail.certificateReview(account: account) else { return }
         certificate = CertificateQuestion(review: review) { [weak self] accept in
             self?.certificate = nil
             guard accept else { return }

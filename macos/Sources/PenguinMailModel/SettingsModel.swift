@@ -1,0 +1,98 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+
+/// The Settings window: one handle to the core and what each pane shows.
+/// Rust builds every row, with its words, its state and whether it is on,
+/// and this holds them; a change goes to Rust and the pane is read again
+/// from its answer. Closing the window closes the handle, and an answer that
+/// comes after that goes nowhere.
+@MainActor @Observable
+public final class SettingsModel {
+    /// The window's panes, in the toolbar's order.
+    public enum Pane: String, CaseIterable, Identifiable, Sendable {
+        case accounts, reading, writing, notifications, calendar, appearance, keyboard, sync, rules
+        public var id: String { rawValue }
+    }
+
+    public var selected = Pane.reading
+    /// The account the Accounts pane shows open, when a window asks for one.
+    public var selectedAccount: Int64?
+
+    public private(set) var reading: [PaneGroup] = []
+    public private(set) var appearance: [PaneGroup] = []
+    public private(set) var neverTranslate: [NeverRowData] = []
+    public private(set) var imageSenders: ImageSenders?
+
+    @ObservationIgnored private var handle: SettingsHandle?
+    @ObservationIgnored private(set) var closed = false
+
+    private init(handle: SettingsHandle) {
+        self.handle = handle
+    }
+
+    /// Opens the window's side of the core, or nothing when the core is
+    /// closed.
+    public static func open(mail: PenguinMail) async -> SettingsModel? {
+        guard let handle = try? await mail.openSettings() else { return nil }
+        return SettingsModel(handle: handle)
+    }
+
+    /// Reads `pane` again from the core.
+    public func load(_ pane: Pane) async {
+        guard let handle else { return }
+        switch pane {
+        case .reading:
+            let rows = try? await handle.reading()
+            let senders = try? await handle.imageSenders()
+            guard !closed else { return }
+            if let rows { reading = rows }
+            if let senders { imageSenders = senders }
+        case .appearance:
+            let rows = try? await handle.appearanceRows()
+            let never = try? await handle.neverTranslate()
+            guard !closed else { return }
+            if let rows { appearance = rows }
+            if let never { neverTranslate = never }
+        default:
+            break
+        }
+    }
+
+    /// Changes a switch of `pane`, then reads the pane again: a switch can
+    /// turn other rows on or off.
+    public func set(_ key: String, on: Bool, in pane: Pane) async {
+        guard let handle else { return }
+        _ = try? await handle.setSwitch(key: key, on: on)
+        await load(pane)
+    }
+
+    /// Changes a choice of `pane`, then reads the pane again.
+    public func choose(_ key: String, _ index: UInt32, in pane: Pane) async {
+        guard let handle else { return }
+        _ = try? await handle.setChoice(key: key, index: index)
+        await load(pane)
+    }
+
+    /// Offers or stops offering a translation of the language `code`.
+    public func setNeverTranslate(_ code: String, _ never: Bool) async {
+        guard let handle else { return }
+        try? await handle.setNeverTranslate(code: code, never: never)
+        await load(.appearance)
+    }
+
+    /// Stops loading images from `sender`.
+    public func forgetImageSender(_ sender: String) async {
+        guard let handle else { return }
+        let list = try? await handle.forgetImageSender(sender: sender)
+        guard !closed, let list else { return }
+        imageSenders = list
+    }
+
+    /// Closes the window's side: the answers still on their way are dropped.
+    public func close() {
+        closed = true
+        handle?.close()
+        handle = nil
+    }
+}

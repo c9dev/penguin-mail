@@ -1,0 +1,39 @@
+import PenguinMailFFI
+import PenguinMailModel
+import SwiftUI
+
+/// The Settings window: a toolbar of panes, as Mail has. The later panes
+/// join the list as they arrive. Rust builds every row; the window opens
+/// its side of the core as it appears and closes it as it goes, so an
+/// answer that comes late reaches nothing.
+public struct SettingsWindow: View {
+    let model: SettingsModel?
+
+    public init(model: SettingsModel?) {
+        self.model = model
+    }
+
+    public var body: some View {
+        if let model {
+            Pane(model: model)
+        } else {
+            ProgressView().frame(width: 520, height: 300)
+        }
+    }
+
+    private struct Pane: View {
+        @Bindable var model: SettingsModel
+
+        var body: some View {
+            TabView(selection: $model.selected) {
+                Tab(tr("Reading"), systemImage: "envelope.open", value: SettingsModel.Pane.reading) {
+                    ReadingPane(model: model)
+                }
+                Tab(tr("Appearance"), systemImage: "paintbrush", value: SettingsModel.Pane.appearance) {
+                    AppearancePane(model: model)
+                }
+            }
+            .frame(width: 600, height: 560)
+        }
+    }
+}
