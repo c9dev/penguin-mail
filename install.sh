@@ -121,8 +121,10 @@ package_kind() {
         # within reach; otherwise leave the choice to the Flatpak or AppImage.
         case $(apt_candidate libgtk-4-1) in
         '' | '(none)')
-            if [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null 2>&1 || [ "$method" = package ]; then
+            if [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null 2>&1; then
                 as_root apt-get -qq update >/dev/null 2>&1 || true
+            elif [ "$method" = package ]; then
+                as_root true # stops with the message that root is needed
             fi ;;
         esac
         if apt_fits libgtk-4-1 4.19.3 libadwaita-1-0 '1.8~alpha' libwebkitgtk-6.0-4 2.39.90 libc6 2.39; then
