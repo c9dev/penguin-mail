@@ -27,6 +27,9 @@ struct Sidebar: View {
                                 if account.state == .needsReauth {
                                     Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
                                 }
+                                if account.canSwitchToJmap {
+                                    Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
+                                }
                                 if let banner = model.banners.first(where: {
                                     $0.account == account.id && $0.fix == .reviewCertificate
                                 }) {

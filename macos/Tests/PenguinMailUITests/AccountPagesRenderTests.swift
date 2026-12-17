@@ -117,4 +117,22 @@ struct AccountPagesRenderTests {
         let question = CertificateQuestion(review: review) { _ in }
         try render(CertificateSheet(question: question), named: "certificate", size: CGSize(width: 460, height: 380))
     }
+
+    @Test func theSwitchSheetDraws() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var account: AccountRow?
+        for _ in 0..<1000 where account == nil {
+            account = try await mail.accounts().first { $0.canSwitchToJmap }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let found = try #require(account)
+        let opened = await SwitchToJmap.open(mail: mail, account: found.id)
+        let sheet = try #require(opened)
+        defer { sheet.close() }
+        await sheet.load()
+        sheet.secret = "fmu1-token"
+        await sheet.switchNow()
+        try render(SwitchToJmapSheet(sheet: sheet) {}, named: "switch", size: CGSize(width: 480, height: 640))
+    }
 }

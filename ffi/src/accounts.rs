@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use futures::future::LocalBoxFuture;
 use mailrs_client::account_status;
@@ -36,6 +37,8 @@ pub struct AccountRow {
     /// Why the account is not syncing as it should, in the reader's
     /// words, or nothing while it is.
     pub status: Option<AccountStatus>,
+    /// A look found a JMAP session this IMAP account could switch to.
+    pub can_switch_to_jmap: bool,
 }
 
 /// What sort of symbol suits an account's status line.
@@ -508,6 +511,12 @@ impl PenguinMail {
                     let read = read(&owned.core, &settings)
                         .await
                         .map_err(FfiError::failed)?;
+                    // Each IMAP account is looked at once a run for a JMAP
+                    // session; finding one says the accounts changed, so
+                    // its row offers Switch to JMAP.
+                    let imap: Vec<_> = read.mail.iter().map(|(a, _)| a.clone()).collect();
+                    look_for_switches(&owned, imap);
+                    let switchable = owned.core.switchable();
                     Ok(read
                         .mail
                         .iter()
@@ -523,6 +532,7 @@ impl PenguinMail {
                             color: color(account, &settings),
                             state: account.state.into(),
                             status: account_status::status(account).map(Into::into),
+                            can_switch_to_jmap: switchable.contains(&account.id),
                         })
                         .collect())
                 })
@@ -608,4 +618,15 @@ async fn mailboxes(core: &Rc<Core>, settings: &Settings) -> Result<Vec<MailboxRo
             kind,
         })
         .collect())
+}
+
+/// Looks for a JMAP session for each of `accounts` not looked at yet, on
+/// the owner's tasks, and says `AccountsChanged` when one turned up.
+pub(crate) fn look_for_switches(owned: &Rc<crate::owner::Owned>, accounts: Vec<Account>) {
+    let (core, listener) = (Rc::clone(&owned.core), Arc::clone(&owned.listener));
+    owned.tasks.spawner().spawn(Box::pin(async move {
+        if core.look_for_jmap(accounts).await {
+            listener.changed(crate::events::EngineEvent::AccountsChanged);
+        }
+    }));
 }

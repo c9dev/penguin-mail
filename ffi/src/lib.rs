@@ -19,6 +19,7 @@ mod events;
 mod listing;
 mod owner;
 mod setup;
+mod switch;
 mod thread;
 mod words;
 
@@ -48,6 +49,9 @@ pub use setup::{
     ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
     TileData, TileKind, browser_wait_seconds, time_left,
 };
+#[cfg(feature = "fake")]
+pub use switch::SwitchHold;
+pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{

@@ -26,6 +26,8 @@ final class AppCore {
     /// The Add Account sheet, while one is open. The sidebar's button, the
     /// menu and the welcome open this one sheet.
     private(set) var setup: AccountSetup?
+    /// The Switch to JMAP sheet, while one is open.
+    private(set) var switching: SwitchToJmap?
     private var quitting = false
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
@@ -55,6 +57,7 @@ final class AppCore {
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
         main.addAccount = { [unowned self] in addAccount() }
+        main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
@@ -140,6 +143,28 @@ final class AppCore {
             break
         }
         setup?.signedInAgain = { [unowned self] line in main.say(line) }
+    }
+
+    /// Opens Switch to JMAP for `account`, when a look found its session.
+    func switchToJmap(account: Int64) async {
+        guard switching == nil,
+            let sheet = await SwitchToJmap.open(mail: mail, account: account)
+        else { return }
+        sheet.openURL = { NSWorkspace.shared.open($0) }
+        sheet.finished = { [unowned self] line, _ in
+            // Show Rules arrives with the rules page; the line says how many
+            // rules the switch turned off.
+            switchingClosed()
+            main.say(line)
+        }
+        switching = sheet
+        await sheet.load()
+    }
+
+    /// The Switch to JMAP sheet went away.
+    func switchingClosed() {
+        switching?.close()
+        switching = nil
     }
 
     /// The sheet went away: closes its model and lets the next press open

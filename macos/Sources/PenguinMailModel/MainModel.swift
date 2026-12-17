@@ -175,6 +175,9 @@ public final class MainModel {
         }
     }
 
+    /// Opens Switch to JMAP for an account. The host sets it.
+    public var switchToJmap: (Int64) -> Void = { _ in }
+
     /// Opens the way an account signs in again. The host sets it.
     public var signInAgain: (Int64) -> Void = { _ in }
 

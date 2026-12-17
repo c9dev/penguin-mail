@@ -43,6 +43,15 @@ struct MainWindow: View {
                 AddAccountSheet(setup: setup, chooseKeyFile: { await FilePanels.keyFile() })
             }
         }
+        // Switch to JMAP, from an account's menu in the sidebar.
+        .sheet(
+            isPresented: Binding(
+                get: { core.switching != nil }, set: { if !$0 { core.switchingClosed() } })
+        ) {
+            if let sheet = core.switching {
+                SwitchToJmapSheet(sheet: sheet) { core.switchingClosed() }
+            }
+        }
         // An account's certificate review shows over the window.
         .sheet(
             item: Binding(
