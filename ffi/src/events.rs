@@ -40,6 +40,11 @@ pub enum EngineEvent {
     NewMail { count: u32 },
     /// A change could not be written, in words for the person.
     WriteFailed { message: String },
+    /// The toast an action's Undo token names counts something else now,
+    /// because quick actions of one kind joined it or one changed fewer
+    /// than it asked to. `line` is None when it changed nothing and the
+    /// toast goes.
+    ToastChanged { token: u64, line: Option<String> },
     /// A server answered, so the unread counts may be out of date.
     CountsStale,
     /// An account's sync started.

@@ -98,6 +98,21 @@ struct MainModelTests {
         #expect(model.toast == "Could not archive")
     }
 
+    @Test func aRewordedToastFollowsItsOwnToken() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        try await until("the inbox rows") { model.rows.count >= 2 }
+        await model.perform(.archive, on: model.rows[0].key)
+        let token = try #require(model.undoToken)
+        model.engineChanged(.toastChanged(token: token, line: "Archived 2 conversations"))
+        #expect(model.toast == "Archived 2 conversations")
+        model.engineChanged(.toastChanged(token: token + 1000, line: "Not this one"))
+        #expect(model.toast == "Archived 2 conversations", "another action's toast is not ours")
+        model.engineChanged(.toastChanged(token: token, line: nil))
+        #expect(model.toast == nil && model.undoToken == nil, "an action that changed nothing takes its toast down")
+    }
+
     @Test func anAccountThatLeavesTakesItsRowsAndOpenThreadWithIt() async throws {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }

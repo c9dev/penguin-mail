@@ -761,3 +761,294 @@ fn a_selection_across_two_accounts_offers_no_tags_and_no_reply() {
         );
     }
 }
+
+fn answer(running: &mut Running, token: u64, yes: bool) -> Result<ActOutcome, FfiError> {
+    let mail = Arc::clone(&running.mail);
+    let answered = running.call(async move { mail.answer(token, yes).await });
+    running.wait(30, async move { answered.recv().await.unwrap() })
+}
+
+/// Whether the demo's list groups messages into conversations.
+fn threading(running: &mut Running) -> bool {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(
+            30,
+            mail.on_owner(move |core: Rc<Core>| -> LocalBoxFuture<'static, bool> {
+                Box::pin(async move {
+                    Settings::load(&Settings::path_for(core.demo_folder())).threading
+                })
+            }),
+        )
+        .unwrap()
+}
+
+fn trash_folder(account: i64) -> MailboxKey {
+    MailboxKey::Folder {
+        account: Some(account),
+        folder: FolderKind::Trash,
+    }
+}
+
+#[test]
+fn junk_in_the_demo_moves_to_junk_and_undoes() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = opened(&mut running, unified(StandardBox::Inbox));
+        let row = shown.rows[0].clone();
+        let junked = key(&row);
+        let (want, ..) = planned(
+            &mut running,
+            Button::Junk,
+            vec![row],
+            Mailbox::Unified(Standard::Inbox),
+        );
+        let outcome = act(
+            &mut running,
+            MailCommand::Junk,
+            vec![junked.clone()],
+            unified(StandardBox::Inbox),
+        );
+        assert_eq!(got(&outcome), want, "{mode:?}");
+        shown.until(&mut running, "the junked row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == junked)
+        });
+        undo(&mut running, outcome.undo.unwrap()).expect("the junk is undone");
+        shown.until(&mut running, "the row to come back", |s| {
+            s.rows.iter().any(|row| key(row) == junked)
+        });
+    }
+}
+
+#[test]
+fn mute_takes_the_thread_out_of_the_inbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = opened(&mut running, unified(StandardBox::Inbox));
+        let muted = key(&shown.rows[0]);
+        let outcome = act(
+            &mut running,
+            MailCommand::Mute,
+            vec![muted.clone()],
+            unified(StandardBox::Inbox),
+        );
+        assert!(
+            outcome.toast.is_some() && outcome.undo.is_some(),
+            "{mode:?}"
+        );
+        shown.until(&mut running, "the muted row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == muted)
+        });
+        undo(&mut running, outcome.undo.unwrap()).expect("the mute is undone");
+        shown.until(&mut running, "the row to come back", |s| {
+            s.rows.iter().any(|row| key(row) == muted)
+        });
+    }
+}
+
+#[test]
+fn a_flag_color_becomes_the_default() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = opened(&mut running, unified(StandardBox::Inbox));
+        let first = key(&shown.rows[0]);
+        let second = key(shown
+            .rows
+            .iter()
+            .find(|row| !row.flagged && key(row) != first)
+            .expect("a second, unflagged row"));
+        act(
+            &mut running,
+            MailCommand::FlagColor {
+                color: mailrs_ffi::FlagColorKind::Blue,
+            },
+            vec![first.clone()],
+            unified(StandardBox::Inbox),
+        );
+        shown.until(&mut running, "the first row to carry blue", |s| {
+            s.rows
+                .iter()
+                .any(|row| key(row) == first && row.flag == Some(mailrs_ffi::FlagColorKind::Blue))
+        });
+        act(
+            &mut running,
+            MailCommand::ToggleFlag,
+            vec![second.clone()],
+            unified(StandardBox::Inbox),
+        );
+        shown.until(&mut running, "the flag button to flag in blue", |s| {
+            s.rows
+                .iter()
+                .any(|row| key(row) == second && row.flag == Some(mailrs_ffi::FlagColorKind::Blue))
+        });
+    }
+}
+
+#[test]
+fn remind_me_sets_the_thread_aside_and_undo_brings_it_back() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let presets = mail.remind_presets();
+        assert!(presets.len() >= 3, "{mode:?}: {presets:?}");
+        let now = chrono::Local::now().timestamp_millis();
+        assert!(
+            presets
+                .iter()
+                .all(|preset| preset.at > now && !preset.title.is_empty()),
+            "{mode:?}: every preset is a later time with its words"
+        );
+        let mut shown = opened(&mut running, unified(StandardBox::Inbox));
+        let set_aside = key(&shown.rows[0]);
+        let outcome = act(
+            &mut running,
+            MailCommand::Remind { at: presets[0].at },
+            vec![set_aside.clone()],
+            unified(StandardBox::Inbox),
+        );
+        assert!(
+            outcome.toast.is_some() && outcome.undo.is_some(),
+            "{mode:?}"
+        );
+        shown.until(&mut running, "the reminded row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == set_aside)
+        });
+        undo(&mut running, outcome.undo.unwrap()).expect("the reminder is undone");
+        shown.until(&mut running, "the row to come back", |s| {
+            s.rows.iter().any(|row| key(row) == set_aside)
+        });
+    }
+}
+
+#[test]
+fn two_archives_share_one_toast() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = opened(&mut running, unified(StandardBox::Inbox));
+        let (first, second) = (key(&shown.rows[0]), key(&shown.rows[1]));
+        let one = act(
+            &mut running,
+            MailCommand::Archive,
+            vec![first.clone()],
+            unified(StandardBox::Inbox),
+        );
+        let two = act(
+            &mut running,
+            MailCommand::Archive,
+            vec![second.clone()],
+            unified(StandardBox::Inbox),
+        );
+        assert_eq!(one.undo, two.undo, "{mode:?}: one toast, one Undo");
+        let threaded = threading(&mut running);
+        let action = MailAction::Triage(TriageAction::Archive);
+        assert_eq!(
+            two.toast,
+            words::done(&action, 2, threaded),
+            "{mode:?}: the toast counts both"
+        );
+        shown.until(&mut running, "both rows to go", |s| {
+            !s.rows
+                .iter()
+                .any(|row| key(row) == first || key(row) == second)
+        });
+        undo(&mut running, two.undo.unwrap()).expect("both are undone");
+        shown.until(&mut running, "both rows to come back", |s| {
+            s.rows.iter().any(|row| key(row) == first)
+                && s.rows.iter().any(|row| key(row) == second)
+        });
+    }
+}
+
+#[test]
+fn delete_forever_asks_first() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut inbox = opened(&mut running, unified(StandardBox::Inbox));
+        let row = inbox.rows[0].clone();
+        let (account, trashed) = (row.account, key(&row));
+        act(
+            &mut running,
+            MailCommand::Trash,
+            vec![trashed.clone()],
+            unified(StandardBox::Inbox),
+        );
+        inbox.until(&mut running, "the trashed row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == trashed)
+        });
+        let mut bin = opened(&mut running, trash_folder(account));
+        bin.until(&mut running, "the trashed row in the Trash", |s| {
+            s.rows.iter().any(|row| key(row) == trashed)
+        });
+        let asked = act(
+            &mut running,
+            MailCommand::DeleteForever,
+            vec![trashed.clone()],
+            trash_folder(account),
+        );
+        let question = asked.question.expect("Delete Forever asks first");
+        assert!(
+            question.destructive && !question.heading.is_empty(),
+            "{mode:?}"
+        );
+        assert!(
+            asked.toast.is_none() && asked.undo.is_none(),
+            "{mode:?}: nothing ran yet"
+        );
+        let no = answer(&mut running, question.token, false).expect("a no is taken");
+        assert!(no.toast.is_none(), "{mode:?}: a no changes nothing");
+        assert!(
+            answer(&mut running, question.token, true).is_err(),
+            "{mode:?}: a question is answered once"
+        );
+        let asked = act(
+            &mut running,
+            MailCommand::DeleteForever,
+            vec![trashed.clone()],
+            trash_folder(account),
+        );
+        let question = asked.question.expect("it asks again");
+        let yes = answer(&mut running, question.token, true).expect("a yes erases");
+        assert_eq!(yes.toast.as_deref(), Some("Deleted forever"), "{mode:?}");
+        bin.until(&mut running, "the erased row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == trashed)
+        });
+    }
+}
+
+#[test]
+fn an_answer_after_close_is_dropped_and_the_question_never_runs() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut inbox = opened(&mut running, unified(StandardBox::Inbox));
+        let row = inbox.rows[0].clone();
+        let (account, trashed) = (row.account, key(&row));
+        act(
+            &mut running,
+            MailCommand::Trash,
+            vec![trashed.clone()],
+            unified(StandardBox::Inbox),
+        );
+        inbox.until(&mut running, "the trashed row to go", |s| {
+            !s.rows.iter().any(|row| key(row) == trashed)
+        });
+        let asked = act(
+            &mut running,
+            MailCommand::DeleteForever,
+            vec![trashed],
+            trash_folder(account),
+        );
+        let token = asked.question.expect("it asks").token;
+        running.mail.close();
+        assert!(
+            answer(&mut running, token, true).is_err(),
+            "{mode:?}: a closed core erases nothing"
+        );
+    }
+}

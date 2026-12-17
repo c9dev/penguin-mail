@@ -945,23 +945,8 @@ impl SettingsHandle {
 
     /// What Grant Access does for the account.
     pub async fn grant(&self, account: i64) -> Result<Option<GrantData>, FfiError> {
-        self.ask(move |owned, _| {
-            Box::pin(async move {
-                let found = account_of(&owned, account).await?;
-                let route = owned
-                    .core
-                    .read(mailrs_client::account_status::read_facts)
-                    .await
-                    .ok()
-                    .and_then(|facts| facts.google.get(&account).map(|s| s.route()));
-                Some(accounts::grant_of(
-                    &found,
-                    route,
-                    accounts::offers_for_grant(&owned, account),
-                ))
-            })
-        })
-        .await
+        self.ask(move |owned, _| Box::pin(async move { grant_for(&owned, account).await }))
+            .await
     }
 
     /// Closes the window: every answer still on its way is dropped.
@@ -982,6 +967,23 @@ impl Drop for SettingsHandle {
     fn drop(&mut self) {
         self.close();
     }
+}
+
+/// What Grant Access does for the account, for a window or a mail action
+/// that found the account lacking a permission.
+pub(crate) async fn grant_for(owned: &Owned, account: i64) -> Option<GrantData> {
+    let found = account_of(owned, account).await?;
+    let route = owned
+        .core
+        .read(mailrs_client::account_status::read_facts)
+        .await
+        .ok()
+        .and_then(|facts| facts.google.get(&account).map(|s| s.route()));
+    Some(accounts::grant_of(
+        &found,
+        route,
+        accounts::offers_for_grant(owned, account),
+    ))
 }
 
 async fn account_of(owned: &Owned, id: i64) -> Option<mailrs_domain::Account> {

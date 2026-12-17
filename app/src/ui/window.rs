@@ -121,6 +121,7 @@ pub struct MainWindow {
     /// Mail actions still on their way to the server: the rows they took
     /// out of the list and the toast that speaks for them.
     in_flight: in_flight::InFlight,
+    toast_on_screen: in_flight::ToastOnScreen,
     /// Every notice that is up: what the bell, its popover and the urgent
     /// cards over the list show.
     notices: RefCell<notices::Items>,
@@ -934,6 +935,7 @@ impl MainWindow {
                 core: Rc::clone(&app.core),
                 toasts,
                 in_flight: in_flight::InFlight::default(),
+                toast_on_screen: in_flight::ToastOnScreen::default(),
                 notices: RefCell::default(),
                 goa_banner_reads: Cell::new(0),
                 sequence: Cell::new(None),

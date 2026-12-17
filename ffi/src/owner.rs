@@ -147,6 +147,10 @@ pub(crate) struct Owned {
     pub(crate) pictures: Rc<Inline>,
     /// The actions Swift started and may undo, by token.
     pub(crate) undos: Undos,
+    /// The toast on screen and the actions it speaks for.
+    pub(crate) in_flight: mailrs_client::press::in_flight::InFlight,
+    /// The questions Swift has yet to answer, by token.
+    pub(crate) asked: crate::actions::Asked,
     /// The messages Swift writes, and the window that hears of its sends.
     pub(crate) composing: Rc<Composing>,
     /// Sending, with its Undo delay and its outbox loop.
@@ -200,6 +204,8 @@ impl Owned {
             rules_open: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),
+            in_flight: Default::default(),
+            asked: Default::default(),
             composing,
             sending,
             listener,

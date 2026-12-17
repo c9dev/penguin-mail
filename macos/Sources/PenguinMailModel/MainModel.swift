@@ -205,6 +205,13 @@ public final class MainModel {
             // The action did not happen, so there is nothing to take back.
             undoToken = nil
             toast = message
+        case .toastChanged(let token, let line):
+            // Quick actions of one kind share a toast, and an action that
+            // changed fewer rows than it counted rewords it. Only the toast
+            // now on screen is ours to change.
+            guard token == undoToken else { break }
+            toast = line
+            if line == nil { undoToken = nil }
         default:
             break
         }

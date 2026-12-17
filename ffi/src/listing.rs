@@ -84,6 +84,20 @@ impl From<FlagColor> for FlagColorKind {
     }
 }
 
+impl From<FlagColorKind> for FlagColor {
+    fn from(kind: FlagColorKind) -> FlagColor {
+        match kind {
+            FlagColorKind::Red => FlagColor::Red,
+            FlagColorKind::Orange => FlagColor::Orange,
+            FlagColorKind::Yellow => FlagColor::Yellow,
+            FlagColorKind::Green => FlagColor::Green,
+            FlagColorKind::Blue => FlagColor::Blue,
+            FlagColorKind::Purple => FlagColor::Purple,
+            FlagColorKind::Gray => FlagColor::Gray,
+        }
+    }
+}
+
 /// A row's face: which of the palette's hues its initials sit on, the
 /// initials, and the lower-cased address a photo or a logo is looked up by.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]

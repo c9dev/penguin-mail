@@ -18,13 +18,16 @@ use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_client::press::aftermath::{Aftermath, Cause, leaves, some_stayed};
+use mailrs_client::press::in_flight::{InFlight, Retitle, TOAST_SECONDS, press_undo};
 use mailrs_client::press::reach::Reach;
 use mailrs_client::press::triage::Cancel;
-use mailrs_client::press::undo::{Run, Undo};
+use mailrs_client::press::undo::Run;
 use mailrs_client::press::{
     self, Button, Press, PressEffects, Pressed, Question, Scope, Step, words,
 };
@@ -32,37 +35,95 @@ use mailrs_client::wanted::Answer;
 use mailrs_domain::mailbox::keyword;
 use mailrs_domain::{Target, ThreadSummary};
 use mailrs_sync::mailbox::Standard;
-use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome};
+use mailrs_sync::{History, MailAction, Mailbox, MovedFrom, Outcome, Permitted};
 
+use crate::GrantData;
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
 use crate::error::FfiError;
 use crate::events::{EngineEvent, EngineListener};
-use crate::listing::ThreadKey;
+use crate::listing::{FlagColorKind, ThreadKey};
 use crate::owner::Owned;
 
 /// A mail button, as Swift presses it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum MailCommand {
     Archive,
     /// Delete, which moves mail to the Trash.
     Trash,
+    /// Junk, or Not Junk in the Junk folder.
+    Junk,
     /// Flag in the colour last chosen, or take the flag off when every
     /// thread carries one.
     ToggleFlag,
+    /// Flag in `color`, which becomes the one the flag button uses next.
+    FlagColor {
+        color: FlagColorKind,
+    },
+    ClearFlag,
     MarkRead,
     MarkUnread,
+    /// Mute, or unmute when every thread is muted already.
+    Mute,
+    /// Archive now and bring back at `at`, in milliseconds since the epoch.
+    Remind {
+        at: i64,
+    },
+    CancelReminder,
+    DismissFollowUp,
+    /// Move to a mailbox of the list in the sidebar, as a drop onto it does.
+    MoveTo {
+        to: MailboxKey,
+    },
+    /// Delete in the Trash. Asks first: the answer carries the question.
+    DeleteForever,
 }
 
 impl MailCommand {
-    fn button(self) -> Button {
+    /// The press the command stands for, in `mailbox`; None for one that
+    /// does nothing there.
+    fn press(&self, mailbox: &Mailbox, read: &accounts::Read) -> Option<Press> {
+        let button = |button| Some(Press::Button(button));
         match self {
-            MailCommand::Archive => Button::Archive,
-            MailCommand::Trash => Button::Trash,
-            MailCommand::ToggleFlag => Button::ToggleStar,
-            MailCommand::MarkRead => Button::MarkRead,
-            MailCommand::MarkUnread => Button::MarkUnread,
+            MailCommand::Archive => button(Button::Archive),
+            MailCommand::Trash => button(Button::Trash),
+            MailCommand::Junk => button(Button::Junk),
+            MailCommand::ToggleFlag => button(Button::ToggleStar),
+            MailCommand::MarkRead => button(Button::MarkRead),
+            MailCommand::MarkUnread => button(Button::MarkUnread),
+            MailCommand::FlagColor { color } => Some(Press::Flag(Some((*color).into()))),
+            MailCommand::ClearFlag => Some(Press::Flag(None)),
+            MailCommand::Mute => Some(Press::Mute),
+            MailCommand::Remind { at } => Some(Press::Remind {
+                at: *at,
+                when: mailrs_client::format::future_date(*at, chrono::Local::now()),
+            }),
+            MailCommand::DismissFollowUp => Some(Press::DismissFollowUp),
+            MailCommand::MoveTo { to } => Some(Press::Drop(to.mailbox(&read.mail))),
+            // Delete Forever is Delete where the Trash erases, and does
+            // nothing anywhere else.
+            MailCommand::DeleteForever => (mailbox.folder() == Some(mailrs_domain::Folder::Trash))
+                .then_some(Press::Button(Button::Trash)),
+            // Built by hand, since Delete calls it off only in a Reminders list.
+            MailCommand::CancelReminder => None,
         }
+    }
+}
+
+/// Calling off a reminder: back in the Inbox, and no Undo.
+fn cancel_reminder(reach: Reach) -> press::Plan {
+    let action = MailAction::CancelReminder;
+    let move_on = leaves(&action, &reach.mailbox);
+    press::Plan {
+        from: reach.mailbox.moved_from(),
+        targets: reach.targets,
+        step: Step::Act {
+            action,
+            history: History::Skip,
+            move_on,
+            words: None,
+            said: Some(mailrs_domain::translate::gettext("Back in the Inbox")),
+        },
     }
 }
 
@@ -81,6 +142,33 @@ pub struct ActOutcome {
     /// chooses as the GTK window's does from the reader's direction and
     /// the setting. None when no row is left.
     pub next: Option<ThreadKey>,
+    /// A question to put to the person before the command goes on, which
+    /// `answer` takes.
+    pub question: Option<QuestionData>,
+    /// The account has not granted what the command needs: what Grant
+    /// Access does for it.
+    pub grant: Option<GrantData>,
+}
+
+/// A question before a step nothing brings back.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct QuestionData {
+    pub heading: String,
+    pub body: String,
+    /// The button that says yes.
+    pub verb: String,
+    /// The yes erases mail for good, so the button warns.
+    pub destructive: bool,
+    /// The token `answer` takes.
+    pub token: u64,
+}
+
+/// One time Remind Me offers, in words, and its moment.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PresetData {
+    pub title: String,
+    /// Milliseconds since the epoch.
+    pub at: i64,
 }
 
 /// Every command the window's menus, toolbar and menu bar can name. Swift
@@ -303,6 +391,28 @@ impl PenguinMail {
         )
         .await?
     }
+
+    /// Answers the question `token` names. A yes goes on with the command,
+    /// which is the answer's own outcome; a no drops it. Fails for a token
+    /// that names no question, or one answered already.
+    pub async fn answer(&self, token: u64, yes: bool) -> Result<ActOutcome, FfiError> {
+        let listener = Arc::clone(&self.listener);
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Result<ActOutcome, FfiError>> {
+                Box::pin(answer(owned, listener, token, yes))
+            },
+        )
+        .await?
+    }
+
+    /// The times Remind Me offers from now, in the words the GTK window's
+    /// menu uses.
+    pub fn remind_presets(&self) -> Vec<PresetData> {
+        mailrs_client::format::remind_presets(chrono::Local::now())
+            .into_iter()
+            .map(|(title, at)| PresetData { title, at })
+            .collect()
+    }
 }
 
 async fn act(
@@ -333,20 +443,43 @@ async fn act(
             mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()))
         },
     );
-    let plan = press::plan(Pressed {
-        press: Press::Button(command.button()),
-        reach,
-        scope: Scope::Shown,
-        flag_color: settings.flag_color,
-        threaded: settings.threading,
-        accounts: reached,
-        lands: false,
-    });
-    // Delete in the Trash erases, which asks first, and Swift has no
-    // question to ask with yet.
-    if let Step::Erase(_) = plan.step {
-        return Err(FfiError::Failed {
-            reason: "deleting mail forever is not served yet".into(),
+    let threaded = settings.threading;
+    let plan = match command.press(&mailbox, &read) {
+        Some(press) => {
+            let lands = match &press {
+                Press::Drop(to) => to.account().is_some_and(|id| {
+                    mailrs_client::offered::offers_for(
+                        owned.core.account(id).as_ref().map(|sync| sync.services()),
+                    )
+                    .lands_mail
+                }),
+                _ => false,
+            };
+            press::plan(Pressed {
+                press,
+                reach,
+                scope: Scope::Shown,
+                flag_color: settings.flag_color,
+                threaded,
+                accounts: reached,
+                lands,
+            })
+        }
+        None if command == MailCommand::CancelReminder => cancel_reminder(reach),
+        None => return Ok(ActOutcome::default()),
+    };
+    // Delete Forever asks first, and Swift answers with `answer`.
+    if let Step::Erase(question) = plan.step {
+        let token = owned.asked.keep(plan.targets);
+        return Ok(ActOutcome {
+            question: Some(QuestionData {
+                heading: question.heading,
+                body: question.body,
+                verb: question.verb,
+                destructive: true,
+                token,
+            }),
+            ..ActOutcome::default()
         });
     }
     let acting = Acting {
@@ -354,7 +487,7 @@ async fn act(
         listener,
         mailbox,
         threads: named,
-        threaded: settings.threading,
+        threaded,
         outcome: RefCell::default(),
     };
     press::carry_out(plan, &acting).await;
@@ -459,18 +592,28 @@ impl PressEffects for Acting {
             return;
         }
         let count = targets.len();
+        // A colour picked here becomes the one the flag button uses next.
+        if let MailAction::Flag(Some(color)) = action {
+            self.owned
+                .change_settings(mailrs_client::settings::Change::FlagColor(color));
+        }
         let kept = match history {
             History::Record => {
                 let mut outcome = self.outcome.borrow_mut();
-                outcome.toast = words.or_else(|| words::done(&action, count, self.threaded));
-                let (token, ending) = self.owned.undos.keep(Rc::new(Run::new(count)));
+                let (run, token, ending, shared) =
+                    self.owned
+                        .undos
+                        .announce(&self.owned.in_flight, &action, count, words.clone());
+                // Joined actions share a toast that counts all of them.
+                outcome.toast = words.or_else(|| words::done(&action, shared, self.threaded));
                 outcome.undo = Some(token);
-                Some((token, ending))
+                Some((token, ending, run))
             }
             History::Skip => None,
         };
         let (owned, listener) = (Rc::clone(&self.owned), Arc::clone(&self.listener));
         let mailbox = self.mailbox.clone();
+        let threaded = self.threaded;
         let left = leaves(&action, &mailbox);
         self.owned.tasks.spawner().spawn(Box::pin(async move {
             let outcome = owned.core.act(targets, action.clone(), history, from).await;
@@ -483,8 +626,21 @@ impl PressEffects for Acting {
                     }
                 }
             }
-            if let Some((token, ending)) = kept {
-                owned.undos.ended(token, &outcome);
+            if let Some((token, ending, run)) = kept {
+                let ran = owned.in_flight.ran(&run, &outcome);
+                // Fewer rows changed than the toast counted, or none.
+                match ran.retitle {
+                    Retitle::Keep => {}
+                    Retitle::Take => {
+                        listener.changed(EngineEvent::ToastChanged { token, line: None })
+                    }
+                    Retitle::Count { action, count } => {
+                        listener.changed(EngineEvent::ToastChanged {
+                            token,
+                            line: words::done(&action, count, threaded),
+                        })
+                    }
+                }
                 // Wakes an Undo waiting for the action to end.
                 drop(ending);
             }
@@ -512,31 +668,85 @@ async fn undo(
     listener: Arc<dyn EngineListener>,
     token: u64,
 ) -> Result<String, FfiError> {
-    let Some(Kept { run, ended }) = owned.undos.find(token) else {
+    let Some(kept) = owned.undos.find(token) else {
         return Err(FfiError::Failed {
             reason: format!("no action to undo under token {token}"),
         });
     };
-    // An Undo pressed while the action runs waits for it, as the GTK
-    // window's does. The channel closes when the action ends.
-    let _ = ended.recv().await;
-    let recorded = match run.undo() {
-        Undo::Now(recorded) => recorded,
-        Undo::Later | Undo::Nothing => {
-            owned.undos.forget(token);
-            return Err(FfiError::Failed {
-                reason: format!("the action under token {token} has nothing to undo"),
-            });
-        }
-    };
-    owned.undos.forget(token);
-    // An action the engine's undo stack no longer holds says so in the
-    // window's words.
-    let undone = owned.core.undo_this(recorded).await;
-    if let Some(undone) = &undone {
-        after_mail(&owned, &listener, Cause::Undid, &undone.outcome);
+    // An Undo pressed while an action runs waits for it, as the GTK
+    // window's does. Each channel closes when its action ends.
+    let ended: Vec<_> = kept.ended.borrow().clone();
+    for ended in ended {
+        let _ = ended.recv().await;
     }
-    Ok(words::undone(undone.as_ref()))
+    let runs = kept.runs.borrow().clone();
+    let pressed = press_undo(&runs);
+    owned.undos.forget(token);
+    if owned.undos.is_shown(token) {
+        owned.in_flight.take_down();
+    }
+    // Each action the toast speaks for, newest first: the first failure
+    // says how it went, or else the last one's words. One the engine's
+    // undo stack no longer holds says so in the window's words.
+    let mut said: Option<mailrs_sync::Undone> = None;
+    for recorded in pressed.now {
+        let Some(undone) = owned.core.undo_this(recorded).await else {
+            continue;
+        };
+        after_mail(&owned, &listener, Cause::Undid, &undone.outcome);
+        let failed_before = said
+            .as_ref()
+            .is_some_and(|s| s.outcome.first_error().is_some());
+        if !failed_before {
+            said = Some(undone);
+        }
+    }
+    Ok(words::undone(said.as_ref()))
+}
+
+/// Goes on with the Delete Forever the question `token` named, on a yes.
+async fn answer(
+    owned: Rc<Owned>,
+    listener: Arc<dyn EngineListener>,
+    token: u64,
+    yes: bool,
+) -> Result<ActOutcome, FfiError> {
+    let Some(targets) = owned.asked.take(token) else {
+        return Err(FfiError::Failed {
+            reason: format!("no question under token {token}"),
+        });
+    };
+    let Some(account_id) = targets.first().map(|target| target.account_id) else {
+        return Ok(ActOutcome::default());
+    };
+    if !yes {
+        return Ok(ActOutcome::default());
+    }
+    let actions = owned.core.actions();
+    let erasing = targets.clone();
+    let erased = owned
+        .core
+        .call(async move { actions.erase(&erasing).await })
+        .await;
+    match erased {
+        Ok(Permitted::Done(outcome)) => {
+            after_mail(&owned, &listener, Cause::Erased, &outcome);
+            let threaded = owned.settings.settings().threading;
+            let toast = match outcome.first_error() {
+                Some(error) => error.to_string(),
+                None => words::deleted_forever(outcome.done.len(), threaded),
+            };
+            Ok(ActOutcome {
+                toast: Some(toast),
+                ..ActOutcome::default()
+            })
+        }
+        Ok(Permitted::NeedsPermission) => Ok(ActOutcome {
+            grant: crate::settings::grant_for(&owned, account_id).await,
+            ..ActOutcome::default()
+        }),
+        Err(err) => Err(FfiError::failed(err)),
+    }
 }
 
 /// Brings every open list and conversation in line after `cause`, as the
@@ -565,19 +775,52 @@ pub(crate) fn after_mail(
     }
 }
 
-/// The actions Swift may still undo, by token, oldest first.
-#[derive(Default)]
-pub(crate) struct Undos {
-    next: Cell<u64>,
-    runs: RefCell<BTreeMap<u64, Kept>>,
+/// The next token, which no other action or question of this process
+/// has, so a toast of a core that is gone cannot undo a newer core's
+/// action.
+fn next_token() -> u64 {
+    static TOKENS: AtomicU64 = AtomicU64::new(0);
+    TOKENS.fetch_add(1, Ordering::Relaxed) + 1
 }
 
-/// One action Swift may undo.
-#[derive(Clone)]
+/// The erasures Swift has asked about and not heard an answer to.
+#[derive(Default)]
+pub(crate) struct Asked {
+    questions: RefCell<BTreeMap<u64, Vec<Target>>>,
+}
+
+impl Asked {
+    /// Keeps `targets` until the answer, under a new token.
+    fn keep(&self, targets: Vec<Target>) -> u64 {
+        let token = next_token();
+        let mut questions = self.questions.borrow_mut();
+        questions.insert(token, targets);
+        while questions.len() > KEPT {
+            questions.pop_first();
+        }
+        token
+    }
+
+    fn take(&self, token: u64) -> Option<Vec<Target>> {
+        self.questions.borrow_mut().remove(&token)
+    }
+}
+
+/// The actions Swift may still undo, by token, oldest first. One token
+/// names a toast, which speaks for every action that joined it.
+#[derive(Default)]
+pub(crate) struct Undos {
+    runs: RefCell<BTreeMap<u64, Rc<Kept>>>,
+    /// The token of the toast on screen, and when it last counted an
+    /// action.
+    shown: Cell<Option<(u64, Instant)>>,
+}
+
+/// The actions one toast speaks for.
 struct Kept {
-    run: Rc<Run>,
-    /// Closes when the action ends.
-    ended: async_channel::Receiver<()>,
+    runs: Rc<RefCell<Vec<Rc<Run>>>>,
+    /// One channel per action, which closes when the action ends.
+    ended: RefCell<Vec<async_channel::Receiver<()>>>,
 }
 
 /// How many actions Undo can reach. The engine's undo stack holds fewer,
@@ -585,40 +828,105 @@ struct Kept {
 const KEPT: usize = 100;
 
 impl Undos {
-    /// Keeps `run` under a new token, with the sender that the action
-    /// drops when it ends.
-    fn keep(&self, run: Rc<Run>) -> (u64, async_channel::Sender<()>) {
-        let token = self.next.get() + 1;
-        self.next.set(token);
+    /// Starts showing a recorded action for `count` rows, joining the toast
+    /// on screen when it is the same action worded by count and the toast
+    /// has not timed out. Answers the run, the toast's token, the sender
+    /// the action drops when it ends and how many rows the toast counts.
+    fn announce(
+        &self,
+        in_flight: &InFlight,
+        action: &MailAction,
+        count: usize,
+        message: Option<String>,
+    ) -> (Rc<Run>, u64, async_channel::Sender<()>, usize) {
+        if self.expired(Instant::now()) {
+            in_flight.take_down();
+        }
+        let (run, joined) = in_flight.announce(action, count, message);
+        let (runs, shared) = in_flight
+            .with_shown(|group| (Rc::clone(&group.runs), group.count()))
+            .expect("announcing puts a toast up");
         let (ending, ended) = async_channel::bounded(1);
-        let mut runs = self.runs.borrow_mut();
-        runs.insert(token, Kept { run, ended });
-        while runs.len() > KEPT {
-            runs.pop_first();
-        }
-        (token, ending)
-    }
-
-    fn find(&self, token: u64) -> Option<Kept> {
-        self.runs.borrow().get(&token).cloned()
-    }
-
-    /// The action under `token` ended with `outcome`. One that recorded
-    /// nothing has nothing to undo, and goes.
-    fn ended(&self, token: u64, outcome: &mailrs_sync::Outcome) {
-        let Some(Kept { run, .. }) = self.find(token) else {
-            return;
+        let joined_token = joined
+            .then(|| self.shown.get().map(|(token, _)| token))
+            .flatten()
+            .filter(|token| self.find(*token).is_some());
+        let token = match joined_token {
+            Some(token) => {
+                if let Some(kept) = self.find(token) {
+                    kept.ended.borrow_mut().push(ended);
+                }
+                token
+            }
+            None => {
+                let token = next_token();
+                let mut kept = self.runs.borrow_mut();
+                kept.insert(
+                    token,
+                    Rc::new(Kept {
+                        runs,
+                        ended: RefCell::new(vec![ended]),
+                    }),
+                );
+                while kept.len() > KEPT {
+                    kept.pop_first();
+                }
+                token
+            }
         };
-        run.changed(outcome.done.len());
-        // `ffi` never asks a running action for its Undo, so the run has
-        // no record to hand back here.
-        let _ = run.finish(outcome.recorded);
-        if outcome.recorded.is_none() {
-            self.forget(token);
-        }
+        self.shown.set(Some((token, Instant::now())));
+        (run, token, ending, shared)
+    }
+
+    /// Whether the toast on screen has run its time out, at `now`.
+    fn expired(&self, now: Instant) -> bool {
+        self.shown.get().is_some_and(|(_, at)| {
+            now.saturating_duration_since(at) > Duration::from_secs(u64::from(TOAST_SECONDS))
+        })
+    }
+
+    fn is_shown(&self, token: u64) -> bool {
+        self.shown.get().is_some_and(|(shown, _)| shown == token)
+    }
+
+    fn find(&self, token: u64) -> Option<Rc<Kept>> {
+        self.runs.borrow().get(&token).cloned()
     }
 
     fn forget(&self, token: u64) {
         self.runs.borrow_mut().remove(&token);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_sync::TriageAction;
+
+    use super::*;
+
+    fn archive() -> MailAction {
+        MailAction::Triage(TriageAction::Archive)
+    }
+
+    #[test]
+    fn a_toast_that_timed_out_is_not_joined() {
+        let (undos, flight) = (Undos::default(), InFlight::default());
+        let (_, first, ..) = undos.announce(&flight, &archive(), 1, None);
+        let (_, joined, ..) = undos.announce(&flight, &archive(), 1, None);
+        assert_eq!(first, joined, "inside its time the toast is joined");
+        let late = Instant::now() + Duration::from_secs(u64::from(TOAST_SECONDS) + 1);
+        assert!(undos.expired(late));
+        let aged = Instant::now()
+            .checked_sub(Duration::from_secs(u64::from(TOAST_SECONDS) + 1))
+            .expect("the clock has run for a few seconds");
+        undos.shown.set(Some((joined, aged)));
+        let (_, next, ..) = undos.announce(&flight, &archive(), 1, None);
+        assert_ne!(next, joined, "a toast out of time starts a new one");
+    }
+
+    #[test]
+    fn tokens_are_never_given_twice() {
+        let seen: std::collections::HashSet<u64> = (0..50).map(|_| next_token()).collect();
+        assert_eq!(seen.len(), 50);
     }
 }
