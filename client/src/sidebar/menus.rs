@@ -40,6 +40,8 @@ pub enum ItemId {
     RemoveVip,
     NewInside,
     DeleteLabel,
+    EditSmart,
+    DeleteSmart,
 }
 
 /// One item of a menu.
@@ -148,6 +150,20 @@ pub fn label(filing: Filing, holds_mail: bool, moves: Moves, label_colors: bool)
     delete.destructive = true;
     menu.push(vec![delete]);
     menu
+}
+
+/// A smart mailbox's menu: Edit, Move Up and Move Down, and Delete.
+pub fn smart() -> Menu {
+    let mut delete = item(ItemId::DeleteSmart, gettext("Delete…"), true);
+    delete.destructive = true;
+    vec![
+        vec![item(ItemId::EditSmart, gettext("Edit…"), true)],
+        vec![
+            item(ItemId::MoveUp, gettext("Move Up"), true),
+            item(ItemId::MoveDown, gettext("Move Down"), true),
+        ],
+        vec![delete],
+    ]
 }
 
 /// How many colors a label takes.
@@ -394,6 +410,15 @@ mod tests {
             titles(&menu),
             [vec!["Rename…", "New Folder Inside…"], vec!["Delete…"]]
         );
+    }
+
+    #[test]
+    fn a_smart_mailbox_menu_follows_the_gtk_order() {
+        assert_eq!(
+            titles(&smart()),
+            [vec!["Edit…"], vec!["Move Up", "Move Down"], vec!["Delete…"]]
+        );
+        assert!(find(&smart(), ItemId::DeleteSmart).destructive);
     }
 
     #[test]

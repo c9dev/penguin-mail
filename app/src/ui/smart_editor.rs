@@ -25,18 +25,8 @@ pub fn present(
     on_save: impl Fn(SmartMailbox) + 'static,
 ) {
     let editing = existing.is_some();
-    let mailbox = existing.unwrap_or_else(|| SmartMailbox {
-        trash_sent_without_asking: false,
-        unread_count: Default::default(),
-        id: format!("smart-{}", mailrs_gmail::random_token(6)),
-        name: String::new(),
-        account: None,
-        match_all: true,
-        conditions: vec![Condition {
-            field: Field::From,
-            value: String::new(),
-        }],
-    });
+    let mailbox = existing
+        .unwrap_or_else(|| mailrs_client::smart::new_mailbox(&mailrs_gmail::random_token(6)));
 
     let name = adw::EntryRow::builder().title(gettext("Name")).build();
     name.set_text(&mailbox.name);
@@ -307,10 +297,7 @@ pub fn present(
     }
     let adder = Rc::clone(&add_row);
     add.connect_clicked(move |_| {
-        adder(&Condition {
-            field: Field::Subject,
-            value: String::new(),
-        })
+        adder(&mailrs_client::smart::new_condition())
     });
 
     let page = adw::PreferencesPage::new();
@@ -374,12 +361,8 @@ pub fn present(
                 })
                 .collect(),
         };
-        if result.name.is_empty() {
-            toasts.add_toast(crate::ui::toast(&gettext("Give the mailbox a name")));
-            return;
-        }
-        if result.query().is_none() {
-            toasts.add_toast(crate::ui::toast(&gettext("Add a condition with a value")));
+        if let Err(why) = mailrs_client::smart::check(&result) {
+            toasts.add_toast(crate::ui::toast(&why));
             return;
         }
         closer.close();

@@ -64,6 +64,7 @@ pub mod servers;
 pub mod shortcuts;
 pub mod settings;
 pub mod sidebar;
+pub mod smart;
 pub mod smime;
 pub mod starting;
 pub mod storage;

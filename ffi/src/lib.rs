@@ -27,6 +27,7 @@ mod organize;
 mod owner;
 mod rules;
 mod settings;
+mod smart;
 mod setup;
 mod shared;
 mod switch;
@@ -46,6 +47,9 @@ pub use filing::LabelPickerHold;
 pub use organize::{DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData, OrganizeAnswer, OrganizeHandle, SubscriptionAnswer};
 #[cfg(feature = "fake")]
 pub use organize::{ManageFoldersHold, OrganizeHold};
+pub use smart::{SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle, SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData};
+#[cfg(feature = "fake")]
+pub use smart::SmartEditorHold;
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use actions::{
     ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,

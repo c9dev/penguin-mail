@@ -49,6 +49,8 @@ pub enum MenuItemKind {
     RemoveVip,
     NewInside,
     DeleteLabel,
+    EditSmart,
+    DeleteSmart,
 }
 
 /// One choice under an item: a color of the palette.
@@ -104,6 +106,8 @@ fn kind(id: ItemId) -> MenuItemKind {
         ItemId::RemoveVip => MenuItemKind::RemoveVip,
         ItemId::NewInside => MenuItemKind::NewInside,
         ItemId::DeleteLabel => MenuItemKind::DeleteLabel,
+        ItemId::EditSmart => MenuItemKind::EditSmart,
+        ItemId::DeleteSmart => MenuItemKind::DeleteSmart,
     }
 }
 
@@ -205,6 +209,9 @@ impl PenguinMail {
                     let settings = owned.settings.settings();
                     if let MailboxKey::Vip { .. } = key {
                         return Ok(flat(menus::vip()));
+                    }
+                    if let MailboxKey::Smart { .. } = key {
+                        return Ok(flat(menus::smart()));
                     }
                     let read = accounts::read(&owned.core, &settings)
                         .await

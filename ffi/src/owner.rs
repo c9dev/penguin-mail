@@ -145,6 +145,8 @@ pub(crate) struct Owned {
     /// The label pickers Swift has open, by their handle's key.
     pub(crate) pickers: RefCell<HashMap<u64, Rc<crate::filing::OpenPicker>>>,
     /// The label sheets Swift has open, by their handle's key.
+    /// The smart mailbox editors Swift has open, by their handle's key.
+    pub(crate) smarts: RefCell<HashMap<u64, Rc<crate::smart::OpenSmart>>>,
     pub(crate) organizing: RefCell<HashMap<u64, Rc<crate::organize::OpenOrganize>>>,
     /// The Manage Folders sheets Swift has open, by their handle's key.
     pub(crate) managing: RefCell<HashMap<u64, Rc<crate::organize::OpenFolders>>>,
@@ -208,6 +210,7 @@ impl Owned {
             settings_open: RefCell::default(),
             auto_replies: RefCell::default(),
             pickers: RefCell::default(),
+            smarts: RefCell::default(),
             organizing: RefCell::default(),
             managing: RefCell::default(),
             rules_open: RefCell::default(),
