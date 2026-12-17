@@ -122,13 +122,14 @@ enum RowMenu: Hashable {
     case flagColors
     case mute
     case remind
+    case moveTo
     case deleteForever
     case dismissFollowUp
     case divider
 
     static let entries: [RowMenu] = [
         .openInWindow, .action(.reply), .action(.replyAll), .action(.forward), .divider,
-        .action(.readState), .action(.flag), .flagColors, .mute, .remind, .divider,
+        .action(.readState), .action(.flag), .flagColors, .mute, .remind, .moveTo, .divider,
         .action(.archive), .action(.junk), .action(.trash), .deleteForever, .dismissFollowUp,
     ]
 
@@ -153,6 +154,7 @@ enum RowMenu: Hashable {
             }
         case .mute: return model.commands.title(.mute, or: tr("Mute"))
         case .remind: return model.commands.title(.remind, or: tr("Remind Me"))
+        case .moveTo: return model.commands.title(.moveTo, or: tr("Move to"))
         case .flagColors: return tr("Flag Color")
         case .deleteForever:
             return model.commands.isOn(.deleteForever) ? model.commands.title(.deleteForever, or: tr("Delete Forever")) : nil
@@ -171,6 +173,7 @@ enum RowMenu: Hashable {
         case .action(let action): await action.run(model, on: key)
         case .mute: await model.perform(.mute, on: key)
         case .remind: model.beginRemind(on: key)
+        case .moveTo: await model.beginFiling(on: key)
         case .deleteForever: await model.perform(.deleteForever, on: key)
         case .dismissFollowUp: await model.perform(.dismissFollowUp, on: key)
         case .flagColors, .divider: break
@@ -246,6 +249,7 @@ struct MainToolbar: ToolbarContent {
             .accessibilityLabel(tr("Flag Color"))
             button(.readState)
         }
+        ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
     }
 
     private func button(_ action: MainAction) -> some View {

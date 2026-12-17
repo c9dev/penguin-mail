@@ -214,7 +214,7 @@ struct MainModelTests {
         #expect(
             unreadUnflagged == [
                 tr("Open in New Window"), tr("Reply"), tr("Reply All"), tr("Forward"), nil,
-                tr("Mark as Read"), tr("Flag"), tr("Flag Color"), tr("Mute"), tr("Remind Me"), nil,
+                tr("Mark as Read"), tr("Flag"), tr("Flag Color"), tr("Mute"), tr("Remind Me"), tr("Move to"), nil,
                 tr("Archive"), tr("Junk"), tr("Move to Trash"), nil, nil,
             ])
         let readFlagged = RowMenu.entries.map { $0.title(flagged: true, unread: false, in: model) }

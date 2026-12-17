@@ -173,6 +173,12 @@ struct SidebarRowView: View {
         .accessibilityHint(row.count?.help ?? "")
         .help(row.count?.help ?? "")
         .modifier(RowMenuModifier(model: model, key: row.key))
+        .dropDestination(for: DraggedThreads.self) { dropped, _ in
+            guard row.selectable else { return false }
+            let keys = dropped.flatMap(\.threads)
+            Task { await model.drop(keys, on: row.key) }
+            return true
+        }
     }
 
     private var tint: Color {

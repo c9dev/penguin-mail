@@ -11,6 +11,7 @@ struct ThreadList: View {
             ForEach(model.rows, id: \.key) { row in
                 ThreadRowView(row: row, look: model.listLook, faces: model.faces, showsFace: model.showsAvatarColumn)
                     .tag(row.key)
+                    .draggable(DraggedThreads(model.dragged(row.key)))
                     .onAppear {
                         if row.key == model.rows.last?.key { model.loadMore() }
                     }

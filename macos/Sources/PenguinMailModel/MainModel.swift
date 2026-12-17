@@ -139,6 +139,72 @@ public final class MainModel {
         }
     }
 
+    /// The label or folder picker, while one is open.
+    public private(set) var filing: LabelPickerModel?
+    /// A ticket for each opening, so a picker that comes after the person
+    /// asked for another, or closed the window, is let go.
+    @ObservationIgnored private var filingTicket = 0
+
+    /// Opens the picker for `key`, or the selection.
+    public func beginFiling(on key: ThreadKey? = nil) async {
+        endFiling()
+        filingTicket += 1
+        let mine = filingTicket
+        guard let from = mailbox else { return }
+        let keys = targets(for: key)
+        guard let opened = await LabelPickerModel.open(mail: mail, keys: keys, from: from) else { return }
+        guard !closed, filingTicket == mine else {
+            opened.stop()
+            return
+        }
+        opened.report = { [weak self] outcome in
+            guard let self else { return }
+            if let text = outcome.toast { self.toast = text }
+            self.undoToken = outcome.undo
+            self.refreshCommands()
+            // Rust says where to land when the mail left the list.
+            if outcome.moveOn {
+                if let next = outcome.next { self.select(thread: next, byReader: false) } else { self.deselect() }
+            }
+        }
+        opened.finished = { [weak self] in self?.endFiling() }
+        filing = opened
+        await opened.load()
+    }
+
+    /// Closes the picker.
+    public func endFiling() {
+        filingTicket += 1
+        filing?.stop()
+        filing = nil
+    }
+
+    /// Drops `keys`, dragged onto the sidebar row `target`, into that
+    /// mailbox.
+    public func drop(_ keys: [ThreadKey], on target: MailboxKey) async {
+        guard !keys.isEmpty, let from = mailbox else { return }
+        do {
+            let outcome = try await mail.act(command: .moveTo(to: target), threads: keys, from: from)
+            guard !closed else { return }
+            if let text = outcome.toast { toast = text }
+            undoToken = outcome.undo
+            question = outcome.question
+            refreshCommands()
+            if outcome.moveOn, let selected = selection, keys.contains(selected) {
+                if let next = outcome.next { select(thread: next, byReader: false) } else { deselect() }
+            }
+        } catch {
+            guard !closed else { return }
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
+    /// The threads a drag of `key` carries: the selection when `key` is in
+    /// it, else `key` alone.
+    public func dragged(_ key: ThreadKey) -> [ThreadKey] {
+        targets(for: key)
+    }
+
     /// Opens Remind Me's sheet for `key`, or the selection.
     public func beginRemind(on key: ThreadKey? = nil) {
         reminding = RemindAsk(key: key)
@@ -220,6 +286,7 @@ public final class MainModel {
     /// Lets go of the core's handles. A window closing calls it.
     public func stop() {
         closed = true
+        endFiling()
         menus.close()
         listTask?.cancel()
         listTask = nil
