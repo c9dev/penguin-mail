@@ -221,32 +221,44 @@ impl PenguinMail {
                     return RemoveAnswer::Nothing;
                 };
                 let (outbox, id) = (owned.core.outbox(), found.id);
-                let held = owned
+                let counted = owned
                     .core
                     .call({
                         let outbox = outbox.clone();
                         async move { outbox.held_count(id).await }
                     })
                     .await
-                    .unwrap_or(0);
-                if held > 0 && !anyway {
-                    let left = owned
-                        .core
-                        .call(async move { outbox.call_back_account(id).await })
-                        .await
-                        .unwrap_or(held);
-                    if left > 0 {
-                        return RemoveAnswer::StillHeld {
-                            question: RemoveQuestion {
-                                title: fill(
-                                    &gettext("Remove {account}?"),
-                                    &[("account", &found.email)],
-                                ),
-                                body: mailrs_client::offered::still_held_line(left),
-                                confirm: gettext("Remove Anyway"),
-                            },
+                    .map_err(|err| err.to_string());
+                match removal_step(counted, anyway) {
+                    Step::Stay(reason) => {
+                        return RemoveAnswer::Failed {
+                            line: with_reason(
+                                &gettext("Could not check for messages the server holds to send later, so {account} stays: {reason}"),
+                                &reason,
+                                &[("account", &found.email)],
+                            ),
                         };
                     }
+                    Step::CallBack(held) => {
+                        let left = owned
+                            .core
+                            .call(async move { outbox.call_back_account(id).await })
+                            .await
+                            .unwrap_or(held);
+                        if left > 0 {
+                            return RemoveAnswer::StillHeld {
+                                question: RemoveQuestion {
+                                    title: fill(
+                                        &gettext("Remove {account}?"),
+                                        &[("account", &found.email)],
+                                    ),
+                                    body: mailrs_client::offered::still_held_line(left),
+                                    confirm: gettext("Remove Anyway"),
+                                },
+                            };
+                        }
+                    }
+                    Step::Remove => {}
                 }
                 let email = found.email.clone();
                 match owned.core.remove_account(found).await {
@@ -268,5 +280,48 @@ impl PenguinMail {
             })
         })
         .await
+    }
+}
+
+/// What a removal does next, given what the server holds to send later.
+#[derive(Debug, PartialEq, Eq)]
+enum Step {
+    /// Not knowing is not zero: removing the account then would leave the
+    /// server to send what it holds, so the account stays.
+    Stay(String),
+    CallBack(usize),
+    Remove,
+}
+
+fn removal_step(held: Result<usize, String>, anyway: bool) -> Step {
+    match held {
+        Err(reason) => Step::Stay(reason),
+        Ok(held) if held > 0 && !anyway => Step::CallBack(held),
+        Ok(_) => Step::Remove,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_count_that_failed_keeps_the_account() {
+        assert_eq!(
+            removal_step(Err("offline".into()), false),
+            Step::Stay("offline".into())
+        );
+        // Going ahead anyway does not make an unknown count zero.
+        assert_eq!(
+            removal_step(Err("offline".into()), true),
+            Step::Stay("offline".into())
+        );
+    }
+
+    #[test]
+    fn held_messages_are_called_back_unless_the_person_went_ahead() {
+        assert_eq!(removal_step(Ok(2), false), Step::CallBack(2));
+        assert_eq!(removal_step(Ok(2), true), Step::Remove);
+        assert_eq!(removal_step(Ok(0), false), Step::Remove);
     }
 }

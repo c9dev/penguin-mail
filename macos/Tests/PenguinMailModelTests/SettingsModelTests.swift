@@ -507,4 +507,41 @@ struct SettingsModelTests {
         await model.open(account: id)
         #expect(model.looks[id]?.colors.count == 9)
     }
+
+    /// Closing Settings in the 600 ms after the last key must not lose it.
+    @Test func aSignatureTypedJustBeforeClosingIsKept() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        model.typeSignature(id, "Typed at the last moment")
+        model.close()
+        try await Task.sleep(for: .milliseconds(800))
+        let again = try #require(await SettingsModel.open(mail: mail))
+        defer { again.close() }
+        await again.open(account: id)
+        #expect(again.accountPages[id]?.signature == "Typed at the last moment")
+    }
+
+    /// The engine says the accounts or their space changed: the pane reads again.
+    @Test func theAccountsPaneReadsAgainWhenTheAccountsChange() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let rows = try #require(model.accountsList?.rows)
+        let id = try #require(rows.first?.id)
+        await model.open(account: id)
+        #expect(model.looks[id]?.name == "")
+        try await mail.renameAccount(account: id, name: "Renamed")
+        await model.accountsChanged()
+        #expect(model.looks[id]?.name == "Renamed")
+        // An account that went takes its section with it.
+        let last = try #require(rows.last)
+        await model.open(account: last.id)
+        if case .removed = try await mail.removeAccount(account: last.id, anyway: true) {
+            await model.accountsChanged()
+            #expect(model.accountsList?.rows.contains { $0.id == last.id } == false)
+            #expect(model.selectedAccount == nil)
+        }
+    }
 }

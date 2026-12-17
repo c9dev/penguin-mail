@@ -86,7 +86,6 @@ private struct AccountSection: View {
     @Bindable var model: SettingsModel
     let row: AccountListRow
     @State private var signature = ""
-    @State private var saving: Task<Void, Never>?
 
     private var open: Binding<Bool> {
         Binding(
@@ -101,11 +100,7 @@ private struct AccountSection: View {
                     .onAppear { signature = page.signature }
                     .onChange(of: signature) { _, text in
                         guard text != page.signature else { return }
-                        saving?.cancel()
-                        saving = Task {
-                            try? await Task.sleep(for: .milliseconds(600))
-                            if !Task.isCancelled { await model.setSignature(row.id, text) }
-                        }
+                        model.typeSignature(row.id, text)
                     }
             }
         } label: {

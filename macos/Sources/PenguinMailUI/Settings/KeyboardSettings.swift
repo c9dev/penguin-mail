@@ -128,6 +128,7 @@ private struct RecordingSheet: View {
             Text(sheet.body).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button(tr("Cancel")) { model.recording = nil }
+                    .keyboardShortcut(.cancelAction)
                 Spacer()
                 if sheet.asking && sheet.canSwap {
                     Button(tr("Swap")) { Task { await model.swapKeys() } }
@@ -138,6 +139,6 @@ private struct RecordingSheet: View {
         }
         .padding(20)
         .frame(width: 400)
-        .background(KeyRecorder { press in Task { await model.press(press) } })
+        .background(KeyRecorder(listening: !sheet.asking) { press in Task { await model.press(press) } })
     }
 }

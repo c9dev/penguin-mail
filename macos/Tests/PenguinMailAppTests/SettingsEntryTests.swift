@@ -69,6 +69,18 @@ struct SettingsEntryTests {
         #expect(core.settings == nil, "the window was gone before the core answered")
     }
 
+    @Test func aSettingsWindowReopenedWhileTheFirstOpenAnswersStillGetsItsModel() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let first = Task { await core.settingsAppeared() }
+        await Task.yield()
+        core.settingsClosed()
+        let second = Task { await core.settingsAppeared() }
+        await first.value
+        await second.value
+        #expect(core.settings != nil, "the window that is on screen has no model")
+    }
+
     @Test func showRulesOpensSettingsOnTheRulesOfThatAccount() async throws {
         let core = try AppCore.open(demo: true)
         defer { core.close() }

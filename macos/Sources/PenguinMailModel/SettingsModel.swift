@@ -252,6 +252,21 @@ public final class SettingsModel {
         if let id { await loadAccount(id) }
     }
 
+    /// The accounts, their names or their space changed under the window:
+    /// the list and the open section are read again, and a section whose
+    /// account went closes.
+    public func accountsChanged() async {
+        await load(.accounts)
+        guard !closed, let id = selectedAccount else { return }
+        if accountsList?.rows.contains(where: { $0.id == id }) == true {
+            await loadAccount(id)
+        } else {
+            selectedAccount = nil
+            accountPages[id] = nil
+            looks[id] = nil
+        }
+    }
+
     /// Chooses the account for a task, or the general default when `task` is nil.
     public func setDefault(task: UInt32?, _ index: UInt32) async {
         guard let handle else { return }
@@ -269,6 +284,26 @@ public final class SettingsModel {
         guard let handle else { return }
         try? await handle.moveAccount(account: id, step: step)
         await load(.accounts)
+    }
+
+    private var pendingSignature: (account: Int64, text: String)?
+    private var signatureTask: Task<Void, Never>?
+
+    /// A signature as it is typed: saved 600 ms after the last key.
+    public func typeSignature(_ id: Int64, _ text: String) {
+        pendingSignature = (id, text)
+        signatureTask?.cancel()
+        signatureTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            if !Task.isCancelled { await self?.flushSignature() }
+        }
+    }
+
+    /// Saves the signature still waiting for its 600 ms.
+    public func flushSignature() async {
+        guard let waiting = pendingSignature else { return }
+        pendingSignature = nil
+        await setSignature(waiting.account, waiting.text)
     }
 
     public func setSignature(_ id: Int64, _ text: String) async {
@@ -483,10 +518,23 @@ public final class SettingsModel {
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
+        signatureTask?.cancel()
         rules?.close()
         rules = nil
-        handle?.close()
+        // A signature typed in the last 600 ms is still the person's: send it
+        // before the handle closes, since a change made before close stands.
+        let waiting = pendingSignature
+        pendingSignature = nil
+        let last = handle
         handle = nil
+        if let waiting, let last {
+            Task {
+                try? await last.setSignature(account: waiting.account, text: waiting.text)
+                last.close()
+            }
+        } else {
+            last?.close()
+        }
     }
 }
 

@@ -125,4 +125,16 @@ struct SettingsRenderTests {
         await reply.load()
         try render(AutoReplySheet(model: reply) {}, named: "settings-reply", size: CGSize(width: 480, height: 640))
     }
+
+    /// A sheet asking about a taken key must answer to Return and Escape.
+    @Test func theRecorderLetsPressesThroughWhileTheSheetAsks() throws {
+        let window = NSWindow(contentRect: .init(x: 0, y: 0, width: 200, height: 100), styleMask: [.titled], backing: .buffered, defer: true)
+        let other = NSWindow(contentRect: .init(x: 0, y: 0, width: 50, height: 50), styleMask: [.titled], backing: .buffered, defer: true)
+        let listener = KeyRecorder.Listener(press: { _ in })
+        window.contentView = listener
+        #expect(listener.takes(from: window))
+        #expect(!listener.takes(from: other), "a press in another window is not taken")
+        listener.listening = false
+        #expect(!listener.takes(from: window), "asking: the buttons get the press")
+    }
 }

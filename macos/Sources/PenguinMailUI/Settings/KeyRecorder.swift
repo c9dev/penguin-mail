@@ -21,20 +21,32 @@ extension KeyPressData {
 
 /// Listens for key presses while it is on screen, swallowing them so the
 /// sheet's own buttons do not act on them, and hands each to `press`.
+/// With `listening` off, as when the sheet asks about a taken key, every
+/// press goes on to the sheet's buttons so Return and Escape answer it.
 struct KeyRecorder: NSViewRepresentable {
+    var listening = true
     let press: (KeyPressData) -> Void
 
     func makeNSView(context: Context) -> Listener {
-        Listener(press: press)
+        let view = Listener(press: press)
+        view.listening = listening
+        return view
     }
 
     func updateNSView(_ view: Listener, context: Context) {
         view.press = press
+        view.listening = listening
     }
 
     final class Listener: NSView {
         var press: (KeyPressData) -> Void
+        var listening = true
         private var monitor: Any?
+
+        /// Whether a press in `window` is taken for the recording.
+        func takes(from window: NSWindow?) -> Bool {
+            listening && window != nil && window === self.window
+        }
 
         init(press: @escaping (KeyPressData) -> Void) {
             self.press = press
@@ -50,7 +62,7 @@ struct KeyRecorder: NSViewRepresentable {
             monitor = nil
             guard window != nil else { return }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                guard let self, event.window === self.window else { return event }
+                guard let self, self.takes(from: event.window) else { return event }
                 self.press(KeyPressData(event: event))
                 return nil
             }

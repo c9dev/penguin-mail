@@ -80,6 +80,9 @@ final class AppCore {
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
         main.showRules = { [unowned self] account in openSettings(.rules, account: account) }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
+        // The engine can speak after the app core went, so these hold it weakly.
+        main.accountsChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
+        main.storageChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }
         main.settingsChanged = { [unowned self] effects in
             if effects.contains(.theme) { Task { await applyAppearance() } }
         }
@@ -262,9 +265,11 @@ final class AppCore {
     /// The Settings window appeared: opens its side of the core. A window
     /// that closes before the core answers leaves nothing open.
     func settingsAppeared() async {
+        // The window is here again even when an open from before it closed is
+        // still answering: that answer is the one it shows.
+        settingsWanted = true
         guard settings == nil, opening.insert("settings").inserted else { return }
         defer { opening.remove("settings") }
-        settingsWanted = true
         let model = await SettingsModel.open(mail: mail)
         // The window went while the core was answering: nothing keeps it.
         guard settingsWanted else { return model?.close() ?? () }

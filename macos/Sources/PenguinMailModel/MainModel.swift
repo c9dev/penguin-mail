@@ -155,7 +155,10 @@ public final class MainModel {
     /// from this window or the engine's own, is said in Rust's words.
     public func engineChanged(_ event: EngineEvent) {
         switch event {
-        case .accountsChanged, .countsStale, .labelsChanged, .accountState:
+        case .accountsChanged:
+            accountsChanged()
+            Task { await refreshSidebar() }
+        case .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
         case .settingsChanged(let effects):
             settingsChanged(effects)
@@ -173,6 +176,10 @@ public final class MainModel {
     /// A settings change brought in these effects, as the core carried
     /// them out. The host sets it, to restyle the app on a new theme.
     public var settingsChanged: ([EffectKind]) -> Void = { _ in }
+
+    /// The accounts, or how they are named or colored, changed. The host sets
+    /// it, to bring an open Settings window up to date.
+    public var accountsChanged: () -> Void = {}
 
     /// The server space of an account changed. The host sets it.
     public var storageChanged: () -> Void = {}
