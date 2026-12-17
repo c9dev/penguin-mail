@@ -393,6 +393,12 @@ public final class MainModel {
         toastButton = button
     }
 
+    /// The sheet that names an account, while one is open.
+    public var naming: AccountNaming?
+
+    /// The question before an account goes, while one is open.
+    public var removing: AccountRemoval?
+
     /// Opens the Rules of an account. The host sets it.
     public var showRules: (Int64) -> Void = { _ in }
 

@@ -41,6 +41,7 @@ struct Sidebar: View {
                                 if account.hasAutoReply {
                                     Button(tr("Automatic Reply…")) { model.showAutoReply(account.id) }
                                 }
+                                AccountLookMenu(model: model, account: account.id)
                                 if account.canSwitchToJmap {
                                     Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
                                 }
@@ -150,6 +151,28 @@ private struct MailboxLabel: View {
         case .label: "folder"
         // The sidebar lists no search; the key names what the list shows.
         case .search: "magnifyingglass"
+        }
+    }
+}
+
+/// Name This Account…, Color and Remove Account… in an account's menu.
+struct AccountLookMenu: View {
+    let model: MainModel
+    let account: Int64
+    @State private var colors: [ColorChoice] = []
+
+    var body: some View {
+        Divider()
+        Button(tr("Rename…")) { Task { await model.beginRename(account: account) } }
+        Menu(tr("Color")) {
+            ForEach(colors, id: \.index) { color in
+                Button(color.name) { Task { await model.setColor(account: account, index: color.index) } }
+            }
+        }
+        .task { colors = await model.colorChoices() }
+        Divider()
+        Button(tr("Remove Account…"), role: .destructive) {
+            Task { await model.beginRemove(account: account) }
         }
     }
 }

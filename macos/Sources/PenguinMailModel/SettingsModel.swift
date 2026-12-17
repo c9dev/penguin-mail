@@ -30,6 +30,15 @@ public final class SettingsModel {
     public private(set) var keyboard: KeyboardPane?
     /// The key recording sheet, while one is open.
     public var recording: KeyRecording?
+    /// What each account's Name and Color items offer, by account.
+    public private(set) var looks: [Int64: AccountLook] = [:]
+    /// The account's own menu: the host does these, as the sidebar's do.
+    public var renameAccount: (Int64) -> Void = { _ in }
+    public var removeAccount: (Int64) -> Void = { _ in }
+    public var colorAccount: (Int64, UInt32) -> Void = { _, _ in }
+    /// What the person typed in the search field, and what Rust found.
+    public var query = ""
+    public private(set) var hits: [SettingsHit] = []
     public private(set) var accountsList: AccountsPane?
     public private(set) var accountPages: [Int64: AccountPane] = [:]
     public private(set) var spaces: [Int64: SpaceData] = [:]
@@ -201,9 +210,40 @@ public final class SettingsModel {
         guard let handle else { return }
         let page = try? await handle.account(id: id)
         let space = try? await mail.space(account: id)
+        let look = try? await mail.accountLook(account: id)
         guard !closed else { return }
+        if let look { looks[id] = look }
         if let page { accountPages[id] = page } else { accountPages[id] = nil }
         if let space { spaces[id] = space }
+    }
+
+    /// Asks Rust what the search field's words name.
+    public func search() async {
+        guard let handle else { return }
+        let asked = query
+        let found = try? await handle.search(query: asked)
+        // A later word may have come while this answered.
+        guard !closed, query == asked, let found else { return }
+        hits = found
+    }
+
+    /// Opens the pane a hit is in, and clears the search.
+    public func open(hit: SettingsHit) {
+        let pane: Pane =
+            switch hit.pane {
+            case .accounts: .accounts
+            case .reading: .reading
+            case .writing: .writing
+            case .notifications: .notifications
+            case .calendar: .calendar
+            case .appearance: .appearance
+            case .keyboard: .keyboard
+            case .sync: .sync
+            case .rules: .rules
+            }
+        selected = pane
+        query = ""
+        hits = []
     }
 
     /// Opens an account's section, and closes the one before.

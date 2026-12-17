@@ -27,7 +27,8 @@ pub use accounts::{
 };
 pub use panes::{
     DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,
-    KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneRow, TemplateData, TemplateRow,
+    KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneKind, PaneRow, SettingsHit,
+    TemplateData, TemplateRow,
     TemplateSaved, TemplatesWords, WorkingHoursData,
 };
 
@@ -656,6 +657,36 @@ impl SettingsHandle {
         self.ask(|owned, _| {
             Box::pin(async move {
                 owned.change_settings(keyboard::reset_all());
+            })
+        })
+        .await
+    }
+
+    /// What Settings has that `query` names, in the panes' words: each
+    /// hit says the pane to open. Nothing for an empty query.
+    pub async fn search(&self, query: String) -> Result<Vec<SettingsHit>, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                use mailrs_client::preferences::search::{Place, find, index};
+                let all = index(&owned.settings.settings(), &owned.core.sync_config());
+                find(&all, &query)
+                    .into_iter()
+                    .map(|hit| SettingsHit {
+                        pane: match hit.place {
+                            Place::Accounts => PaneKind::Accounts,
+                            Place::Reading => PaneKind::Reading,
+                            Place::Writing => PaneKind::Writing,
+                            Place::Notifications => PaneKind::Notifications,
+                            Place::Calendar => PaneKind::Calendar,
+                            Place::Appearance => PaneKind::Appearance,
+                            Place::Keyboard => PaneKind::Keyboard,
+                            Place::Sync => PaneKind::Sync,
+                            Place::Rules => PaneKind::Rules,
+                        },
+                        title: hit.title,
+                        line: hit.line,
+                    })
+                    .collect()
             })
         })
         .await

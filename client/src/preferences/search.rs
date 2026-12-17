@@ -1,0 +1,172 @@
+//! Searching Settings: every row a pane lists, and the headings of the
+//! panes whose rows are not plain switches and choices, found by what the
+//! person types in their own words.
+
+use mailrs_domain::translate::gettext;
+use mailrs_sync::config::SyncConfig;
+
+use super::{keyboard, pane};
+use crate::settings::Settings;
+
+/// The pane a hit is in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Place {
+    Accounts,
+    Reading,
+    Writing,
+    Notifications,
+    Calendar,
+    Appearance,
+    Keyboard,
+    Sync,
+    Rules,
+}
+
+/// One thing Settings has, and where.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hit {
+    pub place: Place,
+    pub title: String,
+    /// The line under it, which a search also reads.
+    pub line: Option<String>,
+}
+
+fn rows(place: Place, groups: Vec<pane::Group>, out: &mut Vec<Hit>) {
+    for group in groups {
+        for row in group.rows {
+            let (title, line) = match row {
+                pane::Row::Switch { title, line, .. } | pane::Row::Choice { title, line, .. } => {
+                    (title, line)
+                }
+            };
+            out.push(Hit { place, title, line });
+        }
+    }
+}
+
+fn heading(place: Place, title: String, out: &mut Vec<Hit>) {
+    out.push(Hit {
+        place,
+        title,
+        line: None,
+    });
+}
+
+/// Everything Settings lists, in the panes' order.
+pub fn index(settings: &Settings, sync: &SyncConfig) -> Vec<Hit> {
+    let mut out = Vec::new();
+    for title in [
+        gettext("Defaults"),
+        gettext("Use Default Account for All Tasks"),
+        gettext("Signature"),
+        gettext("Addresses You Send From"),
+        gettext("Calendar, Contacts and Rules Servers"),
+        gettext("Contacts"),
+        gettext("Space on the Server"),
+        gettext("Show Only Subscribed Folders"),
+    ] {
+        heading(Place::Accounts, title, &mut out);
+    }
+    rows(Place::Reading, pane::reading(settings), &mut out);
+    out.push(Hit {
+        place: Place::Reading,
+        title: gettext("Senders Who May Load Images"),
+        line: None,
+    });
+    rows(Place::Writing, pane::writing(settings), &mut out);
+    heading(Place::Writing, gettext("Templates"), &mut out);
+    rows(Place::Notifications, pane::notifications(settings), &mut out);
+    rows(Place::Calendar, pane::calendar(settings), &mut out);
+    heading(Place::Calendar, gettext("Working Hours"), &mut out);
+    rows(Place::Appearance, pane::appearance(settings), &mut out);
+    heading(Place::Appearance, gettext("Never Translate"), &mut out);
+    let keys = keyboard::pane(settings);
+    heading(Place::Keyboard, keys.preset_title.clone(), &mut out);
+    for section in keys.sections {
+        for row in section.rows {
+            heading(Place::Keyboard, row.title, &mut out);
+        }
+    }
+    rows(Place::Sync, pane::sync(sync), &mut out);
+    heading(Place::Rules, gettext("Rules"), &mut out);
+    heading(Place::Rules, gettext("New Rule"), &mut out);
+    out
+}
+
+/// The hits for `query`: every word of it in the title or the line, the
+/// ones with it in the title first. Nothing for an empty query.
+pub fn find(index: &[Hit], query: &str) -> Vec<Hit> {
+    let words: Vec<String> = query
+        .split_whitespace()
+        .map(str::to_lowercase)
+        .collect();
+    if words.is_empty() {
+        return Vec::new();
+    }
+    let mut found: Vec<(bool, &Hit)> = index
+        .iter()
+        .filter_map(|hit| {
+            let title = hit.title.to_lowercase();
+            let line = hit.line.as_deref().unwrap_or_default().to_lowercase();
+            words
+                .iter()
+                .all(|w| title.contains(w) || line.contains(w))
+                .then(|| (words.iter().all(|w| title.contains(w)), hit))
+        })
+        .collect();
+    // Stable, so each group keeps the panes' order.
+    found.sort_by_key(|(in_title, _)| !*in_title);
+    found.into_iter().map(|(_, hit)| hit.clone()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn all() -> Vec<Hit> {
+        index(&Settings::default(), &SyncConfig::default())
+    }
+
+    #[test]
+    fn a_title_is_found_in_its_pane() {
+        let hits = find(&all(), "undo send");
+        assert_eq!(hits[0].place, Place::Writing);
+        assert_eq!(hits[0].title, "Undo Send");
+    }
+
+    #[test]
+    fn a_word_in_a_line_finds_the_row_after_the_titles() {
+        let hits = find(&all(), "touchpad");
+        assert!(hits.iter().any(|h| h.title == "Pull to Check for Mail"));
+        let mixed = find(&all(), "inbox");
+        let first_line_only = mixed
+            .iter()
+            .position(|h| !h.title.to_lowercase().contains("inbox"));
+        let last_title = mixed
+            .iter()
+            .rposition(|h| h.title.to_lowercase().contains("inbox"));
+        if let (Some(line), Some(title)) = (first_line_only, last_title) {
+            assert!(title < line, "titles come first");
+        }
+    }
+
+    #[test]
+    fn every_word_must_match_and_case_does_not() {
+        let lower = find(&all(), "bold");
+        assert!(!lower.is_empty());
+        assert_eq!(find(&all(), "BOLD"), lower);
+        assert!(find(&all(), "bold senders").len() < lower.len());
+        assert!(find(&all(), "zzzz nothing").is_empty());
+        assert!(find(&all(), "   ").is_empty());
+        assert!(find(&all(), "").is_empty());
+    }
+
+    #[test]
+    fn the_keyboard_rules_and_accounts_panes_are_searchable() {
+        let hits = find(&all(), "archive");
+        assert!(hits.iter().any(|h| h.place == Place::Keyboard));
+        assert!(find(&all(), "signature").iter().any(|h| h.place == Place::Accounts));
+        assert!(find(&all(), "new rule").iter().any(|h| h.place == Place::Rules));
+        assert!(find(&all(), "templates").iter().any(|h| h.place == Place::Writing));
+    }
+}

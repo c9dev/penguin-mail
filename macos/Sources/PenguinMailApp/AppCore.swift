@@ -268,6 +268,11 @@ final class AppCore {
         let model = await SettingsModel.open(mail: mail)
         // The window went while the core was answering: nothing keeps it.
         guard settingsWanted else { return model?.close() ?? () }
+        model?.renameAccount = { [unowned self] id in Task { await main.beginRename(account: id) } }
+        model?.removeAccount = { [unowned self] id in Task { await main.beginRemove(account: id) } }
+        model?.colorAccount = { [unowned self] id, index in
+            Task { await main.setColor(account: id, index: index) }
+        }
         model?.grant = { [unowned self] account, how in
             switch how {
             case .connectCalendar: addAccount(.consent(account: account))

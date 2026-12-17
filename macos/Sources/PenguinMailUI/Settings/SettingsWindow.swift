@@ -25,6 +25,7 @@ public struct SettingsWindow: View {
         @Bindable var model: SettingsModel
 
         var body: some View {
+            ZStack {
             TabView(selection: $model.selected) {
                 Tab(tr("Accounts"), systemImage: "at", value: SettingsModel.Pane.accounts) {
                     AccountsSettings(model: model)
@@ -54,7 +55,57 @@ public struct SettingsWindow: View {
                     SyncPane(model: model)
                 }
             }
+            .opacity(model.query.isEmpty ? 1 : 0)
+            if !model.query.isEmpty {
+                SearchResults(model: model)
+            }
+            }
+            .searchable(text: $model.query, prompt: Text(tr("Search")))
+            .onChange(of: model.query) { Task { await model.search() } }
             .frame(width: 600, height: 560)
+        }
+    }
+}
+
+/// What a search found: each hit with its pane, to open it.
+private struct SearchResults: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        List {
+            if model.hits.isEmpty {
+                Text(tr("No Results")).foregroundStyle(.secondary)
+            }
+            ForEach(Array(model.hits.enumerated()), id: \.offset) { _, hit in
+                Button { model.open(hit: hit) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(hit.title)
+                        if let line = hit.line {
+                            Text(line).font(.callout).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Text(hit.pane.title).font(.caption).foregroundStyle(.tertiary)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .background(.background)
+    }
+}
+
+extension PaneKind {
+    /// The pane's name in the toolbar.
+    var title: String {
+        switch self {
+        case .accounts: tr("Accounts")
+        case .reading: tr("Reading")
+        case .writing: tr("Writing")
+        case .notifications: tr("Notifications")
+        case .calendar: tr("Calendar")
+        case .appearance: tr("Appearance")
+        case .keyboard: tr("Keyboard")
+        case .sync: tr("Sync")
+        case .rules: tr("Rules")
         }
     }
 }

@@ -471,4 +471,40 @@ struct SettingsModelTests {
         try await Task.sleep(for: .milliseconds(300))
         #expect(said == 0, "the line reached a sheet that is gone")
     }
+
+    @Test func aSearchFindsARowAndOpensItsPane() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        model.query = "undo send"
+        await model.search()
+        let hit = try #require(model.hits.first)
+        #expect(hit.pane == .writing && hit.title == "Undo Send")
+        model.open(hit: hit)
+        #expect(model.selected == .writing)
+        #expect(model.query.isEmpty && model.hits.isEmpty)
+        model.query = "   "
+        await model.search()
+        #expect(model.hits.isEmpty)
+    }
+
+    /// Review Focus 3: the window closes before the core answers.
+    @Test func aClosedSettingsWindowDropsTheSearchAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        model.query = "undo"
+        let searching = Task { await model.search() }
+        model.close()
+        await searching.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.hits.isEmpty)
+    }
+
+    @Test func theAccountsPaneLoadsEachAccountsLook() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.open(account: id)
+        #expect(model.looks[id]?.colors.count == 9)
+    }
 }

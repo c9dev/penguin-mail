@@ -12,6 +12,7 @@ pub mod defaults;
 pub mod hours;
 pub mod keyboard;
 pub mod pane;
+pub mod search;
 pub mod space;
 
 /// The first line of a signature, for the row's subtitle.

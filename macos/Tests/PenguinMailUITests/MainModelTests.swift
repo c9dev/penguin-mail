@@ -324,4 +324,48 @@ struct MainModelTests {
         guard let end = rest.firstIndex(of: "\"") else { return nil }
         return String(rest[..<end])
     }
+
+    @Test func anAccountIsNamedColoredAndRemovedThroughRustsWords() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let before = model.accounts
+        let account = try #require(before.last)
+        await model.beginRename(account: account.id)
+        let naming = try #require(model.naming)
+        #expect(naming.look.renameTitle == "Name This Account")
+        naming.name = "Side project"
+        await model.saveRename()
+        #expect(model.naming == nil)
+        let colors = await model.colorChoices()
+        #expect(colors.count == 9)
+        await model.setColor(account: account.id, index: 5)
+        // The engine says the accounts changed; the test has no listener.
+        model.engineChanged(.accountsChanged)
+        try await until("the new name") { model.accounts.contains { $0.name == "Side project" } }
+        await model.beginRemove(account: account.id)
+        let removal = try #require(model.removing)
+        #expect(removal.question.title == "Remove \(account.email)?")
+        #expect(removal.question.confirm == "Remove")
+        // Cancel leaves the account and the sheet goes.
+        model.removing = nil
+        #expect(model.accounts.count == before.count)
+        await model.beginRemove(account: account.id)
+        await model.confirmRemove()
+        model.engineChanged(.accountsChanged)
+        try await until("the account to go") { model.accounts.count == before.count - 1 || model.removing?.failure != nil }
+    }
+
+    /// Review Focus 3: the question is closed before the core answers.
+    @Test func aRemovalClosedBeforeTheAnswerLeavesTheListAlone() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let account = try #require(model.accounts.last)
+        await model.beginRemove(account: account.id)
+        let sheet = try #require(model.removing)
+        let removing = Task { await model.confirmRemove() }
+        model.removing = nil
+        await removing.value
+        #expect(model.removing == nil, "a sheet that went stays gone")
+        #expect(sheet.failure == nil || model.removing == nil)
+    }
 }

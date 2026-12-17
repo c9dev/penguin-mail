@@ -11,6 +11,7 @@ use futures::future::{Either, LocalBoxFuture, select};
 #[cfg(feature = "fake")]
 use mailrs_client::core::Core;
 
+mod account_menu;
 mod accounts;
 mod actions;
 mod auto_reply;
@@ -59,6 +60,7 @@ pub use setup::{
 };
 #[cfg(feature = "fake")]
 pub use auto_reply::AutoReplyHold;
+pub use account_menu::{AccountLook, ColorChoice, RemoveAnswer, RemoveQuestion};
 pub use auto_reply::{
     AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
@@ -86,7 +88,8 @@ pub use settings::{
     GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow, SenderSignatureData,
     SendersData, ServerLineData, ServersData, ServiceKindData, SharedData, SubscribedData,
     AppearanceData, DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData,
-    KeyRowData, KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneRow, SchemeKind,
+    KeyRowData, KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneKind, PaneRow, SchemeKind,
+    SettingsHit,
     SettingsHandle, SpaceData, TemplateData, TemplateRow, TemplateSaved, TemplatesWords,
     WorkingHoursData,
 };

@@ -259,3 +259,25 @@ pub enum KeyPlanData {
     /// Another action has it: show these words. `can_swap` offers Swap.
     Taken { body: String, can_swap: bool },
 }
+
+/// A pane of the Settings window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum PaneKind {
+    Accounts,
+    Reading,
+    Writing,
+    Notifications,
+    Calendar,
+    Appearance,
+    Keyboard,
+    Sync,
+    Rules,
+}
+
+/// A thing Settings has that a search found, and the pane it is in.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SettingsHit {
+    pub pane: PaneKind,
+    pub title: String,
+    pub line: Option<String>,
+}

@@ -29,6 +29,8 @@ public struct MainView: View {
             }
         }
         .toolbar { MainToolbar(model: model) }
+        .sheet(item: Bindable(model).naming) { sheet in AccountNamingSheet(model: model, sheet: sheet) }
+        .sheet(item: Bindable(model).removing) { sheet in AccountRemovalSheet(model: model, sheet: sheet) }
         // Mail's search field, at the trailing end of the toolbar. It
         // searches the mailbox's account, or every account when the
         // mailbox spans them.

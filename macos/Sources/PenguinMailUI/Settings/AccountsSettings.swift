@@ -131,6 +131,23 @@ private struct AccountSection: View {
                 .disabled(!row.canMoveDown)
                 .accessibilityLabel(row.moveDownName)
                 .help(row.moveDownName)
+                if let look = model.looks[row.id] {
+                    Menu {
+                        Button(tr("Rename…")) { model.renameAccount(row.id) }
+                        Menu(tr("Color")) {
+                            ForEach(look.colors, id: \.index) { color in
+                                Button(color.name) { model.colorAccount(row.id, color.index) }
+                            }
+                        }
+                        Divider()
+                        Button(tr("Remove Account…"), role: .destructive) { model.removeAccount(row.id) }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .accessibilityLabel(tr("Account options"))
+                }
             }
         }
     }

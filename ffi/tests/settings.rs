@@ -614,3 +614,22 @@ fn closing_the_settings_drops_an_account_answer() {
         running.mail.close();
     }
 }
+
+#[test]
+fn a_search_finds_a_row_and_says_its_pane() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let hits = running.wait(30, async move { s.search("undo send".into()).await }).unwrap();
+        assert_eq!(hits[0].pane, mailrs_ffi::PaneKind::Writing);
+        assert_eq!(hits[0].title, "Undo Send");
+        let s = Arc::clone(&settings);
+        assert!(running.wait(30, async move { s.search("   ".into()).await }).unwrap().is_empty());
+        let s = Arc::clone(&settings);
+        let keys = running.wait(30, async move { s.search("archive".into()).await }).unwrap();
+        assert!(keys.iter().any(|h| h.pane == mailrs_ffi::PaneKind::Keyboard));
+        running.mail.close();
+    }
+}
