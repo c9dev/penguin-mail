@@ -286,6 +286,17 @@ impl PenguinMail {
         .await?
     }
 
+    /// Takes the address off the VIP list.
+    pub fn remove_vip(&self, email: String) {
+        self.post(move |owned| {
+            owned.change_settings(Change::SetVip {
+                email,
+                name: String::new(),
+                add: false,
+            });
+        });
+    }
+
     /// Mutes or unmutes notifications for the account's Inbox.
     pub fn set_inbox_muted(&self, account: i64, muted: bool) {
         self.post(move |owned| {

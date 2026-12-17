@@ -35,6 +35,7 @@ public struct MainView: View {
             }
         }
         .toolbar { MainToolbar(model: model) }
+        .modifier(SidebarMenuAlerts(model: model))
         .sheet(item: Bindable(model).reminding) { ask in RemindSheet(model: model, ask: ask) }
         // Rust's question before Delete Forever: the verb destroys, so the
         // button says so, and Cancel is the default.

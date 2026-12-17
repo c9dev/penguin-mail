@@ -79,6 +79,7 @@ final class AppCore {
         main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
         main.showRules = { [unowned self] account in openSettings(.rules, account: account) }
+        main.showAccount = { [unowned self] account in openSettings(.accounts, account: account) }
         main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
         // The engine can speak after the app core went, so these hold it weakly.
         main.accountsChanged = { [weak self] in Task { await self?.settings?.accountsChanged() } }

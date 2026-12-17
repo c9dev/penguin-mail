@@ -121,6 +121,8 @@ public final class MainModel {
     public var faces: Faces
     /// What each command says and whether it is on for the selection.
     public let commands: CommandStates
+    /// The menus of the sidebar's rows and account headings.
+    public let menus: SidebarMenus
     /// The question Rust put before a step nothing brings back, which the
     /// window shows until the person answers.
     public private(set) var question: QuestionData?
@@ -156,15 +158,24 @@ public final class MainModel {
         accountSheets = AccountSheets(mail: mail)
         faces = Faces(mail: mail)
         commands = CommandStates(mail: mail)
+        menus = SidebarMenus(mail: mail)
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
         accountSheets.say = { [weak self] text in self?.say(text) }
+        menus.say = { [weak self] text in self?.say(text) }
+        menus.refresh = { [weak self] in Task { await self?.refreshSidebar() } }
+        menus.report = { [weak self] outcome in
+            guard let self else { return }
+            if let text = outcome.toast { self.say(text) }
+            self.undoToken = outcome.undo
+        }
     }
 
     /// Opens the list, reads the sidebar and shows the unified Inbox.
     public func start() async {
         // A window opened again after it closed hears Rust again.
         closed = false
+        menus.reopen()
         if list == nil {
             let (events, sink) = ListBridge.make()
             list = mail.openList(sink: sink)
@@ -209,6 +220,7 @@ public final class MainModel {
     /// Lets go of the core's handles. A window closing calls it.
     public func stop() {
         closed = true
+        menus.close()
         listTask?.cancel()
         listTask = nil
         dayTask?.cancel()
@@ -608,6 +620,10 @@ public final class MainModel {
 
     /// Opens the Rules of an account. The host sets it.
     public var showRules: (Int64) -> Void = { _ in }
+
+    /// Opens Settings on an account's own section, where its signature and
+    /// its other settings are. The host sets it.
+    public var showAccount: (Int64) -> Void = { _ in }
 
     /// Opens Automatic Reply of an account. The host sets it.
     public var showAutoReply: (Int64) -> Void = { _ in }

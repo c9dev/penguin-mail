@@ -37,35 +37,45 @@ struct Sidebar: View {
     }
 }
 
-/// What an account's heading offers on a right click.
+/// What an account's heading offers on a right click: the items Rust
+/// lists, then the ones only the Mac window can raise.
 struct AccountContextMenu: View {
     let model: MainModel
     let account: AccountRow
 
     var body: some View {
-        if account.state == .needsReauth {
-            Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
+        if let items = model.menus.headings[account.id] {
+            MenuItems(
+                items: items,
+                // Folders get their sheets in a later step.
+                skipping: [.newFolder, .manageFolders]
+            ) { item, color in
+                Task { await choose(item, color: color) }
+            }
         }
         if account.takesSharedMailboxes {
             Button(tr("Add Shared Mailbox…")) { model.addSharedMailbox(account.id) }
-        }
-        if account.hidesAddresses {
-            Button(tr("Hide My Email…")) { model.hideMyEmail(account.id) }
-        }
-        if account.hasRules {
-            Button(tr("Rules…")) { model.showRules(account.id) }
-        }
-        if account.hasAutoReply {
-            Button(tr("Automatic Reply…")) { model.showAutoReply(account.id) }
-        }
-        AccountLookMenu(model: model, account: account.id)
-        if account.canSwitchToJmap {
-            Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
         }
         if let banner = model.banners.first(where: {
             $0.account == account.id && $0.fix == .reviewCertificate
         }) {
             Button(tr("Review Certificate")) { model.press(banner) }
+        }
+    }
+
+    private func choose(_ item: MenuItemData, color: UInt32?) async {
+        switch item.id {
+        case .rename: await model.beginRename(account: account.id)
+        case .color:
+            if let color { await model.setColor(account: account.id, index: color) }
+        case .removeAccount: await model.beginRemove(account: account.id)
+        case .signInAgain: model.signInAgain(account.id)
+        case .switchToJmap: model.switchToJmap(account.id)
+        case .automaticReply: model.showAutoReply(account.id)
+        case .rules: model.showRules(account.id)
+        case .hideMyEmail: model.hideMyEmail(account.id)
+        case .signature: model.showAccount(account.id)
+        default: await model.menus.choose(item, heading: account.id)
         }
     }
 }
@@ -100,12 +110,12 @@ struct SidebarList: View {
         List(selection: Binding(get: { model.mailbox }, set: { if let key = $0 { selectKey(key) } })) {
             ForEach(model.sidebar?.sections ?? [], id: \.title) { section in
                 Section(section.title) {
-                    ForEach(section.rows, id: \.key) { SidebarRowView(row: $0, base: 0) }
+                    ForEach(section.rows, id: \.key) { SidebarRowView(model: model, row: $0, base: 0) }
                 }
             }
             ForEach(model.sidebar?.accounts ?? [], id: \.heading.account) { block in
                 Section(isExpanded: expansion(of: block.heading)) {
-                    ForEach(block.rows, id: \.key) { SidebarRowView(row: $0, base: 1) }
+                    ForEach(block.rows, id: \.key) { SidebarRowView(model: model, row: $0, base: 1) }
                 } header: {
                     AccountHeading(model: model, block: block)
                 }
@@ -133,6 +143,7 @@ struct SidebarList: View {
 /// One row: its symbol in the label's own color when it has one, the
 /// title, and the count Rust gives, with the words a screen reader says.
 struct SidebarRowView: View {
+    let model: MainModel
     let row: SidebarRowData
     /// The depth of the shallowest row of the section, which sits flush.
     let base: UInt32
@@ -161,6 +172,7 @@ struct SidebarRowView: View {
         .accessibilityLabel(row.spoken)
         .accessibilityHint(row.count?.help ?? "")
         .help(row.count?.help ?? "")
+        .modifier(RowMenuModifier(model: model, key: row.key))
     }
 
     private var tint: Color {
@@ -201,6 +213,7 @@ struct AccountHeading: View {
                 AccountContextMenu(model: model, account: account)
             }
         }
+        .task(id: model.sidebar) { await model.menus.load(heading: block.heading.account) }
     }
 
     private func symbol(_ kind: StatusKindData) -> String {

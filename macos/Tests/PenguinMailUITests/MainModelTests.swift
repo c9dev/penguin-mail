@@ -728,3 +728,92 @@ struct SidebarTests {
         #expect(model.sidebarReads == before, "the read that finished after the close is dropped")
     }
 }
+
+/// What the sidebar's menus do.
+@Suite(.serialized, .takesTurns) @MainActor
+struct SidebarMenuTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func opened() async throws -> (MainModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        await model.start()
+        try await until("the sidebar and rows") { model.sidebar != nil && model.rows.count >= 3 }
+        return (model, mail)
+    }
+
+    @Test func emptyTrashAsksThenSaysRustsLine() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let row = model.rows[0]
+        await model.perform(.trash, on: row.key)
+        try await until("the row to go") { model.row(row.key) == nil }
+        let trash = MailboxKey.folder(account: row.account, folder: .trash)
+        await model.menus.load(row: trash)
+        let item = try #require(model.menus.rows[trash]?.first { $0.id == .emptyTrash })
+        #expect(item.destructive)
+        await model.menus.choose(item, row: trash)
+        let asked = try #require(model.menus.emptying)
+        #expect(asked.question.heading == tr("Empty Trash?"))
+        await model.menus.answer(emptying: true)
+        try await until("Rust's line") { model.toast?.contains("Trash") == true }
+        #expect(model.menus.emptying == nil)
+    }
+
+    @Test func aNoToEmptyingChangesNothing() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let row = model.rows[0]
+        await model.perform(.trash, on: row.key)
+        let trash = MailboxKey.folder(account: row.account, folder: .trash)
+        await model.menus.load(row: trash)
+        let item = try #require(model.menus.rows[trash]?.first { $0.id == .emptyTrash })
+        model.dismissToast()
+        await model.menus.choose(item, row: trash)
+        await model.menus.answer(emptying: false)
+        #expect(model.menus.emptying == nil && model.toast == nil || model.toast?.contains("Deleted") == false)
+    }
+
+    @Test func markAllReadClearsTheInboxCount() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let inbox = MailboxKey.unified(standard: .inbox)
+        try await until("an unread count") { model.unread(inbox) > 0 }
+        await model.menus.load(row: inbox)
+        let item = try #require(model.menus.rows[inbox]?.first { $0.id == .markAllRead })
+        await model.menus.choose(item, row: inbox)
+        try await until("the count to clear") { model.unread(inbox) == 0 }
+        #expect(model.toast?.hasPrefix(tr("Marked")) == true)
+        #expect(model.undoToken != nil, "one Undo for the whole run")
+    }
+
+    @Test func theAccountMenuIsRusts() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let account = try #require(model.sidebar?.accounts.first).heading.account
+        await model.menus.load(heading: account)
+        let items = try #require(model.menus.headings[account])
+        #expect(items.first?.id == .checkMail)
+        #expect(items.last?.id == .removeAccount && items.last?.destructive == true)
+        #expect(items.contains { $0.id == .signInAgain && $0.on })
+    }
+
+    @Test func aStaleMenuAnswerIsDropped() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let inbox = MailboxKey.unified(standard: .inbox)
+        let loading = Task { await model.menus.load(row: inbox) }
+        model.stop()
+        await loading.value
+        #expect(model.menus.rows[inbox] == nil, "a window that closed keeps no late menu")
+    }
+}
