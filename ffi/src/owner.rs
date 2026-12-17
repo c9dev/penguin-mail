@@ -136,6 +136,8 @@ pub(crate) struct Owned {
     pub(crate) switches: RefCell<HashMap<u64, Rc<crate::switch::OpenSwitch>>>,
     /// The Add Shared Mailbox sheets Swift has open, by their handle's key.
     pub(crate) shared: RefCell<HashMap<u64, Rc<crate::shared::OpenShared>>>,
+    /// The Settings windows Swift has open, by their handle's key.
+    pub(crate) settings_open: RefCell<HashMap<u64, Rc<crate::settings::OpenSettings>>>,
     /// The inline pictures the conversations fetched, kept for the next
     /// opening, as one GTK window keeps them for its views.
     pub(crate) pictures: Rc<Inline>,
@@ -187,6 +189,7 @@ impl Owned {
             setups: RefCell::default(),
             switches: RefCell::default(),
             shared: RefCell::default(),
+            settings_open: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),
             composing,

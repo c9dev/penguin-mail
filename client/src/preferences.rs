@@ -10,6 +10,8 @@ use crate::settings::Settings;
 pub mod account;
 pub mod defaults;
 pub mod hours;
+pub mod keyboard;
+pub mod pane;
 pub mod space;
 
 /// The first line of a signature, for the row's subtitle.

@@ -67,8 +67,13 @@ pub use thread::{
     ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
 };
 #[cfg(feature = "fake")]
-pub use settings::TestChange;
-pub use settings::{AppearanceData, SchemeKind, SpaceData};
+pub use settings::{SettingsHold, TestChange};
+pub use settings::{
+    AppearanceData, DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData,
+    KeyRowData, KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneRow, SchemeKind,
+    SettingsHandle, SpaceData, TemplateData, TemplateRow, TemplateSaved, TemplatesWords,
+    WorkingHoursData,
+};
 pub use words::{Pair, fill, tr, tr_plural};
 
 use owner::{Command, Owned, Owner};

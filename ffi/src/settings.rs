@@ -2,11 +2,51 @@
 //! changes, with every change going through `Owned::change_settings` so
 //! the core carries out what it brings.
 
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Weak};
+
 use futures::future::LocalBoxFuture;
-use mailrs_client::settings::ColorScheme;
+use mailrs_client::preferences::{self, hours, keyboard, pane};
+use mailrs_client::settings::{ColorScheme, Settings, ShortcutOverride};
+use mailrs_client::shortcuts::mac::Press;
+use mailrs_domain::translate::{fill, fill_plural, gettext};
 
 use crate::PenguinMail;
 use crate::error::FfiError;
+use crate::owner::Owned;
+
+mod panes;
+
+pub use panes::{
+    DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,
+    KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneRow, TemplateData, TemplateRow,
+    TemplateSaved, TemplatesWords, WorkingHoursData,
+};
+
+/// Lets this crate's tests hold an answer back until the handle closed.
+#[cfg(feature = "fake")]
+pub trait SettingsHold: Send + Sync {
+    /// Awaited once a read is done and before its answer leaves the owner.
+    fn answered(&self) -> Option<futures::future::BoxFuture<'static, ()>>;
+}
+
+#[cfg(feature = "fake")]
+type Holding = Arc<dyn SettingsHold>;
+#[cfg(not(feature = "fake"))]
+type Holding = std::convert::Infallible;
+
+static NEXT_SETTINGS: AtomicU64 = AtomicU64::new(0);
+
+/// What the owner keeps for one open Settings window.
+pub(crate) struct OpenSettings {
+    closed: Cell<bool>,
+    /// The list that swaps two keys, while the person is asked.
+    pending_swap: RefCell<Option<Vec<ShortcutOverride>>>,
+    #[cfg(feature = "fake")]
+    hold: Option<Holding>,
+}
 
 /// Light, dark, or the system's own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -133,5 +173,580 @@ impl PenguinMail {
             },
         )
         .await
+    }
+}
+
+/// A Settings window Swift has open. Dropping it closes the window, and
+/// every answer still on its way is dropped.
+#[derive(uniffi::Object)]
+pub struct SettingsHandle {
+    mail: Weak<PenguinMail>,
+    key: u64,
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// Opens the Settings window's side of the core.
+    pub async fn open_settings(self: Arc<Self>) -> Result<Arc<SettingsHandle>, FfiError> {
+        self.open_settings_with(None).await
+    }
+}
+
+impl PenguinMail {
+    /// [`PenguinMail::open_settings`], with `hold` deciding when each
+    /// answer leaves the owner, for this crate's tests.
+    #[cfg(feature = "fake")]
+    pub async fn open_settings_holding(
+        self: Arc<Self>,
+        hold: Arc<dyn SettingsHold>,
+    ) -> Result<Arc<SettingsHandle>, FfiError> {
+        self.open_settings_with(Some(hold)).await
+    }
+
+    async fn open_settings_with(
+        self: Arc<Self>,
+        hold: Option<Holding>,
+    ) -> Result<Arc<SettingsHandle>, FfiError> {
+        let key = NEXT_SETTINGS.fetch_add(1, Ordering::Relaxed);
+        self.run(move |owned| -> LocalBoxFuture<'static, ()> {
+            Box::pin(async move {
+                #[cfg(not(feature = "fake"))]
+                let _ = hold;
+                owned.settings_open.borrow_mut().insert(
+                    key,
+                    Rc::new(OpenSettings {
+                        closed: Cell::new(false),
+                        pending_swap: RefCell::default(),
+                        #[cfg(feature = "fake")]
+                        hold,
+                    }),
+                );
+            })
+        })
+        .await?;
+        Ok(Arc::new(SettingsHandle {
+            mail: Arc::downgrade(&self),
+            key,
+        }))
+    }
+}
+
+impl SettingsHandle {
+    fn mail(&self) -> Result<Arc<PenguinMail>, FfiError> {
+        self.mail.upgrade().ok_or(FfiError::Closed)
+    }
+
+    /// Runs `job` on the owner for this window. Its answer is dropped, and
+    /// the call ends Closed, when the window closed meanwhile; a change the
+    /// job made still stands.
+    async fn ask<T: Send + 'static>(
+        &self,
+        job: impl FnOnce(Rc<Owned>, Rc<OpenSettings>) -> LocalBoxFuture<'static, T> + Send + 'static,
+    ) -> Result<T, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(
+                move |owned| -> LocalBoxFuture<'static, Result<T, FfiError>> {
+                    Box::pin(async move {
+                        let Some(open) = owned.settings_open.borrow().get(&key).cloned() else {
+                            return Err(FfiError::Closed);
+                        };
+                        let value = job(Rc::clone(&owned), Rc::clone(&open)).await;
+                        #[cfg(feature = "fake")]
+                        if let Some(hold) = &open.hold
+                            && let Some(wait) = hold.answered()
+                        {
+                            wait.await;
+                        }
+                        if open.closed.get() {
+                            Err(FfiError::Closed)
+                        } else {
+                            Ok(value)
+                        }
+                    })
+                },
+            )
+            .await?
+    }
+}
+
+fn working_hours(settings: &Settings) -> WorkingHoursData {
+    let day_names = hours::days();
+    let worked = settings.working_hours;
+    WorkingHoursData {
+        title: gettext("Working Hours"),
+        words: hours::words(&worked),
+        start: u32::from(worked.start_minutes / 60),
+        end: u32::from(worked.end_minutes / 60),
+        starts: hours::start_hours()
+            .into_iter()
+            .map(|value| HourData {
+                value,
+                label: hours::hour_label(value),
+            })
+            .collect(),
+        ends: hours::end_hours()
+            .into_iter()
+            .map(|value| HourData {
+                value,
+                label: hours::hour_label(value),
+            })
+            .collect(),
+        days: day_names
+            .into_iter()
+            .zip(worked.days)
+            .map(|(day, on)| DayData {
+                initial: day.initial,
+                name: day.name,
+                on,
+            })
+            .collect(),
+    }
+}
+
+fn template_row(template: &mailrs_store::templates::Template) -> TemplateRow {
+    TemplateRow {
+        id: template.id,
+        name: template.name.clone(),
+        summary: mailrs_client::templates::summary(template),
+        edit_name: fill(
+            &gettext("Edit {template}"),
+            &[("template", &template.name)],
+        ),
+        delete_name: fill(
+            &gettext("Delete {template}"),
+            &[("template", &template.name)],
+        ),
+    }
+}
+
+#[uniffi::export]
+impl SettingsHandle {
+    /// The Reading pane's rows.
+    pub async fn reading(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::reading(&owned.settings.settings())) })
+        })
+        .await
+    }
+
+    /// The Appearance pane's rows.
+    pub async fn appearance_rows(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::appearance(&owned.settings.settings())) })
+        })
+        .await
+    }
+
+    /// The Notifications pane's rows.
+    pub async fn notifications(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::notifications(&owned.settings.settings())) })
+        })
+        .await
+    }
+
+    /// The Calendar pane's own settings; the working hours and the
+    /// accounts' rows come separately.
+    pub async fn calendar(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::calendar(&owned.settings.settings())) })
+        })
+        .await
+    }
+
+    /// The Writing pane's New Messages rows.
+    pub async fn writing(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::writing(&owned.settings.settings())) })
+        })
+        .await
+    }
+
+    /// The Sync pane's rows.
+    pub async fn sync(&self) -> Result<Vec<PaneGroup>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { panes::groups(pane::sync(&owned.core.sync_config())) })
+        })
+        .await
+    }
+
+    /// Changes a switch. False for a key that is no switch.
+    pub async fn set_switch(&self, key: String, on: bool) -> Result<bool, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(change) = pane::switch_change(&key, on) else {
+                    return false;
+                };
+                owned.change_settings(change);
+                true
+            })
+        })
+        .await
+    }
+
+    /// Changes a choice. False for a key or index that names nothing.
+    pub async fn set_choice(&self, key: String, index: u32) -> Result<bool, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(change) = pane::choice_change(&key, index as usize) else {
+                    return false;
+                };
+                owned.change_settings(change);
+                true
+            })
+        })
+        .await
+    }
+
+    /// Changes a sync choice at once and restarts the accounts' loops
+    /// with it. False for a key or index that names nothing, or when the
+    /// settings could not be saved.
+    pub async fn set_sync(&self, key: String, index: u32) -> Result<bool, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(next) = pane::set_sync(&owned.core.sync_config(), &key, index as usize)
+                else {
+                    return false;
+                };
+                owned.core.update_sync(next).is_ok()
+            })
+        })
+        .await
+    }
+
+    /// The working day.
+    pub async fn working_hours(&self) -> Result<WorkingHoursData, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { working_hours(&owned.settings.settings()) }))
+            .await
+    }
+
+    /// Starts the day at `hour`; an end at or before it moves an hour after.
+    pub async fn set_working_start(&self, hour: u32) -> Result<WorkingHoursData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let now = owned.settings.settings().working_hours;
+                owned.change_settings(mailrs_client::settings::Change::WorkingHours(
+                    hours::starting_at(now, hour),
+                ));
+                working_hours(&owned.settings.settings())
+            })
+        })
+        .await
+    }
+
+    /// Ends the day at `hour`; a start at or after it moves an hour before.
+    pub async fn set_working_end(&self, hour: u32) -> Result<WorkingHoursData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let now = owned.settings.settings().working_hours;
+                owned.change_settings(mailrs_client::settings::Change::WorkingHours(
+                    hours::ending_at(now, hour),
+                ));
+                working_hours(&owned.settings.settings())
+            })
+        })
+        .await
+    }
+
+    /// Works or rests on weekday `index`, Monday first.
+    pub async fn set_working_day(
+        &self,
+        index: u32,
+        on: bool,
+    ) -> Result<WorkingHoursData, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let mut now = owned.settings.settings().working_hours;
+                if let Some(day) = now.days.get_mut(index as usize) {
+                    *day = on;
+                    owned.change_settings(mailrs_client::settings::Change::WorkingHours(now));
+                }
+                working_hours(&owned.settings.settings())
+            })
+        })
+        .await
+    }
+
+    /// The languages Never Translate lists.
+    pub async fn never_translate(&self) -> Result<Vec<NeverRowData>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move {
+                preferences::never_translate(&owned.settings.settings())
+                    .into_iter()
+                    .map(|row| NeverRowData {
+                        code: row.code,
+                        name: row.name,
+                        never: row.never,
+                    })
+                    .collect()
+            })
+        })
+        .await
+    }
+
+    /// Offers or stops offering a translation of `code`.
+    pub async fn set_never_translate(&self, code: String, never: bool) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                owned.change_settings(mailrs_client::settings::Change::NeverTranslate {
+                    language: code,
+                    never,
+                });
+            })
+        })
+        .await
+    }
+
+    /// The senders whose images load without asking.
+    pub async fn image_senders(&self) -> Result<ImageSenders, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { image_senders(&owned).await }))
+            .await
+    }
+
+    /// Stops loading images from `sender`, and answers the list as it stands.
+    pub async fn forget_image_sender(&self, sender: String) -> Result<ImageSenders, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let _ = owned
+                    .core
+                    .write(move |c| mailrs_store::image_senders::forget(c, &sender))
+                    .await;
+                image_senders(&owned).await
+            })
+        })
+        .await
+    }
+
+    /// The saved templates.
+    pub async fn templates(&self) -> Result<Vec<TemplateRow>, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move {
+                owned
+                    .core
+                    .read(mailrs_store::templates::list)
+                    .await
+                    .map(|list| list.iter().map(template_row).collect())
+                    .unwrap_or_default()
+            })
+        })
+        .await
+    }
+
+    /// The words around the list of templates.
+    pub fn templates_words(&self) -> TemplatesWords {
+        TemplatesWords {
+            title: gettext("Templates"),
+            description: gettext(
+                "Saved bodies the composer's Templates menu drops into a message. \
+                 Markdown works, and {{first_name}}, {{name}}, {{email}}, {{subject}} \
+                 and {{date}} fill in when you use one.",
+            ),
+            add: gettext("Add Template"),
+            delete_title: gettext("Delete Template"),
+            delete_body: gettext("This computer keeps the only copy."),
+            delete_confirm: gettext("Delete"),
+        }
+    }
+
+    /// The words of the question before a template goes.
+    pub fn delete_template_question(&self, name: String) -> String {
+        fill(&gettext("Delete {name}?"), &[("name", &name)])
+    }
+
+    /// One template for the editor.
+    pub async fn template(&self, id: i64) -> Result<Option<TemplateData>, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                owned
+                    .core
+                    .read(mailrs_store::templates::list)
+                    .await
+                    .ok()?
+                    .into_iter()
+                    .find(|t| t.id == id)
+                    .map(|t| TemplateData {
+                        id: t.id,
+                        name: t.name,
+                        subject: t.subject,
+                        markdown: t.markdown,
+                    })
+            })
+        })
+        .await
+    }
+
+    /// Saves a template, or says what it needs.
+    pub async fn save_template(&self, template: TemplateData) -> Result<TemplateSaved, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let id = (template.id != 0).then_some(template.id);
+                let written = match mailrs_client::templates::checked(
+                    id,
+                    &template.name,
+                    &template.subject,
+                    &template.markdown,
+                ) {
+                    Ok(written) => written,
+                    Err(line) => return TemplateSaved::Problem { line },
+                };
+                let saved = owned
+                    .core
+                    .write(move |c| match id {
+                        Some(_) => mailrs_store::templates::update(c, &written),
+                        None => mailrs_store::templates::add(c, &written).map(|_| ()),
+                    })
+                    .await;
+                match saved {
+                    Ok(()) => TemplateSaved::Saved,
+                    Err(err) => TemplateSaved::Problem {
+                        line: err.to_string(),
+                    },
+                }
+            })
+        })
+        .await
+    }
+
+    /// Deletes a template.
+    pub async fn delete_template(&self, id: i64) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let _ = owned
+                    .core
+                    .write(move |c| mailrs_store::templates::remove(c, id))
+                    .await;
+            })
+        })
+        .await
+    }
+
+    /// The Keyboard pane.
+    pub async fn keyboard(&self) -> Result<KeyboardPane, FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move { keyboard::pane(&owned.settings.settings()).into() })
+        })
+        .await
+    }
+
+    /// Records a key press for row `row` of the Keyboard pane.
+    pub async fn record_key(&self, row: u32, press: KeyPressData) -> Result<KeyPlanData, FfiError> {
+        self.ask(move |owned, open| {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let press = Press {
+                    key_code: press.key_code,
+                    characters: press.characters,
+                    command: press.command,
+                    shift: press.shift,
+                    option: press.option,
+                    control: press.control,
+                };
+                match keyboard::record(&settings, row as usize, &press) {
+                    keyboard::Recorded::Ignored => KeyPlanData::Ignored,
+                    keyboard::Recorded::Cancel => KeyPlanData::Cancel,
+                    keyboard::Recorded::Set(list) => {
+                        owned.change_settings(mailrs_client::settings::Change::Shortcuts(list));
+                        KeyPlanData::Set
+                    }
+                    keyboard::Recorded::Refused(body) => KeyPlanData::Refused { body },
+                    keyboard::Recorded::Taken { body, swap } => {
+                        let can_swap = swap.is_some();
+                        open.pending_swap.replace(swap);
+                        KeyPlanData::Taken { body, can_swap }
+                    }
+                }
+            })
+        })
+        .await
+    }
+
+    /// Swaps the two keys the last recording offered to swap.
+    pub async fn swap_keys(&self) -> Result<(), FfiError> {
+        self.ask(|owned, open| {
+            Box::pin(async move {
+                if let Some(list) = open.pending_swap.take() {
+                    owned.change_settings(mailrs_client::settings::Change::Shortcuts(list));
+                }
+            })
+        })
+        .await
+    }
+
+    /// Puts row `row` back on its default keys.
+    pub async fn restore_key(&self, row: u32) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(change) = keyboard::restore(&owned.settings.settings(), row as usize) {
+                    owned.change_settings(change);
+                }
+            })
+        })
+        .await
+    }
+
+    /// Puts every key back.
+    pub async fn reset_keys(&self) -> Result<(), FfiError> {
+        self.ask(|owned, _| {
+            Box::pin(async move {
+                owned.change_settings(keyboard::reset_all());
+            })
+        })
+        .await
+    }
+
+    /// Closes the window: every answer still on its way is dropped.
+    pub fn close(&self) {
+        let Some(mail) = self.mail.upgrade() else {
+            return;
+        };
+        let key = self.key;
+        mail.post(move |owned| {
+            if let Some(open) = owned.settings_open.borrow_mut().remove(&key) {
+                open.closed.set(true);
+            }
+        });
+    }
+}
+
+impl Drop for SettingsHandle {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
+async fn image_senders(owned: &Owned) -> ImageSenders {
+    let list = owned
+        .core
+        .read(mailrs_store::image_senders::list)
+        .await
+        .unwrap_or_default();
+    ImageSenders {
+        title: gettext("Senders Who May Load Images"),
+        summary: match list.len() {
+            0 => gettext("Nobody yet"),
+            count => fill_plural(
+                "{count} sender",
+                "{count} senders",
+                count,
+                &[("count", &count.to_string())],
+            ),
+        },
+        remove_tip: gettext("Stop Loading Images from This Sender"),
+        rows: list
+            .into_iter()
+            .map(|entry| ImageSenderRow {
+                line: if entry.whole_domain {
+                    gettext("Anyone at this domain")
+                } else {
+                    gettext("This address")
+                },
+                remove_name: fill(
+                    &gettext("Stop loading images from {sender}"),
+                    &[("sender", &entry.sender)],
+                ),
+                sender: entry.sender,
+            })
+            .collect(),
     }
 }

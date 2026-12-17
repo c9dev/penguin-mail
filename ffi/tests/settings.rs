@@ -107,3 +107,280 @@ fn a_change_that_changes_nothing_is_not_announced() {
         running.mail.close();
     }
 }
+
+// The Settings handle.
+
+use mailrs_ffi::{
+    KeyPlanData, KeyPressData, PaneRow, SettingsHandle, SettingsHold, TemplateData, TemplateSaved,
+};
+
+fn open_settings(running: &mut Running) -> Arc<SettingsHandle> {
+    let mail = Arc::clone(&running.mail);
+    running.wait(30, mail.open_settings()).unwrap()
+}
+
+fn row<'a>(groups: &'a [mailrs_ffi::PaneGroup], key: &str) -> &'a PaneRow {
+    groups
+        .iter()
+        .flat_map(|g| &g.rows)
+        .find(|r| match r {
+            PaneRow::Switch { key: k, .. } | PaneRow::Choice { key: k, .. } => k == key,
+        })
+        .unwrap_or_else(|| panic!("no row {key}"))
+}
+
+#[test]
+fn a_switch_saves_and_reads_back() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let before = running.wait(30, async move { s.reading().await }).unwrap();
+        let PaneRow::Switch { on, .. } = row(&before, "threading").clone() else {
+            panic!()
+        };
+        let s = Arc::clone(&settings);
+        assert!(running.wait(30, async move { s.set_switch("threading".into(), !on).await }).unwrap());
+        let s = Arc::clone(&settings);
+        let after = running.wait(30, async move { s.reading().await }).unwrap();
+        assert!(matches!(row(&after, "threading"), PaneRow::Switch { on: now, .. } if *now == !on));
+        let s = Arc::clone(&settings);
+        assert!(!running.wait(30, async move { s.set_switch("nope".into(), true).await }).unwrap());
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_style_choice_announces_the_theme() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        assert!(running.wait(30, async move { s.set_choice("style".into(), 2).await }).unwrap());
+        let event = heard(&mut running, |e| matches!(e, EngineEvent::SettingsChanged { .. }))
+            .expect("announced");
+        assert_eq!(
+            event,
+            EngineEvent::SettingsChanged {
+                effects: vec![EffectKind::Theme]
+            }
+        );
+        let mail = Arc::clone(&running.mail);
+        assert_eq!(running.wait(30, mail.appearance()).unwrap().scheme, SchemeKind::Dark);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn notification_rows_follow_the_main_switch() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        running.wait(30, async move { s.set_switch("notifications".into(), false).await }).unwrap();
+        let s = Arc::clone(&settings);
+        let groups = running.wait(30, async move { s.notifications().await }).unwrap();
+        assert!(matches!(
+            row(&groups, "notification-previews"),
+            PaneRow::Switch { enabled: false, .. }
+        ));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_working_day_never_runs_backwards() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let hours = running.wait(30, async move { s.set_working_start(20).await }).unwrap();
+        assert_eq!((hours.start, hours.end), (20, 21));
+        let s = Arc::clone(&settings);
+        let hours = running.wait(30, async move { s.set_working_end(8).await }).unwrap();
+        assert_eq!((hours.start, hours.end), (7, 8));
+        let s = Arc::clone(&settings);
+        let hours = running.wait(30, async move { s.set_working_day(6, true).await }).unwrap();
+        assert!(hours.days[6].on);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_sync_pane_has_no_startup_rows_and_a_choice_applies_at_once() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let groups = running.wait(30, async move { s.sync().await }).unwrap();
+        let keys: Vec<&str> = groups
+            .iter()
+            .flat_map(|g| &g.rows)
+            .map(|r| match r {
+                PaneRow::Switch { key, .. } | PaneRow::Choice { key, .. } => key.as_str(),
+            })
+            .collect();
+        assert_eq!(keys, ["poll", "window", "cache", "prefetch"]);
+        let s = Arc::clone(&settings);
+        assert!(running.wait(30, async move { s.set_sync("window".into(), 1).await }).unwrap());
+        let s = Arc::clone(&settings);
+        let groups = running.wait(30, async move { s.sync().await }).unwrap();
+        assert!(matches!(row(&groups, "window"), PaneRow::Choice { selected: 1, .. }));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_template_without_a_name_is_refused_in_rusts_words() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let refused = running
+            .wait(30, async move {
+                s.save_template(TemplateData {
+                    id: 0,
+                    name: "  ".into(),
+                    subject: String::new(),
+                    markdown: "Hi".into(),
+                })
+                .await
+            })
+            .unwrap();
+        assert_eq!(refused, TemplateSaved::Problem { line: "Give the template a name".into() });
+        let s = Arc::clone(&settings);
+        let saved = running
+            .wait(30, async move {
+                s.save_template(TemplateData {
+                    id: 0,
+                    name: "Thanks".into(),
+                    subject: String::new(),
+                    markdown: "Thank you".into(),
+                })
+                .await
+            })
+            .unwrap();
+        assert_eq!(saved, TemplateSaved::Saved);
+        let s = Arc::clone(&settings);
+        let list = running.wait(30, async move { s.templates().await }).unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].summary, "Thank you");
+        let (s, id) = (Arc::clone(&settings), list[0].id);
+        running.wait(30, async move { s.delete_template(id).await }).unwrap();
+        let s = Arc::clone(&settings);
+        assert!(running.wait(30, async move { s.templates().await }).unwrap().is_empty());
+        running.mail.close();
+    }
+}
+
+fn press(key_code: u16, characters: &str, command: bool) -> KeyPressData {
+    KeyPressData {
+        key_code,
+        characters: characters.into(),
+        command,
+        shift: false,
+        option: false,
+        control: false,
+    }
+}
+
+#[test]
+fn recording_a_taken_key_offers_a_swap_and_resetting_empties_the_overrides() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let pane = running.wait(30, async move { s.keyboard().await }).unwrap();
+        assert!(!pane.can_reset);
+        let archive = pane
+            .sections
+            .iter()
+            .flat_map(|s| &s.rows)
+            .position(|r| r.title.to_lowercase().contains("archive"))
+            .expect("an Archive row") as u32;
+        // `r` is Reply's key.
+        let s = Arc::clone(&settings);
+        let plan = running
+            .wait(30, async move { s.record_key(archive, press(15, "r", false)).await })
+            .unwrap();
+        assert!(matches!(&plan, KeyPlanData::Taken { can_swap: true, .. }), "{plan:?}");
+        let s = Arc::clone(&settings);
+        running.wait(30, async move { s.swap_keys().await }).unwrap();
+        let s = Arc::clone(&settings);
+        let pane = running.wait(30, async move { s.keyboard().await }).unwrap();
+        assert!(pane.can_reset);
+        let s = Arc::clone(&settings);
+        running.wait(30, async move { s.reset_keys().await }).unwrap();
+        let s = Arc::clone(&settings);
+        assert!(!running.wait(30, async move { s.keyboard().await }).unwrap().can_reset);
+        running.mail.close();
+    }
+}
+
+/// Holds an answer until the test lets it go.
+struct Hold {
+    reached: async_channel::Sender<()>,
+    release: async_channel::Receiver<()>,
+}
+
+impl SettingsHold for Hold {
+    fn answered(&self) -> Option<futures::future::BoxFuture<'static, ()>> {
+        let reached = self.reached.clone();
+        let release = self.release.clone();
+        Some(Box::pin(async move {
+            let _ = reached.send(()).await;
+            let _ = release.recv().await;
+        }))
+    }
+}
+
+#[test]
+fn closing_the_settings_drops_a_late_answer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (reached, reaching) = async_channel::bounded(1);
+        let (let_go, release) = async_channel::bounded(1);
+        let mail = Arc::clone(&running.mail);
+        let settings = running
+            .wait(30, mail.open_settings_holding(Arc::new(Hold { reached, release })))
+            .unwrap();
+        let late = running.call({
+            let settings = Arc::clone(&settings);
+            async move { settings.reading().await }
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        settings.close();
+        // The core still answers, and this answer comes after the close.
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let _ = let_go.try_send(());
+        let answer = running.wait(30, async { late.recv().await }).unwrap();
+        assert!(answer.is_err(), "the answer was dropped: {answer:?}");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_change_made_just_before_closing_is_kept() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        running.wait(30, async move { s.set_switch("threading".into(), false).await }).unwrap();
+        settings.close();
+        let second = open_settings(&mut running);
+        let s = Arc::clone(&second);
+        let groups = running.wait(30, async move { s.reading().await }).unwrap();
+        assert!(matches!(row(&groups, "threading"), PaneRow::Switch { on: false, .. }));
+        running.mail.close();
+    }
+}
