@@ -1,0 +1,201 @@
+import AppKit
+import PenguinMailFFI
+import PenguinMailModel
+import SwiftUI
+
+/// The seven colors a flag takes, as Mail draws them.
+enum FlagTint {
+    static func color(_ kind: FlagColorKind) -> Color {
+        switch kind {
+        case .red: .red
+        case .orange: .orange
+        case .yellow: .yellow
+        case .green: .green
+        case .blue: .blue
+        case .purple: .purple
+        case .gray: .gray
+        }
+    }
+}
+
+/// One row, as Mail draws it: the unread dot in a leading column, a face
+/// when the list has any, the sender with the date trailing, the subject,
+/// and lines of summary. Rust words every line and decides which marks
+/// show; this draws them. Text is shown as the core sent it, in whatever
+/// script, with the writing direction left to the text itself.
+struct ThreadRowView: View {
+    let row: ThreadRow
+    let look: ListLookData?
+    let faces: Faces
+    let showsFace: Bool
+
+    private var compact: Bool { look?.density == .compact }
+    private var palette: [String] { look?.palette ?? [] }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Circle()
+                .fill(row.unread ? Color.accentColor : .clear)
+                .frame(width: 9, height: 9)
+                .frame(width: 14)
+                .accessibilityHidden(true)
+            if showsFace, !compact, let avatar = row.avatar {
+                FaceView(avatar: avatar, faces: faces, palette: palette)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if row.vip {
+                        Image(systemName: "star.fill")
+                            .font(.caption)
+                            .foregroundStyle(.yellow)
+                            .accessibilityLabel(tr("VIP"))
+                    }
+                    Text(row.from)
+                        .font(.headline)
+                        .fontWeight(emphasizeSender ? .bold : .regular)
+                        .lineLimit(1)
+                    if row.count > 1 {
+                        Text(row.count, format: .number)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                    if compact { Text(row.subject).font(.subheadline).lineLimit(1) }
+                    Spacer(minLength: 6)
+                    marks
+                    if !row.scheduled {
+                        Text(row.dateWords)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                if !compact {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(row.subject)
+                            .font(.subheadline)
+                            .fontWeight(emphasizeSubject ? .semibold : .regular)
+                            .lineLimit(1)
+                        Spacer(minLength: 6)
+                        if let flag = row.flag {
+                            Image(systemName: "flag.fill")
+                                .font(.caption)
+                                .foregroundStyle(FlagTint.color(flag))
+                                .accessibilityLabel(tr("Flag"))
+                        }
+                    }
+                    if let booking = row.booking, !row.held {
+                        Text(booking.fact).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    if row.snippetLines > 0 {
+                        Text(row.snippet)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(Int(row.snippetLines), reservesSpace: true)
+                        if let note = row.note {
+                            Text(note).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                }
+            }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        }
+        .padding(.vertical, compact ? 2 : 5)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(row.spoken)
+    }
+
+    private var emphasizeSender: Bool {
+        (row.unread && look?.boldUnread != false) || look?.boldSenders == true
+    }
+
+    private var emphasizeSubject: Bool { row.unread && look?.boldUnread != false }
+
+    /// The small marks after the sender: whose account, muted, attached,
+    /// invited, booked and protected.
+    @ViewBuilder private var marks: some View {
+        if let dot = row.accountDot, Int(dot) < palette.count {
+            Circle().fill(Color(hex: palette[Int(dot)])).frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+        }
+        if row.muted {
+            Image(systemName: "bell.slash").font(.caption).foregroundStyle(.secondary)
+                .accessibilityLabel(tr("Mute"))
+        }
+        if row.attachments {
+            Image(systemName: "paperclip").font(.caption).foregroundStyle(.secondary)
+                .accessibilityLabel(tr("Attachments"))
+        }
+        if row.invitation {
+            Image(systemName: "calendar").font(.caption).foregroundStyle(.secondary)
+                .accessibilityLabel(tr("Invitation"))
+        }
+        if let booking = row.booking {
+            Image(systemName: Self.symbol(forBooking: booking.icon))
+                .font(.caption).foregroundStyle(.secondary)
+                .help(booking.kind)
+                .accessibilityLabel(booking.kind)
+        }
+        if let word = row.protection {
+            Image(systemName: word == tr("Signed") ? "checkmark.seal" : "lock")
+                .font(.caption).foregroundStyle(.secondary)
+                .help(word)
+                .accessibilityLabel(word)
+        }
+        if let shield = row.shield {
+            let (symbol, tint) = Self.shield(shield.level)
+            Image(systemName: symbol).font(.caption).foregroundStyle(tint)
+                .help(shield.line)
+                .accessibilityLabel(shield.line.replacingOccurrences(of: "\n", with: ", "))
+        }
+    }
+
+    /// Rust names each booking's icon for GTK's icon theme; SF Symbols have
+    /// their own.
+    static func symbol(forBooking icon: String) -> String {
+        switch icon {
+        case "penguin-mail-bed-symbolic": "bed.double"
+        case "penguin-mail-plane-symbolic": "airplane"
+        case "penguin-mail-parcel-symbolic": "shippingbox"
+        case "penguin-mail-train-symbolic": "tram"
+        case "penguin-mail-car-symbolic": "car"
+        case "penguin-mail-ticket-symbolic": "ticket"
+        case "penguin-mail-receipt-symbolic": "doc.text"
+        default: "shield"
+        }
+    }
+
+    static func shield(_ level: ShieldKind) -> (String, Color) {
+        switch level {
+        case .full: ("checkmark.shield", .green)
+        case .partial: ("shield.lefthalf.filled", .orange)
+        case .warning: ("exclamationmark.shield", .red)
+        }
+    }
+}
+
+/// A row's face: the contact's photo or the sender's logo when Rust found
+/// one, else Rust's initials on its hue.
+struct FaceView: View {
+    let avatar: AvatarData
+    let faces: Faces
+    let palette: [String]
+
+    var body: some View {
+        Group {
+            if let face = faces.image(for: avatar), let image = NSImage(data: face.bytes) {
+                Image(nsImage: image).resizable().scaledToFill()
+            } else {
+                ZStack {
+                    Color(hex: Int(avatar.hue) < palette.count ? palette[Int(avatar.hue)] : "#6f8396")
+                    Text(avatar.initials).font(.caption).fontWeight(.semibold).foregroundStyle(.white)
+                }
+            }
+        }
+        .frame(width: 32, height: 32)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+        .task(id: avatar.faceEmail) { await faces.load(avatar) }
+    }
+}

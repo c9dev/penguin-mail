@@ -99,6 +99,12 @@ public final class MainModel {
     }
 
     let mail: PenguinMail
+    /// How the list looks, as the person set it. Read at the start and when
+    /// the list's settings change.
+    public var listLook: ListLookData?
+    /// The pictures beside the rows.
+    public var faces: Faces
+    @ObservationIgnored private var dayTask: Task<Void, Never>?
     /// The sidebar's naming and removal sheets.
     public let accountSheets: AccountSheets
     private var list: ListHandle?
@@ -107,6 +113,7 @@ public final class MainModel {
     public init(mail: PenguinMail) {
         self.mail = mail
         accountSheets = AccountSheets(mail: mail)
+        faces = Faces(mail: mail)
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
         accountSheets.say = { [weak self] text in self?.say(text) }
@@ -130,6 +137,15 @@ public final class MainModel {
                 if let selection { list?.selected(key: selection, byReader: false) }
             }
         }
+        await readLook()
+        if dayTask == nil {
+            // "Yesterday" goes stale at midnight: Rust words the dates again.
+            dayTask = Task { [weak self] in
+                for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+                    self?.list?.dayChanged()
+                }
+            }
+        }
         await refreshSidebar()
         if mailbox == nil {
             select(mailbox: .unified(standard: .inbox))
@@ -150,6 +166,8 @@ public final class MainModel {
     public func stop() {
         listTask?.cancel()
         listTask = nil
+        dayTask?.cancel()
+        dayTask = nil
         conversation.leave()
         list = nil
     }
@@ -165,6 +183,12 @@ public final class MainModel {
         case .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
         case .settingsChanged(let effects):
+            if effects.contains(where: { [.rowAppearance, .rowColors, .listShape].contains($0) }) {
+                Task { await readLook() }
+            }
+            if effects.contains(.contacts) || effects.contains(.rowAppearance) {
+                faces.forget()
+            }
             settingsChanged(effects)
         case .storageChanged:
             storageChanged()
@@ -180,6 +204,17 @@ public final class MainModel {
     /// A settings change brought in these effects, as the core carried
     /// them out. The host sets it, to restyle the app on a new theme.
     public var settingsChanged: ([EffectKind]) -> Void = { _ in }
+
+    /// Reads how the list looks from the core.
+    func readLook() async {
+        if let look = try? await mail.listLook() { listLook = look }
+    }
+
+    /// Whether the rows have a column for faces: Show Avatars is on and
+    /// some row has a picture to put in it.
+    public var showsAvatarColumn: Bool {
+        listLook?.showAvatars == true && faces.anyFound
+    }
 
     /// The accounts, or how they are named or colored, changed. The host sets
     /// it, to bring an open Settings window up to date.

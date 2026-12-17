@@ -369,3 +369,73 @@ struct MainModelTests {
         #expect(sheet.failure == nil || model.removing == nil)
     }
 }
+
+/// What the list's rows say and draw, as Rust words them.
+@Suite(.serialized, .takesTurns) @MainActor
+struct ThreadRowTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func opened() async throws -> (MainModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        await model.start()
+        return (model, mail)
+    }
+
+    @Test func aRowSpeaksRustsWords() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await until("the inbox rows") { !model.rows.isEmpty }
+        let row = try #require(model.rows.first)
+        #expect(!row.spoken.isEmpty)
+        #expect(row.spoken.contains(row.subject))
+        #expect(!row.dateWords.isEmpty, "Rust words the date; Swift formats none")
+    }
+
+    @Test func aFlagShowsInItsColor() {
+        #expect(FlagTint.color(.red) != FlagTint.color(.blue))
+        let all: [FlagColorKind] = [.red, .orange, .yellow, .green, .blue, .purple, .gray]
+        #expect(Set(all.map { "\(FlagTint.color($0))" }).count == 7, "seven colors, seven tints")
+    }
+
+    @Test func aFaceArrivesForARowAndIsCachedByAddress() async throws {
+        var asked: [String] = []
+        let faces = Faces { email, dmarc in
+            asked.append("\(email) \(dmarc)")
+            return FaceData(mime: "image/png", bytes: Data([1, 2, 3]))
+        }
+        let avatar = AvatarData(hue: 1, initials: "MO", faceEmail: "mara@example.org", dmarcPassed: true)
+        #expect(faces.image(for: avatar) == nil, "nothing is asked for by drawing")
+        await faces.load(avatar)
+        await faces.load(avatar)
+        #expect(asked == ["mara@example.org true"], "one ask per address")
+        #expect(faces.image(for: avatar)?.bytes == Data([1, 2, 3]))
+        #expect(faces.anyFound)
+        faces.forget()
+        #expect(!faces.anyFound)
+        await faces.load(avatar)
+        #expect(asked.count == 2, "forgetting asks again")
+    }
+
+    @Test func turningAvatarsOffDropsTheColumn() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await until("the look") { model.listLook != nil }
+        let faces = Faces { _, _ in FaceData(mime: "image/png", bytes: Data([1])) }
+        let avatar = AvatarData(hue: 0, initials: "A", faceEmail: "a@example.org", dmarcPassed: false)
+        await faces.load(avatar)
+        model.faces = faces
+        #expect(model.showsAvatarColumn, "Show Avatars is on and a face was found")
+        model.listLook?.showAvatars = false
+        #expect(!model.showsAvatarColumn)
+    }
+}

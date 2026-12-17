@@ -294,6 +294,9 @@ pub struct ListLookData {
     pub bold_senders: bool,
     /// The list takes the whole window until a conversation opens.
     pub one_at_a_time: bool,
+    /// The colors, as `#rrggbb`, that an avatar's hue and an account's dot
+    /// index.
+    pub palette: Vec<String>,
 }
 
 #[uniffi::export]
@@ -313,6 +316,10 @@ impl PenguinMail {
                     bold_unread: settings.bold_unread,
                     bold_senders: settings.bold_senders,
                     one_at_a_time: settings.list_layout == ListLayout::FullWidth,
+                    palette: mailrs_client::format::PALETTE
+                        .iter()
+                        .map(|hex| (*hex).to_owned())
+                        .collect(),
                 }
             })
         })

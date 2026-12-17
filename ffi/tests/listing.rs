@@ -673,6 +673,12 @@ fn the_list_look_follows_the_settings() {
             "{mode:?}"
         );
         assert_eq!(look.preview_lines, 2, "{mode:?}");
+        assert_eq!(
+            look.palette.len(),
+            mailrs_client::format::PALETTE.len(),
+            "{mode:?}: the colors a hue or an account dot indexes"
+        );
+        assert!(look.palette.iter().all(|hex| hex.starts_with('#')), "{mode:?}");
         assert!(
             look.show_avatars && look.bold_unread && !look.bold_senders,
             "{mode:?}"
