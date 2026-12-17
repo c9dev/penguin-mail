@@ -278,6 +278,9 @@ pub fn tool_label(name: &str) -> String {
         return label;
     }
     match name {
+        "list_thread_messages" => gettext("Listing conversation messages"),
+        "read_thread_message" => gettext("Reading a message"),
+        "read_thread_attachment" => gettext("Reading an attachment"),
         // The app's own web tools, Anthropic's, and Claude Code's.
         "web_search" | "WebSearch" => gettext("Searching the web"),
         "fetch_page" | "web_fetch" | "WebFetch" => gettext("Reading a web page"),

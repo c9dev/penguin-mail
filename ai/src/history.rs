@@ -11,9 +11,9 @@ use std::collections::VecDeque;
 
 use serde_json::Value;
 
-/// How much of the chat each round may carry, in characters of JSON. The
-/// providers count tokens, so this is a rough stand-in: about four
-/// characters per token puts this near 60,000 tokens.
+/// How much of the chat each round may carry, in bytes of serialized JSON.
+/// This is a history budget, not the provider's token limit; the current
+/// turn stays whole even when it exceeds this budget.
 pub(crate) const BUDGET: usize = 240_000;
 
 /// One message and its length as JSON, measured once when it arrives.
