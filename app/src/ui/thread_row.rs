@@ -10,6 +10,8 @@ use gtk::{glib, pango};
 use mailrs_domain::{FlagColor, Protection, ThreadSummary};
 
 use super::security_marks::{self, protection_word};
+pub use mailrs_client::listing::row::person;
+use mailrs_client::listing::row::{display_name, held_lines, one_line, spoken, with_protection};
 
 use mailrs_client::booking_words;
 use mailrs_client::format::{PALETTE, account_color_index, relative_date};
@@ -367,55 +369,8 @@ pub fn set_avatar_hue(avatar: &adw::Avatar, name: &str, address: &str) {
     }
 }
 
-/// Whose face the row shows, as a name and an address: the recipient on
-/// a row named after who its message goes to, else the newest sender.
-/// The address keys the colour, the photo and the VIP star.
-pub fn person(thread: &ThreadSummary) -> (&str, &str) {
-    match thread.recipient.as_deref() {
-        Some(to) => (to.display(), &to.email),
-        None => (&thread.from, &thread.from_email),
-    }
-}
-
-/// The name an avatar draws its initials from.
-fn display_name(thread: &ThreadSummary) -> &str {
-    let (name, email) = person(thread);
-    if name.trim().is_empty() { email } else { name }
-}
-
 fn flag_class(color: FlagColor) -> &'static str {
     FLAG_CLASSES[FlagColor::ALL.iter().position(|c| *c == color).unwrap_or(0)]
-}
-
-/// What the row says out loud. The dot, the bold and the calendar mark
-/// are on screen, so the words say them too.
-fn spoken(unread: bool, invitation: bool, sender: &str, subject: &str, snippet: &str) -> String {
-    let pattern = match (unread, invitation) {
-        (true, true) => gettext("Unread invitation, {sender}, {subject}, {snippet}"),
-        (true, false) => gettext("Unread, {sender}, {subject}, {snippet}"),
-        (false, true) => gettext("Invitation, {sender}, {subject}, {snippet}"),
-        (false, false) => gettext("{sender}, {subject}, {snippet}"),
-    };
-    fill(
-        &pattern,
-        &[
-            ("sender", sender),
-            ("subject", subject),
-            ("snippet", snippet),
-        ],
-    )
-}
-
-/// `described` with the wrapper's word and the shield's summary after it
-/// while the marks are on.
-fn with_protection(described: String, thread: &ThreadSummary, on: bool) -> String {
-    if !on {
-        return described;
-    }
-    let words = protection_word(thread.protection)
-        .into_iter()
-        .chain(security_marks::level(thread).map(security_marks::summary));
-    words.fold(described, |text, word| format!("{text}, {word}"))
 }
 
 /// `described` with the booking's kind and facts ahead of it.
@@ -844,22 +799,6 @@ fn address_floor_markup(name: &str, address: &str) -> Option<String> {
     Some(sender_markup(name, &format!("{local}@")))
 }
 
-/// A held Send Later row's lines: the hour it goes, and under it the line
-/// that says the server sends it, when the row has one.
-fn held_lines(snippet: &str) -> (&str, Option<&str>) {
-    match snippet.split_once('\n') {
-        Some((when, server)) => (when, Some(server)),
-        None => (snippet, None),
-    }
-}
-
-/// `text` as one paragraph. A label clamps its lines within each
-/// paragraph, so a preview that kept the body's line breaks would show
-/// every line of it.
-fn one_line(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
 #[cfg(test)]
 pub(crate) fn check_appearance() {
     use mailrs_client::settings::{ListDensity, PreviewLines};
@@ -1105,7 +1044,7 @@ pub(crate) fn check_appearance() {
 
 #[cfg(test)]
 mod tests {
-    use super::{address_floor_markup, held_lines, one_line, sender_markup, sender_room, spoken};
+    use super::{address_floor_markup, sender_markup, sender_room};
 
     #[test]
     fn a_compact_sender_takes_a_third_of_the_row_within_its_limits() {
@@ -1114,57 +1053,6 @@ mod tests {
         assert_eq!(sender_room(392, 8), 94);
         assert_eq!(sender_room(1100, 8), 128);
         assert_eq!(sender_room(200, 8), 56);
-    }
-
-    #[test]
-    fn a_held_row_puts_the_servers_line_under_the_hour() {
-        assert_eq!(
-            held_lines(
-                "Sends Mon 19 Oct at 08:30.\nThe server sends it even if Penguin Mail is closed."
-            ),
-            (
-                "Sends Mon 19 Oct at 08:30.",
-                Some("The server sends it even if Penguin Mail is closed.")
-            )
-        );
-        assert_eq!(
-            held_lines("The server has not sent this message yet."),
-            ("The server has not sent this message yet.", None)
-        );
-    }
-
-    #[test]
-    fn a_row_addressed_to_someone_draws_their_face() {
-        let theo = mailrs_domain::Address {
-            name: Some("Theo Brandt".into()),
-            email: "theo@example.org".into(),
-        };
-        let sent = mailrs_domain::ThreadSummary {
-            from: "To Theo Brandt".into(),
-            from_email: "me@example.org".into(),
-            recipient: Some(Box::new(theo)),
-            ..Default::default()
-        };
-        assert_eq!(super::person(&sent), ("Theo Brandt", "theo@example.org"));
-        assert_eq!(super::display_name(&sent), "Theo Brandt");
-        let received = mailrs_domain::ThreadSummary {
-            from: "Ines Duarte".into(),
-            from_email: "ines@example.org".into(),
-            ..Default::default()
-        };
-        assert_eq!(
-            super::person(&received),
-            ("Ines Duarte", "ines@example.org")
-        );
-        assert_eq!(super::display_name(&received), "Ines Duarte");
-    }
-
-    #[test]
-    fn a_preview_shows_as_one_paragraph() {
-        // A label clamps its lines within each paragraph, so a preview
-        // stored with line breaks would grow the row.
-        assert_eq!(one_line("Hi\r\n\r\nSee you\n  soon"), "Hi See you soon");
-        assert_eq!(one_line("  plain "), "plain");
     }
 
     #[test]
@@ -1206,25 +1094,5 @@ mod tests {
     #[test]
     fn the_sender_line_escapes_markup() {
         assert_eq!(sender_markup("A & <B>", ""), "A &amp; &lt;B&gt;");
-    }
-
-    #[test]
-    fn a_row_says_what_its_marks_show() {
-        assert_eq!(
-            spoken(false, false, "Ann", "Rent", "Due Friday"),
-            "Ann, Rent, Due Friday"
-        );
-        assert_eq!(
-            spoken(true, false, "Ann", "Rent", "Due Friday"),
-            "Unread, Ann, Rent, Due Friday"
-        );
-        assert_eq!(
-            spoken(false, true, "Priya", "Design review", "Wednesday"),
-            "Invitation, Priya, Design review, Wednesday"
-        );
-        assert_eq!(
-            spoken(true, true, "Priya", "Design review", "Wednesday"),
-            "Unread invitation, Priya, Design review, Wednesday"
-        );
     }
 }

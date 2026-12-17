@@ -2811,6 +2811,7 @@ version = "1.1.2"
 dependencies = [
  "anyhow",
  "async-channel 2.5.0",
+ "chrono",
  "futures",
  "mailrs-client",
  "mailrs-discover",

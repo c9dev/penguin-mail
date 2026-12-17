@@ -37,6 +37,7 @@ pub mod core_lists;
 pub mod feed;
 pub mod navigation;
 pub mod on_screen;
+pub mod row;
 
 #[cfg(test)]
 mod fake;

@@ -30,6 +30,8 @@ mailrs-sync.workspace = true
 mailrs-tls.workspace = true
 # Server Settings names the discovered servers by their own types.
 mailrs-discover.workspace = true
+# A row dates itself against the clock now.
+chrono.workspace = true
 uniffi.workspace = true
 # The own-thread executor, and the answer each call awaits.
 futures.workspace = true

@@ -595,3 +595,101 @@ fn an_answer_for_a_search_already_changed_is_never_shown() {
         }
     }
 }
+
+#[test]
+fn a_row_carries_its_date_words_and_avatar() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        assert!(!shown.rows.is_empty());
+        for row in &shown.rows {
+            assert!(!row.date_words.is_empty(), "{mode:?}: {row:?}");
+            assert!(!row.spoken.is_empty(), "{mode:?}");
+            assert!(!row.person_email.is_empty(), "{mode:?}");
+            let avatar = row.avatar.as_ref().expect("Show Avatars is on");
+            assert!(!avatar.initials.is_empty(), "{mode:?}");
+            assert!(
+                (avatar.hue as usize) < mailrs_client::format::PALETTE.len(),
+                "{mode:?}: a hue from the palette"
+            );
+        }
+        // Several accounts' mail is in All Inboxes, so each row has its dot.
+        assert!(
+            shown.rows.iter().all(|row| row.account_dot.is_some()),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn a_flag_color_reaches_the_row() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        for row in &shown.rows {
+            assert_eq!(
+                row.flagged,
+                row.flag.is_some(),
+                "{mode:?}: a flagged row has a color"
+            );
+        }
+    }
+}
+
+#[test]
+fn day_changed_rewords_the_dates() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let before: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
+        shown.list.day_changed();
+        shown.until(&mut running, "the rows again", |s| {
+            matches!(s.log.last(), Some(Heard::Replace { .. }))
+        });
+        let after: Vec<ThreadKey> = shown.rows.iter().map(key).collect();
+        assert_eq!(before, after, "{mode:?}: the same rows, in the same order");
+    }
+}
+
+#[test]
+fn the_list_look_follows_the_settings() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let look = running.wait(30, mail.list_look()).unwrap();
+        assert_eq!(
+            look.density,
+            mailrs_ffi::DensityKind::Comfortable,
+            "{mode:?}"
+        );
+        assert_eq!(look.preview_lines, 2, "{mode:?}");
+        assert!(
+            look.show_avatars && look.bold_unread && !look.bold_senders,
+            "{mode:?}"
+        );
+        change_settings(&mut running, |settings| {
+            settings.list_density = mailrs_client::settings::ListDensity::Compact;
+            settings.preview_lines = mailrs_client::settings::PreviewLines::One;
+            settings.list_layout = mailrs_client::settings::ListLayout::FullWidth;
+        });
+        running.mail.accounts_changed();
+        let mail = Arc::clone(&running.mail);
+        let look = running.wait(30, mail.list_look()).unwrap();
+        assert_eq!(look.density, mailrs_ffi::DensityKind::Compact, "{mode:?}");
+        assert_eq!(look.preview_lines, 1, "{mode:?}");
+        assert!(
+            look.one_at_a_time,
+            "{mode:?}: full width shows the list or the thread"
+        );
+    }
+}

@@ -54,6 +54,7 @@ pub mod route_choice;
 pub mod rules;
 pub mod sanitize;
 pub mod search;
+pub mod security_words;
 pub mod sending;
 pub mod servers;
 pub mod shortcuts;

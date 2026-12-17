@@ -24,15 +24,22 @@ use mailrs_client::listing::core_lists::CoreLists;
 use mailrs_client::listing::feed::{Named, Refresh};
 use mailrs_client::listing::navigation::{Navigation, neighbour};
 use mailrs_client::listing::on_screen::{Redraw, Revealed};
+use mailrs_client::listing::row::{self, RowContext};
 use mailrs_client::listing::{ListingRun, Lists, Pane};
 use mailrs_client::press::aftermath::{Aftermath, Cause};
 use mailrs_client::sending::Clock;
+use mailrs_domain::security::Level;
 use mailrs_domain::translate::{gettext, with_reason};
-use mailrs_domain::{Account, AccountId, Category, ChangeEvent, Label, Target, ThreadSummary};
+use mailrs_domain::{
+    Account, AccountId, Category, ChangeEvent, FlagColor, Label, Target, ThreadSummary,
+};
 use mailrs_sync::{Listing, Loaded, Mailbox, Outcome, Scope, View};
+
+use mailrs_client::settings::{ListDensity, ListLayout};
 
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
+use crate::error::FfiError;
 use crate::events::{EngineEvent, EngineListener};
 use crate::owner::{Owned, Preferences, TaskSpawner};
 
@@ -49,7 +56,70 @@ pub struct ThreadKey {
     pub message_id: Option<String>,
 }
 
-/// One row of the thread list.
+/// One of the seven colors a flag takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum FlagColorKind {
+    Red,
+    Orange,
+    Yellow,
+    Green,
+    Blue,
+    Purple,
+    Gray,
+}
+
+impl From<FlagColor> for FlagColorKind {
+    fn from(color: FlagColor) -> FlagColorKind {
+        match color {
+            FlagColor::Red => FlagColorKind::Red,
+            FlagColor::Orange => FlagColorKind::Orange,
+            FlagColor::Yellow => FlagColorKind::Yellow,
+            FlagColor::Green => FlagColorKind::Green,
+            FlagColor::Blue => FlagColorKind::Blue,
+            FlagColor::Purple => FlagColorKind::Purple,
+            FlagColor::Gray => FlagColorKind::Gray,
+        }
+    }
+}
+
+/// A row's face: which of the palette's hues its initials sit on, the
+/// initials, and the lower-cased address a photo or a logo is looked up by.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AvatarData {
+    pub hue: u32,
+    pub initials: String,
+    pub face_email: Option<String>,
+}
+
+/// What the sender checks add up to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ShieldKind {
+    Full,
+    Partial,
+    Warning,
+}
+
+/// The shield on a row: its level, and the summary and one line a check,
+/// for the tooltip and the screen reader.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ShieldData {
+    pub level: ShieldKind,
+    pub line: String,
+}
+
+/// A booking's line on a row.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BookingLineData {
+    /// The name of the mark's SF Symbol-like icon, which Swift maps.
+    pub icon: String,
+    pub kind: String,
+    pub fact: String,
+    /// What a screen reader says ahead of the row.
+    pub spoken: String,
+}
+
+/// One row of the thread list. Rust words every line of it and decides
+/// which marks show; Swift draws.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct ThreadRow {
     pub account: i64,
@@ -57,39 +127,102 @@ pub struct ThreadRow {
     /// Set when the row stands for one message, as it does when the list
     /// does not group conversations.
     pub message_id: Option<String>,
+    /// The subject, or "(no subject)".
     pub subject: String,
-    /// Who sent the newest message, or, in Sent, whom it went to.
+    /// Who sent the newest message, or "Unknown sender".
     pub from: String,
+    /// The preview as one paragraph, or the hour a held row goes at.
     pub snippet: String,
+    /// The line the server sends a held row by, under the hour.
+    pub note: Option<String>,
+    /// How many lines of preview the row has; none means no preview.
+    pub snippet_lines: u8,
     /// When the newest message came, in milliseconds since the epoch.
     pub date: i64,
+    /// The date in words: the hour, "Yesterday", a weekday or a day.
+    pub date_words: String,
     pub unread: bool,
     pub flagged: bool,
+    /// The flag's color, for a flagged row.
+    pub flag: Option<FlagColorKind>,
     pub attachments: bool,
     /// How many messages the thread holds.
     pub count: u32,
+    /// Whose face the row shows: the recipient on a row named after who it
+    /// went to, else the sender.
+    pub person: String,
+    pub person_email: String,
+    /// What a screen reader says for the row.
+    pub spoken: String,
+    /// None while Show Avatars is off.
+    pub avatar: Option<AvatarData>,
+    pub vip: bool,
+    /// Which of the account colors the row's dot has, with several accounts.
+    pub account_dot: Option<u32>,
+    pub muted: bool,
+    pub invitation: bool,
+    /// The wrapper's word, while the marks are on.
+    pub protection: Option<String>,
+    pub shield: Option<ShieldData>,
+    pub booking: Option<BookingLineData>,
+    /// A Send Later row: it shows no date of its own.
+    pub scheduled: bool,
+    /// A Send Later row the server holds.
+    pub held: bool,
+    pub outbox: bool,
 }
 
-impl From<ThreadSummary> for ThreadRow {
-    fn from(row: ThreadSummary) -> ThreadRow {
-        ThreadRow {
-            account: row.account_id,
-            thread_id: row.id,
-            message_id: row.message_id,
-            subject: row.subject,
-            from: row.from,
-            snippet: row.snippet,
-            date: row.last_message_at,
-            unread: row.unread,
-            flagged: row.starred,
-            attachments: row.has_attachments,
-            count: u32::try_from(row.message_count).unwrap_or(0),
-        }
+fn thread_row(row: ThreadSummary, context: &RowContext) -> ThreadRow {
+    let shown = row::shown(&row, context);
+    ThreadRow {
+        account: row.account_id,
+        outbox: mailrs_sync::mailbox::outbox_id(&row.id).is_some(),
+        thread_id: row.id,
+        message_id: row.message_id,
+        subject: shown.subject,
+        from: shown.from,
+        snippet: shown.snippet,
+        note: shown.note,
+        snippet_lines: shown.snippet_lines,
+        date: row.last_message_at,
+        date_words: shown.date_words,
+        unread: row.unread,
+        flagged: row.starred,
+        flag: shown.flag.map(FlagColorKind::from),
+        attachments: row.has_attachments,
+        count: u32::try_from(row.message_count).unwrap_or(0),
+        person: shown.person,
+        person_email: shown.person_email,
+        spoken: shown.spoken,
+        avatar: shown.avatar.map(|face| AvatarData {
+            hue: u32::try_from(face.hue).unwrap_or(0),
+            initials: face.initials,
+            face_email: face.face_email,
+        }),
+        vip: shown.vip,
+        account_dot: shown
+            .account_dot
+            .map(|index| u32::try_from(index).unwrap_or(0)),
+        muted: row.muted,
+        invitation: row.invitation && shown.booking.is_none(),
+        protection: shown.protection,
+        shield: shown.shield.map(|(level, line)| ShieldData {
+            level: match level {
+                Level::Full => ShieldKind::Full,
+                Level::Partial => ShieldKind::Partial,
+                Level::Warning => ShieldKind::Warning,
+            },
+            line,
+        }),
+        booking: shown.booking.map(|line| BookingLineData {
+            icon: line.icon.to_owned(),
+            kind: line.kind,
+            fact: line.fact,
+            spoken: line.spoken,
+        }),
+        scheduled: row.scheduled,
+        held: row.held,
     }
-}
-
-fn rows(rows: Vec<ThreadSummary>) -> Vec<ThreadRow> {
-    rows.into_iter().map(ThreadRow::from).collect()
 }
 
 /// Where a list's rows go. Swift implements it; every call comes on the
@@ -139,8 +272,50 @@ pub struct ListHandle {
     key: u64,
 }
 
+/// How dense the list's rows are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum DensityKind {
+    Comfortable,
+    Compact,
+}
+
+/// How the list looks, as the person set it: what a row's own words do not
+/// carry.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ListLookData {
+    pub density: DensityKind,
+    /// How many lines of preview a row has, none to two.
+    pub preview_lines: u8,
+    pub show_avatars: bool,
+    pub bold_unread: bool,
+    pub bold_senders: bool,
+    /// The list takes the whole window until a conversation opens.
+    pub one_at_a_time: bool,
+}
+
 #[uniffi::export]
 impl PenguinMail {
+    /// How the list looks, from Settings.
+    pub async fn list_look(&self) -> Result<ListLookData, FfiError> {
+        self.run(|owned| -> LocalBoxFuture<'static, ListLookData> {
+            let settings = owned.settings.settings();
+            Box::pin(async move {
+                ListLookData {
+                    density: match settings.list_density {
+                        ListDensity::Comfortable => DensityKind::Comfortable,
+                        ListDensity::Compact => DensityKind::Compact,
+                    },
+                    preview_lines: u8::try_from(settings.preview_lines.count()).unwrap_or(0),
+                    show_avatars: settings.show_avatars,
+                    bold_unread: settings.bold_unread,
+                    bold_senders: settings.bold_senders,
+                    one_at_a_time: settings.list_layout == ListLayout::FullWidth,
+                }
+            })
+        })
+        .await
+    }
+
     /// Opens a thread list that hands its rows to `sink`. It lists
     /// nothing until a mailbox is shown.
     pub fn open_list(self: Arc<Self>, sink: Arc<dyn ListSink>) -> Arc<ListHandle> {
@@ -224,6 +399,17 @@ impl ListHandle {
     /// the servers.
     pub fn search(&self, text: String) {
         self.on_list(move |list| list.ask(Asked::Search(text)));
+    }
+
+    /// The day turned over: every row's date is worded again, so
+    /// "Yesterday" does not go stale at midnight.
+    pub fn day_changed(&self) {
+        self.on_list(|list| {
+            let rows = list.shared.rows.borrow().clone();
+            if !rows.is_empty() {
+                list.shared.sink.replace(list.shared.shown(rows));
+            }
+        });
     }
 
     /// The search field closed: a search still out stops, and the mailbox
@@ -314,6 +500,19 @@ fn key_of(row: &ThreadSummary) -> ThreadKey {
 }
 
 impl Shared {
+    /// `rows`, worded for Swift with the settings and the accounts now.
+    fn shown(&self, rows: Vec<ThreadSummary>) -> Vec<ThreadRow> {
+        let settings = self.settings.settings();
+        let context = RowContext {
+            settings: &settings,
+            now: chrono::Local::now(),
+            several_accounts: self.accounts.borrow().len() > 1,
+        };
+        rows.into_iter()
+            .map(|row| thread_row(row, &context))
+            .collect()
+    }
+
     fn select(&self, key: Option<ThreadKey>, by_reader: bool) {
         let position = key.as_ref().and_then(|key| {
             self.rows
@@ -649,7 +848,7 @@ impl Pane for ListPane {
         *self.0.rows.borrow_mut() = listing.rows.clone();
         self.0
             .sink
-            .set_rows(rows(listing.rows), listing.title, more);
+            .set_rows(self.0.shown(listing.rows), listing.title, more);
     }
 
     fn append(&self, listing: Listing) {
@@ -658,7 +857,7 @@ impl Pane for ListPane {
             .rows
             .borrow_mut()
             .extend(listing.rows.iter().cloned());
-        self.0.sink.append(rows(listing.rows), more);
+        self.0.sink.append(self.0.shown(listing.rows), more);
     }
 
     fn replace(&self, changed: &[Named], fresh: Vec<ThreadSummary>, _title: &str, _subtitle: &str) {
@@ -678,7 +877,7 @@ impl Pane for ListPane {
             }
             held.clone()
         };
-        self.0.sink.replace(rows(held));
+        self.0.sink.replace(self.0.shown(held));
     }
 
     fn drop_rows(&self, gone: &[Target]) {
