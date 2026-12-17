@@ -83,6 +83,190 @@ pub struct ActOutcome {
     pub next: Option<ThreadKey>,
 }
 
+/// Every command the window's menus, toolbar and menu bar can name. Swift
+/// asks `commands` for each one's words and whether it is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
+pub enum CommandId {
+    Archive,
+    Trash,
+    Junk,
+    ToggleFlag,
+    FlagColor,
+    ClearFlag,
+    ToggleRead,
+    MarkRead,
+    MarkUnread,
+    Mute,
+    Label,
+    MoveTo,
+    Tag,
+    Remind,
+    CancelReminder,
+    DismissFollowUp,
+    DeleteForever,
+    CreateRule,
+    Export,
+    ViewSource,
+    Print,
+    Unsubscribe,
+    BlockSender,
+    AlwaysLoadImages,
+    CategorizeSender,
+    ToggleVip,
+    OpenWindow,
+    Reply,
+    ReplyAll,
+    Forward,
+    OutboxSend,
+    OutboxEdit,
+    OutboxDelete,
+}
+
+/// One command: its words, and whether it is on for what is selected.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct CommandState {
+    pub id: CommandId,
+    pub on: bool,
+    pub title: String,
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// What each command says and whether it is on, for `keys` selected in
+    /// the mailbox `from`: the window's one table of gates, read as the GTK
+    /// window reads it.
+    pub async fn commands(
+        &self,
+        keys: Vec<ThreadKey>,
+        from: MailboxKey,
+    ) -> Result<Vec<CommandState>, FfiError> {
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Result<Vec<CommandState>, FfiError>> {
+                Box::pin(commands(owned, keys, from))
+            },
+        )
+        .await?
+    }
+}
+
+async fn commands(
+    owned: Rc<Owned>,
+    keys: Vec<ThreadKey>,
+    from: MailboxKey,
+) -> Result<Vec<CommandState>, FfiError> {
+    use mailrs_client::press::gates::{self, Marks, Scene};
+    let settings = owned.settings.settings();
+    let read = accounts::read(&owned.core, &settings)
+        .await
+        .map_err(FfiError::failed)?;
+    let mailbox = from.mailbox(&read.mail);
+    let rows = stored(&owned.core, keys).await?;
+    let offers = |id| {
+        let running = owned.core.account(id);
+        mailrs_client::offered::offers_for(running.as_ref().map(|sync| sync.services()))
+    };
+    let reached: Vec<(i64, mailrs_sync::Offers)> = if rows.is_empty() {
+        // With nothing selected, an action reaches the accounts of the mailbox.
+        match mailbox.account() {
+            Some(id) => vec![(id, offers(id))],
+            None => read
+                .mail
+                .iter()
+                .map(|(account, _)| (account.id, offers(account.id)))
+                .collect(),
+        }
+    } else {
+        rows.iter()
+            .map(|row| (row.account_id, offers(row.account_id)))
+            .collect()
+    };
+    let one = rows.len() == 1;
+    let scene = Scene {
+        space: mailrs_client::settings::Space::Mail,
+        mailbox: mailbox.clone(),
+        detached: false,
+        open: one.then(|| reached[0].1),
+        reached,
+        all: read
+            .mail
+            .iter()
+            .map(|(account, _)| offers(account.id))
+            .collect(),
+    };
+    let table = gates::table(&scene);
+    let marks = Marks {
+        muted: !rows.is_empty() && rows.iter().all(|row| row.muted),
+        flagged: !rows.is_empty() && rows.iter().all(|row| row.starred),
+        unread: rows.iter().any(|row| row.unread),
+    };
+    let words = gates::words(Some(&mailbox), marks);
+    let any = !rows.is_empty();
+    let in_trash = mailbox.folder() == Some(mailrs_domain::Folder::Trash);
+    let gate = |name: &str| gates::allows(&table, name);
+    use CommandId::*;
+    let state = |id: CommandId, on: bool, title: String| CommandState { id, on, title };
+    let word = mailrs_domain::translate::gettext;
+    Ok(vec![
+        state(Archive, any, word("Archive")),
+        state(
+            Trash,
+            any && gate("trash") && !in_trash,
+            words.trash.clone(),
+        ),
+        state(Junk, any, words.junk),
+        state(ToggleFlag, any, words.flag),
+        state(FlagColor, any, word("Flag Color")),
+        state(ClearFlag, any, word("Clear Flag")),
+        state(ToggleRead, any, words.read),
+        state(MarkRead, any, word("Mark as Read")),
+        state(MarkUnread, any, word("Mark as Unread")),
+        state(Mute, any, words.mute),
+        state(Label, any, word("Labels")),
+        state(MoveTo, any, word("Move to")),
+        state(Tag, any && gate("tag"), word("Tags")),
+        state(Remind, any, word("Remind Me")),
+        state(CancelReminder, any, word("Cancel Reminder")),
+        state(
+            DismissFollowUp,
+            any && gate("dismiss-follow-up"),
+            word("Dismiss Follow-Up"),
+        ),
+        state(
+            DeleteForever,
+            any && in_trash && gate("trash"),
+            word("Delete Forever"),
+        ),
+        state(
+            CreateRule,
+            any && gate("create-rule"),
+            word("Create Rule from This Message…"),
+        ),
+        state(Export, any, word("Export…")),
+        state(ViewSource, one, word("View Source")),
+        state(Print, one, word("Print…")),
+        state(Unsubscribe, one, word("Unsubscribe")),
+        state(
+            BlockSender,
+            one && gate("block-sender"),
+            word("Block Sender…"),
+        ),
+        state(AlwaysLoadImages, one, word("Always Load Images…")),
+        state(
+            CategorizeSender,
+            one && gate("categorize-sender"),
+            word("Categorize Sender"),
+        ),
+        state(ToggleVip, one, word("Add to VIPs")),
+        state(OpenWindow, one, word("Open in New Window")),
+        state(Reply, one, word("Reply")),
+        state(ReplyAll, one, word("Reply All")),
+        state(Forward, one, word("Forward")),
+        state(OutboxSend, any && gate("outbox-send"), word("Send Now")),
+        state(OutboxEdit, any && gate("outbox-edit"), word("Edit")),
+        state(OutboxDelete, any && gate("outbox-delete"), word("Delete")),
+    ])
+}
+
 #[uniffi::export]
 impl PenguinMail {
     /// Runs `command` on `threads`, picked from the mailbox `from`. A key

@@ -34,7 +34,7 @@ pub use accounts::{
     AccountRow, AccountStatus, BannerRow, FixKind, FolderKind, MailboxKey, MailboxKind, MailboxRow,
     StandardBox, StatusKindData,
 };
-pub use actions::{ActOutcome, MailCommand};
+pub use actions::{ActOutcome, CommandId, CommandState, MailCommand};
 pub use compose::{
     AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,
     quit_patience_seconds,

@@ -16,6 +16,7 @@ use mailrs_sync::{History, MailAction, MovedFrom, Offers, TriageAction};
 
 pub mod action;
 pub mod aftermath;
+pub mod gates;
 pub mod reach;
 pub mod triage;
 pub mod undo;

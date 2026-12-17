@@ -677,3 +677,87 @@ fn archive_from_a_search_acts_as_the_gtk_window_does_from_one() {
         assert_eq!(got(&outcome), want, "{mode:?}");
     }
 }
+
+fn command(
+    states: &[mailrs_ffi::CommandState],
+    id: mailrs_ffi::CommandId,
+) -> &mailrs_ffi::CommandState {
+    states
+        .iter()
+        .find(|state| state.id == id)
+        .unwrap_or_else(|| panic!("no state for {id:?}"))
+}
+
+#[test]
+fn the_commands_of_a_demo_inbox_row_say_their_words() {
+    use mailrs_ffi::CommandId::*;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let row = shown
+            .rows
+            .iter()
+            .find(|r| r.unread && !r.flagged)
+            .expect("an unread row");
+        let mail = Arc::clone(&running.mail);
+        let (keys, from) = (vec![key(row)], unified(StandardBox::Inbox));
+        let states = running
+            .wait(30, async move { mail.commands(keys, from).await })
+            .unwrap();
+        assert!(command(&states, Archive).on, "{mode:?}");
+        assert_eq!(command(&states, Trash).title, "Move to Trash", "{mode:?}");
+        assert_eq!(command(&states, Junk).title, "Junk", "{mode:?}");
+        assert_eq!(command(&states, Mute).title, "Mute", "{mode:?}");
+        assert_eq!(command(&states, ToggleFlag).title, "Flag", "{mode:?}");
+        assert_eq!(
+            command(&states, ToggleRead).title,
+            "Mark as Read",
+            "{mode:?}"
+        );
+        assert!(
+            command(&states, Reply).on,
+            "{mode:?}: one row can be answered"
+        );
+        assert!(
+            !command(&states, OutboxSend).on,
+            "{mode:?}: the Outbox's own"
+        );
+        assert!(!command(&states, DismissFollowUp).on, "{mode:?}");
+    }
+}
+
+#[test]
+fn a_selection_across_two_accounts_offers_no_tags_and_no_reply() {
+    use mailrs_ffi::CommandId::*;
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let first = shown.rows[0].account;
+        let other = shown
+            .rows
+            .iter()
+            .find(|r| r.account != first)
+            .expect("a second account");
+        let keys = vec![key(&shown.rows[0]), key(other)];
+        let mail = Arc::clone(&running.mail);
+        let from = unified(StandardBox::Inbox);
+        let states = running
+            .wait(30, async move { mail.commands(keys, from).await })
+            .unwrap();
+        assert!(!command(&states, Tag).on, "{mode:?}: tags need one account");
+        assert!(
+            !command(&states, Reply).on,
+            "{mode:?}: reply needs one conversation"
+        );
+        assert!(
+            command(&states, Archive).on,
+            "{mode:?}: archive reaches both"
+        );
+    }
+}

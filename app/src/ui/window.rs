@@ -272,27 +272,6 @@ pub(crate) fn track_dark_class(window: &adw::Window) {
     });
 }
 
-/// The toast after erasing.
-fn deleted_forever_message(count: usize, threaded: bool) -> String {
-    let number = count.to_string();
-    let values = [("count", number.as_str())];
-    match (threaded, count) {
-        (_, 1) => gettext("Deleted forever"),
-        (true, _) => fill_plural(
-            "Deleted {count} conversation forever",
-            "Deleted {count} conversations forever",
-            count,
-            &values,
-        ),
-        (false, _) => fill_plural(
-            "Deleted {count} message forever",
-            "Deleted {count} messages forever",
-            count,
-            &values,
-        ),
-    }
-}
-
 /// What a row of the label popover says. The tick beside the name is the
 /// only sign that a label is already on the mail, so the name carries it.
 fn label_row_name(label: &str, applied: bool) -> String {
@@ -324,33 +303,7 @@ fn filing_choice(filing: Filing, id: &str, name: &str, applied: bool) -> Press {
     }
 }
 
-/// What choosing a row does when the picker was opened as Move to: on a
-/// label account a row not yet on the mail puts it there and takes the
-/// mail out of the mailbox it is shown in, as a drop onto that label does.
-fn move_choice(
-    filing: Filing,
-    account_id: AccountId,
-    id: &str,
-    name: &str,
-    applied: bool,
-) -> Press {
-    match filing {
-        Filing::Labels if !applied => Press::Drop(Mailbox::Label {
-            account_id,
-            label_id: id.to_string(),
-            name: name.to_string(),
-        }),
-        _ => filing_choice(filing, id, name, applied),
-    }
-}
-
-/// The toast after adding or removing a VIP.
-fn vip_message(added: bool, who: &str) -> String {
-    match added {
-        true => fill(&gettext("Added {person} to VIPs"), &[("person", who)]),
-        false => fill(&gettext("Removed {person} from VIPs"), &[("person", who)]),
-    }
-}
+use mailrs_client::press::words::{deleted_forever as deleted_forever_message, vip_changed as vip_message};
 
 /// What a mailbox that would not load says.
 fn load_failed(err: &impl std::fmt::Display) -> String {

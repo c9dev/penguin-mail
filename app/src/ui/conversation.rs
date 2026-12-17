@@ -1236,15 +1236,9 @@ impl ConversationView {
         self.buttons.junk.set_icon_name(junk_icon);
         self.buttons.junk.set_tooltip_text(Some(&junk_tip));
         name_with_shortcut(&self.buttons.junk, &junk_tip);
-        let trash = match folder {
-            Some(Folder::Trash) => gettext("Delete Forever"),
-            _ => gettext("Move to Trash"),
-        };
+        let words = mailrs_client::press::gates::words_in(folder, Default::default());
+        let (trash, junk) = (words.trash, words.junk);
         self.many_trash.set_label(&trash);
-        let junk = match folder {
-            Some(Folder::Junk) => gettext("Not Junk"),
-            _ => gettext("Junk"),
-        };
         self.many_junk.set_label(&junk);
         // The section is built again rather than edited in place, because
         // the trash item comes and goes and would move the junk item.
