@@ -295,4 +295,83 @@ struct SettingsModelTests {
         #expect(!sheet.asking, "Rust's question reached a window that is gone")
         #expect(sheet.body == model.keyboard?.recordBody)
     }
+
+    @Test func theAccountsListMovesAnAccountAndKeepsADefault() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let list = try #require(model.accountsList)
+        #expect(list.rows.count >= 3)
+        let first = list.rows[0]
+        #expect(!first.canMoveUp && first.canMoveDown)
+        await model.moveAccount(first.id, step: 1)
+        #expect(model.accountsList?.rows[1].id == first.id)
+        await model.setDefault(task: nil, 2)
+        #expect(model.accountsList?.general.selected == 2)
+        await model.setUseForAll(true)
+        #expect(model.accountsList?.tasksEnabled == false)
+    }
+
+    @Test func aSignatureIsKeptAndShownInTheList() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.open(account: id)
+        await model.setSignature(id, "Dana\nPenguin Mail")
+        #expect(model.accountsList?.rows.first { $0.id == id }?.preview.contains("Dana") == true)
+        #expect(model.accountPages[id]?.signature == "Dana\nPenguin Mail")
+        #expect(model.spaces[id] != nil)
+    }
+
+    @Test func theAddressSheetWaitsOnRustsAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.open(account: id)
+        let own = try #require(model.accountPages[id]?.senders.rows.first)
+        model.editSender(account: id, nil)
+        let draft = try #require(model.sender)
+        draft.email = own.sender.email
+        await model.checkSender()
+        #expect(!draft.ready, "the account's own address is listed already")
+        draft.email = "dana+shop@example.org"
+        await model.checkSender()
+        #expect(draft.ready)
+        await model.saveSender()
+        #expect(model.sender == nil)
+        #expect(model.accountPages[id]?.senders.rows.contains { $0.sender.email == "dana+shop@example.org" } == true)
+        let added = try #require(model.accountPages[id]?.senders.rows.first { $0.sender.email == "dana+shop@example.org" })
+        model.editSender(account: id, added)
+        await model.removeSender()
+        #expect(model.accountPages[id]?.senders.rows.contains { $0.sender.email == "dana+shop@example.org" } == false)
+    }
+
+    @Test func grantAccessHandsRustsAnswerToTheHost() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        var heard: [(Int64, GrantData)] = []
+        model.grant = { heard.append(($0, $1)) }
+        await model.grantAccess(id)
+        #expect(heard.count == 1 && heard[0].0 == id)
+    }
+
+    /// Review Focus 3: the window closes before the core answers.
+    @Test func aClosedAccountsPaneDropsItsAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let loading = Task { await model.load(.accounts) }
+        model.close()
+        await loading.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.accountsList == nil, "the answer reached a window that is gone")
+        #expect(model.accountPages.isEmpty)
+        var heard = 0
+        model.grant = { _, _ in heard += 1 }
+        await model.grantAccess(1)
+        #expect(heard == 0)
+    }
 }

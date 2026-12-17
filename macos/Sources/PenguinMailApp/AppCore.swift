@@ -220,6 +220,12 @@ final class AppCore {
         let model = await SettingsModel.open(mail: mail)
         // The window went while the core was answering: nothing keeps it.
         guard settingsWanted else { return model?.close() ?? () }
+        model?.grant = { [unowned self] account, how in
+            switch how {
+            case .connectCalendar: addAccount(.consent(account: account))
+            case .signInAgain: Task { await signInAgain(account: account) }
+            }
+        }
         settings = model
     }
 

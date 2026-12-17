@@ -26,6 +26,9 @@ public struct SettingsWindow: View {
 
         var body: some View {
             TabView(selection: $model.selected) {
+                Tab(tr("Accounts"), systemImage: "at", value: SettingsModel.Pane.accounts) {
+                    AccountsSettings(model: model)
+                }
                 Tab(tr("Reading"), systemImage: "envelope.open", value: SettingsModel.Pane.reading) {
                     ReadingPane(model: model)
                 }

@@ -30,6 +30,18 @@ public final class SettingsModel {
     public private(set) var keyboard: KeyboardPane?
     /// The key recording sheet, while one is open.
     public var recording: KeyRecording?
+    public private(set) var accountsList: AccountsPane?
+    public private(set) var accountPages: [Int64: AccountPane] = [:]
+    public private(set) var spaces: [Int64: SpaceData] = [:]
+    /// What an account's last change said when it failed, by account.
+    public private(set) var accountNotes: [Int64: String] = [:]
+    /// The address sheet, while one is open.
+    public var sender: SenderDraft?
+    /// The signature sheet of an address, while one is open.
+    public var senderSignature: SenderSignatureDraft?
+    /// Grant Access for an account: how it signs in again. The host sets
+    /// it.
+    public var grant: (Int64, GrantData) -> Void = { _, _ in }
     public private(set) var writing: [PaneGroup] = []
     public private(set) var templates: [TemplateRow] = []
     public private(set) var templatesWords: TemplatesWords?
@@ -92,6 +104,11 @@ public final class SettingsModel {
             if let list { templates = list }
             templatesWords = handle.templatesWords()
             if let accounts { hasAccounts = !accounts.isEmpty }
+        case .accounts:
+            let list = try? await handle.accountsPane()
+            guard !closed else { return }
+            if let list { accountsList = list }
+            if let id = selectedAccount { await loadAccount(id) }
         case .keyboard:
             let pane = try? await handle.keyboard()
             guard !closed, let pane else { return }
@@ -167,6 +184,131 @@ public final class SettingsModel {
         guard let handle else { return }
         _ = try? await handle.setSync(key: key, index: index)
         await load(.sync)
+    }
+
+    /// Reads one account's page, and the space its server reports.
+    public func loadAccount(_ id: Int64) async {
+        guard let handle else { return }
+        let page = try? await handle.account(id: id)
+        let space = try? await mail.space(account: id)
+        guard !closed else { return }
+        if let page { accountPages[id] = page } else { accountPages[id] = nil }
+        if let space { spaces[id] = space }
+    }
+
+    /// Opens an account's section, and closes the one before.
+    public func open(account id: Int64?) async {
+        selectedAccount = id
+        if let id { await loadAccount(id) }
+    }
+
+    /// Chooses the account for a task, or the general default when `task` is nil.
+    public func setDefault(task: UInt32?, _ index: UInt32) async {
+        guard let handle else { return }
+        _ = try? await handle.setDefault(task: task, index: index)
+        await load(.accounts)
+    }
+
+    public func setUseForAll(_ on: Bool) async {
+        guard let handle else { return }
+        try? await handle.setUseForAll(on: on)
+        await load(.accounts)
+    }
+
+    public func moveAccount(_ id: Int64, step: Int32) async {
+        guard let handle else { return }
+        try? await handle.moveAccount(account: id, step: step)
+        await load(.accounts)
+    }
+
+    public func setSignature(_ id: Int64, _ text: String) async {
+        guard let handle else { return }
+        try? await handle.setSignature(account: id, text: text)
+        guard !closed else { return }
+        await load(.accounts)
+    }
+
+    /// Opens the address sheet: a new address with `row` nil, or the one listed.
+    public func editSender(account: Int64, _ row: SenderListRow?) {
+        sender = SenderDraft(account: account, row: row)
+    }
+
+    /// Asks Rust whether the sheet's address can be kept, and holds the answer.
+    public func checkSender() async {
+        guard let handle, let draft = sender else { return }
+        let ready = try? await handle.senderReady(
+            account: draft.account, was: draft.was, sender: draft.data)
+        guard !closed, sender === draft, let ready else { return }
+        draft.ready = ready
+    }
+
+    public func saveSender() async {
+        guard let handle, let draft = sender, draft.ready else { return }
+        try? await handle.saveSender(account: draft.account, was: draft.was, sender: draft.data)
+        guard !closed else { return }
+        sender = nil
+        await loadAccount(draft.account)
+    }
+
+    public func removeSender() async {
+        guard let handle, let draft = sender, let was = draft.was else { return }
+        try? await handle.removeSender(account: draft.account, email: was)
+        guard !closed else { return }
+        sender = nil
+        await loadAccount(draft.account)
+    }
+
+    /// Opens an address's signature choice.
+    public func editSignature(account: Int64, email: String) async {
+        guard let handle else { return }
+        let data = try? await handle.senderSignature(account: account, email: email)
+        guard !closed, let data else { return }
+        senderSignature = SenderSignatureDraft(account: account, email: email, data: data)
+    }
+
+    public func saveSenderSignature() async {
+        guard let handle, let draft = senderSignature else { return }
+        try? await handle.setSenderSignature(
+            account: draft.account, email: draft.email, mode: draft.mode, text: draft.text)
+        guard !closed else { return }
+        senderSignature = nil
+    }
+
+    public func setContacts(_ id: Int64, _ on: Bool) async {
+        guard let handle else { return }
+        try? await handle.setContacts(account: id, on: on)
+        await loadAccount(id)
+    }
+
+    public func setTeams(_ id: Int64, _ on: Bool) async {
+        guard let handle else { return }
+        try? await handle.setTeams(account: id, on: on)
+        await loadAccount(id)
+    }
+
+    /// Show Only Subscribed Folders. A failure says why under the account
+    /// and the switch goes back.
+    public func setOnlySubscribed(_ id: Int64, _ only: Bool) async {
+        guard let handle else { return }
+        let failure = try? await handle.setOnlySubscribed(account: id, only: only)
+        guard !closed else { return }
+        accountNotes[id] = failure ?? nil
+        await loadAccount(id)
+    }
+
+    public func useServer(_ id: Int64, _ kind: ServiceKindData) async {
+        guard let handle else { return }
+        try? await handle.useServer(account: id, kind: kind)
+        await loadAccount(id)
+    }
+
+    /// Grant Access: asks Rust how the account signs in again and hands
+    /// that to the host.
+    public func grantAccess(_ id: Int64) async {
+        guard let handle else { return }
+        let how = try? await handle.grant(account: id)
+        guard !closed, let how else { return }
+        grant(id, how)
     }
 
     /// Opens the editor on template `id`, or on a new one with none.
@@ -319,5 +461,57 @@ public final class KeyRecording: Identifiable {
         self.title = title
         self.heading = heading
         self.body = body
+    }
+}
+
+/// An address as the sheet holds it.
+@MainActor @Observable
+public final class SenderDraft: Identifiable {
+    public let account: Int64
+    public let was: String?
+    public var email: String
+    public var name: String
+    public var isDefault: Bool
+    public var plus: Bool
+    public var dot: Bool
+    public let own: Bool
+    /// Rust's answer to whether Save may go.
+    public var ready = false
+
+    init(account: Int64, row: SenderListRow?) {
+        self.account = account
+        was = row?.sender.email
+        email = row?.sender.email ?? ""
+        name = row?.sender.name ?? ""
+        isDefault = row?.sender.isDefault ?? false
+        plus = row?.sender.plus ?? false
+        dot = row?.sender.dot ?? false
+        own = row?.own ?? false
+    }
+
+    var data: SenderData {
+        SenderData(email: email, name: name, isDefault: isDefault, plus: plus, dot: dot)
+    }
+}
+
+/// An address's signature choice as its sheet holds it.
+@MainActor @Observable
+public final class SenderSignatureDraft: Identifiable {
+    public let account: Int64
+    public let email: String
+    public let title: String
+    public let help: String
+    public let modes: [String]
+    public var mode: UInt32
+    public var text: String
+
+    init(account: Int64, email: String, data: SenderSignatureData) {
+        self.account = account
+        self.email = email
+        title = data.title
+        help = data.help
+        modes = data.modes
+        mode = data.selected
+        text = data.text
     }
 }

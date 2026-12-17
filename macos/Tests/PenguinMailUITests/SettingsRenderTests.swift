@@ -91,4 +91,18 @@ struct SettingsRenderTests {
         #expect(press.characters == "n")
         #expect(press.command && press.shift && !press.option && !press.control)
     }
+
+    @Test func theAccountsPaneDraws() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.accounts)
+        let id = try #require(model.accountsList?.rows.first?.id)
+        await model.open(account: id)
+        try render(AccountsSettings(model: model), named: "settings-accounts", size: CGSize(width: 600, height: 1500))
+        let imap = try #require(model.accountsList?.rows.last?.id)
+        await model.open(account: imap)
+        try render(AccountsSettings(model: model), named: "settings-accounts-last", size: CGSize(width: 600, height: 1500))
+        model.editSender(account: id, model.accountPages[id]?.senders.rows.first)
+        try render(SenderSheet(model: model, draft: try #require(model.sender)), named: "settings-sender", size: CGSize(width: 440, height: 420))
+    }
 }
