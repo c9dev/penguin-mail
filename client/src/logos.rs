@@ -130,7 +130,9 @@ pub fn screen(svg: &[u8]) -> bool {
     }
     let external = |value: &str| {
         let lower = value.to_ascii_lowercase();
-        lower.contains("javascript:")
+        // A CSS escape spells "url(" without writing it, and no logo needs one.
+        lower.contains('\\')
+            || lower.contains("javascript:")
             || lower.match_indices("url(").any(|(at, _)| {
                 !lower[at + 4..]
                     .trim_start_matches([' ', '\'', '"'])
@@ -154,6 +156,12 @@ pub fn screen(svg: &[u8]) -> bool {
             "object",
             "audio",
             "video",
+            // Animation sets an attribute to an address after the screen.
+            "set",
+            "animate",
+            "animatemotion",
+            "animatetransform",
+            "animatecolor",
         ];
         !banned.contains(&node.tag_name().name().to_ascii_lowercase().as_str())
             && node.attributes().all(|a| {
@@ -410,6 +418,12 @@ mod tests {
             r#"<rect style="fill:url(https://example.com/x)" width="1" height="1"/>"#,
             r#"<style>@import url(https://example.com/x.css);</style>"#,
             r#"<a href="javascript:alert(1)"/>"#,
+            // CSS escapes spell "url(" without writing it.
+            r#"<style>rect{fill:u\72l(https://example.com/x)}</style>"#,
+            r#"<rect style="fill:u\72l(https://example.com/x)" width="1" height="1"/>"#,
+            // Animation sets an attribute to an address after the screen.
+            r#"<a><set attributeName="href" to="https://example.com/x"/></a>"#,
+            r#"<rect width="1" height="1"><animate attributeName="fill" values="url(https://example.com/x)"/></rect>"#,
         ] {
             assert!(!screen(svg(inner).as_bytes()), "{inner}");
         }

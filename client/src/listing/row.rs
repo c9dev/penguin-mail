@@ -220,7 +220,10 @@ pub fn shown(thread: &ThreadSummary, context: &RowContext) -> Shown {
             hue: avatar_hue(name, email),
             initials: initials(display_name(thread)),
             face_email: (!email.is_empty()).then(|| email.to_lowercase()),
-            dmarc_passed: crate::logos::passed(thread.security),
+            // The checks are about the newest message. On a row named after
+            // who it went to, that message is ours, and says nothing about
+            // the recipient's domain.
+            dmarc_passed: thread.recipient.is_none() && crate::logos::passed(thread.security),
         }),
         vip: settings.is_vip(email),
         account_dot: context
@@ -487,5 +490,25 @@ mod tests {
             ..Security::default()
         });
         assert!(!face(&row).dmarc_passed);
+    }
+
+    #[test]
+    fn a_sent_row_never_vouches_for_the_recipients_logo() {
+        let settings = Settings::default();
+        let mut row = received();
+        row.security = Some(Security {
+            dmarc: Some(true),
+            ..Security::default()
+        });
+        row.recipient = Some(Box::new(Address {
+            name: Some("Theo Brandt".into()),
+            email: "theo@example.org".into(),
+        }));
+        let face = shown(&row, &context(&settings, false)).avatar.unwrap();
+        assert_eq!(face.face_email.as_deref(), Some("theo@example.org"));
+        assert!(
+            !face.dmarc_passed,
+            "the checks are about the message that went to them, not their domain"
+        );
     }
 }
