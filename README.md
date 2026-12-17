@@ -301,7 +301,7 @@ with a native app menu.
 Penguin Mail runs on Linux x86_64, macOS Apple Silicon and Intel, and
 Windows 10 or later on x86_64. On Linux the .deb, the rpm and the AppImage
 also come for 64-bit ARM (arm64): the files end in `_arm64.deb`,
-`.aarch64.rpm` and `-aarch64.AppImage`, and the apt and dnf repositories
+`.aarch64.rpm` and `-aarch64.AppImage`, and the tarball and zip are named `-aarch64`, and the apt and dnf repositories
 serve both kinds of computer. The Arch package, Flatpak and snap are
 x86_64 only. On
 Linux, the .deb, the rpm and the Arch package need GTK 4.20, libadwaita
@@ -408,6 +408,8 @@ tar xzf penguin-mail-X.Y.Z-x86_64.tar.gz
 cd penguin-mail-X.Y.Z-x86_64
 ./install-files.sh .
 ```
+
+On an arm64 computer, use `penguin-mail-X.Y.Z-aarch64.tar.gz` instead.
 
 It starts in the tray at login unless you run it as
 `NO_AUTOSTART=1 ./install-files.sh .`.

@@ -84,6 +84,18 @@ const DEB_ARCH: &str = "arm64";
 #[cfg(not(target_arch = "aarch64"))]
 const DEB_ARCH: &str = "amd64";
 
+/// The CPU word in this build's tarball name.
+#[cfg(target_arch = "aarch64")]
+const TARBALL_ARCH: &str = "aarch64";
+#[cfg(not(target_arch = "aarch64"))]
+const TARBALL_ARCH: &str = "x86_64";
+
+/// The folder a tarball of `version` unpacks into, which is also its name
+/// without `.tar.gz`.
+pub fn tarball_name(version: &Version) -> String {
+    format!("penguin-mail-{version}-{TARBALL_ARCH}")
+}
+
 /// The package this install method needs from a release, the sums to check
 /// it by, and their signature. A release missing the package or the sums
 /// offers nothing.
@@ -91,7 +103,7 @@ pub fn pick<'a>(release: &'a Release, method: &Method) -> Option<Download<'a>> {
     let v = release.version;
     let wanted = match method {
         Method::Deb => format!("penguin-mail_{v}_{DEB_ARCH}.deb"),
-        Method::Local { .. } => format!("penguin-mail-{v}-x86_64.tar.gz"),
+        Method::Local { .. } => format!("{}.tar.gz", tarball_name(&v)),
         Method::WindowsInstaller => format!("penguin-mail-{v}-setup.exe"),
     };
     let find = |name: &str| release.assets.iter().find(|a| a.name == name);
@@ -108,6 +120,10 @@ mod tests {
 
     fn deb_name() -> String {
         format!("penguin-mail_0.2.0_{DEB_ARCH}.deb")
+    }
+
+    fn tarball() -> String {
+        format!("{}.tar.gz", tarball_name(&Version::parse("0.2.0").unwrap()))
     }
 
     fn release(version: &str, names: &[&str]) -> Release {
@@ -184,7 +200,44 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(local.package.name, "penguin-mail-0.2.0-x86_64.tar.gz");
+        assert_eq!(local.package.name, tarball());
+    }
+
+    #[test]
+    fn a_release_with_both_cpus_gives_each_build_its_own_files() {
+        let both = [
+            "penguin-mail_0.2.0_amd64.deb",
+            "penguin-mail_0.2.0_arm64.deb",
+            "penguin-mail-0.2.0-x86_64.tar.gz",
+            "penguin-mail-0.2.0-aarch64.tar.gz",
+            "SHA256SUMS",
+        ];
+        let local = Method::Local {
+            prefix: "/home/a/.local".into(),
+        };
+        let r = release("0.2.0", &both);
+        let (deb, tar) = if cfg!(target_arch = "aarch64") {
+            (
+                "penguin-mail_0.2.0_arm64.deb",
+                "penguin-mail-0.2.0-aarch64.tar.gz",
+            )
+        } else {
+            (
+                "penguin-mail_0.2.0_amd64.deb",
+                "penguin-mail-0.2.0-x86_64.tar.gz",
+            )
+        };
+        assert_eq!(pick(&r, &Method::Deb).unwrap().package.name, deb);
+        assert_eq!(pick(&r, &local).unwrap().package.name, tar);
+        // A release with only the other CPU's files offers nothing.
+        let other: Vec<&str> = both
+            .iter()
+            .copied()
+            .filter(|n| !n.contains(deb) && !n.contains(tar))
+            .collect();
+        let r = release("0.2.0", &other);
+        assert!(pick(&r, &Method::Deb).is_none());
+        assert!(pick(&r, &local).is_none());
     }
 
     #[test]

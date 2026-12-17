@@ -130,10 +130,8 @@ dpkg-deb --root-owner-group -Zxz --build "$root" "$out/$deb" >/dev/null
 
 # The Debian build is a .deb alone: a tarball linked against Debian's
 # libraries would not run on the Ubuntu the tarball is documented for.
-# The release's checksums cover it with the rest. The arm64 build is a
-# .deb alone too. shortcut: the tarball and zip are x86_64 only; add arm64
-# ones when the in-app updater needs them.
-if [ "$flavor" = debian ] || [ "$arch" != amd64 ]; then
+# The release's checksums cover it with the rest.
+if [ "$flavor" = debian ]; then
     echo "Packed into $out:"
     (cd "$out" && ls -1 "$deb")
     exit 0
@@ -141,7 +139,15 @@ fi
 
 # The tarball and the zip hold the same folder: the tree, the script that
 # installs it, and the licence.
-name="penguin-mail-$version-x86_64"
+case $arch in
+amd64) cpu=x86_64 ;;
+arm64) cpu=aarch64 ;;
+*)
+    echo "package.sh has no tarball name for $arch" >&2
+    exit 1
+    ;;
+esac
+name="penguin-mail-$version-$cpu"
 mkdir -p "$work/$name"
 cp -r "$tree/." "$work/$name/"
 cp scripts/install-files.sh LICENSE "$work/$name/"
