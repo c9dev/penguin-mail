@@ -1,0 +1,152 @@
+name: Install script
+
+# Runs install.sh, the one-line installer, in a container for each kind of
+# system it supports, installs the latest release the way a person would, and
+# starts the app. It also runs every week, because the live apt and dnf
+# repositories, the release and the distributions' own libraries change
+# without any change here.
+on:
+  pull_request:
+    paths:
+      - install.sh
+      - scripts/test-install-script.sh
+      - scripts/smoke-start.sh
+      - .github/workflows/install-script.yml
+  push:
+    branches: [main]
+    paths:
+      - install.sh
+      - scripts/test-install-script.sh
+      - scripts/smoke-start.sh
+      - .github/workflows/install-script.yml
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-script-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: install.sh as POSIX sh
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f -s sh install.sh
+      - name: The test script
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo koalaman/shellcheck:stable@sha256:c9a9cafadb136460fb5a362f6d111427486be1762adb3493d80a56a53c1cc00f scripts/test-install-script.sh
+
+  install:
+    name: ${{ matrix.case }}, ${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64]
+        case:
+          - ubuntu-apt-root
+          - ubuntu-apt-user
+          - ubuntu-derivative
+          - debian-deb13
+          - fedora-dnf
+          - fedora-flatpak
+          - ubuntu24-appimage
+          - arch-appimage
+          - mint22
+          - no-sudo
+          - bad-method
+          - package-fits-nothing
+        include:
+          - case: ubuntu-apt-root
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            expect: apt
+          - case: ubuntu-apt-user
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            expect: apt
+            as_user: sudo
+          # A derivative: Mint's os-release, Ubuntu 26.04's libraries.
+          - case: ubuntu-derivative
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            expect: apt
+            mint: "1"
+          - case: debian-deb13
+            image: debian:13@sha256:3cda3ca472ce45507a5109c6a3907093e24d9ae67d55954c9a07a45665dafba2
+            expect: deb13
+          - case: fedora-dnf
+            image: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+            expect: dnf
+          - case: fedora-flatpak
+            image: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+            expect: flatpak
+            method: flatpak
+          - case: ubuntu24-appimage
+            image: ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+            expect: appimage
+          - case: arch-appimage
+            image: archlinux:latest@sha256:41533ff3bb032b592d715e3b9cb77853bb2135778af096eb618cec6e80eac08c
+            expect: appimage
+          # Mint 22 is Ubuntu 24.04 underneath: GTK and libadwaita too old.
+          - case: mint22
+            image: linuxmintd/mint22-amd64@sha256:34ff53d1dca48a73486c3051425306421278225ae02b6d5066a3c940183cae1f
+            expect: appimage
+          - case: no-sudo
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            expect: "error:sudo is not installed"
+            as_user: nosudo
+            args: --package
+          - case: bad-method
+            image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+            expect: "error:PENGUIN_MAIL_METHOD must be"
+            method: bogus
+          - case: package-fits-nothing
+            image: ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+            expect: "error:No Penguin Mail package fits"
+            args: --package
+        exclude:
+          # These images have no arm64 build.
+          - { arch: arm64, case: arch-appimage }
+          - { arch: arm64, case: mint22 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The arm64 builds ship with the release after 1.1.1. Until the latest
+      # release lists an aarch64 file, an arm64 install cannot succeed, so
+      # the job checks instead that the script stops with its "no file for
+      # this system" error and leaves nothing behind. Once the release has
+      # the files this step changes nothing and the job installs in full.
+      - name: Decide what the script should do
+        id: expect
+        env:
+          EXPECT: ${{ matrix.expect }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          result=$EXPECT
+          if [ "$ARCH" = arm64 ]; then
+            case "$EXPECT" in
+            apt | deb13 | dnf | appimage)
+              sums=$(curl -fsSL --retry 3 https://github.com/c9dev/penguin-mail/releases/latest/download/SHA256SUMS)
+              grep -Eq 'aarch64|_arm64\.deb' <<<"$sums" || result=no-build ;;
+            # The Flatpak repository is x86_64 only, on every release.
+            flatpak) result="error:x86_64 only" ;;
+            esac
+          fi
+          echo "expect=$result" >> "$GITHUB_OUTPUT"
+      - name: Install and start Penguin Mail
+        env:
+          IMAGE: ${{ matrix.image }}
+          EXPECT: ${{ steps.expect.outputs.expect }}
+          AS_USER: ${{ matrix.as_user }}
+          MINT: ${{ matrix.mint }}
+          ARGS: ${{ matrix.args }}
+          METHOD: ${{ matrix.method }}
+        run: scripts/test-install-script.sh "$IMAGE" "$EXPECT"
