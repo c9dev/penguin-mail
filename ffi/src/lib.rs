@@ -21,6 +21,7 @@ mod events;
 mod faces;
 mod hidden;
 mod listing;
+mod menus;
 mod owner;
 mod rules;
 mod settings;
@@ -37,6 +38,7 @@ pub use accounts::{
 pub use accounts::{
     AccountBlockData, AccountHeadingData, CountData, SidebarData, SidebarRowData, SidebarSectionData,
 };
+pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use actions::{
     ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,
 };

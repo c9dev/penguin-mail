@@ -5,6 +5,7 @@
 //! and where a dragged label lands. Widgets and drag handlers stay with
 //! each app.
 
+pub mod menus;
 pub mod rows;
 pub mod sections;
 pub mod tree;

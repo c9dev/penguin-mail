@@ -837,7 +837,7 @@ impl Undos {
     /// on screen when it is the same action worded by count and the toast
     /// has not timed out. Answers the run, the toast's token, the sender
     /// the action drops when it ends and how many rows the toast counts.
-    fn announce(
+    pub(crate) fn announce(
         &self,
         in_flight: &InFlight,
         action: &MailAction,

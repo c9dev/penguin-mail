@@ -141,3 +141,162 @@ fn a_vip_row_lists_that_persons_mail() {
         );
     }
 }
+
+use mailrs_ffi::{FolderKind, MailCommand, MenuItemKind};
+
+fn trash_of(account: Option<i64>) -> MailboxKey {
+    MailboxKey::Folder {
+        account,
+        folder: FolderKind::Trash,
+    }
+}
+
+#[test]
+fn emptying_the_demo_trash_asks_then_empties() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        let inbox = MailboxKey::Unified {
+            standard: StandardBox::Inbox,
+        };
+        shown.list.show(inbox.clone());
+        shown.until(&mut running, "the inbox", |s| s.set_rows() > 0);
+        let row = shown.rows[0].clone();
+        let (account, trashed) = (row.account, common::list::key(&row));
+        let mail = Arc::clone(&running.mail);
+        let from = inbox.clone();
+        running
+            .wait(30, async move {
+                mail.act(MailCommand::Trash, vec![trashed], from).await
+            })
+            .expect("the row is trashed");
+        shown.list.show(trash_of(Some(account)));
+        shown.until(&mut running, "the Trash", |s| {
+            s.showing() == Some(&trash_of(Some(account))) && s.set_rows() > 0
+        });
+        let mail = Arc::clone(&running.mail);
+        let question = running
+            .wait(30, async move { mail.empty_question(trash_of(None)).await })
+            .unwrap()
+            .expect("a Trash to empty asks first");
+        assert_eq!(question.heading, "Empty Trash?", "{mode:?}");
+        assert!(
+            question.destructive && question.body.contains('@'),
+            "{mode:?}: names the accounts"
+        );
+        let mail = Arc::clone(&running.mail);
+        let lines = running
+            .wait(60, async move { mail.empty(trash_of(Some(account))).await })
+            .unwrap();
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.contains("Deleted") || line.contains("Could not")),
+            "{mode:?}: {lines:?}"
+        );
+        shown.until(&mut running, "the Trash to empty", |s| s.rows.is_empty());
+    }
+}
+
+#[test]
+fn mark_all_read_in_the_demo_reads_the_inbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let inbox = MailboxKey::Unified {
+            standard: StandardBox::Inbox,
+        };
+        let unread = |side: &SidebarData| {
+            side.sections[0].rows[0]
+                .count
+                .as_ref()
+                .and_then(|c| c.shown.parse::<u32>().ok())
+                .unwrap_or(0)
+        };
+        let before = unread(&sidebar(&mut running, None));
+        assert!(before > 0, "{mode:?}: the demo inbox has unread mail");
+        let mail = Arc::clone(&running.mail);
+        let key = inbox.clone();
+        let outcome = running
+            .wait(60, async move { mail.mark_all_read(key).await })
+            .unwrap();
+        assert!(
+            outcome
+                .toast
+                .as_deref()
+                .is_some_and(|t| t.starts_with("Marked")),
+            "{mode:?}: {outcome:?}"
+        );
+        let token = outcome.undo.expect("one Undo for the whole run");
+        assert_eq!(unread(&sidebar(&mut running, None)), 0, "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(60, async move { mail.undo(token).await })
+            .unwrap();
+        assert_eq!(
+            unread(&sidebar(&mut running, None)),
+            before,
+            "{mode:?}: Undo brings the count back"
+        );
+        let mail = Arc::clone(&running.mail);
+        let again = running
+            .wait(60, async move { mail.mark_all_read(inbox).await })
+            .unwrap();
+        assert!(again.toast.is_some(), "{mode:?}");
+    }
+}
+
+#[test]
+fn the_heading_menu_matches_the_gtk_order() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let side = sidebar(&mut running, None);
+        let account = side.accounts[0].heading.account;
+        let mail = Arc::clone(&running.mail);
+        let menu = running
+            .wait(30, async move { mail.heading_menu(account).await })
+            .unwrap();
+        assert_eq!(menu[0].id, MenuItemKind::CheckMail, "{mode:?}");
+        assert_eq!(
+            menu.last().unwrap().id,
+            MenuItemKind::RemoveAccount,
+            "{mode:?}"
+        );
+        assert!(menu.last().unwrap().destructive && menu.last().unwrap().separator_before);
+        let color = menu
+            .iter()
+            .find(|i| i.id == MenuItemKind::Color)
+            .expect("a Color item");
+        assert!(color.choices.len() >= 8, "{mode:?}: the palette");
+        assert_eq!(
+            menu.iter().filter(|i| i.separator_before).count(),
+            4,
+            "{mode:?}: five runs"
+        );
+    }
+}
+
+#[test]
+fn a_mailbox_row_menu_offers_what_its_folder_can_do() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let menu = running
+            .wait(30, async move { mail.row_menu(trash_of(None)).await })
+            .unwrap();
+        let ids: Vec<MenuItemKind> = menu.iter().map(|i| i.id).collect();
+        assert_eq!(
+            ids,
+            [MenuItemKind::MarkAllRead, MenuItemKind::EmptyTrash],
+            "{mode:?}"
+        );
+        let mail = Arc::clone(&running.mail);
+        let none = running
+            .wait(30, async move { mail.row_menu(MailboxKey::Outbox).await })
+            .unwrap();
+        assert!(none.is_empty(), "{mode:?}: the Outbox has no menu");
+    }
+}
