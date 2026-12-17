@@ -271,6 +271,15 @@ struct MainModelTests {
         try await until("the inbox rows") { !model.rows.isEmpty }
         model.select(thread: model.rows[0].key)
         try await until("the conversation") { model.page != nil }
+        // The bodies may still be arriving as a second whole page, which
+        // would take the patch's place. Wait for the page to hold still.
+        var settled = try #require(model.page).id
+        while true {
+            try await Task.sleep(for: .milliseconds(400))
+            let now = try #require(model.page).id
+            if now == settled { break }
+            settled = now
+        }
         let page = try #require(model.page)
         let first = page.id
         let id = try #require(Self.firstMessage(in: page.html))
