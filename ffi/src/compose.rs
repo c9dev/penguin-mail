@@ -33,7 +33,7 @@ use mailrs_client::core::Core;
 use mailrs_client::open_thread::Answering;
 use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::richtext::RichBody;
-use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature};
+use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature, Unkept};
 use mailrs_client::settings::{AccountUse, Settings};
 use mailrs_domain::{Account, AccountId, Address, MessageMeta, Role};
 
@@ -117,6 +117,26 @@ pub enum SendOutcome {
     Refused { problems: Vec<String> },
     /// Handed to sending. The [`SendListener`] hears what becomes of it.
     Handed,
+}
+
+/// How long a quit waits for the messages held for Undo Send and for the
+/// open composers to keep their words, in seconds. One number for both Mac
+/// apps and the GTK one: [`mailrs_client::sending::QUIT_PATIENCE`].
+#[uniffi::export]
+pub fn quit_patience_seconds() -> u32 {
+    u32::try_from(mailrs_client::sending::QUIT_PATIENCE.as_secs()).unwrap_or(u32::MAX)
+}
+
+/// Whether the app may quit, after [`PenguinMail::prepare_to_quit`].
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum QuitOutcome {
+    /// Every message held for Undo Send went, or waits in the outbox or in
+    /// Drafts.
+    Ready,
+    /// A message could be kept nowhere, so the app stays open. The
+    /// [`SendListener`] hears it `failed`, with its draft, for a composer
+    /// to open on, and `reason` says why.
+    KeptOpen { reason: String },
 }
 
 /// What Swift hears of the messages it sent. Called on the owner's
@@ -864,6 +884,26 @@ impl PenguinMail {
         .await?
     }
 
+    /// Hands every message still inside its Undo delay to the outbox, for
+    /// an app about to quit, and answers once each has gone or waits there,
+    /// after [`mailrs_client::sending::QUIT_PATIENCE`] at most. Swift saves
+    /// its open composers first.
+    pub async fn prepare_to_quit(&self) -> Result<QuitOutcome, FfiError> {
+        self.run(move |owned| -> Answer<QuitOutcome> {
+            Box::pin(async move {
+                let mut unkept = owned.sending.flush_for_quit().await.into_iter();
+                let Some(first) = unkept.next() else {
+                    return Ok(QuitOutcome::Ready);
+                };
+                let reason = first.problem().to_string();
+                first.hand_back();
+                unkept.for_each(Unkept::hand_back);
+                Ok(QuitOutcome::KeptOpen { reason })
+            })
+        })
+        .await?
+    }
+
     /// Sets who hears of the messages Swift sends, in place of any before.
     pub fn on_sending(&self, listener: Arc<dyn SendListener>) {
         self.post(move |owned| {
@@ -874,7 +914,15 @@ impl PenguinMail {
 
 #[cfg(test)]
 mod tests {
-    use super::guessed_mime;
+    use super::{guessed_mime, quit_patience_seconds};
+
+    #[test]
+    fn the_quit_waits_as_long_as_sending_does() {
+        assert_eq!(
+            u64::from(quit_patience_seconds()),
+            mailrs_client::sending::QUIT_PATIENCE.as_secs()
+        );
+    }
 
     #[test]
     fn a_file_without_a_type_gets_one_from_its_extension() {

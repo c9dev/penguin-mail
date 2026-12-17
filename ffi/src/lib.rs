@@ -27,7 +27,10 @@ mod words;
 
 pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
 pub use actions::{ActOutcome, MailCommand};
-pub use compose::{AttachmentFile, DraftData, Identity, ReplyKindData, SendListener, SendOutcome};
+pub use compose::{
+    AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,
+    quit_patience_seconds,
+};
 pub use error::FfiError;
 pub use events::{AccountStateKind, EngineEvent, EngineListener};
 pub use host::{Handover, HandoverCallback, HandoverRequest, NativeWindows};

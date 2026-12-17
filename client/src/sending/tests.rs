@@ -511,6 +511,42 @@ fn a_message_that_cannot_be_built_while_quitting_is_kept_as_a_draft() {
 }
 
 #[test]
+fn a_message_that_cannot_be_kept_while_quitting_is_handed_back() {
+    // As above, but Drafts refuses it too: the words would be lost, so the
+    // quit gets the message back for a window that stays open to show.
+    crate::core::WITHOUT_ENGINES.set(true);
+    let rig = Rig::new(Duration::from_secs(5));
+    crate::core::WITHOUT_ENGINES.set(false);
+    let mut draft = rig.draft("Lost");
+    draft.sign = true;
+    rig.sending.send(draft, SendWhen::Now, Signature::AsWritten);
+    rig.idle();
+    rig.gmail.fail_call(
+        "users.drafts.create",
+        0,
+        mailrs_gmail::GmailError::Http {
+            status: 500,
+            body: "no".into(),
+        },
+    );
+    let handed = Rc::new(RefCell::new(Vec::new()));
+    let (flush, into) = (rig.sending.flush_for_quit(), Rc::clone(&handed));
+    rig.pool
+        .borrow()
+        .spawner()
+        .spawn_local(async move { *into.borrow_mut() = flush.await })
+        .unwrap();
+    rig.until("the flush ends", |_| !handed.borrow().is_empty());
+    let handed = handed.borrow();
+    let [lost] = &handed[..] else {
+        panic!("one message handed back: {}", handed.len());
+    };
+    assert_eq!(lost.draft().subject, "Lost");
+    assert!(!lost.problem().is_empty(), "saying why");
+    assert!(rig.outbox("Lost").is_empty());
+}
+
+#[test]
 fn send_later_schedules_and_the_scheduler_sends_when_due() {
     let rig = Rig::new(Duration::from_secs(5));
     let at = now_millis() + 300;

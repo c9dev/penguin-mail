@@ -10,10 +10,13 @@ struct CloseGuard: NSViewRepresentable {
     /// Called instead of closing when it may not: the owner saves or
     /// discards, then closes the window itself.
     let ask: () -> Void
+    /// Hands over the window, for a quit that brings it forward.
+    let found: (NSWindow) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let view = Probe()
         view.attach = { window in
+            found(window)
             guard !(window.delegate is Forwarder) else { return }
             let forwarder = Forwarder(original: window.delegate, guard: self)
             context.coordinator.forwarder = forwarder

@@ -17,7 +17,9 @@ use mailrs_client::richtext::RichBody;
 use mailrs_client::settings::{Settings, UndoSend};
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Address, MessageMeta};
-use mailrs_ffi::{DraftData, FfiError, ReplyKindData, SendListener, SendOutcome, ThreadKey};
+use mailrs_ffi::{
+    DraftData, FfiError, QuitOutcome, ReplyKindData, SendListener, SendOutcome, ThreadKey,
+};
 
 /// One thing the send listener heard. A test that fails prints the
 /// fields it does not check.
@@ -592,6 +594,68 @@ fn closing_inside_the_undo_delay_sends_the_message() {
         matches!(&heard, Ok(Heard::Sent(_))),
         "the message went before the core closed: {heard:?}"
     );
+}
+
+/// Messages the app's outbox holds, by subject.
+fn outbox_holds(running: &mut Running) -> Vec<String> {
+    on_owner(running, |core| {
+        Box::pin(async move {
+            core.read(mailrs_store::outbox::list)
+                .await
+                .expect("the outbox lists")
+                .into_iter()
+                .map(|queued| queued.subject)
+                .collect()
+        })
+    })
+}
+
+#[test]
+fn quitting_sends_a_message_held_for_undo() {
+    let _demo = demo_lock();
+    let mut running = Running::open(Mode::Thread);
+    let hearing = listen(&running);
+    let (account, _) = account(&mut running);
+    let before = gone_out(&mut running, account);
+    let mut draft = blank(&mut running, account);
+    draft.to = vec!["ann@example.com".into()];
+    draft.subject = "Before I go".into();
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.send(draft))
+        .expect("the send answers");
+    let Heard::Queued { .. } = next(&mut running, &hearing) else {
+        panic!("Undo is offered first");
+    };
+    let mail = Arc::clone(&running.mail);
+    let outcome = running
+        .wait(60, mail.prepare_to_quit())
+        .expect("the quit answers");
+    assert_eq!(outcome, QuitOutcome::Ready);
+    // The core is still open, so the answer is seen without a close.
+    let heard = hearing.try_recv();
+    assert!(
+        matches!(&heard, Ok(Heard::Sent(_))),
+        "the message went before the answer: {heard:?}"
+    );
+    assert_eq!(gone_out(&mut running, account), before + 1);
+    // The demo's outbox starts with three messages of its own.
+    let waiting = outbox_holds(&mut running);
+    assert!(
+        !waiting.iter().any(|subject| subject == "Before I go"),
+        "the message went rather than wait: {waiting:?}"
+    );
+}
+
+#[test]
+fn quitting_with_nothing_held_is_ready_at_once() {
+    let _demo = demo_lock();
+    let mut running = Running::open(Mode::Thread);
+    let mail = Arc::clone(&running.mail);
+    let outcome = running
+        .wait(5, mail.prepare_to_quit())
+        .expect("the quit answers");
+    assert_eq!(outcome, QuitOutcome::Ready);
 }
 
 /// The demo's accounts that send mail and their addresses.

@@ -1,0 +1,84 @@
+import Foundation
+import PenguinMailFFI
+import PenguinMailTestSupport
+import Testing
+
+@testable import PenguinMailApp
+@testable import PenguinMailModel
+@testable import PenguinMailUI
+
+/// Quitting with work in flight: composers with words in them, and a
+/// message waiting out its Undo delay.
+@Suite(.serialized) @MainActor
+struct QuitTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    @Test func aComposerThatCannotSaveKeepsTheAppOpen() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let lost = ComposeModel(mail: core.mail, draft: try await core.mail.blank(account: nil))
+        lost.autosaveDelay = .seconds(600)
+        // The core forgets the composer, so a save has nowhere to go.
+        try await core.mail.closeComposer(draft: lost.draftData())
+        lost.subject = "Cannot be kept"
+        var revealed = false
+        var closed = false
+        lost.closeWindow = { closed = true }
+        core.composers.add(lost, reveal: { revealed = true })
+        #expect(await core.composers.saveAll(patience: .seconds(30)) == false)
+        #expect(revealed, "the composer that could not save comes forward")
+        #expect(!closed, "and its window stays")
+        #expect(await core.prepareToQuit() == false, "so the app stays open")
+    }
+
+    @Test func aComposerThatSavedClosesItsWindow() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let written = ComposeModel(mail: core.mail, draft: try await core.mail.blank(account: nil))
+        written.autosaveDelay = .seconds(600)
+        written.subject = "Kept at quit"
+        var closed = false
+        written.closeWindow = { closed = true }
+        core.composers.add(written, reveal: {})
+        #expect(await core.composers.saveAll(patience: .seconds(30)))
+        #expect(closed)
+        #expect(written.savedDraftId != nil)
+    }
+
+    @Test func windowsThatNeverAnswerHoldTheQuitOnlyAsLongAsThePatience() async {
+        let slow = await Composers.race(patience: .milliseconds(50)) {
+            try? await Task.sleep(for: .seconds(30))
+            return true
+        }
+        #expect(slow == nil)
+        let quick = await Composers.race(patience: .seconds(30)) { false }
+        #expect(quick == false)
+    }
+
+    @Test func quittingWithNothingOpenIsReady() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        #expect(await core.prepareToQuit())
+    }
+
+    @Test func aMessageHeldForUndoGoesAtQuit() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        var draft = try await core.mail.blank(account: nil)
+        draft.to = ["ann@example.com"]
+        draft.subject = "Before I go"
+        _ = try await core.mail.send(draft: draft)
+        try await until("the Undo offer") { core.sending.waiting != nil }
+        #expect(await core.prepareToQuit())
+        try await until("the line after the send") { core.sending.notice != nil }
+    }
+}

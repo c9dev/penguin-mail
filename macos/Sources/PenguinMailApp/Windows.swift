@@ -71,13 +71,17 @@ struct ComposerWindow: View {
     let core: AppCore
     let id: UInt64
     @State private var model: ComposeModel?
+    @State private var window: NSWindow?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Group {
             if let model {
                 ComposeView(model: model)
-                    .background(CloseGuard(allowed: { model.isFinished }, ask: { Task { await model.close() } }))
+                    .background(
+                        CloseGuard(
+                            allowed: { model.isFinished }, ask: { Task { await model.close() } },
+                            found: { window = $0 }))
             }
         }
         .frame(minWidth: 480, minHeight: 360)
@@ -92,9 +96,17 @@ struct ComposerWindow: View {
             let made = ComposeModel(mail: core.mail, draft: pending.draft, unsaved: pending.unsaved)
             made.closeWindow = { dismiss() }
             made.chooseFiles = { await FilePanels.attach() }
+            core.composers.add(made, reveal: {
+                NSApp.activate()
+                window?.makeKeyAndOrderFront(nil)
+            })
             model = made
         }
-        .onDisappear { model?.stop() }
+        .onDisappear {
+            guard let model else { return }
+            model.stop()
+            core.composers.remove(model)
+        }
     }
 }
 

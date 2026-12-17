@@ -20,6 +20,9 @@ final class AppCore {
     @ObservationIgnored let sendingPanel: SendingPanel
     /// The conversations that have a window of their own.
     let conversations = MessageWindows()
+    /// The composer windows that are open.
+    let composers = Composers()
+    private var quitting = false
 
     /// A draft that has a composer window coming, with whether it came
     /// back from Undo Send or a failed send, unsaved.
@@ -64,6 +67,32 @@ final class AppCore {
         main.stop()
         sending.stop()
         mail.close()
+    }
+
+    /// Keeps what a quit would lose: every open composer's words, then every
+    /// message held for Undo Send. True when the app may go. False when it
+    /// stays open, because a composer could not save or a message could be
+    /// kept nowhere: the person sees it on screen. A second call while one
+    /// runs answers False and leaves the first to finish.
+    func prepareToQuit() async -> Bool {
+        guard !quitting else { return false }
+        quitting = true
+        defer { quitting = false }
+        let patience = Duration.seconds(Int64(quitPatienceSeconds()))
+        guard await composers.saveAll(patience: patience) else { return false }
+        do {
+            switch try await mail.prepareToQuit() {
+            case .ready:
+                return true
+            case .keptOpen:
+                // The core handed the message back, and `sending` reopens
+                // its composer with the reason.
+                return false
+            }
+        } catch {
+            // A core that is already closed has nothing left to keep.
+            return true
+        }
     }
 
     /// Opens a composer window on `draft`.

@@ -3,7 +3,7 @@ import PenguinMailFFI
 import PenguinMailModel
 
 /// What SwiftUI's lifecycle leaves to AppKit: files and links opened with
-/// the app, and, from Task A2 on, quitting.
+/// the app, and quitting.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Set by the main scene once the core is open or has failed.
@@ -23,6 +23,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 openFile(url)
             }
         }
+    }
+
+    /// Cmd-Q, the Dock's Quit, logout and restart. Composers keep their
+    /// words and held messages go before the app does; if any could not be
+    /// kept, the app stays and says so on screen.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard case .running(let core) = start else { return .terminateNow }
+        Task {
+            let leave = await core.prepareToQuit()
+            if leave { core.close() }
+            sender.reply(toApplicationShouldTerminate: leave)
+        }
+        return .terminateLater
     }
 
     private func openMailto(_ link: String) {

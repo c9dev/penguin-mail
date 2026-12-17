@@ -39,6 +39,31 @@ pub const SCHEDULER_INTERVAL: Duration = Duration::from_secs(30);
 /// and a person who chose Quit should not watch the window much longer.
 pub const QUIT_PATIENCE: Duration = Duration::from_secs(20);
 
+/// A message a quit could not keep anywhere: not sent, not in the outbox,
+/// not in Drafts. See [`Sending::flush_for_quit`].
+pub struct Unkept {
+    draft: Draft,
+    problem: String,
+    notices: Rc<dyn SendNotices>,
+}
+
+impl Unkept {
+    pub fn draft(&self) -> &Draft {
+        &self.draft
+    }
+
+    /// Why no place would take it.
+    pub fn problem(&self) -> &str {
+        &self.problem
+    }
+
+    /// Opens the message again where it was written, saying why, for an
+    /// app that stayed open.
+    pub fn hand_back(self) {
+        self.notices.reopen(self.draft, Some(&self.problem));
+    }
+}
+
 /// Waiting and running work, wherever the frontend keeps its loop.
 pub trait Clock {
     /// Ends once `d` has passed.
@@ -273,10 +298,15 @@ impl Sending {
     /// run, or after [`QUIT_PATIENCE`], whichever comes first. An account
     /// that is not connected yet leaves its message waiting there too,
     /// rather than in a composer about to close.
-    pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, ()> {
+    ///
+    /// The answer holds the messages that could be neither sent, nor kept
+    /// in the outbox, nor saved to Drafts. An app that goes anyway, as the
+    /// GTK app does, lets them go; one that stays open hands them back to
+    /// their composers with [`Unkept::hand_back`].
+    pub fn flush_for_quit(self: &Rc<Self>) -> LocalBoxFuture<'static, Vec<Unkept>> {
         let held = std::mem::take(&mut *self.held.borrow_mut());
         if held.is_empty() {
-            return async {}.boxed_local();
+            return async { Vec::new() }.boxed_local();
         }
         let leaving = futures::future::join_all(held.into_values().map(|held| {
             let Held {
@@ -288,9 +318,12 @@ impl Sending {
         }));
         let patience = self.clock.sleep(QUIT_PATIENCE);
         async move {
-            if let Either::Right(_) = futures::future::select(leaving.boxed_local(), patience).await
-            {
-                tracing::warn!("quitting before every held message reached Gmail");
+            match futures::future::select(leaving.boxed_local(), patience).await {
+                Either::Left((left, _)) => left.into_iter().flatten().collect(),
+                Either::Right(_) => {
+                    tracing::warn!("quitting before every held message reached Gmail");
+                    Vec::new()
+                }
             }
         }
         .boxed_local()
@@ -306,15 +339,15 @@ impl Sending {
         draft: Draft,
         built: Option<Built>,
         notices: Rc<dyn SendNotices>,
-    ) {
+    ) -> Option<Unkept> {
         let raw = match self.raw_for(&draft, built).await {
             Ok(raw) => raw,
-            Err(problem) => return self.keep_as_draft(draft, &problem).await,
+            Err(problem) => return self.keep_as_draft(draft, &problem, notices).await,
         };
         let (kept, at) = (draft.clone(), now_millis());
         let item = match off_thread(move || queued(&kept, raw, at)).await {
             Ok(item) => item,
-            Err(problem) => return self.keep_as_draft(draft, &problem).await,
+            Err(problem) => return self.keep_as_draft(draft, &problem, notices).await,
         };
         let (outbox, copy) = (self.core.outbox(), item.clone());
         let written = self
@@ -332,25 +365,38 @@ impl Sending {
             // sending this one in its place.
             Err(_) => self.core.call(async move { outbox.post(item).await }).await,
         };
-        let Some(problem) = self.heard(posted, &draft, notices.as_ref()) else {
-            return;
-        };
+        let problem = self.heard(posted, &draft, notices.as_ref())?;
         if written.is_err() {
-            return self.keep_as_draft(draft, &problem).await;
+            return self.keep_as_draft(draft, &problem, notices).await;
         }
         // The outbox keeps a refused message and lists it with the
         // problem, for the person to open next time.
         self.notices.outbox_changed();
         tracing::warn!(%problem, "a message sent as the app quit waits in the outbox");
+        None
     }
 
     /// Saves a message that could not be built as the app quit to Drafts,
     /// as its composer would, since no composer can open to take it back.
-    async fn keep_as_draft(&self, draft: Draft, problem: &str) {
+    /// The message itself comes back when Drafts will not have it either.
+    async fn keep_as_draft(
+        &self,
+        draft: Draft,
+        problem: &str,
+        notices: Rc<dyn SendNotices>,
+    ) -> Option<Unkept> {
         tracing::warn!(%problem, "a message could not be sent as the app quit; saving it to Drafts");
         let saved = protection::saving::save(&self.core, &draft, draft.encrypt, draft.standard);
-        if let Err(err) = saved.await {
-            tracing::warn!(error = %err, "could not save the unsent message to Drafts either");
+        match saved.await {
+            Ok(_) => None,
+            Err(err) => {
+                tracing::warn!(error = %err, "could not save the unsent message to Drafts either");
+                Some(Unkept {
+                    draft,
+                    problem: format!("{problem} ({err:#})"),
+                    notices,
+                })
+            }
         }
     }
 
