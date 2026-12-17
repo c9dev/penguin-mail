@@ -178,6 +178,8 @@ public final class AccountSetup {
 
     /// The host closes the sheet when this is called.
     public var finished: () -> Void = {}
+    /// Says an account signed in again, in a line for the window's toast.
+    public var signedInAgain: (String) -> Void = { _ in }
     /// Opens the inbox of the account just added.
     public var openInbox: (Int64) -> Void = { _ in }
 
@@ -529,7 +531,7 @@ public final class AccountSetup {
                 email: form.email, server: form.server, user: form.user, password: form.password),
             !closed
         else { return }
-        endAdding(ended)
+        await endAdding(ended)
     }
 
     /// The calendar page changed: Rust says whether Add can go.
@@ -556,13 +558,13 @@ public final class AccountSetup {
                 server: form.server, user: form.user, password: form.password),
             !closed
         else { return }
-        endAdding(ended)
+        await endAdding(ended)
     }
 
-    private func endAdding(_ ended: AddedElsewhere) {
+    private func endAdding(_ ended: AddedElsewhere) async {
         switch ended {
         case .added(let account, let again):
-            if again { finished() } else { showAdded(account) }
+            if again { await signedInAgain(account: account) } else { showAdded(account) }
         case .problem(let line):
             addProblem = line
         case .nothing:
@@ -610,7 +612,7 @@ public final class AccountSetup {
         switch ended {
         case .added(let account, let again):
             if again {
-                finished()
+                await signedInAgain(account: account)
             } else {
                 showAdded(account)
             }
@@ -623,6 +625,13 @@ public final class AccountSetup {
         case .nothing:
             break
         }
+    }
+
+    /// An account signed in again: the window says so and the sheet goes.
+    func signedInAgain(account: Int64) async {
+        let email = (try? await mail.accounts())?.first { $0.id == account }?.email ?? ""
+        signedInAgain(fill(tr("{account} is signed in again."), ["account": email]))
+        finished()
     }
 
     // MARK: The last page
@@ -720,7 +729,7 @@ public final class AccountSetup {
         guard let ended = try? await handle.signInBrowser(browser: browser, expected: expected),
             !closed
         else { return }
-        endBrowser(ended)
+        await endBrowser(ended)
     }
 
     /// Offers an account its calendar and contacts, with a word about
@@ -760,10 +769,10 @@ public final class AccountSetup {
         guard let ended = try? await handle.consentBrowser(account: account), !closed else {
             return
         }
-        endBrowser(ended)
+        await endBrowser(ended)
     }
 
-    private func endBrowser(_ ended: BrowserResult) {
+    private func endBrowser(_ ended: BrowserResult) async {
         switch ended {
         case .added(let account, let again, let features):
             withheld = features
@@ -875,7 +884,7 @@ public final class AccountSetup {
         else { return }
         switch ended {
         case .added(let account, let again):
-            if again { finished() } else { showAdded(account) }
+            if again { await signedInAgain(account: account) } else { showAdded(account) }
         case .failed(let words, let actions):
             appPasswordFailure = AppPasswordProblem(words: words, actions: actions)
         case .nothing:

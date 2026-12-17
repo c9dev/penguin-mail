@@ -320,6 +320,10 @@ pub enum SignedIn {
 /// A certificate the system refused, as the review sheet reads it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct CertificateReview {
+    /// The certificate's SHA-256 fingerprint in hex, which an answer to
+    /// this review names, so a different certificate is never accepted in
+    /// its place.
+    pub pin: String,
     pub heading: String,
     pub body: String,
     /// Label, value and whether the value is a fingerprint.
@@ -435,8 +439,9 @@ impl OpenSetup {
     }
 }
 
-pub(crate) fn review_of(review: certificate::Review) -> CertificateReview {
+pub(crate) fn review_of(review: certificate::Review, issue: &CertIssue) -> CertificateReview {
     CertificateReview {
+        pin: mailrs_tls::to_hex(&issue.fingerprint()),
         heading: review.heading,
         body: review.body,
         rows: review
@@ -460,7 +465,7 @@ impl Asker for Asks {
         self.0.asked.set(ask);
         let (answer, answered) = oneshot::channel();
         self.0.certificates.borrow_mut().insert(ask, answer);
-        let review = review_of(certificate::review(&issue, civil));
+        let review = review_of(certificate::review(&issue, civil), &issue);
         self.0.sink.certificate(ask, review);
         // A sheet that closes drops the sender: that is a Cancel.
         answered.await.unwrap_or(false)

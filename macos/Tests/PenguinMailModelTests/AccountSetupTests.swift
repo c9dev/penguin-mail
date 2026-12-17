@@ -369,4 +369,17 @@ struct AccountSetupTests {
         }
         #expect(setup.failure != nil, "the demo connects no calendar")
     }
+
+    @Test func aSignInAgainSaysWhichAccountSignedIn() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let account = try await mail.accounts()[0]
+        var said: [String] = []
+        var closed = 0
+        setup.signedInAgain = { said.append($0) }
+        setup.finished = { closed += 1 }
+        await setup.signedInAgain(account: account.id)
+        #expect(said == ["\(account.email) is signed in again."])
+        #expect(closed == 1, "the sheet closes")
+    }
 }

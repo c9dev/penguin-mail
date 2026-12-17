@@ -55,6 +55,7 @@ final class AppCore {
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
         main.addAccount = { [unowned self] in addAccount() }
+        main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
     }
@@ -118,6 +119,27 @@ final class AppCore {
         setup = model
         model.prepare(opening)
         Task { await model.load(opening) }
+    }
+
+    /// Opens the way `account` signs in again: Rust says whether that is its
+    /// own form, the browser or the setup of a Google project of its own.
+    func signInAgain(account: Int64) async {
+        guard setup == nil, let route = try? await mail.signInAgainRoute(account: account) else {
+            return
+        }
+        let email = main.accounts.first { $0.id == account }?.email
+        switch route {
+        case .form:
+            addAccount(.again(account: account))
+        case .browser(let browser), .refused(let browser):
+            addAccount(.browser(browser, address: email))
+        case .ownProject(let address):
+            addAccount(.ownProject(address: address))
+        case .onlineAccounts:
+            // No Online Accounts on a Mac: the route never comes.
+            break
+        }
+        setup?.signedInAgain = { [unowned self] line in main.say(line) }
     }
 
     /// The sheet went away: closes its model and lets the next press open

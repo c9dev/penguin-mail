@@ -10,6 +10,7 @@ import Testing
 @Suite(.serialized, .takesTurns) @MainActor
 struct CertificateTests {
     let review = CertificateReview(
+        pin: "ab12",
         heading: "Trust this server?", body: "It signed its own certificate.",
         rows: [
             CertificateRow(label: "Issued by", value: "imap.example.com", fingerprint: false),

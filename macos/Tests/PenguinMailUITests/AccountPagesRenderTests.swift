@@ -104,6 +104,7 @@ struct AccountPagesRenderTests {
 
     @Test func theCertificateReviewDraws() throws {
         let review = CertificateReview(
+            pin: "ab12",
             heading: "Trust the certificate from imap.example.com?",
             body: "The system does not trust it: it was signed by the server itself.",
             rows: [

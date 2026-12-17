@@ -23,6 +23,16 @@ struct Sidebar: View {
                         ForEach(mine, id: \.key) { MailboxLabel(row: $0) }
                     } header: {
                         AccountHeader(account: account)
+                            .contextMenu {
+                                if account.state == .needsReauth {
+                                    Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
+                                }
+                                if let banner = model.banners.first(where: {
+                                    $0.account == account.id && $0.fix == .reviewCertificate
+                                }) {
+                                    Button(tr("Review Certificate")) { model.press(banner) }
+                                }
+                            }
                     }
                 }
             }

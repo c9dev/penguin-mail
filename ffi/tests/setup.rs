@@ -678,3 +678,49 @@ fn entering_server_settings_guesses_for_the_address_typed() {
         assert!(matches!(entered, EnteredServers::Say { line } if !line.is_empty()));
     }
 }
+
+#[test]
+fn only_the_certificate_that_was_reviewed_is_accepted() {
+    use mailrs_tls::{CertIssue, Reason};
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let accounts = running
+            .wait(30, Arc::clone(&running.mail).accounts())
+            .unwrap();
+        let id = accounts[0].id;
+        let shown = Arc::new(CertIssue {
+            host: "imap.example.com".into(),
+            port: 993,
+            der: vec![1, 2, 3],
+            reason: Reason::UnknownIssuer,
+            pinned: None,
+        });
+        mailrs_sync::certificate::note(id, Arc::clone(&shown));
+        let mail = Arc::clone(&running.mail);
+        let review = running
+            .wait(30, mail.certificate_review(id))
+            .unwrap()
+            .expect("a certificate waits");
+        assert!(!review.pin.is_empty(), "the review names the certificate");
+        // The server shows another certificate before the person answers.
+        mailrs_sync::certificate::note(
+            id,
+            Arc::new(CertIssue {
+                der: vec![9, 9, 9],
+                ..(*shown).clone()
+            }),
+        );
+        let mail = Arc::clone(&running.mail);
+        let refused = running.wait(30, mail.accept_certificate(id, review.pin.clone()));
+        assert!(
+            refused.is_err(),
+            "another certificate is not the one reviewed"
+        );
+        assert!(
+            mailrs_sync::certificate::pending(id).is_some(),
+            "the new certificate still waits for its own review"
+        );
+        mailrs_sync::certificate::clear(id);
+    }
+}

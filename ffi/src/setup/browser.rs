@@ -941,21 +941,29 @@ impl PenguinMail {
                         owned.core.poke(account);
                         return None;
                     };
-                    Some(review_of(certificate::review(&issue, super::civil)))
+                    Some(review_of(certificate::review(&issue, super::civil), &issue))
                 })
             },
         )
         .await
     }
 
-    /// Keeps the certificate `account` waits on, and connects it again.
-    pub async fn accept_certificate(&self, account: i64) -> Result<(), FfiError> {
+    /// Keeps the certificate `account` waits on, and connects it again, but
+    /// only when it is the one `pin` names, the one the person reviewed. A
+    /// server that showed another certificate in the meantime gets none of
+    /// the person's answer.
+    pub async fn accept_certificate(&self, account: i64, pin: String) -> Result<(), FfiError> {
         self.run(
             move |owned| -> LocalBoxFuture<'static, Result<(), FfiError>> {
                 Box::pin(async move {
                     let Some(issue) = mailrs_sync::certificate::pending(account) else {
                         return Ok(());
                     };
+                    if mailrs_tls::to_hex(&issue.fingerprint()) != pin {
+                        return Err(FfiError::failed(
+                            "the server's certificate changed since it was reviewed",
+                        ));
+                    }
                     owned
                         .core
                         .accept_certificate(account, &issue)

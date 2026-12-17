@@ -166,6 +166,18 @@ public final class MainModel {
         }
     }
 
+    /// The button on an account's banner: the way to sign in again, or the
+    /// certificate to review.
+    public func press(_ banner: BannerRow) {
+        switch banner.fix {
+        case .signInAgain: signInAgain(banner.account)
+        case .reviewCertificate: Task { await reviewCertificate(account: banner.account) }
+        }
+    }
+
+    /// Opens the way an account signs in again. The host sets it.
+    public var signInAgain: (Int64) -> Void = { _ in }
+
     /// Review Certificate on an account that waits on one. With none noted
     /// the account connects again, and its banner comes back if the server
     /// still shows a certificate.
@@ -178,7 +190,7 @@ public final class MainModel {
             guard accept else { return }
             Task { [weak self] in
                 guard let self else { return }
-                do { try await mail.acceptCertificate(account: account) } catch {
+                do { try await mail.acceptCertificate(account: account, pin: review.pin) } catch {
                     toast = tr("Could not keep the certificate")
                 }
             }
