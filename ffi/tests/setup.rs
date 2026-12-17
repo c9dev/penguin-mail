@@ -7,8 +7,10 @@ use std::sync::{Arc, Mutex};
 
 use common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
-    AddedElsewhere, CertificateReview, LookedUp, ProtocolKind, SecurityKind, ServerChange,
-    ServerFields, SetupHandle, SetupHold, SetupSink, SignInForm, SignedIn, TileKind,
+    AddedElsewhere, AgainRoute, AppPasswordResult, BrowserKind, BrowserResult, BrowserRoute,
+    CertificateReview, LookedUp, OwnKeyResult, OwnStepKind, ProtocolKind, RouteKind, RouteNextKind,
+    SecurityKind, ServerChange, ServerFields, SetupHandle, SetupHold, SetupSink, SignInForm,
+    SignedIn, TileKind,
 };
 
 /// Remembers the certificate questions a sheet asked.
@@ -19,6 +21,8 @@ impl SetupSink for Asked {
     fn certificate(&self, ask: u64, _: CertificateReview) {
         self.0.lock().unwrap().push(ask);
     }
+
+    fn open_url(&self, _: String) {}
 }
 
 fn open(running: &Running) -> Arc<SetupHandle> {
@@ -340,5 +344,276 @@ fn closing_the_setup_drops_the_lookup_answer() {
         // And the owner still serves the next caller.
         let mail = Arc::clone(&running.mail);
         assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+    }
+}
+
+// ---- B9: the browser, Google's routes, the own project --------------------
+
+#[test]
+fn the_google_routes_on_a_mac_are_the_own_project_and_an_app_password() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let page = running
+            .wait(30, setup.routes(Some("dana@gmail.com".into())))
+            .unwrap();
+        let routes: Vec<RouteKind> = page.rows.iter().map(|row| row.route).collect();
+        assert_eq!(
+            routes,
+            [RouteKind::OwnProject, RouteKind::AppPassword],
+            "no Online Accounts here: {page:?}"
+        );
+        assert!(!page.title.is_empty() && !page.footer.is_empty());
+        // Choosing a route says where to go next.
+        let next = running
+            .wait(30, setup.choose_route(RouteKind::AppPassword))
+            .unwrap();
+        assert_eq!(next, RouteNextKind::AppPassword);
+        let next = running
+            .wait(30, setup.choose_route(RouteKind::OwnProject))
+            .unwrap();
+        assert_eq!(next, RouteNextKind::Setup);
+    }
+}
+
+#[test]
+fn the_demo_refuses_a_browser_sign_in_in_its_own_words() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let route = running
+            .wait(
+                30,
+                setup.browser_route(BrowserKind::Microsoft, Some("dana@outlook.com".into())),
+            )
+            .unwrap();
+        let BrowserRoute::Go { page } = route else {
+            panic!("the demo goes on to its own message: {route:?}");
+        };
+        assert_eq!(page.title, "Sign in with Microsoft in your browser");
+        assert!(!page.steps.is_empty());
+        let ended = running
+            .wait(
+                60,
+                setup.sign_in_browser(BrowserKind::Microsoft, Some("dana@outlook.com".into())),
+            )
+            .unwrap();
+        assert!(
+            matches!(&ended, BrowserResult::Failed { card } if !card.line.is_empty()),
+            "{ended:?}"
+        );
+    }
+}
+
+#[test]
+fn an_app_password_sign_in_in_the_demo_fails_with_gmails_words() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        assert!(
+            !running
+                .wait(
+                    30,
+                    setup.app_password_ready("dana@gmail.com".into(), String::new())
+                )
+                .unwrap()
+        );
+        assert!(
+            running
+                .wait(
+                    30,
+                    setup.app_password_ready("dana@gmail.com".into(), "abcd efgh ijkl mnop".into())
+                )
+                .unwrap()
+        );
+        assert!(
+            running
+                .wait(
+                    30,
+                    setup.app_password_note("my real password, please".into())
+                )
+                .unwrap()
+                .is_some()
+        );
+        let ended = running
+            .wait(
+                60,
+                setup.sign_in_app_password("dana@gmail.com".into(), "abcdefghijklmnop".into()),
+            )
+            .unwrap();
+        let AppPasswordResult::Failed { words, actions } = ended else {
+            panic!("the demo adds no Gmail account: {ended:?}");
+        };
+        assert!(!words.is_empty());
+        let _ = actions;
+    }
+}
+
+#[test]
+fn signing_in_again_opens_the_page_the_account_signs_in_with() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let accounts = running
+            .wait(30, Arc::clone(&running.mail).accounts())
+            .unwrap();
+        // The demo's IMAP account (iCloud-like) signs in with a form.
+        let imap = accounts
+            .iter()
+            .find(|row| row.email.ends_with("icloud.com") || row.email.contains("example"))
+            .or(accounts.first())
+            .expect("the demo has accounts");
+        let mail = Arc::clone(&running.mail);
+        let route = running.wait(30, mail.sign_in_again_route(imap.id)).unwrap();
+        assert!(
+            matches!(
+                route,
+                AgainRoute::Form | AgainRoute::Browser { .. } | AgainRoute::OwnProject { .. }
+            ),
+            "{route:?}"
+        );
+    }
+}
+
+#[test]
+fn the_own_project_resumes_at_the_step_reached() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        assert_eq!(
+            running.wait(30, setup.own_resume()).unwrap(),
+            OwnStepKind::Intro
+        );
+        running
+            .wait(30, setup.own_reached(Some(OwnStepKind::Apis)))
+            .unwrap();
+        assert_eq!(
+            running.wait(30, setup.own_resume()).unwrap(),
+            OwnStepKind::Apis
+        );
+        let page = running.wait(30, setup.own_page(OwnStepKind::Apis)).unwrap();
+        assert_eq!(page.number, Some(2));
+        assert_eq!(page.caption.as_deref(), Some("Step 2 of 6"));
+        assert!(page.console_url.is_some() && page.help_url.contains("#step-2"));
+        assert!(!page.checklist.is_empty());
+        // Finishing the setup forgets the step.
+        running.wait(30, setup.own_reached(None)).unwrap();
+        assert_eq!(
+            running.wait(30, setup.own_resume()).unwrap(),
+            OwnStepKind::Intro
+        );
+    }
+}
+
+#[test]
+fn a_key_pasted_in_halves_or_wrongly_says_what_is_wrong() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let half = running
+            .wait(30, setup.own_key("123".into(), String::new()))
+            .unwrap();
+        assert!(matches!(half, OwnKeyResult::Problem { .. }), "{half:?}");
+        let wrong = running
+            .wait(30, setup.own_key("123".into(), "GOCSPX-x".into()))
+            .unwrap();
+        assert!(
+            matches!(wrong, OwnKeyResult::Problem { line } if line.contains("googleusercontent"))
+        );
+        let fine = running
+            .wait(
+                30,
+                setup.own_key(
+                    "123-abc.apps.googleusercontent.com".into(),
+                    "GOCSPX-x".into(),
+                ),
+            )
+            .unwrap();
+        assert_eq!(fine, OwnKeyResult::Ready);
+        // A file that is not Google's key.
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("key.json");
+        std::fs::write(&path, b"{}").unwrap();
+        let bad = running
+            .wait(30, setup.own_file(path.display().to_string()))
+            .unwrap();
+        assert!(matches!(bad, OwnKeyResult::Problem { .. }), "{bad:?}");
+        std::fs::write(
+            &path,
+            br#"{"installed":{"client_id":"123-abc.apps.googleusercontent.com","client_secret":"GOCSPX-x","project_id":"my-proj"}}"#,
+        )
+        .unwrap();
+        let good = running
+            .wait(30, setup.own_file(path.display().to_string()))
+            .unwrap();
+        assert_eq!(good, OwnKeyResult::Ready);
+    }
+}
+
+#[test]
+fn a_waiting_account_with_no_certificate_noted_is_poked() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let accounts = running
+            .wait(30, Arc::clone(&running.mail).accounts())
+            .unwrap();
+        let id = accounts[0].id;
+        let mail = Arc::clone(&running.mail);
+        // Nothing noted: Penguin Mail asks the account to connect again
+        // and has nothing to show yet.
+        assert_eq!(running.wait(30, mail.certificate_review(id)).unwrap(), None);
+    }
+}
+
+/// Holds a browser run's end until the test lets it go.
+struct HoldBrowser {
+    reached: async_channel::Sender<()>,
+    release: async_channel::Receiver<()>,
+}
+
+impl SetupHold for HoldBrowser {
+    fn looked_up(&self) -> Option<futures::future::BoxFuture<'static, ()>> {
+        None
+    }
+
+    fn browser_ended(&self) -> Option<futures::future::BoxFuture<'static, ()>> {
+        let reached = self.reached.clone();
+        let release = self.release.clone();
+        Some(Box::pin(async move {
+            let _ = reached.send(()).await;
+            let _ = release.recv().await;
+        }))
+    }
+}
+
+#[test]
+fn closing_the_setup_drops_a_browser_answer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (reached, reaching) = async_channel::bounded(1);
+        let (let_go, release) = async_channel::bounded(1);
+        let setup = Arc::clone(&running.mail).open_setup_holding(
+            Arc::new(Asked::default()),
+            Arc::new(HoldBrowser { reached, release }),
+        );
+        let late = running.call({
+            let setup = Arc::clone(&setup);
+            async move { setup.sign_in_browser(BrowserKind::Google, None).await }
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        setup.close();
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        running.wait(30, async { let_go.send(()).await }).unwrap();
+        let answer = running.wait(30, async { late.recv().await }).unwrap();
+        // The failure goes unsaid on a sheet that is gone.
+        assert_eq!(answer.unwrap(), BrowserResult::Nothing);
     }
 }

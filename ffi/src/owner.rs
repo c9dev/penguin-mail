@@ -90,9 +90,11 @@ impl Preferences for SettingsFile {
 }
 
 /// The owner's settings, as account code reads and changes them.
-pub(crate) struct OwnerSettings<'a>(pub(crate) &'a Owned);
+pub(crate) struct OwnerSettings<O>(pub(crate) O);
 
-impl mailrs_client::add_account::added::AccountSettings for OwnerSettings<'_> {
+impl<O: std::ops::Deref<Target = Owned>> mailrs_client::add_account::added::AccountSettings
+    for OwnerSettings<O>
+{
     fn settings(&self) -> Settings {
         self.0.settings.settings()
     }

@@ -336,6 +336,10 @@ pub struct CertificateRow {
 /// What a sheet asks Swift, which answers through `answer_certificate`.
 #[uniffi::export(with_foreign)]
 pub trait SetupSink: Send + Sync {
+    /// Swift opens this page in the browser. It is a sign-in page, for a
+    /// run started by `sign_in_browser`.
+    fn open_url(&self, url: String);
+
     /// The sign-in needs the person to decide on `review`. Answer with
     /// `ask`. A sheet that closes first counts as Cancel.
     fn certificate(&self, ask: u64, review: CertificateReview);
@@ -347,6 +351,11 @@ pub trait SetupSink: Send + Sync {
 #[cfg(feature = "fake")]
 pub trait SetupHold: Send + Sync {
     fn looked_up(&self) -> Option<futures::future::BoxFuture<'static, ()>>;
+
+    /// What the browser run's end waits for before the sheet hears it.
+    fn browser_ended(&self) -> Option<futures::future::BoxFuture<'static, ()>> {
+        None
+    }
 }
 
 #[cfg(feature = "fake")]
@@ -354,13 +363,16 @@ type Holding = Arc<dyn SetupHold>;
 #[cfg(not(feature = "fake"))]
 type Holding = std::convert::Infallible;
 
+mod browser;
+pub use browser::*;
+
 static NEXT_SETUP: AtomicU64 = AtomicU64::new(0);
 
 /// An Add Account sheet Swift has open. Dropping it closes the sheet.
 #[derive(uniffi::Object)]
 pub struct SetupHandle {
-    mail: Weak<PenguinMail>,
-    key: u64,
+    pub(crate) mail: Weak<PenguinMail>,
+    pub(crate) key: u64,
 }
 
 /// The state of one open sheet, on the owner's thread.
@@ -375,6 +387,14 @@ pub(crate) struct OpenSetup {
     proposal: RefCell<Option<Proposal>>,
     jmap: RefCell<Option<JmapProposal>>,
     asked: Cell<u64>,
+    /// Ends the wait for the browser.
+    cancel: RefCell<Option<async_channel::Sender<()>>>,
+    /// The page the browser was sent to last.
+    url: RefCell<Option<String>>,
+    /// The Google project the person chose in the setup.
+    chosen: RefCell<Option<mailrs_sync::sign_in::own_client::OwnClient>>,
+    /// What Google's page left unticked for the account just added.
+    withheld: RefCell<Vec<mailrs_client::permission::Permission>>,
     certificates: RefCell<HashMap<u64, oneshot::Sender<bool>>>,
 }
 
@@ -391,6 +411,10 @@ impl OpenSetup {
             proposal: RefCell::default(),
             jmap: RefCell::default(),
             asked: Cell::new(0),
+            cancel: RefCell::default(),
+            url: RefCell::default(),
+            chosen: RefCell::default(),
+            withheld: RefCell::default(),
             certificates: RefCell::default(),
         })
     }
@@ -400,6 +424,30 @@ impl OpenSetup {
     fn close(&self) {
         self.asking.close();
         self.certificates.borrow_mut().clear();
+        self.cancel_browser();
+    }
+
+    /// Ends the wait for the browser, when there is one.
+    fn cancel_browser(&self) {
+        if let Some(stop) = self.cancel.borrow_mut().take() {
+            let _ = stop.try_send(());
+        }
+    }
+}
+
+pub(crate) fn review_of(review: certificate::Review) -> CertificateReview {
+    CertificateReview {
+        heading: review.heading,
+        body: review.body,
+        rows: review
+            .rows
+            .into_iter()
+            .map(|(label, value, fingerprint)| CertificateRow {
+                label,
+                value,
+                fingerprint,
+            })
+            .collect(),
     }
 }
 
@@ -412,23 +460,8 @@ impl Asker for Asks {
         self.0.asked.set(ask);
         let (answer, answered) = oneshot::channel();
         self.0.certificates.borrow_mut().insert(ask, answer);
-        let review = certificate::review(&issue, civil);
-        self.0.sink.certificate(
-            ask,
-            CertificateReview {
-                heading: review.heading,
-                body: review.body,
-                rows: review
-                    .rows
-                    .into_iter()
-                    .map(|(label, value, fingerprint)| CertificateRow {
-                        label,
-                        value,
-                        fingerprint,
-                    })
-                    .collect(),
-            },
-        );
+        let review = review_of(certificate::review(&issue, civil));
+        self.0.sink.certificate(ask, review);
         // A sheet that closes drops the sender: that is a Cancel.
         answered.await.unwrap_or(false)
     }
@@ -439,7 +472,7 @@ impl Asker for Asks {
 }
 
 /// `epoch` seconds as a date, `2026-12-17`.
-fn civil(epoch: i64) -> String {
+pub(crate) fn civil(epoch: i64) -> String {
     let days = epoch.div_euclid(86_400) + 719_468;
     let era = days.div_euclid(146_097);
     let day_of_era = days.rem_euclid(146_097);
@@ -609,7 +642,7 @@ impl PenguinMail {
 }
 
 impl SetupHandle {
-    fn mail(&self) -> Result<Arc<PenguinMail>, FfiError> {
+    pub(crate) fn mail(&self) -> Result<Arc<PenguinMail>, FfiError> {
         self.mail.upgrade().ok_or(FfiError::Closed)
     }
 }
@@ -734,7 +767,7 @@ impl Drop for SetupHandle {
 }
 
 impl PenguinMail {
-    fn post_setup(&self, key: u64, job: impl FnOnce(&Rc<OpenSetup>) + Send + 'static) {
+    pub(crate) fn post_setup(&self, key: u64, job: impl FnOnce(&Rc<OpenSetup>) + Send + 'static) {
         self.post(move |owned| {
             let setup = owned.setups.borrow().get(&key).cloned();
             if let Some(setup) = setup {
@@ -907,9 +940,7 @@ async fn sign_in(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: SignInForm) -> 
         // The account is kept whether or not the sheet is still open, so
         // the window hears of it either way.
         Ended::Signed(account) => {
-            owned.accounts_changed();
-            owned.listener.changed(EngineEvent::AccountsChanged);
-            kept(owned, &account, Some(&form.name), again);
+            added(owned, &account, Some(&form.name), again);
             SignedIn::Added {
                 account: account.id,
                 again,
@@ -929,13 +960,27 @@ async fn sign_in(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: SignInForm) -> 
 /// What follows an account that signed in: a new account keeps the name
 /// typed for it as its send-as name, and one signing in again says so.
 fn kept(owned: &Rc<Owned>, account: &Account, name: Option<&str>, again: bool) {
-    let settings = OwnerSettings(owned);
+    let settings = OwnerSettings(&**owned);
     if again {
         add_account::added::signed_in(&settings, account);
         return;
     }
     let name = name.map(str::trim).filter(|name| !name.is_empty());
     add_account::added::keep_name(&settings, account, name.map(str::to_string));
+}
+
+/// Searches for the new account's calendar, contacts and rules servers once
+/// it runs, so adding it waits on no DNS.
+fn look_for_servers(owned: &Rc<Owned>, account: &Account) {
+    let (owned, account) = (Rc::clone(owned), account.clone());
+    let spawner = owned.tasks.spawner();
+    spawner.spawn(Box::pin(async move {
+        let settings = OwnerSettings(Rc::clone(&owned));
+        if add_account::added::look_for_servers(&owned.core, &settings, &account).await {
+            owned.accounts_changed();
+            owned.listener.changed(EngineEvent::AccountsChanged);
+        }
+    }));
 }
 
 /// The account was added or signed in again, or the sign-in says why not.
@@ -1372,10 +1417,19 @@ impl SetupHandle {
 }
 
 /// An account was kept: the window and every open list hear of it.
-fn added(owned: &Rc<Owned>, account: &Account, name: Option<&str>, again: bool) -> AddedElsewhere {
+pub(crate) fn added(
+    owned: &Rc<Owned>,
+    account: &Account,
+    name: Option<&str>,
+    again: bool,
+) -> AddedElsewhere {
     owned.accounts_changed();
     owned.listener.changed(EngineEvent::AccountsChanged);
     kept(owned, account, name, again);
+    // An Exchange account has no CalDAV or CardDAV server to look for.
+    if !again && account.provider != mailrs_domain::Provider::Ews {
+        look_for_servers(owned, account);
+    }
     AddedElsewhere::Added {
         account: account.id,
         again,
@@ -1465,6 +1519,8 @@ mod tests {
         fn certificate(&self, ask: u64, _: CertificateReview) {
             self.0.lock().unwrap().push(ask);
         }
+
+        fn open_url(&self, _: String) {}
     }
 
     fn issue() -> Arc<CertIssue> {

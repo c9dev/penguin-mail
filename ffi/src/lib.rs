@@ -39,10 +39,14 @@ pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
 #[cfg(feature = "fake")]
 pub use setup::SetupHold;
 pub use setup::{
-    AddedElsewhere, AdviceData, AgreeData, ByHandData, ByHandKind, CertificateReview,
-    CertificateRow, FailureCard, LinkData, LookedUp, PasswordPageData, PickPage, ProtocolKind,
-    RemovalKind, SecurityKind, ServerChange, ServerFields, ServerForm, ServerRow, SetupHandle,
-    SetupSink, SignInForm, SignedIn, StampData, TileData, TileKind,
+    AddedElsewhere, AddedPageData, AdviceData, AgainRoute, AgreeData, AppPasswordAction,
+    AppPasswordButton, AppPasswordResult, BrowserKind, BrowserPageData, BrowserResult,
+    BrowserRoute, ByHandData, ByHandKind, CertificateReview, CertificateRow, FailureCard,
+    FolderRow, GrantFeature, LinkData, LookedUp, OwnBackData, OwnKeyResult, OwnStepKind,
+    OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind, RouteKind, RouteNextKind,
+    RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange, ServerFields, ServerForm,
+    ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun, TileData,
+    TileKind,
 };
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;

@@ -46,3 +46,5 @@ tracing.workspace = true
 mailrs-ffi = { path = ".", features = ["fake"] }
 # The tests read the drafts the demo's Gmail holds.
 mailrs-client = { workspace = true, features = ["fake"] }
+# The own-project key file the tests write.
+tempfile.workspace = true
