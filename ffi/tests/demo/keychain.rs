@@ -2,11 +2,9 @@
 //! test in this file, because it sets demo variables that every core in
 //! this process would read.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, DemoVar, Running, demo_lock};
 use mailrs_ffi::{AccountStateKind, EngineEvent, FixKind, StatusKindData};
 
 #[test]
@@ -20,12 +18,8 @@ fn a_keychain_that_never_answers_or_says_no_is_said_so() {
         first.mail.close();
         // The demo reads these when an account starts, so the next core
         // reads them.
-        // SAFETY: the demo lock keeps every other test of this binary
-        // off the environment.
-        unsafe {
-            std::env::set_var("MAILRS_DEMO_STUCK_KEYRING", stuck.to_string());
-            std::env::set_var("MAILRS_DEMO_REFUSED_KEYRING", refused.to_string());
-        }
+        let _stuck = DemoVar::set("MAILRS_DEMO_STUCK_KEYRING", stuck.to_string());
+        let _refused = DemoVar::set("MAILRS_DEMO_REFUSED_KEYRING", refused.to_string());
         let mut running = Running::open(mode);
         let events = running.events.clone();
         running.wait(30, async move {
@@ -70,9 +64,5 @@ fn a_keychain_that_never_answers_or_says_no_is_said_so() {
             !banners.iter().any(|banner| banner.account == stuck),
             "an account waiting on the keyring is not asked to sign in"
         );
-        unsafe {
-            std::env::remove_var("MAILRS_DEMO_STUCK_KEYRING");
-            std::env::remove_var("MAILRS_DEMO_REFUSED_KEYRING");
-        }
     }
 }

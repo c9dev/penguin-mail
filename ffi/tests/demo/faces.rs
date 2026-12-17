@@ -1,14 +1,12 @@
 //! The face Swift draws beside a row: a contact's photo first, then a
 //! sender's logo, and a logo only for mail that passed DMARC while Show
-//! Logos is on. Kept in a binary of its own: it writes into the demo's
-//! logo folder.
-
-mod common;
+//! Logos is on. It writes into the logo folder of the core it started,
+//! which goes with that core's demo folder.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use common::{BOTH, Mode, Running, change_settings, demo_lock};
+use crate::common::{BOTH, Mode, Running, change_settings, demo_lock};
 use futures::future::LocalBoxFuture;
 
 const SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#336"/></svg>"##;

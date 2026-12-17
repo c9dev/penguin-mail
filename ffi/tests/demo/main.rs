@@ -1,0 +1,37 @@
+//! `PenguinMail` against the demo core, every file in one test binary.
+//!
+//! Each test binary links the whole stack, about 160 MB in a debug build,
+//! and cargo keeps a new copy of each one after every change to a
+//! manifest. One binary for the set rather than one per file is what
+//! keeps that in bounds.
+//!
+//! Every test here takes `common::demo_lock` before it starts a core, so
+//! the files that set a variable the demo reads still run alone, as they
+//! did in binaries of their own. `words.rs` stays apart: it binds a
+//! language for the whole process and holds no lock.
+
+mod common;
+
+mod account_menu;
+mod actions;
+mod auto_reply;
+mod compose;
+mod faces;
+mod hidden;
+mod keychain;
+mod labels;
+mod listing;
+mod offline;
+mod organize;
+mod owners;
+mod queued;
+mod rules;
+mod settings;
+mod setup;
+mod shared;
+mod sidebar;
+mod smart;
+mod space;
+mod switch;
+mod thread;
+mod welcome;

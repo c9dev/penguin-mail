@@ -1,11 +1,9 @@
 //! Hide My Email through `PenguinMail`, against the demo core: its Gmail
 //! account makes plus addresses, and no demo server makes masked ones.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::HiddenOutcome;
 
 #[test]

@@ -1,11 +1,9 @@
 //! Switch to JMAP through `PenguinMail`, against the demo core, which
 //! cannot switch an account and says so.
 
-mod common;
-
 use std::sync::{Arc, Mutex};
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{AccountRow, EngineEvent, SwitchHandle, SwitchHold, SwitchResult, SwitchSink};
 
 #[derive(Default)]

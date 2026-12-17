@@ -4,12 +4,10 @@
 //! saved draft comes back as it was written, and that Undo Send reaches
 //! the window that sent.
 
-mod common;
-
 use std::rc::Rc;
 use std::sync::Arc;
 
-use common::{BOTH, Mode, Running, change_settings, demo_lock};
+use crate::common::{BOTH, Mode, Running, change_settings, demo_lock};
 use futures::future::LocalBoxFuture;
 use mailrs_client::compose::Draft;
 use mailrs_client::core::Core;
@@ -491,7 +489,10 @@ fn send_with_undo_queues_and_undo_cancels() {
         };
         // Past the delay, so a timer that kept the message would have sent
         // it by now.
-        running.wait(10, common::within(6, futures::future::pending::<()>()));
+        running.wait(
+            10,
+            crate::common::within(6, futures::future::pending::<()>()),
+        );
         assert_eq!(
             gone_out(&mut running, account),
             before,

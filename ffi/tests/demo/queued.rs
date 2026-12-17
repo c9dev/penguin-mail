@@ -1,12 +1,10 @@
 //! Messages waiting to go out: the card above one, and Send Now, Edit,
 //! Delete and Cancel Send, under both owners.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::list::Shown;
-use common::{BOTH, Running, demo_lock};
+use crate::common::list::Shown;
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
     ArticlePatch, AttachmentRow, ImageOffer, MailboxKey, QueuedButtonKind, ThemeKind, ThreadHandle,
     ThreadKey, ThreadSink,
@@ -30,7 +28,7 @@ fn rows(running: &mut Running, mailbox: MailboxKey) -> Vec<ThreadKey> {
     shown.until(running, "the rows", |s| {
         s.set_rows() > 0 && s.showing() == Some(&mailbox)
     });
-    shown.rows.iter().map(common::list::key).collect()
+    shown.rows.iter().map(crate::common::list::key).collect()
 }
 
 fn card(running: &mut Running, thread: &Arc<ThreadHandle>) -> Option<mailrs_ffi::QueuedCardData> {

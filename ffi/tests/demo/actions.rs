@@ -3,13 +3,11 @@
 //! press plan the GTK window reads for the same press, so the tests ask
 //! that plan rather than spell the words out.
 
-mod common;
-
 use std::rc::Rc;
 use std::sync::Arc;
 
-use common::list::{Shown, key};
-use common::{BOTH, Running, change_settings, demo_lock};
+use crate::common::list::{Shown, key};
+use crate::common::{BOTH, Running, change_settings, demo_lock};
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_client::press::reach::Reach;
@@ -551,7 +549,7 @@ fn the_next_row_follows_the_readers_direction_when_the_setting_says_so() {
                 !shown.rows.iter().any(|row| key(row) == archived)
             });
             for heard in &shown.log {
-                if let common::list::Heard::DropRows { next, .. } = heard {
+                if let crate::common::list::Heard::DropRows { next, .. } = heard {
                     assert_eq!(next.as_ref(), Some(want), "{mode:?}: the list says so too");
                 }
             }

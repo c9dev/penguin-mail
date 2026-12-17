@@ -1,12 +1,10 @@
 //! `PenguinMail` against the demo core, on its own thread. See `common`
 //! for how the tests run it.
 
-mod common;
-
 use std::rc::Rc;
 use std::sync::Arc;
 
-use common::{BOTH, Listener, Mode, Running, demo_folders, demo_lock};
+use crate::common::{BOTH, Listener, Mode, Running, demo_folders, demo_lock};
 use futures::future::LocalBoxFuture;
 use mailrs_client::core::Core;
 use mailrs_domain::{AccountId, MailSet, Role, Target};

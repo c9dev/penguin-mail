@@ -1,20 +1,16 @@
 //! Starting with no network. One test in this file, because it sets a demo
 //! variable that every core in this process would read.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::list::Shown;
-use common::{BOTH, Running, demo_lock};
+use crate::common::list::Shown;
+use crate::common::{BOTH, DemoVar, Running, demo_lock};
 use mailrs_ffi::{AccountStateKind, EngineEvent, MailboxKey, StandardBox};
 
 #[test]
 fn an_offline_start_lists_stored_mail_then_syncs_when_the_network_returns() {
     let _demo = demo_lock();
-    // SAFETY: the demo lock keeps every other test of this binary off the
-    // environment.
-    unsafe { std::env::set_var("MAILRS_DEMO_NETWORK", "off") };
+    let _offline = DemoVar::set("MAILRS_DEMO_NETWORK", "off");
     for mode in BOTH {
         let mut running = Running::open(mode);
         let mail = Arc::clone(&running.mail);
@@ -60,5 +56,4 @@ fn an_offline_start_lists_stored_mail_then_syncs_when_the_network_returns() {
             }
         });
     }
-    unsafe { std::env::remove_var("MAILRS_DEMO_NETWORK") };
 }

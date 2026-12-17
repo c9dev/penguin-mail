@@ -2,11 +2,9 @@
 //! cannot sign anyone in and says so. Its Outlook account is the
 //! Microsoft one.
 
-mod common;
-
 use std::sync::{Arc, Mutex};
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{SharedHandle, SharedHold, SharedResult, SharedSink};
 
 #[derive(Default)]

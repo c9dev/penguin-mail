@@ -1,10 +1,8 @@
 //! Settings changes through `PenguinMail`, against the demo core.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{EffectKind, EngineEvent, SchemeKind};
 
 /// Chooses a Style (0 follow, 1 light, 2 dark) the way the Settings window does.

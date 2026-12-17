@@ -1,10 +1,8 @@
 //! Rules through `PenguinMail`, against the demo core.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{RuleFormInput, RuleSaved, RulesHandle, RulesHold, RulesLoad};
 
 fn gmail(running: &mut Running) -> i64 {

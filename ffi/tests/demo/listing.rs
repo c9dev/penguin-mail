@@ -2,13 +2,11 @@
 //! reads them, under both owners, through `common::list`'s recording
 //! sink.
 
-mod common;
-
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use common::list::{Heard, Recorder, Shown, key};
-use common::{BOTH, Mode, Running, change_settings, demo_lock};
+use crate::common::list::{Heard, Recorder, Shown, key};
+use crate::common::{BOTH, Mode, Running, change_settings, demo_lock};
 use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_domain::Target;
@@ -386,7 +384,7 @@ fn accounts_follow_the_order_chosen_in_settings() {
 /// Renames the account with `email` as Preferences does: in the settings
 /// the app hands the hosted owner, or in the file the own thread reads.
 fn rename(running: &mut Running, email: &str, name: &str) {
-    common::change_settings(running, |settings| {
+    crate::common::change_settings(running, |settings| {
         settings.account_names.insert(email.into(), name.into());
     });
 }

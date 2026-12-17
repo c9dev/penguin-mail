@@ -25,6 +25,29 @@ pub fn demo_lock() -> MutexGuard<'static, ()> {
     DEMO.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// A variable the demo reads, set for as long as this lives. Taking it
+/// away on drop, a failed assertion included, keeps a test that fails
+/// from leaving its variable to the tests after it in this binary.
+pub struct DemoVar(&'static str);
+
+impl DemoVar {
+    /// Hold the demo lock while the variable lives: the environment
+    /// belongs to the whole process.
+    pub fn set(name: &'static str, value: impl AsRef<std::ffi::OsStr>) -> DemoVar {
+        // SAFETY: every test in this binary takes the demo lock before it
+        // starts a core, the one reader, and the caller holds it.
+        unsafe { std::env::set_var(name, value) };
+        DemoVar(name)
+    }
+}
+
+impl Drop for DemoVar {
+    fn drop(&mut self) {
+        // SAFETY: as in `set`.
+        unsafe { std::env::remove_var(self.0) };
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub enum Mode {
     Thread,

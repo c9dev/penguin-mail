@@ -1,11 +1,9 @@
 //! The sidebar's rows, as Rust words them for Swift, under both owners.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::list::Shown;
-use common::{BOTH, Running, change_settings, demo_lock};
+use crate::common::list::Shown;
+use crate::common::{BOTH, Running, change_settings, demo_lock};
 use mailrs_ffi::{MailboxKey, SidebarData, StandardBox};
 
 fn sidebar(running: &mut Running, selected: Option<MailboxKey>) -> SidebarData {
@@ -163,7 +161,7 @@ fn emptying_the_demo_trash_asks_then_empties() {
         shown.list.show(inbox.clone());
         shown.until(&mut running, "the inbox", |s| s.set_rows() > 0);
         let row = shown.rows[0].clone();
-        let (account, trashed) = (row.account, common::list::key(&row));
+        let (account, trashed) = (row.account, crate::common::list::key(&row));
         let mail = Arc::clone(&running.mail);
         let from = inbox.clone();
         running

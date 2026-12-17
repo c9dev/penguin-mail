@@ -1,11 +1,9 @@
 //! Add Account's pages and sign-ins through `PenguinMail`, against the
 //! demo core.
 
-mod common;
-
 use std::sync::{Arc, Mutex};
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
     AddedElsewhere, AgainRoute, AppPasswordResult, BrowserKind, BrowserResult, BrowserRoute,
     CertificateReview, EnteredServers, LookedUp, OwnKeyResult, OwnStepKind, ProtocolKind,

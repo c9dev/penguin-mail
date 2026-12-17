@@ -1,10 +1,8 @@
 //! Automatic Reply through `PenguinMail`, against the demo core.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{AutoReplyHandle, AutoReplyHold, AutoReplyInput, AutoReplyLoad, AutoReplySaved};
 
 fn gmail(running: &mut Running) -> i64 {

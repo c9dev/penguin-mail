@@ -2,12 +2,10 @@
 //! recording `ThreadSink` keeps every page and patch in the order Swift
 //! would get them.
 
-mod common;
-
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use futures::future::{BoxFuture, LocalBoxFuture};
 use mailrs_client::core::Core;
 use mailrs_client::settings::{MarkRead, RemoteImages};
@@ -100,7 +98,7 @@ impl Shown {
         let heard = running.wait(secs + 30, async move {
             let mut heard = Vec::new();
             loop {
-                let next = common::within(secs, seen.recv()).await;
+                let next = crate::common::within(secs, seen.recv()).await;
                 match next {
                     Some(Ok(next)) => heard.push(next),
                     _ => return heard,
@@ -359,7 +357,7 @@ fn remote_images_stay_blocked_until_asked() {
         });
 
         // Someone who always loads them is never asked.
-        common::change_settings(&mut running, |s| s.remote_images = RemoteImages::Always);
+        crate::common::change_settings(&mut running, |s| s.remote_images = RemoteImages::Always);
         running.mail.accounts_changed();
         let mut again = Shown::open(&running);
         again.thread.show(bank.key.clone());
@@ -416,7 +414,7 @@ fn the_thread_is_marked_read_after_the_settings_delay() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
-        common::change_settings(&mut running, |s| s.mark_read = MarkRead::AfterDelay);
+        crate::common::change_settings(&mut running, |s| s.mark_read = MarkRead::AfterDelay);
         running.mail.accounts_changed();
         let thesis = demo_thread(&mut running, "Thesis chapter 3 feedback");
         let mail = Arc::clone(&running.mail);
@@ -1020,7 +1018,7 @@ fn opening_a_tracked_link_strips_it_when_asked() {
 #[test]
 fn the_page_scripts_and_requests_come_from_rust() {
     let _demo = demo_lock();
-    let running = Running::open(common::BOTH[0]);
+    let running = Running::open(crate::common::BOTH[0]);
     let scripts = running.mail.page_scripts();
     assert!(scripts.menu.contains("mailrs:menu/") && scripts.menu.contains("mailrs:link/"));
     assert!(scripts.link_preview.contains("mailrsLink"));

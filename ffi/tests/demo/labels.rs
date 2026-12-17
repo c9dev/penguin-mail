@@ -1,11 +1,9 @@
 //! The label and folder picker, as Swift asks for it, under both owners.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::list::{Shown, key};
-use common::{BOTH, Running, demo_lock};
+use crate::common::list::{Shown, key};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
     LabelPickerData, LabelPickerHandle, LabelPickerHold, MailboxKey, PickMarkKind, StandardBox,
     ThreadKey,

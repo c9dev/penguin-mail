@@ -1,11 +1,9 @@
 //! Space on the Server through `PenguinMail`, against the demo core, whose
 //! first look comes after a second.
 
-mod common;
-
 use std::sync::Arc;
 
-use common::{BOTH, Running, demo_lock};
+use crate::common::{BOTH, Running, demo_lock};
 use mailrs_ffi::EngineEvent;
 
 #[test]
