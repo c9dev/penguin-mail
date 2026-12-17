@@ -662,7 +662,7 @@ pub fn browser_legend() -> gtk::Box {
             .accessible_role(gtk::AccessibleRole::Presentation)
             .build(),
     );
-    legend.append(&label(&gettext("Signs in through your browser"), &[]));
+    legend.append(&label(&add_account::pages::pick(true).legend, &[]));
     legend
 }
 
@@ -671,24 +671,25 @@ pub fn browser_legend() -> gtk::Box {
 /// a calendar with no mail behind it. Shared by the dialog's first page
 /// and the first-run window.
 pub fn by_hand_list() -> (gtk::ListBox, adw::ActionRow, adw::ActionRow, adw::ActionRow) {
+    let words = add_account::pages::pick(true).by_hand;
     let by_hand = icon_row(
         "emblem-system-symbolic",
-        &gettext("Enter server settings by hand"),
-        "",
+        &words[0].title,
+        &words[0].subtitle,
         true,
     );
     by_hand.add_css_class("post-by-hand");
     let exchange = icon_row(
         "network-server-symbolic",
-        &gettext("Exchange Server"),
-        &gettext("Company Exchange with a server address"),
+        &words[1].title,
+        &words[1].subtitle,
         true,
     );
     exchange.add_css_class("post-by-hand");
     let calendar = icon_row(
         "x-office-calendar-symbolic",
-        &gettext("Add a calendar without mail"),
-        "",
+        &words[2].title,
+        &words[2].subtitle,
         true,
     );
     calendar.add_css_class("post-by-hand");
@@ -706,9 +707,10 @@ fn pick_page(microsoft: bool) -> PickPage {
     let banded = banded("pick", &gettext("Add Account"));
     let body = &banded.body;
     body.add_css_class("centered");
-    let title = heading(&gettext("Add an account"));
+    let words = add_account::pages::pick(microsoft);
+    let title = heading(&words.title);
     title.set_xalign(0.5);
-    let lede = label(&gettext("Choose where your mail lives."), &["post-lede"]);
+    let lede = label(&words.lede, &["post-lede"]);
     lede.set_xalign(0.5);
     let Tiles { grid, buttons } = tiles(136, microsoft);
     let (list, by_hand, exchange, calendar) = by_hand_list();
@@ -2674,10 +2676,9 @@ impl Dialog {
         self.jmap.replace(None);
         self.typed.replace(Some(address.clone()));
         self.checks.replace(Checks::default());
-        self.lookup.title.set_text(&fill(
-            &gettext("Looking up {domain}"),
-            &[("domain", &address.domain)],
-        ));
+        self.lookup
+            .title
+            .set_text(&add_account::pages::lookup_title(&address));
         self.show_checks();
         let stamp = self.address_stamp(&address.domain);
         self.set_band("lookup", Step::Lookup, Some(stamp), None);
@@ -2913,16 +2914,16 @@ impl Dialog {
         page.use_token.set_visible(false);
         page.dav_password.set_visible(false);
         page.browser_offer.set_visible(false);
-        page.agree.set_title(&gettext("Use these servers"));
-        page.agree.set_subtitle(&gettext(
-            "Penguin Mail guessed these servers. Your password goes to them only after you check the box.",
-        ));
-        crate::ui::name(&page.confirmed, &gettext("Use these servers"));
-        let provider = post::short_name(&proposal.provider_name);
-        let title = add_account::password_title(&proposal);
-        page.password.set_title(&title);
-        crate::ui::name(&page.password, &title);
         let typed = self.typed.borrow().clone();
+        let words = add_account::pages::password(&proposal, typed.as_ref(), self.again.as_ref());
+        let (agree_title, agree_line) = (gettext("Use these servers"), words.agree.clone());
+        page.agree.set_title(&agree_title);
+        page.agree
+            .set_subtitle(&agree_line.map(|(_, line)| line).unwrap_or_default());
+        crate::ui::name(&page.confirmed, &agree_title);
+        let provider = words.provider.clone();
+        page.password.set_title(&words.field_title);
+        crate::ui::name(&page.password, &words.field_title);
         let address = match &self.again {
             Some(account) => account.email.clone(),
             None => typed.as_ref().map(Address::full).unwrap_or_default(),
@@ -2932,61 +2933,25 @@ impl Dialog {
             self.smtp_password.replace(String::new());
         }
         self.password_for.replace(Some(address));
-        match &self.again {
-            Some(account) => {
-                page.title.set_text(&account.email);
-                page.lede.set_text(&add_account::again_line(account));
-                page.name_list.set_visible(false);
-            }
-            None => {
-                let domain = typed.as_ref().map(|a| a.domain.clone()).unwrap_or_default();
-                page.title.set_text(&if provider == domain {
-                    fill(&gettext("Sign in to {domain}"), &[("domain", &domain)])
-                } else {
-                    fill(
-                        &gettext("{domain} uses {provider}"),
-                        &[("domain", &domain), ("provider", &provider)],
-                    )
-                });
-                page.lede.set_text(&add_account::found_line(&proposal));
-            }
+        page.title.set_text(&words.title);
+        page.lede.set_text(&words.lede);
+        if !words.asks_name {
+            page.name_list.set_visible(false);
         }
-        match add_account::password_hint(&proposal) {
-            Some(_) => {
-                let info = proposal.info.as_ref();
-                let name = info.map(|i| post::short_name(&i.name)).unwrap_or_default();
-                let named = [("provider", name.as_str())];
-                let link =
-                    info.and_then(|i| i.app_password_url.clone())
-                        .map(|url| add_account::Link {
-                            label: fill(&gettext("Open {provider}'s Settings"), &named),
-                            url,
-                        });
-                page.hint.show(
-                    "advice",
-                    Ok("dialog-password-symbolic"),
-                    &fill(&gettext("{provider} needs an app password"), &named),
-                    &fill(
-                        &gettext(
-                            "Not your {provider} website password. Make one with mail access in {provider}'s settings and paste it here.",
-                        ),
-                        &named,
-                    ),
-                    link.as_slice(),
-                );
-            }
+        match &words.hint {
+            Some(advice) => page.hint.show(
+                "advice",
+                Ok("dialog-password-symbolic"),
+                &advice.title,
+                &advice.body,
+                advice.link.as_slice(),
+            ),
             None => page.hint.hide(),
         }
         page.failed.hide();
         self.arrange_password(false);
         self.show_hosts(&proposal);
-        let stamp = post::stamp_for(&proposal.provider_name);
-        let stamp = if proposal.info.is_some() {
-            stamp
-        } else {
-            post::ANY_SERVER
-        };
-        self.set_band("password", Step::Found, Some(stamp), Some(&provider));
+        self.set_band("password", Step::Found, Some(words.stamp), Some(&provider));
         self.proposal.replace(Some(proposal));
         self.update_sign_in();
         self.push("password");
@@ -3020,44 +2985,34 @@ impl Dialog {
         }
         self.smtp_password.replace(String::new());
         self.password_for.replace(Some(address));
-        let provider = post::short_name(&proposal.provider_name);
-        match &self.again {
-            Some(account) => {
-                page.title.set_text(&account.email);
-                let lede = match self.again_browser.get() {
-                    true => add_account::again_browser_line(account),
-                    false => add_account::again_line(account),
-                };
-                page.lede.set_text(&lede);
-                page.name_list.set_visible(false);
-            }
-            None => {
-                if let Some(typed) = &typed {
-                    page.title
-                        .set_text(&add_account::jmap_title(&proposal, typed));
-                    page.lede
-                        .set_text(&add_account::jmap_found_line(&proposal, typed));
-                }
-            }
+        let words = add_account::pages::jmap(
+            &proposal,
+            typed.as_ref(),
+            token,
+            self.again.as_ref(),
+            self.again_browser.get(),
+        );
+        let provider = words.provider.clone();
+        if self.again.is_some() || typed.is_some() {
+            page.title.set_text(&words.title);
+            page.lede.set_text(&words.lede);
+        }
+        if !words.asks_name {
+            page.name_list.set_visible(false);
         }
         page.failed.hide();
         self.arrange_password(false);
         self.show_jmap_rows();
         page.pop3_offer.set_visible(false);
-        page.session
-            .set_subtitle(&add_account::session_line(&proposal));
-        page.imap_instead
-            .set_visible(proposal.imap.is_some() && self.again.is_none());
-        page.imap_instead
-            .set_subtitle(&add_account::imap_instead_line(&proposal));
+        page.session.set_subtitle(&words.session);
+        page.imap_instead.set_visible(words.imap_instead.is_some());
+        if let Some((_, line)) = &words.imap_instead {
+            page.imap_instead.set_subtitle(line);
+        }
         page.confirmed.set_active(false);
         page.agree.set_visible(proposal.confirm);
         self.show_jmap_secret(&proposal);
-        let stamp = match proposal.provider.is_some() {
-            true => post::stamp_for(&proposal.provider_name),
-            false => post::ANY_SERVER,
-        };
-        self.set_band("password", Step::Found, Some(stamp), Some(&provider));
+        self.set_band("password", Step::Found, Some(words.stamp), Some(&provider));
         page.browser_offer.set_visible(false);
         self.ask_browser_ready(&proposal);
         self.proposal.replace(None);
@@ -3136,25 +3091,30 @@ impl Dialog {
     fn show_jmap_secret(&self, proposal: &JmapProposal) {
         let page = &self.password;
         let token = self.token.get();
-        let title = add_account::jmap_secret_title(token);
-        page.password.set_title(&title);
-        crate::ui::name(&page.password, &title);
-        page.dav_password.set_visible(
-            add_account::asks_dav_password(proposal, token) || self.again_dav_refused.get(),
+        let typed = self.typed.borrow().clone();
+        let words = add_account::pages::jmap(
+            proposal,
+            typed.as_ref(),
+            token,
+            self.again.as_ref(),
+            self.again_browser.get(),
         );
-        match add_account::jmap_hint(proposal, token) {
-            Some((heading, body, link)) => page.hint.show(
+        page.password.set_title(&words.field_title);
+        crate::ui::name(&page.password, &words.field_title);
+        page.dav_password
+            .set_visible(words.asks_dav_password || self.again_dav_refused.get());
+        match &words.hint {
+            Some(advice) => page.hint.show(
                 "advice",
                 Ok("dialog-password-symbolic"),
-                &heading,
-                &body,
-                link.as_slice(),
+                &advice.title,
+                &advice.body,
+                advice.link.as_slice(),
             ),
             None => page.hint.hide(),
         }
-        let typed = self.typed.borrow().clone();
-        if let Some(address) = typed {
-            let (title, line) = add_account::jmap_agree(proposal, &address, token);
+        if let Some(address) = &typed {
+            let (title, line) = add_account::jmap_agree(proposal, address, token);
             page.agree.set_title(&title);
             page.agree.set_subtitle(&line);
             crate::ui::name(&page.confirmed, &title);
@@ -3194,20 +3154,17 @@ impl Dialog {
     /// yes when Penguin Mail guessed them.
     fn show_hosts(&self, proposal: &Proposal) {
         let page = &self.password;
-        page.incoming
-            .set_title(&add_account::incoming_title(proposal));
-        page.incoming
-            .set_subtitle(&add_account::server_row_line(&proposal.incoming));
+        let typed = self.typed.borrow().clone();
+        let words = add_account::pages::password(proposal, typed.as_ref(), self.again.as_ref());
+        page.incoming.set_title(&words.incoming_title);
+        page.incoming.set_subtitle(&words.incoming_line);
         // Signing in again keeps the protocol the account has.
-        let offer = add_account::pop3_line(proposal).filter(|_| self.again.is_none());
-        page.pop3_offer.set_visible(offer.is_some());
-        if let Some(line) = offer {
-            page.pop3_offer.set_title(&line);
+        page.pop3_offer.set_visible(words.pop3_line.is_some());
+        if let Some(line) = &words.pop3_line {
+            page.pop3_offer.set_title(line);
         }
-        page.outgoing
-            .set_subtitle(&add_account::server_row_line(&proposal.smtp));
-        page.summary
-            .set_subtitle(&add_account::servers_summary(proposal));
+        page.outgoing.set_subtitle(&words.outgoing_line);
+        page.summary.set_subtitle(&words.summary);
         page.confirmed.set_active(false);
         page.agree.set_visible(proposal.confirm);
     }
@@ -4224,20 +4181,12 @@ impl Dialog {
         self.browser_provider.set(browser);
         let provider = browser.name();
         let page = &self.browser;
-        page.title.set_text(&fill(
-            &gettext("Sign in with {provider} in your browser"),
-            &[("provider", provider)],
-        ));
-        page.lede.set_text(&fill(
-            &gettext(
-                "{provider}'s sign-in page is open in your browser. When you finish there, this window moves on.",
-            ),
-            &[("provider", provider)],
-        ));
-        fill_steps(&page.steps, &browser.steps());
+        let words = add_account::pages::browser(browser, None);
+        page.title.set_text(&words.title);
+        page.lede.set_text(&words.lede);
+        fill_steps(&page.steps, &words.steps);
         self.browser_wait.set(mailrs_client::core::BROWSER_WAIT);
-        page.note
-            .set_text(&gettext("Penguin Mail stops waiting after five minutes."));
+        page.note.set_text(&words.note);
         page.steps.set_visible(true);
         page.failed.hide();
         page.waiting.set_visible(true);
@@ -4268,10 +4217,9 @@ impl Dialog {
                 Err(BrowserSignInError::NoClient(_)) => {}
                 Err(err) => return self.browser_failed(&err.to_string()),
                 Ok(ClientSource::BuiltIn | ClientSource::Setup | ClientSource::Kept) => {}
-                Ok(ClientSource::Environment) => {
-                    page.lede.set_text(&gettext(
-                        "Signing in with your own Google client. Google's sign-in page is open in your browser. When you finish there, this window moves on.",
-                    ));
+                Ok(source @ ClientSource::Environment) => {
+                    page.lede
+                        .set_text(&add_account::pages::browser(browser, Some(source)).lede);
                 }
             }
         }

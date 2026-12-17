@@ -574,9 +574,9 @@ impl Effects for Ports {
                     Some((id.clone(), at))
                 })
                 .collect();
-            let reader = self
-                .window()
-                .and_then(|w| w.settings_with(|s| mailrs_client::booking_reader::off_computer(&s.ai)));
+            let reader = self.window().and_then(|w| {
+                w.settings_with(|s| mailrs_client::booking_reader::off_computer(&s.ai))
+            });
             let found = self
                 .core
                 .call_for(account_id, async move {

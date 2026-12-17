@@ -7,6 +7,7 @@
 //! `mailrs::ui::add_account` draws what these say.
 
 pub mod lookup;
+pub mod pages;
 pub mod post;
 
 use std::cell::Cell;
