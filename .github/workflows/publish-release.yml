@@ -104,6 +104,17 @@ jobs:
           # A newer build must finish it successfully before recovery publishes.
           if any(job["name"] == "Build the Debian 13 .deb" for job in jobs):
               required.add("Build the Debian 13 .deb")
+          # Releases before the arm64 builds have none of these.
+          if any(job["name"] == "Build the packages (arm64)" for job in jobs):
+              required |= {
+                  "Build the packages (arm64)", "Build the rpm (arm64)",
+                  "Build the Debian 13 .deb (arm64)",
+                  "Build and test the AppImage / Build the AppImage (arm64)",
+                  "Build and test the AppImage / Test on Ubuntu 22.04 (arm64)",
+                  "Build and test the AppImage / Test on Ubuntu 24.04 (arm64)",
+                  "Build and test the AppImage / Test on Debian 13 (arm64)",
+                  "Build and test the AppImage / Ubuntu 24.04's sandbox rules (arm64)",
+              }
           # Releases before the Windows installer was added have no such jobs.
           if any(job["name"].startswith("Build the Windows installer / ") for job in jobs):
               required |= {

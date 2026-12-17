@@ -119,9 +119,22 @@ jobs:
   # whatever a cache holds, and a poisoned entry would go out inside a
   # signed release.
   build:
-    name: Build the packages
+    name: Build the packages${{ matrix.label }}
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64]
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+            suffix: ""
+            label: ""
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            suffix: -arm64
+            label: " (arm64)"
     container: ubuntu:26.04@sha256:f144425ff09be612d6d9ad965196e9cdc23dae1f42110a8a11a3e9a8198759f7
     timeout-minutes: 90
     env:
@@ -152,11 +165,11 @@ jobs:
           scripts/stage.sh tree
           scripts/package.sh tree "$VERSION" dist
       - name: Take out the changelog section
-        if: needs.version.outputs.publish == 'true'
+        if: needs.version.outputs.publish == 'true' && matrix.arch == 'x86_64'
         run: scripts/changelog.sh section "$VERSION" > dist/notes.md
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: penguin-mail-${{ needs.version.outputs.version }}
+          name: penguin-mail-${{ needs.version.outputs.version }}${{ matrix.suffix }}
           path: dist/
           if-no-files-found: error
 
@@ -166,15 +179,29 @@ jobs:
     uses: ./.github/workflows/appimage.yml # zizmor: ignore[self-repository]
     with:
       source_ref: ${{ needs.version.outputs.source_sha }}
+      arches: '["x86_64","aarch64"]'
     secrets:
       PENGUIN_MAIL_GOOGLE_CLIENT_ID: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_ID }}
       PENGUIN_MAIL_GOOGLE_CLIENT_SECRET: ${{ secrets.PENGUIN_MAIL_GOOGLE_CLIENT_SECRET }}
       MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
 
   rpm:
-    name: Build the rpm
+    name: Build the rpm${{ matrix.label }}
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64]
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+            suffix: ""
+            label: ""
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            suffix: -arm64
+            label: " (arm64)"
     # The oldest Fedora with GTK 4.20 and libadwaita 1.8. rpm requires the
     # libraries the binaries link against, so an rpm built here installs on
     # this release and the ones after it.
@@ -227,7 +254,7 @@ jobs:
           GNUPGHOME=$signing rpmsign --addsign \
               --define "_gpg_name FE3C3B6E699AF939DC4670DCF3A853035C3E2B8E" \
               --define "_gpg_sign_cmd_extra_args --pinentry-mode loopback --passphrase ''" \
-              "dist/penguin-mail-$VERSION-1.x86_64.rpm" >/dev/null
+              dist/penguin-mail-"$VERSION"-1.*.rpm >/dev/null
           echo "RPM_SIGNED=1" >> "$GITHUB_ENV"
       # Installs the rpm the way a person would and starts it on a virtual
       # display, which catches a library the rpm forgot to require.
@@ -235,23 +262,36 @@ jobs:
         run: |
           if [ "${RPM_SIGNED:-}" = 1 ]; then
             rpm --import packaging/apt/penguin-mail-archive-keyring.asc
-            rpm -K "dist/penguin-mail-$VERSION-1.x86_64.rpm"
+            rpm -K dist/penguin-mail-"$VERSION"-1.*.rpm
           fi
           # Fedora's minimal image has standalone tmpfiles. GOA needs
           # systemd instead, so allow DNF to replace the standalone package.
-          dnf install -y --allowerasing "./dist/penguin-mail-$VERSION-1.x86_64.rpm"
+          dnf install -y --allowerasing ./dist/penguin-mail-"$VERSION"-1.*.rpm
           penguin-mail --version
           scripts/smoke-start.sh /usr/bin/penguin-mail
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: penguin-mail-${{ needs.version.outputs.version }}-rpm
+          name: penguin-mail-${{ needs.version.outputs.version }}-rpm${{ matrix.suffix }}
           path: dist/*.rpm
           if-no-files-found: error
 
   debian:
-    name: Build the Debian 13 .deb
+    name: Build the Debian 13 .deb${{ matrix.label }}
     needs: version
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, arm64]
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+            suffix: ""
+            label: ""
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            suffix: -arm64
+            label: " (arm64)"
     # Debian 13's GTK 4.18 and libadwaita 1.7 are two releases behind the
     # Ubuntu build's, so this .deb builds against them with the app's
     # newer-library features off. dpkg requires the libraries the binaries
@@ -279,12 +319,12 @@ jobs:
         run: scripts/package-debian.sh dist
       - name: Install and start it
         run: |
-          apt-get install -y ./dist/penguin-mail_*~deb13_amd64.deb
+          apt-get install -y ./dist/penguin-mail_*~deb13_*.deb
           penguin-mail --version
           scripts/smoke-start.sh /usr/bin/penguin-mail
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: penguin-mail-${{ needs.version.outputs.version }}-debian
+          name: penguin-mail-${{ needs.version.outputs.version }}-debian${{ matrix.suffix }}
           path: dist/*.deb
           if-no-files-found: error
 

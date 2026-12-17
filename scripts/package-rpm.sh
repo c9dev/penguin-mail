@@ -25,6 +25,8 @@ out=${2:?usage: scripts/package-rpm.sh <version> <out>}
 mkdir -p "$out"
 out=$(realpath "$out")
 here=$(pwd)
+# x86_64 or aarch64, as rpm names the architecture.
+arch=$(uname -m)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -45,7 +47,7 @@ Release:        1
 Summary:        Mail and calendar for Linux
 License:        GPL-3.0-or-later
 URL:            https://github.com/c9dev/penguin-mail
-ExclusiveArch:  x86_64
+ExclusiveArch:  $arch
 
 Requires:       gtk4 >= 4.20
 Requires:       libadwaita >= 1.8
@@ -92,7 +94,7 @@ rpmbuild --quiet -bb \
     --define "_topdir $work" \
     --define "_rpmdir $work/RPMS" \
     "$work/SPECS/penguin-mail.spec"
-rpm="penguin-mail-$version-1.x86_64.rpm"
-mv "$work/RPMS/x86_64/$rpm" "$out/$rpm"
+rpm="penguin-mail-$version-1.$arch.rpm"
+mv "$work/RPMS/$arch/$rpm" "$out/$rpm"
 
 echo "Packed $out/$rpm"

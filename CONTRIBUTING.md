@@ -65,7 +65,7 @@ for each. `scripts/package-debian.sh` makes a .deb for it:
 sudo apt install libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev \
   libjavascriptcoregtk-6.0-dev libsoup-3.0-dev libglib2.0-dev-bin gettext dpkg-dev
 scripts/package-debian.sh
-sudo apt install ./dist-debian/penguin-mail_*~deb13_amd64.deb
+sudo apt install ./dist-debian/penguin-mail_*~deb13_*.deb
 ```
 
 The package's dependencies come from the libraries it was linked

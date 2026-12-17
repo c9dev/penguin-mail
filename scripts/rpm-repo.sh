@@ -2,8 +2,9 @@
 # Builds the signed dnf repository Penguin Mail publishes on GitHub Pages,
 # under /rpm beside the apt repository.
 #   scripts/rpm-repo.sh <rpms> <out>
-# <rpms>: a folder of penguin-mail-*.rpm files, every version the
-#         repository should offer. The release workflow signs each one.
+# <rpms>: a folder of penguin-mail-*.rpm files, every version and
+#         architecture the repository should offer. The release
+#         workflow signs each one.
 # <out>:  the folder to publish. It gets the packages, repodata/ with a
 #         signed repomd.xml, the public key and a .repo file.
 # Signs with the key in $GNUPGHOME, which must hold only the repository's
@@ -15,9 +16,9 @@ out=$2
 here="$(cd "$(dirname "$0")/.." && pwd)"
 
 shopt -s nullglob
-packages=("$rpms"/penguin-mail-*.x86_64.rpm)
+packages=("$rpms"/penguin-mail-*.rpm)
 if [ ${#packages[@]} -eq 0 ]; then
-    echo "rpm-repo.sh: no penguin-mail-*.x86_64.rpm in $rpms" >&2
+    echo "rpm-repo.sh: no penguin-mail-*.rpm in $rpms" >&2
     exit 1
 fi
 

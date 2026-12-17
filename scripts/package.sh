@@ -25,6 +25,8 @@ debian) deb_version="$version~deb13" ;;
     exit 1
     ;;
 esac
+# The .deb's architecture follows the build computer: amd64 or arm64.
+arch=$(dpkg --print-architecture)
 tree=$(realpath "$tree")
 mkdir -p "$out"
 out=$(realpath "$out")
@@ -77,7 +79,7 @@ License: GPL-3.0+
  3 can be found in /usr/share/common-licenses/GPL-3.
 COPYRIGHT
 mkdir -p "$work/shlibs/debian"
-printf 'Source: penguin-mail\n\nPackage: penguin-mail\nArchitecture: amd64\n' \
+printf 'Source: penguin-mail\n\nPackage: penguin-mail\nArchitecture: %s\n' "$arch" \
     > "$work/shlibs/debian/control"
 depends=$(cd "$work/shlibs" && dpkg-shlibdeps -O \
     "$root/usr/bin/penguin-mail" "$root/usr/bin/penguin-mail-cli" \
@@ -86,7 +88,7 @@ size=$(du -sk --exclude=DEBIAN "$root" | cut -f1)
 cat > "$root/DEBIAN/control" <<CONTROL
 Package: penguin-mail
 Version: $deb_version
-Architecture: amd64
+Architecture: $arch
 Maintainer: Pivotd <support@penguin-mail.com>
 Installed-Size: $size
 Depends: $depends, gpgv, gnome-online-accounts, gnome-online-accounts-gtk
@@ -123,13 +125,15 @@ if [ "$1" = remove ]; then
 fi
 POSTRM
 chmod 755 "$root/DEBIAN/postinst" "$root/DEBIAN/postrm"
-deb="penguin-mail_${deb_version}_amd64.deb"
+deb="penguin-mail_${deb_version}_$arch.deb"
 dpkg-deb --root-owner-group -Zxz --build "$root" "$out/$deb" >/dev/null
 
 # The Debian build is a .deb alone: a tarball linked against Debian's
 # libraries would not run on the Ubuntu the tarball is documented for.
-# The release's checksums cover it with the rest.
-if [ "$flavor" = debian ]; then
+# The release's checksums cover it with the rest. The arm64 build is a
+# .deb alone too. shortcut: the tarball and zip are x86_64 only; add arm64
+# ones when the in-app updater needs them.
+if [ "$flavor" = debian ] || [ "$arch" != amd64 ]; then
     echo "Packed into $out:"
     (cd "$out" && ls -1 "$deb")
     exit 0
