@@ -36,6 +36,9 @@ public struct PatchState: Equatable, Sendable {
 public final class MainModel {
     public private(set) var accounts: [AccountRow] = []
     public private(set) var mailboxes: [MailboxRow] = []
+    /// What asks the person to act over the mail list: an account that
+    /// must sign in again or review a certificate.
+    public private(set) var banners: [BannerRow] = []
     /// Whether the person has no account yet, so the window shows the
     /// welcome. False until the sidebar was read once, so a start in
     /// progress never flashes it.
@@ -141,12 +144,12 @@ public final class MainModel {
         list = nil
     }
 
-    /// What the engine says. Accounts, labels or counts changing send the
+    /// What the engine says. Accounts, their state, labels or counts changing send the
     /// sidebar back to the core; a write that failed, whether an action
     /// from this window or the engine's own, is said in Rust's words.
     public func engineChanged(_ event: EngineEvent) {
         switch event {
-        case .accountsChanged, .countsStale, .labelsChanged:
+        case .accountsChanged, .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
         case .writeFailed(let message):
             // The action did not happen, so there is nothing to take back.
@@ -161,9 +164,11 @@ public final class MainModel {
         do {
             async let found = mail.accounts()
             async let boxes = mail.mailboxes()
-            let (accounts, mailboxes) = try await (found, boxes)
+            async let asked = mail.banners()
+            let (accounts, mailboxes, banners) = try await (found, boxes, asked)
             sidebarReads += 1
             apply(accounts: accounts)
+            if self.banners != banners { self.banners = banners }
             if self.mailboxes != mailboxes { self.mailboxes = mailboxes }
         } catch {
             // The core went away: the window is closing, and the sidebar

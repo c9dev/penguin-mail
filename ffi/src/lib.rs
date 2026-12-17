@@ -21,7 +21,10 @@ mod owner;
 mod thread;
 mod words;
 
-pub use accounts::{AccountRow, FolderKind, MailboxKey, MailboxKind, MailboxRow, StandardBox};
+pub use accounts::{
+    AccountRow, AccountStatus, BannerRow, FixKind, FolderKind, MailboxKey, MailboxKind, MailboxRow,
+    StandardBox, StatusKindData,
+};
 pub use actions::{ActOutcome, MailCommand};
 pub use compose::{
     AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,

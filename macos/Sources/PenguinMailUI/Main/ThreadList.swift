@@ -41,6 +41,21 @@ struct ThreadList: View {
                 EmptyView()
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            // One line per account that needs the person. Rust words it;
+            // the button that acts on it comes with the sign-in sheets.
+            if !model.banners.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(model.banners, id: \.account) { banner in
+                        Label(banner.title, systemImage: "exclamationmark.triangle")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(8)
+                            .background(.bar)
+                    }
+                }
+            }
+        }
         .navigationTitle(model.listTitle)
     }
 }

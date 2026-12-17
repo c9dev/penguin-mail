@@ -19,8 +19,10 @@ struct Sidebar: View {
             ForEach(model.accounts, id: \.id) { account in
                 let mine = model.mailboxes.filter { $0.key.account == account.id }
                 if !mine.isEmpty {
-                    Section(account.name.isEmpty ? account.email : account.name) {
+                    Section {
                         ForEach(mine, id: \.key) { MailboxLabel(row: $0) }
+                    } header: {
+                        AccountHeader(account: account)
                     }
                 }
             }
@@ -42,6 +44,34 @@ struct Sidebar: View {
             .padding(8)
         }
         .navigationTitle(tr("Mail"))
+    }
+}
+
+/// An account's name, with a symbol and its line when it is not syncing
+/// as it should. Rust words the line.
+private struct AccountHeader: View {
+    let account: AccountRow
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(account.name.isEmpty ? account.email : account.name)
+            if let status = account.status {
+                Spacer()
+                Image(systemName: symbol(status.kind))
+                    .foregroundStyle(status.kind == .warning ? Color.orange : .secondary)
+                    .help(status.line)
+                    .accessibilityLabel(status.line)
+            }
+        }
+    }
+
+    private func symbol(_ kind: StatusKindData) -> String {
+        switch kind {
+        case .warning: "exclamationmark.triangle"
+        case .offline: "wifi.slash"
+        case .keyring: "key"
+        case .downloading: "arrow.down.circle"
+        }
     }
 }
 

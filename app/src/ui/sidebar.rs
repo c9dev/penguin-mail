@@ -3022,49 +3022,16 @@ fn heading(
 /// The icon and the words beside an account's name for its state, or
 /// nothing while it syncs as it should.
 fn status_of(account: &Account) -> Option<(&'static str, String)> {
-    match account.state {
-        AccountState::NeedsReauth => Some((
-            "dialog-warning-symbolic",
-            gettext("Sign in again to keep syncing"),
-        )),
-        AccountState::NeedsCertificate => Some((
-            "dialog-warning-symbolic",
-            mailrs_client::certificate::waiting_line(),
-        )),
-        AccountState::Offline => Some(("network-offline-symbolic", gettext("Offline"))),
-        AccountState::BackingOff => Some((
-            "network-offline-symbolic",
-            fill(
-                &gettext("{provider} is not responding; retrying"),
-                &[(
-                    "provider",
-                    &mailrs_discover::resolved_provider_name(account.provider_name()),
-                )],
-            ),
-        )),
-        // A keyring read that never answers, often an unlock prompt
-        // nobody can see, is no fault of the provider's.
-        AccountState::WaitingForKeyring => Some((
-            "dialog-password-symbolic",
-            gettext("The keyring is not responding; retrying"),
-        )),
-        AccountState::Bootstrapping => {
-            Some(("mail-send-receive-symbolic", gettext("Downloading mail")))
-        }
-        AccountState::Stopped => Some((
-            "dialog-warning-symbolic",
-            gettext("Syncing stopped after an error; restart Penguin Mail to try again"),
-        )),
-        AccountState::DownloadLimit => Some((
-            "network-offline-symbolic",
-            // Translators: the line beside a Gmail account when Gmail
-            // stopped handing out mail for the day.
-            gettext(
-                "Gmail limits how much mail an app can download each day. Penguin Mail tries again later.",
-            ),
-        )),
-        AccountState::Ok => None,
-    }
+    use mailrs_client::account_status::{StatusKind, status};
+    status(account).map(|status| {
+        let icon = match status.kind {
+            StatusKind::Warning => "dialog-warning-symbolic",
+            StatusKind::Offline => "network-offline-symbolic",
+            StatusKind::Keyring => "dialog-password-symbolic",
+            StatusKind::Downloading => "mail-send-receive-symbolic",
+        };
+        (icon, status.line)
+    })
 }
 
 #[cfg(test)]
@@ -3073,7 +3040,6 @@ mod tests {
     use gtk::prelude::*;
     use mailrs_domain::{Account, AccountState, Folder, MailSet, Provider, Role};
 
-    use super::status_of;
     use super::{Mailbox, Standard, heading_row_name, label_icon, mailbox_row_name, takes_mail};
 
     use super::{Offers, account_settings};
@@ -3348,73 +3314,6 @@ mod tests {
             }),
             "folder-symbolic"
         );
-    }
-
-    #[test]
-    fn an_account_that_backs_off_names_who_is_not_answering() {
-        let gmail = Account {
-            mail_off: false,
-            id: 1,
-            email: "me@gmail.com".into(),
-            state: AccountState::BackingOff,
-            provider: Provider::Gmail,
-            provider_name: None,
-        };
-        let fastmail = Account {
-            provider: Provider::Imap,
-            provider_name: Some("Fastmail".into()),
-            ..gmail.clone()
-        };
-        let by_domain = Account {
-            provider_name: Some("fastmail.com".into()),
-            ..fastmail.clone()
-        };
-        let said = |account: &Account| status_of(account).map(|(_, said)| said);
-        assert_eq!(
-            said(&gmail).as_deref(),
-            Some("Gmail is not responding; retrying")
-        );
-        assert_eq!(
-            said(&fastmail).as_deref(),
-            Some("Fastmail is not responding; retrying")
-        );
-        assert_eq!(
-            said(&by_domain).as_deref(),
-            Some("Fastmail is not responding; retrying"),
-            "an account saved under its domain still shows its real provider"
-        );
-    }
-
-    #[test]
-    fn an_account_waiting_for_the_keyring_names_the_keyring() {
-        let waiting = Account {
-            mail_off: false,
-            id: 1,
-            email: "dana@reyes-home.example".into(),
-            state: AccountState::WaitingForKeyring,
-            provider: Provider::Pop3,
-            provider_name: Some("reyes-home.example".into()),
-        };
-        assert_eq!(
-            status_of(&waiting),
-            Some((
-                "dialog-password-symbolic",
-                "The keyring is not responding; retrying".to_string()
-            ))
-        );
-    }
-
-    #[test]
-    fn an_account_that_syncs_shows_no_state() {
-        let fine = Account {
-            mail_off: false,
-            id: 1,
-            email: "me@gmail.com".into(),
-            state: AccountState::Ok,
-            provider: Provider::Gmail,
-            provider_name: None,
-        };
-        assert_eq!(status_of(&fine), None);
     }
 
     fn actions(offers: Offers) -> Vec<&'static str> {

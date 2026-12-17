@@ -13,6 +13,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
 use futures::future::LocalBoxFuture;
+use mailrs_client::account_status;
 use mailrs_client::core::Core;
 use mailrs_client::settings::Settings;
 use mailrs_domain::{Account, AccountId, Category, Folder, Label, LabelKind};
@@ -32,6 +33,55 @@ pub struct AccountRow {
     /// The account's colour, as `#rrggbb`.
     pub color: String,
     pub state: AccountStateKind,
+    /// Why the account is not syncing as it should, in the reader's
+    /// words, or nothing while it is.
+    pub status: Option<AccountStatus>,
+}
+
+/// What sort of symbol suits an account's status line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum StatusKindData {
+    Warning,
+    Offline,
+    Keyring,
+    Downloading,
+}
+
+/// The line beside an account's name for its state.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct AccountStatus {
+    pub kind: StatusKindData,
+    pub line: String,
+}
+
+impl From<account_status::Status> for AccountStatus {
+    fn from(status: account_status::Status) -> AccountStatus {
+        AccountStatus {
+            kind: match status.kind {
+                account_status::StatusKind::Warning => StatusKindData::Warning,
+                account_status::StatusKind::Offline => StatusKindData::Offline,
+                account_status::StatusKind::Keyring => StatusKindData::Keyring,
+                account_status::StatusKind::Downloading => StatusKindData::Downloading,
+            },
+            line: status.line,
+        }
+    }
+}
+
+/// What a banner's button does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum FixKind {
+    SignInAgain,
+    ReviewCertificate,
+}
+
+/// A banner over the mail list: an account that needs the person.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BannerRow {
+    pub account: i64,
+    pub title: String,
+    pub button: String,
+    pub fix: FixKind,
 }
 
 /// One of the mailboxes every account has.
@@ -472,6 +522,44 @@ impl PenguinMail {
                                 .unwrap_or_else(|| account.email.clone()),
                             color: color(account, &settings),
                             state: account.state.into(),
+                            status: account_status::status(account).map(Into::into),
+                        })
+                        .collect())
+                })
+            },
+        )
+        .await?
+    }
+
+    /// The banners over the mail list, for every account, a calendar
+    /// account too. `EngineEvent::AccountState` says when to read them
+    /// again.
+    pub async fn banners(&self) -> Result<Vec<BannerRow>, FfiError> {
+        self.run(
+            |owned| -> LocalBoxFuture<'static, Result<Vec<BannerRow>, FfiError>> {
+                Box::pin(async move {
+                    let (accounts, facts) = owned
+                        .core
+                        .read(|c| {
+                            Ok((
+                                mailrs_store::accounts::list_accounts(c)?,
+                                account_status::read_facts(c)?,
+                            ))
+                        })
+                        .await
+                        .map_err(FfiError::failed)?;
+                    Ok(account_status::banners(&accounts, &facts)
+                        .into_iter()
+                        .map(|banner| BannerRow {
+                            account: banner.account,
+                            title: banner.title,
+                            button: banner.button,
+                            fix: match banner.fix {
+                                account_status::Fix::SignInAgain => FixKind::SignInAgain,
+                                account_status::Fix::ReviewCertificate => {
+                                    FixKind::ReviewCertificate
+                                }
+                            },
                         })
                         .collect())
                 })

@@ -1033,7 +1033,6 @@ impl App {
                 let mut out: Vec<(Account, Vec<Label>)> = Vec::new();
                 let mut order = HashMap::new();
                 let mut hidden = HashMap::new();
-                let mut through_browser = HashSet::new();
                 let mut microsoft_owners = HashMap::new();
                 for account in accounts::list_accounts(c)? {
                     if let Some(owner) = accounts::microsoft_owner(c, account.id)? {
@@ -1042,16 +1041,11 @@ impl App {
                     let account_labels = labels::list_labels(c, account.id)?;
                     order.insert(account.id, labels::positions(c, account.id)?);
                     hidden.insert(account.id, labels::hidden_ids(c, account.id)?);
-                    if account.provider == Provider::Jmap
-                        && mailrs_store::jmap::load(c, account.id)?
-                            .is_some_and(|saved| saved.auth == mailrs_store::jmap::JmapAuth::OAuth)
-                    {
-                        through_browser.insert(account.id);
-                    }
                     out.push((account, account_labels));
                 }
                 let consent = accounts::all_consent(c)?;
-                let google_sign_ins = accounts::google_sign_ins(c)?;
+                let facts = mailrs_client::account_status::read_facts(c)?;
+                let (google_sign_ins, through_browser) = (facts.google, facts.through_browser);
                 Ok((
                     out,
                     (order, hidden),
@@ -1094,10 +1088,13 @@ impl App {
         Ok(loaded)
     }
 
-    /// Whether `account_id` is a JMAP account that signed in through the
-    /// browser, as `reload_accounts` last read it.
-    pub fn signs_in_through_browser(&self, account_id: AccountId) -> bool {
-        self.through_browser.borrow().contains(&account_id)
+    /// What the store said of how each account signs in, as
+    /// `reload_accounts` last read it.
+    pub fn sign_in_facts(&self) -> mailrs_client::account_status::SignInFacts {
+        mailrs_client::account_status::SignInFacts {
+            google: self.google_sign_ins.borrow().clone(),
+            through_browser: self.through_browser.borrow().clone(),
+        }
     }
 
     pub fn microsoft_owner(&self, account_id: AccountId) -> Option<Account> {
