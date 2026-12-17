@@ -47,6 +47,9 @@ public struct SettingsWindow: View {
                 Tab(tr("Keyboard"), systemImage: "keyboard", value: SettingsModel.Pane.keyboard) {
                     KeyboardSettings(model: model)
                 }
+                Tab(tr("Rules"), systemImage: "line.3.horizontal.decrease.circle", value: SettingsModel.Pane.rules) {
+                    RulesSettings(model: model)
+                }
                 Tab(tr("Sync"), systemImage: "arrow.triangle.2.circlepath", value: SettingsModel.Pane.sync) {
                     SyncPane(model: model)
                 }

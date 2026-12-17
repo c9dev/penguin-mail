@@ -90,6 +90,7 @@ private struct Files: View {
 struct ToastBar: View {
     let text: String?
     let canUndo: Bool
+    var button: MainModel.ToastButton?
     let undo: @MainActor () async -> Void
     let dismiss: @MainActor () -> Void
 
@@ -100,13 +101,19 @@ struct ToastBar: View {
                 if canUndo {
                     Button(tr("Undo")) { Task { await undo() } }
                 }
+                if let button {
+                    Button(button.title) {
+                        button.action()
+                        dismiss()
+                    }
+                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())
             .padding()
             .task(id: text) {
-                try? await Task.sleep(for: .seconds(6))
+                try? await Task.sleep(for: .seconds(button == nil ? 6 : 10))
                 dismiss()
             }
         }

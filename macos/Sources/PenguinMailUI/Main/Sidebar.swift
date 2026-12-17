@@ -35,6 +35,12 @@ struct Sidebar: View {
                                 if account.hidesAddresses {
                                     Button(tr("Hide My Email…")) { model.hideMyEmail(account.id) }
                                 }
+                                if account.hasRules {
+                                    Button(tr("Rules…")) { model.showRules(account.id) }
+                                }
+                                if account.hasAutoReply {
+                                    Button(tr("Automatic Reply…")) { model.showAutoReply(account.id) }
+                                }
                                 if account.canSwitchToJmap {
                                     Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
                                 }

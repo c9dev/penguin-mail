@@ -374,4 +374,101 @@ struct SettingsModelTests {
         await model.grantAccess(1)
         #expect(heard == 0)
     }
+
+    func list(_ model: RulesModel) -> RulesPageData? {
+        if case .list(let page) = model.phase { return page }
+        return nil
+    }
+
+    @Test func theRulesPaneListsAddsEditsAndDeletes() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        #expect(!model.rulesAccounts.isEmpty)
+        let before = try #require(list(rules)).rows.count
+        await rules.openForm()
+        let draft = try #require(rules.form)
+        #expect(draft.words.title == "New Rule")
+        draft.senderMode = 1
+        draft.from = "ann@example.com"
+        draft.star = true
+        await rules.save()
+        #expect(rules.form == nil)
+        #expect(rules.note == "Rule added")
+        let page = try #require(list(rules))
+        #expect(page.rows.count == before + 1)
+        let row = try #require(page.rows.first { $0.criteria.contains("ann@example.com") })
+        await rules.openForm(editing: row.id)
+        #expect(rules.form?.words.title == "Edit Rule")
+        #expect(rules.form?.from == "ann@example.com")
+        rules.form = nil
+        await rules.delete(try #require(row.id))
+        #expect(rules.note == "Rule deleted")
+        #expect(list(rules)?.rows.count == before)
+    }
+
+    @Test func aBadDomainStaysInTheSheetInRustsWords() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        await rules.openForm()
+        let draft = try #require(rules.form)
+        draft.senderMode = 2
+        draft.from = "@example.com"
+        draft.star = true
+        await rules.save()
+        #expect(rules.form != nil)
+        #expect(draft.problem == "Enter a domain such as example.com, without @ or wildcards")
+    }
+
+    /// Review Focus 3: the window closes before the core answers.
+    @Test func aClosedRulesPaneDropsItsList() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        let loading = Task { await rules.load() }
+        model.close()
+        await loading.value
+        try await Task.sleep(for: .milliseconds(300))
+        // The list that was read first stays; the late one changed nothing.
+        #expect(rules.closed)
+        await rules.openForm()
+        #expect(rules.form == nil, "a closed Rules opens no form")
+    }
+
+    @Test func theAutomaticReplySheetLoadsSavesAndSaysItsLine() async throws {
+        let (_, mail) = try await opened()
+        defer { mail.close() }
+        let gmail = try #require(try await mail.accounts().first { $0.email.contains("example.com") })
+        let reply = try #require(await AutoReplyModel.open(mail: mail, account: gmail.id))
+        defer { reply.close() }
+        await reply.load()
+        #expect(reply.phase == .form)
+        #expect(reply.fields?.awayLine.contains("answers new mail") == true)
+        var said: String?
+        reply.saved = { said = $0 }
+        reply.enabled = true
+        reply.body = "Back soon."
+        await reply.save()
+        #expect(said == "Automatic reply is on")
+    }
+
+    /// Review Focus 3: the sheet closes before the core answers.
+    @Test func aClosedAutomaticReplyDropsItsAnswer() async throws {
+        let (_, mail) = try await opened()
+        defer { mail.close() }
+        let gmail = try #require(try await mail.accounts().first { $0.email.contains("example.com") })
+        let reply = try #require(await AutoReplyModel.open(mail: mail, account: gmail.id))
+        await reply.load()
+        var said = 0
+        reply.saved = { _ in said += 1 }
+        let saving = Task { await reply.save() }
+        reply.close()
+        await saving.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(said == 0, "the line reached a sheet that is gone")
+    }
 }

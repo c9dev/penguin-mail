@@ -9,12 +9,14 @@ import SwiftUI
 private struct WindowOpener: ViewModifier {
     let core: AppCore
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     func body(content: Content) -> some View {
         content.onAppear {
             core.showComposer = { openWindow(id: "composer", value: $0) }
             core.showConversation = { openWindow(id: "conversation", value: $0) }
             core.showWindow = { openWindow(id: $0) }
+            core.showSettings = { openSettings() }
         }
     }
 }
@@ -59,6 +61,15 @@ struct MainWindow: View {
         ) {
             if let sheet = core.sharing {
                 SharedMailboxSheet(sheet: sheet) { core.sharingClosed() }
+            }
+        }
+        // Automatic Reply, from an account's menu.
+        .sheet(
+            isPresented: Binding(
+                get: { core.autoReplying != nil }, set: { if !$0 { core.autoReplyClosed() } })
+        ) {
+            if let sheet = core.autoReplying {
+                AutoReplySheet(model: sheet) { core.autoReplyClosed() }
             }
         }
         // Hide My Email, from the menu bar or an account's menu.

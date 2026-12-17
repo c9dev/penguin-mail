@@ -105,4 +105,24 @@ struct SettingsRenderTests {
         model.editSender(account: id, model.accountPages[id]?.senders.rows.first)
         try render(SenderSheet(model: model, draft: try #require(model.sender)), named: "settings-sender", size: CGSize(width: 440, height: 420))
     }
+
+    @Test func theRulesPaneTheFormAndTheReplySheetDraw() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.rules)
+        let rules = try #require(model.rules)
+        await rules.openForm()
+        rules.form?.senderMode = 1
+        rules.form?.from = "ann@example.com"
+        rules.form?.star = true
+        await rules.save()
+        try render(RulesSettings(model: model), named: "settings-rules")
+        await rules.openForm()
+        try render(RuleSheet(model: rules, draft: try #require(rules.form)), named: "settings-rule", size: CGSize(width: 520, height: 640))
+        let gmail = try #require(try await mail.accounts().first { $0.email.contains("example.com") })
+        let reply = try #require(await AutoReplyModel.open(mail: mail, account: gmail.id))
+        defer { reply.close() }
+        await reply.load()
+        try render(AutoReplySheet(model: reply) {}, named: "settings-reply", size: CGSize(width: 480, height: 640))
+    }
 }

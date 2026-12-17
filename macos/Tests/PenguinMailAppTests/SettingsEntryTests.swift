@@ -68,4 +68,44 @@ struct SettingsEntryTests {
         await opening.value
         #expect(core.settings == nil, "the window was gone before the core answered")
     }
+
+    @Test func showRulesOpensSettingsOnTheRulesOfThatAccount() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        var shown = 0
+        core.showSettings = { shown += 1 }
+        let gmail = try #require(try await core.mail.accounts().first { $0.email.contains("example.com") })
+        core.main.showRules(gmail.id)
+        #expect(shown == 1)
+        await core.settingsAppeared()
+        let settings = try #require(core.settings)
+        #expect(settings.selected == .rules)
+        #expect(settings.rules?.account == gmail.id)
+        // Open again with the window already there.
+        core.main.showRules(gmail.id)
+        #expect(shown == 2)
+    }
+
+    @Test func theSwitchedLineOffersShowRulesWhenRulesWentOff() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        core.main.say("Switched", button: .init(title: "Show Rules") {})
+        #expect(core.main.toastButton?.title == "Show Rules")
+        core.main.say("Another line")
+        #expect(core.main.toastButton == nil, "a later line carries no button")
+        core.main.say("Again", button: .init(title: "Show Rules") {})
+        core.main.dismissToast()
+        #expect(core.main.toastButton == nil)
+    }
+
+    @Test func anAutomaticReplyOpensOnceAndClosesWithTheApp() async throws {
+        let core = try AppCore.open(demo: true)
+        let gmail = try #require(try await core.mail.accounts().first { $0.email.contains("example.com") })
+        async let first: Void = core.autoReply(account: gmail.id)
+        async let second: Void = core.autoReply(account: gmail.id)
+        _ = await (first, second)
+        #expect(core.autoReplying != nil)
+        core.close()
+        #expect(core.autoReplying == nil)
+    }
 }

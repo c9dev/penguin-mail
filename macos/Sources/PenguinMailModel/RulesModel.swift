@@ -1,0 +1,290 @@
+import Foundation
+import Observation
+import PenguinMailFFI
+
+/// One account's Rules: the list in plain words, the form that adds or
+/// edits a rule, and the questions around a save. Rust words every line
+/// and checks the form; this holds them. Closing it closes the core's side,
+/// and an answer that comes after that goes nowhere.
+@MainActor @Observable
+public final class RulesModel {
+    public enum Phase: Equatable {
+        case loading
+        case list(RulesPageData)
+        case permission(heading: String, body: String)
+        case problem(heading: String, line: String)
+    }
+
+    public let account: Int64
+    public private(set) var phase = Phase.loading
+    /// The form's sheet, while one is open.
+    public var form: RuleDraft?
+    /// The question before Penguin Mail's rules take a script's place.
+    public private(set) var replace: (heading: String, body: String)?
+    /// What the last save or delete said, in place.
+    public private(set) var note: String?
+    /// The server needs a permission first: the host signs in again.
+    public var grant: (Int64) -> Void = { _ in }
+
+    @ObservationIgnored private var handle: RulesHandle?
+    @ObservationIgnored private(set) var closed = false
+
+    private init(handle: RulesHandle, account: Int64) {
+        self.handle = handle
+        self.account = account
+    }
+
+    /// Opens the rules of `account`, or nothing when it keeps none.
+    public static func open(mail: PenguinMail, account: Int64) async -> RulesModel? {
+        guard let handle = try? await mail.openRules(account: account) else { return nil }
+        return RulesModel(handle: handle, account: account)
+    }
+
+    public func load() async {
+        guard let handle else { return }
+        let answer = try? await handle.load()
+        guard !closed, let answer else { return }
+        switch answer {
+        case .list(let page): phase = .list(page)
+        case .needsPermission(let heading, let body): phase = .permission(heading: heading, body: body)
+        case .problem(let heading, let line): phase = .problem(heading: heading, line: line)
+        case .nothing: break
+        }
+    }
+
+    /// Opens the form for a new rule, or for the rule `id`.
+    public func openForm(editing id: String? = nil) async {
+        guard let handle else { return }
+        let data = try? await handle.form(editing: id)
+        guard !closed, let data else { return }
+        form = RuleDraft(data: data)
+    }
+
+    /// Saves the form. Rust checks it and says what is missing; a refusal
+    /// stays in the sheet.
+    public func save() async {
+        guard let handle, let draft = form else { return }
+        draft.problem = nil
+        let answer = try? await handle.save(form: draft.input)
+        guard !closed, let answer else { return }
+        await finished(answer, draft: draft)
+    }
+
+    /// Replace, in the question: Penguin Mail's rules take the script's
+    /// place, and the save that was refused goes again.
+    public func replaceAndRetry() async {
+        guard let handle else { return }
+        replace = nil
+        let answer = try? await handle.replaceAndRetry()
+        guard !closed, let answer else { return }
+        await finished(answer, draft: form)
+    }
+
+    /// Cancel, in the question: nothing changes on the server.
+    public func keepScript() {
+        replace = nil
+    }
+
+    public func delete(_ id: String) async {
+        guard let handle else { return }
+        let answer = try? await handle.delete(id: id)
+        guard !closed, let answer else { return }
+        await finished(answer, draft: nil)
+    }
+
+    private func finished(_ answer: RuleSaved, draft: RuleDraft?) async {
+        switch answer {
+        case .added(let line), .saved(let line):
+            form = nil
+            note = line
+            await load()
+        case .bothRun(let line):
+            form = nil
+            note = line
+            await load()
+        case .needsPermission(let heading, let body):
+            form = nil
+            phase = .permission(heading: heading, body: body)
+        case .wouldReplace(let heading, let body):
+            replace = (heading, body)
+        case .refused(let line):
+            draft?.problem = line
+        case .failed(let line):
+            if let draft { draft.problem = line } else { note = line }
+        case .nothing:
+            break
+        }
+    }
+
+    /// Sign in again, for the permission the server asked for.
+    public func allow() {
+        grant(account)
+    }
+
+    public func close() {
+        closed = true
+        handle?.close()
+        handle = nil
+    }
+}
+
+/// The rule form as the sheet holds it.
+@MainActor @Observable
+public final class RuleDraft: Identifiable {
+    public let words: RuleFormData
+    public var senderMode: UInt32
+    public var from: String
+    public var includeSubdomains: Bool
+    public var to: String
+    public var subject: String
+    public var hasWords: String
+    public var notWords: String
+    public var hasAttachment: Bool
+    public var skipInbox: Bool
+    public var markRead: Bool
+    public var star: Bool
+    public var label: String?
+    public var neverSpam: Bool
+    public var trash: Bool
+    public var problem: String?
+
+    init(data: RuleFormData) {
+        words = data
+        let f = data.fields
+        senderMode = f.senderMode
+        from = f.from
+        includeSubdomains = f.includeSubdomains
+        to = f.to
+        subject = f.subject
+        hasWords = f.hasWords
+        notWords = f.notWords
+        hasAttachment = f.hasAttachment
+        skipInbox = f.skipInbox
+        markRead = f.markRead
+        star = f.star
+        label = f.label
+        neverSpam = f.neverSpam
+        trash = f.trash
+    }
+
+    var input: RuleFormInput {
+        RuleFormInput(
+            senderMode: senderMode, from: from, includeSubdomains: includeSubdomains, to: to,
+            subject: subject, hasWords: hasWords, notWords: notWords,
+            hasAttachment: hasAttachment, skipInbox: skipInbox, markRead: markRead, star: star,
+            label: label, neverSpam: neverSpam, trash: trash)
+    }
+}
+
+/// One account's Automatic Reply sheet.
+@MainActor @Observable
+public final class AutoReplyModel {
+    public enum Phase: Equatable {
+        case loading
+        case form
+        case elsewhere(line: String, url: String, label: String)
+        case problem(heading: String, line: String)
+        case permission(heading: String, body: String)
+    }
+
+    public let account: Int64
+    public private(set) var phase = Phase.loading
+    public private(set) var fields: AutoReplyFields?
+    public var enabled = false
+    public var dated = false
+    public var first = Date()
+    public var last = Date()
+    public var subject = ""
+    public var body = ""
+    public var contactsOnly = false
+    /// Why the last save did not go through.
+    public private(set) var failure: String?
+    public private(set) var saving = false
+    /// The save went through: the host closes the sheet and says the line.
+    public var saved: (String) -> Void = { _ in }
+    public var grant: (Int64) -> Void = { _ in }
+
+    @ObservationIgnored private var handle: AutoReplyHandle?
+    @ObservationIgnored private(set) var closed = false
+
+    private init(handle: AutoReplyHandle, account: Int64) {
+        self.handle = handle
+        self.account = account
+    }
+
+    public static func open(mail: PenguinMail, account: Int64) async -> AutoReplyModel? {
+        guard let handle = try? await mail.openAutoReply(account: account) else { return nil }
+        return AutoReplyModel(handle: handle, account: account)
+    }
+
+    public func load() async {
+        guard let handle else { return }
+        let answer = try? await handle.load()
+        guard !closed, let answer else { return }
+        switch answer {
+        case .form(let f):
+            fields = f
+            enabled = f.enabled
+            dated = f.dated
+            first = Self.date(f.first)
+            last = Self.date(f.last)
+            subject = f.subject
+            body = f.body
+            contactsOnly = f.contactsOnly
+            phase = .form
+        case .elsewhere(let line, let url, let label): phase = .elsewhere(line: line, url: url, label: label)
+        case .notSyncing(let line): phase = .problem(heading: tr("Could Not Load the Automatic Reply"), line: line)
+        case .needsPermission(let heading, let body): phase = .permission(heading: heading, body: body)
+        case .problem(let heading, let line): phase = .problem(heading: heading, line: line)
+        case .nothing: break
+        }
+    }
+
+    /// Save: Rust moves a last day that is before the first, trims the
+    /// text and keeps what the sheet does not show.
+    public func save() async {
+        guard let handle, !saving else { return }
+        saving = true
+        failure = nil
+        let answer = try? await handle.save(
+            typed: AutoReplyInput(
+                enabled: enabled, dated: dated, first: Self.text(first), last: Self.text(last),
+                subject: subject, body: body, contactsOnly: contactsOnly))
+        saving = false
+        guard !closed, let answer else { return }
+        switch answer {
+        case .done(let line): saved(line)
+        case .needsPermission(let line): failure = line
+        case .failed(let line): failure = line
+        case .nothing: break
+        }
+    }
+
+    public func allow() {
+        grant(account)
+    }
+
+    public func close() {
+        closed = true
+        handle?.close()
+        handle = nil
+    }
+
+    /// "YYYY-MM-DD" as a day in the person's calendar, which is all Rust
+    /// reads of it.
+    static func date(_ text: String) -> Date {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: text) ?? Date()
+    }
+
+    static func text(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: date)
+    }
+}

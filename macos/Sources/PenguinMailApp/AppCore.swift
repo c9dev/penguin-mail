@@ -34,6 +34,13 @@ final class AppCore {
     private(set) var sharing: SharedMailbox?
     /// The Settings window's side of the core, while the window is open.
     private(set) var settings: SettingsModel?
+    /// The Automatic Reply sheet, while one is open.
+    private(set) var autoReplying: AutoReplyModel?
+    /// Opens the Settings window. The window's view hands it over as it
+    /// appears, since only a view can reach SwiftUI's open action.
+    @ObservationIgnored var showSettings: () -> Void = {}
+    /// What the window asked to open on, until the window has its model.
+    @ObservationIgnored private var settingsFor: (SettingsModel.Pane, Int64?)?
     private var quitting = false
     /// A sheet whose open is waiting on the core holds its place here, so a
     /// second click while it waits opens nothing.
@@ -71,6 +78,8 @@ final class AppCore {
         main.hideMyEmail = { [unowned self] account in hideMyEmail(preselect: account) }
         main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
+        main.showRules = { [unowned self] account in openSettings(.rules, account: account) }
+        main.showAutoReply = { [unowned self] account in Task { await autoReply(account: account) } }
         main.settingsChanged = { [unowned self] effects in
             if effects.contains(.theme) { Task { await applyAppearance() } }
         }
@@ -98,6 +107,7 @@ final class AppCore {
         hidingClosed()
         sharingClosed()
         settingsClosed()
+        autoReplyClosed()
         networkWatch?.stop()
         networkWatch = nil
         main.stop()
@@ -171,11 +181,19 @@ final class AppCore {
         defer { opening.remove("switch") }
         guard let sheet = await SwitchToJmap.open(mail: mail, account: account) else { return }
         sheet.openURL = { NSWorkspace.shared.open($0) }
-        sheet.finished = { [unowned self] line, _ in
-            // Show Rules arrives with the rules page; the line says how many
-            // rules the switch turned off.
+        sheet.finished = { [unowned self] line, rulesOff in
             switchingClosed()
-            main.say(line)
+            // The line says how many rules the switch turned off, and
+            // Show Rules goes to them.
+            if rulesOff > 0 {
+                main.say(
+                    line,
+                    button: .init(title: tr("Show Rules")) { [unowned self] in
+                        openSettings(.rules, account: account)
+                    })
+            } else {
+                main.say(line)
+            }
         }
         switching = sheet
         await sheet.load()
@@ -211,6 +229,36 @@ final class AppCore {
         await sheet.load()
     }
 
+    /// Opens Settings on `pane`, and on `account`'s section when given.
+    func openSettings(_ pane: SettingsModel.Pane, account: Int64? = nil) {
+        if let settings {
+            settings.selected = pane
+            settings.selectedAccount = account
+            if pane == .rules { Task { await settings.openRules(account) } }
+        } else {
+            settingsFor = (pane, account)
+        }
+        showSettings()
+    }
+
+    /// Opens Automatic Reply of `account`, or leaves the one that is open.
+    func autoReply(account: Int64) async {
+        guard autoReplying == nil, opening.insert("reply").inserted else { return }
+        defer { opening.remove("reply") }
+        guard let sheet = await AutoReplyModel.open(mail: mail, account: account) else { return }
+        sheet.saved = { [unowned self] line in
+            autoReplyClosed()
+            main.say(line)
+        }
+        sheet.grant = { [unowned self] id in Task { await signInAgain(account: id) } }
+        autoReplying = sheet
+    }
+
+    func autoReplyClosed() {
+        autoReplying?.close()
+        autoReplying = nil
+    }
+
     /// The Settings window appeared: opens its side of the core. A window
     /// that closes before the core answers leaves nothing open.
     func settingsAppeared() async {
@@ -227,6 +275,12 @@ final class AppCore {
             }
         }
         settings = model
+        if let (pane, account) = settingsFor {
+            settingsFor = nil
+            model?.selected = pane
+            model?.selectedAccount = account
+            if pane == .rules { await model?.openRules(account) }
+        }
     }
 
     /// The Settings window went away.

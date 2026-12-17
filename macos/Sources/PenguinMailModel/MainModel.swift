@@ -371,10 +371,37 @@ public final class MainModel {
 
     public func dismissToast() {
         toast = nil
+        toastButton = nil
     }
+
+    /// A button beside the toast's line, such as Show Rules.
+    public private(set) var toastButton: ToastButton?
+
+    public struct ToastButton {
+        public let title: String
+        public let action: () -> Void
+
+        public init(title: String, action: @escaping () -> Void) {
+            self.title = title
+            self.action = action
+        }
+    }
+
+    /// Says `text` with a button, which goes with the line.
+    public func say(_ text: String, button: ToastButton) {
+        toast = text
+        toastButton = button
+    }
+
+    /// Opens the Rules of an account. The host sets it.
+    public var showRules: (Int64) -> Void = { _ in }
+
+    /// Opens Automatic Reply of an account. The host sets it.
+    public var showAutoReply: (Int64) -> Void = { _ in }
 
     /// Says `text` at the bottom of the window, as an action's answer does.
     public func say(_ text: String) {
+        toastButton = nil
         toast = text
     }
 

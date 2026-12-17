@@ -42,6 +42,10 @@ public final class SettingsModel {
     /// Grant Access for an account: how it signs in again. The host sets
     /// it.
     public var grant: (Int64, GrantData) -> Void = { _, _ in }
+    /// The accounts whose server keeps rules, for the Rules pane's choice.
+    public private(set) var rulesAccounts: [AccountRow] = []
+    /// The Rules of the chosen account, once opened.
+    public private(set) var rules: RulesModel?
     public private(set) var writing: [PaneGroup] = []
     public private(set) var templates: [TemplateRow] = []
     public private(set) var templatesWords: TemplatesWords?
@@ -109,6 +113,12 @@ public final class SettingsModel {
             guard !closed else { return }
             if let list { accountsList = list }
             if let id = selectedAccount { await loadAccount(id) }
+        case .rules:
+            let accounts = try? await mail.accounts()
+            guard !closed, let accounts else { return }
+            rulesAccounts = accounts.filter(\.hasRules)
+            let wanted = rulesAccounts.first { $0.id == selectedAccount }?.id ?? rulesAccounts.first?.id
+            if rules?.account != wanted { await openRules(wanted) }
         case .keyboard:
             let pane = try? await handle.keyboard()
             guard !closed, let pane else { return }
@@ -311,6 +321,20 @@ public final class SettingsModel {
         grant(id, how)
     }
 
+    /// Shows the Rules of `account`, closing the ones before.
+    public func openRules(_ account: Int64?) async {
+        rules?.close()
+        rules = nil
+        selectedAccount = account
+        guard let account, let model = await RulesModel.open(mail: mail, account: account) else {
+            return
+        }
+        guard !closed, selectedAccount == account else { return model.close() }
+        model.grant = { [weak self] id in self?.grant(id, .signInAgain) }
+        rules = model
+        await model.load()
+    }
+
     /// Opens the editor on template `id`, or on a new one with none.
     public func editTemplate(_ id: Int64?) async {
         guard let handle else { return }
@@ -419,6 +443,8 @@ public final class SettingsModel {
     /// Closes the window's side: the answers still on their way are dropped.
     public func close() {
         closed = true
+        rules?.close()
+        rules = nil
         handle?.close()
         handle = nil
     }

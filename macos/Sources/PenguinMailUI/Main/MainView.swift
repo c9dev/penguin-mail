@@ -24,7 +24,7 @@ public struct MainView: View {
             }
             .overlay(alignment: .bottom) {
                 ToastBar(
-                    text: model.toast, canUndo: model.undoToken != nil,
+                    text: model.toast, canUndo: model.undoToken != nil, button: model.toastButton,
                     undo: { await model.undo() }, dismiss: { model.dismissToast() })
             }
         }
