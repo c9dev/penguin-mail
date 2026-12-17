@@ -18,6 +18,7 @@ mod error;
 mod events;
 mod listing;
 mod owner;
+mod setup;
 mod thread;
 mod words;
 
@@ -35,6 +36,11 @@ pub use events::{AccountStateKind, EngineEvent, EngineListener};
 #[cfg(feature = "fake")]
 pub use listing::Hold;
 pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
+pub use setup::{
+    AdviceData, AgreeData, ByHandData, ByHandKind, CertificateReview, CertificateRow, FailureCard,
+    LinkData, LookedUp, PasswordPageData, PickPage, ServerRow, SetupHandle, SetupSink, SignInForm,
+    SignedIn, StampData, TileData, TileKind,
+};
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{

@@ -81,6 +81,8 @@ pub(crate) struct Owned {
     pub(crate) lists: RefCell<HashMap<u64, Rc<OpenList>>>,
     /// The conversations Swift has open, by their handle's key.
     pub(crate) threads: RefCell<HashMap<u64, Rc<OpenConversation>>>,
+    /// The Add Account sheets Swift has open, by their handle's key.
+    pub(crate) setups: RefCell<HashMap<u64, Rc<crate::setup::OpenSetup>>>,
     /// The inline pictures the conversations fetched, kept for the next
     /// opening, as one GTK window keeps them for its views.
     pub(crate) pictures: Rc<Inline>,
@@ -126,6 +128,7 @@ impl Owned {
             tasks,
             lists: RefCell::default(),
             threads: RefCell::default(),
+            setups: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),
             composing,

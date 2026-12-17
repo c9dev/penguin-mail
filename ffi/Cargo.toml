@@ -26,6 +26,8 @@ mailrs-domain.workspace = true
 mailrs-store.workspace = true
 # The owner thread's stack size.
 mailrs-sync.workspace = true
+# A certificate the system refused, which a sign-in puts to the person.
+mailrs-tls.workspace = true
 uniffi.workspace = true
 # The own-thread executor, and the answer each call awaits.
 futures.workspace = true
