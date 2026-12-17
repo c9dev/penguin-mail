@@ -72,6 +72,12 @@ public final class MainModel {
     }
 
     public private(set) var selection: ThreadKey?
+    /// Every row selected: the one shown, or several, whose page Rust words.
+    public private(set) var selected: Set<ThreadKey> = []
+    /// What the page for several selected rows says and its buttons do.
+    public private(set) var selectionFacts: SelectionData?
+    /// The quick conditions on the list, kept across mailboxes.
+    public private(set) var filter = ListFilterData(unread: false, flagged: false, attachments: false)
     /// The conversation in the reading pane.
     public let conversation: Conversation
     /// What to say at the bottom of the window, once.
@@ -333,6 +339,7 @@ public final class MainModel {
         switch event {
         case .setRows(let new, let title, let more):
             rows = new
+            selected = selected.intersection(new.map(\.key))
             listTitle = title
             hasMore = more
             listState = .loaded
@@ -342,9 +349,11 @@ public final class MainModel {
             hasMore = more
         case .replace(let new):
             rows = new
+            selected = selected.intersection(new.map(\.key))
         case .dropRows(let gone, let next):
             let keys = Set(gone)
             rows.removeAll { keys.contains($0.key) }
+            selected.subtract(keys)
             // The core chose where to land, from the reader's direction and
             // the settings.
             if let chosen = selection, keys.contains(chosen) {
@@ -382,13 +391,74 @@ public final class MainModel {
 
     private func show(_ key: ThreadKey) {
         selection = key
+        selected = [key]
+        selectionFacts = nil
         conversation.show(key)
     }
 
     private func deselect() {
         selection = nil
+        selected = []
+        selectionFacts = nil
         list?.selected(key: nil, byReader: false)
         conversation.leave()
+    }
+
+    /// The rows the list has selected. One opens its conversation; several
+    /// leave the reading pane to say how many, in Rust's words.
+    public func select(many keys: Set<ThreadKey>) {
+        switch keys.count {
+        case 0: deselect()
+        case 1: select(thread: keys.first)
+        default:
+            selection = nil
+            selected = keys
+            list?.selected(key: nil, byReader: false)
+            conversation.leave()
+            let asked = keys
+            Task { [weak self] in
+                guard let handle = self?.list,
+                    let facts = try? await handle.selection(keys: Array(asked))
+                else { return }
+                guard let self, self.selected == asked else { return }
+                self.selectionFacts = facts
+            }
+        }
+    }
+
+    /// The rows an action on `key` reaches: the whole selection when `key`
+    /// is among it, else `key` alone, as Mail's menus do.
+    public func targets(for key: ThreadKey?) -> [ThreadKey] {
+        guard let key = key ?? selection else { return rows.map(\.key).filter(selected.contains) }
+        if selected.count > 1, selected.contains(key) {
+            return rows.map(\.key).filter(selected.contains)
+        }
+        return [key]
+    }
+
+    /// Whether the rows an action on `key` reaches are flagged, and whether
+    /// any is unread, which is what the flag and read entries say.
+    public func flags(for key: ThreadKey?) -> (flagged: Bool, unread: Bool) {
+        if let key, selected.count > 1, selected.contains(key), let facts = selectionFacts {
+            return (facts.allFlagged, facts.anyUnread)
+        }
+        let row = (key ?? selection).flatMap(row)
+        return (row?.flagged == true, row?.unread == true)
+    }
+
+    /// Whether any row is selected, so an action has something to act on.
+    public var hasTarget: Bool { selection != nil || !selected.isEmpty }
+
+    /// The quick conditions changed: the mailbox lists again with them.
+    public func setFilter(_ next: ListFilterData) {
+        filter = next
+        list?.setFilter(filter: next)
+    }
+
+    /// The order changed: Rust saves it and lists the mailbox again in it.
+    public func setSort(_ next: SortData) {
+        listLook?.sort = next
+        list?.setSort(sort: next)
     }
 
     /// Opens a conversation in a window of its own: `key`, or the one
@@ -468,9 +538,10 @@ public final class MainModel {
     /// other than the one shown, from its menu, leaves the reading pane as
     /// it is.
     public func perform(_ command: MailCommand, on key: ThreadKey? = nil) async {
-        guard let key = key ?? selection, let from = mailbox else { return }
+        let targets = targets(for: key)
+        guard let key = key ?? selection ?? targets.first, !targets.isEmpty, let from = mailbox else { return }
         do {
-            let outcome = try await mail.act(command: command, threads: [key], from: from)
+            let outcome = try await mail.act(command: command, threads: targets, from: from)
             if let text = outcome.toast { toast = text }
             undoToken = outcome.undo
             // Rust says where to land. The reader may have moved on while it

@@ -11,11 +11,13 @@ enum MainAction: CaseIterable, Identifiable {
     var id: Self { self }
 
     @MainActor func title(_ model: MainModel) -> String {
-        title(flagged: model.selectedRow?.flagged == true, unread: model.selectedRow?.unread == true)
+        let flags = model.flags(for: nil)
+        return title(flagged: flags.flagged, unread: flags.unread)
     }
 
     @MainActor func symbol(_ model: MainModel) -> String {
-        symbol(flagged: model.selectedRow?.flagged == true, unread: model.selectedRow?.unread == true)
+        let flags = model.flags(for: nil)
+        return symbol(flagged: flags.flagged, unread: flags.unread)
     }
 
     /// The words for a conversation flagged or not, read or not.
@@ -60,7 +62,7 @@ enum MainAction: CaseIterable, Identifiable {
 
     /// A new message needs no conversation; the rest act on the one shown.
     @MainActor func isEnabled(_ model: MainModel) -> Bool {
-        self == .newMessage || model.selection != nil
+        self == .newMessage || model.hasTarget
     }
 
     /// Runs the action on the conversation `key` names, or the one shown.
@@ -74,8 +76,7 @@ enum MainAction: CaseIterable, Identifiable {
         case .trash: await model.perform(.trash, on: key)
         case .flag: await model.perform(.toggleFlag, on: key)
         case .readState:
-            let row = key.flatMap(model.row) ?? model.selectedRow
-            await model.perform(row?.unread == true ? .markRead : .markUnread, on: key)
+            await model.perform(model.flags(for: key).unread ? .markRead : .markUnread, on: key)
         }
     }
 }

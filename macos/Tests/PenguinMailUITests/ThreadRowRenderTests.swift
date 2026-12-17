@@ -23,14 +23,14 @@ struct ThreadRowRenderTests {
         host.displayIfNeeded()
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
-        // Distinct colors drawn: a blank or one-color picture is a failure.
-        var seen = Set<UInt32>()
+        // Pixels that are not the page's white: a blank picture has none.
+        var inked = 0
         for y in stride(from: 0, to: bitmap.pixelsHigh, by: 3) {
             for x in stride(from: 0, to: bitmap.pixelsWide, by: 3) {
-                if let c = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) {
-                    seen.insert(
-                        UInt32(c.redComponent * 255) << 16 | UInt32(c.greenComponent * 255) << 8
-                            | UInt32(c.blueComponent * 255))
+                if let c = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                    c.redComponent < 0.95 || c.greenComponent < 0.95 || c.blueComponent < 0.95
+                {
+                    inked += 1
                 }
             }
         }
@@ -38,7 +38,7 @@ struct ThreadRowRenderTests {
             let png = try #require(bitmap.representation(using: .png, properties: [:]))
             try png.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
         }
-        return seen.count
+        return inked
     }
 
     @Test func theDemoListRendersWithAvatarsAndMarks() async throws {
@@ -57,7 +57,36 @@ struct ThreadRowRenderTests {
         for (name, dark) in [("list-light", false), ("list-dark", true)] {
             let colors = try render(
                 ThreadList(model: model), named: name, dark: dark, size: CGSize(width: 420, height: 640))
-            #expect(colors > 6, "the list draws more than a blank page: \(colors) colors")
+            #expect(colors > 200, "the list draws more than a blank page: \(colors) inked pixels")
         }
+    }
+
+    @Test func theManySelectedPageAndTheEmptyListDraw() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        defer { model.stop(); mail.close() }
+        await model.start()
+        let limit = ContinuousClock.now + .seconds(60)
+        while model.rows.count < 3 {
+            if ContinuousClock.now > limit { Issue.record("no rows"); return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        model.select(many: Set(model.rows.prefix(3).map(\.key)))
+        while model.selectionFacts == nil {
+            if ContinuousClock.now > limit { Issue.record("no facts"); return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let many = try render(
+            ManySelected(model: model), named: "many-selected", dark: false, size: CGSize(width: 500, height: 360))
+        #expect(many > 100, "the page draws more than a blank one: \(many) inked pixels")
+        model.searchText = "zzzzqqqqxxxx"
+        model.submitSearch()
+        while !(model.rows.isEmpty && model.header?.empty.title.isEmpty == false && model.listState == .loaded) {
+            if ContinuousClock.now > limit { Issue.record("no empty list"); return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let empty = try render(
+            ThreadList(model: model), named: "list-empty", dark: false, size: CGSize(width: 420, height: 420))
+        #expect(empty > 100, "the empty list draws its state: \(empty) inked pixels")
     }
 }

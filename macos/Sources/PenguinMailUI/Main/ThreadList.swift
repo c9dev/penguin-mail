@@ -7,7 +7,7 @@ struct ThreadList: View {
     let model: MainModel
 
     var body: some View {
-        List(selection: Binding(get: { model.selection }, set: { model.select(thread: $0) })) {
+        List(selection: Binding(get: { model.selected }, set: { model.select(many: $0) })) {
             ForEach(model.rows, id: \.key) { row in
                 ThreadRowView(row: row, look: model.listLook, faces: model.faces, showsFace: model.showsAvatarColumn)
                     .tag(row.key)
@@ -26,12 +26,19 @@ struct ThreadList: View {
         } primaryAction: { keys in
             if let key = keys.first { model.openInWindow(key) }
         }
+        .onExitCommand { model.select(many: []) }
         .listStyle(.inset)
         .alternatingRowBackgrounds(.disabled)
         .overlay {
             switch model.listState {
             case .loading where model.rows.isEmpty:
                 ProgressView(tr("Loading…"))
+            case .loaded where model.rows.isEmpty:
+                if let empty = model.header?.empty {
+                    ContentUnavailableView(
+                        empty.title, systemImage: ListSymbols.symbol(forEmpty: empty.icon),
+                        description: empty.description.isEmpty ? nil : Text(empty.description))
+                }
             case .failed(let reason):
                 VStack {
                     Text(reason)
@@ -42,10 +49,12 @@ struct ThreadList: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            // One line per account that needs the person, and the button
-            // that acts on it. Rust words both.
-            if !model.banners.isEmpty {
-                VStack(spacing: 0) {
+            // The subtitle, filter and sort, then one line per account that
+            // needs the person and the button that acts on it. Rust words
+            // them all.
+            VStack(spacing: 0) {
+                ListHeaderView(model: model)
+                if !model.banners.isEmpty {
                     ForEach(model.banners, id: \.account) { banner in
                         HStack {
                             Label(banner.title, systemImage: "exclamationmark.triangle")
@@ -69,9 +78,9 @@ private struct RowMenuItems: View {
     let key: ThreadKey
 
     var body: some View {
-        let row = model.row(key)
+        let flags = model.flags(for: key)
         ForEach(Array(RowMenu.entries.enumerated()), id: \.offset) { _, entry in
-            if let title = entry.title(flagged: row?.flagged == true, unread: row?.unread == true) {
+            if let title = entry.title(flagged: flags.flagged, unread: flags.unread) {
                 Button(title) { Task { await RowMenu.run(entry, on: key, in: model) } }
             } else {
                 Divider()

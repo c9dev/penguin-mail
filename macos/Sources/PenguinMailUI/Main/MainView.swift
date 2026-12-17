@@ -19,8 +19,14 @@ public struct MainView: View {
             ThreadList(model: model)
                 .navigationSplitViewColumnWidth(min: 260, ideal: 340, max: 480)
         } detail: {
-            ConversationView(conversation: model.conversation) { link in
-                Task { await model.mailto(link) }
+            Group {
+                if model.selected.count > 1 {
+                    ManySelected(model: model)
+                } else {
+                    ConversationView(conversation: model.conversation) { link in
+                        Task { await model.mailto(link) }
+                    }
+                }
             }
             .overlay(alignment: .bottom) {
                 ToastBar(

@@ -439,3 +439,80 @@ struct ThreadRowTests {
         #expect(!model.showsAvatarColumn)
     }
 }
+
+/// Several rows selected at once, and the list's filter and sort.
+@Suite(.serialized, .takesTurns) @MainActor
+struct ManySelectionTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func opened() async throws -> (MainModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        await model.start()
+        try await until("the inbox rows") { model.rows.count >= 3 }
+        return (model, mail)
+    }
+
+    @Test func threeSelectedArchiveTogether() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let keys = model.rows.prefix(3).map(\.key)
+        model.select(many: Set(keys))
+        try await until("the page's words") { model.selectionFacts?.title == "3 Conversations Selected" }
+        await model.perform(.archive, on: keys[0])
+        try await until("the three rows to go") { keys.allSatisfy { model.row($0) == nil } }
+        #expect(model.selected.isEmpty || model.selected.isDisjoint(with: keys))
+    }
+
+    @Test func aRowMenuOnASelectedRowActsOnTheSelection() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let keys = model.rows.prefix(3).map(\.key)
+        model.select(many: Set(keys.prefix(2)))
+        #expect(Set(model.targets(for: keys[1])) == Set(keys.prefix(2)))
+        #expect(model.targets(for: keys[2]) == [keys[2]], "a row outside the selection acts alone")
+        try await until("the facts") { model.selectionFacts != nil }
+        let flags = model.flags(for: keys[0])
+        #expect(flags.unread == model.selectionFacts?.anyUnread)
+        #expect(flags.flagged == model.selectionFacts?.allFlagged)
+    }
+
+    @Test func unreadOnlyShowsOnlyUnreadRows() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let all = model.rows.count
+        model.setFilter(ListFilterData(unread: true, flagged: false, attachments: false))
+        try await until("only unread rows") { !model.rows.isEmpty && model.rows.count < all && model.rows.allSatisfy(\.unread) }
+    }
+
+    @Test func aSortChoiceIsSavedByRust() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.setSort(SortData(by: .from, reversed: false))
+        try await until("the saved sort") {
+            model.listLook?.sort.by == .from
+        }
+        let look = try await mail.listLook()
+        #expect(look.sort.by == .from)
+        model.setSort(SortData(by: .date, reversed: false))
+    }
+
+    @Test func aClosedListDropsAFilteredAnswer() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let before = model.rows
+        model.setFilter(ListFilterData(unread: true, flagged: false, attachments: false))
+        model.stop()
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(model.rows == before, "a window that closed takes no answer")
+    }
+}
