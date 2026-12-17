@@ -240,6 +240,17 @@ pub enum LookedUp {
     },
     /// The address signs in through a provider's own browser page.
     Browser { tile: TileKind },
+    /// An Exchange account signs in again: its address, server and user
+    /// name are kept and not to be changed.
+    Exchange {
+        email: String,
+        server: String,
+        user: String,
+    },
+    /// A calendar account signs in again: its server and user name.
+    Calendar { server: String, user: String },
+    /// A Gmail account on IMAP signs in again with a new app password.
+    AppPassword { email: String },
 }
 
 /// A card that says why a sign-in failed.
@@ -429,6 +440,19 @@ impl OpenSetup {
         self.asking.close();
         self.certificates.borrow_mut().clear();
         self.cancel_browser();
+    }
+
+    /// The sheet signs in another address than the account it signed in
+    /// again: that is a new account, with no name kept and no sign-in
+    /// again to record. `address` is what the sheet goes on with.
+    pub(crate) fn leave_again_unless(&self, address: Option<&str>) {
+        let same = match (self.again.borrow().as_ref(), address) {
+            (Some(account), Some(address)) => account.email.eq_ignore_ascii_case(address.trim()),
+            _ => false,
+        };
+        if !same {
+            self.again.replace(None);
+        }
     }
 
     /// Ends the wait for the browser, when there is one.
@@ -683,6 +707,45 @@ impl SetupHandle {
             .await
     }
 
+    /// The account the sheet signs in again, if it does.
+    pub async fn signing_again(&self) -> Result<Option<i64>, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, Option<i64>> {
+                Box::pin(async move {
+                    let setup = owned.setups.borrow().get(&key).cloned()?;
+                    setup.again.borrow().as_ref().map(|account| account.id)
+                })
+            })
+            .await
+    }
+
+    /// Marks the sheet as signing `account` in again through a browser
+    /// page, so the run that follows keeps the account's name and says it
+    /// signed in again rather than adding it.
+    pub async fn sign_in_again_in_browser(&self, account: i64) -> Result<(), FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, ()> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return;
+                    };
+                    let found = owned
+                        .core
+                        .read(move |c| mailrs_store::accounts::account(c, account))
+                        .await
+                        .ok()
+                        .flatten();
+                    if let Some(found) = found {
+                        setup.typed.replace(Address::parse(&found.email));
+                        setup.again.replace(Some(found));
+                    }
+                })
+            })
+            .await
+    }
+
     /// Opens the sheet on the page for an account that signs in again.
     pub async fn again(&self, account: i64) -> Result<Option<LookedUp>, FfiError> {
         let key = self.key;
@@ -808,6 +871,7 @@ async fn look(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, typed: &str) -> LookedUp
         Continue::Say(line) => return LookedUp::Say { line },
     };
     let ticket = setup.asking.ask();
+    setup.leave_again_unless(Some(&address.full()));
     setup.jmap.replace(None);
     setup.typed.replace(Some(address.clone()));
     let (heard, _hearing) = async_channel::unbounded();
@@ -868,6 +932,42 @@ async fn again(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, id: i64) -> Option<Look
     setup.typed.replace(Address::parse(&account.email));
     setup.again.replace(Some(account.clone()));
     let account_id = account.id;
+    // Each kind of account signs in again on its own page.
+    match account.provider {
+        mailrs_domain::Provider::Ews => {
+            let saved = owned
+                .core
+                .read(move |c| mailrs_store::ews::load(c, account_id))
+                .await
+                .ok()
+                .flatten();
+            let (server, user) = saved.map(|s| (s.url, s.user_name)).unwrap_or_default();
+            return Some(LookedUp::Exchange {
+                email: account.email,
+                server,
+                user,
+            });
+        }
+        mailrs_domain::Provider::CalDav => {
+            let kept = owned
+                .core
+                .read(move |c| mailrs_store::services::load(c, account_id))
+                .await
+                .ok()
+                .unwrap_or_default();
+            let found = kept
+                .into_iter()
+                .find(|s| s.kind == mailrs_store::services::ServiceKind::CalDav);
+            let (server, user) = found.map(|s| (s.url, s.user_name)).unwrap_or_default();
+            return Some(LookedUp::Calendar { server, user });
+        }
+        mailrs_domain::Provider::Gmail => {
+            return Some(LookedUp::AppPassword {
+                email: account.email,
+            });
+        }
+        _ => {}
+    }
     let saved = owned
         .core
         .read(move |c| {
@@ -1310,6 +1410,7 @@ impl SetupHandle {
                             line: add_account::not_an_address(),
                         };
                     };
+                    setup.leave_again_unless(Some(&address.full()));
                     // Servers found for another address mean nothing here.
                     let held = setup.typed.borrow().clone();
                     if held.as_ref() != Some(&address) {

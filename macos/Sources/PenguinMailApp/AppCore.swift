@@ -141,9 +141,9 @@ final class AppCore {
         case .form:
             addAccount(.again(account: account))
         case .browser(let browser), .refused(let browser):
-            addAccount(.browser(browser, address: email))
+            addAccount(.browser(browser, address: email, again: account))
         case .ownProject(let address):
-            addAccount(.ownProject(address: address))
+            addAccount(.ownProject(address: address, again: account))
         case .onlineAccounts:
             // No Online Accounts on a Mac: the route never comes.
             break
@@ -180,7 +180,7 @@ final class AppCore {
             // is signing in again through the provider's own page.
             let email = main.accounts.first { $0.id == account }?.email
             hidingClosed()
-            addAccount(.browser(browser, address: email))
+            addAccount(.browser(browser, address: email, again: account))
         }
         hiding = sheet
         Task { await sheet.load() }

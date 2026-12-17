@@ -21,10 +21,12 @@ public final class AccountSetup {
         /// The account whose password the person types again.
         case again(account: Int64)
         /// A sign-in through the provider's own page, for the address
-        /// given when there is one.
-        case browser(BrowserKind, address: String?)
-        /// The own Google project setup, for the address given.
-        case ownProject(address: String?)
+        /// given when there is one. `again` names the account that signs
+        /// in again this way, which is then no new account.
+        case browser(BrowserKind, address: String?, again: Int64? = nil)
+        /// The own Google project setup, for the address given, and the
+        /// account that signs in again through it.
+        case ownProject(address: String?, again: Int64? = nil)
         /// Connects the calendar of an account already signed in.
         case consent(account: Int64)
     }
@@ -173,6 +175,9 @@ public final class AccountSetup {
     public var calendar = CalendarForm()
     /// Why an Exchange or calendar sign-in did not work.
     public private(set) var addProblem: String?
+    /// The sheet signs an account in again: its address, server and user
+    /// name are not to be changed.
+    public private(set) var signingAgain = false
     /// Whether the Exchange or the calendar page has what a sign-in needs.
     public private(set) var canAdd = false
 
@@ -242,18 +247,29 @@ public final class AccountSetup {
             if kind == .google || kind == .microsoft { await chooseProvider(kind) }
         case .byHand:
             break
-        case .browser(let kind, let address):
+        case .browser(let kind, let address, let again):
+            if let again { await markSigningAgain(again) }
             await startBrowser(kind, expected: address)
-        case .ownProject(let address):
+        case .ownProject(let address, let again):
+            if let again { await markSigningAgain(again) }
             ownAddress = address
             await openOwnProject()
         case .consent(let account):
             await startConsent(account: account)
         case .again(let account):
             if let found = try? await handle?.again(account: account), !closed {
+                signingAgain = true
                 apply(found)
             }
         }
+    }
+
+    /// The sheet signs `account` in again through a browser page: the run
+    /// that follows keeps the account's name and says it signed in again.
+    private func markSigningAgain(_ account: Int64) async {
+        try? await handle?.signInAgainInBrowser(account: account)
+        guard !closed else { return }
+        signingAgain = true
     }
 
     /// A provider's tile: its address page.
@@ -317,7 +333,7 @@ public final class AccountSetup {
         self.suggestion = nil
     }
 
-    func apply(_ found: LookedUp) {
+    public func apply(_ found: LookedUp) {
         switch found {
         case .suggest(let better, let line):
             suggestion = Suggestion(better: better, line: line)
@@ -329,8 +345,45 @@ public final class AccountSetup {
             Task { [weak self] in await self?.showServers(note: line) }
         case .closed(let title, let body, let stamp, let link):
             go(.closed(ClosedAdvice(title: title, body: body, stamp: stamp, link: link)))
-        case .browser:
-            break
+        case .browser(let tile):
+            // The address names a provider with a page of its own.
+            ownAddress = typedAddress
+            Task { [weak self] in await self?.followBrowser(tile) }
+        case .exchange(let email, let server, let user):
+            exchange = ExchangeForm()
+            exchange.email = email
+            exchange.server = server
+            exchange.user = user
+            exchangeServerTyped = true
+            trail = []
+            page = .exchange
+        case .calendar(let server, let user):
+            calendar = CalendarForm(server: server, user: user)
+            trail = []
+            page = .calendar
+        case .appPassword(let email):
+            appPasswordAddress = email
+            appPasswordFailure = nil
+            trail = []
+            page = .appPassword
+        }
+    }
+
+    /// The address typed on the address page, trimmed.
+    private var typedAddress: String {
+        address.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Where an address that names Google or Microsoft leads: Google
+    /// offers its routes, Microsoft signs in at once.
+    private func followBrowser(_ tile: TileKind) async {
+        switch tile {
+        case .google:
+            guard let handle, let found = try? await handle.routes(address: ownAddress), !closed
+            else { return }
+            go(.routes(found))
+        default:
+            await startBrowser(.microsoft, expected: ownAddress)
         }
     }
 
@@ -691,6 +744,7 @@ public final class AccountSetup {
             await startBrowser(.google, expected: ownAddress)
         case .appPassword:
             appPasswordFailure = nil
+            if let ownAddress { appPasswordAddress = ownAddress }
             go(.appPassword)
         case .onlineAccounts:
             break
@@ -1050,6 +1104,7 @@ public final class AccountSetup {
         server.smtpSecret = ""
         exchange = ExchangeForm()
         calendar = CalendarForm()
+        signingAgain = false
         appPasswordAddress = ""
         appPassword = ""
         appPasswordFailure = nil

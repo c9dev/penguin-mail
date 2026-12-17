@@ -724,3 +724,172 @@ fn only_the_certificate_that_was_reviewed_is_accepted() {
         mailrs_sync::certificate::clear(id);
     }
 }
+
+/// Writes to the demo store on its owner, as a sign-in once did.
+macro_rules! add_to_store {
+    ($running:expr, |$c:ident| $body:expr) => {{
+        let mail = Arc::clone(&$running.mail);
+        $running
+            .wait(
+                30,
+                mail.on_owner(|core| -> futures::future::LocalBoxFuture<'static, i64> {
+                    Box::pin(async move {
+                        core.db
+                            .write(move |$c| $body)
+                            .await
+                            .expect("the store takes it")
+                    })
+                }),
+            )
+            .unwrap()
+    }};
+}
+
+#[test]
+fn an_exchange_account_signs_in_again_on_its_own_page() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = add_to_store!(running, |c| {
+            let id = mailrs_store::accounts::insert_ews_account(c, "dana@contoso.example", 1)?
+                .expect("a new Exchange account");
+            mailrs_store::ews::save(
+                c,
+                id,
+                &mailrs_store::ews::EwsSaved {
+                    url: "https://mail.contoso.example/EWS/Exchange.asmx".into(),
+                    user_name: "CONTOSO\\dana".into(),
+                },
+            )?;
+            Ok(id)
+        });
+        let setup = open(&running);
+        let found = running.wait(30, setup.again(id)).unwrap();
+        assert_eq!(
+            found,
+            Some(LookedUp::Exchange {
+                email: "dana@contoso.example".into(),
+                server: "https://mail.contoso.example/EWS/Exchange.asmx".into(),
+                user: "CONTOSO\\dana".into(),
+            })
+        );
+        assert_eq!(running.wait(30, setup.signing_again()).unwrap(), Some(id));
+    }
+}
+
+#[test]
+fn a_calendar_account_signs_in_again_on_its_own_page() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let id = add_to_store!(running, |c| {
+            let id = mailrs_store::accounts::insert_caldav_account(c, "Work calendar", 1)?
+                .expect("a new calendar account");
+            mailrs_store::services::save(
+                c,
+                id,
+                &mailrs_store::services::FoundService {
+                    kind: mailrs_store::services::ServiceKind::CalDav,
+                    url: "https://cal.contoso.example/dav/".into(),
+                    user_name: "dana".into(),
+                    confirmed: true,
+                    source: "typed".into(),
+                },
+            )?;
+            Ok(id)
+        });
+        let setup = open(&running);
+        let found = running.wait(30, setup.again(id)).unwrap();
+        assert_eq!(
+            found,
+            Some(LookedUp::Calendar {
+                server: "https://cal.contoso.example/dav/".into(),
+                user: "dana".into(),
+            })
+        );
+    }
+}
+
+#[test]
+fn a_gmail_account_on_an_app_password_signs_in_again_on_that_page() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let accounts = running
+            .wait(30, Arc::clone(&running.mail).accounts())
+            .unwrap();
+        let gmail = accounts.first().expect("the demo's first account is Gmail");
+        let setup = open(&running);
+        let found = running.wait(30, setup.again(gmail.id)).unwrap();
+        assert_eq!(
+            found,
+            Some(LookedUp::AppPassword {
+                email: gmail.email.clone()
+            })
+        );
+    }
+}
+
+#[test]
+fn going_back_from_signing_again_makes_the_next_address_a_new_account() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let accounts = running
+            .wait(30, Arc::clone(&running.mail).accounts())
+            .unwrap();
+        let imap = accounts
+            .iter()
+            .find(|a| a.email.contains("fernwood") || a.email.contains("uni.example"))
+            .expect("a demo account that signs in with a form");
+        let setup = open(&running);
+        running.wait(30, setup.again(imap.id)).unwrap();
+        assert_eq!(
+            running.wait(30, setup.signing_again()).unwrap(),
+            Some(imap.id)
+        );
+        // Another address on the same sheet is a new account.
+        running
+            .wait(30, setup.look("someone@icloud.com".into()))
+            .unwrap();
+        assert_eq!(running.wait(30, setup.signing_again()).unwrap(), None);
+    }
+}
+
+#[test]
+fn a_browser_sign_in_again_keeps_its_mark_only_for_its_own_address() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let accounts = running
+            .wait(30, Arc::clone(&running.mail).accounts())
+            .unwrap();
+        let account = accounts.first().unwrap();
+        let setup = open(&running);
+        running
+            .wait(30, setup.sign_in_again_in_browser(account.id))
+            .unwrap();
+        assert_eq!(
+            running.wait(30, setup.signing_again()).unwrap(),
+            Some(account.id)
+        );
+        running
+            .wait(
+                30,
+                setup.browser_route(BrowserKind::Google, Some(account.email.clone())),
+            )
+            .unwrap();
+        assert_eq!(
+            running.wait(30, setup.signing_again()).unwrap(),
+            Some(account.id),
+            "its own address keeps the mark"
+        );
+        running
+            .wait(
+                30,
+                setup.browser_route(BrowserKind::Google, Some("other@gmail.com".into())),
+            )
+            .unwrap();
+        assert_eq!(running.wait(30, setup.signing_again()).unwrap(), None);
+    }
+}

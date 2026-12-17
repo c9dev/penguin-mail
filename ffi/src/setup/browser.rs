@@ -465,6 +465,7 @@ impl SetupHandle {
                             card: browser::plain_failure("").into(),
                         };
                     };
+                    setup.leave_again_unless(address.as_deref());
                     let chosen = setup.chosen.borrow().clone();
                     // A key the person already chose takes the place of the
                     // setup; without one, the address signs in through a
@@ -657,6 +658,7 @@ impl SetupHandle {
                     if !gmail_password::can_sign_in(&address, &pasted, false) {
                         return AppPasswordResult::Nothing;
                     }
+                    setup.leave_again_unless(Some(&address));
                     let ticket = setup.asking.ask();
                     let ended = add_account::run::gmail_app_password(
                         &*owned.core,

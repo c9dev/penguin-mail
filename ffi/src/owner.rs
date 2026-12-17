@@ -48,6 +48,8 @@ pub(crate) trait Preferences {
     /// app's settings do. The default changes nothing, for a host with no
     /// file.
     fn change(&self, _change: mailrs_client::settings::Change) {}
+    /// Waits for every change to reach the disk, on the way out.
+    fn flush(&self) {}
 }
 
 /// The settings file, as the own thread last read it: when it opened and
@@ -73,6 +75,10 @@ impl Preferences for SettingsFile {
     }
 
     fn changed(&self) {
+        // A change still waiting for the saver thread is not on the disk
+        // yet: read it back only once it is, or the copy in memory would
+        // lose it and the next change would save over it.
+        self.saver.flush();
         // `load`, not `open`: a file that no longer parses was set aside
         // when the thread opened, and only that once.
         *self.read.borrow_mut() = Settings::load(&self.path);
@@ -86,6 +92,10 @@ impl Preferences for SettingsFile {
             self.saver.save(&after);
             *settings = after;
         }
+    }
+
+    fn flush(&self) {
+        self.saver.flush();
     }
 }
 
@@ -318,6 +328,9 @@ impl Owner {
                 // in the outbox for the next start, as the GTK app's Quit
                 // sends it rather than drop it.
                 pool.run_until(owned.sending.flush_for_quit());
+                // A change made just before quitting reaches the disk, as
+                // the GTK app's quit waits for its saver.
+                owned.settings.flush();
                 // The jobs still running go first, so their callers hear
                 // Closed, and the core, its folder and its sync lock go
                 // after them, before `close` returns.
@@ -371,4 +384,35 @@ pub(crate) fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use mailrs_client::settings::Change;
+
+    use super::{Preferences, SettingsFile};
+
+    #[test]
+    fn a_change_survives_the_accounts_being_read_again_before_it_is_saved() {
+        let folder = tempfile::tempdir().unwrap();
+        let file = SettingsFile::open(folder.path().join("settings.toml"));
+        for round in 0..40 {
+            let on = round % 2 == 0;
+            file.change(Change::Threading(on));
+            // `accounts_changed` reads the file again at once, usually
+            // before the saver thread has written it.
+            file.changed();
+            assert_eq!(file.settings().threading, on, "round {round}");
+        }
+    }
+
+    #[test]
+    fn flushing_puts_the_last_change_on_the_disk() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("settings.toml");
+        let file = SettingsFile::open(path.clone());
+        file.change(Change::Threading(false));
+        file.flush();
+        assert!(!mailrs_client::settings::Settings::load(&path).threading);
+    }
 }

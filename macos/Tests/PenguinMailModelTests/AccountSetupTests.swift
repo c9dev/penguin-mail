@@ -382,4 +382,45 @@ struct AccountSetupTests {
         #expect(said == ["\(account.email) is signed in again."])
         #expect(closed == 1, "the sheet closes")
     }
+
+    @Test func anAddressThatNamesMicrosoftSignsInThroughItsBrowserPage() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.tile(.other))
+        setup.address = "dana@outlook.com"
+        await setup.look()
+        try await until("the browser page") {
+            if case .browser = setup.page { true } else { false }
+        }
+    }
+
+    @Test func anAddressThatNamesGoogleOffersItsRoutes() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.tile(.other))
+        setup.address = "dana@gmail.com"
+        await setup.look()
+        try await until("the routes page") {
+            if case .routes = setup.page { true } else { false }
+        }
+        await setup.choose(route: .appPassword)
+        #expect(setup.appPasswordAddress == "dana@gmail.com", "the address typed carries over")
+    }
+
+    @Test func aBrowserSignInAgainMarksTheSheetAsSigningAgain() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        let account = try await mail.accounts()[0]
+        await setup.start(.browser(.google, address: account.email, again: account.id))
+        #expect(setup.signingAgain)
+    }
+
+    @Test func anExchangeAccountSignsInAgainWithItsAddressAndServerKept() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        setup.apply(.exchange(email: "dana@contoso.example", server: "https://mail.contoso.example/EWS/Exchange.asmx", user: "dana"))
+        #expect(setup.page == .exchange)
+        #expect(setup.exchange.email == "dana@contoso.example")
+        #expect(setup.exchange.user == "dana")
+    }
 }

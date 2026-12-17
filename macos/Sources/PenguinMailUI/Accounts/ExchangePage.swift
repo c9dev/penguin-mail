@@ -9,16 +9,21 @@ struct ExchangePage: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(tr("Exchange Server")).font(.title2.weight(.semibold))
+            Text(setup.signingAgain ? tr("Sign In Again") : tr("Exchange Server"))
+                .font(.title2.weight(.semibold))
             Form {
                 TextField(tr("Email Address"), text: $setup.exchange.email)
                     .textContentType(.emailAddress)
+                    .disabled(setup.signingAgain)
                     .onChange(of: setup.exchange.email) { Task { await setup.exchangeChanged() } }
                 TextField(
                     tr("Server"),
                     text: Binding(
-                        get: { setup.exchange.server }, set: { setup.typedExchangeServer($0) }))
+                        get: { setup.exchange.server }, set: { setup.typedExchangeServer($0) })
+                )
+                .disabled(setup.signingAgain)
                 TextField(tr("User Name"), text: $setup.exchange.user)
+                    .disabled(setup.signingAgain)
                 SecureField(tr("Password"), text: $setup.exchange.password)
                     .onChange(of: setup.exchange.password) { Task { await setup.exchangeChanged() } }
                     .onSubmit { Task { await setup.addExchange() } }
@@ -48,11 +53,14 @@ struct CalendarPage: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            Text(tr("Add a calendar without mail")).font(.title2.weight(.semibold))
+            Text(setup.signingAgain ? tr("Sign In Again") : tr("Add a calendar without mail"))
+                .font(.title2.weight(.semibold))
             Form {
                 TextField(tr("Server"), text: $setup.calendar.server)
+                    .disabled(setup.signingAgain)
                     .onChange(of: setup.calendar.server) { Task { await setup.calendarChanged() } }
                 TextField(tr("User Name"), text: $setup.calendar.user)
+                    .disabled(setup.signingAgain)
                     .onChange(of: setup.calendar.user) { Task { await setup.calendarChanged() } }
                 SecureField(tr("Password"), text: $setup.calendar.password)
                     .onChange(of: setup.calendar.password) { Task { await setup.calendarChanged() } }
