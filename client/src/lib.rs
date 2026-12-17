@@ -42,6 +42,7 @@ pub mod own_project;
 pub mod packaging;
 pub mod permission;
 pub mod pgp;
+pub mod preferences;
 pub mod press;
 pub mod protection;
 pub mod quoted;

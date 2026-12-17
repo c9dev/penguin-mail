@@ -16,7 +16,6 @@ use adw::prelude::*;
 use gtk::glib;
 use mailrs_domain::calendar::hours::WorkingHours;
 use mailrs_domain::calendar::week::WeekStart;
-use mailrs_domain::translate::date_locale;
 use mailrs_domain::{Account, AccountId};
 use mailrs_sync::config::SyncConfig;
 use mailrs_sync::{Offers, Withheld};
@@ -25,6 +24,12 @@ use crate::app::App;
 use crate::autostart;
 use crate::ui::window::Notice;
 use mailrs_client::language;
+use mailrs_client::preferences::hours::{
+    WEEK_MONDAY_FIRST, end_hours, ending_at, start_hours, starting_at, weekday_words,
+    words as working_hours_words,
+};
+use mailrs_client::preferences::signature_preview as preview;
+use mailrs_client::preferences::space::line as state_line;
 use mailrs_client::offered::missing_lines;
 use mailrs_client::settings::{
     Change, Choice, Settings, cache_choices, nearest, nearest_window, poll_choices, window_choices,
@@ -648,11 +653,7 @@ fn accounts_page(
             grant.clone(),
             &row,
         );
-        let unavailable = if account.provider == mailrs_domain::Provider::Microsoft {
-            gettext("Mailbox storage is not available through this connection.")
-        } else {
-            gettext("The server has not reported its storage usage.")
-        };
+        let unavailable = mailrs_client::preferences::space::unavailable(account.provider);
         let (space_row, update) = space::Row::new(
             &gettext("Space on the Server"),
             storage.get(&account.id).copied(),
@@ -1422,12 +1423,7 @@ fn sync_page(
         |c, v| c.body_cache_mb = Some(v),
     );
     storage.add(&cache);
-    let downloads = vec![
-        (0_i64, gettext("Off")),
-        (100, gettext("100 messages")),
-        (300, gettext("300 messages")),
-        (1000, gettext("1,000 messages")),
-    ];
+    let downloads = mailrs_client::preferences::prefetch_choices();
     storage.add(&sync_combo(
         &downloads,
         &gettext("Download Recent Inbox Messages"),
@@ -1512,51 +1508,6 @@ fn sync_page(
     page
 }
 
-/// A size on a server, as `human_size` writes it but keeping the tenth
-/// from 10 GB up: on a nearly full account "14.3 GB of 15 GB" says how
-/// much room is left, where "14 GB" hides it. A whole number drops it.
-fn space_size(bytes: u64) -> String {
-    const UNITS: [&str; 3] = ["KB", "MB", "GB"];
-    if bytes < 1024 {
-        return format!("{bytes} B");
-    }
-    let mut value = bytes as f64 / 1024.0;
-    let mut unit = 0;
-    while value >= 1024.0 && unit < UNITS.len() - 1 {
-        value /= 1024.0;
-        unit += 1;
-    }
-    let tenths = (value * 10.0).round();
-    if value >= 10.0 && tenths % 10.0 == 0.0 {
-        format!("{} {}", tenths / 10.0, UNITS[unit])
-    } else {
-        format!("{:.1} {}", tenths / 10.0, UNITS[unit])
-    }
-}
-
-/// "2.1 GB of 15 GB".
-fn amount_line(storage: mailrs_sync::Storage) -> String {
-    fill(
-        &gettext("{used} of {limit}"),
-        &[
-            ("used", &space_size(storage.used)),
-            ("limit", &space_size(storage.limit)),
-        ],
-    )
-}
-
-/// The row's second line: the amount, and how full once past the warning.
-fn state_line(storage: mailrs_sync::Storage) -> String {
-    let amount = amount_line(storage);
-    if storage.full() {
-        fill(&gettext("{amount} · Full"), &[("amount", &amount)])
-    } else if storage.past_warning() {
-        fill(&gettext("{amount} · Nearly full"), &[("amount", &amount)])
-    } else {
-        amount
-    }
-}
-
 /// The senders whose images load without asking, each with a way off the
 /// list. The rows fill in once the store answers, so opening Preferences
 /// never waits on it.
@@ -1633,65 +1584,6 @@ fn allowed_image_senders(app: &Rc<App>) -> adw::ExpanderRow {
     row
 }
 
-/// The seven weekdays in `Settings::working_hours.days`' own storage
-/// order, Monday first. Preferences shows the week starting on Monday
-/// whatever the desktop's own locale does: this is a settings row, not
-/// the calendar's own grid, and the storage order it edits is fixed.
-const WEEK_MONDAY_FIRST: [chrono::Weekday; 7] = [
-    chrono::Weekday::Mon,
-    chrono::Weekday::Tue,
-    chrono::Weekday::Wed,
-    chrono::Weekday::Thu,
-    chrono::Weekday::Fri,
-    chrono::Weekday::Sat,
-    chrono::Weekday::Sun,
-];
-
-/// `day` in `pattern`'s words: `Weekday` carries no date of its own, so
-/// this pairs it with a known Monday, the way
-/// `ui::calendar::sidebar::weekday_initials` names the mini month's
-/// weekday row.
-fn weekday_words(day: chrono::Weekday, pattern: &str) -> String {
-    let monday = chrono::NaiveDate::from_ymd_opt(2024, 1, 1).expect("2024-01-01 is a Monday");
-    (monday + chrono::Days::new(u64::from(day.num_days_from_monday())))
-        .format_localized(pattern, date_locale())
-        .to_string()
-}
-
-/// "09:00–18:00, Monday to Friday": [`WorkingHours`]'s hours and days in
-/// words, for the row's subtitle.
-fn working_hours_words(hours: &WorkingHours) -> String {
-    let time = fill(
-        &gettext("{start}–{end}"),
-        &[
-            (
-                "start",
-                &mailrs_client::clock_format::time_text(hours.start_time()),
-            ),
-            (
-                "end",
-                &mailrs_client::clock_format::time_text(hours.end_time()),
-            ),
-        ],
-    );
-    let days = match hours.days {
-        [true, true, true, true, true, false, false] => gettext("Monday to Friday"),
-        [true, true, true, true, true, true, true] => gettext("Every day of the week"),
-        [false, false, false, false, false, false, false] => gettext("No days"),
-        _ => WEEK_MONDAY_FIRST
-            .iter()
-            .zip(hours.days)
-            .filter(|(_, worked)| *worked)
-            .map(|(&day, _)| weekday_words(day, &gettext("%a")))
-            .collect::<Vec<_>>()
-            .join(&gettext(", ")),
-    };
-    fill(
-        &gettext("{time}, {days}"),
-        &[("time", &time), ("days", &days)],
-    )
-}
-
 /// A drop-down of the day's 24 whole hours, in the clock
 /// [`mailrs_client::clock_format::current`] names, `current`'s own hour selected.
 /// A drop-down of whole hours, `hours` in order, on `current`. Hour 24 is
@@ -1699,11 +1591,7 @@ fn working_hours_words(hours: &WorkingHours) -> String {
 fn hour_dropdown(hours: &[u32], current: u32) -> gtk::DropDown {
     let labels: Vec<String> = hours
         .iter()
-        .map(|hour| {
-            mailrs_client::clock_format::time_text(
-                chrono::NaiveTime::from_hms_opt(hour % 24, 0, 0).unwrap_or_default(),
-            )
-        })
+        .map(|hour| mailrs_client::preferences::hours::hour_label(*hour))
         .collect();
     let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
     let drop = gtk::DropDown::builder()
@@ -1713,40 +1601,6 @@ fn hour_dropdown(hours: &[u32], current: u32) -> gtk::DropDown {
     let at = hours.iter().position(|h| *h == current).unwrap_or(0);
     drop.set_selected(u32::try_from(at).unwrap_or(0));
     drop
-}
-
-/// The hours the working day may start at.
-fn start_hours() -> Vec<u32> {
-    (0..24).collect()
-}
-
-/// The hours the working day may end at: an hour after midnight at the
-/// earliest, and midnight at the day's end at the latest.
-fn end_hours() -> Vec<u32> {
-    (1..=24).collect()
-}
-
-/// `hours` starting at `hour`. An end at or before it moves to an hour
-/// after it, so the working day never runs backwards, which would shade
-/// the whole day.
-fn starting_at(mut hours: WorkingHours, hour: u32) -> WorkingHours {
-    let start = u16::try_from(hour.min(23) * 60).unwrap_or(0);
-    hours.start_minutes = start;
-    if hours.end_minutes <= start {
-        hours.end_minutes = start + 60;
-    }
-    hours
-}
-
-/// `hours` ending at `hour`. A start at or after it moves to an hour
-/// before it.
-fn ending_at(mut hours: WorkingHours, hour: u32) -> WorkingHours {
-    let end = u16::try_from(hour.clamp(1, 24) * 60).unwrap_or(24 * 60);
-    hours.end_minutes = end;
-    if hours.start_minutes >= end {
-        hours.start_minutes = end - 60;
-    }
-    hours
 }
 
 fn calendar_clock_row(
@@ -2016,17 +1870,15 @@ fn never_translate_row(app: &Rc<App>, settings: &Settings) -> adw::ExpanderRow {
     );
     row.add_css_class("preference-explanation");
     row.set_tooltip_text(Some(row.subtitle().as_str()));
-    let mut languages: Vec<_> = mailrs_client::translation::named_languages().collect();
-    languages.sort_by_key(|language| language.name());
-    for language in languages {
+    for language in mailrs_client::preferences::never_translate(settings) {
         let code = language.code;
         row.add_row(&switch(
             app,
-            &language.name(),
+            &language.name,
             None,
-            settings.never_translate.iter().any(|never| never == code),
+            language.never,
             move |never| Change::NeverTranslate {
-                language: code.to_string(),
+                language: code.clone(),
                 never,
             },
         ));
@@ -2114,107 +1966,4 @@ fn sync_combo<T: Copy + 'static>(
         }
     });
     row
-}
-
-/// The first line of a signature, for the row's subtitle.
-fn preview(signature: &str) -> String {
-    // An HTML signature shows its first line of text, not its first tag.
-    let text = match mailrs_client::compose::is_html_signature(signature) {
-        true => mailrs_client::compose::html_to_text(signature),
-        false => signature.to_string(),
-    };
-    text.lines()
-        .find(|l| !l.trim().is_empty())
-        .map_or_else(|| gettext("No signature"), |l| l.trim().to_string())
-}
-
-#[cfg(test)]
-mod tests {
-    use mailrs_domain::calendar::hours::WorkingHours;
-
-    use super::{amount_line, end_hours, ending_at, starting_at, state_line};
-
-    const GIB: u64 = 1 << 30;
-
-    fn space(used: u64, limit: u64) -> mailrs_sync::Storage {
-        mailrs_sync::Storage::new(used, limit, None).unwrap()
-    }
-
-    #[test]
-    fn the_amount_reads_used_of_limit() {
-        assert_eq!(
-            amount_line(space(2_254_857_830, 16_106_127_360)),
-            "2.1 GB of 15 GB"
-        );
-    }
-
-    #[test]
-    fn the_amount_keeps_a_tenth_above_ten_gigabytes() {
-        assert_eq!(
-            amount_line(space(143 * GIB / 10, 15 * GIB)),
-            "14.3 GB of 15 GB"
-        );
-    }
-
-    #[test]
-    fn the_amount_keeps_a_tenth_below_ten_gigabytes() {
-        assert_eq!(amount_line(space(5 * GIB, 5 * GIB)), "5.0 GB of 5.0 GB");
-    }
-
-    #[test]
-    fn a_row_with_room_says_only_the_amount() {
-        assert_eq!(
-            state_line(space(21 * GIB / 10, 30 * GIB)),
-            "2.1 GB of 30 GB"
-        );
-    }
-
-    #[test]
-    fn a_row_past_the_warning_says_nearly_full() {
-        assert_eq!(
-            state_line(space(143 * GIB / 10, 15 * GIB)),
-            "14.3 GB of 15 GB · Nearly full"
-        );
-    }
-
-    #[test]
-    fn a_full_row_says_full() {
-        assert_eq!(
-            state_line(space(5 * GIB, 5 * GIB)),
-            "5.0 GB of 5.0 GB · Full"
-        );
-    }
-
-    fn nine_to_six() -> WorkingHours {
-        WorkingHours::default()
-    }
-
-    #[test]
-    fn a_start_past_the_end_moves_the_end_an_hour_after_it() {
-        let hours = starting_at(nine_to_six(), 19);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (19 * 60, 20 * 60));
-    }
-
-    #[test]
-    fn a_start_at_the_last_hour_ends_the_day_at_midnight() {
-        let hours = starting_at(nine_to_six(), 23);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (23 * 60, 24 * 60));
-    }
-
-    #[test]
-    fn an_end_before_the_start_moves_the_start_an_hour_before_it() {
-        let hours = ending_at(nine_to_six(), 8);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (7 * 60, 8 * 60));
-    }
-
-    #[test]
-    fn a_change_that_keeps_the_order_moves_nothing_else() {
-        let hours = ending_at(starting_at(nine_to_six(), 8), 17);
-        assert_eq!((hours.start_minutes, hours.end_minutes), (8 * 60, 17 * 60));
-    }
-
-    #[test]
-    fn the_day_can_end_at_midnight_and_not_at_its_first_hour() {
-        assert_eq!(end_hours(), (1..=24).collect::<Vec<u32>>());
-    }
 }

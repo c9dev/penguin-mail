@@ -90,6 +90,40 @@ fn value(name: &str, filling: &Filling) -> Option<String> {
     })
 }
 
+/// What a saved template's row says under the name: the subject, or the
+/// first line of the body when the template leaves the subject alone.
+pub fn summary(template: &mailrs_store::templates::Template) -> String {
+    let subject = template.subject.trim();
+    if !subject.is_empty() {
+        return subject.to_string();
+    }
+    template
+        .markdown
+        .lines()
+        .find(|line| !line.trim().is_empty())
+        .map_or_else(|| gettext("Empty"), |line| line.trim().to_string())
+}
+
+/// A template as the editor wrote it, with the name and subject trimmed,
+/// or the words that say what is missing.
+pub fn checked(
+    id: Option<i64>,
+    name: &str,
+    subject: &str,
+    markdown: &str,
+) -> Result<mailrs_store::templates::Template, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(gettext("Give the template a name"));
+    }
+    Ok(mailrs_store::templates::Template {
+        id: id.unwrap_or_default(),
+        name: name.to_string(),
+        subject: subject.trim().to_string(),
+        markdown: markdown.to_string(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -184,5 +218,34 @@ mod tests {
         let last = filled.blocks.last().unwrap();
         assert_eq!(last.kind, BlockKind::Bullet);
         assert_eq!(last.text(), "on 9 June 2025");
+    }
+
+    fn saved(subject: &str, markdown: &str) -> mailrs_store::templates::Template {
+        mailrs_store::templates::Template {
+            id: 1,
+            name: "Thanks".into(),
+            subject: subject.into(),
+            markdown: markdown.into(),
+        }
+    }
+
+    #[test]
+    fn a_template_summary_falls_back_to_its_first_line() {
+        assert_eq!(super::summary(&saved(" Hello ", "Body")), "Hello");
+        assert_eq!(super::summary(&saved("", "\n  First \nSecond")), "First");
+        assert_eq!(super::summary(&saved("", "  \n")), "Empty");
+    }
+
+    #[test]
+    fn a_template_without_a_name_is_refused() {
+        assert_eq!(
+            super::checked(None, "  ", "s", "b").unwrap_err(),
+            "Give the template a name"
+        );
+        let template = super::checked(Some(4), " Thanks ", " Re ", "Body ").unwrap();
+        assert_eq!(
+            (template.id, template.name.as_str(), template.subject.as_str(), template.markdown.as_str()),
+            (4, "Thanks", "Re", "Body ")
+        );
     }
 }
