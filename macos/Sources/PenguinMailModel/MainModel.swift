@@ -43,6 +43,9 @@ public final class MainModel {
     /// shows the welcome. Rust says; false until the sidebar was read once,
     /// so a start in progress never flashes it.
     public private(set) var needsWelcome = false
+    /// A certificate an account waits on the person's review of, while the
+    /// sheet shows.
+    public var certificate: CertificateQuestion?
     /// Opens the Add Account sheet. The host sets it; the sidebar's button
     /// calls it.
     public var addAccount: () -> Void = {}
@@ -160,6 +163,25 @@ public final class MainModel {
             toast = message
         default:
             break
+        }
+    }
+
+    /// Review Certificate on an account that waits on one. With none noted
+    /// the account connects again, and its banner comes back if the server
+    /// still shows a certificate.
+    public func reviewCertificate(account: Int64) async {
+        guard certificate == nil,
+            let review = try? await mail.certificateReview(account: account)
+        else { return }
+        certificate = CertificateQuestion(review: review) { [weak self] accept in
+            self?.certificate = nil
+            guard accept else { return }
+            Task { [weak self] in
+                guard let self else { return }
+                do { try await mail.acceptCertificate(account: account) } catch {
+                    toast = tr("Could not keep the certificate")
+                }
+            }
         }
     }
 

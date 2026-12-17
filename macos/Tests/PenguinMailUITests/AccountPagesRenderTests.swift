@@ -101,4 +101,19 @@ struct AccountPagesRenderTests {
             }
         }
     }
+
+    @Test func theCertificateReviewDraws() throws {
+        let review = CertificateReview(
+            heading: "Trust the certificate from imap.example.com?",
+            body: "The system does not trust it: it was signed by the server itself.",
+            rows: [
+                CertificateRow(label: "Why it was refused", value: "Unknown issuer", fingerprint: false),
+                CertificateRow(
+                    label: "Fingerprint (SHA-256)",
+                    value: "3A 7F C1 90 11 5D 0B 2E 8C 44 91 AA 6E 03 B7 1F", fingerprint: true),
+                CertificateRow(label: "Issued by", value: "imap.example.com", fingerprint: false),
+            ])
+        let question = CertificateQuestion(review: review) { _ in }
+        try render(CertificateSheet(question: question), named: "certificate", size: CGSize(width: 460, height: 380))
+    }
 }

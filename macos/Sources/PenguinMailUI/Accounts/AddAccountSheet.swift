@@ -29,6 +29,11 @@ public struct AddAccountSheet: View {
             content
         }
         .frame(width: 560, height: 560)
+        // A certificate the sign-in waits on shows over the sheet.
+        .sheet(
+            item: Binding(
+                get: { setup.certificate }, set: { if $0 == nil { setup.certificate?.cancel() } })
+        ) { CertificateSheet(question: $0) }
     }
 
     private var showsBack: Bool {

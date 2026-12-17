@@ -136,6 +136,8 @@ public final class AccountSetup {
     /// What POP3's three ways to treat mail on the server are called, the
     /// third naming `server.days`, in Rust's words.
     public private(set) var removalTitles: [String] = []
+    /// A certificate the sign-in waits on the person's answer for.
+    public private(set) var certificate: CertificateQuestion?
     /// The line over Server Settings when discovery found nothing.
     public private(set) var serverNote: String?
     /// Opens a page in the browser. The host sets it; the core asks for it
@@ -1016,6 +1018,9 @@ public final class AccountSetup {
     /// no field keeps what was typed.
     public func close() {
         guard !closed else { return }
+        // A question nobody answered is a Cancel.
+        certificate?.cancel()
+        certificate = nil
         closed = true
         countingTask?.cancel()
         countingTask = nil
@@ -1055,9 +1060,12 @@ public final class AccountSetup {
     // MARK: What the core asks
 
     /// A certificate the system refused, and the question whether to
-    /// accept it. Declined until the review sheet exists.
+    /// accept it: the review sheet shows over this one.
     func certificateAsked(_ ask: UInt64, _ review: CertificateReview) {
-        handle?.answerCertificate(ask: ask, accept: false)
+        certificate = CertificateQuestion(review: review) { [weak self] accept in
+            self?.handle?.answerCertificate(ask: ask, accept: accept)
+            self?.certificate = nil
+        }
     }
 }
 

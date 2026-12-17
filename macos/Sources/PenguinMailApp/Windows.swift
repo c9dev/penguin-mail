@@ -43,6 +43,12 @@ struct MainWindow: View {
                 AddAccountSheet(setup: setup, chooseKeyFile: { await FilePanels.keyFile() })
             }
         }
+        // An account's certificate review shows over the window.
+        .sheet(
+            item: Binding(
+                get: { core.main.certificate },
+                set: { if $0 == nil { core.main.certificate?.cancel() } })
+        ) { CertificateSheet(question: $0) }
         .task { await core.main.start() }
         // Sync looks at more than the inbox while a window is open.
         .onAppear { core.mail.mainWindowShown(shown: true) }
