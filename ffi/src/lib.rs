@@ -68,7 +68,7 @@ pub use thread::{
 };
 #[cfg(feature = "fake")]
 pub use settings::TestChange;
-pub use settings::{AppearanceData, SchemeKind};
+pub use settings::{AppearanceData, SchemeKind, SpaceData};
 pub use words::{Pair, fill, tr, tr_plural};
 
 use owner::{Command, Owned, Owner};

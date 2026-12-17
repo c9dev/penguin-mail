@@ -148,6 +148,9 @@ pub(crate) struct Owned {
     /// Swift's listener, which a list or a conversation tells what the
     /// engine's events alone do not say.
     pub(crate) listener: Arc<dyn EngineListener>,
+    /// What each account's server says about its space, read once after
+    /// start and then hourly.
+    pub(crate) storage: Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
 }
 
 impl Owned {
@@ -189,12 +192,16 @@ impl Owned {
             composing,
             sending,
             listener,
+            storage: mailrs_client::storage::ServerSpace::new(
+                mailrs_client::storage::CoreStorage(Rc::clone(&core)),
+            ),
             core,
         }
     }
 
     /// Hands an engine event to every open list and conversation.
     pub(crate) fn heard(&self, event: &ChangeEvent) {
+        self.storage.heard(event);
         for list in self.open_lists() {
             list.heard(event);
         }
@@ -207,12 +214,45 @@ impl Owned {
     /// and every open list read them again.
     pub(crate) fn accounts_changed(&self) {
         self.settings.changed();
+        self.storage_accounts();
         for list in self.open_lists() {
             list.accounts_changed();
         }
         for thread in self.open_threads() {
             thread.accounts_changed();
         }
+    }
+
+    /// Tells the space checks which accounts there are now.
+    pub(crate) fn storage_accounts(&self) {
+        let (core, storage) = (Rc::clone(&self.core), Rc::clone(&self.storage));
+        self.tasks.spawner().spawn(Box::pin(async move {
+            if let Ok(accounts) = core.read(mailrs_store::accounts::list_accounts).await {
+                storage.set_accounts(accounts.iter().map(|a| a.id).collect());
+            }
+        }));
+    }
+
+    /// Runs the space checks on the owner's tasks, saying `StorageChanged`
+    /// whenever a report changes.
+    pub(crate) fn start_storage_checks(&self) {
+        self.storage_accounts();
+        let clock = OwnerClock {
+            core: Rc::clone(&self.core),
+            tasks: self.tasks.spawner(),
+        };
+        let listener = Arc::clone(&self.listener);
+        let first = if self.core.demo {
+            mailrs_client::storage::DEMO_FIRST_LOOK
+        } else {
+            mailrs_client::storage::FIRST_LOOK
+        };
+        let run = self.storage.start(
+            first,
+            move |time| mailrs_client::sending::Clock::sleep(&clock, time),
+            move || listener.changed(EngineEvent::StorageChanged),
+        );
+        self.tasks.spawner().spawn(Box::pin(run));
     }
 
     /// Makes a named change, saves it, and carries out what it brings, as
@@ -372,6 +412,7 @@ impl Owner {
                 let _ = spawner.spawn_local(events::everything(Rc::clone(&owned), listener));
                 let _ = spawner.spawn_local(owned.tasks.run());
                 owned.sending.start_scheduler();
+                owned.start_storage_checks();
                 pool.run_until(async {
                     while let Ok(command) = inbox.recv().await {
                         let _ = spawner.spawn_local(command(Rc::clone(&owned)));

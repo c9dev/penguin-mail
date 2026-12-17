@@ -58,6 +58,7 @@ pub mod servers;
 pub mod settings;
 pub mod smime;
 pub mod starting;
+pub mod storage;
 pub mod stray_markdown;
 pub mod templates;
 pub mod toolbar;

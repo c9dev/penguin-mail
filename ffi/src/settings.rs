@@ -50,6 +50,52 @@ impl PenguinMail {
     }
 }
 
+/// How full an account's server says it is.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SpaceData {
+    /// The row's second line: the amount, or why there is none.
+    pub line: String,
+    /// How full, from 0 to 1. None draws no gauge.
+    pub fraction: Option<f64>,
+    /// The word at the gauge's end: "Full" or "42%".
+    pub end: Option<String>,
+    pub full: bool,
+    pub nearly_full: bool,
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// Space on the Server for `account`, as the last successful read left
+    /// it. `EngineEvent::StorageChanged` says when to ask again.
+    pub async fn space(&self, account: i64) -> Result<SpaceData, FfiError> {
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Result<SpaceData, FfiError>> {
+                Box::pin(async move {
+                    let found = owned.core.read(mailrs_store::accounts::list_accounts).await;
+                    let provider = found
+                        .map_err(FfiError::failed)?
+                        .into_iter()
+                        .find(|a| a.id == account)
+                        .map(|a| a.provider)
+                        .ok_or_else(|| FfiError::failed("no such account"))?;
+                    let gauge = mailrs_client::preferences::space::gauge(
+                        owned.storage.snapshot().get(&account).copied(),
+                        provider,
+                    );
+                    Ok(SpaceData {
+                        line: gauge.line,
+                        fraction: gauge.fraction,
+                        end: gauge.end,
+                        full: gauge.full,
+                        nearly_full: gauge.nearly_full,
+                    })
+                })
+            },
+        )
+        .await?
+    }
+}
+
 /// A change the tests make before the Settings handle exists to make it.
 #[cfg(feature = "fake")]
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
