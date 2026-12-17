@@ -22,6 +22,9 @@ final class AppCore {
     let conversations = MessageWindows()
     /// The composer windows that are open.
     let composers = Composers()
+    /// The Add Account sheet, while one is open. The sidebar's button, the
+    /// menu and the welcome open this one sheet.
+    private(set) var setup: AccountSetup?
     private var quitting = false
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
@@ -50,6 +53,7 @@ final class AppCore {
         main.compose = { [unowned self] draft in openComposer(draft) }
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
+        main.addAccount = { [unowned self] in addAccount() }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
     }
@@ -68,6 +72,7 @@ final class AppCore {
     /// Lets the core go. A message inside its Undo delay is sent first, or
     /// kept in the Outbox, as `ffi`'s owner does when it stops.
     func close() {
+        sheetClosed()
         networkWatch?.stop()
         networkWatch = nil
         main.stop()
@@ -99,6 +104,24 @@ final class AppCore {
             // A core that is already closed has nothing left to keep.
             return true
         }
+    }
+
+    /// Opens the Add Account sheet, or leaves the one that is open.
+    func addAccount(_ opening: AccountSetup.Opening = .pick) {
+        guard setup == nil else { return }
+        let model = AccountSetup(mail: mail)
+        model.finished = { [unowned self] in sheetClosed() }
+        model.openInbox = { [unowned self] _ in main.select(mailbox: .unified(standard: .inbox)) }
+        setup = model
+        model.prepare(opening)
+        Task { await model.load(opening) }
+    }
+
+    /// The sheet went away: closes its model and lets the next press open
+    /// a new one.
+    func sheetClosed() {
+        setup?.close()
+        setup = nil
     }
 
     /// Opens a composer window on `draft`.

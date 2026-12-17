@@ -220,8 +220,8 @@ pub struct ServerRow {
 /// What looking up an address came to.
 #[derive(Debug, Clone, PartialEq, uniffi::Enum)]
 pub enum LookedUp {
-    /// The address looks like a slip; offer `better`.
-    Suggest { better: String },
+    /// The address looks like a slip; offer `better`, under `line`.
+    Suggest { better: String, line: String },
     /// Stay on the address page and say this.
     Say { line: String },
     /// Sign in to servers.
@@ -666,6 +666,18 @@ impl SetupHandle {
             .await
     }
 
+    /// The lookup page's heading for the address typed, or None when it is
+    /// not one.
+    pub async fn lookup_title(&self, typed: String) -> Result<Option<String>, FfiError> {
+        self.mail()?
+            .run(move |_| -> LocalBoxFuture<'static, Option<String>> {
+                Box::pin(async move {
+                    Address::parse(&typed).map(|address| pages::lookup_title(&address))
+                })
+            })
+            .await
+    }
+
     /// Opens the sheet on the page for an account that signs in again.
     pub async fn again(&self, account: i64) -> Result<Option<LookedUp>, FfiError> {
         let key = self.key;
@@ -784,6 +796,7 @@ async fn look(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, typed: &str) -> LookedUp
         Continue::Suggest(better) => {
             setup.declined.replace(Some(better.clone()));
             return LookedUp::Suggest {
+                line: add_account::did_you_mean(&better),
                 better: better.full(),
             };
         }

@@ -81,6 +81,18 @@ cp "$set_dir/1024.png" "$set_dir/icon_512x512@2x.png"
 rm "$set_dir"/[0-9]*.png
 iconutil -c icns "$set_dir" -o "$bundle/Contents/Resources/PenguinMail.icns"
 
+# The providers' marks on Add Account's tiles, as pictures the app can
+# load: the drawings as they are, the SVGs rendered with rsvg-convert, since
+# ImageMagick mangles gradients.
+mkdir -p "$bundle/Contents/Resources/logos"
+for logo in app/data/logos/*; do
+    name=$(basename "$logo")
+    case $name in
+        *.svg) rsvg-convert -w 128 -h 128 "$logo" -o "$bundle/Contents/Resources/logos/${name%.svg}.png" ;;
+        *.png) cp "$logo" "$bundle/Contents/Resources/logos/$name" ;;
+    esac
+done
+
 # An ad hoc signature gives the app one identity for the Keychain and for
 # notification permission, rather than none.
 codesign --force --sign - "$bundle"

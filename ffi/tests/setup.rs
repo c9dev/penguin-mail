@@ -71,8 +71,16 @@ fn a_typing_slip_is_offered_a_suggestion() {
         assert_eq!(
             found,
             LookedUp::Suggest {
-                better: "dana@gmail.com".into()
+                better: "dana@gmail.com".into(),
+                line: "Did you mean dana@gmail.com?".into()
             }
+        );
+        assert_eq!(
+            running
+                .wait(30, setup.lookup_title("dana@gmial.com".into()))
+                .unwrap()
+                .as_deref(),
+            Some("Looking up gmial.com")
         );
         // An address that is not one says so.
         let found = running

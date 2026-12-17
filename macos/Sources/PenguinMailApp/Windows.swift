@@ -26,13 +26,21 @@ struct MainWindow: View {
     var body: some View {
         Group {
             if core.main.needsWelcome {
-                Welcome()
+                Welcome(mail: core.mail) { core.addAccount($0) }
             } else {
                 MainView(model: core.main)
             }
         }
         .frame(minWidth: 720, minHeight: 480)
         .modifier(WindowOpener(core: core))
+        // Every way into Add Account, the welcome's tiles among them,
+        // opens this one sheet.
+        .sheet(
+            isPresented: Binding(
+                get: { core.setup != nil }, set: { if !$0 { core.sheetClosed() } })
+        ) {
+            if let setup = core.setup { AddAccountSheet(setup: setup) }
+        }
         .task { await core.main.start() }
         // Sync looks at more than the inbox while a window is open.
         .onAppear { core.mail.mainWindowShown(shown: true) }
@@ -40,13 +48,6 @@ struct MainWindow: View {
             core.mail.mainWindowShown(shown: false)
             core.main.stop()
         }
-    }
-}
-
-/// What the first run shows until Phase B brings the account sheets.
-private struct Welcome: View {
-    var body: some View {
-        ContentUnavailableView(tr("Add an account"), systemImage: "envelope")
     }
 }
 

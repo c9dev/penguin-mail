@@ -39,10 +39,13 @@ public final class MainModel {
     /// What asks the person to act over the mail list: an account that
     /// must sign in again or review a certificate.
     public private(set) var banners: [BannerRow] = []
-    /// Whether the person has no account yet, so the window shows the
-    /// welcome. False until the sidebar was read once, so a start in
-    /// progress never flashes it.
-    public var needsWelcome: Bool { sidebarReads > 0 && accounts.isEmpty }
+    /// Whether the person has no account of any kind yet, so the window
+    /// shows the welcome. Rust says; false until the sidebar was read once,
+    /// so a start in progress never flashes it.
+    public private(set) var needsWelcome = false
+    /// Opens the Add Account sheet. The host sets it; the sidebar's button
+    /// calls it.
+    public var addAccount: () -> Void = {}
     /// How many times the sidebar was read from the core.
     public private(set) var sidebarReads = 0
     public private(set) var mailbox: MailboxKey?
@@ -165,8 +168,10 @@ public final class MainModel {
             async let found = mail.accounts()
             async let boxes = mail.mailboxes()
             async let asked = mail.banners()
-            let (accounts, mailboxes, banners) = try await (found, boxes, asked)
+            async let welcome = mail.showsWelcome()
+            let (accounts, mailboxes, banners, shows) = try await (found, boxes, asked, welcome)
             sidebarReads += 1
+            if needsWelcome != shows { needsWelcome = shows }
             apply(accounts: accounts)
             if self.banners != banners { self.banners = banners }
             if self.mailboxes != mailboxes { self.mailboxes = mailboxes }
