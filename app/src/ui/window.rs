@@ -3266,19 +3266,12 @@ impl MainWindow {
     /// gives a name at sign-in, and `offered::reads_send_as` asks only
     /// Gmail.
     fn keep_send_as_name(&self, account: &Account, name: Option<String>) {
-        if let (Some(app), Some(name)) = (self.app.upgrade(), name) {
-            let mut addresses = app.settings().senders(&account.email);
-            if let Some(own) = addresses
-                .iter_mut()
-                .find(|a| a.email.eq_ignore_ascii_case(&account.email))
-            {
-                own.name = Some(name);
-            }
-            app.change_settings(Change::SendAsAddresses {
-                account: account.email.clone(),
-                addresses,
-                at: mailrs_sync::now_millis(),
-            });
+        if let Some(app) = self.app.upgrade() {
+            mailrs_client::add_account::added::keep_name(
+                &crate::app::AppSettings(&app),
+                account,
+                name,
+            );
         }
     }
 
@@ -3288,21 +3281,17 @@ impl MainWindow {
     fn look_for_servers(self: &Rc<Self>, account: &Account) {
         let (win, account) = (Rc::clone(self), account.clone());
         glib::spawn_future_local(async move {
-            match win.core.find_services(account.clone()).await {
-                Ok(found) if found.contacts => {
-                    if let Some(app) = win.app.upgrade() {
-                        app.change_settings(Change::AccountContacts {
-                            email: account.email.clone(),
-                            on: true,
-                        });
-                    }
-                    win.refresh_accounts(Reload::Yes);
-                }
-                Ok(found) if found.calendar => win.refresh_accounts(Reload::Yes),
-                Ok(_) => {}
-                Err(err) => {
-                    tracing::info!(account = account.id, %err, "found no calendar or contacts server");
-                }
+            let Some(app) = win.app.upgrade() else {
+                return;
+            };
+            if mailrs_client::add_account::added::look_for_servers(
+                &win.core,
+                &crate::app::AppSettings(&app),
+                &account,
+            )
+            .await
+            {
+                win.refresh_accounts(Reload::Yes);
             }
         });
     }

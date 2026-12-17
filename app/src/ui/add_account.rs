@@ -19,7 +19,7 @@ use adw::prelude::*;
 use gtk::{gio, glib, graphene};
 use mailrs_discover::Server;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{Account, AccountId, MailSet, Provider, RemoveSetting, Role as MailRole};
+use mailrs_domain::{Account, AccountId, Provider, RemoveSetting, Role as MailRole};
 use mailrs_store::{accounts, servers};
 
 use crate::ui::gmail_password_page::GmailPasswordPage;
@@ -4602,31 +4602,16 @@ impl Dialog {
     fn read_counts(this: &Rc<Self>, account_id: AccountId, provider: Provider) {
         let this = this.clone();
         glib::spawn_future_local(async move {
-            let read = this
-                .core
-                .read(move |c| {
-                    let counts = mailrs_store::threads::mail_counts(c)?;
-                    let backfill =
-                        mailrs_store::accounts::sync_cursor(c, account_id)?.backfill_done;
-                    let (remove, first_check) = if provider == Provider::Pop3 {
-                        (
-                            mailrs_store::accounts::pop3_remove(c, account_id)?,
-                            mailrs_store::pop3::first_check_finished(c, account_id)?,
-                        )
-                    } else {
-                        (RemoveSetting::Never, false)
-                    };
-                    Ok((
-                        counts,
-                        add_account::added_page(provider, remove, backfill, first_check),
-                    ))
-                })
-                .await;
-            if let Ok((counts, page)) = read
+            let read = add_account::added::progress(&this.core, account_id, provider).await;
+            if let Ok(progress) = read
                 && this.added.get() == Some(account_id)
             {
-                this.show_words(&page);
-                this.show_counts(account_id, &counts, page.done);
+                this.show_words(&add_account::AddedPage {
+                    lede: progress.lede.clone(),
+                    note: progress.note.clone(),
+                    done: progress.done,
+                });
+                this.show_counts(&progress);
             }
         });
     }
@@ -4643,27 +4628,19 @@ impl Dialog {
         self.finished.lede.set_text(&lede);
     }
 
-    fn show_counts(
-        &self,
-        account_id: AccountId,
-        counts: &mailrs_store::threads::MailCounts,
-        done: bool,
-    ) {
+    fn show_counts(&self, progress: &add_account::added::Progress) {
         for folder in &self.finished.folders {
-            let count = counts
-                .account(account_id, &MailSet::Role(folder.role))
-                .threads
-                .max(0) as usize;
-            folder
-                .state
-                .set_text(&add_account::folder_line(count, done));
-            if done {
+            let Some(shown) = progress.folders.iter().find(|p| p.role == folder.role) else {
+                continue;
+            };
+            folder.state.set_text(&shown.line);
+            if progress.done {
                 folder.progress.set_fraction(1.0);
-            } else if count > 0 {
+            } else if shown.count > 0 {
                 folder.progress.pulse();
             }
         }
-        if done {
+        if progress.done {
             self.band.set_letters(false);
             self.stop_counting();
         }

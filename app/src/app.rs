@@ -891,52 +891,20 @@ impl App {
         cache.get_or_insert_with(spell::installed_languages).clone()
     }
 
-    /// Asks Gmail which addresses each of `accounts` may send as and keeps
-    /// the answer, skipping an account asked within the day and one whose
-    /// server keeps no send-as addresses. Composers open on what was
-    /// stored last time, so this never holds a window up.
+    /// Reads the send-as addresses of each of `accounts` that is due.
     fn refresh_send_as(self: &Rc<Self>, accounts: &[Account]) {
-        let now = mailrs_sync::now_millis();
         for account in accounts {
-            if !mailrs_client::offered::reads_send_as(account) {
-                continue;
-            }
-            if !self.settings_with(|s| s.send_as_due(&account.email, now)) {
-                continue;
-            }
-            if self.core.account(account.id).is_none() {
-                continue;
-            }
-            let settings = self.core.gmail_settings();
-            let (this, email, id) = (Rc::clone(self), account.email.clone(), account.id);
+            let (this, account) = (Rc::clone(self), account.clone());
             glib::spawn_future_local(async move {
-                let Ok(addresses) = this
-                    .core
-                    .call(async move { settings.send_as(id).await })
-                    .await
-                else {
-                    return;
-                };
-                let addresses: Vec<mailrs_client::compose::SendAsAddress> = addresses
-                    .into_iter()
-                    .map(|a| mailrs_client::compose::SendAsAddress {
-                        email: a.email,
-                        name: a.name,
-                        signature: a.signature,
-                        default: a.default,
-                        ..Default::default()
-                    })
-                    .collect();
-                if addresses.is_empty() {
-                    return;
-                }
-                this.change_settings(Change::SendAsAddresses {
-                    account: email.clone(),
-                    addresses,
-                    at: mailrs_sync::now_millis(),
-                });
-                if let Some(name) = this.settings_with(|s| s.display_name(&email)) {
-                    this.names.borrow_mut().insert(id, name);
+                if mailrs_client::add_account::added::refresh_send_as(
+                    &this.core,
+                    &AppSettings(&this),
+                    &account,
+                )
+                .await
+                    && let Some(name) = this.settings_with(|s| s.display_name(&account.email))
+                {
+                    this.names.borrow_mut().insert(account.id, name);
                 }
             });
         }
@@ -950,9 +918,7 @@ impl App {
         if self.account(account.id).is_none() {
             return;
         }
-        self.change_settings(Change::SignedInAgain {
-            account: account.email.clone(),
-        });
+        mailrs_client::add_account::added::signed_in(&AppSettings(self), account);
         self.refresh_send_as(std::slice::from_ref(account));
     }
 
@@ -2517,6 +2483,19 @@ fn after_last_window(demo: bool, accounts: Option<usize>) -> AfterLastWindow {
         (true, _) => AfterLastWindow::Stay,
         (false, Some(0)) => AfterLastWindow::Quit,
         (false, _) => AfterLastWindow::Shed,
+    }
+}
+
+/// The app's settings, as the account code reads and changes them.
+pub struct AppSettings<'a>(pub &'a Rc<App>);
+
+impl mailrs_client::add_account::added::AccountSettings for AppSettings<'_> {
+    fn settings(&self) -> Settings {
+        App::settings(self.0)
+    }
+
+    fn change(&self, change: Change) {
+        self.0.change_settings(change);
     }
 }
 
