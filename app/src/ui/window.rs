@@ -2278,15 +2278,9 @@ impl MainWindow {
     /// Preferences rows all end at.
     pub fn grant_access(self: &Rc<Self>, account_id: AccountId) {
         if let Some(account) = self.account(account_id) {
-            // A Gmail account on the IMAP route with no calendar token has
-            // nothing to grant again: the calendar consent adds it. One on
-            // the API takes its calendar with its mail, so it signs in
-            // again.
-            let imap = self.route_of(account_id) == Some(mailrs_domain::MailRoute::Imap);
-            if imap
-                && mailrs_client::offered::calendar_link(&account, self.offers(account_id))
-                    .shows_connect()
-            {
+            use mailrs_client::preferences::account::{Grant, grant};
+            let route = self.route_of(account_id);
+            if grant(&account, route, self.offers(account_id)) == Grant::ConnectCalendar {
                 return self.connect_calendar(account);
             }
             self.grant(account.email);
@@ -3213,8 +3207,8 @@ impl MainWindow {
                 .services_found(account.id)
                 .await
                 .unwrap_or_default();
-            let book = crate::ui::contacts_prefs::typed_server(&found, ServiceKind::CardDav);
-            let calendar = crate::ui::contacts_prefs::typed_server(&found, ServiceKind::CalDav);
+            let book = mailrs_client::preferences::account::typed_server(&found, ServiceKind::CardDav);
+            let calendar = mailrs_client::preferences::account::typed_server(&found, ServiceKind::CalDav);
             crate::ui::dav_edit::present(
                 &app,
                 &account,

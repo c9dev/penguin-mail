@@ -3,38 +3,31 @@
 use std::rc::Rc;
 
 use adw::prelude::*;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 
 use crate::app::App;
 use mailrs_client::settings::{Change, SignatureMode};
 
 pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str, email: &str) {
-    let settings = app.settings();
-    let modes = [
-        SignatureMode::Account,
-        SignatureMode::Custom,
-        SignatureMode::None,
-    ];
-    let selected = modes
-        .iter()
-        .position(|m| *m == settings.signature_mode(account, email))
-        .unwrap_or(0) as u32;
-    let title = fill(&gettext("Signature for {account}"), &[("account", email)]);
+    let choice = mailrs_client::preferences::account::sender_signature(
+        &app.settings(),
+        account,
+        email,
+    );
+    let modes: Vec<SignatureMode> = choice.modes.iter().map(|(mode, _)| *mode).collect();
+    let selected = choice.selected as u32;
+    let title = choice.title.clone();
     let dialog = adw::AlertDialog::builder().heading(&title).build();
     let group = adw::PreferencesGroup::new();
-    let labels = [
-        gettext("Use Account Signature"),
-        gettext("Custom Signature"),
-        gettext("No signature"),
-    ];
+    let labels: Vec<String> = choice.modes.iter().map(|(_, label)| label.clone()).collect();
     let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
-    let choice = adw::ComboRow::builder()
+    let picker = adw::ComboRow::builder()
         .title(gettext("Signature"))
         .model(&gtk::StringList::new(&refs))
         .selected(selected)
         .build();
-    crate::ui::combo_value::widen_value(&choice);
-    group.add(&choice);
+    crate::ui::combo_value::widen_value(&picker);
+    group.add(&picker);
     let text = gtk::TextView::builder()
         .wrap_mode(gtk::WrapMode::WordChar)
         .top_margin(10)
@@ -43,13 +36,9 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .right_margin(12)
         .accepts_tab(false)
         .build();
-    text.buffer()
-        .set_text(settings.signature_text(account, email));
-    crate::ui::signature_paste::keep_formatting(&text);
+    text.buffer().set_text(&choice.text);
     crate::ui::name(&text, &title);
-    let help = gettext(
-        "Markdown or HTML works. <email> becomes the sending address, including its suffix; <domain> becomes its domain.",
-    );
+    let help = choice.help.clone();
     crate::ui::describe(&text, &title, &help);
     let scroll = gtk::ScrolledWindow::builder()
         .child(&text)
@@ -66,9 +55,9 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .sync_create()
         .build();
     let weak_scroll = scroll.downgrade();
-    choice.connect_selected_notify(move |choice| {
+    picker.connect_selected_notify(move |picker| {
         if let Some(scroll) = weak_scroll.upgrade() {
-            scroll.set_visible(choice.selected() == 1);
+            scroll.set_visible(picker.selected() == 1);
         }
     });
     let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -94,7 +83,7 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         let buffer = text.buffer();
         app.change_settings(Change::SenderSignature {
             email: email.clone(),
-            mode: modes[choice.selected() as usize],
+            mode: modes[picker.selected() as usize],
             text: buffer
                 .text(&buffer.start_iter(), &buffer.end_iter(), false)
                 .to_string(),

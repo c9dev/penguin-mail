@@ -7,6 +7,7 @@ use mailrs_domain::translate::gettext;
 
 use crate::settings::Settings;
 
+pub mod account;
 pub mod defaults;
 pub mod hours;
 pub mod space;

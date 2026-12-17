@@ -12,6 +12,7 @@ use mailrs_domain::{Account, Provider};
 use mailrs_store::services::ServiceKind;
 
 use crate::app::App;
+use mailrs_client::preferences::account::{TypedServer, typed_changes};
 
 /// A server's address and the user name kept with it when the person
 /// typed one. The user name is empty for the account's own.
@@ -110,28 +111,26 @@ pub fn present(
     save.connect_clicked(move |button| {
         // A change to the user name or a password typed again counts as
         // much as a new address: the server is checked with it.
-        let wanted: Vec<(ServiceKind, String, (String, String))> = [
-            (
-                ServiceKind::CalDav,
-                (&caldav, &caldav_user, &caldav_password),
-                &was_calendar,
-            ),
-            (
-                ServiceKind::CardDav,
-                (&carddav, &carddav_user, &carddav_password),
-                &was_contacts,
-            ),
-        ]
-        .into_iter()
-        .filter_map(|(kind, (url, user, password), was)| {
-            let (url, user) = (
-                url.text().trim().to_string(),
-                user.text().trim().to_string(),
-            );
-            let changed = url != was.0 || user != was.1 || !password.text().is_empty();
-            (!url.is_empty() && changed).then(|| (kind, url, (user, password.text().to_string())))
-        })
-        .collect();
+        let typed = |kind, (url, user, password): (
+            &adw::EntryRow,
+            &adw::EntryRow,
+            &adw::PasswordEntryRow,
+        )| TypedServer {
+            kind,
+            url: url.text().to_string(),
+            user: user.text().to_string(),
+            password: password.text().to_string(),
+        };
+        let wanted = typed_changes(
+            &[
+                (ServiceKind::CalDav, was_calendar.clone()),
+                (ServiceKind::CardDav, was_contacts.clone()),
+            ],
+            vec![
+                typed(ServiceKind::CalDav, (&caldav, &caldav_user, &caldav_password)),
+                typed(ServiceKind::CardDav, (&carddav, &carddav_user, &carddav_password)),
+            ],
+        );
         button.set_sensitive(false);
         let (app, account, weak, problem, button, done) = (
             Rc::clone(&app),
@@ -142,10 +141,15 @@ pub fn present(
             Rc::clone(&done),
         );
         glib::spawn_future_local(async move {
-            for (kind, url, login) in wanted {
+            for server in wanted {
                 if let Err(err) = app
                     .core
-                    .use_typed_server(account.clone(), kind, url, login)
+                    .use_typed_server(
+                        account.clone(),
+                        server.kind,
+                        server.url,
+                        (server.user, server.password),
+                    )
                     .await
                 {
                     problem.set_label(&with_reason(
