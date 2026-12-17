@@ -3,6 +3,7 @@
 
 use super::*;
 use mailrs_client::add_account::run::GmailEnded;
+use mailrs_client::route_choice::RouteNext;
 
 impl Dialog {
     // ---- The routes --------------------------------------------------------------
@@ -83,24 +84,23 @@ impl Dialog {
 
     pub(super) fn chose_route(self: &Rc<Self>, route: Route) {
         self.goa_after_address.set(false);
-        match route {
-            Route::SavedProject => {
+        let environment = mailrs_sync::Clients::current().own_google.is_some();
+        match route_choice::after(route, environment) {
+            RouteNext::SavedProject => {
                 let saved = self.saved.borrow().clone();
                 if let Some(own) = saved {
                     self.open_own(OwnStart::Saved(own));
                 }
             }
-            // The setup opens unless the environment names a client, which
-            // wins over any the setup would make.
-            Route::OwnProject if mailrs_sync::Clients::current().own_google.is_none() => {
+            RouteNext::Setup => {
                 self.open_own(OwnStart::Resume);
             }
-            Route::OwnProject => {
+            RouteNext::Browser => {
                 let expected = self.route_expected.borrow().clone();
                 self.run_browser(Browser::Google, expected, Flow::SignIn, None);
             }
-            Route::Goa => self.choose_goa(),
-            Route::AppPassword => {
+            RouteNext::OnlineAccounts => self.choose_goa(),
+            RouteNext::AppPassword => {
                 let typed = self.route_expected.borrow().clone();
                 self.open_gmail_password(typed, false);
                 self.push(gmail_password::TAG);

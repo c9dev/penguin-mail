@@ -6,6 +6,7 @@
 //! and the tiles, `lookup` the lookup page's checks.
 //! `mailrs::ui::add_account` draws what these say.
 
+pub mod browser;
 pub mod lookup;
 pub mod pages;
 pub mod post;

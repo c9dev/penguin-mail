@@ -12,7 +12,7 @@ use gtk::{gio, glib};
 use mailrs_domain::translate::{fill, fill_plural, gettext, with_reason};
 use mailrs_domain::{
     Account, AccountId, AccountState, Category, ChangeEvent, EpochMillis, Label, Provider,
-    RemoveSetting, Role, SignInClient, Target, ThreadSummary,
+    RemoveSetting, Role, Target, ThreadSummary,
 };
 use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
@@ -34,6 +34,7 @@ use super::{Mailbox, welcome};
 use crate::app::{App, Signature};
 use futures::FutureExt;
 use futures::future::{LocalBoxFuture, Shared};
+use mailrs_client::add_account::browser::{self, Again};
 use mailrs_client::assistant::ToolRequest;
 use mailrs_client::compose::{self, ReplyKind};
 use mailrs_client::core::Core;
@@ -3226,37 +3227,23 @@ impl MainWindow {
     }
 
     fn sign_in_again(self: &Rc<Self>, account: Account) {
-        // A Google account added for its calendar has only the built-in
-        // client's token to renew: no app password, and Online Accounts
-        // holds nothing of it.
-        if account.mail_off {
-            self.sign_in_in_browser(Browser::Google, Some(account.email));
-            return;
-        }
-        // A Gmail account that reads its mail over IMAP signs in again
-        // with a new app password, and one on Online Accounts signs in
-        // again there.
         let sign_in = self
             .app
             .upgrade()
             .and_then(|app| app.google_sign_in(account.id));
-        if account.provider == Provider::Gmail
-            && sign_in
-                .as_ref()
-                .is_some_and(mailrs_domain::GmailSignIn::on_online_accounts)
-        {
-            self.press_goa_banner(mailrs_client::goa_notice::Action::OpenOnlineAccounts);
-            return;
-        }
-        let imap_route =
-            sign_in.is_some_and(|sign_in| sign_in.route() == mailrs_domain::MailRoute::Imap);
-        if account.provider == Provider::Gmail && imap_route {
-            self.present_add_account(Opening::Again(account));
-            return;
-        }
-        match Browser::of(account.provider) {
-            Some(browser) => self.sign_in_in_browser(browser, Some(account.email)),
-            None => self.present_add_account(Opening::Again(account)),
+        match mailrs_client::add_account::browser::again(&account, sign_in.as_ref(), &self.core) {
+            Again::OnlineAccounts => {
+                self.press_goa_banner(mailrs_client::goa_notice::Action::OpenOnlineAccounts);
+            }
+            Again::Browser(browser) => self.sign_in_in_browser(browser, Some(account.email)),
+            Again::OwnProject { address } => self.present_add_account(Opening::OwnProject {
+                start: OwnStart::Resume,
+                address: Some(address),
+            }),
+            // The waiting page says why a build without a client cannot
+            // sign in, before any page opens.
+            Again::Refused(browser) => self.sign_in_in_browser(browser, Some(account.email)),
+            Again::Form => self.present_add_account(Opening::Again(account)),
         }
     }
 
@@ -3325,9 +3312,6 @@ impl MainWindow {
     /// address is refused. Add Account runs its own sign-in inside the
     /// dialog.
     fn sign_in_in_browser(self: &Rc<Self>, browser: Browser, address: Option<String>) {
-        // Without the build's client the browser would open for nothing,
-        // so say why at once. An own account signs in again through its
-        // own client. The demo goes on to its own message.
         let held = address
             .as_deref()
             .filter(|_| browser == Browser::Google)
@@ -3340,34 +3324,20 @@ impl MainWindow {
                     .max_by_key(|account| account.provider == mailrs_domain::Provider::Gmail)?;
                 app.google_sign_in(account.id)
             });
-        let own_account = held
-            .as_ref()
-            .is_some_and(|sign_in| sign_in.client() == SignInClient::Own);
-        // The built-in client carries no mail scope, so an account on it
-        // signs in again through a project of the person's own, unless the
-        // environment names one.
-        let built_in_account = held == Some(mailrs_domain::GmailSignIn::BuiltInApi)
-            && !matches!(
-                self.core.google_sign_in_client(None),
-                Ok(mailrs_sync::sign_in::ClientSource::Environment)
-            );
-        if !self.core.demo
-            && (built_in_account || !self.core.built_with_sign_in(browser, own_account))
-        {
-            return match browser {
-                // The address signs in through a project of the person's
-                // own, which the setup makes.
-                Browser::Google if address.is_some() => {
-                    self.present_add_account(Opening::OwnProject {
-                        start: OwnStart::Resume,
-                        address,
-                    });
-                }
-                Browser::Google => self.no_google_sign_in(),
-                Browser::Microsoft => self.no_sign_in(&gettext(
+        match browser::route(&self.core, browser, address.as_deref(), held.as_ref()) {
+            browser::Route::Go => {}
+            browser::Route::OwnProject { address } => {
+                return self.present_add_account(Opening::OwnProject {
+                    start: OwnStart::Resume,
+                    address: Some(address),
+                });
+            }
+            browser::Route::NoGoogle => return self.no_google_sign_in(),
+            browser::Route::NoMicrosoft => {
+                return self.no_sign_in(&gettext(
                     "This copy of Penguin Mail was built without Microsoft sign-in.",
-                )),
-            };
+                ));
+            }
         }
         if self.authorizing.replace(true) {
             return;

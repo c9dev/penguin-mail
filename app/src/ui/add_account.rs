@@ -28,6 +28,7 @@ use crate::ui::own_project::{Hooks, OwnProject};
 use crate::ui::post_band::PostBand;
 use crate::ui::route_page::{self, ConsentPage, RoutePage};
 use crate::ui::tile_grid::TileGrid;
+use mailrs_client::add_account::browser::{self, BrowserEnded, Preflight};
 use mailrs_client::add_account::lookup::{Check, Checks, State};
 use mailrs_client::add_account::post::{
     self, Advice, AdviceKind, Band, Browser, BrowserWords, Stamp, Step, Tile,
@@ -45,7 +46,7 @@ use mailrs_client::route_choice::{
     self, Goa, Platform, Ready, Route, footer, other_ways, ready_now, rows,
 };
 use mailrs_sync::sign_in::own_client::OwnClient;
-use mailrs_sync::sign_in::{BrowserSignInError, ClientSource, Wanted};
+use mailrs_sync::sign_in::{BrowserSignInError, ClientSource};
 
 mod routes;
 
@@ -2134,11 +2135,7 @@ fn own_setup(core: &Rc<Core>, dialog: &std::rc::Weak<Dialog>) -> Rc<OwnProject> 
     )
 }
 
-/// Whether Add Account offers Microsoft: in a build with its client, and
-/// in the demo, which signs in nowhere and shows every tile.
-pub fn signs_in_to_microsoft(core: &Core) -> bool {
-    core.demo || core.built_with_sign_in(Browser::Microsoft, false)
-}
+pub use mailrs_client::add_account::browser::shows_microsoft as signs_in_to_microsoft;
 
 impl Dialog {
     fn microsoft(&self) -> bool {
@@ -4052,51 +4049,6 @@ impl Dialog {
         );
     }
 
-    /// Says what failed in a sign-in through the person's own project,
-    /// with the way back into the setup that fixes it. Answers false when
-    /// the project explains nothing, so the usual failure shows.
-    async fn own_failure(
-        self: &Rc<Self>,
-        err: &anyhow::Error,
-        chosen: Option<OwnClient>,
-        address: Option<String>,
-    ) -> bool {
-        if let Some(BrowserSignInError::OwnClientMissing) = err.downcast_ref::<BrowserSignInError>()
-        {
-            let back = match self.core.saved_project().await {
-                Some(own) => (
-                    // Translators: Google is a name; keep it as it is.
-                    gettext("Use your Google project again"),
-                    OwnStart::Saved(own),
-                ),
-                None => (go_to_step(OwnStep::File), OwnStart::At(OwnStep::File)),
-            };
-            self.show_own_problem(err.to_string(), Vec::new(), Some(back));
-            return true;
-        }
-        let source = self
-            .core
-            .google_sign_in_source(chosen.as_ref(), address)
-            .await;
-        let Some(problem) = own_project::problem(err, source) else {
-            return false;
-        };
-        let links = problem
-            .open
-            .map(|url| {
-                vec![add_account::Link {
-                    label: gettext("Open Google Cloud"),
-                    url,
-                }]
-            })
-            .unwrap_or_default();
-        let back = problem
-            .back_to
-            .map(|step| (go_to_step(step), OwnStart::At(step)));
-        self.show_own_problem(problem.words, links, back);
-        true
-    }
-
     /// The failure card with `words`, and a button back into the setup
     /// when `back` names where.
     fn show_own_problem(
@@ -4154,31 +4106,10 @@ impl Dialog {
         let stamp = post::stamp_for(provider);
         self.set_band("browser", Step::Browser, Some(stamp), Some(provider));
         self.push("browser");
-        // Without the build's client the browser would open for nothing,
-        // so say why at once. The demo goes on to its own message. A
-        // Google sign-in may still go through the person's own project,
-        // which only the run knows, and it refuses before any page opens.
-        if !self.core.demo
-            && browser == Browser::Microsoft
-            && !self.core.built_with_sign_in(browser, false)
-        {
-            return self.browser_failed(&gettext(
-                "This copy of Penguin Mail was built without Microsoft sign-in. Get a release from github.com/c9dev/penguin-mail/releases.",
-            ));
-        }
-        // An own client named in the environment replaces the build's, so
-        // the page says which one Google is about to see. Half of one is
-        // refused here, before a page opens.
-        if !self.core.demo && browser == Browser::Google {
-            match self.core.google_sign_in_client(chosen.as_ref()) {
-                Err(BrowserSignInError::NoClient(_)) => {}
-                Err(err) => return self.browser_failed(&err.to_string()),
-                Ok(ClientSource::BuiltIn | ClientSource::Setup | ClientSource::Kept) => {}
-                Ok(source @ ClientSource::Environment) => {
-                    page.lede
-                        .set_text(&add_account::pages::browser(browser, Some(source)).lede);
-                }
-            }
+        match browser::preflight(&self.core, browser, chosen.as_ref()) {
+            Preflight::Refuse(failure) => return self.browser_failed_with(&failure),
+            Preflight::Go { lede: Some(lede) } => page.lede.set_text(&lede),
+            Preflight::Go { lede: None } => {}
         }
         let ticket = self.asking.ask();
         let (urls, opened) = async_channel::unbounded::<String>();
@@ -4194,30 +4125,26 @@ impl Dialog {
         });
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            // Google's page takes no address, so the typed one must be the
-            // one that comes back. Microsoft's fills its field with it and
-            // takes another one.
-            let source_address = expected.clone();
-            let wanted = match (browser, expected) {
-                (_, None) => Wanted::Anyone,
-                (Browser::Google, Some(address)) => Wanted::Only(address),
-                (Browser::Microsoft, Some(address)) => Wanted::Suggested(address),
+            let consent = matches!(flow, Flow::Consent(_));
+            let run_flow = match flow {
+                Flow::Consent(account) => browser::Flow::Consent(account),
+                Flow::SignIn => browser::Flow::SignIn {
+                    expected,
+                    again: this.signing_again.get(),
+                },
             };
-            let is_consent = matches!(flow, Flow::Consent(_));
-            let signed = match flow {
-                Flow::Consent(account) => this
-                    .core
-                    .connect_calendar(account, urls, canceled)
-                    .await
-                    .map(|a| (a, None)),
-                Flow::SignIn => {
-                    this.core
-                        .sign_in_in_browser(browser, urls, wanted, canceled, chosen.clone())
-                        .await
-                }
-            };
-            match signed {
-                Ok((account, _)) if is_consent => {
+            let ended = browser::run(
+                &this.core,
+                browser,
+                run_flow,
+                chosen,
+                urls,
+                canceled,
+                || this.asking.wants(ticket),
+            )
+            .await;
+            match ended {
+                BrowserEnded::Connected(account) => {
                     // The account is connected whether or not the dialog is
                     // still open, so the window hears about it either way.
                     (this.done)(Done::CalendarConnected(account));
@@ -4228,65 +4155,50 @@ impl Dialog {
                 }
                 // The account is kept whether or not the dialog is still
                 // open, so the window hears about it either way.
-                Ok((account, name)) => {
+                BrowserEnded::Again(account) => {
+                    (this.done)(Done::BrowserAdded {
+                        account: account.clone(),
+                        name: None,
+                    });
+                    if this.asking.wants(ticket) {
+                        this.stop_browser();
+                        this.finish(Done::SignedInAgain(account));
+                    }
+                }
+                BrowserEnded::Added {
+                    account,
+                    name,
+                    withheld,
+                } => {
                     (this.done)(Done::BrowserAdded {
                         account: account.clone(),
                         name,
                     });
-                    if this.asking.wants(ticket) && this.signing_again.get() {
-                        this.stop_browser();
-                        return this.finish(Done::SignedInAgain(account));
-                    }
                     if this.asking.wants(ticket) {
                         this.stop_browser();
                         this.typed.replace(Address::parse(&account.email));
-                        // Microsoft's consent is all or nothing, so only
-                        // Google's page can leave a feature off.
-                        let missing = match browser {
-                            Browser::Google => mailrs_client::permission::withheld_permissions(
-                                mailrs_client::offered::withheld_for(
-                                    this.core.account(account.id).as_ref().map(|s| s.services()),
-                                ),
-                            ),
-                            Browser::Microsoft => Vec::new(),
-                        };
-                        this.show_added(&account, Some(stamp), Some(&missing));
+                        this.show_added(&account, Some(stamp), Some(&withheld));
                     }
                 }
-                Err(err) if this.asking.wants(ticket) => {
+                BrowserEnded::OwnProblem { words, links, back } => {
                     this.stop_browser();
-                    if browser == Browser::Google {
-                        let explained = this.own_failure(&err, chosen, source_address).await;
-                        // The dialog may have moved on while it looked.
-                        if explained || !this.asking.wants(ticket) {
-                            return;
-                        }
-                    }
-                    match add_account::keyring_unplugged(
-                        &err,
-                        mailrs_client::keyring_plug::current(),
-                    ) {
-                        Some(unplugged) => this.browser_failed_with(&unplugged),
-                        None => this.browser_failed(&err.to_string()),
-                    }
+                    let back = back.map(|back| {
+                        let start = match back.to {
+                            browser::BackTo::Saved(own) => OwnStart::Saved(own),
+                            browser::BackTo::Step(step) => OwnStart::At(step),
+                        };
+                        (back.label, start)
+                    });
+                    this.show_own_problem(words, links, back);
                 }
-                Err(err) => {
-                    let kind = add_account::failure_kind(&err);
-                    tracing::info!(kind, "a browser sign-in ended after its dialog moved on");
+                BrowserEnded::Failed(failure) => {
+                    this.stop_browser();
+                    this.browser_failed_with(&failure);
+                }
+                BrowserEnded::Left => {
+                    tracing::info!(consent, "a browser sign-in ended after its dialog moved on");
                 }
             }
-        });
-    }
-
-    fn browser_failed(&self, said: &str) {
-        self.browser_failed_with(&Failure {
-            line: said.to_string(),
-            title: gettext("Could not sign in"),
-            body: said.to_string(),
-            said: None,
-            links: Vec::new(),
-            copy: None,
-            kind: FailureKind::Refused,
         });
     }
 
@@ -4448,23 +4360,35 @@ impl Dialog {
             }
         });
         let this = Rc::clone(self);
-        let offer = add_account::jmap_browser(&proposal);
+        let typed = Address::parse(&address).unwrap_or_else(|| Address {
+            local: address.clone(),
+            domain: String::new(),
+        });
         let dav_password = Some(self.password.dav_password.text().to_string())
             .filter(|password| !password.is_empty() && self.password.dav_password.is_visible());
         glib::spawn_future_local(async move {
-            let signed = this
-                .core
-                .sign_in_jmap_browser(offer, address, dav_password, urls, canceled)
-                .await;
+            let ended = browser::jmap(
+                &this.core,
+                &typed,
+                &proposal,
+                dav_password,
+                urls,
+                canceled,
+                (
+                    || this.browser_canceling.get(),
+                    || this.asking.wants(ticket),
+                ),
+            )
+            .await;
             this.running.end();
             this.browser_jmap.replace(None);
             let canceling = this.browser_canceling.replace(false);
             this.browser.cancel.set_label(&gettext("Cancel"));
             this.browser.cancel.set_sensitive(true);
-            match signed {
+            match ended {
                 // The account is kept whether or not the dialog is still
                 // open, so the window hears about it either way.
-                Ok(account) => {
+                browser::JmapEnded::Signed(account) => {
                     this.stop_browser();
                     if this.again.is_some() {
                         return this.finish(Done::SignedInAgain(account));
@@ -4477,29 +4401,17 @@ impl Dialog {
                         this.show_added(&account, Some(stamp), None);
                     }
                 }
-                Err(err) if canceling && this.asking.wants(ticket) => {
-                    tracing::info!(
-                        kind = add_account::failure_kind(&err),
-                        "a JMAP browser sign-in was canceled"
-                    );
-                    this.leave_browser_page();
-                }
-                Err(err) if this.asking.wants(ticket) => {
+                browser::JmapEnded::Failed(failure) => {
                     this.stop_browser();
-                    let failure = add_account::keyring_unplugged(
-                        &err,
-                        mailrs_client::keyring_plug::current(),
-                    )
-                    .unwrap_or_else(|| add_account::jmap_browser_failure(&err, &proposal));
                     this.back_to("password");
                     this.show_browser_failure(&failure);
                 }
-                Err(err) => {
-                    let kind = add_account::failure_kind(&err);
-                    tracing::info!(
-                        kind,
-                        "a JMAP browser sign-in ended after its dialog moved on"
-                    );
+                browser::JmapEnded::Left if canceling && this.asking.wants(ticket) => {
+                    tracing::info!("a JMAP browser sign-in was canceled");
+                    this.leave_browser_page();
+                }
+                browser::JmapEnded::Left => {
+                    tracing::info!("a JMAP browser sign-in ended after its dialog moved on");
                 }
             }
             this.update_buttons();
