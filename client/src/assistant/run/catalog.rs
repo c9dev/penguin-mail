@@ -304,11 +304,15 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
         MailTool {
             name: "read_conversation",
             label: || gettext("Reading a conversation"),
-            description: "Reads every message in a conversation: senders, recipients, dates, text, attachment names, the person's own labels, whether it is unread, flagged or muted, which of Inbox, Sent, Drafts, Trash, Spam and Important it sits in, and its category, if it has one.",
+            description: "Reads up to 20 messages per page. Follow next_message_offset using message_offset. Use headers_only to list before reading, message_id to read one message, and offset to continue its text using next_offset (Unicode characters). Includes: senders, recipients, dates, text, attachment names, the person's own labels, whether it is unread, flagged or muted, which of Inbox, Sent, Drafts, Trash, Spam and Important it sits in, and its category, if it has one.",
             input: || {
                 json!({
                     "account": account("The conversation's account."),
-                    "thread_id": {"type": "string"}
+                    "thread_id": {"type": "string"},
+                    "message_id": {"type": "string"},
+                    "headers_only": {"type": "boolean"},
+                    "message_offset": {"type": "integer", "minimum": 0},
+                    "offset": {"type": "integer", "minimum": 0}
                 })
             },
             required: &["account", "thread_id"],
@@ -1026,7 +1030,8 @@ pub(super) fn catalog<A: Accounts>() -> Vec<MailTool<A>> {
                 json!({
                     "account": account("The account."),
                     "message_id": {"type": "string", "description": "The message_id read_conversation gave."},
-                    "attachment": {"type": "string", "description": "The file name, or its number in the message's list, starting at 1."}
+                    "attachment": {"type": "string", "description": "The file name, or its number in the message's list, starting at 1."},
+                    "offset": {"type": "integer", "minimum": 0, "description": "Continue reading at next_offset from the previous result, in Unicode characters."}
                 })
             },
             required: &["account", "message_id", "attachment"],
