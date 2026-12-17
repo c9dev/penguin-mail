@@ -9,8 +9,9 @@ use mailrs_domain::translate::gettext;
 use mailrs_domain::{Account, Folder, Provider};
 use mailrs_sync::{Mailbox, Offers};
 
-use crate::format::{PALETTE, palette_name};
+use crate::format::{PALETTE, label_color_name, palette_name};
 use crate::offered::{Filing, account_menu_actions};
+use crate::sidebar::tree::Moves;
 use mailrs_sync::mailbox::Standard;
 
 /// What an item does.
@@ -37,6 +38,8 @@ pub enum ItemId {
     EmptyTrash,
     EmptyJunk,
     RemoveVip,
+    NewInside,
+    DeleteLabel,
 }
 
 /// One item of a menu.
@@ -106,6 +109,49 @@ pub fn folder(mailbox: &Mailbox, empty_junk: bool, muted: bool) -> Menu {
     }
     menu
 }
+
+/// A label's menu: Mark All as Read where it holds mail, Rename, a new one
+/// inside it, its Color where the account's labels take one, Move Up and
+/// Move Down where they would move it, and Delete.
+pub fn label(filing: Filing, holds_mail: bool, moves: Moves, label_colors: bool) -> Menu {
+    let mut menu = Menu::new();
+    if holds_mail {
+        menu.push(vec![item(
+            ItemId::MarkAllRead,
+            gettext("Mark All as Read"),
+            true,
+        )]);
+    }
+    let mut edit = vec![
+        item(ItemId::Rename, gettext("Rename…"), true),
+        item(ItemId::NewInside, filing.new_inside_item(), true),
+    ];
+    if label_colors {
+        let mut colors = item(ItemId::Color(0), gettext("Color"), true);
+        colors.children = (0..PALETTE_LABELS)
+            .map(|index| item(ItemId::Color(index), label_color_name(index), true))
+            .collect();
+        edit.push(colors);
+    }
+    menu.push(edit);
+    let mut order = Vec::new();
+    if moves.up {
+        order.push(item(ItemId::MoveUp, gettext("Move Up"), true));
+    }
+    if moves.down {
+        order.push(item(ItemId::MoveDown, gettext("Move Down"), true));
+    }
+    if !order.is_empty() {
+        menu.push(order);
+    }
+    let mut delete = item(ItemId::DeleteLabel, gettext("Delete…"), true);
+    delete.destructive = true;
+    menu.push(vec![delete]);
+    menu
+}
+
+/// How many colors a label takes.
+const PALETTE_LABELS: usize = crate::format::LABEL_COLORS.len();
 
 /// The menu of a VIP's row.
 pub fn vip() -> Menu {
@@ -315,6 +361,39 @@ mod tests {
         assert!(!find(&menu, ItemId::HideMyEmail).on);
         assert!(!find(&menu, ItemId::NotDownloading).on);
         assert!(!find(&menu, ItemId::SwitchToJmap).on);
+    }
+
+    #[test]
+    fn a_label_menu_follows_the_gtk_order() {
+        let moves = Moves {
+            up: true,
+            down: false,
+        };
+        let menu = label(Filing::Labels, true, moves, true);
+        assert_eq!(
+            titles(&menu),
+            [
+                vec!["Mark All as Read"],
+                vec!["Rename…", "New Label Inside…", "Color"],
+                vec!["Move Up"],
+                vec!["Delete…"],
+            ]
+        );
+        assert!(find(&menu, ItemId::DeleteLabel).destructive);
+        assert_eq!(find(&menu, ItemId::Color(0)).children.len(), PALETTE_LABELS);
+    }
+
+    #[test]
+    fn a_group_of_folders_has_nothing_to_mark_and_no_color_without_support() {
+        let none = Moves {
+            up: false,
+            down: false,
+        };
+        let menu = label(Filing::Folders, false, none, false);
+        assert_eq!(
+            titles(&menu),
+            [vec!["Rename…", "New Folder Inside…"], vec!["Delete…"]]
+        );
     }
 
     #[test]

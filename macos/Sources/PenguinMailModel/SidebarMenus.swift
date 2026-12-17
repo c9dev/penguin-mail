@@ -30,6 +30,10 @@ public final class SidebarMenus {
     @ObservationIgnored public var say: (String) -> Void = { _ in }
     /// Tells the window what a command came to: its line and Undo.
     @ObservationIgnored public var report: (ActOutcome) -> Void = { _ in }
+    /// Making, renaming and deleting labels and folders; the host sets it.
+    @ObservationIgnored public var organize: Organize?
+    /// Opens Manage Folders for an account; the host sets it.
+    @ObservationIgnored public var manageFolders: (Int64) -> Void = { _ in }
     /// Reads the sidebar again, after a change it does not hear of itself.
     @ObservationIgnored public var refresh: () -> Void = {}
 
@@ -86,6 +90,16 @@ public final class SidebarMenus {
             emptying = Emptying(key: key, question: question)
         case .removeVip:
             if case .vip(let email) = key { mail.removeVip(email: email) }
+        case .rename, .newInside, .deleteLabel, .moveUp, .moveDown:
+            guard case .label(let account, let id) = key, let organize else { return }
+            let name = sidebarTitle?(key) ?? id
+            switch item.id {
+            case .rename: await organize.beginRename(account: account, id: id)
+            case .newInside: await organize.beginCreate(account: account, inside: id)
+            case .deleteLabel: await organize.beginDelete(account: account, id: id, label: name)
+            case .moveUp: await organize.step(account: account, id: id, up: true)
+            default: await organize.step(account: account, id: id, up: false)
+            }
         default:
             break
         }
@@ -100,6 +114,15 @@ public final class SidebarMenus {
         guard !closed else { return }
         if !lines.isEmpty { say(lines.joined(separator: "\n")) }
         refresh()
+    }
+
+    /// The sidebar's title for a row, which the host supplies.
+    @ObservationIgnored public var sidebarTitle: ((MailboxKey) -> String?)?
+
+    /// Chooses a color for the label `key` names.
+    public func choose(color index: UInt32, label key: MailboxKey) async {
+        guard case .label(let account, let id) = key, let organize else { return }
+        await organize.color(account: account, id: id, index: index)
     }
 
     /// Opens the list of messages an account's server would not hand over.
@@ -124,6 +147,10 @@ public final class SidebarMenus {
             try? await mail.moveAccount(account: account, step: 1)
         case .notDownloading:
             await showNotDownloading(account: account)
+        case .newFolder:
+            await organize?.beginCreate(account: account)
+        case .manageFolders:
+            manageFolders(account)
         default:
             break
         }

@@ -47,8 +47,7 @@ struct AccountContextMenu: View {
         if let items = model.menus.headings[account.id] {
             MenuItems(
                 items: items,
-                // Folders get their sheets in a later step.
-                skipping: [.newFolder, .manageFolders]
+                skipping: []
             ) { item, color in
                 Task { await choose(item, color: color) }
             }
@@ -173,6 +172,14 @@ struct SidebarRowView: View {
         .accessibilityHint(row.count?.help ?? "")
         .help(row.count?.help ?? "")
         .modifier(RowMenuModifier(model: model, key: row.key))
+        .modifier(LabelDrag(key: row.key))
+        .dropDestination(for: DraggedLabel.self) { dropped, _ in
+            guard case .label(let account, let target) = row.key else { return false }
+            let moved = dropped.filter { $0.account == account && !$0.id.isEmpty }
+            guard !moved.isEmpty else { return false }
+            Task { for one in moved { await model.organize.drop(account: account, id: one.id, on: target) } }
+            return true
+        }
         .dropDestination(for: DraggedThreads.self) { dropped, _ in
             guard row.selectable else { return false }
             let keys = dropped.flatMap(\.threads)
@@ -257,6 +264,19 @@ enum IconSymbols {
         case "system-search-symbolic": "magnifyingglass"
         case "folder-symbolic": "folder"
         default: "tray"
+        }
+    }
+}
+
+/// Makes a label's row draggable, to nest it under another.
+struct LabelDrag: ViewModifier {
+    let key: MailboxKey
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if case .label(let account, let id) = key {
+            content.draggable(DraggedLabel(account: account, id: id))
+        } else {
+            content
         }
     }
 }

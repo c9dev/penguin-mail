@@ -335,3 +335,40 @@ fn closing_manage_folders_drops_the_list() {
         running.mail.close();
     }
 }
+
+#[test]
+fn a_label_row_menu_offers_rename_nesting_color_and_delete() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let account = gmail(&mut running);
+        let sheet = open_sheet(&mut running, account);
+        create(&mut running, &sheet, "Menu Subject");
+        let id = until_label(&mut running, account, "Menu Subject");
+        let mail = Arc::clone(&running.mail);
+        let menu = running
+            .wait(30, async move {
+                mail.row_menu(MailboxKey::Label { account, id }).await
+            })
+            .unwrap();
+        let kinds: Vec<mailrs_ffi::MenuItemKind> = menu.iter().map(|i| i.id).collect();
+        use mailrs_ffi::MenuItemKind as K;
+        assert_eq!(kinds[0], K::MarkAllRead, "{mode:?}");
+        for want in [K::Rename, K::NewInside, K::Color, K::DeleteLabel] {
+            assert!(kinds.contains(&want), "{mode:?}: {want:?} in {kinds:?}");
+        }
+        assert!(
+            menu.last().unwrap().destructive,
+            "{mode:?}: Delete is last and marked"
+        );
+        assert!(
+            menu.iter()
+                .find(|i| i.id == K::Color)
+                .unwrap()
+                .choices
+                .len()
+                >= 9,
+            "{mode:?}"
+        );
+    }
+}

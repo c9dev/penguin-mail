@@ -123,6 +123,10 @@ public final class MainModel {
     public let commands: CommandStates
     /// The menus of the sidebar's rows and account headings.
     public let menus: SidebarMenus
+    /// Making, renaming and deleting labels and folders.
+    public let organize: Organize
+    /// Manage Folders, while its sheet is open.
+    public private(set) var folders: ManageFolders?
     /// The question Rust put before a step nothing brings back, which the
     /// window shows until the person answers.
     public private(set) var question: QuestionData?
@@ -170,6 +174,25 @@ public final class MainModel {
         opened.finished = { [weak self] in self?.endFiling() }
         filing = opened
         await opened.load()
+    }
+
+    /// Opens Manage Folders for an IMAP account.
+    public func beginManageFolders(account: Int64) async {
+        folders?.stop()
+        folders = nil
+        let email = sidebar?.accounts.first { $0.heading.account == account }?.heading.title ?? ""
+        guard let opened = await ManageFolders.open(mail: mail, account: account, email: email) else { return }
+        guard !closed else {
+            opened.stop()
+            return
+        }
+        folders = opened
+        await opened.load()
+    }
+
+    public func endManageFolders() {
+        folders?.stop()
+        folders = nil
     }
 
     /// Closes the picker.
@@ -225,10 +248,16 @@ public final class MainModel {
         faces = Faces(mail: mail)
         commands = CommandStates(mail: mail)
         menus = SidebarMenus(mail: mail)
+        organize = Organize(mail: mail)
         conversation = Conversation(mail: mail)
         conversation.say = { [weak self] text in self?.toast = text }
         accountSheets.say = { [weak self] text in self?.say(text) }
         menus.say = { [weak self] text in self?.say(text) }
+        organize.say = { [weak self] text in self?.say(text) }
+        organize.changed = { [weak self] in Task { await self?.refreshSidebar() } }
+        menus.organize = organize
+        menus.sidebarTitle = { [weak self] key in self?.sidebarRow(key)?.title }
+        menus.manageFolders = { [weak self] account in Task { await self?.beginManageFolders(account: account) } }
         menus.refresh = { [weak self] in Task { await self?.refreshSidebar() } }
         menus.report = { [weak self] outcome in
             guard let self else { return }
@@ -242,6 +271,7 @@ public final class MainModel {
         // A window opened again after it closed hears Rust again.
         closed = false
         menus.reopen()
+        organize.reopen()
         if list == nil {
             let (events, sink) = ListBridge.make()
             list = mail.openList(sink: sink)
@@ -287,6 +317,9 @@ public final class MainModel {
     public func stop() {
         closed = true
         endFiling()
+        organize.close()
+        folders?.stop()
+        folders = nil
         menus.close()
         listTask?.cancel()
         listTask = nil

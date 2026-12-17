@@ -47,6 +47,8 @@ pub enum MenuItemKind {
     EmptyTrash,
     EmptyJunk,
     RemoveVip,
+    NewInside,
+    DeleteLabel,
 }
 
 /// One choice under an item: a color of the palette.
@@ -100,6 +102,8 @@ fn kind(id: ItemId) -> MenuItemKind {
         ItemId::EmptyTrash => MenuItemKind::EmptyTrash,
         ItemId::EmptyJunk => MenuItemKind::EmptyJunk,
         ItemId::RemoveVip => MenuItemKind::RemoveVip,
+        ItemId::NewInside => MenuItemKind::NewInside,
+        ItemId::DeleteLabel => MenuItemKind::DeleteLabel,
     }
 }
 
@@ -145,6 +149,37 @@ async fn reached(owned: &Owned, account: Option<AccountId>) -> Vec<Account> {
     }
 }
 
+/// A label's own menu, or nothing for a label that is gone.
+fn label_menu(
+    owned: &Owned,
+    read: &accounts::Read,
+    account: AccountId,
+    id: &str,
+) -> Vec<MenuItemData> {
+    let Some((_, labels)) = read.mail.iter().find(|(a, _)| a.id == account) else {
+        return Vec::new();
+    };
+    let Some(found) = labels.iter().find(|l| l.id == id) else {
+        return Vec::new();
+    };
+    let offers = mailrs_client::offered::offers_for(
+        owned
+            .core
+            .account(account)
+            .as_ref()
+            .map(|sync| sync.services()),
+    );
+    let positions = read.positions.get(&account).cloned().unwrap_or_default();
+    let rows = mailrs_client::sidebar::tree::label_rows(labels, &positions);
+    let moves = mailrs_client::sidebar::tree::moves(&rows, id);
+    flat(menus::label(
+        mailrs_client::offered::Filing::of([offers]),
+        found.kind != mailrs_domain::LabelKind::Group,
+        moves,
+        offers.label_colors,
+    ))
+}
+
 fn emptiable(mailbox: &Mailbox) -> Option<(Option<AccountId>, Emptiable)> {
     match mailbox {
         Mailbox::Folder {
@@ -174,6 +209,9 @@ impl PenguinMail {
                     let read = accounts::read(&owned.core, &settings)
                         .await
                         .map_err(FfiError::failed)?;
+                    if let MailboxKey::Label { account, id } = &key {
+                        return Ok(label_menu(&owned, &read, *account, id));
+                    }
                     let mailbox = key.mailbox(&read.mail, &settings);
                     let actions = owned.core.actions();
                     let empty_junk = match &mailbox {

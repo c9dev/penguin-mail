@@ -39,8 +39,10 @@ struct RowMenuModifier: ViewModifier {
         content
             .contextMenu {
                 if let items = model.menus.rows[key], !items.isEmpty {
-                    MenuItems(items: items) { item, _ in
-                        Task { await model.menus.choose(item, row: key) }
+                    MenuItems(items: items) { item, color in
+                        Task {
+                            if let color { await model.menus.choose(color: color, label: key) } else { await model.menus.choose(item, row: key) }
+                        }
                     }
                 }
             }
