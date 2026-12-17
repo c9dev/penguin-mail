@@ -298,6 +298,22 @@ with a native app menu.
 
 ## Install
 
+### Quick install
+
+On Linux, one line picks the right package for your system and installs it:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/c9dev/penguin-mail/main/install.sh | sh
+```
+
+It uses the apt or dnf repository on Ubuntu 26.04, Debian and Fedora 43, and
+the Flatpak or the AppImage on other systems. It asks for your password only
+for system steps, and running it again updates Penguin Mail. To choose the
+method yourself, set `PENGUIN_MAIL_METHOD` to `package`, `flatpak` or
+`appimage` after the pipe: `... | PENGUIN_MAIL_METHOD=flatpak sh`. With a
+downloaded copy, use a flag instead: `sh install.sh --flatpak`. Read a script
+before you pipe it into a shell: [install.sh](install.sh) is short.
+
 Penguin Mail runs on Linux x86_64, macOS Apple Silicon and Intel, and
 Windows 10 or later on x86_64. On
 Linux, the .deb, the rpm and the Arch package need GTK 4.20, libadwaita
