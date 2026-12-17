@@ -20,6 +20,7 @@ mod hidden;
 mod listing;
 mod owner;
 mod setup;
+mod shared;
 mod switch;
 mod thread;
 mod words;
@@ -53,6 +54,9 @@ pub use setup::{
     ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
     TileData, TileKind, browser_wait_seconds, time_left,
 };
+#[cfg(feature = "fake")]
+pub use shared::SharedHold;
+pub use shared::{SharedHandle, SharedResult, SharedSink};
 #[cfg(feature = "fake")]
 pub use switch::SwitchHold;
 pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};

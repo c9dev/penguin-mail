@@ -27,6 +27,11 @@ struct Sidebar: View {
                                 if account.state == .needsReauth {
                                     Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
                                 }
+                                if account.takesSharedMailboxes {
+                                    Button(tr("Add Shared Mailbox…")) {
+                                        model.addSharedMailbox(account.id)
+                                    }
+                                }
                                 if account.hidesAddresses {
                                     Button(tr("Hide My Email…")) { model.hideMyEmail(account.id) }
                                 }

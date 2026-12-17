@@ -12,6 +12,7 @@ pub mod lookup;
 pub mod pages;
 pub mod post;
 pub mod run;
+pub mod shared;
 
 use std::cell::Cell;
 

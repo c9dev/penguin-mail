@@ -175,6 +175,10 @@ public final class MainModel {
         }
     }
 
+    /// Opens Add Shared Mailbox for a Microsoft 365 account. The host sets
+    /// it.
+    public var addSharedMailbox: (Int64) -> Void = { _ in }
+
     /// Opens Hide My Email, with an account chosen for new addresses when
     /// given. The host sets it.
     public var hideMyEmail: (Int64?) -> Void = { _ in }

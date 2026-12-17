@@ -150,4 +150,17 @@ struct AccountPagesRenderTests {
         sheet.toast = "Address copied"
         try render(HideMyEmailSheet(sheet: sheet) {}, named: "hide-list", size: CGSize(width: 520, height: 560))
     }
+
+    @Test func theSharedMailboxSheetDraws() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let owner = try #require(try await mail.accounts().first { $0.email.contains("outlook") })
+        let opened = await SharedMailbox.open(mail: mail, owner: owner.id)
+        let sheet = try #require(opened)
+        defer { sheet.close() }
+        await sheet.load()
+        sheet.address = "shared@contoso.com"
+        await sheet.add()
+        try render(SharedMailboxSheet(sheet: sheet) {}, named: "shared", size: CGSize(width: 460, height: 260))
+    }
 }

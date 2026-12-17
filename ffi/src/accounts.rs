@@ -42,6 +42,8 @@ pub struct AccountRow {
     /// Hide My Email works for it: a server that makes masked addresses,
     /// or rules and labels on the server.
     pub hides_addresses: bool,
+    /// A Microsoft 365 sign-in, which can attach shared mailboxes.
+    pub takes_shared_mailboxes: bool,
 }
 
 /// What sort of symbol suits an account's status line.
@@ -537,6 +539,8 @@ impl PenguinMail {
                             status: account_status::status(account).map(Into::into),
                             can_switch_to_jmap: switchable.contains(&account.id),
                             hides_addresses: crate::hidden::hides_addresses(&owned, account.id),
+                            takes_shared_mailboxes:
+                                mailrs_client::add_account::shared::takes_shared_mailboxes(account),
                         })
                         .collect())
                 })

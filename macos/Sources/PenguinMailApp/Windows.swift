@@ -52,6 +52,15 @@ struct MainWindow: View {
                 SwitchToJmapSheet(sheet: sheet) { core.switchingClosed() }
             }
         }
+        // Add Shared Mailbox, from a Microsoft 365 account's menu.
+        .sheet(
+            isPresented: Binding(
+                get: { core.sharing != nil }, set: { if !$0 { core.sharingClosed() } })
+        ) {
+            if let sheet = core.sharing {
+                SharedMailboxSheet(sheet: sheet) { core.sharingClosed() }
+            }
+        }
         // Hide My Email, from the menu bar or an account's menu.
         .sheet(
             isPresented: Binding(

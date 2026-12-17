@@ -681,9 +681,7 @@ fn accounts_page(
                     .use_markup(false)
                     .build(),
             );
-        } else if account.provider == mailrs_domain::Provider::Microsoft
-            && account.provider_name() == "Microsoft 365"
-        {
+        } else if mailrs_client::add_account::shared::takes_shared_mailboxes(account) {
             row.add_row(&shared_mailbox::row(app, account));
             let teams = adw::SwitchRow::builder()
                 .title(gettext("Add Microsoft Teams to New Calendar Invitations"))

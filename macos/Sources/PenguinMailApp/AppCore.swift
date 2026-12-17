@@ -30,6 +30,8 @@ final class AppCore {
     private(set) var switching: SwitchToJmap?
     /// The Hide My Email sheet, while one is open.
     private(set) var hiding: HideMyEmail?
+    /// The Add Shared Mailbox sheet, while one is open.
+    private(set) var sharing: SharedMailbox?
     private var quitting = false
     /// Follows the Mac's network for a real core. The demo ignores the
     /// network, so it has none.
@@ -59,6 +61,7 @@ final class AppCore {
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
         main.addAccount = { [unowned self] in addAccount() }
+        main.addSharedMailbox = { [unowned self] owner in Task { await addSharedMailbox(owner: owner) } }
         main.hideMyEmail = { [unowned self] account in hideMyEmail(preselect: account) }
         main.switchToJmap = { [unowned self] account in Task { await switchToJmap(account: account) } }
         main.signInAgain = { [unowned self] account in Task { await signInAgain(account: account) } }
@@ -181,6 +184,22 @@ final class AppCore {
         }
         hiding = sheet
         Task { await sheet.load() }
+    }
+
+    /// Opens Add Shared Mailbox for the Microsoft account `owner`.
+    func addSharedMailbox(owner: Int64) async {
+        guard sharing == nil, let sheet = await SharedMailbox.open(mail: mail, owner: owner)
+        else { return }
+        sheet.openURL = { NSWorkspace.shared.open($0) }
+        sheet.added = { [unowned self] in sharingClosed() }
+        sharing = sheet
+        await sheet.load()
+    }
+
+    /// The Add Shared Mailbox sheet went away.
+    func sharingClosed() {
+        sharing?.close()
+        sharing = nil
     }
 
     /// The Hide My Email sheet went away.
