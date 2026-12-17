@@ -89,6 +89,8 @@ pub struct AvatarData {
     pub hue: u32,
     pub initials: String,
     pub face_email: Option<String>,
+    /// DMARC passed for this row's mail: a logo may stand in for the face.
+    pub dmarc_passed: bool,
 }
 
 /// What the sender checks add up to.
@@ -198,6 +200,7 @@ fn thread_row(row: ThreadSummary, context: &RowContext) -> ThreadRow {
             hue: u32::try_from(face.hue).unwrap_or(0),
             initials: face.initials,
             face_email: face.face_email,
+            dmarc_passed: face.dmarc_passed,
         }),
         vip: shown.vip,
         account_dot: shown

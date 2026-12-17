@@ -157,6 +157,8 @@ pub(crate) struct Owned {
     /// What each account's server says about its space, read once after
     /// start and then hourly.
     pub(crate) storage: Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
+    /// What faces remember: the contact photo index and the logo lookups.
+    pub(crate) faces: crate::faces::Faces,
 }
 
 impl Owned {
@@ -204,6 +206,7 @@ impl Owned {
             storage: mailrs_client::storage::ServerSpace::new(
                 mailrs_client::storage::CoreStorage(Rc::clone(&core)),
             ),
+            faces: crate::faces::Faces::default(),
             core,
         }
     }

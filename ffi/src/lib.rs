@@ -18,6 +18,7 @@ mod auto_reply;
 mod compose;
 mod error;
 mod events;
+mod faces;
 mod hidden;
 mod listing;
 mod owner;
@@ -39,6 +40,7 @@ pub use compose::{
     quit_patience_seconds,
 };
 pub use error::FfiError;
+pub use faces::FaceData;
 pub use events::{AccountStateKind, EffectKind, EngineEvent, EngineListener};
 pub use hidden::{
     AccountChoice, HiddenOutcome, HiddenRow, HideMyEmailList, MaskedRow, MaskedStateKind, UnreadRow,

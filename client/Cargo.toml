@@ -45,6 +45,8 @@ anyhow.workspace = true
 thiserror.workspace = true
 # The assistant's web source fetches pages.
 reqwest.workspace = true
+# A logo's SVG is read to screen it before anything draws it.
+roxmltree.workspace = true
 # A skill's scratch folder is named by a digest.
 sha2.workspace = true
 async-channel.workspace = true

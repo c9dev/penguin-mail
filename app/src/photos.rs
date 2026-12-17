@@ -23,8 +23,7 @@ use gtk::{gdk, gio, glib};
 use crate::ui::texture;
 use mailrs_client::recent::{Recent, Weighed};
 
-/// Contact photo files on disk, by lower-case address.
-pub(crate) type Files = HashMap<String, PathBuf>;
+pub(crate) use mailrs_client::photos::{Files, on_disk, within_limit};
 
 /// The longest side a photo is kept at, in pixels: the 40 pixel face in a
 /// message header at three times the scale, with room to spare.
@@ -40,15 +39,10 @@ const URI_BYTES: usize = 4 * 1024 * 1024;
 /// A photo file this small goes in the page as it is, without decoding.
 const SMALL_FILE: usize = 48 * 1024;
 
-/// The most pixels a photo may say it has before it is decoded: 4096 on
-/// each side, 64 MB once decoded. No address book photo comes near it.
-const MOST_PIXELS: u64 = 4096 * 4096;
-
 /// Whether a photo GDK decodes in this process says it is small enough
 /// to decode. A file whose header cannot be read is refused too.
 pub(crate) fn fits(bytes: &[u8]) -> bool {
-    texture::declared_size(bytes)
-        .is_some_and(|(width, height)| u64::from(width) * u64::from(height) <= MOST_PIXELS)
+    texture::declared_size(bytes).is_some_and(|(width, height)| within_limit(width, height))
 }
 
 /// A row's photo, as the shelf weighs it: by its decoded pixels.
@@ -124,18 +118,6 @@ impl ContactPhotos {
         self.textures.set_files(Rc::clone(&files));
         self.uris.set_files(files);
     }
-}
-
-/// Keeps the contacts whose photo file is on disk, by lower-case address.
-/// Runs on a blocking thread, since it asks the disk once per contact.
-pub(crate) fn on_disk(dir: PathBuf, files: Vec<(String, String)>) -> Files {
-    files
-        .into_iter()
-        .filter_map(|(email, name)| {
-            let file = dir.join(name);
-            file.exists().then(|| (email.to_lowercase(), file))
-        })
-        .collect()
 }
 
 /// A photo file read on a worker thread: a texture when GDK decodes the

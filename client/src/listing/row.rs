@@ -27,6 +27,9 @@ pub struct Avatar {
     pub hue: usize,
     pub initials: String,
     pub face_email: Option<String>,
+    /// DMARC passed on the account's own server for this row's mail, which
+    /// is what a sender's logo stands on ([`crate::logos::passed`]).
+    pub dmarc_passed: bool,
 }
 
 /// A booking's line on a row: its icon, its kind and its facts.
@@ -217,6 +220,7 @@ pub fn shown(thread: &ThreadSummary, context: &RowContext) -> Shown {
             hue: avatar_hue(name, email),
             initials: initials(display_name(thread)),
             face_email: (!email.is_empty()).then(|| email.to_lowercase()),
+            dmarc_passed: crate::logos::passed(thread.security),
         }),
         vip: settings.is_vip(email),
         account_dot: context
@@ -465,5 +469,23 @@ mod tests {
         let (level, details) = on.shield.expect("a shield");
         assert_eq!(level, Level::Full);
         assert!(details.starts_with("Sender checks passed\nTLS: Encrypted"));
+    }
+
+    #[test]
+    fn an_avatar_says_whether_dmarc_passed_for_its_logo() {
+        let settings = Settings::default();
+        let mut row = received();
+        let face = |row: &ThreadSummary| shown(row, &context(&settings, false)).avatar.unwrap();
+        assert!(!face(&row).dmarc_passed, "nothing is known yet");
+        row.security = Some(Security {
+            dmarc: Some(true),
+            ..Security::default()
+        });
+        assert!(face(&row).dmarc_passed);
+        row.security = Some(Security {
+            dmarc: Some(false),
+            ..Security::default()
+        });
+        assert!(!face(&row).dmarc_passed);
     }
 }
