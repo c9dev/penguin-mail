@@ -17,8 +17,14 @@ use crate::PenguinMail;
 use crate::error::FfiError;
 use crate::owner::Owned;
 
+mod accounts;
 mod panes;
 
+pub use accounts::{
+    AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
+    GrantData, ReadMoreLink, MissingData, PickerData, SenderData, SenderListRow, SenderSignatureData,
+    SendersData, ServerLineData, ServersData, ServiceKindData, SharedData, SubscribedData,
+};
 pub use panes::{
     DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,
     KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneRow, TemplateData, TemplateRow,
@@ -133,46 +139,6 @@ impl PenguinMail {
             },
         )
         .await?
-    }
-}
-
-/// A change the tests make before the Settings handle exists to make it.
-#[cfg(feature = "fake")]
-#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
-pub enum TestChange {
-    Style(SchemeKind),
-    MoveAccount { emails: Vec<String>, email: String, step: i32 },
-    WeekStartsOnSunday,
-}
-
-#[cfg(feature = "fake")]
-#[uniffi::export]
-impl PenguinMail {
-    /// Makes `change` the way the Settings handle will, for the tests.
-    pub async fn change_for_test(&self, change: TestChange) -> Result<(), FfiError> {
-        use mailrs_client::settings::Change;
-        self.run(
-            move |owned| -> LocalBoxFuture<'static, ()> {
-                Box::pin(async move {
-                    owned.change_settings(match change {
-                        TestChange::Style(scheme) => Change::ColorScheme(match scheme {
-                            SchemeKind::System => ColorScheme::System,
-                            SchemeKind::Light => ColorScheme::Light,
-                            SchemeKind::Dark => ColorScheme::Dark,
-                        }),
-                        TestChange::MoveAccount { emails, email, step } => Change::MoveAccount {
-                            emails,
-                            email,
-                            step: step as isize,
-                        },
-                        TestChange::WeekStartsOnSunday => {
-                            Change::WeekStart(mailrs_domain::calendar::week::WeekStart::Sunday)
-                        }
-                    });
-                })
-            },
-        )
-        .await
     }
 }
 
@@ -695,6 +661,278 @@ impl SettingsHandle {
         .await
     }
 
+    /// The Accounts pane's list: the defaults and the accounts in order.
+    pub async fn accounts_pane(&self) -> Result<AccountsPane, FfiError> {
+        self.ask(|owned, _| Box::pin(async move { accounts::list(&owned).await }))
+            .await
+    }
+
+    /// One account's page, or nothing when it is gone.
+    pub async fn account(&self, id: i64) -> Result<Option<AccountPane>, FfiError> {
+        self.ask(move |owned, _| Box::pin(async move { accounts::read_account(&owned, id).await }))
+            .await
+    }
+
+    /// Chooses the account for `task`, the task's number in the pane, or
+    /// for the general default when none. False for a choice that is none.
+    pub async fn set_default(&self, task: Option<u32>, index: u32) -> Result<bool, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(change) = accounts::pick(&owned, task, index).await else {
+                    return false;
+                };
+                owned.change_settings(change);
+                true
+            })
+        })
+        .await
+    }
+
+    /// Use Default Account for All Tasks.
+    pub async fn set_use_for_all(&self, on: bool) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let change = accounts::use_for_all(&owned, on);
+                owned.change_settings(change);
+            })
+        })
+        .await
+    }
+
+    /// Moves an account one place up (`-1`) or down (`1`).
+    pub async fn move_account(&self, account: i64, step: i32) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(change) = accounts::mover(&owned, account, step as isize).await {
+                    owned.change_settings(change);
+                }
+            })
+        })
+        .await
+    }
+
+    /// The account's signature. Blank text removes it.
+    pub async fn set_signature(&self, account: i64, text: String) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let found = owned
+                    .core
+                    .read(move |c| mailrs_store::accounts::account(c, account))
+                    .await
+                    .ok()
+                    .flatten();
+                if let Some(found) = found {
+                    owned.change_settings(mailrs_client::settings::Change::Signature {
+                        email: found.email,
+                        text,
+                    });
+                }
+            })
+        })
+        .await
+    }
+
+    /// Whether the account may keep this address as `was` (none for a new
+    /// one): a real address, not listed already. The sheet's Save waits on it.
+    pub async fn sender_ready(
+        &self,
+        account: i64,
+        was: Option<String>,
+        sender: SenderData,
+    ) -> Result<bool, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(found) = account_of(&owned, account).await else {
+                    return false;
+                };
+                let kept = was
+                    .as_deref()
+                    .and_then(|w| {
+                        owned
+                            .settings
+                            .settings()
+                            .senders(&found.email)
+                            .into_iter()
+                            .find(|s| s.email.eq_ignore_ascii_case(w))
+                    });
+                owned.settings.settings().save_sender(
+                    &found.email,
+                    was.as_deref(),
+                    accounts::send_as(&sender, kept),
+                )
+            })
+        })
+        .await
+    }
+
+    /// Saves an address the account sends from, replacing `was`.
+    pub async fn save_sender(
+        &self,
+        account: i64,
+        was: Option<String>,
+        sender: SenderData,
+    ) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(found) = account_of(&owned, account).await else {
+                    return;
+                };
+                let kept = was.as_deref().and_then(|w| {
+                    owned
+                        .settings
+                        .settings()
+                        .senders(&found.email)
+                        .into_iter()
+                        .find(|s| s.email.eq_ignore_ascii_case(w))
+                });
+                owned.change_settings(mailrs_client::settings::Change::SaveSender {
+                    account: found.email,
+                    was,
+                    sender: accounts::send_as(&sender, kept),
+                });
+            })
+        })
+        .await
+    }
+
+    /// Stops sending from `email`.
+    pub async fn remove_sender(&self, account: i64, email: String) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(found) = account_of(&owned, account).await {
+                    owned.change_settings(mailrs_client::settings::Change::RemoveSender {
+                        account: found.email,
+                        email,
+                    });
+                }
+            })
+        })
+        .await
+    }
+
+    /// An address's signature choice.
+    pub async fn sender_signature(
+        &self,
+        account: i64,
+        email: String,
+    ) -> Result<Option<SenderSignatureData>, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let found = account_of(&owned, account).await?;
+                Some(accounts::sender_signature(&owned, &found.email, &email))
+            })
+        })
+        .await
+    }
+
+    /// Chooses an address's signature: the mode's number in its list.
+    pub async fn set_sender_signature(
+        &self,
+        account: i64,
+        email: String,
+        mode: u32,
+        text: String,
+    ) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let Some(found) = account_of(&owned, account).await else {
+                    return;
+                };
+                if let Some(change) =
+                    accounts::signature_change(&owned, &found.email, &email, mode, text)
+                {
+                    owned.change_settings(change);
+                }
+            })
+        })
+        .await
+    }
+
+    /// Reads the account's contacts, or stops and forgets them.
+    pub async fn set_contacts(&self, account: i64, on: bool) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(found) = account_of(&owned, account).await {
+                    owned.change_settings(mailrs_client::settings::Change::AccountContacts {
+                        email: found.email,
+                        on,
+                    });
+                }
+            })
+        })
+        .await
+    }
+
+    /// Adds Microsoft Teams to new invitations from this account.
+    pub async fn set_teams(&self, account: i64, on: bool) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(found) = account_of(&owned, account).await {
+                    owned.change_settings(mailrs_client::settings::Change::TeamsByDefault {
+                        email: found.email,
+                        enabled: on,
+                    });
+                }
+            })
+        })
+        .await
+    }
+
+    /// Show Only Subscribed Folders. The answer is the line to show when it
+    /// failed, and the switch goes back.
+    pub async fn set_only_subscribed(
+        &self,
+        account: i64,
+        only: bool,
+    ) -> Result<Option<String>, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let found = account_of(&owned, account).await?;
+                match owned.core.set_all_folders(found, !only).await {
+                    Ok(()) => None,
+                    Err(err) => Some(fill(
+                        &gettext("Could not change the folders: {reason}"),
+                        &[("reason", &err.to_string())],
+                    )),
+                }
+            })
+        })
+        .await
+    }
+
+    /// Takes the server found outside the address's domain for the account.
+    pub async fn use_server(&self, account: i64, kind: ServiceKindData) -> Result<(), FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                if let Some(found) = account_of(&owned, account).await {
+                    let _ = owned.core.confirm_server(found, kind.into()).await;
+                }
+            })
+        })
+        .await
+    }
+
+    /// What Grant Access does for the account.
+    pub async fn grant(&self, account: i64) -> Result<Option<GrantData>, FfiError> {
+        self.ask(move |owned, _| {
+            Box::pin(async move {
+                let found = account_of(&owned, account).await?;
+                let route = owned
+                    .core
+                    .read(mailrs_client::account_status::read_facts)
+                    .await
+                    .ok()
+                    .and_then(|facts| facts.google.get(&account).map(|s| s.route()));
+                Some(accounts::grant_of(
+                    &found,
+                    route,
+                    accounts::offers_for_grant(&owned, account),
+                ))
+            })
+        })
+        .await
+    }
+
     /// Closes the window: every answer still on its way is dropped.
     pub fn close(&self) {
         let Some(mail) = self.mail.upgrade() else {
@@ -713,6 +951,15 @@ impl Drop for SettingsHandle {
     fn drop(&mut self) {
         self.close();
     }
+}
+
+async fn account_of(owned: &Owned, id: i64) -> Option<mailrs_domain::Account> {
+    owned
+        .core
+        .read(move |c| mailrs_store::accounts::account(c, id))
+        .await
+        .ok()
+        .flatten()
 }
 
 async fn image_senders(owned: &Owned) -> ImageSenders {

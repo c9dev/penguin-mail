@@ -67,8 +67,11 @@ pub use thread::{
     ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
 };
 #[cfg(feature = "fake")]
-pub use settings::{SettingsHold, TestChange};
+pub use settings::SettingsHold;
 pub use settings::{
+    AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
+    GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow, SenderSignatureData,
+    SendersData, ServerLineData, ServersData, ServiceKindData, SharedData, SubscribedData,
     AppearanceData, DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData,
     KeyRowData, KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneRow, SchemeKind,
     SettingsHandle, SpaceData, TemplateData, TemplateRow, TemplateSaved, TemplatesWords,

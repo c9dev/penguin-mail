@@ -5,7 +5,20 @@ mod common;
 use std::sync::Arc;
 
 use common::{BOTH, Running, demo_lock};
-use mailrs_ffi::{EffectKind, EngineEvent, SchemeKind, TestChange};
+use mailrs_ffi::{EffectKind, EngineEvent, SchemeKind};
+
+/// Chooses a Style (0 follow, 1 light, 2 dark) the way the Settings window does.
+fn style(running: &mut Running, index: u32) {
+    let mail = Arc::clone(&running.mail);
+    let settings = running.wait(30, mail.open_settings()).unwrap();
+    let kept = Arc::clone(&settings);
+    assert!(
+        running
+            .wait(30, async move { kept.set_choice("style".into(), index).await })
+            .unwrap()
+    );
+    settings.close();
+}
 
 /// Reads events until `want` says one is it, or the wait ends.
 fn heard(running: &mut Running, want: impl Fn(&EngineEvent) -> bool) -> Option<EngineEvent> {
@@ -25,10 +38,7 @@ fn a_change_says_its_effects_to_the_listener() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
-        let mail = Arc::clone(&running.mail);
-        running
-            .wait(30, mail.change_for_test(TestChange::Style(SchemeKind::Dark)))
-            .unwrap();
+        style(&mut running, 2);
         let event = heard(&mut running, |e| matches!(e, EngineEvent::SettingsChanged { .. }))
             .expect("the style change was announced");
         assert_eq!(
@@ -48,10 +58,7 @@ fn the_appearance_follows_the_style() {
         let mut running = Running::open(mode);
         let mail = Arc::clone(&running.mail);
         assert_eq!(running.wait(30, mail.appearance()).unwrap().scheme, SchemeKind::System);
-        let mail = Arc::clone(&running.mail);
-        running
-            .wait(30, mail.change_for_test(TestChange::Style(SchemeKind::Dark)))
-            .unwrap();
+        style(&mut running, 2);
         let mail = Arc::clone(&running.mail);
         assert_eq!(running.wait(30, mail.appearance()).unwrap().scheme, SchemeKind::Dark);
         running.mail.close();
@@ -68,15 +75,10 @@ fn moving_an_account_says_accounts_changed_and_reorders_them() {
         let emails: Vec<String> = before.iter().map(|a| a.email.clone()).collect();
         assert!(emails.len() >= 2);
         let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let first = before[0].id;
         running
-            .wait(
-                30,
-                mail.change_for_test(TestChange::MoveAccount {
-                    emails: emails.clone(),
-                    email: emails[0].clone(),
-                    step: 1,
-                }),
-            )
+            .wait(30, async move { settings.move_account(first, 1).await })
             .unwrap();
         heard(&mut running, |e| matches!(e, EngineEvent::AccountsChanged))
             .expect("the move was announced");
@@ -93,11 +95,8 @@ fn a_change_that_changes_nothing_is_not_announced() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
-        let mail = Arc::clone(&running.mail);
         // System is what a fresh copy has.
-        running
-            .wait(30, mail.change_for_test(TestChange::Style(SchemeKind::System)))
-            .unwrap();
+        style(&mut running, 0);
         while let Ok(event) = running.events.try_recv() {
             assert!(
                 !matches!(event, EngineEvent::SettingsChanged { .. }),
@@ -381,6 +380,237 @@ fn a_change_made_just_before_closing_is_kept() {
         let s = Arc::clone(&second);
         let groups = running.wait(30, async move { s.reading().await }).unwrap();
         assert!(matches!(row(&groups, "threading"), PaneRow::Switch { on: false, .. }));
+        running.mail.close();
+    }
+}
+
+// The Accounts pane.
+
+use mailrs_ffi::{AccountPane, GrantData, SenderData};
+
+fn account_named(running: &mut Running, part: &str) -> i64 {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.accounts())
+        .unwrap()
+        .iter()
+        .find(|a| a.email.contains(part))
+        .unwrap_or_else(|| panic!("no demo account with {part}"))
+        .id
+}
+
+fn pane_of(running: &mut Running, settings: &Arc<SettingsHandle>, id: i64) -> AccountPane {
+    let s = Arc::clone(settings);
+    running
+        .wait(30, async move { s.account(id).await })
+        .unwrap()
+        .expect("the account is there")
+}
+
+#[test]
+fn the_demo_lists_its_accounts_in_order_and_moves_one() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let list = running.wait(30, async move { s.accounts_pane().await }).unwrap();
+        assert!(list.rows.len() >= 3, "{:?}", list.rows);
+        assert!(!list.rows[0].can_move_up && list.rows[0].can_move_down);
+        assert!(list.empty.is_none());
+        let first = list.rows[0].clone();
+        let s = Arc::clone(&settings);
+        running.wait(30, async move { s.move_account(first.id, 1).await }).unwrap();
+        let s = Arc::clone(&settings);
+        let moved = running.wait(30, async move { s.accounts_pane().await }).unwrap();
+        assert_eq!(moved.rows[1].id, first.id, "the account moved down one place");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_default_account_choice_is_kept_and_use_for_all_turns_the_tasks_off() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let s = Arc::clone(&settings);
+        let list = running.wait(30, async move { s.accounts_pane().await }).unwrap();
+        assert!(list.tasks_enabled);
+        let s = Arc::clone(&settings);
+        assert!(running.wait(30, async move { s.set_default(None, 2).await }).unwrap());
+        let s = Arc::clone(&settings);
+        assert_eq!(
+            running.wait(30, async move { s.accounts_pane().await }).unwrap().general.selected,
+            2
+        );
+        let s = Arc::clone(&settings);
+        assert!(!running.wait(30, async move { s.set_default(None, 99).await }).unwrap());
+        let s = Arc::clone(&settings);
+        running.wait(30, async move { s.set_use_for_all(true).await }).unwrap();
+        let s = Arc::clone(&settings);
+        assert!(!running.wait(30, async move { s.accounts_pane().await }).unwrap().tasks_enabled);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_signature_is_kept_for_the_account_and_shows_in_the_list() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let id = account_named(&mut running, "");
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move { s.set_signature(id, "Dana\nPenguin Mail".into()).await })
+            .unwrap();
+        assert_eq!(pane_of(&mut running, &settings, id).signature, "Dana\nPenguin Mail");
+        let s = Arc::clone(&settings);
+        let list = running.wait(30, async move { s.accounts_pane().await }).unwrap();
+        assert!(list.rows.iter().any(|r| r.id == id && r.preview.contains("Dana")));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_sender_already_listed_is_not_ready_and_a_new_one_saves_and_goes() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let id = account_named(&mut running, "");
+        let pane = pane_of(&mut running, &settings, id);
+        let own = pane.senders.rows.first().expect("the account's own address").sender.clone();
+        let again = SenderData { ..own };
+        let s = Arc::clone(&settings);
+        let ready = running
+            .wait(30, async move { s.sender_ready(id, None, again).await })
+            .unwrap();
+        assert!(!ready, "the account's own address is listed already");
+        let fresh = SenderData {
+            email: "dana+shop@example.org".into(),
+            name: "Dana Shop".into(),
+            is_default: false,
+            plus: false,
+            dot: false,
+        };
+        let (s, f) = (Arc::clone(&settings), fresh.clone());
+        assert!(running.wait(30, async move { s.sender_ready(id, None, f).await }).unwrap());
+        let (s, f) = (Arc::clone(&settings), fresh.clone());
+        running.wait(30, async move { s.save_sender(id, None, f).await }).unwrap();
+        let listed = pane_of(&mut running, &settings, id);
+        assert!(listed.senders.rows.iter().any(|r| r.sender.email == "dana+shop@example.org"));
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move { s.remove_sender(id, "dana+shop@example.org".into()).await })
+            .unwrap();
+        let listed = pane_of(&mut running, &settings, id);
+        assert!(!listed.senders.rows.iter().any(|r| r.sender.email == "dana+shop@example.org"));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn contacts_are_kept_per_account() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let accounts = running.wait(30, mail.accounts()).unwrap();
+        let mut tried = 0;
+        for a in accounts {
+            let pane = pane_of(&mut running, &settings, a.id);
+            let mailrs_ffi::ContactsData::Switch { on, .. } = pane.contacts else {
+                continue;
+            };
+            let (s, id) = (Arc::clone(&settings), a.id);
+            running.wait(30, async move { s.set_contacts(id, !on).await }).unwrap();
+            let after = pane_of(&mut running, &settings, a.id);
+            assert!(
+                matches!(after.contacts, mailrs_ffi::ContactsData::Switch { on: now, .. } if now == !on),
+                "{}: {:?}",
+                a.email,
+                after.contacts
+            );
+            tried += 1;
+        }
+        assert!(tried > 0, "some demo account reads contacts");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn granting_says_how_the_account_signs_in_again() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let accounts = running.wait(30, mail.accounts()).unwrap();
+        for a in accounts {
+            let (s, id) = (Arc::clone(&settings), a.id);
+            let grant = running.wait(30, async move { s.grant(id).await }).unwrap();
+            assert!(
+                matches!(grant, Some(GrantData::ConnectCalendar | GrantData::SignInAgain)),
+                "{}: {grant:?}",
+                a.email
+            );
+        }
+        let (s, gone) = (Arc::clone(&settings), 9999);
+        assert!(running.wait(30, async move { s.grant(gone).await }).unwrap().is_none());
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_imap_account_lists_its_servers_and_the_subscribed_switch() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let settings = open_settings(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let accounts = running.wait(30, mail.accounts()).unwrap();
+        let panes: Vec<AccountPane> = accounts
+            .iter()
+            .map(|a| pane_of(&mut running, &settings, a.id))
+            .collect();
+        assert!(
+            panes.iter().any(|p| p.subscribed.is_some()) == panes.iter().any(|p| p.servers.is_some()),
+            "the folder switch and the servers belong to the same accounts"
+        );
+        for pane in &panes {
+            assert!(!pane.signature_help.is_empty());
+        }
+        running.mail.close();
+    }
+}
+
+#[test]
+fn closing_the_settings_drops_an_account_answer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (reached, reaching) = async_channel::bounded(1);
+        let (let_go, release) = async_channel::bounded(1);
+        let mail = Arc::clone(&running.mail);
+        let settings = running
+            .wait(30, mail.open_settings_holding(Arc::new(Hold { reached, release })))
+            .unwrap();
+        let mail = Arc::clone(&running.mail);
+        let id = running.wait(30, mail.accounts()).unwrap()[0].id;
+        let late = running.call({
+            let settings = Arc::clone(&settings);
+            async move { settings.account(id).await }
+        });
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        settings.close();
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let _ = let_go.try_send(());
+        let answer = running.wait(30, async { late.recv().await }).unwrap();
+        assert!(answer.is_err(), "the answer was dropped: {answer:?}");
         running.mail.close();
     }
 }
