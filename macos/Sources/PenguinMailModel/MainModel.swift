@@ -35,7 +35,13 @@ public struct PatchState: Equatable, Sendable {
 @MainActor @Observable
 public final class MainModel {
     public private(set) var accounts: [AccountRow] = []
-    public private(set) var mailboxes: [MailboxRow] = []
+    /// What the sidebar shows, as Rust words it: sections, rows, counts.
+    public private(set) var sidebar: SidebarData?
+    /// Accounts the person opened or closed in the sidebar; the others
+    /// follow what Rust says.
+    public var expanded: [Int64: Bool] = [:]
+    @ObservationIgnored private var sidebarReading = false
+    @ObservationIgnored private var sidebarAgain = false
     /// What asks the person to act over the mail list: an account that
     /// must sign in again or review a certificate.
     public private(set) var banners: [BannerRow] = []
@@ -315,22 +321,59 @@ public final class MainModel {
         }
     }
 
+    /// Reads the sidebar. One read runs at a time: a call that comes while
+    /// one is out asks for one more after it, however many come.
     public func refreshSidebar() async {
-        do {
-            async let found = mail.accounts()
-            async let boxes = mail.mailboxes()
-            async let asked = mail.banners()
-            async let welcome = mail.showsWelcome()
-            let (accounts, mailboxes, banners, shows) = try await (found, boxes, asked, welcome)
-            sidebarReads += 1
-            if needsWelcome != shows { needsWelcome = shows }
-            apply(accounts: accounts)
-            if self.banners != banners { self.banners = banners }
-            if self.mailboxes != mailboxes { self.mailboxes = mailboxes }
-        } catch {
-            // The core went away: the window is closing, and the sidebar
-            // stays as it was.
+        if sidebarReading {
+            sidebarAgain = true
+            return
         }
+        sidebarReading = true
+        defer { sidebarReading = false }
+        repeat {
+            sidebarAgain = false
+            do {
+                async let found = mail.accounts()
+                async let built = mail.sidebar(selected: mailbox)
+                async let asked = mail.banners()
+                async let welcome = mail.showsWelcome()
+                let (accounts, sidebar, banners, shows) = try await (found, built, asked, welcome)
+                guard !closed else { return }
+                sidebarReads += 1
+                if needsWelcome != shows { needsWelcome = shows }
+                apply(accounts: accounts)
+                if self.banners != banners { self.banners = banners }
+                if self.sidebar != sidebar { self.sidebar = sidebar }
+            } catch {
+                // The core went away: the window is closing, and the sidebar
+                // stays as it was.
+                return
+            }
+        } while sidebarAgain
+    }
+
+    /// The sidebar's row for `key`, while it lists one.
+    public func sidebarRow(_ key: MailboxKey) -> SidebarRowData? {
+        let all = (sidebar?.sections.flatMap(\.rows) ?? []) + (sidebar?.accounts.flatMap(\.rows) ?? [])
+        return all.first { $0.key == key }
+    }
+
+    /// The unread count Rust shows at the end of `key`'s row.
+    public func unread(_ key: MailboxKey) -> Int {
+        sidebarRow(key)?.count.flatMap { Int($0.shown) } ?? 0
+    }
+
+    /// Opens the mailbox a sidebar row names. A group of folders holds no
+    /// mail, so choosing it opens nothing.
+    public func select(row: SidebarRowData) {
+        guard row.selectable else { return }
+        select(mailbox: row.key)
+    }
+
+    /// Whether an account's rows show: what the person chose, else Rust's
+    /// default.
+    public func isExpanded(_ heading: AccountHeadingData) -> Bool {
+        expanded[heading.account] ?? heading.expandedByDefault
     }
 
     /// Takes the account list as it is now: rows of an account that left

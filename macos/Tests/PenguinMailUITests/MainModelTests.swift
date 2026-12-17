@@ -34,7 +34,7 @@ struct MainModelTests {
         let (model, mail) = try await opened()
         defer { model.stop(); mail.close() }
         #expect(!model.accounts.isEmpty)
-        #expect(!model.mailboxes.isEmpty)
+        #expect(model.sidebar?.sections.isEmpty == false)
         model.select(mailbox: .unified(standard: .inbox))
         try await until("the inbox rows") { !model.rows.isEmpty }
         #expect(model.mailbox == .unified(standard: .inbox))
@@ -193,7 +193,7 @@ struct MainModelTests {
         await model.start()
         defer { model.stop(); mail.close() }
         let inbox = MailboxKey.unified(standard: .inbox)
-        let before = try #require(model.mailboxes.first { $0.key == inbox }).unread
+        let before = model.unread(inbox)
         // All Mail lists through its server, so the store's events alone
         // never redraw its rows.
         model.select(mailbox: .folder(account: 1, folder: .allMail))
@@ -201,7 +201,7 @@ struct MainModelTests {
         let key = try #require(model.rows.first { $0.unread }).key
         model.select(thread: key)
         try await until("the row to turn read") { model.rows.first { $0.key == key }?.unread == false }
-        try await until("the sidebar's count") { (model.mailboxes.first { $0.key == inbox }?.unread ?? before) < before }
+        try await until("the sidebar's count") { model.unread(inbox) < before }
     }
 
     @Test func aRowsMenuFollowsMailsOrderAndTheRowsState() async throws {
@@ -656,5 +656,75 @@ struct CommandTests {
         model.stop()
         await acting.value
         #expect(model.toast == nil && model.undoToken == nil, "the action stands, and nobody is told")
+    }
+}
+
+/// The sidebar as Rust words it.
+@Suite(.serialized, .takesTurns) @MainActor
+struct SidebarTests {
+    func until(_ what: String, _ done: () -> Bool) async throws {
+        let limit = ContinuousClock.now + .seconds(60)
+        while !done() {
+            if ContinuousClock.now > limit {
+                Issue.record("timed out waiting for \(what)")
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
+    func opened() async throws -> (MainModel, PenguinMail) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = MainModel(mail: mail)
+        await model.start()
+        try await until("the sidebar") { model.sidebar != nil }
+        return (model, mail)
+    }
+
+    @Test func theSidebarDrawsRustsSections() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        let sidebar = try #require(model.sidebar)
+        #expect(sidebar.sections.map(\.title) == [tr("Favorites"), tr("Mailboxes")])
+        #expect(sidebar.sections[0].rows.first?.key == .unified(standard: .inbox))
+        #expect(sidebar.accounts.count >= 3)
+        #expect(sidebar.accounts.allSatisfy { !$0.heading.title.isEmpty && !$0.rows.isEmpty })
+    }
+
+    @Test func aGroupRowCannotBeSelected() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        model.select(mailbox: .unified(standard: .inbox))
+        let group = SidebarRowData(
+            key: .label(account: 1, id: "group"), title: "Work", spoken: "Work", depth: 1,
+            icon: "folder-symbolic", color: nil, selectable: false, count: nil, muted: false, warning: false)
+        model.select(row: group)
+        #expect(model.mailbox == .unified(standard: .inbox), "a group holds only other folders")
+        var folder = group
+        folder.selectable = true
+        folder.key = .folder(account: nil, folder: .trash)
+        model.select(row: folder)
+        #expect(model.mailbox == .folder(account: nil, folder: .trash))
+    }
+
+    @Test func tenEventsMakeAtMostTwoSidebarReads() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        try await Task.sleep(for: .milliseconds(300))
+        let before = model.sidebarReads
+        for _ in 0..<10 { model.engineChanged(.countsStale) }
+        try await Task.sleep(for: .seconds(2))
+        let reads = model.sidebarReads - before
+        #expect(reads >= 1 && reads <= 2, "ten events asked for \(reads) reads")
+    }
+
+    @Test func aClosedWindowTakesNoLateSidebar() async throws {
+        let (model, mail) = try await opened()
+        defer { mail.close() }
+        let before = model.sidebarReads
+        let reading = Task { await model.refreshSidebar() }
+        model.stop()
+        await reading.value
+        #expect(model.sidebarReads == before, "the read that finished after the close is dropped")
     }
 }

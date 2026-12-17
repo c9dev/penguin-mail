@@ -2,60 +2,15 @@ import PenguinMailFFI
 import PenguinMailModel
 import SwiftUI
 
-/// The mailboxes of every account at once, then of each account, as
-/// Mail's source list: a header per account, a symbol per mailbox, and
-/// the unread count trailing.
+/// The sections Rust lists, then each account's block, as Mail's source
+/// list: a heading per account that opens and closes, a symbol per
+/// mailbox, and the unread count trailing. Rust chooses the rows, their
+/// order, their nesting and their words; this draws them.
 struct Sidebar: View {
     let model: MainModel
 
     var body: some View {
-        List(selection: Binding(get: { model.mailbox }, set: { if let key = $0 { model.select(mailbox: key) } })) {
-            let shared = model.mailboxes.filter { $0.key.account == nil }
-            if !shared.isEmpty {
-                Section(tr("Favorites")) {
-                    ForEach(shared, id: \.key) { MailboxLabel(row: $0) }
-                }
-            }
-            ForEach(model.accounts, id: \.id) { account in
-                let mine = model.mailboxes.filter { $0.key.account == account.id }
-                if !mine.isEmpty {
-                    Section {
-                        ForEach(mine, id: \.key) { MailboxLabel(row: $0) }
-                    } header: {
-                        AccountHeader(account: account)
-                            .contextMenu {
-                                if account.state == .needsReauth {
-                                    Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
-                                }
-                                if account.takesSharedMailboxes {
-                                    Button(tr("Add Shared Mailbox…")) {
-                                        model.addSharedMailbox(account.id)
-                                    }
-                                }
-                                if account.hidesAddresses {
-                                    Button(tr("Hide My Email…")) { model.hideMyEmail(account.id) }
-                                }
-                                if account.hasRules {
-                                    Button(tr("Rules…")) { model.showRules(account.id) }
-                                }
-                                if account.hasAutoReply {
-                                    Button(tr("Automatic Reply…")) { model.showAutoReply(account.id) }
-                                }
-                                AccountLookMenu(model: model, account: account.id)
-                                if account.canSwitchToJmap {
-                                    Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
-                                }
-                                if let banner = model.banners.first(where: {
-                                    $0.account == account.id && $0.fix == .reviewCertificate
-                                }) {
-                                    Button(tr("Review Certificate")) { model.press(banner) }
-                                }
-                            }
-                    }
-                }
-            }
-        }
-        .listStyle(.sidebar)
+        SidebarList(model: model)
         // A bar, so the list scrolls under it behind the edge effect rather
         // than through the buttons.
         .safeAreaBar(edge: .bottom) {
@@ -82,84 +37,35 @@ struct Sidebar: View {
     }
 }
 
-/// An account's name, with a symbol and its line when it is not syncing
-/// as it should. Rust words the line.
-private struct AccountHeader: View {
+/// What an account's heading offers on a right click.
+struct AccountContextMenu: View {
+    let model: MainModel
     let account: AccountRow
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text(account.name.isEmpty ? account.email : account.name)
-            if let status = account.status {
-                Spacer()
-                Image(systemName: symbol(status.kind))
-                    .foregroundStyle(status.kind == .warning ? Color.orange : .secondary)
-                    .help(status.line)
-                    .accessibilityLabel(status.line)
-            }
+        if account.state == .needsReauth {
+            Button(tr("Sign In Again…")) { model.signInAgain(account.id) }
         }
-    }
-
-    private func symbol(_ kind: StatusKindData) -> String {
-        switch kind {
-        case .warning: "exclamationmark.triangle"
-        case .offline: "wifi.slash"
-        case .keyring: "key"
-        case .downloading: "arrow.down.circle"
+        if account.takesSharedMailboxes {
+            Button(tr("Add Shared Mailbox…")) { model.addSharedMailbox(account.id) }
         }
-    }
-}
-
-private struct MailboxLabel: View {
-    let row: MailboxRow
-
-    var body: some View {
-        Label {
-            Text(row.title)
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(tint)
+        if account.hidesAddresses {
+            Button(tr("Hide My Email…")) { model.hideMyEmail(account.id) }
         }
-        .badge(Int(row.unread))
-        .tag(row.key)
-    }
-
-    /// Mail paints Flagged's flag orange; the rest take the accent.
-    private var tint: Color {
-        if case .unified(.flagged) = row.key { return .orange }
-        if case .standard(_, .flagged) = row.key { return .orange }
-        return .accentColor
-    }
-
-    private var symbol: String {
-        switch row.key {
-        case .unified(let box), .standard(_, let box):
-            switch box {
-            case .inbox: "tray"
-            case .flagged: "flag"
-            case .sent: "paperplane"
-            case .drafts: "doc"
-            case .muted: "speaker.slash"
-            }
-        case .folder(_, let kind):
-            switch kind {
-            case .archive: "archivebox"
-            case .junk: "xmark.bin"
-            case .trash: "trash"
-            case .allMail: "tray.full"
-            }
-        // Mail shows a Gmail label as a folder.
-        case .label: "folder"
-        case .vips: "star"
-        case .vip: "person"
-        case .flagColor: "flag"
-        case .outbox: "paperplane"
-        case .scheduled: "clock"
-        case .reminders: "alarm"
-        case .followUp: "arrowshape.turn.up.left.2"
-        case .smart: "gearshape"
-        // The sidebar lists no search; the key names what the list shows.
-        case .search: "magnifyingglass"
+        if account.hasRules {
+            Button(tr("Rules…")) { model.showRules(account.id) }
+        }
+        if account.hasAutoReply {
+            Button(tr("Automatic Reply…")) { model.showAutoReply(account.id) }
+        }
+        AccountLookMenu(model: model, account: account.id)
+        if account.canSwitchToJmap {
+            Button(tr("Switch to JMAP…")) { model.switchToJmap(account.id) }
+        }
+        if let banner = model.banners.first(where: {
+            $0.account == account.id && $0.fix == .reviewCertificate
+        }) {
+            Button(tr("Review Certificate")) { model.press(banner) }
         }
     }
 }
@@ -182,6 +88,156 @@ struct AccountLookMenu: View {
         Divider()
         Button(tr("Remove Account…"), role: .destructive) {
             Task { await model.beginRemove(account: account) }
+        }
+    }
+}
+
+/// The list itself, without the bar of buttons under it.
+struct SidebarList: View {
+    let model: MainModel
+
+    var body: some View {
+        List(selection: Binding(get: { model.mailbox }, set: { if let key = $0 { selectKey(key) } })) {
+            ForEach(model.sidebar?.sections ?? [], id: \.title) { section in
+                Section(section.title) {
+                    ForEach(section.rows, id: \.key) { SidebarRowView(row: $0, base: 0) }
+                }
+            }
+            ForEach(model.sidebar?.accounts ?? [], id: \.heading.account) { block in
+                Section(isExpanded: expansion(of: block.heading)) {
+                    ForEach(block.rows, id: \.key) { SidebarRowView(row: $0, base: 1) }
+                } header: {
+                    AccountHeading(model: model, block: block)
+                }
+            }
+        }
+        .listStyle(.sidebar)
+    }
+
+    private func selectKey(_ key: MailboxKey) {
+        let all = (model.sidebar?.sections.flatMap(\.rows) ?? []) + (model.sidebar?.accounts.flatMap(\.rows) ?? [])
+        if let row = all.first(where: { $0.key == key }) {
+            model.select(row: row)
+        } else {
+            model.select(mailbox: key)
+        }
+    }
+
+    private func expansion(of heading: AccountHeadingData) -> Binding<Bool> {
+        Binding(
+            get: { model.isExpanded(heading) },
+            set: { model.expanded[heading.account] = $0 })
+    }
+}
+
+/// One row: its symbol in the label's own color when it has one, the
+/// title, and the count Rust gives, with the words a screen reader says.
+struct SidebarRowView: View {
+    let row: SidebarRowData
+    /// The depth of the shallowest row of the section, which sits flush.
+    let base: UInt32
+
+    var body: some View {
+        Label {
+            HStack(spacing: 4) {
+                Text(row.title)
+                if row.muted {
+                    Image(systemName: "bell.slash")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .help(tr("Notifications muted"))
+                        .accessibilityHidden(true)
+                }
+            }
+        } icon: {
+            Image(systemName: IconSymbols.symbol(row.icon))
+                .foregroundStyle(tint)
+        }
+        .padding(.leading, CGFloat(row.depth > base ? row.depth - base : 0) * 12)
+        .badge(row.count.map { Text($0.shown) } ?? Text(""))
+        .tag(row.key)
+        .selectionDisabled(!row.selectable)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(row.spoken)
+        .accessibilityHint(row.count?.help ?? "")
+        .help(row.count?.help ?? "")
+    }
+
+    private var tint: Color {
+        if row.warning { return .orange }
+        if let hex = row.color { return Color(hex: hex) }
+        return .accentColor
+    }
+}
+
+/// An account's name, its unread count while it is closed, and a symbol
+/// with its line when it is not syncing as it should. Rust words each.
+struct AccountHeading: View {
+    let model: MainModel
+    let block: AccountBlockData
+
+    var body: some View {
+        let account = model.accounts.first { $0.id == block.heading.account }
+        HStack(spacing: 4) {
+            Text(block.heading.title)
+            if !model.isExpanded(block.heading), block.heading.unread > 0 {
+                Text("\(block.heading.unread)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let status = account?.status {
+                Spacer()
+                Image(systemName: symbol(status.kind))
+                    .foregroundStyle(status.kind == .warning ? Color.orange : .secondary)
+                    .help(status.line)
+                    .accessibilityLabel(status.line)
+            }
+        }
+        .help(block.heading.tooltip)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(block.heading.spoken)
+        .contextMenu {
+            if let account {
+                AccountContextMenu(model: model, account: account)
+            }
+        }
+    }
+
+    private func symbol(_ kind: StatusKindData) -> String {
+        switch kind {
+        case .warning: "exclamationmark.triangle"
+        case .offline: "wifi.slash"
+        case .keyring: "key"
+        case .downloading: "arrow.down.circle"
+        }
+    }
+}
+
+/// GTK's icon names, which Rust sends, as the symbols Mail draws.
+enum IconSymbols {
+    static func symbol(_ name: String) -> String {
+        switch name {
+        case "penguin-mail-inbox-symbolic": "tray"
+        case "penguin-mail-flag-symbolic": "flag"
+        case "starred-symbolic": "star"
+        case "mail-send-symbolic": "paperplane"
+        case "document-edit-symbolic": "doc"
+        case "audio-volume-muted-symbolic": "speaker.slash"
+        case "penguin-mail-archive-symbolic": "archivebox"
+        case "mail-mark-junk-symbolic": "xmark.bin"
+        case "user-trash-symbolic": "trash"
+        case "penguin-mail-all-mail-symbolic": "tray.full"
+        case "penguin-mail-outgoing-symbolic": "tray.and.arrow.up"
+        case "dialog-warning-symbolic": "exclamationmark.triangle"
+        case "penguin-mail-outbox-symbolic": "clock.arrow.circlepath"
+        case "alarm-symbolic": "alarm"
+        case "appointment-soon-symbolic": "flag.badge.ellipsis"
+        case "folder-saved-search-symbolic": "gearshape"
+        case "penguin-mail-ct-person-symbolic": "person"
+        case "penguin-mail-tag-symbolic": "tag"
+        case "system-search-symbolic": "magnifyingglass"
+        case "folder-symbolic": "folder"
+        default: "tray"
         }
     }
 }
