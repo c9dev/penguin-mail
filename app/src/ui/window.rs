@@ -17,7 +17,7 @@ use mailrs_domain::{
 use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope, TriageAction,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope,
     View, Withheld,
 };
 
@@ -273,34 +273,13 @@ pub(crate) fn track_dark_class(window: &adw::Window) {
     });
 }
 
-/// What a row of the label popover says. The tick beside the name is the
-/// only sign that a label is already on the mail, so the name carries it.
-fn label_row_name(label: &str, applied: bool) -> String {
-    let shown = shown_name(label);
+use mailrs_client::filing::picker::{Mark, filing_choice, label_row_name, shown_name};
+
+/// The mark of a row that is on the mail, or not.
+fn mark(applied: bool) -> Mark {
     match applied {
-        true => fill(&gettext("{label}, on this mail"), &[("label", &shown)]),
-        false => shown,
-    }
-}
-
-/// A nested label's name as the picker shows it, `Work › Tax` for
-/// `Work/Tax`.
-fn shown_name(label: &str) -> String {
-    label.replace('/', " › ")
-}
-
-/// What choosing a row of the label picker does. On an account that files
-/// in folders a message sits in one folder, so a row moves it there and
-/// the toast names it as `name`; with labels a row puts its label on, or
-/// takes it off when `applied`.
-fn filing_choice(filing: Filing, id: &str, name: &str, applied: bool) -> Press {
-    match filing {
-        Filing::Folders => Press::Move {
-            folder: id.to_string(),
-            name: name.to_string(),
-        },
-        Filing::Labels if applied => Press::Label(TriageAction::RemoveLabel(id.to_string())),
-        Filing::Labels => Press::Label(TriageAction::AddLabel(id.to_string())),
+        true => Mark::On,
+        false => Mark::Off,
     }
 }
 
@@ -2570,7 +2549,7 @@ impl MainWindow {
                 // label is off, which says nothing out loud.
                 crate::ui::name(
                     &row,
-                    &label_row_name(&label.name, applied.contains(&label.id)),
+                    &label_row_name(&label.name, mark(applied.contains(&label.id))),
                 );
                 row
             }
@@ -2724,7 +2703,7 @@ impl MainWindow {
                 .build();
             // The tick is drawn at zero opacity when the tag is off, which
             // says nothing out loud.
-            crate::ui::name(&row, &label_row_name(&tag.name, applied.contains(&tag.id)));
+            crate::ui::name(&row, &label_row_name(&tag.name, mark(applied.contains(&tag.id))));
             list.append(&row);
         }
         let (weak, pop) = (Rc::downgrade(self), popover.clone());
@@ -5182,61 +5161,6 @@ mod tests {
         assert_eq!(
             archive_made_line("Fastmail", "Archive"),
             "Made a folder called “Archive” on Fastmail for archived mail"
-        );
-    }
-
-    #[test]
-    fn a_label_row_says_whether_the_mail_already_carries_it() {
-        assert_eq!(label_row_name("Receipts", false), "Receipts");
-        assert_eq!(label_row_name("Receipts", true), "Receipts, on this mail");
-        assert_eq!(label_row_name("Work/Tax", false), "Work › Tax");
-    }
-
-    #[test]
-    fn move_to_on_a_label_account_puts_the_label_on_and_leaves_the_mailbox() {
-        let label = Mailbox::Label {
-            account_id: 3,
-            label_id: "Label_5".into(),
-            name: "Receipts".into(),
-        };
-        assert_eq!(
-            move_choice(Filing::Labels, 3, "Label_5", "Receipts", false),
-            Press::Drop(label.clone())
-        );
-        let inbox = Mailbox::Standard {
-            account_id: 3,
-            which: crate::ui::Standard::Inbox,
-        };
-        assert_eq!(
-            crate::ui::moving::move_action(&inbox, &label),
-            Ok(TriageAction::Relabel {
-                add: vec![mailrs_domain::MailSet::Mailbox("Label_5".into())],
-                remove: vec![mailrs_domain::MailSet::Role(mailrs_domain::Role::Inbox)],
-            })
-        );
-        // A label the mail carries already still comes off, as in the picker.
-        assert_eq!(
-            move_choice(Filing::Labels, 3, "Label_5", "Receipts", true),
-            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
-        );
-    }
-
-    #[test]
-    fn a_folder_row_moves_the_mail_and_a_label_row_toggles_the_label() {
-        assert_eq!(
-            filing_choice(Filing::Folders, "Label_5", "Receipts", false),
-            Press::Move {
-                folder: "Label_5".into(),
-                name: "Receipts".into(),
-            }
-        );
-        assert_eq!(
-            filing_choice(Filing::Labels, "Label_5", "Receipts", false),
-            Press::Label(TriageAction::AddLabel("Label_5".into()))
-        );
-        assert_eq!(
-            filing_choice(Filing::Labels, "Label_5", "Receipts", true),
-            Press::Label(TriageAction::RemoveLabel("Label_5".into()))
         );
     }
 }

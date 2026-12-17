@@ -142,6 +142,8 @@ pub(crate) struct Owned {
     pub(crate) rules_open: RefCell<HashMap<u64, Rc<crate::rules::OpenRules>>>,
     /// The Automatic Reply sheets Swift has open, by their handle's key.
     pub(crate) auto_replies: RefCell<HashMap<u64, Rc<crate::auto_reply::OpenReply>>>,
+    /// The label pickers Swift has open, by their handle's key.
+    pub(crate) pickers: RefCell<HashMap<u64, Rc<crate::filing::OpenPicker>>>,
     /// The inline pictures the conversations fetched, kept for the next
     /// opening, as one GTK window keeps them for its views.
     pub(crate) pictures: Rc<Inline>,
@@ -201,6 +203,7 @@ impl Owned {
             shared: RefCell::default(),
             settings_open: RefCell::default(),
             auto_replies: RefCell::default(),
+            pickers: RefCell::default(),
             rules_open: RefCell::default(),
             pictures: Rc::new(Inline::new(Rc::clone(&core))),
             undos: Undos::default(),

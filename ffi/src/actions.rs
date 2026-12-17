@@ -427,6 +427,90 @@ async fn act(
     threads: Vec<ThreadKey>,
     from: MailboxKey,
 ) -> Result<ActOutcome, FfiError> {
+    act_do(owned, listener, Do::Command(command), threads, from).await
+}
+
+/// What a press comes from: a command Swift named, or a press another
+/// part of the owner built, such as a pick in the label picker.
+pub(crate) enum Do {
+    Command(MailCommand),
+    Press(Press),
+}
+
+/// What `act` needs to know about the threads it acts on.
+pub(crate) struct Prepared {
+    pub(crate) settings: mailrs_client::settings::Settings,
+    pub(crate) read: accounts::Read,
+    pub(crate) mailbox: Mailbox,
+    pub(crate) reach: Reach,
+}
+
+/// Reads the threads `threads` stand for, picked from `from`.
+pub(crate) async fn prepare(
+    owned: &Rc<Owned>,
+    threads: Vec<ThreadKey>,
+    from: &MailboxKey,
+) -> Result<Prepared, FfiError> {
+    let settings = owned.settings.settings();
+    let read = accounts::read(&owned.core, &settings)
+        .await
+        .map_err(FfiError::failed)?;
+    let rows = stored(&owned.core, threads).await?;
+    let mailbox = from.mailbox(&read.mail, &settings);
+    let reach = Reach::new(&rows, None, mailbox.clone());
+    Ok(Prepared {
+        settings,
+        read,
+        mailbox,
+        reach,
+    })
+}
+
+/// A change that adds the label named `name` to the mail, which the Rust
+/// side words and Undoes as it does any other.
+pub(crate) fn acting(
+    owned: &Rc<Owned>,
+    listener: Arc<dyn EngineListener>,
+    prepared: &Prepared,
+    threads: Vec<ThreadKey>,
+) -> ActingHandle {
+    ActingHandle(Acting {
+        owned: Rc::clone(owned),
+        listener,
+        mailbox: prepared.mailbox.clone(),
+        threads,
+        threaded: prepared.settings.threading,
+        outcome: RefCell::default(),
+    })
+}
+
+/// The effect port a direct change runs through.
+pub(crate) struct ActingHandle(Acting);
+
+impl ActingHandle {
+    /// Runs `action` on `targets` with an Undo, and answers its outcome.
+    pub(crate) fn run(
+        self,
+        targets: Vec<Target>,
+        action: MailAction,
+        from: MovedFrom,
+    ) -> ActOutcome {
+        self.0.act(targets, action, History::Record, None, from);
+        self.0.outcome.into_inner()
+    }
+}
+
+pub(crate) async fn act_do(
+    owned: Rc<Owned>,
+    listener: Arc<dyn EngineListener>,
+    what: Do,
+    threads: Vec<ThreadKey>,
+    from: MailboxKey,
+) -> Result<ActOutcome, FfiError> {
+    let (command, what_press) = match what {
+        Do::Command(command) => (Some(command), None),
+        Do::Press(press) => (None, Some(press)),
+    };
     let settings = owned.settings.settings();
     let read = accounts::read(&owned.core, &settings)
         .await
@@ -449,7 +533,11 @@ async fn act(
         },
     );
     let threaded = settings.threading;
-    let plan = match command.press(&mailbox, &read, &settings) {
+    let pressed = match (&command, &what_press) {
+        (Some(command), _) => command.press(&mailbox, &read, &settings),
+        (None, press) => press.clone(),
+    };
+    let plan = match pressed {
         Some(press) => {
             let lands = match &press {
                 Press::Drop(to) => to.account().is_some_and(|id| {
@@ -470,7 +558,7 @@ async fn act(
                 lands,
             })
         }
-        None if command == MailCommand::CancelReminder => cancel_reminder(reach),
+        None if command == Some(MailCommand::CancelReminder) => cancel_reminder(reach),
         None => return Ok(ActOutcome::default()),
     };
     // Delete Forever asks first, and Swift answers with `answer`.

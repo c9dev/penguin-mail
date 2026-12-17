@@ -19,6 +19,7 @@ mod compose;
 mod error;
 mod events;
 mod faces;
+mod filing;
 mod hidden;
 mod listing;
 mod menus;
@@ -38,6 +39,9 @@ pub use accounts::{
 pub use accounts::{
     AccountBlockData, AccountHeadingData, CountData, SidebarData, SidebarRowData, SidebarSectionData,
 };
+pub use filing::{CreateAsk, LabelPickOutcome, LabelPickRow, LabelPickerData, LabelPickerHandle, PickMarkKind};
+#[cfg(feature = "fake")]
+pub use filing::LabelPickerHold;
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use actions::{
     ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,

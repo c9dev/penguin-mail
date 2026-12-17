@@ -19,6 +19,7 @@ pub mod core;
 pub mod demo;
 pub mod diff;
 pub mod empty_folder;
+pub mod filing;
 pub mod event_reminders;
 pub mod exe;
 pub mod folders;
