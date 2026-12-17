@@ -217,7 +217,15 @@ fn removing_an_account_drops_its_rows_and_its_mailboxes() {
 
 fn account_of(key: &MailboxKey) -> Option<i64> {
     match key {
-        MailboxKey::Unified { .. } => None,
+        MailboxKey::Unified { .. }
+        | MailboxKey::Vips
+        | MailboxKey::Vip { .. }
+        | MailboxKey::FlagColor { .. }
+        | MailboxKey::Outbox
+        | MailboxKey::Scheduled
+        | MailboxKey::Reminders
+        | MailboxKey::FollowUp
+        | MailboxKey::Smart { .. } => None,
         MailboxKey::Standard { account, .. } | MailboxKey::Label { account, .. } => Some(*account),
         MailboxKey::Folder { account, .. } | MailboxKey::Search { account, .. } => *account,
     }

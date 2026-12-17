@@ -698,7 +698,7 @@ extension MailboxKey {
     /// The account the mailbox belongs to, none for one that spans them.
     public var account: Int64? {
         switch self {
-        case .unified: nil
+        case .unified, .vips, .vip, .flagColor, .outbox, .scheduled, .reminders, .followUp, .smart: nil
         case .standard(let account, _): account
         case .label(let account, _): account
         case .folder(let account, _): account

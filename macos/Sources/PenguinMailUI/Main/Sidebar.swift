@@ -139,6 +139,7 @@ private struct MailboxLabel: View {
             case .flagged: "flag"
             case .sent: "paperplane"
             case .drafts: "doc"
+            case .muted: "speaker.slash"
             }
         case .folder(_, let kind):
             switch kind {
@@ -149,6 +150,14 @@ private struct MailboxLabel: View {
             }
         // Mail shows a Gmail label as a folder.
         case .label: "folder"
+        case .vips: "star"
+        case .vip: "person"
+        case .flagColor: "flag"
+        case .outbox: "paperplane"
+        case .scheduled: "clock"
+        case .reminders: "alarm"
+        case .followUp: "arrowshape.turn.up.left.2"
+        case .smart: "gearshape"
         // The sidebar lists no search; the key names what the list shows.
         case .search: "magnifyingglass"
         }

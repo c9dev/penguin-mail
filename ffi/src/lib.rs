@@ -34,6 +34,9 @@ pub use accounts::{
     AccountRow, AccountStatus, BannerRow, FixKind, FolderKind, MailboxKey, MailboxKind, MailboxRow,
     StandardBox, StatusKindData,
 };
+pub use accounts::{
+    AccountBlockData, AccountHeadingData, CountData, SidebarData, SidebarRowData, SidebarSectionData,
+};
 pub use actions::{
     ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,
 };

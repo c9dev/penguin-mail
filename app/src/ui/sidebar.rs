@@ -2,8 +2,7 @@
 
 mod diff;
 mod keys;
-pub(crate) mod sections;
-pub(crate) mod tree;
+pub(crate) use mailrs_client::sidebar::{sections, tree};
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};

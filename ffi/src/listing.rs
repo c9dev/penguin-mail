@@ -59,7 +59,7 @@ pub struct ThreadKey {
 }
 
 /// One of the seven colors a flag takes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, uniffi::Enum)]
 pub enum FlagColorKind {
     Red,
     Orange,
@@ -873,7 +873,7 @@ impl OpenList {
         }
         match asked {
             Asked::Show(key) => {
-                let mailbox = key.mailbox(&self.shared.accounts.borrow());
+                let mailbox = key.mailbox(&self.shared.accounts.borrow(), &self.shared.settings.settings());
                 self.run.change(|screen| Some(screen.show(mailbox, false)));
             }
             Asked::Typed(text) => self.run.typed(&text),

@@ -82,7 +82,12 @@ pub enum MailCommand {
 impl MailCommand {
     /// The press the command stands for, in `mailbox`; None for one that
     /// does nothing there.
-    fn press(&self, mailbox: &Mailbox, read: &accounts::Read) -> Option<Press> {
+    fn press(
+        &self,
+        mailbox: &Mailbox,
+        read: &accounts::Read,
+        settings: &mailrs_client::settings::Settings,
+    ) -> Option<Press> {
         let button = |button| Some(Press::Button(button));
         match self {
             MailCommand::Archive => button(Button::Archive),
@@ -99,7 +104,7 @@ impl MailCommand {
                 when: mailrs_client::format::future_date(*at, chrono::Local::now()),
             }),
             MailCommand::DismissFollowUp => Some(Press::DismissFollowUp),
-            MailCommand::MoveTo { to } => Some(Press::Drop(to.mailbox(&read.mail))),
+            MailCommand::MoveTo { to } => Some(Press::Drop(to.mailbox(&read.mail, settings))),
             // Delete Forever is Delete where the Trash erases, and does
             // nothing anywhere else.
             MailCommand::DeleteForever => (mailbox.folder() == Some(mailrs_domain::Folder::Trash))
@@ -247,7 +252,7 @@ async fn commands(
     let read = accounts::read(&owned.core, &settings)
         .await
         .map_err(FfiError::failed)?;
-    let mailbox = from.mailbox(&read.mail);
+    let mailbox = from.mailbox(&read.mail, &settings);
     let rows = stored(&owned.core, keys).await?;
     let offers = |id| {
         let running = owned.core.account(id);
@@ -428,7 +433,7 @@ async fn act(
         .map_err(FfiError::failed)?;
     let named = threads.clone();
     let rows = stored(&owned.core, threads).await?;
-    let mailbox = from.mailbox(&read.mail);
+    let mailbox = from.mailbox(&read.mail, &settings);
     let reach = Reach::new(&rows, None, mailbox.clone());
     let reached = press::reached(
         &reach.targets,
@@ -444,7 +449,7 @@ async fn act(
         },
     );
     let threaded = settings.threading;
-    let plan = match command.press(&mailbox, &read) {
+    let plan = match command.press(&mailbox, &read, &settings) {
         Some(press) => {
             let lands = match &press {
                 Press::Drop(to) => to.account().is_some_and(|id| {
