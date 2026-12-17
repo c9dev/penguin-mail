@@ -2,6 +2,7 @@
 //! Accounts page and the app password page.
 
 use super::*;
+use mailrs_client::add_account::run::GmailEnded;
 
 impl Dialog {
     // ---- The routes --------------------------------------------------------------
@@ -394,20 +395,25 @@ impl Dialog {
         self.update_gmail();
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let signed = this.core.sign_in_with_app_password(address, pasted).await;
+            let ended = mailrs_client::add_account::run::gmail_app_password(
+                &*this.core,
+                &address,
+                &pasted,
+                || this.asking.wants(ticket),
+            )
+            .await;
             // Every way out of the run ends here, so Sign In comes back
             // whether the run signed in, failed or lost its dialog.
             this.running.end();
             this.update_gmail();
-            match signed {
-                Ok(account) => this.gmail_signed_in(account, ticket),
-                Err(err) if this.asking.wants(ticket) => {
-                    let failure = gmail_password::failure(&err);
+            match ended {
+                GmailEnded::Signed(account) => this.gmail_signed_in(account, ticket),
+                GmailEnded::Failed(failure) => {
                     tracing::info!(?failure, "a Gmail sign-in with an app password failed");
                     this.show_gmail_failure(&failure);
                 }
-                Err(err) => {
-                    tracing::info!(%err, "a Gmail sign-in failed after its dialog moved on");
+                GmailEnded::Left => {
+                    tracing::info!("a Gmail sign-in failed after its dialog moved on");
                 }
             }
         });

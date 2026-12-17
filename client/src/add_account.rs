@@ -9,6 +9,7 @@
 pub mod lookup;
 pub mod pages;
 pub mod post;
+pub mod run;
 
 use std::cell::Cell;
 

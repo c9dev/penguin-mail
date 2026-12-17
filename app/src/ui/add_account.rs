@@ -32,9 +32,10 @@ use mailrs_client::add_account::lookup::{Check, Checks, State};
 use mailrs_client::add_account::post::{
     self, Advice, AdviceKind, Band, Browser, BrowserWords, Stamp, Step, Tile,
 };
+use mailrs_client::add_account::run::{CalendarEnded, Ended, ExchangeEnded};
 use mailrs_client::add_account::{
-    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Outcome, Proposal,
-    Protocol, Removal, Role, Running, Typed,
+    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Next, Proposal, Protocol,
+    Removal, Role, Running, Typed,
 };
 use mailrs_client::core::Core;
 use mailrs_client::gmail_password::{self, Action as GmailAction};
@@ -1957,6 +1958,21 @@ fn exchange_step() -> ExchangeStep {
 
 // ---- The dialog ---------------------------------------------------------------
 
+/// What a run asks the person: the dialog puts a certificate to the person
+/// on its window, and shows the servers a run moves on to.
+struct Asks(Rc<Dialog>);
+
+impl add_account::run::Asker for Asks {
+    async fn accept(&self, issue: std::sync::Arc<mailrs_tls::CertIssue>) -> bool {
+        super::certificate::ask(&self.0.window, &issue).await
+    }
+
+    fn trying(&self, next: &Proposal) {
+        self.0.show_hosts(next);
+        self.0.proposal.replace(Some(next.clone()));
+    }
+}
+
 /// What the band shows for one page.
 #[derive(Clone)]
 struct BandState {
@@ -3241,78 +3257,45 @@ impl Dialog {
     async fn try_candidates(
         self: &Rc<Self>,
         address: Address,
-        mut proposal: Proposal,
+        proposal: Proposal,
         (password, smtp_password): (String, String),
         name: Option<String>,
         ticket: add_account::Ticket,
     ) {
-        // The certificates the person accepted during this run. They are
-        // kept with the account once it exists.
-        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
-        loop {
-            let attempt = add_account::attempt(&address, &proposal, &password, &smtp_password);
-            let signed = match attempt.protocol {
-                Protocol::Imap => self.core.sign_in_imap(attempt).await,
-                Protocol::Pop3 => self.core.sign_in_pop3(attempt).await,
-            };
-            let err = match signed {
-                // The account is kept whether or not the dialog is
-                // still open, so the window hears about it either way.
-                Ok(account) => {
-                    if !accepted.is_empty()
-                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
-                    {
-                        tracing::warn!(error = %err, "could not keep the accepted certificates");
-                    }
-                    if self.again.is_some() {
-                        return self.finish(Done::SignedInAgain(account));
-                    }
-                    (self.done)(Done::Added {
-                        account: account.clone(),
-                        name,
-                    });
-                    if self.asking.wants(ticket) {
-                        let stamp = post::stamp_for(&proposal.provider_name);
-                        self.show_added(&account, Some(stamp), None);
-                    }
-                    return;
+        let provider = proposal.provider_name.clone();
+        let ended = add_account::run::servers(
+            &*self.core,
+            &Asks(Rc::clone(self)),
+            &address,
+            proposal,
+            (&password, &smtp_password),
+            || self.asking.wants(ticket),
+        )
+        .await;
+        match ended {
+            // The account is kept whether or not the dialog is still
+            // open, so the window hears about it either way.
+            Ended::Signed(account) => {
+                if self.again.is_some() {
+                    return self.finish(Done::SignedInAgain(account));
                 }
-                Err(err) => err,
-            };
-            if !self.asking.wants(ticket) {
-                let kind = add_account::failure_kind(&err);
-                tracing::info!(kind, "a sign-in failed after its dialog moved on");
-                return;
-            }
-            // A certificate the system refused: the person may accept it,
-            // and the sign-in runs again with it. Cancel goes on as any
-            // other TLS failure does.
-            if let Some(issue) = add_account::refused_certificate(&err)
-                && super::certificate::ask(&self.window, &issue).await
-            {
-                mailrs_tls::add_pin(issue.pin());
-                accepted.push(issue.pin());
-                continue;
-            }
-            match add_account::after_failure(&err, &proposal, &address) {
-                Outcome::TryNext(next) if !next.confirm => {
-                    self.show_hosts(&next);
-                    self.proposal.replace(Some((*next).clone()));
-                    proposal = *next;
-                }
-                Outcome::TryNext(next) => {
-                    // Say why the first servers failed above the
-                    // guessed ones that now wait for a yes.
-                    let failure = add_account::failure(&err, &proposal);
-                    self.show_password(*next);
-                    self.show_failure(&failure);
-                    return;
-                }
-                Outcome::Failed(failure) => {
-                    self.show_failure(&failure);
-                    return;
+                (self.done)(Done::Added {
+                    account: account.clone(),
+                    name,
+                });
+                if self.asking.wants(ticket) {
+                    let stamp = post::stamp_for(&provider);
+                    self.show_added(&account, Some(stamp), None);
                 }
             }
+            Ended::Left => tracing::info!("a sign-in failed after its dialog moved on"),
+            // Say why the first servers failed above the guessed ones
+            // that now wait for a yes.
+            Ended::Confirm { failure, next } => {
+                self.show_password(*next);
+                self.show_failure(&failure);
+            }
+            Ended::Failed(failure) => self.show_failure(&failure),
         }
     }
 
@@ -3354,11 +3337,19 @@ impl Dialog {
     ) {
         let token = self.token.get();
         let dav_password = self.password.dav_password.text();
-        let attempt = add_account::jmap_attempt(&address, &proposal, &secret, &dav_password, token);
-        match self.core.sign_in_jmap(attempt).await {
+        let ended = add_account::run::jmap(
+            &*self.core,
+            &address,
+            &proposal,
+            (&secret, &dav_password),
+            token,
+            || self.asking.wants(ticket),
+        )
+        .await;
+        match ended {
             // The account is kept whether or not the dialog is still
             // open, so the window hears about it either way.
-            Ok(account) => {
+            Ended::Signed(account) => {
                 if self.again.is_some() {
                     return self.finish(Done::SignedInAgain(account));
                 }
@@ -3371,11 +3362,8 @@ impl Dialog {
                     self.show_added(&account, Some(stamp), None);
                 }
             }
-            Err(err) if !self.asking.wants(ticket) => {
-                let kind = add_account::failure_kind(&err);
-                tracing::info!(kind, "a JMAP sign-in failed after its dialog moved on");
-            }
-            Err(err) => self.show_failure(&add_account::jmap_failure(&err, &proposal, token)),
+            Ended::Left => tracing::info!("a JMAP sign-in failed after its dialog moved on"),
+            Ended::Failed(failure) | Ended::Confirm { failure, .. } => self.show_failure(&failure),
         }
     }
 
@@ -3857,31 +3845,25 @@ impl Dialog {
         self.calendar.add.set_label(&gettext("Signing In…"));
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let signed_in = match this.again.as_ref().map(|account| account.id) {
-                Some(id) => {
-                    this.core
-                        .sign_in_calendar_again(id, server, user, password)
-                        .await
-                }
-                None => this.core.sign_in_calendar(server, user, password).await,
-            };
+            let ended = add_account::run::calendar(
+                &*this.core,
+                this.again.as_ref(),
+                (&server, &user, &password),
+                || this.asking.wants(ticket),
+            )
+            .await;
             this.running.end();
             this.calendar.add.set_label(&label);
             this.update_buttons();
-            let done = match signed_in {
-                Ok(account) if add_account::signed_in_again(this.again.as_ref(), &account) => {
-                    Done::SignedInAgain(account)
-                }
-                Ok(_) => Done::CalendarAdded,
-                Err(err) => {
-                    if this.asking.wants(ticket) {
-                        this.calendar
-                            .problem
-                            .set_text(&add_account::calendar_problem(&err, this.again.as_ref()));
-                        this.calendar.problem.set_visible(true);
-                    }
+            let done = match ended {
+                CalendarEnded::Again(account) => Done::SignedInAgain(account),
+                CalendarEnded::Added(_) => Done::CalendarAdded,
+                CalendarEnded::Problem(problem) => {
+                    this.calendar.problem.set_text(&problem);
+                    this.calendar.problem.set_visible(true);
                     return;
                 }
+                CalendarEnded::Left => return,
             };
             // The account is kept whether or not the dialog is still open
             // on this page, so the window hears about it either way: no
@@ -3984,58 +3966,33 @@ impl Dialog {
         password: String,
         ticket: add_account::Ticket,
     ) {
-        // The certificates the person accepted during this run. They are
-        // kept with the account once it exists.
-        let mut accepted: Vec<mailrs_tls::Pin> = Vec::new();
-        loop {
-            let signed = self
-                .core
-                .sign_in_exchange(
-                    email.clone(),
-                    server.clone(),
-                    user.clone(),
-                    password.clone(),
-                )
-                .await;
-            let err = match signed {
-                Ok(account) => {
-                    if !accepted.is_empty()
-                        && let Err(err) = self.core.keep_certificates(account.id, accepted).await
-                    {
-                        tracing::warn!(error = %err, "could not keep the accepted certificates");
-                    }
-                    if self.again.is_some() {
-                        return self.finish(Done::SignedInAgain(account));
-                    }
-                    (self.done)(Done::Added {
-                        account: account.clone(),
-                        name: None,
-                    });
-                    if self.asking.wants(ticket) {
-                        self.show_added(&account, Some(post::stamp_for("Exchange")), None);
-                    }
-                    return;
+        let ended = add_account::run::exchange(
+            &*self.core,
+            &Asks(Rc::clone(self)),
+            (&email, &server, &user, &password),
+            || self.asking.wants(ticket),
+        )
+        .await;
+        match ended {
+            ExchangeEnded::Signed(account) => {
+                if self.again.is_some() {
+                    return self.finish(Done::SignedInAgain(account));
                 }
-                Err(err) => err,
-            };
-            if !self.asking.wants(ticket) {
-                tracing::info!("an Exchange sign-in failed after its dialog moved on");
-                return;
+                (self.done)(Done::Added {
+                    account: account.clone(),
+                    name: None,
+                });
+                if self.asking.wants(ticket) {
+                    self.show_added(&account, Some(post::stamp_for("Exchange")), None);
+                }
             }
-            // A certificate the system refused: the person may accept it,
-            // and the sign-in runs again with it.
-            if let Some(issue) = add_account::refused_ews_certificate(&err)
-                && super::certificate::ask(&self.window, &issue).await
-            {
-                mailrs_tls::add_pin(issue.pin());
-                accepted.push(issue.pin());
-                continue;
+            ExchangeEnded::Left => {
+                tracing::info!("an Exchange sign-in failed after its dialog moved on")
             }
-            self.exchange
-                .problem
-                .set_text(&add_account::ews_problem(&err));
-            self.exchange.problem.set_visible(true);
-            return;
+            ExchangeEnded::Problem(problem) => {
+                self.exchange.problem.set_text(&problem);
+                self.exchange.problem.set_visible(true);
+            }
         }
     }
 
