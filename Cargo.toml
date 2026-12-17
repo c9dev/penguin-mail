@@ -154,3 +154,13 @@ wiremock = "0.6.5"
 [patch.crates-io]
 ksni = { path = "vendor/ksni" }
 zbus = { path = "vendor/zbus" }
+
+# Debug builds keep line tables: a backtrace still names file and line,
+# and a debugger still stops at a line and steps through them, but it
+# cannot show variables or their types. Full debug info made target/
+# 16 GiB after a cold build rather than 12, and each manifest change,
+# which cargo answers with a new copy of every workspace crate, added
+# 12 GiB rather than 8. For a session in a debugger, build with
+# CARGO_PROFILE_DEV_DEBUG=true.
+[profile.dev]
+debug = "line-tables-only"
