@@ -99,6 +99,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 - Icons keep one consistent Adwaita style on desktops with another icon theme, such as Ubuntu's Yaru.
 - Saving a draft again no longer leaves the older versions in the conversation or in search results. Each version goes as soon as the next one is saved.
 - Quitting while a message waits out Undo Send now sends it instead of losing it.
+- Denying Penguin Mail a keychain item on a Mac asks you to sign in again instead of retrying every few minutes.
 ### New
 
 - The event editor shows Google Meet below the guests on calendars that can create a Meet link.

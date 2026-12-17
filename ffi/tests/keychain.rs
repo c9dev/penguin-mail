@@ -7,44 +7,70 @@ mod common;
 use std::sync::Arc;
 
 use common::{BOTH, Running, demo_lock};
-use mailrs_ffi::{AccountStateKind, EngineEvent, StatusKindData};
+use mailrs_ffi::{AccountStateKind, EngineEvent, FixKind, StatusKindData};
 
 #[test]
-fn a_keychain_that_never_answers_says_so_and_retries() {
+fn a_keychain_that_never_answers_or_says_no_is_said_so() {
     let _demo = demo_lock();
     for mode in BOTH {
-        let mut running = Running::open(mode);
-        let mail = Arc::clone(&running.mail);
-        let accounts = running.wait(30, mail.accounts()).expect("the accounts");
-        let stuck = accounts.first().expect("a demo account").id;
-        // The demo reads the variable when an account starts, so an
-        // account restarted by a settings change would read it too. This
-        // core already started everything; the next core reads it.
-        running.mail.close();
+        let mut first = Running::open(mode);
+        let mail = Arc::clone(&first.mail);
+        let accounts = first.wait(30, mail.accounts()).expect("the accounts");
+        let (stuck, refused) = (accounts[0].id, accounts[1].id);
+        first.mail.close();
+        // The demo reads these when an account starts, so the next core
+        // reads them.
         // SAFETY: the demo lock keeps every other test of this binary
         // off the environment.
-        unsafe { std::env::set_var("MAILRS_DEMO_STUCK_KEYRING", stuck.to_string()) };
+        unsafe {
+            std::env::set_var("MAILRS_DEMO_STUCK_KEYRING", stuck.to_string());
+            std::env::set_var("MAILRS_DEMO_REFUSED_KEYRING", refused.to_string());
+        }
         let mut running = Running::open(mode);
         let events = running.events.clone();
         running.wait(30, async move {
+            let (mut waiting, mut asked) = (false, false);
             while let Ok(event) = events.recv().await {
-                if matches!(
-                    event,
+                match event {
                     EngineEvent::AccountState {
                         account,
                         state: AccountStateKind::WaitingForKeyring,
-                    } if account == stuck
-                ) {
+                    } if account == stuck => waiting = true,
+                    EngineEvent::AccountState {
+                        account,
+                        state: AccountStateKind::NeedsReauth,
+                    } if account == refused => asked = true,
+                    _ => {}
+                }
+                if waiting && asked {
                     return;
                 }
             }
         });
         let mail = Arc::clone(&running.mail);
         let accounts = running.wait(30, mail.accounts()).expect("the accounts");
-        let row = accounts.iter().find(|row| row.id == stuck).unwrap();
-        let status = row.status.as_ref().expect("a line for a stuck keychain");
-        assert_eq!(status.kind, StatusKindData::Keyring);
-        assert_eq!(status.line, "The keyring is not responding; retrying");
-        unsafe { std::env::remove_var("MAILRS_DEMO_STUCK_KEYRING") };
+        let line = |id| {
+            let row = accounts.iter().find(|row| row.id == id).unwrap();
+            row.status.clone().expect("a line for an account in trouble")
+        };
+        assert_eq!(line(stuck).kind, StatusKindData::Keyring);
+        assert_eq!(line(stuck).line, "The keyring is not responding; retrying");
+        assert_eq!(line(refused).kind, StatusKindData::Warning);
+        assert_eq!(line(refused).line, "Sign in again to keep syncing");
+        let mail = Arc::clone(&running.mail);
+        let banners = running.wait(30, mail.banners()).expect("the banners");
+        let banner = banners
+            .iter()
+            .find(|banner| banner.account == refused)
+            .expect("a banner for the refused account");
+        assert_eq!(banner.fix, FixKind::SignInAgain);
+        assert!(
+            !banners.iter().any(|banner| banner.account == stuck),
+            "an account waiting on the keyring is not asked to sign in"
+        );
+        unsafe {
+            std::env::remove_var("MAILRS_DEMO_STUCK_KEYRING");
+            std::env::remove_var("MAILRS_DEMO_REFUSED_KEYRING");
+        }
     }
 }

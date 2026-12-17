@@ -17,6 +17,11 @@ use mailrs_store::services::ServiceKind;
 pub enum PasswordError {
     #[error("{}", refused(.0))]
     Keyring(String),
+    /// The keychain would not give the password up: the person clicked
+    /// Deny, or the other app's owner declined. Reading it again would
+    /// ask the same question, so only a new sign-in helps.
+    #[error("{}", gettext("The keychain would not give Penguin Mail this account’s password."))]
+    Refused,
 }
 
 fn refused(reason: &str) -> String {
@@ -259,6 +264,9 @@ impl PasswordStore for KeyringPasswords {
 
 #[cfg(all(not(windows), not(feature = "packaging-flatpak")))]
 fn keyring_error(err: keyring::Error) -> PasswordError {
+    if mailrs_gmail::keychain::refused(&err) {
+        return PasswordError::Refused;
+    }
     PasswordError::Keyring(err.to_string())
 }
 
@@ -275,6 +283,10 @@ pub struct MemoryPasswords {
     /// Tests: every save fails, as a keyring that refuses to unlock.
     #[cfg(test)]
     refuse_saves: std::sync::atomic::AtomicBool,
+    /// Tests: every load is refused, as a Deny click on the keychain's
+    /// prompt answers.
+    #[cfg(test)]
+    refuse_loads: std::sync::atomic::AtomicBool,
 }
 
 impl MemoryPasswords {
@@ -285,6 +297,13 @@ impl MemoryPasswords {
             .store(true, std::sync::atomic::Ordering::Relaxed);
     }
 
+    /// Tests: from now on every load is refused.
+    #[cfg(test)]
+    pub(crate) fn refuse_loads(&self) {
+        self.refuse_loads
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
     /// Tests: from now on every save fails.
     #[cfg(test)]
     pub(crate) fn refuse_saves(&self) {
@@ -292,6 +311,10 @@ impl MemoryPasswords {
             .store(true, std::sync::atomic::Ordering::Relaxed);
     }
     fn load_as(&self, user: String) -> Result<Option<String>, PasswordError> {
+        #[cfg(test)]
+        if self.refuse_loads.load(std::sync::atomic::Ordering::Relaxed) {
+            return Err(PasswordError::Refused);
+        }
         let passwords = self
             .passwords
             .lock()
