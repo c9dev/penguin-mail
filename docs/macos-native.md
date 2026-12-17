@@ -101,6 +101,27 @@ Again, Review Certificate, Switch to JMAP, Add Shared Mailbox (Microsoft
 again", never a hang, and a start with no network shows the stored mail and
 tries again when the network returns.
 
+Settings opens with Command-comma or the sidebar's gear, as a window of panes
+with a search field: Accounts, Reading, Writing, Notifications, Calendar,
+Appearance, Keyboard, Rules and Sync. Rust builds every row of the general
+panes, with its words, its line and whether it is turned off; the window
+draws them and hands the row's key back to change it, through the same
+`client::settings::change` the GTK app uses. Sync choices apply at once. The
+Accounts pane holds the defaults, the order of the accounts, and for each
+one its signature, the addresses it sends from, its servers, contacts,
+calendar and the space its server reports. An account's menu, in the sidebar
+and in that pane, also has Rename, Color and Remove Account. Rules is a pane
+and Automatic Reply is a sheet from the account's menu; when a switch to JMAP
+turned rules off, its line has a Show Rules button. Keyboard shortcuts are
+recorded with a sheet that reads the key press and sends it to Rust, which
+decides what it means, swaps and refusals included. The assistant's settings
+come with the assistant, spelling with the composer, and signing and
+encryption with encryption.
+
+Left to the GTK app for now: typing a calendar, contacts or rules server by
+hand, dragging accounts into order (they move up or down), Create Rule from a
+message, and the start-at-login switch, which the Mac app hides.
+
 ## Signing in
 
 The browser opens for the Google project, Microsoft and JMAP sign-ins, and
@@ -116,7 +137,7 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: Settings, the rest of
+in `docs/superpowers/plans`: the rest of
 the main window, the composer, calendar, contacts, encryption, the assistant,
 and files with the remaining app shell.
 
