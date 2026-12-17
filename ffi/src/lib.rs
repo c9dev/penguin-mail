@@ -36,10 +36,13 @@ pub use events::{AccountStateKind, EngineEvent, EngineListener};
 #[cfg(feature = "fake")]
 pub use listing::Hold;
 pub use listing::{ListHandle, ListSink, ThreadKey, ThreadRow};
+#[cfg(feature = "fake")]
+pub use setup::SetupHold;
 pub use setup::{
-    AdviceData, AgreeData, ByHandData, ByHandKind, CertificateReview, CertificateRow, FailureCard,
-    LinkData, LookedUp, PasswordPageData, PickPage, ServerRow, SetupHandle, SetupSink, SignInForm,
-    SignedIn, StampData, TileData, TileKind,
+    AddedElsewhere, AdviceData, AgreeData, ByHandData, ByHandKind, CertificateReview,
+    CertificateRow, FailureCard, LinkData, LookedUp, PasswordPageData, PickPage, ProtocolKind,
+    RemovalKind, SecurityKind, ServerChange, ServerFields, ServerForm, ServerRow, SetupHandle,
+    SetupSink, SignInForm, SignedIn, StampData, TileData, TileKind,
 };
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;

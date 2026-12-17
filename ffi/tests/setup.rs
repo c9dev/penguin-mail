@@ -7,7 +7,8 @@ use std::sync::{Arc, Mutex};
 
 use common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
-    CertificateReview, LookedUp, SetupHandle, SetupSink, SignInForm, SignedIn, TileKind,
+    AddedElsewhere, CertificateReview, LookedUp, ProtocolKind, SecurityKind, ServerChange,
+    ServerFields, SetupHandle, SetupHold, SetupSink, SignInForm, SignedIn, TileKind,
 };
 
 /// Remembers the certificate questions a sheet asked.
@@ -107,21 +108,237 @@ fn the_demo_refuses_a_real_sign_in_with_a_failure_card() {
     }
 }
 
+fn fields(host: &str, port: u16) -> ServerFields {
+    ServerFields {
+        host: host.into(),
+        port,
+        security: SecurityKind::Tls,
+        user: String::new(),
+    }
+}
+
 #[test]
-fn closing_the_setup_leaves_the_owner_answering() {
+fn server_settings_start_from_a_guess_for_the_address() {
     let _demo = demo_lock();
     for mode in BOTH {
         let mut running = Running::open(mode);
         let setup = open(&running);
+        assert_eq!(running.wait(30, setup.server_settings()).unwrap(), None);
+        // A typing slip stops at its suggestion, but the address it was
+        // typed for is what Server Settings guesses for.
+        let _ = running.wait(60, setup.look("dana@nowhere-at-all.example".into()));
+        let form = running
+            .wait(30, setup.server_settings())
+            .unwrap()
+            .expect("an address was typed");
+        assert_eq!(form.protocol, ProtocolKind::Imap);
+        assert_eq!(form.incoming.host, "imap.nowhere-at-all.example");
+        assert_eq!(form.incoming.port, 993);
+        assert_eq!(form.outgoing.port, 465);
+    }
+}
+
+#[test]
+fn switching_to_pop3_moves_the_port() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let _ = running.wait(60, setup.look("dana@nowhere-at-all.example".into()));
+        let form = running.wait(30, setup.server_settings()).unwrap().unwrap();
+        let pop3 = running
+            .wait(
+                30,
+                setup.server_changed(
+                    form.clone(),
+                    ServerChange::Protocol {
+                        now: ProtocolKind::Pop3,
+                    },
+                ),
+            )
+            .unwrap();
+        assert_eq!(pop3.protocol, ProtocolKind::Pop3);
+        assert_eq!(pop3.incoming.port, 995);
+        // A port the person typed stays where it is.
+        let mut custom = form;
+        custom.incoming.port = 1234;
+        let pop3 = running
+            .wait(
+                30,
+                setup.server_changed(
+                    custom,
+                    ServerChange::Protocol {
+                        now: ProtocolKind::Pop3,
+                    },
+                ),
+            )
+            .unwrap();
+        assert_eq!(pop3.incoming.port, 1234);
+    }
+}
+
+#[test]
+fn switching_the_outgoing_security_moves_the_port() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let _ = running.wait(60, setup.look("dana@nowhere-at-all.example".into()));
+        let form = running.wait(30, setup.server_settings()).unwrap().unwrap();
+        let moved = running
+            .wait(
+                30,
+                setup.server_changed(
+                    form,
+                    ServerChange::Security {
+                        outgoing: true,
+                        now: SecurityKind::StartTls,
+                    },
+                ),
+            )
+            .unwrap();
+        assert_eq!(moved.outgoing.security, SecurityKind::StartTls);
+        assert_eq!(moved.outgoing.port, 587);
+    }
+}
+
+#[test]
+fn typed_servers_open_the_password_page_and_a_blank_one_says_what_is_missing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let _ = running.wait(60, setup.look("dana@nowhere-at-all.example".into()));
+        let mut form = running.wait(30, setup.server_settings()).unwrap().unwrap();
+        form.incoming = fields("mail.nowhere-at-all.example", 993);
+        let used = running.wait(30, setup.use_servers(form.clone())).unwrap();
+        let LookedUp::Password { page } = used else {
+            panic!("typed servers show the password page: {used:?}");
+        };
+        assert!(page.servers[0].line.contains("mail.nowhere-at-all.example"));
+        form.incoming.host = String::new();
+        let used = running.wait(30, setup.use_servers(form)).unwrap();
+        assert_eq!(
+            used,
+            LookedUp::Say {
+                line: "Type the incoming server's name.".into()
+            }
+        );
+    }
+}
+
+#[test]
+fn an_exchange_address_suggests_its_server() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        assert_eq!(
+            running
+                .wait(30, setup.exchange_server_for("dana@example.com".into()))
+                .unwrap(),
+            Some("https://mail.example.com/EWS/Exchange.asmx".into())
+        );
+        assert!(
+            !running
+                .wait(
+                    30,
+                    setup.exchange_ready("dana@example.com".into(), String::new(), "x".into())
+                )
+                .unwrap()
+        );
+    }
+}
+
+#[test]
+fn the_demo_refuses_exchange_and_calendar_sign_ins_in_words() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let exchange = running
+            .wait(
+                60,
+                setup.add_exchange(
+                    "dana@example.com".into(),
+                    "https://mail.example.com/EWS/Exchange.asmx".into(),
+                    String::new(),
+                    "secret".into(),
+                ),
+            )
+            .unwrap();
+        assert!(
+            matches!(&exchange, AddedElsewhere::Problem { line } if !line.is_empty()),
+            "{exchange:?}"
+        );
+        let calendar = running
+            .wait(
+                60,
+                setup.add_calendar(
+                    "https://cal.example.com/".into(),
+                    "dana".into(),
+                    "secret".into(),
+                ),
+            )
+            .unwrap();
+        assert!(
+            matches!(&calendar, AddedElsewhere::Problem { line } if !line.is_empty()),
+            "{calendar:?}"
+        );
+    }
+}
+
+/// Holds the lookup's answer until the test lets it go.
+struct HoldLookup {
+    reached: async_channel::Sender<()>,
+    release: async_channel::Receiver<()>,
+}
+
+impl SetupHold for HoldLookup {
+    fn looked_up(&self) -> Option<futures::future::BoxFuture<'static, ()>> {
+        let reached = self.reached.clone();
+        let release = self.release.clone();
+        Some(Box::pin(async move {
+            let _ = reached.send(()).await;
+            let _ = release.recv().await;
+        }))
+    }
+}
+
+#[test]
+fn closing_the_setup_drops_the_lookup_answer() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (reached, reaching) = async_channel::bounded(1);
+        let (let_go, release) = async_channel::bounded(1);
+        let setup = Arc::clone(&running.mail).open_setup_holding(
+            Arc::new(Asked::default()),
+            Arc::new(HoldLookup { reached, release }),
+        );
         let late = running.call({
             let setup = Arc::clone(&setup);
             async move { setup.look("dana@icloud.com".into()).await }
         });
-        drop(setup);
-        // The sheet is gone; the answer, if any, goes nowhere, and the
-        // owner still serves everyone else.
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        // The person dismissed the sheet while the lookup was out.
+        setup.close();
+        // The owner takes its calls in order: once it answers this one,
+        // the close before it has run.
         let mail = Arc::clone(&running.mail);
-        assert!(!running.wait(60, mail.accounts()).unwrap().is_empty());
-        let _ = running.wait(60, async move { late.recv().await });
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        running.wait(30, async { let_go.send(()).await }).unwrap();
+        let answer = running.wait(30, async { late.recv().await }).unwrap();
+        // The answer reaches nobody as a page: no password page opens on
+        // a sheet that is gone.
+        assert_eq!(
+            answer.unwrap(),
+            LookedUp::Say {
+                line: String::new()
+            }
+        );
+        // And the owner still serves the next caller.
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
     }
 }

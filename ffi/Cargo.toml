@@ -28,6 +28,8 @@ mailrs-store.workspace = true
 mailrs-sync.workspace = true
 # A certificate the system refused, which a sign-in puts to the person.
 mailrs-tls.workspace = true
+# Server Settings names the discovered servers by their own types.
+mailrs-discover.workspace = true
 uniffi.workspace = true
 # The own-thread executor, and the answer each call awaits.
 futures.workspace = true

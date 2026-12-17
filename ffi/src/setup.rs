@@ -19,17 +19,20 @@ use futures::future::LocalBoxFuture;
 use mailrs_client::add_account::pages::{self, Advice};
 use mailrs_client::add_account::post::{self, Stamp};
 use mailrs_client::add_account::run::{self, Asker, Ended};
+use mailrs_client::add_account::run::{CalendarEnded, ExchangeEnded};
 use mailrs_client::add_account::{
-    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Kept, Link, Next, Proposal,
+    self, Address, Asking, Continue, Failure, FailureKind, JmapProposal, Kept, Link, Next,
+    Proposal, Protocol, Removal, Role, Typed,
 };
 use mailrs_client::certificate;
+use mailrs_discover::Security;
 use mailrs_domain::Account;
 use mailrs_tls::CertIssue;
 
 use crate::PenguinMail;
 use crate::error::FfiError;
 use crate::events::EngineEvent;
-use crate::owner::Owned;
+use crate::owner::{Owned, OwnerSettings};
 
 /// A provider's mark.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
@@ -338,6 +341,19 @@ pub trait SetupSink: Send + Sync {
     fn certificate(&self, ask: u64, review: CertificateReview);
 }
 
+/// Lets this crate's tests make a lookup's answer arrive late: what
+/// `looked_up` gives back is awaited after the core answered and before
+/// the sheet hears the answer.
+#[cfg(feature = "fake")]
+pub trait SetupHold: Send + Sync {
+    fn looked_up(&self) -> Option<futures::future::BoxFuture<'static, ()>>;
+}
+
+#[cfg(feature = "fake")]
+type Holding = Arc<dyn SetupHold>;
+#[cfg(not(feature = "fake"))]
+type Holding = std::convert::Infallible;
+
 static NEXT_SETUP: AtomicU64 = AtomicU64::new(0);
 
 /// An Add Account sheet Swift has open. Dropping it closes the sheet.
@@ -352,6 +368,7 @@ pub(crate) struct OpenSetup {
     sink: Arc<dyn SetupSink>,
     asking: Asking,
     microsoft: bool,
+    hold: Option<Holding>,
     again: RefCell<Option<Account>>,
     typed: RefCell<Option<Address>>,
     declined: RefCell<Option<Address>>,
@@ -362,11 +379,12 @@ pub(crate) struct OpenSetup {
 }
 
 impl OpenSetup {
-    fn new(owned: &Owned, sink: Arc<dyn SetupSink>) -> Rc<OpenSetup> {
+    fn new(microsoft: bool, sink: Arc<dyn SetupSink>, hold: Option<Holding>) -> Rc<OpenSetup> {
         Rc::new(OpenSetup {
             sink,
             asking: Asking::default(),
-            microsoft: add_account::browser::shows_microsoft(&owned.core),
+            microsoft,
+            hold,
             again: RefCell::default(),
             typed: RefCell::default(),
             declined: RefCell::default(),
@@ -556,9 +574,31 @@ impl PenguinMail {
     /// Opens an Add Account sheet. `sink` hears the questions a sign-in
     /// asks. Dropping the handle closes the sheet.
     pub fn open_setup(self: Arc<Self>, sink: Arc<dyn SetupSink>) -> Arc<SetupHandle> {
+        self.open_setup_with(sink, None)
+    }
+}
+
+impl PenguinMail {
+    /// [`PenguinMail::open_setup`], with `hold` deciding when a lookup's
+    /// answer reaches the sheet, for this crate's tests.
+    #[cfg(feature = "fake")]
+    pub fn open_setup_holding(
+        self: Arc<Self>,
+        sink: Arc<dyn SetupSink>,
+        hold: Arc<dyn SetupHold>,
+    ) -> Arc<SetupHandle> {
+        self.open_setup_with(sink, Some(hold))
+    }
+
+    fn open_setup_with(
+        self: Arc<Self>,
+        sink: Arc<dyn SetupSink>,
+        hold: Option<Holding>,
+    ) -> Arc<SetupHandle> {
         let key = NEXT_SETUP.fetch_add(1, Ordering::Relaxed);
         self.post(move |owned| {
-            let setup = OpenSetup::new(owned, sink);
+            let microsoft = add_account::browser::shows_microsoft(&owned.core);
+            let setup = OpenSetup::new(microsoft, sink, hold);
             owned.setups.borrow_mut().insert(key, setup);
         });
         Arc::new(SetupHandle {
@@ -721,6 +761,10 @@ async fn look(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, typed: &str) -> LookedUp
     setup.typed.replace(Some(address.clone()));
     let (heard, _hearing) = async_channel::unbounded();
     let found = owned.core.discover(address.full(), heard).await;
+    #[cfg(feature = "fake")]
+    if let Some(held) = setup.hold.as_ref().and_then(|hold| hold.looked_up()) {
+        held.await;
+    }
     // The sheet closed or the address changed while this ran.
     if !setup.asking.wants(ticket) {
         return LookedUp::Say {
@@ -865,7 +909,7 @@ async fn sign_in(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: SignInForm) -> 
         Ended::Signed(account) => {
             owned.accounts_changed();
             owned.listener.changed(EngineEvent::AccountsChanged);
-            keep_name(owned, &account, &form, again);
+            kept(owned, &account, Some(&form.name), again);
             SignedIn::Added {
                 account: account.id,
                 again,
@@ -882,8 +926,595 @@ async fn sign_in(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: SignInForm) -> 
     }
 }
 
-/// The name typed for a new account becomes its send-as name.
-fn keep_name(_owned: &Rc<Owned>, _account: &Account, _form: &SignInForm, _again: bool) {
-    // Settings writes enter ffi with Task B8's settings seam; until the
-    // name is kept the account sends under its address.
+/// What follows an account that signed in: a new account keeps the name
+/// typed for it as its send-as name, and one signing in again says so.
+fn kept(owned: &Rc<Owned>, account: &Account, name: Option<&str>, again: bool) {
+    let settings = OwnerSettings(owned);
+    if again {
+        add_account::added::signed_in(&settings, account);
+        return;
+    }
+    let name = name.map(str::trim).filter(|name| !name.is_empty());
+    add_account::added::keep_name(&settings, account, name.map(str::to_string));
+}
+
+/// The account was added or signed in again, or the sign-in says why not.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum AddedElsewhere {
+    Added {
+        account: i64,
+        again: bool,
+    },
+    Problem {
+        line: String,
+    },
+    /// The form was not ready, or the sheet moved on.
+    Nothing,
+}
+
+/// What Protocol row picks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ProtocolKind {
+    Imap,
+    Pop3,
+    Jmap,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SecurityKind {
+    Tls,
+    StartTls,
+}
+
+impl From<Security> for SecurityKind {
+    fn from(security: Security) -> SecurityKind {
+        match security {
+            Security::Tls => SecurityKind::Tls,
+            Security::StartTls => SecurityKind::StartTls,
+        }
+    }
+}
+
+impl From<SecurityKind> for Security {
+    fn from(kind: SecurityKind) -> Security {
+        match kind {
+            SecurityKind::Tls => Security::Tls,
+            SecurityKind::StartTls => Security::StartTls,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum RemovalKind {
+    Leave,
+    AfterDownloading,
+    AfterDays,
+}
+
+/// One server's rows in Server Settings.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ServerFields {
+    /// The server's name, or a JMAP session URL.
+    pub host: String,
+    pub port: u16,
+    pub security: SecurityKind,
+    pub user: String,
+}
+
+impl ServerFields {
+    fn typed(&self) -> Typed {
+        Typed {
+            host: self.host.clone(),
+            port: self.port,
+            security: self.security.into(),
+            user: self.user.clone(),
+        }
+    }
+
+    fn of(server: &mailrs_discover::Server, user: Option<&str>) -> ServerFields {
+        ServerFields {
+            host: server.host.clone(),
+            port: server.port,
+            security: server.security.into(),
+            user: user.unwrap_or_default().to_string(),
+        }
+    }
+}
+
+/// Server Settings as Swift shows and sends it back.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ServerForm {
+    pub protocol: ProtocolKind,
+    pub incoming: ServerFields,
+    pub outgoing: ServerFields,
+    /// A password the outgoing server asks for apart from the incoming one.
+    pub smtp_secret: String,
+    pub removal: RemovalKind,
+    pub days: u32,
+}
+
+/// What the person changed in Server Settings that moves other rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum ServerChange {
+    Protocol { now: ProtocolKind },
+    Security { outgoing: bool, now: SecurityKind },
+}
+
+fn removal_row(removal: Removal) -> RemovalKind {
+    match removal {
+        Removal::Leave => RemovalKind::Leave,
+        Removal::AfterDownloading => RemovalKind::AfterDownloading,
+        Removal::AfterDays => RemovalKind::AfterDays,
+    }
+}
+
+fn removal_from(kind: RemovalKind) -> Removal {
+    match kind {
+        RemovalKind::Leave => Removal::Leave,
+        RemovalKind::AfterDownloading => Removal::AfterDownloading,
+        RemovalKind::AfterDays => Removal::AfterDays,
+    }
+}
+
+fn protocol_of(kind: ProtocolKind) -> Protocol {
+    match kind {
+        ProtocolKind::Pop3 => Protocol::Pop3,
+        ProtocolKind::Imap | ProtocolKind::Jmap => Protocol::Imap,
+    }
+}
+
+impl OpenSetup {
+    /// Server Settings for what the sheet holds: the JMAP session, the
+    /// servers on the password page, or a guess for the address typed.
+    fn server_form(&self, smtp_secret: &str) -> Option<ServerForm> {
+        let address = self.typed.borrow().clone()?;
+        if let Some(jmap) = self.jmap.borrow().as_ref() {
+            let blank = mailrs_discover::Server {
+                host: jmap.session_url.clone(),
+                port: 443,
+                security: Security::Tls,
+                user_name: mailrs_discover::UserName::Address,
+            };
+            let guess = add_account::guess(&address);
+            return Some(ServerForm {
+                protocol: ProtocolKind::Jmap,
+                incoming: ServerFields::of(&blank, jmap.user.as_deref()),
+                outgoing: ServerFields::of(&guess.smtp, None),
+                smtp_secret: String::new(),
+                removal: RemovalKind::Leave,
+                days: add_account::DEFAULT_DAYS,
+            });
+        }
+        let proposal = self
+            .proposal
+            .borrow()
+            .clone()
+            .unwrap_or_else(|| add_account::guess(&address));
+        let smtp_user = proposal
+            .smtp_user
+            .as_deref()
+            .filter(|user| Some(*user) != proposal.incoming_user.as_deref());
+        let (removal, days) = add_account::removal_of(proposal.pop3_remove.unwrap_or_default());
+        Some(ServerForm {
+            protocol: match proposal.protocol {
+                Protocol::Imap => ProtocolKind::Imap,
+                Protocol::Pop3 => ProtocolKind::Pop3,
+            },
+            incoming: ServerFields::of(&proposal.incoming, proposal.incoming_user.as_deref()),
+            outgoing: ServerFields::of(&proposal.smtp, smtp_user),
+            smtp_secret: match proposal.own_smtp_password {
+                true => smtp_secret.to_string(),
+                false => String::new(),
+            },
+            removal: removal_row(removal),
+            days,
+        })
+    }
+
+    /// `form` after `change`, as the GTK rows move: ports follow the
+    /// protocol and the security unless the person typed one, and the
+    /// incoming server follows the protocol to the one discovery found.
+    fn server_changed(&self, mut form: ServerForm, change: ServerChange) -> ServerForm {
+        match change {
+            ServerChange::Security { outgoing, now } => {
+                let (fields, role) = match outgoing {
+                    true => (&mut form.outgoing, Role::Outgoing),
+                    false => (&mut form.incoming, Role::Incoming),
+                };
+                let protocol = match outgoing {
+                    true => Protocol::Imap,
+                    false => protocol_of(form.protocol),
+                };
+                fields.port =
+                    add_account::port_after_switch(role, protocol, fields.port, now.into());
+                fields.security = now;
+            }
+            ServerChange::Protocol {
+                now: ProtocolKind::Jmap,
+            } => {
+                // An IMAP host means nothing to JMAP: the session found,
+                // or else the address's domain, whose well-known URL
+                // comes first.
+                form.incoming.host =
+                    match (self.jmap.borrow().as_ref(), self.typed.borrow().as_ref()) {
+                        (Some(jmap), _) => jmap.session_url.clone(),
+                        (None, Some(address)) => address.domain.clone(),
+                        (None, None) => String::new(),
+                    };
+                form.protocol = ProtocolKind::Jmap;
+            }
+            ServerChange::Protocol { now } => {
+                let was_jmap = form.protocol == ProtocolKind::Jmap;
+                let protocol = protocol_of(now);
+                // A session URL means nothing to IMAP or POP3: the
+                // servers found beside it take its place, or the row
+                // starts empty.
+                if was_jmap || form.incoming.host.contains("://") {
+                    let imap = self
+                        .proposal
+                        .borrow()
+                        .as_ref()
+                        .map(|proposal| proposal.incoming.clone())
+                        .or_else(|| {
+                            self.jmap
+                                .borrow()
+                                .as_ref()
+                                .and_then(|jmap| jmap.imap.as_ref().map(|i| i.incoming.clone()))
+                        });
+                    form.incoming = match imap {
+                        Some(imap) => ServerFields::of(&imap, Some(&form.incoming.user)),
+                        None => ServerFields {
+                            host: String::new(),
+                            ..form.incoming.clone()
+                        },
+                    };
+                } else {
+                    form.incoming.port = add_account::port_after_protocol(
+                        form.incoming.port,
+                        form.incoming.security.into(),
+                        protocol,
+                    );
+                }
+                let found = self.proposal.borrow().as_ref().and_then(|proposal| {
+                    add_account::server_after_protocol(proposal, &form.incoming.host, protocol)
+                });
+                if let Some(server) = found {
+                    form.incoming = ServerFields::of(&server, Some(&form.incoming.user));
+                }
+                form.protocol = now;
+            }
+        }
+        form
+    }
+}
+
+#[uniffi::export]
+impl SetupHandle {
+    /// Closes the sheet: no answer is wanted, and every certificate
+    /// question left open is a Cancel. Dropping the handle does the same.
+    pub fn close(&self) {
+        let key = self.key;
+        if let Some(mail) = self.mail.upgrade() {
+            mail.post(move |owned| {
+                if let Some(setup) = owned.setups.borrow_mut().remove(&key) {
+                    setup.close();
+                }
+            });
+        }
+    }
+
+    /// Server Settings, from the servers the sheet holds or a guess for
+    /// the address typed. None before an address was typed.
+    pub async fn server_settings(&self) -> Result<Option<ServerForm>, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(
+                move |owned| -> LocalBoxFuture<'static, Option<ServerForm>> {
+                    Box::pin(async move {
+                        let setup = owned.setups.borrow().get(&key).cloned()?;
+                        setup.server_form("")
+                    })
+                },
+            )
+            .await
+    }
+
+    /// `form` with the rows `change` moves.
+    pub async fn server_changed(
+        &self,
+        form: ServerForm,
+        change: ServerChange,
+    ) -> Result<ServerForm, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, ServerForm> {
+                Box::pin(async move {
+                    match owned.setups.borrow().get(&key).cloned() {
+                        Some(setup) => setup.server_changed(form, change),
+                        None => form,
+                    }
+                })
+            })
+            .await
+    }
+
+    /// Uses the servers typed in Server Settings: the password page for
+    /// them, or the line saying what to fix.
+    pub async fn use_servers(&self, form: ServerForm) -> Result<LookedUp, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, LookedUp> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return LookedUp::Say {
+                            line: String::new(),
+                        };
+                    };
+                    use_servers(&owned, &setup, form).await
+                })
+            })
+            .await
+    }
+
+    /// Where an Exchange server for `email` usually is.
+    pub async fn exchange_server_for(&self, email: String) -> Result<Option<String>, FfiError> {
+        self.mail()?
+            .run(move |_| -> LocalBoxFuture<'static, Option<String>> {
+                Box::pin(async move { add_account::ews_server_for(&email) })
+            })
+            .await
+    }
+
+    /// Whether the Exchange page has what a sign-in needs.
+    pub async fn exchange_ready(
+        &self,
+        email: String,
+        server: String,
+        password: String,
+    ) -> Result<bool, FfiError> {
+        self.mail()?
+            .run(move |_| -> LocalBoxFuture<'static, bool> {
+                Box::pin(async move { add_account::ews_ready(&email, &server, &password) })
+            })
+            .await
+    }
+
+    /// Whether the calendar page has what a sign-in needs.
+    pub async fn calendar_ready(
+        &self,
+        server: String,
+        user: String,
+        password: String,
+    ) -> Result<bool, FfiError> {
+        self.mail()?
+            .run(move |_| -> LocalBoxFuture<'static, bool> {
+                Box::pin(async move { add_account::calendar_ready(&server, &user, &password) })
+            })
+            .await
+    }
+
+    /// Signs in to an Exchange server.
+    pub async fn add_exchange(
+        &self,
+        email: String,
+        server: String,
+        user: String,
+        password: String,
+    ) -> Result<AddedElsewhere, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, AddedElsewhere> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return AddedElsewhere::Nothing;
+                    };
+                    if !add_account::ews_ready(&email, &server, &password) {
+                        return AddedElsewhere::Nothing;
+                    }
+                    let ticket = setup.asking.ask();
+                    let ended = add_account::run::exchange(
+                        &*owned.core,
+                        &Asks(Rc::clone(&setup)),
+                        (email.trim(), &server, user.trim(), &password),
+                        || setup.asking.wants(ticket),
+                    )
+                    .await;
+                    match ended {
+                        ExchangeEnded::Signed(account) => {
+                            let again = setup.again.borrow().is_some();
+                            added(&owned, &account, None, again)
+                        }
+                        ExchangeEnded::Problem(line) => AddedElsewhere::Problem { line },
+                        ExchangeEnded::Left => AddedElsewhere::Nothing,
+                    }
+                })
+            })
+            .await
+    }
+
+    /// Adds a calendar with no mail behind it, or signs `again` in to its
+    /// calendar.
+    pub async fn add_calendar(
+        &self,
+        server: String,
+        user: String,
+        password: String,
+    ) -> Result<AddedElsewhere, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, AddedElsewhere> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return AddedElsewhere::Nothing;
+                    };
+                    if !add_account::calendar_ready(&server, &user, &password) {
+                        return AddedElsewhere::Nothing;
+                    }
+                    let ticket = setup.asking.ask();
+                    let again = setup.again.borrow().clone();
+                    let ended = add_account::run::calendar(
+                        &*owned.core,
+                        again.as_ref(),
+                        (server.trim(), user.trim(), &password),
+                        || setup.asking.wants(ticket),
+                    )
+                    .await;
+                    match ended {
+                        CalendarEnded::Again(account) => added(&owned, &account, None, true),
+                        CalendarEnded::Added(account) => added(&owned, &account, None, false),
+                        CalendarEnded::Problem(line) => AddedElsewhere::Problem { line },
+                        CalendarEnded::Left => AddedElsewhere::Nothing,
+                    }
+                })
+            })
+            .await
+    }
+}
+
+/// An account was kept: the window and every open list hear of it.
+fn added(owned: &Rc<Owned>, account: &Account, name: Option<&str>, again: bool) -> AddedElsewhere {
+    owned.accounts_changed();
+    owned.listener.changed(EngineEvent::AccountsChanged);
+    kept(owned, account, name, again);
+    AddedElsewhere::Added {
+        account: account.id,
+        again,
+    }
+}
+
+async fn use_servers(owned: &Rc<Owned>, setup: &Rc<OpenSetup>, form: ServerForm) -> LookedUp {
+    let Some(address) = setup.typed.borrow().clone() else {
+        return LookedUp::Say {
+            line: String::new(),
+        };
+    };
+    if form.protocol == ProtocolKind::Jmap {
+        let before = setup.jmap.borrow().clone();
+        let typed = add_account::typed_jmap(
+            &form.incoming.host,
+            &form.incoming.user,
+            &address,
+            before.as_ref(),
+        );
+        let proposal = match typed {
+            Ok(proposal) => proposal,
+            Err(line) => return LookedUp::Say { line },
+        };
+        // A bare host's session can live on another host: follow its
+        // well-known URL first, without credentials.
+        let proposal = if form.incoming.host.contains("://") {
+            proposal
+        } else {
+            let ticket = setup.asking.ask();
+            let target = owned.core.locate_jmap(proposal.session_url.clone()).await;
+            if !setup.asking.wants(ticket) {
+                return LookedUp::Say {
+                    line: String::new(),
+                };
+            }
+            setup.asking.forget();
+            add_account::located_jmap(proposal, target, &address)
+        };
+        return LookedUp::Password {
+            page: setup.show_jmap(proposal, false),
+        };
+    }
+    let before = setup
+        .proposal
+        .borrow()
+        .clone()
+        .or_else(|| {
+            setup
+                .jmap
+                .borrow()
+                .as_ref()
+                .and_then(|jmap| jmap.imap.as_ref().map(|imap| (**imap).clone()))
+        })
+        .unwrap_or_else(|| add_account::guess(&address));
+    let remove = add_account::removal_setting(removal_from(form.removal), form.days);
+    let typed = add_account::typed_servers(
+        &form.incoming.typed(),
+        &form.outgoing.typed(),
+        &before,
+        &address,
+    )
+    .map(|proposal| add_account::with_protocol(proposal, protocol_of(form.protocol), remove));
+    match typed {
+        Ok(proposal) => LookedUp::Password {
+            page: setup.show_password(add_account::with_smtp_password(proposal, &form.smtp_secret)),
+        },
+        Err(line) => LookedUp::Say { line },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Mutex;
+
+    use futures::executor::LocalPool;
+    use futures::task::LocalSpawnExt;
+    use mailrs_tls::Reason;
+
+    use super::*;
+
+    /// Remembers the certificate questions it was asked.
+    #[derive(Default)]
+    struct Heard(Mutex<Vec<u64>>);
+
+    impl SetupSink for Heard {
+        fn certificate(&self, ask: u64, _: CertificateReview) {
+            self.0.lock().unwrap().push(ask);
+        }
+    }
+
+    fn issue() -> Arc<CertIssue> {
+        Arc::new(CertIssue {
+            host: "imap.fastmail.com".into(),
+            port: 993,
+            der: vec![1, 2, 3],
+            reason: Reason::UnknownIssuer,
+            pinned: None,
+        })
+    }
+
+    #[test]
+    fn a_certificate_question_left_open_when_the_sheet_closes_is_a_cancel() {
+        let heard = Arc::new(Heard::default());
+        let setup = OpenSetup::new(false, heard.clone(), None);
+        let mut pool = LocalPool::new();
+        let answer = Rc::new(Cell::new(None));
+        let asked = Rc::clone(&answer);
+        let asking = Asks(Rc::clone(&setup));
+        pool.spawner()
+            .spawn_local(async move {
+                asked.set(Some(asking.accept(issue()).await));
+            })
+            .unwrap();
+        pool.run_until_stalled();
+        assert_eq!(*heard.0.lock().unwrap(), vec![1], "the question went out");
+        assert_eq!(answer.get(), None, "and waits for the person");
+        setup.close();
+        pool.run_until_stalled();
+        assert_eq!(answer.get(), Some(false), "closing the sheet cancels it");
+    }
+
+    #[test]
+    fn an_answer_to_the_question_is_the_persons_choice() {
+        let heard = Arc::new(Heard::default());
+        let setup = OpenSetup::new(false, heard, None);
+        let mut pool = LocalPool::new();
+        let answer = Rc::new(Cell::new(None));
+        let asked = Rc::clone(&answer);
+        let asking = Asks(Rc::clone(&setup));
+        pool.spawner()
+            .spawn_local(async move {
+                asked.set(Some(asking.accept(issue()).await));
+            })
+            .unwrap();
+        pool.run_until_stalled();
+        let waiting = setup.certificates.borrow_mut().remove(&1).unwrap();
+        waiting.send(true).unwrap();
+        pool.run_until_stalled();
+        assert_eq!(answer.get(), Some(true));
+    }
 }

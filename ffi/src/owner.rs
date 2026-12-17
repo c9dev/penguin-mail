@@ -44,6 +44,10 @@ pub(crate) trait Preferences {
     /// The accounts, or how the sidebar shows them, changed: a copy of
     /// the settings is read again.
     fn changed(&self) {}
+    /// Applies `change` to the settings and saves them, the way the GTK
+    /// app's settings do. The default changes nothing, for a host with no
+    /// file.
+    fn change(&self, _change: mailrs_client::settings::Change) {}
 }
 
 /// The settings file, as the own thread last read it: when it opened and
@@ -51,12 +55,15 @@ pub(crate) trait Preferences {
 struct SettingsFile {
     path: std::path::PathBuf,
     read: RefCell<Settings>,
+    /// Writes on a thread of its own, so a change never waits on the disk.
+    saver: mailrs_client::settings::Saver,
 }
 
 impl SettingsFile {
     fn open(path: std::path::PathBuf) -> SettingsFile {
         let read = RefCell::new(Settings::open(&path).settings);
-        SettingsFile { path, read }
+        let saver = mailrs_client::settings::Saver::new(path.clone());
+        SettingsFile { path, read, saver }
     }
 }
 
@@ -69,6 +76,29 @@ impl Preferences for SettingsFile {
         // `load`, not `open`: a file that no longer parses was set aside
         // when the thread opened, and only that once.
         *self.read.borrow_mut() = Settings::load(&self.path);
+    }
+
+    fn change(&self, change: mailrs_client::settings::Change) {
+        let mut settings = self.read.borrow_mut();
+        let mut after = settings.clone();
+        change.apply_to(&mut after);
+        if after != *settings {
+            self.saver.save(&after);
+            *settings = after;
+        }
+    }
+}
+
+/// The owner's settings, as account code reads and changes them.
+pub(crate) struct OwnerSettings<'a>(pub(crate) &'a Owned);
+
+impl mailrs_client::add_account::added::AccountSettings for OwnerSettings<'_> {
+    fn settings(&self) -> Settings {
+        self.0.settings.settings()
+    }
+
+    fn change(&self, change: mailrs_client::settings::Change) {
+        self.0.settings.change(change);
     }
 }
 
