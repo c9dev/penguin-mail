@@ -41,12 +41,12 @@ pub use setup::SetupHold;
 pub use setup::{
     AddedElsewhere, AddedPageData, AdviceData, AgainRoute, AgreeData, AppPasswordAction,
     AppPasswordButton, AppPasswordResult, BrowserKind, BrowserPageData, BrowserResult,
-    BrowserRoute, ByHandData, ByHandKind, CertificateReview, CertificateRow, FailureCard,
-    FolderRow, GrantFeature, LinkData, LookedUp, OwnBackData, OwnKeyResult, OwnStepKind,
-    OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind, RouteKind, RouteNextKind,
-    RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange, ServerFields, ServerForm,
-    ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun, TileData,
-    TileKind,
+    BrowserRoute, ByHandData, ByHandKind, CertificateReview, CertificateRow, EnteredServers,
+    FailureCard, FolderRow, GrantFeature, LinkData, LookedUp, OwnBackData, OwnKeyResult,
+    OwnStepKind, OwnStepPage, PasswordPageData, PickPage, ProtocolKind, RemovalKind, RouteKind,
+    RouteNextKind, RouteRowData, RoutesPage, RunStyle, SecurityKind, ServerChange, ServerFields,
+    ServerForm, ServerRow, SetupHandle, SetupSink, SignInForm, SignedIn, StampData, TextRun,
+    TileData, TileKind,
 };
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;

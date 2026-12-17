@@ -29,6 +29,32 @@ public final class AccountSetup {
         case password(PasswordPageData)
         case closed(ClosedAdvice)
         case added(account: Int64)
+        /// Server Settings: the servers typed by hand.
+        case servers
+        case exchange
+        /// A calendar with no mail behind it.
+        case calendar
+    }
+
+    /// What the Exchange page holds.
+    public struct ExchangeForm: Equatable {
+        public var email = ""
+        public var server = ""
+        public var user = ""
+        public var password = ""
+        public init() {}
+    }
+
+    /// What the calendar page holds.
+    public struct CalendarForm: Equatable {
+        public var server = ""
+        public var user = ""
+        public var password = ""
+        public init(server: String = "", user: String = "", password: String = "") {
+            self.server = server
+            self.user = user
+            self.password = password
+        }
     }
 
     /// Why a provider's address leads nowhere, and what to do instead.
@@ -69,6 +95,26 @@ public final class AccountSetup {
     public private(set) var lookupTitle = ""
     /// The last page's words and each folder's progress.
     public private(set) var added: AddedPageData?
+    /// Server Settings as typed. Rust moves the ports and the protocol's
+    /// rows; the person types the rest.
+    public var server = ServerForm(
+        protocol: .imap,
+        incoming: ServerFields(host: "", port: 993, security: .tls, user: ""),
+        outgoing: ServerFields(host: "", port: 465, security: .tls, user: ""),
+        smtpSecret: "", removal: .leave, days: 14)
+    /// What POP3's three ways to treat mail on the server are called, the
+    /// third naming `server.days`, in Rust's words.
+    public private(set) var removalTitles: [String] = []
+    /// The line over Server Settings when discovery found nothing.
+    public private(set) var serverNote: String?
+    /// What is wrong with the servers typed, in Rust's words.
+    public private(set) var serverProblem: String?
+    public var exchange = ExchangeForm()
+    public var calendar = CalendarForm()
+    /// Why an Exchange or calendar sign-in did not work.
+    public private(set) var addProblem: String?
+    /// Whether the Exchange or the calendar page has what a sign-in needs.
+    public private(set) var canAdd = false
 
     /// The host closes the sheet when this is called.
     public var finished: () -> Void = {}
@@ -83,6 +129,11 @@ public final class AccountSetup {
     private var closed = false
     private var readyAsk = 0
     private var countingTask: Task<Void, Never>?
+    /// The pages the person came through, for Back.
+    private var trail: [Page] = []
+    /// The Exchange server was typed over, so the address no longer
+    /// suggests it.
+    private var exchangeServerTyped = false
 
     public init(mail: PenguinMail) {
         self.mail = mail
@@ -101,7 +152,11 @@ public final class AccountSetup {
         let bridge = SetupBridge()
         bridge.model = self
         handle = mail.openSetup(sink: bridge)
-        if case .tile(let kind) = opening { chooseTile(kind) }
+        switch opening {
+        case .tile(let kind): chooseTile(kind)
+        case .byHand(let kind): chooseByHand(kind)
+        case .pick, .again: break
+        }
     }
 
     /// The part that asks the core: the list of providers, or the page of
@@ -123,6 +178,7 @@ public final class AccountSetup {
 
     /// A provider's tile: its address page.
     public func chooseTile(_ kind: TileKind) {
+        trail = []
         tile = kind
         said = nil
         suggestion = nil
@@ -172,9 +228,9 @@ public final class AccountSetup {
         case .password(let data):
             show(password: data)
         case .manual(_, let line):
-            said = line.isEmpty ? nil : line
+            Task { [weak self] in await self?.showServers(note: line) }
         case .closed(let title, let body, let stamp, let link):
-            page = .closed(ClosedAdvice(title: title, body: body, stamp: stamp, link: link))
+            go(.closed(ClosedAdvice(title: title, body: body, stamp: stamp, link: link)))
         case .browser:
             break
         }
@@ -185,7 +241,28 @@ public final class AccountSetup {
         smtpPassword = ""
         confirmed = false
         failure = nil
-        page = .password(data)
+        go(.password(data))
+    }
+
+    /// Shows `next`, remembering the page it leaves for Back.
+    private func go(_ next: Page) {
+        if page != next, !isTerminal(page) { trail.append(page) }
+        page = next
+    }
+
+    private func isTerminal(_ page: Page) -> Bool {
+        if case .added = page { return true }
+        return false
+    }
+
+    /// A by-hand row of the provider list.
+    public func chooseByHand(_ kind: ByHandKind) {
+        trail = []
+        switch kind {
+        case .servers: chooseTile(.other)
+        case .exchange: page = .exchange
+        case .calendar: page = .calendar
+        }
     }
 
     /// Back to the list of providers.
@@ -193,6 +270,7 @@ public final class AccountSetup {
         Task { [weak self] in
             guard let self, let pick = try? await mail.pickProvider(), !closed else { return }
             tile = nil
+            trail = []
             page = .pick(pick)
         }
     }
@@ -200,15 +278,196 @@ public final class AccountSetup {
     /// Back to where the person came from.
     public func back() {
         failure = nil
+        serverProblem = nil
+        addProblem = nil
+        if let last = trail.popLast() {
+            page = last
+            return
+        }
         switch page {
-        case .password, .closed:
+        case .password, .closed, .servers:
             page = .address
-        case .address:
-            Task { [weak self] in
-                guard let self, let pick = try? await mail.pickProvider(), !closed else { return }
-                page = .pick(pick)
-            }
+        case .address, .exchange, .calendar:
+            backToProviders()
         case .pick, .added:
+            break
+        }
+    }
+
+    // MARK: Server Settings
+
+    /// Enter Server Settings on the address page: the servers guessed for
+    /// the address typed.
+    public func enterServerSettings() async {
+        guard let handle, !closed, !isWorking else { return }
+        said = nil
+        suggestion = nil
+        isWorking = true
+        defer { isWorking = false }
+        let typed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let entered = try? await handle.enterServerSettings(typed: typed), !closed else {
+            return
+        }
+        switch entered {
+        case .form(let form):
+            server = form
+            serverNote = nil
+            serverProblem = nil
+            await refreshRemovalTitles()
+            go(.servers)
+        case .say(let line):
+            said = line.isEmpty ? nil : line
+        }
+    }
+
+    /// Server Settings for the servers on the password page, to change.
+    public func editServers() async {
+        guard let handle, !closed, let form = try? await handle.serverSettings(), !closed else {
+            return
+        }
+        server = form
+        serverNote = nil
+        serverProblem = nil
+        await refreshRemovalTitles()
+        go(.servers)
+    }
+
+    /// The removal rows' words, for the days now typed.
+    public func refreshRemovalTitles() async {
+        guard let handle, !closed else { return }
+        if let titles = try? await handle.removalTitles(days: server.days), !closed {
+            removalTitles = titles
+        }
+    }
+
+    private func showServers(note: String) async {
+        guard let handle, let form = try? await handle.serverSettings(), !closed else { return }
+        server = form
+        serverNote = note.isEmpty ? nil : note
+        serverProblem = nil
+        await refreshRemovalTitles()
+        go(.servers)
+    }
+
+    /// The Protocol row: Rust moves the incoming port and server with it.
+    public func choose(protocol kind: ProtocolKind) async {
+        guard let handle, !closed else { return }
+        if let moved = try? await handle.serverChanged(
+            form: server, change: .protocol(now: kind)), !closed
+        {
+            server = moved
+        }
+    }
+
+    /// A Security row: Rust moves the port of that server with it.
+    public func choose(security kind: SecurityKind, outgoing: Bool) async {
+        guard let handle, !closed else { return }
+        if let moved = try? await handle.serverChanged(
+            form: server, change: .security(outgoing: outgoing, now: kind)), !closed
+        {
+            server = moved
+        }
+    }
+
+    /// Use These Settings: the password page for the servers typed, or the
+    /// line saying what to fix.
+    public func useServers() async {
+        guard let handle, !closed, !isWorking else { return }
+        serverProblem = nil
+        isWorking = true
+        defer { isWorking = false }
+        let typedSmtp = server.smtpSecret
+        server.smtpSecret = ""
+        var asked = server
+        asked.smtpSecret = typedSmtp
+        guard let found = try? await handle.useServers(form: asked), !closed else { return }
+        if case .say(let line) = found {
+            serverProblem = line.isEmpty ? nil : line
+            return
+        }
+        apply(found)
+        // The outgoing server's own password goes with the sign-in.
+        if case .password = page { smtpPassword = typedSmtp }
+    }
+
+    // MARK: Exchange and calendars
+
+    /// The person typed the server over, so the address stops suggesting
+    /// one.
+    public func typedExchangeServer(_ text: String) {
+        exchange.server = text
+        exchangeServerTyped = !text.isEmpty
+        Task { [weak self] in await self?.exchangeChanged() }
+    }
+
+    /// The Exchange page changed: the server follows the address until
+    /// typed over, and Rust says whether Add can go.
+    public func exchangeChanged() async {
+        guard let handle, !closed else { return }
+        if !exchangeServerTyped,
+            let suggested = try? await handle.exchangeServerFor(email: exchange.email)
+        {
+            exchange.server = suggested
+        }
+        let ready =
+            (try? await handle.exchangeReady(
+                email: exchange.email, server: exchange.server, password: exchange.password))
+            ?? false
+        guard !closed else { return }
+        canAdd = ready && !isWorking
+    }
+
+    /// Signs in to the Exchange server, handing the password over.
+    public func addExchange() async {
+        guard let handle, canAdd, !isWorking, !closed else { return }
+        let form = exchange
+        exchange.password = ""
+        addProblem = nil
+        isWorking = true
+        canAdd = false
+        defer { isWorking = false }
+        guard
+            let ended = try? await handle.addExchange(
+                email: form.email, server: form.server, user: form.user, password: form.password),
+            !closed
+        else { return }
+        endAdding(ended)
+    }
+
+    /// The calendar page changed: Rust says whether Add can go.
+    public func calendarChanged() async {
+        guard let handle, !closed else { return }
+        let ready =
+            (try? await handle.calendarReady(
+                server: calendar.server, user: calendar.user, password: calendar.password)) ?? false
+        guard !closed else { return }
+        canAdd = ready && !isWorking
+    }
+
+    /// Adds the calendar, handing the password over.
+    public func addCalendar() async {
+        guard let handle, canAdd, !isWorking, !closed else { return }
+        let form = calendar
+        calendar.password = ""
+        addProblem = nil
+        isWorking = true
+        canAdd = false
+        defer { isWorking = false }
+        guard
+            let ended = try? await handle.addCalendar(
+                server: form.server, user: form.user, password: form.password),
+            !closed
+        else { return }
+        endAdding(ended)
+    }
+
+    private func endAdding(_ ended: AddedElsewhere) {
+        switch ended {
+        case .added(let account, let again):
+            if again { finished() } else { showAdded(account) }
+        case .problem(let line):
+            addProblem = line
+        case .nothing:
             break
         }
     }
@@ -301,6 +560,7 @@ public final class AccountSetup {
         failure = nil
         said = nil
         tile = nil
+        trail = []
         if let pick = try? await mail.pickProvider(), !closed { page = .pick(pick) }
     }
 
@@ -324,6 +584,13 @@ public final class AccountSetup {
         said = nil
         suggestion = nil
         added = nil
+        serverNote = nil
+        serverProblem = nil
+        addProblem = nil
+        server.smtpSecret = ""
+        exchange = ExchangeForm()
+        calendar = CalendarForm()
+        trail = []
         page = .address
     }
 

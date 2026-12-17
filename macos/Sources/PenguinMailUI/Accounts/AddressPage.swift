@@ -43,6 +43,8 @@ struct AddressPage: View {
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
                 .disabled(setup.address.isEmpty || setup.isWorking)
+            Button(tr("Enter Server Settings")) { Task { await setup.enterServerSettings() } }
+                .disabled(setup.isWorking)
         }
         .padding(24)
         .onAppear { focused = true }

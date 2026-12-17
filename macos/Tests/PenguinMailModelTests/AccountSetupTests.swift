@@ -118,4 +118,89 @@ struct AccountSetupTests {
         #expect(setup.page == .address)
         #expect(setup.tile == .fastmail)
     }
+
+    // MARK: Server Settings, Exchange and calendars
+
+    @Test func choosingPop3MovesThePortAsRustSays() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.tile(.other))
+        setup.address = "dana@nowhere-at-all.example"
+        await setup.enterServerSettings()
+        #expect(setup.page == .servers)
+        #expect(setup.server.protocol == .imap)
+        #expect(setup.server.incoming.port == 993)
+        await setup.choose(protocol: .pop3)
+        #expect(setup.server.protocol == .pop3)
+        #expect(setup.server.incoming.port == 995)
+        // The outgoing server's security moves its port too.
+        await setup.choose(security: .startTls, outgoing: true)
+        #expect(setup.server.outgoing.port == 587)
+    }
+
+    @Test func typedServersOpenThePasswordPageAndABlankOneSaysWhatIsMissing() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.tile(.other))
+        setup.address = "dana@nowhere-at-all.example"
+        await setup.enterServerSettings()
+        setup.server.incoming.host = ""
+        await setup.useServers()
+        #expect(setup.page == .servers)
+        #expect(setup.serverProblem == "Type the incoming server's name.")
+        setup.server.incoming.host = "mail.nowhere-at-all.example"
+        await setup.useServers()
+        guard case .password(let page) = setup.page else {
+            Issue.record("typed servers show the password page: \(setup.page)")
+            return
+        }
+        #expect(page.servers[0].line.contains("mail.nowhere-at-all.example"))
+    }
+
+    @Test func theExchangeServerFollowsTheAddressUntilTyped() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.byHand(.exchange))
+        #expect(setup.page == .exchange)
+        setup.exchange.email = "dana@example.com"
+        await setup.exchangeChanged()
+        #expect(setup.exchange.server == "https://mail.example.com/EWS/Exchange.asmx")
+        setup.exchange.password = "x"
+        await setup.exchangeChanged()
+        #expect(setup.canAdd)
+        // A server the person typed stays.
+        setup.typedExchangeServer("https://mine.example.com/EWS/Exchange.asmx")
+        setup.exchange.email = "dana@other.example"
+        await setup.exchangeChanged()
+        #expect(setup.exchange.server == "https://mine.example.com/EWS/Exchange.asmx")
+    }
+
+    @Test func aCalendarWithoutMailFailsInTheDemoWithItsWords() async throws {
+        let (setup, mail) = try opened()
+        defer { setup.close(); mail.close() }
+        await setup.start(.byHand(.calendar))
+        #expect(setup.page == .calendar)
+        setup.calendar = AccountSetup.CalendarForm(
+            server: "https://cal.example.com/", user: "dana", password: "x")
+        await setup.calendarChanged()
+        #expect(setup.canAdd)
+        await setup.addCalendar()
+        #expect(setup.addProblem?.isEmpty == false, "the demo adds no real calendar")
+        #expect(setup.calendar.password.isEmpty, "the password goes with the attempt")
+    }
+
+    @Test func aClosedServerFormDropsItsAnswer() async throws {
+        let (setup, mail) = try opened()
+        defer { mail.close() }
+        await setup.start(.tile(.other))
+        setup.address = "dana@nowhere-at-all.example"
+        await setup.enterServerSettings()
+        setup.server.incoming.host = "mail.nowhere-at-all.example"
+        let using = Task { await setup.useServers() }
+        while !setup.isWorking { await Task.yield() }
+        setup.close()
+        await using.value
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(setup.page == .address, "no page opens on a sheet that is gone")
+    }
 }

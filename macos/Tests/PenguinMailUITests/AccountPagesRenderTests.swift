@@ -53,4 +53,22 @@ struct AccountPagesRenderTests {
         setup.password = "abcd-efgh-ijkl-mnop"
         try render(PasswordPage(setup: setup, page: page), named: "password")
     }
+
+    @Test func theServerSettingsAndTheExchangePagesDraw() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let setup = AccountSetup(mail: mail)
+        defer { setup.close() }
+        await setup.start(.tile(.other))
+        setup.address = "dana@example.org"
+        await setup.enterServerSettings()
+        await setup.choose(protocol: .pop3)
+        try render(ServerSettingsPage(setup: setup), named: "servers")
+        let exchange = AccountSetup(mail: mail)
+        defer { exchange.close() }
+        await exchange.start(.byHand(.exchange))
+        exchange.exchange.email = "dana@example.org"
+        await exchange.exchangeChanged()
+        try render(ExchangePage(setup: exchange), named: "exchange")
+    }
 }

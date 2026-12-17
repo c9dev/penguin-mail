@@ -39,6 +39,8 @@ struct PasswordPage: View {
                     .toggleStyle(.checkbox)
                 }
                 if let failure = setup.failure { FailureCardView(card: failure) }
+                Button(tr("Server Settings")) { Task { await setup.editServers() } }
+                    .buttonStyle(.link)
                 HStack {
                     if setup.isWorking { ProgressView().controlSize(.small) }
                     Button(tr("Sign In")) { Task { await setup.signIn() } }

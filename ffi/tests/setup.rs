@@ -8,9 +8,9 @@ use std::sync::{Arc, Mutex};
 use common::{BOTH, Running, demo_lock};
 use mailrs_ffi::{
     AddedElsewhere, AgainRoute, AppPasswordResult, BrowserKind, BrowserResult, BrowserRoute,
-    CertificateReview, LookedUp, OwnKeyResult, OwnStepKind, ProtocolKind, RouteKind, RouteNextKind,
-    SecurityKind, ServerChange, ServerFields, SetupHandle, SetupHold, SetupSink, SignInForm,
-    SignedIn, TileKind,
+    CertificateReview, EnteredServers, LookedUp, OwnKeyResult, OwnStepKind, ProtocolKind,
+    RouteKind, RouteNextKind, SecurityKind, ServerChange, ServerFields, SetupHandle, SetupHold,
+    SetupSink, SignInForm, SignedIn, TileKind,
 };
 
 /// Remembers the certificate questions a sheet asked.
@@ -623,5 +623,58 @@ fn closing_the_setup_drops_a_browser_answer() {
         let answer = running.wait(30, async { late.recv().await }).unwrap();
         // The failure goes unsaid on a sheet that is gone.
         assert_eq!(answer.unwrap(), BrowserResult::Nothing);
+    }
+}
+
+#[test]
+fn the_removal_choices_name_their_days() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        assert_eq!(
+            running.wait(30, setup.removal_titles(1)).unwrap(),
+            [
+                "Leave on Server",
+                "Remove After Downloading",
+                "Remove After 1 Day"
+            ]
+        );
+        assert_eq!(
+            running.wait(30, setup.removal_titles(14)).unwrap()[2],
+            "Remove After 14 Days"
+        );
+    }
+}
+
+#[test]
+fn entering_server_settings_guesses_for_the_address_typed() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let setup = open(&running);
+        let entered = running
+            .wait(
+                30,
+                setup.enter_server_settings("dana@nowhere-at-all.example".into()),
+            )
+            .unwrap();
+        let EnteredServers::Form { form } = entered else {
+            panic!("an address takes Server Settings: {entered:?}");
+        };
+        assert_eq!(form.incoming.host, "imap.nowhere-at-all.example");
+        // Typing another address moves the guess with it.
+        let entered = running
+            .wait(30, setup.enter_server_settings("dana@other.example".into()))
+            .unwrap();
+        let EnteredServers::Form { form } = entered else {
+            panic!("{entered:?}");
+        };
+        assert_eq!(form.incoming.host, "imap.other.example");
+        // Something that is not an address says so.
+        let entered = running
+            .wait(30, setup.enter_server_settings("dana".into()))
+            .unwrap();
+        assert!(matches!(entered, EnteredServers::Say { line } if !line.is_empty()));
     }
 }

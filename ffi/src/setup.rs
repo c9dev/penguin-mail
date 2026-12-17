@@ -1010,6 +1010,18 @@ pub enum AddedElsewhere {
     Nothing,
 }
 
+/// What Enter Server Settings came to.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum EnteredServers {
+    Form {
+        form: ServerForm,
+    },
+    /// Stay on the address page and say this.
+    Say {
+        line: String,
+    },
+}
+
 /// What Protocol row picks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum ProtocolKind {
@@ -1259,6 +1271,56 @@ impl SetupHandle {
                 }
             });
         }
+    }
+
+    /// The titles of the three ways a POP3 account treats mail on the
+    /// server, the third naming `days`.
+    pub async fn removal_titles(&self, days: u32) -> Result<Vec<String>, FfiError> {
+        self.mail()?
+            .run(move |_| -> LocalBoxFuture<'static, Vec<String>> {
+                Box::pin(async move {
+                    add_account::REMOVALS
+                        .iter()
+                        .map(|removal| add_account::removal_title(*removal, days))
+                        .collect()
+                })
+            })
+            .await
+    }
+
+    /// Enter Server Settings on the address page: the servers guessed for
+    /// the address typed, or the line saying it is not one.
+    pub async fn enter_server_settings(&self, typed: String) -> Result<EnteredServers, FfiError> {
+        let key = self.key;
+        self.mail()?
+            .run(move |owned| -> LocalBoxFuture<'static, EnteredServers> {
+                Box::pin(async move {
+                    let Some(setup) = owned.setups.borrow().get(&key).cloned() else {
+                        return EnteredServers::Say {
+                            line: String::new(),
+                        };
+                    };
+                    let Some(address) = Address::parse(&typed) else {
+                        return EnteredServers::Say {
+                            line: add_account::not_an_address(),
+                        };
+                    };
+                    // Servers found for another address mean nothing here.
+                    let held = setup.typed.borrow().clone();
+                    if held.as_ref() != Some(&address) {
+                        setup.proposal.replace(None);
+                        setup.jmap.replace(None);
+                    }
+                    setup.typed.replace(Some(address));
+                    match setup.server_form("") {
+                        Some(form) => EnteredServers::Form { form },
+                        None => EnteredServers::Say {
+                            line: String::new(),
+                        },
+                    }
+                })
+            })
+            .await
     }
 
     /// Server Settings, from the servers the sheet holds or a guess for

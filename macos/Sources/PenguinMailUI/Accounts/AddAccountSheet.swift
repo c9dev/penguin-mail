@@ -31,7 +31,7 @@ public struct AddAccountSheet: View {
     private var showsBack: Bool {
         switch setup.page {
         case .pick, .added: false
-        case .address, .password, .closed: true
+        case .address, .password, .closed, .servers, .exchange, .calendar: true
         }
     }
 
@@ -41,7 +41,9 @@ public struct AddAccountSheet: View {
         } else {
             switch setup.page {
             case .pick(let pick):
-                PickView(page: pick, tile: { setup.chooseTile($0) }, byHand: { _ in })
+                PickView(
+                    page: pick, tile: { setup.chooseTile($0) },
+                    byHand: { setup.chooseByHand($0) })
             case .address:
                 AddressPage(setup: setup)
             case .password(let page):
@@ -52,6 +54,12 @@ public struct AddAccountSheet: View {
                     anotherProvider: { setup.backToProviders() })
             case .added:
                 AddedPage(setup: setup)
+            case .servers:
+                ServerSettingsPage(setup: setup)
+            case .exchange:
+                ExchangePage(setup: setup)
+            case .calendar:
+                CalendarPage(setup: setup)
             }
         }
     }
