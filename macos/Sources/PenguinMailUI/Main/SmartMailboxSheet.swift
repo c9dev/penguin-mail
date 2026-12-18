@@ -62,12 +62,11 @@ struct SmartMailboxSheet: View {
             }
             Text(choices.unreadModes[Int(editor.form?.unread ?? 0)].explanation)
                 .font(.caption).foregroundStyle(.secondary)
-            Toggle(
-                choices.trashSentLabel,
-                isOn: Binding(
-                    get: { editor.form?.trashSentWithoutAsking ?? false }, set: { editor.form?.trashSentWithoutAsking = $0 })
-            )
-            Text(choices.trashSentNote).font(.caption).foregroundStyle(.secondary)
+            // Delete Sent Messages Without Asking has no effect on the Mac yet:
+            // trashing from a smart mailbox does not ask about the Sent copies
+            // (see the D18 and review rulings), so the setting stays out of
+            // the sheet rather than promising what nothing does. A value set
+            // in the GTK app is kept as it is.
         }
         .formStyle(.columns)
     }

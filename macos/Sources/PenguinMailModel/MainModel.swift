@@ -286,6 +286,9 @@ public final class MainModel {
     private var list: ListHandle?
     var categoryList: ListHandle? { list }
     var isClosed: Bool { closed }
+    /// How Edit and Cancel Send reach Rust; tests put their own here to hold
+    /// an answer.
+    @ObservationIgnored var queuedEdit: (@MainActor (ThreadKey) async throws -> DraftData)?
     @ObservationIgnored var barTicket = 0
     /// How the bar is read; tests put their own here to hold an answer.
     @ObservationIgnored var barReader: (@MainActor () async -> CategoryBarData?)?

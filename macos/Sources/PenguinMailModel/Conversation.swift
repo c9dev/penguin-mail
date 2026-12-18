@@ -17,6 +17,8 @@ public final class Conversation {
     public private(set) var imageOffer: ImageOffer?
     /// The card above a queued message, while the conversation is one.
     public private(set) var queued: QueuedCardData?
+    /// How the card is read; tests put their own here to hold an answer.
+    @ObservationIgnored var cardReader: (@MainActor () async -> QueuedCardData?)?
 
     /// Reads the card again and keeps what Rust says, unless the thread
     /// changed meanwhile.

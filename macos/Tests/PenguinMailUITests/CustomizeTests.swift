@@ -71,6 +71,34 @@ struct CustomizeTests {
         #expect(sheet.data?.favorites.contains { $0.key == "all:inbox" } == true)
     }
 
+    @Test func anOlderAnswerNeverReplacesANewerOne() async throws {
+        let (model, mail) = try await opened()
+        defer { model.stop(); mail.close() }
+        await model.beginCustomize()
+        let sheet = try #require(model.customizing)
+        try await until("the sheet") { sheet.data != nil }
+        var older = try #require(sheet.data)
+        older.favoritesShown = !older.favoritesShown
+        var newer = older
+        newer.favorites = []
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        var calls = 0
+        sheet.change = { [older, newer] _ in
+            calls += 1
+            if calls == 1 {
+                for await _ in gate { break }
+                return older
+            }
+            return newer
+        }
+        let first = Task { await sheet.make(.restore) }
+        await Task.yield()
+        await sheet.make(.restore)
+        release.yield()
+        await first.value
+        #expect(sheet.data == newer, "the answer to the later edit stands")
+    }
+
     @Test func aClosedSheetTakesNoLateAnswer() async throws {
         let (model, mail) = try await opened()
         defer { mail.close() }

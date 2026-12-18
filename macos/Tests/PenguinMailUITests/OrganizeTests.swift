@@ -109,8 +109,16 @@ struct OrganizeTests {
         defer { mail.close() }
         await model.organize.beginCreate(account: account)
         model.organize.form?.text = "Late"
+        // Rust's answer is held until the window has closed.
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        model.organize.send = {
+            for await _ in gate { break }
+            return .done(line: "Created Late")
+        }
         let submitting = Task { await model.organize.submit() }
+        await Task.yield()
         model.stop()
+        release.yield()
         await submitting.value
         #expect(model.organize.form == nil, "a closed window keeps no sheet and says nothing")
         #expect(model.toast == nil)

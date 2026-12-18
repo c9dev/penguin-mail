@@ -7,7 +7,8 @@ extension Conversation {
     public func readQueuedCard() async -> QueuedCardData? {
         guard let handle = currentHandle else { return nil }
         let shown = key
-        let card = (try? await handle.queuedCard()) ?? nil
+        let card: QueuedCardData?
+        if let cardReader { card = await cardReader() } else { card = (try? await handle.queuedCard()) ?? nil }
         guard key == shown, currentHandle === handle else { return nil }
         return card
     }
@@ -34,9 +35,13 @@ extension MainModel {
     public func editQueued() async {
         guard let key = queuedKeys.first else { return }
         do {
-            let draft = try await mail.editQueued(key: key)
-            guard !isClosed else { return }
+            let draft: DraftData
+            if let queuedEdit { draft = try await queuedEdit(key) } else { draft = try await mail.editQueued(key: key) }
+            // Rust took the message out of the outbox before it answered and
+            // the draft is its only copy, so it opens even when this window
+            // has closed meanwhile.
             compose(draft)
+            guard !isClosed else { return }
             await queuedChanged()
         } catch {
             guard !isClosed else { return }
@@ -66,8 +71,10 @@ extension MainModel {
         guard !keys.isEmpty else { return }
         do {
             let done = try await mail.cancelScheduled(keys: keys)
-            guard !isClosed else { return }
+            // A message the server could not take is in `reopen` and nowhere
+            // else, so it opens even when this window has closed.
             for draft in done.reopen { compose(draft) }
+            guard !isClosed else { return }
             for line in done.lines { say(line) }
             await queuedChanged()
         } catch {

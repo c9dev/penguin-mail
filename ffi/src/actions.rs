@@ -652,8 +652,9 @@ impl PressEffects for Acting {
         _targets: Vec<Target>,
         from: MovedFrom,
     ) -> Answer<'_, Option<MovedFrom>> {
-        // Only a smart mailbox asks before trashing, and Swift cannot name
-        // one yet.
+        // Only a smart mailbox asks before trashing. Swift can name one
+        // now, but the question is not built on the Mac yet, so the Sent
+        // copies stay where they are.
         Box::pin(async move { Some(from) })
     }
 

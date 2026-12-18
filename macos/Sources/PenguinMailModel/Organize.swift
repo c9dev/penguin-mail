@@ -97,14 +97,21 @@ public final class Organize {
     }
 
     /// Sends the typed name. A failure stays on the sheet.
+    /// How the name goes to Rust; tests put their own here to hold an answer.
+    @ObservationIgnored var send: (@MainActor () async -> OrganizeAnswer?)?
+
     public func submit() async {
         guard let form, !form.working, let handle = handles[form.account] else { return }
         form.working = true
         form.failure = nil
         let answer: OrganizeAnswer?
+        if let send {
+            answer = await send()
+        } else {
         switch form.kind {
         case .create: answer = try? await handle.create(name: form.text)
         case .rename(let id): answer = try? await handle.rename(id: id, name: form.text)
+        }
         }
         // The sheet was closed or replaced, or the window went, meanwhile.
         guard !closed, self.form === form else { return }

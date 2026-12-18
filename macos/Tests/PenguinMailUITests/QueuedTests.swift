@@ -56,6 +56,28 @@ struct QueuedTests {
         #expect(drafts.count == 1 && !(drafts.first?.subject.isEmpty ?? true), "\(drafts)")
     }
 
+    /// Rust takes the message out of the outbox before it answers, so its
+    /// draft is the only copy: a window that closed meanwhile still opens it.
+    @Test func aWindowClosedDuringEditStillOpensTheDraft() async throws {
+        let (model, mail) = try await opened(.outbox)
+        defer { mail.close() }
+        try await showFirst(model)
+        let real = try await mail.editQueued(key: try #require(model.rows.first).key)
+        var drafts: [DraftData] = []
+        model.compose = { drafts.append($0) }
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        model.queuedEdit = { _ in
+            for await _ in gate { break }
+            return real
+        }
+        let editing = Task { await model.editQueued() }
+        await Task.yield()
+        model.stop()
+        release.yield()
+        await editing.value
+        #expect(drafts.count == 1, "the only copy of the message is not dropped")
+    }
+
     @Test func deleteSaysRustsLine() async throws {
         let (model, mail) = try await opened(.outbox)
         defer { model.stop(); mail.close() }
@@ -77,10 +99,19 @@ struct QueuedTests {
         let (model, mail) = try await opened(.outbox)
         defer { model.stop(); mail.close() }
         try await showFirst(model)
-        #expect(model.conversation.queued != nil)
+        let card = try #require(model.conversation.queued)
+        // Rust's answer is held until the conversation has left.
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        model.conversation.cardReader = {
+            for await _ in gate { break }
+            return card
+        }
+        let reading = Task { await model.conversation.readQueuedCard() }
+        await Task.yield()
         model.select(many: [])
         try await until("the conversation to leave") { model.conversation.key == nil }
-        #expect(await model.conversation.readQueuedCard() == nil, "nothing on screen has no card")
+        release.yield()
+        #expect(await reading.value == nil, "a card for a thread that left is dropped")
     }
 }
 

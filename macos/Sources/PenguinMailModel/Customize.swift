@@ -13,6 +13,7 @@ public final class Customize: Identifiable {
 
     @ObservationIgnored private let mail: PenguinMail
     @ObservationIgnored private var closed = false
+    @ObservationIgnored private var ticket = 0
     @ObservationIgnored var change: (@MainActor (CustomizeChange) async -> CustomizeData?)?
 
     /// Says the sidebar should be read again.
@@ -23,20 +24,26 @@ public final class Customize: Identifiable {
     }
 
     public func load() async {
+        ticket += 1
+        let mine = ticket
         guard let sheet = try? await mail.customizeSidebar() else { return }
-        guard !closed else { return }
+        guard !closed, mine == ticket else { return }
         data = sheet
     }
 
     /// Makes `edit` and shows the sheet as it is after.
     public func make(_ edit: CustomizeChange) async {
+        ticket += 1
+        let mine = ticket
         let answer: CustomizeData?
         if let change {
             answer = await change(edit)
         } else {
             answer = try? await mail.customize(change: edit)
         }
-        guard !closed, let answer else { return }
+        // An older answer that lands after a newer edit would show the sheet
+        // as it was before it.
+        guard !closed, mine == ticket, let answer else { return }
         data = answer
         changed()
     }

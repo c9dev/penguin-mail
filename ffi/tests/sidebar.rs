@@ -398,3 +398,41 @@ fn a_favorite_added_in_the_sheet_shows_in_the_sidebar_in_its_order() {
         customize(&mut running, Some(CustomizeChange::Restore));
     }
 }
+
+#[test]
+fn two_edits_sent_together_both_stay() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let (first, second) = running.wait(30, async move {
+            futures::future::join(
+                mail.customize(CustomizeChange::Show {
+                    key: "all:sent".into(),
+                    shown: false,
+                }),
+                mail.customize(CustomizeChange::Show {
+                    key: "all:drafts".into(),
+                    shown: false,
+                }),
+            )
+            .await
+        });
+        first.expect("the first edit");
+        second.expect("the second edit");
+        let sheet = customize(&mut running, None);
+        let shown = |key: &str| {
+            sheet.groups[0]
+                .rows
+                .iter()
+                .find(|r| r.key == key)
+                .map(|r| r.shown)
+        };
+        assert_eq!(
+            shown("all:sent"),
+            Some(false),
+            "{mode:?}: the first edit was not lost"
+        );
+        assert_eq!(shown("all:drafts"), Some(false), "{mode:?}");
+    }
+}

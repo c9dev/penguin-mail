@@ -154,10 +154,14 @@ impl PenguinMail {
         self.run(
             move |owned| -> LocalBoxFuture<'static, Result<CustomizeData, FfiError>> {
                 Box::pin(async move {
-                    let settings = owned.settings.settings();
-                    let read = accounts::read(&owned.core, &settings)
+                    let first = owned.settings.settings();
+                    let read = accounts::read(&owned.core, &first)
                         .await
                         .map_err(FfiError::failed)?;
+                    // Read after the wait: an edit sent just before this one
+                    // lands while the accounts are read, and the layout
+                    // this one changes must hold it.
+                    let settings = owned.settings.settings();
                     if let Some(change) = customize::apply(&settings, &read.mail, change.into()) {
                         owned.change_settings(change);
                     }
