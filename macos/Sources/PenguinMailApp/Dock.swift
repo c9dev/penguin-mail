@@ -20,6 +20,9 @@ enum Dock {
     /// All as Read, New Message and Check for Mail.
     static func menu(_ rows: [DockRowData], act: @escaping @MainActor (DockRowData) -> Void) -> NSMenu {
         let menu = NSMenu()
+        // Rust says which rows are on; AppKit's own validation would turn
+        // them all on, as these items have a target and an action.
+        menu.autoenablesItems = false
         for row in rows {
             let item = ClosureItem(title: row.title) { act(row) }
             item.isEnabled = row.enabled

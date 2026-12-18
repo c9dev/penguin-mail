@@ -51,7 +51,7 @@ struct QueuedTests {
         defer { model.stop(); mail.close() }
         try await showFirst(model)
         var drafts: [DraftData] = []
-        model.compose = { drafts.append($0) }
+        model.reopen = { drafts.append($0) }
         await model.editQueued()
         #expect(drafts.count == 1 && !(drafts.first?.subject.isEmpty ?? true), "\(drafts)")
     }
@@ -64,7 +64,9 @@ struct QueuedTests {
         try await showFirst(model)
         let real = try await mail.editQueued(key: try #require(model.rows.first).key)
         var drafts: [DraftData] = []
-        model.compose = { drafts.append($0) }
+        var plain: [DraftData] = []
+        model.compose = { plain.append($0) }
+        model.reopen = { drafts.append($0) }
         let (gate, release) = AsyncStream<Void>.makeStream()
         model.queuedEdit = { _ in
             for await _ in gate { break }
@@ -76,6 +78,7 @@ struct QueuedTests {
         release.yield()
         await editing.value
         #expect(drafts.count == 1, "the only copy of the message is not dropped")
+        #expect(plain.isEmpty, "and its composer starts unsaved, so closing it does not discard it")
     }
 
     @Test func deleteSaysRustsLine() async throws {

@@ -83,6 +83,7 @@ final class AppCore {
         sending = SendingModel(mail: mail)
         sendingPanel = SendingPanel(model: sending)
         main.compose = { [unowned self] draft in openComposer(draft) }
+        main.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
         Self.wireFiles(main.conversation, core: self)

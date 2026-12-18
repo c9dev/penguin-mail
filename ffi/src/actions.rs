@@ -748,6 +748,15 @@ impl PressEffects for Acting {
                 }
                 // Wakes an Undo waiting for the action to end.
                 drop(ending);
+                // Undo was pressed while this one ran and the toast's other
+                // actions had not ended: it is reversed now, as the GTK
+                // window does, or the toast would say undone over mail
+                // that stays moved.
+                if let Some(recorded) = ran.undo_now
+                    && let Some(undone) = owned.core.undo_this(recorded).await
+                {
+                    after_mail(&owned, &listener, Cause::Undid, &undone.outcome);
+                }
             }
             if let Some(error) = outcome.first_error() {
                 listener.changed(EngineEvent::WriteFailed {

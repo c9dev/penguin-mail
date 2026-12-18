@@ -40,7 +40,7 @@ extension MainModel {
             // Rust took the message out of the outbox before it answered and
             // the draft is its only copy, so it opens even when this window
             // has closed meanwhile.
-            compose(draft)
+            reopen(draft)
             guard !isClosed else { return }
             await queuedChanged()
         } catch {
@@ -73,7 +73,7 @@ extension MainModel {
             let done = try await mail.cancelScheduled(keys: keys)
             // A message the server could not take is in `reopen` and nowhere
             // else, so it opens even when this window has closed.
-            for draft in done.reopen { compose(draft) }
+            for draft in done.reopen { reopen(draft) }
             guard !isClosed else { return }
             for line in done.lines { say(line) }
             await queuedChanged()

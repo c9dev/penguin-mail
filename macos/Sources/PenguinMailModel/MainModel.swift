@@ -114,6 +114,10 @@ public final class MainModel {
     /// Where a draft goes once Rust has made one. The host sets it to open
     /// the composer window.
     public var compose: (DraftData) -> Void = { _ in }
+    /// Opens a draft that is the only copy of a message Rust took out of
+    /// the outbox or the server: its composer starts unsaved, so closing it
+    /// asks and quitting keeps it, as the GTK window's `open_unsent` does.
+    public var reopen: (DraftData) -> Void = { _ in }
 
     /// Opens the conversation a key names in a window of its own, or
     /// brings forward the one it is already in. The host sets it.

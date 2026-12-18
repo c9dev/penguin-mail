@@ -115,9 +115,16 @@ impl Scratch {
     }
 
     /// Deletes the copy at `path`, once the window showing it has closed.
+    ///
+    /// Only a copy this one wrote goes: the path comes from the window's
+    /// side, and a file the person saved is not ours to delete.
     pub fn forget(&self, path: &Path) {
-        self.kept.borrow_mut().retain(|(held, _)| held != path);
-        remove(path);
+        let mut kept = self.kept.borrow_mut();
+        let before = kept.len();
+        kept.retain(|(held, _)| held != path);
+        if kept.len() < before {
+            remove(path);
+        }
     }
 
     /// Deletes every decrypted copy, as the window that opened them
@@ -156,6 +163,22 @@ fn remove(path: &Path) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A path nobody previewed is not ours to delete, whoever asks.
+    #[test]
+    fn forgetting_a_path_that_was_never_kept_deletes_nothing() {
+        let home = tempfile::tempdir().unwrap();
+        let theirs = home.path().join("saved.pdf");
+        fs::write(&theirs, b"the person's own file").unwrap();
+        let scratch = Scratch::default();
+        scratch.forget(&theirs);
+        assert!(theirs.exists());
+        let ours = home.path().join("preview.pdf");
+        fs::write(&ours, b"a copy").unwrap();
+        scratch.kept(ours.clone(), false);
+        scratch.forget(&ours);
+        assert!(!ours.exists());
+    }
 
     #[cfg(unix)]
     fn mode(path: &Path) -> u32 {

@@ -57,17 +57,25 @@ public final class Conversation {
 
     /// Opens the popover for the sender at `address`.
     public func openCard(_ address: String) async {
-        card?.stop()
-        card = nil
+        closeCard()
+        let ticket = cardTicket
         guard !address.isEmpty, let opened = await SenderCard.open(mail: mail, address: address) else { return }
+        // The conversation moved on, or the popover was closed, while the
+        // card opened: it belongs to nobody now.
+        guard ticket == cardTicket else {
+            opened.stop()
+            return
+        }
         opened.say = { [weak self] text in self?.say(text) }
         card = opened
     }
 
     public func closeCard() {
+        cardTicket += 1
         card?.stop()
         card = nil
     }
+    @ObservationIgnored private var cardTicket = 0
     private var imageAnswer: CheckedContinuation<Bool, Never>?
 
     public var theme: ThemeKind = .light {
@@ -152,6 +160,7 @@ public final class Conversation {
     var currentHandle: ThreadHandle? { session?.handle }
 
     func show(_ key: ThreadKey) {
+        closeCard()
         answerImages(false)
         self.key = key
         page = nil
@@ -191,6 +200,7 @@ public final class Conversation {
 
     /// Shows nothing, and lets go of the thread's handle.
     func leave() {
+        closeCard()
         answerImages(false)
         key = nil
         page = nil

@@ -125,7 +125,12 @@ struct MenuBarTests {
         #expect(menu.items.map(\.title) == rows.map(\.title))
         #expect(menu.items.last?.title == tr("Check for Mail"))
         // A row Rust turned off is off in the menu too.
+        // AppKit validates a menu as it opens; that must not turn a row on.
+        menu.update()
         #expect(zip(menu.items, rows).allSatisfy { $0.isEnabled == $1.enabled })
+        let off = Dock.menu([DockRowData(kind: .noUnread, title: "No unread mail", account: nil, enabled: false)]) { _ in }
+        off.update()
+        #expect(off.items.first?.isEnabled == false)
     }
 
     @Test func aKeyRustNamesBecomesAMenuKey() {
@@ -151,5 +156,18 @@ struct MenuBarTests {
         #expect(window.menuIsOn(.reply))
         #expect(!window.menuIsOn(.mute))
         #expect(!window.menuIsOn(.openWindow))
+    }
+
+    /// A draft Rust took out of the outbox is the only copy of the message,
+    /// so its composer starts unsaved and closing it does not discard it.
+    @Test func aDraftFromTheOutboxOpensUnsaved() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let draft = try await core.mail.blank(account: nil)
+        core.main.reopen(draft)
+        #expect(core.pending[draft.composer]?.unsaved == true)
+        let plain = try await core.mail.blank(account: nil)
+        core.main.compose(plain)
+        #expect(core.pending[plain.composer]?.unsaved == false)
     }
 }
