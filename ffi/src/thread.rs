@@ -273,6 +273,61 @@ impl ThreadHandle {
         .await?
     }
 
+    /// The slices Categorize Sender offers for the conversation on screen's
+    /// account: Focused and Other where the inbox splits that way, else
+    /// Gmail's four. Empty with nothing on screen.
+    pub async fn categorize_choices(&self) -> Result<Vec<crate::CategoryChipData>, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move {
+                let account = open.and_then(|open| open.view.read(|o| o.account_id));
+                account.map_or_else(Vec::new, |id| crate::categories::choices(&owned, id))
+            })
+        })
+        .await
+    }
+
+    /// Moves every stored conversation from the open message's sender into
+    /// `category`, and adds a Gmail filter that sorts their future mail
+    /// there. Says what happened in the words for a toast. Fails with
+    /// nothing from another sender on screen.
+    pub async fn categorize_sender(
+        &self,
+        category: crate::CategoryKind,
+    ) -> Result<crate::CategorizeAnswer, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move {
+                let found = open.and_then(|open| {
+                    open.view.read(|o| {
+                        let sender = o.other_sender()?.clone();
+                        let who = sender.display().to_string();
+                        Some((o.account_id, sender.email, who, o.thread_id.clone()))
+                    })
+                });
+                let Some(Some((account, email, who, thread))) = found else {
+                    return crate::CategorizeAnswer::Failed {
+                        line: gettext("Open a message from the sender first"),
+                    };
+                };
+                crate::categories::categorize(
+                    &owned,
+                    account,
+                    email,
+                    who,
+                    Some(thread),
+                    category.into(),
+                )
+                .await
+            })
+        })
+        .await
+    }
+
     /// Shows nothing, and drops a thread on its way to the screen.
     pub fn clear(&self) {
         self.on_thread(|open| open.view.leave());

@@ -876,3 +876,59 @@ fn closing_the_list_drops_a_filtered_answer() {
         );
     }
 }
+
+fn bar_of(running: &mut Running, shown: &Shown) -> Option<mailrs_ffi::CategoryBarData> {
+    let list = Arc::clone(&shown.list);
+    running
+        .wait(30, async move { list.category_bar().await })
+        .unwrap()
+}
+
+#[test]
+fn the_demo_gmail_inbox_has_its_categories() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let Some(bar) = bar_of(&mut running, &shown) else {
+            panic!("{mode:?}: the inbox shows a bar");
+        };
+        let titles: Vec<&str> = bar.chips.iter().map(|c| c.title.as_str()).collect();
+        assert_eq!(
+            titles,
+            ["All", "Primary", "Updates", "Promotions", "Social"],
+            "{mode:?}"
+        );
+        // A mailbox that is not an inbox shows none.
+        shown.list.show(unified(StandardBox::Sent));
+        shown.until(&mut running, "sent", |s| s.set_rows() > 1);
+        assert!(
+            bar_of(&mut running, &shown).is_none(),
+            "{mode:?}: Sent has no bar"
+        );
+    }
+}
+
+#[test]
+fn choosing_promotions_lists_promotions() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mut shown = Shown::open(&running);
+        shown.list.show(unified(StandardBox::Inbox));
+        shown.until(&mut running, "the first page", |s| s.set_rows() > 0);
+        let first = bar_of(&mut running, &shown).expect("a bar");
+        let before = shown.set_rows();
+        let other = if first.selected == mailrs_ffi::CategoryKind::Promotions {
+            mailrs_ffi::CategoryKind::Social
+        } else {
+            mailrs_ffi::CategoryKind::Promotions
+        };
+        shown.list.show_category(other);
+        shown.until(&mut running, "the list again", |s| s.set_rows() > before);
+        let after = bar_of(&mut running, &shown).expect("a bar");
+        assert_eq!(after.selected, other, "{mode:?}: Rust keeps the tab chosen");
+    }
+}

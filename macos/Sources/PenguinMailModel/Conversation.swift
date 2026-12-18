@@ -60,6 +60,8 @@ public final class Conversation {
     }
 
     /// Shows the thread `key` names, in place of whatever was there.
+    var currentHandle: ThreadHandle? { session?.handle }
+
     func show(_ key: ThreadKey) {
         answerImages(false)
         self.key = key

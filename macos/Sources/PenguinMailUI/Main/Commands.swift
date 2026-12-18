@@ -250,6 +250,7 @@ struct MainToolbar: ToolbarContent {
             button(.readState)
         }
         ToolbarItem(placement: .primaryAction) { FilingButton(model: model) }
+        ToolbarItem(placement: .primaryAction) { CategorizeSenderMenu(model: model) }
     }
 
     private func button(_ action: MainAction) -> some View {

@@ -15,6 +15,7 @@ mod account_menu;
 mod accounts;
 mod actions;
 mod auto_reply;
+mod categories;
 mod compose;
 mod customize;
 mod error;
@@ -51,6 +52,7 @@ pub use organize::{ManageFoldersHold, OrganizeHold};
 pub use smart::{SenderCardData, SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle, SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData};
 #[cfg(feature = "fake")]
 pub use smart::SmartEditorHold;
+pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
 pub use customize::{CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData, CustomizeRowData};
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use actions::{

@@ -284,6 +284,15 @@ public final class MainModel {
     /// The sidebar's naming and removal sheets.
     public let accountSheets: AccountSheets
     private var list: ListHandle?
+    var categoryList: ListHandle? { list }
+    var isClosed: Bool { closed }
+    @ObservationIgnored var barTicket = 0
+    /// How the bar is read; tests put their own here to hold an answer.
+    @ObservationIgnored var barReader: (@MainActor () async -> CategoryBarData?)?
+    /// The tabs over the inbox, or none where Rust shows no bar.
+    public internal(set) var categoryBar: CategoryBarData?
+    /// Gmail's wish for the settings permission, while the question shows.
+    public internal(set) var permission: PermissionAsk?
     private var listTask: Task<Void, Never>?
 
     public init(mail: PenguinMail) {
@@ -389,6 +398,7 @@ public final class MainModel {
             Task { await refreshSidebar() }
         case .countsStale, .labelsChanged, .accountState:
             Task { await refreshSidebar() }
+            Task { await refreshCategoryBar() }
         case .settingsChanged(let effects):
             if effects.contains(where: { [.rowAppearance, .rowColors, .listShape].contains($0) }) {
                 Task { await readLook() }
@@ -559,7 +569,9 @@ public final class MainModel {
         rows = []
         hasMore = false
         deselect()
+        categoryBar = nil
         list?.show(mailbox: key)
+        Task { await refreshCategoryBar() }
         // A mailbox chosen in the sidebar replaces the search.
         searchText = ""
     }

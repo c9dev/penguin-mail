@@ -41,6 +41,7 @@ use mailrs_client::settings::{ListDensity, ListLayout};
 
 use crate::PenguinMail;
 use crate::accounts::{self, MailboxKey};
+use crate::categories::{CategoryBarData, CategoryKind};
 use crate::error::FfiError;
 use crate::events::{EngineEvent, EngineListener};
 use crate::owner::{Owned, Preferences, TaskSpawner};
@@ -554,6 +555,30 @@ impl ListHandle {
         self.on_list(|list| list.ask(Asked::More));
     }
 
+    /// The inbox's category tabs, or none where the mailbox shows no bar.
+    /// The tab Rust has chosen comes with them: a mailbox that has the
+    /// other kind of bar moves to that bar's first tab, as the GTK window
+    /// does, and lists again.
+    pub async fn category_bar(&self) -> Result<Option<CategoryBarData>, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(
+            move |owned| -> LocalBoxFuture<'static, Option<CategoryBarData>> {
+                let list = owned.lists.borrow().get(&key).cloned();
+                Box::pin(async move { list?.category_bar(&owned).await })
+            },
+        )
+        .await
+    }
+
+    /// The reader chose a tab of the category bar.
+    pub fn show_category(&self, category: CategoryKind) {
+        self.on_list(move |list| {
+            let category = category.into();
+            list.run.change(|screen| screen.choose_category(category));
+        });
+    }
+
     /// Lists the mailbox on screen again, leaving its rows up until the
     /// new ones land.
     pub fn reload(&self) {
@@ -821,6 +846,54 @@ impl OpenList {
 }
 
 impl OpenList {
+    /// Lists the mailbox on screen again from the servers.
+    pub(crate) fn reload_remote(&self) {
+        if self.waiting.borrow().is_none() {
+            self.run.reload_remote();
+        }
+    }
+
+    /// See [`ListHandle::category_bar`].
+    async fn category_bar(&self, owned: &Rc<Owned>) -> Option<CategoryBarData> {
+        if self.waiting.borrow().is_some() {
+            return None;
+        }
+        let settings = owned.settings.settings();
+        let mailbox = self.run.mailbox();
+        let ids: Vec<AccountId> = self
+            .shared
+            .accounts
+            .borrow()
+            .iter()
+            .map(|(account, _)| account.id)
+            .collect();
+        let pane = ListPane(Rc::clone(&self.shared));
+        let bar =
+            mailrs_client::offered::inbox_bar(settings.inbox_categories, &mailbox, &ids, |id| {
+                pane.offers(id)
+            })?;
+        let current = self.run.category();
+        let next = mailrs_client::offered::category_after(bar, current, settings.default_category);
+        if next != current {
+            self.run.change(|screen| screen.choose_category(next));
+        }
+        let view = accounts::view(&settings, Some(next));
+        let lists = owned.core.lists();
+        let shown = mailbox.clone();
+        let counts = owned
+            .core
+            .call(async move { lists.cached_counts(&[], &shown, &view).await })
+            .await
+            .ok()?;
+        Some(CategoryBarData {
+            chips: mailrs_client::categories::chips(bar, &counts.categories)
+                .into_iter()
+                .map(Into::into)
+                .collect(),
+            selected: next.into(),
+        })
+    }
+
     fn new(owned: &Rc<Owned>, sink: Arc<dyn ListSink>, hold: Option<Holding>) -> Rc<OpenList> {
         let shared = Rc::new(Shared {
             core: Rc::clone(&owned.core),
@@ -873,7 +946,10 @@ impl OpenList {
         }
         match asked {
             Asked::Show(key) => {
-                let mailbox = key.mailbox(&self.shared.accounts.borrow(), &self.shared.settings.settings());
+                let mailbox = key.mailbox(
+                    &self.shared.accounts.borrow(),
+                    &self.shared.settings.settings(),
+                );
                 self.run.change(|screen| Some(screen.show(mailbox, false)));
             }
             Asked::Typed(text) => self.run.typed(&text),

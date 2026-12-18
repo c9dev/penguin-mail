@@ -35,6 +35,16 @@ public struct MainView: View {
             }
         }
         .toolbar { MainToolbar(model: model) }
+        .alert(
+            model.permission?.heading ?? "",
+            isPresented: Binding(get: { model.permission != nil }, set: { if !$0 { model.dismissPermission() } }),
+            presenting: model.permission
+        ) { _ in
+            Button(tr("Not Now"), role: .cancel) { model.dismissPermission() }
+            Button(tr("Grant Access")) { Task { await model.grantAccess() } }
+        } message: { ask in
+            Text(ask.body)
+        }
         .modifier(SidebarMenuAlerts(model: model))
         .modifier(FolderAlerts(model: model))
         .sheet(item: Bindable(model).reminding) { ask in RemindSheet(model: model, ask: ask) }

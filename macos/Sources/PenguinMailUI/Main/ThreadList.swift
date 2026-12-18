@@ -27,6 +27,9 @@ struct ThreadList: View {
         } primaryAction: { keys in
             if let key = keys.first { model.openInWindow(key) }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let bar = model.categoryBar { CategoryBar(model: model, bar: bar) }
+        }
         .onExitCommand { model.select(many: []) }
         .listStyle(.inset)
         .alternatingRowBackgrounds(.disabled)

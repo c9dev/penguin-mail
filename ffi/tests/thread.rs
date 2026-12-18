@@ -857,3 +857,48 @@ fn two_conversations_open_at_once_each_draw_their_own() {
         );
     }
 }
+
+#[test]
+fn categorizing_a_sender_says_so() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        // Nothing on screen: nobody to categorize.
+        let thread = Arc::clone(&open.thread);
+        let nobody = running
+            .wait(30, async move {
+                thread
+                    .categorize_sender(mailrs_ffi::CategoryKind::Promotions)
+                    .await
+            })
+            .unwrap();
+        assert!(
+            matches!(nobody, mailrs_ffi::CategorizeAnswer::Failed { .. }),
+            "{mode:?}: {nobody:?}"
+        );
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        let thread = Arc::clone(&open.thread);
+        let choices = running
+            .wait(30, async move { thread.categorize_choices().await })
+            .unwrap();
+        assert!(!choices.is_empty(), "{mode:?}: the account offers slices");
+        let thread = Arc::clone(&open.thread);
+        let answer = running
+            .wait(30, async move {
+                thread
+                    .categorize_sender(mailrs_ffi::CategoryKind::Promotions)
+                    .await
+            })
+            .unwrap();
+        match answer {
+            mailrs_ffi::CategorizeAnswer::Done { line }
+            | mailrs_ffi::CategorizeAnswer::NeedsPermission { line, .. } => {
+                assert!(line.contains("Promotions"), "{mode:?}: {line}");
+            }
+            other => panic!("{mode:?}: {other:?}"),
+        }
+    }
+}
