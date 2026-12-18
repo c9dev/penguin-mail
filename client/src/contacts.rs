@@ -8,6 +8,9 @@ use mailrs_store::contacts::Suggestion;
 
 use crate::format::AccountName;
 
+/// The most suggestions a field shows at once.
+pub const SHOWN: usize = 6;
+
 /// The most account dots one suggestion shows. The tooltip names them all.
 pub const MOST_DOTS: usize = 3;
 

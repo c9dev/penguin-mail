@@ -350,6 +350,8 @@ pub(crate) struct Composing {
     /// Where the format a message starts as is read, so a message that
     /// comes back from Undo Send or a failure opens as a new one does.
     preferences: RefCell<Option<Rc<dyn Preferences>>>,
+    /// The people suggestions come from.
+    pub(crate) people: crate::recipients::People,
 }
 
 impl Composing {
@@ -499,6 +501,11 @@ impl SendNotices for Composing {
     }
 
     fn sent(&self, sent: Sent) {
+        // The person just wrote to these addresses, so the suggestions
+        // should offer them next time.
+        if sent.went == mailrs_client::sending::Went::Now {
+            self.people.stale();
+        }
         if let Some(listener) = self.listener() {
             listener.sent(sent.said);
         }
@@ -822,7 +829,7 @@ async fn forwarded_files(core: &Core, answering: &Answering, draft: &mut Draft) 
     }
 }
 
-type Answer<T> = LocalBoxFuture<'static, Result<T, FfiError>>;
+pub(crate) type Answer<T> = LocalBoxFuture<'static, Result<T, FfiError>>;
 
 #[uniffi::export]
 impl PenguinMail {

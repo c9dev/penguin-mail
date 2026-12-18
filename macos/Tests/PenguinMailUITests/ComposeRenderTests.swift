@@ -30,4 +30,33 @@ struct ComposeRenderTests {
             #expect(drawn > 300, "the sheet draws its picker: \(drawn) inked pixels")
         }
     }
+
+    @Test func theRecipientRowsRender() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let composing = try await model(mail)
+        composing.to.typing = "Ann Lee <ann@example.org>, bo@example.org, notanaddress, "
+        composing.cc.typing = "Mara Okafor <mara.okafor@example.org>, "
+        composing.to.suggester = { _, _, _ in
+            [
+                RecipientSuggestion(
+                    text: "Mara Okafor <mara.okafor@example.org>", name: "Mara Okafor",
+                    email: "mara.okafor@example.org", cue: "example.org", spoken: "contact in example.org",
+                    accounts: [1]),
+                RecipientSuggestion(
+                    text: "mark@example.org", name: nil, email: "mark@example.org",
+                    cue: "from mail", spoken: "from mail", accounts: []),
+            ]
+        }
+        composing.to.typing = "ma"
+        let limit = ContinuousClock.now + .seconds(10)
+        while composing.to.suggestions.isEmpty, ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let pictures = ThreadRowRenderTests()
+        let drawn = try pictures.render(
+            ComposeView(model: composing), named: "composer-recipients", dark: false,
+            size: CGSize(width: 640, height: 420))
+        #expect(drawn > 1500, "the composer draws its rows and chips: \(drawn) inked pixels")
+    }
 }

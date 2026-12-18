@@ -34,9 +34,9 @@ public final class ComposeModel {
 
     public private(set) var phase = Phase.editing
 
-    public var to: String { didSet { if to != oldValue { edited() } } }
-    public var cc: String { didSet { if cc != oldValue { edited() } } }
-    public var bcc: String { didSet { if bcc != oldValue { edited() } } }
+    public let to: Recipients
+    public let cc: Recipients
+    public let bcc: Recipients
     public var subject: String { didSet { if subject != oldValue { edited() } } }
     public var body: AttributedString { didSet { bodyChanged() } }
     public var selection = AttributedTextSelection()
@@ -75,7 +75,7 @@ public final class ComposeModel {
     /// How a message goes to Rust. A test holds an answer here.
     @ObservationIgnored var sender: (@MainActor (DraftData, SendWhenData, SendAnswer?) async throws -> SendOutcome)?
 
-    private let mail: PenguinMail
+    let mail: PenguinMail
     private let base: DraftData
     /// Set once the window is gone, so an answer that comes late changes
     /// nothing.
@@ -110,9 +110,9 @@ public final class ComposeModel {
         base = draft
         account = draft.account
         from = draft.from
-        to = draft.to.joined(separator: ", ")
-        cc = draft.cc.joined(separator: ", ")
-        bcc = draft.bcc.joined(separator: ", ")
+        to = Recipients(field: .to, mail: mail, texts: draft.to)
+        cc = Recipients(field: .cc, mail: mail, texts: draft.cc)
+        bcc = Recipients(field: .bcc, mail: mail, texts: draft.bcc)
         subject = draft.subject
         let text = RichTextBridge.attributed(fromHTML: draft.html)
         body = text
@@ -122,11 +122,39 @@ public final class ComposeModel {
         let html = RichTextBridge.html(from: text)
         lastBodyHTML = html
         opening = Opening(
-            from: draft.from, to: draft.to.joined(separator: ", "),
-            cc: draft.cc.joined(separator: ", "), bcc: draft.bcc.joined(separator: ", "),
+            from: draft.from, to: to.texts.joined(separator: ", "),
+            cc: cc.texts.joined(separator: ", "), bcc: bcc.texts.joined(separator: ", "),
             subject: draft.subject, html: html, attachments: draft.attachments)
         cameBack = unsaved
         edits = unsaved ? 1 : 0
+        for fields in [to, cc, bcc] {
+            fields.changed = { [weak self] in self?.edited() }
+            fields.sending = { [weak self] in self?.account }
+        }
+    }
+
+    /// Whether the Bcc row may be hidden: not while it holds an address,
+    /// so what goes out is always on screen.
+    public var bccCanHide: Bool { bcc.isEmpty }
+
+    /// The field `field` names.
+    public func recipients(_ field: RecipientField) -> Recipients {
+        switch field {
+        case .to: to
+        case .cc: cc
+        case .bcc: bcc
+        }
+    }
+
+    /// Moves chip `index` of `from` to the field `target`, showing the Bcc
+    /// row when that is where it goes.
+    public func move(chip index: Int, from: RecipientField, to target: RecipientField) {
+        let source = recipients(from)
+        guard from != target, source.chips.indices.contains(index) else { return }
+        let chip = source.chips[index]
+        source.remove(at: index)
+        if target == .bcc { showsBcc = true }
+        recipients(target).add([chip])
     }
 
     /// Reads the addresses the message may go out from.
@@ -140,6 +168,7 @@ public final class ComposeModel {
     /// Lets go of what the model started.
     public func stop() {
         stopped = true
+        for fields in [to, cc, bcc] { fields.stop() }
         autosave?.cancel()
         question = nil
         choosingTime = false
@@ -168,21 +197,14 @@ public final class ComposeModel {
         var data = base
         data.account = account
         data.from = from
-        data.to = Self.people(to)
-        data.cc = Self.people(cc)
-        data.bcc = Self.people(bcc)
+        data.to = to.texts
+        data.cc = cc.texts
+        data.bcc = bcc.texts
         data.subject = subject
         data.html = RichTextBridge.html(from: body)
         data.attachments = attachments
         data.draftId = savedDraftId ?? base.draftId
         return data
-    }
-
-    /// The field as the core reads it: one string it splits into
-    /// addresses itself, so a name with a comma in quotes stays whole.
-    private static func people(_ field: String) -> [String] {
-        let trimmed = field.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? [] : [trimmed]
     }
 
     // MARK: Editing
@@ -398,6 +420,7 @@ public final class ComposeModel {
     public func send(when: SendWhenData = .now, answer: SendAnswer? = nil) async {
         guard phase == .editing else { return }
         autosave?.cancel()
+        for fields in [to, cc, bcc] { fields.commit() }
         phase = .sending
         question = nil
         do {
@@ -464,7 +487,7 @@ public final class ComposeModel {
     /// saved copy, so only an empty one counts.
     private var holdsNothing: Bool {
         let empty =
-            to.isBlank && cc.isBlank && bcc.isBlank && subject.isBlank && attachments.isEmpty
+            to.isEmpty && cc.isEmpty && bcc.isEmpty && subject.isBlank && attachments.isEmpty
             && String(body.characters).isBlank
         // A draft the composer opened on was written over by its saves, so
         // leaving it as it opened still has to keep what they hold.
@@ -473,7 +496,8 @@ public final class ComposeModel {
         if cameBack { return false }
         if edits == 0 { return true }
         let now = Opening(
-            from: from, to: to, cc: cc, bcc: bcc, subject: subject,
+            from: from, to: to.texts.joined(separator: ", "), cc: cc.texts.joined(separator: ", "),
+            bcc: bcc.texts.joined(separator: ", "), subject: subject,
             html: RichTextBridge.html(from: body), attachments: attachments)
         return now == opening
     }

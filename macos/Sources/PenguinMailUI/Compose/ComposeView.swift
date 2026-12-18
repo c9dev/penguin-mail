@@ -19,6 +19,7 @@ public struct ComposeView: View {
     public var body: some View {
         VStack(spacing: 0) {
             fields
+                .zIndex(1)
             Divider()
             TextEditor(text: $model.body, selection: $model.selection)
                 .font(.body)
@@ -118,6 +119,7 @@ public struct ComposeView: View {
             .accessibilityLabel(tr("Attach Files…"))
             Menu {
                 Toggle(tr("Bcc Address Field"), isOn: $model.showsBcc)
+                    .disabled(!model.bccCanHide && model.showsBcc)
             } label: {
                 Label(tr("Header Fields"), systemImage: "line.3.horizontal")
             }
@@ -160,12 +162,15 @@ public struct ComposeView: View {
     /// Subject, and From last, only when there is a choice to make.
     private var fields: some View {
         VStack(spacing: 0) {
-            row(tr("To:")) { field(tr("To"), text: $model.to) }
+            row(tr("To:")) { RecipientRow(field: model.to, model: model, title: tr("To")) }
+            .zIndex(model.to.suggestions.isEmpty ? 0 : 2)
             hairline
-            row(tr("Cc:")) { field(tr("Cc"), text: $model.cc) }
+            row(tr("Cc:")) { RecipientRow(field: model.cc, model: model, title: tr("Cc")) }
+            .zIndex(model.cc.suggestions.isEmpty ? 0 : 2)
             if model.showsBcc {
                 hairline
-                row(tr("Bcc:")) { field(tr("Bcc"), text: $model.bcc) }
+                row(tr("Bcc:")) { RecipientRow(field: model.bcc, model: model, title: tr("Bcc")) }
+            .zIndex(model.bcc.suggestions.isEmpty ? 0 : 2)
             }
             hairline
             row(tr("Subject:")) { field(tr("Subject"), text: $model.subject) }

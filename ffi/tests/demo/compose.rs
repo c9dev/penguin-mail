@@ -1024,3 +1024,62 @@ fn the_send_later_choices_are_the_presets_in_words() {
         assert!(choices.iter().all(|c| !c.label.is_empty()), "{mode:?}: {choices:?}");
     }
 }
+
+#[test]
+fn a_sent_message_makes_the_suggestions_read_again() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
+        running.mail.accounts_changed();
+        let (account, _) = account(&mut running);
+        let ask = |running: &mut Running| {
+            let mail = Arc::clone(&running.mail);
+            running
+                .wait(30, mail.suggest_recipients("zed".into(), Vec::new(), None))
+                .expect("the suggestions answer")
+        };
+        assert!(ask(&mut running).is_empty(), "{mode:?}: nobody of that name yet");
+        // A contact that arrives after the list was read is not offered
+        // until something says the list is old.
+        on_owner(&mut running, move |core| {
+            Box::pin(async move {
+                core.write(move |conn| {
+                    mailrs_store::address_book::save(
+                        conn,
+                        &[mailrs_store::address_book::Contact {
+                            account_id: account,
+                            resource: "people/zed".into(),
+                            details: Default::default(),
+                            name: Some("Zed Zebra".into()),
+                            emails: vec!["zed@example.net".into()],
+                            organization: None,
+                            phone: None,
+                            photo_url: None,
+                            photo_file: None,
+                        }],
+                    )
+                })
+                .await
+                .expect("the contact is saved");
+            })
+        });
+        assert!(ask(&mut running).is_empty(), "{mode:?}: the list is read once");
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.net".into()];
+        draft.subject = "Hello".into();
+        draft.html = "<p>Nice to meet you.</p>".into();
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::Now, None),
+            SendOutcome::Handed,
+            "{mode:?}"
+        );
+        let Heard::Sent(_) = next(&mut running, &hearing) else {
+            panic!("{mode:?}: the message goes out at once");
+        };
+        let found = ask(&mut running);
+        assert_eq!(found.len(), 1, "{mode:?}: {found:?}");
+        assert_eq!(found[0].email, "zed@example.net", "{mode:?}");
+    }
+}

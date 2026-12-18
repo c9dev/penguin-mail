@@ -14,7 +14,7 @@ use mailrs_store::contacts::Suggestion;
 
 use crate::ui::safe_popover::safe_popup_at;
 use mailrs_client::compose::{format_recipients, parse_recipients};
-use mailrs_client::contacts::{cue, current_token, suggest};
+use mailrs_client::contacts::{SHOWN, cue, current_token, suggest};
 use mailrs_client::format::{account_color_index, account_label};
 
 /// Shared, replaceable list of people to suggest.
@@ -27,8 +27,6 @@ pub type Sending = Rc<Cell<Option<AccountId>>>;
 /// Runs with the field's text once a suggestion is picked, in place of
 /// the field showing it.
 type OnPick = dyn Fn(&str);
-
-const SHOWN: usize = 6;
 
 struct Completion {
     entry: gtk::Entry,

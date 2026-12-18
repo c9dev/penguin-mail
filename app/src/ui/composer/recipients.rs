@@ -18,6 +18,7 @@ use crate::ui::autocomplete::{self, Contacts, Sending};
 use crate::ui::roving::{self, Move};
 use crate::ui::{describe, name};
 use mailrs_client::compose::{is_address, parse_recipients};
+use mailrs_client::chips::{Field, after_removal, chip_name};
 use mailrs_domain::translate::{fill, gettext};
 
 pub struct Recipients {
@@ -202,38 +203,6 @@ fn covers(field: &gtk::FlowBox, x: f32, y: f32) -> bool {
         && y < at.y() + field.height() as f32
 }
 
-/// What one chip says out loud: the name it shows, the address behind it
-/// when they differ, and whether the address is one that could be sent to.
-/// Red on the chip is the only sign of that on screen.
-fn chip_name(shown: &str, email: &str, valid: bool) -> String {
-    let full = match shown == email {
-        true => shown.to_string(),
-        false => fill(
-            &gettext("{name}, {address}"),
-            &[("name", shown), ("address", email)],
-        ),
-    };
-    match valid {
-        true => full,
-        false => fill(
-            &gettext("{recipient}, not an address"),
-            &[("recipient", &full)],
-        ),
-    }
-}
-
-/// Which chip takes the focus once chip `index` of `before` is gone:
-/// `None` means the entry. Backspace moves back to the chip before it and
-/// Delete on to the one after, the way the two keys move through text.
-fn after_removal(index: usize, before: usize, backspace: bool) -> Option<usize> {
-    let left = before.saturating_sub(1);
-    match (left, backspace) {
-        (0, _) => None,
-        (_, true) => Some(index.saturating_sub(1)),
-        (_, false) => (index < left).then_some(index),
-    }
-}
-
 impl Recipients {
     /// A field holding `addresses`, with `placeholder` shown while empty.
     pub fn new(placeholder: &str, addresses: &[Address], contacts: Contacts) -> Rc<Recipients> {
@@ -386,11 +355,7 @@ impl Recipients {
             .borrow()
             .iter()
             .position(|s| std::ptr::eq(s.as_ptr(), Rc::as_ptr(self)));
-        let rows = [
-            gettext("Move to To"),
-            gettext("Move to Cc"),
-            gettext("Move to Bcc"),
-        ];
+        let rows = Field::ALL.map(Field::move_title);
         for (row, label) in rows.iter().enumerate() {
             if Some(row) != here {
                 let item = gio::MenuItem::new(Some(label), None);
@@ -1256,47 +1221,5 @@ pub(super) mod checks {
         a_chip_offers_itself_to_be_lifted();
         a_moved_recipient_leaves_one_field_and_lands_in_the_other();
         a_hidden_row_takes_no_drop();
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{after_removal, chip_name};
-
-    #[test]
-    fn a_chip_says_the_address_behind_the_name_it_shows() {
-        assert_eq!(
-            chip_name("Ann Lee", "ann@example.com", true),
-            "Ann Lee, ann@example.com"
-        );
-        assert_eq!(
-            chip_name("bo@example.com", "bo@example.com", true),
-            "bo@example.com"
-        );
-    }
-
-    #[test]
-    fn backspace_moves_back_a_chip_and_delete_moves_on() {
-        // Removing the third of five chips.
-        assert_eq!(after_removal(2, 5, true), Some(1));
-        assert_eq!(after_removal(2, 5, false), Some(2));
-    }
-
-    #[test]
-    fn removing_at_either_end_stays_on_the_chips_while_there_are_any() {
-        assert_eq!(after_removal(0, 3, true), Some(0));
-        assert_eq!(after_removal(2, 3, true), Some(1));
-        // Delete on the last chip has nothing after it but the entry.
-        assert_eq!(after_removal(2, 3, false), None);
-        assert_eq!(after_removal(0, 1, true), None);
-        assert_eq!(after_removal(0, 1, false), None);
-    }
-
-    #[test]
-    fn a_chip_the_colour_marks_as_wrong_says_so() {
-        assert_eq!(
-            chip_name("not an email", "not an email", false),
-            "not an email, not an address"
-        );
     }
 }

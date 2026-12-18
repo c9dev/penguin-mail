@@ -31,6 +31,7 @@ mod message_menus;
 mod organize;
 mod owner;
 mod queued;
+mod recipients;
 mod rules;
 mod settings;
 mod setup;
@@ -64,6 +65,7 @@ pub use commands::{
 pub use notify::{
     NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
+pub use recipients::{ChipData, MoveData, RecipientField, RecipientSuggestion};
 pub use compose::{
     AttachmentFile, DraftData, Identity, LaterChoice, LockedData, QuitOutcome, ReplyKindData,
     SendAnswer, SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData,

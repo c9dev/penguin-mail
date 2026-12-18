@@ -27,6 +27,7 @@ mod offline;
 mod organize;
 mod owners;
 mod queued;
+mod recipients;
 mod rules;
 mod settings;
 mod setup;

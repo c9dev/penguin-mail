@@ -17,6 +17,7 @@ pub mod categories;
 pub mod certificate;
 pub mod clock_format;
 pub mod compose;
+pub mod chips;
 pub mod contacts;
 pub mod core;
 pub mod demo;

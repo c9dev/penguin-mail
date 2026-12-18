@@ -105,7 +105,7 @@ struct ComposeModelTests {
         #expect(model.problems == asked)
         #expect(closed == 0)
         // Still open: it takes recipients and goes.
-        model.to = "ann@example.org"
+        model.to.typing = "ann@example.org"
         await model.send()
         #expect(model.problems.isEmpty)
         #expect(closed == 1)
@@ -118,7 +118,7 @@ struct ComposeModelTests {
         var reopened: [DraftData] = []
         sending.reopen = { reopened.append($0) }
         let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
-        model.to = "ann@example.org"
+        model.to.typing = "ann@example.org"
         model.subject = "Take this back"
         model.body.append(AttributedString("Wrong attachment, sorry."))
         await model.send()
