@@ -26,6 +26,7 @@ enum Seen {
     Patch(Vec<ArticlePatch>),
     Attachments(Vec<AttachmentRow>),
     OfferImages(Option<ImageOffer>),
+    Remember(#[allow(dead_code)] Option<mailrs_ffi::RememberData>),
     Toast(String),
     Cleared,
 }
@@ -48,6 +49,9 @@ impl ThreadSink for Recorder {
     }
     fn offer_images(&self, offer: Option<ImageOffer>) {
         let _ = self.0.try_send(Seen::OfferImages(offer));
+    }
+    fn offer_remember(&self, offer: Option<mailrs_ffi::RememberData>) {
+        let _ = self.0.try_send(Seen::Remember(offer));
     }
     fn toast(&self, text: String) {
         let _ = self.0.try_send(Seen::Toast(text));
@@ -1310,5 +1314,311 @@ fn rows_keep_their_paperclips_until_swift_hands_over_a_scaler() {
             _ => false,
         };
         assert!(!open.log.iter().any(drawn), "{mode:?}");
+    }
+}
+
+fn remembered(open: &Shown) -> Option<mailrs_ffi::RememberData> {
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Remember(offer) => Some(offer.clone()),
+        _ => None,
+    })?
+}
+
+#[test]
+fn a_one_time_load_offers_to_remember_the_sender() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the offer to load pictures", |o| {
+            o.offer().is_some()
+        });
+        open.thread.load_images(open.offer().unwrap());
+        open.until(&mut running, "the offer to remember", |o| {
+            remembered(o).is_some()
+        });
+        let offer = remembered(&open).unwrap();
+        assert_eq!(offer.sender, "statements@juniper.example", "{mode:?}");
+        assert_eq!(offer.domain.as_deref(), Some("juniper.example"), "{mode:?}");
+        assert_eq!(
+            offer.line, "Always load images from statements@juniper.example?",
+            "{mode:?}"
+        );
+        assert_eq!(
+            offer.from_domain.as_deref(),
+            Some("From Anyone at juniper.example"),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn always_loading_images_from_a_demo_sender_is_kept() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the offer to load pictures", |o| {
+            o.offer().is_some()
+        });
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(30, async move { thread.always_load_images(true).await })
+            .expect("remembered");
+        assert_eq!(
+            said, "Images from anyone at juniper.example will load from now on",
+            "{mode:?}"
+        );
+        open.until(&mut running, "the page to load its pictures", |o| {
+            o.log.iter().any(|s| {
+                matches!(
+                    s,
+                    Seen::Whole {
+                        images_allowed: true,
+                        ..
+                    }
+                )
+            })
+        });
+        // The next opening, from a handle of its own, asks nothing.
+        let mut again = Shown::open(&running);
+        again.thread.show(bank.key.clone());
+        again.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        again.settle(&mut running, 1);
+        assert!(again.offer().is_none(), "{mode:?}: remembered");
+        assert!(
+            again.log.iter().any(|s| matches!(
+                s,
+                Seen::Whole {
+                    images_allowed: true,
+                    ..
+                }
+            )),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn view_source_shows_the_message_as_it_arrived() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let (open, lake, _) = lake(&mut running);
+        let thread = Arc::clone(&open.thread);
+        let shown = running
+            .wait(30, async move { thread.source(None).await })
+            .expect("source");
+        assert_eq!(shown.title, "Message Source", "{mode:?}");
+        assert!(
+            shown.text.contains("Subject: Photos from the lake"),
+            "{mode:?}: {}",
+            shown.text
+        );
+        assert!(!shown.text.contains('\r'), "{mode:?}");
+        assert_eq!(shown.file_name, "Photos from the lake.eml", "{mode:?}");
+        assert!(!shown.raw.is_empty(), "{mode:?}");
+        let thread = Arc::clone(&open.thread);
+        let first = lake.messages[0].clone();
+        let named = running
+            .wait(30, async move { thread.source(Some(first)).await })
+            .expect("a named message");
+        assert!(named.text.contains("Subject:"), "{mode:?}");
+        let thread = Arc::clone(&open.thread);
+        let gone = running.wait(
+            30,
+            async move { thread.source(Some("nothing".into())).await },
+        );
+        assert!(gone.is_err(), "{mode:?}");
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_the_source() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "source",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the files", |o| {
+            o.log
+                .iter()
+                .any(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+        });
+        let thread = Arc::clone(&open.thread);
+        let answer = running.call(async move { thread.source(None).await });
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        let answered = running.wait(30, answer.recv()).unwrap();
+        assert!(
+            answered.is_err(),
+            "{mode:?}: the text of a conversation that left came back"
+        );
+        let mail = Arc::clone(&running.mail);
+        assert!(
+            !running.wait(30, mail.accounts()).unwrap().is_empty(),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn exporting_two_demo_threads_writes_an_mbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let thesis = demo_thread(&mut running, "Thesis chapter 3 feedback");
+        let mail = Arc::clone(&running.mail);
+        let keys = vec![lake.key.clone(), thesis.key.clone()];
+        let name = running.wait(30, mail.export_name(keys.clone())).unwrap();
+        assert!(name.starts_with("2 conversations "), "{mode:?}: {name}");
+        assert!(name.ends_with(".mbox"), "{mode:?}: {name}");
+        let one = running
+            .wait(30, mail.export_name(vec![lake.key.clone()]))
+            .unwrap();
+        assert!(one.starts_with("Photos from the lake "), "{mode:?}: {one}");
+        let dir = tempfile::tempdir().unwrap();
+        let to = dir.path().join(&name);
+        let line = running
+            .wait(30, mail.export(keys, to.to_string_lossy().into_owned()))
+            .unwrap();
+        assert_eq!(line, format!("Saved {name}"), "{mode:?}");
+        let written = std::fs::read_to_string(&to).unwrap();
+        assert!(
+            written.matches("\nFrom ").count() + usize::from(written.starts_with("From ")) >= 2,
+            "{mode:?}"
+        );
+        assert!(
+            written.contains("Subject: Photos from the lake"),
+            "{mode:?}"
+        );
+        // One message of the conversation on screen, as an .eml.
+        let mut open = Shown::open(&running);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        let thread = Arc::clone(&open.thread);
+        let eml = running
+            .wait(30, async move { thread.export_message_name(None).await })
+            .unwrap()
+            .expect("a name");
+        assert_eq!(eml.split(' ').next(), Some("Photos"), "{mode:?}: {eml}");
+        assert!(eml.ends_with(".eml"), "{mode:?}");
+        let to = dir.path().join(&eml);
+        let (thread, path) = (Arc::clone(&open.thread), to.to_string_lossy().into_owned());
+        let line = running
+            .wait(30, async move { thread.export_message(None, path).await })
+            .unwrap();
+        assert_eq!(line, format!("Saved {eml}"), "{mode:?}");
+        assert!(
+            std::fs::read_to_string(&to).unwrap().contains("Subject:"),
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn closing_the_conversation_still_hands_back_what_save_all_wrote() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "save_all",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the files", |o| {
+            o.log
+                .iter()
+                .any(|s| matches!(s, Seen::Attachments(items) if !items.is_empty()))
+        });
+        let folder = tempfile::tempdir().unwrap();
+        let (thread, message) = (Arc::clone(&open.thread), lake.messages[0].clone());
+        let to = folder.path().to_string_lossy().into_owned();
+        let answer = running.call(async move { thread.save_all(message, to).await });
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        // The files are on disk, so Swift is told where, to mark them; it
+        // is not told anything to say.
+        let saved = running.wait(30, answer.recv()).unwrap().expect("the paths");
+        assert_eq!(saved.paths.len(), 2, "{mode:?}");
+        assert!(saved.line.is_empty(), "{mode:?}: {}", saved.line);
+        assert!(folder.path().join("ridge.jpg").exists(), "{mode:?}");
+    }
+}
+
+#[test]
+fn zooming_the_text_is_kept_in_the_settings() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        assert_eq!(running.wait(30, mail.text_zoom()).unwrap(), 1.0, "{mode:?}");
+        assert_eq!(
+            running.wait(30, mail.step_text_size(1)).unwrap(),
+            1.15,
+            "{mode:?}"
+        );
+        assert_eq!(
+            running.wait(30, mail.step_text_size(1)).unwrap(),
+            1.3,
+            "{mode:?}"
+        );
+        // The largest size is the end of the steps.
+        assert_eq!(
+            running.wait(30, mail.step_text_size(1)).unwrap(),
+            1.3,
+            "{mode:?}"
+        );
+        assert_eq!(running.wait(30, mail.text_zoom()).unwrap(), 1.3, "{mode:?}");
+        assert_eq!(
+            running.wait(30, mail.step_text_size(-3)).unwrap(),
+            0.9,
+            "{mode:?}"
+        );
+        assert_eq!(
+            running.wait(30, mail.step_text_size(0)).unwrap(),
+            1.0,
+            "{mode:?}"
+        );
     }
 }

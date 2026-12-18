@@ -18,6 +18,7 @@ impl ThreadSink for Quiet {
     fn attachments(&self, _: Vec<AttachmentRow>) {}
     fn offer_images(&self, _: Option<ImageOffer>) {}
     fn toast(&self, _: String) {}
+    fn offer_remember(&self, _offer: Option<mailrs_ffi::RememberData>) {}
     fn cleared(&self) {}
 }
 

@@ -127,6 +127,17 @@ impl Ports {
     }
 }
 
+impl Ports {
+    /// The senders whose pictures may load, as last read.
+    pub(super) fn image_senders(&self) -> Vec<ImageSender> {
+        self.known.borrow().image_senders.clone()
+    }
+
+    pub(super) fn set_image_senders(&self, list: Vec<ImageSender>) {
+        self.known.borrow_mut().image_senders = list;
+    }
+}
+
 impl Screen for Ports {
     fn is_showing(&self, target: &Target) -> bool {
         self.view.is_showing(target)

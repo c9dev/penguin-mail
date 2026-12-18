@@ -453,6 +453,7 @@ impl ThreadSink for Unseen {
     fn attachments(&self, _items: Vec<AttachmentRow>) {}
     fn offer_images(&self, _offer: Option<ImageOffer>) {}
     fn toast(&self, _text: String) {}
+    fn offer_remember(&self, _offer: Option<mailrs_ffi::RememberData>) {}
     fn cleared(&self) {}
 }
 

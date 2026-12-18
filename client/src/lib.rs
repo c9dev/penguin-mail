@@ -23,6 +23,7 @@ pub mod diff;
 pub mod empty_folder;
 pub mod filing;
 pub mod event_reminders;
+pub mod export_words;
 pub mod exe;
 pub mod folders;
 pub mod format;

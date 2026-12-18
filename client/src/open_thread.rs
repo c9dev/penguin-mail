@@ -25,6 +25,7 @@ pub mod queued;
 mod receipt;
 pub mod run;
 pub mod scripts;
+pub mod source;
 
 use crate::inline::InlineImage;
 pub use loose::{Loose, Origin, Parsed};
@@ -683,6 +684,30 @@ impl OpenThread {
             })
             .map(|(id, body)| (id.clone(), Arc::clone(body)))
             .collect()
+    }
+}
+
+/// A message with nothing set but its id, for tests of the code that reads
+/// an open thread.
+#[cfg(test)]
+pub(crate) fn test_meta(id: &str) -> MessageMeta {
+    MessageMeta {
+        account_id: 1,
+        id: id.to_string(),
+        thread_id: "t1".to_string(),
+        rfc822_msgid: None,
+        from: None,
+        to: Vec::new(),
+        cc: Vec::new(),
+        subject: String::new(),
+        date: 0,
+        snippet: String::new(),
+        size: 0,
+        has_attachments: false,
+        held: mailrs_domain::Memberships::read(),
+        roles: vec![],
+        list_unsubscribe: None,
+        one_click: false,
     }
 }
 

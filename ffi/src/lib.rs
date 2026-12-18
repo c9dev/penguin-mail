@@ -20,6 +20,7 @@ mod compose;
 mod customize;
 mod error;
 mod events;
+mod export;
 mod faces;
 mod filing;
 mod hidden;
@@ -136,8 +137,8 @@ pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowD
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{
-    ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, PreviewData, SavedAll, Scaler,
-    ThemeKind, ThreadHandle, ThreadSink,
+    ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, PreviewData, RememberData, SavedAll,
+    Scaler, SourceData, ThemeKind, ThreadHandle, ThreadSink,
 };
 pub use words::{Pair, fill, tr, tr_plural};
 

@@ -34,8 +34,10 @@ use crate::{FfiError, PenguinMail};
 
 mod files;
 mod ports;
+mod reading;
 
 pub use files::{PreviewData, SavedAll, Scaler};
+pub use reading::{RememberData, SourceData};
 use ports::Ports;
 
 /// Where a page with no address of its own loads from: nowhere, so it
@@ -167,6 +169,9 @@ pub trait ThreadSink: Send + Sync {
     fn offer_images(&self, offer: Option<ImageOffer>);
     /// Something to say at the bottom of the window.
     fn toast(&self, text: String);
+    /// The offer to remember the newest sender's pictures, made after the
+    /// thread's were loaded for this once. None takes it back.
+    fn offer_remember(&self, offer: Option<RememberData>);
     /// The conversation left: show nothing.
     fn cleared(&self);
 }
@@ -256,7 +261,7 @@ impl ThreadHandle {
     /// is the one the person answered; nothing loads unless it still
     /// describes the thread shown.
     pub fn load_images(&self, offer: ImageOffer) {
-        self.on_thread(move |open| open.view.allow_images(&offer.into()));
+        self.on_thread(move |open| open.load_images(&offer.into()));
     }
 
     /// The picture the page asks for at `address`, a `mailrs-cid:`
