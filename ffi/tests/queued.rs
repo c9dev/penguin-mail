@@ -1,0 +1,140 @@
+//! Messages waiting to go out: the card above one, and Send Now, Edit,
+//! Delete and Cancel Send, under both owners.
+
+mod common;
+
+use std::sync::Arc;
+
+use common::list::Shown;
+use common::{BOTH, Running, demo_lock};
+use mailrs_ffi::{
+    ArticlePatch, AttachmentRow, ImageOffer, MailboxKey, QueuedButtonKind, ThemeKind, ThreadHandle,
+    ThreadKey, ThreadSink,
+};
+
+struct Quiet;
+
+impl ThreadSink for Quiet {
+    fn whole(&self, _: String, _: String, _: bool) {}
+    fn patch(&self, _: Vec<ArticlePatch>) {}
+    fn attachments(&self, _: Vec<AttachmentRow>) {}
+    fn offer_images(&self, _: Option<ImageOffer>) {}
+    fn toast(&self, _: String) {}
+    fn cleared(&self) {}
+}
+
+/// The rows the Outbox lists in `mailbox`.
+fn rows(running: &mut Running, mailbox: MailboxKey) -> Vec<ThreadKey> {
+    let mut shown = Shown::open(running);
+    shown.list.show(mailbox.clone());
+    shown.until(running, "the rows", |s| {
+        s.set_rows() > 0 && s.showing() == Some(&mailbox)
+    });
+    shown.rows.iter().map(common::list::key).collect()
+}
+
+fn card(running: &mut Running, thread: &Arc<ThreadHandle>) -> Option<mailrs_ffi::QueuedCardData> {
+    let thread = Arc::clone(thread);
+    running
+        .wait(30, async move { thread.queued_card().await })
+        .unwrap()
+}
+
+#[test]
+fn a_stuck_message_offers_edit_send_now_and_delete() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let queued = rows(&mut running, MailboxKey::Outbox);
+        assert!(!queued.is_empty(), "{mode:?}: the demo has a stuck message");
+        let thread = Arc::clone(&running.mail).open_thread(Arc::new(Quiet), ThemeKind::Light);
+        thread.show(queued[0].clone());
+        let mut found = None;
+        for _ in 0..200 {
+            found = card(&mut running, &thread);
+            if found.is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        let found = found.expect("the card");
+        let kinds: Vec<QueuedButtonKind> = found.buttons.iter().map(|b| b.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                QueuedButtonKind::Edit,
+                QueuedButtonKind::SendNow,
+                QueuedButtonKind::Delete
+            ],
+            "{mode:?}"
+        );
+        assert_eq!(found.title, "This message has not been sent", "{mode:?}");
+    }
+}
+
+#[test]
+fn editing_a_queued_message_takes_it_out_and_gives_its_draft() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let queued = rows(&mut running, MailboxKey::Outbox);
+        let key = queued[0].clone();
+        let mail = Arc::clone(&running.mail);
+        let draft = running
+            .wait(30, async move { mail.edit_queued(key).await })
+            .expect("the draft");
+        assert!(
+            !draft.subject.is_empty() && !draft.to.is_empty(),
+            "{mode:?}: {draft:?}"
+        );
+        let now = rows_after(&mut running);
+        assert_eq!(now, queued.len() - 1, "{mode:?}: it left the outbox");
+    }
+}
+
+/// How many rows the Outbox lists now.
+fn rows_after(running: &mut Running) -> usize {
+    let mut shown = Shown::open(running);
+    shown.list.show(MailboxKey::Outbox);
+    shown.until(running, "the outbox", |s| {
+        s.showing() == Some(&MailboxKey::Outbox)
+    });
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    shown.until(running, "its rows", |s| {
+        s.showing() == Some(&MailboxKey::Outbox)
+    });
+    shown.rows.len()
+}
+
+#[test]
+fn deleting_a_queued_message_says_it_will_not_be_sent() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let queued = rows(&mut running, MailboxKey::Outbox);
+        let mail = Arc::clone(&running.mail);
+        let keys = vec![queued[0].clone()];
+        let line = running
+            .wait(30, async move { mail.drop_queued(keys).await })
+            .expect("a line");
+        assert_eq!(line, "Deleted. It will not be sent.", "{mode:?}");
+    }
+}
+
+#[test]
+fn canceling_a_scheduled_message_says_where_it_went() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let later = rows(&mut running, MailboxKey::Scheduled);
+        assert!(
+            !later.is_empty(),
+            "{mode:?}: the demo has a Send Later message"
+        );
+        let mail = Arc::clone(&running.mail);
+        let cancelled = running
+            .wait(30, async move { mail.cancel_scheduled(later).await })
+            .expect("the lines");
+        assert!(!cancelled.lines.is_empty(), "{mode:?}: {cancelled:?}");
+    }
+}

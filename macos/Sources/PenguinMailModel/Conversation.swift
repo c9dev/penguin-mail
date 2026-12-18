@@ -15,6 +15,17 @@ public final class Conversation {
     public private(set) var patch: PatchState?
     public private(set) var attachments: [AttachmentRow] = []
     public private(set) var imageOffer: ImageOffer?
+    /// The card above a queued message, while the conversation is one.
+    public private(set) var queued: QueuedCardData?
+
+    /// Reads the card again and keeps what Rust says, unless the thread
+    /// changed meanwhile.
+    public func refreshQueued() async {
+        let card = await readQueuedCard()
+        queued = card
+    }
+
+    func queuedAnswer(_ card: QueuedCardData?) { queued = card }
 
     /// The senders of a conversation whose remote pictures the person is
     /// being asked about, while the question is up.

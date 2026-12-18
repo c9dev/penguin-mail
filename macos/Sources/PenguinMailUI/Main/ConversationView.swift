@@ -9,6 +9,8 @@ struct ConversationView: View {
     let conversation: Conversation
     /// What runs a message menu's items, or nil where there is none.
     var host: MessageMenuHost?
+    /// What a queued card's button does, or nil where none acts.
+    var queuedPress: ((QueuedButtonKind) -> Void)?
     /// A `mailto:` link in a message, for the window to answer.
     let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
@@ -27,6 +29,9 @@ struct ConversationView: View {
                         }
                         .padding(8)
                         .background(.bar)
+                    }
+                    if let card = conversation.queued, let queuedPress {
+                        QueuedCard(card: card, press: queuedPress)
                     }
                     WebPage(
                         page: conversation.page,
@@ -51,6 +56,11 @@ struct ConversationView: View {
                     }
                 }
             }
+        }
+        // Rust says whether the thread shown is a queued message, and its
+        // card follows each page and patch: the line ages as the hour nears.
+        .task(id: [conversation.page?.id ?? 0, conversation.patch?.id ?? 0]) {
+            await conversation.refreshQueued()
         }
         .popover(
             item: Binding(get: { conversation.card }, set: { if $0 == nil { conversation.closeCard() } }),

@@ -187,7 +187,7 @@ impl Composing {
     /// Gives `draft` a composer and the form Swift edits. A folded quote
     /// goes into the body under the writer's words, where Swift shows it.
     /// The signature stays the plain one the body carries.
-    fn open(&self, mut draft: Draft, reply_to: Option<ThreadKey>) -> DraftData {
+    pub(crate) fn open(&self, mut draft: Draft, reply_to: Option<ThreadKey>) -> DraftData {
         if let Some(history) = draft.take_history() {
             draft.markdown = unfolded_markdown(&draft.markdown, &history.markdown);
             draft.rich = draft

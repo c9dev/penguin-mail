@@ -409,6 +409,21 @@ impl ThreadHandle {
 }
 
 impl ThreadHandle {
+    /// Reads the open thread with `read`, on the owner's thread. None with
+    /// nothing on screen.
+    pub(crate) async fn read_open<R: Send + 'static>(
+        &self,
+        read: impl FnOnce(&OpenThread) -> R + Send + 'static,
+    ) -> Result<Option<R>, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move { open.and_then(|open| open.view.read(read)) })
+        })
+        .await
+    }
+
     fn on_thread(&self, job: impl FnOnce(&Rc<OpenConversation>) + Send + 'static) {
         let Some(mail) = self.mail.upgrade() else {
             return;

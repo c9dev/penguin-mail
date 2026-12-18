@@ -88,11 +88,9 @@ impl QueuedCard {
     }
 
     pub fn show(&self, unsent: &Unsent) {
-        self.title.set_text(&match unsent.stuck {
-            true => gettext("This message has not been sent"),
-            false => gettext("This message is waiting to be sent"),
-        });
-        self.detail.set_text(&unsent.line);
+        let card = mailrs_client::queued::card(unsent);
+        self.title.set_text(&card.title);
+        self.detail.set_text(&card.detail);
         self.stuck.set_visible(unsent.stuck);
         self.later.set_visible(!unsent.stuck);
         self.widget.set_visible(true);

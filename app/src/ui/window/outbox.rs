@@ -164,11 +164,7 @@ impl MainWindow {
             }
             this.left_queue(&view);
             this.scheduled_changed();
-            this.toast(&if count == 1 {
-                gettext("Deleted. It will not be sent.")
-            } else {
-                gettext("Deleted. They will not be sent.")
-            });
+            this.toast(&mailrs_client::queued::dropped_line(count));
         });
     }
 }
