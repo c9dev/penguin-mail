@@ -18,7 +18,12 @@ public struct ComposeView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
+            if let locked = model.locked {
+                LockedBanner(model: model, locked: locked)
+                Divider()
+            }
             fields
+                .disabled(model.locked != nil)
                 .zIndex(1)
             Divider()
             if model.markdownBarShown {
@@ -35,6 +40,7 @@ public struct ComposeView: View {
                         .background(.background)
                 }
             }
+            .allowsHitTesting(model.locked == nil)
             if !model.attachments.isEmpty {
                 Divider()
                 files
@@ -117,7 +123,7 @@ public struct ComposeView: View {
                 send()
             }
             .keyboardShortcut("d", modifiers: [.command, .shift])
-            .disabled(model.phase != .editing)
+            .disabled(model.phase != .editing || model.locked != nil)
             .help(tr("Send"))
             .accessibilityLabel(tr("Send"))
         }

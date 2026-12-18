@@ -224,6 +224,18 @@ struct MainToolbar: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) { button(.newMessage) }
+        ToolbarItem(placement: .primaryAction) {
+            if model.showsDrafts {
+                Button {
+                    Task { await model.editDraft() }
+                } label: {
+                    Label(tr("Edit"), systemImage: "square.and.pencil")
+                }
+                .disabled(model.selection == nil)
+                .help(tr("Edit"))
+                .accessibilityLabel(tr("Edit"))
+            }
+        }
         ToolbarItemGroup(placement: .primaryAction) {
             ForEach([MainAction.archive, .trash, .junk]) { button($0) }
         }

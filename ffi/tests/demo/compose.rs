@@ -1089,7 +1089,7 @@ fn a_sent_message_makes_the_suggestions_read_again() {
 }
 
 /// The demo account whose Gmail knows two send-as addresses.
-fn fernwood(running: &mut Running) -> (AccountId, String) {
+pub(crate) fn fernwood(running: &mut Running) -> (AccountId, String) {
     writers(running)
         .into_iter()
         .find(|(_, email)| email == "dana@fernwood.example")

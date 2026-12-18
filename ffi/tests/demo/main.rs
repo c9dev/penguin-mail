@@ -18,6 +18,7 @@ mod auto_reply;
 mod body;
 mod commands;
 mod compose;
+mod drafts;
 mod faces;
 mod hidden;
 mod keychain;

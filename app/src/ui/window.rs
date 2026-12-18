@@ -16,7 +16,7 @@ use mailrs_domain::{
 use mailrs_store::services::ServiceKind;
 use mailrs_sync::sign_in::{Browser, Wanted};
 use mailrs_sync::{
-    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Reopened, Scope,
+    Emptiable, History, MailAction, MovedFrom, Offers, Permitted, Scope,
     View, Withheld,
 };
 
@@ -2898,122 +2898,34 @@ impl MainWindow {
         let Some((account_id, thread_id, in_thread, message)) = found else {
             return;
         };
-        let Some(sync) = self.core.account(account_id) else {
-            return;
-        };
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
-            let (s, m) = (sync.clone(), message.id.clone());
-            let mut draft_id = this
-                .core
-                .call(async move { s.draft_id_for(&m).await })
-                .await
-                .ok()
-                .flatten();
-            let waiting = match draft_id.clone() {
-                Some(id) => {
-                    let outbox = this.core.outbox();
-                    this.core
-                        .call(async move { outbox.find_draft(account_id, &id).await })
-                        .await
-                        .ok()
-                        .flatten()
-                }
-                None => None,
-            };
-            // A copy the server holds for Send Later is called back before
-            // the composer may touch it, or the server would send it beside
-            // whatever the person does here.
-            let mut source = message.id.clone();
-            let mut kept_bytes = None;
-            let mut locked = None;
-            // The row of a held message called back for this composer.
-            let mut reopened = None;
-            let send_at = waiting.as_ref().map(|row| row.send_at);
-            if let Some(row) = waiting.filter(|row| row.held.is_some()) {
-                let (outbox, id) = (this.core.outbox(), row.id);
-                match this
-                    .core
-                    .call(async move { outbox.reopen_held(id).await })
-                    .await
-                {
-                    Ok(Reopened::Free) => {}
-                    Ok(Reopened::Draft(now)) => {
-                        reopened = Some(now.id);
-                        draft_id = now.draft_id.clone();
-                        source = now.message_id.clone().unwrap_or(source);
-                        kept_bytes = now.raw;
+            let blank = app.blank_draft(account_id);
+            let opened =
+                mailrs_client::drafts::reopen(&this.core, blank, &thread_id, in_thread, &message)
+                    .await;
+            let opening = match opened {
+                Ok(opening) => opening,
+                Err(refused) => {
+                    if refused.scheduled_changed {
                         this.scheduled_changed();
                     }
-                    Ok(Reopened::AlreadySent) => {
-                        this.scheduled_changed();
-                        return this.toast(&gettext("The server had already sent this message."));
+                    if !refused.words.is_empty() {
+                        this.toast(&refused.words);
                     }
-                    Ok(Reopened::Gone) => {
-                        this.scheduled_changed();
-                        return this.toast(&gettext(
-                            "This message was canceled in another app and is no longer in Drafts.",
-                        ));
-                    }
-                    Ok(Reopened::Locked { notice, can_cancel }) => {
-                        let target = row.thread_id.clone().map(|thread| Target {
-                            account_id,
-                            thread_id: thread,
-                            message_id: row.message_id.clone(),
-                        });
-                        locked = Some((notice, target.filter(|_| can_cancel)));
-                        // The server's copy has no Bcc; the row's bytes do.
-                        kept_bytes = row.raw.clone();
-                        draft_id = None;
-                    }
-                    Err(err) => {
-                        return this.toast(&with_reason(
-                            &gettext("Could not open the draft: {reason}"),
-                            &err,
-                            &[],
-                        ));
-                    }
-                }
-            }
-            let mut draft = app.blank_draft(account_id);
-            // Only the message as Gmail holds it carries the Bcc, the reply
-            // headers and the bytes of the files, readable or encrypted.
-            // Opening without them would save a draft that had lost them.
-            let raw = match kept_bytes {
-                Some(raw) => raw,
-                None => {
-                    let s = sync.clone();
-                    match this
-                        .core
-                        .call(async move { s.raw_message(&source).await })
-                        .await
-                    {
-                        Ok(raw) => raw.as_ref().clone(),
-                        Err(err) => {
-                            return this.toast(&with_reason(
-                                &gettext("Could not open the draft: {reason}"),
-                                &err,
-                                &[],
-                            ));
-                        }
-                    }
+                    return;
                 }
             };
-            if let Err(problem) =
-                mailrs_client::protection::saving::reopened(&this.core, raw, &mut draft).await
-            {
-                return this.toast(&problem);
+            if opening.scheduled_changed {
+                this.scheduled_changed();
             }
-            draft.thread_id = in_thread.then_some(thread_id);
-            draft.send_at = send_at;
-            draft.draft_id = draft_id;
             // The composer that saved it signed it then.
-            let Some(composer) = app.open_composer(draft, Signature::AsWritten) else {
+            let Some(composer) = app.open_composer(opening.draft, Signature::AsWritten) else {
                 return;
             };
             // Closed as it opened, it goes back to the server for its hour,
             // so it still goes with the laptop shut.
-            if let Some(id) = reopened {
+            if let Some(id) = opening.reopened {
                 let weak = Rc::downgrade(&this);
                 composer.on_closed_unchanged(Box::new(move || {
                     if let Some(win) = weak.upgrade() {
@@ -3021,7 +2933,7 @@ impl MainWindow {
                     }
                 }));
             }
-            if let Some((notice, target)) = locked {
+            if let Some((notice, target)) = opening.locked {
                 let cancel = target.map(|target| {
                     let weak = Rc::downgrade(&this);
                     Box::new(move || {

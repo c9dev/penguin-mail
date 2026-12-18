@@ -143,6 +143,8 @@ struct ComposerWindow: View {
             }
             let made = ComposeModel(mail: core.mail, draft: pending.draft, unsaved: pending.unsaved)
             made.closeWindow = { dismiss() }
+            made.told = { core.main.say($0) }
+            made.reopen = { core.openComposer($0, unsaved: true) }
             made.chooseFiles = { await FilePanels.attach() }
             made.choosePictures = { await FilePanels.pictures() }
             core.composers.add(made, reveal: {

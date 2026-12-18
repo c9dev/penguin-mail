@@ -25,7 +25,14 @@ struct ThreadList: View {
                 RowMenuItems(model: model, key: key)
             }
         } primaryAction: { keys in
-            if let key = keys.first { model.openInWindow(key) }
+            guard let key = keys.first else { return }
+            // In Drafts a draft opens to be written; elsewhere the
+            // conversation opens to be read.
+            if model.showsDrafts {
+                Task { await model.editDraft(key) }
+            } else {
+                model.openInWindow(key)
+            }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
             if let bar = model.categoryBar { CategoryBar(model: model, bar: bar) }

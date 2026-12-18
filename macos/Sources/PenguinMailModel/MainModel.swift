@@ -960,6 +960,39 @@ public final class MainModel {
         }
     }
 
+    /// Whether the mailbox shown is a Drafts folder, where Return and the
+    /// toolbar's Edit open the draft in its composer.
+    public var showsDrafts: Bool {
+        switch mailbox {
+        case .unified(let standard)?, .standard(_, let standard)?: standard == .drafts
+        default: false
+        }
+    }
+
+    /// How a draft reaches Rust. A test holds an answer here.
+    @ObservationIgnored var drafter: (@MainActor (ThreadKey) async throws -> DraftData)?
+
+    /// Opens the draft of the conversation `key` names, or the one shown, in
+    /// its composer, as it was written, Bcc and all.
+    public func editDraft(_ key: ThreadKey? = nil) async {
+        guard let key = key ?? selection else { return }
+        do {
+            let draft: DraftData
+            if let drafter {
+                draft = try await drafter(key)
+            } else {
+                draft = try await mail.editDraft(key: key)
+            }
+            // A closed window opens nothing. The draft it called back stays
+            // with the server, as one the composer never opened.
+            guard !isClosed else { return }
+            compose(draft)
+        } catch {
+            guard !isClosed else { return }
+            toast = (error as? FfiError).flatMap(\.reason) ?? error.localizedDescription
+        }
+    }
+
     /// A `mailto:` link in a message: a new message filled in from it.
     public func mailto(_ uri: String) async {
         do {

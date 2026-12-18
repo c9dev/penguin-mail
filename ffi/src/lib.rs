@@ -20,6 +20,7 @@ mod categories;
 mod commands;
 mod compose;
 mod customize;
+mod drafts;
 mod error;
 mod events;
 mod export;

@@ -242,7 +242,7 @@ impl PenguinMail {
 }
 
 /// The outbox changed: counts and the open lists read it again.
-fn changed(owned: &Rc<Owned>) {
+pub(crate) fn changed(owned: &Rc<Owned>) {
     owned
         .listener
         .changed(crate::events::EngineEvent::CountsStale);

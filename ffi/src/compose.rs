@@ -360,6 +360,11 @@ pub(crate) struct Composer {
     unreadable: RefCell<String>,
     /// What the engines last said about the recipients and the sender.
     pub(crate) keys: crate::protection::Keys,
+    /// Why the message may not be saved or sent: the server still holds it.
+    locked: RefCell<Option<String>>,
+    /// The Send Later row a held message was called back from, for this
+    /// composer. Closed unchanged, the message goes back to the server.
+    reopened: Cell<Option<i64>>,
 }
 
 /// The composers Swift has open, the messages inside their Undo delay, and
@@ -514,6 +519,8 @@ impl Composing {
             file_answered: Cell::new(false),
             unreadable: RefCell::default(),
             keys: crate::protection::Keys::default(),
+            locked: RefCell::default(),
+            reopened: Cell::new(None),
         });
         let mut composers = self.composers.borrow_mut();
         composers.insert(data.composer, composer);
@@ -521,6 +528,63 @@ impl Composing {
             composers.pop_first();
         }
         data
+    }
+
+    /// A draft from Drafts, opened as it was written: its composer knows the
+    /// Send Later row it was called back from, and a message the server still
+    /// holds is read-only.
+    pub(crate) fn open_reopened(&self, reopening: mailrs_client::drafts::Reopening) -> DraftData {
+        let reply_to = reopening.draft.thread_id.clone().map(|thread_id| ThreadKey {
+            account: reopening.draft.account_id,
+            thread_id,
+            message_id: None,
+        });
+        let mut data = self.open(reopening.draft, reply_to);
+        let Some(composer) = self.composers.borrow().get(&data.composer).cloned() else {
+            return data;
+        };
+        composer.reopened.set(reopening.reopened);
+        if let Some((notice, cancel)) = reopening.locked {
+            composer.locked.replace(Some(notice.clone()));
+            data.locked = Some(LockedData {
+                notice,
+                cancel: cancel.map(|target| ThreadKey {
+                    account: target.account_id,
+                    thread_id: target.thread_id,
+                    message_id: target.message_id,
+                }),
+            });
+        }
+        data
+    }
+
+    #[cfg(feature = "fake")]
+    pub(crate) fn pretend_reopened(
+        &self,
+        data: &DraftData,
+        notice: Option<String>,
+        row: Option<i64>,
+    ) -> Result<(), FfiError> {
+        let composer = self.composer(data)?;
+        composer.locked.replace(notice);
+        composer.reopened.set(row);
+        Ok(())
+    }
+
+    /// The Send Later row `data`'s composer was opened from, once: a second
+    /// call has nothing to give back.
+    pub(crate) fn take_reopened(&self, data: &DraftData) -> Option<i64> {
+        self.composer(data).ok()?.reopened.take()
+    }
+
+    /// The composer `data` names, unless it shows a message the server
+    /// still holds, which nothing here may save or send.
+    pub(crate) fn writable(&self, data: &DraftData) -> Result<Rc<Composer>, FfiError> {
+        let composer = self.composer(data)?;
+        if let Some(notice) = composer.locked.borrow().clone() {
+            return Err(FfiError::Failed { reason: notice });
+        }
+        Ok(composer)
     }
 
     /// The composer `data` names, while it is open.
@@ -685,7 +749,7 @@ pub(crate) async fn accounts(owned: &Owned, settings: &Settings) -> Result<Vec<A
 /// [`Outgoing`] over what the owner reads. An account's name is the one
 /// the host knows, which in the GTK app may come from Gmail, else the one
 /// its send-as addresses give, as the GTK app finds it before it asks.
-fn with_outgoing<T>(
+pub(crate) fn with_outgoing<T>(
     core: &Core,
     host: &dyn Preferences,
     settings: &Settings,
@@ -1268,7 +1332,7 @@ impl PenguinMail {
             Box::pin(async move {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
-                let composer = owned.composing.composer(&draft)?;
+                let composer = owned.composing.writable(&draft)?;
                 let draft = with_outgoing(
                     &owned.core,
                     &*owned.settings,
@@ -1289,7 +1353,7 @@ impl PenguinMail {
     pub async fn save(&self, draft: DraftData) -> Result<String, FfiError> {
         self.run(move |owned| -> Answer<String> {
             Box::pin(async move {
-                let composer = owned.composing.composer(&draft)?;
+                let composer = owned.composing.writable(&draft)?;
                 settled(&composer).await;
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
@@ -1540,7 +1604,7 @@ impl PenguinMail {
     ) -> Result<SendOutcome, FfiError> {
         self.run(move |owned| -> Answer<SendOutcome> {
             Box::pin(async move {
-                let composer = owned.composing.composer(&draft)?;
+                let composer = owned.composing.writable(&draft)?;
                 let key = draft.composer;
                 match answer {
                     Some(SendAnswer::SendAnyway) => composer.file_answered.set(true),

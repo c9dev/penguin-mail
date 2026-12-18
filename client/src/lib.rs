@@ -22,6 +22,7 @@ pub mod contacts;
 pub mod core;
 pub mod demo;
 pub mod diff;
+pub mod drafts;
 pub mod empty_folder;
 pub mod filing;
 pub mod event_reminders;

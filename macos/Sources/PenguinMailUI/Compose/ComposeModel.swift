@@ -71,6 +71,16 @@ public final class ComposeModel {
     @ObservationIgnored private var keyCheck: Task<Void, Never>?
     /// Counts the questions asked, so an answer for an earlier one is dropped.
     @ObservationIgnored private var keyQuestions = 0
+    /// Why the message is read-only: a Send Later message the server still
+    /// holds, which nothing here may save, send or change.
+    public private(set) var locked: LockedData?
+    /// Says something once the window is gone, such as that the server
+    /// would not take a message back. The host shows it where it can.
+    public var told: (String) -> Void = { _ in }
+    /// Opens a draft the server could not take back from Cancel Send.
+    public var reopen: (DraftData) -> Void = { _ in }
+    /// How Cancel Send reaches Rust. A test holds an answer here.
+    @ObservationIgnored var canceller: (@MainActor ([ThreadKey]) async throws -> CancelData)?
     /// The saved templates the Templates menu lists.
     public private(set) var templates: [ComposerTemplate] = []
     /// The Save as Template sheet, the name in it, and what Rust says is
@@ -178,6 +188,7 @@ public final class ComposeModel {
             ? BodyText(markdown: draft.markdown) : BodyText(lines: bodyLines(html: draft.html))
         attachments = draft.attachments
         showsBcc = !draft.bcc.isEmpty
+        locked = draft.locked
         sign = draft.sign
         encrypt = draft.encrypt
         receipt = draft.receipt
@@ -528,7 +539,7 @@ public final class ComposeModel {
     }
 
     private func scheduleAutosave() {
-        guard phase == .editing else { return }
+        guard phase == .editing, locked == nil else { return }
         autosave?.cancel()
         let delay = autosaveDelay
         autosave = Task { [weak self] in
@@ -551,7 +562,7 @@ public final class ComposeModel {
     }
 
     private func saveOnce() async {
-        guard phase == .editing || phase == .closing, edits > savedEdits else { return }
+        guard locked == nil, phase == .editing || phase == .closing, edits > savedEdits else { return }
         let seen = edits
         do {
             savedDraftId = try await mail.save(draft: draftData())
@@ -855,7 +866,7 @@ public final class ComposeModel {
     /// Checks the message and hands it to sending. A problem stays in the
     /// window; a message the core took closes it.
     public func send(when: SendWhenData = .now, answer: SendAnswer? = nil) async {
-        guard phase == .editing else { return }
+        guard phase == .editing, locked == nil else { return }
         autosave?.cancel()
         for fields in [to, cc, bcc] { fields.commit() }
         phase = .sending
@@ -946,6 +957,19 @@ public final class ComposeModel {
         guard phase == .editing else { return }
         autosave?.cancel()
         phase = .closing
+        if locked != nil {
+            // The server holds the message: there is nothing here to keep.
+            try? await mail.closeComposer(draft: draftData())
+            phase = .closed
+            closeWindow()
+            return
+        }
+        // A draft called back from the server for this window, closed as it
+        // opened, goes back for its hour. Rust says when there was nothing to
+        // give back, and what to tell the writer when the server would not.
+        if edits == 0, savedDraftId == nil, base.draftId != nil {
+            if let words = try? await mail.holdUnchanged(draft: draftData()) { told(words) }
+        }
         if holdsNothing {
             try? await mail.discard(draft: draftData())
             savedDraftId = nil
@@ -960,6 +984,31 @@ public final class ComposeModel {
         }
         phase = .closed
         closeWindow()
+    }
+
+    /// Cancel Send on the banner: the message goes back to Drafts, and this
+    /// window, which showed it read-only, goes.
+    public func cancelLockedSend() async {
+        guard let key = locked?.cancel, phase == .editing else { return }
+        do {
+            let done: CancelData
+            if let canceller {
+                done = try await canceller([key])
+            } else {
+                done = try await mail.cancelScheduled(keys: [key])
+            }
+            // A message the server could not take is in `reopen` and nowhere
+            // else, so it opens even when this window has gone.
+            for draft in done.reopen { reopen(draft) }
+            guard !stopped else { return }
+            for line in done.lines { told(line) }
+            try? await mail.closeComposer(draft: draftData())
+            phase = .closed
+            closeWindow()
+        } catch {
+            guard !stopped else { return }
+            notice = Self.words(error)
+        }
     }
 
     /// The writer chose to throw the message away.
