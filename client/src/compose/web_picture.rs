@@ -61,21 +61,77 @@ pub fn public_address(ip: std::net::IpAddr) -> bool {
                 || ip.is_unspecified()
                 || ip.is_broadcast()
                 || ip.is_multicast()
-                // Carrier-grade NAT, 100.64.0.0/10.
-                || (a == 100 && (64..128).contains(&b)))
+                // "This network" 0.0.0.0/8 and the reserved 240.0.0.0/4.
+                || a == 0
+                || a >= 240
+                // Carrier-grade NAT, 100.64.0.0/10, and benchmarking,
+                // 198.18.0.0/15.
+                || (a == 100 && (64..128).contains(&b))
+                || (a == 198 && (18..20).contains(&b)))
         }
         IpAddr::V6(ip) => match ip.to_ipv4_mapped() {
             Some(v4) => public_address(IpAddr::V4(v4)),
             None => {
-                let first = ip.segments()[0];
+                let seg = ip.segments();
+                let first = seg[0];
+                // An IPv4 address carried inside the IPv6 one: NAT64
+                // 64:ff9b::/96, 6to4 2002::/16 and the old IPv4-compatible
+                // ::a.b.c.d. Whatever the IPv4 rules refuse stays refused.
+                let embedded = if seg[..6] == [0x64, 0xff9b, 0, 0, 0, 0] || seg[..6] == [0; 6] {
+                    Some(std::net::Ipv4Addr::new(
+                        (seg[6] >> 8) as u8,
+                        seg[6] as u8,
+                        (seg[7] >> 8) as u8,
+                        seg[7] as u8,
+                    ))
+                } else if first == 0x2002 {
+                    Some(std::net::Ipv4Addr::new(
+                        (seg[1] >> 8) as u8,
+                        seg[1] as u8,
+                        (seg[2] >> 8) as u8,
+                        seg[2] as u8,
+                    ))
+                } else {
+                    None
+                };
+                if let Some(v4) = embedded
+                    && !public_address(IpAddr::V4(v4))
+                {
+                    return false;
+                }
                 !(ip.is_loopback()
                     || ip.is_unspecified()
                     || ip.is_multicast()
-                    // Unique local fc00::/7 and link-local fe80::/10.
+                    // Unique local fc00::/7, link-local fe80::/10 and the
+                    // retired site-local fec0::/10.
                     || (first & 0xfe00) == 0xfc00
-                    || (first & 0xffc0) == 0xfe80)
+                    || (first & 0xffc0) == 0xfe80
+                    || (first & 0xffc0) == 0xfec0
+                    // Teredo 2001::/32 hides an IPv4 address too.
+                    || (first == 0x2001 && seg[1] == 0))
             }
         },
+    }
+}
+
+/// Looks names up and keeps only the public addresses, so a connection can
+/// never be made to one inside the writer's network, whichever name led to
+/// it. The check sits at the lookup the connection itself uses, which leaves
+/// no gap between checking and connecting.
+struct PublicOnly;
+
+impl reqwest::dns::Resolve for PublicOnly {
+    fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
+        Box::pin(async move {
+            let found = tokio::net::lookup_host((name.as_str(), 0)).await?;
+            let kept: Vec<std::net::SocketAddr> = found
+                .filter(|addr| private_allowed() || public_address(addr.ip()))
+                .collect();
+            if kept.is_empty() {
+                return Err("no public address".into());
+            }
+            Ok(Box::new(kept.into_iter()) as reqwest::dns::Addrs)
+        })
     }
 }
 
@@ -103,15 +159,11 @@ pub async fn fetch(url: &str) -> Option<Vec<u8>> {
     if !private_allowed() && !public(&parsed) {
         return None;
     }
-    // A name may point inside the writer's network: look it up first.
-    if let Some(url::Host::Domain(name)) = parsed.host() {
-        let port = parsed.port_or_known_default()?;
-        let found = tokio::net::lookup_host((name, port)).await.ok()?;
-        if found.into_iter().any(|addr| !public_address(addr.ip())) {
-            return None;
-        }
-    }
+    // A name is looked up by `PublicOnly` at connect time, for this request
+    // and for every redirect, so a name that answers differently the second
+    // time cannot lead into the writer's network.
     let client = reqwest::Client::builder()
+        .dns_resolver(std::sync::Arc::new(PublicOnly))
         .user_agent(format!("penguin-mail/{}", env!("CARGO_PKG_VERSION")))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
             // Three hops at most, none of them into a private address.
@@ -192,10 +244,18 @@ mod tests {
             "http://172.16.0.9/logo.png",
             "http://169.254.169.254/latest/meta-data",
             "http://100.64.0.1/logo.png",
+            "http://0.1.2.3/logo.png",
+            "http://198.18.0.1/logo.png",
+            "http://240.0.0.1/logo.png",
             "http://[::1]/logo.png",
             "http://[fe80::1]/logo.png",
             "http://[fd00::1]/logo.png",
             "http://[::ffff:192.168.0.1]/logo.png",
+            "http://[64:ff9b::c0a8:1]/logo.png",
+            "http://[2002:c0a8:0101::1]/logo.png",
+            "http://[::c0a8:1]/logo.png",
+            "http://[fec0::1]/logo.png",
+            "http://[2001:0:4136:e378::1]/logo.png",
             "http://router.local/logo.png",
         ] {
             let url = reqwest::Url::parse(src).unwrap();
@@ -209,6 +269,15 @@ mod tests {
             let url = reqwest::Url::parse(src).unwrap();
             assert!(public(&url), "{src}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_name_that_leads_into_the_writers_network_is_not_connected_to() {
+        use reqwest::dns::Resolve;
+        // `localhost` stands for any name whose lookup answers a private
+        // address, such as one rebinding after it was first checked.
+        let name: reqwest::dns::Name = "localhost".parse().unwrap();
+        assert!(PublicOnly.resolve(name).await.is_err());
     }
 
     #[tokio::test]
