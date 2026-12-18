@@ -8,13 +8,15 @@
 //! asks the invitation's id of every setter.
 
 use chrono::Local;
+use mailrs_client::invitation::answers::{self, Imported};
 use mailrs_client::invitation::card::{CalendarButton, Held, InvitationCard};
 use mailrs_client::invitation::strip::{Strip, Verdict};
 use mailrs_client::invitation::{AddTo, Proposal, Showing};
-use mailrs_domain::invitation::Answer;
+use mailrs_domain::invitation::{Answer, Scope};
 use mailrs_sync::Spot;
 
-use super::View;
+use super::{OpenConversation, ThreadHandle, View};
+use crate::FfiError;
 
 /// Which answer a button sends.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -321,5 +323,282 @@ impl View {
             self.invited.replace(Some(card.clone()));
             self.sink.invitation(card);
         }
+    }
+}
+
+/// What an answer to the invitation said and where the app goes from here.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct InvitationAnswerOutcome {
+    /// The toast, empty when the conversation left before the answer
+    /// came back: the answer went all the same, and says nothing.
+    pub toast: String,
+    /// Whether the account withholds the calendar permission, which an
+    /// offer asks for.
+    pub needs_permission: bool,
+    /// The provider has the calendar switched off: its name and the page
+    /// that turns it on.
+    pub api_off: Option<ApiOffData>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct ApiOffData {
+    pub service: String,
+    pub enable_url: String,
+}
+
+fn answer_of(kind: InvitationAnswerKind) -> Answer {
+    match kind {
+        InvitationAnswerKind::Yes => Answer::Yes,
+        InvitationAnswerKind::Maybe => Answer::Maybe,
+        InvitationAnswerKind::No => Answer::No,
+    }
+}
+
+#[uniffi::export]
+impl ThreadHandle {
+    /// Sends the answer to the organizer, for the one occurrence or the
+    /// whole series, with the note written under the buttons. Fails with
+    /// words for a toast.
+    pub async fn answer_invitation(
+        &self,
+        kind: InvitationAnswerKind,
+        series: bool,
+        note: Option<String>,
+    ) -> Result<InvitationAnswerOutcome, FfiError> {
+        let scope = match series {
+            true => Scope::Series,
+            false => Scope::Occurrence,
+        };
+        self.on_conversation(move |open| {
+            Box::pin(async move { open.answer_invitation(answer_of(kind), scope, note).await })
+        })
+        .await
+    }
+
+    /// Asks the organizer for another time, `at` milliseconds since the
+    /// epoch: one of the card's proposals, or the one the person picked.
+    /// The proposal is a question and leaves the answer buttons as they
+    /// were. Says what went in words for a toast.
+    pub async fn propose_invitation(&self, at: i64, series: bool) -> Result<String, FfiError> {
+        let scope = match series {
+            true => Scope::Series,
+            false => Scope::Occurrence,
+        };
+        self.on_conversation(move |open| {
+            Box::pin(async move { open.propose_invitation(at, scope).await })
+        })
+        .await
+    }
+
+    /// Adds the events of the file the card holds to `calendar` of
+    /// `account`. `picked` names the events, by their place on the card,
+    /// and none means every one. Says where they went, or fails with
+    /// words for a toast.
+    pub async fn add_invitation(
+        &self,
+        account: i64,
+        calendar: String,
+        picked: Vec<u32>,
+    ) -> Result<String, FfiError> {
+        self.on_conversation(move |open| {
+            Box::pin(async move { open.add_invitation(account, calendar, picked).await })
+        })
+        .await
+    }
+
+    /// Writes the invitation to a `.ics` file and answers its path, for a
+    /// frontend to hand to the desktop's calendar when no calendar account
+    /// takes the event.
+    pub async fn invitation_file(&self) -> Result<Option<String>, FfiError> {
+        self.on_conversation(move |open| Box::pin(async move { open.invitation_file() }))
+            .await
+    }
+}
+
+impl ThreadHandle {
+    /// Runs `call` on the conversation this handle names, on the owner.
+    async fn on_conversation<T: Send + 'static>(
+        &self,
+        call: impl FnOnce(
+            std::rc::Rc<OpenConversation>,
+        ) -> futures::future::LocalBoxFuture<'static, Result<T, FfiError>>
+        + Send
+        + 'static,
+    ) -> Result<T, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move {
+                match open {
+                    Some(open) => call(open).await,
+                    None => Err(FfiError::Closed),
+                }
+            })
+        })
+        .await?
+    }
+}
+
+impl OpenConversation {
+    async fn answer_invitation(
+        &self,
+        answer: Answer,
+        scope: Scope,
+        note: Option<String>,
+    ) -> Result<InvitationAnswerOutcome, FfiError> {
+        let found = self
+            .view
+            .find(|open| Some((open.target(), open.account_id)));
+        let held = self
+            .view
+            .invitation
+            .borrow()
+            .as_ref()
+            .map(|held| held.showing().clone());
+        let (Some((target, account_id)), Some(showing)) = (found, held) else {
+            return Err(FfiError::failed("there is no invitation on screen"));
+        };
+        let uid = showing.invitation.uid.clone();
+        let said = answers::answer(&self.ports.core, account_id, &showing, answer, scope, note)
+            .await
+            .map_err(|reason| FfiError::Failed {
+                reason: answers::answer_failed_line(&reason),
+            })?;
+        self.ports.acted("invitation").await;
+        // The answer went, whoever is looking at what. Only the card and
+        // the words are for the conversation that asked.
+        let here = self.view.is_showing(&target);
+        if here {
+            self.view.change_invitation(|held| {
+                let shown = held.set_answer(&uid, said.stands);
+                held.set_went(&uid, said.went.clone()) || shown
+            });
+        }
+        Ok(InvitationAnswerOutcome {
+            toast: if here { said.toast } else { String::new() },
+            needs_permission: said.needs_permission,
+            api_off: said.api_off.map(|(service, enable_url)| ApiOffData {
+                service,
+                enable_url,
+            }),
+        })
+    }
+
+    async fn propose_invitation(&self, at: i64, scope: Scope) -> Result<String, FfiError> {
+        let found = self
+            .view
+            .find(|open| Some((open.target(), open.account_id)));
+        let held = self
+            .view
+            .invitation
+            .borrow()
+            .as_ref()
+            .map(|held| held.showing().clone());
+        let (Some((target, account_id)), Some(showing)) = (found, held) else {
+            return Err(FfiError::failed("there is no invitation on screen"));
+        };
+        let (Some(me), uid) = (showing.answering_as(), showing.invitation.uid.clone()) else {
+            return Err(FfiError::failed(
+                "this invitation names nobody to answer as",
+            ));
+        };
+        let said = answers::propose(
+            &self.ports.core,
+            account_id,
+            showing.invitation,
+            me,
+            scope,
+            at,
+        )
+        .await
+        .map_err(|reason| FfiError::Failed {
+            reason: answers::proposal_failed_line(&reason),
+        })?;
+        self.ports.acted("invitation").await;
+        if !self.view.is_showing(&target) {
+            return Ok(String::new());
+        }
+        self.view
+            .change_invitation(|held| held.set_went(&uid, said.went.clone()));
+        Ok(said.toast)
+    }
+
+    async fn add_invitation(
+        &self,
+        account: i64,
+        calendar: String,
+        picked: Vec<u32>,
+    ) -> Result<String, FfiError> {
+        let found = self.view.find(|open| Some(open.target()));
+        let held = self.view.invitation.borrow().as_ref().map(|held| {
+            let showing = held.showing();
+            let target = held
+                .targets()
+                .iter()
+                .find(|t| t.account_id == account && t.calendar == calendar)
+                .cloned();
+            let all: Vec<_> = std::iter::once(&showing.invitation)
+                .chain(&showing.also)
+                .cloned()
+                .collect();
+            (showing.invitation.uid.clone(), target, all)
+        });
+        let (Some(target_screen), Some((uid, Some(target), all))) = (found, held) else {
+            return Err(FfiError::failed("the card offers no such calendar"));
+        };
+        let events: Vec<_> = match picked.is_empty() {
+            true => all,
+            false => all
+                .into_iter()
+                .enumerate()
+                .filter(|(index, _)| picked.contains(&(*index as u32)))
+                .map(|(_, event)| event)
+                .collect(),
+        };
+        let done = answers::import(&self.ports.core, target, events)
+            .await
+            .map_err(|reason| FfiError::Failed {
+                reason: answers::add_failed_line(&reason),
+            })?;
+        self.ports.acted("invitation").await;
+        if !self.view.is_showing(&target_screen) {
+            return Ok(String::new());
+        }
+        match done {
+            Imported::Nothing(line) => Ok(line),
+            Imported::NeedsPermission => Ok(String::new()),
+            Imported::Added {
+                calendar,
+                spots,
+                toast,
+            } => {
+                self.view
+                    .change_invitation(|held| held.set_added(&uid, &calendar, &spots));
+                Ok(toast.unwrap_or_default())
+            }
+        }
+    }
+
+    fn invitation_file(&self) -> Result<Option<String>, FfiError> {
+        let found = self
+            .view
+            .find(|open| open.invitation().map(|(_, ics)| ics.to_string()));
+        let Some(ics) = found else {
+            return Ok(None);
+        };
+        let name = self
+            .view
+            .invitation
+            .borrow()
+            .as_ref()
+            .map(|held| answers::file_name(&held.showing().invitation.summary))
+            .unwrap_or_else(|| "invitation.ics".to_string());
+        let dir = answers::file_folder(self.ports.core.demo_folder());
+        let path = dir.join(name);
+        std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&path, ics))
+            .map_err(FfiError::failed)?;
+        Ok(Some(path.to_string_lossy().into_owned()))
     }
 }

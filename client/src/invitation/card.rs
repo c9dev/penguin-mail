@@ -464,6 +464,36 @@ impl Held {
         shown
     }
 
+    /// Says the events went on `calendar` and turns Add to Calendar into
+    /// Show in Calendar, which opens the first of them. `calendar` is
+    /// empty when the account never named it.
+    pub fn set_added(&mut self, uid: &str, calendar: &str, spots: &[Spot]) -> bool {
+        let Some(first) = spots.first() else {
+            return false;
+        };
+        if !self.shows_target(uid) {
+            return false;
+        }
+        self.went = Some(match (calendar.is_empty(), spots.len()) {
+            (true, 1) => gettext("Added to your calendar"),
+            (true, count) => fill_plural(
+                "Added {count} events to your calendar",
+                "Added {count} events to your calendar",
+                count,
+                &[("count", &count.to_string())],
+            ),
+            (false, 1) => fill(&gettext("Added to {calendar}"), &[("calendar", calendar)]),
+            (false, count) => fill_plural(
+                "Added {count} events to {calendar}",
+                "Added {count} events to {calendar}",
+                count,
+                &[("count", &count.to_string()), ("calendar", calendar)],
+            ),
+        });
+        self.showing.on_calendar = Some(first.clone());
+        true
+    }
+
     pub fn set_targets(&mut self, uid: &str, targets: Vec<AddTo>) -> bool {
         let shown = self.shows_target(uid);
         if shown {

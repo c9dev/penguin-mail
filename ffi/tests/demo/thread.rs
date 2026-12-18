@@ -500,6 +500,125 @@ fn closing_the_conversation_drops_the_card() {
     }
 }
 
+#[test]
+fn answering_a_demo_invitation_sends_the_reply() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(30, async move {
+                thread
+                    .answer_invitation(mailrs_ffi::InvitationAnswerKind::Yes, false, None)
+                    .await
+            })
+            .expect("the answer goes");
+        assert!(
+            said.toast.starts_with("Replied Yes."),
+            "{mode:?}: {}",
+            said.toast
+        );
+        // The card now shows the answer, and says where it went.
+        open.until(&mut running, "the pressed answer", |o| {
+            last_invitation(o).is_some_and(|card| {
+                card.answers
+                    .iter()
+                    .any(|a| a.pressed && a.kind == mailrs_ffi::InvitationAnswerKind::Yes)
+                    && card.went.is_some()
+            })
+        });
+        // A proposal is a question: the answer stays where it was.
+        let card = last_invitation(&open).unwrap();
+        let at = card
+            .proposals
+            .iter()
+            .find_map(|p| p.at)
+            .expect("a time to propose");
+        let thread = Arc::clone(&open.thread);
+        let proposed = running
+            .wait(
+                30,
+                async move { thread.propose_invitation(at, false).await },
+            )
+            .expect("the proposal goes");
+        assert_eq!(
+            proposed, "New time proposed. The organizer decides.",
+            "{mode:?}"
+        );
+        open.until(&mut running, "the proposal line", |o| {
+            last_invitation(o).is_some_and(|card| {
+                card.went
+                    .as_deref()
+                    .is_some_and(|w| w.starts_with("Proposed a new time"))
+                    && card.answers.iter().any(|a| a.pressed)
+            })
+        });
+    }
+}
+
+#[test]
+fn an_answer_after_close_still_goes_and_says_nothing() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "invitation",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        let thread = Arc::clone(&open.thread);
+        let answered = running.call(async move {
+            thread
+                .answer_invitation(mailrs_ffi::InvitationAnswerKind::No, false, None)
+                .await
+        });
+        // The answer went and waits to be told to the card.
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        let since = open.log.len();
+        release.send(()).unwrap();
+        let said = running
+            .wait(30, answered.recv())
+            .unwrap()
+            .expect("the answer still goes");
+        assert_eq!(
+            said.toast, "",
+            "{mode:?}: the toast for a conversation that left"
+        );
+        open.settle(&mut running, 2);
+        assert!(
+            open.log[since..]
+                .iter()
+                .all(|s| !matches!(s, Seen::Invitation(Some(_)))),
+            "{mode:?}: a card for a conversation that left"
+        );
+    }
+}
+
 /// Whether the store holds the thread as unread.
 fn unread(key: ThreadKey) -> impl FnOnce(Rc<Core>) -> LocalBoxFuture<'static, bool> + Send {
     move |core| {
