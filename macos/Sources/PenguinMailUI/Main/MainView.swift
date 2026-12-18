@@ -23,7 +23,7 @@ public struct MainView: View {
                 if model.selected.count > 1 {
                     ManySelected(model: model)
                 } else {
-                    ConversationView(conversation: model.conversation) { link in
+                    ConversationView(conversation: model.conversation, host: model) { link in
                         Task { await model.mailto(link) }
                     }
                 }

@@ -7,6 +7,8 @@ import SwiftUI
 /// message window both show one.
 struct ConversationView: View {
     let conversation: Conversation
+    /// What runs a message menu's items, or nil where there is none.
+    var host: MessageMenuHost?
     /// A `mailto:` link in a message, for the window to answer.
     let mailto: @MainActor (String) -> Void
     @Environment(\.openURL) private var openURL
@@ -30,7 +32,7 @@ struct ConversationView: View {
                         page: conversation.page,
                         patch: conversation.patch,
                         picture: { try await conversation.inlinePicture(at: $0) },
-                        openLink: { openURL($0) },
+                        openLink: { url in Task { openURL(await conversation.linkToOpen(url)) } },
                         mailto: { mailto($0.absoluteString) },
                         toggle: { conversation.toggle(message: $0) },
                         saveAttachment: { id in
@@ -39,7 +41,11 @@ struct ConversationView: View {
                             }
                         },
                         openContact: { address in Task { await conversation.openCard(address) } },
-                        needsWhole: { conversation.redraw() })
+                        needsWhole: { conversation.redraw() },
+                        scripts: conversation.pageScripts(),
+                        menu: { await PageMenuBuilder.menu(for: $0, conversation: conversation, host: host) },
+                        preview: { conversation.linkPreview(href: $0, text: $1) },
+                        request: { conversation.pageRequest($0) })
                     if !conversation.attachments.isEmpty {
                         Files(conversation: conversation)
                     }

@@ -147,9 +147,13 @@ pub enum MailboxKey {
     /// Every VIP's mail at once.
     Vips,
     /// One VIP's mail.
-    Vip { email: String },
+    Vip {
+        email: String,
+    },
     /// Mail flagged in one color.
-    FlagColor { color: crate::listing::FlagColorKind },
+    FlagColor {
+        color: crate::listing::FlagColorKind,
+    },
     /// Messages waiting to send, or that failed to.
     Outbox,
     /// Messages set to send later.
@@ -159,7 +163,9 @@ pub enum MailboxKey {
     /// Conversations waiting on an answer.
     FollowUp,
     /// A smart mailbox, by its id.
-    Smart { id: String },
+    Smart {
+        id: String,
+    },
 }
 
 /// What a sidebar row stands for, for its icon. A standard mailbox's own
@@ -250,7 +256,11 @@ impl MailboxKey {
             },
             MailboxKey::Vip { email } => Mailbox::Vips {
                 emails: vec![email.clone()],
-                name: settings.vips.get(email).cloned().unwrap_or_else(|| email.clone()),
+                name: settings
+                    .vips
+                    .get(email)
+                    .cloned()
+                    .unwrap_or_else(|| email.clone()),
             },
             MailboxKey::FlagColor { color } => Mailbox::Flag((*color).into()),
             MailboxKey::Outbox => Mailbox::Outbox,
@@ -839,7 +849,12 @@ async fn sidebar_of(
             )
         })
         .collect();
-    let offered = |id| offers.get(&id).copied().unwrap_or(mailrs_sync::Offers::EVERYTHING);
+    let offered = |id| {
+        offers
+            .get(&id)
+            .copied()
+            .unwrap_or(mailrs_sync::Offers::EVERYTHING)
+    };
     let selected = selected.map(|key| key.mailbox(&read.mail, &settings));
     let source = sidebar::rows::Source {
         accounts: &read.visible,

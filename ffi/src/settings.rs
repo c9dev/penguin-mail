@@ -22,14 +22,14 @@ mod panes;
 
 pub use accounts::{
     AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
-    GrantData, ReadMoreLink, MissingData, PickerData, SenderData, SenderListRow, SenderSignatureData,
-    SendersData, ServerLineData, ServersData, ServiceKindData, SharedData, SubscribedData,
+    GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow,
+    SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SharedData,
+    SubscribedData,
 };
 pub use panes::{
     DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData, KeyRowData,
     KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneKind, PaneRow, SettingsHit,
-    TemplateData, TemplateRow,
-    TemplateSaved, TemplatesWords, WorkingHoursData,
+    TemplateData, TemplateRow, TemplateSaved, TemplatesWords, WorkingHoursData,
 };
 
 /// Lets this crate's tests hold an answer back until the handle closed.
@@ -84,15 +84,13 @@ pub struct AppearanceData {
 impl PenguinMail {
     /// The style the person chose.
     pub async fn appearance(&self) -> Result<AppearanceData, FfiError> {
-        self.run(
-            |owned| -> LocalBoxFuture<'static, AppearanceData> {
-                Box::pin(async move {
-                    AppearanceData {
-                        scheme: owned.settings.settings().color_scheme.into(),
-                    }
-                })
-            },
-        )
+        self.run(|owned| -> LocalBoxFuture<'static, AppearanceData> {
+            Box::pin(async move {
+                AppearanceData {
+                    scheme: owned.settings.settings().color_scheme.into(),
+                }
+            })
+        })
         .await
     }
 }
@@ -276,10 +274,7 @@ fn template_row(template: &mailrs_store::templates::Template) -> TemplateRow {
         id: template.id,
         name: template.name.clone(),
         summary: mailrs_client::templates::summary(template),
-        edit_name: fill(
-            &gettext("Edit {template}"),
-            &[("template", &template.name)],
-        ),
+        edit_name: fill(&gettext("Edit {template}"), &[("template", &template.name)]),
         delete_name: fill(
             &gettext("Delete {template}"),
             &[("template", &template.name)],
@@ -776,16 +771,14 @@ impl SettingsHandle {
                 let Some(found) = account_of(&owned, account).await else {
                     return false;
                 };
-                let kept = was
-                    .as_deref()
-                    .and_then(|w| {
-                        owned
-                            .settings
-                            .settings()
-                            .senders(&found.email)
-                            .into_iter()
-                            .find(|s| s.email.eq_ignore_ascii_case(w))
-                    });
+                let kept = was.as_deref().and_then(|w| {
+                    owned
+                        .settings
+                        .settings()
+                        .senders(&found.email)
+                        .into_iter()
+                        .find(|s| s.email.eq_ignore_ascii_case(w))
+                });
                 owned.settings.settings().save_sender(
                     &found.email,
                     was.as_deref(),

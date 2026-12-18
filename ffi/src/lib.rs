@@ -30,43 +30,45 @@ mod organize;
 mod owner;
 mod rules;
 mod settings;
-mod smart;
 mod setup;
 mod shared;
+mod smart;
 mod switch;
 mod thread;
 mod words;
 
+pub use account_menu::{AccountLook, ColorChoice, RemoveAnswer, RemoveQuestion};
+pub use accounts::{
+    AccountBlockData, AccountHeadingData, CountData, SidebarData, SidebarRowData,
+    SidebarSectionData,
+};
 pub use accounts::{
     AccountRow, AccountStatus, BannerRow, FixKind, FolderKind, MailboxKey, MailboxKind, MailboxRow,
     StandardBox, StatusKindData,
 };
-pub use accounts::{
-    AccountBlockData, AccountHeadingData, CountData, SidebarData, SidebarRowData, SidebarSectionData,
+pub use actions::{ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData};
+#[cfg(feature = "fake")]
+pub use auto_reply::AutoReplyHold;
+pub use auto_reply::{
+    AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
-pub use filing::{CreateAsk, LabelPickOutcome, LabelPickRow, LabelPickerData, LabelPickerHandle, PickMarkKind};
-#[cfg(feature = "fake")]
-pub use filing::LabelPickerHold;
-pub use organize::{DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData, OrganizeAnswer, OrganizeHandle, SubscriptionAnswer};
-#[cfg(feature = "fake")]
-pub use organize::{ManageFoldersHold, OrganizeHold};
-pub use smart::{SenderCardData, SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle, SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData};
-#[cfg(feature = "fake")]
-pub use smart::SmartEditorHold;
 pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
-pub use customize::{CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData, CustomizeRowData};
-pub use message_menus::{LinkItemData, LinkItemKind, LinkMenuData, LinkPreviewData, MessageItemData, MessageItemKind, MessageMenuData};
-pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
-pub use actions::{
-    ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,
-};
 pub use compose::{
     AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,
     quit_patience_seconds,
 };
+pub use customize::{
+    CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData,
+    CustomizeRowData,
+};
 pub use error::FfiError;
-pub use faces::FaceData;
 pub use events::{AccountStateKind, EffectKind, EngineEvent, EngineListener};
+pub use faces::FaceData;
+#[cfg(feature = "fake")]
+pub use filing::LabelPickerHold;
+pub use filing::{
+    CreateAsk, LabelPickOutcome, LabelPickRow, LabelPickerData, LabelPickerHandle, PickMarkKind,
+};
 pub use hidden::{
     AccountChoice, HiddenOutcome, HiddenRow, HideMyEmailList, MaskedRow, MaskedStateKind, UnreadRow,
 };
@@ -74,8 +76,36 @@ pub use hidden::{
 pub use listing::Hold;
 pub use listing::{
     AvatarData, BookingLineData, DensityKind, EmptyData, FlagColorKind, ListFilterData, ListHandle,
-    ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind, SortByKind,
-    SortData, SortField, ThreadKey, ThreadRow,
+    ListHeader, ListLookData, ListSink, ListWords, SelectionData, ShieldData, ShieldKind,
+    SortByKind, SortData, SortField, ThreadKey, ThreadRow,
+};
+pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
+pub use message_menus::{
+    LinkItemData, LinkItemKind, LinkMenuData, LinkPreviewData, MessageItemData, MessageItemKind,
+    MessageMenuData, PageRequestData, PageScriptsData,
+};
+pub use organize::{
+    DropZone, FolderCheckKind, FolderLineData, FoldersPageData, ManageFoldersHandle, NameFormData,
+    OrganizeAnswer, OrganizeHandle, SubscriptionAnswer,
+};
+#[cfg(feature = "fake")]
+pub use organize::{ManageFoldersHold, OrganizeHold};
+#[cfg(feature = "fake")]
+pub use rules::RulesHold;
+pub use rules::{
+    BannerData, RuleFormData, RuleFormInput, RuleLabelData, RuleRowData, RuleSaved, RulesHandle,
+    RulesLoad, RulesPageData,
+};
+#[cfg(feature = "fake")]
+pub use settings::SettingsHold;
+pub use settings::{
+    AccountListRow, AccountPane, AccountsPane, AppearanceData, CalendarRowData, ContactsData,
+    DayData, GmailLineData, GrantData, HourData, ImageSenderRow, ImageSenders, KeyPlanData,
+    KeyPressData, KeyRowData, KeySectionData, KeyboardPane, MissingData, NeverRowData, PaneGroup,
+    PaneKind, PaneRow, PickerData, ReadMoreLink, SchemeKind, SenderData, SenderListRow,
+    SenderSignatureData, SendersData, ServerLineData, ServersData, ServiceKindData, SettingsHandle,
+    SettingsHit, SharedData, SpaceData, SubscribedData, TemplateData, TemplateRow, TemplateSaved,
+    TemplatesWords, WorkingHoursData,
 };
 #[cfg(feature = "fake")]
 pub use setup::SetupHold;
@@ -90,20 +120,14 @@ pub use setup::{
     TileData, TileKind, browser_wait_seconds, time_left,
 };
 #[cfg(feature = "fake")]
-pub use auto_reply::AutoReplyHold;
-pub use account_menu::{AccountLook, ColorChoice, RemoveAnswer, RemoveQuestion};
-pub use auto_reply::{
-    AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
-};
-pub use rules::{
-    BannerData, RuleFormData, RuleFormInput, RuleLabelData, RuleRowData, RuleSaved, RulesHandle,
-    RulesLoad, RulesPageData,
-};
-#[cfg(feature = "fake")]
-pub use rules::RulesHold;
-#[cfg(feature = "fake")]
 pub use shared::SharedHold;
 pub use shared::{SharedHandle, SharedResult, SharedSink};
+#[cfg(feature = "fake")]
+pub use smart::SmartEditorHold;
+pub use smart::{
+    SenderCardData, SmartChoicesData, SmartConditionData, SmartEditorData, SmartEditorHandle,
+    SmartFieldData, SmartFormData, SmartPickData, SmartSaved, UnreadModeData,
+};
 #[cfg(feature = "fake")]
 pub use switch::SwitchHold;
 pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowData, SwitchSink};
@@ -111,18 +135,6 @@ pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowD
 pub use thread::ThreadHold;
 pub use thread::{
     ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, ThemeKind, ThreadHandle, ThreadSink,
-};
-#[cfg(feature = "fake")]
-pub use settings::SettingsHold;
-pub use settings::{
-    AccountListRow, AccountPane, AccountsPane, CalendarRowData, ContactsData, GmailLineData,
-    GrantData, MissingData, PickerData, ReadMoreLink, SenderData, SenderListRow, SenderSignatureData,
-    SendersData, ServerLineData, ServersData, ServiceKindData, SharedData, SubscribedData,
-    AppearanceData, DayData, HourData, ImageSenderRow, ImageSenders, KeyPlanData, KeyPressData,
-    KeyRowData, KeySectionData, KeyboardPane, NeverRowData, PaneGroup, PaneKind, PaneRow, SchemeKind,
-    SettingsHit,
-    SettingsHandle, SpaceData, TemplateData, TemplateRow, TemplateSaved, TemplatesWords,
-    WorkingHoursData,
 };
 pub use words::{Pair, fill, tr, tr_plural};
 

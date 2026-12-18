@@ -47,10 +47,7 @@ pub(crate) trait Preferences {
     /// Applies `change` to the settings and saves them, the way the GTK
     /// app's settings do, and says what it brings. The default changes
     /// nothing, for a host with no file.
-    fn change(
-        &self,
-        _change: mailrs_client::settings::Change,
-    ) -> mailrs_client::settings::Effects {
+    fn change(&self, _change: mailrs_client::settings::Change) -> mailrs_client::settings::Effects {
         mailrs_client::settings::Effects::default()
     }
     /// Waits for every change to reach the disk, on the way out.
@@ -168,7 +165,8 @@ pub(crate) struct Owned {
     pub(crate) listener: Arc<dyn EngineListener>,
     /// What each account's server says about its space, read once after
     /// start and then hourly.
-    pub(crate) storage: Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
+    pub(crate) storage:
+        Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
 }
@@ -221,9 +219,9 @@ impl Owned {
             composing,
             sending,
             listener,
-            storage: mailrs_client::storage::ServerSpace::new(
-                mailrs_client::storage::CoreStorage(Rc::clone(&core)),
-            ),
+            storage: mailrs_client::storage::ServerSpace::new(mailrs_client::storage::CoreStorage(
+                Rc::clone(&core),
+            )),
             faces: crate::faces::Faces::default(),
             core,
         }

@@ -143,10 +143,22 @@ pub struct ServersData {
 /// What the contacts control shows.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum ContactsData {
-    Shared { line: String },
-    Grant { title: String, line: String, button: String },
-    NotOffered { line: String },
-    Switch { title: String, on: bool, explain: String },
+    Shared {
+        line: String,
+    },
+    Grant {
+        title: String,
+        line: String,
+        button: String,
+    },
+    NotOffered {
+        line: String,
+    },
+    Switch {
+        title: String,
+        on: bool,
+        explain: String,
+    },
 }
 
 /// The calendar row of an account.
@@ -171,9 +183,15 @@ pub struct GmailLineData {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum SharedData {
     /// This is a shared mailbox, signed in through its owner.
-    Owner { title: String, line: String },
+    Owner {
+        title: String,
+        line: String,
+    },
     /// A Microsoft 365 account: Teams, and Add Shared Mailbox.
-    Offer { teams_title: String, teams: bool },
+    Offer {
+        teams_title: String,
+        teams: bool,
+    },
     Nothing,
 }
 
@@ -587,7 +605,10 @@ pub(crate) fn signature_change(
 }
 
 /// A send-as address the form made, as the settings keep it.
-pub(crate) fn send_as(sender: &SenderData, kept: Option<mailrs_client::compose::SendAsAddress>) -> mailrs_client::compose::SendAsAddress {
+pub(crate) fn send_as(
+    sender: &SenderData,
+    kept: Option<mailrs_client::compose::SendAsAddress>,
+) -> mailrs_client::compose::SendAsAddress {
     mailrs_client::compose::SendAsAddress {
         email: sender.email.trim().to_string(),
         name: Some(sender.name.clone()),

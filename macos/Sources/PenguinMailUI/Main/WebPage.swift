@@ -24,6 +24,14 @@ struct WebPage: NSViewRepresentable {
     let openContact: @MainActor (String) -> Void
     /// The page could not take a patch: send it whole.
     let needsWhole: @MainActor () -> Void
+    /// The scripts that ask for menus and show a hovered link, from Rust.
+    var scripts: PageScriptsData?
+    /// A menu the page asked for, built by the host; shown at the point.
+    var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
+    /// The preview of a link the pointer is on.
+    var preview: @MainActor (String, String) -> LinkPreviewData? = { _, _ in nil }
+    /// What a `mailrs:` address asks for.
+    var request: @MainActor (String) -> PageRequestData? = { _ in nil }
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -60,6 +68,10 @@ struct WebPage: NSViewRepresentable {
         coordinator.saveAttachment = saveAttachment
         coordinator.openContact = openContact
         coordinator.needsWhole = needsWhole
+        coordinator.menu = menu
+        coordinator.preview = preview
+        coordinator.request = request
+        coordinator.install(scripts)
         coordinator.show(page)
         coordinator.apply(patch)
     }
@@ -76,6 +88,56 @@ struct WebPage: NSViewRepresentable {
         var saveAttachment: @MainActor (String) -> Void = { _ in }
         var openContact: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
+        var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
+        var preview: @MainActor (String, String) -> LinkPreviewData? = { _, _ in nil }
+        var request: @MainActor (String) -> PageRequestData? = { _ in nil }
+        private var installed = false
+        private let hover = HoverHandler()
+
+        /// Puts Rust's menu and link-preview scripts into the page, once.
+        func install(_ scripts: PageScriptsData?) {
+            guard !installed, let scripts, let view else { return }
+            installed = true
+            let content = view.configuration.userContentController
+            hover.coordinator = self
+            content.add(hover, name: "mailrsLink")
+            for source in [scripts.menu, scripts.linkPreview] {
+                content.addUserScript(
+                    WKUserScript(source: source, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+            }
+        }
+
+        /// The page said the pointer is on a link: answer with Rust's
+        /// preview, which carries a warning when the link looks unsafe.
+        fileprivate func hovered(_ body: String) {
+            guard let data = body.data(using: .utf8),
+                let message = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                let href = message["href"] as? String, let text = message["text"] as? String
+            else { return }
+            let link = preview(href, text)
+            var reply: [String: Any] = ["load": message["load"] ?? "", "serial": message["serial"] ?? 0]
+            if let link {
+                reply["link"] = ["site": link.site, "address": link.address, "reason": link.reason]
+            } else {
+                reply["link"] = NSNull()
+            }
+            guard let out = try? JSONSerialization.data(withJSONObject: reply),
+                let json = String(data: out, encoding: .utf8)
+            else { return }
+            view?.evaluateJavaScript("window.mailrsShowLinkPreview?.(\(json))", completionHandler: nil)
+        }
+
+        /// Pops the menu Rust's request asked for at the page's point.
+        fileprivate func popUp(_ asked: PageRequestData) {
+            let point: CGPoint
+            switch asked {
+            case .menu(_, let x, let y), .link(_, _, let x, let y): point = CGPoint(x: x, y: y)
+            }
+            Task { @MainActor in
+                guard let menu = await self.menu(asked), let view = self.view else { return }
+                menu.popUp(positioning: nil, at: point, in: view)
+            }
+        }
 
         private var shown: Int?
         private var parsed = false
@@ -174,6 +236,8 @@ struct WebPage: NSViewRepresentable {
                     saveAttachment(id.removingPercentEncoding ?? id)
                 } else if let address = text.stripping("mailrs:contact/") {
                     openContact(address.removingPercentEncoding ?? address)
+                } else if let asked = request(text) {
+                    popUp(asked)
                 }
             default:
                 break
@@ -301,5 +365,16 @@ final class PageView: WKWebView {
             menu.removeItem(item)
         }
         super.willOpenMenu(menu, with: event)
+    }
+}
+
+/// Receives the page's `mailrsLink` messages without keeping the
+/// coordinator alive.
+private final class HoverHandler: NSObject, WKScriptMessageHandler {
+    weak var coordinator: WebPage.Coordinator?
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let body = message.body as? String else { return }
+        MainActor.assumeIsolated { coordinator?.hovered(body) }
     }
 }

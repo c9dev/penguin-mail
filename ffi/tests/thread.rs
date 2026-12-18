@@ -1016,3 +1016,26 @@ fn opening_a_tracked_link_strips_it_when_asked() {
         assert!(!warned.reason.is_empty(), "{mode:?}");
     }
 }
+
+#[test]
+fn the_page_scripts_and_requests_come_from_rust() {
+    let _demo = demo_lock();
+    let running = Running::open(common::BOTH[0]);
+    let scripts = running.mail.page_scripts();
+    assert!(scripts.menu.contains("mailrs:menu/") && scripts.menu.contains("mailrs:link/"));
+    assert!(scripts.link_preview.contains("mailrsLink"));
+    assert_eq!(
+        running.mail.page_request("mailrs:menu/m1/5/6/1".into()),
+        Some(mailrs_ffi::PageRequestData::Menu {
+            message_id: "m1".into(),
+            x: 5.0,
+            y: 6.0
+        })
+    );
+    assert!(
+        running
+            .mail
+            .page_request("mailrs:toggle/m1".into())
+            .is_none()
+    );
+}

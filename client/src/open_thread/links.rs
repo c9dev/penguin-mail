@@ -58,7 +58,7 @@ pub fn entries(href: &str) -> Option<(String, Vec<Entry>)> {
 
 /// `raw` with its `%xx` escapes undone, or none when an escape is broken or
 /// the bytes are not text.
-fn unescape(raw: &str) -> Option<String> {
+pub fn unescape(raw: &str) -> Option<String> {
     let bytes = raw.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut at = 0;

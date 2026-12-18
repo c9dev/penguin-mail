@@ -87,9 +87,17 @@ pub struct RulesPageData {
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 #[allow(clippy::large_enum_variant)]
 pub enum RulesLoad {
-    List { page: RulesPageData },
-    NeedsPermission { heading: String, body: String },
-    Problem { heading: String, line: String },
+    List {
+        page: RulesPageData,
+    },
+    NeedsPermission {
+        heading: String,
+        body: String,
+    },
+    Problem {
+        heading: String,
+        line: String,
+    },
     /// The window is gone.
     Nothing,
 }
@@ -139,15 +147,31 @@ pub struct RuleFormData {
 /// How a save or a delete ended.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum RuleSaved {
-    Added { line: String },
-    Saved { line: String },
-    BothRun { line: String },
-    NeedsPermission { heading: String, body: String },
+    Added {
+        line: String,
+    },
+    Saved {
+        line: String,
+    },
+    BothRun {
+        line: String,
+    },
+    NeedsPermission {
+        heading: String,
+        body: String,
+    },
     /// Ask first: Penguin Mail's rules would take a script's place.
-    WouldReplace { heading: String, body: String },
+    WouldReplace {
+        heading: String,
+        body: String,
+    },
     /// The form is missing something, in words.
-    Refused { line: String },
-    Failed { line: String },
+    Refused {
+        line: String,
+    },
+    Failed {
+        line: String,
+    },
     /// The window is gone, or the form has nothing to save.
     Nothing,
 }
@@ -185,7 +209,11 @@ fn input_of(form: &RuleForm) -> RuleFormInput {
 
 fn form_of(input: RuleFormInput) -> RuleForm {
     RuleForm {
-        from: if input.sender_mode == 1 { input.from.clone() } else { String::new() },
+        from: if input.sender_mode == 1 {
+            input.from.clone()
+        } else {
+            String::new()
+        },
         sender_domain: (input.sender_mode == 2).then(|| SenderDomain {
             domain: input.from.trim().to_ascii_lowercase(),
             include_subdomains: input.include_subdomains,
@@ -221,7 +249,11 @@ async fn facts(owned: &Owned, id: i64) -> Option<Facts> {
             };
             let labels = mailrs_store::labels::list_labels(c, id)?;
             let facts = mailrs_client::account_status::read_facts(c)?;
-            Ok(Some((account, labels, facts.google.get(&id).map(|s| s.route()))))
+            Ok(Some((
+                account,
+                labels,
+                facts.google.get(&id).map(|s| s.route()),
+            )))
         })
         .await
         .ok()
@@ -397,7 +429,11 @@ impl RulesHandle {
                         line,
                     },
                 };
-                if open.closed.get() { RulesLoad::Nothing } else { answer }
+                if open.closed.get() {
+                    RulesLoad::Nothing
+                } else {
+                    answer
+                }
             })
         })
         .await
@@ -458,7 +494,8 @@ impl RulesHandle {
                     Ok(filter) => filter,
                     Err(line) => return RuleSaved::Refused { line },
                 };
-                let answer = run::save(&owned.core, &f.account, editing.clone(), filter.clone()).await;
+                let answer =
+                    run::save(&owned.core, &f.account, editing.clone(), filter.clone()).await;
                 if matches!(answer, Saved::WouldReplace { .. }) {
                     open.pending.replace(Some(Pending { editing, filter }));
                 }

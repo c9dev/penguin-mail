@@ -55,11 +55,25 @@ pub struct AutoReplyFields {
 /// What the sheet shows when it opens.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum AutoReplyLoad {
-    Elsewhere { line: String, url: String, label: String },
-    NotSyncing { line: String },
-    NeedsPermission { heading: String, body: String },
-    Problem { heading: String, line: String },
-    Form { fields: AutoReplyFields },
+    Elsewhere {
+        line: String,
+        url: String,
+        label: String,
+    },
+    NotSyncing {
+        line: String,
+    },
+    NeedsPermission {
+        heading: String,
+        body: String,
+    },
+    Problem {
+        heading: String,
+        line: String,
+    },
+    Form {
+        fields: AutoReplyFields,
+    },
     Nothing,
 }
 
@@ -78,9 +92,15 @@ pub struct AutoReplyInput {
 /// How a save ended.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum AutoReplySaved {
-    Done { line: String },
-    NeedsPermission { line: String },
-    Failed { line: String },
+    Done {
+        line: String,
+    },
+    NeedsPermission {
+        line: String,
+    },
+    Failed {
+        line: String,
+    },
     /// The sheet is gone, or nothing was loaded to save over.
     Nothing,
 }
@@ -232,7 +252,11 @@ impl AutoReplyHandle {
                         }
                     };
                     held(&open).await;
-                    if open.closed.get() { AutoReplyLoad::Nothing } else { answer }
+                    if open.closed.get() {
+                        AutoReplyLoad::Nothing
+                    } else {
+                        answer
+                    }
                 })
             })
             .await
@@ -281,7 +305,11 @@ impl AutoReplyHandle {
                         Saved::Failed(line) => AutoReplySaved::Failed { line },
                     };
                     held(&open).await;
-                    if open.closed.get() { AutoReplySaved::Nothing } else { answer }
+                    if open.closed.get() {
+                        AutoReplySaved::Nothing
+                    } else {
+                        answer
+                    }
                 })
             })
             .await

@@ -24,6 +24,7 @@ pub mod pictures;
 pub mod queued;
 mod receipt;
 pub mod run;
+pub mod scripts;
 
 use crate::inline::InlineImage;
 pub use loose::{Loose, Origin, Parsed};

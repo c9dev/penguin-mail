@@ -139,8 +139,69 @@ pub(crate) async fn menu(
     })
 }
 
+/// The scripts a message page runs for its menus and its link preview.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PageScriptsData {
+    /// Asks for the menu of the message under the pointer, or of a link in
+    /// its body, by clicking a `mailrs:menu/` or `mailrs:link/` address.
+    pub menu: String,
+    /// Asks for the menu of the message holding the focus, as the Menu key
+    /// does.
+    pub menu_key: String,
+    /// Tells the window which link the pointer is on, through the
+    /// `mailrsLink` script message, and shows what the window answers
+    /// through `window.mailrsShowLinkPreview`.
+    pub link_preview: String,
+}
+
+/// What a message page asked its window for.
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+pub enum PageRequestData {
+    Menu {
+        message_id: String,
+        x: f64,
+        y: f64,
+    },
+    Link {
+        message_id: String,
+        href: String,
+        x: f64,
+        y: f64,
+    },
+}
+
 #[uniffi::export]
 impl PenguinMail {
+    /// The scripts a message page runs for its menus.
+    pub fn page_scripts(&self) -> PageScriptsData {
+        use mailrs_client::open_thread::scripts;
+        PageScriptsData {
+            menu: scripts::MENU.to_string(),
+            menu_key: scripts::MENU_KEY.to_string(),
+            link_preview: scripts::LINK_PREVIEW.to_string(),
+        }
+    }
+
+    /// What the page asked for by navigating to `uri`, when it is a menu
+    /// request.
+    pub fn page_request(&self, uri: String) -> Option<PageRequestData> {
+        use mailrs_client::open_thread::scripts::{Request, request};
+        Some(match request(&uri)? {
+            Request::Menu { message_id, x, y } => PageRequestData::Menu { message_id, x, y },
+            Request::Link {
+                message_id,
+                href,
+                x,
+                y,
+            } => PageRequestData::Link {
+                message_id,
+                href,
+                x,
+                y,
+            },
+        })
+    }
+
     /// The menu of a link in a message body, or none for a link that is
     /// neither a web nor a mail link, which falls back to the message's
     /// menu.

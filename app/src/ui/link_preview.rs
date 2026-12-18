@@ -14,7 +14,7 @@ struct Hover {
 }
 
 pub fn attach(page: &WebView) {
-    page.add_script(include_str!("link_preview.js"));
+    page.add_script(mailrs_client::open_thread::scripts::LINK_PREVIEW);
     let weak = page.downgrade();
     page.on_message("mailrsLink", move |message| {
         let (Some(page), Ok(hover)) = (weak.upgrade(), serde_json::from_str::<Hover>(message))

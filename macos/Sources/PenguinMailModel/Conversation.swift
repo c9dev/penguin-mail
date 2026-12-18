@@ -51,7 +51,7 @@ public final class Conversation {
     /// panel; a view cannot name it.
     public var chooseFile: (String) async -> URL? = { _ in nil }
 
-    private let mail: PenguinMail
+    let mail: PenguinMail
     private var session: ThreadSession?
     private var serial = 0
 

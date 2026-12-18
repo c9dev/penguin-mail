@@ -42,10 +42,16 @@ pub struct RemoveQuestion {
 /// How a removal ended.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum RemoveAnswer {
-    Removed { line: String },
+    Removed {
+        line: String,
+    },
     /// Messages the server holds could not all be called back: ask again.
-    StillHeld { question: RemoveQuestion },
-    Failed { line: String },
+    StillHeld {
+        question: RemoveQuestion,
+    },
+    Failed {
+        line: String,
+    },
     Nothing,
 }
 
@@ -138,10 +144,7 @@ impl PenguinMail {
 
     /// The question before `account` goes, with what its removal loses and
     /// any messages the server holds to send later.
-    pub async fn remove_question(
-        &self,
-        account: i64,
-    ) -> Result<Option<RemoveQuestion>, FfiError> {
+    pub async fn remove_question(&self, account: i64) -> Result<Option<RemoveQuestion>, FfiError> {
         self.run(
             move |owned| -> LocalBoxFuture<'static, Option<RemoveQuestion>> {
                 Box::pin(async move {
