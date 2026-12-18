@@ -64,8 +64,20 @@ public final class Conversation {
     /// panel; a view cannot name it.
     public var chooseFile: (String) async -> URL? = { _ in nil }
 
+    /// Asks the person which folder Save All writes into, or nil when
+    /// they back out. The host shows the panel.
+    public var chooseFolder: () async -> URL? = { nil }
+
+    /// Shows a file in Quick Look. The host calls `closed` once the panel
+    /// is gone, which gives the scratch copy back to Rust.
+    public var quickLook: (URL, @escaping @MainActor () -> Void) -> Void = { _, _ in }
+
+    /// How a preview is asked for; tests put their own here to hold an
+    /// answer.
+    @ObservationIgnored var previewer: (@MainActor (ThreadHandle, String) async throws -> PreviewData)?
+
     let mail: PenguinMail
-    private var session: ThreadSession?
+    private(set) var session: ThreadSession?
     private var serial = 0
 
     init(mail: PenguinMail) {

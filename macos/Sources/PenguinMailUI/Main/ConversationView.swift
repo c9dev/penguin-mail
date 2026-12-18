@@ -45,6 +45,12 @@ struct ConversationView: View {
                                 Task { await conversation.save(item) }
                             }
                         },
+                        previewAttachment: { id in
+                            if let item = conversation.attachments.first(where: { $0.id == id }) {
+                                Task { await conversation.preview(item) }
+                            }
+                        },
+                        saveAllAttachments: { id in Task { await conversation.saveAll(message: id) } },
                         openContact: { address in Task { await conversation.openCard(address) } },
                         needsWhole: { conversation.redraw() },
                         scripts: conversation.pageScripts(),
@@ -98,11 +104,14 @@ private struct Files: View {
             HStack {
                 ForEach(conversation.attachments, id: \.id) { item in
                     Button {
-                        Task { await conversation.save(item) }
+                        Task { await conversation.preview(item) }
                     } label: {
                         Label(item.filename, systemImage: "paperclip")
                     }
-                    .help(tr("Save"))
+                    .help(item.filename)
+                    .contextMenu {
+                        Button(tr("Save As…")) { Task { await conversation.save(item) } }
+                    }
                 }
             }
             .padding(8)

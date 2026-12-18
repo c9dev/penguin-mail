@@ -16,6 +16,19 @@ enum FilePanels {
         return answer == .OK ? panel.url : nil
     }
 
+    /// The folder Save All writes into, opening where downloads go. Nil
+    /// when they cancel.
+    static func chooseFolder() async -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
+        panel.title = tr("Save Attachments")
+        let answer = await run(panel)
+        return answer == .OK ? panel.url : nil
+    }
+
     /// The files the person picks to attach.
     static func attach() async -> [URL] {
         let panel = NSOpenPanel()

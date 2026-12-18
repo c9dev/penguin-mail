@@ -20,6 +20,10 @@ struct WebPage: NSViewRepresentable {
     let toggle: @MainActor (String) -> Void
     /// The id of an attachment the person clicked.
     let saveAttachment: @MainActor (String) -> Void
+    /// The id of a file whose preview the person asked for.
+    var previewAttachment: @MainActor (String) -> Void = { _ in }
+    /// The message whose files the person asked to save all at once.
+    var saveAllAttachments: @MainActor (String) -> Void = { _ in }
     /// The address of a sender whose face or name the person clicked.
     let openContact: @MainActor (String) -> Void
     /// The page could not take a patch: send it whole.
@@ -66,6 +70,8 @@ struct WebPage: NSViewRepresentable {
         coordinator.mailto = mailto
         coordinator.toggle = toggle
         coordinator.saveAttachment = saveAttachment
+        coordinator.previewAttachment = previewAttachment
+        coordinator.saveAllAttachments = saveAllAttachments
         coordinator.openContact = openContact
         coordinator.needsWhole = needsWhole
         coordinator.menu = menu
@@ -86,6 +92,8 @@ struct WebPage: NSViewRepresentable {
         var mailto: @MainActor (URL) -> Void = { _ in }
         var toggle: @MainActor (String) -> Void = { _ in }
         var saveAttachment: @MainActor (String) -> Void = { _ in }
+        var previewAttachment: @MainActor (String) -> Void = { _ in }
+        var saveAllAttachments: @MainActor (String) -> Void = { _ in }
         var openContact: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
         var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
@@ -234,6 +242,10 @@ struct WebPage: NSViewRepresentable {
                 } else if let id = text.stripping("mailrs:attachment/") {
                     // `{message id}/{index}`, the core's own id for the file.
                     saveAttachment(id.removingPercentEncoding ?? id)
+                } else if let id = text.stripping("mailrs:preview/") {
+                    previewAttachment(id.removingPercentEncoding ?? id)
+                } else if let id = text.stripping("mailrs:attachments/") {
+                    saveAllAttachments(id.removingPercentEncoding ?? id)
                 } else if let address = text.stripping("mailrs:contact/") {
                     openContact(address.removingPercentEncoding ?? address)
                 } else if let asked = request(text) {

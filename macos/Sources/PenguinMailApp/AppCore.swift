@@ -73,6 +73,7 @@ final class AppCore {
         main.compose = { [unowned self] draft in openComposer(draft) }
         main.openWindow = { [unowned self] key in showConversation(key) }
         main.chooseFile = { name in await FilePanels.save(named: name) }
+        Self.wireFiles(main.conversation)
         main.addAccount = { [unowned self] in addAccount() }
         main.addSharedMailbox = { [unowned self] owner in Task { await addSharedMailbox(owner: owner) } }
         main.hideMyEmail = { [unowned self] account in hideMyEmail(preselect: account) }
@@ -97,6 +98,8 @@ final class AppCore {
         let relay = Relay()
         let mail = try PenguinMail.openOnOwnThread(demo: demo, listener: relay)
         let core = AppCore(mail: mail)
+        // Until this arrives the attachment rows keep their paperclips.
+        mail.setScaler(scaler: ImageScaler())
         relay.model = core.main
         if !demo { core.networkWatch = NetworkWatch(mail: mail) }
         Task { await core.applyAppearance() }
@@ -349,7 +352,15 @@ final class AppCore {
     func conversation(_ key: ThreadKey) -> MessageModel {
         let model = conversations.open(key) { main.messageModel(for: $0) }.model
         model.compose = main.compose
+        Self.wireFiles(model.conversation)
         return model
+    }
+
+    /// Gives a conversation the panels its attachments use: Quick Look and
+    /// the folder chooser for Save All.
+    private static func wireFiles(_ conversation: Conversation) {
+        conversation.chooseFolder = { await FilePanels.chooseFolder() }
+        conversation.quickLook = { url, closed in QuickLook.shared.show(url, closed: closed) }
     }
 
     /// Hears the engine on its owner's thread and tells the main window's
