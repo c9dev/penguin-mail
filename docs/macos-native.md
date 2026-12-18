@@ -118,9 +118,38 @@ decides what it means, swaps and refusals included. The assistant's settings
 come with the assistant, spelling with the composer, and signing and
 encryption with encryption.
 
+The main window is at parity with the GTK app. Several rows can be selected,
+across accounts, and an action acts on all of them with one toast and one
+Undo; Edit > Undo takes it back. A flag has its seven colors. The sidebar
+holds Favorites, VIPs, the flag colors, the Outbox, Send Later, Remind Me,
+Follow Up, Smart Mailboxes and nested labels in their colors; Customize
+Mailboxes hides and orders them, a label dragged onto another nests, folders
+are made, renamed, colored and deleted, and Manage Folders handles an IMAP
+account's. Move to... searches labels and folders. Categories sit over a Gmail
+inbox, and Categorize Sender files a sender under one. Faces and security
+marks show in the rows, links are checked before they open, and a message
+can be translated, found in (Command-F), printed, exported, viewed as source
+and read with Quick Look on its attachments. Invitations answer in the
+conversation, with Propose a New Time and Add to Calendar; booking cards add
+to the calendar, give directions and show the boarding pass. Remind Me, Mute,
+follow-ups and Send Later work as in the GTK app. Unsubscribe and Block Sender
+ask first and say what happened, Create Rule from a message opens Rules
+prefilled, and the search field suggests contacts and labels as you type.
+
+The menu bar holds the mail commands with the keys Rust gives them, so a key
+recorded in Settings > Keyboard moves the menu item at once. With the Gmail
+preset, single letters and two-key sequences such as `g` then `i` work in
+the main window, and type normally in a text field. The Dock tile counts
+unread mail in All Inboxes, and its menu lists each inbox with unread mail,
+Mark All as Read, New Message and Check for Mail. New mail notifies with the
+buttons the settings choose (Mark as Read, Delete, Reply, Archive, and Copy
+Code for a sign-in code); a click opens the thread, and a notice goes when
+its mail is read anywhere. The window follows every setting at once: preview
+lines, density, text size, layout, VIPs, categories and the rest.
+
 Left to the GTK app for now: typing a calendar, contacts or rules server by
-hand, dragging accounts into order (they move up or down), Create Rule from a
-message, and the start-at-login switch, which the Mac app hides.
+hand, dragging accounts into order (they move up or down), and the
+start-at-login switch, which the Mac app hides.
 
 ## Signing in
 
@@ -137,9 +166,11 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: the rest of
-the main window, the composer, calendar, contacts, encryption, the assistant,
-and files with the remaining app shell.
+in `docs/superpowers/plans`: the composer (Phase E), the calendar with Show in
+Calendar and event reminders (F), contacts with the contact card (G),
+encryption (H), the assistant with its pills (I), and the remaining app
+shell with loose messages, storage warnings and the restart offer (J). The
+main window's toolbar is the system's own, which the person customizes.
 
 Not in the first release, because they do nothing on a Mac today or are new:
 the menu bar extra and background mode, start at login, and the update
