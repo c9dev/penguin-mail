@@ -15,13 +15,14 @@ public final class PagePrinter {
 /// pictures, the source, saving as a file, and the text size. Rust names
 /// the choices, the files and the words; this asks for the panels.
 extension Conversation {
-    /// Remembers the newest sender, or their whole domain, and says what
-    /// happened.
-    public func alwaysLoadImages(domain: Bool) async {
+    /// Remembers `sender`, the address the offer named, or their whole
+    /// domain, and says what happened.
+    public func alwaysLoadImages(sender: String, domain: Bool) async {
         guard let asked = session else { return }
         remember = nil
         let id = asked.id
-        guard let line = try? await asked.handle.alwaysLoadImages(domain: domain) else { return }
+        guard let line = try? await asked.handle.alwaysLoadImages(sender: sender, domain: domain)
+        else { return }
         // The words are for the conversation that asked; the change is made.
         guard session?.id == id else { return }
         say(line)

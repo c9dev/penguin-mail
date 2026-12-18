@@ -34,9 +34,13 @@ struct ConversationView: View {
                         HStack {
                             Text(offer.line)
                             Spacer()
-                            Button(tr("Always")) { Task { await conversation.alwaysLoadImages(domain: false) } }
+                            Button(tr("Always")) {
+                                Task { await conversation.alwaysLoadImages(sender: offer.sender, domain: false) }
+                            }
                             if let title = offer.fromDomain {
-                                Button(title) { Task { await conversation.alwaysLoadImages(domain: true) } }
+                                Button(title) {
+                                    Task { await conversation.alwaysLoadImages(sender: offer.sender, domain: true) }
+                                }
                             }
                             Button {
                                 conversation.dismissRemember()

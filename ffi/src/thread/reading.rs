@@ -78,17 +78,23 @@ impl ThreadHandle {
             .flatten())
     }
 
-    /// Remembers the newest sender, or their whole domain, so their pictures
-    /// load from now on, and shows them when the thread asked about is
-    /// still on screen. Says what happened in words for a toast.
-    pub async fn always_load_images(&self, domain: bool) -> Result<String, FfiError> {
+    /// Remembers `sender`, the address the offer named, or their whole
+    /// domain, so their pictures load from now on, and shows them when the
+    /// thread asked about is still on screen. It is the address the person
+    /// saw that is kept, whoever has written since. Says what happened in
+    /// words for a toast.
+    pub async fn always_load_images(
+        &self,
+        sender: String,
+        domain: bool,
+    ) -> Result<String, FfiError> {
         let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
         let key = self.key;
         mail.run(move |owned| {
             let open = owned.threads.borrow().get(&key).cloned();
             Box::pin(async move {
                 match open {
-                    Some(open) => Ok(open.always_load(domain).await),
+                    Some(open) => Ok(open.always_load(sender, domain).await),
                     None => Err(FfiError::Closed),
                 }
             })
@@ -205,11 +211,13 @@ impl OpenConversation {
         self.view.sink.offer_remember(offer.map(Into::into));
     }
 
-    async fn always_load(&self, whole_domain: bool) -> String {
-        let found = self.view.read(|o| (o.target(), o.newest_sender()));
-        let Some((asked_on, Some(from))) = found else {
+    async fn always_load(&self, from: String, whole_domain: bool) -> String {
+        let Some(asked_on) = self.view.read(|o| o.target()) else {
             return images::no_sender_line();
         };
+        if from.trim().is_empty() {
+            return images::no_sender_line();
+        }
         let name = match (whole_domain, images::domain_of(&from)) {
             (true, Some(domain)) => domain.to_string(),
             (true, None) => return images::no_sender_line(),

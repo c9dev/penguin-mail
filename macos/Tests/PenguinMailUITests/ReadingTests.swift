@@ -50,7 +50,7 @@ struct ReadingTests {
         #expect(offer.fromDomain == "From Anyone at juniper.example")
         var said: [String] = []
         conversation.say = { said.append($0) }
-        await conversation.alwaysLoadImages(domain: false)
+        await conversation.alwaysLoadImages(sender: offer.sender, domain: false)
         #expect(conversation.remember == nil)
         #expect(said.last == "Images from statements@juniper.example will load from now on", "\(said)")
         // Not now takes the offer back and remembers nobody.

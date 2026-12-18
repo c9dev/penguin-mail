@@ -1367,7 +1367,11 @@ fn always_loading_images_from_a_demo_sender_is_kept() {
         });
         let thread = Arc::clone(&open.thread);
         let said = running
-            .wait(30, async move { thread.always_load_images(true).await })
+            .wait(30, async move {
+                thread
+                    .always_load_images("statements@juniper.example".into(), true)
+                    .await
+            })
             .expect("remembered");
         assert_eq!(
             said, "Images from anyone at juniper.example will load from now on",
@@ -1619,6 +1623,45 @@ fn zooming_the_text_is_kept_in_the_settings() {
             running.wait(30, mail.step_text_size(0)).unwrap(),
             1.0,
             "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn always_loading_images_keeps_the_sender_the_offer_named() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the offer to load pictures", |o| {
+            o.offer().is_some()
+        });
+        // Somebody else wrote since the offer was made: what is kept is
+        // what the person saw, and the bank's pictures stay blocked.
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(30, async move {
+                thread
+                    .always_load_images("someone@elsewhere.example".into(), false)
+                    .await
+            })
+            .expect("remembered");
+        assert_eq!(
+            said, "Images from someone@elsewhere.example will load from now on",
+            "{mode:?}"
+        );
+        open.settle(&mut running, 1);
+        assert!(
+            open.log.iter().all(|s| !matches!(
+                s,
+                Seen::Whole {
+                    images_allowed: true,
+                    ..
+                }
+            )),
+            "{mode:?}: the thread's own sender was not allowed"
         );
     }
 }
