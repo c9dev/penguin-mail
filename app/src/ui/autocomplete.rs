@@ -14,7 +14,7 @@ use mailrs_store::contacts::Suggestion;
 
 use crate::ui::safe_popover::safe_popup_at;
 use mailrs_client::compose::{format_recipients, parse_recipients};
-use mailrs_client::contacts::{SHOWN, cue, current_token, suggest};
+use mailrs_client::contacts::{SHOWN, cue, current_token, picked_text, suggest};
 use mailrs_client::format::{account_color_index, account_label};
 
 /// Shared, replaceable list of people to suggest.
@@ -208,18 +208,6 @@ impl Completion {
             }
         }
         self.entry.grab_focus_without_selecting();
-    }
-}
-
-/// The field's text once `chosen`, a formatted address, replaces the word
-/// being typed in `text`, followed by a comma for the next one.
-pub fn picked_text(text: &str, chosen: &str) -> String {
-    let (start, _) = current_token(text);
-    let head = text[..start].trim_end();
-    if head.is_empty() {
-        format!("{chosen}, ")
-    } else {
-        format!("{head} {chosen}, ")
     }
 }
 

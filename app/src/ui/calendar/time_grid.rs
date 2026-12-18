@@ -84,8 +84,7 @@ pub struct Nudging {
 /// `AllDayStrip` so the day columns of both widgets line up. The values
 /// here are the approved mockup's (`calendar-mockup/mockups.py`).
 pub const GUTTER: f32 = 60.0;
-/// Height of one hour's row: 08:00 to 20:00 fill a 900-pixel window.
-pub const HOUR: f32 = 62.0;
+pub use mailrs_client::calendar::grid::HOUR;
 /// How far one all-day lane sits below the one above it.
 pub const ALL_DAY_ROW: f32 = 28.0;
 /// Height of an all-day card, and the space above the first lane and

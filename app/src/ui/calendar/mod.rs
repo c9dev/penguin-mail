@@ -3011,10 +3011,10 @@ impl CalendarView {
             let account_id = draft.account_id;
             let changing = Changing {
                 account_id,
-                change: draft_change(&draft),
+                change: draft::change_of(&draft),
                 // Keep Old Time writes the other edits at the time the
                 // event had.
-                kept_time: Some(draft_change(&draft.without_move())),
+                kept_time: Some(draft::change_of(&draft.without_move())),
                 shown: draft.base.clone().unwrap_or_default(),
                 when: draft.moved().then(|| {
                     words::span_words(draft.start, draft.end, draft.all_day, &draft::local_zone())
@@ -3252,28 +3252,6 @@ impl PageView {
                 root.upcast()
             }
         }
-    }
-}
-
-/// The change an editor save makes. Only the draft can tell what the
-/// guests see of it, by comparing itself with the draft it opened as.
-fn draft_change(draft: &Draft) -> EventChange {
-    let edited = draft.to_event(&new_event_id(), &new_event_id());
-    let (Some(occurrence), Some(before)) = (draft.occurrence.clone(), draft.before()) else {
-        return EventChange::New(edited);
-    };
-    let rest = draft.without_move();
-    let how = Edit {
-        moves: draft.moved(),
-        seen: draft::reaches_guests(&before, draft),
-        more_than_time: rest != before,
-        rest_seen: draft::reaches_guests(&before, &rest),
-        rule_changed: draft.rule_changed(),
-    };
-    EventChange::Edit {
-        occurrence,
-        edited,
-        how,
     }
 }
 

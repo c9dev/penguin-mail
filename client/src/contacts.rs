@@ -74,6 +74,18 @@ pub fn current_token(text: &str) -> (usize, &str) {
     (start + token.len() - trimmed.len(), trimmed.trim_end())
 }
 
+/// The field's text once `chosen`, a formatted address, replaces the word
+/// being typed in `text`, followed by a comma for the next one.
+pub fn picked_text(text: &str, chosen: &str) -> String {
+    let (start, _) = current_token(text);
+    let head = text[..start].trim_end();
+    if head.is_empty() {
+        format!("{chosen}, ")
+    } else {
+        format!("{head} {chosen}, ")
+    }
+}
+
 /// What a suggestion row shows about where a person comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cue {
@@ -502,5 +514,19 @@ mod tests {
         assert_eq!(current_token("Ann <ann@x.com>, pri"), (17, "pri"));
         assert_eq!(current_token("pri"), (0, "pri"));
         assert_eq!(current_token("a@x.com;  "), (10, ""));
+    }
+}
+
+#[cfg(test)]
+mod picked_tests {
+    use super::picked_text;
+
+    #[test]
+    fn a_pick_replaces_the_word_being_typed_and_asks_for_the_next() {
+        assert_eq!(picked_text("Lo", "Love <l@example.com>"), "Love <l@example.com>, ");
+        assert_eq!(
+            picked_text("ann@example.com, Lo", "Love <l@example.com>"),
+            "ann@example.com, Love <l@example.com>, "
+        );
     }
 }

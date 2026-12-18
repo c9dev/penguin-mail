@@ -3,10 +3,14 @@
 //! calendar and the Mac app's calendar both read them from here.
 
 pub mod holding;
+pub mod draft;
+pub mod drag;
+pub mod grid;
 pub mod holidays;
 pub mod kinds;
 pub mod next;
 pub mod range;
+pub mod scope;
 pub mod shown;
 pub mod tint;
 
