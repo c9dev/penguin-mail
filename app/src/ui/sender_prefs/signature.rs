@@ -58,6 +58,11 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
         .hscrollbar_policy(gtk::PolicyType::Never)
         .build();
     scroll.set_visible(selected == 1);
+    let bar = crate::ui::signature_format::bar(&text);
+    scroll
+        .bind_property("visible", &bar, "visible")
+        .sync_create()
+        .build();
     let weak_scroll = scroll.downgrade();
     choice.connect_selected_notify(move |choice| {
         if let Some(scroll) = weak_scroll.upgrade() {
@@ -74,6 +79,7 @@ pub(super) fn show(app: &Rc<App>, parent: &impl IsA<gtk::Widget>, account: &str,
             .max_width_chars(48)
             .build(),
     );
+    content.append(&bar);
     content.append(&scroll);
     dialog.set_extra_child(Some(&content));
     dialog.add_responses(&[("cancel", &gettext("Cancel")), ("save", &gettext("Save"))]);

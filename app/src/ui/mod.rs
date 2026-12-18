@@ -58,6 +58,7 @@ pub mod search_suggest;
 pub mod security_marks;
 pub mod sender_prefs;
 pub mod sidebar;
+pub mod signature_format;
 pub mod smart_editor;
 pub mod switch_jmap;
 pub mod templates;

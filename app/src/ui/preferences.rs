@@ -789,6 +789,9 @@ fn signature_row(
         .propagate_natural_height(true)
         .hscrollbar_policy(gtk::PolicyType::Never)
         .build();
+    let bar = super::signature_format::bar(&view);
+    bar.set_margin_start(6);
+    row.add_row(&bar);
     row.add_row(&frame);
     if account.provider == mailrs_domain::Provider::Gmail {
         let import = gtk::Button::builder()
