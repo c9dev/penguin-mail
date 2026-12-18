@@ -144,6 +144,7 @@ public struct ComposeView: View {
             }
             .help(tr("Header Fields"))
             .accessibilityLabel(tr("Header Fields"))
+            SecurityMenu(model: model)
         }
         ToolbarItemGroup(placement: .primaryAction) {
             styleButton(.bold, title: tr("Bold"), symbol: "bold")

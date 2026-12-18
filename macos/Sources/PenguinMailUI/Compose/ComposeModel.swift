@@ -57,6 +57,20 @@ public final class ComposeModel {
     /// Whether the Bcc row shows. Cc always does, as in Mail; Bcc waits
     /// until the writer asks for it or the draft already has one.
     public var showsBcc: Bool
+    /// Sign, Encrypt and Request Read Receipt, as the writer has them. Rust
+    /// says whether the first two can be offered and what the shield shows.
+    public var sign = false
+    public var encrypt = false
+    public var receipt = false
+    public private(set) var protection: ProtectionData?
+    /// How the key check reaches Rust, and the writer's choice of Encrypt
+    /// when `choosing` says one. A test holds an answer here.
+    @ObservationIgnored var protector: (@MainActor (DraftData, _ choosing: Bool?) async throws -> ProtectionData)?
+    /// How long the recipients rest before the keys are asked about.
+    @ObservationIgnored var keyPause = Duration.milliseconds(400)
+    @ObservationIgnored private var keyCheck: Task<Void, Never>?
+    /// Counts the questions asked, so an answer for an earlier one is dropped.
+    @ObservationIgnored private var keyQuestions = 0
     /// The writer asked for the link form, from the toolbar or the menu.
     public var linkRequested = false
 
@@ -153,6 +167,9 @@ public final class ComposeModel {
             ? BodyText(markdown: draft.markdown) : BodyText(lines: bodyLines(html: draft.html))
         attachments = draft.attachments
         showsBcc = !draft.bcc.isEmpty
+        sign = draft.sign
+        encrypt = draft.encrypt
+        receipt = draft.receipt
         savedDraftId = nil
         let html = body.snapshot()
         lastBodyHTML = html
@@ -163,7 +180,10 @@ public final class ComposeModel {
         cameBack = unsaved
         edits = unsaved ? 1 : 0
         for fields in [to, cc, bcc] {
-            fields.changed = { [weak self] in self?.edited() }
+            fields.changed = { [weak self] in
+                self?.edited()
+                self?.recipientsChanged()
+            }
             fields.sending = { [weak self] in self?.account }
         }
         for file in draft.attachments {
@@ -229,6 +249,74 @@ public final class ComposeModel {
         }
         await readSpelling()
         fetchWebPictures()
+        await askKeys()
+    }
+
+    // MARK: Security
+
+    /// The recipients changed. The keys are asked about once they stop.
+    func recipientsChanged() {
+        keyCheck?.cancel()
+        keyCheck = Task { [weak self] in
+            guard let pause = self?.keyPause else { return }
+            try? await Task.sleep(for: pause)
+            guard !Task.isCancelled else { return }
+            await self?.askKeys()
+        }
+    }
+
+    /// Asks Rust what Sign and Encrypt offer now and takes the answer, unless
+    /// the window is gone or a later question took the place of this one.
+    func askKeys() async {
+        keyQuestions += 1
+        let mine = keyQuestions
+        let draft = draftData()
+        let answer: ProtectionData?
+        if let protector {
+            answer = try? await protector(draft, nil)
+        } else {
+            answer = try? await mail.protectionOptions(draft: draft)
+        }
+        guard !stopped, mine == keyQuestions, let answer else { return }
+        take(answer)
+    }
+
+    /// The writer chose Encrypt on or off. It turns on only when the keys allow.
+    public func chooseEncrypt(_ on: Bool) async {
+        guard phase == .editing else { return }
+        keyQuestions += 1
+        let draft = draftData()
+        let answer: ProtectionData?
+        if let protector {
+            answer = try? await protector(draft, on)
+        } else {
+            answer = try? await mail.chooseEncrypt(draft: draft, on: on)
+        }
+        guard !stopped, let answer else { return }
+        take(answer)
+        edited()
+    }
+
+    /// The writer chose Sign on or off.
+    public func chooseSign(_ on: Bool) async {
+        guard phase == .editing else { return }
+        sign = on
+        edited()
+        await askKeys()
+    }
+
+    private func take(_ answer: ProtectionData) {
+        protection = answer
+        if encrypt != answer.encrypt {
+            encrypt = answer.encrypt
+            edited()
+        }
+    }
+
+    public func setReceipt(_ on: Bool) {
+        guard phase == .editing, receipt != on else { return }
+        receipt = on
+        edited()
     }
 
     /// Asks Rust what the From row shows of the address the message is on.
@@ -266,6 +354,7 @@ public final class ComposeModel {
             show(changed)
             edited()
             await readFromRow()
+            recipientsChanged()
         } catch {
             guard !stopped else { return }
             notice = Self.words(error)
@@ -278,6 +367,7 @@ public final class ComposeModel {
         for fields in [to, cc, bcc] { fields.stop() }
         autosave?.cancel()
         markdownCheck?.cancel()
+        keyCheck?.cancel()
         question = nil
         choosingTime = false
     }
@@ -318,6 +408,9 @@ public final class ComposeModel {
             data.markdown = ""
         }
         data.attachments = attachments
+        data.sign = sign
+        data.encrypt = encrypt
+        data.receipt = receipt
         data.draftId = savedDraftId ?? base.draftId
         return data
     }
@@ -388,6 +481,7 @@ public final class ComposeModel {
             edited()
             await readFromRow()
             await readSpelling()
+            recipientsChanged()
         } catch {
             notice = Self.words(error)
         }

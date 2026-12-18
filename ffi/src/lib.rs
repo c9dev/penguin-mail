@@ -31,6 +31,7 @@ mod menus;
 mod message_menus;
 mod organize;
 mod owner;
+mod protection;
 mod queued;
 mod recipients;
 mod rules;
@@ -68,6 +69,9 @@ pub use notify::{
     NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
 pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
+pub use protection::{ProtectionData, ProtectionShield};
+#[cfg(feature = "fake")]
+pub use protection::KeysHold;
 pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
 pub use recipients::{
     ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion, SaveOfferData,

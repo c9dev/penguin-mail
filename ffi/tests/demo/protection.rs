@@ -1,0 +1,269 @@
+//! Signing and encrypting a message: what the composer offers, and when it
+//! asks the engines. The demo core answers for gpg and gpgsm from a list of
+//! addresses, so nobody's own keyring is read.
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use crate::common::{BOTH, Running, change_settings, demo_lock};
+use crate::compose::{account, blank};
+use futures::future::BoxFuture;
+use mailrs_domain::AccountId;
+use mailrs_ffi::{DraftData, KeysHold, ProtectionData};
+
+/// Counts each question to the engines, and holds the answers it is told
+/// to.
+struct Asked {
+    questions: AtomicUsize,
+    /// How many of the next questions wait until `release` is sent to.
+    holds: AtomicUsize,
+    reached: async_channel::Sender<()>,
+    release: async_channel::Receiver<()>,
+}
+
+impl KeysHold for Asked {
+    fn asking(&self, _addresses: Vec<String>) -> Option<BoxFuture<'static, ()>> {
+        self.questions.fetch_add(1, Ordering::SeqCst);
+        if self.holds.load(Ordering::SeqCst) == 0 {
+            return None;
+        }
+        self.holds.fetch_sub(1, Ordering::SeqCst);
+        let reached = self.reached.clone();
+        let release = self.release.clone();
+        Some(Box::pin(async move {
+            let _ = reached.send(()).await;
+            let _ = release.recv().await;
+        }))
+    }
+}
+
+fn watching(running: &mut Running) -> (Arc<Asked>, async_channel::Receiver<()>, async_channel::Sender<()>) {
+    let (reached, reaching) = async_channel::bounded(4);
+    let (let_go, release) = async_channel::bounded(4);
+    let asked = Arc::new(Asked {
+        questions: AtomicUsize::new(0),
+        holds: AtomicUsize::new(0),
+        reached,
+        release,
+    });
+    let mail = Arc::clone(&running.mail);
+    let hold: Arc<dyn KeysHold> = asked.clone();
+    running.wait(30, mail.hold_keys(hold)).unwrap();
+    (asked, reaching, let_go)
+}
+
+fn engines(running: &mut Running, pgp: Option<&[&str]>, smime: Option<&[&str]>) {
+    let own = |list: Option<&[&str]>| list.map(|l| l.iter().map(|a| a.to_string()).collect());
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.fake_engines(own(pgp), own(smime)))
+        .unwrap();
+}
+
+fn options(running: &mut Running, draft: &DraftData) -> ProtectionData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.protection_options(draft.clone()))
+        .expect("the options answer")
+}
+
+fn choose(running: &mut Running, draft: &DraftData, on: bool) -> ProtectionData {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.choose_encrypt(draft.clone(), on))
+        .expect("the choice answers")
+}
+
+fn to(running: &mut Running, who: &[&str]) -> (AccountId, DraftData) {
+    let (id, _) = account(running);
+    let mut draft = blank(running, id);
+    draft.to = who.iter().map(|w| w.to_string()).collect();
+    (id, draft)
+}
+
+#[test]
+fn no_engine_offers_neither() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, None, None);
+        let (_, draft) = to(&mut running, &["ann@example.com"]);
+        let got = options(&mut running, &draft);
+        assert!(!got.offered, "{mode:?}");
+        assert!(
+            !got.sign && !got.can_encrypt && !got.encrypt && got.shield.is_none(),
+            "{mode:?}: {got:?}"
+        );
+    }
+}
+
+#[test]
+fn a_recipient_with_a_key_lets_encrypt_be_chosen() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["ann@example.com"]), None);
+        let (_, draft) = to(&mut running, &["Ann <ann@example.com>"]);
+        let got = options(&mut running, &draft);
+        assert!(got.offered && got.can_encrypt, "{mode:?}: {got:?}");
+        assert!(!got.encrypt, "{mode:?}: it stays off until chosen");
+        assert!(got.note.contains("keys"), "{mode:?}: {}", got.note);
+        let chosen = choose(&mut running, &draft, true);
+        assert!(chosen.encrypt, "{mode:?}");
+        assert_eq!(
+            chosen.shield.map(|s| s.said),
+            Some("Encrypted".to_string()),
+            "{mode:?}"
+        );
+        let off = choose(&mut running, &draft, false);
+        assert!(!off.encrypt && off.shield.is_none(), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_recipient_without_one_says_why() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["ann@example.com"]), None);
+        let (_, draft) = to(&mut running, &["ann@example.com", "bob@example.com"]);
+        let got = options(&mut running, &draft);
+        assert!(got.offered && !got.can_encrypt && !got.encrypt, "{mode:?}");
+        assert!(got.note.contains("bob@example.com"), "{mode:?}: {}", got.note);
+        // Choosing Encrypt anyway turns nothing on.
+        assert!(!choose(&mut running, &draft, true).encrypt, "{mode:?}");
+    }
+}
+
+#[test]
+fn the_same_addresses_in_another_order_ask_once() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["a@example.com", "b@example.com"]), None);
+        let (asked, _, _) = watching(&mut running);
+        let (_, one) = to(&mut running, &["a@example.com", "b@example.com"]);
+        options(&mut running, &one);
+        assert_eq!(asked.questions.load(Ordering::SeqCst), 1, "{mode:?}");
+        let mut other = one.clone();
+        other.to = vec!["B <b@example.com>".into(), "A <A@Example.com>".into()];
+        other.cc = vec!["a@example.com".into()];
+        options(&mut running, &other);
+        assert_eq!(
+            asked.questions.load(Ordering::SeqCst),
+            1,
+            "{mode:?}: the same set, asked once"
+        );
+        // A half-typed address is no address yet.
+        other.to.push("c@".into());
+        options(&mut running, &other);
+        assert_eq!(asked.questions.load(Ordering::SeqCst), 1, "{mode:?}");
+        other.to.push("c@example.com".into());
+        options(&mut running, &other);
+        assert_eq!(asked.questions.load(Ordering::SeqCst), 2, "{mode:?}");
+    }
+}
+
+#[test]
+fn moving_an_address_into_bcc_asks_again() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["a@example.com"]), None);
+        let (asked, _, _) = watching(&mut running);
+        let (_, mut draft) = to(&mut running, &["a@example.com"]);
+        options(&mut running, &draft);
+        draft.to = vec![];
+        draft.bcc = vec!["a@example.com".into()];
+        options(&mut running, &draft);
+        assert_eq!(asked.questions.load(Ordering::SeqCst), 2, "{mode:?}");
+    }
+}
+
+#[test]
+fn encrypt_when_possible_turns_it_on_until_the_writer_chooses() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        change_settings(&mut running, |s| s.encrypt_when_possible = true);
+        running.mail.accounts_changed();
+        engines(&mut running, Some(&["ann@example.com"]), None);
+        let (_, mut draft) = to(&mut running, &["ann@example.com"]);
+        assert!(
+            options(&mut running, &draft).encrypt,
+            "{mode:?}: a chance taken"
+        );
+        // The writer turns it off, and it stays off as the recipients change.
+        assert!(!choose(&mut running, &draft, false).encrypt, "{mode:?}");
+        draft.cc = vec!["ann@example.com".into(), "ann2@example.com".into()];
+        draft.to = vec!["ann@example.com".into()];
+        draft.encrypt = false;
+        engines(&mut running, Some(&["ann@example.com", "ann2@example.com"]), None);
+        assert!(
+            !options(&mut running, &draft).encrypt,
+            "{mode:?}: their wish stands"
+        );
+    }
+}
+
+#[test]
+fn sign_by_default_starts_on() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        change_settings(&mut running, |s| s.sign_by_default = true);
+        running.mail.accounts_changed();
+        engines(&mut running, Some(&[]), None);
+        let (id, _) = account(&mut running);
+        let draft = blank(&mut running, id);
+        assert!(draft.sign, "{mode:?}");
+        let got = options(&mut running, &draft);
+        assert!(got.sign, "{mode:?}");
+        assert_eq!(
+            got.shield.map(|s| s.said),
+            Some("Signed".to_string()),
+            "{mode:?}"
+        );
+        // With no engine, nothing starts signed.
+        engines(&mut running, None, None);
+        let again = blank(&mut running, id);
+        assert!(!again.sign, "{mode:?}");
+    }
+}
+
+#[test]
+fn a_key_answer_for_recipients_that_moved_on_is_dropped() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        engines(&mut running, Some(&["a@example.com"]), None);
+        let (asked, reached, let_go) = watching(&mut running);
+        let (_, first) = to(&mut running, &["a@example.com"]);
+        // The first question's answer waits in the engine.
+        asked.holds.store(1, Ordering::SeqCst);
+        let mail = Arc::clone(&running.mail);
+        let waiting = first.clone();
+        let late = running.call(async move { mail.protection_options(waiting).await });
+        running.wait(30, reached.recv()).unwrap();
+        // The recipients change and the new question is answered.
+        let mut moved = first.clone();
+        moved.to = vec!["a@example.com".into(), "b@example.com".into()];
+        let now = options(&mut running, &moved);
+        assert!(
+            !now.can_encrypt && now.note.contains("b@example.com"),
+            "{mode:?}: {now:?}"
+        );
+        let_go.send_blocking(()).unwrap();
+        let late = running
+            .wait(30, late.recv())
+            .unwrap()
+            .expect("the late call answers");
+        // The late answer does not write over the newer one: it says what
+        // is true of the recipients now.
+        assert_eq!(late, now, "{mode:?}");
+        // And the newer question is still the one remembered.
+        let before = asked.questions.load(Ordering::SeqCst);
+        assert_eq!(options(&mut running, &moved), now, "{mode:?}");
+        assert_eq!(asked.questions.load(Ordering::SeqCst), before, "{mode:?}");
+    }
+}

@@ -132,6 +132,10 @@ pub struct Core {
     /// The person's own gpg, found once at startup. With none, every
     /// OpenPGP control stays out of the window rather than failing later.
     pgp: Option<Pgp>,
+    /// What a test says the engines hold, in place of the person's own gpg
+    /// and gpgsm. While it is set it is the whole truth about both.
+    #[cfg(any(test, feature = "fake"))]
+    fake_keys: RefCell<Option<crate::protection::FakeKeys>>,
     /// Their gpgsm, found the same way, for the S/MIME half of the same
     /// controls.
     smime: Option<Smime>,
@@ -353,6 +357,8 @@ impl Core {
             rules,
             config: RefCell::new(config),
             pgp: found(|| Pgp::find().ok()),
+            #[cfg(any(test, feature = "fake"))]
+            fake_keys: RefCell::default(),
             smime: found(|| Smime::find().ok()),
             verdicts: RefCell::default(),
             misses: RefCell::new(misses),
@@ -702,7 +708,25 @@ impl Core {
     /// Whether this computer has a gpg to run. Without one the window
     /// offers nothing about OpenPGP.
     pub fn has_gpg(&self) -> bool {
+        #[cfg(any(test, feature = "fake"))]
+        if let Some(fake) = self.fake_keys.borrow().as_ref() {
+            return fake.pgp.is_some();
+        }
         self.pgp.is_some()
+    }
+
+    /// Has this core answer for the engines from `keys` instead of running
+    /// gpg and gpgsm, so a test reads nobody's own keyring. None goes back
+    /// to the real ones.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn fake_the_engines(&self, keys: Option<crate::protection::FakeKeys>) {
+        *self.fake_keys.borrow_mut() = keys;
+    }
+
+    /// What a test says the engines hold, if it said.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn faked_keys(&self) -> Option<crate::protection::FakeKeys> {
+        self.fake_keys.borrow().clone()
     }
 
     /// Runs one call against the person's gpg and waits for it from the
@@ -742,6 +766,10 @@ impl Core {
     /// Whether this computer has a gpgsm to run. Without one the window
     /// offers nothing about S/MIME.
     pub fn has_gpgsm(&self) -> bool {
+        #[cfg(any(test, feature = "fake"))]
+        if let Some(fake) = self.fake_keys.borrow().as_ref() {
+            return fake.smime.is_some();
+        }
         self.smime.is_some()
     }
 

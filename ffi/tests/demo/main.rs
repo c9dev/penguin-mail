@@ -27,6 +27,7 @@ mod notify;
 mod offline;
 mod organize;
 mod owners;
+mod protection;
 mod queued;
 mod recipients;
 mod rules;

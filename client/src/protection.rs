@@ -992,6 +992,10 @@ pub(crate) mod tampered {
 /// The composer asks this as the recipients change, and the assistant
 /// asks it before a message goes out encrypted.
 pub async fn held(core: &Core, addresses: &[String]) -> Held {
+    #[cfg(any(test, feature = "fake"))]
+    if let Some(fake) = core.faked_keys() {
+        return fake.held(addresses);
+    }
     let mut held = Held::default();
     if core.has_gpg() {
         let wanted = addresses.to_vec();
@@ -1013,10 +1017,59 @@ pub async fn held(core: &Core, addresses: &[String]) -> Held {
     held
 }
 
+/// What a test says the engines hold: the addresses each has a key or a
+/// certificate for. An engine that is `None` is not on the computer.
+#[cfg(any(test, feature = "fake"))]
+#[derive(Debug, Clone, Default)]
+pub struct FakeKeys {
+    pub pgp: Option<Vec<String>>,
+    pub smime: Option<Vec<String>>,
+}
+
+#[cfg(any(test, feature = "fake"))]
+impl FakeKeys {
+    fn held(&self, addresses: &[String]) -> Held {
+        Held {
+            pgp: self.pgp.as_ref().map(|keys| {
+                addresses
+                    .iter()
+                    .map(|address| mailrs_pgp::Recipient {
+                        address: address.clone(),
+                        key: keys.contains(address).then(|| mailrs_pgp::Key {
+                            fingerprint: format!("FAKE{address}"),
+                            user_id: address.clone(),
+                            trust: mailrs_pgp::Trust::Full,
+                        }),
+                    })
+                    .collect()
+            }),
+            smime: self.smime.as_ref().map(|certificates| {
+                addresses
+                    .iter()
+                    .map(|address| mailrs_smime::Recipient {
+                        address: address.clone(),
+                        certificate: certificates.contains(address).then(|| {
+                            mailrs_smime::Certificate {
+                                fingerprint: format!("FAKE{address}"),
+                                subject: format!("CN={address}"),
+                                email: address.clone(),
+                            }
+                        }),
+                    })
+                    .collect()
+            }),
+        }
+    }
+}
+
 /// Which standard signs a message from `from`, going by what both engines
 /// hold of the sender's own.
 pub async fn signing_for(core: &Core, from: &str) -> Standard {
     let from = vec![from.trim().to_lowercase()];
+    #[cfg(any(test, feature = "fake"))]
+    if let Some(fake) = core.faked_keys() {
+        return signing(&fake.held(&from));
+    }
     let mut held = held(core, &from).await;
     // Signing needs a secret key. Only gpgsm is asked for one outright:
     // gpg lists a key of the person's own whichever half the question was

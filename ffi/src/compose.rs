@@ -355,9 +355,11 @@ pub(crate) struct Composer {
     file_answered: Cell<bool>,
     /// The writer means this message to go out encrypted, whether or not
     /// Encrypt is still on. Send Readable clears it.
-    secret: Cell<bool>,
+    pub(crate) secret: Cell<bool>,
     /// What is in the way of encrypting, in words, while it is.
     unreadable: RefCell<String>,
+    /// What the engines last said about the recipients and the sender.
+    pub(crate) keys: crate::protection::Keys,
 }
 
 /// The composers Swift has open, the messages inside their Undo delay, and
@@ -376,6 +378,9 @@ pub(crate) struct Composing {
     /// Where the format a message starts as is read, so a message that
     /// comes back from Undo Send or a failure opens as a new one does.
     preferences: RefCell<Option<Rc<dyn Preferences>>>,
+    /// Sees each question the composers put to the engines, in tests.
+    #[cfg(feature = "fake")]
+    keys_hold: RefCell<Option<Arc<dyn crate::protection::KeysHold>>>,
     /// The people suggestions come from.
     pub(crate) people: crate::recipients::People,
     /// What an offer to save recipients is worked out with.
@@ -396,6 +401,20 @@ impl Composing {
     /// Gives the composers what the offer to save recipients needs.
     pub(crate) fn work_with(&self, core: Rc<Core>, spawner: crate::owner::TaskSpawner) {
         self.desk.replace(Some(Desk { core, spawner }));
+    }
+
+    #[cfg(feature = "fake")]
+    pub(crate) fn hold_keys(&self, hold: Arc<dyn crate::protection::KeysHold>) {
+        self.keys_hold.replace(Some(hold));
+    }
+
+    /// The test hold's word on a question to the engines, if there is one.
+    #[cfg(feature = "fake")]
+    pub(crate) fn keys_asked(
+        &self,
+        addresses: &[String],
+    ) -> Option<futures::future::BoxFuture<'static, ()>> {
+        self.keys_hold.borrow().as_ref()?.asking(addresses.to_vec())
     }
 
     /// Tells the composers where the person's settings are read.
@@ -442,6 +461,20 @@ impl Composing {
             ),
             ComposeFormat::Markdown => (String::new(), draft.markdown.clone()),
         };
+        // With an engine to sign with, a message starts signed when the
+        // person asked for that.
+        if !draft.sign
+            && self.desk.borrow().as_ref().is_some_and(|desk| {
+                desk.core.has_gpg() || desk.core.has_gpgsm()
+            })
+            && self
+                .preferences
+                .borrow()
+                .as_ref()
+                .is_some_and(|p| p.settings().sign_by_default)
+        {
+            draft.sign = true;
+        }
         let files = std::mem::take(&mut draft.attachments);
         let one = |address: &Address| format_recipients(std::slice::from_ref(address));
         let data = DraftData {
@@ -480,6 +513,7 @@ impl Composing {
             saving: Saving::default(),
             file_answered: Cell::new(false),
             unreadable: RefCell::default(),
+            keys: crate::protection::Keys::default(),
         });
         let mut composers = self.composers.borrow_mut();
         composers.insert(data.composer, composer);
@@ -746,6 +780,9 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
     draft.sign = data.sign;
     draft.encrypt = data.encrypt;
     draft.receipt = data.receipt;
+    // The recipients choose the standard of an encrypted message, and the
+    // sender's own holdings that of one only signed.
+    draft.standard = composer.keys.standard(draft.encrypt);
 
     draft.attachments = data
         .attachments
