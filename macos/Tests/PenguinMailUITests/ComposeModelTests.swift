@@ -486,4 +486,50 @@ struct ComposeModelTests {
         await saving.value
         #expect(sending.notice == "Message sent", "a stopped model says nothing more")
     }
+
+    // MARK: The From row
+
+    @Test func theFromRowSaysWhatTheAddressTakes() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        defer { model.stop() }
+        await model.start()
+        let row = try #require(model.fromRow)
+        #expect(row.base == model.from)
+        #expect(row.suffix.isEmpty && !row.suffixes && !row.masks && !row.masked)
+    }
+
+    @Test func anAccountThatMakesNoMaskedAddressesSaysSo() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        defer { model.stop() }
+        let before = model.from
+        await model.makeMaskedAddress()
+        #expect(model.notice?.hasPrefix("Could not make a masked address: ") == true)
+        #expect(model.from == before)
+    }
+
+    @Test func aClosedComposerDropsAHeldAddress() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let draft = try await mail.blank(account: nil)
+        let model = ComposeModel(mail: mail, draft: draft)
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        var late = draft
+        late.from = "late+news@example.com"
+        let answer = late
+        model.addressMaker = { _, _ in
+            for await _ in gate { break }
+            return answer
+        }
+        let before = model.from
+        let moving = Task { await model.useSuffix("+news") }
+        await Task.yield()
+        model.stop()
+        release.yield()
+        await moving.value
+        #expect(model.from == before, "a closed window takes no late address")
+    }
 }

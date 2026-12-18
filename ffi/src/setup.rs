@@ -1081,6 +1081,8 @@ fn kept(owned: &Rc<Owned>, account: &Account, name: Option<&str>, again: bool) {
     let settings = OwnerSettings(&**owned);
     if again {
         add_account::added::signed_in(&settings, account);
+        // An alias added meanwhile should not wait for the daily check.
+        owned.refresh_send_as(vec![account.clone()]);
         return;
     }
     let name = name.map(str::trim).filter(|name| !name.is_empty());

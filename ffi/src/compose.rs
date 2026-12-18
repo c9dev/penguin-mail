@@ -130,8 +130,31 @@ pub struct Identity {
     pub account: i64,
     pub email: String,
     pub name: Option<String>,
-    /// The account's default, which a new message starts from.
     pub default: bool,
+    /// The address of the account this one belongs to, which groups the
+    /// From menu.
+    pub account_email: String,
+    /// The address takes a `+word` or `.word` suffix the writer may add.
+    pub suffixes: bool,
+    /// The account makes masked addresses for a message.
+    pub masks: bool,
+}
+
+/// Where a message goes out from, in the parts the From row shows.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct FromRowData {
+    /// The address the From menu is on.
+    pub base: String,
+    /// The suffix on it, empty for none.
+    pub suffix: String,
+    /// The base takes a suffix.
+    pub suffixes: bool,
+    /// The account makes masked addresses.
+    pub masks: bool,
+    /// The message goes out from a masked address made for it.
+    pub masked: bool,
+    /// The address it goes out from.
+    pub shown: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -783,6 +806,124 @@ async fn settled(composer: &Composer) {
     }
 }
 
+/// The identity `from` is, or the base it adds a suffix to, with the
+/// suffix. None for an address no identity names: a masked one.
+fn base_of<'a>(
+    identities: &'a [compose::Identity],
+    account: i64,
+    from: &str,
+) -> Option<(&'a compose::Identity, String)> {
+    let mine = || identities.iter().filter(|i| i.account_id == account);
+    mine()
+        .find(|i| i.address.email.eq_ignore_ascii_case(from))
+        .map(|i| (i, String::new()))
+        .or_else(|| {
+            mine()
+                .filter_map(|i| {
+                    i.suffixes
+                        .suffix(&i.address.email, from)
+                        .map(|suffix| (i, suffix.to_string()))
+                })
+                .max_by_key(|(i, _)| i.address.email.len())
+        })
+}
+
+/// The From row's parts for `draft`, over the identities there are.
+fn sender_of(identities: &[compose::Identity], draft: &DraftData) -> Result<FromRowData, FfiError> {
+    if let Some((base, suffix)) = base_of(identities, draft.account, &draft.from) {
+        return Ok(FromRowData {
+            base: base.address.email.clone(),
+            suffix,
+            suffixes: base.suffixes.enabled(),
+            masks: base.masks,
+            masked: false,
+            shown: draft.from.clone(),
+        });
+    }
+    // An address none of the identities names came from a masked one made
+    // for this message, which the account that makes them owns.
+    let owner = identities
+        .iter()
+        .find(|i| i.account_id == draft.account && i.masks)
+        .ok_or_else(|| FfiError::failed("the sender is not one of the account's addresses"))?;
+    Ok(FromRowData {
+        base: owner.address.email.clone(),
+        suffix: String::new(),
+        suffixes: false,
+        masks: true,
+        masked: true,
+        shown: draft.from.clone(),
+    })
+}
+
+/// Opens `draft` from the address that suits it: the one it names, else
+/// the one its account last sent from, else the account's default. A
+/// suffixed or masked address it names is kept.
+fn open_from(
+    outgoing: &Outgoing,
+    last_sender: &BTreeMap<String, String>,
+    draft: &mut Draft,
+    fresh: bool,
+) {
+    let identities = outgoing.identities();
+    let account_email = outgoing.account_email(draft.account_id);
+    let last = last_sender
+        .get(&account_email.to_lowercase())
+        .map(String::as_str);
+    // A message the writer starts has no address of its own to keep, so
+    // the one the account last sent from comes before the default. A
+    // reply keeps the address it was written to.
+    let fresh_choice = fresh
+        .then(|| {
+            last.and_then(|last| {
+                identities.iter().position(|i| {
+                    i.account_id == draft.account_id && i.address.email.eq_ignore_ascii_case(last)
+                })
+            })
+        })
+        .flatten();
+    let Some(at) = fresh_choice.or_else(|| {
+        compose::opening_identity(&identities, draft.account_id, &draft.from, last)
+    }) else {
+        return;
+    };
+    let chosen = &identities[at];
+    let kept = chosen.address.email.eq_ignore_ascii_case(&draft.from.email)
+        || chosen
+            .suffixes
+            .suffix(&chosen.address.email, &draft.from.email)
+            .is_some()
+        || compose::kept_mask(&identities, chosen, &draft.from, None).is_some();
+    if !kept {
+        draft.from = chosen.address.clone();
+    }
+}
+
+/// `data` moved to the address `to`, with the signature of the one it
+/// leaves swapped for the one it takes.
+fn moved_to(data: DraftData, to: &str, template: &str) -> DraftData {
+    let old = compose::expand_signature(template, &data.from);
+    let new = compose::expand_signature(template, to);
+    let (html, markdown) = match data.format {
+        WritingFormat::Rich => {
+            let body = RichBody::from_html(&data.html);
+            let html = compose::swap_rich_signature(&body, &old, &new)
+                .map_or(data.html.clone(), |swapped| swapped.to_html());
+            (html, data.markdown.clone())
+        }
+        WritingFormat::Markdown => (
+            data.html.clone(),
+            compose::restyle_signature(&data.markdown, &old, &new),
+        ),
+    };
+    DraftData {
+        from: to.to_string(),
+        html,
+        markdown,
+        ..data
+    }
+}
+
 /// `draft` written as `to`, which is `draft` itself when it already is.
 fn switched(draft: DraftData, to: WritingFormat) -> DraftData {
     if draft.format == to {
@@ -893,6 +1034,29 @@ async fn forwarded_files(core: &Core, answering: &Answering, draft: &mut Draft) 
     }
 }
 
+impl Owned {
+    /// Asks Gmail for the send-as addresses of every account that is due,
+    /// without making anyone wait: a composer opened later finds them.
+    /// Due means a day since the last answer, so most calls ask nothing.
+    pub(crate) fn refresh_send_as(self: &Rc<Self>, accounts: Vec<Account>) {
+        for account in accounts {
+            let owned = Rc::clone(self);
+            self.tasks.spawner().spawn(Box::pin(async move {
+                let settings = crate::owner::OwnerSettings(Rc::clone(&owned));
+                if mailrs_client::add_account::added::refresh_send_as(
+                    &owned.core,
+                    &settings,
+                    &account,
+                )
+                .await
+                {
+                    owned.accounts_changed();
+                }
+            }));
+        }
+    }
+}
+
 pub(crate) type Answer<T> = LocalBoxFuture<'static, Result<T, FfiError>>;
 
 #[uniffi::export]
@@ -911,7 +1075,9 @@ impl PenguinMail {
                     &accounts,
                     |outgoing| {
                         let account = outgoing.account_for(AccountUse::NewMessages, account)?;
-                        Some(outgoing.signed(outgoing.blank(account)))
+                        let mut draft = outgoing.blank(account);
+                        open_from(outgoing, &settings.last_sender, &mut draft, true);
+                        Some(outgoing.signed(draft))
                     },
                 )
                 .ok_or_else(|| FfiError::failed("no account sends mail"))?;
@@ -945,6 +1111,7 @@ impl PenguinMail {
                         draft.bcc = compose::parse_recipients(&mailto.bcc);
                         draft.subject = mailto.subject;
                         draft.markdown = mailto.body;
+                        open_from(outgoing, &settings.last_sender, &mut draft, true);
                         Some(outgoing.signed(draft))
                     },
                 )
@@ -990,7 +1157,10 @@ impl PenguinMail {
                     &*owned.settings,
                     &settings,
                     &accounts,
-                    |outgoing| outgoing.signed(draft),
+                    |outgoing| {
+                        open_from(outgoing, &settings.last_sender, &mut draft, false);
+                        outgoing.signed(draft)
+                    },
                 );
                 let reply_to = ThreadKey {
                     account: to.account,
@@ -1010,6 +1180,7 @@ impl PenguinMail {
             Box::pin(async move {
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
+                owned.refresh_send_as(accounts.clone());
                 let identities = with_outgoing(
                     &owned.core,
                     &*owned.settings,
@@ -1024,6 +1195,9 @@ impl PenguinMail {
                         email: i.address.email,
                         name: i.address.name,
                         default: i.default,
+                        account_email: i.account_email,
+                        suffixes: i.suffixes.enabled(),
+                        masks: i.masks,
                     })
                     .collect())
             })
@@ -1176,6 +1350,106 @@ impl PenguinMail {
 
     /// Sends `draft` as it was written, after the Undo Send delay the
     /// settings give. The [`SendListener`] hears what becomes of it.
+    /// The From row's parts for `draft`: the address the menu is on, the
+    /// suffix added to it, and whether the message goes out from a masked
+    /// address made for it.
+    pub async fn sender(&self, draft: DraftData) -> Result<FromRowData, FfiError> {
+        self.run(move |owned| -> Answer<FromRowData> {
+            Box::pin(async move {
+                owned.composing.composer(&draft)?;
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let identities = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| outgoing.identities(),
+                );
+                sender_of(&identities, &draft)
+            })
+        })
+        .await?
+    }
+
+    /// The message from the address the base `draft` is on takes with
+    /// `suffix` added, or from the base itself for none. A suffix the
+    /// address does not allow is refused in words.
+    pub async fn use_suffix(
+        &self,
+        draft: DraftData,
+        suffix: String,
+    ) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                owned.composing.composer(&draft)?;
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let identities = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| outgoing.identities(),
+                );
+                let (base, _) = base_of(&identities, draft.account, &draft.from)
+                    .ok_or_else(|| FfiError::failed(gettext("Choose a sender and enter a permitted address suffix.")))?;
+                let address = base.suffixes.address(&base.address, suffix.trim()).ok_or_else(|| {
+                    FfiError::failed(gettext("Choose a sender and enter a permitted address suffix."))
+                })?;
+                Ok(moved_to(draft, &address.email, &base.signature))
+            })
+        })
+        .await?
+    }
+
+    /// Makes a masked address for the first recipient's site and moves the
+    /// message to it. The subject goes with it as the note, so Hide My
+    /// Email says where the address was given out.
+    pub async fn make_masked_address(&self, draft: DraftData) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                owned.composing.composer(&draft)?;
+                let settings = owned.settings.settings();
+                let accounts = accounts(&owned, &settings).await?;
+                let identities = with_outgoing(
+                    &owned.core,
+                    &*owned.settings,
+                    &settings,
+                    &accounts,
+                    |outgoing| outgoing.identities(),
+                );
+                let chosen = base_of(&identities, draft.account, &draft.from)
+                    .map(|(identity, _)| identity)
+                    .or_else(|| identities.iter().find(|i| i.account_id == draft.account && i.masks))
+                    .filter(|identity| identity.masks)
+                    .cloned()
+                    .ok_or_else(|| {
+                        FfiError::failed(fill(
+                            &gettext("Could not make a masked address: {reason}"),
+                            &[("reason", &gettext("this account makes none"))],
+                        ))
+                    })?;
+                let to: Vec<Address> = draft.to.iter().flat_map(|one| parse_recipients(one)).collect();
+                let (site, note) = (compose::masked_site(&to), draft.subject.trim().to_string());
+                let gmail = owned.core.gmail_settings();
+                let account = chosen.account_id;
+                let made = owned
+                    .core
+                    .call(async move { gmail.create_masked_address(account, &site, &note).await })
+                    .await
+                    .map_err(|err| {
+                        FfiError::failed(fill(
+                            &gettext("Could not make a masked address: {reason}"),
+                            &[("reason", &err.to_string())],
+                        ))
+                    })?;
+                Ok(moved_to(draft, &made.email, &chosen.signature))
+            })
+        })
+        .await?
+    }
+
     /// The message written the other way: its styles as Markdown source,
     /// or its Markdown styled. The words stay.
     pub async fn switch_format(
@@ -1254,6 +1528,14 @@ impl PenguinMail {
                     _ => return Err(FfiError::failed("that composer is closed")),
                 }
                 saving::delete(&owned.core, composer.saving.left(draft.account_id));
+                // The next message of this account starts from the address
+                // this one went from.
+                if let Some(account) = accounts.iter().find(|a| a.id == draft.account_id) {
+                    owned.change_settings(mailrs_client::settings::Change::LastSender {
+                        account: account.email.clone(),
+                        email: draft.from.email.clone(),
+                    });
+                }
                 let window: Rc<dyn SendNotices> = owned.composing.clone();
                 owned
                     .sending

@@ -76,4 +76,24 @@ struct ComposeRenderTests {
             size: CGSize(width: 480, height: 80))
         #expect(drawn > 200, "the banner draws its question: \(drawn) inked pixels")
     }
+
+    @Test func theFromRowDrawsASuffixAndAMaskedAddress() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        defer { model.stop() }
+        model.fromRow = FromRowData(
+            base: "dana@fernwood.example", suffix: "+news", suffixes: true, masks: true,
+            masked: false, shown: "dana+news@fernwood.example")
+        let suffixed = try ThreadRowRenderTests().render(
+            SenderExtras(model: model), named: "from-suffix", dark: false,
+            size: CGSize(width: 520, height: 40))
+        model.fromRow = FromRowData(
+            base: "dana@fernwood.example", suffix: "", suffixes: false, masks: true,
+            masked: true, shown: "quiet.owl.42@fastmail.example")
+        let masked = try ThreadRowRenderTests().render(
+            SenderExtras(model: model), named: "from-masked", dark: false,
+            size: CGSize(width: 520, height: 40))
+        #expect(suffixed > 100 && masked > 100)
+    }
 }

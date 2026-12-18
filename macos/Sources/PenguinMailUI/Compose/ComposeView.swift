@@ -174,9 +174,12 @@ public struct ComposeView: View {
             }
             hairline
             row(tr("Subject:")) { field(tr("Subject"), text: $model.subject) }
-            if model.identities.count > 1 {
+            if model.identities.count > 1 || model.fromRow?.suffixes == true
+                || model.fromRow?.masks == true
+            {
                 hairline
                 row(tr("From:")) {
+                    if model.identities.count > 1 {
                     Menu {
                         Picker(tr("From"), selection: fromChoice) {
                             ForEach(model.identities, id: \.self) { identity in
@@ -191,6 +194,10 @@ public struct ComposeView: View {
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                     .accessibilityLabel(tr("From"))
+                    } else if let row = model.fromRow {
+                        Text(row.base)
+                    }
+                    SenderExtras(model: model)
                     Spacer(minLength: 0)
                 }
             }
@@ -368,5 +375,54 @@ public struct SendingBanner: View {
         .glassEffect()
         .onHover { model.hovering = $0 }
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// What follows the From menu: the field for a suffix, the button that makes
+/// a masked address, and the address the message really goes out from once
+/// that is not the one in the menu.
+struct SenderExtras: View {
+    let model: ComposeModel
+    @State private var suffix = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let row = model.fromRow {
+                if row.suffixes && !row.masked {
+                    TextField(tr("Address Suffix"), text: $suffix, prompt: Text(tr("+suffix or .suffix")))
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 130)
+                        .focused($focused)
+                        .onSubmit { Task { await model.useSuffix(suffix) } }
+                        .onChange(of: focused) { _, now in
+                            if !now, suffix != row.suffix { Task { await model.useSuffix(suffix) } }
+                        }
+                        .onChange(of: row.suffix, initial: true) { _, now in suffix = now }
+                }
+                if row.masks {
+                    Button {
+                        Task { await model.makeMaskedAddress() }
+                    } label: {
+                        Label(tr("New Masked Address"), systemImage: "theatermasks")
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.borderless)
+                    .help(tr("New Masked Address"))
+                }
+                if !row.suffix.isEmpty || row.masked {
+                    Text(row.shown)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                if row.masked {
+                    Text(tr("Masked"))
+                        .font(.caption)
+                        .padding(.horizontal, 6)
+                        .background(.quaternary, in: Capsule())
+                }
+            }
+        }
     }
 }

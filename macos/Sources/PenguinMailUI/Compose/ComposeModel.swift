@@ -47,6 +47,10 @@ public final class ComposeModel {
     public private(set) var account: Int64
     public private(set) var from: String
     public private(set) var identities: [Identity] = []
+    /// What the From row shows of the address: the suffix on it, whether
+    /// it takes one, and whether it is a masked address made for this
+    /// message. Rust works it out from the address.
+    public internal(set) var fromRow: FromRowData?
     public private(set) var attachments: [AttachmentFile]
     /// Why the message cannot go, as the gate says.
     public private(set) var problems: [String] = []
@@ -74,6 +78,9 @@ public final class ComposeModel {
 
     /// How a message goes to Rust. A test holds an answer here.
     @ObservationIgnored var sender: (@MainActor (DraftData, SendWhenData, SendAnswer?) async throws -> SendOutcome)?
+    /// How the From row's suffix and masked address reach Rust. A test holds
+    /// an answer here: the suffix to use, or nil for a new masked address.
+    @ObservationIgnored var addressMaker: (@MainActor (DraftData, String?) async throws -> DraftData)?
 
     let mail: PenguinMail
     private let base: DraftData
@@ -163,6 +170,48 @@ public final class ComposeModel {
         let found = (try? await mail.identities()) ?? []
         guard !stopped else { return }
         identities = found
+        await readFromRow()
+    }
+
+    /// Asks Rust what the From row shows of the address the message is on.
+    private func readFromRow() async {
+        let row = try? await mail.sender(draft: draftData())
+        guard !stopped else { return }
+        fromRow = row
+    }
+
+    /// Sends from the base address with `suffix` added, or from the base
+    /// itself for an empty one. Rust says what an address does not allow.
+    public func useSuffix(_ suffix: String) async {
+        await moveToAddress(suffix: suffix)
+    }
+
+    /// Makes a masked address for the message and sends from it.
+    public func makeMaskedAddress() async {
+        await moveToAddress(suffix: nil)
+    }
+
+    private func moveToAddress(suffix: String?) async {
+        guard phase == .editing else { return }
+        let draft = draftData()
+        do {
+            let changed: DraftData
+            if let addressMaker {
+                changed = try await addressMaker(draft, suffix)
+            } else if let suffix {
+                changed = try await mail.useSuffix(draft: draft, suffix: suffix)
+            } else {
+                changed = try await mail.makeMaskedAddress(draft: draft)
+            }
+            guard !stopped, phase == .editing else { return }
+            from = changed.from
+            body = RichTextBridge.attributed(fromHTML: changed.html)
+            edited()
+            await readFromRow()
+        } catch {
+            guard !stopped else { return }
+            notice = Self.words(error)
+        }
     }
 
     /// Lets go of what the model started.
@@ -268,6 +317,7 @@ public final class ComposeModel {
             // Rust's answer is the body, with the other signature in it.
             body = RichTextBridge.attributed(fromHTML: changed.html)
             edited()
+            await readFromRow()
         } catch {
             notice = Self.words(error)
         }

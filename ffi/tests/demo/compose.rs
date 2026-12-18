@@ -1087,3 +1087,162 @@ fn a_sent_message_makes_the_suggestions_read_again() {
         assert_eq!(found[0].email, "zed@example.net", "{mode:?}");
     }
 }
+
+/// The demo account whose Gmail knows two send-as addresses.
+fn fernwood(running: &mut Running) -> (AccountId, String) {
+    writers(running)
+        .into_iter()
+        .find(|(_, email)| email == "dana@fernwood.example")
+        .expect("the demo has the Fernwood account")
+}
+
+fn identities_of(running: &mut Running) -> Vec<mailrs_ffi::Identity> {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.identities())
+        .expect("the identities answer")
+}
+
+#[test]
+fn send_as_addresses_are_refreshed_without_making_anyone_wait() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (_, email) = fernwood(&mut running);
+        // Asking for the identities starts the check, which Gmail answers
+        // a moment later.
+        let first = identities_of(&mut running);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        loop {
+            let now = identities_of(&mut running);
+            let have = |list: &[mailrs_ffi::Identity]| {
+                list.iter().filter(|i| i.account_email == email).count()
+            };
+            if have(&now) > have(&first) {
+                break;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "{mode:?}: the demo's aliases arrive"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+}
+
+#[test]
+fn a_new_message_opens_from_the_address_the_account_last_sent_from() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        change_settings(&mut running, |settings| settings.undo_send = UndoSend::Off);
+        running.mail.accounts_changed();
+        let (account, email) = fernwood(&mut running);
+        // The aliases come from Gmail once the first composer asks.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        let alias = loop {
+            let found = identities_of(&mut running)
+                .into_iter()
+                .find(|i| i.account == account && !i.email.eq_ignore_ascii_case(&email));
+            if let Some(found) = found {
+                break found;
+            }
+            assert!(std::time::Instant::now() < deadline, "{mode:?}: an alias");
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        };
+        running.mail.accounts_changed();
+        let mut draft = blank(&mut running, account);
+        assert!(!draft.from.eq_ignore_ascii_case(&alias.email), "{mode:?}: starts from the default");
+        let mail = Arc::clone(&running.mail);
+        draft = running
+            .wait(30, mail.change_from(draft, account, alias.email.clone()))
+            .expect("the sender changes");
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "From my alias".into();
+        draft.html = "<p>Hello.</p>".into();
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::Now, None),
+            SendOutcome::Handed,
+            "{mode:?}"
+        );
+        let Heard::Sent(_) = next(&mut running, &hearing) else {
+            panic!("{mode:?}: it goes at once");
+        };
+        // The setting is saved on the writer's thread; the next message
+        // reads it once it lands.
+        running.mail.accounts_changed();
+        let again = blank(&mut running, account);
+        assert!(
+            again.from.eq_ignore_ascii_case(&alias.email),
+            "{mode:?}: {} is not {}",
+            again.from,
+            alias.email
+        );
+    }
+}
+
+#[test]
+fn a_suffix_makes_the_address_and_a_wrong_one_is_refused() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings.send_as.insert(
+                email.to_lowercase(),
+                vec![mailrs_client::compose::SendAsAddress {
+                    email: email.clone(),
+                    default: true,
+                    suffixes: mailrs_client::compose::Suffixes {
+                        plus: true,
+                        dot: false,
+                    },
+                    ..Default::default()
+                }],
+            );
+            settings
+                .send_as_checked
+                .insert(email.to_lowercase(), mailrs_sync::now_millis());
+        });
+        running.mail.accounts_changed();
+        let draft = blank(&mut running, account);
+        let mail = Arc::clone(&running.mail);
+        let sender = running.wait(30, mail.sender(draft.clone())).unwrap();
+        assert!(sender.suffixes && !sender.masked, "{mode:?}: {sender:?}");
+        assert_eq!(sender.suffix, "", "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let with = running
+            .wait(30, mail.use_suffix(draft.clone(), "+news".into()))
+            .expect("a permitted suffix");
+        let (local, domain) = email.split_once('@').unwrap();
+        assert_eq!(with.from, format!("{local}+news@{domain}"), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let sender = running.wait(30, mail.sender(with.clone())).unwrap();
+        assert_eq!(sender.suffix, "+news", "{mode:?}");
+        assert_eq!(sender.base.to_lowercase(), email.to_lowercase(), "{mode:?}");
+        // Back to the base, and a suffix the address does not allow.
+        let mail = Arc::clone(&running.mail);
+        let base = running.wait(30, mail.use_suffix(with.clone(), String::new())).unwrap();
+        assert_eq!(base.from.to_lowercase(), email.to_lowercase(), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let refused = running.wait(30, mail.use_suffix(with, "-news".into()));
+        assert!(matches!(refused, Err(FfiError::Failed { .. })), "{mode:?}: {refused:?}");
+    }
+}
+
+#[test]
+fn an_account_that_makes_no_masked_addresses_says_so() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let draft = blank(&mut running, account);
+        let mail = Arc::clone(&running.mail);
+        let Err(FfiError::Failed { reason }) = running.wait(30, mail.make_masked_address(draft))
+        else {
+            panic!("{mode:?}: the demo's Gmail makes none");
+        };
+        assert!(reason.starts_with("Could not make a masked address: "), "{mode:?}: {reason}");
+    }
+}
