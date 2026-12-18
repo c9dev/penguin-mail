@@ -70,7 +70,7 @@ use popover::EventPopover;
 use quick::Quick;
 use range::{Range, ViewKind};
 use core_calendar::CoreCalendar;
-use run::{CalendarRun, Changing, MOST_EVENTS, Outcome, PageId, date_of, day_span};
+use run::{CalendarRun, Changing, Outcome, PageId, date_of, day_span};
 use shown::{Refocus, Showing};
 use sidebar::{CalendarSidebar, ListChange};
 use time_grid::{AllDayStrip, GUTTER, TimeGrid};
@@ -3227,10 +3227,8 @@ pub(crate) fn place_label(place: &str) -> gtk::Label {
         .build()
 }
 
-/// Drops a declined event unless `show_declined` keeps it or `pending`
-/// names it, warms the tint stylesheet for any colour among what is
-/// left, and logs once when `found` came back full: `MOST_EVENTS` may
-/// have cut the read to `first`..`last` short.
+/// [`agenda::keep_agenda_events`], and warms the tint stylesheet for any
+/// colour among what is left.
 fn keep_agenda_events(
     found: Vec<Occurrence>,
     show_declined: bool,
@@ -3238,17 +3236,13 @@ fn keep_agenda_events(
     first: NaiveDate,
     last: NaiveDate,
 ) -> Vec<Occurrence> {
-    if found.len() >= MOST_EVENTS {
-        tracing::info!(
-            %first,
-            %last,
-            "the calendar list holds more events than one read shows"
-        );
-    }
-    let found: Vec<Occurrence> = found
-        .into_iter()
-        .filter(|o| shown::keep(o, show_declined, pending))
-        .collect();
+    let found = mailrs_client::calendar::agenda::keep_agenda_events(
+        found,
+        show_declined,
+        pending,
+        first,
+        last,
+    );
     ensure_tints(found.iter().filter_map(|o| o.event.color.as_deref()));
     found
 }

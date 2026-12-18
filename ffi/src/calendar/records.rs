@@ -3,7 +3,7 @@
 //! [`EventSpotData`] unchanged.
 
 use chrono::{Datelike, NaiveDate};
-use mailrs_client::calendar::bar::{Bar, NewEvent};
+use mailrs_client::calendar::bar::{Bar, NewEvent, OlderNote};
 use mailrs_client::calendar::block::{self, AnswerState};
 use mailrs_client::calendar::draft::TypeChoice;
 use mailrs_client::calendar::kinds::{self, Look};
@@ -114,10 +114,19 @@ pub struct CalendarBarData {
     pub new_event: NewEventData,
     /// Whether declined events show.
     pub show_declined: bool,
+    /// The note over the list while older events load, or cannot.
+    pub older: Option<String>,
+    /// Something is loading, so a spinner turns beside the note.
+    pub older_busy: bool,
 }
 
 impl CalendarBarData {
-    pub(crate) fn of(bar: &Bar, new_event: &NewEvent, show_declined: bool) -> CalendarBarData {
+    pub(crate) fn of(
+        bar: &Bar,
+        new_event: &NewEvent,
+        show_declined: bool,
+        older: Option<&OlderNote>,
+    ) -> CalendarBarData {
         CalendarBarData {
             view: bar.view.into(),
             title: bar.title.clone(),
@@ -135,6 +144,8 @@ impl CalendarBarData {
             next: bar.next.clone(),
             new_event: new_event.into(),
             show_declined,
+            older: older.map(|note| note.line.clone()),
+            older_busy: older.is_some_and(|note| note.busy),
         }
     }
 }
@@ -317,6 +328,8 @@ pub struct MoreCardData {
     pub all_day: bool,
     pub end_column: u32,
     pub label: String,
+    /// What a screen reader names it.
+    pub spoken: String,
     pub spots: Vec<EventSpotData>,
 }
 
@@ -342,6 +355,8 @@ pub struct MonthBarData {
     pub first: u32,
     pub span: u32,
     pub line: u32,
+    /// It runs over more than one day, so it draws as a bar and not a chip.
+    pub multi_day: bool,
     pub starts_before: bool,
     pub ends_after: bool,
 }
@@ -365,6 +380,42 @@ pub struct MonthWeekData {
     pub height: f64,
     pub days: Vec<MonthDayData>,
     pub bars: Vec<MonthBarData>,
+}
+
+/// One row of the agenda or of a search's results.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct AgendaRowData {
+    pub block: EventBlockData,
+    /// "All day", or "10:00-11:30".
+    pub when: String,
+    /// The place and the calendar, or whichever is known.
+    pub subtitle: String,
+}
+
+/// One day of the agenda, all-day entries first.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct AgendaDayData {
+    pub day: String,
+    pub heading: String,
+    pub rows: Vec<AgendaRowData>,
+}
+
+/// What happened to the agenda's days.
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+pub enum AgendaChange {
+    /// A new list: scroll to its top.
+    Replace { days: Vec<AgendaDayData> },
+    /// The same days read again: keep the scroll.
+    Redraw { days: Vec<AgendaDayData> },
+    /// Earlier days, to go above the first and keep it where it is. The
+    /// last of them may be the day the list already starts with, when an
+    /// event that began before the list runs into it: its rows go before
+    /// that day's own, under the one heading.
+    Prepend { days: Vec<AgendaDayData> },
+    /// Later days, to go below the last.
+    Append { days: Vec<AgendaDayData> },
+    /// The copy holds nothing earlier: say so above the first day.
+    NoEarlier,
 }
 
 /// The page on screen: a day, a week or a month.
@@ -400,7 +451,8 @@ pub struct CalendarMetricsData {
 
 pub(crate) fn weekday_of(day: NaiveDate) -> String {
     use mailrs_domain::translate::{date_locale, gettext};
-    day.format_localized(&gettext("%a"), date_locale()).to_string()
+    day.format_localized(&gettext("%a"), date_locale())
+        .to_string()
 }
 
 pub(crate) fn number_of(day: NaiveDate) -> u32 {

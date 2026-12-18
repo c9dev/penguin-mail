@@ -579,6 +579,10 @@ impl mailrs_ffi::CalendarSink for Pages {
     }
 
     fn scroll(&self, _hour: f64) {}
+
+    fn agenda(&self, _change: mailrs_ffi::AgendaChange) {}
+
+    fn results(&self, _rows: Vec<mailrs_ffi::AgendaRowData>, _none: Option<String>) {}
 }
 
 #[test]

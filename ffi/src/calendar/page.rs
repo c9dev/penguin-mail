@@ -10,25 +10,31 @@ use std::sync::{Arc, Weak};
 
 use chrono::{Datelike, Days, NaiveDate};
 use futures::future::LocalBoxFuture;
+use mailrs_client::calendar::bar::OlderNote;
 use mailrs_client::calendar::bar::{self, CalendarAccount, Calendars};
 use mailrs_client::calendar::core_calendar::{self, CoreCalendar};
+use mailrs_client::calendar::range::{Range, ViewKind};
+use mailrs_client::calendar::run;
 use mailrs_client::calendar::run::{
     Answer, CalendarRun, Changes, Desk, Effects, Older, PageId, Place, Shows, SidebarRead,
     Unreached, Work,
 };
-use mailrs_client::calendar::{drag, grid, kinds, range, shown};
-use mailrs_client::calendar::range::{Range, ViewKind};
+use mailrs_client::calendar::{agenda, drag, grid, kinds, month, range, shown};
+use mailrs_client::calendar_layout as layout;
 use mailrs_client::calendar_words as words;
 use mailrs_client::settings::Change;
 use mailrs_domain::calendar::{Event, Occurrence};
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::calendar_copy::Listed;
 use mailrs_sync::calendar_copy::event_change::{EventChange, Undo};
 use mailrs_sync::{Permitted, Waiting};
 
 use super::records::{
-    CalendarBarData, CalendarMetricsData, CalendarPageData, CalendarViewKind, DayHeadingData,
-    EventBlockData, MoreCardData, NowLineData, StripCardData, TimedBlockData, WorkingBandData,
+    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarMetricsData,
+    CalendarPageData, CalendarViewKind, DayHeadingData, EventBlockData, EventSpotData,
+    MonthBarData, MonthDayData, MonthWeekData, MoreCardData, NowLineData, StripCardData,
+    TimedBlockData, WorkingBandData,
 };
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
@@ -43,6 +49,10 @@ pub trait CalendarSink: Send + Sync {
     fn page(&self, page: CalendarPageData);
     /// Scrolls the time grid so `hour` is at its top.
     fn scroll(&self, hour: f64);
+    /// What the agenda gained or lost.
+    fn agenda(&self, change: AgendaChange);
+    /// What a search found, soonest first, or why there is nothing to list.
+    fn results(&self, rows: Vec<AgendaRowData>, none: Option<String>);
 }
 
 /// Lets this crate's tests hold an answer back until the calendar closed.
@@ -71,9 +81,22 @@ pub(crate) struct OpenCalendar {
     accounts: RefCell<Vec<CalendarAccount>>,
     calendars: RefCell<Calendars>,
     hidden: RefCell<HashSet<(AccountId, String)>>,
+    /// What the page last read, for a redraw that reads nothing.
+    found: RefCell<Vec<Occurrence>>,
+    /// The page last sent, so a size that changes nothing sends nothing.
+    sent: RefCell<Option<CalendarPageData>>,
+    /// The size of the month Swift draws in.
+    size: Cell<Option<(f64, f64)>>,
+    /// What the list says about older events.
+    older: RefCell<Option<OlderNote>>,
     #[cfg(feature = "fake")]
     hold: Option<Holding>,
 }
+
+/// The date heading's height and a line's in a month cell, which Swift
+/// draws with ([`CalendarMetricsData`]).
+const MONTH_HEADING: i32 = 26;
+const MONTH_LINE: i32 = 22;
 
 /// The view, as the run sees it. The run owns the ports and the view owns
 /// the run, so the ports hold the view weakly.
@@ -138,7 +161,11 @@ impl OpenCalendar {
     }
 
     /// Holds `answer` back for a test until the calendar closed.
-    fn held<T: 'static>(&self, what: &'static str, answer: Answer<'static, T>) -> Answer<'static, T> {
+    fn held<T: 'static>(
+        &self,
+        what: &'static str,
+        answer: Answer<'static, T>,
+    ) -> Answer<'static, T> {
         #[cfg(feature = "fake")]
         if let Some(hold) = self.hold.clone() {
             return Box::pin(async move {
@@ -163,8 +190,237 @@ impl OpenCalendar {
         let offered = bar::offered(&accounts, &self.calendars.borrow(), &self.hidden.borrow());
         let new_event = bar::new_event(&offered, |id| bar::offers_of(&accounts, id));
         let header = bar::bar(self.kind.get(), self.day.get());
-        self.sink
-            .bar(CalendarBarData::of(&header, &new_event, show_declined));
+        self.sink.bar(CalendarBarData::of(
+            &header,
+            &new_event,
+            show_declined,
+            self.older.borrow().as_ref(),
+        ));
+    }
+
+    /// The color and name of the calendar `o` is on, empty when the
+    /// calendar list has not arrived.
+    fn colour_name(&self, o: &Occurrence) -> (String, String) {
+        match self
+            .calendars
+            .borrow()
+            .get(&(o.account_id, o.event.calendar.clone()))
+        {
+            Some(calendar) => (calendar.color.clone(), calendar.name.clone()),
+            None => (String::new(), String::new()),
+        }
+    }
+
+    /// Whether the person may drag `o`.
+    fn movable(&self, o: &Occurrence) -> bool {
+        let access = self
+            .calendars
+            .borrow()
+            .get(&(o.account_id, o.event.calendar.clone()))
+            .map(|c| c.access);
+        let (offers, withheld) = self
+            .accounts
+            .borrow()
+            .iter()
+            .find(|(a, _, _)| a.id == o.account_id)
+            .map_or((false, true), |(_, offers, withheld)| {
+                (offers.calendar, withheld.calendar)
+            });
+        access.is_some_and(|access| drag::can_move(o, access, offers, withheld))
+    }
+
+    /// Whether declined events show, and the event waiting to open.
+    fn keeping(&self) -> (bool, Option<(AccountId, String, String, EpochMillis)>) {
+        let show_declined = self
+            .owned
+            .upgrade()
+            .is_some_and(|owned| owned.settings.settings().show_declined_events);
+        (show_declined, self.run().and_then(|run| run.pending()))
+    }
+
+    /// The month: six week rows folded to the height Swift reported, or to
+    /// what each needs before it reported any.
+    fn month_page(&self, owned: &Rc<Owned>, found: Vec<Occurrence>) -> CalendarPageData {
+        let settings = owned.settings.settings();
+        let zone = chrono::Local;
+        let range = self.range();
+        let month = range.month();
+        let days: Vec<NaiveDate> = (0..(month::WEEKS * 7) as u64)
+            .map(|i| range.first + Days::new(i))
+            .collect();
+        let places = kinds::workplaces(&found, &days, &zone);
+        let (show_declined, pending) = self.keeping();
+        let found: Vec<Occurrence> = found
+            .into_iter()
+            .filter(|o| shown::keep(o, show_declined, pending.as_ref()))
+            .collect();
+        let (heading, line) = (MONTH_HEADING, MONTH_LINE);
+        let needs: Vec<usize> = month::weeks(range, &found, &[], &zone)
+            .iter()
+            .map(|week| week.needs)
+            .collect();
+        let (heights, fits): (Vec<i32>, Vec<usize>) = match self.size.get() {
+            Some((_, height)) => {
+                let heights = layout::week_heights(&needs, height as i32, heading, line);
+                let fits = heights
+                    .iter()
+                    .map(|&h| layout::week_rows(h, heading, line))
+                    .collect();
+                (heights, fits)
+            }
+            None => (
+                needs
+                    .iter()
+                    .map(|&n| heading + n.max(1) as i32 * line)
+                    .collect(),
+                Vec::new(),
+            ),
+        };
+        let laid = month::weeks(range, &found, &fits, &zone);
+        let today = chrono::Local::now().date_naive();
+        let mut weeks = Vec::new();
+        for (week, row) in laid.iter().enumerate() {
+            let fit = fits.get(week).copied().unwrap_or(row.needs).max(1);
+            let bars = row
+                .bars
+                .iter()
+                .map(|bar| {
+                    let o = &found[bar.index];
+                    let (colour, name) = self.colour_name(o);
+                    let first_cell = week * 7 + bar.first;
+                    let mut block = EventBlockData::of(
+                        o,
+                        &colour,
+                        &name,
+                        true,
+                        self.movable(o),
+                        Some(days[first_cell]),
+                    );
+                    if bar.multi_day {
+                        // A bar cut at a week's edge still names the whole
+                        // span of its event.
+                        block.spoken = words::bar_words(o, &name, &zone);
+                        block.tooltip = block.spoken.clone();
+                    }
+                    MonthBarData {
+                        block,
+                        first: bar.first as u32,
+                        span: bar.span as u32,
+                        line: bar.line as u32,
+                        multi_day: bar.multi_day,
+                        starts_before: bar.starts_before,
+                        ends_after: bar.ends_after,
+                    }
+                })
+                .collect();
+            let cells = (0..7)
+                .map(|column| {
+                    let day = days[week * 7 + column];
+                    let place = places.get(week * 7 + column).cloned().flatten();
+                    let more = row
+                        .more
+                        .iter()
+                        .find(|(c, _)| *c == column)
+                        .map(|(_, hidden)| {
+                            let mut in_day = month::day_occurrences(&found, day);
+                            in_day.sort_by_key(|o| (!o.event.all_day, o.start));
+                            MoreCardData {
+                                column: column as u32,
+                                lane: (fit - 1) as u32,
+                                top: 0.0,
+                                bottom: 0.0,
+                                all_day: false,
+                                end_column: column as u32 + 1,
+                                label: words::more_count_words(hidden.len()),
+                                spoken: words::month_more_words(hidden.len(), day),
+                                spots: in_day.into_iter().map(EventSpotData::of).collect(),
+                            }
+                        });
+                    MonthDayData {
+                        day: day.to_string(),
+                        number: day.day(),
+                        today: day == today,
+                        in_month: day.month() == month.month() && day.year() == month.year(),
+                        shaded: !settings.working_hours.is_working_day(day.weekday()),
+                        spoken: kinds::heading_words(
+                            &words::full_date_words(day),
+                            place.as_deref(),
+                        ),
+                        place,
+                        more,
+                    }
+                })
+                .collect();
+            weeks.push(MonthWeekData {
+                height: f64::from(heights.get(week).copied().unwrap_or(0)),
+                days: cells,
+                bars,
+            });
+        }
+        let (title, rest, week) = range.title();
+        let mut page = empty_page(ViewKind::Month);
+        page.spoken = [title, rest, week]
+            .into_iter()
+            .filter(|part| !part.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ");
+        page.weeks = weeks;
+        page
+    }
+
+    /// The agenda's days for `found`, each row worded as the list says it.
+    fn agenda_days(&self, found: &[Occurrence]) -> Vec<AgendaDayData> {
+        let zone = chrono::Local;
+        agenda::days_of(found, &zone)
+            .into_iter()
+            .map(|(day, occurrences)| AgendaDayData {
+                day: day.to_string(),
+                heading: words::full_date_words(day),
+                rows: occurrences.iter().map(|o| self.agenda_row(o)).collect(),
+            })
+            .collect()
+    }
+
+    fn agenda_row(&self, o: &Occurrence) -> AgendaRowData {
+        let zone = chrono::Local;
+        let (colour, name) = self.colour_name(o);
+        let mut block = EventBlockData::of(o, &colour, &name, true, self.movable(o), None);
+        block.spoken = agenda::row_words(o, &name, &zone);
+        block.tooltip = block.spoken.clone();
+        AgendaRowData {
+            when: words::agenda_span_words(o, &zone),
+            subtitle: words::agenda_subtitle_words(&o.event.place, &name),
+            block,
+        }
+    }
+
+    /// `found` without the declined events the settings hide.
+    fn kept(&self, found: Vec<Occurrence>, first: NaiveDate, last: NaiveDate) -> Vec<Occurrence> {
+        let (show_declined, pending) = self.keeping();
+        agenda::keep_agenda_events(found, show_declined, pending.as_ref(), first, last)
+    }
+
+    /// Sends what the agenda gained or lost.
+    fn say_agenda(&self, change: AgendaChange) {
+        self.sink.agenda(change);
+    }
+
+    /// Redraws the month from what the page last read, as when Swift
+    /// reports a size that folds its rows differently.
+    fn redraw_month(&self) {
+        if !self.live() || self.kind.get() != ViewKind::Month {
+            return;
+        }
+        let Some(owned) = self.owned.upgrade() else {
+            return;
+        };
+        let found = self.found.borrow().clone();
+        let page = self.month_page(&owned, found);
+        if self.sent.borrow().as_ref() == Some(&page) {
+            return;
+        }
+        self.sent.replace(Some(page.clone()));
+        self.sink.page(page);
     }
 
     /// The page for `found`, over the range on screen.
@@ -172,9 +428,11 @@ impl OpenCalendar {
         let Some(owned) = self.owned.upgrade() else {
             return empty_page(self.kind.get());
         };
-        // The month and the agenda draw from F7's records.
-        if matches!(self.kind.get(), ViewKind::Month | ViewKind::Agenda) {
-            return empty_page(self.kind.get());
+        // The agenda draws from its own changes.
+        match self.kind.get() {
+            ViewKind::Agenda => return empty_page(ViewKind::Agenda),
+            ViewKind::Month => return self.month_page(&owned, found),
+            ViewKind::Day | ViewKind::Week => {}
         }
         let settings = owned.settings.settings();
         let zone = chrono::Local;
@@ -190,28 +448,17 @@ impl OpenCalendar {
             .into_iter()
             .filter(|o| shown::keep(o, settings.show_declined_events, pending.as_ref()))
             .collect();
-        let calendars = self.calendars.borrow();
-        let accounts = self.accounts.borrow();
-        let colour_name = |o: &Occurrence| match calendars.get(&(o.account_id, o.event.calendar.clone())) {
-            Some(calendar) => (calendar.color.clone(), calendar.name.clone()),
-            None => (String::new(), String::new()),
-        };
-        let movable = |o: &Occurrence| {
-            let access = calendars
-                .get(&(o.account_id, o.event.calendar.clone()))
-                .map(|c| c.access);
-            let (offers, withheld) = accounts
-                .iter()
-                .find(|(a, _, _)| a.id == o.account_id)
-                .map_or((false, true), |(_, offers, withheld)| {
-                    (offers.calendar, withheld.calendar)
-                });
-            access.is_some_and(|access| drag::can_move(o, access, offers, withheld))
-        };
+        let colour_name = |o: &Occurrence| self.colour_name(o);
+        let movable = |o: &Occurrence| self.movable(o);
         let today = chrono::Local::now().date_naive();
         let headings = days
             .iter()
-            .zip(places.iter().map(Option::as_ref).chain(std::iter::repeat(None)))
+            .zip(
+                places
+                    .iter()
+                    .map(Option::as_ref)
+                    .chain(std::iter::repeat(None)),
+            )
             .map(|(&day, place)| {
                 let full = words::full_date_words(day);
                 DayHeadingData {
@@ -258,6 +505,7 @@ impl OpenCalendar {
                     all_day: false,
                     end_column: column as u32 + 1,
                     label: grid::more_label(group.hidden.len()),
+                    spoken: grid::more_label(group.hidden.len()),
                     spots: group
                         .hidden
                         .iter()
@@ -297,6 +545,7 @@ impl OpenCalendar {
                 all_day: true,
                 end_column: group.end as u32,
                 label: grid::more_label(group.hidden.len()),
+                spoken: grid::more_label(group.hidden.len()),
                 spots: group
                     .hidden
                     .iter()
@@ -376,7 +625,9 @@ fn working_bands(
 
 impl Desk for Ports {
     fn accounts(&self) -> Vec<AccountId> {
-        self.open().map(|open| open.account_ids()).unwrap_or_default()
+        self.open()
+            .map(|open| open.account_ids())
+            .unwrap_or_default()
     }
 
     fn waiting_accounts(&self) -> Vec<AccountId> {
@@ -423,7 +674,9 @@ impl Desk for Ports {
     }
 
     fn mini(&self) -> Range {
-        let day = self.open().map_or_else(|| self.today(), |open| open.day.get());
+        let day = self
+            .open()
+            .map_or_else(|| self.today(), |open| open.day.get());
         Range::around(ViewKind::Month, day)
     }
 
@@ -442,7 +695,9 @@ impl Desk for Ports {
     }
 
     fn list_window(&self) -> (NaiveDate, NaiveDate) {
-        let day = self.open().map_or_else(|| self.today(), |open| open.day.get());
+        let day = self
+            .open()
+            .map_or_else(|| self.today(), |open| open.day.get());
         range::agenda_window(day)
     }
 
@@ -468,7 +723,9 @@ impl Effects for Ports {
         from: EpochMillis,
         to: EpochMillis,
     ) -> Answer<'_, Result<Vec<Occurrence>, String>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { closed() });
         };
         let birthdays = open.birthday_accounts();
@@ -489,7 +746,9 @@ impl Effects for Ports {
         from: EpochMillis,
         to: EpochMillis,
     ) -> Answer<'_, Result<SidebarRead, String>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { closed() });
         };
         let birthdays = open.birthday_accounts();
@@ -501,7 +760,9 @@ impl Effects for Ports {
         accounts: Vec<AccountId>,
         now: EpochMillis,
     ) -> Answer<'_, Result<Vec<Waiting>, String>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { closed() });
         };
         open.held("waiting", calendar.waiting(accounts, now))
@@ -513,15 +774,22 @@ impl Effects for Ports {
         text: String,
         now: EpochMillis,
     ) -> Answer<'_, Result<Vec<Occurrence>, String>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { closed() });
         };
         let birthdays = open.birthday_accounts();
         open.held("search", calendar.search(accounts, birthdays, text, now))
     }
 
-    fn event(&self, key: mailrs_client::calendar::EventKey) -> Answer<'_, Result<Option<Event>, String>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+    fn event(
+        &self,
+        key: mailrs_client::calendar::EventKey,
+    ) -> Answer<'_, Result<Option<Event>, String>> {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { closed() });
         };
         let birthdays = open.birthday_accounts();
@@ -533,7 +801,9 @@ impl Effects for Ports {
         accounts: Vec<AccountId>,
         from: EpochMillis,
     ) -> Answer<'_, Result<bool, String>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { closed() });
         };
         open.held("older", calendar.older_missing(accounts, from))
@@ -544,7 +814,9 @@ impl Effects for Ports {
         accounts: Vec<AccountId>,
         from: EpochMillis,
     ) -> Answer<'_, Result<(), Unreached>> {
-        let (Some(open), Some(calendar)) = (self.open(), self.open().and_then(|o| o.core_calendar())) else {
+        let (Some(open), Some(calendar)) =
+            (self.open(), self.open().and_then(|o| o.core_calendar()))
+        else {
             return Box::pin(async { Err(Unreached::Failed("the calendar closed".to_string())) });
         };
         open.held("reach", calendar.reach_back(accounts, from))
@@ -570,10 +842,15 @@ impl Effects for Ports {
     }
 
     fn draw_page(&self, page: PageId, found: Vec<Occurrence>) {
-        let Some(open) = self.open().filter(|open| open.live() && open.page.get() == page) else {
+        let Some(open) = self
+            .open()
+            .filter(|open| open.live() && open.page.get() == page)
+        else {
             return;
         };
+        open.found.replace(found.clone());
         let data = open.page_of(found);
+        open.sent.replace(Some(data.clone()));
         open.sink.page(data);
     }
 
@@ -616,26 +893,69 @@ impl Effects for Ports {
 
     fn draw_waiting(&self, _waiting: Vec<Waiting>) {}
 
-    fn draw_list(&self, _found: Vec<Occurrence>, _first: NaiveDate, _last: NaiveDate) {}
+    fn draw_list(&self, found: Vec<Occurrence>, first: NaiveDate, last: NaiveDate) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        let days = open.agenda_days(&open.kept(found, first, last));
+        open.say_agenda(AgendaChange::Replace { days });
+    }
 
-    fn redraw_list(&self, _found: Vec<Occurrence>, _first: NaiveDate, _last: NaiveDate) {}
+    fn redraw_list(&self, found: Vec<Occurrence>, first: NaiveDate, last: NaiveDate) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        let days = open.agenda_days(&open.kept(found, first, last));
+        open.say_agenda(AgendaChange::Redraw { days });
+    }
 
     fn prepend_list(
         &self,
-        _found: Vec<Occurrence>,
-        _first: NaiveDate,
-        _last: NaiveDate,
-        _listed_from: EpochMillis,
+        found: Vec<Occurrence>,
+        first: NaiveDate,
+        last: NaiveDate,
+        listed_from: EpochMillis,
     ) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        let found = open.kept(shown::not_yet_listed(found, listed_from), first, last);
+        let days = open.agenda_days(&found);
+        open.say_agenda(AgendaChange::Prepend { days });
     }
 
-    fn append_list(&self, _found: Vec<Occurrence>, _first: NaiveDate, _last: NaiveDate) {}
+    fn append_list(&self, found: Vec<Occurrence>, first: NaiveDate, last: NaiveDate) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        // An event that runs across the seam is listed once.
+        let found = agenda::starting_from(&found, first, &chrono::Local);
+        let days = open.agenda_days(&open.kept(found, first, last));
+        open.say_agenda(AgendaChange::Append { days });
+    }
 
-    fn no_earlier(&self) {}
+    fn no_earlier(&self) {
+        if let Some(open) = self.open().filter(|open| open.live()) {
+            open.say_agenda(AgendaChange::NoEarlier);
+        }
+    }
 
-    fn draw_results(&self, _found: Vec<Occurrence>) {}
+    fn draw_results(&self, found: Vec<Occurrence>) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        let rows: Vec<AgendaRowData> = found.iter().map(|o| open.agenda_row(o)).collect();
+        let none = rows.is_empty().then(|| gettext("No matches"));
+        open.sink.results(rows, none);
+    }
 
-    fn older_note(&self, _saying: Option<Older>) {}
+    fn older_note(&self, saying: Option<Older>) {
+        let Some(open) = self.open().filter(|open| open.live()) else {
+            return;
+        };
+        open.older.replace(bar::older_note(saying));
+        open.show_bar();
+    }
 
     fn go_to(&self, day: NaiveDate) {
         if let Some(open) = self.open() {
@@ -751,8 +1071,8 @@ impl PenguinMail {
                 as f64
                 / 60_000.0,
             most_lanes: mailrs_client::calendar_layout::MOST_LANES as u32,
-            month_heading: 26.0,
-            month_line: 22.0,
+            month_heading: f64::from(MONTH_HEADING),
+            month_line: f64::from(MONTH_LINE),
         }
     }
 }
@@ -792,6 +1112,10 @@ impl PenguinMail {
                     accounts: RefCell::default(),
                     calendars: RefCell::default(),
                     hidden: RefCell::default(),
+                    found: RefCell::default(),
+                    sent: RefCell::default(),
+                    size: Cell::new(None),
+                    older: RefCell::default(),
                     #[cfg(feature = "fake")]
                     hold,
                 });
@@ -804,7 +1128,10 @@ impl PenguinMail {
                 // the one it was given.
                 open.page.set(run.new_page());
                 open.run.replace(Some(Rc::clone(&run)));
-                owned.calendars_open.borrow_mut().insert(key, Rc::clone(&open));
+                owned
+                    .calendars_open
+                    .borrow_mut()
+                    .insert(key, Rc::clone(&open));
                 let listed = owned
                     .core
                     .read(mailrs_store::accounts::list_accounts)
@@ -900,6 +1227,84 @@ impl CalendarHandle {
             if let Some(run) = open.run() {
                 run.fill_all();
             }
+        });
+    }
+
+    /// The month's area is `width` by `height` points, which decides how
+    /// many lines each week row holds before it folds into "N more".
+    pub fn resized(&self, width: f64, height: f64) {
+        self.post(move |open| {
+            open.size.set(Some((width, height)));
+            open.redraw_month();
+        });
+    }
+
+    /// The agenda scrolled near its end: read the days after it.
+    pub fn near_end(&self) {
+        self.post(|open| {
+            if let Some(run) = open.run() {
+                run.load_later();
+            }
+        });
+    }
+
+    /// The agenda scrolled to its top: read the days before it.
+    pub fn near_start(&self) {
+        self.post(|open| {
+            if let Some(run) = open.run() {
+                run.load_earlier();
+            }
+        });
+    }
+
+    /// Lists the events that mention `text`. Empty text ends the search.
+    pub fn search(&self, text: String) {
+        self.post(move |open| {
+            let text = text.trim().to_string();
+            open.search.replace(text.clone());
+            if let Some(run) = open.run() {
+                run.search(&text);
+            }
+        });
+    }
+
+    /// Leaves the search: the page the search covered comes back.
+    pub fn end_search(&self) {
+        self.post(|open| {
+            open.search.replace(String::new());
+            if let Some(run) = open.run() {
+                run.search("");
+            }
+            open.show_bar();
+            open.reload();
+        });
+    }
+
+    /// Goes to the day a search result falls on and opens it once the
+    /// range has drawn.
+    pub fn pick_result(&self, spot: EventSpotData) {
+        self.post(move |open| {
+            open.search.replace(String::new());
+            if let Some(run) = open.run() {
+                run.search("");
+                run.open_once_drawn(
+                    (spot.account, spot.calendar.clone(), spot.id.clone()),
+                    spot.start,
+                );
+            }
+            open.go_to(run::date_of(spot.start, false));
+        });
+    }
+
+    /// Shows `day` alone, as a click on its number does.
+    pub fn open_day(&self, day: String) {
+        let Ok(day) = day.parse::<NaiveDate>() else {
+            return;
+        };
+        self.post(move |open| {
+            open.day.set(day);
+            open.set_view(ViewKind::Day);
+            open.go_to(day);
         });
     }
 

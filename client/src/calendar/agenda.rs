@@ -3,8 +3,9 @@
 //! from it.
 
 use chrono::{NaiveDate, TimeZone};
-use mailrs_domain::EpochMillis;
 use mailrs_domain::calendar::Occurrence;
+use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::{AccountId, EpochMillis};
 
 use crate::calendar_words as words;
 
@@ -102,6 +103,58 @@ pub fn agenda_date<Z: TimeZone>(o: &Occurrence, zone: &Z) -> NaiveDate {
     }
 }
 
+/// Drops a declined event unless `show_declined` keeps it or `pending`
+/// names it, and logs once when `found` came back full: the read's limit
+/// may have cut `first`..`last` short.
+pub fn keep_agenda_events(
+    found: Vec<Occurrence>,
+    show_declined: bool,
+    pending: Option<&(AccountId, String, String, EpochMillis)>,
+    first: NaiveDate,
+    last: NaiveDate,
+) -> Vec<Occurrence> {
+    if found.len() >= super::run::MOST_EVENTS {
+        tracing::info!(
+            %first,
+            %last,
+            "the calendar list holds more events than one read shows"
+        );
+    }
+    found
+        .into_iter()
+        .filter(|o| super::shown::keep(o, show_declined, pending))
+        .collect()
+}
+
+/// What a row is named: its title, its kind when the title does not say
+/// so (the stripes and the icon that show it are not spoken), when it
+/// is and which calendar it is on.
+pub fn row_words<Z: TimeZone>(o: &Occurrence, calendar_name: &str, zone: &Z) -> String
+where
+    Z::Offset: std::fmt::Display,
+{
+    let titled = match super::kinds::kind_words(&o.event.kind) {
+        Some(kind) if !kind.eq_ignore_ascii_case(o.event.title.trim()) => fill(
+            &gettext("{title}, {kind}"),
+            &[("title", &o.event.title), ("kind", &kind)],
+        ),
+        _ => o.event.title.clone(),
+    };
+    fill(
+        &gettext("{title}, {when}, {calendar}"),
+        &[
+            ("title", &titled),
+            ("when", &words::when_words(o, zone)),
+            ("calendar", calendar_name),
+        ],
+    )
+}
+
+/// The dim line that says the copy holds nothing earlier.
+pub fn no_earlier_words() -> String {
+    gettext("Nothing earlier on this computer")
+}
+
 /// The section boundaries [`model::AgendaModel`] answers with: one run
 /// per stretch of consecutive equal dates in `dates`. [`Agenda::show`]
 /// sorts occurrences by date first, so each date's rows are already
@@ -169,6 +222,51 @@ mod tests {
             }],
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn a_row_says_its_kind_unless_its_title_already_does() {
+        let mut o = timed(1_000);
+        let mut event = (*o.event).clone();
+        event.title = "Deep work".into();
+        event.kind = mailrs_domain::calendar::Kind::Focus(Default::default());
+        o.event = std::sync::Arc::new(event.clone());
+        let said = row_words(&o, "Work", &chrono::Utc);
+        assert!(said.starts_with("Deep work, Focus time, "), "{said}");
+        assert!(said.ends_with(", Work"), "{said}");
+        event.title = "Focus time".into();
+        o.event = std::sync::Arc::new(event);
+        assert!(row_words(&o, "Work", &chrono::Utc).starts_with("Focus time, "));
+        assert!(!row_words(&o, "Work", &chrono::Utc).contains("Focus time, Focus time"));
+    }
+
+    #[test]
+    fn a_declined_event_stays_out_of_the_agenda_unless_asked_for() {
+        let day = d(2026, 9, 24);
+        let mut declined = timed(1_000);
+        let mut event = (*declined.event).clone();
+        event.my_answer = Some(mailrs_domain::invitation::Answer::No);
+        declined.event = std::sync::Arc::new(event);
+        let kept = timed(2_000);
+        let found = vec![declined.clone(), kept.clone()];
+        let shown = keep_agenda_events(found.clone(), false, None, day, day);
+        assert_eq!(shown.len(), 1);
+        assert_eq!(shown[0].start, 2_000);
+        assert_eq!(
+            keep_agenda_events(found.clone(), true, None, day, day).len(),
+            2
+        );
+        // The one a reminder or a search result is about to open stays.
+        let pending = (
+            declined.account_id,
+            declined.event.calendar.clone(),
+            declined.event.id.clone(),
+            declined.start,
+        );
+        assert_eq!(
+            keep_agenda_events(found, false, Some(&pending), day, day).len(),
+            2
+        );
     }
 
     #[test]

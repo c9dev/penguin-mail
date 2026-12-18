@@ -26,7 +26,6 @@ use gtk::subclass::prelude::*;
 use gtk::{gio, glib};
 use mailrs_domain::AccountId;
 use mailrs_domain::calendar::{Calendar, Occurrence};
-use mailrs_domain::translate::gettext;
 
 use super::tint;
 use mailrs_client::calendar::agenda::{
@@ -349,25 +348,7 @@ mod row {
             place.set_visible(!subtitle.is_empty());
             place.set_label(&subtitle);
 
-            // Out of office and focus time say so, since the stripes and
-            // the icon that show it are not spoken.
-            let titled = match crate::ui::calendar::kinds::kind_words(&o.event.kind) {
-                Some(kind) if !kind.eq_ignore_ascii_case(o.event.title.trim()) => {
-                    mailrs_domain::translate::fill(
-                        &gettext("{title}, {kind}"),
-                        &[("title", &o.event.title), ("kind", &kind)],
-                    )
-                }
-                _ => o.event.title.clone(),
-            };
-            let name = mailrs_domain::translate::fill(
-                &gettext("{title}, {when}, {calendar}"),
-                &[
-                    ("title", &titled),
-                    ("when", &words::when_words(o, &chrono::Local)),
-                    ("calendar", calendar_name),
-                ],
-            );
+            let name = mailrs_client::calendar::agenda::row_words(o, calendar_name, &chrono::Local);
             crate::ui::name(self, &name);
             // What the ring, like the grids' dashed outline, says to a
             // sighted reader.
@@ -480,7 +461,7 @@ impl Agenda {
         // The dim line therefore sits above the scrolled window, and
         // shows once the top has been reached.
         let no_earlier = gtk::Label::builder()
-            .label(gettext("Nothing earlier on this computer"))
+            .label(mailrs_client::calendar::agenda::no_earlier_words())
             .css_classes(["dim-label", "caption"])
             .margin_top(10)
             .margin_bottom(10)

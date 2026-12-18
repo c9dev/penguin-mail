@@ -11,6 +11,7 @@ pub use page::CalendarHold;
 pub use page::{CalendarHandle, CalendarSink};
 pub(crate) use page::OpenCalendar;
 pub use records::{
+    AgendaChange, AgendaDayData, AgendaRowData,
     CalendarBarData, CalendarMetricsData, CalendarPageData, CalendarViewKind, DayHeadingData,
     EventBlockData, EventLookKind, EventSpotData, EventStateKind, EventTypeData, EventTypeKind,
     MoreCardData, MonthBarData, MonthDayData, MonthWeekData, NewEventData, NowLineData,

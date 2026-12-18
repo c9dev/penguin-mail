@@ -14,7 +14,6 @@ use chrono::NaiveDate;
 use futures::channel::oneshot;
 use gtk::glib;
 use mailrs_domain::calendar::{Event, Occurrence};
-use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, EpochMillis};
 use mailrs_sync::calendar_copy::Listed;
 use mailrs_sync::calendar_copy::event_change::{Changed, EventChange, Undo};
@@ -405,15 +404,15 @@ impl Effects for Ports {
 
     fn older_note(&self, saying: Option<Older>) {
         let Some(view) = self.view() else { return };
-        let offline = saying == Some(Older::Offline);
-        view.older_spinner.set_visible(!offline);
+        let note = mailrs_client::calendar::bar::older_note(saying);
+        view.older_spinner
+            .set_visible(note.as_ref().is_none_or(|n| n.busy));
         view.older_spinner
             .set_spinning(saying == Some(Older::Loaded));
-        view.older_label.set_label(&match offline {
-            true => gettext("Older events can't load while offline"),
-            false => gettext("Loading older events"),
-        });
-        view.older_note.set_visible(saying.is_some());
+        if let Some(note) = &note {
+            view.older_label.set_label(&note.line);
+        }
+        view.older_note.set_visible(note.is_some());
     }
 
     fn go_to(&self, day: NaiveDate) {

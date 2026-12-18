@@ -12,6 +12,7 @@ use mailrs_sync::{Offers, Withheld};
 
 use super::draft::{self, TypeChoice};
 use super::range::{Range, ViewKind};
+use super::run::Older;
 use super::shown::{self, Showing};
 
 /// An account as the calendar reads it: who it is, what its provider
@@ -95,6 +96,27 @@ pub fn new_event(
     }
 }
 
+/// The note over the list while older events load or cannot.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OlderNote {
+    /// Something is loading, so a spinner turns beside the line.
+    pub busy: bool,
+    pub line: String,
+}
+
+/// What an ask for older events came to, in words; `None` while the copy
+/// already holds what the view shows.
+pub fn older_note(saying: Option<Older>) -> Option<OlderNote> {
+    let offline = saying? == Older::Offline;
+    Some(OlderNote {
+        busy: !offline,
+        line: match offline {
+            true => gettext("Older events can't load while offline"),
+            false => gettext("Loading older events"),
+        },
+    })
+}
+
 /// One choice of the view switch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ViewChoice {
@@ -134,18 +156,23 @@ pub fn bar(kind: ViewKind, day: NaiveDate) -> Bar {
         title,
         title_rest,
         week,
-        views: [ViewKind::Day, ViewKind::Week, ViewKind::Month, ViewKind::Agenda]
-            .into_iter()
-            .map(|view| ViewChoice {
-                view,
-                title: shown::toggle_label(match view {
-                    ViewKind::Day => "day",
-                    ViewKind::Week => "week",
-                    ViewKind::Month => "month",
-                    ViewKind::Agenda => "agenda",
-                }),
-            })
-            .collect(),
+        views: [
+            ViewKind::Day,
+            ViewKind::Week,
+            ViewKind::Month,
+            ViewKind::Agenda,
+        ]
+        .into_iter()
+        .map(|view| ViewChoice {
+            view,
+            title: shown::toggle_label(match view {
+                ViewKind::Day => "day",
+                ViewKind::Week => "week",
+                ViewKind::Month => "month",
+                ViewKind::Agenda => "agenda",
+            }),
+        })
+        .collect(),
         previous,
         next,
     }
@@ -215,8 +242,26 @@ mod tests {
         };
         assert_eq!(
             new_event(&one, |_| more).types,
-            [TypeChoice::Event, TypeChoice::Focus, TypeChoice::OutOfOffice]
+            [
+                TypeChoice::Event,
+                TypeChoice::Focus,
+                TypeChoice::OutOfOffice
+            ]
         );
+    }
+
+    #[test]
+    fn going_far_back_says_older_events_are_loading_or_cannot() {
+        assert_eq!(older_note(None), None);
+        assert_eq!(
+            older_note(Some(Older::Held)).unwrap().line,
+            "Loading older events"
+        );
+        let loading = older_note(Some(Older::Loaded)).unwrap();
+        assert!(loading.busy);
+        let offline = older_note(Some(Older::Offline)).unwrap();
+        assert!(!offline.busy);
+        assert_eq!(offline.line, "Older events can't load while offline");
     }
 
     #[test]

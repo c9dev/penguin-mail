@@ -31,8 +31,8 @@ fn a_tick_without_a_network_reads_nothing() {
 use std::sync::Mutex;
 
 use mailrs_ffi::{
-    CalendarBarData, CalendarHandle, CalendarHold, CalendarPageData, CalendarSink,
-    CalendarViewKind,
+    AgendaChange, AgendaDayData, AgendaRowData, CalendarBarData, CalendarHandle, CalendarHold,
+    CalendarPageData, CalendarSink, CalendarViewKind,
 };
 
 /// What the page said, in order.
@@ -41,6 +41,8 @@ struct Heard {
     bars: Mutex<Vec<CalendarBarData>>,
     pages: Mutex<Vec<CalendarPageData>>,
     scrolls: Mutex<Vec<f64>>,
+    agendas: Mutex<Vec<AgendaChange>>,
+    results: Mutex<Vec<(Vec<AgendaRowData>, Option<String>)>>,
 }
 
 impl CalendarSink for Heard {
@@ -54,6 +56,14 @@ impl CalendarSink for Heard {
 
     fn scroll(&self, hour: f64) {
         self.scrolls.lock().unwrap().push(hour);
+    }
+
+    fn agenda(&self, change: AgendaChange) {
+        self.agendas.lock().unwrap().push(change);
+    }
+
+    fn results(&self, rows: Vec<AgendaRowData>, none: Option<String>) {
+        self.results.lock().unwrap().push((rows, none));
     }
 }
 
@@ -81,19 +91,23 @@ fn until(what: &str, heard: &Arc<Heard>, done: impl Fn(&Heard) -> bool) {
 fn open(running: &mut Running, heard: &Arc<Heard>) -> Arc<CalendarHandle> {
     let mail = Arc::clone(&running.mail);
     running
-        .wait(30, mail.open_calendar(Arc::clone(heard) as Arc<dyn CalendarSink>))
+        .wait(
+            30,
+            mail.open_calendar(Arc::clone(heard) as Arc<dyn CalendarSink>),
+        )
         .unwrap()
 }
 
 /// Holds every page read until the test lets them all go.
 struct Gate {
+    only: &'static str,
     reached: async_channel::Sender<()>,
     release: async_channel::Receiver<()>,
 }
 
 impl CalendarHold for Gate {
     fn answering(&self, what: &str) -> Option<futures::future::BoxFuture<'static, ()>> {
-        if what != "page" {
+        if what != self.only {
             return None;
         }
         let reached = self.reached.clone();
@@ -111,9 +125,27 @@ fn gated() -> (
     async_channel::Receiver<()>,
     async_channel::Sender<()>,
 ) {
+    gated_on("page")
+}
+
+fn gated_on(
+    only: &'static str,
+) -> (
+    Arc<Gate>,
+    async_channel::Receiver<()>,
+    async_channel::Sender<()>,
+) {
     let (reached, reaching) = async_channel::unbounded();
     let (let_go, release) = async_channel::bounded(1);
-    (Arc::new(Gate { reached, release }), reaching, let_go)
+    (
+        Arc::new(Gate {
+            only,
+            reached,
+            release,
+        }),
+        reaching,
+        let_go,
+    )
 }
 
 fn first_day(heard: &Heard) -> Option<String> {
@@ -213,8 +245,16 @@ fn a_block_says_its_title_its_time_and_its_calendar() {
             .iter()
             .find(|t| t.block.title == "Design review")
             .expect("the design review");
-        assert!(review.block.time.starts_with("11:00"), "{}", review.block.time);
-        assert!(review.block.time.ends_with("12:00"), "{}", review.block.time);
+        assert!(
+            review.block.time.starts_with("11:00"),
+            "{}",
+            review.block.time
+        );
+        assert!(
+            review.block.time.ends_with("12:00"),
+            "{}",
+            review.block.time
+        );
         assert_eq!(review.block.start_time, "11:00");
         assert!(review.block.spoken.starts_with("Design review, "));
         assert!(
@@ -244,8 +284,14 @@ fn stepping_forward_shows_the_next_week_and_its_title() {
         until("the next week", &heard, |h| {
             first_day(h).is_some_and(|d| d != before)
         });
-        let after = first_day(&heard).unwrap().parse::<chrono::NaiveDate>().unwrap();
-        assert_eq!(after, before.parse::<chrono::NaiveDate>().unwrap() + chrono::Days::new(7));
+        let after = first_day(&heard)
+            .unwrap()
+            .parse::<chrono::NaiveDate>()
+            .unwrap();
+        assert_eq!(
+            after,
+            before.parse::<chrono::NaiveDate>().unwrap() + chrono::Days::new(7)
+        );
         let bar = heard.last_bar().unwrap();
         assert_ne!(bar.week, week_before);
         assert_eq!(bar.next, "Next Week");
@@ -267,7 +313,9 @@ fn today_comes_back() {
             first_day(h).is_some_and(|d| d != home)
         });
         calendar.today();
-        until("today", &heard, |h| first_day(h).as_deref() == Some(home.as_str()));
+        until("today", &heard, |h| {
+            first_day(h).as_deref() == Some(home.as_str())
+        });
         running.mail.close();
     }
 }
@@ -308,10 +356,12 @@ fn the_view_is_remembered_in_the_settings() {
         let path = running
             .wait(
                 30,
-                mail.on_owner(|core| -> futures::future::LocalBoxFuture<'static, std::path::PathBuf> {
-                    let path = mailrs_client::settings::Settings::path_for(core.demo_folder());
-                    Box::pin(async move { path })
-                }),
+                mail.on_owner(
+                    |core| -> futures::future::LocalBoxFuture<'static, std::path::PathBuf> {
+                        let path = mailrs_client::settings::Settings::path_for(core.demo_folder());
+                        Box::pin(async move { path })
+                    },
+                ),
             )
             .unwrap();
         // The saver writes on a thread of its own.
@@ -335,7 +385,9 @@ fn the_first_page_scrolls_to_its_first_hour() {
         let mut running = Running::open(mode);
         let heard = Arc::new(Heard::default());
         let _calendar = open(&mut running, &heard);
-        until("a scroll", &heard, |h| !h.scrolls.lock().unwrap().is_empty());
+        until("a scroll", &heard, |h| {
+            !h.scrolls.lock().unwrap().is_empty()
+        });
         let hour = heard.scrolls.lock().unwrap()[0];
         assert!((0.0..24.0).contains(&hour), "{hour}");
         running.mail.close();
@@ -434,6 +486,388 @@ fn closing_the_calendar_drops_a_page_on_its_way() {
         assert!(
             heard.pages.lock().unwrap().is_empty(),
             "{mode:?}: the page on its way was dropped"
+        );
+        running.mail.close();
+    }
+}
+
+fn days_of(change: &AgendaChange) -> &[AgendaDayData] {
+    match change {
+        AgendaChange::Replace { days }
+        | AgendaChange::Redraw { days }
+        | AgendaChange::Prepend { days }
+        | AgendaChange::Append { days } => days,
+        AgendaChange::NoEarlier => &[],
+    }
+}
+
+fn agendas(heard: &Heard) -> Vec<AgendaChange> {
+    heard.agendas.lock().unwrap().clone()
+}
+
+fn replaced(h: &Heard) -> bool {
+    agendas(h)
+        .iter()
+        .any(|c| matches!(c, AgendaChange::Replace { days } if !days.is_empty()))
+}
+
+fn month_page(heard: &Heard) -> Option<CalendarPageData> {
+    heard.last_page().filter(|p| p.weeks.len() == 6)
+}
+
+#[test]
+fn the_demo_month_has_six_weeks_and_shares_its_height() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Month);
+        calendar.resized(1000.0, 780.0);
+        until("the month at its size", &heard, |h| {
+            month_page(h).is_some_and(|p| {
+                (p.weeks.iter().map(|w| w.height).sum::<f64>() - 780.0).abs() < 0.5
+            })
+        });
+        let page = month_page(&heard).unwrap();
+        assert_eq!(page.view, CalendarViewKind::Month);
+        assert!(page.weeks.iter().all(|w| w.days.len() == 7));
+        let days: Vec<_> = page.weeks.iter().flat_map(|w| w.days.iter()).collect();
+        assert_eq!(days.iter().filter(|d| d.today).count(), 1);
+        assert!(days.iter().any(|d| d.in_month) && days.iter().any(|d| !d.in_month || d.in_month));
+        assert!(days.iter().any(|d| d.shaded), "the weekend is shaded");
+        assert!(page.weeks.iter().any(|w| !w.bars.is_empty()));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_short_month_page_folds_a_crowded_day_into_more() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Month);
+        // One line to a week row, so any day with two events folds.
+        calendar.resized(1000.0, 288.0);
+        until("a folded month", &heard, |h| {
+            month_page(h).is_some_and(|p| {
+                p.weeks
+                    .iter()
+                    .flat_map(|w| w.days.iter())
+                    .any(|d| d.more.is_some())
+            })
+        });
+        let page = month_page(&heard).unwrap();
+        let more = page
+            .weeks
+            .iter()
+            .flat_map(|w| w.days.iter())
+            .find_map(|d| d.more.clone())
+            .unwrap();
+        assert!(more.label.ends_with("more"), "{}", more.label);
+        assert!(more.spoken.contains(" on "), "{}", more.spoken);
+        assert!(more.spots.len() >= 2, "the day's events are behind it");
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_agenda_groups_days_with_all_day_first() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Agenda);
+        until("the agenda", &heard, replaced);
+        let first = agendas(&heard)
+            .into_iter()
+            .find(|c| matches!(c, AgendaChange::Replace { .. }))
+            .unwrap();
+        let days = days_of(&first);
+        let dates: Vec<&str> = days.iter().map(|d| d.day.as_str()).collect();
+        let mut sorted = dates.clone();
+        sorted.sort_unstable();
+        assert_eq!(dates, sorted, "earliest day first");
+        for day in days {
+            let whole: Vec<bool> = day.rows.iter().map(|r| r.when == "All day").collect();
+            let mut ordered = whole.clone();
+            ordered.sort_by_key(|all_day| !*all_day);
+            assert_eq!(whole, ordered, "{}: all-day rows lead", day.day);
+            assert!(!day.heading.is_empty());
+        }
+        assert!(
+            days.iter()
+                .any(|d| d.rows.iter().any(|r| r.when == "All day"))
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn reaching_the_end_appends_later_days_once() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Agenda);
+        until("the agenda", &heard, replaced);
+        calendar.near_end();
+        calendar.near_end();
+        until("later days", &heard, |h| {
+            agendas(h)
+                .iter()
+                .any(|c| matches!(c, AgendaChange::Append { .. }))
+        });
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        let appended = agendas(&heard)
+            .iter()
+            .filter(|c| matches!(c, AgendaChange::Append { .. }))
+            .count();
+        assert_eq!(
+            appended, 1,
+            "{mode:?}: the second ask found one already out"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn reaching_the_top_prepends_earlier_days_or_says_there_are_none() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Agenda);
+        until("the agenda", &heard, replaced);
+        let first_day = days_of(
+            &agendas(&heard)
+                .into_iter()
+                .find(|c| matches!(c, AgendaChange::Replace { .. }))
+                .unwrap(),
+        )[0]
+        .day
+        .clone();
+        let mut heard_so_far = 0;
+        for _ in 0..200 {
+            calendar.near_start();
+            until("an earlier read", &heard, |h| {
+                agendas(h).len() > heard_so_far
+            });
+            heard_so_far = agendas(&heard).len();
+            if matches!(agendas(&heard).last(), Some(AgendaChange::NoEarlier)) {
+                break;
+            }
+        }
+        let all = agendas(&heard);
+        assert!(
+            matches!(all.last(), Some(AgendaChange::NoEarlier)),
+            "{mode:?}: ten years back ends the list"
+        );
+        let earlier: Vec<&AgendaDayData> = all
+            .iter()
+            .filter(|c| matches!(c, AgendaChange::Prepend { .. }))
+            .flat_map(days_of)
+            .collect();
+        assert!(
+            earlier.iter().all(|d| d.day <= first_day),
+            "only days up to the first: first {first_day}, got {:?}",
+            earlier.iter().map(|d| d.day.clone()).collect::<Vec<_>>()
+        );
+        running.mail.close();
+    }
+}
+
+fn search_for(
+    running: &mut Running,
+    calendar: &Arc<CalendarHandle>,
+    heard: &Arc<Heard>,
+    text: &str,
+) {
+    let before = heard.results.lock().unwrap().len();
+    calendar.search(text.to_string());
+    until("results", heard, |h| {
+        h.results.lock().unwrap().len() > before
+    });
+    let _ = running;
+}
+
+#[test]
+fn a_search_finds_an_event_by_a_word_of_its_title() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        search_for(&mut running, &calendar, &heard, "Lunch");
+        let (rows, none) = heard.results.lock().unwrap().last().cloned().unwrap();
+        assert!(none.is_none());
+        assert!(
+            rows.iter().any(|r| r.block.title == "Lunch with Ana"),
+            "{:?}",
+            rows.iter()
+                .map(|r| r.block.title.clone())
+                .collect::<Vec<_>>()
+        );
+        search_for(&mut running, &calendar, &heard, "zzzznothing");
+        let (rows, none) = heard.results.lock().unwrap().last().cloned().unwrap();
+        assert!(rows.is_empty());
+        assert_eq!(none.as_deref(), Some("No matches"));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_search_typed_over_shows_only_the_newer_words() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("search");
+        let mail = Arc::clone(&running.mail);
+        let calendar = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        until("the week", &heard, week_with_blocks);
+        calendar.search("Lunch".into());
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        calendar.search("Gym".into());
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        let_go.close();
+        until("a result", &heard, |h| {
+            !h.results.lock().unwrap().is_empty()
+        });
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let results = heard.results.lock().unwrap().clone();
+        assert_eq!(results.len(), 1, "{mode:?}: the older words were dropped");
+        assert!(results[0].0.iter().any(|r| r.block.title == "Gym"));
+        running.mail.close();
+    }
+}
+
+#[test]
+fn picking_a_result_goes_to_its_day() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        let home = first_day(&heard).unwrap();
+        // The week after next holds no Lunch with Ana, so picking goes there.
+        search_for(&mut running, &calendar, &heard, "Lunch");
+        let (rows, _) = heard.results.lock().unwrap().last().cloned().unwrap();
+        let far = rows
+            .iter()
+            .filter(|r| r.block.title == "Lunch with Ana")
+            .map(|r| r.block.spot.clone())
+            .max_by_key(|s| s.start)
+            .expect("a lunch");
+        calendar.pick_result(far.clone());
+        let day = chrono::DateTime::from_timestamp_millis(far.start)
+            .unwrap()
+            .with_timezone(&chrono::Local)
+            .date_naive();
+        until("its week", &heard, |h| {
+            h.last_page()
+                .is_some_and(|p| p.days.iter().any(|d| d.day == day.to_string()))
+        });
+        let _ = home;
+        running.mail.close();
+    }
+}
+
+#[test]
+fn a_day_number_in_the_month_opens_that_day() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let calendar = open(&mut running, &heard);
+        until("the week", &heard, week_with_blocks);
+        calendar.set_view(CalendarViewKind::Month);
+        calendar.resized(1000.0, 780.0);
+        until("the month", &heard, |h| month_page(h).is_some());
+        let day = month_page(&heard).unwrap().weeks[3].days[2].day.clone();
+        calendar.open_day(day.clone());
+        until("the day", &heard, |h| {
+            h.last_page()
+                .is_some_and(|p| p.view == CalendarViewKind::Day && p.days.len() == 1)
+        });
+        assert_eq!(heard.last_page().unwrap().days[0].day, day);
+        assert_eq!(heard.last_bar().unwrap().view, CalendarViewKind::Day);
+        running.mail.close();
+    }
+}
+
+#[test]
+fn going_far_back_says_older_events_are_loading() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("reach");
+        let mail = Arc::clone(&running.mail);
+        let calendar = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        until("the week", &heard, week_with_blocks);
+        calendar.go_to("2012-03-05".into());
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        let bar = heard.last_bar().unwrap();
+        assert_eq!(bar.older.as_deref(), Some("Loading older events"));
+        assert!(bar.older_busy);
+        let_go.close();
+        until("the note to go", &heard, |h| {
+            h.last_bar().is_some_and(|b| b.older.is_none())
+        });
+        running.mail.close();
+    }
+}
+
+#[test]
+fn closing_the_calendar_drops_a_search_on_its_way() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let heard = Arc::new(Heard::default());
+        let (gate, reaching, let_go) = gated_on("search");
+        let mail = Arc::clone(&running.mail);
+        let calendar = running
+            .wait(
+                30,
+                mail.open_calendar_holding(Arc::clone(&heard) as Arc<dyn CalendarSink>, gate),
+            )
+            .unwrap();
+        until("the week", &heard, week_with_blocks);
+        calendar.search("Lunch".into());
+        running.wait(30, async { reaching.recv().await }).unwrap();
+        calendar.close();
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        let_go.close();
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        let mail = Arc::clone(&running.mail);
+        assert!(!running.wait(30, mail.accounts()).unwrap().is_empty());
+        assert!(
+            heard.results.lock().unwrap().is_empty(),
+            "{mode:?}: the search on its way was dropped"
         );
         running.mail.close();
     }
