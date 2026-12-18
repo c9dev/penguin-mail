@@ -32,13 +32,15 @@ use crate::listing::ThreadKey;
 use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
 
+mod cards;
 mod files;
 mod ports;
 mod reading;
 
+pub use cards::{FindWordsData, NeverTranslateData, NeverTranslated, TranslationCardData};
 pub use files::{PreviewData, SavedAll, Scaler};
-pub use reading::{RememberData, SourceData};
 use ports::Ports;
+pub use reading::{RememberData, SourceData};
 
 /// Where a page with no address of its own loads from: nowhere, so it
 /// reaches no file on this computer. The GTK app's views load theirs
@@ -172,6 +174,8 @@ pub trait ThreadSink: Send + Sync {
     /// The offer to remember the newest sender's pictures, made after the
     /// thread's were loaded for this once. None takes it back.
     fn offer_remember(&self, offer: Option<RememberData>);
+    /// The translation card above the message, or None to take it away.
+    fn translation(&self, card: Option<TranslationCardData>);
     /// The conversation left: show nothing.
     fn cleared(&self);
 }
@@ -630,6 +634,9 @@ pub(crate) struct View {
     /// new thread on screen turns away.
     held: RefCell<Vec<(Address, oneshot::Sender<Served>)>>,
     listed: RefCell<Option<Vec<AttachmentRow>>>,
+    /// The translation card's heading, which a state with none of its own
+    /// keeps.
+    translation_title: RefCell<String>,
 }
 
 impl View {
@@ -642,6 +649,7 @@ impl View {
             offered: RefCell::default(),
             held: RefCell::default(),
             listed: RefCell::default(),
+            translation_title: RefCell::default(),
         }
     }
 
@@ -680,6 +688,7 @@ impl View {
         self.offered.replace(None);
         self.held.take();
         self.listed.replace(None);
+        self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
         self.render();
     }
 
@@ -688,6 +697,7 @@ impl View {
         self.offered.replace(None);
         self.held.take();
         self.listed.replace(None);
+        self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
         self.sink.cleared();
     }
 

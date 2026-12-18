@@ -12,19 +12,16 @@ use std::sync::Arc;
 
 use gtk::glib;
 use mailrs_domain::invitation::{Invitation, When};
-use mailrs_domain::translate::gettext;
 use mailrs_domain::{
     AccountId, EpochMillis, FlagColor, MessageBody, MessageMeta, Target, ThreadSummary,
 };
 use mailrs_store::calendar::CalendarScope;
-use mailrs_store::messages;
 use mailrs_store::outbox::Queued;
 use mailrs_sync::{History, MailAction, Opened, Spot, TriageAction, now_millis};
 
 use super::MainWindow;
 use super::pictures::Pictures;
 use crate::ui::conversation::ConversationView;
-use mailrs_client::assistant;
 use mailrs_client::core::Core;
 use mailrs_client::invitation::strip::{self, Strip};
 use mailrs_client::invitation::{AddTo, Showing};
@@ -35,7 +32,6 @@ use mailrs_client::open_thread::run::{
 };
 use mailrs_client::open_thread::{Cleaned, OpenThread, ToClean, Translation, Unsent};
 use mailrs_client::protection::Read;
-use mailrs_client::settings::Feature;
 use mailrs_client::wanted::Screen;
 
 impl MainWindow {
@@ -233,10 +229,7 @@ impl Desk for Ports {
         let window = self
             .window()
             .ok_or_else(|| "the window has closed".to_string())?;
-        window.settings_with(|s| {
-            assistant::model_for(&s.ai, Feature::Translation)
-                .map(|config| mailrs_client::translation::goes_to(&config))
-        })
+        window.settings_with(CoreThread::translation_destination)
     }
 
     fn preferences(&self) -> Preferences {
@@ -505,24 +498,11 @@ impl Effects for Ports {
         into: String,
         pieces: Vec<String>,
     ) -> Answer<'_, Result<Vec<Option<String>>, String>> {
-        Box::pin(async move {
-            let window = self
-                .window()
-                .ok_or_else(|| "the window has closed".to_string())?;
-            let (config, reasoning) = window.settings_with(|s| {
-                assistant::model_for(&s.ai, Feature::Translation)
-                    .map(|config| (config, s.ai.translation_reasoning))
-            })?;
-            self.core
-                .call(async move {
-                    let pieces: Vec<&str> = pieces.iter().map(String::as_str).collect();
-                    mailrs_client::translation::ask(config, &into, &pieces, reasoning)
-                        .await
-                        .map_err(anyhow::Error::msg)
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        let Some(window) = self.window() else {
+            return Box::pin(async { Err("the window has closed".to_string()) });
+        };
+        let settings = window.settings_with(Clone::clone);
+        self.reads.translate(&settings, into, pieces)
     }
 
     fn sleep(&self, seconds: u32) -> Answer<'_, ()> {
@@ -534,21 +514,7 @@ impl Effects for Ports {
         account_id: AccountId,
         message_id: String,
     ) -> Answer<'_, Result<bool, String>> {
-        Box::pin(async move {
-            // Not connected yet: ask later rather than twice.
-            let Some(sync) = self.core.account(account_id) else {
-                return Ok(true);
-            };
-            // A receipt nobody answered still needs an address of the
-            // account's that the mail came to, or the card would offer one
-            // from another address; such a message counts as settled.
-            self.core
-                .call_for(account_id, async move {
-                    sync.receipt_open(&message_id).await.map(|open| !open)
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.receipt_answered(account_id, message_id)
     }
 
     fn bookings(
@@ -608,18 +574,7 @@ impl Effects for Ports {
         message_id: String,
         send: bool,
     ) -> Answer<'_, Result<(), String>> {
-        Box::pin(async move {
-            let sync = self
-                .core
-                .account(account_id)
-                .ok_or_else(|| gettext("The account is not connected yet."))?;
-            self.core
-                .call_for(account_id, async move {
-                    sync.answer_receipt(&message_id, send).await
-                })
-                .await
-                .map_err(|err| err.to_string())
-        })
+        self.reads.answer_receipt(account_id, message_id, send)
     }
 
     fn sent_recipients(
@@ -627,19 +582,7 @@ impl Effects for Ports {
         account_id: AccountId,
         rfc822_msgid: String,
     ) -> Answer<'_, Result<Vec<String>, String>> {
-        Box::pin(async move {
-            self.core
-                .read(move |c| messages::sent_copies(c, account_id, &rfc822_msgid))
-                .await
-                .map(|copies| {
-                    copies
-                        .into_iter()
-                        .flat_map(|copy| copy.to.into_iter().chain(copy.cc))
-                        .map(|address| address.email)
-                        .collect()
-                })
-                .map_err(|err| err.to_string())
-        })
+        self.reads.sent_recipients(account_id, rfc822_msgid)
     }
 
     fn queued(&self, id: i64) -> Answer<'_, Result<Option<Queued>, String>> {
@@ -735,20 +678,7 @@ impl Effects for Ports {
     }
 
     fn translation_card(&self, card: Card) {
-        let shown = &self.view.translate;
-        match card {
-            Card::Hidden => shown.hide(),
-            Card::Offered { from, goes } => {
-                shown.offer(from, goes.as_deref().map_err(String::as_str))
-            }
-            Card::Working => shown.working(),
-            Card::Done {
-                from,
-                cut,
-                shown: on,
-            } => shown.done(from, cut, on),
-            Card::Problem(problem) => shown.problem(&problem),
-        }
+        self.view.translate.show(&card);
     }
 
     fn translated(&self, message_id: String, translation: Translation) {

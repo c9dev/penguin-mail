@@ -193,17 +193,11 @@ impl Desk for Ports {
     }
 
     fn translation_destination(&self) -> Result<String, String> {
-        // No card asks: the preferences below name no language.
-        Err(String::new())
+        CoreThread::translation_destination(&self.settings.settings())
     }
 
     fn preferences(&self) -> run::Preferences {
-        // Only the read mark follows the settings here; the cards that
-        // read the rest are not in the native window yet.
-        run::Preferences {
-            mark_read_delay: run::Preferences::of(&self.settings.settings()).mark_read_delay,
-            ..run::Preferences::default()
-        }
+        run::Preferences::of(&self.settings.settings())
     }
 }
 
@@ -396,10 +390,17 @@ impl Effects for Ports {
 
     fn translate(
         &self,
-        _into: String,
-        _pieces: Vec<String>,
+        into: String,
+        pieces: Vec<String>,
     ) -> Answer<'_, Result<Vec<Option<String>>, String>> {
-        Box::pin(async { Err(String::new()) })
+        Box::pin(async move {
+            let answer = self
+                .reads
+                .translate(&self.settings.settings(), into, pieces)
+                .await;
+            self.acted("translate").await;
+            answer
+        })
     }
 
     fn sleep(&self, seconds: u32) -> Answer<'_, ()> {
@@ -416,11 +417,10 @@ impl Effects for Ports {
 
     fn receipt_answered(
         &self,
-        _account_id: AccountId,
-        _message_id: String,
+        account_id: AccountId,
+        message_id: String,
     ) -> Answer<'_, Result<bool, String>> {
-        // Settled: no card asks.
-        Box::pin(async { Ok(true) })
+        self.reads.receipt_answered(account_id, message_id)
     }
 
     fn bookings(
@@ -434,19 +434,19 @@ impl Effects for Ports {
 
     fn answer_receipt(
         &self,
-        _account_id: AccountId,
-        _message_id: String,
-        _send: bool,
+        account_id: AccountId,
+        message_id: String,
+        send: bool,
     ) -> Answer<'_, Result<(), String>> {
-        Box::pin(async { Ok(()) })
+        self.reads.answer_receipt(account_id, message_id, send)
     }
 
     fn sent_recipients(
         &self,
-        _account_id: AccountId,
-        _rfc822_msgid: String,
+        account_id: AccountId,
+        rfc822_msgid: String,
     ) -> Answer<'_, Result<Vec<String>, String>> {
-        Box::pin(async { Ok(Vec::new()) })
+        self.reads.sent_recipients(account_id, rfc822_msgid)
     }
 
     fn show(&self, thread: OpenThread) {
@@ -506,21 +506,31 @@ impl Effects for Ports {
 
     fn start_engines(&self) {}
 
-    fn translation_card(&self, _card: Card) {}
+    fn translation_card(&self, card: Card) {
+        self.view.translation_card(&card);
+    }
 
-    fn receipt_card(&self, _card: ReceiptCard) {}
+    fn receipt_card(&self, card: ReceiptCard) {
+        self.view.receipt_card(card);
+    }
 
     fn bookings_known(&self, _message_id: String, _cards: Vec<mailrs_client::render::cards::Card>) {
     }
 
-    fn report_checked(&self, _message_id: String, _sent: bool) {}
+    fn report_checked(&self, message_id: String, sent: bool) {
+        self.view.report_checked(message_id, sent);
+    }
 
-    fn translated(&self, _message_id: String, _translation: Translation) {}
+    fn translated(&self, message_id: String, translation: Translation) {
+        self.view.translated(message_id, translation);
+    }
 
-    fn keep_translations(&self, _into: &str) {}
+    fn keep_translations(&self, into: &str) {
+        self.view.keep_translations(into);
+    }
 
-    fn turn_translation(&self, _message_id: &str) -> bool {
-        false
+    fn turn_translation(&self, message_id: &str) -> bool {
+        self.view.turn_translation(message_id)
     }
 
     fn engine_answered(&self, _message_id: String, _read: Read) -> bool {

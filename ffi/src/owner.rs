@@ -326,6 +326,13 @@ impl Owned {
             self.accounts_changed();
             self.listener.changed(EngineEvent::AccountsChanged);
         }
+        // The language the person reads, or the model that translates,
+        // changed: every open message offers its card again.
+        if effects.has(Effect::Translation) {
+            for thread in self.open_threads() {
+                thread.offer_translation_again();
+            }
+        }
         if !effects.is_empty() {
             self.listener.changed(EngineEvent::SettingsChanged {
                 effects: effects.iter().map(EffectKind::from).collect(),

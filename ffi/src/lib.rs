@@ -137,8 +137,9 @@ pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowD
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{
-    ArticlePatch, AttachmentRow, ImageOffer, InlinePicture, PreviewData, RememberData, SavedAll,
-    Scaler, SourceData, ThemeKind, ThreadHandle, ThreadSink,
+    ArticlePatch, AttachmentRow, FindWordsData, ImageOffer, InlinePicture, NeverTranslateData,
+    NeverTranslated, PreviewData, RememberData, SavedAll, Scaler, SourceData, ThemeKind,
+    ThreadHandle, ThreadSink, TranslationCardData,
 };
 pub use words::{Pair, fill, tr, tr_plural};
 

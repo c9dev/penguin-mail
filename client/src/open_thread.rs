@@ -26,6 +26,7 @@ mod receipt;
 pub mod run;
 pub mod scripts;
 pub mod source;
+pub mod translation_card;
 
 use crate::inline::InlineImage;
 pub use loose::{Loose, Origin, Parsed};

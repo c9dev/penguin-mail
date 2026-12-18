@@ -3,11 +3,11 @@
 use std::rc::Rc;
 
 use gtk::glib;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 
 use super::MainWindow;
+use mailrs_client::open_thread::translation_card;
 use mailrs_client::settings::Change;
-use mailrs_client::translation;
 
 impl MainWindow {
     /// Stops offering to translate messages in `language`, and says so on
@@ -22,13 +22,7 @@ impl MainWindow {
             never,
         };
         app.change_settings(set(true));
-        let name = translation::named(language)
-            .map(|language| language.name())
-            .unwrap_or_default();
-        let said = fill(
-            &gettext("Messages in {language} will no longer offer a translation"),
-            &[("language", &name)],
-        );
+        let said = translation_card::never_line(language);
         let toast = adw::Toast::builder()
             .title(glib::markup_escape_text(&said))
             .button_label(gettext("Undo"))

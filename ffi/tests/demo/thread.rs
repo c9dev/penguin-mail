@@ -27,6 +27,7 @@ enum Seen {
     Attachments(Vec<AttachmentRow>),
     OfferImages(Option<ImageOffer>),
     Remember(#[allow(dead_code)] Option<mailrs_ffi::RememberData>),
+    Card(#[allow(dead_code)] Option<mailrs_ffi::TranslationCardData>),
     Toast(String),
     Cleared,
 }
@@ -52,6 +53,9 @@ impl ThreadSink for Recorder {
     }
     fn offer_remember(&self, offer: Option<mailrs_ffi::RememberData>) {
         let _ = self.0.try_send(Seen::Remember(offer));
+    }
+    fn translation(&self, card: Option<mailrs_ffi::TranslationCardData>) {
+        let _ = self.0.try_send(Seen::Card(card));
     }
     fn toast(&self, text: String) {
         let _ = self.0.try_send(Seen::Toast(text));
@@ -1662,6 +1666,198 @@ fn always_loading_images_keeps_the_sender_the_offer_named() {
                 }
             )),
             "{mode:?}: the thread's own sender was not allowed"
+        );
+    }
+}
+
+fn last_card(open: &Shown) -> Option<mailrs_ffi::TranslationCardData> {
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Card(card) => Some(card.clone()),
+        _ => None,
+    })?
+}
+
+/// The person reads Portuguese, and translations go to a server nobody
+/// listens on, so a press ends in an error and not in a translation.
+fn reads_portuguese(running: &mut Running) {
+    crate::common::change_settings(running, |s| {
+        s.ai.language = "pt".into();
+        s.ai.provider = mailrs_client::settings::AiProvider::Local;
+        s.ai.base_url = "http://127.0.0.1:9/v1".into();
+        s.ai.local_model = "demo".into();
+    });
+    running.mail.accounts_changed();
+}
+
+#[test]
+fn a_message_in_another_language_offers_translation() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        reads_portuguese(&mut running);
+        let (mut open, _, _) = lake(&mut running);
+        open.until(&mut running, "the translation card", |o| {
+            last_card(o).is_some()
+        });
+        let card = last_card(&open).unwrap();
+        assert_eq!(card.title, "This message is in English", "{mode:?}");
+        assert!(
+            card.line.contains("127.0.0.1") || card.line.contains("this computer"),
+            "{mode:?}: {}",
+            card.line
+        );
+        assert_eq!(card.button, "Translate", "{mode:?}");
+        assert!(card.enabled && !card.problem, "{mode:?}");
+        let never = card.never.expect("Never Translate");
+        assert_eq!(never.title, "Never Translate English", "{mode:?}");
+        // Never Translate says so, and keeps English off the card.
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(
+                30,
+                async move { thread.never_translate(never.language).await },
+            )
+            .unwrap();
+        assert_eq!(
+            said.line, "Messages in English will no longer offer a translation",
+            "{mode:?}"
+        );
+        let (thread, language) = (Arc::clone(&open.thread), said.language.clone());
+        running
+            .wait(
+                30,
+                async move { thread.undo_never_translate(language).await },
+            )
+            .unwrap();
+        // A reader with no model is told why, on the card.
+    }
+}
+
+#[test]
+fn a_reader_with_no_model_is_told_so_on_the_card() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        crate::common::change_settings(&mut running, |s| s.ai.language = "pt".into());
+        running.mail.accounts_changed();
+        let (mut open, _, _) = lake(&mut running);
+        open.until(&mut running, "the translation card", |o| {
+            last_card(o).is_some()
+        });
+        let card = last_card(&open).unwrap();
+        assert!(card.problem, "{mode:?}");
+        assert!(card.line.contains("no model"), "{mode:?}: {}", card.line);
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_the_translation() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        reads_portuguese(&mut running);
+        let lake = demo_thread(&mut running, "Photos from the lake");
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "translate",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(lake.key.clone());
+        open.until(&mut running, "the translation card", |o| {
+            last_card(o).is_some()
+        });
+        open.thread.translate();
+        // The model's answer is in and waits to be handed over.
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        let since = open.log.len();
+        release.send(()).unwrap();
+        open.settle(&mut running, 2);
+        for seen in &open.log[since..] {
+            assert!(
+                !matches!(
+                    seen,
+                    Seen::Card(Some(_)) | Seen::Whole { .. } | Seen::Patch(_)
+                ),
+                "{mode:?}: {seen:?} for a conversation that left"
+            );
+        }
+    }
+}
+
+#[test]
+fn answering_a_receipt_sends_it_once() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        crate::common::change_settings(&mut running, |s| {
+            s.read_receipts = mailrs_client::settings::ReadReceipts::Ask;
+        });
+        running.mail.accounts_changed();
+        let seeds = demo_thread(&mut running, "Seed order");
+        let mut open = Shown::open(&running);
+        open.thread.show(seeds.key.clone());
+        open.until(&mut running, "the receipt card in the page", |o| {
+            o.log.iter().any(|s| match s {
+                Seen::Whole { html, .. } => html.contains("mailrs:receipt/send/"),
+                Seen::Patch(articles) => articles
+                    .iter()
+                    .any(|a| a.html.contains("mailrs:receipt/send/")),
+                _ => false,
+            })
+        });
+        let message = seeds.messages[0].clone();
+        open.thread.answer_receipt(message.clone(), true);
+        // The card goes, and a second press has nothing to answer.
+        open.until(&mut running, "the card to go", |o| {
+            let latest = o
+                .log
+                .iter()
+                .rev()
+                .find_map(|s| match s {
+                    Seen::Whole { html, .. } => Some(html.clone()),
+                    Seen::Patch(articles) => articles
+                        .iter()
+                        .find(|a| a.message_id == message)
+                        .map(|a| a.html.clone()),
+                    _ => None,
+                })
+                .unwrap_or_default();
+            !latest.contains("mailrs:receipt/send/")
+        });
+        open.thread.answer_receipt(message.clone(), true);
+        open.settle(&mut running, 1);
+        let (account, id) = (seeds.key.account, message.clone());
+        let mail = Arc::clone(&running.mail);
+        let kept = running
+            .wait(
+                30,
+                mail.on_owner(move |core: Rc<Core>| -> LocalBoxFuture<'static, _> {
+                    Box::pin(async move {
+                        core.read(move |c| mailrs_store::receipts::answered(c, account, &id))
+                            .await
+                            .ok()
+                    })
+                }),
+            )
+            .unwrap();
+        assert_eq!(
+            format!("{kept:?}"),
+            format!("{:?}", Some(Some(mailrs_store::receipts::Answered::Sent))),
+            "{mode:?}: the receipt was sent and kept"
         );
     }
 }

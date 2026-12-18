@@ -8,6 +8,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, FlagColor, MessageBody, MessageMeta};
 use mailrs_store::outbox::Queued;
 use mailrs_store::{messages, threads, unsubscribes};
@@ -15,7 +16,10 @@ use mailrs_store::{messages, threads, unsubscribes};
 use super::loose::{self, Parsed};
 use super::run::Stored;
 use super::{Cleaned, ToClean};
+use crate::assistant;
 use crate::core::{Core, Sync};
+use crate::settings::{Feature, Settings};
+use crate::translation;
 use crate::wanted::Answer;
 
 /// Bodies fetched at once when a thread opens. Each one is a 5-unit Gmail
@@ -213,4 +217,104 @@ fn read_cached_body(
     // fetch that follows records the access.
     // Keep old cached text visible while the thread run fills delivery headers.
     mailrs_store::bodies::peek_body(c, account_id, message_id)
+}
+
+/// What the run asks the account about read receipts, and what it asks a
+/// model to translate, which both windows answer the same way.
+impl CoreThread {
+    /// Whether the receipt the message asks for was answered. Not
+    /// connected yet counts as answered: ask later rather than twice.
+    pub fn receipt_answered(
+        &self,
+        account_id: AccountId,
+        message_id: String,
+    ) -> Answer<'_, Result<bool, String>> {
+        Box::pin(async move {
+            let Some(sync) = self.0.account(account_id) else {
+                return Ok(true);
+            };
+            // A receipt nobody answered still needs an address of the
+            // account's that the mail came to, or the card would offer one
+            // from another address; such a message counts as settled.
+            self.0
+                .call_for(account_id, async move {
+                    sync.receipt_open(&message_id).await.map(|open| !open)
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// Sends the receipt, or declines to, and records which.
+    pub fn answer_receipt(
+        &self,
+        account_id: AccountId,
+        message_id: String,
+        send: bool,
+    ) -> Answer<'_, Result<(), String>> {
+        Box::pin(async move {
+            let sync = self
+                .0
+                .account(account_id)
+                .ok_or_else(|| gettext("The account is not connected yet."))?;
+            self.0
+                .call_for(account_id, async move {
+                    sync.answer_receipt(&message_id, send).await
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// Everyone a message was sent to, from the copy in Sent mail.
+    pub fn sent_recipients(
+        &self,
+        account_id: AccountId,
+        rfc822_msgid: String,
+    ) -> Answer<'_, Result<Vec<String>, String>> {
+        Box::pin(async move {
+            self.0
+                .read(move |c| messages::sent_copies(c, account_id, &rfc822_msgid))
+                .await
+                .map(|copies| {
+                    copies
+                        .into_iter()
+                        .flat_map(|copy| copy.to.into_iter().chain(copy.cc))
+                        .map(|address| address.email)
+                        .collect()
+                })
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// Where a message's words would go for translation, or why there is
+    /// nowhere, in the words the card shows.
+    pub fn translation_destination(settings: &Settings) -> Result<String, String> {
+        assistant::model_for(&settings.ai, Feature::Translation)
+            .map(|config| translation::goes_to(&config))
+    }
+
+    /// Sends the pieces to the translation model and reads the answers
+    /// back.
+    pub fn translate(
+        &self,
+        settings: &Settings,
+        into: String,
+        pieces: Vec<String>,
+    ) -> Answer<'_, Result<Vec<Option<String>>, String>> {
+        let chosen = assistant::model_for(&settings.ai, Feature::Translation)
+            .map(|config| (config, settings.ai.translation_reasoning));
+        Box::pin(async move {
+            let (config, reasoning) = chosen?;
+            self.0
+                .call(async move {
+                    let pieces: Vec<&str> = pieces.iter().map(String::as_str).collect();
+                    translation::ask(config, &into, &pieces, reasoning)
+                        .await
+                        .map_err(anyhow::Error::msg)
+                })
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
 }

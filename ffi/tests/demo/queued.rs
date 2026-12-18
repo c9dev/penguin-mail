@@ -19,6 +19,7 @@ impl ThreadSink for Quiet {
     fn offer_images(&self, _: Option<ImageOffer>) {}
     fn toast(&self, _: String) {}
     fn offer_remember(&self, _offer: Option<mailrs_ffi::RememberData>) {}
+    fn translation(&self, _card: Option<mailrs_ffi::TranslationCardData>) {}
     fn cleared(&self) {}
 }
 

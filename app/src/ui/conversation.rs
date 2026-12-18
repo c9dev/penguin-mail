@@ -1437,7 +1437,11 @@ impl ConversationView {
         if kept.is_none() {
             return;
         }
-        self.translate.done(from, cut, true);
+        self.translate.show(&mailrs_client::open_thread::run::Card::Done {
+            from,
+            cut,
+            shown: true,
+        });
         self.render(false);
     }
 
@@ -1536,7 +1540,7 @@ impl ConversationView {
         let Some((from, cut, shown)) = turned else {
             return false;
         };
-        self.translate.done(from, cut, shown);
+        self.translate.show(&mailrs_client::open_thread::run::Card::Done { from, cut, shown });
         self.render(false);
         true
     }
