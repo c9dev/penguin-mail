@@ -26,6 +26,31 @@ pub fn hold(body: &mut RichBody) -> Vec<Span> {
     held
 }
 
+/// The content id a picture inserted into the body goes out under.
+pub fn new_cid() -> String {
+    format!("{}@mailrs", mailrs_gmail::random_token(9))
+}
+
+/// The picture type the first bytes of a file say it has, for the formats
+/// a mail client shows. `None` for any other file.
+pub fn type_of_bytes(bytes: &[u8]) -> Option<&'static str> {
+    const SIGNATURES: [(&[u8], &str); 5] = [
+        (b"\x89PNG\r\n\x1a\n", "image/png"),
+        (b"\xff\xd8\xff", "image/jpeg"),
+        (b"GIF87a", "image/gif"),
+        (b"GIF89a", "image/gif"),
+        (b"II*\0", "image/tiff"),
+    ];
+    if let Some((_, kind)) = SIGNATURES.iter().find(|(start, _)| bytes.starts_with(start)) {
+        return Some(kind);
+    }
+    if bytes.starts_with(b"MM\0*") {
+        return Some("image/tiff");
+    }
+    // WebP is a RIFF container with its name at byte 8.
+    (bytes.len() > 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP").then_some("image/webp")
+}
+
 /// The alt text a picture inserted from `file_name` starts with: the name
 /// without its extension, and without square brackets, which would end a
 /// Markdown picture's alt text early.
@@ -157,6 +182,24 @@ mod tests {
         assert_eq!(spans[1], picture("a"));
         assert_eq!(spans[2].text, " words");
         assert!(spans[2].style.bold);
+    }
+
+    #[test]
+    fn a_picture_is_known_by_its_first_bytes() {
+        assert_eq!(type_of_bytes(b"\x89PNG\r\n\x1a\nrest"), Some("image/png"));
+        assert_eq!(type_of_bytes(b"\xff\xd8\xff\xe0rest"), Some("image/jpeg"));
+        assert_eq!(type_of_bytes(b"GIF89a.."), Some("image/gif"));
+        assert_eq!(type_of_bytes(b"RIFF\0\0\0\0WEBPVP8 "), Some("image/webp"));
+        assert_eq!(type_of_bytes(b"MM\0*\0\0"), Some("image/tiff"));
+        assert_eq!(type_of_bytes(b"%PDF-1.7"), None);
+        assert_eq!(type_of_bytes(b""), None);
+    }
+
+    #[test]
+    fn content_ids_differ_and_name_the_app() {
+        let (a, b) = (new_cid(), new_cid());
+        assert_ne!(a, b);
+        assert!(a.ends_with("@mailrs"), "{a}");
     }
 
     #[test]

@@ -19,6 +19,9 @@ struct WritingPane: View {
                 groups: model.writing,
                 setSwitch: { key, on in Task { await model.set(key, on: on, in: .writing) } },
                 choose: { key, index in Task { await model.choose(key, index, in: .writing) } })
+            if let spelling = model.spelling, !spelling.accounts.isEmpty {
+                SpellingGroup(model: model, spelling: spelling)
+            }
             if let words = model.templatesWords {
                 Section {
                     ForEach(model.templates, id: \.id) { template in

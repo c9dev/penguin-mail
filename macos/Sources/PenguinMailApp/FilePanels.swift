@@ -39,6 +39,17 @@ enum FilePanels {
         return answer == .OK ? panel.urls : []
     }
 
+    /// The pictures the person picks to put in a message.
+    static func pictures() async -> [URL] {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [.image]
+        panel.title = tr("Insert Image")
+        let answer = await run(panel)
+        return answer == .OK ? panel.urls : []
+    }
+
     /// The key file Google gave for the person's own project, from where
     /// downloads go. Nil when they cancel.
     static func keyFile() async -> URL? {

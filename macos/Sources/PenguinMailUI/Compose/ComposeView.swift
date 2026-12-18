@@ -86,7 +86,7 @@ public struct ComposeView: View {
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
             guard !files.isEmpty else { return false }
-            Task { await model.attach(files) }
+            Task { await model.attach(files, inline: true) }
             return true
         } isTargeted: {
             dropping = $0
@@ -128,6 +128,14 @@ public struct ComposeView: View {
             }
             .help(tr("Attach Files…"))
             .accessibilityLabel(tr("Attach Files…"))
+            Button {
+                Task { await model.insertPicturesFromPanel() }
+            } label: {
+                Label(tr("Insert Image"), systemImage: "photo")
+            }
+            .disabled(model.phase != .editing)
+            .help(tr("Insert Image"))
+            .accessibilityLabel(tr("Insert Image"))
             Menu {
                 Toggle(tr("Bcc Address Field"), isOn: $model.showsBcc)
                     .disabled(!model.bccCanHide && model.showsBcc)

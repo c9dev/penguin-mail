@@ -191,6 +191,31 @@ struct SettingsModelTests {
         #expect(model.deleting == nil)
     }
 
+    @Test func theSpellingGroupListsTheAccountsLanguages() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        await model.load(.writing)
+        let before = try #require(model.spelling)
+        #expect(before.accounts.count >= 2)
+        #expect(before.accounts.allSatisfy { $0.languages.isEmpty }, "the system's language is the start")
+        let first = before.accounts[0].id
+        await model.setSpellLanguages(account: first, ["pt_PT"])
+        #expect(model.spelling?.accounts.first { $0.id == first }?.languages == ["pt_PT"])
+        #expect(model.spelling?.accounts.filter { $0.id != first }.allSatisfy { $0.languages.isEmpty } == true)
+        await model.setSpellLanguages(account: first, [])
+        #expect(model.spelling?.accounts.first { $0.id == first }?.languages == [])
+    }
+
+    @Test func aWordTheComposerLearnedShowsInTheList() async throws {
+        let (model, mail) = try await opened()
+        defer { model.close(); mail.close() }
+        try await mail.keepWord(word: "Penguinmail")
+        await model.load(.writing)
+        #expect(model.spelling?.words == ["penguinmail"])
+        await model.forgetWord("Penguinmail")
+        #expect(model.spelling?.words == [])
+    }
+
     /// Review Focus 3: the window closes before the core answers.
     @Test func aClosedTemplateEditorDropsItsAnswer() async throws {
         let (model, mail) = try await opened()

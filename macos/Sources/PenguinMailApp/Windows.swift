@@ -144,6 +144,7 @@ struct ComposerWindow: View {
             let made = ComposeModel(mail: core.mail, draft: pending.draft, unsaved: pending.unsaved)
             made.closeWindow = { dismiss() }
             made.chooseFiles = { await FilePanels.attach() }
+            made.choosePictures = { await FilePanels.pictures() }
             core.composers.add(made, reveal: {
                 NSApp.activate()
                 window?.makeKeyAndOrderFront(nil)

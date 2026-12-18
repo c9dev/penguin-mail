@@ -12,6 +12,8 @@ enum BodyKey {
     static let marker = NSAttributedString.Key("penguinMail.marker")
     /// A picture's source, such as `cid:` and a name, on the run that shows it.
     static let picture = NSAttributedString.Key("penguinMail.picture")
+    /// The words a picture is called by, on the picture drawn as an image.
+    static let alt = NSAttributedString.Key("penguinMail.alt")
 }
 
 extension BodyKind {
@@ -109,7 +111,9 @@ enum BodyStyle {
         ]
     }
 
-    static func span(_ span: BodySpan, kind: BodyKind, quote: Int) -> NSAttributedString {
+    static func span(
+        _ span: BodySpan, kind: BodyKind, quote: Int, image: NSImage? = nil
+    ) -> NSAttributedString {
         var attributes = line(kind: kind, quote: quote)
         attributes[.font] = font(
             kind: kind, bold: span.bold, italic: span.italic, code: span.code)
@@ -117,6 +121,10 @@ enum BodyStyle {
         if let link = span.link, let url = URL(string: link) { attributes[.link] = url }
         if let source = span.image {
             attributes[BodyKey.picture] = source
+            if let image {
+                return PictureAttachment.drawn(image, source: source, alt: span.text, attributes: attributes)
+            }
+            // Until the picture is here, or when it never comes, its words.
             attributes[.foregroundColor] = NSColor.controlAccentColor
             return NSAttributedString(string: "[\(span.text)]", attributes: attributes)
         }

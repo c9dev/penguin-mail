@@ -137,4 +137,31 @@ struct ComposeRenderTests {
             size: CGSize(width: 640, height: 420))
         #expect(bar > 300 && source > 300)
     }
+
+    @Test func aBodyWithPicturesDraws() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 240, pixelsHigh: 90, bitsPerSample: 8,
+            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0)!
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        NSColor.systemTeal.setFill()
+        NSRect(x: 0, y: 0, width: 240, height: 90).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        var draft = try await mail.blank(account: nil)
+        draft.html = "<p>See you soon.</p><p><img src=\"cid:logo@mailrs\" alt=\"logo\"></p><p><img src=\"https://example.com/missing.png\" alt=\"missing picture\"></p>"
+        draft.attachments = [
+            AttachmentFile(
+                filename: "logo.png", mimeType: "image/png",
+                data: rep.representation(using: .png, properties: [:])!, contentId: "logo@mailrs")
+        ]
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        let drawn = try ThreadRowRenderTests().render(
+            ComposeView(model: model), named: "pictures", dark: false,
+            size: CGSize(width: 640, height: 420))
+        #expect(drawn > 800)
+    }
 }

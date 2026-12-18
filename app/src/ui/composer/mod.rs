@@ -3277,7 +3277,7 @@ impl Composer {
         mime_type: String,
         data: Vec<u8>,
     ) {
-        let cid = format!("{}@mailrs", mailrs_gmail::random_token(9));
+        let cid = mailrs_client::compose::pictures::new_cid();
         self.editor.insert_image(&cid, alt, &data);
         self.attachments.borrow_mut().push(OutgoingAttachment {
             filename,

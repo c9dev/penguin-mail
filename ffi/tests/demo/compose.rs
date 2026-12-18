@@ -273,7 +273,7 @@ fn reply_all_leaves_me_out() {
 
 /// Reads the draft `draft_id` back as the demo's Gmail holds it, as the
 /// GTK window opens one from Drafts.
-fn reopen(running: &mut Running, account: AccountId, draft_id: String) -> Draft {
+pub(crate) fn reopen(running: &mut Running, account: AccountId, draft_id: String) -> Draft {
     on_owner(running, move |core| {
         Box::pin(async move {
             let raw = core

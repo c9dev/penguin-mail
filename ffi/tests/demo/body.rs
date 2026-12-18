@@ -135,3 +135,117 @@ fn the_preview_matches_what_goes_out() {
         assert!(page.contains("<strong>Ann</strong>"), "{mode:?}: {page}");
     }
 }
+
+/// Serves `body` once on a port of this computer, with `content_type`, and
+/// says where.
+fn serve_once(content_type: &'static str, body: Vec<u8>, claimed: Option<usize>) -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a port");
+    let address = listener.local_addr().unwrap();
+    std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut request = [0u8; 2048];
+            let _ = stream.read(&mut request);
+            let head = format!(
+                "HTTP/1.1 200 OK\r\ncontent-type: {content_type}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                claimed.unwrap_or(body.len())
+            );
+            let _ = stream.write_all(head.as_bytes());
+            let _ = stream.write_all(&body);
+        }
+    });
+    format!("http://{address}/logo.png")
+}
+
+#[test]
+fn a_picture_from_a_file_is_described_by_its_name() {
+    let _demo = demo_lock();
+    let running = Running::open(BOTH[0]);
+    let png = b"\x89PNG\r\n\x1a\nrest".to_vec();
+    let made = running
+        .mail
+        .inline_picture("Beach at dusk.png".into(), png.clone())
+        .expect("a picture");
+    assert_eq!(made.alt, "Beach at dusk");
+    assert_eq!(made.mime_type, "image/png");
+    assert_eq!(made.filename, "Beach at dusk.png");
+    assert!(made.cid.ends_with("@mailrs"), "{}", made.cid);
+    // The bytes decide over the name.
+    let renamed = running.mail.inline_picture("scan.dat".into(), png).unwrap();
+    assert_eq!(renamed.mime_type, "image/png");
+    // A name with no picture bytes still counts by its extension, and a
+    // document is no picture.
+    assert!(running.mail.inline_picture("a.jpg".into(), vec![1, 2, 3]).is_some());
+    assert!(running.mail.inline_picture("plan.pdf".into(), b"%PDF-1.7".to_vec()).is_none());
+}
+
+#[test]
+fn a_quoted_picture_is_never_fetched() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    let url = serve_once("image/png", b"\x89PNG\r\n\x1a\nrest".to_vec(), None);
+    let mail = Arc::clone(&running.mail);
+    let asked = running.wait(30, mail.web_picture(url.clone(), true)).unwrap();
+    assert_eq!(asked, None, "a quote came in with someone else's mail");
+    // The writer's own line is asked, which shows the server was never touched.
+    let mail = Arc::clone(&running.mail);
+    let own = running.wait(30, mail.web_picture(url, false)).unwrap();
+    assert!(own.is_some_and(|bytes| bytes.starts_with(b"\x89PNG")));
+}
+
+#[test]
+fn only_http_addresses_are_asked_for() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    for src in ["cid:logo@mailrs", "file:///etc/hosts", "data:image/png;base64,AAAA", ""] {
+        let mail = Arc::clone(&running.mail);
+        let asked = running.wait(30, mail.web_picture(src.into(), false)).unwrap();
+        assert_eq!(asked, None, "{src}");
+    }
+}
+
+#[test]
+fn a_big_picture_is_left_out() {
+    let _demo = demo_lock();
+    let mut running = Running::open(BOTH[0]);
+    // The host says how big it is before it sends.
+    let url = serve_once("image/png", vec![0; 16], Some(9 << 20));
+    let mail = Arc::clone(&running.mail);
+    assert_eq!(running.wait(30, mail.web_picture(url, false)).unwrap(), None);
+    // And a host that is not a picture is never drawn.
+    let url = serve_once("text/html", b"<html></html>".to_vec(), None);
+    let mail = Arc::clone(&running.mail);
+    assert_eq!(running.wait(30, mail.web_picture(url, false)).unwrap(), None);
+}
+
+#[test]
+fn a_cid_with_no_part_goes_out_as_nothing() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (id, _) = account(&mut running);
+        let mut draft = blank(&mut running, id);
+        draft.html = "<p>Look <img src=\"cid:kept@mailrs\" alt=\"kept\"> and \
+                      <img src=\"cid:gone@mailrs\" alt=\"gone\"> and \
+                      <img src=\"https://example.com/logo.png\" alt=\"web\"></p>"
+            .into();
+        draft.attachments = vec![mailrs_ffi::AttachmentFile {
+            filename: "kept.png".into(),
+            mime_type: "image/png".into(),
+            data: b"\x89PNG\r\n\x1a\nrest".to_vec(),
+            content_id: Some("kept@mailrs".into()),
+        }];
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Pictures".into();
+        let mail = Arc::clone(&running.mail);
+        // The saved copy is what goes out: read it back from the draft.
+        let saved = running.wait(30, mail.save(draft)).expect("the draft saves");
+        let html = crate::compose::reopen(&mut running, id, saved)
+            .rich
+            .map(|rich| rich.to_html())
+            .unwrap_or_default();
+        assert!(html.contains("kept@mailrs"), "{mode:?}: {html}");
+        assert!(!html.contains("gone@mailrs"), "{mode:?}: {html}");
+        assert!(html.contains("example.com/logo.png"), "{mode:?}: {html}");
+    }
+}

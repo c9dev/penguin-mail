@@ -719,7 +719,22 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
     draft.subject = data.subject.trim().to_string();
     match data.format {
         WritingFormat::Rich => {
-            let rich = RichBody::from_html(&data.html);
+            let mut rich = RichBody::from_html(&data.html);
+            // A picture named by a `cid:` that no part of the message
+            // carries goes out as nothing, not as a broken picture.
+            let carried: Vec<&str> = data
+                .attachments
+                .iter()
+                .filter_map(|file| file.content_id.as_deref())
+                .collect();
+            for block in &mut rich.blocks {
+                block.spans.retain(|span| {
+                    span.image.as_deref().is_none_or(|src| {
+                        src.strip_prefix("cid:")
+                            .is_none_or(|cid| carried.contains(&cid))
+                    })
+                });
+            }
             draft.markdown = rich.to_markdown();
             draft.rich = (!rich.is_empty()).then_some(rich);
         }
@@ -752,7 +767,7 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
 /// The media type a file name's extension names, for a file Swift sent
 /// without one. The GTK composer asks GIO; this has no GIO, so it knows
 /// the common types and falls back to the same `application/octet-stream`.
-fn guessed_mime(filename: &str) -> &'static str {
+pub(crate) fn guessed_mime(filename: &str) -> &'static str {
     let extension = filename
         .rsplit_once('.')
         .map(|(_, extension)| extension.to_ascii_lowercase())

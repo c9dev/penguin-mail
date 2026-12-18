@@ -2,7 +2,7 @@
 //! Markdown pasted from another app, and the page the preview shows. The
 //! windows keep the words; these say what they become.
 
-use mailrs_client::compose::{self, pictures};
+use mailrs_client::compose::{self, pictures, web_picture};
 use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
 use mailrs_client::stray_markdown;
 use mailrs_domain::translate::gettext;
@@ -69,6 +69,17 @@ impl From<BodyKind> for BlockKind {
             BodyKind::Code => BlockKind::Code,
         }
     }
+}
+
+/// A picture the writer put into the body, as it goes out: under its own
+/// content id, with its words and its type.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct InlinePictureData {
+    pub cid: String,
+    /// What the picture is called to anyone who cannot see it.
+    pub alt: String,
+    pub filename: String,
+    pub mime_type: String,
 }
 
 /// The body's HTML as the lines the editor holds.
@@ -187,6 +198,47 @@ impl PenguinMail {
         let types: Vec<&str> = mime_types.iter().map(String::as_str).collect();
         (stray_markdown::plain_text_only(&types) && stray_markdown::reads_as_markdown(&text))
             .then(|| stray_markdown::styled(&text).to_html())
+    }
+
+    /// The picture a file the writer chose is, or None when it is another
+    /// kind of file, which attaches instead. The type comes from the file's
+    /// first bytes, then from its name.
+    pub fn inline_picture(&self, filename: String, data: Vec<u8>) -> Option<InlinePictureData> {
+        let mime_type = pictures::type_of_bytes(&data)
+            .or_else(|| {
+                let guess = crate::compose::guessed_mime(&filename);
+                guess.starts_with("image/").then_some(guess)
+            })?
+            .to_string();
+        Some(InlinePictureData {
+            cid: pictures::new_cid(),
+            alt: pictures::alt_from_file_name(&filename),
+            filename,
+            mime_type,
+        })
+    }
+
+    /// A copy of the picture a signature or a paste names by an address,
+    /// for the writer to see. None when it is not an address to ask, when
+    /// the picture sits in a quote, which came in with someone else's mail
+    /// and would tell its host that this message was read, or when what
+    /// comes back is not a picture or is too big.
+    pub async fn web_picture(&self, src: String, in_quote: bool) -> Result<Option<Vec<u8>>, FfiError> {
+        if in_quote || !web_picture::drawable(&src) {
+            return Ok(None);
+        }
+        self.run(move |owned| -> Answer<Option<Vec<u8>>> {
+            Box::pin(async move {
+                let ask = src.clone();
+                Ok(owned
+                    .core
+                    .call(async move { Ok::<_, std::convert::Infallible>(web_picture::fetch(&ask).await) })
+                    .await
+                    .ok()
+                    .flatten())
+            })
+        })
+        .await?
     }
 
     /// The page the preview shows: the message as it goes out, drawn dark

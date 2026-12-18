@@ -26,10 +26,22 @@ final class BodyTextView: NSTextView {
         return types
     }
 
+    override func becomeFirstResponder() -> Bool {
+        let taken = super.becomeFirstResponder()
+        if taken { body?.applySpelling() }
+        return taken
+    }
+
     override func paste(_ sender: Any?) {
         // Source is plain words, whatever the other app copied.
         if body?.isMarkdown == true { return pasteAsPlainText(sender) }
         let board = NSPasteboard.general
+        // A picture and no words is a picture for the body.
+        if let body, board.string(forType: .string) == nil, let image = NSImage(pasteboard: board),
+            let png = image.pngData, body.onPasteImage(png)
+        {
+            return
+        }
         if let body, let text = board.string(forType: .string),
             body.onPaste(text, Self.mimeTypes(of: board))
         {
@@ -134,6 +146,24 @@ struct BodyEditor: NSViewRepresentable {
             kept[BodyKey.marker] = nil
             kept[BodyKey.picture] = nil
             return kept
+        }
+
+        /// Learn Spelling in the context menu also tells Rust, so the word
+        /// is kept for every message and listed in Settings.
+        func textView(
+            _ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int
+        ) -> NSMenu? {
+            for item in menu.items where item.action == Selector(("learnSpelling:")) {
+                item.representedObject = body.word(at: charIndex)
+                item.target = self
+                item.action = #selector(learn(_:))
+            }
+            return menu
+        }
+
+        @objc func learn(_ item: NSMenuItem) {
+            guard let word = item.representedObject as? String, !word.isEmpty else { return }
+            body.learn(word)
         }
 
         /// A link in the body is the writer's or a quoted message's, and may

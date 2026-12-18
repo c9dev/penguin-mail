@@ -89,6 +89,11 @@ public final class ComposeModel {
     public var closeWindow: () -> Void = {}
     /// Asks the host's file panel for files to attach.
     public var chooseFiles: () async -> [URL] = { [] }
+    /// Asks the host's file panel for pictures to put in the body.
+    public var choosePictures: () async -> [URL] = { [] }
+    /// How a picture a signature names by address reaches Rust. A test holds
+    /// an answer here.
+    @ObservationIgnored var webFetcher: (@MainActor (String) async -> Data?)?
     /// How long after the last edit the draft saves.
     var autosaveDelay = Duration.seconds(2)
 
@@ -161,7 +166,14 @@ public final class ComposeModel {
             fields.changed = { [weak self] in self?.edited() }
             fields.sending = { [weak self] in self?.account }
         }
+        for file in draft.attachments {
+            if let id = file.contentId, let image = NSImage(data: file.data) {
+                body.images["cid:\(id)"] = image
+            }
+        }
+        body.showPictures()
         body.onPaste = { [weak self] text, types in self?.pasted(text: text, types: types) ?? false }
+        body.onPasteImage = { [weak self] data in self?.pasted(image: data) ?? false }
         body.onChange = { [weak self] in self?.bodyChanged() }
         body.onSelection = { [weak self] in self?.bodyState += 1 }
     }
@@ -190,6 +202,20 @@ public final class ComposeModel {
         recipients(target).add([chip])
     }
 
+    /// Reads the spelling settings of the account the message goes from, and
+    /// hands them to the body's checker.
+    private func readSpelling() async {
+        let found = try? await mail.spellingFor(account: account)
+        guard !stopped, let found else { return }
+        body.spelling = found
+    }
+
+    /// The writer taught the spell checker a word: Rust keeps it. This is the
+    /// writer's own act, so it counts even when the window has closed.
+    public func learned(_ word: String) async {
+        try? await mail.keepWord(word: word)
+    }
+
     /// Reads the addresses the message may go out from.
     public func start() async {
         laterChoices = mail.sendLaterChoices()
@@ -197,6 +223,12 @@ public final class ComposeModel {
         guard !stopped else { return }
         identities = found
         await readFromRow()
+        body.onLearn = { [weak self] word in
+            guard let self else { return }
+            Task { await self.learned(word) }
+        }
+        await readSpelling()
+        fetchWebPictures()
     }
 
     /// Asks Rust what the From row shows of the address the message is on.
@@ -355,6 +387,7 @@ public final class ComposeModel {
             show(changed)
             edited()
             await readFromRow()
+            await readSpelling()
         } catch {
             notice = Self.words(error)
         }
@@ -370,6 +403,7 @@ public final class ComposeModel {
         }
         format = draft.format
         lastBodyHTML = body.snapshot()
+        fetchWebPictures()
     }
 
     // MARK: Markdown
@@ -542,11 +576,20 @@ public final class ComposeModel {
         await attach(chooseFiles())
     }
 
-    /// Reads the files and adds them to the message.
-    public func attach(_ urls: [URL]) async {
+    /// Asks the host for pictures and puts them in the body.
+    public func insertPicturesFromPanel() async {
+        await attach(choosePictures(), inline: true)
+    }
+
+    /// Reads the files and adds them to the message. With `inline`, a
+    /// picture goes into the body where the cursor is and any other file
+    /// attaches.
+    public func attach(_ urls: [URL], inline: Bool = false) async {
         for url in urls where url.isFileURL {
             do {
                 let data = try await Task.detached { try Data(contentsOf: url) }.value
+                guard !stopped else { return }
+                if inline, put(picture: data, named: url.lastPathComponent) { continue }
                 attachments.append(
                     // No type: the core guesses it from the name.
                     AttachmentFile(
@@ -554,14 +597,69 @@ public final class ComposeModel {
                         data: data, contentId: nil))
                 edited()
             } catch {
+                guard !stopped else { return }
                 notice = fill(tr("Could not open {file}"), ["file": url.lastPathComponent])
+            }
+        }
+    }
+
+    /// A picture on the pasteboard goes into the body as a picture of its
+    /// own, called "Pasted image".
+    public func pasted(image data: Data) -> Bool {
+        guard phase == .editing else { return false }
+        return put(picture: data, named: "Pasted image.png")
+    }
+
+    /// Puts a picture in the body and in the files the message carries,
+    /// under a content id Rust makes. False when the file is no picture.
+    @discardableResult
+    private func put(picture data: Data, named name: String) -> Bool {
+        guard phase == .editing, let made = mail.inlinePicture(filename: name, data: data),
+            let image = NSImage(data: data)
+        else { return false }
+        let source = "cid:\(made.cid)"
+        attachments.append(
+            AttachmentFile(
+                filename: made.filename, mimeType: made.mimeType, data: data, contentId: made.cid))
+        if format == .markdown {
+            body.insertText("![\(made.alt)](\(source))")
+        } else {
+            body.insert(picture: source, alt: made.alt, image: image)
+        }
+        edited()
+        return true
+    }
+
+    /// Asks for the pictures the body names by an address, which are the
+    /// writer's own lines' and a signature's, and draws each when it comes.
+    /// One that does not come stays as its alt text.
+    func fetchWebPictures() {
+        guard format == .rich else { return }
+        let wanted = Set(
+            body.lines().filter { $0.quote == 0 }.flatMap(\.spans).compactMap(\.image)
+                .filter { $0.hasPrefix("http") && body.images[$0] == nil })
+        for source in wanted {
+            Task { [weak self] in
+                guard let self else { return }
+                let data: Data?
+                if let fetch = self.webFetcher {
+                    data = await fetch(source)
+                } else {
+                    data = try? await self.mail.webPicture(src: source, inQuote: false)
+                }
+                guard !self.stopped, self.format == .rich, let data, let image = NSImage(data: data)
+                else { return }
+                self.body.images[source] = image
+                self.body.showPictures()
             }
         }
     }
 
     public func removeAttachment(at index: Int) {
         guard attachments.indices.contains(index) else { return }
-        attachments.remove(at: index)
+        let removed = attachments.remove(at: index)
+        // A picture whose file is gone has nothing to show.
+        if let id = removed.contentId { body.remove(picture: "cid:\(id)") }
         edited()
     }
 

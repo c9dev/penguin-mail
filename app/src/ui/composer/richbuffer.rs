@@ -900,7 +900,7 @@ pub fn write(
                 // for a copy would tell that host this person has read the
                 // message it arrived in, so only the writer's own lines
                 // are asked.
-                } else if !block.is_quote() && web_picture::drawable(src) {
+                } else if !block.is_quote() && web_picture::is_drawable(src) {
                     insert_web_picture(view, &mut at, src, &span.text, anchors);
                 } else {
                     // With no bytes to draw and no address to ask, the words

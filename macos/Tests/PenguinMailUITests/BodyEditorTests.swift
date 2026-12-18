@@ -1,4 +1,5 @@
 import AppKit
+import PenguinMailTestSupport
 import PenguinMailFFI
 import Testing
 
@@ -280,5 +281,99 @@ struct BodyEditorTests {
         #expect(spans.filter(\.code).map(\.text) == ["code"])
         #expect(body.html().contains("<del"))
         #expect(body.html().contains("<code"))
+    }
+}
+
+/// The system's spell checker is shared by every test, so these take turns.
+@Suite(.serialized, .takesTurns) @MainActor
+struct SpellingTests {
+    func opened() async throws -> (PenguinMail, ComposeModel) {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
+        return (mail, model)
+    }
+
+    @Test func theDocumentTakesTheAccountsLanguage() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        let view = BodyEditor.makeTextView(body: model.body)
+        let before = NSSpellChecker.shared.language()
+        let other = try #require(
+            SpellingLanguages.installed.first { $0 != before && $0.hasPrefix("en") }
+                ?? SpellingLanguages.installed.first { $0 != before })
+        defer { NSSpellChecker.shared.setLanguage(before) }
+        model.body.spelling = SpellingForData(languages: [other], words: [])
+        #expect(NSSpellChecker.shared.language() == other)
+        _ = view
+    }
+
+    @Test func aKeptWordIsIgnoredInThisDocument() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        let view = BodyEditor.makeTextView(body: model.body)
+        let tag = view.spellCheckerDocumentTag
+        let word = "qzxvwpl"
+        let checker = NSSpellChecker.shared
+        func misspelled() -> Bool {
+            checker.checkSpelling(
+                of: word, startingAt: 0, language: nil, wrap: false,
+                inSpellDocumentWithTag: tag, wordCount: nil
+            ).location != NSNotFound
+        }
+        #expect(misspelled())
+        model.body.spelling = SpellingForData(languages: [], words: [word])
+        #expect(!misspelled(), "the kept word is not marked")
+        checker.setIgnoredWords([], inSpellDocumentWithTag: tag)
+    }
+
+    @Test func learningAWordTellsRust() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        await model.start()
+        var taught: [String] = []
+        model.body.learnInSystem = { taught.append($0) }
+        _ = BodyEditor.makeTextView(body: model.body)
+        model.body.insertText("a Penguinmail word")
+        // The context menu's own Learn Spelling is made to say so.
+        let menu = NSMenu()
+        let learn = NSMenuItem(title: "Learn Spelling", action: Selector(("learnSpelling:")), keyEquivalent: "")
+        menu.addItem(learn)
+        let coordinator = BodyEditor.Coordinator(body: model.body)
+        _ = coordinator.textView(try #require(model.body.view), menu: menu, for: NSEvent(), at: 4)
+        #expect(learn.action == #selector(BodyEditor.Coordinator.learn(_:)))
+        #expect(learn.representedObject as? String == "Penguinmail")
+        coordinator.learn(learn)
+        #expect(taught == ["Penguinmail"])
+        let limit = ContinuousClock.now + .seconds(30)
+        var kept: [String] = []
+        while !kept.contains("penguinmail"), ContinuousClock.now < limit {
+            try await Task.sleep(for: .milliseconds(10))
+            kept = try await mail.spelling().words
+        }
+        #expect(kept == ["penguinmail"])
+    }
+
+    @Test func theFromRowMovesTheLanguage() async throws {
+        let (mail, model) = try await opened()
+        defer { model.stop(); mail.close() }
+        let people = try await mail.spelling().accounts
+        let (first, second) = (people[0], people[1])
+        try await mail.setSpellLanguages(account: first.id, languages: ["en_GB"])
+        try await mail.setSpellLanguages(account: second.id, languages: ["cs"])
+        await model.start()
+        let mine = model.identities
+        let start = try #require(mine.first { $0.account == model.account })
+        #expect(model.body.spelling?.languages == (start.account == first.id ? ["en_GB"] : start.account == second.id ? ["cs"] : []))
+        let other = try #require(mine.first { $0.account == (start.account == first.id ? second.id : first.id) })
+        await model.changeFrom(other)
+        #expect(model.body.spelling?.languages == (other.account == first.id ? ["en_GB"] : ["cs"]))
+    }
+
+    @Test func aWordLearnedAfterTheComposerClosedIsStillKept() async throws {
+        let (mail, model) = try await opened()
+        defer { mail.close() }
+        model.stop()
+        await model.learned("Lateword")
+        #expect(try await mail.spelling().words == ["lateword"])
     }
 }

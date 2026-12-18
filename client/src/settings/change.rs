@@ -266,6 +266,8 @@ pub enum Change {
     },
     /// Keeps a word Add to Dictionary accepted.
     KeepWord(String),
+    /// Takes a kept word back out.
+    ForgetWord(String),
     Ai(AiChange),
     /// Open the assistant's thinking and tool rows as they appear.
     AssistantDetailsExpanded(bool),
@@ -613,6 +615,10 @@ impl Change {
                     settings.spell_words.push(word);
                     settings.spell_words.sort();
                 }
+            }
+            Change::ForgetWord(word) => {
+                let word = word.trim().to_lowercase();
+                settings.spell_words.retain(|kept| *kept != word);
             }
             Change::Ai(change) => change.apply_to(&mut settings.ai),
             Change::AssistantDetailsExpanded(on) => settings.assistant_details_expanded = on,
@@ -1563,6 +1569,19 @@ mod tests {
 
     fn effects(change: Change) -> Effects {
         change.apply(&mut Settings::default())
+    }
+
+    #[test]
+    fn a_kept_word_is_sorted_and_kept_once_and_can_be_forgotten() {
+        let mut settings = Settings::default();
+        for word in ["Zebra", "apple", " APPLE ", ""] {
+            Change::KeepWord(word.into()).apply(&mut settings);
+        }
+        assert_eq!(settings.spell_words, ["apple", "zebra"]);
+        Change::ForgetWord(" Apple".into()).apply(&mut settings);
+        assert_eq!(settings.spell_words, ["zebra"]);
+        Change::ForgetWord("nothing".into()).apply(&mut settings);
+        assert_eq!(settings.spell_words, ["zebra"]);
     }
 
     #[test]

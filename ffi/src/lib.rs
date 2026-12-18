@@ -38,6 +38,7 @@ mod settings;
 mod setup;
 mod shared;
 mod smart;
+mod spelling;
 mod switch;
 mod notify;
 mod thread;
@@ -66,7 +67,8 @@ pub use commands::{
 pub use notify::{
     NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
-pub use body::{BodyKind, BodyLine, BodySpan, body_html, body_lines};
+pub use body::{BodyKind, BodyLine, BodySpan, InlinePictureData, body_html, body_lines};
+pub use spelling::{SpellingAccountData, SpellingData, SpellingForData};
 pub use recipients::{
     ChipData, MoveData, OfferEndData, OfferTimes, RecipientField, RecipientSuggestion, SaveOfferData,
     SavedData,

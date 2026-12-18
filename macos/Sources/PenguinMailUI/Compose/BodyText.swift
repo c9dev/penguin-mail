@@ -16,14 +16,30 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     public internal(set) var selection = NSRange(location: 0, length: 0)
     /// The text view showing the storage, if one does. Changes go through
     /// it so that Undo takes them back.
-    weak var view: NSTextView?
+    weak var view: NSTextView? {
+        didSet { applySpelling() }
+    }
+    /// The languages and the kept words this message is checked with.
+    var spelling: SpellingForData? {
+        didSet { applySpelling() }
+    }
+    /// Teaches the system's spell checker a word, as Learn Spelling does. A
+    /// test leaves the person's own dictionary alone.
+    var learnInSystem: (String) -> Void = { NSSpellChecker.shared.learnWord($0) }
+    /// Called with a word the writer chose to learn.
+    var onLearn: (String) -> Void = { _ in }
     /// Called after a change to the words or their styles.
     var onChange: () -> Void = {}
     /// Called after the selection moved.
     var onSelection: () -> Void = {}
+    /// The pictures the body can draw, by the source a line names them by.
+    var images: [String: NSImage] = [:]
     /// Called with pasted text and what the pasteboard offers, before the
     /// text view pastes it. True when the paste was handled.
     var onPaste: (String, [String]) -> Bool = { _, _ in false }
+    /// Called with a picture pasted without words, as PNG data. True when
+    /// the picture was put in.
+    var onPasteImage: (Data) -> Bool = { _ in false }
     private var loading = 0
     private var fixing = false
     /// Whether the body is Markdown source, one monospaced run of text.
@@ -65,9 +81,18 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         defer { loading -= 1 }
         isMarkdown = false
         view?.typingAttributes = BodyStyle.typing
-        storage.setAttributedString(Self.attributed(lines))
+        storage.setAttributedString(Self.attributed(lines, images: images))
         selection = NSRange(location: 0, length: 0)
         view?.undoManager?.removeAllActions()
+    }
+
+    /// Points the system's spell checker at this message's languages and
+    /// kept words. The checker is shared by the windows, so the language
+    /// follows the composer in front: this runs again when the body takes
+    /// the focus.
+    func applySpelling() {
+        guard let view, let spelling else { return }
+        SpellSettings.apply(spelling, tag: view.spellCheckerDocumentTag)
     }
 
     /// The body as the HTML Rust reads.
@@ -100,7 +125,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     // MARK: Lines
 
     /// The lines as storage text, with each item's marker numbered.
-    static func attributed(_ lines: [BodyLine]) -> NSAttributedString {
+    static func attributed(_ lines: [BodyLine], images: [String: NSImage] = [:]) -> NSAttributedString {
         let out = NSMutableAttributedString()
         var number = 0
         var before: (kind: BodyKind, quote: UInt8)?
@@ -116,7 +141,10 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                 out.append(BodyStyle.marker(for: line.kind, number: number, quote: quote))
             }
             for span in line.spans {
-                out.append(BodyStyle.span(span, kind: line.kind, quote: quote))
+                out.append(
+                    BodyStyle.span(
+                        span, kind: line.kind, quote: quote,
+                        image: span.image.flatMap { images[$0] }))
             }
             if index < lines.count - 1 {
                 out.append(NSAttributedString(string: "\n", attributes: BodyStyle.line(kind: line.kind, quote: quote)))
@@ -179,8 +207,12 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
                             ?? (attributes[.link] as? String),
                         image: attributes[BodyKey.picture] as? String)
                     if span.image != nil {
-                        if text.hasPrefix("[") { text.removeFirst() }
-                        if text.hasSuffix("]") { text.removeLast() }
+                        if let alt = attributes[BodyKey.alt] as? String, PictureAttachment.isDrawn(attributes) {
+                            text = alt
+                        } else {
+                            if text.hasPrefix("[") { text.removeFirst() }
+                            if text.hasSuffix("]") { text.removeLast() }
+                        }
                         span.text = text
                         span.bold = false
                         span.italic = false
@@ -228,12 +260,79 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     /// text would. Gives the range they fill.
     @discardableResult
     func insert(lines: [BodyLine]) -> NSRange {
-        let drawn = Self.attributed(lines)
+        let drawn = Self.attributed(lines, images: images)
         let at = selection.location
         replace(selection, with: drawn)
         let range = NSRange(location: at, length: drawn.length)
         select(NSRange(location: NSMaxRange(range), length: 0))
         return range
+    }
+
+    /// Draws the pictures that are here in place of their words. A picture
+    /// arrives after the body does, and takes the place of its alt text
+    /// without being an edit the writer made.
+    func showPictures() {
+        var found: [(NSRange, BodySpan)] = []
+        storage.enumerateAttribute(BodyKey.picture, in: NSRange(location: 0, length: storage.length)) {
+            value, range, _ in
+            guard let source = value as? String, images[source] != nil,
+                storage.attribute(.attachment, at: range.location, effectiveRange: nil) == nil
+            else { return }
+            let words = (storage.string as NSString).substring(with: range)
+            var alt = words
+            if alt.hasPrefix("[") { alt.removeFirst() }
+            if alt.hasSuffix("]") { alt.removeLast() }
+            found.append(
+                (
+                    range,
+                    BodySpan(
+                        text: alt, bold: false, italic: false, strike: false, code: false,
+                        link: nil, image: source)
+                ))
+        }
+        guard !found.isEmpty else { return }
+        loading += 1
+        defer { loading -= 1 }
+        storage.beginEditing()
+        for (range, span) in found.reversed() {
+            let (kind, quote) = kind(at: range.location)
+            storage.replaceCharacters(
+                in: range,
+                with: BodyStyle.span(span, kind: kind, quote: quote, image: images[span.image ?? ""]))
+        }
+        storage.endEditing()
+        // The characters moved under any earlier step of Undo.
+        view?.undoManager?.removeAllActions()
+    }
+
+    /// Puts a picture in at the cursor, or over the selection.
+    func insert(picture source: String, alt: String, image: NSImage) {
+        images[source] = image
+        let span = BodySpan(
+            text: alt, bold: false, italic: false, strike: false, code: false, link: nil,
+            image: source)
+        let starts = lineStarts()
+        let line = starts.lastIndex { $0 <= selection.location } ?? 0
+        let (kind, quote) = kind(at: starts[line])
+        let drawn = BodyStyle.span(span, kind: kind.isItem ? .paragraph : kind, quote: quote, image: image)
+        let at = selection.location
+        replace(selection, with: drawn)
+        select(NSRange(location: at + drawn.length, length: 0))
+    }
+
+    /// Takes the pictures named `source` out of the lines.
+    func remove(picture source: String) {
+        var lines = lines()
+        var found = false
+        for index in lines.indices {
+            let before = lines[index].spans.count
+            lines[index].spans.removeAll { $0.image == source }
+            found = found || lines[index].spans.count != before
+        }
+        guard found else { return }
+        images[source] = nil
+        let here = place(of: selection.location)
+        redraw(lines, keeping: (here, here))
     }
 
     /// Moves the selection, in the view when there is one.
@@ -271,7 +370,7 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
     /// Draws `lines` in place of everything, with the selection kept on the
     /// same words, or at `caret`.
     func redraw(_ lines: [BodyLine], keeping selection: (Place, Place), caret: Place? = nil) {
-        let drawn = Self.attributed(lines)
+        let drawn = Self.attributed(lines, images: images)
         replace(NSRange(location: 0, length: storage.length), with: drawn)
         if let caret {
             let at = location(of: caret)
@@ -414,6 +513,27 @@ public final class BodyText: NSObject, NSTextStorageDelegate {
         let lines = lines()
         let all = touchedLines().allSatisfy { lines.indices.contains($0) && lines[$0].kind == wanted }
         change { $0.kind = all ? .paragraph : wanted }
+    }
+
+    /// The word that contains `index`.
+    func word(at index: Int) -> String {
+        guard storage.length > 0 else { return "" }
+        let at = min(max(0, index), storage.length - 1)
+        let range = (storage.string as NSString).rangeOfWord(at: at)
+        return (storage.string as NSString).substring(with: range)
+    }
+
+    /// The writer taught the checker a word: the system learns it, Rust
+    /// keeps it, and this message's checker ignores it from now on.
+    func learn(_ word: String) {
+        learnInSystem(word)
+        onLearn(word)
+        if let view, let spelling {
+            var words = spelling.words
+            if !words.contains(word.lowercased()) { words.append(word.lowercased()) }
+            self.spelling = SpellingForData(languages: spelling.languages, words: words)
+            _ = view
+        }
     }
 
     /// Whether the cursor is at the start of a line's words.

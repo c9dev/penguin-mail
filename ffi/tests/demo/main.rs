@@ -36,6 +36,7 @@ mod shared;
 mod sidebar;
 mod smart;
 mod space;
+mod spelling;
 mod switch;
 mod thread;
 mod welcome;

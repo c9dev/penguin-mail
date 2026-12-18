@@ -63,6 +63,8 @@ public final class SettingsModel {
     public private(set) var writing: [PaneGroup] = []
     public private(set) var templates: [TemplateRow] = []
     public private(set) var templatesWords: TemplatesWords?
+    /// The languages each account checks spelling in, and the words kept.
+    public private(set) var spelling: SpellingData?
     /// Whether any account exists: the Writing pane says so when none does.
     public private(set) var hasAccounts = true
     /// The template editor's sheet, while one is open.
@@ -86,6 +88,23 @@ public final class SettingsModel {
     public static func open(mail: PenguinMail) async -> SettingsModel? {
         guard let handle = try? await mail.openSettings() else { return nil }
         return SettingsModel(handle: handle, mail: mail)
+    }
+
+    /// Sets the languages `account` checks spelling in; none follows the
+    /// system.
+    public func setSpellLanguages(account: Int64, _ languages: [String]) async {
+        try? await mail.setSpellLanguages(account: account, languages: languages)
+        let spoken = try? await mail.spelling()
+        guard !closed, let spoken else { return }
+        spelling = spoken
+    }
+
+    /// Takes a word the writer taught the spell checker back out.
+    public func forgetWord(_ word: String) async {
+        try? await mail.forgetWord(word: word)
+        let spoken = try? await mail.spelling()
+        guard !closed, let spoken else { return }
+        spelling = spoken
     }
 
     /// Reads `pane` again from the core.
@@ -118,7 +137,9 @@ public final class SettingsModel {
             let rows = try? await handle.writing()
             let list = try? await handle.templates()
             let accounts = try? await mail.accounts()
+            let spoken = try? await mail.spelling()
             guard !closed else { return }
+            if let spoken { spelling = spoken }
             if let rows { writing = rows }
             if let list { templates = list }
             templatesWords = handle.templatesWords()

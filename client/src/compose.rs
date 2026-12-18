@@ -11,6 +11,7 @@
 mod html_signature;
 pub mod outgoing;
 pub mod pictures;
+pub mod web_picture;
 pub mod saving;
 mod senders;
 
