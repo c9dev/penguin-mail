@@ -16,6 +16,7 @@ mod accounts;
 mod actions;
 mod auto_reply;
 mod categories;
+mod commands;
 mod compose;
 mod customize;
 mod error;
@@ -37,6 +38,7 @@ mod shared;
 mod smart;
 mod switch;
 mod thread;
+mod unread;
 mod words;
 
 pub use account_menu::{AccountLook, ColorChoice, RemoveAnswer, RemoveQuestion};
@@ -55,6 +57,9 @@ pub use auto_reply::{
     AutoReplyFields, AutoReplyHandle, AutoReplyInput, AutoReplyLoad, AutoReplySaved,
 };
 pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
+pub use commands::{
+    DockRowData, DockRowKind, KeyEquivalentData, LetterAction, MenuCommandData, MenuKind,
+};
 pub use compose::{
     AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,
     quit_patience_seconds,

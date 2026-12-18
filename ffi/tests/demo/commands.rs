@@ -1,0 +1,208 @@
+//! The menu bar's commands, the letter keys and the Dock, through
+//! `PenguinMail`, against the demo core.
+
+use std::sync::Arc;
+
+use crate::common::{BOTH, Running, demo_lock};
+use mailrs_ffi::{
+    CommandId, DockRowKind, KeyPlanData, KeyPressData, LetterAction, MenuCommandData, MenuKind,
+};
+
+fn press(key_code: u16, characters: &str, command: bool, shift: bool) -> KeyPressData {
+    KeyPressData {
+        key_code,
+        characters: characters.into(),
+        command,
+        shift,
+        option: false,
+        control: false,
+    }
+}
+
+fn of(commands: &[MenuCommandData], id: CommandId) -> &MenuCommandData {
+    commands.iter().find(|c| c.id == id).expect("the command")
+}
+
+fn letter(running: &mut Running, press: KeyPressData, typing: bool) -> Option<LetterAction> {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, async move { mail.letter(press, typing, false).await })
+        .unwrap()
+}
+
+#[test]
+fn a_recorded_key_reaches_the_menu_commands() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let before = running.mail.menu_commands();
+        let archive = of(&before, CommandId::Archive);
+        assert_eq!(archive.menu, MenuKind::Message, "{mode:?}");
+        let key = archive.key.clone().expect("Archive has a chord");
+        assert_eq!(
+            (key.key.as_str(), key.command, key.option),
+            ("a", true, true),
+            "{mode:?}"
+        );
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let s = Arc::clone(&settings);
+        let pane = running.wait(30, async move { s.keyboard().await }).unwrap();
+        let row = pane
+            .sections
+            .iter()
+            .flat_map(|s| &s.rows)
+            .position(|r| r.title.to_lowercase().contains("archive"))
+            .expect("an Archive row") as u32;
+        let s = Arc::clone(&settings);
+        let plan = running
+            .wait(30, async move {
+                s.record_key(row, press(16, "y", true, false)).await
+            })
+            .unwrap();
+        assert!(matches!(plan, KeyPlanData::Set), "{mode:?}: {plan:?}");
+        let after = running.mail.menu_commands();
+        let key = of(&after, CommandId::Archive).key.clone().expect("a chord");
+        assert_eq!(
+            (key.key.as_str(), key.command, key.shift, key.option),
+            ("y", true, false, false),
+            "{mode:?}"
+        );
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move { s.reset_keys().await })
+            .unwrap();
+        let reset = running.mail.menu_commands();
+        assert_eq!(
+            of(&reset, CommandId::Archive).key,
+            of(&before, CommandId::Archive).key
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_gmail_preset_gives_the_letters_and_typing_keeps_them() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        // Gmail's `e` archives, and `u` goes back to the list.
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                s.set_choice("shortcut-preset".into(), 1).await
+            })
+            .unwrap();
+        assert_eq!(
+            letter(&mut running, press(14, "e", false, false), false),
+            Some(LetterAction::Command {
+                id: CommandId::Archive
+            }),
+            "{mode:?}"
+        );
+        // While typing, the letter is the text's.
+        assert_eq!(
+            letter(&mut running, press(14, "e", false, false), true),
+            None,
+            "{mode:?}"
+        );
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                s.set_choice("shortcut-preset".into(), 0).await
+            })
+            .unwrap();
+        running.mail.close();
+    }
+}
+
+#[test]
+fn g_then_i_goes_to_the_inbox() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let mail = Arc::clone(&running.mail);
+        let settings = running.wait(30, mail.open_settings()).unwrap();
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                s.set_choice("shortcut-preset".into(), 1).await
+            })
+            .unwrap();
+        assert_eq!(
+            letter(&mut running, press(5, "g", false, false), false),
+            Some(LetterAction::Wait),
+            "{mode:?}"
+        );
+        assert_eq!(
+            letter(&mut running, press(34, "i", false, false), false),
+            Some(LetterAction::GoTo {
+                mailbox: "inbox".into()
+            }),
+            "{mode:?}"
+        );
+        let s = Arc::clone(&settings);
+        running
+            .wait(30, async move {
+                s.set_choice("shortcut-preset".into(), 0).await
+            })
+            .unwrap();
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_dock_menu_lists_each_inbox_and_the_badge_counts_all_of_them() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        // The first count arrives on its own once the accounts are known.
+        let mut rows = Vec::new();
+        for _ in 0..100 {
+            let mail = Arc::clone(&running.mail);
+            rows = running
+                .wait(30, async move { mail.dock_menu().await })
+                .unwrap();
+            if rows.iter().any(|r| r.kind == DockRowKind::Inbox) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        assert!(
+            rows.iter()
+                .any(|r| r.kind == DockRowKind::Inbox && r.account.is_some()),
+            "{mode:?}: no inbox in the Dock menu: {rows:?}"
+        );
+        let kinds: Vec<_> = rows.iter().map(|r| r.kind).collect();
+        assert!(
+            kinds.ends_with(&[
+                DockRowKind::MarkAllRead,
+                DockRowKind::NewMessage,
+                DockRowKind::CheckMail
+            ]),
+            "{mode:?}: {kinds:?}"
+        );
+        running.mail.close();
+    }
+}
+
+#[test]
+fn the_badge_counts_all_inboxes_unread() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let events = running.events.clone();
+        let count = running.wait_for(60, "the unread count", async move {
+            while let Ok(event) = events.recv().await {
+                if let mailrs_ffi::EngineEvent::UnreadChanged { all_inboxes } = event {
+                    return all_inboxes;
+                }
+            }
+            0
+        });
+        assert!(count > 0, "{mode:?}: the demo inboxes hold unread mail");
+        running.mail.close();
+    }
+}

@@ -7,7 +7,6 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use mailrs_client::core::Core;
 use mailrs_client::settings::Effect;
 use mailrs_domain::{AccountId, AccountState, ChangeEvent};
 
@@ -47,6 +46,8 @@ pub enum EngineEvent {
     ToastChanged { token: u64, line: Option<String> },
     /// A server answered, so the unread counts may be out of date.
     CountsStale,
+    /// Unread mail in All Inboxes, which the Dock badge shows.
+    UnreadChanged { all_inboxes: u32 },
     /// An account's sync started.
     AccountStarted { account: i64 },
     /// The accounts, or how the sidebar shows them, changed: read the
@@ -191,6 +192,7 @@ pub(crate) async fn everything(owned: Rc<Owned>, listener: Arc<dyn EngineListene
     let core = &owned.core;
     let changes = async {
         while let Ok(event) = core.events.recv().await {
+            owned.unread.heard(&event);
             owned.heard(&event);
             if let Some(event) = EngineEvent::of(&event) {
                 listener.changed(event);
@@ -199,16 +201,18 @@ pub(crate) async fn everything(owned: Rc<Owned>, listener: Arc<dyn EngineListene
     };
     let starts = async {
         while let Ok(account) = core.started.recv().await {
+            owned.unread.started(account);
             listener.changed(EngineEvent::started(account));
         }
     };
-    futures::join!(changes, starts, counts(core, &listener));
+    futures::join!(changes, starts, counts(&owned, &listener));
 }
 
 /// Says the unread counts are stale after each server answer.
-pub(crate) async fn counts(core: &Core, listener: &Arc<dyn EngineListener>) {
-    let mut answered = core.lists().counts_changed();
+pub(crate) async fn counts(owned: &Owned, listener: &Arc<dyn EngineListener>) {
+    let mut answered = owned.core.lists().counts_changed();
     while answered.changed().await.is_ok() {
+        owned.unread.answered();
         listener.changed(EngineEvent::CountsStale);
     }
 }

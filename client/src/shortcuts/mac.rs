@@ -36,16 +36,7 @@ pub fn recording(press: &Press) -> Option<Recording> {
     if press.control {
         return None;
     }
-    let name = match names::named_by_code(press.key_code) {
-        Some(name) => name,
-        None => {
-            let mut chars = press.characters.chars();
-            let (Some(c), None) = (chars.next(), chars.next()) else {
-                return None;
-            };
-            symbol_name(c.to_lowercase().next().unwrap_or(c))?
-        }
-    };
+    let name = key_name(press)?;
     let plain = !press.command && !press.shift && !press.option;
     match (name.as_str(), plain) {
         ("Escape", true) => return Some(Recording::Cancel),
@@ -53,6 +44,31 @@ pub fn recording(press: &Press) -> Option<Recording> {
         _ => {}
     }
     Chord::from_key(&name, press.command, press.shift, press.option).map(Recording::Chord)
+}
+
+/// The chord a press types, whatever a recording would make of it: the
+/// same key a recording of it would write down. A press with Control is
+/// no chord the table has.
+pub fn chord_of(press: &Press) -> Option<Chord> {
+    if press.control {
+        return None;
+    }
+    let name = key_name(press)?;
+    Chord::from_key(&name, press.command, press.shift, press.option)
+}
+
+/// GDK's name for the key `press` is.
+fn key_name(press: &Press) -> Option<String> {
+    match names::named_by_code(press.key_code) {
+        Some(name) => Some(name),
+        None => {
+            let mut chars = press.characters.chars();
+            let (Some(c), None) = (chars.next(), chars.next()) else {
+                return None;
+            };
+            symbol_name(c.to_lowercase().next().unwrap_or(c))
+        }
+    }
 }
 
 /// GDK's name for the key that types `c`.
@@ -92,7 +108,10 @@ mod tests {
             shift: true,
             ..press(45, "n")
         };
-        assert_eq!(trigger(recording(&found)).as_deref(), Some("<Primary><Shift>n"));
+        assert_eq!(
+            trigger(recording(&found)).as_deref(),
+            Some("<Primary><Shift>n")
+        );
     }
 
     #[test]
@@ -112,7 +131,10 @@ mod tests {
             command: true,
             ..press(53, "\u{1b}")
         };
-        assert!(matches!(recording(&with_command), Some(Recording::Chord(_))));
+        assert!(matches!(
+            recording(&with_command),
+            Some(Recording::Chord(_))
+        ));
     }
 
     #[test]

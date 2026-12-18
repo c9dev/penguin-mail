@@ -79,6 +79,7 @@ pub mod templates;
 pub mod toolbar;
 pub mod trackers;
 pub mod translation;
+pub mod tray_menu;
 pub mod unread;
 pub mod unsubscribe;
 pub mod unsubscribe_page;

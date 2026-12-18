@@ -1,0 +1,355 @@
+//! The menu bar and the keyboard, for Swift: which commands the menus
+//! carry and the key each shows, which single-letter key does what, and
+//! the Dock's menu. The table of keys, the recorded ones and the policy
+//! are `mailrs_client::shortcuts` and `mailrs_client::tray_menu`.
+
+use std::rc::Rc;
+use std::time::Instant;
+
+use futures::future::LocalBoxFuture;
+use mailrs_client::press::gates::{self, Marks};
+use mailrs_client::shortcuts::edit::{KEYMAP, Keymap};
+use mailrs_client::shortcuts::letters::{self, Letter};
+use mailrs_client::shortcuts::mac::Press;
+use mailrs_client::shortcuts::{Argument, Place, lines_for, names};
+use mailrs_client::tray_menu::{DockKind, dock_rows};
+use mailrs_domain::translate::gettext;
+
+use crate::actions::CommandId;
+use crate::settings::KeyPressData;
+use crate::{FfiError, PenguinMail};
+
+/// The menu a command belongs in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum MenuKind {
+    File,
+    Edit,
+    View,
+    Mailbox,
+    Message,
+    Window,
+}
+
+/// A key a menu item shows: the character it types, or for a key with no
+/// character its GDK name ("Delete", "Return", "Left").
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct KeyEquivalentData {
+    pub key: String,
+    pub command: bool,
+    pub shift: bool,
+    pub option: bool,
+}
+
+/// One command of the menu bar.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct MenuCommandData {
+    pub id: CommandId,
+    pub menu: MenuKind,
+    /// The words before the selection says better ("Flag", "Mark as Read").
+    pub title: String,
+    pub key: Option<KeyEquivalentData>,
+}
+
+/// What a letter key asks for.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum LetterAction {
+    Command {
+        id: CommandId,
+    },
+    Compose,
+    NextConversation,
+    PreviousConversation,
+    OpenFocused,
+    SelectFocused,
+    ClearSelection,
+    BackToList,
+    Search,
+    SelectAll,
+    Undo,
+    /// Go to the mailbox named `mailbox`: "inbox", "starred", "sent" and
+    /// so on, as the table names them.
+    GoTo {
+        mailbox: String,
+    },
+    /// The first key of a two-key sequence: nothing yet, and the press is
+    /// taken.
+    Wait,
+}
+
+/// One row of the Dock menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum DockRowKind {
+    Inbox,
+    NoUnread,
+    MarkAllRead,
+    NewMessage,
+    CheckMail,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct DockRowData {
+    pub kind: DockRowKind,
+    pub title: String,
+    pub account: Option<i64>,
+    pub enabled: bool,
+}
+
+/// The table's action names for the commands the menus carry, and where
+/// each belongs.
+const COMMANDS: &[(CommandId, &str, MenuKind)] = &[
+    (CommandId::Reply, "win.reply", MenuKind::Message),
+    (CommandId::ReplyAll, "win.reply-all", MenuKind::Message),
+    (CommandId::Forward, "win.forward", MenuKind::Message),
+    (CommandId::ToggleFlag, "win.toggle-star", MenuKind::Message),
+    (CommandId::ToggleRead, "win.toggle-read", MenuKind::Message),
+    (CommandId::MarkRead, "win.mark-read", MenuKind::Message),
+    (CommandId::MarkUnread, "win.mark-unread", MenuKind::Message),
+    (CommandId::Mute, "win.mute", MenuKind::Message),
+    (CommandId::Archive, "win.archive", MenuKind::Message),
+    (CommandId::Trash, "win.trash", MenuKind::Message),
+    (CommandId::Junk, "win.junk", MenuKind::Message),
+    (CommandId::Label, "win.label", MenuKind::Message),
+    (CommandId::CreateRule, "win.create-rule", MenuKind::Message),
+    (CommandId::Unsubscribe, "win.unsubscribe", MenuKind::Message),
+    (
+        CommandId::BlockSender,
+        "win.block-sender",
+        MenuKind::Message,
+    ),
+    (CommandId::OpenWindow, "win.open-window", MenuKind::Message),
+    (CommandId::Print, "win.print", MenuKind::File),
+    (CommandId::Export, "win.export", MenuKind::File),
+    (CommandId::ViewSource, "win.view-source", MenuKind::View),
+    (
+        CommandId::AlwaysLoadImages,
+        "win.always-load-images",
+        MenuKind::View,
+    ),
+];
+
+fn title(id: CommandId) -> String {
+    let words = gates::words(None, Marks::default());
+    match id {
+        CommandId::Reply => gettext("Reply"),
+        CommandId::ReplyAll => gettext("Reply All"),
+        CommandId::Forward => gettext("Forward"),
+        CommandId::ToggleFlag => words.flag,
+        CommandId::ToggleRead => words.read,
+        CommandId::MarkRead => gettext("Mark as Read"),
+        CommandId::MarkUnread => gettext("Mark as Unread"),
+        CommandId::Mute => words.mute,
+        CommandId::Archive => gettext("Archive"),
+        CommandId::Trash => words.trash,
+        CommandId::Junk => words.junk,
+        CommandId::Label => gettext("Labels"),
+        CommandId::CreateRule => gettext("Create Rule from This Message…"),
+        CommandId::Unsubscribe => gettext("Unsubscribe"),
+        CommandId::BlockSender => gettext("Block Sender…"),
+        CommandId::OpenWindow => gettext("Open in New Window"),
+        CommandId::Print => gettext("Print…"),
+        CommandId::Export => gettext("Export…"),
+        CommandId::ViewSource => gettext("View Source"),
+        CommandId::AlwaysLoadImages => gettext("Always Load Images…"),
+        _ => String::new(),
+    }
+}
+
+/// The key a menu item for `action` shows under `map`: the first chord of
+/// the action with Command in it, which a menu can carry. Single letters
+/// and sequences are keys of the main window's own.
+fn key_for(map: &Keymap, action: &str) -> Option<KeyEquivalentData> {
+    lines_for(map.preset())
+        .flat_map(|line| line.keys)
+        .filter(|k| {
+            k.action == action
+                && !k.letter
+                && k.argument.is_none()
+                && matches!(k.place, Place::Main | Place::Both)
+        })
+        .find_map(|k| {
+            let chord = map.chord_of(k);
+            if !chord.primary() {
+                return None;
+            }
+            let key = match names::char_of(chord.name()) {
+                Some(c) if !c.is_control() => c.to_string(),
+                _ => chord.name().to_string(),
+            };
+            Some(KeyEquivalentData {
+                key,
+                command: true,
+                shift: chord.shift(),
+                option: chord.alt(),
+            })
+        })
+}
+
+fn menu_commands_in(map: &Keymap) -> Vec<MenuCommandData> {
+    COMMANDS
+        .iter()
+        .map(|&(id, action, menu)| MenuCommandData {
+            id,
+            menu,
+            title: title(id),
+            key: key_for(map, action),
+        })
+        .collect()
+}
+
+fn action_of(name: &str, argument: Option<Argument>) -> Option<LetterAction> {
+    if let Some((id, ..)) = COMMANDS.iter().find(|(_, action, _)| *action == name) {
+        return Some(LetterAction::Command { id: *id });
+    }
+    Some(match name {
+        "win.compose" => LetterAction::Compose,
+        "win.next-conversation" => LetterAction::NextConversation,
+        "win.previous-conversation" => LetterAction::PreviousConversation,
+        "win.open-focused" => LetterAction::OpenFocused,
+        "win.select-focused" => LetterAction::SelectFocused,
+        "win.clear-selection" => LetterAction::ClearSelection,
+        "win.back-to-list" => LetterAction::BackToList,
+        "win.search" => LetterAction::Search,
+        "win.select-all" => LetterAction::SelectAll,
+        "win.undo" => LetterAction::Undo,
+        "win.go-to" => match argument {
+            Some(Argument::Text(mailbox)) => LetterAction::GoTo {
+                mailbox: mailbox.to_string(),
+            },
+            _ => return None,
+        },
+        _ => return None,
+    })
+}
+
+/// What `press` asks for under `map`, after a sequence began at `pending`.
+fn letter_in(
+    map: &Keymap,
+    pending: Option<Instant>,
+    now: Instant,
+    press: &Press,
+    typing: bool,
+    text_selected: bool,
+) -> (Option<LetterAction>, Option<Instant>) {
+    // In the message itself, Command keys select and copy its text.
+    if press.command && text_selected {
+        return (None, None);
+    }
+    let (found, pending) = letters::press_in(map, pending, now, press, typing);
+    let action = match found {
+        Letter::Run(key) => action_of(key.action, key.argument),
+        Letter::Wait => Some(LetterAction::Wait),
+        Letter::None => None,
+    };
+    (action, pending)
+}
+
+#[uniffi::export]
+impl PenguinMail {
+    /// Every command of the menu bar, with the key each shows, read again
+    /// after a `SettingsChanged` that names the shortcuts.
+    pub fn menu_commands(&self) -> Vec<MenuCommandData> {
+        menu_commands_in(&KEYMAP.read().unwrap_or_else(|e| e.into_inner()))
+    }
+
+    /// What a key press in the main window asks for, if anything: a letter
+    /// key, or the second key of a sequence. `typing` is true while a text
+    /// field has the focus, and `text_selected` while the message's text
+    /// does. A press answered here is taken.
+    pub async fn letter(
+        &self,
+        press: KeyPressData,
+        typing: bool,
+        text_selected: bool,
+    ) -> Result<Option<LetterAction>, FfiError> {
+        self.run(
+            move |owned| -> LocalBoxFuture<'static, Option<LetterAction>> {
+                Box::pin(async move {
+                    let press = Press {
+                        key_code: press.key_code,
+                        characters: press.characters,
+                        command: press.command,
+                        shift: press.shift,
+                        option: press.option,
+                        control: press.control,
+                    };
+                    let map = KEYMAP.read().unwrap_or_else(|e| e.into_inner());
+                    let (action, pending) = letter_in(
+                        &map,
+                        owned.sequence.get(),
+                        Instant::now(),
+                        &press,
+                        typing,
+                        text_selected,
+                    );
+                    owned.sequence.set(pending);
+                    action
+                })
+            },
+        )
+        .await
+    }
+
+    /// The Dock menu: each inbox with unread mail, then the commands.
+    pub async fn dock_menu(&self) -> Result<Vec<DockRowData>, FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, Vec<DockRowData>> {
+            Box::pin(async move { dock(&owned).await })
+        })
+        .await
+    }
+
+    /// Marks the unread mail in every inbox read, and says how many
+    /// conversations that was, in words for a toast.
+    pub async fn mark_inboxes_read(&self) -> Result<String, FfiError> {
+        self.run(move |owned| -> LocalBoxFuture<'static, String> {
+            Box::pin(async move { mark_read(&owned).await })
+        })
+        .await
+    }
+}
+
+async fn dock(owned: &Rc<crate::owner::Owned>) -> Vec<DockRowData> {
+    let settings = owned.settings.settings();
+    let named: Vec<(i64, String)> = match crate::accounts::read(&owned.core, &settings).await {
+        Ok(read) => read
+            .mail
+            .iter()
+            .map(|(account, _)| (account.id, account.email.clone()))
+            .collect(),
+        Err(_) => Vec::new(),
+    };
+    let accounts = owned.latest.accounts(&named);
+    dock_rows(&accounts, owned.latest.all_inboxes.get())
+        .into_iter()
+        .map(|row| DockRowData {
+            kind: match row.kind {
+                DockKind::Inbox => DockRowKind::Inbox,
+                DockKind::NoUnread => DockRowKind::NoUnread,
+                DockKind::MarkAllRead => DockRowKind::MarkAllRead,
+                DockKind::NewMessage => DockRowKind::NewMessage,
+                DockKind::CheckMail => DockRowKind::CheckMail,
+            },
+            title: row.title,
+            account: row.account,
+            enabled: row.enabled,
+        })
+        .collect()
+}
+
+async fn mark_read(owned: &Rc<crate::owner::Owned>) -> String {
+    let settings = owned.settings.settings();
+    let Ok(read) = crate::accounts::read(&owned.core, &settings).await else {
+        return String::new();
+    };
+    let accounts = read.mail.iter().map(|(account, _)| account.id).collect();
+    let marked = owned.core.read_inboxes(accounts).await;
+    for (account, error) in &marked.failed {
+        tracing::warn!(account, error, "could not mark all inbox mail read");
+    }
+    match marked.failed.first() {
+        Some((_, reason)) => mailrs_domain::translate::fill(
+            &gettext("Could not mark all mail as read: {reason}"),
+            &[("reason", reason)],
+        ),
+        None => String::new(),
+    }
+}

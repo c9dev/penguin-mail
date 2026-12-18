@@ -94,10 +94,7 @@ pub fn char_of(name: &str) -> Option<char> {
     if name == "space" {
         return Some(' ');
     }
-    SYMBOLS
-        .iter()
-        .find(|(n, _)| *n == name)
-        .map(|(_, c)| *c)
+    SYMBOLS.iter().find(|(n, _)| *n == name).map(|(_, c)| *c)
 }
 
 fn function_number(name: &str) -> Option<u32> {
@@ -117,7 +114,9 @@ pub fn named_by_code(key_code: u16) -> Option<String> {
             76 => "KP_Enter",
             115 => "Home",
             116 => "Page_Up",
-            117 => "KP_Delete",
+            // The table binds both, and Delete is the one GTK reports for the
+            // forward-delete key of a full keyboard.
+            117 => "Delete",
             119 => "End",
             121 => "Page_Down",
             123 => "Left",
@@ -176,5 +175,10 @@ mod tests {
         assert_eq!(named_by_code(123).as_deref(), Some("Left"));
         assert_eq!(named_by_code(96).as_deref(), Some("F5"));
         assert_eq!(named_by_code(0), None);
+    }
+
+    #[test]
+    fn forward_delete_records_as_delete() {
+        assert_eq!(named_by_code(117).as_deref(), Some("Delete"));
     }
 }

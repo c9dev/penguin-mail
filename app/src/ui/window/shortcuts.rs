@@ -26,9 +26,12 @@ use mailrs_client::compose::ReplyKind;
 use mailrs_client::offered::Filing;
 use mailrs_client::settings::Space;
 
-pub(super) use mailrs_client::shortcuts::{
-    Argument, Key, Place, Section, keys, lines, lines_for, strip,
-};
+#[cfg(test)]
+pub(super) use mailrs_client::shortcuts::letters::SEQUENCE_TIMEOUT;
+pub(super) use mailrs_client::shortcuts::letters::{self, Route, Step, route};
+#[cfg(test)]
+pub(super) use mailrs_client::shortcuts::lines_for;
+pub(super) use mailrs_client::shortcuts::{Argument, Key, Place, Section, keys, lines, strip};
 #[cfg(test)]
 pub(super) use mailrs_client::shortcuts::{GMAIL_SHORTCUTS, MENU_KEYS, SHORTCUTS, Shortcut};
 
@@ -93,27 +96,8 @@ impl Pressed for Key {
     }
 }
 
-/// What a letter press does to a pending two-key sequence.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Step {
-    /// The press finished a sequence: run this key's action.
-    Fire(&'static Key),
-    /// The press started one; wait for the next key.
-    Wait,
-    /// Nothing to do with a sequence: handle the press as a letter.
-    Pass,
-}
-
-/// How long a sequence waits for its second key.
-pub(super) const SEQUENCE_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(1500);
-
-/// Moves a two-key sequence along. `pending` is when the first key came,
-/// and the answer's second part is what to remember for the next press.
-/// Only Gmail's preset has sequences, and none starts while `typing`, the
-/// same give-way as every letter key.
-///
-/// shortcut: a sequence is two keys with nothing between, not a general
-/// chord engine; a third key, or a key that is not the second, drops it.
+/// Moves a two-key sequence along, with a press as GDK reports it. See
+/// [`letters::sequence_step`].
 pub(super) fn sequence_step(
     preset: mailrs_client::settings::ShortcutPreset,
     pending: Option<std::time::Instant>,
@@ -122,26 +106,9 @@ pub(super) fn sequence_step(
     modifiers: gdk::ModifierType,
     typing: bool,
 ) -> (Step, Option<std::time::Instant>) {
-    if typing {
-        return (Step::Pass, None);
-    }
-    let sequences = || {
-        lines_for(preset)
-            .flat_map(|line| line.keys)
-            .filter(|k| k.place == Place::Sequence)
-    };
-    let halves = |k: &Key| -> (&'static str, &'static str) {
-        k.trigger.split_once('+').unwrap_or((k.trigger, ""))
-    };
-    if pending.is_some_and(|at| now.duration_since(at) <= SEQUENCE_TIMEOUT)
-        && let Some(done) = sequences().find(|k| k.pressed_as(halves(k).1, pressed, modifiers))
-    {
-        return (Step::Fire(done), None);
-    }
-    match sequences().any(|k| k.pressed_as(halves(k).0, pressed, modifiers)) {
-        true => (Step::Wait, Some(now)),
-        false => (Step::Pass, None),
-    }
+    letters::sequence_step(preset, pending, now, typing, |key, half| {
+        key.pressed_as(half, pressed, modifiers)
+    })
 }
 
 /// The letter key a press in the main window stands for, if any.
@@ -200,83 +167,6 @@ pub(super) fn calendar_key(pressed: gdk::Key, modifiers: gdk::ModifierType) -> O
         "F5" | "<Primary>r" => CalendarKey::Refresh,
         _ => return None,
     })
-}
-
-/// What a main window action does while one space shows.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Route {
-    /// Runs as it always does.
-    Run,
-    /// Goes to the calendar instead: Ctrl+F and the search keys search
-    /// the calendar while it shows.
-    Calendar,
-    /// Goes to the contacts page: its search and New Message answer the
-    /// search keys and C while it shows.
-    Contacts,
-    /// Does nothing, since it would act on a conversation the calendar
-    /// hides.
-    Skip,
-}
-
-/// The main window's actions that act on the conversation or the list,
-/// beyond [`VIEW_ACTIONS`]. While the calendar shows, neither is on
-/// screen, so these give way rather than touch mail nobody can see.
-const MAIL_ONLY: &[&str] = &[
-    "mute",
-    "label",
-    "move-to",
-    "tag",
-    "undo",
-    "remind-custom",
-    "remind-at",
-    "toggle-vip",
-    "open-window",
-    "select-all",
-    "next-conversation",
-    "previous-conversation",
-    "clear-selection",
-    "open-focused",
-    "select-focused",
-    "back-to-list",
-    "go-to",
-    "flag-color",
-    // The text size is the message's, which the calendar hides.
-    "zoom-in",
-    "zoom-out",
-    "zoom-reset",
-    // F5 is the calendar's own Refresh there; the calendar page's own
-    // key handling answers it, so the mail check stays quiet rather
-    // than also popping its "Checking for mail" toast.
-    "check",
-];
-
-/// Where a main window action goes while `space` shows. The chords are
-/// global, so without this Ctrl+R would answer a conversation the
-/// calendar hides.
-pub(super) fn route(space: Space, name: &str) -> Route {
-    match space {
-        Space::Mail => Route::Run,
-        Space::Calendar if matches!(name, "customize-toolbar" | "customize-mailboxes") => {
-            Route::Run
-        }
-        Space::Calendar if matches!(name, "find" | "search") => Route::Calendar,
-        Space::Calendar
-            if MAIL_ONLY.contains(&name) || VIEW_ACTIONS.iter().any(|(n, _)| *n == name) =>
-        {
-            Route::Skip
-        }
-        Space::Calendar => Route::Run,
-        Space::Contacts if matches!(name, "customize-toolbar" | "customize-mailboxes") => {
-            Route::Run
-        }
-        Space::Contacts if matches!(name, "find" | "search") => Route::Contacts,
-        Space::Contacts
-            if MAIL_ONLY.contains(&name) || VIEW_ACTIONS.iter().any(|(n, _)| *n == name) =>
-        {
-            Route::Skip
-        }
-        Space::Contacts => Route::Run,
-    }
 }
 
 thread_local! {
@@ -749,6 +639,12 @@ mod tests {
     /// The main window's actions that take an argument, which
     /// `install_actions` adds by hand.
     const MAIN_ACTIONS_WITH_ARGUMENT: [&str; 3] = ["flag-color", "go-mailbox", "go-to"];
+
+    #[test]
+    fn the_client_knows_the_names_of_the_view_actions() {
+        let ours: Vec<&str> = VIEW_ACTIONS.iter().map(|(name, _)| *name).collect();
+        assert_eq!(ours, letters::VIEW_ACTION_NAMES);
+    }
 
     #[test]
     fn every_line_says_what_its_keys_do() {

@@ -3,7 +3,7 @@
 use crate::APP_ID;
 use gtk::{gdk, glib, prelude::*};
 use mailrs_domain::AccountId;
-use mailrs_domain::translate::{fill, fill_plural, gettext};
+use mailrs_domain::translate::{fill, gettext};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum TrayCommand {
@@ -20,72 +20,7 @@ pub enum TrayCommand {
     Quit,
 }
 
-/// What the tray says it is holding. A screen reader reads the title, so
-/// the count is a sentence rather than a number beside a word.
-fn summary(unread: i64) -> String {
-    match unread {
-        ..=0 => gettext("No unread mail"),
-        n => fill_plural(
-            "{count} unread message",
-            "{count} unread messages",
-            n as usize,
-            &[("count", &n.to_string())],
-        ),
-    }
-}
-
-/// One account's line in the tray menu. The count sat two spaces after
-/// the address, which reads out as a bare number.
-fn account_line(email: &str, unread: i64) -> String {
-    match unread {
-        ..=0 => email.to_string(),
-        n => fill_plural(
-            "{account}, {count} unread message",
-            "{account}, {count} unread messages",
-            n as usize,
-            &[("account", email), ("count", &n.to_string())],
-        ),
-    }
-}
-
-/// One account's unread INBOX count, with what the tray needs to name it
-/// and to open it.
-#[derive(Clone, Debug, PartialEq)]
-pub struct AccountUnread {
-    pub id: AccountId,
-    pub email: String,
-    pub unread: i64,
-}
-
-/// A line above the menu's separator.
-#[derive(Debug, PartialEq)]
-enum AccountLine {
-    /// An account with unread mail; choosing it opens that inbox.
-    Unread { id: AccountId, label: String },
-    /// Nothing is unread anywhere.
-    NoUnread(String),
-}
-
-/// The lines above the separator: the accounts with unread mail in the
-/// order given, or one line saying there is none. No accounts, no lines.
-fn account_lines(accounts: &[AccountUnread]) -> Vec<AccountLine> {
-    if accounts.is_empty() {
-        return Vec::new();
-    }
-    let lines: Vec<AccountLine> = accounts
-        .iter()
-        .filter(|a| a.unread > 0)
-        .map(|a| AccountLine::Unread {
-            id: a.id,
-            label: account_line(&a.email, a.unread),
-        })
-        .collect();
-    if lines.is_empty() {
-        vec![AccountLine::NoUnread(summary(0))]
-    } else {
-        lines
-    }
-}
+pub use mailrs_client::tray_menu::{AccountLine, AccountUnread, account_lines, summary};
 
 pub struct MailTray {
     pub unread: i64,
@@ -440,7 +375,15 @@ impl ksni::Tray for MailTray {
 
 #[cfg(test)]
 mod tests {
-    use super::{AccountId, AccountLine, AccountUnread, account_line, account_lines, summary};
+    use super::{AccountId, AccountUnread};
+
+    fn unread(id: AccountId, email: &str, unread: i64) -> AccountUnread {
+        AccountUnread {
+            id,
+            email: email.into(),
+            unread,
+        }
+    }
 
     fn tray(unread: i64) -> super::MailTray {
         let (commands, _received) = async_channel::unbounded();
@@ -675,84 +618,6 @@ mod tests {
             super::icon_theme_path(Packaging::Snap, &exe),
             root.path().join("share/icons").to_string_lossy()
         );
-    }
-
-    #[test]
-    fn the_tray_counts_unread_mail_in_a_sentence() {
-        assert_eq!(summary(0), "No unread mail");
-        assert_eq!(summary(1), "1 unread message");
-        assert_eq!(summary(7), "7 unread messages");
-    }
-
-    #[test]
-    fn an_account_line_says_what_its_number_counts() {
-        assert_eq!(account_line("ann@example.com", 0), "ann@example.com");
-        assert_eq!(
-            account_line("ann@example.com", 1),
-            "ann@example.com, 1 unread message"
-        );
-        assert_eq!(
-            account_line("ann@example.com", 3),
-            "ann@example.com, 3 unread messages"
-        );
-    }
-
-    fn unread(id: AccountId, email: &str, unread: i64) -> AccountUnread {
-        AccountUnread {
-            id,
-            email: email.into(),
-            unread,
-        }
-    }
-
-    #[test]
-    fn the_menu_lists_only_accounts_with_unread_mail_in_their_order() {
-        let lines = account_lines(&[
-            unread(1, "a@example.com", 0),
-            unread(2, "b@example.com", 4),
-            unread(3, "c@example.com", 0),
-            unread(4, "d@example.com", 1),
-        ]);
-        assert_eq!(
-            lines,
-            [
-                AccountLine::Unread {
-                    id: 2,
-                    label: "b@example.com, 4 unread messages".into()
-                },
-                AccountLine::Unread {
-                    id: 4,
-                    label: "d@example.com, 1 unread message".into()
-                },
-            ]
-        );
-    }
-
-    #[test]
-    fn the_menu_says_so_when_nothing_is_unread() {
-        let lines = account_lines(&[unread(1, "a@example.com", 0), unread(2, "b@example.com", 0)]);
-        assert_eq!(lines, [AccountLine::NoUnread("No unread mail".into())]);
-    }
-
-    #[test]
-    fn the_menu_lists_nothing_without_accounts() {
-        assert_eq!(account_lines(&[]), []);
-    }
-
-    #[test]
-    fn a_holiday_sends_its_own_pixmap_and_no_name() {
-        use ksni::Tray;
-        let mut tray = tray(3);
-        assert_eq!(tray.icon_name(), format!("{}-unread", crate::APP_ID));
-        tray.season = vec![ksni::Icon {
-            width: 1,
-            height: 1,
-            data: vec![255, 1, 2, 3],
-        }];
-        assert_eq!(tray.icon_name(), "");
-        assert_eq!(tray.icon_pixmap().len(), 1);
-        tray.unread = 0;
-        assert_eq!(tray.icon_pixmap().len(), 1, "read or unread, the hat stays");
     }
 
     #[test]

@@ -106,6 +106,11 @@ impl Keymap {
         self.preset
     }
 
+    /// The chord `key` answers to, as a sequence answers to its first key.
+    pub fn chord_of(&self, key: &Key) -> Chord {
+        self.chord(key)
+    }
+
     fn chord(&self, key: &Key) -> Chord {
         match key.place {
             // A sequence answers to the key that starts it.
@@ -133,6 +138,25 @@ pub struct Chord {
 }
 
 impl Chord {
+    /// Whether Command (the table's `<Primary>`) is part of it.
+    pub fn primary(&self) -> bool {
+        self.primary
+    }
+
+    pub fn shift(&self) -> bool {
+        self.shift
+    }
+
+    /// Whether Option (the table's `<Alt>`) is part of it.
+    pub fn alt(&self) -> bool {
+        self.alt
+    }
+
+    /// The key's GDK name, in lower case.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
     pub fn parse(trigger: &str) -> Chord {
         let (mut primary, mut shift, mut alt) = (false, false, false);
         let mut rest = trigger;
@@ -171,8 +195,8 @@ impl Chord {
         if name.ends_with("_L") || name.ends_with("_R") || name.contains("Lock") {
             return None;
         }
-        let types_a_symbol = super::names::char_of(name)
-            .is_some_and(|c| !c.is_control() && !c.is_alphabetic());
+        let types_a_symbol =
+            super::names::char_of(name).is_some_and(|c| !c.is_control() && !c.is_alphabetic());
         Some(Chord {
             primary,
             shift: shift && !types_a_symbol,
@@ -615,7 +639,10 @@ mod tests {
         };
         assert_eq!(press("e", false, false).as_deref(), Some("e"));
         assert_eq!(press("m", false, true).as_deref(), Some("<Shift>m"));
-        assert_eq!(press("numbersign", false, true).as_deref(), Some("numbersign"));
+        assert_eq!(
+            press("numbersign", false, true).as_deref(),
+            Some("numbersign")
+        );
         assert_eq!(press("n", true, false).as_deref(), Some("<Primary>n"));
         assert_eq!(press("Shift_L", false, true), None);
         assert_eq!(press("Caps_Lock", false, false), None);
@@ -720,10 +747,16 @@ mod tests {
 
     #[test]
     fn a_key_reads_the_way_a_person_says_it() {
-        assert_eq!(chord("<Primary><Shift>n").label(), labelled(true, true, false, "N"));
+        assert_eq!(
+            chord("<Primary><Shift>n").label(),
+            labelled(true, true, false, "N")
+        );
         assert_eq!(chord("e").label(), "E");
         assert_eq!(chord("numbersign").label(), "#");
-        assert_eq!(chord("<Primary><Alt>f").label(), labelled(true, false, true, "F"));
+        assert_eq!(
+            chord("<Primary><Alt>f").label(),
+            labelled(true, false, true, "F")
+        );
         assert_eq!(chord("Delete").label(), "Delete");
     }
 
@@ -843,14 +876,20 @@ mod tests {
         let rows = rows(&map);
         let archive: Vec<&Row> = rows.iter().filter(|r| r.title == "Archive").collect();
         assert_eq!(archive.len(), 1);
-        assert_eq!(archive[0].labels, [labelled(true, false, true, "A"), "Y".to_string()]);
+        assert_eq!(
+            archive[0].labels,
+            [labelled(true, false, true, "A"), "Y".to_string()]
+        );
         assert!(archive[0].changed);
         let check: Vec<&Row> = rows
             .iter()
             .filter(|r| r.title == "Check for mail")
             .collect();
         assert_eq!(check.len(), 1);
-        assert_eq!(check[0].labels, [labelled(true, true, false, "N"), "F5".to_string()]);
+        assert_eq!(
+            check[0].labels,
+            [labelled(true, true, false, "N"), "F5".to_string()]
+        );
         assert!(!check[0].changed);
         // A plain key replaces the single key; a chord replaces the chord.
         let slots = &archive[0].slots;
@@ -893,6 +932,9 @@ mod tests {
             .iter()
             .find(|r| r.title == "Mark read or unread")
             .unwrap();
-        assert_eq!(toggle.labels, [labelled(true, true, false, "U"), "Not Set".to_string()]);
+        assert_eq!(
+            toggle.labels,
+            [labelled(true, true, false, "U"), "Not Set".to_string()]
+        );
     }
 }

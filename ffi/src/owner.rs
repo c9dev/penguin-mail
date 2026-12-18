@@ -4,7 +4,7 @@
 //! it. So one thread owns it, which `ffi` starts, and every call is a job
 //! sent there.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
@@ -160,6 +160,11 @@ pub(crate) struct Owned {
     pub(crate) composing: Rc<Composing>,
     /// Sending, with its Undo delay and its outbox loop.
     pub(crate) sending: Rc<Sending>,
+    /// The unread counts, and what the last of them said.
+    pub(crate) unread: crate::unread::Run,
+    pub(crate) latest: Rc<crate::unread::Latest>,
+    /// When the first key of a two-key sequence came.
+    pub(crate) sequence: Cell<Option<std::time::Instant>>,
     /// Swift's listener, which a list or a conversation tells what the
     /// engine's events alone do not say.
     pub(crate) listener: Arc<dyn EngineListener>,
@@ -238,6 +243,9 @@ impl Owned {
             asked: Default::default(),
             composing,
             sending,
+            unread: mailrs_client::unread::Unread::new(crate::unread::OwnCounts(Rc::clone(&core))),
+            latest: Rc::default(),
+            sequence: Cell::new(None),
             listener,
             storage: mailrs_client::storage::ServerSpace::new(mailrs_client::storage::CoreStorage(
                 Rc::clone(&core),
@@ -266,6 +274,7 @@ impl Owned {
     pub(crate) fn accounts_changed(&self) {
         self.settings.changed();
         self.storage_accounts();
+        self.unread_accounts();
         for list in self.open_lists() {
             list.accounts_changed();
         }
@@ -319,6 +328,9 @@ impl Owned {
             return effects;
         }
         let settings = self.settings.settings();
+        if effects.has(Effect::Shortcuts) {
+            mailrs_client::shortcuts::edit::apply(&settings);
+        }
         if effects.has(Effect::Calendar) {
             mailrs_client::settings::carry::calendar_words(&settings);
         }
@@ -471,6 +483,8 @@ impl Owner {
                 let _ = spawner.spawn_local(owned.tasks.run());
                 owned.sending.start_scheduler();
                 owned.start_storage_checks();
+                owned.start_unread();
+                mailrs_client::shortcuts::edit::apply(&owned.settings.settings());
                 pool.run_until(async {
                     while let Ok(command) = inbox.recv().await {
                         let _ = spawner.spawn_local(command(Rc::clone(&owned)));
