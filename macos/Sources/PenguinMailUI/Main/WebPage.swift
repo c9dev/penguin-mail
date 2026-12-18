@@ -28,6 +28,8 @@ struct WebPage: NSViewRepresentable {
     var viewSource: @MainActor (String) -> Void = { _ in }
     /// A read receipt the person answered: the message, and whether to send.
     var answerReceipt: @MainActor (String, Bool) -> Void = { _, _ in }
+    /// A button of a booking or account card: its link.
+    var cardAction: @MainActor (String) -> Void = { _ in }
     /// Where the find bar's engine goes.
     var find: FindModel?
     /// How much larger or smaller than normal the text draws.
@@ -84,6 +86,7 @@ struct WebPage: NSViewRepresentable {
         coordinator.saveAllAttachments = saveAllAttachments
         coordinator.viewSource = viewSource
         coordinator.answerReceipt = answerReceipt
+        coordinator.cardAction = cardAction
         coordinator.install(find: find)
         view.pageZoom = zoom
         coordinator.install(printer: printer)
@@ -111,6 +114,7 @@ struct WebPage: NSViewRepresentable {
         var saveAllAttachments: @MainActor (String) -> Void = { _ in }
         var viewSource: @MainActor (String) -> Void = { _ in }
         var answerReceipt: @MainActor (String, Bool) -> Void = { _, _ in }
+        var cardAction: @MainActor (String) -> Void = { _ in }
         var openContact: @MainActor (String) -> Void = { _ in }
         var needsWhole: @MainActor () -> Void = {}
         var menu: @MainActor (PageRequestData) async -> NSMenu? = { _ in nil }
@@ -328,6 +332,8 @@ struct WebPage: NSViewRepresentable {
                     answerReceipt(id.removingPercentEncoding ?? id, true)
                 } else if let id = text.stripping("mailrs:receipt/decline/") {
                     answerReceipt(id.removingPercentEncoding ?? id, false)
+                } else if text.hasPrefix("mailrs:card/") {
+                    cardAction(text)
                 } else if let id = text.stripping("mailrs:source/") {
                     viewSource(id.removingPercentEncoding ?? id)
                 } else if let id = text.stripping("mailrs:attachments/") {

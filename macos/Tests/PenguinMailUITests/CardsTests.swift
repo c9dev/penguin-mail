@@ -1,6 +1,7 @@
 import Foundation
 import PenguinMailFFI
 import PenguinMailTestSupport
+import SwiftUI
 import Testing
 
 @testable import PenguinMailModel
@@ -165,6 +166,108 @@ struct CardsTests {
         let other = try #require(model.rows.first { $0.subject != "Invitation: Offline editor design review" })
         model.select(thread: other.key)
         try await until("the card to go") { conversation.invitation == nil }
+    }
+
+    @Test func acceptingSaysRustsLine() async throws {
+        let (model, mail) = try await shown("Invitation: Offline editor design review")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the invitation card") { conversation.invitation != nil }
+        var said: [String] = []
+        conversation.say = { said.append($0) }
+        await conversation.answerInvitation(.yes)
+        #expect(said.last?.hasPrefix("Replied Yes.") == true, "\(said)")
+        try await until("the pressed answer") {
+            conversation.invitation?.answers.contains { $0.pressed && $0.kind == .yes } == true
+        }
+        #expect(conversation.invitation?.went != nil)
+    }
+
+    @Test func aProposalSendsTheChosenTime() async throws {
+        let (model, mail) = try await shown("Invitation: Offline editor design review")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the invitation card") { conversation.invitation != nil }
+        let card = try #require(conversation.invitation)
+        // One of Rust's times, as the menu hands it back.
+        let at = try #require(card.proposals.compactMap(\.at).first)
+        var said: [String] = []
+        conversation.say = { said.append($0) }
+        await conversation.proposeInvitation(at: Date(timeIntervalSince1970: Double(at) / 1000))
+        #expect(said.last == "New time proposed. The organizer decides.", "\(said)")
+        // Pick a Time has no time of its own: the person picks it.
+        #expect(card.proposals.last?.at == nil)
+    }
+
+    @Test func aPassSheetDrawsRustsModules() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        // A code of three modules on a side, dark on the diagonal.
+        let leg = PassLegData(
+            name: "BA 117, LHR → JFK", width: 3,
+            modules: [true, false, false, false, true, false, false, false, true],
+            label: "Boarding pass code for BA 117, LHR → JFK")
+        conversation.carder = { _, _ in .pass(legs: [leg], quiet: 4) }
+        await conversation.cardAction("mailrs:card/pass/1")
+        let sheet = try #require(conversation.pass)
+        #expect(sheet.legs == [leg] && sheet.quiet == 4)
+        let renderer = ImageRenderer(content: PassCode(leg: leg, quiet: 4))
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        // (3 + 2 * 4) modules a side, three points each at least.
+        #expect(image.width >= 33 && image.width == image.height)
+        let data = try #require(image.dataProvider?.data as Data?)
+        #expect(data.contains(where: { $0 == 0 }), "no dark module was drawn")
+        #expect(data.contains(where: { $0 == 255 }), "no white square was drawn")
+    }
+
+    @Test func aClosedConversationDropsTheCard() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        var release: CheckedContinuation<Void, Never>?
+        conversation.carder = { _, _ in
+            await withCheckedContinuation { release = $0 }
+            return .said(line: "Card reported", undo: 7)
+        }
+        var said: [String] = []
+        conversation.say = { said.append($0) }
+        let asking = Task { await conversation.cardAction("mailrs:card/report/1") }
+        try await until("the answer to wait") { release != nil }
+        conversation.leave()
+        release?.resume()
+        await asking.value
+        #expect(conversation.cardUndo == nil, "an Undo for a conversation that left")
+        #expect(said.isEmpty)
+    }
+
+    @Test func theEventCardAndThePassRenderForALook() async throws {
+        let (model, mail) = try await shown("Invitation: Offline editor design review")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        try await until("the invitation card") { conversation.invitation != nil }
+        let card = try #require(conversation.invitation)
+        let actions = EventCardActions(
+            answer: { _, _, _ in }, propose: { _, _ in }, add: { _, _ in }, openInCalendar: {}, open: { _ in })
+        let view = EventCard(card: card, model: actions).frame(width: 640).environment(\.colorScheme, .light)
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2
+        let image = try #require(renderer.nsImage)
+        #expect(image.size.width >= 640 && image.size.height > 60)
+        let folder = ProcessInfo.processInfo.environment["PENGUIN_RENDER_DIR"] ?? NSTemporaryDirectory()
+        func write(_ image: NSImage, _ name: String) throws {
+            let tiff = try #require(image.tiffRepresentation)
+            let png = try #require(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+            try png.write(to: URL(fileURLWithPath: folder).appendingPathComponent(name))
+        }
+        try write(image, "event-card.png")
+        let leg = PassLegData(
+            name: "BA 117, LHR → JFK", width: 5,
+            modules: (0..<25).map { ($0 * 7) % 3 == 0 }, label: "code")
+        let pass = ImageRenderer(content: PassSheet(pass: PassSheetData(legs: [leg], quiet: 4)) {})
+        pass.scale = 2
+        try write(try #require(pass.nsImage), "pass-sheet.png")
     }
 }
 

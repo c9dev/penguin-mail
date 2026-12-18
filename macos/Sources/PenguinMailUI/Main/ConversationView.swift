@@ -33,6 +33,30 @@ struct ConversationView: View {
                     if conversation.find.isOpen {
                         FindBar(find: conversation.find)
                     }
+                    if let card = conversation.invitation {
+                        EventCard(
+                            card: card,
+                            model: EventCardActions(
+                                answer: { kind, series, note in
+                                    Task { await conversation.answerInvitation(kind, series: series, note: note) }
+                                },
+                                propose: { time, series in
+                                    Task { await conversation.proposeInvitation(at: time, series: series) }
+                                },
+                                add: { target, picked in
+                                    Task { await conversation.addInvitation(to: target, picked: picked) }
+                                },
+                                openInCalendar: { Task { await conversation.openInvitationInCalendar() } },
+                                open: { link in
+                                    if let url = URL(string: link) { openURL(url) }
+                                }))
+                    }
+                    if let note = conversation.cardUndo {
+                        CardUndoBar(
+                            note: note,
+                            undo: { Task { await conversation.undoReport() } },
+                            dismiss: { conversation.dismissCardUndo() })
+                    }
                     if let seal = conversation.seal {
                         SealCard(seal: seal)
                     }
@@ -94,6 +118,7 @@ struct ConversationView: View {
                         saveAllAttachments: { id in Task { await conversation.saveAll(message: id) } },
                         viewSource: { id in Task { await conversation.viewSource(message: id) } },
                         answerReceipt: { id, send in conversation.answerReceipt(id, send: send) },
+                        cardAction: { link in Task { await conversation.cardAction(link) } },
                         find: conversation.find,
                         zoom: conversation.zoom,
                         printer: conversation.printer,
@@ -127,6 +152,20 @@ struct ConversationView: View {
         // card follows each page and patch: the line ages as the hour nears.
         .task(id: [conversation.page?.id ?? 0, conversation.patch?.id ?? 0]) {
             await conversation.refreshQueued()
+        }
+        .sheet(
+            item: Binding(get: { conversation.pass }, set: { conversation.pass = $0 })
+        ) { pass in
+            PassSheet(pass: pass) { conversation.pass = nil }
+        }
+        .sheet(
+            item: Binding(get: { conversation.calendarChoice }, set: { conversation.calendarChoice = $0 })
+        ) { choice in
+            CalendarChoiceSheet(choice: choice) { target in
+                Task { await conversation.addBooking(choice.booking, to: target) }
+            } cancel: {
+                conversation.calendarChoice = nil
+            }
         }
         .popover(
             item: Binding(get: { conversation.card }, set: { if $0 == nil { conversation.closeCard() } }),

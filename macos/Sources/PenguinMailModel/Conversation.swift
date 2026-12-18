@@ -90,6 +90,24 @@ public final class Conversation {
     /// is gone, which gives the scratch copy back to Rust.
     public var quickLook: (URL, @escaping @MainActor () -> Void) -> Void = { _, _ in }
 
+    /// Opens a link or a file with the desktop. The host sets it.
+    public var openLink: (URL) -> Void = { _ in }
+    public var openFile: (URL) -> Void = { _ in }
+    /// Puts text on the clipboard. The host sets it.
+    public var copyText: (String) -> Void = { _ in }
+
+    /// The Undo a report offers, until it goes unused for a while.
+    public internal(set) var cardUndo: CardUndo?
+    /// The boarding pass sheet, while it is up.
+    public var pass: PassSheetData?
+    /// The calendars a booking can go on, while the person chooses.
+    public var calendarChoice: CalendarChoice?
+
+    /// How an answer to an invitation and a card's button are asked for;
+    /// tests put their own here to hold an answer.
+    @ObservationIgnored var answerer: (@MainActor (ThreadHandle, InvitationAnswerKind, Bool, String?) async throws -> InvitationAnswerOutcome)?
+    @ObservationIgnored var carder: (@MainActor (ThreadHandle, String) async throws -> CardAnswer)?
+
     /// Shows a message's source in a window of its own. The host sets it.
     public var showSource: (SourceData) -> Void = { _ in }
 
@@ -125,6 +143,9 @@ public final class Conversation {
         imageOffer = nil
         remember = nil
         translation = nil
+        cardUndo = nil
+        pass = nil
+        calendarChoice = nil
         seal = nil
         invitation = nil
         neverNote = nil
@@ -158,6 +179,9 @@ public final class Conversation {
         imageOffer = nil
         remember = nil
         translation = nil
+        cardUndo = nil
+        pass = nil
+        calendarChoice = nil
         seal = nil
         invitation = nil
         neverNote = nil

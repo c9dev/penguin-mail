@@ -380,6 +380,12 @@ final class AppCore {
         conversation.chooseFolder = { await FilePanels.chooseFolder() }
         conversation.showSource = { [weak core] data in core?.openSource(data) }
         conversation.quickLook = { url, closed in QuickLook.shared.show(url, closed: closed) }
+        conversation.openLink = { url in NSWorkspace.shared.open(url) }
+        conversation.openFile = { url in NSWorkspace.shared.open(url) }
+        conversation.copyText = { text in
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+        }
     }
 
     /// Hears the engine on its owner's thread and tells the main window's
