@@ -26,6 +26,9 @@ public final class SendingModel {
     /// Where a message goes that Undo or a failure gave back, with its
     /// changes unsaved. The host sets it to open the composer window.
     public var reopen: (DraftData) -> Void = { _ in }
+    /// Where a message the core wrote goes, as the assistant's drafts do.
+    /// The host sets it to open the composer window, its changes saved.
+    public var compose: (DraftData) -> Void = { _ in }
 
     private let mail: PenguinMail
     private var task: Task<Void, Never>?
@@ -101,6 +104,8 @@ public final class SendingModel {
             say(text)
         case .offered(let said, let offer):
             show(said, offering: offer)
+        case .compose(let draft):
+            compose(draft)
         }
     }
 
@@ -187,6 +192,7 @@ enum SendEvent: Sendable {
     case undone(DraftData)
     case toast(String)
     case offered(String, SaveOfferData)
+    case compose(DraftData)
 }
 
 /// The core's listener for sending. It is called on the owner's thread and
@@ -211,4 +217,5 @@ final class SendBridge: SendListener {
     func undone(draft: DraftData) { events.yield(.undone(draft)) }
     func toast(text: String) { events.yield(.toast(text)) }
     func offered(said: String, offer: SaveOfferData) { events.yield(.offered(said, offer)) }
+    func compose(draft: DraftData) { events.yield(.compose(draft)) }
 }

@@ -108,6 +108,9 @@ final class AppCore {
         }
         // A message Undo or a failure gave back is written again, unsaved.
         sending.reopen = { [unowned self] draft in openComposer(draft, unsaved: true) }
+        // A message the core wrote, as the assistant's drafts will be. One it
+        // never saved is the only copy, so its composer starts unsaved.
+        sending.compose = { [unowned self] draft in openComposer(draft, unsaved: draft.draftId == nil) }
     }
 
     /// Opens the store, the demo's when `demo` says so, and starts syncing.

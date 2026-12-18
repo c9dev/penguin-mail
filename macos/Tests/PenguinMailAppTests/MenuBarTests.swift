@@ -171,6 +171,20 @@ struct MenuBarTests {
         #expect(core.pending[plain.composer]?.unsaved == false)
     }
 
+    /// A draft the core wrote and never saved is the only copy of it, so
+    /// the composer opens unsaved; one it saved opens like any draft.
+    @Test func aDraftFromRustOpensAComposerUnsaved() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        let fresh = try await core.mail.blank(account: nil)
+        core.sending.apply(.compose(fresh))
+        #expect(core.pending[fresh.composer]?.unsaved == true)
+        var saved = try await core.mail.blank(account: nil)
+        saved.draftId = "assistant-draft"
+        core.sending.apply(.compose(saved))
+        #expect(core.pending[saved.composer]?.unsaved == false)
+    }
+
     @Test func theFormatMenuActsOnTheKeyComposer() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }

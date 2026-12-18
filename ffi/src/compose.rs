@@ -341,6 +341,10 @@ pub trait SendListener: Send + Sync {
     fn undone(&self, draft: DraftData);
     /// A line about the outbox, such as a message waiting there.
     fn toast(&self, text: String);
+    /// The core wrote a message and wants a composer on it, as the
+    /// assistant does for a draft it made. The window opens it as any
+    /// composer, its changes saved.
+    fn compose(&self, draft: DraftData);
     /// A message went out to people the sending account's address book
     /// lacks: the offer to save them replaces the plain `sent` line.
     fn offered(&self, said: String, offer: crate::recipients::SaveOfferData);
@@ -1155,6 +1159,32 @@ async fn forwarded_files(core: &Core, answering: &Answering, draft: &mut Draft) 
 }
 
 impl Owned {
+    /// Opens a composer on `draft`, which the assistant wrote. One that was
+    /// never saved gets the signature of the address it goes from; one the
+    /// assistant saved already is left as it was written, signature and all.
+    /// With nobody to open the composer the draft is dropped, and the reason
+    /// goes to the log and to the caller.
+    pub(crate) async fn compose_for_assistant(self: &Rc<Self>, draft: Draft) -> Result<(), String> {
+        let Some(listener) = self.composing.listener() else {
+            tracing::warn!("no window to open the assistant's draft in; it is dropped");
+            return Err(gettext("The app is closing."));
+        };
+        let draft = match draft.draft_id {
+            Some(_) => draft,
+            None => {
+                let settings = self.settings.settings();
+                let known = accounts(self, &settings)
+                    .await
+                    .map_err(|err| err.to_string())?;
+                with_outgoing(&self.core, &*self.settings, &settings, &known, |outgoing| {
+                    outgoing.signed(draft)
+                })
+            }
+        };
+        listener.compose(self.composing.open(draft, None));
+        Ok(())
+    }
+
     /// Asks Gmail for the send-as addresses of every account that is due,
     /// without making anyone wait: a composer opened later finds them.
     /// Due means a day since the last answer, so most calls ask nothing.
@@ -1700,6 +1730,36 @@ impl PenguinMail {
     }
 
     /// Sets who hears of the messages Swift sends, in place of any before.
+    /// The assistant's way in, for this crate's tests: a message with
+    /// `subject` from `account`, saved or not, opened in a composer.
+    #[cfg(feature = "fake")]
+    pub async fn assistant_composes(
+        &self,
+        account: i64,
+        subject: String,
+        saved: bool,
+    ) -> Result<(), FfiError> {
+        self.run(move |owned| -> Answer<()> {
+            Box::pin(async move {
+                let settings = owned.settings.settings();
+                let known = accounts(&owned, &settings).await?;
+                let mut draft = with_outgoing(&owned.core, &*owned.settings, &settings, &known, |o| {
+                    o.blank(account)
+                });
+                draft.subject = subject;
+                draft.markdown = "Hello".into();
+                if saved {
+                    draft.draft_id = Some("assistant-draft".into());
+                }
+                owned
+                    .compose_for_assistant(draft)
+                    .await
+                    .map_err(|reason| FfiError::Failed { reason })
+            })
+        })
+        .await?
+    }
+
     pub fn on_sending(&self, listener: Arc<dyn SendListener>) {
         self.post(move |owned| {
             owned.composing.listener.replace(Some(listener));

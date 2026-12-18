@@ -31,6 +31,7 @@ pub(crate) enum Heard {
     Undone(DraftData),
     Toast(String),
     Offered(String, mailrs_ffi::SaveOfferData),
+    Composed(DraftData),
 }
 
 struct Recorder(async_channel::Sender<Heard>);
@@ -56,6 +57,9 @@ impl SendListener for Recorder {
     }
     fn offered(&self, said: String, offer: mailrs_ffi::SaveOfferData) {
         let _ = self.0.try_send(Heard::Offered(said, offer));
+    }
+    fn compose(&self, draft: DraftData) {
+        let _ = self.0.try_send(Heard::Composed(draft));
     }
 }
 
@@ -1244,5 +1248,79 @@ fn an_account_that_makes_no_masked_addresses_says_so() {
             panic!("{mode:?}: the demo's Gmail makes none");
         };
         assert!(reason.starts_with("Could not make a masked address: "), "{mode:?}: {reason}");
+    }
+}
+
+#[test]
+fn an_assistant_draft_with_no_saved_id_gets_the_signature() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (account, email) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings
+                .signatures
+                .insert(email.to_lowercase(), "Ann Lee\nPenguin Office".into());
+        });
+        running.mail.accounts_changed();
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.assistant_composes(account, "Lunch".into(), false))
+            .expect("the assistant's draft opens");
+        let Heard::Composed(draft) = next(&mut running, &hearing) else {
+            panic!("{mode:?}: a composer was asked for");
+        };
+        assert_eq!(draft.subject, "Lunch", "{mode:?}");
+        assert!(
+            draft.html.contains("Penguin Office"),
+            "{mode:?}: signed: {}",
+            draft.html
+        );
+    }
+}
+
+#[test]
+fn an_assistant_draft_that_was_saved_is_left_as_written() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (account, email) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings
+                .signatures
+                .insert(email.to_lowercase(), "Ann Lee\nPenguin Office".into());
+        });
+        running.mail.accounts_changed();
+        let mail = Arc::clone(&running.mail);
+        running
+            .wait(30, mail.assistant_composes(account, "Lunch".into(), true))
+            .expect("the assistant's draft opens");
+        let Heard::Composed(draft) = next(&mut running, &hearing) else {
+            panic!("{mode:?}: a composer was asked for");
+        };
+        assert!(!draft.html.contains("Penguin Office"), "{mode:?}: {}", draft.html);
+        assert_eq!(draft.draft_id.as_deref(), Some("assistant-draft"), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_listener_that_went_away_drops_the_draft_with_a_log() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        // Nobody listens: there is no window to open the draft in.
+        let (account, _) = account(&mut running);
+        let mail = Arc::clone(&running.mail);
+        let refused = running.wait(30, mail.assistant_composes(account, "Lunch".into(), false));
+        assert!(
+            matches!(&refused, Err(FfiError::Failed { reason }) if reason == "The app is closing."),
+            "{mode:?}: {refused:?}"
+        );
+        // And no composer was left open for it.
+        let mail = Arc::clone(&running.mail);
+        let draft = running.wait(30, mail.blank(Some(account))).unwrap();
+        assert_eq!(draft.composer, 0, "{mode:?}: the dropped draft took no composer");
     }
 }
