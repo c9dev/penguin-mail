@@ -7,6 +7,7 @@ the [releases page](https://github.com/c9dev/penguin-mail/releases).
 
 ### New
 
+- A Preview toggle at the end of the signature box's bar in Preferences shows the signature the way messages carry it.
 - Bold, Italic and Link buttons above the signature box in Preferences, with Ctrl+B, Ctrl+I and Ctrl+K, write the Markdown for you, or the tags in a signature written in HTML.
 - A one-line installer for Linux. Paste the line from the README into a terminal and it installs Penguin Mail the way that suits your system. It also works on Linux Mint, Pop!_OS and other systems built on Ubuntu, Debian or Fedora. Run it again to update the app.
 - Underline, color and highlight words, and align lines left, center, right or justified, while you write. The color and highlight pickers and the alignment menu hide while you write in Markdown, which has no marks for them.

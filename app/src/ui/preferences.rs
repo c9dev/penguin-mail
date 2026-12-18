@@ -791,8 +791,10 @@ fn signature_row(
         .build();
     let bar = super::signature_format::bar(&view);
     bar.set_margin_start(6);
+    bar.set_margin_end(6);
+    let shown = super::signature_preview::toggle(&bar, &frame, &view, &account.email);
     row.add_row(&bar);
-    row.add_row(&frame);
+    row.add_row(&shown);
     if account.provider == mailrs_domain::Provider::Gmail {
         let import = gtk::Button::builder()
             .label(gettext("Import from Gmail"))
