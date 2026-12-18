@@ -43,7 +43,7 @@ struct ComposeModelTests {
         draft.to = ["ann@example.org"]
         draft.subject = "Round trip"
         draft.html = RichTextBridge.html(from: written)
-        #expect(try await mail.send(draft: draft) == .handed)
+        #expect(try await mail.send(draft: draft, when: .now, answer: nil) == .handed)
         try await until("the queued message") { sending.waiting != nil }
         await sending.undo()
         try await until("the reopened draft") { !reopened.isEmpty }
@@ -310,5 +310,114 @@ struct ComposeModelTests {
         #expect(ComposeModel(mail: mail, draft: draft).showsBcc == false)
         draft.bcc = ["bob@example.org"]
         #expect(ComposeModel(mail: mail, draft: draft).showsBcc == true)
+    }
+
+    // MARK: The send gate's questions and Send Later
+
+    func promising(_ mail: PenguinMail) async throws -> DraftData {
+        var draft = try await mail.blank(account: nil)
+        draft.to = ["ann@example.org"]
+        draft.subject = "Contract"
+        draft.html = "<p>Please see attached.</p>"
+        return draft
+    }
+
+    @Test func aMessageThatPromisesAFileAsksAndAddAttachmentOpensThePanel() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await promising(mail))
+        var panels = 0
+        model.chooseFiles = {
+            panels += 1
+            return []
+        }
+        await model.send()
+        #expect(model.question?.kind == .missingFile)
+        #expect(model.phase == .editing)
+        await model.stayAndFix()
+        #expect(model.question == nil)
+        #expect(panels == 1)
+    }
+
+    @Test func sendAnywayHandsItOver() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await promising(mail))
+        var closed = 0
+        model.closeWindow = { closed += 1 }
+        await model.send()
+        #expect(model.question != nil)
+        await model.goAnyway()
+        #expect(model.phase == .handed)
+        #expect(model.question == nil)
+        #expect(closed == 1)
+    }
+
+    @Test func sendLaterCarriesTheChosenTime() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await promising(mail))
+        var asked: [SendWhenData] = []
+        model.sender = { _, when, _ in
+            asked.append(when)
+            return .handed
+        }
+        let date = Date().addingTimeInterval(7200)
+        await model.schedule(at: date)
+        #expect(asked == [.at(millis: Int64(date.timeIntervalSince1970 * 1000))])
+        #expect(model.choosingTime == false)
+        #expect(model.phase == .handed)
+    }
+
+    @Test func theTimeSheetOffersRustsPresets() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await promising(mail))
+        await model.start()
+        #expect(model.laterChoices.count >= 2)
+        #expect(model.laterChoices.allSatisfy { $0.label.hasPrefix(tr("Send {when}").prefix(4)) })
+    }
+
+    @Test func aClosedComposerDropsAHeldQuestion() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await promising(mail))
+        // Rust's question is held until the window has closed.
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        model.sender = { _, _, _ in
+            for await _ in gate { break }
+            return .ask(
+                question: SendQuestion(
+                    kind: .missingFile, title: "t", detail: "d", safe: "s", go: "g"))
+        }
+        let sending = Task { await model.send() }
+        try await until("the send to reach Rust") { model.phase == .sending }
+        await Task.yield()
+        model.stop()
+        release.yield()
+        await sending.value
+        #expect(model.question == nil, "a closed window keeps no late question")
+    }
+
+    @Test func aClosedSendLaterSheetDropsItsAnswer() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        let model = ComposeModel(mail: mail, draft: try await promising(mail))
+        var closed = 0
+        model.closeWindow = { closed += 1 }
+        let (gate, release) = AsyncStream<Void>.makeStream()
+        model.sender = { _, _, _ in
+            for await _ in gate { break }
+            return .handed
+        }
+        model.choosingTime = true
+        let scheduling = Task { await model.schedule(at: Date().addingTimeInterval(7200)) }
+        try await until("the send to reach Rust") { model.phase == .sending }
+        await Task.yield()
+        model.stop()
+        release.yield()
+        await scheduling.value
+        #expect(closed == 0, "a window that went has nothing to close")
+        #expect(model.choosingTime == false)
     }
 }

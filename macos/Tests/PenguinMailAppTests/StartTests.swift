@@ -51,7 +51,22 @@ struct StartTests {
         #expect(accounts.count == 6)
     }
 
+    @Test func aMessageThatStartsAsMarkdownOpensStyledUntilTheEditorWritesMarkdown() async throws {
+        let core = try AppCore.open(demo: true)
+        defer { core.close() }
+        var draft = try await core.mail.blank(account: nil)
+        draft.html = "<p>Hello <strong>Ann</strong></p>"
+        draft = try await core.mail.switchFormat(draft: draft, to: .markdown)
+        #expect(draft.format == .markdown)
+        core.openComposer(draft)
+        try await until("the composer's draft") { core.pending[draft.composer] != nil }
+        let opened = try #require(core.pending[draft.composer]).draft
+        #expect(opened.format == .rich)
+        #expect(opened.html.contains("<strong>Ann</strong>"))
+    }
+
     @Test func aSecondCoreOnTheSameRealFolderIsRefused() throws {
+
         let root = try realFolder("second-copy")
         defer { leave(root) }
         let first = try AppCore.open(demo: false)

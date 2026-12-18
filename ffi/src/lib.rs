@@ -65,8 +65,11 @@ pub use notify::{
     NoticeButtonData, NoticeButtonKind, NoticeData, NoticeOutcome, Notifier,
 };
 pub use compose::{
-    AttachmentFile, DraftData, Identity, QuitOutcome, ReplyKindData, SendListener, SendOutcome,
-    quit_patience_seconds,
+    AttachmentFile, DraftData, Identity, LaterChoice, LockedData, QuitOutcome, ReplyKindData,
+    SendAnswer, SendListener, SendOutcome, SendQuestion, SendQuestionKind, SendWhenData,
+    WritingFormat, quit_patience_seconds, scheduled_line,
+
+
 };
 pub use customize::{
     CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData,

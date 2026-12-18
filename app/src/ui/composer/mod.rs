@@ -2234,17 +2234,9 @@ impl Composer {
     /// for Send Anyway, false for Add Attachment, and nothing when the
     /// dialog closes.
     async fn confirm_no_file(&self, promise: &Promise) -> Option<bool> {
-        let dialog = adw::AlertDialog::new(
-            Some(&gettext("Attachment Missing?")),
-            Some(&fill(
-                &gettext("The message says “{sentence}” and carries no file."),
-                &[("sentence", &promise.sentence)],
-            )),
-        );
-        dialog.add_responses(&[
-            ("attach", &gettext("Add Attachment")),
-            ("send", &gettext("Send Anyway")),
-        ]);
+        let question = mailrs_client::compose::missing_file_question(promise);
+        let dialog = adw::AlertDialog::new(Some(&question.title), Some(&question.detail));
+        dialog.add_responses(&[("attach", &question.safe), ("send", &question.go)]);
         dialog.set_response_appearance("send", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("attach"));
         match self
@@ -2264,17 +2256,10 @@ impl Composer {
     /// open.
     async fn confirm_readable(&self) -> bool {
         let reason = self.encrypt_note.label();
-        let dialog = adw::AlertDialog::new(
-            Some(&gettext("Send Without Encryption?")),
-            Some(&fill(
-                &gettext("This message was to go out encrypted, and it cannot be. {reason}"),
-                &[("reason", &reason)],
-            )),
-        );
-        dialog.add_responses(&[
-            ("cancel", &gettext("Cancel")),
-            ("send", &gettext("Send Readable")),
-        ]);
+        let question = mailrs_client::compose::readable_question(&reason);
+        let dialog = adw::AlertDialog::new(Some(&question.title), Some(&question.detail));
+        dialog.add_responses(&[("cancel", &question.safe), ("send", &question.go)]);
+
         dialog.set_response_appearance("send", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");

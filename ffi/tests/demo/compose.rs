@@ -16,7 +16,8 @@ use mailrs_client::settings::{Settings, UndoSend};
 use mailrs_domain::translate::gettext;
 use mailrs_domain::{AccountId, Address, MessageMeta};
 use mailrs_ffi::{
-    DraftData, FfiError, QuitOutcome, ReplyKindData, SendListener, SendOutcome, ThreadKey,
+    DraftData, FfiError, QuitOutcome, ReplyKindData, SendAnswer, SendListener, SendOutcome,
+    SendQuestionKind, SendWhenData, ThreadKey,
 };
 
 /// One thing the send listener heard. A test that fails prints the
@@ -442,7 +443,7 @@ fn a_draft_without_recipients_is_refused_with_the_gate_reason() {
         assert_eq!(problems, std::slice::from_ref(&reason), "{mode:?}");
         let mail = Arc::clone(&running.mail);
         let outcome = running
-            .wait(30, mail.send(draft))
+            .wait(30, mail.send(draft, SendWhenData::Now, None))
             .expect("the send answers");
         assert_eq!(
             outcome,
@@ -472,7 +473,7 @@ fn send_with_undo_queues_and_undo_cancels() {
         draft.html = "<p>On reflection, no.</p>".into();
         let mail = Arc::clone(&running.mail);
         let outcome = running
-            .wait(30, mail.send(draft))
+            .wait(30, mail.send(draft, SendWhenData::Now, None))
             .expect("the send answers");
         assert_eq!(outcome, SendOutcome::Handed, "{mode:?}");
         let Heard::Queued { seconds, token } = next(&mut running, &hearing) else {
@@ -523,7 +524,7 @@ fn a_send_with_undo_off_goes_out_and_says_so() {
         draft.subject = "Right away".into();
         let mail = Arc::clone(&running.mail);
         let outcome = running
-            .wait(30, mail.send(draft))
+            .wait(30, mail.send(draft, SendWhenData::Now, None))
             .expect("the send answers");
         assert_eq!(outcome, SendOutcome::Handed, "{mode:?}");
         let heard = next(&mut running, &hearing);
@@ -546,7 +547,7 @@ fn closing_inside_the_undo_delay_sends_the_message() {
     draft.subject = "Before I go".into();
     let mail = Arc::clone(&running.mail);
     running
-        .wait(30, mail.send(draft))
+        .wait(30, mail.send(draft, SendWhenData::Now, None))
         .expect("the send answers");
     let Heard::Queued { .. } = next(&mut running, &hearing) else {
         panic!("Undo is offered first");
@@ -585,7 +586,7 @@ fn quitting_sends_a_message_held_for_undo() {
     draft.subject = "Before I go".into();
     let mail = Arc::clone(&running.mail);
     running
-        .wait(30, mail.send(draft))
+        .wait(30, mail.send(draft, SendWhenData::Now, None))
         .expect("the send answers");
     let Heard::Queued { .. } = next(&mut running, &hearing) else {
         panic!("Undo is offered first");
@@ -689,7 +690,7 @@ fn a_closed_composer_is_refused() {
             "{mode:?}: {saved:?}"
         );
         let mail = Arc::clone(&running.mail);
-        let sent = running.wait(30, mail.send(draft));
+        let sent = running.wait(30, mail.send(draft, SendWhenData::Now, None));
         assert!(
             matches!(sent, Err(FfiError::Failed { .. })),
             "{mode:?}: {sent:?}"
@@ -761,5 +762,265 @@ fn a_mailto_link_fills_in_a_new_message() {
             "{mode:?}: {}",
             draft.html
         );
+    }
+}
+
+#[test]
+fn a_new_draft_opens_in_the_format_the_settings_name() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, email) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings
+                .signatures
+                .insert(email.to_lowercase(), "Ann Lee\nPenguin Office".into());
+        });
+        running.mail.accounts_changed();
+        let rich = blank(&mut running, account);
+        assert_eq!(rich.format, mailrs_ffi::WritingFormat::Rich, "{mode:?}");
+        assert!(rich.markdown.is_empty(), "{mode:?}: {:?}", rich.markdown);
+        assert!(rich.html.contains("Penguin Office"), "{mode:?}");
+        change_settings(&mut running, |settings| {
+            settings.compose_format = mailrs_client::settings::ComposeFormat::Markdown;
+        });
+        running.mail.accounts_changed();
+        let markdown = blank(&mut running, account);
+        assert_eq!(markdown.format, mailrs_ffi::WritingFormat::Markdown, "{mode:?}");
+        assert!(markdown.html.is_empty(), "{mode:?}: {:?}", markdown.html);
+        assert!(markdown.markdown.contains("Penguin Office"), "{mode:?}");
+    }
+}
+
+#[test]
+fn a_markdown_draft_keeps_its_source_through_a_save() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        change_settings(&mut running, |settings| {
+            settings.compose_format = mailrs_client::settings::ComposeFormat::Markdown;
+        });
+        running.mail.accounts_changed();
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Plan".into();
+        draft.markdown = "**Hello**\n\n- one\n- two".into();
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save(draft.clone()))
+            .expect("the draft saves");
+        let back = reopen(&mut running, account, saved);
+        assert!(back.markdown.contains("**Hello**"), "{mode:?}: {:?}", back.markdown);
+        assert!(back.markdown.contains("- two"), "{mode:?}: {:?}", back.markdown);
+
+    }
+}
+
+#[test]
+fn a_read_receipt_reaches_the_saved_draft() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.html = "<p>Please confirm.</p>".into();
+        assert!(!draft.receipt, "{mode:?}: off unless asked for");
+        draft.receipt = true;
+        let mail = Arc::clone(&running.mail);
+        let saved = running
+            .wait(30, mail.save(draft))
+            .expect("the draft saves");
+        let back = reopen(&mut running, account, saved);
+        assert!(back.receipt, "{mode:?}");
+    }
+}
+
+#[test]
+fn writing_the_other_way_keeps_the_words() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.html = "<p>Hello <strong>Ann</strong></p>".into();
+        let mail = Arc::clone(&running.mail);
+        let as_markdown = running
+            .wait(30, mail.switch_format(draft, mailrs_ffi::WritingFormat::Markdown))
+            .expect("the format switches");
+        assert_eq!(as_markdown.format, mailrs_ffi::WritingFormat::Markdown, "{mode:?}");
+        assert!(as_markdown.markdown.contains("Hello **Ann**"), "{mode:?}: {:?}", as_markdown.markdown);
+        assert!(as_markdown.html.is_empty(), "{mode:?}");
+        let mail = Arc::clone(&running.mail);
+        let back = running
+            .wait(30, mail.switch_format(as_markdown, mailrs_ffi::WritingFormat::Rich))
+            .expect("and back");
+        assert!(back.html.contains("<strong>Ann</strong>"), "{mode:?}: {:?}", back.html);
+        assert!(back.markdown.is_empty(), "{mode:?}");
+    }
+}
+
+/// A message to Ann that promises a file in its words.
+fn promising(running: &mut Running, account: AccountId) -> DraftData {
+    let mut draft = blank(running, account);
+    draft.to = vec!["ann@example.com".into()];
+    draft.subject = "Contract".into();
+    draft.html = "<p>Please see attached.</p>".into();
+    draft
+}
+
+fn send_with(
+    running: &mut Running,
+    draft: DraftData,
+    when: SendWhenData,
+    answer: Option<SendAnswer>,
+) -> SendOutcome {
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(30, mail.send(draft, when, answer))
+        .expect("the send answers")
+}
+
+#[test]
+fn a_message_that_promises_a_file_asks_and_send_anyway_hands_it_over() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let draft = promising(&mut running, account);
+        let SendOutcome::Ask { question } =
+            send_with(&mut running, draft.clone(), SendWhenData::Now, None)
+        else {
+            panic!("{mode:?}: the promise is asked about");
+        };
+        assert_eq!(question.kind, SendQuestionKind::MissingFile, "{mode:?}");
+        assert!(question.detail.contains("see attached"), "{mode:?}: {question:?}");
+        assert_eq!(question.safe, gettext("Add Attachment"), "{mode:?}");
+        assert_eq!(question.go, gettext("Send Anyway"), "{mode:?}");
+        // The composer is still open: Add Attachment is a click, not a call.
+        let mail = Arc::clone(&running.mail);
+        assert!(running.wait(30, mail.check(draft.clone())).is_ok(), "{mode:?}");
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::Now, Some(SendAnswer::SendAnyway)),
+            SendOutcome::Handed,
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn send_anyway_is_remembered_by_the_composer_that_heard_it() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = promising(&mut running, account);
+        let to = std::mem::take(&mut draft.to);
+        // Answered, but nothing to send to: the answer is kept anyway.
+        let SendOutcome::Refused { .. } = send_with(
+            &mut running,
+            draft.clone(),
+            SendWhenData::Now,
+            Some(SendAnswer::SendAnyway),
+        ) else {
+            panic!("{mode:?}: no recipient");
+        };
+        draft.to = to;
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::Now, None),
+            SendOutcome::Handed,
+            "{mode:?}: not asked twice"
+        );
+    }
+}
+
+#[test]
+fn a_file_that_travels_with_the_message_keeps_the_promise() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let (account, _) = account(&mut running);
+        let mut draft = promising(&mut running, account);
+        draft.attachments.push(mailrs_ffi::AttachmentFile {
+            filename: "contract.pdf".into(),
+            mime_type: "application/pdf".into(),
+            data: b"%PDF-1.4".to_vec(),
+            content_id: None,
+        });
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::Now, None),
+            SendOutcome::Handed,
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn the_check_can_be_turned_off() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        change_settings(&mut running, |settings| settings.check_attachments = false);
+        running.mail.accounts_changed();
+        let (account, _) = account(&mut running);
+        let draft = promising(&mut running, account);
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::Now, None),
+            SendOutcome::Handed,
+            "{mode:?}"
+        );
+    }
+}
+
+#[test]
+fn send_later_goes_at_the_time_and_not_before_now() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let mut running = Running::open(mode);
+        let hearing = listen(&running);
+        let (account, _) = account(&mut running);
+        let mut draft = blank(&mut running, account);
+        draft.to = vec!["ann@example.com".into()];
+        draft.subject = "Later".into();
+        draft.html = "<p>Tomorrow.</p>".into();
+        let past = mailrs_sync::now_millis() - 60_000;
+        let SendOutcome::Refused { problems } = send_with(
+            &mut running,
+            draft.clone(),
+            SendWhenData::At { millis: past },
+            None,
+        ) else {
+            panic!("{mode:?}: a time that has passed is refused");
+        };
+        assert_eq!(problems, [gettext("Choose a time in the future")], "{mode:?}");
+        let later = mailrs_sync::now_millis() + 3_600_000;
+        assert_eq!(
+            send_with(&mut running, draft, SendWhenData::At { millis: later }, None),
+            SendOutcome::Handed,
+            "{mode:?}"
+        );
+        let Heard::Toast(said) = next(&mut running, &hearing) else {
+            panic!("{mode:?}: it says when the message will go");
+        };
+        assert!(said.starts_with("Will send"), "{mode:?}: {said}");
+        assert!(
+            outbox_holds(&mut running).contains(&"Later".to_string()),
+
+            "{mode:?}: the message waits for its time"
+        );
+    }
+}
+
+#[test]
+fn the_send_later_choices_are_the_presets_in_words() {
+    for mode in BOTH {
+        let _demo = demo_lock();
+        let running = Running::open(mode);
+        let now = mailrs_sync::now_millis();
+        let choices = running.mail.send_later_choices();
+        assert!(choices.len() >= 2, "{mode:?}: {choices:?}");
+        assert!(choices.iter().all(|c| c.at > now), "{mode:?}: {choices:?}");
+        assert!(choices.iter().all(|c| !c.label.is_empty()), "{mode:?}: {choices:?}");
     }
 }

@@ -37,7 +37,23 @@ public struct ComposeView: View {
         }
         .background(.background)
         .navigationTitle(model.title)
+        .navigationSubtitle(model.scheduledLine ?? "")
         .toolbar { toolbar }
+        .alert(
+            model.question?.title ?? "",
+            isPresented: Binding(get: { model.question != nil }, set: { _ in }),
+            presenting: model.question
+        ) { asked in
+            Button(asked.safe, role: asked.kind == .readable ? .cancel : nil) {
+                Task { await model.stayAndFix() }
+            }
+            Button(asked.go, role: asked.kind == .readable ? .destructive : nil) {
+                Task { await model.goAnyway() }
+            }
+        } message: { asked in
+            Text(asked.detail)
+        }
+        .sheet(isPresented: $model.choosingTime) { SendLaterSheet(model: model) }
         .background {
             // Mail sends on Command-Shift-D, which the toolbar's Send
             // carries; Command-Return, which this composer always took,
@@ -74,8 +90,18 @@ public struct ComposeView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
-            Button(action: send) {
+            Menu {
+                ForEach(model.laterChoices, id: \.at) { choice in
+                    Button(choice.label) {
+                        Task { await model.send(when: .at(millis: choice.at)) }
+                    }
+                }
+                Divider()
+                Button(tr("Choose a Time…")) { model.choosingTime = true }
+            } label: {
                 Label(tr("Send"), systemImage: "paperplane")
+            } primaryAction: {
+                send()
             }
             .keyboardShortcut("d", modifiers: [.command, .shift])
             .disabled(model.phase != .editing)

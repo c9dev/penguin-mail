@@ -76,7 +76,7 @@ struct QuitTests {
         var draft = try await core.mail.blank(account: nil)
         draft.to = ["ann@example.com"]
         draft.subject = "Before I go"
-        _ = try await core.mail.send(draft: draft)
+        _ = try await core.mail.send(draft: draft, when: .now, answer: nil)
         try await until("the Undo offer") { core.sending.waiting != nil }
         #expect(await core.prepareToQuit())
         try await until("the line after the send") { core.sending.notice != nil }

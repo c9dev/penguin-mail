@@ -58,6 +58,13 @@ public final class ComposeModel {
     /// try again or discard.
     public private(set) var closeFailed = false
 
+    /// What the send gate asks, while the window waits for the answer.
+    public private(set) var question: SendQuestion?
+    /// The times Send Later offers under Send.
+    public private(set) var laterChoices: [LaterChoice] = []
+    /// Whether the sheet that asks for a time shows.
+    public var choosingTime = false
+
     /// Called once the window can go: after a send, a save, or a discard.
     public var closeWindow: () -> Void = {}
     /// Asks the host's file panel for files to attach.
@@ -65,8 +72,16 @@ public final class ComposeModel {
     /// How long after the last edit the draft saves.
     var autosaveDelay = Duration.seconds(2)
 
+    /// How a message goes to Rust. A test holds an answer here.
+    @ObservationIgnored var sender: (@MainActor (DraftData, SendWhenData, SendAnswer?) async throws -> SendOutcome)?
+
     private let mail: PenguinMail
     private let base: DraftData
+    /// Set once the window is gone, so an answer that comes late changes
+    /// nothing.
+    private var stopped = false
+    /// When the message the gate asked about was to go.
+    private var askedWhen = SendWhenData.now
     /// How many edits the writer made, and how many of them a save holds.
     private var edits = 0
     private var savedEdits = 0
@@ -116,12 +131,23 @@ public final class ComposeModel {
 
     /// Reads the addresses the message may go out from.
     public func start() async {
-        identities = (try? await mail.identities()) ?? []
+        laterChoices = mail.sendLaterChoices()
+        let found = (try? await mail.identities()) ?? []
+        guard !stopped else { return }
+        identities = found
     }
 
     /// Lets go of what the model started.
     public func stop() {
+        stopped = true
         autosave?.cancel()
+        question = nil
+        choosingTime = false
+    }
+
+    /// The line under the title of a message that waits for its time.
+    public var scheduledLine: String? {
+        base.sendAt.map { PenguinMailFFI.scheduledLine(at: $0) }
     }
 
     public var title: String {
@@ -369,21 +395,35 @@ public final class ComposeModel {
 
     /// Checks the message and hands it to sending. A problem stays in the
     /// window; a message the core took closes it.
-    public func send() async {
+    public func send(when: SendWhenData = .now, answer: SendAnswer? = nil) async {
         guard phase == .editing else { return }
         autosave?.cancel()
         phase = .sending
+        question = nil
         do {
             let data = draftData()
             let found = try await mail.check(draft: data)
+            guard !stopped else { return }
             if !found.isEmpty {
                 problems = found
                 phase = .editing
                 return
             }
-            switch try await mail.send(draft: data) {
+            let outcome: SendOutcome
+            if let sender {
+                outcome = try await sender(data, when, answer)
+            } else {
+                outcome = try await mail.send(draft: data, when: when, answer: answer)
+            }
+            guard !stopped else { return }
+            switch outcome {
             case .refused(let found):
                 problems = found
+                phase = .editing
+            case .ask(let asked):
+                problems = []
+                question = asked
+                askedWhen = when
                 phase = .editing
             case .handed:
                 problems = []
@@ -391,9 +431,32 @@ public final class ComposeModel {
                 closeWindow()
             }
         } catch {
+            guard !stopped else { return }
             problems = [Self.words(error)]
             phase = .editing
         }
+    }
+
+    /// The writer answered the gate's question with the button that lets
+    /// the message go.
+    public func goAnyway() async {
+        guard let asked = question else { return }
+        let answer: SendAnswer = asked.kind == .readable ? .sendReadable : .sendAnyway
+        await send(when: askedWhen, answer: answer)
+    }
+
+    /// The writer answered with the button that keeps the message here:
+    /// for a missing file the file panel opens, as Add Attachment says.
+    public func stayAndFix() async {
+        guard let asked = question else { return }
+        question = nil
+        if asked.kind == .missingFile { await attachFromPanel() }
+    }
+
+    /// The sheet's Schedule: sends the message at `date`.
+    public func schedule(at date: Date) async {
+        choosingTime = false
+        await send(when: .at(millis: Int64(date.timeIntervalSince1970 * 1000)))
     }
 
     /// Whether leaving the message would lose nothing: nothing is in it, or

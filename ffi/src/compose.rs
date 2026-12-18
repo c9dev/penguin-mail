@@ -34,7 +34,8 @@ use mailrs_client::open_thread::Answering;
 use mailrs_client::open_thread::core_thread::CoreThread;
 use mailrs_client::richtext::RichBody;
 use mailrs_client::sending::{HeldId, SendNotices, SendSettings, Sent, Signature, Unkept};
-use mailrs_client::settings::{AccountUse, Settings};
+use mailrs_client::settings::{AccountUse, ComposeFormat, Settings};
+use mailrs_domain::translate::{fill, gettext};
 use mailrs_domain::{Account, AccountId, Address, MessageMeta, Role};
 
 use crate::listing::ThreadKey;
@@ -56,6 +57,33 @@ pub struct AttachmentFile {
     pub content_id: Option<String>,
 }
 
+/// How a body is written: with its styles on the words, or as Markdown
+/// source. The settings name the one a message starts as.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum WritingFormat {
+    Rich,
+    Markdown,
+}
+
+impl From<ComposeFormat> for WritingFormat {
+    fn from(format: ComposeFormat) -> WritingFormat {
+        match format {
+            ComposeFormat::Rich => WritingFormat::Rich,
+            ComposeFormat::Markdown => WritingFormat::Markdown,
+        }
+    }
+}
+
+/// Why a message shows read-only: a Send Later message the server still
+/// holds, which nothing here may send, save or change.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct LockedData {
+    pub notice: String,
+    /// The conversation whose Cancel Send the banner offers, when the
+    /// server lets it be canceled.
+    pub cancel: Option<ThreadKey>,
+}
+
 /// A message as a composer shows it.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct DraftData {
@@ -69,8 +97,21 @@ pub struct DraftData {
     pub subject: String,
     /// The body, with the signature and any quote in it.
     pub html: String,
+    /// How the body is written. In `Markdown` the source is `markdown` and
+    /// `html` is empty; in `Rich` it is `html` and `markdown` is empty.
+    pub format: WritingFormat,
+    pub markdown: String,
+    /// Sign and encrypt the message, and ask for a read receipt.
+    pub sign: bool,
+    pub encrypt: bool,
+    pub receipt: bool,
+    /// When a scheduled message goes out, as milliseconds since 1970.
+    pub send_at: Option<i64>,
+    /// Set while the message shows read-only.
+    pub locked: Option<LockedData>,
     pub attachments: Vec<AttachmentFile>,
     /// The conversation it answers or forwards, and the message.
+
     pub reply_to: Option<ThreadKey>,
     /// The saved draft it writes over, once there is one.
     pub draft_id: Option<String>,
@@ -115,13 +156,134 @@ impl From<ReplyKindData> for ReplyKind {
 pub enum SendOutcome {
     /// It cannot go, and these say why, as [`PenguinMail::check`] does.
     Refused { problems: Vec<String> },
+    /// The writer is asked something first. The composer is still open:
+    /// call `send` again with the answer, or edit the message.
+    Ask { question: SendQuestion },
     /// Handed to sending. The [`SendListener`] hears what becomes of it.
     Handed,
+}
+
+/// When a message goes out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SendWhenData {
+    /// After the Undo Send delay.
+    Now,
+    /// At a time, in milliseconds since 1970.
+    At { millis: i64 },
+}
+
+impl From<SendWhenData> for SendWhen {
+    fn from(when: SendWhenData) -> SendWhen {
+        match when {
+            SendWhenData::Now => SendWhen::Now,
+            SendWhenData::At { millis } => SendWhen::At(millis),
+        }
+    }
+}
+
+/// Which question the send gate asks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SendQuestionKind {
+    /// The message promises a file and carries none.
+    MissingFile,
+    /// The message was to go out encrypted and cannot.
+    Readable,
+}
+
+/// What the send gate asks, in Rust's words. `safe` keeps the message
+/// here and `go` sends it all the same.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SendQuestion {
+    pub kind: SendQuestionKind,
+    pub title: String,
+    pub detail: String,
+    pub safe: String,
+    pub go: String,
+}
+
+/// The answer to a [`SendQuestion`] that lets the message go.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SendAnswer {
+    SendAnyway,
+    SendReadable,
+}
+
+/// A time Send Later offers.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct LaterChoice {
+    pub label: String,
+    pub at: i64,
+}
+
+/// What stands between a message and its sending, as far as the gate
+/// knows after the writer's answers so far.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Step {
+    Refuse(String),
+    Ask(SendQuestion),
+    Go,
+}
+
+impl From<(SendQuestionKind, compose::Question)> for SendQuestion {
+    fn from((kind, question): (SendQuestionKind, compose::Question)) -> SendQuestion {
+        SendQuestion {
+            kind,
+            title: question.title,
+            detail: question.detail,
+            safe: question.safe,
+            go: question.go,
+        }
+    }
+}
+
+/// The gate's next word about `draft`, over what `composer` remembers.
+fn step(
+    composer: &Composer,
+    draft: &Draft,
+    when: SendWhen,
+    now: mailrs_domain::EpochMillis,
+    check_attachments: bool,
+) -> Step {
+    let asking = Asking {
+        secret: composer.secret.get(),
+        attachments: check_attachments && !composer.file_answered.get(),
+    };
+    match compose::gate(draft, when, now, asking) {
+        Gate::Refuse(problem) => Step::Refuse(problem),
+        Gate::ConfirmReadable => Step::Ask(
+            (
+                SendQuestionKind::Readable,
+                compose::readable_question(&composer.unreadable.borrow()),
+            )
+                .into(),
+        ),
+        Gate::ConfirmNoFile(promise) => Step::Ask(
+            (
+                SendQuestionKind::MissingFile,
+                compose::missing_file_question(&promise),
+            )
+                .into(),
+        ),
+        Gate::Send => Step::Go,
+    }
 }
 
 /// How long a quit waits for the messages held for Undo Send and for the
 /// open composers to keep their words, in seconds. One number for both Mac
 /// apps and the GTK one: [`mailrs_client::sending::QUIT_PATIENCE`].
+/// The line under the title of a message that waits for its time:
+/// "Scheduled to send tomorrow at 8:00".
+#[uniffi::export]
+pub fn scheduled_line(at: i64) -> String {
+    fill(
+        &gettext("Scheduled to send {when}"),
+        &[(
+            "when",
+            &mailrs_client::format::future_date(at, chrono::Local::now()),
+        )],
+    )
+}
+
 #[uniffi::export]
 pub fn quit_patience_seconds() -> u32 {
     u32::try_from(mailrs_client::sending::QUIT_PATIENCE.as_secs()).unwrap_or(u32::MAX)
@@ -162,6 +324,14 @@ pub trait SendListener: Send + Sync {
 struct Composer {
     base: Draft,
     saving: Saving,
+    /// Set once the writer answered Send Anyway about a promised file, so
+    /// the same message is not asked about twice.
+    file_answered: Cell<bool>,
+    /// The writer means this message to go out encrypted, whether or not
+    /// Encrypt is still on. Send Readable clears it.
+    secret: Cell<bool>,
+    /// What is in the way of encrypting, in words, while it is.
+    unreadable: RefCell<String>,
 }
 
 /// The composers Swift has open, the messages inside their Undo delay, and
@@ -177,6 +347,9 @@ pub(crate) struct Composing {
     /// The accounts as the last call read them, for signing a message
     /// sending is handed unsigned.
     accounts: RefCell<Vec<Account>>,
+    /// Where the format a message starts as is read, so a message that
+    /// comes back from Undo Send or a failure opens as a new one does.
+    preferences: RefCell<Option<Rc<dyn Preferences>>>,
 }
 
 impl Composing {
@@ -184,10 +357,31 @@ impl Composing {
         self.listener.borrow().clone()
     }
 
+    /// Tells the composers where the person's settings are read.
+    pub(crate) fn read_preferences_from(&self, preferences: Rc<dyn Preferences>) {
+        self.preferences.replace(Some(preferences));
+    }
+
+    fn format(&self) -> ComposeFormat {
+        self.preferences
+            .borrow()
+            .as_ref()
+            .map_or(ComposeFormat::Rich, |p| p.settings().compose_format)
+    }
+
     /// Gives `draft` a composer and the form Swift edits. A folded quote
     /// goes into the body under the writer's words, where Swift shows it.
     /// The signature stays the plain one the body carries.
-    pub(crate) fn open(&self, mut draft: Draft, reply_to: Option<ThreadKey>) -> DraftData {
+    pub(crate) fn open(&self, draft: Draft, reply_to: Option<ThreadKey>) -> DraftData {
+        self.open_in(draft, reply_to, self.format())
+    }
+
+    fn open_in(
+        &self,
+        mut draft: Draft,
+        reply_to: Option<ThreadKey>,
+        format: ComposeFormat,
+    ) -> DraftData {
         if let Some(history) = draft.take_history() {
             draft.markdown = unfolded_markdown(&draft.markdown, &history.markdown);
             draft.rich = draft
@@ -195,9 +389,17 @@ impl Composing {
                 .as_ref()
                 .map(|rich| unfolded_rich(rich, &history.rich));
         }
-        let html = match &draft.rich {
-            Some(rich) => rich.to_html(),
-            None => RichBody::from_markdown(&draft.markdown).to_html(),
+        // A body is written one way at a time: the other half stays empty
+        // so the two never disagree on the way back.
+        let (html, markdown) = match format {
+            ComposeFormat::Rich => (
+                match &draft.rich {
+                    Some(rich) => rich.to_html(),
+                    None => RichBody::from_markdown(&draft.markdown).to_html(),
+                },
+                String::new(),
+            ),
+            ComposeFormat::Markdown => (String::new(), draft.markdown.clone()),
         };
         let files = std::mem::take(&mut draft.attachments);
         let one = |address: &Address| format_recipients(std::slice::from_ref(address));
@@ -209,6 +411,13 @@ impl Composing {
             bcc: draft.bcc.iter().map(one).collect(),
             subject: draft.subject.clone(),
             html,
+            format: format.into(),
+            markdown,
+            sign: draft.sign,
+            encrypt: draft.encrypt,
+            receipt: draft.receipt,
+            send_at: draft.send_at,
+            locked: None,
             attachments: files
                 .into_iter()
                 .map(|file| AttachmentFile {
@@ -225,8 +434,11 @@ impl Composing {
         self.next_composer.set(data.composer + 1);
         draft.html_signature = None;
         let composer = Rc::new(Composer {
+            secret: Cell::new(draft.encrypt),
             base: draft,
             saving: Saving::default(),
+            file_answered: Cell::new(false),
+            unreadable: RefCell::default(),
         });
         let mut composers = self.composers.borrow_mut();
         composers.insert(data.composer, composer);
@@ -411,9 +623,21 @@ fn collect(composer: &Composer, data: DraftData, outgoing: &Outgoing) -> Draft {
     draft.cc = people(&data.cc);
     draft.bcc = people(&data.bcc);
     draft.subject = data.subject.trim().to_string();
-    let rich = RichBody::from_html(&data.html);
-    draft.markdown = rich.to_markdown();
-    draft.rich = (!rich.is_empty()).then_some(rich);
+    match data.format {
+        WritingFormat::Rich => {
+            let rich = RichBody::from_html(&data.html);
+            draft.markdown = rich.to_markdown();
+            draft.rich = (!rich.is_empty()).then_some(rich);
+        }
+        WritingFormat::Markdown => {
+            draft.markdown = data.markdown;
+            draft.rich = None;
+        }
+    }
+    draft.sign = data.sign;
+    draft.encrypt = data.encrypt;
+    draft.receipt = data.receipt;
+
     draft.attachments = data
         .attachments
         .into_iter()
@@ -485,6 +709,27 @@ fn problems(draft: &Draft) -> Vec<String> {
 async fn settled(composer: &Composer) {
     while let Some(running) = composer.saving.wait() {
         let _ = running.await;
+    }
+}
+
+/// `draft` written as `to`, which is `draft` itself when it already is.
+fn switched(draft: DraftData, to: WritingFormat) -> DraftData {
+    if draft.format == to {
+        return draft;
+    }
+    match to {
+        WritingFormat::Markdown => DraftData {
+            markdown: RichBody::from_html(&draft.html).to_markdown(),
+            html: String::new(),
+            format: to,
+            ..draft
+        },
+        WritingFormat::Rich => DraftData {
+            html: RichBody::from_markdown(&draft.markdown).to_html(),
+            markdown: String::new(),
+            format: to,
+            ..draft
+        },
     }
 }
 
@@ -833,15 +1078,26 @@ impl PenguinMail {
                         )
                     },
                 );
-                let body = RichBody::from_html(&draft.html);
-                let html = compose::swap_rich_signature(&body, &old, &new)
-                    .map_or(draft.html, |swapped| swapped.to_html());
+                let (html, markdown) = match draft.format {
+                    WritingFormat::Rich => {
+                        let body = RichBody::from_html(&draft.html);
+                        let html = compose::swap_rich_signature(&body, &old, &new)
+                            .map_or(draft.html.clone(), |swapped| swapped.to_html());
+                        (html, draft.markdown.clone())
+                    }
+                    WritingFormat::Markdown => (
+                        draft.html.clone(),
+                        compose::restyle_signature(&draft.markdown, &old, &new),
+                    ),
+                };
                 Ok(DraftData {
                     account,
                     from,
                     html,
+                    markdown,
                     ..draft
                 })
+
             })
         })
         .await?
@@ -849,11 +1105,47 @@ impl PenguinMail {
 
     /// Sends `draft` as it was written, after the Undo Send delay the
     /// settings give. The [`SendListener`] hears what becomes of it.
-    pub async fn send(&self, draft: DraftData) -> Result<SendOutcome, FfiError> {
+    /// The message written the other way: its styles as Markdown source,
+    /// or its Markdown styled. The words stay.
+    pub async fn switch_format(
+        &self,
+        draft: DraftData,
+        to: WritingFormat,
+    ) -> Result<DraftData, FfiError> {
+        self.run(move |owned| -> Answer<DraftData> {
+            Box::pin(async move {
+                owned.composing.composer(&draft)?;
+                Ok(switched(draft, to))
+            })
+        })
+        .await?
+    }
+
+    /// The times Send Later offers beside Choose a Time.
+    pub fn send_later_choices(&self) -> Vec<LaterChoice> {
+        mailrs_client::format::send_later_presets(chrono::Local::now())
+            .into_iter()
+            .map(|(label, at)| LaterChoice { label, at })
+            .collect()
+    }
+
+    /// Sends the message, now or at a time. `answer` is what the writer
+    /// said to the question the last call asked, if it asked one.
+    pub async fn send(
+        &self,
+        draft: DraftData,
+        when: SendWhenData,
+        answer: Option<SendAnswer>,
+    ) -> Result<SendOutcome, FfiError> {
         self.run(move |owned| -> Answer<SendOutcome> {
             Box::pin(async move {
                 let composer = owned.composing.composer(&draft)?;
                 let key = draft.composer;
+                match answer {
+                    Some(SendAnswer::SendAnyway) => composer.file_answered.set(true),
+                    Some(SendAnswer::SendReadable) => composer.secret.set(false),
+                    None => {}
+                }
                 settled(&composer).await;
                 let settings = owned.settings.settings();
                 let accounts = accounts(&owned, &settings).await?;
@@ -865,9 +1157,21 @@ impl PenguinMail {
                     &accounts,
                     |outgoing| collect(&composer, draft, outgoing),
                 );
-                let problems = problems(&draft);
-                if !problems.is_empty() {
-                    return Ok(SendOutcome::Refused { problems });
+                let when = SendWhen::from(when);
+                match step(
+                    &composer,
+                    &draft,
+                    when,
+                    mailrs_sync::now_millis(),
+                    settings.check_attachments,
+                ) {
+                    Step::Refuse(problem) => {
+                        return Ok(SendOutcome::Refused {
+                            problems: vec![problem],
+                        });
+                    }
+                    Step::Ask(question) => return Ok(SendOutcome::Ask { question }),
+                    Step::Go => {}
                 }
                 // The sent message's own draft goes with the send; the ones
                 // its saves left in other accounts are this composer's to
@@ -882,7 +1186,7 @@ impl PenguinMail {
                 let window: Rc<dyn SendNotices> = owned.composing.clone();
                 owned
                     .sending
-                    .send_for(draft, SendWhen::Now, Signature::AsWritten, window);
+                    .send_for(draft, when, Signature::AsWritten, window);
                 Ok(SendOutcome::Handed)
             })
         })
@@ -932,7 +1236,79 @@ impl PenguinMail {
 
 #[cfg(test)]
 mod tests {
-    use super::{guessed_mime, quit_patience_seconds};
+    use super::{Composing, WritingFormat, guessed_mime, quit_patience_seconds, scheduled_line};
+    use mailrs_client::compose::Draft;
+    use mailrs_client::settings::ComposeFormat;
+    use mailrs_domain::Address;
+
+    #[test]
+    fn a_scheduled_message_says_when_it_goes() {
+        let at = mailrs_sync::now_millis() + 3 * 24 * 3_600_000;
+        let said = scheduled_line(at);
+        assert!(said.starts_with("Scheduled to send "), "{said}");
+        assert!(said.len() > "Scheduled to send ".len(), "{said}");
+    }
+
+    fn a_ready_draft() -> Draft {
+        let mut draft = Draft::new(
+            1,
+            Address {
+                name: None,
+                email: "me@example.com".into(),
+            },
+        );
+        draft.to = vec![Address {
+            name: None,
+            email: "ann@example.com".into(),
+        }];
+        draft.markdown = "Hello".into();
+        draft
+    }
+
+    #[test]
+    fn an_encrypted_draft_whose_key_went_missing_asks_before_going_readable() {
+        use super::{SendQuestionKind, Step, step};
+        use mailrs_client::compose::SendWhen;
+        let composer = Composing::default();
+        let mut draft = a_ready_draft();
+        draft.encrypt = true;
+        let data = composer.open(draft.clone(), None);
+        let held = composer.composer(&data).unwrap();
+        // Encrypt went off because a recipient lost their key, while the
+        // writer still means the message to be secret.
+        draft.encrypt = false;
+        *held.unreadable.borrow_mut() = "Ann has no key.".into();
+        let Step::Ask(question) = step(&held, &draft, SendWhen::Now, 0, false) else {
+            panic!("a readable send of a secret message is asked about");
+        };
+        assert_eq!(question.kind, SendQuestionKind::Readable);
+        assert!(question.detail.ends_with("Ann has no key."), "{question:?}");
+        held.secret.set(false);
+        assert_eq!(step(&held, &draft, SendWhen::Now, 0, false), Step::Go);
+    }
+
+    #[test]
+    fn a_draft_opens_with_the_options_it_was_saved_with() {
+        let mut draft = Draft::new(
+            1,
+            Address {
+                name: None,
+                email: "me@example.com".into(),
+            },
+        );
+        draft.sign = true;
+        draft.encrypt = true;
+        draft.receipt = true;
+        draft.send_at = Some(1_900_000_000_000);
+        draft.markdown = "**hi**".into();
+        let data = Composing::default().open_in(draft, None, ComposeFormat::Markdown);
+        assert!(data.sign && data.encrypt && data.receipt);
+        assert_eq!(data.send_at, Some(1_900_000_000_000));
+        assert_eq!(data.format, WritingFormat::Markdown);
+        assert_eq!(data.markdown, "**hi**");
+        assert!(data.html.is_empty());
+        assert!(data.locked.is_none());
+    }
 
     #[test]
     fn the_quit_waits_as_long_as_sending_does() {

@@ -966,6 +966,46 @@ fn unkept_promise(draft: &Draft) -> Option<Promise> {
     (!kept).then_some(promise)
 }
 
+/// A question the send gate puts to the writer, in words: the title, the
+/// line under it, the answer that keeps the message here and the one that
+/// lets it go.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Question {
+    pub title: String,
+    pub detail: String,
+    /// What to press to stay and fix it.
+    pub safe: String,
+    /// What to press to send all the same.
+    pub go: String,
+}
+
+/// The question about a message that promises a file and carries none.
+pub fn missing_file_question(promise: &Promise) -> Question {
+    Question {
+        title: gettext("Attachment Missing?"),
+        detail: fill(
+            &gettext("The message says “{sentence}” and carries no file."),
+            &[("sentence", &promise.sentence)],
+        ),
+        safe: gettext("Add Attachment"),
+        go: gettext("Send Anyway"),
+    }
+}
+
+/// The question about a message the writer meant to encrypt that cannot
+/// be: `reason` is what is in the way.
+pub fn readable_question(reason: &str) -> Question {
+    Question {
+        title: gettext("Send Without Encryption?"),
+        detail: fill(
+            &gettext("This message was to go out encrypted, and it cannot be. {reason}"),
+            &[("reason", reason)],
+        ),
+        safe: gettext("Cancel"),
+        go: gettext("Send Readable"),
+    }
+}
+
 /// Whether this reads as an address the message can go to.
 pub fn is_address(email: &str) -> bool {
     let mut parts = email.splitn(2, '@');
@@ -2077,6 +2117,26 @@ mod tests {
     use mail_parser::MessageParser;
 
     use super::*;
+
+    #[test]
+    fn the_missing_file_question_quotes_the_sentence() {
+        let promise = Promise {
+            sentence: "See attached.".into(),
+            names_a_file: true,
+        };
+        let question = missing_file_question(&promise);
+        assert!(question.detail.contains("“See attached.”"), "{question:?}");
+        assert_eq!(question.safe, "Add Attachment");
+        assert_eq!(question.go, "Send Anyway");
+    }
+
+    #[test]
+    fn the_readable_question_names_the_reason() {
+        let question = readable_question("Ann has no key.");
+        assert!(question.detail.ends_with("Ann has no key."), "{question:?}");
+        assert_eq!(question.go, "Send Readable");
+        assert_eq!(question.safe, "Cancel");
+    }
 
     #[test]
     fn a_mailto_link_keeps_every_field_it_names() {
