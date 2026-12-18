@@ -25,6 +25,7 @@ mod filing;
 mod hidden;
 mod listing;
 mod menus;
+mod message_menus;
 mod organize;
 mod owner;
 mod rules;
@@ -54,6 +55,7 @@ pub use smart::{SenderCardData, SmartChoicesData, SmartConditionData, SmartEdito
 pub use smart::SmartEditorHold;
 pub use categories::{CategorizeAnswer, CategoryBarData, CategoryChipData, CategoryKind};
 pub use customize::{CustomizeChange, CustomizeChoiceData, CustomizeData, CustomizeFavoriteData, CustomizeGroupData, CustomizeRowData};
+pub use message_menus::{LinkItemData, LinkItemKind, LinkMenuData, LinkPreviewData, MessageItemData, MessageItemKind, MessageMenuData};
 pub use menus::{FailingData, MenuChoiceData, MenuItemData, MenuItemKind};
 pub use actions::{
     ActOutcome, CommandId, CommandState, MailCommand, PresetData, QuestionData,

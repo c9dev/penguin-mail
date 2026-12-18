@@ -328,6 +328,35 @@ impl ThreadHandle {
         .await
     }
 
+    /// The menu of the message `message_id` names in the conversation on
+    /// screen, as `mailbox` lists it. None when the thread has no such
+    /// message, or it is a queued one no action can reach, or the
+    /// conversation left the screen before the menu was read.
+    pub async fn message_menu(
+        &self,
+        message_id: String,
+        mailbox: crate::MailboxKey,
+    ) -> Result<Option<crate::MessageMenuData>, FfiError> {
+        let mail = self.mail.upgrade().ok_or(FfiError::Closed)?;
+        let key = self.key;
+        mail.run(move |owned| {
+            let open = owned.threads.borrow().get(&key).cloned();
+            Box::pin(async move {
+                let found = open.and_then(|open| {
+                    open.view.read(|o| {
+                        mailrs_client::open_thread::menus::message_of(o, &message_id)
+                            .map(|message| (message, o.account_id))
+                    })
+                });
+                let Some(Some((message, account))) = found else {
+                    return None;
+                };
+                crate::message_menus::menu(&owned, message, account, mailbox).await
+            })
+        })
+        .await
+    }
+
     /// Shows nothing, and drops a thread on its way to the screen.
     pub fn clear(&self) {
         self.on_thread(|open| open.view.leave());

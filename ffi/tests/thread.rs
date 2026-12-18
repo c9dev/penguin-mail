@@ -902,3 +902,117 @@ fn categorizing_a_sender_says_so() {
         }
     }
 }
+
+fn menu_of(
+    running: &mut Running,
+    open: &Shown,
+    message: &str,
+) -> Option<mailrs_ffi::MessageMenuData> {
+    let thread = Arc::clone(&open.thread);
+    let message = message.to_string();
+    running
+        .wait(30, async move {
+            thread
+                .message_menu(
+                    message,
+                    mailrs_ffi::MailboxKey::Unified {
+                        standard: mailrs_ffi::StandardBox::Inbox,
+                    },
+                )
+                .await
+        })
+        .unwrap()
+}
+
+#[test]
+fn the_message_menu_of_a_demo_message_has_reply_and_flag_colors() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        let menu = menu_of(&mut running, &open, &bank.messages[0]).expect("a menu");
+        let kinds: Vec<mailrs_ffi::MessageItemKind> =
+            menu.groups.iter().flatten().map(|i| i.kind).collect();
+        assert!(
+            kinds.contains(&mailrs_ffi::MessageItemKind::Reply),
+            "{mode:?}: {kinds:?}"
+        );
+        assert!(
+            kinds.contains(&mailrs_ffi::MessageItemKind::FlagColor),
+            "{mode:?}"
+        );
+        assert!(
+            kinds.contains(&mailrs_ffi::MessageItemKind::Archive),
+            "{mode:?}"
+        );
+        assert!(
+            menu.heading.starts_with("Message from"),
+            "{mode:?}: {}",
+            menu.heading
+        );
+        assert!(
+            menu_of(&mut running, &open, "no-such-message").is_none(),
+            "{mode:?}: a message the thread lacks has no menu"
+        );
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_its_menu() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let bank = demo_thread(&mut running, BANK);
+        let mut open = Shown::open(&running);
+        open.thread.show(bank.key.clone());
+        open.until(&mut running, "the page", |o| !o.wholes().is_empty());
+        assert!(
+            menu_of(&mut running, &open, &bank.messages[0]).is_some(),
+            "{mode:?}"
+        );
+        open.thread.clear();
+        assert!(
+            menu_of(&mut running, &open, &bank.messages[0]).is_none(),
+            "{mode:?}: a conversation that left the screen has no menu"
+        );
+    }
+}
+
+#[test]
+fn opening_a_tracked_link_strips_it_when_asked() {
+    // The off half of the preference is the client test of the same name.
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let tracked = "https://example.com/read?id=1&utm_source=news";
+        // Stripping is on until the person turns it off.
+        let mail = Arc::clone(&running.mail);
+        let clean = running
+            .wait(30, async move { mail.open_link(tracked.into()).await })
+            .unwrap();
+        assert_eq!(clean, "https://example.com/read?id=1", "{mode:?}");
+        let menu = running.mail.link_menu(tracked.into()).expect("a link menu");
+        assert_eq!(
+            menu.items.len(),
+            2,
+            "{mode:?}: copy and copy without trackers"
+        );
+        assert!(
+            running
+                .mail
+                .link_menu("javascript:alert(1)".into())
+                .is_none()
+        );
+        let warned = running
+            .mail
+            .link_preview(
+                "https://evil.example/login".into(),
+                "https://bank.example".into(),
+            )
+            .expect("a preview");
+        assert!(!warned.reason.is_empty(), "{mode:?}");
+    }
+}
