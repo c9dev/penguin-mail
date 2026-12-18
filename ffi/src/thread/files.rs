@@ -47,7 +47,9 @@ pub enum PreviewData {
 /// How Save All went.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct SavedAll {
-    /// What to say, as the GTK window does.
+    /// What to say, as the GTK window does. Empty when the conversation
+    /// left while the files were written: they are on disk, and nobody is
+    /// waiting to be told.
     pub line: String,
     /// The files written, which Swift marks as coming by mail.
     pub paths: Vec<String>,
@@ -206,9 +208,13 @@ impl OpenConversation {
         }
         self.ports.acted("save_all").await;
         // The files are written whatever happened to the window, as GTK
-        // keeps an action whose dialog closed; only the words are dropped.
-        if !self.view.is_showing(&target) {
-            return Err(FfiError::Closed);
+        // keeps an action whose dialog closed, and Swift still marks each
+        // as one that came by mail: only the words are dropped.
+        if self.closed.get() || !self.view.is_showing(&target) {
+            return Ok(SavedAll {
+                line: String::new(),
+                paths: saved,
+            });
         }
         Ok(SavedAll {
             line: saved_line(saved.len(), &failed, &folder),

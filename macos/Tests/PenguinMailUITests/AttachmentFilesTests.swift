@@ -51,6 +51,9 @@ struct AttachmentFilesTests {
         // The copy is private to the person.
         let mode = try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int
         #expect(mode == 0o600)
+        // Another program may open it, so it is marked as mail's too.
+        let marked = try url.resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties
+        #expect(marked?["LSQuarantineType"] as? String == "LSQuarantineTypeEmailAttachment")
         // Quick Look closing gives it back, and Rust deletes it.
         let finish = try #require(closed)
         finish()

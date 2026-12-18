@@ -28,7 +28,11 @@ extension Conversation {
                 handle.forgetPreview(path: path)
                 return
             }
-            quickLook(URL(fileURLWithPath: path)) { handle.forgetPreview(path: path) }
+            // A copy another program may open is marked as one that came
+            // by mail, as a saved file is.
+            let copy = URL(fileURLWithPath: path)
+            Self.quarantine(copy)
+            quickLook(copy) { handle.forgetPreview(path: path) }
         case .failed(let line):
             guard session?.id == id else { return }
             say(line)
@@ -44,10 +48,10 @@ extension Conversation {
         guard let saved = try? await handle.saveAll(messageId: messageId, folder: folder.path) else {
             return
         }
-        // The files are written whatever became of the window; only the
-        // words go with it.
+        // The files are written whatever became of the window, and each is
+        // marked as one that came by mail; only the words go with it.
         for path in saved.paths { Self.quarantine(URL(fileURLWithPath: path)) }
-        guard session?.id == id else { return }
+        guard session?.id == id, !saved.line.isEmpty else { return }
         say(saved.line)
     }
 }
