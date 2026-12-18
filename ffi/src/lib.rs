@@ -138,7 +138,8 @@ pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowD
 pub use thread::ThreadHold;
 pub use thread::{
     ArticlePatch, AttachmentRow, FindWordsData, ImageOffer, InlinePicture, NeverTranslateData,
-    NeverTranslated, PreviewData, RememberData, SavedAll, Scaler, SourceData, ThemeKind,
+    NeverTranslated, PreviewData, RememberData, SavedAll, Scaler, SealData, SealTone, SourceData,
+    ThemeKind,
     ThreadHandle, ThreadSink, TranslationCardData,
 };
 pub use words::{Pair, fill, tr, tr_plural};

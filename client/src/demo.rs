@@ -1250,6 +1250,15 @@ impl DemoMail {
         })
     }
 
+    /// The IMAP server behind a demo IMAP account.
+    #[cfg(any(test, feature = "fake"))]
+    pub(crate) fn imap(&self, account_id: AccountId) -> Option<Arc<FakeImap>> {
+        match self.0.get(&account_id)? {
+            DemoServer::Imap { imap, .. } => Some(Arc::clone(imap)),
+            _ => None,
+        }
+    }
+
     /// The Gmail behind a demo Gmail account.
     #[cfg(any(test, feature = "fake"))]
     pub(crate) fn gmail(&self, account_id: AccountId) -> Option<Arc<FakeGmail>> {

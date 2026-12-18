@@ -33,6 +33,9 @@ struct ConversationView: View {
                     if conversation.find.isOpen {
                         FindBar(find: conversation.find)
                     }
+                    if let seal = conversation.seal {
+                        SealCard(seal: seal)
+                    }
                     if let card = conversation.translation {
                         TranslationCard(
                             card: card,

@@ -28,6 +28,7 @@ enum Seen {
     OfferImages(Option<ImageOffer>),
     Remember(#[allow(dead_code)] Option<mailrs_ffi::RememberData>),
     Card(#[allow(dead_code)] Option<mailrs_ffi::TranslationCardData>),
+    Seal(Option<mailrs_ffi::SealData>),
     Toast(String),
     Cleared,
 }
@@ -56,6 +57,9 @@ impl ThreadSink for Recorder {
     }
     fn translation(&self, card: Option<mailrs_ffi::TranslationCardData>) {
         let _ = self.0.try_send(Seen::Card(card));
+    }
+    fn seal(&self, seal: Option<mailrs_ffi::SealData>) {
+        let _ = self.0.try_send(Seen::Seal(seal));
     }
     fn toast(&self, text: String) {
         let _ = self.0.try_send(Seen::Toast(text));
@@ -176,6 +180,253 @@ fn demo_thread(running: &mut Running, subject: &'static str) -> Demo {
             }),
         )
         .unwrap()
+}
+
+/// A keyring with one key of Ada's, and the environment pointing at it for
+/// as long as this lives.
+struct Gpg {
+    home: tempfile::TempDir,
+    pgp: mailrs_pgp::Pgp,
+    _var: crate::common::DemoVar,
+}
+
+impl Drop for Gpg {
+    fn drop(&mut self) {
+        // The agent gpg started for the throwaway keyring goes with it.
+        let _ = std::process::Command::new("gpgconf")
+            .arg("--homedir")
+            .arg(self.home.path())
+            .args(["--kill", "gpg-agent"])
+            .status();
+    }
+}
+
+/// A keyring whose agent can never put a pinentry up. None when this
+/// computer has no gpg, which fails the test when
+/// `PENGUIN_MAIL_REQUIRE_CRYPTO` is set.
+fn gpg() -> Option<Gpg> {
+    let Ok(pgp) = mailrs_pgp::Pgp::find() else {
+        eprintln!("skipping: no gpg on PATH");
+        if std::env::var_os("PENGUIN_MAIL_REQUIRE_CRYPTO").is_some() {
+            panic!("PENGUIN_MAIL_REQUIRE_CRYPTO is set and gpg is missing");
+        }
+        return None;
+    };
+    let home = tempfile::tempdir().expect("a temp directory");
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(home.path(), std::fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    // Without this the agent asks the person at the keyboard.
+    std::fs::write(
+        home.path().join("gpg-agent.conf"),
+        "pinentry-program /bin/false\n",
+    )
+    .unwrap();
+    let made = std::process::Command::new(pgp.program())
+        .args(["--batch", "--no-tty", "--homedir"])
+        .arg(home.path())
+        .args([
+            "--passphrase",
+            "",
+            "--quick-generate-key",
+            "Ada Lovelace <ada@example.test>",
+        ])
+        .args(["future-default", "default", "0"])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .expect("gpg runs");
+    assert!(made.success(), "gpg could not make a test key");
+    let pgp = pgp.with_home(home.path());
+    // The demo reads its keyring from the environment, as the app does.
+    let var = crate::common::DemoVar::set("GNUPGHOME", home.path());
+    Some(Gpg {
+        home,
+        pgp,
+        _var: var,
+    })
+}
+
+impl Gpg {
+    /// `entity` as mail from Ada to Dana about `subject`.
+    fn mail(&self, entity: Vec<u8>, subject: &str) -> Vec<u8> {
+        let mut raw = format!(
+            "From: Ada Lovelace <ada@example.test>\r\nTo: Dana <dana@fastmail.example>\r\n\
+             Subject: {subject}\r\nDate: Thu, 17 Dec 2026 09:00:00 +0000\r\n\
+             Message-ID: <{}@example.test>\r\nMIME-Version: 1.0\r\n",
+            subject.replace(' ', "-")
+        )
+        .into_bytes();
+        raw.extend(entity);
+        raw
+    }
+
+    fn signed(&self) -> Vec<u8> {
+        let part = b"Content-Type: text/plain; charset=utf-8\r\n\r\nThe garden gate is mended.\r\n";
+        self.mail(
+            self.pgp.sign(part, "ada@example.test").expect("gpg signs"),
+            "Signed gate news",
+        )
+    }
+
+    fn encrypted(&self) -> Vec<u8> {
+        let part = b"Content-Type: text/plain; charset=utf-8\r\n\r\nThe shed code is 4417.\r\n";
+        let readers = mailrs_pgp::Readers::named(["ada@example.test"]);
+        self.mail(
+            self.pgp
+                .encrypt(part, &readers, Some("ada@example.test"))
+                .expect("gpg encrypts"),
+            "Sealed shed news",
+        )
+    }
+}
+
+/// Delivers `raw` to the demo's IMAP account and waits for the thread it
+/// makes to reach the store.
+fn deliver_and_find(running: &mut Running, raw: Vec<u8>, subject: &'static str) -> Demo {
+    let rota = demo_thread(running, "Allotment rota for October");
+    let account = rota.key.account;
+    let mail = Arc::clone(&running.mail);
+    running
+        .wait(
+            30,
+            mail.on_owner(move |core| -> LocalBoxFuture<'static, ()> {
+                Box::pin(async move {
+                    let imap = core.demo_imap(account).expect("the IMAP demo account");
+                    imap.deliver("INBOX", raw, mailrs_sync::now_millis());
+                })
+            }),
+        )
+        .unwrap();
+    for _ in 0..60 {
+        // The sync checks on its own schedule; Check Mail is what a person presses.
+        running.mail.check_mail(Some(account));
+        let mail = Arc::clone(&running.mail);
+        let found = running
+            .wait(
+                30,
+                mail.on_owner(move |core| -> LocalBoxFuture<'static, Option<Demo>> {
+                    Box::pin(async move {
+                        core.read(move |c| {
+                            let thread_id: String = c.query_row(
+                                "SELECT id FROM threads WHERE subject = ?1 AND account_id = ?2",
+                                rusqlite::params![subject, account],
+                                |row| row.get(0),
+                            )?;
+                            Ok(Demo {
+                                key: ThreadKey {
+                                    account,
+                                    thread_id,
+                                    message_id: None,
+                                },
+                                messages: Vec::new(),
+                            })
+                        })
+                        .await
+                        .ok()
+                    })
+                }),
+            )
+            .unwrap();
+        if let Some(found) = found {
+            return found;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+    panic!("the delivered message never reached the store");
+}
+
+fn last_seal(open: &Shown) -> Option<mailrs_ffi::SealData> {
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Seal(seal) => Some(seal.clone()),
+        _ => None,
+    })?
+}
+
+#[test]
+fn a_signed_message_shows_its_seal() {
+    let _demo = demo_lock();
+    let Some(gpg) = gpg() else {
+        return;
+    };
+    let raw = gpg.signed();
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let signed = deliver_and_find(&mut running, raw, "Signed gate news");
+    let mut open = Shown::open(&running);
+    open.thread.show(signed.key.clone());
+    open.until(&mut running, "the seal", |o| last_seal(o).is_some());
+    let seal = last_seal(&open).unwrap();
+    // Ada's own key signed it, and it is one of the keys the person holds.
+    assert_eq!(seal.title, "Signed by Ada Lovelace <ada@example.test>");
+    assert_eq!(seal.tone, mailrs_ffi::SealTone::Good, "{seal:?}");
+}
+
+#[test]
+fn an_encrypted_message_reads_with_the_fixture_key() {
+    let _demo = demo_lock();
+    let Some(gpg) = gpg() else {
+        return;
+    };
+    let raw = gpg.encrypted();
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let sealed = deliver_and_find(&mut running, raw, "Sealed shed news");
+    let mut open = Shown::open(&running);
+    open.thread.show(sealed.key.clone());
+    // What was inside the encryption replaces the ciphertext on the page.
+    open.until(&mut running, "the opened body", |o| {
+        o.log.iter().any(|seen| match seen {
+            Seen::Whole { html, .. } => html.contains("The shed code is 4417."),
+            Seen::Patch(articles) => articles
+                .iter()
+                .any(|a| a.html.contains("The shed code is 4417.")),
+            _ => false,
+        })
+    });
+    open.until(&mut running, "the seal", |o| last_seal(o).is_some());
+}
+
+#[test]
+fn closing_the_conversation_drops_the_engine_answer() {
+    let _demo = demo_lock();
+    let Some(gpg) = gpg() else {
+        return;
+    };
+    let raw = gpg.signed();
+    let mut running = Running::open(crate::common::Mode::Thread);
+    let signed = deliver_and_find(&mut running, raw, "Signed gate news");
+    let (held, holding) = async_channel::unbounded();
+    let (release, released) = futures::channel::oneshot::channel();
+    let hold = Arc::new(HoldActed {
+        call: "engine",
+        held,
+        release: Mutex::new(Some(released)),
+    });
+    let (sink, seen) = async_channel::unbounded();
+    let thread = PenguinMail::open_thread_holding(
+        &Arc::clone(&running.mail),
+        Arc::new(Recorder(sink)),
+        ThemeKind::Light,
+        hold,
+    );
+    let mut open = Shown::new(thread, seen);
+    open.thread.show(signed.key.clone());
+    // gpg has answered and the answer waits to be handed over.
+    running.wait(30, holding.recv()).unwrap();
+    open.thread.clear();
+    open.until(&mut running, "the page to go", |o| {
+        o.log.iter().any(|s| matches!(s, Seen::Cleared))
+    });
+    let since = open.log.len();
+    release.send(()).unwrap();
+    open.settle(&mut running, 2);
+    assert!(
+        open.log[since..]
+            .iter()
+            .all(|seen| !matches!(seen, Seen::Seal(Some(_)))),
+        "a seal for a conversation that left: {:?}",
+        &open.log[since..]
+    );
 }
 
 /// Whether the store holds the thread as unread.

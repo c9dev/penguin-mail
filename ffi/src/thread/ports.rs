@@ -63,6 +63,8 @@ pub(super) struct Ports {
     reads: CoreThread,
     settings: Rc<dyn Preferences>,
     view: Rc<View>,
+    /// Itself, for the runs that start others over the same ports.
+    me: RefCell<Weak<Ports>>,
     clock: OwnerClock,
     pictures: Rc<Inline>,
     known: RefCell<Known>,
@@ -85,6 +87,7 @@ impl Ports {
             reads: CoreThread::new(Rc::clone(&owned.core)),
             settings: Rc::clone(&owned.settings),
             view,
+            me: RefCell::default(),
             clock: OwnerClock {
                 core: Rc::clone(&owned.core),
                 tasks: owned.tasks.spawner(),
@@ -101,6 +104,23 @@ impl Ports {
     /// Starts `work` among the owner's tasks.
     pub(super) fn spawn(&self, work: LocalBoxFuture<'static, ()>) {
         self.clock.spawn(work);
+    }
+
+    /// Remembers which `Rc` holds these ports.
+    pub(super) fn know_self(self: &Rc<Self>) {
+        *self.me.borrow_mut() = Rc::downgrade(self);
+    }
+
+    pub(super) fn me(&self) -> Option<Rc<Ports>> {
+        self.me.borrow().upgrade()
+    }
+
+    pub(super) fn reads(&self) -> &CoreThread {
+        &self.reads
+    }
+
+    pub(super) fn view(&self) -> &Rc<View> {
+        &self.view
     }
 
     fn sink(&self) -> &Arc<dyn ThreadSink> {
@@ -504,7 +524,9 @@ impl Effects for Ports {
 
     fn strip_known(&self, _uid: String, _strip: Strip) {}
 
-    fn start_engines(&self) {}
+    fn start_engines(&self) {
+        self.start_engines_now();
+    }
 
     fn translation_card(&self, card: Card) {
         self.view.translation_card(&card);
@@ -533,8 +555,8 @@ impl Effects for Ports {
         self.view.turn_translation(message_id)
     }
 
-    fn engine_answered(&self, _message_id: String, _read: Read) -> bool {
-        false
+    fn engine_answered(&self, message_id: String, read: Read) -> bool {
+        self.view.engine_answered(message_id, read)
     }
 
     fn set_flag_color(&self, color: Option<FlagColor>) {

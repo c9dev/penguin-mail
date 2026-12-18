@@ -18,6 +18,9 @@ public final class Conversation {
     /// The offer to remember the newest sender's pictures, made once the
     /// thread's were loaded for this once.
     public internal(set) var remember: RememberData?
+    /// What the engine said about the message being read: signed, sealed, or
+    /// neither, for the card above the page.
+    public internal(set) var seal: SealData?
     /// The translation card above the page, while Rust offers one.
     public internal(set) var translation: TranslationCardData?
     /// What Never Translate said, while its Undo is on offer.
@@ -120,6 +123,7 @@ public final class Conversation {
         imageOffer = nil
         remember = nil
         translation = nil
+        seal = nil
         neverNote = nil
         find.close()
         session?.end()
@@ -151,6 +155,7 @@ public final class Conversation {
         imageOffer = nil
         remember = nil
         translation = nil
+        seal = nil
         neverNote = nil
         find.close()
         session?.end()
@@ -174,6 +179,8 @@ public final class Conversation {
             remember = offer
         case .translation(let card):
             translation = card
+        case .seal(let said):
+            seal = said
         case .toast(let text):
             say(text)
         case .cleared:
@@ -291,6 +298,7 @@ enum ThreadEvent: Sendable {
     case attachments([AttachmentRow])
     case remember(RememberData?)
     case translation(TranslationCardData?)
+    case seal(SealData?)
     case offerImages(ImageOffer?)
     case toast(String)
     case cleared
@@ -318,6 +326,7 @@ final class ThreadBridge: ThreadSink {
     func offerImages(offer: ImageOffer?) { events.yield(.offerImages(offer)) }
     func offerRemember(offer: RememberData?) { events.yield(.remember(offer)) }
     func translation(card: TranslationCardData?) { events.yield(.translation(card)) }
+    func seal(seal: SealData?) { events.yield(.seal(seal)) }
     func toast(text: String) { events.yield(.toast(text)) }
     func cleared() { events.yield(.cleared) }
 }

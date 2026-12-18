@@ -138,4 +138,18 @@ struct CardsTests {
             return !latest.contains(marker)
         }
     }
+
+    @Test func theSealFollowsTheConversationOnScreen() async throws {
+        let (model, mail) = try await shown("Photos from the lake")
+        defer { model.stop(); mail.close() }
+        let conversation = model.conversation
+        let seal = SealData(
+            title: "Signed by Ada Lovelace <ada@example.test>",
+            detail: "This is one of your own keys.", tone: .good)
+        conversation.apply(.seal(seal))
+        #expect(conversation.seal == seal)
+        let other = try #require(model.rows.first { $0.subject != "Photos from the lake" })
+        model.select(thread: other.key)
+        try await until("the seal to go") { conversation.seal == nil }
+    }
 }

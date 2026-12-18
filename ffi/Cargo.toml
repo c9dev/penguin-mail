@@ -50,3 +50,6 @@ mailrs-ffi = { path = ".", features = ["fake"] }
 mailrs-client = { workspace = true, features = ["fake"] }
 # The own-project key file the tests write.
 tempfile.workspace = true
+# The signed mail the tests deliver, and the reads that find it.
+mailrs-pgp.workspace = true
+rusqlite.workspace = true

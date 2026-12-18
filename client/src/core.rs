@@ -214,6 +214,13 @@ impl Core {
         self.demo_mail.as_ref()?.gmail(account_id)
     }
 
+    /// The in-memory IMAP server behind a demo IMAP account, for tests
+    /// that deliver mail to it.
+    #[cfg(any(test, feature = "fake"))]
+    pub fn demo_imap(&self, account_id: AccountId) -> Option<Arc<mailrs_sync::fake::FakeImap>> {
+        self.demo_mail.as_ref()?.imap(account_id)
+    }
+
     /// Opens the store and starts syncing every account.
     pub fn open(demo: bool) -> Result<Rc<Core>> {
         let runtime = tokio::runtime::Builder::new_multi_thread()

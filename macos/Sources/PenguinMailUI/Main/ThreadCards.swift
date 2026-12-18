@@ -58,3 +58,43 @@ struct NeverTranslatedNote: View {
         }
     }
 }
+
+/// What the engine said about the message: whether its signature held, or
+/// whose key opened it. Rust words it; the tone sets the colour.
+struct SealCard: View {
+    let seal: SealData
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol)
+                .foregroundStyle(color)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(seal.title).font(.headline)
+                if let detail = seal.detail {
+                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+        }
+        .padding(10)
+        .background(.bar)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var symbol: String {
+        switch seal.tone {
+        case .good: "checkmark.seal.fill"
+        case .bad: "exclamationmark.triangle.fill"
+        case .unchecked: "questionmark.circle"
+        }
+    }
+
+    private var color: Color {
+        switch seal.tone {
+        case .good: .green
+        case .bad: .red
+        case .unchecked: .secondary
+        }
+    }
+}

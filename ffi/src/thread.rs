@@ -33,11 +33,13 @@ use crate::owner::Owned;
 use crate::{FfiError, PenguinMail};
 
 mod cards;
+mod engines;
 mod files;
 mod ports;
 mod reading;
 
 pub use cards::{FindWordsData, NeverTranslateData, NeverTranslated, TranslationCardData};
+pub use engines::{SealData, SealTone};
 pub use files::{PreviewData, SavedAll, Scaler};
 use ports::Ports;
 pub use reading::{RememberData, SourceData};
@@ -174,6 +176,9 @@ pub trait ThreadSink: Send + Sync {
     /// The offer to remember the newest sender's pictures, made after the
     /// thread's were loaded for this once. None takes it back.
     fn offer_remember(&self, offer: Option<RememberData>);
+    /// What the engine said about the newest checked message, or None for
+    /// a thread no engine read.
+    fn seal(&self, seal: Option<SealData>);
     /// The translation card above the message, or None to take it away.
     fn translation(&self, card: Option<TranslationCardData>);
     /// The conversation left: show nothing.
@@ -490,6 +495,7 @@ impl OpenConversation {
     ) -> OpenConversation {
         let view = Rc::new(View::new(sink, theme.theme()));
         let ports = Rc::new(Ports::new(owned, Rc::clone(&view), hold));
+        ports.know_self();
         OpenConversation {
             view,
             ports,
@@ -634,6 +640,8 @@ pub(crate) struct View {
     /// new thread on screen turns away.
     held: RefCell<Vec<(Address, oneshot::Sender<Served>)>>,
     listed: RefCell<Option<Vec<AttachmentRow>>>,
+    /// The seal Swift was last told, so it hears of a change only.
+    sealed: RefCell<Option<Option<SealData>>>,
     /// The translation card's heading, which a state with none of its own
     /// keeps.
     translation_title: RefCell<String>,
@@ -649,6 +657,7 @@ impl View {
             offered: RefCell::default(),
             held: RefCell::default(),
             listed: RefCell::default(),
+            sealed: RefCell::default(),
             translation_title: RefCell::default(),
         }
     }
@@ -688,6 +697,7 @@ impl View {
         self.offered.replace(None);
         self.held.take();
         self.listed.replace(None);
+        self.sealed.replace(None);
         self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
         self.render();
     }
@@ -855,9 +865,10 @@ impl View {
             let page = open.page(&self.theme);
             let offer = (!open.images_allowed && open.has_remote_images())
                 .then(|| ImageOffer::from(open.images_asked()));
-            (page, offer, attachments(open), open.images_allowed)
+            let seal = open.card().map(SealData::of);
+            (page, offer, attachments(open), open.images_allowed, seal)
         };
-        let (page, offer, listed, allowed) = drawn;
+        let (page, offer, listed, allowed, seal) = drawn;
         match page {
             Page::Whole(document) => self.sink.whole(document.html(""), BASE_URL.into(), allowed),
             Page::Patch(patch) if patch.is_empty() => {}
@@ -874,6 +885,10 @@ impl View {
         if self.offered.borrow().as_ref() != Some(&offer) {
             self.offered.replace(Some(offer.clone()));
             self.sink.offer_images(offer);
+        }
+        if self.sealed.borrow().as_ref() != Some(&seal) {
+            self.sealed.replace(Some(seal.clone()));
+            self.sink.seal(seal);
         }
         if self.listed.borrow().as_ref() != Some(&listed) {
             self.listed.replace(Some(listed.clone()));

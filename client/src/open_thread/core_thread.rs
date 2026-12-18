@@ -18,9 +18,12 @@ use super::run::Stored;
 use super::{Cleaned, ToClean};
 use crate::assistant;
 use crate::core::{Core, Sync};
+use crate::protection::run::Installed;
+use crate::protection::{Engine, Read};
 use crate::settings::{Feature, Settings};
 use crate::translation;
 use crate::wanted::Answer;
+use crate::{pgp, smime};
 
 /// Bodies fetched at once when a thread opens. Each one is a 5-unit Gmail
 /// call and an account may spend 250 units a second.
@@ -316,5 +319,80 @@ impl CoreThread {
                 .await
                 .map_err(|err| err.to_string())
         })
+    }
+}
+
+/// What the engine run asks of the account and of gpg, which both windows
+/// answer the same way. Every `gpg` and `gpgsm` run here goes through the
+/// core, whose programs never ask for a passphrase unless the person
+/// decrypts.
+impl CoreThread {
+    /// The engines this computer has.
+    pub fn installed(&self) -> Installed {
+        Installed {
+            pgp: self.0.has_gpg(),
+            smime: self.0.has_gpgsm(),
+        }
+    }
+
+    /// The message as it was sent, from the account. A loose message is
+    /// its own bytes, which the window finds before it asks here.
+    pub fn raw_message(
+        &self,
+        account_id: AccountId,
+        message_id: String,
+    ) -> Answer<'_, Result<Arc<Vec<u8>>, String>> {
+        Box::pin(async move {
+            let sync = self
+                .0
+                .account(account_id)
+                .ok_or_else(|| "the account has stopped syncing".to_string())?;
+            self.0
+                .call_for(
+                    account_id,
+                    async move { sync.raw_message(&message_id).await },
+                )
+                .await
+                .map_err(|err| err.to_string())
+        })
+    }
+
+    /// Runs the call the message needs against the person's gpg or gpgsm,
+    /// which may hold a pinentry in front of them for as long as they take
+    /// to type.
+    pub fn ask_engine(
+        &self,
+        opening: Engine,
+        raw: Arc<Vec<u8>>,
+        body: MessageBody,
+    ) -> Answer<'_, Result<Read, String>> {
+        Box::pin(async move {
+            match opening {
+                Engine::Pgp(opening) => {
+                    self.0
+                        .gpg(move |pgp| Ok(pgp::read(pgp, opening, &raw, &body)))
+                        .await
+                }
+                Engine::Smime(opening) => {
+                    self.0
+                        .gpgsm(move |smime| Ok(smime::read(smime, opening, &raw, &body)))
+                        .await
+                }
+            }
+            .map_err(|err| err.to_string())
+        })
+    }
+
+    /// What the engine said about this message earlier in the run, while
+    /// the keyring it read against has not changed since.
+    pub fn remembered(&self, opening: Engine, message_id: &str) -> Option<Read> {
+        let keyring = self.0.keyring_stamp(opening);
+        self.0.verdicts.borrow().get(message_id, keyring)
+    }
+
+    /// Keeps what the engine said about a message that arrived in the clear.
+    pub fn remember(&self, opening: Engine, message_id: String, read: &Read) {
+        let keyring = self.0.keyring_stamp(opening);
+        self.0.verdicts.borrow_mut().keep(message_id, keyring, read);
     }
 }
