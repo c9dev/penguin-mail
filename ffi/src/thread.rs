@@ -37,6 +37,7 @@ mod cards;
 mod engines;
 mod files;
 mod invitation;
+mod lists;
 mod ports;
 mod reading;
 
@@ -49,6 +50,7 @@ pub use invitation::{
     InvitationAnswerData, InvitationAnswerKind, InvitationAnswerOutcome, InvitationCardData,
     JoinData, NewsData, NewsTone, ProposalData, StripBlockData, StripHourData,
 };
+pub use lists::{BlockOutcome, RequestData, UnsubscribeLineData, UnsubscribeStep};
 use ports::Ports;
 pub use reading::{RememberData, SourceData};
 
@@ -191,6 +193,9 @@ pub trait ThreadSink: Send + Sync {
     fn seal(&self, seal: Option<SealData>);
     /// The translation card above the message, or None to take it away.
     fn translation(&self, card: Option<TranslationCardData>);
+    /// Whether the band above the message offers to leave its mailing
+    /// list.
+    fn list_band(&self, offered: bool);
     /// The conversation left: show nothing.
     fn cleared(&self);
 }
@@ -497,6 +502,10 @@ pub(crate) struct OpenConversation {
     /// Reports that can still be taken back, by the token their toast holds.
     reported: RefCell<booking::Reports>,
     report_tokens: Cell<u64>,
+    /// The question Unsubscribe put, until it is answered.
+    leaving: RefCell<Option<lists::Leaving>>,
+    /// The sender the question about blocking named.
+    blocking: RefCell<Option<lists::Blocking>>,
 }
 
 impl OpenConversation {
@@ -515,6 +524,8 @@ impl OpenConversation {
             closed: Cell::new(false),
             reported: RefCell::default(),
             report_tokens: Cell::new(0),
+            leaving: RefCell::default(),
+            blocking: RefCell::default(),
         }
     }
 
@@ -661,6 +672,10 @@ pub(crate) struct View {
     invited: RefCell<Option<Option<InvitationCardData>>>,
     /// The seal Swift was last told, so it hears of a change only.
     sealed: RefCell<Option<Option<SealData>>>,
+    /// The senders whose list band the person hid.
+    hidden_lists: RefCell<std::collections::BTreeSet<String>>,
+    /// Whether Swift was last told to show the list band.
+    banded: Cell<Option<bool>>,
     /// The translation card's heading, which a state with none of its own
     /// keeps.
     translation_title: RefCell<String>,
@@ -677,6 +692,8 @@ impl View {
             held: RefCell::default(),
             listed: RefCell::default(),
             sealed: RefCell::default(),
+            hidden_lists: RefCell::default(),
+            banded: Cell::new(None),
             invitation: RefCell::default(),
             invited: RefCell::default(),
             translation_title: RefCell::default(),
@@ -737,6 +754,9 @@ impl View {
         self.translation_card(&mailrs_client::open_thread::run::Card::Hidden);
         if matches!(self.sealed.take(), Some(Some(_))) {
             self.sink.seal(None);
+        }
+        if self.banded.take() == Some(true) {
+            self.sink.list_band(false);
         }
         self.invitation.replace(None);
         self.draw_invitation();
@@ -920,6 +940,11 @@ impl View {
         if self.sealed.borrow().as_ref() != Some(&seal) {
             self.sealed.replace(Some(seal.clone()));
             self.sink.seal(seal);
+        }
+        let band = self.list_band();
+        if self.banded.get() != Some(band) {
+            self.banded.set(Some(band));
+            self.sink.list_band(band);
         }
         if self.listed.borrow().as_ref() != Some(&listed) {
             self.listed.replace(Some(listed.clone()));

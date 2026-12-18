@@ -29,6 +29,7 @@ enum Seen {
     Remember(#[allow(dead_code)] Option<mailrs_ffi::RememberData>),
     Card(#[allow(dead_code)] Option<mailrs_ffi::TranslationCardData>),
     Seal(Option<mailrs_ffi::SealData>),
+    Band(bool),
     Invitation(#[allow(dead_code)] Option<Box<mailrs_ffi::InvitationCardData>>),
     Toast(String),
     Cleared,
@@ -61,6 +62,9 @@ impl ThreadSink for Recorder {
     }
     fn seal(&self, seal: Option<mailrs_ffi::SealData>) {
         let _ = self.0.try_send(Seen::Seal(seal));
+    }
+    fn list_band(&self, offered: bool) {
+        let _ = self.0.try_send(Seen::Band(offered));
     }
     fn invitation(&self, card: Option<mailrs_ffi::InvitationCardData>) {
         let _ = self.0.try_send(Seen::Invitation(card.map(Box::new)));
@@ -615,6 +619,216 @@ fn an_answer_after_close_still_goes_and_says_nothing() {
                 .iter()
                 .all(|s| !matches!(s, Seen::Invitation(Some(_)))),
             "{mode:?}: a card for a conversation that left"
+        );
+    }
+}
+
+/// Whether the list band is up, as the sink last heard.
+fn band(open: &Shown) -> Option<bool> {
+    open.log.iter().rev().find_map(|seen| match seen {
+        Seen::Band(offered) => Some(*offered),
+        _ => None,
+    })
+}
+
+const NEWSLETTER: &str = "Three things to do with a glut of tomatoes";
+const SALE: &str = "20% off travel guides this weekend";
+
+#[test]
+fn a_demo_list_message_unsubscribes_in_one_click() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let list = demo_thread(&mut running, NEWSLETTER);
+        let mut open = Shown::open(&running);
+        open.thread.show(list.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        let asked = running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the question");
+        let mailrs_ffi::UnsubscribeStep::Confirm {
+            heading,
+            body,
+            lines,
+            verb,
+        } = asked
+        else {
+            panic!("{mode:?}: {asked:?}");
+        };
+        assert_eq!(heading, "Unsubscribe from Cedar Kitchen?", "{mode:?}");
+        // One request and no page, so there is nothing to say about loading one.
+        assert_eq!(body, None, "{mode:?}");
+        assert_eq!(verb, "Unsubscribe", "{mode:?}");
+        assert_eq!(lines.len(), 1, "{mode:?}");
+        assert_eq!(
+            lines[0].text, "ask the sender to take you off the list",
+            "{mode:?}"
+        );
+        let thread = Arc::clone(&open.thread);
+        let said = running
+            .wait(30, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the answer");
+        assert_eq!(
+            said,
+            mailrs_ffi::UnsubscribeStep::Said {
+                line: "Unsubscribed from Cedar Kitchen".into()
+            },
+            "{mode:?}"
+        );
+        open.until(&mut running, "the band to go", |o| band(o) == Some(false));
+        // The list is kept as left: the thread offers nothing on its next opening.
+        open.thread.show(list.key.clone());
+        open.settle(&mut running, 2);
+        assert_eq!(band(&open), Some(false), "{mode:?}: the band came back");
+    }
+}
+
+#[test]
+fn a_list_with_only_a_page_goes_to_the_browser() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        let asked = running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the question");
+        let mailrs_ffi::UnsubscribeStep::Confirm { lines, .. } = asked else {
+            panic!("{mode:?}: {asked:?}");
+        };
+        assert_eq!(lines[0].text, "open the page in the browser", "{mode:?}");
+        let thread = Arc::clone(&open.thread);
+        let step = running
+            .wait(30, async move { thread.confirm_unsubscribe(true).await })
+            .expect("the answer");
+        let mailrs_ffi::UnsubscribeStep::OpenPage { url } = step else {
+            panic!("{mode:?}: {step:?}");
+        };
+        assert!(url.ends_with("/linden-books"), "{mode:?}: {url}");
+        // The person finishes it themselves, so the list is not left yet.
+        assert_eq!(band(&open), Some(true), "{mode:?}");
+    }
+}
+
+#[test]
+fn blocking_a_sender_trashes_their_mail() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let sale = demo_thread(&mut running, SALE);
+        let mut open = Shown::open(&running);
+        open.thread.show(sale.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        let asked = running
+            .wait(30, async move { thread.block_question().await })
+            .expect("the question")
+            .expect("someone to block");
+        assert_eq!(asked.heading, "Block Linden Books?", "{mode:?}");
+        assert!(
+            asked.body.contains("offers@lindenbooks.example"),
+            "{mode:?}"
+        );
+        assert_eq!(asked.verb, "Block", "{mode:?}");
+        let thread = Arc::clone(&open.thread);
+        let inbox = mailrs_ffi::MailboxKey::Unified {
+            standard: mailrs_ffi::StandardBox::Inbox,
+        };
+        let blocked = running
+            .wait(30, async move { thread.block_sender(inbox).await })
+            .expect("the answer");
+        assert!(!blocked.needs_permission, "{mode:?}");
+        let act = blocked.act.expect("the thread goes to the Trash");
+        assert_eq!(
+            act.toast.as_deref(),
+            Some("Blocked offers@lindenbooks.example"),
+            "{mode:?}"
+        );
+        assert!(act.undo.is_some(), "{mode:?}: no Undo");
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+    }
+}
+
+#[test]
+fn hiding_the_list_band_keeps_it_hidden_for_that_sender() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let list = demo_thread(&mut running, NEWSLETTER);
+        let mut open = Shown::open(&running);
+        open.thread.show(list.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.hide_list_notice().await })
+            .expect("hidden");
+        open.until(&mut running, "the band to go", |o| band(o) == Some(false));
+        open.thread.show(list.key.clone());
+        open.settle(&mut running, 2);
+        assert_eq!(band(&open), Some(false), "{mode:?}: the band came back");
+    }
+}
+
+#[test]
+fn closing_the_conversation_drops_the_unsubscribe_words_and_keeps_the_act() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let list = demo_thread(&mut running, NEWSLETTER);
+        let (held, holding) = async_channel::unbounded();
+        let (release, released) = futures::channel::oneshot::channel();
+        let hold = Arc::new(HoldActed {
+            call: "unsubscribe",
+            held,
+            release: Mutex::new(Some(released)),
+        });
+        let (sink, seen) = async_channel::unbounded();
+        let thread = PenguinMail::open_thread_holding(
+            &Arc::clone(&running.mail),
+            Arc::new(Recorder(sink)),
+            ThemeKind::Light,
+            hold,
+        );
+        let mut open = Shown::new(thread, seen);
+        open.thread.show(list.key.clone());
+        open.until(&mut running, "the list band", |o| band(o) == Some(true));
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move { thread.unsubscribe().await })
+            .expect("the question");
+        let thread = Arc::clone(&open.thread);
+        let answered = running.call(async move { thread.confirm_unsubscribe(true).await });
+        // The list let go and waits to be told to the window.
+        running.wait(30, holding.recv()).unwrap();
+        open.thread.clear();
+        open.until(&mut running, "the page to go", |o| {
+            o.log.iter().any(|s| matches!(s, Seen::Cleared))
+        });
+        release.send(()).unwrap();
+        let said = running
+            .wait(30, answered.recv())
+            .unwrap()
+            .expect("the answer still goes");
+        assert_eq!(
+            said,
+            mailrs_ffi::UnsubscribeStep::Said {
+                line: String::new()
+            },
+            "{mode:?}: words for a conversation that left"
+        );
+        // The act stood: the next time the thread opens, it offers nothing.
+        open.thread.show(list.key.clone());
+        open.settle(&mut running, 2);
+        assert_ne!(
+            band(&open),
+            Some(true),
+            "{mode:?}: the list was not kept as left"
         );
     }
 }

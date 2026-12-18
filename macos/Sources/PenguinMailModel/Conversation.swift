@@ -23,6 +23,8 @@ public final class Conversation {
     /// What the engine said about the message being read: signed, sealed, or
     /// neither, for the card above the page.
     public internal(set) var seal: SealData?
+    /// Whether the band above the message offers to leave its mailing list.
+    public internal(set) var listBand = false
     /// The translation card above the page, while Rust offers one.
     public internal(set) var translation: TranslationCardData?
     /// What Never Translate said, while its Undo is on offer.
@@ -147,6 +149,7 @@ public final class Conversation {
         pass = nil
         calendarChoice = nil
         seal = nil
+        listBand = false
         invitation = nil
         neverNote = nil
         find.close()
@@ -183,6 +186,7 @@ public final class Conversation {
         pass = nil
         calendarChoice = nil
         seal = nil
+        listBand = false
         invitation = nil
         neverNote = nil
         find.close()
@@ -207,6 +211,8 @@ public final class Conversation {
             remember = offer
         case .translation(let card):
             translation = card
+        case .listBand(let offered):
+            listBand = offered
         case .seal(let said):
             seal = said
         case .invitation(let card):
@@ -329,6 +335,7 @@ enum ThreadEvent: Sendable {
     case remember(RememberData?)
     case translation(TranslationCardData?)
     case seal(SealData?)
+    case listBand(Bool)
     case invitation(InvitationCardData?)
     case offerImages(ImageOffer?)
     case toast(String)
@@ -358,6 +365,7 @@ final class ThreadBridge: ThreadSink {
     func offerRemember(offer: RememberData?) { events.yield(.remember(offer)) }
     func translation(card: TranslationCardData?) { events.yield(.translation(card)) }
     func seal(seal: SealData?) { events.yield(.seal(seal)) }
+    func listBand(offered: Bool) { events.yield(.listBand(offered)) }
     func invitation(card: InvitationCardData?) { events.yield(.invitation(card)) }
     func toast(text: String) { events.yield(.toast(text)) }
     func cleared() { events.yield(.cleared) }

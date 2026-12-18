@@ -106,6 +106,21 @@ impl Outgoing<'_> {
         Draft::new(account_id, self.identity(account_id))
     }
 
+    /// A blank draft for a request the person never wrote, from `from`
+    /// when that is one of the account's own addresses. The list knows
+    /// the person by the address it writes to, and a request from another
+    /// of their addresses may not match anyone on it.
+    pub fn request_draft(&self, account_id: AccountId, from: &str) -> Draft {
+        let mut draft = self.blank(account_id);
+        let alias = self.identities().into_iter().find(|identity| {
+            identity.account_id == account_id && identity.address.email.eq_ignore_ascii_case(from)
+        });
+        if let Some(identity) = alias {
+            draft.from = identity.address;
+        }
+        draft
+    }
+
     /// `draft` with the signature of the address it comes from. Gmail keeps
     /// one per send-as address, so a reply from an alias is signed as that
     /// alias.

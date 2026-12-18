@@ -330,7 +330,7 @@ impl SendSettings for OwnSendSettings {
 }
 
 /// The accounts, a calendar account too, in the sidebar's order.
-async fn accounts(owned: &Owned, settings: &Settings) -> Result<Vec<Account>, FfiError> {
+pub(crate) async fn accounts(owned: &Owned, settings: &Settings) -> Result<Vec<Account>, FfiError> {
     let mut accounts = owned
         .core
         .read(mailrs_store::accounts::list_accounts)
@@ -364,6 +364,24 @@ fn with_outgoing<T>(
         accounts,
         names: &names,
     })
+}
+
+/// A blank draft for a request the person never wrote, from `from` when
+/// that is one of the account's own addresses.
+pub(crate) async fn request_draft(
+    owned: &Owned,
+    account_id: AccountId,
+    from: &str,
+) -> Result<Draft, FfiError> {
+    let settings = owned.settings.settings();
+    let accounts = accounts(owned, &settings).await?;
+    Ok(with_outgoing(
+        &owned.core,
+        &*owned.settings,
+        &settings,
+        &accounts,
+        |outgoing| outgoing.request_draft(account_id, from),
+    ))
 }
 
 /// The message `data` describes, over what its composer keeps, as the GTK

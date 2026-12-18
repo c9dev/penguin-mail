@@ -115,6 +115,37 @@ impl Ports {
         self.me.borrow().upgrade()
     }
 
+    /// The owner, while it lives.
+    pub(super) fn owner(&self) -> Option<Rc<Owned>> {
+        self.owned.upgrade()
+    }
+
+    /// The account's own address and every address it sends as.
+    pub(super) fn sender_addresses(&self, account_id: AccountId) -> (String, Vec<String>) {
+        let account = self
+            .known
+            .borrow()
+            .accounts
+            .iter()
+            .find(|a| a.id == account_id)
+            .map(|a| a.email.clone())
+            .unwrap_or_default();
+        let mine = self
+            .settings
+            .settings()
+            .senders(&account)
+            .into_iter()
+            .map(|a| a.email)
+            .collect();
+        (account, mine)
+    }
+
+    /// Keeps that the list band stays hidden for `email`.
+    pub(super) fn hide_list_notice(&self, email: String) {
+        self.settings
+            .change(mailrs_client::settings::Change::HideListNotice { email });
+    }
+
     pub(super) fn reads(&self) -> &CoreThread {
         &self.reads
     }
@@ -477,6 +508,8 @@ impl Effects for Ports {
     }
 
     fn show(&self, thread: OpenThread) {
+        self.view
+            .know_hidden_lists(self.settings.settings().hidden_list_notices);
         self.view.show(thread);
     }
 

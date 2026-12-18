@@ -495,7 +495,18 @@ impl ActingHandle {
         action: MailAction,
         from: MovedFrom,
     ) -> ActOutcome {
-        self.0.act(targets, action, History::Record, None, from);
+        self.run_saying(targets, action, from, None)
+    }
+
+    /// As [`ActingHandle::run`], with `words` in place of the action's own.
+    pub(crate) fn run_saying(
+        self,
+        targets: Vec<Target>,
+        action: MailAction,
+        from: MovedFrom,
+        words: Option<String>,
+    ) -> ActOutcome {
+        self.0.act(targets, action, History::Record, words, from);
         self.0.outcome.into_inner()
     }
 }

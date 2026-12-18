@@ -154,16 +154,7 @@ impl App {
         subject: String,
         body: String,
     ) -> Result<RequestSent, String> {
-        let mut draft = self.blank_draft(account_id);
-        // The list knows the person by the address it writes to, and a
-        // request from another of their addresses may not match anyone
-        // on it.
-        let alias = self.identities().into_iter().find(|identity| {
-            identity.account_id == account_id && identity.address.email.eq_ignore_ascii_case(from)
-        });
-        if let Some(identity) = alias {
-            draft.from = identity.address;
-        }
+        let draft = self.outgoing(|outgoing| outgoing.request_draft(account_id, from));
         let sending = Rc::clone(&self.sending);
         sending.send_request(draft, to, subject, body).await
     }

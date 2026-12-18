@@ -3,8 +3,7 @@
 use std::rc::Rc;
 
 use gtk::{gio, glib};
-use mailrs_store::unsubscribes::How;
-use mailrs_sync::{History, Leave, MailAction, Permitted, TriageAction};
+use mailrs_sync::{History, MailAction, TriageAction};
 
 use super::MainWindow;
 use crate::ui::confirm::{Tone, confirm};
@@ -12,17 +11,32 @@ use crate::ui::conversation::ConversationView;
 use crate::ui::unsubscribe;
 use crate::unsubscribe_page::PageBrowser;
 use mailrs_client::permission::{Occasion, Permission};
-use mailrs_client::unsubscribe::{ListLine, RequestSent, Way, summary};
-use mailrs_client::unsubscribe_page::{Adviser, Outcome, finish, model_adviser, prepare};
-use mailrs_domain::translate::{fill, gettext};
-use mailrs_sync::unsubscribe::{Unsubscribe, choose_with_body};
+use mailrs_client::unsubscribe::run::{self, Blocked, Left, Mailer};
+use mailrs_client::unsubscribe::{RequestSent, Way};
+use mailrs_client::unsubscribe_page::{Adviser, finish, model_adviser, prepare};
+use mailrs_domain::translate::gettext;
+use mailrs_sync::unsubscribe::Unsubscribe;
 
-/// How leaving a list without a page ended in the window.
-enum Left {
-    Ended(Outcome),
-    /// The request mail waits in the Outbox, so the list has not heard
-    /// yet.
-    Waiting,
+/// Sends the request mail through the app's sending.
+struct AppMailer {
+    window: Rc<MainWindow>,
+    account_id: mailrs_domain::AccountId,
+}
+
+impl Mailer for AppMailer {
+    async fn send(
+        &self,
+        from: &str,
+        to: &str,
+        subject: String,
+        body: String,
+    ) -> Result<RequestSent, String> {
+        let Some(app) = self.window.app.upgrade() else {
+            return Err(gettext("The app is closing."));
+        };
+        app.send_request(self.account_id, from, to, subject, body)
+            .await
+    }
 }
 
 impl MainWindow {
@@ -35,36 +49,10 @@ impl MainWindow {
     /// it themselves. A page nobody could read still opens in their
     /// browser, as it always did.
     pub(super) fn unsubscribe(self: &Rc<Self>, view: Rc<ConversationView>) {
-        let found = view.find(|open| {
-            let (meta, body) = open.list_unsubscribe()?;
-            let sender = meta
-                .from
-                .as_ref()
-                .map(|a| a.display().to_string())
-                .unwrap_or_else(|| gettext("this list"));
-            let email = meta
-                .from
-                .as_ref()
-                .map(|a| a.email.clone())
-                .unwrap_or_default();
-            let sent_to = meta
-                .to
-                .iter()
-                .chain(meta.cc.iter())
-                .map(|a| a.email.clone())
-                .collect::<Vec<String>>();
-            // `list_unsubscribe` answers only a message this finds a way
-            // out of, so a link Penguin Mail cannot use never gets here.
-            let method = choose_with_body(
-                body.list_unsubscribe.as_deref(),
-                body.one_click_unsubscribe,
-                body.html.as_deref(),
-            )?;
-            Some((open.target(), sender, email, method, sent_to))
-        });
-        let Some((asked_on, sender, email, method, sent_to)) = found else {
-            return self.toast(&gettext("This message has no unsubscribe link"));
+        let Some(offer) = view.find(run::offer) else {
+            return self.toast(&run::no_link_line());
         };
+        let asked_on = offer.target.clone();
         let account = self
             .account(asked_on.account_id)
             .map(|account| account.email)
@@ -73,38 +61,11 @@ impl MainWindow {
         // request mail goes from.
         let senders = self.settings_with(|s| s.senders(&account));
         let mine: Vec<String> = senders.into_iter().map(|a| a.email).collect();
-        let address = mailrs_client::unsubscribe::sent_to(&sent_to, &mine, &account);
-        let (way, page) = match &method {
-            Unsubscribe::OneClick(_) => (Way::OneClick, None),
-            Unsubscribe::Email { to, subject, body } => (
-                Way::Mail {
-                    from: address.clone(),
-                    to: to.clone(),
-                    subject: subject.clone(),
-                    body: body.clone(),
-                },
-                None,
-            ),
-            Unsubscribe::Page(url) | Unsubscribe::BodyLink(url) => {
-                (Way::Reading, Some(url.clone()))
-            }
-        };
-        // A list's server can turn the one-click request down or never
-        // answer it. Its link still leads to the sender's page, where the
-        // person can finish by hand.
-        let one_click_page = match &method {
-            Unsubscribe::OneClick(url) => Some(url.clone()),
-            _ => None,
-        };
-        let how = match &method {
-            Unsubscribe::OneClick(_) => How::OneClick,
-            Unsubscribe::Email { .. } => How::Email,
-            Unsubscribe::Page(_) | Unsubscribe::BodyLink(_) => How::Page,
-        };
-        let lines = vec![ListLine {
-            name: sender.clone(),
-            way,
-        }];
+        let route = run::route(&offer, &mine, &account);
+        let (sender, email, method) = (offer.sender, offer.email, offer.method);
+        let (page, how, address) = (route.page, route.how, route.address);
+        let lines = vec![run::line(&sender, route.way)];
+        let one_click_page = run::one_click_page(&method);
 
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
@@ -155,38 +116,26 @@ impl MainWindow {
                         Left::Ended(outcome) => outcome,
                         // The list hears nothing until the mail leaves,
                         // so this is not "Unsubscribed" yet.
-                        Left::Waiting => {
-                            return this.toast(&fill(
-                                &gettext(
-                                    "The request to leave {sender} waits in the Outbox. It goes out as soon as it can.",
-                                ),
-                                &[("sender", &sender)],
-                            ));
-                        }
+                        Left::Waiting => return this.toast(&run::waiting_line(&sender)),
                     }
                 }
             };
+            let closing = run::closing(&sender, &outcome, one_click_page.as_deref());
             // The person said yes to this page, so opening it is the rest
             // of what they asked for, not something to offer in a toast.
-            if let Outcome::OpenInBrowser(url) = &outcome {
+            if let Some(url) = &closing.open {
                 return this.open_page(url);
             }
-            if outcome == Outcome::Done {
+            if closing.left {
                 this.left_list(asked_on.account_id, &asked_on.thread_id);
-                this.keep_left(asked_on.account_id, email, how).await;
+                run::keep_left(&this.core, asked_on.account_id, email, how).await;
             }
-            let said = summary(&sender, &outcome);
-            let to_open = match outcome {
+            match &closing.opening {
                 // The form went in and the page said nothing either way.
                 // Whoever wants to know can look at what it did say,
                 // which is the page the press left, not the form.
-                Outcome::Unclear(url) => Some(url),
-                Outcome::Failed(_) => one_click_page,
-                _ => None,
-            };
-            match to_open {
-                Some(url) => this.toast_opening(&said, &url),
-                None => this.toast(&said),
+                Some(url) => this.toast_opening(&closing.said, url),
+                None => this.toast(&closing.said),
             }
         });
     }
@@ -204,23 +153,6 @@ impl MainWindow {
             if showing {
                 view.mark_unsubscribed();
             }
-        }
-    }
-
-    /// Keeps that the person left the list `sender` writes from, so its
-    /// conversations stop offering Unsubscribe. The list let go either
-    /// way, so a store that would not take the note goes to the log.
-    async fn keep_left(&self, account_id: mailrs_domain::AccountId, sender: String, how: How) {
-        if sender.is_empty() {
-            return;
-        }
-        let actions = self.core.actions();
-        let kept = self
-            .core
-            .call(async move { actions.left(account_id, &sender, how).await })
-            .await;
-        if let Err(err) = kept {
-            tracing::warn!(error = %err, "could not keep the list the person left");
         }
     }
 
@@ -247,77 +179,39 @@ impl MainWindow {
         gtk::UriLauncher::new(url).launch(Some(&self.window), gio::Cancellable::NONE, |_| {});
     }
 
-    /// Leaves a mailing list the way `how` says and does what
-    /// `mailrs_sync` leaves to the app: sending the request from `from`,
-    /// the address the list writes to, and waiting for the outbox to send
-    /// it. A page comes back for the caller to open.
+    /// Leaves a mailing list the way `how` says, sending a request mail
+    /// through the app's sending.
     async fn leave_list(
         self: &Rc<Self>,
         account_id: mailrs_domain::AccountId,
         how: Unsubscribe,
         from: &str,
     ) -> Left {
-        let actions = self.core.actions();
-        let leave = self
-            .core
-            .call(async move { actions.unsubscribe(account_id, how).await })
-            .await;
-        match leave {
-            Ok(Leave::Done) => Left::Ended(Outcome::Done),
-            Ok(Leave::Send { to, subject, body }) => {
-                let Some(app) = self.app.upgrade() else {
-                    return Left::Ended(Outcome::Failed(gettext("The app is closing.")));
-                };
-                match app.send_request(account_id, from, &to, subject, body).await {
-                    Ok(RequestSent::Sent) => Left::Ended(Outcome::Done),
-                    Ok(RequestSent::Waiting) => Left::Waiting,
-                    Err(why) => Left::Ended(Outcome::Failed(why)),
-                }
-            }
-            Ok(Leave::Open(url)) => Left::Ended(Outcome::OpenInBrowser(url)),
-            Err(err) => Left::Ended(Outcome::Failed(err.to_string())),
-        }
+        let mailer = AppMailer {
+            window: Rc::clone(self),
+            account_id,
+        };
+        run::leave_list(&self.core, account_id, how, from, &mailer).await
     }
 
     /// Sends future mail from the sender of the thread `view` shows to the
     /// Trash with a Gmail filter, and moves this thread there too.
     pub(super) fn block_sender(self: &Rc<Self>, view: Rc<ConversationView>) {
-        let found = view.find(|open| Some((open.other_sender()?.clone(), open.target())));
-        let Some((sender, target)) = found else {
-            return self.toast(&gettext("Open a message from the sender to block"));
+        let Some((sender, target)) = view.find(run::block_offer) else {
+            return self.toast(&run::no_one_to_block_line());
         };
         let (account_id, email) = (target.account_id, sender.email.clone());
         // Read now: the list on screen may change while the question is up.
         let from = self.mailbox_of(&view).moved_from();
-        let question = confirm(
-            &fill(&gettext("Block {sender}?"), &[("sender", sender.display())]),
-            &fill(
-                &gettext(
-                    "New mail from {email} goes straight to the Trash. This conversation \
-                     moves there now. Remove the rule under Rules to unblock.",
-                ),
-                &[("email", &email)],
-            ),
-            &gettext("Block"),
-            Tone::Destructive,
-        );
+        let words = run::block_question(&sender);
+        let question = confirm(&words.heading, &words.body, &words.verb, Tone::Destructive);
         let this = Rc::clone(self);
         glib::spawn_future_local(async move {
             if !question.ask(&this.window).await {
                 return;
             }
-            if this.core.account(account_id).is_none() {
-                return this.toast(&gettext("That account is not connected"));
-            }
-            let settings = this.core.gmail_settings();
-            let blocking = {
-                let email = email.clone();
-                this.core
-                    .call(async move { settings.block_sender(account_id, &email).await })
-                    .await
-            };
-            match blocking {
-                Ok(Permitted::Done(_)) => {
+            match run::block(&this.core, account_id, &email).await {
+                Blocked::Done => {
                     if view.is_showing(&target) {
                         view.clear();
                     }
@@ -325,14 +219,15 @@ impl MainWindow {
                         vec![target],
                         MailAction::Triage(TriageAction::Trash),
                         History::Record,
-                        Some(fill(&gettext("Blocked {sender}"), &[("sender", &email)])),
+                        Some(run::blocked_line(&email)),
                         from,
                     );
                 }
-                Ok(Permitted::NeedsPermission) => {
+                Blocked::NeedsPermission => {
                     this.ask_permission(account_id, Permission::Settings, Occasion::Needed)
                 }
-                Err(err) => this.failed(&gettext("Could not block the sender: {reason}"), &err),
+                Blocked::Offline => this.toast(&run::offline_line()),
+                Blocked::Failed(line) => this.toast(&line),
             }
         });
     }

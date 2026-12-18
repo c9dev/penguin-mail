@@ -21,6 +21,7 @@ impl ThreadSink for Quiet {
     fn offer_remember(&self, _offer: Option<mailrs_ffi::RememberData>) {}
     fn translation(&self, _card: Option<mailrs_ffi::TranslationCardData>) {}
     fn seal(&self, _seal: Option<mailrs_ffi::SealData>) {}
+    fn list_band(&self, _offered: bool) {}
     fn invitation(&self, _card: Option<mailrs_ffi::InvitationCardData>) {}
     fn cleared(&self) {}
 }

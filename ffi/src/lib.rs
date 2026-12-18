@@ -137,12 +137,13 @@ pub use switch::{SwitchHandle, SwitchHelp, SwitchOffer, SwitchResult, SwitchRowD
 #[cfg(feature = "fake")]
 pub use thread::ThreadHold;
 pub use thread::{
-    AddTargetData, ApiOffData, ArticlePatch, AttachmentRow, CalendarButtonKind, CardAnswer,
-    DayStripData, FindWordsData, GuestRowData, GuestsData, ImageOffer, InlinePicture,
+    AddTargetData, ApiOffData, ArticlePatch, AttachmentRow, BlockOutcome, CalendarButtonKind,
+    CardAnswer, DayStripData, FindWordsData, GuestRowData, GuestsData, ImageOffer, InlinePicture,
     InvitationAnswerData, InvitationAnswerKind, InvitationAnswerOutcome, InvitationCardData,
     JoinData, NeverTranslateData, NeverTranslated, NewsData, NewsTone, PassLegData, PreviewData,
-    ProposalData, RememberData, SavedAll, Scaler, SealData, SealTone, SourceData, StripBlockData,
-    StripHourData, ThemeKind, ThreadHandle, ThreadSink, TranslationCardData,
+    ProposalData, RememberData, RequestData, SavedAll, Scaler, SealData, SealTone, SourceData,
+    StripBlockData, StripHourData, ThemeKind, ThreadHandle, ThreadSink, TranslationCardData,
+    UnsubscribeLineData, UnsubscribeStep,
 };
 pub use words::{Pair, fill, tr, tr_plural};
 
