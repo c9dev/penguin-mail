@@ -135,6 +135,7 @@ app/src/ui/rules.rs
 app/src/ui/sandbox_setup.rs
 app/src/ui/sidebar.rs
 app/src/ui/sidebar/sections.rs
+app/src/ui/signature_format.rs
 app/src/ui/smart_editor.rs
 app/src/ui/switch_jmap.rs
 app/src/ui/templates.rs
