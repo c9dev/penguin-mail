@@ -17,6 +17,7 @@ mod actions;
 mod auto_reply;
 mod autosave;
 mod body;
+mod calendar;
 mod categories;
 mod commands;
 mod compose;
@@ -221,7 +222,12 @@ impl PenguinMail {
     /// offline; when it returns, each account checks for mail at once
     /// rather than at the end of its backoff.
     pub fn network_changed(&self, available: bool) {
-        self.post(move |owned| owned.core.set_network(available));
+        self.post(move |owned| {
+            owned.core.set_network(available);
+            if available {
+                owned.calendars_now();
+            }
+        });
     }
 
     /// Says the accounts, or how the sidebar shows them, changed: an

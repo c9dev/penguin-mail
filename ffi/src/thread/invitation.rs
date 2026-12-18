@@ -441,6 +441,14 @@ impl ThreadHandle {
 }
 
 impl OpenConversation {
+    /// Looks for the card's event on the calendar again, after the copy
+    /// read the provider.
+    pub(crate) fn calendar_read(&self) {
+        let run = self.run();
+        self.ports
+            .spawn(Box::pin(async move { run.calendar_read().await }));
+    }
+
     async fn answer_invitation(
         &self,
         answer: Answer,
@@ -466,6 +474,7 @@ impl OpenConversation {
                 reason: answers::answer_failed_line(&reason),
             })?;
         self.ports.acted("invitation").await;
+        self.ports.calendar_changed();
         // The answer went, whoever is looking at what. Only the card and
         // the words are for the conversation that asked.
         let here = self.view.is_showing(&target);
@@ -562,6 +571,7 @@ impl OpenConversation {
                 reason: answers::add_failed_line(&reason),
             })?;
         self.ports.acted("invitation").await;
+        self.ports.calendar_changed();
         if !self.view.is_showing(&target_screen) {
             return Ok(String::new());
         }

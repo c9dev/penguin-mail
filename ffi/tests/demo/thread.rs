@@ -532,6 +532,42 @@ fn closing_the_conversation_drops_the_card() {
 }
 
 #[test]
+fn answering_the_demo_invitation_says_the_calendar_changed() {
+    let _demo = demo_lock();
+    for mode in BOTH {
+        let mut running = Running::open(mode);
+        let design = demo_thread(&mut running, "Invitation: Offline editor design review");
+        let mut open = Shown::open(&running);
+        open.thread.show(design.key.clone());
+        open.until(&mut running, "the invitation card", |o| {
+            last_invitation(o).is_some()
+        });
+        // What the start-up passes said is not the answer's.
+        let mail = Arc::clone(&running.mail);
+        running.wait(30, mail.calendar_tick_for_tests());
+        while running.events.try_recv().is_ok() {}
+        let thread = Arc::clone(&open.thread);
+        running
+            .wait(30, async move {
+                thread
+                    .answer_invitation(mailrs_ffi::InvitationAnswerKind::Yes, false, None)
+                    .await
+            })
+            .expect("the answer goes");
+        let events = running.events.clone();
+        let heard = running.wait(30, async move {
+            while let Ok(event) = events.recv().await {
+                if matches!(event, mailrs_ffi::EngineEvent::CalendarChanged) {
+                    return true;
+                }
+            }
+            false
+        });
+        assert!(heard, "{mode:?}: the calendar was told it changed");
+    }
+}
+
+#[test]
 fn answering_a_demo_invitation_sends_the_reply() {
     let _demo = demo_lock();
     for mode in BOTH {

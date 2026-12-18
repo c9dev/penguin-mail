@@ -64,6 +64,10 @@ pub enum EngineEvent {
     ContactsNeedPermission { account: i64 },
     /// An account's reported space on the server changed.
     StorageChanged,
+    /// The calendar copy changed: a read of a provider found events, or
+    /// an answer or a change here wrote one. A calendar on screen, the
+    /// next-event card and a card open in a conversation read again.
+    CalendarChanged,
 }
 
 /// What a settings change leaves for the windows to redo, as

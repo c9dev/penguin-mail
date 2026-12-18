@@ -172,6 +172,8 @@ pub(crate) struct Owned {
     /// start and then hourly.
     pub(crate) storage:
         Rc<mailrs_client::storage::ServerSpace<mailrs_client::storage::CoreStorage>>,
+    /// Keeps the calendar copy fresh, once the owner started it.
+    pub(crate) keeper: RefCell<Option<Rc<mailrs_client::calendar::keeper::Keeper>>>,
     /// What faces remember: the contact photo index and the logo lookups.
     pub(crate) faces: crate::faces::Faces,
     /// Swift's picture shrinker, once it has handed it over.
@@ -257,6 +259,7 @@ impl Owned {
             storage: mailrs_client::storage::ServerSpace::new(mailrs_client::storage::CoreStorage(
                 Rc::clone(&core),
             )),
+            keeper: RefCell::new(None),
             faces: crate::faces::Faces::default(),
             scaler: RefCell::new(None),
             thumbnails: mailrs_client::attachments::thumbnail_cache(),
@@ -498,6 +501,7 @@ impl Owner {
                 let _ = spawner.spawn_local(owned.tasks.run());
                 owned.sending.start_scheduler();
                 owned.start_storage_checks();
+                owned.start_calendars();
                 owned.start_unread();
                 mailrs_client::shortcuts::edit::apply(&owned.settings.settings());
                 pool.run_until(async {

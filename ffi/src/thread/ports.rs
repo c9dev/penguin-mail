@@ -88,6 +88,13 @@ impl Ports {
         self.view.render();
     }
 
+    /// Tells Swift the calendar copy changed under whatever reads it.
+    pub(crate) fn calendar_changed(&self) {
+        if let Some(owned) = self.owned.upgrade() {
+            owned.calendar_changed();
+        }
+    }
+
     pub(super) fn new(owned: &Rc<Owned>, view: Rc<View>, hold: Option<Holding>) -> Ports {
         Ports {
             core: Rc::clone(&owned.core),

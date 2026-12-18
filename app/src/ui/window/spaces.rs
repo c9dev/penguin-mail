@@ -7,56 +7,15 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use mailrs_domain::Account;
-use mailrs_domain::translate::{fill, gettext};
+use mailrs_domain::translate::gettext;
 use mailrs_store::calendar as store;
-use mailrs_sync::calendar_copy::{Refreshed, TurnedDown};
+use mailrs_client::calendar::keeper::{Changed, turned_down_words};
+use mailrs_sync::calendar_copy::TurnedDown;
 
 use super::shortcuts::{CalendarKey, Route, calendar_key, route};
 use super::{MainWindow, toast_title};
 use crate::ui::calendar::range::ViewKind;
 use mailrs_client::settings::{Change, Space};
-
-/// What a toast says about a change the provider turned down.
-fn turned_down_words(turned_down: &TurnedDown) -> String {
-    if let Some(file) = &turned_down.left_out {
-        return fill(
-            &gettext(
-                "“{title}” was saved without “{file}”, which moved or was deleted before it could upload",
-            ),
-            &[("title", &turned_down.title), ("file", file)],
-        );
-    }
-    if turned_down.without_teams {
-        return fill(
-            &gettext(
-                "“{title}” was saved without a Teams meeting, because Microsoft would not add one",
-            ),
-            &[("title", &turned_down.title)],
-        );
-    }
-    if !turned_down.kept_theirs.is_empty() {
-        let parts: Vec<&str> = turned_down.kept_theirs.iter().map(String::as_str).collect();
-        return fill(
-            &gettext(
-                "Someone else changed {field} on “{title}” at the same time; their version was kept",
-            ),
-            &[
-                ("field", &mailrs_client::protection::joined(&parts)),
-                ("title", &turned_down.title),
-            ],
-        );
-    }
-    match &turned_down.reason {
-        None => fill(
-            &gettext("Your change to “{title}” was not saved because it changed elsewhere"),
-            &[("title", &turned_down.title)],
-        ),
-        Some(reason) => fill(
-            &gettext("Your change to “{title}” was not saved: {reason}"),
-            &[("title", &turned_down.title), ("reason", reason)],
-        ),
-    }
-}
 
 impl MainWindow {
     /// The space on screen.
@@ -253,18 +212,14 @@ impl MainWindow {
     /// calendars changed, each change the provider turned down gets a
     /// toast, and an account that wants a permission redraws its row in
     /// the calendar's sidebar.
-    pub fn calendar_refreshed(self: &Rc<Self>, refreshed: &Refreshed) {
-        if refreshed.events > 0
-            || refreshed.calendars_changed
-            || !refreshed.turned_down.is_empty()
-            || !refreshed.needs_permission.is_empty()
-        {
+    pub fn calendar_copy_changed(self: &Rc<Self>, changed: &Changed) {
+        if changed.reload {
             self.calendar.reload();
         }
-        if refreshed.events > 0 {
+        if changed.next_event {
             self.refresh_next_event();
         }
-        for turned_down in &refreshed.turned_down {
+        for turned_down in &changed.turned_down {
             self.say_turned_down(turned_down.clone());
         }
     }
@@ -306,83 +261,5 @@ impl MainWindow {
             }
             this.toasts.add_toast(toast);
         });
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn turned_down(reason: Option<&str>) -> TurnedDown {
-        TurnedDown {
-            account_id: 1,
-            calendar: "primary".into(),
-            event: "e1".into(),
-            title: "Dentist".into(),
-            reason: reason.map(str::to_string),
-            left_out: None,
-            kept_theirs: Vec::new(),
-            without_teams: false,
-        }
-    }
-
-    #[test]
-    fn a_refused_teams_meeting_is_named_with_the_event() {
-        let refused = TurnedDown {
-            without_teams: true,
-            ..turned_down(None)
-        };
-        assert_eq!(
-            turned_down_words(&refused),
-            "“Dentist” was saved without a Teams meeting, because Microsoft would not add one"
-        );
-    }
-
-    #[test]
-    fn a_save_that_kept_another_app_s_part_names_it() {
-        let one = TurnedDown {
-            kept_theirs: vec!["the time".into()],
-            ..turned_down(None)
-        };
-        assert_eq!(
-            turned_down_words(&one),
-            "Someone else changed the time on “Dentist” at the same time; their version was kept"
-        );
-        let two = TurnedDown {
-            kept_theirs: vec!["the title".into(), "the time".into()],
-            ..turned_down(None)
-        };
-        assert_eq!(
-            turned_down_words(&two),
-            "Someone else changed the title and the time on “Dentist” at the same time; their version was kept"
-        );
-    }
-
-    #[test]
-    fn a_file_that_moved_before_its_upload_is_named_with_the_event() {
-        let left = TurnedDown {
-            left_out: Some("Notes.txt".into()),
-            ..turned_down(None)
-        };
-        assert_eq!(
-            turned_down_words(&left),
-            "“Dentist” was saved without “Notes.txt”, which moved or was deleted before it could upload"
-        );
-    }
-
-    #[test]
-    fn a_change_made_elsewhere_names_the_event() {
-        assert_eq!(
-            turned_down_words(&turned_down(None)),
-            "Your change to “Dentist” was not saved because it changed elsewhere"
-        );
-    }
-
-    #[test]
-    fn a_refused_change_names_the_reason() {
-        assert_eq!(
-            turned_down_words(&turned_down(Some("the calendar is read-only"))),
-            "Your change to “Dentist” was not saved: the calendar is read-only"
-        );
     }
 }
