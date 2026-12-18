@@ -115,8 +115,8 @@ and Automatic Reply is a sheet from the account's menu; when a switch to JMAP
 turned rules off, its line has a Show Rules button. Keyboard shortcuts are
 recorded with a sheet that reads the key press and sends it to Rust, which
 decides what it means, swaps and refusals included. The assistant's settings
-come with the assistant, spelling with the composer, and signing and
-encryption with encryption.
+come with the assistant, and the signing and encryption settings with
+encryption.
 
 The main window is at parity with the GTK app. Several rows can be selected,
 across accounts, and an action acts on all of them with one toast and one
@@ -147,6 +147,31 @@ Code for a sign-in code); a click opens the thread, and a notice goes when
 its mail is read anywhere. The window follows every setting at once: preview
 lines, density, text size, layout, VIPs, categories and the rest.
 
+The composer is at parity with the GTK app. Recipients are chips with
+suggestions from the address book, and a chip drags between To, Cc and Bcc.
+The From row offers each address an account sends as, a suffix on it
+(`name+suffix@`) and a masked address Rust makes. The body is written in a
+text view with a Format menu and a toolbar: bold, italic, strikethrough,
+code, links, headings, lists and quote levels. Write in Markdown shows the
+source with a preview, a typed `**word**` offers to turn into formatting, and
+pasted Markdown can be pasted as plain text instead. Pictures go in from
+Insert Image, a paste or a drop, drawn in the body and named by their alt
+text; a picture a signature names by address is fetched and drawn when it
+arrives. The system spell checker uses the languages Settings > Writing
+gives each account and leaves the words you kept alone. Templates fill their
+placeholders in at the cursor and Save as Template keeps what is written.
+The Security menu signs and encrypts where gpg or gpgsm is installed, says
+why Encrypt is off, and wears a shield while the message goes out protected;
+the same menu asks for a read receipt. Send Later, Undo Send, a message that
+failed and came back with its reason, and the Send questions (a promised file
+missing, a message that would go readable) work as in the GTK app. A draft
+autosaves on Rust's timing, closing unsaved words asks Save Draft, Discard or
+Cancel, and Command-S saves by hand. A draft opens from Drafts with Return,
+a double click or Edit, Bcc and files included; one the server still holds
+for its hour opens read-only under a banner with Cancel Send. Edit > Undo in
+a composer or a message window leaves the main window's last mail action
+alone.
+
 Left to the GTK app for now: typing a calendar, contacts or rules server by
 hand, dragging accounts into order (they move up or down), and the
 start-at-login switch, which the Mac app hides.
@@ -166,11 +191,11 @@ Linux app. A Mac has neither.
 ## Still to come
 
 Parity means what works in the GTK app on macOS today. Planned in phases,
-in `docs/superpowers/plans`: the composer (Phase E), the calendar with Show in
-Calendar and event reminders (F), contacts with the contact card (G),
-encryption (H), the assistant with its pills (I), and the remaining app
-shell with loose messages, storage warnings and the restart offer (J). The
-main window's toolbar is the system's own, which the person customizes.
+in `docs/superpowers/plans`: the calendar with Show in Calendar and event
+reminders (F), contacts with the contact card (G), encryption (H), the
+assistant with its pills (I), and the remaining app shell with loose
+messages, storage warnings and the restart offer (J). The main window's
+toolbar is the system's own, which the person customizes.
 
 Not in the first release, because they do nothing on a Mac today or are new:
 the menu bar extra and background mode, start at login, and the update
