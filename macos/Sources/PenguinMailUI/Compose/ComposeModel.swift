@@ -38,8 +38,11 @@ public final class ComposeModel {
     public let cc: Recipients
     public let bcc: Recipients
     public var subject: String { didSet { if subject != oldValue { edited() } } }
-    public var body: AttributedString { didSet { bodyChanged() } }
-    public var selection = AttributedTextSelection()
+    /// The words, as the text view holds them.
+    public let body: BodyText
+    /// Counts the edits and moves of the selection that change what the
+    /// style buttons show.
+    public private(set) var bodyState = 0
     /// Whether the Bcc row shows. Cc always does, as in Mail; Bcc waits
     /// until the writer asks for it or the draft already has one.
     public var showsBcc: Bool
@@ -121,12 +124,11 @@ public final class ComposeModel {
         cc = Recipients(field: .cc, mail: mail, texts: draft.cc)
         bcc = Recipients(field: .bcc, mail: mail, texts: draft.bcc)
         subject = draft.subject
-        let text = RichTextBridge.attributed(fromHTML: draft.html)
-        body = text
+        body = BodyText(lines: bodyLines(html: draft.html))
         attachments = draft.attachments
         showsBcc = !draft.bcc.isEmpty
         savedDraftId = nil
-        let html = RichTextBridge.html(from: text)
+        let html = body.html()
         lastBodyHTML = html
         opening = Opening(
             from: draft.from, to: to.texts.joined(separator: ", "),
@@ -138,6 +140,8 @@ public final class ComposeModel {
             fields.changed = { [weak self] in self?.edited() }
             fields.sending = { [weak self] in self?.account }
         }
+        body.onChange = { [weak self] in self?.bodyChanged() }
+        body.onSelection = { [weak self] in self?.bodyState += 1 }
     }
 
     /// Whether the Bcc row may be hidden: not while it holds an address,
@@ -205,7 +209,8 @@ public final class ComposeModel {
             }
             guard !stopped, phase == .editing else { return }
             from = changed.from
-            body = RichTextBridge.attributed(fromHTML: changed.html)
+            body.load(bodyLines(html: changed.html))
+            lastBodyHTML = body.html()
             edited()
             await readFromRow()
         } catch {
@@ -250,7 +255,7 @@ public final class ComposeModel {
         data.cc = cc.texts
         data.bcc = bcc.texts
         data.subject = subject
-        data.html = RichTextBridge.html(from: body)
+        data.html = body.html()
         data.attachments = attachments
         data.draftId = savedDraftId ?? base.draftId
         return data
@@ -260,7 +265,8 @@ public final class ComposeModel {
 
     private func bodyChanged() {
         // The editor may hand the same words back with other bookkeeping.
-        let html = RichTextBridge.html(from: body)
+        bodyState += 1
+        let html = body.html()
         guard html != lastBodyHTML else { return }
         lastBodyHTML = html
         edited()
@@ -315,7 +321,8 @@ public final class ComposeModel {
             account = changed.account
             from = changed.from
             // Rust's answer is the body, with the other signature in it.
-            body = RichTextBridge.attributed(fromHTML: changed.html)
+            body.load(bodyLines(html: changed.html))
+            lastBodyHTML = body.html()
             edited()
             await readFromRow()
         } catch {
@@ -328,109 +335,29 @@ public final class ComposeModel {
     /// Whether every character of the selection has `style`, or the cursor
     /// would type with it.
     public func isActive(_ style: TextStyle) -> Bool {
-        let context = EnvironmentValues().fontResolutionContext
-        var any = false
-        for attributes in selection.attributes(in: body) {
-            any = true
-            let flags = RichTextBridge.flags(
-                font: attributes.font, intent: attributes.inlinePresentationIntent, in: context)
-            let on: Bool =
-                switch style {
-                case .bold: flags.bold
-                case .italic: flags.italic
-                }
-            if !on { return false }
-        }
-        return any
+        _ = bodyState
+        return body.isActive(style)
     }
 
     public func toggle(_ style: TextStyle) {
-        let on = !isActive(style)
-        let context = EnvironmentValues().fontResolutionContext
-        body.transformAttributes(in: &selection) { attributes in
-            var flags = RichTextBridge.flags(
-                font: attributes.font, intent: attributes.inlinePresentationIntent, in: context)
-            switch style {
-            case .bold: flags.bold = on
-            case .italic: flags.italic = on
-            }
-            attributes.inlinePresentationIntent = nil
-            attributes.font = RichTextBridge.font(bold: flags.bold, italic: flags.italic, code: flags.code)
-        }
+        body.toggle(style)
+        bodyState += 1
     }
 
     /// Links the selection to `url`, or takes the link off for none.
     public func setLink(_ url: URL?) {
-        body.transformAttributes(in: &selection) { $0.link = url }
+        body.setLink(url)
     }
 
     /// The link on the selection, if all of it has one.
     public var selectedLink: URL? {
-        var found: URL?
-        for attributes in selection.attributes(in: body) {
-            guard let link = attributes.link, found == nil || found == link else { return nil }
-            found = link
-        }
-        return found
+        _ = bodyState
+        return body.selectedLink
     }
 
     /// Starts or ends a list on the lines the selection touches.
     public func toggle(list: ListStyle) {
-        let text = String(body.characters)
-        let characters = Array(text)
-        let offsets: (Int, Int)
-        switch selection.indices(in: body) {
-        case .insertionPoint(let index):
-            let at = body.characters.distance(from: body.startIndex, to: index)
-            offsets = (at, at)
-        case .ranges(let ranges):
-            guard let first = ranges.ranges.first, let last = ranges.ranges.last else { return }
-            offsets = (
-                body.characters.distance(from: body.startIndex, to: first.lowerBound),
-                body.characters.distance(from: body.startIndex, to: last.upperBound)
-            )
-        }
-        // The lines, as ranges of character offsets.
-        var lines: [Range<Int>] = []
-        var start = 0
-        for (offset, character) in characters.enumerated() where character == "\n" {
-            lines.append(start..<offset)
-            start = offset + 1
-        }
-        lines.append(start..<characters.count)
-        let touched = lines.filter { $0.upperBound >= offsets.0 && ($0.lowerBound <= offsets.1) }
-        guard !touched.isEmpty else { return }
-        let marked = touched.map { Self.marker(in: characters, line: $0) }
-        let wanted: LineKind = list == .bullets ? .bullet : .numbered
-        let allWanted = marked.allSatisfy { $0?.kind == wanted }
-        body.transform(updating: &selection) { text in
-            for (position, line) in touched.enumerated().reversed() {
-                let from = text.characters.index(text.startIndex, offsetBy: line.lowerBound)
-                if let old = marked[position] {
-                    let end = text.characters.index(from, offsetBy: old.length)
-                    text.characters.removeSubrange(from..<end)
-                }
-                if !allWanted {
-                    let marker = list == .bullets ? "• " : "\(position + 1). "
-                    text.characters.insert(contentsOf: marker, at: from)
-                }
-            }
-        }
-    }
-
-    /// The list marker a line starts with, after any quote marks.
-    private static func marker(in characters: [Character], line: Range<Int>) -> (kind: LineKind, length: Int)? {
-        var at = line.lowerBound
-        while at < line.upperBound, characters[at] == ">" {
-            at += 1
-            if at < line.upperBound, characters[at] == " " { at += 1 }
-        }
-        let rest = characters[at..<line.upperBound]
-        let classified = HTMLWriter.classify(rest.map { ($0, RichTextBridge.Style()) })
-        guard classified.kind != .text else { return nil }
-        // The marker is what classify took off the front of the line.
-        let length = rest.count - classified.pieces.count
-        return (classified.kind, length)
+        body.toggle(list: list)
     }
 
     // MARK: Files
@@ -538,7 +465,7 @@ public final class ComposeModel {
     private var holdsNothing: Bool {
         let empty =
             to.isEmpty && cc.isEmpty && bcc.isEmpty && subject.isBlank && attachments.isEmpty
-            && String(body.characters).isBlank
+            && body.string.isBlank
         // A draft the composer opened on was written over by its saves, so
         // leaving it as it opened still has to keep what they hold.
         if base.draftId != nil, savedDraftId != nil { return empty }
@@ -548,7 +475,7 @@ public final class ComposeModel {
         let now = Opening(
             from: from, to: to.texts.joined(separator: ", "), cc: cc.texts.joined(separator: ", "),
             bcc: bcc.texts.joined(separator: ", "), subject: subject,
-            html: RichTextBridge.html(from: body), attachments: attachments)
+            html: body.html(), attachments: attachments)
         return now == opening
     }
 

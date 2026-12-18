@@ -21,12 +21,7 @@ public struct ComposeView: View {
             fields
                 .zIndex(1)
             Divider()
-            TextEditor(text: $model.body, selection: $model.selection)
-                .font(.body)
-                .scrollContentBackground(.hidden)
-                .padding(.horizontal, 8)
-                .padding(.top, 6)
-                .accessibilityLabel(tr("Message"))
+            BodyEditor(body: model.body)
             if !model.attachments.isEmpty {
                 Divider()
                 files

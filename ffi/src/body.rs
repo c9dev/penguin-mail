@@ -3,12 +3,130 @@
 //! windows keep the words; these say what they become.
 
 use mailrs_client::compose::{self, pictures};
-use mailrs_client::richtext::RichBody;
+use mailrs_client::richtext::{Block, BlockKind, RichBody, Span, Style};
 use mailrs_client::stray_markdown;
 use mailrs_domain::translate::gettext;
 
 use crate::compose::{Answer, DraftData, WritingFormat};
 use crate::{FfiError, PenguinMail};
+
+/// What a line of the body is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum BodyKind {
+    Paragraph,
+    /// Level 1 to 3.
+    Heading { level: u8 },
+    Bullet,
+    Numbered,
+    /// A line of a code block.
+    Code,
+}
+
+/// A run of words that share one style, one link or one picture.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BodySpan {
+    /// The words, or the alt text of a picture.
+    pub text: String,
+    pub bold: bool,
+    pub italic: bool,
+    pub strike: bool,
+    pub code: bool,
+    pub link: Option<String>,
+    /// A picture's source, such as `cid:` and the picture's name.
+    pub image: Option<String>,
+}
+
+/// One line of the body, as the editor holds it: its kind, how many quotes
+/// deep it sits, and its runs.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BodyLine {
+    pub kind: BodyKind,
+    /// 0 for the writer's own words, 1 for what a reply quotes, 2 for what
+    /// that message quoted in turn.
+    pub quote: u8,
+    pub spans: Vec<BodySpan>,
+}
+
+impl From<BlockKind> for BodyKind {
+    fn from(kind: BlockKind) -> Self {
+        match kind {
+            BlockKind::Paragraph => BodyKind::Paragraph,
+            BlockKind::Heading(level) => BodyKind::Heading { level },
+            BlockKind::Bullet => BodyKind::Bullet,
+            BlockKind::Numbered => BodyKind::Numbered,
+            BlockKind::Code => BodyKind::Code,
+        }
+    }
+}
+
+impl From<BodyKind> for BlockKind {
+    fn from(kind: BodyKind) -> Self {
+        match kind {
+            BodyKind::Paragraph => BlockKind::Paragraph,
+            BodyKind::Heading { level } => BlockKind::Heading(level.clamp(1, 3)),
+            BodyKind::Bullet => BlockKind::Bullet,
+            BodyKind::Numbered => BlockKind::Numbered,
+            BodyKind::Code => BlockKind::Code,
+        }
+    }
+}
+
+/// The body's HTML as the lines the editor holds.
+#[uniffi::export]
+pub fn body_lines(html: String) -> Vec<BodyLine> {
+    RichBody::from_html(&html)
+        .blocks
+        .into_iter()
+        .map(|block| BodyLine {
+            kind: block.kind.into(),
+            quote: block.quote,
+            spans: block
+                .spans
+                .into_iter()
+                .map(|span| BodySpan {
+                    text: span.text,
+                    bold: span.style.bold,
+                    italic: span.style.italic,
+                    strike: span.style.strike,
+                    code: span.style.code,
+                    link: span.link,
+                    image: span.image,
+                })
+                .collect(),
+        })
+        .collect()
+}
+
+/// The lines the editor holds as the body's HTML.
+#[uniffi::export]
+pub fn body_html(lines: Vec<BodyLine>) -> String {
+    RichBody {
+        blocks: lines
+            .into_iter()
+            .map(|line| {
+                Block::new(
+                    line.kind.into(),
+                    line.spans
+                        .into_iter()
+                        .map(|span| Span {
+                            text: span.text,
+                            style: Style {
+                                bold: span.bold,
+                                italic: span.italic,
+                                strike: span.strike,
+                                code: span.code,
+                            },
+                            link: span.link,
+                            image: span.image,
+                        })
+                        .collect(),
+                )
+                .quoted(line.quote)
+            })
+            .collect(),
+    }
+    .to_html()
+}
 
 /// `draft`'s rich body with the lines `convert` finds styled, or None when
 /// it found none. Pictures stay where they were.
@@ -79,5 +197,56 @@ impl PenguinMail {
             WritingFormat::Markdown => RichBody::from_markdown(&draft.markdown).to_html(),
         };
         compose::preview_page(&gettext("Preview"), &html, dark)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_lines_of_a_body_come_back_as_the_same_html() {
+        let html = "<h2>Plan</h2><p>Look <strong>bold</strong>, <em>slanted</em> and \
+                    <a href=\"https://example.org/\">linked</a>.</p>\
+                    <ul><li>soup</li><li>salad</li></ul><ol><li>one</li></ol>\
+                    <blockquote><p>they wrote</p></blockquote>";
+        let lines = body_lines(html.into());
+        assert_eq!(lines[0].kind, BodyKind::Heading { level: 2 });
+        assert!(lines[2].spans.iter().any(|s| s.bold && s.text == "bold"));
+        assert!(lines[2].spans.iter().any(|s| s.link.is_some()));
+        assert_eq!(lines[4].kind, BodyKind::Bullet);
+        assert_eq!(lines[7].kind, BodyKind::Numbered);
+        assert_eq!(lines[9].quote, 1);
+        assert_eq!(
+            RichBody::from_html(&body_html(lines)),
+            RichBody::from_html(html)
+        );
+    }
+
+    #[test]
+    fn a_picture_keeps_its_source_and_its_alt_text() {
+        let lines = body_lines("<p>See <img src=\"cid:a\" alt=\"beach\"> there</p>".into());
+        let picture = lines[0].spans.iter().find(|s| s.image.is_some()).unwrap();
+        assert_eq!(picture.image.as_deref(), Some("cid:a"));
+        assert_eq!(picture.text, "beach");
+        assert!(body_html(lines).contains("cid:a"));
+    }
+
+    #[test]
+    fn a_heading_level_out_of_range_is_clamped() {
+        let html = body_html(vec![BodyLine {
+            kind: BodyKind::Heading { level: 9 },
+            quote: 0,
+            spans: vec![BodySpan {
+                text: "Big".into(),
+                bold: false,
+                italic: false,
+                strike: false,
+                code: false,
+                link: None,
+                image: None,
+            }],
+        }]);
+        assert!(html.contains("<h3"), "{html}");
     }
 }

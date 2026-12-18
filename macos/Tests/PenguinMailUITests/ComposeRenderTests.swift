@@ -96,4 +96,20 @@ struct ComposeRenderTests {
             size: CGSize(width: 520, height: 40))
         #expect(suffixed > 100 && masked > 100)
     }
+
+    @Test func theBodyDrawsStylesListsAndAQuote() async throws {
+        let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
+        defer { mail.close() }
+        var draft = try await mail.blank(account: nil)
+        draft.html =
+            "<h1>Plan</h1><p>Some <strong>bold</strong>, <em>slanted</em> and <a href=\"https://example.org\">linked</a> words.</p>"
+            + "<ul><li>soup</li><li>salad</li></ul><ol><li>first</li><li>second</li></ol>"
+            + "<blockquote><p>On Monday Ann wrote:</p><p>Shall we meet?</p></blockquote>"
+        let model = ComposeModel(mail: mail, draft: draft)
+        defer { model.stop() }
+        let drawn = try ThreadRowRenderTests().render(
+            ComposeView(model: model), named: "body", dark: false,
+            size: CGSize(width: 640, height: 560))
+        #expect(drawn > 500, "the body draws its lines: \(drawn) inked pixels")
+    }
 }

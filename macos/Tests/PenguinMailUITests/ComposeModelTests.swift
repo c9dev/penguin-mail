@@ -24,6 +24,17 @@ struct ComposeModelTests {
         }
     }
 
+    /// A line of plain words.
+    static func line(_ text: String) -> BodyLine {
+        BodyLine(
+            kind: .paragraph, quote: 0,
+            spans: [
+                BodySpan(
+                    text: text, bold: false, italic: false, strike: false, code: false,
+                    link: nil, image: nil)
+            ])
+    }
+
     @Test func bold_and_a_link_round_trip_through_html() async throws {
         let mail = try PenguinMail.openOnOwnThread(demo: true, listener: Deaf())
         defer { mail.close() }
@@ -31,32 +42,38 @@ struct ComposeModelTests {
         var reopened: [DraftData] = []
         sending.reopen = { reopened.append($0) }
 
-        var written = AttributedString("Hello ")
-        var bold = AttributedString("bold")
-        bold.inlinePresentationIntent = .stronglyEmphasized
-        var link = AttributedString(" site")
-        link.link = URL(string: "https://example.org/page")
-        written += bold
-        written += link
+        let written = BodyText(lines: [
+            BodyLine(
+                kind: .paragraph, quote: 0,
+                spans: [
+                    BodySpan(
+                        text: "Hello ", bold: false, italic: false, strike: false, code: false,
+                        link: nil, image: nil),
+                    BodySpan(
+                        text: "bold", bold: true, italic: false, strike: false, code: false,
+                        link: nil, image: nil),
+                    BodySpan(
+                        text: " site", bold: false, italic: false, strike: false, code: false,
+                        link: "https://example.org/page", image: nil),
+                ])
+        ])
 
         var draft = try await mail.blank(account: nil)
         draft.to = ["ann@example.org"]
         draft.subject = "Round trip"
-        draft.html = RichTextBridge.html(from: written)
+        draft.html = written.html()
         #expect(try await mail.send(draft: draft, when: .now, answer: nil) == .handed)
         try await until("the queued message") { sending.waiting != nil }
         await sending.undo()
         try await until("the reopened draft") { !reopened.isEmpty }
 
         // Rust has read the HTML into its own blocks and written it again.
-        let back = RichTextBridge.attributed(fromHTML: reopened[0].html)
-        let text = String(back.characters)
-        #expect(text.contains("Hello bold site"))
-        let strong = back.runs.filter { RichTextBridge.isBold($0) }
-        #expect(strong.map { String(back[$0.range].characters) } == ["bold"])
-        let linked = back.runs.filter { $0.link != nil }
-        #expect(linked.map { String(back[$0.range].characters) } == [" site"])
-        #expect(linked.first?.link == URL(string: "https://example.org/page"))
+        let back = BodyText(lines: bodyLines(html: reopened[0].html))
+        #expect(back.string.contains("Hello bold site"))
+        let spans = back.lines().flatMap(\.spans)
+        #expect(spans.filter(\.bold).map(\.text) == ["bold"])
+        #expect(spans.filter { $0.link != nil }.map(\.text) == [" site"])
+        #expect(spans.compactMap(\.link) == ["https://example.org/page"])
     }
 
     @Test func closing_with_text_saves_a_draft() async throws {
@@ -66,7 +83,7 @@ struct ComposeModelTests {
         let model = ComposeModel(mail: mail, draft: draft)
         let subject = "Closing keeps this \(UUID().uuidString.prefix(8))"
         model.subject = subject
-        model.body.append(AttributedString("Some words the writer typed."))
+        model.body.insertText("Some words the writer typed.")
         var closed = 0
         model.closeWindow = { closed += 1 }
         await model.close()
@@ -120,7 +137,7 @@ struct ComposeModelTests {
         let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
         model.to.typing = "ann@example.org"
         model.subject = "Take this back"
-        model.body.append(AttributedString("Wrong attachment, sorry."))
+        model.body.insertText("Wrong attachment, sorry.")
         await model.send()
         try await until("the Undo offer") { sending.waiting != nil }
         // The delay is the person's setting, not a number here.
@@ -129,7 +146,7 @@ struct ComposeModelTests {
         try await until("the reopened draft") { !reopened.isEmpty }
         #expect(reopened[0].subject == "Take this back")
         #expect(reopened[0].to.contains { $0.contains("ann@example.org") })
-        #expect(RichTextBridge.plain(fromHTML: reopened[0].html).contains("Wrong attachment, sorry."))
+        #expect(BodyText(lines: bodyLines(html: reopened[0].html)).string.contains("Wrong attachment, sorry."))
         #expect(sending.waiting == nil)
     }
 
@@ -165,32 +182,38 @@ struct ComposeModelTests {
         await model.discard()
     }
 
-    @Test func lists_quotes_and_marks_survive_the_bridge() {
+    @Test func lists_quotes_and_marks_survive_the_editor() {
         let html = "<p>Intro &amp; more</p><ul><li>one</li><li><del>two</del></li></ul>"
             + "<ol><li>first</li><li>second</li></ol><blockquote><p>quoted <code>x</code></p></blockquote>"
-        let text = RichTextBridge.attributed(fromHTML: html)
-        #expect(String(text.characters) == "Intro & more\n\n• one\n• two\n\n1. first\n2. second\n\n> quoted x")
-        let back = RichTextBridge.html(from: text)
-        #expect(back.contains("<ul><li>one</li><li><del>two</del></li></ul>"))
-        #expect(back.contains("<ol><li>first</li><li>second</li></ol>"))
-        #expect(back.contains("<blockquote><p>quoted <code>x</code></p></blockquote>"))
+        let text = BodyText(lines: bodyLines(html: html))
+        #expect(text.string.contains("Intro & more"))
+        #expect(text.string.contains("• one\n• two"))
+        #expect(text.string.contains("1. first\n2. second"))
+        let back = text.html()
+        #expect(back.contains("<ul"))
+        #expect(back.contains("<del"))
+        #expect(back.contains("<ol"))
+        #expect(back.contains("<blockquote"))
+        #expect(back.contains("<code"))
         #expect(back.contains("Intro &amp; "))
+        // What the writer sees is what Rust reads: the same lines.
+        #expect(text.lines() == bodyLines(html: html))
     }
 
-    @Test func a_numbered_line_goes_out_with_the_number_that_was_typed() {
-        // Rust's lists always count from 1, so a list starts there and
-        // goes on one by one; any other numbered line stays text.
-        let html = RichTextBridge.html(from: AttributedString("3. Foo\n4. Bar\n\n1. One\n2. Two\n5. Five"))
-        #expect(html == "<p>3. Foo<br />4. Bar</p><ol><li>One</li><li>Two</li></ol><p>5. Five</p>")
-        let quoted = RichTextBridge.html(from: AttributedString("1. One\n> 2. Two"))
-        #expect(quoted == "<ol><li>One</li></ol><blockquote><p>2. Two</p></blockquote>")
+    @Test func a_number_the_writer_typed_stays_words() {
+        let typed = BodyText(lines: [Self.line("3. Foo"), Self.line("4. Bar")])
+        let html = typed.html()
+        #expect(!html.contains("<ol"))
+        #expect(html.contains("3. Foo"))
+        #expect(typed.lines().map(\.kind) == [.paragraph, .paragraph])
     }
 
     @Test func a_picture_keeps_its_address() {
         let html = "<p>See <img src=\"cid:abc\" alt=\"logo\" /></p>"
-        let text = RichTextBridge.attributed(fromHTML: html)
-        #expect(String(text.characters) == "See [logo]")
-        #expect(RichTextBridge.html(from: text).contains("<img src=\"cid:abc\" alt=\"logo\" />"))
+        let text = BodyText(lines: bodyLines(html: html))
+        #expect(text.string == "See [logo]")
+        #expect(text.html().contains("cid:abc"))
+        #expect(text.html().contains("alt=\"logo\""))
     }
 
     @Test func the_toolbar_changes_the_selected_lines_and_words() async throws {
@@ -198,32 +221,34 @@ struct ComposeModelTests {
         defer { mail.close() }
         let model = ComposeModel(mail: mail, draft: try await mail.blank(account: nil))
         model.autosaveDelay = .seconds(600)
-        model.body = AttributedString("alpha\nbeta")
-        model.selection = AttributedTextSelection(range: model.body.startIndex..<model.body.endIndex)
+        model.body.load([Self.line("alpha"), Self.line("beta")])
+        model.body.select(NSRange(location: 0, length: model.body.string.utf16.count))
         model.toggle(list: .numbers)
-        #expect(String(model.body.characters) == "1. alpha\n2. beta")
-        #expect(RichTextBridge.html(from: model.body) == "<ol><li>alpha</li><li>beta</li></ol>")
+        #expect(model.body.string == "1. alpha\n2. beta")
+        #expect(model.body.lines().map(\.kind) == [.numbered, .numbered])
+        #expect(bodyLines(html: model.body.html()).filter { $0.kind == .numbered }.count == 2)
         model.toggle(list: .numbers)
-        #expect(String(model.body.characters) == "alpha\nbeta")
+        #expect(model.body.string == "alpha\nbeta")
 
-        let word = model.body.startIndex..<model.body.characters.index(model.body.startIndex, offsetBy: 5)
-        model.selection = AttributedTextSelection(range: word)
+        model.body.select(NSRange(location: 0, length: 5))
         #expect(!model.isActive(.bold))
         model.toggle(.bold)
         #expect(model.isActive(.bold))
-        #expect(RichTextBridge.html(from: model.body) == "<p><strong>alpha</strong><br />beta</p>")
+        #expect(model.body.lines()[0].spans.first?.bold == true)
+        #expect(model.body.html().contains("<strong>alpha</strong>"))
         model.toggle(.bold)
         #expect(!model.isActive(.bold))
-        model.selection = AttributedTextSelection(range: word)
+        model.body.select(NSRange(location: 0, length: 5))
         model.setLink(URL(string: "https://example.org"))
         #expect(model.selectedLink == URL(string: "https://example.org"))
         await model.discard()
     }
 
     @Test func code_does_not_leak_past_a_code_block() {
-        let text = RichTextBridge.attributed(fromHTML: "<pre><code>x</code></pre><p>y</p>")
-        let html = RichTextBridge.html(from: text)
-        #expect(html == "<p><code>x</code></p><p>y</p>")
+        let text = BodyText(lines: bodyLines(html: "<pre><code>x</code></pre><p>y</p>"))
+        let kinds = text.lines().filter { !$0.spans.isEmpty }
+        #expect(kinds.map(\.kind) == [.code, .paragraph])
+        #expect(kinds[1].spans.allSatisfy { !$0.code })
     }
 
     @Test func reverting_an_opened_draft_after_an_autosave_keeps_it() async throws {

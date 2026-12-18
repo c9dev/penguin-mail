@@ -1,0 +1,459 @@
+import AppKit
+import PenguinMailFFI
+
+/// The words of the message being written, as the text view holds them.
+///
+/// Rust says what a body is: its lines, their kinds and their runs
+/// (`bodyLines` and `bodyHtml`). This keeps them in an `NSTextStorage`,
+/// where each line is a paragraph, a list item has its "• " or "1. " in
+/// front of it, and the attributes in `BodyKey` say what the characters
+/// stand for. A change to the structure of lines goes through the lines
+/// and back, so what is drawn is always what Rust would read.
+@MainActor
+public final class BodyText: NSObject, NSTextStorageDelegate {
+    public let storage = NSTextStorage()
+    /// The selection the editor reports, in UTF-16 units of the storage.
+    public internal(set) var selection = NSRange(location: 0, length: 0)
+    /// The text view showing the storage, if one does. Changes go through
+    /// it so that Undo takes them back.
+    weak var view: NSTextView?
+    /// Called after a change to the words or their styles.
+    var onChange: () -> Void = {}
+    /// Called after the selection moved.
+    var onSelection: () -> Void = {}
+    private var loading = 0
+    private var fixing = false
+
+    public init(lines: [BodyLine]) {
+        super.init()
+        storage.delegate = self
+        load(lines)
+    }
+
+    /// Replaces everything with `lines`, as a new message opens.
+    func load(_ lines: [BodyLine]) {
+        loading += 1
+        defer { loading -= 1 }
+        storage.setAttributedString(Self.attributed(lines))
+        selection = NSRange(location: 0, length: 0)
+        view?.undoManager?.removeAllActions()
+    }
+
+    /// The body as the HTML Rust reads.
+    public func html() -> String {
+        bodyHtml(lines: lines())
+    }
+
+    public var string: String { storage.string }
+
+    nonisolated public func textStorage(
+        _ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions,
+        range editedRange: NSRange, changeInLength delta: Int
+    ) {
+        guard editedMask.contains(.editedCharacters) || editedMask.contains(.editedAttributes) else {
+            return
+        }
+        MainActor.assumeIsolated {
+            if loading == 0 { onChange() }
+        }
+    }
+
+    // MARK: Lines
+
+    /// The lines as storage text, with each item's marker numbered.
+    static func attributed(_ lines: [BodyLine]) -> NSAttributedString {
+        let out = NSMutableAttributedString()
+        var number = 0
+        var before: (kind: BodyKind, quote: UInt8)?
+        for (index, line) in lines.enumerated() {
+            let quote = Int(line.quote)
+            if line.kind == .numbered, before?.kind == .numbered, before?.quote == line.quote {
+                number += 1
+            } else {
+                number = 1
+            }
+            before = (line.kind, line.quote)
+            if line.kind.isItem {
+                out.append(BodyStyle.marker(for: line.kind, number: number, quote: quote))
+            }
+            for span in line.spans {
+                out.append(BodyStyle.span(span, kind: line.kind, quote: quote))
+            }
+            if index < lines.count - 1 {
+                out.append(NSAttributedString(string: "\n", attributes: BodyStyle.line(kind: line.kind, quote: quote)))
+            }
+        }
+        return out
+    }
+
+    /// The start of each line, in storage units.
+    func lineStarts() -> [Int] {
+        let text = storage.string as NSString
+        var starts = [0]
+        var at = 0
+        while at < text.length {
+            let found = text.range(of: "\n", range: NSRange(location: at, length: text.length - at))
+            guard found.location != NSNotFound else { break }
+            starts.append(found.location + 1)
+            at = found.location + 1
+        }
+        return starts
+    }
+
+    /// How many characters of the line at `start` are its marker.
+    func markerLength(at start: Int) -> Int {
+        var at = start
+        while at < storage.length, storage.attribute(BodyKey.marker, at: at, effectiveRange: nil) != nil {
+            at += 1
+        }
+        return at - start
+    }
+
+    /// The kind of the line that starts at `start`, and how deep it is quoted.
+    func kind(at start: Int) -> (kind: BodyKind, quote: Int) {
+        guard start < storage.length else { return (.paragraph, 0) }
+        let name = storage.attribute(BodyKey.kind, at: start, effectiveRange: nil) as? String
+        let quote = storage.attribute(BodyKey.quote, at: start, effectiveRange: nil) as? Int
+        return (name.map(BodyKind.init(name:)) ?? .paragraph, quote ?? 0)
+    }
+
+    /// What the storage holds, as Rust's lines.
+    public func lines() -> [BodyLine] {
+        let starts = lineStarts()
+        return starts.enumerated().map { index, start in
+            let end = index + 1 < starts.count ? starts[index + 1] - 1 : storage.length
+            let (kind, quote) = kind(at: start)
+            let from = start + markerLength(at: start)
+            var spans: [BodySpan] = []
+            if from < end {
+                storage.enumerateAttributes(in: NSRange(location: from, length: end - from)) {
+                    attributes, range, _ in
+                    var text = (storage.string as NSString).substring(with: range)
+                    let traits = (attributes[.font] as? NSFont).map(BodyStyle.traits(of:))
+                    var span = BodySpan(
+                        text: text,
+                        bold: (traits?.bold ?? false) && !kind.isHeading,
+                        italic: traits?.italic ?? false,
+                        strike: attributes[.strikethroughStyle] != nil,
+                        code: (traits?.monospaced ?? false) && kind != .code,
+                        link: (attributes[.link] as? URL)?.absoluteString
+                            ?? (attributes[.link] as? String),
+                        image: attributes[BodyKey.picture] as? String)
+                    if span.image != nil {
+                        if text.hasPrefix("[") { text.removeFirst() }
+                        if text.hasSuffix("]") { text.removeLast() }
+                        span.text = text
+                        span.bold = false
+                        span.italic = false
+                        span.code = false
+                    }
+                    if let last = spans.last, last.image == nil, span.image == nil,
+                        last.bold == span.bold, last.italic == span.italic,
+                        last.strike == span.strike, last.code == span.code, last.link == span.link
+                    {
+                        spans[spans.count - 1].text += span.text
+                    } else {
+                        spans.append(span)
+                    }
+                }
+            }
+            return BodyLine(kind: kind, quote: UInt8(clamping: quote), spans: spans)
+        }
+    }
+
+    // MARK: Changing the storage
+
+    /// Puts `replacement` where `range` is, through the text view when
+    /// there is one so that Undo can take it back.
+    func replace(_ range: NSRange, with replacement: NSAttributedString) {
+        if let view {
+            view.insertText(replacement, replacementRange: range)
+        } else {
+            storage.replaceCharacters(in: range, with: replacement)
+        }
+    }
+
+    /// Types `text` at the cursor, or over the selection, as the writer would.
+    public func insertText(_ text: String) {
+        var attributes = typing()
+        attributes[BodyKey.marker] = nil
+        attributes[BodyKey.picture] = nil
+        if attributes.isEmpty { attributes = BodyStyle.typing }
+        let typed = NSAttributedString(string: text, attributes: attributes)
+        let range = selection
+        replace(range, with: typed)
+        select(NSRange(location: range.location + (text as NSString).length, length: 0))
+    }
+
+    /// Moves the selection, in the view when there is one.
+    func select(_ range: NSRange) {
+        let location = min(max(0, range.location), storage.length)
+        let clamped = NSRange(
+            location: location, length: min(max(0, range.length), storage.length - location))
+        selection = clamped
+        view?.setSelectedRange(clamped)
+        onSelection()
+    }
+
+    /// A line and a place in its words, which survive the lines being drawn
+    /// again.
+    struct Place {
+        var line: Int
+        var offset: Int
+    }
+
+    func place(of location: Int) -> Place {
+        let starts = lineStarts()
+        let line = starts.lastIndex { $0 <= location } ?? 0
+        let content = starts[line] + markerLength(at: starts[line])
+        return Place(line: line, offset: max(0, location - content))
+    }
+
+    func location(of place: Place) -> Int {
+        let starts = lineStarts()
+        let line = min(place.line, starts.count - 1)
+        let start = starts[line]
+        let end = line + 1 < starts.count ? starts[line + 1] - 1 : storage.length
+        return min(start + markerLength(at: start) + place.offset, end)
+    }
+
+    /// Draws `lines` in place of everything, with the selection kept on the
+    /// same words, or at `caret`.
+    func redraw(_ lines: [BodyLine], keeping selection: (Place, Place), caret: Place? = nil) {
+        let drawn = Self.attributed(lines)
+        replace(NSRange(location: 0, length: storage.length), with: drawn)
+        if let caret {
+            let at = location(of: caret)
+            select(NSRange(location: at, length: 0))
+        } else {
+            let from = location(of: selection.0)
+            let to = location(of: selection.1)
+            select(NSRange(location: from, length: max(0, to - from)))
+        }
+    }
+
+    /// The indices of the lines the selection touches.
+    func touchedLines() -> ClosedRange<Int> {
+        let first = place(of: selection.location).line
+        let last = place(of: NSMaxRange(selection)).line
+        return first...max(first, last)
+    }
+
+    /// Changes the lines the selection touches, drawing them again.
+    func change(_ edit: (inout BodyLine) -> Void) {
+        var lines = lines()
+        let ends = (place(of: selection.location), place(of: NSMaxRange(selection)))
+        for index in touchedLines() where lines.indices.contains(index) {
+            edit(&lines[index])
+        }
+        redraw(lines, keeping: ends)
+    }
+
+    // MARK: Styles
+
+    /// The attributes new text would have where the cursor is.
+    private func typing() -> [NSAttributedString.Key: Any] {
+        if let view { return view.typingAttributes }
+        let at = max(0, min(selection.location, storage.length) - 1)
+        return storage.length == 0 ? [:] : storage.attributes(at: at, effectiveRange: nil)
+    }
+
+    private func flag(_ style: TextStyle, in attributes: [NSAttributedString.Key: Any]) -> Bool {
+        guard let font = attributes[.font] as? NSFont else { return false }
+        let traits = BodyStyle.traits(of: font)
+        switch style {
+        case .bold: return traits.bold
+        case .italic: return traits.italic
+        }
+    }
+
+    /// Whether every character of the selection has `style`, or the cursor
+    /// would type with it.
+    public func isActive(_ style: TextStyle) -> Bool {
+        guard selection.length > 0 else { return flag(style, in: typing()) }
+        var every = true
+        storage.enumerateAttributes(in: selection) { attributes, _, stop in
+            if !flag(style, in: attributes) {
+                every = false
+                stop.pointee = true
+            }
+        }
+        return every
+    }
+
+    public func toggle(_ style: TextStyle) {
+        let on = !isActive(style)
+        func restyled(_ attributes: [NSAttributedString.Key: Any]) -> NSFont? {
+            guard let font = attributes[.font] as? NSFont else { return nil }
+            let traits = BodyStyle.traits(of: font)
+            let name = (attributes[BodyKey.kind] as? String).map(BodyKind.init(name:)) ?? .paragraph
+            return BodyStyle.font(
+                kind: name, bold: style == .bold ? on : traits.bold,
+                italic: style == .italic ? on : traits.italic,
+                code: traits.monospaced && name != .code)
+        }
+        guard selection.length > 0 else {
+            if let view, let font = restyled(view.typingAttributes) {
+                view.typingAttributes[.font] = font
+                onSelection()
+            }
+            return
+        }
+        let kept = selection
+        let changed = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: kept))
+        changed.enumerateAttributes(in: NSRange(location: 0, length: changed.length)) { attributes, range, _ in
+            if let font = restyled(attributes) { changed.addAttribute(.font, value: font, range: range) }
+        }
+        replace(kept, with: changed)
+        select(kept)
+    }
+
+    /// Links the selection to `url`, or takes the link off for none.
+    public func setLink(_ url: URL?) {
+        guard selection.length > 0 else { return }
+        let kept = selection
+        let changed = NSMutableAttributedString(attributedString: storage.attributedSubstring(from: kept))
+        let all = NSRange(location: 0, length: changed.length)
+        if let url {
+            changed.addAttribute(.link, value: url, range: all)
+        } else {
+            changed.removeAttribute(.link, range: all)
+        }
+        replace(kept, with: changed)
+        select(kept)
+    }
+
+    /// The link on the selection, if all of it has one.
+    public var selectedLink: URL? {
+        var found: URL?
+        var consistent = selection.length > 0
+        if consistent {
+            storage.enumerateAttribute(.link, in: selection) { value, _, stop in
+                let url = (value as? URL) ?? (value as? String).flatMap { URL(string: $0) }
+                guard let url, found == nil || found == url else {
+                    consistent = false
+                    stop.pointee = true
+                    return
+                }
+                found = url
+            }
+        }
+        return consistent ? found : nil
+    }
+
+    /// Starts or ends a list on the lines the selection touches.
+    public func toggle(list: ListStyle) {
+        let wanted: BodyKind = list == .bullets ? .bullet : .numbered
+        let lines = lines()
+        let all = touchedLines().allSatisfy { lines.indices.contains($0) && lines[$0].kind == wanted }
+        change { $0.kind = all ? .paragraph : wanted }
+    }
+
+    // MARK: Keys
+
+    /// Return in a list ends an empty item and otherwise starts the next
+    /// one; after a heading it starts a paragraph. False for any other
+    /// line, which the text view handles.
+    func returnPressed() -> Bool {
+        guard selection.length == 0 else { return false }
+        var lines = lines()
+        let here = place(of: selection.location)
+        guard lines.indices.contains(here.line) else { return false }
+        let line = lines[here.line]
+        guard line.kind.isItem || line.kind.isHeading else { return false }
+        let ends = (here, here)
+        if line.kind.isItem, line.spans.allSatisfy({ $0.text.isEmpty }) {
+            lines[here.line].kind = .paragraph
+            redraw(lines, keeping: ends)
+            return true
+        }
+        let (before, after) = Self.split(line.spans, at: here.offset)
+        lines[here.line].spans = before
+        var next = line
+        next.spans = after
+        if line.kind.isHeading { next.kind = .paragraph }
+        lines.insert(next, at: here.line + 1)
+        redraw(lines, keeping: ends, caret: Place(line: here.line + 1, offset: 0))
+        return true
+    }
+
+    /// Backspace right after an item's marker takes the marker off.
+    func backspacePressed() -> Bool {
+        guard selection.length == 0 else { return false }
+        let at = place(of: selection.location)
+        guard at.offset == 0 else { return false }
+        var lines = lines()
+        guard lines.indices.contains(at.line), lines[at.line].kind.isItem else { return false }
+        lines[at.line].kind = .paragraph
+        redraw(lines, keeping: (at, at))
+        return true
+    }
+
+    /// `spans` cut after `offset` characters.
+    static func split(_ spans: [BodySpan], at offset: Int) -> ([BodySpan], [BodySpan]) {
+        var before: [BodySpan] = []
+        var after: [BodySpan] = []
+        var seen = 0
+        for span in spans {
+            let length = (span.text as NSString).length
+            if seen + length <= offset {
+                before.append(span)
+            } else if seen >= offset {
+                after.append(span)
+            } else if span.image != nil {
+                after.append(span)
+            } else {
+                let cut = offset - seen
+                var head = span
+                var tail = span
+                head.text = (span.text as NSString).substring(to: cut)
+                tail.text = (span.text as NSString).substring(from: cut)
+                before.append(head)
+                after.append(tail)
+            }
+            seen += length
+        }
+        return (before, after)
+    }
+
+    /// Draws the body again from the lines Rust would read, so that text
+    /// pasted from another app looks like the rest.
+    func normalize() {
+        let here = place(of: selection.location)
+        let end = place(of: NSMaxRange(selection))
+        redraw(lines(), keeping: (here, end))
+    }
+
+    /// Draws the lines again when a change left a numbered item with the
+    /// wrong number.
+    func fixNumbering() {
+        guard !fixing else { return }
+        let starts = lineStarts()
+        var number = 0
+        var before: (BodyKind, Int)?
+        var wrong = false
+        for start in starts {
+            let (kind, quote) = kind(at: start)
+            if kind == .numbered {
+                number = before?.0 == .numbered && before?.1 == quote ? number + 1 : 1
+                let length = markerLength(at: start)
+                let marker = (storage.string as NSString).substring(
+                    with: NSRange(location: start, length: length))
+                if marker != "\(number). " { wrong = true }
+            }
+            before = (kind, quote)
+        }
+        guard wrong else { return }
+        fixing = true
+        defer { fixing = false }
+        let here = place(of: selection.location)
+        redraw(lines(), keeping: (here, here))
+    }
+}
+
+extension BodyKind {
+    var isHeading: Bool {
+        if case .heading = self { return true }
+        return false
+    }
+}
