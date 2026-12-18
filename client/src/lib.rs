@@ -11,6 +11,7 @@ pub mod cards;
 pub mod auto_reply;
 pub mod booking_reader;
 pub mod booking_words;
+pub mod calendar;
 pub mod calendar_layout;
 pub mod calendar_words;
 pub mod categories;

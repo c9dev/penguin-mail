@@ -13,7 +13,7 @@ use gtk::{gdk, glib, graphene, gsk, pango};
 use mailrs_domain::calendar::{Event, Occurrence, Status};
 use mailrs_domain::invitation::Answer;
 use mailrs_domain::translate::{fill, gettext};
-use mailrs_domain::{AccountId, EpochMillis};
+use mailrs_domain::EpochMillis;
 
 use crate::ui;
 use crate::ui::calendar::drag;
@@ -37,14 +37,7 @@ const CORNER: f32 = 8.0;
 /// 20 px in. The text keeps 23 px clear of that edge.
 const PENDING_ROOM: i32 = 23;
 
-/// Which event a block draws: its account, calendar and id. The view
-/// finds a block by it to point a popover at an event it opens by name.
-pub type EventKey = (AccountId, String, String);
-
-/// The key of the event `o` is an occurrence of.
-pub fn key_of(o: &Occurrence) -> EventKey {
-    (o.account_id, o.event.calendar.clone(), o.event.id.clone())
-}
+pub use mailrs_client::calendar::{EventKey, key_of};
 
 pub struct EventBlock {
     pub widget: gtk::Button,
